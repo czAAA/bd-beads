@@ -31,12 +31,12 @@ export type CanvasPress = RightPress | HeldPress | SlideLift | 'nothing'
 /** What a sliding pointer is over, by the ring's rule: an item that is `on`, one that is `off`, or the `hole`. */
 type RingPart = 'on' | 'off' | 'hole'
 
-/** What happens to a press: its button goes down (with the pointer's kind and the input mode, for a hold), its pointer
- * is `moved` px (on screen) from where it went down or, sliding, from where it was when the ring opened, it has been
- * `held` this many ms, a second `finger` lands (a pinch), or its button lifts, `over` this part of the open ring. */
+/** What happens to a press: its button goes down (pointer's kind and input mode, for a hold), its pointer is `moved` px
+ * from where it went down (sliding: from where the ring opened) `at` this many ms by the move's own time, it has been
+ * `held` this long with all of that heard (ticket 1267), a second `finger` lands, or it lifts `over` part of the ring. */
 export type CanvasPressStep =
   | { type: 'down'; button: number; pointerType?: string; inputMode?: InputMode }
-  | { type: 'move'; moved: number }
+  | { type: 'move'; moved: number; at?: number }
   | { type: 'time'; held: number }
   | { type: 'finger' }
   | { type: 'lift'; over?: RingPart }
@@ -68,6 +68,8 @@ export function pressBecomes(press: CanvasPress | undefined, step: CanvasPressSt
   if (step.type === 'lift') return press === 'waits' ? 'ring' : press === 'armed' ? armedLift(step.over) : 'nothing'
   if (step.type === 'finger') return press === 'held' ? 'stroke' : press
   if (step.type === 'time') return press === 'held' && step.held >= CANVAS_HOLD_MS ? 'sliding' : press
+  // A move made after the hold was up says the press was still until then, however late both are heard (ticket 1267).
+  if (press === 'held' && (step.at ?? 0) > CANVAS_HOLD_MS) return 'sliding'
   if (step.moved < DRAG_SLOP_PX) return press
   return press === 'waits' ? 'pan' : press === 'held' ? 'stroke' : press === 'sliding' ? 'armed' : press
 }
