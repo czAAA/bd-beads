@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-28",
+  "kind": "fixed",
+  "line": {
+    "en": "A turned Frame with rows marked done now pans, hovers and selects as smoothly as an upright one",
+    "ru": "Повёрнутая рамка с готовыми рядами теперь прокручивается, откликается на указатель и выделяется так же плавно, как прямая",
+    "uk": "Повернута рамка з готовими рядами тепер прокручується, реагує на вказівник і виділяється так само плавно, як пряма",
+    "be": "Павернутая рамка з гатовымі радамі цяпер прокручваецца, рэагуе на паказальнік і вылучаецца гэтак жа плаўна, як простая",
+    "zh": "带有已完成行的旋转边框现在平移、悬停和选择都和未旋转时一样流畅",
+    "es": "Un Marco girado con filas terminadas ahora se desplaza, responde al puntero y se selecciona con la misma fluidez que uno sin girar",
+    "pl": "Obrócona Ramka z gotowymi rzędami przewija się teraz, reaguje na wskaźnik i daje się zaznaczać tak płynnie jak nieobrócona"
+  }
+}
