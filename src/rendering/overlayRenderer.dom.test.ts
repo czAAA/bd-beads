@@ -403,8 +403,15 @@ describe('renderOverlay', () => {
       // Each ring turned with its bead has both its lines (ticket 1031).
       expect(named('stroke').map((call) => call.strokeStyle)).toEqual(Array(round.length).fill([DEFAULT_THEME.marker, DEFAULT_THEME.markerCase]).flat())
       // Each turned bead is raised in its own box, centred on its place: its `marker` line 1px outside it (ticket 1032).
-      const marker = calls.filter((call, at) => call.name === 'roundRect' && calls[at + 1]?.name === 'stroke' && calls[at + 1]!.strokeStyle === DEFAULT_THEME.marker)
-      expect(marker.map((call) => call.args.slice(0, 4))).toEqual(Array(round.length).fill([-10, -10, 20, 20]))
+      // Its box turned in its points (ticket 1265): the line, 10px each way from the middle, starts and ends mid top side.
+      const marker = calls.filter((call, at) => call.name === 'lineTo' && calls[at + 1]?.name === 'stroke' && calls[at + 1]!.strokeStyle === DEFAULT_THEME.marker)
+      const tops = round.map((position) => {
+        const { box, angle } = frameGeometryOf(project, frameIdIn(project)).place(position)!
+        const centre = { x: (box.x + box.width / 2) * CELL_SIZE_PX, y: (box.y + box.height / 2) * CELL_SIZE_PX }
+        return [centre.x + 10 * Math.sin(angle), centre.y - 10 * Math.cos(angle)]
+      })
+      const sorted = (points: unknown[][]) => points.map((point) => point.map((value) => Math.round((value as number) * 100) / 100).join()).sort()
+      expect(sorted(marker.map((call) => call.args))).toEqual(sorted(tops))
     })
 
     it('glints the round just finished one bead at a time in its Row order, each turned to its panel (ticket 0730)', () => {
@@ -422,6 +429,79 @@ describe('renderOverlay', () => {
       // The first bead has started and the next not yet; a little later all four are washing.
       expect(washed(ROW_MOTION.glintStep / 2)).toHaveLength(1)
       expect(washed(4 * ROW_MOTION.glintStep)).toHaveLength(4)
+    })
+  })
+
+  describe('a turned Frame, and a Custom frame, drawn without the slow path (ticket 1265)', () => {
+    const SHAPES = ['roundRect', 'rect', 'moveTo', 'lineTo', 'arcTo', 'arc']
+    const TRANSFORMS = ['setTransform', 'translate', 'rotate', 'scale', 'transform']
+
+    /** The changes of transform made while a path holds shapes: between its begin and its fill, clip or stroke. */
+    function turnedMidPath(calls: ReturnType<typeof recordingContext>['calls']): string[] {
+      const found: string[] = []
+      let holds = false
+      for (const { name } of calls) {
+        if (name === 'beginPath' || name === 'fill' || name === 'clip' || name === 'stroke') holds = false
+        else if (SHAPES.includes(name)) holds = true
+        else if (holds && TRANSFORMS.includes(name)) found.push(name)
+      }
+      return found
+    }
+
+    const turned = (project: Project, quarterTurns: 1 | 2 | 3) => withLayers(project, { frame: { ...frameOf(project)!, quarterTurns } })
+    const drawn = (project: Project, more: Partial<Parameters<typeof renderOverlayWith>[1]> = {}) => {
+      const recording = recordingContext()
+      renderOverlay(recording.context, { project, region: whole(project), zoom: 1, space: spaceOf(project, true, frameIdIn(project)), ...more })
+      return recording
+    }
+    /** A Triangle four rounds across, its second round the current one. */
+    function triangle(): Project {
+      const open = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })
+      const sheet = withFrameSheet(open, undefined, { frame: frameIdIn(open) })
+      const placed = changeFrame(sheet, { custom: { shape: 'triangle', size: 4, centre: { row: 20, column: 20 } } }, frameIdIn(sheet))
+      if (placed.kind !== 'changed') throw new Error('expected a Triangle')
+      return moveToRow(placed.project, 2, frameIdIn(placed.project))
+    }
+
+    it.each([1, 2, 3] as const)('changes no transform while a path is built on a Frame turned %i quarters with Row progress started', (quarterTurns) => {
+      const project = turned(projectOf('peyote', 6, 8, { currentRow: 5 }), quarterTurns)
+      const { calls } = drawn(project, { rowMotion: { glints: [{ pass: 4, elapsed: 0.35 * ROW_MOTION.glint }] } })
+
+      expect(turnedMidPath(calls)).toEqual([])
+    })
+
+    it('changes none on a Custom frame either: its rings, shadows, glints and hover preview', () => {
+      const project = triangle()
+      const preview = { cells: frameLayoutOf(frameOf(project)!)!.positions.slice(0, 3).map(({ row, column }) => ({ row, column, layer: frameIdIn(project) })), color: '#e63746' }
+      for (const color of [preview.color, null]) {
+        const { calls } = drawn(project, { preview: { ...preview, color }, rowMotion: { glints: [{ pass: 1, elapsed: 0.35 * ROW_MOTION.glint }] } })
+
+        expect(calls.filter((call) => call.name === 'arcTo').length).toBeGreaterThan(0)
+        expect(turnedMidPath(calls)).toEqual([])
+      }
+    })
+
+    it('empties the path once a shadow is cast, so no later turn moves it', () => {
+      const project = turned(projectOf('peyote', 6, 8, { currentRow: 5 }), 1)
+      const { calls } = drawn(project)
+
+      // The two shadows (the done rows', the current pass's) are the only fills of a path in the shadow's black.
+      const after = calls.flatMap((call, at) => (call.name === 'fill' && call.fillStyle === '#000' ? [calls[at + 1]!.name] : []))
+      expect(after).toEqual(['beginPath', 'beginPath'])
+    })
+
+    it('joins a turned Frame\'s done rows and current pass into lines, as an upright Frame\'s', () => {
+      // Three passes of 8 beads done and the fourth being woven, on a Frame lying a quarter turned.
+      const project = turned(projectOf('loom', 5, 8, { currentRow: 3 }), 1)
+      const { calls } = drawn(project)
+
+      const clip = calls.findIndex((call) => call.name === 'clip')
+      const done = calls.slice(0, clip).filter((call) => call.name === 'roundRect')
+      // The three done lines, touching side by side, are one shape, where each bead was one of its own.
+      expect(done.map((call) => call.args.slice(2, 4))).toEqual([[160, 60]])
+      expect(ringRects(calls).map((call) => call.args.slice(2, 4))).toEqual(Array(8).fill([20, 20]))
+      // Only the raised beads themselves are still drawn turned.
+      expect(calls.filter((call) => call.name === 'rotate')).toHaveLength(8)
     })
   })
 
