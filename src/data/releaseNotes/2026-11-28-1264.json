@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-28",
+  "kind": "fixed",
+  "line": {
+    "en": "A press on a done row no longer flashes a dashed box, and the margin's dashed outline now shows round its own Frame",
+    "ru": "Нажатие на готовый ряд больше не вызывает вспышку пунктирного контура, а пунктирный контур полей появляется вокруг своей рамки",
+    "uk": "Натискання на готовий ряд більше не викликає спалах пунктирного контуру, а пунктирний контур полів з’являється навколо своєї рамки",
+    "be": "Націск на гатовы рад больш не выклікае ўспышку пункцірнага контуру, а пункцірны контур палёў з’яўляецца вакол сваёй рамкі",
+    "zh": "按已完成的行不再闪现虚线框，边距的虚线轮廓现在显示在对应边框的周围",
+    "es": "Pulsar una fila terminada ya no hace parpadear un recuadro discontinuo, y el contorno discontinuo del margen aparece alrededor de su propio marco",
+    "pl": "Naciśnięcie gotowego rzędu nie wywołuje już mignięcia przerywanej ramki, a przerywany obrys marginesu pojawia się wokół właściwej ramki"
+  }
+}

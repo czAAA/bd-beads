@@ -33,7 +33,8 @@ export function coverOf(frame: Rect, margin: number = MARGIN): Cover {
   return { frame, sheet: withMargin(frame, margin) }
 }
 
-/** The Frame grown by the margin on every side: the Frame and its margin together. */
+/** The Frame grown by the margin on every side: the Frame and its margin together.
+ * @internal Tests check it on its own; the app asks `coverOf`. */
 export function withMargin(frame: Rect, margin: number = MARGIN): Rect {
   return { row: frame.row - margin, column: frame.column - margin, rows: frame.rows + 2 * margin, columns: frame.columns + 2 * margin }
 }

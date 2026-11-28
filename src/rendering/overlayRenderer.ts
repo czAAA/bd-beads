@@ -1,7 +1,6 @@
 import { isFrameLayer, type FrameRef, type GridPosition, type PreviewCell } from '../domain/grid'
 import { describeWeave, type Technique, type Weave } from '../domain/weave'
-import { coversOf } from '../domain/sheets'
-import { MARGIN, withMargin } from '../domain/margin'
+import { MARGIN } from '../domain/margin'
 import { beadRoundness, type BeadCell } from '../domain/weave'
 import { rowOrderOf } from '../domain/frameShape'
 import type { LayerGeometry } from '../domain/layerGeometry'
@@ -16,7 +15,7 @@ import { brighten, CURRENT_ROW_BRIGHTNESS, DEFAULT_THEME, drawBeadLetter, drawFl
 import { beadInSpace, inSpace, geometryDrawnAlone, spaceOf, type Space } from './space'
 import { drawAreaCorners, drawFrameEditing, drawRulers } from './rulerRenderer'
 import { outsetBox, type HandleId, type Outset } from './frameHandles'
-import { visibleBeadsInSpace, type DrawnProject } from './projectRenderer'
+import { marginSheetPx, visibleBeadsInSpace, type DrawnProject } from './projectRenderer'
 import { rulersOf, type RulerLayout } from './rulers'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { gridBox, inGridPx, positionBoxPx, positionsBoxPx, setGridTransform, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
@@ -965,10 +964,8 @@ function stampInView(stamp: PasteStamp, view: VisiblePositions, keeps?: (cell: G
 const MARGIN_OUTLINE_DASH_PX = [4, 3]
 const MARGIN_OUTLINE_RADIUS_PX = 12
 
-/** Strokes the box round the margin's drawn extent on the Canvas (ticket 372): a staggered Technique adds half a bead across
- * (brick stitch) or down (peyote), so it is not `rows * CELL_SIZE_PX`. */
-function drawMarginOutline(context: DrawingContext, weave: Weave, frame: Rect, zoom: number, opacity: number, theme: ProjectTheme, margin: number): void {
-  const { x, y, width, height } = gridBox(weave, withMargin(frame, margin))
+/** Strokes the box of a Frame's margin sheet in its own drawing (tickets 372, 1264), as the sheet itself is drawn. */
+function drawMarginOutline(context: DrawingContext, { x, y, width, height }: Region, zoom: number, opacity: number, theme: ProjectTheme): void {
   context.save()
   context.globalAlpha = opacity
   context.strokeStyle = theme.pieceLine
@@ -1131,7 +1128,6 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   // Which layers' items this draws: on the Canvas, one of them where asked (ticket 1187).
   const ofCanvas = space.open && !isFrameLayer(layer)
   const ofFrame = !space.open || layer !== 'canvas'
-  const covered = coversOf(project).find((cover) => cover.ref === ref)
   const canvasWeaveOf = canvasWeave(project)
   const frameSpace = frame ? spaceOf(project, false, ref) : undefined
   const geometry = frame || !space.open ? geometryDrawnAlone(project, ref) : undefined
@@ -1145,9 +1141,8 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   const canvasCells = preview && space.open ? splitOnce(preview.cells, project, space, 'canvas', offFrame) : []
   const canvasStamp = preview?.stamp && space.open ? offFrameStamp(preview.stamp) : []
 
-  if (space.open && ofFrame && marginOutline > 0 && frameById(project, ref)) {
-    if (covered) drawMarginOutline(context, canvasWeaveOf, covered.frame, zoom, marginOutline, theme, margin)
-  }
+  const marginBox = space.open && ofFrame && marginOutline > 0 ? marginSheetPx(project, ref, margin)?.sheet : undefined
+  if (marginBox) drawMarginOutline(context, marginBox, zoom, marginOutline, theme)
   // The Mirror's Area (ADR 0082), drawn while it is on: a Canvas rectangle with its Axes and its handles after, or the
   // whole Frame's Axes.
   const canvasArea = mirror?.place?.layer === 'canvas' ? mirror.place.area : undefined

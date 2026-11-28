@@ -425,6 +425,12 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     return props.tools.blocksMargin && !mayPlace(props.project, bead)
   }
 
+  /** Whether a refused press at a bead shows the margin's outline (ticket 276): one on the margin, or where a Selection
+   * cannot start. A row marked done refuses too, but the not-allowed pointer alone says it (ticket 1264). */
+  function flashesMargin(bead: GridPosition): boolean {
+    return refusesSelectionStart(bead) || (props.tools.blocksMargin && inMargin(coversOf(props.project), bead))
+  }
+
   /** A bead's row and column for an event, and its layer where it is a Frame's (its own row and column, which only the
    * layer names, ADR 0066), or where the position alone would name the other one. */
   function cellArguments(bead: GridPosition): [row: number, column: number, layer?: Layer] {
@@ -947,7 +953,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     const previewed = props.tools.tool === 'fill' ? [] : (props.previewCells ?? [])
     const pasted = [...previewed, ...(props.previewStamp ? stampCells(props.previewStamp) : [])]
     if (event.button === 0 && (refusesMargin(bead) || pasted.some((cell) => refusesMargin(cell)))) {
-      refusePress()
+      if ([bead, ...pasted].some(flashesMargin)) refusePress()
       if (refusesSelectionStart(bead)) return
     }
 
