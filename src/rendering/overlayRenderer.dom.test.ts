@@ -2,8 +2,6 @@ import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Layer, Rotation } from '../domain/grid'
 import type { Rect } from '../domain/canvas'
-import { withMargin } from '../domain/margin'
-import { coversOf } from '../domain/sheets'
 import { createProject } from '../domain/createProject'
 import { findBead } from '../domain/beads'
 import { replaceBead } from '../domain/projectBead'
@@ -1103,33 +1101,31 @@ describe('renderOverlay', () => {
       expect(stroke.globalAlpha).toBe(0.5)
     })
 
-    // The margin's cells come from `withMargin`; the sizes are worked out here from the bead geometry (CELL_SIZE_PX 20), not from `projectExtentPx`.
-    const outline = (technique: Technique, frame: Rect) => {
+    // The Frame's own drawing starts at its first bead, wherever it lies on the Table; the sizes are worked out here from
+    // the bead geometry (CELL_SIZE_PX 20, a margin of 4 positions), not from `projectExtentPx`.
+    const outline = (technique: Technique, frame: Rect & { quarterTurns?: 1 }) => {
       const project = withLayers(projectOf(technique, 4, 4, { marks: false }), { frame: { technique, ...frame, beads: {} } })
       const { context, calls } = recordingContext()
       renderOverlay(context, { project, space: spaceOf(project, true, frameIdIn(project)), region: { x: 0, y: 0, width: 400, height: 400 }, zoom: 1, marginOutline: 1 })
-      const [x, , width, height] = calls.find((call) => call.name === 'roundRect')!.args as number[]
-      // The margin's Canvas positions: those the Frame covers, a margin of 4 round them (spec 1234).
-      return { x, width, height, outer: withMargin(coversOf(project)[0]!.frame) }
+      const [x, y, width, height] = calls.find((call) => call.name === 'roundRect')!.args as number[]
+      return { x, y, width, height }
     }
     const frame = { row: 5, column: 5, rows: 4, columns: 4 }
 
     it.each([
-      ['loom', (rows: number, columns: number) => ({ width: columns * 20, height: rows * 20 })],
-      ['peyote', (rows: number, columns: number) => ({ width: columns * 20, height: rows * 20 + 10 })], // shifted columns add half a bead down
-      ['brick', (rows: number, columns: number) => ({ width: columns * 20 + 10, height: rows * 20 })], // shifted rows add half a bead across
-    ] as const)('wraps the %s margin as drawn, not as a full-bead grid', (technique, sizeOf) => {
-      const { width, height, outer } = outline(technique, frame)
-
-      expect({ width, height }).toEqual(sizeOf(outer.rows, outer.columns))
+      ['loom', { width: 240, height: 240 }],
+      ['peyote', { width: 240, height: 250 }], // shifted columns add half a bead down
+      ['brick', { width: 250, height: 240 }], // shifted rows add half a bead across
+    ] as const)('wraps the %s margin as drawn, not as a full-bead grid', (technique, size) => {
+      expect(outline(technique, frame)).toEqual({ x: -80, y: -80, ...size })
     })
 
-    it('starts at the margin\'s own column even when its first row is a shifted one', () => {
-      const shiftedFirstRow = { ...frame, row: 8, column: 8 }
-      const { x, outer } = outline('peyote', shiftedFirstRow)
+    it('stays round its own Frame wherever that lies on the Canvas (ticket 1264)', () => {
+      expect(outline('peyote', { ...frame, row: 40, column: 23 })).toEqual({ x: -80, y: -80, width: 240, height: 250 })
+    })
 
-      expect(outer.row % 2).toBe(1)
-      expect(x).toBe(outer.column * 20)
+    it('lies as a turned Frame does (ticket 1264)', () => {
+      expect(outline('loom', { ...frame, rows: 6, quarterTurns: 1 })).toEqual({ x: -80, y: -80, width: 280, height: 240 })
     })
 
     it('draws nothing while it is faded out', () => {

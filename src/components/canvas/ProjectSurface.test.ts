@@ -1572,6 +1572,25 @@ describe('ProjectSurface', () => {
         await vi.waitFor(() => expect(dashed()).toBe(true))
       })
 
+      it('refuses a press on a row marked done without the margin\'s outline: the not-allowed pointer says it (ticket 1264)', async () => {
+        const project = withLayers(framed(), { ownProgress: { direction: 'rows', currentRow: 2, currentColumn: 0 } })
+        const { wrapper } = await mountSurface(project, 1, { x: 0, y: 0 }, { tools: can({ blocksMargin: true }) })
+        const surface = wrapper.find('[data-testid="project-surface"]')
+        const dashed = () => context.named('setLineDash').some(({ args }) => (args[0] as number[]).length > 0)
+
+        vi.useFakeTimers()
+        try {
+          await surface.trigger('pointerdown', { ...centreOf(project, 10, 10), button: 0, buttons: 1 })
+          // Past the margin cue's fade-in, which draws frame by frame.
+          await vi.advanceTimersByTimeAsync(500)
+
+          expect(surface.classes()).toContain('project-surface--refused')
+          expect(dashed()).toBe(false)
+        } finally {
+          vi.useRealTimers()
+        }
+      })
+
       it('takes no press on the expanded Frame\'s paper, which hides the Canvas round it (tickets 1194, 1260)', async () => {
         const project = framed()
         const none = { top: 0, right: 0, bottom: 0, left: 0 }
