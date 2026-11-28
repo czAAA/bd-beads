@@ -1,7 +1,7 @@
 import { test, type Page } from '@playwright/test'
 import { openApp, settle } from '../support/app'
 import { fixtureProject } from '../support/projects'
-import { frames, watchFrames } from './gestures'
+import { frames, MOVES, watchFrames } from './gestures'
 
 // Pans, hovers and zooms over a turned 300 × 120 peyote Frame with rows done (ticket 1266, ADR 0104), WebKit at an
 // iPad's density, `E2E_PORT=<a free port> npm run perf -- doneRows`: frame gaps, the overlay's and the Frame's draw
@@ -9,7 +9,6 @@ import { frames, watchFrames } from './gestures'
 
 const DONE = (process.env.PERF_DONE ?? '0,10,250').split(',').map(Number)
 const [COLUMNS, ROWS] = [120, 300]
-const MOVES = 60
 
 test.use({ browserName: 'webkit', deviceScaleFactor: 2, viewport: { width: 1366, height: 1024 } })
 

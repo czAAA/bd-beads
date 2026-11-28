@@ -181,6 +181,8 @@ describe('what Row progress costs, however many passes are done (ADR 0104)', () 
 
       expect(found.length).toBeGreaterThan(0)
       expect(Math.max(...found)).toBeLessThanOrEqual(MOST_ROUNDED)
+      // Nor a shape per bead drawn straight: the done lines are one area, whatever their number.
+      expect(cutLoops(drawn(long(technique, quarterTurns, done)).calls)).toHaveLength(1)
     }
   })
 

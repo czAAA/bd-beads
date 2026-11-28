@@ -7,7 +7,7 @@ import { currentPass, rowProgressOf } from '../domain/rowProgress'
 import { boxLoop, cutCorners, grownLoop, outlineOf, type Loop } from './areaOutline'
 import { type DrawingContext, type ProjectTheme } from './beadLook'
 import { drawsDraft } from './draftRenderer'
-import { casterGrowth, drawnCornerOf, folded, passCells, raisedBy, turnedCornerOf, turnedPoint, type PassCell, type Turn } from './passCells'
+import { casterGrowth, drawnCornerOf, folded, inLayer, passCells, raisedBy, turnedCornerOf, type PassCell, type Turn } from './passCells'
 import { lookSideOf } from './pieceGround'
 import type { DrawnProject } from './projectRenderer'
 import { geometryDrawnAlone, type Space } from './space'
@@ -67,8 +67,11 @@ function traceLoops(context: DrawingContext, loops: readonly Loop[], dx = 0, dy 
  * lie at their panels' angles and have no simple outline, its beads one by one. */
 interface DoneArea {
   outline: Loop[]
-  beads: PassCell[]
+  beads: TurnedCell[]
 }
+
+/** A pass position lying at its own angle. */
+type TurnedCell = PassCell & { turned: Turn }
 
 /** Each Frame's done area, kept while its sheet, place and pointer stay: a pan draws the Frame again and must not walk
  * its done beads (ticket 1251). */
@@ -85,18 +88,16 @@ function doneAreaOf(project: DrawnProject, space: Space, ref: FrameRef): DoneAre
   const cells = passCells(project, space, geometryDrawnAlone(project, ref), passes, ref).map(folded)
   // Color plays no part in the shape; joined into lines first, the outline is traced from far fewer boxes.
   const upright = joinedTouching(cells.filter((cell) => !cell.turned).map((cell) => ({ ...cell, color: null })))
-  const area = { outline: outlineOf(upright), beads: cells.filter((cell) => cell.turned) }
+  const area = { outline: outlineOf(upright), beads: cells.filter((cell): cell is TurnedCell => !!cell.turned) }
   doneAreas.set(ref, { key, area })
   return area
 }
 
-/** A turned bead's box, `by` px larger on every side, as a loop with its corners cut, turned in its points. */
-function beadLoop(bead: PassCell & { turned: Turn }, by: number, radius: number): Loop {
-  const { x, y, width, height } = bead
-  return cutCorners(grownLoop(boxLoop({ x, y, width, height }), by), radius).map((point) => {
-    const [tx, ty] = turnedPoint(bead.turned, point.x, point.y)
-    return { x: tx, y: ty }
-  })
+/** A turned bead's box, `by` px larger on every side, as a loop with its corners cut for the bead drawn there, turned in
+ * its points. */
+function beadLoop(bead: TurnedCell, by: number, theme: ProjectTheme): Loop {
+  const grown = raisedBy(bead, by)
+  return inLayer(grown.turned, cutCorners(boxLoop(grown), turnedCornerOf(grown, theme)))
 }
 
 /** The done area's straight-edged loops `by` px larger than its beads' boxes, each corner cut for the one drawn there. */
@@ -104,7 +105,7 @@ function loopsOf({ outline, beads }: DoneArea, by: number, weave: Weave, theme: 
   const corner = drawnCornerOf(weave, by, theme)
   return [
     ...outline.map((loop) => cutCorners(grownLoop(loop, by), corner)),
-    ...beads.map((bead) => beadLoop(bead as PassCell & { turned: Turn }, by, turnedCornerOf(raisedBy(bead, by), theme))),
+    ...beads.map((bead) => beadLoop(bead, by, theme)),
   ]
 }
 

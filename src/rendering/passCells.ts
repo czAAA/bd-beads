@@ -48,6 +48,14 @@ export function turnedPoint({ centre, angle }: Turn, u: number, v: number): [num
   return [centre.x + u * cos - v * sin, centre.y + u * sin + v * cos]
 }
 
+/** Points of a turned box, counted from its middle, where they lie in the layer. */
+export function inLayer(turn: Turn, points: readonly { x: number; y: number }[]): { x: number; y: number }[] {
+  return points.map((point) => {
+    const [x, y] = turnedPoint(turn, point.x, point.y)
+    return { x, y }
+  })
+}
+
 /** Float noise of a turned box's edges (60 as 59.99999999999999) would keep touching beads from joining. */
 const settled = (px: number) => Math.round(px * 1e6) / 1e6
 

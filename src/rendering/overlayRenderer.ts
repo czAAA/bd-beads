@@ -20,7 +20,8 @@ import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { gridBox, inGridPx, positionsBoxPx, setGridTransform, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching } from './beadLook'
 import { joinedTouching } from './touchingCells'
-import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, RAISE_PX, raisedBy, turnedCornerOf, turnedPoint, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
+import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, RAISE_PX, raisedBy, turnedCornerOf, inLayer, turnedPoint, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
+import { boxLoop } from './areaOutline'
 import { castShadow, showsShadow } from './raisedShadow'
 import { canvasLook } from './projectRenderer'
 import { drawDraftBeads, drawsDraft } from './draftRenderer'
@@ -276,12 +277,8 @@ function drawRaisedShadow(context: DrawingContext, beads: readonly PassCell[], w
 
 /** A pass bead's four corners where they lie in the layer. */
 function cornersOf(bead: PassCell): LayoutPoint[] {
-  return [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => {
-    const [x, y] = [bead.x + u! * bead.width, bead.y + v! * bead.height]
-    if (!bead.turned) return { x, y }
-    const [tx, ty] = turnedPoint(bead.turned, x, y)
-    return { x: tx, y: ty }
-  })
+  const corners = boxLoop(bead)
+  return bead.turned ? inLayer(bead.turned, corners) : corners
 }
 
 /** The glint (ticket 0730, BeadBoard card): each bead of a pass just finished washed in white, one after another in
