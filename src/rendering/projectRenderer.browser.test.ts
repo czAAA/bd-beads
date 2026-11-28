@@ -97,7 +97,8 @@ describe.each(['toho-cube-1.5mm', 'toho-round-11-0'])('drawing again the passes 
       const [before, after] = [moveToRow(turned, from, frameIdIn(turned)), moveToRow(turned, to, frameIdIn(turned))]
       const step = stepLines(after, rowProgressOf(before, frameIdIn(before)), frameIdIn(after))!
       // A Frame is drawn at its own origin (spec 1234), so its lines are the Frame's own.
-      const lines = { first: step.lines[0]!, last: step.lines.at(-1)! }
+      // And the line either side of them, which the done rows' shadow reaches (ticket 1266).
+      const lines = { first: step.lines[0]! - 1, last: step.lines.at(-1)! + 1 }
       const whole = surface()
       draw(after, whole, undefined, { rowMarks: true })
       const banded = surface()

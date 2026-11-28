@@ -2,27 +2,27 @@ import { isFrameLayer, type FrameRef, type GridPosition, type PreviewCell } from
 import { describeWeave, type Technique, type Weave } from '../domain/weave'
 import { MARGIN } from '../domain/margin'
 import { beadRoundness, type BeadCell } from '../domain/weave'
-import { rowOrderOf, turnedGrid } from '../domain/frameShape'
 import type { LayerGeometry } from '../domain/layerGeometry'
 import type { Layer } from '../domain/layers'
-import { colorAt, frameContains, type Rect, type FrameSheet } from '../domain/canvas'
+import { frameContains, type Rect, type FrameSheet } from '../domain/canvas'
 import { canvasWeave, frameScale, frameWeave } from '../domain/layerWeave'
-import { currentPass, ownRowWayOf, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
+import { currentPass, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
 import { selectionFrame, selectionHasHandles, selectionLayer as selectionLayerOf, type PastedCell, type PasteStamp, type Selection } from '../domain/selection'
 import type { VisiblePositions } from '../domain/weaveGeometry'
 import { GLINT_COLOR, ROW_MOTION, glintMs, glintWash } from './rowMotion'
 import { brighten, CURRENT_ROW_BRIGHTNESS, DEFAULT_THEME, drawBeadLetter, drawFlatBead, flatLook, type DrawingContext, type ProjectTheme } from './beadLook'
-import { beadInSpace, inSpace, geometryDrawnAlone, spaceOf, type Space } from './space'
+import { inSpace, geometryDrawnAlone, spaceOf, type Space } from './space'
 import { drawAreaCorners, drawFrameEditing, drawRulers } from './rulerRenderer'
 import { outsetBox, type HandleId, type Outset } from './frameHandles'
 import { marginSheetPx, visibleBeadsInSpace, type DrawnProject } from './projectRenderer'
 import { rulersOf, type RulerLayout } from './rulers'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
-import { gridBox, inGridPx, positionBoxPx, positionsBoxPx, setGridTransform, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
+import { gridBox, inGridPx, positionsBoxPx, setGridTransform, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching } from './beadLook'
 import { joinedTouching } from './touchingCells'
+import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, RAISE_PX, raisedBy, turnedCornerOf, turnedPoint, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
+import { castShadow, showsShadow } from './raisedShadow'
 import { canvasLook } from './projectRenderer'
-import { lookSideOf } from './pieceGround'
 import { drawDraftBeads, drawsDraft } from './draftRenderer'
 import { drawTile, markLookAt, markLookOf, tileEdgeColorOf } from './tonalTiles'
 import { beadsOfLayer, firstFrameId, quarterTurnOf, frameById } from '../domain/layerRecord'
@@ -39,17 +39,6 @@ const MARKER_RING_PX = 2
 
 /** The case line's thickness: the `canvas` line directly inside the ring (ticket 1031, BeadBoard card). */
 const MARKER_CASE_PX = 1
-
-/** How much larger than its neighbours a bead of the current pass is drawn on every side, in the layer's px (ticket
- * 1032, BeadBoard card): two touching beads' rings then share one `marker` line. */
-const RAISE_PX = 1
-
-/** Further than any Frame reaches in its own px: the outer edge of the cut round the done rows' shadow. */
-const OUTSIDE_PX = 1e7
-
-/** The one shadow under the current pass's raised beads (ticket 1032, BeadBoard card): its blur's spread (a CSS
- * `blur()`) and fall in px at 100% zoom, on the screen whatever the turn, and its black's opacity in each look. */
-const RAISED_SHADOW = { blur: 5, down: 2, opacity: { dark: 0.72, light: 0.24 } } as const
 
 /** What a hover preview shows a bead in (BeadHover card): the chosen color at 60%, over whatever the bead holds. */
 const PREVIEW_OPACITY = 0.6
@@ -201,47 +190,6 @@ export interface RowMotion {
   glide?: { from: number; elapsed: number }
 }
 
-/** How a box centred on 0, 0 lies in its layer: turned to `angle` about its middle, which is at `centre`. */
-interface Turn {
-  centre: { x: number; y: number }
-  angle: number
-}
-
-/** A box as it goes into a path: where it lies, or centred on 0, 0 and turned. */
-interface PathBox {
-  x: number
-  y: number
-  width: number
-  height: number
-  turned?: Turn
-}
-
-/** A bead the current pass weaves: its cell, top left, and its color. On a Custom frame (ticket 0594) or a turned one
- * its box is turned, `byQuarters` where the turn is a turned Frame's, by whole quarters (ticket 0667). */
-interface PassBead extends PathBox {
-  color: string
-  turned?: Turn & { radius: number; byQuarters?: boolean }
-}
-
-/** Where a point of a turned box, counted from its middle, lies in the layer. */
-function turnedPoint({ centre, angle }: Turn, u: number, v: number): [number, number] {
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
-  return [centre.x + u * cos - v * sin, centre.y + u * sin + v * cos]
-}
-
-/** Float noise of a turned box's edges (60 as 59.99999999999999) would keep touching beads from joining. */
-const settled = (px: number) => Math.round(px * 1e6) / 1e6
-
-/** A turned Frame's bead with the turn folded into its box (ticket 1265): upright, so it joins its neighbours and goes
- * into a path as an upright Frame's does. A Custom frame's bead keeps its own angle. */
-function folded<Cell extends PassCell>(bead: Cell): Cell {
-  if (!bead.turned?.byQuarters) return bead
-  const { centre, angle } = bead.turned
-  const sideways = Math.round(angle / (Math.PI / 2)) % 2 !== 0
-  const [width, height] = sideways ? [bead.height, bead.width] : [bead.width, bead.height]
-  return { ...bead, x: settled(centre.x - width / 2), y: settled(centre.y - height / 2), width, height, turned: undefined }
-}
-
 /** Draws a pass bead where it lies: in place, or on a Custom frame turned about its centre. */
 function inPlace(context: DrawingContext, bead: PassCell, draw: () => void): void {
   if (!bead.turned) {
@@ -255,74 +203,9 @@ function inPlace(context: DrawingContext, bead: PassCell, draw: () => void): voi
   context.restore()
 }
 
-/** An upright pass bead's corner radius, `by` px rounder as its box grows `by` px on every side (ticket 1032). */
-function cornerOf(weave: Weave, by: number): number {
-  return beadRoundness(weave.technique, weave.cell) * CELL_SIZE_PX + by
-}
-
-/** The corner of what is laid round or over a bead of the Weave, `by` px outside its box, as `theme` draws the bead
- * (a touching round one is not the pill its cell's corner says, ticket 1252). */
-function drawnCornerOf(weave: Weave, by: number, theme: ProjectTheme): number {
-  const box = boxesOf(weave)(0, 0)
-  return bodyCorner(cornerOf(weave, by), box.width + by * 2, box.height + by * 2, theme)
-}
-
 /** The theme whose bead shapes a layer drawn at `deviceScale` shows: the flat one's in the draft look. */
 function shapesOf(theme: ProjectTheme, deviceScale: number): ProjectTheme {
   return drawsDraft(deviceScale) ? flatLook(theme) : theme
-}
-
-/** `drawnCornerOf` for a bead lying at its panel's angle, which carries its own corner. */
-function turnedCornerOf(bead: PassCell, theme: ProjectTheme): number {
-  return bodyCorner(bead.turned!.radius, bead.width, bead.height, theme)
-}
-
-/** A pass bead drawn `by` px larger on every side, its corner `by` px rounder where it carries its own (ticket 1032). */
-function raisedBy<Cell extends PassCell>(bead: Cell, by: number): Cell {
-  if (by === 0) return bead
-  const turned = bead.turned && { ...bead.turned, radius: bead.turned.radius + by }
-  return { ...bead, x: bead.x - by, y: bead.y - by, width: bead.width + by * 2, height: bead.height + by * 2, turned }
-}
-
-/** A position of a pass: its bead's box and color, null where it holds none (raised all the same, ticket 1251). */
-type PassCell = Omit<PassBead, 'color'> & { color: string | null }
-
-const isPainted = (cell: PassCell): cell is PassBead => cell.color !== null
-
-/** The positions the `passes` weave, each pass's in order along its line (on peyote's later lines only half the line
- * is); none when the Frame has no such pass. */
-function passCells(project: DrawnProject, space: Space, geometry: LayerGeometry, passes: readonly number[], ref: FrameRef, view?: VisiblePositions): PassCell[] {
-  if (!space.hasFrame) {
-    return []
-  }
-  const weave = frameWeave(project, ref)
-  const frame = frameById(project, ref)
-  // The Frame's Row order in its own rows (turned, it lies in others: ticket 0667), or one over the Project drawn alone,
-  // measured as its space is.
-  const { rows, columns } = frame ?? space
-  const order = rowOrderOf({ ...weave, shape: frame?.shape, settings: frame?.settings, quarterTurns: frame?.quarterTurns, rows, columns }, ownRowWayOf(project, undefined, ref))
-  if (frame && !geometry.grid) {
-    // A Custom frame's pass is its layout's beads, named by round and place, each at its panel's angle (ticket 0594); a
-    // turned Frame's is its own grid's, all at its turn.
-    const byQuarters = turnedGrid(frame)
-    const beads = beadsOfLayer(project, ref)!
-    return passes.flatMap((pass) => order.positionsOf(pass)).flatMap((position) => {
-      const color = colorAt(beads, position.row, position.column)
-      const place = geometry.place(position)
-      if (!place) return []
-      const { x, y, width, height } = inGridPx(place.box)
-      const radius = beadRoundness(weave.technique, weave.cell) * width
-      return [{ x: -width / 2, y: -height / 2, width, height, color, turned: { centre: { x: x + width / 2, y: y + height / 2 }, angle: place.angle, radius, byQuarters } }]
-    })
-  }
-  return passes.flatMap((pass) => order.positionsOf(pass)).flatMap((position) => {
-    const row = space.origin.row + position.row
-    const column = space.origin.column + position.column
-    // Empty positions are drawn too, so a long line is cut to the view's: the cost follows what is in it.
-    const columns = view && row >= view.firstRow && row <= view.lastRow ? view.columnsOf(row) : undefined
-    if (view && (!columns || column < columns.first || column > columns.last)) return []
-    return [{ ...positionBoxPx(weave, row, column), color: beadInSpace(project, space, row, column, ref) }]
-  })
 }
 
 /** One pass's positions, the current one's with none named. */
@@ -370,86 +253,35 @@ function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], we
   }
 }
 
-/** Where a point of a pass bead's box lands across the device's pixels, under the transform `m`. */
-function deviceX(m: DOMMatrix2DInit, bead: PassCell, x: number, y: number): number {
-  const { a = 1, c = 0, e = 0 } = m
-  if (!bead.turned) return a * x + c * y + e
-  const [tx, ty] = turnedPoint(bead.turned, x, y)
-  return a * tx + c * ty + e
-}
-
 // The current pass's shadow (ticket 1032): the raised beads' bodies as one shape, a row's (or column's) touching beads
-// joined, filled once. The shape lies left of the device's pixels and the shadow is cast back, so only the shadow shows
-// (Safari took seconds over a blurred path of many shapes: ticket 1030). Light and dark on screen only, not the draft look.
+// joined, filled once and cast back (`castShadow`).
 function drawRaisedShadow(context: DrawingContext, beads: readonly PassCell[], weave: Weave, deviceScale: number, theme: ProjectTheme): void {
-  // The screen's full look is told by its own-color rim.
-  if (!beads.length || !theme.ownColorRim || drawsDraft(deviceScale)) return
-  const box = boxesOf(weave)(0, 0)
-  const inset = drawsTouching(cornerOf(weave, 0), box.width, theme) ? 0 : BEAD_GAP_PX / 2
-  const body = (bead: PassCell) => raisedBy(bead, RAISE_PX - inset)
-  const corner = drawnCornerOf(weave, RAISE_PX - inset, theme)
+  if (!beads.length || !showsShadow(deviceScale, theme)) return
+  const grown = casterGrowth(weave, theme)
+  const body = (bead: PassCell) => raisedBy(bead, grown)
+  const corner = drawnCornerOf(weave, grown, theme)
   const lying = beads.map(folded)
   const upright = joinedTouching(lying.filter((bead) => !bead.turned)).map((cell) => body(cell))
   const turned = lying.filter((bead) => bead.turned).map(body)
-  const shapes = [...upright, ...turned]
-  const m = context.getTransform()
-  const right = Math.max(0, ...shapes.flatMap((shape) => [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => deviceX(m, shape, shape.x + u! * shape.width, shape.y + v! * shape.height))))
-  const aside = Math.ceil(right) + 2
-  // That shift to the left in the device's px, in the layer's own; a turned bead is moved by its centre.
-  const { a = 1, b = 0, c = 0, d = 1 } = m
-  const det = a * d - b * c
-  const [dx, dy] = [(-aside * d) / det, (aside * b) / det]
-  context.save()
-  context.beginPath()
-  for (const shape of upright) roundedRect(context, shape.x + dx, shape.y + dy, shape.width, shape.height, corner)
-  for (const shape of turned) {
-    const { centre } = shape.turned!
-    const moved = { ...shape, turned: { ...shape.turned!, centre: { x: centre.x + dx, y: centre.y + dy } } }
-    boxPath(context, moved, turnedCornerOf(shape, theme))
-  }
-  context.fillStyle = '#000'
-  context.shadowColor = `rgba(0, 0, 0, ${RAISED_SHADOW.opacity[lookSideOf(theme.canvas)]})`
-  context.shadowBlur = RAISED_SHADOW.blur * 2 * deviceScale
-  context.shadowOffsetX = aside
-  context.shadowOffsetY = RAISED_SHADOW.down * deviceScale
-  context.fill()
-  // Emptied: WebKit moves the current path again at every later change of transform (ticket 1265).
-  context.beginPath()
-  context.restore()
+  const corners = [...upright, ...turned].flatMap(cornersOf)
+  castShadow(context, corners, deviceScale, theme, (dx, dy) => {
+    for (const shape of upright) roundedRect(context, shape.x + dx, shape.y + dy, shape.width, shape.height, corner)
+    for (const shape of turned) {
+      const { centre } = shape.turned!
+      const moved = { ...shape, turned: { ...shape.turned!, centre: { x: centre.x + dx, y: centre.y + dy } } }
+      boxPath(context, moved, turnedCornerOf(shape, theme))
+    }
+  })
 }
 
-/** The finished passes' positions as the few shapes their shadow is cast from, kept per Frame while its sheet, place
- * and pointer stay: a hover draws the overlay again and must not walk a whole Frame's beads (ticket 1251). */
-const doneShapes = new Map<FrameRef, { key: string; shapes: PassCell[] }>()
-
-function doneShapesOf(project: DrawnProject, space: Space, geometry: LayerGeometry, ref: FrameRef): PassCell[] {
-  const done = currentPass(rowProgressOf(project, ref))
-  if (done <= 0) return []
-  const { beads: _beads, centre: _centre, ...sheet } = frameById(project, ref) ?? {}
-  const key = JSON.stringify([sheet, frameWeave(project, ref), rowProgressOf(project, ref), space.origin, space.rows, space.columns, space.hasFrame])
-  const kept = doneShapes.get(ref)
-  if (kept?.key === key) return kept.shapes
-  const cells = passCells(project, space, geometry, Array.from({ length: done }, (_, pass) => pass), ref).map(folded)
-  // Color plays no part in the shape.
-  const shapes = [...joinedTouching(cells.filter((cell) => !cell.turned).map((cell) => ({ ...cell, color: null }))), ...cells.filter((cell) => cell.turned)]
-  doneShapes.set(ref, { key, shapes })
-  return shapes
-}
-
-// The rows marked done stay raised (ticket 1251): the same shadow, cut to outside their own cells, so it lies round and
-// below them and their faded beads, drawn by the layer under this one, show as they are.
-function drawDoneShadow(context: DrawingContext, shapes: readonly PassCell[], weave: Weave, deviceScale: number, theme: ProjectTheme): void {
-  if (!shapes.length || !theme.ownColorRim || drawsDraft(deviceScale)) return
-  context.save()
-  context.beginPath()
-  context.moveTo(-OUTSIDE_PX, -OUTSIDE_PX)
-  for (const [x, y] of [[1, -1], [1, 1], [-1, 1]] as const) context.lineTo(x * OUTSIDE_PX, y * OUTSIDE_PX)
-  context.closePath()
-  const corner = drawnCornerOf(weave, 0, theme)
-  for (const shape of shapes) boxPath(context, shape, shape.turned ? turnedCornerOf(shape, theme) : corner)
-  context.clip('evenodd')
-  drawRaisedShadow(context, shapes, weave, deviceScale, theme)
-  context.restore()
+/** A pass bead's four corners where they lie in the layer. */
+function cornersOf(bead: PassCell): LayoutPoint[] {
+  return [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => {
+    const [x, y] = [bead.x + u! * bead.width, bead.y + v! * bead.height]
+    if (!bead.turned) return { x, y }
+    const [tx, ty] = turnedPoint(bead.turned, x, y)
+    return { x: tx, y: ty }
+  })
 }
 
 /** The glint (ticket 0730, BeadBoard card): each bead of a pass just finished washed in white, one after another in
@@ -699,16 +531,6 @@ function drawTurnedPreview(context: DrawingContext, geometry: LayerGeometry, rou
 /** A bead as drawn: where it sits and how big, with its corner radius. */
 interface BeadRect extends PathBox {
   radius: number
-}
-
-/** Where a position's bead is in its layer's Weave, in grid px. */
-type BoxOf = (row: number, column: number) => { x: number; y: number; width: number; height: number }
-
-/** `positionBoxPx` with the Weave's geometry looked up once, not for every bead of a big block or shape (ticket 0675). */
-function boxesOf(weave: Weave): BoxOf {
-  const description = describeWeave(weave)
-  const size = cellSizePx(weave.technique, weave.cell)
-  return (row, column) => description.box({ row, column }, size.width, size.height)
 }
 
 /** A bead-sized square (or rounded square, with a radius) in a color at the hover preview's faint opacity. */
@@ -1223,8 +1045,6 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
     context.translate(origin.x, origin.y)
     if (scale !== 1) context.scale(scale, scale)
     const inPass = showRows ? beadsInPass(project, sheetSpace, geometry!, undefined, ref, geometry!.grid ? sheetView() : undefined) : []
-    // The rows marked done first: the current pass is raised over them.
-    if (showRows) drawDoneShadow(context, doneShapesOf(project, sheetSpace, geometry!, ref), sheetWeave, zoom * scale * pixelRatio, theme)
     // Under the current pass, so on peyote and brick stitch its lifted beads still lie over the one just finished.
     for (const { pass, elapsed } of showRows ? (rowMotion?.glints ?? []) : []) {
       const finished = beadsInPass(project, sheetSpace, geometry!, pass, ref).filter(isPainted)

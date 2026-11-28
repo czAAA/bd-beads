@@ -95,6 +95,34 @@ export function recordingContext() {
   return { context, calls, named: (name: string) => calls.filter((call) => call.name === name) }
 }
 
+/** A recording context that also writes down each fill cast with a shadow: its color, blur, fall, how far it is cast
+ * across and how many shapes it was cast from (rounded rectangles, or straight-edged loops). A restore puts the shadow
+ * off, as the canvas's own does here. */
+export function shadowRecording() {
+  const recording = recordingContext()
+  const target = recording.context as unknown as Record<string, unknown>
+  const none = { shadowColor: 'rgba(0, 0, 0, 0)', shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0 }
+  Object.assign(target, none)
+  const shadows: { color: unknown; blur: number; down: number; aside: number; shapes: number }[] = []
+  const context = new Proxy(target, {
+    get: (own, key) => {
+      if (key === 'fill') {
+        return (...args: unknown[]) => {
+          if ((own.shadowBlur as number) > 0) {
+            const begin = recording.calls.map((call) => call.name).lastIndexOf('beginPath')
+            const shapes = recording.calls.slice(begin).filter((call) => call.name === 'roundRect' || call.name === 'closePath').length
+            shadows.push({ color: own.shadowColor, blur: own.shadowBlur as number, down: own.shadowOffsetY as number, aside: own.shadowOffsetX as number, shapes })
+          }
+          ;(own.fill as (...args: unknown[]) => void)(...args)
+        }
+      }
+      if (key === 'restore') return () => ((own.restore as () => void)(), Object.assign(own, none))
+      return Reflect.get(own, key)
+    },
+  }) as unknown as DrawingContext
+  return { ...recording, context, shadows }
+}
+
 /** How many recorded blits lay down a bitmap made on a canvas: the Frame's tonal tiles (ticket 1001) where the beads
  * themselves are recorded by a stand-in drawer. */
 export function canvasBlits(calls: readonly { name: string; args: unknown[] }[]): number {
