@@ -201,6 +201,8 @@ export function useAccountFlow(deps: AccountFlowDeps) {
     } else if (result.reason === 'signed-out') {
       account.value = undefined
       deps.showToast(DELETED_TOAST, t.deleteSignedOut, 'info')
+    } else if (result.reason === 'unconfirmed') {
+      deps.showToast(DELETED_TOAST, t.deleteUnconfirmed, 'info')
     } else sayUnavailable(result, { offline: t.deleteOffline, unavailable: t.deleteUnavailable })
   }
 

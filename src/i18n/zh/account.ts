@@ -100,6 +100,7 @@ export const account: AccountTranslations = {
     deleteSignedOut: '你已经退出登录。请重新登录后再删除账户。',
     deleteUnavailable: '暂时无法删除账户。请在 {time} 后重试。',
     deleteOffline: '你已离线。联网后再删除账户。',
+    deleteUnconfirmed: '无法确认账户是否已删除。请稍后再查看。',
   },
   privacy: {
     englishOnly: '本政策仅提供英文版。',

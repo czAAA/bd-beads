@@ -100,6 +100,7 @@ export const account: AccountTranslations = {
     deleteSignedOut: 'Ya habías cerrado sesión. Vuelve a iniciar sesión para eliminar tu cuenta.',
     deleteUnavailable: 'Ahora no se puede eliminar la cuenta. Inténtalo de nuevo en {time}.',
     deleteOffline: 'Estás sin conexión. Elimina la cuenta cuando vuelvas a tener conexión.',
+    deleteUnconfirmed: 'No se pudo confirmar que la cuenta se haya eliminado. Vuelve a comprobarlo en un momento.',
   },
   privacy: {
     englishOnly: 'Esta política solo está en inglés.',

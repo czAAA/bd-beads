@@ -121,6 +121,8 @@ export interface AccountTranslations {
     deleteUnavailable: string
     /** The toast with no internet. */
     deleteOffline: string
+    /** The toast when Delete account got no answer in time: it may or may not be deleted (ticket 1228). */
+    deleteUnconfirmed: string
   }
   /** The privacy policy's page (ticket 0082), which is in English only. */
   privacy: {
