@@ -25,10 +25,9 @@ import { rotateCanvasIcon } from './rotateCanvasIcon'
 import { imageInputAccept } from '../../domain/imageConversion'
 import type { OpenPanel } from '../../composables/shell/openPanel'
 
-// The canvas box's header strip on every App page (tickets 143, 540, 0756, ADRs 0046, 0073, 0085; CanvasStrip card):
-// Menu · Project on the left (Menu · Close on Convert image), the Brand in the middle, on the right Undo · Redo | Reference
-// image · Rotate · Rulers · zoom · Language | Export, the two ends never scrolled away (tickets 543, 0652, 0843); short of
-// room the editor's gives up words, then lines up from the left (ticket 1274; CanvasStrip card, Room). The Homepage's: its way in.
+// The canvas box's header strip on every App page (tickets 143, 540, 0756, ADRs 0046, 0073, 0085; CanvasStrip card): Menu ·
+// Project (Close on Convert image) | Brand | Undo · Redo | tools · zoom · Language | Export, the ends never scrolled away
+// (tickets 543, 0652, 0843); short of room the editor's gives up words, then lines up from the left (ticket 1274).
 const props = defineProps<{
   /** Which page the strip is on: the editor's Brand opens the Homepage, the Homepage's is the current page, and
    * Convert image's is plain, so leaving never happens by a link that asks nothing. */
