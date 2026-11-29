@@ -50,7 +50,8 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
 
   it('goes back to the Canvas from the left rail\'s first row', async () => {
     const wrapper = mountRails()
-    expect(control(wrapper, 'margin-expand-frame').text()).toBe('Back to the Canvas')
+    expect(control(wrapper, 'margin-expand-frame').attributes('aria-label')).toBe('Back to the Canvas')
+    expect(control(wrapper, 'margin-expand-frame').text()).toBe('')
     await press(wrapper, 'margin-expand-frame')
     expect(wrapper.emitted('toggle-expand')).toHaveLength(1)
   })

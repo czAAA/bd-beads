@@ -16,6 +16,8 @@ export interface FrameExpandDeps {
   zoom: Ref<number>
   scroll: Ref<{ x: number; y: number }>
   isAtFit: Ref<boolean>
+  /** The Canvas's turn as shown. */
+  orientation: Ref<number>
   /** Under bp-tablet: the smaller inset (MarginSheet card). */
   compact: Ref<boolean>
   fit: (options?: { glide?: boolean; afresh?: boolean }) => void
@@ -23,8 +25,8 @@ export interface FrameExpandDeps {
 }
 
 /** Expand the Frame (MarginSheet card; tickets 1168, 1169, 1260): the Frame's rows fitted between the sheet's rails and
- * over Row progress, the view before it kept to go back to. Not saved: another Project, a reload or the Frame removed
- * leaves it, the last putting the view back as it was. */
+ * over Row progress, the view before it kept to go back to. Only Back to the Canvas and Escape leave it; no zoom, pan or
+ * turn does. Not saved: another Project, a reload or the Frame removed ends it too, the last putting the view back. */
 export function useFrameExpand(deps: FrameExpandDeps) {
   /** The Frame expanded, with the Project it is in (ticket 1220): another Project open is not, and the Frames beside it
    * stay as they were. */
@@ -35,7 +37,7 @@ export function useFrameExpand(deps: FrameExpandDeps) {
   /** The bead pitch on screen of the last expanded fit, in px: the numbers' size follows it and stays while zooming
    * (ticket 1194). */
   const fitPitch = ref(0)
-  let before: (ShownView & { atFit: boolean }) | undefined
+  let before: (ShownView & { atFit: boolean; orientation: number }) | undefined
 
   /** The Frame expanded, none while none is. */
   const expandedFrame = computed<FrameId | undefined>(() => {
@@ -75,7 +77,7 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     }
     if (!project || !frameById(project, frame)) return false
     // Another Frame's expand takes the view over from the one before it, which kept the Canvas's own to go back to.
-    before ??= { zoom: deps.zoom.value, scroll: { ...deps.scroll.value }, atFit: deps.isAtFit.value }
+    before ??= { zoom: deps.zoom.value, scroll: { ...deps.scroll.value }, atFit: deps.isAtFit.value, orientation: deps.orientation.value }
     expandedFor.value = { project: project.id, frame }
     deps.fit({ glide: true, afresh: true })
     return true
@@ -85,10 +87,17 @@ export function useFrameExpand(deps: FrameExpandDeps) {
    * expanded. */
   function collapse(): boolean {
     if (!expanded.value) return false
-    expandedFor.value = undefined
-    if (before) deps.showView(before)
-    before = undefined
+    goBack()
     return true
+  }
+
+  /** Leaves the expanded Frame for the view kept before it, or for a fit where the Canvas was turned meanwhile, which
+   * leaves that view looking elsewhere. */
+  function goBack(): void {
+    expandedFor.value = undefined
+    if (before?.orientation === deps.orientation.value) deps.showView(before)
+    else if (before) deps.fit({ glide: true })
+    before = undefined
   }
 
   /** The rails measured themselves: a fit that follows them fits the room they leave. */
@@ -116,10 +125,7 @@ export function useFrameExpand(deps: FrameExpandDeps) {
   watch(
     () => !expandedFor.value || !!frameById(deps.currentProject(), expandedFor.value.frame),
     (present) => {
-      if (present || expandedFor.value === undefined) return
-      expandedFor.value = undefined
-      if (before) deps.showView(before)
-      before = undefined
+      if (!present && expandedFor.value !== undefined) goBack()
     },
   )
 

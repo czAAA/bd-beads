@@ -11,7 +11,7 @@ import type { KeptView } from '../../domain/keptView'
 import type { OpeningView } from '../../domain/openingAddress'
 import type { Project } from '../../domain/project'
 import { DEFAULT_TECHNIQUE } from '../../domain/weave'
-import { areaInside, carryAlong, expandedPitch, expandedZoom, lookAlong, runsOn, type ExpandedAxis } from '../../rendering/expandedSheet'
+import { areaInside, carryAlong, expandedPitch, expandedZoom, lookAlong, restAlong, runsOn, type ExpandedAxis } from '../../rendering/expandedSheet'
 import { currentPassRegion } from '../../rendering/passRegion'
 import { frameCentreIn, frameMiddleIn, frameRotation } from '../../rendering/framePin'
 import { INTO_VIEW_MS, SNAP_MS } from '../../rendering/gestureView'
@@ -56,19 +56,10 @@ export const LARGEST_FIT_BEAD_PX = 48
 /** How many times the expanded fit works out its zoom and the room it leaves, the sheet's numbers growing with the bead
  * (ticket 1194). */
 const EXPANDED_FIT_PASSES = 6
-/** A zoom out resting under this share of the expanded fit goes back to the Canvas; above it, the view springs back
- * (ticket 1194). */
-const LEAVES_EXPANDED_UNDER = 0.95
 /** How long a wheel or button zoom stays still before it counts as at rest (ticket 1194). */
 const ZOOM_REST_MS = 150
-/** How far two fingers carry an expanded Frame, in px on screen, before it counts as a pan by hand and goes back to the
- * Canvas, unless their spread has zoomed it by this share or more meanwhile (a pinch zoom carries its fingers along). */
-const PAN_LEAVES_EXPANDED_PX = 24
-const PINCH_ZOOMS_PAST = 0.1
 /** How far past the expanded fit a zoom in may go, as a share of it. */
 const EXPANDED_ZOOM_IN_SHARE = 2
-/** A gesture's drag or scroll across the rows is told apart from one along them over this long a pause (ticket 1260). */
-const MOVE_RESTS_MS = 300
 /** A button's zoom step beyond the usual ceiling, where `stepZoom` stops. */
 const BUTTON_ZOOM_STEP = 1.25
 
@@ -121,9 +112,6 @@ export interface CanvasViewOptions {
   expandedFrame?: () => FrameId | undefined
   /** The expanded fit's bead pitch on screen, in px, once worked out (ticket 1194): the sheet's numbers grow with it. */
   fitted?: (pitch: number) => void
-  /** A zoom out that rests under the expanded fit (ticket 1194), or a move of the view by hand: Back to the Canvas,
-   * announced as its button is. */
-  leaveExpanded?: () => void
 }
 
 /** A view to show: a zoom and the scroll at it. */
@@ -164,23 +152,17 @@ export function useCanvasView(
   let gliding: Scroll | undefined
   /** Where `glideView` takes the view, while it does: a move by hand finishes the glide at once. */
   let glidingView: ShownView | undefined
-  /** The zoom of the expanded fit as it was last worked out (ticket 1194): where a zoom out leaves or springs back, and
-   * what the zoom ceiling is while expanded. */
+  /** The zoom of the expanded fit as it was last worked out (ticket 1194): what the zoom ceiling is counted from while
+   * expanded. */
   let expandedFitZoom: number | undefined
   let restTimer: ReturnType<typeof setTimeout> | undefined
-  /** Two fingers are still down on an expanded Frame: a zoom out waits for them to lift. */
+  /** Two fingers are still down on an expanded Frame, zooming it: it comes to rest once they lift. */
   let pinching = false
-  /** The pinch under way as it found an expanded Frame: the zoom it began at and how far its fingers have carried the
-   * view since, and whether it went back to the Canvas, the rest of it then panning and turning at the zoom it went
-   * back to. */
-  let pinchOnExpanded: { from: number; cross: number; along: number; left: boolean } | undefined
-  /** The way the expanded Frame's rows run on past its room, which a move by hand scrolls along (ticket 1260): none
-   * while the whole Frame is in it. */
+  /** The way the expanded Frame's rows run on past its room at its fit (ticket 1260): none while the whole Frame is in
+   * it. */
   let rowsAxis: 'x' | 'y' | undefined
   /** Where along that way the room's middle looks, 0 to 1 of the Frame, kept through a refit. */
   let lookingAt: number | undefined
-  /** How far the drag or scroll under way has gone across the rows and along them, and when it last moved. */
-  let moving = { cross: 0, along: 0, at: Number.NEGATIVE_INFINITY }
 
   /** The Canvas's orientation as shown: the twist's while one runs, else the Project's. */
   const orientation = computed(() => twisting.value ?? orientationOf(currentProject()) ?? 0)
@@ -253,12 +235,16 @@ export function useCanvasView(
     return stepZoom(zoom.value, direction)
   }
 
-  /** A zoom of an expanded Frame came to rest (ticket 1194): under about 95% of its fit it goes back to the Canvas, over
-   * that and under the fit it springs back to it, and a zoom in stays. */
+  /** A zoom of an expanded Frame came to rest: along a way the Frame fits its room it is centred there, and along one it
+   * runs past, no gap is left at either end. The Frame stays expanded at any zoom. */
   function settleExpandedZoom(): void {
-    if (!options.expanded?.() || expandedFitZoom === undefined || pinching) return
-    if (zoom.value < expandedFitZoom * LEAVES_EXPANDED_UNDER) options.leaveExpanded?.()
-    else if (zoom.value < expandedFitZoom) fit({ glide: true })
+    if (pinching) return
+    const x = shownAxis('x')
+    const y = shownAxis('y')
+    if (!x || !y) return
+    const move = { x: restAlong(x), y: restAlong(y) }
+    if (Math.abs(move.x) < 0.5 && Math.abs(move.y) < 0.5) return
+    glideTo(scrollAfter(scroll.value, move), false)
   }
 
   function restSoon(wait: number): void {
@@ -401,67 +387,36 @@ export function useCanvasView(
     return { zoom: zoom.value, middle: { x: at.x + viewport.value.width / 2, y: at.y + viewport.value.height / 2 } }
   }
 
-  /** A move of the view by hand while the Frame is expanded (a drag, a scroll, a two-finger pan or twist, Rotate
-   * canvas): Back to the Canvas first, at once rather than gliding, for the move to go on from there. Whether it was. */
-  function leaveByHand(): boolean {
-    if (!options.expanded?.()) return false
-    options.leaveExpanded?.()
-    const to = glidingView
-    if (to) {
-      stopGlide()
-      zoom.value = to.zoom
-      scroll.value = to.scroll
-    }
-    return true
-  }
-
   /** Moves the canvas under the viewport by a distance on screen by hand (a drag, the Hand tool, a wheel): the content
-   * follows the pointer, so the scroll goes the other way. An expanded Frame scrolls along its rows; any other move
-   * goes back to the Canvas first. */
+   * follows the pointer, so the scroll goes the other way. An expanded Frame scrolls inside its room. */
   function panBy(dx: number, dy: number): void {
-    if (options.expanded?.() && rowsAxis) {
-      const now = performance.now()
-      if (now - moving.at > MOVE_RESTS_MS) moving = { cross: 0, along: 0, at: now }
-      moving.cross += Math.abs(rowsAxis === 'x' ? dy : dx)
-      moving.along += Math.abs(rowsAxis === 'x' ? dx : dy)
-      moving.at = now
-      if (!strays(moving)) return scrollRows(rowsAxis === 'x' ? dx : dy)
-      moving.at = Number.NEGATIVE_INFINITY
-    }
-    leaveByHand()
-    carryBy(dx, dy)
+    if (options.expanded?.()) scrollInside({ x: dx, y: dy })
+    else carryBy(dx, dy)
   }
 
-  /** Whether a move on the expanded Frame has gone across its rows rather than along them. */
-  function strays({ cross, along }: { cross: number; along: number }): boolean {
-    return cross > PAN_LEAVES_EXPANDED_PX && cross > along
-  }
-
-  /** The expanded Frame's rows as they stand along the way they run on, none while the whole Frame is in view. */
-  function shownRows(): ExpandedAxis | undefined {
+  /** One axis of the expanded Frame as it stands, none while no Frame is expanded. */
+  function shownAxis(way: 'x' | 'y'): ExpandedAxis | undefined {
     const project = currentProject()
     const room = options.expanded?.()
     const expanded = project && room && expandedAt(project, room)
-    if (!project || !expanded || !rowsAxis) return undefined
-    return axisOf(project, expanded.footprint, expanded.room(zoom.value), rowsAxis, scroll.value, zoom.value)
+    if (!project || !expanded) return undefined
+    return axisOf(project, expanded.footprint, expanded.room(zoom.value), way, scroll.value, zoom.value)
   }
 
-  /** Carries the expanded Frame's rows by a distance on screen, no further than their ends, the Frame staying expanded
-   * and the view following its fit if it did; where they then are is kept for the next fit to look there again. */
-  function scrollRows(by: number): void {
-    // A glide under way lands first, so the rows are scrolled from where they are going.
-    const to = glidingView
-    if (to && rowsAxis) {
-      stopGlide()
-      zoom.value = to.zoom
-      scroll.value = to.scroll
-    }
-    const axis = shownRows()
-    if (!axis || !rowsAxis) return
-    const carried = carryAlong(axis, by)
-    if (carried === 0) return
-    scroll.value = { ...scroll.value, [rowsAxis]: scroll.value[rowsAxis] - carried }
-    lookingAt = ((axis.room.start + axis.room.end) / 2 - (axis.start + carried)) / axis.length
+  /** Carries the expanded Frame by a distance on screen, no further than its ends reaching its room's: nowhere along a
+   * way it fits whole. Where its rows then are is kept for the next fit to look there again. */
+  function scrollInside(by: Scroll): void {
+    // A glide under way lands first, so the Frame is carried from where it is going.
+    landGlide()
+    const x = shownAxis('x')
+    const y = shownAxis('y')
+    if (!x || !y) return
+    const carried = { x: carryAlong(x, by.x), y: carryAlong(y, by.y) }
+    if (carried.x === 0 && carried.y === 0) return
+    scroll.value = scrollAfter(scroll.value, carried)
+    if (!rowsAxis || carried[rowsAxis] === 0) return
+    const axis = rowsAxis === 'x' ? x : y
+    lookingAt = ((axis.room.start + axis.room.end) / 2 - (axis.start + carried[rowsAxis])) / axis.length
   }
 
   /** Moves the canvas as `panBy` does, the Frame staying expanded: the edge scroll a drag near the edge carries. */
@@ -493,6 +448,15 @@ export function useCanvasView(
     glide = undefined
     gliding = undefined
     glidingView = undefined
+  }
+
+  /** Ends a glide under way where it was going. */
+  function landGlide(): void {
+    const zooming = glidingView
+    const to = zooming?.scroll ?? gliding
+    stopGlide()
+    if (zooming) zoom.value = zooming.zoom
+    if (to) scroll.value = to
   }
 
   /** Moves the view to a zoom and a scroll together, eased over the base duration, or at once under reduced motion or
@@ -629,31 +593,28 @@ export function useCanvasView(
   }
 
   /** Two fingers moved (tickets 0672, 0709): the bead under them follows them, their spread zooms about it and, once
-   * the twist has engaged, the Canvas turns about it, in one move of the view. */
-  function pinchStep({ zoom: toZoom, pan: moved, turn, anchor }: PinchStep): void {
-    let pan = moved
-    // Fingers carrying an expanded Frame's rows carry them along alone, no further than their ends, until they zoom or
-    // stray; once they have carried them as far as a pan, their spread's jitter zooms nothing.
-    const rows = options.expanded?.() && leaveByFingers(toZoom, pan, turn !== undefined) ? rowsAxis : undefined
-    if (rows) {
-      const panning = (pinchOnExpanded?.along ?? 0) > PAN_LEAVES_EXPANDED_PX
-      if (panning || toZoom === undefined || limitZoom(toZoom) === zoom.value) return scrollRows(pan?.[rows] ?? 0)
-      pan = undefined
-    }
-    stopGlide()
+   * the twist has engaged, the Canvas turns about it, in one move of the view. An expanded Frame zooms and scrolls
+   * inside its room, and does not twist. */
+  function pinchStep({ zoom: toZoom, pan, turn, anchor }: PinchStep): void {
+    const held = !!options.expanded?.()
+    if (held) landGlide()
+    else stopGlide()
     let at = scroll.value
-    const next = toZoom === undefined || pinchOnExpanded?.left ? zoom.value : limitZoom(toZoom)
+    const next = toZoom === undefined ? zoom.value : limitZoom(toZoom)
     if (next !== zoom.value) {
-      if (options.expanded?.()) pinching = true
+      if (held) pinching = true
       // The spread zooms about where the fingers were before this step's move, which the move then carries along.
       const was = pan ? { x: anchor.x - pan.x, y: anchor.y - pan.y } : anchor
       at = surfaceOf(currentProject(), at).scrollAfterZoom(tableView.value.toView(was), next)
       zoom.value = next
+      isAtFit.value = false
     }
-    if (pan) {
-      const across = tableView.value.unturned(pan)
-      at = { x: at.x - across.x, y: at.y - across.y }
+    if (held) {
+      scroll.value = at
+      if (pan) scrollInside(pan)
+      return
     }
+    if (pan) at = scrollAfter(at, pan)
     if (turn !== undefined) {
       const from = orientation.value
       const to = turnedOrientation(from, turn)
@@ -664,30 +625,11 @@ export function useCanvasView(
     }
     scroll.value = at
     isAtFit.value = false
-    if (rows) scrollRows(moved?.[rows] ?? 0)
-  }
-
-  /** A pinch step on the expanded Frame: a twist of the Table, or fingers that carry it across its rows (any way, where
-   * the whole Frame is in view) farther than their spread zooms it, go back to the Canvas. Whether the step is one that
-   * scrolls the rows. */
-  function leaveByFingers(toZoom: number | undefined, pan: Scroll | undefined, twisted: boolean): boolean {
-    const pinch = (pinchOnExpanded ??= { from: zoom.value, cross: 0, along: 0, left: false })
-    if (rowsAxis) {
-      pinch.cross += pan ? Math.abs(pan[rowsAxis === 'x' ? 'y' : 'x']) : 0
-      pinch.along += pan ? Math.abs(pan[rowsAxis]) : 0
-    } else pinch.cross += pan ? Math.hypot(pan.x, pan.y) : 0
-    const spread = toZoom === undefined ? 0 : Math.abs(toZoom / pinch.from - 1)
-    const zooms = spread >= PINCH_ZOOMS_PAST
-    if (!twisted && (zooms || !strays(pinch))) return !zooms
-    pinch.left = leaveByHand()
-    pinching = false
-    return false
   }
 
   /** The fingers lifted (a point of the viewport): the twist comes to rest about them, easing onto a quarter turn
    * within about 10° of it, and the Project keeps the angle once it has. */
   function endTwist(anchor?: Scroll): void {
-    pinchOnExpanded = undefined
     if (pinching) {
       pinching = false
       restSoon(0)
@@ -719,11 +661,12 @@ export function useCanvasView(
    * view's scroll over the table kept; how far its origin moved on the table, in its bead widths, for the Project to
    * keep with the new angle. No refit: nothing but the Canvas turns. Fit's turn of the Table back to 0° goes this way too. */
   function turnCanvas(to: number): Scroll {
-    leaveByHand()
     const before = { ...canvasOrigin.value }
     stopGlide()
     scroll.value = turnedAbout(scroll.value, orientation.value, to)
-    if (to !== orientation.value) settledAt = to
+    // An expanded Frame is fitted anew once the Project keeps the turn.
+    if (options.expanded?.()) lookingAt = undefined
+    else if (to !== orientation.value) settledAt = to
     return { x: (canvasOrigin.value.x - before.x) / CELL_SIZE_PX, y: (canvasOrigin.value.y - before.y) / CELL_SIZE_PX }
   }
 

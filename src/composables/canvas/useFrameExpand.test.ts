@@ -27,17 +27,15 @@ function setup(project: Project) {
   const compact = ref(false)
   let room: CanvasViewOptions['expanded'] = () => undefined
   let fitted = (_pitch: number) => {}
-  let leave = () => {}
   let made: ReturnType<typeof useFrameExpand> | undefined
   const covered = () => ({ top: 0, right: 0, bottom: 0, left: 120 })
   const scope = effectScope()
   const { view, expand } = scope.run(() => {
-    const view = useCanvasView(() => current.value, viewport, { covered, expanded: () => room?.(), expandedFrame: () => made?.expandedFrame.value, fitted: (pitch) => fitted(pitch), leaveExpanded: () => leave() })
-    const expand = useFrameExpand({ currentProject: () => current.value, viewport, zoom: view.zoom, scroll: view.scroll, isAtFit: view.isAtFit, compact, fit: view.fit, showView: view.showView })
+    const view = useCanvasView(() => current.value, viewport, { covered, expanded: () => room?.(), expandedFrame: () => made?.expandedFrame.value, fitted: (pitch) => fitted(pitch) })
+    const expand = useFrameExpand({ currentProject: () => current.value, viewport, zoom: view.zoom, scroll: view.scroll, isAtFit: view.isAtFit, orientation: view.orientation, compact, fit: view.fit, showView: view.showView })
     made = expand
     room = () => (expand.expanded.value ? expand.room : undefined)
     fitted = expand.fitted
-    leave = expand.collapse
     return { view, expand }
   })!
   view.fit()
@@ -218,21 +216,6 @@ describe('useFrameExpand (ticket 1169)', () => {
       stop()
     })
 
-    it('keeps to the rows while a drag along them wavers, and goes back on a move across them', () => {
-      const { view, expand, stop } = setup(tall())
-      expand.toggle()
-      const x = view.scroll.value.x
-      view.panBy(8, -60)
-      view.panBy(12, -60)
-      expect(expand.expanded.value).toBe(true)
-      expect(view.scroll.value.x).toBe(x)
-      vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 1000)
-      view.panBy(60, 0)
-      expect(expand.expanded.value).toBe(false)
-      vi.restoreAllMocks()
-      stop()
-    })
-
     it('looks at the same rows when it is fitted again', () => {
       const { view, expand, viewport, stop } = setup(tall())
       expand.toggle()
@@ -247,147 +230,123 @@ describe('useFrameExpand (ticket 1169)', () => {
       stop()
     })
 
-    it('stays on a two-finger pan along them, and goes back on one across them', () => {
+    it('scrolls them with two fingers, no further than their ends', () => {
       const { view, expand, stop } = setup(tall())
       expand.toggle()
       const { x, y } = view.scroll.value
-      view.pinchStep({ zoom: view.zoom.value, pan: { x: 5, y: -80 }, anchor: { x: 500, y: 300 } })
-      view.endTwist({ x: 505, y: 220 })
-      expect(expand.expanded.value).toBe(true)
+      view.pinchStep({ zoom: view.zoom.value, pan: { x: 80, y: -80 }, anchor: { x: 500, y: 300 } })
       expect(view.scroll.value).toEqual({ x, y: y + 80 })
-      view.pinchStep({ zoom: view.zoom.value, pan: { x: 80, y: 5 }, anchor: { x: 500, y: 300 } })
-      expect(expand.expanded.value).toBe(false)
-      stop()
-    })
-  })
-
-  describe('a two-finger pan whose spread wavers (ticket 1260)', () => {
-    it('scrolls the rows no further than their ends, zooming nothing once it is a pan', () => {
-      const project = framed(20, 120)
-      const { view, expand, stop } = setup(project)
-      expand.toggle()
-      const fit = view.zoom.value
-      const start = view.scroll.value.y
-      view.pinchStep({ zoom: fit, pan: { x: 0, y: -40 }, anchor: { x: 500, y: 300 } })
-      view.pinchStep({ zoom: fit * 1.03, pan: { x: 2, y: 400 }, anchor: { x: 500, y: 700 } })
-      expect(view.zoom.value).toBe(fit)
-      expect(view.scroll.value.y).toBeCloseTo(start, 5)
+      view.pinchStep({ zoom: view.zoom.value, pan: { x: 0, y: 400 }, anchor: { x: 500, y: 700 } })
+      view.endTwist({ x: 500, y: 700 })
+      expect(view.scroll.value.y).toBeCloseTo(y, 5)
       expect(view.isAtFit.value).toBe(true)
-      expect(expand.expanded.value).toBe(true)
       stop()
     })
   })
 
-  describe('zooming out (ticket 1194)', () => {
-    it('goes back to the Canvas when a zoom out rests under 95% of the fit, and springs back above it, a zoom in staying', async () => {
-      vi.useFakeTimers()
-      try {
-        const { view, expand, stop } = setup(framed(60, 20))
-        view.setZoom(0.5)
-        const was = { zoom: view.zoom.value }
-        expand.toggle()
-        const fit = view.zoom.value
-        view.setZoom(fit * 1.3)
-        vi.advanceTimersByTime(200)
-        expect(expand.expanded.value).toBe(true)
-        expect(view.zoom.value).toBeCloseTo(fit * 1.3, 5)
-        view.setZoom(fit * 0.97)
-        vi.advanceTimersByTime(200)
-        expect(expand.expanded.value).toBe(true)
-        expect(view.isAtFit.value).toBe(true)
-        view.setZoom(fit * 0.9)
-        expect(expand.expanded.value).toBe(true)
-        vi.advanceTimersByTime(200)
-        expect(expand.expanded.value).toBe(false)
-        expect(view.zoom.value).toBe(was.zoom)
-        stop()
-      } finally {
-        vi.useRealTimers()
-      }
-    })
-
-    it('waits for the fingers to lift before it decides', () => {
-      vi.useFakeTimers()
-      try {
-        const { view, expand, stop } = setup(framed(60, 20))
-        expand.toggle()
-        const fit = view.zoom.value
-        view.pinchStep({ zoom: fit * 0.5, anchor: { x: 500, y: 300 } })
-        vi.advanceTimersByTime(500)
-        expect(expand.expanded.value).toBe(true)
-        view.endTwist({ x: 500, y: 300 })
-        vi.advanceTimersByTime(1)
-        expect(expand.expanded.value).toBe(false)
-        stop()
-      } finally {
-        vi.useRealTimers()
-      }
-    })
-  })
-
-  describe('moving the view by hand, the whole Frame in view', () => {
-    /** Expanded from a view of its own, kept to come back to. */
-    function expandedFrom() {
-      const made = setup(framed(20, 12))
-      made.view.setZoom(0.5)
-      made.view.panBy(30, 10)
-      const was = { zoom: made.view.zoom.value, scroll: { ...made.view.scroll.value } }
-      made.expand.toggle()
-      return { ...made, was }
+  describe('only Back to the Canvas and Escape leave it', () => {
+    /** The expanded Frame's beads, and the room they are seen in, as the view stands. */
+    function seen({ view, expand }: ReturnType<typeof setup>, project: Project) {
+      const room = expand.room(view.zoom.value, pitchOf(view.zoom.value))
+      const beads = beadsOnScreen(project, view.zoom.value, view.scroll.value)
+      return { room, beads }
     }
 
-    // A drag moves the content with the pointer, a scroll the other way: the view's scroll goes `by` along.
-    it.each([
-      { move: 'panBy', by: -20 },
-      { move: 'scrollBy', by: 20 },
-    ] as const)('goes back to the Canvas at once on $move, which then moves the Canvas', ({ move, by }) => {
-      const { view, expand, was, stop } = expandedFrom()
-      view[move](20, 0)
-      expect(expand.expanded.value).toBe(false)
-      expect(view.zoom.value).toBe(was.zoom)
-      expect(view.scroll.value.x).toBeCloseTo(was.scroll.x + by, 5)
-      stop()
-    })
-
-    it('stays for the edge scroll a drag carries', () => {
-      const { view, expand, stop } = expandedFrom()
-      view.carryBy(20, 0)
+    it('scrolls a zoomed-in Frame both ways, no further than its ends', () => {
+      const project = framed(20, 12)
+      const made = setup(project)
+      const { view, expand, stop } = made
+      expand.toggle()
+      view.setZoom(view.zoom.value * 2)
+      view.panBy(10000, 10000)
+      let { room, beads } = seen(made, project)
+      expect(beads.x).toBeCloseTo(room.left, 0)
+      expect(beads.y).toBeCloseTo(room.top, 0)
+      view.scrollBy(10000, 10000)
+      ;({ room, beads } = seen(made, project))
+      expect(beads.x + beads.width).toBeCloseTo(1000 - room.right, 0)
+      expect(beads.y + beads.height).toBeCloseTo(600 - room.bottom, 0)
       expect(expand.expanded.value).toBe(true)
       stop()
     })
 
-    it('goes back on a two-finger pan, a pinch zoom carrying the fingers along staying', () => {
-      const { view, expand, was, stop } = expandedFrom()
-      const fit = view.zoom.value
-      view.pinchStep({ zoom: fit * 1.4, pan: { x: 30, y: 0 }, anchor: { x: 500, y: 300 } })
+    it('does not move a Frame that is whole in its room', () => {
+      const { view, expand, stop } = setup(framed(20, 12))
+      expand.toggle()
+      const was = { ...view.scroll.value }
+      view.panBy(60, 40)
+      expect(view.scroll.value).toEqual(was)
       expect(expand.expanded.value).toBe(true)
-      view.endTwist({ x: 530, y: 300 })
-      const zoomed = view.zoom.value
-      view.pinchStep({ zoom: zoomed, pan: { x: 10, y: 0 }, anchor: { x: 500, y: 300 } })
-      expect(expand.expanded.value).toBe(true)
-      view.pinchStep({ zoom: zoomed * 1.02, pan: { x: 20, y: 0 }, anchor: { x: 510, y: 300 } })
-      expect(expand.expanded.value).toBe(false)
-      // The rest of the pinch pans the Canvas at the zoom it went back to, the fingers' spread let go.
-      view.pinchStep({ zoom: zoomed * 1.05, pan: { x: 5, y: 0 }, anchor: { x: 515, y: 300 } })
-      expect(view.zoom.value).toBe(was.zoom)
-      view.endTwist({ x: 515, y: 300 })
       stop()
     })
 
-    it('goes back on a twist, which then turns the Canvas', () => {
-      const { view, expand, was, stop } = expandedFrom()
+    it('stays at any zoom out, a button or wheel one coming to rest centred', () => {
+      vi.useFakeTimers()
+      try {
+        const project = framed(60, 20)
+        const made = setup(project)
+        const { view, expand, stop } = made
+        expand.toggle()
+        const fit = view.zoom.value
+        view.setZoom(fit * 0.5, { x: 100, y: 100 })
+        vi.advanceTimersByTime(2000)
+        expect(expand.expanded.value).toBe(true)
+        expect(view.zoom.value).toBeCloseTo(fit * 0.5, 5)
+        const { room, beads } = seen(made, project)
+        expect(beads.x + beads.width / 2).toBeCloseTo((room.left + 1000 - room.right) / 2, 0)
+        expect(beads.y + beads.height / 2).toBeCloseTo((room.top + 600 - room.bottom) / 2, 0)
+        stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('zooms out by a pinch, centring once the fingers lift', () => {
+      vi.useFakeTimers()
+      try {
+        const project = framed(60, 20)
+        const made = setup(project)
+        const { view, expand, stop } = made
+        expand.toggle()
+        const fit = view.zoom.value
+        view.pinchStep({ zoom: fit * 0.5, pan: { x: 90, y: 40 }, anchor: { x: 200, y: 100 } })
+        vi.advanceTimersByTime(2000)
+        const held = { ...view.scroll.value }
+        view.endTwist({ x: 200, y: 100 })
+        vi.advanceTimersByTime(2000)
+        expect(expand.expanded.value).toBe(true)
+        expect(view.zoom.value).toBeCloseTo(fit * 0.5, 5)
+        expect(view.scroll.value).not.toEqual(held)
+        const { room, beads } = seen(made, project)
+        expect(beads.x + beads.width / 2).toBeCloseTo((room.left + 1000 - room.right) / 2, 0)
+        stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('does not turn the Canvas on a two-finger twist', () => {
+      const { view, expand, stop } = setup(framed(20, 12))
+      expand.toggle()
       view.pinchStep({ zoom: view.zoom.value, turn: 20, anchor: { x: 500, y: 300 } })
-      expect(expand.expanded.value).toBe(false)
-      expect(view.zoom.value).toBe(was.zoom)
-      expect(view.orientation.value).toBe(20)
+      view.endTwist({ x: 500, y: 300 })
+      expect(expand.expanded.value).toBe(true)
+      expect(view.orientation.value).toBe(0)
       stop()
     })
 
-    it('goes back on Rotate canvas, which then turns the Canvas', () => {
-      const { view, expand, was, stop } = expandedFrom()
+    it('stays on Rotate canvas, fitted anew, and goes back to a fit of the turned Canvas', async () => {
+      const project = framed(20, 12)
+      const { current, view, expand, stop } = setup(project)
+      view.setZoom(0.5)
+      expand.toggle()
       view.turnCanvas(90)
-      expect(expand.expanded.value).toBe(false)
-      expect(view.zoom.value).toBe(was.zoom)
+      current.value = { ...project, layers: [{ ...project.layers[0], orientation: 90 }, ...project.layers.slice(1)] as Project['layers'] }
+      await nextTick()
+      expect(expand.expanded.value).toBe(true)
+      expect(view.isAtFit.value).toBe(true)
+      expand.collapse()
+      expect(view.isAtFit.value).toBe(true)
       stop()
     })
   })
