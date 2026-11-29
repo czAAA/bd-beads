@@ -93,6 +93,21 @@ describe('pressBecomes (spec 1072, the drawing pointer\'s hold, ticket 1065)', (
     expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX }, { type: 'move', moved: 0 }, HELD)).toBe('stroke')
   })
 
+  it('is a stroke when a move made inside the hold is heard late: its own time decides, not its arrival (ticket 1267)', () => {
+    // Heard after the timer ran, but before the frame that says the hold is up.
+    expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX, at: CANVAS_HOLD_MS - 20 }, { type: 'time', held: CANVAS_HOLD_MS + 200 })).toBe('stroke')
+    expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX, at: CANVAS_HOLD_MS })).toBe('stroke')
+  })
+
+  it('is a stroke by a move merged into a later one, wherever the later one is (ticket 1267)', () => {
+    const merged: CanvasPressStep = { type: 'move', moved: DRAG_SLOP_PX, at: 300 }
+    expect(after(PEN_DOWN, merged, { type: 'move', moved: 1, at: CANVAS_HOLD_MS + 100 }, HELD)).toBe('stroke')
+  })
+
+  it('slides once a move made after the hold was up is heard with the pointer still until then (ticket 1267)', () => {
+    expect(after(PEN_DOWN, { type: 'move', moved: 3, at: 300 }, { type: 'move', moved: 40, at: CANVAS_HOLD_MS + 1 })).toBe('sliding')
+  })
+
   it('is a stroke as today when a second finger lands (a pinch): the hold is off', () => {
     expect(after(down('touch', 'mouse'), { type: 'finger' }, HELD)).toBe('stroke')
   })
@@ -108,6 +123,7 @@ describe('pressBecomes (spec 1072, the drawing pointer\'s hold, ticket 1065)', (
 
   it('leaves the right button\'s press alone: time never opens its ring', () => {
     expect(after(RIGHT_DOWN, HELD)).toBe('waits')
+    expect(after(RIGHT_DOWN, { type: 'move', moved: 20, at: CANVAS_HOLD_MS * 3 })).toBe('pan')
   })
 })
 
