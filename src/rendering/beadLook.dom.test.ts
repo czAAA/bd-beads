@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { contrastRatio, fromHex, luma } from '../domain/color'
 import { recordingContext } from '../testUtils/recordingContext'
-import { blendOver, DARK_THEME, drawFlatBead, standsOnGround, fadeOver, flatLook, isOpenWeave, LIGHT_THEME, ownRim, parseColor, PRINT_THEME, PROJECT_THEMES, type BeadShape } from './beadLook'
+import { BEAD_SEAM, blendOver, DARK_THEME, drawFlatBead, standsOnGround, fadeOver, flatLook, isOpenWeave, LIGHT_THEME, ownRim, parseColor, PRINT_THEME, PROJECT_THEMES, type BeadShape } from './beadLook'
 import { canvasTheme } from './canvasBackgrounds'
 import { pieceGroundOf } from './pieceGround'
 
@@ -42,12 +42,22 @@ describe('the own-color rim', () => {
     expect(ratio('#1a1a1a')).toBeCloseTo(1.4, 1)
   })
 
-  it.each([['light', LIGHT_THEME], ['dark', DARK_THEME]] as const)('fills the whole cell in %s, so no Canvas shows between two beads, and the body half a pixel in', (_name, theme) => {
+  it.each(['#ffffff', '#f2c94c', '#1a1a1a'])('parts %s from its neighbours by the same dark seam on a dark Background, whatever the app theme (ticket 1282)', (color) => {
+    for (const theme of [DARK_THEME, { ...LIGHT_THEME, canvas: '#202020' }]) {
+      const { context, named } = recordingContext()
+
+      drawFlatBead(context, bead({ color, theme }))
+
+      expect(named('fillRect')[0]!.fillStyle).toBe(BEAD_SEAM)
+    }
+  })
+
+  it.each([['light', LIGHT_THEME, ownRim('#f2c94c')], ['dark', DARK_THEME, BEAD_SEAM]] as const)('fills the whole cell in %s, so no Canvas shows between two beads, and the body half a pixel in', (_name, theme, around) => {
     const { context, named } = recordingContext()
 
     drawFlatBead(context, bead({ theme }))
 
-    expect(named('fillRect').map((call) => [call.fillStyle, ...call.args])).toEqual([[ownRim('#f2c94c'), 40, 20, 20, 20]])
+    expect(named('fillRect').map((call) => [call.fillStyle, ...call.args])).toEqual([[around, 40, 20, 20, 20]])
     expect(named('roundRect').map((call) => call.args)).toEqual([[40.5, 20.5, 19, 19, 1.25]])
     expect(named('fill')[0]!.fillStyle).toBe('#f2c94c')
   })

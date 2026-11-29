@@ -59,6 +59,7 @@
   --canvas-bg-3: #cdcac4;
   --frame-off-shape: #a5a19b; /* A Frame's Off-shape on screen (ticket 1196): where it holds no bead position, darker than every Frame background in its theme. Exports leave it white. */
   --bead-rim: rgba(20,20,19,.12);
+  --bead-seam: #121113;
   --bead-empty: #d8d2cc;
   --position-mark: #d8d2cc;
   --bead-outline: #1f1f1f;
@@ -127,6 +128,7 @@
   --canvas-bg-3: #3b3e43;
   --frame-off-shape: #050505; /* A Frame's Off-shape on screen (ticket 1196): where it holds no bead position, darker than every Frame background in its theme. Exports leave it white. */
   --bead-rim: rgba(255,255,255,.16);
+  --bead-seam: #121113;
   --bead-empty: #3c3c3c;
   --position-mark: #3c3c3c;
   --bead-outline: #ffffff;
@@ -195,6 +197,7 @@
   --canvas-bg-3: #ffffff;
   --frame-off-shape: #9a9a9a; /* A Frame's Off-shape on screen (ticket 1196): where it holds no bead position, darker than every Frame background in its theme. Exports leave it white. */
   --bead-rim: rgba(0,0,0,.35);
+  --bead-seam: #121113;
   --bead-empty: #b8b0a8;
   --position-mark: #b8b0a8;
   --bead-outline: #000000;

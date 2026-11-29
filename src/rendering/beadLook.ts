@@ -267,6 +267,11 @@ const GAP_PX = BEAD_GAP_PX / 2
 /** Width of the faint rim inside each bead's edge, in the Project's own px; a Frame's empty tile's edge too. */
 export const RIM_PX = 0.75
 
+/** What parts the beads on a dark Background (`bead-seam`, ticket 1282): one near-black round every bead, in place of
+ * its own-color rim. Rims that change with the bead made rows of shifted black and white beads look tilted (the café
+ * wall illusion). */
+export const BEAD_SEAM = '#121113'
+
 /** Below this luma (0-255) a bead is near-black. */
 const NEAR_BLACK_LUMA = 45
 
@@ -487,7 +492,10 @@ function mixInk(color: string | null, dimmed: boolean, backdrop: string | undefi
   const own = color ?? theme.emptyBead
   const fill = dimmed ? finishedColor(own, theme, backdrop) : own
   // An empty position keeps the flat bead: the rim and the light are a painted bead's (ticket 1003).
-  if (theme.ownColorRim && color !== null) return { fill, rim: ownRim(fill), satin: satinOf(fill), edged: standsOnGround(fill, theme.canvas) }
+  if (theme.ownColorRim && color !== null) {
+    const rim = lookSideOf(theme.canvas) === 'dark' ? BEAD_SEAM : ownRim(fill)
+    return { fill, rim, satin: satinOf(fill), edged: standsOnGround(fill, theme.canvas) }
+  }
   return { fill, rim: blendOver(isNearBlack(own) ? theme.rimOnBlack : theme.rim, fill) }
 }
 

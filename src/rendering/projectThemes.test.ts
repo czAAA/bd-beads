@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { brighten, CURRENT_ROW_BRIGHTNESS, parseColor, PROJECT_THEMES, PRINT_THEME, type ProjectTheme } from './beadLook'
+import { BEAD_SEAM, brighten, CURRENT_ROW_BRIGHTNESS, parseColor, PROJECT_THEMES, PRINT_THEME, type ProjectTheme } from './beadLook'
 import { channelsOf, contrastRatio, toHex } from '../domain/color'
 
 type Theme = 'light' | 'dark' | 'contrast'
@@ -35,6 +35,7 @@ describe('ProjectTheme', () => {
       expect(values[field as keyof typeof FIELDS], field).toBe(token(name, theme))
     }
     expect(values.rim).toBe(token('bead-rim', theme))
+    expect(BEAD_SEAM).toBe(token('bead-seam', theme))
     expect(values.margin.line, 'margin line').toBe(token('margin-line', theme))
   })
 
