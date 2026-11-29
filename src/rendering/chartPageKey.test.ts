@@ -152,7 +152,7 @@ describe('trimmedArea and the plan: the chart is trimmed to the beads (ticket 11
     const whole = trimmedArea(placed.project, frameIdIn(placed.project))
     const trimmed = trimmedArea(painted, frameIdIn(painted))
 
-    expect(whole).toEqual({ firstAcross: 0, lastAcross: projectDimensions(placed.project).columns - 1, firstDown: 0, lastDown: projectDimensions(placed.project).rows - 1 })
+    expect(whole).toEqual({ firstAcross: 0, lastAcross: projectDimensions(placed.project, frameIdIn(placed.project)).columns - 1, firstDown: 0, lastDown: projectDimensions(placed.project, frameIdIn(placed.project)).rows - 1 })
     expect(trimmed.lastAcross - trimmed.firstAcross).toBeLessThan(whole.lastAcross - whole.firstAcross)
     expect(trimmed.lastDown - trimmed.firstDown).toBeLessThan(whole.lastDown - whole.firstDown)
     const { stepAcross, stepDown } = displayedGrid(painted, frameIdIn(painted))
