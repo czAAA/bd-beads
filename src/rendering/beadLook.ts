@@ -267,9 +267,8 @@ const GAP_PX = BEAD_GAP_PX / 2
 /** Width of the faint rim inside each bead's edge, in the Project's own px; a Frame's empty tile's edge too. */
 export const RIM_PX = 0.75
 
-/** What parts the beads on a dark Background (`bead-seam`, ticket 1282): one near-black round every bead, in place of
- * its own-color rim. Rims that change with the bead made rows of shifted black and white beads look tilted (the café
- * wall illusion). */
+/** The one near-black round every bead on a dark Background (`bead-seam`, ticket 1282), in place of its own-color rim:
+ * changing rims made shifted black and white rows look tilted. @internal Tests check it against the token. */
 export const BEAD_SEAM = '#121113'
 
 /** Below this luma (0-255) a bead is near-black. */
