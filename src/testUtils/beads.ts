@@ -47,7 +47,7 @@ function positionOf(wrapper: Anywhere, at: BeadAt): GridPosition {
   if (typeof at !== 'number') {
     return at
   }
-  const { columns } = projectDimensions(drawnProject(wrapper))
+  const { columns } = projectDimensions(drawnProject(wrapper), frameIdIn(drawnProject(wrapper)))
   return { row: Math.floor(at / columns), column: at % columns }
 }
 
@@ -145,7 +145,7 @@ export function selectedBeadCount(wrapper: Anywhere): number {
   if (!marked) {
     return 0
   }
-  const { rows, columns } = projectDimensions(drawnProject(wrapper))
+  const { rows, columns } = projectDimensions(drawnProject(wrapper), frameIdIn(drawnProject(wrapper)))
   return (
     Math.max(0, Math.min(marked.top + marked.rows, rows) - marked.top) *
     Math.max(0, Math.min(marked.left + marked.columns, columns) - marked.left)

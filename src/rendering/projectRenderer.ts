@@ -462,7 +462,7 @@ function drawDraftFrame(context: DrawingContext, draw: LayerDraw, origin: { x: n
       // A Frame without a shape holds every position of its rectangle: painted row by row, with no position listed.
       const frame = frameById(project, ref)
       if (!frame?.shape) {
-        const { rows, columns } = frame ?? projectDimensions(project)
+        const { rows, columns } = frame ?? projectDimensions(project, ref)
         const block = { row: 0, column: 0, rows, columns }
         return keptDraft(weave, block, paintOf((visit) => {
           for (let row = 0; row < rows; row += 1) for (let column = 0; column < columns; column += 1) visit(row, column)
