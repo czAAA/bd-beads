@@ -2,7 +2,6 @@ import type { PrintTranslations } from '../translations/print'
 
 export const print: PrintTranslations = {
   quantities: {
-    beads: { one: '{count} бисеринка', few: '{count} бисеринки', many: '{count} бисеринок', other: '{count} бисеринки' },
     heading: 'Нужно бисера',
     noProjectMessage: 'Откройте проект, чтобы увидеть, сколько нужно бисера',
     noColorsMessage: 'Пока ничего не закрашено',

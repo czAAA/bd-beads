@@ -3,8 +3,6 @@ import type { PluralForms } from '../plural'
 /** What the PDF and PNG exports print, Beads needed among it. */
 export interface PrintTranslations {
   quantities: {
-    /** A Bead chip's count in its Tooltip. */
-    beads: PluralForms
     heading: string
     noProjectMessage: string
     noColorsMessage: string
