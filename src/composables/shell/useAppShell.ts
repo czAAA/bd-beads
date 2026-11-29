@@ -384,6 +384,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   } = useToolAndColor({
     leaveSelectTool,
     palette: () => palette.value,
+    projectOpen: () => activeProject.value !== undefined,
     paintColor: services.devicePreferences.get('paintColor'),
   })
 
