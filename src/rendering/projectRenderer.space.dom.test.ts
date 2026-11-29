@@ -492,7 +492,8 @@ describe('a Frame in a Bead of its own over the Canvas (ticket 0665)', () => {
 
   it('draws the Frame at its own Bead\'s size: its beads at their own place, scaled by it', () => {
     const { beads, named } = render(halfSize(), true)
-    expect(named('scale').map(({ args }) => args)).toEqual([[0.5, 0.5]])
+    // Once for its beads, once for the done rows' shadow over them (ticket 1266).
+    expect(named('scale').map(({ args }) => args)).toEqual([[0.5, 0.5], [0.5, 0.5]])
     expect(beads.filter(({ color }) => color !== null).slice(0, 2).map(({ x, y }) => ({ x, y }))).toEqual([{ x: 0, y: 0 }, { x: CELL_SIZE_PX, y: 0 }])
   })
 

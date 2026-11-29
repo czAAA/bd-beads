@@ -14,7 +14,7 @@ import type { Project, RowProgress } from '../domain/project'
 import { DARK_THEME, DEFAULT_THEME, PROJECT_THEMES, flatLook } from './beadLook'
 import { GLINT_COLOR, ROW_MOTION } from './rowMotion'
 import { beadRoundness, type Technique } from '../domain/weave'
-import { recordingContext } from '../testUtils/recordingContext'
+import { recordingContext, shadowRecording } from '../testUtils/recordingContext'
 import { renderOverlay as renderOverlayWith } from './overlayRenderer'
 import { AREA_SHEET_OUTSET } from './frameHandles'
 import { tileColorOf } from './tonalTiles'
@@ -208,33 +208,6 @@ describe('renderOverlay', () => {
   })
 
   describe('the raised pass (BeadBoard card, ticket 1032)', () => {
-    /** A recording context that also writes down each fill cast with a shadow: its color, blur, fall, how far it is cast
-     * across and how many shapes it was cast from. A restore puts the shadow off, as the canvas's own does here. */
-    function shadowRecording() {
-      const recording = recordingContext()
-      const target = recording.context as unknown as Record<string, unknown>
-      const none = { shadowColor: 'rgba(0, 0, 0, 0)', shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0 }
-      Object.assign(target, none)
-      const shadows: { color: unknown; blur: number; down: number; aside: number; shapes: number }[] = []
-      const context = new Proxy(target, {
-        get: (own, key) => {
-          if (key === 'fill') {
-            return (...args: unknown[]) => {
-              if ((own.shadowBlur as number) > 0) {
-                const begin = recording.calls.map((call) => call.name).lastIndexOf('beginPath')
-                const shapes = recording.calls.slice(begin).filter((call) => call.name === 'roundRect').length
-                shadows.push({ color: own.shadowColor, blur: own.shadowBlur as number, down: own.shadowOffsetY as number, aside: own.shadowOffsetX as number, shapes })
-              }
-              ;(own.fill as (...args: unknown[]) => void)(...args)
-            }
-          }
-          if (key === 'restore') return () => ((own.restore as () => void)(), Object.assign(own, none))
-          return Reflect.get(own, key)
-        },
-      }) as unknown as Parameters<typeof renderOverlayWith>[0]
-      return { ...recording, context, shadows }
-    }
-
     /** The inside of each lifted bead in `color`, as the flat look fills it: the bead's box less its gap and rim. */
     const insides = (named: ReturnType<typeof recordingContext>['named'], color: string) => named('fillRect').filter((call) => call.fillStyle === color).map((call) => call.args)
     const [lifted, inset] = [brighten('#e63746', CURRENT_ROW_BRIGHTNESS), BEAD_GAP_PX / 2 + 0.75]
@@ -271,18 +244,6 @@ describe('renderOverlay', () => {
 
       expect(light.shadows).toEqual([{ color: 'rgba(0, 0, 0, 0.24)', blur: 20, down: 4, aside: expect.any(Number), shapes: 1 }])
       expect(dark.shadows).toEqual([{ color: 'rgba(0, 0, 0, 0.72)', blur: 30, down: 6, aside: expect.any(Number), shapes: 1 }])
-    })
-
-    it('keeps the rows marked done raised: a shadow under them, cut to outside their cells, and no ring (ticket 1251)', () => {
-      const project = projectOf('loom', 4, 5, { currentRow: 2 }, 0, false)
-      const { context, calls, shadows } = shadowRecording()
-
-      renderOverlay(context, { project, region: whole(project), zoom: 1 })
-
-      // The two done rows one shape, then the current row's own.
-      expect(shadows.map(({ shapes }) => shapes)).toEqual([1, 1])
-      expect(calls.filter((call) => call.name === 'clip')).toHaveLength(1)
-      expect(ringRects(calls)).toHaveLength(4)
     })
 
     it('casts the shadow from a shape laid off the device\'s pixels to the left, so only the shadow shows', () => {
@@ -485,20 +446,16 @@ describe('renderOverlay', () => {
       const project = turned(projectOf('peyote', 6, 8, { currentRow: 5 }), 1)
       const { calls } = drawn(project)
 
-      // The two shadows (the done rows', the current pass's) are the only fills of a path in the shadow's black.
+      // The current pass's shadow is the overlay's only fill of a path in the shadow's black.
       const after = calls.flatMap((call, at) => (call.name === 'fill' && call.fillStyle === '#000' ? [calls[at + 1]!.name] : []))
-      expect(after).toEqual(['beginPath', 'beginPath'])
+      expect(after).toEqual(['beginPath'])
     })
 
-    it('joins a turned Frame\'s done rows and current pass into lines, as an upright Frame\'s', () => {
+    it('joins a turned Frame\'s current pass into lines, as an upright Frame\'s', () => {
       // Three passes of 8 beads done and the fourth being woven, on a Frame lying a quarter turned.
       const project = turned(projectOf('loom', 5, 8, { currentRow: 3 }), 1)
       const { calls } = drawn(project)
 
-      const clip = calls.findIndex((call) => call.name === 'clip')
-      const done = calls.slice(0, clip).filter((call) => call.name === 'roundRect')
-      // The three done lines, touching side by side, are one shape, where each bead was one of its own.
-      expect(done.map((call) => call.args.slice(2, 4))).toEqual([[160, 60]])
       expect(ringRects(calls).map((call) => call.args.slice(2, 4))).toEqual(Array(8).fill([20, 20]))
       // Only the raised beads themselves are still drawn turned.
       expect(calls.filter((call) => call.name === 'rotate')).toHaveLength(8)
