@@ -32,7 +32,11 @@ export function useProjectManageFlow(deps: ProjectManageDeps) {
     return true
   }
 
+  /** Which asking of the question is open: a save that outlives it deletes nothing. */
+  let asking = 0
+
   function onRequestDeleteAllProjects() {
+    asking += 1
     if (deps.projects().length + (deps.sealed?.().length ?? 0) > 0) deletingAll.value = true
   }
 
@@ -49,7 +53,8 @@ export function useProjectManageFlow(deps: ProjectManageDeps) {
   /** Delete and save all (ticket 1283): the file first, and the delete only once it is handed over and the question is
    * still the one asked. */
   async function onSaveAndDeleteAllProjects() {
-    if ((await deps.saveAllProjects()) && deletingAll.value) onConfirmDeleteAllProjects()
+    const asked = asking
+    if ((await deps.saveAllProjects()) && deletingAll.value && asked === asking) onConfirmDeleteAllProjects()
   }
 
   return { onSaveAndDeleteAllProjects, deletingAll, onRequestDeleteAllProjects, onCancelDeleteAllProjects, onConfirmDeleteAllProjects, onRenameProject }

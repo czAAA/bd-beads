@@ -1,5 +1,5 @@
-import { withColors, type BeadChange } from './canvas'
 import { nearestQuarterTurn } from './canvasOrientation'
+import { frameContains, withColors, type BeadChange } from './canvas'
 import { snapColumn, snapRow } from './frame'
 import { frameShapeOf } from './frameShape'
 import { frameCentreOnCanvas } from './framePlacement'
@@ -52,8 +52,7 @@ export function mergedIntoCanvas(project: Project, ref: FrameRef): Project {
   for (const [row, held] of Object.entries(canvas)) {
     for (const column of Object.keys(held)) {
       const at = { row: Number(row), column: Number(column) }
-      const hidden = under && at.row >= under.row && at.row < under.row + under.rows && at.column >= under.column && at.column < under.column + under.columns
-      if (hidden) changes.push({ ...at, color: null })
+      if (under && frameContains(under, at)) changes.push({ ...at, color: null })
     }
   }
   const cleared = withColors(canvas, changes)

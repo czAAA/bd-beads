@@ -51,6 +51,23 @@ describe('Merge into Canvas (ticket 1283)', () => {
     expect(mergeBlock(turned, firstFrameId(turned))).toBe('weave')
   })
 
+  it('is blocked for a shaped Frame', () => {
+    const project = framed()
+    const shaped = { ...project, layers: [project.layers[0], { ...framesOf(project)[0]!, shape: 'triangle' }] } as Project
+
+    expect(mergeBlock(shaped, firstFrameId(shaped))).toBe('shape')
+  })
+
+  it('leaves the Folded beads behind', () => {
+    const project = framed()
+    const frame = { ...framesOf(project)[0]!, folded: { 9: { 9: '#00ff00' } } }
+    const folded = { ...project, layers: [project.layers[0], frame] } as Project
+    const merged = changeFrame(folded, { merge: true }, firstFrameId(folded))
+    if (merged.kind !== 'changed') throw new Error('not merged')
+
+    expect(JSON.stringify(beadsOfLayer(merged.project, 'canvas'))).not.toContain('#00ff00')
+  })
+
   it('is open to a Frame woven and turned as the Canvas', () => {
     const project = framed()
 

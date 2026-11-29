@@ -221,8 +221,8 @@ const deleteAllChoices = computed<Choice[]>(() => [
     @cancel="onCancelRemoveLine"
   />
 
-  <!-- Rotate Frame and a Frame Technique change once a pass is done (ticket 1184; ConfirmDialogs card): keep the rows
-       is the confirm, start over the side action, Cancel leaves the Frame as it was. -->
+  <!-- Rotate Frame and a Frame Technique change once a pass is done (ticket 1184; ConfirmDialogs card): reset the
+       progress or keep it (ticket 1283), Cancel leaving the Frame as it was. -->
   <ConfirmModal
     v-if="open === 'rotate-frame' && rotateFramePrompt"
     data-testid="rotate-frame-modal"
