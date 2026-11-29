@@ -58,7 +58,7 @@ const title = computed(() => (props.selection ? fillBlanks(t.value.frame.exporti
       <span v-if="title" class="export-panel__label" data-testid="export-panel-scope">{{ title }}</span>
       <span v-else class="export-panel__label">
         <span>{{ t.panels.project.exportHeading }}</span>
-        <!-- The open Project's name, where the strip shows none (under 1024px, ticket 0986). -->
+        <!-- The open Project's name, where the strip may show none (under 1024px, ticket 0986). -->
         <span class="export-panel__project" data-user-text data-testid="export-panel-project">· {{ projectNameOf(project) }}</span>
       </span>
     </div>
