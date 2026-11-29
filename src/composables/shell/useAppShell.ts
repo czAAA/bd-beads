@@ -227,12 +227,16 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** The input mode toggle (tickets 325, 326): offered once a pen has been seen. */
   const { inputMode, inputModeAvailable, setInputMode, surfaceInputMode, handedness, setHandedness } = usePenInputMode(services.devicePreferences)
 
+  /** Whether touch leads the device. */
+  const touch = useMediaQuery('(pointer: coarse)')
+
   /** Canvas sizing, zoom and the strip's size/zoom meta (tickets 27, 57, 197). */
   const { bindCanvasArea, zoom, scroll, viewPlaced, zoomIn, zoomOut, setZoom, resetZoom, panBy, carryBy, scrollBy, centreOn, bringIntoView, visibleCentre, keptView, canvasOnScreen, isAtFit, stripZoomPercent, orientation: canvasOrientation, twistPhase, turnCanvas, pinchStep, endTwist, onToolPillPlaced, frameExpanded, expandedFrame, expandedContent, toggleFrameExpand, collapseFrame, onExpandedMeasured } =
     useCanvasFraming({
       currentProject,
       keepTwist: (turned) => rotateCanvasFlow.onTwistTable(turned),
       compact: typeof window === 'undefined' ? undefined : useMediaQuery(UNDER_TABLET_QUERY),
+      touch,
       // The address's view, for the Project it names (What's inside's Open editor from here, ticket 0879); at the plain
       // address, the view the tab left its Project at, for a reload (ticket 1108).
       opening: openingAddress.project
@@ -343,11 +347,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     () => mirror.setting.value,
   )
 
-  /** Touch has no Escape, so Undo and a second tap on Select leave paste mode there (ticket 437, ADR
-   * 0016). */
-  const touch = useMediaQuery('(pointer: coarse)')
-
-  /** Undo, which on touch also leaves paste mode. */
+  /** Undo, which on touch also leaves paste mode: touch has no Escape (ticket 437, ADR 0016). */
   function onUndo() {
     if (touch.value) leavePasteMode()
     undoStep()

@@ -56,6 +56,10 @@ const MIRROR: Record<string, { token: string } | { css: string } | { none: strin
   'expanded.pitch.wide': { none: 'the view’s fit zooms by it; CSS never reads it' },
   'expanded.pitch.narrow': { none: 'the view’s fit zooms by it; CSS never reads it' },
   'expanded.narrowAt': { none: 'a drawing area’s width the fit reads, not a size CSS draws' },
+  'expanded.tablet.rails': { none: 'the room the two rails take, which the layout is chosen by; CSS sizes each rail' },
+  'expanded.tablet.progress': { none: 'about what Row progress takes, which the layout is chosen by' },
+  'expanded.tablet.pillGap': { token: 'space-8' },
+  'expanded.tablet.pillEdge': { token: 'space-4' },
 }
 
 /** Every number in a nested record, by its dotted path. */

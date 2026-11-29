@@ -1,0 +1,58 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { FrameId } from '../../domain/grid'
+import { lettersOn, soloFrame } from '../../domain/layerRecord'
+import type { Project } from '../../domain/project'
+import { useI18n } from '../../i18n/useI18n'
+import BeadQuantities from '../palette/BeadQuantities.vue'
+import AppSwitch from '../ui/AppSwitch.vue'
+
+// Beads needed with its Letters switch on the expanded sheet (MarginSheet card; tickets 1260, 1277): one part, which
+// stands in the left rail under the facts, and in a tablet's bottom band under a wide Frame.
+const props = defineProps<{
+  project: Project
+  frame: FrameId
+}>()
+
+const emit = defineEmits<{ 'set-letters': [on: boolean] }>()
+
+const { t } = useI18n()
+/** The Project of this Frame alone: what is counted. */
+const solo = computed(() => soloFrame(props.project, props.frame))
+</script>
+
+<template>
+  <div class="margin-beads" data-testid="margin-beads">
+    <BeadQuantities :project="solo" rail />
+    <div class="margin-beads__letters">
+      <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>
+      <AppSwitch :model-value="lettersOn(project, frame)" :label="t.frame.lettersLabel" data-testid="margin-letters" @update:model-value="emit('set-letters', $event)" />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.margin-beads {
+  --panel-item-height: var(--panel-row);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.margin-beads__letters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: var(--panel-item-height);
+  padding-inline: var(--space-6);
+  font: var(--type-control);
+}
+
+@media (pointer: coarse) {
+  .margin-beads {
+    --panel-item-height: var(--touch-target);
+  }
+}
+</style>

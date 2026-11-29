@@ -22,8 +22,8 @@ afterEach(() => {
   mounted.splice(0).forEach((wrapper) => wrapper.unmount())
 })
 
-function framed(): Project {
-  const bare = withLayers(createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', size: { width: 10, height: 10, unit: 'beads' } }), { frame: { technique: 'loom', row: 0, column: 0, rows: 11, columns: 40, beads: {}, name: 'Sun band' } })
+function framed(columns = 40, rows = 11): Project {
+  const bare = withLayers(createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', size: { width: 10, height: 10, unit: 'beads' } }), { frame: { technique: 'loom', row: 0, column: 0, rows, columns, beads: {}, name: 'Sun band' } })
   return paintAt(bare, [{ row: 0, column: 0 }], '#c83737')
 }
 
@@ -149,5 +149,50 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
 
   it('answers a popover asked for, everything it holds being on the sheet', () => {
     expect(mountRails({ popoverAsked: true }).emitted('popover-opened')).toHaveLength(1)
+  })
+})
+
+describe('a tablet’s expanded sheet (MarginSheet card, Expanded on an iPad; ticket 1277)', () => {
+  const laid = (tablet: 'tall' | 'wide') => mountRails({ tablet, project: tablet === 'tall' ? framed(8, 60) : framed(80, 11) })
+
+  it('holds Back to the Canvas in the corner, the facts and Beads needed left of a tall Frame, the tools right', async () => {
+    const wrapper = laid('tall')
+    expect(wrapper.classes()).toContain('margin-rails--tall')
+    expect(control(wrapper, 'margin-expand-frame').attributes('aria-label')).toBe('Back to the Canvas')
+    const rail = wrapper.get('.margin-rails__facts')
+    for (const words of ['Sun band', 'Loom', '8 × 60', '≈', 'TOHO Cube 1.5mm', 'Beads needed', 'Letters']) expect(rail.text(), words).toContain(words)
+    expect(has(wrapper, 'margin-rail-size')).toBe(false)
+    await press(wrapper, 'margin-expand-frame')
+    expect(wrapper.emitted('toggle-expand')).toHaveLength(1)
+  })
+
+  it('puts Beads needed in a band under a wide Frame', () => {
+    const wrapper = laid('wide')
+    expect(wrapper.classes()).toContain('margin-rails--wide')
+    expect(wrapper.get('.margin-rails__facts').find('[data-testid="margin-beads"]').exists()).toBe(false)
+    expect(wrapper.get('.margin-rails__beads').find('[data-testid="margin-beads"]').exists()).toBe(true)
+  })
+
+  it('keeps Beads needed and Letters alone with Name and size on the margin off', () => {
+    useCanvasBackground().margin.setTitleBlock(false)
+    const wrapper = laid('tall')
+    expect(has(wrapper, 'margin-tablet-facts')).toBe(false)
+    expect(has(wrapper, 'margin-beads')).toBe(true)
+  })
+
+  it('names the tools with the band’s ids, each a second trigger, Export asking for its panel', async () => {
+    const wrapper = laid('tall')
+    for (const id of ['margin-mirror-frame', 'margin-rotate-frame', 'frame-edit-toggle', 'frame-chrome-remove', 'margin-export']) await press(wrapper, id)
+    expect([wrapper.emitted('mirror'), wrapper.emitted('rotate'), wrapper.emitted('toggle-edit'), wrapper.emitted('remove')].map((emitted) => emitted?.length)).toEqual([1, 1, 1, 1])
+    expect(wrapper.emitted('export')).toEqual([['margin-export']])
+    expect(has(wrapper, 'margin-rail-tools')).toBe(false)
+  })
+
+  it('opens Margin color under its button', async () => {
+    const wrapper = laid('tall')
+    await press(wrapper, 'margin-color')
+    await nextTick()
+    expect(control(wrapper, 'margin-color').attributes('aria-expanded')).toBe('true')
+    expect(document.querySelector('[data-testid="margin-color-popover"]')).not.toBeNull()
   })
 })

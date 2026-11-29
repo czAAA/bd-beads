@@ -378,6 +378,7 @@
   --margin-expanded-inset: 6px; /* MarginSheet card, Expand the Frame: the room round the Frame's line where no numbers stand. */
   --margin-expanded-inset-compact: 4px; /* MarginSheet card, Expand the Frame: the same under bp-tablet. */
   --margin-rail: 300px; /* MarginSheet card, Calmer sheet 3: the expanded sheet's rails, its facts' and its tools'. */
+  --margin-rail-tablet: 188px; /* MarginSheet card, Expanded on an iPad: a tall Frame's left rail, its facts' and Beads needed's. */
   --margin-rail-compact: 232px; /* MarginSheet card, Calmer sheet 3: the rails in a window up to 1500px wide. */
   /* SchemaTag card (tickets 0721, 0733): an unframed Schema's name on a tag above its Piece, in screen px at every zoom. */
   --schema-tag-height: 28px; /* SchemaTag card: the tag's height. */

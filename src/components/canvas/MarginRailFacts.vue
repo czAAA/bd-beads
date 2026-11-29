@@ -3,17 +3,16 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { FrameSettings } from '../../domain/frameShape'
 import type { FrameEdge } from '../../domain/frame'
 import type { FrameId } from '../../domain/grid'
-import { beadOfLayer, frameById, lettersOn, soloFrame } from '../../domain/layerRecord'
+import { beadOfLayer, frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
 import type { Technique } from '../../domain/weave'
 import { useI18n } from '../../i18n/useI18n'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import BeadQuantities from '../palette/BeadQuantities.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
-import AppSwitch from '../ui/AppSwitch.vue'
 import IconButton from '../ui/IconButton.vue'
 import FrameSizeSection from './FrameSizeSection.vue'
+import MarginBeadsNeeded from './MarginBeadsNeeded.vue'
 import MarginBeadCell from './MarginBeadCell.vue'
 import MarginFrameIdentity from './MarginFrameIdentity.vue'
 import { frameEstimate, frameSizeWords } from './frameEstimate'
@@ -49,7 +48,6 @@ const held = computed(() => frameById(props.project, props.frame))
 const bead = computed(() => beadOfLayer(props.project, props.frame).bead)
 const size = computed(() => frameSizeWords(t.value, locale.value, props.project, props.frame))
 const estimate = computed(() => frameEstimate(t.value, locale.value, props.project, props.frame))
-const solo = computed(() => soloFrame(props.project, props.frame))
 
 const sizing = ref(false)
 watch(sizing, (open) => open || emit('settle-settings'))
@@ -86,13 +84,7 @@ onBeforeUnmount(() => sizing.value && emit('settle-settings'))
         <MarginBeadCell :bead="bead" @pick="emit('replace-bead', $event)" />
       </div>
     </div>
-    <div class="margin-rail-facts__group">
-      <BeadQuantities :project="solo" rail />
-      <div class="margin-rail-facts__letters">
-        <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>
-        <AppSwitch :model-value="lettersOn(project, frame)" :label="t.frame.lettersLabel" data-testid="margin-letters" @update:model-value="emit('set-letters', $event)" />
-      </div>
-    </div>
+    <MarginBeadsNeeded :project="project" :frame="frame" @set-letters="emit('set-letters', $event)" />
   </div>
 </template>
 
@@ -157,16 +149,6 @@ onBeforeUnmount(() => sizing.value && emit('settle-settings'))
 
 .margin-rail-facts__sizing :deep(.frame-size__edges) {
   grid-template-columns: minmax(0, 1fr);
-}
-
-.margin-rail-facts__letters {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-  min-height: var(--panel-item-height);
-  padding-inline: var(--space-6);
-  font: var(--type-control);
 }
 
 @media (pointer: coarse) {

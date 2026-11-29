@@ -4,7 +4,7 @@ import { firstFrameId, frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
 import { NO_INSETS, sameInsets, type Insets } from '../../domain/toolPill'
 import type { Size } from '../../rendering/cellSize'
-import { expandedSides, type ExpandedContent } from '../../rendering/expandedSheet'
+import { expandedSides, frameShapeAsSeen, tabletLayout, tabletSheet, type ExpandedContent } from '../../rendering/expandedSheet'
 import { expandedNumberPx, frameOutsetPx } from '../../rendering/rulerScale'
 import { frameNumberBands } from '../../rendering/rulers'
 import type { ShownView } from './useCanvasView'
@@ -20,6 +20,8 @@ export interface FrameExpandDeps {
   orientation: Ref<number>
   /** Under bp-tablet: the smaller inset (MarginSheet card). */
   compact: Ref<boolean>
+  /** Led by touch: a drawing area wide enough then takes a tablet's sheet (ticket 1277). */
+  touch?: Ref<boolean>
   fit: (options?: { glide?: boolean; afresh?: boolean }) => void
   showView: (view: ShownView & { atFit: boolean }) => void
 }
@@ -47,6 +49,15 @@ export function useFrameExpand(deps: FrameExpandDeps) {
   })
   const expanded = computed(() => expandedFrame.value !== undefined)
 
+  /** How a tablet's sheet lies (ticket 1277), none on another or unexpanded: decided here once, for the fit, the sheet
+   * and the pill. */
+  const tablet = computed(() => {
+    const project = deps.currentProject()
+    const frame = expandedFrame.value
+    if (!project || !frame || !tabletSheet(deps.viewport.value.width, deps.touch?.value ?? false)) return undefined
+    return tabletLayout(frameShapeAsSeen(project, frame), deps.viewport.value)
+  })
+
   /** What the expanded Frame lies in, while it is: the sheet is drawn and the view fitted from it. */
   const content = computed<ExpandedContent | undefined>(() => {
     const project = deps.currentProject()
@@ -55,7 +66,7 @@ export function useFrameExpand(deps: FrameExpandDeps) {
 
   /** What the expanded Frame lies in with its numbers at a size. */
   function contentAt(project: Project, fontPx: number): ExpandedContent {
-    return { compact: deps.compact.value, ...taken.value, fontPx, numbers: frameNumberBands(project, fontPx, expandedFrame.value ?? firstFrameId(project)) }
+    return { compact: deps.compact.value, tablet: tablet.value, ...taken.value, fontPx, numbers: frameNumberBands(project, fontPx, expandedFrame.value ?? firstFrameId(project)) }
   }
 
   /** The room taken from each side of the drawing area, past the Frame's beads, at a zoom and the bead pitch it makes:
@@ -134,5 +145,5 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     fitPitch.value = pitch
   }
 
-  return { expanded, expandedFrame, content, room, toggle, collapse, measured, fitted }
+  return { expanded, expandedFrame, tablet, content, room, toggle, collapse, measured, fitted }
 }

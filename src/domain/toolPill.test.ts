@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nearestPillEdge, pillInsets, pillPositionForKey, popoverPlacement, pushRecentColor, recentsBeside } from './toolPill'
+import { nearestPillEdge, pillInsets, pillPositionForKey, popoverPlacement, pushRecentColor, recentsBeside, expandedPattern, expandedPillPosition, pillBeside, turnedAbout } from './toolPill'
 
 describe('pushRecentColor (ticket 439)', () => {
   it('puts a colour at the front, moves a repeat to the front and keeps eight', () => {
@@ -82,5 +82,52 @@ describe('pillInsets (ticket 0850)', () => {
     expect(pillInsets({ left: 300, top: 8, width: 400, height: 56 }, area, 'top')).toEqual({ top: 64, right: 0, bottom: 0, left: 0 })
     expect(pillInsets({ left: 8, top: 200, width: 56, height: 400 }, area, 'left')).toEqual({ top: 0, right: 0, bottom: 0, left: 64 })
     expect(pillInsets({ left: 936, top: 200, width: 56, height: 400 }, area, 'right')).toEqual({ top: 0, right: 64, bottom: 0, left: 0 })
+  })
+})
+
+describe('the pill against a tablet’s expanded Frame (ticket 1277)', () => {
+  it('goes to the free axis: left of a tall Frame, under a wide one', () => {
+    expect(expandedPillPosition('bottom', true)).toBe('left')
+    expect(expandedPillPosition('top', true)).toBe('left')
+    expect(expandedPillPosition('left', false)).toBe('bottom')
+    expect(expandedPillPosition('right', false)).toBe('bottom')
+  })
+
+  it('keeps an edge of its own that already frees what binds', () => {
+    expect(expandedPillPosition('right', true)).toBe('right')
+    expect(expandedPillPosition('top', false)).toBe('top')
+  })
+
+  const pattern = { left: 300, top: 200, width: 100, height: 600 }
+  const area = { width: 1000, height: 1000 }
+
+  it('stands on its side, centred along it, the gap away', () => {
+    const column = { width: 56, height: 400 }
+    const row = { width: 400, height: 56 }
+    expect(pillBeside('left', pattern, column, area, 8, 4)).toEqual({ left: 236, top: 300 })
+    expect(pillBeside('right', pattern, column, area, 8, 4)).toEqual({ left: 408, top: 300 })
+    expect(pillBeside('top', pattern, row, area, 8, 4)).toEqual({ left: 150, top: 136 })
+    expect(pillBeside('bottom', pattern, row, area, 8, 4)).toEqual({ left: 150, top: 808 })
+  })
+
+  it('never leaves its box, however far the pattern runs', () => {
+    const filling = { left: 0, top: 0, width: 1000, height: 1000 }
+    expect(pillBeside('left', filling, { width: 56, height: 400 }, area, 8, 4)).toEqual({ left: 4, top: 300 })
+    expect(pillBeside('bottom', filling, { width: 400, height: 56 }, area, 8, 4)).toEqual({ left: 300, top: 940 })
+  })
+
+  it('counts the Frame’s numbers, cut to the window its rows are seen in, in the pill’s box', () => {
+    const window = { left: 270, top: 4, right: 54, bottom: 60 }
+    const round = { left: 208, top: 4, right: 54, bottom: 60 }
+    const size = { width: 1024, height: 1000 }
+    expect(expandedPattern({ left: 400, top: 40, width: 100, height: 600 }, { left: 20, top: 15 }, window, round, size)).toEqual({ left: 172, top: 21, width: 120, height: 615 })
+    // Zoomed in, the Frame runs off every end: the pattern is the window.
+    expect(expandedPattern({ left: -500, top: -500, width: 3000, height: 3000 }, { left: 20, top: 15 }, window, round, size)).toEqual({ left: 62, top: 0, width: 700, height: 936 })
+  })
+
+  it('turns a box with the Table about the view’s middle', () => {
+    expect(turnedAbout({ left: 10, top: 20, width: 40, height: 10 }, 0, { width: 100, height: 100 })).toEqual({ left: 10, top: 20, width: 40, height: 10 })
+    const turned = turnedAbout({ left: 10, top: 20, width: 40, height: 10 }, 90, { width: 100, height: 100 })
+    expect([turned.left, turned.top, turned.width, turned.height].map(Math.round)).toEqual([70, 10, 10, 40])
   })
 })

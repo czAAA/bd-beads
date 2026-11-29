@@ -40,8 +40,8 @@ const CUT_OFF_BY_DESIGN = '[data-testid="app-canvas"]'
 const ROLLING = '[data-testid="slogan-column"], [data-testid="homepage-plans"]'
 
 /** Not checked: user-typed text (a long Project name may ellipsize), the drawing's furniture (backdrop word, ruler
- * numbers) and the margin legend's Bead label, cut to what fits by design (ticket 1213). */
-const USER_TEXT = '[data-user-text], [data-testid="margin-bead-name"], [data-testid="project-info"], [data-testid="project-name"], [data-testid="frame-name"], [data-testid="canvas-strip-title"], [data-testid="ruler-label"], .project-canvas__clip, .project-list__name'
+ * numbers), the margin legend's Bead label (ticket 1213) and a tablet sheet's one-line facts, both cut by design (1277). */
+const USER_TEXT = '[data-user-text], [data-testid="margin-bead-name"], [data-testid="project-info"], [data-testid="project-name"], [data-testid="frame-name"], [data-testid="canvas-strip-title"], [data-testid="ruler-label"], .project-canvas__clip, .project-list__name, .margin-tablet-facts'
 
 /** What the measurement is told: the selectors above, so a page runs it without importing anything. */
 export interface MeasureArgs {

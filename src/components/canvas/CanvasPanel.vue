@@ -34,8 +34,9 @@ import { controlAction } from '../../composables/shell/controlRegistry'
 import type { FrameAnchor, SelectionAnchor } from '../../composables/tools/selectionBarPlacement'
 import type { SchemaAnchors } from '../../composables/canvas/schemaTagPlacement'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import { litPillTool, type Insets, type PillPosition, type PillRect } from '../../domain/toolPill'
+import { expandedPattern, expandedPillPosition, litPillTool, turnedAbout, type Insets, type PillPosition, type PillRect } from '../../domain/toolPill'
 import { expandedSides } from '../../rendering/expandedSheet'
+import { MARGIN_PX } from '../../rendering/marginSizes'
 import { useShellScope } from '../../composables/ui/shellScope'
 import { selectionLayer } from '../../domain/selection'
 import { toolCapabilities } from '../../domain/tool'
@@ -436,9 +437,15 @@ useDrawingScrollGuard(drawingEl)
 /** A move of the pill while the Frame is expanded: kept until Back to the Canvas, the device's edge left as it is. */
 const expandedPillMove = ref<PillPosition>()
 watch(frameExpanded, (expanded) => expanded || (expandedPillMove.value = undefined))
-/** Where the pill stands: its own edge, which it keeps when the Frame is expanded (ticket 1259), until moved there. */
+/** Where the pill stands as the Frame is expanded: its own edge (ticket 1259), or on a tablet the free axis of the
+ * sheet as it lies (ticket 1277). */
+const expandedPillOwn = computed<PillPosition>(() => {
+  const layout = expandedContent.value?.tablet
+  return layout ? expandedPillPosition(toolPillPosition.value, layout === 'tall') : toolPillPosition.value
+})
+/** Where the pill stands: its own edge, or the expanded sheet's until moved there. */
 const shownPillPosition = computed<PillPosition>({
-  get: () => expandedPillMove.value ?? toolPillPosition.value,
+  get: () => expandedPillMove.value ?? expandedPillOwn.value,
   set: (position) => {
     if (frameExpanded.value) expandedPillMove.value = position
     else toolPillPosition.value = position
@@ -459,6 +466,18 @@ const pillFlank = computed(() => {
   const { left, right } = expandedSides(content)
   const end = drawingSize.width.value - content.round.right
   return { left: Math.max(0, box.left - left - content.round.left), right: Math.max(0, end - (box.left + box.width + right)) }
+})
+/** The expanded Frame and its numbers on a tablet, which the pill stands against (ticket 1277), in the box it docks
+ * round. */
+const pillPattern = computed(() => {
+  const content = expandedContent.value
+  const anchor = frameAnchor.value
+  if (!content?.tablet || !anchor) return undefined
+  const sides = expandedSides(content)
+  const inset = MARGIN_PX.expanded.inset[content.compact ? 'compact' : 'full']
+  const numbers = { left: content.numbers.left ? sides.left - inset : 0, top: content.numbers.top ? sides.top - MARGIN_PX.expanded.numbers : 0 }
+  const frame = turnedAbout(anchor.box, anchor.tilt ?? 0, anchor.viewport)
+  return expandedPattern(frame, numbers, content.chrome, content.round, { width: drawingSize.width.value, height: drawingSize.height.value })
 })
 /** The pill as it last measured itself, in the box it docks round. */
 const pillPlaced = ref<PillRect>()
@@ -765,6 +784,7 @@ const drawingStyle = computed(() => {
             @select-custom-color="onSelectCustomColor"
             :style="pillInsetStyle"
             :flank="pillFlank"
+            :beside="pillPattern"
             @rect="onPillRect"
           />
           <!-- The Radial toolbox (ticket 1064) sits in the app shell as the pill's popovers do (StackingOrder card):
@@ -906,6 +926,7 @@ const drawingStyle = computed(() => {
             :exporting="expandedFrame === id ? exporting : undefined"
             :under-ring="expandedFrame === id ? ringShown : undefined"
             :pill-edge="expandedFrame === id ? shownPillPosition : undefined"
+            :tablet="expandedFrame === id ? expandedContent?.tablet : undefined"
             :popover-asked="framePopoverAsked === id"
             @step="(edge, step) => onStepFrameEdge(edge, step, id)"
             @resize="(columns, rows) => onResizeFrame(columns, rows, id)"

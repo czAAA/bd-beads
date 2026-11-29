@@ -34,6 +34,9 @@ const props = defineProps<{
   room: number
   /** The expanded sheet's rail (ticket 1260): these chips alone, whole and wrapping, with no fold. */
   only?: readonly IdentityPart[]
+  /** With `only`: one line, each chip cut with an ellipsis before its pencil leaves, as a tablet's expanded sheet has
+   * them (ticket 1277). */
+  capped?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -104,7 +107,7 @@ const shows = computed(() => {
 </script>
 
 <template>
-  <div v-if="form" ref="rowEl" class="margin-identity" :class="{ 'margin-identity--stacked': only }" :style="only ? undefined : { maxWidth: `${room}px` }" :data-form="form" data-testid="margin-identity">
+  <div v-if="form" ref="rowEl" class="margin-identity" :class="{ 'margin-identity--stacked': only && !capped, 'margin-identity--capped': capped }" :style="only ? undefined : { maxWidth: `${room}px` }" :data-form="form" data-testid="margin-identity">
     <div v-if="shows.name" class="margin-identity__name">
       <EditableLine v-bind="nameLine" @save="emit('rename', $event)" />
     </div>
@@ -196,6 +199,16 @@ const shows = computed(() => {
 
 .margin-identity--stacked .margin-identity__name :deep(button.margin-chip) {
   font: var(--margin-roomy-name);
+}
+
+/* Capped: one line, the name and "by {maker}" giving way; every pencil stays. */
+.margin-identity--capped .margin-identity__name {
+  max-width: min(100%, var(--margin-edit-width));
+}
+
+.margin-identity--capped .margin-identity__part {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 /* The Technique picker as a chip: no row height of its own. */
