@@ -100,6 +100,7 @@ export const account: AccountTranslations = {
     deleteSignedOut: 'Ви вже вийшли з акаунта. Увійдіть знову, щоб видалити його.',
     deleteUnavailable: 'Видалити акаунт зараз не можна. Спробуйте за {time}.',
     deleteOffline: 'Немає мережі. Видаліть акаунт, коли мережа з’явиться.',
+    deleteUnconfirmed: 'Не вдалося підтвердити, що акаунт видалено. Перевірте ще раз за хвилину.',
   },
   privacy: {
     englishOnly: 'Ця політика доступна лише англійською.',

@@ -100,6 +100,7 @@ export const account: AccountTranslations = {
     deleteSignedOut: 'You were already signed out. Sign in again to delete your account.',
     deleteUnavailable: 'Deleting the account is temporarily unavailable. Try again in {time}.',
     deleteOffline: 'You are offline. Delete the account once you are back online.',
+    deleteUnconfirmed: 'Could not confirm that the account is deleted. Check again in a moment.',
   },
   privacy: {
     englishOnly: 'This policy is in English.',

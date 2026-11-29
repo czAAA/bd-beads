@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "fixed",
+  "line": {
+    "en": "Signing in, Sign out, Delete account and the settings kept in step no longer wait forever on a bad connection: after 10 seconds they give up and say so",
+    "ru": "Вход, выход, удаление аккаунта и синхронизация настроек больше не ждут бесконечно при плохой связи: через 10 секунд они сдаются и сообщают об этом",
+    "uk": "Вхід, вихід, видалення акаунта й синхронізація налаштувань більше не чекають безкінечно за поганого зв’язку: за 10 секунд вони здаються і повідомляють про це",
+    "be": "Уваход, выхад, выдаленне акаўнта і сінхранізацыя налад больш не чакаюць бясконца пры дрэннай сувязі: праз 10 секунд яны здаюцца і паведамляюць пра гэта",
+    "zh": "网络不好时，登录、退出、删除账户和设置同步不再无限等待：10 秒后会放弃并给出提示",
+    "es": "Iniciar sesión, cerrar sesión, eliminar la cuenta y la sincronización de ajustes ya no esperan sin fin con mala conexión: a los 10 segundos se rinden y lo dicen",
+    "pl": "Logowanie, wylogowanie, usunięcie konta i synchronizacja ustawień nie czekają już w nieskończoność przy słabym łączu: po 10 sekundach poddają się i o tym informują"
+  }
+}
