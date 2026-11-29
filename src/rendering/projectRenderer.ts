@@ -28,6 +28,7 @@ import type { MarginLook } from './marginLook'
 import { marginForm, marginScale } from './marginForm'
 import { MARGIN_PX } from './marginSizes'
 import { positionMarkPattern } from './positionMarks'
+import { drawDoneShadow } from './raisedShadow'
 import { beadInSpace, geometryDrawnAlone, spaceOf, type Space } from './space'
 import { drawTile, gapColorOf, markLookOf, tileEdgeColorOf } from './tonalTiles'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
@@ -918,9 +919,12 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
       } else {
         frameDraw(frameDrawn)
       }
+      // Over all its beads, once, in the Frame's own px (ticket 1266).
+      if (rowMarks) drawDoneShadow(context, project, sheet, ref, zoom * scale * pixelRatio, theme, scale)
     }
   } else if (space.hasFrame) {
     drawFrameLayer(context, { ...draw, look: frameLook }, space, { x: 0, y: 0 }, ref)
+    if (rowMarks) drawDoneShadow(context, project, space, ref, zoom * pixelRatio, theme)
   }
   // Laid over the beads it is drawn last, over the Frame too, the beads under it looking as they do under it (ticket 1009).
   // Drawn one layer at a time, each lays it on its own part: the Frame on its sheet's box, the Canvas round it.

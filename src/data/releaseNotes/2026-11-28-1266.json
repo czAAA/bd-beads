@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-28",
+  "kind": "fixed",
+  "line": {
+    "en": "A Frame with many rows marked done now pans and responds to the pointer as quickly as one with few",
+    "ru": "Рамка со множеством готовых рядов теперь прокручивается и откликается на указатель так же быстро, как с несколькими",
+    "uk": "Рамка з багатьма готовими рядами тепер прокручується й реагує на вказівник так само швидко, як із кількома",
+    "be": "Рамка з мноствам гатовых радоў цяпер прокручваецца і рэагуе на паказальнік гэтак жа хутка, як з некалькімі",
+    "zh": "已完成行很多的边框现在平移和响应指针与已完成行很少时一样快",
+    "es": "Un Marco con muchas filas terminadas ahora se desplaza y responde al puntero tan rápido como uno con pocas",
+    "pl": "Ramka z wieloma gotowymi rzędami przewija się teraz i reaguje na wskaźnik tak szybko jak z kilkoma"
+  }
+}

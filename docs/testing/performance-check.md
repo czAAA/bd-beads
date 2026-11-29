@@ -20,6 +20,10 @@ A Project that won't open (`e2e/perf/hugeProject.spec.ts`, ticket 0716) stores a
 
 A carried Piece (`e2e/perf/pieceCarry.spec.ts`, ticket 1150) runs in Safari's engine at twice the pixel density, in a MacBook's window (1710×907): a full Piece on an open Canvas is dragged by the Piece tool over 90 pointer moves 8 ms apart, then cut and its paste stamp moved over the same path, and for each it prints how long the drag took, the frames drawn, the mean and the longest gap between two frames and how many gaps were over 33 ms. The Pieces are 20×20, 60×60 and 120×120 beads on loom and 60×60 on peyote, with small Pieces above, clear of the path. It has no budget yet: the paste's line is what the carry is compared with, and ticket 1151 sets one for the 120×120 Piece. Option: `PERF_CARRY` (fixture names, comma separated); `npm run perf -- pieceCarry` runs the check alone.
 
+## Done rows
+
+Rows marked done (`e2e/perf/doneRows.spec.ts`, ticket 1266, ADR 0104) run in Safari's engine at an iPad's density (1366×1024 at 2×), over a peyote Frame 120 beads by 300, turned a quarter, at the zoom it opens at: 60 steps each of a wheel pan, a hover and a few zoom steps, with 0 (Row progress not started), 10 and 250 passes done. For each it prints the gaps between frames and the time of the draws of the overlay and of the Frame's beads, first their script alone, then with a pixel read back so the drawing is inside the time. It has no budget: the overlay's time is read against 0 passes done. Option: `PERF_DONE` (passes done, comma separated); `npm run perf -- doneRows` runs it alone.
+
 ## Ports
 
 The performance check never reuses a preview that is already running, since that could be another worktree's build: where port 4173 is taken, pass a free one, `E2E_PORT=4391 npm run perf`.
