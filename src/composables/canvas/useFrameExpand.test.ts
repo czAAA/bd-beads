@@ -2,6 +2,7 @@ import { frameIdIn } from '../../testUtils/frameId'
 import { describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { createProject } from '../../domain/createProject'
+import { turnCanvasTo } from '../../domain/rotate'
 import { moveToRow } from '../../domain/rowProgress'
 import { MAX_ZOOM } from '../../domain/grid'
 import { coversOf } from '../../domain/sheets'
@@ -340,11 +341,13 @@ describe('useFrameExpand (ticket 1169)', () => {
       const { current, view, expand, stop } = setup(project)
       view.setZoom(0.5)
       expand.toggle()
-      view.turnCanvas(90)
-      current.value = { ...project, layers: [{ ...project.layers[0], orientation: 90 }, ...project.layers.slice(1)] as Project['layers'] }
+      const fitted = view.zoom.value
+      view.setZoom(fitted * 1.5)
+      const moved = view.turnCanvas(90)
+      current.value = turnCanvasTo(project, 90, moved)
       await nextTick()
       expect(expand.expanded.value).toBe(true)
-      expect(view.isAtFit.value).toBe(true)
+      expect(view.zoom.value).toBeCloseTo(fitted, 2)
       expand.collapse()
       expect(view.isAtFit.value).toBe(true)
       stop()

@@ -239,12 +239,11 @@ export function useCanvasView(
    * runs past, no gap is left at either end. The Frame stays expanded at any zoom. */
   function settleExpandedZoom(): void {
     if (pinching) return
-    const x = shownAxis('x')
-    const y = shownAxis('y')
-    if (!x || !y) return
-    const move = { x: restAlong(x), y: restAlong(y) }
+    const axes = shownAxes()
+    if (!axes) return
+    const move = { x: restAlong(axes.x), y: restAlong(axes.y) }
     if (Math.abs(move.x) < 0.5 && Math.abs(move.y) < 0.5) return
-    glideTo(scrollAfter(scroll.value, move), false)
+    glideTo({ x: scroll.value.x - move.x, y: scroll.value.y - move.y }, false)
   }
 
   function restSoon(wait: number): void {
@@ -394,13 +393,16 @@ export function useCanvasView(
     else carryBy(dx, dy)
   }
 
-  /** One axis of the expanded Frame as it stands, none while no Frame is expanded. */
-  function shownAxis(way: 'x' | 'y'): ExpandedAxis | undefined {
+  /** Both axes of the expanded Frame as it stands, in the drawing before the Table turn; none while no Frame is
+   * expanded. */
+  function shownAxes(): { x: ExpandedAxis; y: ExpandedAxis } | undefined {
     const project = currentProject()
     const room = options.expanded?.()
     const expanded = project && room && expandedAt(project, room)
     if (!project || !expanded) return undefined
-    return axisOf(project, expanded.footprint, expanded.room(zoom.value), way, scroll.value, zoom.value)
+    const insets = expanded.room(zoom.value)
+    const along = (way: 'x' | 'y') => axisOf(project, expanded.footprint, insets, way, scroll.value, zoom.value)
+    return { x: along('x'), y: along('y') }
   }
 
   /** Carries the expanded Frame by a distance on screen, no further than its ends reaching its room's: nowhere along a
@@ -408,18 +410,19 @@ export function useCanvasView(
   function scrollInside(by: Scroll): void {
     // A glide under way lands first, so the Frame is carried from where it is going.
     landGlide()
-    const x = shownAxis('x')
-    const y = shownAxis('y')
-    if (!x || !y) return
-    const carried = { x: carryAlong(x, by.x), y: carryAlong(y, by.y) }
+    const axes = shownAxes()
+    if (!axes) return
+    const across = tableView.value.unturned(by)
+    const carried = { x: carryAlong(axes.x, across.x), y: carryAlong(axes.y, across.y) }
     if (carried.x === 0 && carried.y === 0) return
-    scroll.value = scrollAfter(scroll.value, carried)
+    scroll.value = { x: scroll.value.x - carried.x, y: scroll.value.y - carried.y }
     if (!rowsAxis || carried[rowsAxis] === 0) return
-    const axis = rowsAxis === 'x' ? x : y
+    const axis = axes[rowsAxis]
     lookingAt = ((axis.room.start + axis.room.end) / 2 - (axis.start + carried[rowsAxis])) / axis.length
   }
 
-  /** Moves the canvas as `panBy` does, the Frame staying expanded: the edge scroll a drag near the edge carries. */
+  /** Moves the canvas by a distance on screen with no bounds, an expanded Frame's room included: the edge scroll a drag
+   * near the edge carries, and `panBy` while no Frame is expanded. */
   function carryBy(dx: number, dy: number): void {
     stopGlide()
     const across = tableView.value.unturned({ x: dx, y: dy })

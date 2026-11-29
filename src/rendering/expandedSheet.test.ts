@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carryAlong, expandedLayout, expandedPitch, expandedSides, expandedZoom, lookAlong, runsOn } from './expandedSheet'
+import { carryAlong, restAlong, expandedLayout, expandedPitch, expandedSides, expandedZoom, lookAlong, runsOn } from './expandedSheet'
 
 describe('expandedSides', () => {
   it('holds the numbers on the top and the left, 3px off the line (MarginSheet card, Expand the Frame)', () => {
@@ -73,5 +73,19 @@ describe('expandedLayout (ticket 1260)', () => {
     expect(expandedLayout({ width: 1000, height: 110 }, desktop)).toBe('band')
     expect(expandedLayout({ width: 240, height: 700 }, { width: 744, height: 900 })).toBe('band')
     expect(expandedLayout({ width: 240, height: 700 }, { width: 390, height: 700 })).toBe('narrow')
+  })
+})
+
+describe('restAlong', () => {
+  const room = { start: 100, end: 500 }
+
+  it('centres a Frame that fits its room', () => {
+    expect(restAlong({ start: 0, length: 200, room })).toBe(200)
+  })
+
+  it('leaves no gap at either end of a Frame that runs past its room, else leaves it where it is', () => {
+    expect(restAlong({ start: 150, length: 600, room })).toBe(-50)
+    expect(restAlong({ start: -200, length: 600, room })).toBe(100)
+    expect(restAlong({ start: 0, length: 600, room })).toBe(0)
   })
 })
