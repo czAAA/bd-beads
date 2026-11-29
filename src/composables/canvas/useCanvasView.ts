@@ -108,6 +108,8 @@ export interface CanvasViewOptions {
    * progress and numbers take from each side of the drawing area, past the Frame's beads, at a zoom and the bead pitch it
    * makes. A fit then fits the Frame's rows into the rest, clear of the Tool pill too (ticket 1176). */
   expanded?: () => ((zoom: number, pitch: number) => Insets) | undefined
+  /** Whether the expanded fit is the whole Frame at any size, as a tablet's sheet has it (ticket 1277). */
+  expandedWhole?: () => boolean
   /** The Frame that is expanded (ticket 1220): the one the expanded fit fits; the first when none is named. */
   expandedFrame?: () => FrameId | undefined
   /** The expanded fit's bead pitch on screen, in px, once worked out (ticket 1194): the sheet's numbers grow with it. */
@@ -297,7 +299,7 @@ export function useCanvasView(
       const surface = (size: Size) => surfaceOf(project, scroll.value, size, zoom.value, frame).zoomToFit(footprint, { width: 0, height: 0 }, 'canvas', Infinity)
       return { across: surface({ width: area.width, height: Number.MAX_SAFE_INTEGER }), down: surface({ width: Number.MAX_SAFE_INTEGER, height: area.height }) }
     }
-    const comfort = expandedPitch(viewport.value.width) / full
+    const comfort = options.expandedWhole?.() ? 0 : expandedPitch(viewport.value.width) / full
     const wantedAt = (insets: Insets) => {
       const wanted = expandedZoom({ ...zooms(insets), comfort })
       return Number.isFinite(wanted) ? Math.max(MIN_ZOOM, Math.floor(wanted * 100) / 100) : 1

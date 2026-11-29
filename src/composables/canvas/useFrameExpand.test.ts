@@ -22,7 +22,7 @@ const framed = (columns: number, rows: number): Project =>
 
 /** The view and Expand the Frame made together, as `useCanvasFraming` makes them, in a 1000 × 600 drawing area with a
  * Tool pill along its left. */
-function setup(project: Project) {
+function setup(project: Project, touch = false) {
   const current = ref<Project | undefined>(project)
   const viewport = ref({ width: 1000, height: 600 })
   const compact = ref(false)
@@ -32,8 +32,8 @@ function setup(project: Project) {
   const covered = () => ({ top: 0, right: 0, bottom: 0, left: 120 })
   const scope = effectScope()
   const { view, expand } = scope.run(() => {
-    const view = useCanvasView(() => current.value, viewport, { covered, expanded: () => room?.(), expandedFrame: () => made?.expandedFrame.value, fitted: (pitch) => fitted(pitch) })
-    const expand = useFrameExpand({ currentProject: () => current.value, viewport, zoom: view.zoom, scroll: view.scroll, isAtFit: view.isAtFit, orientation: view.orientation, compact, fit: view.fit, showView: view.showView })
+    const view = useCanvasView(() => current.value, viewport, { covered, expanded: () => room?.(), expandedFrame: () => made?.expandedFrame.value, expandedWhole: () => !!made?.tablet.value, fitted: (pitch) => fitted(pitch) })
+    const expand = useFrameExpand({ currentProject: () => current.value, viewport, zoom: view.zoom, scroll: view.scroll, isAtFit: view.isAtFit, orientation: view.orientation, compact, touch: ref(touch), fit: view.fit, showView: view.showView })
     made = expand
     room = () => (expand.expanded.value ? expand.room : undefined)
     fitted = expand.fitted
@@ -77,6 +77,17 @@ describe('useFrameExpand (ticket 1169)', () => {
     expect(beads.y + beads.height).toBeLessThanOrEqual(600 - room.bottom + 1)
     expect(Math.min(beads.x - room.left, 1000 - room.right - beads.x - beads.width)).toBeLessThan(10)
     stop()
+  })
+
+  it('fits a long Frame whole on a tablet, where a mouse’s sheet runs its rows on (ticket 1277)', () => {
+    for (const touch of [false, true]) {
+      const { view, expand, stop } = setup(framed(12, 200), touch)
+      expand.toggle()
+      const beads = beadsOnScreen(framed(12, 200), view.zoom.value, view.scroll.value)
+      expect(beads.height <= 600).toBe(touch)
+      expect(expand.content.value!.tablet).toBe(touch ? 'tall' : undefined)
+      stop()
+    }
   })
 
   it('grows a small Frame past Fit\'s 48px bead and the 400% zoom, to the room\'s edge (tickets 1176, 1194)', () => {

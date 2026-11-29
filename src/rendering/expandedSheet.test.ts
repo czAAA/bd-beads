@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carryAlong, restAlong, expandedLayout, expandedPitch, expandedSides, expandedZoom, lookAlong, runsOn } from './expandedSheet'
+import { carryAlong, restAlong, expandedLayout, expandedPitch, expandedSides, expandedZoom, tabletLayout, tabletSheet, lookAlong, runsOn } from './expandedSheet'
 
 describe('expandedSides', () => {
   it('holds the numbers on the top and the left, 3px off the line (MarginSheet card, Expand the Frame)', () => {
@@ -87,5 +87,34 @@ describe('restAlong', () => {
     expect(restAlong({ start: 150, length: 600, room })).toBe(-50)
     expect(restAlong({ start: -200, length: 600, room })).toBe(100)
     expect(restAlong({ start: 0, length: 600, room })).toBe(0)
+  })
+})
+
+describe('a tablet’s expanded sheet (Expanded on an iPad, ticket 1277)', () => {
+  const portrait = { width: 1024, height: 1325 }
+  const landscape = { width: 1366, height: 983 }
+
+  it('is a touch-led drawing area wider than a phone’s', () => {
+    expect(tabletSheet(1024, true)).toBe(true)
+    expect(tabletSheet(1024, false)).toBe(false)
+    expect(tabletSheet(390, true)).toBe(false)
+    expect(tabletSheet(600, true)).toBe(true)
+  })
+
+  it('gives a Frame its height binds the two rails, on a drawing area too narrow for a desktop’s too', () => {
+    expect(tabletLayout({ width: 12, height: 200 }, portrait)).toBe('tall')
+    expect(tabletLayout({ width: 24, height: 70 }, landscape)).toBe('tall')
+    expect(tabletLayout({ width: 12, height: 200 }, { width: 744, height: 1060 })).toBe('tall')
+  })
+
+  it('gives a Frame its width binds the two bands', () => {
+    expect(tabletLayout({ width: 200, height: 12 }, landscape)).toBe('wide')
+    expect(tabletLayout({ width: 20, height: 20 }, portrait)).toBe('wide')
+  })
+
+  it('counts the rails: a square Frame in a wider area is bound by its height between them only where it still is', () => {
+    expect(tabletLayout({ width: 100, height: 100 }, landscape)).toBe('tall')
+    // Wider for its height than the room between the rails, though not than the whole area.
+    expect(tabletLayout({ width: 130, height: 100 }, landscape)).toBe('wide')
   })
 })

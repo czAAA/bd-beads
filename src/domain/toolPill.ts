@@ -51,6 +51,13 @@ export function isVerticalPill(position: PillPosition): boolean {
   return position === 'left' || position === 'right'
 }
 
+/** Where the pill stands as a tablet expands a Frame (MarginSheet card, Expanded on an iPad; ticket 1277): on the free
+ * axis, a side for a tall Frame and the bottom for a wide one. An own edge that already frees what binds is kept. */
+export function expandedPillPosition(own: PillPosition, tall: boolean): PillPosition {
+  if (tall) return isVerticalPill(own) ? own : 'left'
+  return isVerticalPill(own) ? 'bottom' : own
+}
+
 /** Recent colours kept on the device. */
 export const RECENT_COLORS_KEPT = 8
 /** Recents the pill shows beside the chosen colour. */
@@ -106,6 +113,37 @@ export function pillInsets(pill: PillRect, area: { width: number; height: number
     case 'right':
       return { ...NO_INSETS, right: Math.max(0, area.width - pill.left) }
   }
+}
+
+/** A box as seen once turned `degrees` about the middle of a view, kept level (quarter turns; ticket 1277). */
+export function turnedAbout(box: PillRect, degrees: number, view: { width: number; height: number }): PillRect {
+  if (!degrees) return box
+  const angle = (degrees * Math.PI) / 180
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
+  const middle = { x: box.left + box.width / 2 - view.width / 2, y: box.top + box.height / 2 - view.height / 2 }
+  const width = Math.abs(box.width * cos) + Math.abs(box.height * sin)
+  const height = Math.abs(box.width * sin) + Math.abs(box.height * cos)
+  return { left: view.width / 2 + middle.x * cos - middle.y * sin - width / 2, top: view.height / 2 + middle.x * sin + middle.y * cos - height / 2, width, height }
+}
+
+/** An expanded Frame as the pill stands against it (ticket 1277): its line with the room its numbers take (`numbers`),
+ * cut to the `window` the rows are seen in, in the px of the box the pill docks round (`round`, inside `area`). */
+export function expandedPattern(frame: PillRect, numbers: { left: number; top: number }, window: Insets, round: Insets, area: { width: number; height: number }): PillRect {
+  const within = (value: number, start: number, end: number) => Math.max(start, Math.min(end, value))
+  const across = (value: number) => within(value, window.left, area.width - window.right)
+  const down = (value: number) => within(value, window.top, area.height - window.bottom)
+  const left = across(frame.left - numbers.left)
+  const top = down(frame.top - numbers.top)
+  return { left: left - round.left, top: top - round.top, width: across(frame.left + frame.width) - left, height: down(frame.top + frame.height) - top }
+}
+
+/** Where the pill stands against a pattern (ticket 1277): on its side, centred along it, `gap` away, never closer than
+ * `edge` to the end of the box it docks round. */
+export function pillBeside(position: PillPosition, pattern: PillRect, pill: { width: number; height: number }, area: { width: number; height: number }, gap: number, edge: number): { left: number; top: number } {
+  const inside = (value: number, extent: number, limit: number) => Math.max(edge, Math.min(value, limit - extent - edge))
+  const left = position === 'left' ? pattern.left - gap - pill.width : position === 'right' ? pattern.left + pattern.width + gap : pattern.left + (pattern.width - pill.width) / 2
+  const top = position === 'top' ? pattern.top - gap - pill.height : position === 'bottom' ? pattern.top + pattern.height + gap : pattern.top + (pattern.height - pill.height) / 2
+  return { left: inside(left, pill.width, area.width), top: inside(top, pill.height, area.height) }
 }
 
 /** The edge of `area` nearest to `point`: where a dragged pill snaps on release. */

@@ -7,9 +7,10 @@ import { useRovingFocus } from '../../composables/ui/useRovingFocus'
 import { useScrollCut } from '../../composables/ui/useScrollCut'
 import { useToolPillDrag } from '../../composables/tools/useToolPillDrag'
 import { PALETTE_SHORTCUTS } from '../../domain/palette'
-import { PILL_POSITIONS, PILL_TOOLS, isVerticalPill, litPillTool, pillPositionForKey, pillTileKey, type PillPosition, type PillRect, type PillTile } from '../../domain/toolPill'
+import { PILL_POSITIONS, PILL_TOOLS, isVerticalPill, litPillTool, pillBeside, pillPositionForKey, pillTileKey, type PillPosition, type PillRect, type PillTile } from '../../domain/toolPill'
 import type { Tool } from '../../domain/tool'
 import { useI18n } from '../../i18n/useI18n'
+import { MARGIN_PX } from '../../rendering/marginSizes'
 import AppIcon from '../ui/AppIcon.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 import IconButton from '../ui/IconButton.vue'
@@ -40,6 +41,9 @@ const props = withDefaults(defineProps<{
   /** How far in from the drawing area's left and right an expanded Frame begins (ticket 1259): a pill on a side, and
    * its place while dragged, stand beside the Frame there, never further in than that. None on the Canvas. */
   flank?: { left: number; right: number }
+  /** The expanded Frame and its numbers on a tablet, in the layer's px (ticket 1277): the pill stands against it,
+   * centred on the side it is on. Its places while dragged stay as `flank` has them. */
+  beside?: PillRect
   /** The chosen colour's hex and name; none while no colour is chosen. */
   colorHex?: string
   colorName?: string
@@ -138,7 +142,6 @@ const drag = useToolPillDrag(pillEl, layerEl, gripEl, {
 /** Which ends of the scrolling tools are cut, so that end fades (ticket 0837). */
 const toolsCut = useScrollCut(toolsEl, () => (vertical.value ? 'vertical' : 'horizontal'))
 
-const pillStyle = computed(() => (drag.dragging.value ? { left: `${drag.corner.value.left}px`, top: `${drag.corner.value.top}px` } : undefined))
 
 /** A tile's press by a finger, pen or mouse: a key's click has no `detail`, and the keyboard has the Tooltip on focus. */
 function tapped(event: MouseEvent, tile: PillTile) {
@@ -200,8 +203,16 @@ async function probeRoom() {
   if (tools && tools.clientWidth > 0) recentsRoom.value = tilesFit(tools, vertical.value)
   probing.value = false
 }
-const pillSize = useElementSize(pillEl)
+const pillSize = useElementSize(pillEl, { box: 'border-box' })
 const layerSize = useElementSize(layerEl)
+/** Where the pill is put by hand: under the pointer while dragged, or against the expanded Frame. */
+const pillStyle = computed(() => {
+  if (drag.dragging.value) return { left: `${drag.corner.value.left}px`, top: `${drag.corner.value.top}px` }
+  if (!props.beside || !pillSize.width.value) return undefined
+  const { pillGap, pillEdge } = MARGIN_PX.expanded.tablet
+  const { left, top } = pillBeside(props.position, props.beside, { width: pillSize.width.value, height: pillSize.height.value }, { width: layerSize.width.value, height: layerSize.height.value }, pillGap, pillEdge)
+  return { left: `${left}px`, top: `${top}px`, right: 'auto', bottom: 'auto', transform: 'none' }
+})
 // Everything that changes the pill's length or its edge's: the layer, the edge, the recents it holds, whether
 // a chosen colour exists, and a drag ending.
 watch(
@@ -210,7 +221,7 @@ watch(
   { immediate: true, flush: 'post' },
 )
 watch(
-  [pillSize.width, pillSize.height, layerSize.width, layerSize.height, () => props.position, () => props.flank?.left, () => props.flank?.right],
+  [pillSize.width, pillSize.height, layerSize.width, layerSize.height, () => props.position, () => props.flank?.left, () => props.flank?.right, () => pillStyle.value?.left, () => pillStyle.value?.top],
   () => void nextTick(() => emit('rect', measure())),
   { immediate: true },
 )

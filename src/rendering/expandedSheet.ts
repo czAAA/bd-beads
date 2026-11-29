@@ -1,5 +1,11 @@
+import { nearestQuarterTurn } from '../domain/canvasOrientation'
+import type { FrameId } from '../domain/grid'
+import { orientationOf } from '../domain/layerRecord'
+import { canvasWeave } from '../domain/layerWeave'
+import type { Project } from '../domain/project'
+import { coversOf } from '../domain/sheets'
 import type { Insets } from '../domain/toolPill'
-import type { Size } from './cellSize'
+import { cellSizePx, type Size } from './cellSize'
 import { MARGIN_PX } from './marginSizes'
 
 /** What the expanded Frame lies in (Calmer sheet 3; tickets 1194, 1259, 1260), screen px: the sides the rails, Row
@@ -7,6 +13,9 @@ import { MARGIN_PX } from './marginSizes'
  * the left and top as seen (0 where none) and their size. `compact` is under bp-tablet. */
 export interface ExpandedContent {
   compact: boolean
+  /** How a tablet's sheet lies (Expanded on an iPad, ticket 1277), none on another: with it the fit is the whole Frame
+   * and the pill stands against it. */
+  tablet?: TabletLayout
   chrome: Insets
   round: Insets
   numbers: { left: number; top: number }
@@ -37,6 +46,19 @@ export function expandedZoom({ across, down, comfort }: { across: number; down: 
 const RAILS_FROM_PX = 800
 const NARROW_PX = 600
 
+/** Whether the expanded sheet is a tablet's (Expanded on an iPad, ticket 1277): led by touch, and no narrower than a
+ * phone's. */
+export function tabletSheet(areaWidth: number, touch: boolean): boolean {
+  return touch && areaWidth >= NARROW_PX
+}
+
+/** How a tablet's expanded sheet lies: slim rails where the height binds the Frame between them and over Row progress,
+ * else a band above and one below. */
+export function tabletLayout(frame: Size, area: Size): TabletLayout {
+  const { rails, progress } = MARGIN_PX.expanded.tablet
+  return frame.width * (area.height - progress) > frame.height * (area.width - rails) ? 'wide' : 'tall'
+}
+
 /** How the expanded sheet lies: two rails beside the rows, or, for a Frame wider for its height than the drawing area
  * (its rows would be squeezed between them) or an area too narrow for them, a band along the top. */
 export function expandedLayout(frame: Size, area: Size): 'rails' | 'band' | 'narrow' {
@@ -44,6 +66,22 @@ export function expandedLayout(frame: Size, area: Size): 'rails' | 'band' | 'nar
   const wide = frame.width * area.height > frame.height * area.width
   return wide || area.width < RAILS_FROM_PX ? 'band' : 'rails'
 }
+
+/** The Frame's shape as seen: the Canvas positions under it, turned with the Table. */
+export function frameShapeAsSeen(project: Project, ref: FrameId): Size {
+  const footprint = coversOf(project).find((cover) => cover.ref === ref)?.frame
+  if (!footprint) return { width: 1, height: 1 }
+  const weave = canvasWeave(project)
+  const cell = cellSizePx(weave.technique, weave.cell)
+  const size = { width: footprint.columns * cell.width, height: footprint.rows * cell.height }
+  return nearestQuarterTurn(orientationOf(project) ?? 0) % 180 === 0 ? size : { width: size.height, height: size.width }
+}
+
+/** The ways an expanded sheet lies: a desktop's `rails` and `band`, a phone's `narrow`, a tablet's `tall` and `wide`. */
+export type ExpandedLayout = 'rails' | 'band' | 'narrow' | TabletLayout
+
+/** A tablet's two: slim rails beside a tall Frame, or bands above and below a wide one. */
+export type TabletLayout = 'tall' | 'wide'
 
 /** One axis of the expanded Frame on screen: where its beads start and how long they are, and the room it is seen in. */
 export interface ExpandedAxis {

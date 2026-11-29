@@ -80,7 +80,7 @@ Signed off 2026-11-20 (design canvas "Expand Frame to the screen", icon A, link 
 - **In every form:** the first item of the full, compact and folded rows; bare, it stands 4px to the left of the Move bar on its line (10px on a coarse pointer), as the Frame tools button stands to its right, so the Move bar stays centred. It is a button, not a menu item, in every form.
 - **Name and Tooltip:** "Expand the Frame", and "Back to the Canvas" while expanded (`copy/frame.md`, Expand the Frame). The name changes with the state; there is no `aria-pressed`. The press is announced: "Frame expanded" and "Back to the Canvas".
 
-## Expanded on an iPad: rails, the pill against the pattern (approved 2026-11-29, not yet in the app; tickets 1277, 1278)
+## Expanded on an iPad: rails, the pill against the pattern (approved 2026-11-29; built by 1277, but for Beads needed's chips and the rulers' ends, ticket 1278)
 
 Signed off 2026-11-29 (design canvas "Expanded Frame on iPad", scope iPad landscape and portrait, English, dark; ticket 1276). The goal is the most pattern on screen: every part the expanded sheet holds is made lean, and none sits on a part that is already full. It changes Expand the Frame above only where it says so; the 4 keep-out positions, the Tool pill staying, drawing and the Zoom forms are as they were.
 
@@ -89,7 +89,7 @@ Signed off 2026-11-29 (design canvas "Expanded Frame on iPad", scope iPad landsc
 - **A Frame its width binds (a wide pattern, such as 200 × 12 on a landscape iPad)** keeps a **top band** (Expand the Frame in the corner, the facts on one line, the tools at the end) and a **bottom band** above Row progress holding Beads needed with its Letters switch: two rows of four chips, so eight colors, then "Show all colors" opens the rest in place. The pattern keeps its whole width; the spare height is the pill's and the bands'.
 - **Facts (the title block's content, one stack in a rail, one line in the top band):** the Frame's name with its pencil, the Technique with its pencil and "by {maker}" with its pencil, the size in beads, the estimated size, the Bead with its pencil. **Every one is a single line, capped, ending in "…" when too long, and its pencil is always in the line**, never pushed to a second one.
 - **Row progress** is the sheet's full-width bottom strip as ever (Row progress strip above, with its settings button as built by ticket 1251); nothing is drawn under it.
-- **The pill stands against the pattern.** Full size as on the Canvas (56px thick, 45px tiles on touch), on whichever side of the Frame it is docked to (left, top, right or bottom), centred on that side, 8px from the numbers; it never covers the pattern and no part of the sheet sits where it stands. It stays at its own side as the Tool pill card says (ticket 1176: the free axis by default: the left for a tall Frame, the bottom for a wide one), and a maker who moves it to a side that costs the pattern room gets that: the Frame's fit counts the pill's side, a side pill narrowing a wide Frame by the pill's width and a top or bottom one shortening a tall Frame by its height. The rails and bands never move for it.
+- **The pill stands against the pattern.** Full size as on the Canvas (56px thick, 45px tiles on touch), on whichever side of the Frame it is docked to (left, top, right or bottom), centred on that side, 8px from the numbers; it never covers the pattern and no part of the sheet sits where it stands. On expand it goes to the free axis (ticket 1176's rule, back for the iPad's sheet since 1277: the left for a tall Frame, the bottom for a wide one, an edge of its own that already frees what binds kept), and a maker who moves it to a side that costs the pattern room gets that: the Frame's fit counts the pill's side, a side pill narrowing a wide Frame by the pill's width and a top or bottom one shortening a tall Frame by its height. The rails and bands never move for it.
 - **Zoomed in** (pinch, the zoom buttons; the fit and the "zoom out goes back" rule are unchanged): the Frame grows until it meets the closest part (a rail, a band, the pill or Row progress). Where it runs off the screen its Frame line is not drawn and its beads end at the edge; the numbers follow the beads in view (Rulers card). The default stays the whole pattern at the fit.
 
 ## Rotate Frame waits under the pointer (ticket 1016)
@@ -356,3 +356,17 @@ The Tool pill's four places round the expanded Frame (Calmer sheet 3). It replac
 - **Beside the Frame:** a pill on the left or right, and that side's place, stand beside a narrow Frame and its numbers. Top and bottom are the window's own ends, so the bottom pill stands between the Frame and Row progress, over a wide Frame's band layout too.
 - **No bead under the paper:** a press, a hover or a stroke on the rails, the pill's room or the paper under the numbers held at the window's edge reaches no bead hidden there.
 - **Left out:** no one has checked it by hand on a real iPad.
+
+## As built (ticket 1277)
+
+Expanded on an iPad, but for Beads needed's chips and the rulers' ends (ticket 1278).
+
+- **Which sheet:** a device led by touch (`pointer: coarse`) with a drawing area 600px wide or more. A mouse keeps the Calmer sheet's expanded view (1260) and a phone its narrow one.
+- **Which layout:** two rails where the height binds the Frame in the room left between them and over Row progress, else the two bands; a window narrower than a desktop's rails need (under 800px) gets rails too.
+- **Fit:** the whole Frame at any bead size; the 28px weaving pitch of 1260 is the mouse's alone.
+- **Rails:** facts left (`--margin-rail-tablet`, 188px), each on its own row, the Technique and "by {maker}" apart so neither is cut; the size and estimated size are plain `muted` text (the size changes through Edit Frame). Beads needed and Letters under them. Name and size on the margin off leaves Beads needed and Letters.
+- **Tools:** the band's six icon buttons with the band's ids; Export opens the Export panel under its button and Margin color its popover, as on the band. Nothing unfolds in the rail.
+- **Bands:** on one line the name, "by {maker}" and the Bead give way first; the Technique and the sizes stay whole, and a band too narrow even so scrolls along the line. The bottom band is at most 40% of the height and scrolls; until 1278 it holds the rail's list (three colors) and the Letters row, `2 × --margin-rail-tablet` wide, in the middle.
+- **Pill:** centred on its side of the Frame and its numbers, 8px off (4px at least from the end of its room); zoomed past the window it stands in its own place at that edge. Its four places while dragged are 1259's.
+- **Left out:** no one has checked it by hand on a real iPad.
+

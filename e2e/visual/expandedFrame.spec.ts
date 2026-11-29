@@ -64,6 +64,51 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   })
 }
 
+// A tablet's sheet (MarginSheet card, Expanded on an iPad; ticket 1277): the whole Frame at the fit, the pill against it
+// on its free axis, and zoomed in the Frame grown to the closest part.
+const TABLETS = {
+  tall: { viewport: { width: 1024, height: 1366 }, shape: { columns: 12, rows: 200 }, side: 'left', orientation: 'portrait' },
+  wide: { viewport: { width: 1366, height: 1024 }, shape: { columns: 200, rows: 12 }, side: 'bottom', orientation: 'landscape' },
+  'tall-landscape': { viewport: { width: 1366, height: 1024 }, shape: { columns: 24, rows: 70 }, side: 'left', orientation: 'landscape' },
+  'wide-portrait': { viewport: { width: 1024, height: 1366 }, shape: { columns: 60, rows: 24 }, side: 'bottom', orientation: 'portrait' },
+} as const
+
+for (const [name, { viewport, shape, side, orientation }] of Object.entries(TABLETS)) {
+  test.describe(`on a ${orientation} iPad, ${name}`, () => {
+    test.use({ viewport, hasTouch: true, colorScheme: 'dark' })
+
+    test('the expanded Frame has the pill against it, and grows to the closest part zoomed in', async ({ page }) => {
+      await openApp(page, [fixtureProject({ technique: 'loom', ...shape })])
+      // A long Frame's sheet is bare at its fit, its button under the Canvas strip: pressed by script.
+      await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().dispatchEvent('click')
+      const layout = name.split('-')[0]
+      await expect(page.getByTestId('margin-rails')).toHaveClass(new RegExp(`margin-rails--${layout}`))
+      const pill = page.getByTestId('tool-pill')
+      await expect(pill).toHaveAttribute('data-position', side)
+      // The press by script leaves the focus on Back to the Canvas, whose Tooltip would come and go in the picture.
+      await page.getByTestId('margin-expand-frame').blur()
+      await settle(page)
+      await expect(page).toHaveScreenshot(`expanded-tablet-${name}.png`, { maxDiffPixelRatio: 0.002 })
+      // Clear of the corner's Back to the Canvas.
+      const [box, back] = [(await pill.boundingBox())!, (await page.getByTestId('margin-expand-frame').boundingBox())!]
+      expect(box.x >= back.x + back.width || box.y >= back.y + back.height).toBe(true)
+      if (name === 'wide-portrait') {
+        // A move to a side holds there, the Frame's fit counting it.
+        await page.getByTestId('tool-pill-grip').press('ArrowLeft')
+        await expect(pill).toHaveAttribute('data-position', 'left')
+        await settle(page)
+        await expect(page).toHaveScreenshot(`expanded-tablet-${name}-pill-left.png`, { maxDiffPixelRatio: 0.002 })
+      }
+      if (name === 'tall' || name === 'wide') {
+        const zoomIn = page.getByTestId('zoom-in')
+        for (let press = 0; press < 6; press += 1) await zoomIn.tap()
+        await settle(page)
+        await expect(page).toHaveScreenshot(`expanded-tablet-${name}-zoomed.png`, { maxDiffPixelRatio: 0.002 })
+      }
+    })
+  })
+}
+
 test('the focus goes with Expand the Frame to Back to the Canvas and back', async ({ page }) => {
   await openApp(page, [fixtureProject({ technique: 'loom' })])
   const expand = page.getByTestId('margin-expand-frame')
