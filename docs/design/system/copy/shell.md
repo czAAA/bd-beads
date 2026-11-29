@@ -28,7 +28,6 @@ What an empty field says goes in it (TextField card, Placeholder, value and limi
 |---|---|---|---|---|---|---|
 | Project name (Rename) | Название проекта | Назва проєкту | Назва праекта | 项目名称 | Nombre del proyecto | Nazwa projektu |
 | Frame name | Название рамки | Назва рамки | Назва рамкі | 边框名称 | Nombre del marco | Nazwa ramki |
-| Piece name | Название кусочка | Назва шматочка | Назва кавалачка | 小块名称 | Nombre del trozo | Nazwa kawałka |
 | Your message (Feedback: Message) | Ваше сообщение | Ваше повідомлення | Ваша паведамленне | 你的留言 | Tu mensaje | Twoja wiadomość |
 | The words as the app shows them (Text as shown) | Слова, как их показывает приложение | Слова, як їх показує застосунок | Словы, як іх паказвае праграма | 应用中显示的文字 | El texto tal como lo muestra la app | Tekst tak, jak pokazuje go aplikacja |
 | The words it should use (Should say) | Как должно быть написано | Як має бути написано | Як павінна быць напісана | 应该写成什么 | Lo que debería decir | Jak powinno być |

@@ -53,7 +53,7 @@ The one glossary of the words the app shows, in every language: CONTEXT.md and t
 | --- | --- | --- |
 | Project | проект | Saved Projects / Сохранённые проекты; New Project / Новый проект |
 | pattern | схема | The crafter's word, lower case, for what they are making, in lines read before there is a Frame: Turn a picture into a bead pattern. (ticket 0989) |
-| Schema | схема | A Piece that has a Frame or a name (ADR 0050). Shown in English only in the Schema tag and the Piece-naming hint, which define it (ticket 0989) |
+| Schema | схема | The beads a Frame holds (ADR 0050) |
 | Bead / beads | бисеринка / бисер | One bead is бисеринка everywhere, never бусина or бисерина («4 бисеринки», «Бисеринок»); the material and amounts are бисер (ticket 0864) |
 | Technique | техника плетения | Loom / ткачество, Peyote / мозаичное плетение, Brick stitch / кирпичное плетение |
 | Palette | палитра |  |
@@ -221,7 +221,7 @@ This file holds the rules. The copy approved for a ticket, in every language, go
 - [`account`](copy/account.md): signing in, the privacy policy, the Feedback sheet
 - [`tools`](copy/tools.md): the Tool pill, Mirror, the tools, the Toolbox and Radial toolbox, the ContextBar, Keyboard shortcuts, Tooltips
 - [`colors`](copy/colors.md): the Palette, its color names, the Bead colors list, Replace bead
-- [`panels`](copy/panels.md): the Menu and Project panels, Techniques and their settings, Layer settings, the Schema tag
+- [`panels`](copy/panels.md): the Menu and Project panels, Techniques and their settings, Layer settings
 - [`projects`](copy/projects.md): the Projects library, Starters, saving, the Save reminder, Project files
 - [`canvas`](copy/canvas.md): the Canvas, its hints, Row progress, removing a line
 - [`print`](copy/print.md): what the PDF and PNG print, Beads needed

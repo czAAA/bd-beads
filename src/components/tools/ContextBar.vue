@@ -55,8 +55,6 @@ const props = withDefaults(defineProps<{
   /** The open Project: what the actions' enabled states and disabled reasons read (ADR 0035). */
   project: Project
   canRemoveLine: boolean
-  /** Whether the Selection holds beads of exactly one Piece, which Name can then name (ticket 406). */
-  canNamePiece?: boolean
   /** A color is chosen to paint with: Fill needs one (it is disabled with its reason without). Chosen unless told
    * otherwise. */
   hasPaintColor?: boolean
@@ -86,7 +84,6 @@ const emit = defineEmits<{
   'close-mirror': []
   'select-all': []
   'remove-line': []
-  'name-piece': []
   /** The move grip was pressed (ticket 0808): the canvas takes the press on as a drag of that area. */
   'move-press': [event: PointerEvent, area: SheetArea]
   /** An arrow on the move grip: the area moves a bead. */
@@ -106,7 +103,6 @@ const actions = {
   mirrorSelection: controlAction('mirror-selection'),
   exportSelection: controlAction('export-selection'),
   removeLine: controlAction('remove-line'),
-  namePiece: controlAction('name-piece'),
   clear: controlAction('empty-selection'),
 }
 
@@ -118,7 +114,6 @@ const deps = computed(() =>
     selectionInFinishedRows: () => !!props.selection && selectionInFinishedRows(props.project, props.selection),
     hasClipboard: () => !!props.hasClipboard,
     canRemoveSelectedLine: () => props.canRemoveLine,
-    canNamePiece: () => !!props.canNamePiece,
     hasPaintColor: () => props.hasPaintColor,
     selectionOnFrame: () => !!props.selection && isFrameLayer(selectionLayer(props.selection)),
     selectionExportable: () => !!props.selection && selectionExportable(props.project, props.selection),
@@ -172,7 +167,6 @@ const items = computed<BarItem[]>(() => {
   list.push({ id: 'mirror-selection', action: actions.mirrorSelection, group: 2, run: () => emit('mirror-selection') })
   list.push({ id: 'export', action: actions.exportSelection, group: 2, run: () => emit('export-selection') })
   if (props.canRemoveLine) list.push({ id: 'remove-line', action: actions.removeLine, group: 2, run: () => emit('remove-line') })
-  if (props.canNamePiece) list.push({ id: 'name-piece', action: actions.namePiece, group: 2, run: () => emit('name-piece') })
   list.push({ id: 'clear', action: actions.clear, group: 3, run: () => emit('clear-selection'), danger: true })
   return list
 })

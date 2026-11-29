@@ -539,7 +539,6 @@ describe('ProjectSurface', () => {
     })
 
     it.each([
-      ['piece names', (project: Project): Project => (withLayers(project, { pieceNames: [{ row: 0, column: 0, name: 'Strap' }] }))],
       ['Technique', (project: Project): Project => (withLayers(project, { technique: 'peyote' }))],
       ['Bead', (project: Project): Project => (withLayers(project, { beadId: `${canvasOf(project).beadId}-other`, bead: undefined }))],
       ['Drop', (project: Project): Project => (withLayers(project, { techniqueSettings: { brickDrop: 3 } }))],

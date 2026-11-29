@@ -56,18 +56,9 @@ const cache = new WeakMap<BeadMap, Map<number, Piece[]>>()
 /** How many beads `piecesInSteps` visits between two yields: a few milliseconds of work (ticket 0716). */
 const BEADS_PER_STEP = 2_000
 
-/** What a walk over every bead finds: the Pieces, and the Piece each anchor asked about lies on. */
-export interface WalkedPieces {
-  pieces: Piece[]
-  /** By the anchor's numeric key; an anchor on no bead is not in it. */
-  anchored: Map<number, Piece>
-}
-
 /** Every Piece on the canvas worked out a step at a time (ticket 0716): it yields after each BEADS_PER_STEP beads, so
- * a layer too big to walk at once is walked in idle time, and returns what `piecesOf` would, with the Piece each of
- * `anchors` (the Piece names' beads) is on. The Pieces go into `piecesOf`'s cache. */
-export function* piecesInSteps(beads: BeadMap, weave: Weave, anchors: readonly GridPosition[] = []): Generator<undefined, WalkedPieces> {
-  const anchorKeys = new Set(anchors.map(numericKey))
+ * a layer too big to walk at once is walked in idle time, and returns what `piecesOf` would, filling its cache. */
+export function* piecesInSteps(beads: BeadMap, weave: Weave): Generator<undefined, Piece[]> {
   const unvisited = new Set<number>()
   let since = 0
   const rows = sortedKeys(beads)
@@ -82,7 +73,6 @@ export function* piecesInSteps(beads: BeadMap, weave: Weave, anchors: readonly G
   }
 
   const pieces: Piece[] = []
-  const anchoredAt = new Map<number, number>()
   for (const row of rows) {
     for (const column of sortedKeys(beads[row]!)) {
       if (!unvisited.has(numericKey({ row, column }))) continue
@@ -96,7 +86,6 @@ export function* piecesInSteps(beads: BeadMap, weave: Weave, anchors: readonly G
       while (stack.length > 0) {
         const at = stack.pop()!
         count += 1
-        if (anchorKeys.size > 0 && anchorKeys.has(numericKey(at))) anchoredAt.set(numericKey(at), pieces.length)
         top = Math.min(top, at.row)
         bottom = Math.max(bottom, at.row)
         left = Math.min(left, at.column)
@@ -115,12 +104,11 @@ export function* piecesInSteps(beads: BeadMap, weave: Weave, anchors: readonly G
     }
   }
 
-  const anchored = new Map([...anchoredAt].map(([key, index]) => [key, pieces[index]!]))
   pieces.sort((a, b) => a.row - b.row || a.column - b.column)
   const byCycle = cache.get(beads) ?? new Map<number, Piece[]>()
   byCycle.set(touchKey(weave), pieces)
   cache.set(beads, byCycle)
-  return { pieces, anchored }
+  return pieces
 }
 
 /** Every Piece on the canvas, top to bottom, left to right by its rectangle's top-left. The same beads give back the
@@ -133,6 +121,6 @@ export function piecesOf(beads: BeadMap, weave: Weave): Piece[] {
   const walk = piecesInSteps(beads, weave)
   for (;;) {
     const step = walk.next()
-    if (step.done) return step.value.pieces
+    if (step.done) return step.value
   }
 }

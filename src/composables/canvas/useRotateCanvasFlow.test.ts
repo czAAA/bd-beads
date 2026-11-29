@@ -37,12 +37,11 @@ describe('useRotateCanvasFlow (ticket 471)', () => {
     expect(seen).toEqual([90, 180, 270, 0])
   })
 
-  it('turns the Canvas alone: no bead or name changes, the Frame stays where it is with its way as seen, no Undo step (ticket 1188)', () => {
+  it('turns the Canvas alone: no bead changes, the Frame stays where it is with its way as seen, no Undo step (ticket 1188)', () => {
     const { harness, onRotateCanvas } = setup()
     onRotateCanvas()
     expect(beadsOfLayer(harness.project, 'canvas')).toEqual(beadsOfLayer(framed, 'canvas'))
     expect(beadsOfLayer(harness.project, frameIdIn(harness.project))).toEqual(beadsOfLayer(framed, frameIdIn(framed)))
-    expect(canvasOf(harness.project).pieceNames).toEqual(canvasOf(framed).pieceNames)
     expect(placeOf(harness.project)).toEqual(placeOf(framed))
     expect(tableTurnOf(harness.project)).toBe(tableTurnOf(framed))
     expect(rowProgressOf(harness.project, frameIdIn(harness.project))).toEqual(rowProgressOf(framed, frameIdIn(framed)))

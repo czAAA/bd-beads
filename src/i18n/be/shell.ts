@@ -113,7 +113,6 @@ export const shell: ShellTranslations = {
   fields: {
     projectName: 'Назва праекта',
     frameName: 'Назва рамкі',
-    pieceName: 'Назва кавалачка',
     feedbackMessage: 'Ваша паведамленне',
     feedbackShown: 'Словы, як іх паказвае праграма',
     feedbackShouldSay: 'Як павінна быць напісана',

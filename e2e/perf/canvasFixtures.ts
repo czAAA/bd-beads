@@ -80,7 +80,6 @@ export function canvasFixtures(technique: Technique): CanvasFixture[] {
     paint(scattered, { row: Math.floor(index / 10) * 50, column: (index % 10) * 50, rows: 40, columns: 40 })
   }
   const piece = projectWith(technique, 'piece', { beads: paint({}, BIG) }, NOW)
-  const named = withLayers(piece, { id: 'named-piece', pieceNames: [{ row: 0, column: 0, name: 'Big piece' }] })
   // The Canvas round the Frame, clear of it and its margin with two beads to spare: 420² less 312², about 79,000 beads.
   const clear = MARGIN + 2
   const ring: BeadMap = paint({}, { row: -60, column: -60, rows: SIDE + 120, columns: SIDE + 120 }, (row, column) => row >= -clear && row < SIDE + clear && column >= -clear && column < SIDE + clear)
@@ -89,7 +88,6 @@ export function canvasFixtures(technique: Technique): CanvasFixture[] {
   return [
     { name: 'scattered', library: [projectWith(technique, 'scattered', { beads: scattered }, NOW)], target: { row: 100, column: 250, rows: 40, columns: 40 }, scenarios: ['stroke', 'pan', 'edits'] },
     { name: 'piece', library: [piece], target: INSIDE_BIG, scenarios: ['stroke', 'pan', 'edits'] },
-    { name: 'named piece', library: [named], target: INSIDE_BIG, scenarios: ['stroke', 'edits'] },
     { name: 'frame over canvas', library: [withLayers(framed('frame', NOW), { beads: ring })], target: INSIDE_BIG, scenarios: ['stroke', 'pan', 'edits'] },
     { name: 'library', library: Array.from({ length: 10 }, (_project, index) => framed(`library-${index}`, NOW - index * 1000)), target: INSIDE_BIG, scenarios: ['stroke', 'edits'] },
     { name: 'shaped selection', library: [piece], target: INSIDE_BIG, scenarios: ['shaped drag'] },

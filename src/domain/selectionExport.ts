@@ -3,7 +3,6 @@ import { snappedFrame } from './frame'
 import { isFrameLayer, type GridPosition } from './grid'
 import { beadsOfLayer, frameById, frameIdOf, framesOf, heldWeave, lettersOn, withLetters, withLayer } from './layerRecord'
 import { withFrameSheet } from './frameSheet'
-import { pieceNameAt } from './pieceNames'
 import type { Project } from './project'
 import { selectionFrame, selectionLayer, type Selection } from './selection'
 import { canvasRectCentre } from './sheets'
@@ -38,7 +37,7 @@ export function selectionExportable(project: Project, selection: Selection): boo
 
 /** The Project to export for a Selection (ticket 1210), or none where it can't be. Only the Selection's layer is cut, a
  * Piece to its own beads. The rectangle snaps outward where the Weave starts a row or column, as Frame from Selection
- * does, the rows it adds empty. `partName` is the file name's Frame place when no Piece's name is. */
+ * does, the rows it adds empty. `partName` is the file name's Frame place. */
 export function selectionExportProject(project: Project, selection: Selection, partName: string): Project | undefined {
   if (!selectionExportable(project, selection)) return undefined
   const layer = selectionLayer(selection)
@@ -54,14 +53,13 @@ export function selectionExportProject(project: Project, selection: Selection, p
   }
   const area = snappedFrame(heldWeave(project, 'canvas'), asked)
   const beads = beadsInside(beadsOfLayer(project, 'canvas'), asked, selection.cells)
-  const piece = selection.cells?.[0] && pieceNameAt(project, selection.cells[0])
   const unframed = framesOf(project).reduce((next, frame) => withFrameSheet(next, undefined, { frame: frameIdOf(frame) }), project)
   const base = withLayer(unframed, 'canvas', { beads: {} })
   const sheet: FrameSheet & { centre: TablePoint } = { centre: canvasRectCentre(base, area), rows: area.rows, columns: area.columns, beads: shiftedBeads(beads, asked.row - area.row, asked.column - area.column), ...heldWeave(project, 'canvas') }
   // The one Frame of the Project made, named by the id it is made with.
   const made = frameIdOf({ id: crypto.randomUUID() })
   const laid = withFrameSheet(base, { ...sheet, id: made }, { anew: true, frame: made })
-  return withLayer(withLetters(laid, made, lettersOn(project, 'canvas')), made, { name: piece || partName })
+  return withLayer(withLetters(laid, made, lettersOn(project, 'canvas')), made, { name: partName })
 }
 
 /** The rectangle of the Frame a Selection on it exports, in the Frame's own rows and columns, snapped outward where the

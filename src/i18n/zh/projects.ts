@@ -10,7 +10,6 @@ export const projects: ProjectsTranslations = {
     emptyTitle: '还没有项目',
     emptyBody: '你创建的项目保存在此浏览器中。打开项目文件即可带入项目。',
     pieces: { other: '{count} 个小块' },
-    unnamedPieces: '{count} 个未命名',
     rowSize: '{width} × {height} 颗珠子',
     tooBigToCount: '太多，无法计数',
     countingPieces: '正在计数小块',

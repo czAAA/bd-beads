@@ -160,19 +160,6 @@ describe('drawRulers', () => {
   })
 })
 
-describe('the names of the Schemas', () => {
-  it('are not drawn on the canvas: an unframed Schema\'s name is its tag, page markup over it (ticket 0721)', () => {
-    const named = withLayers(base, {
-      beads: withColors({}, [0, 1, 2].map((offset) => ({ row: 10, column: 10 + offset, color: '#ff0000' }))),
-      pieceNames: [{ name: 'Sketch', row: 10, column: 10 }],
-    })
-    const { context, texts } = fakeContext()
-    drawRulers(context, drawn(named, { zoom: 1, numbers: false }), frameIdIn(named))
-
-    expect(texts).not.toContain('Sketch')
-  })
-})
-
 describe('the Ruler dots', () => {
   const framed = withLayers(base, { frame: { technique: 'loom' as const, row: 0, column: 0, rows: 3, columns: 40, beads: {} } })
   const radii = (fills: { rect: number[] }[]) => fills.filter((fill) => fill.rect.length === 5).map((fill) => fill.rect[2])

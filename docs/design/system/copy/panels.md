@@ -1,6 +1,6 @@
 # Panels copy
 
-The copy approved for the Panels area's strings (`panels`, `techniques`, `weaveSettings`, `layerSettings`, `schemaTag`, `pieceName`: `src/i18n/translations/panels.ts` and each language's `panels.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+The copy approved for the Panels area's strings (`panels`, `techniques`, `weaveSettings`, `layerSettings`: `src/i18n/translations/panels.ts` and each language's `panels.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## Menu and Project (spec 0440)
 
@@ -32,7 +32,7 @@ Russian here is a proposal for review. The Technique explanation in Project is t
 |---|---|
 | Projects library · Open Project file · Save all Projects to a Project file · Delete all Projects | Библиотека проектов · Открыть файл проекта · Сохранить всё в файл проекта · Удалить все проекты |
 | No Projects yet · Projects you make are kept in this browser. Open a Project file to bring one in. | Проектов пока нет · Проекты хранятся в этом браузере. Откройте файл проекта, чтобы добавить проект. |
-| {n} pieces · {n} unnamed · Frame {w} × {h} beads | Частей: {n} · без названия: {n} · Рамка {w} × {h} бисеринок |
+| {n} pieces · Frame {w} × {h} beads | Частей: {n} · Рамка {w} × {h} бисеринок |
 | Writing hand · Right · Left · Buy me a coffee | Рабочая рука · Правая · Левая · Угостить кофе |
 | Project · name: · maker: · Add your name for exports · Change the maker's name | проект · название: · автор: · Добавьте имя для экспорта · Изменить имя автора |
 | Saved in this browser · Not saved yet · Saved in openbeads cloud · Not in openbeads cloud: sign in to sync | Сохранено в этом браузере · Ещё не сохранено · Сохранено в облаке openbeads · Не в облаке openbeads: войдите, чтобы синхронизировать |
@@ -54,21 +54,6 @@ The one section that sets a layer (LayerSettings card). Its controls keep their 
 | Background (the heading over the picker) | Фон | Фон | Фон | 背景 | Fondo | Tło |
 
 "Bead" over the pickers is the Project panel's existing section word.
-
-## Schema tag copy (ticket 0721)
-
-An unframed Schema's name as a tag, opening into a paper tag (SchemaTag card). Rename, Frame and Close keep their existing words. The counts use `Intl.PluralRules` (Plurals and length): «96 бисеринок · 3 цвета», «1 бисеринка · 1 цвет».
-
-| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
-|---|---|---|---|---|---|---|
-| {name}, show details (a tag's accessible name) | {name}, показать подробности | {name}, показати подробиці | {name}, паказаць падрабязнасці | {name}，显示详情 | {name}, ver detalles | {name}, pokaż szczegóły |
-| Click for the size and colors. (the Tooltip's body, a tag with dots) | Нажмите, чтобы увидеть размер и цвета. | Натисніть, щоб побачити розмір і кольори. | Націсніце, каб убачыць памер і колеры. | 点击查看尺寸和颜色。 | Pulsa para ver el tamaño y los colores. | Kliknij, aby zobaczyć rozmiar i kolory. |
-| schema (the paper tag's label) | схема | схема | схема | 图样 | esquema | schemat |
-| {w} × {h} beads · ≈ {x} × {y} mm | {w} × {h} бисеринок · ≈ {x} × {y} мм | {w} × {h} бісерин · ≈ {x} × {y} мм | {w} × {h} бісерын · ≈ {x} × {y} мм | {w} × {h} 颗珠子 · ≈ {x} × {y} 毫米 | {w} × {h} cuentas · ≈ {x} × {y} mm | {w} × {h} koralików · ≈ {x} × {y} mm |
-| {n} beads · {n} colors | {n} бисеринок · {n} цветов | {n} бісерин · {n} кольорів | {n} бісерын · {n} колераў | {n} 颗珠子 · {n} 种颜色 | {n} cuentas · {n} colores | {n} koralików · {n} kolorów |
-| Schema names (the tags' Tab stop) | Названия схем | Назви схем | Назвы схем | 图样名称 | Nombres de esquemas | Nazwy schematów |
-
-The size line's "beads" stays in the many form whatever the numbers, as a measure («11 × 11 бисеринок»). Russian, Ukrainian, Belarusian, Spanish, Polish and Chinese are proposals for review with the build.
 
 ## Keep Projects copy (tickets 0839, 0936)
 

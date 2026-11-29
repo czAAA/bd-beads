@@ -112,7 +112,6 @@ export const shell: ShellTranslations = {
   fields: {
     projectName: '项目名称',
     frameName: '边框名称',
-    pieceName: '小块名称',
     feedbackMessage: '你的留言',
     feedbackShown: '应用中显示的文字',
     feedbackShouldSay: '应该写成什么',

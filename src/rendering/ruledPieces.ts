@@ -1,39 +1,36 @@
 import { beadBounds, changedPositions, frameContains, type BeadMap, type Rect } from '../domain/canvas'
 import type { GridPosition } from '../domain/grid'
 import { canvasWeave } from '../domain/layerWeave'
-import { beadsOfLayer, pieceNamesOf } from '../domain/layerRecord'
+import { beadsOfLayer } from '../domain/layerRecord'
 import { coversOf } from '../domain/sheets'
 import { beadsShown } from '../domain/margin'
-import { namedPieces, namedPiecesFrom, type NamedPiece } from '../domain/pieceNames'
-import { type WalkedPieces } from '../domain/pieces'
+import { type Piece } from '../domain/pieces'
 import { pieceAreasOf } from '../domain/pieceAreas'
 import { beadsOver, SIZE_GATE_BEADS, tooManyToWalk } from '../domain/openingLimits'
 import { touchKey, type Weave } from '../domain/weave'
 import type { RuledProject } from './rulers'
 
 /** The Pieces the rulers hang from (ticket 0674): the Piece areas that carry rulers, none while the rulers are hidden,
- * and the named Pieces that hang a tag (ticket 0721), with the beads they were counted from. */
+ * with the beads they were counted from. */
 export interface RuledPieces {
   beads: BeadMap
   touch: number
   /** Undefined while no Piece carries rulers: the rulers are hidden. */
   areas: Rect[] | undefined
-  named: NamedPiece[]
   /** Set on a layer too big to walk whose Pieces aren't walked yet (ticket 0716): `areas` is then the one box round
    * every bead, numbered but drawn without a line. */
   uncounted?: true
 }
 
 /** The Pieces of a layer too big to walk at once, once walked in idle time; undefined until then (ticket 0716). */
-export type IdleWalk = (beads: BeadMap, weave: Weave, anchors: readonly GridPosition[]) => WalkedPieces | undefined
+export type IdleWalk = (beads: BeadMap, weave: Weave) => Piece[] | undefined
 
 /** How far from an area a painted bead still counts as its: a bead touching it, or one empty bead off (the margin
- * that joins Piece areas). A named Piece takes only a bead touching it. */
+ * that joins Piece areas). */
 const AREA_REACH = 2
-const NAMED_REACH = 1
 
 /** The Pieces to rule for `project`, counted from the beads that show, none under a Frame or its margin (tickets 1012, 1218).
- * While a stroke goes on (ticket 0674) the last count is kept and the area or named Piece each changed bead touches
+ * While a stroke goes on (ticket 0674) the last count is kept and the area each changed bead touches
  * grows to hold it (a bead touching none starts an area), so a step costs its rows. Its end counts again (ticket 0731). */
 export function ruledPieces(previous: RuledPieces | undefined, project: RuledProject, { numbers, stroking, idleWalk }: { numbers: boolean; stroking: boolean; idleWalk?: IdleWalk }): RuledPieces {
   const weave = canvasWeave(project)
@@ -41,21 +38,19 @@ export function ruledPieces(previous: RuledPieces | undefined, project: RuledPro
   const covers = coversOf(project)
   const shown = beadsShown(beads, covers)
   const held = stroking && previous && previous.touch === touchKey(weave) && (previous.areas !== undefined) === numbers
-  if (!held && (numbers || pieceNamesOf(project)?.length) && tooManyToWalk(beads)) {
+  if (!held && numbers && tooManyToWalk(beads)) {
     // Never walked on open or in a press (ticket 0716): in idle time under the size gate, never above it.
-    const walked = beadsOver(beads, SIZE_GATE_BEADS) ? undefined : idleWalk?.(shown, weave, pieceNamesOf(project) ?? [])
-    if (!walked) return { beads, touch: touchKey(weave), areas: numbers ? boxRound(shown) : undefined, named: [], uncounted: true }
-    return { beads, touch: touchKey(weave), areas: numbers ? pieceAreasOf(shown, weave) : undefined, named: namedPiecesFrom(project, walked) }
+    const walked = beadsOver(beads, SIZE_GATE_BEADS) ? undefined : idleWalk?.(shown, weave)
+    if (!walked) return { beads, touch: touchKey(weave), areas: boxRound(shown), uncounted: true }
   }
   if (!held) {
-    return { beads, touch: touchKey(weave), areas: numbers ? pieceAreasOf(shown, weave) : undefined, named: namedPieces(project) }
+    return { beads, touch: touchKey(weave), areas: numbers ? pieceAreasOf(shown, weave) : undefined }
   }
   if (previous.beads === beads) return previous
   const covered = covers.map(({ sheet }) => sheet)
   const painted = changedPositions(previous.beads, beads).filter((at) => beads[at.row]?.[at.column] !== undefined && !covered.some((cover) => frameContains(cover, at)))
   const areas = previous.areas && painted.reduce(grownAreas, previous.areas)
-  const named = previous.named.map((piece) => painted.reduce((grown: NamedPiece, at) => (reaches(grown, at, NAMED_REACH) && !frameContains(grown, at) ? { ...grown, ...holding(grown, at) } : grown), piece))
-  return { beads, touch: previous.touch, areas, named, ...(previous.uncounted ? { uncounted: true as const } : {}) }
+  return { beads, touch: previous.touch, areas, ...(previous.uncounted ? { uncounted: true as const } : {}) }
 }
 
 /** The one box round every bead that shows: none where none does. */

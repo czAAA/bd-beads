@@ -13,7 +13,7 @@ import type { SwatchLetters } from './swatchLetters'
 /** One entry on the editing-session undo stack (ADR 0036): a full snapshot of what an Edit can change. All immutable,
  * sharing structure. */
 export interface UndoEntry {
-  /** Every layer whole (ADR 0079, ticket 0664): its Weave, Bead, beads, Piece names, and the Frame's place,
+  /** Every layer whole (ADR 0079, ticket 0664): its Weave, Bead, beads, and the Frame's place,
    * shape, turn, name, Folded beads and Row progress, so Undo undoes any of them with the beads they moved. Its views
    * (the Project's name, the Canvas's orientation, the Letters switch, each layer's Background) are not put back. */
   layers: Project['layers']

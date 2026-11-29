@@ -5,7 +5,6 @@ import { beadsFromColors, forEachBead, type BeadMap } from './canvas'
 import { createProject } from './createProject'
 import { beadsOfLayer } from './layerRecord'
 import { moveLayerSelection, pieceCarry, stepMove, wholeMove } from './moveSelection'
-import { namedPieces, withPieceName } from './pieceNames'
 import type { Project } from './project'
 import { pieceSelectionOnLayer } from './selection'
 import { type LayersChange, withLayers } from '../testUtils/layerFields'
@@ -103,24 +102,6 @@ describe('moveLayerSelection (ticket 1013)', () => {
     expect(moveLayerSelection(progressing, red, -3, 0, { cover: true })).toBeUndefined()
   })
 
-  it('drops the name of a named Piece it covers whole (ticket 1162)', () => {
-    const fox = withPieceName(canvasWith({ ...PIECE, 10: { ...PIECE[10], 20: BLUE } }), { row: 10, column: 20 }, 'Fox')
-    const selection = pieceSelectionOnLayer(fox, { row: 10, column: 10 })!
-
-    const moved = moveLayerSelection(fox, selection, 0, 9, { cover: true })!
-
-    expect(namedPieces(moved.project)).toEqual([])
-  })
-
-  it('keeps the name of a named Piece it covers in part on what is left of it (ticket 1162)', () => {
-    const fox = withPieceName(canvasWith({ ...PIECE, 10: { ...PIECE[10], 20: BLUE, 21: BLUE, 22: BLUE } }), { row: 10, column: 20 }, 'Fox')
-    const selection = pieceSelectionOnLayer(fox, { row: 10, column: 10 })!
-
-    const moved = moveLayerSelection(fox, selection, 0, 9, { cover: true })!
-
-    expect(namedPieces(moved.project).map(({ name }) => name)).toEqual(['Fox'])
-  })
-
   it('makes no move at all by nothing', () => {
     const project = canvasWith(PIECE)
 
@@ -155,15 +136,6 @@ describe('moveLayerSelection (ticket 1013)', () => {
 
     expect(moveLayerSelection(project, selection, 1, 0)).toBeDefined()
     expect(moveLayerSelection(project, selection, -3, 0)).toBeUndefined()
-  })
-
-  it('carries a Piece\'s name with its beads', () => {
-    const project = withPieceName(canvasWith(PIECE), { row: 10, column: 10 }, 'Fox')
-    const selection = pieceSelectionOnLayer(project, { row: 10, column: 10 })!
-
-    const moved = moveLayerSelection(project, selection, 6, 6)!
-
-    expect(namedPieces(moved.project)).toMatchObject([{ name: 'Fox', row: 16, column: 16 }])
   })
 })
 

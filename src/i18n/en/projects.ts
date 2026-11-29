@@ -10,7 +10,6 @@ export const projects: ProjectsTranslations = {
     emptyTitle: 'No Projects yet',
     emptyBody: 'Projects you make are kept in this browser. Open a Project file to bring one in.',
     pieces: { one: '{count} piece', other: '{count} pieces' },
-    unnamedPieces: '{count} unnamed',
     rowSize: '{width} × {height} beads',
     tooBigToCount: 'too big to count',
     countingPieces: 'Counting pieces',

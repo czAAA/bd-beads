@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { beadCopy, findBead } from './beads'
 import { changeFrame } from './changeFrame'
 import { createProject } from './createProject'
-import { backgroundOf, beadIdOfLayer, beadOfLayer, beadsOfLayer, canvasOf, frameOf, heldWeave, layerOf, lettersOn, withBackground, withLayer, withLetters, withPieceNames, withStartBackground } from './layerRecord'
+import { backgroundOf, beadIdOfLayer, beadOfLayer, beadsOfLayer, canvasOf, frameOf, heldWeave, layerOf, lettersOn, withBackground, withLayer, withLetters, withStartBackground } from './layerRecord'
 import { withFrameSheet } from './frameSheet'
 import type { Project } from './project'
 import { beadCell } from './weave'
@@ -171,12 +171,6 @@ describe('the layer list (ADR 0079, ticket 0664)', () => {
     const bare = open()
     expect(withLetters(bare, FRAME_ID, true)).toBe(bare)
     expect(lettersOn(bare, FRAME_ID)).toBe(false)
-  })
-
-  it('leaves an empty list of Piece names unsaved', () => {
-    const named = withPieceNames(open(), [{ name: 'Fox', row: 9, column: 9 }])
-    expect(canvasOf(named).pieceNames).toEqual([{ name: 'Fox', row: 9, column: 9 }])
-    expect(canvasOf(withPieceNames(named, []))).not.toHaveProperty('pieceNames')
   })
 })
 

@@ -6,7 +6,6 @@ import { frameCentreOnCanvas } from './framePlacement'
 import type { FrameRef, GridPosition } from './grid'
 import { beadsOfLayer, canvasOf, frameById, heldFrameById, withLayer, type Layered } from './layerRecord'
 import { canvasWeave, frameWeave, sameWeave } from './layerWeave'
-import { carryNames } from './pieceNames'
 import type { Project } from './project'
 import { coversOf } from './sheets'
 import { describeWeave, positionStep } from './weave'
@@ -60,5 +59,5 @@ export function mergedIntoCanvas(project: Project, ref: FrameRef): Project {
   for (const [row, held] of Object.entries(beadsOfLayer(project, ref)!)) {
     for (const [column, color] of Object.entries(held)) landed.push({ row: corner.row + Number(row), column: corner.column + Number(column), color: color as string })
   }
-  return carryNames(project, withLayer(project, 'canvas', { beads: withColors(cleared, landed) }))
+  return withLayer(project, 'canvas', { beads: withColors(cleared, landed) })
 }

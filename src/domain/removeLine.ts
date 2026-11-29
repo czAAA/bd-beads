@@ -1,8 +1,7 @@
 import type { FrameRef } from './grid'
 import type { Rect } from './canvas'
 import { pieceAreasOf } from './pieceAreas'
-import { beadsWithoutLine, changeFrame, frameChangeRefusal, shiftedByLine, type FrameChangeResult } from './changeFrame'
-import { carryNames } from './pieceNames'
+import { beadsWithoutLine, changeFrame, frameChangeRefusal, type FrameChangeResult } from './changeFrame'
 import { finishedOnLine, lineRunsAlong, ownRowWayOf, rowProgressPosition } from './rowProgress'
 import { frameWeave } from './layerWeave'
 import { beadsOfLayer, heldWeave, withLayer, frameById } from './layerRecord'
@@ -131,5 +130,5 @@ export function removeSelectedLine(project: Project, selection: Selection | unde
     return changeFrame(project, { removeLine: line }, ref)
   }
   const shifted = withLayer(project, 'canvas', { beads: beadsWithoutLine(beadsOfLayer(project, 'canvas'), line.area, line) })
-  return { kind: 'changed', project: carryNames(project, shifted, (at) => shiftedByLine(line.area, line, at)) }
+  return { kind: 'changed', project: shifted }
 }

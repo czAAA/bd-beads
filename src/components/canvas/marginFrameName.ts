@@ -1,4 +1,4 @@
-import { MAX_PIECE_NAME } from '../../domain/pieceNames'
+import { MAX_FRAME_NAME } from '../../domain/frameName'
 import type { Translations } from '../../i18n/translations'
 
 /** The Frame's name as the chip of the margin sheet's band (tickets 0657, 1258). */
@@ -11,7 +11,7 @@ export function frameNameLine(t: Translations, name: string | undefined) {
     editTooltip: t.frame.nameTooltip,
     emptyText: t.frame.nameEmpty,
     placeholder: t.fields.frameName,
-    maxlength: MAX_PIECE_NAME,
+    maxlength: MAX_FRAME_NAME,
     normalize: (raw: string) => raw.trim(),
     testid: 'margin-frame-name',
   }

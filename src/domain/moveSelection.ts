@@ -1,7 +1,6 @@
 import { colorAt, withColors, type BeadChange, type BeadMap } from './canvas'
 import { isFrameLayer, type GridPosition } from './grid'
 import { layerSheet, onLayer } from './layers'
-import { carryNames } from './pieceNames'
 import { canvasOf } from './layerRecord'
 import type { Project } from './project'
 import { isInFinishedRow } from './rowProgress'
@@ -69,25 +68,15 @@ function liftedFrom(project: Project, selection: Selection) {
   return { layer, lifted, own, lands }
 }
 
-/** A Selection's beads moved by whole beads on its layer, the Selection going with them and a Piece's name with its
- * beads; with `cover`, over any bead in the way. None when the move can't be made whole (see above), or there is
- * nothing to move. */
+/** A Selection's beads moved by whole beads on its layer, the Selection going with them; with `cover`, over any bead
+ * in the way. None when the move can't be made whole (see above), or there is nothing to move. */
 export function moveLayerSelection(project: Project, selection: Selection, rows: number, columns: number, { cover = false }: { cover?: boolean } = {}): MovedSelection | undefined {
   const held = liftedFrom(project, selection)
   if (!held || (rows === 0 && columns === 0) || !held.lands(rows, columns, cover)) return undefined
-  const { layer, lifted, own } = held
+  const { layer, lifted } = held
   const landed = lifted.map(({ row, column, color }) => ({ row: row + rows, column: column + columns, color }))
   const moved = onLayer(project, layer, ({ beads }) => withColors(beads, [...lifted.map(({ row, column }) => ({ row, column, color: null })), ...landed]))
-  // Pieces and their names are the Canvas's, whose positions are its own. A bead it covers is gone, so a name follows
-  // what is left of its Piece, and is dropped with the last of it.
-  const covered = new Set(landed.map(({ row, column }) => cellKey(row, column)))
-  const where = (at: GridPosition) => {
-    const key = cellKey(at.row, at.column)
-    if (own.has(key)) return { row: at.row + rows, column: at.column + columns }
-    return covered.has(key) ? undefined : at
-  }
-  const carried = layer === 'canvas' ? carryNames(project, moved, where) : moved
-  return { project: carried, selection: selectionAfterMove(selection, rows, columns) }
+  return { project: moved, selection: selectionAfterMove(selection, rows, columns) }
 }
 
 /** A Canvas Piece held for a carry (ticket 1151): the Project with its beads lifted out, the Project of those beads alone,

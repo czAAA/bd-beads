@@ -23,7 +23,6 @@ const WITH_PROJECT: [DialogId, unknown][] = [
   ['remove-section', 'miyuki-delica'],
   ['delete-project', { id: 'fox', name: 'Fox' }],
   ['delete-all-projects', true],
-  ['name-piece', { at: { row: 0, column: 0 }, name: 'Moth' }],
   ['switch-project', fox],
   // The size gate's warning (ticket 0716), for the maintainer's 31 million beads.
   ['open-large-project', { id: 'fox', name: 'Fox', gatedBeads: 31_771_024 }],

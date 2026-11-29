@@ -4,7 +4,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
 import { MAX_MAKER_NAME } from '../../domain/makerName'
-import { MAX_PIECE_NAME } from '../../domain/pieceNames'
+import { MAX_FRAME_NAME } from '../../domain/frameName'
 import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
 import PanelSection from '../shell/PanelSection.vue'
@@ -26,7 +26,7 @@ const summary = computed(() => [name.value, maker.value && fillBlanks(t.value.pr
     <!-- The one summary cut short: both names are the maker's own words. -->
     <template v-if="summary" #summary><span class="frame-popover__names-summary" data-user-text>{{ summary }}</span></template>
     <div class="frame-popover__body">
-      <FramePopoverNameField :label="t.fields.frameName" :value="name" :maxlength="MAX_PIECE_NAME" :placeholder="t.frame.nameEmpty" testid="frame-popover-frame-name" @save="emit('rename', $event)" />
+      <FramePopoverNameField :label="t.fields.frameName" :value="name" :maxlength="MAX_FRAME_NAME" :placeholder="t.frame.nameEmpty" testid="frame-popover-frame-name" @save="emit('rename', $event)" />
       <FramePopoverNameField :label="t.form.makerNameLabel" :value="maker" :maxlength="MAX_MAKER_NAME" :placeholder="t.saveBox.yourName" testid="frame-popover-maker-name" @save="emit('save-maker-name', $event)" />
     </div>
   </PanelSection>
