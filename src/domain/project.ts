@@ -3,7 +3,6 @@ import type { BeadMap, FrameSheet } from './canvas'
 import type { Weave } from './weave'
 import type { PaletteIds, PaletteCodes } from './palette'
 import type { SwatchLetters } from './swatchLetters'
-import type { PieceName } from './pieceNames'
 import type { MirrorSetting } from './mirror'
 import type { ReferenceImage } from './referenceImage'
 
@@ -32,7 +31,7 @@ export type RowProgress = { way: SeenWay } & Partial<Record<SeenWay, number>>
 export type Background = number | string
 
 /** What every layer holds (ADR 0079, ticket 0664): a sub-canvas, the Canvas or a Frame, with its own id, its Weave (a
- * Technique and its settings), Bead, beads, Letters switch and Piece names. */
+ * Technique and its settings), Bead, beads and Letters switch. */
 export interface LayerFields extends Weave {
   /** Its own id, unique within the Project. */
   id: string
@@ -47,9 +46,6 @@ export interface LayerFields extends Weave {
   beads: BeadMap
   /** Letters (ticket 0573): print each bead's Swatch letter on the Frame, the PNG and the PDF. Absent means off. */
   letters?: boolean
-  /** The names of its Pieces (ticket 406, ADR 0050): a named Piece is an unframed Schema, named by one bead's position
-   * (the anchor) since Pieces aren't stored; see domain/pieceNames.ts. Absent when no Piece has a name. */
-  pieceNames?: PieceName[]
 }
 
 /** The Canvas (layer0, ADR 0079): its name is the Project's, and its orientation its angle on the table. */

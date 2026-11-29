@@ -34,10 +34,9 @@ export function deleteAll(project: Project): Project {
     return project
   }
 
-  // No bead is left, so no Piece is: a name would only wait for a bead painted at its anchor (ticket 406).
-  const { pieceNames: _names, tableTurn: _turn, ...canvas } = canvasOf(project)
-  const unnamed = { ...project, layers: [{ ...canvas, orientation: turn }, ...project.layers.slice(1)] as Project['layers'] }
-  const unfolded = frames.reduce((next, id) => withFrameSheet(next, { ...withoutFolded(frameById(next, id)!), rowProgress: startOf(id) }, { frame: id }), unnamed)
+  const { tableTurn: _turn, ...canvas } = canvasOf(project)
+  const turned = { ...project, layers: [{ ...canvas, orientation: turn }, ...project.layers.slice(1)] as Project['layers'] }
+  const unfolded = frames.reduce((next, id) => withFrameSheet(next, { ...withoutFolded(frameById(next, id)!), rowProgress: startOf(id) }, { frame: id }), turned)
   const emptied = frames.reduce((next, id) => withLayer(next, id, { beads: {} }), withLayer(unfolded, 'canvas', { beads: {} }))
   return touch(emptied, {})
 }

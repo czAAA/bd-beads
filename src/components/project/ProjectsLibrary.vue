@@ -4,11 +4,10 @@ import { controlAction } from '../../composables/shell/controlRegistry'
 import { useIdlePieces } from '../../composables/canvas/idlePieces'
 import type { Project } from '../../domain/project'
 import { inSavedOrder, lastSaved, shownFrameSize, summarizeProject } from '../../domain/projectLibrary'
-import { namedPieces, namedPiecesFrom } from '../../domain/pieceNames'
 import { piecesOf } from '../../domain/pieces'
 import { beadsOver, SIZE_GATE_BEADS, tooManyToWalk } from '../../domain/openingLimits'
 import type { SealedProject } from '../../domain/sealedProject'
-import { heldWeave, layerOf, pieceNamesOf, projectNameOf, firstFrameId } from '../../domain/layerRecord'
+import { heldWeave, layerOf, projectNameOf, firstFrameId } from '../../domain/layerRecord'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import ProjectImport from '../import/ProjectImport.vue'
@@ -63,28 +62,24 @@ const count = computed(() => props.projects.length + props.sealed.length)
 
 /** A Project's Pieces: counted at once on an ordinary layer; on one too big to walk (ticket 0716) counted in idle time,
  * undefined until then, and never past the size gate. */
-function piecesNow(shown: Project): { total: number; named: string[] } | 'counting' | 'too big' {
+function piecesNow(shown: Project): number | 'counting' | 'too big' {
   // The answers are kept per set of beads, so ask with the beads themselves, never a reactive copy of them.
   const project = toRaw(shown)
   const beads = layerOf(project, 'canvas').beads
   const weave = heldWeave(project, 'canvas')
-  if (!tooManyToWalk(beads)) return { total: piecesOf(beads, weave).length, named: namedPieces(project).map((piece) => piece.name) }
+  if (!tooManyToWalk(beads)) return piecesOf(beads, weave).length
   if (beadsOver(beads, SIZE_GATE_BEADS)) return 'too big'
-  const walked = piecesWhenIdle(`saved-projects:${project.id}`, beads, weave, pieceNamesOf(project) ?? [])
-  return walked ? { total: walked.pieces.length, named: namedPiecesFrom(project, walked).map((piece) => piece.name) } : 'counting'
+  return piecesWhenIdle(`saved-projects:${project.id}`, beads, weave)?.length ?? 'counting'
 }
 
-/** What a row's Tooltip says of a Project's Pieces: the count (or what stands for it), then the named ones. */
+/** What a row's Tooltip says of a Project's Pieces: the count, or what stands for it. */
 const pieceFacts = computed(() =>
   new Map(
     props.projects.map((project) => {
       const pieces = piecesNow(project)
-      if (pieces === 'counting') return [project.id, { title: t.value.projects.countingPieces, body: undefined }]
-      if (pieces === 'too big') return [project.id, { title: t.value.projects.tooBigToCount, body: undefined }]
-      const { total, named } = pieces
-      const unnamed = total - named.length
-      const lines = [...named, ...(unnamed > 0 && named.length > 0 ? [fillBlanks(t.value.projects.unnamedPieces, { count: unnamed })] : [])]
-      return [project.id, { title: plural(locale.value, total, t.value.projects.pieces), body: lines.join(' · ') || undefined }]
+      if (pieces === 'counting') return [project.id, t.value.projects.countingPieces]
+      if (pieces === 'too big') return [project.id, t.value.projects.tooBigToCount]
+      return [project.id, plural(locale.value, pieces, t.value.projects.pieces)]
     }),
   ),
 )
@@ -188,7 +183,7 @@ function sealedDates(project: SealedProject): string {
         >
           <template #thumb><ProjectThumbnail :project="entry" /></template>
           <template #sub>
-            <AppTooltip :name="pieceFacts.get(entry.id)!.title" :body="pieceFacts.get(entry.id)!.body" :announce="false">
+            <AppTooltip :name="pieceFacts.get(entry.id)!" :announce="false">
               <span class="projects-library__line" data-testid="project-line">{{ projectLine(entry) }}</span>
             </AppTooltip>
           </template>

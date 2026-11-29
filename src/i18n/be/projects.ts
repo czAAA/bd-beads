@@ -10,7 +10,6 @@ export const projects: ProjectsTranslations = {
     emptyTitle: 'Праектаў пакуль няма',
     emptyBody: 'Праекты захоўваюцца ў гэтым браўзеры. Адкрыйце файл праекта, каб дадаць праект.',
     pieces: { one: '{count} частка', few: '{count} часткі', many: '{count} частак', other: '{count} часткі' },
-    unnamedPieces: 'без назвы: {count}',
     rowSize: '{width} × {height} бісерын',
     tooBigToCount: 'зашмат, каб палічыць',
     countingPieces: 'Лічым часткі',

@@ -72,7 +72,6 @@
     "components/SaveStates/README.md",
     "components/SavedPatterns/README.md",
     "components/SavedPatternsExpanded/README.md",
-    "components/SchemaTag/README.md",
     "components/ScreenReaders/README.md",
     "components/ScreenSizes/README.md",
     "components/SegmentedControl/README.md",
@@ -452,11 +451,6 @@
       "name": "SavedPatternsExpanded",
       "group": "Screens",
       "summary": "Saved Patterns expanded to every Pattern, with its export footer."
-    },
-    {
-      "name": "SchemaTag",
-      "group": "Canvas",
-      "summary": "An unframed Schema's name as a tag above the Piece's top-left corner, the Piece outlined: the name on it, an ellipsis for a long one, opening into a paper tag with its size, colors, Rename and Frame."
     },
     {
       "name": "ScreenReaders",

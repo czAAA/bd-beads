@@ -113,7 +113,6 @@ export const shell: ShellTranslations = {
   fields: {
     projectName: 'Название проекта',
     frameName: 'Название рамки',
-    pieceName: 'Название кусочка',
     feedbackMessage: 'Ваше сообщение',
     feedbackShown: 'Слова, как их показывает приложение',
     feedbackShouldSay: 'Как должно быть написано',

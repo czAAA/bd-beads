@@ -107,13 +107,6 @@ export const panels: PanelsTranslations = {
       infoLabel: 'Co robi Drop',
     },
   },
-  pieceName: {
-    title: 'Nazwij ten kawałek',
-    label: 'Nazwa',
-    hint: 'Kawałek z nazwą jest schematem. Zostaw puste, aby usunąć nazwę.',
-    save: 'Zapisz',
-    cancel: 'Anuluj',
-  },
   layerSettings: {
     frameHeading: 'Ustawienia',
     background: 'Tło',
@@ -121,14 +114,5 @@ export const panels: PanelsTranslations = {
     frameStays: 'Płótno to teraz: {canvas}. Ramka zostaje: {frame}.',
     changeFrameToo: 'Zmień też ramkę',
     openFrame: 'Otwórz ramkę',
-  },
-  schemaTag: {
-    group: 'Nazwy schematów',
-    label: '{name}, pokaż szczegóły',
-    tooltipBody: 'Kliknij, aby zobaczyć rozmiar i kolory.',
-    heading: 'schemat',
-    sizeBeads: '{columns} × {rows} koralików',
-    beads: { one: '{count} koralik', few: '{count} koraliki', many: '{count} koralików', other: '{count} koralika' },
-    colors: { one: '{count} kolor', few: '{count} kolory', many: '{count} kolorów', other: '{count} koloru' },
   },
 }

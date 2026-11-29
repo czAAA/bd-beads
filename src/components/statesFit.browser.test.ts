@@ -20,8 +20,6 @@ import MarginBeadCell from './canvas/MarginBeadCell.vue'
 import MarginColorPopover from './canvas/MarginColorPopover.vue'
 import RowListHost from '../testUtils/RowListHost.vue'
 import ContextBar from './tools/ContextBar.vue'
-import SchemaTags from './canvas/SchemaTags.vue'
-import { withPieceName } from '../domain/pieceNames'
 import { BEAD_CATALOG } from '../domain/beads'
 import { createProject } from '../domain/createProject'
 import { paintAt } from '../testUtils/layers'
@@ -239,25 +237,6 @@ const MarginColorPopoverHost = defineComponent({
   },
 })
 
-/** Two unframed Schemas with their tags in a phone-sized canvas box (tickets 0721, 0733): "Owl" and "Butterfly", which
- * opens into the paper tag. */
-const schemaTagsHost = defineComponent({
-  setup() {
-    const colors = createPalette(defaultPaletteIds()).colors.map((color) => color.hex)
-    const drawn = paintAt(paintAt(withLayers(empty, { frame: undefined }), [0, 1, 2].map((column) => ({ row: 0, column })), colors[0]!), [{ row: 6, column: 0 }, { row: 6, column: 1 }], colors[1]!)
-    const project = withPieceName(withPieceName(drawn, { row: 0, column: 0 }, 'Owl'), { row: 6, column: 0 }, 'Butterfly')
-    const anchors = {
-      schemas: [
-        { name: 'Owl', anchor: { row: 0, column: 0 }, piece: { row: 0, column: 0, rows: 1, columns: 3 }, box: { left: 24, top: 48, width: 64, height: 24 } },
-        { name: 'Butterfly', anchor: { row: 6, column: 0 }, piece: { row: 6, column: 0, rows: 1, columns: 2 }, box: { left: 200, top: 120, width: 44, height: 24 } },
-      ],
-      viewport: { width: 300, height: 420 },
-    }
-    return () => h('div', { style: { position: 'relative', width: '300px', height: '420px' } }, [h(SchemaTags, { project, anchors })])
-  },
-})
-const openSchemaTag = (root: HTMLElement) => root.querySelector<HTMLElement>('[aria-label^="Butterfly"]')?.click()
-
 const CASES: FitCase[] = [
   // The ring with the name of the item under a mouse over it, its longest: Pick color from Canvas.
   ['RadialToolbox', NamedRing, { open: true, center: { x: 160, y: 300 }, activeTool: 'paint', canUndo: true, canRedo: false, recents: ['#1f77b4'] }, (root: HTMLElement) => {
@@ -301,15 +280,13 @@ const CASES: FitCase[] = [
   [
     'ContextBar',
     ContextBar,
-    { project: painted, selection: { top: 0, left: 0, rows: 2, columns: 2 }, selectionSummary: '2×2 ≈ 3 × 3 mm', pasteArmed: false, canRemoveLine: true, canNamePiece: true, hasClipboard: true, anchor: { box: { left: 40, top: 160, width: 100, height: 60 }, viewport: { width: 360, height: 640 } } },
+    { project: painted, selection: { top: 0, left: 0, rows: 2, columns: 2 }, selectionSummary: '2×2 ≈ 3 × 3 mm', pasteArmed: false, canRemoveLine: true, hasClipboard: true, anchor: { box: { left: 40, top: 160, width: 100, height: 60 }, viewport: { width: 360, height: 640 } } },
     async () => void (await armSelectionBar()),
   ],
   ['Mirror bar', ContextBar, mirrorBar(mirrorBoth)],
   ['Mirror bar (Radial)', ContextBar, mirrorBar({ ...mirrorBoth, axes: { leftRight: false, topBottom: false, radial: true } })],
   ['Mirror bar (one bead wide)', ContextBar, { ...mirrorBar(mirrorBoth), mirror: { setting: mirrorBoth, summary: '1×10 ≈ 1.5 × 15 mm', rect: { row: 0, column: 0, rows: 10, columns: 1 } } }],
   ['Mirror bar (Custom frame)', ContextBar, { ...mirrorBar({ ...mirrorBoth, mode: 'repeat' }), mirror: { setting: { ...mirrorBoth, mode: 'repeat' }, summary: 'Fringe earring · 21×20 ≈ 3.2 × 3 cm', shape: { axes: { leftRight: true, topBottom: false, radial: false } } } }],
-  ['SchemaTags', schemaTagsHost, {}],
-  ['SchemaTags (open)', schemaTagsHost, {}, openSchemaTag],
   ['StarterGallery', StarterGallery, {}],
   ['StarterGallery (Shapes)', StarterGallery, { category: 'shapes' }],
   ['StarterSetup', StarterSetup, { starter: starterById('kaleidocycle') }],

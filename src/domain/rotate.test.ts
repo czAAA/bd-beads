@@ -3,7 +3,6 @@ import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { turnedWithFrame } from './rowWays'
 import { beadsFromColors, forEachBead, withColors, type BeadMap } from './canvas'
-import { namedPieces, withPieceName } from './pieceNames'
 import { createProject } from './createProject'
 import { isInFinishedRow, rowProgressOf } from './rowProgress'
 import type { Project } from './project'
@@ -102,13 +101,6 @@ describe('rotateSelection', () => {
     const turned = rotatedSelection({ technique: 'peyote', techniqueSettings: { peyoteDrop: 2 } }, { top: 10, left: 11, rows: 2, columns: 5 })
     expect(turned.left % 4).toBe(0)
     expect(turned).toMatchObject({ rows: 5, columns: 2 })
-  })
-
-  it('carries a Piece\'s name with its beads', () => {
-    const named = withPieceName(withBeads(SELECTION_BEADS), { row: 10, column: 10 }, 'Fox')
-    const result = rotateSelection(named, SELECTION)
-    expect(namedPieces(result.project)).toHaveLength(1)
-    expect(namedPieces(result.project)[0]).toMatchObject({ name: 'Fox' })
   })
 })
 

@@ -12,9 +12,9 @@ export interface OverlayLayerOptions {
   root: () => Element | null | undefined
   /** Escape, and by default a press outside. */
   close: () => void
-  /** A press outside closes and swallows, but on another control it goes on (ticket 1171). `'swallow'` does not close
-   * (a modal that demands an answer); `'through'` closes and the press goes on wherever it lands (the paper tag over
-   * the canvas, ticket 0721; a Tooltip a click opened, ticket 0955), to the layer beneath if there is one. */
+  /** A press outside closes and swallows, but on another control it goes on (ticket 1171). `'swallow'` does not
+   * close (a modal that demands an answer); `'through'` closes and the press goes on wherever it lands (a Tooltip a
+   * click opened, ticket 0955), to the layer beneath if there is one. */
   outside?: 'close' | 'swallow' | 'through'
   /** What a press outside does instead of `close` (a sheet notes it was closed by a press, ticket 424). */
   onOutsidePress?: () => void

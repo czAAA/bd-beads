@@ -107,13 +107,6 @@ export const panels: PanelsTranslations = {
       infoLabel: 'Што робіць Дроп',
     },
   },
-  pieceName: {
-    title: 'Назва кавалачка',
-    label: 'Назва',
-    hint: 'Кавалачак з назвай становіцца схемай. Пакіньце поле пустым, каб прыбраць назву.',
-    save: 'Захаваць',
-    cancel: 'Скасаваць',
-  },
   layerSettings: {
     frameHeading: 'Налады',
     background: 'Фон',
@@ -121,14 +114,5 @@ export const panels: PanelsTranslations = {
     frameStays: 'Палатно цяпер: {canvas}. Рамка застаецца: {frame}.',
     changeFrameToo: 'Змяніць і рамку',
     openFrame: 'Адкрыць рамку',
-  },
-  schemaTag: {
-    group: 'Назвы схем',
-    label: '{name}, паказаць падрабязнасці',
-    tooltipBody: 'Націсніце, каб убачыць памер і колеры.',
-    heading: 'схема',
-    sizeBeads: '{columns} × {rows} бісерын',
-    beads: { one: '{count} бісерына', few: '{count} бісерыны', many: '{count} бісерын', other: '{count} бісерыны' },
-    colors: { one: '{count} колер', few: '{count} колеры', many: '{count} колераў', other: '{count} колеру' },
   },
 }

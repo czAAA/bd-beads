@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import NamePieceModal from '../project/NamePieceModal.vue'
+import { defineComponent, h } from 'vue'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
+import AppModal from './AppModal.vue'
+import TextField from './form/TextField.vue'
 
 beforeEach(() => localStorage.setItem('openbeads:locale', 'en'))
 afterEach(() => {
@@ -9,8 +11,13 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** A dialog that starts on a text field, as a naming dialog does. */
+const NamingDialog = defineComponent({
+  setup: () => () => h(AppModal, { title: 'Name' }, { default: () => h(TextField, { id: 'name', type: 'text', modelValue: 'Leaf', 'data-autofocus': true }) }),
+})
+
 const dialogs = {
-  'Name piece': () => mount(NamePieceModal, { props: { name: 'Leaf' }, attachTo: document.body }),
+  'A naming': () => mount(NamingDialog, { attachTo: document.body }),
 }
 
 describe.each(Object.entries(dialogs))('%s dialog focus (ticket 516)', (_name, open) => {

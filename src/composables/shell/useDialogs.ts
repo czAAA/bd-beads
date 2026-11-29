@@ -15,7 +15,6 @@ type DialogId =
   | 'switch-project'
   | 'delete-project'
   | 'delete-all-projects'
-  | 'name-piece'
   | 'leave-converter'
   | 'feedback'
   | 'open-large-project'

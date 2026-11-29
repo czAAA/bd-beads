@@ -2,7 +2,6 @@ import { beadCopy, type Bead } from './beads'
 import { nearestQuarterTurn, normalizedOrientation } from './canvasOrientation'
 import type { BeadMap, FrameSheet } from './canvas'
 import type { FrameId, FrameRef, Layer, Rotation } from './grid'
-import type { PieceName } from './pieceNames'
 import { type Background, type CanvasLayer, type FrameLayer, type LayerFields, type Project, type RowProgress } from './project'
 import { startingRowProgress } from './rowWays'
 import { beadCell, heldSettings, withCell, type Weave } from './weave'
@@ -37,7 +36,7 @@ export interface LayerChange {
 /** What a layer is read from: the Project's layer list. */
 export type Layered = Pick<Project, 'layers'>
 
-/** The Canvas, layer0 (ADR 0079): the Project's name, its orientation and its Piece names are its own. */
+/** The Canvas, layer0 (ADR 0079): the Project's name and its orientation are its own. */
 export function canvasOf(project: Layered): CanvasLayer {
   return project.layers[0]
 }
@@ -245,7 +244,7 @@ function withBead<T extends LayerFields>(layer: T, bead: Bead | undefined): T {
   return bead ? { ...layer, beadId: bead.id, bead: beadCopy(bead) } : layer
 }
 
-/** The Project with its Canvas's own fields changed where given (its orientation, Piece names). Not stamped. */
+/** The Project with its Canvas's own fields changed where given (its orientation). Not stamped. */
 export function withCanvas(project: Project, change: Partial<CanvasLayer>): Project {
   return { ...project, layers: [{ ...canvasOf(project), ...change }, ...framesOf(project)] }
 }
@@ -323,17 +322,6 @@ export function quarterTurnOf(project: Layered): Rotation {
 /** The Project's name: the Canvas's (ADR 0079), and its file's. */
 export function projectNameOf(project: Layered): string {
   return canvasOf(project).name
-}
-
-/** The names of the Canvas's Pieces (ticket 406, ADR 0050); none when no Piece is named. */
-export function pieceNamesOf(project: Layered): PieceName[] | undefined {
-  return canvasOf(project).pieceNames
-}
-
-/** The Project with its Canvas's Piece names replaced; an empty list is left unsaved. Not stamped. */
-export function withPieceNames(project: Project, names: readonly PieceName[] | undefined): Project {
-  const { pieceNames: _previous, ...canvas } = canvasOf(project)
-  return { ...project, layers: [{ ...canvas, ...(names?.length ? { pieceNames: [...names] } : {}) }, ...framesOf(project)] }
 }
 
 /** Whether a layer's Letters switch is on (tickets 0573, 1092): the Canvas's letters its beads and the Palette's

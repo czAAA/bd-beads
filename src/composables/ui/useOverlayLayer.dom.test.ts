@@ -212,7 +212,7 @@ describe('a press outside', () => {
     expect(close).not.toHaveBeenCalled()
   })
 
-  it('closes and lets the press go on when the layer stands aside for it (the paper tag over the canvas)', () => {
+  it('closes and lets the press go on when the layer stands aside for it', () => {
     const outside = surface()
     const behind = vi.fn()
     outside.addEventListener('pointerdown', behind)

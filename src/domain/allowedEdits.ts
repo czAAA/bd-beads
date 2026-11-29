@@ -2,20 +2,15 @@ import type { FrameRef } from './grid'
 import { forEachChangedPosition, withColors, type BeadChange } from './canvas'
 import { keepFinishedRows } from './rowProgress'
 import type { Project } from './project'
-import { carryNames, keepNamesApart } from './pieceNames'
 import { frameGeometryOf } from './layers'
 import { keepMarginClear } from './margin'
 import { beadsOfLayer, withLayer, frameById, frameIdOf, framesOf } from './layerRecord'
 
-/** What a drawing command did, minus finished rows (ticket 33), margin paint, beads outside a Custom frame's layout and joins of named Pieces (ticket 406),
- * with Piece names carried over; `before` itself when nothing is left. */
+/** What a drawing command did, minus finished rows (ticket 33), margin paint and beads outside a Custom frame's layout;
+ * `before` itself when nothing is left. */
 export function keepAllowedEdits(before: Project, after: Project): Project {
   const shaped = framesOf(after).reduce((kept, frame) => keepWhereBeadsAre(before, kept, frameIdOf(frame)), after)
-  const allowed = keepNamesApart(before, keepMarginClear(before, keepFinishedRows(before, shaped)))
-  if (allowed === before) {
-    return before
-  }
-  return carryNames(before, allowed)
+  return keepMarginClear(before, keepFinishedRows(before, shaped))
 }
 
 /** What an edit did, with every bead it newly painted where the Frame has no position taken back (outside a Custom

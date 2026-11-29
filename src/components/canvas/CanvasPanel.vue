@@ -22,7 +22,6 @@ import ConvertToBeadsPopover from './ConvertToBeadsPopover.vue'
 import { usePictureBarLayout } from '../../composables/canvas/usePictureBarLayout'
 import { framesFull } from '../../domain/frameLimit'
 import { framesFullReason } from '../../i18n/framesFullReason'
-import SchemaTags from './SchemaTags.vue'
 import ToastRegion from '../ui/ToastRegion.vue'
 import SaveReminder from './SaveReminder.vue'
 import { useCanvasContext } from '../../composables/shell/useAppShell'
@@ -32,7 +31,6 @@ import { codeName } from '../../i18n/colorLabel'
 import { catalogOfColor, loadCatalogsOf, useBeadColorsList } from '../../composables/palette/useBeadColors'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import type { FrameAnchor, SelectionAnchor } from '../../composables/tools/selectionBarPlacement'
-import type { SchemaAnchors } from '../../composables/canvas/schemaTagPlacement'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { expandedPattern, expandedPillPosition, litPillTool, turnedAbout, type Insets, type PillPosition, type PillRect } from '../../domain/toolPill'
 import { expandedSides } from '../../rendering/expandedSheet'
@@ -122,11 +120,7 @@ const {
   onClearSelection,
   onFillSelection,
   onFrameFromSelection,
-  onFrameSchema,
-  canNamePiece,
   hasPaintColor,
-  onNamePiece,
-  onRenameSchema,
   previewCells,
   previewStamp,
   onCellPrimaryDown,
@@ -412,8 +406,6 @@ function inRows<A extends { box: { left: number; top: number }; viewport: { widt
   const { width, height } = anchor.viewport
   return { ...anchor, box: { ...anchor.box, left: anchor.box.left - chrome.left, top: anchor.box.top - chrome.top }, viewport: { width: width - chrome.left - chrome.right, height: height - chrome.top - chrome.bottom } }
 }
-/** Where the unframed Schemas are on the canvas box: their tags follow them (tickets 0721, 0733). */
-const schemaAnchors = ref<SchemaAnchors>()
 /** The surface, so a press on the Move handle's button is handed to it as a press on the canvas (ticket 455). */
 const surfaceRef = ref<InstanceType<typeof ProjectSurface>>()
 // The surface tells the shell where it draws a bead (ticket 0797).
@@ -655,7 +647,6 @@ const drawingStyle = computed(() => {
                 @mirror-anchor="mirrorAnchor = $event"
                 @frame-anchor="frameAnchor = $event"
                 @frame-anchors="frameAnchors = $event"
-                @schema-anchors="schemaAnchors = $event"
                 @pressing="surfacePressing = $event"
                 :hold-opens="radialToolbox.canOpen.value"
                 :hold-ends="radialToolbox.holdEnds.value"
@@ -749,15 +740,6 @@ const drawingStyle = computed(() => {
               />
             </div>
 
-            <!-- The unframed Schemas' names on tags (tickets 0721, 0733, SchemaTag card): over the beads, one Tab stop after
-              the canvas, under the Tool pill and the Selection bar. -->
-            <SchemaTags
-              v-if="activeProject && !frameExpanded && schemaAnchors?.schemas.length"
-              :project="activeProject"
-              :anchors="schemaAnchors"
-              @rename="onRenameSchema"
-              @frame="onFrameSchema"
-            />
           </div>
 
           <!-- The Tool pill (ticket 439, ADR 0046): floats over the drawing, outside the zoom transform. -->
@@ -866,7 +848,6 @@ const drawingStyle = computed(() => {
             :has-clipboard="hasClipboard()"
             :project="activeProject"
             :can-remove-line="canRemoveSelectedLine"
-            :can-name-piece="canNamePiece"
             :has-paint-color="hasPaintColor()"
             :select-active="activeTool === 'select'"
             :obstacle="barObstacle"
@@ -881,7 +862,6 @@ const drawingStyle = computed(() => {
             @export-selection="onExportSelection"
             @select-all="onSelectAll"
             @remove-line="onRemoveSelectedLine"
-            @name-piece="onNamePiece"
             @move-press="(event, area) => surfaceRef?.pressAreaGrip(event, area)"
             @move-key="onAreaKey"
           />

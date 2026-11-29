@@ -29,7 +29,6 @@ import { useEdit } from '../project/useEdit'
 import { useDeleteAllFlow } from '../project/useDeleteAllFlow'
 import { useFrameFlow } from '../project/useFrameFlow'
 import { useFrameStaysToast } from '../project/useFrameStaysToast'
-import { useNamePieceFlow } from '../project/useNamePieceFlow'
 import { useRemoveLineFlow } from '../project/useRemoveLineFlow'
 import { useRotateSelectionFlow } from '../tools/useRotateSelectionFlow'
 import { useRotateFrameFlow } from '../tools/useRotateFrameFlow'
@@ -907,14 +906,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     locale: () => locale.value,
   })
 
-  /** Name Piece: the dialog that gives the selected Piece a name, which makes it a Schema (ticket 406). */
-  const namePiece = useNamePieceFlow({
-    currentProject,
-    edit,
-    selection: () => selection.value,
-    dialogs,
-  })
-
   /** Replace Bead, its select and its confirmation (tickets 48, 113, 205). */
   const replaceBead = useReplaceBeadFlow({ currentProject, edit, messages, locale: currentLocale, dialogs })
   /** A change of the Canvas's Technique or Bead that leaves the Frame on another says so (ticket 0935), offering the
@@ -1144,9 +1135,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     selectionExportable: () => !!selection.value && !!currentProject() && selectionExportable(currentProject()!, selection.value),
     canRemoveSelectedLine: () => removeLine.canRemoveSelectedLine.value,
     onRemoveSelectedLine: removeLine.onRemoveSelectedLine,
-    canNamePiece: () => namePiece.canNamePiece.value,
     hasPaintColor,
-    onNamePiece: namePiece.onNamePiece,
     onToggleRowDirection: rowOps.onToggleRowDirection,
     onMoveRow: rowOps.onMoveRow,
     onResetProgress: rowOps.onResetProgress,
@@ -1361,14 +1350,10 @@ function wireAppShell(services: Services, options: ShellOptions) {
       hasPaintColor,
       onSelectAll,
       onRotate: rotateFlow.onRotate,
-      canNamePiece: namePiece.canNamePiece,
-      onNamePiece: namePiece.onNamePiece,
-      onRenameSchema: namePiece.onRenameSchema,
       canRemoveSelectedLine: removeLine.canRemoveSelectedLine,
       onRemoveSelectedLine: removeLine.onRemoveSelectedLine,
       // The Frame and Row progress
       onFrameFromSelection,
-      onFrameSchema: frameFlow.setTo,
       settingFrame: frameFlow.settingFrame,
       settingFrames: frameFlow.settingFrames,
       // What the canvas shows in place of the open Project: a Piece held by its move grip where the release will leave
@@ -1605,9 +1590,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       // Delete all Projects? names how many go, sealed ones too, and saves them all first as the library's row does (ticket 0984)
       deleteAllCount: computed(() => projects.value.length + sealed.value.length),
       onSaveAndDeleteAllProjects: manageProject.onSaveAndDeleteAllProjects,
-      naming: namePiece.naming,
-      onSavePieceName: namePiece.onSavePieceName,
-      onCancelPieceName: namePiece.onCancelPieceName,
       onConfirmLeaveConverter: convertImage.onConfirmLeave,
       onConfirmRemoveReferenceImage: referenceImage.confirmRemove,
       onCancelRemoveReferenceImage: referenceImage.cancelRemove,

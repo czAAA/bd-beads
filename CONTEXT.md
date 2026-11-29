@@ -17,8 +17,8 @@ bd-beads lets a single user design beadwork Projects for hand weaving (peyote, b
 
 ## Key concepts
 
-- **Project**: everything saved under one name — its layers (one Canvas and up to four Frames, each a sub-canvas with its own Technique, Bead and settings, ADR 0079), Pieces and unframed Schemas (see [Language](#language) below)
-- **Piece** and **Schema**: a Piece is a small independent set of touching beads on the Canvas; a Piece that has a Frame or a name is a Schema. The framed Schema, the beads inside one of the Project's Frames, is what Export (one Frame at a time), Beads needed, Row progress and Rotate act on — see ADR 0050
+- **Project**: everything saved under one name — its layers (one Canvas and up to four Frames, each a sub-canvas with its own Technique, Bead and settings, ADR 0079), Pieces (see [Language](#language) below)
+- **Piece** and **Schema**: a Piece is a small independent set of touching beads on the Canvas, and has no name. A Schema, the beads inside one of the Project's Frames, is what Export (one Frame at a time), Beads needed, Row progress and Rotate act on — see ADR 0050
 - **Palette** and **Bead catalog**: kept as separate concepts — a cell's color is not required to match a real Bead, and each layer has exactly one Bead, with no color-to-Bead mapping; the Palette is shared by the layers and follows none of their Beads, in sections per Color catalog — see ADR 0002, ADR 0007 and ADR 0103
 - **Technique** and **Weave**: the weaving method (loom, peyote, brick stitch) determines a layer's grid geometry; a Weave is a Technique with its settings (peyote's and brick stitch's Drop), and the Canvas and the Frame each have their own, set on its own — see ADR 0038, ADR 0066 and ADR 0079. A Custom frame is a Frame with a Frame shape (ADR 0077)
 - **Row progress**: an in-editor overlay, one per Frame, for tracking which rows are already woven, running along the grid's rows or down its columns (Row direction), with finished rows locked against drawing

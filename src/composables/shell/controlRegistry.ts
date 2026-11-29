@@ -81,11 +81,8 @@ export interface ControlDeps {
   /** Whether Remove row/column applies right now: a whole row or column of the Frame or a Piece area is selected. */
   canRemoveSelectedLine: () => boolean
   onRemoveSelectedLine: () => void
-  /** Whether Name Piece applies right now: the Selection holds beads of exactly one Piece (ticket 406). */
-  canNamePiece: () => boolean
   /** Whether a color is chosen to paint with: Fill needs one. */
   hasPaintColor: () => boolean
-  onNamePiece: () => void
   onToggleRowDirection: () => void
   /** Shows or hides the Row progress look on the Canvas (ticket 474). */
   onToggleRowHighlight: () => void
@@ -532,19 +529,6 @@ export const CONTROLS: readonly ControlAction[] = [
     disabledBody: (t: Translations) => t.tooltips.exportSelectionCustom,
   }),
   {
-    id: 'name-piece',
-    icon: 'name-piece',
-    name: (t) => t.tools.namePieceButton,
-    body: (t) => t.tooltips.namePiece,
-    enabled: (deps) => deps.canNamePiece(),
-    disabledBody: (t) => t.tooltips.namePieceDisabled,
-    group: 'edit',
-    chords: [],
-    run: (deps) => {
-      if (deps.canNamePiece()) deps.onNamePiece()
-    },
-  },
-  {
     id: 'row-direction',
     icon: 'turn-row-direction',
     name: (t) => t.rowProgress.directionButton,
@@ -585,10 +569,6 @@ export const CONTROLS: readonly ControlAction[] = [
       if (rowProgressIsOn(deps)) deps.onMoveRow(-1)
     },
   },
-  // A Schema's paper tag (ticket 0721): Rename opens Name Piece's editor for it; Frame frames it as the Selection
-  // bar's Frame does with the Piece selected.
-  unkeyed('rename-schema', (t) => t.panels.project.renameAction, 'edit', { icon: 'pencil' }),
-  unkeyed('frame-schema', (t) => t.frame.title, 'canvas', { icon: 'frame', ...addsFrame }),
   unkeyed('remove-frame', (t) => t.frame.removeFrame, 'canvas', {
     icon: 'delete',
     body: (t) => t.tooltips.removeFrame,
@@ -734,7 +714,7 @@ export function chordMatches(chord: Chord, event: KeyboardEvent): boolean {
 
 /** What a control reads to know if its action is enabled and why not (ADR 0035); a surface that only shows controls
  * passes this, not the handlers. */
-export type ControlState = Partial<Pick<ControlDeps, 'frame' | 'canUndo' | 'canRedo' | 'hasClipboard' | 'hasSelection' | 'selectionHasBeads' | 'selectionInFinishedRows' | 'selectionOnFrame' | 'selectionExportable' | 'canRemoveSelectedLine' | 'canNamePiece' | 'hasPaintColor'>> & Pick<ControlDeps, 'activeProject'>
+export type ControlState = Partial<Pick<ControlDeps, 'frame' | 'canUndo' | 'canRedo' | 'hasClipboard' | 'hasSelection' | 'selectionHasBeads' | 'selectionInFinishedRows' | 'selectionOnFrame' | 'selectionExportable' | 'canRemoveSelectedLine' | 'hasPaintColor'>> & Pick<ControlDeps, 'activeProject'>
 
 /** The state a surface knows, as the `deps` a shared control hands its action's `enabled` and `disabledBody`. */
 export function controlDeps(state: ControlState): ControlDeps {

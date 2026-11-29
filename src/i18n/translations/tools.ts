@@ -117,8 +117,6 @@ export interface ToolsTranslations {
     removeLineButton: string
     /** Its link text under the tool tabs (ToolTabs card); the full name stays its tooltip. */
     removeLineShort: string
-    /** The selection bar's Name button (ticket 406): gives the selected Piece a name, which makes it a Schema. */
-    namePieceButton: string
     /** A Fill tool press refused by Fill reach (ticket 0715): open space nothing encloses, or more than the Fill cap. */
     fillOpenMessage: string
     fillTooBigMessage: string
@@ -214,8 +212,6 @@ export interface ToolsTranslations {
     rotateInFinishedRows: string
     removeLine: string
     removeLineDisabled: string
-    namePiece: string
-    namePieceDisabled: string
     clear: string
     customColor: string
     pickFromCanvas: string

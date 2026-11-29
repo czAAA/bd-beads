@@ -33,7 +33,6 @@ function hugeLibrary(side: number): { stored: string; middle: number } {
     id: 'huge',
     name: 'Huge',
     frame: undefined,
-    pieceNames: [{ row: 0, column: 0, name: 'Ground' }],
     createdAt: 1_700_000_000_000,
     updatedAt: 1_700_000_000_000,
     savedAt: 1_700_000_000_000,

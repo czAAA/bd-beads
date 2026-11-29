@@ -107,13 +107,6 @@ export const panels: PanelsTranslations = {
       infoLabel: 'What Drop does',
     },
   },
-  pieceName: {
-    title: 'Name this Piece',
-    label: 'Name',
-    hint: 'A named Piece is a Schema. Leave it empty to remove the name.',
-    save: 'Save',
-    cancel: 'Cancel',
-  },
   layerSettings: {
     frameHeading: 'Settings',
     background: 'Background',
@@ -121,14 +114,5 @@ export const panels: PanelsTranslations = {
     frameStays: 'The Canvas is {canvas} now. The Frame stays {frame}.',
     changeFrameToo: 'Change the Frame too',
     openFrame: 'Open Frame',
-  },
-  schemaTag: {
-    group: 'Schema names',
-    label: '{name}, show details',
-    tooltipBody: 'Click for the size and colors.',
-    heading: 'schema',
-    sizeBeads: '{columns} × {rows} beads',
-    beads: { one: '{count} bead', other: '{count} beads' },
-    colors: { one: '{count} color', other: '{count} colors' },
   },
 }
