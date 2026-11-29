@@ -369,7 +369,6 @@ onBeforeUnmount(() => {
   color: var(--ink);
   pointer-events: none;
   background: var(--tooltip-fill);
-  backdrop-filter: blur(var(--tooltip-blur));
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
   box-shadow: var(--elevation-3);

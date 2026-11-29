@@ -13,11 +13,11 @@ import type { DrawnProject } from './projectRenderer'
 import { geometryDrawnAlone, type Space } from './space'
 import { joinedTouching } from './touchingCells'
 
-// The shadow raised beads lie on (BeadBoard card): under the current pass, drawn by the overlay (ticket 1032), and round
-// and below the rows marked done, drawn once with the Frame's beads (tickets 1251, 1266).
+// The shadows raised beads lie on (BeadBoard card): a hard one under the current pass, drawn by the overlay (tickets 1032,
+// 1271), and a blurred one round and below the rows marked done, drawn with the Frame's beads (tickets 1251, 1266).
 
-/** The one shadow under raised beads (ticket 1032, BeadBoard card): its blur's spread (a CSS `blur()`) and fall in px at
- * 100% zoom, on the screen whatever the turn, and its black's opacity in each look. */
+/** The shadow under raised beads (tickets 1032, 1271, BeadBoard card): the done rows' blur (a CSS `blur()`), the fall in
+ * px at 100% zoom, on the screen whatever the turn, and its black's opacity in each look. */
 const RAISED_SHADOW = { blur: 5, down: 2, opacity: { dark: 0.72, light: 0.24 } } as const
 
 /** Further than any Frame reaches in its own px: the outer edge of the cut round the done rows' shadow. */
@@ -29,10 +29,29 @@ export function showsShadow(deviceScale: number, theme: ProjectTheme): boolean {
   return !!theme.ownColorRim && !drawsDraft(deviceScale)
 }
 
-/** Casts the one shadow of the shapes `trace` adds to the path, moved by what it is given. They lie left of the device's
+function shadowColorOf(theme: ProjectTheme): string {
+  return `rgba(0, 0, 0, ${RAISED_SHADOW.opacity[lookSideOf(theme.canvas)]})`
+}
+
+/** The current pass's hard shadow (ticket 1271): the shapes `trace` adds to the path, filled once in see-through black,
+ * moved down the screen by the fall whatever the layer's turn. No blur, so nothing for Safari to be slow over. */
+export function dropShadow(context: DrawingContext, deviceScale: number, theme: ProjectTheme, trace: () => void): void {
+  const { a = 1, b = 0, c = 0, d = 1, e = 0, f = 0 } = context.getTransform()
+  context.save()
+  context.setTransform(a, b, c, d, e, f + RAISED_SHADOW.down * deviceScale)
+  context.beginPath()
+  trace()
+  context.fillStyle = shadowColorOf(theme)
+  context.fill()
+  // Emptied: WebKit moves the current path again at every later change of transform (ticket 1265).
+  context.beginPath()
+  context.restore()
+}
+
+/** Casts the one blurred shadow of the shapes `trace` adds to the path, moved by what it is given. They lie left of the device's
  * pixels, past the rightmost of `corners`, and the shadow is cast back, so only the shadow shows (Safari took seconds
  * over a blurred path of many shapes: ticket 1030). */
-export function castShadow(context: DrawingContext, corners: readonly LayoutPoint[], deviceScale: number, theme: ProjectTheme, trace: (dx: number, dy: number) => void): void {
+function castShadow(context: DrawingContext, corners: readonly LayoutPoint[], deviceScale: number, theme: ProjectTheme, trace: (dx: number, dy: number) => void): void {
   const m = context.getTransform()
   const { a = 1, b = 0, c = 0, d = 1, e = 0 } = m
   let right = 0
@@ -45,7 +64,7 @@ export function castShadow(context: DrawingContext, corners: readonly LayoutPoin
   context.beginPath()
   trace(dx, dy)
   context.fillStyle = '#000'
-  context.shadowColor = `rgba(0, 0, 0, ${RAISED_SHADOW.opacity[lookSideOf(theme.canvas)]})`
+  context.shadowColor = shadowColorOf(theme)
   context.shadowBlur = RAISED_SHADOW.blur * 2 * deviceScale
   context.shadowOffsetX = aside
   context.shadowOffsetY = RAISED_SHADOW.down * deviceScale

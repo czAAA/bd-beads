@@ -1069,7 +1069,6 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-md);
   box-shadow: var(--elevation-3);
   transform: translate(var(--convert-size-chip-gap), -50%);
-  backdrop-filter: blur(var(--tooltip-blur));
 }
 
 .convert-preview__size-grid {
