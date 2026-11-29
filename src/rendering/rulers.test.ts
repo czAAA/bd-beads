@@ -27,7 +27,7 @@ interface Look {
   sheet?: MarginForm
   sheetScale?: number
   expanded?: boolean
-  pin?: { left: number; top: number }
+  pin?: { left: number; top: number; right?: number; bottom?: number }
 }
 
 const block = (row: number, column: number, rows = 3, columns = 3): [number, number][] =>
@@ -180,12 +180,12 @@ describe('the numbers of a ruled box', () => {
   })
 
   it('line up on the dots’ line, whatever the digits: a 1-digit row number is as far from the beads as a 2-digit one', () => {
-    // At 70% a 12-row ruler's step is 5, so its beads 1-4, 6-9 and 11-12 carry dots and 5 and 10 carry numbers.
+    // At 70% a 12-row ruler's step is 5, so 1, 5 and 12 carry numbers and the other beads dots.
     const { labels, dots } = framed({ ...frame, rows: 12 }, { zoom: 0.7 })
     const left = labels.filter((l) => l.axis === 'row' && l.x < 0)
     const leftDots = dots.filter((d) => d.axis === 'row' && d.x < 0)
 
-    expect(left.map((l) => l.text)).toEqual(['5', '10'])
+    expect(left.map((l) => l.text)).toEqual(['1', '5', '12'])
     expect(new Set(left.map((l) => l.x)).size).toBe(1)
     expect(left[0]?.x).toBeCloseTo(leftDots[0]?.x ?? NaN)
   })
@@ -256,22 +256,57 @@ describe('the Ruler step', () => {
 
   it('is every bead while the numbers have room, then every 5th', () => {
     expect(columnsOnTop({ zoom: 1 }).map((l) => l.index + 1).slice(0, 3)).toEqual([1, 2, 3])
-    expect(columnsOnTop({ zoom: 0.5 }).map((l) => l.index + 1).slice(0, 3)).toEqual([5, 10, 15])
+    expect(columnsOnTop({ zoom: 0.5 }).map((l) => l.index + 1).slice(0, 3)).toEqual([1, 5, 10])
   })
 
   it('measures a ruler running up the screen by its numbers’ height, not their width', () => {
     // 16px between beads: a 2-digit number is about 17.6px wide with its gap, but 15.4px tall.
-    expect(columnsOnTop({ zoom: 0.8, rotation: 0 }).map((l) => l.index + 1).slice(0, 2)).toEqual([5, 10])
+    expect(columnsOnTop({ zoom: 0.8, rotation: 0 }).map((l) => l.index + 1).slice(0, 2)).toEqual([1, 5])
     expect(columnsOnTop({ zoom: 0.8, rotation: 90 }).map((l) => l.index + 1).slice(0, 2)).toEqual([1, 2])
   })
 
   it('leaves no two drawn numbers overlapping on a 999-column ruler at 50%, where the step still applies', () => {
     const labels = columnsOnTop({ zoom: 0.5 }, 999)
     // 10px beads: a number needs about 17px, so every 5th bead has room, every bead does not.
-    expect(labels.map((l) => l.index + 1).slice(0, 3)).toEqual([5, 10, 15])
+    expect(labels.map((l) => l.index + 1).slice(0, 3)).toEqual([1, 5, 10])
     for (let i = 1; i < labels.length; i += 1) {
       expect(labels[i]!.x - labels[i]!.width / 2).toBeGreaterThanOrEqual(labels[i - 1]!.x + labels[i - 1]!.width / 2)
     }
+  })
+})
+
+describe('the first and last number (Rulers card, ticket 1278)', () => {
+  const columns = (count: number, look: Look = { zoom: 0.5 }) => framed({ row: 0, column: 0, rows: 5, columns: count }, look)
+  const numbers = ({ labels }: { labels: RulerLabel[] }) => labels.filter((l) => l.axis === 'column').map((l) => Number(l.text)).sort((a, b) => a - b)
+
+  it('are drawn where only every 5th fits, a 5th within 2 of the last left out', () => {
+    expect(numbers(columns(12))).toEqual([1, 5, 12])
+    expect(numbers(columns(13))).toEqual([1, 5, 10, 13])
+    expect(numbers(columns(10))).toEqual([1, 5, 10])
+  })
+
+  it('leave a Ruler dot on the 5th left out and on every other bead between', () => {
+    expect(columns(12).dots.filter((d) => d.axis === 'column').map((d) => d.index + 1)).toEqual([2, 3, 4, 6, 7, 8, 9, 10, 11])
+  })
+
+  it('are the first and last in view when zoomed', () => {
+    // 10px beads, 200px of a 100-column Frame in view from its 33rd bead's middle.
+    const drawn = numbers(columns(100, { zoom: 0.5, scroll: { x: 320, y: -100 }, viewport: { width: 200, height: 400 } }))
+    const inView = drawn.filter((n) => (n - 0.5) * 10 - 320 > 0 && (n - 0.5) * 10 - 320 < 200)
+    expect([inView[0], inView.at(-1)]).toEqual([34, 51])
+    expect(inView).toEqual([34, 40, 45, 51])
+  })
+
+  it('are the first and last in the room the expanded sheet’s rails leave', () => {
+    const frame = { row: 0, column: 0, rows: 5, columns: 100 }
+    const { labels } = framed(frame, { zoom: 0.5, expanded: true, scroll: { x: 220, y: -100 }, viewport: { width: 400, height: 400 }, pin: { left: 100, top: 0, right: 100, bottom: 0 } })
+    const inRoom = labels.filter((l) => l.axis === 'column' && l.x > 100 && l.x < 300).map((l) => Number(l.text)).sort((a, b) => a - b)
+    // The room starts past the pin and the row numbers' header held there.
+    expect([inRoom[0], inRoom.at(-1)]).toEqual([35, 51])
+  })
+
+  it('give way, the first to the last, where even those two would touch', () => {
+    expect(numbers(columns(5, { zoom: 0.1 }))).toEqual([5])
   })
 })
 
@@ -282,7 +317,7 @@ describe('the Ruler dots', () => {
   it('mark every bead without a number, every 5th bolder', () => {
     // 14px of pitch: numbers every 5, so the 4 beads between each pair are dots.
     const dots = columnsOnTop(framed(frame, { zoom: 0.7 }).dots)
-    expect(dots.map((d) => d.index + 1)).toEqual([1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23, 24, 26, 27, 28, 29])
+    expect(dots.map((d) => d.index + 1)).toEqual([2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23, 24, 26, 27, 28, 29])
     expect(dots.every((d) => !d.fifth)).toBe(true)
   })
 
@@ -363,10 +398,11 @@ describe('the Ruler dots', () => {
       expect(layout.frameScale.gap, `${zoom}`).toBe(3)
       expect(layout.sheetScale).toBe(1)
       expect(layout.passMark).toBe(true)
-      // More than the last row's and the last column's numbers, which alone are drawn below 50% unexpanded.
-      expect(layout.labels.length, `${zoom}`).toBeGreaterThan(2)
+      // More than each ruler's first and last numbers, which alone are drawn below 50% unexpanded (here the 3 rows,
+      // 6px apart, have room for the last alone).
+      expect(layout.labels.length, `${zoom}`).toBeGreaterThan(4)
     }
-    expect(framed(frame, { zoom: 0.3 }).labels).toHaveLength(2)
+    expect(framed(frame, { zoom: 0.3 }).labels).toHaveLength(3)
   })
 
   it('are a Frame\'s at its sheet\'s scale and the Pieces around it at the zoom\'s, in the same view (ticket 1012)', () => {
@@ -397,21 +433,21 @@ describe('the numbers below 50% zoom (ticket 303)', () => {
     expect(texts(0.5, (l) => l.axis === 'row' && l.x < 0).length).toBeGreaterThan(0)
   })
 
-  it('are only the last one at 49%, columns above and rows to the left', () => {
-    expect(texts(0.49, (l) => l.axis === 'column' && l.y < 0)).toEqual(['100'])
+  it('are only the first and last at 49%, columns above and rows to the left', () => {
+    expect(texts(0.49, (l) => l.axis === 'column' && l.y < 0)).toEqual(['1', '100'])
     expect(texts(0.49, (l) => l.axis === 'column' && l.y > 0)).toEqual([])
-    expect(texts(0.49, (l) => l.axis === 'row' && l.x < 0)).toEqual(['13'])
+    expect(texts(0.49, (l) => l.axis === 'row' && l.x < 0)).toEqual(['1', '13'])
     expect(texts(0.49, (l) => l.axis === 'row' && l.x > 0)).toEqual([])
   })
 
   it('give a press on the last number its whole row or column', () => {
-    const [last] = framed(wide, { zoom: 0.1 }).labels.filter((l) => l.axis === 'column')
+    const last = framed(wide, { zoom: 0.1 }).labels.find((l) => l.axis === 'column' && l.text === '100')
     expect(last!.selection).toEqual({ top: 0, left: 99, rows: 13, columns: 1, layer: FRAME_ID })
   })
 
-  it('are the one number of a piece’s rulers too', () => {
+  it('are the end numbers of a piece’s rulers too', () => {
     const { labels } = layoutOf(project(block(0, 0, 13, 100)), { zoom: 0.25 })
-    expect(labels.map((l) => l.text).sort()).toEqual(['100', '13'])
+    expect(labels.map((l) => l.text).sort()).toEqual(['1', '1', '100', '13'])
   })
 })
 
@@ -459,7 +495,7 @@ describe('the rulers at different zooms (ticket 377)', () => {
   })
 })
 
-describe('the dots below the zoom where only the last number shows (ticket 378)', () => {
+describe('the dots below the zoom where only the end numbers show (ticket 378)', () => {
   const frame: Rect = { row: 0, column: 0, rows: 8, columns: 150 }
 
   it('stand close to the Frame’s line, within a few px of it, not out at the numbers’ band', () => {

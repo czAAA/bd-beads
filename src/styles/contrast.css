@@ -16,7 +16,7 @@
   border-top: 2px solid var(--line);
 }
 
-:root[data-theme='contrast'] .bead-quantities__row > td {
+:root[data-theme='contrast'] .bead-chip__button {
   border-top-width: 2px;
 }
 
@@ -27,7 +27,7 @@
       .project-surface,
       .palette-picker__swatch,
       .custom-color-picker__swatch,
-      .bead-quantities__swatch,
+      .bead-chip__swatch,
       .convert-preview__box,
       .convert-picture__thumb,
       .found-color__swatch,

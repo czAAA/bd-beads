@@ -2,17 +2,17 @@ import { expect, test } from '@playwright/test'
 import { openApp, setZoom } from '../support/app'
 import { fixtureProject } from '../support/projects'
 
-/** Rulers zoomed out below 50% (ticket 303): each shows only its last number (column or row count), at 20% and the
- * 10% Zoom floor. */
+/** Rulers zoomed out below 50% (ticket 303): each shows only its first and last numbers (ticket 1278), at
+ * 20% and the 10% Zoom floor. */
 for (const zoom of [20, 10]) {
-  test(`rulers show only their last number at ${zoom}%`, async ({ browser }) => {
+  test(`rulers show only their end numbers at ${zoom}%`, async ({ browser }) => {
     const context = await browser.newContext({ colorScheme: 'light', viewport: { width: 1400, height: 900 }, reducedMotion: 'reduce' })
     const page = await context.newPage()
     await openApp(page, [fixtureProject({ technique: 'loom' })])
     await expect(page.getByTestId('project-surface-cells')).toHaveCount(1)
     await setZoom(page, zoom)
     await page.mouse.move(5, 5)
-    await expect(page.getByTestId('app-canvas')).toHaveScreenshot(`rulers-last-number-${zoom}.png`, { maxDiffPixelRatio: 0.01 })
+    await expect(page.getByTestId('app-canvas')).toHaveScreenshot(`rulers-end-numbers-${zoom}.png`, { maxDiffPixelRatio: 0.01 })
     await context.close()
   })
 }

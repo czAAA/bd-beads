@@ -39,13 +39,27 @@ function mountQuantities(project: Project | undefined) {
 }
 
 describe('BeadQuantities', () => {
-  it('has three columns: a color swatch, a bead count and its estimated weight', () => {
-    const wrapper = mountQuantities(paintAt(project(), [{ row: 0, column: 0 }], RED.hex))
+  it('shows a color as a chip: a swatch with its Swatch letter, its code and its count (ticket 1278)', () => {
+    const painted = paintAt(project(), [{ row: 0, column: 0 }], RED.hex)
+    const wrapper = mountQuantities({ ...painted, paletteLetters: { [RED.hex]: 'C' } })
 
-    expect(wrapper.findAll('thead th')).toHaveLength(3)
-    const row = wrapper.find('[data-testid="quantity-row"]')
-    expect(row.findAll('td')).toHaveLength(3)
-    expect(wrapper.find(`[data-testid="quantity-count-${RED.id}"]`).text()).toBe('1')
+    expect(wrapper.get('.bead-chip__swatch').text()).toBe('C')
+    expect(wrapper.get('[data-testid="color-label"]').text()).toBe(RED.code)
+    expect(wrapper.get(`[data-testid="quantity-count-${RED.id}"]`).text()).toBe('1')
+  })
+
+  it('keeps the letter, the name and the weight in the chip\'s Tooltip, shown on a press too (ticket 1278)', async () => {
+    const painted = paintAt(project(), [{ row: 0, column: 0 }], RED.hex)
+    const wrapper = mount(BeadQuantities, { props: { project: { ...painted, paletteLetters: { [RED.hex]: 'C' } } }, attachTo: document.body })
+    const chip = wrapper.get('[data-testid="quantity-row"]')
+    const tooltip = wrapper.get(`#${chip.attributes('aria-describedby')}`)
+
+    expect(tooltip.get('strong').text()).toBe(`C · ${RED.code}`)
+    expect(tooltip.text()).toContain('1 bead · ≈ 0.1 g')
+    expect(tooltip.isVisible()).toBe(false)
+    await chip.trigger('click')
+    expect(tooltip.isVisible()).toBe(true)
+    wrapper.unmount()
   })
 
   it('reports how many beads each painted color needs', () => {
@@ -69,7 +83,7 @@ describe('BeadQuantities', () => {
     expect(wrapper.find('[data-testid="quantity-count-#123456"]').text()).toBe('1')
   })
 
-  describe('names a color by its code and name, its hex only in a Tooltip (ticket 0760)', () => {
+  describe('names a color by its code, with its name in the Tooltip (tickets 0760, 1278)', () => {
     const catalog: ColorCatalog = { id: 'toho', codes: [{ code: '49', family: ['Black'], finish: 'opaque', wording: 'Opaque', sizes: ['1.5mm'] }] }
     const added = addedColorId('#123456')
     const coded = (codes?: Record<string, string>) => paintAt({ ...project(), palette: [...defaultPaletteIds(), added], ...(codes ? { paletteCodes: tohoCodes(codes) } : {}) }, [{ row: 0, column: 0 }], '#123456')
@@ -77,27 +91,25 @@ describe('BeadQuantities', () => {
     const mountWith = (project: Project, beadColors?: BeadColors) =>
       mount(defineComponent({ setup() { if (beadColors) provideBeadColors(beadColors); return () => h(BeadQuantities, { project }) } }))
 
-    it('shows a catalog color as "code name" with its hex in the Tooltip, and loads the catalog it needs', async () => {
+    it('shows a catalog color as its code, "code name" in the Tooltip, and loads the catalog it needs', () => {
       const beadColors = { catalog: ref(catalog), load: vi.fn() } as unknown as BeadColors
       const wrapper = mountWith(coded({ '#123456': '49' }), beadColors)
-      const label = wrapper.get('[data-testid="quantity-row"] .app-tooltip')
 
-      expect(label.get('[data-testid="color-label"]').text()).toBe('49 Opaque Black')
-      expect(label.get('[role="tooltip"]').text()).toBe('#123456')
+      expect(wrapper.get('[data-testid="quantity-row"] [data-testid="color-label"]').text()).toBe('49')
+      expect(wrapper.get('.bead-chip strong').text()).toContain('· 49 Opaque Black')
       expect(beadColors.load).toHaveBeenCalled()
     })
 
-    it('shows just the code until the catalog has loaded', () => {
+    it('names the code alone until the catalog has loaded', () => {
       const wrapper = mountWith(coded({ '#123456': '49' }), { catalog: ref(undefined), load: vi.fn() } as unknown as BeadColors)
 
-      expect(wrapper.get('[data-testid="quantity-row"] [data-testid="color-label"]').text()).toBe('49')
+      expect(wrapper.get('.bead-chip strong').text()).toMatch(/· 49$/)
     })
 
-    it('shows a Custom color as its hex with no Tooltip', () => {
+    it('shows a Custom color as its hex', () => {
       const wrapper = mountWith(coded())
 
       expect(wrapper.get('[data-testid="quantity-row"] [data-testid="color-label"]').text()).toBe('#123456')
-      expect(wrapper.find('[data-testid="quantity-row"] .app-tooltip').exists()).toBe(false)
     })
   })
 
@@ -111,7 +123,7 @@ describe('BeadQuantities', () => {
     const wrapper = mountQuantities(undefined)
 
     expect(wrapper.find('[data-testid="quantities-no-project"]').exists()).toBe(true)
-    expect(wrapper.find('table').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="quantity-row"]').exists()).toBe(false)
   })
 
   it('shows a "nothing painted yet" message for an unpainted Project', () => {
@@ -119,11 +131,14 @@ describe('BeadQuantities', () => {
 
     expect(wrapper.find('[data-testid="quantities-empty"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="quantities-no-project"]').exists()).toBe(false)
-    expect(wrapper.find('table').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="quantity-row"]').exists()).toBe(false)
   })
 })
 
 describe('BeadQuantities estimated weight (ticket 155)', () => {
+  /** What a color's chip says in its Tooltip under its name: the count and the weight. */
+  const factsOf = (wrapper: ReturnType<typeof mountQuantities>, color: string) =>
+    wrapper.findAll('.bead-chip').find((chip) => chip.find(`[data-testid="quantity-count-${color}"]`).exists())!.get('.app-tooltip__body').text()
   const cells = (count: number) => Array.from({ length: count }, (_, column) => ({ row: 0, column }))
   
   function wide(beadId: string, painted: number, color = RED.hex): Project {
@@ -139,7 +154,7 @@ describe('BeadQuantities estimated weight (ticket 155)', () => {
     const red = defaultPalette(beadId).find((color) => color.family === 'red')!
     const wrapper = mountQuantities(wide(beadId, 100, red.hex))
 
-    expect(wrapper.find(`[data-testid="quantity-weight-${red.id}"]`).text()).toBe(weight)
+    expect(factsOf(wrapper, red.id)).toBe(`100 beads · ≈ ${weight}`)
     expect(wrapper.find('[data-testid="quantity-total"]').text()).toBe(`100 · ≈ ${weight}`)
   })
 
@@ -147,8 +162,8 @@ describe('BeadQuantities estimated weight (ticket 155)', () => {
     const two = paintAt(wide('toho-cube-1.5mm', 100), cells(50).map((cell) => ({ ...cell, row: 1 })), BLUE.hex)
     const wrapper = mountQuantities(two)
 
-    expect(wrapper.find(`[data-testid="quantity-weight-${RED.id}"]`).text()).toBe('1.1 g')
-    expect(wrapper.find(`[data-testid="quantity-weight-${BLUE.id}"]`).text()).toBe('0.6 g')
+    expect(factsOf(wrapper, RED.id)).toBe('100 beads · ≈ 1.1 g')
+    expect(factsOf(wrapper, BLUE.id)).toBe('50 beads · ≈ 0.6 g')
     expect(wrapper.find('[data-testid="quantity-total"]').text()).toBe('150 · ≈ 1.7 g')
   })
 
@@ -171,7 +186,7 @@ describe('BeadQuantities estimated weight (ticket 155)', () => {
     const wrapper = mountQuantities(unknown)
 
     expect(wrapper.find('[data-testid="quantity-count-red"]').text()).toBe('10')
-    expect(wrapper.find('[data-testid="quantity-weight-red"]').exists()).toBe(false)
+    expect(factsOf(wrapper, 'red')).toBe('10 beads')
     expect(wrapper.find('[data-testid="quantity-total-weight"]').exists()).toBe(false)
     expect(wrapper.get('[role="tooltip"]').text()).not.toContain('per bead')
   })
@@ -237,8 +252,12 @@ describe('BeadQuantities estimated weight (ticket 155)', () => {
       expect(wrapper.findAll('[data-testid="quantity-row"]')).toHaveLength(5)
     })
 
+    it('lists eight in the expanded sheet\'s band', () => {
+      expect(mount(BeadQuantities, { props: { project: withColors(7), place: 'band' } }).findAll('[data-testid="quantity-row"]')).toHaveLength(7)
+    })
+
     it('lists three colors in the expanded rail, the rest under the same button', async () => {
-      const wrapper = mount(BeadQuantities, { props: { project: withColors(5), rail: true } })
+      const wrapper = mount(BeadQuantities, { props: { project: withColors(5), place: 'rail' } })
 
       expect(wrapper.findAll('[data-testid="quantity-row"]')).toHaveLength(3)
       await wrapper.get('[data-testid="quantities-toggle"]').trigger('click')
@@ -261,7 +280,7 @@ describe('BeadQuantities and the Frame (ticket 233)', () => {
     const wrapper = mountQuantities(open)
 
     expect(wrapper.find('[data-testid="quantities-needs-frame"]').text()).toBe('Set Frame to count beads.')
-    expect(wrapper.find('table').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="quantity-row"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('Beads needed')
   })
 })
