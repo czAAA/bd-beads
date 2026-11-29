@@ -240,7 +240,7 @@ export function downNumber(trim: TrimmedArea, index: number): number {
  * bead and the ruler number over it agree at every turn (ticket 1122). */
 export function displayedCellOf(project: RulerShape, { row, column }: GridPosition, ref: FrameRef): { across: number; down: number } {
   const rotation = laidTurnOf(project, ref)
-  const { columns, rows } = projectDimensions(project)
+  const { columns, rows } = projectDimensions(project, ref)
   const [across, down, wide, tall] = rotationSwapsAxes(rotation) ? [row, column, rows, columns] : [column, row, columns, rows]
   const acrossReversed = rotation === 90 || rotation === 180
   const downReversed = rotation === 180 || rotation === 270
