@@ -506,8 +506,9 @@ export function beadsWithoutLine(beads: BeadMap, area: Rect, line: AreaLine): Be
   return result
 }
 
-/** The Canvas woven in another Technique or with other settings (tickets 351, 477, 492, 507, 0625): its beads keep their
- * row and column where the Weave has a position there. Row progress belongs to the Frame, so this is allowed at any time. A Weave that lays positions out as before gives the same Project back. */
+/** The Canvas woven in another Technique or with other settings (tickets 351, 477, 492, 507, 0625): its beads keep
+ * their row and column where the Weave has a position there. Row progress belongs to the Frame, so this is allowed
+ * at any time. A Weave that lays positions out as before gives the same Project back. */
 export function changeCanvasWeave(project: Project, change: WeaveChange): Project {
   return withWeave(project, 'canvas', change)
 }

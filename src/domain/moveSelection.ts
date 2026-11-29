@@ -68,8 +68,8 @@ function liftedFrom(project: Project, selection: Selection) {
   return { layer, lifted, own, lands }
 }
 
-/** A Selection's beads moved by whole beads on its layer, the Selection going with them; with `cover`, over any bead in the way. None when the move can't be made whole (see above), or there is
- * nothing to move. */
+/** A Selection's beads moved by whole beads on its layer, the Selection going with them; with `cover`, over any bead
+ * in the way. None when the move can't be made whole (see above), or there is nothing to move. */
 export function moveLayerSelection(project: Project, selection: Selection, rows: number, columns: number, { cover = false }: { cover?: boolean } = {}): MovedSelection | undefined {
   const held = liftedFrom(project, selection)
   if (!held || (rows === 0 && columns === 0) || !held.lands(rows, columns, cover)) return undefined

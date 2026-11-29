@@ -61,8 +61,9 @@ function beadsIn(beads: BeadMap, area: Rect, mask?: (row: number, column: number
   return found
 }
 
-/** A layer laid on a grid with the Selection turned a quarter clockwise: its beads, covered ones replaced; the turned
- * rectangle. A shape turns its own beads only (ticket 547); beads off `selectable` (`selectableOn`, ticket 0659) neither turn nor are replaced. */
+/** A layer laid on a grid with the Selection turned a quarter clockwise: its beads, covered ones replaced; the
+ * turned rectangle. A shape turns its own beads only (ticket 547); beads off `selectable` (`selectableOn`, ticket
+ * 0659) neither turn nor are replaced. */
 function turnedBeads({ beads, weave }: Pick<LayerSheet, 'beads' | 'weave'>, selection: Selection, inset = 0, selectable: (row: number, column: number) => boolean = () => true): {
   beads: BeadMap
   selection: Selection

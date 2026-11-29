@@ -1,6 +1,6 @@
 import { frameContains, type BeadMap, type Rect } from './canvas'
 import type { GridPosition } from './grid'
-import { piecesStayWhole, presenceChanges } from './pieceIndex'
+import { piecesStayWhole, presenceChanges } from './pieceChanges'
 import { numericKey, piecesOf, touching } from './pieces'
 import { touchKey, type Weave } from './weave'
 
