@@ -219,6 +219,14 @@ describe('POST /api/feedback', () => {
     })
   })
 
+  it('answers 502 feedback-failed after 5 seconds when GitHub never answers', async () => {
+    const silent: StartOptions['reply'] = (call) =>
+      call.url === ISSUES_URL ? new Promise<Response>(() => {}) : fakes()(call)
+    await withWorker({ reply: silent }, async (worker) => {
+      expect((await send(worker, { kind: 'general', fields: { message: 'Hi' }, context })).status).toBe(502)
+    })
+  }, 20_000)
+
   it('answers 502 feedback-failed when GitHub cannot be reached or the Worker has no token', async () => {
     const unreachable: StartOptions['reply'] = (call) => {
       if (call.url === ISSUES_URL) throw new Error('connection refused')
