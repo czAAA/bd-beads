@@ -31,7 +31,7 @@ const name = computed(() => `${mark.value} · ${label.value.text}`)
 /** A Palette color with no code is named in words, set in the text face; a code and a Custom color's hex are not. */
 const named = computed(() => !props.color.code && !!label.value.hex)
 const facts = computed(() => {
-  const beads = plural(locale.value, props.count, t.value.schemaTag.beads)
+  const beads = plural(locale.value, props.count, t.value.projects.beads)
   return props.weight ? `${beads} · ≈ ${props.weight}` : beads
 })
 </script>
