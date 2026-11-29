@@ -10,7 +10,8 @@ import { projectNameOf } from '../../domain/layerRecord'
 import { inMillions } from '../../domain/formatNumber'
 import { useI18n } from '../../i18n/useI18n'
 import { plural } from '../../i18n/plural'
-import { controlAction } from '../../composables/shell/controlRegistry'
+import type { Choice } from '../ui/choice'
+import type { WovenAskPrompt } from '../../composables/project/wovenAskPrompt'
 
 // The app's dialogs (ticket 0618): the registry shows one at a time, named by `open`; each flow holds what its dialog
 // asks about and answers it.
@@ -29,6 +30,7 @@ const {
   onCancelRemoveFrame,
   onConfirmRemoveFrame,
   onRemoveFrameAndCopy,
+  onMergeFrame,
   removeLinePrompt,
   onCancelRemoveLine,
   onConfirmRemoveLine,
@@ -69,7 +71,7 @@ const {
   pendingDelete,
   onConfirmDelete,
   onCancelDelete,
-  onSaveFileBeforeDelete,
+  onSaveAndDelete,
   onConfirmDeleteAllProjects,
   onCancelDeleteAllProjects,
   onConfirmDeleteAccount,
@@ -77,7 +79,7 @@ const {
   onWorkHere,
   onOpenAnotherProject,
   deleteAllCount,
-  onSaveAllBeforeDeleteAll,
+  onSaveAndDeleteAllProjects,
   naming,
   onSavePieceName,
   onCancelPieceName,
@@ -91,8 +93,6 @@ const {
   onCancelLeaveConverter,
 } = useDialogsContext()
 const { locale } = useI18n()
-/** Delete all Projects?'s side action: the library's Save all, under its one name (ticket 0984). */
-const exportAll = controlAction('export-all')
 
 /** The import question's message: a failed save comes first, then a name that was taken, then what came in (ticket
  * 0860). */
@@ -115,6 +115,40 @@ const importMessage = computed(() => {
     ? fillBlanks(words.messageManyTaken, { count })
     : fillBlanks(words.messageMany, { count, current: projectNameOf(current) })
 })
+
+// The questions with several answers (ticket 1283): the first listed is the one on the button unless said otherwise.
+const removeFrameChoices = computed<Choice[]>(() => {
+  const words = t.value.frame
+  const blocked = removeFramePrompt.value.mergeBlocked
+  const help = blocked && { label: words.mergeBlockedLabel, body: blocked === 'shape' ? words.mergeBlockedShape : words.mergeBlockedWeave }
+  return [
+    { id: 'merge', label: words.mergeButton, danger: true, disabled: !!blocked, help },
+    { id: 'remove', label: words.removeConfirmButton, danger: true },
+    { id: 'copy', label: words.removeAndCopyButton, danger: true },
+  ]
+})
+function onRemoveFrameChoice(id: string) {
+  if (id === 'merge') onMergeFrame()
+  else if (id === 'copy') onRemoveFrameAndCopy()
+  else onConfirmRemoveFrame()
+}
+/** Rotate Frame's and a Technique change's two answers: starting over first, as it is the one on the button. */
+const wovenChoices = (prompt: WovenAskPrompt): Choice[] => [
+  { id: 'reset', label: prompt.reset, danger: true },
+  { id: 'keep', label: prompt.keep },
+]
+const switchChoices = computed<Choice[]>(() => [
+  { id: 'save', label: t.value.switchProject.saveButton },
+  { id: 'unsaved', label: t.value.switchProject.switchWithoutButton },
+])
+const importChoices = computed<Choice[]>(() => [
+  { id: 'save', label: t.value.importSwitch.saveButton },
+  { id: 'unsaved', label: t.value.importSwitch.openUnsavedButton },
+])
+const deleteAllChoices = computed<Choice[]>(() => [
+  { id: 'delete', label: t.value.panels.menu.deleteAllConfirm, danger: true },
+  { id: 'save-and-delete', label: t.value.panels.menu.deleteAllAndSave, danger: true },
+])
 </script>
 
 <template>
@@ -169,11 +203,10 @@ const importMessage = computed(() => {
     data-testid="remove-frame-modal"
     :title="t.frame.removeConfirmTitle"
     :message="removeFramePrompt.message"
-    :confirm-label="t.frame.removeConfirmButton"
-    :extra-label="t.frame.removeAndCopyButton"
     :cancel-label="t.frame.removeConfirmCancel"
-    @confirm="onConfirmRemoveFrame"
-    @extra="onRemoveFrameAndCopy"
+    :choices="removeFrameChoices"
+    default-choice="remove"
+    @choose="onRemoveFrameChoice"
     @cancel="onCancelRemoveFrame"
   />
 
@@ -193,30 +226,22 @@ const importMessage = computed(() => {
   <ConfirmModal
     v-if="open === 'rotate-frame' && rotateFramePrompt"
     data-testid="rotate-frame-modal"
-    single-row
     :title="rotateFramePrompt.title"
     :message="rotateFramePrompt.message"
-    :confirm-label="rotateFramePrompt.keep"
-    :confirm-danger="false"
-    :extra-label="rotateFramePrompt.startOver"
     :cancel-label="t.frame.removeConfirmCancel"
-    @confirm="onKeepRowsRotateFrame"
-    @extra="onStartOverRotateFrame"
+    :choices="wovenChoices(rotateFramePrompt)"
+    @choose="$event === 'keep' ? onKeepRowsRotateFrame() : onStartOverRotateFrame()"
     @cancel="onCancelRotateFrame"
   />
 
   <ConfirmModal
     v-if="open === 'technique-change' && techniqueChangePrompt"
     data-testid="technique-change-modal"
-    single-row
     :title="techniqueChangePrompt.title"
     :message="techniqueChangePrompt.message"
-    :confirm-label="techniqueChangePrompt.keep"
-    :confirm-danger="false"
-    :extra-label="techniqueChangePrompt.startOver"
     :cancel-label="t.frame.removeConfirmCancel"
-    @confirm="onKeepRowsTechniqueChange"
-    @extra="onStartOverTechniqueChange"
+    :choices="wovenChoices(techniqueChangePrompt)"
+    @choose="$event === 'keep' ? onKeepRowsTechniqueChange() : onStartOverTechniqueChange()"
     @cancel="onCancelTechniqueChange"
   />
 
@@ -260,13 +285,13 @@ const importMessage = computed(() => {
     data-testid="import-switch-modal"
     :title="fillBlanks(t.importSwitch.title, { imported: projectNameOf(pendingImportOpens) })"
     :message="importMessage"
-    :confirm-label="saveFailed ? t.importSwitch.switchAnywayButton : t.importSwitch.switchButton"
-    :cancel-label="t.importSwitch.keepButton"
-    :extra-label="saveFailed ? t.importSwitch.saveButton : undefined"
+    :cancel-label="t.panels.project.cancel"
+    :confirm-label="t.importSwitch.switchButton"
     :confirm-danger="false"
+    :choices="saveFailed ? importChoices : undefined"
     @confirm="onSwitchToImported"
+    @choose="$event === 'save' ? onSaveBeforeImportSwitch() : onSwitchToImported()"
     @cancel="onKeepCurrentAfterImport"
-    @extra="onSaveBeforeImportSwitch"
   >
     <p v-if="saveFailed && importSaveRefused" class="app-shell__modal-error" role="alert" data-testid="import-switch-save-failed">
       {{ t.storage.saveFailedMessage }}
@@ -279,13 +304,10 @@ const importMessage = computed(() => {
     data-testid="switch-project-modal"
     :title="t.switchProject.title"
     :message="fillBlanks(t.importSwitch.unsavedMessage, { current: projectNameOf(activeProject) })"
-    :confirm-label="t.importSwitch.switchAnywayButton"
-    :cancel-label="t.switchProject.cancelButton"
-    :extra-label="t.switchProject.saveButton"
-    :confirm-danger="false"
-    @confirm="onConfirmSwitch"
+    :cancel-label="t.panels.project.cancel"
+    :choices="switchChoices"
+    @choose="$event === 'save' ? onSaveBeforeSwitch() : onConfirmSwitch()"
     @cancel="onCancelSwitch"
-    @extra="onSaveBeforeSwitch"
   >
     <p v-if="switchSaveRefused" class="app-shell__modal-error" role="alert" data-testid="switch-project-save-failed">
       {{ t.storage.saveFailedMessage }}
@@ -322,7 +344,7 @@ const importMessage = computed(() => {
     :name="pendingDelete.name"
     @confirm="onConfirmDelete"
     @cancel="onCancelDelete"
-    @save-file="onSaveFileBeforeDelete"
+    @save-and-delete="onSaveAndDelete"
   />
 
   <ConfirmModal
@@ -330,12 +352,10 @@ const importMessage = computed(() => {
     data-testid="delete-all-projects-modal"
     :title="plural(locale, deleteAllCount, t.panels.menu.deleteAllTitle)"
     :message="t.panels.menu.deleteAllMessage"
-    :confirm-label="t.panels.menu.deleteAllConfirm"
     :cancel-label="t.panels.project.cancel"
-    :extra-label="exportAll.name(t)"
-    @confirm="onConfirmDeleteAllProjects"
+    :choices="deleteAllChoices"
+    @choose="$event === 'save-and-delete' ? onSaveAndDeleteAllProjects() : onConfirmDeleteAllProjects()"
     @cancel="onCancelDeleteAllProjects"
-    @extra="onSaveAllBeforeDeleteAll"
   />
 
   <!-- Delete your account? (ticket 0082): asked from the Menu's Account section; the Projects on the device stay. -->

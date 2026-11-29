@@ -166,10 +166,14 @@ describe('HomePage', () => {
       expect(wrapper.emitted('exportAll')).toEqual([[[project], []]])
       await wrapper.get(`[data-testid="remove-project-${project.id}"]`).trigger('click')
       expect(library.removeProject).not.toHaveBeenCalled()
-      // The editor's Delete question (ticket 0842): its Save Project file asks for the Project's file and stays open.
-      await wrapper.get('[data-testid="delete-project-modal"] [data-testid="confirm-modal-extra"]').trigger('click')
-      expect(wrapper.emitted('saveProjectFile')).toEqual([[project]])
+      // The editor's Delete question (ticket 0842): Delete and save asks for the Project's file, and deletes once saved.
+      await wrapper.get('[data-testid="delete-project-modal"] [data-testid="confirm-modal-more"]').trigger('click')
+      await wrapper.get('[data-testid="confirm-modal-choice-save-and-delete"]').trigger('click')
       await wrapper.get('[data-testid="delete-project-modal"] [data-testid="confirm-modal-confirm"]').trigger('click')
+      expect(wrapper.emitted('saveProjectFile')).toEqual([[project, expect.any(Function)]])
+      expect(library.removeProject).not.toHaveBeenCalled()
+      ;(wrapper.emitted('saveProjectFile')![0]![1] as (saved: boolean) => void)(true)
+      await flushPromises()
 
       expect(library.removeProject).toHaveBeenCalledWith(project.id)
       expect(wrapper.find('[data-testid="homepage-saved-projects"]').exists()).toBe(false)

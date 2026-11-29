@@ -80,13 +80,22 @@ async function exportAll(projects: Project[], sealed: SealedProject[]) {
   await downloadFile(libraryFileName(), await packLibraryFile(projects, sealed.map((project) => project.stored)), 'application/json')
 }
 
-/** The Delete dialog's Save Project file (ticket 0842): one Project's file, a sealed one written from its stored form. */
-async function saveProjectFile(project: Project | SealedProject) {
-  const [name, contents] =
-    'stored' in project
-      ? [projectFileNameOf(project.name, project.makerName), await packStoredProjectFile(project.stored)]
-      : [projectFileName(project), await packProjectFile(project)]
-  await downloadFile(name, contents, 'application/json')
+/** The Delete dialog's save (tickets 0842, 1283): one Project's file with its reference image's picture, a sealed one
+ * written from its stored form. Answers whether it was handed over, as only then is the Project deleted. */
+async function saveProjectFile(project: Project | SealedProject, done: (saved: boolean) => void) {
+  let saved = false
+  try {
+    const picture = await browserPictureStore.get(project.id)
+    const pictures = new Map(picture ? [[project.id, picture]] : [])
+    const [name, contents] =
+      'stored' in project
+        ? [projectFileNameOf(project.name, project.makerName), await packStoredProjectFile(project.stored, pictures)]
+        : [projectFileName(project), await packProjectFile(project, pictures)]
+    const outcome = await downloadFile(name, contents, 'application/json')
+    saved = outcome !== 'refused' && outcome !== 'cancelled'
+  } finally {
+    done(saved)
+  }
 }
 
 // Only the language in use is fetched before the page starts (ticket 0616), and the count of Projects (spec 1018).
