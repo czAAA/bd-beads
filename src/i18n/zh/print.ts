@@ -2,6 +2,7 @@ import type { PrintTranslations } from '../translations/print'
 
 export const print: PrintTranslations = {
   quantities: {
+    beads: { other: '{count} 颗珠子' },
     heading: '所需珠子',
     noProjectMessage: '打开一个项目，查看它需要多少颗珠子',
     noColorsMessage: '还没有涂色',
