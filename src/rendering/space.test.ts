@@ -18,6 +18,7 @@ describe('a Frame bigger than the first one', () => {
   })
 
   it('shows none of the Canvas beads under it', () => {
+    // The Canvas does hold the bead, so the null below is the Frame hiding it.
     expect(beadInSpace(project, spaceOf(project, true, SECOND), corner.row, corner.column, SECOND)).toBe('#ffff00')
     expect(beadInSpace(project, spaceOf(project, false, SECOND), 7, 8, SECOND)).toBeNull()
   })
