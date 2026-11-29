@@ -2,7 +2,7 @@ import { beadBounds, frameDimensions, type Rect } from './canvas'
 import { laidRect, seenSize } from './frameOrientation'
 import { frameShapeOf } from './frameShape'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
-import { beadsOfLayer, firstFrameId, type Layered, frameById } from './layerRecord'
+import { beadsOfLayer, type Layered, frameById } from './layerRecord'
 import { projectCell } from './projectBead'
 
 // How far a Project reaches: its Frame, or the box round its beads when it has none, and that size in beads.
@@ -15,17 +15,17 @@ export function projectFrame(project: Layered, ref: FrameRef): Rect {
   return beadBounds(beadsOfLayer(project, 'canvas')) ?? { row: 0, column: 0, columns: 0, rows: 0 }
 }
 
-/** What the open Project's Frame measures in beads as it lies: what the person is told the size is, and what the
- * rulers and the printed pages number. */
-export function projectDimensions(project: Layered): GridDimensions {
-  return frameDimensions(projectFrame(project, firstFrameId(project)))
+/** What a Frame measures in beads as it lies (`projectFrame`): what is drawn of it on its own, and what the rulers and
+ * the printed pages number. */
+export function projectDimensions(project: Layered, ref: FrameRef): GridDimensions {
+  return frameDimensions(projectFrame(project, ref))
 }
 
 /** What the Project measures in beads as the person is told it: its Frame's Width and Height as seen (a turned plain
  * Frame's own swapped, ticket 0667), or the box round its beads. */
 export function shownDimensions(project: Layered, ref: FrameRef): GridDimensions {
   const frame = frameById(project, ref)
-  return frame ? seenSize(frame) : projectDimensions(project)
+  return frame ? seenSize(frame) : projectDimensions(project, ref)
 }
 
 /** The box round the Frame's beads in its own rows and columns: what the printed chart, Row by row and the tech line are

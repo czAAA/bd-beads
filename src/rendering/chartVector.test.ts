@@ -850,7 +850,7 @@ describe('a Custom frame prints every bead (ticket 1132)', () => {
   /** The whole displayed chart's size at `zoom`, as the overview lays it. */
   function wholeChart(project: Project, zoom: number) {
     const { technique, cell } = frameWeave(project, frameIdIn(project))
-    const { columns, rows } = projectDimensions(project)
+    const { columns, rows } = projectDimensions(project, frameIdIn(project))
     return displayedExtentPx(technique, columns, rows, zoom, quarterTurnOf(project), cell)
   }
 

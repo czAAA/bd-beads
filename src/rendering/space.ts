@@ -27,8 +27,8 @@ export interface Space {
 }
 
 export function spaceOf(project: DrawnProject, open: boolean, ref: FrameRef): Space {
-  const { columns, rows } = projectDimensions(project)
   const frame = projectFrame(project, ref)
+  const { columns, rows } = frame
   return {
     open,
     origin: open ? { row: frame.row, column: frame.column } : { row: 0, column: 0 },
@@ -44,7 +44,7 @@ export function spaceOf(project: DrawnProject, open: boolean, ref: FrameRef): Sp
  * or for a Canvas without one its Weave's over the box round its beads, from the box's first position. */
 export function geometryDrawnAlone(project: DrawnProject, ref: FrameRef): LayerGeometry {
   if (frameById(project, ref)) return frameGeometryOf(project, ref)
-  const { rows, columns } = projectDimensions(project)
+  const { rows, columns } = projectDimensions(project, ref)
   return gridGeometry(frameWeave(project, ref), { row: 0, column: 0, rows, columns })
 }
 

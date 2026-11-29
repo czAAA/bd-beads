@@ -32,7 +32,7 @@ export function customChart(project: Layered, region: Region, zoom: number, ref:
   if (!frame || geometry.grid) return undefined
   const weave = frameWeave(project, ref)
   // The Frame drawn on its own, as a chart is: its first position at 0, 0.
-  const { rows, columns } = projectDimensions(project)
+  const { rows, columns } = projectDimensions(project, ref)
   const extent = projectExtentPx(weave.technique, columns, rows, weave.cell)
   const [a, b, c, d, e, f] = gridToRegion(extent, region, zoom, laidTurnOf(project, ref))
   const at = ({ x, y }: LayoutPoint): LayoutPoint => ({ x: a * x + c * y + e, y: b * x + d * y + f })

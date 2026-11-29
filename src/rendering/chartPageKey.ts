@@ -41,7 +41,7 @@ export function colorsOnPage(project: Counted, parts: readonly PrintPart[], ref:
       return bead.color && onPart(across, down) ? [bead.color] : []
     }))]
   }
-  const { columns, rows } = projectDimensions(project)
+  const { columns, rows } = projectDimensions(project, ref)
   const found = new Set<string>()
   forEachBead(beadsOfLayer(project, ref)!, (row, column, hex) => {
     const [across, down] = displayedAt(laidTurnOf(project, ref), columns, rows, column, row)
@@ -82,7 +82,7 @@ export function trimmedArea(project: Layered, ref: FrameRef): TrimmedArea {
     cells = custom.beads.flatMap((bead) => (bead.color === null ? [] : cornerCells(bead, stepAcross, stepDown)))
   } else {
     const box = paintedFrameBox(project, ref)
-    const { columns, rows } = projectDimensions(project)
+    const { columns, rows } = projectDimensions(project, ref)
     const corner = (row: number, column: number) => {
       const [across, down] = displayedAt(laidTurnOf(project, ref), columns, rows, column, row)
       return { across, down }
