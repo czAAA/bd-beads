@@ -13,6 +13,7 @@ import { ApiError, json } from './errors'
 import { FEATURE_OFF_RETRY_SECONDS } from './features'
 import { takeReport } from './feedbackDay'
 import { rateLimit, sizeCap, turnstile } from './guards'
+import { fetchWithin, logOutsideFailure } from './outside'
 
 /** Not a tuning knob: a valid Report is at most about 7,000 characters (domain/feedbackReport.ts's limits) plus one
  * screenshot of `SCREENSHOT_MAX_BYTES` as base64 (about 410 KB, ticket 1179), so this only keeps a flood's body out of
@@ -61,7 +62,7 @@ async function storeScreenshot(
   const path = `feedback/${crypto.randomUUID()}.${EXTENSION[screenshot.type]}`
   const base = `https://github.com/${env.FEEDBACK_REPO}/`
   try {
-    const response = await fetch(`https://api.github.com/repos/${env.FEEDBACK_REPO}/contents/${path}`, {
+    const response = await fetchWithin(`https://api.github.com/repos/${env.FEEDBACK_REPO}/contents/${path}`, {
       method: 'PUT',
       headers: githubHeaders(env),
       body: JSON.stringify({ message: `Screenshot for a Report (${env.WORKER_NAME})`, content: screenshot.data }),
@@ -73,7 +74,7 @@ async function storeScreenshot(
     const url = ((await response.json()) as { content?: { html_url?: unknown } }).content?.html_url
     return typeof url === 'string' && url.startsWith(base) ? { url } : { url: `${base}blob/HEAD/${path}` }
   } catch (error) {
-    console.error('feedback: screenshot not stored', error)
+    logOutsideFailure('feedback: screenshot not stored', error)
     return {}
   }
 }
@@ -113,14 +114,14 @@ export const feedbackRoute: Route = {
     if (env.WORKER_NAME === 'dev') issue.labels.push('dev')
     let status: number
     try {
-      const response = await fetch(`https://api.github.com/repos/${env.FEEDBACK_REPO}/issues`, {
+      const response = await fetchWithin(`https://api.github.com/repos/${env.FEEDBACK_REPO}/issues`, {
         method: 'POST',
         headers: githubHeaders(env),
         body: JSON.stringify(issue),
       })
       status = response.status
     } catch (error) {
-      console.error('feedback: github unreachable', error)
+      logOutsideFailure('feedback: github unreachable', error)
       throw new ApiError('feedback-failed')
     }
     if (status !== 201) {

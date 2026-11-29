@@ -1,5 +1,6 @@
 import type { Env } from './env'
 import { ApiError } from './errors'
+import { fetchWithin, logOutsideFailure } from './outside'
 
 /** The team's signing keys by key id, as last fetched, and when they were last asked for (failed or not). One copy per
  * isolate. */
@@ -62,14 +63,14 @@ async function signingKey(team: string, kid: string): Promise<CryptoKey | null> 
   try {
     teamKeys.keys = await fetchKeys(team)
   } catch (error) {
-    console.error("Access: the team's keys could not be fetched", error)
+    logOutsideFailure("Access: the team's keys could not be fetched", error)
     return null
   }
   return teamKeys.keys.get(kid) ?? null
 }
 
 async function fetchKeys(team: string): Promise<Map<string, CryptoKey>> {
-  const response = await fetch(`${team}/cdn-cgi/access/certs`)
+  const response = await fetchWithin(`${team}/cdn-cgi/access/certs`)
   if (!response.ok) throw new Error(`certs answered ${response.status}`)
   const { keys } = await response.json<{ keys: Array<JsonWebKey & { kid: string }> }>()
   const imported = await Promise.all(

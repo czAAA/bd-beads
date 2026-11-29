@@ -2,6 +2,7 @@ import type { Guard, RequestContext } from './api'
 import { databaseSize } from './d1'
 import { MB, numberVar } from './env'
 import { ApiError } from './errors'
+import { fetchWithin, logOutsideFailure } from './outside'
 
 /** The header the app sends its Turnstile token in; a JSON or binary body has no room for it. */
 const TURNSTILE_HEADER = 'X-Turnstile-Token'
@@ -21,12 +22,12 @@ export function turnstile(action?: string): Guard {
     if (ip) form.set('remoteip', ip)
     let success = false
     try {
-      const response = await fetch(SITEVERIFY_URL, { method: 'POST', body: form })
+      const response = await fetchWithin(SITEVERIFY_URL, { method: 'POST', body: form })
       const verdict = (await response.json()) as { success?: boolean; hostname?: string; action?: string }
       const forThisForm = action === undefined || verdict.action === action
       success = response.ok && verdict.success === true && verdict.hostname === url.hostname && forThisForm
     } catch (error) {
-      console.error('Turnstile could not be verified', error)
+      logOutsideFailure('Turnstile (Cloudflare) could not be verified', error)
     }
     if (!success) throw new ApiError('turnstile-failed')
   }
