@@ -99,7 +99,7 @@ const emit = defineEmits<{
   openProject: [id: string]
   exportAll: [projects: Project[], sealed: SealedProject[]]
   /** The Delete dialog's Save Project file (ticket 0842): one Project's file, a sealed one in its stored form. */
-  saveProjectFile: [project: Project | SealedProject]
+  saveProjectFile: [project: Project | SealedProject, done: (saved: boolean) => void]
   /** What's inside's Open editor from here (ticket 0879): the editor on a copy of the demo's Project, kept in the library. */
   openDemoCopy: [snapshot: DemoSnapshot]
 }>()
@@ -384,7 +384,7 @@ const deleteProject = useDeleteProjectFlow({
   messages: () => t.value,
   saveProjectFile: (id) => {
     const project = library.value?.projects.value.find((each) => each.id === id) ?? library.value?.sealed.value.find((each) => each.id === id)
-    if (project) emit('saveProjectFile', project)
+    return project ? new Promise<boolean>((done) => emit('saveProjectFile', project, done)) : Promise.resolve(false)
   },
   dialogs,
 })
@@ -539,7 +539,7 @@ const savedProjects = controlAction('saved-projects')
           :name="deleteProject.pendingDelete.value.name"
           @confirm="deleteProject.onConfirmDelete"
           @cancel="deleteProject.onCancelDelete"
-          @save-file="deleteProject.onSaveFileBeforeDelete"
+          @save-and-delete="deleteProject.onSaveAndDelete"
         />
         <FeedbackSheet
           v-if="dialogs.open.value === 'feedback' && feedback.feedbackRequest.value"

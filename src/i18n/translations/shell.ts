@@ -6,6 +6,8 @@ export interface ShellTranslations {
     title: string
   }
   form: {
+    /** The arrow of a split button: opens its other answers. */
+    moreOptions: string
     nameLabel: string
     beadLabel: string
     /** The Bead picker (ticket 535): `hint` is what a Bead sets, the help behind New Project's Bead Info button (ticket 0951);

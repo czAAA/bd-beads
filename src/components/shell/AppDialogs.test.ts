@@ -29,29 +29,31 @@ describe('AppDialogs', () => {
     expect(wrapper.find('[data-testid="reset-progress-modal"]').exists()).toBe(true)
   })
 
-  it('answers Turn the Frame? with its three buttons: start over, keep the rows, Cancel (ticket 1184)', async () => {
+  it('answers Turn the Frame? with Cancel, or reset progress on the button and keep it in the menu (tickets 1184, 1283)', async () => {
     saveProjects([moveToRow(seedProject(15, 30), 2, frameIdIn(seedProject(15, 30)))])
     const { wrapper, canvas, dialogs } = mountShellParts(AppDialogs)
     const before = dialogs.activeProject.value!
     const press = async (button: string) => {
       canvas.onRotateFrame()
       await flushPromises()
-      expect(wrapper.get('[data-testid="rotate-frame-modal"]').text()).toContain('Rotate and keep progress')
+      expect(wrapper.get('[data-testid="rotate-frame-modal"]').text()).toContain('Rotate and reset progress')
       await wrapper.get(`[data-testid="confirm-modal-${button}"]`).trigger('click')
     }
     await press('cancel')
     expect(dialogs.activeProject.value).toBe(before)
-    await press('extra')
+    await press('confirm')
     expect(rowProgressOf(dialogs.activeProject.value!, frameIdIn(dialogs.activeProject.value!))).toEqual({ way: 'down' })
     expect(frameOf(dialogs.activeProject.value!)?.quarterTurns).toBe(1)
   })
 
-  it('answers Change to Brick stitch? by keeping the rows on its confirm (ticket 1184)', async () => {
+  it('answers Change to Brick stitch? by keeping the progress once picked (tickets 1184, 1283)', async () => {
     saveProjects([moveToRow(seedProject(15, 30), 2, frameIdIn(seedProject(15, 30)))])
     const { wrapper, canvas, dialogs } = mountShellParts(AppDialogs)
     canvas.onSetFrameTechnique('brick')
     await flushPromises()
-    expect(wrapper.get('[data-testid="technique-change-modal"]').text()).toContain('Start over for Brick stitch')
+    expect(wrapper.get('[data-testid="technique-change-modal"]').text()).toContain('Change and reset progress')
+    await wrapper.get('[data-testid="confirm-modal-more"]').trigger('click')
+    await wrapper.get('[data-testid="confirm-modal-choice-keep"]').trigger('click')
     await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
     expect(frameOf(dialogs.activeProject.value!)?.technique).toBe('brick')
     expect(rowProgressOf(dialogs.activeProject.value!, frameIdIn(dialogs.activeProject.value!))).toEqual({ way: 'down', down: 2 })

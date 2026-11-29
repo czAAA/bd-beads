@@ -381,6 +381,12 @@ describe('useExportFlow toasts (ticket 523)', () => {
     await vi.waitFor(() => expect(toasts.at(-1)!.text).toBe('Saved where you chose: my-scarf.png'))
   })
 
+  it('does not count a refused share as saved, so a delete waiting on it does not run (ticket 1283)', async () => {
+    const { flow } = setupToasts('refused')
+
+    await expect(flow.onExportLibraryFile()).resolves.toBe(false)
+  })
+
   it('says Downloads when the fresh tap\'s share fails and the file goes by a link instead (ticket 1139)', async () => {
     const { flow, toasts } = setupToasts('refused')
     await flow.onExportPng()

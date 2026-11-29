@@ -5,6 +5,7 @@ export const shell: ShellTranslations = {
     title: 'openbeads',
   },
   form: {
+    moreOptions: 'Другие варианты',
     nameLabel: 'Название',
     beadLabel: 'Бисеринка',
     beadPicker: {

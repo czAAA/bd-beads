@@ -49,12 +49,25 @@ describe('useDeleteProjectFlow', () => {
     expect(pendingDelete.value).toBeUndefined()
   })
 
-  it('Save Project file saves the asked-about Project and leaves the question open', () => {
-    const { deps, pendingDelete, onRequestDelete, onSaveFileBeforeDelete } = setup()
+  it('Delete and save Project file deletes only once the file is handed over (ticket 1283)', async () => {
+    const { deps, pendingDelete, onRequestDelete, onSaveAndDelete } = setup()
+    deps.saveProjectFile.mockResolvedValueOnce(false)
     onRequestDelete('moth')
-    onSaveFileBeforeDelete()
-    expect(deps.saveProjectFile).toHaveBeenCalledExactlyOnceWith('moth')
+    await onSaveAndDelete()
+    expect(deps.removeProject).not.toHaveBeenCalled()
     expect(pendingDelete.value?.id).toBe('moth')
+
+    await onSaveAndDelete()
+    expect(deps.removeProject).toHaveBeenCalledExactlyOnceWith('moth')
+    expect(pendingDelete.value).toBeUndefined()
+  })
+
+  it('deletes nothing when the question was cancelled while the file saved', async () => {
+    const { deps, onRequestDelete, onCancelDelete, onSaveAndDelete } = setup()
+    onRequestDelete('moth')
+    const saving = onSaveAndDelete()
+    onCancelDelete()
+    await saving
     expect(deps.removeProject).not.toHaveBeenCalled()
   })
 

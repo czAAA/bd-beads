@@ -31,7 +31,7 @@ export function useImportSwitchFlow(deps: ImportSwitchFlowDeps) {
   /** What joined, while the question is open; the registry holds it shallowly, like the library (ticket 0616). */
   const pendingImport = (deps.dialogs ?? useDialogs()).question<JoinedImport>('import-switch')
 
-  /** Whether Save current, offered when the last save failed, was tried and the device refused it too. */
+  /** Whether Save and open, offered when the last save failed, was tried and the device refused it too. */
   const importSaveRefused = ref(false)
 
   /** The Project the question offers: the most recently updated of what came in, the same pick the library makes for
@@ -67,10 +67,12 @@ export function useImportSwitchFlow(deps: ImportSwitchFlowDeps) {
     if (opens) deps.openProject(opens.id)
   }
 
-  /** Save current: writes the library as it stands now; the modal turns to the plain question once that gets through
-   * (saveFailed clears), or says so if it didn't. */
+  /** Save and open (ticket 1283): writes the library as it stands now and opens the import once that gets through;
+   * otherwise the question says it didn't. */
   async function onSaveBeforeImportSwitch() {
+    const asked = pendingImport.value
     importSaveRefused.value = !(await deps.saveNow())
+    if (!importSaveRefused.value && pendingImport.value === asked) onSwitchToImported()
   }
 
   return {

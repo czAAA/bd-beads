@@ -118,7 +118,7 @@ export function useSavedProjectConfirms(deps: SavedProjectConfirmsDeps) {
     }
   }
 
-  /** Save first, the question's side action: once the save gets through the switch goes ahead, as a pick does when
+  /** Save and switch, the question's first answer: once the save gets through the switch goes ahead, as a pick does when
    * nothing can be lost; otherwise the question says it didn't. */
   async function onSaveBeforeSwitch() {
     switchSaveRefused.value = !(await deps.saveNow())

@@ -111,7 +111,7 @@ export function useExportFlow(deps: ExportFlowDeps) {
         reached(fileName, projectIds)
         return again
       })
-      return true
+      return false
     }
     reached(fileName, projectIds)
     toast.saved(fileName, outcome)
