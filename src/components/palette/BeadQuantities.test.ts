@@ -228,7 +228,7 @@ describe('BeadQuantities estimated weight (ticket 155)', () => {
 
   describe('Show all (ticket 555)', () => {
     function withColors(count: number): Project {
-      const hexes = [RED.hex, BLUE.hex, '#22aa55', '#f5c518', '#8e44ad', '#ff8800', '#00bcd4']
+      const hexes = [RED.hex, BLUE.hex, '#22aa55', '#f5c518', '#8e44ad', '#ff8800', '#00bcd4', '#111111', '#999999']
       return hexes
         .slice(0, count)
         .reduce((p, hex, column) => paintAt(p, [{ row: 0, column }], hex), project())
@@ -253,7 +253,7 @@ describe('BeadQuantities estimated weight (ticket 155)', () => {
     })
 
     it('lists eight in the expanded sheet\'s band', () => {
-      expect(mount(BeadQuantities, { props: { project: withColors(7), place: 'band' } }).findAll('[data-testid="quantity-row"]')).toHaveLength(7)
+      expect(mount(BeadQuantities, { props: { project: withColors(9), place: 'band' } }).findAll('[data-testid="quantity-row"]')).toHaveLength(8)
     })
 
     it('lists three colors in the expanded rail, the rest under the same button', async () => {

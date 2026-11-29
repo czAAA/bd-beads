@@ -5,7 +5,7 @@ import { colorLabel, type LabelledColor } from '../../i18n/colorLabel'
 import { useI18n } from '../../i18n/useI18n'
 import AppTooltip from '../ui/AppTooltip.vue'
 
-// A color's name wherever the app lists one (ticket 0760; PaletteSwatches, BeadsNeeded and FoundColorRow cards): "49
+// A color's name wherever the app lists one (ticket 0760; PaletteSwatches and FoundColorRow cards): "49
 // Opaque Black" for a catalog color, a Custom color's hex. The hex of a named color is its Tooltip, on hover and
 // long-press. Never formatted by the place that shows it.
 const props = defineProps<{

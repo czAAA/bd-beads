@@ -2,7 +2,7 @@
 import { letterInk } from '../../rendering/beadLook'
 
 // A color as a disc holding its Swatch letter, white on a dark bead and `ink` on a light one: the margin sheet's legend
-// and the expanded rail's Beads needed (MarginSheet card, tickets 1258, 1260).
+// (MarginSheet card, ticket 1258).
 defineProps<{
   hex: string
   /** The color's Swatch letter; "?" for a color with none, as the Word chart does. */

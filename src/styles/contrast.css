@@ -17,7 +17,7 @@
 }
 
 :root[data-theme='contrast'] .bead-chip__button {
-  border-top-width: 2px;
+  border-width: 2px;
 }
 
 /* Windows forced-colors: system colors win and edges, focus, selection stay visible; bead colors are kept,

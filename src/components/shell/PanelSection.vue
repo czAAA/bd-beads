@@ -34,7 +34,7 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
     <h3 v-if="alwaysOpen" class="panel-section__heading panel-section__heading--fixed">
       <span :id="labelId" class="panel-section__label" :class="{ 'panel-section__label--short': $slots.info }">{{ label }}</span>
       <span v-if="$slots.info" class="panel-section__info"><slot name="info" /></span>
-      <span v-if="keepSummary && (summary || $slots.summary)" class="panel-section__summary panel-section__summary--kept" :class="{ 'panel-section__summary--end': $slots.info }"><slot name="summary">{{ summary }}</slot></span>
+      <span v-if="keepSummary && (summary || $slots.summary)" class="panel-section__summary panel-section__summary--kept"><slot name="summary">{{ summary }}</slot></span>
       <span v-if="$slots.end" class="panel-section__end"><slot name="end" /></span>
     </h3>
     <h3 v-else-if="!$slots.info" class="panel-section__heading">
@@ -87,11 +87,6 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
 /* What a fixed heading carries at its end (Beads needed's Letters switch, ticket 1278). */
 .panel-section__end {
   margin-left: auto;
-}
-
-/* The kept total before it holds the room between them. */
-.panel-section__summary--end + .panel-section__end {
-  margin-left: 0;
 }
 
 /* Folded (ticket 1121): the label and chevron in accent-2, so what a panel holds shut stands out. */

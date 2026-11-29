@@ -289,6 +289,8 @@
   --frame-popover-width: 25rem;
   --frame-popover-tile: calc(var(--panel-row) * 2);
   --margin-pencil: 18px;
+  --bead-chip-disc: 24px;
+  --bead-chip-letter: 600 0.75rem/1 var(--font-sans); /* BeadsNeeded card, Chips instead of names: the Swatch letter in a chip's swatch (Inter 600 12). */
   --margin-legend-disc: 14px;
   --margin-edit-width: 260px;
   --margin-title-name: 600 0.75rem/1rem var(--font-sans);
