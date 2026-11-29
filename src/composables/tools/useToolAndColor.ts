@@ -32,7 +32,6 @@ export function useToolAndColor(deps: ToolAndColorDeps) {
   /** The color the first open Project starts painting with: the one last painted with (its Palette swatch if the Palette
    * has it, else as the Custom color), else the default swatch, so it never opens on a dead pick-a-color-first step. */
   function chooseOpeningColor() {
-    if (selectedColorId.value || customColor.value) return
     const remembered = deps.paintColor?.value
     const swatch = remembered ? deps.palette().byHex(remembered) : undefined
     if (remembered && !swatch) customColor.value = remembered
@@ -41,13 +40,7 @@ export function useToolAndColor(deps: ToolAndColorDeps) {
 
   // At once when the editor opens on a Project, else as the first one opens (ticket 1273).
   if (deps.projectOpen()) chooseOpeningColor()
-  else {
-    const stop = watch(deps.projectOpen, (open) => {
-      if (!open) return
-      stop()
-      chooseOpeningColor()
-    }, { flush: 'sync' })
-  }
+  else watch(deps.projectOpen, chooseOpeningColor, { once: true, flush: 'sync' })
 
   /** The current paint color's hex: the selected Palette color or the Custom color — whichever is
    * active; null when none is. */
