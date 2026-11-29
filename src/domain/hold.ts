@@ -1,4 +1,4 @@
-/** How long (ms) a still press on the Canvas is before it is a hold that opens the Radial toolbox (ticket 1065, spec
+/** How long (ms) a still press on the Canvas lasts before its lift opens the Radial toolbox (tickets 1065, 1268, spec
  * 1072), kept equal to the CSS `--hold-duration` the hairline is drawn over. */
 export const CANVAS_HOLD_MS = 450
 

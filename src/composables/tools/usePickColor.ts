@@ -34,8 +34,8 @@ export interface PickColorDeps {
   beadColors?: { load: () => Promise<void>; catalog: Readonly<Ref<ColorCatalog | undefined>>; bead: Readonly<Ref<Bead | undefined>> }
 }
 
-/** Pick color from Canvas (ticket 398): the press that takes a bead's colour while the pick is armed. The Palette's
- * button and the Radial toolbox arm it (ticket 1089). Where there is no bead, the shown Reference image's colour there,
+/** Pick color from Canvas (ticket 398): the press that takes a bead's colour at its lift while the pick is armed (ticket
+ * 1268). The Palette's button and the Radial toolbox arm it (ticket 1089). Where there is no bead, the shown Reference image's colour there,
  * matched to the nearest code of the Palette's Bead (ticket 1119). */
 export function usePickColor(deps: PickColorDeps) {
   let reading: { blob: Blob; pixels: Promise<PixelData | undefined> } | undefined
@@ -50,13 +50,34 @@ export function usePickColor(deps: PickColorDeps) {
     return true
   }
 
-  /** The press while armed: takes the bead's colour and ends the pick; on an empty position, the picture's under it once
-   * it is read. Nothing there keeps it armed. Returns whether the press was consumed, which is whenever the pick is armed. */
-  function pickColorAt(row: number, column: number, layer?: Layer): boolean {
-    if (!deps.picking.value) return false
+  /** The armed press's pick: takes the bead's colour and ends the pick; on an empty position, the picture's under it
+   * once it is read. Nothing there keeps it armed. */
+  function pickColorAt(row: number, column: number, layer?: Layer): void {
+    if (!deps.picking.value) return
     if (takeColorAt(row, column, layer)) deps.picking.value = false
     else void takePictureColorAt(row, column, layer)
+  }
+
+  /** The armed press, noted until it lifts (ticket 1268): a press the Radial toolbox takes picks nothing, as a Fill. */
+  let pressed: { row: number; column: number; layer?: Layer } | undefined
+
+  /** A press while armed is noted for its lift; returns whether it was consumed, which is whenever the pick is armed. */
+  function pressPick(row: number, column: number, layer?: Layer): boolean {
+    if (!deps.picking.value) return false
+    pressed = { row, column, layer }
     return true
+  }
+
+  /** The noted press lifted: it takes the colour where it was pressed. */
+  function liftPick(): void {
+    const at = pressed
+    pressed = undefined
+    if (at) pickColorAt(at.row, at.column, at.layer)
+  }
+
+  /** The noted press was dropped (a pinch, the ring, a cancelled pointer): nothing is taken and the pick stays armed. */
+  function dropPick(): void {
+    pressed = undefined
   }
 
   /** The picture's colour at the centre of the bead pressed, read from its bytes so its opacity never changes it, as the
@@ -110,5 +131,5 @@ export function usePickColor(deps: PickColorDeps) {
     void deps.beadColors?.load()
   })
 
-  return { pickColorAt }
+  return { pressPick, liftPick, dropPick }
 }

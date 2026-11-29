@@ -65,8 +65,8 @@ describe("What's inside's Tools at the pointer row, played (ticket 1114)", () =>
       const before = linesOf(hand.canvas.activeProject.value!)
       const [held, , clicked] = await Promise.all(DEMO_TOOLBOX_BEADS.map(([line, along]) => hand.beadAt(onCanvas(DEMO_FRAME, line, along))))
 
-      /** Where the hairline and the open ring stood, how wide the ring was, the names it showed, whether a bead was painted. */
-      const seen = { hairlines: [] as { x: number; y: number }[], rings: [] as { x: number; y: number }[], names: new Set<string>(), outside: 0, across: 0, changed: false }
+      /** Where the hairline and the open ring stood, how wide the ring was, whether a bead was painted. */
+      const seen = { hairlines: [] as { x: number; y: number }[], rings: [] as { x: number; y: number }[], outside: 0, across: 0, changed: false }
       let playing = true
       const played = TOUR_SCRIPTS.toolsAtPointer(hand).finally(() => (playing = false))
       while (playing) {
@@ -78,8 +78,6 @@ describe("What's inside's Tools at the pointer row, played (ticket 1114)", () =>
           const [edge, room] = [ring.getBoundingClientRect(), root.getBoundingClientRect()]
           seen.across = Math.max(seen.across, edge.width)
           if (edge.left < room.left - SLACK || edge.top < room.top - SLACK || edge.right > room.right + SLACK || edge.bottom > room.bottom + SLACK) seen.outside += 1
-          const name = root.querySelector('[data-testid="radial-name"]')?.textContent?.trim()
-          if (name) seen.names.add(name.replace(/\s*#.*/, ''))
         }
         seen.changed ||= linesOf(hand.canvas.activeProject.value!).join() !== before.join()
         await new Promise((resolve) => requestAnimationFrame(resolve))
@@ -95,7 +93,6 @@ describe("What's inside's Tools at the pointer row, played (ticket 1114)", () =>
       // The design system's px is 1/16 rem, drawn larger again by the demo's zoom.
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
       expect(seen.across, "the ring is drawn at the demo's zoom").toBeCloseTo(2 * RADIAL_REACH * rem * zoom, 0)
-      expect([...seen.names], 'the slide names the color it is on').toEqual(['Recent 3'])
       expect(seen.changed, 'its beads were painted').toBe(true)
       expect(linesOf(hand.canvas.activeProject.value!), 'and undone from the ring').toEqual(before)
       expect(hand.canvas.radialToolbox.open.value).toBe(false)

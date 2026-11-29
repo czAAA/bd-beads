@@ -121,9 +121,8 @@ export const HOLD = {
   technique: 1380,
   /** Project editing's three beads, before Undo. */
   undo: 600,
-  /** Tools at the pointer: the Radial toolbox open before the ghost moves, and its rest on the item it picks. */
+  /** Tools at the pointer: the Radial toolbox open before the ghost moves. */
   toolbox: 720,
-  toolboxItem: 720,
   /** Convert image's picture converted, then its found colors. */
   convertPicture: 1800,
   convertColors: 2400,
@@ -224,15 +223,15 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     await hand.wait(HOLD.undo)
     await hand.press('strip-undo')
   },
-  /** The Radial toolbox both ways (ticket 1114). A hold on the band's ground: its hairline, the ring, a slide to a
-   * recent color and a lift, three beads painted in it. Then a click on the last, as a right click: the ring at once,
+  /** The Radial toolbox both ways (ticket 1114). A still hold on the band's ground: its hairline, the ring at the lift,
+   * a tap on a recent color (ticket 1268), three beads painted in it. Then a click on the last, as a right click: the ring at once,
    * Undo in it (the beads go, the ring stays), and a press in its hole closes it. */
   async toolsAtPointer(hand) {
     const ring = hand.canvas.radialToolbox
     const beads = beadsOn(DEMO_FRAME, DEMO_TOOLBOX_BEADS)
     await hand.openToolbox(beads[0]!, 'hold')
     await hand.wait(HOLD.toolbox)
-    await pickInToolbox(hand, () => hand.slideTo(toolboxColor(hand, TOOLBOX_COLOR), HOLD.toolboxItem), () => ring.pickRecent(DEMO_COLORS[TOOLBOX_COLOR]))
+    await pickInToolbox(hand, () => hand.press(toolboxColor(hand, TOOLBOX_COLOR)), () => ring.pickRecent(DEMO_COLORS[TOOLBOX_COLOR]))
     await hand.stroke(beads)
     await hand.wait(HOLD.undo)
     await hand.openToolbox(beads.at(-1)!, 'click')

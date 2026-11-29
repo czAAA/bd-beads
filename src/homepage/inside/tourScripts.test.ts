@@ -43,7 +43,6 @@ function fakeHand(controls: string = '') {
     drag: async () => {},
     dragFrame: async () => {},
     openToolbox: async (_bead: unknown, by: string) => void ring.push(by),
-    slideTo: async (_target: Target, ms: number) => void (ring.push('slide'), times.push(ms)),
     closeToolbox: async () => void ring.push('close'),
   }
   return { hand: hand as unknown as Hand, presses, times, stroked, laid, ring, techniques, letters }
@@ -94,12 +93,12 @@ describe("What's inside's Mirror row (ticket 0802)", () => {
 })
 
 describe("What's inside's Tools at the pointer row (ticket 1114)", () => {
-  it('opens the Radial toolbox by a hold and picks a color by a slide, paints three beads, then opens it by a click, presses Undo and closes it', async () => {
+  it('opens the Radial toolbox by a hold and picks a color by a tap, paints three beads, then opens it by a click, presses Undo and closes it', async () => {
     const { hand, presses, stroked, ring } = fakeHand()
     await TOUR_SCRIPTS.toolsAtPointer(hand)
-    expect(ring).toEqual(['hold', 'slide', 'click', 'close'])
+    expect(ring).toEqual(['hold', 'click', 'close'])
     expect(stroked).toHaveLength(3)
-    expect(presses).toEqual(['radial-undo'])
+    expect(presses).toEqual(['control', 'radial-undo'])
   })
 })
 

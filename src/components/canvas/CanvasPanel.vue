@@ -643,8 +643,6 @@ const drawingStyle = computed(() => {
                 @hold="radialToolbox.hold"
                 @drop-press="onDropPress"
                 @open-toolbox="radialToolbox.openAt"
-                @slide="radialToolbox.slide"
-                @slide-lift="radialToolbox.slideLift"
                 @drawn="onSurfaceDrawn"
               />
               <!-- What Set Frame around the picture and Convert to beads would make, under the picture's handles (ticket 0883). -->
@@ -780,7 +778,6 @@ const drawingStyle = computed(() => {
               :can-redo="canRedo"
               :recents="recentsInPill"
               :picking="colorPick?.picking.value"
-              :held="radialToolbox.held.value"
               :moves-on="surfaceOpensToolbox"
               @select-tool="radialToolbox.selectTool"
               @pick-recent="radialToolbox.pickRecent"

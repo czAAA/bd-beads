@@ -27,9 +27,6 @@ const props = defineProps<{
   /** Whether Pick color from Canvas is armed, waiting for a bead: its item is pressed then, as its button in the
    * Palette is (ticket 1089). */
   picking?: boolean
-  /** The item under the pointer a slide holds down, told by the ring's rule (ticket 1077): it wears the pressed look
-   * and shows its name. */
-  held?: RadialItemId
   /** Whether a press outside is the one that opens the ring where it lands, a right click or a hold on the Canvas (ticket
    * 1147): it goes through with the ring still open, and the Canvas closes it and opens it again there. */
   movesOn?: (event: PointerEvent) => boolean
@@ -90,9 +87,8 @@ const placeStyle = computed(() => {
 
 /** The item a mouse or a hovering pen is over, by the ring's rule; a finger has no hover. */
 const hovered = ref<RadialItemId>()
-/** The item whose look and name show: the one a held pointer is on, else the hovered one. */
-const under = computed(() => props.held ?? hovered.value)
-const named = computed(() => items.value.find((item) => item.place.id === under.value))
+/** The item whose name shows: the hovered one. */
+const named = computed(() => items.value.find((item) => item.place.id === hovered.value))
 
 const nameEl = ref<HTMLElement>()
 /** How far the name stands from over the ring's centre, in the ring's own px: the least that keeps it `float-edge`
@@ -176,8 +172,7 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
         :key="item.place.id"
         class="radial-toolbox__place"
         :class="{
-          'radial-toolbox__place--under': !item.off && under === item.place.id,
-          'radial-toolbox__place--held': !item.off && held === item.place.id,
+          'radial-toolbox__place--under': !item.off && hovered === item.place.id,
           'radial-toolbox__place--picked': picked === item.place.id,
         }"
         :style="{ '--radial-angle': `${item.place.angle}deg` }"
@@ -335,10 +330,7 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
   background: var(--hover-fill);
 }
 
-/* Under a held finger or Pencil, at a press, and on the picked tile while the ring leaves: one step stronger. The
- * held tile names its place twice, so it outweighs the hover look it also wears (ticket 1077). */
-.radial-toolbox__place.radial-toolbox__place--held :deep(.icon-btn),
-.radial-toolbox__place--held .radial-toolbox__recent,
+/* At a press, and on the picked tile while the ring leaves: one step stronger. */
 .radial-toolbox__recent:active:not([aria-disabled='true']),
 .radial-toolbox-leave-active .radial-toolbox__place--picked :deep(.icon-btn),
 .radial-toolbox-leave-active .radial-toolbox__place--picked .radial-toolbox__recent {

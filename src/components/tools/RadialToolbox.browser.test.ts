@@ -4,6 +4,7 @@ import { byTestid, hitAreaProblems, roundCornerInset } from '../../testUtils/hit
 import { tokenPx } from '../../testUtils/tokenPx'
 import { RADIAL_HOLE, RADIAL_PLACES, RADIAL_REACH, RADIAL_ROOM, radialCenterOnScreen, radialItemAt } from '../../domain/radialToolbox'
 import RadialToolbox from './RadialToolbox.vue'
+import { NamedRing } from '../../testUtils/namedRing'
 
 // What only a real browser knows about the Radial toolbox (ticket 1064): where each item answers a press, that the
 // hole lets a press through, and that the ring and its name fit a phone.
@@ -46,7 +47,7 @@ describe('RadialToolbox in a browser (ticket 1064)', () => {
   })
 
   it('fits a 390px phone with the name of the item under the pointer over it, in the longest language', async () => {
-    const { root } = await mountAt(RadialToolbox, { ...props, held: 'pick-color' }, { locale: 'longest', width: 390 })
+    const { root } = await mountAt(NamedRing, { ...props }, { locale: 'longest', width: 390 })
     const ring = root.querySelector('[data-testid="radial-toolbox"]')!.getBoundingClientRect()
     const name = root.querySelector('[data-testid="radial-name"]')!.getBoundingClientRect()
     expect(Math.round(ring.width)).toBe(tokenPx(document.body, '--radial-radius') * 2 + tokenPx(document.body, '--pill-thickness'))
@@ -73,7 +74,7 @@ describe('RadialToolbox near a screen edge (ticket 1076)', () => {
     const screen = { width: window.innerWidth, height: window.innerHeight }
     const center = radialCenterOnScreen(pressed, screen, { side: RADIAL_ROOM.side * scale, top: RADIAL_ROOM.top * scale })
     // The item with the longest name: Pick color from Canvas with the bead's hex after it.
-    const moved = await mountAt(RadialToolbox, { ...props, center, held: 'pick-color' }, { locale: 'longest', width })
+    const moved = await mountAt(NamedRing, { ...props, center }, { locale: 'longest', width })
     const problems: string[] = []
     for (const part of ['radial-toolbox', 'radial-name']) {
       const box = moved.root.querySelector(`[data-testid="${part}"]`)!.getBoundingClientRect()
@@ -109,7 +110,7 @@ describe('RadialToolbox near a screen edge (ticket 1076)', () => {
     const edge = tokenPx(document.body, '--float-edge')
     // The ring itself is not this component's to place: nearer a side than the flow would put it, the name must move.
     const nameAt = async (x: number) => {
-      const { root, unmount } = await mountAt(RadialToolbox, { ...props, center: { x, y: 400 }, held: 'pick-color' }, { locale: 'longest', width: 1024 })
+      const { root, unmount } = await mountAt(NamedRing, { ...props, center: { x, y: 400 } }, { locale: 'longest', width: 1024 })
       const box = root.querySelector('[data-testid="radial-name"]')!.getBoundingClientRect()
       unmount()
       return box

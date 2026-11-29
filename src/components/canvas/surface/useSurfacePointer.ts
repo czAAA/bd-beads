@@ -1,13 +1,13 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type EmitFn, type Ref, type ShortEmitsToObject } from 'vue'
 import { ownLength, ownPoint } from '../../../composables/ui/cssZoom'
 import { pressBecomes, type CanvasPress, type CanvasPressStep } from '../../../domain/canvasPress'
+import { swallowNextClick } from '../../../composables/ui/swallowNextClick'
 import { layerAt } from '../../../domain/layers'
 import { coversOf, tablePointOfCanvas } from '../../../domain/sheets'
 import type { TablePoint } from '../../../domain/table'
 import { frameAllows } from '../../../domain/frameShape'
 import { inMargin, mayPlace } from '../../../domain/margin'
 import { isFrameLayer, type FrameId, type GridPosition, type Layer, type PreviewCell, type Rotation } from '../../../domain/grid'
-import { CANVAS_HOLD_MS } from '../../../domain/hold'
 import { pointerDraws, type Handedness, type InputMode } from '../../../domain/inputMode'
 import { beadColorAt } from '../../../domain/layerBeads'
 import { finishedRowsOfFrames } from '../../../domain/rowProgress'
@@ -75,19 +75,15 @@ export interface SurfacePointerEvents {
   /** A right click asked for the Radial toolbox (ticket 1064): where it was pressed, in client px, and the bead position
    * under it, none between positions or off the grid. */
   'open-toolbox': [at: { x: number; y: number }, position?: GridPosition]
-  /** A hold is being timed at this point, in client px (ticket 1065): the hairline is drawn round it. With no point it
-   * stopped: the pointer moved or lifted, a second finger landed, or the hold is up and the ring opens. */
+  /** A hold is being timed at this point, in client px (ticket 1065): the hairline is drawn round it, and stays closed
+   * once the hold's length is up. With no point it stopped: the pointer moved or lifted, or a second finger landed. */
   hold: [at?: { x: number; y: number }]
-  /** A hold is up: drop what its press started, as a pinch's first finger is dropped. `open-toolbox` follows. */
+  /** A still press lifted after the hold's length (ticket 1268): drop what it started, as a pinch's first finger is
+   * dropped. `open-toolbox` follows. */
   'drop-press': []
   /** A press that opens the ring landed while it is open (ticket 1147): the ring closes at once, to open again where
    * this press says, at its lift or its hold. */
   'close-toolbox': []
-  /** The pointer whose hold opened the ring, still down and armed (moved the drag slop since), is at this point, in
-   * client px (ticket 1077). With no point its press ended away from the ring (cancelled). */
-  slide: [at?: { x: number; y: number }]
-  /** That armed pointer lifted at this point, in client px: the ring's rule says what it picks. */
-  'slide-lift': [at: { x: number; y: number }]
 }
 
 /** What the pointer reads: the surface's props, its root and layout, and the margin cue it sets off. */
@@ -454,91 +450,61 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
    * so far by `pressBecomes`. It waits, then a drag is the middle button's pan and a click opens the Radial toolbox. */
   let rightPress: { id: number; x: number; y: number; is: CanvasPress } | undefined
 
-  /** The drawing pointer's press while its hold is timed (ticket 1065), by `pressBecomes`: where and when (the event's
-   * own time) it went down, and the hold's timer and frame. Once the hold has opened the ring it is `sliding`, then
-   * `armed`, and no tool hears it; its moves are then measured from `opened`, where it was at the opening (1077). */
-  let heldPress:
-    | {
-        id: number
-        x: number
-        y: number
-        is: CanvasPress
-        since: number
-        timer: ReturnType<typeof setTimeout>
-        frame?: number
-        at: { x: number; y: number }
-        opened?: { x: number; y: number }
-      }
-    | undefined
+  /** The drawing pointer's press while it may still ask for the ring (tickets 1065, 1268): where and when (the event's
+   * own time) it went down. Gone once it moved the drag slop, a second finger joined it or it lifted; its tool has
+   * started all the same. */
+  let heldPress: { id: number; x: number; y: number; since: number } | undefined
 
   /** Starts timing a press's hold; the hairline shows where. */
   function timeHold(event: PointerEvent): void {
-    stopTimingHold()
     const at = { x: event.clientX, y: event.clientY }
-    heldPress = { id: event.pointerId, ...at, is: 'held', since: event.timeStamp, timer: setTimeout(() => decideHoldAfterFrames(), CANVAS_HOLD_MS), at }
-    emit('hold', { x: event.clientX, y: event.clientY })
+    heldPress = { id: event.pointerId, ...at, since: event.timeStamp }
+    emit('hold', at)
   }
 
-  function stopTimingHold(): void {
-    clearTimeout(heldPress?.timer)
-    if (heldPress?.frame !== undefined) cancelAnimationFrame(heldPress.frame)
+  /** How far, on screen, an event is from where the held press went down. */
+  function movedFrom(press: { x: number; y: number }, event: PointerEvent): number {
+    return Math.hypot(event.clientX - press.x, event.clientY - press.y)
   }
 
-  /** A busy page runs the timer before it has heard the moves made meanwhile, so the hold is decided at a frame after
-   * it: the second, as WebKit sends the moves it merged only once the one before them is handled (ticket 1267). */
-  function decideHoldAfterFrames(frames = 2): void {
-    if (!heldPress) return
-    if (frames === 0 || typeof requestAnimationFrame !== 'function') return completeHold()
-    heldPress.frame = requestAnimationFrame(() => decideHoldAfterFrames(frames - 1))
+  /** What a move or a second finger makes of the held press: once it is the tool's, the hairline goes. */
+  function stepHold(step: Extract<CanvasPressStep, { type: 'move' | 'finger' }>): void {
+    if (!heldPress || pressBecomes('held', step) === 'held') return
+    heldPress = undefined
+    emit('hold')
   }
 
-  /** The held pointer's moves, each by its own place and time, those the browser merged into this one too (ticket
-   * 1267). A slide is told where the pointer is now. */
+  /** The held pointer's moves, each by its own place, those the browser merged into this one too: the pointer may have
+   * gone out and come back (ticket 1267). */
   function hearHeldMove(event: PointerEvent): void {
-    const merged = event.getCoalescedEvents?.() ?? []
-    for (const move of merged.length > 0 ? merged : [event]) {
-      const press = heldPress
-      if (!press) return
-      const movedFrom = (from: { x: number; y: number }) => Math.hypot(move.clientX - from.x, move.clientY - from.y)
-      const heard = { type: 'move', moved: movedFrom(press), at: move.timeStamp - press.since } as const
-      if (press.is === 'held' && pressBecomes(press.is, heard) === 'sliding') completeHold()
-      press.at = { x: move.clientX, y: move.clientY }
-      stepHold({ type: 'move', moved: movedFrom(press.opened ?? press) })
+    for (const move of [...(event.getCoalescedEvents?.() ?? []), event]) {
+      if (heldPress) stepHold({ type: 'move', moved: movedFrom(heldPress, move) })
     }
-    if (heldPress?.is === 'armed') emit('slide', heldPress.at)
   }
 
-  /** What happened to the held press; once its hold is no longer timed the timer and the hairline go. */
-  function stepHold(step: Exclude<CanvasPressStep, { type: 'down' }>): void {
-    if (!heldPress) return
-    const was = heldPress.is
-    heldPress.is = pressBecomes(was, step)
-    if (was === 'held' && heldPress.is !== 'held') {
-      stopTimingHold()
-      emit('hold')
-    }
-    if (heldPress.is === 'nothing') heldPress = undefined
-  }
-
-  /** The hold is up: what the press started is dropped here and above, and the ring opens where it was pressed. The
-   * pointer, still down, stays captured (the slide, ticket 1077). */
-  function completeHold(): void {
-    // The ring would no longer open (the Canvas turned read-only meanwhile): the press goes on as it was.
-    if (!props.holdOpens) return stepHold({ type: 'finger' })
-    stepHold({ type: 'time', held: CANVAS_HOLD_MS })
-    if (heldPress?.is !== 'sliding') return
-    heldPointer = undefined
+  /** The held press ends. Lifted still after the hold's length, by the events' own times, what it started is dropped
+   * here and above and the ring opens where it was pressed (ticket 1268); cancelled, it only ends. */
+  function endHeldPress(event?: PointerEvent): void {
+    const press = heldPress
+    if (!press) return
+    heldPress = undefined
+    emit('hold')
+    if (event?.type !== 'pointerup') return
+    if (pressBecomes('held', { type: 'lift', held: event.timeStamp - press.since, moved: movedFrom(press, event) }) !== 'ring') return
     stroke = undefined
     selectDrag = false
-    dragging.value = false
     // An area held by its inside (ticket 1084) is let go here, so the lift is no release of it; above, its move is dropped.
     adjusting.value = false
     emit('drop-press')
-    openToolbox(heldPress)
-    heldPress.opened = heldPress.at
-    if (!rootEl.value?.hasPointerCapture?.(heldPress.id)) rootEl.value?.setPointerCapture?.(heldPress.id)
+    // The click a finger or a Pencil makes after its lift would land on the ring, now under it.
+    swallowNextClick()
+    openToolbox(press)
   }
   watch(() => props.holdEnds, () => stepHold({ type: 'finger' }))
+  // The ring would no longer open (the Canvas turned read-only meanwhile): the press is only its tool's.
+  watch(() => props.holdOpens, (opens) => {
+    if (!opens) stepHold({ type: 'finger' })
+  })
 
   /** What a press is as its button goes down, by `pressBecomes`. */
   function pressDown(event: PointerEvent): CanvasPress | undefined {
@@ -546,9 +512,9 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   }
 
   /** Whether a press times a hold (ticket 1065): the drawing pointer's, where the ring would open. Not a second
-   * finger's, nor the press Pick color from Canvas waits for, which takes its colour at once. */
+   * finger's. */
   function timesHoldFor(event: PointerEvent, press: CanvasPress | undefined): boolean {
-    return press === 'held' && !!props.holdOpens && !props.tools.picking && !(event.pointerType === 'touch' && !event.isPrimary)
+    return press === 'held' && !!props.holdOpens && !(event.pointerType === 'touch' && !event.isPrimary)
   }
 
   /** The press the ring opens on, on this surface (ticket 1147): the right button's, or the drawing pointer's whose hold
@@ -793,7 +759,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     if (!heldPointer) return
     const point = pointInDrawing(heldPointer)
     const { dx, dy } = edgeScrollStep(pointOnScreen(heldPointer), size.value, onGlass(heldPointer.pointerType))
-    if (dx !== 0 || dy !== 0) {
+    // A still press (ticket 1268) is no drag yet, however long a finger rests by the edge.
+    if (!heldPress && (dx !== 0 || dy !== 0)) {
       emit('carry', -dx, -dy)
       // After the parent has applied the pan, so the cell under the still pointer is the new one.
       void nextTick(() => followHeldDrag(point))
@@ -1020,11 +987,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
         startPan(rightPress)
       }
     }
-    if (event.pointerId === heldPress?.id) {
-      hearHeldMove(event)
-      // The ring is open under a pointer still down: its moves are not the tool's but the slide's, once armed.
-      if (heldPress?.opened) return
-    }
+    if (event.pointerId === heldPress?.id) hearHeldMove(event)
     if (adjusting.value) {
       dragTo(event)
       return
@@ -1124,23 +1087,13 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   }
 
   function onPointerEnd(event?: PointerEvent): void {
-    // A lift made after the hold was up, heard before the frame that would have decided it (ticket 1267).
-    if (event?.type === 'pointerup' && heldPress?.is === 'held' && event.pointerId === heldPress.id) {
-      if (pressBecomes('held', { type: 'time', held: event.timeStamp - heldPress.since }) === 'sliding') completeHold()
-    }
+    // First: a still press that asks for the ring is no tool's release.
+    if (!event || event.pointerId === heldPress?.id) endHeldPress(event)
     if (selectDrag || adjusting.value) noteOffTheGlass()
     if (!event || event.pointerId === rightPress?.id) {
       // A right click (lifted while it waited) opens the Radial toolbox where it was pressed (ticket 1064).
       if (event?.type === 'pointerup' && rightPress && pressBecomes(rightPress.is, { type: 'lift' }) === 'ring') openToolbox(rightPress)
       rightPress = undefined
-    }
-    // Capturing the sliding pointer takes it from the element it went down on: that loss is not its lift.
-    const recaptured = event?.type === 'lostpointercapture' && !!heldPress?.opened
-    if (!event || (event.pointerId === heldPress?.id && !recaptured)) {
-      // An armed lift lands on the ring, which says what it picks (ticket 1077); cancelled, it only ends the slide.
-      if (heldPress?.is === 'armed' && event?.type === 'pointerup') emit('slide-lift', { x: event.clientX, y: event.clientY })
-      else if (heldPress?.is === 'armed') emit('slide')
-      stepHold({ type: 'lift' })
     }
     heldPointer = undefined
     resizing = false
@@ -1217,7 +1170,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   onBeforeUnmount(() => {
     clearTimeout(fillRefusedTimer)
     clearTimeout(wheelTimer)
-    stopTimingHold()
     if (edgeScrollFrame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(edgeScrollFrame)
     window.removeEventListener('blur', dropPressedPointers)
     window.removeEventListener('pointerup', onWindowPointerEnd)

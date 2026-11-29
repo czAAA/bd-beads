@@ -2,7 +2,7 @@
 
 A ring of the ten most used drawing actions that opens round the pointer, so a maker changes tool or colour without travelling to the Tool pill. On a 13-inch screen the pill, docked at one edge, can be most of the screen away from the bead being drawn.
 
-**In the app since ticket 1064:** the ring, its opening by a right click and picking by a click; since ticket 1065 its opening by a hold. **Since ticket 1076:** the ring kept on the screen near an edge and the pressed bead's outline (Anatomy). **Since ticket 1077:** the slide. **Since ticket 1089:** Pick color from Canvas arms the pick instead of taking the pressed bead's colour. The whole was signed off on mockups taken on the real editor, so its tickets build from this one text: each part below names its ticket, and that ticket removes the note when it lands. The decisions and what was turned down are in ADR 0098 (the Radial toolbox: ten actions in a ring round the pointer).
+**In the app since ticket 1064:** the ring, its opening by a right click and picking by a click; since ticket 1065 its opening by a hold. **Since ticket 1076:** the ring kept on the screen near an edge and the pressed bead's outline (Anatomy). **Since ticket 1089:** Pick color from Canvas arms the pick instead of taking the pressed bead's colour. **Since ticket 1268:** the ring opens at the lift of a still press, and a tap picks (the owner's decision of 2026-11-28; ticket 1077's hold, slide and lift is gone). The whole was signed off on mockups taken on the real editor, so its tickets build from this one text: each part below names its ticket, and that ticket removes the note when it lands. The decisions and what was turned down are in ADR 0098 (the Radial toolbox: ten actions in a ring round the pointer).
 
 Sizes are this design system's px (1/16 rem in the app). Angles are degrees clockwise from straight up.
 
@@ -43,7 +43,7 @@ Every item runs the code path its existing control runs, so nothing is reachable
 - **The colours are over the top and the tools under,** both read left to right in the pill's order: the pill folded in two. Undo and Redo sit on the side their arrows point to and part the two arcs.
 - **Why the colours are on top:** they are the only items whose content changes, so they have to be read, and the top is in sight for both hands. A tool never moves, so its place is learned once.
 - **It does not turn for a left hand.** Each hand covers the two tools on its own side; turning the arc would only swap which two.
-- **A slice** is half its angle each way from the tile's centre, from the hole's edge (60) outward with no end. It is the item's hit area: at its smallest it holds a circle of 49 × 48, over `touch-target`, and no point belongs to two items (accessibility.md, ticket 0962). Because nothing lies beyond the ring, a slide that goes too far still lands on the item it was aimed at (ticket 1077). A click or a tap picks inside the band only: beyond its outer edge it is an Outside press. Inside the hole nothing is picked.
+- **A slice** is half its angle each way from the tile's centre, from the hole's edge (60) outward with no end. It is the item's hit area: at its smallest it holds a circle of 49 × 48, over `touch-target`, and no point belongs to two items (accessibility.md, ticket 0962). The slice is also what a mouse's hover goes by. A click or a tap picks inside the band only: beyond its outer edge it is an Outside press. Inside the hole nothing is picked.
 
 ### The items
 
@@ -56,9 +56,9 @@ Every item runs the code path its existing control runs, so nothing is reachable
 
 - **Resting:** as above.
 - **Under a mouse:** the tile's hover look, `hover-fill` and the icon in `ink`.
-- **Under a finger or the Pencil mid-slide** (ticket 1077): the pressed look, `press-fill` and the icon in `ink`, one step stronger. On touch it is the only thing that says where the lift will land. It shows once the lift would pick: after the pointer has moved 8px since the ring opened (Picking).
-- **The name of the item under the pointer:** the Tooltip's bubble (same fill, edge, radius, type and shadow), centred over the ring, `space-8` above its outer edge and kept `float-edge` inside the screen. The name in bold; after it, in the Tooltip's meta style, a recent colour's hex. It shows at once, with no hover delay: the ring was asked for. An item that is off shows its name too, without the hover look. Over the ring no hand covers it, so it also says what is under a finger.
-- **Off:** the icon in `faint`, no hover, no press, `aria-disabled`. Undo and Redo when there is nothing to undo or redo (a new Project has neither). A lift, a tap or a click on an item that is off does nothing and the ring stays.
+- **At a press:** the pressed look, `press-fill`, one step stronger than hover.
+- **The name of the item under the pointer:** the Tooltip's bubble (same fill, edge, radius, type and shadow), centred over the ring, `space-8` above its outer edge and kept `float-edge` inside the screen. The name in bold; after it, in the Tooltip's meta style, a recent colour's hex. It shows at once, with no hover delay: the ring was asked for. An item that is off shows its name too, without the hover look. A finger has no hover, so it sees no name.
+- **Off:** the icon in `faint`, no hover, no press, `aria-disabled`. Undo and Redo when there is nothing to undo or redo (a new Project has neither). A tap or a click on an item that is off does nothing and the ring stays.
 - **A recent colour that does not exist yet** (a new device) keeps its place as a 24 ring, 1px dashed `line-strong`, and is off.
 - **Right after a pick:** the ring leaves (Motion, below) with the picked tile in `press-fill`. Nothing else confirms it: the Tool pill and the cursor change already.
 - **Themes:** light, dark and high contrast by the tokens above. High contrast casts no shadow and draws the pressed tile's outline at 2px, as the pill.
@@ -66,29 +66,36 @@ Every item runs the code path its existing control runs, so nothing is reachable
 ## Opening
 
 - **With a mouse or trackpad (ticket 1064):** a right click on the Canvas. A right-button press does nothing yet; if the pointer moves 8px with the button down it is a pan, as the middle button's, until the button lifts; if the button lifts without that move, the ring opens centred on the pressed point. The browser's own menu stays shut over the Canvas.
-- **With a finger or the Pencil (ticket 1065):** a hold on the Canvas with the pointer that draws: the pen in Pen mode, the finger in Mouse mode. In Pen mode a finger never opens it, since a resting palm is a long, still touch, and in Mouse mode the pen, which moves the Canvas, never opens it.
+- **With a finger or the Pencil (tickets 1065, 1268):** a hold on the Canvas, lifted, with the pointer that draws: the pen in Pen mode, the finger in Mouse mode. In Pen mode a finger never opens it, since a resting palm is a long, still touch, and in Mouse mode the pen, which moves the Canvas, never opens it.
 - **Where:** under any tool, on a bead or on an empty position, on the Canvas or in the Frame, over the Frame's margin too. A press on a handle (the Frame's, a Selection's, the Mirror Area's) is the handle's and opens nothing. It does not open while the Canvas is read-only.
 - **No key opens it:** every item already has its key.
 - **On the Homepage's demo (ticket 1114):** only the tour's ghost opens it, in its Tools at the pointer row (Homepage card); a visitor's press opens nothing there, as it works nothing else in the demo.
 
-### The hold (ticket 1065)
+### The hold (tickets 1065, 1268)
 
-- **How long:** `--hold-duration` (450ms), a little shorter than the long-press that shows a control's Tooltip (500ms), so the ring comes quickly.
-- **A move is still a stroke.** If the pointer moves 8px before the hold is up, the hold is off and the stroke goes on. That 8px is the Tool pill's drag threshold and the right button's above: one value. A second finger ends the hold too.
-- **A slow app changes nothing (ticket 1267).** Whether the pointer moved is told by its moves' own times, the ones the browser merged included, never by when the page heard them: the hold is decided two frames after it is up (WebKit sends merged moves late), so 8px moved inside it is a stroke though the page hears it after the hold's timer.
-- **What is seen:** the bead the press paints at contact, then nothing more for `--hold-quiet` (300ms), so a tap or a stroke's start never shows anything. Then a hairline in `ink`, `--pill-tile-outline` wide with round ends, is drawn once round the pressed point, clockwise from the top, on a circle of radius 60: where the ring's inner edge will be, and wider than a fingertip. It is drawn over the last 150ms and closes as the hold ends, and the ring comes in where it was.
-- **Nothing is left behind.** Paint, Eraser and Select start at the press, so a tap is as quick as without the hold; when the hold completes that start is dropped, as the first finger of a pinch is: no bead, no Selection, no Undo step. **Fill lands at the lift,** on the bead that was pressed, so a hold never flashes a fill. A Piece tap, which selects at the press, gives back the Selection it replaced.
-- **Not timed:** a press a handle takes, and the press Pick color from Canvas is waiting for, which takes its colour at once and cannot be taken back.
-- **After it opens** the pointer is still down and belongs to no tool. A lift leaves the ring open for a tap; the slide (ticket 1077) picks in the same gesture.
+- **One rule, for every tool, finger and Pencil alike.** A press belongs to the tool. It becomes the ring's only if it lifts without ever having moved 8px and after at least `--hold-duration` (450ms):
+
+  | The press | What it is |
+  |---|---|
+  | moved 8px at any time, before or after 450ms | the tool's drag: paint, a Selection marked out, a Selection or a Piece moved from inside, a pan |
+  | lifted still before 450ms | the tool's tap |
+  | lifted still at 450ms or after | the ring, where the press was |
+
+  So a maker can press, look whether the right bead is under the finger, and then drag, and never lose the press to the ring: at fit zoom 8px is about one bead, so careful aiming reads as a hold. A second finger makes it a pinch, and no ring's.
+- **How long:** `--hold-duration` (450ms), a little shorter than the long-press that shows a control's Tooltip (500ms). The 8px is the Tool pill's drag threshold and the right button's above: one value.
+- **A slow app changes nothing (ticket 1267).** Both are told by the events themselves, never by when the page heard them: how long the press was by its press's and lift's own times, and whether it moved by every move, the ones the browser merged included.
+- **What is seen:** the bead the press paints at contact, then nothing more for `--hold-quiet` (300ms), so a tap or a stroke's start never shows anything. Then a hairline in `ink`, `--pill-tile-outline` wide with round ends, is drawn once round the pressed point, clockwise from the top, on a circle of radius 60: where the ring's inner edge will be, and wider than a fingertip. It is drawn over the last 150ms and closes at 450ms, which says "lift now for the ring"; it stays closed while the press is still. Moving 8px or a second finger takes it away. At the lift it goes and the ring comes in where it was.
+- **Nothing is left behind.** Paint, Eraser and Select start at the press, so a tap is as quick as without the hold; a still press's bead stays until the lift, and a lift that opens the ring drops that start, as the first finger of a pinch is dropped: no bead, no Selection, no Undo step. **Fill lands at the lift,** on the bead that was pressed, so a hold never flashes a fill. A Piece tap, which selects at the press, gives back the Selection it replaced.
+- **A still press never scrolls the Canvas** at its edge: the edge scroll waits for the drag.
+- **Pick color from Canvas takes its colour at the lift too (ticket 1268),** on the position that was pressed, so a still hold while the pick waits opens the ring with nothing taken and the pick still waiting.
+- **Not timed:** a press a handle takes.
 
 ## Picking
 
-- **Tap or click (ticket 1064):** with the ring open, a tap or a click on an item picks it. A mouse picks this way only, since its drag is the pan.
-- **Slide (ticket 1077):** hold, slide to an item, lift, in one gesture. The item is the one whose slice the lift is in, so the lift does not have to land on the tile.
-- **Both live together (ticket 1077):** a hold lifted without sliding leaves the ring open for a tap. A lift picks only after the pointer has moved 8px since the ring opened, measured from where it was at that moment; this also covers a ring that has moved in from an edge, where the pointer may already be over a tile when it opens.
+- **Tap or click (ticket 1064):** with the ring open, a tap or a click on an item picks it. This is the only way: the press that opened the ring has lifted by then (ticket 1268), and the click its lift makes picks nothing.
 - **A tool or a colour closes the ring. Undo and Redo keep it open** (ticket 1064), since Undo is often wanted several times in a row. Undo goes off when nothing is left to undo; Redo comes on with the first Undo.
-- **Nothing picked:** sliding out and back and lifting in the hole closes the ring. With the ring left open, a press in the hole or anywhere outside it is an Outside press: it closes the ring and does nothing else, and nothing under the press acts. Escape closes it too.
-- **Opened again elsewhere (ticket 1147):** with the ring open, the press that opens it moves it. A right click on the Canvas closes the ring at the press and opens it again where it was pressed; a right-button drag pans with the ring closed. A hold with the drawing pointer closes the ring at the press, draws the hairline round the new point and opens the ring there, ready for the slide; lifted early or moved 8px first, the ring stays closed. Like an Outside press, that press is no tool's and no handle's. Every other press is an Outside press, as above.
+- **Nothing picked:** a press in the hole or anywhere outside the ring is an Outside press: it closes the ring and does nothing else, and nothing under the press acts. Escape closes it too.
+- **Opened again elsewhere (ticket 1147):** with the ring open, the press that opens it moves it. A right click on the Canvas closes the ring at the press and opens it again where it was pressed; a right-button drag pans with the ring closed. A hold with the drawing pointer closes the ring at the press, draws the hairline round the new point and opens the ring there at the lift; lifted early or moved 8px first, the ring stays closed. Like an Outside press, that press is no tool's and no handle's. Every other press is an Outside press, as above.
 
 ## Edges (ticket 1076)
 
@@ -102,7 +109,7 @@ Every item runs the code path its existing control runs, so nothing is reachable
 - **In (ticket 1064):** opacity and scale from 94%, over `duration-base` with `ease-out`, the colour popover's pop.
 - **Out (ticket 1064):** opacity over `--radial-out` (150ms) with `ease-in`.
 - **One thing moves at a time (ticket 1065):** the hairline finishes, then the ring comes in. No glow, nothing bounces.
-- **Reduced motion:** no hairline and no scale. The ring fades in when the hold is up and out again, in 120ms (`duration-fast`).
+- **Reduced motion:** no hairline and no scale. The ring fades in at the lift and out again, in 120ms (`duration-fast`).
 
 ## How a maker learns it exists
 
