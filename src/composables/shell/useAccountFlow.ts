@@ -1,9 +1,9 @@
-import { onScopeDispose, ref, type Ref } from 'vue'
-import { waitOf, type Account, type SignInRefusal } from '../../domain/account'
+import { onScopeDispose, ref, watch, type Ref } from 'vue'
+import { waitOf, type Account, type SignInNotice } from '../../domain/account'
 import { fillBlanks } from '../../domain/fillBlanks'
 import type { Translations } from '../../i18n/translations'
 import type { AccountService, SignInUnavailable } from '../../services/account'
-import type { Verification } from '../../services/turnstile'
+import { CheckNotLoaded, type Verification } from '../../services/turnstile'
 import type { MessageTone } from '../ui/useToasts'
 import { useDialogs, type Dialogs } from './useDialogs'
 import { useKeptSettings, type DeviceSettingControls } from './useKeptSettings'
@@ -29,6 +29,11 @@ export const ACCOUNT_SECTION = 'menu:account'
 
 /** How long a Turnstile token is used after it was given out: Cloudflare takes one for 300 seconds. */
 const TOKEN_FRESH_MS = 240_000
+/** The check's whole wait, from the press on the Google button, whatever was asked before it (ticket 1230). The time
+ * Cloudflare is asking the person something does not count. */
+const CHECK_LIMIT_MS = 20_000
+/** How long the page may stay in view after it was sent to Google before the button works again (ticket 1230). */
+const STILL_HERE_MS = 10_000
 /** One toast for "unavailable" and "offline": showing it again replaces it (Message card). */
 const UNAVAILABLE_TOAST = 'account-unavailable'
 /** The toast that says how Delete account went. */
@@ -41,7 +46,7 @@ export function useAccountFlow(deps: AccountFlowDeps) {
   /** The signed-in account, from what the device remembers until the backend answers; none is a Guest. */
   const account = ref<Account | undefined>(deps.account.remembered())
   /** Why the last try at signing in didn't sign the person in, said at the top of the Subpanel. */
-  const refusal = ref<SignInRefusal>()
+  const refusal = ref<SignInNotice>()
   /** Whether Cloudflare's widget is asking the person something, which is rare: a line above it says what it is. */
   const checkAsks = ref(false)
   /** Between the press on the Google button and the page leaving for Google. */
@@ -86,19 +91,52 @@ export function useAccountFlow(deps: AccountFlowDeps) {
   } else if (account.value) void check()
 
   let verification: Verification | undefined
-  /** The check's token, asked for as the Subpanel opens so a press finds it ready; undefined once it failed. */
-  let token: Promise<string | undefined> | undefined
-  let tokenAt = 0
+  /** What asking the check for a token came to: the token, or why there is none (the script never loaded, or the check
+   * failed). */
+  type Given = { token: string; at: number } | { failed: 'not-loaded' | 'failed' }
+  /** The check's token, asked for as the Subpanel opens so a press finds it ready. */
+  let token: Promise<Given> | undefined
+  /** Ends what a press on the Google button is waiting for or watching (ticket 1230): the Subpanel's closing calls it. */
+  let endTry: (() => void) | undefined
+
+  /** Asks the check for a token; its time is kept, since Cloudflare takes one for a while only. */
+  function ask(from: Verification): Promise<Given> {
+    // Untimed: the press keeps the one clock of 20 seconds, which stands still while Cloudflare asks the person.
+    return from.token({ untimed: true }).then(
+      (given): Given => ({ token: given, at: Date.now() }),
+      (error: unknown): Given => ({ failed: error instanceof CheckNotLoaded ? 'not-loaded' : 'failed' }),
+    )
+  }
 
   function askToken(from: Verification) {
-    const asked: Promise<string | undefined> = from.token().then(
-      (given) => {
-        if (token === asked) tokenAt = Date.now()
-        return given
-      },
-      () => undefined,
-    )
-    token = asked
+    token = ask(from)
+  }
+
+  /** `pending`, or `'timed-out'` once the check has taken `CHECK_LIMIT_MS` not counting the time it asked the person
+   * something. `cancel` ends the wait with `'cancelled'`. */
+  function withinCheckLimit<T>(pending: Promise<T>): { result: Promise<T | 'timed-out' | 'cancelled'>; stop: () => void } {
+    let left = CHECK_LIMIT_MS
+    let since = 0
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let end: (outcome: 'timed-out' | 'cancelled') => void = () => undefined
+    const ended = new Promise<'timed-out' | 'cancelled'>((resolve) => (end = resolve))
+    const run = () => {
+      since = Date.now()
+      timer = setTimeout(() => end('timed-out'), left)
+    }
+    const pause = () => {
+      clearTimeout(timer)
+      timer = undefined
+      left -= Date.now() - since
+    }
+    if (!checkAsks.value) run()
+    const stopWatching = watch(checkAsks, (asking) => (asking ? timer !== undefined && pause() : timer === undefined && run()), { flush: 'sync' })
+    const stop = () => {
+      stopWatching()
+      clearTimeout(timer)
+      end('cancelled')
+    }
+    return { result: Promise.race([pending, ended]), stop }
   }
 
   onScopeDispose(
@@ -106,6 +144,7 @@ export function useAccountFlow(deps: AccountFlowDeps) {
       if (account.value) void check()
       // Back from Google by the browser's Back: the button works again, with a token of its own.
       if (leaving.value && verification) {
+        endTry?.()
         leaving.value = false
         askToken(verification)
       }
@@ -138,6 +177,7 @@ export function useAccountFlow(deps: AccountFlowDeps) {
     return () => {
       started.dispose()
       if (verification !== started) return
+      endTry?.()
       verification = undefined
       token = undefined
       checkAsks.value = false
@@ -146,24 +186,55 @@ export function useAccountFlow(deps: AccountFlowDeps) {
   }
 
   /** Continue with Google: waits for the check's token, asks for Google's address with it, and the page leaves for it.
-   * The button is busy from the press on. */
+   * The button is busy from the press on, and always comes back: the check has 20 seconds from the press, and a page
+   * still here and in view 10 seconds after it left for Google is given up on (ticket 1230). */
   async function onContinueWithGoogle() {
     const from = verification
     if (!from || leaving.value) return
     leaving.value = true
-    let given = await token
+    refusal.value = undefined
+    const limit = withinCheckLimit(waitForToken(from))
+    endTry = limit.stop
+    const given = await limit.result
+    limit.stop()
+    endTry = undefined
     token = undefined
-    if (given !== undefined && Date.now() - tokenAt >= TOKEN_FRESH_MS) given = undefined
-    // No token, or one too old to be taken: the check is asked again, and a second failure is said.
-    given ??= await from.token().catch(() => undefined)
+    if (verification !== from || given === 'cancelled') return void (leaving.value = false)
+    if (given === 'timed-out' || 'failed' in given) {
+      leaving.value = false
+      refusal.value = given !== 'timed-out' && given.failed === 'not-loaded' ? 'checkNotLoaded' : 'failed'
+      return askToken(from)
+    }
+    const result = await deps.account.startSignIn(given.token)
     if (verification !== from) return void (leaving.value = false)
-    const result = given === undefined ? ({ ok: false, reason: 'failed' } as const) : await deps.account.startSignIn(given)
-    if (result.ok) return
+    if (result.ok) return watchForStay(from)
     leaving.value = false
     if (result.reason === 'failed') refusal.value = 'failed'
     else sayUnavailable(result)
     // The token is spent either way: the next press finds a new one.
-    if (verification === from) askToken(from)
+    askToken(from)
+  }
+
+  /** The token a press uses: the one asked as the Subpanel opened, or a fresh one when that one failed or is too old.
+   * A script that never loaded stays so for this press: it is said at once. */
+  async function waitForToken(from: Verification): Promise<Given> {
+    const first = await token
+    if (first && ('token' in first ? Date.now() - first.at < TOKEN_FRESH_MS : first.failed === 'not-loaded')) return first
+    return ask(from)
+  }
+
+  /** The page was sent to Google and the button stays busy; when the page is still here and in view `STILL_HERE_MS`
+   * later, the button works again with a new token. A tab out of view when the time ends is brought back by the
+   * browser's return (`onBackInView`), so its hidden time never counts. */
+  function watchForStay(from: Verification) {
+    const timer = setTimeout(() => {
+      endTry = undefined
+      if (verification !== from || !leaving.value || !deps.account.inView()) return
+      leaving.value = false
+      refusal.value = 'googleDidNotOpen'
+      askToken(from)
+    }, STILL_HERE_MS)
+    endTry = () => clearTimeout(timer)
   }
 
   /** Sign out, with no confirm: nothing on the device is lost. The device forgets the account at once, also when the

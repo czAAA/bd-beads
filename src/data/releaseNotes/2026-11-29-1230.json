@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "fixed",
+  "line": {
+    "en": "Signing in shows that it is working, and its button always comes back instead of waiting for good",
+    "ru": "Вход показывает, что работает, а его кнопка всегда возвращается, а не ждёт бесконечно",
+    "uk": "Вхід показує, що працює, а його кнопка завжди повертається, а не чекає безкінечно",
+    "be": "Уваход паказвае, што працуе, а яго кнопка заўсёды вяртаецца, а не чакае бясконца",
+    "zh": "登录时会显示正在进行，按钮也一定会恢复，不再无限等待",
+    "es": "Iniciar sesión muestra que está trabajando, y su botón siempre vuelve en lugar de esperar para siempre",
+    "pl": "Logowanie pokazuje, że działa, a jego przycisk zawsze wraca, zamiast czekać bez końca"
+  }
+}

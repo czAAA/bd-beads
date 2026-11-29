@@ -36,18 +36,19 @@ const context = inject(PANEL_CONTEXT)
 const section = ref<InstanceType<typeof PanelSection>>()
 const plan = computed(() => (props.account?.plan === 'pro' ? t.value.account.planPro : t.value.account.planFree))
 
-/** A second press while the backend is being asked opens nothing twice. */
-let asking = false
+/** From the press until the Subpanel opens or the toast comes: a second press opens nothing twice, and the row shows
+ * it is working (after `loading-delay`, so a fast answer never flashes; ticket 1230). */
+const asking = ref(false)
 
 async function openSignIn() {
-  if (asking) return
-  asking = true
+  if (asking.value) return
+  asking.value = true
   try {
     if (!(await props.leave()) || !(await props.mayOpenSignIn())) return
     emit('sign-in')
     if (props.signInHere) context?.openSub(t.value.account.signIn, { opener: 'menu-sign-in' })
   } finally {
-    asking = false
+    asking.value = false
   }
 }
 
@@ -63,7 +64,7 @@ async function signOut() {
   <PanelSection :id="ACCOUNT_SECTION" ref="section" :label="t.account.section">
     <template v-if="!account">
       <!-- The sentence follows the label on its own line, muted, and wraps under it when the row is too narrow. -->
-      <PanelItem icon="account" sub stays data-wrap-ok data-testid="menu-sign-in" @select="openSignIn">
+      <PanelItem icon="account" sub stays data-wrap-ok :busy="asking" data-testid="menu-sign-in" @select="openSignIn">
         {{ t.account.signIn }}
         <span class="account-section__inline-note" data-testid="menu-account-note">{{ t.account.guestNote }}</span>
       </PanelItem>

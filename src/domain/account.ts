@@ -23,7 +23,10 @@ export function parseAccount(value: unknown): Account | undefined {
 type SignInReturn = 'signed-in' | SignInRefusal
 /** Why the person is not signed in after a try: they said no at Google, something failed, or new accounts are paused
  * (the `sign-up` switch). */
-export type SignInRefusal = 'cancelled' | 'failed' | 'paused'
+type SignInRefusal = 'cancelled' | 'failed' | 'paused'
+/** What the Sign in Subpanel says at its top: a refusal, or (ticket 1230) a try that stopped here: Cloudflare's script
+ * never loaded, or the page did not leave for Google. Each is the key of its words in `account`. */
+export type SignInNotice = SignInRefusal | 'checkNotLoaded' | 'googleDidNotOpen'
 
 /** What the editor's address marks: how a sign-in ended, or `sign-in`, the Homepage's Create free account asking for
  * the Sign in Subpanel (ticket 0391). */

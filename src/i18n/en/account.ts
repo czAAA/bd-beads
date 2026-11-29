@@ -87,6 +87,8 @@ export const account: AccountTranslations = {
     cancelled: 'You are not signed in: the sign-in was cancelled at Google.',
     failed: 'Signing in did not work. Try again.',
     paused: 'New accounts are paused. Try again later.',
+    checkNotLoaded: 'The sign-in check could not load. A content blocker may be stopping it.',
+    googleDidNotOpen: 'Google did not open. Try again.',
     unavailable: 'Signing in is temporarily unavailable. Try again in {time}.',
     waitSeconds: '{count} s',
     waitMinutes: '{count} min',

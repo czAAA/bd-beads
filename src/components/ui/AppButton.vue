@@ -2,6 +2,7 @@
 import { computed, mergeProps } from 'vue'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from './AppIcon.vue'
+import LoadingBeads from './LoadingBeads.vue'
 import AppTooltip from './AppTooltip.vue'
 import { actionKey, type ControlActionLike } from './controlAction'
 import type { IconName, IconSize } from './icons'
@@ -26,6 +27,9 @@ const props = withDefaults(
     /** Opens a panel: `aria-expanded` follows this, the button lit while it is true, and no `aria-pressed`. */
     expanded?: boolean
     disabled?: boolean
+    /** Working on what it was pressed for (Loading card, busy button): the loading beads stand beside the words, and
+     * the button is `aria-busy`. The caller disables it and changes its words; a screen reader is told by the caller. */
+    busy?: boolean
     type?: 'button' | 'submit'
     /** Makes it a link that opens in a new tab with `rel="noopener"` (an external page). */
     href?: string
@@ -49,6 +53,7 @@ const props = withDefaults(
     selected: undefined,
     expanded: undefined,
     disabled: undefined,
+    busy: false,
     type: 'button',
     href: undefined,
     action: undefined,
@@ -92,6 +97,7 @@ const buttonAttrs = computed(() => ({
   'aria-pressed': props.selected === undefined ? undefined : props.selected,
   'aria-expanded': props.expanded,
   'aria-disabled': isDisabled.value ? true : undefined,
+  'aria-busy': props.busy ? true : undefined,
 }))
 
 /** A disabled button swallows the click before any listener the parent attached sees it. */
@@ -106,12 +112,14 @@ function swallowClick(event: MouseEvent) {
   <!-- Without a Tooltip the button is the root, so a parent's scoped styles on it still apply. -->
   <component :is="href ? 'a' : 'button'" v-if="!tooltipProps" v-bind="mergeProps(buttonAttrs, $attrs)" @click.capture="swallowClick">
     <AppIcon v-if="iconName" :name="iconName" :size="leadingIconSize" />
+    <LoadingBeads v-if="busy" compact />
     <slot>{{ name }}</slot>
     <AppIcon v-if="trailingIcon" class="app-button__trailing" :name="trailingIcon" :size="trailingIconSize" />
   </component>
   <AppTooltip v-else v-bind="tooltipProps" class="app-button-wrap">
     <component :is="href ? 'a' : 'button'" v-bind="mergeProps(buttonAttrs, $attrs)" @click.capture="swallowClick">
       <AppIcon v-if="iconName" :name="iconName" :size="leadingIconSize" />
+      <LoadingBeads v-if="busy" compact />
       <slot>{{ name }}</slot>
       <AppIcon v-if="trailingIcon" class="app-button__trailing" :name="trailingIcon" :size="trailingIconSize" />
     </component>

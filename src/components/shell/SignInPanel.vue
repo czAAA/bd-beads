@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
-import type { SignInRefusal } from '../../domain/account'
+import type { SignInNotice } from '../../domain/account'
 import { PRIVACY_URL } from '../../data/privacyLink'
 import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
@@ -12,8 +12,8 @@ import GoogleMark from '../ui/GoogleMark.vue'
 // sight above the button, then Continue with Google and the line that a first sign-in makes the account. Back from
 // Google refused, the reason stands at the top.
 const props = defineProps<{
-  /** Why the last try didn't sign the person in. */
-  refusal?: SignInRefusal
+  /** Why the last try didn't sign the person in, or that it stopped here (the check did not load, Google did not open). */
+  refusal?: SignInNotice
   /** Cloudflare's widget is asking the person something. */
   asks: boolean
   /** Between the press on the Google button and the page leaving for Google, Cloudflare's check included. */
@@ -28,7 +28,7 @@ const words = computed(() => t.value.account)
 const headingId = useId()
 
 /** Each refusal's tone (SignIn card, Back from Google). */
-const TONES = { cancelled: 'info', failed: 'danger', paused: 'warning' } as const
+const TONES = { cancelled: 'info', failed: 'danger', paused: 'warning', checkNotLoaded: 'danger', googleDidNotOpen: 'warning' } as const
 
 const verifyEl = ref<HTMLElement>()
 let stopVerifying: (() => void) | undefined
@@ -61,10 +61,12 @@ onBeforeUnmount(() => stopVerifying?.())
       <div ref="verifyEl" class="sign-in__verify" />
     </div>
     <div class="sign-in__action">
-      <AppButton class="sign-in__google" :disabled="leaving" data-panel-entry data-testid="sign-in-google" @click="emit('continue')">
+      <AppButton class="sign-in__google" :disabled="leaving" :busy="leaving" data-panel-entry data-testid="sign-in-google" @click="emit('continue')">
         <GoogleMark />
         {{ leaving ? words.openingGoogle : words.continueWithGoogle }}
       </AppButton>
+      <!-- Said once as the button turns busy: its own words change under a focus that stays on it. -->
+      <span class="sign-in__said" role="status">{{ leaving ? words.openingGoogle : '' }}</span>
       <p class="sign-in__hint">{{ words.firstTime }}</p>
     </div>
   </div>
@@ -176,6 +178,15 @@ onBeforeUnmount(() => stopVerifying?.())
   color: var(--muted);
   background: var(--surface);
   cursor: default;
+}
+
+.sign-in__said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .sign-in__hint {

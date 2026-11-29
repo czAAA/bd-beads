@@ -87,6 +87,8 @@ export const account: AccountTranslations = {
     cancelled: 'Вы не вошли: вход отменён на стороне Google.',
     failed: 'Войти не получилось. Попробуйте ещё раз.',
     paused: 'Новые аккаунты пока не создаются. Попробуйте позже.',
+    checkNotLoaded: 'Проверку для входа не удалось загрузить. Возможно, её блокирует блокировщик контента.',
+    googleDidNotOpen: 'Google не открылся. Попробуйте ещё раз.',
     unavailable: 'Вход временно недоступен. Попробуйте через {time}.',
     waitSeconds: '{count} с',
     waitMinutes: '{count} мин',
