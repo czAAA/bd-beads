@@ -13,13 +13,12 @@ import InfoButton from '../ui/InfoButton.vue'
 import PanelSection from '../shell/PanelSection.vue'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import type { LabelledColor } from '../../i18n/colorLabel'
-import ColorLabel from './ColorLabel.vue'
-import LetterDisc from './LetterDisc.vue'
+import BeadChip from './BeadChip.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 
-// Beads needed (tickets 146, 178, 555, 0974; BeadsNeeded card): the Frame panel's section under its Export row (0932), the total
-// and weight in its header beside an Info button on how they are worked out, the Bead to buy under it, then the rows (a
-// table, five (three in the expanded rail) before "Show all colors (n)") and, when a color has no catalog code, a line saying they are Palette colors.
+// Beads needed (tickets 146, 178, 555, 0974, 1278; BeadsNeeded card): total and weight in the header beside an Info
+// button on how they are worked out, the Bead to buy under it, then a chip per color (some before "Show all colors
+// (n)") and, when a color has no catalog code, a line saying they are Palette colors.
 const props = defineProps<{
   /** The Project whose bead counts are shown; without one the box just asks for a Project to be opened. */
   project?: Project
@@ -29,15 +28,16 @@ const props = defineProps<{
   closedFirst?: boolean
   /** Folded until it is opened, then kept per device (the Frame popover, ticket 1257). */
   folded?: boolean
-  /** In the expanded sheet's rail (ticket 1260): never folded, three colors before "Show all", each swatch a disc with
-   * its Swatch letter, counts alone. */
-  rail?: boolean
+  /** On the expanded sheet (tickets 1260, 1278), in a rail or in a wide band: never folded, the Bead left to the sheet's
+   * facts. A rail has a column of three colors before "Show all", a band two rows of four; left out, two columns of
+   * five (the ··· popover). */
+  place?: 'rail' | 'band'
 }>()
 
 const { t, locale } = useI18n()
 
 /** How many colors show before "Show all": fewer in the expanded rail, which has the Frame's other facts to hold. */
-const summaryRows = computed(() => (props.rail ? 3 : 5))
+const summaryRows = computed(() => (props.place ? { rail: 3, band: 8 }[props.place] : 5))
 
 const { palette, quantities, averageGrams, beadName, weightOf, count: totalCount, total } = useBeadsNeeded(() => props.project)
 /** The weight's Info button: how it is worked out, the average with the language's decimal sign (ticket 0852). */
@@ -88,18 +88,17 @@ const piece = computed(() => {
 
 const expanded = ref(false)
 const shown = computed(() => (expanded.value ? quantities.value : quantities.value.slice(0, summaryRows.value)))
-/** The weights' column, which the rail leaves out. */
-const weighed = computed(() => !props.rail && averageGrams.value !== undefined)
 </script>
 
 <template>
-  <PanelSection id="frame:beads" :label="t.quantities.heading" :summary="total || undefined" keep-summary :closed-first="closedFirst" :folded="folded" :always-open="rail" class="bead-quantities__section" :class="{ 'bead-quantities__section--rail': rail }" data-testid="bead-quantities">
+  <PanelSection id="frame:beads" :label="t.quantities.heading" :summary="total || undefined" keep-summary :closed-first="closedFirst" :folded="folded" :always-open="!!place" class="bead-quantities__section" :class="{ 'bead-quantities__section--sheet': place }" data-testid="bead-quantities">
     <template v-if="quantities.length > 0 && info" #info>
       <InfoButton :label="info.label" :body="info.body" data-testid="quantities-info" />
     </template>
     <template v-if="quantities.length > 0" #summary><span data-testid="quantity-total">{{ total }}</span></template>
+    <template v-if="$slots.end" #end><slot name="end" /></template>
     <div class="bead-quantities">
-      <p v-if="beadName && !rail" class="bead-quantities__bead" data-testid="quantities-bead">{{ beadName }}</p>
+      <p v-if="beadName && !place" class="bead-quantities__bead" data-testid="quantities-bead">{{ beadName }}</p>
       <p v-if="!project" class="bead-quantities__empty" data-testid="quantities-no-project">
         {{ t.quantities.noProjectMessage }}
       </p>
@@ -110,30 +109,18 @@ const weighed = computed(() => !props.rail && averageGrams.value !== undefined)
         {{ t.quantities.noColorsMessage }}
       </p>
 
-      <table v-else class="bead-quantities__table">
-        <thead class="bead-quantities__headings">
-          <tr>
-            <th>{{ t.quantities.colorHeading }}</th>
-            <th>{{ t.quantities.countHeading }}</th>
-            <th v-if="weighed">{{ t.quantities.weightHeading }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="quantity in shown" :key="quantity.hex" class="bead-quantities__row" data-testid="quantity-row">
-            <td class="bead-quantities__color">
-              <LetterDisc v-if="rail" :hex="quantity.hex" :letter="project.paletteLetters?.[quantity.hex]" />
-              <span v-else class="bead-quantities__swatch" :style="{ backgroundColor: quantity.hex }" />
-              <ColorLabel :color="colorOf(quantity.colorId, quantity.hex)" :catalog="catalog ?? beadColors?.catalog.value" />
-            </td>
-            <td class="bead-quantities__count" :data-testid="`quantity-count-${quantity.colorId ?? quantity.hex}`">
-              {{ groupThousands(quantity.count, locale) }}
-            </td>
-            <td v-if="weighed" class="bead-quantities__grams" :data-testid="`quantity-weight-${quantity.colorId ?? quantity.hex}`">
-              {{ weightOf(quantity.count) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <ul v-else class="bead-quantities__chips" :class="`bead-quantities__chips--${place ?? 'popover'}`">
+        <li v-for="quantity in shown" :key="quantity.hex" class="bead-quantities__chip">
+          <BeadChip
+            :color="colorOf(quantity.colorId, quantity.hex)"
+            :count="quantity.count"
+            :letter="project.paletteLetters?.[quantity.hex]"
+            :weight="weightOf(quantity.count)"
+            :catalog="catalog ?? beadColors?.catalog.value"
+            :color-key="quantity.colorId ?? quantity.hex"
+          />
+        </li>
+      </ul>
       <button v-if="quantities.length > summaryRows" class="ui-control bead-quantities__more" :class="{ 'bead-quantities__more--folded': !expanded }" type="button" :aria-expanded="expanded" data-testid="quantities-toggle" @click="expanded = !expanded">
         <span>{{ expanded ? t.quantities.showFewer : fillBlanks(t.quantities.showAll, { count: quantities.length }) }}</span>
         <AppIcon name="chevron-down" :size="14" class="bead-quantities__chevron" :class="{ 'bead-quantities__chevron--up': expanded }" />
@@ -208,82 +195,39 @@ const weighed = computed(() => !props.rail && averageGrams.value !== undefined)
   color: var(--muted);
 }
 
-.bead-quantities__table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-/* Column headings for screen readers only: the rows speak for themselves on screen. */
-.bead-quantities__headings {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.bead-quantities__row > td {
-  height: var(--panel-item-height);
+.bead-quantities__chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-/* The color: a swatch, then its label (code and name, or hex), which wraps before the count gives way. */
-.bead-quantities__color {
+.bead-quantities__chips--rail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bead-quantities__chips--band {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.bead-quantities__chip {
   display: flex;
-  align-items: center;
-  gap: var(--space-8);
+  flex-direction: column;
   min-width: 0;
-  min-height: var(--panel-item-height);
-  font: var(--type-control);
-  color: var(--ink);
 }
 
-.bead-quantities__swatch {
-  flex: none;
-  width: var(--swatch-dot);
-  height: var(--swatch-dot);
-  border-radius: var(--radius-2xs);
-  box-shadow: inset 0 0 0 1px var(--swatch-edge);
-}
-
-.bead-quantities__section--rail .bead-quantities__row > td,
-.bead-quantities__section--rail .bead-quantities__color {
-  height: var(--margin-done);
-  min-height: var(--margin-done);
-}
-
-.bead-quantities__section--rail .bead-quantities,
-.bead-quantities__section--rail :deep(.panel-section__heading) {
+.bead-quantities__section--sheet .bead-quantities,
+.bead-quantities__section--sheet :deep(.panel-section__heading) {
   padding-inline: var(--space-6);
 }
 
 /* Its heading reads as the rail's other labels do. */
-.bead-quantities__section--rail :deep(.panel-section__heading) {
+.bead-quantities__section--sheet :deep(.panel-section__heading) {
   flex-wrap: wrap;
   font: var(--type-small);
   text-transform: none;
-}
-
-.bead-quantities__count,
-.bead-quantities__grams {
-  font: var(--type-meta);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.bead-quantities__count {
-  width: 1%;
-  padding-left: var(--space-8);
-  color: var(--ink);
-}
-
-.bead-quantities__grams {
-  min-width: var(--grams-width);
-  padding-left: var(--space-8);
-  font: var(--type-meta-small);
-  color: var(--muted);
 }
 
 .bead-quantities__more {

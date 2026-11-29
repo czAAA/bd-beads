@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
       />
     </div>
     <div v-if="tablet === 'wide'" class="margin-rails__beads">
-      <MarginBeadsNeeded :project="project" :frame="frame" @set-letters="emit('set-letters', $event)" />
+      <MarginBeadsNeeded :project="project" :frame="frame" band @set-letters="emit('set-letters', $event)" />
     </div>
     <div ref="footEl" class="margin-rails__progress">
       <MarginFoot
@@ -486,9 +486,9 @@ onBeforeUnmount(() => {
   flex: 1;
 }
 
-/* The band's list keeps a readable width, its counts near their colors, under the middle of the Frame. */
+/* The band's four chips a row keep a readable width, under the middle of the Frame. */
 .margin-rails__beads > * {
-  width: min(100%, calc(2 * var(--margin-rail-tablet)));
+  width: min(100%, calc(4 * var(--margin-rail-tablet)));
   margin-inline: auto;
 }
 

@@ -369,6 +369,8 @@
   --frame-popover-width: 25rem; /* MarginSheet card: the ··· Frame popover (approved 2026-11-24, ticket 1221; built by 1222; 25rem since ticket 1257). */
   --frame-popover-tile: calc(var(--panel-row) * 2); /* MarginSheet card, Calmer sheet: a Frame popover tool tile's least height (ticket 1257). */
   --margin-pencil: 18px; /* MarginSheet card: a popover field's and a name field's small button (a 12px icon). */
+  --bead-chip-disc: 24px; /* BeadsNeeded card, Chips instead of names: a chip's swatch with its letter. */
+  --bead-chip-letter: 600 0.75rem/1 var(--font-sans); /* BeadsNeeded card: the Swatch letter in a chip's swatch (Inter 600 12). */
   --margin-legend-disc: 14px; /* MarginSheet card: one legend disc holding its Swatch letter. */
   --margin-edit-width: 260px; /* MarginSheet card: the sheet's name editor, floated over it, and the widest its name chip gets (ticket 0657). */
   --margin-title-name: 600 0.75rem/1rem var(--font-sans); /* MarginSheet card: the Frame's name on its chip in the band (Inter 600 12). */

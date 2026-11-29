@@ -6,10 +6,6 @@ export interface PrintTranslations {
     heading: string
     noProjectMessage: string
     noColorsMessage: string
-    colorHeading: string
-    countHeading: string
-    /** The grams column's heading and the unit after each weight (g / г). */
-    weightHeading: string
     gramsUnit: string
     totalLabel: string
     showAll: string

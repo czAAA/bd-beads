@@ -5,7 +5,7 @@ import AppIcon from '../ui/AppIcon.vue'
 
 // A named section of a panel (MenuPanel card): a header button with the `label`, an optional `summary` (text, or the `summary` slot for a swatch) and a chevron,
 // then rows, split by a 1px `line-soft` rule; a named group for screen readers. It folds shut, and stays so on this
-// device: `id` is the panel and the section ("menu:projects"), open on a first visit; `info`, 0790; closed, its header is accent-2 (1121).
+// device: `id` is the panel and the section ("menu:projects"), open on a first visit; `info`, 0790; `end`, on a fixed heading; closed, its header is accent-2 (1121).
 const props = defineProps<{
   label: string
   id: string
@@ -32,9 +32,10 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
 <template>
   <section class="panel-section" role="group" :aria-labelledby="labelId">
     <h3 v-if="alwaysOpen" class="panel-section__heading panel-section__heading--fixed">
-      <span :id="labelId" class="panel-section__label">{{ label }}</span>
-      <span v-if="keepSummary && (summary || $slots.summary)" class="panel-section__summary panel-section__summary--kept"><slot name="summary">{{ summary }}</slot></span>
+      <span :id="labelId" class="panel-section__label" :class="{ 'panel-section__label--short': $slots.info }">{{ label }}</span>
       <span v-if="$slots.info" class="panel-section__info"><slot name="info" /></span>
+      <span v-if="keepSummary && (summary || $slots.summary)" class="panel-section__summary panel-section__summary--kept"><slot name="summary">{{ summary }}</slot></span>
+      <span v-if="$slots.end" class="panel-section__end"><slot name="end" /></span>
     </h3>
     <h3 v-else-if="!$slots.info" class="panel-section__heading">
       <button :id="labelId" class="ui-control panel-section__header" :class="{ 'panel-section__header--kept': keepSummary, 'panel-section__header--closed': !open }" type="button" :aria-expanded="open" :aria-controls="bodyId" @click="toggle">
@@ -83,6 +84,11 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
   text-transform: lowercase;
 }
 
+/* What a fixed heading carries at its end (Beads needed's Letters switch, ticket 1278). */
+.panel-section__end {
+  margin-left: auto;
+}
+
 /* Folded (ticket 1121): the label and chevron in accent-2, so what a panel holds shut stands out. */
 .panel-section__header--closed .panel-section__label,
 .panel-section__header--closed .panel-section__chevron {
@@ -115,6 +121,7 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
 }
 
 /* Only as wide as its words, so the Info button stands right after it. */
+.panel-section__heading--fixed .panel-section__label--short,
 .panel-section__row .panel-section__label--short {
   flex: 0 1 auto;
 }

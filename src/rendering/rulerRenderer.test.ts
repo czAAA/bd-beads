@@ -15,6 +15,7 @@ import { surfaceView } from './surfaceView'
 import { beadsOfLayer, frameOf } from '../domain/layerRecord'
 import { withFrameSheet } from '../domain/frameSheet'
 import { withLayers } from '../testUtils/layerFields'
+import { placedFrame } from '../domain/layerWeave'
 
 /** A context that writes down each rectangle drawn with `roundRect`, the style it was stroked or filled in and its text. */
 function fakeContext() {
@@ -173,7 +174,7 @@ describe('the names of the Schemas', () => {
 })
 
 describe('the Ruler dots', () => {
-  const framed = withLayers(base, { frame: { technique: 'loom' as const, row: 0, column: 0, rows: 3, columns: 120, beads: {} } })
+  const framed = withLayers(base, { frame: { technique: 'loom' as const, row: 0, column: 0, rows: 3, columns: 40, beads: {} } })
   const radii = (fills: { rect: number[] }[]) => fills.filter((fill) => fill.rect.length === 5).map((fill) => fill.rect[2])
 
   it('draw a small dot for every bead without a number, in the number colours', () => {
@@ -204,7 +205,8 @@ describe('the current pass\'s mark (MarginSheet and Rulers cards, ticket 0685)',
   const marks = (fills: { style: unknown; rect: number[] }[]) => fills.filter((fill) => fill.style === LIGHT_THEME.marker)
   const holds = (rect: number[], point: { x: number; y: number }) => point.x > rect[0]! && point.x < rect[0]! + rect[2]! && point.y > rect[1]! && point.y < rect[1]! + rect[3]!
   const at = (project: RulerDrawInput['project'], sheet: 'full' | 'compact' | 'folded' | 'bare', { zoom = 1, numbers = true, rowMarks = true } = {}) => {
-    const surface = surfaceAt(zoom)
+    // The Frame lies where it is placed, turned or not, so its beads stand apart on its rulers.
+    const surface = surfaceView({ space: OPEN_SPACE, technique: 'loom', rotation: 0, zoom, viewport: { width: 800, height: 600 }, frame: placedFrame(project, frameIdIn(project)) })
     return { project, surface, layout: rulerLayout(project, surface, { fontPx: 11, numbers, sheet }, frameIdIn(project)), pixelRatio: 1, theme: LIGHT_THEME, rowMarks }
   }
   /** Where the Frame's line is on screen. */
@@ -324,7 +326,7 @@ describe('the current pass\'s mark (MarginSheet and Rulers cards, ticket 0685)',
     expect(marks(turned.fills).map((fill) => fill.rect[2])).not.toEqual([MARGIN_PX.pass.tick])
     expect(turned.textStyles).toContain(LIGHT_THEME.canvas)
 
-    // Under 50% only the last number is drawn: the second row has none of its own.
+    // Under 50% only the end numbers are drawn: the second row has none of its own.
     const skipped = fakeContext()
     drawRulers(skipped.context, at(moveToRow(base, 1, frameIdIn(base)), 'full', { zoom: 0.3 }), frameIdIn(base))
     expect(skipped.texts).not.toContain('2')

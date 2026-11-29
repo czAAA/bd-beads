@@ -12,6 +12,8 @@ import AppSwitch from '../ui/AppSwitch.vue'
 const props = defineProps<{
   project: Project
   frame: FrameId
+  /** In a tablet's bottom band under a wide Frame, four colors a row; else a rail's one column. */
+  band?: boolean
 }>()
 
 const emit = defineEmits<{ 'set-letters': [on: boolean] }>()
@@ -23,31 +25,30 @@ const solo = computed(() => soloFrame(props.project, props.frame))
 
 <template>
   <div class="margin-beads" data-testid="margin-beads">
-    <BeadQuantities :project="solo" rail />
-    <div class="margin-beads__letters">
-      <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>
-      <AppSwitch :model-value="lettersOn(project, frame)" :label="t.frame.lettersLabel" data-testid="margin-letters" @update:model-value="emit('set-letters', $event)" />
-    </div>
+    <BeadQuantities :project="solo" :place="band ? 'band' : 'rail'">
+      <template #end>
+        <span class="margin-beads__letters">
+          <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>
+          <AppSwitch :model-value="lettersOn(project, frame)" :label="t.frame.lettersLabel" data-testid="margin-letters" @update:model-value="emit('set-letters', $event)" />
+        </span>
+      </template>
+    </BeadQuantities>
   </div>
 </template>
 
 <style scoped>
 .margin-beads {
   --panel-item-height: var(--panel-row);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
   min-width: 0;
 }
 
 .margin-beads__letters {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-8);
   min-height: var(--panel-item-height);
-  padding-inline: var(--space-6);
   font: var(--type-control);
+  color: var(--ink);
 }
 
 @media (pointer: coarse) {

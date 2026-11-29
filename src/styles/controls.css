@@ -57,7 +57,6 @@
   /* The 24" and larger tier (ticket 83): five Beads needed rows */
   --panel-body-height-desktop: 10rem;
   --swatch-dot: 0.875rem;
-  --grams-width: 3.5rem;
   /* A tooltip that holds a sentence or two (the estimated weight) wraps at this width */
   --tooltip-wide: 16rem;
   /* A project's thumbnail, and the 20px Remove × beside it in the Projects library */
