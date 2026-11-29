@@ -269,6 +269,9 @@ export interface SurfaceView {
   pointToCell(point: Scroll, layer?: ViewLayer): GridPosition
   /** The cell nearest a point of the rectangle a layer lies in (see `laidBox`): what resizing a Frame needs. */
   pointToLaidCell(point: Scroll, layer?: ViewLayer): GridPosition
+  /** Where the middle of a cell of the rectangle a layer lies in is (see `pointToLaidCell`): the cell alone, without the
+   * half bead a block's box adds on a staggered Weave. */
+  laidCentre(cell: GridPosition, layer?: ViewLayer): Scroll
   /** How far a layer's rows and columns lie turned on screen, clockwise: which of them a handle on a side drags. */
   cellTurn(layer?: ViewLayer): Rotation
   /** The bead position a drag pressed at `pressed` (grid space, `pointToGrid`) has carried `from` to, the pointer now
@@ -306,6 +309,13 @@ export function gridBox(weave: Weave, box: Rect): Region {
 /** A box of a Layer geometry, in bead widths, in grid px (ticket 0630). */
 export function inGridPx({ x, y, width, height }: Region): Region {
   return { x: x * CELL_SIZE_PX, y: y * CELL_SIZE_PX, width: width * CELL_SIZE_PX, height: height * CELL_SIZE_PX }
+}
+
+/** A turned grid's `ownToLaid` in grid px, as a canvas's `transform` takes it; none where rows and columns lie as drawn. */
+export function ownToLaidPx({ ownToLaid }: LayerGeometry): [number, number, number, number, number, number] | undefined {
+  if (!ownToLaid) return undefined
+  const [a, b, c, d, e, f] = ownToLaid
+  return [a, b, c, d, e * CELL_SIZE_PX, f * CELL_SIZE_PX]
 }
 
 /** The size in grid px of a block of beads from the first position of a layer: what a Frame covers on the Canvas. */
@@ -381,9 +391,10 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
   /** The turned grid of a layer as a transform of its own px: from its rows and columns to where they lie; none where
    * they lie as drawn. */
   const turnOf = ({ geometry }: Layer): Affine | undefined => {
-    if (!geometry.ownToLaid) return undefined
-    const [a, b, c, d, e, f] = geometry.ownToLaid
-    return { a, b, c, d, e: e * CELL_SIZE_PX, f: f * CELL_SIZE_PX }
+    const matrix = ownToLaidPx(geometry)
+    if (!matrix) return undefined
+    const [a, b, c, d, e, f] = matrix
+    return { a, b, c, d, e, f }
   }
   /** A layer's px as its rows and columns count them, of a point of its px as it lies. */
   const unturned = (layer: Layer, point: Scroll): Scroll => {
@@ -531,6 +542,12 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const lying = ownPoint(on, point)
       return cellIn(on, lying.x, lying.y)
     },
+    laidCentre: (cell, name) => {
+      const layer = layerNamed(name)
+      const box = positionBoxPx(layer.weave, cell.row, cell.column)
+      const at = placed(layer, box.x + box.width / 2, box.y + box.height / 2, zoom)
+      return { x: at.x - scroll.x, y: at.y - scroll.y }
+    },
     cellTurn: (name) => {
       const sheet = sheetNamed(layerNamed(name))
       return nearestQuarterTurn((sheet?.rotation ?? rotation) + (sheet?.cellTurns ?? 0) * 90)
@@ -541,8 +558,10 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const { across, down } = beadStepPx(weave)
       // How far the pointer went in the layer's own px: the Frame's through its own transform where it has one.
       const [gridX, gridY] = toGrid(point)
-      const pressedAt = gridPoint(pressed.x, pressed.y)
-      const went = sheetNamed(on)?.own ? difference(unturned(on, ownPoint(on, point)), unturned(on, ownPoint(on, pressedAt))) : difference(unturned(on, { x: gridX / on.scale, y: gridY / on.scale }), unturned(on, { x: pressed.x / on.scale, y: pressed.y / on.scale }))
+      const own = !!sheetNamed(on)?.own
+      const now = own ? ownPoint(on, point) : { x: gridX / on.scale, y: gridY / on.scale }
+      const then = own ? ownPoint(on, gridPoint(pressed.x, pressed.y)) : { x: pressed.x / on.scale, y: pressed.y / on.scale }
+      const went = difference(unturned(on, now), unturned(on, then))
       const rows = wholeCycles(went.y / down, byCycles ? rowCycle(weave) : 1)
       const columns = wholeCycles(went.x / across, byCycles ? columnCycle(weave) : 1)
       return { row: from.row + rows, column: from.column + columns }

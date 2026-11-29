@@ -37,7 +37,7 @@ import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { litPillTool, type Insets, type PillPosition, type PillRect } from '../../domain/toolPill'
 import { expandedSides } from '../../rendering/expandedSheet'
 import { useShellScope } from '../../composables/ui/shellScope'
-import { selectionLayer } from '../../domain/selection'
+import { seenSelectionSize, selectionLayer } from '../../domain/selection'
 import { toolCapabilities } from '../../domain/tool'
 import { hasProjectBeads } from '../../domain/layerBeads'
 import { beadOfLayer, frameById, frameIdOf, frameOf, framesOf, layerOf } from '../../domain/layerRecord'
@@ -365,7 +365,7 @@ const selectionSummary = computed(() => {
   // Columns and rows as seen: a turned Frame's own lie across (ticket 1279).
   const frame = frameById(project, layer)
   const estimate = bead ? formatSizeMm(seenMm(frame, estimatedSizeMm(current, bead, layerWeave(project, layer).technique)), { mm: t.value.form.unitMm, cm: t.value.form.unitCm }, locale.value) : ''
-  return fillBlanks(t.value.frame.sizeTooltip, { ...seenSize({ ...frame, rows: current.rows, columns: current.columns }), estimate })
+  return fillBlanks(t.value.frame.sizeTooltip, { ...seenSelectionSize(project, current), estimate })
 })
 
 /** The Mirror bar's state while the Mirror is on (ADR 0082): its readout is the Area's size as the Selection bar's,

@@ -348,9 +348,9 @@ export function settingsOf(frame: Pick<FrameSheet, 'shape' | 'settings'> & Woven
   return { ...Object.fromEntries(settingValuesOf(frame).map(({ name, value }) => [name, value])), ...(style ? { fringeStyle: style } : {}) }
 }
 
-/** A Custom frame's layout, built from its settings and turned as Rotate Frame left it, or a turned Frame's own grid
- * as one (ticket 0667); none for an upright Frame without a shape. What a Selection over it lands beads by (ticket
- * 0594); finding, drawing or hitting a bead asks the Frame's geometry. */
+/** A Custom frame's layout, built from its settings and turned as Rotate Frame left it; none for a Frame without a
+ * shape, which has its own rows and columns. What a Selection over it lands beads by (ticket 0594); finding, drawing or
+ * hitting a bead asks the Frame's geometry. */
 export function frameLayoutOf(frame: Laid & Partial<ShapedSheet>): FrameLayout | undefined {
   return frameShapeOf(frame) && laidLayout(frame)
 }

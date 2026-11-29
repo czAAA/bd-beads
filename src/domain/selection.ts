@@ -1,9 +1,9 @@
-import { isFrameLayer, type FrameRef, type GridPosition } from './grid'
+import { isFrameLayer, type FrameRef, type GridDimensions, type GridPosition } from './grid'
 import { canvasMirrors, counterparts, MIRROR_OFF, type MirrorSetting } from './mirror'
 import { beadBounds, beadCount, colorAt, frameContains, withColors, type BeadMap, type Rect } from './canvas'
 import type { FrameEdge } from './frame'
 import type { Weave } from './weave'
-import { laidFrame } from './frameOrientation'
+import { laidFrame, seenSize } from './frameOrientation'
 import { layerAt, layerSheet, onLayer, shownBeads, type Layer, type LayerSheet } from './layers'
 import { coversOf } from './sheets'
 import { beadsOfLayer, frameById, framesOf, heldWeave, type Layered } from './layerRecord'
@@ -134,6 +134,12 @@ export function frameSelectionArea(project: Project, ref: FrameRef): Rect | unde
   if (!frameById(project, ref)) return undefined
   const { geometry, edge } = layerSheet(project, ref)
   return geometry.inRows ? edge : laidFrame(project, ref)
+}
+
+/** A Selection's columns and rows as seen: a turned Frame's own lie across (ticket 1279). */
+export function seenSelectionSize(project: Layered, selection: Selection): GridDimensions {
+  const { rows, columns } = selection
+  return seenSize({ ...frameById(project, selectionLayer(selection)), rows, columns })
 }
 
 /** The Selection Select all makes (tickets 414, 428): the Frame's inside when there is a Frame, else the rectangle

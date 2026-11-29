@@ -3,7 +3,7 @@ import { describeWeave, type Technique, type Weave } from '../domain/weave'
 import { MARGIN } from '../domain/margin'
 import { beadRoundness, type BeadCell } from '../domain/weave'
 import type { LayerGeometry } from '../domain/layerGeometry'
-import { type Layer } from '../domain/layers'
+import type { Layer } from '../domain/layers'
 import { frameContains, type Rect, type FrameSheet } from '../domain/canvas'
 import { canvasWeave, frameScale, frameWeave } from '../domain/layerWeave'
 import { currentPass, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
@@ -17,7 +17,7 @@ import { outsetBox, type HandleId, type Outset } from './frameHandles'
 import { marginSheetPx, visibleBeadsInSpace, type DrawnProject } from './projectRenderer'
 import { rulersOf, type RulerLayout } from './rulers'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
-import { gridBox, inGridPx, positionsBoxPx, setGridTransform, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
+import { gridBox, inGridPx, positionsBoxPx, setGridTransform, type Region, type SurfaceView, type ViewLayer, ownToLaidPx } from './surfaceView'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching } from './beadLook'
 import { joinedTouching } from './touchingCells'
 import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, RAISE_PX, raisedBy, turnedCornerOf, turnedPoint, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
@@ -564,12 +564,10 @@ function drawPointer(context: DrawingContext, technique: Technique, cell: BeadCe
  * (ticket 1279). */
 function drawFrameSelection(context: DrawingContext, frame: Pick<FrameSheet, 'rows' | 'columns'>, geometry: LayerGeometry, weave: Weave, space: Space, selection: Selection, color: string, view: () => VisiblePositions, origin: GridPosition, theme: ProjectTheme): void {
   context.save()
-  if (geometry.ownToLaid) {
-    const [a, b, c, d, e, f] = geometry.ownToLaid
-    context.transform(a, b, c, d, e * CELL_SIZE_PX, f * CELL_SIZE_PX)
-  }
+  const turn = ownToLaidPx(geometry)
+  if (turn) context.transform(...turn)
   // A space with an edge is the rectangle the Frame lies in, which a turned grid's own rows run across.
-  const own = geometry.ownToLaid ? { ...space, rows: frame.rows, columns: frame.columns } : space
+  const own = turn ? { ...space, rows: frame.rows, columns: frame.columns } : space
   drawSelection(context, weave, own, selection, color, view, origin, theme)
   context.restore()
 }

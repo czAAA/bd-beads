@@ -368,6 +368,11 @@ describe('a Frame lying turned on the Canvas (ticket 0667)', () => {
     expect(view.cellTurn('canvas')).toBe(0)
   })
 
+  it('takes the middle of a laid cell without a staggered block\'s half bead (tickets 0977, 1279)', () => {
+    const staggered = surfaceView({ space: OPEN_SPACE, technique: 'brick', frame: { rows: 4, columns: 6, technique: 'brick' }, rotation: 0, zoom: 1 })
+    expect(staggered.laidCentre({ row: 0, column: 2 }, FRAME_ID)).toEqual(staggered.beadToPoint({ row: 0, column: 2 }, FRAME_ID))
+  })
+
   it('hides the Canvas under what it covers, and only there', () => {
     expect(view.pointToHit(at(3.5, 5.5))!.layer).toBe(FRAME_ID)
     expect(view.pointToHit(at(4.5, 0.5))).toEqual({ row: 0, column: 4, layer: 'canvas' })

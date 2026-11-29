@@ -204,7 +204,8 @@ export function useSelectionGesture(
     }
     const at = { row, column, ...(named ? { layer: named } : {}) }
     // A Custom frame's beads are named by round and place, not Pieces of a Grid (ticket 0594): the Piece tool refuses it.
-    const custom = isFrameLayer(layerAt(project, at)) && !frameGeometryOf(project, firstFrameId(project)).grid
+    const layer = layerAt(project, at)
+    const custom = isFrameLayer(layer) && !frameGeometryOf(project, layer).inRows
     const picked = custom ? undefined : pieceSelectionOnLayer(project, at)
     if (custom || refusesSelection(project, at) || (!picked && beadColorAt(project, row, column, named))) {
       refusals.value += 1

@@ -862,8 +862,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
         carryGrip = undefined
         const point = pointInDrawing(event)
         const pressed = surface.value.pointToLaidCell(point, gestureLayer)
-        const bead = surface.value.laidBox({ ...pressed, rows: 1, columns: 1 }, gestureLayer)
-        frameGrip = { x: bead.x + bead.width / 2 - point.x, y: bead.y + bead.height / 2 - point.y }
+        const middle = surface.value.laidCentre(pressed, gestureLayer)
+        frameGrip = { x: middle.x - point.x, y: middle.y - point.y }
         emit('frame-press', target, pressed, frame, tableAt(point))
         event.preventDefault()
         return

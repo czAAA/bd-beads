@@ -1179,3 +1179,27 @@ describe('useSelectionGesture on a Custom frame (ticket 0594)', () => {
     expect(gesture.refusals.value).toBe(1)
   })
 })
+
+describe('a turned Frame (ticket 1279)', () => {
+  const turnedProject = (): Project => {
+    const base = withFrame(createProject({ technique: 'peyote', beadId: cubeBeadId, size: { width: 30, height: 30, unit: 'mm' } }), { row: 0, column: 0, rows: 8, columns: 8 }, FRAME_ID)
+    const turned = withFrameSheet(base, { ...frameOf(base)!, quarterTurns: 1 }, { frame: FRAME_ID })
+    return onLayer(turned, FRAME_ID, (sheet) => paintCells(sheet, [{ row: 2, column: 2 }], RED))
+  }
+
+  it('selects the tapped bead\'s Piece, as on an upright one', () => {
+    const { gesture } = setup(turnedProject())
+    gesture.tapPiece(2, 2, FRAME_ID)
+    expect(gesture.selection.value).toMatchObject({ top: 2, left: 2, rows: 1, columns: 1, layer: FRAME_ID })
+    expect(gesture.refusals.value).toBe(0)
+  })
+
+  it('moves the Selection the way an arrow points: down the screen is along its own columns', () => {
+    const { gesture } = setup(turnedProject())
+    gesture.beginPress(2, 2, FRAME_ID)
+    gesture.extendPress(3, 3)
+    gesture.endPress()
+    gesture.moveSelectionBy(1, 0)
+    expect(gesture.selection.value).toMatchObject({ top: 2, left: 3 })
+  })
+})
