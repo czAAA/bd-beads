@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { SignInRefusal } from '../../domain/account'
+import type { SignInNotice } from '../../domain/account'
 import { en } from '../../i18n/en'
 import SignInPanel from './SignInPanel.vue'
 
@@ -9,7 +9,7 @@ beforeEach(() => {
   localStorage.setItem('openbeads:locale', 'en')
 })
 
-function panel(props: { refusal?: SignInRefusal; asks?: boolean; leaving?: boolean } = {}) {
+function panel(props: { refusal?: SignInNotice; asks?: boolean; leaving?: boolean } = {}) {
   const stop = vi.fn()
   const verify = vi.fn((_container: HTMLElement) => stop)
   const wrapper = mount(SignInPanel, { props: { asks: false, leaving: false, verify, ...props } })
@@ -53,8 +53,21 @@ describe('SignInPanel (ticket 0078)', () => {
     expect(button.text()).toBe(en.account.openingGoogle)
     expect(button.attributes('aria-disabled')).toBe('true')
     expect(button.find('svg').exists()).toBe(true)
+    // The loading beads of the Loading card stand beside the words (ticket 1230); at rest there are none.
+    expect(button.find('[data-testid="loading-beads"]').exists()).toBe(true)
+    expect(button.attributes('aria-busy')).toBe('true')
     await button.trigger('click')
     expect(wrapper.emitted('continue')).toBeUndefined()
+  })
+
+  it('tells a screen reader once that it is working: a status that says "Opening Google…" only while busy', async () => {
+    const { wrapper } = panel()
+    const said = wrapper.get('.sign-in__said')
+    expect(said.attributes('role')).toBe('status')
+    expect(said.text()).toBe('')
+    expect(wrapper.find('[data-testid="loading-beads"]').exists()).toBe(false)
+    await wrapper.setProps({ leaving: true })
+    expect(said.text()).toBe(en.account.openingGoogle)
   })
 
   it('starts Cloudflare’s check in its own element as it opens, and stops it as it closes', () => {
@@ -76,6 +89,8 @@ describe('SignInPanel (ticket 0078)', () => {
     ['cancelled', 'info', en.account.cancelled],
     ['failed', 'danger', en.account.failed],
     ['paused', 'warning', en.account.paused],
+    ['checkNotLoaded', 'danger', en.account.checkNotLoaded],
+    ['googleDidNotOpen', 'warning', en.account.googleDidNotOpen],
   ] as const)('says why the person is not signed in (%s) at the top, as an alert with no close, and keeps the button', (refusal, tone, text) => {
     const { wrapper } = panel({ refusal })
     const message = wrapper.get('[data-testid="sign-in-refusal"]')

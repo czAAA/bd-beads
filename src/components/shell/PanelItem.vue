@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
+import LoadingBeads from '../ui/LoadingBeads.vue'
+import { loadingDelayMs } from '../ui/loadingDelay'
 import AppTooltip from '../ui/AppTooltip.vue'
 import type { IconName } from '../ui/icons'
 import { PANEL_CONTEXT } from './panelContext'
@@ -31,12 +33,28 @@ const props = withDefaults(
     /** Leave the panel open (Import: its file picker belongs to the open panel). */
     stays?: boolean
     secondary?: boolean
+    /** Working on what the row was pressed for: after `loading-delay` the loading beads take the mark's place, so a
+     * quick answer never flashes (Loading card). */
+    busy?: boolean
   }>(),
-  { icon: undefined, value: undefined, danger: false, accent: false, accentIcon: false, sub: false, expanded: undefined, disabled: false, name: undefined, disabledBody: undefined, body: undefined, href: undefined, external: false, stays: false, secondary: false },
+  { icon: undefined, value: undefined, danger: false, accent: false, accentIcon: false, sub: false, expanded: undefined, disabled: false, name: undefined, disabledBody: undefined, body: undefined, href: undefined, external: false, stays: false, secondary: false, busy: false },
 )
 const emit = defineEmits<{ select: [] }>()
 // None outside a panel, as in the expanded sheet's rails (ticket 1260): nothing to close.
 const context = inject(PANEL_CONTEXT, undefined)
+/** The beads show once `busy` has lasted `loading-delay`. */
+const beads = ref(false)
+let beadsTimer: ReturnType<typeof setTimeout> | undefined
+watch(
+  () => props.busy,
+  (busy) => {
+    clearTimeout(beadsTimer)
+    beads.value = false
+    if (busy) beadsTimer = setTimeout(() => (beads.value = true), loadingDelayMs())
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => clearTimeout(beadsTimer))
 /** A fold row (ticket 1058): `expanded` given, true or false. */
 const folds = computed(() => props.expanded !== undefined)
 /** The design system draws one chevron-left: › (a subpanel, a folded row) is it turned, an unfolded row's is down. */
@@ -85,12 +103,14 @@ function onClick(event: Event) {
       :rel="external ? 'noopener' : undefined"
       :aria-disabled="disabled || undefined"
       :aria-expanded="expanded"
+      :aria-busy="busy || undefined"
       @click="onClick"
     >
       <AppIcon v-if="icon" :name="icon" :size="16" :class="{ 'panel-item__icon--accent': accentIcon }" />
       <span class="panel-item__label"><slot /></span>
       <span v-if="value" class="panel-item__value">{{ value }}</span>
-      <AppIcon v-if="mark" :name="mark" :size="14" class="panel-item__mark" :class="{ 'panel-item__mark--sub': turned }" />
+      <LoadingBeads v-if="beads" compact class="panel-item__mark" />
+      <AppIcon v-else-if="mark" :name="mark" :size="14" class="panel-item__mark" :class="{ 'panel-item__mark--sub': turned }" />
     </component>
   </component>
 </template>

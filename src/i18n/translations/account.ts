@@ -100,6 +100,10 @@ export interface AccountTranslations {
     cancelled: string
     failed: string
     paused: string
+    /** The Subpanel's top line when Cloudflare's script could not be loaded, and when the page did not leave for Google
+     * (ticket 1230). */
+    checkNotLoaded: string
+    googleDidNotOpen: string
     /** The toast when signing in can't be done for now, with {time} from `waitSeconds` or `waitMinutes` ({count}). */
     unavailable: string
     waitSeconds: string

@@ -45,6 +45,39 @@ describe('verify', () => {
     expect(api.remove).toHaveBeenCalledWith('widget-1')
   })
 
+  it('says a token is refused because the script never loaded, apart from a check that ran and failed (ticket 1230)', async () => {
+    vi.spyOn(document.head, 'append').mockImplementation((...nodes) => {
+      for (const node of nodes) (node as HTMLScriptElement).onerror?.(new Event('error'))
+    })
+    // The loader keeps the script it loaded in the first test: a module of its own meets the blocker.
+    vi.resetModules()
+    const fresh = await import('./turnstile')
+    const check = fresh.verify(document.createElement('div'))
+    await expect(check.token({ untimed: true })).rejects.toBeInstanceOf(fresh.CheckNotLoaded)
+  })
+
+  it('has no limit of its own on an untimed token, and 20 seconds on any other', async () => {
+    vi.useFakeTimers()
+    try {
+      const check = verify(document.createElement('div'))
+      await vi.waitFor(() => expect(api.render).toHaveBeenCalledTimes(1))
+      let untimed = 'waiting'
+      void check.token({ untimed: true }).then(
+        () => (untimed = 'given'),
+        () => (untimed = 'refused'),
+      )
+      const timed = check.token().then(
+        () => 'given',
+        () => 'refused',
+      )
+      await vi.advanceTimersByTimeAsync(20_000)
+      expect(await timed).toBe('refused')
+      expect(untimed).toBe('waiting')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('names no action for a form whose route checks none', async () => {
     verify(document.createElement('div'))
     await vi.waitFor(() => expect(api.render).toHaveBeenCalledTimes(1))

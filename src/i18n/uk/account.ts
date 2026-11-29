@@ -87,6 +87,8 @@ export const account: AccountTranslations = {
     cancelled: 'Ви не ввійшли: вхід скасовано на боці Google.',
     failed: 'Увійти не вдалося. Спробуйте ще раз.',
     paused: 'Нові акаунти поки не створюються. Спробуйте пізніше.',
+    checkNotLoaded: 'Перевірку для входу не вдалося завантажити. Можливо, її блокує блокувальник вмісту.',
+    googleDidNotOpen: 'Google не відкрився. Спробуйте ще раз.',
     unavailable: 'Вхід тимчасово недоступний. Спробуйте за {time}.',
     waitSeconds: '{count} с',
     waitMinutes: '{count} хв',

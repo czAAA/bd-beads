@@ -87,6 +87,8 @@ export const account: AccountTranslations = {
     cancelled: 'Вы не ўвайшлі: уваход скасаваны на баку Google.',
     failed: 'Увайсці не атрымалася. Паспрабуйце яшчэ раз.',
     paused: 'Новыя акаўнты пакуль не ствараюцца. Паспрабуйце пазней.',
+    checkNotLoaded: 'Праверку для ўваходу не ўдалося загрузіць. Магчыма, яе блакуе блакавальнік змесціва.',
+    googleDidNotOpen: 'Google не адкрыўся. Паспрабуйце яшчэ раз.',
     unavailable: 'Уваход часова недаступны. Паспрабуйце праз {time}.',
     waitSeconds: '{count} с',
     waitMinutes: '{count} хв',

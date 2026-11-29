@@ -87,6 +87,8 @@ export const account: AccountTranslations = {
     cancelled: '你没有登录：登录已在 Google 那边取消。',
     failed: '登录没有成功。请再试一次。',
     paused: '暂时不接受新账户。请稍后再试。',
+    checkNotLoaded: '登录验证无法加载。可能是内容拦截器拦住了它。',
+    googleDidNotOpen: 'Google 没有打开。请再试一次。',
     unavailable: '登录暂时不可用。请 {time}后再试。',
     waitSeconds: '{count} 秒',
     waitMinutes: '{count} 分钟',

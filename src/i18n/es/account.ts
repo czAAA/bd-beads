@@ -87,6 +87,8 @@ export const account: AccountTranslations = {
     cancelled: 'No has iniciado sesión: el inicio se canceló en Google.',
     failed: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
     paused: 'Las cuentas nuevas están en pausa. Inténtalo más tarde.',
+    checkNotLoaded: 'No se pudo cargar la comprobación de inicio de sesión. Puede que un bloqueador de contenido la esté bloqueando.',
+    googleDidNotOpen: 'Google no se abrió. Inténtalo de nuevo.',
     unavailable: 'El inicio de sesión no está disponible por ahora. Vuelve a intentarlo en {time}.',
     waitSeconds: '{count} s',
     waitMinutes: '{count} min',

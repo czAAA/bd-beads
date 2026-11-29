@@ -56,6 +56,8 @@ export interface AccountService {
   deleteAccount: () => Promise<AccountDeletion>
   /** What the address marks (how a sign-in ended, or the Homepage asking for Sign in), read once and taken off it. */
   takeReturn: () => AccountMark | undefined
+  /** Whether the tab is in view now. */
+  inView: () => boolean
   /** Calls `listener` each time the tab comes back into view; returns the way to stop. */
   onBackInView: (listener: () => void) => () => void
   /** A setting kept in step was changed on this device: on a signed-in one it waits to be sent, with the time of the
@@ -281,6 +283,11 @@ function takeReturn(): AccountMark | undefined {
   return back
 }
 
+/** Whether the tab is in view now. */
+function inView(): boolean {
+  return document.visibilityState === 'visible'
+}
+
 /** The tab shown again, or the page brought back whole by the browser's Back (from Google's page, say). */
 function onBackInView(listener: () => void): () => void {
   const onChange = () => {
@@ -311,6 +318,7 @@ export const browserAccount: AccountService = {
   signOut,
   deleteAccount,
   takeReturn,
+  inView,
   onBackInView,
   settingChanged,
   waitingSettings,

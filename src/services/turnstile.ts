@@ -15,10 +15,18 @@ interface TurnstileApi {
   remove: (widgetId: string) => void
 }
 
-/** Turnstile running in an open sheet or Subpanel: `token` hands out one token (each is good for one request);
- * `dispose` removes the widget when it closes. */
+/** Why a token was refused because Cloudflare's script never loaded (a content blocker, a private DNS, no route to
+ * Cloudflare), told apart from a check that ran and failed (ticket 1230). */
+export class CheckNotLoaded extends Error {
+  constructor() {
+    super('turnstile unavailable')
+  }
+}
+
+/** Turnstile running in an open sheet or Subpanel: `token` hands out one token (each is good for one request), giving up
+ * after 20 seconds unless it is `untimed` (the caller keeps its own clock); `dispose` removes the widget when it closes. */
 export interface Verification {
-  token: () => Promise<string>
+  token: (options?: { untimed?: boolean }) => Promise<string>
   dispose: () => void
 }
 
@@ -59,6 +67,8 @@ export function verify(container: HTMLElement, { action, onAsks }: VerifyOptions
   let api: TurnstileApi | undefined
   let ready: string | undefined
   let failed = false
+  /** The failure is the script's not loading, not a check that ran. */
+  let notLoaded = false
   let waiting: { resolve: (token: string) => void; reject: (error: Error) => void } | undefined
   let disposed = false
 
@@ -73,7 +83,7 @@ export function verify(container: HTMLElement, { action, onAsks }: VerifyOptions
     if (!waiting) return
     const { resolve, reject } = waiting
     if (ready !== undefined) resolve(take()!)
-    else if (failed) reject(new Error('turnstile failed'))
+    else if (failed) reject(notLoaded ? new CheckNotLoaded() : new Error('turnstile failed'))
     else return
     waiting = undefined
   }
@@ -94,6 +104,7 @@ export function verify(container: HTMLElement, { action, onAsks }: VerifyOptions
           },
           'error-callback': () => {
             failed = true
+            notLoaded = false
             answer()
           },
           'expired-callback': () => void take(),
@@ -103,17 +114,19 @@ export function verify(container: HTMLElement, { action, onAsks }: VerifyOptions
       },
       () => {
         failed = true
+        notLoaded = true
         answer()
       },
     )
   void start()
 
   return {
-    token: () => {
+    token: ({ untimed = false } = {}) => {
       if (ready !== undefined) return Promise.resolve(take()!)
       if (failed) {
         // Asked again after a failure: start the widget over (or load it again) and wait for its next answer.
         failed = false
+        notLoaded = false
         if (api && widgetId !== undefined) api.reset(widgetId)
         else void start()
       }
@@ -121,6 +134,7 @@ export function verify(container: HTMLElement, { action, onAsks }: VerifyOptions
         const entry = { resolve, reject }
         waiting = entry
         answer()
+        if (untimed) return
         setTimeout(() => {
           if (waiting !== entry) return
           waiting = undefined

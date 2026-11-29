@@ -87,6 +87,8 @@ export const account: AccountTranslations = {
     cancelled: 'Logowanie nie doszło do skutku: anulowano je w Google.',
     failed: 'Logowanie się nie udało. Spróbuj ponownie.',
     paused: 'Nowe konta są wstrzymane. Spróbuj później.',
+    checkNotLoaded: 'Nie udało się załadować sprawdzenia logowania. Może je blokować bloker treści.',
+    googleDidNotOpen: 'Google się nie otworzył. Spróbuj ponownie.',
     unavailable: 'Logowanie jest chwilowo niedostępne. Spróbuj za {time}.',
     waitSeconds: '{count} s',
     waitMinutes: '{count} min',

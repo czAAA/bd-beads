@@ -210,6 +210,108 @@ describe('useAccountFlow: Continue with Google', () => {
   })
 })
 
+describe('useAccountFlow: the waits of Continue with Google end (ticket 1230)', () => {
+  const container = {} as HTMLElement
+
+  /** A check that never gives a token, and the person asked something while it runs when `asks` is called. */
+  function stuckCheck() {
+    vi.useFakeTimers()
+    const made = setup()
+    let asks!: (asking: boolean) => void
+    made.account.verify = (_, onAsks) => {
+      asks = onAsks
+      return { token: () => new Promise<string>(() => undefined), dispose: () => undefined }
+    }
+    const close = made.flow.verifySignIn(container)
+    return { ...made, close, asks: (asking: boolean) => asks(asking) }
+  }
+
+  it('gives up 20 seconds after the press, whatever was asked before the press', async () => {
+    const { flow } = stuckCheck()
+    await vi.advanceTimersByTimeAsync(15_000)
+    const pressed = flow.onContinueWithGoogle()
+    await vi.advanceTimersByTimeAsync(19_999)
+    expect(flow.signInLeaving.value).toBe(true)
+    await vi.advanceTimersByTimeAsync(1)
+    await pressed
+    expect(flow.signInLeaving.value).toBe(false)
+    expect(flow.signInRefusal.value).toBe('failed')
+  })
+
+  it('does not count the time Cloudflare asks the person something', async () => {
+    const { flow, asks } = stuckCheck()
+    const pressed = flow.onContinueWithGoogle()
+    await vi.advanceTimersByTimeAsync(10_000)
+    asks(true)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(flow.signInLeaving.value).toBe(true)
+    asks(false)
+    await vi.advanceTimersByTimeAsync(9_999)
+    expect(flow.signInLeaving.value).toBe(true)
+    await vi.advanceTimersByTimeAsync(1)
+    await pressed
+    expect(flow.signInRefusal.value).toBe('failed')
+  })
+
+  it('answers a script that never loaded at once with its own line, and tries to load it again after each press', async () => {
+    const { account, flow, showToast } = setup({ scriptBlocked: true })
+    flow.verifySignIn(container)
+    await settled()
+    await flow.onContinueWithGoogle()
+    expect(flow.signInRefusal.value).toBe('checkNotLoaded')
+    expect(flow.signInLeaving.value).toBe(false)
+    expect(account.state.started).toEqual([])
+    expect(showToast).not.toHaveBeenCalled()
+    // The load asked again after that press failed too, which this press hears; the one asked after it succeeds.
+    account.state.scriptBlocked = false
+    await flow.onContinueWithGoogle()
+    expect(flow.signInRefusal.value).toBe('checkNotLoaded')
+    await flow.onContinueWithGoogle()
+    expect(flow.signInRefusal.value).toBeUndefined()
+    expect(account.state.started).toEqual(['memory-token'])
+  })
+
+  it('works again, says Google did not open and asks a new token when the page is still here and in view 10 seconds after leaving', async () => {
+    vi.useFakeTimers()
+    const { account, flow } = setup()
+    flow.verifySignIn(container)
+    await flow.onContinueWithGoogle()
+    expect(flow.signInLeaving.value).toBe(true)
+    await vi.advanceTimersByTimeAsync(9_999)
+    expect(flow.signInLeaving.value).toBe(true)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(flow.signInLeaving.value).toBe(false)
+    expect(flow.signInRefusal.value).toBe('googleDidNotOpen')
+    account.state.token = 'next'
+    await flow.onContinueWithGoogle()
+    expect(account.state.started).toEqual(['memory-token', 'memory-token'])
+  })
+
+  it('does not count a tab out of view: the button stays busy until the tab is back', async () => {
+    vi.useFakeTimers()
+    const { account, flow } = setup()
+    flow.verifySignIn(container)
+    await flow.onContinueWithGoogle()
+    account.state.hidden = true
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(flow.signInLeaving.value).toBe(true)
+    expect(flow.signInRefusal.value).toBeUndefined()
+    account.state.hidden = false
+    account.comeBackInView()
+    expect(flow.signInLeaving.value).toBe(false)
+  })
+
+  it('cancels every wait when the Subpanel closes: Back stops the try', async () => {
+    const { flow, close } = stuckCheck()
+    const pressed = flow.onContinueWithGoogle()
+    close()
+    await pressed
+    expect(flow.signInLeaving.value).toBe(false)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(flow.signInRefusal.value).toBeUndefined()
+  })
+})
+
 describe('useAccountFlow: Sign out', () => {
   it('ends the session and is a Guest’s device at once', async () => {
     const { account, flow } = setup({ remembered: ann, session: ann })

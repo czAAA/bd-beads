@@ -1,6 +1,7 @@
 import type { Account, AccountMark } from '../domain/account'
 import { changedSince, KEPT_SETTING_NAMES, type AccountSettings, type KeptSettings } from '../domain/keptSettings'
 import type { AccountService, SignInUnavailable } from './account'
+import { CheckNotLoaded } from './turnstile'
 
 /** What the twin's device and backend start as, and what a test changes later through `state`. */
 export interface MemoryAccountState {
@@ -14,6 +15,10 @@ export interface MemoryAccountState {
   returned?: AccountMark
   /** The Turnstile token handed out; none is a check that fails. */
   token?: string
+  /** Whether the tab is in view; a test puts it out of view to see the time it is away not counted. */
+  hidden?: boolean
+  /** Cloudflare's script could not be loaded (a content blocker): the check fails as that, ticket 1230. */
+  scriptBlocked?: boolean
   /** The tokens sign-ins were started with: in a browser the page would have left for Google. */
   started: string[]
   /** The settings the session's account holds on the backend (ticket 1086); `off` is their switch switched off. */
@@ -65,7 +70,10 @@ export function memoryAccount(
     },
     canSignIn: async () => (state.backend === 'up' ? { ok: true } : state.backend),
     verify: () => ({
-      token: () => (state.token === undefined ? Promise.reject(new Error('turnstile failed')) : Promise.resolve(state.token)),
+      token: () => {
+        if (state.scriptBlocked) return Promise.reject(new CheckNotLoaded())
+        return state.token === undefined ? Promise.reject(new Error('turnstile failed')) : Promise.resolve(state.token)
+      },
       dispose: () => undefined,
     }),
     startSignIn: async (token) => {
@@ -93,6 +101,7 @@ export function memoryAccount(
       state.returned = undefined
       return back
     },
+    inView: () => !state.hidden,
     onBackInView: (listener) => {
       listeners.add(listener)
       return () => void listeners.delete(listener)
