@@ -448,9 +448,9 @@ export function createHand(deps: HandDeps) {
     await settle()
   }
 
-  /** Opens the Radial toolbox on a bead, as a beader does (RadialToolbox card, Opening; ticket 1114): by a hold with a
-   * finger or the Pencil, its hairline drawn round the ghost first, or by a right click, at once. Applied at once no
-   * ring is shown: the row picks through the handlers its items reach. */
+  /** Opens the Radial toolbox on a bead, as a beader does (RadialToolbox card, Opening; ticket 1114): by a still hold
+   * with a finger or the Pencil, its hairline drawn round the ghost until the lift (ticket 1268), or by a right click,
+   * at once. Applied at once no ring is shown: the row picks through the handlers its items reach. */
   async function openToolbox(position: GridPosition, by: 'hold' | 'click'): Promise<void> {
     if (instant) return alive()
     const ring = deps.canvas.radialToolbox
@@ -464,19 +464,6 @@ export function createHand(deps: HandDeps) {
       ring.hold()
     }
     ring.openAt(at, namedAs(position)(position))
-    await settle()
-  }
-
-  /** Picks an item of the open Radial toolbox as a hold's slide does (ticket 1077): the ghost slides onto it, it wears
-   * the pressed look and its name shows for `ms`, and the lift picks it. */
-  async function slideTo(target: Target, ms: number): Promise<void> {
-    const item = await find(target)
-    await steady(item)
-    const at = middleOf(item)
-    await moveTo(at)
-    deps.canvas.radialToolbox.slide(at)
-    await wait(ms)
-    deps.canvas.radialToolbox.slideLift(at)
     await settle()
   }
 
@@ -496,7 +483,7 @@ export function createHand(deps: HandDeps) {
     ghost.shown = false
   }
 
-  return { instant, wait, frame, find, moveTo, middleOf, press, pressWith, scroll, hover, beadAt, stroke, lay, drag, dragFrame, openToolbox, slideTo, closeToolbox, hide, canvas: deps.canvas, root }
+  return { instant, wait, frame, find, moveTo, middleOf, press, pressWith, scroll, hover, beadAt, stroke, lay, drag, dragFrame, openToolbox, closeToolbox, hide, canvas: deps.canvas, root }
 }
 
 /** The ghost's hand in a run of the tour. */

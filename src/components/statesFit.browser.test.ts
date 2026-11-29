@@ -1,7 +1,6 @@
 import { computed, defineComponent, h, onMounted, ref, type Component } from 'vue'
 import { describeFits, type FitCase } from '../testUtils/browserFit'
 import ColorPopover from './tools/ColorPopover.vue'
-import RadialToolbox from './tools/RadialToolbox.vue'
 import { MIRROR_OFF, type MirrorSetting } from '../domain/mirror'
 import ToastRegion from './ui/ToastRegion.vue'
 import AppMessage from './ui/AppMessage.vue'
@@ -42,6 +41,7 @@ import { provideMoveSection, providePalette, provideRemoveAddedColor, provideRem
 import { starterById } from '../domain/starters'
 import type { ColorCatalog } from '../domain/colorCatalog'
 import { withLayers } from '../testUtils/layerFields'
+import { NamedRing } from '../testUtils/namedRing'
 
 // The states of the app a person reaches by acting, not by loading: the colour popover, toasts and the save-failed
 // notice, the notes, panels expanded, the Convert image wizard, the empty library (ticket 552).
@@ -259,8 +259,11 @@ const schemaTagsHost = defineComponent({
 const openSchemaTag = (root: HTMLElement) => root.querySelector<HTMLElement>('[aria-label^="Butterfly"]')?.click()
 
 const CASES: FitCase[] = [
-  // The ring with the name of the item under a held pointer over it, its longest: Pick color from Canvas and a hex.
-  ['RadialToolbox', RadialToolbox, { open: true, center: { x: 160, y: 300 }, activeTool: 'paint', canUndo: true, canRedo: false, recents: ['#1f77b4'], held: 'pick-color' }],
+  // The ring with the name of the item under a mouse over it, its longest: Pick color from Canvas.
+  ['RadialToolbox', NamedRing, { open: true, center: { x: 160, y: 300 }, activeTool: 'paint', canUndo: true, canRedo: false, recents: ['#1f77b4'] }, (root: HTMLElement) => {
+    // Without its name the ring has no text to measure.
+    if (!root.querySelector('[data-testid="radial-name"]')) throw new Error('the ring shows no name')
+  }],
   ['ColorPopover', ColorPopoverHost as Component, {}],
   ['ColorPopover (sections, Edit palette)', ColorPopoverSectionsHost as Component, {}, (root: HTMLElement) => press(root, 'color-popover-edit')],
   ['ColorPopover (Add another color, Bead colors)', ColorPopoverSectionsHost as Component, {}, (root: HTMLElement) => press(root, 'add-color-button')],

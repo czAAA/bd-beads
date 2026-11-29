@@ -643,7 +643,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** Pick color from canvas (ticket 398): the next press on a bead takes its color, on an empty cell the shown reference
    * image's as the nearest bead color (ticket 1119); a tool choice or Escape ends it. The Palette's button and the
    * Radial toolbox arm it through one handler (ticket 1089). */
-  const { pickColorAt } = usePickColor({ picking: pickingColor, currentProject, onSelectCustomColor, picture: shownPicture, decodePixels: services.decodeImage, beadColors })
+  const { pressPick, liftPick, dropPick } = usePickColor({ picking: pickingColor, currentProject, onSelectCustomColor, picture: shownPicture, decodePixels: services.decodeImage, beadColors })
   const toggleColorPick = () => {
     pickingColor.value = !pickingColor.value
   }
@@ -693,6 +693,11 @@ function wireAppShell(services: Services, options: ShellOptions) {
     showToast,
     messages,
   })
+  /** Drops what a press started that waits for its lift or can be taken back: the stroke, a Fill, a colour pick. */
+  const dropPress = () => {
+    dropPick()
+    cancelStroke()
+  }
 
   /** The open Project for what only summarises it, Beads needed and the accessible name: it waits for a stroke's end
    * to follow it (tickets 0674, 0680). */
@@ -717,7 +722,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     pinch: pinchStep,
     // The pinch ends the hold the first finger was timing too (ticket 1065).
     cancelStroke: () => {
-      cancelStroke()
+      dropPress()
       radialToolbox.endHold()
     },
     endTwist,
@@ -756,7 +761,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     paintStrokeCells,
     mirror: () => mirror.setting.value,
     pasteAt: pasteAtCell,
-    pickColorAt,
+    pickColorAt: pressPick,
     // Open in another tab (ticket 0937): the Canvas is read-only, and a press asks again whether to work here.
     readOnly: () => openElsewhere.value,
     onReadOnlyPress: () => {
@@ -1183,8 +1188,14 @@ function wireAppShell(services: Services, options: ShellOptions) {
       t,
       saveFailed,
       announcement,
-      endStroke,
-      endCancelledStroke,
+      endStroke: () => {
+        liftPick()
+        endStroke()
+      },
+      endCancelledStroke: () => {
+        dropPick()
+        endCancelledStroke()
+      },
       onSaveProjectFile: exportFlow.onSave,
       /** The notice of a Project that didn't open last time (ticket 0716), with its Remove and Export. */
       missedProject,
@@ -1299,7 +1310,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       /** A hold that opened the ring drops what its press started (ticket 1065), as a pinch drops its first finger's, and
        * the move of an area held by its inside (ticket 1084). */
       onDropPress: () => {
-        cancelStroke()
+        dropPress()
         dropAdjust()
         mirror.dropArea()
       },

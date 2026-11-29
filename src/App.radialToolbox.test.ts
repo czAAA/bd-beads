@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { CANVAS_HOLD_MS } from './domain/hold'
 import { mountWithProject } from './testUtils/seedProject'
 import { FRAME_ID } from './testUtils/frameId'
-import { beadColor, beadPoint, holdBead, hoverBead, outlinedBead, pressBead, rightClickBead } from './testUtils/beads'
+import { beadColor, beadPoint, holdBead, hoverBead, outlinedBead, pressBead, rightClickBead, sendStamped } from './testUtils/beads'
 import { pickTool, pressBar, toolState } from './testUtils/pill'
 import { loadProjects } from './services/libraryStore'
 import { coversOf } from './domain/sheets'
@@ -154,6 +154,8 @@ describe('the Radial toolbox', () => {
     expect(beadColor(wrapper, 40)).toBeNull()
     expect(ring(wrapper).get('[data-testid="radial-undo"]').attributes('aria-disabled')).toBe('true')
 
+    // A tap: its press releases the click the hold's lift was waiting to eat.
+    await ring(wrapper).get('[data-testid="radial-recent-1"]').trigger('pointerdown')
     await ring(wrapper).get('[data-testid="radial-recent-1"]').trigger('click')
     await flushPromises()
     expect(ring(wrapper).isVisible()).toBe(false)
@@ -161,6 +163,19 @@ describe('the Radial toolbox', () => {
     await pressBead(wrapper, 5)
     await wrapper.get('[data-testid="project-surface"]').trigger('pointerup')
     expect(beadColor(wrapper, 5)).toBe('#1d3557')
+    wrapper.unmount()
+  })
+
+  it('a still hold while Pick color from Canvas waits takes nothing, and the next tap takes the colour at its lift (ticket 1268)', async () => {
+    const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
+    const picking = () => wrapper.findComponent(ProjectSurface).props('tools')?.picking
+    await rightClickBead(wrapper, 40)
+    await ring(wrapper).get('[data-testid="radial-pick-color"]').trigger('click')
+
+    await holdBead(wrapper, 40)
+    await flushPromises()
+    expect(ring(wrapper).isVisible()).toBe(true)
+    expect(picking()).toBe(true)
     wrapper.unmount()
   })
 
@@ -174,16 +189,10 @@ describe('the Radial toolbox', () => {
     const middle = beadPoint(wrapper, at)
     const half = (beadPoint(wrapper, { ...at, column: at.column + 1 }).clientX - middle.clientX) / 2
     const finger = { clientY: middle.clientY, pointerType: 'touch', isPrimary: true }
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    try {
-      await surface.trigger('pointerdown', { ...finger, clientX: middle.clientX, button: 0, buttons: 1 })
-      await surface.trigger('pointermove', { ...finger, clientX: middle.clientX + half + 1, buttons: 1 })
-      stepped()
-      vi.advanceTimersByTime(CANVAS_HOLD_MS)
-    } finally {
-      vi.useRealTimers()
-    }
-    await surface.trigger('pointerup', { ...finger, clientX: middle.clientX + half + 1 })
+    await sendStamped(wrapper, 'pointerdown', 0, { ...finger, clientX: middle.clientX, button: 0, buttons: 1 })
+    await surface.trigger('pointermove', { ...finger, clientX: middle.clientX + half + 1, buttons: 1 })
+    stepped()
+    await sendStamped(wrapper, 'pointerup', CANVAS_HOLD_MS, { ...finger, clientX: middle.clientX + half + 1, button: 0 })
     await flushPromises()
   }
 
@@ -225,22 +234,6 @@ describe('the Radial toolbox', () => {
     await wobblyHold(wrapper, top, () => expect(drawn()).not.toEqual(area))
     expect(ring(wrapper).isVisible()).toBe(true)
     expect(drawn()).toEqual(area)
-    wrapper.unmount()
-  })
-
-  it('a hold, a slide and a lift on a recent colour choose it in one gesture, and no bead is placed (ticket 1077)', async () => {
-    localStorage.setItem('openbeads:recent-colors', '#1d3557,#f1c453')
-    const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-
-    // Up and a little to the right of the ring's centre, well past the ring: the second recent colour's slice.
-    await holdBead(wrapper, 40, { x: 60, y: -200 })
-    await flushPromises()
-    expect(ring(wrapper).isVisible()).toBe(false)
-    expect(beadColor(wrapper, 40)).toBeNull()
-
-    await pressBead(wrapper, 5)
-    await wrapper.get('[data-testid="project-surface"]').trigger('pointerup')
-    expect(beadColor(wrapper, 5)).toBe('#f1c453')
     wrapper.unmount()
   })
 })

@@ -23,11 +23,21 @@ const framed: Project = withLayers(base, {
 
 function setup(picking = false, project: Project | null = framed) {
   const deps = { picking: ref(picking), currentProject: () => project, onSelectCustomColor: vi.fn() }
-  return { deps, ...usePickColor(deps) }
+  return { deps, ...withPress(usePickColor(deps)) }
+}
+
+/** The pick with `pickColorAt`: an armed press and its lift; whether the press was consumed. */
+function withPress(pick: ReturnType<typeof usePickColor>) {
+  function pickColorAt(...at: Parameters<typeof pick.pressPick>): boolean {
+    const consumed = pick.pressPick(...at)
+    pick.liftPick()
+    return consumed
+  }
+  return { ...pick, pickColorAt }
 }
 
 describe('usePickColor', () => {
-  describe('pickColorAt (the armed press)', () => {
+  describe('the armed press', () => {
     it('lets a press through while nothing is armed', () => {
       const { deps, pickColorAt } = setup()
       expect(pickColorAt(2, 2)).toBe(false)
@@ -65,6 +75,27 @@ describe('usePickColor', () => {
     })
   })
 
+  describe('at the lift (ticket 1268)', () => {
+    it('takes nothing while the press is down, and the pressed colour at its lift', () => {
+      const { deps, pressPick, liftPick } = setup(true)
+      expect(pressPick(2, 2)).toBe(true)
+      expect(deps.onSelectCustomColor).not.toHaveBeenCalled()
+      expect(deps.picking.value).toBe(true)
+      liftPick()
+      liftPick()
+      expect(deps.onSelectCustomColor).toHaveBeenCalledExactlyOnceWith(GREEN)
+    })
+
+    it('takes nothing from a press that was dropped, and keeps the pick armed', () => {
+      const { deps, pressPick, liftPick, dropPick } = setup(true)
+      pressPick(2, 2)
+      dropPick()
+      liftPick()
+      expect(deps.onSelectCustomColor).not.toHaveBeenCalled()
+      expect(deps.picking.value).toBe(true)
+    })
+  })
+
   describe('from the reference image (ticket 1119)', () => {
     const catalog: ColorCatalog = {
       id: 'test',
@@ -86,7 +117,7 @@ describe('usePickColor', () => {
       const loaded = shallowRef<ColorCatalog>()
       const load = vi.fn(async () => void (loaded.value = catalogOf ?? undefined))
       const deps = { picking: ref(picking), currentProject: () => framed, onSelectCustomColor: vi.fn(), picture: () => picture ?? undefined, decodePixels, beadColors: { load, catalog: loaded, bead: shallowRef(cube) } }
-      return { deps, decodePixels, load, ...usePickColor(deps) }
+      return { deps, decodePixels, load, ...withPress(usePickColor(deps)) }
     }
     const settled = () => new Promise((resolve) => setTimeout(resolve))
 

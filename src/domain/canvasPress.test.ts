@@ -55,22 +55,24 @@ function down(pointerType: string, inputMode?: 'pen' | 'mouse'): CanvasPressStep
 }
 
 const PEN_DOWN = down('pen', 'pen')
-const HELD: CanvasPressStep = { type: 'time', held: CANVAS_HOLD_MS }
+/** The lift of a press that stayed still for this many ms. */
+const lift = (held: number, moved = 0): CanvasPressStep => ({ type: 'lift', held, moved })
+const STILL = lift(CANVAS_HOLD_MS)
 
-describe('pressBecomes (spec 1072, the drawing pointer\'s hold, ticket 1065)', () => {
+describe('pressBecomes (spec 1072, the drawing pointer\'s press, tickets 1065, 1268)', () => {
   it('times a hold for the pointer that draws: the pen in Pen mode, the finger in Mouse mode', () => {
     expect(after(down('pen', 'pen'))).toBe('held')
     expect(after(down('touch', 'mouse'))).toBe('held')
   })
 
   it('never times the pointer that moves the Canvas: a finger in Pen mode (a resting palm), the pen in Mouse mode', () => {
-    expect(after(down('touch', 'pen'), HELD)).toBeUndefined()
-    expect(after(down('pen', 'mouse'), HELD)).toBeUndefined()
+    expect(after(down('touch', 'pen'), STILL)).toBeUndefined()
+    expect(after(down('pen', 'mouse'), STILL)).toBeUndefined()
   })
 
   it('never times a mouse\'s left button, in either mode', () => {
-    expect(after(down('mouse', 'mouse'), HELD)).toBeUndefined()
-    expect(after(down('mouse', 'pen'), HELD)).toBeUndefined()
+    expect(after(down('mouse', 'mouse'), STILL)).toBeUndefined()
+    expect(after(down('mouse', 'pen'), STILL)).toBeUndefined()
   })
 
   it('times a finger and a pen alike where no input mode is set', () => {
@@ -82,83 +84,36 @@ describe('pressBecomes (spec 1072, the drawing pointer\'s hold, ticket 1065)', (
     expect(after({ type: 'down', button: 1, pointerType: 'pen', inputMode: 'pen' })).toBeUndefined()
   })
 
-  it('opens the ring and slides once the press has been still for the hold\'s length', () => {
-    expect(after(PEN_DOWN, { type: 'time', held: CANVAS_HOLD_MS - 1 })).toBe('held')
-    expect(after(PEN_DOWN, HELD)).toBe('sliding')
-    expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX - 0.5 }, HELD)).toBe('sliding')
+  it('opens the ring when it lifts still at the hold\'s length or after', () => {
+    expect(after(PEN_DOWN, STILL)).toBe('ring')
+    expect(after(PEN_DOWN, lift(CANVAS_HOLD_MS * 20))).toBe('ring')
+    expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX - 0.5 }, lift(CANVAS_HOLD_MS, DRAG_SLOP_PX - 0.5))).toBe('ring')
   })
 
-  it('is a stroke as today once the pointer has moved the drag slop: the hold is off for good', () => {
+  it('is the tool\'s tap when it lifts still before that', () => {
+    expect(after(PEN_DOWN, lift(CANVAS_HOLD_MS - 1))).toBe('nothing')
+  })
+
+  it('is the tool\'s drag once the pointer has moved the drag slop, before the hold\'s length or after, for good', () => {
     expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX })).toBe('stroke')
-    expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX }, { type: 'move', moved: 0 }, HELD)).toBe('stroke')
+    expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX }, { type: 'move', moved: 0 })).toBe('stroke')
+    expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX }, STILL)).toBe('nothing')
   })
 
-  it('is a stroke when a move made inside the hold is heard late: its own time decides, not its arrival (ticket 1267)', () => {
-    // Heard after the timer ran, but before the frame that says the hold is up.
-    expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX, at: CANVAS_HOLD_MS - 20 }, { type: 'time', held: CANVAS_HOLD_MS + 200 })).toBe('stroke')
-    expect(after(PEN_DOWN, { type: 'move', moved: DRAG_SLOP_PX, at: CANVAS_HOLD_MS })).toBe('stroke')
+  it('is the tool\'s when it lifts the drag slop away, no move heard on the way', () => {
+    expect(after(PEN_DOWN, lift(CANVAS_HOLD_MS, DRAG_SLOP_PX))).toBe('nothing')
   })
 
-  it('is a stroke by a move merged into a later one, wherever the later one is (ticket 1267)', () => {
-    const merged: CanvasPressStep = { type: 'move', moved: DRAG_SLOP_PX, at: 300 }
-    expect(after(PEN_DOWN, merged, { type: 'move', moved: 1, at: CANVAS_HOLD_MS + 100 }, HELD)).toBe('stroke')
+  it('is the tool\'s when a second finger lands (a pinch)', () => {
+    expect(after(down('touch', 'mouse'), { type: 'finger' })).toBe('stroke')
+    expect(after(down('touch', 'mouse'), { type: 'finger' }, STILL)).toBe('nothing')
   })
 
-  it('slides once a move made after the hold was up is heard with the pointer still until then (ticket 1267)', () => {
-    expect(after(PEN_DOWN, { type: 'move', moved: 3, at: 300 }, { type: 'move', moved: 40, at: CANVAS_HOLD_MS + 1 })).toBe('sliding')
-  })
-
-  it('is a stroke as today when a second finger lands (a pinch): the hold is off', () => {
-    expect(after(down('touch', 'mouse'), { type: 'finger' }, HELD)).toBe('stroke')
-  })
-
-  it('is a tap as today when it lifts before the hold is up: nothing opens', () => {
+  it('opens nothing when it is cancelled', () => {
     expect(after(PEN_DOWN, { type: 'lift' })).toBe('nothing')
-    expect(after(PEN_DOWN, { type: 'lift' }, HELD)).toBe('nothing')
   })
 
-  it('keeps sliding when a second finger lands after the ring opened', () => {
-    expect(after(PEN_DOWN, HELD, { type: 'finger' })).toBe('sliding')
-  })
-
-  it('leaves the right button\'s press alone: time never opens its ring', () => {
-    expect(after(RIGHT_DOWN, HELD)).toBe('waits')
-    expect(after(RIGHT_DOWN, { type: 'move', moved: 20, at: CANVAS_HOLD_MS * 3 })).toBe('pan')
-  })
-})
-
-describe('pressBecomes (spec 1072, sliding, ticket 1077)', () => {
-  const ARMED: CanvasPressStep[] = [PEN_DOWN, HELD, { type: 'move', moved: DRAG_SLOP_PX }]
-
-  it('is armed once the pointer has moved the drag slop since the ring opened, and not before', () => {
-    expect(after(PEN_DOWN, HELD, { type: 'move', moved: DRAG_SLOP_PX - 0.5 })).toBe('sliding')
-    expect(after(...ARMED)).toBe('armed')
-  })
-
-  it('stays armed when the pointer comes back to where the ring opened, and when a second finger lands', () => {
-    expect(after(...ARMED, { type: 'move', moved: 0 })).toBe('armed')
-    expect(after(...ARMED, { type: 'finger' })).toBe('armed')
-  })
-
-  it('lifted not armed, the ring stays open: nothing is picked, whatever the pointer is over', () => {
-    expect(after(PEN_DOWN, HELD, { type: 'lift' })).toBe('nothing')
-    expect(after(PEN_DOWN, HELD, { type: 'lift', over: 'on' })).toBe('nothing')
-    expect(after(PEN_DOWN, HELD, { type: 'lift', over: 'hole' })).toBe('nothing')
-  })
-
-  it('lifted armed on an item that is on, it picks it', () => {
-    expect(after(...ARMED, { type: 'lift', over: 'on' })).toBe('pick')
-  })
-
-  it('lifted armed on an item that is off, the ring stays open', () => {
-    expect(after(...ARMED, { type: 'lift', over: 'off' })).toBe('nothing')
-  })
-
-  it('lifted armed in the hole, the ring closes with nothing picked', () => {
-    expect(after(...ARMED, { type: 'lift', over: 'hole' })).toBe('close')
-  })
-
-  it('an armed press that ends away from the ring (cancelled) leaves it as it is', () => {
-    expect(after(...ARMED, { type: 'lift' })).toBe('nothing')
+  it('opens the ring once: a second lift is nothing', () => {
+    expect(after(PEN_DOWN, STILL, STILL)).toBe('nothing')
   })
 })

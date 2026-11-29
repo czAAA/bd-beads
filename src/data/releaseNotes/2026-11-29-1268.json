@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "changed",
+  "line": {
+    "en": "The tools at the pointer now open when you lift a still hold, so resting before a drag keeps the drag; pick a tool with a tap",
+    "ru": "Инструменты у указателя теперь открываются, когда вы отпускаете неподвижное удержание, поэтому пауза перед движением его не прерывает; выбирайте нажатием",
+    "uk": "Інструменти біля вказівника тепер відкриваються, коли ви відпускаєте нерухоме утримання, тож пауза перед рухом його не перериває; вибирайте дотиком",
+    "be": "Інструменты каля паказальніка цяпер адкрываюцца, калі вы адпускаеце нерухомае ўтрыманне, таму паўза перад рухам яго не перарывае; выбірайце націскам",
+    "zh": "现在原地按住后抬起才打开指针旁的工具，停顿后再拖动仍是拖动；点按即可选择工具",
+    "es": "Las herramientas junto al puntero se abren ahora al levantar una pulsación quieta, así que parar antes de arrastrar no corta el arrastre; elige con un toque",
+    "pl": "Narzędzia przy wskaźniku otwierają się teraz po oderwaniu nieruchomego przytrzymania, więc pauza przed przeciągnięciem go nie przerywa; wybieraj dotknięciem"
+  }
+}

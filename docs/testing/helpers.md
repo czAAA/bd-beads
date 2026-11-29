@@ -13,7 +13,8 @@ Part of the testing docs; the rules every test follows are in [`docs/testing.md`
 - `marginSheetHost.ts`: `marginSheetHost(zoom)`, the margin sheet round a 30-column Frame at a zoom, for browser tests (the fit cases, a picker opening in its title block; ticket 0681).
 - `RowProgressHost.vue`: Row progress's strip stepping down its forms to the width it is given, as the sheet and the Homepage cuff lay it, for the text fit cases (ticket 1223).
 - `RowListHost.vue`: the Row progress counter's list open on its button alone, for the text fit cases (ticket 1223).
-- `beads.ts`: press, hover and read beads on a mounted surface (`pressBead`, `rightClickBead`, `holdBead` (with a slide and a lift on the Radial toolbox), `hoverBead`, `beadColor`, `beadColors`, `rowProgressView`, `rulerNumbers`, …).
+- `beads.ts`: press, hover and read beads on a mounted surface (`pressBead`, `rightClickBead`, `holdBead` (a still press lifted after the hold, which opens the Radial toolbox), `sendStamped`, `hoverBead`, `beadColor`, `beadColors`, `rowProgressView`, `rulerNumbers`, …).
+- `namedRing.ts`: the Radial toolbox with a mouse on its longest-named item (`NamedRing`), for a browser test that measures the name.
 - `fakeCanvas.ts`, `recordingContext.ts`: jsdom has no canvas; these stand in for it. Node and jsdom have no `Path2D` either: `src/unitSetup.ts` (a setup file of the `unit` and `page` projects) gives every test an empty one, and `recordingContext` replaces it with one that writes its `roundRect` and `addPath` calls down with the context's.
 - `countingBeads.ts`: a set of beads behind a counter of the rows and beads read, so a test counts the work an edit does instead of timing it (ticket 0674).
 - `hugeProject.ts`: `storedHugeProject` builds a Project over the size gate straight in its stored form, so no test holds millions of beads, and `storeLibrary` stores it with ordinary Projects as a reload would find them (ticket 0716).

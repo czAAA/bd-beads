@@ -1,5 +1,5 @@
 import { frameIdIn } from './frameId'
-import { vi } from 'vitest'
+import { nextTick } from 'vue'
 import { CANVAS_HOLD_MS } from '../domain/hold'
 import { beadColorAt } from '../domain/layerBeads'
 import { projectDimensions } from '../domain/projectExtent'
@@ -92,26 +92,20 @@ export async function rightClickBead(wrapper: Anywhere, at: BeadAt): Promise<voi
   await surfaceRoot(wrapper).trigger('pointerup', { ...point, button: 2, buttons: 0, isPrimary: true })
 }
 
+/** Sends the surface a pointer event stamped `at` ms by the event's own time, which decides a hold (ticket 1268). */
+export async function sendStamped(wrapper: Anywhere, type: string, at: number, init: PointerEventInit): Promise<void> {
+  const event = new PointerEvent(type, { bubbles: true, cancelable: true, ...init })
+  Object.defineProperty(event, 'timeStamp', { value: 1000 + at })
+  surfaceRoot(wrapper).element.dispatchEvent(event)
+  await nextTick()
+}
+
 /** Holds a finger still on a bead for the hold's length and lifts it, which opens the Radial toolbox there in Mouse
- * mode (ticket 1065); the clock is faked for the wait. With `slide`, the finger first slides that far from the ring's
- * centre (px, x right, y down) and lifts there, which picks the item in that direction (ticket 1077). */
-export async function holdBead(wrapper: Anywhere, at: BeadAt, slide?: { x: number; y: number }): Promise<void> {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  try {
-    await pressBead(wrapper, at, { pointerType: 'touch' })
-    vi.advanceTimersByTime(CANVAS_HOLD_MS)
-  } finally {
-    vi.useRealTimers()
-  }
-  let lift = beadPoint(wrapper, at)
-  if (slide) {
-    await wrapper.vm.$nextTick()
-    const ring = document.querySelector<HTMLElement>('[data-testid="radial-toolbox"]')
-    if (!ring) throw new Error('No Radial toolbox to slide on: mount with attachTo: document.body')
-    lift = { clientX: parseFloat(ring.style.left) + slide.x, clientY: parseFloat(ring.style.top) + slide.y }
-    await surfaceRoot(wrapper).trigger('pointermove', { ...lift, buttons: 1, pointerType: 'touch', isPrimary: true })
-  }
-  await surfaceRoot(wrapper).trigger('pointerup', { ...lift, pointerType: 'touch', isPrimary: true })
+ * mode (tickets 1065, 1268). */
+export async function holdBead(wrapper: Anywhere, at: BeadAt): Promise<void> {
+  const finger = { ...beadPoint(wrapper, at), button: 0, pointerType: 'touch', isPrimary: true }
+  await sendStamped(wrapper, 'pointerdown', 0, { ...finger, buttons: 1 })
+  await sendStamped(wrapper, 'pointerup', CANVAS_HOLD_MS, finger)
 }
 
 /** Moves the pointer onto a bead, with a button held to continue a stroke (`{ buttons: 1 }`) or none for a plain

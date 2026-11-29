@@ -36,11 +36,11 @@ The motion tokens are CSS custom properties in `components/bundle.css`: the desi
 
 ## Radial toolbox
 
-The RadialToolbox card has the whole design; this is how it answers and moves. The ring, by a right click (ticket 1064) and by a hold (ticket 1065), and the slide (ticket 1077) are in the app.
+The RadialToolbox card has the whole design; this is how it answers and moves. The ring opens by a right click (ticket 1064) and by a still hold's lift (tickets 1065, 1268); a click or a tap picks.
 
-- **A hold on the Canvas** with the pointer that draws opens the ring after `--hold-duration` (450ms), a little shorter than the long-press that shows a control's Tooltip (500ms). Past the bead the press paints at contact it shows nothing for `--hold-quiet` (300ms), so a tap never shows anything; then a hairline in `ink` is drawn once round the pressed point over the last 150ms and closes as the hold ends. A move of 8px before then is a stroke, and the hold is off.
+- **A hold on the Canvas** with the pointer that draws opens the ring at its lift, if it never moved 8px and lasted `--hold-duration` (450ms), a little shorter than the long-press that shows a control's Tooltip (500ms). Past the bead the press paints at contact it shows nothing for `--hold-quiet` (300ms), so a tap never shows anything; then a hairline in `ink` is drawn once round the pressed point over the last 150ms, closes at 450ms to say "lift now for the ring" and stays while the press is still. A move of 8px at any time, before or after, is the tool's drag, and the hairline goes.
 - **A hold leaves nothing behind:** what the press started is dropped as the first finger of a pinch is, and Fill lands at the lift.
-- **The item under the pointer** takes the tile's hover look under a mouse and the pressed look under a finger or the Pencil mid-slide; its name shows over the ring at once, with no hover delay.
+- **The item under the pointer** takes the tile's hover look under a mouse, and its name shows over the ring at once, with no hover delay.
 - **The ring arrives** over `--duration-base` with `--ease-out`, opacity and scale from 94%, after the hairline has finished: one thing moves at a time. It leaves over `--radial-out` (150ms) with `--ease-in`, the picked tile pressed. Nothing glows and nothing bounces.
 - **Reduced motion:** no hairline and no scale; the ring fades in and out in 120ms.
 
