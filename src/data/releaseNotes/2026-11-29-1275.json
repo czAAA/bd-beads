@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "changed",
+  "line": {
+    "en": "When the top bar hides the openbeads name, the logo moves to the left, before Menu",
+    "ru": "Когда на верхней панели скрывается название openbeads, логотип переезжает влево, перед кнопкой «Меню»",
+    "uk": "Коли на верхній панелі ховається назва openbeads, логотип переїжджає ліворуч, перед кнопкою «Меню»",
+    "be": "Калі на верхняй панэлі хаваецца назва openbeads, лагатып пераязджае ўлева, перад кнопкай «Меню»",
+    "zh": "顶部工具栏隐藏 openbeads 名称时，标志移到左侧、菜单之前",
+    "es": "Cuando la barra superior oculta el nombre openbeads, el logotipo pasa a la izquierda, antes de Menú",
+    "pl": "Gdy górny pasek chowa nazwę openbeads, logo przenosi się na lewo, przed Menu"
+  }
+}
