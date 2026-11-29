@@ -1,6 +1,6 @@
 import { parseAccount, parseSignInReturn, SIGN_IN_RETURN_PARAM, type Account, type AccountMark } from '../domain/account'
 import { changedSince, parseAccountSettings, parseSettingsChanges, type AccountSettings, type KeptSettingName, type KeptSettings, type KeptValue } from '../domain/keptSettings'
-import { offline, retryAfterSeconds } from './backendAnswer'
+import { NoAnswerInTime, offline, retryAfterSeconds, withinLimit } from './backendAnswer'
 import { verify, type Verification } from './turnstile'
 
 // The openbeads account, as the app meets the backend (ticket 0078): who is signed in, starting a sign-in with Google,
@@ -33,8 +33,9 @@ type SignInAvailability = { ok: true } | SignInUnavailable
 /** How starting a sign-in went: on `ok` the page is leaving for Google; `failed` is a check that didn't pass. */
 type SignInStart = SignInAvailability | { ok: false; reason: 'failed' }
 /** How Delete account went (ticket 0082): on `ok` the account is gone; `signed-out` is a session that had already
- * ended, so nothing was deleted and the person signs in again to delete it. */
-type AccountDeletion = { ok: true } | SignInUnavailable | { ok: false; reason: 'signed-out' }
+ * ended, so nothing was deleted and the person signs in again to delete it; `unconfirmed` is no answer in time (ticket
+ * 1228): it may or may not be deleted, and the device stays signed in until the next check of who is signed in. */
+type AccountDeletion = { ok: true } | SignInUnavailable | { ok: false; reason: 'signed-out' } | { ok: false; reason: 'unconfirmed' }
 
 /** What the account flow needs from outside the page; `memoryAccount` is its twin for tests and the demo. */
 export interface AccountService {
@@ -143,12 +144,14 @@ const noAnswer = (): SignInUnavailable => (offline() ? { ok: false, reason: 'off
 async function check(): Promise<AccountAnswer> {
   if (offline() || Date.now() < askAgainAt.account) return { state: 'no-answer' }
   try {
-    const response = await fetch('/api/me', { headers: { Accept: 'application/json' } })
+    const { response, answer } = await withinLimit(async (signal) => {
+      const response = await fetch('/api/me', { headers: { Accept: 'application/json' }, signal })
+      return { response, answer: response.status !== 401 && response.ok ? ((await response.json()) as unknown) : undefined }
+    })
     if (response.status === 401) {
       remember(undefined)
       return { state: 'signed-out' }
     }
-    const answer: unknown = response.ok ? await response.json() : undefined
     const account = parseAccount(answer)
     if (!account) {
       const wait = notNowFor(response)
@@ -165,16 +168,20 @@ async function check(): Promise<AccountAnswer> {
 async function sendSettings(changes: KeptSettings): Promise<SettingsAnswer> {
   if (offline() || Date.now() < askAgainAt.settings) return { state: 'no-answer' }
   try {
-    const response = await fetch('/api/settings', {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ settings: changes }),
+    const { response, settings } = await withinLimit(async (signal) => {
+      const response = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ settings: changes }),
+        signal,
+      })
+      const kept = response.status !== 401 && response.ok ? parseAccountSettings(((await response.json()) as { settings?: unknown } | null)?.settings) : undefined
+      return { response, settings: kept }
     })
     if (response.status === 401) {
       remember(undefined)
       return { state: 'signed-out' }
     }
-    const settings = response.ok ? parseAccountSettings(((await response.json()) as { settings?: unknown } | null)?.settings) : undefined
     if (!settings) {
       const wait = notNowFor(response)
       if (wait) askAgainAt.settings = Date.now() + wait * 1000
@@ -192,9 +199,12 @@ async function canSignIn(): Promise<SignInAvailability> {
   const stopped = standsInTheWay()
   if (stopped) return stopped
   try {
-    const response = await fetch('/api/auth/status', { headers: { Accept: 'application/json' } })
-    // A host with no backend may answer any path with a page: only the Worker's own yes counts.
-    const yes = response.ok && ((await response.json().catch(() => undefined)) as { signIn?: unknown } | undefined)?.signIn === true
+    const { response, yes } = await withinLimit(async (signal) => {
+      const response = await fetch('/api/auth/status', { headers: { Accept: 'application/json' }, signal })
+      // A host with no backend may answer any path with a page: only the Worker's own yes counts.
+      const yes = response.ok && ((await response.json().catch(() => undefined)) as { signIn?: unknown } | undefined)?.signIn === true
+      return { response, yes }
+    })
     return yes ? { ok: true } : unavailableFor(notNowFor(response) ?? DEFAULT_RETRY_SECONDS)
   } catch {
     return noAnswer()
@@ -205,15 +215,18 @@ async function startSignIn(token: string): Promise<SignInStart> {
   const stopped = standsInTheWay()
   if (stopped) return stopped
   try {
-    const response = await fetch(`/api/auth/google/start?return=${encodeURIComponent(location.pathname)}`, {
-      method: 'POST',
-      headers: { 'X-Turnstile-Token': token },
+    const { response, url } = await withinLimit(async (signal) => {
+      const response = await fetch(`/api/auth/google/start?return=${encodeURIComponent(location.pathname)}`, {
+        method: 'POST',
+        headers: { 'X-Turnstile-Token': token },
+        signal,
+      })
+      return { response, url: response.ok ? ((await response.json()) as { url?: unknown }).url : undefined }
     })
     if (!response.ok) {
       const wait = notNowFor(response)
       return wait ? unavailableFor(wait) : { ok: false, reason: 'failed' }
     }
-    const { url } = (await response.json()) as { url?: unknown }
     if (typeof url !== 'string' || !url.startsWith(GOOGLE)) return { ok: false, reason: 'failed' }
     // A full-page redirect: the open Project is saved as it is (autosave), and the page comes back to it.
     location.assign(url)
@@ -226,7 +239,7 @@ async function startSignIn(token: string): Promise<SignInStart> {
 async function signOut(): Promise<void> {
   remember(undefined)
   try {
-    await fetch('/api/auth/sign-out', { method: 'POST' })
+    await withinLimit((signal) => fetch('/api/auth/sign-out', { method: 'POST', signal }))
   } catch {
     // The device is a Guest's either way; the session it left ends by itself after its 90 days.
   }
@@ -235,16 +248,21 @@ async function signOut(): Promise<void> {
 async function deleteAccount(): Promise<AccountDeletion> {
   if (offline()) return { ok: false, reason: 'offline' }
   try {
-    const response = await fetch('/api/account/delete', { method: 'POST', headers: { Accept: 'application/json' } })
+    const { response, deleted } = await withinLimit(async (signal) => {
+      const response = await fetch('/api/account/delete', { method: 'POST', headers: { Accept: 'application/json' }, signal })
+      const deleted = response.ok && ((await response.json().catch(() => undefined)) as { deleted?: unknown } | undefined)?.deleted === true
+      return { response, deleted }
+    })
     if (response.status === 401) {
       remember(undefined)
       return { ok: false, reason: 'signed-out' }
     }
-    const deleted = response.ok && ((await response.json().catch(() => undefined)) as { deleted?: unknown } | undefined)?.deleted === true
     if (!deleted) return { ok: false, reason: 'unavailable', retryAfterSeconds: notNowFor(response) ?? DEFAULT_RETRY_SECONDS }
     remember(undefined)
     return { ok: true }
-  } catch {
+  } catch (error) {
+    // The request may have reached the backend: the account stays on the device, and the next check decides.
+    if (error instanceof NoAnswerInTime) return { ok: false, reason: 'unconfirmed' }
     return offline() ? { ok: false, reason: 'offline' } : { ok: false, reason: 'unavailable', retryAfterSeconds: DEFAULT_RETRY_SECONDS }
   }
 }
