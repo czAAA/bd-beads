@@ -8,6 +8,8 @@ export interface ToolAndColorDeps {
   leaveSelectTool: () => void
   /** The Palette as it stands, built-in and added swatches. */
   palette: () => Palette
+  /** Whether a Project is open: with none, `palette` is not one to choose the opening color from (ticket 1273). */
+  projectOpen: () => boolean
   /** Called whenever a tool is chosen, even the one already active: choosing a tool ends Set Frame. */
   onToolChosen?: () => void
   /** The device's last paint color (`#rrggbb`): the color a refresh opens on, kept up to date as the color changes. */
@@ -18,9 +20,7 @@ export interface ToolAndColorDeps {
 // the two mutually exclusive paint colors (a Palette swatch or the Custom color) is chosen. Deps are
 // read lazily.
 export function useToolAndColor(deps: ToolAndColorDeps) {
-  // The Palette's first built-in swatch is the default: a Project opens ready to paint, not on a dead
-  // click-a-color-first step.
-  const selectedColorId = ref<string | undefined>(deps.palette().defaultColorId)
+  const selectedColorId = ref<string | undefined>(undefined)
 
   // The last Custom color chosen (CONTEXT.md): a one-off hex outside the Palette, kept on its Toolbox slot for the
   // session even after a swatch deselects it, replaced only by a new Custom color, never persisted. It is the paint
@@ -29,15 +29,24 @@ export function useToolAndColor(deps: ToolAndColorDeps) {
 
   const activeTool = ref<Tool>('paint')
 
-  // A refresh opens on the color last painted with: its Palette swatch if the Palette has it, else as the Custom color.
-  const remembered = deps.paintColor?.value
-  if (remembered) {
-    const swatch = deps.palette().byHex(remembered)
-    if (swatch) selectedColorId.value = swatch.id
-    else {
-      customColor.value = remembered
-      selectedColorId.value = undefined
-    }
+  /** The color the first open Project starts painting with: the one last painted with (its Palette swatch if the Palette
+   * has it, else as the Custom color), else the default swatch, so it never opens on a dead pick-a-color-first step. */
+  function chooseOpeningColor() {
+    if (selectedColorId.value || customColor.value) return
+    const remembered = deps.paintColor?.value
+    const swatch = remembered ? deps.palette().byHex(remembered) : undefined
+    if (remembered && !swatch) customColor.value = remembered
+    else selectedColorId.value = swatch?.id ?? deps.palette().defaultColorId
+  }
+
+  // At once when the editor opens on a Project, else as the first one opens (ticket 1273).
+  if (deps.projectOpen()) chooseOpeningColor()
+  else {
+    const stop = watch(deps.projectOpen, (open) => {
+      if (!open) return
+      stop()
+      chooseOpeningColor()
+    }, { flush: 'sync' })
   }
 
   /** The current paint color's hex: the selected Palette color or the Custom color — whichever is
