@@ -19,7 +19,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 
 // Beads needed (tickets 146, 178, 555, 0974; BeadsNeeded card): the Frame panel's section under its Export row (0932), the total
 // and weight in its header beside an Info button on how they are worked out, the Bead to buy under it, then the rows (a
-// table, five before "Show all colors (n)") and, when a color has no catalog code, a line saying they are Palette colors.
+// table, five (three in the expanded rail) before "Show all colors (n)") and, when a color has no catalog code, a line saying they are Palette colors.
 const props = defineProps<{
   /** The Project whose bead counts are shown; without one the box just asks for a Project to be opened. */
   project?: Project
@@ -29,15 +29,15 @@ const props = defineProps<{
   closedFirst?: boolean
   /** Folded until it is opened, then kept per device (the Frame popover, ticket 1257). */
   folded?: boolean
-  /** In the expanded sheet's rail (ticket 1260): never folded, every color, each swatch a disc with its Swatch letter,
-   * counts alone. */
+  /** In the expanded sheet's rail (ticket 1260): never folded, three colors before "Show all", each swatch a disc with
+   * its Swatch letter, counts alone. */
   rail?: boolean
 }>()
 
 const { t, locale } = useI18n()
 
-/** How many colors show before "Show all". */
-const SUMMARY_ROWS = 5
+/** How many colors show before "Show all": fewer in the expanded rail, which has the Frame's other facts to hold. */
+const summaryRows = computed(() => (props.rail ? 3 : 5))
 
 const { palette, quantities, averageGrams, beadName, weightOf, count: totalCount, total } = useBeadsNeeded(() => props.project)
 /** The weight's Info button: how it is worked out, the average with the language's decimal sign (ticket 0852). */
@@ -87,7 +87,7 @@ const piece = computed(() => {
 })
 
 const expanded = ref(false)
-const shown = computed(() => (expanded.value || props.rail ? quantities.value : quantities.value.slice(0, SUMMARY_ROWS)))
+const shown = computed(() => (expanded.value ? quantities.value : quantities.value.slice(0, summaryRows.value)))
 /** The weights' column, which the rail leaves out. */
 const weighed = computed(() => !props.rail && averageGrams.value !== undefined)
 </script>
@@ -134,7 +134,7 @@ const weighed = computed(() => !props.rail && averageGrams.value !== undefined)
           </tr>
         </tbody>
       </table>
-      <button v-if="!rail && quantities.length > SUMMARY_ROWS" class="ui-control bead-quantities__more" :class="{ 'bead-quantities__more--folded': !expanded }" type="button" :aria-expanded="expanded" data-testid="quantities-toggle" @click="expanded = !expanded">
+      <button v-if="quantities.length > summaryRows" class="ui-control bead-quantities__more" :class="{ 'bead-quantities__more--folded': !expanded }" type="button" :aria-expanded="expanded" data-testid="quantities-toggle" @click="expanded = !expanded">
         <span>{{ expanded ? t.quantities.showFewer : fillBlanks(t.quantities.showAll, { count: quantities.length }) }}</span>
         <AppIcon name="chevron-down" :size="14" class="bead-quantities__chevron" :class="{ 'bead-quantities__chevron--up': expanded }" />
       </button>

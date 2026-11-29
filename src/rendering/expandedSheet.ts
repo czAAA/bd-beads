@@ -65,6 +65,14 @@ export function carryAlong({ start, length, room }: ExpandedAxis, by: number): n
   return Math.max(least, Math.min(most, by))
 }
 
+/** The move on screen that brings the Frame to rest along an axis: centred in its room where it fits, else with no gap
+ * left at either end. */
+export function restAlong(axis: ExpandedAxis): number {
+  const { start, length, room } = axis
+  if (!runsOn(axis)) return (room.start + room.end - length) / 2 - start
+  return Math.min(room.start, Math.max(room.end - length, start)) - start
+}
+
 /** Where along an axis (0 to 1) the room's middle should look, for the Frame to start at the room's start when
  * `fraction` is near it and to end at its end: the move on screen that gets it there. */
 export function lookAlong(axis: ExpandedAxis, fraction: number): number {

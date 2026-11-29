@@ -236,6 +236,14 @@ describe('BeadQuantities estimated weight (ticket 155)', () => {
       await toggle.trigger('click')
       expect(wrapper.findAll('[data-testid="quantity-row"]')).toHaveLength(5)
     })
+
+    it('lists three colors in the expanded rail, the rest under the same button', async () => {
+      const wrapper = mount(BeadQuantities, { props: { project: withColors(5), rail: true } })
+
+      expect(wrapper.findAll('[data-testid="quantity-row"]')).toHaveLength(3)
+      await wrapper.get('[data-testid="quantities-toggle"]').trigger('click')
+      expect(wrapper.findAll('[data-testid="quantity-row"]')).toHaveLength(5)
+    })
   })
 })
 

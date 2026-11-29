@@ -25,9 +25,11 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(rails).toBeVisible()
       await page.mouse.move(0, 0)
       await expect(page).toHaveScreenshot(`expanded-${layout}-${size}.png`, { maxDiffPixelRatio: 0.002 })
-      // A move across the rows goes back to the Canvas.
+      // A move across the rows leaves it expanded; Escape goes back.
       await page.mouse.move(viewport.width / 2, viewport.height * 0.7)
       await page.mouse.wheel(layout === 'rails' ? 300 : 0, layout === 'rails' ? 0 : 300)
+      await expect(rails).toBeVisible()
+      await page.keyboard.press('Escape')
       await expect(rails).toHaveCount(0)
     })
   }

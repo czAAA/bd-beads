@@ -9,10 +9,10 @@ import type { Technique } from '../../domain/weave'
 import { useI18n } from '../../i18n/useI18n'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import BeadQuantities from '../palette/BeadQuantities.vue'
-import PanelItem from '../shell/PanelItem.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import AppSwitch from '../ui/AppSwitch.vue'
+import IconButton from '../ui/IconButton.vue'
 import FrameSizeSection from './FrameSizeSection.vue'
 import MarginBeadCell from './MarginBeadCell.vue'
 import MarginFrameIdentity from './MarginFrameIdentity.vue'
@@ -59,7 +59,7 @@ onBeforeUnmount(() => sizing.value && emit('settle-settings'))
 <template>
   <div class="margin-rail-facts" data-testid="margin-rail-facts">
     <div class="margin-rail-facts__group">
-      <PanelItem icon="collapse-frame" stays :name="t.frame.backToCanvas" data-testid="margin-expand-frame" :aria-label="t.frame.backToCanvas" @select="emit('back')">{{ t.frame.backToCanvas }}</PanelItem>
+      <IconButton class="margin-rail-facts__back" variant="plain" icon="collapse-frame" :label="t.frame.backToCanvas" tooltip data-testid="margin-expand-frame" @click="emit('back')" />
       <template v-if="named && held">
         <MarginFrameIdentity :project="project" :frame="frame" :forms="['all']" :room="Infinity" :only="['name']" @rename="emit('rename', $event)" />
         <MarginFrameIdentity :project="project" :frame="frame" :forms="['all']" :room="Infinity" :only="['maker']" @save-maker-name="emit('save-maker-name', $event)" />
@@ -112,13 +112,8 @@ onBeforeUnmount(() => sizing.value && emit('settle-settings'))
   min-width: 0;
 }
 
-.margin-rail-facts__group :deep(.panel-item) {
-  padding-inline: var(--space-6);
-}
-
-.margin-rail-facts__group :deep(.panel-item__label) {
-  flex: 1 1 0;
-  min-width: 0;
+.margin-rail-facts__back {
+  align-self: flex-start;
 }
 
 .margin-rail-facts__fact {

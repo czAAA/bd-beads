@@ -17,9 +17,6 @@ export interface CanvasFramingDeps {
   opening?: CanvasViewOptions['opening']
   /** Under bp-tablet (ticket 1169): the expanded Frame's sheet takes its smaller insets and gap there. */
   compact?: Ref<boolean>
-  /** A zoom out that rests under the expanded fit (ticket 1194), or a move of the view by hand, goes Back to the Canvas
-   * as its button does, announced. */
-  backByHand?: () => void
 }
 
 /** How the canvas is sized and zoomed (tickets 27, 57, 197; ADR 0020): the measured area, fit zoom and the strip's
@@ -35,9 +32,9 @@ export function useCanvasFraming(deps: CanvasFramingDeps) {
 
   /** Expand the Frame's room, set once it is made below: the view fits into it while the Frame is expanded. */
   let expandedRoom: CanvasViewOptions['expanded'] = () => undefined
-  const { zoom, scroll, placed, zoomIn, zoomOut, setZoom, resetZoom, panBy, carryBy, scrollBy, centreOn, bringIntoView, putBack, visibleCentre, keptView, canvasOnScreen, isAtFit, orientation, twistPhase, turnCanvas, pinchStep, endTwist, fit, showView } = useCanvasView(deps.currentProject, viewport, { keepTwist: deps.keepTwist, covered: () => toolPillCover.value, opening: deps.opening, expanded: () => expandedRoom?.(), expandedFrame: () => frameExpand.expandedFrame.value, fitted: (pitch) => frameExpand.fitted(pitch), leaveExpanded: () => (deps.backByHand ? deps.backByHand() : frameExpand.collapse()) })
+  const { zoom, scroll, placed, zoomIn, zoomOut, setZoom, resetZoom, panBy, carryBy, scrollBy, centreOn, bringIntoView, putBack, visibleCentre, keptView, canvasOnScreen, isAtFit, orientation, twistPhase, turnCanvas, pinchStep, endTwist, fit, showView } = useCanvasView(deps.currentProject, viewport, { keepTwist: deps.keepTwist, covered: () => toolPillCover.value, opening: deps.opening, expanded: () => expandedRoom?.(), expandedFrame: () => frameExpand.expandedFrame.value, fitted: (pitch) => frameExpand.fitted(pitch) })
   /** Expand the Frame (ticket 1169): the Frame fitted to the whole drawing area, the Tool pill set aside. */
-  const frameExpand = useFrameExpand({ currentProject: deps.currentProject, viewport, zoom, scroll, isAtFit, compact: deps.compact ?? ref(false), fit, showView })
+  const frameExpand = useFrameExpand({ currentProject: deps.currentProject, viewport, zoom, scroll, isAtFit, orientation, compact: deps.compact ?? ref(false), fit, showView })
   expandedRoom = () => (frameExpand.expanded.value ? frameExpand.room : undefined)
 
   /** The floating zoom cluster's own readout (ticket 57): derived from the same zoom the grid scales by, rather than
