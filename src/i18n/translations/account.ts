@@ -76,6 +76,9 @@ export interface AccountTranslations {
     signOut: string
     /** Under Sign in, for a Guest. */
     guestNote: string
+    /** Back from Google until the account is known, and when no answer came (ticket 1231). */
+    signingIn: string
+    loadFailed: string
     planFree: string
     planPro: string
     /** Signed in, under the email: the settings line (ticket 1086), its Info button's name and the note that lists

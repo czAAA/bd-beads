@@ -87,6 +87,7 @@ const {
   menuOpensOnList,
   account,
   mayOpenSignIn,
+  accountUnloaded,
   signInRefusal,
   signInAsks,
   signInLeaving,
@@ -166,6 +167,7 @@ const chosenStarter = ref<StarterId>()
       :demo="demo"
       :account="account"
       :may-open-sign-in="mayOpenSignIn"
+      :account-unloaded="accountUnloaded"
       @new-project="demo ? onStartDemoAfresh() : ((phoneSavedProjectsOpen = false), (signInOpen = false), (shortcutsOpen = false))"
       @convert-image="onOpenConvertImage()"
       @saved-projects="(phoneSavedProjectsOpen = true), (signInOpen = false), (shortcutsOpen = false)"

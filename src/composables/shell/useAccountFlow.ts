@@ -4,6 +4,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import type { Translations } from '../../i18n/translations'
 import type { AccountService, SignInUnavailable } from '../../services/account'
 import { CheckNotLoaded, type Verification } from '../../services/turnstile'
+import { loadingDelayMs } from '../ui/loadingDelay'
 import type { MessageTone } from '../ui/useToasts'
 import { useDialogs, type Dialogs } from './useDialogs'
 import { useKeptSettings, type DeviceSettingControls } from './useKeptSettings'
@@ -12,7 +13,8 @@ import { useKeptSettings, type DeviceSettingControls } from './useKeptSettings'
 export interface AccountFlowDeps {
   account: AccountService
   messages: () => Translations
-  showToast: (id: string, text: string, tone?: MessageTone) => void
+  showToast: (id: string, text: string, tone?: MessageTone, action?: undefined, options?: { persistent?: boolean }) => void
+  dismissToast: (id: string) => void
   /** Opens the Menu on its Account section, or straight on the Sign in Subpanel. */
   openMenu: (on: 'account' | 'sign-in') => void
   /** The panel sections folded on this device, by id (`usePanelSection`). */
@@ -38,6 +40,8 @@ const STILL_HERE_MS = 10_000
 const UNAVAILABLE_TOAST = 'account-unavailable'
 /** The toast that says how Delete account went. */
 const DELETED_TOAST = 'account-deleted'
+/** Back from Google: "Signing you in…" while who is signed in is asked, then, with no answer, that it could not be loaded. */
+const SIGNING_IN_TOAST = 'account-signing-in'
 
 /** Signing in from the Menu (ticket 0078; MenuPanel and SignIn cards): who is signed in on this device, the Sign in
  * Subpanel with its Google button, coming back from Google, and Sign out. A Guest's device asks the backend nothing
@@ -60,6 +64,10 @@ export function useAccountFlow(deps: AccountFlowDeps) {
     onSignedOut: () => (account.value = undefined),
   })
 
+  /** Back from Google signed in, and the backend gave no answer yet on who: the Menu's Account section says so, in the
+   * place of the Guest's Sign in row (ticket 1231). Cleared by the next answer. */
+  const unloaded = ref(false)
+
   /** Asks the backend who is signed in, and takes the account's settings from the same answer. A session that ended
    * makes the device a Guest's quietly; with no answer (offline, the backend down) the remembered account stays as it
    * is. */
@@ -71,6 +79,14 @@ export function useAccountFlow(deps: AccountFlowDeps) {
       takeSettings(answer.settings)
     } else if (answer.state === 'signed-out') account.value = undefined
     else keptSettings.sendWaiting()
+    if (answer.state !== 'no-answer') unloaded.value = false
+    return answer.state
+  }
+
+  /** Asks again for an account that signing in made but the backend has not told yet: as the tab comes into view and as
+   * the Menu opens (ticket 1231). */
+  function askAgain() {
+    if (unloaded.value) void check()
   }
 
   /** Back from Google signed in: the Menu opens on the Account section, unfolded, to show who is signed in. */
@@ -79,8 +95,22 @@ export function useAccountFlow(deps: AccountFlowDeps) {
     deps.openMenu('account')
   }
 
+  /** Back from Google signed in (ticket 1231): "Signing you in…" shows after `loading-delay` until who is signed in is
+   * known; then the Menu opens on the Account section. With no answer in time the person is told that signing in worked
+   * but the account could not be loaded, and the Menu shows that in place of the Guest's Sign in. */
+  async function arrive() {
+    const waiting = setTimeout(() => deps.showToast(SIGNING_IN_TOAST, deps.messages().account.signingIn, 'info', undefined, { persistent: true }), loadingDelayMs())
+    const state = await check()
+    clearTimeout(waiting)
+    deps.dismissToast(SIGNING_IN_TOAST)
+    if (state === 'no-answer' && !account.value) {
+      unloaded.value = true
+      deps.showToast(SIGNING_IN_TOAST, deps.messages().account.loadFailed, 'warning')
+    } else showAccount()
+  }
+
   const back = deps.account.takeReturn()
-  if (back === 'signed-in') void check().then(showAccount)
+  if (back === 'signed-in') void arrive()
   // The Homepage's Create free account (ticket 0391): the Sign in Subpanel, or who is signed in when someone is.
   else if (back === 'sign-in') {
     if (account.value) void check().then(showAccount)
@@ -142,6 +172,7 @@ export function useAccountFlow(deps: AccountFlowDeps) {
   onScopeDispose(
     deps.account.onBackInView(() => {
       if (account.value) void check()
+      else askAgain()
       // Back from Google by the browser's Back: the button works again, with a token of its own.
       if (leaving.value && verification) {
         endTry?.()
@@ -279,6 +310,8 @@ export function useAccountFlow(deps: AccountFlowDeps) {
 
   return {
     account,
+    accountUnloaded: unloaded,
+    askAgain,
     signInRefusal: refusal,
     signInAsks: checkAsks,
     signInLeaving: leaving,

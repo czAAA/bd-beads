@@ -70,6 +70,8 @@ export const account: AccountTranslations = {
     signIn: 'Iniciar sesión',
     signOut: 'Cerrar sesión',
     guestNote: 'Todo funciona sin cuenta.',
+    signingIn: 'Iniciando tu sesión…',
+    loadFailed: 'Has iniciado sesión, pero aún no se pudo cargar tu cuenta. Lo intentaremos de nuevo.',
     planFree: 'Cuenta gratuita',
     planPro: 'Pro',
     settingsLine: 'Tus ajustes son los mismos en todos tus dispositivos.',

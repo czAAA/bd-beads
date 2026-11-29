@@ -9,16 +9,20 @@ import { useDialogs } from './useDialogs'
 const ann = { email: 'ann@example.com', plan: 'free' } as const
 
 /** The flow over a device and a backend in memory, with what it shows and opens written down. */
-function setup(start: Partial<MemoryAccountState> = {}) {
+function setup(start: Partial<MemoryAccountState> = {}, hold?: Promise<void>) {
   const account = memoryAccount(start)
+  const real = account.check.bind(account)
   const check = vi.spyOn(account, 'check')
+  // The backend's answer waits for `hold`, when a test gives one.
+  if (hold) check.mockImplementation(async () => (await hold, real()))
   const showToast = vi.fn()
+  const dismissToast = vi.fn()
   const openMenu = vi.fn()
   const foldedSections = ref<readonly string[]>(['menu:account', 'menu:help'])
   const scope = effectScope()
   const dialogs = useDialogs()
-  const flow = scope.run(() => useAccountFlow({ account, messages: () => en, showToast, openMenu, foldedSections, settings: memoryDeviceSettings().controls, dialogs }))!
-  return { account, check, showToast, openMenu, foldedSections, flow, scope, dialogs }
+  const flow = scope.run(() => useAccountFlow({ account, messages: () => en, showToast, dismissToast, openMenu, foldedSections, settings: memoryDeviceSettings().controls, dialogs }))!
+  return { account, check, showToast, dismissToast, openMenu, foldedSections, flow, scope, dialogs }
 }
 
 /** Lets the flow's awaited answers land. */
@@ -94,6 +98,60 @@ describe('useAccountFlow: back from Google', () => {
     expect(openMenu).toHaveBeenCalledWith('account')
     expect(foldedSections.value).toEqual(['menu:help'])
     expect(showToast).not.toHaveBeenCalled()
+  })
+
+  describe('signed in, until who is known (ticket 1231)', () => {
+    /** The backend's answer, held until the test lets it go. */
+    function slowAnswer() {
+      let release: () => void = () => undefined
+      const held = new Promise<void>((resolve) => (release = resolve))
+      return { ...setup({ returned: 'signed-in', session: ann }, held), release }
+    }
+
+    it('says "Signing you in…" after loading-delay, not before, and takes it away once the Menu opens on the account', async () => {
+      vi.useFakeTimers()
+      const { showToast, dismissToast, openMenu, release } = slowAnswer()
+      await vi.advanceTimersByTimeAsync(100)
+      expect(showToast).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(300)
+      expect(showToast).toHaveBeenCalledWith('account-signing-in', en.account.signingIn, 'info', undefined, { persistent: true })
+      expect(openMenu).not.toHaveBeenCalled()
+      release()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(dismissToast).toHaveBeenCalledWith('account-signing-in')
+      expect(openMenu).toHaveBeenCalledWith('account')
+    })
+
+    it('with no answer says signing in worked but the account could not be loaded, opens no Menu, and shows no Guest state', async () => {
+      const { flow, showToast, openMenu } = setup({ returned: 'signed-in', session: ann, backend: { ok: false, reason: 'offline' } })
+      await settled()
+      expect(flow.account.value).toBeUndefined()
+      expect(flow.accountUnloaded.value).toBe(true)
+      expect(showToast).toHaveBeenCalledWith('account-signing-in', en.account.loadFailed, 'warning')
+      expect(openMenu).not.toHaveBeenCalled()
+    })
+
+    it('asks again as the tab comes back into view and as the Menu opens, and learns who it is', async () => {
+      const { account, flow, check } = setup({ returned: 'signed-in', session: ann, backend: { ok: false, reason: 'offline' } })
+      await settled()
+      expect(check).toHaveBeenCalledTimes(1)
+      flow.askAgain()
+      await settled()
+      expect(check).toHaveBeenCalledTimes(2)
+      account.state.backend = 'up'
+      account.comeBackInView()
+      await settled()
+      expect(check).toHaveBeenCalledTimes(3)
+      expect(flow.account.value).toEqual(ann)
+      expect(flow.accountUnloaded.value).toBe(false)
+    })
+
+    it('asks nothing again once the account is known', async () => {
+      const { flow, check } = setup({ returned: 'signed-in', session: ann })
+      await settled()
+      flow.askAgain()
+      expect(check).toHaveBeenCalledTimes(1)
+    })
   })
 
   it.each(['cancelled', 'failed', 'paused'] as const)('refused (%s): opens the Menu on the Sign in Subpanel with the reason', (refusal) => {

@@ -123,3 +123,12 @@ Two lines at the top of the Sign in Subpanel, in the place a refusal takes: the 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Check not loaded (`checkNotLoaded`, danger) | The sign-in check could not load. A content blocker may be stopping it. | Проверку для входа не удалось загрузить. Возможно, её блокирует блокировщик контента. | Перевірку для входу не вдалося завантажити. Можливо, її блокує блокувальник вмісту. | Праверку для ўваходу не ўдалося загрузіць. Магчыма, яе блакуе блакавальнік змесціва. | 登录验证无法加载。可能是内容拦截器拦住了它。 | No se pudo cargar la comprobación de inicio de sesión. Puede que un bloqueador de contenido la esté bloqueando. | Nie udało się załadować sprawdzenia logowania. Może je blokować bloker treści. |
 | Google did not open (`googleDidNotOpen`, warning) | Google did not open. Try again. | Google не открылся. Попробуйте ещё раз. | Google не відкрився. Спробуйте ще раз. | Google не адкрыўся. Паспрабуйце яшчэ раз. | Google 没有打开。请再试一次。 | Google no se abrió. Inténtalo de nuevo. | Google się nie otworzył. Spróbuj ponownie. |
+
+## Back from Google (ticket 1231)
+
+A toast after `loading-delay` while the backend is asked who is signed in, and, when no answer comes in time, a note in the Menu's Account section in the Sign in row's place (never the Guest's Sign in row) with the same words as a toast. The English is the ticket's proposal.
+
+| | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Waiting (`signingIn`, info toast) | Signing you in… | Выполняем вход… | Виконуємо вхід… | Выконваем уваход… | 正在为你登录… | Iniciando tu sesión… | Logujemy cię… |
+| No answer (`loadFailed`, warning toast and Account note) | You are signed in, but your account could not be loaded yet. We will try again. | Вы вошли, но аккаунт пока не удалось загрузить. Мы попробуем ещё раз. | Ви увійшли, але акаунт поки не вдалося завантажити. Ми спробуємо ще раз. | Вы ўвайшлі, але акаўнт пакуль не ўдалося загрузіць. Мы паспрабуем яшчэ раз. | 你已登录，但暂时无法加载账户。我们会再试一次。 | Has iniciado sesión, pero aún no se pudo cargar tu cuenta. Lo intentaremos de nuevo. | Jesteś zalogowany, ale nie udało się jeszcze wczytać konta. Spróbujemy ponownie. |

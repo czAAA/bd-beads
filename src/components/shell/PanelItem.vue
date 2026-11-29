@@ -2,7 +2,7 @@
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import LoadingBeads from '../ui/LoadingBeads.vue'
-import { loadingDelayMs } from '../ui/loadingDelay'
+import { loadingDelayMs } from '../../composables/ui/loadingDelay'
 import AppTooltip from '../ui/AppTooltip.vue'
 import type { IconName } from '../ui/icons'
 import { PANEL_CONTEXT } from './panelContext'

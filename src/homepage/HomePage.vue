@@ -132,6 +132,7 @@ watch(menuOpen, (open) => {
 })
 const themePick = useThemePick()
 const accountFlow = useAccountFlow({
+  dismissToast,
   account: props.account ?? memoryAccount(),
   messages: () => t.value,
   showToast,
@@ -143,6 +144,7 @@ const accountFlow = useAccountFlow({
   },
   dialogs,
 })
+watch(menuOpen, (open) => open && accountFlow.askAgain())
 /** The width from which What's inside has its editor, as in the CSS (481px): a phone has the plain list (ticket 0797). */
 const EDITOR_FROM = 481
 const bodyEl = ref<HTMLElement>()
@@ -504,6 +506,7 @@ const savedProjects = controlAction('saved-projects')
             :handedness="pen.handedness.value"
             :account="accountFlow.account.value"
             :may-open-sign-in="accountFlow.mayOpenSignIn"
+            :account-unloaded="accountFlow.accountUnloaded.value"
             @new-project="emit('newProject')"
             @convert-image="emit('convertImage')"
             @open-editor="emit('openEditor')"

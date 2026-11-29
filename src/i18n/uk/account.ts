@@ -70,6 +70,8 @@ export const account: AccountTranslations = {
     signIn: 'Увійти',
     signOut: 'Вийти',
     guestNote: 'Усе працює й без акаунта.',
+    signingIn: 'Виконуємо вхід…',
+    loadFailed: 'Ви увійшли, але акаунт поки не вдалося завантажити. Ми спробуємо ще раз.',
     planFree: 'Безкоштовний акаунт',
     planPro: 'Pro',
     settingsLine: 'Ваші налаштування однакові на всіх ваших пристроях.',

@@ -70,6 +70,8 @@ export const account: AccountTranslations = {
     signIn: '登录',
     signOut: '退出登录',
     guestNote: '不登录也能使用全部功能。',
+    signingIn: '正在为你登录…',
+    loadFailed: '你已登录，但暂时无法加载账户。我们会再试一次。',
     planFree: '免费账户',
     planPro: '专业版',
     settingsLine: '你的设置在所有设备上保持一致。',
