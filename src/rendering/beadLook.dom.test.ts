@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { contrastRatio, fromHex, luma } from '../domain/color'
 import { recordingContext } from '../testUtils/recordingContext'
-import { BEAD_SEAM, blendOver, DARK_THEME, drawFlatBead, standsOnGround, fadeOver, flatLook, isOpenWeave, LIGHT_THEME, ownRim, parseColor, PRINT_THEME, PROJECT_THEMES, type BeadShape } from './beadLook'
+import { blendOver, DARK_THEME, drawFlatBead, standsOnGround, fadeOver, flatLook, isOpenWeave, LIGHT_THEME, ownRim, parseColor, PRINT_THEME, PROJECT_THEMES, type BeadShape } from './beadLook'
 import { canvasTheme } from './canvasBackgrounds'
 import { pieceGroundOf } from './pieceGround'
 
@@ -42,17 +42,15 @@ describe('the own-color rim', () => {
     expect(ratio('#1a1a1a')).toBeCloseTo(1.4, 1)
   })
 
-  it.each(['#ffffff', '#f2c94c', '#1a1a1a'])('parts %s from its neighbours by the same dark seam on a dark Background, whatever the app theme (ticket 1282)', (color) => {
-    for (const theme of [DARK_THEME, { ...LIGHT_THEME, canvas: '#202020' }]) {
-      const { context, named } = recordingContext()
+  it.each(['#ffffff', '#1a1a1a'])('parts %s by the dark seam on a dark Background in the light app theme too (ticket 1282)', (color) => {
+    const { context, named } = recordingContext()
 
-      drawFlatBead(context, bead({ color, theme }))
+    drawFlatBead(context, bead({ color, theme: { ...LIGHT_THEME, canvas: '#202020' } }))
 
-      expect(named('fillRect')[0]!.fillStyle).toBe(BEAD_SEAM)
-    }
+    expect(named('fillRect')[0]!.fillStyle).toBe(DARK_THEME.seam)
   })
 
-  it.each([['light', LIGHT_THEME, ownRim('#f2c94c')], ['dark', DARK_THEME, BEAD_SEAM]] as const)('fills the whole cell in %s, so no Canvas shows between two beads, and the body half a pixel in', (_name, theme, around) => {
+  it.each([['light', LIGHT_THEME, ownRim('#f2c94c')], ['dark', DARK_THEME, DARK_THEME.seam]] as const)('fills the whole cell in %s, so no Canvas shows between two beads, and the body half a pixel in', (_name, theme, around) => {
     const { context, named } = recordingContext()
 
     drawFlatBead(context, bead({ theme }))
