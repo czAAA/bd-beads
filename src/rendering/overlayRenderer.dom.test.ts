@@ -695,25 +695,27 @@ describe('renderOverlay', () => {
       expect(named('drawImage')).toHaveLength(0)
     })
 
-    it('runs round the beads it holds in a Frame turned a quarter, stepping with their lines as they lie (ticket 1269)', () => {
+    it('runs round the beads it holds in a turned Frame, stepping with their lines as they lie (ticket 1269)', () => {
       const upright = projectOf('brick', 4, 6, noProgress)
-      const project = withLayers(upright, { frame: { ...frameOf(upright)!, quarterTurns: 1 } })
-      const sheet = layerSheet(project, FRAME_ID)
-      // A rectangle of the cells the Frame lies in, inside it and the whole of it.
-      for (const selection of [{ top: 1, left: 1, rows: 2, columns: 3 }, { top: 0, left: 0, ...laidFrame(project, FRAME_ID)! }]) {
-        const { context, named } = transformedContext()
+      for (const quarterTurns of [1, 2, 3] as const) {
+        const project = withLayers(upright, { frame: { ...frameOf(upright)!, quarterTurns } })
+        const sheet = layerSheet(project, FRAME_ID)
+        // A rectangle of the cells the Frame lies in, inside it and the whole of it.
+        for (const selection of [{ top: 1, left: 1, rows: 2, columns: 3 }, { top: 0, left: 0, ...laidFrame(project, FRAME_ID)! }]) {
+          const { context, named } = transformedContext()
 
-        renderOverlay(context, { project, region: { x: 0, y: 0, width: 400, height: 400 }, zoom: 1, selection })
+          renderOverlay(context, { project, region: { x: 0, y: 0, width: 400, height: 400 }, zoom: 1, selection })
 
-        // The beads it holds (each whose centre lies in it), where the turned Frame lays them, in grid px.
-        const held = selectionCells(sheet, selection, () => true)
-        expect(held.length).toBeGreaterThan(0)
-        const beads = boundsOf(held.map((position) => sheet.geometry.place(position)!.box).map((box) => ({ x: box.x * CELL_SIZE_PX, y: box.y * CELL_SIZE_PX, width: box.width * CELL_SIZE_PX, height: box.height * CELL_SIZE_PX })))
-        const edges = named('fillRect').filter((call) => call.fillStyle === DEFAULT_THEME.marker).map((call) => call.laid)
-        const outline = boundsOf(edges)
-        for (const key of ['x', 'y', 'width', 'height'] as const) expect(outline[key]).toBeCloseTo(beads[key], 0)
-        // Brick's rows lie down the screen once turned: the outline steps across its top and bottom, so no side runs straight its whole length.
-        expect(edges.filter((box) => box.width < box.height && Math.abs(box.height - beads.height) < 1)).toHaveLength(0)
+          // The beads it holds (each whose centre lies in it), where the turned Frame lays them, in grid px.
+          const held = selectionCells(sheet, selection, () => true)
+          expect(held.length).toBeGreaterThan(0)
+          const beads = boundsOf(held.map((position) => sheet.geometry.place(position)!.box).map((box) => ({ x: box.x * CELL_SIZE_PX, y: box.y * CELL_SIZE_PX, width: box.width * CELL_SIZE_PX, height: box.height * CELL_SIZE_PX })))
+          const edges = named('fillRect').filter((call) => call.fillStyle === DEFAULT_THEME.marker).map((call) => call.laid)
+          const outline = boundsOf(edges)
+          for (const key of ['x', 'y', 'width', 'height'] as const) expect(outline[key]).toBeCloseTo(beads[key], 0)
+          // Brick's rows lie down the screen turned a quarter: the outline steps across its top and bottom, so no side runs straight its whole length.
+          if (quarterTurns !== 2) expect(edges.filter((box) => box.width < box.height && Math.abs(box.height - beads.height) < 1)).toHaveLength(0)
+        }
       }
     })
 
