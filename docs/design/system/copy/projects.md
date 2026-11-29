@@ -152,3 +152,32 @@ A Kaleidocycle's Row progress ends with the joins of the Kali Primer, named in i
 | Triangle Tips (shown "Triangle Tips · 15/0") | Кончики треугольников | Кінчики трикутників | Кончыкі трохвугольнікаў | 三角形尖端 | Puntas de triángulo | Czubki trójkątów |
 | Hinge Pins (shown "Hinge Pins · 15/0") | Штифты шарниров | Шпильки шарнірів | Шпількі шарніраў | 铰链销 | Pasadores de bisagra | Sworznie zawiasów |
 | The whole piece also counts the beads that join the triangles: Edge Beads, Hinge Beads, and the 15/0 Triangle Tips and Hinge Pins. (the Info body's last sentence) | Всё изделие учитывает и бисер соединений: бисеринки края, бисеринки шарниров, а также 15/0 на кончиках треугольников и штифты шарниров. | Увесь виріб ураховує й бісер з’єднань: бісерини краю, бісерини шарнірів, а також 15/0 на кінчиках трикутників і шпильки шарнірів. | Увесь выраб улічвае і бісер злучэнняў: бісерыны краю, бісерыны шарніраў, а таксама 15/0 на кончыках трохвугольнікаў і шпількі шарніраў. | 整件还计入连接三角形的珠子：边缘珠、铰链珠，以及三角形尖端和铰链销用的 15/0。 | La pieza entera cuenta también las cuentas que unen los triángulos: las del borde, las de las bisagras y las 15/0 de las puntas y de los pasadores de bisagra. | Cała praca liczy też koraliki łączeń: koraliki brzegu, koraliki zawiasów oraz 15/0 na czubkach trójkątów i sworznie zawiasów. |
+
+## Shelf copy (ticket 1285, approved 2026-11-29, not yet in the app: ticket 1286)
+
+The other five languages are written in ticket 1285.
+
+| English | Russian |
+| --- | --- |
+| Search Projects and Motifs | Поиск по проектам и мотивам |
+| Projects · Shelf · Motif | Проекты · Полка · Мотив |
+| project · project · open | проект · проект · открыт |
+| No Motifs yet · Select beads on the Canvas, then tap Add to Shelf. | Мотивов пока нет · Выделите бисер на холсте и нажмите «На полку». |
+| Nothing named “{query}” | Ничего с названием «{query}» не найдено |
+| {technique} is full: 10 of 10 Motifs. Delete one to add another. | {technique}: полка заполнена, 10 из 10 мотивов. Удалите один, чтобы добавить новый. |
+| Move up · Move down · Drag to move · Rename · Delete | Выше · Ниже · Перетащить · Переименовать · Удалить |
+| {width} × {height} beads · saved {date} | {width} × {height} бисерин · сохранён {date} |
+| “{name}” deleted · Undo | «{name}» удалён · Отменить |
+| Needs {technique} · Open a {technique} layer to paste this Motif. | Нужна техника: {technique} · Чтобы вставить мотив, откройте слой с техникой «{technique}». |
+| Add to Shelf | На полку |
+| {technique} is full: 10 of 10 Motifs. Delete one from the Shelf first. | {technique}: полка заполнена, 10 из 10 мотивов. Сначала удалите один с полки. |
+| Add to Shelf takes up to 40,000 beads. | На полку помещается не больше 40 000 бисерин. |
+| Select drawn beads to add them to the Shelf. | Выделите нарисованный бисер, чтобы положить его на полку. |
+| {name} is on the Shelf. | «{name}» теперь на полке. |
+| Tap the Canvas to place “{name}”. Pick a tool to stop. | Нажмите на холст, чтобы поставить «{name}». Выберите инструмент, чтобы закончить. |
+| This Motif pastes onto {technique} only. | Этот мотив вставляется только в технику «{technique}». |
+| Colors changed to the closest {catalog} ones: {swaps}. | Цвета заменены на ближайшие из {catalog}: {swaps}. |
+| This file has a Shelf too | В файле тоже есть полка |
+| The file’s Shelf has Motifs: {file}. Yours has: {mine}. Take imported replaces yours. | Мотивов на полке из файла: {file}. На вашей: {mine}. «Взять из файла» заменит вашу полку. |
+| Keep mine · Take imported · Merge | Оставить мою · Взять из файла · Объединить |
+| Shelves merged. · Shelves merged. Didn’t fit: {names}. | Полки объединены. · Полки объединены. Не поместились: {names}. |

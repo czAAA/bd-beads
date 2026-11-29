@@ -76,6 +76,7 @@
     "components/ScreenSizes/README.md",
     "components/SegmentedControl/README.md",
     "components/ShortcutsHelp/README.md",
+    "components/Shelf/README.md",
     "components/SignIn/README.md",
     "components/StackingOrder/README.md",
     "components/Stepper/README.md",
@@ -266,6 +267,11 @@
       "name": "FirstRunHints",
       "group": "Canvas",
       "summary": "The welcome over an empty Project, saying where Projects are kept and how to keep a file, and nothing else; gone with the first bead."
+    },
+    {
+      "name": "Shelf",
+      "group": "Overlays",
+      "summary": "The Projects library as paper tags: Projects and the Shelf of Motifs, Add to Shelf, Paste from a Motif and the Shelf import."
     },
     {
       "name": "MenuPanel",
