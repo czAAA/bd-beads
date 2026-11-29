@@ -294,6 +294,104 @@ describe('ProjectSurface: a hold inside an area opens the Radial toolbox (ticket
   })
 })
 
+describe('ProjectSurface: a hold is decided by the moves\' own times (ticket 1267)', () => {
+  /** A busy page: frames wait until `frame` is called, and an event is stamped `at` ms after the press, whenever heard. */
+  async function busy(extra: Record<string, unknown> = {}) {
+    const frames = new Map<number, () => void>()
+    let asked = 0
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => (frames.set((asked += 1), run), asked))
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id))
+    const mounted = await mountSurface(extra)
+    // Vue ignores an event dispatched in the very millisecond its listener was attached, and the clock is faked.
+    vi.advanceTimersByTime(1)
+    const send = async (type: string, at: number, init: Record<string, unknown>, merged?: { at: number; clientX: number; clientY: number }[]) => {
+      const stamp = (event: PointerEvent, ms: number) => Object.defineProperty(event, 'timeStamp', { value: 1000 + ms })
+      const event = stamp(new PointerEvent(type, { bubbles: true, ...PEN, ...init }), at)
+      if (merged) Object.defineProperty(event, 'getCoalescedEvents', { value: () => merged.map((move) => stamp(new PointerEvent(type, { ...PEN, ...move }), move.at)) })
+      mounted.surface.element.dispatchEvent(event)
+      await nextTick()
+    }
+    await send('pointerdown', 0, { ...AT, ...DOWN })
+    const frame = () => {
+      const due = [...frames.values()]
+      frames.clear()
+      due.forEach((run) => run())
+    }
+    /** The two frames after the hold's length that decide it. */
+    const decide = () => (frame(), frame())
+    return { ...mounted, send, frame, decide }
+  }
+  const right = (px: number) => ({ clientX: AT.clientX + px, clientY: AT.clientY })
+  const STROKE = [['hold', POINT], ['hold']]
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('opens at the second frame after the hold\'s length, and not before', async () => {
+    const { wrapper, said, frame } = await busy()
+    vi.advanceTimersByTime(CANVAS_HOLD_MS)
+    frame()
+    expect(said).toEqual([['hold', POINT]])
+    frame()
+    expect(said).toEqual(OPENED)
+    wrapper.unmount()
+  })
+
+  it('a move made inside the hold but heard after its timer and first frame, as WebKit\'s merged moves are, is a stroke', async () => {
+    const { wrapper, said, send, frame } = await busy()
+    vi.advanceTimersByTime(CANVAS_HOLD_MS)
+    frame()
+    await send('pointermove', CANVAS_HOLD_MS - 20, { ...right(DRAG_SLOP_PX + 40), buttons: 1 })
+    frame()
+    expect(said).toEqual(STROKE)
+    expect(wrapper.emitted('cells-primary-move')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('a move merged into a later one counts by its own place and time', async () => {
+    const { wrapper, said, send, decide } = await busy()
+    // The pointer went out and came back: only the merged move says it left.
+    await send('pointermove', CANVAS_HOLD_MS + 100, { ...right(1), buttons: 1 }, [
+      { at: 300, ...right(DRAG_SLOP_PX) },
+      { at: CANVAS_HOLD_MS + 100, ...right(1) },
+    ])
+    vi.advanceTimersByTime(CANVAS_HOLD_MS)
+    decide()
+    expect(said).toEqual(STROKE)
+    wrapper.unmount()
+  })
+
+  it('a move made after the hold, heard before its timer, opens the ring where the pointer was and then slides', async () => {
+    const slid: unknown[][] = []
+    const { wrapper, said, send } = await busy({ onSlide: (...at: unknown[]) => slid.push(['slide', ...at]) })
+    await send('pointermove', CANVAS_HOLD_MS + 100, { ...right(90), buttons: 1 }, [
+      { at: 300, ...right(DRAG_SLOP_PX - 1) },
+      { at: CANVAS_HOLD_MS + 100, ...right(90) },
+    ])
+    expect(said).toEqual(OPENED)
+    expect(slid).toEqual([['slide', { x: POINT.x + 90, y: POINT.y }]])
+    expect(wrapper.emitted('cells-primary-move')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('a lift made inside the hold but heard after its timer is a tap', async () => {
+    const { wrapper, said, send, decide } = await busy()
+    vi.advanceTimersByTime(CANVAS_HOLD_MS)
+    await send('pointerup', CANVAS_HOLD_MS - 20, { ...AT })
+    decide()
+    expect(said).toEqual(STROKE)
+    wrapper.unmount()
+  })
+
+  it('a still press lifted after the hold, before the frame, opens the ring', async () => {
+    const { wrapper, said, send, decide } = await busy()
+    vi.advanceTimersByTime(CANVAS_HOLD_MS)
+    await send('pointerup', CANVAS_HOLD_MS + 5, { ...AT })
+    decide()
+    expect(said).toEqual(OPENED)
+    wrapper.unmount()
+  })
+})
+
 describe('ProjectSurface: where the ring would not open', () => {
   it('opens nothing when the ring stops being able to open during the hold (the Canvas turned read-only)', async () => {
     const { wrapper, surface, said } = await mountSurface()
