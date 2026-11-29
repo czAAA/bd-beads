@@ -4,6 +4,15 @@
 
 /* Values DESIGN.md defines that are not plain color tokens */
 :root, [data-theme="light"], [data-theme="dark"], [data-theme="contrast"] {
+  --paper-tag-cut: 20px; /* Shelf card: a paper tag's cut top-right corner. */
+  --paper-tag-hole: 8px; /* Shelf card: a paper tag's hole. */
+  --paper-tag-hole-inset: 18px; /* Shelf card: the hole's centre, in from the tag's top and right. */
+  --project-tag-min-height: 6.5rem; /* Shelf card: a Project tag's least height. */
+  --project-tag-picture-width: 6.5rem; /* Shelf card: a Project tag's picture well. */
+  --project-tag-picture-height: 5.5rem; /* Shelf card: the well's height. */
+  --motif-tag-min-height: 4.5rem; /* Shelf card: a Motif tag's least height. */
+  --motif-tag-picture: 3.5rem; /* Shelf card: a Motif tag's picture, square. */
+  --motif-tag-move-height: 1.375rem; /* Shelf card: each of Move up, the drag handle and Move down. */
   --slider-thumb-scale: 1.15; /* QualitySlider card: the thumb while it is dragged. */
   --print-letter-balance: 0.1791; /* PrintChartPage card: a bead whose luminance is above it gets an ink letter, else white (markOn). */
   --print-letter-squeeze: 72%; /* PrintChartPage card: horizontal scale of a two-letter Swatch letter (PDF Tz); a letter still wider than 90% of its cell is set in a smaller size. */

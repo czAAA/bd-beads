@@ -105,6 +105,15 @@
   --feedback-screenshot-preview: 3.5rem; /* FeedbackSheet card (ticket 1180): the attached screenshot's thumbnail, square. */
   --panel-item-secondary-height: 22px; /* MenuPanel card: a secondary link under a row (Report a translation problem). */
   --library-thumbnail-size: 44px; /* MenuPanel card (ticket 0982): a Projects library row's thumbnail, the SavedProjects card's circle size. */
+  --paper-tag-cut: 20px; /* Shelf card: a paper tag's cut top-right corner. */
+  --paper-tag-hole: 8px; /* Shelf card: a paper tag's hole. */
+  --paper-tag-hole-inset: 18px; /* Shelf card: the hole's centre, in from the tag's top and right. */
+  --project-tag-min-height: 6.5rem; /* Shelf card: a Project tag's least height. */
+  --project-tag-picture-width: 6.5rem; /* Shelf card: a Project tag's picture well. */
+  --project-tag-picture-height: 5.5rem; /* Shelf card: the well's height. */
+  --motif-tag-min-height: 4.5rem; /* Shelf card: a Motif tag's least height. */
+  --motif-tag-picture: 3.5rem; /* Shelf card: a Motif tag's picture, square. */
+  --motif-tag-move-height: 1.375rem; /* Shelf card: each of Move up, the drag handle and Move down. */
   --panel-edge-fade: 1.5rem; /* MenuPanel card: the fade on each edge of a panel's body where more of it scrolls, 24px. */
   --panel-thumb-width: 3px; /* MenuPanel card: the scroll thumb in the panel's right padding, in line-strong. */
   --panel-thumb-min: 1.5rem; /* MenuPanel card: the scroll thumb is never shorter than 24px. */
