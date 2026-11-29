@@ -175,7 +175,7 @@ describe('browserAccount: Sign out', () => {
     const account = await load()
     remember(ann)
     await account.signOut()
-    expect(fetch.mock.calls[0]).toEqual(['/api/auth/sign-out', { method: 'POST' }])
+    expect(fetch.mock.calls[0]).toEqual(['/api/auth/sign-out', { method: 'POST', signal: expect.any(AbortSignal) }])
     expect(account.remembered()).toBeUndefined()
   })
 
@@ -215,6 +215,81 @@ describe('browserAccount: Delete account (ticket 0082)', () => {
     remember(ann)
     expect(await account.deleteAccount()).toEqual({ ok: false, reason: 'signed-out' })
     expect(account.remembered()).toBeUndefined()
+  })
+})
+
+describe('browserAccount: an answer that never comes (ticket 1228)', () => {
+  /** A backend that takes the request and never answers; the abort ends it as a real `fetch` does. */
+  const silent = () => {
+    const fetch = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))))
+    vi.stubGlobal('fetch', fetch)
+    return fetch
+  }
+  /** What `ask` ends as, once 10 s have passed with the backend silent, and nothing before. */
+  async function endsIn10s<T>(ask: () => Promise<T>): Promise<T> {
+    vi.useFakeTimers()
+    let ended = false
+    const result = ask().finally(() => (ended = true))
+    await vi.advanceTimersByTimeAsync(9_999)
+    expect(ended).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(ended).toBe(true)
+    return result
+  }
+
+  it('asks whether sign-in is available: unavailable, with the usual wait', async () => {
+    silent()
+    const account = await load()
+    expect(await endsIn10s(() => account.canSignIn())).toEqual({ ok: false, reason: 'unavailable', retryAfterSeconds: 60 })
+  })
+
+  it('starts a sign-in: unavailable, and the page does not leave', async () => {
+    silent()
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...location, assign, pathname: '/app/' })
+    const account = await load()
+    expect(await endsIn10s(() => account.startSignIn('t'))).toEqual({ ok: false, reason: 'unavailable', retryAfterSeconds: 60 })
+    expect(assign).not.toHaveBeenCalled()
+  })
+
+  it('checks who is signed in: no answer, and the remembered account stays', async () => {
+    silent()
+    const account = await load()
+    remember(ann)
+    expect(await endsIn10s(() => account.check())).toEqual({ state: 'no-answer' })
+    expect(account.remembered()).toEqual(ann)
+  })
+
+  it('sends settings: no answer, and they keep waiting', async () => {
+    silent()
+    const account = await load()
+    remember(ann)
+    account.settingChanged('theme', 'dark')
+    expect(await endsIn10s(() => account.sendSettings(account.waitingSettings()))).toEqual({ state: 'no-answer' })
+    expect(Object.keys(account.waitingSettings())).toEqual(['theme'])
+  })
+
+  it('signs out: the device forgets the account at once and the call ends', async () => {
+    silent()
+    const account = await load()
+    remember(ann)
+    await expect(endsIn10s(() => account.signOut())).resolves.toBeUndefined()
+    expect(account.remembered()).toBeUndefined()
+  })
+
+  it('deletes the account: unconfirmed, and the device stays signed in', async () => {
+    silent()
+    const account = await load()
+    remember(ann)
+    expect(await endsIn10s(() => account.deleteAccount())).toEqual({ ok: false, reason: 'unconfirmed' })
+    expect(account.remembered()).toEqual(ann)
+  })
+
+  it('gives up on an answer whose body never arrives, too', async () => {
+    backend(() => ({ ok: true, status: 200, json: () => new Promise(() => {}) }) as unknown as Response)
+    const account = await load()
+    remember(ann)
+    expect(await endsIn10s(() => account.check())).toEqual({ state: 'no-answer' })
   })
 })
 

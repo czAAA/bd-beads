@@ -257,6 +257,16 @@ describe('useAccountFlow: Delete account (ticket 0082)', () => {
     expect(showToast).toHaveBeenCalledWith('account-deleted', en.account.deleted, 'success')
   })
 
+  it('says the deletion could not be confirmed, and keeps the device signed in', async () => {
+    const { account, flow, showToast } = setup({ remembered: ann, session: ann })
+    await settled()
+    vi.spyOn(account, 'deleteAccount').mockResolvedValue({ ok: false, reason: 'unconfirmed' })
+    flow.onRequestDeleteAccount()
+    await flow.onConfirmDeleteAccount()
+    expect(flow.account.value).toEqual(ann)
+    expect(showToast).toHaveBeenCalledWith('account-deleted', en.account.deleteUnconfirmed, 'info')
+  })
+
   it('asks the backend once for two quick presses of the confirm', async () => {
     const { account, flow } = setup({ remembered: ann, session: ann })
     await settled()
