@@ -123,7 +123,7 @@ function turnedNames(project: Project, turn: ReturnType<typeof turnedBeads>): Pr
 export function rotateLayerSelection(project: Project, selection: Selection): RotatedSelection & { covered: number; dropped: number } {
   const layer = selectionLayer(selection)
   const before = layerSheet(project, layer)
-  if (!before.geometry.grid) {
+  if (!before.geometry.inRows) {
     return rotateCustomSelection(project, selection, before, layer)
   }
   const { edge } = before

@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "fixed",
+  "line": {
+    "en": "On a turned Frame, a Selection follows the beads’ own rows: one row can be selected, and it grows one row at a time",
+    "ru": "На повёрнутой рамке выделение идёт по рядам самих бисерин: можно выделить один ряд, и оно растёт по одному ряду",
+    "uk": "На повернутій рамці виділення йде по рядах самих бісерин: можна виділити один ряд, і воно росте по одному ряду",
+    "be": "На павернутай рамцы вылучэнне ідзе па радах саміх пацерак: можна вылучыць адзін рад, і яно расце па адным радзе",
+    "zh": "在旋转过的框上，选区按珠子自身的行计算：可以只选一行，并一行一行地扩大",
+    "es": "En un marco girado, la selección sigue las filas de las cuentas: se puede elegir una sola fila y crece fila a fila",
+    "pl": "Na obróconej ramce zaznaczenie idzie po rzędach samych koralików: można zaznaczyć jeden rząd i rośnie po jednym rzędzie"
+  }
+}

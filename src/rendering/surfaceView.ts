@@ -1,6 +1,7 @@
 import type { Rect, FrameSheet } from '../domain/canvas'
 import { isFrameLayer, rotationSwapsAxes, type FrameRef, type GridPosition, type Layer as LayerRef, type Rotation } from '../domain/grid'
 import { frameGeometry } from '../domain/frameShape'
+import { nearestQuarterTurn } from '../domain/canvasOrientation'
 import { laidRect } from '../domain/frameOrientation'
 import { gridGeometry, type LayerGeometry } from '../domain/layerGeometry'
 import { columnCycle, describeWeave, rowCycle, wholeCycles, type BeadCell, type Technique, type TechniqueSettings, type Weave } from '../domain/weave'
@@ -176,6 +177,12 @@ interface Sheet {
   ref: FrameRef
   layer: Layer
   laid: Rect
+  /** Its own rows and columns as a rectangle. */
+  edge: Rect
+  /** The quarter turn its drawing is at; the view's where it has none of its own. */
+  rotation: Rotation | undefined
+  /** How many quarters its rows and columns lie turned in that drawing: a turned grid's. */
+  cellTurns: number
   own: ((at: number) => Affine) | undefined
   margin: Region | undefined
 }
@@ -217,6 +224,11 @@ function composed(outer: Affine, inner: Affine): Affine {
   }
 }
 
+/** The rectangle with two points as opposite corners. */
+function boxRound(a: Scroll, b: Scroll): Region {
+  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) }
+}
+
 /** Which layer a block of beads is measured in: the Canvas (the default) or the Frame laid over it, by reference
  * (ticket 1216; ticket 1217 has the UI name the layer itself). */
 export type ViewLayer = LayerRef
@@ -229,9 +241,13 @@ export interface SurfaceView {
   /** Where a bead's centre is in the viewport. With a `layer` the position is that layer's own (a Frame's cell by its
    * own row and column, ADR 0066); without, a Canvas position. */
   beadToPoint(position: GridPosition, layer?: ViewLayer): Scroll
-  // The rectangle a block of beads covers in the viewport, with the half bead an offset technique's shifted rows add on
-  // the right.
+  // The rectangle a block of a layer's rows and columns covers in the viewport, with the half bead an offset technique's
+  // shifted rows add on the right; on a turned Frame, turned with it (ticket 1279). On a Custom frame, which has no rows,
+  // a block of the cells of the rectangle it lies in.
   beadBox(box: Rect, layer?: ViewLayer): Region
+  /** The rectangle in the viewport of a block counted on a layer as it lies, whatever its own rows and columns do: a
+   * turned Frame's line and rulers. The same as `beadBox` on every other layer. */
+  laidBox(box: Rect, layer?: ViewLayer): Region
   /** The bead under a point of the viewport, or undefined between beads (ADR 0018). A point on the Frame is its bead, by
    * its own row and column; a point on the Canvas beside it, whose position the Frame's own count would claim, is none. */
   pointToBead(point: Scroll): GridPosition | undefined
@@ -248,9 +264,16 @@ export interface SurfaceView {
   /** The Frame's cell under a point on a Custom frame, on a bead or not (ticket 0594): what the Select tool marks out
    * there, a rectangle on screen; none off the Frame or on one without a shape. */
   frameCellAt(point: Scroll): (GridPosition & { layer: FrameRef }) | undefined
-  /** The bead position nearest a point, gaps and rounded corners included, in a layer's geometry and its own count: what
-   * dragging a Selection needs. */
+  /** The bead position nearest a point, gaps and rounded corners included, in a layer's own rows and columns (a Custom
+   * frame's: the cells of its rectangle): what dragging a Selection needs. */
   pointToCell(point: Scroll, layer?: ViewLayer): GridPosition
+  /** The cell nearest a point of the rectangle a layer lies in (see `laidBox`): what resizing a Frame needs. */
+  pointToLaidCell(point: Scroll, layer?: ViewLayer): GridPosition
+  /** Where the middle of a cell of the rectangle a layer lies in is (see `pointToLaidCell`): the cell alone, without the
+   * half bead a block's box adds on a staggered Weave. */
+  laidCentre(cell: GridPosition, layer?: ViewLayer): Scroll
+  /** How far a layer's rows and columns lie turned on screen, clockwise: which of them a handle on a side drags. */
+  cellTurn(layer?: ViewLayer): Rotation
   /** The bead position a drag pressed at `pressed` (grid space, `pointToGrid`) has carried `from` to, the pointer now
    * at `point`: as far as the pointer went, in whole beads, or in whole stagger cycles of the layer's Weave, which is
    * how a Piece moves (ticket 1150). Not the position under the pointer: on a staggered Weave that one zigzags. */
@@ -286,6 +309,13 @@ export function gridBox(weave: Weave, box: Rect): Region {
 /** A box of a Layer geometry, in bead widths, in grid px (ticket 0630). */
 export function inGridPx({ x, y, width, height }: Region): Region {
   return { x: x * CELL_SIZE_PX, y: y * CELL_SIZE_PX, width: width * CELL_SIZE_PX, height: height * CELL_SIZE_PX }
+}
+
+/** A turned grid's `ownToLaid` in grid px, as a canvas's `transform` takes it; none where rows and columns lie as drawn. */
+export function ownToLaidPx({ ownToLaid }: LayerGeometry): [number, number, number, number, number, number] | undefined {
+  if (!ownToLaid) return undefined
+  const [a, b, c, d, e, f] = ownToLaid
+  return [a, b, c, d, e * CELL_SIZE_PX, f * CELL_SIZE_PX]
 }
 
 /** The size in grid px of a block of beads from the first position of a layer: what a Frame covers on the Canvas. */
@@ -340,6 +370,9 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       layer,
       // The rectangle the Frame lies in, turned with it (ticket 0667).
       laid: laidRect({ ...unwoven(placed), ...sheetWeave }),
+      edge: { row: 0, column: 0, rows: placed.rows, columns: placed.columns },
+      rotation: drawing?.rotation,
+      cellTurns: layer.geometry.ownToLaid ? (placed.quarterTurns ?? 0) : 0,
       own: drawing ? frameTransform(layer, drawing, zoom, scroll) : undefined,
       margin: drawing?.sheet,
     }
@@ -355,8 +388,23 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
     const own = sheetNamed(layer)?.own
     return own ? applied(own(at), x, y) : displayed(layer.origin.x + x * layer.scale, layer.origin.y + y * layer.scale, at)
   }
-  const displayedBox = (box: Rect, at: number, layer: Layer): Region => {
-    const grid = gridBox(layer.weave, box)
+  /** The turned grid of a layer as a transform of its own px: from its rows and columns to where they lie; none where
+   * they lie as drawn. */
+  const turnOf = ({ geometry }: Layer): Affine | undefined => {
+    const matrix = ownToLaidPx(geometry)
+    if (!matrix) return undefined
+    const [a, b, c, d, e, f] = matrix
+    return { a, b, c, d, e, f }
+  }
+  /** A layer's px as its rows and columns count them, of a point of its px as it lies. */
+  const unturned = (layer: Layer, point: Scroll): Scroll => {
+    const turn = turnOf(layer)
+    return turn ? applied(inverted(turn), point.x, point.y) : point
+  }
+  const displayedBox = (box: Rect, at: number, layer: Layer, turn?: Affine): Region => {
+    const cells = gridBox(layer.weave, box)
+    // A quarter turn keeps a rectangle one: two opposite corners give it.
+    const grid = turn ? boxRound(applied(turn, cells.x, cells.y), applied(turn, cells.x + cells.width, cells.y + cells.height)) : cells
     // Four corners, as a layer with its own transform may lie at an angle to the view.
     const corners = [placed(layer, grid.x, grid.y, at), placed(layer, grid.x + grid.width, grid.y + grid.height, at), placed(layer, grid.x + grid.width, grid.y, at), placed(layer, grid.x, grid.y + grid.height, at)]
     const xs = corners.map((corner) => corner.x)
@@ -445,7 +493,11 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const at = placed(layer, box.x + box.width / 2, box.y + box.height / 2, zoom)
       return { x: at.x - scroll.x, y: at.y - scroll.y }
     },
-    beadBox: (box, layer) => inViewport(displayedBox(box, zoom, layerNamed(layer))),
+    beadBox: (box, name) => {
+      const layer = layerNamed(name)
+      return inViewport(displayedBox(box, zoom, layer, turnOf(layer)))
+    },
+    laidBox: (box, layer) => inViewport(displayedBox(box, zoom, layerNamed(layer))),
     pointToHit,
     onMarginSheet,
     offShapeAt: (point) => {
@@ -468,8 +520,11 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
     frameCellAt: (point) => {
       const hit = sheetAt(point)
       if (!hit || hit.on.layer.geometry.grid) return undefined
-      const { layer: laidOut, laid: rect, ref } = hit.on
-      const cell = cellIn(laidOut, hit.at.x, hit.at.y)
+      const { layer: laidOut, laid, ref } = hit.on
+      const own = unturned(laidOut, hit.at)
+      const cell = cellIn(laidOut, own.x, own.y)
+      // Within its own rows and columns where it has them, else the rectangle it lies in.
+      const rect = laidOut.geometry.inRows ? hit.on.edge : laid
       const within = { row: Math.min(Math.max(cell.row, 0), rect.rows - 1), column: Math.min(Math.max(cell.column, 0), rect.columns - 1) }
       return { ...within, layer: ref }
     },
@@ -479,8 +534,23 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
     },
     pointToCell: (point, layer) => {
       const on = layerNamed(layer)
-      const own = ownPoint(on, point)
+      const own = unturned(on, ownPoint(on, point))
       return cellIn(on, own.x, own.y)
+    },
+    pointToLaidCell: (point, layer) => {
+      const on = layerNamed(layer)
+      const lying = ownPoint(on, point)
+      return cellIn(on, lying.x, lying.y)
+    },
+    laidCentre: (cell, name) => {
+      const layer = layerNamed(name)
+      const box = positionBoxPx(layer.weave, cell.row, cell.column)
+      const at = placed(layer, box.x + box.width / 2, box.y + box.height / 2, zoom)
+      return { x: at.x - scroll.x, y: at.y - scroll.y }
+    },
+    cellTurn: (name) => {
+      const sheet = sheetNamed(layerNamed(name))
+      return nearestQuarterTurn((sheet?.rotation ?? rotation) + (sheet?.cellTurns ?? 0) * 90)
     },
     carriedCell: (from, pressed, point, layer, byCycles = false) => {
       const on = layerNamed(layer)
@@ -488,7 +558,10 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const { across, down } = beadStepPx(weave)
       // How far the pointer went in the layer's own px: the Frame's through its own transform where it has one.
       const [gridX, gridY] = toGrid(point)
-      const went = sheetNamed(on)?.own ? difference(ownPoint(on, point), ownPoint(on, gridPoint(pressed.x, pressed.y))) : { x: (gridX - pressed.x) / on.scale, y: (gridY - pressed.y) / on.scale }
+      const own = !!sheetNamed(on)?.own
+      const now = own ? ownPoint(on, point) : { x: gridX / on.scale, y: gridY / on.scale }
+      const then = own ? ownPoint(on, gridPoint(pressed.x, pressed.y)) : { x: pressed.x / on.scale, y: pressed.y / on.scale }
+      const went = difference(unturned(on, now), unturned(on, then))
       const rows = wholeCycles(went.y / down, byCycles ? rowCycle(weave) : 1)
       const columns = wholeCycles(went.x / across, byCycles ? columnCycle(weave) : 1)
       return { row: from.row + rows, column: from.column + columns }

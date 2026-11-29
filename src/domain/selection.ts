@@ -1,18 +1,18 @@
-import { isFrameLayer, type GridPosition } from './grid'
+import { isFrameLayer, type FrameRef, type GridDimensions, type GridPosition } from './grid'
 import { canvasMirrors, counterparts, MIRROR_OFF, type MirrorSetting } from './mirror'
 import { beadBounds, beadCount, colorAt, frameContains, withColors, type BeadMap, type Rect } from './canvas'
 import type { FrameEdge } from './frame'
 import type { Weave } from './weave'
+import { laidFrame, seenSize } from './frameOrientation'
 import { layerAt, layerSheet, onLayer, shownBeads, type Layer, type LayerSheet } from './layers'
 import { coversOf } from './sheets'
-import { beadsOfLayer, framesOf, heldWeave, type Layered } from './layerRecord'
+import { beadsOfLayer, frameById, framesOf, heldWeave, type Layered } from './layerRecord'
 import { coverList, coverOf, inMargin, trimToAllowed, type Covers } from './margin'
 import { pieceBeadsAt } from './pieces'
 import { paintCells } from './drawing'
 import type { Project } from './project'
 import { isInFinishedRow } from './rowProgress'
 import { blockOnGrid, layerTurn, onScreen, type BlockTurn } from './pasteTurn'
-import { turnedGrid } from './frameShape'
 import { aimOf, cellOfBead, copiedFromCustom, landOnLayout, pointsOfCells, positionsInRectangle, type PlacedColor } from './customSelection'
 
 /** A rectangular area of a Project's grid, marked out with the Select tool (CONTEXT.md's Selection): top-left corner
@@ -126,6 +126,20 @@ export function pieceSelectionAt(beads: BeadMap, weave: Weave, at: GridPosition,
   const box = trimToAllowed(list, { top, left, rows: Math.max(...rows) - top + 1, columns: Math.max(...columns) - left + 1 }, at)
   const cells = box && members.filter((member) => frameContains(selectionFrame(box), member))
   return box && cells && { ...box, cells }
+}
+
+/** The rectangle of a Frame a Selection over the whole of it takes: its own rows and columns, or on a Custom frame,
+ * which has none, the rectangle it lies in; none without the Frame. */
+export function frameSelectionArea(project: Project, ref: FrameRef): Rect | undefined {
+  if (!frameById(project, ref)) return undefined
+  const { geometry, edge } = layerSheet(project, ref)
+  return geometry.inRows ? edge : laidFrame(project, ref)
+}
+
+/** A Selection's columns and rows as seen: a turned Frame's own lie across (ticket 1279). */
+export function seenSelectionSize(project: Layered, selection: Selection): GridDimensions {
+  const { rows, columns } = selection
+  return seenSize({ ...frameById(project, selectionLayer(selection)), rows, columns })
 }
 
 /** The Selection Select all makes (tickets 414, 428): the Frame's inside when there is a Frame, else the rectangle
@@ -256,8 +270,8 @@ export function selectionLayer(selection: Selection): Layer {
 export function copyLayerSelection(project: Project, selection: Selection): CopiedBlock | undefined {
   const layer = selectionLayer(selection)
   const sheet = layerSheet(project, layer)
-  if (!sheet.geometry.grid && !(sheet.frame && turnedGrid(sheet.frame))) return copyCustomSelection(sheet, selection)
-  const block = sheet.geometry.grid ? copySelection(sheet, selection, selectableOn(project, sheet)) : copyTurnedSelection(sheet, selection)
+  if (!sheet.geometry.inRows) return copyCustomSelection(sheet, selection)
+  const block = copySelection(sheet, selection, selectableOn(project, sheet))
   const turn = layerTurn(project, layer, sheet)
   return block && turn ? { ...block, turn } : block
 }
@@ -267,7 +281,7 @@ export function copyLayerSelection(project: Project, selection: Selection): Copi
 export function selectionHasBeads(project: Project, selection: Selection): boolean {
   const layer = selectionLayer(selection)
   const sheet = layerSheet(project, layer)
-  if (!sheet.geometry.grid) return copyCustomSelection(sheet, selection) !== undefined
+  if (!sheet.geometry.inRows) return copyCustomSelection(sheet, selection) !== undefined
   const selectable = selectableOn(project, sheet)
   const holds = ({ row, column }: GridPosition) => selectable(row, column) && !!colorAt(sheet.beads, row, column)
   if (selection.cells) return selection.cells.some((cell) => holds(cell))
@@ -289,19 +303,6 @@ function copyCustomSelection(sheet: LayerSheet, selection: Selection): CopiedBlo
   return copied && { ...blockOfBeads(copied.cells), points: copied.points }
 }
 
-/** Snapshots a turned Frame's Selection (ticket 1272): its beads in the Frame's own rows and columns, for a Paste onto a
- * grid, and their places on screen, which keep each bead's stagger for a Paste back onto a turned Frame. Both are
- * anchored on the first bead as seen. */
-function copyTurnedSelection(sheet: LayerSheet, selection: Selection): CopiedBlock | undefined {
-  const copied = copiedFromCustom(sheet, selection)
-  if (!copied) return undefined
-  const own = positionsInRectangle(sheet, selection).flatMap(({ row, column }) => {
-    const color = colorAt(sheet.beads, row, column)
-    return color ? [{ row, column, color }] : []
-  })
-  return { ...blockOfBeads(own), points: copied.points }
-}
-
 /** Beads as a block trimmed to the box round them, anchored on the first. */
 function blockOfBeads(beads: readonly PastedCell[]): CopiedBlock {
   const top = Math.min(...beads.map(({ row }) => row))
@@ -314,7 +315,7 @@ function blockOfBeads(beads: readonly PastedCell[]): CopiedBlock {
   return { rows, columns, colors, anchor: { row: first.row - top, column: first.column - left } }
 }
 
-/** Where a block's beads land on a Custom frame or a turned Frame aimed at its cell `at`: its anchor bead on that cell's centre, each other
+/** Where a block's beads land on a Custom frame aimed at its cell `at`: its anchor bead on that cell's centre, each other
  * bead as it lay on screen, and how many fell on a Seam or Off-shape (ticket 0594). */
 function landedOnCustom(sheet: LayerSheet, block: CopiedBlock, at: GridPosition): ReturnType<typeof landOnLayout> {
   const points = block.points ?? onScreen(pointsOfCells(sheet, pastedCells(block, { row: 0, column: 0 }), block.anchor), block.turn)
@@ -325,7 +326,7 @@ function landedOnCustom(sheet: LayerSheet, block: CopiedBlock, at: GridPosition)
 /** Every position in a Selection on its layer: the Selection's rectangle (a shape's own cells), cut to what the layer
  * shows (`selectableOn`); on a Custom frame every bead whose centre lies in it (ticket 0594). */
 export function selectionCells(sheet: LayerSheet, selection: Selection, selectable: (row: number, column: number) => boolean): GridPosition[] {
-  if (!sheet.geometry.grid) return positionsInRectangle(sheet, selection).map(({ row, column }) => ({ row, column }))
+  if (!sheet.geometry.inRows) return positionsInRectangle(sheet, selection).map(({ row, column }) => ({ row, column }))
   const mask = selectionMask(selection)
   const cells: GridPosition[] = []
   for (let row = selection.top; row < selection.top + selection.rows; row++) {
@@ -365,7 +366,7 @@ export function pasteOnLayer(project: Project, block: CopiedBlock, at: GridPosit
    * (spec 0702's Edges). */
   let sources: readonly GridPosition[] = []
   const stamped = (sheet: LayerSheet): BeadMap => {
-    if (!sheet.geometry.grid) return withColors(sheet.beads, landedOnCustom(sheet, block, at).landed)
+    if (!sheet.geometry.inRows) return withColors(sheet.beads, landedOnCustom(sheet, block, at).landed)
     const stamp = stampBlock(sheet, blockFor(project, block, layer, sheet), at, mirror)
     sources = stamp.sources
     return stamp.beads
@@ -408,7 +409,7 @@ export interface PasteStamp {
 export function pasteStampOnLayer(project: Project, block: CopiedBlock, at: GridPosition): PasteStamp | undefined {
   const layer = layerAt(project, at)
   const sheet = layerSheet(project, layer)
-  if (!sheet.geometry.grid) return undefined
+  if (!sheet.geometry.inRows) return undefined
   const laid = blockFor(project, block, layer, sheet)
   const corner = { row: at.row - laid.anchor.row, column: at.column - laid.anchor.column }
   const { edge } = sheet
@@ -449,7 +450,7 @@ export function pasteLostCount(project: Project, block: CopiedBlock, at: GridPos
   const layer = layerAt(project, at)
   if (!isFrameLayer(layer)) return { count: 0, loss: 'edge' }
   const sheet = layerSheet(project, layer)
-  if (!sheet.geometry.grid) return { count: landedOnCustom(sheet, block, at).dropped, loss: 'shape' }
+  if (!sheet.geometry.inRows) return { count: landedOnCustom(sheet, block, at).dropped, loss: 'shape' }
   const cells = stampedCells(blockFor(project, block, layer, sheet), at)
   return { count: cells.filter((cell) => !frameContains(sheet.edge!, cell)).length, loss: 'edge' }
 }
@@ -460,6 +461,6 @@ export function pasteAimAtBead(project: Project, position: GridPosition): GridPo
   const layer = layerAt(project, position)
   if (!isFrameLayer(layer)) return position
   const sheet = layerSheet(project, layer)
-  if (sheet.geometry.grid) return position
+  if (sheet.geometry.inRows) return position
   return { ...cellOfBead(sheet, position), layer }
 }

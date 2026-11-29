@@ -48,7 +48,7 @@ export function selectionAfterMove(selection: Selection, rows: number, columns: 
 function liftedFrom(project: Project, selection: Selection) {
   const layer = selectionLayer(selection)
   const sheet = layerSheet(project, layer)
-  if (!sheet.geometry.grid) return undefined
+  if (!sheet.geometry.inRows) return undefined
   const selectable = selectableOn(project, sheet)
   const finished = (cell: GridPosition) => isFrameLayer(layer) && isInFinishedRow(project, { ...cell, layer }, layer)
   const lifted: BeadChange[] = []

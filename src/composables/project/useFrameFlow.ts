@@ -19,7 +19,7 @@ import { frameById, frameIdOf, frameOf, framesOf, heldWeave, layerOf, firstFrame
 import { framesFull } from '../../domain/frameLimit'
 import { nextFrameName } from '../../domain/frameNames'
 import { frameLabel } from '../../i18n/frameLabel'
-import { copyLayerSelection, type CopiedBlock } from '../../domain/selection'
+import { copyLayerSelection, type CopiedBlock, frameSelectionArea } from '../../domain/selection'
 import { frameWeave, layerWeave, sameWeave } from '../../domain/layerWeave'
 import { frameKeyStep } from '../../domain/framePlacement'
 import { coversOf, tablePointOf } from '../../domain/sheets'
@@ -477,8 +477,8 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     const ref = removing.value ?? firstFrameId(project)
     const frame = frameById(project, ref)
     if (!project || !frame) return
-    const laid = laidFrame(project, ref)!
-    const block = copyLayerSelection(project, { top: 0, left: 0, rows: laid.rows, columns: laid.columns, layer: frameIdOf(frame) })
+    const { row: top, column: left, rows, columns } = frameSelectionArea(project, ref)!
+    const block = copyLayerSelection(project, { top, left, rows, columns, layer: frameIdOf(frame) })
     if (commit(undefined, 'set', ref) && block) deps.copyToClipboard?.(block)
   }
 

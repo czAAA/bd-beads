@@ -148,7 +148,7 @@ describe('the numbers of a ruled box', () => {
         const laid = rulerLayout(subject, surface, { fontPx: 11, numbers: true }, ref)
         const labels = laid.labels.filter((label) => label.kind === 'frame')
         const why = `canvas ${canvasTurn}, frame ${angle}`
-        const middle = surface.beadBox(laid.boxes[0]!, ref)
+        const middle = surface.laidBox(laid.boxes[0]!, ref)
         const sides = new Set(labels.map(({ x, y }) => (Math.abs(x - middle.x - middle.width / 2) > Math.abs(y - middle.y - middle.height / 2) ? (x < middle.x ? 'left' : 'right') : y < middle.y ? 'top' : 'bottom')))
         expect([...sides].sort(), why).toEqual(['left', 'top'])
         // 1 is at the top-left as seen: the first of the top ruler is its leftmost, the first of the left ruler its topmost.
@@ -529,7 +529,7 @@ describe('the numbers of a staggered Frame lying turned (ticket 1248)', () => {
     const ref = frameIdIn(subject)
     const surface = surfaceView({ space: OPEN_SPACE, technique, frame: turned, frameLayer: ref, frameDrawing: ownDrawing(300), rotation: 0, zoom: 1, viewport: { width: 2000, height: 2000 } })
     const { labels, boxes } = rulerLayout(subject, surface, { fontPx: 11, numbers: true }, ref)
-    const shown = surface.beadBox(boxes[0]!, ref)
+    const shown = surface.laidBox(boxes[0]!, ref)
     const line = boxes[0]!.outset
     const top = labels.filter((label) => label.y < shown.y)
     const left = labels.filter((label) => label.x < shown.x && label.y >= shown.y)

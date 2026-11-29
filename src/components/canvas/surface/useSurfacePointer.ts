@@ -671,7 +671,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   /** Reports the cell at `point` to whichever drag is held: a Frame's, a Selection's adjust or a Select drag. */
   function followHeldDrag(point: { x: number; y: number }): void {
     const carried = carryGrip && surface.value.carriedCell(carryGrip.from, carryGrip.pressed, point, gestureLayer, carryGrip.byCycles)
-    if (framing.value) emit('frame-drag', surface.value.pointToCell({ x: point.x + frameGrip.x, y: point.y + frameGrip.y }, gestureLayer), tableAt(point))
+    if (framing.value) emit('frame-drag', surface.value.pointToLaidCell({ x: point.x + frameGrip.x, y: point.y + frameGrip.y }, gestureLayer), tableAt(point))
     else if (adjusting.value) emit('selection-drag', carried ?? surface.value.pointToCell(point, gestureLayer))
     else if (selectDrag) {
       const near = surface.value.pointToCell(point, selectLayer)
@@ -860,9 +860,9 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
         rootEl.value?.setPointerCapture?.(event.pointerId)
         gestureLayer = frame
         carryGrip = undefined
-        const pressed = cellNear(event, gestureLayer)
         const point = pointInDrawing(event)
-        const middle = surface.value.beadToPoint(pressed, gestureLayer)
+        const pressed = surface.value.pointToLaidCell(point, gestureLayer)
+        const middle = surface.value.laidCentre(pressed, gestureLayer)
         frameGrip = { x: middle.x - point.x, y: middle.y - point.y }
         emit('frame-press', target, pressed, frame, tableAt(point))
         event.preventDefault()
@@ -879,7 +879,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
       const found: FramePress = held.cells
         ? { kind: onHeldPiece(event, held) ? 'inside' : 'outside' }
         : selectionHasHandles(held)
-          ? areaPressAt(box, quarterTurnOf(props.project), point, touchInput.value, AREA_SHEET_OUTSET)
+          ? areaPressAt(box, surface.value.cellTurn(selectionViewLayer()), point, touchInput.value, AREA_SHEET_OUTSET)
           : { kind: pointInBox(box, point) ? 'inside' : 'outside' }
       const target: FramePress = areaHandlesOnly.value && found.kind !== 'handle' ? { kind: 'outside' } : found
       if (target.kind !== 'outside') {

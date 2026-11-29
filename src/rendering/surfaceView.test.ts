@@ -1,3 +1,4 @@
+import { handleEdges } from './frameHandles'
 import { FRAME_ID } from '../testUtils/frameId'
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
@@ -355,6 +356,23 @@ describe('a Frame lying turned on the Canvas (ticket 0667)', () => {
     expect(view.beadToPoint({ row: 0, column: 0 }, FRAME_ID)).toEqual(at(3.5, 0.5))
   })
 
+  it('counts a block, a drag and a handle in its own rows and columns, turned as it lies (ticket 1279)', () => {
+    // Its first column of 4 beads lies along the top, right to left.
+    const column = { row: 0, column: 0, rows: 4, columns: 1 }
+    expect(view.beadBox(column, FRAME_ID)).toEqual({ x: 0, y: 0, width: 4 * CELL_SIZE_PX, height: CELL_SIZE_PX })
+    expect(view.pointToCell(at(0.5, 5.5), FRAME_ID)).toEqual({ row: 3, column: 5 })
+    // Down on screen is along its rows' columns; left is down its rows.
+    const pressed = view.pointToGrid(at(3.5, 0.5))
+    expect(view.carriedCell({ row: 0, column: 0 }, pressed, at(2.5, 2.5), FRAME_ID)).toEqual({ row: 1, column: 2 })
+    expect(handleEdges(view.cellTurn(FRAME_ID), 'bottom')).toEqual(['right'])
+    expect(view.cellTurn('canvas')).toBe(0)
+  })
+
+  it('takes the middle of a laid cell without a staggered block\'s half bead (tickets 0977, 1279)', () => {
+    const staggered = surfaceView({ space: OPEN_SPACE, technique: 'brick', frame: { rows: 4, columns: 6, technique: 'brick' }, rotation: 0, zoom: 1 })
+    expect(staggered.laidCentre({ row: 0, column: 2 }, FRAME_ID)).toEqual(staggered.beadToPoint({ row: 0, column: 2 }, FRAME_ID))
+  })
+
   it('hides the Canvas under what it covers, and only there', () => {
     expect(view.pointToHit(at(3.5, 5.5))!.layer).toBe(FRAME_ID)
     expect(view.pointToHit(at(4.5, 0.5))).toEqual({ row: 0, column: 4, layer: 'canvas' })
@@ -363,7 +381,8 @@ describe('a Frame lying turned on the Canvas (ticket 0667)', () => {
   it('draws its line round what it covers, and gives the Select tool the cells under a point', () => {
     const line = view.frameBox({ row: 0, column: 0, ...frame })
     expect(line.width).toBeLessThan(line.height)
-    expect(view.frameCellAt(at(3.5, 5.5))).toEqual({ row: 5, column: 3, layer: FRAME_ID })
+    expect(view.frameCellAt(at(3.5, 5.5))).toEqual({ row: 0, column: 5, layer: FRAME_ID })
+    expect(view.pointToLaidCell(at(3.5, 5.5), FRAME_ID)).toEqual({ row: 5, column: 3 })
   })
 })
 

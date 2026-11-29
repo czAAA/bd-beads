@@ -1,6 +1,6 @@
 import type { Rect } from './canvas'
 import type { ShapedSheet } from './frameShape'
-import { layoutNeighbors, layoutPosition, layoutPositionAt, turnedLayout, type FrameLayout, type LayoutPoint, type LayoutPosition, type LayoutSymmetry } from './frameLayout'
+import { layoutNeighbors, layoutPosition, layoutPositionAt, type FrameLayout, type LayoutPoint, type LayoutSymmetry } from './frameLayout'
 import type { GridDimensions, GridPosition } from './grid'
 import { describeWeave, type Weave } from './weave'
 import { insideBounds, type Box, type SpanAxis } from './weaveGeometry'
@@ -24,6 +24,10 @@ export interface LayerGeometry {
    * column put on the Canvas's and Pieces are found on, and its beads stand upright in them, which rulers number and a
    * chart rules lines between; a Custom frame's are named by round and place, its beads turned to their panels (ADR 0077). */
   readonly grid: boolean
+  /** Whether it is laid out in rows and columns of its own (the Canvas, a Frame without a shape, upright or turned):
+   * a Selection, Copy, Paste, Rotate and a move count in those, however the Layer lies on screen (ticket 1279). A Custom
+   * frame has none: they count in the cells of the rectangle it lies in, by where its beads are on screen. */
+  readonly inRows: boolean
   /** Every position that holds a bead, within the Layer's edge; none on an open Canvas, which has no edge. */
   positions(): readonly GridPosition[]
   /** Whether a position holds a bead: inside the edge, and where the layout has one. */
@@ -50,7 +54,8 @@ export interface LayerGeometry {
    * lines by. Only a layout with one has it. */
   symmetry?: () => LayoutSymmetry & { centre: LayoutPoint }
   /** A Frame's turned grid (ticket 1269): the matrix `[a, b, c, d, e, f]` that lays a point of its own grid, upright,
-   * where the turned grid puts it, in the same units. What a Selection's outline is traced through. None elsewhere. */
+   * where the turned grid puts it, in the same units. Everything measured in its rows and columns (a Selection's box,
+   * the cell under a pointer, an outline) goes through it. None elsewhere, whose rows and columns lie as drawn. */
   readonly ownToLaid?: Matrix
 }
 
@@ -68,6 +73,7 @@ export function gridGeometry(weave: Weave, bounds?: Rect): LayerGeometry {
   const within = bounds && bounds.row === 0 && bounds.column === 0 ? bounds : undefined
   return {
     grid: true,
+    inRows: true,
     positions: () => {
       if (!bounds) return []
       const all: GridPosition[] = []
@@ -134,6 +140,7 @@ export function layoutGeometry(layout: FrameLayout, frame: ShapedSheet): LayerGe
   const all = (): GridPosition[] => layout.positions.map(({ row, column }) => ({ row, column }))
   return {
     grid: false,
+    inRows: false,
     positions: all,
     hasPosition: (position) => layoutPosition(layout, position) !== undefined,
     neighbors: (position) => layoutNeighbors(layout, position),
@@ -210,32 +217,6 @@ export function turnedGridSize(sheet: TurnedGrid): GridDimensions {
   return sheet.quarterTurns ? turnedGridPlacement(sheet).laid : { rows: sheet.rows, columns: sheet.columns }
 }
 
-// A turned grid's layout is built once per Weave, size and turn; a Frame being resized makes a new size at each step,
-// so only the last few are kept.
-const gridLayouts = new Map<string, FrameLayout>()
-const GRID_LAYOUTS_KEPT = 4
-
-/** A Frame's own grid as a layout (ticket 0667): each of its positions upright at its centre, one panel, turned as
- * the Frame lies. What a Selection, Paste and Rotate over a turned Frame land beads by, as on a Custom frame. */
-export function turnedGridLayout(sheet: TurnedGrid): FrameLayout {
-  const { description, aspect, turns, own } = turnedGridPlacement(sheet)
-  const key = `${sheet.technique} ${JSON.stringify(sheet.techniqueSettings ?? {})} ${aspect} ${sheet.rows} ${sheet.columns}`
-  let base = gridLayouts.get(key)
-  if (!base) {
-    const positions: LayoutPosition[] = []
-    for (let row = 0; row < sheet.rows; row += 1) {
-      for (let column = 0; column < sheet.columns; column += 1) {
-        positions.push({ row, column, panel: 0, angle: 0, ...description.center({ row, column }, 1, aspect) })
-      }
-    }
-    const centre = { x: own.width / 2, y: own.height / 2 }
-    base = { positions, panels: [{ part: 0, order: 0 }], joins: [], width: own.width, height: own.height, centre, seams: [], beadDepth: aspect }
-    gridLayouts.set(key, base)
-    if (gridLayouts.size > GRID_LAYOUTS_KEPT) gridLayouts.delete(gridLayouts.keys().next().value!)
-  }
-  return turnedLayout(base, turns)
-}
-
 /** A Frame's Layer geometry once Rotate Frame has turned it (ADR 0079, ticket 0667): its positions and a Fill's
  * neighbours are its own grid's, drawn turned in its rectangle, so they are no longer the Canvas's (not `grid`); where a
  * bead lies and which bead a point is on are the grid's turned. */
@@ -253,6 +234,7 @@ export function turnedGridGeometry(sheet: TurnedGrid): LayerGeometry {
   const toOwn = (point: LayoutPoint): LayoutPoint => unturnPoint({ x: (point.x - x) / scale, y: (point.y - y) / scale }, own.width, own.height, turns)
   return {
     grid: false,
+    inRows: true,
     positions: upright.positions,
     hasPosition: upright.hasPosition,
     neighbors: upright.neighbors,

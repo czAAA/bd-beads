@@ -3,9 +3,10 @@ import { frameGeometryOf, layerAt, type Layer } from '../../domain/layers'
 import { isFrameLayer, type GridPosition, type PreviewCell } from '../../domain/grid'
 import { beadColorAt } from '../../domain/layerBeads'
 import type { Project } from '../../domain/project'
-import {
+import { selectionLayer,
   selectAllSelection,
   copyLayerSelection,
+  frameSelectionArea,
   movedSelection,
   paintLayerSelection,
   pasteLostCount,
@@ -23,9 +24,9 @@ import {
 } from '../../domain/selection'
 import { moveLayerSelection, pieceCarry, selectionAfterMove, stepMove, wholeMove, type PieceCarry } from '../../domain/moveSelection'
 import { frameAllows } from '../../domain/frameShape'
-import { laidFrame } from '../../domain/frameOrientation'
-import { layerOf, firstFrameId } from '../../domain/layerRecord'
+import { frameById, layerOf, firstFrameId } from '../../domain/layerRecord'
 import type { FrameEdge } from '../../domain/frame'
+import { ownStep } from '../../domain/frameOrientation'
 import type { Rect } from '../../domain/canvas'
 import type { EditFn } from '../project/useEdit'
 import { canvasMirrors, fittedCanvasArea, isMirrorOn, MIRROR_OFF, mirroredOnCanvas, type FitAnchor, type MirrorSetting } from '../../domain/mirror'
@@ -203,7 +204,8 @@ export function useSelectionGesture(
     }
     const at = { row, column, ...(named ? { layer: named } : {}) }
     // A Custom frame's beads are named by round and place, not Pieces of a Grid (ticket 0594): the Piece tool refuses it.
-    const custom = isFrameLayer(layerAt(project, at)) && !frameGeometryOf(project, firstFrameId(project)).grid
+    const layer = layerAt(project, at)
+    const custom = isFrameLayer(layer) && !frameGeometryOf(project, layer).inRows
     const picked = custom ? undefined : pieceSelectionOnLayer(project, at)
     if (custom || refusesSelection(project, at) || (!picked && beadColorAt(project, row, column, named))) {
       refusals.value += 1
@@ -219,7 +221,7 @@ export function useSelectionGesture(
   function selectAll(): boolean {
     const project = currentProject()
     // A Frame that offers no Selection leaves Select all the Canvas's beads.
-    const all = project ? selectAllSelection(layerOf(project, 'canvas').beads, frameAllows(project, 'select', firstFrameId(project)) ? laidFrame(project, firstFrameId(project)) : undefined, firstFrameId(project)) : undefined
+    const all = project ? selectAllSelection(layerOf(project, 'canvas').beads, frameAllows(project, 'select', firstFrameId(project)) ? frameSelectionArea(project, firstFrameId(project)) : undefined, firstFrameId(project)) : undefined
     if (!all) {
       return false
     }
@@ -512,13 +514,14 @@ export function useSelectionGesture(
     carried.value = undefined
   }
 
-  /** An arrow on the move grip (ticket 0808): the rectangle moves by that many beads, as a drag of its inside does. A
-   * Piece's shape moves with its beads, one Undo step an arrow (ticket 1013); a step it can't make shows the cue. A
-   * step onto another bead is one: each arrow lands at once, so stepping through a Piece would eat it (ticket 1162). */
-  function moveSelectionBy(rows: number, columns: number) {
+  /** An arrow on the move grip (ticket 0808): the rectangle moves as a drag of its inside does, the way the arrow points
+   * (ticket 1279). A Piece's shape moves with its beads, one Undo step an arrow (ticket 1013); a step it can't make shows
+   * the cue, a step onto another bead too, which would eat that Piece (ticket 1162). */
+  function moveSelectionBy(down: number, across: number) {
     const current = selection.value
     const project = currentProject()
     if (!current || !project) return
+    const [rows, columns] = ownStep(frameById(project, selectionLayer(current)), down, across)
     if (!current.cells) {
       selection.value = movedSelection(current, rows, columns)
       return
