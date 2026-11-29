@@ -114,3 +114,64 @@ describe('CanvasStrip slots (ticket 1244)', () => {
     }
   })
 })
+
+// The editor's strip gives up its words, one by one, only as far as its tools need to all show, then lines up from
+// the left with a divider between its sections (StripFit; CanvasStrip card).
+describe('CanvasStrip fit', () => {
+  const named = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Sunflower bracelet', size: { width: 12, height: 12, unit: 'beads' } })
+  const InFit = inShell(CanvasStrip, { ...props, project: named })
+  const ORDER = ['menu-word', 'wordmark', 'language-code', 'coffee', 'compact', 'logo', 'tight']
+  const part = (root: HTMLElement, selector: string) => root.querySelector<HTMLElement>(selector)!
+  const dropped = (root: HTMLElement) => (part(root, '[data-testid="canvas-strip"]').dataset.fit ?? '').split(' ').filter(Boolean)
+  const shown = (el: Element) => el.getClientRects().length > 0 && el.getBoundingClientRect().width > 1
+
+  it('shows every word where there is room', async () => {
+    const { root } = await mountAt(InFit, {}, { locale: 'en', width: 1280 })
+    expect(dropped(root)).toEqual([])
+    for (const selector of ['[data-testid="strip-menu"] .canvas-strip__label', '.canvas-strip__project-name', '.canvas-strip__wordmark', '.panel-picker__value', '[data-testid="strip-coffee"]']) {
+      expect(shown(part(root, selector)), selector).toBe(true)
+    }
+  })
+
+  it.each(['en', 'longest'] as const)('gives up one thing at a time in order, scrolling only once all are given up, in %s', async (locale) => {
+    const { root } = await mountAt(InFit, {}, { locale, width: 1280 })
+    let before = 0
+    for (let width = 1280; width >= 320; width -= 20) {
+      await resizeTo(width)
+      const steps = dropped(root)
+      expect(steps, `${width}px`).toEqual(ORDER.slice(0, steps.length))
+      expect(steps.length, `${width}px`).toBeGreaterThanOrEqual(before)
+      before = steps.length
+      const row = scroller(root)
+      if (steps.length < ORDER.length) expect(row.scrollWidth, `${width}px`).toBeLessThanOrEqual(row.clientWidth + 1)
+      expect(stripClashes(part(root, '[data-testid="canvas-strip"]')), `${width}px`).toEqual([])
+    }
+    // And back: widening gives everything back.
+    await resizeTo(1280)
+    expect(dropped(root)).toEqual([])
+  })
+
+  it('lines up from the left in compact: the logo before Menu, no coffee, one divider between Project and Undo', async () => {
+    const { root } = await mountAt(InFit, {}, { locale: 'en', width: 1280 })
+    let width = 1280
+    while (!dropped(root).includes('compact')) await resizeTo((width -= 10))
+    expect(dropped(root)).not.toContain('logo')
+    const brand = rectOf(root, '[data-testid="canvas-brand"]')
+    const menu = rectOf(root, '[data-testid="strip-menu"]')
+    expect(brand.right).toBeLessThanOrEqual(menu.left)
+    expect(shown(part(root, '[data-testid="strip-coffee"]'))).toBe(false)
+    const divider = rectOf(root, '.canvas-strip__section--start')
+    const gapBefore = divider.left - rectOf(root, '[data-testid="strip-project"]').right
+    const gapAfter = rectOf(root, '[data-testid="strip-undo"]').left - divider.right
+    expect(gapBefore).toBeLessThanOrEqual(3)
+    expect(gapAfter).toBeLessThanOrEqual(3)
+    // Free room is shared between the sections' dividers, none left at the end.
+    expect(rectOf(root, '[data-testid="canvas-strip"]').right - rectOf(root, '[data-testid="strip-export"]').right).toBeLessThanOrEqual(16)
+  })
+
+  it('drops the logo before it lets the tools scroll', async () => {
+    const { root } = await mountAt(InFit, {}, { locale: 'en', width: 320 })
+    expect(dropped(root)).toEqual(ORDER)
+    expect(shown(part(root, '[data-testid="canvas-brand"]'))).toBe(false)
+  })
+})

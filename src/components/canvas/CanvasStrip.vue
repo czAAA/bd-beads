@@ -4,6 +4,7 @@ import { MAX_ZOOM_PERCENT, MIN_ZOOM_PERCENT } from '../../domain/grid'
 import { controlAction, controlDeps } from '../../composables/shell/controlRegistry'
 import { useRovingFocus } from '../../composables/ui/useRovingFocus'
 import { useScrollCut } from '../../composables/ui/useScrollCut'
+import { useStripFit } from '../../composables/ui/useStripFit'
 import type { Project } from '../../domain/project'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { orientationOf, projectNameOf } from '../../domain/layerRecord'
@@ -26,7 +27,8 @@ import type { OpenPanel } from '../../composables/shell/openPanel'
 
 // The canvas box's header strip on every App page (tickets 143, 540, 0756, ADRs 0046, 0073, 0085; CanvasStrip card):
 // Menu · Project on the left (Menu · Close on Convert image), the Brand in the middle, on the right Undo · Redo | Reference
-// image · Rotate · Rulers · zoom · Language | Export, the two ends never scrolled away (tickets 543, 0652, 0843); the Homepage's way in, its slogan as the wordmark.
+// image · Rotate · Rulers · zoom · Language | Export, the two ends never scrolled away (tickets 543, 0652, 0843); short of
+// room the editor's gives up words, then lines up from the left (ticket 1274; CanvasStrip card, Room). The Homepage's: its way in.
 const props = defineProps<{
   /** Which page the strip is on: the editor's Brand opens the Homepage, the Homepage's is the current page, and
    * Convert image's is plain, so leaving never happens by a link that asks nothing. */
@@ -109,6 +111,9 @@ watch(
   },
 )
 const onHomepage = computed(() => props.page === 'homepage')
+/** The editor's and Convert image's strip gives up words as far as its tools need (`useStripFit`); the Homepage's and
+ * its demo's answer to the width alone. */
+const fitted = computed(() => !onHomepage.value && !props.demo)
 /** The Brand is a link only on the editor. */
 const brandLinks = computed(() => !props.demo && (props.page === undefined || props.page === 'editor'))
 const min = computed(() => props.zoomMinPercent ?? MIN_ZOOM_PERCENT)
@@ -148,6 +153,15 @@ const controlsRoving = useRovingFocus(controlsEl, { selector: 'button:not([role=
 const scrollerEl = ref<HTMLElement>()
 const cut = useScrollCut(scrollerEl)
 
+const stripEl = ref<HTMLElement>()
+useStripFit(
+  { strip: stripEl, row: scrollerEl, last: controlsEl },
+  {
+    enabled: () => fitted.value,
+    content: () => [locale.value, projectName.value, !!props.project, props.page, props.referenceImage],
+  },
+)
+
 /** How much of the row's width a chevron's press scrolls. */
 const SCROLL_STEP = 0.8
 /** A chevron's press: the scrolling row goes most of its width towards that end. */
@@ -174,7 +188,7 @@ function onControlsKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <header class="canvas-strip no-page-pan" :class="{ 'canvas-strip--homepage': onHomepage }" data-testid="canvas-strip">
+  <header ref="stripEl" class="canvas-strip no-page-pan" :class="{ 'canvas-strip--homepage': onHomepage, 'canvas-strip--fitted': fitted }" data-testid="canvas-strip">
     <!-- A header: the page's banner, outside main (ticket 0856, ScreenReaders card); inside the Homepage's demo, plain. -->
     <div class="canvas-strip__panels">
       <div ref="panelsEl" class="canvas-strip__panel-buttons" @keydown="onPanelsKeydown" @focusin="panelsRoving.onFocusin">
@@ -233,12 +247,14 @@ function onControlsKeydown(event: KeyboardEvent) {
       </component>
       <!-- The Homepage's demo says it is one (ticket 0841), where the editor has Buy me a coffee. -->
       <span v-if="demo" class="canvas-strip__demo" data-testid="strip-demo">{{ t.homepage.inside.demoTag }}</span>
-      <!-- Buy me a coffee (ticket 560): after the wordmark; only where the strip has room (1024px and up), under it the Menu row is the way in. -->
+      <!-- Buy me a coffee (ticket 560): after the wordmark; only where the strip has room (the editor's fit; the Homepage's from 1024px up), else the Menu row is the way in. -->
       <span v-if="COFFEE_URL && !demo" class="canvas-strip__coffee">
         <IconButton variant="plain" :icon-size="18" :action="actions.coffee" :href="COFFEE_URL" data-testid="strip-coffee" />
       </span>
     </div>
     <div ref="controlsEl" class="canvas-strip__controls" data-testid="canvas-strip-controls" @keydown="onControlsKeydown" @focusin="controlsRoving.onFocusin">
+      <!-- A section's divider shown only where the strip lines up from the left (compact fit). -->
+      <span v-if="project" class="canvas-strip__section canvas-strip__section--start" aria-hidden="true" />
       <!-- Undo and Redo: the first controls, never scrolled away, as Export is the last; a divider apart from
            the scrolling row. -->
       <div v-if="project" class="canvas-strip__history">
@@ -278,6 +294,7 @@ function onControlsKeydown(event: KeyboardEvent) {
               <IconButton variant="plain" :icon-size="18" :action="actions.rulers" :deps="deps" :selected="rulersLit" data-testid="strip-rulers" @click="emit('toggle-rulers')" />
             </template>
           </div>
+          <span v-if="project && zoomPercent !== undefined" class="canvas-strip__section" aria-hidden="true" />
           <div v-if="zoomPercent !== undefined && !demo" class="canvas-strip__zoom" :data-zoom-percent="zoomPercent" data-testid="canvas-strip-zoom">
             <IconButton variant="plain" :icon-size="18" :action="actions.zoomIn" :disabled="zoomPercent >= max" :disabled-body="t.tooltips.zoomInLimit" data-testid="zoom-in" @click="emit('zoom-in')" />
             <IconButton variant="plain" :icon-size="18" :action="actions.zoomOut" :disabled="zoomPercent <= min" :disabled-body="t.tooltips.zoomOutLimit" data-testid="zoom-out" @click="emit('zoom-out')" />
@@ -293,6 +310,7 @@ function onControlsKeydown(event: KeyboardEvent) {
       <div v-if="$slots.library" class="canvas-strip__library" data-testid="strip-library">
         <slot name="library" />
       </div>
+      <span v-if="project" class="canvas-strip__section" aria-hidden="true" />
       <!-- Language: the Menu's picker again, pinned beside Export so it is always in sight; on every page but the demo. -->
       <PanelPicker
         v-if="!demo"
@@ -410,9 +428,10 @@ function onControlsKeydown(event: KeyboardEvent) {
   }
 }
 
-/* Under 1024px the words go and the icons stay; the label stays in the page for a screen reader. */
+/* Under 1024px the Homepage's and its demo's words go and the icons stay; the editor's go as its fit says. Either way
+ * the label stays in the page for a screen reader. */
 @container shell (max-width: 1023px) {
-  .canvas-strip__label {
+  .canvas-strip:not(.canvas-strip--fitted) .canvas-strip__label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -449,7 +468,7 @@ function onControlsKeydown(event: KeyboardEvent) {
 }
 
 @container shell (max-width: 1023px) {
-  .canvas-strip__coffee {
+  .canvas-strip:not(.canvas-strip--fitted) .canvas-strip__coffee {
     display: none;
   }
 }
@@ -597,9 +616,13 @@ function onControlsKeydown(event: KeyboardEvent) {
 }
 
 @container shell (min-width: 1024px) {
-  .canvas-strip__wordmark {
+  .canvas-strip:not(.canvas-strip--fitted) .canvas-strip__wordmark {
     display: inline;
   }
+}
+
+.canvas-strip--fitted .canvas-strip__wordmark {
+  display: inline;
 }
 
 /* The demo's tag: `meta-small` in `accent-strong` on `accent` at 12%, `radius-full`, padding 2 8, never cut. */
@@ -619,14 +642,15 @@ a.canvas-strip__brand:focus-visible {
   border-radius: var(--radius-xs);
 }
 
-/* The editor's phone strip has no Brand and gives the room to the controls; the Homepage's keeps its slogan. */
+/* The demo's phone strip has no Brand and gives the room to the controls; the Homepage's keeps its slogan, and the
+ * editor's fit decides for itself. */
 @container shell (max-width: 743px) {
-  .canvas-strip:not(.canvas-strip--homepage) {
+  .canvas-strip:not(.canvas-strip--homepage):not(.canvas-strip--fitted) {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas: 'start end';
   }
 
-  .canvas-strip:not(.canvas-strip--homepage) .canvas-strip__center {
+  .canvas-strip:not(.canvas-strip--homepage):not(.canvas-strip--fitted) .canvas-strip__center {
     display: none;
   }
 }
@@ -695,9 +719,9 @@ a.canvas-strip__brand:focus-visible {
   padding: 0 var(--space-10);
 }
 
-/* Language: the code alone ("EN"), as wide as an icon button at least, so the cluster still fits a tablet; the globe
- * and the chevron come back from 1024px up. */
-.canvas-strip__controls :deep(:is(.panel-picker__lead, .panel-picker__chevron)) {
+/* Language off the editor: the code alone ("EN"), as wide as an icon button at least; the globe and the chevron come
+ * back from 1024px up. */
+.canvas-strip:not(.canvas-strip--fitted) .canvas-strip__controls :deep(:is(.panel-picker__lead, .panel-picker__chevron)) {
   display: none;
 }
 
@@ -708,11 +732,11 @@ a.canvas-strip__brand:focus-visible {
 }
 
 @container shell (min-width: 1024px) {
-  .canvas-strip__controls :deep(:is(.panel-picker__lead, .panel-picker__chevron)) {
+  .canvas-strip:not(.canvas-strip--fitted) .canvas-strip__controls :deep(:is(.panel-picker__lead, .panel-picker__chevron)) {
     display: inline-flex;
   }
 
-  .canvas-strip__controls :deep(.panel-picker--toolbar .panel-picker__button) {
+  .canvas-strip:not(.canvas-strip--fitted) .canvas-strip__controls :deep(.panel-picker--toolbar .panel-picker__button) {
     justify-content: flex-start;
     min-width: 0;
     padding: 0 var(--space-4) 0 var(--space-6);
@@ -731,6 +755,88 @@ a.canvas-strip__brand:focus-visible {
   }
 }
 
+/* The editor's fit (CanvasStrip card, Fit). A section's divider shows only in compact. */
+.canvas-strip__section {
+  display: none;
+}
+
+/* Centred while there is room: a side that needs more than a third pushes the Brand over, its own tools never cut. */
+.canvas-strip--fitted {
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+}
+
+.canvas-strip--fitted[data-fit~='menu-word'] [data-testid='strip-menu'] .canvas-strip__label,
+.canvas-strip--fitted[data-fit~='compact'] .canvas-strip__project-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.canvas-strip--fitted[data-fit~='wordmark'] .canvas-strip__wordmark,
+.canvas-strip--fitted[data-fit~='coffee'] .canvas-strip__coffee,
+.canvas-strip--fitted[data-fit~='language-code'] .canvas-strip__controls :deep(:is(.panel-picker__value, .panel-picker__chevron)) {
+  display: none;
+}
+
+.canvas-strip--fitted[data-fit~='language-code'] .canvas-strip__controls :deep(.panel-picker--toolbar .panel-picker__button) {
+  justify-content: center;
+  min-width: var(--control-height-plain);
+  padding: 0 var(--space-4);
+}
+
+/* Compact: one row from the left, the logo before Menu, a divider between sections; the free room is shared equally by
+ * the dividers, which close up to a pixel where there is none. */
+.canvas-strip--fitted[data-fit~='compact'] {
+  display: flex;
+  gap: var(--space-4);
+  padding-left: var(--space-8);
+}
+
+.canvas-strip--fitted[data-fit~='compact'] .canvas-strip__center {
+  display: flex;
+  flex: none;
+  order: -1;
+}
+
+.canvas-strip--fitted[data-fit~='logo'] .canvas-strip__center {
+  display: none;
+}
+
+.canvas-strip--fitted[data-fit~='compact'] .canvas-strip__panels {
+  flex: none;
+}
+
+.canvas-strip--fitted[data-fit~='compact'] .canvas-strip__controls {
+  flex: 1;
+}
+
+.canvas-strip--fitted[data-fit~='compact'] .canvas-strip__scroll-wrap {
+  flex: 1 1 auto;
+}
+
+.canvas-strip--fitted[data-fit~='compact'] .canvas-strip__scroller {
+  flex: 1;
+}
+
+.canvas-strip--fitted[data-fit~='compact'] :is(.canvas-strip__divider, .canvas-strip__section) {
+  display: flex;
+  flex: 1 0 1px;
+  justify-content: center;
+  width: auto;
+  height: var(--strip-divider-height);
+  margin: 0 calc(-1 * var(--space-2));
+  background: none;
+}
+
+.canvas-strip--fitted[data-fit~='compact'] :is(.canvas-strip__divider, .canvas-strip__section)::before {
+  content: '';
+  width: 1px;
+  background: color-mix(in srgb, var(--box-muted) 22%, transparent);
+}
+
 /* A finger needs a bigger target than the pointer's 30px (responsive.md "Input, not width"). */
 @media (pointer: coarse) {
   .canvas-strip__controls :deep(.icon-btn--plain) {
@@ -741,5 +847,36 @@ a.canvas-strip__brand:focus-visible {
   .canvas-strip__controls :deep(.panel-picker--toolbar .panel-picker__button) {
     min-width: var(--touch-target);
   }
+
+  /* The last step before the tools scroll: all closer. Each button is narrower (1.5rem) and still 44px tall, its
+   * hit area no wider than it, which would otherwise scroll the row. */
+  .canvas-strip--fitted[data-fit~='tight'] :deep(.ui-control::before) {
+    width: 100%;
+  }
+
+  .canvas-strip--fitted[data-fit~='tight'] .canvas-strip__controls :deep(.icon-btn--plain),
+  .canvas-strip--fitted[data-fit~='tight'] .canvas-strip__panels :deep(.app-button) {
+    width: calc(var(--control-height-plain) - var(--space-6));
+    min-width: 0;
+    padding: 0;
+  }
+
+  .canvas-strip--fitted[data-fit~='tight'] .canvas-strip__controls :deep(.panel-picker--toolbar .panel-picker__button) {
+    min-width: calc(var(--control-height-plain) - var(--space-6));
+    padding: 0;
+  }
+}
+
+.canvas-strip--fitted[data-fit~='tight'] {
+  padding-inline: var(--space-4);
+}
+
+.canvas-strip--fitted[data-fit~='tight'],
+.canvas-strip--fitted[data-fit~='tight'] :is(.canvas-strip__panel-buttons, .canvas-strip__controls, .canvas-strip__history, .canvas-strip__scroller, .canvas-strip__tools, .canvas-strip__zoom) {
+  gap: 0;
+}
+
+.canvas-strip--fitted[data-fit~='tight'] :is(.canvas-strip__divider, .canvas-strip__section) {
+  margin-inline: 0;
 }
 </style>

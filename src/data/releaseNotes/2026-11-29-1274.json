@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "changed",
+  "line": {
+    "en": "The top bar keeps every tool in sight on smaller screens, giving up words first and then closing up",
+    "ru": "Верхняя панель держит все инструменты на виду на небольших экранах: сначала убирает слова, затем сдвигает кнопки",
+    "uk": "Верхня панель тримає всі інструменти на видноті на менших екранах: спершу прибирає слова, потім зсуває кнопки",
+    "be": "Верхняя панэль трымае ўсе інструменты навідавоку на меншых экранах: спачатку прыбірае словы, потым ссоўвае кнопкі",
+    "zh": "较小屏幕上顶部工具栏让所有工具保持可见：先隐藏文字，再收紧按钮",
+    "es": "La barra superior mantiene a la vista todas las herramientas en pantallas pequeñas: primero quita palabras y luego junta los botones",
+    "pl": "Górny pasek trzyma wszystkie narzędzia w zasięgu wzroku na mniejszych ekranach: najpierw chowa słowa, potem zsuwa przyciski"
+  }
+}
