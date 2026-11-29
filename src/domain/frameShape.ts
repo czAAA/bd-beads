@@ -3,7 +3,7 @@ import type { FrameSheet } from './canvas'
 import { fringeLayout, fringePointRows, fringeRenamed, type FringeTop, kaleidocycleLayout, kiteLayout, roundsLayout, starLayout, turnedLayout, type FrameLayout, type FringeSettings } from './frameLayout'
 import type { FrameEdge } from './frame'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
-import { gridGeometry, layoutGeometry, turnedGridGeometry, turnedGridLayout, type LayerGeometry } from './layerGeometry'
+import { gridGeometry, layoutGeometry, turnedGridGeometry, type LayerGeometry } from './layerGeometry'
 import { layoutOrder, rowsOrder, type RowOrder, type RowWay } from './rowOrder'
 import type { SettingSpec } from './settingSpec'
 import { beadCell, DEFAULT_TECHNIQUE, describeWeave, TECHNIQUES, withCell, type Technique, type Weave } from './weave'
@@ -352,13 +352,7 @@ export function settingsOf(frame: Pick<FrameSheet, 'shape' | 'settings'> & Woven
  * as one (ticket 0667); none for an upright Frame without a shape. What a Selection over it lands beads by (ticket
  * 0594); finding, drawing or hitting a bead asks the Frame's geometry. */
 export function frameLayoutOf(frame: Laid & Partial<ShapedSheet>): FrameLayout | undefined {
-  if (turnedGrid(frame) && isSheet(frame)) return turnedGridLayout(frame)
   return frameShapeOf(frame) && laidLayout(frame)
-}
-
-/** Whether a Frame comes with its size and Weave, which a turned grid is laid out from. */
-function isSheet(frame: Laid & Partial<ShapedSheet>): frame is ShapedSheet {
-  return frame.technique !== undefined && frame.rows !== undefined && frame.columns !== undefined
 }
 
 /** How deep a bead of a round shape is drawn where its layer's Bead is unknown: a Delica 11/0's, as the MiniStar is

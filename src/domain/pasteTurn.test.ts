@@ -6,12 +6,11 @@ import { BEAD_CATALOG } from './beads'
 import { withColors } from './canvas'
 import { createProject } from './createProject'
 import { frameGeometryOf } from './frameGeometryOf'
-import { laidFrame } from './frameOrientation'
 import type { GridPosition } from './grid'
 import { canvasOf, frameById } from './layerRecord'
 import { onLayer } from './layers'
 import { rotateCanvas, rotateFrame } from './rotate'
-import { copyLayerSelection, paintLayerSelection, pasteAimAtBead, pasteLostCount, pasteOnLayer, pastedCellsOnLayer, type Selection } from './selection'
+import { copyLayerSelection, paintLayerSelection, frameSelectionArea, pasteLostCount, pasteOnLayer, pastedCellsOnLayer, type Selection } from './selection'
 import { tablePointOf } from './sheets'
 import type { Project } from './project'
 import type { Technique } from './weave'
@@ -33,7 +32,7 @@ function turned(technique: Technique, canvasTurns: number, frameTurns: number): 
   return project
 }
 
-const whole = (project: Project): Selection => ({ top: 0, left: 0, rows: laidFrame(project, FRAME_ID)!.rows, columns: laidFrame(project, FRAME_ID)!.columns, layer: FRAME_ID })
+const whole = (project: Project): Selection => ({ top: 0, left: 0, rows: frameSelectionArea(project, FRAME_ID)!.rows, columns: frameSelectionArea(project, FRAME_ID)!.columns, layer: FRAME_ID })
 
 type Point = { x: number; y: number }
 
@@ -64,8 +63,7 @@ describe.each(TECHNIQUES)('a Paste keeps the direction seen, in %s (ticket 1272)
       const painted = onLayer(base, 'canvas', ({ beads }) => withColors(beads, cells.map((cell) => ({ ...cell, color: RED }))))
       const block = copyLayerSelection(painted, { top: 100, left: 100, rows: 4, columns: 1, layer: 'canvas' })!
       const empty = paintLayerSelection(painted, whole(painted), null)
-      const { rows, columns } = laidFrame(empty, FRAME_ID)!
-      // Aimed at the Frame's own cell: laid cells on a turned Frame, which a turned grid reads as screen places.
+      const { rows, columns } = frameSelectionArea(empty, FRAME_ID)!
       const at = { row: Math.floor(rows / 2), column: Math.floor(columns / 2), layer: FRAME_ID }
       const pasted = pastedCellsOnLayer(empty, block, at)
       expect(pasted).toHaveLength(cells.length)
@@ -82,10 +80,7 @@ describe.each(TECHNIQUES)('a Paste keeps the direction seen, in %s (ticket 1272)
       const project = onLayer(base, FRAME_ID, (sheet) => withColors(withColors(sheet.beads, RUN.map((cell) => ({ ...cell, color: null }))), beads))
       const block = copyLayerSelection(project, whole(project))!
       const cleared = paintLayerSelection(project, whole(project), null)
-      // The block's anchor is the first bead as seen: aimed at its cell, every bead goes back where it was.
-      const seen = (cell: GridPosition) => frameGeometryOf(project, FRAME_ID).place(cell)!.box
-      const anchor = [...beads].sort((a, b) => seen(a).y - seen(b).y || seen(a).x - seen(b).x)[0]!
-      const at = frameTurns ? pasteAimAtBead(project, { ...anchor, layer: FRAME_ID }) : { row: top + block.anchor.row, column: left + block.anchor.column, layer: FRAME_ID }
+      const at = { row: top + block.anchor.row, column: left + block.anchor.column, layer: FRAME_ID }
       expect(frameById(pasteOnLayer(cleared, block, at), FRAME_ID)!.beads).toEqual(frameById(project, FRAME_ID)!.beads)
     })
   })

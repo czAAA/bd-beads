@@ -39,7 +39,7 @@ export interface RulerDrawInput {
 
 /** The box's line: a rounded rectangle just outside its outermost beads. */
 function strokeBoxLine(context: DrawingContext, box: RuledBox, surface: SurfaceView, theme: ProjectTheme): void {
-  const shown = surface.beadBox(box, box.layer)
+  const shown = surface.laidBox(box, box.layer)
   const outset = box.outset
   const isFrame = box.kind === 'frame'
   context.setLineDash([])
@@ -145,7 +145,7 @@ function numbersPass(label: RulerLabel, pass: PassOnScreen, project: DrawnProjec
 // Where the current pass has no number drawn (the compact and folded forms, Rulers off, a turned Frame, a Ruler step
 // past it), a `marker` tick from the Frame's line in to the beads (ticket 0685): inside the line, so never under a tool.
 function drawPassTicks(context: DrawingContext, { surface }: RulerDrawInput, { across, first, box }: Pick<PassOnScreen, 'across' | 'first' | 'box'>, theme: ProjectTheme): void {
-  const shown = surface.beadBox(box, box.layer)
+  const shown = surface.laidBox(box, box.layer)
   const thick = MARGIN_PX.pass.tick
   const reach = box.outset + FRAME_LINE_PX / 2
   const ticks = across

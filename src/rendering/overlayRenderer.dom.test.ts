@@ -10,10 +10,9 @@ import { moveToRow, rowProgressOf, type OwnRowProgress } from '../domain/rowProg
 import { changeFrame } from '../domain/changeFrame'
 import { frameLayoutOf } from '../domain/frameShape'
 import { frameGeometryOf, layerSheet, onLayer } from '../domain/layers'
-import { selectionCells } from '../domain/selection'
-import { laidFrame } from '../domain/frameOrientation'
 import { paintCells } from '../domain/drawing'
 import type { Project, RowProgress } from '../domain/project'
+import type { Selection } from '../domain/selection'
 import { DARK_THEME, DEFAULT_THEME, PROJECT_THEMES, flatLook } from './beadLook'
 import { GLINT_COLOR, ROW_MOTION } from './rowMotion'
 import { beadRoundness, type Technique } from '../domain/weave'
@@ -715,26 +714,23 @@ describe('renderOverlay', () => {
       expect(named('drawImage')).toHaveLength(0)
     })
 
-    it('runs round the beads it holds in a turned Frame, stepping with their lines as they lie (ticket 1269)', () => {
+    it('runs round its own rows and columns in a turned Frame as upright, turned with its beads (tickets 1269, 1279)', () => {
       const upright = projectOf('brick', 4, 6, noProgress)
+      const { rows, columns } = frameOf(upright)!
+      /** The outline's strips of a Selection on the Frame, where they lie in grid px. */
+      const outline = (project: Project, selection: Selection) => {
+        const { context, named } = transformedContext()
+        renderOverlay(context, { project, region: { x: 0, y: 0, width: 400, height: 400 }, zoom: 1, selection })
+        return named('fillRect').filter((call) => call.fillStyle === DEFAULT_THEME.marker).map((call) => call.laid)
+      }
       for (const quarterTurns of [1, 2, 3] as const) {
         const project = withLayers(upright, { frame: { ...frameOf(upright)!, quarterTurns } })
-        const sheet = layerSheet(project, FRAME_ID)
-        // A rectangle of the cells the Frame lies in, inside it and the whole of it.
-        for (const selection of [{ top: 1, left: 1, rows: 2, columns: 3 }, { top: 0, left: 0, ...laidFrame(project, FRAME_ID)! }]) {
-          const { context, named } = transformedContext()
-
-          renderOverlay(context, { project, region: { x: 0, y: 0, width: 400, height: 400 }, zoom: 1, selection })
-
-          // The beads it holds (each whose centre lies in it), where the turned Frame lays them, in grid px.
-          const held = selectionCells(sheet, selection, () => true)
-          expect(held.length).toBeGreaterThan(0)
-          const beads = boundsOf(held.map((position) => sheet.geometry.place(position)!.box).map((box) => ({ x: box.x * CELL_SIZE_PX, y: box.y * CELL_SIZE_PX, width: box.width * CELL_SIZE_PX, height: box.height * CELL_SIZE_PX })))
-          const edges = named('fillRect').filter((call) => call.fillStyle === DEFAULT_THEME.marker).map((call) => call.laid)
-          const outline = boundsOf(edges)
-          for (const key of ['x', 'y', 'width', 'height'] as const) expect(outline[key]).toBeCloseTo(beads[key], 0)
-          // Brick's rows lie down the screen turned a quarter: the outline steps across its top and bottom, so no side runs straight its whole length.
-          if (quarterTurns !== 2) expect(edges.filter((box) => box.width < box.height && Math.abs(box.height - beads.height) < 1)).toHaveLength(0)
+        const [a, b, c, d, e, f] = layerSheet(project, FRAME_ID).geometry.ownToLaid!
+        const turned = ({ x, y }: { x: number; y: number }) => ({ x: a * x + c * y + e * CELL_SIZE_PX, y: b * x + d * y + f * CELL_SIZE_PX })
+        for (const selection of [{ top: 1, left: 1, rows: 2, columns: 3, layer: FRAME_ID }, { top: 0, left: 0, rows, columns, layer: FRAME_ID }]) {
+          const expected = boundsOf(outline(upright, selection).map((box) => boundsOf([{ ...turned(box), width: 0, height: 0 }, { ...turned({ x: box.x + box.width, y: box.y + box.height }), width: 0, height: 0 }])))
+          const drawn = boundsOf(outline(project, selection))
+          for (const key of ['x', 'y', 'width', 'height'] as const) expect(drawn[key]).toBeCloseTo(expected[key], 5)
         }
       }
     })

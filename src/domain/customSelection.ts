@@ -7,9 +7,9 @@ import { layoutPlacement, type LayoutPlacement } from './layerGeometry'
 import type { LayerSheet } from './layers'
 import { describeWeave, type Weave } from './weave'
 
-// A Selection over a Custom frame or a turned Frame (tickets 0594, 0667): a rectangle of the Frame's cells on screen
-// holding every bead whose centre lies in it. Paste and Rotate put each bead on the nearest free position of the panel
-// under it, dropping one on a Seam or Off-shape. Each function takes the Frame's layer (`layerSheet`).
+// A Selection over a Custom frame (ticket 0594), the one layer with no rows of its own: a rectangle of the Frame's cells
+// on screen, holding each bead whose centre lies in it. Paste and Rotate put a bead on the nearest free position of the
+// panel under it, dropping one on a Seam or Off-shape. Each function takes the Frame's layer (`layerSheet`).
 
 /** A bead copied from a Custom frame (or a block's cell, placed as a bead): where its centre lies from the block's
  * anchor bead, in cell widths on screen, and its color. */
@@ -20,8 +20,7 @@ export interface PlacedColor extends LayoutPoint {
 /** A Selection's rectangle of the Frame's cells, counted from its first row and column. */
 type CellRectangle = { top: number; left: number; rows: number; columns: number }
 
-/** The Custom frame's layout as placed in its rectangle, or a turned Frame's grid in the rectangle it lies in (ticket
- * 0667). */
+/** The Custom frame's layout as placed in its rectangle. */
 function placementOf(sheet: LayerSheet): LayoutPlacement {
   const frame = { ...sheet.frame!, ...sheet.weave }
   return layoutPlacement(frameLayoutOf(frame)!, laidSize(frame), sheet.weave)

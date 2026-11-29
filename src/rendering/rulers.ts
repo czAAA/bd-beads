@@ -285,7 +285,7 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     return { x: normal[0] * ownSteps.column.x + normal[1] * ownSteps.row.x, y: normal[0] * ownSteps.column.y + normal[1] * ownSteps.row.y }
   }
   // The Frame's rectangle as shown, whose line a turned grid's numbers hang from.
-  const shownBox = ownSteps && surface.beadBox(box, box.layer)
+  const shownBox = ownSteps && surface.laidBox(box, box.layer)
   const outward = (gridX: number, gridY: number, normal: [number, number], bead: GridPosition) => {
     const { x: nx, y: ny } = directionOf(normal)
     if (shownBox) {
@@ -419,7 +419,7 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
   const scaleOf = (kind: RuledBox['kind']) => (kind === 'frame' ? frameScale : scale)
   const reachOf = (kind: RuledBox['kind']) => scaleOf(kind).fontPx * 4 + scale.frameOutset + NEAR_VIEWPORT_PX
   const boxes = ruledBoxes(project, scale, pieces, ref).filter((box) => {
-    const shown = surface.beadBox(box, box.layer)
+    const shown = surface.laidBox(box, box.layer)
     const reach = reachOf(box.kind)
     return shown.x + shown.width > -reach && shown.x < viewport.width + reach && shown.y + shown.height > -reach && shown.y < viewport.height + reach
   })

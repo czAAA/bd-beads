@@ -35,11 +35,21 @@ export function laidFrame(project: Layered, ref: FrameRef): Rect | undefined {
   return frame && laidRect({ ...frame, ...frameWeave(project, ref) })
 }
 
+/** Whether a Frame's own rows run down the screen: a Frame without a shape lying a quarter or three quarters round. */
+function liesAcross(frame: Pick<FrameSheet, 'shape' | 'quarterTurns'>): boolean {
+  return (frame.quarterTurns ?? 0) % 2 === 1 && !frameShapeOf(frame)
+}
+
+/** A width and height measured along a layer's own columns and rows, as seen: swapped on a Frame whose rows run down the
+ * screen; the same on the Canvas (no `frame`) and everywhere else. */
+export function seenMm(frame: Pick<FrameSheet, 'shape' | 'quarterTurns'> | undefined, { widthMm, heightMm }: { widthMm: number; heightMm: number }): { widthMm: number; heightMm: number } {
+  return frame && liesAcross(frame) ? { widthMm: heightMm, heightMm: widthMm } : { widthMm, heightMm }
+}
+
 /** A Frame's Width and Height as seen (ticket 0667): a Frame's own columns and rows, swapped while it lies a
  * quarter or three quarters round; a Custom frame's rectangle, which already lies as it is turned. */
 export function seenSize(frame: Pick<FrameSheet, 'rows' | 'columns' | 'shape' | 'quarterTurns'>): GridDimensions {
-  const across = (frame.quarterTurns ?? 0) % 2 === 1 && !frameShapeOf(frame)
-  return across ? { columns: frame.rows, rows: frame.columns } : { columns: frame.columns, rows: frame.rows }
+  return liesAcross(frame) ? { columns: frame.rows, rows: frame.columns } : { columns: frame.columns, rows: frame.rows }
 }
 
 /** The Frame's own edge that a resize handle or stepper on an edge as seen moves (ticket 1016): the one lying under it,
@@ -47,6 +57,16 @@ export function seenSize(frame: Pick<FrameSheet, 'rows' | 'columns' | 'shape' | 
  * same edge. */
 export function ownEdge(frame: Pick<FrameSheet, 'shape' | 'quarterTurns'>, seen: FrameEdge): FrameEdge {
   return turnedGrid(frame) ? shapeSide(seen, frame.quarterTurns) : seen
+}
+
+/** The own rows and columns a step of `rows` down and `columns` across as seen is on a turned Frame (ticket 1279), what
+ * an arrow key asks of a Selection there; upright, on a Custom frame or the Canvas (no `frame`), the step as it is. */
+export function ownStep(frame: Pick<FrameSheet, 'shape' | 'quarterTurns'> | undefined, rows: number, columns: number): [rows: number, columns: number] {
+  let step: [number, number] = [rows, columns]
+  if (!frame || !turnedGrid(frame)) return step
+  // A quarter turn back at a time: what is seen going down goes along its own row.
+  for (let turn = 0; turn < frame.quarterTurns!; turn += 1) step = [0 - step[1], step[0]]
+  return step
 }
 
 /** The own rows and columns a Width and Height typed as seen ask of a Frame (ticket 1016): `seenSize` undone. */

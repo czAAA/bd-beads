@@ -4,7 +4,6 @@ import { layerExtentPx, positionBoxPx, positionsBoxPx, type Region } from '../re
 import type { Rect } from './canvas'
 import { customFrameSize, frameGeometry, frameShapeOf, frameLayoutOf, type FrameShapeId, type FrameSettings, type ShapedSheet, type QuarterTurns } from './frameShape'
 import { layoutNeighbors, layoutPosition, layoutPositionAt } from './frameLayout'
-import { laidSize } from './frameOrientation'
 import type { GridPosition } from './grid'
 import { gridGeometry, layoutPlacement, type LayerGeometry } from './layerGeometry'
 import { describeWeave, neighborsOf, TECHNIQUES, type BeadCell, type Weave } from './weave'
@@ -269,20 +268,5 @@ describe('a Frame without a shape lying turned (ticket 0667, ADR 0079)', () => {
     expect(geometry.extent()).toEqual({ x: 0, y: 0, width: 5, height: 7 })
     expect(centreOf(geometry.place({ row: 0, column: 0 })!)).toEqual({ x: 4.5, y: 0.5 })
     expect(centreOf(geometry.place({ row: 4, column: 6 })!)).toEqual({ x: 0.5, y: 6.5 })
-  })
-
-  it('is a layout whose positions lie where its geometry places them, for a Selection and a Paste over it', () => {
-    for (const weave of WEAVES) {
-      for (const turns of TURNS) {
-        const sheet = sheetOf(weave, turns)
-        const geometry = frameGeometry(sheet)
-        const placement = layoutPlacement(frameLayoutOf(sheet)!, laidSize(sheet), weave)
-        for (const position of frameLayoutOf(sheet)!.positions) {
-          const at = centreOf(geometry.place(position)!)
-          expect(placement.x + position.x * placement.scale).toBeCloseTo(at.x)
-          expect(placement.y + position.y * placement.scale).toBeCloseTo(at.y)
-        }
-      }
-    }
   })
 })

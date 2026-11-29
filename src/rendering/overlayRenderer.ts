@@ -3,11 +3,11 @@ import { describeWeave, type Technique, type Weave } from '../domain/weave'
 import { MARGIN } from '../domain/margin'
 import { beadRoundness, type BeadCell } from '../domain/weave'
 import type { LayerGeometry } from '../domain/layerGeometry'
-import { layerSheet, type Layer } from '../domain/layers'
+import { type Layer } from '../domain/layers'
 import { frameContains, type Rect, type FrameSheet } from '../domain/canvas'
 import { canvasWeave, frameScale, frameWeave } from '../domain/layerWeave'
 import { currentPass, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
-import { selectionCells, selectionFrame, selectionHasHandles, selectionLayer as selectionLayerOf, type PastedCell, type PasteStamp, type Selection } from '../domain/selection'
+import { selectionFrame, selectionHasHandles, selectionLayer as selectionLayerOf, type PastedCell, type PasteStamp, type Selection } from '../domain/selection'
 import type { VisiblePositions } from '../domain/weaveGeometry'
 import { GLINT_COLOR, ROW_MOTION, glintMs, glintWash } from './rowMotion'
 import { brighten, CURRENT_ROW_BRIGHTNESS, DEFAULT_THEME, drawBeadLetter, drawFlatBead, flatLook, type DrawingContext, type ProjectTheme } from './beadLook'
@@ -560,32 +560,17 @@ function drawPointer(context: DrawingContext, technique: Technique, cell: BeadCe
   }
 }
 
-// A turned Frame's Selection (ticket 0667) holds every bead whose centre lies in its rectangle of laid cells. Those beads
-// stand in their own grid turned, stepping the other way: the outline runs round them (ticket 1269), traced on their own
-// grid and laid through the turn, so it lies on exactly the beads a Copy takes. Worked out once per Selection.
-const heldBeads = new WeakMap<Selection, { project: DrawnProject; cells: GridPosition[] }>()
-
-function heldBeadsOf(project: DrawnProject, ref: FrameRef, selection: Selection): GridPosition[] {
-  const known = heldBeads.get(selection)
-  if (known?.project === project) return known.cells
-  const cells = selectionCells(layerSheet(project, ref), selection, () => true)
-  heldBeads.set(selection, { project, cells })
-  return cells
-}
-
-/** A Frame's Selection: on a turned grid, the outline round the beads it holds (see `heldBeads`); else its rectangle. */
-function drawFrameSelection(context: DrawingContext, project: DrawnProject, ref: FrameRef, geometry: LayerGeometry, weave: Weave, space: Space, selection: Selection, color: string, view: () => VisiblePositions, origin: GridPosition, theme: ProjectTheme): void {
-  const turn = geometry.ownToLaid
-  if (!turn || selection.cells) {
-    drawSelection(context, weave, space, selection, color, view, origin, theme)
-    return
-  }
-  const held = heldBeadsOf(project, ref, selection)
-  if (!held.length) return
-  const [a, b, c, d, e, f] = turn
+/** A Frame's Selection: its rectangle of the Frame's own rows and columns, turned with a turned grid as its beads are
+ * (ticket 1279). */
+function drawFrameSelection(context: DrawingContext, frame: Pick<FrameSheet, 'rows' | 'columns'>, geometry: LayerGeometry, weave: Weave, space: Space, selection: Selection, color: string, view: () => VisiblePositions, origin: GridPosition, theme: ProjectTheme): void {
   context.save()
-  context.transform(a, b, c, d, e * CELL_SIZE_PX, f * CELL_SIZE_PX)
-  drawShapeOutline(context, weave, held, EVERYWHERE, origin, color)
+  if (geometry.ownToLaid) {
+    const [a, b, c, d, e, f] = geometry.ownToLaid
+    context.transform(a, b, c, d, e * CELL_SIZE_PX, f * CELL_SIZE_PX)
+  }
+  // A space with an edge is the rectangle the Frame lies in, which a turned grid's own rows run across.
+  const own = geometry.ownToLaid ? { ...space, rows: frame.rows, columns: frame.columns } : space
+  drawSelection(context, weave, own, selection, color, view, origin, theme)
   context.restore()
 }
 
@@ -1071,7 +1056,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       drawRaisedShadow(context, inPass, sheetWeave, zoom * scale * pixelRatio, theme)
       drawLiftedBeads(context, inPass, sheetWeave, zoom * scale, pixelRatio, space.open ? canvasLook(frameTheme) : frameTheme, letters, CURRENT_ROW_BRIGHTNESS, RAISE_PX, space.open && !drawsDraft(zoom * scale * pixelRatio))
     }
-    if (sheetSelection) drawFrameSelection(context, project, ref, geometry!, sheetWeave, sheetSpace, sheetSelection, selectionColor, sheetView, layerOrigin, theme)
+    if (sheetSelection) drawFrameSelection(context, frameById(project, ref) ?? sheetSpace, geometry!, sheetWeave, sheetSpace, sheetSelection, selectionColor, sheetView, layerOrigin, theme)
     // The whole-Frame Mirror, in the Frame's own positions from its first, drawn alone too: the Axes across a Frame on a
     // grid; a Custom frame's through its layout's centre (ticket 0706).
     const mirrored = wholeFrame && geometry!.grid ? frameById(project, ref) : undefined

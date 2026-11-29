@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { seenSize } from '../../domain/frameOrientation'
+import { frameById } from '../../domain/layerRecord'
+import { selectionLayer } from '../../domain/selection'
 import { computed, shallowRef } from 'vue'
 import ExportRows from './ExportRows.vue'
 import type { Project } from '../../domain/project'
@@ -49,7 +52,7 @@ const shown = computed(() => (props.selection ? printCode.value?.selectionPart(p
 /** An export of the Selection hands its part on (ticket 1210); the Frame's export carries nothing more. */
 const onPng = () => (props.selection ? emit('export-png', shown.value) : emit('export-png'))
 const onPdf = (typedName?: string) => (props.selection ? emit('export-pdf', typedName, shown.value) : emit('export-pdf', typedName))
-const title = computed(() => (props.selection ? fillBlanks(t.value.frame.exportingSelection, { columns: props.selection.columns, rows: props.selection.rows }) : undefined))
+const title = computed(() => (props.selection ? fillBlanks(t.value.frame.exportingSelection, { ...seenSize({ ...frameById(props.project, selectionLayer(props.selection)), rows: props.selection.rows, columns: props.selection.columns }) }) : undefined))
 </script>
 
 <template>
