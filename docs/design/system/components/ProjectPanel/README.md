@@ -31,7 +31,7 @@ Not here any more: an export section of its own heading the panel (ticket 0956: 
 ## Delete
 
 - Delete closes the panel, then opens a dialog on the Modal shell (ConfirmDialogs card), `z-modal`. It is not part of Undo and acts at once.
-- **Delete Project:** "Delete “{name}”?", "“{name}” and its Row progress are removed from this browser. Save its Project file first if you want to keep it.", the side action "Save Project file" (saves this Project's file, the dialog stays open), Cancel and a `danger`-filled "Delete Project" (ticket 0842). The Projects library's × asks the same dialog. Afterwards the most recently updated other Project opens; with none left, the empty state with New Project and Import (EmptyCanvas card). A toast says so (Message card, Project deleted; ticket 0983): "“Summer bracelet” was deleted. Now in “Loom cuff”.", with Undo for as long as it shows, which brings the Project back whole and opens it again; the deleted Project is held in memory until the toast goes, so the dialog no longer says it can't be undone.
+- **Delete Project:** "Delete “{name}”?", "“{name}” and its Row progress are removed from this browser. Save its Project file if you want to keep it.", Cancel, and the split button "Delete Project" · "Delete and save Project file" (ConfirmDialogs card).
 
 ## Keyboard and screen readers
 

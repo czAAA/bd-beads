@@ -41,6 +41,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { useDialogs, type Dialogs } from '../shell/useDialogs'
 import { techniqueChangeQuestion, type TechniqueChangeQuestion, type WovenChoice } from '../../domain/wovenLines'
 import { wovenAskPrompt } from './wovenAskPrompt'
+import { mergeBlock } from '../../domain/frameMerge'
 
 export interface FrameFlowDeps {
   currentProject: () => Project | undefined
@@ -278,7 +279,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     const t = deps.messages()
     const technique = techniqueName(t, asked.technique)
     const words = t.frame.wovenAsk
-    return wovenAskPrompt(t, deps.locale(), asked, fillBlanks(words.techniqueTitle, { technique }), fillBlanks(words.startOverTechnique, { technique }))
+    return wovenAskPrompt(t, deps.locale(), asked, fillBlanks(words.techniqueTitle, { technique }), words.changeReset, words.changeKeep)
   })
 
   /** Changes a layer's Technique or one of its settings (tickets 507, 0626, ADR 0038): at once, as every bead keeps its
@@ -459,7 +460,11 @@ export function useFrameFlow(deps: FrameFlowDeps) {
   const removeFramePrompt = computed(() => {
     const project = deps.currentProject()
     const words = deps.messages().frame
-    return { message: project && rowProgressStarted(project, removing.value ?? firstFrameId(project)) ? words.removeConfirmMessageDone : words.removeConfirmMessage }
+    const ref = removing.value ?? firstFrameId(project)
+    return {
+      message: project && rowProgressStarted(project, ref) ? words.removeConfirmMessageDone : words.removeConfirmMessage,
+      mergeBlocked: project && mergeBlock(project, ref),
+    }
   })
 
   /** Remove frame after the question: the Frame goes with all its beads, Folded ones too, and its passes; one Undo step
@@ -467,6 +472,13 @@ export function useFrameFlow(deps: FrameFlowDeps) {
   function confirmRemove(): void {
     removeConfirmOpen.value = false
     commit(undefined, 'set', removing.value ?? firstFrameId(deps.currentProject()))
+  }
+
+  /** Merge into Canvas (ticket 1283): the Frame goes and its beads stay on the Canvas where they lay, one Undo step. */
+  function confirmMerge(): void {
+    removeConfirmOpen.value = false
+    const outcome = deps.edit('frame', (project) => changeFrame(project, { merge: true }, removing.value ?? firstFrameId(project)))
+    if (outcome.kind === 'applied') deps.announce(deps.messages().frame.announceMerged)
   }
 
   /** Remove and copy (ticket 1215): the same, and the Frame's beads are put on the clipboard with Paste mode started, as
@@ -579,6 +591,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     cancelRemove,
     confirmRemove,
     confirmRemoveAndCopy,
+    confirmMerge,
     removeFramePrompt,
     placeFromStarter,
     setSettings,

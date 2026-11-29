@@ -199,11 +199,27 @@ describe('Edit Frame', () => {
     expect(editing(wrapper)).toBe(false)
   })
 
-  it('removes and copies from the dialog\'s side action: the Frame goes and Paste mode is on (ticket 1215)', async () => {
+  it('merges the Frame into the Canvas once picked: the Frame goes, one Undo brings it back (ticket 1283)', async () => {
     const wrapper = await mountOpen(framedProject())
     await toggleEdit(wrapper)
     await removeFromSheet(wrapper)
-    await wrapper.get('[data-testid="confirm-modal-extra"]').trigger('click')
+    await wrapper.get('[data-testid="confirm-modal-more"]').trigger('click')
+    await wrapper.get('[data-testid="confirm-modal-choice-merge"]').trigger('click')
+    await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
+    await flushPromises()
+    expect(savedFrame()).toBeUndefined()
+
+    await key({ key: 'z', ctrlKey: true })
+    expect(savedFrame()).toEqual({ row: 2, column: 3, rows: 2, columns: 3 })
+  })
+
+  it('removes and copies once picked in the dialog: the Frame goes and Paste mode is on (tickets 1215, 1283)', async () => {
+    const wrapper = await mountOpen(framedProject())
+    await toggleEdit(wrapper)
+    await removeFromSheet(wrapper)
+    await wrapper.get('[data-testid="confirm-modal-more"]').trigger('click')
+    await wrapper.get('[data-testid="confirm-modal-choice-copy"]').trigger('click')
+    await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
     await flushPromises()
     expect(savedFrame()).toBeUndefined()
     expect(wrapper.find('[data-testid="pill-tool-paste"]').attributes('aria-pressed')).toBe('true')

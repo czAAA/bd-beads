@@ -15,6 +15,7 @@ function setup(projects: Project[], sealed: SealedProject[] = []) {
     sealed: () => sealed,
     replaceProject: vi.fn((project: Project) => void (library.projects = library.projects.map((p) => (p.id === project.id ? project : p)))),
     removeAllProjects: vi.fn(() => void (library.projects = [])),
+    saveAllProjects: vi.fn(async () => true),
   }
   return { flow: useProjectManageFlow(deps), deps, library }
 }
@@ -39,6 +40,18 @@ describe('useProjectManageFlow', () => {
     flow.onConfirmDeleteAllProjects()
     expect(library.projects).toEqual([])
     expect(flow.deletingAll.value).toBe(false)
+  })
+
+  it('Delete and save all deletes only once the file is handed over (ticket 1283)', async () => {
+    const { flow, deps } = setup([make('Moth')])
+    deps.saveAllProjects.mockResolvedValueOnce(false)
+    flow.onRequestDeleteAllProjects()
+    await flow.onSaveAndDeleteAllProjects()
+    expect(deps.removeAllProjects).not.toHaveBeenCalled()
+    expect(flow.deletingAll.value).toBe(true)
+
+    await flow.onSaveAndDeleteAllProjects()
+    expect(deps.removeAllProjects).toHaveBeenCalledOnce()
   })
 
   it('does not ask to delete all with no Project saved', () => {

@@ -41,6 +41,7 @@ import { frameQuarterTurnOf } from './table'
 import { sameBeads } from './layerBeads'
 import { withWeave, type WeaveChange } from './weaveSwitch'
 import { linesKeptIn, type WovenChoice } from './wovenLines'
+import { mergeBlock, mergedIntoCanvas } from './frameMerge'
 import { frameIdentity, heldWeave, quarterTurnOf, startingRowProgressOf, withFrameFields, withLayer, withStartingRowProgress, frameById } from './layerRecord'
 import { touchFrameSheet, withFrameSheet } from './frameSheet'
 import { frameMet, stoppedMoveAt, stoppedShort } from './frameSpacing'
@@ -61,6 +62,8 @@ export type FrameChange =
   | { make: Rect }
   /** Remove the Frame with all its beads, Folded ones too, and its Row progress; nothing lands on the Canvas (ticket 1215). */
   | { remove: true }
+  /** Remove Frame, its beads staying on the Canvas (ticket 1283). */
+  | { merge: true }
   /** One whole row or column of the Frame, counted from its first; allowed after Row progress has started, a finished
    * row taking its passes with it (ticket 0647). */
   | { removeLine: AreaLine }
@@ -273,6 +276,11 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
     const renamed = withEachBead(frame, resizedName(frame, settings, heldWeave(project, ref)!, edges))
     const laid = resettled(project, { ...shown, ...renamed }, settings, frame.quarterTurns, project, ref)
     return { kind: 'changed', project: touchFrameSheet(project, keptEdges(project, frame, laid, edges, ref), { frame: ref }) }
+  }
+
+  if ('merge' in change) {
+    if (!frameById(project, ref) || mergeBlock(project, ref)) return { kind: 'unchanged', project }
+    return { kind: 'changed', project: withoutFrame(mergedIntoCanvas(project, ref), ref) }
   }
 
   if ('remove' in change) {

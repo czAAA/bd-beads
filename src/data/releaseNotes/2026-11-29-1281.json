@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "fixed",
+  "line": {
+    "en": "In a Project with several Frames, a Frame bigger than the first no longer shows Canvas beads from underneath it in the current row",
+    "ru": "В проекте с несколькими рамками в текущем ряду рамки, которая больше первой, больше не проступают бисерины холста из-под неё",
+    "uk": "У проєкті з кількома рамками в поточному ряді рамки, більшої за першу, більше не проступають бісерини полотна з-під неї",
+    "be": "У праекце з некалькімі рамкамі ў бягучым радзе рамкі, большай за першую, больш не праступаюць пацеркі палатна з-пад яе",
+    "zh": "在有多个框的项目中，比第一个框大的框，其当前行不再透出下方画布上的珠子",
+    "es": "En un proyecto con varios marcos, la fila actual de un marco más grande que el primero ya no muestra cuentas del lienzo que quedan debajo",
+    "pl": "W projekcie z kilkoma ramkami bieżący rząd ramki większej niż pierwsza nie pokazuje już koralików płótna spod niej"
+  }
+}

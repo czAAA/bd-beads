@@ -131,7 +131,7 @@ type Shape = Layered
 export function displayedGrid(project: Shape, ref: FrameRef) {
   const rotation = laidTurnOf(project, ref)
   const weave = frameWeave(project, ref)
-  const { columns, rows } = projectDimensions(project)
+  const { columns, rows } = projectDimensions(project, ref)
   const step = beadStepPx(weave)
   const cell = cellSizePx(weave.technique, weave.cell)
   return rotationSwapsAxes(rotation)

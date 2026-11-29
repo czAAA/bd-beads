@@ -12,6 +12,8 @@ export interface ProjectManageDeps {
   /** Saves the renamed Project at once; none of this is an undo step (spec 0440). */
   replaceProject: (project: Project) => void
   removeAllProjects: () => void
+  /** Save all to a Project file; false when no file was handed over. */
+  saveAllProjects: () => Promise<boolean>
   /** The dialog registry its questions open through (ticket 0618); its own when none is given. */
   dialogs?: Dialogs
 }
@@ -30,7 +32,11 @@ export function useProjectManageFlow(deps: ProjectManageDeps) {
     return true
   }
 
+  /** Which asking of the question is open: a save that outlives it deletes nothing. */
+  let asking = 0
+
   function onRequestDeleteAllProjects() {
+    asking += 1
     if (deps.projects().length + (deps.sealed?.().length ?? 0) > 0) deletingAll.value = true
   }
 
@@ -44,5 +50,12 @@ export function useProjectManageFlow(deps: ProjectManageDeps) {
     deps.removeAllProjects()
   }
 
-  return { deletingAll, onRequestDeleteAllProjects, onCancelDeleteAllProjects, onConfirmDeleteAllProjects, onRenameProject }
+  /** Delete and save all (ticket 1283): the file first, and the delete only once it is handed over and the question is
+   * still the one asked. */
+  async function onSaveAndDeleteAllProjects() {
+    const asked = asking
+    if ((await deps.saveAllProjects()) && deletingAll.value && asked === asking) onConfirmDeleteAllProjects()
+  }
+
+  return { onSaveAndDeleteAllProjects, deletingAll, onRequestDeleteAllProjects, onCancelDeleteAllProjects, onConfirmDeleteAllProjects, onRenameProject }
 }

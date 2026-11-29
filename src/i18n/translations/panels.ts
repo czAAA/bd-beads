@@ -50,6 +50,7 @@ export interface PanelsTranslations {
       deleteAllTitle: PluralForms
       deleteAllMessage: string
       deleteAllConfirm: string
+      deleteAllAndSave: string
       /** Help's Send feedback row and the link under it that open the Feedback sheet (tickets 0700, 1144). */
       sendFeedback: string
       reportTranslation: string
@@ -81,6 +82,7 @@ export interface PanelsTranslations {
       deleteTitle: string
       deleteMessage: string
       deleteConfirm: string
+      deleteAndSave: string
       cancel: string
       save: string
       tooltipRename: string
