@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "changed",
+  "line": {
+    "en": "A lighter editor: solid tooltips, a crisp shadow under the current row and a shorter Undo memory",
+    "ru": "Редактор стал легче: непрозрачные подсказки, чёткая тень под текущим рядом и меньше памяти на отмену",
+    "uk": "Редактор став легшим: непрозорі підказки, чітка тінь під поточним рядом і менше пам’яті на скасування",
+    "be": "Рэдактар стаў лягчэйшым: непразрыстыя падказкі, выразны цень пад бягучым радам і менш памяці на адмену",
+    "zh": "编辑器更轻快：提示框改为不透明，当前行下方的阴影更清晰，撤销占用的内存更少",
+    "es": "Un editor más ligero: ayudas emergentes opacas, una sombra nítida bajo la fila actual y menos memoria para deshacer",
+    "pl": "Lżejszy edytor: nieprzezroczyste podpowiedzi, ostry cień pod bieżącym rzędem i mniej pamięci na cofanie"
+  }
+}

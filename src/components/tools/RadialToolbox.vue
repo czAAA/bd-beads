@@ -355,7 +355,6 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
   line-height: var(--tooltip-line);
   color: var(--ink);
   background: var(--tooltip-fill);
-  backdrop-filter: blur(var(--tooltip-blur));
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
   box-shadow: var(--elevation-3);

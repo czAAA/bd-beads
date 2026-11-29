@@ -20,9 +20,8 @@ import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { gridBox, inGridPx, positionsBoxPx, setGridTransform, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching } from './beadLook'
 import { joinedTouching } from './touchingCells'
-import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, RAISE_PX, raisedBy, turnedCornerOf, inLayer, turnedPoint, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
-import { boxLoop } from './areaOutline'
-import { castShadow, showsShadow } from './raisedShadow'
+import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, RAISE_PX, raisedBy, turnedCornerOf, turnedPoint, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
+import { dropShadow, showsShadow } from './raisedShadow'
 import { canvasLook } from './projectRenderer'
 import { drawDraftBeads, drawsDraft } from './draftRenderer'
 import { drawTile, markLookAt, markLookOf, tileEdgeColorOf } from './tonalTiles'
@@ -254,8 +253,8 @@ function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], we
   }
 }
 
-// The current pass's shadow (ticket 1032): the raised beads' bodies as one shape, a row's (or column's) touching beads
-// joined, filled once and cast back (`castShadow`).
+// The current pass's shadow (tickets 1032, 1271): the raised beads' bodies as one shape, a row's (or column's) touching
+// beads joined, filled once and moved down (`dropShadow`).
 function drawRaisedShadow(context: DrawingContext, beads: readonly PassCell[], weave: Weave, deviceScale: number, theme: ProjectTheme): void {
   if (!beads.length || !showsShadow(deviceScale, theme)) return
   const grown = casterGrowth(weave, theme)
@@ -264,21 +263,10 @@ function drawRaisedShadow(context: DrawingContext, beads: readonly PassCell[], w
   const lying = beads.map(folded)
   const upright = joinedTouching(lying.filter((bead) => !bead.turned)).map((cell) => body(cell))
   const turned = lying.filter((bead) => bead.turned).map(body)
-  const corners = [...upright, ...turned].flatMap(cornersOf)
-  castShadow(context, corners, deviceScale, theme, (dx, dy) => {
-    for (const shape of upright) roundedRect(context, shape.x + dx, shape.y + dy, shape.width, shape.height, corner)
-    for (const shape of turned) {
-      const { centre } = shape.turned!
-      const moved = { ...shape, turned: { ...shape.turned!, centre: { x: centre.x + dx, y: centre.y + dy } } }
-      boxPath(context, moved, turnedCornerOf(shape, theme))
-    }
+  dropShadow(context, deviceScale, theme, () => {
+    for (const shape of upright) roundedRect(context, shape.x, shape.y, shape.width, shape.height, corner)
+    for (const shape of turned) boxPath(context, shape, turnedCornerOf(shape, theme))
   })
-}
-
-/** A pass bead's four corners where they lie in the layer. */
-function cornersOf(bead: PassCell): LayoutPoint[] {
-  const corners = boxLoop(bead)
-  return bead.turned ? inLayer(bead.turned, corners) : corners
 }
 
 /** The glint (ticket 0730, BeadBoard card): each bead of a pass just finished washed in white, one after another in

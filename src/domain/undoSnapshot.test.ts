@@ -6,7 +6,8 @@ import { deleteAll } from './drawing'
 import { moveToRow, ownRowWayOf, rowProgressOf } from './rowProgress'
 import { rotateFrame, turnCanvasTo } from './rotate'
 import { replaceBead } from './projectBead'
-import { restoreSnapshot, snapshotOf, UNDO_CAP } from './undoSnapshot'
+import { emptyHistory, pushHistory } from './history'
+import { restoreSnapshot, snapshotOf, UNDO_CAP, type UndoEntry } from './undoSnapshot'
 import { mirrorSettingOf, withMirror, withMirrorMode, withMirrorPlace } from './mirror'
 import { withColors, type BeadMap } from './canvas'
 import { withFrame } from '../testUtils/withFrame'
@@ -137,7 +138,7 @@ describe('UNDO_CAP', () => {
     expect(UNDO_CAP.sizeOf(entry, { ...entry, palette: [] })).toBeLessThan(1024)
   })
 
-  it('sizes a one-bead stroke at about the one row it replaced, and a whole-sheet repaint at every row, dozens of which fit the cap', () => {
+  it('sizes a one-bead stroke at about the one row it replaced, and a whole-sheet repaint at every row, about eleven of which fit the cap', () => {
     const grey = sheet(GREY)
     const frameBeads = beadsOfLayer(grey, frameIdIn(grey))!
     const stroke = UNDO_CAP.sizeOf(snapshotOf(grey), snapshotOf(repainted(grey, withColors(frameBeads, [{ row: 7, column: 7, color: BLACK }]))))
@@ -146,7 +147,19 @@ describe('UNDO_CAP', () => {
     expect(stroke).toBeGreaterThan(300 * 4)
     expect(stroke).toBeLessThan(16 * 1024)
     expect(repaint).toBeGreaterThan(300 * stroke * 0.9)
-    expect(UNDO_CAP.bytes / repaint).toBeGreaterThan(40)
+    expect(Math.floor(UNDO_CAP.bytes / repaint)).toBe(11)
+    expect(UNDO_CAP.bytes / stroke).toBeGreaterThan(3000)
+  })
+
+  it('drops the oldest steps once they hold more than 16 MB (ticket 1271)', () => {
+    const sheets = [sheet(GREY), sheet(BLACK)]
+    const steps = Array.from({ length: 15 }, (_step, at) => ({ ...snapshotOf(sheets[at % 2]!), palette: [String(at)] }))
+
+    const history = steps.reduce((kept, step) => pushHistory(kept, step, UNDO_CAP), emptyHistory<UndoEntry>())
+
+    // The newest is measured once another is pushed on it, so it stands beside the eleven that fit.
+    expect(history.undoStack).toEqual(steps.slice(-12))
+    expect(history.undoSizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(16 * 1024 * 1024)
   })
 
   it('counts the beads of a Frame the next step no longer has', () => {

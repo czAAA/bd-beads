@@ -106,6 +106,6 @@ function undoStepBytes(older: UndoEntry, newer: UndoEntry): number {
   }, ENTRY_BYTES)
 }
 
-/** How much the editing session's Undo steps may hold (ticket 0677; ADRs 0019, 0036): about 64 MB by the estimate,
- * some 45 whole-sheet repaints of a 300 × 300 Frame or thousands of strokes. Past it, the oldest steps are dropped. */
-export const UNDO_CAP: HistoryCap<UndoEntry> = { bytes: 64 * 1024 * 1024, sizeOf: undoStepBytes }
+/** How much the editing session's Undo steps may hold (tickets 0677, 1271; ADRs 0019, 0036): about 16 MB by the estimate,
+ * 11 whole-sheet repaints of a 300 × 300 Frame or some 3,000 one-bead strokes on it. Past it, the oldest steps drop. */
+export const UNDO_CAP: HistoryCap<UndoEntry> = { bytes: 16 * 1024 * 1024, sizeOf: undoStepBytes }

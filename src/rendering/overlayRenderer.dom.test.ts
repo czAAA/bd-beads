@@ -285,63 +285,83 @@ describe('renderOverlay', () => {
       expect(sizes).toEqual([...Array(4).fill([20 - 2 * inset, 20 - 2 * inset]), ...Array(4).fill([22 - 2 * inset, 22 - 2 * inset])])
     })
 
-    it('casts one shadow under the pass, a row\'s touching beads one shape: black, blurred 5px (a `shadowBlur` of twice that), 2px down, 24% in light and 72% in dark, following the zoom', () => {
+    /** Each hard shadow filled: its color, how far down the device's pixels it lies and how many shapes it holds. */
+    const hardShadows = (calls: ReturnType<typeof recordingContext>['calls']) =>
+      calls.flatMap((call, at) => {
+        if (call.name !== 'fill' || !/^rgba\(0, 0, 0, 0\.\d+\)$/.test(String(call.fillStyle))) return []
+        const begin = calls.slice(0, at).map(({ name }) => name).lastIndexOf('beginPath')
+        const shapes = calls.slice(begin, at).filter(({ name }) => name === 'roundRect').length
+        return [{ color: call.fillStyle, down: calls[begin - 1]!.args[5], shapes }]
+      })
+
+    it('fills one hard shadow under the pass, a row\'s touching beads one shape: black, no blur (ticket 1271), 2px down, 24% in light and 72% in dark, following the zoom', () => {
       const project = projectOf('loom', 4, 5, { currentRow: 0 })
       const light = shadowRecording()
       renderOverlay(light.context, { project, region: whole(project), zoom: 1, pixelRatio: 2 })
       const dark = shadowRecording()
       renderOverlay(dark.context, { project, region: whole(project, 3), zoom: 3, theme: DARK_THEME })
 
-      expect(light.shadows).toEqual([{ color: 'rgba(0, 0, 0, 0.24)', blur: 20, down: 4, aside: expect.any(Number), shapes: 1 }])
-      expect(dark.shadows).toEqual([{ color: 'rgba(0, 0, 0, 0.72)', blur: 30, down: 6, aside: expect.any(Number), shapes: 1 }])
+      expect(hardShadows(light.calls)).toEqual([{ color: 'rgba(0, 0, 0, 0.24)', down: 4, shapes: 1 }])
+      expect(hardShadows(dark.calls)).toEqual([{ color: 'rgba(0, 0, 0, 0.72)', down: 6, shapes: 1 }])
+      expect([...light.shadows, ...dark.shadows]).toEqual([])
     })
 
-    it('casts the shadow from a shape laid off the device\'s pixels to the left, so only the shadow shows', () => {
+    it('fills the shadow from the raised beads\' own shape, moved down alone', () => {
       const project = projectOf('loom', 4, 5, { currentRow: 0 })
-      const { context, calls, shadows } = shadowRecording()
+      const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
 
-      // The row's run, raised and less the gap: x -0.5 to 80.5, cast back across by more than its right edge.
+      // The row's run, raised and less the gap: x -0.5 to 80.5.
       const run = calls.find((call) => call.name === 'roundRect')!.args as number[]
-      expect(run[0]! + run[2]!).toBeLessThan(0)
-      expect(run[0]! + shadows[0]!.aside).toBe(-0.5)
-      expect(run.slice(1, 4)).toEqual([-0.5, 81, 21])
+      expect(run.slice(0, 4)).toEqual([-0.5, -0.5, 81, 21])
     })
 
-    it('casts the shadow 2px down the screen however the Project is turned, the pass still one shape', () => {
+    it('lays the shadow 2px down the screen however the Project is turned, the pass still one shape', () => {
       const falls = ([90, 180, 270] as const).map((rotation) => {
         const project = projectOf('loom', 4, 5, { currentRow: 0 }, rotation)
-        const { context, shadows } = shadowRecording()
+        const { context, calls } = recordingContext()
         renderOverlay(context, { project, region: whole(project), zoom: 1, space: spaceOf(project, true, frameIdIn(project)) })
-        return shadows.map(({ down, shapes }) => ({ down, shapes }))
+        return hardShadows(calls).map(({ down, shapes }) => ({ down, shapes }))
       })
 
       expect(falls).toEqual(Array(3).fill([{ down: 2, shapes: 1 }]))
     })
 
+    it('moves the layer\'s own transform down and keeps the rest of it', () => {
+      const project = projectOf('loom', 4, 5, { currentRow: 0 })
+      const { context, calls } = recordingContext()
+      context.getTransform = () => ({ a: 0, b: 2, c: -2, d: 0, e: 80, f: 6 }) as DOMMatrix
+
+      renderOverlay(context, { project, region: whole(project, 2), zoom: 2 })
+
+      const shadow = calls.findIndex(({ name, fillStyle }) => name === 'fill' && fillStyle === 'rgba(0, 0, 0, 0.24)')
+      const moved = calls.slice(0, shadow).filter(({ name }) => name === 'setTransform').at(-1)!
+      expect(moved.args).toEqual([0, 2, -2, 0, 80, 10])
+    })
+
     it('joins a column\'s touching beads where the Row direction runs down the columns, and leaves peyote\'s later beads apart', () => {
-      const column = shadowRecording()
+      const column = recordingContext()
       const down = projectOf('loom', 4, 3, { direction: 'columns', currentColumn: 1 })
       renderOverlay(column.context, { project: down, region: whole(down), zoom: 1 })
-      const later = shadowRecording()
+      const later = recordingContext()
       const peyote = projectOf('peyote', 5, 3, { currentRow: 1 })
       renderOverlay(later.context, { project: peyote, region: whole(peyote), zoom: 1 })
 
-      expect(column.shadows.slice(-1).map(({ shapes }) => shapes)).toEqual([1])
-      expect(later.shadows.slice(-1).map(({ shapes }) => shapes)).toEqual([3])
+      expect(hardShadows(column.calls).slice(-1).map(({ shapes }) => shapes)).toEqual([1])
+      expect(hardShadows(later.calls).slice(-1).map(({ shapes }) => shapes)).toEqual([3])
     })
 
     it('casts no shadow in high contrast, in the draft look or with Row highlight off, and keeps the growth and the ring in the draft look', () => {
       const project = projectOf('loom', 4, 5, { currentRow: 2 })
-      const contrast = shadowRecording()
+      const contrast = recordingContext()
       renderOverlay(contrast.context, { project, region: whole(project), zoom: 1, theme: PROJECT_THEMES.contrast })
-      const draft = shadowRecording()
+      const draft = recordingContext()
       renderOverlay(draft.context, { project, region: whole(project, 0.1), zoom: 0.1 })
-      const off = shadowRecording()
+      const off = recordingContext()
       renderOverlay(off.context, { project, region: whole(project), zoom: 1, rowMarks: false })
 
-      expect([contrast.shadows, draft.shadows, off.shadows]).toEqual([[], [], []])
+      expect([contrast, draft, off].map(({ calls }) => hardShadows(calls))).toEqual([[], [], []])
       expect(ringRects(draft.calls)[0]!.args.slice(0, 4)).toEqual([0, 40, 20, 20])
       expect(off.calls.map((call) => call.name)).toEqual(['setTransform', 'clearRect'])
     })
@@ -492,12 +512,12 @@ describe('renderOverlay', () => {
       }
     })
 
-    it('empties the path once a shadow is cast, so no later turn moves it', () => {
+    it('empties the path once the shadow is filled, so no later turn moves it', () => {
       const project = turned(projectOf('peyote', 6, 8, { currentRow: 5 }), 1)
       const { calls } = drawn(project)
 
-      // The current pass's shadow is the overlay's only fill of a path in the shadow's black.
-      const after = calls.flatMap((call, at) => (call.name === 'fill' && call.fillStyle === '#000' ? [calls[at + 1]!.name] : []))
+      // The current pass's shadow is the overlay's only fill of a path in a see-through black.
+      const after = calls.flatMap((call, at) => (call.name === 'fill' && String(call.fillStyle).startsWith('rgba(0, 0, 0,') ? [calls[at + 1]!.name] : []))
       expect(after).toEqual(['beginPath'])
     })
 
@@ -519,7 +539,7 @@ describe('renderOverlay', () => {
     renderOverlay(context, { project, region: whole(project, 2), zoom: 2 })
 
     // The same matrix renderProject sets for this Project, so the marker lands on its own bead.
-    expect(named('setTransform').at(-1)!.args).toEqual([0, 2, -2, 0, 80, -0])
+    expect(named('setTransform')[1]!.args).toEqual([0, 2, -2, 0, 80, -0])
   })
 
   describe('the hover preview', () => {

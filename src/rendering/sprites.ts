@@ -5,7 +5,10 @@ import type { DrawingContext } from './beadLook'
 export type Sprite = CanvasImageSource
 
 const sprites = new Map<string, Sprite | null>()
-const MAX_SPRITES = 512
+/** How many pictures are kept (ticket 1271): one screen of 4 Frames of differing Beads in 25 colors with Row progress
+ * asks for 250, whatever the zoom or pixel ratio.
+ * @internal Its test fills the cache. */
+export const MAX_SPRITES = 256
 
 // The picture for `key`, made by `draw` once and kept; undefined where there is no canvas. `draw`'s context is scaled
 // so `size` fills `pixels` across; a picture taller or shorter than wide is `pixelsDown` high (a Bead's own cell).
@@ -21,9 +24,12 @@ export function cachedSprite(
   }
 
   let sprite = sprites.get(key)
-  if (sprite === undefined) {
+  if (sprite !== undefined) {
+    // A Map keeps insertion order: putting it back makes the first key the least recently used.
+    sprites.delete(key)
+  } else {
     if (sprites.size >= MAX_SPRITES) {
-      sprites.clear()
+      sprites.delete(sprites.keys().next().value!)
     }
     const canvas = document.createElement('canvas')
     canvas.width = pixels
@@ -35,7 +41,7 @@ export function cachedSprite(
       draw(context)
     }
     sprite = context ? canvas : null
-    sprites.set(key, sprite)
   }
+  sprites.set(key, sprite)
   return sprite ?? undefined
 }
