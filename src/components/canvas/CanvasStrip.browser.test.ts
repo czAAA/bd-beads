@@ -116,7 +116,7 @@ describe('CanvasStrip slots (ticket 1244)', () => {
 })
 
 // The editor's strip gives up its words, one by one, only as far as its tools need to all show, then lines up from
-// the left with a divider between its sections (StripFit; CanvasStrip card).
+// the left with a divider between its sections (CanvasStrip card, Room).
 describe('CanvasStrip fit', () => {
   const named = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Sunflower bracelet', size: { width: 12, height: 12, unit: 'beads' } })
   const InFit = inShell(CanvasStrip, { ...props, project: named })
@@ -154,7 +154,7 @@ describe('CanvasStrip fit', () => {
   it('lines up from the left in compact: the logo before Menu, no coffee, one divider between Project and Undo', async () => {
     const { root } = await mountAt(InFit, {}, { locale: 'en', width: 1280 })
     let width = 1280
-    while (!dropped(root).includes('compact')) await resizeTo((width -= 10))
+    while (!dropped(root).includes('compact') && width > 320) await resizeTo((width -= 10))
     expect(dropped(root)).not.toContain('logo')
     const brand = rectOf(root, '[data-testid="canvas-brand"]')
     const menu = rectOf(root, '[data-testid="strip-menu"]')

@@ -22,7 +22,7 @@ export interface SavedProjectConfirmsDeps {
   saveFailed: () => boolean
   /** Writes the library now; false when the device refused it. */
   saveNow: () => Promise<boolean>
-  /** Whether the strip shows no Project name (under 1024px): then an open says the name in a toast (ticket 0986). */
+  /** Whether the strip may show no Project name (under 1024px): then an open says the name in a toast (ticket 0986). */
   nameHidden: () => boolean
   showToast: (id: string, text: string, tone?: MessageTone) => void
   messages: () => Translations

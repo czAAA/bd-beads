@@ -754,7 +754,7 @@ a.canvas-strip__brand:focus-visible {
   }
 }
 
-/* The editor's fit (CanvasStrip card, Fit). A section's divider shows only in compact. */
+/* The editor's fit (CanvasStrip card, Room). A section's divider shows only in compact. */
 .canvas-strip__section {
   display: none;
 }

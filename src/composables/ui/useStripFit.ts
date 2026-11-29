@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
 
-/** What the editor's strip gives up for its tools to all show, in the order it does (CanvasStrip card, Fit): the Menu
+/** What the editor's strip gives up for its tools to all show, in the order it does (CanvasStrip card, Room): the Menu
  * word, the wordmark, the Language code, Buy me a coffee; then the Project's name with the centred layout (`compact`);
  * then the logo; last the buttons' own width (`tight`). */
 const STRIP_FIT_STEPS = ['menu-word', 'wordmark', 'language-code', 'coffee', 'compact', 'logo', 'tight'] as const
