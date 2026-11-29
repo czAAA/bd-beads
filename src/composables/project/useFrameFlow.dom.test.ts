@@ -280,6 +280,17 @@ describe('useFrameFlow', () => {
     expect(copyToClipboard.mock.calls[0]![0]).toMatchObject({ colors: [['#ff0000']] })
   })
 
+  it('takes every bead of a turned Frame longer than it is wide onto the clipboard (ticket 1272)', () => {
+    const tall = withLayers(sized, { frame: { ...frameOf(sized)!, rows: 6, columns: 2, beads: { 0: { 0: '#ff0000' }, 5: { 1: '#0000ff' } } } })
+    const turned = rotateFrame(tall, 'keep', frameIdIn(tall))!
+    const harness = setup(turned)
+    const copyToClipboard = vi.fn()
+    const flow = useFrameFlow({ ...harness.deps, copyToClipboard })
+    flow.remove()
+    flow.confirmRemoveAndCopy()
+    expect(copyToClipboard.mock.calls[0]![0]).toMatchObject({ rows: 6, columns: 2, turn: 1 })
+  })
+
   it('fits the Frame to what is drawn, or says there is nothing to fit', () => {
     const empty = setup(open)
     empty.fit()
