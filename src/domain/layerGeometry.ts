@@ -49,6 +49,9 @@ export interface LayerGeometry {
   /** A Custom frame's symmetry about its layout's centre, as placed (ticket 0706): what Mirror's overlay draws its
    * lines by. Only a layout with one has it. */
   symmetry?: () => LayoutSymmetry & { centre: LayoutPoint }
+  /** A Frame's turned grid (ticket 1269): the matrix `[a, b, c, d, e, f]` that lays a point of its own grid, upright,
+   * where the turned grid puts it, in the same units. What a Selection's outline is traced through. None elsewhere. */
+  readonly ownToLaid?: Matrix
 }
 
 /** A Layer laid out by its Weave: the Canvas (open, with no `bounds`), a Frame without a shape (its own rows and columns from
@@ -156,15 +159,19 @@ export function layoutGeometry(layout: FrameLayout, frame: ShapedSheet): LayerGe
  * how many quarter turns clockwise it lies at. */
 type TurnedGrid = Pick<ShapedSheet, 'rows' | 'columns' | 'quarterTurns'> & Weave
 
-/** A point of a block `width` by `height` turned `turns` quarters clockwise with y down, as `turnedLayout` turns one. */
-function turnPoint({ x, y }: LayoutPoint, width: number, height: number, turns: number): LayoutPoint {
-  if (turns === 1) return { x: height - y, y: x }
-  if (turns === 2) return { x: width - x, y: height - y }
-  if (turns === 3) return { x: y, y: width - x }
-  return { x, y }
+/** A 2D transform `[a, b, c, d, e, f]`, as a canvas's `transform` takes it. */
+type Matrix = readonly [number, number, number, number, number, number]
+
+/** A block `width` by `height` turned `turns` quarters clockwise with y down, as `turnedLayout` turns one. */
+function quarterTurnMatrix(turns: number, { width, height }: { width: number; height: number }): Matrix {
+  if (turns === 1) return [0, 1, -1, 0, height, 0]
+  if (turns === 2) return [-1, 0, 0, -1, width, height]
+  if (turns === 3) return [0, -1, 1, 0, 0, width]
+  return [1, 0, 0, 1, 0, 0]
 }
 
-/** `turnPoint` undone: a point of the turned block back in the block as it was. */
+/** A point of a block `width` by `height` turned `turns` quarters clockwise with y down (as `turnedLayout` turns one)
+ * back in the block as it was. */
 function unturnPoint({ x, y }: LayoutPoint, width: number, height: number, turns: number): LayoutPoint {
   if (turns === 1) return { x: y, y: height - x }
   if (turns === 2) return { x: width - x, y: height - y }
@@ -236,10 +243,13 @@ export function turnedGridGeometry(sheet: TurnedGrid): LayerGeometry {
   const upright = gridGeometry(sheet, { row: 0, column: 0, rows: sheet.rows, columns: sheet.columns })
   const { description, aspect, turns, own, laid, scale, x, y } = turnedGridPlacement(sheet)
   const rectangle = description.blockBox({ row: 0, column: 0, rows: laid.rows, columns: laid.columns }, 1, aspect)
-  const toRectangle = (point: LayoutPoint): LayoutPoint => {
-    const turned = turnPoint(point, own.width, own.height, turns)
-    return { x: x + turned.x * scale, y: y + turned.y * scale }
-  }
+  // The own grid turned `turns` quarters clockwise with y down (as `turnedLayout` turns one), scaled into the rectangle.
+  const [a, b, c, d, e, f] = quarterTurnMatrix(turns, own)
+  const ownToLaid: Matrix = [a * scale, b * scale, c * scale, d * scale, x + e * scale, y + f * scale]
+  const toRectangle = (point: LayoutPoint): LayoutPoint => ({
+    x: ownToLaid[0] * point.x + ownToLaid[2] * point.y + ownToLaid[4],
+    y: ownToLaid[1] * point.x + ownToLaid[3] * point.y + ownToLaid[5],
+  })
   const toOwn = (point: LayoutPoint): LayoutPoint => unturnPoint({ x: (point.x - x) / scale, y: (point.y - y) / scale }, own.width, own.height, turns)
   return {
     grid: false,
@@ -264,5 +274,6 @@ export function turnedGridGeometry(sheet: TurnedGrid): LayerGeometry {
       return upright.positionsIn({ x: left, y: top, width: Math.abs(corners[0]!.x - corners[1]!.x), height: Math.abs(corners[0]!.y - corners[1]!.y) })
     },
     seams: () => [],
+    ownToLaid,
   }
 }

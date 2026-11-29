@@ -49,7 +49,7 @@ export function shownBeads(project: Layered): BeadMap {
 
 /** A layer as a command works on it (see `LayerSheet`): the Frame's from its own first row and column, or the Canvas,
  * open. The Frame's must exist. */
-export function layerSheet(project: Project, layer: Layer): LayerSheet {
+export function layerSheet(project: Layered, layer: Layer): LayerSheet {
   const frame = frameById(project, layer)
   if (!frame || !isFrameLayer(layer)) {
     const { beads, weave } = layerOf(project, 'canvas')

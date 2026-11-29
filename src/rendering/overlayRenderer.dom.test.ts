@@ -2,13 +2,16 @@ import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Layer, Rotation } from '../domain/grid'
 import type { Rect } from '../domain/canvas'
+import type { Region } from './surfaceView'
 import { createProject } from '../domain/createProject'
 import { findBead } from '../domain/beads'
 import { replaceBead } from '../domain/projectBead'
 import { moveToRow, rowProgressOf, type OwnRowProgress } from '../domain/rowProgress'
 import { changeFrame } from '../domain/changeFrame'
 import { frameLayoutOf } from '../domain/frameShape'
-import { frameGeometryOf, onLayer } from '../domain/layers'
+import { frameGeometryOf, layerSheet, onLayer } from '../domain/layers'
+import { selectionCells } from '../domain/selection'
+import { laidFrame } from '../domain/frameOrientation'
 import { paintCells } from '../domain/drawing'
 import type { Project, RowProgress } from '../domain/project'
 import { DARK_THEME, DEFAULT_THEME, PROJECT_THEMES, flatLook } from './beadLook'
@@ -65,6 +68,53 @@ function projectOf(technique: Technique, columns: number, rows: number, { marks,
   const { quarterTurns: _turned, ...upright } = frameOf(project)!
   const made = withLayers(withCanvas(project, { orientation: rotation }), { frame: { ...upright, beads }, ownProgress: own })
   return marks === false ? withLayers(made, { rowProgress: { ...rowProgressOf(made, frameIdIn(made)), marks } as TestRowProgress }) : made
+}
+
+/** A recording context that also follows the transform in force, so each `fillRect` says the box it lays on the grid
+ * (`laid`: its corners carried through the transform, the view's own `setTransform` left out). */
+function transformedContext() {
+  const recording = recordingContext()
+  type Matrix = [number, number, number, number, number, number]
+  let matrix: Matrix = [1, 0, 0, 1, 0, 0]
+  const stack: Matrix[] = []
+  const times = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix => [a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f]
+  const apply = (by: Matrix) => (matrix = times(matrix, by))
+  const laid: Region[] = []
+  const at = (x: number, y: number) => ({ x: matrix[0] * x + matrix[2] * y + matrix[4], y: matrix[1] * x + matrix[3] * y + matrix[5] })
+  const base = recording.context as unknown as Record<string, (...args: number[]) => void>
+  const wrap = (name: string, also: (...args: number[]) => void) => {
+    const original = base[name]!
+    base[name] = (...args: number[]) => {
+      also(...args)
+      original(...args)
+    }
+  }
+  wrap('save', () => stack.push(matrix))
+  wrap('restore', () => (matrix = stack.pop() ?? [1, 0, 0, 1, 0, 0]))
+  wrap('setTransform', () => (matrix = [1, 0, 0, 1, 0, 0]))
+  wrap('translate', (x, y) => apply([1, 0, 0, 1, x!, y!]))
+  wrap('scale', (x, y) => apply([x!, 0, 0, y!, 0, 0]))
+  wrap('rotate', (angle) => apply([Math.cos(angle!), Math.sin(angle!), -Math.sin(angle!), Math.cos(angle!), 0, 0]))
+  wrap('transform', (a, b, c, d, e, f) => apply([a!, b!, c!, d!, e!, f!]))
+  wrap('fillRect', (x, y, width, height) => {
+    const corners = [at(x!, y!), at(x! + width!, y! + height!)]
+    laid.push({ x: Math.min(corners[0]!.x, corners[1]!.x), y: Math.min(corners[0]!.y, corners[1]!.y), width: Math.abs(corners[0]!.x - corners[1]!.x), height: Math.abs(corners[0]!.y - corners[1]!.y) })
+  })
+  const named = (name: string) => {
+    let fill = 0
+    return recording.calls.flatMap((call) => {
+      const index = call.name === 'fillRect' ? fill++ : -1
+      return call.name === name ? [{ ...call, laid: laid[index]! }] : []
+    })
+  }
+  return { ...recording, named }
+}
+
+/** The box round several boxes. */
+function boundsOf(boxes: readonly Region[]): Region {
+  const x = Math.min(...boxes.map((box) => box.x))
+  const y = Math.min(...boxes.map((box) => box.y))
+  return { x, y, width: Math.max(...boxes.map((box) => box.x + box.width)) - x, height: Math.max(...boxes.map((box) => box.y + box.height)) - y }
 }
 
 function whole(project: Project, zoom = 1) {
@@ -643,6 +693,30 @@ describe('renderOverlay', () => {
       ])
       expect(strips.every((call) => call.fillStyle === DEFAULT_THEME.marker && call.globalAlpha === 1)).toBe(true)
       expect(named('drawImage')).toHaveLength(0)
+    })
+
+    it('runs round the beads it holds in a turned Frame, stepping with their lines as they lie (ticket 1269)', () => {
+      const upright = projectOf('brick', 4, 6, noProgress)
+      for (const quarterTurns of [1, 2, 3] as const) {
+        const project = withLayers(upright, { frame: { ...frameOf(upright)!, quarterTurns } })
+        const sheet = layerSheet(project, FRAME_ID)
+        // A rectangle of the cells the Frame lies in, inside it and the whole of it.
+        for (const selection of [{ top: 1, left: 1, rows: 2, columns: 3 }, { top: 0, left: 0, ...laidFrame(project, FRAME_ID)! }]) {
+          const { context, named } = transformedContext()
+
+          renderOverlay(context, { project, region: { x: 0, y: 0, width: 400, height: 400 }, zoom: 1, selection })
+
+          // The beads it holds (each whose centre lies in it), where the turned Frame lays them, in grid px.
+          const held = selectionCells(sheet, selection, () => true)
+          expect(held.length).toBeGreaterThan(0)
+          const beads = boundsOf(held.map((position) => sheet.geometry.place(position)!.box).map((box) => ({ x: box.x * CELL_SIZE_PX, y: box.y * CELL_SIZE_PX, width: box.width * CELL_SIZE_PX, height: box.height * CELL_SIZE_PX })))
+          const edges = named('fillRect').filter((call) => call.fillStyle === DEFAULT_THEME.marker).map((call) => call.laid)
+          const outline = boundsOf(edges)
+          for (const key of ['x', 'y', 'width', 'height'] as const) expect(outline[key]).toBeCloseTo(beads[key], 0)
+          // Brick's rows lie down the screen turned a quarter: the outline steps across its top and bottom, so no side runs straight its whole length.
+          if (quarterTurns !== 2) expect(edges.filter((box) => box.width < box.height && Math.abs(box.height - beads.height) < 1)).toHaveLength(0)
+        }
+      }
     })
 
     it('runs round the whole beads on brick stitch, stepping with its rows, so the cut halves lie outside it', () => {

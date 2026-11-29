@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "fixed",
+  "line": {
+    "en": "A Selection in a turned Frame is outlined round exactly the beads it holds, its steps along the beads as they lie",
+    "ru": "Выделение в повёрнутой рамке обводит ровно те бусины, что в него попали, и его ступеньки идут вдоль бусин так, как они лежат",
+    "uk": "Виділення в повернутій рамці обводить саме ті намистини, що в нього потрапили, і його сходинки йдуть уздовж намистин так, як вони лежать",
+    "be": "Вылучэнне ў павернутай рамцы абводзіць менавіта тыя пацеркі, што ў яго трапілі, і яго прыступкі ідуць уздоўж пацерак так, як яны ляжаць",
+    "zh": "旋转边框中的选区现在正好圈住其中的珠子，阶梯边沿随珠子的实际排列方向",
+    "es": "Una Selección en un Marco girado se contornea justo alrededor de las cuentas que contiene, con sus escalones a lo largo de las cuentas tal como están",
+    "pl": "Zaznaczenie w obróconej Ramce obrysowuje dokładnie te koraliki, które obejmuje, a jego schodki biegną wzdłuż koralików tak, jak leżą"
+  }
+}
