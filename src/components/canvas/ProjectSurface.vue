@@ -25,8 +25,6 @@ import { ruledPieces, type RuledPieces } from '../../rendering/ruledPieces'
 import { useIdlePieces } from '../../composables/canvas/idlePieces'
 import { spaceOf } from '../../rendering/space'
 import type { FrameAnchor, SelectionAnchor } from '../../composables/tools/selectionBarPlacement'
-import type { SchemaAnchors } from '../../composables/canvas/schemaTagPlacement'
-import { unframedSchemas } from '../../domain/schemaTags'
 import { frameCentreIn, frameMiddleIn, frameRotation } from '../../rendering/framePin'
 import { surfaceView, type Region, type Scroll, type SurfaceView, type SurfaceViewInput } from '../../rendering/surfaceView'
 import { tableTurnView, type TableTurnView } from '../../rendering/tableTurnView'
@@ -151,9 +149,6 @@ const emit = defineEmits<SurfacePointerEvents & {
   /** Every Frame's rectangles as `frame-anchor` tells the one the surface draws as its Frame layer (ticket 1220): each
    * sheet's tools and title block sit by its own; a Frame out of view has none. */
   'frame-anchors': [anchors: Readonly<Record<string, FrameAnchor>>]
-  /** The unframed Schemas' boxes in the surface's pixels (ticket 0721), the Piece outset included: where their hang
-   * tags hang from. Follows pan and zoom. */
-  'schema-anchors': [anchors: SchemaAnchors | undefined]
   /** Every bead in view was drawn (ticket 0716's safe start). */
   drawn: []
   /** The view the layers are drawn through, for what stands over the drawing in its px (Adjust, ticket 0790). */
@@ -327,7 +322,7 @@ const surface = computed((): SurfaceView => {
 /** The Pieces the rulers hang from: counted once per edit, and held through a stroke, growing only where it paints,
  * until it ends (ticket 0674). */
 const pieces = computed<RuledPieces>((previous) =>
-  ruledPieces(previous, props.project, { numbers: props.showRulers ?? true, stroking: props.stroking ?? false, idleWalk: (beads, weave, anchors) => piecesWhenIdle('rulers', beads, weave, anchors) }),
+  ruledPieces(previous, props.project, { numbers: props.showRulers ?? true, stroking: props.stroking ?? false, idleWalk: (beads, weave) => piecesWhenIdle('rulers', beads, weave) }),
 )
 
 /** The numbers' size: 11px, 12px on a phone (Rulers card). */
@@ -558,24 +553,6 @@ const frameAnchor = computed(() => frameAnchors.value[primary.value])
 watch(frameAnchor, (anchor) => emit('frame-anchor', anchor), { immediate: true, flush: 'post' })
 watch(frameAnchors, (anchors) => emit('frame-anchors', anchors), { immediate: true, flush: 'post' })
 
-/** The clear px between a Piece's tag and the column numbers under it. */
-const TAG_NUMBER_CLEARANCE = 2
-
-/** Where each unframed Schema is on screen (ticket 0721), from the named Pieces the rulers hold through a stroke: told
- * to their tags. */
-const schemaAnchors = computed<SchemaAnchors | undefined>(() => {
-  if (size.value.width === 0) return undefined
-  const { scale } = rulers.value
-  const outset = scale.pieceOutset
-  const lift = scale.gap + scale.fontPx + TAG_NUMBER_CLEARANCE
-  const schemas = unframedSchemas(props.project, pieces.value.named).map(({ name, anchor, row, column, rows, columns }) => {
-    const piece = { row, column, rows, columns }
-    const shown = tableView.value.screenBox(surface.value.beadBox(piece, 'canvas'))
-    return { name, anchor, piece, box: { left: shown.x - outset, top: shown.y - outset, width: shown.width + 2 * outset, height: shown.height + 2 * outset } }
-  })
-  return { schemas, viewport: { ...size.value }, lift }
-})
-watch(schemaAnchors, (anchors) => emit('schema-anchors', anchors), { immediate: true, flush: 'post' })
 
 /** Row marks are drawn unless the Row highlight toggle is off; the project's own Row progress decides the rest. */
 const marksShown = computed(() => props.rowMarks && rowProgressOn(props.project, primary.value))

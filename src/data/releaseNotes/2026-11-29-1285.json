@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "changed",
+  "line": {
+    "en": "Only Projects and Frames have names now: Name Piece and the name tags on the Canvas are gone",
+    "ru": "Названия теперь есть только у проектов и рамок: «Назвать кусочек» и ярлыки с названиями на холсте убраны",
+    "uk": "Назви тепер мають лише проєкти й рамки: «Назвати шматочок» і ярлики з назвами на полотні прибрано",
+    "be": "Назвы цяпер ёсць толькі ў праектаў і рамак: «Назваць кавалачак» і ярлыкі з назвамі на палатне прыбраны",
+    "zh": "现在只有项目和框有名称：“命名小块”和画布上的名称标签已移除",
+    "es": "Ahora solo los proyectos y los marcos tienen nombre: se han quitado «Nombrar trozo» y las etiquetas de nombre del lienzo",
+    "pl": "Nazwy mają teraz tylko projekty i ramki: „Nazwij kawałek” i etykiety z nazwami na płótnie zostały usunięte"
+  }
+}

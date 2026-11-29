@@ -299,18 +299,6 @@
   --margin-expanded-inset-compact: 4px; /* MarginSheet card, Expand the Frame: the same under bp-tablet. */
   --margin-rail: 300px; /* MarginSheet card, Calmer sheet 3: the expanded sheet's rails, its facts' and its tools'. */
   --margin-rail-compact: 232px; /* MarginSheet card, Calmer sheet 3: the rails in a window up to 1500px wide. */
-  --schema-tag-height: 28px;
-  --schema-tag-end: 9px;
-  --schema-tag-hole: 6px;
-  --schema-tag-gap: 4px;
-  --schema-tag-max-width: 184px;
-  --schema-tag-name: 600 0.8125rem/1.75rem var(--font-sans);
-  --schema-card-width: 236px;
-  --schema-card-cut: 20px;
-  --schema-card-hole: 8px;
-  --schema-card-min-height: 160px;
-  --schema-card-name: 600 0.875rem/1.25rem var(--font-sans);
-  --schema-card-name-inset: 46px;
   --hint-storage-lead: 500 1rem/1.5 var(--font-sans);
   --hint-storage: 400 0.875rem/1.6 var(--font-sans);
   --save-ring-label-time: 4s;
@@ -1199,26 +1187,6 @@ body {
 .qs-stop:disabled, .qs-stop.is-disabled { cursor: default; background: none; }
 .qs-stop:disabled b, .qs-stop.is-disabled b, .qs-stop:disabled small, .qs-stop.is-disabled small { color: var(--faint); }
 [data-theme="contrast"] .qs-range::-webkit-slider-runnable-track { box-shadow: inset 0 0 0 1px var(--panel-line); }
-
-/* Tickets 0721, 0733: an unframed Schema's name as a tag above its Piece's top-left corner, the Piece outlined (SchemaTag card) */
-.bb-schema-border { position: absolute; box-sizing: border-box; border: 1px solid var(--muted); border-radius: var(--piece-line-radius); pointer-events: none; }
-[data-theme="contrast"] .bb-schema-border { border-color: var(--ink); }
-.bb-schema-tag { position: absolute; display: flex; align-items: center; height: var(--schema-tag-height); max-width: var(--schema-tag-max-width); box-sizing: border-box; padding: 0 12px 0 calc(var(--schema-tag-end) + 8px); border: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--ink); color: var(--canvas); font: var(--schema-tag-name); white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out); clip-path: polygon(var(--schema-tag-end) 0, 100% 0, 100% 100%, var(--schema-tag-end) 100%, 0 calc(100% - var(--schema-tag-end)), 0 var(--schema-tag-end)); -webkit-mask: radial-gradient(circle calc(var(--schema-tag-hole) / 2) at var(--schema-tag-end) 50%, transparent 95%, #000 100%); mask: radial-gradient(circle calc(var(--schema-tag-hole) / 2) at var(--schema-tag-end) 50%, transparent 95%, #000 100%); }
-.bb-schema-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.bb-schema-tag:hover { background: var(--body); }
-@media (prefers-reduced-motion: reduce) { .bb-schema-tag { transition: none; } }
-/* The paper tag: the outer layer is the 1px edge, the inner one the paper, both cut at the top-right and holed. */
-.bb-schema-card { position: absolute; width: var(--schema-card-width); box-sizing: border-box; padding: 1px; background: var(--line-strong); border-radius: var(--radius-lg); clip-path: polygon(0 0, calc(100% - var(--schema-card-cut)) 0, 100% var(--schema-card-cut), 100% 100%, 0 100%); -webkit-mask: radial-gradient(circle calc(var(--schema-card-hole) / 2) at calc(100% - 18px) 18px, transparent 98%, #000 100%); mask: radial-gradient(circle calc(var(--schema-card-hole) / 2) at calc(100% - 18px) 18px, transparent 98%, #000 100%); }
-[data-theme="contrast"] .bb-schema-card { padding: var(--border-emphasis); }
-.bb-schema-card-paper { display: flex; flex-direction: column; gap: 8px; min-height: var(--schema-card-min-height); box-sizing: border-box; padding: 11px 13px 13px; background: var(--elevated); border-radius: calc(var(--radius-lg) - 1px); clip-path: polygon(0 0, calc(100% - var(--schema-card-cut) + 0.4px) 0, 100% calc(var(--schema-card-cut) - 0.4px), 100% 100%, 0 100%); -webkit-mask: radial-gradient(circle calc(var(--schema-card-hole) / 2 + 1px) at calc(100% - 17px) 17px, transparent 98%, #000 100%); mask: radial-gradient(circle calc(var(--schema-card-hole) / 2 + 1px) at calc(100% - 17px) 17px, transparent 98%, #000 100%); }
-.bb-schema-card-label { font: var(--type-meta-tiny); color: var(--muted); text-transform: lowercase; }
-.bb-schema-card-name { margin: 0; padding-right: var(--schema-card-name-inset); font: var(--schema-card-name); color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.bb-schema-card-meta { display: flex; flex-direction: column; gap: 2px; font: var(--type-meta-small); color: var(--muted); text-transform: lowercase; }
-.bb-schema-card-swatches { display: inline-flex; margin-right: 6px; vertical-align: -1px; }
-.bb-schema-card-swatches > i { width: 10px; height: 10px; border-radius: var(--radius-xs); }
-.bb-schema-card-swatches > i + i { margin-left: -4px; }
-.bb-schema-card-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; }
-.bb-schema-card-actions .bb-schema-card-close { margin-left: auto; }
 
 /* Tickets 0725, 0798, 0920: the welcome over an empty Project (FirstRunHints card): the next step, then where Projects are kept */
 .bb-hint-layer { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-canvas-overlay); }

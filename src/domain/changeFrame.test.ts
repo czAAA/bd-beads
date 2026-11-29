@@ -408,23 +408,6 @@ describe('changeFrame', () => {
       expect(beadsOfLayer(wider.project, 'canvas')).toEqual({ 11: { 11: '#999999' } })
     })
 
-    it('gives the Frame the name of a named Piece it takes whole, the Canvas keeping the Piece and its name', () => {
-      const beads = withColors({}, [{ row: 11, column: 12, color: '#111111' }])
-      const result = changeFrame(open(beads, { pieceNames: [{ name: 'Cherry', row: 11, column: 12 }] }), { make: frame }, frameIdIn(open(beads, { pieceNames: [{ name: 'Cherry', row: 11, column: 12 }] })))
-      if (result.kind !== 'changed') throw new Error('expected a change')
-      expect(frameOf(result.project)?.name).toBe('Cherry')
-      expect(canvasOf(result.project).pieceNames).toEqual([{ name: 'Cherry', row: 11, column: 12 }])
-    })
-
-    it('is made through a named Piece too, which stays whole on the Canvas', () => {
-      const beads = withColors({}, [{ row: 11, column: 12, color: '#111111' }, { row: 11, column: 14, color: '#111111' }, { row: 11, column: 13, color: '#111111' }])
-      const named = open(beads, { pieceNames: [{ name: 'Cherry', row: 11, column: 12 }] })
-      const result = changeFrame(named, { make: { row: 10, column: 10, rows: 3, columns: 4 } }, frameIdIn(named))
-      if (result.kind !== 'changed') throw new Error('expected a change')
-      expect(beadsOfLayer(result.project, 'canvas')).toEqual(beads)
-      expect(canvasOf(result.project).pieceNames).toEqual([{ name: 'Cherry', row: 11, column: 12 }])
-    })
-
     it('is no change when the Frame already wraps the same beads', () => {
       const project = framed({ frame: sheet(frame) })
       expect(changeFrame(project, { make: frame }, frameIdIn(project))).toEqual({ kind: 'unchanged', project })
@@ -514,11 +497,6 @@ describe('Remove Frame takes the Frame\'s beads with it (tickets 497, 1215)', ()
     expect(beadsOfLayer(next, 'canvas')).toBe(canvas)
     const peyote = removed(framed({ technique: 'peyote', frame: sheet({ ...frame, row: 12 }, frameBeads) }))
     expect(beadsOfLayer(peyote, 'canvas')).toEqual({})
-  })
-
-  it('takes the Frame\'s name with it, the Canvas\'s Pieces keeping theirs', () => {
-    const next = removed(framed({ frame: { ...sheet(frame, frameBeads), name: 'Cherry' }, beads: { 3: { 3: '#888888' } }, pieceNames: [{ name: 'Owl', row: 3, column: 3 }] }))
-    expect(canvasOf(next).pieceNames).toEqual([{ name: 'Owl', row: 3, column: 3 }])
   })
 
   it('clears the passes with the Frame', () => {
@@ -730,16 +708,6 @@ describe('a Frame and the Canvas trade no bead on a resize (tickets 0639, 1215, 
     expect(frameOf(grown)!.beads).toEqual(withColors(own, [{ row: 6, column: 1, color: BLUE }]))
     expect(frameOf(grown)!.folded).toBeUndefined()
     expect(beadsOfLayer(grown, 'canvas')).toBe(canvas)
-  })
-
-  it('leaves a named Piece it grows over whole and named on the Canvas, hidden under it', () => {
-    const cherry = withColors({}, [{ row: 17, column: 11, color: RED }, { row: 18, column: 11, color: RED }])
-    const named = framed({ beads: cherry, pieceNames: [{ name: 'Cherry', row: 17, column: 11 }] })
-    const grown = changed(named, { set: { ...ownFrame, rows: 8 } })
-    expect(frameOf(grown)).toMatchObject({ rows: 8, beads: {} })
-    expect(beadsOfLayer(grown, 'canvas')).toBe(cherry)
-    expect(canvasOf(grown).pieceNames).toEqual([{ name: 'Cherry', row: 17, column: 11 }])
-    expect(frameOf(grown)!.name).toBeUndefined()
   })
 })
 

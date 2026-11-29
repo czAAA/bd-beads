@@ -266,21 +266,11 @@ describe('single-Project roundtrip', () => {
     expect(parseProjectsFile(JSON.stringify(five)).projects[0]!.palette).toEqual([...defaultPaletteIds(defaultPalette(cubeBead.id)), addedColorId('#e63746')])
   })
 
-  it('keeps Piece names through a file, and reads a file that has none (ticket 406)', () => {
-    const named = withLayers(decoratedProject(), { pieceNames: [{ row: 2, column: 3, name: 'Fox' }] })
-    const file = JSON.parse(serializeProject(named))
-
-    expect(canvasOf(parseProjectsFile(JSON.stringify(file)).projects[0]).pieceNames).toEqual([{ row: 2, column: 3, name: 'Fox' }])
-
-    delete file.projects[0].layers[0].pieceNames
-    expect(canvasOf(parseProjectsFile(JSON.stringify(file)).projects[0]).pieceNames).toBeUndefined()
-  })
-
-  it('drops Piece names that are not well formed', () => {
+  it('opens a file that holds Piece names, from before they were removed, and drops them', () => {
     const file = JSON.parse(serializeProject(decoratedProject()))
-    file.projects[0].layers[0].pieceNames = [{ row: 1, column: 1, name: '  ' }, { row: 'x', column: 1, name: 'Bad' }, { row: 0, column: 0, name: 'Ok' }]
+    file.projects[0].layers[0].pieceNames = [{ row: 0, column: 0, name: 'Fox' }]
 
-    expect(canvasOf(parseProjectsFile(JSON.stringify(file)).projects[0]).pieceNames).toEqual([{ row: 0, column: 0, name: 'Ok' }])
+    expect(canvasOf(parseProjectsFile(JSON.stringify(file)).projects[0])).not.toHaveProperty('pieceNames')
   })
 
   it('does not write a color-to-bead mapping into the file (ADR 0007)', () => {

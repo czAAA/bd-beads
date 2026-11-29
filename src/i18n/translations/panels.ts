@@ -17,7 +17,7 @@ export interface SettingWords {
   infoLabel?: string
 }
 
-/** The Menu and Project panels, the Techniques and their settings, Layer settings, the Schema tag and a Piece's name. */
+/** The Menu and Project panels, the Techniques and their settings, Layer settings. */
 export interface PanelsTranslations {
   /** The Menu and Project panels (spec 0440, ticket 443). */
   panels: {
@@ -111,14 +111,6 @@ export interface PanelsTranslations {
   /** A Technique setting's words, by its label key (ADR 0078, ticket 0624): open like `techniques`, so a new setting is
    * its entry and its strings; `registryNames.test.ts` checks every key is in every language. */
   weaveSettings: Readonly<Record<string, SettingWords>>
-  /** The Name Piece dialog (ticket 406). */
-  pieceName: {
-    title: string
-    label: string
-    hint: string
-    save: string
-    cancel: string
-  }
   /** A layer's Layer settings (ADR 0079, ticket 0670): the Frame panel's section heading, and the Background row's label
    * in every layer's. */
   layerSettings: {
@@ -131,21 +123,5 @@ export interface PanelsTranslations {
     frameStays: string
     changeFrameToo: string
     openFrame: string
-  }
-  /** An unframed Schema's name as a tag, opening into a paper tag (SchemaTag card, ticket 0721; `copy/panels.md`,
-   * Schema tag copy). */
-  schemaTag: {
-    /** The tags' one Tab stop. */
-    group: string
-    /** A tag's accessible name. */
-    label: string
-    /** The Tooltip's body on a tag whose name is cut short by an ellipsis. */
-    tooltipBody: string
-    /** The paper tag's label over the name, lowercased by style. */
-    heading: string
-    /** The Schema's rectangle in beads; its Estimated size follows after " · ≈ ". */
-    sizeBeads: string
-    beads: PluralForms
-    colors: PluralForms
   }
 }

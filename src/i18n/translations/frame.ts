@@ -76,7 +76,7 @@ export interface FrameTranslations {
     nameOnExports: string
     /** The Export panel's first line over a Selection: its size in beads. */
     exportingSelection: string
-    /** A Selection export's file name in the Frame's place when no named Piece gives one. */
+    /** A Selection export's file name in the Frame's place. */
     partFileName: string
     fileWordCover: string
     fileWordBlackAndWhite: string

@@ -16,8 +16,6 @@ export interface ProjectsTranslations {
     emptyBody: string
     /** "3 pieces": a project's Pieces count, in the library row's Tooltip. */
     pieces: PluralForms
-    /** "1 unnamed": the Pieces with no name, after the named ones. */
-    unnamedPieces: string
     /** "24 × 30 beads": a framed Project's size, on its library row (ticket 0982), with {width} and {height}. */
     rowSize: string
     /** A row's Piece count over the size gate, never counted (ticket 0716). */

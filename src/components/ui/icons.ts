@@ -57,7 +57,6 @@ export const ICON_NAMES = [
   'more',
   'mouse',
   'move-frame',
-  'name-piece',
   'paint',
   'palette',
   'paste',

@@ -13,7 +13,6 @@ import { canvasWeave, cellWidthMm, weaveOf } from './layerWeave'
 import { readStoredPalette } from './palette'
 import { lettersOfPalette, withUsedColors } from './paletteEdits'
 import { readMirrorArea, readMirrorSetting, withFittedArea } from './mirror'
-import { readPieceNames } from './pieceNames'
 import { readReferenceImage } from './referenceImage'
 import type { CanvasLayer, FrameLayer, Grid, LayerFields, Project, RowProgress } from './project'
 import { readRowProgress, seenProgressOf, type OwnRowProgress } from './rowProgress'
@@ -190,11 +189,12 @@ function layeredOf(stored: SavedProject | GridProject): LayeredProject {
     frame,
     rowProgress,
     letters,
-    pieceNames,
+    // Dropped: a Piece has no name since names were removed.
+    pieceNames: _pieceNames,
     ...rest
   } = project
   const shared = { beadId, bead, letters }
-  const canvas: StoredLayer = { name, technique, techniqueSettings, ...shared, beads: beads ?? {}, pieceNames, orientation: legacyRotation(project) }
+  const canvas: StoredLayer = { name, technique, techniqueSettings, ...shared, beads: beads ?? {}, orientation: legacyRotation(project) }
   return { ...rest, layers: frame ? [canvas, { ...frame, ...shared, beads: frame.beads ?? {}, rowProgress }] : [canvas] }
 }
 
@@ -284,10 +284,9 @@ function readOwnProgress(held: Partial<OwnRowProgress> | undefined): OwnRowProgr
 
 /** What every stored layer holds, read: its id (or `fallbackId` for one saved without), Weave, Bead copy (its own when
  * readable, else the catalog's of that id through the alias map, ticket 534), Background (a position from the list of
- * five where `earlierBackground`, moved, ticket 1000), beads, Letters, Piece names. */
+ * five where `earlierBackground`, moved, ticket 1000), beads, Letters. */
 function readLayer(stored: StoredLayer, fallbackId: string, weave: Weave, earlierBackground: boolean): LayerFields {
   const bead = readBeadCopy(stored.bead) ?? catalogCopy(stored.beadId)
-  const pieceNames = readPieceNames(stored.pieceNames)
   return {
     id: typeof stored.id === 'string' && stored.id ? stored.id : fallbackId,
     ...weave,
@@ -296,7 +295,6 @@ function readLayer(stored: StoredLayer, fallbackId: string, weave: Weave, earlie
     ...withBackgroundRead(stored.background, earlierBackground),
     beads: stored.beads ?? {},
     ...(stored.letters === true ? { letters: true } : {}),
-    ...(pieceNames.length > 0 ? { pieceNames } : {}),
   }
 }
 

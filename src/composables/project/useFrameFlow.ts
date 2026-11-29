@@ -407,7 +407,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
   }
 
   // Frame from a Selection (tickets 415, 452, 1222): a new Frame holding a copy of the beads in its rectangle, one Undo
-  // step, refused naming the Frame it would meet. A named Piece's Selection snaps to that Schema, starting on an even row
+  // step, refused naming the Frame it would meet. The rectangle starts on an even row
   // where rows alternate (ticket 407) or an even column where columns do (ticket 0734).
   function setTo(frame: Rect): void {
     const project = deps.currentProject()

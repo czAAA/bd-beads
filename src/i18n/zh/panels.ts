@@ -105,13 +105,6 @@ export const panels: PanelsTranslations = {
       infoLabel: '每针珠数的作用',
     },
   },
-  pieceName: {
-    title: '给小块命名',
-    label: '名称',
-    hint: '有名称的小块就是图样。留空即可去掉名称。',
-    save: '保存',
-    cancel: '取消',
-  },
   layerSettings: {
     frameHeading: '设置',
     background: '背景',
@@ -119,14 +112,5 @@ export const panels: PanelsTranslations = {
     frameStays: '画布现在是{canvas}，边框仍是{frame}。',
     changeFrameToo: '边框也一起改',
     openFrame: '打开边框',
-  },
-  schemaTag: {
-    group: '图样名称',
-    label: '{name}，显示详情',
-    tooltipBody: '点击查看尺寸和颜色。',
-    heading: '图样',
-    sizeBeads: '{columns} × {rows} 颗珠子',
-    beads: { other: '{count} 颗珠子' },
-    colors: { other: '{count} 种颜色' },
   },
 }

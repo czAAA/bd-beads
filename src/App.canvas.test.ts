@@ -8,7 +8,6 @@ import { loadProjects, saveProjects } from './services/libraryStore'
 import { beadColor, hoverBead, previewedBeads, pressBead } from './testUtils/beads'
 import { deleteAll, pickColor, pickTool } from './testUtils/pill'
 import { beadsOfLayer, frameOf, orientationOf } from './domain/layerRecord'
-import { coversOf } from './domain/sheets'
 import { type LayersChange, withLayers } from './testUtils/layerFields'
 import { defaultColorOf } from './testUtils/defaultColors'
 
@@ -205,31 +204,6 @@ describe('the Hand tool', () => {
   })
 })
 
-
-describe('an unframed Schema\'s tag (tickets 0721, 0733)', () => {
-  const named = () => unframedProject({ pieceNames: [{ row: 0, column: 0, name: 'Owl' }] })
-
-  it('frames its Schema from the paper tag as one Undo step, and Rename opens Name Piece\'s editor', async () => {
-    saveProjects([named()])
-    const wrapper = mountApp()
-    await flushPromises()
-
-    await wrapper.get('[data-testid="schema-tag"]').trigger('click')
-    await wrapper.get('[data-testid="schema-card-rename"]').trigger('click')
-    await flushPromises()
-    expect(document.querySelector<HTMLInputElement>('[data-testid="piece-name-input"]')?.value).toBe('Owl')
-    await key({ key: 'Escape' })
-
-    await wrapper.get('[data-testid="schema-card-frame"]').trigger('click')
-    await flushPromises()
-    expect(frameOf(loadProjects()[0]!)).toMatchObject({ rows: 2, columns: 2, name: 'Owl' })
-    expect(coversOf(loadProjects()[0]!)[0]!.frame).toMatchObject({ row: 0, column: 0, rows: 2, columns: 2 })
-    expect(wrapper.find('[data-testid="schema-tag"]').exists()).toBe(false)
-    await wrapper.get('[data-testid="strip-undo"]').trigger('click')
-    await flushPromises()
-    expect(frameOf(loadProjects()[0]!)).toBeUndefined()
-  })
-})
 
 describe('the first-run welcome over an empty Project (tickets 0725, 0798, FirstRunHints card)', () => {
   const hints = (wrapper: ReturnType<typeof mountApp>) => wrapper.find('[data-testid="first-run-hints"]')

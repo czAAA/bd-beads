@@ -165,7 +165,6 @@ export interface ShellTranslations {
   fields: {
     projectName: string
     frameName: string
-    pieceName: string
     feedbackMessage: string
     feedbackShown: string
     feedbackShouldSay: string

@@ -4,7 +4,6 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { useDialogsContext } from '../../composables/shell/useAppShell'
 import ConfirmModal from '../ui/ConfirmModal.vue'
 import DeleteProjectModal from '../project/DeleteProjectModal.vue'
-import NamePieceModal from '../project/NamePieceModal.vue'
 import FeedbackSheet from './FeedbackSheet.vue'
 import { projectNameOf } from '../../domain/layerRecord'
 import { inMillions } from '../../domain/formatNumber'
@@ -78,9 +77,6 @@ const {
   onOpenAnotherProject,
   deleteAllCount,
   onSaveAllBeforeDeleteAll,
-  naming,
-  onSavePieceName,
-  onCancelPieceName,
   feedbackRequest,
   onCloseFeedback,
   sendReport,
@@ -364,7 +360,6 @@ const importMessage = computed(() => {
     @cancel="onOpenAnotherProject"
   />
 
-  <NamePieceModal v-if="open === 'name-piece' && naming" :name="naming.name" @save="onSavePieceName" @cancel="onCancelPieceName" />
 
 </template>
 

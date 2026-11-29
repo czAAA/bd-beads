@@ -118,7 +118,8 @@ function writtenBack(stored: string): unknown {
   return JSON.parse(stored, (key, value) => {
     // Written back as this build writes: file version 16 (ticket 1225).
     if (key === '' && typeof value?.version === 'number' && value.version >= 13) return { ...value, version: FILE_VERSION }
-    if (key === 'beadShape') return undefined
+    // No longer kept: the Bead shape, and Piece names.
+    if (key === 'beadShape' || key === 'pieceNames') return undefined
     if (Array.isArray(value?.layers)) {
       const generic = { ...value, ...genericAsAdded(value) }
       const { removedDefaults: _removed, ...painted } = { ...generic, ...paintedAsAdded(generic) }
@@ -227,9 +228,9 @@ function sheetOnCanvas(project: Project): unknown {
 }
 
 function layered(flat: Omit<FlatProject, 'frame'> & { frame?: CanvasSheet }): Project {
-  const { name, technique, techniqueSettings, beadId, bead, beads, frame, rowProgress, letters, pieceNames, rotation, ...rest } = flat
+  const { name, technique, techniqueSettings, beadId, bead, beads, frame, rowProgress, letters, pieceNames: _dropped, rotation, ...rest } = flat
   const shared = { beadId, ...(bead ? { bead } : {}), ...(letters ? { letters } : {}) }
-  const canvas = { id: `${flat.id}:canvas`, name, ...weaveOf({ technique, techniqueSettings }), ...shared, beads, ...(pieceNames ? { pieceNames } : {}), orientation: rotation }
+  const canvas = { id: `${flat.id}:canvas`, name, ...weaveOf({ technique, techniqueSettings }), ...shared, beads, orientation: rotation }
   // Opening adds the colors its beads are painted in to its Palette, so each has a Swatch letter (ticket 1124).
   // Its Frame lies as the Canvas does, its Row progress the way it showed (ticket 1185).
   const seen = seenProgressOf(rowProgress, nearestQuarterTurn(rotation) / 90)
@@ -577,7 +578,7 @@ describe('stored-data compatibility', () => {
       const [opened] = parseProjectsFile(projectFileV12).projects
       expect(opened!.id).toBe('v12-layers')
       expect(opened!.makerName).toBe('Maria')
-      expect(canvasOf(opened!)).toMatchObject({ id: 'layer-canvas', name: 'Layered fox', technique: 'brick', techniqueSettings: { brickDrop: 3 }, beadId: 'miyuki/delica/11-0', orientation: 90, pieceNames: [{ name: 'Tail', row: 30, column: 30 }] })
+      expect(canvasOf(opened!)).toMatchObject({ id: 'layer-canvas', name: 'Layered fox', technique: 'brick', techniqueSettings: { brickDrop: 3 }, beadId: 'miyuki/delica/11-0', orientation: 90 })
       expect(lettersOn(opened!, 'canvas')).toBe(false)
       expect(beadsOfLayer(opened!, 'canvas')).toEqual({ 0: { 0: '#2fb6ae' }, 30: { 30: '#e63746', 31: '#e63746' } })
       expect(sheetOnCanvas(opened!)).toEqual({ row: 8, column: 5, rows: 3, columns: 4, technique: 'peyote', techniqueSettings: { peyoteDrop: 1 }, quarterTurns: 2, name: 'Fox', beads: { 0: { 0: '#e63746', 1: '#1a1a1a' }, 2: { 3: '#e63746' } }, folded: { 1: { 5: '#2f6fed' } } })
@@ -794,13 +795,12 @@ describe('stored-data compatibility', () => {
       expect(parseProjectsFile(JSON.stringify(written)).projects).toEqual([opened])
     })
 
-    it('keeps every Frame a version 12 file holds, and a Frame\'s own Piece names, though the app shows one (ticket 0664)', () => {
+    it('keeps every Frame a version 12 file holds, though the app shows one (ticket 0664)', () => {
       const file = JSON.parse(projectFileV12)
-      const second = { ...file.projects[0].layers[1], id: 'layer-second', pieceNames: [{ name: 'Ear', row: 0, column: 0 }] }
+      const second = { ...file.projects[0].layers[1], id: 'layer-second' }
       file.projects[0].layers.push(second)
       const [opened] = parseProjectsFile(JSON.stringify(file)).projects
       expect(opened!.layers.map((layer) => layer.id)).toEqual(['layer-canvas', 'layer-frame', 'layer-second'])
-      expect(opened!.layers[2]!.pieceNames).toEqual([{ name: 'Ear', row: 0, column: 0 }])
       expect(parseProjectsFile(serializeProject(opened!)).projects).toEqual([opened])
     })
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { withColors, type BeadChange } from '../domain/canvas'
 import { createProject } from '../domain/createProject'
-import { numericKey } from '../domain/pieces'
 import { pieceAreasOf } from '../domain/pieceAreas'
 import type { Project } from '../domain/project'
 import { countingBeads } from '../testUtils/countingBeads'
@@ -19,7 +18,7 @@ const paint = (project: Project, changes: BeadChange[]): Project => (withLayers(
 describe('the Pieces the rulers hang from', () => {
   function start() {
     const counting = countingBeads(withColors({}, [...square(0, 0, 5), ...square(0, 20, 5)]))
-    const project: Project = withLayers(open, { beads: counting.beads, pieceNames: [{ name: 'Fox', row: 0, column: 0 }] })
+    const project: Project = withLayers(open, { beads: counting.beads })
     return { project, ...counting }
   }
 
@@ -28,7 +27,6 @@ describe('the Pieces the rulers hang from', () => {
     const edited = ruledPieces(ruledPieces(undefined, project, { numbers: true, stroking: false }), paint(project, [{ row: 0, column: 5, color: R }]), { numbers: true, stroking: false })
 
     expect(edited.areas).toEqual([{ row: 0, column: 0, rows: 5, columns: 6 }, { row: 0, column: 20, rows: 5, columns: 5 }])
-    expect(edited.named).toEqual([expect.objectContaining({ name: 'Fox', row: 0, column: 0, rows: 5, columns: 6, beads: 26 })])
   })
 
   it('are not recounted between a stroke\'s start and its end: the box each step touches grows, and the end counts again', () => {
@@ -47,20 +45,18 @@ describe('the Pieces the rulers hang from', () => {
 
     expect([...counting.reads.rows]).toEqual([2])
     expect(pieces.areas).toEqual([{ row: 0, column: 0, rows: 5, columns: 8 }, { row: 0, column: 20, rows: 5, columns: 5 }, { row: 40, column: 40, rows: 1, columns: 1 }])
-    expect(pieces.named).toEqual([expect.objectContaining({ name: 'Fox', row: 0, column: 0, rows: 5, columns: 8, beads: 25 })])
 
     const ended = ruledPieces(pieces, project, { numbers: true, stroking: false })
-    expect(counting.reads.rows.size).toBe(5)
+    expect(counting.reads.rows.size).toBe(3)
     expect(ended.areas).toEqual(pieceAreasOf(beadsOfLayer(project, 'canvas'), heldWeave(project, 'canvas')))
   })
 
-  it('are not counted at all while the rulers are hidden; the names still are', () => {
+  it('are not counted at all while the rulers are hidden', () => {
     const { project, reads } = start()
-    const hidden = ruledPieces(undefined, withLayers(project, { pieceNames: undefined }), { numbers: false, stroking: false })
+    const hidden = ruledPieces(undefined, project, { numbers: false, stroking: false })
 
     expect(reads.beads).toBe(0)
     expect(hidden.areas).toBeUndefined()
-    expect(ruledPieces(undefined, project, { numbers: false, stroking: false }).named).toHaveLength(1)
   })
 })
 
@@ -108,21 +104,21 @@ describe('the Pieces the rulers hang from on a layer too big to walk', () => {
   const SIZE = 260_000
   function huge() {
     const counting = countingBeads(withColors({}, Array.from({ length: SIZE }, (_, i) => ({ row: Math.floor(i / 1000), column: i % 1000, color: R }))))
-    const project: Project = withLayers(open, { beads: counting.beads, pieceNames: [{ name: 'Fill', row: 3, column: 3 }] })
+    const project: Project = withLayers(open, { beads: counting.beads })
     counting.reset()
     return { project, ...counting }
   }
 
-  it('hold the box round every bead, numbered and drawn without a line, and no name, until the walk is in', () => {
+  it('hold the box round every bead, numbered and drawn without a line, until the walk is in', () => {
     const { project, reads } = huge()
     const asked: unknown[] = []
 
     const pieces = ruledPieces(undefined, project, { numbers: true, stroking: false, idleWalk: (beads) => void asked.push(beads) })
 
-    expect(pieces).toMatchObject({ areas: [{ row: 0, column: 0, rows: 260, columns: 1000 }], named: [], uncounted: true })
+    expect(pieces).toMatchObject({ areas: [{ row: 0, column: 0, rows: 260, columns: 1000 }], uncounted: true })
     expect(asked).toEqual([beadsOfLayer(project, 'canvas')])
-    // The checks against the limits and the box read each bead a few times over; flooding the named Piece alone reads
-    // each bead and its eight neighbours.
+    // The checks against the limits and the box read each bead a few times over; flooding a Piece would read each bead
+    // and its eight neighbours.
     expect(reads.beads).toBeLessThan(5 * SIZE)
   })
 
@@ -135,17 +131,16 @@ describe('the Pieces the rulers hang from on a layer too big to walk', () => {
     expect(step).toMatchObject({ areas: [{ row: 0, column: 0, rows: 262, columns: 1000 }], uncounted: true })
   })
 
-  it('take the Piece areas and the names from the walk once it is in', () => {
+  it('take the Piece areas from the walk once it is in', () => {
     const { project } = huge()
     const beads = beadsOfLayer(project, 'canvas')
     const weave = heldWeave(project, 'canvas')
     const piece = { row: 0, column: 0, rows: 260, columns: 1000, beads: SIZE }
     pieceAreasOf(beads, weave)
 
-    const pieces = ruledPieces(undefined, project, { numbers: true, stroking: false, idleWalk: () => ({ pieces: [piece], anchored: new Map([[numericKey({ row: 3, column: 3 }), piece]]) }) })
+    const pieces = ruledPieces(undefined, project, { numbers: true, stroking: false, idleWalk: () => [piece] })
 
     expect(pieces.uncounted).toBeUndefined()
     expect(pieces.areas).toEqual([{ row: 0, column: 0, rows: 260, columns: 1000 }])
-    expect(pieces.named).toEqual([{ name: 'Fill', anchor: { row: 3, column: 3 }, ...piece }])
   })
 })

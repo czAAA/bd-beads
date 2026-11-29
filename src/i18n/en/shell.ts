@@ -112,7 +112,6 @@ export const shell: ShellTranslations = {
   fields: {
     projectName: 'Project name',
     frameName: 'Frame name',
-    pieceName: 'Piece name',
     feedbackMessage: 'Your message',
     feedbackShown: 'The words as the app shows them',
     feedbackShouldSay: 'The words it should use',

@@ -13,7 +13,7 @@ import { DEFAULT_TECHNIQUE } from '../domain/weave'
 
 /** What a test sets on a Project in one go (ticket 0664): the Canvas layer's own fields, the Bead and Letters of
  * every layer, the Frame layer as a sheet (none removes it) and its Row progress, and the Project's own. */
-export type LayersChange = Partial<Pick<CanvasLayer, 'name' | 'technique' | 'techniqueSettings' | 'beads' | 'pieceNames' | 'orientation'>> &
+export type LayersChange = Partial<Pick<CanvasLayer, 'name' | 'technique' | 'techniqueSettings' | 'beads' | 'orientation'>> &
   Partial<Pick<LayerFields, 'beadId' | 'bead' | 'letters'>> &
   Partial<Pick<FrameLayer, 'rowProgress'>> & { frame?: CanvasSheet | undefined; ownProgress?: Partial<OwnRowProgress> } & Partial<Omit<Project, 'layers'>>
 
@@ -21,14 +21,13 @@ export type LayersChange = Partial<Pick<CanvasLayer, 'name' | 'technique' | 'tec
  * the Frame), the Bead and Letters to every layer, `frame` laid as the Frame's sheet (none removes it), `rowProgress` or
  * `ownProgress` (in its own rows, ownProgressOf) to the Frame. Not stamped. */
 export function withLayers(project: Project, change: LayersChange): Project {
-  const { name, technique, techniqueSettings, beadId, bead, beads, frame, rowProgress, ownProgress, letters, pieceNames, orientation, ...rest } = change
+  const { name, technique, techniqueSettings, beadId, bead, beads, frame, rowProgress, ownProgress, letters, orientation, ...rest } = change
   let next: Project = { ...project, ...rest }
   const canvas: Partial<CanvasLayer> = {
     ...(name !== undefined ? { name } : {}),
     ...(technique !== undefined ? { technique } : {}),
     ...('techniqueSettings' in change ? { techniqueSettings } : {}),
     ...(beads !== undefined ? { beads } : {}),
-    ...('pieceNames' in change ? { pieceNames } : {}),
   }
   next = withCanvas(next, canvas)
   if ('frame' in change) {
@@ -86,7 +85,7 @@ export function pointersOf({ way: _way, ...pointers }: RowProgress): Omit<RowPro
 export function frameSheetOf(project: Pick<Project, 'layers'>): FrameSheet | undefined {
   const frame = frameOf(project)
   if (!frame) return undefined
-  const { id: _id, beadId: _beadId, bead: _bead, letters: _letters, pieceNames: _names, rowProgress: _progress, angle: _angle, ...sheet } = frame
+  const { id: _id, beadId: _beadId, bead: _bead, letters: _letters, rowProgress: _progress, angle: _angle, ...sheet } = frame
   return sheet
 }
 

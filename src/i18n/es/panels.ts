@@ -105,13 +105,6 @@ export const panels: PanelsTranslations = {
       infoLabel: 'Qué hace el Drop',
     },
   },
-  pieceName: {
-    title: 'Nombra este trozo',
-    label: 'Nombre',
-    hint: 'Un trozo con nombre es un esquema. Déjalo vacío para quitar el nombre.',
-    save: 'Guardar',
-    cancel: 'Cancelar',
-  },
   layerSettings: {
     frameHeading: 'Ajustes',
     background: 'Fondo',
@@ -119,14 +112,5 @@ export const panels: PanelsTranslations = {
     frameStays: 'El lienzo ahora es {canvas}. El marco sigue en {frame}.',
     changeFrameToo: 'Cambiar también el marco',
     openFrame: 'Abrir marco',
-  },
-  schemaTag: {
-    group: 'Nombres de esquemas',
-    label: '{name}, ver detalles',
-    tooltipBody: 'Pulsa para ver el tamaño y los colores.',
-    heading: 'esquema',
-    sizeBeads: '{columns} × {rows} cuentas',
-    beads: { one: '{count} cuenta', many: '{count} de cuentas', other: '{count} cuentas' },
-    colors: { one: '{count} color', many: '{count} de colores', other: '{count} colores' },
   },
 }

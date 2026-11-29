@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { beadsFromColors, withColors } from './canvas'
-import { numericKey, piecesInSteps, piecesOf } from './pieces'
+import { piecesInSteps, piecesOf } from './pieces'
 
 const R = '#e63746'
 const place = (...at: [number, number][]) => withColors({}, at.map(([row, column]) => ({ row, column, color: R })))
@@ -87,9 +87,9 @@ describe('the Pieces walked a step at a time (ticket 0716)', () => {
     return beads
   }
 
-  it('stops more than once on a big layer and ends with what a walk at once finds, and the Piece each anchor is on', () => {
+  it('stops more than once on a big layer and ends with what a walk at once finds, and fills its cache', () => {
     const beads = twoBlocks()
-    const walk = piecesInSteps(beads, { technique: 'loom' }, [{ row: 5, column: 210 }, { row: 5, column: 160 }])
+    const walk = piecesInSteps(beads, { technique: 'loom' })
     let stops = 0
     let step = walk.next()
     while (!step.done) {
@@ -98,12 +98,10 @@ describe('the Pieces walked a step at a time (ticket 0716)', () => {
     }
 
     expect(stops).toBeGreaterThan(2)
-    expect(step.value.pieces).toEqual([
+    expect(step.value).toEqual([
       { row: 0, column: 0, rows: 200, columns: 150, beads: 30_000 },
       { row: 0, column: 200, rows: 200, columns: 150, beads: 30_000 },
     ])
-    expect(step.value.anchored.get(numericKey({ row: 5, column: 210 }))).toBe(step.value.pieces[1])
-    expect(step.value.anchored.has(numericKey({ row: 5, column: 160 }))).toBe(false)
-    expect(piecesOf(beads, { technique: 'loom' })).toBe(step.value.pieces)
+    expect(piecesOf(beads, { technique: 'loom' })).toBe(step.value)
   })
 })

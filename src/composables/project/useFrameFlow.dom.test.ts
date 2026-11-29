@@ -356,17 +356,6 @@ describe('useFrameFlow', () => {
     })
   })
 
-  it('makes a Frame through a named Schema, which stays whole and named on the Canvas (ticket 1215)', () => {
-    const beads = withColors({}, [0, 1, 2, 3].map((column) => ({ row: 0, column, color: '#e63746' })))
-    const named = withLayers(open, { beads, pieceNames: [{ row: 0, column: 0, name: 'Fox' }] })
-    const { deps, setTo } = setup(named)
-    setTo({ row: 0, column: 2, rows: 1, columns: 4 })
-    expect(placedOf(deps.harness.project)).toMatchObject({ row: 0, column: 2, rows: 1, columns: 4 })
-    expect(beadsOfLayer(deps.harness.project, 'canvas')).toEqual(beads)
-    expect(canvasOf(deps.harness.project).pieceNames).toEqual([{ row: 0, column: 0, name: 'Fox' }])
-    expect(deps.showToast).not.toHaveBeenCalled()
-  })
-
   it('has the bar closed by default and toggles it (tickets 452, 473)', () => {
     const { settingFrame, toggleHandles } = setup()
     expect(settingFrame.value).toBe(false)
@@ -707,29 +696,6 @@ describe('useFrameFlow', () => {
         stepEdge('right', 1)
         expect(deps.replaceProject).not.toHaveBeenCalled()
       }
-    })
-
-    it('gives up a strip over a hidden named Schema, which shows again, and hides it again growing back (ticket 0639)', () => {
-      const beads = withColors({}, [0, 1, 2, 3].map((column) => ({ row: 0, column, color: '#e63746' })))
-      const named = withLayers(open, { frame: { technique: 'loom' as const, row: 0, column: 2, rows: 4, columns: 6, beads: {} }, beads, pieceNames: [{ row: 0, column: 0, name: 'Fox' }] })
-      const { deps, stepEdge } = setup(named)
-      stepEdge('left', -1)
-      expect(lastFrame(deps)).toMatchObject({ column: 3, columns: 5 })
-      expect(beadsOfLayer(deps.harness.project, 'canvas')).toEqual(beads)
-      stepEdge('left', 1)
-      expect(layersView(deps.harness.project)).toMatchObject({ frame: frameSheetOf(named), beads, pieceNames: canvasOf(named).pieceNames })
-      expect(deps.showToast).not.toHaveBeenCalled()
-    })
-
-    it('grows an edge over a named Schema without taking it, the Schema staying whole on the Canvas (ticket 1215)', () => {
-      const beads = withColors({}, [0, 1].map((column) => ({ row: 0, column, color: '#e63746' })))
-      const named = withLayers(open, { frame: { technique: 'loom' as const, row: 0, column: 2, rows: 4, columns: 6, beads: {} }, beads, pieceNames: [{ row: 0, column: 0, name: 'Fox' }] })
-      const { deps, stepEdge } = setup(named)
-      stepEdge('left', 1)
-      expect(lastFrame(deps)).toMatchObject({ column: 1, columns: 7 })
-      expect(frameOf(deps.harness.project)!.beads).toEqual({})
-      expect(layersView(deps.harness.project)).toMatchObject({ beads, pieceNames: [{ row: 0, column: 0, name: 'Fox' }] })
-      expect(deps.showToast).not.toHaveBeenCalled()
     })
   })
 

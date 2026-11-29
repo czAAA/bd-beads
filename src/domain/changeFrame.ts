@@ -35,14 +35,13 @@ import {
 } from './frameShape'
 import type { LayerGeometry } from './layerGeometry'
 import type { BeadCell, Weave } from './weave'
-import { carryNames } from './pieceNames'
 import { frameWeave, sameBeadSize, weaveOf } from './layerWeave'
 import { clampPointer, progressWithoutLine, rowProgressStarted } from './rowProgress'
 import { frameQuarterTurnOf } from './table'
 import { sameBeads } from './layerBeads'
 import { withWeave, type WeaveChange } from './weaveSwitch'
 import { linesKeptIn, type WovenChoice } from './wovenLines'
-import { frameIdentity, heldWeave, pieceNamesOf, quarterTurnOf, startingRowProgressOf, withFrameFields, withLayer, withStartingRowProgress, frameById } from './layerRecord'
+import { frameIdentity, heldWeave, quarterTurnOf, startingRowProgressOf, withFrameFields, withLayer, withStartingRowProgress, frameById } from './layerRecord'
 import { touchFrameSheet, withFrameSheet } from './frameSheet'
 import { frameMet, stoppedMoveAt, stoppedShort } from './frameSpacing'
 import type { FrameLayer, Project } from './project'
@@ -412,10 +411,8 @@ function beadsOn(beads: BeadMap, geometry: LayerGeometry): BeadMap {
 function madeFrame(project: Project, rectangle: Rect, inCanvasBead = false, ref: FrameRef): Project {
   const previous = frameById(project, ref)
   const copied = beadsInFrame(shownBeads(project), rectangle)
-  const taken = pieceNamesOf(project)?.find((entry) => frameContains(rectangle, entry))?.name
-  const named = taken ?? previous?.name
   const framed = keptLayer(withFrameMadeOn(withFrameSheet(project, undefined, { frame: ref }), rectangle, ref), previous, inCanvasBead, ref)
-  return withLayer(framed, ref, { beads: shiftedBeads(copied, -rectangle.row, -rectangle.column), ...(named ? { name: named } : {}) })
+  return withLayer(framed, ref, { beads: shiftedBeads(copied, -rectangle.row, -rectangle.column), ...(previous?.name ? { name: previous.name } : {}) })
 }
 
 /** A Frame made anew in place of `previous` as the same layer (ADR 0079): its id, Bead, Letters switch and Row progress,
@@ -468,7 +465,7 @@ function coveringSize(project: Project, weave: Weave, rectangle: Rect, ref: Fram
 
 /** Where a position goes when one line of `area` is taken out and the area's later beads shift up or left; undefined
  * for a position on the removed line. */
-export function shiftedByLine(area: Rect, line: AreaLine, position: GridPosition): GridPosition | undefined {
+function shiftedByLine(area: Rect, line: AreaLine, position: GridPosition): GridPosition | undefined {
   if (!frameContains(area, position)) {
     return position
   }
@@ -510,11 +507,9 @@ export function beadsWithoutLine(beads: BeadMap, area: Rect, line: AreaLine): Be
 }
 
 /** The Canvas woven in another Technique or with other settings (tickets 351, 477, 492, 507, 0625): its beads keep their
- * row and column where the Weave has a position there, the names of Pieces follow them. Row progress belongs to the
- * Frame, so this is allowed at any time. A Weave that lays positions out as before gives the same Project back. */
+ * row and column where the Weave has a position there. Row progress belongs to the Frame, so this is allowed at any time. A Weave that lays positions out as before gives the same Project back. */
 export function changeCanvasWeave(project: Project, change: WeaveChange): Project {
-  const rewoven = withWeave(project, 'canvas', change)
-  return rewoven === project ? project : carryNames(project, rewoven)
+  return withWeave(project, 'canvas', change)
 }
 
 /** Set Frame around the picture (ticket 0883): the Frame made round `frame` as Frame from Selection makes it; a Custom
