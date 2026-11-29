@@ -63,8 +63,11 @@ _Avoid_: sheet, level
 The one section that sets a layer: its Technique and that Technique's settings, its Bead and its background, plus a Custom frame's shape settings. The same section wherever a layer is set: the New Project form (both layers start from it; it has no background, ticket 0881), the Project panel's Canvas section, the chips of the Frame's margin sheet and (ticket 0671) the Starter setup. A Bead picked there is the Bead of that layer, confirmed by Replace Bead, which no longer asks which layer. A new layer starts as a copy of the layer it is made from or with, or of a Starter. What changes what is woven (Technique, its settings, Bead, shape settings) is an Undo step; what changes only how it looks (background) is not, and is saved with the Project all the same. On a Frame, only what moves positions waits while a Row progress pass is done.
 _Avoid_: layer properties, layer options
 
+**Merge into Canvas** (ticket 1283):
+An answer of Remove Frame that puts the beads the Frame shows on the Canvas where it lay, in place of the Canvas beads it hid, and removes the Frame, as one Undo step; Folded beads go with the Frame. Open only to a Frame with no Frame shape, woven in the Canvas's Technique with the same settings and turned the same way. The one way a Frame's beads pass to the Canvas, besides a Paste.
+
 **Folded beads**:
-The Frame's own beads beyond its edge: what a Frame gives up whenever it is made smaller, whatever the Weaves of the Frame and the Canvas are, since no bead ever passes to the Canvas (ticket 1215); a Custom frame folds what its layout no longer has a position for. They are kept with the Frame and shown again when it grows back over them. Saved with the Project and carried by every Frame command (moved, turned, re-woven and shifted with the Frame's other beads; Remove row/column takes the whole line, its Folded beads too), they are not drawn, exported, counted or woven; Remove Frame takes them away with the Frame's other beads, and Remove and copy leaves only the beads shown on the clipboard.
+The Frame's own beads beyond its edge: what a Frame gives up whenever it is made smaller, whatever the Weaves of the Frame and the Canvas are, since a resize passes no bead to the Canvas (ticket 1215); a Custom frame folds what its layout no longer has a position for. They are kept with the Frame and shown again when it grows back over them. Saved with the Project and carried by every Frame command (moved, turned, re-woven and shifted with the Frame's other beads; Remove row/column takes the whole line, its Folded beads too), they are not drawn, exported, counted or woven; Remove Frame takes them away with the Frame's other beads, and Remove and copy leaves only the beads shown on the clipboard.
 _Avoid_: hidden beads, trimmed beads, offcut (and Off-shape, which is a part of a Frame with no positions)
 
 **Keep-out margin**:
@@ -148,7 +151,7 @@ The smallest zoom, 10%, the same on every screen: zoom out, pinch, wheel and Fit
 _Avoid_: min zoom, bead-min floor
 
 **Ruler step**:
-How many beads apart the rulers show a number, chosen from 5, 10, 50, 100 and so on as the smallest that leaves every number clear at the current zoom; the beads between are drawn as Ruler dots. The Ruler step applies from 50% zoom up; below 50% a ruler shows only its last number (the column count along the columns, the row count along the rows, on every Frame side and every Piece ruler), and the beads without a number keep their dots.
+How many beads apart the rulers show a number, chosen from 5, 10, 50, 100 and so on as the smallest that leaves every number clear at the current zoom; the beads between are drawn as Ruler dots. The Ruler step applies from 50% zoom up; below 50% a ruler shows only its first and last numbers, and the beads without a number keep their dots. At every step the first and the last number in view are drawn (ticket 1278), and a stepped number within 2 of the last is left out.
 _Avoid_: label interval, tick spacing
 
 **Ruler dot**:

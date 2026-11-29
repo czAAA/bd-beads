@@ -2,32 +2,34 @@
 import { useId } from 'vue'
 import AppButton from './AppButton.vue'
 import AppModal from './AppModal.vue'
+import type { Choice } from './choice'
+import ChoiceButton from './ChoiceButton.vue'
 
-// A confirmation (ticket 76; ConfirmDialogs card): the Modal asking one question (the title); Cancel is
-// left and takes focus first, the confirm button repeats the title (`writing.md`), danger-filled if destructive else
-// primary. The parent owns mounting and what confirming/cancelling means. Cancel and side action use the in-box look.
+// A confirmation (ticket 76; ConfirmDialogs card): the Modal asking one question. Cancel is left and takes focus first;
+// beside it one confirm (danger-filled if destructive, else primary), or the split button holding several `choices`
+// (ticket 1283). The parent owns mounting and what each answer means.
 withDefaults(
   defineProps<{
     title: string
     message: string
-    confirmLabel: string
     cancelLabel: string
-    /** Styles the confirm as a destructive action; off for a confirmation that only moves the person along (ticket
+    /** The one answer's label; left out where there are `choices`. */
+    confirmLabel?: string
+    /** Styles the one answer as a destructive action; off for a confirmation that only moves the person along (ticket
      * 154). */
     confirmDanger?: boolean
-    /** A third, side action, shown before Cancel unless `singleRow` (Import's "Save current", ticket 154); absent means there is none. */
-    extraLabel?: string
-    /** Three answers to one question: Cancel, the side action and the confirm in one row, the dialog widening to hold
-     * it; they wrap only where the screen is too narrow. */
-    singleRow?: boolean
+    /** Two or more answers, in place of `confirmLabel`: each says its own danger. */
+    choices?: readonly Choice[]
+    /** The answer the split button holds at first; the first one that can be picked otherwise. */
+    defaultChoice?: string
   }>(),
-  { confirmDanger: true, extraLabel: undefined, singleRow: false },
+  { confirmLabel: undefined, confirmDanger: true, choices: undefined, defaultChoice: undefined },
 )
 
 const emit = defineEmits<{
   confirm: []
   cancel: []
-  extra: []
+  choose: [id: string]
 }>()
 
 const messageId = useId()
@@ -39,7 +41,6 @@ const messageId = useId()
     role="alertdialog"
     backdrop="swallow"
     :describedby="messageId"
-    :size="singleRow ? 'row' : 'confirm'"
     data-testid="confirm-modal-dialog"
     @cancel="emit('cancel')"
   >
@@ -53,27 +54,13 @@ const messageId = useId()
       {{ message }}
     </p>
     <template #actions>
-      <AppButton v-if="extraLabel && !singleRow" variant="in-box" class="confirm-modal__extra" data-testid="confirm-modal-extra" @click="emit('extra')">
-        {{ extraLabel }}
+      <AppButton variant="in-box" data-testid="confirm-modal-cancel" data-autofocus @click="emit('cancel')">
+        {{ cancelLabel }}
       </AppButton>
-      <!-- Cancel and the confirm wrap as one: when the row is too narrow for all three, the side action keeps the
-           first row and the pair moves down together (ticket 0994). With `singleRow` the side action stands between
-           them instead. -->
-      <span class="confirm-modal__pair">
-        <AppButton variant="in-box" data-testid="confirm-modal-cancel" data-autofocus @click="emit('cancel')">
-          {{ cancelLabel }}
-        </AppButton>
-        <AppButton v-if="extraLabel && singleRow" variant="in-box" data-testid="confirm-modal-extra" @click="emit('extra')">
-          {{ extraLabel }}
-        </AppButton>
-        <AppButton
-          :variant="confirmDanger ? 'danger' : 'primary'"
-          data-testid="confirm-modal-confirm"
-          @click="emit('confirm')"
-        >
-          {{ confirmLabel }}
-        </AppButton>
-      </span>
+      <ChoiceButton v-if="choices" :choices="choices" :default-choice="defaultChoice" @choose="emit('choose', $event)" />
+      <AppButton v-else :variant="confirmDanger ? 'danger' : 'primary'" data-testid="confirm-modal-confirm" @click="emit('confirm')">
+        {{ confirmLabel }}
+      </AppButton>
     </template>
   </AppModal>
 </template>
@@ -82,19 +69,5 @@ const messageId = useId()
 .confirm-modal__message {
   font: var(--type-body);
   color: var(--body);
-}
-
-/* A side action sits apart from the pair it doesn't belong to. */
-.confirm-modal__extra {
-  margin-right: auto;
-}
-
-/* The pair lays out as the actions row does; it wraps inside itself only where one button alone fills the row. */
-.confirm-modal__pair {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-8);
-  margin-left: auto;
 }
 </style>

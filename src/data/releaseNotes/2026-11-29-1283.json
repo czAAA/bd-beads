@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "changed",
+  "line": {
+    "en": "Questions with several answers hold them in one button, and removing a Frame can merge its beads into the Canvas",
+    "ru": "Если ответов несколько, они собраны в одной кнопке, а при удалении рамки её бисеринки можно перенести на полотно",
+    "uk": "Якщо відповідей кілька, вони зібрані в одній кнопці, а під час прибирання рамки її бісерини можна перенести на полотно",
+    "be": "Калі адказаў некалькі, яны сабраны ў адной кнопцы, а пры выдаленні рамкі яе бісерыны можна перанесці на палатно",
+    "zh": "有多个选项的确认框现在把它们收在一个按钮里；移除边框时可以将其珠子合并到画布",
+    "es": "Cuando hay varias respuestas, van en un solo botón, y al quitar un marco sus cuentas se pueden fusionar con el lienzo",
+    "pl": "Gdy odpowiedzi jest kilka, mieszczą się w jednym przycisku, a usuwając ramkę, można scalić jej koraliki z płótnem"
+  }
+}

@@ -1033,6 +1033,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     sealed: () => sealed.value,
     replaceProject,
     removeAllProjects,
+    saveAllProjects: exportFlow.onExportLibraryFile,
     dialogs,
   })
 
@@ -1547,6 +1548,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       removeFramePrompt: frameFlow.removeFramePrompt,
       onConfirmRemoveFrame: frameFlow.confirmRemove,
       onRemoveFrameAndCopy: frameFlow.confirmRemoveAndCopy,
+      onMergeFrame: frameFlow.confirmMerge,
       onCancelRemoveFrame: frameFlow.cancelRemove,
       removeLinePrompt: removeLine.removeLinePrompt,
       onConfirmRemoveLine: removeLine.confirmRemoveLine,
@@ -1594,7 +1596,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       pendingDelete: deleteProject.pendingDelete,
       onConfirmDelete: deleteProject.onConfirmDelete,
       onCancelDelete: deleteProject.onCancelDelete,
-      onSaveFileBeforeDelete: deleteProject.onSaveFileBeforeDelete,
+      onSaveAndDelete: deleteProject.onSaveAndDelete,
       onConfirmDeleteAllProjects: manageProject.onConfirmDeleteAllProjects,
       onCancelDeleteAllProjects: manageProject.onCancelDeleteAllProjects,
       /** Delete account (ticket 0082): "Delete your account?". */
@@ -1602,7 +1604,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onCancelDeleteAccount: accountFlow.onCancelDeleteAccount,
       // Delete all Projects? names how many go, sealed ones too, and saves them all first as the library's row does (ticket 0984)
       deleteAllCount: computed(() => projects.value.length + sealed.value.length),
-      onSaveAllBeforeDeleteAll: exportFlow.onExportLibraryFile,
+      onSaveAndDeleteAllProjects: manageProject.onSaveAndDeleteAllProjects,
       naming: namePiece.naming,
       onSavePieceName: namePiece.onSavePieceName,
       onCancelPieceName: namePiece.onCancelPieceName,

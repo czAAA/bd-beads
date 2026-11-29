@@ -28,9 +28,11 @@ const MONO_ADVANCE = 0.6
 const DOT_BAND_HALF_MAX = 0.6
 /** The clear space kept between two neighbouring numbers when the Ruler step is chosen (ADR 0033). */
 const RULER_NUMBER_GAP_PX = 4
-// Below this zoom a ruler drops the Ruler step and shows only its last number (ADR 0033, ticket 303); from it up the
-// step applies.
-export const LAST_NUMBER_ONLY_BELOW_ZOOM = 0.5
+// Below this zoom a ruler drops the Ruler step and shows only its first and last numbers (ADR 0033, tickets 303,
+// 1278); from it up the step applies.
+export const ENDS_ONLY_BELOW_ZOOM = 0.5
+// A stepped number this close to the last one, in beads, is left out so the two never touch (Rulers card, ticket 1278).
+const NEAR_LAST_BEADS = 2
 
 /** Something rulers hang from: a rectangle of beads and the line round it. */
 export interface RuledBox extends Rect {
@@ -149,10 +151,13 @@ export interface RulerDot {
   half: number
 }
 
-/** Where numbers stop on the left and the top, in viewport px. */
+/** Where numbers stop on the left and the top, in viewport px, and what is taken from the right and bottom: the room
+ * a number is in view in. */
 interface Pin {
   left: number
   top: number
+  right?: number
+  bottom?: number
 }
 
 export interface RulerLayoutOptions {
@@ -168,12 +173,13 @@ export interface RulerLayoutOptions {
    * place of the zoom's own rule; a Piece's keep the zoom's. Left out, the zoom's rule for both. */
   sheetScale?: number
   /** The Frame is expanded (MarginSheet card, Expand the Frame; ticket 1169): its numbers keep their size at every zoom,
-   * the Ruler step always kept, never only the last number. */
+   * the Ruler step always kept, never only the first and last numbers. */
   expanded?: boolean
   /** The expanded Frame's numbers' size in px (ticket 1194: it grows with the bead); the 100% ones when left out. */
   expandedFontPx?: number
   /** Where the expanded Frame's room starts on the left and top, in viewport px (ticket 1260): numbers its rows would
-   * carry past there stay at it, over a header that hides the beads under them. */
+   * carry past there stay at it, over a header that hides the beads under them. The first and last numbers drawn are
+   * those inside the room (ticket 1278). */
   pin?: Pin
   /** The Pieces to rule, when the caller holds them through a stroke (`ruledPieces`, ticket 0674); counted from the
    * beads otherwise. */
@@ -235,7 +241,6 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
   const turned = place.turned
   const start = turned ? { row: 0, column: 0 } : { row: box.row, column: box.column }
   const margin = fontPx * 4
-  const labels: RulerLabel[] = []
   const beads: RulerDot[] = []
 
   const description = describeWeave(weave)
@@ -270,9 +275,9 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
   const { column: columnStepOnScreen, row: rowStepOnScreen } = ownSteps
     ? { column: { x: ownSteps.column.x * ownSteps.perGridPx * beadAcross, y: ownSteps.column.y * ownSteps.perGridPx * beadAcross }, row: { x: ownSteps.row.x * ownSteps.perGridPx * rowDown, y: ownSteps.row.y * ownSteps.perGridPx * rowDown } }
     : surface.beadStep(place.layer)
-  const lastOnly = !place.stepped && surface.zoom < LAST_NUMBER_ONLY_BELOW_ZOOM
-  const columnStep = lastOnly ? count.columns : rulerStep(columnStepOnScreen, columnSizes)
-  const rowStep = lastOnly ? count.rows : rulerStep(rowStepOnScreen, [rowSize])
+  const endsOnly = !place.stepped && surface.zoom < ENDS_ONLY_BELOW_ZOOM
+  const columnStep = endsOnly ? count.columns : rulerStep(columnStepOnScreen, columnSizes)
+  const rowStep = endsOnly ? count.rows : rulerStep(rowStepOnScreen, [rowSize])
   const columnPitch = Math.hypot(columnStepOnScreen.x, columnStepOnScreen.y)
   const rowPitch = Math.hypot(rowStepOnScreen.x, rowStepOnScreen.y)
 
@@ -325,7 +330,11 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     return top ? { ...spot, y: least } : { ...spot, x: least }
   }
 
-  /** One bead of a ruler: its number if the Ruler step reaches it, and its mark. */
+  /** Every bead's number near the viewport, drawn or not, and the Ruler step along it. */
+  const candidates: Record<'row' | 'column', { number: number; label: RulerLabel }[]> = { row: [], column: [] }
+  const stepOf = { row: rowStep, column: columnStep }
+
+  /** One bead of a ruler: where its number would stand, and its mark. */
   const along = (
     axis: 'row' | 'column',
     index: number,
@@ -342,30 +351,27 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     const turned = column && number >= TURNED_FROM
     const band = column ? columnBand : rowSize
     const half = column ? columnBand.height / 2 : rowSize.width / 2
-    // Below the zoom where only the last number is drawn the dots hug the line, as there is no row of numbers for them
+    // Below the zoom where only the end numbers are drawn the dots hug the line, as there is no row of numbers for them
     // to line up with (ticket 378); above it they stand no further out than a 2-digit number's half, so a turned
     // 3-digit number or a wide row number does not push them off the line (ticket 377).
-    const dotHalf = lastOnly ? scale.dotRadius : Math.min(half, fontPx * DOT_BAND_HALF_MAX)
-    const step = column ? columnStep : rowStep
+    const dotHalf = endsOnly ? scale.dotRadius : Math.min(half, fontPx * DOT_BAND_HALF_MAX)
     const { x, y, nx, ny } = outward(gridX, gridY, normal, bead)
 
     const dotAway = box.outset + gap + dotHalf
     const top = -ny > Math.abs(nx)
     const dot = pinned({ x: x + nx * dotAway, y: y + ny * dotAway }, nx, ny, band)
     if (dotSeen(dot)) {
-      const mark = { ...dot, fifth: number % 5 === 0, numbered: number % step === 0, kind: box.kind, axis, index, selection, position, normal: [nx, ny] as [number, number], pitch: column ? columnPitch : rowPitch, half: dotHalf }
+      const mark = { ...dot, fifth: number % 5 === 0, numbered: false, kind: box.kind, axis, index, selection, position, normal: [nx, ny] as [number, number], pitch: column ? columnPitch : rowPitch, half: dotHalf }
       if (top) onTop.add(mark)
       beads.push(mark)
     }
-    if (number % step === 0) {
-      const size = labelBox(text, turned, fontPx)
-      const reach = gap + (Math.abs(nx) * (column ? band.width : rowSize.width) + Math.abs(ny) * (column ? band.height : rowSize.height)) / 2
-      const spot = pinned({ x: x + nx * (box.outset + reach), y: y + ny * (box.outset + reach), ...size }, nx, ny, column ? columnBand : rowSize)
-      if (seen(spot)) {
-        const label = { text, ...spot, turned, fifth: number % 5 === 0, kind: box.kind, axis, index, selection, position }
-        if (top) onTop.add(label)
-        labels.push(label)
-      }
+    const numberBox = labelBox(text, turned, fontPx)
+    const reach = gap + (Math.abs(nx) * (column ? band.width : rowSize.width) + Math.abs(ny) * (column ? band.height : rowSize.height)) / 2
+    const spot = pinned({ x: x + nx * (box.outset + reach), y: y + ny * (box.outset + reach), ...numberBox }, nx, ny, column ? columnBand : rowSize)
+    if (seen(spot)) {
+      const label = { text, ...spot, turned, fifth: number % 5 === 0, kind: box.kind, axis, index, selection, position }
+      if (top) onTop.add(label)
+      candidates[axis].push({ number, label })
     }
   }
 
@@ -401,8 +407,40 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
   if (held.top) headers.push({ x: 0, y: 0, width: viewport.width, height: held.top })
   if (held.left) headers.push({ x: 0, y: 0, width: held.left, height: viewport.height })
   // A number carried under the other side's header is hidden there, not drawn over it.
-  const shown = <T extends { x: number; y: number }>(items: T[]) => (headers.length ? items.filter((item) => (onTop.has(item) ? item.x >= held.left : item.y >= held.top)) : items)
-  return { labels: shown(labels), beads: shown(beads), headers, step: Math.max(columnStep, rowStep) }
+  const shown = <T extends { x: number; y: number }>(item: T) => !headers.length || (onTop.has(item) ? item.x >= held.left : item.y >= held.top)
+  // The room a number is in view in: the viewport, less what covers its sides and the headers. An unmeasured viewport
+  // has no edge.
+  const edge = Number.isFinite(viewport.width) ? 0 : -Infinity
+  const room = {
+    left: Math.max(edge, held.left || edge, place.pin?.left ?? edge),
+    top: Math.max(edge, held.top || edge, place.pin?.top ?? edge),
+    right: viewport.width - (place.pin?.right ?? 0),
+    bottom: viewport.height - (place.pin?.bottom ?? 0),
+  }
+  const inView = (label: RulerLabel) =>
+    onTop.has(label)
+      ? label.x - label.width / 2 >= room.left && label.x + label.width / 2 <= room.right
+      : label.y - label.height / 2 >= room.top && label.y + label.height / 2 <= room.bottom
+  const labels = (['column', 'row'] as const).flatMap((axis) => rulerNumbers(candidates[axis].filter(({ label }) => shown(label)), stepOf[axis], inView))
+  const drawn = new Set(labels.map((label) => `${label.axis}:${label.index}`))
+  const marks = beads.filter(shown).map((bead) => ({ ...bead, numbered: drawn.has(`${bead.axis}:${bead.index}`) }))
+  return { labels, beads: marks, headers, step: Math.max(columnStep, rowStep) }
+}
+
+/** Whether two numbers of one ruler stand clear of each other. */
+const clearOf = (a: RulerLabel, b: RulerLabel) =>
+  Math.abs(a.x - b.x) >= (a.width + b.width) / 2 + RULER_NUMBER_GAP_PX || Math.abs(a.y - b.y) >= (a.height + b.height) / 2 + RULER_NUMBER_GAP_PX
+
+/** The numbers of one ruler to draw (Rulers card, ticket 1278): the last and the first in view whatever the Ruler step
+ * (the first giving way where the two would touch), then each the step reaches that stands clear of them. */
+function rulerNumbers(candidates: readonly { number: number; label: RulerLabel }[], step: number, inView: (label: RulerLabel) => boolean): RulerLabel[] {
+  const viewed = candidates.filter(({ label }) => inView(label)).sort((a, b) => a.number - b.number)
+  const first = viewed[0]
+  const last = viewed.at(-1)
+  const ends = last ? [last, ...(first !== last && clearOf(first!.label, last.label) ? [first!] : [])] : []
+  const fits = ({ number, label }: (typeof candidates)[number]) =>
+    ends.every((end) => clearOf(label, end.label)) && !(step > 1 && last && Math.abs(last.number - number) <= NEAR_LAST_BEADS)
+  return candidates.filter((candidate) => ends.includes(candidate) || (candidate.number % step === 0 && fits(candidate))).map(({ label }) => label)
 }
 
 // The rulers of one Canvas view (`surface` must be one); drawing and picking read this one value. A 0 by 0 viewport has

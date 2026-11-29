@@ -13,7 +13,7 @@ import { withLaidTurn } from '../domain/framePlacement'
 import { useI18n } from '../i18n/useI18n'
 import { renderOverlay } from '../rendering/overlayRenderer'
 import { renderProject } from '../rendering/projectRenderer'
-import { LAST_NUMBER_ONLY_BELOW_ZOOM } from '../rendering/rulers'
+import { ENDS_ONLY_BELOW_ZOOM } from '../rendering/rulers'
 import { useCanvasBackground } from '../theme/useCanvasBackground'
 import { shownCuffView } from './cuffView'
 import { useWovenCuff } from './useWovenCuff'
@@ -57,7 +57,7 @@ const project = computed(() => withLaidTurn(woven.project.value, undefined, firs
  * numbers drawn for that width. */
 const drawingEl = ref<HTMLElement>()
 const { width: shownWidth } = useElementSize(drawingEl)
-const view = computed(() => shownCuffView(project.value, LAST_NUMBER_ONLY_BELOW_ZOOM, shownWidth.value))
+const view = computed(() => shownCuffView(project.value, ENDS_ONLY_BELOW_ZOOM, shownWidth.value))
 /** The drawing's box keeps the first view's shape, so measuring it never moves what is under it as the page arrives; a
  * view drawn for another width fits inside it (ticket 0991's "holds still"). */
 const shape = (({ width, height }) => width / height)(view.value.size)

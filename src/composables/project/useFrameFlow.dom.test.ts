@@ -552,8 +552,8 @@ describe('useFrameFlow', () => {
       expect(techniqueChangePrompt.value).toEqual({
         title: 'Change to Brick stitch?',
         message: '2 rows already done, woven top to bottom.',
-        startOver: 'Start over for Brick stitch',
-        keep: 'Keep the 2 rows',
+        reset: 'Change and reset progress',
+        keep: 'Change and keep progress',
       })
       expect(deps.harness.project).toBe(woven)
       cancelTechniqueChange()

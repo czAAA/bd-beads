@@ -118,6 +118,13 @@ export interface FrameTranslations {
     removeConfirmMessageDone: string
     removeConfirmButton: string
     removeAndCopyButton: string
+    /** Remove Frame's answer that keeps its beads on the Canvas (ticket 1283), and what is announced. */
+    mergeButton: string
+    announceMerged: string
+    /** The info button beside it while it can't be picked, and why: another Technique or turn, or a Frame shape. */
+    mergeBlockedLabel: string
+    mergeBlockedWeave: string
+    mergeBlockedShape: string
     removeConfirmCancel: string
     addFromStarter: string
     addFrameButton: string
@@ -142,9 +149,8 @@ export interface FrameTranslations {
       columnsDone: PluralForms
       rotateReset: string
       rotateKeep: string
-      startOverTechnique: string
-      keepRows: PluralForms
-      keepColumns: PluralForms
+      changeReset: string
+      changeKeep: string
     }
     /** The one line under a Frame control that says what the Frame is. */
     /** The size tooltip at the Frame's bottom-right corner while it is being set: "13×13 ≈ 2.1 × 2.1 cm". */

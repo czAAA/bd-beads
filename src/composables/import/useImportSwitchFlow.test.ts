@@ -95,9 +95,11 @@ describe('useImportSwitchFlow', () => {
     expect(importSaveRefused.value).toBe(false)
   })
 
-  it('does not report a refusal when Save current got through', async () => {
-    const { importSaveRefused, onSaveBeforeImportSwitch } = setup({ saved: true })
+  it('Save and open opens the import once the save gets through (ticket 1283)', async () => {
+    const { deps, importSaveRefused, onImportProjects, onSaveBeforeImportSwitch } = setup({ saved: true })
+    onImportProjects([older])
     await onSaveBeforeImportSwitch()
     expect(importSaveRefused.value).toBe(false)
+    expect(deps.openProject).toHaveBeenCalledWith('older')
   })
 })

@@ -61,7 +61,7 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
     const facts = control(wrapper, 'margin-rail-facts')
     for (const words of ['Sun band', 'Technique', 'Loom', '40 × 11', 'Bead', 'TOHO Cube 1.5mm', 'Beads needed', 'Letters']) expect(facts.text(), words).toContain(words)
     expect(facts.findAll('[data-testid="quantity-row"]')).toHaveLength(1)
-    expect(facts.get('[data-testid="quantity-row"] .letter-disc').text()).toBe(framed().paletteLetters?.['#c83737'] ?? '?')
+    expect(facts.get('[data-testid="quantity-row"] .bead-chip__swatch').text()).toBe(framed().paletteLetters?.['#c83737'] ?? '?')
     expect(has(wrapper, 'margin-frame-tools')).toBe(false)
     expect(has(wrapper, 'frame-move-handle')).toBe(false)
   })
@@ -164,6 +164,17 @@ describe('a tablet’s expanded sheet (MarginSheet card, Expanded on an iPad; ti
     expect(has(wrapper, 'margin-rail-size')).toBe(false)
     await press(wrapper, 'margin-expand-frame')
     expect(wrapper.emitted('toggle-expand')).toHaveLength(1)
+  })
+
+  it('holds the Letters switch in Beads needed\'s heading (ticket 1278)', async () => {
+    const wrapper = laid('tall')
+    await wrapper.get('[data-testid="bead-quantities"] h3 [data-testid="margin-letters"]').trigger('click')
+    expect(wrapper.emitted('set-letters')).toHaveLength(1)
+  })
+
+  it('shows a rail\'s colors in one column and a band\'s four a row (ticket 1278)', () => {
+    expect(laid('tall').find('.bead-quantities__chips--rail').exists()).toBe(true)
+    expect(laid('wide').find('.bead-quantities__chips--band').exists()).toBe(true)
   })
 
   it('puts Beads needed in a band under a wide Frame', () => {
