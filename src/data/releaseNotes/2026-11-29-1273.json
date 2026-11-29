@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "fixed",
+  "line": {
+    "en": "Paint and Fill work as soon as you open a Project, even when the editor started with none open",
+    "ru": "Кисть и Заливка работают сразу после открытия проекта, даже если редактор запустился без него",
+    "uk": "Пензель і Заливка працюють одразу після відкриття проєкту, навіть якщо редактор запустився без нього",
+    "be": "Пэндзаль і Заліўка працуюць адразу пасля адкрыцця праекта, нават калі рэдактар запусціўся без яго",
+    "zh": "打开项目后即可使用涂色和填充，即使编辑器启动时没有打开任何项目",
+    "es": "Pintar y Rellenar funcionan en cuanto abres un proyecto, aunque el editor se haya iniciado sin ninguno",
+    "pl": "Malowanie i Wypełnianie działają od razu po otwarciu projektu, nawet gdy edytor uruchomił się bez żadnego"
+  }
+}

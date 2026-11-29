@@ -1,11 +1,11 @@
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, shallowRef } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { createPalette, defaultPaletteIds } from '../../domain/palette'
 import { useToolAndColor } from './useToolAndColor'
 
 function setup() {
   const palette = createPalette(defaultPaletteIds())
-  const deps = { leaveSelectTool: vi.fn(), palette: () => palette }
+  const deps = { leaveSelectTool: vi.fn(), palette: () => palette, projectOpen: () => true }
   return { deps, ...useToolAndColor(deps) }
 }
 
@@ -27,21 +27,61 @@ describe('useToolAndColor', () => {
   it('opens on the remembered color’s swatch when the Palette has it', () => {
     const palette = createPalette(defaultPaletteIds())
     const blue = palette.byId('blue')!
-    const onSwatch = useToolAndColor({ leaveSelectTool: vi.fn(), palette: () => palette, paintColor: ref(blue.hex) })
+    const onSwatch = useToolAndColor({ leaveSelectTool: vi.fn(), palette: () => palette, projectOpen: () => true, paintColor: ref(blue.hex) })
     expect(onSwatch.selectedColorId.value).toBe('blue')
   })
 
   it('opens on the remembered color as a Custom color when the Palette lacks it', () => {
     const palette = createPalette(defaultPaletteIds())
-    const onCustom = useToolAndColor({ leaveSelectTool: vi.fn(), palette: () => palette, paintColor: ref('#123456') })
+    const onCustom = useToolAndColor({ leaveSelectTool: vi.fn(), palette: () => palette, projectOpen: () => true, paintColor: ref('#123456') })
     expect(onCustom.selectedColorId.value).toBeUndefined()
     expect(onCustom.selectedColorHex()).toBe('#123456')
+  })
+
+  describe('opened with no Project (ticket 1273)', () => {
+    function openLater(remembered?: string) {
+      // The Palette with no Project open, then the one the opened Project holds, which shares no swatch with it.
+      const palette = shallowRef(createPalette(['red', 'blue']))
+      const open = ref(false)
+      const paintColor = ref(remembered)
+      const flow = useToolAndColor({ leaveSelectTool: vi.fn(), palette: () => palette.value, projectOpen: () => open.value, paintColor })
+      const openProject = (ids = ['green', 'yellow']) => {
+        palette.value = createPalette(ids)
+        open.value = true
+      }
+      return { ...flow, open, openProject, paintColor }
+    }
+
+    it('takes the opened Project’s default swatch', async () => {
+      const flow = openLater()
+      await nextTick()
+      expect(flow.paintColor.value).toBeUndefined()
+      flow.openProject()
+      expect(flow.selectedColorId.value).toBe('green')
+    })
+
+    it('selects the remembered color’s swatch in the opened Project’s Palette', () => {
+      const yellow = createPalette(['yellow']).byId('yellow')!.hex
+      const flow = openLater(yellow)
+      flow.openProject()
+      expect(flow.selectedColorId.value).toBe('yellow')
+      expect(flow.customColor.value).toBeUndefined()
+    })
+
+    it('keeps the chosen color when another Project opens later', () => {
+      const flow = openLater()
+      flow.openProject()
+      flow.onSelectColor('yellow')
+      flow.open.value = false
+      flow.openProject(['red', 'yellow'])
+      expect(flow.selectedColorId.value).toBe('yellow')
+    })
   })
 
   it('remembers each color painted with', async () => {
     const palette = createPalette(defaultPaletteIds())
     const paintColor = ref<string | undefined>(undefined)
-    const flow = useToolAndColor({ leaveSelectTool: vi.fn(), palette: () => palette, paintColor })
+    const flow = useToolAndColor({ leaveSelectTool: vi.fn(), palette: () => palette, projectOpen: () => true, paintColor })
     flow.onSelectCustomColor('#123456')
     await nextTick()
     expect(paintColor.value).toBe('#123456')

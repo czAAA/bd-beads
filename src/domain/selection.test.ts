@@ -254,6 +254,16 @@ describe('stampedCells and pasteOnLayer', () => {
     expect(beadsOfLayer(pasteOnLayer(target, wide, { row: 10, column: 9 }, inArea(13)), 'canvas')).toEqual({ 10: { 9: RED, 3: RED, 2: BLUE } })
   })
 
+  it('mirrors a turned block\'s beads as it lands them, matching its preview (ticket 1272)', () => {
+    const motif: CopiedBlock = { rows: 2, columns: 1, colors: [[RED], [BLUE]], anchor: { row: 0, column: 0 }, turn: 1 }
+    const mirror: MirrorSetting = { ...MIRROR_OFF, mode: 'mirror', axes: { ...MIRROR_OFF.axes, leftRight: true }, place: { layer: 'frame' } }
+    const target = painted(['......'])
+    const at = { row: 0, column: 1, layer: FRAME_ID }
+    // Turned a quarter onto an upright Frame: the column of two lies as a row, blue first.
+    expect(pastedCellsOnLayer(target, motif, at).map(({ color }) => color)).toEqual([BLUE, RED])
+    expect(picture(pasteOnLayer(target, motif, at, mirror))).toEqual(['br..rb'])
+  })
+
   it('clips what runs past the grid’s edge', () => {
     const motif: CopiedBlock = { rows: 1, columns: 2, colors: [[RED, RED]], anchor: { row: 0, column: 0 } }
     const target = painted(['......'])

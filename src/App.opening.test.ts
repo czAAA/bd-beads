@@ -2,10 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import App from './App.vue'
 import { createProject } from './domain/createProject'
+import { projectPalette } from './domain/palette'
 import type { Project } from './domain/project'
 import { downloadFile } from './services/fileDownload'
 import { loadProjects } from './services/libraryStore'
 import { convertImageAddress, firstProjectAddress, firstStarterAddress, newProjectAddress, projectAddress, savedProjectsAddress } from './domain/openingAddress'
+import { beadColor, pressBead } from './testUtils/beads'
 import { storedHugeProject, storeLibrary } from './testUtils/hugeProject'
 import { withLayers } from './testUtils/layerFields'
 import { closePanel, openPanel, openSavedProjects } from './testUtils/pill'
@@ -137,6 +139,20 @@ describe('opening the editor (ticket 0716)', () => {
     expect(wrapper.find('[data-testid="app-canvas-placeholder"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="project-list"]').exists()).toBe(true)
     expect(location.search).toBe('')
+  })
+
+  it('has a paint color for a Project picked after opening with none: the first stroke places a bead (ticket 1273)', async () => {
+    const scarf = project('Scarf', 2000)
+    storeLibrary([scarf])
+    history.replaceState(null, '', savedProjectsAddress('/'))
+    const wrapper = mount(App)
+    await flushPromises()
+
+    await wrapper.get(`[data-testid="select-project-${scarf.id}"]`).trigger('click')
+    await flushPromises()
+    await pressBead(wrapper, { row: 0, column: 0 })
+
+    expect(beadColor(wrapper, { row: 0, column: 0 })).toBe(projectPalette(scarf).byId(projectPalette(scarf).defaultColorId)!.hex)
   })
 
   it('opens Menu on the New Project form at the Homepage Menu\'s New Project address, the open Project kept (ticket 1113)', async () => {
