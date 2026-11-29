@@ -126,18 +126,20 @@ describe('Menu', () => {
     expect(mounted.panels.activeProject.value).toBeUndefined()
   })
 
-  it('asks Delete all naming how many, whose Save all Projects to a Project file saves them and leaves the question open (ticket 0984)', async () => {
+  it('asks Delete all naming how many, whose Delete and save all saves them, then deletes (tickets 0984, 1283)', async () => {
     saveProjects([moth(), other()])
     const mounted = mountPanels()
     await openSavedProjects(mounted)
     await click(mounted, 'menu-delete-all')
 
     expect(text(mounted, 'delete-all-projects-modal')).toContain('Delete all 2 Projects?')
-    expect(text(mounted, 'confirm-modal-extra')).toBe(en.transfer.exportLibraryButton)
-    await click(mounted, 'confirm-modal-extra')
-    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(expect.stringMatching(/\.openbeads$/), expect.any(Uint8Array), 'application/json'))
-    expect(mounted.wrapper.find('[data-testid="delete-all-projects-modal"]').exists()).toBe(true)
+    await click(mounted, 'confirm-modal-more')
+    expect(text(mounted, 'confirm-modal-choice-save-and-delete')).toBe(en.panels.menu.deleteAllAndSave)
+    await click(mounted, 'confirm-modal-choice-save-and-delete')
     expect(names()).toEqual(['Moth', 'Other'])
+    await click(mounted, 'confirm-modal-confirm')
+    await vi.waitFor(() => expect(names()).toEqual([]))
+    expect(downloadFile).toHaveBeenCalledWith(expect.stringMatching(/\.openbeads$/), expect.any(Uint8Array), 'application/json')
   })
 
   it('starts a Project from a Starter: a category, an option, and Create puts it in place and closes the panel (ticket 0596)', async () => {
@@ -153,7 +155,7 @@ describe('Menu', () => {
     expect(mounted.wrapper.find('[data-testid="panel-body"]').exists()).toBe(false)
   })
 
-  it('deletes a Project from the Projects library after the Delete question naming it, whose Save Project file saves that Project (tickets 232, 0842)', async () => {
+  it('deletes a Project from the Projects library after the Delete question naming it, whose Delete and save saves that Project, then deletes it (tickets 232, 0842, 1283)', async () => {
     saveProjects([moth(), other()])
     const mounted = mountPanels()
     await openSavedProjects(mounted)
@@ -161,12 +163,11 @@ describe('Menu', () => {
 
     expect(text(mounted, 'delete-project-modal')).toContain('Delete “Other”?')
     expect(mounted.wrapper.get('[data-testid="confirm-modal-confirm"]').classes().join(' ')).toContain('danger')
-    await click(mounted, 'confirm-modal-extra')
-    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(projectFileNameOf('Other'), expect.any(Uint8Array), 'application/json'))
-    expect(names()).toEqual(['Moth', 'Other'])
-
+    await click(mounted, 'confirm-modal-more')
+    await click(mounted, 'confirm-modal-choice-save-and-delete')
     await click(mounted, 'confirm-modal-confirm')
-    expect(names()).toEqual(['Moth'])
+    await vi.waitFor(() => expect(names()).toEqual(['Moth']))
+    expect(downloadFile).toHaveBeenCalledWith(projectFileNameOf('Other'), expect.any(Uint8Array), 'application/json')
   })
 
   it('opens a picked Project at once and puts the library away, asking nothing (tickets 232, 0860)', async () => {
@@ -182,7 +183,7 @@ describe('Menu', () => {
     expect(mounted.panels.activeProject.value!.id).toBe(picked.id)
   })
 
-  it('asks first only when the open Project is not saved, offering Save first and Switch anyway (tickets 232, 0860)', async () => {
+  it('asks first only when the open Project is not saved, offering Save and switch and Switch without saving (tickets 232, 0860)', async () => {
     saveProjects([other(), moth()])
     const mounted = mountPanels()
     const picked = mounted.panels.activeProject.value!.id === 'other' ? moth() : other()
@@ -192,12 +193,14 @@ describe('Menu', () => {
     await click(mounted, `select-project-${picked.id}`)
 
     expect(text(mounted, 'switch-project-modal')).toContain('“Current” is not saved')
-    expect(text(mounted, 'confirm-modal-extra')).toBe(en.switchProject.saveButton)
-    expect(text(mounted, 'confirm-modal-confirm')).toBe(en.importSwitch.switchAnywayButton)
+    expect(text(mounted, 'confirm-modal-confirm')).toBe(en.switchProject.saveButton)
 
-    await click(mounted, 'confirm-modal-extra')
+    await click(mounted, 'confirm-modal-confirm')
     expect(text(mounted, 'switch-project-save-failed')).toBe(en.storage.saveFailedMessage)
 
+    await click(mounted, 'confirm-modal-more')
+    expect(text(mounted, 'confirm-modal-choice-unsaved')).toBe(en.switchProject.switchWithoutButton)
+    await click(mounted, 'confirm-modal-choice-unsaved')
     await click(mounted, 'confirm-modal-confirm')
     expect(mounted.panels.activeProject.value!.id).toBe(picked.id)
   })

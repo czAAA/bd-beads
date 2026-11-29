@@ -93,16 +93,14 @@ describe('ConfirmModal', () => {
     expect(true).toBe(true)
   })
 
-  it('shows a slot and an extra action', async () => {
+  it('shows a slot', () => {
     const wrapper = mount(ConfirmModal, {
-      props: { title: 'T', message: 'M', confirmLabel: 'Yes', cancelLabel: 'No', extraLabel: 'Save' },
+      props: { title: 'T', message: 'M', confirmLabel: 'Yes', cancelLabel: 'No' },
       slots: { default: '<p data-testid="slotted">inside</p>' },
       attachTo: document.body,
     })
 
     expect(wrapper.find('[data-testid="slotted"]').exists()).toBe(true)
-    await wrapper.find('[data-testid="confirm-modal-extra"]').trigger('click')
-    expect(wrapper.emitted('extra')).toHaveLength(1)
   })
 
   it('puts Cancel on the left of the confirm button, with focus on it first', () => {
@@ -123,16 +121,57 @@ describe('ConfirmModal', () => {
     expect(plain.find('[data-testid="confirm-modal-confirm"]').classes()).toContain('app-button--primary')
   })
 
-  it('orders a single row Cancel, side action, confirm (ticket 1254)', () => {
-    const wrapper = mount(ConfirmModal, {
-      props: { title: 'T', message: 'M', confirmLabel: 'Keep', cancelLabel: 'Cancel', extraLabel: 'Reset', singleRow: true },
-      attachTo: document.body,
-    })
-
-    expect(wrapper.findAll('button').map((button) => button.text())).toEqual(['Cancel', 'Reset', 'Keep'])
+  it('has no arrow with one answer', () => {
+    expect(mountModal().find('[data-testid="confirm-modal-more"]').exists()).toBe(false)
   })
 
-  it('has no extra action unless one is labelled', () => {
-    expect(mountModal().find('[data-testid="confirm-modal-extra"]').exists()).toBe(false)
+  describe('with several answers (ticket 1283)', () => {
+    const choices = [
+      { id: 'merge', label: 'Merge', disabled: true, help: { label: 'How to merge', body: 'Match them.' } },
+      { id: 'reset', label: 'Reset', danger: true },
+      { id: 'keep', label: 'Keep' },
+    ]
+    const mountChoices = (defaultChoice?: string) =>
+      mount(ConfirmModal, { props: { title: 'T', message: 'M', cancelLabel: 'Cancel', choices, defaultChoice }, attachTo: document.body })
+    const get = (wrapper: ReturnType<typeof mountChoices>, id: string) => wrapper.find(`[data-testid="${id}"]`)
+
+    it('holds the first answer that can be picked, Cancel first with focus', () => {
+      const wrapper = mountChoices()
+
+      expect(get(wrapper, 'confirm-modal-confirm').text()).toBe('Reset')
+      expect(get(wrapper, 'confirm-modal-confirm').classes()).toContain('app-button--danger')
+      expect(wrapper.findAll('button')[0]!.text()).toBe('Cancel')
+      expect(document.activeElement).toBe(get(wrapper, 'confirm-modal-cancel').element)
+    })
+
+    it('holds the default answer named, and runs it at one press', async () => {
+      const wrapper = mountChoices('keep')
+
+      await get(wrapper, 'confirm-modal-confirm').trigger('click')
+
+      expect(wrapper.emitted('choose')).toEqual([['keep']])
+    })
+
+    it('puts a picked answer on the button, running it only at the next press', async () => {
+      const wrapper = mountChoices()
+
+      await get(wrapper, 'confirm-modal-more').trigger('click')
+      await get(wrapper, 'confirm-modal-choice-keep').trigger('click')
+
+      expect(wrapper.emitted('choose')).toBeUndefined()
+      expect(get(wrapper, 'confirm-modal-choice-keep').exists()).toBe(false)
+      expect(get(wrapper, 'confirm-modal-confirm').classes()).toContain('app-button--primary')
+      await get(wrapper, 'confirm-modal-confirm').trigger('click')
+      expect(wrapper.emitted('choose')).toEqual([['keep']])
+    })
+
+    it('lists a blocked answer disabled, with an info button saying how to enable it', async () => {
+      const wrapper = mountChoices('merge')
+      await get(wrapper, 'confirm-modal-more').trigger('click')
+
+      expect(get(wrapper, 'confirm-modal-choice-merge').attributes('disabled')).toBeDefined()
+      expect(get(wrapper, 'confirm-modal-help-merge').attributes('aria-label')).toBe('How to merge')
+      expect(get(wrapper, 'confirm-modal-confirm').text()).toBe('Reset')
+    })
   })
 })

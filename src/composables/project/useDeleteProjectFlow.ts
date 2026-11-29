@@ -25,7 +25,7 @@ export interface DeleteProjectDeps {
   toastShowing: (id: string) => boolean
   messages: () => Translations
   /** Save Project file for that Project, open or not: the Project panel's own action. */
-  saveProjectFile: (id: string) => unknown
+  saveProjectFile: (id: string) => Promise<boolean>
   /** The open Project's id, or none: whether a delete left the Canvas empty. Left out where no Canvas tells it (the
    * Homepage's Menu). */
   openProjectId?: () => string | undefined
@@ -34,8 +34,8 @@ export interface DeleteProjectDeps {
 }
 
 /** Deleting a Project (ticket 0842; ConfirmDialogs card): the library's ×, the Project panel's Delete project and the
- * missed Project notice's Remove ask the one question, "Delete “{name}”?", which offers Save Project file first and
- * stays open while it saves. Deps are lazy. */
+ * missed Project notice's Remove ask the one question, "Delete “{name}”?", which can save the Project file
+ * first. Deps are lazy. */
 export function useDeleteProjectFlow(deps: DeleteProjectDeps) {
   const dialogs = deps.dialogs ?? useDialogs()
   /** The Project asked about, until the person answers. */
@@ -65,10 +65,11 @@ export function useDeleteProjectFlow(deps: DeleteProjectDeps) {
     pendingDelete.value = undefined
   }
 
-  /** The dialog's Save Project file: the file is saved and the question stays, so Delete or Cancel follows. */
-  function onSaveFileBeforeDelete() {
+  /** Delete and save Project file (ticket 1283): the file first, and the delete only once it is handed over and the
+   * question is still about that Project; otherwise the question stays. */
+  async function onSaveAndDelete() {
     const entry = pendingDelete.value
-    if (entry) void deps.saveProjectFile(entry.id)
+    if (entry && (await deps.saveProjectFile(entry.id)) && pendingDelete.value === entry) onConfirmDelete()
   }
 
   /** Every delete's aftermath, in one place: the Project goes, the most recent other one opens (the empty Canvas with
@@ -89,5 +90,5 @@ export function useDeleteProjectFlow(deps: DeleteProjectDeps) {
     deps.showToast(DELETED_TOAST, said, 'success', { label: messages.palette.undoButton, run: deps.restoreRemoved })
   }
 
-  return { deletedName, pendingDelete, onRequestDelete, onCancelDelete, onSaveFileBeforeDelete, onConfirmDelete }
+  return { deletedName, pendingDelete, onRequestDelete, onCancelDelete, onSaveAndDelete, onConfirmDelete }
 }

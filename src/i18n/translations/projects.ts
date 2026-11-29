@@ -158,8 +158,8 @@ export interface ProjectsTranslations {
     /** The open Project's last save didn't get through. */
     unsavedMessage: string
     switchButton: string
-    switchAnywayButton: string
-    keepButton: string
+    /** Opens the import without saving first. */
+    openUnsavedButton: string
     saveButton: string
     /** One Project whose name `{taken}` the library already had, so it came in as `{imported}` (ticket 0860). */
     messageTaken: string
@@ -170,8 +170,8 @@ export interface ProjectsTranslations {
    * importSwitch.unsavedMessage. */
   switchProject: {
     title: string
-    cancelButton: string
     saveButton: string
+    switchWithoutButton: string
   }
   deleteAll: {
     button: string

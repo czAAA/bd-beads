@@ -94,7 +94,7 @@ export function useRotateFrameFlow(deps: RotateFrameFlowDeps) {
     if (!asked) return undefined
     const t = deps.messages()
     const words = t.frame.wovenAsk
-    return { ...wovenAskPrompt(t, deps.locale(), asked, words.rotateTitle, words.rotateReset), keep: words.rotateKeep }
+    return wovenAskPrompt(t, deps.locale(), asked, words.rotateTitle, words.rotateReset, words.rotateKeep)
   })
 
   return {
