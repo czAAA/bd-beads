@@ -113,6 +113,16 @@ describe("dev's Access check", () => {
     }
   })
 
+  it('refuses after 5 seconds when the team keys never answer', async () => {
+    const fresh = await startWorker({ access: true, reply: () => new Promise<Response>(() => {}) })
+    try {
+      const response = await fresh.fetch(`https://${CUSTOM_DOMAIN}/api/health`, withToken(await token(team)))
+      expect(response.status).toBe(403)
+    } finally {
+      await fresh.dispose()
+    }
+  }, 20_000)
+
   it('serves the app from the static assets without asking for a token (Access guards them)', async () => {
     expect((await worker.fetch(`https://${CUSTOM_DOMAIN}/`)).status).toBe(200)
   })

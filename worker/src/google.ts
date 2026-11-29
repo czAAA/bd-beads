@@ -1,5 +1,6 @@
 import { decodeJson } from './access'
 import type { GoogleIdentity } from './accounts'
+import { fetchWithin, logOutsideFailure } from './outside'
 import { base64url, sha256 } from './secrets'
 
 // Google as a Sign-in method (ticket 0078): the authorization-code flow with PKCE, asking for `openid email` only.
@@ -43,7 +44,7 @@ export async function googleAddress(client: GoogleClient, state: string, verifie
 export async function googleIdentity(client: GoogleClient, code: string, verifier: string, now: number): Promise<GoogleIdentity | null> {
   let answer: { id_token?: unknown }
   try {
-    const response = await fetch(TOKEN_URL, {
+    const response = await fetchWithin(TOKEN_URL, {
       method: 'POST',
       body: new URLSearchParams({
         grant_type: 'authorization_code',
@@ -60,7 +61,7 @@ export async function googleIdentity(client: GoogleClient, code: string, verifie
     }
     answer = await response.json()
   } catch (error) {
-    console.error('sign-in: google unreachable', error)
+    logOutsideFailure('sign-in: google unreachable', error)
     return null
   }
   const claims = typeof answer.id_token === 'string' ? (decodeJson(answer.id_token.split('.')[1] ?? '') as Record<string, unknown> | null) : null

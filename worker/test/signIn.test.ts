@@ -314,6 +314,29 @@ describe('signing in with Google', () => {
       expect(await foreign.json()).toEqual({ error: 'forbidden-origin' })
     }))
 
+  const silentOn = (silent: string): StartOptions['reply'] => (call) => {
+    const answer = fakes(() => ann())(call)
+    return call.url.startsWith(silent) ? new Promise<Response>(() => {}) : answer
+  }
+
+  it('refuses a start 403 when Cloudflare gives no answer, after 5 seconds', () =>
+    withSite({ reply: silentOn(SITEVERIFY) }, async ({ worker }) => {
+      const response = await start(worker)
+      expect(response.status).toBe(403)
+      expect(await response.json()).toEqual({ error: 'turnstile-failed' })
+      expect(cookiesOf(response)[SIGN_IN]).toBeUndefined()
+    }), 20_000)
+
+  it('lands the way back in the app as failed when Google gives no answer, after 5 seconds', () =>
+    withSite({ reply: silentOn(GOOGLE_TOKEN_URL) }, async ({ worker }) => {
+      const started = await start(worker)
+      const state = new URL(((await started.json()) as { url: string }).url).searchParams.get('state')!
+      const back = await callback(worker, { code: 'google-code', state }, cookiesOf(started)[SIGN_IN]!.value)
+      expect(back.status).toBe(302)
+      expect(back.headers.get('Location')).toBe('/app/?account=failed')
+      expect(cookiesOf(back)[SESSION]).toBeUndefined()
+    }), 20_000)
+
   it("refuses 429 with Retry-After past wrangler.jsonc's SIGN_IN_RATE, per address, and returns a limited way back to the editor", () =>
     withSite({}, async ({ worker }) => {
       const from = { 'CF-Connecting-IP': '203.0.113.9' }
