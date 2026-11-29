@@ -55,6 +55,9 @@ export type DrawingContext = Pick<
   | 'shadowOffsetY'
 >
 
+/** `bead-seam`, one value in every theme. */
+const BEAD_SEAM = '#121113'
+
 /** The white tint of dark's rim (`bead-rim`, dark). */
 const WHITE_RIM = 'rgba(255,255,255,.16)'
 
@@ -77,6 +80,9 @@ export interface ProjectTheme {
   /** Ruler numbers: regular (`ruler`) and every 5th, bold (`body`). */
   ruler: string
   rulerStrong: string
+  /** The one near-black round every bead on a dark Background (`bead-seam`, ticket 1282), in place of its own-color rim:
+   * rims changing with the bead made shifted black and white rows look tilted. */
+  seam: string
   /** The board: behind everything, what shows through the gaps and what a finished row fades toward (`board`). */
   background: string
   /** The faint rim round every bead (`bead-rim`), where `ownColorRim` is off. */
@@ -137,6 +143,7 @@ export const LIGHT_THEME: ProjectTheme = withAutoMargin('light', {
   touchingRounds: true,
   tonalTiles: true,
   rimOnBlack: WHITE_RIM,
+  seam: BEAD_SEAM,
   emptyBead: '#d8d2cc',
   marker: '#1d4ed8',
   markerCase: '#ffffff',
@@ -162,6 +169,7 @@ export const DARK_THEME: ProjectTheme = withAutoMargin('dark', {
   touchingRounds: true,
   tonalTiles: true,
   rimOnBlack: WHITE_RIM,
+  seam: BEAD_SEAM,
   emptyBead: '#3c3c3c',
   marker: '#faff69',
   markerCase: '#141414',
@@ -186,6 +194,7 @@ const CONTRAST_THEME: ProjectTheme = {
   touchingRounds: false,
   tonalTiles: false,
   rimOnBlack: 'rgba(0,0,0,.35)',
+  seam: BEAD_SEAM,
   emptyBead: '#b8b0a8',
   marker: '#000000',
   markerCase: '#ffffff',
@@ -487,7 +496,10 @@ function mixInk(color: string | null, dimmed: boolean, backdrop: string | undefi
   const own = color ?? theme.emptyBead
   const fill = dimmed ? finishedColor(own, theme, backdrop) : own
   // An empty position keeps the flat bead: the rim and the light are a painted bead's (ticket 1003).
-  if (theme.ownColorRim && color !== null) return { fill, rim: ownRim(fill), satin: satinOf(fill), edged: standsOnGround(fill, theme.canvas) }
+  if (theme.ownColorRim && color !== null) {
+    const rim = lookSideOf(theme.canvas) === 'dark' ? theme.seam : ownRim(fill)
+    return { fill, rim, satin: satinOf(fill), edged: standsOnGround(fill, theme.canvas) }
+  }
   return { fill, rim: blendOver(isNearBlack(own) ? theme.rimOnBlack : theme.rim, fill) }
 }
 

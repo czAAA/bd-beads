@@ -42,12 +42,20 @@ describe('the own-color rim', () => {
     expect(ratio('#1a1a1a')).toBeCloseTo(1.4, 1)
   })
 
-  it.each([['light', LIGHT_THEME], ['dark', DARK_THEME]] as const)('fills the whole cell in %s, so no Canvas shows between two beads, and the body half a pixel in', (_name, theme) => {
+  it.each(['#ffffff', '#1a1a1a'])('parts %s by the dark seam on a dark Background in the light app theme too (ticket 1282)', (color) => {
+    const { context, named } = recordingContext()
+
+    drawFlatBead(context, bead({ color, theme: { ...LIGHT_THEME, canvas: '#202020' } }))
+
+    expect(named('fillRect')[0]!.fillStyle).toBe(DARK_THEME.seam)
+  })
+
+  it.each([['light', LIGHT_THEME, ownRim('#f2c94c')], ['dark', DARK_THEME, DARK_THEME.seam]] as const)('fills the whole cell in %s, so no Canvas shows between two beads, and the body half a pixel in', (_name, theme, around) => {
     const { context, named } = recordingContext()
 
     drawFlatBead(context, bead({ theme }))
 
-    expect(named('fillRect').map((call) => [call.fillStyle, ...call.args])).toEqual([[ownRim('#f2c94c'), 40, 20, 20, 20]])
+    expect(named('fillRect').map((call) => [call.fillStyle, ...call.args])).toEqual([[around, 40, 20, 20, 20]])
     expect(named('roundRect').map((call) => call.args)).toEqual([[40.5, 20.5, 19, 19, 1.25]])
     expect(named('fill')[0]!.fillStyle).toBe('#f2c94c')
   })

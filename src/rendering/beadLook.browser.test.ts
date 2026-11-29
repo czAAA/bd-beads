@@ -60,9 +60,14 @@ describe('the satin light along a row of one color', () => {
   })
 
   it('parts two beads of one color by their rim alone: the line between them is the rim, no Canvas', () => {
-    const line = rowLuma('#f2c94c', DARK_THEME)
+    const line = rowLuma('#f2c94c', LIGHT_THEME)
     const seam = line[SIZE * SCALE]!
-    // The rim is yellow 18% toward black, far from the dark Canvas's #202020.
+    // The rim is yellow 18% toward black, far from the light Canvas's #fafafa.
     expect(seam).toBeCloseTo(0.2126 * 198 + 0.7152 * 165 + 0.0722 * 62, 0)
+  })
+
+  it('parts them by the dark seam on a dark Background (ticket 1282)', () => {
+    const seam = rowLuma('#f2c94c', DARK_THEME)[SIZE * SCALE]!
+    expect(seam).toBeCloseTo(0.2126 * 0x12 + 0.7152 * 0x11 + 0.0722 * 0x13, 0)
   })
 })
