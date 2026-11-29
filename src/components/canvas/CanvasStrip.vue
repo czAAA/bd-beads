@@ -230,7 +230,7 @@ function onControlsKeydown(event: KeyboardEvent) {
         <slot name="way-in" />
       </div>
     </div>
-    <!-- The Brand (tickets 540, 543): the strip's middle slot; the editor's opens the Homepage, the Homepage's is the page itself. -->
+    <!-- The Brand (tickets 540, 543): the strip's middle slot (without its wordmark the editor's logo stands before Menu); the editor's opens the Homepage, the Homepage's is the page itself. -->
     <div ref="centerEl" class="canvas-strip__center" @keydown="centerRoving.onKeydown" @focusin="centerRoving.onFocusin">
       <component
         :is="brandLinks ? 'a' : 'span'"
@@ -246,7 +246,7 @@ function onControlsKeydown(event: KeyboardEvent) {
       </component>
       <!-- The Homepage's demo says it is one (ticket 0841), where the editor has Buy me a coffee. -->
       <span v-if="demo" class="canvas-strip__demo" data-testid="strip-demo">{{ t.homepage.inside.demoTag }}</span>
-      <!-- Buy me a coffee (ticket 560): after the wordmark; only where the strip has room (the editor's fit; the Homepage's from 1024px up), else the Menu row is the way in. -->
+      <!-- Buy me a coffee (ticket 560): after the wordmark, keeping the middle once the logo leaves it; only where the strip has room (the editor's fit; the Homepage's from 1024px up), else the Menu row is the way in. -->
       <span v-if="COFFEE_URL && !demo" class="canvas-strip__coffee">
         <IconButton variant="plain" :icon-size="18" :action="actions.coffee" :href="COFFEE_URL" data-testid="strip-coffee" />
       </span>
@@ -341,7 +341,7 @@ function onControlsKeydown(event: KeyboardEvent) {
 </template>
 
 <style scoped>
-/* Three slots (ticket 543): panels left, the Brand centred, the tools and zoom right. Each is placed by an area name,
+/* Three slots (ticket 543): panels left, the Brand centred (until the fit gives up the wordmark), the tools and zoom right. Each is placed by an area name,
  * set once on it; a width changes only the strip's template, so no two can be given one place (ticket 1244). */
 .canvas-strip {
   position: relative;
@@ -759,7 +759,7 @@ a.canvas-strip__brand:focus-visible {
   display: none;
 }
 
-/* Centred while there is room: a side that needs more than a third pushes the Brand over, its own tools never cut. */
+/* Centred while the wordmark shows and there is room: a side that needs more than a third pushes the Brand over, its own tools never cut. */
 .canvas-strip--fitted {
   grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
 }
@@ -775,6 +775,7 @@ a.canvas-strip__brand:focus-visible {
 }
 
 .canvas-strip--fitted[data-fit~='wordmark'] .canvas-strip__wordmark,
+.canvas-strip--fitted[data-fit~='logo'] .canvas-strip__brand,
 .canvas-strip--fitted[data-fit~='coffee'] .canvas-strip__coffee,
 .canvas-strip--fitted[data-fit~='language-code'] .canvas-strip__controls :deep(:is(.panel-picker__value, .panel-picker__chevron)) {
   display: none;
@@ -786,7 +787,30 @@ a.canvas-strip__brand:focus-visible {
   padding: 0 var(--space-4);
 }
 
-/* Compact: one row from the left, the logo before Menu, a divider between sections; the free room is shared equally by
+/* Without its wordmark the logo stands before Menu; Buy me a coffee keeps the middle until it goes. */
+.canvas-strip--fitted[data-fit~='wordmark'] {
+  grid-template-columns: auto minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  grid-template-areas: 'brand start center end';
+}
+
+.canvas-strip--fitted[data-fit~='coffee'] {
+  grid-template-columns: auto minmax(max-content, 1fr) minmax(max-content, 1fr);
+  grid-template-areas: 'brand start end';
+}
+
+.canvas-strip--fitted[data-fit~='wordmark'] .canvas-strip__center {
+  display: contents;
+}
+
+.canvas-strip--fitted[data-fit~='wordmark'] .canvas-strip__brand {
+  grid-area: brand;
+}
+
+.canvas-strip--fitted[data-fit~='wordmark'] .canvas-strip__coffee {
+  grid-area: center;
+}
+
+/* Compact: one row from the left, a divider between sections; the free room is shared equally by
  * the dividers, which close up to a pixel where there is none. */
 .canvas-strip--fitted[data-fit~='compact'] {
   display: flex;
@@ -794,14 +818,9 @@ a.canvas-strip__brand:focus-visible {
   padding-left: var(--space-8);
 }
 
-.canvas-strip--fitted[data-fit~='compact'] .canvas-strip__center {
-  display: flex;
+.canvas-strip--fitted[data-fit~='compact'] .canvas-strip__brand {
   flex: none;
   order: -1;
-}
-
-.canvas-strip--fitted[data-fit~='logo'] .canvas-strip__center {
-  display: none;
 }
 
 .canvas-strip--fitted[data-fit~='compact'] .canvas-strip__panels {

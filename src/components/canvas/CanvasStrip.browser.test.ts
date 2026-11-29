@@ -151,6 +151,19 @@ describe('CanvasStrip fit', () => {
     expect(dropped(root)).toEqual([])
   })
 
+  it('puts the logo before Menu as soon as the wordmark goes, coffee staying between the two sides', async () => {
+    const { root } = await mountAt(InFit, {}, { locale: 'en', width: 1280 })
+    let width = 1280
+    while (!dropped(root).includes('wordmark') && width > 320) await resizeTo((width -= 10))
+    expect(dropped(root)).not.toContain('coffee')
+    const brand = rectOf(root, '[data-testid="canvas-brand"]')
+    expect(brand.width).toBeGreaterThan(0)
+    expect(brand.right).toBeLessThanOrEqual(rectOf(root, '[data-testid="strip-menu"]').left)
+    const coffee = rectOf(root, '[data-testid="strip-coffee"]')
+    expect(coffee.left).toBeGreaterThanOrEqual(rectOf(root, '[data-testid="strip-project"]').right)
+    expect(coffee.right).toBeLessThanOrEqual(rectOf(root, '[data-testid="strip-undo"]').left)
+  })
+
   it('lines up from the left in compact: the logo before Menu, no coffee, one divider between Project and Undo', async () => {
     const { root } = await mountAt(InFit, {}, { locale: 'en', width: 1280 })
     let width = 1280
