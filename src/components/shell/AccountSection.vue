@@ -22,7 +22,9 @@ const props = withDefaults(defineProps<{
   mayOpenSignIn: () => Promise<boolean>
   /** Whether Sign in pushes its Subpanel here; on the Homepage it opens the editor on it instead (ticket 1113). */
   signInHere?: boolean
-}>(), { account: undefined, signInHere: true })
+  /** Signing in worked but the backend has not said who is signed in yet (ticket 1231): shown in place of Sign in. */
+  unloaded?: boolean
+}>(), { account: undefined, signInHere: true, unloaded: false })
 const emit = defineEmits<{
   /** The Sign in Subpanel is about to be pushed. */
   'sign-in': []
@@ -62,7 +64,8 @@ async function signOut() {
 
 <template>
   <PanelSection :id="ACCOUNT_SECTION" ref="section" :label="t.account.section">
-    <template v-if="!account">
+    <p v-if="!account && unloaded" class="account-section__note" role="status" data-testid="menu-account-unloaded">{{ t.account.loadFailed }}</p>
+    <template v-else-if="!account">
       <!-- The sentence follows the label on its own line, muted, and wraps under it when the row is too narrow. -->
       <PanelItem icon="account" sub stays data-wrap-ok :busy="asking" data-testid="menu-sign-in" @select="openSignIn">
         {{ t.account.signIn }}

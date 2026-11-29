@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-29",
+  "kind": "fixed",
+  "line": {
+    "en": "Back from Google, the app says it is signing you in, and if your account can't be loaded it says so instead of showing Sign in",
+    "ru": "После возвращения из Google приложение сообщает, что выполняет вход, а если аккаунт не загрузился, так и говорит, а не показывает «Войти»",
+    "uk": "Після повернення з Google застосунок повідомляє, що виконує вхід, а якщо акаунт не завантажився, так і каже, а не показує «Увійти»",
+    "be": "Пасля вяртання з Google праграма паведамляе, што выконвае ўваход, а калі акаўнт не загрузіўся, так і кажа, а не паказвае «Увайсці»",
+    "zh": "从 Google 返回后，应用会提示正在登录；若账户无法加载，会直接说明，而不是显示“登录”",
+    "es": "Al volver de Google, la app dice que está iniciando tu sesión, y si no puede cargar tu cuenta lo dice en lugar de mostrar Iniciar sesión",
+    "pl": "Po powrocie z Google aplikacja mówi, że cię loguje, a gdy nie może wczytać konta, mówi o tym zamiast pokazywać Zaloguj się"
+  }
+}

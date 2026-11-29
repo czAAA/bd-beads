@@ -30,6 +30,12 @@ function mountIn(options: { account?: Ref<Account | undefined>; leave?: () => Pr
 }
 
 describe('AccountSection (ticket 0078)', () => {
+  it('says the account could not be loaded in place of the Guest\'s Sign in when signing in worked (ticket 1231)', () => {
+    const wrapper = mount(AccountSection, { props: { leave: async () => true, mayOpenSignIn: async () => true, unloaded: true } })
+    expect(wrapper.get('[data-testid="menu-account-unloaded"]').text()).toBe(en.account.loadFailed)
+    expect(wrapper.find('[data-testid="menu-sign-in"]').exists()).toBe(false)
+  })
+
   it('gives a Guest Sign in, which opens a subpanel, and the line that everything works without an account', () => {
     const { wrapper } = mountIn()
     const row = wrapper.get('[data-testid="menu-sign-in"]')

@@ -18,7 +18,7 @@ function setup(start: Partial<MemoryAccountState> = {}, shows: Partial<DeviceSet
   const showToast = vi.fn()
   const scope = effectScope()
   const flow = scope.run(() =>
-    useAccountFlow({ account, messages: () => en, showToast, openMenu: vi.fn(), foldedSections: ref<readonly string[]>([]), settings: device.controls }),
+    useAccountFlow({ account, messages: () => en, showToast, dismissToast: vi.fn(), openMenu: vi.fn(), foldedSections: ref<readonly string[]>([]), settings: device.controls }),
   )!
   return { account, device, showToast, flow, scope }
 }
@@ -231,7 +231,7 @@ describe('the Settings kept in step: the app opens, or its tab comes back', () =
     const device = memoryDeviceSettings()
     let arrive = () => {}
     device.controls.language.set = (language) => void (arrive = () => (device.shown.language = language))
-    effectScope().run(() => useAccountFlow({ account, messages: () => en, showToast: vi.fn(), openMenu: vi.fn(), foldedSections: ref<readonly string[]>([]), settings: device.controls }))
+    effectScope().run(() => useAccountFlow({ account, messages: () => en, showToast: vi.fn(), dismissToast: vi.fn(), openMenu: vi.fn(), foldedSections: ref<readonly string[]>([]), settings: device.controls }))
     await settled()
     account.state.sent.length = 0
     expect(device.shown.language).toBe('en')

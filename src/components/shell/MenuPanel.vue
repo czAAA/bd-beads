@@ -51,6 +51,8 @@ const props = withDefaults(
     account?: Account
     /** A press on Sign in: whether its Subpanel may open, false once a toast said signing in can't be done now. */
     mayOpenSignIn?: () => Promise<boolean>
+    /** Signing in worked but who is signed in is not known yet (ticket 1231). */
+    accountUnloaded?: boolean
   }>(),
   {
     page: 'editor',
@@ -152,7 +154,7 @@ const inputOptions = computed(() => [
 <template>
   <div class="menu-panel" data-testid="menu-panel">
     <!-- Account (ticket 0078): the demo and the demo tour have none. -->
-    <AccountSection v-if="!demo" :account="account" :leave="leave" :may-open-sign-in="mayOpenSignIn" :sign-in-here="!onHomepage" @sign-in="emit('sign-in')" @sign-out="emit('sign-out')" @delete-account="emit('delete-account')" />
+    <AccountSection v-if="!demo" :account="account" :unloaded="accountUnloaded" :leave="leave" :may-open-sign-in="mayOpenSignIn" :sign-in-here="!onHomepage" @sign-in="emit('sign-in')" @sign-out="emit('sign-out')" @delete-account="emit('delete-account')" />
     <PanelSection id="menu:projects" :label="t.panels.menu.projects">
       <!-- New Project opens in this panel (spec 0478): the shell swaps to the subpanel the app shell fills. -->
       <PanelItem icon="plus" accent :sub="formHere" :stays="formHere" data-testid="menu-new-project" :name="actions.newProject.name(t)" :body="t.tooltips.newProject" @select="formHere ? openNewProject() : emit('new-project')">{{ actions.newProject.name(t) }}</PanelItem>

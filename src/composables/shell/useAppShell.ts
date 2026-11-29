@@ -1064,6 +1064,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     account: services.account,
     messages,
     showToast,
+    dismissToast,
     openMenu: (on) => (on === 'sign-in' ? overlays.openMenuOnSignIn() : overlays.openMenuOnAccount()),
     foldedSections: services.devicePreferences.get('panelSectionsClosed'),
     // The Settings kept in step (ticket 1086), read as they show and set by the Menu's own setters.
@@ -1073,6 +1074,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
     },
     dialogs,
   })
+
+  // Signing in worked but the account was not loaded: the Menu opening asks again (ticket 1231).
+  watch(() => openPanel.value === 'menu', (open) => open && accountFlow.askAgain())
 
   /** Whether Menu shows Keyboard shortcuts, its Subpanel (ticket 1159), which `?` opens and closes. */
   const shortcutsHelpOpen = () => openPanel.value === 'menu' && overlays.shortcutsOpen.value
@@ -1434,6 +1438,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       shortcutsOpen: overlays.shortcutsOpen,
       account: accountFlow.account,
       mayOpenSignIn: accountFlow.mayOpenSignIn,
+      accountUnloaded: accountFlow.accountUnloaded,
       signInRefusal: accountFlow.signInRefusal,
       signInAsks: accountFlow.signInAsks,
       signInLeaving: accountFlow.signInLeaving,
