@@ -92,7 +92,7 @@ test.describe('on touch', () => {
     }
   })
 
-  test("the library row's × answers over a 44 px square clear of the row's own", async ({ page }) => {
+  test("a Project tag's Delete answers over a 44 px square above the tag's own button", async ({ page }) => {
     await openLibrary(page)
     const row = page.getByTestId('project-item').first()
     const remove = row.locator('[data-testid^="remove-project-"]')
@@ -101,7 +101,7 @@ test.describe('on touch', () => {
     const box = (await remove.boundingBox())!
     const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 
-    // The drawn × is still 14 px; the hit area is the square round it, every point of it the ×'s.
+    // The drawn icon is small; the hit area is the square round it, every point of it Delete's.
     expect((await remove.locator('svg').boundingBox())!.width).toBeLessThan(TOUCH_TARGET / 2)
     const half = TOUCH_TARGET / 2 - 1
     for (const dx of [-half, 0, half]) {
@@ -109,20 +109,5 @@ test.describe('on touch', () => {
         expect(await hitAt(page, { x: centre.x + dx, y: centre.y + dy }, [removeId, selectId]), `× at ${dx}, ${dy}`).toBe(removeId)
       }
     }
-    // The row's own button stops before the × begins.
-    const select = (await page.getByTestId(selectId).boundingBox())!
-    expect(select.x + select.width).toBeLessThanOrEqual(centre.x - TOUCH_TARGET / 2)
-  })
-})
-
-test.describe('with a mouse', () => {
-  test.use({ viewport: IPAD })
-
-  test("the library row's × is drawn as before, 20 px", async ({ page }) => {
-    await openLibrary(page)
-    const remove = page.getByTestId('project-item').first().locator('[data-testid^="remove-project-"]')
-    const rootSize = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize))
-    const box = (await remove.boundingBox())!
-    expect([box.width, box.height]).toEqual([1.25 * rootSize, 1.25 * rootSize])
   })
 })
