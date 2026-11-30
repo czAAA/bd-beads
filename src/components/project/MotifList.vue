@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { findBead, formFactorName } from '../../domain/beads'
+import { findBead } from '../../domain/beads'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { canLand, motifSize, type Motif } from '../../domain/shelf'
 import type { Weave } from '../../domain/weave'
 import { ownLength } from '../../composables/ui/cssZoom'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
+import { weaveBeadLine } from '../../i18n/weaveBeadLine'
 import { motifNeeds } from '../../i18n/motifNeeds'
 import { useI18n } from '../../i18n/useI18n'
 import MotifTag from './MotifTag.vue'
@@ -26,11 +27,7 @@ const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; rename: [i
 const { t, locale } = useI18n()
 const dayFormat = computed(() => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short' }))
 
-function weaveLine(motif: Motif): string {
-  const bead = motif.bead ?? findBead(motif.beadId)
-  const name = bead ? `${bead.brand.name} ${formFactorName(bead.formFactor)}` : t.value.projects.unknownBeadLabel
-  return `${t.value.techniques[motif.technique]} · ${name}`
-}
+const weaveLine = (motif: Motif) => weaveBeadLine(t.value, motif.technique, motif.bead ?? findBead(motif.beadId))
 
 function line(motif: Motif): string {
   const { rows, columns } = motifSize(motif)

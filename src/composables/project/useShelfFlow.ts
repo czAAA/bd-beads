@@ -4,8 +4,7 @@ import { colorCatalogOf, findBead } from '../../domain/beads'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import { catalogName, brandColors } from '../../domain/palette'
 import { fillBlanks } from '../../domain/fillBlanks'
-import type { Layer } from '../../domain/grid'
-import { beadIdOfLayer, beadOfLayer, heldWeave, wovenLayerOf } from '../../domain/layerRecord'
+import { beadIdOfLayer, beadOfLayer, heldWeave, openLayerOf } from '../../domain/layerRecord'
 import { setPalette } from '../../domain/paletteEdits'
 import type { Project } from '../../domain/project'
 import { copyLayerSelection, selectionBeadsOver, selectionHasBeads, selectionLayer, type CopiedBlock, type Selection } from '../../domain/selection'
@@ -31,7 +30,7 @@ import {
   type ShelfRefusal,
 } from '../../domain/shelf'
 import type { Technique } from '../../domain/weave'
-import type { Locale, Translations } from '../../i18n/translations'
+import type { Translations } from '../../i18n/translations'
 import { motifNeeds } from '../../i18n/motifNeeds'
 import { loadColorCatalog } from '../../services/colorCatalogs'
 import type { ShelfStore } from '../../services/shelfStore'
@@ -48,7 +47,6 @@ export interface ShelfFlowDeps {
   arm?: (block: CopiedBlock, rule: PasteRule) => void
   showToast: (id: string, text: string, tone?: MessageTone, action?: ToastAction) => void
   messages: () => Translations
-  locale: () => Locale
   /** The dialog registry its question opens through (ticket 0618); its own when none is given. */
   dialogs?: Dialogs
 }
@@ -97,12 +95,16 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     if (!block) return
     const motif = motifOf(project, selectionLayer(selection), block, { id: crypto.randomUUID(), name: '', addedAt: Date.now() })
     let name: string | undefined
+    let refused: ShelfRefusal | undefined
     await change((kept) => {
       const named = { ...motif, name: freeMotifName(kept, motifName) }
       const added = addMotif(kept, named)
+      refused = added.refused
       name = added.refused ? undefined : named.name
       return added.shelf
     })
+    // A few beads spread too far apart pass the bead count; the Shelf still refuses them.
+    if (refused === 'too-big') deps.showToast('motif-too-big', deps.messages().projects.addToShelfTooBig, 'warning')
     if (name) deps.showToast('motif-added', fillBlanks(deps.messages().projects.motifAdded, { name }), 'success')
   }
 
@@ -130,8 +132,8 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     return {
       name: motif.name,
       lands: (project, layer) => canLand(motif, heldWeave(project, layer) ?? heldWeave(project, 'canvas')),
-      refused: () => {
-        const technique = motifNeeds(deps.messages(), motif)
+      refused: (project, layer) => {
+        const technique = motifNeeds(deps.messages(), motif, heldWeave(project, layer))
         deps.showToast('motif-refused', fillBlanks(deps.messages().projects.motifPastesOnto, { technique }), 'warning')
       },
       ready: (project, layer) => {
@@ -166,7 +168,7 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     const rule = ruleOf(motif)
     const project = deps.currentProject()
     // The catalog is fetched now, so the first stamp lands at once.
-    if (project) void rule.ready(project, wovenLayerOf(project) as Layer)
+    if (project) void rule.ready(project, openLayerOf(project))
     deps.arm(motifBlock(motif), rule)
     return true
   }

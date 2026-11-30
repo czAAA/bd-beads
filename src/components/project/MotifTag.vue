@@ -60,11 +60,11 @@ function onArrow(event: KeyboardEvent) {
 <template>
   <PaperTag class="motif-tag" :label="pressLabel" :press-testid="`paste-motif-${motif.id}`" :refused="refused" @press="emit('paste')">
     <span class="motif-tag__order">
-      <IconButton class="motif-tag__move" variant="plain" icon="arrow-up" :label="`${t.projects.motifUp}: ${motif.name}`" tooltip :disabled="first || still" :data-testid="`motif-up-${motif.id}`" @click="emit('step', -1)" />
-      <button type="button" class="ui-control motif-tag__move motif-tag__handle" :aria-label="`${t.projects.motifDrag}: ${motif.name}`" :aria-disabled="still ? 'true' : undefined" :data-testid="`motif-drag-${motif.id}`" @pointerdown="still || emit('grab', $event)" @keydown="onArrow">
+      <IconButton class="motif-tag__move" variant="plain" icon="arrow-up" :label="`${t.projects.motifUp}: ${motif.name}`" tooltip :disabled="first || still" :disabled-body="still ? t.projects.motifOrderSearching : t.projects.motifAlreadyFirst" :data-testid="`motif-up-${motif.id}`" @click="emit('step', -1)" />
+      <IconButton class="motif-tag__move motif-tag__handle" variant="plain" :label="`${t.projects.motifDrag}: ${motif.name}`" tooltip :disabled="still" :disabled-body="t.projects.motifOrderSearching" :data-testid="`motif-drag-${motif.id}`" @pointerdown="still || emit('grab', $event)" @keydown="onArrow">
         <span class="motif-tag__pill" aria-hidden="true" />
-      </button>
-      <IconButton class="motif-tag__move" variant="plain" icon="arrow-down" :label="`${t.projects.motifDown}: ${motif.name}`" tooltip :disabled="last || still" :data-testid="`motif-down-${motif.id}`" @click="emit('step', 1)" />
+      </IconButton>
+      <IconButton class="motif-tag__move" variant="plain" icon="arrow-down" :label="`${t.projects.motifDown}: ${motif.name}`" tooltip :disabled="last || still" :disabled-body="still ? t.projects.motifOrderSearching : t.projects.motifAlreadyLast" :data-testid="`motif-down-${motif.id}`" @click="emit('step', 1)" />
     </span>
     <span class="motif-tag__picture" aria-hidden="true"><canvas ref="canvas" /></span>
     <div class="motif-tag__facts">
@@ -111,25 +111,16 @@ function onArrow(event: KeyboardEvent) {
   height: var(--motif-tag-move-height);
 }
 
-.motif-tag__handle {
+.motif-tag__order :deep(.motif-tag__handle) {
   display: grid;
   place-items: center;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: var(--radius-sm);
   cursor: grab;
   touch-action: none;
 }
 
-.motif-tag__handle[aria-disabled='true'] {
+.motif-tag__order :deep(.motif-tag__handle[aria-disabled='true']) {
   cursor: default;
   opacity: var(--swatch-faded-opacity);
-}
-
-.motif-tag__handle:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-offset);
 }
 
 .motif-tag__pill {

@@ -35,6 +35,9 @@ describe('the Shelf (spec 1284)', () => {
     const cells = Array.from({ length: MAX_MOTIF_BEADS + 1 }, (_each, column) => ({ row: 0, column, color: RED }))
     expect(addMotif([], motif('big', { cells })).refused).toBe('too-big')
     expect(addMotif([], motif('bare', { cells: [] })).refused).toBe('empty')
+    const spread = motif('spread', { cells: [{ row: 0, column: 0, color: RED }, { row: 99_999, column: 99_999, color: RED }] })
+    expect(addMotif([], spread).refused).toBe('too-big')
+    expect(readShelf([spread])).toEqual([])
   })
 
   it('stamps a block with its holes, anchored on the first bead and never turned', () => {

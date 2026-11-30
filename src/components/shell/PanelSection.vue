@@ -28,7 +28,12 @@ const bodyId = useId()
 const kept = usePanelSection(() => props.id, () => props.folded)
 const local = ref(!!props.startsOpen)
 const open = computed(() => props.alwaysOpen || props.heldOpen || (props.closedFirst ? local.value : kept.open.value))
-const toggle = () => (props.closedFirst ? (local.value = !local.value) : kept.toggle())
+/** Held open, a press changes nothing: it would flip the kept fold with nothing to see. */
+const toggle = () => {
+  if (props.heldOpen) return
+  if (props.closedFirst) local.value = !local.value
+  else kept.toggle()
+}
 /** The summary shows while folded, and open too when it is kept (Beads needed's total beside its Info button, ticket 0852). */
 const summaryShown = computed(() => !open.value || props.keepSummary)
 </script>

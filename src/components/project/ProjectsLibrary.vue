@@ -7,8 +7,8 @@ import { inSavedOrder, lastSaved, shownFrameSize, summarizeProject } from '../..
 import { piecesOf } from '../../domain/pieces'
 import { beadsOver, SIZE_GATE_BEADS, tooManyToWalk } from '../../domain/openingLimits'
 import type { SealedProject } from '../../domain/sealedProject'
-import { beadOfLayer, heldWeave, layerOf, projectNameOf, firstFrameId, wovenLayerOf } from '../../domain/layerRecord'
-import { formFactorName } from '../../domain/beads'
+import { beadOfLayer, heldWeave, layerOf, projectNameOf, firstFrameId, openLayerOf } from '../../domain/layerRecord'
+import { weaveBeadLine } from '../../i18n/weaveBeadLine'
 import type { Motif } from '../../domain/shelf'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
@@ -105,15 +105,11 @@ const nothingFound = computed(() => searching.value && foundRows.value.length ==
 /** The open layer's Weave, which says what a Motif can land on. */
 const openWeave = computed(() => {
   const open = props.projects.find((project) => project.id === props.activeProjectId)
-  return open && heldWeave(open, wovenLayerOf(open))
+  return open && heldWeave(open, openLayerOf(open))
 })
 
 /** A tag's "{technique} · {bead}" of the Project's Canvas. */
-function weaveLine(project: Project): string {
-  const bead = beadOfLayer(project, 'canvas').bead
-  const name = bead ? `${bead.brand.name} ${formFactorName(bead.formFactor)}` : t.value.projects.unknownBeadLabel
-  return `${t.value.techniques[heldWeave(project, 'canvas').technique]} · ${name}`
-}
+const weaveLine = (project: Project) => weaveBeadLine(t.value, heldWeave(project, 'canvas').technique, beadOfLayer(project, 'canvas').bead)
 
 /** A row's second line: "24 × 14 beads · saved Nov 12", then the maker's name when set. */
 function projectLine(project: Project): string {

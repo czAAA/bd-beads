@@ -403,7 +403,6 @@ const shelfFlow = useShelfFlow({
   selection: () => undefined,
   showToast,
   messages: () => t.value,
-  locale: () => locale.value,
   dialogs,
 })
 

@@ -183,3 +183,6 @@ The other five languages are written in ticket 1285.
 | Shelves merged. · Shelves merged. Didn’t fit: {names}. | Полки объединены. · Полки объединены. Не поместились: {names}. |
 | Motif {number} | Мотив {number} |
 | The Shelf couldn’t be saved on this device. | Не удалось сохранить полку на этом устройстве. |
+| This Motif is already first. | Этот мотив уже первый. |
+| This Motif is already last. | Этот мотив уже последний. |
+| Clear the search to reorder Motifs. | Очистите поиск, чтобы менять порядок мотивов. |

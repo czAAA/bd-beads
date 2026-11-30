@@ -43,7 +43,7 @@ export interface PasteRule {
   name: string
   lands: (project: Project, layer: Layer) => boolean
   /** Told of a stamp on a layer it can't land on, which places nothing. */
-  refused: () => void
+  refused: (project: Project, layer: Layer) => void
   /** What a stamp on that layer waits for, nothing once it may go at once. */
   ready: (project: Project, layer: Layer) => Promise<void> | undefined
   /** The Project after the stamp, one Edit; `put` lays a block down as Paste does. */
@@ -211,7 +211,7 @@ export function useSelectionGesture(
     const rule = rules.get(block)
     const layer = layerAt(project, at)
     if (rule) {
-      if (!rule.lands(project, layer)) return rule.refused()
+      if (!rule.lands(project, layer)) return rule.refused(project, layer)
       const waiting = rule.ready(project, layer)
       if (waiting) {
         void waiting.then(() => {

@@ -16,8 +16,8 @@ import { shapingSettings, TECHNIQUES, isTechnique, type Technique, type Techniqu
 export const MOTIFS_PER_TECHNIQUE = 10
 /** The most beads one Motif holds. */
 export const MAX_MOTIF_BEADS = 40_000
-/** The furthest a read Motif's cell may lie from its top-left: past it the file is damaged or crafted. */
-const MAX_MOTIF_SIDE = 100_000
+/** The most positions the box round a Motif's beads may hold: it is laid out whole, to paste and to draw. */
+const MAX_MOTIF_AREA = 4_000_000
 
 /** One bead of a Motif, in its layer's own rows and columns from the Motif's top-left. */
 interface MotifCell {
@@ -75,6 +75,12 @@ export function motifOf(project: Project, layer: Layer, block: CopiedBlock, made
   }
 }
 
+/** Whether a Motif holds more beads, or spreads further, than the Shelf takes. */
+function tooBig(motif: Pick<Motif, 'cells'>): boolean {
+  const { rows, columns } = motifSize(motif)
+  return motif.cells.length > MAX_MOTIF_BEADS || rows * columns > MAX_MOTIF_AREA
+}
+
 /** A Motif's size in beads: the box round them. */
 export function motifSize(motif: Pick<Motif, 'cells'>): { rows: number; columns: number } {
   let rows = 0
@@ -112,7 +118,7 @@ export function freeMotifName(shelf: Shelf, nameOf: (number: number) => string):
 /** The Shelf with a Motif added at its section's end, or why not. */
 export function addMotif(shelf: Shelf, motif: Motif): { shelf: Shelf; refused?: ShelfRefusal } {
   if (motif.cells.length === 0) return { shelf, refused: 'empty' }
-  if (motif.cells.length > MAX_MOTIF_BEADS) return { shelf, refused: 'too-big' }
+  if (tooBig(motif)) return { shelf, refused: 'too-big' }
   if (sectionFull(shelf, motif.technique)) return { shelf, refused: 'full' }
   return { shelf: [...shelf, motif] }
 }
@@ -137,6 +143,7 @@ export function moveMotif(shelf: Shelf, id: string, to: number): Shelf {
   return shelf.map((motif) => (motif.technique === moved.technique ? section[next++]! : motif))
 }
 
+/** The Shelf without a Motif (Delete). */
 export function removeMotif(shelf: Shelf, id: string): Shelf {
   return shelf.filter((motif) => motif.id !== id)
 }
@@ -183,7 +190,7 @@ export function mergeShelves(current: Shelf, incoming: Shelf, mode: ShelfImport,
   return { shelf, leftOut }
 }
 
-const isIndex = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0 && (value as number) < MAX_MOTIF_SIDE
+const isIndex = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0 && (value as number) < MAX_MOTIF_AREA
 
 function readCells(stored: unknown): MotifCell[] {
   if (!Array.isArray(stored) || stored.length > MAX_MOTIF_BEADS) return []
@@ -206,7 +213,7 @@ function readMotif(stored: unknown): Motif | undefined {
   if (typeof motif !== 'object' || motif === null) return undefined
   const { id, technique, beadId, colorCatalog, addedAt } = motif
   const cells = readCells(motif.cells)
-  if (typeof id !== 'string' || typeof beadId !== 'string' || !isTechnique(technique) || cells.length === 0) return undefined
+  if (typeof id !== 'string' || typeof beadId !== 'string' || !isTechnique(technique) || cells.length === 0 || tooBig({ cells })) return undefined
   const settings = Object.entries(motif.gridSettings ?? {}).filter((entry): entry is [string, number] => Number.isFinite(entry[1]))
   const bead = readBeadCopy(motif.bead)
   return {

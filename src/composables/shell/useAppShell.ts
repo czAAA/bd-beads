@@ -358,7 +358,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     arm: armRuled,
     showToast,
     messages,
-    locale: currentLocale,
     dialogs,
   })
 

@@ -25,7 +25,6 @@ function setup(technique: 'loom' | 'peyote' = 'loom') {
     arm: gesture.armRuled,
     showToast,
     messages: () => en,
-    locale: () => 'en',
   })
   /** Another Project of `technique`, opened in the same editor. */
   const open = () => harness.replaceProject({ ...createProject({ technique, beadId: 'toho-cube-1.5mm' }), palette: [] })
