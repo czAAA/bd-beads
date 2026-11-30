@@ -1,36 +1,21 @@
 <script setup lang="ts">
-import AppTooltip from '../ui/AppTooltip.vue'
-
 // The paper tag of the Projects library (spec 1284; Shelf card): a card with a cut, holed top-right corner, the whole of
-// it one button under its own controls. `refused` keeps the press from doing anything and says why on hover or tap.
-const props = defineProps<{
+// it one button under its own controls.
+defineProps<{
   /** The press's accessible name: the words the tag shows. */
   label: string
   pressTestid: string
   /** The open Project: a 2px accent edge, said as pressed. */
   active?: boolean
-  refused?: { name: string; body: string }
 }>()
 const emit = defineEmits<{ press: [] }>()
-
-function onPress() {
-  if (!props.refused) emit('press')
-}
 </script>
 
 <template>
-  <div class="paper-tag" :class="{ 'paper-tag--active': active, 'paper-tag--refused': refused }">
-    <component :is="refused ? AppTooltip : 'span'" v-bind="refused ? { name: refused.name, disabled: true, disabledBody: refused.body, announce: false } : {}" class="paper-tag__under">
-      <button
-        type="button"
-        class="ui-control paper-tag__press"
-        :data-testid="pressTestid"
-        :aria-label="label"
-        :aria-pressed="active"
-        :aria-disabled="refused ? 'true' : undefined"
-        @click="onPress"
-      />
-    </component>
+  <div class="paper-tag" :class="{ 'paper-tag--active': active }">
+    <span class="paper-tag__under">
+      <button type="button" class="ui-control paper-tag__press" :data-testid="pressTestid" :aria-label="label" :aria-pressed="active" @click="emit('press')" />
+    </span>
     <slot />
   </div>
 </template>
@@ -87,8 +72,7 @@ function onPress() {
   pointer-events: none;
 }
 
-.paper-tag__under,
-.paper-tag > :deep(.app-tooltip) {
+.paper-tag__under {
   position: absolute;
   inset: 0;
   display: flex;
@@ -103,13 +87,9 @@ function onPress() {
 }
 
 @media (hover: hover) {
-  .paper-tag__press:hover:not([aria-disabled='true']) {
+  .paper-tag__press:hover {
     background: var(--hover-fill);
   }
-}
-
-.paper-tag__press[aria-disabled='true'] {
-  cursor: default;
 }
 
 .paper-tag__press:focus-visible {

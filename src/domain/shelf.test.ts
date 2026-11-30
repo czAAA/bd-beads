@@ -4,7 +4,6 @@ import { createProject } from './createProject'
 import { parseProjectsFile, serializeLibrary, serializeProject } from './projectFile'
 import {
   addMotif,
-  canLand,
   freeMotifName,
   MAX_MOTIF_BEADS,
   mergeShelves,
@@ -42,14 +41,6 @@ describe('the Shelf (spec 1284)', () => {
 
   it('stamps a block with its holes, anchored on the first bead and never turned', () => {
     expect(motifBlock(motif('a'))).toEqual({ rows: 2, columns: 2, colors: [[null, RED], [RED, null]], anchor: { row: 0, column: 1 }, onGrid: true })
-  })
-
-  it('lands only on the same Technique and grid-shaping settings', () => {
-    const twoDrop = motif('a', { technique: 'peyote', gridSettings: { peyoteDrop: 2 } })
-    expect(canLand(twoDrop, { technique: 'peyote', techniqueSettings: { peyoteDrop: 2 } })).toBe(true)
-    expect(canLand(twoDrop, { technique: 'peyote' })).toBe(false)
-    expect(canLand(twoDrop, { technique: 'brick', techniqueSettings: { brickDrop: 2 } })).toBe(false)
-    expect(canLand(motif('b'), { technique: 'loom' })).toBe(true)
   })
 
   it('names a new Motif with the first free number, and keeps the old name over an empty one, cut to 40 characters', () => {

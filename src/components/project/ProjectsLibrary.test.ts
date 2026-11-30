@@ -177,14 +177,11 @@ describe('ProjectsLibrary with a Shelf (spec 1284)', () => {
     expect(wrapper.emitted('moveMotif')).toEqual([['Rose', 1]])
   })
 
-  it('does nothing on a press of a Motif the open layer can’t take, and says why', async () => {
+  it('takes a press on a Motif of another Technique than the open layer’s (ticket 1293)', async () => {
     const wrapper = mountShelf()
     await wrapper.get('[data-testid="shelf-section-peyote"] button').trigger('click')
-    const tag = wrapper.get('[data-testid="paste-motif-Wave"]')
-    expect(tag.attributes('aria-disabled')).toBe('true')
-    await tag.trigger('click')
-    expect(wrapper.emitted('pasteMotif')).toBeUndefined()
-    expect(wrapper.get('[data-testid="shelf-section-peyote"]').text()).toContain('Open a Peyote layer to paste this Motif.')
+    await wrapper.get('[data-testid="paste-motif-Wave"]').trigger('click')
+    expect(wrapper.emitted('pasteMotif')).toEqual([['Wave']])
   })
 
   it('searches both lists by name, with reordering off, and says when nothing is found', async () => {

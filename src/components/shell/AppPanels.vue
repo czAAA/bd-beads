@@ -48,6 +48,7 @@ const {
   onImportProjects,
   shelf,
   onPasteMotif,
+  atShelf,
   onRenameMotif,
   onMoveMotif,
   onRemoveMotif,
@@ -259,6 +260,7 @@ const chosenStarter = ref<StarterId>()
         @export-all="onExportLibraryFile"
         @delete-all="onRequestDeleteAllProjects"
         :shelf="shelf"
+        :at-shelf="atShelf"
         @rename="(id, name) => onRenameProject(name, id)"
         @paste-motif="onPasteMotif"
         @rename-motif="onRenameMotif"

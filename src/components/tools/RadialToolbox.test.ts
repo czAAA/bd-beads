@@ -30,7 +30,7 @@ describe('RadialToolbox (ticket 1064)', () => {
     wrapper = undefined
   })
 
-  it('is a toolbar named Tools holding the ten items, each a button with its existing control\'s name', () => {
+  it('is a toolbar named Tools holding the eleven items, each a button with its existing control\'s name', () => {
     wrapper = mountRing()
     const ring = wrapper.get('[data-testid="radial-toolbox"]')
     expect(ring.attributes('role')).toBe('toolbar')
@@ -41,6 +41,7 @@ describe('RadialToolbox (ticket 1064)', () => {
       ['recent-2', 'Recent 2, Paint with #2ca02c'],
       ['recent-3', 'Recent 3, Paint with #ff7f0e'],
       ['redo', 'Redo'],
+      ['shelf', 'Shelf'],
       ['tool-erase', 'Eraser'],
       ['tool-select', 'Select'],
       ['tool-fill', 'Fill'],
@@ -57,13 +58,13 @@ describe('RadialToolbox (ticket 1064)', () => {
       const tile = item(wrapper, place.id).element.closest<HTMLElement>('.radial-toolbox__place')!
       expect(tile.style.getPropertyValue('--radial-angle'), place.id).toBe(`${place.angle}deg`)
     }
-    expect(wrapper.findAll('.radial-toolbox__divider').map((divider) => divider.attributes('transform'))).toEqual(['rotate(68)', 'rotate(112)', 'rotate(248)', 'rotate(292)'])
+    expect(wrapper.findAll('.radial-toolbox__divider').map((divider) => divider.attributes('transform'))).toEqual(['rotate(68)', 'rotate(100)', 'rotate(260)', 'rotate(292)'])
   })
 
   it('draws the tools and history with their controls\' icons, Pick color as the plain eyedropper, and no hotkey digit', () => {
     wrapper = mountRing()
     const icon = (id: string) => item(wrapper!, id).get('svg.icon').attributes('data-icon')
-    expect(['tool-paint', 'tool-fill', 'tool-select', 'tool-erase', 'undo', 'redo', 'pick-color'].map(icon)).toEqual(['paint', 'fill', 'select', 'erase', 'undo', 'redo', 'eyedropper'])
+    expect(['tool-paint', 'tool-fill', 'tool-select', 'tool-erase', 'undo', 'redo', 'pick-color', 'shelf'].map(icon)).toEqual(['paint', 'fill', 'select', 'erase', 'undo', 'redo', 'eyedropper', 'shelf'])
     expect(wrapper.find('.icon-btn__key').exists()).toBe(false)
   })
 
@@ -108,10 +109,11 @@ describe('RadialToolbox (ticket 1064)', () => {
 
   it('emits each item\'s own control\'s event on a click', async () => {
     wrapper = mountRing()
-    for (const id of ['tool-paint', 'tool-fill', 'tool-select', 'tool-erase', 'recent-1', 'recent-3', 'pick-color', 'undo', 'redo']) await item(wrapper, id).trigger('click')
+    for (const id of ['tool-paint', 'tool-fill', 'tool-select', 'tool-erase', 'recent-1', 'recent-3', 'pick-color', 'shelf', 'undo', 'redo']) await item(wrapper, id).trigger('click')
     expect(wrapper.emitted('select-tool')).toEqual([['paint'], ['fill'], ['select'], ['erase']])
     expect(wrapper.emitted('pick-recent')).toEqual([['#1f77b4'], ['#ff7f0e']])
     expect(wrapper.emitted('pick-color')).toHaveLength(1)
+    expect(wrapper.emitted('shelf')).toHaveLength(1)
     expect(wrapper.emitted('undo')).toHaveLength(1)
     expect(wrapper.emitted('redo')).toHaveLength(1)
     expect(wrapper.emitted('close')).toBeUndefined()
@@ -128,7 +130,7 @@ describe('RadialToolbox (ticket 1064)', () => {
     const under = () => wrapper!.findAll('.radial-toolbox__place--under').map((place) => place.get('button').attributes('data-radial-item'))
     expect(wrapper.find('[data-testid="radial-name"]').exists()).toBe(false)
 
-    await hover(wrapper, 129)
+    await hover(wrapper, 148)
     expect(under()).toEqual(['tool-erase'])
     expect(wrapper.get('[data-testid="radial-name"]').text()).toBe('Eraser')
     expect(wrapper.get('[data-testid="radial-name"] strong').text()).toBe('Eraser')
@@ -160,7 +162,7 @@ describe('RadialToolbox (ticket 1064)', () => {
     expect(wrapper.findAll('.radial-toolbox__place--under')).toHaveLength(0)
 
     await wrapper.get('[data-testid="radial-toolbox"]').trigger('pointerleave')
-    await hover(wrapper, 129, RADIAL_RING.radius, 'touch')
+    await hover(wrapper, 148, RADIAL_RING.radius, 'touch')
     expect(wrapper.find('[data-testid="radial-name"]').exists()).toBe(false)
   })
 

@@ -24,6 +24,8 @@ export interface RadialToolboxDeps {
   onRedo: () => void
   /** The Palette's handler for Pick color from Canvas (ticket 1089): arms the pick, or ends an armed one. */
   toggleColorPick: () => void
+  /** The strip's Shelf button's handler (ticket 1293). */
+  onOpenShelf: () => void
   /** The screen the ring stays on (ticket 1076): its place and size in client px, and how many of them make one of
    * the design system's px. Absent (a test's flow), the ring opens on the pressed point. */
   screen?: () => ScaledScreen
@@ -109,6 +111,11 @@ export function useRadialToolboxFlow(deps: RadialToolboxDeps) {
     close()
   }
 
+  function openShelf() {
+    deps.onOpenShelf()
+    close()
+  }
+
   function undo() {
     if (deps.canUndo()) deps.onUndo()
   }
@@ -117,5 +124,5 @@ export function useRadialToolboxFlow(deps: RadialToolboxDeps) {
     if (deps.canRedo()) deps.onRedo()
   }
 
-  return { open, center, openAt, close, selectTool, pickRecent, pickColor, undo, redo, pressed, canOpen, holdAt, holdEnds, hold, endHold }
+  return { open, center, openAt, close, selectTool, pickRecent, pickColor, openShelf, undo, redo, pressed, canOpen, holdAt, holdEnds, hold, endHold }
 }

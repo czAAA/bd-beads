@@ -66,6 +66,7 @@ const emit = defineEmits<{
   'toggle-reference-image': []
   /** The Reference image button with none: the file picked in the picker it opened. */
   'pick-reference-image': [file: File]
+  'open-shelf': []
   undo: []
   redo: []
   'zoom-in': []
@@ -87,6 +88,7 @@ const actions = {
   rotateCanvas: controlAction('rotate-canvas'),
   rulers: controlAction('rulers'),
   referenceImage: controlAction('reference-image'),
+  shelf: controlAction('shelf'),
   undo: controlAction('undo'),
   redo: controlAction('redo'),
   zoomOut: controlAction('zoom-out'),
@@ -286,6 +288,7 @@ function onControlsKeydown(event: KeyboardEvent) {
                 <FileButton :label="actions.referenceImage.name(t)" :accept="referenceAccept" tabindex="-1" data-testid="strip-reference-image-input" @change="onReferenceFile" />
               </span>
             </template>
+            <IconButton v-if="!demo" variant="plain" :icon-size="18" :action="actions.shelf" data-testid="strip-shelf" @click="emit('open-shelf')" />
             <template v-if="!demo">
               <IconButton variant="plain" :action="actions.rotateCanvas" :deps="deps" data-testid="strip-rotate-canvas" @click="emit('rotate-canvas')">
                 <AppIcon :name="rotateIcon" :size="18" :turn="rotateTurn" />

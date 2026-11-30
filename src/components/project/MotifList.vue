@@ -2,12 +2,10 @@
 import { computed, ref } from 'vue'
 import { findBead } from '../../domain/beads'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { canLand, motifSize, type Motif } from '../../domain/shelf'
-import type { Weave } from '../../domain/weave'
+import { motifSize, type Motif } from '../../domain/shelf'
 import { ownLength } from '../../composables/ui/cssZoom'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { weaveBeadLine } from '../../i18n/weaveBeadLine'
-import { motifNeeds } from '../../i18n/motifNeeds'
 import { useI18n } from '../../i18n/useI18n'
 import MotifTag from './MotifTag.vue'
 
@@ -16,11 +14,8 @@ import MotifTag from './MotifTag.vue'
 const props = defineProps<{
   motifs: readonly Motif[]
   /** The open layer's Weave; none with no Project open, where no Motif can land. */
-  openWeave?: Weave
   /** A search's filtered list: no order to change. */
   still?: boolean
-  /** A page with no Canvas (the Homepage): every tag opens the editor, none is refused. */
-  anywhere?: boolean
 }>()
 const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
 
@@ -32,12 +27,6 @@ const weaveLine = (motif: Motif) => weaveBeadLine(t.value, motif.technique, moti
 function line(motif: Motif): string {
   const { rows, columns } = motifSize(motif)
   return fillBlanks(t.value.projects.motifSizeSaved, { width: columns, height: rows, date: dayFormat.value.format(new Date(motif.addedAt)) })
-}
-
-function refused(motif: Motif): { name: string; body: string } | undefined {
-  if (props.anywhere || (props.openWeave && canLand(motif, props.openWeave))) return undefined
-  const technique = motifNeeds(t.value, motif, props.openWeave)
-  return { name: fillBlanks(t.value.projects.motifNeedsTitle, { technique }), body: fillBlanks(t.value.projects.motifNeedsBody, { technique }) }
 }
 
 /** The tag held by its handle: where it was, where it would go, how far the pointer has come and a place's height. */
@@ -92,7 +81,6 @@ useOverlayLayer({ isOpen: () => !!held.value, root: () => list.value, close: () 
         :first="at === 0"
         :last="at === motifs.length - 1"
         :still="still"
-        :refused="refused(motif)"
         @paste="emit('paste', motif.id)"
         @remove="emit('remove', motif.id)"
         @rename="emit('rename', motif.id, $event)"

@@ -1,6 +1,6 @@
 # Icons
 
-Icons v2: 96 single-ink SVGs on a 24-unit grid, stroke 1.75, round caps and joins, no fill, drawn in `ink` #1f1f1f because `<img>` cannot inherit colour; inline them in UI with `stroke: currentColor`. The bead (a zero-length stroke at 2.6) is the signature. Which icon goes where is in the brand book's Iconography section. Phase E added `device` (Match device) and `contrast` (High contrast) for the theme control; ticket 188 added `bead` (the app's own compact-header mark), `library` (Saved Patterns) and `paste` (the phone Edit sheet's Paste, no longer reusing import).
+Icons v2: 97 single-ink SVGs on a 24-unit grid, stroke 1.75, round caps and joins, no fill, drawn in `ink` #1f1f1f because `<img>` cannot inherit colour; inline them in UI with `stroke: currentColor`. The bead (a zero-length stroke at 2.6) is the signature. Which icon goes where is in the brand book's Iconography section. Phase E added `device` (Match device) and `contrast` (High contrast) for the theme control; ticket 188 added `bead` (the app's own compact-header mark), `library` (Saved Patterns) and `paste` (the phone Edit sheet's Paste, no longer reusing import).
 
 v15 added `menu` (three lines, the same 1.75 stroke, round caps and 4–20 span as `row-progress`): the HeaderMenu button next to the logo.
 v15 also added `pattern` (a 12×17 board, radius 3.5, with two columns of three beads at stroke 2.6): the Dock's Pattern button, so it no longer reads as Save.
@@ -52,3 +52,5 @@ Ticket 1168 added two for the margin sheet's Expand the Frame, chosen by the own
 Ticket 1175 added `mouse`: a mouse seen from above, a 11 × 18 rounded body (radius 5.5, the stroke 1.75) with its wheel a 3-long line near the top, centred. The coffee screen's **For computers and phones**, beside `pen-mode` and `keyboard`.
 
 Ticket 1251 added `settings` (a gear: one 1.75 stroke round a small circle): the Row progress strip's settings button.
+
+Ticket 1293 added `shelf`: two boards with a box and two beads on the upper one and a box and a bead on the lower: the Canvas strip's and the Radial toolbox's Shelf button. Distinct from `library`, which is Add to Shelf.

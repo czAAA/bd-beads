@@ -88,6 +88,7 @@ export const ICON_NAMES = [
   'select-all',
   'settings',
   'share',
+  'shelf',
   'sidebar',
   'sign-out',
   'size',

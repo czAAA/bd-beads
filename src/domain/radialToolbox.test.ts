@@ -14,8 +14,8 @@ function at(angle: number, distance: number): { x: number; y: number } {
 const TOUCH_TARGET = 44
 
 describe('the Radial toolbox places (RadialToolbox card)', () => {
-  it('holds the ten items, the colours over the top and the tools under, each in the Tool pill order left to right', () => {
-    expect(RADIAL_PLACES.map((place) => place.id)).toEqual(['pick-color', 'recent-1', 'recent-2', 'recent-3', 'redo', 'tool-erase', 'tool-select', 'tool-fill', 'tool-paint', 'undo'])
+  it('holds the eleven items, the colours over the top and the tools under, each in the Tool pill order left to right', () => {
+    expect(RADIAL_PLACES.map((place) => place.id)).toEqual(['pick-color', 'recent-1', 'recent-2', 'recent-3', 'redo', 'shelf', 'tool-erase', 'tool-select', 'tool-fill', 'tool-paint', 'undo'])
     const leftToRight = (ids: string[]) => ids.map((id) => at(RADIAL_PLACES.find((place) => place.id === id)!.angle, 1).x)
     const sorted = (xs: number[]) => [...xs].sort((a, b) => a - b)
     const colors = leftToRight(['pick-color', 'recent-1', 'recent-2', 'recent-3'])

@@ -9,7 +9,7 @@ import EditableLine from './EditableLine.vue'
 import PaperTag from './PaperTag.vue'
 
 // A Motif's tag on the Shelf (spec 1284; Shelf card): Move up, the drag handle and Move down; the picture; the name with
-// its pencil over "{technique} · {bead}" and its size and day; Delete. A Motif that can't land says why.
+// its pencil over "{technique} · {bead}" and its size and day; Delete.
 const props = defineProps<{
   motif: Motif
   /** "Peyote · Miyuki Delica". */
@@ -20,7 +20,6 @@ const props = defineProps<{
   last: boolean
   /** No order to change: a filtered list. */
   still?: boolean
-  refused?: { name: string; body: string }
 }>()
 const emit = defineEmits<{
   paste: []
@@ -58,7 +57,7 @@ function onArrow(event: KeyboardEvent) {
 </script>
 
 <template>
-  <PaperTag class="motif-tag" :label="pressLabel" :press-testid="`paste-motif-${motif.id}`" :refused="refused" @press="emit('paste')">
+  <PaperTag class="motif-tag" :label="pressLabel" :press-testid="`paste-motif-${motif.id}`" @press="emit('paste')">
     <span class="motif-tag__order">
       <IconButton class="motif-tag__move" variant="plain" icon="arrow-up" :label="`${t.projects.motifUp}: ${motif.name}`" tooltip :disabled="first || still" :disabled-body="still ? t.projects.motifOrderSearching : t.projects.motifAlreadyFirst" :data-testid="`motif-up-${motif.id}`" @click="emit('step', -1)" />
       <IconButton class="motif-tag__move motif-tag__handle" variant="plain" :label="`${t.projects.motifDrag}: ${motif.name}`" tooltip :disabled="still" :disabled-body="t.projects.motifOrderSearching" :data-testid="`motif-drag-${motif.id}`" @pointerdown="still || emit('grab', $event)" @keydown="onArrow">
@@ -177,17 +176,5 @@ function onArrow(event: KeyboardEvent) {
 
 .motif-tag__foot :deep(button.motif-tag__delete) {
   color: var(--danger);
-}
-
-.paper-tag--refused .motif-tag__picture {
-  opacity: var(--swatch-faded-opacity);
-}
-
-.paper-tag--refused .motif-tag__name :deep(.editable-line__value) {
-  color: var(--muted);
-}
-
-.paper-tag--refused .motif-tag__line {
-  color: var(--faint);
 }
 </style>

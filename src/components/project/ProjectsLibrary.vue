@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, toRaw } from 'vue'
+import { computed, ref, toRaw, watch } from 'vue'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useIdlePieces } from '../../composables/canvas/idlePieces'
 import type { Project } from '../../domain/project'
@@ -33,10 +33,10 @@ const props = withDefaults(
     deletesAll?: boolean
     /** The Shelf's Motifs (spec 1284). */
     shelf?: readonly Motif[]
-    /** A page with no Canvas (the Homepage): a Motif pressed opens the editor. */
-    anywhere?: boolean
+    /** Opened by the Shelf button (ticket 1293): scrolled to the Shelf. */
+    atShelf?: boolean
   }>(),
-  { sealed: () => [], activeProjectId: undefined, deletesAll: false, shelf: () => [], anywhere: false },
+  { sealed: () => [], activeProjectId: undefined, deletesAll: false, shelf: () => [], atShelf: false },
 )
 
 const emit = defineEmits<{
@@ -102,7 +102,7 @@ const foundRows = computed(() => rows.value.filter((entry) => !searching.value |
 const foundMotifs = computed(() => (searching.value ? props.shelf.filter((motif) => named(motif.name)) : undefined))
 const nothingFound = computed(() => searching.value && foundRows.value.length === 0 && foundMotifs.value!.length === 0)
 
-/** The open layer's Weave, which says what a Motif can land on. */
+/** The open layer's Weave, whose Technique's section the Shelf opens first. */
 const openWeave = computed(() => {
   const open = props.projects.find((project) => project.id === props.activeProjectId)
   return open && heldWeave(open, openLayerOf(open))
@@ -135,7 +135,8 @@ function sealedDates(project: SealedProject): string {
   const date = (at: number) => dateFormat.value.format(new Date(at))
   return fillBlanks(t.value.projects.sealedDates, { created: date(project.createdAt), saved: date(project.savedAt ?? project.updatedAt) })
 }
-
+const shelfSection = ref<InstanceType<typeof PanelSection>>()
+watch([() => props.atShelf, shelfSection], ([asked]) => asked && (shelfSection.value?.$el as HTMLElement | undefined)?.scrollIntoView?.({ block: 'nearest' }), { flush: 'post' })
 </script>
 
 <template>
@@ -207,12 +208,11 @@ function sealedDates(project: SealedProject): string {
           </li>
         </ul>
       </PanelSection>
-      <PanelSection v-if="!searching || foundMotifs!.length > 0" id="library:shelf" :label="t.projects.shelfSection" :summary="String(shelf.length)" :held-open="searching" data-testid="library-shelf">
+      <PanelSection v-if="!searching || foundMotifs!.length > 0" ref="shelfSection" id="library:shelf" :label="t.projects.shelfSection" :summary="String(shelf.length)" :held-open="searching" data-testid="library-shelf">
         <ShelfList
           :motifs="shelf"
           :found="foundMotifs"
           :open-weave="openWeave"
-          :anywhere="anywhere"
           @paste="emit('pasteMotif', $event)"
           @remove="emit('removeMotif', $event)"
           @rename="(id, name) => emit('renameMotif', id, name)"

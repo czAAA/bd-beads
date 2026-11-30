@@ -28,6 +28,7 @@ function mountTable(overrides: Partial<AppShortcutTableDeps> = {}) {
     onClearSelection: vi.fn(),
     onToggleRulers: vi.fn(),
     onToggleReferenceImage: vi.fn(),
+    onOpenShelf: vi.fn(),
     onEditFrame: vi.fn(),
     onCopy: vi.fn(),
     onCut: vi.fn(),

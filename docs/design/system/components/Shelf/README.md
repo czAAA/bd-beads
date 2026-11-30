@@ -40,14 +40,14 @@ At least `--motif-tag-min-height`, padding 2 0. Left to right:
 - **Delete:** the `delete` icon in `danger`, bottom-right. At once, with an Undo toast "“{name}” deleted" for 5 s.
 - **Rename:** the name becomes a TextField in the tag. The name is trimmed, at most 40 characters, and stored so; left empty, the old one stays.
 - **Dragged:** the tag lifts out of the list with an `accent` edge and follows the pointer; the others make room.
-- **Can't land** on the open layer: picture at `--swatch-faded-opacity`, name `muted`, facts `faint`; a press does nothing and a Tooltip says why: "Needs {technique}" over "Open a {technique} layer to paste this Motif." {technique} names a grid-shaping setting too where that is what differs ("Peyote, Drop 2"). Its pencil, Delete and reordering still work.
 - **Hit areas:** the tag's small controls are under `touch-target` in height (three stacked in a tag this short), a deliberate difference signed off with the design; each takes the whole width of its column.
 
 ## Add to Shelf and Paste
 
 - **Add to Shelf:** a Selection bar button after Cut and Paste, icon `library`, Tooltip "Add to Shelf" with ⇧A (control `add-to-shelf`; ContextBar card). Disabled with its reason: the section full ("{technique} is full: 10 of 10 Motifs. Delete one from the Shelf first."), over 40,000 beads ("Add to Shelf takes up to 40,000 beads."), no drawn bead ("Select drawn beads to add them to the Shelf."). Done: the toast "{name} is on the Shelf.", the Selection kept.
 - **A tag pressed:** the panel closes and Paste mode starts as after Copy (ContextBar card); on touch its toast reads "Tap the Canvas to place “{name}”. Pick a tool to stop."
-- **A stamp on another Technique's layer:** nothing is placed; a warning Message "This Motif pastes onto {technique} only."
+- **Any layer takes a Motif (ticket 1293):** a stamp lands on any Technique's layer as Paste does, row by row and column by column. No tag is ever disabled.
+- **Opened from the Canvas (ticket 1293):** the strip's Shelf button and the Radial toolbox's Shelf open the library with this section unfolded and scrolled into sight.
 - **Another Color catalog:** an info toast "Colors changed to the closest {catalog} ones: {from → to, …}."
 
 ## Import

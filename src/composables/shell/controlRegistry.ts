@@ -69,6 +69,8 @@ export interface ControlDeps {
   onToggleRulers: () => void
   /** The strip's Reference image button and `I` (ticket 0790): shows or hides the reference image. */
   onToggleReferenceImage: () => void
+  /** The strip's and the Radial toolbox's Shelf button (ticket 1293): the Projects library at the Shelf. */
+  onOpenShelf: () => void
   /** The edit pencil: shows or hides the Frame's handles (tickets 417, 510). */
   onEditFrame: () => void
   /** 7 and Ctrl/⌘+A: selects the rectangle round every bead and switches to Select (ticket 414). */
@@ -324,6 +326,15 @@ export const CONTROLS: readonly ControlAction[] = [
     chords: [{ key: 'i', label: 'I' }],
     needsProject: true,
     run: (deps) => deps.onToggleReferenceImage(),
+  },
+  {
+    id: 'shelf',
+    icon: 'shelf',
+    name: (t) => t.projects.shelfSection,
+    group: 'canvas',
+    chords: [],
+    needsProject: true,
+    run: (deps) => deps.onOpenShelf(),
   },
   {
     id: 'zoom-in',

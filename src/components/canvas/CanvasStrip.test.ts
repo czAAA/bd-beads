@@ -20,11 +20,11 @@ describe('CanvasStrip', () => {
 
   const project = bareProject({ beads: { 0: { 0: '#ff0000' } }, technique: 'loom' })
 
-  it('holds Menu, Project, Undo, Redo, Rotate canvas, Rulers, then the zoom (in, out, Fit) and Export, and passes each press on (tickets 425, 431, 0652)', async () => {
+  it('holds Menu, Project, Undo, Redo, Shelf, Rotate canvas, Rulers, then the zoom (in, out, Fit) and Export, and passes each press on (tickets 425, 431, 0652)', async () => {
     const wrapper = mount(CanvasStrip, { props: { project, rulers: true, canUndo: true, canRedo: true, zoomPercent: 125 } })
 
     const order = wrapper.findAll('[data-testid]').map((element) => element.attributes('data-testid'))
-    expect(order.filter((id) => id?.startsWith('strip-') || id?.startsWith('zoom-'))).toEqual(['strip-menu', 'strip-project', 'strip-coffee', 'strip-undo', 'strip-redo', 'strip-divider-history', 'strip-rotate-canvas', 'strip-rulers', 'zoom-in', 'zoom-out', 'zoom-reset', 'strip-divider-export', 'strip-export'])
+    expect(order.filter((id) => id?.startsWith('strip-') || id?.startsWith('zoom-'))).toEqual(['strip-menu', 'strip-project', 'strip-coffee', 'strip-undo', 'strip-redo', 'strip-divider-history', 'strip-shelf', 'strip-rotate-canvas', 'strip-rulers', 'zoom-in', 'zoom-out', 'zoom-reset', 'strip-divider-export', 'strip-export'])
     expect(wrapper.find('[data-testid="zoom-level"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="canvas-strip-zoom"]').attributes('data-zoom-percent')).toBe('125')
 
@@ -301,7 +301,7 @@ describe('CanvasStrip Tab stops (ticket 563, ADR 0075)', () => {
     expect(document.activeElement).toBe(wrapper.get('[data-testid="strip-redo"]').element)
     expect(stops(wrapper)).toEqual(['strip-menu', 'canvas-brand', 'strip-redo'])
     await wrapper.get('[data-testid="strip-redo"]').trigger('keydown', { key: 'ArrowRight' })
-    expect(document.activeElement).toBe(wrapper.get('[data-testid="strip-rotate-canvas"]').element)
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="strip-shelf"]').element)
     const language = wrapper.get('[data-testid="language-switcher"] button[aria-haspopup]')
     ;(language.element as HTMLElement).focus()
     await language.trigger('keydown', { key: 'ArrowRight' })
@@ -340,11 +340,11 @@ describe('CanvasStrip\'s Reference image button (ReferenceImage card, ticket 079
   const project = bareProject({ technique: 'loom' })
   const button = (referenceImage: 'none' | 'shown' | 'hidden') => mount(CanvasStrip, { props: { project, rulers: true, referenceImage } })
 
-  it('stands first of the scrolling tools, just before Rotate Canvas, named Reference image', () => {
+  it('stands first of the scrolling tools, then Shelf and Rotate Canvas, named Reference image', () => {
     const wrapper = button('none')
     const order = wrapper.findAll('[data-testid^="strip-"]').map((element) => element.attributes('data-testid'))
     expect(order.indexOf('strip-reference-image')).toBe(order.indexOf('strip-divider-history') + 1)
-    expect(order.indexOf('strip-rotate-canvas')).toBe(order.indexOf('strip-reference-image') + 2)
+    expect(order.indexOf('strip-rotate-canvas')).toBe(order.indexOf('strip-reference-image') + 3)
     expect(wrapper.get('[data-testid="strip-reference-image"]').attributes('aria-label')).toBe(en.referenceImage.name)
   })
 

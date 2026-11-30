@@ -1,6 +1,6 @@
 # RadialToolbox
 
-A ring of the ten most used drawing actions that opens round the pointer, so a maker changes tool or colour without travelling to the Tool pill. On a 13-inch screen the pill, docked at one edge, can be most of the screen away from the bead being drawn.
+A ring of the eleven most used drawing actions that opens round the pointer, so a maker changes tool or colour without travelling to the Tool pill. On a 13-inch screen the pill, docked at one edge, can be most of the screen away from the bead being drawn.
 
 **In the app since ticket 1064:** the ring, its opening by a right click and picking by a click; since ticket 1065 its opening by a hold. **Since ticket 1076:** the ring kept on the screen near an edge and the pressed bead's outline (Anatomy). **Since ticket 1089:** Pick color from Canvas arms the pick instead of taking the pressed bead's colour. **Since ticket 1268:** the ring opens at the lift of a still press, and a tap picks (the owner's decision of 2026-11-28; ticket 1077's hold, slide and lift is gone). The whole was signed off on mockups taken on the real editor, so its tickets build from this one text: each part below names its ticket, and that ticket removes the note when it lands. The decisions and what was turned down are in ADR 0098 (the Radial toolbox: ten actions in a ring round the pointer).
 
@@ -8,9 +8,10 @@ Sizes are this design system's px (1/16 rem in the app). Angles are degrees cloc
 
 ## What it holds (ticket 1064)
 
-Ten items, the same ten everywhere, each always in its place:
+Eleven items, the same eleven everywhere, each always in its place:
 
 - **Tools**, with the Tool pill's icons and in its order: Paint, Fill, Select, Eraser.
+- **Shelf** (ticket 1293), with the Canvas strip's `shelf` icon: it closes the ring and opens the Projects library at the Shelf, its section unfolded.
 - **History**, with the Canvas strip's icons: Undo, Redo.
 - **Colours:** Pick color from Canvas, then the three recent colours the Tool pill shows, in the pill's order.
 
@@ -23,7 +24,7 @@ Every item runs the code path its existing control runs, so nothing is reachable
 - **The band:** `pill-thickness` (48) across, on `radial-radius` (84, from the centre to the tiles' centres). Its inner edge is 60 from the centre and its outer edge 108, so the ring is 216 across round a hole of 120. It is one shape with a hole, in the Tool pill's material: `elevated`, a 1px `line` edge on both rims (`line-strong` in high contrast), and the shadow `--elevation-float-filter`, which is `elevation-float` for a shape that is not a box (ToolPill card, Material).
 - **The centre is empty.** The Canvas shows through the hole, so the pressed bead and the beads round it stay in sight, and a fingertip fits inside it: every item starts beyond the finger. While the ring is open (ticket 1076) the pressed bead, or the empty position, keeps the Pattern's hover outline, 2px `bead-outline` (BeadHover card), so it is clear where the ring was opened once the pointer has left it or the ring has moved in from an edge.
 - **No names on the ring.** Icons only, as in the pill.
-- **Dividers** part the three groups: the pill's divider turned, 24 long centred on the 84 radius, 1px `line-soft`, at 68°, 112°, 248° and 292°.
+- **Dividers** part the three groups: the pill's divider turned, 24 long centred on the 84 radius, 1px `line-soft`, at 68°, 100°, 260° and 292°.
 
 ### Where each item sits
 
@@ -33,21 +34,22 @@ Every item runs the code path its existing control runs, so nothing is reachable
 | Recent 1 | 343° | 34° |
 | Recent 2 | 17° | 34° |
 | Recent 3 | 51° | 34° |
-| Redo | 90° | 44° |
-| Eraser | 129° | 34° |
-| Select | 163° | 34° |
-| Fill | 197° | 34° |
-| Paint | 231° | 34° |
-| Undo | 270° | 44° |
+| Redo | 84° | 32° |
+| Shelf | 116° | 32° |
+| Eraser | 148° | 32° |
+| Select | 180° | 32° |
+| Fill | 212° | 32° |
+| Paint | 244° | 32° |
+| Undo | 276° | 32° |
 
-- **The colours are over the top and the tools under,** both read left to right in the pill's order: the pill folded in two. Undo and Redo sit on the side their arrows point to and part the two arcs.
+- **The colours are over the top and the tools under,** both read left to right in the pill's order, the Shelf after the tools: the pill folded in two. Undo and Redo sit on the side their arrows point to and part the two arcs.
 - **Why the colours are on top:** they are the only items whose content changes, so they have to be read, and the top is in sight for both hands. A tool never moves, so its place is learned once.
 - **It does not turn for a left hand.** Each hand covers the two tools on its own side; turning the arc would only swap which two.
-- **A slice** is half its angle each way from the tile's centre, from the hole's edge (60) outward with no end. It is the item's hit area: at its smallest it holds a circle of 49 × 48, over `touch-target`, and no point belongs to two items (accessibility.md, ticket 0962). The slice is also what a mouse's hover goes by. A click or a tap picks inside the band only: beyond its outer edge it is an Outside press. Inside the hole nothing is picked.
+- **A slice** is half its angle each way from the tile's centre, from the hole's edge (60) outward with no end. It is the item's hit area: at its smallest it holds a circle of at least `touch-target`, over `touch-target`, and no point belongs to two items (accessibility.md, ticket 0962). The slice is also what a mouse's hover goes by. A click or a tap picks inside the band only: beyond its outer edge it is an Outside press. Inside the hole nothing is picked.
 
 ### The items
 
-- **A tool, Undo, Redo:** the Tool pill's tile: 40, `radius-lg`, a 22 icon in `muted` (ToolPill card, Tool tiles). No hotkey digit.
+- **A tool, Shelf, Undo, Redo:** the Tool pill's tile: 40, `radius-lg`, a 22 icon in `muted` (ToolPill card, Tool tiles). No hotkey digit.
 - **The active tool** wears the pill's pressed look (`panel` inside the inset `ink` outline, the icon in `accent-strong`), by the pill's own rule: so no tool is pressed while Pick color from canvas waits for a bead or in Mirror mode.
 - **Pick color from Canvas:** the plain `eyedropper` at 22 on the same tile, as in the Palette (PaletteSwatches card). It does what that button does (ticket 1089): it arms the pick, so the next press on a bead takes its colour, wherever the ring was opened, and it wears the pressed look while the pick waits for a bead; picked then, it ends the pick. It is never off.
 - **A recent colour:** a round swatch of `--radial-swatch` (24; the pill's is 18, here the colours are the main thing) with the inset 1px `field-line` ring, on a 40 tile with `radius-lg`. A colour is round and a tool is a tile: that is how the two differ.
@@ -93,7 +95,7 @@ Every item runs the code path its existing control runs, so nothing is reachable
 ## Picking
 
 - **Tap or click (ticket 1064):** with the ring open, a tap or a click on an item picks it. This is the only way: the press that opened the ring has lifted by then (ticket 1268), and the click its lift makes picks nothing.
-- **A tool or a colour closes the ring. Undo and Redo keep it open** (ticket 1064), since Undo is often wanted several times in a row. Undo goes off when nothing is left to undo; Redo comes on with the first Undo.
+- **A tool, a colour or the Shelf closes the ring. Undo and Redo keep it open** (ticket 1064), since Undo is often wanted several times in a row. Undo goes off when nothing is left to undo; Redo comes on with the first Undo.
 - **Nothing picked:** a press in the hole or anywhere outside the ring is an Outside press: it closes the ring and does nothing else, and nothing under the press acts. Escape closes it too.
 - **Opened again elsewhere (ticket 1147):** with the ring open, the press that opens it moves it. A right click on the Canvas closes the ring at the press and opens it again where it was pressed; a right-button drag pans with the ring closed. A hold with the drawing pointer closes the ring at the press, draws the hairline round the new point and opens the ring there at the lift; lifted early or moved 8px first, the ring stays closed. Like an Outside press, that press is no tool's and no handle's. Every other press is an Outside press, as above.
 

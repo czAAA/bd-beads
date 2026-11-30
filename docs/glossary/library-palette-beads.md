@@ -36,7 +36,7 @@ The device's collection of **Motifs**, in the Projects library under the Project
 _Avoid_: stash, clipboard, library of motifs
 
 **Motif** (spec 1284):
-The drawn beads of a Selection kept on the Shelf, captured as Copy captures them: trimmed to the box round them, holes kept, in the layer's own rows and columns, at most 40,000 beads, with its Technique, the settings that shape its grid (Drop), its Bead and its colors' catalog codes. Saved at once as "Motif N"; its name is trimmed to 40 characters. Pressing its tag arms Paste mode: it stamps only onto a layer of the same Technique and grid-shaping settings, never turned, drawn in that layer's Bead, its colors joining the Palette (exact codes in the same Color catalog, the closest color of another's, said in a toast), the stamp and the colors one Undo step. A Motif the open layer can't take is shown faded, saying what it needs.
+The drawn beads of a Selection kept on the Shelf, captured as Copy captures them: trimmed to the box round them, holes kept, in the layer's own rows and columns, at most 40,000 beads, with its Technique, the settings that shape its grid (Drop), its Bead and its colors' catalog codes. Saved at once as "Motif N"; its name is trimmed to 40 characters. Pressing its tag arms Paste mode: it stamps onto any layer, row by row and column by column as Paste does (ticket 1293), never turned, drawn in that layer's Bead, its colors joining the Palette (exact codes in the same Color catalog, the closest color of another's, said in a toast), the stamp and the colors one Undo step.
 _Avoid_: pattern, sticker, template
 
 **Palette**:
