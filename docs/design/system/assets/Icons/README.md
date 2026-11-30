@@ -53,4 +53,6 @@ Ticket 1175 added `mouse`: a mouse seen from above, a 11 × 18 rounded body (rad
 
 Ticket 1251 added `settings` (a gear: one 1.75 stroke round a small circle): the Row progress strip's settings button.
 
-Ticket 1293 added `shelf`: two boards with a box and two beads on the upper one and a box and a bead on the lower: the Canvas strip's and the Radial toolbox's Shelf button. Distinct from `library`, which is Add to Shelf.
+Ticket 1293 added `shelf`: two boards with a box and two beads on the upper one and a box and a bead on the lower: the Canvas strip's and the Radial toolbox's Shelf button. At the time distinct from `library`, which was then Add to Shelf (both redrawn by ticket 1294, below).
+
+Ticket 1294 redrew `shelf` and `library` and added `add-to-shelf`, chosen by the owner on 2026-11-30 (design canvas "Shelf icon", shelf A, library 3d), so the Shelf and the Projects library share no silhouette. `shelf` is two books standing on a board with a third leaning on them. `add-to-shelf` is the same board and two upright books, the board cut short, with a plus above its end: the Selection bar's Add to Shelf, which used `library`. `library` is a card cabinet of two drawers, each with a handle (a rounded frame 16 × 17, radius 2.5): the Projects library. None carries the bead.

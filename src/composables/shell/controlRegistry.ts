@@ -449,7 +449,7 @@ export const CONTROLS: readonly ControlAction[] = [
   },
   {
     id: 'add-to-shelf',
-    icon: 'library',
+    icon: 'add-to-shelf',
     name: (t) => t.projects.addToShelf,
     enabled: (deps) => deps.hasSelection() && !deps.shelfRefusal(),
     disabledBody: (t, deps) => {

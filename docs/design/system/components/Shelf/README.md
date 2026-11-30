@@ -44,7 +44,7 @@ At least `--motif-tag-min-height`, padding 2 0. Left to right:
 
 ## Add to Shelf and Paste
 
-- **Add to Shelf:** a Selection bar button after Cut and Paste, icon `library`, Tooltip "Add to Shelf" with ⇧A (control `add-to-shelf`; ContextBar card). Disabled with its reason: the section full ("{technique} is full: 10 of 10 Motifs. Delete one from the Shelf first."), over 40,000 beads ("Add to Shelf takes up to 40,000 beads."), no drawn bead ("Select drawn beads to add them to the Shelf."). Done: the toast "{name} is on the Shelf.", the Selection kept.
+- **Add to Shelf:** a Selection bar button after Cut and Paste, icon `add-to-shelf` (ticket 1294), Tooltip "Add to Shelf" with ⇧A (control `add-to-shelf`; ContextBar card). Disabled with its reason: the section full ("{technique} is full: 10 of 10 Motifs. Delete one from the Shelf first."), over 40,000 beads ("Add to Shelf takes up to 40,000 beads."), no drawn bead ("Select drawn beads to add them to the Shelf."). Done: the toast "{name} is on the Shelf.", the Selection kept.
 - **A tag pressed:** the panel closes and Paste mode starts as after Copy (ContextBar card); on touch its toast reads "Tap the Canvas to place “{name}”. Pick a tool to stop."
 - **Any layer takes a Motif (ticket 1293):** a stamp lands on any Technique's layer as Paste does, row by row and column by column. No tag is ever disabled.
 - **Opened from the Canvas (ticket 1293):** the strip's Shelf button and the Radial toolbox's Shelf open the library with this section unfolded and scrolled into sight.
