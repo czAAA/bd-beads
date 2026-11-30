@@ -730,6 +730,11 @@ const savedProjects = controlAction('saved-projects')
   background: var(--box);
 }
 
+/* The box meets the screen's edges, so its strip and bar are square too. */
+.homepage :deep(:is(.canvas-strip, .progress-bar)) {
+  border-radius: 0;
+}
+
 /* The drawing area: today's Canvas background with its peyote position marks. */
 .homepage__body {
   position: relative;
