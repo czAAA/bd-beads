@@ -12,8 +12,9 @@ import AppSwitch from '../ui/AppSwitch.vue'
 const props = defineProps<{
   project: Project
   frame: FrameId
-  /** In a tablet's bottom band under a wide Frame, four colors a row; else a rail's one column. */
-  band?: boolean
+  /** Where it stands, else a rail's one column: a tablet's bottom band under a wide Frame (four colors a row), or a
+   * phone's Frame tools sheet (two, ticket 1290). */
+  place?: 'rail' | 'band' | 'phone'
 }>()
 
 const emit = defineEmits<{ 'set-letters': [on: boolean] }>()
@@ -25,7 +26,7 @@ const solo = computed(() => soloFrame(props.project, props.frame))
 
 <template>
   <div class="margin-beads" data-testid="margin-beads">
-    <BeadQuantities :project="solo" :place="band ? 'band' : 'rail'">
+    <BeadQuantities :project="solo" :place="place ?? 'rail'">
       <template #end>
         <span class="margin-beads__letters">
           <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>

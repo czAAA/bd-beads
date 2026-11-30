@@ -4,6 +4,7 @@ import type { Project } from '../../domain/project'
 import { NO_INSETS, pillInsets, type Insets, type PillPosition, type PillRect } from '../../domain/toolPill'
 import type { Size } from '../../rendering/cellSize'
 import type { Region } from '../../rendering/surfaceView'
+import { MARGIN_PX } from '../../rendering/marginSizes'
 import { useElementSize } from '../ui/useElementSize'
 import { useCanvasView, type CanvasViewOptions } from './useCanvasView'
 import { useFrameExpand } from './useFrameExpand'
@@ -19,6 +20,8 @@ export interface CanvasFramingDeps {
   compact?: Ref<boolean>
   /** Led by touch (ticket 1277): a wide enough drawing area then takes a tablet's expanded sheet. */
   touch?: Ref<boolean>
+  /** A touch device with a phone's window (ticket 1290): it takes a phone's expanded sheet. */
+  phone?: Ref<boolean>
 }
 
 /** How the canvas is sized and zoomed (tickets 27, 57, 197; ADR 0020): the measured area, fit zoom and the strip's
@@ -34,9 +37,9 @@ export function useCanvasFraming(deps: CanvasFramingDeps) {
 
   /** Expand the Frame's room, set once it is made below: the view fits into it while the Frame is expanded. */
   let expandedRoom: CanvasViewOptions['expanded'] = () => undefined
-  const { zoom, scroll, placed, zoomIn, zoomOut, setZoom, resetZoom, panBy, carryBy, scrollBy, centreOn, bringIntoView, putBack, visibleCentre, keptView, canvasOnScreen, isAtFit, orientation, twistPhase, turnCanvas, pinchStep, endTwist, fit, showView } = useCanvasView(deps.currentProject, viewport, { keepTwist: deps.keepTwist, covered: () => toolPillCover.value, opening: deps.opening, expanded: () => expandedRoom?.(), expandedFrame: () => frameExpand.expandedFrame.value, expandedWhole: () => !!frameExpand.tablet.value, fitted: (pitch) => frameExpand.fitted(pitch) })
+  const { zoom, scroll, placed, zoomIn, zoomOut, setZoom, resetZoom, panBy, carryBy, scrollBy, centreOn, bringIntoView, putBack, visibleCentre, keptView, canvasOnScreen, isAtFit, orientation, twistPhase, turnCanvas, pinchStep, endTwist, fit, showView } = useCanvasView(deps.currentProject, viewport, { keepTwist: deps.keepTwist, covered: () => toolPillCover.value, opening: deps.opening, expanded: () => expandedRoom?.(), expandedFrame: () => frameExpand.expandedFrame.value, expandedWhole: () => !!(frameExpand.tablet.value || frameExpand.phone.value), expandedMostPitch: () => (frameExpand.phone.value ? MARGIN_PX.expanded.phone.mostPitch : undefined), fitted: (pitch, at) => frameExpand.fitted(pitch, at) })
   /** Expand the Frame (ticket 1169): the Frame fitted to the whole drawing area, the Tool pill set aside. */
-  const frameExpand = useFrameExpand({ currentProject: deps.currentProject, viewport, zoom, scroll, isAtFit, orientation, compact: deps.compact ?? ref(false), touch: deps.touch, fit, showView })
+  const frameExpand = useFrameExpand({ currentProject: deps.currentProject, viewport, zoom, scroll, isAtFit, orientation, compact: deps.compact ?? ref(false), touch: deps.touch, phone: deps.phone, fit, showView })
   expandedRoom = () => (frameExpand.expanded.value ? frameExpand.room : undefined)
 
   /** The floating zoom cluster's own readout (ticket 57): derived from the same zoom the grid scales by, rather than

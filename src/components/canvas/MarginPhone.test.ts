@@ -1,0 +1,110 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
+import MarginPhone from './MarginPhone.vue'
+import { createProject } from '../../domain/createProject'
+import type { Project } from '../../domain/project'
+import { useCanvasBackground } from '../../theme/useCanvasBackground'
+import { frameIdIn } from '../../testUtils/frameId'
+import { withLayers } from '../../testUtils/layerFields'
+import { paintAt } from '../../testUtils/layers'
+
+beforeEach(() => {
+  localStorage.clear()
+  localStorage.setItem('openbeads:locale', 'en')
+  useCanvasBackground().margin.setTitleBlock(true)
+})
+
+const mounted: ReturnType<typeof mount>[] = []
+afterEach(() => {
+  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
+  document.body.innerHTML = ''
+})
+
+function framed(): Project {
+  const bare = withLayers(createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', size: { width: 10, height: 10, unit: 'beads' } }), { frame: { technique: 'loom', row: 0, column: 0, rows: 11, columns: 40, beads: {}, name: 'Sun band' } })
+  return paintAt(bare, [{ row: 0, column: 0 }], '#c83737')
+}
+
+function mountPhone(props: Partial<InstanceType<typeof MarginPhone>['$props']> = {}) {
+  const project = framed()
+  const wrapper = mount(MarginPhone, { props: { project, frame: frameIdIn(project), layout: { sideways: false, bar: 'sides' }, ...props }, attachTo: document.body })
+  mounted.push(wrapper)
+  return wrapper
+}
+const inPage = (testid: string) => document.querySelector<HTMLElement>(`[data-testid="${testid}"]`)
+const press = async (testid: string) => {
+  inPage(testid)!.click()
+  await nextTick()
+  await nextTick()
+}
+const corner = () => [...document.querySelectorAll('.margin-phone__buttons button')].map((button) => button.getAttribute('data-testid'))
+
+describe('the expanded Frame on a phone (MarginSheet card, Expanded on a phone; ticket 1290)', () => {
+  it('stands ··· over Undo and Redo in a column, and last in a row', async () => {
+    const wrapper = mountPhone()
+    expect(corner()).toEqual(['margin-frame-tools', 'margin-phone-undo', 'margin-phone-redo'])
+    await wrapper.setProps({ layout: { sideways: false, bar: 'row' } })
+    expect(corner()).toEqual(['margin-phone-undo', 'margin-phone-redo', 'margin-frame-tools'])
+  })
+
+  it('goes back to the Canvas and asks for Undo and Redo only where there is something to', async () => {
+    const wrapper = mountPhone({ canUndo: true, canRedo: false })
+    await press('margin-expand-frame')
+    await press('margin-phone-undo')
+    await press('margin-phone-redo')
+    expect(wrapper.emitted('toggle-expand')).toHaveLength(1)
+    expect(wrapper.emitted('undo')).toHaveLength(1)
+    expect(wrapper.emitted('redo')).toBeUndefined()
+  })
+
+  it('holds Row progress with its settings, Back a row, Reset progress, Show row marks and Row done', () => {
+    mountPhone()
+    for (const part of ['settings', 'previous', 'strip-reset', 'strip-marks', 'next']) expect(inPage(`margin-progress-${part}`), part).not.toBeNull()
+  })
+
+  it('keeps the facts, the six tools and Beads needed behind ···, and returns the focus to it on Close', async () => {
+    mountPhone()
+    expect(inPage('margin-phone-sheet')).toBeNull()
+    await press('margin-frame-tools')
+    const words = inPage('margin-phone-sheet')!.textContent
+    for (const word of ['Frame tools', 'Sun band', '40 × 11', 'Loom', 'TOHO Cube 1.5mm', 'Beads needed', 'Letters']) expect(words, word).toContain(word)
+    expect(document.querySelectorAll('.frame-popover__tile')).toHaveLength(6)
+    await press('margin-phone-sheet-close')
+    expect(inPage('margin-phone-sheet')).toBeNull()
+    expect(document.activeElement).toBe(inPage('margin-frame-tools'))
+  })
+
+  it('shuts the sheet on Escape and on a press outside', async () => {
+    mountPhone()
+    await press('margin-frame-tools')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await nextTick()
+    expect(inPage('margin-phone-sheet')).toBeNull()
+    await press('margin-frame-tools')
+    inPage('margin-phone-scrim')!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
+    await nextTick()
+    expect(inPage('margin-phone-sheet')).toBeNull()
+  })
+
+  it('opens the sheet where the Frame’s settings are asked for, and closes it before Reset progress asks', async () => {
+    const wrapper = mountPhone({ popoverAsked: true })
+    await nextTick()
+    expect(wrapper.emitted('popover-opened')).toHaveLength(1)
+    expect(inPage('margin-phone-sheet')).not.toBeNull()
+    await press('margin-frame-tools-remove')
+    expect(wrapper.emitted('remove')).toHaveLength(1)
+    expect(inPage('margin-phone-sheet')).toBeNull()
+  })
+
+  it('closes the sheet for a tool, as the ··· popover does, but stays for a Rotate with no question', async () => {
+    const wrapper = mountPhone()
+    await press('margin-frame-tools')
+    await press('margin-frame-tools-rotate')
+    expect(wrapper.emitted('rotate')).toHaveLength(1)
+    expect(inPage('margin-phone-sheet')).not.toBeNull()
+    await press('margin-frame-tools-export')
+    expect(wrapper.emitted('export')).toEqual([['margin-frame-tools']])
+    expect(inPage('margin-phone-sheet')).toBeNull()
+  })
+})

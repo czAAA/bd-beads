@@ -98,6 +98,10 @@ import { usePictureBarFlow } from '../project/usePictureBarFlow'
 /** The panel whose Select a frame armed the framing drag (ticket 0847): Export comes back once the Frame is set. */
 type FramingFrom = 'frame' | 'export'
 
+/** A touch device whose window is under 600px on its shorter side, either way up (MarginSheet card, Expanded on a
+ * phone; ticket 1290). */
+const PHONE_QUERY = '(pointer: coarse) and (max-width: 599.98px), (pointer: coarse) and (max-height: 599.98px)'
+
 /** The shell width from which the strip shows the Project's name, as its CSS asks (CanvasStrip card, ticket 0986). */
 const STRIP_NAME_FROM = 1024
 /** The rows and columns an arrow moves an area by (ticket 0808). */
@@ -237,6 +241,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       currentProject,
       keepTwist: (turned) => rotateCanvasFlow.onTwistTable(turned),
       compact: typeof window === 'undefined' ? undefined : useMediaQuery(UNDER_TABLET_QUERY),
+      phone: typeof window === 'undefined' ? undefined : useMediaQuery(PHONE_QUERY),
       touch,
       // The address's view, for the Project it names (What's inside's Open editor from here, ticket 0879); at the plain
       // address, the view the tab left its Project at, for a reload (ticket 1108).

@@ -4,9 +4,12 @@ import { firstFrameId, frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
 import { NO_INSETS, sameInsets, type Insets } from '../../domain/toolPill'
 import type { Size } from '../../rendering/cellSize'
-import { expandedSides, frameShapeAsSeen, tabletLayout, tabletSheet, type ExpandedContent } from '../../rendering/expandedSheet'
+import { expandedSides, frameShapeAsSeen, phoneLayout, tabletLayout, tabletSheet, type ExpandedContent } from '../../rendering/expandedSheet'
 import { expandedNumberPx, frameOutsetPx } from '../../rendering/rulerScale'
 import { frameNumberBands } from '../../rendering/rulers'
+import { MARGIN_PX } from '../../rendering/marginSizes'
+import { cellSizePx } from '../../rendering/cellSize'
+import { canvasWeave } from '../../domain/layerWeave'
 import type { ShownView } from './useCanvasView'
 
 /** What Expand the Frame works the view through (`useCanvasView`). */
@@ -22,6 +25,8 @@ export interface FrameExpandDeps {
   compact: Ref<boolean>
   /** Led by touch: a drawing area wide enough then takes a tablet's sheet (ticket 1277). */
   touch?: Ref<boolean>
+  /** A touch device whose window is a phone's (ticket 1290): the Frame takes a phone's sheet, either way up. */
+  phone?: Ref<boolean>
   fit: (options?: { glide?: boolean; afresh?: boolean }) => void
   showView: (view: ShownView & { atFit: boolean }) => void
 }
@@ -39,6 +44,8 @@ export function useFrameExpand(deps: FrameExpandDeps) {
   /** The bead pitch on screen of the last expanded fit, in px: the numbers' size follows it and stays while zooming
    * (ticket 1194). */
   const fitPitch = ref(0)
+  /** The zoom of the last expanded fit: a phone's view is zoomed in only past it, not merely moved (ticket 1290). */
+  const fitZoom = ref(0)
   let before: (ShownView & { atFit: boolean; orientation: number }) | undefined
 
   /** The Frame expanded, none while none is. */
@@ -49,12 +56,24 @@ export function useFrameExpand(deps: FrameExpandDeps) {
   })
   const expanded = computed(() => expandedFrame.value !== undefined)
 
+  /** How a phone's sheet lies (ticket 1290), none on another or unexpanded. */
+  const phone = computed(() => {
+    const project = deps.currentProject()
+    const frame = expandedFrame.value
+    if (!project || !frame || !deps.phone?.value) return undefined
+    const weave = canvasWeave(project)
+    const cell = cellSizePx(weave.technique, weave.cell)
+    const most = MARGIN_PX.expanded.phone.mostPitch / Math.max(cell.width, cell.height)
+    const zoomed = !deps.isAtFit.value && deps.zoom.value > fitZoom.value
+    return phoneLayout(frameShapeAsSeen(project, frame), deps.viewport.value, most, zoomed)
+  })
+
   /** How a tablet's sheet lies (ticket 1277), none on another or unexpanded: decided here once, for the fit, the sheet
    * and the pill. */
   const tablet = computed(() => {
     const project = deps.currentProject()
     const frame = expandedFrame.value
-    if (!project || !frame || !tabletSheet(deps.viewport.value.width, deps.touch?.value ?? false)) return undefined
+    if (!project || !frame || deps.phone?.value || !tabletSheet(deps.viewport.value.width, deps.touch?.value ?? false)) return undefined
     return tabletLayout(frameShapeAsSeen(project, frame), deps.viewport.value)
   })
 
@@ -66,7 +85,7 @@ export function useFrameExpand(deps: FrameExpandDeps) {
 
   /** What the expanded Frame lies in with its numbers at a size. */
   function contentAt(project: Project, fontPx: number): ExpandedContent {
-    return { compact: deps.compact.value, tablet: tablet.value, ...taken.value, fontPx, numbers: frameNumberBands(project, fontPx, expandedFrame.value ?? firstFrameId(project)) }
+    return { compact: !!phone.value || deps.compact.value, tablet: tablet.value, phone: phone.value, ...taken.value, fontPx, numbers: frameNumberBands(project, fontPx, expandedFrame.value ?? firstFrameId(project)) }
   }
 
   /** The room taken from each side of the drawing area, past the Frame's beads, at a zoom and the bead pitch it makes:
@@ -141,9 +160,10 @@ export function useFrameExpand(deps: FrameExpandDeps) {
   )
 
   /** The expanded fit worked out its bead pitch: the numbers grow to it. */
-  function fitted(pitch: number): void {
+  function fitted(pitch: number, zoom: number): void {
     fitPitch.value = pitch
+    fitZoom.value = zoom
   }
 
-  return { expanded, expandedFrame, tablet, content, room, toggle, collapse, measured, fitted }
+  return { expanded, expandedFrame, tablet, phone, content, room, toggle, collapse, measured, fitted }
 }

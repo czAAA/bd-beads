@@ -11,6 +11,7 @@ import ConvertImageWizard from '../import/ConvertImageWizard.vue'
 import HoldHairline from '../tools/HoldHairline.vue'
 import RadialToolbox from '../tools/RadialToolbox.vue'
 import ToolPill from '../tools/ToolPill.vue'
+import MarginPhone from './MarginPhone.vue'
 import MarginRails from './MarginRails.vue'
 import MarginSheet from './MarginSheet.vue'
 import EmptyCanvas from './EmptyCanvas.vue'
@@ -436,9 +437,15 @@ watch(frameExpanded, (expanded) => expanded || (expandedPillMove.value = undefin
 /** Where the pill stands as the Frame is expanded: its own edge (ticket 1259), or on a tablet the free axis of the
  * sheet as it lies (ticket 1277). */
 const expandedPillOwn = computed<PillPosition>(() => {
+  if (expandedContent.value?.phone) return 'bottom'
   const layout = expandedContent.value?.tablet
   return layout ? expandedPillPosition(toolPillPosition.value, layout === 'tall') : toolPillPosition.value
 })
+/** How a phone's expanded sheet lies (ticket 1290), none elsewhere: the Canvas strip is hidden meanwhile and the pill
+ * is held in the sheet's foot. */
+const expandedPhone = computed(() => expandedContent.value?.phone)
+/** What draws a Frame's sheet: its margin sheet, or expanded the rails or a phone's view. */
+const sheetPart = (id: unknown) => (expandedFrame.value !== id ? MarginSheet : expandedPhone.value ? MarginPhone : MarginRails)
 /** Where the pill stands: its own edge, or the expanded sheet's until moved there. */
 const shownPillPosition = computed<PillPosition>({
   get: () => expandedPillMove.value ?? expandedPillOwn.value,
@@ -458,7 +465,7 @@ const pillInsetStyle = computed(() => insetStyle(expandedContent.value?.round))
 const pillFlank = computed(() => {
   const content = expandedContent.value
   const box = frameAnchor.value?.box
-  if (!content || !box) return undefined
+  if (!content || content.phone || !box) return undefined
   const { left, right } = expandedSides(content)
   const end = drawingSize.width.value - content.round.right
   return { left: Math.max(0, box.left - left - content.round.left), right: Math.max(0, end - (box.left + box.width + right)) }
@@ -521,7 +528,8 @@ const drawingStyle = computed(() => {
   <div class="app-shell__canvas-column">
     <div
       class="app-shell__canvas"
-      :class="{ 'app-shell__canvas--pan': spaceHeld, 'app-shell__canvas--panning': spacePanning }"
+      :style="expandedPhone && { '--phone-foot': `${expandedContent!.chrome.bottom}px` }"
+      :class="[{ 'app-shell__canvas--pan': spaceHeld, 'app-shell__canvas--panning': spacePanning }, expandedPhone && `app-shell__canvas--phone-${expandedPhone.bar}`]"
       data-testid="app-canvas"
     >
       <!--
@@ -529,6 +537,7 @@ const drawingStyle = computed(() => {
         Redo, zoom, Fit). The strip never scrolls, zooms or rotates with the Project below it.
       -->
       <CanvasStrip
+        v-show="!expandedPhone"
         class="app-shell__canvas-strip"
         :page="page"
         :demo="demo"
@@ -757,7 +766,8 @@ const drawingStyle = computed(() => {
             :paste-armed="pasteProjectionActive"
             :color-hex="colorHex"
             :color-name="colorLabel"
-            :recents-in-pill="recentsInPill"
+            :recents-in-pill="expandedPhone ? [] : recentsInPill"
+            :pinned="expandedPhone && (expandedPhone.sideways ? 'start' : 'center')"
             :selected-color-id="selectedColorId"
             :custom-color="customColor"
             :off-body="openElsewhere ? t.storage.toolsOff : undefined"
@@ -895,7 +905,7 @@ const drawingStyle = computed(() => {
             1176), following the Frame. -->
           <!-- Expanded, that Frame's sheet is the rails round its rows (ticket 1260), over every other Frame. -->
           <component
-            :is="expandedFrame === id ? MarginRails : MarginSheet"
+            :is="sheetPart(id)"
             v-for="(anchor, id) in shownSheets"
             :key="id"
             :project="activeProject"
@@ -914,6 +924,12 @@ const drawingStyle = computed(() => {
             :pill-edge="expandedFrame === id ? shownPillPosition : undefined"
             :tablet="expandedFrame === id ? expandedContent?.tablet : undefined"
             :popover-asked="framePopoverAsked === id"
+            :layout="expandedFrame === id ? expandedPhone : undefined"
+            :pill-width="expandedFrame === id && expandedPhone ? pillPlaced?.width : undefined"
+            :can-undo="expandedFrame === id && expandedPhone ? canUndo : undefined"
+            :can-redo="expandedFrame === id && expandedPhone ? canRedo : undefined"
+            @undo="onUndo"
+            @redo="onRedo"
             @step="(edge, step) => onStepFrameEdge(edge, step, id)"
             @resize="(columns, rows) => onResizeFrame(columns, rows, id)"
             @set-settings="onSetFrameSettings($event, id)"
@@ -993,6 +1009,27 @@ const drawingStyle = computed(() => {
 
 .app-shell__canvas-strip {
   grid-row: 1;
+}
+
+/* An expanded Frame on a phone has no strip (ticket 1290): the toasts start under its corner buttons and the save ring
+ * stands under them. */
+.app-shell__canvas--phone-row {
+  --strip-height: var(--margin-phone-gutter);
+}
+
+.app-shell__canvas--phone-sides {
+  --strip-height: calc(3 * var(--margin-phone-gutter));
+}
+
+.app-shell__canvas--phone-row :deep(.save-ring),
+.app-shell__canvas--phone-sides :deep(.save-ring) {
+  top: calc(var(--strip-height) + var(--save-ring-inset-top));
+}
+
+/* The toasts end over its foot, so none covers the Tool pill or Row progress. */
+.app-shell__canvas--phone-row :deep(.toast-region),
+.app-shell__canvas--phone-sides :deep(.toast-region) {
+  bottom: calc(var(--phone-foot) + var(--bar-bottom-inset, 0px) + var(--space-8));
 }
 
 /* The main landmark draws no box: its parts are the canvas box's grid items and positioned against it. */

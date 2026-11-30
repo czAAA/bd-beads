@@ -60,6 +60,12 @@ const MIRROR: Record<string, { token: string } | { css: string } | { none: strin
   'expanded.tablet.progress': { none: 'about what Row progress takes, which the layout is chosen by' },
   'expanded.tablet.pillGap': { token: 'space-8' },
   'expanded.tablet.pillEdge': { token: 'space-4' },
+  'expanded.phone.gutter': { css: '--margin-phone-gutter' },
+  'expanded.phone.foot.upright': { none: 'about what the foot takes, which the corner buttons’ layout is chosen by' },
+  'expanded.phone.foot.sideways': { none: 'about what the foot takes, which the corner buttons’ layout is chosen by' },
+  'expanded.phone.numbers.left': { none: 'about what the row numbers take, which the layout is chosen by' },
+  'expanded.phone.numbers.top': { none: 'about what the column numbers take, which the layout is chosen by' },
+  'expanded.phone.mostPitch': { none: 'the view’s fit zooms by it; CSS never reads it' },
 }
 
 /** Every number in a nested record, by its dotted path. */

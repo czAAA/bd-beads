@@ -252,6 +252,16 @@ describe('ToolPill (ticket 439)', () => {
     expect(wrapper.emitted('update:position')).toEqual([['top']])
   })
 
+  it('is not moved while pinned in a phone’s expanded foot (ticket 1290)', async () => {
+    const wrapper = mount(ToolPill, { props: { ...base, pinned: 'center' as const } })
+    const grip = wrapper.get('[data-testid="tool-pill-grip"]')
+    expect(grip.attributes('aria-disabled')).toBe('true')
+    await grip.trigger('keydown', { key: 'ArrowUp' })
+    await grip.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(wrapper.emitted('update:position')).toBeUndefined()
+    expect(wrapper.find('[data-testid="tool-pill-zones"]').exists()).toBe(false)
+  })
+
   it('has one Tab stop among its tools: the active one', () => {
     const wrapper = mount(ToolPill, { props: { ...base, activeTool: 'hand' } })
     const stops = wrapper.findAll('.tool-pill__stop').filter((button) => button.attributes('tabindex') === '0')

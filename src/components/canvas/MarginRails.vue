@@ -22,6 +22,7 @@ import MarginRailTools from './MarginRailTools.vue'
 import MarginTabletFacts from './MarginTabletFacts.vue'
 import MarginTabletTools from './MarginTabletTools.vue'
 import { handBackExpandFocus } from './expandFocus'
+import { insetsOf } from './insetsOf'
 import { useFrameTools } from './frameTools'
 
 // The expanded Frame's sheet (MarginSheet card; tickets 1260, 1277): facts and Beads needed in the left rail and tools
@@ -111,11 +112,6 @@ const windowSize = useElementSize(windowEl)
 const footSize = useElementSize(footEl)
 
 const layout = computed<ExpandedLayout>(() => props.tablet ?? expandedLayout(frameShapeAsSeen(props.project, props.frame), { width: rootSize.width.value, height: rootSize.height.value }))
-
-/** What lies between each side of the sheet and a part of it. */
-function insetsOf(root: HTMLElement, { offsetLeft: left, offsetTop: top, offsetWidth, offsetHeight }: HTMLElement): Insets {
-  return { left, top, right: Math.max(0, root.clientWidth - left - offsetWidth), bottom: Math.max(0, root.clientHeight - top - offsetHeight) }
-}
 
 watch(
   // The pill's side too: moved across, the rows' window keeps its size and only its place changes.
@@ -226,7 +222,7 @@ onBeforeUnmount(() => {
       />
     </div>
     <div v-if="tablet === 'wide'" class="margin-rails__beads">
-      <MarginBeadsNeeded :project="project" :frame="frame" band @set-letters="emit('set-letters', $event)" />
+      <MarginBeadsNeeded :project="project" :frame="frame" place="band" @set-letters="emit('set-letters', $event)" />
     </div>
     <div ref="footEl" class="margin-rails__progress">
       <MarginFoot

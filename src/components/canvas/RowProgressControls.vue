@@ -35,7 +35,10 @@ const props = withDefaults(defineProps<{
   rowPress?: RowPress
   /** The counter's short "5/30" in place of "Row 5 of 30" (ticket 1176): the first it gives up. */
   shortCount?: boolean
-}>(), { rowHighlight: true, form: 'strip', drop: 0, shortCount: false, compact: undefined })
+  /** A phone's expanded sheet (ticket 1290): 44px controls, Back a row as its arrow, and upright the track as a groove
+   * along the strip's top edge. */
+  phone?: 'upright' | 'sideways'
+}>(), { rowHighlight: true, form: 'strip', drop: 0, shortCount: false, compact: undefined, phone: undefined })
 
 const emit = defineEmits<{
   'move-row': [delta: number]
@@ -113,7 +116,7 @@ const woven = computed(() => props.form === 'woven')
 const items = computed(() => {
   const gone: Partial<Record<Item, boolean>> = {
     settings: woven.value,
-    track: props.drop >= 1,
+    track: props.drop >= 1 && props.phone !== 'upright',
     reset: woven.value || props.drop >= 4,
     marks: woven.value || props.drop >= 4,
   }
@@ -121,12 +124,12 @@ const items = computed(() => {
   const left = ITEMS.filter((item) => !gone[item] && (woven.value || item !== 'divider'))
   return left.filter((item, index) => item !== 'divider' || left[index + 1] !== 'divider')
 })
-const arrowBack = computed(() => !!props.compact || props.drop >= 2)
+const arrowBack = computed(() => !!props.compact || !!props.phone || props.drop >= 2)
 const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
 </script>
 
 <template>
-  <div class="row-progress" :class="[`row-progress--${form}`, compact && `row-progress--compact row-progress--compact-${compact}`, { 'row-progress--short': shortCount }]" :data-testid="`${testid}-strip`">
+  <div class="row-progress" :class="[`row-progress--${form}`, phone && 'row-progress--phone', compact && `row-progress--compact row-progress--compact-${compact}`, { 'row-progress--short': shortCount }]" :data-testid="`${testid}-strip`">
   <template v-for="(item, index) in items" :key="`${item}-${index}`">
     <!-- The strip's one settings button (ticket 1251): its list holds the ways, Show row marks and Reset progress. -->
     <IconButton
@@ -186,7 +189,8 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
     </p>
     <ProgressTrack
       v-else-if="item === 'track'"
-      class="row-progress__track row-progress__track--margin row-progress__track--strip"
+      class="row-progress__track row-progress__track--margin"
+      :class="phone === 'upright' ? 'row-progress__track--edge' : 'row-progress__track--strip'"
       :share="finishedShare"
       :flares="flares"
       compact
@@ -345,6 +349,45 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
 }
 
 .row-progress__track--strip :deep(.progress-track__groove) {
+  box-sizing: border-box;
+  background: var(--canvas-bg-1);
+  border: 1px solid var(--switch-off);
+}
+
+/* A phone's expanded sheet (ticket 1290): every button a 44px box, its face drawn inside it. */
+.row-progress--phone {
+  position: relative;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: var(--margin-phone-gutter);
+}
+
+.row-progress--phone .row-progress__count {
+  padding-inline: var(--space-2);
+}
+
+.row-progress--phone :deep(.icon-btn) {
+  width: var(--margin-phone-gutter);
+  height: var(--margin-phone-gutter);
+}
+
+/* Show row marks on keeps its 28px ink circle in the middle of that box. */
+.row-progress--phone :deep(.row-progress__marks.icon-btn--selected) {
+  background-clip: padding-box;
+  border: var(--space-8) solid transparent;
+  border-radius: var(--radius-full);
+}
+
+/* Upright the whole groove runs along the strip's top edge, inset 12px. */
+.row-progress__track.row-progress__track--edge {
+  width: auto;
+  --track-height: var(--margin-phone-track);
+  position: absolute;
+  inset-inline: var(--space-12);
+  top: calc(-1 * var(--space-2));
+}
+
+.row-progress__track--edge :deep(.progress-track__groove) {
   box-sizing: border-box;
   background: var(--canvas-bg-1);
   border: 1px solid var(--switch-off);

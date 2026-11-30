@@ -15,6 +15,8 @@ export function useToolPillDrag(
     onDrop: (position: PillPosition) => void
     /** The box the drop zones stand round, on screen, where it is not the layer's whole box. */
     area?: (layer: DOMRect) => PillRect
+    /** Whether the pill is held where it is (a phone's expanded Frame, ticket 1290). */
+    fixed?: () => boolean
   },
 ) {
   const dragging = ref(false)
@@ -26,7 +28,7 @@ export function useToolPillDrag(
   /** Whether a mouse or pen hovers the grip: the drop zones show then too, before a drag (ticket 1145); a finger's tap
    * doesn't count, so it doesn't flash them. */
   const gripHovered = ref(false)
-  const showsZones = computed(() => dragging.value || gripHovered.value)
+  const showsZones = computed(() => dragging.value || (gripHovered.value && !deps.fixed?.()))
 
   function onGripPointerEnter(event: PointerEvent) {
     if (event.pointerType !== 'touch') gripHovered.value = true
@@ -39,7 +41,7 @@ export function useToolPillDrag(
   let pressed: { id: number; x: number; y: number; grabX: number; grabY: number } | undefined
 
   function onPointerDown(event: PointerEvent) {
-    if (event.button !== 0 || !pill.value) return
+    if (event.button !== 0 || !pill.value || deps.fixed?.()) return
     const coarse = event.pointerType === 'touch' || event.pointerType === 'pen'
     if (coarse && !grip.value?.contains(event.target as Node | null)) return
     const box = pill.value.getBoundingClientRect()
