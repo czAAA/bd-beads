@@ -9,7 +9,7 @@ import { tokenPx } from '../testUtils/tokenPx'
 import HomePage from './HomePage.vue'
 
 // Only the cup and Buy me a coffee take a click in the band's story (ticket 0813); the title, the text and the band's
-// space don't. View the source stands beside Open source (ticket 0948), on a phone in its row.
+// space don't. View the source stands after Open source's icon (ticket 1295), on a phone in its row.
 const middle = (element: Element) => {
   const box = element.getBoundingClientRect()
   return [box.left + box.width / 2, box.top + box.height / 2] as const
@@ -198,13 +198,14 @@ describe('The promises, every name in view (ticket 0948)', () => {
         const boxes = items.map((item) => item.getBoundingClientRect())
         for (const [i, item] of items.entries()) {
           const id = item.getAttribute('data-testid')
-          const name = item.querySelector('.coffee-promise__name')!
-          expect(name.getBoundingClientRect().width, `${id}'s name shown`).toBeGreaterThan(0)
+          // A promise shows its name; the two that act show their icon and control (ticket 1295).
+          const shown = item.querySelector('.coffee-promise__name, .app-button')!
+          expect(shown.getBoundingClientRect().width, `${id} shown`).toBeGreaterThan(0)
           expect(boxes[i]!.left >= band.left && boxes[i]!.right <= band.right, `${id} within the band`).toBe(true)
           for (const [j, other] of boxes.entries()) if (j > i) expect(overlap(boxes[i]!, other), `${id} clear of ${items[j]!.getAttribute('data-testid')}`).toBe(false)
         }
-        for (const action of root.querySelectorAll('.coffee-promise__action')) {
-          action.scrollIntoView({ block: 'nearest' })
+        for (const action of root.querySelectorAll('[data-testid="homepage-coffee-acts"] .app-button')) {
+          action.scrollIntoView({ block: 'center' })
           expect(linkAt(middle(action)), `${action.textContent} takes its click`).toBe(action)
         }
         expect(section.scrollWidth, 'no sideways scroll').toBeLessThanOrEqual(section.clientWidth)
@@ -216,7 +217,7 @@ describe('The promises, every name in view (ticket 0948)', () => {
 })
 
 // On a phone, Open source's and Say hello's actions keep to their rows (ticket 0880), on the narrowest under the whole
-// row: "Ver el código fuente" is wider than the words beside the icon tile at 320.
+// row: a long label is wider than the words beside the icon tile at 320.
 describe("A phone's actions", () => {
   for (const locale of FIT_LOCALES) {
     for (const width of [390, 320]) {

@@ -21,18 +21,18 @@ describe('The promises under the band (tickets 0880, 0948)', () => {
     expect(wrapper.get('[data-testid="homepage-coffee-promises"]').find('button, a, [tabindex]').exists()).toBe(false)
   })
 
-  it('then Open source and Say hello by name, each with its control in view', () => {
-    const wrapper = promises()
-    const acts = wrapper.get('[data-testid="homepage-coffee-acts"]').findAll('li')
-    expect(acts.map((act) => act.get('.coffee-promise__name').text())).toEqual([en.homepage.openSource.name, en.homepage.sayHello.name])
-    expect(acts[0].text()).toContain(`${en.homepage.openSource.name}. ${en.homepage.openSource.text}`)
-    expect(acts[1].text()).toContain(`${en.homepage.sayHello.name}. A bug, an idea`)
+  it('then Open source and Say hello, no name, the line for screen readers and in the Tooltip', () => {
+    const acts = promises().get('[data-testid="homepage-coffee-acts"]').findAll('li')
+    expect(acts).toHaveLength(2)
+    expect(acts[1].find('.coffee-promise__name').exists()).toBe(false)
+    expect(acts[0].get('[role="tooltip"]').text()).toBe(en.homepage.openSource.text)
+    expect(acts[1].get('.coffee-promise__said').text()).toContain('A bug, an idea')
   })
 
   it('link to the source from Open source, in a new tab', () => {
     const link = promises().get('[data-testid="homepage-coffee-act-openSource"] [data-testid="homepage-coffee-source"]')
     expect(link.element.tagName).toBe('A')
-    expect(link.text()).toBe('View the source')
+    expect(link.text()).toBe('Open source code')
     expect(link.attributes('href')).toBe('https://github.com/czAAA/bd-beads')
     expect(link.attributes('target')).toBe('_blank')
   })

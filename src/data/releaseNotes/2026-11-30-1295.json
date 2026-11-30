@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-30",
+  "kind": "changed",
+  "line": {
+    "en": "On the Homepage, Open source code and Send feedback stand right after their icons, with a tip on each",
+    "ru": "На главной «Открытый исходный код» и «Отправить отзыв» стоят сразу за значками, у каждой кнопки есть подсказка",
+    "be": "На галоўнай «Адкрыты зыходны код» і «Адправіць водгук» стаяць адразу за значкамі, у кожнай кнопкі ёсць падказка",
+    "uk": "На головній «Відкритий вихідний код» і «Надіслати відгук» стоять одразу за значками, кожна кнопка має підказку",
+    "pl": "Na stronie głównej „Otwarty kod źródłowy” i „Wyślij opinię” stoją tuż za ikonami, każdy przycisk ma podpowiedź",
+    "es": "En la página de inicio, «Código fuente abierto» y «Enviar comentarios» van justo tras sus iconos, cada uno con su ayuda",
+    "zh": "首页上的“开放源代码”和“发送反馈”按钮紧跟在图标后面，并各带提示"
+  }
+}
