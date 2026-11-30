@@ -199,8 +199,8 @@ defineExpose({ freeWindow, freeTile })
   color: var(--muted);
 }
 
-/* On a phone the tiles scroll sideways, one and a bit in view; from 860 the three side by side (narrower, the longest names don't fit). The top padding is the
- * room for "you are here". */
+/* Under 860 the tiles scroll sideways, one and a bit in view; from there the three side by side, where the longest
+ * names fit. The top padding is the room for "you are here". */
 .plans__grid {
   display: grid;
   grid-auto-columns: 84%;

@@ -2,12 +2,12 @@
   "date": "2026-12-01",
   "kind": "fixed",
   "line": {
-    "en": "On tablets, long plan names on the Homepage no longer spill out of their tiles",
-    "es": "En las tabletas, los nombres largos de los planes ya no se salen de sus recuadros en la página de inicio",
-    "pl": "Na tabletach długie nazwy planów na stronie głównej nie wystają już poza kafelki",
-    "uk": "На планшетах довгі назви планів на головній сторінці більше не виходять за межі плиток",
-    "ru": "На планшетах длинные названия планов на главной странице больше не выходят за края плиток",
-    "be": "На планшэтах доўгія назвы планаў на галоўнай старонцы больш не выходзяць за краі плітак",
-    "zh": "在平板电脑上，首页的长套餐名称不再超出卡片"
+    "en": "On upright tablets, long plan names on the Homepage no longer spill out of their tiles",
+    "es": "En las tabletas en vertical, los nombres largos de los planes ya no se salen de sus recuadros en la página de inicio",
+    "pl": "Na tabletach trzymanych pionowo długie nazwy planów na stronie głównej nie wystają już poza kafelki",
+    "uk": "На планшетах у вертикальному положенні довгі назви планів на головній сторінці більше не виходять за межі плиток",
+    "ru": "На планшетах в вертикальном положении длинные названия планов на главной странице больше не выходят за края плиток",
+    "be": "На планшэтах у вертыкальным становішчы доўгія назвы планаў на галоўнай старонцы больш не выходзяць за краі плітак",
+    "zh": "在竖屏平板电脑上，首页的长套餐名称不再超出卡片"
   }
 }
