@@ -220,7 +220,7 @@ describe('The promises, every name in view (ticket 0948)', () => {
 // row: a long label is wider than the words beside the icon tile.
 describe("A phone's actions", () => {
   for (const locale of FIT_LOCALES) {
-    for (const width of [390, 375, 360, 320]) {
+    for (const width of [390, 357, 341, 320]) {
       it(`keep to their rows, ${locale} at ${width}px`, async () => {
         const root = await coffeeAt(width, locale)
         const actions = [...root.querySelectorAll('[data-testid="homepage-promises"] .grouped-list__action > *')]
