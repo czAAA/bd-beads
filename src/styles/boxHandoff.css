@@ -33,7 +33,6 @@
   height: var(--handoff-height);
   overflow: hidden;
   background: var(--box);
-  border-radius: var(--canvas-box-radius);
   view-transition-name: canvas-box;
   /* The strip sizes itself by the box, as on the Homepage (ticket 0822). */
   container: shell / inline-size;
