@@ -5,6 +5,7 @@ import { createProject } from '../../domain/createProject'
 import { turnCanvasTo } from '../../domain/rotate'
 import { moveToRow } from '../../domain/rowProgress'
 import { MAX_ZOOM } from '../../domain/grid'
+import { MARGIN_PX } from '../../rendering/marginSizes'
 import { coversOf } from '../../domain/sheets'
 import type { FrameRef } from '../../domain/grid'
 import { canvasOf } from '../../domain/layerRecord'
@@ -22,18 +23,18 @@ const framed = (columns: number, rows: number): Project =>
 
 /** The view and Expand the Frame made together, as `useCanvasFraming` makes them, in a 1000 × 600 drawing area with a
  * Tool pill along its left. */
-function setup(project: Project, touch = false) {
+function setup(project: Project, touch = false, phone = false) {
   const current = ref<Project | undefined>(project)
   const viewport = ref({ width: 1000, height: 600 })
   const compact = ref(false)
   let room: CanvasViewOptions['expanded'] = () => undefined
-  let fitted = (_pitch: number) => {}
+  let fitted = (_pitch: number, _zoom: number) => {}
   let made: ReturnType<typeof useFrameExpand> | undefined
   const covered = () => ({ top: 0, right: 0, bottom: 0, left: 120 })
   const scope = effectScope()
   const { view, expand } = scope.run(() => {
-    const view = useCanvasView(() => current.value, viewport, { covered, expanded: () => room?.(), expandedFrame: () => made?.expandedFrame.value, expandedWhole: () => !!made?.tablet.value, fitted: (pitch) => fitted(pitch) })
-    const expand = useFrameExpand({ currentProject: () => current.value, viewport, zoom: view.zoom, scroll: view.scroll, isAtFit: view.isAtFit, orientation: view.orientation, compact, touch: ref(touch), fit: view.fit, showView: view.showView })
+    const view = useCanvasView(() => current.value, viewport, { covered, expanded: () => room?.(), expandedFrame: () => made?.expandedFrame.value, expandedWhole: () => !!(made?.tablet.value || made?.phone.value), expandedMostPitch: () => (made?.phone.value ? MARGIN_PX.expanded.phone.mostPitch : undefined), fitted: (pitch, at) => fitted(pitch, at) })
+    const expand = useFrameExpand({ currentProject: () => current.value, viewport, zoom: view.zoom, scroll: view.scroll, isAtFit: view.isAtFit, orientation: view.orientation, compact, touch: ref(touch), phone: ref(phone), fit: view.fit, showView: view.showView })
     made = expand
     room = () => (expand.expanded.value ? expand.room : undefined)
     fitted = expand.fitted
@@ -404,6 +405,51 @@ describe('each Frame is expanded on its own (ticket 1220)', () => {
     await nextTick()
     expect(expand.expanded.value).toBe(false)
     expect(view.zoom.value).toBe(was)
+    stop()
+  })
+})
+
+describe('useFrameExpand on a phone (ticket 1290)', () => {
+  it('takes a phone’s sheet either way up, never a tablet’s, and lays itself out again as the phone turns', async () => {
+    const project = framed(24, 70)
+    const { viewport, expand, stop } = setup(project, true, true)
+    viewport.value = { width: 844, height: 390 }
+    await nextTick()
+    expand.toggle(frameIdIn(project))
+    expect(expand.tablet.value).toBeUndefined()
+    expect(expand.content.value?.phone).toEqual({ sideways: true, bar: 'sides' })
+    viewport.value = { width: 390, height: 844 }
+    await nextTick()
+    expect(expand.content.value?.phone?.sideways).toBe(false)
+    stop()
+  })
+
+  it('counts as zoomed only past the fit, not when the view is merely carried', () => {
+    const project = framed(24, 70)
+    const { viewport, view, expand, stop } = setup(project, true, true)
+    viewport.value = { width: 390, height: 844 }
+    expand.toggle(frameIdIn(project))
+    view.carryBy(0, 20)
+    expect(expand.content.value?.phone?.bar).toBe('sides')
+    view.setZoom(view.zoom.value * 2)
+    expect(expand.content.value?.phone?.bar).toBe('row')
+    stop()
+  })
+
+  it('fits a small Frame at no more than 26px a bead', () => {
+    const project = framed(3, 3)
+    const { view, expand, stop } = setup(project, true, true)
+    expand.toggle(frameIdIn(project))
+    expect(pitchOf(view.zoom.value)).toBeCloseTo(MARGIN_PX.expanded.phone.mostPitch, 0)
+    stop()
+  })
+
+  it('shows a very long Frame whole, past the usual zoom floor', () => {
+    const project = framed(120, 300)
+    const { viewport, view, expand, stop } = setup(project, true, true)
+    viewport.value = { width: 844, height: 390 }
+    expand.toggle(frameIdIn(project))
+    expect(pitchOf(view.zoom.value) * 300).toBeLessThanOrEqual(390)
     stop()
   })
 })

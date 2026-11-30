@@ -56,5 +56,5 @@ export const MARGIN_PX = {
   /** Expand the Frame (MarginSheet card, tickets 1169, 1260): the room round its line where no numbers stand
    * (`inset`, smaller under bp-tablet), the room between the numbers and the line (`numbers`), and the bead pitch its
    * rows are woven at, smaller in a drawing area up to `narrowAt` wide. */
-  expanded: { inset: { full: 6, compact: 4 }, numbers: 3, pitch: { wide: 28, narrow: 26 }, narrowAt: 1500, tablet: { rails: 266, progress: 60, pillGap: 8, pillEdge: 4 } },
+  expanded: { inset: { full: 6, compact: 4 }, numbers: 3, pitch: { wide: 28, narrow: 26 }, narrowAt: 1500, tablet: { rails: 266, progress: 60, pillGap: 8, pillEdge: 4 }, phone: { gutter: 44, foot: { upright: 108, sideways: 64 }, numbers: { left: 22, top: 14 }, mostPitch: 26 } },
 } as const

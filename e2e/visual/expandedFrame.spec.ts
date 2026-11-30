@@ -122,3 +122,49 @@ test('the focus goes with Expand the Frame to Back to the Canvas and back', asyn
     await expect(expand).toBeFocused()
   }
 })
+
+// A phone's expanded view (MarginSheet card, Expanded on a phone; ticket 1290): the whole Frame between the corner
+// buttons and the foot, the full Tool pill and Row progress under or beside it, and the sheet behind ···.
+const PHONES = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } } as const
+const PHONE_SHAPES = { mid: { columns: 24, rows: 70 }, wide: { columns: 120, rows: 14 } } as const
+
+for (const [way, viewport] of Object.entries(PHONES)) {
+  test.describe(`on a phone ${way}`, () => {
+    test.use({ viewport, hasTouch: true, deviceScaleFactor: 2, colorScheme: 'dark' })
+
+    for (const [name, shape] of Object.entries(PHONE_SHAPES)) {
+      test(`the ${name} expanded Frame has the phone to itself`, async ({ page }) => {
+        await openApp(page, [fixtureProject({ technique: 'loom', ...shape, rowProgress: { currentRow: 3 } })])
+        // A long Frame's sheet is bare at its fit, its button under the Canvas strip: pressed by script.
+        await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().dispatchEvent('click')
+        const sheet = page.getByTestId('margin-phone')
+        await expect(sheet).toHaveClass(new RegExp(`margin-phone--${way}`))
+        await expect(page.getByTestId('canvas-strip')).toBeHidden()
+        await page.getByTestId('margin-expand-frame').blur()
+        await settle(page)
+        // Nothing of the foot or the corners is off screen or over the rows' window.
+        const rows = (await page.getByTestId('margin-rails-window').boundingBox())!
+        for (const id of ['margin-expand-frame', 'margin-frame-tools', 'margin-phone-undo', 'margin-phone-redo', 'tool-pill', 'margin-progress-settings', 'margin-progress-previous', 'margin-progress-strip-reset', 'margin-progress-strip-marks', 'margin-progress-next']) {
+          const box = (await page.getByTestId(id).boundingBox())!
+          expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height, `${id} on screen`).toBe(true)
+          const over = box.x < rows.x + rows.width - 1 && box.x + box.width > rows.x + 1 && box.y < rows.y + rows.height - 1 && box.y + box.height > rows.y + 1
+          expect(over, `${id} off the rows`).toBe(false)
+        }
+        await expect(page).toHaveScreenshot(`expanded-phone-${way}-${name}.png`, { maxDiffPixelRatio: 0.002 })
+        if (name === 'mid') {
+          const more = page.getByTestId('margin-frame-tools')
+          await more.tap()
+          await expect(page.getByTestId('margin-phone-sheet')).toBeVisible()
+          await settle(page)
+          await expect(page).toHaveScreenshot(`expanded-phone-${way}-tools.png`, { maxDiffPixelRatio: 0.002 })
+          await page.keyboard.press('Escape')
+          await expect(page.getByTestId('margin-phone-sheet')).toHaveCount(0)
+          await expect(more).toBeFocused()
+          await page.keyboard.press('Escape')
+          await expect(sheet).toHaveCount(0)
+          await expect(page.getByTestId('canvas-strip')).toBeVisible()
+        }
+      })
+    }
+  })
+}

@@ -158,6 +158,7 @@ A card removed since v19, which the claude.ai copy still has: **PrintSpecificati
 - Repo, 2026-11-21, ticket 1176: the margin sheet's Row progress leaves the top band for a strip under the title block, across the sheet (`--margin-strip`, 26px), its track filling what the strip leaves; in the full form the title block is one row with its pencils on it, and the full form starts at a 72px band (68px before). Expand the Frame only enlarges the Frame: the Tool pill stays, drawing works as unexpanded, and the Progress bar steps aside, the strip's Row done filled meanwhile (MarginSheet, ProgressBar, ToolPill).
 - Repo, 2026-11-24, ticket 1232: the Cover page says where it was made: "Made with openbeads.com", a one-line tag and a 13 mm QR code to `https://openbeads.com` in its footer, on the Cover page only (canvas "PDF cover page: where the openbeads.com URL goes", option F), approved and not yet in the app (ticket 1233). Cards: PrintCover, PngExport; `printed-output.md`; `copy/print.md`.
 - Repo, 2026-11-28, ticket 1260: Expand the Frame lays its sheet out in two rails round the rows, Row progress across the bottom, the rows scrolling inside (MarginSheet, ToolPill, ExportPanel; `--margin-rail`, `--margin-rail-compact`). No color, icon or wording changes.
+- Repo, 2026-11-30, ticket 1290: Expanded on a phone is in the app, so the MarginSheet, CanvasStrip and ToolPill cards and `responsive.md` lose their "not yet in the app" notes. One new value, `--margin-phone-clear`, in `bundle.css` and `design-values.css`. No colour or icon changes.
 
 ---
 

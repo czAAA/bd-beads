@@ -53,9 +53,12 @@ const props = withDefaults(defineProps<{
   popoverOpen: boolean
   selectedColorId?: string
   customColor?: string
+  /** A phone's expanded Frame (ticket 1290): the pill fills its place, centred upright or at its start sideways, and
+   * is not moved. */
+  pinned?: 'center' | 'start'
   /** Why every tile is off, while the Canvas is read-only (open in another tab, ticket 0937); none while it draws. */
   offBody?: string
-}>(), { mirrorOn: false, mirrorMarking: false })
+}>(), { mirrorOn: false, mirrorMarking: false, pinned: undefined })
 
 const emit = defineEmits<{
   'select-tool': [tool: Tool]
@@ -135,6 +138,7 @@ function placesBox(layer: DOMRect): PillRect {
 
 const drag = useToolPillDrag(pillEl, layerEl, gripEl, {
   area: placesBox,
+  fixed: () => !!props.pinned,
   onStart: () => emit('update:popoverOpen', false),
   onDrop: (position) => emit('update:position', position),
 })
@@ -151,7 +155,7 @@ function tapped(event: MouseEvent, tile: PillTile) {
 /** The grip's arrow keys send the pill to that edge. */
 function onGripKeydown(event: KeyboardEvent) {
   const next = pillPositionForKey(event.key)
-  if (!next) return
+  if (!next || props.pinned) return
   event.preventDefault()
   event.stopPropagation()
   emit('update:position', next)
@@ -247,7 +251,7 @@ watch(
     <div
       ref="pillEl"
       class="tool-pill"
-      :class="[`tool-pill--${position}`, { 'tool-pill--vertical': vertical, 'tool-pill--lifted': drag.dragging.value }]"
+      :class="[`tool-pill--${position}`, pinned && `tool-pill--pinned-${pinned}`, { 'tool-pill--vertical': vertical, 'tool-pill--lifted': drag.dragging.value }]"
       :style="pillStyle"
       role="toolbar"
       :aria-label="t.a11y.toolsLandmark"
@@ -263,6 +267,7 @@ watch(
         type="button"
         class="ui-control tool-pill__grip"
         :aria-label="t.toolPill.move"
+        :aria-disabled="pinned ? true : undefined"
         tabindex="-1"
         data-testid="tool-pill-grip"
         @keydown="onGripKeydown"
@@ -503,6 +508,25 @@ watch(
 
 .tool-pill--right {
   right: calc(var(--pill-off-right) + var(--pill-gap));
+}
+
+/* In a phone's expanded foot (ticket 1290): the layer is the pill's own row, its grip still. */
+.tool-pill--pinned-center {
+  bottom: 0;
+  max-width: 100%;
+}
+
+.tool-pill--pinned-start {
+  top: 50%;
+  bottom: auto;
+  left: 0;
+  max-width: 100%;
+  transform: translateY(-50%);
+}
+
+.tool-pill--pinned-center .tool-pill__grip,
+.tool-pill--pinned-start .tool-pill__grip {
+  cursor: default;
 }
 
 /* Lifted: it follows the pointer from its own top-left corner, with a deeper shadow, taking no fixed edge. */

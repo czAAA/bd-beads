@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carryAlong, restAlong, expandedLayout, expandedPitch, expandedSides, expandedZoom, tabletLayout, tabletSheet, lookAlong, runsOn } from './expandedSheet'
+import { carryAlong, restAlong, expandedLayout, expandedPitch, expandedSides, expandedZoom, phoneLayout, tabletLayout, tabletSheet, lookAlong, runsOn } from './expandedSheet'
 
 describe('expandedSides', () => {
   it('holds the numbers on the top and the left, 3px off the line (MarginSheet card, Expand the Frame)', () => {
@@ -116,5 +116,28 @@ describe('a tablet’s expanded sheet (Expanded on an iPad, ticket 1277)', () =>
     expect(tabletLayout({ width: 100, height: 100 }, landscape)).toBe('tall')
     // Wider for its height than the room between the rails, though not than the whole area.
     expect(tabletLayout({ width: 130, height: 100 }, landscape)).toBe('wide')
+  })
+})
+
+describe('a phone’s expanded sheet (Expanded on a phone, ticket 1290)', () => {
+  const upright = { width: 390, height: 844 }
+  const sideways = { width: 844, height: 390 }
+
+  it('stands the corner buttons in columns beside a Frame the height binds', () => {
+    expect(phoneLayout({ width: 24, height: 70 }, upright, 26, false)).toEqual({ sideways: false, bar: 'sides' })
+    expect(phoneLayout({ width: 24, height: 70 }, sideways, 26, false)).toEqual({ sideways: true, bar: 'sides' })
+  })
+
+  it('stands them in a row over a Frame whose beads the columns would make smaller', () => {
+    expect(phoneLayout({ width: 120, height: 14 }, upright, 26, false).bar).toBe('row')
+  })
+
+  it('keeps the columns where the largest bead is reached either way', () => {
+    expect(phoneLayout({ width: 4, height: 4 }, upright, 26, false).bar).toBe('sides')
+  })
+
+  it('zoomed in, takes the row upright and the columns sideways', () => {
+    expect(phoneLayout({ width: 24, height: 70 }, upright, 26, true).bar).toBe('row')
+    expect(phoneLayout({ width: 120, height: 14 }, sideways, 26, true).bar).toBe('sides')
   })
 })

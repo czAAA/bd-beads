@@ -16,6 +16,8 @@ export interface ExpandedContent {
   /** How a tablet's sheet lies (Expanded on an iPad, ticket 1277), none on another: with it the fit is the whole Frame
    * and the pill stands against it. */
   tablet?: TabletLayout
+  /** How a phone's sheet lies (Expanded on a phone, ticket 1290), none on another. */
+  phone?: PhoneLayout
   chrome: Insets
   round: Insets
   numbers: { left: number; top: number }
@@ -57,6 +59,26 @@ export function tabletSheet(areaWidth: number, touch: boolean): boolean {
 export function tabletLayout(frame: Size, area: Size): TabletLayout {
   const { rails, progress } = MARGIN_PX.expanded.tablet
   return frame.width * (area.height - progress) > frame.height * (area.width - rails) ? 'wide' : 'tall'
+}
+
+/** A phone's expanded sheet: held on its side or upright, and its corner buttons in two side columns or a top row. */
+export interface PhoneLayout {
+  sideways: boolean
+  bar: 'sides' | 'row'
+}
+
+/** Which way a phone's corner buttons stand (Expanded on a phone, ticket 1290): zoomed in, the row upright and the
+ * columns sideways; at the fit, the columns unless a top row draws the whole Frame's beads larger. `frame` is its size
+ * at zoom 1 and `most` the zoom the fit stops at. */
+export function phoneLayout(frame: Size, area: Size, most: number, zoomed: boolean): PhoneLayout {
+  const sideways = area.width > area.height
+  if (zoomed) return { sideways, bar: sideways ? 'sides' : 'row' }
+  const { gutter, foot, numbers } = MARGIN_PX.expanded.phone
+  const height = area.height - foot[sideways ? 'sideways' : 'upright'] - numbers.top
+  const fit = (across: number, down: number) => Math.min(most, across / frame.width, down / frame.height)
+  const sides = fit(area.width - 2 * gutter - numbers.left, height)
+  const row = fit(area.width - numbers.left, height - gutter)
+  return { sideways, bar: row > sides ? 'row' : 'sides' }
 }
 
 /** How the expanded sheet lies: two rails beside the rows, or, for a Frame wider for its height than the drawing area

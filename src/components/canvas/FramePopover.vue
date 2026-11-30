@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount } from 'vue'
 import BeadQuantities from '../palette/BeadQuantities.vue'
 import PanelSection from '../shell/PanelSection.vue'
-import AppButton from '../ui/AppButton.vue'
 import FramePopoverBead from './FramePopoverBead.vue'
 import FramePopoverNames from './FramePopoverNames.vue'
 import FramePopoverProgress from './FramePopoverProgress.vue'
 import FrameSizeSection from './FrameSizeSection.vue'
+import FrameToolTiles from './FrameToolTiles.vue'
 import { frameEstimate, frameSizeWords } from './frameEstimate'
 import type { FrameToolItem } from './framePopoverTools'
 import { controlDeps } from '../../composables/shell/controlRegistry'
-import { useRovingFocus } from '../../composables/ui/useRovingFocus'
 import type { FrameEdge } from '../../domain/frame'
 import { seenSize } from '../../domain/frameOrientation'
 import { settingValuesOf, type FrameSettings } from '../../domain/frameShape'
@@ -76,8 +75,6 @@ const sizeSummary = computed(() => {
   return [size, frameEstimate(t.value, locale.value, props.project, props.frame)].filter(Boolean).join(' · ')
 })
 
-const toolsEl = ref<HTMLElement>()
-const roving = useRovingFocus(toolsEl, { selector: '.frame-popover__tile', managesTabIndex: true })
 onBeforeUnmount(() => emit('settle'))
 </script>
 
@@ -88,24 +85,7 @@ onBeforeUnmount(() => emit('settle'))
       <span class="frame-popover__meta" data-testid="frame-popover-meta">{{ meta }}</span>
     </div>
 
-    <div ref="toolsEl" class="frame-popover__tools" role="group" :aria-label="t.frame.margin.frameTools" @keydown="roving.onKeydown" @focusin="roving.onFocusin">
-      <AppButton
-        v-for="item in items"
-        :key="item.id"
-        variant="text"
-        class="frame-popover__tile"
-        :class="{ 'frame-popover__tile--danger': item.id === 'remove' }"
-        :action="item.action"
-        :deps="deps"
-        :icon-size="20"
-        :selected="item.checked"
-        :aria-label="item.action.name(t)"
-        :data-testid="`margin-frame-tools-${item.id}`"
-        @click="emit('tool', item)"
-      >
-        <span>{{ t.frame.margin.tiles[item.id] }}</span>
-      </AppButton>
-    </div>
+    <FrameToolTiles :items="items" :deps="deps" @tool="emit('tool', $event)" />
 
     <FramePopoverNames :project="project" :frame="frame" @rename="emit('rename', $event)" @save-maker-name="emit('save-maker-name', $event)" />
     <FramePopoverBead :project="project" :frame="frame" @replace-bead="emit('replace-bead', $event)" @set-technique="emit('set-technique', $event)" @set-setting="(id, value) => emit('set-setting', id, value)" @reset-progress="emit('reset-progress')" />
@@ -148,57 +128,6 @@ onBeforeUnmount(() => emit('settle'))
   color: var(--muted);
 }
 
-/* The tools: tiles three by two, a 20px icon over a short word. */
-.frame-popover__tools {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-4) var(--space-6);
-}
-
-.frame-popover__tools :deep(.app-button-wrap) {
-  display: flex;
-  min-width: 0;
-}
-
-.frame-popover__tools :deep(.frame-popover__tile) {
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-  height: auto;
-  min-height: var(--frame-popover-tile);
-  padding: var(--space-6) var(--space-2);
-  font: var(--type-small);
-  white-space: normal;
-  text-align: center;
-  overflow-wrap: anywhere;
-  border-color: var(--line-soft);
-  border-radius: var(--radius-sm);
-}
-
-.frame-popover__tools :deep(.frame-popover__tile--danger:not([aria-disabled='true'])) {
-  color: var(--danger);
-}
-
-/* A narrow window gives the tiles two columns, so the longest word keeps to one line. */
-@media (max-width: 380px) {
-  .frame-popover__tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Mirror the whole Frame on: the band's own selected look, in the accent. */
-.frame-popover__tools :deep(.frame-popover__tile.app-button--selected) {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.frame-popover__tools :deep(.frame-popover__tile.app-button--selected:focus-visible) {
-  outline-color: var(--focus-ring-on-accent);
-}
-
 /* A folded row: its name keeps its room, and the summary wraps at the end rather than being cut, onto a line of its own
  * where not even its longest word fits beside the name. */
 .frame-popover :deep(.panel-section__header),
@@ -239,10 +168,6 @@ onBeforeUnmount(() => emit('settle'))
 @media (pointer: coarse) {
   .frame-popover {
     --panel-item-height: var(--touch-target);
-  }
-
-  .frame-popover__tools :deep(.frame-popover__tile) {
-    min-height: calc(var(--touch-target) + var(--space-16));
   }
 }
 </style>

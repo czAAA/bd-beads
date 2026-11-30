@@ -80,7 +80,7 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
     expect(has(wrapper, 'frame-width')).toBe(false)
     await press(wrapper, 'margin-rail-size')
     expect(control(wrapper, 'margin-rail-size').attributes('aria-expanded')).toBe('true')
-    expect(wrapper.find('.margin-rail-facts__sizing input').exists()).toBe(true)
+    expect(wrapper.find('.margin-size-fact__sizing input').exists()).toBe(true)
     await press(wrapper, 'margin-rail-size')
     expect(wrapper.emitted('settle-settings')).toHaveLength(1)
   })

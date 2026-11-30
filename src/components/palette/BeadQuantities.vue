@@ -31,13 +31,13 @@ const props = defineProps<{
   /** On the expanded sheet (tickets 1260, 1278), in a rail or in a wide band: never folded, the Bead left to the sheet's
    * facts. A rail has a column of three colors before "Show all", a band two rows of four; left out, two columns of
    * five (the ··· popover). */
-  place?: 'rail' | 'band'
+  place?: 'rail' | 'band' | 'phone'
 }>()
 
 const { t, locale } = useI18n()
 
 /** How many colors show before "Show all": fewer in the expanded rail, which has the Frame's other facts to hold. */
-const summaryRows = computed(() => (props.place ? { rail: 3, band: 8 }[props.place] : 5))
+const summaryRows = computed(() => (props.place ? { rail: 3, band: 8, phone: 3 }[props.place] : 5))
 
 const { palette, quantities, averageGrams, beadName, weightOf, count: totalCount, total } = useBeadsNeeded(() => props.project)
 /** The weight's Info button: how it is worked out, the average with the language's decimal sign (ticket 0852). */

@@ -94,6 +94,9 @@ export interface ViewMove {
   atFit: boolean
 }
 
+/** The least a phone's expanded fit zooms to. */
+const PHONE_MIN_ZOOM = 0.01
+
 /** What the view does beyond looking: keeping the angle a twist settles on (ticket 0672). */
 export interface CanvasViewOptions {
   /** Saves the angle a two-finger twist turned the Canvas, and with it the whole Table, to as it came to rest (spec 1234). */
@@ -110,10 +113,12 @@ export interface CanvasViewOptions {
   expanded?: () => ((zoom: number, pitch: number) => Insets) | undefined
   /** Whether the expanded fit is the whole Frame at any size, as a tablet's sheet has it (ticket 1277). */
   expandedWhole?: () => boolean
+  /** The largest bead pitch on screen the expanded fit goes to, in px, where it has one (a phone's, ticket 1290). */
+  expandedMostPitch?: () => number | undefined
   /** The Frame that is expanded (ticket 1220): the one the expanded fit fits; the first when none is named. */
   expandedFrame?: () => FrameId | undefined
   /** The expanded fit's bead pitch on screen, in px, once worked out (ticket 1194): the sheet's numbers grow with it. */
-  fitted?: (pitch: number) => void
+  fitted?: (pitch: number, zoom: number) => void
 }
 
 /** A view to show: a zoom and the scroll at it. */
@@ -227,7 +232,9 @@ export function useCanvasView(
    * (ticket 1194: the fit of a small Frame reaches past 400%). */
   function limitZoom(value: number): number {
     const ceiling = options.expanded?.() && expandedFitZoom !== undefined ? Math.max(MAX_ZOOM, expandedFitZoom * EXPANDED_ZOOM_IN_SHARE) : MAX_ZOOM
-    return Math.max(MIN_ZOOM, Math.min(ceiling, value))
+    // A fit under the usual floor (a phone's, below) stays reachable.
+    const floor = options.expanded?.() && expandedFitZoom !== undefined ? Math.min(MIN_ZOOM, expandedFitZoom) : MIN_ZOOM
+    return Math.max(floor, Math.min(ceiling, value))
   }
 
   /** A button step from the zoom, past the usual ceiling too while expanded. */
@@ -301,8 +308,10 @@ export function useCanvasView(
     }
     const comfort = options.expandedWhole?.() ? 0 : expandedPitch(viewport.value.width) / full
     const wantedAt = (insets: Insets) => {
-      const wanted = expandedZoom({ ...zooms(insets), comfort })
-      return Number.isFinite(wanted) ? Math.max(MIN_ZOOM, Math.floor(wanted * 100) / 100) : 1
+      const wanted = Math.min(expandedZoom({ ...zooms(insets), comfort }), (options.expandedMostPitch?.() ?? Infinity) / full)
+      // A phone shows the whole Frame however long it is (ticket 1290), past the usual floor.
+      const floor = options.expandedMostPitch?.() === undefined ? MIN_ZOOM : PHONE_MIN_ZOOM
+      return Number.isFinite(wanted) ? Math.max(floor, Math.floor(wanted * 100) / 100) : 1
     }
     let at = 1
     let before = at
@@ -318,7 +327,7 @@ export function useCanvasView(
       at = Math.min(at, before)
       insets = room(at)
     }
-    options.fitted?.(full * at)
+    options.fitted?.(full * at, at)
     expandedFitZoom = at
     const centred = surfaceOf(project, scroll.value, areaInside(viewport.value, insets), at).scrollToCentre(footprint, 'canvas')
     const to = { x: centred.x - insets.left, y: centred.y - insets.top }

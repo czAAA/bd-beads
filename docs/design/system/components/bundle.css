@@ -312,6 +312,7 @@
   --margin-rail-compact: 232px; /* MarginSheet card, Calmer sheet 3: the rails in a window up to 1500px wide. */
   --margin-phone-gutter: 44px; /* MarginSheet card, Expanded on a phone: the row or side columns its corner buttons stand in. */
   --margin-phone-sheet: 360px; /* MarginSheet card, Expanded on a phone: the Frame tools sheet's width on its side. */
+  --margin-phone-clear: 53px; /* MarginSheet card, Expanded on a phone: the least of the screen the upright Frame tools sheet leaves over it. */
   --margin-phone-track: 4px; /* MarginSheet card, Expanded on a phone: the Row progress groove along the strip's top edge, upright. */
   --hint-storage-lead: 500 1rem/1.5 var(--font-sans);
   --hint-storage: 400 0.875rem/1.6 var(--font-sans);
