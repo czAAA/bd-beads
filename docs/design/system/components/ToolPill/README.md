@@ -32,6 +32,7 @@ The tools as a floating pill over the canvas, replacing the Dock (picked from th
 - **The cut end fades.** The scrolling tiles fade out over `--pill-fade` (24px) at each end where a tile is cut, so the pill shows the tools go on: at first the trailing end; scrolled to the last tile, only the leading end. Docked left or right the same holds top to bottom.
 - **A swipe scrolls, the grip moves.** A finger or pen moves the pill only from its grip; a swipe along the tiles scrolls them. A mouse still drags the whole pill (Moving the pill).
 - **Tablets and laptops are unchanged:** where the whole pill fits along its edge nothing scrolls and nothing fades.
+- **Expanded Frame on a phone** (approved 2026-11-30, built by ticket 1290; MarginSheet card, Expanded on a phone): the pill stands at the bottom, full size, and is not moved; after Back to the Canvas it is on its own edge again.
 
 ## Colour control
 
