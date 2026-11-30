@@ -418,9 +418,7 @@
   --slogan-hold: 1200ms;
   --slogan-roll: 3600ms;
   /* Homepage card, scroll story (ticket 0739) */
-  --homepage-box-width: 70rem; /* The canvas box's widest, 1120px. */
-  --homepage-box-height: 55rem; /* The canvas box's tallest, 880px. */
-  --homepage-box-margin: 1.5rem; /* The page round the canvas box from 744px, 24px (8px on a phone). */
+  --homepage-box-width: 84rem; /* The canvas box's widest, 1512px at the default 18px root; a narrower screen gives it its whole width. */
   --homepage-scale: 1; /* Past 1440 × 900 the page sets it (ticket 1059): the box and its sections grow, up to 4/3. */
   --section-turn: 600ms; /* A section slides and fades out as the next rises in. */
   --homepage-opening: 450ms; /* Leaving for the editor, the box grows into the editor's canvas box (ticket 0776). */
@@ -433,7 +431,7 @@
   --winter-charm-room: 7.5rem; /* The least black beside the box, 120px, that holds Winter charms; under it there are none. */
   --winter-charm-drift: 1rem; /* How far each side's Winter charms and marks drift up or down, 16px, as the box turns (ticket 1102). */
   --winter-charm-edge-clear: 0.375rem; /* The least room, 6px, between a small Winter charm and the screen's edge, the Canvas strip or the Progress bar (ticket 1109). */
-  --winter-charm-reach: 0.625rem; /* How far a small Winter charm may lie over the box's edge, 10px: short of What's inside's demo at the smallest zoom. */
+  --winter-charm-reach: 0.625rem; /* How far a small Winter charm may lie over the box's edge, 10px on a phone; 38px from 744 (below), where the box reaches the screen's edge (ticket 1295). */
   --winter-charm-least-bead: 0.125rem; /* The least bead, 2px, a small Winter charm is drawn at; one that would be smaller is left out. */
   /* Homepage card, What's inside (ticket 0797). */
   --inside-main-least-height: 15rem; /* The demo editor's least height, 240px: on a shorter screen the section scrolls inside itself, so the editor is seen whole before the page turns (tickets 0802, 0825). */
@@ -534,6 +532,8 @@
   --pattern-done-star-step: 90ms; /* Motion section: the gap between stars. */
   --pattern-done-star: 900ms; /* Motion section: each star grows, turns and fades. */
 }
+
+@media (min-width: 744px) { :root { --winter-charm-reach: 2.125rem; } }
 
 @media (prefers-reduced-motion: reduce) {
   :root {

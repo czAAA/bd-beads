@@ -676,17 +676,9 @@ const savedProjects = controlAction('saved-projects')
   position: relative;
   box-sizing: border-box;
   display: flex;
-  align-items: center;
   justify-content: center;
   height: 100%;
-  padding: max(var(--space-8), env(safe-area-inset-top)) max(var(--space-8), env(safe-area-inset-right))
-    max(var(--space-8), env(safe-area-inset-bottom)) max(var(--space-8), env(safe-area-inset-left));
-}
-
-@media (min-width: 744px) {
-  .homepage-page__stage {
-    padding: var(--homepage-box-margin);
-  }
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 /* Two faint X1 marks outside the box (the drawn layer is gone): `accent`, behind it, drifting as the box turns from the
@@ -708,14 +700,14 @@ const savedProjects = controlAction('saved-projects')
 
 .homepage-page__mark--large {
   top: 14%;
-  left: calc(50% - var(--homepage-box-width) * var(--homepage-scale) / 2 - var(--homepage-mark-large) / 2 - var(--space-24));
+  left: calc(50% - min(50%, var(--homepage-box-width) * var(--homepage-scale) / 2) - var(--homepage-mark-large) / 2 - var(--space-24));
   stroke-width: 1.4;
   opacity: 0.07;
   transform: translateY(calc(5rem - 13.75rem * var(--progress)));
 }
 
 .homepage-page__mark--small {
-  right: calc(50% - var(--homepage-box-width) * var(--homepage-scale) / 2 - var(--homepage-mark-small) - var(--space-32));
+  right: calc(50% - min(50%, var(--homepage-box-width) * var(--homepage-scale) / 2) - var(--homepage-mark-small) - var(--space-32));
   bottom: 10%;
   stroke-width: 2.6;
   opacity: 0.16;
@@ -733,11 +725,9 @@ const savedProjects = controlAction('saved-projects')
   width: 100%;
   max-width: calc(var(--homepage-box-width) * var(--homepage-scale));
   height: 100%;
-  max-height: calc(var(--homepage-box-height) * var(--homepage-scale));
   overflow: hidden;
   color: var(--ink);
   background: var(--box);
-  border-radius: var(--canvas-box-radius);
 }
 
 /* The drawing area: today's Canvas background with its peyote position marks. */
