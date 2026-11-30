@@ -24,6 +24,7 @@ const FIELDS: Record<Exclude<keyof ProjectTheme, 'rim' | 'rimOnBlack' | 'ownColo
   marker: 'marker',
   markerCase: 'canvas',
   mirror: 'mirror',
+  seam: 'bead-seam',
   accent: 'accent',
   outline: 'bead-outline',
 }
