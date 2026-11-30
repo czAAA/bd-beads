@@ -12,9 +12,9 @@ import HomePage from './HomePage.vue'
 const CLEAR = 16
 const DRIFT = 16
 /** `--winter-charm-edge-clear` and `--winter-charm-reach`, in rem: a small charm's room, 6px off the screen's edge to
- * 10px over the box's at a 16px root. */
+ * 38px over the box's from 744. */
 const EDGE_CLEAR_REM = 0.375
-const REACH_REM = 0.625
+const REACH_REM = 2.125
 
 beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T12:00:00') }))
 afterEach(() => {
@@ -33,7 +33,7 @@ async function homepageAt(width: number, height: number): Promise<HTMLElement> {
 }
 
 describe('Winter charms', () => {
-  for (const [width, height] of [[1536, 864], [1920, 1080], [2560, 1440]] as const) {
+  for (const [width, height] of [[2560, 1440]] as const) {
     it(`lie whole on the black at ${width} × ${height}, clear of the box and the screen's edge`, async () => {
       const root = await homepageAt(width, height)
       const box = root.querySelector('[data-testid="homepage"]')!.getBoundingClientRect()
@@ -49,7 +49,7 @@ describe('Winter charms', () => {
     })
   }
 
-  for (const [width, height] of [[1440, 900], [1366, 1024], [1180, 820], [1024, 768], [820, 1180], [1024, 1366]] as const) {
+  for (const [width, height] of [[1920, 1080], [1536, 864], [1440, 900], [1366, 1024], [1180, 820], [1024, 768], [820, 1180], [1024, 1366]] as const) {
     it(`lay three to five small charms across the box's edge at ${width} × ${height}, off its content, strip and bar`, async () => {
       const root = await homepageAt(width, height)
       const box = root.querySelector('[data-testid="homepage"]')!.getBoundingClientRect()
@@ -62,7 +62,7 @@ describe('Winter charms', () => {
       for (const charm of charms) {
         const at = charm.getBoundingClientRect()
         const name = `${charm.dataset.charm} at ${width} × ${height}`
-        const left = at.left < box.left
+        const left = at.left + at.right < width
         expect(left ? at.left : width - at.right, name).toBeGreaterThanOrEqual(EDGE_CLEAR - 1)
         expect(left ? at.right - box.left : box.right - at.left, name).toBeLessThanOrEqual(REACH + 1)
         expect(at.top - drawing.top, name).toBeGreaterThanOrEqual(EDGE_CLEAR - 1)

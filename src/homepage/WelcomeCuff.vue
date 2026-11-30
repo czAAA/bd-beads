@@ -168,7 +168,7 @@ const stripProps = computed(() => STRIP_FIT_PROPS[stripFit.value ?? STRIP_FITS.a
 <style scoped>
 /* At most `--welcome-cuff-width` wide with its rulers. On a short screen it gives way as the finished piece did, as
  * tall as the screen leaves it and never under `--welcome-piece-least-width` wide (Homepage card); a grown box's screen
- * is measured in its own grown px (ticket 1059), and never as taller than the box at its tallest with its margins. */
+ * is measured in its own grown px (ticket 1059). */
 .welcome-cuff {
   position: relative;
   display: flex;
@@ -177,7 +177,7 @@ const stripProps = computed(() => STRIP_FIT_PROPS[stripFit.value ?? STRIP_FITS.a
   width: 100%;
   max-width: clamp(
     var(--welcome-piece-least-width),
-    (min(100vh / var(--homepage-scale), var(--homepage-box-height) + 2 * var(--homepage-box-margin)) - var(--welcome-beside-piece)) *
+    (100vh / var(--homepage-scale) - var(--welcome-beside-piece)) *
       var(--welcome-cuff-shape),
     var(--welcome-cuff-width)
   );

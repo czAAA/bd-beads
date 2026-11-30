@@ -45,7 +45,7 @@ async function viewport(width: number, height: number) {
 }
 
 describe('On a large screen the box grows (ticket 1059)', () => {
-  it('takes about three quarters of 1920 × 1080, about 60% of 2560 × 1440, and grows at 1728 × 1117 too', async () => {
+  it('takes about 95% of 1920 × 1080, about 80% of 2560 × 1440, and grows at 1728 × 1117 too', async () => {
     const mounted = await mountAt(HomePage, { projectCount: 0, feedback: fakeFeedback() }, { locale: 'en', width: 1440 })
     const share = () => {
       const box = sizeOf(mounted.root, '[data-testid="homepage"]')
@@ -58,11 +58,12 @@ describe('On a large screen the box grows (ticket 1059)', () => {
     expect(sizeOf(mounted.root, '[data-testid="homepage"]').width).toBeGreaterThan(fitBox.width * 1.15)
     // Resizing regrows the box at once, with no reload.
     await viewport(1920, 1080)
-    expect(share()).toBeGreaterThan(0.7)
-    expect(share()).toBeLessThan(0.8)
+    expect(share()).toBeGreaterThan(0.9)
+    expect(share()).toBeLessThan(0.98)
     await viewport(2560, 1440)
-    expect(share()).toBeGreaterThan(0.55)
-    expect(share()).toBeLessThan(0.65)
+    expect(share()).toBeGreaterThan(0.75)
+    expect(share()).toBeLessThan(0.83)
+    expect(sizeOf(mounted.root, '[data-testid="homepage"]').height, 'top to foot of the screen').toBe(window.innerHeight)
     expect(barsOf(mounted.root), 'the strip and the bar keep their size').toEqual(bars)
     await viewport(1440, 900)
     expect(sizeOf(mounted.root, '[data-testid="homepage"]').toJSON()).toEqual(fitBox.toJSON())
