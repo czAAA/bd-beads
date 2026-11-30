@@ -10,10 +10,10 @@ import { thumbnailPixels } from '../../rendering/projectThumbnail'
 // its size for sharp screens, by its Frame's own turn (ticket 1186). Redrawn only when the Project is replaced, at most
 // once a frame while a stroke lands.
 /** `frame`: the one Frame to picture (a row of the Project panel's Frames, ticket 1250); the Last edited one without. */
-const props = defineProps<{ project: Project; frame?: FrameId }>()
+const props = defineProps<{ project: Project; frame?: FrameId; /** Fills a Project tag's picture well (spec 1284). */ well?: boolean }>()
 
-/** Pixels on the longer side: the largest thumbnail, the library row's 44px (ticket 0982), at twice the density. */
-const DRAWN_SIZE = 88
+/** Pixels on the longer side: a tag's well or a row's 44px (ticket 0982), at twice the density. */
+const DRAWN_SIZE = props.well ? 192 : 88
 
 const canvasEl = ref<HTMLCanvasElement>()
 let pending = 0
@@ -41,7 +41,7 @@ watch(
 </script>
 
 <template>
-  <span class="project-thumbnail">
+  <span class="project-thumbnail" :class="{ 'project-thumbnail--well': well }">
     <canvas ref="canvasEl" class="project-thumbnail__picture" aria-hidden="true" />
   </span>
 </template>
@@ -55,6 +55,14 @@ watch(
   overflow: hidden;
   background: var(--board);
   border-radius: var(--radius-full);
+}
+
+.project-thumbnail--well {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4);
+  box-sizing: border-box;
+  border-radius: 0;
 }
 
 .project-thumbnail__picture {

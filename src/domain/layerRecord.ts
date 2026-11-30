@@ -140,6 +140,11 @@ export function wovenLayerOf(project: Layered): Layer {
   return first ? frameIdOf(first) : 'canvas'
 }
 
+/** The layer a Motif is offered for (spec 1284): the Last edited Frame, or the Canvas without one. */
+export function openLayerOf(project: Layered & { lastEditedFrame?: string }): Layer {
+  return framesOf(project).length > 0 ? lastEditedFrameId(project) : 'canvas'
+}
+
 /** A view of the Project with the Canvas and the one Frame named (ticket 1218, spec 1214): what Export, Beads needed and
  * the thumbnail are given, so each works on one Frame as it always has. The Project itself where that is all it holds;
  * the Canvas alone for a Frame it lacks. */

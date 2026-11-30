@@ -46,6 +46,11 @@ const {
   onSelectPieceFrame,
   onRequestReplaceBead,
   onImportProjects,
+  shelf,
+  onPasteMotif,
+  onRenameMotif,
+  onMoveMotif,
+  onRemoveMotif,
   exporting,
   onExportPng,
   onExportPdf,
@@ -253,6 +258,12 @@ const chosenStarter = ref<StarterId>()
         @import="onImportProjects"
         @export-all="onExportLibraryFile"
         @delete-all="onRequestDeleteAllProjects"
+        :shelf="shelf"
+        @rename="(id, name) => onRenameProject(name, id)"
+        @paste-motif="onPasteMotif"
+        @rename-motif="onRenameMotif"
+        @move-motif="onMoveMotif"
+        @remove-motif="onRemoveMotif"
       />
       <!-- Level 1 is New Project; its Pick a starter pushes the Starter gallery's categories, then a category's options,
         then a Starter's setup (ticket 0596). -->

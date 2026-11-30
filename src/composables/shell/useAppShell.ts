@@ -67,6 +67,8 @@ import { useRemoveColorFlow } from '../palette/useRemoveColorFlow'
 import { useReplaceBeadFlow } from '../palette/useReplaceBeadFlow'
 import { useRowOps } from '../project/useRowOps'
 import { useRowInView } from '../canvas/useRowInView'
+import { useShelfFlow } from '../project/useShelfFlow'
+import type { Motif, ShelfImport } from '../../domain/shelf'
 import { useSelectionGesture } from '../tools/useSelectionGesture'
 import { useSettledProject } from '../project/useSettledProject'
 import { useSaveOnPageHide } from '../project/useSaveOnPageHide'
@@ -321,6 +323,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
     deleteSelection: onEmptySelection,
     cut: cutSelected,
     copyBlock,
+    armRuled,
+    ruledName,
     armPaste,
     dismissPaste: leavePasteMode,
     fill: fillSelection,
@@ -345,6 +349,25 @@ function wireAppShell(services: Services, options: ShellOptions) {
     (count, loss) => showToast('paste-clipped', plural(locale.value, count, loss === 'shape' ? t.value.tools.droppedOnShapeMessage : t.value.tools.pasteClippedMessage), 'info'),
     () => mirror.setting.value,
   )
+
+  /** The Shelf of Motifs (spec 1284): kept on the device, outside every Project and its Undo. */
+  const shelfFlow = useShelfFlow({
+    store: services.shelfStore,
+    currentProject,
+    selection: () => selection.value,
+    arm: armRuled,
+    showToast,
+    messages,
+    dialogs,
+  })
+
+  /** A Motif's tag pressed: Paste mode under Select, as after Copy, with the panel closed and out of Mirror mode. */
+  function onPasteMotif(id: string) {
+    if (!shelfFlow.paste(id)) return
+    mirror.marking.value = false
+    openPanel.value = null
+    selectTool('select')
+  }
 
   /** Undo, which on touch also leaves paste mode: touch has no Escape (ticket 437, ADR 0016). */
   function onUndo() {
@@ -674,6 +697,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     picking: () => pickingColor.value,
     pictureShown: () => !!shownPicture(),
     pasteArmed: () => pasteProjectionActive.value,
+    pasteName: () => ruledName.value,
   })
   /** On touch a pill tile's first tap says its name (ticket 0927). */
   const pillTileNames = usePillTileNames({ touch, showToast, messages, preferences: services.devicePreferences })
@@ -858,10 +882,11 @@ function wireAppShell(services: Services, options: ShellOptions) {
     locale: () => locale.value,
   })
   /** Imported Projects bring their reference images' pictures, kept under the ids they came in under. */
-  const onImportProjects = (imported: Project[], pictures: ReadonlyMap<string, Blob> = new Map()) => {
+  const onImportProjects = (imported: Project[], pictures: ReadonlyMap<string, Blob> = new Map(), shelf: readonly Motif[] = []) => {
     void referenceImage.keepImported(pictures)
     sinceFile.imported(imported.map((project) => project.id))
     importSwitch.onImportProjects(imported)
+    void shelfFlow.importShelf(shelf)
   }
 
   /** Rotate: the Selection a quarter turn, with a Message saying when it covered beads (ticket 416, ADR 0052). */
@@ -952,6 +977,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     replaceProject,
     showToast,
     picturesOf: referenceImage.picturesOf,
+    shelf: () => shelfFlow.shelf.value,
     fileWriter: services.fileWriter,
     linkedFiles: services.linkedFiles,
     libraryIds,
@@ -1101,6 +1127,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
     canUndo: () => canUndo.value,
     canRedo: () => canRedo.value,
     hasClipboard,
+    shelfRefusal: shelfFlow.refusal,
+    onAddToShelf: () => void shelfFlow.add(),
     onPickColorKey: toolPill.pickByKey,
     cancelColorPick: () => {
       const was = pickingColor.value
@@ -1345,6 +1373,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onCopy,
       onCut,
       onPasteMode,
+      shelfRefusal: shelfFlow.refusal,
+      onAddToShelf: () => void shelfFlow.add(),
       onClearSelection,
       onFillSelection,
       hasPaintColor,
@@ -1452,6 +1482,11 @@ function wireAppShell(services: Services, options: ShellOptions) {
       sealed,
       activeProjectId,
       onRequestRemove: deleteProject.onRequestDelete,
+      shelf: shelfFlow.shelf,
+      onPasteMotif: afterLeaving(onPasteMotif),
+      onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
+      onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
+      onRemoveMotif: (id: string) => void shelfFlow.remove(id),
       onImportProjects: afterLeaving(onImportProjects),
       onExportLibraryFile: exportFlow.onExportLibraryFile,
       onRequestDeleteAllProjects: manageProject.onRequestDeleteAllProjects,
@@ -1590,6 +1625,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       // Delete all Projects? names how many go, sealed ones too, and saves them all first as the library's row does (ticket 0984)
       deleteAllCount: computed(() => projects.value.length + sealed.value.length),
       onSaveAndDeleteAllProjects: manageProject.onSaveAndDeleteAllProjects,
+      pendingShelfImport: shelfFlow.pendingImport,
+      onShelfImportAnswer: (mode: ShelfImport) => void shelfFlow.onImportAnswer(mode),
       onConfirmLeaveConverter: convertImage.onConfirmLeave,
       onConfirmRemoveReferenceImage: referenceImage.confirmRemove,
       onCancelRemoveReferenceImage: referenceImage.cancelRemove,

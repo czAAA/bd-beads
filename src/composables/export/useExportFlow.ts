@@ -11,6 +11,7 @@ import { loadPrintCode, type PrintCode } from '../../rendering/loadPrintCode'
 import { downloadFile as browserDownloadFile, type DownloadFile } from '../../services/fileDownload'
 import type { FileWriter, PickedFile } from '../../services/fileWriter'
 import type { LinkedFileStore } from '../../services/linkedFileStore'
+import type { Shelf } from '../../domain/shelf'
 import { packLibraryFile, packProjectFile, packStoredProjectFile } from '../../services/projectFileCodec'
 import { useExportQuality } from './useExportQuality'
 import { usePrintChoices } from './usePrintChoices'
@@ -35,6 +36,8 @@ export interface ExportFlowDeps {
   showToast?: (id: string, text: string, tone?: MessageTone, action?: Toast['action']) => void
   /** The reference images' pictures of these Projects, for the file to carry (ticket 0790); none when not given. */
   picturesOf?: (projectIds: readonly string[]) => Promise<ReadonlyMap<string, Blob>>
+  /** The Shelf's Motifs, which the library file carries (spec 1284). */
+  shelf?: () => Shelf
   /** Writing into a picked file (ADR 0090); without it, or where the browser can't, every save hands the file over. */
   fileWriter?: FileWriter
   /** Each Project's Linked file (ADR 0090); needed with `fileWriter`. */
@@ -222,7 +225,7 @@ export function useExportFlow(deps: ExportFlowDeps) {
     const projects = deps.projects()
     const stored = (deps.sealed?.() ?? []).map((project) => project.stored)
     const ids = [...projects.map((project) => project.id), ...(deps.sealed?.() ?? []).map((project) => project.id)]
-    return handOverFile(libraryFileName(), async () => packLibraryFile(projects, stored, await picturesOf(ids)), ids)
+    return handOverFile(libraryFileName(), async () => packLibraryFile(projects, stored, await picturesOf(ids), deps.shelf?.()), ids)
   }
 
   /** Export of a sealed Project (the notice's, for the one that didn't open): the file written from its stored form,

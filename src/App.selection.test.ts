@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { hoverBead, pressBead, selectedBeadCount } from './testUtils/beads'
+import { beadColor, hoverBead, pressBead, selectedBeadCount } from './testUtils/beads'
+import App from './App.vue'
 import ProjectSurface from './components/canvas/ProjectSurface.vue'
-import { loadProjects } from './services/libraryStore'
-import { createProjectViaForm, mountWithProject } from './testUtils/seedProject'
-import { pressBar, copySelection, pickColor, pickTool, selectAll } from './testUtils/pill'
+import { loadProjects, saveProjects } from './services/libraryStore'
+import { createProjectViaForm, mountWithProject, seedProject } from './testUtils/seedProject'
+import { pressBar, copySelection, openSavedProjects, pickColor, pickTool, selectAll } from './testUtils/pill'
 import { frameGrid } from './testUtils/frameGrid'
 import { beadsOfLayer, framesOf } from './domain/layerRecord'
 import { coversOf } from './domain/sheets'
@@ -45,6 +46,29 @@ describe('App select, copy and paste', () => {
     await click(wrapper, 5) // (1,1)
     await pickTool(wrapper, 'select')
   }
+
+  it('Add to Shelf, then a stamp in another Project from its tag, which Undo takes back (spec 1284)', async () => {
+    const other = seedProject(6, 6)
+    const first = seedProject(6, 6)
+    saveProjects([{ ...first, updatedAt: other.updatedAt + 1 }, other])
+    const wrapper = mount(App)
+    await flushPromises()
+    await projectWithMotif(wrapper)
+    await selectAll(wrapper)
+    await pressBar(wrapper, 'add-to-shelf')
+    await flushPromises()
+    await openSavedProjects(wrapper)
+    await wrapper.get(`[data-testid="select-project-${other.id}"]`).trigger('click')
+    await flushPromises()
+    await openSavedProjects(wrapper)
+    await wrapper.get('[data-testid^="paste-motif-"]').trigger('click')
+    await flushPromises()
+    await click(wrapper, 0)
+    expect(beadColor(wrapper, 0)).toBe(defaultColorOf('red').hex)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }))
+    await flushPromises()
+    expect(beadColor(wrapper, 0)).toBeNull()
+  })
 
   it('Piece selects the rectangle round the tapped bead\'s Piece, inside a Selection too (ticket 414)', async () => {
     const wrapper = await mountWithProject(6, 6) // 4x4

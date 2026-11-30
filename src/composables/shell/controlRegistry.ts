@@ -5,6 +5,8 @@ import { FRAME_EDGES, frameWithEdgeStep, type FrameEdge } from '../../domain/fra
 import { PALETTE_SHORTCUTS } from '../../domain/palette'
 import { hasCanvasBeads, hasProjectBeads } from '../../domain/layerBeads'
 import { rowProgressOn, rowProgressStarted } from '../../domain/rowProgress'
+import { fillBlanks } from '../../domain/fillBlanks'
+import type { ShelfRefusal } from '../../domain/shelf'
 import { frameTechniqueWaits } from '../../domain/wovenLines'
 import type { Project } from '../../domain/project'
 import type { Tool } from '../../domain/tool'
@@ -55,6 +57,9 @@ export interface ControlDeps {
   onClearSelection: () => void
   /** Cut (Ctrl+X), Fill and Frame from the Selection (ticket 415). */
   onCut: () => void
+  /** Add to Shelf (spec 1284), and why it would take nothing of the Selection. */
+  onAddToShelf: () => void
+  shelfRefusal: () => { reason: ShelfRefusal; technique?: string } | undefined
   /** The Paste tool and the Selection bar's Paste button (ticket 447): enter paste mode under Select, stamping
    * nothing. */
   onPasteMode: () => void
@@ -434,6 +439,24 @@ export const CONTROLS: readonly ControlAction[] = [
     run: (deps) => deps.onCut(),
   },
   {
+    id: 'add-to-shelf',
+    icon: 'library',
+    name: (t) => t.projects.addToShelf,
+    enabled: (deps) => deps.hasSelection() && !deps.shelfRefusal(),
+    disabledBody: (t, deps) => {
+      if (!deps.hasSelection()) return t.tooltips.copyDisabled
+      const refusal = deps.shelfRefusal()
+      if (refusal?.reason === 'full') return fillBlanks(t.projects.addToShelfFull, { technique: refusal.technique ?? '' })
+      return refusal?.reason === 'too-big' ? t.projects.addToShelfTooBig : t.projects.addToShelfNoBeads
+    },
+    group: 'edit',
+    chords: [{ key: 'a', shift: true, label: 'A' }],
+    preventDefault: true,
+    run: (deps) => {
+      if (deps.hasSelection() && !deps.shelfRefusal()) deps.onAddToShelf()
+    },
+  },
+  {
     id: 'paste',
     icon: 'paste',
     name: (t) => t.tools.pasteLabel,
@@ -714,7 +737,7 @@ export function chordMatches(chord: Chord, event: KeyboardEvent): boolean {
 
 /** What a control reads to know if its action is enabled and why not (ADR 0035); a surface that only shows controls
  * passes this, not the handlers. */
-export type ControlState = Partial<Pick<ControlDeps, 'frame' | 'canUndo' | 'canRedo' | 'hasClipboard' | 'hasSelection' | 'selectionHasBeads' | 'selectionInFinishedRows' | 'selectionOnFrame' | 'selectionExportable' | 'canRemoveSelectedLine' | 'hasPaintColor'>> & Pick<ControlDeps, 'activeProject'>
+export type ControlState = Partial<Pick<ControlDeps, 'frame' | 'canUndo' | 'canRedo' | 'hasClipboard' | 'hasSelection' | 'selectionHasBeads' | 'shelfRefusal' | 'selectionInFinishedRows' | 'selectionOnFrame' | 'selectionExportable' | 'canRemoveSelectedLine' | 'hasPaintColor'>> & Pick<ControlDeps, 'activeProject'>
 
 /** The state a surface knows, as the `deps` a shared control hands its action's `enabled` and `disabledBody`. */
 export function controlDeps(state: ControlState): ControlDeps {

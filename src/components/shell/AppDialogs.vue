@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShelfImportModal from '../project/ShelfImportModal.vue'
 import { computed } from 'vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { useDialogsContext } from '../../composables/shell/useAppShell'
@@ -79,6 +80,8 @@ const {
   onOpenAnotherProject,
   deleteAllCount,
   onSaveAndDeleteAllProjects,
+  pendingShelfImport,
+  onShelfImportAnswer,
   feedbackRequest,
   onCloseFeedback,
   sendReport,
@@ -352,6 +355,13 @@ const deleteAllChoices = computed<Choice[]>(() => [
     :choices="deleteAllChoices"
     @choose="$event === 'save-and-delete' ? onSaveAndDeleteAllProjects() : onConfirmDeleteAllProjects()"
     @cancel="onCancelDeleteAllProjects"
+  />
+
+  <ShelfImportModal
+    v-if="open === 'shelf-import' && pendingShelfImport"
+    :file="pendingShelfImport.incoming.length"
+    :mine="pendingShelfImport.mine"
+    @answer="onShelfImportAnswer"
   />
 
   <!-- Delete your account? (ticket 0082): asked from the Menu's Account section; the Projects on the device stay. -->

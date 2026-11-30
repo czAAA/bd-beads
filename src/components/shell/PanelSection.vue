@@ -14,6 +14,10 @@ const props = defineProps<{
   keepSummary?: boolean
   /** Closed every time it mounts and kept nowhere (Convert image's Review, ticket 0759), instead of per device by `id`. */
   closedFirst?: boolean
+  /** With `closedFirst`, open as it mounts (the Shelf's open layer's section, spec 1284). */
+  startsOpen?: boolean
+  /** Shown open whatever was folded, while a search shows what it found. */
+  heldOpen?: boolean
   /** Folded until it is opened, then kept per device by `id` (the Starter's beads section, ticket 0971). */
   folded?: boolean
   /** Never folds: a heading with no button or chevron over its rows (the Frame panel's Export, ticket 1121). */
@@ -22,9 +26,14 @@ const props = defineProps<{
 const labelId = useId()
 const bodyId = useId()
 const kept = usePanelSection(() => props.id, () => props.folded)
-const local = ref(false)
-const open = computed(() => props.alwaysOpen || (props.closedFirst ? local.value : kept.open.value))
-const toggle = () => (props.closedFirst ? (local.value = !local.value) : kept.toggle())
+const local = ref(!!props.startsOpen)
+const open = computed(() => props.alwaysOpen || props.heldOpen || (props.closedFirst ? local.value : kept.open.value))
+/** Held open, a press changes nothing: it would flip the kept fold with nothing to see. */
+const toggle = () => {
+  if (props.heldOpen) return
+  if (props.closedFirst) local.value = !local.value
+  else kept.toggle()
+}
 /** The summary shows while folded, and open too when it is kept (Beads needed's total beside its Info button, ticket 0852). */
 const summaryShown = computed(() => !open.value || props.keepSummary)
 </script>

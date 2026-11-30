@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import type { Project } from '../../domain/project'
+import type { Motif } from '../../domain/shelf'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { importedPictures, importProjects, whyNotOpened, type UnopenedFile } from '../../domain/projectFile'
 import { projectFileAccept, readImportedFile } from '../../composables/import/readImportedFile'
@@ -32,7 +33,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   /** The Projects a file turned out to hold, ready to be saved locally, already given fresh ids where they collided,
    * and their reference images' pictures by those ids (ticket 0790). */
-  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>]
+  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: Motif[]]
 }>()
 
 const fileInputId = useId()
@@ -59,11 +60,11 @@ async function onImportFile(event: Event): Promise<void> {
   importedCount.value = null
   failure.value = undefined
 
-  let read: { added: Project[]; pictures: ReadonlyMap<string, Blob> }
+  let read: { added: Project[]; pictures: ReadonlyMap<string, Blob>; shelf: Motif[] }
   try {
     const contents = await readImportedFile(file)
     const added = importProjects(contents.projects, props.projects, fillBlanks(t.value.form.unnamedProject, { number: 1 }))
-    read = { added, pictures: importedPictures(contents.projects, added, contents.pictures) }
+    read = { added, pictures: importedPictures(contents.projects, added, contents.pictures), shelf: contents.shelf }
   } catch {
     // Only a file that didn't read is blamed: what the app does with the Projects is no fault of the file.
     failure.value = whyNotOpened(file)
@@ -73,7 +74,7 @@ async function onImportFile(event: Event): Promise<void> {
     input.value = ''
   }
   importedCount.value = read.added.length
-  emit('import', read.added, read.pictures)
+  emit('import', read.added, read.pictures, read.shelf)
 }
 
 </script>

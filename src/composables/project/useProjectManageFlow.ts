@@ -24,9 +24,10 @@ export function useProjectManageFlow(deps: ProjectManageDeps) {
   const dialogs = deps.dialogs ?? useDialogs()
   const deletingAll = dialogs.flag('delete-all-projects')
 
-  /** Renames the open Project; false (nothing changes) when the name is empty. */
-  function onRenameProject(name: string): boolean {
-    const project = deps.currentProject()
+  /** Renames the open Project, or the library's `id` (its tag's pencil, spec 1284); false (nothing changes) when the
+   * name is empty. */
+  function onRenameProject(name: string, id?: string): boolean {
+    const project = id === undefined ? deps.currentProject() : deps.projects().find((each) => each.id === id)
     if (!project || !normalizeProjectName(name)) return false
     deps.replaceProject(withProjectName(project, name))
     return true

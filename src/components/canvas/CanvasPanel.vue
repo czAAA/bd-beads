@@ -116,6 +116,8 @@ const {
   onCopy,
   onCut,
   onPasteMode,
+  shelfRefusal,
+  onAddToShelf,
   hasClipboard,
   onClearSelection,
   onFillSelection,
@@ -854,6 +856,8 @@ const drawingStyle = computed(() => {
             @copy="onCopy"
             @cut="onCut"
             @paste="onPasteMode"
+            :shelf-refusal="shelfRefusal"
+            @add-to-shelf="onAddToShelf"
             @fill="onFillSelection"
             @frame="onFrameFromSelection"
             @clear-selection="onClearSelection"

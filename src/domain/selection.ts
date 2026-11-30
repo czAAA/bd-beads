@@ -43,6 +43,8 @@ export interface CopiedBlock {
   points?: readonly PlacedColor[]
   /** The quarter turn on screen of the rows and columns `colors` holds (ticket 1272); absent: upright. */
   turn?: BlockTurn
+  /** A Motif's (spec 1284): kept in a layer's own rows and columns, so it is never turned to the layer it lands on. */
+  onGrid?: boolean
 }
 
 /** One cell a Paste would land on, with the color it would get — what both the paste preview and the paste itself
@@ -295,6 +297,30 @@ export function selectionHasBeads(project: Project, selection: Selection): boole
       return column >= left && column < left + selection.columns && holds({ row, column })
     })
   })
+}
+
+/** Whether a Selection holds more than `limit` drawn beads (spec 1284's Motif size), reading only stored beads and
+ * stopping once past it; a Selection no bigger than that is never read. */
+export function selectionBeadsOver(project: Project, selection: Selection, limit: number): boolean {
+  const layer = selectionLayer(selection)
+  const sheet = layerSheet(project, layer)
+  if (!sheet.geometry.inRows) return (copyCustomSelection(sheet, selection)?.points?.length ?? 0) > limit
+  if (selection.rows * selection.columns <= limit) return false
+  const selectable = selectableOn(project, sheet)
+  const mask = selectionMask(selection)
+  const { top, left } = selection
+  let count = 0
+  for (const rowKey in sheet.beads) {
+    const row = Number(rowKey)
+    if (row < top || row >= top + selection.rows) continue
+    for (const columnKey in sheet.beads[row]) {
+      const column = Number(columnKey)
+      if (column < left || column >= left + selection.columns) continue
+      if ((mask && !mask(row, column)) || !selectable(row, column) || !colorAt(sheet.beads, row, column)) continue
+      if (++count > limit) return true
+    }
+  }
+  return false
 }
 
 /** Snapshots a Custom frame's Selection (ticket 0594): its beads' places on screen, and the same beads in its cells. */

@@ -114,7 +114,7 @@ describe('HomePage', () => {
       vi.useFakeTimers()
       try {
         const project = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 4, height: 4, unit: 'beads' } })
-        const library = { projects: shallowRef([project]), sealed: shallowRef([]), removeProject: vi.fn(), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), entryOf: (id: string) => ({ id, name: 'Moth' }) }
+        const library = { projects: shallowRef([project]), sealed: shallowRef([]), removeProject: vi.fn(), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), replaceProject: vi.fn(), entryOf: (id: string) => ({ id, name: 'Moth' }) }
         let arrive: (opened: typeof library) => void = () => undefined
         const openLibrary = vi.fn(() => new Promise<typeof library>((resolve) => (arrive = resolve)))
         const wrapper = mount(HomePage, { props: { projectCount: 1, openLibrary, feedback: fakeFeedback() }, attachTo: document.body })
@@ -152,7 +152,7 @@ describe('HomePage', () => {
     it('lists the library in the Menu\'s Saved Projects, opened only then, with × asking Delete first and a pick opening it (tickets 0716, 0842)', async () => {
       const project = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 4, height: 4, unit: 'beads' } })
       const projects = shallowRef([project])
-      const library = { projects, sealed: shallowRef([]), removeProject: vi.fn(() => void (projects.value = [])), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), entryOf: (id: string) => ({ id, name: 'Moth' }) }
+      const library = { projects, sealed: shallowRef([]), removeProject: vi.fn(() => void (projects.value = [])), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), replaceProject: vi.fn(), entryOf: (id: string) => ({ id, name: 'Moth' }) }
       const openLibrary = vi.fn(async () => library)
       const wrapper = mount(HomePage, { props: { projectCount: 1, openLibrary, feedback: fakeFeedback() }, attachTo: document.body })
       await wrapper.get('[data-testid="strip-menu"]').trigger('click')
@@ -163,7 +163,7 @@ describe('HomePage', () => {
       await wrapper.get(`[data-testid="select-project-${project.id}"]`).trigger('click')
       expect(wrapper.emitted('openProject')).toEqual([[project.id]])
       await wrapper.get('[data-testid="menu-export-all"]').trigger('click')
-      expect(wrapper.emitted('exportAll')).toEqual([[[project], []]])
+      expect(wrapper.emitted('exportAll')).toEqual([[[project], [], []]])
       await wrapper.get(`[data-testid="remove-project-${project.id}"]`).trigger('click')
       expect(library.removeProject).not.toHaveBeenCalled()
       // The editor's Delete question (ticket 0842): Delete and save asks for the Project's file, and deletes once saved.
