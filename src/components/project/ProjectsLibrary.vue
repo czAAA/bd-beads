@@ -136,7 +136,8 @@ function sealedDates(project: SealedProject): string {
   return fillBlanks(t.value.projects.sealedDates, { created: date(project.createdAt), saved: date(project.savedAt ?? project.updatedAt) })
 }
 const shelfSection = ref<InstanceType<typeof PanelSection>>()
-watch([() => props.atShelf, shelfSection], ([asked]) => asked && (shelfSection.value?.$el as HTMLElement | undefined)?.scrollIntoView?.({ block: 'nearest' }), { flush: 'post' })
+// A frame later, once the tags above have their pictures and so their height.
+watch([() => props.atShelf, shelfSection], ([asked]) => asked && requestAnimationFrame(() => (shelfSection.value?.$el as HTMLElement | undefined)?.scrollIntoView?.({ block: 'nearest' })), { flush: 'post' })
 </script>
 
 <template>
