@@ -80,7 +80,7 @@ describe('ShortcutsHelp', () => {
       '… ten beads at a time: Shift+←↑↓→',
       'Move a Palette color: ⌥+←→',
     ])
-    expect(rowProgress.map((row) => row.split(': ')[1])).toEqual(['D', 'Enter', 'Shift+Enter'])
+    expect(rowProgress.map((row) => row.split(': ')[1])).toEqual(['Enter', 'Shift+Enter'])
   })
 
   it('writes Ctrl, Alt and Del on any other keyboard, and Redo with its main chord only (tickets 0993, 1159)', () => {

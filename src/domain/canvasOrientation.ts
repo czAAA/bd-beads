@@ -1,7 +1,7 @@
 import type { Rotation } from './grid'
 
 // A layer's angle on the table (ADR 0052, ADR 0079, tickets 0672, 1185): degrees clockwise, any angle on touch, quarter
-// turns from the Rotate canvas button. What is drawn turned by quarters (exports, sizes as seen, Row direction) reads the quarter
+// turns from the Rotate canvas button. What is drawn turned by quarters (exports, sizes as seen, the rows as seen) reads the quarter
 // turn it is nearest; only the view on screen leans off it.
 
 /** How near a quarter turn a twist must end to snap onto it (ADR 0079: about 10°). */

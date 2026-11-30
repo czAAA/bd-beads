@@ -129,7 +129,7 @@ describe('a letter reads upright however the Frame or the Canvas is turned (tick
 
   it.each([1, 2, 3])('after Rotate Frame %i times, on an upright and a turned Canvas', (turns) => {
     let project = framed()
-    for (let turn = 0; turn < turns; turn += 1) project = rotateFrame(project, undefined, frameIdIn(project))!
+    for (let turn = 0; turn < turns; turn += 1) project = rotateFrame(project, frameIdIn(project))!
     expect(upright(lettered(project))).toBe(true)
     expect(upright(lettered(withPictureTurned(project, 90)))).toBe(true)
   })

@@ -19,7 +19,7 @@ export interface RotateCanvasFlowDeps {
 
 /**
  * Rotate canvas (ticket 471, ADR 0052): each press turns the Canvas a quarter clockwise about the screen's middle, its
- * orientation (ADR 0079), and a twist on touch any angle (ticket 0672); the Frame stays where it is (ticket 1188). A view setting like Row direction, saved with the Project but no Edit: no Undo step, no lock rule. */
+ * orientation (ADR 0079), and a twist on touch any angle (ticket 0672); the Frame stays where it is (ticket 1188). A view setting, saved with the Project but no Edit: no Undo step, no lock rule. */
 export function useRotateCanvasFlow(deps: RotateCanvasFlowDeps) {
   function onRotateCanvas(): void {
     const project = deps.currentProject()

@@ -144,30 +144,20 @@ describe('printText Word chart (ticket 0574)', () => {
 
   it('writes the rows as words with the range, the notes and the runs', () => {
     const base = createProject({ technique: 'brick', beadId: 'miyuki-delica-11-0', size: { width: 3, height: 2, unit: 'beads' } })
-    const painted = paintAt(withLayers(base, { ownProgress: {} }), [{ row: 0, column: 0 }, { row: 0, column: 1 }, { row: 1, column: 2 }], red.hex)
+    const painted = paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 1 }, { row: 1, column: 2 }], red.hex)
     const chart = printText(letters(painted), en, 'en', at, ROW_BY_ROW, frameIdIn(painted)).wordChart!
 
     expect(chart.title).toBe('Row by row')
-    expect(chart.notes).toEqual(['Row 1 is at the top of the picture.', en.print.wordChart.sides, runNote])
+    expect(chart.notes).toEqual(['Row 2 is at the bottom of the picture.', en.print.wordChart.sides, runNote])
     expect(chart.rows).toEqual([
-      { label: '1', first: 1, last: 1, marker: 'L', runs: [[{ count: 2, letter: 'C' }], [{ count: 1 }]] },
-      { label: '2', first: 2, last: 2, marker: 'R', runs: [[{ count: 1, letter: 'C' }], [{ count: 2 }]] },
+      { label: '2', first: 2, last: 2, marker: 'L', runs: [[{ count: 2 }], [{ count: 1, letter: 'C' }]] },
+      { label: '1', first: 1, last: 1, marker: 'R', runs: [[{ count: 1 }], [{ count: 2, letter: 'C' }]] },
     ])
   })
 
-  it('writes the rows the way asked as seen, not the way Row progress runs them (Export panel)', () => {
-    const base = createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 2, height: 2, unit: 'beads' } })
-    const project = letters(paintAt(base, [{ row: 0, column: 0 }, { row: 1, column: 1 }], red.hex))
-    const first = (choices: { rowByRowWay?: 'down' | 'right' | 'up' | 'left' }) => printText(project, en, 'en', at, { ...ROW_BY_ROW, ...choices }, frameIdIn(project)).wordChart!.notes[0]
-
-    expect(first({})).toBe('Row 1 is at the top of the picture.')
-    expect(first({ rowByRowWay: 'up' })).toBe('Row 2 is at the bottom of the picture.')
-    expect(first({ rowByRowWay: 'right' })).toBe('Row 1 is at the left of the picture.')
-  })
-
-  it('says where the first row is by the number it carries: the ruler\'s, 2 at the bottom of a 2-row loom worked upward (ticket 1129)', () => {
-    const base = createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 2, height: 2, unit: 'beads' } })
-    const upward = withLayers(paintAt(base, [{ row: 0, column: 0 }, { row: 1, column: 1 }], red.hex), { ownProgress: { direction: 'rows', reversed: true, currentRow: 0, currentColumn: 0 } })
+  it('says where the first row is by the number it carries: the ruler\'s, 2 at the bottom of a 2-row Frame as brick stitch is woven (ticket 1129)', () => {
+    const base = createProject({ technique: 'brick', beadId: 'miyuki-delica-11-0', size: { width: 2, height: 2, unit: 'beads' } })
+    const upward = paintAt(base, [{ row: 0, column: 0 }, { row: 1, column: 1 }], red.hex)
     const chart = printText(letters(upward), en, 'en', at, ROW_BY_ROW, frameIdIn(upward)).wordChart!
 
     expect(chart.notes[0]).toBe('Row 2 is at the bottom of the picture.')
@@ -176,7 +166,7 @@ describe('printText Word chart (ticket 0574)', () => {
 
   it('says Rows 1&2 and the count for peyote, and translates the words but not the letters', () => {
     const base = createProject({ technique: 'peyote', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 2, unit: 'beads' } })
-    const chart = printText(letters(paintAt(withLayers(base, { ownProgress: {} }), [{ row: 0, column: 0 }, { row: 0, column: 3 }], red.hex)), ru, 'ru', at, ROW_BY_ROW, frameIdIn(letters(paintAt(withLayers(base, { ownProgress: {} }), [{ row: 0, column: 0 }, { row: 0, column: 3 }], red.hex)))).wordChart!
+    const chart = printText(letters(paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 3 }], red.hex)), ru, 'ru', at, ROW_BY_ROW, frameIdIn(letters(paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 3 }], red.hex)))).wordChart!
 
     expect({ ...chart.rows[0], runs: asLine(chart.rows[0]!.runs) }).toEqual({ label: '1&2', first: 1, last: 2, marker: 'L', runs: '1C 2× 1C' })
     expect(chart.notes).toContain(ru.print.wordChart.evenCount)
@@ -294,10 +284,10 @@ describe('printText Word chart (ticket 0574)', () => {
 describe('the words follow the Frame alone, never the Canvas\'s turn (spec 1182, ticket 1186)', () => {
   it('names the size, estimate and Rows run of a Frame the same over a Canvas turned under it alone', () => {
     const painted = paintAt(delicaProject(0), Array.from({ length: 12 }, (_, row) => ({ row, column: row % 5 })), red.hex)
-    for (const project of [painted, rotateFrame(painted, undefined, frameIdIn(painted))!]) {
+    for (const project of [painted, rotateFrame(painted, frameIdIn(painted))!]) {
       const words = printText(project, en, 'en', at, { rowByRow: true }, frameIdIn(project))
       for (const turn of [90, 180, 270, 37.5]) expect(printText(withCanvas(project, { orientation: turn }), en, 'en', at, { rowByRow: true }, frameIdIn(project))).toEqual(words)
     }
-    expect(printText(rotateFrame(painted, undefined, frameIdIn(painted))!, en, 'en', at, undefined, frameIdIn(painted)).metaLine).toMatch(/^12×5 · /)
+    expect(printText(rotateFrame(painted, frameIdIn(painted))!, en, 'en', at, undefined, frameIdIn(painted)).metaLine).toMatch(/^12×5 · /)
   })
 })

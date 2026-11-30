@@ -41,7 +41,7 @@ const roving = useRovingFocus(rootEl, { axis: () => 'horizontal', managesTabInde
   .progress-bar {
     flex-wrap: wrap;
     align-content: center;
-    /* Remove frame, Edit Frame and Turn row direction share the first row with the counter and the track (ticket
+    /* Remove frame, Edit Frame and the settings button share the first row with the counter and the track (ticket
      * 443): 4px between them keeps it one row at 320px, inside the 12px screen edge (ticket 450). */
     gap: var(--space-4);
     padding-inline: var(--space-4);

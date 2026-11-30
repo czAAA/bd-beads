@@ -31,7 +31,7 @@ function joinedDown<T extends Cell>(cells: T[]): T[] {
 }
 
 /** Cells that touch end to end as one, a row's and then a column's: the current pass's raised beads, one shape for
- * their shadow whichever way the Row direction runs (ticket 1032). */
+ * their shadow however the rows lie (ticket 1032). */
 export function joinedTouching<T extends Cell>(cells: readonly T[]): T[] {
   return joinedDown(joinedAcross([...cells]))
 }

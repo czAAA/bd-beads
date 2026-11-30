@@ -159,7 +159,6 @@ const {
   onSelectTool,
   onSelectColor,
   onSelectCustomColor,
-  onSetRowDirection,
   onMoveRow,
   canRemoveSelectedLine,
   onRemoveSelectedLine,
@@ -952,7 +951,6 @@ const drawingStyle = computed(() => {
             @key="onFrameKey($event, id)"
             @move-row="onMoveRow($event, id)"
             @reset-progress="onResetProgress(id)"
-            @set-row-direction="onSetRowDirection($event, id)"
             @toggle-row-highlight="toggleRowHighlight"
             @rename="onRenameFrame($event, id)"
             @set-technique="onSetFrameTechnique($event, id)"

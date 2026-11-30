@@ -116,8 +116,8 @@ describe('Frames never meet (spec 1214, ticket 1218)', () => {
     // A tall strip whose margin clears the first Frame's by two: turned across, it would lie over it.
     const project = twoFrames({ row: 0, column: 14 }, { rows: 20, columns: 2 })
     expect(frameMet(project, SECOND)).toBeUndefined()
-    expect(rotateFrame(project, 'keep', SECOND)).toBeUndefined()
-    expect(rotateFrame(twoFrames(), 'keep', SECOND)).toBeDefined()
+    expect(rotateFrame(project, SECOND)).toBeUndefined()
+    expect(rotateFrame(twoFrames(), SECOND)).toBeDefined()
   })
 })
 

@@ -29,7 +29,7 @@ function framedProject(technique: Technique, rotation: Rotation = 0): Project {
   // The Canvas turned first, the Frame carried with it (as a picture turned lies), then laid over its place at that turn.
   const turned = withLayers(project, { orientation: rotation })
   const frame = { ...weaveOf(canvasOf(project)), technique, row: 6, column: frameColumn(technique), rows: 4, columns: 3, beads: withColors({}, cells), ...(rotation ? { quarterTurns: (rotation / 90) as 1 | 2 | 3 } : {}) }
-  return withLayers(turned, { technique, frame, ownProgress: { direction: 'rows', currentRow: 2, currentColumn: 0 } })
+  return withLayers(turned, { technique, frame, rowProgress: 2 })
 }
 
 const view: Region = { x: 0, y: 0, width: 400, height: 400 }
@@ -119,8 +119,8 @@ describe.each<Technique>(['loom', 'peyote', 'brick'])('renderProject, %s', (tech
     const fadedOnItsOwn = render(project, false).beads.filter(({ dimmed }) => dimmed)
     const fadedOpen = render(project, true).beads.filter(({ dimmed }) => dimmed)
 
-    // Rows 0 and 1 of the Frame, three beads each; on peyote pass 2 has row 0 whole and row 1's beads 0 and 2 finished (ticket 347).
-    const finished = technique === 'peyote' ? 5 : 6
+    // Two rows of the Frame, three beads each; peyote's two passes are its last row whole and the lower bead above (ticket 347).
+    const finished = technique === 'peyote' ? 4 : 6
     expect(fadedOnItsOwn).toHaveLength(finished)
     expect(fadedOpen).toHaveLength(finished)
     expect(fadedOnItsOwn.every(({ theme }) => theme.background === DEFAULT_THEME.background)).toBe(true)
@@ -464,8 +464,8 @@ describe.each<{ canvas: Technique; frame: Technique }>([
   it('counts Row progress in the Frame\'s Weave', () => {
     const dimmed = render(mixedProject(canvas, frame), true).beads.filter(({ dimmed: faded }) => faded)
 
-    // Two passes done: whole rows 0 and 1 on loom and brick stitch; on peyote row 0 and the even beads of row 1.
-    expect(dimmed).toHaveLength(frame === 'peyote' ? 5 : 6)
+    // Two passes done: two whole rows on loom and brick stitch; on peyote the last row and the lower bead above.
+    expect(dimmed).toHaveLength(frame === 'peyote' ? 4 : 6)
   })
 
   it('keeps the Canvas beads to the Canvas\'s own surface and the Frame\'s to the Frame\'s (spec 1234)', () => {

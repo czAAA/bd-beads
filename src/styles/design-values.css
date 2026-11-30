@@ -514,7 +514,7 @@
   --rotate-copy-tap-hold: 1600ms; /* MarginSheet and ContextBar cards: on touch, the copy leaves this long after the last tap. */
   /* Row progress motion (ticket 0729; interaction-and-motion.md, Row progress) */
   --row-glint-duration: 380ms; /* BeadBoard card: each bead of the finished pass washes in --row-glint and back. */
-  --row-glint-step: 24ms; /* BeadBoard card: the gap between one bead's glint and the next, in the Row direction. */
+  --row-glint-step: 24ms; /* BeadBoard card: the gap between one bead's glint and the next, in weaving order. */
   --row-glint-span: 480ms; /* BeadBoard card: the whole pass starts glinting within this; the step shrinks to fit. */
   --row-glint-peak: 0.55; /* BeadBoard card: the glint's strongest wash. */
   --row-dim-delay: 520ms; /* BeadBoard card: the finished pass takes the finished look after its glint. */

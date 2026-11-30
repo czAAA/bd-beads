@@ -215,7 +215,7 @@ describe('FrameSizeSection (tickets 473, 1222)', () => {
   })
 
   it('shows a turned Frame\'s size as seen and resizes it as seen (tickets 0667, 1016)', async () => {
-    const wrapper = mountBar(rotateFrame(framed(), undefined, frameIdIn(framed()))!)
+    const wrapper = mountBar(rotateFrame(framed(), frameIdIn(framed()))!)
     const width = wrapper.get('[data-testid="frame-size-width"]')
     expect((width.element as HTMLInputElement).value).toBe('6')
     expect((wrapper.get('[data-testid="frame-size-height"]').element as HTMLInputElement).value).toBe('5')

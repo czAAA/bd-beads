@@ -6,7 +6,7 @@
 export const ROW_MOTION = {
   /** Each bead of the pass just finished washes in `GLINT_COLOR` and back (`--row-glint-duration`). */
   glint: 380,
-  /** The gap between one bead's glint and the next, in the Row direction (`--row-glint-step`)... */
+  /** The gap between one bead's glint and the next, in the order they are woven (`--row-glint-step`)... */
   glintStep: 24,
   /** ...shortened so the whole pass starts within this (`--row-glint-span`). */
   glintSpan: 480,

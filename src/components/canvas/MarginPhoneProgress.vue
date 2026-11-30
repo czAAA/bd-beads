@@ -6,7 +6,7 @@ import { useElementSize } from '../../composables/ui/useElementSize'
 import { useRovingFocus } from '../../composables/ui/useRovingFocus'
 import type { FrameId } from '../../domain/grid'
 import type { Project } from '../../domain/project'
-import { rowProgressPosition, type SeenWay } from '../../domain/rowProgress'
+import { rowProgressPosition } from '../../domain/rowProgress'
 import { useI18n } from '../../i18n/useI18n'
 import RowProgressControls from './RowProgressControls.vue'
 import { PHONE_STRIP_FITS, STRIP_FIT_PROPS, stripWidth, type StripFit } from './rowProgressFit'
@@ -24,7 +24,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   'move-row': [delta: number]
   'reset-progress': []
-  'set-row-direction': [way: SeenWay]
   'toggle-row-highlight': []
 }>()
 
@@ -61,7 +60,6 @@ const roving = useRovingFocus(rootEl, { axis: () => 'horizontal', managesTabInde
       testid="margin-progress"
       @move-row="emit('move-row', $event)"
       @reset-progress="emit('reset-progress')"
-      @set-row-direction="emit('set-row-direction', $event)"
       @toggle-row-highlight="emit('toggle-row-highlight')"
     />
   </div>

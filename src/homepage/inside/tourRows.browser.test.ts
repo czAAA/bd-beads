@@ -4,7 +4,7 @@ import { defineComponent, h, ref, watch } from 'vue'
 import { page } from 'vitest/browser'
 import { mountAt } from '../../testUtils/browserFit'
 import { linesOf, painted, placeOf } from '../../testUtils/demoDrawing'
-import { currentPass, rowProgressOf } from '../../domain/rowProgress'
+import { rowProgressOf } from '../../domain/rowProgress'
 import { beadColorAt } from '../../domain/layerBeads'
 import type { Project } from '../../domain/project'
 import type { ReferencePlace } from '../../domain/referenceImage'
@@ -125,7 +125,7 @@ describe("What's inside's Reference image row on the cuff (ticket 0831)", () => 
 describe("What's inside's last chapter on the cuff (ticket 0831)", () => {
   it('counts Row done on the traced cuff, its purple pupils still there', async () => {
     const project = await applyThrough(await demoEditor(), 'exports')
-    expect(currentPass(rowProgressOf(project, frameIdIn(project))), 'Row done pressed for the first rows').toBe(ROW_DONE_PASSES)
+    expect(rowProgressOf(project, frameIdIn(project)), 'Row done pressed for the first rows').toBe(ROW_DONE_PASSES)
     expect(pupilCodes(project)).toEqual(PUPIL_BEADS.map(() => 'DB799'))
   }, 120000)
 })

@@ -54,9 +54,6 @@ export const frame: FrameTranslations = {
     rowByRowLabel: '逐行说明',
     rowByRowInfoLabel: '逐行说明的作用',
     rowByRowLine: '添加几页，把每一行写成字母和数量，并附一个方框，完成后打勾。',
-    rowByRowWayLabel: '行的方向',
-    rowByRowWayProgress: '随进度',
-    rowByRowWayLine: '逐行说明中各行的写法方向。“随进度”与行进度的方向一致。',
     savesAs: '将保存为',
     exportSettings: '导出设置',
     nameOnExports: '导出时的署名',
@@ -124,19 +121,10 @@ export const frame: FrameTranslations = {
     showFrame: '显示此边框',
     exportThisFrame: '导出此边框…',
     removeThisFrame: '移除边框…',
-    wovenAsk: {
-      rotateTitle: '旋转边框？',
-      techniqueTitle: '改为{technique}？',
-      rowsDone: {
-        other: '已完成 {count} 行，编织方向{way}。',
-      },
-      columnsDone: {
-        other: '已完成 {count} 列，编织方向{way}。',
-      },
-      rotateReset: '旋转并重置进度',
-      rotateKeep: '旋转并保留进度',
-      changeReset: '更改并重置进度',
-      changeKeep: '更改并保留进度',
+    techniqueAsk: {
+      title: '改为{technique}？',
+      message: '行进度将重置：不再有任何行标记为完成。',
+      confirm: '更改并重置进度',
     },
     sizeTooltip: '{columns}×{rows} ≈ {estimate}',
     announceSet: '边框已设置，宽 {width}，高 {height}',

@@ -13,7 +13,6 @@ import { groupThousands } from '../domain/formatNumber'
 import { plural } from '../i18n/plural'
 import { techniqueName } from '../i18n/techniqueName'
 import type { Locale, Translations } from '../i18n/translations'
-import { turnRowDirectionTo, type SeenWay } from '../domain/rowProgress'
 import { wordChartOf, type WordChart, type WordRun, type WordSide, type WordSpine } from '../domain/wordChart'
 import { orderStepLabel } from '../i18n/orderStep'
 import { fillBlanks } from '../domain/fillBlanks'
@@ -74,8 +73,6 @@ export interface PrintChoices {
   chartBorder?: boolean
   largeBeads?: boolean
   rowByRow?: boolean
-  /** The way Row by row's rows run, as seen; none: the way Row progress runs them. */
-  rowByRowWay?: SeenWay
 }
 
 // Everything the PDF and PNG print, worked out as words before drawing (tickets 162, 164); maker's name omitted when
@@ -215,7 +212,7 @@ export function printText(shown: Project, t: Translations, locale: Locale, at: D
     return weight === undefined ? undefined : formatPrintedGrams(weight, locale, t.quantities.gramsUnit)
   }
 
-  const wordChart = choices.rowByRow ? wordChartOf(choices.rowByRowWay ? turnRowDirectionTo(project, choices.rowByRowWay, ref) : project, ref) : undefined
+  const wordChart = choices.rowByRow ? wordChartOf(project, ref) : undefined
   const palette = projectPalette(project)
   const quantities = computeColorQuantities(project, palette, ref)
   const total = quantities.reduce((sum, quantity) => sum + quantity.count, 0)

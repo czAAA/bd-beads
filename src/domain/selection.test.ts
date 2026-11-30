@@ -517,7 +517,7 @@ describe('selectionInFinishedRows (ticket 0647, ADR 0052)', () => {
   /** A loom Frame of 6 x 6 at (10, 10) whose first two rows are done. */
   const woven: Project = withLayers(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 2, unit: 'beads' } }), {
 frame: { technique: 'loom', row: 10, column: 10, rows: 6, columns: 6, beads: {} },
-    ownProgress: { direction: 'rows', currentRow: 2, currentColumn: 0 },
+    rowProgress: 2,
 })
 
   it('is true for a Frame Selection that holds a position of a finished pass', () => {
@@ -533,11 +533,8 @@ frame: { technique: 'loom', row: 10, column: 10, rows: 6, columns: 6, beads: {} 
     expect(selectionInFinishedRows(woven, { top: 10, left: 2, rows: 2, columns: 12, layer: 'canvas' })).toBe(false)
   })
 
-  it('reads a shaped Selection by its own cells, and the way the rows run', () => {
+  it('reads a shaped Selection by its own cells', () => {
     const shape = { top: 1, left: 0, rows: 2, columns: 2, cells: [{ row: 2, column: 1 }], layer: FRAME_ID }
     expect(selectionInFinishedRows(woven, shape)).toBe(false)
-    const fromTheLeft = withLayers(woven, { ownProgress: { direction: 'columns' as const, currentRow: 0, currentColumn: 2 } })
-    expect(selectionInFinishedRows(fromTheLeft, { top: 4, left: 1, rows: 1, columns: 1, layer: FRAME_ID })).toBe(true)
-    expect(selectionInFinishedRows(fromTheLeft, { top: 0, left: 2, rows: 1, columns: 1, layer: FRAME_ID })).toBe(false)
   })
 })

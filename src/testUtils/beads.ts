@@ -3,7 +3,7 @@ import { nextTick } from 'vue'
 import { CANVAS_HOLD_MS } from '../domain/hold'
 import { beadColorAt } from '../domain/layerBeads'
 import { projectDimensions } from '../domain/projectExtent'
-import { currentPass, ownRowWayOf, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
+import { rowProgressOf, rowProgressOn } from '../domain/rowProgress'
 import type { VueWrapper } from '@vue/test-utils'
 import ProjectSurface from '../components/canvas/ProjectSurface.vue'
 import { isFrameLayer, type GridPosition, type PreviewCell, type Rotation } from '../domain/grid'
@@ -169,14 +169,13 @@ export function outlinedBead(wrapper: Anywhere): GridPosition | undefined {
   return surface(wrapper).props('outlinedCell')
 }
 
-// How far the weaver has got, as the surface draws it: the rows (or columns) behind the pointer are finished, dimmed;
+// How far the weaver has got, as the surface draws it: the rows behind the pointer are finished, dimmed;
 // the one at it is outlined.
 export function rowProgressView(wrapper: Anywhere) {
   const project = drawnProject(wrapper)
   const enabled = rowProgressOn(project, frameIdIn(project))
-  const { direction } = ownRowWayOf(project, undefined, frameIdIn(project))
-  const current = currentPass(rowProgressOf(project, frameIdIn(project)))
-  return { enabled, direction, current, finished: enabled ? current : 0, markerShown: enabled }
+  const current = rowProgressOf(project, frameIdIn(project))
+  return { enabled, current, finished: enabled ? current : 0, markerShown: enabled }
 }
 
 /** Every ruler number the surface drew: the numbers of the Ruler layout it built for its view. */

@@ -581,7 +581,6 @@ describe('the numbers of a staggered Frame lying turned (ticket 1248)', () => {
 describe('every ruler counts left to right and top to bottom as seen (ticket 1165)', () => {
   const sheet = { row: 0, column: 0, rows: 3, columns: 4, technique: 'loom' as const, beads: {} }
   const TURNS: Rotation[] = [0, 90, 180, 270]
-  const WAYS = [{ direction: 'rows' }, { direction: 'columns' }, { direction: 'rows', reversed: true }, { direction: 'columns', reversed: true }] as const
   /** Each ruler's numbers in the order they stand on screen, from the left or from the top, one side of each. */
   const asSeen = (labels: RulerLabel[], kind: RulerLabel['kind']) => (['row', 'column'] as const).map((axis) => {
     const own = labels.filter((label) => label.kind === kind && label.axis === axis)
@@ -591,28 +590,26 @@ describe('every ruler counts left to right and top to bottom as seen (ticket 116
     const along = (label: RulerLabel) => Math.round(across ? label.x : label.y)
     return [...new Map(own.sort((a, b) => along(a) - along(b)).map((label) => [along(label), label.text])).values()]
   })
-  const framed = (frame: typeof sheet & { quarterTurns?: 1 }, way: (typeof WAYS)[number], rotation: Rotation) => {
-    const subject = bareProject({ technique: 'loom', frame: { ...frame, ...(frame.quarterTurns ? { angle: 90 } : {}) }, ownProgress: way })
+  const framed = (frame: typeof sheet & { quarterTurns?: 1 }, rotation: Rotation) => {
+    const subject = bareProject({ technique: 'loom', frame: { ...frame, ...(frame.quarterTurns ? { angle: 90 } : {}) } })
     // A turn carries the Frame off the top-left corner: look at it in the middle of a viewport that holds it.
     const view = (scroll?: { x: number; y: number }) => surfaceView({ space: OPEN_SPACE, technique: 'loom', frame, rotation, zoom: 1, scroll, viewport: { width: 2000, height: 2000 } })
     return rulerLayout(subject, view(view().scrollToCentre(sheet)), { fontPx: 11, numbers: true }, frameIdIn(subject)).labels
   }
 
-  it('counts the Frame\'s from 1 at the left and at the top at every Canvas turn, whichever way it is woven', () => {
+  it('counts the Frame\'s from 1 at the left and at the top at every Canvas turn', () => {
     for (const rotation of TURNS) {
-      for (const way of WAYS) {
-        const sides = asSeen(framed(sheet, way, rotation), 'frame')
-        expect(sides.map((numbers) => numbers.length).sort(), `${rotation}° ${way.direction}`).toEqual([3, 4])
-        for (const numbers of sides) {
-          expect(numbers, `${rotation}° ${way.direction}`).toEqual(numbers.map((_, index) => String(index + 1)))
-        }
+      const sides = asSeen(framed(sheet, rotation), 'frame')
+      expect(sides.map((numbers) => numbers.length).sort(), `${rotation}°`).toEqual([3, 4])
+      for (const numbers of sides) {
+        expect(numbers, `${rotation}°`).toEqual(numbers.map((_, index) => String(index + 1)))
       }
     }
   })
 
   it('counts a Frame lying a quarter round the same way, at every Canvas turn', () => {
     for (const rotation of TURNS) {
-      for (const numbers of asSeen(framed({ ...sheet, quarterTurns: 1 }, WAYS[2], rotation), 'frame')) {
+      for (const numbers of asSeen(framed({ ...sheet, quarterTurns: 1 }, rotation), 'frame')) {
         expect(numbers, `${rotation}°`).toEqual(numbers.map((_, index) => String(index + 1)))
       }
     }
@@ -631,35 +628,32 @@ describe('every ruler counts left to right and top to bottom as seen (ticket 116
 
   it('makes every 5th number counted that way the bold one', () => {
     const tall = { ...sheet, rows: 7 }
-    const labels = framed(tall, WAYS[0], 180)
+    const labels = framed(tall, 180)
     expect([...new Set(labels.filter((label) => label.axis === 'row' && label.fifth).map((label) => `${label.index}:${label.text}`))]).toEqual(['2:5'])
   })
 
   it('gives the counter the number the ruler shows on the current pass\'s line (ticket 0849)', () => {
     const peyote = { ...sheet, rows: 5, technique: 'peyote' as const }
     for (const rotation of [0, 90, 180, 270] as const) {
-      for (const way of WAYS) {
-        const subject = moveToRow(bareProject({ technique: 'peyote', frame: { ...peyote, angle: rotation }, ownProgress: way }), 3, frameIdIn(bareProject({ technique: 'peyote', frame: { ...peyote, angle: rotation }, ownProgress: way })))
-        const ref = frameIdIn(subject)
-        const surface = surfaceView({ space: OPEN_SPACE, technique: 'peyote', frame: placedFrame(subject, ref)!, frameLayer: ref, frameDrawing: ownDrawing(), rotation: 0, zoom: 1, viewport: { width: 2000, height: 2000 } })
-        const { labels } = rulerLayout(subject, surface, { fontPx: 11, numbers: true }, ref)
-        // The number standing at the current pass's first bead, on the ruler of the axis the pass counts along (rulerRenderer's
-        // `numbersPass`): the label nearest it, all of the ruler standing as far off the line.
-        const line = frameRowOrder(subject, ref).lineOf(3)!
-        const columns = way.direction === 'columns'
-        const first = surface.beadToPoint(columns ? { row: 0, column: line } : { row: line, column: 0 }, ref)
-        const axis = columns ? 'column' : 'row'
-        const own = labels.filter((label) => label.kind === 'frame' && label.axis === axis)
-        // The ruler runs along x on top and along y at the side: how far a number is off the bead is measured along it.
-        const spread = (of: (label: RulerLabel) => number) => Math.max(...own.map(of)) - Math.min(...own.map(of))
-        const alongX = spread((label) => label.x) > spread((label) => label.y)
-        const stands = (label: RulerLabel) => Math.abs(alongX ? label.x - first.x : label.y - first.y)
-        // The label of the pass's line (what `numbersPass` takes) shows the counter's number and stands at the bead's line, at most
-        // the half bead a staggered edge lies off it.
-        const shown = own.find((label) => label.position === line)!
-        expect(shown.text, `${rotation}° ${way.direction}`).toBe(String(passLine(subject, ref)!.line))
-        expect(stands(shown), `${rotation}° ${way.direction} stands`).toBeLessThanOrEqual(10)
-      }
+      const made = bareProject({ technique: 'peyote', frame: { ...peyote, angle: rotation } })
+      const subject = moveToRow(made, 3, frameIdIn(made))
+      const ref = frameIdIn(subject)
+      const surface = surfaceView({ space: OPEN_SPACE, technique: 'peyote', frame: placedFrame(subject, ref)!, frameLayer: ref, frameDrawing: ownDrawing(), rotation: 0, zoom: 1, viewport: { width: 2000, height: 2000 } })
+      const { labels } = rulerLayout(subject, surface, { fontPx: 11, numbers: true }, ref)
+      // The number standing at the current pass's first bead, on the rows' ruler (rulerRenderer's `numbersPass`): the
+      // label nearest it, all of the ruler standing as far off the line.
+      const line = frameRowOrder(subject, ref).lineOf(3)!
+      const first = surface.beadToPoint({ row: line, column: 0 }, ref)
+      const own = labels.filter((label) => label.kind === 'frame' && label.axis === 'row')
+      // The ruler runs along x on top and along y at the side: how far a number is off the bead is measured along it.
+      const spread = (of: (label: RulerLabel) => number) => Math.max(...own.map(of)) - Math.min(...own.map(of))
+      const alongX = spread((label) => label.x) > spread((label) => label.y)
+      const stands = (label: RulerLabel) => Math.abs(alongX ? label.x - first.x : label.y - first.y)
+      // The label of the pass's line (what `numbersPass` takes) shows the counter's number and stands at the bead's line,
+      // at most the half bead a staggered edge lies off it.
+      const shown = own.find((label) => label.position === line)!
+      expect(shown.text, `${rotation}°`).toBe(String(passLine(subject, ref)!.line))
+      expect(stands(shown), `${rotation}° stands`).toBeLessThanOrEqual(10)
     }
   })
 })

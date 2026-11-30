@@ -6,15 +6,13 @@ import { turnTableTo } from '../../domain/rotate'
 import { tableTurnOf } from '../../domain/table'
 import { frameById } from '../../domain/layerRecord'
 import { describe, expect, it, vi } from 'vitest'
-import { colorAt, withColors } from '../../domain/canvas'
+import { withColors } from '../../domain/canvas'
 import { createProject } from '../../domain/createProject'
 import { moveToRow, rowProgressOf } from '../../domain/rowProgress'
-import { turnedWithFrame } from '../../domain/rowWays'
 import type { Project } from '../../domain/project'
 import { en } from '../../i18n/en'
 import { editHarness } from '../../testUtils/editHarness'
 import { useRotateFrameFlow } from './useRotateFrameFlow'
-import { useDialogs } from '../shell/useDialogs'
 import { beadsOfLayer, frameOf } from '../../domain/layerRecord'
 import { frameSheetOf, withLayers } from '../../testUtils/layerFields'
 
@@ -35,8 +33,6 @@ function setup(project: Project | null = framed) {
     announce: vi.fn(),
     showToast: vi.fn(),
     messages: () => en,
-    locale: () => 'en' as const,
-    dialogs: useDialogs(),
   }
   return { deps, harness, ...useRotateFrameFlow(deps) }
 }
@@ -78,58 +74,13 @@ describe('useRotateFrameFlow (tickets 471, 0667, ADR 0066, 0079)', () => {
     expect(beadsOfLayer(harness.project, 'canvas')).toBe(beadsOfLayer(framed, 'canvas'))
   })
 
-  it('asks first once a row is marked done, and Cancel leaves the Project as it was (ticket 1184)', () => {
-    const woven = moveToRow(framed, 1, frameIdIn(framed))
-    const { deps, harness, onRotateFrame, rotateFramePrompt, cancelRotateFrame, frameTurns } = setup(woven)
+  it('turns at once with rows marked done, and keeps them (ticket 1292)', () => {
+    const woven = moveToRow(framed, 2, frameIdIn(framed))
+    const { harness, onRotateFrame } = setup(woven)
     onRotateFrame()
-
-    expect(deps.dialogs.open.value).toBe('rotate-frame')
-    expect(rotateFramePrompt.value).toEqual({
-      title: 'Turn the Frame?',
-      message: '1 row already done, woven top to bottom.',
-      reset: 'Rotate and reset progress',
-      keep: 'Rotate and keep progress',
-    })
-    expect(harness.project).toBe(woven)
-
-    cancelRotateFrame()
-    expect(deps.dialogs.open.value).toBeUndefined()
-    expect(harness.project).toBe(woven)
-    expect(harness.history.canUndo.value).toBe(false)
-    expect(frameTurns.value).toBe(0)
-    expect(deps.announce).not.toHaveBeenCalled()
-  })
-
-  it('keeps the rows: the Frame turns with its rows, and one Undo brings it back (tickets 0647, 1184)', () => {
-    const woven = moveToRow(framed, 1, frameIdIn(framed))
-    const { deps, harness, onRotateFrame, keepRowsRotateFrame } = setup(woven)
-    onRotateFrame()
-    keepRowsRotateFrame()
-
-    // Row 1 is done: the same beads stay finished, the red bead in it kept, not trimmed.
-    expect(deps.dialogs.open.value).toBeUndefined()
-    expect(frameOf(harness.project)).toMatchObject({ quarterTurns: 1 })
-    expect(rowProgressOf(harness.project, frameIdIn(harness.project))).toEqual(turnedWithFrame(rowProgressOf(woven, frameIdIn(woven)), 1))
-    expect(colorAt(frameOf(harness.project)!.beads, 0, 0)).toBe(RED)
-    expect(deps.announce).toHaveBeenCalledWith('Frame rotated')
-
-    harness.history.onUndo()
-    expect(frameSheetOf(harness.project)).toEqual(frameSheetOf(woven))
-    expect(rowProgressOf(harness.project, frameIdIn(harness.project))).toEqual(rowProgressOf(woven, frameIdIn(woven)))
-  })
-
-  it('starts over: the Frame turns, its progress back at the first row in the way as seen, one Undo step (ticket 1184)', () => {
-    const woven = moveToRow(framed, 1, frameIdIn(framed))
-    const { harness, onRotateFrame, startOverRotateFrame } = setup(woven)
-    onRotateFrame()
-    startOverRotateFrame()
 
     expect(frameOf(harness.project)).toMatchObject({ quarterTurns: 1 })
-    expect(rowProgressOf(harness.project, frameIdIn(harness.project))).toEqual({ way: 'down' })
-
-    harness.history.onUndo()
-    expect(rowProgressOf(harness.project, frameIdIn(harness.project))).toEqual(rowProgressOf(woven, frameIdIn(woven)))
-    expect(harness.history.canUndo.value).toBe(false)
+    expect(rowProgressOf(harness.project, frameIdIn(harness.project))).toBe(2)
   })
 
   it('does nothing without a Frame or without a Project', () => {

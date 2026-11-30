@@ -45,9 +45,9 @@ describe('TechniqueSection (tickets 568, 0626)', () => {
     expect(wrapper.get('[data-testid="x-brick-drop-value"]').text()).toBe('1')
   })
 
-  it('turns every control off when disabled, a setting with the reason its words give', async () => {
-    const wrapper = mountSection('brick', { disabled: true, techniqueDisabledBody: 'Rows are done.' })
-    expect(wrapper.get('[data-testid="x-technique"] button').attributes('aria-disabled')).toBe('true')
+  it('turns its settings off when disabled, with the reason their words give, the Technique staying on (ticket 1292)', async () => {
+    const wrapper = mountSection('brick', { disabled: true })
+    expect(wrapper.get('[data-testid="x-technique"] button').attributes('aria-disabled')).toBeUndefined()
     expect(wrapper.get('[data-testid="x-brick-drop-more"]').attributes('aria-disabled')).toBe('true')
     expect(wrapper.text()).toContain(en.weaveSettings.brickDrop!.locked)
   })

@@ -8,7 +8,6 @@ import { frameGrid } from '../testUtils/frameGrid'
 import { frameOf } from './layerRecord'
 import { withLayers } from '../testUtils/layerFields'
 
-
 function blank(columns: number, rows: number): Project {
   return createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: columns, height: rows, unit: 'beads' } })
 }
@@ -45,7 +44,7 @@ describe('an edit shares the rows it leaves alone', () => {
   })
 
   it('keepFinishedRows leaves an edit to the row being woven as it is, and shares the rest', () => {
-    const before = withLayers(blank(6, 5), { ownProgress: { direction: 'rows' as const, currentRow: 2, currentColumn: 0 } })
+    const before = withLayers(blank(6, 5), { rowProgress: 2 })
     const after = paintAt(before, [{ row: 3, column: 1 }], '#e63746')
 
     const kept = keepFinishedRows(before, after)
@@ -56,20 +55,10 @@ describe('an edit shares the rows it leaves alone', () => {
   })
 
   it('keepFinishedRows takes back an edit to a finished row, and says nothing changed', () => {
-    const before = withLayers(blank(6, 5), { ownProgress: { direction: 'rows' as const, currentRow: 2, currentColumn: 0 } })
+    const before = withLayers(blank(6, 5), { rowProgress: 2 })
     const after = paintAt(before, [{ row: 1, column: 1 }], '#e63746')
 
     expect(keepFinishedRows(before, after)).toBe(before)
-  })
-
-  it('keepFinishedRows takes back the finished columns of an edit, and keeps the rest of it', () => {
-    const before = withLayers(blank(6, 4), { ownProgress: { direction: 'columns' as const, currentRow: 0, currentColumn: 3 } })
-    const after = paintAt(before, [{ row: 1, column: 1 }, { row: 1, column: 4 }], '#e63746')
-
-    const kept = keepFinishedRows(before, after)
-
-    expect(frameGrid(kept)[1]!.map((cell) => cell.color)).toEqual([null, null, null, null, '#e63746', null])
-    expect(frameOf(kept)!.beads[0]).toBe(frameOf(before)!.beads[0])
   })
 
   it('keepFinishedRows leaves the edit alone while Row progress is off', () => {

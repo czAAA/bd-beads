@@ -1,10 +1,9 @@
 import { shallowRef, watch, type ShallowRef } from 'vue'
-import { fillBlanks } from '../../domain/fillBlanks'
-import { frameIdOf, frameOf, framesOf, lastEditedFrameId } from '../../domain/layerRecord'
-import { columnsAsSeen, moveToRow, resetRowProgress, rowProgressPosition, rowProgressStarted, seenWayOf, toggleRowDirection, turnRowDirectionTo, type SeenWay } from '../../domain/rowProgress'
+import { frameOf, lastEditedFrameId } from '../../domain/layerRecord'
+import { moveToRow, resetRowProgress, rowProgressPosition, rowProgressStarted } from '../../domain/rowProgress'
 import type { FrameRef } from '../../domain/grid'
 import type { Project } from '../../domain/project'
-import { rowProgressAnnouncement, seenWayWords } from '../../i18n/rowProgressWords'
+import { rowProgressAnnouncement } from '../../i18n/rowProgressWords'
 import type { Translations } from '../../i18n/translations'
 import type { MessageTone, Toast } from '../ui/useToasts'
 import { useDialogs, type Dialogs } from '../shell/useDialogs'
@@ -13,7 +12,7 @@ import { useDialogs, type Dialogs } from '../shell/useDialogs'
 export interface RowOpsDeps {
   currentProject: () => Project | undefined
   replaceProject: (project: Project) => void
-  /** The success toast after the direction turns (ticket 411), and the one saying a row marked done held a drawing. */
+  /** The toast saying a row marked done held a drawing (ticket 0848). */
   showToast: (id: string, text: string, tone?: MessageTone, action?: Toast['action']) => void
   messages: () => Translations
   /** The dialog registry its questions open through (ticket 0618); its own when none is given. */
@@ -31,7 +30,7 @@ export interface RowPress {
   frame: FrameRef
   /** Row done, or Row not done. */
   done: boolean
-  /** The pass it left and the one it reached, in the Row direction it was pressed in. */
+  /** The pass it left and the one it reached. */
   from: number
   to: number
   /** Whether it marked the last pass: Pattern done plays once. */
@@ -45,7 +44,7 @@ export function useRowOps(deps: RowOpsDeps) {
   const rowPress: ShallowRef<RowPress | undefined> = shallowRef()
   let presses = 0
 
-  /** Stops the Pattern's motion at once: Reset progress, a turn of the direction, Undo or Redo (ticket 0730). */
+  /** Stops the Pattern's motion at once: Reset progress, Undo or Redo (ticket 0730). */
   function stopRowMotion() {
     rowPress.value = undefined
   }
@@ -55,37 +54,6 @@ export function useRowOps(deps: RowOpsDeps) {
   /** The Frame a Row progress control acts on (ticket 1218): the one whose strip it is on, else the Last edited Frame
    * (ticket 1222), which the Progress bar and the keys are of. */
   const named = (given: FrameRef | undefined): FrameRef => given ?? lastEditedFrameId(deps.currentProject())
-
-  /** Writes the Project with a Frame's rows turned another way, and says so: not an undo step (ticket 32). */
-  function turnTo(frame: FrameRef, turn: (project: Project) => Project) {
-    const project = deps.currentProject()
-    if (project) {
-      const turned = turn(project)
-      // A Technique woven in rows only has nothing to turn (ticket 487), and the way the rows run already turns nothing.
-      if (turned === project) return
-      stopRowMotion()
-      deps.replaceProject(turned)
-      // Said once per change, whether the list or the key turned it (ticket 411).
-      const t = deps.messages().rowProgress
-      // The way as seen names its noun too (spec 1182): top to bottom and bottom to top are rows, the others columns.
-      const { toast } = seenWayWords(t, seenWayOf(turned, frame))
-      // The way left keeps its own pointer: said, so its rows marked done don't look lost (ticket 0849, F-04-04).
-      const kept = rowProgressPosition(project, frame).current > 0 ? (columnsAsSeen(project, frame) ? t.columnsKeptToast : t.rowsKeptToast) : undefined
-      deps.showToast('row-direction', kept ? fillBlanks(t.directionKeptToast, { toast, kept }) : toast, 'success')
-    }
-  }
-
-  /** The `D` key: the rows on to the next of the four ways (ticket 0589). */
-  function onToggleRowDirection(given?: FrameRef) {
-    const frame = named(given)
-    turnTo(frame, (project) => toggleRowDirection(project, frame))
-  }
-
-  /** A way chosen from Turn row direction's list (ticket 0973, UX-060): the rows run that way, its own count back. */
-  function onSetRowDirection(way: SeenWay, given?: FrameRef) {
-    const frame = named(given)
-    turnTo(frame, (project) => turnRowDirectionTo(project, way, frame))
-  }
 
   /** Points the row pointer at a pass: a press of Row done or Row not done (`pressed`), or the Homepage cuff's jump. The row it
    * reaches is said aloud (ticket 0934); the view stays where it is (ticket 1249). */
@@ -136,7 +104,7 @@ export function useRowOps(deps: RowOpsDeps) {
     resetting = undefined
   }
 
-  /** Reset progress after the question: the pointers go back to the first row, the direction stays. */
+  /** Reset progress after the question: the pointer goes back to the first row. */
   function onConfirmResetProgress() {
     resetProgressConfirmOpen.value = false
     const project = deps.currentProject()
@@ -147,12 +115,9 @@ export function useRowOps(deps: RowOpsDeps) {
   }
 
   /** Says why a drawing did not land: rows marked done took it back (ticket 0848). One toast, replaced, not stacked. */
-  function tellMarkedDone(project: Project) {
-    const t = deps.messages().rowProgress
-    // The Frame whose rows hold the drawing back: the first with a pass done.
-    const holding = framesOf(project).map(frameIdOf).find((frame) => rowProgressStarted(project, frame)) ?? lastEditedFrameId(project)
-    deps.showToast('marked-done', columnsAsSeen(project, holding) ? t.columnMarkedDoneToast : t.markedDoneToast, 'info')
+  function tellMarkedDone() {
+    deps.showToast('marked-done', deps.messages().rowProgress.markedDoneToast, 'info')
   }
 
-  return { rowPress, stopRowMotion, tellMarkedDone, onToggleRowDirection, onSetRowDirection, onMoveRow, jumpToRow, resetProgressConfirmOpen, onResetProgress, onCancelResetProgress, onConfirmResetProgress }
+  return { rowPress, stopRowMotion, tellMarkedDone, onMoveRow, jumpToRow, resetProgressConfirmOpen, onResetProgress, onCancelResetProgress, onConfirmResetProgress }
 }

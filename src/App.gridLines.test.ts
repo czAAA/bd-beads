@@ -73,7 +73,6 @@ describe('Ruler numbers are display-only (ticket 447)', () => {
 })
 
 describe('"Remove selected row/column" Tool (ticket 123)', () => {
-
   it('enables once a drag selects a whole row or column', async () => {
     const wrapper = await mountSized(4, 4)
 

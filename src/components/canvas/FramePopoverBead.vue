@@ -18,7 +18,8 @@ import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 
 // The Frame popover's Bead and Technique (MarginSheet card, Calmer sheet; ticket 1257): the legend's Bead pickers, then
-// the Technique and its settings as its description names them; those two wait while a row is marked done. It only asks.
+// the Technique and its settings as its description names them; the settings wait while a row is marked done, the
+// Technique asks first (ticket 1292). It only asks.
 const props = defineProps<{ project: Project; frame: FrameId }>()
 const emit = defineEmits<{
   'replace-bead': [beadId: string]
@@ -37,7 +38,7 @@ const summary = computed(() => [bead.value && beadLabel(bead.value), techniqueNa
 const listEl = ref<HTMLElement>()
 const roving = useRovingFocus(listEl, { selector: '[role="radio"]', axis: () => 'vertical' })
 function choose(next: Technique): void {
-  if (!locked.value && next !== technique.value) emit('set-technique', next)
+  if (next !== technique.value) emit('set-technique', next)
 }
 </script>
 
@@ -57,8 +58,6 @@ function choose(next: Technique): void {
             :aria-checked="each === technique"
             :tabindex="each === technique ? 0 : -1"
             :label="techniqueName(t, each)"
-            :disabled="locked"
-            :disabled-body="locked ? t.tooltips.rowProgressLockedTechnique : undefined"
             :data-testid="`frame-popover-technique-${each}`"
             @click="choose(each)"
           >
@@ -78,7 +77,7 @@ function choose(next: Technique): void {
         :testid="settingTestid('frame-popover', setting)"
         @update:model-value="emit('set-setting', setting.id, $event)"
       />
-      <MarkedDoneLine v-if="locked" testid="frame-popover-technique-locked" :line="t.tooltips.rowProgressLockedTechnique" @reset-progress="emit('reset-progress')" />
+      <MarkedDoneLine v-if="settings[0]?.disabledBody" testid="frame-popover-technique-locked" :line="settings[0].disabledBody" @reset-progress="emit('reset-progress')" />
     </div>
   </PanelSection>
 </template>

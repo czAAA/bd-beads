@@ -115,12 +115,12 @@ describe('the shadow under the rows marked done, drawn with the Frame\'s beads',
   })
 
   it('lies round a turned Frame\'s done lines as one shape', () => {
-    // Three passes of 8 beads done on a Frame lying a quarter turned: three columns, touching side by side.
+    // Three passes of 5 beads done on a Frame lying a quarter turned: three columns, touching side by side.
     const [loop, ...others] = cutLoops(drawn(projectOf('loom', 5, 8, 3, 1)).calls)
 
     expect(others).toEqual([])
     const [left, top, right, bottom] = boundsOf(loop!)
-    expect([right! - left!, bottom! - top!]).toEqual([160, 60])
+    expect([right! - left!, bottom! - top!]).toEqual([60, 100])
   })
 
   it('is drawn in the Frame\'s own px, drawn alone too', () => {
@@ -194,7 +194,8 @@ describe('what Row progress costs, however many passes are done (ADR 0104)', () 
   ] as const)('draws the overlay again for a pan with the same calls at 10 and 250 passes done, in %s turned %i quarters', (technique, quarterTurns) => {
     const calls = (done: number) => {
       const recording = recordingContext()
-      renderOverlay(recording.context, inputOf(long(technique, quarterTurns, done)))
+      // A view over the whole long Frame, so its current pass is in it at either end.
+      renderOverlay(recording.context, inputOf(long(technique, quarterTurns, done), { region: { x: -8000, y: -8000, width: 20000, height: 20000 } }))
       return recording.calls.map(({ name }) => name)
     }
 

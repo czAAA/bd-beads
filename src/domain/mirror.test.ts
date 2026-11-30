@@ -539,7 +539,6 @@ describe('the Mirror bar\'s settings (ContextBar card, Mirror bar)', () => {
 })
 
 describe('Radial counterparts on a grid (ticket 0705, spec 0702)', () => {
-
   it('at Fold 4 turns the position a quarter at a time about the Frame\'s centre by index, as Rotate turns a fragment (ADR 0052), on a Frame of odd and of even size', () => {
     const odd = layerSheet(framed('loom', 5, 5), FRAME_ID)
     expect(cells(counterparts(odd, radial(4), [at(0, 0)]))).toEqual([[0, 0], [0, 4], [4, 4], [4, 0]])

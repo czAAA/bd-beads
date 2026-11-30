@@ -10,13 +10,13 @@ import { changeCanvasWeave, changeFrame, frameChangeDiscardsProgress, type Frame
 import { shownBeads } from './layers'
 import { beadColorAt } from './layerBeads'
 import { createProject } from './createProject'
-import { rowProgressOf, rowProgressOn } from './rowProgress'
+import { moveToRow, rowProgressOf, rowProgressOn } from './rowProgress'
 import { frameWithEdgeStep, withFrameResized } from './frame'
 import { frameWeave } from './layerWeave'
-import type { Project, RowProgress } from './project'
+import type { Project } from './project'
 import { beadsOfLayer, canvasOf, frameOf } from './layerRecord'
 import { withFrameSheet } from './frameSheet'
-import { frameSheetOf, type LayersChange, layersView, withLayers, pointersOf } from '../testUtils/layerFields'
+import { frameSheetOf, type LayersChange, layersView, withLayers } from '../testUtils/layerFields'
 import type { CanvasSheet } from '../testUtils/onCanvas'
 import { placeOf } from '../testUtils/placeOf'
 
@@ -46,9 +46,6 @@ function framed(overrides: LayersChange = {}): Project {
   return withLayers(base, { frame: sheet(frame), ...overrides })
 }
 
-/** Row progress on an upright Frame, its rows running down (`rows`) or across (`columns`) as seen, with a pointer on
- * each of those two ways. */
-const woven = (direction: 'rows' | 'columns', down = 5, right = 3): RowProgress => ({ way: direction === 'rows' ? 'down' : 'right', ...(down ? { down } : {}), ...(right ? { right } : {}) })
 
 describe('changeFrame naming the Frame (ticket 555)', () => {
   it('sets the name, keeps the rest of the Frame, and an empty name clears it', () => {
@@ -66,7 +63,7 @@ describe('changeFrame naming the Frame (ticket 555)', () => {
   })
 
   it('still names a Frame once a pass is done', () => {
-    expect(changeFrame(framed({ rowProgress: woven('rows') }), { name: 'Moth' }, frameIdIn(framed({ rowProgress: woven('rows') }))).kind).toBe('changed')
+    expect(changeFrame(framed({ rowProgress: 5 }), { name: 'Moth' }, frameIdIn(framed({ rowProgress: 5 }))).kind).toBe('changed')
   })
 })
 
@@ -77,21 +74,21 @@ describe('changeFrame', () => {
       ['technique settings', { techniqueSettings: { peyoteDrop: 2 } }],
     ]
     it.each(changes)('refuses %s once Row progress is on and a pass is done (ticket 411)', (_name, change) => {
-      const project = framed({ rowProgress: woven('rows') })
+      const project = framed({ rowProgress: 5 })
       expect(changeFrame(project, change, frameIdIn(project))).toEqual({ kind: 'refused', reason: 'locked' })
     })
 
     it.each(changes)('allows %s while Row progress is on but no pass is done (ticket 411)', (_name, change) => {
-      const project = framed({ rowProgress: woven('rows', 0, 0) })
+      const project = framed({ rowProgress: 0 })
       expect(changeFrame(project, change, frameIdIn(project)).kind).not.toBe('refused')
     })
 
     it('lets Remove Frame through with passes done, clearing them with the Frame (tickets 426, 0664)', () => {
-      const project = framed({ rowProgress: woven('columns', 5, 3) })
+      const project = framed({ rowProgress: 5 })
       const result = changeFrame(project, { remove: true }, frameIdIn(project))
       if (result.kind !== 'changed') throw new Error('expected a change')
       expect(frameOf(result.project)).toBeUndefined()
-      expect(rowProgressOf(result.project, frameIdIn(result.project))).toEqual({ way: 'down' })
+      expect(rowProgressOf(result.project, frameIdIn(result.project))).toBe(0)
     })
 
     it('needs a Frame to remove a line from', () => {
@@ -127,7 +124,7 @@ describe('changeFrame', () => {
     it('is on at the first Frame set, the pointers at the first pass (ticket 0664: Row progress is the Frame\'s)', () => {
       const result = changeFrame(open(), { set: frame }, frameIdIn(open()))
       if (result.kind !== 'changed') throw new Error('expected a change')
-      expect(rowProgressOf(result.project, frameIdIn(result.project))).toEqual({ way: 'down' })
+      expect(rowProgressOf(result.project, frameIdIn(result.project))).toBe(0)
       expect(rowProgressOn(result.project, frameIdIn(result.project))).toBe(true)
     })
 
@@ -143,7 +140,7 @@ describe('changeFrame', () => {
       const reset = changeFrame(removed.project, { set: frame }, frameIdIn(removed.project))
       if (reset.kind !== 'changed') throw new Error('expected a change')
       expect(rowProgressOn(reset.project, frameIdIn(reset.project))).toBe(true)
-      expect(pointersOf(rowProgressOf(reset.project, frameIdIn(reset.project)))).toEqual({})
+      expect(rowProgressOf(reset.project, frameIdIn(reset.project))).toBe(0)
     })
   })
 
@@ -151,28 +148,27 @@ describe('changeFrame', () => {
     const changes: FrameChange[] = [{ set: frame }, { removeLine: { axis: 'row', index: 0 } }, { technique: 'peyote' }]
 
     it('is true only for Remove Frame once a pass is done', () => {
-      expect(frameChangeDiscardsProgress(framed({ rowProgress: woven('rows', 1, 0) }), { remove: true }, frameIdIn(framed({ rowProgress: woven('rows', 1, 0) })))).toBe(true)
-      expect(frameChangeDiscardsProgress(framed({ rowProgress: woven('columns', 0, 2) }), { remove: true }, frameIdIn(framed({ rowProgress: woven('columns', 0, 2) })))).toBe(true)
+      expect(frameChangeDiscardsProgress(framed({ rowProgress: 1 }), { remove: true }, frameIdIn(framed({ rowProgress: 1 })))).toBe(true)
+      expect(frameChangeDiscardsProgress(framed({ rowProgress: 1 }), { technique: 'peyote' }, frameIdIn(framed({ rowProgress: 1 })))).toBe(false)
     })
 
     it('is false for Remove Frame while no pass is done, since nothing is thrown away', () => {
-      expect(frameChangeDiscardsProgress(framed({ rowProgress: woven('rows', 0, 0) }), { remove: true }, frameIdIn(framed({ rowProgress: woven('rows', 0, 0) })))).toBe(false)
+      expect(frameChangeDiscardsProgress(framed({ rowProgress: 0 }), { remove: true }, frameIdIn(framed({ rowProgress: 0 })))).toBe(false)
       const unframed = withFrameSheet(framed(), undefined, { frame: frameIdIn(framed()) })
       expect(frameChangeDiscardsProgress(unframed as Project, { remove: true }, frameIdIn(unframed as Project))).toBe(false)
     })
 
     it.each(changes)('is false for every other change, passes done or not (%j)', (change) => {
-      expect(frameChangeDiscardsProgress(framed({ rowProgress: woven('rows', 3, 0) }), change, frameIdIn(framed({ rowProgress: woven('rows', 3, 0) })))).toBe(false)
+      expect(frameChangeDiscardsProgress(framed({ rowProgress: 3 }), change, frameIdIn(framed({ rowProgress: 3 })))).toBe(false)
     })
   })
 
   describe('Row progress pointers', () => {
-    it.each(['rows', 'columns'] as const)('keeps both pointers inside a smaller Frame (%s)', (direction) => {
-      const wide = framed({ frame: sheet({ row: 10, column: 10, rows: 50, columns: 30 }), rowProgress: woven(direction, 40, 25) })
+    it('keeps the count inside a smaller Frame', () => {
+      const wide = framed({ frame: sheet({ row: 10, column: 10, rows: 50, columns: 30 }), rowProgress: 40 })
       const next = withFrameResized(wide, { row: 0, column: 0, rows: 2, columns: 2 }, frameIdIn(wide))
       // One past the last pass means every pass is done (ticket 411).
-      expect((rowProgressOf(next, frameIdIn(next)).down ?? 0)).toBeLessThanOrEqual(2)
-      expect((rowProgressOf(next, frameIdIn(next)).right ?? 0)).toBeLessThanOrEqual(2)
+      expect(rowProgressOf(next, frameIdIn(next))).toBe(2)
     })
   })
 
@@ -201,18 +197,25 @@ describe('changeFrame', () => {
       expect(beadsOfLayer(result.project, 'canvas')).toEqual(beadsOfLayer(project, 'canvas'))
     })
 
-    it('moves a Frame whose rows are untouched to the starting way of its new Technique', () => {
-      const result = changeFrame(framed(), { technique: 'peyote' }, frameIdIn(framed()))
-      if (result.kind !== 'changed') throw new Error('expected a change')
-      // Left to right as seen, on an upright Canvas: down the Frame's columns.
-      expect(rowProgressOf(result.project, frameIdIn(result.project))).toEqual({ way: 'right' })
+    it('changes the Technique at once and starts Row progress over, a pass done or not (ticket 1292)', () => {
+      for (const done of [0, 3]) {
+        const before = framed({ rowProgress: done })
+        const result = changeFrame(before, { technique: 'peyote' }, frameIdIn(before))
+        if (result.kind !== 'changed') throw new Error('expected a change')
+        expect(rowProgressOf(result.project, frameIdIn(result.project))).toBe(0)
+        expect(frameOf(result.project)!.beads).toEqual(frameOf(before)!.beads)
+      }
     })
 
-    it('sets the new Technique\'s way even once the weaver has turned the rows by hand (spec 1182)', () => {
-      const turned = framed({ ownProgress: { direction: 'rows', reversed: true, currentRow: 0, currentColumn: 0 } })
-      const result = changeFrame(turned, { technique: 'peyote' }, frameIdIn(turned))
-      if (result.kind !== 'changed') throw new Error('expected a change')
-      expect(rowProgressOf(result.project, frameIdIn(result.project))).toEqual({ way: 'right' })
+    it('does the same on a Custom frame, whose Technique no longer waits (ticket 1292)', () => {
+      const open = framed()
+      const placed = changeFrame(open, { custom: { shape: 'fringeEarring', size: 7, centre: { row: 30, column: 30 } } }, frameIdIn(open))
+      if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
+      const woven = moveToRow(placed.project, 2, frameIdIn(placed.project))
+      const next = frameOf(woven)!.technique === 'peyote' ? 'brick' : 'peyote'
+      const result = changeFrame(woven, { technique: next }, frameIdIn(woven))
+      if (result.kind !== 'changed') throw new Error(`expected a change, got ${result.kind}`)
+      expect(rowProgressOf(result.project, frameIdIn(result.project))).toBe(0)
     })
 
     it('is no change to the Technique it already has', () => {
@@ -265,14 +268,14 @@ describe('changeFrame', () => {
     })
 
     it('is refused once a pass is done (Row progress)', () => {
-      const started = framed({ frame: { ...sheet(frame), technique: 'brick' }, rowProgress: woven('rows', 2, 0) })
+      const started = framed({ frame: { ...sheet(frame), technique: 'brick' }, rowProgress: 2 })
       expect(changeFrame(started, { techniqueSettings: { brickDrop: 2 } }, frameIdIn(started))).toEqual({ kind: 'refused', reason: 'locked' })
     })
   })
 
   describe('the Canvas\'s Technique (ticket 492)', () => {
     it('switches at any time, even with a pass done, and leaves the Frame woven as it was', () => {
-      const started = framed({ rowProgress: woven('rows', 2, 0), beads: withColors({}, [{ row: 40, column: 1, color: '#222222' }]) })
+      const started = framed({ rowProgress: 2, beads: withColors({}, [{ row: 40, column: 1, color: '#222222' }]) })
       const result = changeCanvasWeave(started, { technique: 'peyote' })
       expect(canvasOf(result).technique).toBe('peyote')
       expect(frameOf(result)?.technique).toBe('loom')
@@ -431,10 +434,10 @@ describe('changeFrame', () => {
     })
 
     it('is allowed after Row progress has started, and the pointer stays with the Frame', () => {
-      const project = framed({ frame: sheet(frame, frameBeads), rowProgress: woven('rows') })
+      const project = framed({ frame: sheet(frame, frameBeads), rowProgress: 5 })
       const result = changeFrame(project, { move: { x: 0, y: 2 * BEAD } }, frameIdIn(project))
       if (result.kind !== 'changed') throw new Error('expected a change')
-      expect(pointersOf(rowProgressOf(result.project, frameIdIn(result.project)))).toEqual({ down: 5, right: 3 })
+      expect(rowProgressOf(result.project, frameIdIn(result.project))).toBe(5)
     })
 
     it('moves exactly as far as asked on peyote too, nothing snapping it to the Canvas (spec 1234)', () => {
@@ -500,8 +503,8 @@ describe('Remove Frame takes the Frame\'s beads with it (tickets 497, 1215)', ()
   })
 
   it('clears the passes with the Frame', () => {
-    const next = removed(framed({ frame: sheet(frame, frameBeads), rowProgress: woven('rows', 3, 2) }))
-    expect(pointersOf(rowProgressOf(next, frameIdIn(next)))).toEqual({})
+    const next = removed(framed({ frame: sheet(frame, frameBeads), rowProgress: 3 }))
+    expect(rowProgressOf(next, frameIdIn(next))).toBe(0)
   })
 })
 
@@ -529,12 +532,12 @@ describe('changeFrame placing a Frame (ticket 495)', () => {
   })
 
   it('restarts Row progress at the first pass', () => {
-    const next = (changeFrame(framed({ rowProgress: woven('rows', 0, 0) }), { place }, frameIdIn(framed({ rowProgress: woven('rows', 0, 0) }))) as { project: Project }).project
-    expect(pointersOf(rowProgressOf(next, frameIdIn(next)))).toEqual({})
+    const next = (changeFrame(framed({ rowProgress: 0 }), { place }, frameIdIn(framed({ rowProgress: 0 }))) as { project: Project }).project
+    expect(rowProgressOf(next, frameIdIn(next))).toBe(0)
   })
 
   it('is refused once a pass is done', () => {
-    expect(changeFrame(framed({ rowProgress: woven('rows', 3, 2) }), { place }, frameIdIn(framed({ rowProgress: woven('rows', 3, 2) })))).toEqual({ kind: 'refused', reason: 'locked' })
+    expect(changeFrame(framed({ rowProgress: 3 }), { place }, frameIdIn(framed({ rowProgress: 3 })))).toEqual({ kind: 'refused', reason: 'locked' })
   })
 })
 
@@ -556,7 +559,6 @@ describe('changing the Technique of a Frame over a Canvas woven alike (ADR 0066)
     expect(colorAt(beadsOfLayer(removed.project, 'canvas'), 40, 3)).toBe('#e63746')
   })
 })
-
 
 describe('Folded beads: a Frame keeps what it gives up (tickets 0638, 1215, ADR 0066)', () => {
   const RED = '#111111'

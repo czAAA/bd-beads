@@ -204,7 +204,6 @@ describe('the Hand tool', () => {
   })
 })
 
-
 describe('the first-run welcome over an empty Project (tickets 0725, 0798, FirstRunHints card)', () => {
   const hints = (wrapper: ReturnType<typeof mountApp>) => wrapper.find('[data-testid="first-run-hints"]')
 

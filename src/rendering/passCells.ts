@@ -4,7 +4,6 @@ import { rowOrderOf, turnedGrid } from '../domain/frameShape'
 import type { LayerGeometry } from '../domain/layerGeometry'
 import { beadsOfLayer, frameById } from '../domain/layerRecord'
 import { frameWeave } from '../domain/layerWeave'
-import { ownRowWayOf } from '../domain/rowProgress'
 import { beadRoundness, describeWeave, type Weave } from '../domain/weave'
 import type { VisiblePositions } from '../domain/weaveGeometry'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching, type ProjectTheme } from './beadLook'
@@ -119,7 +118,7 @@ export function passCells(project: DrawnProject, space: Space, geometry: LayerGe
   // The Frame's Row order in its own rows (turned, it lies in others: ticket 0667), or one over the Project drawn alone,
   // measured as its space is.
   const { rows, columns } = frame ?? space
-  const order = rowOrderOf({ ...weave, shape: frame?.shape, settings: frame?.settings, quarterTurns: frame?.quarterTurns, rows, columns }, ownRowWayOf(project, undefined, ref))
+  const order = rowOrderOf({ ...weave, shape: frame?.shape, settings: frame?.settings, quarterTurns: frame?.quarterTurns, rows, columns })
   if (frame && !geometry.grid) {
     // A Custom frame's pass is its layout's beads, named by round and place, each at its panel's angle (ticket 0594); a
     // turned Frame's is its own grid's, all at its turn.

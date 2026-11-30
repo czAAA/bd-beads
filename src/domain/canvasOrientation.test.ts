@@ -10,7 +10,7 @@ describe('the Canvas orientation (ticket 0672)', () => {
     expect(turnedOrientation(30, 720)).toBe(30)
   })
 
-  it('reads as the quarter turn it is nearest, which exports, sizes as seen and Row direction go by', () => {
+  it('reads as the quarter turn it is nearest, which exports, sizes as seen and the rows as seen go by', () => {
     expect(nearestQuarterTurn(0)).toBe(0)
     expect(nearestQuarterTurn(30)).toBe(0)
     expect(nearestQuarterTurn(50)).toBe(90)

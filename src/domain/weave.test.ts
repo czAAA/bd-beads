@@ -13,10 +13,10 @@ function sorted(positions: { row: number; column: number }[]) {
 
 /** How many beads each pass weaves on a line of `length` beads, over `lines` lines. */
 function passSizes(lines: number, length: number): number[] {
-  const sizes = Array.from({ length: passesOf({ technique: 'peyote' }).count(lines, 'rows') }, () => 0)
+  const sizes = Array.from({ length: passesOf({ technique: 'peyote' }).count(lines) }, () => 0)
   for (let line = 0; line < lines; line += 1) {
     for (let along = 0; along < length; along += 1) {
-      sizes[passesOf({ technique: 'peyote' }).of(line, along, 'rows')] += 1
+      sizes[passesOf({ technique: 'peyote' }).of(line, along)] += 1
     }
   }
   return sizes
@@ -32,20 +32,19 @@ describe('peyote passes', () => {
   })
 
   it('counts one pass for one line and two more for each further line', () => {
-    expect([0, 1, 2, 3].map((lines) => passesOf({ technique: 'peyote' }).count(lines, 'rows'))).toEqual([0, 1, 3, 5])
+    expect([0, 1, 2, 3].map((lines) => passesOf({ technique: 'peyote' }).count(lines))).toEqual([0, 1, 3, 5])
   })
 
   it('puts a pass on the line it belongs to', () => {
-    expect([0, 1, 2, 3, 4].map((pass) => passesOf({ technique: 'peyote' }).lineOf(pass, 'rows'))).toEqual([0, 1, 1, 2, 2])
+    expect([0, 1, 2, 3, 4].map((pass) => passesOf({ technique: 'peyote' }).lineOf(pass))).toEqual([0, 1, 1, 2, 2])
   })
 })
 
 describe('loom and brick stitch passes', () => {
   it.each(['loom', 'brick'] as const)('are one whole line on %s', (technique) => {
-    expect(passesOf({ technique }).count(5, 'rows')).toBe(5)
-    expect(passesOf({ technique }).of(3, 4, 'rows')).toBe(3)
-    expect(passesOf({ technique }).lineOf(3, 'rows')).toBe(3)
-    expect(passesOf({ technique }).lines(3, 'rows')).toEqual([3])
+    expect(passesOf({ technique }).count(5)).toBe(5)
+    expect(passesOf({ technique }).of(3, 4)).toBe(3)
+    expect(passesOf({ technique }).lineOf(3)).toBe(3)
   })
 })
 
@@ -320,7 +319,6 @@ describe('describeWeave: every question a Weave answers (ticket 481)', () => {
     expect(description.box(here, 2, 2)).toMatchObject({ width: 2, height: 2 })
     expect(description.turned({ row: 1, column: 2 }, { rows: 5, columns: 4 })).toEqual({ row: 2, column: 3 })
     expect(description.center(here, 2, 2)).toEqual({ x: 15 + rowOffset(weave, here.row, 2), y: 9 + columnOffset(weave, here.column, 2) })
-    expect(description.passes.lines(3, 'rows')).toEqual([description.passes.lineOf(3, 'rows')])
     expect(description.stepMm(bead).across).toBeCloseTo(step.across)
     expect(description.stepMm(bead).down).toBeCloseTo(step.down)
     // A Frame's first row and column are never shifted, so its corner is a whole cell per row and column (ticket 0622).

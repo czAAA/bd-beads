@@ -1,9 +1,8 @@
 import { frameIdIn } from '../../testUtils/frameId'
-import { firstOf, SECOND, twoFrames } from '../../testUtils/twoFrames'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, shallowRef } from 'vue'
 import { createProject } from '../../domain/createProject'
-import { moveToRow, ownRowWayOf, resetRowProgress, rowProgressOf, toggleRowDirection } from '../../domain/rowProgress'
+import { moveToRow, resetRowProgress, rowProgressOf } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
 import { en } from '../../i18n/en'
 import { useRowOps } from './useRowOps'
@@ -11,7 +10,6 @@ import { withLayers } from '../../testUtils/layerFields'
 import { frameOf } from '../../domain/layerRecord'
 import { editHarness } from '../../testUtils/editHarness'
 import { frameGrid, withFrameGrid } from '../../testUtils/frameGrid'
-import { turnedClockwise } from '../../testUtils/rotated'
 
 const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 5, unit: 'beads' } })
 const tracking = base
@@ -37,75 +35,6 @@ describe('useRowOps', () => {
     vi.useRealTimers()
   })
 
-  it('commits the turned Row direction', () => {
-    const { deps, onToggleRowDirection } = setup(tracking)
-    onToggleRowDirection()
-    expect(replaced(deps)).toEqual(toggleRowDirection(tracking, frameIdIn(tracking)))
-  })
-
-  it('says the new direction in a success toast, once per change, whoever turned it (ticket 411)', () => {
-    const showToast = vi.fn()
-    const deps = { currentProject: () => tracking, replaceProject: vi.fn(), showToast, messages: () => en }
-    const { onToggleRowDirection } = useRowOps(deps)
-    onToggleRowDirection()
-    expect(showToast).toHaveBeenCalledTimes(1)
-    expect(showToast).toHaveBeenCalledWith('row-direction', en.rowProgress.directionToastColumns, 'success')
-
-    const columns = toggleRowDirection(tracking, frameIdIn(tracking))
-    const back = { ...deps, currentProject: () => columns }
-    useRowOps(back).onToggleRowDirection()
-    expect(showToast).toHaveBeenLastCalledWith('row-direction', en.rowProgress.directionToastRowsReversed, 'success')
-
-    const upward = toggleRowDirection(columns, frameIdIn(columns))
-    useRowOps({ ...deps, currentProject: () => upward }).onToggleRowDirection()
-    expect(showToast).toHaveBeenLastCalledWith('row-direction', en.rowProgress.directionToastColumnsReversed, 'success')
-
-    const leftward = toggleRowDirection(upward, frameIdIn(upward))
-    useRowOps({ ...deps, currentProject: () => leftward }).onToggleRowDirection()
-    expect(showToast).toHaveBeenLastCalledWith('row-direction', en.rowProgress.directionToastRows, 'success')
-  })
-
-  it('names the way the rows now run as seen, the Canvas turned, with the noun as seen (spec 1182)', () => {
-    const showToast = vi.fn()
-    const replaceProject = vi.fn()
-    const turned = turnedClockwise(tracking)
-    const deps = { currentProject: () => turned, replaceProject, showToast, messages: () => en }
-    useRowOps(deps).onSetRowDirection('down')
-    // Kept as seen; on the Canvas turned a quarter, down the Frame's own columns (ticket 1185).
-    expect(rowProgressOf(replaceProject.mock.calls[0]![0] as Project, frameIdIn(replaceProject.mock.calls[0]![0] as Project))).toEqual({ way: 'down' })
-    expect(ownRowWayOf(replaceProject.mock.calls[0]![0] as Project, undefined, frameIdIn(replaceProject.mock.calls[0]![0] as Project))).toEqual({ direction: 'columns' })
-    expect(showToast).toHaveBeenLastCalledWith('row-direction', en.rowProgress.directionToastRows, 'success')
-    useRowOps(deps).onSetRowDirection('right')
-    expect(showToast).toHaveBeenLastCalledWith('row-direction', en.rowProgress.directionToastColumns, 'success')
-    useRowOps(deps).onSetRowDirection('up')
-    expect(showToast).toHaveBeenLastCalledWith('row-direction', en.rowProgress.directionToastRowsReversed, 'success')
-    useRowOps({ ...deps, currentProject: () => toggleRowDirection(turned, frameIdIn(turned)) }).onSetRowDirection('left')
-    expect(showToast).toHaveBeenLastCalledWith('row-direction', en.rowProgress.directionToastColumnsReversed, 'success')
-  })
-
-  it('turns the rows the way chosen from Turn row direction\'s list, with its toast, and the way they run already turns nothing (ticket 0973)', () => {
-    const showToast = vi.fn()
-    const replaceProject = vi.fn()
-    const deps = { currentProject: () => tracking, replaceProject, showToast, messages: () => en }
-    useRowOps(deps).onSetRowDirection('up')
-    expect(rowProgressOf(replaceProject.mock.calls[0]![0] as Project, frameIdIn(replaceProject.mock.calls[0]![0] as Project))).toMatchObject({ way: 'up' })
-    expect(showToast).toHaveBeenCalledWith('row-direction', en.rowProgress.directionToastRowsReversed, 'success')
-
-    useRowOps(deps).onSetRowDirection('down')
-    expect(replaceProject).toHaveBeenCalledTimes(1)
-    expect(showToast).toHaveBeenCalledTimes(1)
-  })
-
-  it('says the rows marked done the way it left are kept, so they do not look lost (ticket 0849, F-04-04)', () => {
-    const framed = withLayers(base, { frame: { technique: 'loom' as const, row: 0, column: 0, rows: 4, columns: 3, beads: {} } })
-    const showToast = vi.fn()
-    useRowOps({ currentProject: () => moveToRow(framed, 2, frameIdIn(framed)), replaceProject: vi.fn(), showToast, messages: () => en }).onToggleRowDirection()
-    expect(showToast).toHaveBeenLastCalledWith('row-direction', `${en.rowProgress.directionToastColumns} ${en.rowProgress.rowsKeptToast}`, 'success')
-
-    useRowOps({ currentProject: () => moveToRow(toggleRowDirection(framed, frameIdIn(framed)), 1, frameIdIn(framed)), replaceProject: vi.fn(), showToast, messages: () => en }).onToggleRowDirection()
-    expect(showToast).toHaveBeenLastCalledWith('row-direction', `${en.rowProgress.directionToastRowsReversed} ${en.rowProgress.columnsKeptToast}`, 'success')
-  })
-
   it('says the row it reaches in the counter\'s words, once per move (ticket 0934)', () => {
     const framed = withLayers(base, { frame: { technique: 'loom' as const, row: 0, column: 0, rows: 10, columns: 3, beads: {} } })
     const announce = vi.fn()
@@ -127,12 +56,11 @@ describe('useRowOps', () => {
   it('moves the Row progress pointer by the given step', () => {
     const { deps, onMoveRow } = setup(tracking)
     onMoveRow(1)
-    expect((rowProgressOf(replaced(deps), frameIdIn(replaced(deps))).down ?? 0)).toBe((rowProgressOf(tracking, frameIdIn(tracking)).down ?? 0) + 1)
+    expect((rowProgressOf(replaced(deps), frameIdIn(replaced(deps))))).toBe((rowProgressOf(tracking, frameIdIn(tracking))) + 1)
   })
 
   it('does nothing with no Project open', () => {
-    const { deps, onToggleRowDirection, onMoveRow } = setup(null)
-    onToggleRowDirection()
+    const { deps, onMoveRow } = setup(null)
     onMoveRow(1)
     expect(deps.replaceProject).not.toHaveBeenCalled()
   })
@@ -174,7 +102,7 @@ describe('useRowOps', () => {
 
     // Undo takes back the last Edit, the beads drawn before the rows were marked; it brings no marks back.
     harness.history.onUndo()
-    expect((rowProgressOf(harness.project, frameIdIn(harness.project)).down ?? 0)).toBe(0)
+    expect((rowProgressOf(harness.project, frameIdIn(harness.project)))).toBe(0)
     expect(harness.history.canUndo.value).toBe(false)
   })
 
@@ -217,17 +145,12 @@ describe('useRowOps', () => {
       expect(rowPress.value).toBeUndefined()
     })
 
-    it('stops on Reset progress, a turn of the row direction, Remove Frame, leaving the Project, and when asked (Undo, Redo)', async () => {
+    it('stops on Reset progress, Remove Frame, leaving the Project, and when asked (Undo, Redo)', async () => {
       const reset = working(2)
       reset.onMoveRow(1)
       reset.onResetProgress()
       reset.onConfirmResetProgress()
       expect(reset.rowPress.value).toBeUndefined()
-
-      const turned = working(2)
-      turned.onMoveRow(1)
-      turned.onToggleRowDirection()
-      expect(turned.rowPress.value).toBeUndefined()
 
       const removed = working(2)
       removed.onMoveRow(1)
@@ -257,30 +180,9 @@ describe('useRowOps', () => {
     })
   })
 
-  it('says a drawing was held by a row marked done, naming Row not done, or Column not done (ticket 0848)', () => {
+  it('says a drawing was held by a row marked done, naming Back a row (ticket 0848)', () => {
     const { deps, tellMarkedDone } = setup()
-    tellMarkedDone(base)
+    tellMarkedDone()
     expect(deps.showToast).toHaveBeenLastCalledWith('marked-done', en.rowProgress.markedDoneToast, 'info')
-    tellMarkedDone(toggleRowDirection(base, frameIdIn(base)))
-    expect(deps.showToast).toHaveBeenLastCalledWith('marked-done', en.rowProgress.columnMarkedDoneToast, 'info')
-  })
-})
-
-describe('Row progress names its Frame (ticket 1218)', () => {
-  it('moves and turns the rows of the Frame named alone, and says that Frame\'s row', () => {
-    const project = twoFrames()
-    const announce = vi.fn()
-    const { deps } = setup(project)
-    const flow = useRowOps({ ...deps, announce })
-    flow.onMoveRow(1, SECOND)
-    const moved = deps.replaceProject.mock.calls[0]![0] as Project
-    expect(rowProgressOf(moved, SECOND).down).toBe(1)
-    expect(rowProgressOf(moved, firstOf(project))).toEqual(rowProgressOf(project, firstOf(project)))
-    expect(announce).toHaveBeenCalledWith('Row 2 of 6')
-    deps.replaceProject.mockClear()
-    flow.onSetRowDirection('right', SECOND)
-    const turned = deps.replaceProject.mock.calls[0]![0] as Project
-    expect(rowProgressOf(turned, SECOND).way).not.toEqual(rowProgressOf(project, SECOND).way)
-    expect(rowProgressOf(turned, firstOf(project))).toEqual(rowProgressOf(project, firstOf(project)))
   })
 })

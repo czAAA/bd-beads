@@ -11,7 +11,6 @@ import type { FrameSheet } from './canvas'
 import type { FlatProject } from './flatWeave'
 import type { FrameId } from './grid'
 import type { FrameLayer, Grid, Project } from './project'
-import { nearestQuarterTurn } from './canvasOrientation'
 import { parseProjectsFile, serializeProject } from './projectFile'
 import { readProjectsFile } from '../services/projectFileCodec'
 import { gzipJson } from '../testUtils/gzipJson'
@@ -42,6 +41,9 @@ import projectFileV14PeyoteTurned from './fixtures/project-file-v14-peyote-turne
 import projectFileV15Placement from './fixtures/project-file-v15-placement.json?raw'
 import projectFileV16Sections from './fixtures/project-file-v16-palette-sections.json?raw'
 import projectFileV17LastEdited from './fixtures/project-file-v17-last-edited-frame.json?raw'
+import { heldFromRecord, parseRecords } from '../services/libraryFormats'
+import projectFileV19 from './fixtures/project-file-v19-row-progress.json?raw'
+import libraryV11 from './fixtures/library-v11-row-progress.json?raw'
 import projectFileV14LettersByLayer from './fixtures/project-file-v14-letters-by-layer.json?raw'
 import projectFileV12Twisted from './fixtures/project-file-v12-canvas-twisted.json?raw'
 import projectFileV13Drops from './fixtures/project-file-v13-drops.json?raw'
@@ -58,8 +60,7 @@ import { MIRROR_OFF, mirrorSettingOf } from './mirror'
 import libraryV5 from './fixtures/library-v5-layers.json?raw'
 import projectFileV5Delica from './fixtures/project-file-v5-delica-palette.json?raw'
 import { backgroundOf, beadsOfLayer, canvasOf, frameOf, lastEditedFrameId, lettersOn } from './layerRecord'
-import { currentPass, frameRowOrder, moveToRow, ownRowWayOf, rowProgressOf, seenProgressOf, seenWayOf, type OwnRowProgress } from './rowProgress'
-import { rowOrderOf } from './frameShape'
+import { frameRowOrder, moveToRow, rowProgressOf, type OwnRowProgress } from './rowProgress'
 import { changeFrame } from './changeFrame'
 import { customFrameSize } from './frameShape'
 import { coversOf } from './sheets'
@@ -94,7 +95,6 @@ const brickPicture = ['R.K', '.BR', 'K.B', 'R..']
 const BEAD = 'toho-cube-1.5mm'
 /** What a Project saved with that id reads as: the id the catalog builds today and its Bead copy (ticket 534). */
 const CUBE_COPY = beadCopy(findBead(BEAD)!)
-const noProgress: OwnRowProgress = { direction: 'rows', currentRow: 0, currentColumn: 0 }
 
 /** The Palette a Project saved before it held one opens with (ticket 0528): its Bead's built-in colors, TOHO's set. */
 const defaultIds = defaultPaletteIds(defaultPalette(CUBE_COPY.id))
@@ -116,7 +116,7 @@ function ownLetters(project: { layers: Record<string, unknown>[]; lettersByLayer
  * 1000) and each layer's own Letters, the Canvas's off where it was the Frame's copy (ticket 1092). */
 function writtenBack(stored: string): unknown {
   return JSON.parse(stored, (key, value) => {
-    // Written back as this build writes: file version 16 (ticket 1225).
+    // Written back as this build writes: its own file version.
     if (key === '' && typeof value?.version === 'number' && value.version >= 13) return { ...value, version: FILE_VERSION }
     // No longer kept: the Bead shape, and Piece names.
     if (key === 'beadShape' || key === 'pieceNames') return undefined
@@ -131,22 +131,22 @@ function writtenBack(stored: string): unknown {
 }
 
 /** The current file version, which every Project file is written back as. */
-const FILE_VERSION = 18
+const FILE_VERSION = 19
 /** The current library version, which the browser library is written back as (ticket 1237). */
-const LIBRARY_VERSION = 10
+const LIBRARY_VERSION = 11
 
-/** A stored layer list's Frames as file version 18 writes them back (tickets 1185, 1237): the Frame's own angle on the
+/** A stored layer list's Frames as file version 19 writes them back (tickets 1185, 1237): the Frame's own angle on the
  * table (the Canvas's orientation plus its turn on it), its centre there in mm (`centreMm`) in place of its Canvas
- * position and turn, and its Row progress the way it showed. */
+ * position and turn, and its Row progress one count: an older one kept where it ran the way the Frame is now woven. */
 function placedFrames([canvas, ...frames]: Record<string, unknown>[]): Record<string, unknown>[] {
   const orientation = (canvas!.orientation as number | undefined) ?? 0
   return [
     canvas!,
     ...frames.map(({ row: _row, column: _column, orientation: turn = 0, rowProgress, ...frame }) => {
-      const turns = frame.kind ? 0 : nearestQuarterTurn(orientation) / 90 + (turn as number) / 90
       const own = (rowProgress ?? { currentRow: 0 }) as OwnRowProgress
-      const seen = seenProgressOf(frame.kind ? { currentRow: own.currentRow } : own, turns)
-      return { ...frame, angle: (orientation + (turn as number)) % 360, centreMm: { x: expect.any(Number), y: expect.any(Number) }, rowProgress: seen }
+      const fromLast = !frame.kind && (frame.technique ?? canvas!.technique) !== 'loom'
+      const kept = own.direction !== 'columns' && !!own.reversed === fromLast ? (fromLast ? own.currentRowBack : own.currentRow) : 0
+      return { ...frame, angle: (orientation + (turn as number)) % 360, centreMm: { x: expect.any(Number), y: expect.any(Number) }, rowProgress: kept ?? 0 }
     }),
   ]
 }
@@ -162,7 +162,7 @@ function twistedAsWritten(stored: { projects: { layers: Record<string, unknown>[
   const [canvas, ...frames] = stored.projects[0]!.layers
   const { orientation: _turn, ...own } = canvas!
   const at = centre ? { x: expect.closeTo(centre.x, 5), y: expect.closeTo(centre.y, 5) } : { x: expect.any(Number), y: expect.any(Number) }
-  const placed = frames.map(({ row: _row, column: _column, orientation: _own, centre: _centre, angle: _angle, ...frame }) => ({ ...frame, angle: 90, centreMm: at }))
+  const placed = frames.map(({ row: _row, column: _column, orientation: _own, centre: _centre, angle: _angle, ...frame }) => ({ ...frame, angle: 90, centreMm: at, rowProgress: 0 }))
   return { ...stored, version: FILE_VERSION, projects: [{ ...stored.projects[0]!, layers: [{ ...own, orientation: 0, tableTurn: 37.5 }, ...placed] }] }
 }
 
@@ -227,23 +227,24 @@ function sheetOnCanvas(project: Project): unknown {
   return { row, column, ...sheet }
 }
 
-function layered(flat: Omit<FlatProject, 'frame'> & { frame?: CanvasSheet }): Project {
+function layered(flat: LayeredFlat): Project {
   const { name, technique, techniqueSettings, beadId, bead, beads, frame, rowProgress, letters, pieceNames: _dropped, rotation, ...rest } = flat
   const shared = { beadId, ...(bead ? { bead } : {}), ...(letters ? { letters } : {}) }
   const canvas = { id: `${flat.id}:canvas`, name, ...weaveOf({ technique, techniqueSettings }), ...shared, beads, orientation: rotation }
   // Opening adds the colors its beads are painted in to its Palette, so each has a Swatch letter (ticket 1124).
-  // Its Frame lies as the Canvas does, its Row progress the way it showed (ticket 1185).
-  const seen = seenProgressOf(rowProgress, nearestQuarterTurn(rotation) / 90)
   // Its default colors keep their codes, in its Bead's catalog's section (ADR 0103).
   const codes = rest.paletteCodes ?? codesInPalette(codesOfColors(defaultPalette(beadId)), rest.palette)
   const coded = Object.keys(codes).length > 0 ? { paletteCodes: codes } : {}
   // Its Frame lies where its Canvas position puts it on the Table, a Canvas turn of its own the Frame's angle (spec 1234).
   const laid = frame ? onCanvas({ layers: [canvas] } as unknown as Project, frame) : undefined
-  return withColorsInPalette({ ...rest, ...coded, layers: laid ? [canvas, { id: `${flat.id}:frame`, ...shared, ...laid, angle: rotation, rowProgress: seen }] : [canvas] } as Project)
+  return withColorsInPalette({ ...rest, ...coded, layers: laid ? [canvas, { id: `${flat.id}:frame`, ...shared, ...laid, angle: rotation, rowProgress }] : [canvas] } as Project)
 }
 
+/** A flat Project as this build opens it, its Row progress the one count. */
+type LayeredFlat = Omit<FlatProject, 'frame' | 'rowProgress'> & { frame?: CanvasSheet; rowProgress: number }
+
 /** A Project the way it should read back: every field present, nothing a newer build dropped still hanging on. */
-function expectedProject(fields: Partial<Omit<FlatProject, 'beads' | 'frame'>> & Pick<FlatProject, 'id' | 'name' | 'technique'> & { grid: Grid; frameCentre?: { x: number; y: number } }): Project {
+function expectedProject(fields: Partial<Omit<FlatProject, 'beads' | 'frame' | 'rowProgress'>> & { rowProgress?: number } & Pick<FlatProject, 'id' | 'name' | 'technique'> & { grid: Grid; frameCentre?: { x: number; y: number } }): Project {
   const { grid: cells, frameCentre, ...rest } = fields
   const [, frame] = framedGrid(cells, weaveOf(fields)).layers
   const { id: _id, beadId: _beadId, rowProgress: _progress, centre: _centre, angle: _angle, ...sheet } = frame!
@@ -253,7 +254,7 @@ function expectedProject(fields: Partial<Omit<FlatProject, 'beads' | 'frame'>> &
     beads: {},
     frame: frameCentre ? { ...sheet, centre: frameCentre } : sheet,
     ...weaveOf(fields),
-    rowProgress: noProgress,
+    rowProgress: 0,
     palette: defaultIds,
     paletteLetters: defaultLetters,
     rotation: 0,
@@ -273,7 +274,7 @@ const v1Library: Project[] = [
     technique: 'loom',
     grid: grid(loomPicture),
     // Saved before direction and the column pointer existed: they come back defaulted, the row pointer as it was.
-    rowProgress: { direction: 'rows', currentRow: 1, currentColumn: 0 },
+    rowProgress: 1,
     createdAt: 1700000000000,
     updatedAt: 1700000001000,
   }),
@@ -282,7 +283,7 @@ const v1Library: Project[] = [
     name: 'Peyote strap',
     technique: 'peyote',
     grid: grid(peyotePicture),
-    rowProgress: { direction: 'columns', currentRow: 2, currentColumn: 3 },
+    rowProgress: 0,
     rotation: 90,
     // A turned peyote Frame's rectangle counts the half bead of its turned rows, so it opens a half bead off the block's middle.
     frameCentre: { x: -3.75, y: 4.125 },
@@ -305,7 +306,7 @@ const v2Library: Project[] = [
     name: 'Loom rotated',
     technique: 'loom',
     grid: grid(loomPicture),
-    rowProgress: { direction: 'columns', currentRow: 2, currentColumn: 1 },
+    rowProgress: 0,
     rotation: 90,
     createdAt: 1710000002000,
     updatedAt: 1710000003000,
@@ -319,7 +320,7 @@ const overCapProject = expectedProject({
   name: 'Over the cap',
   technique: 'peyote',
   grid: grid(overCapRows),
-  rowProgress: { direction: 'rows', currentRow: 50, currentColumn: 0 },
+  rowProgress: 0,
   createdAt: 1720000000000,
   updatedAt: 1720000001000,
 })
@@ -342,7 +343,7 @@ const framedOverSketch: Project = layered({
     name: 'Ornament',
     beads: { 0: { 0: COLORS.R!, 1: COLORS.B!, 3: COLORS.K! }, 1: { 1: COLORS.K!, 2: COLORS.K! } },
   },
-  rowProgress: { direction: 'rows', currentRow: 1, currentColumn: 0 },
+  rowProgress: 1,
   palette: defaultIds,
   paletteLetters: defaultLetters,
   rotation: 0,
@@ -357,7 +358,7 @@ const unframedSketch: Project = layered({
   beadId: CUBE_COPY.id,
   bead: CUBE_COPY,
   beads: { [-3]: { [-2]: COLORS.B!, [-1]: COLORS.B! }, 4: { 0: COLORS.B! } },
-  rowProgress: noProgress,
+  rowProgress: 0,
   palette: defaultIds,
   paletteLetters: defaultLetters,
   rotation: 0,
@@ -430,7 +431,7 @@ describe('stored-data compatibility', () => {
       expect(canvasOf(framed!)).toMatchObject({ name: 'Layered fox', technique: 'brick', techniqueSettings: { brickDrop: 3 }, orientation: 90 })
       // Letters was the Frame's, copied onto the Canvas: the Frame keeps it, the Canvas's own is off (ticket 1092).
       expect([lettersOn(framed!, 'canvas'), lettersOn(framed!, frameIdIn(framed!))]).toEqual([false, true])
-      expect(frameOf(framed!)).toMatchObject({ technique: 'peyote', quarterTurns: 2, angle: 180, name: 'Fox', rowProgress: { way: 'up', up: 1 } })
+      expect(frameOf(framed!)).toMatchObject({ technique: 'peyote', quarterTurns: 2, angle: 180, name: 'Fox', rowProgress: 0 })
       expect(open!.layers).toEqual([expect.objectContaining({ id: 'open-canvas', name: 'Open sketch', beads: { [-2]: { 4: '#1a1a1a' } }, orientation: 0 })])
       saveProjects(loadProjects())
       expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual(withDrops(libraryV5, LIBRARY_VERSION))
@@ -505,7 +506,7 @@ describe('stored-data compatibility', () => {
       const [opened] = parseProjectsFile(projectFileV14OldKaleidocycle).projects
       expect(frameOf(opened!)).toMatchObject({ shape: 'kaleidocycle', settings: { partSize: 3 } })
       // Saved on the second of the three joins that closed the ring: the Tetras of triangles 4 and 5, one of each pair.
-      expect(currentPass(rowProgressOf(opened!, frameIdIn(opened)))).toBe(28)
+      expect(rowProgressOf(opened!, frameIdIn(opened))).toBe(28)
       const order = frameRowOrder(opened!, frameIdIn(opened))
       expect(order.count).toBe(30)
       expect(order.stepOf?.(28)).toEqual({ kind: 'join', step: 'ring', parts: [3, 4, 5, 6] })
@@ -514,7 +515,7 @@ describe('stored-data compatibility', () => {
 
     it('keeps a Warped Square\'s Row progress on the round it was on, now read from its corner pair (ticket 0873)', () => {
       const [opened] = parseProjectsFile(projectFileV14Progress).projects
-      expect(currentPass(rowProgressOf(opened!, frameIdIn(opened)))).toBe(2)
+      expect(rowProgressOf(opened!, frameIdIn(opened))).toBe(2)
       const order = frameRowOrder(opened!, frameIdIn(opened))
       expect(order.stepOf?.(2)).toEqual({ kind: 'round', number: 3 })
       // Saved when round 3 read from its first side's first bead: the same 12 beads, the corner pair first.
@@ -527,8 +528,8 @@ describe('stored-data compatibility', () => {
       const [opened] = parseProjectsFile(projectFileV11Turned).projects
       // A turned peyote Frame opens up to a position off where it was: it is placed by the middle of its turned rectangle.
       expect(sheetOnCanvas(opened!)).toEqual({ row: 7, column: 6, rows: 5, columns: 4, technique: 'peyote', techniqueSettings: { peyoteDrop: 1 }, quarterTurns: 3, beads: { 0: { 0: '#e63746' }, 4: { 3: '#e63746' } } })
-      // Down its own rows, turned three quarters: left to right as it showed (ticket 1185).
-      expect(rowProgressOf(opened, frameIdIn(opened))).toEqual({ way: 'right', right: 2 })
+      // Saved down its own rows, which peyote is now woven from the last of: back at the first pass (ticket 1292).
+      expect(rowProgressOf(opened, frameIdIn(opened))).toBe(0)
       expect(JSON.parse(serializeProject(opened!))).toMatchObject({ version: FILE_VERSION, projects: [{ layers: [{}, { angle: 270 }] }] })
       expect(parseProjectsFile(serializeProject(opened!)).projects).toEqual([opened])
     })
@@ -582,7 +583,7 @@ describe('stored-data compatibility', () => {
       expect(lettersOn(opened!, 'canvas')).toBe(false)
       expect(beadsOfLayer(opened!, 'canvas')).toEqual({ 0: { 0: '#2fb6ae' }, 30: { 30: '#e63746', 31: '#e63746' } })
       expect(sheetOnCanvas(opened!)).toEqual({ row: 8, column: 5, rows: 3, columns: 4, technique: 'peyote', techniqueSettings: { peyoteDrop: 1 }, quarterTurns: 2, name: 'Fox', beads: { 0: { 0: '#e63746', 1: '#1a1a1a' }, 2: { 3: '#e63746' } }, folded: { 1: { 5: '#2f6fed' } } })
-      expect(frameOf(opened!)).toMatchObject({ id: 'layer-frame', beadId: 'miyuki/delica/11-0', letters: true, angle: 180, rowProgress: { way: 'up', up: 1 } })
+      expect(frameOf(opened!)).toMatchObject({ id: 'layer-frame', beadId: 'miyuki/delica/11-0', letters: true, angle: 180, rowProgress: 0 })
       expect(JSON.parse(serializeProject(opened!))).toEqual(withDrops(projectFileV12, FILE_VERSION))
     })
 
@@ -705,28 +706,18 @@ describe('stored-data compatibility', () => {
       expect([backgroundOf(opened!, 'canvas'), backgroundOf(opened!, frameIdIn(opened!))]).toEqual([undefined, undefined])
     })
 
-    it('opens a version 14 peyote Frame turned on a turned Canvas looking as last saved: at the angle and the way it showed, the same beads finished (ticket 1185)', () => {
+    it('opens a version 14 peyote Frame turned on a turned Canvas lying as last saved, its columns\' progress started over (tickets 1185, 1292)', () => {
       const [opened] = parseProjectsFile(projectFileV14PeyoteTurned).projects
       // The Canvas's quarter turn plus the Frame's own on it, on the Table at the middle of the rectangle it covered.
       expect(frameOf(opened!)).toMatchObject({ rows: 5, columns: 6, quarterTurns: 2, angle: 180 })
       expect(coversOf(opened!)[0]!.frame).toMatchObject({ row: 2, column: 3 })
-      // Its own columns from the far end, shown turned half round: left to right, each pointer on the way it showed.
-      expect(ownRowWayOf(opened!, undefined, frameIdIn(opened))).toEqual({ direction: 'columns', reversed: true })
-      expect(seenWayOf(opened!, frameIdIn(opened))).toBe('right')
-      expect(rowProgressOf(opened!, frameIdIn(opened))).toEqual({ way: 'right', right: 3, up: 2, left: 1 })
-      // The same passes, so the same beads finished: worked in its own columns from the far end, three passes done.
-      const frame = frameOf(opened!)!
-      const saved = rowOrderOf({ ...frameWeave(opened!, frameIdIn(opened)), rows: frame.rows, columns: frame.columns }, { direction: 'columns', reversed: true })
-      const order = frameRowOrder(opened!, frameIdIn(opened))
-      expect(currentPass(rowProgressOf(opened!, frameIdIn(opened)))).toBe(3)
-      for (let row = 0; row < frame.rows; row += 1) {
-        for (let column = 0; column < frame.columns; column += 1) expect(order.passAt({ row, column })).toBe(saved.passAt({ row, column }))
-      }
+      // Saved down its own columns, a way no Technique is woven.
+      expect(rowProgressOf(opened!, frameIdIn(opened))).toBe(0)
       expect(JSON.parse(serializeProject(opened!))).toEqual(writtenBack(projectFileV14PeyoteTurned))
       expect(parseProjectsFile(serializeProject(opened!)).projects).toEqual([opened])
     })
 
-    it('opens a version 15 file with the Frame\'s own angle and centre on the table and its way as seen, the Canvas split into its quarter turn and the Table turn, and writes it back as version 18 (tickets 1185, 1237)', () => {
+    it('opens a version 15 file with the Frame\'s own angle and centre on the table, the Canvas split into its quarter turn and the Table turn, and writes it back as version 19 (tickets 1185, 1237)', () => {
       const [opened] = parseProjectsFile(projectFileV15Placement).projects
       // The Canvas at 37.5° opens upright with the whole 37.5° as the Table turn: it shows exactly where it was.
       expect(canvasOf(opened!)).toMatchObject({ name: 'Leaning cuff', technique: 'peyote', orientation: 0, tableTurn: 37.5 })
@@ -736,8 +727,9 @@ describe('stored-data compatibility', () => {
       expect(frame).toMatchObject({ rows: 5, columns: 6, quarterTurns: 1, angle: 90 })
       expect(frame.centre.x).toBeCloseTo(TWISTED_CENTRE.x, 5)
       expect(frame.centre.y).toBeCloseTo(TWISTED_CENTRE.y, 5)
-      expect(rowProgressOf(opened!, frameIdIn(opened))).toEqual({ way: 'left', left: 2 })
-      // Written back as version 18, its Palette in sections (ADR 0103), the centre in mm and the Table turn kept.
+      // Saved running left, the other way from how it is now woven.
+      expect(rowProgressOf(opened!, frameIdIn(opened))).toBe(0)
+      // Written back as version 19, its Palette in sections (ADR 0103), the centre in mm and the Table turn kept.
       const stored = JSON.parse(projectFileV15Placement)
       const written = JSON.parse(serializeProject(opened!))
       expect(written).toEqual(twistedAsWritten({ ...stored, projects: [{ ...stored.projects[0], ...inSections(stored.projects[0]) }] }, TWISTED_CENTRE))
@@ -776,6 +768,19 @@ describe('stored-data compatibility', () => {
       expect(again).toEqual(opened)
       expect(canvasOf(opened!)).toMatchObject({ orientation: 0, tableTurn: 37.5 })
       expect(frameOf(opened!)).toMatchObject({ angle: 90, quarterTurns: 1 })
+    })
+
+    it('opens a version 19 file with each Frame\'s one Row progress count, and writes it back the same (ticket 1292)', () => {
+      const [opened] = parseProjectsFile(projectFileV19).projects
+      expect(rowProgressOf(opened!, frameIdIn(opened!))).toBe(3)
+      expect(JSON.parse(serializeProject(opened!)).projects[0].layers[1].rowProgress).toBe(3)
+      expect(parseProjectsFile(serializeProject(opened!)).projects).toEqual([opened])
+    })
+
+    it('reads a version 11 library with each Frame\'s one Row progress count (ticket 1292)', () => {
+      const [record] = parseRecords(libraryV11).values()
+      const held = heldFromRecord(record!, () => false) as Project
+      expect(rowProgressOf(held, frameIdIn(held))).toBe(3)
     })
 
     it('opens a version 17 file with its Last edited Frame, and writes it back the same (ticket 1220)', () => {
@@ -827,7 +832,7 @@ describe('stored-data compatibility', () => {
       const shown = geometry.positions().filter(({ row, column }) => kept[row]?.[column] !== undefined)
       expect(shown.map(({ row, column }) => `${row}:${column}`)).toEqual(['0:0', '0:1', '3:0', '3:2', '3:1', '3:3', '20:0', '20:1'])
       // Row progress stays on row 4, now read back from the right wing.
-      expect(currentPass(rowProgressOf(opened!, frameIdIn(opened)))).toBe(3)
+      expect(rowProgressOf(opened!, frameIdIn(opened))).toBe(3)
       expect(frameRowOrder(opened!, frameIdIn(opened)).stepOf?.(3)).toEqual({ kind: 'row', number: 4 })
       expect(parseProjectsFile(serializeProject(opened!)).projects).toEqual([opened])
 

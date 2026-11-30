@@ -5,7 +5,6 @@ import { beadCopy, findBead } from '../../src/domain/beads'
 import { BUILT_IN_COLORS, addedColorId } from '../../src/domain/palette'
 import { framedGrid } from '../../src/domain/layerBeads'
 import type { Cell, Project } from '../../src/domain/project'
-import { seenProgressOf, type OwnRowProgress } from '../../src/domain/rowProgress'
 import { encodeProject } from '../../src/domain/projectEncoding'
 import { OPEN_SPACE } from '../../src/rendering/space'
 import { frameMiddlePx, surfaceView } from '../../src/rendering/surfaceView'
@@ -29,9 +28,8 @@ export interface FixtureOptions {
   rotation?: Rotation
   /** The Frame's own angle on the table (ticket 1188): upright unless given, whatever the Canvas's turn. */
   frameTurn?: Rotation
-  /** Row progress in the Frame's own rows (along them top to bottom unless given), as the Frame lies: saved as the way
-   * it shows (ticket 1185). */
-  rowProgress?: Partial<OwnRowProgress>
+  /** Row progress: the pass the weaver is on. */
+  rowProgress?: number
   /** Leave every bead empty rather than painting the busy fixture picture. */
   blank?: boolean
   /** Beads to paint a different color than the picture has them, for proving the visual check notices. */
@@ -56,7 +54,7 @@ export function fixtureProject({
   rows = 10,
   rotation = 0,
   frameTurn = 0,
-  rowProgress,
+  rowProgress = 0,
   blank = false,
   override = [],
 }: FixtureOptions): Project {
@@ -75,7 +73,7 @@ export function fixtureProject({
     id: `fixture-${technique}`,
     layers: [
       { ...canvas, id: 'fixture-canvas', name: `Fixture ${technique}`, orientation: rotation },
-      { ...frame!, id: 'fixture-frame', angle: frameTurn, rowProgress: seenProgressOf({ direction: 'rows', currentRow: 0, currentColumn: 0, ...rowProgress }, frameTurn / 90) },
+      { ...frame!, id: 'fixture-frame', angle: frameTurn, rowProgress },
     ],
     palette: TWELVE_AS_ADDED,
     createdAt: 1_700_000_000_000,

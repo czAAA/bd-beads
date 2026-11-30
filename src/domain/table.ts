@@ -40,7 +40,7 @@ export function canvasAngleOf(project: Layered): number {
   return normalizedOrientation(canvasOf(project).orientation + tableTurnOf(project))
 }
 
-/** The Frame's own quarter turn on the Table (spec 1234), 0 for a Frame the Project lacks: what its Row direction as seen,
+/** The Frame's own quarter turn on the Table (spec 1234), 0 for a Frame the Project lacks: what the way its rows run as seen,
  * its rulers, its sizes as seen and its exports go by. The Table turn changes none of them. */
 export function frameQuarterTurnOf(project: Layered, frame: FrameRef): Rotation {
   return nearestQuarterTurn(frameById(project, frame)?.angle ?? 0)

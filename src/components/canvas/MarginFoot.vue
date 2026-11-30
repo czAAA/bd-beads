@@ -8,7 +8,7 @@ import { useRovingFocus } from '../../composables/ui/useRovingFocus'
 import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import { columnsAsSeen, rowProgressPosition, type SeenWay } from '../../domain/rowProgress'
+import { rowProgressPosition } from '../../domain/rowProgress'
 import { useI18n } from '../../i18n/useI18n'
 import type { MarginForm } from '../../rendering/marginForm'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
@@ -39,7 +39,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   'move-row': [delta: number]
   'reset-progress': []
-  'set-row-direction': [way: SeenWay]
   'toggle-row-highlight': []
   'replace-bead': [beadId: string]
   'set-letters': [on: boolean]
@@ -77,11 +76,11 @@ const progressEl = ref<HTMLElement>()
 const facts = ref<InstanceType<typeof MarginFrameFacts>>()
 /** The compact and folded sheets' strip has round buttons (ticket 1256), by pointer. */
 const compactStrip = computed(() => (props.sheetForm === 'full' ? undefined : touch.value ? 'touch' : 'mouse'))
-/** What the strip reads: Row done or Column done, the counter, the language (ticket 0851). */
+/** What the strip reads: the counter, the language (ticket 0851). */
 const stripLabels = computed(() => {
   const { current, total } = rowProgressPosition(props.project, props.frame)
   // Its words, not the language alone: a language's words arrive after it is chosen.
-  return JSON.stringify([locale.value, t.value.rowProgress, columnsAsSeen(props.project, props.frame), current, total, touch.value, !!props.expanded, compactStrip.value])
+  return JSON.stringify([locale.value, t.value.rowProgress, current, total, touch.value, !!props.expanded, compactStrip.value])
 })
 
 const fitting = useFittingForm<FootForm>({
@@ -143,7 +142,6 @@ const roving = useRovingFocus(progressEl, { axis: () => 'horizontal', managesTab
         testid="margin-progress"
         @move-row="emit('move-row', $event)"
         @reset-progress="emit('reset-progress')"
-        @set-row-direction="emit('set-row-direction', $event)"
         @toggle-row-highlight="emit('toggle-row-highlight')"
       />
     </div>

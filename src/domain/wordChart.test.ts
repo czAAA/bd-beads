@@ -24,7 +24,7 @@ function framed(technique: Technique, rows: string[], changes: LayersChange = {}
       if (letter !== '.') (beads[r] ??= {})[c] = HEX[letter]
     })
   })
-  return withLayers(base, { frame: { ...frameOf(base)!, beads }, ownProgress: {}, letters: true, paletteLetters: { [HEX.A]: 'A', [HEX.B]: 'B', [HEX.C]: 'C' }, ...changes })
+  return withLayers(base, { frame: { ...frameOf(base)!, beads }, rowProgress: 0, letters: true, paletteLetters: { [HEX.A]: 'A', [HEX.B]: 'B', [HEX.C]: 'C' }, ...changes })
 }
 
 const lines = (project: Project) => wordChartOf(project, frameIdIn(project))!.rows.map((row) => `${row.both ? '1&2' : row.number}${row.marker ? `(${row.marker})` : ''}: ${row.runs.map((run) => `${run.count}${run.letter ?? '*'}`).join(',')}`)
@@ -54,12 +54,6 @@ describe('Word chart (ticket 0574)', () => {
     expect(wordChartOf(framed('peyote', ['.AAAAAA.', '.BBBBBB.']), frameIdIn(framed('peyote', ['.AAAAAA.', '.BBBBBB.'])))!.count).toBe('even')
   })
 
-  it('starts from the Frame\'s last line once rows run bottom to top, each row keeping the ruler\'s number (ticket 1129)', () => {
-    const project = framed('loom', ['AB', 'CC'], { ownProgress: { direction: 'rows', reversed: true, currentRow: 0, currentColumn: 0 } })
-    expect(lines(project)).toEqual(['2: 2C', '1: 1A,1B'])
-    expect(wordChartOf(project, frameIdIn(project))!.firstEdge).toBe('bottom')
-  })
-
   it.each<[0 | 90 | 180 | 270, number[]]>([
     [0, [1, 2, 3]],
     [90, [3, 2, 1]],
@@ -72,23 +66,23 @@ describe('Word chart (ticket 0574)', () => {
   })
 
   it('starts a trimmed brick chart with an (L) row', () => {
-    expect(lines(framed('brick', ['...', 'AAB', 'ABB']))).toEqual(['1(L): 2A,1B', '2(R): 2B,1A'])
+    expect(lines(framed('brick', ['...', 'AAB', 'ABB']))).toEqual(['2(L): 1A,2B', '1(R): 1B,2A'])
   })
 
   it('makes the first line kept peyote\'s Rows 1&2, woven in one pass, where the Frame\'s first line is trimmed away (ticket 1129)', () => {
     const project = framed('peyote', ['.......', 'AAAAAAA', 'BBBBBBB'])
-    expect(lines(project)).toEqual(['1&2(L): 7A', '3(R): 4B', '4(L): 3B'])
+    expect(lines(project)).toEqual(['1&2(L): 7B', '3(R): 3A', '4(L): 4A'])
   })
 
   it('alternates (L) and (R) on brick stitch and reads an (R) row from the right', () => {
-    expect(lines(framed('brick', ['AAB', 'ABB', 'CCC']))).toEqual(['1(L): 2A,1B', '2(R): 2B,1A', '3(L): 3C'])
+    expect(lines(framed('brick', ['AAB', 'ABB', 'CCC']))).toEqual(['3(L): 3C', '2(R): 2B,1A', '1(L): 2A,1B'])
   })
 
   it('starts peyote with Rows 1&2 and one line per pass, an odd count 7, 4, 3 beads', () => {
     const project = framed('peyote', ['AAAAAAA', 'BBBBBBB'])
     const chart = wordChartOf(project, frameIdIn(project))!
     expect(chart.count).toBe('odd')
-    expect(lines(project)).toEqual(['1&2(L): 7A', '3(R): 4B', '4(L): 3B'])
+    expect(lines(project)).toEqual(['1&2(L): 7B', '3(R): 3A', '4(L): 4A'])
     expect(chart.lastNumber).toBe(4)
   })
 
@@ -96,14 +90,8 @@ describe('Word chart (ticket 0574)', () => {
     const project = framed('peyote', ['ABAB', 'AABB'])
     const chart = wordChartOf(project, frameIdIn(project))!
     expect(chart.count).toBe('even')
-    // Pass 1 takes the even positions (0 and 2) of line 1, pass 2 the odd ones.
-    expect(lines(project)).toEqual(['1&2(L): 1A,1B,1A,1B', '3(R): 1B,1A', '4(L): 1A,1B'])
-  })
-
-  it('follows Row direction down the columns and says where the first row is', () => {
-    const project = framed('loom', ['AB', 'AB', 'AB'], { ownProgress: { direction: 'columns', currentRow: 0, currentColumn: 0 } })
-    expect(lines(project)).toEqual(['1: 3A', '2: 3B'])
-    expect(wordChartOf(project, frameIdIn(project))!.firstEdge).toBe('left')
+    // Woven from the last line; pass 2 takes the lower beads (1 and 3) of the line above, pass 3 the others.
+    expect(lines(project)).toEqual(['1&2(L): 2A,2B', '3(R): 2B', '4(L): 2A'])
   })
 
   it('moves the first row round the picture with the rotation and reads on screen left to right', () => {
@@ -112,18 +100,14 @@ describe('Word chart (ticket 0574)', () => {
     expect(lines(turned)).toEqual(['1: 1B,2A'])
   })
 
-  it.each<[0 | 90 | 180 | 270, 'rows' | 'columns', string, string]>([
-    [0, 'rows', 'top', '1A,1B'],
-    [90, 'rows', 'right', '1A,1B'],
-    [180, 'rows', 'bottom', '1B,1A'],
-    [270, 'rows', 'left', '1B,1A'],
-    [0, 'columns', 'left', '1A,1C'],
-    [90, 'columns', 'top', '1C,1A'],
-    [180, 'columns', 'right', '1C,1A'],
-    [270, 'columns', 'bottom', '1A,1C'],
-  ])('at %s° with rows run %s puts Row 1 at the %s and reads %s', (rotation, direction, edge, runs) => {
-    // The first line is A then B along the rows, and A then C down the columns.
-    const project = framed('loom', ['AB', 'CC'], { orientation: rotation, ownProgress: { direction, currentRow: 0, currentColumn: 0 } })
+  it.each<[0 | 90 | 180 | 270, string, string]>([
+    [0, 'top', '1A,1B'],
+    [90, 'right', '1A,1B'],
+    [180, 'bottom', '1B,1A'],
+    [270, 'left', '1B,1A'],
+  ])('at %s° puts a loom Frame\'s Row 1 at the %s and reads %s', (rotation, edge, runs) => {
+    // The first row is A then B.
+    const project = framed('loom', ['AB', 'CC'], { orientation: rotation })
     const chart = wordChartOf(project, frameIdIn(project))!
     expect(chart.firstEdge).toBe(edge)
     expect(chart.rows[0]!.runs.map((run) => `${run.count}${run.letter}`).join(',')).toBe(runs)

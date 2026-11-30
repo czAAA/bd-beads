@@ -230,7 +230,7 @@ describe('createProjectFromImage', () => {
       ['#00ff00', '#0000ff'],
     ])
     expect(canvasOf(project).name).toBe('Fox')
-    expect(rowProgressOf(project, frameIdIn(project))).toEqual({ way: 'down' })
+    expect(rowProgressOf(project, frameIdIn(project))).toBe(0)
   })
 
   it('fits a grid that does not match the stated size rather than contradicting its own dimensions', () => {
@@ -260,9 +260,4 @@ describe('createProject starting way of the rows', () => {
     expect((['loom', 'peyote', 'brick'] as const).map((technique) => seenWayOf(made(technique), frameIdIn(made(technique))))).toEqual(['down', 'right', 'up'])
   })
 
-  it('keeps each Frame\'s starting way as seen, whatever the Technique\'s starting Canvas turn (ticket 1185)', () => {
-    expect(rowProgressOf(made('loom'), frameIdIn(made('loom')))).toEqual({ way: 'down' })
-    expect(rowProgressOf(made('peyote'), frameIdIn(made('peyote')))).toEqual({ way: 'right' })
-    expect(rowProgressOf(made('brick'), frameIdIn(made('brick')))).toEqual({ way: 'up' })
-  })
 })

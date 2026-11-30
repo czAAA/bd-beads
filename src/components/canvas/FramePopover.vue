@@ -16,7 +16,6 @@ import { settingValuesOf, type FrameSettings } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import { frameById, framesOf, soloFrame } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import type { SeenWay } from '../../domain/rowProgress'
 import type { Technique } from '../../domain/weave'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { frameLabel } from '../../i18n/frameLabel'
@@ -45,7 +44,6 @@ const emit = defineEmits<{
   'set-setting': [id: string, value: number]
   'replace-bead': [beadId: string]
   'move-row': [delta: number]
-  'set-row-direction': [way: SeenWay]
   'toggle-row-highlight': []
   step: [edge: FrameEdge, step: 1 | -1]
   resize: [columns: number, rows: number]
@@ -94,7 +92,7 @@ onBeforeUnmount(() => emit('settle'))
         <FrameSizeSection :project="project" :frame="frame" @step="(edge, step) => emit('step', edge, step)" @resize="(columns, rows) => emit('resize', columns, rows)" @set-settings="emit('set-settings', $event)" @reset-progress="emit('reset-progress')" />
       </div>
     </PanelSection>
-    <FramePopoverProgress :project="project" :frame="frame" :row-highlight="rowHighlight" :row-press="rowPress" @move-row="emit('move-row', $event)" @set-row-direction="emit('set-row-direction', $event)" @toggle-row-highlight="emit('toggle-row-highlight')" @reset-progress="emit('reset-progress')" />
+    <FramePopoverProgress :project="project" :frame="frame" :row-highlight="rowHighlight" :row-press="rowPress" @move-row="emit('move-row', $event)" @toggle-row-highlight="emit('toggle-row-highlight')" @reset-progress="emit('reset-progress')" />
     <BeadQuantities :project="beadsProject" folded />
   </div>
 </template>

@@ -116,8 +116,8 @@ export const columnsGeometry: GeometryStrategy<ColumnsGeometry> = (geometry, cel
     },
     spans: { along: 'column', reach },
     twoPasses,
-    // Along a row the shifted columns' beads hang half a bead lower; down a column every bead is level.
-    passes: linePasses(twoPasses, (along, direction) => (direction === 'rows' ? isShiftedColumn(along) : undefined)),
+    // Along a row the shifted columns' beads hang half a bead lower.
+    passes: linePasses(twoPasses, isShiftedColumn),
     turned: ({ row, column }, blockSize) => ({ row: column, column: blockSize.rows - 1 - row }),
   }
 }

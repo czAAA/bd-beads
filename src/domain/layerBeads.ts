@@ -106,5 +106,5 @@ export function framedGrid(grid: Grid, layer: Weave & Partial<Pick<LayerFields, 
   const laid = { layers: [canvas] as Layered['layers'] }
   // Its first bead lies on the Canvas's first position, as the picture is drawn from it.
   const centre = canvasRectCentre(laid, { row: 0, column: 0, rows, columns })
-  return { layers: [canvas, { id: 'frame', ...own, columns, rows, beads, angle: 0, centre, rowProgress: { way: 'down' } }] }
+  return { layers: [canvas, { id: 'frame', ...own, columns, rows, beads, angle: 0, centre, rowProgress: 0 }] }
 }

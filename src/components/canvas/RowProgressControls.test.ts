@@ -1,15 +1,15 @@
+import { withFrameSheet } from '../../domain/frameSheet'
+import { nextTick } from 'vue'
 import { frameIdIn } from '../../testUtils/frameId'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import RowProgressControls from './RowProgressControls.vue'
 import { BEAD_CATALOG } from '../../domain/beads'
 import { createProject } from '../../domain/createProject'
-import { moveToRow, toggleRowDirection } from '../../domain/rowProgress'
+import { moveToRow } from '../../domain/rowProgress'
 import { changeFrame } from '../../domain/changeFrame'
-import { rotateFrame } from '../../domain/rotate'
 import { frameOf } from '../../domain/layerRecord'
 import { ru } from '../../i18n/ru'
-import { turnedClockwise } from '../../testUtils/rotated'
 import type { Project } from '../../domain/project'
 import type { RowPress } from '../../composables/project/useRowOps'
 
@@ -117,38 +117,6 @@ describe('Row progress strip', () => {
     expect(counter.get('.row-progress__count-short').text()).toBe('5/20')
   })
 
-  it('names the buttons after a column, with their own arrows, once rows run down the columns (ticket 411)', () => {
-    const rows = strip(at(makeProject(), 4))
-    expect(rows.get(id('previous')).text()).toBe(ru.rowProgress.previousButton)
-    expect(rows.find('.row-progress__arrow--right').exists()).toBe(false)
-
-    const columns = at(toggleRowDirection(makeProject(), frameIdIn(makeProject())), 4)
-    const wrapper = strip(columns)
-    expect(wrapper.get(id('previous')).text()).toBe(ru.rowProgress.columnPreviousButton)
-    expect(wrapper.get(id('next')).text()).toBe(ru.rowProgress.columnNextButton)
-    expect(wrapper.find('.row-progress__arrow--right').exists()).toBe(true)
-
-    const up = toggleRowDirection(columns, frameIdIn(columns))
-    expect(strip(toggleRowDirection(up, frameIdIn(up))).find('.row-progress__arrow--left').exists()).toBe(true)
-  })
-
-  it('shows the rows running as the Frame lies, turned with it once a pass is done, named as seen (tickets 0667, 1183)', () => {
-    const turned = rotateFrame(at(makeProject(), 4), undefined, frameIdIn(makeProject()))!
-    const wrapper = strip(turned)
-    expect(wrapper.find('.row-progress__arrow--left').exists()).toBe(true)
-    expect(wrapper.get(id('next')).text()).toBe(ru.rowProgress.columnNextButton)
-  })
-
-  it('shows the rows running as seen on a turned Canvas, the Frame upright or turned on it (ticket 1101)', async () => {
-    const wrapper = strip(turnedClockwise(at(makeProject(), 4)))
-    expect(wrapper.find('.row-progress__arrow--left').exists()).toBe(true)
-    expect(wrapper.get(id('next')).text()).toBe(ru.rowProgress.columnNextButton)
-
-    await wrapper.get(id('settings')).trigger('click')
-    expect(wrapper.get(id('direction-left')).attributes('aria-checked')).toBe('true')
-    wrapper.unmount()
-  })
-
   it('shows the last row as the current one on it, and Pattern done with a check once every pass is done (tickets 411, 0849)', () => {
     const project = makeProject()
     expect(strip(at(project, frameOf(project)!.rows - 1)).get(`${id('compact-position')} .row-progress__count-short`).text()).toBe('20/20')
@@ -165,12 +133,7 @@ describe('Row progress strip', () => {
     const peyote = createProject({ technique: 'peyote', beadId: cubeBead.id, size: { width: 6, height: 14, unit: 'beads' } })
     const counter = strip(at(peyote, 2)).get(id('compact-position'))
     expect(counter.get('.row-progress__count-step').text()).toBe('Проход 3 из 27')
-    expect(counter.get('.row-progress__line').text()).toBe('· столбец 2')
-  })
-
-  it('names the track after a column while rows run down the columns (F-04-05)', () => {
-    const wrapper = strip(toggleRowDirection(makeProject(), frameIdIn(makeProject())))
-    expect(wrapper.get(id('track')).attributes('aria-label')).toBe(ru.rowProgress.columnFinishedLabel)
+    expect(counter.get('.row-progress__line').text()).toBe('· ряд 2')
   })
 
   it('gives its keys in a Tooltip and no native title (ticket 339)', () => {
@@ -184,52 +147,7 @@ describe('Row progress strip', () => {
 })
 
 describe('the settings list (MarginSheet card; tickets 0973, 455, 1251)', () => {
-  const list = (wrapper: ReturnType<typeof strip>) => wrapper.find(id('direction-list'))
-  const ways = (wrapper: ReturnType<typeof strip>) => list(wrapper).findAll('[role="radio"]')
-
-  it('opens on the first press with the four ways in words, the current one checked, and turns nothing', async () => {
-    const wrapper = strip(at(makeProject(), 4))
-    const button = wrapper.get(id('settings'))
-    expect(button.attributes('aria-haspopup')).toBe('dialog')
-    expect(list(wrapper).exists()).toBe(false)
-
-    await button.trigger('click')
-
-    expect(button.attributes('aria-expanded')).toBe('true')
-    expect(ways(wrapper).map((way) => way.text())).toEqual([ru.rowProgress.topToBottom, ru.rowProgress.leftToRight, ru.rowProgress.bottomToTop, ru.rowProgress.rightToLeft])
-    expect(ways(wrapper).map((way) => way.attributes('aria-checked'))).toEqual(['true', 'false', 'false', 'false'])
-    expect(document.activeElement).toBe(ways(wrapper)[0]!.element)
-    expect(wrapper.emitted('set-row-direction')).toBeUndefined()
-    wrapper.unmount()
-  })
-
-  it('turns the rows the way chosen and closes; the way they run already, or Escape, turns nothing', async () => {
-    const wrapper = strip(makeProject())
-    const button = wrapper.get(id('settings'))
-
-    await button.trigger('click')
-    await wrapper.get(id('direction-up')).trigger('click')
-    expect(wrapper.emitted('set-row-direction')).toEqual([['up']])
-    expect(list(wrapper).exists()).toBe(false)
-
-    await button.trigger('click')
-    await wrapper.get(id('direction-down')).trigger('click')
-    expect(wrapper.emitted('set-row-direction')).toHaveLength(1)
-
-    await button.trigger('click')
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    await wrapper.vm.$nextTick()
-    expect(list(wrapper).exists()).toBe(false)
-    expect(wrapper.emitted('set-row-direction')).toHaveLength(1)
-    wrapper.unmount()
-  })
-
-  it('checks the way the rows run as the Frame lies', async () => {
-    const wrapper = strip(toggleRowDirection(makeProject(), frameIdIn(makeProject())))
-    await wrapper.get(id('settings')).trigger('click')
-    expect(ways(wrapper).map((way) => way.attributes('aria-checked'))).toEqual(['false', 'true', 'false', 'false'])
-    wrapper.unmount()
-  })
+  const list = (wrapper: ReturnType<typeof strip>) => wrapper.find(id('settings-list'))
 
   it('holds Row highlight as the Switch Show row marks, the strip having none of its own', async () => {
     const wrapper = strip(makeProject())
@@ -248,6 +166,28 @@ describe('the settings list (MarginSheet card; tickets 0973, 455, 1251)', () => 
     // The list stays open, so the beader sees the marks come back.
     expect(list(wrapper).exists()).toBe(true)
     wrapper.unmount()
+  })
+
+  it('closes its list on Escape and on a press outside, changing nothing', async () => {
+    const wrapper = strip(at(makeProject(), 4))
+    for (const leave of [() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })), () => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))]) {
+      await wrapper.get(id('settings')).trigger('click')
+      expect(list(wrapper).exists()).toBe(true)
+      leave()
+      await nextTick()
+      expect(list(wrapper).exists()).toBe(false)
+    }
+    expect(wrapper.emitted()).not.toHaveProperty('reset-progress')
+    wrapper.unmount()
+  })
+
+  it('turns both arrows as the Frame lies, Back a row\'s the reverse of Row done\'s by its icon (ticket 1292)', () => {
+    for (const [turns, way] of ['down', 'left', 'up', 'right'].entries()) {
+      const made = makeProject()
+      const project = withFrameSheet(made, { ...frameOf(made)!, quarterTurns: turns as 0 }, { frame: frameIdIn(made) })
+      const wrapper = strip(project)
+      for (const control of ['previous', 'next']) expect(wrapper.get(id(control)).classes(), `${control} ${turns}`).toContain(`row-progress__arrow--${way}`)
+    }
   })
 
   it('asks to reset progress from its list, and closes it (ticket 455)', async () => {
@@ -272,14 +212,13 @@ describe('the settings list (MarginSheet card; tickets 0973, 455, 1251)', () => 
     wrapper.unmount()
   })
 
-  it('has no ways on a Custom frame, whose rows run one way, but still Show row marks and Reset progress', async () => {
+  it('names a Custom frame\'s round, with Show row marks and Reset progress in its list', async () => {
     const placed = changeFrame(makeProject(), { custom: { shape: 'triangle', size: 4, centre: { row: 10, column: 10 } } }, frameIdIn(makeProject()))
     if (placed.kind !== 'changed') throw new Error('expected a Triangle')
     const wrapper = strip(at(placed.project, 2))
     expect(wrapper.get(id('compact-position')).text()).toContain('Круг 3 из 4')
 
     await wrapper.get(id('settings')).trigger('click')
-    expect(ways(wrapper)).toHaveLength(0)
     expect(wrapper.find(id('row-marks')).exists()).toBe(true)
     expect(wrapper.find(id('reset')).exists()).toBe(true)
     wrapper.unmount()

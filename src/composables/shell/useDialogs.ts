@@ -6,7 +6,6 @@ type DialogId =
   | 'reset-progress'
   | 'remove-frame'
   | 'remove-line'
-  | 'rotate-frame'
   | 'technique-change'
   | 'remove-color'
   | 'remove-section'

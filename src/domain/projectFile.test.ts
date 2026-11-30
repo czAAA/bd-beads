@@ -209,26 +209,14 @@ describe('single-Project roundtrip', () => {
     expect(canvasOf(restored).technique).toBe('peyote')
     expect(canvasOf(restored).beadId).toBe(cubeBead.id)
     expect(frameGrid(restored!)[2]![3]!.color).toBe('#e63746')
-    // A new peyote Frame's rows run left to right as seen, kept so with that way's own pointer (ticket 1185).
-    expect(rowProgressOf(restored, frameIdIn(restored))).toEqual({ way: 'right', right: 4 })
+    expect(rowProgressOf(restored, frameIdIn(restored))).toBe(4)
   })
 
-  it('writes Row progress without its flag, and reads an old file that has one with the Frame deciding (ticket 426)', () => {
-    const project = decoratedProject()
-    const file = JSON.parse(serializeProject(project))
-    expect(file.projects[0].layers[1].rowProgress).not.toHaveProperty('enabled')
-
-    file.projects[0].layers[1].rowProgress.enabled = false
-    file.projects[0].layers[1].rowProgress.decided = true
-    const [restored] = parseProjectsFile(JSON.stringify(file)).projects
-    expect(rowProgressOf(restored, frameIdIn(restored))).toEqual({ way: 'right', right: 4 })
-  })
-
-  it('writes version 18 with the layer list, the Background list it is in (ticket 1000), each layer\'s beads compact, and the openbeads kind (ADR 0048, 0066, 0079)', () => {
+  it('writes version 19 with the layer list, the Background list it is in (ticket 1000), each layer\'s beads compact, and the openbeads kind (ADR 0048, 0066, 0079)', () => {
     const file = JSON.parse(serializeProject(decoratedProject()))
 
     expect(file.kind).toBe('openbeads/project')
-    expect(file.version).toBe(18)
+    expect(file.version).toBe(19)
     expect(file.patterns).toBeUndefined()
     expect(Object.keys(file.projects[0]).sort()).toEqual(['backgroundPositions', 'createdAt', 'id', 'layers', 'lettersByLayer', 'palette', 'paletteCodes', 'paletteLetters', 'updatedAt'])
     expect(file.projects[0].backgroundPositions).toBe(3)
@@ -248,8 +236,8 @@ describe('single-Project roundtrip', () => {
 
   it('refuses a file of the next version rather than read it as this one (ADR 0066)', () => {
     const file = JSON.parse(serializeProject(decoratedProject()))
-    file.version = 19
-    expect(() => parseProjectsFile(JSON.stringify(file))).toThrow('Unsupported openbeads file version: 19')
+    file.version = 20
+    expect(() => parseProjectsFile(JSON.stringify(file))).toThrow('Unsupported openbeads file version: 20')
   })
 
   it('carries the Palette through a file (ticket 0525), and reads one whose Palette is missing as its Bead\'s built-in colors', () => {
@@ -465,7 +453,7 @@ describe('parseProjectsFile', () => {
 
     const { projects } = parseProjectsFile(JSON.stringify(file))
 
-    expect(rowProgressOf(projects[0], frameIdIn(projects[0]))).toEqual({ way: 'down' })
+    expect(rowProgressOf(projects[0], frameIdIn(projects[0]))).toBe(0)
   })
 
   it('still imports a file exported before ADR 0026, ignoring the millimetre size it stored and keeping the grid', () => {

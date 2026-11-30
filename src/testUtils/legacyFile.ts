@@ -1,12 +1,13 @@
 import { frameIdIn } from './frameId'
 import type { FlatProject } from '../domain/flatWeave'
-import { canvasOf, quarterTurnOf } from '../domain/layerRecord'
+import { canvasOf, frameById, quarterTurnOf } from '../domain/layerRecord'
 import { encodeProject } from '../domain/projectEncoding'
 import type { FrameLayer, Project } from '../domain/project'
 import { rowProgressOf, type OwnRowProgress } from '../domain/rowProgress'
-import { turnedWay, type SeenWay } from '../domain/rowWays'
 import { coversOf } from '../domain/sheets'
 import { frameQuarterTurnOf } from '../domain/table'
+import { describeWeave } from '../domain/weave'
+import { frameWeave } from '../domain/layerWeave'
 import { frameSheetOf } from './layerFields'
 
 // A Project as builds before ticket 0664 stored and wrote it, for tests of reading one: the Canvas layer's fields the
@@ -26,21 +27,13 @@ export function legacyRecordOf(project: Project): FlatProject {
   return { ...own, ...canvas, rotation: quarterTurnOf(project), rowProgress: ownProgressOf(project), ...(frame ? { frame: frame as FlatProject['frame'] } : {}) }
 }
 
-/** The pointer of each of the Frame's own ways, as such a file named them. */
-const OWN_POINTERS: Record<SeenWay, keyof OwnRowProgress> = { down: 'currentRow', right: 'currentColumn', up: 'currentRowBack', left: 'currentColumnBack' }
-
-/** The Project's Row progress as such a file held it, in the Frame's own rows (ticket 1185): the way as seen and each
- * pointer turned back by the Frame's quarter turn on the table. */
+/** The Project's Row progress as such a file held it: the way the Frame is woven, in its own rows, and its count. */
 function ownProgressOf(project: Project): OwnRowProgress {
-  const turns = frameQuarterTurnOf(project, frameIdIn(project)) / 90
-  const rowProgress = rowProgressOf(project, frameIdIn(project))
-  const own = turnedWay(rowProgress.way, -turns)
-  const held: OwnRowProgress = { direction: own === 'down' || own === 'up' ? 'rows' : 'columns', ...(own === 'up' || own === 'left' ? { reversed: true } : {}), currentRow: 0, currentColumn: 0 }
-  for (const way of ['down', 'right', 'up', 'left'] as const) {
-    const count = rowProgress[way]
-    if (count) held[OWN_POINTERS[turnedWay(way, -turns)]] = count as never
-  }
-  return held
+  const ref = frameIdIn(project)
+  const frame = frameById(project, ref)
+  const fromLast = !!frame && !frame.shape && describeWeave(frameWeave(project, ref)).weavesFrom === 'lastRow'
+  const count = rowProgressOf(project, ref)
+  return fromLast ? { direction: 'rows', reversed: true, currentRow: 0, currentRowBack: count } : { direction: 'rows', currentRow: count }
 }
 
 /** One Project as such a file held it: the Frame's shape under its earlier name, `kind`. */

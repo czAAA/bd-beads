@@ -206,8 +206,6 @@ export interface ToolsTranslations {
     rowProgressLockedFrame: string
     frameSizeLocked: string
     fillNeedsColor: string
-    rowProgressLockedTechnique: string
-    changeTechnique: string
     /** Rotate held back (ticket 0647): the Selection holds a bead of a finished pass. */
     rotateInFinishedRows: string
     removeLine: string
@@ -252,11 +250,10 @@ export interface ToolsTranslations {
     emptyColor: string
     /** "A, B, C." from the item names. */
     list: (names: readonly string[]) => string
-    /** The second Tooltip lines of the Paint and Fill tiles, Rulers, Turn row direction and Row highlight (ticket 0844). */
+    /** The second Tooltip lines of the Paint and Fill tiles, Rulers and Row highlight (ticket 0844). */
     paint: string
     fill: string
     rulers: string
-    rowDirection: string
     rowHighlight: string
     /** The Paste tile's line on touch, which has no hover or click (ticket 0845). */
     pasteToolTouch: string

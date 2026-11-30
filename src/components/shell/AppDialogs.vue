@@ -11,7 +11,6 @@ import { inMillions } from '../../domain/formatNumber'
 import { useI18n } from '../../i18n/useI18n'
 import { plural } from '../../i18n/plural'
 import type { Choice } from '../ui/choice'
-import type { WovenAskPrompt } from '../../composables/project/wovenAskPrompt'
 
 // The app's dialogs (ticket 0618): the registry shows one at a time, named by `open`; each flow holds what its dialog
 // asks about and answers it.
@@ -34,13 +33,8 @@ const {
   removeLinePrompt,
   onCancelRemoveLine,
   onConfirmRemoveLine,
-  rotateFramePrompt,
-  onStartOverRotateFrame,
-  onKeepRowsRotateFrame,
-  onCancelRotateFrame,
-  techniqueChangePrompt,
-  onStartOverTechniqueChange,
-  onKeepRowsTechniqueChange,
+  techniqueChangeName,
+  onConfirmTechniqueChange,
   onCancelTechniqueChange,
   pendingColorRemovalHex,
   removeColorMessage,
@@ -131,11 +125,6 @@ function onRemoveFrameChoice(id: string) {
   else if (id === 'copy') onRemoveFrameAndCopy()
   else onConfirmRemoveFrame()
 }
-/** Rotate Frame's and a Technique change's two answers: starting over first, as it is the one on the button. */
-const wovenChoices = (prompt: WovenAskPrompt): Choice[] => [
-  { id: 'reset', label: prompt.reset, danger: true },
-  { id: 'keep', label: prompt.keep },
-]
 const switchChoices = computed<Choice[]>(() => [
   { id: 'save', label: t.value.switchProject.saveButton },
   { id: 'unsaved', label: t.value.switchProject.switchWithoutButton },
@@ -220,27 +209,16 @@ const deleteAllChoices = computed<Choice[]>(() => [
     @cancel="onCancelRemoveLine"
   />
 
-  <!-- Rotate Frame and a Frame Technique change once a pass is done (ticket 1184; ConfirmDialogs card): reset the
-       progress or keep it (ticket 1283), Cancel leaving the Frame as it was. -->
+  <!-- A Frame Technique change once a pass is done (ticket 1292; ConfirmDialogs card): Row progress is reset, or
+       Cancel leaves the Frame as it was. -->
   <ConfirmModal
-    v-if="open === 'rotate-frame' && rotateFramePrompt"
-    data-testid="rotate-frame-modal"
-    :title="rotateFramePrompt.title"
-    :message="rotateFramePrompt.message"
-    :cancel-label="t.frame.removeConfirmCancel"
-    :choices="wovenChoices(rotateFramePrompt)"
-    @choose="$event === 'keep' ? onKeepRowsRotateFrame() : onStartOverRotateFrame()"
-    @cancel="onCancelRotateFrame"
-  />
-
-  <ConfirmModal
-    v-if="open === 'technique-change' && techniqueChangePrompt"
+    v-if="open === 'technique-change' && techniqueChangeName"
     data-testid="technique-change-modal"
-    :title="techniqueChangePrompt.title"
-    :message="techniqueChangePrompt.message"
+    :title="fillBlanks(t.frame.techniqueAsk.title, { technique: techniqueChangeName })"
+    :message="t.frame.techniqueAsk.message"
+    :confirm-label="t.frame.techniqueAsk.confirm"
     :cancel-label="t.frame.removeConfirmCancel"
-    :choices="wovenChoices(techniqueChangePrompt)"
-    @choose="$event === 'keep' ? onKeepRowsTechniqueChange() : onStartOverTechniqueChange()"
+    @confirm="onConfirmTechniqueChange"
     @cancel="onCancelTechniqueChange"
   />
 

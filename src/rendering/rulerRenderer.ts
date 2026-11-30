@@ -1,6 +1,6 @@
 import type { FrameRef } from '../domain/grid'
 import type { FrameSheet, Rect } from '../domain/canvas'
-import { currentPass, frameRowOrder, ownRowWayOf, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
+import { frameRowOrder, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
 import type { DrawingContext } from './beadLook'
 import type { RulerScale } from './rulerScale'
 import type { RuledBox, RulerDot, RulerLabel, RulerLayout } from './rulers'
@@ -119,15 +119,14 @@ interface PassOnScreen {
 }
 
 function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number | undefined, ref: FrameRef): PassOnScreen | undefined {
-  const pass = at ?? currentPass(rowProgressOf(project, ref))
+  const pass = at ?? rowProgressOf(project, ref)
   const frame = frameById(project, ref)
   const box = layout.boxes.find((ruled) => ruled.kind === 'frame')
   const order = frameRowOrder(project, ref)
   const line = pass < order.count ? order.lineOf(pass) : undefined
   if (!frame || !box || line === undefined) return undefined
-  const columns = ownRowWayOf(project, undefined, ref).direction === 'columns'
-  const first = surface.beadToPoint(columns ? { row: 0, column: line } : { row: line, column: 0 }, ref)
-  const along = surface.beadStep(ref)[columns ? 'row' : 'column']
+  const first = surface.beadToPoint({ row: line, column: 0 }, ref)
+  const along = surface.beadStep(ref).column
   // A Frame lying a quarter round runs its own rows the other way on screen (ticket 0667).
   const across = Math.abs(along.x) >= Math.abs(along.y) !== ((frame.quarterTurns ?? 0) % 2 === 1)
   return { line, across, first, box }
@@ -138,8 +137,7 @@ function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number |
 function numbersPass(label: RulerLabel, pass: PassOnScreen, project: DrawnProject, ref: FrameRef): boolean {
   const frame = frameById(project, ref)
   if (label.kind !== 'frame' || !frame) return false
-  const columns = ownRowWayOf(project, undefined, ref).direction === 'columns'
-  return label.axis === (columns ? 'column' : 'row') && label.position === pass.line
+  return label.axis === 'row' && label.position === pass.line
 }
 
 // Where the current pass has no number drawn (the compact and folded forms, Rulers off, a turned Frame, a Ruler step
@@ -182,7 +180,7 @@ export function drawRulers(context: DrawingContext, input: RulerDrawInput, ref: 
   const pad = MARGIN_PX.pass.pillPad * layout.sheetScale
   const { glide } = input
   const left = marked && glide && glide.elapsed < ROW_MOTION.glide ? passOnScreen(input, glide.from, ref) : undefined
-  if (glide && left && glide.from !== currentPass(rowProgressOf(project, ref))) {
+  if (glide && left && glide.from !== rowProgressOf(project, ref)) {
     drawGliding(context, input, { left, reached: pass, elapsed: glide.elapsed }, looks, pad, ref)
     return
   }

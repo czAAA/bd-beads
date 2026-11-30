@@ -18,12 +18,7 @@ const scenarios = [
   ...TECHNIQUES.map((technique) => ({
     name: `${technique}-progress-rows`,
     technique,
-    rowProgress: { direction: 'rows', currentRow: 4 } as const,
-  })),
-  ...TECHNIQUES.map((technique) => ({
-    name: `${technique}-progress-columns`,
-    technique,
-    rowProgress: { direction: 'columns', currentColumn: 6 } as const,
+    rowProgress: 4,
   })),
 ]
 
@@ -95,7 +90,7 @@ test.describe('the check notices a wrong picture', () => {
   }
 
   test('a Row progress marker the reference does not have', async ({ page }) => {
-    await openApp(page, [fixtureProject({ technique: 'loom', rowProgress: { direction: 'rows', currentRow: 4 } })])
+    await openApp(page, [fixtureProject({ technique: 'loom', rowProgress: 4 })])
     await setZoom(page, 100)
     await page.mouse.move(5, 5)
 

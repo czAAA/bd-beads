@@ -36,13 +36,11 @@ import {
 import type { LayerGeometry } from './layerGeometry'
 import type { BeadCell, Weave } from './weave'
 import { frameWeave, sameBeadSize, weaveOf } from './layerWeave'
-import { clampPointer, progressWithoutLine, rowProgressStarted } from './rowProgress'
-import { frameQuarterTurnOf } from './table'
+import { clampProgress, progressWithoutLine, rowProgressStarted } from './rowProgress'
 import { sameBeads } from './layerBeads'
 import { withWeave, type WeaveChange } from './weaveSwitch'
-import { linesKeptIn, type WovenChoice } from './wovenLines'
 import { mergeBlock, mergedIntoCanvas } from './frameMerge'
-import { frameIdentity, heldWeave, quarterTurnOf, startingRowProgressOf, withFrameFields, withLayer, withStartingRowProgress, frameById } from './layerRecord'
+import { frameIdentity, heldWeave, quarterTurnOf, withFrameFields, withLayer, frameById } from './layerRecord'
 import { touchFrameSheet, withFrameSheet } from './frameSheet'
 import { frameMet, stoppedMoveAt, stoppedShort } from './frameSpacing'
 import type { FrameLayer, Project } from './project'
@@ -72,9 +70,9 @@ export type FrameChange =
    * Frame. */
   | { move: TablePoint }
   /** Change the Frame's Technique or its settings (tickets 351, 477, 492, 507, 0625): the geometry changes and every
-   * bead keeps its row and column, a Technique taking its settings (a Drop) with it. With a pass done another Technique
-   * starts over, or keeps the whole lines with `woven: 'keep'` (ticket 1184, techniqueChangeQuestion). */
-  | (WeaveChange & { woven?: WovenChoice })
+   * bead keeps its row and column, a Technique taking its settings (a Drop) with it. Another Technique starts Row progress
+   * over, so the flow asks first once a pass is done (ticket 1292). */
+  | WeaveChange
   /** Put a new Frame in its own weave in place of any Frame there (ticket 495): the old Frame's beads and passes go,
    * the Canvas under the new one is hidden, not changed. Empty, or holding a Starter's design (ticket 0633), and turned
    * where a Starter's strip lies across the Canvas's own lines (ticket 0832). */
@@ -136,7 +134,7 @@ export function frameChangeDiscardsProgress(project: Project, change: FrameChang
 export function frameChangeRefusal(project: Project, change: FrameChange, ref: FrameRef): FrameChangeRefusal | undefined {
   // Remove Frame is how the weaver lets go of finished passes: it clears them with the Frame (ticket 426, ADR 0055).
   const frame = frameById(project, ref)
-  if (rowProgressStarted(project, ref) && !frameChangeDiscardsProgress(project, change, ref) && !('move' in change) && !('name' in change) && !('removeLine' in change) && !asksForTechnique(frame, change)) {
+  if (rowProgressStarted(project, ref) && !frameChangeDiscardsProgress(project, change, ref) && !('move' in change) && !('name' in change) && !('removeLine' in change) && !changesTechnique(frame, change)) {
     return 'locked'
   }
   if (frame && frameRefuses(project, frame, change, ref)) {
@@ -164,11 +162,10 @@ export function frameChangeRefusal(project: Project, change: FrameChange, ref: F
   return undefined
 }
 
-/** Whether the change weaves the Frame in another Technique, which asks once a pass is done rather than waiting (ticket
- * 1184): a Frame with no Frame shape only, as a Custom frame's Technique still waits. Its own settings alone (a Drop)
- * still wait. */
-function asksForTechnique(frame: FrameSheet | undefined, change: FrameChange): boolean {
-  return !!frame && !frameShapeOf(frame) && 'technique' in change && change.technique !== frame.technique
+/** Whether the change weaves the Frame in another Technique, which starts its progress over rather than waiting for it
+ * (ticket 1292). Its own settings alone (a Drop) still wait. */
+function changesTechnique(frame: FrameSheet | undefined, change: FrameChange): boolean {
+  return !!frame && 'technique' in change && change.technique !== frame.technique
 }
 
 /** The Project with a Frame changed (the one named, ticket 1216), or why not; no color changes (ADR 0103). A move or
@@ -293,9 +290,8 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
     // A Custom frame's layout follows its Weave (a Fringe earring's top, ticket 0814): laid out again round its centre,
     // each bead keeping its row and column, those with no place in it folded until a layout has one again.
     const woven = frameById(rewoven, ref)!
-    if (frameShapeOf(woven)) return { kind: 'changed', project: withFrameSheet(rewoven, resettled(rewoven, woven, woven.settings ?? {}, woven.quarterTurns, project, ref), { frame: ref }) }
-    const keeps = 'woven' in change && change.woven === 'keep' && rowProgressStarted(project, ref) && woven.technique !== frameById(project, ref)!.technique
-    return { kind: 'changed', project: keeps ? withFrameFields(rewoven, { rowProgress: linesKeptIn(project, rewoven, ref) }, ref) : withStartingWay(project, rewoven, ref) }
+    const laid = frameShapeOf(woven) ? withFrameSheet(rewoven, resettled(rewoven, woven, woven.settings ?? {}, woven.quarterTurns, project, ref), { frame: ref }) : rewoven
+    return { kind: 'changed', project: changesTechnique(frameById(project, ref), change) ? withFrameFields(laid, { rowProgress: 0 }, ref) : laid }
   }
 
   if ('make' in change) {
@@ -309,12 +305,6 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
     return { kind: 'unchanged', project }
   }
   return { kind: 'changed', project: withFrameResized(project, change.set, ref) }
-}
-
-/** A Frame rewoven in another Technique starts its progress afresh, in the new Technique's way as it lies (spec 1182),
- * whatever way it ran before, its passes done too unless kept (ticket 1184); only its settings changed, it keeps its way. */
-function withStartingWay(before: Project, after: Project, ref: FrameRef): Project {
-  return frameById(before, ref)?.technique === frameById(after, ref)?.technique ? after : withStartingRowProgress(after, ref)
 }
 
 /** Whether the Frame refuses this change: what it does not offer (Remove row/column on a Custom frame), a Technique
@@ -351,7 +341,7 @@ function placedCustomFrame(project: Project, placement: CustomPlacement, ref: Fr
   const turns = (placement.quarterTurns ?? quarterTurnOf(project) / 90) as QuarterTurns
   const settings = 'settings' in placement ? placement.settings : { [sizeSettingOf({ shape })!.id]: placement.size }
   const sheet = customSheet(project, shape, settings, tablePointOf(project, centre), turns || undefined, weave, ref)
-  return touchFrameSheet(project, { ...sheet, angle: 90 * turns, beads: beadsOn(beads, frameGeometry(sheet)), rowProgress: startingRowProgressOf(sheet) }, { anew: true, frame: ref })
+  return touchFrameSheet(project, { ...sheet, angle: 90 * turns, beads: beadsOn(beads, frameGeometry(sheet)), rowProgress: 0 }, { anew: true, frame: ref })
 }
 
 /** A Custom frame laid out again from new settings round its own centre, as it lay in `before` (the Project itself, or
@@ -424,13 +414,13 @@ function madeFrame(project: Project, rectangle: Rect, inCanvasBead = false, ref:
 }
 
 /** A Frame made anew in place of `previous` as the same layer (ADR 0079): its id, Bead, Letters switch and Row progress,
- * the pointers kept inside it; the Bead it was made in where `inCanvasBead`. */
+ * the count kept inside it; the Bead it was made in where `inCanvasBead`. */
 function keptLayer(project: Project, previous: FrameLayer | undefined, inCanvasBead: boolean, ref: FrameRef): Project {
   const made = frameById(project, ref)
   if (!previous || !made) return project
   const { beadId, bead } = made
   const ownBead = inCanvasBead ? { beadId, ...(bead ? { bead } : {}) } : {}
-  return withFrameSheet(project, { ...made, ...frameIdentity(previous), ...ownBead, rowProgress: clampPointer(previous.rowProgress, made, frameQuarterTurnOf(project, ref)) }, { frame: ref })
+  return withFrameSheet(project, { ...made, ...frameIdentity(previous), ...ownBead, rowProgress: clampProgress(previous.rowProgress, made) }, { frame: ref })
 }
 
 /** The Project with a new empty Frame at `place.frame`, woven as `place.weave`, instead of the one it had (ticket 495):
@@ -440,8 +430,7 @@ function placedFrame(project: Project, place: FramePlacement, ref: FrameRef): Pr
   const turns = place.quarterTurns ?? quarterTurnOf(project) / 90
   const sheet = { centre: tablePointOf(project, place.centre), rows, columns, angle: 90 * turns, ...weaveOf(place.weave), ...(turns ? { quarterTurns: turns as QuarterTurns } : {}) }
   const frame = { ...sheet, beads: place.beads ? beadsOn(place.beads, frameGeometry(sheet)) : {} }
-  // Its progress starts afresh, in its Technique's way as it lies, whatever way the Frame it replaces ran.
-  return touchFrameSheet(project, { ...frame, rowProgress: startingRowProgressOf(sheet) }, { anew: true, frame: ref })
+  return touchFrameSheet(project, { ...frame, rowProgress: 0 }, { anew: true, frame: ref })
 }
 
 /** The Project with its Custom frame become its shape round `rectangle` (ADR 0079, ticket 0669), the smallest that

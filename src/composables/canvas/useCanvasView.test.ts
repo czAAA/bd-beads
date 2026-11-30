@@ -17,7 +17,6 @@ import { surfaceView, type SurfaceView } from '../../rendering/surfaceView'
 import { OPEN_SPACE } from '../../rendering/space'
 import { type LayersChange, withLayers } from '../../testUtils/layerFields'
 
-
 function projectOf(columns: number, rows: number, extra: LayersChange = {}): Project {
   return withLayers(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: columns, height: rows, unit: 'beads' } }), extra)
 }
@@ -720,7 +719,7 @@ describe('bringIntoView in a Frame (ticket 1243)', () => {
     const base = projectOf(6, 4)
     const ref = frameIdIn(base)
     let project = withFrameSheet(base, onCanvas(base, { row: 2, column: 100, rows: 4, columns: 6, beads: {}, technique: 'loom' }), { frame: ref })
-    if (turns) project = rotateFrame(project, 'keep', ref)!
+    if (turns) project = rotateFrame(project, ref)!
     if (orientation) project = turnCanvasTo(project, orientation)
     const { view } = setup(project)
     const { rows, columns } = frameById(project, ref)!

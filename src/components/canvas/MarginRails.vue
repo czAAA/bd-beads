@@ -9,7 +9,6 @@ import type { FrameEdge } from '../../domain/frame'
 import type { FrameSettings } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import type { Background, Project } from '../../domain/project'
-import type { SeenWay } from '../../domain/rowProgress'
 import type { Insets, PillPosition } from '../../domain/toolPill'
 import type { Technique } from '../../domain/weave'
 import { expandedLayout, frameShapeAsSeen, type ExpandedLayout, type TabletLayout } from '../../rendering/expandedSheet'
@@ -60,7 +59,6 @@ const emit = defineEmits<{
   'toggle-expand': []
   'move-row': [delta: number]
   'reset-progress': []
-  'set-row-direction': [way: SeenWay]
   'toggle-row-highlight': []
   rename: [name: string]
   'set-technique': [technique: Technique]
@@ -240,7 +238,6 @@ onBeforeUnmount(() => {
         data-testid="margin-foot"
         @move-row="emit('move-row', $event)"
         @reset-progress="emit('reset-progress')"
-        @set-row-direction="emit('set-row-direction', $event)"
         @toggle-row-highlight="emit('toggle-row-highlight')"
       />
     </div>

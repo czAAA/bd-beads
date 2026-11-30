@@ -1,9 +1,7 @@
-import { frameIdIn } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { createProject } from './createProject'
 import { duplicateProject, freeName, normalizeProjectName, withFreeNames, withProjectName } from './projectName'
 import { canvasOf } from './layerRecord'
-import { rowProgressOf } from './rowProgress'
 import { withLayers } from '../testUtils/layerFields'
 
 const moth = () => createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 4, height: 4, unit: 'beads' } })
@@ -44,10 +42,9 @@ describe('naming a Project', () => {
   })
 
   it('duplicates under a new id and name and keeps everything else, Row progress included', () => {
-    const original = withLayers(moth(), { ownProgress: { direction: 'rows' as const, currentRow: 3, currentColumn: 0 }, makerName: 'Maria' })
+    const original = withLayers(moth(), { rowProgress: 3, makerName: 'Maria' })
     const copy = duplicateProject(original, 'Moth 2', 'copy-id', 5)
     expect(copy).toEqual(withLayers(original, { id: 'copy-id', name: 'Moth 2', createdAt: 5, updatedAt: 5 }))
-    expect(rowProgressOf(copy, frameIdIn(copy))).not.toBe(rowProgressOf(original, frameIdIn(original)))
   })
 })
 

@@ -18,7 +18,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   for (const [layout, shape] of Object.entries(SHAPES)) {
     test(`the expanded Frame lies in its ${layout} on ${size}, Export unfolded, and its rows scroll`, async ({ page }) => {
       await page.setViewportSize(viewport)
-      await openApp(page, [fixtureProject({ technique: 'loom', ...shape, rowProgress: { currentRow: 3 } })])
+      await openApp(page, [fixtureProject({ technique: 'loom', ...shape, rowProgress: 3 })])
       await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().click()
       const rails = page.getByTestId('margin-rails')
       await expect(rails).toHaveClass(new RegExp(`margin-rails--${layout}`))
@@ -188,7 +188,7 @@ for (const [way, viewport] of Object.entries(PHONES)) {
 
     for (const [name, shape] of Object.entries(PHONE_SHAPES)) {
       test(`the ${name} expanded Frame has the phone to itself`, async ({ page }) => {
-        await openApp(page, [fixtureProject({ technique: 'loom', ...shape, rowProgress: { currentRow: 3 } })])
+        await openApp(page, [fixtureProject({ technique: 'loom', ...shape, rowProgress: 3 })])
         // A long Frame's sheet is bare at its fit, its button under the Canvas strip: pressed by script.
         await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().dispatchEvent('click')
         const sheet = page.getByTestId('margin-phone')

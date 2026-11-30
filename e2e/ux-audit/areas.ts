@@ -308,11 +308,6 @@ const beadIt: AreaWalk = {
       await escape(page)
       await settle(page)
     })
-    await walk.step('progress-direction-switched', async () => {
-      await page.getByTestId('margin-progress-settings').click()
-      await page.getByTestId('margin-progress-direction-right').click()
-      await settle(page)
-    })
     await walk.step('progress-reset-asked', async () => {
       await page.getByTestId('margin-progress-settings').click()
       await page.getByTestId('margin-progress-reset').click()

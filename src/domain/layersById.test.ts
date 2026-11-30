@@ -90,7 +90,7 @@ describe('a Frame named by its id (ticket 1216)', () => {
     firstUntouched(project, moved)
     expect(placeOf(moved, SECOND)).toMatchObject({ row: 22, column: 23 })
 
-    const turned = rotateFrame(project, 'keep', SECOND)!
+    const turned = rotateFrame(project, SECOND)!
     firstUntouched(project, turned)
     expect(frameById(turned, SECOND)!.quarterTurns).toBe(1)
 
@@ -107,7 +107,7 @@ describe('a Frame named by its id (ticket 1216)', () => {
     const project = withLayer(twoFrames(), SECOND, { beads: withColors({}, [{ row: 0, column: 0, color: RED }]) })
     const woven = moveToRow(project, 2, SECOND)
     firstUntouched(project, woven)
-    expect(rowProgressOf(woven, SECOND).down).toBe(2)
+    expect(rowProgressOf(woven, SECOND)).toBe(2)
     expect(isInFinishedRow(woven, { row: 0, column: 0, layer: SECOND }, SECOND)).toBe(true)
     expect(isInFinishedRow(woven, { row: 0, column: 0 }, frameIdIn(woven))).toBe(false)
     expect(selectionInFinishedRows(woven, { top: 0, left: 0, rows: 1, columns: 1, layer: SECOND })).toBe(true)
@@ -132,7 +132,7 @@ describe('a Frame named by its id (ticket 1216)', () => {
     const emptied = deleteAll(project)
     expect(framesOf(emptied)).toHaveLength(2)
     expect(beadsOfLayer(emptied, SECOND)).toEqual({})
-    expect(rowProgressOf(emptied, SECOND).down).toBeUndefined()
+    expect(rowProgressOf(emptied, SECOND)).toBe(0)
   })
 
   it('mirrors, swaps the Bead of and places a Starter on only the Frame named', () => {
@@ -153,7 +153,7 @@ describe('a Frame named by its id (ticket 1216)', () => {
     firstUntouched(project, placed)
     expect(frameById(placed, SECOND)!.shape).toBe('triangle')
     // A Custom frame named turns about its own centre, in its own Weave.
-    const turned = rotateFrame(placed, 'keep', SECOND)!
+    const turned = rotateFrame(placed, SECOND)!
     firstUntouched(project, turned)
     expect(frameById(turned, SECOND)!.quarterTurns).toBe(1)
   })

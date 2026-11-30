@@ -29,34 +29,21 @@ describe('AppDialogs', () => {
     expect(wrapper.find('[data-testid="reset-progress-modal"]').exists()).toBe(true)
   })
 
-  it('answers Turn the Frame? with Cancel, or reset progress on the button and keep it in the menu (tickets 1184, 1283)', async () => {
+  it('answers Change to Brick stitch? with Cancel, or by resetting the progress (ticket 1292)', async () => {
     saveProjects([moveToRow(seedProject(15, 30), 2, frameIdIn(seedProject(15, 30)))])
     const { wrapper, canvas, dialogs } = mountShellParts(AppDialogs)
     const before = dialogs.activeProject.value!
     const press = async (button: string) => {
-      canvas.onRotateFrame()
+      canvas.onSetFrameTechnique('brick')
       await flushPromises()
-      expect(wrapper.get('[data-testid="rotate-frame-modal"]').text()).toContain('Rotate and reset progress')
+      expect(wrapper.get('[data-testid="technique-change-modal"]').text()).toContain('Change and reset progress')
       await wrapper.get(`[data-testid="confirm-modal-${button}"]`).trigger('click')
     }
     await press('cancel')
     expect(dialogs.activeProject.value).toBe(before)
     await press('confirm')
-    expect(rowProgressOf(dialogs.activeProject.value!, frameIdIn(dialogs.activeProject.value!))).toEqual({ way: 'down' })
-    expect(frameOf(dialogs.activeProject.value!)?.quarterTurns).toBe(1)
-  })
-
-  it('answers Change to Brick stitch? by keeping the progress once picked (tickets 1184, 1283)', async () => {
-    saveProjects([moveToRow(seedProject(15, 30), 2, frameIdIn(seedProject(15, 30)))])
-    const { wrapper, canvas, dialogs } = mountShellParts(AppDialogs)
-    canvas.onSetFrameTechnique('brick')
-    await flushPromises()
-    expect(wrapper.get('[data-testid="technique-change-modal"]').text()).toContain('Change and reset progress')
-    await wrapper.get('[data-testid="confirm-modal-more"]').trigger('click')
-    await wrapper.get('[data-testid="confirm-modal-choice-keep"]').trigger('click')
-    await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
     expect(frameOf(dialogs.activeProject.value!)?.technique).toBe('brick')
-    expect(rowProgressOf(dialogs.activeProject.value!, frameIdIn(dialogs.activeProject.value!))).toEqual({ way: 'down', down: 2 })
+    expect(rowProgressOf(dialogs.activeProject.value!, frameIdIn(dialogs.activeProject.value!))).toBe(0)
   })
 
   it('holds the keyboard shortcuts from the moment any dialog is asked, before it has drawn', async () => {

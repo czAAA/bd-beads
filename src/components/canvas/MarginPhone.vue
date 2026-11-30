@@ -4,11 +4,9 @@ import { controlAction, controlDeps } from '../../composables/shell/controlRegis
 import type { RowPress } from '../../composables/project/useRowOps'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import type { FrameEdge } from '../../domain/frame'
-import { rotateFrameQuestion } from '../../domain/wovenLines'
 import type { FrameSettings } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import type { Background, Project } from '../../domain/project'
-import type { SeenWay } from '../../domain/rowProgress'
 import type { Insets } from '../../domain/toolPill'
 import type { Technique } from '../../domain/weave'
 import { useI18n } from '../../i18n/useI18n'
@@ -52,7 +50,6 @@ const emit = defineEmits<{
   redo: []
   'move-row': [delta: number]
   'reset-progress': []
-  'set-row-direction': [way: SeenWay]
   'toggle-row-highlight': []
   rename: [name: string]
   'set-technique': [technique: Technique]
@@ -102,9 +99,9 @@ const tools = useFrameTools(() => props.project, () => props.frame, {
     remove: () => emit('remove'),
   },
 })
-/** As the ··· popover's tiles do: a Rotate with no question leaves the sheet, every other tile closes it first. */
+/** As the ··· popover's tiles do: Rotate leaves the sheet, every other tile closes it first. */
 function onTool(item: FrameToolItem) {
-  if (item.id !== 'rotate' || rotateFrameQuestion(props.project, props.frame)) closeSheet()
+  if (item.id !== 'rotate') closeSheet()
   item.run()
 }
 /** The question comes up with the sheet gone (StackingOrder card). */
@@ -193,7 +190,6 @@ onBeforeUnmount(() => {
         :sideways="layout.sideways"
         @move-row="emit('move-row', $event)"
         @reset-progress="emit('reset-progress')"
-        @set-row-direction="emit('set-row-direction', $event)"
         @toggle-row-highlight="emit('toggle-row-highlight')"
       />
     </div>

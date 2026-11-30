@@ -10,8 +10,7 @@ import type { Selection } from './selection'
 import { beadsOfLayer, frameOf } from './layerRecord'
 import { rowProgressOf } from './rowProgress'
 import { placeOf } from '../testUtils/placeOf'
-import { layersView, withLayers, pointersOf } from '../testUtils/layerFields'
-import { type RowProgress } from './project'
+import { layersView, withLayers } from '../testUtils/layerFields'
 
 /** A Project whose Frame sits at (10, 20) and whose own beads are numbered #00 0N0 by position, so a shift shows. */
 function numbered(columns: number, rows: number, technique: Technique = 'loom'): Project {
@@ -154,60 +153,46 @@ describe('removeSelectedLine with no Frame (ticket 313)', () => {
 })
 
 describe('Remove row/column once rows are marked done (ticket 0647, ADR 0055)', () => {
-  /** A Frame of 3 columns and 6 rows in a Technique, its rows running `rowProgress`'s way with its pointers. */
-  const woven = (rowProgress: RowProgress, technique: Technique = 'loom'): Project => {
+  /** A Frame of 3 columns and 6 rows in a Technique, `passes` of them done. */
+  const woven = (passes: number, technique: Technique = 'loom'): Project => {
     const project = numbered(3, 6)
-    return withLayers(project, { technique, frame: { ...frameOf(project)!, technique }, rowProgress })
+    return withLayers(project, { technique, frame: { ...frameOf(project)!, technique }, rowProgress: passes })
   }
-  const down = (passes: number): RowProgress => ({ way: 'down', down: passes })
+  const passesAfter = (project: Project, row: number) => rowProgressOf(removeSelectedLine(project, rowOf(project, row)), frameIdIn(project))
 
   it('takes a row not yet woven without asking, and leaves the pointer', () => {
-    const project = woven(down(4))
+    const project = woven(4)
     expect(removeLineRefusal(project, rowOf(project, 4), frameIdIn(project))).toBeUndefined()
     expect(removeLineQuestion(project, rowOf(project, 4), frameIdIn(project))).toBeUndefined()
-    expect(rowProgressOf(removeSelectedLine(project, rowOf(project, 4)), frameIdIn(project))).toMatchObject({ way: 'down', down: 4 })
+    expect(passesAfter(project, 4)).toBe(4)
   })
 
   it('asks before a finished row, and moves the pointer back by its one pass on loom', () => {
-    const project = woven(down(4))
-    expect(removeLineQuestion(project, rowOf(project, 1), frameIdIn(project))).toEqual({ kind: 'finished-row', row: 2, backTo: 4, shifts: false, direction: 'rows' })
-    const removed = removeSelectedLine(project, rowOf(project, 1))
-    expect(frameOf(removed)).toMatchObject({ rows: 5 })
-    expect(pointersOf(rowProgressOf(removed, frameIdIn(removed)))).toEqual({ down: 3 })
+    const project = woven(4)
+    expect(removeLineQuestion(project, rowOf(project, 1), frameIdIn(project))).toEqual({ kind: 'finished-row', row: 2, backTo: 4, shifts: false })
+    expect(frameOf(removeSelectedLine(project, rowOf(project, 1)))).toMatchObject({ rows: 5 })
+    expect(passesAfter(project, 1)).toBe(3)
   })
 
-  it('moves the pointer back two passes for a later peyote row, one for its first, and says the rows after it shift only on brick stitch, whose rows alternate (ticket 0734)', () => {
-    // Peyote's rows 0 to 3 are done: passes 0, 1 and 2, 3 and 4, 5 and 6.
-    const project = woven(down(7), 'peyote')
-    expect(removeLineQuestion(project, rowOf(project, 2), frameIdIn(project))).toEqual({ kind: 'finished-row', row: 3, backTo: 6, shifts: false, direction: 'rows' })
-    expect(rowProgressOf(removeSelectedLine(project, rowOf(project, 2)), frameIdIn(project))).toMatchObject({ way: 'down', down: 5 })
-    expect(rowProgressOf(removeSelectedLine(project, rowOf(project, 0)), frameIdIn(project))).toMatchObject({ way: 'down', down: 6 })
-    expect(removeLineQuestion(woven(down(2), 'brick'), rowOf(project, 0), frameIdIn(woven(down(2), 'brick')))).toMatchObject({ kind: 'finished-row', shifts: true })
+  it('moves the pointer back two passes for a later peyote row, one for its first, counted from the last row (ticket 0734)', () => {
+    // Peyote's rows 5 down to 2 are done: passes 0, 1 and 2, 3 and 4, 5 and 6.
+    const project = woven(7, 'peyote')
+    expect(removeLineQuestion(project, rowOf(project, 3), frameIdIn(project))).toEqual({ kind: 'finished-row', row: 3, backTo: 6, shifts: false })
+    expect(passesAfter(project, 3)).toBe(5)
+    expect(passesAfter(project, 5)).toBe(6)
+  })
+
+  it('says the rows after it shift only on brick stitch, whose rows alternate', () => {
+    const project = woven(2, 'brick')
+    expect(removeLineQuestion(project, rowOf(project, 5), frameIdIn(project))).toEqual({ kind: 'finished-row', row: 1, backTo: 2, shifts: true })
+    expect(removeLineQuestion(project, rowOf(project, 0), frameIdIn(project))).toBeUndefined()
   })
 
   it('asks before a column across finished rows, which stay finished', () => {
-    const project = woven(down(4))
-    expect(removeLineQuestion(project, columnOf(project, 1), frameIdIn(project))).toEqual({ kind: 'across-rows', rows: 4, direction: 'rows' })
+    const project = woven(4)
+    expect(removeLineQuestion(project, columnOf(project, 1), frameIdIn(project))).toEqual({ kind: 'across-rows', rows: 4 })
     const removed = removeSelectedLine(project, columnOf(project, 1))
     expect(frameOf(removed)).toMatchObject({ columns: 2 })
-    expect(pointersOf(rowProgressOf(removed, frameIdIn(removed)))).toEqual({ down: 4 })
-  })
-
-  it('reads rows and columns the way the rows run, from either end', () => {
-    // Left to right, column 0 done: it is the finished row; a row of the grid runs across it.
-    const across = woven({ way: 'right', right: 1 })
-    expect(removeLineQuestion(across, columnOf(across, 0), frameIdIn(across))).toEqual({ kind: 'finished-row', row: 1, backTo: 1, shifts: false, direction: 'columns' })
-    expect(removeLineQuestion(across, rowOf(across, 0), frameIdIn(across))).toEqual({ kind: 'across-rows', rows: 1, direction: 'columns' })
-    // Bottom to top, the last two rows done: the bottom row is row 1, as the Progress bar counts.
-    const up = woven({ way: 'up', up: 2 })
-    expect(removeLineQuestion(up, rowOf(up, 0), frameIdIn(up))).toBeUndefined()
-    expect(removeLineQuestion(up, rowOf(up, 5), frameIdIn(up))).toMatchObject({ kind: 'finished-row', row: 1, backTo: 2 })
-    expect(rowProgressOf(removeSelectedLine(up, rowOf(up, 5)), frameIdIn(up))).toMatchObject({ up: 1 })
-  })
-
-  it('moves back the pointer of every way whose rows run along the line, so the same beads stay finished', () => {
-    const project = woven({ way: 'right', down: 3, right: 1, up: 2 })
-    expect(rowProgressOf(removeSelectedLine(project, rowOf(project, 0)), frameIdIn(project))).toMatchObject({ down: 2, right: 1, up: 2 })
-    expect(rowProgressOf(removeSelectedLine(project, rowOf(project, 5)), frameIdIn(project))).toMatchObject({ down: 3, up: 1 })
+    expect(rowProgressOf(removed, frameIdIn(removed))).toBe(4)
   })
 })

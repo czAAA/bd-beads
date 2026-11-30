@@ -3,13 +3,13 @@ import { refitSheet, type SheetBeads } from './folding'
 import type { GridPosition, FrameRef } from './grid'
 import { columnCycle, rowCycle, type Weave } from './weave'
 import { shapeSide } from './frameShape'
-import { heldWeave, type Layered, startingRowProgressOf, frameById } from './layerRecord'
+import { heldWeave, type Layered, frameById } from './layerRecord'
 import { shownBeads } from './layers'
 import { canvasRectCentre, extentMmOf } from './sheets'
 import { touchFrameSheet } from './frameSheet'
 import type { FrameLayer, Project } from './project'
-import { clampPointer } from './rowProgress'
-import { frameQuarterTurnOf, type TablePoint } from './table'
+import { clampProgress } from './rowProgress'
+import { type TablePoint } from './table'
 
 // The geometry of the Frame (CONTEXT.md, ADR 0026): drawing, moving, resizing from its edges and fitting to what is
 // drawn, on whole beads. Made from the Canvas it starts on a cycle of the Canvas's rows (brick stitch) or columns (peyote,
@@ -162,7 +162,7 @@ export function withFrameResized(project: Project, rectangle: Rect, ref: FrameRe
     ...(current.settings ? { settings: current.settings } : {}),
     ...(current.quarterTurns ? { quarterTurns: current.quarterTurns } : {}),
   }
-  return touchFrameSheet(project, { ...frame, rowProgress: clampPointer(current.rowProgress, frame, frameQuarterTurnOf(project, ref)) }, { frame: ref })
+  return touchFrameSheet(project, { ...frame, rowProgress: clampProgress(current.rowProgress, frame) }, { frame: ref })
 }
 
 /** The Project with a new empty Frame on a rectangle of the Canvas's positions, as the Canvas is woven (ticket 492), lying
@@ -171,5 +171,5 @@ export function withFrameResized(project: Project, rectangle: Rect, ref: FrameRe
 export function withFrameMadeOn(project: Project, rectangle: Rect, ref: FrameRef): Project {
   const { rows, columns } = rectangle
   const frame: FrameSheet & { centre: TablePoint } = { centre: canvasRectCentre(project, rectangle), rows, columns, beads: {}, ...heldWeave(project, 'canvas')! }
-  return touchFrameSheet(project, { ...frame, rowProgress: startingRowProgressOf(frame) }, { anew: true, frame: ref })
+  return touchFrameSheet(project, { ...frame, rowProgress: 0 }, { anew: true, frame: ref })
 }

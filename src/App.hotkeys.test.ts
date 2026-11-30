@@ -129,15 +129,11 @@ describe('App keyboard shortcuts', () => {
     expect(pressed()).toBe('false')
   })
 
-
-  it('Enter moves to the next row and D turns the row direction, saved with the Project', async () => {
+  it('Enter moves to the next row, saved with the Project', async () => {
     await mountApp(15, 30)
 
     await pressKey({ key: 'Enter' })
-    expect((rowProgressOf(loadProjects()[0], frameIdIn(loadProjects()[0])).down ?? 0)).toBe(1)
-
-    await pressKey({ key: 'd' })
-    expect(rowProgressOf(loadProjects()[0], frameIdIn(loadProjects()[0])).way).toBe('right')
+    expect((rowProgressOf(loadProjects()[0], frameIdIn(loadProjects()[0])))).toBe(1)
   })
 
   it('Space held over a Frame with Row progress pans and leaves the counter where it was (ticket 0835)', async () => {

@@ -3,7 +3,7 @@ import { beadsFromColors, type Rect } from './canvas'
 import type { FrameRef } from './grid'
 import { canvasRectCentre } from './sheets'
 import { weaveOf } from './layerWeave'
-import { newLayerId, startingRowProgressOf, withCanvas, withFrameFields, withLayer, withStartingRowProgress, firstFrameId, frameById } from './layerRecord'
+import { newLayerId, withCanvas, withFrameFields, withLayer, firstFrameId, frameById } from './layerRecord'
 import { normalizeMakerName } from './makerName'
 import { codesOfColors, defaultPalette, defaultPaletteIds, type PaletteCodes, type PaletteIds } from './palette'
 import { lettersOfPalette } from './paletteEdits'
@@ -63,7 +63,7 @@ export function createProject(input: CreateProjectInput): Project {
   const ids = { canvas: newLayerId(), frame: newLayerId() }
   const canvas = { id: ids.canvas, name, ...layer, orientation: startOrientation(created.technique) }
   // The Frame lies on the Canvas's first positions, as the Canvas does (spec 1234), from then on on its own.
-  const frame = dimensions && { id: ids.frame, ...layer, columns: dimensions.columns, rows: dimensions.rows, angle: canvas.orientation, centre: canvasRectCentre({ layers: [canvas] }, { row: 0, column: 0, ...dimensions }), rowProgress: startingRowProgressOf(created) }
+  const frame = dimensions && { id: ids.frame, ...layer, columns: dimensions.columns, rows: dimensions.rows, angle: canvas.orientation, centre: canvasRectCentre({ layers: [canvas] }, { row: 0, column: 0, ...dimensions }), rowProgress: 0 }
   return {
     id: crypto.randomUUID(),
     layers: [canvas, ...(frame ? [frame] : [])],
@@ -98,12 +98,12 @@ function dimensionsOf(project: Project, ref: FrameRef): Pick<Rect, 'rows' | 'col
  * preview showed it (ticket 0965). Conversion never edits an open Project (ADR 0010). The grid is fitted to the stated
  * dimensions (missing cells empty, surplus dropped), so they never disagree. */
 export function createProjectFromImage(input: CreateProjectFromImageInput): Project {
-  // The Canvas upright and the new Frame lying as it does (ticket 1188), its progress started as it lies then (spec 1182).
+  // The Canvas upright and the new Frame lying as it does (ticket 1188), its progress at the first pass.
   const upright = withCanvas(createProject(input), { orientation: 0 })
   // A new Project's one Frame.
   const ref = firstFrameId(upright)
   const centre = canvasRectCentre(upright, { row: 0, column: 0, ...dimensionsOf(upright, ref) })
-  const project = withStartingRowProgress(withFrameFields(upright, { angle: 0, centre }, ref), ref)
+  const project = withFrameFields(upright, { angle: 0, centre, rowProgress: 0 }, ref)
   const frame = frameById(project, ref)!
   const palette = input.palette
   const cells = Array.from({ length: frame.rows }, (_row, rowIndex) =>

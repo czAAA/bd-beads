@@ -14,8 +14,8 @@ import { readStoredPalette } from './palette'
 import { lettersOfPalette, withUsedColors } from './paletteEdits'
 import { readMirrorArea, readMirrorSetting, withFittedArea } from './mirror'
 import { readReferenceImage } from './referenceImage'
-import type { CanvasLayer, FrameLayer, Grid, LayerFields, Project, RowProgress } from './project'
-import { readRowProgress, seenProgressOf, type OwnRowProgress } from './rowProgress'
+import type { CanvasLayer, FrameLayer, Grid, LayerFields, Project } from './project'
+import { readRowProgress, type StoredRowProgress } from './rowProgress'
 import { roundedMm, turnedPoint, type TablePoint } from './table'
 import { beadCell, describeWeave, isTechnique, withCell, type Technique, type Weave } from './weave'
 
@@ -50,8 +50,8 @@ export type StoredLayer = Omit<LayerFields, 'id'> &
     column?: number
     /** The Table turn the Canvas holds (file version 18). */
     tableTurn?: number
-    /** Row progress as seen (file version 15), or in the Frame's own rows before it. */
-    rowProgress?: Partial<RowProgress> | Partial<OwnRowProgress>
+    /** Row progress: its count (file version 19), or a way and a count per way (see readRowProgress). */
+    rowProgress?: StoredRowProgress
   }
 
 /** A Project as it is stored since it holds its layers (file version 12, library version 5, ticket 0664). */
@@ -225,7 +225,7 @@ function readFrame(stored: StoredLayer, canvas: CanvasLayer, fallbackId: string,
   const angle = current ? nearestQuarterTurn(seenAngle) : normalizedOrientation(canvas.orientation + nearestQuarterTurn(off))
   const turns = (angle / 90) as QuarterTurns
   const sheet = { rows, columns, ...laid, ...(turns ? { quarterTurns: turns } : {}) }
-  const probe: Project = { id: '', layers: [canvas, { ...layer, ...sheet, angle, centre: { x: 0, y: 0 }, rowProgress: { way: 'down' } }], palette: [], createdAt: 0, updatedAt: 0 }
+  const probe: Project = { id: '', layers: [canvas, { ...layer, ...sheet, angle, centre: { x: 0, y: 0 }, rowProgress: 0 }], palette: [], createdAt: 0, updatedAt: 0 }
   // Kept to a millionth of a mm as a file stores it, so what is opened reads back the same once written.
   const placed = current ? (stored.centreMm as TablePoint) : onTheTable(probe, stored, sheet)
   const centre = { x: roundedMm(placed.x), y: roundedMm(placed.y) }
@@ -238,13 +238,10 @@ function readFrame(stored: StoredLayer, canvas: CanvasLayer, fallbackId: string,
     ...laid,
     angle,
     centre,
-    rowProgress: { way: 'down' },
+    rowProgress: 0,
   }
   const shaped: ShapedSheet = { ...withCell(weaveOf(layer), beadCell(layer.bead, layer.technique)), ...laid, ...(turns ? { quarterTurns: turns } : {}), rows, columns }
-  // One stored since file version 15 keeps its way as seen; one before, in its own rows, turned as it showed.
-  const held = stored.rowProgress
-  const seen = (held && 'way' in held) || typeof stored.angle === 'number' ? (held as Partial<RowProgress> | undefined) : seenProgressOf(readOwnProgress(held as Partial<OwnRowProgress> | undefined), laid.shape ? 0 : nearestQuarterTurn(canvas.orientation) / 90 + earlierTurns)
-  return { frame: { ...frame, rowProgress: readRowProgress(seen, shaped, nearestQuarterTurn(angle)) }, rounded: !current && off % 90 !== 0 }
+  return { frame: { ...frame, rowProgress: readRowProgress(stored.rowProgress, shaped, nearestQuarterTurn(angle) / 90) }, rounded: !current && off % 90 !== 0 }
 }
 
 /** Where an older Frame lies on the Table, in mm from the Canvas's origin: its saved centre in the Canvas's bead widths,
@@ -265,21 +262,6 @@ function onTheTable(probe: Project, stored: StoredLayer, sheet: Pick<FrameSheet,
 function readCentre(stored: unknown): stored is TablePoint {
   const { x, y } = (stored ?? {}) as { x?: unknown; y?: unknown }
   return typeof x === 'number' && Number.isFinite(x) && typeof y === 'number' && Number.isFinite(y)
-}
-
-/** Row progress as an older file held it, in the Frame's own rows (an old file's `enabled` and `decided` are dropped,
- * as Row progress follows the Frame, tickets 426, 434); a pointer that is no number is the first pass. */
-function readOwnProgress(held: Partial<OwnRowProgress> | undefined): OwnRowProgress {
-  const stored = held as Record<string, unknown> | undefined
-  const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0)
-  return {
-    direction: stored?.direction === 'columns' ? 'columns' : 'rows',
-    ...(stored?.reversed === true ? { reversed: true } : {}),
-    currentRow: count(stored?.currentRow),
-    currentColumn: count(stored?.currentColumn),
-    currentRowBack: count(stored?.currentRowBack),
-    currentColumnBack: count(stored?.currentColumnBack),
-  }
 }
 
 /** What every stored layer holds, read: its id (or `fallbackId` for one saved without), Weave, Bead copy (its own when

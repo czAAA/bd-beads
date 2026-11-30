@@ -1,3 +1,4 @@
+import { en } from '../../i18n/en'
 import { frameIdIn } from '../../testUtils/frameId'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -802,7 +803,7 @@ describe('Edit Frame on a turned Frame (ticket 1016)', () => {
     const ids = (project: Project) => mountSheet({ project }).findAll('.margin-sheet__tools [data-testid]').map((each) => each.attributes('data-testid'))
     let turned = framed()
     for (let turn = 1; turn <= 3; turn++) {
-      turned = rotateFrame(turned, undefined, frameIdIn(turned))!
+      turned = rotateFrame(turned, frameIdIn(turned))!
       expect(ids(turned), `${turn}`).toEqual(ids(framed()))
       expect(control(mountSheet({ project: turned }), 'frame-edit-toggle').attributes('aria-disabled')).not.toBe('true')
     }
@@ -859,7 +860,7 @@ describe('the Frame settings popover and the Margin color popover\'s Background 
   })
 
   it('names its edges as the Frame lies on screen: a turned Frame\'s Top is the top as seen', async () => {
-    const turned = rotateFrame(named(), undefined, SECOND)!
+    const turned = rotateFrame(named(), SECOND)!
     const wrapper = mountSheet({ project: turned, frame: SECOND })
     await open(wrapper)
     await unfold(wrapper, 'frame-popover-size')
@@ -966,31 +967,27 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     expect(control(wrapper, 'frame-popover-names').text()).toContain('40')
   })
 
-  it('locks the Technique and its settings while a row is marked done, saying why and offering Reset progress', async () => {
+  it('locks the Technique\'s settings while a row is marked done, saying why and offering Reset progress, the Technique still on (ticket 1292)', async () => {
     const wrapper = await open(withFrameSheet(woven(), { ...frameOf(woven())!, technique: 'peyote' }, { frame: frameIdIn(woven()) }))
     await unfold(wrapper, 'frame-popover-bead')
-    const radio = control(wrapper, 'frame-popover-technique-loom')
-    expect(radio.attributes('aria-disabled')).toBe('true')
-    await radio.trigger('click')
-    expect(wrapper.emitted('set-technique')).toBeUndefined()
     expect(wrapper.get('[data-testid$="drop-more"]').attributes('aria-disabled')).toBe('true')
-    expect(control(wrapper, 'frame-popover-technique-locked').text()).toBe('Rows are marked done. Reset progress to change the Technique.')
+    expect(control(wrapper, 'frame-popover-technique-locked').text()).toBe(en.weaveSettings.peyoteDrop!.locked)
+    const radio = control(wrapper, 'frame-popover-technique-loom')
+    expect(radio.attributes('aria-disabled')).toBeUndefined()
+    await radio.trigger('click')
+    expect(wrapper.emitted('set-technique')).toEqual([['loom']])
     await control(wrapper, 'frame-popover-technique-locked-reset').trigger('click')
     expect(wrapper.emitted('reset-progress')).toHaveLength(1)
     expect(isOpen(wrapper)).toBe(false)
   })
 
-  it('runs Row progress from its row: Row done, Back a row, the way from a dropdown and Show row marks', async () => {
+  it('runs Row progress from its row: Row done, Back a row, and Show row marks', async () => {
     const wrapper = await open(woven(), { rowHighlight: true })
     await unfold(wrapper, 'frame-popover-row-progress')
     expect(control(wrapper, 'frame-popover-position').text()).toBe('Row 2 of 11')
     await control(wrapper, 'frame-popover-next').trigger('click')
     await control(wrapper, 'frame-popover-previous').trigger('click')
     expect(wrapper.emitted('move-row')).toEqual([[1], [-1]])
-    await control(wrapper, 'frame-popover-direction').get('button').trigger('click')
-    await nextTick()
-    await wrapper.get('[data-value="up"]').trigger('click')
-    expect(wrapper.emitted('set-row-direction')).toEqual([['up']])
     await control(wrapper, 'frame-popover-row-marks').trigger('click')
     expect(wrapper.emitted('toggle-row-highlight')).toHaveLength(1)
     expect(isOpen(wrapper)).toBe(true)
@@ -1027,10 +1024,4 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     expect(place()).toBe(before)
   })
 
-  it('closes for a Rotate Frame that asks about the rows done first, so nothing is over the question', async () => {
-    const wrapper = await open(woven())
-    await control(wrapper, 'margin-frame-tools-rotate').trigger('click')
-    expect(wrapper.emitted('rotate')).toHaveLength(1)
-    expect(isOpen(wrapper)).toBe(false)
-  })
 })

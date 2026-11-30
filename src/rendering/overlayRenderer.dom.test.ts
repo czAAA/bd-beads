@@ -6,12 +6,12 @@ import type { Region } from './surfaceView'
 import { createProject } from '../domain/createProject'
 import { findBead } from '../domain/beads'
 import { replaceBead } from '../domain/projectBead'
-import { moveToRow, rowProgressOf, type OwnRowProgress } from '../domain/rowProgress'
+import { moveToRow } from '../domain/rowProgress'
 import { changeFrame } from '../domain/changeFrame'
 import { frameLayoutOf } from '../domain/frameShape'
 import { frameGeometryOf, layerSheet, onLayer } from '../domain/layers'
 import { paintCells } from '../domain/drawing'
-import type { Project, RowProgress } from '../domain/project'
+import type { Project } from '../domain/project'
 import type { Selection } from '../domain/selection'
 import { DARK_THEME, DEFAULT_THEME, PROJECT_THEMES, flatLook } from './beadLook'
 import { GLINT_COLOR, ROW_MOTION } from './rowMotion'
@@ -44,13 +44,13 @@ function caseRects(calls: ReturnType<typeof recordingContext>['calls']): ReturnT
   return ringRects(calls.slice(first + 1))
 }
 
-/** A test Project that draws no Row progress says `marks: false` on its Row progress; the wrapper below hands that to the renderer as `rowMarks`, as an export does. */
-type TestRowProgress = RowProgress & { marks?: boolean }
-/** Row progress a test gives in the Frame's own rows (ownProgressOf), and whether it draws. */
-type OwnTestProgress = Partial<OwnRowProgress> & { marks?: boolean }
+/** A test Project that draws no Row progress says `marks: false` on its Frame; the wrapper below hands that to the renderer as `rowMarks`, as an export does. */
+type Unmarked = Project & { marks?: boolean }
+/** The pass a test's Row progress is on, and whether it draws. */
+type OwnTestProgress = { currentRow?: number; marks?: boolean }
 
 function renderOverlay(context: Parameters<typeof renderOverlayWith>[0], input: Parameters<typeof renderOverlayWith>[1]): void {
-  renderOverlayWith(context, { rowMarks: (rowProgressOf(input.project, frameIdIn(input.project)) as TestRowProgress).marks !== false, ...input })
+  renderOverlayWith(context, { rowMarks: (input.project as Unmarked).marks !== false, ...input })
 }
 
 /** A Project whose whole Frame holds beads, since only a cell with a bead is marked (ticket 411). */
@@ -65,8 +65,8 @@ function projectOf(technique: Technique, columns: number, rows: number, { marks,
   }
   // The Canvas turned alone: a Frame stays as it lies (spec 1234).
   const { quarterTurns: _turned, ...upright } = frameOf(project)!
-  const made = withLayers(withCanvas(project, { orientation: rotation }), { frame: { ...upright, beads }, ownProgress: own })
-  return marks === false ? withLayers(made, { rowProgress: { ...rowProgressOf(made, frameIdIn(made)), marks } as TestRowProgress }) : made
+  const made = withLayers(withCanvas(project, { orientation: rotation }), { frame: { ...upright, beads }, rowProgress: own.currentRow ?? 0 })
+  return marks === false ? ({ ...made, marks } as Unmarked) : made
 }
 
 /** A recording context that also follows the transform in force, so each `fillRect` says the box it lays on the grid
@@ -161,8 +161,9 @@ describe('renderOverlay', () => {
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
 
       const [ring, line] = [ringRects(calls)[0]!.args, caseRects(calls)[0]!.args]
-      expect(ring).toEqual([0, 0, 20, 20, R - 1])
-      expect(line).toEqual([1.5, 1.5, 17, 17, R - 2.5])
+      // Peyote is woven from its last row, here y 40..60.
+      expect(ring).toEqual([0, 40, 20, 20, R - 1])
+      expect(line).toEqual([1.5, 41.5, 17, 17, R - 2.5])
     })
 
     it('rings every bead of the row on its raised edge, so two touching beads share one 2px `marker` line (tickets 375, 376, 1032)', () => {
@@ -177,13 +178,13 @@ describe('renderOverlay', () => {
     })
 
     it('rings only the peyote beads woven in the current pass (ticket 375)', () => {
-      // Pass 2 is the second half of line 1: the beads at odd positions.
+      // Pass 2 is the second half of the second row woven: the beads at even positions.
       const project = projectOf('peyote', 5, 3, { currentRow: 2 })
       const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
 
-      expect(ringRects(calls)).toHaveLength(2)
+      expect(ringRects(calls)).toHaveLength(3)
     })
 
     it('lets the last row\'s rings reach 1px past the Project\'s edge, as its raised beads do', () => {
@@ -201,7 +202,8 @@ describe('renderOverlay', () => {
       const { context, calls } = recordingContext()
       renderOverlay(context, { project: brick, region: whole(brick), zoom: 1 })
 
-      expect(ringRects(calls)[0]!.args.slice(0, 2)).toEqual([10, 20])
+      // Woven from the last of 4 rows: pass 1 is row 2, an unshifted one.
+      expect(ringRects(calls)[0]!.args.slice(0, 2)).toEqual([0, 40])
     })
 
     it('rings each peyote bead with its raised corner radius, less the half stroke', () => {
@@ -227,7 +229,7 @@ describe('renderOverlay', () => {
 
     it("rings a round bead's empty position in the painted one's shape (ticket 1252)", () => {
       const made = createProject({ technique: 'loom', beadId: 'toho-round-11-0', size: { width: 3, height: 3, unit: 'beads' } })
-      const project = withLayers(made, { frame: { ...frameOf(made)!, beads: { 1: { 0: '#e63746' } } }, ownProgress: { direction: 'rows', currentRow: 1, currentColumn: 0 } })
+      const project = withLayers(made, { frame: { ...frameOf(made)!, beads: { 1: { 0: '#e63746' } } }, rowProgress: 1 })
       const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
@@ -339,18 +341,6 @@ describe('renderOverlay', () => {
       expect(moved.args).toEqual([0, 2, -2, 0, 80, 10])
     })
 
-    it('joins a column\'s touching beads where the Row direction runs down the columns, and leaves peyote\'s later beads apart', () => {
-      const column = recordingContext()
-      const down = projectOf('loom', 4, 3, { direction: 'columns', currentColumn: 1 })
-      renderOverlay(column.context, { project: down, region: whole(down), zoom: 1 })
-      const later = recordingContext()
-      const peyote = projectOf('peyote', 5, 3, { currentRow: 1 })
-      renderOverlay(later.context, { project: peyote, region: whole(peyote), zoom: 1 })
-
-      expect(hardShadows(column.calls).slice(-1).map(({ shapes }) => shapes)).toEqual([1])
-      expect(hardShadows(later.calls).slice(-1).map(({ shapes }) => shapes)).toEqual([3])
-    })
-
     it('casts no shadow in high contrast, in the draft look or with Row highlight off, and keeps the growth and the ring in the draft look', () => {
       const project = projectOf('loom', 4, 5, { currentRow: 2 })
       const contrast = recordingContext()
@@ -382,7 +372,7 @@ describe('renderOverlay', () => {
       const project = projectOf('peyote', 5, 3, { currentRow: 3 })
       const { context, calls } = recordingContext()
       renderOverlay(context, { project, region: whole(project), zoom: 1, rowMotion: { glints: [{ pass: 2, elapsed: 0.35 * ROW_MOTION.glint }] } })
-      expect(glinted(calls)).toHaveLength(2)
+      expect(glinted(calls)).toHaveLength(3)
     })
 
     it('leaves the pass to its finished look after the dim delay, and draws nothing of it with Row highlight off', () => {
@@ -394,26 +384,6 @@ describe('renderOverlay', () => {
       const off = recordingContext()
       renderOverlay(off.context, { project, region: whole(project), zoom: 1, rowMarks: false, rowMotion: { glints: [{ pass: 1, elapsed: 0.35 * ROW_MOTION.glint }] } })
       expect(glinted(off.calls)).toEqual([])
-    })
-  })
-
-  describe('the column being woven (rows down the grid\'s columns)', () => {
-    it('rings every bead of the column, as it does a row\'s', () => {
-      const project = projectOf('loom', 4, 3, { direction: 'columns', currentColumn: 1 })
-      const { context, calls } = recordingContext()
-
-      renderOverlay(context, { project, region: whole(project), zoom: 1 })
-
-      expect(ringRects(calls).map((call) => call.args.slice(0, 2))).toEqual([[20, 0], [20, 20], [20, 40]])
-    })
-
-    it('rings only the beads woven in the pass on peyote', () => {
-      const project = projectOf('peyote', 3, 2, { direction: 'columns', currentColumn: 1 })
-      const { context, calls } = recordingContext()
-
-      renderOverlay(context, { project, region: whole(project), zoom: 1 })
-
-      expect(ringRects(calls)).toHaveLength(1)
     })
   })
 
@@ -521,13 +491,13 @@ describe('renderOverlay', () => {
     })
 
     it('joins a turned Frame\'s current pass into lines, as an upright Frame\'s', () => {
-      // Three passes of 8 beads done and the fourth being woven, on a Frame lying a quarter turned.
+      // Three passes of 5 beads done and the fourth being woven, on a Frame lying a quarter turned.
       const project = turned(projectOf('loom', 5, 8, { currentRow: 3 }), 1)
       const { calls } = drawn(project)
 
-      expect(ringRects(calls).map((call) => call.args.slice(2, 4))).toEqual(Array(8).fill([20, 20]))
+      expect(ringRects(calls).map((call) => call.args.slice(2, 4))).toEqual(Array(5).fill([20, 20]))
       // Only the raised beads themselves are still drawn turned.
-      expect(calls.filter((call) => call.name === 'rotate')).toHaveLength(8)
+      expect(calls.filter((call) => call.name === 'rotate')).toHaveLength(5)
     })
   })
 
@@ -1280,13 +1250,13 @@ describe('the overlay of a Frame woven in its own Technique (ticket 492)', () =>
     renderOverlay(context, { project, space: spaceOf(project, true, frameIdIn(project)), region: { x: 0, y: 0, width: 300, height: 300 }, zoom: 1 })
 
     expect(calls.find((call) => call.name === 'translate')?.args).toEqual([0, 0])
-    // Pass 1 is row 1's even beads, columns 0 and 2: x 0 and 40, y 20 (columns 0 and 2 are unshifted).
+    // Woven from the last row, pass 1 is row 1's lower bead, in the shifted column 1: x 20, half a bead down.
     const rings = ringRects(calls).map((call) => call.args as number[])
-    expect(rings.map(([x, y]) => [x!, y!])).toEqual([[0, 20], [40, 20]])
+    expect(rings.map(([x, y]) => [x!, y!])).toEqual([[20, 30]])
   })
 
   it('outlines a Selection of the Frame inside the Frame\'s layer and one of the Canvas outside it', () => {
-    const project = withLayers(mixed(), { rowProgress: { way: 'down', marks: false } as TestRowProgress })
+    const project = { ...mixed(), marks: false } as Unmarked
     const draw = (layer: Layer, top: number, left: number) => {
       const { context, calls } = recordingContext()
       renderOverlay(context, { project, space: spaceOf(project, true, frameIdIn(project)), region: { x: 0, y: 0, width: 300, height: 300 }, zoom: 1, selection: { top, left, rows: 1, columns: 1, layer } })

@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-30",
+  "kind": "changed",
+  "line": {
+    "en": "Each technique is now woven one way, with no row direction to choose; saved row progress is kept only where it ran that way, and otherwise starts over",
+    "ru": "Каждая техника теперь плетётся в одном направлении, выбирать направление рядов больше не нужно; сохранённый прогресс остаётся, только если шёл так же, иначе начинается заново",
+    "uk": "Кожна техніка тепер плететься в одному напрямку, обирати напрям рядів більше не потрібно; збережений прогрес лишається, лише якщо йшов так само, інакше починається заново",
+    "be": "Кожная тэхніка цяпер пляцецца ў адным кірунку, выбіраць кірунак радоў больш не трэба; захаваны прагрэс застаецца, толькі калі ішоў гэтак жа, інакш пачынаецца нанава",
+    "zh": "现在每种技法只按一个方向编织，无需再选择行的方向；已保存的行进度仅在方向一致时保留，否则从头开始",
+    "es": "Cada técnica se teje ahora en un solo sentido, sin elegir el de las filas; el progreso guardado se conserva solo si iba en ese sentido y, si no, empieza de nuevo",
+    "pl": "Każdą technikę plecie się teraz w jedną stronę, bez wybierania kierunku rzędów; zapisany postęp zostaje tylko, gdy szedł w tę stronę, a inaczej zaczyna się od nowa"
+  }
+}

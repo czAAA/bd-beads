@@ -60,7 +60,7 @@ export interface EditDeps {
 }
 
 // Edit (ADR 0036): every undoable change to the open Project goes through here, which applies the rules (row lock,
-// beads where the Weave has none, their colors in the Palette, one Undo step, session resets). Outside Edit: Row progress toggles, Row direction and the pointer.
+// beads where the Weave has none, their colors in the Palette, one Undo step, session resets). Outside Edit: Row progress toggles and the pointer.
 // Deps are read lazily.
 export function useEdit(deps: EditDeps) {
   /** What a stroke started from, taken at its start; undefined when none is in progress. */

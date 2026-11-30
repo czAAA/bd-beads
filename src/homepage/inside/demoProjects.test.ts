@@ -38,7 +38,6 @@ describe("What's inside's demo Projects (ticket 0797)", () => {
     expect(demoLibrary(ru).map(projectNameOf)).toEqual(['Браслет', 'Сердце', 'Кольцо'])
   })
 
-
   it('lay a ring band 36 long and 7 wide, then a cuff 48 by 23 round the same middle, both from an even column (ticket 0831)', () => {
     expect(DEMO_FRAME).toEqual({ row: 10, column: 12, rows: 36, columns: 7 })
     expect(DEMO_CUFF).toEqual({ row: 4, column: 4, rows: 48, columns: 23 })

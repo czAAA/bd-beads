@@ -152,7 +152,7 @@ function seededLibrary(): Project[] {
   const bracelet = fixtureProject({ technique: 'peyote', columns: 24, rows: 14 })
   return [
     named(bracelet, 'seed-summer', 'Summer bracelet', 0),
-    named(fixtureProject({ technique: 'loom', columns: 16, rows: 10, rowProgress: { currentRow: 5 } }), 'seed-cuff', 'Loom cuff', 1),
+    named(fixtureProject({ technique: 'loom', columns: 16, rows: 10, rowProgress: 5 }), 'seed-cuff', 'Loom cuff', 1),
     named(fixtureProject({ technique: 'brick', columns: 20, rows: 12 }), 'seed-pendant', 'Brick pendant', 2),
     named(fixtureProject({ technique: 'loom', columns: 300, rows: 120 }), 'seed-tapestry', 'Wide tapestry', 3),
     named(

@@ -21,7 +21,7 @@ import { editHarness } from '../../testUtils/editHarness'
 import { useFrameFlow } from './useFrameFlow'
 import { useDialogs } from '../shell/useDialogs'
 import { beadsOfLayer, canvasOf, frameIdOf, frameOf, framesOf, withLayer } from '../../domain/layerRecord'
-import { frameSheetOf, layersView, withLayers, pointersOf } from '../../testUtils/layerFields'
+import { frameSheetOf, layersView, withLayers } from '../../testUtils/layerFields'
 
 const sized = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 3, unit: 'beads' } })
 const open = withFrame(sized, undefined, frameIdIn(sized))
@@ -103,7 +103,7 @@ describe('useFrameFlow', () => {
     drag({ row: 0, column: 2 })
     release()
     expect(lastFrame(deps)).toEqual({ ...sizedRect, column: 2 })
-    expect((rowProgressOf(deps.harness.project, frameIdIn(deps.harness.project)).down ?? 0)).toBe(1)
+    expect((rowProgressOf(deps.harness.project, frameIdIn(deps.harness.project)))).toBe(1)
   })
 
   it('resizes the Frame by the edges of the handle it grabbed, only while the bar is open', () => {
@@ -282,7 +282,7 @@ describe('useFrameFlow', () => {
 
   it('takes every bead of a turned Frame longer than it is wide onto the clipboard (ticket 1272)', () => {
     const tall = withLayers(sized, { frame: { ...frameOf(sized)!, rows: 6, columns: 2, beads: { 0: { 0: '#ff0000' }, 5: { 1: '#0000ff' } } } })
-    const turned = rotateFrame(tall, 'keep', frameIdIn(tall))!
+    const turned = rotateFrame(tall, frameIdIn(tall))!
     const harness = setup(turned)
     const copyToClipboard = vi.fn()
     const flow = useFrameFlow({ ...harness.deps, copyToClipboard })
@@ -535,15 +535,10 @@ describe('useFrameFlow', () => {
     const woven = moveToRow(sized, 2, frameIdIn(sized))
 
     it('asks first, and Cancel leaves the Project as it was', () => {
-      const { deps, setTechnique, techniqueChangePrompt, cancelTechniqueChange } = setup(woven)
+      const { deps, setTechnique, techniqueChangeName, cancelTechniqueChange } = setup(woven)
       setTechnique('brick')
       expect(deps.dialogs.open.value).toBe('technique-change')
-      expect(techniqueChangePrompt.value).toEqual({
-        title: 'Change to Brick stitch?',
-        message: '2 rows already done, woven top to bottom.',
-        reset: 'Change and reset progress',
-        keep: 'Change and keep progress',
-      })
+      expect(techniqueChangeName.value).toBe('Brick stitch')
       expect(deps.harness.project).toBe(woven)
       cancelTechniqueChange()
       expect(deps.dialogs.open.value).toBeUndefined()
@@ -551,28 +546,16 @@ describe('useFrameFlow', () => {
       expect(deps.harness.history.canUndo.value).toBe(false)
     })
 
-    it('starts over for the new Technique: its own way, every row back, one Undo step', () => {
-      const { deps, setTechnique, startOverTechniqueChange } = setup(woven)
+    it('resets Row progress and changes on a yes, one Undo step bringing back both (ticket 1292)', () => {
+      const { deps, setTechnique, confirmTechniqueChange } = setup(woven)
       setTechnique('brick')
-      startOverTechniqueChange()
+      confirmTechniqueChange()
       expect(frameOf(deps.harness.project)?.technique).toBe('brick')
-      expect(rowProgressOf(deps.harness.project, frameIdIn(deps.harness.project))).toEqual({ way: 'up' })
+      expect(rowProgressOf(deps.harness.project, frameIdIn(deps.harness.project))).toBe(0)
       expect(deps.announce).toHaveBeenCalledWith('Technique changed to Brick stitch')
       deps.harness.history.onUndo()
       expect(deps.harness.project).toMatchObject({ layers: woven.layers })
       expect(deps.harness.history.canUndo.value).toBe(false)
-    })
-
-    it('keeps the whole rows woven in the current way, in the new Technique\'s passes, one Undo step', () => {
-      const { deps, setTechnique, keepRowsTechniqueChange } = setup(woven)
-      setTechnique('peyote')
-      keepRowsTechniqueChange()
-      expect(frameOf(deps.harness.project)?.technique).toBe('peyote')
-      // Two whole rows: peyote's first row is one pass and the second two, so the pointer is at the fourth pass.
-      expect(rowProgressOf(deps.harness.project, frameIdIn(deps.harness.project))).toEqual({ way: 'down', down: 3 })
-      deps.harness.history.onUndo()
-      expect(rowProgressOf(deps.harness.project, frameIdIn(deps.harness.project))).toEqual(rowProgressOf(woven, frameIdIn(woven)))
-      expect(frameOf(deps.harness.project)?.technique).toBe('loom')
     })
   })
 
@@ -732,7 +715,7 @@ describe('useFrameFlow', () => {
       expect(frames).toHaveLength(2)
       expect(frames[0]).toEqual(framesOf(first)[0])
       expect(frames[1]).toMatchObject({ shape: 'star', name: 'Frame 2' })
-      expect(pointersOf(rowProgressOf(deps.harness.project, frameIdOf(frames[1]!)))).toEqual({})
+      expect(rowProgressOf(deps.harness.project, frameIdOf(frames[1]!))).toBe(0)
       expect(frameMet(deps.harness.project, frameIdOf(frames[1]!))).toBeUndefined()
       deps.harness.history.onUndo()
       expect(framesOf(deps.harness.project)).toEqual(framesOf(first))
@@ -758,7 +741,7 @@ describe('useFrameFlow', () => {
 
 describe('useFrameFlow on a turned Frame (ticket 1016)', () => {
   /** A loom Frame of 4 rows and 6 columns turned a quarter: it lies 4 wide and 6 tall, its own top on the right as seen. */
-  const turned = rotateFrame(withLayers(sized, { beads: {}, frame: { technique: 'loom' as const, row: 20, column: 20, rows: 4, columns: 6, beads: {} } }), undefined, frameIdIn(withLayers(sized, { beads: {}, frame: { technique: 'loom' as const, row: 20, column: 20, rows: 4, columns: 6, beads: {} } })))!
+  const turned = rotateFrame(withLayers(sized, { beads: {}, frame: { technique: 'loom' as const, row: 20, column: 20, rows: 4, columns: 6, beads: {} } }), frameIdIn(withLayers(sized, { beads: {}, frame: { technique: 'loom' as const, row: 20, column: 20, rows: 4, columns: 6, beads: {} } })))!
   /** The size it lies at as seen: a Frame has no Canvas row and column of its own (spec 1234). */
   const seen = (flow: ReturnType<typeof setup>) => sizeAsSeen(laidFrame(flow.deps.harness.project, frameIdIn(flow.deps.harness.project)))
   const sizeAsSeen = (laid: Rect | undefined) => laid && { rows: laid.rows, columns: laid.columns }
