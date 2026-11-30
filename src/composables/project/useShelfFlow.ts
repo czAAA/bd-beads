@@ -36,6 +36,9 @@ import { useDialogs, type Dialogs } from '../shell/useDialogs'
 import type { PasteRule } from '../tools/useSelectionGesture'
 import type { MessageTone, ToastAction } from '../ui/useToasts'
 
+/** The library's Shelf section, whose fold is kept on the device. */
+export const SHELF_SECTION_ID = 'library:shelf'
+
 /** What the Shelf needs from the app shell: its store, the open Project and Selection, Paste mode and the Messages. */
 export interface ShelfFlowDeps {
   store: ShelfStore

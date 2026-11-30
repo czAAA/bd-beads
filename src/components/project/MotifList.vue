@@ -13,7 +13,6 @@ import MotifTag from './MotifTag.vue'
 // held tag follows the pointer and the others make room.
 const props = defineProps<{
   motifs: readonly Motif[]
-  /** The open layer's Weave; none with no Project open, where no Motif can land. */
   /** A search's filtered list: no order to change. */
   still?: boolean
 }>()

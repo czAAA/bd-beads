@@ -67,7 +67,7 @@ import { useRemoveColorFlow } from '../palette/useRemoveColorFlow'
 import { useReplaceBeadFlow } from '../palette/useReplaceBeadFlow'
 import { useRowOps } from '../project/useRowOps'
 import { useRowInView } from '../canvas/useRowInView'
-import { useShelfFlow } from '../project/useShelfFlow'
+import { SHELF_SECTION_ID, useShelfFlow } from '../project/useShelfFlow'
 import type { Motif, ShelfImport } from '../../domain/shelf'
 import { useSelectionGesture } from '../tools/useSelectionGesture'
 import { useSettledProject } from '../project/useSettledProject'
@@ -1070,10 +1070,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** The Shelf button (ticket 1293): the Projects library, its Shelf unfolded and in sight. */
   const atShelf = ref(false)
-  watch(openPanel, () => (atShelf.value = false), { flush: 'sync' })
   function onOpenShelf() {
     const closed = services.devicePreferences.get('panelSectionsClosed')
-    closed.value = closed.value.filter((id) => id !== 'library:shelf')
+    closed.value = closed.value.filter((id) => id !== SHELF_SECTION_ID)
     overlays.openMenuOnSavedProjects()
     atShelf.value = true
   }

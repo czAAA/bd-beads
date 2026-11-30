@@ -13,9 +13,7 @@ const emit = defineEmits<{ press: [] }>()
 
 <template>
   <div class="paper-tag" :class="{ 'paper-tag--active': active }">
-    <span class="paper-tag__under">
-      <button type="button" class="ui-control paper-tag__press" :data-testid="pressTestid" :aria-label="label" :aria-pressed="active" @click="emit('press')" />
-    </span>
+    <button type="button" class="ui-control paper-tag__press" :data-testid="pressTestid" :aria-label="label" :aria-pressed="active" @click="emit('press')" />
     <slot />
   </div>
 </template>
@@ -72,14 +70,11 @@ const emit = defineEmits<{ press: [] }>()
   pointer-events: none;
 }
 
-.paper-tag__under {
+.paper-tag__press {
   position: absolute;
   inset: 0;
-  display: flex;
-}
-
-.paper-tag__press {
-  flex: 1;
+  width: 100%;
+  height: 100%;
   padding: 0;
   background: none;
   border: 0;

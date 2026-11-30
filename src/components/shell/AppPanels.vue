@@ -261,6 +261,7 @@ const chosenStarter = ref<StarterId>()
         @delete-all="onRequestDeleteAllProjects"
         :shelf="shelf"
         :at-shelf="atShelf"
+        @shelf-shown="atShelf = false"
         @rename="(id, name) => onRenameProject(name, id)"
         @paste-motif="onPasteMotif"
         @rename-motif="onRenameMotif"

@@ -45,7 +45,7 @@ Every item runs the code path its existing control runs, so nothing is reachable
 - **The colours are over the top and the tools under,** both read left to right in the pill's order, the Shelf after the tools: the pill folded in two. Undo and Redo sit on the side their arrows point to and part the two arcs.
 - **Why the colours are on top:** they are the only items whose content changes, so they have to be read, and the top is in sight for both hands. A tool never moves, so its place is learned once.
 - **It does not turn for a left hand.** Each hand covers the two tools on its own side; turning the arc would only swap which two.
-- **A slice** is half its angle each way from the tile's centre, from the hole's edge (60) outward with no end. It is the item's hit area: at its smallest it holds a circle of at least `touch-target`, over `touch-target`, and no point belongs to two items (accessibility.md, ticket 0962). The slice is also what a mouse's hover goes by. A click or a tap picks inside the band only: beyond its outer edge it is an Outside press. Inside the hole nothing is picked.
+- **A slice** is half its angle each way from the tile's centre, from the hole's edge (60) outward with no end. It is the item's hit area: at its smallest it holds a circle at least `touch-target` across, and no point belongs to two items (accessibility.md, ticket 0962). The slice is also what a mouse's hover goes by. A click or a tap picks inside the band only: beyond its outer edge it is an Outside press. Inside the hole nothing is picked.
 
 ### The items
 

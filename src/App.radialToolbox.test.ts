@@ -101,6 +101,11 @@ describe('the Radial toolbox', () => {
     await flushPromises()
     expect(ring(wrapper).isVisible()).toBe(false)
     expect(wrapper.find('[data-testid="shelf-empty"]').exists()).toBe(true)
+    // Folded and closed again, so the strip's own press has both to do.
+    await wrapper.get('[data-testid="library-shelf"] button').trigger('click')
+    await wrapper.get('[data-testid="strip-menu"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="shelf-empty"]').exists()).toBe(false)
     await wrapper.get('[data-testid="strip-shelf"]').trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="shelf-empty"]').exists()).toBe(true)

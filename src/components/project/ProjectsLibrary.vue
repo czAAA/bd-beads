@@ -10,6 +10,7 @@ import type { SealedProject } from '../../domain/sealedProject'
 import { beadOfLayer, heldWeave, layerOf, projectNameOf, firstFrameId, openLayerOf } from '../../domain/layerRecord'
 import { weaveBeadLine } from '../../i18n/weaveBeadLine'
 import type { Motif } from '../../domain/shelf'
+import { SHELF_SECTION_ID } from '../../composables/project/useShelfFlow'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import ProjectImport from '../import/ProjectImport.vue'
@@ -49,6 +50,8 @@ const emit = defineEmits<{
   removeMotif: [id: string]
   renameMotif: [id: string, name: string]
   moveMotif: [id: string, to: number]
+  /** The Shelf `atShelf` asked for is in sight: asked once. */
+  shelfShown: []
   exportAll: []
   deleteAll: []
 }>()
@@ -135,9 +138,20 @@ function sealedDates(project: SealedProject): string {
   const date = (at: number) => dateFormat.value.format(new Date(at))
   return fillBlanks(t.value.projects.sealedDates, { created: date(project.createdAt), saved: date(project.savedAt ?? project.updatedAt) })
 }
+
 const shelfSection = ref<InstanceType<typeof PanelSection>>()
-// A frame later, once the tags above have their pictures and so their height.
-watch([() => props.atShelf, shelfSection], ([asked]) => asked && requestAnimationFrame(() => (shelfSection.value?.$el as HTMLElement | undefined)?.scrollIntoView?.({ block: 'nearest' })), { flush: 'post' })
+watch(
+  [() => props.atShelf, shelfSection],
+  ([asked, section]) => {
+    if (!asked || !section) return
+    // A frame later, once the tags above have their pictures and so their height.
+    window.requestAnimationFrame?.(() => {
+      ;(section.$el as HTMLElement).scrollIntoView?.({ block: 'nearest' })
+      emit('shelfShown')
+    })
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -209,7 +223,7 @@ watch([() => props.atShelf, shelfSection], ([asked]) => asked && requestAnimatio
           </li>
         </ul>
       </PanelSection>
-      <PanelSection v-if="!searching || foundMotifs!.length > 0" ref="shelfSection" id="library:shelf" :label="t.projects.shelfSection" :summary="String(shelf.length)" :held-open="searching" data-testid="library-shelf">
+      <PanelSection v-if="!searching || foundMotifs!.length > 0" ref="shelfSection" :id="SHELF_SECTION_ID" :label="t.projects.shelfSection" :summary="String(shelf.length)" :held-open="searching" data-testid="library-shelf">
         <ShelfList
           :motifs="shelf"
           :found="foundMotifs"
