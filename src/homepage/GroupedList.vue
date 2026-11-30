@@ -91,7 +91,7 @@ defineProps<{
 }
 
 /* A row's action, 6px under its line, at its own width; on the narrowest phones under the whole row, so a long one
-   ("Ver el código fuente") keeps to it. */
+   ("Código fuente abierto") keeps to it. */
 .grouped-list__action {
   display: flex;
   grid-column: 2;
@@ -101,6 +101,7 @@ defineProps<{
 @container homepage (max-width: 340px) {
   .grouped-list__action {
     grid-column: 1 / -1;
+    margin-inline: calc(-1 * var(--space-2));
   }
 }
 </style>

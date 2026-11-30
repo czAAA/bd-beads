@@ -49,7 +49,7 @@ export const homepage: HomepageTranslations = {
       demoTag: 'Demo',
     },
     sections: { label: 'Sekcje', welcome: 'Powitanie', back: 'Wstecz', next: 'Dalej', firstBody: 'To pierwsza sekcja.', lastBody: 'To ostatnia sekcja.', goTo: 'Przejdź do: {section}', moreBelow: 'Więcej poniżej' },
-    coffee: { title: 'Robi to jedna rodzina', text: 'openbeads pozostaje darmowe i w pełni lokalne, bez reklam i śledzenia. Jeśli aplikacja ci pomaga, możesz wesprzeć jej rozwój przez Buy Me a Coffee.', button: 'Postaw mi kawę', source: 'Kod źródłowy' },
+    coffee: { title: 'Robi to jedna rodzina', text: 'openbeads pozostaje darmowe i w pełni lokalne, bez reklam i śledzenia. Jeśli aplikacja ci pomaga, możesz wesprzeć jej rozwój przez Buy Me a Coffee.', button: 'Postaw mi kawę', source: 'Otwarty kod źródłowy' },
     promises: {
       device: { name: 'Wszystkie projekty na Twoim urządzeniu', text: 'Działa w przeglądarce. Bez konta i bez instalacji.' },
       offline: { name: 'Działa offline', text: 'Raz otwarte, działa także bez internetu.' },

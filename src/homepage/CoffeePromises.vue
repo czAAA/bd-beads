@@ -5,9 +5,8 @@ import { useI18n } from '../i18n/useI18n'
 import CoffeeAction from './CoffeeAction.vue'
 import { coffeeActs, coffeePromises } from './coffeeCopy'
 
-// Under the coffee screen's band (tickets 0880, 0948, 1175; Homepage card): the seven promises, four over three (what
-// it is, then how you use it), then Open source and Say hello. Every name is in view at once, nothing to press, so
-// nothing needs a hover or a tap to say what it is. Each item's line is for screen readers only.
+// Under the coffee screen's band (tickets 0880, 0948, 1175, 1295; Homepage card): the seven promises by name, then
+// Open source and Say hello as an icon and its button. Each line is for screen readers, and the buttons' Tooltips.
 const emit = defineEmits<{ feedback: [] }>()
 
 const { t } = useI18n()
@@ -33,9 +32,8 @@ const acts = computed(() => coffeeActs(t.value))
     <ul class="coffee-promises__acts" data-testid="homepage-coffee-acts">
       <li v-for="act in acts" :key="act.id" class="coffee-promise coffee-promise--act" :data-testid="`homepage-coffee-act-${act.id}`">
         <AppIcon class="coffee-promise__icon" :name="act.icon" :size="18" />
-        <span class="coffee-promise__name">{{ act.name }}</span>
-        <span class="coffee-promise__said">. {{ act.text }}</span>
-        <CoffeeAction class="coffee-promise__action" :of="act.id" @feedback="emit('feedback')" />
+        <span class="coffee-promise__said">{{ act.text }}</span>
+        <CoffeeAction :of="act.id" :tooltip="act.text" @feedback="emit('feedback')" />
       </li>
     </ul>
   </div>
@@ -128,11 +126,6 @@ const acts = computed(() => coffeeActs(t.value))
   min-width: 0;
   font: var(--type-promise);
   color: var(--ink);
-}
-
-.coffee-promise__action {
-  flex: none;
-  margin-left: var(--space-2);
 }
 
 .coffee-promise__said {
