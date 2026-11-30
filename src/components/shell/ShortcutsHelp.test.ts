@@ -49,6 +49,7 @@ describe('ShortcutsHelp', () => {
       'Redo: Shift+⌘Z',
       'Copy: ⌘C',
       'Cut: ⌘X',
+      'Add to Shelf: Shift+A',
       'Paste from clipboard: ⌘V',
       'Remove selected beads: ⌫',
       'Remove selected row/column: Shift+⌫',

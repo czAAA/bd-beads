@@ -36,6 +36,20 @@ import type { FramePress } from '../../rendering/frameHandles'
  * by a handle. */
 export type SelectionDragKind = 'mark' | 'resize'
 
+/** How a block that came from no Selection lands (a Motif, spec 1284): where it may, what it needs first, and what its
+ * stamp changes beside the beads. */
+export interface PasteRule {
+  /** What Paste mode names it. */
+  name: string
+  lands: (project: Project, layer: Layer) => boolean
+  /** Told of a stamp on a layer it can't land on, which places nothing. */
+  refused: () => void
+  /** What a stamp on that layer waits for, nothing once it may go at once. */
+  ready: (project: Project, layer: Layer) => Promise<void> | undefined
+  /** The Project after the stamp, one Edit; `put` lays a block down as Paste does. */
+  paste: (project: Project, block: CopiedBlock, layer: Layer, put: (project: Project, block: CopiedBlock) => Project) => Project
+}
+
 // The Select tool's whole gesture (ticket 63): the Selection, in-session clipboard, the in-progress press (click vs
 // drag) and the live paste preview. It never reads the active tool (see
 // leaveSelectTool); Escape precedence stays in the shell, which calls cancel() last.
@@ -101,6 +115,10 @@ export function useSelectionGesture(
 
   /** The Selection a Piece tap replaced, until its press ends: a press that was never a tap gives it back (ticket 1065). */
   let beforeTap: { selection: Selection | undefined } | undefined
+
+  const rules = new WeakMap<CopiedBlock, PasteRule>()
+  /** Whether the armed block may not land where `at` is, so no preview is shown there. */
+  const heldOff = (project: Project, at: GridPosition) => rules.get(copiedBlock.value!)?.lands(project, layerAt(project, at)) === false
 
   /** A Select press; `marking` for Mirror mode's (ADR 0082), the same drag marking out the Mirror's Area, which the shell
    * takes from the Selection on release and which leaves the clipboard alone. */
@@ -189,8 +207,22 @@ export function useSelectionGesture(
   /** One Paste as one Edit; a Message says how many beads the Frame's edge clipped (ticket 491) or a Custom frame's
    * Seams and Off-shape dropped (ticket 0594). */
   function stamp(block: CopiedBlock, at: GridPosition) {
-    const lost = pasteLostCount(currentProject()!, block, at)
-    const outcome = edit('drawing', (current) => pasteOnLayer(current, block, at, mirror()))
+    const project = currentProject()!
+    const rule = rules.get(block)
+    const layer = layerAt(project, at)
+    if (rule) {
+      if (!rule.lands(project, layer)) return rule.refused()
+      const waiting = rule.ready(project, layer)
+      if (waiting) {
+        void waiting.then(() => {
+          if (copiedBlock.value === block && currentProject()?.id === project.id) stamp(block, at)
+        })
+        return
+      }
+    }
+    const lost = pasteLostCount(project, block, at)
+    const put = (from: Project, painted: CopiedBlock) => pasteOnLayer(from, painted, at, mirror())
+    const outcome = edit('drawing', (current) => (rule ? rule.paste(current, block, layer, put) : put(current, block)))
     if (lost.count > 0 && outcome.kind === 'applied') onClipped(lost.count, lost.loss)
   }
 
@@ -438,6 +470,12 @@ export function useSelectionGesture(
     pasteDismissed.value = false
   }
 
+  /** A block that lands by `rule` (a Motif's, spec 1284) on the clipboard, paste mode armed with it. */
+  function armRuled(block: CopiedBlock, rule: PasteRule): void {
+    rules.set(block, rule)
+    copyBlock(block)
+  }
+
   /** Paste mode on again without stamping (ticket 447): the Selection bar's Paste button and the Paste tool. False
    * with an empty clipboard. */
   function armPaste(): boolean {
@@ -487,7 +525,7 @@ export function useSelectionGesture(
   // on a Custom frame only (see pastePreviewStamp); empty with no active (undismissed) projection, since a click would
   // then put nothing down.
   function pastePreviewCells(project: Project, hovered: GridPosition): PreviewCell[] {
-    if (!pasteProjectionActive.value || pastePreviewStamp(project, hovered)) return []
+    if (!pasteProjectionActive.value || heldOff(project, hovered) || pastePreviewStamp(project, hovered)) return []
     const cells = pastedCellsOnLayer(project, copiedBlock.value!, hovered)
     return mirroredAt(project, hovered) ? mirroredOnCanvas(project, mirror(), cells, firstFrameId(project)) : cells
   }
@@ -503,7 +541,7 @@ export function useSelectionGesture(
   /** The same preview on a layer laid on a grid, as the block aimed where it lands (ticket 0675): built in a step
    * however big the block, and read by the overlay only where it shows. */
   function pastePreviewStamp(project: Project, hovered: GridPosition): PasteStamp | undefined {
-    return pasteProjectionActive.value && !mirroredAt(project, hovered) ? pasteStampOnLayer(project, copiedBlock.value!, hovered) : undefined
+    return pasteProjectionActive.value && !heldOff(project, hovered) && !mirroredAt(project, hovered) ? pasteStampOnLayer(project, copiedBlock.value!, hovered) : undefined
   }
 
   // Clears just the Selection, not the clipboard (ADR 0016): a copied block is colors, not a place. Called on a Project
@@ -543,6 +581,9 @@ export function useSelectionGesture(
     copy,
     cut,
     copyBlock,
+    armRuled,
+    /** The name of the Motif Paste mode is armed with, if it is one (spec 1284). */
+    ruledName: computed(() => (copiedBlock.value ? rules.get(copiedBlock.value)?.name : undefined)),
     armPaste,
     dismissPaste,
     fill,

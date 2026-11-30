@@ -3,6 +3,11 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, s
 import AppButton from '../components/ui/AppButton.vue'
 import DeleteProjectModal from '../components/project/DeleteProjectModal.vue'
 import ProjectsLibrary from '../components/project/ProjectsLibrary.vue'
+import ShelfImportModal from '../components/project/ShelfImportModal.vue'
+import { useShelfFlow } from '../composables/project/useShelfFlow'
+import { useProjectManageFlow } from '../composables/project/useProjectManageFlow'
+import type { Motif, Shelf } from '../domain/shelf'
+import { memoryShelfStore, type ShelfStore } from '../services/shelfStore'
 import LoadingState from '../components/ui/LoadingState.vue'
 import LibraryUnopened from '../components/shell/LibraryUnopened.vue'
 import { controlAction } from '../composables/shell/controlRegistry'
@@ -73,6 +78,8 @@ const props = defineProps<{
   feedback: FeedbackService
   /** The library, opened only once its Saved Projects are shown in the Menu (ticket 0716). */
   openLibrary?: () => Promise<HomepageLibrary>
+  /** The Shelf of Motifs the Projects library shows (spec 1284); one in memory if none is given. */
+  shelfStore?: ShelfStore
   /** Reads What's new's notes file in a language (ticket 1047): the page's own Build's, from the Offline copy too. */
   notes?: NotesSource
   /** Opened by "Update ready"'s What's new (ticket 1048): at the coffee screen, What's new unfolded and in view. */
@@ -97,7 +104,7 @@ const emit = defineEmits<{
   openSavedProjects: []
   /** The editor on the Project picked in the Menu's Saved Projects. */
   openProject: [id: string]
-  exportAll: [projects: Project[], sealed: SealedProject[]]
+  exportAll: [projects: Project[], sealed: SealedProject[], shelf: Shelf]
   /** The Delete dialog's Save Project file (ticket 0842): one Project's file, a sealed one in its stored form. */
   saveProjectFile: [project: Project | SealedProject, done: (saved: boolean) => void]
   /** What's inside's Open editor from here (ticket 0879): the editor on a copy of the demo's Project, kept in the library. */
@@ -105,7 +112,7 @@ const emit = defineEmits<{
 }>()
 
 /** What the Homepage's Saved Projects needs of the library (ticket 0716). */
-type HomepageLibrary = Pick<ProjectLibrary, 'projects' | 'sealed' | 'removeProject' | 'restoreRemoved' | 'forgetRemoved' | 'addProjects' | 'entryOf'>
+type HomepageLibrary = Pick<ProjectLibrary, 'projects' | 'sealed' | 'removeProject' | 'restoreRemoved' | 'forgetRemoved' | 'addProjects' | 'entryOf' | 'replaceProject'>
 
 const { t, locale, setLocale } = provideI18n()
 watchEffect(() => {
@@ -389,6 +396,31 @@ const deleteProject = useDeleteProjectFlow({
   dialogs,
 })
 
+/** The Shelf in the Menu's Projects library (spec 1284): everything but Paste, which opens the editor. */
+const shelfFlow = useShelfFlow({
+  store: props.shelfStore ?? memoryShelfStore(),
+  currentProject: () => undefined,
+  selection: () => undefined,
+  showToast,
+  messages: () => t.value,
+  locale: () => locale.value,
+  dialogs,
+})
+
+function onImport(projects: Project[], _pictures: ReadonlyMap<string, Blob>, motifs: readonly Motif[]) {
+  library.value?.addProjects(projects)
+  void shelfFlow.importShelf(motifs)
+}
+
+const manageProject = useProjectManageFlow({
+  currentProject: () => undefined,
+  projects: () => library.value?.projects.value ?? [],
+  replaceProject: (project) => library.value?.replaceProject(project),
+  removeAllProjects: () => {},
+  saveAllProjects: () => Promise.resolve(false),
+  dialogs,
+})
+
 /** Whether the Menu's Saved Projects is waiting for the library to arrive. */
 const libraryLoading = ref(false)
 
@@ -529,8 +561,15 @@ const savedProjects = controlAction('saved-projects')
               :sealed="library.sealed.value"
               @select="emit('openProject', $event)"
               @remove="deleteProject.onRequestDelete"
-              @import="library.addProjects"
-              @export-all="emit('exportAll', library.projects.value, library.sealed.value)"
+              :shelf="shelfFlow.shelf.value"
+              anywhere
+              @import="onImport"
+              @rename="(id, name) => manageProject.onRenameProject(name, id)"
+              @paste-motif="emit('openSavedProjects')"
+              @rename-motif="shelfFlow.rename"
+              @move-motif="shelfFlow.move"
+              @remove-motif="shelfFlow.remove"
+              @export-all="emit('exportAll', library.projects.value, library.sealed.value, shelfFlow.shelf.value)"
             />
           </template>
         </PanelHost>
@@ -540,6 +579,12 @@ const savedProjects = controlAction('saved-projects')
           @confirm="deleteProject.onConfirmDelete"
           @cancel="deleteProject.onCancelDelete"
           @save-and-delete="deleteProject.onSaveAndDelete"
+        />
+        <ShelfImportModal
+          v-if="dialogs.open.value === 'shelf-import' && shelfFlow.pendingImport.value"
+          :file="shelfFlow.pendingImport.value.incoming.length"
+          :mine="shelfFlow.pendingImport.value.mine"
+          @answer="shelfFlow.onImportAnswer"
         />
         <FeedbackSheet
           v-if="dialogs.open.value === 'feedback' && feedback.feedbackRequest.value"

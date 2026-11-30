@@ -15,6 +15,7 @@ type DialogId =
   | 'switch-project'
   | 'delete-project'
   | 'delete-all-projects'
+  | 'shelf-import'
   | 'leave-converter'
   | 'feedback'
   | 'open-large-project'

@@ -7,6 +7,7 @@ import { isTechnique } from './weave'
 import { projectNameOf, frameById } from './layerRecord'
 import { looksLikePicture } from './imageConversion'
 import { normalizeProjectName, withProjectName } from './projectName'
+import { readShelf, type Motif, type Shelf } from './shelf'
 
 // The export file format (ADR 0048). With no backend to migrate for us (ADR 0001), a file carries its kind and format
 // version and the reader refuses what it doesn't understand. This is the JSON inside `.openbeads`; the gzip is
@@ -26,6 +27,8 @@ interface ProjectFile {
   projects: (EncodedProject | EncodedFlatProject)[]
   /** Each reference image's picture (ADR 0089), base64, by the id of the Project whose settings it goes with. */
   pictures?: Record<string, string>
+  /** The Shelf's Motifs (spec 1284), in a library file alone; older builds ignore it. */
+  shelf?: unknown
 }
 
 /** Reference image pictures by Project id, each its stored bytes in base64 (ADR 0089). */
@@ -53,15 +56,18 @@ export interface ProjectFileContents {
   projects: Project[]
   /** The pictures of their reference images, by the ids the file gave them (none before version 14). */
   pictures: FilePictures
+  /** The Motifs of a library file's Shelf; none for a file without one, as every single-Project file. */
+  shelf: Motif[]
 }
 
 /** A file's JSON from Projects and Projects already in their stored form (the library's version 9 encodes a Project as
  * file version 17 does, ticket 0716; one the library kept from version 6 to 8 reads as file version 13's, 15's or 16's, tickets
  * 1185, 1225, 1220), joined as strings so a sealed Project is never decoded. */
-function serialize(kind: ProjectFile['kind'], projects: Project[], stored: readonly string[] = [], pictures: FilePictures = {}): string {
+function serialize(kind: ProjectFile['kind'], projects: Project[], stored: readonly string[] = [], pictures: FilePictures = {}, shelf: Shelf = []): string {
   const encoded = [...projects.map((project) => JSON.stringify(encodeProject(project))), ...stored]
   const pictured = Object.keys(pictures).length > 0 ? `,"pictures":${JSON.stringify(pictures)}` : ''
-  return `{"kind":${JSON.stringify(kind)},"version":${FILE_VERSION},"projects":[${encoded.join(',')}]${pictured}}`
+  const shelved = shelf.length > 0 ? `,"shelf":${JSON.stringify(shelf)}` : ''
+  return `{"kind":${JSON.stringify(kind)},"version":${FILE_VERSION},"projects":[${encoded.join(',')}]${pictured}${shelved}}`
 }
 
 /** The open Project on its own, for sharing or backing it up (ticket 12), as the JSON a file wraps, with its reference
@@ -71,9 +77,9 @@ export function serializeProject(project: Project, pictures: FilePictures = {}):
 }
 
 /** Every saved Project in one file, for moving a whole library to another device (ticket 15), as the JSON a file
- * wraps, with every reference image's picture. */
-export function serializeLibrary(projects: Project[], stored: readonly string[] = [], pictures: FilePictures = {}): string {
-  return serialize(LIBRARY_FILE_KIND, projects, stored, pictures)
+ * wraps, with every reference image's picture and the Shelf. */
+export function serializeLibrary(projects: Project[], stored: readonly string[] = [], pictures: FilePictures = {}, shelf: Shelf = []): string {
+  return serialize(LIBRARY_FILE_KIND, projects, stored, pictures, shelf)
 }
 
 /** A Project file made from a Project as the library stores it, without decoding it: the Export of a Project that
@@ -214,7 +220,11 @@ export function parseProjectsFile(text: string): ProjectFileContents {
     throw new Error('This openbeads file does not contain readable Projects')
   }
 
-  return { projects: read(known).map(normalizeProject), pictures: typeof file.version === 'number' && file.version >= PICTURED_VERSION ? readPictures(file.pictures) : {} }
+  return {
+    projects: read(known).map(normalizeProject),
+    pictures: typeof file.version === 'number' && file.version >= PICTURED_VERSION ? readPictures(file.pictures) : {},
+    shelf: file.kind === LIBRARY_FILE_KIND ? readShelf(file.shelf) : [],
+  }
 }
 
 /** The imported pictures under the ids their Projects came in under (`importProjects` keeps the order). */

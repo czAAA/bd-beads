@@ -17,6 +17,7 @@ import { controlAction, controlDeps, type ControlAction } from '../../composable
 import type { Project } from '../../domain/project'
 import { selectionExportable } from '../../domain/selectionExport'
 import { isFrameLayer } from '../../domain/grid'
+import type { ShelfRefusal } from '../../domain/shelf'
 import { selectionHasBeads, selectionInFinishedRows, selectionLayer, type Selection } from '../../domain/selection'
 import type { Rect } from '../../domain/canvas'
 import type { MirrorFit, MirrorSetting, ShapeAxes } from '../../domain/mirror'
@@ -52,6 +53,8 @@ const props = withDefaults(defineProps<{
   /** Whether the clipboard holds something (ticket 447): the bar then offers Paste, which enters paste mode and
    * stamps nothing. */
   hasClipboard?: boolean
+  /** Why Add to Shelf would take nothing of the Selection (spec 1284). */
+  shelfRefusal?: () => { reason: ShelfRefusal; technique?: string } | undefined
   /** The open Project: what the actions' enabled states and disabled reasons read (ADR 0035). */
   project: Project
   canRemoveLine: boolean
@@ -74,6 +77,7 @@ const emit = defineEmits<{
   copy: []
   cut: []
   paste: []
+  'add-to-shelf': []
   fill: []
   frame: []
   'clear-selection': []
@@ -97,6 +101,7 @@ const actions = {
   copy: controlAction('copy'),
   cut: controlAction('cut'),
   paste: controlAction('tool-paste'),
+  addToShelf: controlAction('add-to-shelf'),
   fill: controlAction('fill-selection'),
   frame: controlAction('frame-from-selection'),
   rotate: controlAction('rotate'),
@@ -113,6 +118,7 @@ const deps = computed(() =>
     selectionHasBeads: () => !!props.selection && selectionHasBeads(props.project, props.selection),
     selectionInFinishedRows: () => !!props.selection && selectionInFinishedRows(props.project, props.selection),
     hasClipboard: () => !!props.hasClipboard,
+    shelfRefusal: () => props.shelfRefusal?.(),
     canRemoveSelectedLine: () => props.canRemoveLine,
     hasPaintColor: () => props.hasPaintColor,
     selectionOnFrame: () => !!props.selection && isFrameLayer(selectionLayer(props.selection)),
@@ -157,6 +163,7 @@ const items = computed<BarItem[]>(() => {
     { id: 'copy', action: actions.copy, group: 1, run: () => emit('copy') },
     { id: 'cut', action: actions.cut, group: 1, run: () => emit('cut') },
     ...(props.hasClipboard ? [{ id: 'paste', action: actions.paste, group: 1, run: () => emit('paste') }] : []),
+    { id: 'add-to-shelf', action: actions.addToShelf, group: 1, run: () => emit('add-to-shelf') },
   ]
   list.push({ id: 'fill', action: actions.fill, group: 2, run: () => emit('fill') })
   // Always offered: it adds a Frame round the Selection (ticket 1222), disabled at the most Frames, saying so.

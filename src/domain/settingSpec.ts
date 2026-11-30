@@ -17,6 +17,8 @@ export interface SettingSpec<Id extends string = string> {
   presets?: readonly number[]
   /** Whether a change of it can drop painted beads, so the weaver is asked first (a smaller Custom frame). */
   lossOnChange?: boolean
+  /** Whether it changes where beads lie, so a Motif pastes only onto a layer with the same value (spec 1284). */
+  shapesGrid?: boolean
 }
 
 /** The setting's value as it is kept: a whole number within its range on one of its steps, a value between two steps

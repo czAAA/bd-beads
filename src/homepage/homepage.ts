@@ -14,6 +14,8 @@ import { browserDevicePreferences } from '../services/devicePreferences'
 import { browserLibraryStore } from '../services/libraryStore'
 import { browserAppUpdates, startOfflineShell } from '../services/offlineShell'
 import { browserOpeningNote } from '../services/openingNote'
+import { browserShelfStore } from '../services/shelfStore'
+import type { Shelf } from '../domain/shelf'
 import { downloadFile } from '../services/fileDownload'
 import { packLibraryFile, packProjectFile, packStoredProjectFile } from '../services/projectFileCodec'
 import { useProjectLibrary } from '../composables/project/useProjectLibrary'
@@ -76,8 +78,8 @@ async function openDemoCopy(snapshot: DemoSnapshot) {
 }
 
 /** Export all from the Menu's Saved Projects: a sealed Project is written from its stored form (ticket 0716). */
-async function exportAll(projects: Project[], sealed: SealedProject[]) {
-  await downloadFile(libraryFileName(), await packLibraryFile(projects, sealed.map((project) => project.stored)), 'application/json')
+async function exportAll(projects: Project[], sealed: SealedProject[], shelf: Shelf) {
+  await downloadFile(libraryFileName(), await packLibraryFile(projects, sealed.map((project) => project.stored), new Map(), shelf), 'application/json')
 }
 
 /** The Delete dialog's save (tickets 0842, 1283): one Project's file with its reference image's picture, a sealed one
@@ -113,6 +115,7 @@ void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), brow
         projectCount: counted === 'unopened' ? 0 : counted,
         libraryUnopened: counted === 'unopened',
         feedback: browserFeedback,
+        shelfStore: browserShelfStore,
         // What's new's notes, this Build's file in the language shown, read when it opens (ticket 1047).
         notes: notesFromBase(base),
         // "Update ready"'s What's new (ticket 1048) opens the page at What's new, unfolded and in view.

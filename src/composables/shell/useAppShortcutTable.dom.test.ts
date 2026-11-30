@@ -31,6 +31,8 @@ function mountTable(overrides: Partial<AppShortcutTableDeps> = {}) {
     onEditFrame: vi.fn(),
     onCopy: vi.fn(),
     onCut: vi.fn(),
+    onAddToShelf: vi.fn(),
+    shelfRefusal: () => undefined,
     onPasteMode: vi.fn(),
     onMirrorTile: vi.fn(),
     onFillSelection: vi.fn(),

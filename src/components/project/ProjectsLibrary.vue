@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, toRaw } from 'vue'
+import { computed, ref, toRaw } from 'vue'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useIdlePieces } from '../../composables/canvas/idlePieces'
 import type { Project } from '../../domain/project'
@@ -7,20 +7,22 @@ import { inSavedOrder, lastSaved, shownFrameSize, summarizeProject } from '../..
 import { piecesOf } from '../../domain/pieces'
 import { beadsOver, SIZE_GATE_BEADS, tooManyToWalk } from '../../domain/openingLimits'
 import type { SealedProject } from '../../domain/sealedProject'
-import { heldWeave, layerOf, projectNameOf, firstFrameId } from '../../domain/layerRecord'
+import { beadOfLayer, heldWeave, layerOf, projectNameOf, firstFrameId, wovenLayerOf } from '../../domain/layerRecord'
+import { formFactorName } from '../../domain/beads'
+import type { Motif } from '../../domain/shelf'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import ProjectImport from '../import/ProjectImport.vue'
 import PanelItem from '../shell/PanelItem.vue'
-import PanelListRow from '../shell/PanelListRow.vue'
-import AppIcon from '../ui/AppIcon.vue'
-import AppTooltip from '../ui/AppTooltip.vue'
-import ProjectThumbnail from './ProjectThumbnail.vue'
+import PanelSection from '../shell/PanelSection.vue'
+import TextField from '../ui/form/TextField.vue'
+import ProjectTag from './ProjectTag.vue'
+import ShelfList from './ShelfList.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 
-// The Projects library, a subpanel of the Menu (ticket 0553; MenuPanel card): Import, Export all, Delete all, then every saved
-// Project newest first (145), its second line "24 × 14 beads · saved Nov 12" (0982), its Pieces in that line's Tooltip.
-// A sealed Project (0716) is never decoded: its bead count stands in for the size, its Tooltip has both dates.
+// The Projects library, a subpanel of the Menu (ticket 0553; MenuPanel and Shelf cards): Import, Export all, Delete all,
+// a search over both lists, then Projects newest first (145) and the Shelf of Motifs (spec 1284). A sealed Project
+// (0716) is never decoded: its bead count stands in for the size, its Tooltip has both dates.
 const props = withDefaults(
   defineProps<{
     projects: Project[]
@@ -29,15 +31,24 @@ const props = withDefaults(
     activeProjectId?: string
     /** Whether it offers Delete all Projects (the editor's library; ticket 0984), under Save all, away from the list. */
     deletesAll?: boolean
+    /** The Shelf's Motifs (spec 1284). */
+    shelf?: readonly Motif[]
+    /** A page with no Canvas (the Homepage): a Motif pressed opens the editor. */
+    anywhere?: boolean
   }>(),
-  { sealed: () => [], activeProjectId: undefined, deletesAll: false },
+  { sealed: () => [], activeProjectId: undefined, deletesAll: false, shelf: () => [], anywhere: false },
 )
 
 const emit = defineEmits<{
   select: [id: string]
   remove: [id: string]
   /** The Projects a file held, ready to be saved. */
-  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>]
+  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: readonly Motif[]]
+  rename: [id: string, name: string]
+  pasteMotif: [id: string]
+  removeMotif: [id: string]
+  renameMotif: [id: string, name: string]
+  moveMotif: [id: string, to: number]
   exportAll: []
   deleteAll: []
 }>()
@@ -84,6 +95,26 @@ const pieceFacts = computed(() =>
   ),
 )
 
+const query = ref('')
+const searching = computed(() => query.value.trim() !== '')
+const named = (name: string) => name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())
+const foundRows = computed(() => rows.value.filter((entry) => !searching.value || named(isSealed(entry) ? entry.name : projectNameOf(entry))))
+const foundMotifs = computed(() => (searching.value ? props.shelf.filter((motif) => named(motif.name)) : undefined))
+const nothingFound = computed(() => searching.value && foundRows.value.length === 0 && foundMotifs.value!.length === 0)
+
+/** The open layer's Weave, which says what a Motif can land on. */
+const openWeave = computed(() => {
+  const open = props.projects.find((project) => project.id === props.activeProjectId)
+  return open && heldWeave(open, wovenLayerOf(open))
+})
+
+/** A tag's "{technique} · {bead}" of the Project's Canvas. */
+function weaveLine(project: Project): string {
+  const bead = beadOfLayer(project, 'canvas').bead
+  const name = bead ? `${bead.brand.name} ${formFactorName(bead.formFactor)}` : t.value.projects.unknownBeadLabel
+  return `${t.value.techniques[heldWeave(project, 'canvas').technique]} · ${name}`
+}
+
 /** A row's second line: "24 × 14 beads · saved Nov 12", then the maker's name when set. */
 function projectLine(project: Project): string {
   const size = shownFrameSize(project, firstFrameId(project))
@@ -114,7 +145,7 @@ function sealedDates(project: SealedProject): string {
 <template>
   <div class="projects-library" data-testid="project-list">
     <div class="projects-library__import" data-testid="menu-import">
-      <ProjectImport :projects="[...projects, ...sealed]" testid-prefix="menu-" value=".openbeads" @import="(imported, pictures) => emit('import', imported, pictures)" />
+      <ProjectImport :projects="[...projects, ...sealed]" testid-prefix="menu-" value=".openbeads" @import="(imported, pictures, motifs) => emit('import', imported, pictures, motifs)" />
     </div>
     <PanelItem
       icon="export"
@@ -142,65 +173,57 @@ function sealedDates(project: SealedProject): string {
     </PanelItem>
     <hr class="projects-library__rule" />
 
-    <div v-if="count === 0" class="projects-library__empty" data-testid="project-list-empty">
-      <p class="projects-library__empty-title">{{ t.projects.emptyTitle }}</p>
-      <p class="projects-library__empty-body">{{ t.projects.emptyBody }}</p>
-    </div>
-    <ul v-else class="projects-library__list">
-      <li v-for="entry in rows" :key="entry.id" class="projects-library__item" data-testid="project-item">
-        <PanelListRow
-          v-if="isSealed(entry)"
-          :name="entry.name"
-          :select-testid="`select-project-${entry.id}`"
-          wraps
-          @select="emit('select', entry.id)"
-        >
-          <template #thumb><span class="projects-library__sealed" data-testid="project-sealed" aria-hidden="true"><AppIcon name="library" :size="16" /></span></template>
-          <template #sub>
-            <AppTooltip :name="sealedDates(entry)" :announce="false">
-              <span class="projects-library__line" data-testid="project-line">{{ sealedLine(entry) }}</span>
-            </AppTooltip>
-          </template>
-          <template #actions>
-            <button
-              type="button"
-              class="ui-control projects-library__remove"
-              :data-testid="`remove-project-${entry.id}`"
-              :aria-label="`${t.projects.removeButton}: ${entry.name}`"
-              @click="emit('remove', entry.id)"
-            >
-              <AppIcon name="close" :size="14" />
-            </button>
-          </template>
-        </PanelListRow>
-        <PanelListRow
-          v-else
-          :name="projectNameOf(entry)"
-          :active="entry.id === activeProjectId"
-          :select-testid="`select-project-${entry.id}`"
-          wraps
-          @select="emit('select', entry.id)"
-        >
-          <template #thumb><ProjectThumbnail :project="entry" /></template>
-          <template #sub>
-            <AppTooltip :name="pieceFacts.get(entry.id)!" :announce="false">
-              <span class="projects-library__line" data-testid="project-line">{{ projectLine(entry) }}</span>
-            </AppTooltip>
-          </template>
-          <template #actions>
-            <button
-              type="button"
-              class="ui-control projects-library__remove"
-              :data-testid="`remove-project-${entry.id}`"
-              :aria-label="`${t.projects.removeButton}: ${summarizeProject(entry)}`"
-              @click="emit('remove', entry.id)"
-            >
-              <AppIcon name="close" :size="14" />
-            </button>
-          </template>
-        </PanelListRow>
-      </li>
-    </ul>
+    <TextField v-model="query" class="projects-library__search" type="search" :placeholder="t.projects.shelfSearch" :aria-label="t.projects.shelfSearch" data-testid="library-search" />
+
+    <p v-if="nothingFound" class="projects-library__nothing" role="status" data-testid="library-nothing">{{ fillBlanks(t.projects.nothingNamed, { query: query.trim() }) }}</p>
+    <template v-else>
+      <PanelSection v-if="!searching || foundRows.length > 0" id="library:projects" :label="t.projects.projectsSection" :summary="String(count)" :held-open="searching" data-testid="library-projects">
+        <div v-if="count === 0" class="projects-library__empty" data-testid="project-list-empty">
+          <p class="projects-library__empty-title">{{ t.projects.emptyTitle }}</p>
+          <p class="projects-library__empty-body">{{ t.projects.emptyBody }}</p>
+        </div>
+        <ul v-else class="projects-library__list">
+          <li v-for="entry in foundRows" :key="entry.id" data-testid="project-item">
+            <ProjectTag
+              v-if="isSealed(entry)"
+              :id="entry.id"
+              :name="entry.name"
+              :line="sealedLine(entry)"
+              :tip="sealedDates(entry)"
+              :remove-label="`${t.projects.removeButton}: ${entry.name}`"
+              @select="emit('select', entry.id)"
+              @remove="emit('remove', entry.id)"
+            />
+            <ProjectTag
+              v-else
+              :id="entry.id"
+              :name="projectNameOf(entry)"
+              :project="entry"
+              :weave-line="weaveLine(entry)"
+              :line="projectLine(entry)"
+              :tip="pieceFacts.get(entry.id)!"
+              :remove-label="`${t.projects.removeButton}: ${summarizeProject(entry)}`"
+              :active="entry.id === activeProjectId"
+              @select="emit('select', entry.id)"
+              @remove="emit('remove', entry.id)"
+              @rename="emit('rename', entry.id, $event)"
+            />
+          </li>
+        </ul>
+      </PanelSection>
+      <PanelSection v-if="!searching || foundMotifs!.length > 0" id="library:shelf" :label="t.projects.shelfSection" :summary="String(shelf.length)" :held-open="searching" data-testid="library-shelf">
+        <ShelfList
+          :motifs="shelf"
+          :found="foundMotifs"
+          :open-weave="openWeave"
+          :anywhere="anywhere"
+          @paste="emit('pasteMotif', $event)"
+          @remove="emit('removeMotif', $event)"
+          @rename="(id, name) => emit('renameMotif', id, name)"
+          @move="(id, to) => emit('moveMotif', id, to)"
+        />
+      </PanelSection>
+    </template>
   </div>
 </template>
 
@@ -252,67 +275,25 @@ function sealedDates(project: SealedProject): string {
   border-top: 1px solid var(--line-soft);
 }
 
+.projects-library__search {
+  margin: var(--space-4) 0;
+}
+
+.projects-library__nothing {
+  margin: 0;
+  padding: var(--space-16) var(--space-10);
+  font: var(--type-small);
+  color: var(--muted);
+  text-align: center;
+}
+
 .projects-library__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* The second line is its Tooltip's trigger, no wider than the row: it wraps where the words are long (ticket 0982). */
-.projects-library__list :deep(.app-tooltip) {
-  max-width: 100%;
-}
-
-.projects-library__sealed {
-  display: grid;
-  place-items: center;
-  width: var(--thumbnail-size);
-  height: var(--thumbnail-size);
-  color: var(--muted);
-  background: var(--board);
-  border-radius: var(--radius-sm);
-}
-
-/* Remove: a 20px × shown on hover or keyboard focus, and always without hover. */
-.projects-library__remove {
-  display: grid;
-  place-items: center;
-  width: var(--thumbnail-remove);
-  height: var(--thumbnail-remove);
-  padding: 0;
-  color: var(--muted);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-standard);
-}
-
-.projects-library__remove:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.projects-library__item:hover .projects-library__remove,
-.projects-library__item:focus-within .projects-library__remove {
-  opacity: 1;
-  color: var(--ink);
-}
-
-@media (hover: none) {
-  .projects-library__remove {
-    opacity: 1;
-  }
-}
-
-/* Touch (ticket 0836): the same × in a `touch-target` box, so its whole hit area lies inside the row, clear of the row's
- * own button; the 44px hit area round the 20px box was cut by the list's scroll edge. */
-@media (pointer: coarse) {
-  .projects-library__remove {
-    width: var(--touch-target);
-    height: var(--touch-target);
-  }
 }
 
 .projects-library__empty {

@@ -42,6 +42,8 @@ const props = defineProps<{
   /** A file's name (ticket 1096, the Export panel's "Saves as" line): the label `meta-small`, the value in DM Mono `ink`,
    * broken anywhere so a long name wraps inside the panel. */
   fileName?: boolean
+  /** A paper tag's name (spec 1284): no label, the pencil right after the value however long it is. */
+  unlabelled?: boolean
   testid: string
 }>()
 const emit = defineEmits<{ save: [value: string] }>()
@@ -124,8 +126,8 @@ useOverlayLayer({ isOpen: () => editing.value, root: () => form.value, close: di
 </script>
 
 <template>
-  <div ref="rootEl" class="editable-line" :class="{ 'editable-line--small': small, 'editable-line--bare': bare, 'editable-line--file': fileName }" :data-testid="`${testid}-row`">
-    <span v-if="!bare" class="editable-line__label">{{ label }}</span>
+  <div ref="rootEl" class="editable-line" :class="{ 'editable-line--small': small, 'editable-line--bare': bare, 'editable-line--file': fileName, 'editable-line--unlabelled': unlabelled }" :data-testid="`${testid}-row`">
+    <span v-if="!bare && !unlabelled" class="editable-line__label">{{ label }}</span>
     <div v-if="!editing" class="editable-line__body">
       <!-- The whole chip is the button, so what can be edited is plain to see (ticket 1258). -->
       <AppButton
@@ -269,6 +271,11 @@ useOverlayLayer({ isOpen: () => editing.value, root: () => form.value, close: di
 .editable-line__field > :first-child {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* A tag's name: the pencil stays with the words. */
+.editable-line--unlabelled .editable-line__value {
+  flex: 0 1 auto;
 }
 
 /* A file's name (ticket 1096): it wraps anywhere instead of being cut. */

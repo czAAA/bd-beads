@@ -14,6 +14,42 @@ export interface ProjectsTranslations {
     /** The library's empty state: a title over a line saying where projects are kept. */
     emptyTitle: string
     emptyBody: string
+    /** The library's search field and sections, the Motif tags, Add to Shelf, Paste and a file's Shelf (spec 1284). */
+    shelfSearch: string
+    projectsSection: string
+    shelfSection: string
+    projectKind: string
+    projectOpenKind: string
+    noMotifsTitle: string
+    noMotifsBody: string
+    nothingNamed: string
+    sectionFull: string
+    motifUp: string
+    motifDown: string
+    motifDrag: string
+    motifRename: string
+    motifDelete: string
+    motifSizeSaved: string
+    motifDeleted: string
+    motifNeedsTitle: string
+    motifNeedsBody: string
+    addToShelf: string
+    addToShelfFull: string
+    addToShelfTooBig: string
+    addToShelfNoBeads: string
+    motifAdded: string
+    motifArmedHint: string
+    motifPastesOnto: string
+    motifColorsChanged: string
+    shelfImportTitle: string
+    shelfImportMessage: string
+    shelfKeepMine: string
+    shelfTakeImported: string
+    shelfMerge: string
+    shelvesMerged: string
+    shelvesMergedLeftOut: string
+    motifName: string
+    shelfNotKept: string
     /** "3 pieces": a project's Pieces count, in the library row's Tooltip. */
     pieces: PluralForms
     /** "24 × 30 beads": a framed Project's size, on its library row (ticket 0982), with {width} and {height}. */

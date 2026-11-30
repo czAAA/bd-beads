@@ -18,6 +18,7 @@ import { drawablePicture, preparePicture, type DrawablePicture, type PreparedPic
 import type { OpeningAddress } from '../domain/openingAddress'
 import { browserProjectLocks, type ProjectLocks } from './projectLocks'
 import { browserAccount, type AccountService } from './account'
+import { browserShelfStore, type ShelfStore } from './shelfStore'
 
 // Everything reaching outside the page's memory (ADR 0020), as one bundle for the app shell; a test fakes the fields it
 // cares about.
@@ -53,6 +54,8 @@ export interface Services {
   projectLocks: ProjectLocks
   /** The openbeads account: who is signed in, Sign in with Google and Sign out (ticket 0078). Not `appSignIn`. */
   account: AccountService
+  /** The Shelf of Motifs kept on this device (spec 1284). */
+  shelfStore: ShelfStore
 }
 
 export const browserServices: Services = {
@@ -76,4 +79,5 @@ export const browserServices: Services = {
   sinceFiles: browserSinceFileStore,
   projectLocks: browserProjectLocks,
   account: browserAccount,
+  shelfStore: browserShelfStore,
 }

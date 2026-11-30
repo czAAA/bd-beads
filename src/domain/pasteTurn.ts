@@ -46,7 +46,7 @@ const laid = new WeakMap<CopiedBlock, Map<string, CopiedBlock>>()
 /** The block in the rows and columns of a layer laid on a grid that lies at `turn`: the same block where they lie as the
  * ones it was copied from. */
 export function blockOnGrid(block: CopiedBlock, turn: BlockTurn, weave: Weave): CopiedBlock {
-  const turns = quarters((block.turn ?? 0) - turn)
+  const turns = block.onGrid ? 0 : quarters((block.turn ?? 0) - turn)
   if (turns === 0) return block
   const key = `${turns} ${weave.technique} ${JSON.stringify(weave.techniqueSettings ?? {})}`
   const known = laid.get(block) ?? new Map<string, CopiedBlock>()

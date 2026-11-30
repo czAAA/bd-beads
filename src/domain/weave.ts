@@ -26,7 +26,7 @@ interface TechniqueSetting<Sets extends string = GeometryNumber> extends Setting
 /** A Drop (ticket 0691): the beads each stitch picks up, so the lines' block, 1, every other line, up to MAX_DROP; the
  * same cells, so a change loses no bead. Each Technique that has one keeps its own, under its own id and words. */
 function dropSetting<Id extends string>(id: Id): TechniqueSetting<'block'> & { id: Id } {
-  return { id, labelKey: id, min: ONE_LINE_BLOCK, max: MAX_DROP, step: 1, default: ONE_LINE_BLOCK, sets: 'block' }
+  return { id, labelKey: id, min: ONE_LINE_BLOCK, max: MAX_DROP, step: 1, default: ONE_LINE_BLOCK, sets: 'block', shapesGrid: true }
 }
 
 /** Peyote's Drop (ticket 0691): 2-drop, 3-drop and on; 1 is ordinary peyote. */
@@ -178,6 +178,12 @@ export function weaveSettings(weave: Weave): TechniqueSettings {
     return NO_SETTINGS
   }
   return Object.fromEntries(settings.map((setting) => [setting.id, settingValue(setting, weave.techniqueSettings?.[setting.id])]))
+}
+
+/** The Weave's values of the settings that shape its grid (spec 1284), by id: what a Motif must match to land on it. */
+export function shapingSettings(weave: Weave): TechniqueSettings {
+  const values = weaveSettings(weave)
+  return Object.fromEntries(RULES[weave.technique].settings.filter((setting) => setting.shapesGrid).map((setting) => [setting.id, values[setting.id]!]))
 }
 
 /** Every setting a Technique describes, each once: what a layer's settings map may hold. */

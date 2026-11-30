@@ -1,12 +1,13 @@
 # Shelf
 
-The Projects library as two folding sections of paper tags, Projects and the Shelf of Motifs (spec 1284). Approved 2026-11-29, not yet in the app; ticket 1286 builds it. Design session "Shelf of Motifs", option B1 "Framed picture" (ticket 1285), drawn on the iPad in landscape, English, dark.
+The Projects library as two folding sections of paper tags, Projects and the Shelf of Motifs (spec 1284). Approved 2026-11-29, built by ticket 1286. Design session "Shelf of Motifs", option B1 "Framed picture" (ticket 1285), drawn on the iPad in landscape, English, dark.
 
 ## The library
 
 Inside the Projects library Subpanel (MenuPanel card), top to bottom: the three file rows and their rule as before, one search field, the Projects section, the Shelf section.
 
 - **Search:** one TextField, placeholder "Search Projects and Motifs", filtering both lists by name. While it holds text, Technique sections with no match are hidden and reordering is disabled (a filtered list has no order to change). Nothing found: "Nothing named “{query}”" where the sections were.
+- **Homepage:** its Projects library shows the same Shelf; no Motif is faded there, and a tag pressed opens the editor on the Projects library.
 - **Sections:** PanelSections "Projects" and "Shelf". Folded, each shows its count. The Shelf holds one PanelSection per Technique, indented, its summary "{count} / 10"; the open layer's Technique is first and open, the others folded.
 - **Empty Shelf:** "No Motifs yet" over "Select beads on the Canvas, then tap Add to Shelf.", in the look of "No Projects yet".
 - **Full Technique section:** a note under its header, "{technique} is full: 10 of 10 Motifs. Delete one to add another."

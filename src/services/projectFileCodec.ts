@@ -1,3 +1,4 @@
+import type { Motif, Shelf } from '../domain/shelf'
 import { parseProjectsFile, serializeLibrary, serializeProject, serializeStoredProject, type FilePictures } from '../domain/projectFile'
 import type { Project } from '../domain/project'
 
@@ -37,9 +38,9 @@ export async function packProjectFile(project: Project, pictures: PictureBlobs =
 }
 
 /** Every saved Project as the bytes of a `.openbeads` file (ticket 15), sealed ones from their stored form (ticket 0716),
- * with every reference image's picture (ticket 0790). */
-export async function packLibraryFile(projects: Project[], stored: readonly string[] = [], pictures: PictureBlobs = new Map()): Promise<Uint8Array<ArrayBuffer>> {
-  return gzip(serializeLibrary(projects, stored, await filePictures(pictures)))
+ * with every reference image's picture (ticket 0790) and the Shelf (spec 1284). */
+export async function packLibraryFile(projects: Project[], stored: readonly string[] = [], pictures: PictureBlobs = new Map(), shelf: Shelf = []): Promise<Uint8Array<ArrayBuffer>> {
+  return gzip(serializeLibrary(projects, stored, await filePictures(pictures), shelf))
 }
 
 /** A Project in its stored form as the bytes of a `.openbeads` file, without decoding it (ticket 0716). */
@@ -87,6 +88,8 @@ function isGzip(bytes: Uint8Array): boolean {
 export interface ReadProjectFile {
   projects: Project[]
   pictures: PictureBlobs
+  /** The Motifs of its Shelf, none for a file without one. */
+  shelf: Motif[]
 }
 
 /** A file's pictures as Blobs, each of its Project's recorded type; one whose Project has no reference image is dropped. */
@@ -115,5 +118,5 @@ export async function readProjectsFile(file: Blob): Promise<ReadProjectFile> {
   if (!isGzip(bytes)) throw new Error('Not an openbeads file: it is not gzipped')
   const unpacked = await unpack(bytes)
   const contents = parseProjectsFile(new TextDecoder().decode(unpacked))
-  return { projects: contents.projects, pictures: pictureBlobs(contents.projects, contents.pictures) }
+  return { projects: contents.projects, pictures: pictureBlobs(contents.projects, contents.pictures), shelf: contents.shelf }
 }
