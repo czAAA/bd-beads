@@ -31,15 +31,12 @@ export interface ProjectsTranslations {
     motifDelete: string
     motifSizeSaved: string
     motifDeleted: string
-    motifNeedsTitle: string
-    motifNeedsBody: string
     addToShelf: string
     addToShelfFull: string
     addToShelfTooBig: string
     addToShelfNoBeads: string
     motifAdded: string
     motifArmedHint: string
-    motifPastesOnto: string
     motifColorsChanged: string
     shelfImportTitle: string
     shelfImportMessage: string

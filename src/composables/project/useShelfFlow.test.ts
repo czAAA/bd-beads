@@ -59,16 +59,14 @@ describe('useShelfFlow (spec 1284)', () => {
     expect(harness.history.canUndo.value).toBe(false)
   })
 
-  it('places nothing on another Technique’s layer, says so and shows no preview', async () => {
-    const { flow, harness, gesture, showToast, open, stamp } = setup('peyote')
+  it('stamps onto another Technique’s layer, as Paste does (ticket 1293)', async () => {
+    const { flow, harness, gesture, open, stamp } = setup('peyote')
     await flow.add()
     open()
     flow.paste(flow.shelf.value[0]!.id)
-    expect(gesture.pastePreviewStamp(harness.project, { row: 5, column: 5 })).toBeUndefined()
-    harness.replaceProject.mockClear()
+    expect(gesture.pastePreviewStamp(harness.project, { row: 5, column: 5 })).toBeDefined()
     stamp()
-    expect(harness.replaceProject).not.toHaveBeenCalled()
-    expect(showToast).toHaveBeenCalledWith('motif-refused', 'This Motif pastes onto Loom only.', 'warning')
+    expect(colorAt(beadsOfLayer(harness.project, 'canvas'), 5, 5)).toBe(RED)
   })
 
   it('deletes at once, with Undo in its toast', async () => {

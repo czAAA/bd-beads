@@ -168,14 +168,12 @@ The other five languages are written in ticket 1285.
 | Move up · Move down · Drag to move · Rename · Delete | Выше · Ниже · Перетащить · Переименовать · Удалить |
 | {width} × {height} beads · saved {date} | {width} × {height} бисеринок · сохранён {date} |
 | “{name}” deleted · Undo | «{name}» удалён · Отменить |
-| Needs {technique} · Open a {technique} layer to paste this Motif. | Нужна техника: {technique} · Чтобы вставить мотив, откройте слой с техникой «{technique}». |
 | Add to Shelf | На полку |
 | {technique} is full: 10 of 10 Motifs. Delete one from the Shelf first. | {technique}: полка заполнена, 10 из 10 мотивов. Сначала удалите один с полки. |
 | Add to Shelf takes up to 40,000 beads. | На полку помещается не больше 40 000 бисеринок. |
 | Select drawn beads to add them to the Shelf. | Выделите нарисованный бисер, чтобы положить его на полку. |
 | {name} is on the Shelf. | «{name}» теперь на полке. |
 | Tap the Canvas to place “{name}”. Pick a tool to stop. | Нажмите на холст, чтобы поставить «{name}». Выберите инструмент, чтобы закончить. |
-| This Motif pastes onto {technique} only. | Этот мотив вставляется только в технику «{technique}». |
 | Colors changed to the closest {catalog} ones: {swaps}. | Цвета заменены на ближайшие из {catalog}: {swaps}. |
 | This file has a Shelf too | В файле тоже есть полка |
 | The file’s Shelf has Motifs: {file}. Yours has: {mine}. Take imported replaces yours. | Мотивов на полке из файла: {file}. На вашей: {mine}. «Взять из файла» заменит вашу полку. |

@@ -13,26 +13,27 @@ interface RadialPlace {
   recent?: number
 }
 
-/** The ten items, clockwise from the top left: the colours over the top and the tools under, both left to right in
- * the Tool pill's order, Redo at the right and Undo at the left. The one list the component and the tests read. */
+/** The eleven items, clockwise from the top left: the colours over the top and the tools under, both left to right in
+ * the Tool pill's order, the Shelf after them (ticket 1293), Redo at the right and Undo at the left. The one list the component and the tests read. */
 export const RADIAL_PLACES = [
   { id: 'pick-color', angle: 309, slice: 34 },
   { id: 'recent-1', angle: 343, slice: 34, recent: 0 },
   { id: 'recent-2', angle: 17, slice: 34, recent: 1 },
   { id: 'recent-3', angle: 51, slice: 34, recent: 2 },
-  { id: 'redo', angle: 90, slice: 44 },
-  { id: 'tool-erase', angle: 129, slice: 34, tool: 'erase' },
-  { id: 'tool-select', angle: 163, slice: 34, tool: 'select' },
-  { id: 'tool-fill', angle: 197, slice: 34, tool: 'fill' },
-  { id: 'tool-paint', angle: 231, slice: 34, tool: 'paint' },
-  { id: 'undo', angle: 270, slice: 44 },
+  { id: 'redo', angle: 84, slice: 32 },
+  { id: 'shelf', angle: 116, slice: 32 },
+  { id: 'tool-erase', angle: 148, slice: 32, tool: 'erase' },
+  { id: 'tool-select', angle: 180, slice: 32, tool: 'select' },
+  { id: 'tool-fill', angle: 212, slice: 32, tool: 'fill' },
+  { id: 'tool-paint', angle: 244, slice: 32, tool: 'paint' },
+  { id: 'undo', angle: 276, slice: 32 },
 ] as const satisfies readonly RadialPlace[]
 
-/** One of the ring's ten items. */
+/** One of the ring's eleven items. */
 export type RadialItemId = (typeof RADIAL_PLACES)[number]['id']
 
 /** Where the dividers stand, parting the colours, Redo, the tools and Undo. */
-export const RADIAL_DIVIDERS: readonly number[] = [68, 112, 248, 292]
+export const RADIAL_DIVIDERS: readonly number[] = [68, 100, 260, 292]
 
 /** The ring in the design system's px: `radial-radius`, from the centre to the tiles' centres, and its band,
  * `pill-thickness` across. A test keeps both equal to the tokens. */

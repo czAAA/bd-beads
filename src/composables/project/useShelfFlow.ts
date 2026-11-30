@@ -10,7 +10,6 @@ import type { Project } from '../../domain/project'
 import { copyLayerSelection, selectionBeadsOver, selectionHasBeads, selectionLayer, type CopiedBlock, type Selection } from '../../domain/selection'
 import {
   addMotif,
-  canLand,
   freeMotifName,
   MAX_MOTIF_BEADS,
   mergeShelves,
@@ -31,12 +30,14 @@ import {
 } from '../../domain/shelf'
 import type { Technique } from '../../domain/weave'
 import type { Translations } from '../../i18n/translations'
-import { motifNeeds } from '../../i18n/motifNeeds'
 import { loadColorCatalog } from '../../services/colorCatalogs'
 import type { ShelfStore } from '../../services/shelfStore'
 import { useDialogs, type Dialogs } from '../shell/useDialogs'
 import type { PasteRule } from '../tools/useSelectionGesture'
 import type { MessageTone, ToastAction } from '../ui/useToasts'
+
+/** The library's Shelf section, whose fold is kept on the device. */
+export const SHELF_SECTION_ID = 'library:shelf'
 
 /** What the Shelf needs from the app shell: its store, the open Project and Selection, Paste mode and the Messages. */
 export interface ShelfFlowDeps {
@@ -127,15 +128,10 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
   const catalogs = new Map<string, ColorCatalog>()
   const unreadable = new Set<string>()
 
-  /** How a Motif lands (spec 1284): on its own Weave alone, in that layer's Bead, its colors joining the Palette. */
+  /** How a Motif lands (spec 1284, ticket 1293): on any layer, as Paste, in that layer's Bead, its colors joining the Palette. */
   function ruleOf(motif: Motif): PasteRule {
     return {
       name: motif.name,
-      lands: (project, layer) => canLand(motif, heldWeave(project, layer) ?? heldWeave(project, 'canvas')),
-      refused: (project, layer) => {
-        const technique = motifNeeds(deps.messages(), motif, heldWeave(project, layer))
-        deps.showToast('motif-refused', fillBlanks(deps.messages().projects.motifPastesOnto, { technique }), 'warning')
-      },
       ready: (project, layer) => {
         const id = colorCatalogOf(beadIdOfLayer(project, layer))
         if (!id || id === motif.colorCatalog || catalogs.has(id) || unreadable.has(id)) return undefined

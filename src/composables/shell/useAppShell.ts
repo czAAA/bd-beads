@@ -67,7 +67,7 @@ import { useRemoveColorFlow } from '../palette/useRemoveColorFlow'
 import { useReplaceBeadFlow } from '../palette/useReplaceBeadFlow'
 import { useRowOps } from '../project/useRowOps'
 import { useRowInView } from '../canvas/useRowInView'
-import { useShelfFlow } from '../project/useShelfFlow'
+import { SHELF_SECTION_ID, useShelfFlow } from '../project/useShelfFlow'
 import type { Motif, ShelfImport } from '../../domain/shelf'
 import { useSelectionGesture } from '../tools/useSelectionGesture'
 import { useSettledProject } from '../project/useSettledProject'
@@ -693,6 +693,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     onUndo,
     onRedo,
     toggleColorPick,
+    onOpenShelf,
     screen: () => radialScreenOf(scope),
   })
 
@@ -1067,6 +1068,15 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** The Drawer and the phone tier's sheets (tickets 79, 168, 188, 204). */
   const overlays = useOverlayVisibility({ selectProject: savedProjectConfirms.onRequestSwitch, openPanel })
 
+  /** The Shelf button (ticket 1293): the Projects library, its Shelf unfolded and in sight. */
+  const atShelf = ref(false)
+  function onOpenShelf() {
+    const closed = services.devicePreferences.get('panelSectionsClosed')
+    closed.value = closed.value.filter((id) => id !== SHELF_SECTION_ID)
+    overlays.openMenuOnSavedProjects()
+    atShelf.value = true
+  }
+
   // The Export panel of the Selection bar (ticket 1210) goes when its Selection is dropped or the tool changes, and stays
   // while the Selection is moved or resized.
   watch([() => !!selection.value, activeTool], ([held], [wasHeld]) => {
@@ -1163,6 +1173,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     onFrameFromSelection,
     onToggleRulers: toggleRulers,
     onToggleReferenceImage: referenceImage.toggleShown,
+    onOpenShelf,
     onToggleRowHighlight: toggleRowHighlight,
     onEditFrame: editFrame,
     onCopy,
@@ -1291,6 +1302,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       /** Whether a Paint or Eraser stroke is going on, so the surface holds what it counts until it ends (ticket 0674). */
       stroking: computed(() => strokeMode.value !== null),
       toggleRulers,
+      onOpenShelf,
       /** The reference image (ticket 0790): what the surface draws, the strip button, Adjust and its bar. */
       referenceImage,
       /** The reference image's picture bar (ticket 0883): its size, Set Frame around the picture and Convert to beads. */
@@ -1492,6 +1504,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onRequestRemove: deleteProject.onRequestDelete,
       shelf: shelfFlow.shelf,
       onPasteMotif: afterLeaving(onPasteMotif),
+      atShelf,
       onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
       onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
       onRemoveMotif: (id: string) => void shelfFlow.remove(id),

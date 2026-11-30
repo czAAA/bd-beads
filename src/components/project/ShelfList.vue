@@ -16,7 +16,6 @@ const props = defineProps<{
   /** What a search found, in place of them all. */
   found?: readonly Motif[]
   openWeave?: Weave
-  anywhere?: boolean
 }>()
 const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
 
@@ -51,8 +50,6 @@ const openFirst = computed(() => sections.value.find((section) => section.techni
       <AppNote v-if="section.count >= MOTIFS_PER_TECHNIQUE" class="shelf-list__full" data-testid="shelf-full">{{ fillBlanks(t.projects.sectionFull, { technique: t.techniques[section.technique]! }) }}</AppNote>
       <MotifList
         :motifs="section.motifs"
-        :open-weave="openWeave"
-        :anywhere="anywhere"
         :still="!!found"
         @paste="emit('paste', $event)"
         @remove="emit('remove', $event)"

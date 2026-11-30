@@ -7,7 +7,7 @@ import { addUsedColor, paletteColors, type PaletteCode, type PaletteCodes, type 
 import type { Project } from './project'
 import { normalizeProjectName } from './projectName'
 import type { CopiedBlock } from './selection'
-import { shapingSettings, TECHNIQUES, isTechnique, type Technique, type TechniqueSettings, type Weave } from './weave'
+import { shapingSettings, TECHNIQUES, isTechnique, type Technique, type TechniqueSettings } from './weave'
 
 // The Shelf (spec 1284): the Motifs kept on this device, outside every Project and its Undo. Its sections are read from
 // each Motif's Technique; the list's order is each section's order.
@@ -99,12 +99,6 @@ export function motifBlock(motif: Motif): CopiedBlock {
   for (const { row, column, color } of motif.cells) colors[row]![column] = color
   const first = motif.cells[0]!
   return { rows, columns, colors, anchor: { row: first.row, column: first.column }, onGrid: true }
-}
-
-/** Whether a Motif may be stamped onto a layer of this Weave: the same Technique and grid-shaping settings. */
-export function canLand(motif: Pick<Motif, 'technique' | 'gridSettings'>, weave: Weave): boolean {
-  if (motif.technique !== weave.technique) return false
-  return Object.entries(shapingSettings(weave)).every(([id, value]) => (motif.gridSettings[id] ?? value) === value)
 }
 
 /** The first "Motif N" no Motif has. */

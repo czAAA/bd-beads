@@ -561,7 +561,6 @@ const savedProjects = controlAction('saved-projects')
               @select="emit('openProject', $event)"
               @remove="deleteProject.onRequestDelete"
               :shelf="shelfFlow.shelf.value"
-              anywhere
               @import="onImport"
               @rename="(id, name) => manageProject.onRenameProject(name, id)"
               @paste-motif="emit('openSavedProjects')"

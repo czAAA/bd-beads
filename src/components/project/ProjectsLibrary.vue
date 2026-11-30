@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, toRaw } from 'vue'
+import { computed, ref, toRaw, watch } from 'vue'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useIdlePieces } from '../../composables/canvas/idlePieces'
 import type { Project } from '../../domain/project'
@@ -10,6 +10,7 @@ import type { SealedProject } from '../../domain/sealedProject'
 import { beadOfLayer, heldWeave, layerOf, projectNameOf, firstFrameId, openLayerOf } from '../../domain/layerRecord'
 import { weaveBeadLine } from '../../i18n/weaveBeadLine'
 import type { Motif } from '../../domain/shelf'
+import { SHELF_SECTION_ID } from '../../composables/project/useShelfFlow'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import ProjectImport from '../import/ProjectImport.vue'
@@ -33,10 +34,10 @@ const props = withDefaults(
     deletesAll?: boolean
     /** The Shelf's Motifs (spec 1284). */
     shelf?: readonly Motif[]
-    /** A page with no Canvas (the Homepage): a Motif pressed opens the editor. */
-    anywhere?: boolean
+    /** Opened by the Shelf button (ticket 1293): scrolled to the Shelf. */
+    atShelf?: boolean
   }>(),
-  { sealed: () => [], activeProjectId: undefined, deletesAll: false, shelf: () => [], anywhere: false },
+  { sealed: () => [], activeProjectId: undefined, deletesAll: false, shelf: () => [], atShelf: false },
 )
 
 const emit = defineEmits<{
@@ -49,6 +50,8 @@ const emit = defineEmits<{
   removeMotif: [id: string]
   renameMotif: [id: string, name: string]
   moveMotif: [id: string, to: number]
+  /** The Shelf `atShelf` asked for is in sight: asked once. */
+  shelfShown: []
   exportAll: []
   deleteAll: []
 }>()
@@ -102,7 +105,7 @@ const foundRows = computed(() => rows.value.filter((entry) => !searching.value |
 const foundMotifs = computed(() => (searching.value ? props.shelf.filter((motif) => named(motif.name)) : undefined))
 const nothingFound = computed(() => searching.value && foundRows.value.length === 0 && foundMotifs.value!.length === 0)
 
-/** The open layer's Weave, which says what a Motif can land on. */
+/** The open layer's Weave, whose Technique's section the Shelf opens first. */
 const openWeave = computed(() => {
   const open = props.projects.find((project) => project.id === props.activeProjectId)
   return open && heldWeave(open, openLayerOf(open))
@@ -136,6 +139,19 @@ function sealedDates(project: SealedProject): string {
   return fillBlanks(t.value.projects.sealedDates, { created: date(project.createdAt), saved: date(project.savedAt ?? project.updatedAt) })
 }
 
+const shelfSection = ref<InstanceType<typeof PanelSection>>()
+watch(
+  [() => props.atShelf, shelfSection],
+  ([asked, section]) => {
+    if (!asked || !section) return
+    // A frame later, once the tags above have their pictures and so their height.
+    window.requestAnimationFrame?.(() => {
+      ;(section.$el as HTMLElement).scrollIntoView?.({ block: 'nearest' })
+      emit('shelfShown')
+    })
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -207,12 +223,11 @@ function sealedDates(project: SealedProject): string {
           </li>
         </ul>
       </PanelSection>
-      <PanelSection v-if="!searching || foundMotifs!.length > 0" id="library:shelf" :label="t.projects.shelfSection" :summary="String(shelf.length)" :held-open="searching" data-testid="library-shelf">
+      <PanelSection v-if="!searching || foundMotifs!.length > 0" ref="shelfSection" :id="SHELF_SECTION_ID" :label="t.projects.shelfSection" :summary="String(shelf.length)" :held-open="searching" data-testid="library-shelf">
         <ShelfList
           :motifs="shelf"
           :found="foundMotifs"
           :open-weave="openWeave"
-          :anywhere="anywhere"
           @paste="emit('pasteMotif', $event)"
           @remove="emit('removeMotif', $event)"
           @rename="(id, name) => emit('renameMotif', id, name)"

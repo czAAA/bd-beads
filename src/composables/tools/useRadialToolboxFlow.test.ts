@@ -36,6 +36,7 @@ function setup() {
     onUndo: vi.fn(),
     onRedo: vi.fn(),
     toggleColorPick: vi.fn(),
+    onOpenShelf: vi.fn(),
   }
   return { project, readOnly, can, deps, ring: useRadialToolboxFlow(deps) }
 }

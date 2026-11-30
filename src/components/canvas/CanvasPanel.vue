@@ -90,6 +90,7 @@ const {
   showRulers,
   stroking,
   toggleRulers,
+  onOpenShelf,
   referenceImage,
   pictureBar,
   rowHighlight,
@@ -556,6 +557,7 @@ const drawingStyle = computed(() => {
         @close="onCloseConvertImage"
         @rotate-canvas="onRotateCanvas"
         @toggle-rulers="toggleRulers"
+        @open-shelf="onOpenShelf"
         @toggle-reference-image="referenceImage.toggleShown"
         @pick-reference-image="referenceImage.pick($event, 'strip')"
         @undo="onUndo"
@@ -799,6 +801,7 @@ const drawingStyle = computed(() => {
               @select-tool="radialToolbox.selectTool"
               @pick-recent="radialToolbox.pickRecent"
               @pick-color="radialToolbox.pickColor"
+              @shelf="radialToolbox.openShelf"
               @undo="radialToolbox.undo"
               @redo="radialToolbox.redo"
               @close="radialToolbox.close"

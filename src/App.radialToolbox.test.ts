@@ -93,6 +93,25 @@ describe('the Radial toolbox', () => {
     wrapper.unmount()
   })
 
+  it('the ring and the Canvas strip open the Projects library at the Shelf, its section unfolded (ticket 1293)', async () => {
+    localStorage.setItem('openbeads:panel-sections-closed', JSON.stringify(['library:shelf']))
+    const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
+    await rightClickBead(wrapper, 40)
+    await ring(wrapper).get('[data-testid="radial-shelf"]').trigger('click')
+    await flushPromises()
+    expect(ring(wrapper).isVisible()).toBe(false)
+    expect(wrapper.find('[data-testid="shelf-empty"]').exists()).toBe(true)
+    // Folded and closed again, so the strip's own press has both to do.
+    await wrapper.get('[data-testid="library-shelf"] button').trigger('click')
+    await wrapper.get('[data-testid="strip-menu"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="shelf-empty"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="strip-shelf"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="shelf-empty"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
   it('a right click in the corner of the screen opens the whole ring on the screen, and the pressed bead keeps its outline until the ring closes (ticket 1076)', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     const surface = wrapper.get('[data-testid="project-surface"]')

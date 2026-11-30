@@ -11,7 +11,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 import IconButton from '../ui/IconButton.vue'
 
-// The Radial toolbox (tickets 1063, 1064; ADR 0098; RadialToolbox card): a ring of ten actions round the pointer, each
+// The Radial toolbox (tickets 1063, 1064; ADR 0098; RadialToolbox card): a ring of eleven actions round the pointer, each
 // its existing control's name, icon and event. Drawn in the app shell, outside the canvas's zoom (ADR 0034); an overlay
 // like the others (ADR 0061), its hole outside it.
 const props = defineProps<{
@@ -41,6 +41,8 @@ const emit = defineEmits<{
   /** What the Canvas strip's Undo and Redo do. */
   undo: []
   redo: []
+  /** What the Canvas strip's Shelf button does (ticket 1293). */
+  shelf: []
   /** Escape or a press outside, the hole included, but for the one `movesOn` says. */
   close: []
 }>()
@@ -49,7 +51,7 @@ const { t } = useI18n()
 
 const rootEl = ref<HTMLElement>()
 
-/** The ten items as they are drawn: each with its control's name and icon, whether it is off, and what its name says
+/** The items as they are drawn: each with its control's name and icon, whether it is off, and what its name says
  * after it (a colour's hex). */
 const items = computed(() =>
   RADIAL_PLACES.map((place) => {
@@ -133,6 +135,7 @@ async function onClick(event: MouseEvent) {
   if ('tool' in place) emit('select-tool', place.tool)
   else if ('recent' in place) emit('pick-recent', item.hex!)
   else if (place.id === 'pick-color') emit('pick-color')
+  else if (place.id === 'shelf') emit('shelf')
   else if (place.id === 'undo') emit('undo')
   else emit('redo')
   // Undo and Redo keep the ring open: nothing is left pressed for when it closes later.
