@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { openApp, settle } from '../support/app'
+import { openApp, setZoom, settle } from '../support/app'
 import { fixtureProject } from '../support/projects'
+import { withFrameSheet } from '../../src/domain/frameSheet'
+import { frameIdOf } from '../../src/domain/layerRecord'
+import type { Project } from '../../src/domain/project'
+import { onCanvas } from '../../src/testUtils/onCanvas'
+
+const SECOND = frameIdOf({ id: 'second' })
 
 // Expand the Frame (MarginSheet card, Calmer sheet 3; ticket 1260): the two rails round the rows and the band over a
 // wide Frame, on the owner's desktop and an iPad, a wheel along the rows keeping the Frame expanded and the Tool pill's
@@ -108,6 +114,54 @@ for (const [name, { viewport, shape, side, orientation }] of Object.entries(TABL
     })
   })
 }
+
+// Expanded, the Frame is all there is (ticket 1291): zoomed out far enough for the draft look, whose bitmap reaches past
+// the drawing area, no canvas holds a bead or a line of the Canvas or of another Frame.
+test.describe('zoomed out of an expanded Frame', () => {
+  test.use({ viewport: { width: 1710, height: 907 }, deviceScaleFactor: 2 })
+
+  test('neither the Canvas nor another Frame is drawn, and Back to the Canvas draws them again', async ({ page }) => {
+    const base = fixtureProject({ technique: 'loom', columns: 150, rows: 150 })
+    // A color nothing else wears, on the Canvas beside the Frame and on a second Frame.
+    const marked = (rows: number, columns: number) => Object.fromEntries(Array.from({ length: rows }, (_, row) => [row, Object.fromEntries(Array.from({ length: columns }, (_, column) => [column, '#ff00ff']))]))
+    const two = withFrameSheet(base, onCanvas(base, { row: 1, column: 160, rows: 60, columns: 60, beads: marked(60, 60), technique: 'loom' }), { frame: SECOND })
+    // The Canvas's own in the 20 rows above the Frame.
+    const above = Object.fromEntries(Object.entries(marked(20, 150)).map(([row, beads]) => [Number(row) - 30, beads]))
+    const project = { ...two, layers: [{ ...two.layers[0]!, beads: above }, ...two.layers.slice(1)] } as Project
+    await openApp(page, [project])
+    await setZoom(page, 10)
+    /** The pixels in the marked color, or its blend toward the paper, on every canvas shown. */
+    const markedPixels = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLCanvasElement>('.project-surface__canvas')]
+          .filter((canvas) => canvas.width > 0 && canvas.style.visibility !== 'hidden' && canvas.style.display !== 'none')
+          .reduce((total, canvas) => {
+            const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
+            let found = 0
+            for (let at = 0; at < data.length; at += 4) if (data[at]! - data[at + 1]! > 50 && data[at + 2]! - data[at + 1]! > 70 && data[at]! > 130 && data[at + 3]! > 0) found += 1
+            return total + found
+          }, 0),
+      )
+    await expect.poll(markedPixels).toBeGreaterThan(0)
+    // A Canvas Selection made before expanding takes its bar with it.
+    await page.getByTestId('tool-pill').getByRole('button', { name: 'Select', exact: true }).click()
+    await page.mouse.move(150, 150)
+    await page.mouse.down()
+    await page.mouse.move(260, 220, { steps: 4 })
+    await page.mouse.up()
+    await expect(page.getByTestId('context-bar')).toBeVisible()
+    await page.locator(`[data-frame="${frameIdOf(base.layers[1]!)}"] [data-testid$="expand-frame"]`).first().dispatchEvent('click')
+    await expect(page.getByTestId('margin-rails')).toBeVisible()
+    await expect(page.getByTestId('context-bar')).toHaveCount(0)
+    const zoomOut = page.getByTestId('zoom-out')
+    for (let press = 0; press < 12; press += 1) if (await zoomOut.isEnabled()) await zoomOut.click()
+    await expect.poll(markedPixels).toBe(0)
+    await settle(page)
+    expect(await markedPixels()).toBe(0)
+    await page.keyboard.press('Escape')
+    await expect.poll(markedPixels).toBeGreaterThan(0)
+  })
+})
 
 test('the focus goes with Expand the Frame to Back to the Canvas and back', async ({ page }) => {
   await openApp(page, [fixtureProject({ technique: 'loom' })])

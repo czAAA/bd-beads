@@ -379,6 +379,8 @@ const mirrorBar = computed<MirrorBarState | undefined>(() => {
     const size = frameTooltipOf(shownProject.value ?? project, mirrored as FrameId)
     return { setting, rect, fit: mirrorFit.value, shape: mirrorShape.value, summary: shape ? `${t.value.frame.shapes[shape]} · ${size}` : size }
   }
+  // A Canvas Area is hidden with the Canvas while a Frame is expanded (ticket 1291), its bar too.
+  if (frameExpanded.value) return undefined
   const { bead } = beadOfLayer(project, 'canvas')
   const estimate = bead ? formatSizeMm(estimatedSizeMm(rect, bead, layerWeave(project, 'canvas').technique), { mm: t.value.form.unitMm, cm: t.value.form.unitCm }, locale.value) : ''
   return { setting, rect, fit: mirrorFit.value, summary: fillBlanks(t.value.frame.sizeTooltip, { columns: rect.columns, rows: rect.rows, estimate }) }

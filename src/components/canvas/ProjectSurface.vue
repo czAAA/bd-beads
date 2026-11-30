@@ -263,9 +263,12 @@ interface OtherFrame {
   project: Project
   view: SurfaceView
 }
-/** Every Frame but the primary, each drawn as it is on its own drawing, then laid onto the Frame surface's. */
+/** The Frames the surface draws and takes presses on, in layer order: all of them, or the expanded one alone, which is
+ * then all there is to see (ticket 1291). */
+const shownFrames = computed(() => framesOf(props.project).filter((frame) => !props.expanded || frameIdOf(frame) === primary.value))
+/** Every shown Frame but the primary, each drawn as it is on its own drawing, then laid onto the Frame surface's. */
 const otherFrames = computed<OtherFrame[]>(() =>
-  framesOf(props.project).filter((frame) => frameIdOf(frame) !== primary.value).map((frame) => {
+  shownFrames.value.filter((frame) => frameIdOf(frame) !== primary.value).map((frame) => {
     const ref = frameIdOf(frame)
     const drawing = drawingOf(ref)
     return { ref, drawing, project: projectAt(drawing.rotation), view: viewAt(drawing.rotation, drawing.scroll, tableView.value.drawn, undefined, ref) }
@@ -279,7 +282,7 @@ const frameProject = computed(() => projectAt(frameDrawn.value.rotation))
 /** Every Frame in layer order, each as its own drawing sees it (ticket 1239): all of them are painted into the one shared
  * bitmap over the Canvas. */
 const everyFrame = computed<OtherFrame[]>(() =>
-  framesOf(props.project).map((frame) => {
+  shownFrames.value.map((frame) => {
     const ref = frameIdOf(frame)
     return ref === primary.value ? { ref, drawing: frameDrawn.value, project: frameProject.value, view: frameSurface.value } : otherFrames.value.find((other) => other.ref === ref)!
   }),
@@ -381,9 +384,7 @@ function coveredOf({ ref, project, view }: OtherFrame): Region {
 /** The Frames as the shared surface lays them (tickets 1219, 1239): each drawing's points carried onto the Canvas's. */
 function laidFrames(): LaidFrame[] {
   if (everyFrame.value.length === 0) return NO_OTHERS
-  // The expanded Frame is drawn last, its paper over every other Frame (ticket 1260).
-  const frames = props.expanded ? [...everyFrame.value].sort((a, b) => Number(a.ref === primary.value) - Number(b.ref === primary.value)) : everyFrame.value
-  return frames.map((each) => {
+  return everyFrame.value.map((each) => {
     const { ref, drawing, project, view } = each
     return {
       ref,
@@ -461,7 +462,8 @@ watch(
   [surface, () => props.selection, size],
   () => {
     const selected = props.selection
-    if (!selected || size.value.width === 0) {
+    // Nothing hidden by an expanded Frame has a bar (ticket 1291).
+    if (!selected || size.value.width === 0 || (props.expanded && selectionLayer(selected) !== primary.value)) {
       emit('selection-anchor', undefined)
       return
     }
@@ -500,7 +502,7 @@ watch(
     // The whole-Frame Area is the Frame the Mirror names (ticket 1220), as its own surface draws it.
     const look = place?.layer === 'frame' ? frameLooks.value.find((each) => each.ref === placeFrame(props.project, place)) : undefined
     const frame = look && frameById(props.project, look.ref)
-    if (!place || size.value.width === 0 || (place.layer === 'frame' && !frame)) {
+    if (!place || size.value.width === 0 || (props.expanded && place.layer === 'canvas') || (place.layer === 'frame' && !frame)) {
       emit('mirror-anchor', undefined)
       return
     }
@@ -701,7 +703,7 @@ onBeforeUnmount(() => {
   >
     <!-- The one shared surface (spec 1234, ticket 1239): the Canvas and then each Frame with its opaque sheet are painted into
          one bitmap in layer order, and the Table turn is one rotate of the whole stack. -->
-    <div class="project-surface__drawing" :style="[drawingStyle, emptyCanvasStyle]" data-testid="project-surface-canvas-layer">
+    <div class="project-surface__drawing" :style="[drawingStyle, expandedPaper ? { background: theme.margin.fill } : emptyCanvasStyle]" data-testid="project-surface-canvas-layer">
       <!-- What a long pan uncovers, in the draft look, till the beads are drawn sharp (ticket 0732). -->
       <canvas ref="standInEl" class="project-surface__canvas" style="visibility: hidden" data-testid="project-surface-stand-in" aria-hidden="true" />
       <canvas ref="baseEl" class="project-surface__canvas" data-testid="project-surface-cells" />

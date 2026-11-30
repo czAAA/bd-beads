@@ -60,6 +60,8 @@ The Homepage's What's inside demo Frame shows the same strip, Back a row include
 
 How the expanded sheet is laid out, what a move by hand does and what the press fits are ticket 1260's (As built, at the end), which wins over the bullets below where they differ.
 
+**The expanded Frame is all there is** (ticket 1291): while expanded, nothing of the Canvas (its beads, Position marks, Selection, Mirror Area) or of another Frame is drawn, at any zoom or in any gesture; the rest of the drawing area is bare paper. A Selection off the Frame is let go, and a Canvas Mirror Area's bar is not shown.
+
 Signed off 2026-11-20 (design canvas "Expand Frame to the screen", icon A, link on ticket 1168). For weaving from the screen: the Frame as large as the screen allows. Changed by ticket 1176: it only enlarges the Frame, the Tool pill and drawing staying as they are, and the Progress bar steps aside, the sheet's Row progress strip standing in for it.
 
 - **The Progress bar steps aside** (ticket 1176): nothing of it is drawn but the room a home indicator's safe-area inset keeps; the sheet's Row progress strip is the one on screen, its Row done filled (ProgressBar card).

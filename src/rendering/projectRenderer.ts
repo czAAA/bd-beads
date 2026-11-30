@@ -124,6 +124,8 @@ export interface RenderInput {
   /** The expanded Frame's paper (MarginSheet card, Expand the Frame; tickets 1169, 1260): its box in grid px, drawn at
    * scale 1 with no inner border in place of the 4-position sheet. The keep-out margin is unchanged. */
   expandedPaper?: ExpandedPaper
+  /** A Frame is expanded (ticket 1291): the Canvas's surface is bare paper, nothing of the Canvas drawn on it. */
+  canvasHidden?: boolean
   // How one bead is drawn. Defaults to today's look; a richer one is handed in here, and never has to know about rows,
   // zoom, rotation or what is on screen.
   drawBead?: BeadDrawer
@@ -846,10 +848,15 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
     context.clip()
   }
   context.clearRect(cleared.x, cleared.y, cleared.width, cleared.height)
+  const hidden = !!input.canvasHidden && !isFrameLayer(layer)
   // The Frame's own surface is clear round its sheet: the Canvas's shows through (ticket 1187).
   if (!space.open || (opaque && !isFrameLayer(layer))) {
-    context.fillStyle = space.open ? theme.canvas : frameTheme.background
+    context.fillStyle = hidden ? theme.margin.fill : space.open ? theme.canvas : frameTheme.background
     context.fillRect(cleared.x, cleared.y, cleared.width, cleared.height)
+  }
+  if (hidden) {
+    if (clipped) context.restore()
+    return
   }
 
   setGridTransform(context, extent, region, zoom, rotation, pixelRatio)

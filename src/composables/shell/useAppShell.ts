@@ -526,6 +526,11 @@ function wireAppShell(services: Services, options: ShellOptions) {
     if (activeTool.value === 'piece') finishFraming()
   })
 
+  // An expanded Frame is all there is (ticket 1291): a Selection off it is let go, so nothing unseen is acted on.
+  watch([expandedFrame, selection], () => {
+    if (expandedFrame.value && selection.value && selectionLayer(selection.value) !== expandedFrame.value) clearSelectionAndHover()
+  })
+
   // Mirror mode runs under Select: whatever takes the tool elsewhere (a colour picked into Paint too) ends it.
   watch(activeTool, (tool) => {
     if (tool !== 'select') mirror.marking.value = false

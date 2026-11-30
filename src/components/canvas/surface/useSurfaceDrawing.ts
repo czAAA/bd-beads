@@ -246,6 +246,9 @@ export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size
   /** What of a Frame a draw redraws: all of it, or `within`, a rectangle of the surface in its device px. */
   type Redraw = 'all' | Region
 
+  /** Whether a Frame is expanded: the Canvas under it is then not drawn (ticket 1291). */
+  const canvasHidden = () => !!others?.value.some((frame) => frame.paper)
+
   /** Draws the Frames over the Canvas in layer order (tickets 1219, 1239), each alone on its own placement: all of them,
    * or the part `redraw` names of each. Each clears only round its own sheet, so the rest stay as drawn. */
   function drawFrames(context: CanvasRenderingContext2D, drawing: RenderInput, box: Region, draft: boolean, redraw?: (frame: LaidFrame) => Redraw | undefined): void {
@@ -309,7 +312,7 @@ export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size
           ? changedBands(before.project, project)
           : undefined
         : undefined
-    const drawing = { project, space: space.value, region, zoom: props.zoom, pixelRatio, theme: theme.value, frameTheme: frameTheme.value, showFinished: showFinished.value, rowMarks: marksShown.value, canvasLetters, draftWhenSmall: true, opaque: true, reference: reference.value, layer: 'canvas' as const, covered: (others?.value ?? []).map((frame) => frame.covered) }
+    const drawing = { project, space: space.value, region, zoom: props.zoom, pixelRatio, theme: theme.value, frameTheme: frameTheme.value, showFinished: showFinished.value, rowMarks: marksShown.value, canvasLetters, draftWhenSmall: true, opaque: true, reference: reference.value, layer: 'canvas' as const, canvasHidden: canvasHidden(), covered: (others?.value ?? []).map((frame) => frame.covered) }
     const draft = drawsDraft(props.zoom * pixelRatio)
 
     if (bands === undefined) {
@@ -369,7 +372,7 @@ export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size
     placeCanvas(canvas, box)
     const region = { x: props.scroll.x + box.x, y: props.scroll.y + box.y, width: box.width, height: box.height }
     sizeCanvas(canvas, region.width, region.height, pixelRatio)
-    const drawing = { project: props.project, space: space.value, region, zoom: props.zoom, pixelRatio, theme: theme.value, frameTheme: frameTheme.value, showFinished: showFinished.value, rowMarks: marksShown.value, draftWhenSmall: true, positionMarks: !!reference.value, reference: reference.value, layer: 'canvas' as const }
+    const drawing = { project: props.project, space: space.value, region, zoom: props.zoom, pixelRatio, theme: theme.value, frameTheme: frameTheme.value, showFinished: showFinished.value, rowMarks: marksShown.value, draftWhenSmall: true, positionMarks: !!reference.value, reference: reference.value, layer: 'canvas' as const, canvasHidden: canvasHidden() }
     renderProject(context, drawing)
     drawFrames(context, drawing, box, true)
     canvas.style.transform = ''

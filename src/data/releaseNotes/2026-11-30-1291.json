@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-30",
+  "kind": "fixed",
+  "line": {
+    "en": "An expanded Frame no longer shows the Canvas or other Frames around it, at any zoom",
+    "ru": "Вокруг развёрнутой рамки больше не видны холст и другие рамки ни при каком масштабе",
+    "uk": "Навколо розгорнутої рамки більше не видно полотно та інші рамки за жодного масштабу",
+    "be": "Вакол разгорнутай рамкі больш не відаць палатно і іншыя рамкі пры любым маштабе",
+    "zh": "展开外框后，任何缩放比例下周围都不再显示画布或其他外框",
+    "es": "Un marco expandido ya no muestra el lienzo ni otros marcos a su alrededor, con ningún zoom",
+    "pl": "Wokół rozwiniętej ramki nie widać już płótna ani innych ramek przy żadnym powiększeniu"
+  }
+}
