@@ -227,7 +227,11 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
         areaSheet: { surface: surface.value, outset: AREA_SHEET_OUTSET },
         layer: toValue(layer),
       }
-      renderOverlay(context, drawing)
+      // An expanded Frame is all there is (ticket 1291): nothing of the Canvas's own is drawn over its paper.
+      if (others?.value.some((frame) => frame.paper)) {
+        context.setTransform(1, 0, 0, 1, 0, 0)
+        context.clearRect(0, 0, canvas.width, canvas.height)
+      } else renderOverlay(context, drawing)
       for (const frame of others?.value ?? []) {
         const laid = {
           ...drawing,
