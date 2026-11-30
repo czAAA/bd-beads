@@ -352,36 +352,23 @@ describe('renderProject', () => {
   })
 
   describe('finished rows', () => {
-    const progress = (direction: 'rows' | 'columns') => ({
-      direction,
-      currentRow: 1,
-      currentColumn: 2,
-    })
 
-    it('fades the beads in rows before the current one, when rows run along the grid\'s rows', () => {
-      const project = projectOf('loom', 3, 3, { ownProgress: progress('rows') })
+    it('fades the beads in rows before the current one, from the first on loom', () => {
+      const project = projectOf('loom', 3, 3, { rowProgress: 1 })
 
       const dimmed = beadsDrawn(project, whole(project), 1, false, true).map(({ dimmed }) => dimmed)
 
       expect(dimmed).toEqual([true, true, true, false, false, false, false, false, false])
     })
 
-    it('fades the beads in columns before the current one, when rows run down the grid\'s columns', () => {
-      const project = projectOf('loom', 3, 3, { ownProgress: progress('columns') })
-
-      const dimmed = beadsDrawn(project, whole(project), 1, false, true).map(({ dimmed }) => dimmed)
-
-      expect(dimmed).toEqual([true, true, false, true, true, false, true, true, false])
-    })
-
     it('fades nothing while the pointer is still on the first row, the row being woven', () => {
-      const project = projectOf('loom', 3, 3, { ownProgress: { ...progress('rows'), currentRow: 0, currentColumn: 0 } })
+      const project = projectOf('loom', 3, 3, { rowProgress: 0 })
 
       expect(beadsDrawn(project, whole(project), 1, false, true).some(({ dimmed }) => dimmed)).toBe(false)
     })
 
     it('draws finished rows at their normal color while they are shown (hover or a tap, ticket 352)', () => {
-      const project = projectOf('loom', 3, 3, { ownProgress: progress('rows') })
+      const project = projectOf('loom', 3, 3, { rowProgress: 1 })
       const { context } = recordingContext()
       const beads: BeadShape[] = []
 
@@ -389,7 +376,6 @@ describe('renderProject', () => {
 
       expect(beads.some(({ dimmed }) => dimmed)).toBe(false)
     })
-
 
     /** Every cell of a Frame at the origin holds a red bead. */
     const filled = (project: Project): Project => {
@@ -401,27 +387,26 @@ describe('renderProject', () => {
       return withLayers(project, { frame: { ...frame, beads } })
     }
 
-    it('draws the current row in its own color, not brighter, shown or dimmed, in either direction', () => {
-      const colors = (direction: 'rows' | 'columns', showFinished: boolean) => {
-        const project = filled(projectOf('loom', 3, 3, { ownProgress: progress(direction) }))
+    it('draws the current row in its own color, not brighter, shown or dimmed', () => {
+      const colors = (showFinished: boolean) => {
+        const project = filled(projectOf('loom', 3, 3, { rowProgress: 1 }))
         return beadsDrawn(project, whole(project), 1, showFinished, true).map(({ color }) => color)
       }
       const red = '#e63746'
       for (const showFinished of [false, true]) {
         // The finished, todo and current beads all keep their own color.
-        expect(new Set(colors('rows', showFinished))).toEqual(new Set([red]))
-        expect(new Set(colors('columns', showFinished))).toEqual(new Set([red]))
+        expect(new Set(colors(showFinished))).toEqual(new Set([red]))
       }
     })
 
     it('leaves an empty cell of the current row as it is: no color change where there is no bead (ticket 411)', () => {
-      const project = projectOf('loom', 3, 3, { ownProgress: progress('rows') })
+      const project = projectOf('loom', 3, 3, { rowProgress: 1 })
 
       expect(beadsDrawn(project, whole(project), 1, false, true).every(({ color }) => color === null)).toBe(true)
     })
 
     it('fades nothing while the renderer is told to draw no row marks (an export)', () => {
-      const project = projectOf('loom', 3, 3, { ownProgress: progress('rows') })
+      const project = projectOf('loom', 3, 3, { rowProgress: 1 })
 
       expect(beadsDrawn(project, whole(project)).some(({ dimmed }) => dimmed)).toBe(false)
     })
@@ -1008,7 +993,7 @@ describe('the draft look zoomed out (ticket 0676)', () => {
 
   it('keeps the Canvas whole under the Frame and its margin, which its opaque sheet covers, and draws the Frame\'s empty beads and finished rows as their look does', () => {
     const images = withDraftCanvas()
-    const project = withLayers(framedPiece('loom'), { ownProgress: { direction: 'rows', currentRow: 1, currentColumn: 0 } })
+    const project = withLayers(framedPiece('loom'), { rowProgress: 1 })
     const { context } = recordingContext()
 
     renderInSpace(context, { project, space: spaceOf(project, true, frameIdIn(project)), region: SCREEN, zoom: 0.2, rowMarks: true, draftWhenSmall: true })

@@ -3,7 +3,7 @@ import type { FrameRef } from '../domain/grid'
 import type { Weave } from '../domain/weave'
 import { frameById } from '../domain/layerRecord'
 import { frameWeave } from '../domain/layerWeave'
-import { currentPass, rowProgressOf } from '../domain/rowProgress'
+import { rowProgressOf } from '../domain/rowProgress'
 import { boxLoop, cutCorners, grownLoop, outlineOf, type Loop } from './areaOutline'
 import { type DrawingContext, type ProjectTheme } from './beadLook'
 import { drawsDraft } from './draftRenderer'
@@ -97,7 +97,7 @@ type TurnedCell = PassCell & { turned: Turn }
 const doneAreas = new Map<FrameRef, { key: string; area: DoneArea }>()
 
 function doneAreaOf(project: DrawnProject, space: Space, ref: FrameRef): DoneArea | undefined {
-  const done = currentPass(rowProgressOf(project, ref))
+  const done = rowProgressOf(project, ref)
   if (done <= 0) return undefined
   const { beads: _beads, centre: _centre, ...sheet } = frameById(project, ref) ?? {}
   const key = JSON.stringify([sheet, frameWeave(project, ref), rowProgressOf(project, ref), space.origin, space.rows, space.columns, space.hasFrame])

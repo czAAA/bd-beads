@@ -28,7 +28,7 @@ function turned(technique: Technique, canvasTurns: number, frameTurns: number): 
   project = withFrame(project, { row: 0, column: 0, rows: 10, columns: 10 }, FRAME_ID)
   project = onLayer(project, FRAME_ID, ({ beads }) => withColors(beads, RUN))
   for (let turn = 0; turn < canvasTurns; turn++) project = rotateCanvas(project)
-  while (frameById(project, FRAME_ID)!.angle / 90 !== frameTurns) project = rotateFrame(project, 'keep', FRAME_ID)!
+  while (frameById(project, FRAME_ID)!.angle / 90 !== frameTurns) project = rotateFrame(project, FRAME_ID)!
   return project
 }
 
@@ -84,7 +84,6 @@ describe.each(TECHNIQUES)('a Paste keeps the direction seen, in %s (ticket 1272)
       expect(frameById(pasteOnLayer(cleared, block, at), FRAME_ID)!.beads).toEqual(frameById(project, FRAME_ID)!.beads)
     })
   })
-
 
   it('turns a Custom frame\'s copy, upright on screen, onto a turned Canvas without turning it twice', () => {
     const project = turned(technique, 1, 0)

@@ -3,7 +3,7 @@ import { frameIdIn } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { createProject } from './createProject'
 import { deleteAll } from './drawing'
-import { moveToRow, rowProgressOf, seenWayOf, toggleRowDirection, turnRowDirectionTo } from './rowProgress'
+import { moveToRow, rowProgressOf, seenWayOf } from './rowProgress'
 import { BEAD_CATALOG } from './beads'
 import type { Technique } from './weave'
 import { paintAt } from '../testUtils/layers'
@@ -12,7 +12,7 @@ import { frameGrid } from '../testUtils/frameGrid'
 import { canvasOf, frameOf, orientationOf } from './layerRecord'
 import { rotateFrame, turnCanvasTo, turnTableTo } from './rotate'
 import { frameQuarterTurnOf, tableTurnOf } from './table'
-import { frameSheetOf, withLayers, pointersOf } from '../testUtils/layerFields'
+import { frameSheetOf, withLayers } from '../testUtils/layerFields'
 
 const cubeBead = BEAD_CATALOG.find((bead) => bead.id === 'toho/cube/1.5mm')!
 
@@ -59,7 +59,7 @@ describe('paintCells', () => {
 })
 
 describe('deleteAll', () => {
-  /** 10 columns x 20 rows, painted, rotated, with the overlay on, rows 0-2 finished and direction turned to columns. */
+  /** 10 columns x 20 rows, painted, rotated, with rows 0-2 finished. */
   function paintedAndWoven() {
     const painted = paintAt(
       createProject({ technique: 'loom', beadId: cubeBead.id, size: { width: 15, height: 30, unit: 'mm' } }),
@@ -67,8 +67,7 @@ describe('deleteAll', () => {
       '#e63746',
     )
     const rotated = turnedClockwise(painted)
-    const turned = toggleRowDirection(rotated, frameIdIn(rotated))
-    return moveToRow(turned, 3, frameIdIn(turned))
+    return moveToRow(rotated, 3, frameIdIn(rotated))
   }
 
   it('empties every cell', () => {
@@ -77,21 +76,19 @@ describe('deleteAll', () => {
     expect(frameGrid(cleared).every((row) => row.every((cell) => cell.color === null))).toBe(true)
   })
 
-  it('puts both direction pointers back at the first row, Row progress staying on with the Frame', () => {
+  it('puts the count back at the first row, Row progress staying on with the Frame', () => {
     const cleared = deleteAll(paintedAndWoven())
 
-    // Top to bottom as the Frame lies, on the Canvas turned a quarter, kept as seen (spec 1182).
-    expect(seenWayOf(cleared, frameIdIn(cleared))).toBe('down')
-    expect(rowProgressOf(cleared, frameIdIn(cleared))).toEqual({ way: 'down' })
+    expect(rowProgressOf(cleared, frameIdIn(cleared))).toBe(0)
   })
 
   it.each([['loom', 'down'], ['peyote', 'right'], ['brick', 'up']] as const)('puts a %s Frame back at the first row, its rows running %s as seen as a new Project\'s do', (technique, way) => {
     const made = createProject({ technique, beadId: cubeBead.id, size: { width: 15, height: 30, unit: 'mm' } })
-    const woven = moveToRow(turnRowDirectionTo(made, 'left', frameIdIn(made)), 3, frameIdIn(made))
+    const woven = moveToRow(made, 3, frameIdIn(made))
     const cleared = deleteAll(woven)
 
     expect(seenWayOf(cleared, frameIdIn(cleared))).toBe(way)
-    expect(pointersOf(rowProgressOf(cleared, frameIdIn(cleared)))).toEqual({})
+    expect(rowProgressOf(cleared, frameIdIn(cleared))).toBe(0)
   })
 
   it('keeps name, size, Technique and Bead exactly as they were', () => {
@@ -108,7 +105,7 @@ describe('deleteAll', () => {
 
   it('puts the Canvas turn back where a new Project starts it and the Table upright, every Frame as it was (spec 1234)', () => {
     const made = createProject({ technique: 'peyote', beadId: cubeBead.id, size: { width: 6, height: 8, unit: 'beads' } })
-    const leaning = turnTableTo(turnCanvasTo(rotateFrame(paintAt(made, [{ row: 1, column: 1 }], '#e63746'), undefined, frameIdIn(made))!, 180, { x: 2, y: 1 }), 217.5)
+    const leaning = turnTableTo(turnCanvasTo(rotateFrame(paintAt(made, [{ row: 1, column: 1 }], '#e63746'), frameIdIn(made))!, 180, { x: 2, y: 1 }), 217.5)
     expect(tableTurnOf(leaning)).toBe(37.5)
 
     const cleared = deleteAll(leaning)
@@ -118,7 +115,7 @@ describe('deleteAll', () => {
     expect(frameOf(cleared)).toMatchObject({ rows: 8, columns: 6 })
     expect(frameOf(cleared)!.centre).toEqual(frameOf(leaning)!.centre)
     expect(frameQuarterTurnOf(cleared, frameIdIn(cleared))).toBe(frameQuarterTurnOf(leaning, frameIdIn(leaning)))
-    expect(rowProgressOf(cleared, frameIdIn(cleared))).toEqual({ way: 'right' })
+    expect(rowProgressOf(cleared, frameIdIn(cleared))).toBe(0)
     expect(deleteAll(cleared)).toBe(cleared)
   })
 

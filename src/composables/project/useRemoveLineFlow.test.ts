@@ -1,3 +1,4 @@
+import { withLayers } from '../../testUtils/layerFields'
 import { frameIdIn } from '../../testUtils/frameId'
 import { firstOf, SECOND, twoFrames } from '../../testUtils/twoFrames'
 import { frameById } from '../../domain/layerRecord'
@@ -11,7 +12,7 @@ import { useDialogs } from '../shell/useDialogs'
 import { en } from '../../i18n/en'
 import { useRemoveLineFlow } from './useRemoveLineFlow'
 import { frameOf } from '../../domain/layerRecord'
-import { frameSheetOf, withLayers } from '../../testUtils/layerFields'
+import { frameSheetOf } from '../../testUtils/layerFields'
 
 const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 3, unit: 'beads' } })
 const secondRow: Selection = { top: 1, left: 0, rows: 1, columns: 4 }
@@ -38,7 +39,7 @@ describe('useRemoveLineFlow', () => {
     onRemoveSelectedLine()
     expect(dialogs.open.value).toBeUndefined()
     expect(frameOf(harness.project)).toMatchObject({ rows: 2 })
-    expect((rowProgressOf(harness.project, frameIdIn(harness.project)).down ?? 0)).toBe(1)
+    expect((rowProgressOf(harness.project, frameIdIn(harness.project)))).toBe(1)
   })
 
   it('asks before a finished row, then takes it and moves the pointer back, one Undo bringing both back (ticket 0647)', () => {
@@ -46,13 +47,13 @@ describe('useRemoveLineFlow', () => {
     const { harness, dialogs, onRemoveSelectedLine, confirmRemoveLine } = setup({ project: woven, selection: secondRow })
     onRemoveSelectedLine()
     expect(dialogs.open.value).toBe('remove-line')
-    expect(dialogs.question('remove-line').value).toEqual({ kind: 'finished-row', row: 2, backTo: 2, shifts: false, direction: 'rows' })
+    expect(dialogs.question('remove-line').value).toEqual({ kind: 'finished-row', row: 2, backTo: 2, shifts: false })
     expect(harness.replaceProject).not.toHaveBeenCalled()
 
     confirmRemoveLine()
     expect(dialogs.open.value).toBeUndefined()
     expect(frameOf(harness.project)).toMatchObject({ rows: 2 })
-    expect((rowProgressOf(harness.project, frameIdIn(harness.project)).down ?? 0)).toBe(1)
+    expect((rowProgressOf(harness.project, frameIdIn(harness.project)))).toBe(1)
 
     harness.history.onUndo()
     expect(frameSheetOf(harness.project)).toEqual(frameSheetOf(woven))
@@ -64,11 +65,11 @@ describe('useRemoveLineFlow', () => {
     onRemoveSelectedLine()
     expect(removeLinePrompt.value).toEqual({ title: 'Remove row?', message: 'Row 2 is marked done. Removing it moves Row progress back to row 2.' })
 
-    const peyote: Project = withLayers(base, { technique: 'peyote', frame: { ...frameOf(base)!, technique: 'peyote' }, ownProgress: { direction: 'columns', currentRow: 0, currentColumn: 3 } })
-    const firstColumn: Selection = { top: 0, left: 1, rows: 3, columns: 1 }
-    const columns = setup({ project: peyote, selection: firstColumn })
-    columns.onRemoveSelectedLine()
-    expect(columns.removeLinePrompt.value).toEqual({ title: 'Remove column?', message: 'Column 2 is marked done. Removing it moves Row progress back to column 2. The columns after it shift.' })
+    // Brick stitch's rows alternate, so the question says the rows after it shift; it is woven from its last row.
+    const brick = withLayers(base, { technique: 'brick', frame: { ...frameOf(base)!, technique: 'brick' } })
+    const shifting = setup({ project: moveToRow(brick, 2, frameIdIn(brick)), selection: secondRow })
+    shifting.onRemoveSelectedLine()
+    expect(shifting.removeLinePrompt.value).toEqual({ title: 'Remove row?', message: 'Row 2 is marked done. Removing it moves Row progress back to row 2. The rows after it shift.' })
 
     const across = setup({ project: moveToRow(base, 2, frameIdIn(base)), selection: { top: 0, left: 1, rows: 3, columns: 1 } })
     across.onRemoveSelectedLine()

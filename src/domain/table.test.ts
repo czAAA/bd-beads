@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createProject } from './createProject'
 import { canvasOf, frameOf } from './layerRecord'
 import { rotateFrame, turnCanvasTo, turnTableTo } from './rotate'
-import { moveToRow, rowProgressOf, seenWayOf, turnRowDirectionTo } from './rowProgress'
+import { moveToRow, rowProgressOf, seenWayOf } from './rowProgress'
 import { canvasAngleOf, frameAngleOf, frameQuarterTurnOf, tableTurnOf } from './table'
 import { withCanvasTurned } from './framePlacement'
 import { bareProject } from '../testUtils/layerFields'
@@ -24,26 +24,26 @@ describe('the layers\' places on the Table (spec 1234, ticket 1237)', () => {
   })
 
   it('gives the Frame its own angle in degrees, Rotate Frame turning it a quarter on the Table', () => {
-    const turned = rotateFrame(made('loom'), undefined, frameIdIn(made('loom')))!
+    const turned = rotateFrame(made('loom'), frameIdIn(made('loom')))!
     expect(frameAngleOf(turned, frameIdIn(turned))).toBe(90)
     expect(frameQuarterTurnOf(turned, frameIdIn(turned))).toBe(90)
-    expect(frameQuarterTurnOf(rotateFrame(turned, undefined, frameIdIn(turned))!, frameIdIn(turned))).toBe(180)
+    expect(frameQuarterTurnOf(rotateFrame(turned, frameIdIn(turned))!, frameIdIn(turned))).toBe(180)
   })
 
-  it('turns the Canvas alone (ticket 1188): the Frame keeps its angle, its centre and its way as seen', () => {
-    const frameTurned = rotateFrame(made('loom'), undefined, frameIdIn(made('loom')))!
-    const woven = moveToRow(turnRowDirectionTo(frameTurned, 'right', frameIdIn(frameTurned)), 2, frameIdIn(frameTurned))
+  it('turns the Canvas alone (ticket 1188): the Frame keeps its angle, its centre and the way its rows run as seen', () => {
+    const frameTurned = rotateFrame(made('loom'), frameIdIn(made('loom')))!
+    const woven = moveToRow(frameTurned, 2, frameIdIn(frameTurned))
     const turned = turnCanvasTo(woven, 90)
     expect(canvasOf(turned).orientation).toBe(90)
     expect(frameAngleOf(turned, frameIdIn(turned))).toBe(90)
     expect(frameOf(turned)!.centre).toEqual(frameOf(woven)!.centre)
     expect(rowProgressOf(turned, frameIdIn(turned))).toEqual(rowProgressOf(woven, frameIdIn(woven)))
-    expect(seenWayOf(turned, frameIdIn(turned))).toBe('right')
+    expect(seenWayOf(turned, frameIdIn(turned))).toBe('left')
     expect(withCanvasTurned(woven, 0)).toBe(woven)
   })
 
   it('turns the Table, every layer together: no layer\'s place or turn on it changes, the angles on screen all move', () => {
-    const framed = rotateFrame(made('loom'), undefined, frameIdIn(made('loom')))!
+    const framed = rotateFrame(made('loom'), frameIdIn(made('loom')))!
     const twisted = turnTableTo(framed, 37.5)
     expect(tableTurnOf(twisted)).toBe(37.5)
     expect(canvasOf(twisted).orientation).toBe(0)

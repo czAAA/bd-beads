@@ -157,7 +157,7 @@ for (const zoom of [60, 80, 100]) {
     test(`the current column's mark stands under no tool of the margin sheet, at ${zoom}% on column ${column + 1}`, async ({ browser }) => {
       const context = await browser.newContext({ colorScheme: 'light', viewport: { width: 1400, height: 900 }, reducedMotion: 'reduce' })
       const page = await context.newPage()
-      await openApp(page, [fixtureProject({ technique: 'loom', columns: 40, rowProgress: { direction: 'columns', currentColumn: column } })])
+      await openApp(page, [fixtureProject({ technique: 'loom', columns: 10, rows: 40, frameTurn: 90, rowProgress: column })])
       await expect(page.getByTestId('project-surface-cells')).toHaveCount(1)
       await setZoom(page, zoom)
       await expect(page.getByTestId('margin-band')).toHaveCount(1)

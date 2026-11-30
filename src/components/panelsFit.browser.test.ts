@@ -145,7 +145,7 @@ const CASES: FitCase[] = [
   ['FramePopover (no name)', ...popoverOf(framed)],
   ['FramePopover (size refused)', ...popoverOf(painted), refuseSizes],
   ['FramePopover (rows done)', ...popoverOf(moveToRow(painted, 1, frameIdIn(painted))), unfoldAll],
-  ['FramePopover (turned)', ...popoverOf(rotateFrame(painted, undefined, frameIdIn(painted))!), unfoldAll],
+  ['FramePopover (turned)', ...popoverOf(rotateFrame(painted, frameIdIn(painted))!), unfoldAll],
   ['FramePopover (Fringe earring)', ...popoverOf(earring), unfoldAll],
   ['ProjectPanel (two Frames)', ProjectPanel, { project: twoFramed, saveFailed: false, unsaved: false }, unfoldFrames],
   ['ExportPanel', inPanel(ExportPanel, { project: painted }, smallPanel), {}],

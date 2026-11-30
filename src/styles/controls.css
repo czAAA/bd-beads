@@ -16,7 +16,7 @@
      bars take their height from their content; these derived values are the same rule for the one bar with no
      content of its own (the Homepage's empty footer), so the canvas box never changes height between pages. The
      strip's tallest item is the Menu button (a coarse pointer grows its icon buttons to the touch target); the
-     footer's is a box icon button (Turn row direction, Reset progress) or Fit to drawing, 34px; its back and forward
+     footer's is a box icon button (Reset progress) or Fit to drawing, 34px; its back and forward
      pair are 32px `sm` buttons (ticket 0788; touch targets overhang the bar). */
   --bar-pad: 1px;
   --strip-item-height: var(--control-height);

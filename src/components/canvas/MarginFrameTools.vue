@@ -5,9 +5,7 @@ import type { FrameEdge } from '../../domain/frame'
 import type { FrameSettings } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import type { Project } from '../../domain/project'
-import type { SeenWay } from '../../domain/rowProgress'
 import type { Technique } from '../../domain/weave'
-import { rotateFrameQuestion } from '../../domain/wovenLines'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { useI18n } from '../../i18n/useI18n'
 import MenuButton from '../ui/MenuButton.vue'
@@ -45,7 +43,6 @@ const emit = defineEmits<{
   'set-setting': [id: string, value: number]
   'replace-bead': [beadId: string]
   'move-row': [delta: number]
-  'set-row-direction': [way: SeenWay]
   'toggle-row-highlight': []
 }>()
 
@@ -69,10 +66,10 @@ onMounted(async () => {
   menu.value?.hold(place)
 })
 
-/** A tile closes the popover, then does as the band's button does; Rotate Frame keeps it open where it is, unless the
- * turn asks about rows done first (ticket 1257). */
+/** A tile closes the popover, then does as the band's button does; Rotate Frame keeps it open where it is (ticket
+ * 1257). */
 function onTool(item: FrameToolItem) {
-  if (item.id === 'rotate' && !rotateFrameQuestion(props.project, props.frame)) emit('held', menu.value?.hold())
+  if (item.id === 'rotate') emit('held', menu.value?.hold())
   else menu.value?.close()
   item.run()
 }
@@ -125,7 +122,6 @@ async function onReplaceBead(beadId: string) {
       @set-setting="(id, value) => emit('set-setting', id, value)"
       @replace-bead="onReplaceBead"
       @move-row="emit('move-row', $event)"
-      @set-row-direction="emit('set-row-direction', $event)"
       @toggle-row-highlight="emit('toggle-row-highlight')"
     />
   </MenuButton>

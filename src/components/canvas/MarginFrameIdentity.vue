@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useFittingForm } from '../../composables/canvas/useFittingForm'
 import { useFrameSettings } from '../../composables/canvas/useFrameSettings'
 import { useTitleBlockFold } from '../../composables/canvas/useTitleBlockFold'
-import { controlAction, controlDeps } from '../../composables/shell/controlRegistry'
+import { controlAction } from '../../composables/shell/controlRegistry'
 import { fillBlanks } from '../../domain/fillBlanks'
 import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
@@ -48,8 +48,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const fold = useTitleBlockFold()
-const deps = computed(() => controlDeps({ activeProject: () => props.project, frame: () => props.frame }))
-const techniqueAction = controlAction('change-technique')
 const foldAction = controlAction('fold-title-block')
 const showAction = controlAction('show-title-block')
 
@@ -57,12 +55,10 @@ const name = computed(() => frameById(props.project, props.frame)?.name)
 const nameLine = computed(() => frameNameLine(t.value, name.value))
 const unfoldName = computed(() => fillBlanks(t.value.frame.margin.showTitleBlockOf, { name: name.value || t.value.frame.nameEmpty }))
 
-/** The Frame's Technique and settings; once a pass is done a Technique change asks first (ticket 1184), and only a Custom
- * frame's is locked, with its reason. */
+/** The Frame's Technique and settings; once a pass is done a Technique change asks first (ticket 1292). */
 const { weave, settings } = useFrameSettings(() => props.project, () => props.frame)
 const technique = computed(() => weave.value.technique)
 const options = computed(() => TECHNIQUES.map((value) => ({ value, label: techniqueName(t.value, value) })))
-const techniqueLocked = computed(() => !techniqueAction.enabled?.(deps.value))
 
 /** The maker's name, the Project's Name on exports: "by {maker}" round it as the language orders it. */
 const makerLine = computed(() => {
@@ -120,8 +116,6 @@ const shows = computed(() => {
       :model-value="technique"
       :label="t.frame.margin.changeTechnique"
       :options="options"
-      :disabled="techniqueLocked"
-      :disabled-body="techniqueLocked ? techniqueAction.disabledBody?.(t, deps) : undefined"
       data-testid="margin-technique-picker"
       @update:model-value="emit('set-technique', $event)"
     />

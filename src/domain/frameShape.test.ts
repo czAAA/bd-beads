@@ -87,20 +87,10 @@ describe('a round shape packed by its layer\'s Bead (ticket 0723)', () => {
 })
 
 describe('the Row order of a Frame without a shape', () => {
-  it('weaves a brick stitch Drop of N as N rows a pass, a block of the stagger together, from either end', () => {
-    const brick = sheet(5, 3, { technique: 'brick', techniqueSettings: { brickDrop: 2 } })
-    const down = rowOrderOf(brick, { direction: 'rows' })
-    expect(down.count).toBe(3)
-    expect(down.positionsOf(0).map(({ row }) => row)).toEqual([0, 0, 0, 1, 1, 1])
-    expect(down.positionsOf(2)).toEqual([0, 1, 2].map((column) => ({ row: 4, column })))
-    expect(down.passAt({ row: 3, column: 1 })).toBe(1)
-    expect([0, 1, 2].map((pass) => down.lineOf(pass))).toEqual([0, 2, 4])
-  })
-
-  it('weaves a brick stitch Drop from the far end with the stagger\'s blocks whole, the first pass the rows left over', () => {
+  it('weaves a brick stitch Drop of N as N rows a pass from the last row, the stagger\'s blocks whole', () => {
     const brick = sheet(5, 3, { technique: 'brick', techniqueSettings: { brickDrop: 2 } })
     // The lone last row first, then rows 3 and 2, then 1 and 0.
-    const up = rowOrderOf(brick, { direction: 'rows', reversed: true })
+    const up = rowOrderOf(brick)
     expect(up.count).toBe(3)
     expect(up.positionsOf(0).map(({ row }) => row)).toEqual([4, 4, 4])
     expect(up.positionsOf(1).map(({ row }) => row)).toEqual([3, 3, 3, 2, 2, 2])
@@ -108,42 +98,24 @@ describe('the Row order of a Frame without a shape', () => {
     expect(up.lineOf(1)).toBe(3)
   })
 
-  it('weaves a brick stitch Drop that divides the height, or down its columns, a line a pass where it has no block', () => {
-    const even = rowOrderOf(sheet(4, 3, { technique: 'brick', techniqueSettings: { brickDrop: 2 } }), { direction: 'rows', reversed: true })
-    expect([0, 1].map((pass) => even.positionsOf(pass).map(({ row }) => row))).toEqual([[3, 3, 3, 2, 2, 2], [1, 1, 1, 0, 0, 0]])
-    expect(rowOrderOf(sheet(4, 3, { technique: 'brick', techniqueSettings: { brickDrop: 2 } }), { direction: 'columns' }).count).toBe(3)
-  })
-
-  it('weaves peyote one pass for the first row and two for each later one, the level columns first from the top', () => {
-    const order = rowOrderOf(sheet(3, 4, { technique: 'peyote' }), { direction: 'rows' })
-    expect(order.count).toBe(5)
-    expect(order.positionsOf(0)).toEqual([0, 1, 2, 3].map((column) => ({ row: 0, column })))
-    expect(order.positionsOf(1)).toEqual([{ row: 1, column: 0 }, { row: 1, column: 2 }])
-    expect(order.positionsOf(2)).toEqual([{ row: 1, column: 1 }, { row: 1, column: 3 }])
-    expect(order.passAt({ row: 2, column: 3 })).toBe(4)
-    expect([0, 1, 2, 3, 4].map((pass) => order.lineOf(pass))).toEqual([0, 1, 1, 2, 2])
-  })
-
-  it('weaves peyote on from the edge it starts at, never back: each pass lies past the one before, whichever way and Drop (ticket 1154)', () => {
+  it('weaves peyote on from the edge it starts at, never back: each pass lies past the one before, whatever the Drop (ticket 1154)', () => {
     for (const peyoteDrop of [1, 2, 3]) {
-      for (const reversed of [false, true]) {
-        const weave: Weave = { technique: 'peyote', techniqueSettings: { peyoteDrop } }
-        const order = rowOrderOf(sheet(5, 7, weave), { direction: 'rows', reversed })
-        // How far down each bead of a pass sits, in beads: the shifted columns' half a bead lower.
-        const levels = (pass: number) => [...new Set(order.positionsOf(pass).map((position) => cellCenter(weave, position, 2, 2).y / 2))]
-        const passes = Array.from({ length: order.count }, (_pass, pass) => levels(pass))
-        // The first pass strings the two levels of the first line; every later one adds one level of beads.
-        expect(passes.map((pass) => pass.length), `drop ${peyoteDrop}, reversed ${reversed}`).toEqual([2, ...Array.from({ length: order.count - 1 }, () => 1)])
-        const on = passes.slice(1).map(([level]) => level!)
-        const start = reversed ? Math.min(...passes[0]!) : Math.max(...passes[0]!)
-        expect([start, ...on], `drop ${peyoteDrop}, reversed ${reversed}`).toEqual([start, ...on].sort((a, b) => (reversed ? b - a : a - b)))
-        expect(new Set(on).size).toBe(on.length)
-      }
+      const weave: Weave = { technique: 'peyote', techniqueSettings: { peyoteDrop } }
+      const order = rowOrderOf(sheet(5, 7, weave))
+      // How far down each bead of a pass sits, in beads: the shifted columns' half a bead lower.
+      const levels = (pass: number) => [...new Set(order.positionsOf(pass).map((position) => cellCenter(weave, position, 2, 2).y / 2))]
+      const passes = Array.from({ length: order.count }, (_pass, pass) => levels(pass))
+      // The first pass strings the two levels of the first line; every later one adds one level of beads.
+      expect(passes.map((pass) => pass.length), `drop ${peyoteDrop}`).toEqual([2, ...Array.from({ length: order.count - 1 }, () => 1)])
+      const on = passes.slice(1).map(([level]) => level!)
+      const start = Math.min(...passes[0]!)
+      expect([start, ...on], `drop ${peyoteDrop}`).toEqual([start, ...on].sort((a, b) => b - a))
+      expect(new Set(on).size).toBe(on.length)
     }
   })
 
   it('weaves a peyote row from the bottom up lower beads first: 7, 3, 4, 3, 4 (ticket 1154)', () => {
-    const order = rowOrderOf(sheet(39, 7, { technique: 'peyote' }), { direction: 'rows', reversed: true })
+    const order = rowOrderOf(sheet(39, 7, { technique: 'peyote' }))
     expect(order.count).toBe(77)
     expect(order.positionsOf(0).map(({ row }) => row)).toEqual([38, 38, 38, 38, 38, 38, 38])
     // The shifted columns hang half a bead lower, nearer the row just woven, so they come first.
@@ -153,37 +125,10 @@ describe('the Row order of a Frame without a shape', () => {
     expect(order.passAt({ row: 36, column: 0 })).toBe(4)
   })
 
-  it('weaves a peyote Frame down its columns even beads first from either end, as a column\'s beads lie level (ticket 1154)', () => {
-    for (const reversed of [false, true]) {
-      const order = rowOrderOf(sheet(4, 3, { technique: 'peyote' }), { direction: 'columns', reversed })
-      const column = 1
-      expect(order.positionsOf(1), `reversed ${reversed}`).toEqual([{ row: 0, column }, { row: 2, column }])
-      expect(order.positionsOf(2), `reversed ${reversed}`).toEqual([{ row: 1, column }, { row: 3, column }])
-    }
-  })
-
-  it('counts its rows from the far end when reversed (ticket 0589)', () => {
-    const order = rowOrderOf(sheet(3, 2), { direction: 'rows', reversed: true })
-    expect(order.positionsOf(0)).toEqual([{ row: 2, column: 0 }, { row: 2, column: 1 }])
-    expect(order.passAt({ row: 0, column: 1 })).toBe(2)
-    expect(order.lineOf(0)).toBe(2)
-  })
-
-  it('runs down the columns when the rows run that way', () => {
-    const order = rowOrderOf(sheet(2, 3), { direction: 'columns' })
-    expect(order.count).toBe(3)
-    expect(order.positionsOf(1)).toEqual([{ row: 0, column: 1 }, { row: 1, column: 1 }])
-    expect(order.passAt({ row: 1, column: 2 })).toBe(2)
-  })
-
   it('has no pass past the last or before the first', () => {
-    const order = rowOrderOf(sheet(3, 2), { direction: 'rows' })
+    const order = rowOrderOf(sheet(3, 2))
     expect(order.positionsOf(3)).toEqual([])
     expect(order.positionsOf(-1)).toEqual([])
-  })
-
-  it('lets the weaver turn the way rows run', () => {
-    expect(rowOrderOf(sheet(3, 3), { direction: 'rows' }).turns).toBe(true)
   })
 })
 
@@ -194,10 +139,9 @@ const custom = (shape: 'triangle' | 'warpedSquare' | 'kite' | 'star' | 'kaleidoc
 }
 
 describe('the Row order of a Custom frame (ticket 0594)', () => {
-  it('steps a Triangle round by round from the centre, each round round the shape, and never turns', () => {
-    const order = rowOrderOf(custom('triangle', 4), { direction: 'rows' })
+  it('steps a Triangle round by round from the centre, each round round the shape', () => {
+    const order = rowOrderOf(custom('triangle', 4))
     expect(order.count).toBe(4)
-    expect(order.turns).toBe(false)
     // From the corner pair: the last side's last bead, then round the shape from the first side's first.
     expect(order.positionsOf(1)).toEqual([5, 0, 1, 2, 3, 4].map((column) => ({ row: 1, column })))
     expect(order.passAt({ row: 2, column: 5 })).toBe(2)
@@ -206,9 +150,8 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
   })
 
   it('steps a Kite row by row from its point, back and forth across its spine pair (ticket 0874)', () => {
-    const order = rowOrderOf(custom('kite', 21), { direction: 'rows' })
+    const order = rowOrderOf(custom('kite', 21))
     expect(order.count).toBe(21)
-    expect(order.turns).toBe(false)
     // The left wing's places are even and run in to the spine, the right wing's odd and run out; row 6 runs back.
     expect(order.positionsOf(4).map(({ column }) => column)).toEqual([4, 2, 0, 1, 3, 5])
     expect(order.positionsOf(5).map(({ column }) => column)).toEqual([5, 3, 1, 0, 2, 4])
@@ -223,7 +166,7 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
   })
 
   it('steps a Star square by square, rounds 1 to R, then zips them 1–2, 2–3, 3–4, 4–5 and closes 5–1 (ticket 0875)', () => {
-    const order = rowOrderOf(custom('star', 3), { direction: 'rows' })
+    const order = rowOrderOf(custom('star', 3))
     expect(order.count).toBe(5 * 3 + 5)
     expect(order.stepOf?.(7)).toEqual({ kind: 'round', number: 2, part: 3 })
     // Square 3's round 2 on the face: two beads in arm 3's half out from the centre, two in arm 4's back in.
@@ -243,7 +186,7 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
   })
 
   it('ends a Kaleidocycle with the Kali Primer\'s joins: each triangle\'s Strip and Tetra, the Mirror pairs, then the ring (ticket 0877)', () => {
-    const order = rowOrderOf(custom('kaleidocycle', 3), { direction: 'rows' })
+    const order = rowOrderOf(custom('kaleidocycle', 3))
     // As many joins as before (ticket 0876), so a saved place stays on the same step.
     expect(order.count).toBe(6 * 3 + 6 + 3 + 3)
     expect(Array.from({ length: 12 }, (_unused, join) => order.stepOf?.(18 + join))).toEqual([
@@ -263,7 +206,7 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
     const roundsOf = (shape: 'triangle' | 'warpedSquare' | 'star' | 'kaleidocycle', size: number, rounds: number) => {
       const sheet = custom(shape, size)
       const layout = frameLayoutOf(sheet)!
-      const order = rowOrderOf(sheet, { direction: 'rows' })
+      const order = rowOrderOf(sheet)
       const named = (position: { row: number; column: number }) => layout.positions.find(({ row, column }) => row === position.row && column === position.column)!
       return { layout, order, rounds: Array.from({ length: rounds }, (_unused, pass) => order.positionsOf(pass).map(named)) }
     }
@@ -312,22 +255,21 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
       const [first, second] = kaleidocycle.rounds[5]!
       expect(first!.panel).not.toBe(second!.panel)
       expect(touch(kaleidocycle.layout, first!, second!)).toBe(true)
-      const star = rowOrderOf(custom('star', 4), { direction: 'rows' })
+      const star = rowOrderOf(custom('star', 4))
       // A Star square's round goes round its front and back; its partial last round has a single bead at each corner.
       expect(star.sidesOf?.(0)).toBeUndefined()
       expect(star.sidesOf?.(2)).toEqual([0, 1, 2, 3].map(() => ({ corner: 2, singles: 1 })))
       expect(star.sidesOf?.(3)).toEqual([{ corner: 1, singles: 2 }, { corner: 1, singles: 2 }, { corner: 1, singles: 0 }])
       expect(kaleidocycle.order.sidesOf?.(18)).toBeUndefined()
-      const kite = rowOrderOf(custom('kite', 21), { direction: 'rows' })
+      const kite = rowOrderOf(custom('kite', 21))
       expect(kite.sidesOf?.(4)).toBeUndefined()
     })
   })
 
   it('steps a Fringe earring through its top from the base row up, then strand by strand from the first (ticket 0597)', () => {
     const earring = { shape: 'fringeEarring' as const, settings: { topWidth: 4, topRows: 3, fringeStyle: 'straight' as const, fringeLength: 5 }, rows: 1, columns: 1, technique: 'brick' as const }
-    const order = rowOrderOf(earring, { direction: 'rows' })
+    const order = rowOrderOf(earring)
     expect(order.count).toBe(3 + 4)
-    expect(order.turns).toBe(false)
     expect(order.stepOf?.(0)).toEqual({ kind: 'row', number: 1 })
     expect(order.positionsOf(0)).toEqual([0, 1, 2, 3].map((column) => ({ row: 0, column })))
     expect(order.positionsOf(2)).toEqual([0, 1].map((column) => ({ row: 2, column })))
@@ -336,12 +278,12 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
     expect(order.positionsOf(4)).toEqual([0, 1, 2, 3, 4].map((bead) => ({ row: 1000 + bead, column: 1 })))
     expect(order.passAt({ row: 1003, column: 3 })).toBe(6)
     // Turned upside down by Rotate Frame, a strand is still strung from the top.
-    expect(rowOrderOf({ ...earring, quarterTurns: 2 }, { direction: 'rows' }).positionsOf(4)).toEqual([0, 1, 2, 3, 4].map((bead) => ({ row: 1000 + bead, column: 1 })))
+    expect(rowOrderOf({ ...earring, quarterTurns: 2 }).positionsOf(4)).toEqual([0, 1, 2, 3, 4].map((bead) => ({ row: 1000 + bead, column: 1 })))
   })
 
   it('steps a Fringe earring\'s point from its base row up (ticket 0814)', () => {
     const earring = { shape: 'fringeEarring' as const, settings: { topWidth: 3, topRows: 2 + 2, fringeStyle: 'straight' as const, fringeLength: 2 }, rows: 1, columns: 1, technique: 'brick' as const }
-    const order = rowOrderOf(earring, { direction: 'rows' })
+    const order = rowOrderOf(earring)
     // Top rows past the point of 2 rows are cut to it: no body is stepped before it.
     expect(order.count).toBe(2 + 3)
     expect([0, 1].map((pass) => order.stepOf?.(pass))).toEqual([1, 2].map((number) => ({ kind: 'row', number })))
@@ -351,7 +293,7 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
 
   it('weaves a Fringe earring\'s peyote top as a peyote Frame: its first line in one pass, each later one in two, its higher columns then its lower (ticket 0814)', () => {
     const earring = { shape: 'fringeEarring' as const, settings: { topWidth: 5, topRows: 3, fringeStyle: 'straight' as const, fringeLength: 1 }, rows: 1, columns: 1, technique: 'peyote' as const }
-    const order = rowOrderOf(earring, { direction: 'rows' })
+    const order = rowOrderOf(earring)
     // The point's three lines, the first in one pass, each later one in two, then five strands: no body line comes before it.
     expect(order.count).toBe(4 + 5)
     expect(order.positionsOf(0)).toEqual([0, 1, 2, 3, 4].map((column) => ({ row: 0, column })))
@@ -363,7 +305,7 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
   })
 
   it('finishes no position it does not have', () => {
-    expect(rowOrderOf(custom('triangle', 2), { direction: 'rows' }).passAt({ row: 5, column: 0 })).toBe(Number.POSITIVE_INFINITY)
+    expect(rowOrderOf(custom('triangle', 2)).passAt({ row: 5, column: 0 })).toBe(Number.POSITIVE_INFINITY)
   })
 })
 

@@ -3,7 +3,7 @@ import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { withColors } from '../domain/canvas'
 import { createProject } from '../domain/createProject'
-import { moveToRow, toggleRowDirection } from '../domain/rowProgress'
+import { moveToRow } from '../domain/rowProgress'
 import { rotateFrame } from '../domain/rotate'
 import { LIGHT_THEME, type DrawingContext, type ProjectTheme } from './beadLook'
 import { drawFrameEditing, drawRulers, type RulerDrawInput } from './rulerRenderer'
@@ -231,16 +231,6 @@ describe('the current pass\'s mark (MarginSheet and Rulers cards, ticket 0685)',
     for (const number of pieceNumbers) expect(marks(fills).some((fill) => holds(fill.rect, number))).toBe(false)
   })
 
-  it('sets the current column\'s number in the top band on its pill once the rows run down the columns', () => {
-    const input = at(moveToRow(toggleRowDirection(base, frameIdIn(base)), 1, frameIdIn(base)), 'full')
-    const { context, fills } = fakeContext()
-    drawRulers(context, input, frameIdIn(input.project))
-
-    const [number] = input.layout.labels.filter((label) => label.axis === 'column' && label.index === 1)
-    expect(marks(fills)).toHaveLength(1)
-    expect(holds(marks(fills)[0]!.rect, number!)).toBe(true)
-  })
-
   it('marks nothing with the Row progress look off, nor once every pass is done', () => {
     const off = fakeContext()
     drawRulers(off.context, at(moveToRow(base, 1, frameIdIn(base)), 'full', { rowMarks: false }), frameIdIn(base))
@@ -285,19 +275,6 @@ describe('the current pass\'s mark (MarginSheet and Rulers cards, ticket 0685)',
     expect(Math.max(...ticks.map((tick) => tick.rect[0]! + tick.rect[2]!))).toBeLessThanOrEqual(line.right + 1)
   })
 
-  it('ticks the top of the Frame\'s line at the current column, inside the line, once the rows run down the columns', () => {
-    const project = moveToRow(toggleRowDirection(base, frameIdIn(base)), 2, frameIdIn(base))
-    const input = at(project, 'compact', { zoom: 0.5 })
-    const { context, fills } = fakeContext()
-    drawRulers(context, input, frameIdIn(input.project))
-
-    const column = input.surface.beadToPoint({ row: 0, column: 2 }, FRAME_ID)
-    const [tick, ...more] = marks(fills)
-    expect(more).toEqual([])
-    expect(tick!.rect[0]! + tick!.rect[2]! / 2).toBeCloseTo(column.x)
-    expect(tick!.rect[1]).toBeGreaterThanOrEqual(lineOf(input).top - 1)
-  })
-
   it('keeps the pass on its numbers with Rulers off, as the Frame\'s rulers stay (ticket 1012)', () => {
     const off = fakeContext()
     drawRulers(off.context, at(moveToRow(base, 1, frameIdIn(base)), 'full', { numbers: false }), frameIdIn(base))
@@ -307,7 +284,7 @@ describe('the current pass\'s mark (MarginSheet and Rulers cards, ticket 0685)',
 
   it('ticks the line where the full form shows no number of the pass: a Ruler step past it, and numbers a Frame turned a quarter as any other (ticket 0667)', () => {
     const turned = fakeContext()
-    drawRulers(turned.context, at(rotateFrame(moveToRow(base, 1, frameIdIn(base)), undefined, frameIdIn(base))!, 'full'), frameIdIn(base))
+    drawRulers(turned.context, at(rotateFrame(moveToRow(base, 1, frameIdIn(base)), frameIdIn(base))!, 'full'), frameIdIn(base))
     // A Frame lying turned numbers its passes as any other does (spec 1234): the pill stands on the number, no tick.
     expect(marks(turned.fills)).toHaveLength(1)
     expect(marks(turned.fills).map((fill) => fill.rect[2])).not.toEqual([MARGIN_PX.pass.tick])

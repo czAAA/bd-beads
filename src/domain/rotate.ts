@@ -7,10 +7,7 @@ import { layerSheet, onLayer, type LayerSheet } from './layers'
 import { layerWeave } from './layerWeave'
 import { beadsOfLayer, heldWeave, orientationOf, withLayer, frameById } from './layerRecord'
 import { touchFrameSheet } from './frameSheet'
-import { touch, type FrameLayer, type Project } from './project'
-import { rowProgressStarted } from './rowProgress'
-import { turnedWithFrame } from './rowWays'
-import type { WovenChoice } from './wovenLines'
+import { touch, type Project } from './project'
 import { withCanvasTurned, withTableTurned } from './framePlacement'
 import { frameMet } from './frameSpacing'
 import type { TablePoint } from './table'
@@ -151,22 +148,21 @@ export function coveredByRotation(before: Pick<LayerSheet, 'beads'>, after: Pick
 }
 
 /** Rotate Frame (tickets 471, 0594, 0667, ADR 0052, 0079): the Frame a quarter clockwise about its centre, its beads in
- * their own rows, the Canvas untouched, its Row direction as seen (spec 1182). With a pass done `woven` answers
- * rotateFrameQuestion (1184). No Frame, or a turn into another Frame's margin (ticket 1218): undefined. */
-export function rotateFrame(project: Project, woven: WovenChoice = 'keep', ref: FrameRef): Project | undefined {
-  const made = quarterTurned(project, woven, ref)
+ * their own rows, the Canvas untouched, its Row progress as it is (ticket 1292). No Frame, or a turn into another Frame's margin (ticket 1218): undefined. */
+export function rotateFrame(project: Project, ref: FrameRef): Project | undefined {
+  const made = quarterTurned(project, ref)
   return made && !metOnTurn(project, made, ref) ? made : undefined
 }
 
 /** The Frame Rotate Frame would bring the Frame named into the margin of, none where the turn is clear (spec 1234): what
  * the Message of a refused turn names. */
 export function frameMetOnTurn(project: Project, ref: FrameRef): FrameRef | undefined {
-  const made = quarterTurned(project, 'keep', ref)
+  const made = quarterTurned(project, ref)
   return made && metOnTurn(project, made, ref) ? frameMet(made, ref) : undefined
 }
 
 /** The Project with the Frame turned a quarter, met or not; undefined without the Frame. */
-function quarterTurned(project: Project, woven: WovenChoice, ref: FrameRef): Project | undefined {
+function quarterTurned(project: Project, ref: FrameRef): Project | undefined {
   const custom = turnedCustomFrame(project, ref)
   if (custom) return custom
   const frame = frameById(project, ref)
@@ -177,22 +173,13 @@ function quarterTurned(project: Project, woven: WovenChoice, ref: FrameRef): Pro
   const { quarterTurns: _turns, ...upright } = frame
   const turned: FrameSheet & { centre: TablePoint } = { ...upright, ...(turns ? { quarterTurns: turns as QuarterTurns } : {}) }
   // Its centre stays where it is on the Table, so turns come back to the place it began (spec 1234).
-  return touchFrameSheet(project, { ...turned, rowProgress: turnedRowProgress(project, 1, woven, ref) }, { frame: ref })
+  return touchFrameSheet(project, turned, { frame: ref })
 }
 
 /** Whether a turn brought the Frame into another Frame's margin (spec 1214, ticket 1218): Rotate Frame then does not
  * turn it. Frames that met already are let be. */
 function metOnTurn(before: Project, after: Project, ref: FrameRef): boolean {
   return !!frameMet(after, ref) && !frameMet(before, ref)
-}
-
-/** The Frame's Row progress once it has turned `turns` quarters clockwise as seen (spec 1182): with no pass done left as
- * it is, so the way sticks as seen; with a pass done, kept, the way and every pointer's slot turned with the Frame;
- * started over, every pointer back at the first pass, the way as seen (ticket 1184). */
-function turnedRowProgress(project: Project, turns: number, woven: WovenChoice, ref: FrameRef): FrameLayer['rowProgress'] {
-  const { rowProgress } = frameById(project, ref)!
-  if (turns === 0 || !rowProgressStarted(project, ref)) return rowProgress
-  return woven === 'keep' ? turnedWithFrame(rowProgress, turns) : { way: rowProgress.way }
 }
 
 /** Rotate canvas (ticket 471, spec 1234): the Canvas a quarter turn clockwise further, its origin moved `moved` on screen

@@ -18,13 +18,6 @@ export interface Cell {
  * produces and what older Projects were saved as. */
 export type Grid = Cell[][]
 
-/** A way the weaver's rows run as seen, as an arrow points (spec 1182): down is top to bottom, right left to right. */
-export type SeenWay = 'down' | 'right' | 'up' | 'left'
-
-/** Which pass the weaver is on (CONTEXT.md's Row progress), the Frame's own (ADR 0079): the way its rows run as seen on
- * its nearest quarter turn (spec 1182), and a pointer per way as seen (ticket 0589), the zero-based pass woven now,
- * absent at the first. Whether the overlay shows is worked out from the Frame (rowProgressOn). */
-export type RowProgress = { way: SeenWay } & Partial<Record<SeenWay, number>>
 
 /** A layer's Background (ADR 0079, ticket 0666): a numbered position in the theme's list, 1 to 3, kept across light
  * and dark, or a Custom color as `#rrggbb`, one for both themes. */
@@ -74,7 +67,9 @@ export interface FrameLayer extends LayerFields, FrameSheet {
   /** Where it lies on the Table (spec 1234): its centre in mm. Never a Canvas row and column, and nothing snaps it to the
    * Canvas's lattice; its own rows and columns address its own cells only. */
   centre: { x: number; y: number }
-  rowProgress: RowProgress
+  /** Row progress (CONTEXT.md): the pass of the Frame's Row order the weaver is on, 0 the first; one past the last means
+   * every pass is done. Whether the overlay shows is worked out from the Frame (rowProgressOn). */
+  rowProgress: number
 }
 
 /** A Project's layers in order (ADR 0079): the Canvas first, then its Frames; the app makes and shows at most one. */

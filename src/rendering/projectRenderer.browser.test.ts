@@ -6,7 +6,7 @@ import { createProject } from '../domain/createProject'
 import { frameOf, heldWeave, withLayer } from '../domain/layerRecord'
 import type { Project } from '../domain/project'
 import type { Technique } from '../domain/weave'
-import { moveToRow, rowProgressOf, stepLines, toggleRowDirection } from '../domain/rowProgress'
+import { moveToRow, rowProgressOf, stepLines } from '../domain/rowProgress'
 import { withLayers } from '../testUtils/layerFields'
 import { DARK_THEME, PRINT_THEME, type DrawingContext, type ProjectTheme } from './beadLook'
 import { renderProject } from './projectRenderer'
@@ -87,26 +87,22 @@ describe.each(['toho-cube-1.5mm', 'toho-round-11-0'])('drawing again the passes 
 
   describe.each(['loom', 'peyote', 'brick'] as const)('%s', (technique) => {
     it.each([
-      ['Row done', 'rows', 5, 6],
-      ['Row not done', 'rows', 6, 5],
-      ['a press a few passes along', 'rows', 3, 7],
-      ['Row done down the columns', 'columns', 5, 6],
-    ] as const)('after %s, leaves the Canvas as a whole draw makes it', (_step, direction, from, to) => {
-      const painted = withLayers(projectOf(technique, bead, CHECKERED), { ownProgress: {} })
-      const turned = direction === 'columns' ? toggleRowDirection(painted, frameIdIn(painted)) : painted
-      const [before, after] = [moveToRow(turned, from, frameIdIn(turned)), moveToRow(turned, to, frameIdIn(turned))]
+      ['Row done', 5, 6],
+      ['Row not done', 6, 5],
+      ['a press a few passes along', 3, 7],
+    ] as const)('after %s, leaves the Canvas as a whole draw makes it', (_step, from, to) => {
+      const painted = projectOf(technique, bead, CHECKERED)
+      const [before, after] = [moveToRow(painted, from, frameIdIn(painted)), moveToRow(painted, to, frameIdIn(painted))]
       const step = stepLines(after, rowProgressOf(before, frameIdIn(before)), frameIdIn(after))!
       // A Frame is drawn at its own origin (spec 1234), so its lines are the Frame's own.
       // And the line either side of them, which the done rows' shadow reaches (ticket 1266).
-      const lines = { first: step.lines[0]! - 1, last: step.lines.at(-1)! + 1 }
+      const lines = { first: step[0]! - 1, last: step.at(-1)! + 1 }
       const whole = surface()
       draw(after, whole, undefined, { rowMarks: true })
       const banded = surface()
       draw(before, banded, undefined, { rowMarks: true })
-      if (step.direction === 'rows') draw(after, banded, lines, { rowMarks: true })
-      else draw(after, banded, undefined, { columns: lines, rowMarks: true })
+      draw(after, banded, lines, { rowMarks: true })
 
-      expect(step.direction).toBe(direction)
       expect(differing(whole, banded).length).toBeLessThanOrEqual(CLIPPED_EDGES_PX)
     })
   })

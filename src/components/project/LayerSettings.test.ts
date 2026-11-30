@@ -61,9 +61,9 @@ describe('LayerSettings (ADR 0079, ticket 0670)', () => {
     expect(wrapper.findAll('[data-testid="x-technique"] [role="menuitemradio"]').map((item) => item.attributes('data-value'))).toEqual(['peyote'])
   })
 
-  it('holds the Technique and its settings while locked, with the reason, never the Bead or the Background', () => {
+  it('holds the Technique\'s settings while locked, never the Technique, the Bead or the Background', () => {
     const wrapper = mountSettings({ locked: true })
-    expect(wrapper.get('[data-testid="x-technique"] button').attributes('aria-disabled')).toBe('true')
+    expect(wrapper.get('[data-testid="x-technique"] button').attributes('aria-disabled')).toBeUndefined()
     expect(wrapper.get('[data-testid="bead-size"] button').attributes('aria-disabled')).toBeUndefined()
     expect(wrapper.find('[data-testid="frame-background-picker"] [aria-disabled="true"]').exists()).toBe(false)
   })

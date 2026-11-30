@@ -113,7 +113,7 @@ describe('the control registry', () => {
 
     const remove = CONTROLS.find((control) => control.id === 'remove-frame')!
     const project = (framed: boolean, currentRow: number) =>
-      bareProject({ ...(framed ? { frame: { technique: 'loom', row: 0, column: 0, rows: 4, columns: 4, beads: {} } } : {}), ownProgress: { direction: 'rows', currentRow, currentColumn: 0 } })
+      bareProject({ ...(framed ? { frame: { technique: 'loom', row: 0, column: 0, rows: 4, columns: 4, beads: {} } } : {}), rowProgress: currentRow })
     const deps = (activeProject: unknown) => ({ activeProject: () => activeProject }) as never
     expect(remove.enabled?.(deps(project(true, 0)))).toBe(true)
     expect(remove.enabled?.(deps(project(true, 2)))).toBe(true)
@@ -168,7 +168,7 @@ describe('the control registry', () => {
   })
 
   it('gives Paint, Fill, Eraser, Rulers and the Progress bar\'s icons a line saying what they do, and the Menu its rows (ticket 0844)', () => {
-    for (const id of ['tool-paint', 'tool-fill', 'tool-erase', 'rulers', 'row-direction', 'row-highlight', 'reset-progress']) {
+    for (const id of ['tool-paint', 'tool-fill', 'tool-erase', 'rulers', 'row-highlight', 'reset-progress']) {
       for (const t of Object.values(LANGUAGES)) expect(controlAction(id).body?.(t), id).toBeTruthy()
     }
     expect(controlAction('rulers').body?.(en)).toBe('Rulers number your beads.')

@@ -62,7 +62,7 @@ for (const done of DONE) {
   test(`a pan and a hover over a turned peyote Frame with ${done} passes done`, async ({ page }) => {
     test.setTimeout(5 * 60_000)
     await timeDraws(page)
-    const project = fixtureProject({ technique: 'peyote', columns: COLUMNS, rows: ROWS, frameTurn: 90, rowProgress: { currentRow: done } })
+    const project = fixtureProject({ technique: 'peyote', columns: COLUMNS, rows: ROWS, frameTurn: 90, rowProgress: done })
     await openApp(page, [project])
     await page.waitForTimeout(2000)
     const box = (await page.getByTestId('project-surface').boundingBox())!

@@ -902,12 +902,12 @@ describe('a Canvas turn never changes the chart: it follows the Frame alone (spe
 
   const plain: [string, () => Project][] = [
     ['an upright peyote Frame', () => schema('peyote', 14, 9)],
-    ['a brick stitch Frame turned a quarter', () => rotateFrame(schema('brick', 14, 9), undefined, frameIdIn(schema('brick', 14, 9)))!],
-    ['a loom Frame turned twice', () => { const one = schema('loom', 14, 9); return rotateFrame(rotateFrame(one, undefined, frameIdIn(one))!, undefined, frameIdIn(one))! }],
+    ['a brick stitch Frame turned a quarter', () => rotateFrame(schema('brick', 14, 9), frameIdIn(schema('brick', 14, 9)))!],
+    ['a loom Frame turned twice', () => { const one = schema('loom', 14, 9); return rotateFrame(rotateFrame(one, frameIdIn(one))!, frameIdIn(one))! }],
   ]
   const custom: [string, () => Project][] = [
     ['a Custom frame', triangle],
-    ['a Custom frame turned a quarter', () => rotateFrame(triangle(), undefined, frameIdIn(triangle()))!],
+    ['a Custom frame turned a quarter', () => rotateFrame(triangle(), frameIdIn(triangle()))!],
   ]
 
   it.each(plain)('prints %s the same over a Canvas turned under it alone, at any angle', (_, make) => {
@@ -930,7 +930,7 @@ describe('a Canvas turn never changes the chart: it follows the Frame alone (spe
 
   it.each(['loom', 'peyote', 'brick'] as const)('prints a %s Frame turned by Rotate Frame (ticket 0667) as the same Frame carried round by the Canvas, rulers and all', (technique) => {
     const upright = schema(technique, 14, 9)
-    const turned = withLaidTurn(rotateFrame(upright, undefined, frameIdIn(upright))!, undefined, frameIdIn(upright))
+    const turned = withLaidTurn(rotateFrame(upright, frameIdIn(upright))!, undefined, frameIdIn(upright))
     expect(chartPages(turned)).toEqual(chartPages(withLayers(upright, { orientation: orientationOf(upright) + 90 })))
     expect(rulerTexts(turned, planWithKey(turned, { frame: frameIdIn(turned) }), planWithKey(turned, { frame: frameIdIn(turned) }).parts)).not.toEqual([])
   })

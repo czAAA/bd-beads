@@ -61,12 +61,12 @@ describe('a Frame woven in its own Technique (ticket 492)', () => {
   })
 
   it('counts its rows, passes and size in its own Weave: peyote\'s first line takes one pass and every later one two', () => {
-    const project = withLayers(peyoteOnLoom(), { ownProgress: { direction: 'rows' as const, currentRow: 1, currentColumn: 0 } })
+    const project = withLayers(peyoteOnLoom(), { rowProgress: 1 })
     expect(rowProgressPosition(project, frameIdIn(project)).total).toBe(11)
-    // Row 0 is pass 0, done; row 1 is pass 1 on its even positions and pass 2 on its odd.
-    expect(isInFinishedRow(project, { row: 0, column: 0 }, frameIdIn(project))).toBe(true)
-    expect(isInFinishedRow(project, { row: 1, column: 0 }, frameIdIn(project))).toBe(false)
-    expect(isInCurrentRow(project, { row: 1, column: 0 }, frameIdIn(project))).toBe(true)
+    // The last row is pass 0, done; the one above is pass 1 on its lower positions and pass 2 on the rest.
+    expect(isInFinishedRow(project, { row: 5, column: 0 }, frameIdIn(project))).toBe(true)
+    expect(isInFinishedRow(project, { row: 4, column: 1 }, frameIdIn(project))).toBe(false)
+    expect(isInCurrentRow(project, { row: 4, column: 1 }, frameIdIn(project))).toBe(true)
   })
 
   it('switches the Canvas without touching the Frame, and the Frame without touching the Canvas', () => {

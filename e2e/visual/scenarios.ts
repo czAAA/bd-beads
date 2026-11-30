@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
 import type { Technique } from '../../src/domain/weave'
 import type { Project } from '../../src/domain/project'
-import type { OwnRowProgress } from '../../src/domain/rowProgress'
 import { copySelection, gridBox, selectTool, settle } from '../support/app'
 import { beadCentre } from '../support/projects'
 
@@ -17,7 +16,7 @@ export interface Scenario {
   name: string
   technique: Technique
   /** Row progress in the Frame's own rows (see fixtureProject). */
-  rowProgress?: Partial<OwnRowProgress>
+  rowProgress?: number
   /** Runs once, at 100%, before any screenshot: makes the state (a Selection, a copied block). */
   prepare?: (page: Page, context: Context) => Promise<void>
   /** Runs at each zoom, once the zoom has settled and before the screenshot: puts the pointer where the state needs
@@ -66,18 +65,12 @@ function perTechnique(make: (technique: Technique) => Omit<Scenario, 'technique'
 export const SCENARIOS: Scenario[] = [
   ...perTechnique((technique) => ({ name: `${technique}-plain`, place: pointerAway })),
 
-  // Row progress, both directions, on every Technique: finished beads dimmed, the current row or column outlined.
+  // Row progress on every Technique: finished beads dimmed, the current row outlined.
   ...perTechnique((technique) => ({
     name: `${technique}-progress-rows`,
-    rowProgress: { direction: 'rows', currentRow: 4 },
+    rowProgress: 4,
     place: pointerAway,
   })),
-  ...perTechnique((technique) => ({
-    name: `${technique}-progress-columns`,
-    rowProgress: { direction: 'columns', currentColumn: 6 },
-    place: pointerAway,
-  })),
-
   // A Selection: its border reads as one rectangle even across peyote's and brick stitch's shifted rows, with the
   // Frame's eight handles (ticket 414); the handles reach into the beads round it.
   ...perTechnique((technique) => ({

@@ -14,7 +14,7 @@ import { editHarness } from '../../testUtils/editHarness'
 import { paintAt } from '../../testUtils/layers'
 import { beadsOfLayer, canvasOf, frameOf } from '../../domain/layerRecord'
 import { coversOf } from '../../domain/sheets'
-import { frameSheetOf, withLayers, pointersOf } from '../../testUtils/layerFields'
+import { frameSheetOf, withLayers } from '../../testUtils/layerFields'
 
 const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })
 const frame = frameOf(base)!
@@ -132,7 +132,7 @@ describe('useEdit', () => {
       expect(ctx.edit('frame', (project) => changeFrame(project, { remove: true }, frameIdIn(project)))).toEqual({ kind: 'applied' })
       expect(frameOf(ctx.project)).toBeUndefined()
       expect(rowProgressOn(ctx.project, frameIdIn(ctx.project))).toBe(false)
-      expect(pointersOf(rowProgressOf(ctx.project, frameIdIn(ctx.project)))).toEqual({})
+      expect(rowProgressOf(ctx.project, frameIdIn(ctx.project))).toBe(0)
 
       ctx.history.onUndo()
       expect(frameSheetOf(ctx.project)).toEqual(frameSheetOf(woven))
@@ -215,7 +215,7 @@ describe('useEdit', () => {
       const ctx = editHarness(woven)
       expect(ctx.edit('exempt', deleteAll)).toEqual({ kind: 'applied' })
       expect(frameOf(ctx.project)!.beads).toEqual({})
-      expect(pointersOf(rowProgressOf(ctx.project, frameIdIn(ctx.project)))).toEqual({})
+      expect(rowProgressOf(ctx.project, frameIdIn(ctx.project))).toBe(0)
 
       ctx.history.onUndo()
       expect(frameOf(ctx.project)!.beads).toEqual(frameOf(woven)!.beads)

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import ProjectSurface from './components/canvas/ProjectSurface.vue'
-import { pressBead, rowProgressView } from './testUtils/beads'
+import { pressBead } from './testUtils/beads'
 import { loadProjects } from './services/libraryStore'
 import { mountWithProject } from './testUtils/seedProject'
 import { flushPromises } from '@vue/test-utils'
@@ -29,21 +29,10 @@ async function click(wrapper: ReturnType<typeof mount>, index: number) {
 const loadedProject = () => loadProjects()[0]!
 
 describe('App row progress', () => {
-  it('turns the row direction from the Progress bar\'s list, and the canvas overlay follows the steps down the columns (ticket 0973)', async () => {
-    const wrapper = await mountWithProject(15, 30) // 10 columns x 20 rows
-
-    await wrapper.find('[data-testid="margin-progress-settings"]').trigger('click')
-    await wrapper.find('[data-testid="margin-progress-direction-right"]').trigger('click')
-    await wrapper.find('[data-testid="margin-progress-next"]').trigger('click')
-    await wrapper.find('[data-testid="margin-progress-next"]').trigger('click')
-
-    expect(rowProgressView(wrapper)).toMatchObject({ direction: 'columns', finished: 2, current: 2 })
-  })
-
   it('keeps Row highlight in the device, not the Project: read at start, saved when turned, handed to the bar and the canvas (ticket 474)', async () => {
     localStorage.setItem('openbeads:row-highlight', 'off')
     const wrapper = await mountWithProject(15, 30)
-    // Show row marks, in Turn row direction's list (ticket 0973).
+    // Show row marks, in the settings list (ticket 0973).
     await wrapper.get('[data-testid="margin-progress-settings"]').trigger('click')
     const highlight = () => wrapper.get('[data-testid="margin-progress-row-marks"]').attributes('aria-checked')
     const rowMarks = () => wrapper.findComponent(ProjectSurface).props('rowMarks')

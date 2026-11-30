@@ -7,7 +7,7 @@ import ProjectSurface from './ProjectSurface.vue'
 import { FRAME_WAIT_MS } from './surface/useSurfaceDrawing'
 import { createProject } from '../../domain/createProject'
 import { changeFrame } from '../../domain/changeFrame'
-import type { Project, RowProgress } from '../../domain/project'
+import type { Project } from '../../domain/project'
 import { rotateFrame } from '../../domain/rotate'
 import type { FrameId, GridPosition } from '../../domain/grid'
 import type { Technique } from '../../domain/weave'
@@ -28,7 +28,7 @@ import { withFrameSheet } from '../../domain/frameSheet'
 import { canvasRectCentre, coversOf } from '../../domain/sheets'
 import { findBead } from '../../domain/beads'
 import { scaledBead } from '../../testUtils/squareBead'
-import { moveToRow, resetRowProgress, rowProgressOf, toggleRowDirection } from '../../domain/rowProgress'
+import { moveToRow, resetRowProgress, rowProgressOf } from '../../domain/rowProgress'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { PATTERN_DONE_MS, ROW_MOTION } from '../../rendering/rowMotion'
@@ -482,7 +482,7 @@ describe('ProjectSurface', () => {
     it.each([1, 2, 3])('draws the whole Frame again when a bead of a Frame turned %i quarters is painted', async (turns) => {
       viewport = { width: 400, height: 600 }
       let turned = projectOf(20, 30)
-      for (let turn = 0; turn < turns; turn += 1) turned = rotateFrame(turned, undefined, frameIdIn(turned))!
+      for (let turn = 0; turn < turns; turn += 1) turned = rotateFrame(turned, frameIdIn(turned))!
       const { wrapper } = await mountSurface(turned)
       context.calls.length = 0
 
@@ -636,7 +636,7 @@ describe('ProjectSurface', () => {
       const { wrapper } = await mountSurface(project)
       context.calls.length = 0
 
-      await wrapper.setProps({ project: withLayers(project, { rowProgress: { ...rowProgressOf(project, frameIdIn(project)) } }) })
+      await wrapper.setProps({ project: withLayers(project, { rowProgress: rowProgressOf(project, frameIdIn(project)) }) })
 
       expect(context.named('rect')).toHaveLength(0)
     })
@@ -672,7 +672,7 @@ describe('ProjectSurface', () => {
     const bands = () => context.named('rect').map((call) => call.args)
     /** A tall Frame, 20 × 30 at the origin and upright (peyote comes turned), the weaver on `pass`: one Project, as Row
      * progress steps it. */
-    const upright = (technique: Technique) => withLayers(projectOf(20, 30, {}, technique), { orientation: 0, ownProgress: {} })
+    const upright = (technique: Technique) => withLayers(projectOf(20, 30, {}, technique), { orientation: 0, rowProgress: 0 })
     const tall = { loom: upright('loom'), peyote: upright('peyote'), brick: upright('brick') }
     const weaving = (pass: number, technique: 'loom' | 'peyote' | 'brick' = 'loom') => moveToRow(tall[technique], pass, frameIdIn(tall[technique]))
 
@@ -692,7 +692,7 @@ describe('ProjectSurface', () => {
 
     // Turned by Rotate Frame, its own rows lie across the Canvas's: a band of Canvas rows would miss the passes.
     it('draws everything again on a Frame Rotate Frame turned', async () => {
-      const turned = rotateFrame(tall.loom, undefined, frameIdIn(tall.loom))!
+      const turned = rotateFrame(tall.loom, frameIdIn(tall.loom))!
       await step(moveToRow(turned, 12, frameIdIn(turned)), moveToRow(turned, 13, frameIdIn(turned)))
 
       expect(context.named('rect')).toHaveLength(FRAME_CUTS)
@@ -733,11 +733,6 @@ describe('ProjectSurface', () => {
         const { wrapper } = await mountSurface(taller)
         context.calls.length = 0
         await wrapper.setProps({ project: moveToRow(taller, 45, frameIdIn(taller)) })
-        whole()
-      })
-
-      it('the way the rows run turned', async () => {
-        await step(weaving(12), toggleRowDirection(weaving(12), frameIdIn(weaving(12))))
         whole()
       })
 
@@ -859,11 +854,11 @@ describe('ProjectSurface', () => {
   })
 
   it('draws the Row progress marker on the overlay, over a pass with beads or none', async () => {
-    const progress: RowProgress = { way: 'down', down: 2 }
+    const progress = 2
     const beads = { 2: { 0: '#e63746', 1: '#e63746' } }
 
     // Row 1, where the pointer starts, holds no bead.
-    await mountSurface(projectOf(20, 10, { beads, rowProgress: { way: 'down' } }))
+    await mountSurface(projectOf(20, 10, { beads, rowProgress: 0 }))
     const empty = context.named('stroke').filter((call) => call.strokeStyle === DEFAULT_THEME.marker)
     expect(empty).toHaveLength(1)
 
@@ -1298,7 +1293,7 @@ describe('ProjectSurface', () => {
       function weaving(): Project {
         const project = projectOf(20, 10)
         const painted = withFrameGrid(project, frameGrid(project).map((cells, index) => (index === 0 ? cells.map((cell, at) => (at === 0 ? { color: '#e63746' } : cell)) : cells)))
-        return withLayers(painted, { ownProgress: { direction: 'rows', currentRow: 2, currentColumn: 0 } })
+        return withLayers(painted, { rowProgress: 2 })
       }
       inHighContrast()
       const redShown = () => context.named('fillRect').some((call) => call.fillStyle === '#e63746')
@@ -1572,7 +1567,7 @@ describe('ProjectSurface', () => {
       })
 
       it('refuses a press on a row marked done without the margin\'s outline: the not-allowed pointer says it (ticket 1264)', async () => {
-        const project = withLayers(framed(), { ownProgress: { direction: 'rows', currentRow: 2, currentColumn: 0 } })
+        const project = withLayers(framed(), { rowProgress: 2 })
         const { wrapper } = await mountSurface(project, 1, { x: 0, y: 0 }, { tools: can({ blocksMargin: true }) })
         const surface = wrapper.find('[data-testid="project-surface"]')
         const dashed = () => context.named('setLineDash').some(({ args }) => (args[0] as number[]).length > 0)
@@ -2715,7 +2710,7 @@ describe('ProjectSurface with a Frame', () => {
       const at = frameClock()
       const { wrapper } = await mountPlaying(framed())
       await at(0)
-      await wrapper.setProps({ project: rotateFrame(framed(), undefined, frameIdIn(framed()))!, frameTurns: 1 })
+      await wrapper.setProps({ project: rotateFrame(framed(), frameIdIn(framed()))!, frameTurns: 1 })
       expect(turnShown(wrapper)).toBe(true)
       context.calls.length = 0
       await at(1000)
@@ -2733,7 +2728,7 @@ describe('ProjectSurface with a Frame', () => {
     it('jumps on a change that is not a press, such as an Undo', async () => {
       frameClock()
       const { wrapper } = await mountPlaying(framed(), 1, { x: 0, y: 0 }, { frameTurns: 1 })
-      await wrapper.setProps({ project: rotateFrame(framed(), undefined, frameIdIn(framed()))! })
+      await wrapper.setProps({ project: rotateFrame(framed(), frameIdIn(framed()))! })
       expect(turnShown(wrapper)).toBe(false)
     })
 
@@ -2741,14 +2736,14 @@ describe('ProjectSurface with a Frame', () => {
       vi.stubGlobal('matchMedia', fakeMatchMedia({ '(prefers-reduced-motion: reduce)': true }).matchMedia)
       frameClock()
       const { wrapper } = await mountPlaying(framed())
-      await wrapper.setProps({ project: rotateFrame(framed(), undefined, frameIdIn(framed()))!, frameTurns: 1 })
+      await wrapper.setProps({ project: rotateFrame(framed(), frameIdIn(framed()))!, frameTurns: 1 })
       expect(turnShown(wrapper)).toBe(false)
     })
 
     it('ends the turn when the view moves, as the copy lies only where the drawing was', async () => {
       frameClock()
       const { wrapper } = await mountPlaying(framed())
-      await wrapper.setProps({ project: rotateFrame(framed(), undefined, frameIdIn(framed()))!, frameTurns: 1 })
+      await wrapper.setProps({ project: rotateFrame(framed(), frameIdIn(framed()))!, frameTurns: 1 })
       await wrapper.setProps({ scroll: { x: 30, y: 0 } })
       expect(turnShown(wrapper)).toBe(false)
     })

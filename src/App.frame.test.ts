@@ -16,7 +16,7 @@ import { pickColor, pressBar, selectAll } from './testUtils/pill'
 import { frameIdOf, frameOf } from './domain/layerRecord'
 import { coversOf } from './domain/sheets'
 import { rowProgressOf } from './domain/rowProgress'
-import { frameSheetOf, pointersOf, withLayers } from './testUtils/layerFields'
+import { frameSheetOf, withLayers } from './testUtils/layerFields'
 import { fakeMatchMedia } from './testUtils/fakeMatchMedia'
 import { defaultColorOf } from './testUtils/defaultColors'
 
@@ -372,19 +372,19 @@ describe('Row progress follows the Frame (tickets 411, 426, 443)', () => {
   it('asks before Reset progress, then takes the rows back to the first, keeping the Frame (ticket 455)', async () => {
     const wrapper = await mountOpen(withLayers(unframedProject(), { frame: { technique: 'loom' as const, row: 2, column: 3, rows: 2, columns: 3, beads: {} } }))
     await wrapper.get('[data-testid="margin-progress-next"]').trigger('click')
-    expect((savedProgress().down ?? 0)).toBe(1)
+    expect((savedProgress())).toBe(1)
 
     await wrapper.get('[data-testid="margin-progress-settings"]').trigger('click')
     await wrapper.get('[data-testid="margin-progress-reset"]').trigger('click')
     expect(wrapper.find('[data-testid="reset-progress-modal"]').exists()).toBe(true)
     await wrapper.get('[data-testid="confirm-modal-cancel"]').trigger('click')
-    expect((savedProgress().down ?? 0)).toBe(1)
+    expect((savedProgress())).toBe(1)
 
     await wrapper.get('[data-testid="margin-progress-settings"]').trigger('click')
     await wrapper.get('[data-testid="margin-progress-reset"]').trigger('click')
     await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
     await flushPromises()
-    expect(pointersOf(savedProgress())).toEqual({})
+    expect(savedProgress()).toBe(0)
     expect(savedFrame()).toEqual({ row: 2, column: 3, rows: 2, columns: 3 })
     await wrapper.get('[data-testid="margin-progress-settings"]').trigger('click')
     expect(wrapper.get('[data-testid="margin-progress-reset"]').attributes('aria-disabled')).toBe('true')

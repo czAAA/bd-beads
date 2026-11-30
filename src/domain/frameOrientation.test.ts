@@ -1,6 +1,5 @@
 import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
-import { turnedWithFrame } from './rowWays'
 import { colorAt, withColors } from './canvas'
 import { changeFrame } from './changeFrame'
 import { createProject } from './createProject'
@@ -15,7 +14,7 @@ import { mayPlace } from './margin'
 import type { Project } from './project'
 import { removeLineRefusal } from './removeLine'
 import { rotateFrame } from './rotate'
-import { rowProgressOf, seenWayOf, toggleRowDirection, turnRowDirectionTo } from './rowProgress'
+import { seenWayOf } from './rowProgress'
 import { turnedClockwise } from '../testUtils/rotated'
 import { copyLayerSelection, paintLayerSelection, pasteOnLayer } from './selection'
 import { wordChartOf } from './wordChart'
@@ -33,7 +32,7 @@ const BLUE = '#2f6fed'
 const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 2, unit: 'beads' } })
 /** A loom Frame of 4 rows and 6 columns at (20, 20), a red bead in its first, turned once: it lies 6 x 4 at (19, 21). */
 const upright: Project = withLayers(base, { beads: {}, frame: { technique: 'loom', row: 20, column: 20, rows: 4, columns: 6, beads: withColors({}, [{ row: 0, column: 0, color: RED }]) } })
-const turned = rotateFrame(upright, undefined, frameIdIn(upright))!
+const turned = rotateFrame(upright, frameIdIn(upright))!
 
 describe('what a turned Frame covers', () => {
   it('lies in its own rows and columns turned, Width and Height swapped as seen', () => {
@@ -141,7 +140,7 @@ describe("a turned Frame's handles, steppers and typed size (ticket 1016)", () =
   const turnedIn = (technique: Technique, turns: number) => {
     const canvas = createProject({ technique, beadId: 'toho-cube-1.5mm', size: { width: 3, height: 2, unit: 'beads' } })
     let project = withLayers(canvas, { beads: {}, frame: { technique, row: 20, column: 20, rows: 8, columns: 10, beads: {} } })
-    for (let turn = 0; turn < turns; turn++) project = rotateFrame(project, undefined, frameIdIn(project))!
+    for (let turn = 0; turn < turns; turn++) project = rotateFrame(project, frameIdIn(project))!
     return project
   }
   /** The Frame's rectangle on the Table in mm, which a resize moves by its edges alone. */
@@ -184,7 +183,7 @@ describe("a turned Frame's handles, steppers and typed size (ticket 1016)", () =
   it('turned upright again after a resize, keeps its centre where it was on the Table (spec 1234)', () => {
     const canvas = createProject({ technique: 'peyote', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 2, unit: 'beads' } })
     const left = withLayers(canvas, { beads: {}, frame: { technique: 'peyote', row: 20, column: 20, rows: 5, columns: 4, quarterTurns: 3, beads: {} } })
-    const upright = rotateFrame(left, undefined, frameIdIn(left))!
+    const upright = rotateFrame(left, frameIdIn(left))!
     expect(frameOf(upright)).toMatchObject({ rows: 5, columns: 4, centre: frameOf(left)!.centre })
     expect(frameOf(upright)!.quarterTurns).toBeUndefined()
   })
@@ -199,18 +198,9 @@ describe("a turned Frame's handles, steppers and typed size (ticket 1016)", () =
 })
 
 describe('Row progress on a turned Frame', () => {
-  it('keeps the way as seen with no pass done, and steps it as seen (spec 1182)', () => {
-    const thrice = rotateFrame(rotateFrame(turned, undefined, frameIdIn(turned))!, undefined, frameIdIn(turned))!
-    expect(seenWayOf(upright, frameIdIn(upright))).toBe('down')
-    expect(seenWayOf(turned, frameIdIn(turned))).toBe('down')
-    expect(seenWayOf(thrice, frameIdIn(thrice))).toBe('down')
-    expect(seenWayOf(toggleRowDirection(turned, frameIdIn(turned)), frameIdIn(turned))).toBe('right')
-    expect(seenWayOf(toggleRowDirection(toggleRowDirection(thrice, frameIdIn(thrice)), frameIdIn(thrice)), frameIdIn(toggleRowDirection(toggleRowDirection(thrice, frameIdIn(thrice)), frameIdIn(thrice))))).toBe('up')
-  })
-
   it('puts Row 1 of the Word chart on the edge its first row lies along', () => {
     // Its own rows, top to bottom on its upright grid, lie right to left once turned.
-    const lettered = withLayers(turned, { letters: true, ownProgress: {} })
+    const lettered = withLayers(turned, { letters: true, rowProgress: 0 })
     expect(wordChartOf(withLayers(upright, { letters: true }), frameIdIn(upright))!.firstEdge).toBe('top')
     expect(wordChartOf(lettered, frameIdIn(lettered))!.firstEdge).toBe('right')
     // Its own 4 rows, not the 6 it covers as it lies, with a bead at both ends of them (the chart is trimmed, ticket 1128).
@@ -224,25 +214,6 @@ describe('Row progress on a turned Frame', () => {
 describe('Row progress on a turned Canvas', () => {
   const canvasTurned = turnedClockwise(upright)
   const bothTurned = turnedClockwise(turned)
-
-  it('shows the way as seen: the Frame\'s turn plus the Canvas\'s', () => {
-    expect(seenWayOf(canvasTurned, frameIdIn(canvasTurned))).toBe('left')
-    // The turned Frame kept top to bottom as seen (spec 1182); the Canvas's turn still carries it, until ticket 1188.
-    expect(seenWayOf(bothTurned, frameIdIn(bothTurned))).toBe('left')
-    // Row progress is kept as seen, so the carried Frame's way and pointers turned with it (ticket 1185).
-    expect(rowProgressOf(canvasTurned, frameIdIn(canvasTurned))).toEqual(turnedWithFrame(rowProgressOf(upright, frameIdIn(upright)), 1))
-    // Off a quarter turn it goes by the nearest one, as the drawing does.
-    expect(seenWayOf(withLayers(upright, { orientation: 100 }), frameIdIn(upright))).toBe('left')
-    expect(seenWayOf(withLayers(upright, { orientation: 30 }), frameIdIn(upright))).toBe('down')
-  })
-
-  it('runs the rows the way chosen on screen, whatever both turns are', () => {
-    for (const project of [upright, turned, canvasTurned, bothTurned, turnedClockwise(bothTurned)]) {
-      for (const way of ['down', 'right', 'up', 'left'] as const) {
-        expect([way, seenWayOf(turnRowDirectionTo(project, way, frameIdIn(project)), frameIdIn(project))]).toEqual([way, way])
-      }
-    }
-  })
 
   it('agrees with the Word chart on the edge Row 1 lies along', () => {
     const firstEdgeOf = { down: 'top', left: 'right', up: 'bottom', right: 'left' } as const

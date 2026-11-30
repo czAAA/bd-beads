@@ -2,8 +2,7 @@ import { beadCopy, type Bead } from './beads'
 import { nearestQuarterTurn, normalizedOrientation } from './canvasOrientation'
 import type { BeadMap, FrameSheet } from './canvas'
 import type { FrameId, FrameRef, Layer, Rotation } from './grid'
-import { type Background, type CanvasLayer, type FrameLayer, type LayerFields, type Project, type RowProgress } from './project'
-import { startingRowProgress } from './rowWays'
+import { type Background, type CanvasLayer, type FrameLayer, type LayerFields, type Project } from './project'
 import { beadCell, heldSettings, withCell, type Weave } from './weave'
 
 // The one way to read and write a layer, the Canvas or a Frame (ADR 0079, tickets 0661, 0664, 1216): a Project holds its
@@ -267,7 +266,7 @@ export function laidFrameSheet(project: Project, sheet: (FrameSheet & Partial<Fr
   const placed = anew ? undefined : held
   // A Frame named by an id the Project lacks is made with that id.
   const id = frame
-  const kept = held ? frameIdentity(held) : { ...frameIdentity({ ...canvas, rowProgress: startingRowProgressOf(sheet) }), id }
+  const kept = held ? frameIdentity(held) : { ...frameIdentity({ ...canvas, rowProgress: 0 }), id }
   const { cell: _cell, quarterTurns, angle: given, centre, ...laid } = sheet
   // A Frame laid anew lies as the sheet says, else as the Canvas does; a changed one turns by the quarters its sheet adds.
   const turned = 90 * ((quarterTurns ?? 0) - (placed ? (frameById(project, frame)!.quarterTurns ?? 0) : 0))
@@ -295,18 +294,6 @@ export function frameIdentity({ id, beadId, bead, background, letters, rowProgre
     ...(letters ? { letters: true } : {}),
     rowProgress,
   }
-}
-
-/** The starting way (spec 1182): Row progress afresh, the rows running the Frame Technique's own way as seen, whatever
- * the Canvas or its turn; every fresh start asks it. */
-export function startingRowProgressOf({ technique, shape }: Pick<FrameSheet, 'technique' | 'shape'>): RowProgress {
-  return startingRowProgress(technique, !!shape)
-}
-
-/** The Project with its Frame's Row progress started afresh (see startingRowProgressOf); the same Project without a
- * Frame. Not stamped as a change. */
-export function withStartingRowProgress(project: Project, frame: FrameRef): Project {
-  return withFrameById(project, frame, (held) => ({ ...held, rowProgress: startingRowProgressOf(held) }))
 }
 
 /** The Canvas's angle on screen (ADR 0079, spec 1234): its quarter turn on the Table and the Table turn, in degrees, any

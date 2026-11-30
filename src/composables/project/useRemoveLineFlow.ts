@@ -25,13 +25,11 @@ export interface RemoveLineFlowDeps {
 /** The Remove line dialog's title and message for the domain's question. */
 function promptFor(asked: RemoveLineQuestion, t: Translations, locale: Locale): { title: string; message: string } {
   const words = t.removeLine
-  const rows = asked.direction === 'rows'
   if (asked.kind === 'across-rows') {
-    return { title: rows ? words.columnTitle : words.rowTitle, message: plural(locale, asked.rows, rows ? words.acrossRows : words.acrossColumns) }
+    return { title: words.columnTitle, message: plural(locale, asked.rows, words.acrossRows) }
   }
-  const finished = fillBlanks(rows ? words.finishedRow : words.finishedColumn, { number: asked.row, backTo: asked.backTo })
-  const shift = rows ? words.rowsShift : words.columnsShift
-  return { title: rows ? words.rowTitle : words.columnTitle, message: asked.shifts ? `${finished} ${shift}` : finished }
+  const finished = fillBlanks(words.finishedRow, { number: asked.row, backTo: asked.backTo })
+  return { title: words.rowTitle, message: asked.shifts ? `${finished} ${words.rowsShift}` : finished }
 }
 
 /** The Frame a Remove line acts on (ticket 1218): the one the Selection is on, else the first. */

@@ -38,9 +38,6 @@ export type GeometryRef = RowsGeometry | ColumnsGeometry
 /** The lines a flood spans: rows, a bead touching those beside it in its row, or columns (ticket 0734). */
 export type SpanAxis = 'row' | 'column'
 
-/** The way a pass runs: along the Frame's rows, or down its columns. */
-export type PassDirection = 'rows' | 'columns'
-
 /** A rectangle in grid space. */
 export interface Box {
   x: number
@@ -125,14 +122,12 @@ export interface WeaveGeometry {
   /** Row progress's passes (tickets 347, 484, 487), lines counted from the Frame's first in weaving order. */
   passes: {
     /** How many passes weaving `lines` lines takes. */
-    count(lines: number, direction: PassDirection): number
+    count(lines: number): number
     /** The pass (zero-based) that weaves the bead at `along` (its position along its line) in line `line`; `reversed`
      * where the lines are counted from the Frame's far end, which turns a two-pass line's halves round (ticket 1154). */
-    of(line: number, along: number, direction: PassDirection, reversed?: boolean): number
+    of(line: number, along: number, reversed?: boolean): number
     /** The line a pass works on: what the rulers number and what the current-line marker sits on. */
-    lineOf(pass: number, direction: PassDirection): number
-    /** Every line that holds a bead of a pass. */
-    lines(pass: number, direction: PassDirection): number[]
+    lineOf(pass: number): number
   }
   /** Where a quarter turn clockwise sends the bead at `position`, both counted from the top-left of a block of
    * `block` positions (a Selection, or the Frame with its margin). */
@@ -154,23 +149,21 @@ export function beadsBox(geometry: Pick<WeaveGeometry, 'box'>, { row, column, ro
 
 /** Whether the bead at `along` a line sits further on than its neighbours, the way the Frame's own lines are counted:
  * peyote's shifted columns, half a bead lower. None where the line's beads lie level, which weaves even beads first. */
-type FurtherAlong = (along: number, direction: PassDirection) => boolean | undefined
+type FurtherAlong = (along: number) => boolean | undefined
 
 /** How lines are woven, shared by both kinds of grid: Row progress's passes (tickets 347, 484, 487), lines counted from the
  * Frame's first in weaving order. `twoPasses` is peyote's: the first line in one pass, every later one in two, the beads
  * nearer the lines already woven first. `further` says which beads of a line those are not (ticket 1154). */
 export function linePasses(twoPasses: boolean, further: FurtherAlong = () => undefined): WeaveGeometry['passes'] {
-  const lineOf = (pass: number): number => (twoPasses && pass > 0 ? Math.ceil(pass / 2) : pass)
   // Woven from the far end, the beads further on in the Frame's own lines are the nearer ones, so they come first.
-  const second = (along: number, direction: PassDirection, reversed: boolean | undefined): boolean => {
-    const ahead = further(along, direction)
+  const second = (along: number, reversed: boolean | undefined): boolean => {
+    const ahead = further(along)
     return ahead === undefined ? along % 2 === 1 : ahead !== !!reversed
   }
   return {
     count: (lines) => (!twoPasses || lines <= 0 ? Math.max(0, lines) : 1 + (lines - 1) * 2),
-    of: (line, along, direction, reversed) => (!twoPasses || line === 0 ? line : (line - 1) * 2 + 1 + (second(along, direction, reversed) ? 1 : 0)),
-    lineOf,
-    lines: (pass) => [lineOf(pass)],
+    of: (line, along, reversed) => (!twoPasses || line === 0 ? line : (line - 1) * 2 + 1 + (second(along, reversed) ? 1 : 0)),
+    lineOf: (pass) => (twoPasses && pass > 0 ? Math.ceil(pass / 2) : pass),
   }
 }
 

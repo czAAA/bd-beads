@@ -64,9 +64,6 @@ export interface FrameTranslations {
     rowByRowLabel: string
     rowByRowInfoLabel: string
     rowByRowLine: string
-    rowByRowWayLabel: string
-    rowByRowWayProgress: string
-    rowByRowWayLine: string
     /** The line under the print switches (ticket 1096, ExportPanel card), before the PDF's file name; the word each switch adds
      * to that name, after an underscore; and the pencil that renames the file for this export, its name and Tooltip. */
     savesAs: string
@@ -140,17 +137,12 @@ export interface FrameTranslations {
     showFrame: string
     exportThisFrame: string
     removeThisFrame: string
-    /** What Rotate Frame and a Frame Technique change ask once a pass is done (ticket 1184; ConfirmDialogs card); Cancel
-     * is removeConfirmCancel. Columns where the way runs across as seen; `{way}` is the way's name, lowercased. */
-    wovenAsk: {
-      rotateTitle: string
-      techniqueTitle: string
-      rowsDone: PluralForms
-      columnsDone: PluralForms
-      rotateReset: string
-      rotateKeep: string
-      changeReset: string
-      changeKeep: string
+    /** What a Frame Technique change asks once a pass is done (ticket 1292; ConfirmDialogs card); Cancel is
+     * removeConfirmCancel. */
+    techniqueAsk: {
+      title: string
+      message: string
+      confirm: string
     }
     /** The one line under a Frame control that says what the Frame is. */
     /** The size tooltip at the Frame's bottom-right corner while it is being set: "13×13 ≈ 2.1 × 2.1 cm". */

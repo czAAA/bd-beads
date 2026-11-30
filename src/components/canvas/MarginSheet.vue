@@ -11,7 +11,6 @@ import { useRovingFocus } from '../../composables/ui/useRovingFocus'
 import type { FrameEdge } from '../../domain/frame'
 import type { FrameSettings } from '../../domain/frameShape'
 import type { Background, Project } from '../../domain/project'
-import type { SeenWay } from '../../domain/rowProgress'
 import type { Technique } from '../../domain/weave'
 import { useI18n } from '../../i18n/useI18n'
 import { marginForm, marginScale, type MarginForm } from '../../rendering/marginForm'
@@ -72,8 +71,6 @@ const emit = defineEmits<{
   key: [event: KeyboardEvent]
   'move-row': [delta: number]
   'reset-progress': []
-  /** A way chosen from Turn row direction's list (ticket 0973). */
-  'set-row-direction': [way: SeenWay]
   'toggle-row-highlight': []
   rename: [name: string]
   'set-technique': [technique: Technique]
@@ -364,7 +361,6 @@ const popoverHandlers = {
   'set-setting': (id: string, value: number) => emit('set-setting', id, value),
   'replace-bead': (beadId: string) => emit('replace-bead', beadId),
   'move-row': (delta: number) => emit('move-row', delta),
-  'set-row-direction': (way: SeenWay) => emit('set-row-direction', way),
   'toggle-row-highlight': () => emit('toggle-row-highlight'),
 }
 </script>
@@ -499,7 +495,6 @@ const popoverHandlers = {
       :stacks="stacks"
       @move-row="emit('move-row', $event)"
       @reset-progress="emit('reset-progress')"
-      @set-row-direction="emit('set-row-direction', $event)"
       @toggle-row-highlight="emit('toggle-row-highlight')"
       @replace-bead="emit('replace-bead', $event)"
       @set-letters="emit('set-letters', $event)"

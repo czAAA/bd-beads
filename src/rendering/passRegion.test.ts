@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createProject } from '../domain/createProject'
 import { placedFrame } from '../domain/layerWeave'
 import type { Project } from '../domain/project'
-import { moveToRow, toggleRowDirection } from '../domain/rowProgress'
+import { moveToRow } from '../domain/rowProgress'
 import { withLayers } from '../testUtils/layerFields'
 import { currentPassRegion } from './passRegion'
 import { OPEN_SPACE } from './space'
@@ -27,12 +27,6 @@ describe('currentPassRegion (ticket 0934)', () => {
     const project = moveToRow(framed, 5, frameIdIn(framed))
     const surface = surfaceOf(project)
     expectRegion(currentPassRegion(project, surface, frameIdIn(project)), surface.beadBox({ row: 4, column: 0, rows: 3, columns: 10 }, FRAME_ID))
-  })
-
-  it('is the current column with a column either side while rows run down the columns, turned with the view', () => {
-    const project = moveToRow(toggleRowDirection(framed, frameIdIn(framed)), 4, frameIdIn(framed))
-    const surface = surfaceOf(project, 90)
-    expectRegion(currentPassRegion(project, surface, frameIdIn(project)), surface.beadBox({ row: 0, column: 3, rows: 20, columns: 3 }, FRAME_ID))
   })
 
   it('is the last row once every row is done, and nothing without a Frame', () => {

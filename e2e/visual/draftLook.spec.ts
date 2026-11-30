@@ -15,7 +15,7 @@ const NEAR = 6
 
 for (const technique of ['loom', 'peyote', 'brick'] as const) {
   test(`${technique} in the draft look at ${ZOOM}%`, async ({ page }) => {
-    const framed = fixtureProject({ technique, columns: 40, rows: 30, rowProgress: { currentRow: 4 } })
+    const framed = fixtureProject({ technique, columns: 40, rows: 30, rowProgress: 4 })
     // A Canvas Piece round the Frame and its margin, in diagonal stripes three rows by five columns.
     const canvas: { row: number; column: number; color: string }[] = []
     for (let row = -24; row < 54; row += 1) {

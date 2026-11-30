@@ -301,7 +301,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     },
     flushPendingSave,
     countChange: sinceFile.count,
-    onRowsHeld: (project) => rowOps.tellMarkedDone(project),
+    onRowsHeld: () => rowOps.tellMarkedDone(),
     // Open in another tab (ticket 0937): nothing changes here, so no Undo step and no bead counted since the last file.
     readOnly: () => openElsewhere.value,
   })
@@ -912,7 +912,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   })
 
   /** Rotate Frame: the Frame and its own beads a quarter turn, one Undo step (ticket 471, ADR 0052, 0066). */
-  const rotateFrameFlow = useRotateFrameFlow({ edit, currentProject, announce, messages, locale: () => locale.value, dialogs, showToast })
+  const rotateFrameFlow = useRotateFrameFlow({ edit, currentProject, announce, messages, showToast })
 
   /** Rotate canvas: the picture a quarter turn, saved but no Undo step (ticket 471, ADR 0052). */
   const rotateCanvasFlow = useRotateCanvasFlow({ currentProject, replaceProject, announce, messages, turnView: (to) => turnCanvas(to) })
@@ -1174,7 +1174,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     canRemoveSelectedLine: () => removeLine.canRemoveSelectedLine.value,
     onRemoveSelectedLine: removeLine.onRemoveSelectedLine,
     hasPaintColor,
-    onToggleRowDirection: rowOps.onToggleRowDirection,
     onMoveRow: rowOps.onMoveRow,
     onResetProgress: rowOps.onResetProgress,
     onZoomIn: () => zoomIn(),
@@ -1409,7 +1408,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onFrameDrag: frameFlow.drag,
       onFrameRelease: frameFlow.release,
       onFrameCancel: frameFlow.cancel,
-      onSetRowDirection: rowOps.onSetRowDirection,
       onMoveRow: rowOps.onMoveRow,
       onResetProgress: rowOps.onResetProgress,
       // The margin sheet's tools and title block (ticket 0657): the flows the Frame and Project panels ask too
@@ -1583,13 +1581,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       removeLinePrompt: removeLine.removeLinePrompt,
       onConfirmRemoveLine: removeLine.confirmRemoveLine,
       onCancelRemoveLine: removeLine.cancelRemoveLine,
-      rotateFramePrompt: rotateFrameFlow.rotateFramePrompt,
-      onStartOverRotateFrame: rotateFrameFlow.startOverRotateFrame,
-      onKeepRowsRotateFrame: rotateFrameFlow.keepRowsRotateFrame,
-      onCancelRotateFrame: rotateFrameFlow.cancelRotateFrame,
-      techniqueChangePrompt: frameFlow.techniqueChangePrompt,
-      onStartOverTechniqueChange: frameFlow.startOverTechniqueChange,
-      onKeepRowsTechniqueChange: frameFlow.keepRowsTechniqueChange,
+      techniqueChangeName: frameFlow.techniqueChangeName,
+      onConfirmTechniqueChange: frameFlow.confirmTechniqueChange,
       onCancelTechniqueChange: frameFlow.cancelTechniqueChange,
       pendingColorRemovalHex: removeColor.pendingColorRemovalHex,
       removeColorMessage: removeColor.removeColorMessage,

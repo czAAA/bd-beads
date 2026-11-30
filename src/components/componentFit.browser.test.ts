@@ -9,7 +9,7 @@ import PageNotFound from './shell/PageNotFound.vue'
 import PrivacyPolicy from './shell/PrivacyPolicy.vue'
 import { BEAD_CATALOG } from '../domain/beads'
 import { createProject } from '../domain/createProject'
-import { moveToRow, rowProgressPosition, toggleRowDirection } from '../domain/rowProgress'
+import { moveToRow, rowProgressPosition } from '../domain/rowProgress'
 
 // Components with a fixed-size box, mounted in a real browser in every language at the layout's width edges, must keep
 // their text inside the box (ticket 552).
@@ -21,9 +21,8 @@ const CASES: [string, Component, Record<string, unknown>][] = [
   ['MenuPanel', MenuPanel, { projectCount: 1, penSeen: true }],
   ['ToolPill', ToolPill, { activeTool: 'paint', position: 'bottom', recentsInPill: [], popoverOpen: false, hasClipboard: true, colorHex: '#e63746', colorName: 'Red' }],
   ['Row progress strip by rows', RowProgressHost, { project }],
-  ['Row progress strip by columns', RowProgressHost, { project: toggleRowDirection(project, frameIdIn(project)) }],
   // Peyote by columns, the rulers' column after the count, and every row done: Pattern done (ticket 0849).
-  ['Row progress strip on peyote', RowProgressHost, { project: moveToRow(toggleRowDirection(peyote, frameIdIn(peyote)), 22, frameIdIn(peyote)) }],
+  ['Row progress strip on peyote', RowProgressHost, { project: moveToRow(peyote, 22, frameIdIn(peyote)) }],
   ['Row progress strip with every row done', RowProgressHost, { project: moveToRow(project, rowProgressPosition(project, frameIdIn(project)).total, frameIdIn(project)) }],
   // The save ring with its label open (ticket 0796): on a phone a count with no room drops out, leaving the words.
   ['SaveReminder', SaveReminder, { beads: 12345, lastFileAt: Date.now() - 3 * 24 * 60 * 60 * 1000, labelOpen: true }],

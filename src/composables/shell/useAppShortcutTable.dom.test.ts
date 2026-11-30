@@ -45,7 +45,6 @@ function mountTable(overrides: Partial<AppShortcutTableDeps> = {}) {
     canRemoveSelectedLine: () => true,
     hasPaintColor: () => true,
     onRemoveSelectedLine: vi.fn(),
-    onToggleRowDirection: vi.fn(),
     onToggleRowHighlight: vi.fn(),
     onMoveRow: vi.fn(),
     onResetProgress: vi.fn(),
@@ -312,15 +311,6 @@ describe('useAppShortcutTable', () => {
     wrapper.unmount()
   })
 
-  it('D turns the Row progress direction and P does nothing (tickets 94, 426)', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => bareProject({}) })
-    press({ key: 'p' })
-    expect(deps.onToggleRowDirection).not.toHaveBeenCalled()
-    press({ key: 'd' })
-    expect(deps.onToggleRowDirection).toHaveBeenCalledTimes(1)
-    wrapper.unmount()
-  })
-
   it('Enter moves one row on and Shift+Enter one back, only while Row progress is on (tickets 94, 178)', () => {
     const on = mountTable({ activeProject: () => framedProject })
     press({ key: 'Enter' })
@@ -429,7 +419,7 @@ describe('useAppShortcutTable', () => {
       field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }))
     }
     field.remove()
-    for (const fn of [deps.onSelectTool, deps.onToggleRulers, deps.onToggleRowDirection, deps.onClearSelection, deps.onRemoveSelectedLine, deps.onMoveRow, deps.toggleShortcutsHelp, deps.onCopy, deps.onSelectColor]) {
+    for (const fn of [deps.onSelectTool, deps.onToggleRulers, deps.onClearSelection, deps.onRemoveSelectedLine, deps.onMoveRow, deps.toggleShortcutsHelp, deps.onCopy, deps.onSelectColor]) {
       expect(fn).not.toHaveBeenCalled()
     }
     wrapper.unmount()

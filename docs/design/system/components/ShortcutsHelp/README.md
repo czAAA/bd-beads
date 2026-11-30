@@ -100,7 +100,6 @@ Apple keyboard shown. Rows the app answered that the Modal never listed are mark
 | on a handle | Move the reference picture † | ← ↑ ↓ → |
 | on a handle | … ten beads at a time † | Shift + ← ↑ ↓ → |
 | on a handle | Move a Palette color † | ⌥ + ← → |
-| row progress | Turn row direction | D |
 | row progress | Row done | Enter |
 | row progress | Back a row | Shift + Enter |
 

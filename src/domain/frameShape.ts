@@ -4,7 +4,7 @@ import { fringeLayout, fringePointRows, fringeRenamed, type FringeTop, kaleidocy
 import type { FrameEdge } from './frame'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
 import { gridGeometry, layoutGeometry, turnedGridGeometry, type LayerGeometry } from './layerGeometry'
-import { layoutOrder, rowsOrder, type RowOrder, type RowWay } from './rowOrder'
+import { layoutOrder, rowsOrder, type RowOrder } from './rowOrder'
 import type { SettingSpec } from './settingSpec'
 import { beadCell, DEFAULT_TECHNIQUE, describeWeave, TECHNIQUES, withCell, type Technique, type Weave } from './weave'
 import { type Layered, frameById } from './layerRecord'
@@ -64,8 +64,8 @@ interface FrameRules {
   sizeMm(frame: Measured, bead: Bead): { widthMm: number; heightMm: number }
   /** The Techniques it may be woven in: any, or those its Frame shape supports (ADR 0079). */
   techniques: readonly Technique[]
-  /** How Row progress steps through the Frame, worked one way. */
-  rowOrder(sheet: ShapedSheet, way: RowWay): RowOrder
+  /** How Row progress steps through the Frame. */
+  rowOrder(sheet: ShapedSheet): RowOrder
   /** What it offers: everything, or on a Custom frame all but Remove row/column, which needs plain rows (ADR 0079). */
   allows: ReadonlySet<FrameAction>
   /** Whether it is laid in its Weave's own lines, so a Drop moves its beads and it stands as the Canvas shows that Weave:
@@ -263,9 +263,9 @@ export function followsWeave(frame: Pick<FrameSheet, 'shape'> | undefined): bool
   return rulesOf(frame ?? {}).followsWeave
 }
 
-/** The Frame's Row order worked one way: what Row progress's first row, current row, next row and pass count ask. */
-export function rowOrderOf(sheet: ShapedSheet, way: RowWay): RowOrder {
-  return rulesOf(sheet).rowOrder(sheet, way)
+/** The Frame's Row order: what Row progress's first row, current row, next row and pass count ask. */
+export function rowOrderOf(sheet: ShapedSheet): RowOrder {
+  return rulesOf(sheet).rowOrder(sheet)
 }
 
 /** The setting a Custom frame is sized by, its first, its id and range; none for a Frame without a shape. */

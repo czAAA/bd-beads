@@ -37,7 +37,6 @@ describe('selectionBarPlacement (ticket 415)', () => {
   })
 })
 
-
 describe('what of the margin sheet gives way to a Selection\'s handles (tickets 498, 0657)', () => {
   const selection = { left: 100, top: 100, width: 200, height: 100 }
 

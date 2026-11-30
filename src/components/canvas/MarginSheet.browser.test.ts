@@ -5,7 +5,7 @@ import type { FrameAnchor } from '../../composables/tools/selectionBarPlacement'
 import { createProject } from '../../domain/createProject'
 import { createPalette, defaultPaletteIds } from '../../domain/palette'
 import type { Project } from '../../domain/project'
-import { moveToRow, toggleRowDirection } from '../../domain/rowProgress'
+import { moveToRow } from '../../domain/rowProgress'
 import { frameOutsetPx } from '../../rendering/rulerScale'
 import { FIT_MARGIN_PX } from '../../composables/canvas/useCanvasView'
 import { OPEN_SPACE } from '../../rendering/space'
@@ -34,10 +34,6 @@ const movePresses = ref(0)
 const frameName = ref('Sun band')
 /** How many of the Palette's colors the Frame's first row is painted in, at most. */
 const colorCount = ref(99)
-/** How many times Turn row direction has been pressed: once, the rows run left to right and Row done reads "Column
- * done"; twice, bottom to top (ticket 0851). */
-const turns = ref(0)
-
 /** Where a loom Frame of `columns` × `rows` and its sheet are at a zoom, as the surface reports them: beads of 20px at
  * 100%, its line out from them, its sheet 4 beads round them. */
 function anchorAt(at: number, across: number): FrameAnchor {
@@ -58,8 +54,7 @@ makerName: 'Ada',
     frame: { row: 0, column: 0, rows: rows.value, columns: across, technique: technique.value, techniqueSettings: { brickDrop: 2 }, beads: {}, name: frameName.value },
 })
   const painted = createPalette(defaultPaletteIds()).colors.map((color) => color.hex).slice(0, Math.min(across, colorCount.value)).reduce((drawn, color, column) => paintAt(drawn, [{ row: 0, column }], color), bare)
-  const turned = Array.from({ length: turns.value }).reduce<Project>((project) => toggleRowDirection(project, frameIdIn(project)), painted)
-  return moveToRow(turned, 0, frameIdIn(turned))
+  return moveToRow(painted, 0, frameIdIn(painted))
 }
 
 /** The Project and the id of its one Frame, as the sheet takes them. */
@@ -367,7 +362,6 @@ describe('Row progress\'s strip inside the margin (ticket 1245)', () => {
     it(`is wholly on the sheet or not drawn, at every zoom and width, in ${locale}`, async () => {
       zoom.value = 1
       columns.value = 40
-      turns.value = 0
       const { root } = await mountAt(Host, {}, { locale, width: 1280 })
       const found: string[] = []
       for (const across of [40, 5, 1]) {
@@ -394,31 +388,6 @@ describe('the band\'s row after a label changes (ticket 0851)', () => {
     const band = root.querySelector<HTMLElement>('[data-testid="margin-band"]')
     return band ? `${band.dataset.form}: ${[...band.querySelectorAll('button')].map((button) => button.getAttribute('aria-label') || button.textContent?.trim()).join(', ')}` : 'none'
   }
-
-  it('shows whole again once the shorter label is back, on every width of Frame', async () => {
-    zoom.value = 1
-    columns.value = 40
-    turns.value = 0
-    onTestFinished(() => {
-      turns.value = 0
-    })
-    const { root } = await mountAt(Host, {}, { locale: 'en', width: 1280 })
-    const found: Record<number, string[]> = {}
-    for (const across of [40, 24, 20, 18, 16, 14, 12, 10]) {
-      columns.value = across
-      turns.value = 0
-      await settled(root)
-      const before = rowOf(root)
-      // Left to right, then bottom to top: Row done reads "Column done", then "Row done" again.
-      turns.value = 1
-      await settled(root)
-      turns.value = 2
-      await settled(root)
-      const after = rowOf(root)
-      if (after !== before) found[across] = [before, after]
-    }
-    expect(found).toEqual({})
-  })
 
   it('shows whole again once English is back from the longer words of Spanish, on every width of Frame', async () => {
     zoom.value = 1

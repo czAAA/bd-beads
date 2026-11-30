@@ -29,7 +29,7 @@ function turnedFrame(): Project {
   const base = createProject({ technique: 'peyote', beadId: 'toho-cube-1.5mm', size: { width: 8, height: 8, unit: 'beads' } })
   const beads = withColors({}, [{ row: 1, column: 1, color: '#111111' }, { row: 30, column: 30, color: '#222222' }])
   const framed = withLayers(base, { beads, frame: { row: 10, column: 10, rows: 6, columns: 4, beads: {}, technique: 'brick' } })
-  return withFrameCentre(rotateFrame(framed, undefined, frameIdIn(framed))!, { x: 37.3, y: 41.9 }, frameIdIn(framed))
+  return withFrameCentre(rotateFrame(framed, frameIdIn(framed))!, { x: 37.3, y: 41.9 }, frameIdIn(framed))
 }
 
 describe('a Frame stays where it lies on the Table when the Canvas is edited (ticket 1237)', () => {

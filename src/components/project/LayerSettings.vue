@@ -29,8 +29,6 @@ const props = defineProps<{
   background?: Background
   /** A Row progress pass is done: what moves positions (its Technique's settings) waits. */
   locked?: boolean
-  /** Its Technique can still change while locked, asking first what to do with the rows woven (ticket 1184). */
-  techniqueOpen?: boolean
   /** Technique and Bead each with an Info button saying what they decide: New Project's, for a stranger who has not
    * met the words (ticket 0951). */
   explained?: boolean
@@ -61,8 +59,6 @@ const choices = computed(() => beadChoices(props.bead))
       :without-settings="withoutTechniqueSettings"
       :explained="explained"
       :disabled="locked"
-      :technique-open="techniqueOpen"
-      :technique-disabled-body="locked ? t.tooltips.rowProgressLockedTechnique : undefined"
       :testid="testid"
       @update:technique="emit('set-technique', $event)"
       @set-setting="(id, value) => emit('set-setting', id, value)"

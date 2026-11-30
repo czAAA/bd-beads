@@ -2,12 +2,11 @@ import type { FrameRef } from './grid'
 import type { Rect } from './canvas'
 import { pieceAreasOf } from './pieceAreas'
 import { beadsWithoutLine, changeFrame, frameChangeRefusal, type FrameChangeResult } from './changeFrame'
-import { finishedOnLine, lineRunsAlong, ownRowWayOf, rowProgressPosition } from './rowProgress'
+import { finishedOnLine, rowProgressPosition } from './rowProgress'
 import { frameWeave } from './layerWeave'
 import { beadsOfLayer, heldWeave, withLayer, frameById } from './layerRecord'
 import { describeWeave } from './weave'
 import type { Project } from './project'
-import type { PassDirection } from './weaveGeometry'
 import type { Selection } from './selection'
 
 /** Remove line (CONTEXT.md, ADR 0026, ticket 313): takes one row or column out of the Frame (or Piece area), closing
@@ -85,14 +84,13 @@ export function removeLineRefusal(project: Project, selection: Selection | undef
   return refusal === 'only-line' ? 'only-line' : undefined
 }
 
-/** What Remove line asks before it goes (ticket 0647, ADR 0055), its rows and columns the way the rows run. */
+/** What Remove line asks before it goes (ticket 0647, ADR 0055). */
 export type RemoveLineQuestion =
-  /** A finished row: its number counted the way the rows run (from the far edge on a reversed way), and the row Row
-   * progress shows once it has gone back by that row's passes; `shifts` where the removed line is the one that
-   * alternates (brick stitch's rows, peyote's columns, ticket 0734). */
-  | { kind: 'finished-row'; row: number; backTo: number; shifts: boolean; direction: PassDirection }
-  /** A line across finished rows, which each lose a bead and stay finished: how many. */
-  | { kind: 'across-rows'; rows: number; direction: PassDirection }
+  /** A finished row: its number counted from the end it is woven from, and the row Row progress shows once it has gone
+   * back by that row's passes; `shifts` where the removed line is the one that alternates (brick stitch's rows). */
+  | { kind: 'finished-row'; row: number; backTo: number; shifts: boolean }
+  /** A column across finished rows, which each lose a bead and stay finished: how many such beads. */
+  | { kind: 'across-rows'; rows: number }
 
 /** The question Remove line asks first, or undefined where it goes without asking: a Piece area's line, or a Frame
  * line that touches no finished pass. The one place the rule lives; the flow knows only the prompt. */
@@ -101,23 +99,20 @@ export function removeLineQuestion(project: Project, selection: Selection | unde
   if (!line || !frameById(project, ref) || removeLineRefusal(project, selection, ref)) {
     return undefined
   }
-  const own = ownRowWayOf(project, undefined, ref)
-  const { direction } = own
-  const { beads } = finishedOnLine(project, line, undefined, ref)
+  const { beads } = finishedOnLine(project, line, ref)
   if (beads === 0) {
     return undefined
   }
-  if (!lineRunsAlong(line, own)) {
-    return { kind: 'across-rows', rows: beads, direction }
+  if (line.axis === 'column') {
+    return { kind: 'across-rows', rows: beads }
   }
   const removed = changeFrame(project, { removeLine: line }, ref)
   const after = rowProgressPosition(removed.kind === 'changed' ? removed.project : project, ref)
   // As the Progress bar shows it: the row being woven, the last once every pass is done.
   const backTo = Math.min(after.current + 1, after.total)
-  const lines = line.axis === 'row' ? line.area.rows : line.area.columns
-  const row = (own.reversed ? lines - 1 - line.index : line.index) + 1
-  const { shifted, staggers } = describeWeave(frameWeave(project, ref))
-  return { kind: 'finished-row', row, backTo, shifts: shifted && staggers === `${line.axis}s`, direction }
+  const { shifted, staggers, weavesFrom } = describeWeave(frameWeave(project, ref))
+  const row = (weavesFrom === 'lastRow' ? line.area.rows - 1 - line.index : line.index) + 1
+  return { kind: 'finished-row', row, backTo, shifts: shifted && staggers === 'rows' }
 }
 
 /** Taking out the Selection's line: changeFrame's result with a Frame, else an edit of a Piece area's beads only. */

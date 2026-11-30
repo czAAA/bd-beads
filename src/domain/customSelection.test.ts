@@ -168,7 +168,7 @@ describe('Rotate on a Custom frame (ticket 0594)', () => {
 describe('Rotate Frame on a Custom frame (ticket 0594)', () => {
   it('turns the layout a quarter with its beads, swapping its sides round the same centre', () => {
     const project = paintFrame(custom('kite', 12), [{ row: 4, column: 0 }], RED)
-    const turned = rotateFrame(project, undefined, frameIdIn(project))!
+    const turned = rotateFrame(project, frameIdIn(project))!
     const before = frameOf(project)!
     const after = frameOf(turned)!
     expect(after).toMatchObject({ shape: 'kite', quarterTurns: 1, beads: before.beads })
@@ -184,9 +184,9 @@ describe('Rotate Frame on a Custom frame (ticket 0594)', () => {
 
   it('comes back as it was after four turns, and keeps its turn through the Project file', () => {
     const project = custom('star', 3)
-    const once = rotateFrame(project, undefined, frameIdIn(project))!
+    const once = rotateFrame(project, frameIdIn(project))!
     expect(parseProjectsFile(serializeProject(once)).projects).toEqual([once])
-    const four = [1, 2, 3].reduce((turned) => rotateFrame(turned, undefined, frameIdIn(turned))!, once)
+    const four = [1, 2, 3].reduce((turned) => rotateFrame(turned, frameIdIn(turned))!, once)
     expect(frameOf(four)!.quarterTurns).toBeUndefined()
     expect({ rows: frameOf(four)!.rows, columns: frameOf(four)!.columns }).toEqual({ rows: frameOf(project)!.rows, columns: frameOf(project)!.columns })
   })

@@ -6,7 +6,7 @@ import type { LayerGeometry } from '../domain/layerGeometry'
 import type { Layer } from '../domain/layers'
 import { frameContains, type Rect, type FrameSheet } from '../domain/canvas'
 import { canvasWeave, frameScale, frameWeave } from '../domain/layerWeave'
-import { currentPass, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
+import { rowProgressOf, rowProgressOn } from '../domain/rowProgress'
 import { selectionFrame, selectionHasHandles, selectionLayer as selectionLayerOf, type PastedCell, type PasteStamp, type Selection } from '../domain/selection'
 import type { VisiblePositions } from '../domain/weaveGeometry'
 import { GLINT_COLOR, ROW_MOTION, glintMs, glintWash } from './rowMotion'
@@ -210,7 +210,7 @@ function shapesOf(theme: ProjectTheme, deviceScale: number): ProjectTheme {
 
 /** One pass's positions, the current one's with none named. */
 function beadsInPass(project: DrawnProject, space: Space, geometry: LayerGeometry, at: number | undefined, ref: FrameRef, view?: VisiblePositions): PassCell[] {
-  return passCells(project, space, geometry, [at ?? currentPass(rowProgressOf(project, ref))], ref, view)
+  return passCells(project, space, geometry, [at ?? rowProgressOf(project, ref)], ref, view)
 }
 
 // The beads of the current pass lifted above their neighbours (ticket 375): drawn again over the cells so on peyote and
@@ -270,7 +270,7 @@ function drawRaisedShadow(context: DrawingContext, beads: readonly PassCell[], w
 }
 
 /** The glint (ticket 0730, BeadBoard card): each bead of a pass just finished washed in white, one after another in
- * the Row direction, `elapsed` ms after the press; opacity only. */
+ * the order its beads are woven, `elapsed` ms after the press; opacity only. */
 function drawGlint(context: DrawingContext, beads: readonly PassBead[], weave: Weave, elapsed: number, theme: ProjectTheme): void {
   const corner = drawnCornerOf(weave, 0, theme)
   context.save()

@@ -126,14 +126,14 @@ describe('changing a Custom frame\'s Rounds', () => {
 
   it('turns its Folded beads with it (ticket 0640)', () => {
     const shrunk = changed(paintFrame(triangle(4), [{ row: 3, column: 0 }], RED), { settings: { rounds: 3 } })
-    const turned = rotateFrame(shrunk, undefined, frameIdIn(shrunk))!
+    const turned = rotateFrame(shrunk, frameIdIn(shrunk))!
     expect(frameOf(turned)!.folded).toEqual(frameOf(shrunk)!.folded)
     expect(frameOf(changed(turned, { settings: { rounds: 4 } }))!.beads).toEqual({ 3: { 0: RED } })
   })
 
   it('keeps its pointer and the same beads finished on Rotate Frame, as its order turns with its layout (ticket 0647)', () => {
-    const project = withLayers(triangle(4), { ownProgress: { direction: 'rows' as const, currentRow: 2, currentColumn: 0 } })
-    const turned = rotateFrame(project, undefined, frameIdIn(project))!
+    const project = withLayers(triangle(4), { rowProgress: 2 })
+    const turned = rotateFrame(project, frameIdIn(project))!
     const finished = (woven: Project) =>
       frameLayoutOf(frameOf(woven)!)!.positions.filter(({ row, column }) => isInFinishedRow(woven, { row, column, layer: FRAME_ID }, frameIdIn(woven))).map(({ row, column }) => `${row},${column}`)
     expect(rowProgressOf(turned, frameIdIn(turned))).toEqual(rowProgressOf(project, frameIdIn(project)))
@@ -201,7 +201,7 @@ describe('every Frame action on a Custom frame, each done through its shape (ADR
   })
 
   it('holds its size still once a Row progress pass is done', () => {
-    const project = withLayers(triangle(4), { ownProgress: { direction: 'rows' as const, currentRow: 1, currentColumn: 0 } })
+    const project = withLayers(triangle(4), { rowProgress: 1 })
     expect(changeFrame(project, { set: { ...ownRect(project), columns: frameOf(project)!.columns + 6 } }, frameIdIn(project))).toEqual({ kind: 'refused', reason: 'locked' })
   })
 
@@ -431,7 +431,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       ['a 2-drop top', () => changed(earring(starter), { techniqueSettings: { brickDrop: 2 } }), 'top'],
       ['a loom top', () => changed(earring(starter), { technique: 'loom' }), 'top'],
       ['a V fringe', () => earring({ ...starter, fringeStyle: 'v' }), 'top'],
-      ['Rotate Frame', () => rotateFrame(earring(starter), undefined, frameIdIn(earring(starter)))!, 'right'],
+      ['Rotate Frame', () => rotateFrame(earring(starter), frameIdIn(earring(starter)))!, 'right'],
     ]
 
     it.each(['left', 'right', 'top', 'bottom'] as const)('grows on the side its %s handle drags, every bead staying where it lay on the Canvas', (edge) => {
@@ -542,7 +542,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
 
     it('drives the setting of the shape\'s side a handle sits on once Rotate Frame has turned it', () => {
       // A quarter turn clockwise lays the top on the right and the strands on the left.
-      const turned = rotateFrame(earring(), undefined, frameIdIn(earring()))!
+      const turned = rotateFrame(earring(), frameIdIn(earring()))!
       expect(frameOf(changed(turned, { set: dragged(turned, 'right', 1) }))!.settings!.topRows).toBe(5)
       expect(frameOf(changed(turned, { set: dragged(turned, 'left', 3) }))!.settings).toEqual({ ...settings, fringeLength: 12 })
       expect(frameOf(changed(turned, { set: dragged(turned, 'bottom', 2) }))!.settings).toEqual({ ...settings, topWidth: 8 })

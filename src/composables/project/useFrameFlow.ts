@@ -39,8 +39,6 @@ import type { MessageTone, Toast } from '../ui/useToasts'
 import type { Edit, EditFn, EditOutcome } from './useEdit'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { useDialogs, type Dialogs } from '../shell/useDialogs'
-import { techniqueChangeQuestion, type TechniqueChangeQuestion, type WovenChoice } from '../../domain/wovenLines'
-import { wovenAskPrompt } from './wovenAskPrompt'
 import { mergeBlock } from '../../domain/frameMerge'
 
 export interface FrameFlowDeps {
@@ -224,7 +222,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     return !!project && rowProgressStarted(project, frame)
   }
 
-  function applySwitch(layer: Layer, technique: Technique, values: TechniqueSettings, woven?: WovenChoice): void {
+  function applySwitch(layer: Layer, technique: Technique, values: TechniqueSettings): void {
     const project = deps.currentProject()
     if (!project) return
     const before = layerWeave(project, layer)
@@ -238,7 +236,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
       return fitted.project
     }
     const outcome =
-      isFrameLayer(layer) ? deps.edit('frame', (current) => changeFrame(current, woven ? { ...change, woven } : change, layer)) : deps.edit('exempt', rewoven)
+      isFrameLayer(layer) ? deps.edit('frame', (current) => changeFrame(current, change, layer)) : deps.edit('exempt', rewoven)
     if (outcome.kind === 'refused') return tellRefusal(outcome)
     if (outcome.kind !== 'applied') return
     const t = deps.messages()
@@ -254,33 +252,23 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (changed) deps.announce(fillBlanks(weaveSettingWords(t, changed).changed, { count: values[changed.id] ?? changed.default }))
   }
 
-  /** The question a change of the Frame's Technique asks once a pass is done (ticket 1184), and the change it waits on. */
-  const techniqueQuestion = dialogs.question<TechniqueChangeQuestion>('technique-change')
-  let pendingTechnique: { layer: FrameRef; technique: Technique; values: TechniqueSettings } | undefined
+  /** The Technique change waiting on its question: with a pass done it starts Row progress over (ticket 1292). */
+  const techniqueQuestion = dialogs.question<{ layer: FrameRef; technique: Technique; values: TechniqueSettings }>('technique-change')
 
-  /** An answer to the question: the Frame is woven in the new Technique, its rows started over or kept, one Undo step. */
-  function answerTechniqueChange(woven: WovenChoice): void {
-    const pending = pendingTechnique
-    pendingTechnique = undefined
+  /** The question answered yes: the Frame is woven in the new Technique, its Row progress reset, one Undo step. */
+  function confirmTechniqueChange(): void {
+    const pending = techniqueQuestion.value
     techniqueQuestion.value = undefined
-    if (pending) applySwitch(pending.layer, pending.technique, pending.values, woven)
+    if (pending) applySwitch(pending.layer, pending.technique, pending.values)
   }
 
   /** The question answered Cancel: the Frame keeps its Technique and its rows. */
   function cancelTechniqueChange(): void {
-    pendingTechnique = undefined
     techniqueQuestion.value = undefined
   }
 
-  /** What the Technique change dialog says while it is asked. */
-  const techniqueChangePrompt = computed(() => {
-    const asked = techniqueQuestion.value
-    if (!asked) return undefined
-    const t = deps.messages()
-    const technique = techniqueName(t, asked.technique)
-    const words = t.frame.wovenAsk
-    return wovenAskPrompt(t, deps.locale(), asked, fillBlanks(words.techniqueTitle, { technique }), words.changeReset, words.changeKeep)
-  })
+  /** The new Technique's name while the Technique change dialog asks. */
+  const techniqueChangeName = computed(() => techniqueQuestion.value && techniqueName(deps.messages(), techniqueQuestion.value.technique))
 
   /** Changes a layer's Technique or one of its settings (tickets 507, 0626, ADR 0038): at once, as every bead keeps its
    * row and column; the Frame's Technique asks first once a pass is done (ticket 1184). */
@@ -294,10 +282,8 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     const values = 'setting' in change ? weaveSettings({ technique, techniqueSettings: { ...held, [change.setting]: change.value } }) : held
     if (sameWeave(current, switchedWeave(current, technique, values))) return
     if (isFrameLayer(layer) && frameChangeRefusal(project, { technique }, layer)) return
-    const asked = isFrameLayer(layer) ? techniqueChangeQuestion(project, technique, layer) : undefined
-    if (asked) {
-      pendingTechnique = { layer: layer as FrameRef, technique, values }
-      techniqueQuestion.value = asked
+    if (isFrameLayer(layer) && technique !== current.technique && rowProgressStarted(project, layer)) {
+      techniqueQuestion.value = { layer, technique, values }
       return
     }
     applySwitch(layer, technique, values)
@@ -580,9 +566,8 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     setTechnique,
     setLayerTechnique,
     setWeaveSetting,
-    techniqueChangePrompt,
-    startOverTechniqueChange: () => answerTechniqueChange('start-over'),
-    keepRowsTechniqueChange: () => answerTechniqueChange('keep'),
+    techniqueChangeName,
+    confirmTechniqueChange,
     cancelTechniqueChange,
     fit,
     setTo,

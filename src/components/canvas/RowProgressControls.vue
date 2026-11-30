@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FrameId } from '../../domain/grid'
 import { computed, ref, watch } from 'vue'
-import { columnsAsSeen, frameRowOrder, rowProgressPosition, rowProgressStarted, seenWayOf, type SeenWay } from '../../domain/rowProgress'
+import { rowProgressPosition, rowProgressStarted, seenWayOf } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
 import { rowProgressCount } from '../../i18n/rowProgressWords'
 import { controlAction } from '../../composables/shell/controlRegistry'
@@ -11,14 +11,14 @@ import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import IconButton from '../ui/IconButton.vue'
 import ProgressTrack from './ProgressTrack.vue'
-import RowDirectionPopover from './RowDirectionPopover.vue'
+import RowSettingsPopover from './RowSettingsPopover.vue'
 
 // Row progress's strip (MarginSheet card, "Several Frames"; tickets 1176, 1223): on each Frame's margin sheet and, as
-// `woven`, under the Homepage cuff, which has nothing to turn or reset. The settings button and its list, Back a row, the
+// `woven`, under the Homepage cuff, which has nothing to reset. The settings button and its list, Back a row, the
 // counter, the track, Reset progress and Show row marks again as icons (tickets 1251, 1256) and Row done.
 const props = withDefaults(defineProps<{
   project: Project
-  /** The Frame whose Row progress this is: its own pointer, counter and direction. */
+  /** The Frame whose Row progress this is: its own pointer and counter. */
   frame: FrameId
   /** Whether the Canvas draws the Row progress look (ticket 474): the Switch is on while it does. */
   rowHighlight?: boolean
@@ -44,8 +44,6 @@ const emit = defineEmits<{
   'move-row': [delta: number]
   /** Reset progress, which asks first (ticket 455); it is only enabled once a row is done. From the icon or the list. */
   'reset-progress': []
-  /** A way chosen from the settings list (ticket 0973). */
-  'set-row-direction': [way: SeenWay]
   'toggle-row-highlight': []
 }>()
 
@@ -79,26 +77,16 @@ watch(
   },
 )
 
-const columnWise = computed(() => columnsAsSeen(props.project, props.frame))
-
-/** Row done and Back a row name what is woven in the direction the rows run: a row, or a column (ticket 411). */
-const doneLabel = computed(() => (columnWise.value ? t.value.rowProgress.columnNextButton : t.value.rowProgress.nextButton))
-const notDoneLabel = computed(() => (columnWise.value ? t.value.rowProgress.columnPreviousButton : t.value.rowProgress.previousButton))
-
 /** Every pass is done (ticket 0849, F-04-09): the counter says Pattern done, so it can't be read as the last row or as
  * never started. */
 const allDone = computed(() => position.value.total > 0 && position.value.current >= position.value.total)
-const allDoneBody = computed(() => (columnWise.value ? t.value.rowProgress.everyColumnDone : t.value.rowProgress.everyRowDone))
 
 /** The counter names its step, "Row 7 of 10", and on peyote, where a line takes two passes, "Pass 3 of 27 · row 2"
  * with the rulers' row (tickets 0849 F-04-03, 0972); a Custom frame's "Round 3 of 9". A narrow strip shows "7/10". */
 const count = computed(() => rowProgressCount(t.value.rowProgress, props.project, props.frame))
 
-/** The way the arrows point: drawn for top to bottom (ticket 0589), turned to the way the rows run as seen, which Row
- * progress keeps (spec 1182). */
+/** The way the arrows point: drawn for top to bottom (ticket 0589), turned to the way the rows run as seen. */
 const arrowTurn = computed(() => seenWayOf(props.project, props.frame))
-/** A Custom frame's rows run one way only: its list holds no directions. */
-const turns = computed(() => frameRowOrder(props.project, props.frame).turns)
 const canReset = computed(() => rowProgressStarted(props.project, props.frame))
 
 /** The settings list (tickets 0973, 1251): its button's press opens it and turns nothing. */
@@ -131,7 +119,7 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
 <template>
   <div class="row-progress" :class="[`row-progress--${form}`, phone && 'row-progress--phone', compact && `row-progress--compact row-progress--compact-${compact}`, { 'row-progress--short': shortCount }]" :data-testid="`${testid}-strip`">
   <template v-for="(item, index) in items" :key="`${item}-${index}`">
-    <!-- The strip's one settings button (ticket 1251): its list holds the ways, Show row marks and Reset progress. -->
+    <!-- The strip's one settings button (ticket 1251): its list holds Show row marks and Reset progress. -->
     <IconButton
       v-if="item === 'settings'"
       variant="plain"
@@ -149,7 +137,7 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
       v-else-if="item === 'back' && arrowBack"
       variant="plain"
       :action="actions.notDone"
-      :label="notDoneLabel"
+      :label="t.rowProgress.previousButton"
       icon="arrow-up"
       class="row-progress__back"
       :class="`row-progress__arrow--${arrowTurn}`"
@@ -164,13 +152,13 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
       class="row-progress__back"
       :class="`row-progress__arrow--${arrowTurn}`"
       :action="actions.notDone"
-      :label="notDoneLabel"
+      :label="t.rowProgress.previousButton"
       icon="arrow-up"
       :disabled="position.current === 0"
       :data-testid="`${testid}-previous`"
       @click="emit('move-row', -1)"
     >
-      {{ notDoneLabel }}
+      {{ t.rowProgress.previousButton }}
     </AppButton>
     <!-- The counter is text; once every pass is done it reads Pattern done. -->
     <p
@@ -195,7 +183,7 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
       :flares="flares"
       compact
       glints
-      :label="columnWise ? t.rowProgress.columnFinishedLabel : t.rowProgress.finishedLabel"
+      :label="t.rowProgress.finishedLabel"
       :min="0"
       :max="position.total"
       :now="position.current"
@@ -231,27 +219,24 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
       class="row-progress__done"
       :class="[`row-progress__arrow--${arrowTurn}`, { 'row-progress__done--icon': arrowDone }]"
       :action="actions.done"
-      :label="doneLabel"
+      :label="t.rowProgress.nextButton"
       trailing-icon="arrow-down"
       :disabled="position.current >= position.total"
-      :disabled-body="allDoneBody"
-      :aria-label="arrowDone ? doneLabel : undefined"
+      :disabled-body="t.rowProgress.everyRowDone"
+      :aria-label="arrowDone ? t.rowProgress.nextButton : undefined"
       :data-testid="`${testid}-next`"
       @click="emit('move-row', 1)"
     >
-      <span class="row-progress__words">{{ doneLabel }}</span>
+      <span class="row-progress__words">{{ t.rowProgress.nextButton }}</span>
     </AppButton>
   </template>
-  <RowDirectionPopover
+  <RowSettingsPopover
     v-if="listOpen && settingsEl"
     :anchor="settingsEl"
-    :current="arrowTurn"
-    :turns="turns"
     :row-highlight="rowHighlight"
     :can-reset="canReset"
     :testid="testid"
     @close="listOpen = false"
-    @choose="emit('set-row-direction', $event)"
     @toggle-row-highlight="emit('toggle-row-highlight')"
     @reset="emit('reset-progress')"
   />

@@ -38,13 +38,12 @@ English follows the audit's proposal (F-01-10, F-03-15); the other languages are
 
 ## Row in view copy (ticket 0934)
 
-After Row done and Back a row the announcer says where the weaving is, in the counter's own words, once per move (ScreenReaders card): `{unit}` is Row or Column, a Custom frame says its pass as the counter does ("Round 3 of 9"), and the last pass done says Pattern done.
+After Row done and Back a row the announcer says where the weaving is, in the counter's own words, once per move (ScreenReaders card): `{unit}` is Row or Pass, a Custom frame says its pass as the counter does ("Round 3 of 9"), and the last pass done says Pattern done.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
 | {unit} {current} of {total} (announced) | {unit} {current} из {total} | {unit} {current} з {total} | {unit} {current} з {total} | 第 {current} {unit}，共 {total} {unit} | {unit} {current} de {total} | {unit} {current} z {total} |
 | Pass {current} of {total}, row {line} (announced, peyote) | Проход {current} из {total}, ряд {line} | Прохід {current} з {total}, ряд {line} | Праход {current} з {total}, рад {line} | 第 {current} 趟，共 {total} 趟，第 {line} 行 | Pasada {current} de {total}, fila {line} | Przejście {current} z {total}, rząd {line} |
-| Pass {current} of {total}, column {line} | Проход {current} из {total}, столбец {line} | Прохід {current} з {total}, стовпець {line} | Праход {current} з {total}, слупок {line} | 第 {current} 趟，共 {total} 趟，第 {line} 列 | Pasada {current} de {total}, columna {line} | Przejście {current} z {total}, kolumna {line} |
 
 English follows the audit's proposal (UX-015, UX-017); the other languages are proposals for review with the build.
 
@@ -55,7 +54,6 @@ The counter names its step in the announcer's words: `{unit} {current} of {total
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
 | Back a row | Назад на ряд | Назад на ряд | Назад на рад | 退回一行 | Atrás una fila | Rząd wstecz |
-| Back a column | Назад на столбец | Назад на стовпець | Назад на слупок | 退回一列 | Atrás una columna | Kolumna wstecz |
 | This row is marked done. Press Back a row to change it. | Этот ряд отмечен как готовый. Нажмите «Назад на ряд», чтобы изменить его. | Цей ряд позначено як готовий. Натисніть «Назад на ряд», щоб змінити його. | Гэты рад пазначаны як гатовы. Націсніце «Назад на рад», каб змяніць яго. | 这一行已标记为完成。按“退回一行”即可更改。 | Esta fila está marcada como terminada. Pulsa «Atrás una fila» para cambiarla. | Ten rząd jest oznaczony jako gotowy. Naciśnij „Rząd wstecz”, aby go zmienić. |
 | {step}, row {line} (announced, peyote) | {step}, ряд {line} | {step}, ряд {line} | {step}, рад {line} | {step}，第 {line} 行 | {step}, fila {line} | {step}, rząd {line} |
 

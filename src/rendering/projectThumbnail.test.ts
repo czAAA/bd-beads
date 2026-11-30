@@ -118,7 +118,7 @@ describe('thumbnailPixels', () => {
 
   it('draws a Frame turned by Rotate Frame as it lies: its first row down the right side (ticket 0667)', () => {
     const upright = project([['#ff0000', '#ff0000', '#ff0000', '#ff0000'], ['#0000ff', '#0000ff', '#0000ff', '#0000ff']])
-    const image = thumbnailPixels(rotateFrame(upright, undefined, frameIdIn(upright))!, 8, frameIdIn(upright))
+    const image = thumbnailPixels(rotateFrame(upright, frameIdIn(upright))!, 8, frameIdIn(upright))
 
     expect([image.width, image.height]).toEqual([4, 8])
     expect(pixel(image, 3, 1)).toEqual(RED)
@@ -186,7 +186,7 @@ describe('thumbnailPixels', () => {
 describe('a thumbnail follows the Frame alone, never the Canvas\'s turn (spec 1182, ticket 1186)', () => {
   it.each(['loom', 'peyote', 'brick'] as const)('draws a %s Frame the same over a Canvas turned under it alone', (technique) => {
     const grid = [['#ff0000', '#0000ff', null], [null, '#ff0000', '#0000ff']]
-    for (const framed of [project(grid, 0, technique), rotateFrame(project(grid, 0, technique), undefined, frameIdIn(project(grid, 0, technique)))!]) {
+    for (const framed of [project(grid, 0, technique), rotateFrame(project(grid, 0, technique), frameIdIn(project(grid, 0, technique)))!]) {
       // As the library draws it, by the Frame's own turn (ProjectThumbnail).
       const drawn = thumbnailPixels(withLaidTurn(framed, undefined, frameIdIn(framed)), 24, frameIdIn(framed))
       for (const turn of [90, 180, 270, 37.5]) expect(thumbnailPixels(withLaidTurn(withCanvas(framed, { orientation: turn }), undefined, frameIdIn(framed)), 24, frameIdIn(withLaidTurn(withCanvas(framed, { orientation: turn }), undefined, frameIdIn(framed))))).toEqual(drawn)

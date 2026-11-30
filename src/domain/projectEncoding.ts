@@ -263,7 +263,7 @@ function encodeFrame(frame: FrameLayer, centre: { x: number; y: number }): Encod
   return { ...encodeLayer(rest as FrameLayer), centreMm: { x: roundedMm(centre.x), y: roundedMm(centre.y) } }
 }
 
-/** The Project a file version 13 to 18 or library version 6 to 10 value holds (ticket 0664); it still goes through
+/** The Project a file version 13 to 19 or library version 6 to 11 value holds (ticket 0664); it still goes through
  * normalizeProject. A Frame stored before version 15 has its orientation read back as its quarter turns on the Canvas. */
 export function decodeProject(encoded: EncodedProject): LayeredProject {
   const [canvas, ...frames] = encoded.layers.map(decodeLayer)

@@ -3,7 +3,7 @@ import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { createProject } from './createProject'
 import { deleteAll } from './drawing'
-import { moveToRow, ownRowWayOf, rowProgressOf } from './rowProgress'
+import { moveToRow, rowProgressOf } from './rowProgress'
 import { rotateFrame, turnCanvasTo } from './rotate'
 import { replaceBead } from './projectBead'
 import { emptyHistory, pushHistory } from './history'
@@ -46,7 +46,7 @@ describe('snapshotOf and restoreSnapshot', () => {
   })
 
   it('put the Frame back where it was on the table, under the Canvas as it lies now (ticket 1188)', () => {
-    const before = rotateFrame(createProject({ technique: 'loom', beadId: roundBead.id, size: { width: 4, height: 3, unit: 'beads' } }), undefined, frameIdIn(createProject({ technique: 'loom', beadId: roundBead.id, size: { width: 4, height: 3, unit: 'beads' } })))!
+    const before = rotateFrame(createProject({ technique: 'loom', beadId: roundBead.id, size: { width: 4, height: 3, unit: 'beads' } }), frameIdIn(createProject({ technique: 'loom', beadId: roundBead.id, size: { width: 4, height: 3, unit: 'beads' } })))!
     const turned = turnCanvasTo(withLayers(before, { beads: { 9: { 9: '#e63746' } } }), 90, { x: 3, y: -1.5 })
     const restored = restoreSnapshot(turned, snapshotOf(before))
     // Its origin moved 3 and -1.5 bead widths on screen, in mm on the Table (spec 1234).
@@ -54,7 +54,6 @@ describe('snapshotOf and restoreSnapshot', () => {
     expect(canvasOf(restored).origin).toEqual({ x: expect.closeTo(3 * 1.65), y: expect.closeTo(-1.5 * 1.65) })
     expect(frameOf(restored)).toMatchObject({ angle: frameOf(before)!.angle, centre: frameOf(before)!.centre })
     expect(rowProgressOf(restored, frameIdIn(restored))).toEqual(rowProgressOf(before, frameIdIn(before)))
-    expect(ownRowWayOf(restored, undefined, frameIdIn(restored))).toEqual(ownRowWayOf(before, undefined, frameIdIn(before)))
   })
 
   it('keep each layer\'s Background as it is now, a view and no Undo step (ticket 0666)', () => {

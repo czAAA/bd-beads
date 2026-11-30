@@ -7,7 +7,6 @@ import { hasCanvasBeads, hasProjectBeads } from '../../domain/layerBeads'
 import { rowProgressOn, rowProgressStarted } from '../../domain/rowProgress'
 import { fillBlanks } from '../../domain/fillBlanks'
 import type { ShelfRefusal } from '../../domain/shelf'
-import { frameTechniqueWaits } from '../../domain/wovenLines'
 import type { Project } from '../../domain/project'
 import type { Tool } from '../../domain/tool'
 import type { Translations } from '../../i18n/translations'
@@ -88,7 +87,6 @@ export interface ControlDeps {
   onRemoveSelectedLine: () => void
   /** Whether a color is chosen to paint with: Fill needs one. */
   hasPaintColor: () => boolean
-  onToggleRowDirection: () => void
   /** Shows or hides the Row progress look on the Canvas (ticket 474). */
   onToggleRowHighlight: () => void
   onMoveRow: (delta: number) => void
@@ -552,15 +550,6 @@ export const CONTROLS: readonly ControlAction[] = [
     disabledBody: (t: Translations) => t.tooltips.exportSelectionCustom,
   }),
   {
-    id: 'row-direction',
-    icon: 'turn-row-direction',
-    name: (t) => t.rowProgress.directionButton,
-    body: (t) => t.tooltips.rowDirection,
-    group: 'rowProgress',
-    chords: [{ key: 'd', label: 'D' }],
-    run: (deps) => deps.onToggleRowDirection(),
-  },
-  {
     id: 'row-highlight',
     icon: 'row-highlight',
     name: (t) => t.rowProgress.highlightButton,
@@ -610,7 +599,7 @@ export const CONTROLS: readonly ControlAction[] = [
     enabled: hasFrame,
     disabledBody: (t: Translations) => t.tooltips.setFrameFirst,
   }),
-  // A view setting like Row direction: allowed after a Row progress pass is done, so only an empty Canvas disables it (ticket 471).
+  // A view setting: allowed after a Row progress pass is done, so only an empty Canvas disables it (ticket 471).
   unkeyed('rotate-canvas', (t) => t.canvas.rotateCanvasLabel, 'canvas', {
     icon: 'rotate-canvas',
     body: (t) => t.tooltips.rotateCanvas,
@@ -638,15 +627,6 @@ export const CONTROLS: readonly ControlAction[] = [
       return !!project && rowProgressStarted(project, frameOfDeps(deps, project))
     },
     disabledBody: (t: Translations) => t.tooltips.noProgressToReset,
-  }),
-  unkeyed('change-technique', (t) => t.form.techniqueLabel, 'canvas', {
-    body: (t) => t.tooltips.changeTechnique,
-    // Once a pass is done it asks first (ticket 1184); only a Custom frame's waits.
-    enabled: (deps: ControlDeps) => {
-      const project = deps.activeProject()
-      return !project || !frameTechniqueWaits(project, frameOfDeps(deps, project))
-    },
-    disabledBody: (t: Translations) => t.tooltips.rowProgressLockedTechnique,
   }),
   unkeyed('fit-to-drawing', (t) => t.frame.fitToDrawing, 'canvas', {
     body: (t) => t.tooltips.fitToDrawing,

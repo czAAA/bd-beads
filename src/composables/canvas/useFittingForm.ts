@@ -8,7 +8,7 @@ export interface FittingFormDeps<F extends string> {
   /** The width of the form shown now, read from the page; 0 where nothing is laid out (jsdom). */
   measure: () => number
   observed: () => readonly (Element | null | undefined)[]
-  /** What the forms' labels say, as one key: when it changes (a row direction, a language), every width learnt is
+  /** What the forms' labels say, as one key: when it changes (a counter, a language), every width learnt is
    * forgotten and the best form is measured again (ticket 0851). */
   labels: () => string
 }

@@ -1,12 +1,12 @@
 import { withColors, type BeadMap, type FrameSheet } from './canvas'
-import type { FrameId, GridPosition } from './grid'
+import type { GridPosition } from './grid'
 import { hasProjectBeads } from './layerBeads'
 import type { LayerSheet } from './layers'
-import { canvasOf, frameById, frameIdOf, framesOf, startingRowProgressOf, withLayer } from './layerRecord'
+import { canvasOf, frameById, frameIdOf, framesOf, withLayer } from './layerRecord'
 import { withFrameSheet } from './frameSheet'
 import { startOrientation } from './weave'
 import { touch, type Project } from './project'
-import { isInitialRowProgress, rowProgressOf } from './rowProgress'
+import { rowProgressStarted } from './rowProgress'
 
 // The drawing commands' changes to beads: painting a stroke on a layer, and Delete all.
 
@@ -23,12 +23,10 @@ export function paintCells({ beads, geometry, edge }: LayerSheet, positions: Gri
  * Frame's centre and turn as they were (spec 1234). Ignores the Row progress lock. The same instance if already so. */
 export function deleteAll(project: Project): Project {
   const frames = framesOf(project).map(frameIdOf)
-  // Row progress starts afresh: the first pass, the Frame Technique's way as the Frame lies (spec 1182).
-  const startOf = (id: FrameId) => startingRowProgressOf(frameById(project, id)!)
   const turn = startOrientation(canvasOf(project).technique)
   const settled = frames.every((id) => {
     const frame = frameById(project, id)!
-    return !frame.folded && isInitialRowProgress(rowProgressOf(project, id), startOf(id))
+    return !frame.folded && !rowProgressStarted(project, id)
   })
   if (!hasProjectBeads(project) && settled && canvasOf(project).orientation === turn && !canvasOf(project).tableTurn) {
     return project
@@ -36,7 +34,7 @@ export function deleteAll(project: Project): Project {
 
   const { tableTurn: _turn, ...canvas } = canvasOf(project)
   const turned = { ...project, layers: [{ ...canvas, orientation: turn }, ...project.layers.slice(1)] as Project['layers'] }
-  const unfolded = frames.reduce((next, id) => withFrameSheet(next, { ...withoutFolded(frameById(next, id)!), rowProgress: startOf(id) }, { frame: id }), turned)
+  const unfolded = frames.reduce((next, id) => withFrameSheet(next, { ...withoutFolded(frameById(next, id)!), rowProgress: 0 }, { frame: id }), turned)
   const emptied = frames.reduce((next, id) => withLayer(next, id, { beads: {} }), withLayer(unfolded, 'canvas', { beads: {} }))
   return touch(emptied, {})
 }

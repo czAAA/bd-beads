@@ -1,15 +1,16 @@
 // @vitest-environment node
 import { frameIdIn } from '../testUtils/frameId'
-import type { OwnRowProgress } from './rowProgress'
+import { type OwnRowProgress } from './rowProgress'
+import type { Project } from './project'
+import { changeFrame } from './changeFrame'
 import { describe, expect, it } from 'vitest'
 import { createProject } from './createProject'
-import { moveToRow, rowProgressOf, toggleRowDirection } from './rowProgress'
+import { moveToRow, rowProgressOf, type SeenRowProgress } from './rowProgress'
 import { decodeProject, encodeProject } from './projectEncoding'
 import { normalizeProject } from './storedProject'
 import { rotateCanvas, turnTableTo } from './rotate'
 import { coversOf } from './sheets'
 import { tableTurnOf } from './table'
-import { withFrame } from '../testUtils/withFrame'
 import { BEAD_CATALOG } from './beads'
 import { beadsOfLayer, canvasOf, frameOf, orientationOf } from './layerRecord'
 import { replaceBead } from './projectBead'
@@ -42,15 +43,6 @@ describe('normalizeProject', () => {
     expect(withSizes(1.6, 1.3)).toMatchObject({ widthMm: 1.3, heightMm: 1.6 })
     expect(withSizes(1.3, 1.6)).toMatchObject({ widthMm: 1.3, heightMm: 1.6 })
     expect(withSizes(1.7, 1.2)).toMatchObject({ widthMm: 1.7, heightMm: 1.2 })
-  })
-
-  it('keeps a reversed way and its pointers through a save, and opens an old file with neither (ticket 0589)', () => {
-    const framed = withFrame(createProject({ technique: 'loom', beadId: cubeBead.id, size: { width: 3, height: 4, unit: 'beads' } }), { row: 0, column: 0, rows: 4, columns: 3 }, frameIdIn(createProject({ technique: 'loom', beadId: cubeBead.id, size: { width: 3, height: 4, unit: 'beads' } })))
-    const upward = moveToRow(toggleRowDirection(toggleRowDirection(framed, frameIdIn(framed)), frameIdIn(framed)), 3, frameIdIn(toggleRowDirection(toggleRowDirection(framed, frameIdIn(framed)), frameIdIn(framed))))
-    const reopened = normalizeProject(JSON.parse(JSON.stringify(upward)))
-
-    expect(rowProgressOf(reopened, frameIdIn(reopened))).toEqual({ way: 'up', up: 3 })
-    expect(rowProgressOf(normalizeProject(JSON.parse(JSON.stringify(framed))), frameIdIn(normalizeProject(JSON.parse(JSON.stringify(framed)))))).toEqual({ way: 'down' })
   })
 
   it('gives a Project saved as a fixed grid beads by position and a Frame the size of that grid (ADR 0026)', () => {
@@ -129,7 +121,7 @@ describe('normalizeProject', () => {
 
     const normalized = normalizeProject(legacy as never)
 
-    expect(rowProgressOf(normalized, frameIdIn(normalized))).toEqual({ way: 'down' })
+    expect(rowProgressOf(normalized, frameIdIn(normalized))).toBe(0)
     expect(orientationOf(normalized)).toBe(0)
   })
 
@@ -163,18 +155,6 @@ describe('normalizeProject', () => {
     expect((normalized as unknown as { colorBeadOverrides?: unknown }).colorBeadOverrides).toBeUndefined()
   })
 
-  it('keeps the row pointer of progress saved before row direction existed, running it along the grid rows', () => {
-    const base = createProject({
-      technique: 'loom',
-      beadId: cubeBead.id,
-      size: { width: 15, height: 30, unit: 'mm' },
-    })
-
-    const normalized = normalizeProject({ ...legacyRecordOf(base), rowProgress: { currentRow: 5 } as OwnRowProgress })
-
-    expect(rowProgressOf(normalized, frameIdIn(normalized))).toEqual({ way: 'down', down: 5 })
-  })
-
   it('drops the stored real-world size a Project saved before ADR 0026 still carries, and keeps its grid', () => {
     const base = createProject({ technique: 'loom', beadId: cubeBead.id, size: { width: 15, height: 30, unit: 'mm' } })
     const legacy = { ...legacyRecordOf(base), widthMm: 15, heightMm: 30 }
@@ -188,24 +168,85 @@ describe('normalizeProject', () => {
     expect(beadsOfLayer(normalized, 'canvas')).toBe(beadsOfLayer(base, 'canvas'))
   })
 
-  it('clamps row and column pointers that no longer fit the Project', () => {
+  it('clamps a count that no longer fits the Frame', () => {
     const base = createProject({
       technique: 'loom',
       beadId: cubeBead.id,
       size: { width: 15, height: 30, unit: 'mm' }, // 10 columns x 20 rows
     })
 
-    const normalized = normalizeProject(withLayers(base, { rowProgress: { way: 'right', down: 999, right: 999 } }))
+    const normalized = normalizeProject(withLayers(base, { rowProgress: 999 }))
 
-    expect(rowProgressOf(normalized, frameIdIn(normalized))).toEqual({ way: 'right', down: 20, right: 10 })
+    expect(rowProgressOf(normalized, frameIdIn(normalized))).toBe(20)
   })
 })
 
 describe('a Project saved with the retired Lift (ticket 1177, removed)', () => {
   it('still opens, the setting dropped', () => {
     const stored = JSON.parse(JSON.stringify(createProject({ technique: 'loom', beadId: cubeBead.id, size: { width: 3, height: 4, unit: 'beads' } })))
-    stored.layers.find((layer: { rowProgress?: unknown }) => layer.rowProgress).lifted = true
+    stored.layers.find((layer: object) => 'rowProgress' in layer).lifted = true
     expect(frameOf(normalizeProject(stored))).not.toHaveProperty('lifted')
   })
 })
 
+
+describe('Row progress saved while the way could be chosen (ticket 1292)', () => {
+  const made = (technique: 'loom' | 'peyote' | 'brick') => createProject({ technique, beadId: cubeBead.id, size: { width: 6, height: 8, unit: 'beads' } })
+  const opened = (project: Project) => {
+    const read = normalizeProject(project)
+    return rowProgressOf(read, frameIdIn(read))
+  }
+  /** A Project as file versions 15 to 18 held it: its Frame `turns` quarters round, the way as seen and its counts. */
+  const seen = (technique: 'loom' | 'peyote' | 'brick', turns: number, rowProgress: SeenRowProgress) => {
+    const stored = JSON.parse(JSON.stringify(made(technique)))
+    Object.assign(stored.layers[1], { angle: 90 * turns, rowProgress })
+    return stored as Project
+  }
+
+  it.each([
+    // The new fixed way as the Frame lies, from file version 15.
+    ['loom', 0, 'down'],
+    ['loom', 1, 'left'],
+    ['peyote', 1, 'right'],
+    ['peyote', 0, 'up'],
+    ['brick', 0, 'up'],
+    ['brick', 2, 'down'],
+  ] as const)('keeps a %s Frame\'s count, turned %i quarters, where its saved way runs %s', (technique, turns, way) => {
+    expect(opened(seen(technique, turns, { way, [way]: 3 }))).toBe(3)
+  })
+
+  it('starts at the first pass where the saved current way runs another way, dropping the other counts', () => {
+    expect(opened(seen('loom', 0, { way: 'up', down: 3, up: 2 }))).toBe(0)
+    expect(opened(seen('peyote', 1, { way: 'down', down: 3, right: 2 }))).toBe(0)
+  })
+
+  /** A Project as a file before version 15 held it: Row progress in the Frame's own rows. */
+  const own = (technique: 'loom' | 'peyote' | 'brick', rowProgress: OwnRowProgress) => ({ ...legacyRecordOf(made(technique)), rowProgress }) as unknown as Project
+
+  it('keeps an older file\'s count along the own rows the Technique is woven, however the Frame lies', () => {
+    expect(opened(own('loom', { currentRow: 3 }))).toBe(3)
+    expect(opened(own('peyote', { reversed: true, currentRow: 0, currentRowBack: 4 }))).toBe(4)
+    expect(opened(own('brick', { reversed: true, currentRow: 0, currentRowBack: 2 }))).toBe(2)
+  })
+
+  it('starts an older file\'s Frame at the first pass where it ran another end or down its columns', () => {
+    expect(opened(own('loom', { reversed: true, currentRow: 3, currentRowBack: 2 }))).toBe(0)
+    expect(opened(own('loom', { direction: 'columns', currentRow: 3, currentColumn: 2 }))).toBe(0)
+    expect(opened(own('peyote', { currentRow: 4, currentRowBack: 2 }))).toBe(0)
+  })
+
+  it('keeps a Custom frame\'s count along its rows whatever way an older file named', () => {
+    const open = made('loom')
+    const placed = changeFrame(open, { custom: { shape: 'triangle', size: 4, centre: { row: 20, column: 20 } } }, frameIdIn(open))
+    if (placed.kind !== 'changed') throw new Error('expected a Triangle')
+    const stored = JSON.parse(JSON.stringify(placed.project))
+    stored.layers[1].rowProgress = { direction: 'columns', reversed: true, currentRow: 2 }
+    delete stored.layers[1].angle
+    expect(opened(stored)).toBe(2)
+  })
+
+  it('reads back the one count a save of today holds', () => {
+    const woven = moveToRow(made('peyote'), 5, frameIdIn(made('peyote')))
+    expect(opened(JSON.parse(JSON.stringify(woven)))).toBe(5)
+  })
+})

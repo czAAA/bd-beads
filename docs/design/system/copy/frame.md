@@ -55,7 +55,7 @@ Remove Frame? names what goes (Frame card, ConfirmDialogs card): the Frame with 
 
 ## Margin sheet copy (ticket 0655)
 
-The Frame's margin as a drafting sheet (MarginSheet card). The tools on the sheet keep their existing names, Tooltips and confirmations (Rotate Frame, Edit Frame, Export, Remove Frame, Move Frame, Row done, Back a row, Turn row direction, Reset progress, Row highlight, Letters, Technique, by {maker}, Name this Frame, Your name, Custom color). The margin is "поля" in Russian and Ukrainian, as the margins of a sheet of paper, and "margines" in Polish. Belarusian, Spanish and Chinese are written with the build (tickets 0656 to 0658).
+The Frame's margin as a drafting sheet (MarginSheet card). The tools on the sheet keep their existing names, Tooltips and confirmations (Rotate Frame, Edit Frame, Export, Remove Frame, Move Frame, Row done, Back a row, Reset progress, Row highlight, Letters, Technique, by {maker}, Name this Frame, Your name, Custom color). The margin is "поля" in Russian and Ukrainian, as the margins of a sheet of paper, and "margines" in Polish. Belarusian, Spanish and Chinese are written with the build (tickets 0656 to 0658).
 
 The roomy title block (ticket 1015) adds no copy: its Bead, Change, the Bead pickers, "Sets size, weight and colors." and the key's "{count} beads" are the strings Layer settings, the Bead picker and the printed chart already use, and its pick asks the existing "Replace bead?".
 
@@ -128,8 +128,6 @@ The Printable chart's two switches in the Export panel and the Frame panel's exp
 | What Large beads does (its Info button's name) | Что делают Крупные бисеринки | Що роблять Великі бісерини | Што робяць Буйныя бісерынкі | 大珠子的作用 | Para qué sirven las Cuentas grandes | Do czego służą Duże koraliki |
 | Every bead on the chart is 3 mm or more, easier to read. A big piece takes more pages. (its Info button's body) | Каждая бисеринка на схеме не меньше 3 мм, так её легче читать. Большое изделие займёт больше страниц. | Кожна бісерина на схемі щонайменше 3 мм, так її легше читати. Великий виріб займе більше сторінок. | Кожная бісерынка на схеме не меншая за 3 мм, так яе лягчэй чытаць. Вялікі выраб зойме больш старонак. | 图样上每颗珠子至少 3 毫米，更易看清。大作品会多占几页。 | Cada cuenta del esquema mide 3 mm o más, para leerlo mejor. Una pieza grande ocupa más páginas. | Każdy koralik na schemacie ma co najmniej 3 mm, łatwiej go odczytać. Duża praca zajmie więcej stron. |
 | Row by row (the switch; the Word chart's own title) | Ряд за рядом | Рядок за рядком | Рад за радам | 逐行说明 | Fila por fila | Rząd po rzędzie |
-| Rows run (the label above the way chips, ticket 1172) | Ряды идут | Рядки йдуть | Рады ідуць | 行的方向 | Las filas van | Rzędy idą |
-| As progress (the chip that follows Row progress) | Как прогресс | Як прогрес | Як прагрэс | 随进度 | Como el progreso | Jak postęp |
 | What Row by row does (its Info button's name) | Что делает Ряд за рядом | Що робить Рядок за рядком | Што робіць Рад за радам | 逐行说明的作用 | Para qué sirve Fila por fila | Do czego służy Rząd po rzędzie |
 | Adds pages that write out each row as counts of letters, with a box to tick as you finish it. (its Info button's body) | Добавляет страницы, где каждый ряд расписан буквами и числами, с квадратиком, чтобы отметить готовый ряд. | Додає сторінки, де кожен рядок розписано літерами й числами, з квадратиком, щоб позначити готовий рядок. | Дадае старонкі, дзе кожны рад распісаны літарамі і лічбамі, з квадрацікам, каб адзначыць гатовы рад. | 添加几页，把每一行写成字母和数量，并附一个方框，完成后打勾。 | Añade páginas que escriben cada fila con letras y números, con una casilla para marcarla al terminarla. | Dodaje strony, na których każdy rząd jest rozpisany literami i liczbami, z polem do odhaczenia gotowego rzędu. |
 | Show each color's letter on its beads, so colors can be told apart on screen. Printed charts always have the letters. (Letters' Info body; replaces "Print each color's letter on its beads, …") | Показывать букву цвета на каждой бисеринке, чтобы цвета различались на экране. На печатной схеме буквы есть всегда. | Показувати літеру кольору на кожній бісерині, щоб кольори розрізнялися на екрані. На друкованій схемі літери є завжди. | Паказваць літару колеру на кожнай бісерынцы, каб колеры адрозніваліся на экране. На друкаванай схеме літары ёсць заўсёды. | 在每颗珠子上显示颜色字母，方便在屏幕上区分颜色。打印的图样总是带有字母。 | Muestra la letra de cada color en sus cuentas, para distinguir los colores en pantalla. Los esquemas impresos siempre llevan las letras. | Pokazuj literę koloru na każdym koraliku, by kolory dało się odróżnić na ekranie. Drukowany schemat zawsze ma litery. |
@@ -195,7 +193,7 @@ Export quality and the two switches stand under both files, Picture then Printab
 
 ## Several Frames (approved 2026-11-24, ticket 1221; built by 1222 and 1223)
 
-The Frames in the Project panel, the ··· Frame popover and the Margin color popover's Background row (ProjectPanel and MarginSheet cards). Strings not listed keep their existing keys (Frame from starter, Fit a Frame to the drawing, Drag a Frame, the band's tool names, Beads needed, Estimated size, the edge names, Reset progress, Show row marks, the four directions; the popover's "size", "beads" and "Rows are marked done. Reset progress to change the size." are `sizeHeading`, `sizeUnit` and `sizeLockedLine`, and "background" is the Layer settings' Background). The other languages were written with the build (ticket 1222); "A Project holds up to {count} Frames." is counted in the language's own forms (Frame, Frames; рамки, рамок), so raising the limit needs no new copy.
+The Frames in the Project panel, the ··· Frame popover and the Margin color popover's Background row (ProjectPanel and MarginSheet cards). Strings not listed keep their existing keys (Frame from starter, Fit a Frame to the drawing, Drag a Frame, the band's tool names, Beads needed, Estimated size, the edge names, Reset progress, Show row marks; the popover's "size", "beads" and "Rows are marked done. Reset progress to change the size." are `sizeHeading`, `sizeUnit` and `sizeLockedLine`, and "background" is the Layer settings' Background). The other languages were written with the build (ticket 1222); "A Project holds up to {count} Frames." is counted in the language's own forms (Frame, Frames; рамки, рамок), so raising the limit needs no new copy.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -212,7 +210,7 @@ As built, beyond the card (ticket 1222): the Margin color popover also holds the
 
 ## Calmer Frame popover (ticket 1257)
 
-The ··· popover's tool tiles and its two new rows (MarginSheet card, Calmer sheet). A tile's word is short; its accessible name and Tooltip stay the tool's. The other rows and fields keep their existing keys (Size, Row progress, Beads needed, Frame name, Maker's name, Technique, Brand, Type, Turn row direction, Show row marks, Reset progress). The other languages are proposals for review.
+The ··· popover's tool tiles and its two new rows (MarginSheet card, Calmer sheet). A tile's word is short; its accessible name and Tooltip stay the tool's. The other rows and fields keep their existing keys (Size, Row progress, Beads needed, Frame name, Maker's name, Technique, Brand, Type, Show row marks, Reset progress). The other languages are proposals for review.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -224,3 +222,13 @@ The ··· popover's tool tiles and its two new rows (MarginSheet card, Calmer s
 | Export | Экспорт | Експорт | Экспарт | 导出 | Exportar | Eksport |
 | Color | Цвет | Колір | Колер | 颜色 | Color | Kolor |
 | Remove | Убрать | Прибрати | Прыбраць | 移除 | Quitar | Usuń |
+
+## Technique change copy (ticket 1292)
+
+What a change of a Frame's Technique asks once a row is marked done (ConfirmDialogs card); Cancel is the app's own.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Change to {technique}? | Сменить технику на «{technique}»? | Змінити техніку на «{technique}»? | Змяніць тэхніку на «{technique}»? | 改为{technique}？ | ¿Cambiar a {technique}? | Zmienić technikę na: {technique}? |
+| Row progress will be reset: no row will be marked done. | Прогресс по рядам сбросится: ни один ряд не будет отмечен готовым. | Прогрес по рядках скинеться: жоден рядок не буде позначено готовим. | Прагрэс па радках скінецца: ніводзін рад не будзе пазначаны гатовым. | 行进度将重置：不再有任何行标记为完成。 | El progreso por filas se restablecerá: ninguna fila quedará marcada como hecha. | Postęp rzędów zostanie zresetowany: żaden rząd nie będzie oznaczony jako gotowy. |
+| Change and reset progress | Сменить и сбросить прогресс | Змінити й скинути прогрес | Змяніць і скінуць прагрэс | 更改并重置进度 | Cambiar y reiniciar el progreso | Zmień i wyzeruj postęp |

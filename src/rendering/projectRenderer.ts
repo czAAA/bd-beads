@@ -32,7 +32,6 @@ import { drawDoneShadow } from './raisedShadow'
 import { beadInSpace, geometryDrawnAlone, spaceOf, type Space } from './space'
 import { drawTile, gapColorOf, markLookOf, tileEdgeColorOf } from './tonalTiles'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
-import { columnStrip } from './columnBand'
 import {
   beadStepPx,
   gridBox,
@@ -116,8 +115,6 @@ export interface RenderInput {
   // Redraw only these rows: their whole band is cleared and redrawn, so edits do not pile up anti-aliasing on rounded
   // beads.
   rows?: { first: number; last: number }
-  /** Redraw only these columns (ticket 1038), as `rows` across the other way: the passes of rows run down the grid. */
-  columns?: { first: number; last: number }
   // How many positions wide the keep-out margin is drawn (ticket 459): the surface widens it when zoomed out. Defaults
   // to `MARGIN`.
   margin?: number
@@ -313,15 +310,15 @@ function drawOffShape(context: DrawingContext, { project, box, area, color, skip
   context.restore()
 }
 
-// The band of the surface, in device pixels, that a cut across the grid takes, in grid px: rows `top` to `bottom` or
-// columns `left` to `right` (ticket 1038), across the whole Project the other way, or the viewport on the Canvas.
+// The band of the surface, in device pixels, that a cut across the grid takes, in grid px: rows `top` to `bottom`,
+// across the whole Project the other way, or the viewport on the Canvas.
 function bandOnSurface(
   space: Space,
   region: Region,
   zoom: number,
   rotation: Rotation,
   pixelRatio: number,
-  cut: { top: number; bottom: number } | { left: number; right: number },
+  cut: { top: number; bottom: number },
 ): Region {
   const area = regionInGridSpace(space.extent, region, zoom, rotation)
   const across = space.open ? area : { left: 0, right: space.extent.width, top: 0, bottom: space.extent.height }
@@ -811,7 +808,7 @@ export function canvasLook(theme: ProjectTheme): ProjectTheme {
 export function renderProject(context: DrawingContext, input: RenderInput): void {
   // The Frame drawn: the one this surface is, else the Project's first (ticket 1216).
   const ref: FrameRef = isFrameLayer(input.layer) ? input.layer : firstFrameId(input.project)
-  const { project, space, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, drawBead = drawFlatBead, rows, columns, showFinished = false, rowMarks = rowProgressOn(input.project, ref), margin = MARGIN, letters, canvasLetters, draftWhenSmall = false, opaque = false, positionMarks = true, reference, layer } = input
+  const { project, space, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, drawBead = drawFlatBead, rows, showFinished = false, rowMarks = rowProgressOn(input.project, ref), margin = MARGIN, letters, canvasLetters, draftWhenSmall = false, opaque = false, positionMarks = true, reference, layer } = input
   const frameTheme = input.frameTheme ?? theme
   const frame = frameById(project, ref)
   const rotation = quarterTurnOf(project)
@@ -819,28 +816,23 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
   // A finished row fades toward what is behind it, which on the Canvas is the drawing area, not a board.
   const look = space.open ? canvasLook(theme) : theme
   const frameLook = space.open ? canvasLook(frameTheme) : frameTheme
-  // A band of rows or columns is the Canvas's, or a Frame drawn alone's: a Frame on the open Canvas draws all again.
+  // A band of rows is the Canvas's, or a Frame drawn alone's: a Frame on the open Canvas draws all again.
   const banded = !space.open || !isFrameLayer(layer)
   const bandWeave = space.open ? canvasWeave(project) : frameWeave(project, ref)
   const draft = draftWhenSmall && drawsDraft(zoom * pixelRatio)
   const band = banded ? rows : undefined
-  const strip = banded && !band && columns ? columnStrip(bandWeave, columns) : undefined
 
   // The backing store is in device px: clear (and paint the background, in Frame-only space) there, the whole surface
   // or just the band being drawn again, which the rest of the drawing is then cut to, then draw in CSS px scaled up to
   // it.
   context.setTransform(1, 0, 0, 1, 0, 0)
-  const cut = band
-    ? bandOnSurface(space, region, zoom, rotation, pixelRatio, rowsCut(bandWeave, band))
-    : strip
-      ? bandOnSurface(space, region, zoom, rotation, pixelRatio, strip.cut)
-      : undefined
+  const cut = band ? bandOnSurface(space, region, zoom, rotation, pixelRatio, rowsCut(bandWeave, band)) : undefined
   // A Frame's own surface holds every Frame (ticket 1219): a band of one, or one drawn alone, is cut to its sheet, so
   // the others stay as they were drawn.
   const sheetCut = isFrameLayer(layer) && space.open && frame ? onSurface(sheetBoxOf(project, ref, margin, input.expandedPaper), extent, region, zoom, rotation, pixelRatio) : undefined
   const wanted = input.alone ? (sheetCut ?? NOTHING) : cut ? (sheetCut ? overlapOf(cut, sheetCut) : cut) : { x: 0, y: 0, width: region.width * pixelRatio, height: region.height * pixelRatio }
   const cleared = input.within ? overlapOf(wanted, input.within) : wanted
-  const clipped = band || strip || input.within
+  const clipped = band || input.within
   if (clipped) {
     context.save()
     context.beginPath()
@@ -863,9 +855,7 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
   // Bitmaps of beads are made at the size they are on the screen, so they are blitted as they are, not resampled.
   context.imageSmoothingEnabled = false
 
-  const inView = regionInGridSpace(extent, region, zoom, rotation)
-  // A strip's beads are those drawn into it: the rest of the view, cut away, is left out.
-  const area = strip ? { ...inView, left: Math.max(inView.left, strip.drawn.left), right: Math.min(inView.right, strip.drawn.right) } : inView
+  const area = regionInGridSpace(extent, region, zoom, rotation)
   const lifted = new Map<string, string>()
   const lit = (color: string) => {
     let shown = lifted.get(color)

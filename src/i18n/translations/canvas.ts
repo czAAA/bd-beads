@@ -50,7 +50,6 @@ export interface CanvasTranslations {
   }
   rowProgress: {
     enabledLabel: string
-    directionButton: string
     highlightButton: string
     resetButton: string
     resetConfirmTitle: string
@@ -59,20 +58,6 @@ export interface CanvasTranslations {
     positionLabel: string
     previousButton: string
     nextButton: string
-    /** The same two buttons while rows run down the columns (ticket 411): the weaver works a column at a time. */
-    columnPreviousButton: string
-    columnNextButton: string
-    /** The success toast after Turn row direction names the direction the rows now run. */
-    directionToastRows: string
-    directionToastColumns: string
-    directionToastRowsReversed: string
-    directionToastColumnsReversed: string
-    /** The Progress bar's meta after "Row 12": "of {total} · {direction}" (ticket 144). */
-    ofTotal: string
-    topToBottom: string
-    leftToRight: string
-    bottomToTop: string
-    rightToLeft: string
     /** The progress track's accessible name. */
     finishedLabel: string
     /** A Custom frame's pass (ticket 0594): a round, a row, a part's round, a strand (ticket 0597) or a join, `{parts}`
@@ -89,31 +74,19 @@ export interface CanvasTranslations {
     stepClose: string
     ofSteps: string
     stepOfSteps: string
-    /** The toast when rows marked done take a drawing back (ticket 0848), naming Back a row, or Back a column (ticket 0972). */
+    /** The toast when rows marked done take a drawing back (ticket 0848), naming Back a row. */
     markedDoneToast: string
-    columnMarkedDoneToast: string
     /** After the counter there: the rulers' row of the pass, "3/27 · row 2". */
     passLine: string
-    columnPassLine: string
     /** The counter once every pass is done (ticket 0849), with a check, and the Tooltip of it and of the greyed Row done. */
     patternDone: string
     everyRowDone: string
-    everyColumnDone: string
-    /** The track's accessible name while rows run down the columns. */
-    columnFinishedLabel: string
-    /** After the Turn row direction toast, while the way left has rows marked done: they are kept, not lost. */
-    rowsKeptToast: string
-    columnsKeptToast: string
     passLabel: string
-    columnLabel: string
-    /** The Turn row direction toast with the kept sentence after it: `{toast} {kept}`, with no space in Chinese. */
-    directionKeptToast: string
     /** The counter, and what the announcer says after Back a row and Row done (tickets 0934, 0972): "Row 7
-     * of 10" (`unit` is Row, Column or Pass), and on peyote that `step` with the rulers' row, "Pass 3 of 27, row 2". */
+     * of 10" (`unit` is Row or Pass), and on peyote that `step` with the rulers' row, "Pass 3 of 27, row 2". */
     announcePosition: string
     announcePass: string
-    announceColumnPass: string
-    /** Turn row direction's list (ticket 0973): its Switch that shows and hides the ring and the number pill, Row highlight. */
+    /** The Row progress settings list's Switch that shows and hides the ring and the number pill, Row highlight. */
     showRowMarks: string
     /** The Row progress strip's settings button and its list's name (ticket 1251). */
     settingsButton: string
@@ -124,11 +97,8 @@ export interface CanvasTranslations {
     rowTitle: string
     columnTitle: string
     finishedRow: string
-    finishedColumn: string
     rowsShift: string
-    columnsShift: string
     acrossRows: PluralForms
-    acrossColumns: PluralForms
     confirmButton: string
     cancelButton: string
   }

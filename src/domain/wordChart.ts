@@ -1,13 +1,12 @@
 import { colorAt, type Rect } from './canvas'
 import { rotationSwapsAxes, type GridPosition, type Rotation, type FrameRef } from './grid'
-import { frameRowOrder, ownRowWayOf } from './rowProgress'
+import { frameRowOrder } from './rowProgress'
 import { frameQuarterTurnOf } from './table'
 import { frameWeave } from './layerWeave'
 import { beadsOfLayer, frameById } from './layerRecord'
 import { inBox, paintedFrameBox } from './projectExtent'
 import type { Project } from './project'
 import { describeWeave } from './weave'
-import type { PassDirection } from './weaveGeometry'
 import type { OrderStep, RoundSide, RowOrder, SpineRow } from './rowOrder'
 
 /** The Word chart (ticket 0574; CONTEXT.md's Word chart): the written pattern a weaver follows beside the picture, one
@@ -73,26 +72,20 @@ export interface WordChart {
   start?: 'centre' | 'point' | 'base' | 'parts'
 }
 
-// Where grid line 0 lies on the displayed picture: the grid never turns, only its presentation does (rotation), so a
-// turn moves the first row around the picture's edges (printPages' acrossReversed and downReversed say the same).
-const FIRST_EDGE: Record<PassDirection, Record<Rotation, Edge>> = {
-  rows: { 0: 'top', 90: 'right', 180: 'bottom', 270: 'left' },
-  columns: { 0: 'left', 90: 'top', 180: 'right', 270: 'bottom' },
-}
+// Where the Frame's first row lies on the displayed picture: the grid never turns, only its presentation does
+// (rotation), so a turn moves it around the picture's edges (printPages' acrossReversed and downReversed say the same).
+const FIRST_EDGE: Record<Rotation, Edge> = { 0: 'top', 90: 'right', 180: 'bottom', 270: 'left' }
 
 const OPPOSITE: Record<Edge, Edge> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 
-// Whether a line's positions count up from left to right (top to bottom for a line that runs down the picture).
-const ASCENDS: Record<PassDirection, Record<Rotation, boolean>> = {
-  rows: { 0: true, 90: true, 180: false, 270: false },
-  columns: { 0: true, 90: false, 180: false, 270: true },
-}
+// Whether a row's positions count up from left to right (top to bottom for a row that runs down the picture).
+const ASCENDS: Record<Rotation, boolean> = { 0: true, 90: true, 180: false, 270: false }
 
 /** The Word chart of a Project's Frame, or undefined with no Frame. Row by row asks for it, whatever Letters says (ticket 0916). */
 export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefined {
   const frame = frameById(project, ref)
   const weave = frameWeave(project, ref)
-  const { wordChart, twoPasses } = describeWeave(weave)
+  const { wordChart, twoPasses, weavesFrom } = describeWeave(weave)
   if (!frame) {
     return undefined
   }
@@ -100,13 +93,12 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   if (order.stepOf) {
     return customWordChart(project, order, ref)
   }
-  const { direction, reversed } = ownRowWayOf(project, undefined, ref)
   // Trimmed as the chart is (ticket 1128): the rows from the first bead to the last, each across the beads' columns only.
   const box = paintedFrameBox(project, ref)
-  const along = direction === 'rows' ? (box?.columns ?? frame.columns) : (box?.rows ?? frame.rows)
+  const along = box?.columns ?? frame.columns
   // The Frame's own rows, as the picture shows them: at the Frame's nearest quarter turn on the table (ticket 1185).
   const shown = frameQuarterTurnOf(project, ref)
-  const ascends = ASCENDS[direction][shown]
+  const ascends = ASCENDS[shown]
   const beads = beadsOfLayer(project, ref)!
   let hasEmpty = false
 
@@ -118,12 +110,11 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
     if (positions.length > 0) kept.push({ pass, positions })
   }
   if (twoPasses && kept.length > 1 && kept[0]!.pass > 0 && order.lineOf(kept[0]!.pass) === order.lineOf(kept[1]!.pass)) {
-    const key = (position: GridPosition) => (direction === 'rows' ? position.column : position.row)
     const [first, second] = [kept[0]!, kept[1]!]
-    kept.splice(0, 2, { pass: first.pass, positions: [...first.positions, ...second.positions].sort((p, q) => key(p) - key(q)) })
+    kept.splice(0, 2, { pass: first.pass, positions: [...first.positions, ...second.positions].sort((p, q) => p.column - q.column) })
   }
-  const rulerNumber = rulerNumberOf(direction, shown, box, frame)
-  const numbered = frame.numberFrom ? numberedFrom(direction, shown, frame, frame.numberFrom) : rulerNumber
+  const rulerNumber = rulerNumberOf(shown, box, frame)
+  const numbered = frame.numberFrom ? numberedFrom(shown, frame, frame.numberFrom) : rulerNumber
 
   const rows: WordRow[] = kept.map(({ pass, positions }, index) => {
     const colors = positions.map(({ row, column }) => {
@@ -144,7 +135,7 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
 
   return {
     marked: wordChart.marked,
-    firstEdge: reversed ? OPPOSITE[FIRST_EDGE[direction][shown]] : FIRST_EDGE[direction][shown],
+    firstEdge: weavesFrom === 'lastRow' ? OPPOSITE[FIRST_EDGE[shown]] : FIRST_EDGE[shown],
     ...(twoPasses ? { count: along % 2 === 0 ? 'even' : 'odd' } : {}),
     rows,
     lastNumber: rows[rows.length - 1]?.number ?? 0,
@@ -152,22 +143,20 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   }
 }
 
-/** The number the printed chart's ruler gives a Frame line (ticket 1129; PrintChartPage card): counted from 1 at the
- * trimmed chart's top (lines across the picture) or left (lines down it), whichever way it is turned. */
-function rulerNumberOf(direction: PassDirection, shown: Rotation, box: Rect | undefined, frame: { rows: number; columns: number }): (line: number) => number {
-  const [first, count] = direction === 'rows' ? [box?.row ?? 0, box?.rows ?? frame.rows] : [box?.column ?? 0, box?.columns ?? frame.columns]
-  const edge = FIRST_EDGE[direction][shown]
+/** The number the printed chart's ruler gives a Frame row (ticket 1129; PrintChartPage card): counted from 1 at the
+ * trimmed chart's top (rows across the picture) or left (rows down it), whichever way it is turned. */
+function rulerNumberOf(shown: Rotation, box: Rect | undefined, frame: { rows: number }): (line: number) => number {
+  const [first, count] = [box?.row ?? 0, box?.rows ?? frame.rows]
+  const edge = FIRST_EDGE[shown]
   return edge === 'top' || edge === 'left' ? (line) => line - first + 1 : (line) => first + count - line
 }
 
-/** A Selection export's line numbers (ticket 1210): the whole chart's, counted from `from`, the displayed row or column
- * its first line lies at, so a part from row 12 prints 12, 13...; a line from the edge the chart counts from. */
-function numberedFrom(direction: PassDirection, shown: Rotation, frame: { rows: number; columns: number }, from: { across: number; down: number }): (line: number) => number {
-  const swaps = rotationSwapsAxes(shown)
-  const offset = (direction === 'rows') === !swaps ? from.down : from.across
-  const edge = FIRST_EDGE[direction][shown]
-  const total = direction === 'rows' ? frame.rows : frame.columns
-  return edge === 'top' || edge === 'left' ? (line) => line - offset + 1 : (line) => total - line - offset
+/** A Selection export's row numbers (ticket 1210): the whole chart's, counted from `from`, the displayed row or column
+ * its first row lies at, so a part from row 12 prints 12, 13...; a row from the edge the chart counts from. */
+function numberedFrom(shown: Rotation, frame: { rows: number }, from: { across: number; down: number }): (line: number) => number {
+  const offset = rotationSwapsAxes(shown) ? from.across : from.down
+  const edge = FIRST_EDGE[shown]
+  return edge === 'top' || edge === 'left' ? (line) => line - offset + 1 : (line) => frame.rows - line - offset
 }
 
 /** A pass's letters in order as runs of one letter: `undefined` for an empty position. */

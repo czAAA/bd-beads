@@ -20,7 +20,7 @@ The groups are 8px apart. Technique, Drop, Bead and Background are the section's
 
 - **What is woven is undone:** a Technique, its settings, a Bead and a shape's settings are each one Undo step.
 - **How it looks is not:** a Background is a view, saved with the Project and never an Undo step; Undo and Redo leave it as it is.
-- **On a Frame, only what moves positions waits** while a Row progress pass is done: the Technique picker, its steppers and the shape settings are off (`faint`), each with its reason in its Tooltip ("Rows are marked done. Reset progress to change the Technique.") and under the shape settings the `meta-small` line "Rows are marked done. Reset progress to change the size." with a `sm` Reset progress button beside it (ticket 0848), the Frame card's line. The Bead and the Background never wait. The Canvas's never waits.
+- **On a Frame, only what moves positions waits** while a Row progress pass is done: the Technique's steppers and the shape settings are off (`faint`), each with its reason in its Tooltip and under the shape settings the `meta-small` line "Rows are marked done. Reset progress to change the size." with a `sm` Reset progress button beside it (ticket 0848), the Frame card's line. The Technique picker, the Bead and the Background never wait: another Technique asks first and resets the progress (ticket 1292). The Canvas's never waits.
 
 ## Folded summary
 

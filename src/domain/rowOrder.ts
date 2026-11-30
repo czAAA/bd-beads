@@ -1,21 +1,11 @@
 import { keyOf, type FrameLayout, type LayoutJoin, type LayoutPosition } from './frameLayout'
 import type { GridPosition } from './grid'
 import { describeWeave, type Weave } from './weave'
-import type { PassDirection } from './weaveGeometry'
 
-/** The way the weaver works through a Frame (ticket 0589): along its rows or down its columns, from its far end when
- * reversed. Row progress keeps a pointer for each. */
-export interface RowWay {
-  direction: PassDirection
-  reversed?: boolean
-}
-
-/** A Row order (spec 0590, ADR 0077): how Row progress steps through a Frame's beads, pass by pass from pass 0, worked
- * one way. Row progress asks it and never the Technique. A Custom frame chains one per panel, each one's passes counted
+/** A Row order (spec 0590, ADR 0077): how Row progress steps through a Frame's beads, pass by pass from pass 0, the one
+ * way it is woven. Row progress asks it and never the Technique. A Custom frame chains one per panel, each one's passes counted
  * on from the passes before it, so a (panel, step) pointer is still one number. */
 export interface RowOrder {
-  /** Whether the weaver may turn the way the rows run (Turn row direction). */
-  turns: boolean
   /** How many passes the Frame takes; a pointer at `count` means every pass is done (ticket 411). */
   count: number
   /** The pass that weaves the bead at a position counted from the Frame's first row and column. */
@@ -23,7 +13,7 @@ export interface RowOrder {
   /** The positions a pass weaves, from the Frame's first row and column, in order along each line; none past the
    * last pass. What the current-row marker rings and the Word chart reads. */
   positionsOf(pass: number): GridPosition[]
-  /** The Frame line (row or column, the way the rows run) a pass works on, as the rulers mark it; none where a pass is
+  /** The Frame row a pass works on, as the rulers mark it; none where a pass is
    * not on one line. */
   lineOf(pass: number): number | undefined
   /** What a pass of a Custom frame is, for the Word chart: a round or row (of a part, where there are several), or a
@@ -62,26 +52,25 @@ export type OrderStep =
   | { kind: 'strand'; number: number }
   | { kind: 'join'; step: LayoutJoin['step']; parts: readonly number[] }
 
-/** A line's index counted from the Frame's far end when the way is reversed, so every pass rule keeps working on lines
- * counted in weaving order (ticket 0589). */
-function mirrorLine(line: number, lines: number, reversed: boolean | undefined): number {
+/** A line's index counted from the Frame's far end when it is woven from there, so every pass rule keeps working on
+ * lines counted in weaving order (ticket 0589). */
+function mirrorLine(line: number, lines: number, reversed: boolean): number {
   return reversed ? lines - 1 - line : line
 }
 
 /** A stagger's cycle holds a shifted and an unshifted block of Drop lines. */
 const DROP_BLOCKS_A_CYCLE = 2
 
-/** The rows Row order (ticket 347): a Frame without a shape woven line by line in its Weave's passes, loom and brick stitch
- * one pass a line, peyote two after the first. */
-export function rowsOrder(weave: Weave & { rows: number; columns: number }, { direction, reversed }: RowWay): RowOrder {
-  const columnWise = direction === 'columns'
-  const lines = columnWise ? weave.columns : weave.rows
-  const length = columnWise ? weave.rows : weave.columns
+/** The rows Row order (ticket 347): a Frame without a shape woven row by row in its Technique's passes, from the end the
+ * Technique is woven from (ticket 1292): loom and brick stitch one pass a row, peyote two after the first. */
+export function rowsOrder(weave: Weave & { rows: number; columns: number }): RowOrder {
+  const { rows: lines, columns: length } = weave
   const description = describeWeave(weave)
   const passes = description.passes
+  const reversed = description.weavesFrom === 'lastRow'
   // A Drop of N on rows that stagger (brick stitch): the N rows of a block are woven in one pass, the blocks kept
   // whole from the stagger's own top, so woven from the far end the first pass may hold fewer rows.
-  const staggeredRows = !columnWise && description.shifted && description.staggers === 'rows' && !description.twoPasses
+  const staggeredRows = description.shifted && description.staggers === 'rows' && !description.twoPasses
   const block = staggeredRows ? description.rowCycle / DROP_BLOCKS_A_CYCLE : 1
   if (block > 1) {
     const edge = Math.floor(mirrorLine(0, lines, reversed) / block)
@@ -89,34 +78,26 @@ export function rowsOrder(weave: Weave & { rows: number; columns: number }, { di
     const woven = Array.from({ length: lines }, (_, line) => mirrorLine(line, lines, reversed))
     const rowsOf = (pass: number) => woven.filter((row) => passOf(row) === pass)
     return {
-      turns: true,
       count: lines && passOf(mirrorLine(lines - 1, lines, reversed)) + 1,
       passAt: ({ row }) => passOf(row),
       positionsOf: (pass) => rowsOf(pass).flatMap((row) => Array.from({ length }, (_, column) => ({ row, column }))),
       lineOf: (pass) => rowsOf(pass)[0] ?? 0,
     }
   }
-  const count = passes.count(lines, direction)
+  const count = passes.count(lines)
+  const passAt = ({ row, column }: GridPosition) => passes.of(mirrorLine(row, lines, reversed), column, reversed)
+  const lineOf = (pass: number) => mirrorLine(passes.lineOf(pass), lines, reversed)
   return {
-    turns: true,
     count,
-    passAt: ({ row, column }) => (columnWise ? passes.of(mirrorLine(column, lines, reversed), row, direction, reversed) : passes.of(mirrorLine(row, lines, reversed), column, direction, reversed)),
+    passAt,
     positionsOf: (pass) => {
       if (pass < 0 || pass >= count) {
         return []
       }
-      const positions: GridPosition[] = []
-      for (const line of passes.lines(pass, direction)) {
-        const at = mirrorLine(line, lines, reversed)
-        for (let along = 0; along < length; along += 1) {
-          if (passes.of(line, along, direction, reversed) === pass) {
-            positions.push(columnWise ? { row: along, column: at } : { row: at, column: along })
-          }
-        }
-      }
-      return positions
+      const row = lineOf(pass)
+      return Array.from({ length }, (_, column) => ({ row, column })).filter((position) => passAt(position) === pass)
     },
-    lineOf: (pass) => mirrorLine(passes.lineOf(pass, direction), lines, reversed),
+    lineOf,
   }
 }
 
@@ -245,7 +226,6 @@ export function layoutOrder(layout: FrameLayout, lines: 'round' | 'row'): RowOrd
     if (step.kind !== 'join') for (const position of positions) passOfBead.set(keyOf(position), pass)
   })
   const order: RowOrder = {
-    turns: false,
     count: passes.length,
     passAt: (position) => passOfBead.get(keyOf(position)) ?? Number.POSITIVE_INFINITY,
     positionsOf: (pass) => passes[pass]?.positions ?? [],
