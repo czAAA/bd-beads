@@ -9,7 +9,7 @@ import { tokenPx } from '../testUtils/tokenPx'
 import HomePage from './HomePage.vue'
 
 // Only the cup and Buy me a coffee take a click in the band's story (ticket 0813); the title, the text and the band's
-// space don't. View the source stands after Open source's icon (ticket 1295), on a phone in its row.
+// space don't. The source button stands after Open source's icon (ticket 1295), on a phone in its row.
 const middle = (element: Element) => {
   const box = element.getBoundingClientRect()
   return [box.left + box.width / 2, box.top + box.height / 2] as const

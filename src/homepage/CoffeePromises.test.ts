@@ -24,9 +24,11 @@ describe('The promises under the band (tickets 0880, 0948)', () => {
   it('then Open source and Say hello, no name, the line for screen readers and in the Tooltip', () => {
     const acts = promises().get('[data-testid="homepage-coffee-acts"]').findAll('li')
     expect(acts).toHaveLength(2)
-    expect(acts[1].find('.coffee-promise__name').exists()).toBe(false)
-    expect(acts[0].get('[role="tooltip"]').text()).toBe(en.homepage.openSource.text)
-    expect(acts[1].get('.coffee-promise__said').text()).toContain('A bug, an idea')
+    for (const act of acts) {
+      expect(act.find('.coffee-promise__name').exists()).toBe(false)
+      expect(act.get('[role="tooltip"]').text()).toBe(act.get('.coffee-promise__said').text())
+    }
+    expect(acts[1].text()).toContain('A bug, an idea')
   })
 
   it('link to the source from Open source, in a new tab', () => {
