@@ -199,8 +199,8 @@ defineExpose({ freeWindow, freeTile })
   color: var(--muted);
 }
 
-/* On a phone the tiles scroll sideways, one and a bit in view; from 744 the three side by side. The top padding is the
- * room for "you are here". */
+/* Under 860 the tiles scroll sideways, one and a bit in view; from there the three side by side, where the longest
+ * names fit. The top padding is the room for "you are here". */
 .plans__grid {
   display: grid;
   grid-auto-columns: 84%;
@@ -222,7 +222,7 @@ defineExpose({ freeWindow, freeTile })
   scroll-snap-align: start;
 }
 
-@container homepage (min-width: 744px) {
+@container homepage (min-width: 860px) {
   .plans__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-columns: auto;
@@ -264,7 +264,7 @@ defineExpose({ freeWindow, freeTile })
   }
 }
 
-/* The hand-written note: decorative, above the tile, only from 744 where there is room for it. */
+/* The hand-written note: decorative, above the tile, only from 860 where there is room for it. */
 .plan__here {
   position: absolute;
   top: 0;
@@ -273,7 +273,7 @@ defineExpose({ freeWindow, freeTile })
   pointer-events: none;
 }
 
-@container homepage (min-width: 744px) {
+@container homepage (min-width: 860px) {
   .plan__here {
     display: block;
   }

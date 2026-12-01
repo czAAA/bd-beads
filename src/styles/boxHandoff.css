@@ -38,6 +38,10 @@
   container: shell / inline-size;
 }
 
+#handoff .canvas-strip {
+  border-radius: 0; /* Square, as on the Homepage. */
+}
+
 /* The drawing area's marks, where the Homepage's content stood (ticket 0783); the strip sits above at its own height. */
 #handoff > div > i {
   position: absolute;
