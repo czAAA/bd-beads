@@ -90,15 +90,15 @@ defineProps<{
   color: var(--body);
 }
 
-/* A row's action, 6px under its line, at its own width; on the narrowest phones under the whole row, so a long one
-   ("Código fuente abierto") keeps to it. */
+/* A row's action, 6px under its line, at its own width; on narrow phones under the whole row, so a long one
+   ("Открытый исходный код") keeps to it. */
 .grouped-list__action {
   display: flex;
   grid-column: 2;
   margin-top: var(--space-6);
 }
 
-@container homepage (max-width: 340px) {
+@container homepage (max-width: 356px) {
   .grouped-list__action {
     grid-column: 1 / -1;
     margin-inline: calc(-1 * var(--space-2));
