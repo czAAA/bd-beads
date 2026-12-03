@@ -66,6 +66,7 @@ export const canvas: CanvasTranslations = {
     announcePosition: '{unit} {current} з {total}',
     announcePass: '{step}, рад {line}',
     showRowMarks: 'Паказваць адзнакі радоў',
+    hideRowMarks: 'Схаваць адзнакі радоў',
     settingsButton: 'Налады ходу радоў',
   },
   removeLine: {

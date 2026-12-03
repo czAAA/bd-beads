@@ -88,6 +88,8 @@ export interface CanvasTranslations {
     announcePass: string
     /** The Row progress settings list's Switch that shows and hides the ring and the number pill, Row highlight. */
     showRowMarks: string
+    /** The strip's icon button while the marks show. */
+    hideRowMarks: string
     /** The Row progress strip's settings button and its list's name (ticket 1251). */
     settingsButton: string
   }

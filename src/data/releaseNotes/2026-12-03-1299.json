@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "kind": "changed",
+  "line": {
+    "en": "The row marks button on the Row progress strip has a new crossed-out icon, and lights up only while the marks are hidden",
+    "es": "El botón de marcas de fila en la barra de progreso tiene un nuevo icono tachado y solo se ilumina cuando las marcas están ocultas",
+    "pl": "Przycisk oznaczeń rzędów na pasku postępu ma nową, przekreśloną ikonę i podświetla się tylko, gdy oznaczenia są ukryte",
+    "uk": "Кнопка позначок рядів на смузі прогресу має новий перекреслений значок і підсвічується, лише коли позначки приховані",
+    "ru": "У кнопки отметок рядов на полосе прогресса новый перечёркнутый значок, и она подсвечивается, только когда отметки скрыты",
+    "be": "У кнопкі адзнак радоў на паласе прагрэсу новы перакрэслены значок, і яна падсвечваецца, толькі калі адзнакі схаваныя",
+    "zh": "行进度条上的行标记按钮换了带斜线的新图标，只有在标记隐藏时才会高亮"
+  }
+}

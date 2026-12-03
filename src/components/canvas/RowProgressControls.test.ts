@@ -252,19 +252,20 @@ describe('Reset progress and Show row marks on the strip (ticket 1256)', () => {
     expect(woven.emitted('reset-progress')).toHaveLength(1)
   })
 
-  it('shows Show row marks pressed while the marks are drawn, and toggles them', async () => {
+  it('offers Hide row marks while they are drawn, and is pressed as Show row marks once hidden', async () => {
     const wrapper = strip(makeProject())
     const marks = wrapper.get(id('strip-marks'))
-    expect(marks.attributes('aria-label')).toBe(ru.rowProgress.showRowMarks)
-    expect(marks.attributes('aria-pressed')).toBe('true')
-    expect(marks.classes()).toContain('icon-btn--selected')
+    expect(marks.attributes('aria-label')).toBe(ru.rowProgress.hideRowMarks)
+    expect(marks.attributes('aria-pressed')).toBe('false')
+    expect(marks.classes()).not.toContain('icon-btn--selected')
 
     await marks.trigger('click')
     expect(wrapper.emitted('toggle-row-highlight')).toHaveLength(1)
 
     await wrapper.setProps({ rowHighlight: false })
-    expect(marks.attributes('aria-pressed')).toBe('false')
-    expect(marks.classes()).not.toContain('icon-btn--selected')
+    expect(marks.attributes('aria-label')).toBe(ru.rowProgress.showRowMarks)
+    expect(marks.attributes('aria-pressed')).toBe('true')
+    expect(marks.classes()).toContain('icon-btn--selected')
   })
 
   it('draws a mouse’s compact strip with Back a row and Row done as arrows alone, their names kept', () => {

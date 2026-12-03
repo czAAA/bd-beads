@@ -66,6 +66,7 @@ export const canvas: CanvasTranslations = {
     announcePosition: '{unit} {current} de {total}',
     announcePass: '{step}, fila {line}',
     showRowMarks: 'Mostrar marcas de fila',
+    hideRowMarks: 'Ocultar marcas de fila',
     settingsButton: 'Ajustes del progreso por filas',
   },
   removeLine: {
