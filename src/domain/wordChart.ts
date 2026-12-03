@@ -6,7 +6,7 @@ import { frameWeave } from './layerWeave'
 import { beadsOfLayer, frameById } from './layerRecord'
 import { inBox, paintedFrameBox } from './projectExtent'
 import type { Project } from './project'
-import { describeWeave } from './weave'
+import { describeWeave, type Weave } from './weave'
 import type { OrderStep, RoundSide, RowOrder, SpineRow } from './rowOrder'
 
 /** The Word chart (ticket 0574; CONTEXT.md's Word chart): the written pattern a weaver follows beside the picture, one
@@ -59,7 +59,7 @@ export interface WordChart {
   marked: boolean
   /** Where on the picture Row 1 is, as it is displayed (rotation included). */
   firstEdge: Edge
-  /** Where a Technique takes two passes a line (peyote): whether a row holds an even or an odd number of beads. */
+  /** Where a Technique takes two passes a line (peyote): whether a row takes an even or an odd number of stitches. */
   count?: 'even' | 'odd'
   rows: WordRow[]
   /** The last row number, so the header can say "1–24". */
@@ -95,7 +95,6 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   }
   // Trimmed as the chart is (ticket 1128): the rows from the first bead to the last, each across the beads' columns only.
   const box = paintedFrameBox(project, ref)
-  const along = box?.columns ?? frame.columns
   // The Frame's own rows, as the picture shows them: at the Frame's nearest quarter turn on the table (ticket 1185).
   const shown = frameQuarterTurnOf(project, ref)
   const ascends = ASCENDS[shown]
@@ -136,11 +135,18 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   return {
     marked: wordChart.marked,
     firstEdge: weavesFrom === 'lastRow' ? OPPOSITE[FIRST_EDGE[shown]] : FIRST_EDGE[shown],
-    ...(twoPasses ? { count: along % 2 === 0 ? 'even' : 'odd' } : {}),
+    ...(twoPasses ? { count: stitchesAcross(weave, box?.column ?? 0, box?.columns ?? frame.columns) % 2 === 0 ? 'even' : 'odd' } : {}),
     rows,
     lastNumber: rows[rows.length - 1]?.number ?? 0,
     hasEmpty,
   }
+}
+
+/** The stitches `columns` columns from `first` take (ticket 1287): the blocks of Drop columns, counted from the Frame's
+ * own first, that they touch. A column cycle is two blocks. */
+function stitchesAcross(weave: Weave, first: number, columns: number): number {
+  const drop = describeWeave(weave).columnCycle / 2
+  return Math.floor((first + columns - 1) / drop) - Math.floor(first / drop) + 1
 }
 
 /** The number the printed chart's ruler gives a Frame row (ticket 1129; PrintChartPage card): counted from 1 at the
