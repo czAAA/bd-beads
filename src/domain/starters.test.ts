@@ -380,8 +380,8 @@ describe('a Starter put on an open Project', () => {
     expect(frame).toMatchObject({ rows: 36, columns: 7, technique: 'peyote', quarterTurns: 1 })
     // As it lies it covers 6 rows of 45 columns of its own cells, round row 50, column 50.
     expect(laidFrame(result.project, frameIdIn(result.project))).toEqual({ row: 0, column: 0, rows: 6, columns: 45 })
-    // Its 7 peyote columns are 6.5 beads tall, the half bead a shifted one hangs lower: they cover 7 Canvas rows.
-    expect(placeOf(result.project)).toMatchObject({ row: 47, column: 28, rows: 7, columns: 45 })
+    // Its drawn size, not the whole-cell rectangle round it (ticket 1241), decides which Canvas beads it lies over.
+    expect(placeOf(result.project)).toMatchObject({ row: 48, column: 28, rows: 5, columns: 45 })
     expect(settingsOf(frame)).toBeUndefined()
     expect(frame.beads).toEqual(starterDesign(starterById('ringDiamonds')))
     expect(canvasOf(result.project).technique).toBe('loom')

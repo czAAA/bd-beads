@@ -253,7 +253,7 @@ function onTheTable(probe: Project, stored: StoredLayer, sheet: Pick<FrameSheet,
   if (readCentre(stored.centre)) return turnedPoint({ x: stored.centre.x * mm, y: stored.centre.y * mm }, -(canvas.tableTurn ?? 0))
   const weave = describeWeave(canvasWeave(probe))
   const corner = weave.origin({ row: stored.row ?? 0, column: stored.column ?? 0 }, 1, weave.cellAspect)
-  const extent = extentMmOf(probe, frameIdOf(frame), sheet)
+  const extent = extentMmOf(probe, frameIdOf(frame), sheet, true)
   const [across, down] = (canvas.orientation / 90) % 2 === 1 ? [extent.y, extent.x] : [extent.x, extent.y]
   return turnedPoint({ x: corner.x * mm + across / 2, y: corner.y * mm + down / 2 }, canvas.orientation)
 }

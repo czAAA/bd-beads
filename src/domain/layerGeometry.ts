@@ -44,6 +44,9 @@ export interface LayerGeometry {
   positionAt(point: LayoutPoint): GridPosition | undefined
   /** The box round the Layer's edge (a Custom frame's is its rectangle), or none on an open Canvas. */
   extent(): Box | undefined
+  /** A turned grid's drawn size, the beads as they lie (ticket 1241): smaller than `extent()`, the whole-cell rectangle that
+   * covers it, by up to half a bead on a staggered Weave. What a sheet, a hit test and a gap test measure. None elsewhere. */
+  readonly drawn?: Box
   /** The positions whose beads may lie in or touch a box, a row at a time as a drawing lays them down (a later row's
    * beads over an earlier one's): what a view of part of the Layer draws. On a grid `rows` keeps only those rows, so
    * redrawing a band of a big Frame walks the band alone (ticket 0674); a Custom frame's are all its positions. */
@@ -208,7 +211,7 @@ function turnedGridPlacement(sheet: TurnedGrid) {
   const laid = coveringSize(description, lying.width, lying.height)
   const extent = description.blockExtent(laid.columns, laid.rows, 1, aspect)
   const scale = Math.min(1, extent.width / lying.width, extent.height / lying.height)
-  return { description, aspect, turns, own, laid, scale, x: (extent.width - lying.width * scale) / 2, y: (extent.height - lying.height * scale) / 2 }
+  return { description, aspect, turns, own, lying, laid, scale, x: (extent.width - lying.width * scale) / 2, y: (extent.height - lying.height * scale) / 2 }
 }
 
 /** The rows and columns of its own Weave's cells a Frame without a shape covers on the Canvas as it lies (ticket 0667): its own
@@ -222,7 +225,7 @@ export function turnedGridSize(sheet: TurnedGrid): GridDimensions {
  * bead lies and which bead a point is on are the grid's turned. */
 export function turnedGridGeometry(sheet: TurnedGrid): LayerGeometry {
   const upright = gridGeometry(sheet, { row: 0, column: 0, rows: sheet.rows, columns: sheet.columns })
-  const { description, aspect, turns, own, laid, scale, x, y } = turnedGridPlacement(sheet)
+  const { description, aspect, turns, own, lying, laid, scale, x, y } = turnedGridPlacement(sheet)
   const rectangle = description.blockBox({ row: 0, column: 0, rows: laid.rows, columns: laid.columns }, 1, aspect)
   // The own grid turned `turns` quarters clockwise with y down (as `turnedLayout` turns one), scaled into the rectangle.
   const [a, b, c, d, e, f] = quarterTurnMatrix(turns, own)
@@ -249,6 +252,7 @@ export function turnedGridGeometry(sheet: TurnedGrid): LayerGeometry {
       return off ? undefined : upright.positionAt(toOwn(point))
     },
     extent: () => rectangle,
+    drawn: { x, y, width: lying.width * scale, height: lying.height * scale },
     positionsIn: (box) => {
       const corners = [toOwn({ x: box.x, y: box.y }), toOwn({ x: box.x + box.width, y: box.y + box.height })]
       const left = Math.min(corners[0]!.x, corners[1]!.x)

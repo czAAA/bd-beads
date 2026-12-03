@@ -34,7 +34,8 @@ interface FrameBoxes {
 export function frameBoxesOf(project: Layered, ref: FrameRef): FrameBoxes | undefined {
   const frame = frameById(project, ref)
   if (!frame) return undefined
-  const extent = frameGeometryOf(project, ref).extent()!
+  const geometry = frameGeometryOf(project, ref)
+  const extent = geometry.drawn ?? geometry.extent()!
   const mm = cellWidthMm(project, ref)
   const [width, height] = [extent.width * mm, extent.height * mm]
   const step = positionStep(frameWeave(project, ref))
@@ -181,13 +182,18 @@ export function cellUnder(project: Layered, ref: FrameRef, position: GridPositio
   if (!boxes) return undefined
   const point = tablePointOf(project, position)
   const mm = cellWidthMm(project, ref)
-  return frameGeometryOf(project, ref).positionAt({ x: (point.x - boxes.frame.left) / mm, y: (point.y - boxes.frame.top) / mm })
+  const geometry = frameGeometryOf(project, ref)
+  // The Frame box is the drawn grid; the geometry's own coordinates start at its covering rectangle, `drawn` in from there.
+  const { x = 0, y = 0 } = geometry.drawn ?? {}
+  return geometry.positionAt({ x: (point.x - boxes.frame.left) / mm + x, y: (point.y - boxes.frame.top) / mm + y })
 }
 
 /** The mm a sheet of a Frame of the Project would take on the Table, as its geometry gives it: its size, Frame shape and
- * turn in the Weave and Bead of the Frame named. What a resize works its centre out from. */
-export function extentMmOf(project: Layered, ref: FrameRef, sheet: Pick<FrameSheet, 'rows' | 'columns' | 'shape' | 'settings' | 'quarterTurns'>): TablePoint {
-  const { width, height } = frameGeometry({ ...sheet, ...frameWeave(project, ref) }).extent()!
+ * turn in the Weave and Bead of the Frame named. What a resize works its centre out from. `covering` asks for the whole-cell
+ * rectangle round a turned grid instead (an older file saved the Frame's corner of it, ticket 1241). */
+export function extentMmOf(project: Layered, ref: FrameRef, sheet: Pick<FrameSheet, 'rows' | 'columns' | 'shape' | 'settings' | 'quarterTurns'>, covering = false): TablePoint {
+  const geometry = frameGeometry({ ...sheet, ...frameWeave(project, ref) })
+  const { width, height } = (!covering && geometry.drawn) || geometry.extent()!
   const mm = cellWidthMm(project, ref)
   return { x: width * mm, y: height * mm }
 }
