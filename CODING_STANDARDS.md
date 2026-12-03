@@ -29,6 +29,15 @@ What a change in this repo must follow, for whoever writes it and whoever review
 - **Stored data stays readable**: a change to how a Project or library is saved or encoded keeps every old format opening, but for those only test devices held before the public release (see `docs/testing.md`, Stored-data compatibility).
 - **A decision that a later reader would question gets an ADR** (`docs/adr/`, next free number, see `docs/agents/domain.md`); a contradiction with an existing ADR is called out, not made silently.
 
+## The smallest complete change
+
+- **Take the first option that fully works** (ticket 1298): leave out what nobody asked for (a feature, option or setting) and name it in the PR; else reuse what the repo has (a helper, composable, component, registry entry), the way the code around it uses it; else the platform; else a dependency already installed, never a new one for a few lines; else the least new code.
+- **Nothing "for later"**: no abstraction, wrapper, option, config or type conversion the task doesn't use. Deleting beats adding; keep the layers and interfaces the code already has.
+- **The shortest diff that reaches everything the change must touch**: callers, tests, fixtures, translations, exports. Be lazy about the solution, never about finishing it. A one-liner that needs decoding isn't short.
+- **A bug is fixed once, at its cause**: grep every caller of what you change and fix the shared code, not each caller. Code that moves or merges keeps its validation and error handling.
+- **Never cut for size**: validation where outside data comes in (files, the Worker's routes), handling that keeps a Project from being lost, security, accessibility, anything the ticket asks for.
+- **A known shortcut says so** in a comment, `shortcut: <its limit>, <when to do it properly>`: a limit the code keeps on purpose, not a TODO, which still needs a ticket number.
+
 ## Naming and comments
 
 - Name things with the glossary's terms (`docs/glossary/`): Project, Schema, Canvas, Frame, Piece, Layer, Weave, Bead, Palette, Row progress. Code identifiers use US spelling (`color`); UI copy follows `writing.md`.
