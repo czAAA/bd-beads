@@ -54,6 +54,24 @@ describe('Word chart (ticket 0574)', () => {
     expect(wordChartOf(framed('peyote', ['.AAAAAA.', '.BBBBBB.']), frameIdIn(framed('peyote', ['.AAAAAA.', '.BBBBBB.'])))!.count).toBe('even')
   })
 
+  it.each<[number, string, 'even' | 'odd']>([
+    // A Drop, a row of the Frame, and its count in stitches (ticket 1287).
+    [1, 'AAA', 'odd'],
+    [2, 'AAAAAA', 'odd'],
+    [2, 'AAAAAAAAAA', 'odd'],
+    [2, 'AAAAAAAAAAAA', 'even'],
+    [3, 'AAAAAAAAA', 'odd'],
+    [3, 'AAAAAAAAAAAA', 'even'],
+    // Trimmed, starting or ending part way through a block: each block touched counts.
+    [2, '.AAAA.', 'odd'],
+    [3, '..AAA...', 'even'],
+    [3, '..AAAAA...', 'odd'],
+  ])('counts a peyote row with a Drop of %i, %s, in stitches: %s (ticket 1287)', (drop, row, count) => {
+    const plain = framed('peyote', [row])
+    const project = withLayers(plain, { frame: { ...frameOf(plain)!, techniqueSettings: { peyoteDrop: drop } } })
+    expect(wordChartOf(project, frameIdIn(project))!.count).toBe(count)
+  })
+
   it.each<[0 | 90 | 180 | 270, number[]]>([
     [0, [1, 2, 3]],
     [90, [3, 2, 1]],

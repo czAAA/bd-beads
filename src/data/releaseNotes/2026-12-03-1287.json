@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "kind": "fixed",
+  "line": {
+    "en": "On peyote with a Drop, the Word chart now says Even count or Odd count by stitches, not by beads",
+    "es": "En peyote con drop, la explicación fila por fila ahora cuenta puntadas, no cuentas, al indicar si el número es par o impar",
+    "pl": "W peyote z dropem opis rząd po rzędzie ustala teraz parzystość według ściegów, a nie koralików",
+    "uk": "У мозаїчному плетінні з дропом опис по рядах тепер визначає парність за стібками, а не за бісеринами",
+    "ru": "В мозаичном плетении с дропом описание по рядам теперь определяет чётность по стежкам, а не по бисеринкам",
+    "be": "У мазаічным пляценні з дропам апісанне па радах цяпер вызначае цотнасць па сцежках, а не па бісерынках",
+    "zh": "带每针多珠的佩奥织法中，逐行说明现在按针数而不是珠数判断奇偶"
+  }
+}
