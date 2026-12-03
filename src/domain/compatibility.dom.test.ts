@@ -526,8 +526,9 @@ describe('stored-data compatibility', () => {
 
     it('opens a Frame without a shape turned by Rotate Frame, its beads in its own rows, and writes it back the same (ticket 0667)', () => {
       const [opened] = parseProjectsFile(projectFileV11Turned).projects
-      // A turned peyote Frame opens up to a position off where it was: it is placed by the middle of its turned rectangle.
-      expect(sheetOnCanvas(opened!)).toEqual({ row: 7, column: 6, rows: 5, columns: 4, technique: 'peyote', techniqueSettings: { peyoteDrop: 1 }, quarterTurns: 3, beads: { 0: { 0: '#e63746' }, 4: { 3: '#e63746' } } })
+      // A turned peyote Frame opens up to a position off where it was: it is placed by the middle of its turned rectangle,
+      // and covers the beads under its drawn size (ticket 1241).
+      expect(sheetOnCanvas(opened!)).toEqual({ row: 8, column: 6, rows: 5, columns: 4, technique: 'peyote', techniqueSettings: { peyoteDrop: 1 }, quarterTurns: 3, beads: { 0: { 0: '#e63746' }, 4: { 3: '#e63746' } } })
       // Saved down its own rows, which peyote is now woven from the last of: back at the first pass (ticket 1292).
       expect(rowProgressOf(opened, frameIdIn(opened))).toBe(0)
       expect(JSON.parse(serializeProject(opened!))).toMatchObject({ version: FILE_VERSION, projects: [{ layers: [{}, { angle: 270 }] }] })

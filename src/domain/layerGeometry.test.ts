@@ -269,4 +269,11 @@ describe('a Frame without a shape lying turned (ticket 0667, ADR 0079)', () => {
     expect(centreOf(geometry.place({ row: 0, column: 0 })!)).toEqual({ x: 4.5, y: 0.5 })
     expect(centreOf(geometry.place({ row: 4, column: 6 })!)).toEqual({ x: 0.5, y: 6.5 })
   })
+
+  it('draws smaller than the rectangle it covers by the half bead a staggered Weave adds (ticket 1241)', () => {
+    const peyote = (turns: QuarterTurns) => frameGeometry({ technique: 'peyote', rows: 5, columns: 6, quarterTurns: turns })
+    expect(peyote(1).drawn).toMatchObject({ width: 5.5, height: 6 })
+    expect(peyote(1).extent()).toMatchObject({ width: 6, height: 6.5 })
+    expect(peyote(2).drawn).toMatchObject({ width: 6, height: 5.5 })
+  })
 })
