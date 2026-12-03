@@ -305,7 +305,7 @@ Hand-written from the ticket 0655 design canvas; static rendition.
 
 The strip's part of Calmer sheet 1 is in the app; the band and the one-line foot are still 1258's.
 
-- **The icons:** Reset progress (`reset`) and Show row marks (`row-highlight`), after the track and before the divider by Row done, 24px, in every form of the strip. Show row marks is a toggle (`aria-pressed`), filled `ink` with a `canvas` icon while on. They are second triggers: the settings button's list still holds both.
+- **The icons:** Reset progress (`reset`) and Show row marks (`row-highlight`), after the track and before the divider by Row done, 24px, in every form of the strip. The row marks button is a toggle: while the marks show it is quiet and named Hide row marks; while they are hidden it is filled `accent` with an `on-accent` icon, `aria-pressed`, and named Show row marks (ticket 1299). They are second triggers: the settings button's list still holds both.
 - **The groove:** `--margin-track-height` (8px), `canvas-bg-1` with a 1px `switch-off` edge, the done part filled inside it, on every strip (the Homepage cuff's too, which has neither icon).
 - **Compact and folded:** Back a row (arrow only, `surface` fill, `line` border), Reset progress, Show row marks and Row done are round. With a mouse Row done is a 24px circle with its arrow, named for assistive tech; on touch it keeps its words where they fit. On touch each button's hit area is 44px tall and as wide as drawn, the strip's parts 8px apart. The track there may be as short as `--margin-track-compact` (40px).
 - **Short of room:** after Row done's words, the two icons are the last the strip gives up (the settings list holds them), so a strip is drawn on the same sheets as before.

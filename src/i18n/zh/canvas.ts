@@ -66,6 +66,7 @@ export const canvas: CanvasTranslations = {
     announcePosition: '第 {current} {unit}，共 {total} {unit}',
     announcePass: '{step}，第 {line} 行',
     showRowMarks: '显示行标记',
+    hideRowMarks: '隐藏行标记',
     settingsButton: '行进度设置',
   },
   removeLine: {

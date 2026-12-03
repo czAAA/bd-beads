@@ -15,7 +15,7 @@ import RowSettingsPopover from './RowSettingsPopover.vue'
 
 // Row progress's strip (MarginSheet card, "Several Frames"; tickets 1176, 1223): on each Frame's margin sheet and, as
 // `woven`, under the Homepage cuff, which has nothing to reset. The settings button and its list, Back a row, the
-// counter, the track, Reset progress and Show row marks again as icons (tickets 1251, 1256) and Row done.
+// counter, the track, Reset progress and the row marks toggle again as icons (tickets 1251, 1256) and Row done.
 const props = withDefaults(defineProps<{
   project: Project
   /** The Frame whose Row progress this is: its own pointer and counter. */
@@ -204,9 +204,9 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
       v-else-if="item === 'marks'"
       variant="plain"
       :action="actions.marks"
-      :label="t.rowProgress.showRowMarks"
+      :label="rowHighlight ? t.rowProgress.hideRowMarks : t.rowProgress.showRowMarks"
       class="row-progress__marks"
-      :selected="rowHighlight"
+      :selected="!rowHighlight"
       :data-testid="`${testid}-strip-marks`"
       @click="emit('toggle-row-highlight')"
     />
@@ -356,7 +356,7 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
   height: var(--margin-phone-gutter);
 }
 
-/* Show row marks on keeps its 28px ink circle in the middle of that box. */
+/* Hidden row marks keep the button's 28px accent circle in the middle of that box. */
 .row-progress--phone :deep(.row-progress__marks.icon-btn--selected) {
   background-clip: padding-box;
   border: var(--space-8) solid transparent;
@@ -436,11 +436,18 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
   color: var(--body);
 }
 
-/* Show row marks on is `ink`, as Edit Frame on the band; hover keeps it. */
+/* Row marks hidden: the button is filled `accent`, so it is easy to find; hover keeps it. */
 .row-progress :deep(.icon-btn.icon-btn--selected),
 .row-progress :deep(.icon-btn.icon-btn--selected:hover) {
-  color: var(--canvas);
-  background: var(--ink);
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: transparent;
+}
+
+/* On an `accent` fill the ring is the on-accent one, at the usual offset (KeyboardFocus card). */
+.row-progress :deep(.icon-btn.icon-btn--selected:focus-visible) {
+  outline-color: var(--focus-ring-on-accent);
+  outline-offset: var(--focus-offset);
 }
 
 /* Compact and folded (ticket 1256): the strip's buttons are 24px circles, Back a row with a fill and a line of its own. */
