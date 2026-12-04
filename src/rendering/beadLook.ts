@@ -420,6 +420,15 @@ export function ownRim(color: string): string {
   return rgbText(contrastRatio(rgb, darker) < RIM_LEAST_CONTRAST ? mix(rgb, WHITE, RIM_TOWARD_WHITE) : darker)
 }
 
+/** What parts a bead from its neighbours on a dark Background (ticket 1282): the seam, except on a bead under 1.3:1 off
+ * it (near-black), which takes its own lighter rim so a run of dark beads still reads as beads (ticket 1303).
+ * @internal Tests check the rule. */
+export function darkRim(color: string, seam: string): string {
+  const rgb = parseColor(color)
+  const ground = parseColor(seam)
+  return rgb && ground && contrastRatio(rgb, ground) < RIM_LEAST_CONTRAST ? ownRim(color) : seam
+}
+
 /** The least contrast a round bead keeps off the piece's ground before it is edged in its rim (ticket 1037): its own
  * limit, which the owner set equal to the rim's. */
 const GROUND_LEAST_CONTRAST = 1.3
@@ -497,7 +506,7 @@ function mixInk(color: string | null, dimmed: boolean, backdrop: string | undefi
   const fill = dimmed ? finishedColor(own, theme, backdrop) : own
   // An empty position keeps the flat bead: the rim and the light are a painted bead's (ticket 1003).
   if (theme.ownColorRim && color !== null) {
-    const rim = lookSideOf(theme.canvas) === 'dark' ? theme.seam : ownRim(fill)
+    const rim = lookSideOf(theme.canvas) === 'dark' ? darkRim(fill, theme.seam) : ownRim(fill)
     return { fill, rim, satin: satinOf(fill), edged: standsOnGround(fill, theme.canvas) }
   }
   return { fill, rim: blendOver(isNearBlack(own) ? theme.rimOnBlack : theme.rim, fill) }
