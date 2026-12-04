@@ -124,23 +124,19 @@ export function resetRowProgress(project: Project, ref: FrameRef): Project {
   return withRowProgress(project, ref, 0)
 }
 
-/** The way the Frame's rows run when it lies `quarters` quarter turns round. */
-function wayAt(project: Layered, ref: FrameRef, quarters: number): SeenWay {
-  const frame = frameById(project, ref)
-  return seenFrom(!!frame && wovenFromLast({ ...frame, ...frameWeave(project, ref) }), quarters)
-}
-
 /** Which way the Frame's rows run as seen (spec 1182): from the end its Technique is woven from (a Custom frame's from
  * its first row), turned as the Frame lies on its nearest quarter turn, the Table's twist not counted.
  * @internal Tests ask it in Table terms; the arrows take `arrowWayOf`. */
 export function seenWayOf(project: Layered, ref: FrameRef): SeenWay {
-  return wayAt(project, ref, frameQuarterTurnOf(project, ref) / 90)
+  const frame = frameById(project, ref)
+  const fromLast = !!frame && wovenFromLast({ ...frame, ...frameWeave(project, ref) })
+  return seenFrom(fromLast, frameQuarterTurnOf(project, ref) / 90)
 }
 
-/** The way the Progress bar's arrows point: the rows' way on screen, the Table turn's quarters counted (ticket 1305).
- * The lean off a quarter turn is the margin sheet's tilt. */
+/** The Progress bar's arrows (ticket 1305): top to bottom, then right to left, bottom to top, left to right, a quarter
+ * turn on screen at a time, the Frame's and the Table's together, whatever the Technique. */
 export function arrowWayOf(project: Layered, ref: FrameRef): SeenWay {
-  return wayAt(project, ref, nearestQuarterTurn(frameAngleOf(project, ref)) / 90)
+  return CLOCKWISE[nearestQuarterTurn(frameAngleOf(project, ref)) / 90]!
 }
 
 /** Where the weaving has got to: the row being woven now, and how many passes the Frame has. */
