@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FrameId } from '../../domain/grid'
 import { computed, ref, watch } from 'vue'
-import { rowProgressPosition, rowProgressStarted, seenWayOf } from '../../domain/rowProgress'
+import { rowProgressPosition, rowProgressStarted, arrowWayOf } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
 import { rowProgressCount } from '../../i18n/rowProgressWords'
 import { controlAction } from '../../composables/shell/controlRegistry'
@@ -83,8 +83,8 @@ const allDone = computed(() => position.value.total > 0 && position.value.curren
  * with the rulers' row (tickets 0849 F-04-03, 0972); a Custom frame's "Round 3 of 9". A narrow strip shows "7/10". */
 const count = computed(() => rowProgressCount(t.value.rowProgress, props.project, props.frame))
 
-/** The way the arrows point: drawn for top to bottom (ticket 0589), turned to the way the rows run as seen. */
-const arrowTurn = computed(() => seenWayOf(props.project, props.frame))
+/** The way the arrows point: drawn for top to bottom (ticket 0589), turned to the way the rows run on screen, the Table turn's quarters too (ticket 1305). */
+const arrowTurn = computed(() => arrowWayOf(props.project, props.frame))
 const canReset = computed(() => rowProgressStarted(props.project, props.frame))
 
 /** The settings list (tickets 0973, 1251): its button's press opens it and turns nothing. */

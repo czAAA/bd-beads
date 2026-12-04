@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "kind": "fixed",
+  "line": {
+    "en": "Row done and Back a row now point the way the rows run on screen, however the Table is turned",
+    "es": "Fila hecha y Volver una fila ahora apuntan hacia donde corren las filas en pantalla, sin importar cómo esté girada la mesa",
+    "pl": "Rząd gotowy i Cofnij o rząd wskazują teraz kierunek rzędów na ekranie, niezależnie od obrotu stołu",
+    "uk": "Ряд готовий і Назад на ряд тепер вказують, куди йдуть ряди на екрані, як би не був повернутий стіл",
+    "ru": "Ряд готов и Назад на ряд теперь указывают, куда идут ряды на экране, как бы ни был повёрнут стол",
+    "be": "Рад гатовы і Назад на рад цяпер паказваюць, куды ідуць рады на экране, як бы ні быў павернуты стол",
+    "zh": "无论桌面如何旋转，“完成一行”和“返回一行”的箭头现在都指向屏幕上行的方向"
+  }
+}
