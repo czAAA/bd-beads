@@ -8,7 +8,7 @@ import { BEAD_CATALOG } from '../../domain/beads'
 import { createProject } from '../../domain/createProject'
 import { moveToRow } from '../../domain/rowProgress'
 import { changeFrame } from '../../domain/changeFrame'
-import { frameOf } from '../../domain/layerRecord'
+import { frameOf, withCanvas } from '../../domain/layerRecord'
 import { ru } from '../../i18n/ru'
 import type { Project } from '../../domain/project'
 import type { RowPress } from '../../composables/project/useRowOps'
@@ -187,6 +187,13 @@ describe('the settings list (MarginSheet card; tickets 0973, 455, 1251)', () => 
       const project = withFrameSheet(made, { ...frameOf(made)!, quarterTurns: turns as 0 }, { frame: frameIdIn(made) })
       const wrapper = strip(project)
       for (const control of ['previous', 'next']) expect(wrapper.get(id(control)).classes(), `${control} ${turns}`).toContain(`row-progress__arrow--${way}`)
+    }
+  })
+
+  it('turns the arrows by the Table turn\'s quarters on screen, and not by its lean (ticket 1305)', () => {
+    for (const [tableTurn, way] of [[0, 'down'], [90, 'left'], [180, 'up'], [270, 'right'], [30, 'down']] as const) {
+      const wrapper = strip(withCanvas(makeProject(), { tableTurn }))
+      for (const control of ['previous', 'next']) expect(wrapper.get(id(control)).classes(), `${control} ${tableTurn}`).toContain(`row-progress__arrow--${way}`)
     }
   })
 
