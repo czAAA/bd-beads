@@ -11,13 +11,12 @@ export const ROTATE_COPY = {
   tapHold: 1600,
 } as const
 
-/** Where the copy's button stands, in the px of the bar's parent, and the scale and form (compact or full) the bar drew
- * the button it copies at. */
+/** Where the copy's button stands, in the px of the bar's parent, and the scale the bar drew the button it copies
+ * at. */
 export interface RotateCopyPlace {
   left: number
   top: number
   scale: number
-  small: boolean
 }
 
 /** A pointer's press on a bar's Rotate (`data-rotate-from="button"`) or its menu item (`data-rotate-from="menu"`): the

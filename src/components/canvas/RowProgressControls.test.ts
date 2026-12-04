@@ -267,21 +267,6 @@ describe('Reset progress and Show row marks on the strip (ticket 1256)', () => {
     expect(marks.attributes('aria-pressed')).toBe('true')
     expect(marks.classes()).toContain('icon-btn--selected')
   })
-
-  it('draws a mouse’s compact strip with Back a row and Row done as arrows alone, their names kept', () => {
-    const wrapper = strip(at(makeProject(), 4), { compact: 'mouse' })
-    for (const [name, label] of [['previous', ru.rowProgress.previousButton], ['next', ru.rowProgress.nextButton]] as const) {
-      expect(wrapper.get(id(name)).attributes('aria-label')).toBe(label)
-    }
-    expect(wrapper.get(id('previous')).text()).toBe('')
-    expect(wrapper.get(id('next')).classes()).toContain('row-progress__done--icon')
-  })
-
-  it('keeps Row done’s words on a compact strip under a finger, where there is room', () => {
-    const wrapper = strip(at(makeProject(), 4), { compact: 'touch' })
-    expect(wrapper.get(id('previous')).text()).toBe('')
-    expect(wrapper.get(id('next')).classes()).not.toContain('row-progress__done--icon')
-  })
 })
 
 describe('the track’s spark (ProgressBar card, ticket 0730)', () => {

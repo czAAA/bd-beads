@@ -370,8 +370,8 @@ describe('the Ruler dots', () => {
     expect(piece.labels).toEqual([])
   })
 
-  it('are none on a Frame whose margin sheet is compact or folded, which has no room for them, the line kept (ticket 0658)', () => {
-    for (const sheet of ['compact', 'folded', 'bare'] as const) {
+  it('are none on a Frame whose margin sheet is bare, which has no room for them, the line kept (ticket 0658)', () => {
+    for (const sheet of ['bare'] as const) {
       const layout = framed(frame, { zoom: 0.6, sheet })
       expect(layout.labels, sheet).toEqual([])
       expect(layout.dots, sheet).toEqual([])
@@ -379,7 +379,7 @@ describe('the Ruler dots', () => {
     }
     expect(framed(frame, { zoom: 0.6, sheet: 'full' }).labels.length).toBeGreaterThan(0)
     // A Piece's numbers do not hang on a sheet.
-    expect(layoutOf(project(block(0, 0, 5, 5)), { zoom: 0.6, sheet: 'compact' }).labels.length).toBeGreaterThan(0)
+    expect(layoutOf(project(block(0, 0, 5, 5)), { zoom: 0.6, sheet: 'bare' }).labels.length).toBeGreaterThan(0)
   })
 
   it('are drawn at the margin sheet\'s scale on a Frame, in place of the zoom\'s own rule, and a Piece\'s keep it (ticket 0698)', () => {
@@ -393,7 +393,7 @@ describe('the Ruler dots', () => {
 
   it('are the 100% ones on an expanded Frame at every zoom, with the Ruler step, in any sheet form (ticket 1169)', () => {
     for (const zoom of [0.3, 1, 3]) {
-      const layout = framed(frame, { zoom, sheet: 'compact', sheetScale: 1.4, expanded: true })
+      const layout = framed(frame, { zoom, sheet: 'bare', sheetScale: 1.4, expanded: true })
       expect(layout.frameScale.fontPx, `${zoom}`).toBe(11)
       expect(layout.frameScale.gap, `${zoom}`).toBe(3)
       expect(layout.sheetScale).toBe(1)

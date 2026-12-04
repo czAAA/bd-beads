@@ -57,7 +57,6 @@ Remove Frame? names what goes (Frame card, ConfirmDialogs card): the Frame with 
 
 The Frame's margin as a drafting sheet (MarginSheet card). The tools on the sheet keep their existing names, Tooltips and confirmations (Rotate Frame, Edit Frame, Export, Remove Frame, Move Frame, Row done, Back a row, Reset progress, Row highlight, Letters, Technique, by {maker}, Name this Frame, Your name, Custom color). The margin is "поля" in Russian and Ukrainian, as the margins of a sheet of paper, and "margines" in Polish. Belarusian, Spanish and Chinese are written with the build (tickets 0656 to 0658).
 
-The roomy title block (ticket 1015) adds no copy: its Bead, Change, the Bead pickers, "Sets size, weight and colors." and the key's "{count} beads" are the strings Layer settings, the Bead picker and the printed chart already use, and its pick asks the existing "Replace bead?".
 
 | English | Русский | Українська | Polski |
 |---|---|---|---|
@@ -69,7 +68,7 @@ The roomy title block (ticket 1015) adds no copy: its Bead, Change, the Bead pic
 | The margin is the space around the Frame where you can’t draw. It holds the Frame’s tools, name and size. | Поля окружают рамку, и рисовать на них нельзя. На полях находятся инструменты рамки, её имя и размер. | Поля оточують рамку, і малювати на них не можна. На полях розміщені інструменти рамки, її назва й розмір. | Margines to miejsce wokół ramki, na którym nie można rysować. Są na nim narzędzia ramki, jej nazwa i rozmiar. |
 | Fold the title block · Show the title block | Свернуть штамп · Показать штамп | Згорнути штамп · Показати штамп | Zwiń tabliczkę · Pokaż tabliczkę |
 | Change Technique (the title block's pencil) | Сменить технику | Змінити техніку | Zmień technikę |
-| Frame tools (the folded form's ··· menu) | Инструменты рамки | Інструменти рамки | Narzędzia ramki |
+| Frame tools (the ··· menu) | Инструменты рамки | Інструменти рамки | Narzędzia ramki |
 
 Built by ticket 0656 (the Frame panel's margin section), in Belarusian, Spanish and Chinese:
 

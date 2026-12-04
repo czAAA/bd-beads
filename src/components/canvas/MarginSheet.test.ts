@@ -50,9 +50,9 @@ function anchorAt(zoom: number): FrameAnchor {
   }
 }
 const anchor = anchorAt(1)
-/** The folded form's sheet, the width given: the band holds as many tools as that width fits (ticket 1195). */
-const foldedOfWidth = (width: number): FrameAnchor => {
-  const at = anchorAt(0.45)
+/** A sheet of the width given at scale 1: the band holds as many tools as that width fits (ticket 1195). */
+const sheetOfWidth = (width: number): FrameAnchor => {
+  const at = anchorAt(1)
   return { ...at, sheet: { ...at.sheet, width } }
 }
 
@@ -247,7 +247,7 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
     const wrapper = mountSheet({ anchor: anchorAt(0.9) })
     await control(wrapper, 'margin-color').trigger('click')
     await nextTick()
-    // Compact keeps Margin color in the row: the picker follows it.
+    // The full row keeps Margin color at every scale: the picker follows it.
     await wrapper.setProps({ anchor: anchorAt(0.6) })
     await nextTick()
     expect(document.querySelector('[data-testid="margin-color-popover"]')).not.toBeNull()
@@ -279,9 +279,8 @@ const names = (wrapper: ReturnType<typeof mountSheet>) =>
 const styleOf = (wrapper: ReturnType<typeof mountSheet>, testid: string) => control(wrapper, testid).attributes('style') ?? ''
 
 // The band is 80px at 100% here, the drafting sheet's own (ticket 1213; 72px until the legend took two lines): scale 1,
-// held between 1 and 1.5 (tickets 0698, 0851), so the sheet is full down to 80px of band (100%), compact to 40px (50%),
-// its legend kept to 52px (65%), folded to 31px (39%).
-describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom forms, tickets 0658, 0698, 0851)', () => {
+// held between 0.3 and 1.5 (tickets 0698, 1300), so the sheet is full, with the same layout, down to 24px of band (30%).
+describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom forms, tickets 0658, 0698, 1300)', () => {
   it('is full at the drafting sheet\'s band, its tools 14px in, the facts and Row progress 12px up', () => {
     const wrapper = mountSheet({ anchor: anchorAt(1) })
     expect(control(wrapper, 'margin-sheet').classes()).toContain('margin-sheet--full')
@@ -293,7 +292,7 @@ describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom 
     expect(styleOf(wrapper, 'margin-foot')).toContain(`width: ${anchorAt(1).sheet.width - 28}px`)
   })
 
-  it('draws the band\'s row and the foot at the band\'s scale, held between 1 and 1.5, so they grow with the beads (tickets 0698, 0851)', () => {
+  it('draws the band\'s row and the foot at the band\'s scale, held between 0.3 and 1.5, so they grow and shrink with the beads (tickets 0698, 1300)', () => {
     // At 150% the band is 120px: 1.5, the row 21px down, laid out 2 × 21px narrower than the sheet over the scale.
     const near = mountSheet({ anchor: anchorAt(1.5) })
     expect(styleOf(near, 'margin-band')).toContain('top: 21px')
@@ -301,49 +300,26 @@ describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom 
     expect(styleOf(near, 'margin-band')).toContain(`width: ${(anchorAt(1.5).sheet.width - 42) / 1.5}px`)
     expect(styleOf(near, 'margin-foot')).toContain('bottom: 18px')
     expect(styleOf(near, 'margin-foot')).toContain('transform: scale(1.5)')
-    // At 100% the band is 80px: still the full form, at 1 and no smaller, where its words and buttons are legible.
-    const far = mountSheet({ anchor: anchorAt(1) })
+    // At 100% the band is 80px: scale 1; at 45% it is 36px: the same layout at 0.45, still the full form.
+    const far = mountSheet({ anchor: anchorAt(0.45) })
     expect(control(far, 'margin-sheet').classes()).toContain('margin-sheet--full')
-    expect(styleOf(far, 'margin-band')).toContain('transform: scale(1)')
+    expect(styleOf(far, 'margin-band')).toContain('transform: scale(0.45)')
+    expect(styleOf(far, 'margin-band')).toContain('top: 6.3px')
   })
 
-  it('is compact under 80px: the tools in the band, the legend and Row progress 10px in, as the band', () => {
-    const wrapper = mountSheet({ anchor: anchorAt(0.7), project: moveToRow(framed(), 2, frameIdIn(framed())) })
-    expect(control(wrapper, 'margin-sheet').classes()).toContain('margin-sheet--compact')
-    // Two rows done: the Frame holds still, its Edit Frame kept in place, disabled (ticket 0975).
-    expect(names(wrapper).filter((name) => !name!.startsWith('Edit Frame name') && name !== 'Name this Frame')).toEqual(['Expand the Frame', 'Move Frame', 'Mirror the whole Frame', 'Rotate Frame', 'Edit Frame', 'Export', 'Margin color', 'Remove Frame', 'Frame tools'])
-    expect(control(wrapper, 'margin-progress-strip').findAll('button').map((button) => button.attributes('data-testid'))).toEqual(['margin-progress-settings', 'margin-progress-previous', 'margin-progress-strip-reset', 'margin-progress-strip-marks', 'margin-progress-next'])
-    // No rules between the strip's parts on the sheet.
-    expect(wrapper.find('.row-progress__divider').exists()).toBe(false)
+  it('keeps the full layout under 80px, drawn smaller: the same tools, strip and facts', () => {
+    const wrapper = mountSheet({ anchor: anchorAt(0.5), project: moveToRow(framed(), 2, frameIdIn(framed())) })
+    expect(control(wrapper, 'margin-sheet').classes()).toContain('margin-sheet--full')
+    expect(control(wrapper, 'margin-facts').attributes('data-form')).toBe('all')
     expect(control(wrapper, 'margin-progress-compact-position').text()).toContain('3 of 11')
     expect(wrapper.find('[data-testid="margin-progress-track"]').exists()).toBe(true)
-    expect(styleOf(wrapper, 'margin-band')).toContain('top: 8px')
-    expect(styleOf(wrapper, 'margin-band')).toContain('transform: scale(1)')
-    expect(styleOf(wrapper, 'margin-foot')).toContain('left: 10px')
-    expect(styleOf(wrapper, 'margin-foot')).toContain('bottom: 10px')
+    expect(styleOf(wrapper, 'margin-band')).toContain('top: 7px')
+    expect(styleOf(wrapper, 'margin-band')).toContain('transform: scale(0.5)')
+    expect(styleOf(wrapper, 'margin-foot')).toContain('left: 7px')
+    expect(styleOf(wrapper, 'margin-foot')).toContain('bottom: 6px')
   })
 
-  it('folds under 40px: the name, the Move bar and every tool that fits in the band, Row progress alone in the foot', () => {
-    const wrapper = mountSheet({ anchor: anchorAt(0.45) })
-    expect(control(wrapper, 'margin-sheet').classes()).toContain('margin-sheet--folded')
-    // The Frame tools button stands at its end, so the least used tool, Remove Frame, is under it here (ticket 1220).
-    expect(names(wrapper)).toEqual(['Expand the Frame', 'Name this Frame', 'Move Frame', 'Mirror the whole Frame', 'Rotate Frame', 'Edit Frame', 'Export', 'Margin color', 'Frame tools'])
-    // Back a row and Row done are never dropped.
-    expect(wrapper.find('[data-testid="margin-progress-previous"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="margin-progress-next"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="margin-facts"]').exists()).toBe(false)
-  })
-
-  it('stands the folded row and strip in the middle of the room between the sheet\'s edge and the Frame\'s line', () => {
-    const wrapper = mountSheet({ anchor: anchorAt(0.45) })
-    const px = (testid: string, side: string) => Number.parseFloat(styleOf(wrapper, testid).split(`${side}: `)[1]!)
-    // At 45% the band is 36px, the line its outset out from the beads; the 24px row is 24px at 1.
-    const inset = (36 - frameOutsetPx(0.45) - 24) / 2
-    expect(px('margin-band', 'top')).toBeCloseTo(inset, 2)
-    expect(px('margin-foot', 'bottom')).toBeCloseTo(inset, 2)
-  })
-
-  it('keeps only the Move bar and the Frame tools button where even the folded row has no room, under 31px (tickets 0682, 0698, 0851, 1164)', async () => {
+  it('keeps only the Move bar and the Frame tools button under the 24px floor (tickets 0682, 0698, 1300, 1164)', async () => {
     const wrapper = mountSheet({ anchor: anchorAt(0.2), editing: true })
     expect(control(wrapper, 'margin-sheet').classes()).toContain('margin-sheet--bare')
     expect(wrapper.find('[data-testid="margin-band"]').exists()).toBe(false)
@@ -387,8 +363,8 @@ describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom 
     expect(handle().classes()).toContain('margin-sheet__yielding')
   })
 
-  it('keeps every tool on the folded band, the Frame tools button always at its end, where the sheet has the room (tickets 1195, 1220)', () => {
-    const wrapper = mountSheet({ anchor: foldedOfWidth(1000) })
+  it('keeps every tool on the band, the Frame tools button always at its end, where the sheet has the room (tickets 1195, 1220)', () => {
+    const wrapper = mountSheet({ anchor: sheetOfWidth(1000) })
     expect(wrapper.find('[data-testid="margin-frame-tools"]').exists()).toBe(true)
     expect(control(wrapper, 'margin-band').findAll('.margin-sheet__tools button').map((button) => button.attributes('aria-label'))).toEqual([
       'Mirror the whole Frame',
@@ -402,7 +378,7 @@ describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom 
   })
 
   it('puts the tools a narrow band has no room for in its Frame tools menu, the least used first, each asking as its button does', async () => {
-    const wrapper = mountSheet({ anchor: foldedOfWidth(250) })
+    const wrapper = mountSheet({ anchor: sheetOfWidth(320) })
     const menu = () => control(wrapper, 'margin-frame-tools')
     const items = async () => {
       await menu().trigger('click')
@@ -428,13 +404,13 @@ describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom 
   })
 
   it('takes a tool to the menu and brings it back as the sheet narrows and widens', async () => {
-    const wrapper = mountSheet({ anchor: foldedOfWidth(250) })
+    const wrapper = mountSheet({ anchor: sheetOfWidth(320) })
     const onBand = () => control(wrapper, 'margin-band').findAll('.margin-sheet__tools button').map((button) => button.attributes('data-testid'))
     expect(onBand()).toEqual(['margin-rotate-frame', 'frame-edit-toggle', 'margin-frame-tools'])
-    await wrapper.setProps({ anchor: foldedOfWidth(1000) })
+    await wrapper.setProps({ anchor: sheetOfWidth(1000) })
     expect(onBand()).toContain('margin-frame-tools')
     expect(onBand()).toContain('margin-mirror-frame')
-    await wrapper.setProps({ anchor: foldedOfWidth(250) })
+    await wrapper.setProps({ anchor: sheetOfWidth(320) })
     await control(wrapper, 'margin-frame-tools').trigger('click')
     await nextTick()
     expect(toolLabels(wrapper)).toEqual(ALL_TOOLS)
@@ -443,7 +419,7 @@ describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom 
   it('keeps Edit Frame on the band once a row is done, disabled with its reason, and in the menu with the same reason where there is no room (ticket 0975)', async () => {
     const wrapper = mountSheet({ anchor: anchorAt(0.45), project: moveToRow(framed(), 1, frameIdIn(framed())) })
     expect(control(wrapper, 'frame-edit-toggle').attributes('aria-disabled')).toBe('true')
-    await wrapper.setProps({ anchor: foldedOfWidth(140) })
+    await wrapper.setProps({ anchor: sheetOfWidth(170) })
     await control(wrapper, 'margin-frame-tools').trigger('click')
     await nextTick()
     const edit = control(wrapper, 'margin-frame-tools-edit')
@@ -464,12 +440,12 @@ describe('the Frame\'s bar on a coarse pointer (ticket 0976)', () => {
   const toolNames = (wrapper: ReturnType<typeof mountSheet>) =>
     control(wrapper, 'margin-band').findAll('.margin-sheet__tools button').map((button) => button.attributes('aria-label'))
 
-  it('keeps every tool on the band where it has the room, full and compact, with the Frame tools button at its end', () => {
+  it('keeps every tool on the band where it has the room, at any scale, with the Frame tools button at its end', () => {
     for (const zoom of [1, 0.9]) expect(toolNames(mountSheet({ anchor: anchorAt(zoom) })), `${zoom}`).toEqual([...ALL_TOOLS, 'Frame tools'])
   })
 
   it('lists the tools the wider spacing leaves no room for in the Frame tools menu with their names, each running its own action', async () => {
-    const wrapper = mountSheet({ anchor: anchorAt(0.45) })
+    const wrapper = mountSheet({ anchor: sheetOfWidth(440) })
     expect(toolNames(wrapper)).toEqual(['Mirror the whole Frame', 'Rotate Frame', 'Edit Frame', 'Frame tools'])
     const items = async () => {
       await control(wrapper, 'margin-frame-tools').trigger('click')
@@ -562,10 +538,10 @@ describe('who the Frame is, in the top band (MarginSheet card, Calmer sheet; tic
     expect(document.querySelector(popup)?.parentElement).toBe(shell)
   })
 
-  it('keeps the name alone compact and folded, still a chip that opens its field', async () => {
+  it('keeps the name a chip that opens its field at every scale', async () => {
     for (const zoom of [0.7, 0.45]) {
       const wrapper = mountSheet({ anchor: anchorAt(zoom) })
-      expect(chips(wrapper).map((chip) => chip.text()), `${zoom}`).toEqual(['Name this Frame'])
+      expect(chips(wrapper).map((chip) => chip.text())[0], `${zoom}`).toBe('Name this Frame')
       await control(wrapper, 'margin-frame-name').trigger('click')
       expect(wrapper.find('[data-testid="margin-frame-name-form"]').exists(), `${zoom}`).toBe(true)
     }
@@ -585,7 +561,7 @@ describe('who the Frame is, in the top band (MarginSheet card, Calmer sheet; tic
     expect(wrapper.find('[data-testid="margin-facts"]').exists()).toBe(true)
   })
 
-  it('keeps the fold for the session, on the next sheet too, and unfolds from the compact band', async () => {
+  it('keeps the fold for the session, on the next sheet too, and unfolds from a smaller band', async () => {
     const first = mountSheet()
     await control(first, 'margin-title-fold').trigger('click')
     first.unmount()
@@ -644,12 +620,6 @@ describe('the sheet\'s one-line foot (MarginSheet card, Calmer sheet; ticket 125
     expect(wrapper.emitted('replace-bead')).toBeUndefined()
   })
 
-  it('keeps the legend alone compact, and no facts folded', () => {
-    const compact = mountSheet({ anchor: anchorAt(0.7), project: painted(3) })
-    expect(facts(compact).attributes('data-form')).toBe('legend')
-    expect([...facts(compact).element.children].map((part) => part.className.split(' ')[0])).toEqual(['margin-facts__legend'])
-    expect(mountSheet({ anchor: anchorAt(0.45), project: painted(3) }).find('[data-testid="margin-facts"]').exists()).toBe(false)
-  })
 })
 
 describe('the foot\'s place (tickets 1170, 1258)', () => {
@@ -657,13 +627,9 @@ describe('the foot\'s place (tickets 1170, 1258)', () => {
     expect(styleOf(mountSheet({ anchor: anchorAt(1) }), 'margin-foot')).toMatch(/left: 14px; bottom: 12px;.*transform-origin: 0 100%/)
   })
 
-  it('leaves the band\'s row the sheet\'s whole width, and the folded strip in the middle of the room below the Frame\'s line', () => {
+  it('leaves the band\'s row the sheet\'s whole width', () => {
     const full = mountSheet({ anchor: anchorAt(1) })
-    expect(styleOf(full, 'margin-band')).toMatch(new RegExp(`left: ${MARGIN_PX.place.full.side}px;`))
-    const folded = mountSheet({ anchor: anchorAt(0.45) })
-    const bottom = Number.parseFloat(styleOf(folded, 'margin-foot').split('bottom: ')[1]!)
-    const top = Number.parseFloat(styleOf(folded, 'margin-band').split('top: ')[1]!)
-    expect(bottom).toBeCloseTo(top, 4)
+    expect(styleOf(full, 'margin-band')).toMatch(new RegExp(`left: ${MARGIN_PX.place.side}px;`))
   })
 })
 

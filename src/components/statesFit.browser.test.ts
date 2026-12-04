@@ -270,8 +270,8 @@ const CASES: FitCase[] = [
   // At 150%: the sheet at its largest scale (ticket 1176).
   ['MarginSheet (150%)', marginSheetHost(1.5), {}],
   ['MarginBeadCell (Bead pickers)', MarginBeadCellHost as Component, {}, (root: HTMLElement) => press(root, 'margin-bead-change')],
-  ['MarginSheet (compact)', marginSheetHost(0.66), {}],
-  ['MarginSheet (folded)', marginSheetHost(0.4), {}],
+  ['MarginSheet (66%)', marginSheetHost(0.66), {}],
+  ['MarginSheet (floor)', marginSheetHost(0.3), {}],
   ['MarginSheet (bare)', marginSheetHost(0.25), {}],
   ['MarginColorPopover', MarginColorPopoverHost as Component, {}],
   // The settings list: Show row marks and Reset progress (tickets 0973, 1223, 1292).

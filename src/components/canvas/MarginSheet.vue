@@ -15,7 +15,7 @@ import type { Technique } from '../../domain/weave'
 import { useI18n } from '../../i18n/useI18n'
 import { marginForm, marginScale, type MarginForm } from '../../rendering/marginForm'
 import { MARGIN_PX } from '../../rendering/marginSizes'
-import { bandNameRoom, bandTools, type BandFit, type BandRow, type BandToolId } from '../../rendering/marginBand'
+import { bandNameRoom, bandTools, type BandFit, type BandToolId } from '../../rendering/marginBand'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import IconButton from '../ui/IconButton.vue'
 import MarginColorPopover from './MarginColorPopover.vue'
@@ -34,7 +34,7 @@ import { FRAME_TURN_MS } from '../../rendering/frameTurn'
 
 // The margin sheet's controls over the sheet the canvas draws (MarginSheet card, tickets 0657, 0658, 1170, 1258): who
 // the Frame is and its tools in the top band, what weaving reads and Row progress along the bottom. The controls keep
-// their size as the band grows and shrinks with the zoom, so the sheet changes form instead; bare, the Move bar.
+// their layout as the band grows and shrinks with the zoom and scale with it (ticket 1300); under the floor, bare, the Move bar.
 const props = defineProps<{
   project: Project
   /** The Frame whose sheet this is (ticket 1220): every control on it acts on this Frame alone. */
@@ -141,46 +141,23 @@ const sheetStyle = computed(() => {
   return { left: `${sheet.left}px`, top: `${sheet.top}px`, width: `${sheet.width}px`, height: `${sheet.height}px`, '--margin-line': canvas.projectTheme.value.margin.line, ...leaning }
 })
 
-/** The sheet's form by its band's height (MarginSheet card, Zoom forms): what the canvas draws it in too, at its least
- * scale (1, or the Homepage demo's; ticket 0851). */
-const least = computed(() => canvas.projectTheme.value.margin.leastScale)
-const form = computed<MarginForm>(() => marginForm(props.anchor.band, least.value))
+/** The sheet's form by its band's height (MarginSheet card, Zoom forms): what the canvas draws it in too. */
+const form = computed<MarginForm>(() => marginForm(props.anchor.band))
 /** What the band's row and the foot are drawn at (ticket 0698): laid out in the drafting sheet's px and scaled
  * with the beads, so the fitting below measures in those px too. */
-const scale = computed(() => marginScale(props.anchor.band, least.value))
+const scale = computed(() => marginScale(props.anchor.band))
 
-// The band's row steps down a form where the sheet is too narrow for it; its tools then leave it for the Frame tools
-// menu as the width runs out (ticket 1195).
-type RowForm = BandRow
-const ROW_FITS: Record<MarginForm, readonly RowForm[]> = {
-  full: ['full', 'compact', 'folded'],
-  compact: ['compact', 'folded'],
-  folded: ['folded'],
-  bare: [],
-}
-
-/** Whether the foot's two rows fit the band, the facts over Row progress (tickets 1197, 1258). */
-const stacks = computed(
-  () => form.value === 'full' || (form.value === 'compact' && props.anchor.band >= MARGIN_PX.band.stacked * (least.value ?? MARGIN_PX.scale.min)),
-)
-/** The places of the sheet's form, in screen px at its scale. */
+/** The places of the sheet, in screen px at its scale. */
 const place = computed(() => {
-  const { top, side, border } = form.value === 'full' ? MARGIN_PX.place.full : MARGIN_PX.place.compact
+  const { top, side, border } = MARGIN_PX.place
   return { top: top * scale.value, side: side * scale.value, border: border * scale.value }
 })
-/** The room between the sheet's top or bottom edge and the Frame's line: the folded row and tab sit in its middle. */
-const roomAbove = computed(() => props.anchor.box.top - props.anchor.sheet.top)
-const roomBelow = computed(() => props.anchor.sheet.top + props.anchor.sheet.height - props.anchor.box.top - props.anchor.box.height)
-const middle = (room: number) => Math.max(0, (room - MARGIN_PX.tab * scale.value) / 2)
 /** A part drawn at the scale from its `origin` corner. */
 const scaledFrom = (origin: string) => ({ transform: `scale(${scale.value})`, transformOrigin: origin })
 
 /** The foot's inset from the sheet's bottom-left corner: along its left side and its bottom edge, clear of the inner
- * border; folded, one line in the middle of the room between the bottom edge and the Frame's line. */
-const footInset = computed(() => {
-  const { side, bottom } = MARGIN_PX.foot[form.value === 'full' ? 'full' : 'compact']
-  return { side: side * scale.value, edge: form.value === 'folded' ? middle(roomBelow.value) : bottom * scale.value }
-})
+ * border. */
+const footInset = computed(() => ({ side: MARGIN_PX.foot.side * scale.value, edge: MARGIN_PX.foot.bottom * scale.value }))
 /** The foot's room on screen, the sheet's width inside its inset; in drafting px, what the facts and Row progress fit
  * into. */
 const footRoom = computed(() => Math.max(0, props.anchor.sheet.width - 2 * footInset.value.side))
@@ -205,42 +182,36 @@ const bandLeft = computed(() => place.value.side)
 /** Whether the band holds the Frame's name: Name and size on the margin is on (MarginSheet card). */
 const titleOn = computed(() => canvas.margin.titleBlock.value && !!frame.value)
 const bandFit = computed<BandFit | undefined>(() =>
-  bandTools({
+  form.value === 'bare' ? undefined : bandTools({
     tools: toolIds.value,
-    rows: ROW_FITS[form.value],
     room: bandRoom.value / scale.value,
     touch: touch.value,
     name: titleOn.value,
     unfold: fold.folded.value,
   }),
 )
-/** The row shown, if any. */
-const row = computed(() => bandFit.value?.row)
 const onBand = (id: BandToolId) => !!bandFit.value?.onBand.includes(id)
 /** The divider before Remove Frame, with a mouse and another tool before it (as `bandRowWidth` counts it). */
 const dividerShown = computed(() => !touch.value && (bandFit.value?.onBand.length ?? 0) > 1)
-const rowTop = computed(() => (form.value === 'folded' ? middle(roomAbove.value) : place.value.top))
+const rowTop = computed(() => place.value.top)
 /** The row's height in drafting px; on screen, times the scale. */
-const rowHeight = computed(() => (row.value === 'full' ? MARGIN_PX.tool : MARGIN_PX.tab))
-const bandStyle = computed(() => ({ top: `${rowTop.value}px`, left: `${bandLeft.value}px`, width: `${bandRoom.value / scale.value}px`, height: `${rowHeight.value}px`, ...scaledFrom('0 0') }))
+const rowHeight = MARGIN_PX.tool
+const bandStyle = computed(() => ({ top: `${rowTop.value}px`, left: `${bandLeft.value}px`, width: `${bandRoom.value / scale.value}px`, height: `${rowHeight}px`, ...scaledFrom('0 0') }))
 
-// Who the Frame is, after Expand (ticket 1258): all of it in the full and expanded rows, the name alone compact and
-// folded; folded by hand, the name with the chevron that unfolds, where there is room to.
+// Who the Frame is, after Expand (ticket 1258): all of it in the full and expanded rows; folded by hand, the name with
+// the chevron that unfolds, where there is room to.
 const identityForms = computed<readonly IdentityForm[]>(() => {
   if (!bandFit.value?.named) return []
-  if (form.value === 'folded') return ['alone']
-  if (fold.folded.value) return ['name', 'alone']
-  return form.value === 'full' ? ['all', 'noMaker', 'noSettings', 'name', 'alone'] : ['alone']
+  return fold.folded.value ? ['name', 'alone'] : ['all', 'noMaker', 'noSettings', 'name', 'alone']
 })
-const identityRoom = computed(() => (bandFit.value ? bandNameRoom(bandFit.value, bandRoom.value / scale.value, touch.value) : 0))
-const small = computed(() => row.value !== 'full')
-const iconSize = computed(() => (small.value ? MARGIN_PX.icon.compact : MARGIN_PX.icon.full))
+const identityRoom = computed(() => (bandFit.value ? bandNameRoom(bandRoom.value / scale.value, touch.value) : 0))
+const iconSize = MARGIN_PX.icon.full
 
 // The band's row and the foot on the canvas box, for what they give way to: a Selection's handles (ticket 498).
 // The Tool pill needs no such rule: it is drawn over the sheet, so it takes its own presses.
 const bandBox = computed<BarBox>(() => {
   const { sheet } = props.anchor
-  return { left: sheet.left + bandLeft.value, top: sheet.top + rowTop.value, width: bandRoom.value, height: rowHeight.value * scale.value }
+  return { left: sheet.left + bandLeft.value, top: sheet.top + rowTop.value, width: bandRoom.value, height: rowHeight * scale.value }
 })
 const footBox = computed<BarBox>(() => {
   const { sheet } = props.anchor
@@ -254,7 +225,7 @@ const bandYields = computed(() => yields(bandBox.value))
 // Bare, the Move bar stands alone over the middle of the Frame's top edge, above its line, so it takes no press meant
 // for the beads (ticket 0682); so it does where the sheet is too narrow for even the narrowest row, so the Frame can
 // always be moved (ticket 0851).
-const handleShown = computed(() => form.value === 'bare' || !row.value)
+const handleShown = computed(() => form.value === 'bare' || !bandFit.value)
 const handleAt = computed(() => ({ left: props.anchor.box.left - props.anchor.sheet.left + props.anchor.box.width / 2, top: props.anchor.box.top - props.anchor.sheet.top }))
 const handleStyle = computed(() => ({ left: `${handleAt.value.left}px`, top: `${handleAt.value.top}px` }))
 /** The Move bar and the Frame tools button beside it (ticket 1164), each 24 high, as one box that gives way. */
@@ -290,7 +261,7 @@ const colorButton = computed(() =>
 )
 // It hangs from its button as a dropdown does (ticket 0698): where the zoom or the width takes that button away (into
 // the Frame tools menu, the row's or the lone Move bar's), it closes rather than float.
-const colorHangsFrom = computed(() => (!row.value ? 'handle' : onBand('color') ? 'button' : 'menu'))
+const colorHangsFrom = computed(() => (!bandFit.value ? 'handle' : onBand('color') ? 'button' : 'menu'))
 watch(colorHangsFrom, () => (colorOpen.value = false))
 
 const sheetEl = ref<HTMLElement>()
@@ -317,7 +288,7 @@ function rotateFromBand(): void {
   emit('rotate')
   // The popover's Rotate leaves none: the popover itself stays where it is (ticket 1257).
   if (!press?.button) return
-  rotateCopy.pressed({ ...inParent(press.button.left, press.button.top), scale: scale.value, small: small.value }, press.touch)
+  rotateCopy.pressed({ ...inParent(press.button.left, press.button.top), scale: scale.value }, press.touch)
 }
 /** A press on the copy turns the Frame again, as the band's own button does. */
 function rotateFromCopy(): void {
@@ -375,11 +346,10 @@ const popoverHandlers = {
     data-testid="margin-sheet"
   >
     <div
-      v-if="row"
+      v-if="bandFit"
       class="margin-sheet__band"
-      :class="[`margin-sheet__band--${row}`, { 'margin-sheet__band--touch': touch, 'margin-sheet__yielding': bandYields }]"
+      :class="[{ 'margin-sheet__band--touch': touch, 'margin-sheet__yielding': bandYields }]"
       :style="bandStyle"
-      :data-form="row"
       data-testid="margin-band"
     >
       <div class="margin-sheet__start">
@@ -472,7 +442,7 @@ const popoverHandlers = {
       @keydown.capture="rotateCopy.forgetPress"
     >
       <span class="margin-sheet__handle-expand">
-        <IconButton variant="plain" :icon-size="MARGIN_PX.icon.compact" :action="actions.expand" data-testid="margin-handle-expand-frame" @click="emit('toggle-expand')" />
+        <IconButton variant="plain" :icon-size="MARGIN_PX.icon.bare" :action="actions.expand" data-testid="margin-handle-expand-frame" @click="emit('toggle-expand')" />
       </span>
       <MarginMoveBar :dragging="dragging" @press="onMovePress" @key="emit('key', $event)" />
       <span ref="handleToolsEl" class="margin-sheet__handle-tools"><MarginFrameTools v-bind="popoverBindings" :items="menuItems" :deps="deps" :frame="own" v-on="popoverHandlers" /></span>
@@ -491,8 +461,6 @@ const popoverHandlers = {
       :row-press="rowPress"
       :room="footRoomAt1"
       :scale="scale"
-      :sheet-form="form"
-      :stacks="stacks"
       @move-row="emit('move-row', $event)"
       @reset-progress="emit('reset-progress')"
       @toggle-row-highlight="emit('toggle-row-highlight')"
@@ -506,7 +474,7 @@ const popoverHandlers = {
       v-if="rotateCopy.place.value"
       :ref="rotateCopy.copyEl"
       class="margin-sheet__rotate-copy"
-      :class="{ 'margin-sheet__rotate-copy--leaving': rotateCopy.leaving.value, 'margin-sheet__rotate-copy--small': rotateCopy.place.value.small }"
+      :class="{ 'margin-sheet__rotate-copy--leaving': rotateCopy.leaving.value }"
       :style="copyStyle"
       data-testid="margin-rotate-copy"
       aria-hidden="true"
@@ -516,7 +484,7 @@ const popoverHandlers = {
       <IconButton
         variant="plain"
         class="margin-sheet__tool"
-        :icon-size="rotateCopy.place.value.small ? MARGIN_PX.icon.compact : MARGIN_PX.icon.full"
+        :icon-size="iconSize"
         :action="actions.rotate"
         :deps="deps"
         tabindex="-1"
@@ -551,7 +519,7 @@ const popoverHandlers = {
   outline-offset: 3px;
 }
 
-/* The top band, 14px in from the sheet's corner (8px down and 10px in compact, in the middle of the band folded): Row
+/* The top band, 14px in from the sheet's corner: Row
  * progress at the left, the Move bar centred, the tools at the right. */
 .margin-sheet__band {
   position: absolute;
@@ -604,7 +572,6 @@ const popoverHandlers = {
   border-radius: var(--radius-md);
 }
 
-.margin-sheet__band:not(.margin-sheet__band--full) .margin-sheet__start :deep(.margin-sheet__expand),
 .margin-sheet__handle-expand :deep(.icon-btn) {
   width: var(--margin-tool-compact);
   height: var(--margin-tool-compact);
@@ -635,13 +602,7 @@ const popoverHandlers = {
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-/* Compact and folded, the tools are 24px with 14px icons, 2px apart (MarginSheet card, Zoom forms); so is the Frame tools
- * button beside the lone Move bar. */
-.margin-sheet__band:not(.margin-sheet__band--full) .margin-sheet__tools {
-  gap: var(--space-2);
-}
-
-.margin-sheet__band:not(.margin-sheet__band--full) .margin-sheet__tools :deep(.icon-btn),
+/* Bare, the Frame tools button beside the lone Move bar is 24px with a 14px icon (MarginSheet card, Zoom forms). */
 .margin-sheet__handle-tools :deep(.icon-btn) {
   width: var(--margin-tool-compact);
   height: var(--margin-tool-compact);
@@ -649,14 +610,9 @@ const popoverHandlers = {
 
 /* On a coarse pointer (ticket 0976) Edit Frame and the Frame tools button stand apart by what their 44px hit areas
  * reach past their drawn size, and clear of the Move bar's, so no two overlap. */
-.margin-sheet__band--touch.margin-sheet__band--full .margin-sheet__tools {
+.margin-sheet__band--touch .margin-sheet__tools {
   gap: calc(var(--touch-target) - var(--margin-tool));
   padding-inline-start: calc((var(--touch-target) - var(--margin-tool)) / 2);
-}
-
-.margin-sheet__band--touch:not(.margin-sheet__band--full) .margin-sheet__tools {
-  gap: calc(var(--touch-target) - var(--margin-tool-compact));
-  padding-inline-start: calc((var(--touch-target) - var(--margin-tool-compact)) / 2);
 }
 
 /* Mirror the whole Frame on is the band's own selected look (MarginSheet card): `accent` with its icon `on-accent`, not
@@ -684,8 +640,7 @@ const popoverHandlers = {
   background: var(--margin-line);
 }
 
-/* The Move bar is 24 high compact, folded and bare (28 in the full form). */
-.margin-sheet__band:not(.margin-sheet__band--full) :deep(.margin-move),
+/* The Move bar is 24 high bare (28 in the band). */
 .margin-sheet__handle :deep(.margin-move) {
   height: var(--margin-tab);
 }
@@ -705,7 +660,7 @@ const popoverHandlers = {
   }
 }
 
-/* Beside it, the Frame tools button (ticket 1164): 24px, as folded, out to the Move bar's right so the bar stays centred
+/* Beside it, the Frame tools button (ticket 1164): 24px, out to the Move bar's right so the bar stays centred
  * on the Frame; 4px from it, or on a coarse pointer by what its 44px hit area reaches past its drawn size, so the two
  * hit areas never overlap. */
 .margin-sheet__handle-tools {
@@ -766,11 +721,6 @@ const popoverHandlers = {
   width: var(--margin-tool);
   height: var(--margin-tool);
   border-radius: var(--radius-md);
-}
-
-.margin-sheet__rotate-copy--small :deep(.icon-btn) {
-  width: var(--margin-tool-compact);
-  height: var(--margin-tool-compact);
 }
 
 .margin-sheet__rotate-copy :deep(.icon-btn:hover) {

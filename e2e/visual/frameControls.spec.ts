@@ -4,7 +4,7 @@ import { beadCentre, fixtureProject } from '../support/projects'
 import { frameGrid } from '../../src/testUtils/frameGrid'
 import { placeOf } from '../../src/testUtils/placeOf'
 
-/** The margin sheet's Move bar and Edit Frame are drawn at the sheet's scale, its band over 72px held between 0.6 and 1.5 (tickets 0657, 0698); the Frame's settings popover hangs from its sheet's ··· button (ticket 1222). Measured by their boxes, not compared with a picture. */
+/** The margin sheet's Move bar and Edit Frame are drawn at the sheet's scale, its band over 80px held between 0.3 and 1.5 (tickets 0657, 0698); the Frame's settings popover hangs from its sheet's ··· button (ticket 1222). Measured by their boxes, not compared with a picture. */
 
 type Box = { x: number; y: number; width: number; height: number }
 
@@ -94,7 +94,7 @@ async function tap(page: Page, at: { x: number; y: number }): Promise<void> {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 }
 
-// Under 0.6 of a 31px band nothing of the sheet is drawn but the Move bar, on the Frame's top edge (ticket 0682), and the
+// Under the floor (a 24px band) nothing of the sheet is drawn but the Move bar, on the Frame's top edge (ticket 0682), and the
 // Frame tools button beside it (ticket 1164): the bar still drags the Frame, the button opens every Frame tool, and a
 // press on the Frame's first row, by mouse or by finger, reaches the bead, not either of them.
 for (const touch of [false, true]) {

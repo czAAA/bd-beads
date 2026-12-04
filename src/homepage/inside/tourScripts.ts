@@ -314,7 +314,7 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
   },
   /** Letters: each color's letter on its beads. */
   async letters(hand) {
-    // Letters leaves the foot where the sheet is compact or narrow: turned on as its switch would turn it.
+    // Letters leaves the foot where the sheet is narrow: turned on as its switch would turn it.
     if (hand.root.querySelector('[data-testid="margin-letters"]')) await hand.press('margin-letters')
     else hand.canvas.onSetLetters(true, firstFrameId(hand.canvas.activeProject.value))
     await hand.wait(HOLD.letters)
@@ -376,8 +376,8 @@ async function pressSelectionBar(hand: Hand, id: 'frame' | 'clear', run: () => v
   await hand.wait(0)
 }
 
-/** Mirror over the whole Frame from the Margin sheet's band: its own button where the band has room for it (`full`,
- * `compact`), else the Frame tools menu that holds it (`folded`, `narrow`; MarginSheet card, Zoom forms). */
+/** Mirror over the whole Frame from the Margin sheet's band: its own button where the band has room for it (`full`),
+ * else the Frame tools menu that holds it (`narrow`, bare; MarginSheet card, Zoom forms). */
 async function mirrorWholeFrame(hand: Hand): Promise<void> {
   if (hand.root.querySelector('[data-testid="margin-mirror-frame"]')) {
     await hand.press('margin-mirror-frame')

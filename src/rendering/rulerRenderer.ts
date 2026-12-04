@@ -140,7 +140,7 @@ function numbersPass(label: RulerLabel, pass: PassOnScreen, project: DrawnProjec
   return label.axis === 'row' && label.position === pass.line
 }
 
-// Where the current pass has no number drawn (the compact and folded forms, Rulers off, a turned Frame, a Ruler step
+// Where the current pass has no number drawn (Rulers off, a turned Frame, a Ruler step
 // past it), a `marker` tick from the Frame's line in to the beads (ticket 0685): inside the line, so never under a tool.
 function drawPassTicks(context: DrawingContext, { surface }: RulerDrawInput, { across, first, box }: Pick<PassOnScreen, 'across' | 'first' | 'box'>, theme: ProjectTheme): void {
   const shown = surface.laidBox(box, box.layer)

@@ -279,23 +279,29 @@ describe('the Frame margin on the Canvas (ticket 276)', () => {
       expect(near(roundRects(calls), [-72.5, -72.5, 205, 225, 4.5])).toBe(true)
     })
 
-    it('draws the compact form\'s inner border 6px in and corners of 10px at the smallest scale, and none once the sheet folds (tickets 0658, 0698, 0851)', () => {
-      // At 60% the band is 48px: under the full form's 68px, so compact at 1: 6px in, 10 grid px; corners 10px, 16.7 grid px.
-      const compact = roundRects(drawn(true, 0.6).calls)
-      expect(near(compact, [-70, -70, 200, 220, 6 / 0.6])).toBe(true)
-      expect(near(compact, [-80, -80, 220, 240, 10 / 0.6])).toBe(true)
-      // At 45% the band is 36px, folded: the paper keeps its color and its edge, with no inner border.
-      expect(strokedIn(drawn(true, 0.45).calls, '#abcdef')).toHaveLength(0)
-      expect(strokedIn(drawn(true, 0.45).calls, '#fedcba')).toHaveLength(1)
+    it('keeps the inner border 10px in and the corners 12px in grid px at every zoom down to the floor (tickets 0658, 0698, 1300)', () => {
+      // The scale follows the band, so what the sheet holds in screen px grows and shrinks with the zoom: the same grid px.
+      for (const zoom of [0.6, 0.5, 0.3]) {
+        const { calls } = drawn(true, zoom)
+        expect(near(roundRects(calls), [-70, -70, 200, 220, 6]), `${zoom}`).toBe(true)
+        expect(near(roundRects(calls), [-80, -80, 220, 240, 12]), `${zoom}`).toBe(true)
+        expect(strokedIn(calls, '#abcdef'), `${zoom}`).toHaveLength(1)
+      }
     })
 
-    it('is not drawn at all under the folded row\'s 31px, where only its Move bar is left (tickets 0682, 0698, 0851)', () => {
-      // At 38% the band is 30.4px: no paper, no edge, no inner border.
-      for (const zoom of [0.38, 0.2, 0.1]) {
+    it('snaps the inner border\'s inset to whole device px where the zoom would leave it between two (ticket 1300)', () => {
+      // At 45% the 10 grid px are 4.5 device px: 5, so 5 / 0.45 grid px.
+      const inset = Math.round(10 * 0.45) / 0.45
+      expect(near(roundRects(drawn(true, 0.45).calls), [-80 + inset, -80 + inset, 220 - 2 * inset, 240 - 2 * inset, 6])).toBe(true)
+    })
+
+    it('is not drawn at all under the 24px floor, where only its Move bar is left (tickets 0682, 0698, 1300)', () => {
+      // At 29% the band is 23.2px: no paper, no edge, no inner border.
+      for (const zoom of [0.29, 0.2, 0.1]) {
         const { calls } = drawn(true, zoom)
         expect(calls.some((call) => call.fillStyle === '#123456' || call.strokeStyle === '#fedcba' || call.strokeStyle === '#abcdef'), `${zoom}`).toBe(false)
       }
-      expect(drawn(true, 0.39).calls.some((call) => call.name === 'fill' && call.fillStyle === '#123456')).toBe(true)
+      expect(drawn(true, 0.3).calls.some((call) => call.name === 'fill' && call.fillStyle === '#123456')).toBe(true)
     })
 
     it('is drawn over the box asked for while the Frame is expanded, square-cornered, with no inner border (tickets 1169, 1260)', () => {
