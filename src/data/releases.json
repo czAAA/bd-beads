@@ -238,5 +238,8 @@
     { "name": "2026-12-03-1287", "version": "1.17.9", "kind": "fixed" },
     { "name": "2026-12-03-1241", "version": "1.17.10", "kind": "fixed" },
     { "name": "2026-12-03-1299", "version": "1.17.11", "kind": "changed" }
+  ] },
+  { "version": "1.17.12", "date": "2026-12-04", "notes": [
+    { "name": "2026-12-04-1300", "version": "1.17.12", "kind": "changed" }
   ] }
 ]
