@@ -11,7 +11,7 @@ import { changeFrame, type FrameChangeResult } from './changeFrame'
 import { deleteAll } from './drawing'
 import { withFrameCentre } from './framePlacement'
 import { withFrameSheet } from './frameSheet'
-import { backgroundOf, beadsOfLayer, frameById, frameIdOf, frameOf, framesOf, layerOf, lettersOn, withBackground, withLayer, withLetters, wovenLayerOf } from './layerRecord'
+import { backgroundOf, beadsOfLayer, frameById, frameIdOf, frameOf, framesOf, layerOf, lettersOn, rowMarksOn, withBackground, withLayer, withLetters, withRowMarks, wovenLayerOf } from './layerRecord'
 import { layerAt, onLayer } from './layers'
 import { withColors } from './canvas'
 import { mirrorSettingOf, withMirrorPlace } from './mirror'
@@ -61,6 +61,13 @@ describe('a Frame named by its id (ticket 1216)', () => {
     const lettered = withBackground(withLetters(project, SECOND, true), SECOND, 2)
     firstUntouched(project, lettered)
     expect([lettersOn(lettered, SECOND), backgroundOf(lettered, SECOND)]).toEqual([true, 2])
+  })
+
+  it('switches row marks off per Frame, on by default', () => {
+    const project = twoFrames()
+    const off = withRowMarks(project, SECOND, false)
+    expect([rowMarksOn(project, SECOND), rowMarksOn(off, SECOND), rowMarksOn(off, frameIdIn(project))]).toEqual([true, false, true])
+    expect(rowMarksOn(withRowMarks(off, SECOND, true), SECOND)).toBe(true)
   })
 
   it('removes only the Frame named', () => {

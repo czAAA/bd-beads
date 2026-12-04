@@ -335,6 +335,21 @@ export function withLetters(project: Project, layer: Layer, on: boolean): Projec
   return { ...project, layers: mapLayers(project.layers, set) }
 }
 
+/** Whether a layer's Show row marks switch is on: on unless set off, and for a Frame the Project lacks. */
+export const rowMarksOn = (project: Layered, layer: Layer): boolean => heldLayer(project, layer)?.rowMarks !== false
+
+/** The Project with a layer's Show row marks switch set, saved with it, no Undo step. The same Project for a Frame it lacks. */
+export function withRowMarks(project: Project, layer: Layer, on: boolean): Project {
+  const held = heldLayer(project, layer)
+  if (!held || (held.rowMarks !== false) === on) return project
+  const set = <T extends LayerFields>(own: T): T => {
+    if (own !== held) return own
+    const { rowMarks: _rowMarks, ...rest } = own
+    return (on ? rest : { ...rest, rowMarks: false }) as T
+  }
+  return { ...project, layers: mapLayers(project.layers, set) }
+}
+
 /** A layer's own beads (ADR 0079), the Frame's counted from its first row and column; none for a Frame the Project
  * lacks. The beads of `layerOf`. */
 export function beadsOfLayer(project: Layered, layer: 'canvas'): BeadMap

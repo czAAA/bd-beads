@@ -23,7 +23,7 @@ import { paintAt } from '../../testUtils/layers'
 import { rulerNumbers } from '../../testUtils/beads'
 import { toolCapabilities, type ToolCapabilities } from '../../domain/tool'
 import type { FrameAnchor } from '../../composables/tools/selectionBarPlacement'
-import { canvasOf, frameOf, heldWeave, quarterTurnOf, withLayer } from '../../domain/layerRecord'
+import { canvasOf, firstFrameId, frameOf, heldWeave, quarterTurnOf, withLayer, withRowMarks } from '../../domain/layerRecord'
 import { withFrameSheet } from '../../domain/frameSheet'
 import { canvasRectCentre, coversOf } from '../../domain/sheets'
 import { findBead } from '../../domain/beads'
@@ -115,6 +115,9 @@ const draws = () => context.named('clearRect').filter(({ args }) => args[0] === 
 const FRAME_ONLY = 1 / (2 * SURFACES)
 /** The cuts a whole draw of the one Frame a Project has makes: none, as a Frame is cleared round its sheet and drawn within it. */
 const FRAME_CUTS = 0
+
+/** The Project with its Frame's Show row marks off. */
+const marksOff = (project: Project) => withRowMarks(project, firstFrameId(project), false)
 
 describe('ProjectSurface', () => {
   it('redraws each layer once per animation frame, with the last zoom and scroll, however many changes come first', async () => {
@@ -1300,11 +1303,12 @@ describe('ProjectSurface', () => {
       const finishedCentre = (project: Project) => centreOf(project, placedOf(project).row, placedOf(project).column)
 
       it('draws them at normal color, and the current row unbrightened, while Row highlight is off, and dims again when it is on (ticket 474)', async () => {
-        const { wrapper } = await mountSurface(weaving(), 1, { x: 0, y: 0 }, { rowMarks: false })
+        const project = weaving()
+        const { wrapper } = await mountSurface(marksOff(project), 1, { x: 0, y: 0 })
         expect(redShown()).toBe(true)
 
         context.calls.length = 0
-        await wrapper.setProps({ rowMarks: true })
+        await wrapper.setProps({ project })
         await nextTick()
         await nextTick()
         expect(redShown()).toBe(false)
@@ -1312,10 +1316,10 @@ describe('ProjectSurface', () => {
 
       it('ignores a press on a finished row while Row highlight is off, so turning it on again finds them dimmed (ticket 474)', async () => {
         const project = weaving()
-        const { wrapper } = await mountSurface(project, 1, { x: 0, y: 0 }, { rowMarks: false })
+        const { wrapper } = await mountSurface(marksOff(project), 1, { x: 0, y: 0 })
         await wrapper.find('[data-testid="project-surface"]').trigger('pointerdown', { ...finishedCentre(project), pointerType: 'mouse', button: 0, buttons: 1 })
 
-        await wrapper.setProps({ rowMarks: true })
+        await wrapper.setProps({ project })
         await nextTick()
         await nextTick()
         context.calls.length = 0
@@ -2663,8 +2667,9 @@ describe('ProjectSurface with a Frame', () => {
 
     it('plays nothing when Row highlight is turned back on over a finished Project', async () => {
       const at = frameClock()
-      const { wrapper } = await mountPlaying(woven(10), 1, { x: 0, y: 0 }, { rowMarks: false })
-      await wrapper.setProps({ rowMarks: true })
+      const project = woven(10)
+      const { wrapper } = await mountPlaying(marksOff(project), 1, { x: 0, y: 0 })
+      await wrapper.setProps({ project })
       context.calls.length = 0
       await at(1000)
       await at(1000 + ROW_MOTION.patternDoneDelay)

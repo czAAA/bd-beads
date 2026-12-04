@@ -29,23 +29,18 @@ async function click(wrapper: ReturnType<typeof mount>, index: number) {
 const loadedProject = () => loadProjects()[0]!
 
 describe('App row progress', () => {
-  it('keeps Row highlight in the device, not the Project: read at start, saved when turned, handed to the bar and the canvas (ticket 474)', async () => {
-    localStorage.setItem('openbeads:row-highlight', 'off')
+  it('keeps Show row marks per Frame in the Project, on for a new one: handed to the bar and the canvas', async () => {
     const wrapper = await mountWithProject(15, 30)
     // Show row marks, in the settings list (ticket 0973).
     await wrapper.get('[data-testid="margin-progress-settings"]').trigger('click')
     const highlight = () => wrapper.get('[data-testid="margin-progress-row-marks"]').attributes('aria-checked')
-    const rowMarks = () => wrapper.findComponent(ProjectSurface).props('rowMarks')
 
-    expect(highlight()).toBe('false')
-    expect(rowMarks()).toBe(false)
+    expect(highlight()).toBe('true')
 
     await wrapper.get('[data-testid="margin-progress-row-marks"]').trigger('click')
 
-    expect(localStorage.getItem('openbeads:row-highlight')).toBe('on')
-    expect(highlight()).toBe('true')
-    expect(rowMarks()).toBe(true)
-    expect(JSON.stringify(loadProjects())).not.toContain('highlight')
+    expect(highlight()).toBe('false')
+    expect(JSON.stringify(loadProjects()[0]!.layers.at(-1))).toContain('"rowMarks":false')
   })
 
   it('hands a press of Row done to the canvas, which Undo stops (ticket 0730)', async () => {

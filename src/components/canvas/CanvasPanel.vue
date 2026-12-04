@@ -40,7 +40,7 @@ import { useShellScope } from '../../composables/ui/shellScope'
 import { seenSelectionSize, selectionLayer } from '../../domain/selection'
 import { toolCapabilities } from '../../domain/tool'
 import { hasProjectBeads } from '../../domain/layerBeads'
-import { beadOfLayer, frameById, frameIdOf, frameOf, framesOf, layerOf } from '../../domain/layerRecord'
+import { beadOfLayer, frameById, frameIdOf, frameOf, framesOf, layerOf, rowMarksOn } from '../../domain/layerRecord'
 import type { FrameId } from '../../domain/grid'
 import { placeFrame } from '../../domain/mirror'
 import type { Project } from '../../domain/project'
@@ -93,7 +93,6 @@ const {
   onOpenShelf,
   referenceImage,
   pictureBar,
-  rowHighlight,
   toggleRowHighlight,
   rowPress,
   frameTurns,
@@ -621,7 +620,6 @@ const drawingStyle = computed(() => {
                 :twist="twistPhase"
                 :show-rulers="showRulers"
                 :stroking="stroking"
-                :row-marks="rowHighlight"
                 :row-press="rowPress"
                 :frame-turns="frameTurns"
                 :frame-turned="frameTurned"
@@ -917,7 +915,7 @@ const drawingStyle = computed(() => {
             :anchor="anchor"
             :editing="settingFrames.includes(id)"
             :pressing="surfacePressing"
-            :row-highlight="rowHighlight"
+            :row-highlight="rowMarksOn(activeProject, id)"
             :row-press="rowPress"
             :export-open="openPanel === 'export' && exportOpener === 'margin-export' && exportFrame === id"
             :selection="selectionAnchor?.box"
@@ -954,7 +952,7 @@ const drawingStyle = computed(() => {
             @key="onFrameKey($event, id)"
             @move-row="onMoveRow($event, id)"
             @reset-progress="onResetProgress(id)"
-            @toggle-row-highlight="toggleRowHighlight"
+            @toggle-row-highlight="toggleRowHighlight(id)"
             @rename="onRenameFrame($event, id)"
             @set-technique="onSetFrameTechnique($event, id)"
             @set-setting="(setting: string, value: number) => onSetFrameSetting(setting, value, id)"

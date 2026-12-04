@@ -4,7 +4,7 @@ import { isFrameLayer, type FrameId, type FrameRef, type GridPosition, type Prev
 import { cellUnder } from '../../domain/sheets'
 import { layerAt } from '../../domain/layers'
 import type { Handedness, InputMode } from '../../domain/inputMode'
-import { frameById, framesOf, layerOf, orientationOf, quarterTurnOf, withCanvas, firstFrameId, frameIdOf } from '../../domain/layerRecord'
+import { frameById, framesOf, layerOf, orientationOf, quarterTurnOf, rowMarksOn, withCanvas, firstFrameId, frameIdOf } from '../../domain/layerRecord'
 import { withTableTurned } from '../../domain/framePlacement'
 import { tiltOf } from '../../domain/canvasOrientation'
 import type { Rotation } from '../../domain/grid'
@@ -96,8 +96,6 @@ const props = withDefaults(defineProps<{
   showRulers?: boolean
   /** Whether a Paint or Eraser stroke is going on: the rulers then keep their Pieces until it ends (ticket 0674). */
   stroking?: boolean
-  /** Whether the Row progress look is drawn (ticket 474): finished rows dimmed, the current row ringed and lifted. */
-  rowMarks?: boolean
   /** The size tooltip's text at each Frame's corner while it is being set ("13×13 ≈ 2.1 × 2.1 cm"), by its id. */
   frameTooltips?: Readonly<Record<string, string>>
   /** The Frames whose handles are on (Edit Frame, ticket 1220), each its own. */
@@ -134,7 +132,7 @@ const props = withDefaults(defineProps<{
   /** What the expanded Frame lies in (MarginSheet card, Expand the Frame; tickets 1169, 1260), none unexpanded: the
    * paper covers the drawing area, its numbers keep the size the content names, held at the rows' window's edge. */
   expanded?: ExpandedContent
-}>(), { rowMarks: true, tools: () => toolCapabilities(undefined) })
+}>(), { tools: () => toolCapabilities(undefined) })
 
 const emit = defineEmits<SurfacePointerEvents & {
   /** The Selection's rectangle in the surface's pixels (ticket 415), or none: where the Selection bar anchors.
@@ -390,7 +388,7 @@ function laidFrames(): LaidFrame[] {
       project,
       scroll: drawing.scroll,
       size: tableView.value.drawn,
-      marks: !!props.rowMarks && rowProgressOn(project, ref),
+      marks: rowMarksOn(project, ref) && rowProgressOn(project, ref),
       theme: canvasBackground.frameThemeOf(ref),
       surface: view,
       rulers: frameRulersOf.value.get(ref)!,
@@ -556,7 +554,7 @@ watch(frameAnchors, (anchors) => emit('frame-anchors', anchors), { immediate: tr
 
 
 /** Row marks are drawn unless the Row highlight toggle is off; the project's own Row progress decides the rest. */
-const marksShown = computed(() => props.rowMarks && rowProgressOn(props.project, primary.value))
+const marksShown = computed(() => rowMarksOn(props.project, primary.value) && rowProgressOn(props.project, primary.value))
 
 const marginCue = useMarginCue(props)
 const pickChipEl = useTemplateRef<HTMLElement>('pickChipBox')

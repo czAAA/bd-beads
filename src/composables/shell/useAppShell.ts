@@ -41,7 +41,7 @@ import { provideTitleBlockFold } from '../canvas/useTitleBlockFold'
 import { provideIdlePieces } from '../canvas/idlePieces'
 import { useBackgroundFlow } from '../project/useBackgroundFlow'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import { canvasOf, frameOf, lettersOn, projectNameOf, quarterTurnOf, withStartBackground } from '../../domain/layerRecord'
+import { canvasOf, frameOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn, withRowMarks, withStartBackground } from '../../domain/layerRecord'
 import { canvasWeave } from '../../domain/layerWeave'
 import { useExportFlow } from '../export/useExportFlow'
 import { useImportSwitchFlow } from '../import/useImportSwitchFlow'
@@ -226,8 +226,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** The Rulers toggle (R, the canvas strip's button): on by default and kept on the device. */
   const showRulers = services.devicePreferences.get('rulers')
   const toggleRulers = () => void (showRulers.value = !showRulers.value)
-  const rowHighlight = services.devicePreferences.get('rowHighlight')
-  const toggleRowHighlight = () => void (rowHighlight.value = !rowHighlight.value)
 
   /** The input mode toggle (tickets 325, 326): offered once a pen has been seen. */
   const { inputMode, inputModeAvailable, setInputMode, surfaceInputMode, handedness, setHandedness } = usePenInputMode(services.devicePreferences)
@@ -1174,7 +1172,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     onToggleRulers: toggleRulers,
     onToggleReferenceImage: referenceImage.toggleShown,
     onOpenShelf,
-    onToggleRowHighlight: toggleRowHighlight,
     onEditFrame: editFrame,
     onCopy,
     pasteAtPointer,
@@ -1307,8 +1304,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       referenceImage,
       /** The reference image's picture bar (ticket 0883): its size, Set Frame around the picture and Convert to beads. */
       pictureBar,
-      rowHighlight,
-      toggleRowHighlight,
+      /** A Frame's Show row marks switch, saved with the Project, no Undo step. */
+      toggleRowHighlight: (frame: FrameId) => replaceProject(withRowMarks(currentProject()!, frame, !rowMarksOn(currentProject()!, frame))),
       /** The last press of Row done or Row not done, which the Pattern's motion plays from (ticket 0730). */
       rowPress: rowOps.rowPress,
       /** How many times Rotate Frame has been pressed, which the Frame is seen turning by (ticket 1016). */

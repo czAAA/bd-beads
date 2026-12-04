@@ -89,8 +89,6 @@ export interface ControlDeps {
   onRemoveSelectedLine: () => void
   /** Whether a color is chosen to paint with: Fill needs one. */
   hasPaintColor: () => boolean
-  /** Shows or hides the Row progress look on the Canvas (ticket 474). */
-  onToggleRowHighlight: () => void
   onMoveRow: (delta: number) => void
   /** Asks, then takes Row progress back to the first row (ticket 455). */
   onResetProgress: () => void
@@ -567,7 +565,6 @@ export const CONTROLS: readonly ControlAction[] = [
     body: (t) => t.tooltips.rowHighlight,
     group: 'rowProgress',
     chords: [],
-    run: (deps) => deps.onToggleRowHighlight(),
   },
   {
     id: 'row-done',
