@@ -10,7 +10,6 @@ import { frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
 import { rowProgressPosition } from '../../domain/rowProgress'
 import { useI18n } from '../../i18n/useI18n'
-import type { MarginForm } from '../../rendering/marginForm'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import MarginFrameFacts from './MarginFrameFacts.vue'
 import type { FactsForm } from './marginForms'
@@ -28,12 +27,8 @@ const props = defineProps<{
   /** The foot's room, the sheet's width inside its inset, in the sheet's drafting px, and what it is drawn at. */
   room: number
   scale: number
-  /** The sheet's form; the expanded sheet's is `full`. */
-  sheetForm: MarginForm
   /** Pinned across the expanded sheet's bottom (ticket 1260): Row progress alone, the facts standing in its rails. */
   expanded?: boolean
-  /** Whether the band holds two rows. */
-  stacks: boolean
 }>()
 
 const emit = defineEmits<{
@@ -51,12 +46,9 @@ const touch = useMediaQuery('(pointer: coarse)')
 const frameLayer = computed(() => frameById(props.project, props.frame))
 
 const ALL_FACTS: readonly FactsForm[] = ['all', 'noEstimate', 'noSize', 'noBead', 'legend']
-/** The facts the foot may hold: none folded (by hand or by the zoom) or with Name and size on the margin off; compact,
- * the legend alone. */
+/** The facts the foot may hold: none folded by hand or with Name and size on the margin off. */
 const factForms = computed<readonly FactsForm[]>(() => {
-  if (props.expanded || !canvas.margin.titleBlock.value || fold.folded.value) return []
-  if (props.sheetForm === 'full') return ALL_FACTS
-  return props.sheetForm === 'compact' ? ['legend'] : []
+  return props.expanded || !canvas.margin.titleBlock.value || fold.folded.value ? [] : ALL_FACTS
 })
 
 /** `line`: the facts then Row progress; `stacked`: the facts over it; `alone`: Row progress without them. */
@@ -64,23 +56,20 @@ type Layout = 'line' | 'stacked' | 'alone'
 type FootForm = `${Layout}:${StripFit}`
 const strips = (layout: Layout) => STRIP_FITS.map((fit): FootForm => `${layout}:${fit}`)
 const footForms = computed<readonly FootForm[]>(() => {
-  if (!frameLayer.value || props.sheetForm === 'bare') return []
+  if (!frameLayer.value) return []
   if (!factForms.value.length) return strips('alone')
   // Two rows: one line only while the strip keeps its track on it.
-  if (props.stacks) return ['line:whole', 'line:short', ...strips('stacked')]
-  return [...strips('line'), ...strips('alone')]
+  return ['line:whole', 'line:short', ...strips('stacked')]
 })
 
 const rootEl = ref<HTMLElement>()
 const progressEl = ref<HTMLElement>()
 const facts = ref<InstanceType<typeof MarginFrameFacts>>()
-/** The compact and folded sheets' strip has round buttons (ticket 1256), by pointer. */
-const compactStrip = computed(() => (props.sheetForm === 'full' ? undefined : touch.value ? 'touch' : 'mouse'))
 /** What the strip reads: the counter, the language (ticket 0851). */
 const stripLabels = computed(() => {
   const { current, total } = rowProgressPosition(props.project, props.frame)
   // Its words, not the language alone: a language's words arrive after it is chosen.
-  return JSON.stringify([locale.value, t.value.rowProgress, current, total, touch.value, !!props.expanded, compactStrip.value])
+  return JSON.stringify([locale.value, t.value.rowProgress, current, total, touch.value, !!props.expanded])
 })
 
 const fitting = useFittingForm<FootForm>({
@@ -120,7 +109,7 @@ const roving = useRovingFocus(progressEl, { axis: () => 'horizontal', managesTab
   <div
     ref="rootEl"
     class="margin-sheet__foot"
-    :class="[shown?.layout === 'stacked' ? 'margin-sheet__foot--stacked' : 'margin-sheet__foot--line', `margin-sheet__foot--${sheetForm}`, { 'margin-sheet__foot--touch': touch }]"
+    :class="[shown?.layout === 'stacked' ? 'margin-sheet__foot--stacked' : 'margin-sheet__foot--line', { 'margin-sheet__foot--touch': touch }]"
   >
     <MarginFrameFacts
       ref="facts"
@@ -138,7 +127,6 @@ const roving = useRovingFocus(progressEl, { axis: () => 'horizontal', managesTab
         :row-highlight="rowHighlight"
         :row-press="rowPress"
         v-bind="STRIP_FIT_PROPS[shown.fit]"
-        :compact="compactStrip"
         testid="margin-progress"
         @move-row="emit('move-row', $event)"
         @reset-progress="emit('reset-progress')"
@@ -165,10 +153,6 @@ const roving = useRovingFocus(progressEl, { axis: () => 'horizontal', managesTab
   gap: var(--space-4);
 }
 
-.margin-sheet__foot--line.margin-sheet__foot--compact {
-  gap: var(--space-8);
-}
-
 /* Beside Row progress the facts keep their whole width, which the foot was fitted to. */
 .margin-sheet__foot--line :deep(.margin-facts) {
   flex: none;
@@ -192,14 +176,13 @@ const roving = useRovingFocus(progressEl, { axis: () => 'horizontal', managesTab
   }
 }
 
-/* So do the full strip's buttons: 44px hit areas that never overlap, two icons side by side standing twice as far apart.
- * The compact strip's areas are as wide as drawn (ticket 1256). */
-.margin-sheet__foot--touch :deep(.row-progress:not(.row-progress--compact) > :is(.app-button-wrap, .icon-btn-wrap) + *),
-.margin-sheet__foot--touch :deep(.row-progress:not(.row-progress--compact) > * + :is(.app-button-wrap, .icon-btn-wrap)) {
+/* So do the strip's buttons: 44px hit areas that never overlap, two icons side by side standing twice as far apart. */
+.margin-sheet__foot--touch :deep(.row-progress > :is(.app-button-wrap, .icon-btn-wrap) + *),
+.margin-sheet__foot--touch :deep(.row-progress > * + :is(.app-button-wrap, .icon-btn-wrap)) {
   margin-inline-start: calc((var(--touch-target) - var(--margin-done-compact)) / 2 - var(--space-8));
 }
 
-.margin-sheet__foot--touch :deep(.row-progress:not(.row-progress--compact) > .icon-btn-wrap + .icon-btn-wrap) {
+.margin-sheet__foot--touch :deep(.row-progress > .icon-btn-wrap + .icon-btn-wrap) {
   margin-inline-start: calc(var(--touch-target) - var(--margin-tool-compact) - var(--space-8));
 }
 </style>

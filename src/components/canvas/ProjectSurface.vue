@@ -336,8 +336,7 @@ function rulerFontPx(): number {
 /** The form and scale a Frame's margin sheet takes at this zoom (tickets 0658, 0698): the Frame's numbers hang on it. */
 function sheetLookOf(project: Project, ref: FrameRef) {
   const band = (marginSheetPx(project, ref)?.band ?? 0) * props.zoom
-  const least = theme.value.margin.leastScale
-  return band ? { sheet: marginForm(band, least), sheetScale: marginScale(band, least) } : {}
+  return band ? { sheet: marginForm(band), sheetScale: marginScale(band) } : {}
 }
 const sheetLook = computed(() => sheetLookOf(frameProject.value, primary.value))
 

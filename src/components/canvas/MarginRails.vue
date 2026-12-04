@@ -232,9 +232,7 @@ onBeforeUnmount(() => {
         :row-press="rowPress"
         :room="footSize.width.value"
         :scale="1"
-        sheet-form="full"
         expanded
-        stacks
         data-testid="margin-foot"
         @move-row="emit('move-row', $event)"
         @reset-progress="emit('reset-progress')"

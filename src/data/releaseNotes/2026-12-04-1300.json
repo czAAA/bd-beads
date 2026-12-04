@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "kind": "changed",
+  "line": {
+    "en": "Zooming out shrinks the margin around a Frame smoothly with its beads, tools and facts included, instead of switching between smaller layouts",
+    "es": "Al alejar el zoom, el margen de un marco se reduce con suavidad junto con las cuentas, con sus herramientas y datos, en lugar de cambiar entre diseños más pequeños",
+    "pl": "Przy oddalaniu margines ramki zmniejsza się płynnie razem z koralikami, wraz z narzędziami i danymi, zamiast przełączać się między mniejszymi układami",
+    "uk": "Під час віддалення поле рамки плавно зменшується разом із бісером, разом з інструментами та даними, а не перемикається між меншими розкладками",
+    "ru": "При отдалении поля рамки плавно уменьшаются вместе с бисером, вместе с инструментами и данными, а не переключаются между меньшими раскладками",
+    "be": "Пры аддаленні палі рамкі плаўна памяншаюцца разам з бісерам, разам з інструментамі і данымі, а не пераключаюцца паміж меншымі раскладкамі",
+    "zh": "缩小视图时，框周围的页边会随珠子平滑缩小，工具和信息一并缩小，不再在几种更小的版式之间切换"
+  }
+}

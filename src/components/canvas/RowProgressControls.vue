@@ -27,8 +27,6 @@ const props = withDefaults(defineProps<{
   /** What a strip too narrow for the whole of it gives up: 1 the track, 2 Back a row's words too, 3 Row done's, 4 the
    * Reset progress and Show row marks icons, which the settings list still holds. */
   drop?: 0 | 1 | 2 | 3 | 4
-  /** The compact and folded sheets' round buttons (ticket 1256), by pointer: on a mouse Row done is its arrow alone. */
-  compact?: 'mouse' | 'touch'
   /** The prefix of the controls' test ids, so the places can be told apart. */
   testid: string
   /** The last press of Row done or Back a row, wherever it was made (ticket 0730): Row done flares the spark. */
@@ -38,7 +36,7 @@ const props = withDefaults(defineProps<{
   /** A phone's expanded sheet (ticket 1290): 44px controls, Back a row as its arrow, and upright the track as a groove
    * along the strip's top edge. */
   phone?: 'upright' | 'sideways'
-}>(), { rowHighlight: true, form: 'strip', drop: 0, shortCount: false, compact: undefined, phone: undefined })
+}>(), { rowHighlight: true, form: 'strip', drop: 0, shortCount: false, phone: undefined })
 
 const emit = defineEmits<{
   'move-row': [delta: number]
@@ -112,12 +110,12 @@ const items = computed(() => {
   const left = ITEMS.filter((item) => !gone[item] && (woven.value || item !== 'divider'))
   return left.filter((item, index) => item !== 'divider' || left[index + 1] !== 'divider')
 })
-const arrowBack = computed(() => !!props.compact || !!props.phone || props.drop >= 2)
-const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
+const arrowBack = computed(() => !!props.phone || props.drop >= 2)
+const arrowDone = computed(() => props.drop >= 3)
 </script>
 
 <template>
-  <div class="row-progress" :class="[`row-progress--${form}`, phone && 'row-progress--phone', compact && `row-progress--compact row-progress--compact-${compact}`, { 'row-progress--short': shortCount }]" :data-testid="`${testid}-strip`">
+  <div class="row-progress" :class="[`row-progress--${form}`, phone && 'row-progress--phone', { 'row-progress--short': shortCount }]" :data-testid="`${testid}-strip`">
   <template v-for="(item, index) in items" :key="`${item}-${index}`">
     <!-- The strip's one settings button (ticket 1251): its list holds Show row marks and Reset progress. -->
     <IconButton
@@ -262,11 +260,6 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
   background: var(--margin-title);
   border: 1px solid var(--margin-line);
   border-radius: var(--radius-sm);
-}
-
-.row-progress--compact {
-  gap: var(--space-4);
-  height: var(--margin-done-compact);
 }
 
 /* The counter: text in the control type. */
@@ -448,42 +441,5 @@ const arrowDone = computed(() => props.compact === 'mouse' || props.drop >= 3)
 .row-progress :deep(.icon-btn.icon-btn--selected:focus-visible) {
   outline-color: var(--focus-ring-on-accent);
   outline-offset: var(--focus-offset);
-}
-
-/* Compact and folded (ticket 1256): the strip's buttons are 24px circles, Back a row with a fill and a line of its own. */
-.row-progress--compact :deep(.row-progress__back),
-.row-progress--compact :deep(.row-progress__reset),
-.row-progress--compact :deep(.row-progress__marks),
-.row-progress--compact :deep(.app-button) {
-  border-radius: var(--radius-full);
-}
-
-.row-progress--compact :deep(.row-progress__back) {
-  background: var(--surface);
-  border-color: var(--line);
-}
-
-.row-progress--compact :deep(.row-progress__back:hover:not([aria-disabled='true'])) {
-  background: var(--hover-fill);
-}
-
-.row-progress--compact .row-progress__track--strip {
-  flex-basis: var(--margin-track-compact);
-}
-
-.row-progress--compact-mouse :deep(.row-progress__done) {
-  width: var(--margin-done-compact);
-  padding: 0;
-}
-
-/* On touch each is 44px tall to a finger and as wide as drawn, so neighbors never share a press. */
-@media (pointer: coarse) {
-  .row-progress--compact-touch {
-    gap: var(--space-8);
-  }
-
-  .row-progress--compact-touch :deep(.ui-control)::before {
-    width: 100%;
-  }
 }
 </style>

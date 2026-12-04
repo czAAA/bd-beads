@@ -750,21 +750,20 @@ export interface ExpandedPaper {
 }
 
 /** The keep-out margin as drafting paper (MarginSheet card, ticket 0656): its band in the margin color, the Frame's
- * footprint left out, a hairline edge and an inner border; folded, no border; none bare, which keeps only the Move bar and
- * the Frame tools button (tickets 0682, 1164). In grid space: its `MARGIN_PX` at the sheet's scale (ticket 0698), over the zoom. */
-function drawMarginSheet(context: DrawingContext, project: DrawnProject, ref: FrameRef, margin: number, zoom: number, look: MarginLook, slim?: ExpandedPaper): void {
+ * footprint left out, a hairline edge and an inner border; none bare (tickets 0682, 1164). In grid space: its `MARGIN_PX`
+ * at the sheet's scale (ticket 0698), over the zoom; the border's inset snaps to whole device px (ticket 1300). */
+function drawMarginSheet(context: DrawingContext, project: DrawnProject, ref: FrameRef, margin: number, zoom: number, pixelRatio: number, look: MarginLook, slim?: ExpandedPaper): void {
   const kept = marginSheetPx(project, ref, margin)!
   const { footprint } = kept
   const sheet = slim?.sheet ?? kept.sheet
   const gridBand = slim ? Math.min(footprint.x - sheet.x, footprint.y - sheet.y, sheet.x + sheet.width - footprint.x - footprint.width, sheet.y + sheet.height - footprint.y - footprint.height) : kept.band
   const band = gridBand * zoom
   // Expanded, the paper is at scale 1 at every zoom, with no inner border.
-  const form = slim ? 'slim' : marginForm(band, look.leastScale)
+  const form = slim ? 'slim' : marginForm(band)
   if (form === 'bare') return
-  const px = slim ? 1 / zoom : marginScale(band, look.leastScale) / zoom
-  const drawn = form === 'full' ? 'full' : 'compact'
+  const px = slim ? 1 / zoom : marginScale(band) / zoom
   const edge = BEAD_GAP_PX / 2
-  const radius = slim ? 0 : Math.min(MARGIN_PX.sheetRadius[drawn] * px, gridBand)
+  const radius = slim ? 0 : Math.min(MARGIN_PX.sheetRadius * px, gridBand)
   context.save()
   context.beginPath()
   context.roundRect(sheet.x, sheet.y, sheet.width, sheet.height, radius)
@@ -778,8 +777,9 @@ function drawMarginSheet(context: DrawingContext, project: DrawnProject, ref: Fr
   context.beginPath()
   context.roundRect(sheet.x + half, sheet.y + half, sheet.width - 2 * half, sheet.height - 2 * half, Math.max(0, radius - half))
   context.stroke()
-  if (form === 'full' || form === 'compact') {
-    const at = MARGIN_PX.place[form].border * px
+  if (!slim) {
+    const device = zoom * pixelRatio
+    const at = Math.round(MARGIN_PX.place.border * px * device) / device
     context.lineWidth = 1 / zoom
     context.strokeStyle = look.line
     context.beginPath()
@@ -889,7 +889,7 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
       drawCanvasLayer(context, draw, space)
     }
     if (frame && frameBox && layer !== 'canvas') {
-      drawMarginSheet(context, project, ref, margin, zoom, theme.margin, input.expandedPaper)
+      drawMarginSheet(context, project, ref, margin, zoom, pixelRatio, theme.margin, input.expandedPaper)
       drawFrameGround(context, { project, box: frameBox, area, zoom, pixelRatio, frameLook: frameTheme, reference: under, tiles }, ref)
       const origin = { x: 0, y: 0 }
       const sheet = spaceOf(project, false, ref)

@@ -2439,12 +2439,12 @@ describe('ProjectSurface with a Frame', () => {
     })
   })
 
-  it('hangs the Frame\'s numbers on its margin sheet only in the full form, as compact has no room for them (ticket 0658)', async () => {
+  it('hangs the Frame\'s numbers on its margin sheet only in the full form, as bare has no room for them (ticket 0658)', async () => {
     const full = await mountSurface(framed(), 1, { x: 0, y: 0 }, { showRulers: true })
     expect(rulerNumbers(full.wrapper).length).toBeGreaterThan(0)
-    // At 40% the band is 32px: under the smallest scale, the compact form (ticket 0698).
-    const compact = await mountSurface(framed(), 0.4, { x: 0, y: 0 }, { showRulers: true })
-    expect(rulerNumbers(compact.wrapper)).toEqual([])
+    // At 25% the band is 20px: under the floor, the bare form (tickets 0698, 1300).
+    const bare = await mountSurface(framed(), 0.25, { x: 0, y: 0 }, { showRulers: true })
+    expect(rulerNumbers(bare.wrapper)).toEqual([])
   })
 
   it('reports no Frame place once the Frame is scrolled wholly out of view, so no control stays on screen', async () => {

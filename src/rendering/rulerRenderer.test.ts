@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
+import { frameIdIn } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { withColors } from '../domain/canvas'
 import { createProject } from '../domain/createProject'
@@ -191,18 +191,11 @@ describe('the Ruler dots', () => {
 describe('the current pass\'s mark (MarginSheet and Rulers cards, ticket 0685)', () => {
   const marks = (fills: { style: unknown; rect: number[] }[]) => fills.filter((fill) => fill.style === LIGHT_THEME.marker)
   const holds = (rect: number[], point: { x: number; y: number }) => point.x > rect[0]! && point.x < rect[0]! + rect[2]! && point.y > rect[1]! && point.y < rect[1]! + rect[3]!
-  const at = (project: RulerDrawInput['project'], sheet: 'full' | 'compact' | 'folded' | 'bare', { zoom = 1, numbers = true, rowMarks = true } = {}) => {
+  const at = (project: RulerDrawInput['project'], sheet: 'full' | 'bare', { zoom = 1, numbers = true, rowMarks = true } = {}) => {
     // The Frame lies where it is placed, turned or not, so its beads stand apart on its rulers.
     const surface = surfaceView({ space: OPEN_SPACE, technique: 'loom', rotation: 0, zoom, viewport: { width: 800, height: 600 }, frame: placedFrame(project, frameIdIn(project)) })
     return { project, surface, layout: rulerLayout(project, surface, { fontPx: 11, numbers, sheet }, frameIdIn(project)), pixelRatio: 1, theme: LIGHT_THEME, rowMarks }
   }
-  /** Where the Frame's line is on screen. */
-  const lineOf = (input: ReturnType<typeof at>) => {
-    const box = input.layout.boxes[0]!
-    const shown = input.surface.beadBox(box, FRAME_ID)
-    return { left: shown.x - box.outset, top: shown.y - box.outset, right: shown.x + shown.width + box.outset }
-  }
-
   it('sets the current row\'s number, on the left (ticket 1170), on a `marker` pill in the canvas\'s ink, and draws no triangle', () => {
     const input = at(moveToRow(base, 1, frameIdIn(base)), 'full')
     const { context, fills, texts, textStyles } = fakeContext()
@@ -238,41 +231,8 @@ describe('the current pass\'s mark (MarginSheet and Rulers cards, ticket 0685)',
     expect(off.textStyles).not.toContain(LIGHT_THEME.canvas)
 
     const done = fakeContext()
-    drawRulers(done.context, at(moveToRow(base, 3, frameIdIn(base)), 'compact'), frameIdIn(base))
+    drawRulers(done.context, at(moveToRow(base, 3, frameIdIn(base)), 'full'), frameIdIn(base))
     expect(marks(done.fills)).toEqual([])
-  })
-
-  it('still ticks the Frame\'s line where only a Piece numbers the current row (ticket 1115)', () => {
-    const beside = withLayers(base, {
-      frame: { ...frameOf(base)!, centre: undefined, row: 10, column: 0 },
-      beads: withColors({}, [8, 9, 10, 11, 12, 13].map((row) => ({ row, column: 20, color: '#ff0000' }))),
-    })
-    const input = at(moveToRow(beside, 1, frameIdIn(beside)), 'compact')
-    const { context, fills } = fakeContext()
-    drawRulers(context, input, frameIdIn(input.project))
-
-    expect(input.layout.labels.some((label) => label.kind === 'piece' && label.axis === 'row' && label.position === 11)).toBe(true)
-    expect(marks(fills)).toHaveLength(2)
-    for (const [, , , height] of marks(fills).map((tick) => tick.rect)) expect(height).toBe(MARGIN_PX.pass.tick)
-  })
-
-  it.each(['compact', 'folded'] as const)('ticks the Frame\'s line at the current row on both sides in the %s form, inside the line', (sheet) => {
-    const input = at(moveToRow(base, 1, frameIdIn(base)), sheet, { zoom: 0.5 })
-    const { context, fills } = fakeContext()
-    drawRulers(context, input, frameIdIn(input.project))
-
-    const row = input.surface.beadToPoint({ row: 1, column: 0 }, FRAME_ID)
-    const line = lineOf(input)
-    const ticks = marks(fills)
-    expect(ticks).toHaveLength(2)
-    for (const [x, y, width, height] of ticks.map((tick) => tick.rect)) {
-      expect(y! + height! / 2).toBeCloseTo(row.y)
-      expect(height).toBe(MARGIN_PX.pass.tick)
-      expect(x! < line.left + 1 || x! + width! > line.right - 1).toBe(true)
-    }
-    // Between the line and the beads, never out in the band where the tools stand.
-    expect(ticks.map((tick) => tick.rect[0]!).sort((a, b) => a - b)[0]).toBeGreaterThanOrEqual(line.left - 1)
-    expect(Math.max(...ticks.map((tick) => tick.rect[0]! + tick.rect[2]!))).toBeLessThanOrEqual(line.right + 1)
   })
 
   it('keeps the pass on its numbers with Rulers off, as the Frame\'s rulers stay (ticket 1012)', () => {
@@ -306,7 +266,7 @@ describe('the current pass\'s mark (MarginSheet and Rulers cards, ticket 0685)',
 
 describe('the marker gliding on after Row done (Rulers card, ticket 0730)', () => {
   const marks = (fills: { style: unknown; rect: number[] }[]) => fills.filter((fill) => fill.style === LIGHT_THEME.marker)
-  const at = (project: RulerDrawInput['project'], sheet: 'full' | 'compact', glide: RulerDrawInput['glide'], zoom = 1) => {
+  const at = (project: RulerDrawInput['project'], sheet: 'full', glide: RulerDrawInput['glide'], zoom = 1) => {
     const surface = surfaceAt(zoom)
     return { project, surface, layout: rulerLayout(project, surface, { fontPx: 11, numbers: true, sheet }, frameIdIn(project)), pixelRatio: 1, theme: LIGHT_THEME, rowMarks: true, glide }
   }
@@ -326,19 +286,6 @@ describe('the marker gliding on after Row done (Rulers card, ticket 0730)', () =
     const over = fakeContext()
     drawRulers(over.context, at(project, 'full', { from: 1, elapsed: ROW_MOTION.glide }), frameIdIn(base))
     for (const pill of marks(over.fills)) expect(centreY(pill.rect)).toBeCloseTo(numberY(2))
-  })
-
-  it('glides the tick along the Frame\'s line in the compact form', () => {
-    const project = moveToRow(base, 2, frameIdIn(base))
-    const input = at(project, 'compact', { from: 1, elapsed: ROW_MOTION.glide / 2 }, 0.5)
-    const { context, fills } = fakeContext()
-    drawRulers(context, input, frameIdIn(input.project))
-    const rowY = (row: number) => input.surface.beadToPoint({ row: row, column: 0 }, FRAME_ID).y
-    expect(marks(fills)).toHaveLength(2)
-    for (const tick of marks(fills)) {
-      expect(centreY(tick.rect)).toBeGreaterThan(rowY(1))
-      expect(centreY(tick.rect)).toBeLessThan(rowY(2))
-    }
   })
 
   it('fades the pill out where it was once every pass is done', () => {

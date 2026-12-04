@@ -315,7 +315,7 @@ function rotateFromBar(): void {
   const size = bar.height.value
   const at = inHost(press.at.x, press.at.y)
   const place = press.button ? inHost(press.button.left, press.button.top) : { left: at.left - size / 2, top: at.top - size / 2 }
-  rotateCopy.pressed({ ...place, scale: 1, small: false }, press.touch)
+  rotateCopy.pressed({ ...place, scale: 1 }, press.touch)
 }
 /** A press on the copy turns the Selection again, as the bar's own button does; the bar's arming wait is for a tap that
  * selects, which this is not. */
