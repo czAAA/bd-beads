@@ -39,6 +39,8 @@ export interface LayerFields extends Weave {
   beads: BeadMap
   /** Letters (ticket 0573): print each bead's Swatch letter on the Frame, the PNG and the PDF. Absent means off. */
   letters?: boolean
+  /** Row marks (Show row marks): the dimming of finished rows and the current-row ring. Absent means on; only a Frame's switch shows. */
+  rowMarks?: false
 }
 
 /** The Canvas (layer0, ADR 0079): its name is the Project's, and its orientation its angle on the table. */

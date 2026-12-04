@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "kind": "changed",
+  "line": {
+    "en": "Show row marks is now set for each Frame on its own, on for every new Frame",
+    "es": "Mostrar marcas de fila ahora se ajusta en cada marco por separado, activado en cada marco nuevo",
+    "pl": "Pokazywanie oznaczeń rzędów ustawia się teraz osobno dla każdej ramki, włączone w każdej nowej",
+    "uk": "Показ позначок рядів тепер задається для кожної рамки окремо, увімкнений у кожній новій",
+    "ru": "Показ отметок рядов теперь задаётся для каждой рамки отдельно, включён в каждой новой",
+    "be": "Паказ адзнак радоў цяпер задаецца для кожнай рамкі асобна, уключаны ў кожнай новай",
+    "zh": "显示行标记现在为每个框架单独设置，新框架默认开启"
+  }
+}

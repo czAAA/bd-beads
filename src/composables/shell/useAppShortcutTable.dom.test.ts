@@ -46,7 +46,6 @@ function mountTable(overrides: Partial<AppShortcutTableDeps> = {}) {
     canRemoveSelectedLine: () => true,
     hasPaintColor: () => true,
     onRemoveSelectedLine: vi.fn(),
-    onToggleRowHighlight: vi.fn(),
     onMoveRow: vi.fn(),
     onResetProgress: vi.fn(),
     shortcutsHelpOpen: () => false,

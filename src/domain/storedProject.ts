@@ -277,6 +277,7 @@ function readLayer(stored: StoredLayer, fallbackId: string, weave: Weave, earlie
     ...withBackgroundRead(stored.background, earlierBackground),
     beads: stored.beads ?? {},
     ...(stored.letters === true ? { letters: true } : {}),
+    ...(stored.rowMarks === false ? { rowMarks: false } : {}),
   }
 }
 
