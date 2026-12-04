@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { contrastRatio, fromHex, luma } from '../domain/color'
 import { recordingContext } from '../testUtils/recordingContext'
-import { blendOver, DARK_THEME, drawFlatBead, standsOnGround, fadeOver, flatLook, isOpenWeave, LIGHT_THEME, ownRim, parseColor, PRINT_THEME, PROJECT_THEMES, type BeadShape } from './beadLook'
+import { blendOver, DARK_THEME, darkRim, drawFlatBead, standsOnGround, fadeOver, flatLook, isOpenWeave, LIGHT_THEME, ownRim, parseColor, PRINT_THEME, PROJECT_THEMES, type BeadShape } from './beadLook'
 import { canvasTheme } from './canvasBackgrounds'
 import { pieceGroundOf } from './pieceGround'
 
@@ -42,7 +42,13 @@ describe('the own-color rim', () => {
     expect(ratio('#1a1a1a')).toBeCloseTo(1.4, 1)
   })
 
-  it.each(['#ffffff', '#1a1a1a'])('parts %s by the dark seam on a dark Background in the light app theme too (ticket 1282)', (color) => {
+  it('parts a near-black bead from its neighbours by its own lighter rim on a dark Background, any other by the seam (ticket 1303)', () => {
+    expect(darkRim('#1a1a1a', DARK_THEME.seam)).toBe('rgb(51, 51, 51)')
+    expect(darkRim('#262626', DARK_THEME.seam)).toBe(ownRim('#262626'))
+    for (const color of ['#ffffff', '#1f3a7a', '#f2c94c']) expect(darkRim(color, DARK_THEME.seam)).toBe(DARK_THEME.seam)
+  })
+
+  it.each(['#ffffff', '#1f3a7a'])('parts %s by the dark seam on a dark Background in the light app theme too (ticket 1282)', (color) => {
     const { context, named } = recordingContext()
 
     drawFlatBead(context, bead({ color, theme: { ...LIGHT_THEME, canvas: '#202020' } }))
