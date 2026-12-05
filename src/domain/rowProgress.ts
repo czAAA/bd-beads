@@ -137,10 +137,10 @@ export function seenWayOf(project: Layered, ref: FrameRef): SeenWay {
   return wayAt(project, ref, frameQuarterTurnOf(project, ref) / 90)
 }
 
-/** The way the Progress bar's arrows point: the rows' way on screen, the Table turn's quarters counted (ticket 1305).
- * The lean off a quarter turn is the margin sheet's tilt. */
+/** The Progress bar's arrows (ticket 1305): top to bottom, then right to left, bottom to top, left to right, a quarter
+ * turn on screen at a time, the Frame's and the Table's together, whatever the Technique. */
 export function arrowWayOf(project: Layered, ref: FrameRef): SeenWay {
-  return wayAt(project, ref, nearestQuarterTurn(frameAngleOf(project, ref)) / 90)
+  return CLOCKWISE[nearestQuarterTurn(frameAngleOf(project, ref)) / 90]!
 }
 
 /** Where the weaving has got to: the row being woven now, and how many passes the Frame has. */
