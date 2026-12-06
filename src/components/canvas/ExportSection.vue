@@ -26,6 +26,7 @@ import { namedChoices, pdfFileName } from '../../composables/export/pdfFileName'
 import { MAX_PDF_FILE_NAME, typedPdfFileName } from '../../domain/projectFile'
 import { MAX_MAKER_NAME } from '../../domain/makerName'
 import BetaChip from '../ui/BetaChip.vue'
+import { customFrameInBeta } from '../../domain/betaFeatures'
 import { frameShapeOf } from '../../domain/frameShape'
 
 // The export rows (tickets 568, 0652, 0916, 1095, 1096, 1121; ExportPanel card): PNG, PDF and File (the .openbeads) in one
@@ -54,8 +55,8 @@ const QUALITY_WORDS = { low: 'qualityLow', medium: 'qualityMedium', high: 'quali
 const QUALITY_CAPTIONS = { low: 'qualityLowCaption', medium: 'qualityMediumCaption', high: 'qualityHighCaption' } as const
 const { t, locale } = useI18n()
 const frame = computed(() => frameOf(props.project))
-/** Whether the Frame has a Frame shape: PNG and PDF of one still carry the Beta chip (ticket 1198). */
-const customFrame = computed(() => !!frame.value && !!frameShapeOf(frame.value))
+/** Whether the Frame is a Custom frame still in beta: PNG and PDF of one carry the Beta chip (ticket 1198). */
+const customFrame = computed(() => !!frame.value && !!frameShapeOf(frame.value) && customFrameInBeta(frame.value.shape))
 /** The Export quality on this device (ticket 576): one choice for the picture and the chart. */
 const quality = useExportQuality()
 /** Cover page, Black and white, Empty grid, Chart border, Large beads and Row by row on this device (tickets 0916, 1096,

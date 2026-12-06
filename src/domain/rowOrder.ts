@@ -166,7 +166,10 @@ function facingEdge(last: readonly LayoutPosition[], other: readonly LayoutPosit
 function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[] {
   const parts = [...new Set(layout.panels.map(({ part }) => part))].sort((a, b) => layout.panels.find((panel) => panel.part === a)!.order - layout.panels.find((panel) => panel.part === b)!.order)
   const strandOf = (part: number) => layout.panels.find((panel) => panel.part === part)!.strand === true
-  const several = parts.filter((part) => !strandOf(part)).length > 1
+  const tops = parts.filter((part) => !strandOf(part))
+  const several = tops.length > 1
+  // A pair's earrings are its parts, counted from 1 whatever its strands are named.
+  const partNumber = (part: number) => (layout.pair ? tops.indexOf(part) + 1 : part + 1)
   let strands = 0
   const ofPart = (part: number) => layout.positions.filter(({ panel }) => layout.panels[panel]!.part === part)
   const lastRound = (part: number) => {
@@ -177,6 +180,8 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
   const passes: LayoutPass[] = []
   for (const part of parts) {
     const beads = ofPart(part)
+    // A pair's second earring counts its strands from 1 again.
+    if (!strandOf(part)) strands = 0
     if (strandOf(part)) {
       strands += 1
       // By name, from the top down, so a strand turned by Rotate Frame is still strung from the top.
@@ -197,7 +202,7 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
         const reading: { positions: LayoutPosition[]; sides?: RoundSide[]; words?: LayoutPosition[]; spine?: SpineRow } =
           lines !== 'round' ? (layout.acrossSpine ? acrossSpine(half, number) : { positions: half }) : layout.back ? frontAndBack(half) : fromCornerPair(half)
         const { positions: read, sides, words, spine } = reading
-        const step: OrderStep = { kind: lines, number, ...(several ? { part: part + 1 } : {}) }
+        const step: OrderStep = { kind: lines, number, ...(several ? { part: partNumber(part) } : {}) }
         const named = (beads: readonly LayoutPosition[]) => beads.map(({ row, column }) => ({ row, column }))
         passes.push({ step, positions: named(read), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
       }

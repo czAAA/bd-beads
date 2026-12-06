@@ -70,6 +70,8 @@ export const print: PrintTranslations = {
       faceNote: 'This chart is one face: {parts} of the Kaleidocycle\'s {total} triangles. Make a Frame for each other face to chart its design.',
       pairNote: '(2A) is a corner pair: two beads picked up together. A side ends at |.',
       middlePairNote: '(2A) is the middle pair: two beads picked up together.',
+      earringsCopy: 'Make this earring twice: the second is an exact copy of the first.',
+      earringsTwo: 'Two earrings: make the first, then the second, which follows it with its own rows.',
     },
   },
 }

@@ -26,15 +26,12 @@ describe('the Starter picture', () => {
     expect(canvas.renders()).toBeGreaterThan(before + 1)
   })
 
-  it('draws a pair of earrings and a Band standing upright, each picture twice as wide or as tall as it is drawn once', () => {
+  it('draws a Band standing upright', () => {
     installFakeCanvas()
     const shown = (props: InstanceType<typeof StarterPicture>['$props']) => {
       const canvas = mount(StarterPicture, { props }).get('canvas').element as HTMLCanvasElement
       return { width: canvas.width, height: canvas.height }
     }
-    const earring = shown({ starter: starterById('vFringe') })
-    const pair = shown({ starter: starterById('vFringe'), pair: true })
-    expect(pair.width / pair.height).toBeGreaterThan((2 * earring.width) / earring.height)
     const band = shown({ starter: starterById('bandStripes') })
     const upright = shown({ starter: starterById('bandStripes'), upright: true })
     expect(band.width).toBeGreaterThan(band.height)

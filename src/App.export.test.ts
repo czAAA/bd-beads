@@ -91,7 +91,7 @@ describe('App library export (ticket 385)', () => {
     const wrapper = mountApp()
     await openSavedProjects(wrapper)
 
-    await wrapper.get('[data-testid="menu-export-all"]').trigger('click')
+    await wrapper.get('[data-testid="library-export-all"]').trigger('click')
     await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(expect.stringMatching(/\.openbeads$/), expect.any(Uint8Array), 'application/json'))
   })
 })

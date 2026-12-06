@@ -70,6 +70,8 @@ export const print: PrintTranslations = {
       faceNote: 'Este esquema es una cara: {parts} de los {total} triángulos del caleidociclo. Haz un marco para cada una de las otras caras.',
       pairNote: '(2A) es un par de esquina: dos cuentas que se toman juntas. Un lado termina en |.',
       middlePairNote: '(2A) es el par central: dos cuentas que se toman juntas.',
+      earringsCopy: 'Haz este pendiente dos veces: el segundo es una copia exacta del primero.',
+      earringsTwo: 'Dos pendientes: primero el uno y después el otro, con sus propias filas a continuación.',
     },
   },
 }

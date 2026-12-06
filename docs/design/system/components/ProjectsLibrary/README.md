@@ -1,6 +1,6 @@
 # ProjectsLibrary
 
-The Projects library as a page of its own, with Recently deleted, the library's size, the Activity map, multi-select, the storage nudge, dropping a file anywhere and the huge-Project warning. Approved 2026-12-06, **not yet in the app**: design ticket 1312 lists the tickets that build it. Design session "Projects library redesign" (option 1C "Library page", 2A "Veil", 3), drawn at desktop 1710×907 at 2×, English, dark. Until those tickets land, the MenuPanel card's Projects library Subpanel and the Shelf card are what the app draws; once they land, this card wins where they differ. The paper tags themselves stay the Shelf card's.
+The Projects library as a page of its own, with Recently deleted, the library's size, the Activity map, multi-select, the storage nudge, dropping a file anywhere and the huge-Project warning. Approved 2026-12-06; **in the app so far (ticket 1314): the page, its rail (Projects, Shelf, Import file, Save library to a file, ⋯ with Delete all Projects), the dashed New Project row, the empty library's three cards and the Shelf list; the rest is not yet**: design ticket 1312 lists the tickets that build it. Design session "Projects library redesign" (option 1C "Library page", 2A "Veil", 3), drawn at desktop 1710×907 at 2×, English, dark. Until those tickets land, the MenuPanel card's Projects library Subpanel and the Shelf card are what the app draws; once they land, this card wins where they differ. The paper tags themselves stay the Shelf card's.
 
 ## Where it lives
 
@@ -11,7 +11,7 @@ The Projects library as a page of its own, with Recently deleted, the library's 
 
 - **Rail:** `--library-rail-width` wide, `panel` fill, a 1px `line` edge on its right, padding 20 16 16, gap 12.
   - The title "Projects library" (`title`), under it the **Library size** ("48.2 MB", `meta`) and the storage state (below).
-  - Three rows, 36px, `control`, each with its count at the right in `muted`: **Projects** (`library`), **Shelf** (`shelf`), **Recently deleted** (`delete`, only when it holds something). The current one has `elevated` fill, a 3px `accent` edge on its left, its label and count in `accent-strong`. Hover is `hover-fill`.
+  - Three rows, `--library-list-height`, `control`, each with its count at the right in `muted`: **Projects** (`library`), **Shelf** (`shelf`), **Recently deleted** (`delete`, only when it holds something). The current one has `elevated` fill, a `--library-list-edge` `accent` edge on its left, its label and count in `accent-strong`. Hover is `hover-fill`.
   - At the rail's foot, library-wide: **Import file** (`import`), **Save library to a file** (`export`, carries the Shelf; control `export-all`), and a ⋯ (`more`) whose menu holds **Delete all Projects** (`danger`, control `delete-all-projects`). No danger button sits next to Save.
 - **Main column:** the rest of the page, scrolling, padding 20 24. On top one search field, "Search Projects and Motifs" (Shelf card's rules), then the current list.
 

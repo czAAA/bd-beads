@@ -30,7 +30,7 @@ import { BUILD_MARK, BUILD_VERSION } from '../../data/build'
 const props = withDefaults(
   defineProps<{
     /** The page the panel is opened on. */
-    page?: 'editor' | 'homepage' | 'convert-image'
+    page?: 'editor' | 'homepage' | 'convert-image' | 'library'
     /** Leaves the current page: true once it has gone (or had nothing to ask), false when the person stayed. */
     leave?: () => Promise<boolean>
     /** How many Projects the library holds, sealed ones too (ticket 0716). */
@@ -109,6 +109,13 @@ async function openNewProject() {
   context?.openSub()
 }
 
+/** Projects library: in the editor it is an App page, which closes this panel; on the Homepage and in the demo it is
+ * the panel's own subpanel (ticket 1314). */
+function openSavedProjects() {
+  emit('saved-projects')
+  if (!formHere.value) context?.openSub()
+}
+
 /** The Homepage is another document: a link that leaves a page with something to lose waits for the page's answer. */
 async function openHomepage(event: MouseEvent) {
   if (props.page === 'editor') return
@@ -152,7 +159,7 @@ const inputOptions = computed(() => [
     <PanelSection id="menu:projects" :label="t.panels.menu.projects">
       <!-- New Project opens in this panel (spec 0478): the shell swaps to the subpanel the app shell fills. -->
       <PanelItem icon="plus" accent :sub="formHere" :stays="formHere" data-testid="menu-new-project" :name="actions.newProject.name(t)" :body="t.tooltips.newProject" @select="formHere ? openNewProject() : emit('new-project')">{{ actions.newProject.name(t) }}</PanelItem>
-      <PanelItem icon="library" :value="countUnknown ? undefined : String(projectCount)" sub stays data-testid="menu-saved-projects" :name="actions.savedProjects.name(t)" :body="t.panels.menu.tooltipProjectsLibrary" @select="emit('saved-projects'); context?.openSub()">
+      <PanelItem icon="library" :value="countUnknown ? undefined : String(projectCount)" :sub="!formHere" :stays="!formHere" data-testid="menu-saved-projects" :name="actions.savedProjects.name(t)" :body="t.panels.menu.tooltipProjectsLibrary" @select="openSavedProjects">
         {{ actions.savedProjects.name(t) }}
       </PanelItem>
     </PanelSection>

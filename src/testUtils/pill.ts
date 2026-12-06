@@ -103,9 +103,9 @@ export async function chooseAppLanguage(wrapper: Wrapper, locale: Locale): Promi
   await chooseLanguage(wrapper, locale)
 }
 
-/** Opens the Projects library, the subpanel Menu's item raises, unless it is already up. */
+/** Opens the Projects library, the App page Menu's item raises, unless it is already up. */
 export async function openSavedProjects(wrapper: Wrapper): Promise<void> {
-  if (wrapper.find('[data-testid="project-list"]').exists()) {
+  if (wrapper.find('[data-testid="library-page"]').exists()) {
     return
   }
   await openPanel(wrapper, 'strip-menu')

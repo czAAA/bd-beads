@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "kind": "changed",
+  "line": {
+    "en": "The Projects library opens as a page of its own, with the Projects and the Shelf side by side in a list, and Import file and Save library to a file at its foot",
+    "ru": "Библиотека проектов открывается отдельной страницей: проекты и полка в списке сбоку, а «Импортировать файл» и «Сохранить библиотеку в файл» внизу",
+    "uk": "Бібліотека проєктів відкривається окремою сторінкою: проєкти й полиця в списку збоку, а «Імпортувати файл» і «Зберегти бібліотеку у файл» внизу",
+    "be": "Бібліятэка праектаў адчыняецца асобнай старонкай: праекты і паліца ў спісе збоку, а «Імпартаваць файл» і «Захаваць бібліятэку ў файл» унізе",
+    "zh": "项目库现在是独立的页面：项目和收藏架并列在左侧列表中，底部是“导入文件”和“将项目库保存为文件”",
+    "es": "La biblioteca de proyectos se abre como una página propia, con los proyectos y el estante en una lista lateral, e Importar archivo y Guardar biblioteca en un archivo al pie",
+    "pl": "Biblioteka projektów otwiera się jako osobna strona, z projektami i półką na liście z boku oraz opcjami Importuj plik i Zapisz bibliotekę do pliku na dole"
+  }
+}

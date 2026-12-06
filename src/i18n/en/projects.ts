@@ -9,6 +9,9 @@ export const projects: ProjectsTranslations = {
     unknownBeadLabel: 'Unknown bead',
     emptyTitle: 'No Projects yet',
     emptyBody: 'Projects you make are kept in this browser. Import a file to bring one in.',
+    emptyCardNewProject: 'Pick a Technique, a Bead and a size.',
+    emptyCardImport: 'A Project, library or Motif file (.openbeads).',
+    emptyCardConvert: 'A picture into a bead pattern, in up to {max} colors.',
     shelfSearch: 'Search Projects and Motifs',
     projectsSection: 'Projects',
     shelfSection: 'Shelf',
@@ -142,7 +145,7 @@ export const projects: ProjectsTranslations = {
     noFileWhy: 'the browser can clear your work, a file stays',
   },
   transfer: {
-    exportLibraryButton: 'Save all Projects to a Project file',
+    exportLibraryButton: 'Save library to a file',
     importLabel: 'Import file',
     importedLabel: 'Projects added: {count}.',
     importedOne: 'Imported “{name}” to Projects.',

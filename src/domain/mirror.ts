@@ -739,7 +739,7 @@ function reflectedAcross({ x, y }: LayoutPoint, centre: LayoutPoint, angle: numb
  * the layout's centre or turned about it by the fold (in Mirror mode its reflection across the first mirror line turned
  * too), the bead under each point taking it as Paste lands one, none on a Seam. A straight line in Repeat maps nothing. */
 function layoutImages(layout: FrameLayout, setting: MirrorSetting): PositionImages | undefined {
-  const { symmetry, centre } = layout
+  const { symmetry, centre, pair } = layout
   if (!symmetry) return undefined
   const axes = shapeOwnAxes(symmetry)
   const mirror = setting.mode === 'mirror'
@@ -748,6 +748,13 @@ function layoutImages(layout: FrameLayout, setting: MirrorSetting): PositionImag
     const step = (2 * Math.PI) / symmetry.fold
     const turns = Array.from({ length: symmetry.fold }, (_turn, turn) => turn * step)
     pointsOf = (point) => [point, ...(mirror ? [reflectedAcross(point, centre, symmetry.line)] : [])].flatMap((from) => turns.map((angle) => turnedAbout(from, centre, angle)))
+  } else if (pair && !mirror) {
+    // A pair in Repeat: each earring's beads copied to the other, the first moved along the pair's vector, the second back.
+    pointsOf = ({ x, y }) => {
+      const first = (x - centre.x) * pair.x + (y - centre.y) * pair.y < 0
+      const sign = first ? 1 : -1
+      return [{ x: x + sign * pair.x, y: y + sign * pair.y }]
+    }
   } else {
     if (!mirror || !(axes.leftRight || axes.topBottom)) return undefined
     pointsOf = ({ x, y }) => (axes.topBottom ? [y, 2 * centre.y - y] : [y]).flatMap((imageY) => (axes.leftRight ? [x, 2 * centre.x - x] : [x]).map((imageX) => ({ x: imageX, y: imageY })))
@@ -760,6 +767,13 @@ function layoutImages(layout: FrameLayout, setting: MirrorSetting): PositionImag
       return under && { row: under.row, column: under.column }
     })
   }
+}
+
+/** Where a pair's second earring has the bead that mirrors a position of the first, as Mirror lays it; none for a layout
+ * that is not a pair, or a bead with none. */
+export function pairMirrored(layout: FrameLayout, position: GridPosition): GridPosition | undefined {
+  const images = layout.pair ? layoutImages(layout, { ...MIRROR_OFF, mode: 'mirror' }) : undefined
+  return images?.(position).find((image) => image !== undefined && (image.row !== position.row || image.column !== position.column)) ?? undefined
 }
 
 /** How the layer maps a position inside its region, or nothing where it has no Axis to map by: a layout's geometry on a

@@ -2,7 +2,7 @@ import { findBead, type Bead } from './beads'
 import { forEachBead, type BeadMap } from './canvas'
 import { frameChanged, type FrameChange, type FrameChangeResult } from './changeFrame'
 import { landedClear } from './frameLanding'
-import { changedSettings, customFrameSize, followsWeave, frameGeometry, frameShapeOf, settingsOf, settingValuesOf, type FrameShapeId, type FrameSettingName, type FrameSettings, type QuarterTurns } from './frameShape'
+import { changedSettings, customFrameSize, followsWeave, frameGeometry, frameLayoutOf, frameShapeOf, settingsOf, settingValuesOf, type FrameShapeId, type FrameSettingName, type FrameSettings, type QuarterTurns } from './frameShape'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
 import { createProject, type CreateProjectInput } from './createProject'
 import { resolveProjectBead } from './projectBead'
@@ -11,6 +11,7 @@ import { frameToLay, withBackground, withCanvas, withLayer } from './layerRecord
 import type { Background, Project } from './project'
 import { decodeBeads, type EncodedBeads } from './projectEncoding'
 import { estimatedSizeMm } from './projectSize'
+import { pairMirrored } from './mirror'
 import { backBeadsAt } from './pieceFaces'
 import type { SettingSpec } from './settingSpec'
 import { beadCell, describeWeave, withCell, type Weave } from './weave'
@@ -285,7 +286,7 @@ const STRIP_LENGTH_MM: Readonly<Record<Exclude<StarterMeasureRule, 'frame'>, (st
 /** A Custom frame Starter's settings for a choice: its sizes and choices in its Frame shape's settings. */
 function customSettings(starter: Starter, { sizes, picks }: Pick<StarterChoice, 'sizes' | 'picks'>): FrameSettings {
   const numbers = Object.fromEntries(starter.sizes.map(({ id }) => [id, sizeIn(starter, sizes, id)]))
-  return { ...numbers, ...Object.fromEntries(starter.picks.map(({ id }) => [id, pickIn(starter, picks, id)])) }
+  return { ...numbers, ...Object.fromEntries(starter.picks.map(({ id }) => [id, pickIn(starter, picks, id)])), ...(starter.pair ? { pair: true as const } : {}) }
 }
 
 /** Whether a strip's length runs down a Weave's rows (ticket 0832). A strip is woven across its width, the thread from
@@ -321,13 +322,15 @@ export function starterFrameSize(starter: Starter, choice: StarterChoice, bead: 
   return runsDown(weave) ? { rows: length, columns: width } : { rows: width, columns: length }
 }
 
-/** How many beads a Starter's Frame holds for a choice on a Bead: every position its geometry has, a Star's front and
- * back (ticket 0875). */
+/** How many beads a Starter's Frame holds for a choice on a Bead (one earring's, for a pair): every position its
+ * geometry has, a Star's front and back (ticket 0875). */
 export function starterBeadCount(starter: Starter, choice: StarterChoice, bead: Bead): number {
   const size = starterFrameSize(starter, choice, bead)
   const positions = frameGeometry({ shape: starter.shape, settings: customSettings(starter, choice), ...size, ...withCell(weaveIn(starter, choice), beadCell(bead, weaveIn(starter, choice).technique)) }).positions()
   const back = starterBack(starter, choice)
-  return back ? positions.reduce((sum, position) => sum + back(position), 0) : positions.length
+  const beads = back ? positions.reduce((sum, position) => sum + back(position), 0) : positions.length
+  // A pair's count is one earring's: the setup says "each" and doubles it for the pair.
+  return starter.pair ? beads / 2 : beads
 }
 
 /** How a Starter's Frame counts its back, where its back mirrors its face (ticket 0875, a Star): see `backBeadsAt`. */
@@ -379,9 +382,23 @@ function designAlongRows(starter: Starter): BeadMap {
 }
 
 /** The beads a Starter puts in place: its design when asked for at its sizes and choices, else none. */
-function chosenBeads(starter: Starter, choice: StarterChoice): BeadMap {
+function chosenBeads(starter: Starter, choice: StarterChoice, bead: Bead): BeadMap {
   if (!choice.useDesign || !designFits(starter, choice)) return {}
+  if (starter.pair) return pairedDesign(starter, choice, bead)
   return starter.measure === 'frame' || runsDown(weaveIn(starter, choice)) ? starterDesign(starter) : designAlongRows(starter)
+}
+
+/** A pair's design: the earring's beads, and the second earring's beads where Mirror lays them, its reflection. */
+function pairedDesign(starter: Starter, choice: StarterChoice, bead: Bead): BeadMap {
+  const weave = weaveIn(starter, choice)
+  const layout = frameLayoutOf({ shape: starter.shape, settings: customSettings(starter, choice), ...weave, cell: beadCell(bead, weave.technique) })
+  const paired: BeadMap = {}
+  forEachBead(starterDesign(starter), (row, column, color) => {
+    ;(paired[row] ??= {})[column] = color
+    const mate = layout && pairMirrored(layout, { row, column })
+    if (mate) (paired[mate.row] ??= {})[mate.column] = color
+  })
+  return paired
 }
 
 /** Add Frame from Starter (tickets 0596, 0671, 1222): the Starter's Frame as a new Frame round a Canvas position, in the
@@ -402,7 +419,7 @@ export function placedStarter(project: Project, starter: Starter, choice: Starte
 /** The Frame change that puts a Starter's Frame in place round a Canvas position, a Ring's or Band's length in `bead`
  * and its angle the one it is seen at (`seenTurn`), on the Canvas's grid. */
 function starterPlacement(starter: Starter, choice: StarterChoice, centre: GridPosition, bead: Bead): FrameChange {
-  const beads = chosenBeads(starter, choice)
+  const beads = chosenBeads(starter, choice, bead)
   const weave = weaveIn(starter, choice)
   const seen = seenTurn(starter, weave)
   // Its quarter turn on the Table is the one it is seen at (ticket 1188, spec 1234).

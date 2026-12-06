@@ -9,7 +9,7 @@ import { starterCountWords, starterCrumb, starterName, starterSizeWords } from '
 import { useI18n } from '../../i18n/useI18n'
 import { PANEL_CONTEXT } from '../shell/panelContext'
 import StarterPicture from './StarterPicture.vue'
-import { customFrameName } from '../../domain/betaFeatures'
+import { customFrameInBeta, customFrameName } from '../../domain/betaFeatures'
 import BetaChip from '../ui/BetaChip.vue'
 
 // The Starter gallery (tickets 0596, 0597; StarterGallery card), a level of the panel's subpanels: step 1 a card per
@@ -21,14 +21,12 @@ const emit = defineEmits<{ 'choose-category': [id: StarterCategoryId]; choose: [
 const { t, locale } = useI18n()
 const panel = inject(PANEL_CONTEXT, undefined)
 
-/** What a card shows: its name, its caption lines and the Starter whose design is its picture, drawn as a pair on a
- * category card when that Starter is made as one (the Earrings'). */
+/** What a card shows: its name, its caption lines and the Starter whose design is its picture. */
 interface Card {
   testid: string
   name: string
   lines: string[]
   starter: Starter
-  pair?: boolean
   open: () => void
 }
 
@@ -53,7 +51,6 @@ const cards = computed<Card[]>(() => {
         name,
         lines: [plural(locale.value, each.starters.length, t.value.starters.categories[each.id].count)],
         starter: each.best,
-        pair: each.best.pair,
         open: () => {
           emit('choose-category', each.id)
           panel?.openSub(name, { meta: starterCrumb(t.value, locale.value), opener: `starter-category-${each.id}` })
@@ -114,10 +111,10 @@ function onKeydown(event: KeyboardEvent, index: number) {
         @keydown="onKeydown($event, index)"
       >
         <span class="starter-card__well">
-          <StarterPicture :starter="card.starter" :pair="card.pair" upright />
+          <StarterPicture :starter="card.starter" upright />
         </span>
         <span class="starter-card__caption">
-          <span class="starter-card__name">{{ card.name }}<BetaChip v-if="shown && card.starter.shape" feature="customFrames" :name="customFrameName(card.name)" /></span>
+          <span class="starter-card__name">{{ card.name }}<BetaChip v-if="shown && card.starter.shape && customFrameInBeta(card.starter.shape)" feature="customFrames" :name="customFrameName(card.name)" /></span>
           {{ ' ' }}
           <span class="starter-card__lines">
             <template v-for="line in card.lines" :key="line">

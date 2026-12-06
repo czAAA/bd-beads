@@ -16,8 +16,11 @@ withDefaults(
     testidPrefix?: string
     /** Shown at the right of the button (the file type, in a panel's row). */
     value?: string
+    /** A card of the empty library (ticket 1314): the icon over the name and this line. */
+    detail?: string
   }>(),
   {
+    detail: undefined,
     compact: false,
     testidPrefix: '',
     value: undefined,
@@ -65,6 +68,19 @@ function onImportFile(event: Event): void {
       <AppIcon name="import" :size="15" />
     </label>
   </AppTooltip>
+  <label v-else-if="detail" class="project-import__card" :for="fileInputId" data-wrap-ok>
+    <input
+      :id="fileInputId"
+      type="file"
+      class="project-import__input"
+      :data-testid="`${testidPrefix}import-file`"
+      :accept="accept"
+      @change="onImportFile"
+    />
+    <span class="project-import__card-icon" aria-hidden="true"><AppIcon name="import" :size="20" /></span>
+    <span class="project-import__card-name">{{ importFile.name(t) }}</span>
+    <span class="project-import__card-detail">{{ detail }}</span>
+  </label>
   <AppTooltip v-else :name="importFile.name(t)" :body="importFile.body?.(t)" :announce="false">
     <label class="project-import__button" :for="fileInputId">
       <input
@@ -104,6 +120,53 @@ function onImportFile(event: Event): void {
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     transform var(--duration-instant) var(--ease-standard);
+}
+
+/* The empty library's card (ProjectsLibrary card): the same look as its New Project and Convert image cards. */
+.project-import__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--space-16);
+  color: var(--ink);
+  background: var(--elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.project-import__card:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.project-import__card-icon {
+  display: grid;
+  place-items: center;
+  width: var(--library-dot-size);
+  height: var(--library-dot-size);
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: var(--radius-full);
+}
+
+.project-import__card-name {
+  font: var(--type-control);
+}
+
+.project-import__card-detail {
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .project-import__card:hover {
+    border-color: var(--muted);
+  }
 }
 
 .project-import__button--compact {

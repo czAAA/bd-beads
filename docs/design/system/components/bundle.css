@@ -14,6 +14,10 @@
   --motif-tag-picture: 3.5rem; /* Shelf card: a Motif tag's picture, square. */
   --motif-tag-move-height: 1.375rem; /* Shelf card: each of Move up, the drag handle and Move down. */
   --library-rail-width: 260px; /* ProjectsLibrary card: the library page's left rail. */
+  --library-list-height: 36px; /* ProjectsLibrary card: a rail row. */
+  --library-new-height: 56px; /* ProjectsLibrary card: the dashed New Project row. */
+  --library-dot-size: 32px; /* ProjectsLibrary card: the accent dot of New Project and an empty library's cards. */
+  --library-list-edge: 3px; /* ProjectsLibrary card: the current rail row's accent edge. */
   --library-row-min-height: 84px; /* ProjectsLibrary card: a Project row's least height. */
   --library-row-picture-width: 96px; /* ProjectsLibrary card: a Project row's picture well. */
   --library-row-picture-height: 72px; /* ProjectsLibrary card: the well's height. */

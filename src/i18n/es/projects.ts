@@ -9,6 +9,9 @@ export const projects: ProjectsTranslations = {
     unknownBeadLabel: 'Cuenta desconocida',
     emptyTitle: 'Aún no hay proyectos',
     emptyBody: 'Los proyectos que crees se guardan en este navegador. Importa un archivo para traer uno.',
+    emptyCardNewProject: 'Elige una técnica, una cuenta y un tamaño.',
+    emptyCardImport: 'Un archivo de proyecto, biblioteca o motivo (.openbeads).',
+    emptyCardConvert: 'Una imagen convertida en patrón de cuentas, con hasta {max} colores.',
     shelfSearch: 'Buscar proyectos y motivos',
     projectsSection: 'Proyectos',
     shelfSection: 'Estante',
@@ -142,7 +145,7 @@ export const projects: ProjectsTranslations = {
     noFileWhy: 'el navegador puede borrar tu trabajo, un archivo se queda',
   },
   transfer: {
-    exportLibraryButton: 'Guardar todo en un archivo de proyecto',
+    exportLibraryButton: 'Guardar biblioteca en un archivo',
     importLabel: 'Importar archivo',
     importedLabel: 'Proyectos añadidos: {count}.',
     importedOne: 'Se importó “{name}” a Proyectos.',

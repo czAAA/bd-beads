@@ -3,6 +3,7 @@ import type { Project } from './project'
 import { shownDimensions } from './projectExtent'
 import { laidTurnOf } from './framePlacement'
 import { projectNameOf, firstFrameId, frameById } from './layerRecord'
+import type { SealedProject } from './sealedProject'
 
 // The Project library's lists (ticket 145): a Project's line in them and their order.
 
@@ -46,6 +47,20 @@ export function inSavedOrder<T extends Pick<Project, 'savedAt' | 'updatedAt'>>(p
     .sort((a, b) => lastSaved(b.project) - lastSaved(a.project) || b.project.updatedAt - a.project.updatedAt || a.index - b.index)
     .map(({ project }) => project)
 }
+
+/** Every Project of the library as its list shows them: the decoded ones in the order they arrive, each sealed one put
+ * in by last save (tickets 0716, 1314). */
+export function libraryRows(projects: readonly Project[], sealed: readonly SealedProject[]): (Project | SealedProject)[] {
+  const merged: (Project | SealedProject)[] = [...projects]
+  for (const kept of inSavedOrder([...sealed])) {
+    const at = merged.findIndex((other) => inSavedOrder([other, kept])[0] === kept)
+    merged.splice(at === -1 ? merged.length : at, 0, kept)
+  }
+  return merged
+}
+
+/** Whether a row of `libraryRows` is a sealed Project, never decoded. */
+export const isSealedRow = (entry: Project | SealedProject): entry is SealedProject => 'stored' in entry
 
 /** The Project edited last, or none in an empty list: the one the library opens at start, after a removal or from an import. */
 export function mostRecentlyUpdated(projects: Project[]): Project | undefined {

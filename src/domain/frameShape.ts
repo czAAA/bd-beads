@@ -26,7 +26,7 @@ export type FringeStyle = FringeSettings['fringeStyle']
 export const FRINGE_STYLES: readonly FringeStyle[] = ['straight', 'v']
 
 /** A Custom frame's settings as the Frame holds them: what its panel builder lays it out from. */
-export type FrameSettings = Partial<Record<FrameSettingName, number>> & { fringeStyle?: FringeStyle }
+export type FrameSettings = Partial<Record<FrameSettingName, number>> & { fringeStyle?: FringeStyle; pair?: true }
 
 /** One setting of a Frame shape, in the shape a Technique's has (ticket 0624): its words are under its id in
  * `frame.sizeSettings`, and a smaller one asks before it drops beads. */
@@ -81,6 +81,8 @@ export interface FrameShape extends FrameRules {
   techniques: readonly [Technique, ...Technique[]]
   settings: readonly [FrameSetting, ...FrameSetting[]]
   styles?: readonly FringeStyle[]
+  /** Whether it may be made as a pair, two of it side by side (`settings.pair`): a Fringe earring. */
+  pairs?: true
   /** The setting each side's resize handle drives (ticket 0814), the side of the shape as it stands upright; without
    * them every handle steps its first setting. */
   sides?: Readonly<Record<FrameEdge, FrameSettingName>>
@@ -133,7 +135,7 @@ const CUSTOM_ALLOWS: ReadonlySet<FrameAction> = new Set(['resize', 'from-selecti
 
 /** A Frame shape's own: the Techniques it supports, its settings and styles, what its handles drive, how its settings
  * keep together, and its panel builder. */
-type ShapeOwn = Pick<FrameShape, 'techniques' | 'settings' | 'styles' | 'sides' | 'settle' | 'renamed' | 'layout'> & Partial<Pick<FrameShape, 'followsWeave'>>
+type ShapeOwn = Pick<FrameShape, 'techniques' | 'settings' | 'styles' | 'pairs' | 'sides' | 'settle' | 'renamed' | 'layout'> & Partial<Pick<FrameShape, 'followsWeave'>>
 
 /** A Frame shape (ADR 0078): its panel builder and settings, and its Row order's passes worked in rounds from the centre
  * or rows from a point (ticket 0594). Its beads are where its layout puts them, laid in its rectangle. */
@@ -214,6 +216,7 @@ const FRAME_SHAPES: Readonly<Record<FrameShapeId, FrameShape>> = {
     techniques: ['brick', 'peyote', 'loom'],
     settings: [TOP_WIDTH, TOP_ROWS, FRINGE_LENGTH],
     styles: FRINGE_STYLES,
+    pairs: true,
     sides: { left: 'topWidth', right: 'topWidth', top: 'topRows', bottom: 'fringeLength' },
     settle: settledFringe,
     renamed: (before, after, weave, side) => fringeRenamed(before as FringeSettings, after as FringeSettings, fringeTopOf(weave), side),
@@ -345,7 +348,13 @@ export function fringeStyleOf(frame: Pick<FrameSheet, 'shape' | 'settings'>): Fr
 export function settingsOf(frame: Pick<FrameSheet, 'shape' | 'settings'> & Woven): FrameSettings | undefined {
   if (!frameShapeOf(frame)) return undefined
   const style = fringeStyleOf(frame)
-  return { ...Object.fromEntries(settingValuesOf(frame).map(({ name, value }) => [name, value])), ...(style ? { fringeStyle: style } : {}) }
+  const pair = frameShapeOf(frame)?.pairs && frame.settings?.pair === true
+  return { ...Object.fromEntries(settingValuesOf(frame).map(({ name, value }) => [name, value])), ...(style ? { fringeStyle: style } : {}), ...(pair ? { pair: true as const } : {}) }
+}
+
+/** Whether a Custom frame is a pair of earrings, two side by side. */
+export function isPair(frame: Pick<FrameSheet, 'shape' | 'settings'>): boolean {
+  return settingsOf(frame)?.pair === true
 }
 
 /** A Custom frame's layout, built from its settings and turned as Rotate Frame left it; none for a Frame without a
