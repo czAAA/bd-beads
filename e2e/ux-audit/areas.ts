@@ -235,7 +235,8 @@ const convertImage: AreaWalk = {
       await openForAudit(walk, { chooseEditor: true })
       if (!(await clickIfVisible(page, 'convert-image'))) {
         await openStripPanel(page, 'strip-menu')
-        await page.getByTestId('menu-convert-image').click()
+        await page.getByTestId('menu-new-project').click()
+        await page.getByTestId('convert-image').click()
       }
       await page.getByTestId('convert-image-wizard').waitFor()
     })

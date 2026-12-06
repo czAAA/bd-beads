@@ -181,7 +181,6 @@ const chosenStarter = ref<StarterId>()
       :may-open-sign-in="mayOpenSignIn"
       :account-unloaded="accountUnloaded"
       @new-project="demo ? onStartDemoAfresh() : ((phoneSavedProjectsOpen = false), (signInOpen = false), (shortcutsOpen = false))"
-      @convert-image="onOpenConvertImage()"
       @saved-projects="(phoneSavedProjectsOpen = true), (signInOpen = false), (shortcutsOpen = false)"
       @sign-in="(signInOpen = true), (shortcutsOpen = false)"
       @sign-out="onSignOut"

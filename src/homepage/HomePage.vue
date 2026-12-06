@@ -101,7 +101,6 @@ const emit = defineEmits<{
   /** The Menu's New Project: the editor, with Menu on the New Project form (ticket 1113). */
   newProject: []
   /** The Menu's Convert image: the editor, on the Convert image page (ticket 1113). */
-  convertImage: []
   /** The editor with no Project open and the Menu on Saved Projects (ticket 0716). */
   openSavedProjects: []
   /** The editor on the Project picked in the Menu's Saved Projects. */
@@ -558,7 +557,6 @@ const savedProjects = controlAction('saved-projects')
             :may-open-sign-in="accountFlow.mayOpenSignIn"
             :account-unloaded="accountFlow.accountUnloaded.value"
             @new-project="emit('newProject')"
-            @convert-image="emit('convertImage')"
             @open-editor="emit('openEditor')"
             @saved-projects="(shortcutsOpen = false), showSavedProjects()"
             @sign-in="emit('createAccount')"

@@ -14,9 +14,10 @@ test('from the Homepage a pattern is kept with Make your first Project, Convert 
   await openApp(page, [], './', { canvasHidden: true })
   await page.getByTestId('welcome-make-first').click()
   await page.getByTestId('project-surface').waitFor()
-  // The first Project opens on the Canvas with no panel (ticket 0866), so Convert image is the Menu's row.
+  // The first Project opens on the Canvas with no panel (ticket 0866), so Convert image is on New Project's form.
   await page.getByTestId('strip-menu').click()
-  await page.getByTestId('menu-convert-image').click()
+  await page.getByTestId('menu-new-project').click()
+  await page.getByTestId('convert-image').click()
   await choosePicture(page)
   await page.getByTestId('convert-image-create').click()
 

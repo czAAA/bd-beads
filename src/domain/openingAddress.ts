@@ -81,11 +81,6 @@ export function newProjectAddress(base: string): string {
   return `${base}?${OPEN_PARAM}=${NEW_PROJECT}`
 }
 
-/** The editor on the Convert image page (ticket 1113). */
-export function convertImageAddress(base: string): string {
-  return `${base}?${OPEN_PARAM}=${CONVERT_IMAGE}`
-}
-
 /** The editor on one Project, at `view` when one is given. */
 export function projectAddress(base: string, id: string, view?: OpeningView): string {
   const address = `${base}?${PROJECT_PARAM}=${encodeURIComponent(id)}`

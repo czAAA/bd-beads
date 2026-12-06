@@ -81,10 +81,10 @@ const leaveModal = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-te
 const undoOff = (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-testid="strip-undo"]').attributes('aria-disabled') === 'true'
 const redoOff = (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-testid="strip-redo"]').attributes('aria-disabled') === 'true'
 
-/** Opens Menu's Convert image row from the editor, a Project open. */
-async function openFromMenu(wrapper: ReturnType<typeof mount>) {
-  await openPanel(wrapper, 'strip-menu')
-  await wrapper.get('[data-testid="menu-convert-image"]').trigger('click')
+/** Opens Convert image from New Project's form, from the editor with a Project open. */
+async function openFromNewProject(wrapper: ReturnType<typeof mount>) {
+  await openNewProject(wrapper)
+  await wrapper.get('[data-testid="convert-image"]').trigger('click')
   await flushPromises()
 }
 
@@ -123,7 +123,7 @@ describe('App Convert image as an App page (ADR 0086)', () => {
 
   it('hides the editor’s Project and Frame buttons and side panels for a Close, keeping Menu', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await openFromMenu(wrapper)
+    await openFromNewProject(wrapper)
 
     expect(page(wrapper).exists()).toBe(true)
     expect(wrapper.find('[data-testid="strip-menu"]').exists()).toBe(true)
@@ -134,18 +134,10 @@ describe('App Convert image as an App page (ADR 0086)', () => {
     wrapper.unmount()
   })
 
-  it('opens from the Menu’s Convert image row, under New Project, which is left out while it is open', async () => {
+  it('opens from New Project\'s form, which holds Convert image now', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await openPanel(wrapper, 'strip-menu')
-    const rows = wrapper.findAll('[data-testid="menu-new-project"], [data-testid="menu-convert-image"]').map((row) => row.attributes('data-testid'))
-    expect(rows).toEqual(['menu-new-project', 'menu-convert-image'])
-
-    await wrapper.get('[data-testid="menu-convert-image"]').trigger('click')
-    await flushPromises()
+    await openFromNewProject(wrapper)
     expect(page(wrapper).exists()).toBe(true)
-
-    await openPanel(wrapper, 'strip-menu')
-    expect(wrapper.find('[data-testid="menu-convert-image"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -180,7 +172,7 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
   it('takes the browser’s Back as Close, and a reload asks first while a picture is set (ticket 0861)', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     const reloadAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
-    await openFromMenu(wrapper)
+    await openFromNewProject(wrapper)
     await chooseImage(wrapper)
     expect(reloadAsks()).toBe(true)
 
@@ -229,7 +221,7 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     expect(undoOff(wrapper)).toBe(false)
     expect(redoOff(wrapper)).toBe(true)
 
-    await openFromMenu(wrapper)
+    await openFromNewProject(wrapper)
     await chooseImage(wrapper)
     await wrapper.get('[data-testid="convert-close"]').trigger('click')
     await flushPromises()
@@ -251,7 +243,7 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
 
   it('adds no Undo step of its own when it creates a Project', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await openFromMenu(wrapper)
+    await openFromNewProject(wrapper)
     await chooseImage(wrapper)
     await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
     await flushPromises()
@@ -264,7 +256,7 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
   it('asks before a Menu action that leaves: a Projects library pick waits for the answer, then opens the pick', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     const first = loadProjects()[0]!
-    await openFromMenu(wrapper)
+    await openFromNewProject(wrapper)
     await chooseImage(wrapper)
     await openPanel(wrapper, 'strip-menu')
     await wrapper.get('[data-testid="menu-saved-projects"]').trigger('click')
@@ -283,7 +275,7 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
 
   it('asks before New Project too, and opens its form once the converter has gone', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await openFromMenu(wrapper)
+    await openFromNewProject(wrapper)
     await chooseImage(wrapper)
     await openPanel(wrapper, 'strip-menu')
     await wrapper.get('[data-testid="menu-new-project"]').trigger('click')
@@ -300,7 +292,7 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
 
   it('leaves at once through a Menu action when the converter has no picture, and asks nothing', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await openFromMenu(wrapper)
+    await openFromNewProject(wrapper)
     await openPanel(wrapper, 'strip-menu')
     await wrapper.get('[data-testid="menu-new-project"]').trigger('click')
     await flushPromises()

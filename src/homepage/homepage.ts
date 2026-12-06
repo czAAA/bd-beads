@@ -20,7 +20,7 @@ import { downloadFile } from '../services/fileDownload'
 import { packLibraryFile, packProjectFile, packStoredProjectFile } from '../services/projectFileCodec'
 import { useProjectLibrary } from '../composables/project/useProjectLibrary'
 import { libraryFileName, projectFileName, projectFileNameOf } from '../domain/projectFile'
-import { convertImageAddress, firstProjectAddress, firstStarterAddress, newProjectAddress, projectAddress, savedProjectsAddress } from '../domain/openingAddress'
+import { firstProjectAddress, firstStarterAddress, newProjectAddress, projectAddress, savedProjectsAddress } from '../domain/openingAddress'
 import type { Project } from '../domain/project'
 import type { SealedProject } from '../domain/sealedProject'
 import { signInAddress } from '../domain/account'
@@ -137,7 +137,6 @@ void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), brow
         onOpenSavedProjects: () => goToEditor(savedProjectsAddress(editor())),
         // The Menu's rows only the editor can do (ticket 1113): the editor opens on the form, or on the page.
         onNewProject: () => goToEditor(newProjectAddress(editor())),
-        onConvertImage: () => goToEditor(convertImageAddress(editor())),
         onOpenProject: (id: string) => goToEditor(projectAddress(editor(), id)),
         onOpenDemoCopy: openDemoCopy,
         onExportAll: exportAll,

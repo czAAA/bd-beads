@@ -33,13 +33,12 @@ describe('MenuPanel (ticket 443)', () => {
     expect(groups.map((group) => group.get('h3').text())).toEqual([en.account.section, en.panels.menu.projects, en.panels.menu.preferences, en.panels.menu.help, en.panels.menu.about])
   })
 
-  it('lists New Project, Convert image and the Projects library with its count, New Project and the library opening a subpanel', () => {
+  it('lists New Project and the Projects library with its count, New Project and the library opening a subpanel', () => {
     const wrapper = mountIn()
     const projects = wrapper.findAll('[data-testid="menu-panel"] section')[1]!
     const rows = projects.findAll('.panel-item').map((row) => row.text())
-    expect(rows).toEqual([en.projects.newProjectButton, `${en.convertImage.fileLabel}${en.beta.chip}`, `${en.projects.heading}1`])
+    expect(rows).toEqual([en.projects.newProjectButton, `${en.projects.heading}1`])
     expect(projects.findAll('.panel-item__mark--sub')).toHaveLength(2)
-    expect(wrapper.get('[data-testid="menu-convert-image"] svg').attributes('data-icon')).toBe('image')
     // Its own library icon (ticket 188), not the Save Project icon it used to reuse.
     expect(wrapper.get('[data-testid="menu-saved-projects"] svg').attributes('data-icon')).toBe('library')
   })
@@ -147,11 +146,11 @@ describe('MenuPanel on every page (tickets 540, 1113)', () => {
 
   it('leaves a page\'s own row out on that page, and keeps every other row in the same place (ticket 1201)', () => {
     const editor = rowsOn({})
-    expect(editor).toEqual(expect.arrayContaining(['menu-account', 'menu-new-project', 'menu-convert-image', 'menu-saved-projects', 'menu-tools-position', 'menu-input-mode', 'menu-handedness', 'menu-item-shortcuts', 'menu-item-feedback', 'menu-item-homepage']))
+    expect(editor).toEqual(expect.arrayContaining(['menu-account', 'menu-new-project', 'menu-saved-projects', 'menu-tools-position', 'menu-input-mode', 'menu-handedness', 'menu-item-shortcuts', 'menu-item-feedback', 'menu-item-homepage']))
     expect(editor).not.toContain('menu-item-editor')
     const withEditor = editor.flatMap((id) => (id === 'menu-item-homepage' ? [id, 'menu-item-editor'] : [id]))
     expect(rowsOn({ page: 'homepage' })).toEqual(withEditor.filter((id) => id !== 'menu-item-homepage'))
-    expect(rowsOn({ page: 'convert-image' })).toEqual(withEditor.filter((id) => id !== 'menu-convert-image'))
+    expect(rowsOn({ page: 'convert-image' })).toEqual(withEditor)
   })
 
   it('puts Homepage then Editor in Help, with no current-page mark anywhere', () => {
@@ -202,18 +201,7 @@ describe('MenuPanel on every page (tickets 540, 1113)', () => {
   })
 })
 
-describe('MenuPanel Convert image row and leaving (ticket 0756)', () => {
-  it('asks to convert, and leaves the row out while the converter is open (ticket 1201)', async () => {
-    const editor = mountIn()
-    await editor.get('[data-testid="menu-convert-image"]').trigger('click')
-    const asked = (editor.findComponent(MenuPanel).emitted('convert-image') ?? []).length
-    expect(asked).toBe(1)
-
-    const converting = mountIn({ page: 'convert-image' })
-    expect(converting.find('[data-testid="menu-convert-image"]').exists()).toBe(false)
-    expect(converting.find('[data-testid="menu-new-project"]').exists()).toBe(true)
-  })
-
+describe('MenuPanel leaving (ticket 0756)', () => {
   it('awaits the page’s leave before New Project opens its form, and stays when the person stays', async () => {
     let answer = false
     const openSub = vi.fn()
@@ -292,7 +280,7 @@ describe("MenuPanel in What's inside's demo editor (ticket 0797)", () => {
     const groups = wrapper.findAll('[role="group"]').filter((group) => group.find('h3').exists())
     expect(groups.map((group) => group.get('h3').text())).toEqual([en.panels.menu.projects, en.panels.menu.help])
     expect(wrapper.findAll('[data-testid^="menu-"]').map((row) => row.attributes('data-testid'))).toEqual(
-      expect.arrayContaining(['menu-new-project', 'menu-convert-image', 'menu-saved-projects', 'menu-item-shortcuts']),
+      expect.arrayContaining(['menu-new-project', 'menu-saved-projects', 'menu-item-shortcuts']),
     )
     for (const gone of ['theme-picker', 'menu-item-feedback', 'menu-item-homepage', 'menu-item-source']) {
       expect(wrapper.find(`[data-testid="${gone}"]`).exists()).toBe(false)

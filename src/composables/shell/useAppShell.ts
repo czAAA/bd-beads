@@ -1278,6 +1278,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       // The App page in the box (ADR 0085): Convert image replaces the drawing area and the Progress bar
       page: appPage.page,
       convertSession: convertImage.session,
+      /** Opens Convert image with a picture already set: the demo tour's way in, where New Project would empty the demo. */
+      onPictureForConvert: convertImage.onPicture,
       readClipboardImage: services.readClipboardImage,
       onCloseConvertImage: convertImage.onClose,
       onCreateConvertImage: convertImage.onCreate,

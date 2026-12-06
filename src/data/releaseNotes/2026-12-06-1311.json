@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "kind": "changed",
+  "line": {
+    "en": "Convert image is now only in New Project, no longer a row in the Menu",
+    "es": "Convertir imagen ahora está solo en Nuevo proyecto, ya no es una fila del menú",
+    "pl": "Konwersja obrazu jest teraz tylko w Nowym projekcie, a nie w wierszu menu",
+    "uk": "Перетворення зображення тепер лише в «Новому проєкті», а не рядком у меню",
+    "ru": "Преобразование изображения теперь только в «Новом проекте», а не строкой в меню",
+    "be": "Пераўтварэнне выявы цяпер толькі ў «Новым праекце», а не радком у меню",
+    "zh": "“转换图片”现在只在“新建项目”里，不再是菜单中的一行"
+  }
+}
