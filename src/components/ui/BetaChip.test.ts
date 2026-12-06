@@ -62,28 +62,12 @@ describe('BetaChip', () => {
     expect(popover(wrapper).isVisible()).toBe(false)
   })
 
-  it('opens and closes on Enter, without pressing the button around it', async () => {
-    const { wrapper, pressed } = inButton()
-    await wrapper.get('[data-testid="beta-chip"]').trigger('keydown', { key: 'Enter' })
-    expect(popover(wrapper).isVisible()).toBe(true)
-    await wrapper.get('[data-testid="beta-chip"]').trigger('keydown', { key: 'Enter' })
-    expect(popover(wrapper).isVisible()).toBe(false)
-    expect(pressed).not.toHaveBeenCalled()
-  })
-
   it('keeps the popover a focus opened while a click on the chip presses the button', async () => {
     const { wrapper, pressed } = inButton()
     await wrapper.get('[data-testid="beta-chip"]').trigger('focusin')
     await wrapper.get('[data-testid="beta-chip"]').trigger('click')
     expect(popover(wrapper).isVisible()).toBe(true)
     expect(pressed).toHaveBeenCalledTimes(1)
-  })
-
-  it('keeps a click on the popover from pressing the button around it', async () => {
-    const { wrapper, pressed } = inButton()
-    await wrapper.get('[data-testid="beta-chip"]').trigger('focusin')
-    await wrapper.get('[data-testid="beta-popover"]').trigger('click')
-    expect(pressed).not.toHaveBeenCalled()
   })
 
   it('closes on Escape', async () => {

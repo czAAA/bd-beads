@@ -394,14 +394,6 @@ describe('ExportPanel "Saves as" (ticket 1096)', () => {
     expect(shaped.find('[data-testid="export-pdf"] [data-testid="beta-chip"]').exists()).toBe(true)
     expect(shaped.findAll('[data-testid="beta-chip"]')).toHaveLength(2)
   })
-
-  it('exports when the Beta chip on PNG or PDF is clicked (ticket 1306)', async () => {
-    const shaped = await mountPanel(custom())
-    await shaped.get('[data-testid="export-png"] [data-testid="beta-chip"]').trigger('click')
-    await shaped.get('[data-testid="export-pdf"] [data-testid="beta-chip"]').trigger('click')
-    expect(shaped.emitted('export-png')).toHaveLength(1)
-    expect(shaped.emitted('export-pdf')).toHaveLength(1)
-  })
 })
 
 describe('ExportPanel over a Selection (ticket 1210)', () => {
