@@ -125,7 +125,8 @@ export function projectFileNameOf(name: string, makerName?: string): string {
  * underscore and a word for each Technique or print switch (ticket 1096), e.g. `rose-ada_loom_large-beads.pdf`. */
 export function projectExportFileName(project: Project, extension: 'png' | 'pdf', words: readonly string[] = [], frame: FrameRef): string {
   const frameName = frameById(project, frame)?.name
-  const stem = fileStem([fileNameSlug(frameName ?? '') ? frameName : projectNameOf(project), project.makerName])
+  const title = fileNameSlug(frameName ?? '') ? frameName : projectNameOf(project)
+  const stem = fileStem([title, project.makerName])
   return `${[stem, ...words.map(fileNameSlug).filter(Boolean)].join('_')}.${extension}`
 }
 
