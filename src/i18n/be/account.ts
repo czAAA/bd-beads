@@ -59,6 +59,10 @@ export const account: AccountTranslations = {
     rateLimited: 'Занадта шмат справаздач адразу. Паспрабуйце праз {seconds} с.',
     failed: 'Справаздачу не адпраўлена. Паспрабуйце пазней або скапіруйце яе.',
     sent: 'Дзякуй, справаздачу адпраўлена',
+    discardTitle: 'Адмяніць гэтую справаздачу?',
+    discardMessage: 'Тое, што вы тут напісалі, будзе страчана.',
+    discardKeep: 'Пісаць далей',
+    discardConfirm: 'Адмяніць справаздачу',
   },
   beta: {
     chip: 'Бэта',
