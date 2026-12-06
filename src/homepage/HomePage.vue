@@ -3,6 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, s
 import AppButton from '../components/ui/AppButton.vue'
 import DeleteProjectModal from '../components/project/DeleteProjectModal.vue'
 import ProjectsLibrary from '../components/project/ProjectsLibrary.vue'
+import ImportClashModal from '../components/import/ImportClashModal.vue'
+import { useImportClashFlow } from '../composables/import/useImportClashFlow'
 import ShelfImportModal from '../components/project/ShelfImportModal.vue'
 import { useShelfFlow } from '../composables/project/useShelfFlow'
 import { useProjectManageFlow } from '../composables/project/useProjectManageFlow'
@@ -112,7 +114,7 @@ const emit = defineEmits<{
 }>()
 
 /** What the Homepage's Saved Projects needs of the library (ticket 0716). */
-type HomepageLibrary = Pick<ProjectLibrary, 'projects' | 'sealed' | 'removeProject' | 'restoreRemoved' | 'forgetRemoved' | 'addProjects' | 'entryOf' | 'replaceProject'>
+type HomepageLibrary = Pick<ProjectLibrary, 'projects' | 'sealed' | 'removeProject' | 'restoreRemoved' | 'forgetRemoved' | 'addProjects' | 'entryOf' | 'replaceProject' | 'replaceImported'>
 
 const { t, locale, setLocale } = provideI18n()
 watchEffect(() => {
@@ -406,14 +408,28 @@ const shelfFlow = useShelfFlow({
   dialogs,
 })
 
-function onImport(projects: Project[], _pictures: ReadonlyMap<string, Blob>, motifs: readonly Motif[]) {
-  library.value?.addProjects(projects)
+/** An import's clashes asked and answered here too (ticket 1308); the Homepage keeps no reference images' pictures. */
+const importClash = useImportClashFlow({
+  held: () => [...(library.value?.projects.value ?? []), ...(library.value?.sealed.value ?? [])],
+  replaceImported: (project) => library.value?.replaceImported(project) ?? (() => {}),
+  openProject: (id) => emit('openProject', id),
+  commit: ({ added }) => {
+    if (added.length > 0) library.value?.addProjects(added)
+  },
+  showToast,
+  messages: () => t.value,
+  dialogs,
+})
+
+function onImport(projects: Project[], pictures: ReadonlyMap<string, Blob>, motifs: readonly Motif[]) {
+  importClash.onImport(projects, pictures)
   void shelfFlow.importShelf(motifs)
 }
 
 const manageProject = useProjectManageFlow({
   currentProject: () => undefined,
   projects: () => library.value?.projects.value ?? [],
+  sealed: () => library.value?.sealed.value ?? [],
   replaceProject: (project) => library.value?.replaceProject(project),
   removeAllProjects: () => {},
   saveAllProjects: () => Promise.resolve(false),
@@ -577,6 +593,12 @@ const savedProjects = controlAction('saved-projects')
           @confirm="deleteProject.onConfirmDelete"
           @cancel="deleteProject.onCancelDelete"
           @save-and-delete="deleteProject.onSaveAndDelete"
+        />
+        <ImportClashModal
+          v-if="dialogs.open.value === 'import-clash' && importClash.pending.value"
+          :clashes="importClash.pending.value.clashes"
+          @answer="importClash.onAnswer"
+          @cancel="importClash.onCancel"
         />
         <ShelfImportModal
           v-if="dialogs.open.value === 'shelf-import' && shelfFlow.pendingImport.value"

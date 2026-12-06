@@ -62,7 +62,6 @@ const {
   onCreateConvertImage,
   openPanel,
   onSelectPanel,
-  projects,
   onImportProjects,
   openMenuOnForm,
   deletedProjectName,
@@ -694,7 +693,7 @@ const drawingStyle = computed(() => {
               <EmptyCanvas v-else-if="!activeProject" :deleted="deletedProjectName" :quiet="openPanel !== null" @library="openMenuOnSavedProjects">
                 <div class="app-shell__empty-actions" data-testid="phone-project-bar">
                   <AppButton variant="primary" icon="plus" :action="newProjectAction" data-testid="phone-bar-new-project" @click="openMenuOnForm" />
-                  <ProjectImport compact :projects="projects" testid-prefix="phone-bar-" @import="onImportProjects" />
+                  <ProjectImport compact testid-prefix="phone-bar-" @import="onImportProjects" />
                 </div>
               </EmptyCanvas>
               <!-- The picture bar over the shown reference image's top edge, and Convert to beads beside it (ticket 0883). -->
