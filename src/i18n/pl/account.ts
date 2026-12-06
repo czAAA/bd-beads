@@ -59,6 +59,7 @@ export const account: AccountTranslations = {
     rateLimited: 'Za dużo zgłoszeń naraz. Spróbuj za {seconds} s.',
     failed: 'Nie udało się wysłać zgłoszenia. Spróbuj później albo je skopiuj.',
     sent: 'Dziękujemy, zgłoszenie wysłane',
+    sentDone: 'Gotowe',
   },
   beta: {
     chip: 'Beta',

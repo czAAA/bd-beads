@@ -59,6 +59,7 @@ export const account: AccountTranslations = {
     rateLimited: '报告太多。{seconds} 秒后再试。',
     failed: '报告未能发送。稍后再试，或复制下来。',
     sent: '谢谢，报告已发送',
+    sentDone: '完成',
   },
   beta: {
     chip: '测试版',

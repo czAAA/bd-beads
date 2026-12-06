@@ -2,10 +2,8 @@ import { BUILD_TEXT } from '../../data/build'
 import type { Report, ReportContext, ReportKind, ReportSent } from '../../domain/feedbackReport'
 import type { Locale } from '../../domain/locale'
 import { browserAndSystem } from '../../domain/userAgent'
-import type { Translations } from '../../i18n/translations'
 import type { FeedbackService } from '../../services/feedback'
 import type { Verification } from '../../services/turnstile'
-import type { MessageTone } from '../ui/useToasts'
 import { useDialogs, type Dialogs } from './useDialogs'
 
 /** What an entry point already knows of a bead-color Report (spec 0698): the Bead's Brand and Color catalog, and the
@@ -34,8 +32,6 @@ export interface FeedbackRequest {
 export interface FeedbackFlowDeps {
   feedback: FeedbackService
   locale: () => Locale
-  messages: () => Translations
-  showToast: (id: string, text: string, tone?: MessageTone) => void
   /** The signed-in account's email, which the sheet's Email starts as (ticket 0078); none for a Guest. */
   accountEmail?: () => string | undefined
   /** The dialog registry the sheet opens through (ticket 0618); its own when none is given. */
@@ -55,10 +51,12 @@ function baseContext(locale: Locale): ReportContext {
 }
 
 /** The Feedback sheet (ADR 0081, spec 0698): opened from the Menu's Send feedback, the link under it or the Bead
- * colors list's foot row with its Report kind; Send posts the Report and a success closes it with a toast. A failure
- * keeps the sheet open: the sheet shows why and offers Copy report. */
+ * colors list's foot row with its Report kind; Send posts the Report and a success closes it and opens a confirmation
+ * modal, so the close is never silent. A failure keeps the sheet open: the sheet shows why and offers Copy report. */
 export function useFeedbackFlow(deps: FeedbackFlowDeps) {
-  const request = (deps.dialogs ?? useDialogs()).question<FeedbackRequest>('feedback')
+  const dialogs = deps.dialogs ?? useDialogs()
+  const request = dialogs.question<FeedbackRequest>('feedback')
+  const sent = dialogs.flag('feedback-sent')
 
   function onOpenFeedback(kind: ReportKind, prefill: FeedbackPrefill = {}) {
     const extra = kind === 'bead-color' ? Object.fromEntries(PREFILL_CONTEXT.flatMap((key) => (prefill[key] ? [[key, prefill[key]]] : []))) : {}
@@ -67,6 +65,10 @@ export function useFeedbackFlow(deps: FeedbackFlowDeps) {
 
   function onCloseFeedback() {
     request.value = undefined
+  }
+
+  function onCloseFeedbackSent() {
+    sent.value = false
   }
 
   /** Turnstile in the open sheet (spec 0698: rendered as it opens, so the token is ready by Send). */
@@ -86,7 +88,7 @@ export function useFeedbackFlow(deps: FeedbackFlowDeps) {
     const outcome = await deps.feedback.send(report, verification)
     if (outcome.sent) {
       onCloseFeedback()
-      deps.showToast('feedback-sent', deps.messages().feedback.sent)
+      sent.value = true
     }
     return outcome
   }
@@ -95,6 +97,7 @@ export function useFeedbackFlow(deps: FeedbackFlowDeps) {
     feedbackRequest: request,
     onOpenFeedback,
     onCloseFeedback,
+    onCloseFeedbackSent,
     sendReport,
     verifyFeedback,
     copyReport: deps.feedback.copy,

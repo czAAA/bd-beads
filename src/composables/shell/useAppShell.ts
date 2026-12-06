@@ -389,7 +389,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   provideColorNudge(nudge, clearNudge)
   provideAddAllColors(addAll)
   /** The Feedback sheet (ADR 0081, ticket 0700): the Menu's two entries and the Bead colors list's foot row open it. */
-  const feedback = useFeedbackFlow({ feedback: services.feedback, locale: currentLocale, messages, showToast, dialogs, accountEmail: () => accountFlow.account.value?.email })
+  const feedback = useFeedbackFlow({ feedback: services.feedback, locale: currentLocale, dialogs, accountEmail: () => accountFlow.account.value?.email })
   const beadColors = useBeadColors({ currentProject, palette, addUsed, select: (colorId) => onSelectColor(colorId), remove: (colorId) => removeColor.onRemoveAddedColorOrAsk(colorId), selectedColorId: () => selectedColorId.value, report: feedback.onOpenFeedback })
   provideBeadColors(beadColors)
   provideBetaFeedback((subject) => feedback.onOpenFeedback('general', { message: `${subject}\n\n` }))
@@ -1622,6 +1622,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onCancelLargeOpen: savedProjectConfirms.onCancelLargeOpen,
       feedbackRequest: feedback.feedbackRequest,
       onCloseFeedback: feedback.onCloseFeedback,
+      onCloseFeedbackSent: feedback.onCloseFeedbackSent,
       sendReport: feedback.sendReport,
       verifyFeedback: feedback.verifyFeedback,
       copyReport: feedback.copyReport,

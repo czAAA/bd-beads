@@ -5,6 +5,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { useDialogsContext } from '../../composables/shell/useAppShell'
 import ConfirmModal from '../ui/ConfirmModal.vue'
 import DeleteProjectModal from '../project/DeleteProjectModal.vue'
+import FeedbackSentModal from './FeedbackSentModal.vue'
 import FeedbackSheet from './FeedbackSheet.vue'
 import { projectNameOf } from '../../domain/layerRecord'
 import { inMillions } from '../../domain/formatNumber'
@@ -78,6 +79,7 @@ const {
   onShelfImportAnswer,
   feedbackRequest,
   onCloseFeedback,
+  onCloseFeedbackSent,
   sendReport,
   verifyFeedback,
   copyReport,
@@ -314,6 +316,9 @@ const deleteAllChoices = computed<Choice[]>(() => [
     :shrink="shrinkScreenshot"
     @cancel="onCloseFeedback"
   />
+
+  <!-- The Report went: say so, so the sheet's closing is never silent. -->
+  <FeedbackSentModal v-if="open === 'feedback-sent'" @close="onCloseFeedbackSent" />
 
   <!-- Delete “{name}”?, the one question of every delete of a Project, wherever it starts (ticket 0842). -->
   <DeleteProjectModal

@@ -48,6 +48,7 @@ import { HOMEPAGE_MAX_ZOOM_PERCENT, HOMEPAGE_MIN_ZOOM_PERCENT, useHomepageScale,
 import { fillBlanks } from '../domain/fillBlanks'
 import { findBead } from '../domain/beads'
 import { beadCell, type Technique } from '../domain/weave'
+import FeedbackSentModal from '../components/shell/FeedbackSentModal.vue'
 import FeedbackSheet from '../components/shell/FeedbackSheet.vue'
 import ShortcutsHelp from '../components/shell/ShortcutsHelp.vue'
 import ConfirmModal from '../components/ui/ConfirmModal.vue'
@@ -124,7 +125,7 @@ const menuOpen = ref(false)
 const dialogs = useDialogs()
 const { toasts, show: showToast, dismiss: dismissToast } = useToasts()
 const canvasBackground = useCanvasBackground()
-const feedback = useFeedbackFlow({ feedback: props.feedback, locale: () => locale.value, messages: () => t.value, showToast, dialogs })
+const feedback = useFeedbackFlow({ feedback: props.feedback, locale: () => locale.value, dialogs })
 provideBetaFeedback((subject) => feedback.onOpenFeedback('general', { message: `${subject}\n\n` }))
 const zoom = useHomepageZoom()
 // The Menu holds the editor's rows (ticket 1113): the device's settings, the Shortcuts help and
@@ -593,6 +594,7 @@ const savedProjects = controlAction('saved-projects')
           :shrink="feedback.shrinkScreenshot"
           @cancel="feedback.onCloseFeedback"
         />
+        <FeedbackSentModal v-if="dialogs.open.value === 'feedback-sent'" @close="feedback.onCloseFeedbackSent" />
         <!-- Delete your account? (ticket 0082), asked from the Menu's Account section as in the editor. -->
         <ConfirmModal
           v-if="dialogs.open.value === 'delete-account'"

@@ -17,6 +17,7 @@ type DialogId =
   | 'shelf-import'
   | 'leave-converter'
   | 'feedback'
+  | 'feedback-sent'
   | 'open-large-project'
   | 'remove-reference-image'
   | 'delete-account'

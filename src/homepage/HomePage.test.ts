@@ -313,7 +313,7 @@ describe('HomePage', () => {
     expect(wrapper.emitted('openDemoCopy')).toBeUndefined()
   })
 
-  it('sends a general Report from the Menu’s Send feedback, and thanks with a toast of its own', async () => {
+  it('sends a general Report from the Menu’s Send feedback, and confirms in a modal that stays until Done', async () => {
     const feedback = fakeFeedback()
     const wrapper = mount(HomePage, { props: { projectCount: 0, feedback }, attachTo: document.body })
     await wrapper.get('[data-testid="strip-menu"]').trigger('click')
@@ -323,7 +323,9 @@ describe('HomePage', () => {
     await wrapper.get('form#feedback-sheet-form').trigger('submit')
     await vi.waitFor(() => expect(wrapper.find('[data-testid="feedback-sheet"]').exists()).toBe(false))
     expect(feedback.send).toHaveBeenCalledOnce()
-    expect(wrapper.get('[data-testid="feedback-sent"]').text()).toContain('Thanks, your report was sent')
+    expect(wrapper.get('[data-testid="feedback-sent-modal"]').text()).toContain('Thanks, your report was sent')
+    await wrapper.get('[data-testid="feedback-sent-done"]').trigger('click')
+    expect(wrapper.find('[data-testid="feedback-sent-modal"]').exists()).toBe(false)
     wrapper.unmount()
   })
 

@@ -61,6 +61,7 @@ export interface AccountTranslations {
     rateLimited: string
     failed: string
     sent: string
+    sentDone: string
   }
   /** The Beta chip (ticket 1198): its label, what its popover says and its Send feedback button. */
   beta: {
