@@ -38,12 +38,12 @@ Signed off by the owner on 2026-11-24 (ticket 1232, canvas "PDF cover page: wher
 - **The footer grows** from one line (6 mm) to a block about 18 mm tall (the QR column: code, 2.1 mm for its quiet zone, the page number). The board gives up the difference: `print-cover-board` falls from 196 mm to 186 mm, so the page still closes with its margin at its worst (a two-line title, a maker).
 - **Left, three lines**, 1.2 mm apart, left-aligned:
   1. the X1 mark (5 mm) and "Made with **openbeads.com**": "Made with" Inter 400 9 pt `muted`, the address Inter 600 9 pt `ink`, 2.5 mm after the mark;
-  2. the tag: "Free bead pattern maker. No account." (Inter 400 7.5 pt `muted`);
+  2. the tag: "Free bead pattern maker." (Inter 400 7.5 pt `muted`);
   3. the date and time, as before (DM Mono 7 pt `muted`).
 - **Right**, at the page's right margin: the QR code, its top level with the top of the mark (so it lines up with "Made with"), drawn in the app's own shapes (data modules as small rounded beads in `ink`, the three corner squares as rounded frames around a bead in `accent-strong`, no "scan to open"); the page number (DM Mono 7 pt `muted`, as before) on the date's line, 4 mm left of the code. The board grows to fill the room the footer leaves, 6 mm clear of the footer, never under `print-cover-board`.
 - **The QR code** is 13 mm square, modules on the paper (small rounded beads in `ink`; the three corner squares rounded frames around a bead in `accent-strong`), with a quiet zone of four modules (the board's pale ground is not used). It encodes exactly `https://openbeads.com`: no path, no language, no tracking parameter. Drawn as vector shapes in the PDF, as a picture in the PNG; on white; the Cover page is in color in Black and white too.
 - **The address is a link in the PDF**: a link annotation over "openbeads.com" and over the QR code, both to `https://openbeads.com`. The PNG has no links.
-- **Strings** (copy/print.md): "Made with" / "Сделано в"; the tag / "Бесплатный редактор схем для бисера. Без аккаунта.". The address is never translated. The language is the app's, as the date's is.
+- **Strings** (copy/print.md): "Made with" / "Сделано в"; the tag / "Бесплатный редактор схем для бисера.". The address is never translated. The language is the app's, as the date's is.
 - **Picture** (PNG) saves the same footer (PngExport card); its page number reads "1 / 1".
 - Long cases: the date and time at its longest ("24 Nov 2026, 14:35") and a page number of "12 / 12" fit on one line each; the three lines never wrap (the left block is far narrower than the page minus the QR column).
 - No watermark: the address is never on the board, the piece or the title block.

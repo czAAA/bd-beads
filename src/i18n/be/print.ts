@@ -42,7 +42,7 @@ export const print: PrintTranslations = {
     noColors: 'Пакуль нічога не зафарбавана',
     byMaker: 'аўтар: {maker}',
     madeWith: 'Зроблена ў',
-    coverTag: 'Бясплатны рэдактар схем для бісеру. Без акаўнта.',
+    coverTag: 'Бясплатны рэдактар схем для бісеру.',
     partArea: 'Частка {part} · слупкі {columns} · рады {rows}',
     continuesBoth: 'Працяг справа на старонцы {right}, ніжэй на старонцы {below} →',
     continuesRight: 'Працяг справа на старонцы {right} →',
