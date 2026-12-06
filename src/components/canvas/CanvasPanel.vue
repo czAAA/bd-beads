@@ -546,6 +546,7 @@ const drawingStyle = computed(() => {
         :expand="demoExpand"
         :project="onEditor ? activeProject : undefined"
         :rulers="showRulers"
+        :frame-expanded="frameExpanded"
         :reference-image="onEditor && activeProject ? referenceState : undefined"
         :save-note="onEditor && saveNoteDocked"
         :can-undo="canUndo"
