@@ -59,6 +59,10 @@ export const account: AccountTranslations = {
     rateLimited: 'Забагато звітів одразу. Спробуйте за {seconds} с.',
     failed: 'Звіт не надіслано. Спробуйте пізніше або скопіюйте його.',
     sent: 'Дякуємо, звіт надіслано',
+    discardTitle: 'Скасувати цей звіт?',
+    discardMessage: 'Те, що ви тут написали, буде втрачено.',
+    discardKeep: 'Писати далі',
+    discardConfirm: 'Скасувати звіт',
   },
   beta: {
     chip: 'Бета',
