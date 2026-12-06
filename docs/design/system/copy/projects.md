@@ -184,3 +184,55 @@ The other five languages are written in ticket 1285.
 | This Motif is already first. | Этот мотив уже первый. |
 | This Motif is already last. | Этот мотив уже последний. |
 | Clear the search to reorder Motifs. | Очистите поиск, чтобы менять порядок мотивов. |
+
+## Projects library page copy (ticket 1312)
+
+Approved 2026-12-06 with the ProjectsLibrary card, not yet in the app. "Open Project file" becomes "Import file" everywhere; "Import" is no longer a word to avoid for bringing a file in. Sizes take a no-break space before the unit ("48.2 MB" / «48,2 МБ»). The other app languages are written in ticket 1312.
+
+| English | Russian |
+| --- | --- |
+| Import file | Импортировать файл |
+| Save library to a file | Сохранить библиотеку в файл |
+| Kept by this browser | Хранится в этом браузере |
+| Browser may clear it | Браузер может её стереть |
+| Safari clears data from sites you haven’t used in a while. Save library to a file to keep a copy. | Safari стирает данные сайтов, которыми вы давно не пользовались. Сохраните библиотеку в файл, чтобы осталась копия. |
+| Projects · Shelf · Recently deleted | Проекты · Полка · Недавно удалённые |
+| Last edited · Created · Name A–Z · Size | Последние изменения · Дата создания · Название А–Я · Размер |
+| All | Все |
+| Select · Done | Выбрать · Готово |
+| project · in editor · project · in another tab | проект · в редакторе · проект · в другой вкладке |
+| edited {time} ago | изменён {time} назад |
+| Created {date} · Last edited {date} · {pieces} · {frames} · by {maker} | Создан {date} · Изменён {date} · {pieces} · {frames} · {maker} |
+| Duplicate | Дублировать |
+| Linked file: {file} | Связанный файл: {file} |
+| {count} selected · {size} | Выбрано: {count} · {size} |
+| Save as file | Сохранить в файл |
+| Recently deleted | Недавно удалённые |
+| Deleted Projects and Motifs stay here for 7 days, then are deleted for good. | Удалённые проекты и мотивы хранятся здесь 7 дней, потом удаляются насовсем. |
+| Empty · Restore · Delete now | Очистить · Восстановить · Удалить сейчас |
+| deleted {time} ago · {days} days left | удалён {time} назад · осталось дней: {days} |
+| “{name}” moved to Recently deleted. · Undo | «{name}» перемещён в недавно удалённые. · Отменить |
+| This browser is short of room for your Projects. | В этом браузере мало места для ваших проектов. |
+| Empty Recently deleted · {size} | Очистить недавно удалённые · {size} |
+| Save to file & delete | Сохранить в файл и удалить |
+| Pick a Technique, a Bead and a size. | Выберите технику, бисер и размер. |
+| A Project, library or Motif file (.openbeads). | Файл проекта, библиотеки или мотива (.openbeads). |
+| A picture into a bead pattern, in up to {max} colors. | Картинка в схему для бисера, до {max} цветов. |
+| {count} beads · added {date} · {size} | Бисерин: {count} · добавлен {date} · {size} |
+| {count} beads changed in the last year | Бисерин изменено за год: {count} |
+| No beads changed yet. Each day you draw shows here. | Пока ничего не изменено. Здесь появится каждый день, когда вы рисуете. |
+| Show days · Hide days | Показать дни · Скрыть дни |
+| Last year | Последний год |
+| Counts the beads painted, filled, erased or pasted each day, in every Project. Kept in this browser and in library files. | Считает бисерины, нарисованные, залитые, стёртые или вставленные за день, во всех проектах. Хранится в этом браузере и в файлах библиотеки. |
+| {count} beads on {day} · {projects} | Бисерин: {count}, {day} · {projects} |
+| No beads on {day} | Ни одной бисерины, {day} |
+| Less · More | Меньше · Больше |
+| {count} beads that day | Бисерин за день: {count} |
+| Drop to import | Отпустите, чтобы импортировать |
+| Project, library or Motif file (.openbeads) | Файл проекта, библиотеки или мотива (.openbeads) |
+| Imported “{name}” to Projects. {count} Motifs added to the Shelf. · Open | «{name}» добавлен в проекты. Мотивов добавлено на полку: {count}. · Открыть |
+| Over 250,000 beads in a layer | Больше 250 000 бисерин в слое |
+| A layer has over 250,000 beads, so Fill and piece counts don’t work there. Select a part and use New Project from selection to move it out. | В слое больше 250 000 бисерин, поэтому заливка и подсчёт частей там не работают. Выделите часть и вынесите её кнопкой «Новый проект из выделения». |
+| New Project from selection | Новый проект из выделения |
+| Makes a new Project of these beads, up to 2,000,000. This one keeps them. | Делает из этих бисерин новый проект, до 2 000 000. В этом проекте они остаются. |
+| “{name}” is a new Project with {count} beads. · Open | «{name}» стал новым проектом, бисерин: {count}. · Открыть |

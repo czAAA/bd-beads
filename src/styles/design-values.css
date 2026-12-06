@@ -114,6 +114,14 @@
   --motif-tag-min-height: 4.5rem; /* Shelf card: a Motif tag's least height. */
   --motif-tag-picture: 3.5rem; /* Shelf card: a Motif tag's picture, square. */
   --motif-tag-move-height: 1.375rem; /* Shelf card: each of Move up, the drag handle and Move down. */
+  --library-rail-width: 260px; /* ProjectsLibrary card: the library page's left rail. */
+  --library-row-min-height: 84px; /* ProjectsLibrary card: a Project row's least height. */
+  --library-row-picture-width: 96px; /* ProjectsLibrary card: a Project row's picture well. */
+  --library-row-picture-height: 72px; /* ProjectsLibrary card: the well's height. */
+  --activity-bead-1: color-mix(in srgb, var(--accent-2) 35%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's quietest day. */
+  --activity-bead-2: color-mix(in srgb, var(--accent-2) 60%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's second step. */
+  --activity-bead-3: color-mix(in srgb, var(--accent-2) 82%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's third step. */
+  --activity-bead-4: var(--accent-2); /* ProjectsLibrary card: the Activity map's busiest days. */
   --panel-edge-fade: 1.5rem; /* MenuPanel card: the fade on each edge of a panel's body where more of it scrolls, 24px. */
   --panel-thumb-width: 3px; /* MenuPanel card: the scroll thumb in the panel's right padding, in line-strong. */
   --panel-thumb-min: 1.5rem; /* MenuPanel card: the scroll thumb is never shorter than 24px. */

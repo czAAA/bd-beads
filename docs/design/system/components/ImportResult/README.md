@@ -1,5 +1,7 @@
 # ImportResult
 
+**Approved 2026-12-06, not yet in the app (ticket 1312, ProjectsLibrary card):** "Open Project file" becomes **Import file** everywhere, and its result is one toast that says where things landed ("Imported “{name}” to Projects. {count} Motifs added to the Shelf.", with **Open** when one Project came in), whether the file was picked or dropped anywhere in the app. Errors are the same words, in a `danger` toast. What follows stays true until then.
+
 The result or error of Open Project file (ticket 0859: in is "Open Project file" everywhere).
 
 - Results and errors show under the control that caused them, on a line of their own that wraps, as DESIGN.md says: no shadow, no close; they go when the next action happens.

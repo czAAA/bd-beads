@@ -13,6 +13,14 @@
   --motif-tag-min-height: 4.5rem; /* Shelf card: a Motif tag's least height. */
   --motif-tag-picture: 3.5rem; /* Shelf card: a Motif tag's picture, square. */
   --motif-tag-move-height: 1.375rem; /* Shelf card: each of Move up, the drag handle and Move down. */
+  --library-rail-width: 260px; /* ProjectsLibrary card: the library page's left rail. */
+  --library-row-min-height: 84px; /* ProjectsLibrary card: a Project row's least height. */
+  --library-row-picture-width: 96px; /* ProjectsLibrary card: a Project row's picture well. */
+  --library-row-picture-height: 72px; /* ProjectsLibrary card: the well's height. */
+  --activity-bead-1: color-mix(in srgb, var(--accent-2) 35%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's quietest day. */
+  --activity-bead-2: color-mix(in srgb, var(--accent-2) 60%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's second step. */
+  --activity-bead-3: color-mix(in srgb, var(--accent-2) 82%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's third step. */
+  --activity-bead-4: var(--accent-2); /* ProjectsLibrary card: the Activity map's busiest days. */
   --slider-thumb-scale: 1.15; /* QualitySlider card: the thumb while it is dragged. */
   --print-letter-balance: 0.1791; /* PrintChartPage card: a bead whose luminance is above it gets an ink letter, else white (markOn). */
   --print-letter-squeeze: 72%; /* PrintChartPage card: horizontal scale of a two-letter Swatch letter (PDF Tz); a letter still wider than 90% of its cell is set in a smaller size. */
