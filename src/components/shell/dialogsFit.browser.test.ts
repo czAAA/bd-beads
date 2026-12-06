@@ -29,6 +29,9 @@ const WITH_PROJECT: [DialogId, unknown][] = [
   // Open's question for one Project, and for a file whose name the library had, with its longer message (ticket 0860).
   ['import-switch', { projects: [fox], takenNames: new Map() }],
   ['import-switch', { projects: [fox], takenNames: new Map([['fox', 'A sunflower bracelet for my grandmother']]) }],
+  // Import clashes (ticket 1308): one row, and two with Apply to all and a long name.
+  ['import-clash', { clashes: [clash('Fox', 'Fox', 1_700_000_000_000, 1_750_000_000_000)] }],
+  ['import-clash', { clashes: [clash('A sunflower bracelet for my grandmother', 'Sunflower', 1_750_000_000_000, 1_700_000_000_000), clash('Moth', 'Moth', 1_700_000_000_000, 1_750_000_000_000)] }],
   // Each layer's own message (ticket 0687): the Frame's, the longer, adds its Estimated size before and after.
   ['replace-bead', { layer: 'canvas', beadId: 'toho/round/11-0' }],
   ['replace-bead', { layer: FRAME_ID, beadId: 'toho/round/11-0' }],
@@ -37,6 +40,10 @@ const WITH_PROJECT: [DialogId, unknown][] = [
   // The Feedback sheet in each Report kind (ticket 0700), the color one with every prefill.
   ...(['general', 'translation', 'bead-color'] as const).map((kind): [DialogId, unknown] => ['feedback', feedbackAsked(kind)]),
 ]
+
+function clash(mine: string, theirs: string, heldAt: number, fileAt: number) {
+  return { incoming: fox, mine: { name: mine, updatedAt: heldAt, beads: 1200 }, theirs: { name: theirs, updatedAt: fileAt, beads: 31_771_024 } }
+}
 
 function feedbackAsked(kind: 'general' | 'translation' | 'bead-color') {
   const color = { brand: 'Miyuki', catalog: 'miyuki-delica', code: 'DB-2100', hex: '#3a6b8c', swatchLetter: 'AB' }

@@ -102,4 +102,13 @@ describe('useImportSwitchFlow', () => {
     expect(importSaveRefused.value).toBe(false)
     expect(deps.openProject).toHaveBeenCalledWith('older')
   })
+
+  it('asks to open a replaced Project, but not the open one itself (ticket 1308)', () => {
+    const { pendingImport, onImportProjects, deps } = setup()
+    onImportProjects([], [open])
+    expect(pendingImport.value).toBeUndefined()
+    onImportProjects([], [older])
+    expect(deps.addProjects).not.toHaveBeenCalled()
+    expect(pendingImport.value?.projects).toEqual([older])
+  })
 })

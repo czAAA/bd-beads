@@ -29,6 +29,21 @@ describe('useProjectManageFlow', () => {
     expect(canvasOf(deps.replaceProject.mock.calls[0]![0]).name).toBe('Owl')
   })
 
+  it('gives a name another Project holds the next free number, never a second one of the name (ticket 1308)', () => {
+    const { flow, deps } = setup([make('Moth'), make('Owl')])
+    expect(flow.onRenameProject('owl', deps.projects()[0]!.id)).toBe(true)
+    expect(canvasOf(deps.replaceProject.mock.calls[0]![0]).name).toBe('owl 2')
+  })
+
+  it('counts a sealed Project\'s name as held, and a Project\'s own name as free', () => {
+    const sealed = { id: 's', name: 'Fox' } as SealedProject
+    const { flow, deps } = setup([make('Moth')], [sealed])
+    flow.onRenameProject('Fox', deps.projects()[0]!.id)
+    expect(canvasOf(deps.replaceProject.mock.calls[0]![0]).name).toBe('Fox 2')
+    flow.onRenameProject('MOTH', deps.projects()[0]!.id)
+    expect(canvasOf(deps.replaceProject.mock.calls[1]![0]).name).toBe('MOTH')
+  })
+
   it('deletes every Project only after being asked, and leaves none open', () => {
     const { flow, deps, library } = setup([make('Moth'), make('Owl')])
     flow.onRequestDeleteAllProjects()
