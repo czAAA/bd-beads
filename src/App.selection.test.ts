@@ -85,7 +85,7 @@ describe('App select, copy and paste', () => {
     expect(beadsIn(loadProjects()[0]!)).toHaveLength(2)
     expect(new Set(loadProjects().map((project) => project.id)).size).toBe(2)
     expect(beadColor(wrapper, 0)).toBe(defaultColorOf('red').hex)
-    expect(wrapper.text()).toContain('бисерин: 2')
+    expect(wrapper.text()).toContain('бисеринок: 2')
   })
 
   it('Piece selects the rectangle round the tapped bead\'s Piece, inside a Selection too (ticket 414)', async () => {
