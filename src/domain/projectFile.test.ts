@@ -402,7 +402,7 @@ describe('whole-library roundtrip', () => {
   it('restores every saved Project from one exported file', () => {
     const library = [decoratedProject(), makeProject('Owl')]
 
-    expect(parseProjectsFile(serializeLibrary(library))).toEqual({ projects: library.map(withColorsInPalette), pictures: {}, shelf: [] })
+    expect(parseProjectsFile(serializeLibrary(library))).toEqual({ projects: library.map(withColorsInPalette), pictures: {}, shelf: [], motifFile: false })
   })
 
   it('exports to one predictable file name', () => {

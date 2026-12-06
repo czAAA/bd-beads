@@ -24,6 +24,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   paste: []
   remove: []
+  saveFile: []
+  makeProject: []
   rename: [name: string]
   /** Move up (-1) or down (1). */
   step: [by: -1 | 1]
@@ -82,7 +84,11 @@ function onArrow(event: KeyboardEvent) {
       <span class="motif-tag__line" data-testid="motif-weave">{{ weaveLine }}</span>
       <span class="motif-tag__foot">
         <span class="motif-tag__line" data-testid="motif-line">{{ line }}</span>
-        <IconButton class="motif-tag__delete" variant="plain" icon="delete" :label="`${t.projects.motifDelete}: ${motif.name}`" tooltip :data-testid="`remove-motif-${motif.id}`" @click="emit('remove')" />
+        <span class="motif-tag__actions">
+          <IconButton variant="plain" icon="plus" :label="`${t.projects.makeProject}: ${motif.name}`" tooltip :data-testid="`make-project-${motif.id}`" @click="emit('makeProject')" />
+          <IconButton variant="plain" icon="save" :label="`${t.projects.saveMotifFile}: ${motif.name}`" tooltip :data-testid="`save-motif-${motif.id}`" @click="emit('saveFile')" />
+          <IconButton class="motif-tag__delete" variant="plain" icon="delete" :label="`${t.projects.motifDelete}: ${motif.name}`" tooltip :data-testid="`remove-motif-${motif.id}`" @click="emit('remove')" />
+        </span>
       </span>
     </div>
   </PaperTag>
@@ -172,6 +178,11 @@ function onArrow(event: KeyboardEvent) {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
+}
+
+.motif-tag__actions {
+  display: flex;
+  flex: none;
 }
 
 .motif-tag__foot :deep(button.motif-tag__delete) {

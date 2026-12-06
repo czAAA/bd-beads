@@ -8,6 +8,7 @@ import { editHarness } from '../../testUtils/editHarness'
 import { memoryShelfStore } from '../../services/shelfStore'
 import { useSelectionGesture } from '../tools/useSelectionGesture'
 import type { Selection } from '../../domain/selection'
+import { MAX_MOTIF_BEADS, type Motif } from '../../domain/shelf'
 import { useShelfFlow } from './useShelfFlow'
 
 const RED = '#e63746'
@@ -18,6 +19,8 @@ function setup(technique: 'loom' | 'peyote' = 'loom') {
   const harness = editHarness(source)
   const gesture = useSelectionGesture(harness.currentProject, harness.edit, () => {})
   const showToast = vi.fn()
+  const addProject = vi.fn()
+  const saveMotifs = vi.fn((_motifs: readonly Motif[], _fileName: string) => Promise.resolve(true))
   const flow = useShelfFlow({
     store: memoryShelfStore(),
     currentProject: harness.currentProject,
@@ -25,6 +28,9 @@ function setup(technique: 'loom' | 'peyote' = 'loom') {
     arm: gesture.armRuled,
     showToast,
     messages: () => en,
+    locale: () => 'en',
+    addProject,
+    saveMotifs,
   })
   /** Another Project of `technique`, opened in the same editor. */
   const open = () => harness.replaceProject({ ...createProject({ technique, beadId: 'toho-cube-1.5mm' }), palette: [] })
@@ -32,7 +38,7 @@ function setup(technique: 'loom' | 'peyote' = 'loom') {
     gesture.beginPress(5, 5)
     gesture.endPress()
   }
-  return { harness, gesture, flow, showToast, open, stamp }
+  return { harness, gesture, flow, showToast, open, stamp, addProject, saveMotifs }
 }
 
 describe('useShelfFlow (spec 1284)', () => {
@@ -91,5 +97,67 @@ describe('useShelfFlow (spec 1284)', () => {
     await flow.importShelf(mine)
     expect(flow.pendingImport.value).toBeUndefined()
     expect(flow.shelf.value).toEqual(mine)
+  })
+
+  describe('a Motif file (ticket 1309)', () => {
+    const fromFile = (id: string, extra: Partial<Motif> = {}): Motif => ({ id, name: id, technique: 'loom', gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#3a7bd5' }], codes: {}, addedAt: 1, ...extra })
+
+    it('goes onto the Shelf, and one Motif offers Open as Project with its exact hex', async () => {
+      const { flow, showToast, addProject } = setup()
+      await flow.importMotifFile([fromFile('daisy')])
+      expect(flow.shelf.value.map((motif) => motif.name)).toEqual(['daisy'])
+      const [id, text, tone, action] = showToast.mock.calls.at(-1)!
+      expect([id, text, tone, action.label]).toEqual(['motif-file-imported', 'daisy is on the Shelf.', 'success', 'Open as Project'])
+      action.run()
+      expect(addProject).toHaveBeenCalledOnce()
+      expect(beadsOfLayer(addProject.mock.calls[0]![0], 'canvas')).toEqual({ 0: { 0: '#3a7bd5' } })
+    })
+
+    it('skips a Motif the Shelf holds and says so, counting several as one line with no Open as Project', async () => {
+      const { flow, showToast } = setup()
+      await flow.importMotifFile([fromFile('a')])
+      await flow.importMotifFile([fromFile('b'), fromFile('c', { cells: [{ row: 0, column: 3, color: '#3a7bd5' }] }), fromFile('d', { cells: [{ row: 0, column: 4, color: '#3a7bd5' }] })])
+      expect(flow.shelf.value.map((motif) => motif.name)).toEqual(['a', 'c', 'd'])
+      expect(showToast.mock.calls.at(-1)![1]).toBe('Added 2 Motifs to the Shelf. Already on the Shelf: b.')
+      expect(showToast.mock.calls.at(-1)![3]).toBeUndefined()
+    })
+
+    it('lists what a full section left out', async () => {
+      const { flow, showToast } = setup()
+      const ten = Array.from({ length: 10 }, (_each, column) => fromFile(`m${column}`, { cells: [{ row: 0, column, color: '#3a7bd5' }] }))
+      await flow.importMotifFile(ten)
+      await flow.importMotifFile([fromFile('extra', { cells: [{ row: 5, column: 5, color: '#3a7bd5' }] }), fromFile('more', { cells: [{ row: 6, column: 6, color: '#3a7bd5' }] })])
+      expect(flow.shelf.value).toHaveLength(10)
+      expect(showToast.mock.calls.at(-1)![1]).toBe('Didn’t fit: extra, more.')
+      expect(showToast.mock.calls.at(-1)![2]).toBe('warning')
+    })
+
+    it('keeps a Motif over the Shelf’s size off it, says why and still offers Open as Project', async () => {
+      const { flow, showToast } = setup()
+      const cells = Array.from({ length: MAX_MOTIF_BEADS + 1 }, (_each, column) => ({ row: 0, column, color: '#3a7bd5' }))
+      await flow.importMotifFile([fromFile('big', { cells })])
+      expect(flow.shelf.value).toEqual([])
+      expect(showToast.mock.calls.at(-1)![1]).toContain('big is too big for the Shelf')
+      expect(showToast.mock.calls.at(-1)![3].label).toBe('Open as Project')
+    })
+
+    it('saves a Selection, a Shelf Motif and the whole Shelf as files, without touching the Shelf for the first', async () => {
+      const { flow, saveMotifs } = setup()
+      await flow.saveSelection()
+      expect(saveMotifs.mock.calls[0]![0]).toHaveLength(1)
+      expect(saveMotifs.mock.calls[0]![1]).toBe('motif-1.openbeads')
+      expect(flow.shelf.value).toEqual([])
+      await flow.add()
+      await flow.saveMotif(flow.shelf.value[0]!.id)
+      expect(saveMotifs.mock.calls[1]![1]).toBe('motif-1.openbeads')
+      await flow.saveShelf()
+      expect(saveMotifs.mock.calls[2]).toEqual([flow.shelf.value, 'openbeads_shelf.openbeads'])
+    })
+
+    it('saves nothing for an empty Shelf', async () => {
+      const { flow, saveMotifs } = setup()
+      expect(await flow.saveShelf()).toBe(false)
+      expect(saveMotifs).not.toHaveBeenCalled()
+    })
   })
 })

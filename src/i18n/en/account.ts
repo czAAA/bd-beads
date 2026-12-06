@@ -59,10 +59,6 @@ export const account: AccountTranslations = {
     rateLimited: 'Too many reports at once. Try again in {seconds} s.',
     failed: 'The report could not be sent. Try again later, or copy it.',
     sent: 'Thanks, your report was sent',
-    discardTitle: 'Discard this report?',
-    discardMessage: 'What you wrote here will be lost.',
-    discardKeep: 'Keep writing',
-    discardConfirm: 'Discard',
   },
   beta: {
     chip: 'Beta',

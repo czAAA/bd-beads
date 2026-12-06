@@ -28,7 +28,7 @@ const props = defineProps<{
   removeLabel: string
   active?: boolean
 }>()
-const emit = defineEmits<{ select: []; remove: []; rename: [name: string] }>()
+const emit = defineEmits<{ select: []; remove: []; saveFile: []; rename: [name: string] }>()
 
 const { t } = useI18n()
 const rename = controlAction('rename-project')
@@ -66,7 +66,10 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.line].filt
         <AppTooltip :name="tip" :announce="false">
           <span class="project-tag__line" data-testid="project-line">{{ line }}</span>
         </AppTooltip>
-        <IconButton class="project-tag__delete" variant="plain" :icon="remove.icon" :label="removeLabel" tooltip :data-testid="`remove-project-${id}`" @click="emit('remove')" />
+        <span class="project-tag__actions">
+          <IconButton variant="plain" icon="save" :label="`${t.panels.project.saveFile}: ${name}`" tooltip :data-testid="`save-project-file-${id}`" @click="emit('saveFile')" />
+          <IconButton class="project-tag__delete" variant="plain" :icon="remove.icon" :label="removeLabel" tooltip :data-testid="`remove-project-${id}`" @click="emit('remove')" />
+        </span>
       </span>
     </div>
   </PaperTag>
@@ -146,6 +149,11 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.line].filt
 
 .project-tag__foot > :deep(.app-tooltip) {
   min-width: 0;
+}
+
+.project-tag__actions {
+  display: flex;
+  flex: none;
 }
 
 .project-tag__foot :deep(button.project-tag__delete) {

@@ -7,7 +7,7 @@ import { BEAD_CATALOG } from '../../domain/beads'
 import { createProject } from '../../domain/createProject'
 import type { Project } from '../../domain/project'
 import { paintAt } from '../../testUtils/layers'
-import { serializeLibrary, serializeProject } from '../../domain/projectFile'
+import { serializeLibrary, serializeMotifs, serializeProject } from '../../domain/projectFile'
 import { frameGrid } from '../../testUtils/frameGrid'
 import { projectNameOf, withLayer } from '../../domain/layerRecord'
 import { en } from '../../i18n/en'
@@ -62,7 +62,7 @@ describe('ProjectImport import', () => {
 
     await pickFile(wrapper, serializeProject(project))
 
-    expect(wrapper.emitted('import')).toEqual([[[project], new Map(), []]])
+    expect(wrapper.emitted('import')).toEqual([[[project], new Map(), [], false]])
     expect(wrapper.find('[data-testid="import-result"]').text()).toContain('1')
   })
 
@@ -81,7 +81,17 @@ describe('ProjectImport import', () => {
 
     await pickFile(wrapper, serializeLibrary(library))
 
-    expect(wrapper.emitted('import')).toEqual([[library, new Map(), []]])
+    expect(wrapper.emitted('import')).toEqual([[library, new Map(), [], false]])
+  })
+
+  it('hands back a Motif file’s Motifs with no Project and no count of Projects (ticket 1309)', async () => {
+    const motif = { id: 'a', name: 'Daisy', technique: 'loom' as const, gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#3a7bd5' }], codes: {}, addedAt: 1 }
+    const wrapper = mount(ProjectImport, { props: { projects: [] } })
+
+    await pickFile(wrapper, serializeMotifs([motif]))
+
+    expect(wrapper.emitted('import')).toEqual([[[], new Map(), [motif], true]])
+    expect(wrapper.find('[data-testid="import-result"]').exists()).toBe(false)
   })
 
   it('brings in a Project that clashes with a local one under a new identity, keeping both', async () => {

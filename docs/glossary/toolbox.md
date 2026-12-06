@@ -27,7 +27,7 @@ The one modal (same shell as the confirm dialogs) through which a person sends a
 _Avoid_: bug report, support form, contact form, feedback dialog
 
 **Beta chip**:
-A small **Beta** label after the name of a feature that works but is still being tested, wherever it is named as an entry point or heading (ticket 1198): the Convert image row, button and drop zone title, Convert to beads, a Custom frame Starter's card and line, and PNG and PDF while the Project has a Custom frame. Hover or keyboard focus opens a popover saying it is ready to use but still being tested, with **Send feedback**, which opens the Feedback sheet (`general` Report kind) started with the feature's name and "(beta)". A click on the chip is the click of the button or row it sits in (ticket 1306). The features in beta are one registry (`BETA_FEATURES`): emptying it removes every chip. Never in prose, a toast, a tour or What's new; never says "free".
+A small **Beta** label after the name of a feature that works but is still being tested, wherever it is named as an entry point or heading (ticket 1198): the Convert image row, button and drop zone title, Convert to beads, a Custom frame Starter's card and line, and PNG and PDF while the Project has a Custom frame. Hover, keyboard focus or a tap opens a popover saying it is ready to use but still being tested, with **Send feedback**, which opens the Feedback sheet (`general` Report kind) started with the feature's name and "(beta)". The features in beta are one registry (`BETA_FEATURES`): emptying it removes every chip. Never in prose, a toast, a tour or What's new; never says "free".
 _Avoid_: badge, tag, label
 
 **Report kind**:

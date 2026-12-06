@@ -44,10 +44,14 @@ const emit = defineEmits<{
   select: [id: string]
   remove: [id: string]
   /** The Projects a file held, ready to be saved. */
-  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: readonly Motif[]]
+  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: readonly Motif[], motifFile: boolean]
   rename: [id: string, name: string]
   pasteMotif: [id: string]
   removeMotif: [id: string]
+  saveMotifFile: [id: string]
+  makeProject: [id: string]
+  saveProjectFile: [id: string]
+  saveShelf: []
   renameMotif: [id: string, name: string]
   moveMotif: [id: string, to: number]
   /** The Shelf `atShelf` asked for is in sight: asked once. */
@@ -157,7 +161,7 @@ watch(
 <template>
   <div class="projects-library" data-testid="project-list">
     <div class="projects-library__import" data-testid="menu-import">
-      <ProjectImport :projects="[...projects, ...sealed]" testid-prefix="menu-" value=".openbeads" @import="(imported, pictures, motifs) => emit('import', imported, pictures, motifs)" />
+      <ProjectImport :projects="[...projects, ...sealed]" testid-prefix="menu-" value=".openbeads" @import="(imported, pictures, motifs, motifFile) => emit('import', imported, pictures, motifs, motifFile)" />
     </div>
     <PanelItem
       icon="export"
@@ -205,6 +209,7 @@ watch(
               :remove-label="`${t.projects.removeButton}: ${entry.name}`"
               @select="emit('select', entry.id)"
               @remove="emit('remove', entry.id)"
+              @save-file="emit('saveProjectFile', entry.id)"
             />
             <ProjectTag
               v-else
@@ -218,18 +223,22 @@ watch(
               :active="entry.id === activeProjectId"
               @select="emit('select', entry.id)"
               @remove="emit('remove', entry.id)"
+              @save-file="emit('saveProjectFile', entry.id)"
               @rename="emit('rename', entry.id, $event)"
             />
           </li>
         </ul>
       </PanelSection>
       <PanelSection v-if="!searching || foundMotifs!.length > 0" ref="shelfSection" :id="SHELF_SECTION_ID" :label="t.projects.shelfSection" :summary="String(shelf.length)" :held-open="searching" data-testid="library-shelf">
+        <PanelItem icon="save" :disabled="shelf.length === 0" :name="t.projects.saveShelf" :disabled-body="t.projects.noMotifsTitle" stays data-testid="save-shelf" @select="emit('saveShelf')">{{ t.projects.saveShelf }}</PanelItem>
         <ShelfList
           :motifs="shelf"
           :found="foundMotifs"
           :open-weave="openWeave"
           @paste="emit('pasteMotif', $event)"
           @remove="emit('removeMotif', $event)"
+          @save-file="emit('saveMotifFile', $event)"
+          @make-project="emit('makeProject', $event)"
           @rename="(id, name) => emit('renameMotif', id, name)"
           @move="(id, to) => emit('moveMotif', id, to)"
         />

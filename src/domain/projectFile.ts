@@ -14,6 +14,8 @@ import { readShelf, type Motif, type Shelf } from './shelf'
 // `projectFileCodec`'s.
 const PROJECT_FILE_KIND = 'openbeads/project'
 const LIBRARY_FILE_KIND = 'openbeads/library'
+/** A Motif file (ticket 1309, ADR 0106): an array of Motifs, no Project; older builds refuse the kind. */
+const MOTIF_FILE_KIND = 'openbeads/motif'
 /** Version 3 is the first gzipped one (ADR 0009); 4 (0066) Frame's beads, 5 (0525) Palette, 6 (0528) removed defaults, 7
  * (534) Bead's copy, 8 (0538) codes, 9 (0592) Custom frame, 10 (0638) Folded, 11 (0636) settings maps, 12 (0664) layers, 13
  * (0691) Drop id, 14 (0790) pictures, 15 (1185) Frame's place, 16 (1225) Palette sections, 17 (1220) the Last edited Frame, 18 (1237) Frame's centre and quarter turn on the Table, 19 (1292) one Row progress count; older builds refuse. */
@@ -22,13 +24,15 @@ const FILE_VERSION = 19
 const PICTURED_VERSION = 14
 
 interface ProjectFile {
-  kind: typeof PROJECT_FILE_KIND | typeof LIBRARY_FILE_KIND
+  kind: typeof PROJECT_FILE_KIND | typeof LIBRARY_FILE_KIND | typeof MOTIF_FILE_KIND
   version: number
   projects: (EncodedProject | EncodedFlatProject)[]
   /** Each reference image's picture (ADR 0089), base64, by the id of the Project whose settings it goes with. */
   pictures?: Record<string, string>
   /** The Shelf's Motifs (spec 1284), in a library file alone; older builds ignore it. */
   shelf?: unknown
+  /** A Motif file's Motifs (ticket 1309). */
+  motifs?: unknown
 }
 
 /** Reference image pictures by Project id, each its stored bytes in base64 (ADR 0089). */
@@ -59,6 +63,8 @@ export interface ProjectFileContents {
   pictures: FilePictures
   /** The Motifs of a library file's Shelf; none for a file without one, as every single-Project file. */
   shelf: Motif[]
+  /** Whether the file is a Motif file (ticket 1309): its Motifs are for the Shelf or a Project, not a library's Shelf. */
+  motifFile: boolean
 }
 
 /** A file's JSON from Projects and Projects already in their stored form (the library's version 9 encodes a Project as
@@ -87,6 +93,11 @@ export function serializeLibrary(projects: Project[], stored: readonly string[] 
  * didn't open, or a sealed one (ticket 0716). */
 export function serializeStoredProject(stored: string, pictures: FilePictures = {}): string {
   return serialize(PROJECT_FILE_KIND, [], [stored], pictures)
+}
+
+/** Motifs alone in a file (ticket 1309): a selected area, a Frame, a Shelf Motif or the whole Shelf. */
+export function serializeMotifs(motifs: Shelf): string {
+  return `{"kind":${JSON.stringify(MOTIF_FILE_KIND)},"version":${FILE_VERSION},"motifs":${JSON.stringify(motifs)}}`
 }
 
 /** The pictures a file holds that are strings, by Project id; anything else is dropped. */
@@ -150,6 +161,16 @@ export function libraryFileName(): string {
   return 'openbeads_lib.openbeads'
 }
 
+/** A Motif file's name, e.g. `daisy.openbeads` (ticket 1309). */
+export function motifFileName(name: string): string {
+  return `${fileStem([name])}.openbeads`
+}
+
+/** The whole Shelf's file name (ticket 1309). */
+export function shelfFileName(): string {
+  return 'openbeads_shelf.openbeads'
+}
+
 /** What a picked file that didn't open as a Project file turned out to be (ticket 0859). */
 export type UnopenedFile = 'picture' | 'damaged' | 'not-project'
 
@@ -205,7 +226,7 @@ export function parseProjectsFile(text: string): ProjectFileContents {
   if (
     typeof file !== 'object' ||
     file === null ||
-    (file.kind !== PROJECT_FILE_KIND && file.kind !== LIBRARY_FILE_KIND)
+    (file.kind !== PROJECT_FILE_KIND && file.kind !== LIBRARY_FILE_KIND && file.kind !== MOTIF_FILE_KIND)
   ) {
     throw new Error('Not an openbeads file')
   }
@@ -213,6 +234,12 @@ export function parseProjectsFile(text: string): ProjectFileContents {
   const read = typeof file.version === 'number' ? READERS[file.version] : undefined
   if (!read) {
     throw new Error(`Unsupported openbeads file version: ${String(file.version)}`)
+  }
+
+  if (file.kind === MOTIF_FILE_KIND) {
+    const motifs = readShelf(file.motifs, true)
+    if (motifs.length === 0) throw new Error('This openbeads file does not contain readable Motifs')
+    return { projects: [], pictures: {}, shelf: motifs, motifFile: true }
   }
 
   // A Project in a Technique this build doesn't know is skipped; a file of nothing else is one it can't read (ticket 0644).
@@ -225,6 +252,7 @@ export function parseProjectsFile(text: string): ProjectFileContents {
     projects: read(known).map(normalizeProject),
     pictures: typeof file.version === 'number' && file.version >= PICTURED_VERSION ? readPictures(file.pictures) : {},
     shelf: file.kind === LIBRARY_FILE_KIND ? readShelf(file.shelf) : [],
+    motifFile: false,
   }
 }
 

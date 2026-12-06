@@ -59,10 +59,6 @@ export const account: AccountTranslations = {
     rateLimited: '报告太多。{seconds} 秒后再试。',
     failed: '报告未能发送。稍后再试，或复制下来。',
     sent: '谢谢，报告已发送',
-    discardTitle: '放弃这份报告？',
-    discardMessage: '你在这里写的内容将会丢失。',
-    discardKeep: '继续编写',
-    discardConfirm: '放弃',
   },
   beta: {
     chip: '测试版',

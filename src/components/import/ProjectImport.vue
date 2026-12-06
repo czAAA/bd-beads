@@ -33,7 +33,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   /** The Projects a file turned out to hold, ready to be saved locally, already given fresh ids where they collided,
    * and their reference images' pictures by those ids (ticket 0790). */
-  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: Motif[]]
+  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: Motif[], motifFile: boolean]
 }>()
 
 const fileInputId = useId()
@@ -60,11 +60,11 @@ async function onImportFile(event: Event): Promise<void> {
   importedCount.value = null
   failure.value = undefined
 
-  let read: { added: Project[]; pictures: ReadonlyMap<string, Blob>; shelf: Motif[] }
+  let read: { added: Project[]; pictures: ReadonlyMap<string, Blob>; shelf: Motif[]; motifFile: boolean }
   try {
     const contents = await readImportedFile(file)
     const added = importProjects(contents.projects, props.projects, fillBlanks(t.value.form.unnamedProject, { number: 1 }))
-    read = { added, pictures: importedPictures(contents.projects, added, contents.pictures), shelf: contents.shelf }
+    read = { added, pictures: importedPictures(contents.projects, added, contents.pictures), shelf: contents.shelf, motifFile: contents.motifFile }
   } catch {
     // Only a file that didn't read is blamed: what the app does with the Projects is no fault of the file.
     failure.value = whyNotOpened(file)
@@ -73,8 +73,8 @@ async function onImportFile(event: Event): Promise<void> {
     // Clear the input so re-picking the same file still counts as a change.
     input.value = ''
   }
-  importedCount.value = read.added.length
-  emit('import', read.added, read.pictures, read.shelf)
+  importedCount.value = read.motifFile ? null : read.added.length
+  emit('import', read.added, read.pictures, read.shelf, read.motifFile)
 }
 
 </script>

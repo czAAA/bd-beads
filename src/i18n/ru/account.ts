@@ -59,10 +59,6 @@ export const account: AccountTranslations = {
     rateLimited: 'Слишком много отчётов сразу. Попробуйте через {seconds} с.',
     failed: 'Отчёт не отправился. Попробуйте позже или скопируйте его.',
     sent: 'Спасибо, отчёт отправлен',
-    discardTitle: 'Отменить этот отчёт?',
-    discardMessage: 'Написанное здесь будет потеряно.',
-    discardKeep: 'Продолжить писать',
-    discardConfirm: 'Отменить отчёт',
   },
   beta: {
     chip: 'Бета',

@@ -22,6 +22,8 @@ export const frame: FrameTranslations = {
     exportChart: 'Gráfico para imprimir',
     exportProjectFile: 'Archivo',
     exportProjectFileBody: 'Todo el proyecto en un archivo .openbeads: sus cuentas, colores, marco, imagen de referencia y ajustes, para volver a abrirlo aquí o en otro dispositivo.',
+    exportMotifFileBody: 'Solo estas cuentas en un archivo .openbeads pequeño: sus colores, técnica y cuenta, para ponerlo en otro estante o abrirlo como proyecto.',
+    exportMotifFileEmpty: 'No hay cuentas dibujadas que guardar.',
     exportQuality: 'Calidad de exportación',
     qualityLow: 'Baja',
     qualityMedium: 'Media',

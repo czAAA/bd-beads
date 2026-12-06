@@ -8,8 +8,8 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from './AppButton.vue'
 
 // The Beta chip (BetaChip card, ticket 1198): a small accent-2 label after the name of a feature that works but is still
-// being tested. Hover or keyboard focus opens a popover that says so and offers Send feedback; Escape closes it.
-// Inside a button or row, a click on the chip is that host's click (ticket 1306); only Send feedback is the chip's own.
+// being tested. Hover, keyboard focus or a tap opens a popover that says so and offers Send feedback; Escape closes it.
+// It may sit inside a button or row, so it is a span with role button that keeps its clicks and keys to itself.
 const props = defineProps<{
   feature: BetaFeature
   /** What Send feedback starts the message with, before "(beta)": the feature's name as the person sees it. */
@@ -21,7 +21,7 @@ const sendFeedback = useBetaFeedback()
 const id = useId()
 const shown = computed(() => isBeta(props.feature))
 const open = ref(false)
-/** Opened by Enter or Space: a second one closes it. */
+/** Opened by a tap or Enter: a second one closes it, but the click that follows the hover or focus that opened it does not. */
 const pinned = ref(false)
 const wrapEl = ref<HTMLElement>()
 const chipEl = ref<HTMLElement>()
@@ -97,6 +97,13 @@ function onFocusOut(event: FocusEvent) {
   if (!wrapEl.value?.contains(event.relatedTarget as Node | null)) hide()
 }
 
+/** A tap opens it (a touch screen has no hover), a second closes it; the row or button around never hears it. */
+function onClick(event: MouseEvent) {
+  event.stopPropagation()
+  event.preventDefault()
+  toggle()
+}
+
 function toggle() {
   if (open.value && pinned.value) hide()
   else {
@@ -130,6 +137,7 @@ useOverlayLayer({ isOpen: () => open.value, root: () => wrapEl.value, close: hid
     @pointerleave="hideSoon"
     @focusin="onFocusIn"
     @focusout="onFocusOut"
+    @click.stop
     @keydown.stop
   >
     <span
@@ -140,6 +148,7 @@ useOverlayLayer({ isOpen: () => open.value, root: () => wrapEl.value, close: hid
       :aria-describedby="open ? id : undefined"
       :aria-expanded="open"
       data-testid="beta-chip"
+      @click="onClick"
       @keydown="onKeydown"
     >{{ t.beta.chip }}</span>
     <span
@@ -151,7 +160,6 @@ useOverlayLayer({ isOpen: () => open.value, root: () => wrapEl.value, close: hid
       role="group"
       :style="{ left: `${position.left / zoom}px`, top: `${position.top / zoom}px` }"
       data-testid="beta-popover"
-      @click.stop
     >
       <span class="beta-chip__text">{{ t.beta.popover }}</span>
       <AppButton v-if="sendFeedback" size="sm" data-testid="beta-send-feedback" @click="onSend">{{ t.beta.send }}</AppButton>
