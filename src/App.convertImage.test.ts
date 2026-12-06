@@ -253,23 +253,30 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     wrapper.unmount()
   })
 
-  it('asks before a Menu action that leaves: a Projects library pick waits for the answer, then opens the pick', async () => {
+  it('asks before a Menu action that leaves: the Projects library page waits for the answer, then opens', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    const first = loadProjects()[0]!
     await openFromNewProject(wrapper)
     await chooseImage(wrapper)
     await openPanel(wrapper, 'strip-menu')
     await wrapper.get('[data-testid="menu-saved-projects"]').trigger('click')
     await flushPromises()
-    await wrapper.get(`[data-testid="select-project-${first.id}"]`).trigger('click')
-    await flushPromises()
 
-    // The pick is not made while the question stands; Back to converter drops it.
+    // The library is not shown while the question stands; Back to converter drops it.
     expect(leaveModal(wrapper).exists()).toBe(true)
     expect(page(wrapper).exists()).toBe(true)
+    expect(wrapper.find('[data-testid="library-page"]').exists()).toBe(false)
     await leaveModal(wrapper).get('[data-testid="confirm-modal-cancel"]').trigger('click')
     await flushPromises()
     expect(page(wrapper).exists()).toBe(true)
+    expect(wrapper.find('[data-testid="library-page"]').exists()).toBe(false)
+
+    await openPanel(wrapper, 'strip-menu')
+    await wrapper.get('[data-testid="menu-saved-projects"]').trigger('click')
+    await flushPromises()
+    await leaveModal(wrapper).get('[data-testid="confirm-modal-confirm"]').trigger('click')
+    await flushPromises()
+    expect(page(wrapper).exists()).toBe(false)
+    expect(wrapper.find('[data-testid="library-page"]').exists()).toBe(true)
     wrapper.unmount()
   })
 

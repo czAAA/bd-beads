@@ -91,7 +91,7 @@ import { useBeadsSinceFile } from '../project/useBeadsSinceFile'
 import { useSaveReminder } from '../project/useSaveReminder'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
-import { useAppPage } from './useAppPage'
+import { useAppPage, type LibraryView } from './useAppPage'
 import { useDialogs } from './useDialogs'
 import { useFeedbackFlow } from './useFeedbackFlow'
 import { useAccountFlow } from './useAccountFlow'
@@ -941,11 +941,16 @@ function wireAppShell(services: Services, options: ShellOptions) {
     importMotifFile: shelfFlow.importMotifFile,
     openProject: (id) => {
       activeProjectId.value = id
+      showEditor()
     },
     showToast,
     messages,
     locale: () => locale.value,
   })
+
+  /** A file dropped or picked outside the editor: a page with something to lose is asked first; the library page, which
+   * has none and is where files are brought in, stays (ticket 1314). */
+  const importFileHere = (file: File) => (appPage.page.value === 'library' ? importFile.onFile(file) : afterLeaving(importFile.onFile)(file))
 
   /** Rotate: the Selection a quarter turn, with a Message saying when it covered beads (ticket 416, ADR 0052). */
   const rotateFlow = useRotateSelectionFlow({
@@ -1010,6 +1015,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     addProjects,
     openProject: (id) => {
       activeProjectId.value = id
+      showEditor()
     },
     saveNow,
     dialogs,
@@ -1117,11 +1123,40 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** The Shelf button (ticket 1293): the Projects library, its Shelf unfolded and in sight. */
   const atShelf = ref(false)
+
+  /** What the Projects library page lists (ticket 1314). */
+  const libraryView = ref<LibraryView>('projects')
+  /** Menu's Projects library row, the strip's Shelf button and the Radial toolbox's open the library as an App page, on
+   * the list asked for (ticket 1314); a page showing is asked to let go first (ADR 0085). The editor has no guard, so it
+   * opens at once. The demo keeps the Menu's subpanel, as the Homepage does. */
+  function onOpenLibrary(view: LibraryView = 'projects') {
+    if (demo) {
+      if (view === 'shelf') {
+        const closed = services.devicePreferences.get('panelSectionsClosed')
+        closed.value = closed.value.filter((id) => id !== SHELF_SECTION_ID)
+      }
+      overlays.openMenuOnSavedProjects()
+      atShelf.value = view === 'shelf'
+      return
+    }
+    openPanel.value = null
+    const show = () => {
+      libraryView.value = view
+      appPage.open('library')
+    }
+    if (appPage.page.value === 'editor' || appPage.page.value === 'library') show()
+    else void appPage.leave().then((left) => left && show())
+  }
   function onOpenShelf() {
-    const closed = services.devicePreferences.get('panelSectionsClosed')
-    closed.value = closed.value.filter((id) => id !== SHELF_SECTION_ID)
-    overlays.openMenuOnSavedProjects()
-    atShelf.value = true
+    onOpenLibrary('shelf')
+  }
+  /** A Project showing in the editor (a pick, an import's Open, Make Project): the library page, if it was up, goes. */
+  function showEditor() {
+    if (appPage.page.value === 'library') appPage.open('editor')
+  }
+  /** New Project from the library page: the page goes, then the Menu's own form opens. */
+  async function onNewProjectFromLibrary() {
+    if (await appPage.leave()) overlays.openMenuOnForm()
   }
 
   // The Export panel of the Selection bar (ticket 1210) goes when its Selection is dropped or the tool changes, and stays
@@ -1142,7 +1177,11 @@ function wireAppShell(services: Services, options: ShellOptions) {
   // The Homepage Menu's New Project and Convert image (ticket 1113): the editor opens on the form, or on the page.
   if (openingAddress.newProject) overlays.openMenuOnForm()
   else if (openingAddress.convertImage) convertImage.open()
-  else if (!activeProject.value && (projects.value.length > 0 || sealed.value.length > 0)) overlays.openMenuOnSavedProjects()
+  else if (!activeProject.value && (projects.value.length > 0 || sealed.value.length > 0)) {
+    // Its own address opens the library page; a load that opened no Project lands on Menu, where its row is (ticket 1314).
+    if (openingAddress.savedProjects) onOpenLibrary()
+    else overlays.openMenuOnAccount()
+  }
 
   /** Signing in from the Menu (ticket 0078): who is signed in, the Sign in Subpanel, back from Google, Sign out. After
    * the lines above, so a return from Google decides what the Menu opens on. */
@@ -1180,7 +1219,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     usePageZoomLock()
     useViewportGuard()
     // The browser's Back is the converter's Close, and a reload or closing the tab asks while it holds a setup (0861).
-    useBackClosesPage({ page: appPage.page, close: convertImage.onClose })
+    useBackClosesPage({ page: appPage.page, close: () => (appPage.page.value === 'library' ? appPage.leave() : convertImage.onClose()) })
     const unloadGuard = useUnloadGuard()
     unloadGuard.askWhile(() => appPage.guarded.value)
     // While the last save failed the latest change is only on screen, so a reload or closing the tab asks too (0858).
@@ -1297,7 +1336,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       /** A picture dropped or pasted on the app opens Convert image with it set (spec 0645). */
       onPictureForConvert: convertImage.onPicture,
       /** A file dropped anywhere on the app goes to Import file's one handler (ticket 1313), after the page's leave guard. */
-      onImportFile: afterLeaving(importFile.onFile),
+      onImportFile: importFileHere,
       dialogOpen: dialogs.open,
       page: appPage.page,
     },
@@ -1327,9 +1366,33 @@ function wireAppShell(services: Services, options: ShellOptions) {
       openMenuOnForm: overlays.openMenuOnForm,
       /** The empty Canvas's message after a delete (ticket 0840): the deleted Project's name, and its Projects library link. */
       deletedProjectName: deleteProject.deletedName,
-      openMenuOnSavedProjects: overlays.openMenuOnSavedProjects,
+      onOpenLibrary,
       onImportProjects,
       onImportFile: importFile.onFile,
+      /** The Projects library page (ticket 1314): what it lists, and the actions its rows and rail ask for. */
+      libraryView,
+      onSetLibraryView: (view: LibraryView) => (libraryView.value = view),
+      onCloseLibrary: () => void appPage.leave(),
+      sealed,
+      shelf: shelfFlow.shelf,
+      onSelectProjectFromLibrary: (id: string) => savedProjectConfirms.onRequestSwitch(id, showEditor),
+      onRequestRemove: deleteProject.onRequestDelete,
+      onRenameLibraryProject: (id: string, name: string) => manageProject.onRenameProject(name, id),
+      onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
+      onNewProjectFromLibrary,
+      onConvertImageFromLibrary: () => void afterLeaving(convertImage.open)(),
+      onExportLibraryFile: exportFlow.onExportLibraryFile,
+      onRequestDeleteAllProjects: manageProject.onRequestDeleteAllProjects,
+      onPasteMotif: afterLeaving(onPasteMotif),
+      onRemoveMotif: (id: string) => void shelfFlow.remove(id),
+      onSaveMotifFile: (id: string) => void shelfFlow.saveMotif(id),
+      onSaveShelfFile: () => void shelfFlow.saveShelf(),
+      onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
+      onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
+      onMakeProjectFromLibrary: (id: string) => {
+        shelfFlow.makeProject(id)
+        showEditor()
+      },
       toasts,
       dismissToast,
       /** The save ring (ticket 0796): shown, its label, the count and last file it tells, and Save. */
@@ -1560,6 +1623,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       shelf: shelfFlow.shelf,
       onPasteMotif: afterLeaving(onPasteMotif),
       atShelf,
+      onOpenLibrary,
       onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
       onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
       onRemoveMotif: (id: string) => void shelfFlow.remove(id),
@@ -1569,7 +1633,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onSaveShelfFile: () => void shelfFlow.saveShelf(),
       onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
       onMakeProject: (id: string) => shelfFlow.makeProject(id),
-      onImportFile: afterLeaving(importFile.onFile),
+      onImportFile: importFileHere,
       onExportLibraryFile: exportFlow.onExportLibraryFile,
       onRequestDeleteAllProjects: manageProject.onRequestDeleteAllProjects,
       // New Project
@@ -1639,7 +1703,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onWorkHere: workHere,
       onOpenAnotherProject: () => {
         openElsewhereAsked.value = false
-        overlays.openMenuOnSavedProjects()
+        onOpenLibrary()
       },
       activeProject,
       saveFailed,

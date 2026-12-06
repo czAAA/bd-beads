@@ -2,7 +2,8 @@
 import { frameIdIn } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { createProject } from './createProject'
-import { takeInOutside, mostRecentlyUpdated, summarizeProject } from './projectLibrary'
+import { libraryRows, takeInOutside, mostRecentlyUpdated, summarizeProject } from './projectLibrary'
+import type { SealedProject } from './sealedProject'
 import type { Project } from './project'
 import { BEAD_CATALOG } from './beads'
 import { turnedClockwise } from '../testUtils/rotated'
@@ -122,5 +123,15 @@ describe('takeInOutside (tickets 0834, 1019)', () => {
     const alpha = entry('alpha')
 
     expect(takeInOutside([alpha], known(alpha), outside()).library).toEqual([alpha])
+  })
+})
+
+describe('libraryRows (ticket 1314)', () => {
+  const stamp = (id: string, savedAt: number) => ({ id, savedAt, updatedAt: savedAt })
+
+  it('puts each sealed Project among the others by last save', () => {
+    const decoded = [stamp('new', 30), stamp('old', 10)] as unknown as Project[]
+    const sealed = [stamp('mid', 20), stamp('oldest', 5)] as unknown as SealedProject[]
+    expect(libraryRows(decoded, sealed).map((row) => row.id)).toEqual(['new', 'mid', 'old', 'oldest'])
   })
 })

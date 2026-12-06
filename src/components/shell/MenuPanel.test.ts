@@ -33,12 +33,12 @@ describe('MenuPanel (ticket 443)', () => {
     expect(groups.map((group) => group.get('h3').text())).toEqual([en.account.section, en.panels.menu.projects, en.panels.menu.preferences, en.panels.menu.help, en.panels.menu.about])
   })
 
-  it('lists New Project and the Projects library with its count, New Project and the library opening a subpanel', () => {
+  it('lists New Project and the Projects library with its count, New Project opening a subpanel and the library a page', () => {
     const wrapper = mountIn()
     const projects = wrapper.findAll('[data-testid="menu-panel"] section')[1]!
     const rows = projects.findAll('.panel-item').map((row) => row.text())
     expect(rows).toEqual([en.projects.newProjectButton, `${en.projects.heading}1`])
-    expect(projects.findAll('.panel-item__mark--sub')).toHaveLength(2)
+    expect(projects.findAll('.panel-item__mark--sub')).toHaveLength(1)
     // Its own library icon (ticket 188), not the Save Project icon it used to reuse.
     expect(wrapper.get('[data-testid="menu-saved-projects"] svg').attributes('data-icon')).toBe('library')
   })
@@ -100,8 +100,8 @@ describe('MenuPanel (ticket 443)', () => {
     await wrapper.get('[data-testid="menu-saved-projects"]').trigger('click')
     await choosePanelOption(wrapper, 'menu-tools-position', 'left')
     expect(['new-project', 'saved-projects'].map((name) => panel.emitted(name)?.length)).toEqual([1, 1])
-    // New Project and the Projects library each open a subpanel.
-    expect(openSub).toHaveBeenCalledTimes(2)
+    // New Project opens a subpanel; the Projects library is an App page, which asks for none (ticket 1314).
+    expect(openSub).toHaveBeenCalledTimes(1)
     expect(panel.emitted('update:toolsPosition')).toEqual([['left']])
   })
 

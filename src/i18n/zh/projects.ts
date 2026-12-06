@@ -9,6 +9,9 @@ export const projects: ProjectsTranslations = {
     unknownBeadLabel: '未知珠子',
     emptyTitle: '还没有项目',
     emptyBody: '你创建的项目保存在此浏览器中。导入文件即可带入项目。',
+    emptyCardNewProject: '选择技法、珠子和尺寸。',
+    emptyCardImport: '项目、项目库或纹样文件（.openbeads）。',
+    emptyCardConvert: '将图片转成珠子图案，最多 {max} 种颜色。',
     shelfSearch: '搜索项目和纹样',
     projectsSection: '项目',
     shelfSection: '收藏架',
@@ -142,7 +145,7 @@ export const projects: ProjectsTranslations = {
     noFileWhy: '浏览器可能清除作品，文件会一直保留',
   },
   transfer: {
-    exportLibraryButton: '将所有项目保存到项目文件',
+    exportLibraryButton: '将项目库保存为文件',
     importLabel: '导入文件',
     importedLabel: '已添加的项目：{count}。',
     importedOne: '已将“{name}”导入项目。',

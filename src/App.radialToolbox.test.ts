@@ -93,19 +93,18 @@ describe('the Radial toolbox', () => {
     wrapper.unmount()
   })
 
-  it('the ring and the Canvas strip open the Projects library at the Shelf, its section unfolded (ticket 1293)', async () => {
-    localStorage.setItem('openbeads:panel-sections-closed', JSON.stringify(['library:shelf']))
+  it('the ring and the Canvas strip open the Projects library page on the Shelf (tickets 1293, 1314)', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     await rightClickBead(wrapper, 40)
     await ring(wrapper).get('[data-testid="radial-shelf"]').trigger('click')
     await flushPromises()
     expect(ring(wrapper).isVisible()).toBe(false)
+    expect(wrapper.find('[data-testid="library-page"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="shelf-empty"]').exists()).toBe(true)
-    // Folded and closed again, so the strip's own press has both to do.
-    await wrapper.get('[data-testid="library-shelf"] button').trigger('click')
-    await wrapper.get('[data-testid="strip-menu"]').trigger('click')
+    // Closed again, so the strip's own press has the page to open.
+    await wrapper.get('[data-testid="convert-close"]').trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-testid="shelf-empty"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="library-page"]').exists()).toBe(false)
     await wrapper.get('[data-testid="strip-shelf"]').trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="shelf-empty"]').exists()).toBe(true)

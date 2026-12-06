@@ -1,7 +1,11 @@
 import { computed, ref, shallowRef } from 'vue'
 
-/** The App pages that fill the canvas box (ADR 0085): the editor, and Convert image (ADR 0086). */
-export type AppPageId = 'editor' | 'convert-image'
+/** The App pages that fill the canvas box (ADR 0085): the editor, Convert image (ADR 0086) and the Projects library
+ * (ticket 1314). */
+export type AppPageId = 'editor' | 'convert-image' | 'library'
+
+/** What the Projects library page lists: the Projects, or the Shelf. */
+export type LibraryView = 'projects' | 'shelf'
 
 /** A page's answer to "may I leave?": it may ask the person first. */
 export type LeaveGuard = () => boolean | Promise<boolean>

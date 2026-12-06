@@ -26,12 +26,12 @@ import { imageInputAccept } from '../../domain/imageConversion'
 import type { OpenPanel } from '../../composables/shell/openPanel'
 
 // The canvas box's header strip on every App page (tickets 143, 540, 0756, ADRs 0046, 0073, 0085; CanvasStrip card): Menu ·
-// Project (Close on Convert image) | Brand | Undo · Redo | tools · zoom · Language | Export, the ends never scrolled away
+// Project (Close on Convert image and the library) | Brand | Undo · Redo | tools · zoom · Language | Export, the ends never scrolled away
 // (tickets 543, 0652, 0843); short of room the editor's gives up words, then lines up from the left (ticket 1274).
 const props = defineProps<{
   /** Which page the strip is on: the editor's Brand opens the Homepage, the Homepage's is the current page, and
    * Convert image's is plain, so leaving never happens by a link that asks nothing. */
-  page?: 'editor' | 'homepage' | 'convert-image'
+  page?: 'editor' | 'homepage' | 'convert-image' | 'library'
   project?: Project
   /** The open sheet, so Menu and Project show lit while theirs is open. */
   openPanel?: OpenPanel | null
@@ -60,7 +60,7 @@ const emit = defineEmits<{
   'select-panel': [sheet: 'menu' | 'project' | 'export']
   /** Expand or Collapse: the demo asks for the section's whole width, or gives it back. */
   'toggle-expand': []
-  /** Close (×) on Convert image: the page's way out, which asks first once a picture is set. */
+  /** Close (×) on Convert image and the Projects library: the page's way out, which asks first once a picture is set. */
   close: []
   'rotate-canvas': []
   'toggle-rulers': []
@@ -204,7 +204,7 @@ function onControlsKeydown(event: KeyboardEvent) {
         >
           <span class="canvas-strip__label">{{ actions.menu.name(t) }}</span>
         </AppButton>
-        <IconButton v-if="page === 'convert-image'" variant="plain" :icon-size="18" :action="actions.close" data-testid="convert-close" @click="emit('close')" />
+        <IconButton v-if="page === 'convert-image' || page === 'library'" variant="plain" :icon-size="18" :action="actions.close" data-testid="convert-close" @click="emit('close')" />
         <AppButton
           v-if="project"
           variant="text"

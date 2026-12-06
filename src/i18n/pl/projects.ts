@@ -9,6 +9,9 @@ export const projects: ProjectsTranslations = {
     unknownBeadLabel: 'Nieznany koralik',
     emptyTitle: 'Brak projektów',
     emptyBody: 'Projekty są przechowywane w tej przeglądarce. Zaimportuj plik, aby dodać projekt.',
+    emptyCardNewProject: 'Wybierz technikę, koraliki i rozmiar.',
+    emptyCardImport: 'Plik projektu, biblioteki lub motywu (.openbeads).',
+    emptyCardConvert: 'Obraz zamieniony w schemat z koralików, w maksymalnie {max} kolorach.',
     shelfSearch: 'Szukaj projektów i motywów',
     projectsSection: 'Projekty',
     shelfSection: 'Półka',
@@ -142,7 +145,7 @@ export const projects: ProjectsTranslations = {
     noFileWhy: 'przeglądarka może wyczyścić twoją pracę, plik zostanie',
   },
   transfer: {
-    exportLibraryButton: 'Zapisz wszystko w pliku projektu',
+    exportLibraryButton: 'Zapisz bibliotekę do pliku',
     importLabel: 'Importuj plik',
     importedLabel: 'Dodane projekty: {count}.',
     importedOne: 'Zaimportowano „{name}” do projektów.',

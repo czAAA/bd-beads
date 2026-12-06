@@ -4,6 +4,7 @@ import { flushPromises } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import AppDialogs from './AppDialogs.vue'
 import AppPanels from './AppPanels.vue'
+import CanvasPanel from '../canvas/CanvasPanel.vue'
 import CanvasStrip from '../canvas/CanvasStrip.vue'
 import { createProject } from '../../domain/createProject'
 import { withColors } from '../../domain/canvas'
@@ -39,6 +40,8 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 const mountPanels = () => mountShellParts(AppPanels, AppDialogs)
+/** With the canvas box, where the Projects library page is drawn (ticket 1314). */
+const mountWithLibraryPage = () => mountShellParts(AppPanels, AppDialogs, CanvasPanel)
 type Mounted = ReturnType<typeof mountPanels>
 
 const names = () => loadProjects().map((project) => canvasOf(project).name).sort()
@@ -55,10 +58,16 @@ const choose = async ({ wrapper }: Mounted, testId: string, value: string) => {
   await flushPromises()
 }
 
-/** Menu's Projects library, as its row opens it. */
+/** Menu's Projects library, as its row opens it: the App page in the canvas box (ticket 1314). */
 async function openSavedProjects(mounted: Mounted) {
   await mounted.openPanel('menu')
   await click(mounted, 'menu-saved-projects')
+}
+
+/** Delete all Projects, from the library page's ⋯ menu. */
+async function deleteAllFromLibrary(mounted: Mounted) {
+  await click(mounted, 'library-more')
+  await click(mounted, 'library-delete-all')
 }
 
 describe('Menu', () => {
@@ -70,18 +79,19 @@ describe('Menu', () => {
     expect(mounted.wrapper.find('[data-testid="panel-body"]').exists()).toBe(false)
   })
 
-  it('opens the Projects library and New Project as its subpanels, each under its own title', async () => {
-    const mounted = mountPanels()
+  it('opens the Projects library as a page and closes the Menu, and New Project as its subpanel', async () => {
+    const mounted = mountWithLibraryPage()
     await openSavedProjects(mounted)
-    expect(text(mounted, 'panel-sub-title')).toBe(en.projects.heading)
+    expect(mounted.wrapper.find('[data-testid="library-page"]').exists()).toBe(true)
+    expect(mounted.wrapper.find('[data-testid="panel-body"]').exists()).toBe(false)
 
-    await click(mounted, 'panel-back')
+    await mounted.openPanel('menu')
     await click(mounted, 'menu-new-project')
     expect(text(mounted, 'panel-sub-title')).toBe(en.projects.newProjectButton)
     expect(mounted.wrapper.find('[data-testid="bead-section"]').exists()).toBe(true)
   })
 
-  it('pushes Keyboard shortcuts from Help, wider than Menu with `?` in its header, and narrows again for the library (ticket 1159)', async () => {
+  it('pushes Keyboard shortcuts from Help, wider than Menu with `?` in its header (ticket 1159)', async () => {
     const mounted = mountPanels()
     const width = () => mounted.wrapper.get<HTMLElement>('[data-testid="panel-dropdown"]').element.style.width
     await mounted.openPanel('menu')
@@ -92,10 +102,6 @@ describe('Menu', () => {
     expect(width()).toBe('var(--panel-width-wide)')
 
     await click(mounted, 'panel-back')
-    expect(width()).toBe('')
-    await click(mounted, 'menu-saved-projects')
-    expect(text(mounted, 'panel-sub-title')).toBe(en.projects.heading)
-    expect(mounted.wrapper.find('[data-testid="shortcuts-help"]').exists()).toBe(false)
     expect(width()).toBe('')
   })
 
@@ -111,15 +117,15 @@ describe('Menu', () => {
 
   it('deletes every Project after a confirmation, leaving none open; Cancel keeps them', async () => {
     saveProjects([moth(), other()])
-    const mounted = mountPanels()
+    const mounted = mountWithLibraryPage()
     await openSavedProjects(mounted)
-    await click(mounted, 'menu-delete-all')
+    await deleteAllFromLibrary(mounted)
     await click(mounted, 'confirm-modal-cancel')
     expect(mounted.wrapper.find('[data-testid="delete-all-projects-modal"]').exists()).toBe(false)
     expect(loadProjects()).toHaveLength(2)
 
     await openSavedProjects(mounted)
-    await click(mounted, 'menu-delete-all')
+    await deleteAllFromLibrary(mounted)
     await click(mounted, 'confirm-modal-confirm')
 
     expect(loadProjects()).toEqual([])
@@ -128,9 +134,9 @@ describe('Menu', () => {
 
   it('asks Delete all naming how many, whose Delete and save all saves them, then deletes (tickets 0984, 1283)', async () => {
     saveProjects([moth(), other()])
-    const mounted = mountPanels()
+    const mounted = mountWithLibraryPage()
     await openSavedProjects(mounted)
-    await click(mounted, 'menu-delete-all')
+    await deleteAllFromLibrary(mounted)
 
     expect(text(mounted, 'delete-all-projects-modal')).toContain('Delete all 2 Projects?')
     await click(mounted, 'confirm-modal-more')
@@ -157,7 +163,7 @@ describe('Menu', () => {
 
   it('deletes a Project from the Projects library after the Delete question naming it, whose Delete and save saves that Project, then deletes it (tickets 232, 0842, 1283)', async () => {
     saveProjects([moth(), other()])
-    const mounted = mountPanels()
+    const mounted = mountWithLibraryPage()
     await openSavedProjects(mounted)
     await click(mounted, 'remove-project-other')
 
@@ -172,7 +178,7 @@ describe('Menu', () => {
 
   it('opens a picked Project at once and puts the library away, asking nothing (tickets 232, 0860)', async () => {
     saveProjects([other(), moth()])
-    const mounted = mountPanels()
+    const mounted = mountWithLibraryPage()
     const open = mounted.panels.activeProject.value!
     const picked = open.id === 'other' ? moth() : other()
     await openSavedProjects(mounted)
@@ -185,7 +191,7 @@ describe('Menu', () => {
 
   it('asks first only when the open Project is not saved, offering Save and switch and Switch without saving (tickets 232, 0860)', async () => {
     saveProjects([other(), moth()])
-    const mounted = mountPanels()
+    const mounted = mountWithLibraryPage()
     const picked = mounted.panels.activeProject.value!.id === 'other' ? moth() : other()
     refuseStorageWrites('openbeads:patterns')
     mounted.panels.onRenameProject('Current')

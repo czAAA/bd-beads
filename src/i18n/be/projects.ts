@@ -9,6 +9,9 @@ export const projects: ProjectsTranslations = {
     unknownBeadLabel: 'Невядомая бісерына',
     emptyTitle: 'Праектаў пакуль няма',
     emptyBody: 'Праекты захоўваюцца ў гэтым браўзеры. Імпартуйце файл, каб дадаць праект.',
+    emptyCardNewProject: 'Выберыце тэхніку, бісер і памер.',
+    emptyCardImport: 'Файл праекта, бібліятэкі ці матыву (.openbeads).',
+    emptyCardConvert: 'Малюнак у схему для бісеру, да {max} колераў.',
     shelfSearch: 'Пошук праектаў і матываў',
     projectsSection: 'Праекты',
     shelfSection: 'Паліца',
@@ -142,7 +145,7 @@ export const projects: ProjectsTranslations = {
     noFileWhy: 'браўзер можа ачысціць працу, файл застанецца',
   },
   transfer: {
-    exportLibraryButton: 'Захаваць усё ў файл праекта',
+    exportLibraryButton: 'Захаваць бібліятэку ў файл',
     importLabel: 'Імпартаваць файл',
     importedLabel: 'Праектаў дададзена: {count}.',
     importedOne: '«{name}» дададзены ў праекты.',

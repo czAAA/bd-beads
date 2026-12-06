@@ -33,7 +33,7 @@ async function pick(wrapper: Wrapper, contents: string) {
   if (!wrapper.find('[data-testid="phone-bar-import-file"]').exists()) {
     await openSavedProjects(wrapper)
   }
-  const input = wrapper.find<HTMLInputElement>('[data-testid="phone-bar-import-file"], [data-testid="menu-import-file"]')
+  const input = wrapper.find<HTMLInputElement>('[data-testid="phone-bar-import-file"], [data-testid="library-import-file"], [data-testid="menu-import-file"]')
   Object.defineProperty(input.element, 'files', {
     configurable: true,
     value: [new File([await gzipJson(contents)], 'import.openbeads', { type: 'application/json' })],
@@ -45,6 +45,8 @@ async function pick(wrapper: Wrapper, contents: string) {
 const modal = (wrapper: Wrapper) => wrapper.find('[data-testid="import-switch-modal"]')
 /** The open Project's summary line, in the Project panel. */
 const openName = async (wrapper: Wrapper) => {
+  // What came in was brought in on the library page, which a Project that opens leaves; one that stays leaves it here.
+  if (wrapper.find('[data-testid="library-page"]').exists()) await wrapper.get('[data-testid="convert-close"]').trigger('click')
   await openPanel(wrapper, 'strip-project')
   return wrapper.find('[data-testid="project-name"]').text()
 }

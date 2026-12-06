@@ -14,6 +14,10 @@ export interface ProjectsTranslations {
     /** The library's empty state: a title over a line saying where projects are kept. */
     emptyTitle: string
     emptyBody: string
+    /** The empty library's three cards: what each one does (ticket 1314); `{max}` is Convert image's most colors. */
+    emptyCardNewProject: string
+    emptyCardImport: string
+    emptyCardConvert: string
     /** The library's search field and sections, the Motif tags, Add to Shelf, Paste and a file's Shelf (spec 1284). */
     shelfSearch: string
     projectsSection: string
@@ -186,7 +190,7 @@ export interface ProjectsTranslations {
     /** In place of the count while the Project has never had a file (ticket 0987): why to save. */
     noFileWhy: string
   }
-  /** Import file and Save all Projects to a Project file, in the Projects library (tickets 0859, 1313). */
+  /** Import file and Save library to a file, in the Projects library (tickets 0859, 1313). */
   transfer: {
     exportLibraryButton: string
     importLabel: string
