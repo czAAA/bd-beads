@@ -28,7 +28,7 @@ function fakeHand(controls: string = '') {
   const hand = {
     instant: false,
     root,
-    canvas: { activeProject: ref(undefined), onSetFrameTechnique: (technique: string) => techniques.push(technique), referenceImage: { image: ref(undefined) }, convertSession: ref(undefined), onSelectColor: () => {}, onSelectTool: () => {}, onSetLetters: (on: boolean) => letters.push(on) },
+    canvas: { activeProject: ref(undefined), onSetFrameTechnique: (technique: string) => techniques.push(technique), referenceImage: { image: ref(undefined) }, convertSession: ref(undefined), onPictureForConvert: () => true, onSelectColor: () => {}, onSelectTool: () => {}, onSetLetters: (on: boolean) => letters.push(on) },
     press: async (target: Target) => (presses.push(name(target)), document.createElement('button')),
     pressWith: async (target: Target) => void presses.push(name(target)),
     find: async () => document.createElement('div'),

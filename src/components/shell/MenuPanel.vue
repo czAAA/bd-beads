@@ -5,7 +5,6 @@ import type { PillPosition } from '../../domain/toolPill'
 import { pagesBase } from '../../i18n/addressLocale'
 import { useI18n } from '../../i18n/useI18n'
 import { controlAction } from '../../composables/shell/controlRegistry'
-import { useKeyHints } from '../../composables/ui/useKeyHints'
 import { useOpenCount } from '../../composables/shell/useOpenCount'
 import { homepageUrl } from '../../homepage/homepageRoute'
 import { LOCALE_OPTIONS } from '../../domain/locale'
@@ -24,7 +23,6 @@ import { COFFEE_URL } from '../../data/coffeeLink'
 import { PRIVACY_URL } from '../../data/privacyLink'
 import { SOURCE_URL } from '../../data/sourceLink'
 import { BUILD_MARK, BUILD_VERSION } from '../../data/build'
-import BetaChip from '../ui/BetaChip.vue'
 
 // The body of Menu (spec 0440, tickets 443, 0553; MenuPanel card): five folding sections, the same rows on every page
 // (1113) but the demo's and a page's own row (1201); the Homepage's New Project and Sign in open the editor, no Subpanel.
@@ -71,11 +69,9 @@ const props = withDefaults(
 const onHomepage = computed(() => props.page === 'homepage')
 /** Whether New Project opens its form here: not in the demo, which it empties, nor on the Homepage, which leaves. */
 const formHere = computed(() => !props.demo && !onHomepage.value)
-const converting = computed(() => props.page === 'convert-image')
 const emit = defineEmits<{
   'saved-projects': []
   'new-project': []
-  'convert-image': []
   /** The Editor row on the Homepage: the page opens the editor itself, in its language, as its other ways in do. */
   'open-editor': []
   'update:toolsPosition': [position: PillPosition]
@@ -93,7 +89,6 @@ const emit = defineEmits<{
 
 const { t, locale, setLocale } = useI18n()
 const { pick, setPick } = useThemePick()
-const { shown: hintsShown } = useKeyHints()
 const openCount = useOpenCount()
 const context = inject(PANEL_CONTEXT)
 
@@ -103,7 +98,6 @@ const homepageHref = computed(() => homepageUrl(pagesBase()))
 const actions = {
   newProject: controlAction('new-project'),
   savedProjects: controlAction('saved-projects'),
-  convertImage: controlAction('convert-image'),
   shortcuts: controlAction('shortcuts-help'),
 }
 
@@ -158,10 +152,6 @@ const inputOptions = computed(() => [
     <PanelSection id="menu:projects" :label="t.panels.menu.projects">
       <!-- New Project opens in this panel (spec 0478): the shell swaps to the subpanel the app shell fills. -->
       <PanelItem icon="plus" accent :sub="formHere" :stays="formHere" data-testid="menu-new-project" :name="actions.newProject.name(t)" :body="t.tooltips.newProject" @select="formHere ? openNewProject() : emit('new-project')">{{ actions.newProject.name(t) }}</PanelItem>
-      <!-- Convert image is an App page (ADR 0086) and a tool: left out only while its page is open. -->
-      <PanelItem v-if="!converting" icon="image" data-testid="menu-convert-image" :name="actions.convertImage.name(t)" :body="t.tooltips.convertImage" @select="emit('convert-image')">
-        {{ actions.convertImage.name(t) }}<BetaChip feature="convertImage" :name="actions.convertImage.name(t)" />
-      </PanelItem>
       <PanelItem icon="library" :value="countUnknown ? undefined : String(projectCount)" sub stays data-testid="menu-saved-projects" :name="actions.savedProjects.name(t)" :body="t.panels.menu.tooltipProjectsLibrary" @select="emit('saved-projects'); context?.openSub()">
         {{ actions.savedProjects.name(t) }}
       </PanelItem>
@@ -214,8 +204,8 @@ const inputOptions = computed(() => [
     </PanelSection>
 
     <PanelSection id="menu:help" :label="t.panels.menu.help">
-      <!-- Keyboard shortcuts is Menu's Subpanel (ticket 1159, ShortcutsHelp card), wider than Menu; the key shows where a keyboard is. -->
-      <PanelItem icon="keyboard" :value="hintsShown ? '?' : undefined" sub stays data-testid="menu-item-shortcuts" @select="emit('shortcuts'); context?.openSub()">{{ t.shortcutsHelp.title }}</PanelItem>
+      <!-- Keyboard shortcuts is Menu's Subpanel (ticket 1159, ShortcutsHelp card), wider than Menu. -->
+      <PanelItem icon="keyboard" sub stays data-testid="menu-item-shortcuts" @select="emit('shortcuts'); context?.openSub()">{{ t.shortcutsHelp.title }}</PanelItem>
       <PanelItem v-if="!demo" icon="message" data-testid="menu-item-feedback" @select="emit('feedback', 'general')">{{ t.panels.menu.sendFeedback }}</PanelItem>
       <!-- Page rows (ticket 1201): Homepage, then Editor; each is left out on its own page. -->
       <PanelItem v-if="!demo && !onHomepage" icon="bead" :href="homepageHref" data-testid="menu-item-homepage" :name="t.header.homepageItem" :body="t.panels.menu.tooltipHomepage" @click="openHomepage">{{ t.header.homepageItem }}</PanelItem>

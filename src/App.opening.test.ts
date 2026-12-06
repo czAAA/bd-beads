@@ -6,7 +6,7 @@ import { projectPalette } from './domain/palette'
 import type { Project } from './domain/project'
 import { downloadFile } from './services/fileDownload'
 import { loadProjects } from './services/libraryStore'
-import { convertImageAddress, firstProjectAddress, firstStarterAddress, newProjectAddress, projectAddress, savedProjectsAddress } from './domain/openingAddress'
+import { firstProjectAddress, firstStarterAddress, newProjectAddress, projectAddress, savedProjectsAddress } from './domain/openingAddress'
 import { beadColor, pressBead } from './testUtils/beads'
 import { storedHugeProject, storeLibrary } from './testUtils/hugeProject'
 import { withLayers } from './testUtils/layerFields'
@@ -170,7 +170,7 @@ describe('opening the editor (ticket 0716)', () => {
 
   it('opens the Convert image page at the Homepage Menu\'s Convert image address (ticket 1113)', async () => {
     storeLibrary([project('Scarf', 1000)])
-    history.replaceState(null, '', convertImageAddress('/'))
+    history.replaceState(null, '', '/?open=convert-image')
 
     const wrapper = mount(App)
     await flushPromises()

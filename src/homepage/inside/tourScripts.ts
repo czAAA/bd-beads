@@ -246,14 +246,13 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     await repeatAlong(hand, DEMO_RING_AXES)
     await draw(hand, DEMO_FRAME, eyeByHand(DEMO_MIRROR_STRIP))
   },
-  /** Convert image from the Menu: a balloon chosen as its file picker would hand it over (another picture than the
+  /** Convert image opened with a balloon, handed over as a dropped picture (another picture than the
    * Reference image's feather), the picture converted, its found colors, then left, nothing made. First of its chapter,
    * right after the Mirror row (ticket 0949). */
   async convert(hand) {
-    await hand.press('strip-menu')
-    await hand.press('menu-convert-image')
     const picture = await balloonFile()
-    await hand.pressWith('convert-choose-file', () => hand.canvas.convertSession.value?.setFile(picture))
+    // New Project's form, which holds Convert image, would empty the demo: the picture is handed over as a drop would.
+    hand.canvas.onPictureForConvert(picture)
     await hand.find('convert-image-canvas')
     await hand.wait(HOLD.convertPicture)
     // In a box under 1024px wide the converter is docked (ticket 0911): the Colors sheet, then its list, closed by its Close.

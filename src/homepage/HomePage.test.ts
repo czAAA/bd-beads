@@ -219,7 +219,6 @@ describe('HomePage', () => {
 
   it.each([
     ['menu-new-project', 'newProject'],
-    ['menu-convert-image', 'convertImage'],
     ['menu-sign-in', 'createAccount'],
   ])('opens the editor from the Menu\'s %s (ticket 1113)', async (row, asked) => {
     const wrapper = page()
