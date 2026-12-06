@@ -118,6 +118,8 @@ const {
   onPasteMode,
   shelfRefusal,
   onAddToShelf,
+  newProjectRefusal,
+  onNewProjectFromSelection,
   hasClipboard,
   onClearSelection,
   onFillSelection,
@@ -868,7 +870,9 @@ const drawingStyle = computed(() => {
             @cut="onCut"
             @paste="onPasteMode"
             :shelf-refusal="shelfRefusal"
+            :new-project-refusal="newProjectRefusal"
             @add-to-shelf="onAddToShelf"
+            @new-project-from-selection="onNewProjectFromSelection"
             @fill="onFillSelection"
             @frame="onFrameFromSelection"
             @clear-selection="onClearSelection"

@@ -7,6 +7,7 @@ import { hasCanvasBeads, hasProjectBeads } from '../../domain/layerBeads'
 import { rowProgressOn, rowProgressStarted } from '../../domain/rowProgress'
 import { fillBlanks } from '../../domain/fillBlanks'
 import type { ShelfRefusal } from '../../domain/shelf'
+import type { NewProjectRefusal } from '../project/useNewProjectFromSelection'
 import type { Project } from '../../domain/project'
 import type { Tool } from '../../domain/tool'
 import type { Translations } from '../../i18n/translations'
@@ -59,6 +60,9 @@ export interface ControlDeps {
   /** Add to Shelf (spec 1284), and why it would take nothing of the Selection. */
   onAddToShelf: () => void
   shelfRefusal: () => { reason: ShelfRefusal; technique?: string } | undefined
+  /** New Project from selection (ticket 1316), and why it would take nothing of the Selection. */
+  onNewProjectFromSelection: () => void
+  newProjectRefusal: () => NewProjectRefusal | undefined
   /** The Paste tool and the Selection bar's Paste button (ticket 447): enter paste mode under Select, stamping
    * nothing. */
   onPasteMode: () => void
@@ -464,6 +468,22 @@ export const CONTROLS: readonly ControlAction[] = [
     },
   },
   {
+    id: 'new-project-from-selection',
+    icon: 'plus',
+    name: (t) => t.projects.newProjectFromSelection,
+    body: (t) => t.projects.newProjectFromSelectionBody,
+    enabled: (deps) => deps.hasSelection() && !deps.newProjectRefusal(),
+    disabledBody: (t, deps) => {
+      if (!deps.hasSelection()) return t.tooltips.copyDisabled
+      return deps.newProjectRefusal() === 'too-big' ? t.projects.newProjectFromSelectionTooBig : t.projects.newProjectFromSelectionNoBeads
+    },
+    group: 'edit',
+    chords: [],
+    run: (deps) => {
+      if (deps.hasSelection() && !deps.newProjectRefusal()) deps.onNewProjectFromSelection()
+    },
+  },
+  {
     id: 'paste',
     icon: 'paste',
     name: (t) => t.tools.pasteLabel,
@@ -725,7 +745,7 @@ export function chordMatches(chord: Chord, event: KeyboardEvent): boolean {
 
 /** What a control reads to know if its action is enabled and why not (ADR 0035); a surface that only shows controls
  * passes this, not the handlers. */
-export type ControlState = Partial<Pick<ControlDeps, 'frame' | 'canUndo' | 'canRedo' | 'hasClipboard' | 'hasSelection' | 'selectionHasBeads' | 'shelfRefusal' | 'selectionInFinishedRows' | 'selectionOnFrame' | 'selectionExportable' | 'canRemoveSelectedLine' | 'hasPaintColor'>> & Pick<ControlDeps, 'activeProject'>
+export type ControlState = Partial<Pick<ControlDeps, 'frame' | 'canUndo' | 'canRedo' | 'hasClipboard' | 'hasSelection' | 'selectionHasBeads' | 'shelfRefusal' | 'newProjectRefusal' | 'selectionInFinishedRows' | 'selectionOnFrame' | 'selectionExportable' | 'canRemoveSelectedLine' | 'hasPaintColor'>> & Pick<ControlDeps, 'activeProject'>
 
 /** The state a surface knows, as the `deps` a shared control hands its action's `enabled` and `disabledBody`. */
 export function controlDeps(state: ControlState): ControlDeps {

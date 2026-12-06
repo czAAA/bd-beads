@@ -70,6 +70,24 @@ describe('App select, copy and paste', () => {
     expect(beadColor(wrapper, 0)).toBeNull()
   })
 
+  it('New Project from selection adds a Project of the selected beads and leaves the open one as it is (ticket 1316)', async () => {
+    saveProjects([seedProject(6, 6)])
+    const wrapper = mount(App)
+    await flushPromises()
+    await projectWithMotif(wrapper)
+    await selectAll(wrapper)
+    await pressBar(wrapper, 'new-project-from-selection')
+    await flushPromises()
+    const beadsIn = (project: ReturnType<typeof loadProjects>[number]) =>
+      Object.values(beadsOfLayer(project, 'canvas')).flatMap((row) => Object.values(row))
+    // The open Project's own save waits for its debounce; the new one is saved at once.
+    expect(loadProjects()).toHaveLength(2)
+    expect(beadsIn(loadProjects()[0]!)).toHaveLength(2)
+    expect(new Set(loadProjects().map((project) => project.id)).size).toBe(2)
+    expect(beadColor(wrapper, 0)).toBe(defaultColorOf('red').hex)
+    expect(wrapper.text()).toContain('бисерин: 2')
+  })
+
   it('Piece selects the rectangle round the tapped bead\'s Piece, inside a Selection too (ticket 414)', async () => {
     const wrapper = await mountWithProject(6, 6) // 4x4
     await projectWithMotif(wrapper) // red (0,0) and blue (1,1) touch at a corner: one Piece

@@ -57,24 +57,27 @@ export function sectionFull(shelf: Shelf, technique: Technique): boolean {
   return shelf.filter((motif) => motif.technique === technique).length >= MOTIFS_PER_TECHNIQUE
 }
 
-/** The Motif of a copied block (Copy's own capture) on a layer of a Project. */
-export function motifOf(project: Project, layer: Layer, block: CopiedBlock, made: { id: string; name: string; addedAt: number }): Motif {
+/** What a Motif keeps of a layer besides its beads, and a Project made of a Selection too (ticket 1316): the Technique, the
+ * grid settings, the Bead and its catalog, and the codes of the colors used. */
+export function motifHead(project: Project, layer: Layer, used: ReadonlySet<string>): Omit<Motif, 'id' | 'name' | 'cells' | 'addedAt'> {
   const weave = heldWeave(project, layer) ?? heldWeave(project, 'canvas')
   const beadId = beadIdOfLayer(project, layer)
   const bead = beadOfLayer(project, layer).bead
-  const cells = block.colors.flatMap((line, row) => line.flatMap((color, column) => (color ? [{ row, column, color }] : [])))
-  const used = new Set(cells.map((cell) => cell.color))
   const catalog = colorCatalogOf(beadId)
   return {
-    ...made,
     technique: weave.technique,
     gridSettings: shapingSettings(weave),
     beadId,
     ...(bead ? { bead: beadCopy(bead) } : {}),
     ...(catalog ? { colorCatalog: catalog } : {}),
-    cells,
     codes: Object.fromEntries(Object.entries(project.paletteCodes ?? {}).filter(([hex]) => used.has(hex))),
   }
+}
+
+/** The Motif of a copied block (Copy's own capture) on a layer of a Project. */
+export function motifOf(project: Project, layer: Layer, block: CopiedBlock, made: { id: string; name: string; addedAt: number }): Motif {
+  const cells = block.colors.flatMap((line, row) => line.flatMap((color, column) => (color ? [{ row, column, color }] : [])))
+  return { ...made, ...motifHead(project, layer, new Set(cells.map((cell) => cell.color))), cells }
 }
 
 /** Whether a Motif holds more beads, or spreads further, than the Shelf takes. */
