@@ -16,7 +16,7 @@ const props = defineProps<{
   /** A search's filtered list: no order to change. */
   still?: boolean
 }>()
-const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
+const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; saveFile: [id: string]; makeProject: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
 
 const { t, locale } = useI18n()
 const dayFormat = computed(() => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short' }))
@@ -82,6 +82,8 @@ useOverlayLayer({ isOpen: () => !!held.value, root: () => list.value, close: () 
         :still="still"
         @paste="emit('paste', motif.id)"
         @remove="emit('remove', motif.id)"
+        @save-file="emit('saveFile', motif.id)"
+        @make-project="emit('makeProject', motif.id)"
         @rename="emit('rename', motif.id, $event)"
         @step="emit('move', motif.id, at + $event)"
         @grab="grab($event, motif.id, at)"

@@ -29,6 +29,8 @@ export interface FrameTranslations {
     /** The export rows' third button (ticket 1121): the Project's .openbeads file, by the Save Project file action. */
     exportProjectFile: string
     exportProjectFileBody: string
+    exportMotifFileBody: string
+    exportMotifFileEmpty: string
     exportQuality: string
     qualityLow: string
     qualityMedium: string

@@ -363,6 +363,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
     arm: armRuled,
     showToast,
     messages,
+    locale: () => locale.value,
+    addProject: (project) => onImportProjects([project]),
+    saveMotifs: (motifs, fileName) => exportFlow.onSaveMotifFile(motifs, fileName),
     dialogs,
   })
 
@@ -911,7 +914,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
     messages,
     dialogs,
   })
-  const onImportProjects = (imported: Project[], pictures: ReadonlyMap<string, Blob> = new Map(), shelf: readonly Motif[] = []) => {
+  const onImportProjects = (imported: Project[], pictures: ReadonlyMap<string, Blob> = new Map(), shelf: readonly Motif[] = [], motifFile = false) => {
+    if (motifFile) return void shelfFlow.importMotifFile(shelf)
     importClash.onImport(imported, pictures)
     void shelfFlow.importShelf(shelf)
   }
@@ -1523,6 +1527,12 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
       onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
       onRemoveMotif: (id: string) => void shelfFlow.remove(id),
+      /** Save Motif file (ticket 1309): the Export panel's Selection or Frame, one Shelf Motif, the Shelf, a library Project. */
+      onSaveExportedMotif: () => void (overlays.exportScope.value === 'selection' ? shelfFlow.saveSelection() : shelfFlow.saveFrame(overlays.exportedFrame.value)),
+      onSaveMotifFile: (id: string) => void shelfFlow.saveMotif(id),
+      onSaveShelfFile: () => void shelfFlow.saveShelf(),
+      onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
+      onMakeProject: (id: string) => shelfFlow.makeProject(id),
       onImportProjects: afterLeaving(onImportProjects),
       onExportLibraryFile: exportFlow.onExportLibraryFile,
       onRequestDeleteAllProjects: manageProject.onRequestDeleteAllProjects,

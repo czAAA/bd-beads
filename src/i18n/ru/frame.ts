@@ -22,6 +22,8 @@ export const frame: FrameTranslations = {
     exportChart: 'Схема для печати',
     exportProjectFile: 'Файл',
     exportProjectFileBody: 'Весь проект в одном файле .openbeads: бисеринки, цвета, рамка, подложка и настройки, чтобы открыть его снова здесь или на другом устройстве.',
+    exportMotifFileBody: 'Только эти бисеринки в небольшом файле .openbeads: их цвета, техника и бисер, чтобы положить на другую полку или открыть как проект.',
+    exportMotifFileEmpty: 'Здесь нет бисеринок, чтобы сохранить.',
     exportQuality: 'Качество экспорта',
     qualityLow: 'Низкое',
     qualityMedium: 'Среднее',

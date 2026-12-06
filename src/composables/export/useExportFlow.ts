@@ -12,7 +12,7 @@ import { downloadFile as browserDownloadFile, type DownloadFile } from '../../se
 import type { FileWriter, PickedFile } from '../../services/fileWriter'
 import type { LinkedFileStore } from '../../services/linkedFileStore'
 import type { Shelf } from '../../domain/shelf'
-import { packLibraryFile, packProjectFile, packStoredProjectFile } from '../../services/projectFileCodec'
+import { packLibraryFile, packMotifFile, packProjectFile, packStoredProjectFile } from '../../services/projectFileCodec'
 import { useExportQuality } from './useExportQuality'
 import { usePrintChoices } from './usePrintChoices'
 import { exportFileName, namedChoices, pdfFileName } from './pdfFileName'
@@ -228,6 +228,18 @@ export function useExportFlow(deps: ExportFlowDeps) {
     return handOverFile(libraryFileName(), async () => packLibraryFile(projects, stored, await picturesOf(ids), deps.shelf?.()), ids)
   }
 
+  /** The library's save-file button (ticket 1309): the Project's file handed over as it is, never written into its Linked file. */
+  function onDownloadFileOf(id: string): Promise<boolean> {
+    const project = deps.projects().find((each) => each.id === id)
+    if (!project) return onSaveFileOf(id)
+    return handOverFile(projectFileName(project), async () => packProjectFile(project, await picturesOf([id])), [id])
+  }
+
+  /** Save Motif file (ticket 1309): Motifs handed over alone, never through the Linked file, and counting no Project. */
+  function onSaveMotifFile(motifs: Shelf, fileName: string) {
+    return makeAndHandOver(fileName, () => packMotifFile(motifs), FILE_TYPE)
+  }
+
   /** Export of a sealed Project (the notice's, for the one that didn't open): the file written from its stored form,
    * never decoded (ticket 0716). */
   function onExportSealed(project: SealedProject) {
@@ -273,5 +285,5 @@ export function useExportFlow(deps: ExportFlowDeps) {
     )
   }
 
-  return { makerName, onSaveMakerName, onSetLetters, exporting, onSave, onSaveAs, onSaveFileOf, canSaveAs, linkedFileName, onExportLibraryFile, onExportSealed, onExportPng, onExportPdf }
+  return { makerName, onSaveMakerName, onSetLetters, exporting, onSave, onSaveAs, onSaveFileOf, onDownloadFileOf, canSaveAs, linkedFileName, onExportLibraryFile, onSaveMotifFile, onExportSealed, onExportPng, onExportPdf }
 }

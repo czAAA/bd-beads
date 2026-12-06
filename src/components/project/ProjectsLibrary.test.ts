@@ -177,6 +177,18 @@ describe('ProjectsLibrary with a Shelf (spec 1284)', () => {
     expect(wrapper.emitted('moveMotif')).toEqual([['Rose', 1]])
   })
 
+  it('saves files and makes a Project from the Shelf and the library, without opening anything (ticket 1309)', async () => {
+    const wrapper = mountShelf()
+    await wrapper.get('[data-testid="save-motif-Rose"]').trigger('click')
+    await wrapper.get('[data-testid="make-project-Rose"]').trigger('click')
+    await wrapper.get('[data-testid="save-shelf"]').trigger('click')
+    await wrapper.get(`[data-testid="save-project-file-${first.id}"]`).trigger('click')
+    expect(wrapper.emitted('saveMotifFile')).toEqual([['Rose']])
+    expect(wrapper.emitted('makeProject')).toEqual([['Rose']])
+    expect(wrapper.emitted('saveShelf')).toHaveLength(1)
+    expect(wrapper.emitted('saveProjectFile')).toEqual([[first.id]])
+  })
+
   it('takes a press on a Motif of another Technique than the open layer’s (ticket 1293)', async () => {
     const wrapper = mountShelf()
     await wrapper.get('[data-testid="shelf-section-peyote"] button').trigger('click')

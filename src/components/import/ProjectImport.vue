@@ -30,8 +30,9 @@ withDefaults(
 
 const emit = defineEmits<{
   /** The Projects a file turned out to hold, with the ids the file gave them (a taken one is an Import clash for the
-   * library to ask about, ticket 1308), and their reference images' pictures by those ids (ticket 0790). */
-  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: Motif[]]
+   * library to ask about, ticket 1308), and their reference images' pictures by those ids (ticket 0790). A Motif file
+   * (ticket 1309) holds no Projects: its Motifs are the third argument and the fourth is true. */
+  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: Motif[], motifFile: boolean]
 }>()
 
 const fileInputId = useId()
@@ -58,11 +59,11 @@ async function onImportFile(event: Event): Promise<void> {
   importedCount.value = null
   failure.value = undefined
 
-  let read: { projects: Project[]; pictures: ReadonlyMap<string, Blob>; shelf: Motif[] }
+  let read: { projects: Project[]; pictures: ReadonlyMap<string, Blob>; shelf: Motif[]; motifFile: boolean }
   try {
     const contents = await readImportedFile(file)
     const projects = importProjects(contents.projects, fillBlanks(t.value.form.unnamedProject, { number: 1 }))
-    read = { projects, pictures: contents.pictures, shelf: contents.shelf }
+    read = { projects, pictures: contents.pictures, shelf: contents.shelf, motifFile: contents.motifFile }
   } catch {
     // Only a file that didn't read is blamed: what the app does with the Projects is no fault of the file.
     failure.value = whyNotOpened(file)
@@ -71,8 +72,8 @@ async function onImportFile(event: Event): Promise<void> {
     // Clear the input so re-picking the same file still counts as a change.
     input.value = ''
   }
-  importedCount.value = read.projects.length
-  emit('import', read.projects, read.pictures, read.shelf)
+  importedCount.value = read.motifFile ? null : read.projects.length
+  emit('import', read.projects, read.pictures, read.shelf, read.motifFile)
 }
 
 </script>

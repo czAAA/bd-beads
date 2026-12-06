@@ -1,5 +1,5 @@
 import type { Motif, Shelf } from '../domain/shelf'
-import { parseProjectsFile, serializeLibrary, serializeProject, serializeStoredProject, type FilePictures } from '../domain/projectFile'
+import { parseProjectsFile, serializeLibrary, serializeMotifs, serializeProject, serializeStoredProject, type FilePictures } from '../domain/projectFile'
 import type { Project } from '../domain/project'
 
 // Project files to and from gzipped `.openbeads` bytes (ADR 0048) with the browser's CompressionStream; the domain
@@ -41,6 +41,11 @@ export async function packProjectFile(project: Project, pictures: PictureBlobs =
  * with every reference image's picture (ticket 0790) and the Shelf (spec 1284). */
 export async function packLibraryFile(projects: Project[], stored: readonly string[] = [], pictures: PictureBlobs = new Map(), shelf: Shelf = []): Promise<Uint8Array<ArrayBuffer>> {
   return gzip(serializeLibrary(projects, stored, await filePictures(pictures), shelf))
+}
+
+/** Motifs alone as the bytes of a `.openbeads` file (ticket 1309). */
+export async function packMotifFile(motifs: Shelf): Promise<Uint8Array<ArrayBuffer>> {
+  return gzip(serializeMotifs(motifs))
 }
 
 /** A Project in its stored form as the bytes of a `.openbeads` file, without decoding it (ticket 0716). */
@@ -90,6 +95,8 @@ export interface ReadProjectFile {
   pictures: PictureBlobs
   /** The Motifs of its Shelf, none for a file without one. */
   shelf: Motif[]
+  /** Whether the file is a Motif file (ticket 1309). */
+  motifFile: boolean
 }
 
 /** A file's pictures as Blobs, each of its Project's recorded type; one whose Project has no reference image is dropped. */
@@ -118,5 +125,5 @@ export async function readProjectsFile(file: Blob): Promise<ReadProjectFile> {
   if (!isGzip(bytes)) throw new Error('Not an openbeads file: it is not gzipped')
   const unpacked = await unpack(bytes)
   const contents = parseProjectsFile(new TextDecoder().decode(unpacked))
-  return { projects: contents.projects, pictures: pictureBlobs(contents.projects, contents.pictures), shelf: contents.shelf }
+  return { projects: contents.projects, pictures: pictureBlobs(contents.projects, contents.pictures), shelf: contents.shelf, motifFile: contents.motifFile }
 }

@@ -425,4 +425,18 @@ describe('ExportPanel over a Selection (ticket 1210)', () => {
     expect(frameOf(pdf)!.name).toBe(en.frame.partFileName)
     expect(wrapper.get('[data-testid="export-file-name"]').text()).toMatch(/^part/)
   })
+
+  it('saves a Motif file of the Selection, or of the Frame when there is none, and waits while nothing is drawn (ticket 1309)', async () => {
+    const part = await mountSelection(drawn())
+    await part.get('[data-testid="export-motif-file"]').trigger('click')
+    expect(part.emitted('save-motif-file')).toHaveLength(1)
+
+    const blank = await mountSelection(empty())
+    expect(blank.get('[data-testid="export-motif-file"]').attributes('aria-disabled')).toBe('true')
+
+    const whole = mount(ExportPanel, { props: { project: framed() }, attachTo: document.body })
+    await flushPromises()
+    expect(whole.get('[data-testid="export-motif-file"]').attributes('aria-disabled')).toBe('true')
+    expect(mount(ExportPanel, { props: { project: empty() }, attachTo: document.body }).find('[data-testid="export-motif-file"]').exists()).toBe(false)
+  })
 })

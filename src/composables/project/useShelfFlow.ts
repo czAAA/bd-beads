@@ -4,17 +4,22 @@ import { colorCatalogOf, findBead } from '../../domain/beads'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import { catalogName, brandColors } from '../../domain/palette'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { beadIdOfLayer, beadOfLayer, heldWeave, openLayerOf } from '../../domain/layerRecord'
+import { beadIdOfLayer, beadOfLayer, frameById, heldWeave, lastEditedFrameId, openLayerOf } from '../../domain/layerRecord'
 import { setPalette } from '../../domain/paletteEdits'
+import { motifProject } from '../../domain/motifProject'
+import { motifFileName, shelfFileName } from '../../domain/projectFile'
 import type { Project } from '../../domain/project'
+import type { FrameRef } from '../../domain/grid'
 import { copyLayerSelection, selectionBeadsOver, selectionHasBeads, selectionLayer, type CopiedBlock, type Selection } from '../../domain/selection'
 import {
   addMotif,
+  frameMotif,
   freeMotifName,
   MAX_MOTIF_BEADS,
   mergeShelves,
   motifBlock,
   motifColors,
+  motifFitsShelf,
   motifOf,
   moveMotif,
   recolored,
@@ -29,7 +34,8 @@ import {
   type ShelfRefusal,
 } from '../../domain/shelf'
 import type { Technique } from '../../domain/weave'
-import type { Translations } from '../../i18n/translations'
+import { plural } from '../../i18n/plural'
+import type { Locale, Translations } from '../../i18n/translations'
 import { loadColorCatalog } from '../../services/colorCatalogs'
 import type { ShelfStore } from '../../services/shelfStore'
 import { useDialogs, type Dialogs } from '../shell/useDialogs'
@@ -48,6 +54,11 @@ export interface ShelfFlowDeps {
   arm?: (block: CopiedBlock, rule: PasteRule) => void
   showToast: (id: string, text: string, tone?: MessageTone, action?: ToastAction) => void
   messages: () => Translations
+  locale: () => Locale
+  /** Hands Motifs over as one `.openbeads` file named so (ticket 1309), never through a Linked file; none where nothing saves files. */
+  saveMotifs?: (motifs: Shelf, fileName: string) => Promise<boolean>
+  /** Joins a made Project to the library, as an imported one does (ticket 1309's Open as Project); none where there is no library. */
+  addProject?: (project: Project) => void
   /** The dialog registry its question opens through (ticket 0618); its own when none is given. */
   dialogs?: Dialogs
 }
@@ -169,6 +180,72 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     return true
   }
 
+  /** The Motif a Frame of the open Project makes, named "Frame {name}" (ticket 1309), without touching the Shelf. */
+  function motifOfFrame(chosen?: FrameRef): Motif | undefined {
+    const project = deps.currentProject()
+    if (!project) return undefined
+    const ref = chosen ?? lastEditedFrameId(project)
+    const name = fillBlanks(deps.messages().projects.frameMotifName, { name: frameById(project, ref)?.name ?? '' })
+    return frameMotif(project, ref, { id: crypto.randomUUID(), name, addedAt: Date.now() })
+  }
+
+  /** The Motif a Selection of the open Project makes, named "Motif N", without touching the Shelf (ticket 1309). */
+  function motifOfSelection(): Motif | undefined {
+    const project = deps.currentProject()
+    const selection = deps.selection()
+    const block = project && selection && copyLayerSelection(project, selection)
+    if (!project || !selection || !block) return undefined
+    return motifOf(project, selectionLayer(selection), block, { id: crypto.randomUUID(), name: freeMotifName(shelf.value, motifName), addedAt: Date.now() })
+  }
+
+  /** Save as Motif file (ticket 1309): a Selection, a Frame, one Shelf Motif or the whole Shelf, one flow for every trigger. */
+  function saveMotifs(motifs: Shelf, fileName: string): Promise<boolean> {
+    return motifs.length > 0 && deps.saveMotifs ? deps.saveMotifs(motifs, fileName) : Promise.resolve(false)
+  }
+  const saveSelection = () => {
+    const motif = motifOfSelection()
+    return motif ? saveMotifs([motif], motifFileName(motif.name)) : Promise.resolve(false)
+  }
+  const saveFrame = (chosen?: FrameRef) => {
+    const motif = motifOfFrame(chosen)
+    return motif ? saveMotifs([motif], motifFileName(motif.name)) : Promise.resolve(false)
+  }
+  const saveMotif = (id: string) => {
+    const motif = shelf.value.find((each) => each.id === id)
+    return motif ? saveMotifs([motif], motifFileName(motif.name)) : Promise.resolve(false)
+  }
+  const saveShelf = () => saveMotifs(shelf.value, shelfFileName())
+
+  /** Make Project (ticket 1309): a Shelf Motif, or one a file brought, as a Project of its own; the same builder every trigger uses. */
+  function makeProject(motif: Motif | string): void {
+    const found = typeof motif === 'string' ? shelf.value.find((each) => each.id === motif) : motif
+    if (found) deps.addProject?.(motifProject(found, found.name))
+  }
+
+  /** A Motif file's Motifs (ticket 1309): merged onto the Shelf, never asked about. Already held ones are skipped and
+   * those past a cap or a full section listed; one Motif can go on as a Project. */
+  async function importMotifFile(motifs: readonly Motif[]): Promise<void> {
+    if (motifs.length === 0) return
+    await queue
+    const incoming = withMotifNames(motifs, motifName)
+    let merged: ReturnType<typeof mergeShelves> = { shelf: [], leftOut: [], skipped: [] }
+    await change((kept) => (merged = mergeShelves(kept, incoming, 'merge')).shelf)
+    const result = merged
+    const t = deps.messages().projects
+    const names = (list: readonly Motif[]) => list.map((motif) => motif.name).join(', ')
+    const added = incoming.length - result.leftOut.length - result.skipped.length
+    const parts: string[] = []
+    const only = incoming.length === 1 ? incoming[0]! : undefined
+    if (added === 1 && only) parts.push(fillBlanks(t.motifAdded, { name: only.name }))
+    else if (added > 0) parts.push(plural(deps.locale(), added, t.motifsAdded))
+    if (result.skipped.length > 0) parts.push(fillBlanks(t.motifsAlreadyHeld, { names: names(result.skipped) }))
+    const tooBig = result.leftOut.filter((motif) => !motifFitsShelf(motif))
+    if (only && tooBig.length > 0) parts.push(fillBlanks(t.motifTooBigForShelf, { name: only.name }))
+    else if (result.leftOut.length > 0) parts.push(fillBlanks(t.motifsLeftOut, { names: names(result.leftOut) }))
+    const open = only && deps.addProject ? { label: t.openAsProject, run: () => makeProject(only) } : undefined
+    deps.showToast('motif-file-imported', parts.join(' '), result.leftOut.length > 0 ? 'warning' : 'success', open)
+  }
+
   /** A library file's Shelf: taken as it is into an empty one, else asked about. */
   async function importShelf(motifs: readonly Motif[]): Promise<void> {
     if (motifs.length === 0) return
@@ -205,6 +282,12 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     remove,
     paste,
     importShelf,
+    importMotifFile,
+    saveSelection,
+    saveFrame,
+    saveMotif,
+    saveShelf,
+    makeProject,
     pendingImport,
     onImportAnswer,
   }

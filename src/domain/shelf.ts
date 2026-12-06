@@ -6,7 +6,9 @@ import type { Layer } from './grid'
 import { addUsedColor, paletteColors, type PaletteCode, type PaletteCodes, type PaletteIds } from './palette'
 import type { Project } from './project'
 import { normalizeProjectName } from './projectName'
-import type { CopiedBlock } from './selection'
+import { copyLayerSelection, frameSelectionArea, type CopiedBlock } from './selection'
+import { SIZE_GATE_BEADS } from './openingLimits'
+import type { FrameRef } from './grid'
 import { shapingSettings, TECHNIQUES, isTechnique, type Technique, type TechniqueSettings } from './weave'
 
 // The Shelf (spec 1284): the Motifs kept on this device, outside every Project and its Undo. Its sections are read from
@@ -79,6 +81,20 @@ export function motifOf(project: Project, layer: Layer, block: CopiedBlock, made
 function tooBig(motif: Pick<Motif, 'cells'>): boolean {
   const { rows, columns } = motifSize(motif)
   return motif.cells.length > MAX_MOTIF_BEADS || rows * columns > MAX_MOTIF_AREA
+}
+
+/** Whether the Shelf would take a Motif's size: a Motif file may hold a Frame over it (ticket 1309). */
+export function motifFitsShelf(motif: Pick<Motif, 'cells'>): boolean {
+  return !tooBig(motif)
+}
+
+/** The Motif a whole Frame makes, as Copy captures it (ticket 1309): beads, Technique, grid settings, Bead, catalog and
+ * codes; the Frame's shape, turn and Row progress are left behind. None for a Frame with no bead. */
+export function frameMotif(project: Project, ref: FrameRef, made: { id: string; name: string; addedAt: number }): Motif | undefined {
+  const area = frameSelectionArea(project, ref)
+  const selection = area && { top: area.row, left: area.column, rows: area.rows, columns: area.columns, layer: ref }
+  const block = selection && copyLayerSelection(project, selection)
+  return block && block.colors.some((line) => line.some(Boolean)) ? motifOf(project, ref, block, made) : undefined
 }
 
 /** A Motif's size in beads: the box round them. */
@@ -165,29 +181,33 @@ function contentKey({ technique, gridSettings, beadId, cells, codes }: Motif): s
 
 export type ShelfImport = 'mine' | 'imported' | 'merge'
 
-/** What this device's Shelf becomes when a file brings one, and the Motifs that didn't fit under the cap. A merge
- * skips Motifs already held. */
-export function mergeShelves(current: Shelf, incoming: Shelf, mode: ShelfImport, newId: () => string = () => crypto.randomUUID()): { shelf: Shelf; leftOut: Motif[] } {
-  if (mode === 'mine') return { shelf: current, leftOut: [] }
+/** What this device's Shelf becomes when a file brings one, the Motifs that didn't fit under the cap, and those a merge
+ * skipped as already held. */
+export function mergeShelves(current: Shelf, incoming: Shelf, mode: ShelfImport, newId: () => string = () => crypto.randomUUID()): { shelf: Shelf; leftOut: Motif[]; skipped: Motif[] } {
+  if (mode === 'mine') return { shelf: current, leftOut: [], skipped: [] }
   let shelf: Shelf = mode === 'imported' ? [] : current
   const held = new Set(shelf.map(contentKey))
   const leftOut: Motif[] = []
+  const skipped: Motif[] = []
   for (const motif of incoming) {
     const key = contentKey(motif)
-    if (mode === 'merge' && held.has(key)) continue
+    if (mode === 'merge' && held.has(key)) {
+      skipped.push(motif)
+      continue
+    }
     const added = shelf.some((other) => other.id === motif.id) ? { ...motif, id: newId() } : motif
     const next = addMotif(shelf, added)
     if (next.refused) leftOut.push(motif)
     else held.add(key)
     shelf = next.shelf
   }
-  return { shelf, leftOut }
+  return { shelf, leftOut, skipped }
 }
 
 const isIndex = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0 && (value as number) < MAX_MOTIF_AREA
 
-function readCells(stored: unknown): MotifCell[] {
-  if (!Array.isArray(stored) || stored.length > MAX_MOTIF_BEADS) return []
+function readCells(stored: unknown, most: number): MotifCell[] {
+  if (!Array.isArray(stored) || stored.length > most) return []
   return stored.flatMap((cell: Partial<MotifCell> | null) => {
     const color = typeof cell?.color === 'string' ? normalizeHex(cell.color) : undefined
     return color && isIndex(cell?.row) && isIndex(cell?.column) ? [{ row: cell.row, column: cell.column, color }] : []
@@ -202,12 +222,12 @@ function readCodes(stored: unknown): PaletteCodes {
 
 /** A stored or imported Motif, its name trimmed and cut (left empty for `readShelf` to name); nothing for one this
  * build can't use. */
-function readMotif(stored: unknown): Motif | undefined {
+function readMotif(stored: unknown, whole: boolean): Motif | undefined {
   const motif = stored as Partial<Motif> | null
   if (typeof motif !== 'object' || motif === null) return undefined
   const { id, technique, beadId, colorCatalog, addedAt } = motif
-  const cells = readCells(motif.cells)
-  if (typeof id !== 'string' || typeof beadId !== 'string' || !isTechnique(technique) || cells.length === 0 || tooBig({ cells })) return undefined
+  const cells = readCells(motif.cells, whole ? SIZE_GATE_BEADS : MAX_MOTIF_BEADS)
+  if (typeof id !== 'string' || typeof beadId !== 'string' || !isTechnique(technique) || cells.length === 0 || (!whole && tooBig({ cells }))) return undefined
   const settings = Object.entries(motif.gridSettings ?? {}).filter((entry): entry is [string, number] => Number.isFinite(entry[1]))
   const bead = readBeadCopy(motif.bead)
   return {
@@ -224,9 +244,10 @@ function readMotif(stored: unknown): Motif | undefined {
   }
 }
 
-/** The Motifs a stored value or a file holds, unusable ones dropped; one with no name is "Motif N" once `named`. */
-export function readShelf(stored: unknown): Motif[] {
-  return Array.isArray(stored) ? stored.flatMap((motif) => readMotif(motif) ?? []) : []
+/** The Motifs a stored value or a file holds, unusable ones dropped; one with no name is "Motif N" once `named`. A Motif
+ * file reads `whole`: one over the Shelf's caps stays, for "as Project" (ticket 1309). */
+export function readShelf(stored: unknown, whole = false): Motif[] {
+  return Array.isArray(stored) ? stored.flatMap((motif) => readMotif(motif, whole) ?? []) : []
 }
 
 /** The Motifs with each nameless one called "Motif N". */

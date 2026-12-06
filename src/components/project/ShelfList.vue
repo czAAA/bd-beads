@@ -17,7 +17,7 @@ const props = defineProps<{
   found?: readonly Motif[]
   openWeave?: Weave
 }>()
-const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
+const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; saveFile: [id: string]; makeProject: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
 
 const { t } = useI18n()
 const sections = computed(() =>
@@ -53,6 +53,8 @@ const openFirst = computed(() => sections.value.find((section) => section.techni
         :still="!!found"
         @paste="emit('paste', $event)"
         @remove="emit('remove', $event)"
+        @save-file="emit('saveFile', $event)"
+        @make-project="emit('makeProject', $event)"
         @rename="(id, name) => emit('rename', id, name)"
         @move="(id, to) => emit('move', id, to)"
       />

@@ -50,6 +50,15 @@ export interface ProjectsTranslations {
     motifAlreadyFirst: string
     motifAlreadyLast: string
     motifOrderSearching: string
+    motifsAdded: PluralForms
+    motifsAlreadyHeld: string
+    motifsLeftOut: string
+    motifTooBigForShelf: string
+    openAsProject: string
+    makeProject: string
+    saveMotifFile: string
+    saveShelf: string
+    frameMotifName: string
     /** "3 pieces": a project's Pieces count, in the library row's Tooltip. */
     pieces: PluralForms
     /** "24 × 30 beads": a framed Project's size, on its library row (ticket 0982), with {width} and {height}. */

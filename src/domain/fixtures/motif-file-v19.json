@@ -1,0 +1,1 @@
+{"kind":"openbeads/motif","version":19,"motifs":[{"id":"motif-1","name":"Daisy","technique":"peyote","gridSettings":{"peyoteDrop":2},"beadId":"toho-cube-1.5mm","colorCatalog":"toho","cells":[{"row":0,"column":1,"color":"#3a7bd5"},{"row":1,"column":0,"color":"#e63746"}],"codes":{"#e63746":{"catalog":"toho","code":"45"}},"addedAt":1700000000000}]}

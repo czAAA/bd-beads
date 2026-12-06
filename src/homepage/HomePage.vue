@@ -405,6 +405,8 @@ const shelfFlow = useShelfFlow({
   selection: () => undefined,
   showToast,
   messages: () => t.value,
+  locale: () => locale.value,
+  addProject: (project) => library.value?.addProjects([project]),
   dialogs,
 })
 
@@ -421,7 +423,8 @@ const importClash = useImportClashFlow({
   dialogs,
 })
 
-function onImport(projects: Project[], pictures: ReadonlyMap<string, Blob>, motifs: readonly Motif[]) {
+function onImport(projects: Project[], pictures: ReadonlyMap<string, Blob>, motifs: readonly Motif[], motifFile = false) {
+  if (motifFile) return void shelfFlow.importMotifFile(motifs)
   importClash.onImport(projects, pictures)
   void shelfFlow.importShelf(motifs)
 }

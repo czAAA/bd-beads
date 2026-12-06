@@ -52,6 +52,11 @@ const {
   onRenameMotif,
   onMoveMotif,
   onRemoveMotif,
+  onSaveExportedMotif,
+  onSaveMotifFile,
+  onSaveShelfFile,
+  onSaveLibraryProjectFile,
+  onMakeProject,
   exporting,
   onExportPng,
   onExportPdf,
@@ -140,6 +145,7 @@ const chosenStarter = ref<StarterId>()
       @export-png="onExportPng"
       @export-pdf="onExportPdf"
       @save-project-file="onSaveProjectFile"
+      @save-motif-file="onSaveExportedMotif"
       @save-maker-name="onSaveMakerName"
     />
   </PanelHost>
@@ -267,6 +273,10 @@ const chosenStarter = ref<StarterId>()
         @rename-motif="onRenameMotif"
         @move-motif="onMoveMotif"
         @remove-motif="onRemoveMotif"
+        @save-motif-file="onSaveMotifFile"
+        @save-shelf="onSaveShelfFile"
+        @save-project-file="onSaveLibraryProjectFile"
+        @make-project="onMakeProject"
       />
       <!-- Level 1 is New Project; its Pick a starter pushes the Starter gallery's categories, then a category's options,
         then a Starter's setup (ticket 0596). -->

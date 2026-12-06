@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { seenSelectionSize } from '../../domain/selection'
+import { seenSelectionSize, selectionHasBeads } from '../../domain/selection'
+import PanelItem from '../shell/PanelItem.vue'
 import { computed, shallowRef } from 'vue'
 import ExportRows from './ExportRows.vue'
 import type { Project } from '../../domain/project'
@@ -7,7 +8,7 @@ import type { FrameId } from '../../domain/grid'
 import type { Selection } from '../../domain/selection'
 import { useI18n } from '../../i18n/useI18n'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { projectNameOf } from '../../domain/layerRecord'
+import { frameById, frameOf, lastEditedFrameId, projectNameOf } from '../../domain/layerRecord'
 import { loadPrintCode, type PrintCode } from '../../rendering/loadPrintCode'
 import type { ExportChoice } from '../../composables/shell/openPanel'
 
@@ -34,6 +35,8 @@ const emit = defineEmits<{
   'export-png': [part?: Project]
   'export-pdf': [typedName?: string, part?: Project]
   'save-project-file': []
+  /** Save Motif file (ticket 1309): the Selection's or the chosen Frame's beads. */
+  'save-motif-file': []
   'save-maker-name': [name: string]
 }>()
 
@@ -47,6 +50,12 @@ loadPrintCode().then(
 /** The Project the rows are about: the Selection laid as a Frame, or the open Project itself. None while a Selection's is
  * not yet worked out, which leaves the rows out. */
 const shown = computed(() => (props.selection ? printCode.value?.selectionPart(props.project, props.selection, t.value.frame.partFileName) : props.project))
+/** The Motif file's row (ticket 1309) is of the Selection, or the chosen Frame; it waits for beads. */
+const motifSource = computed(() => !!props.selection || !!frameOf(props.project))
+const motifEmpty = computed(() => {
+  if (props.selection) return !selectionHasBeads(props.project, props.selection)
+  return Object.keys(frameById(props.project, props.frame ?? lastEditedFrameId(props.project))?.beads ?? {}).length === 0
+})
 /** An export of the Selection hands its part on (ticket 1210); the Frame's export carries nothing more. */
 const onPng = () => (props.selection ? emit('export-png', shown.value) : emit('export-png'))
 const onPdf = (typedName?: string) => (props.selection ? emit('export-pdf', typedName, shown.value) : emit('export-pdf', typedName))
@@ -64,6 +73,7 @@ const title = computed(() => (props.selection ? fillBlanks(t.value.frame.exporti
       </span>
     </div>
     <ExportRows v-if="shown" :project="shown" :frame="selection ? undefined : frame" :exporting="exporting" :opens-on="opensOn" @fit="emit('fit')" @select-frame="emit('select-frame')" @select-piece-frame="emit('select-piece-frame')" @pick-frame="emit('pick-frame', $event)" @export-png="onPng" @export-pdf="onPdf" @save-project-file="emit('save-project-file')" @save-maker-name="emit('save-maker-name', $event)" />
+    <PanelItem v-if="motifSource" icon="shelf" :disabled="motifEmpty" :name="t.projects.saveMotifFile" :body="t.frame.exportMotifFileBody" :disabled-body="t.frame.exportMotifFileEmpty" data-testid="export-motif-file" @select="emit('save-motif-file')">{{ t.projects.saveMotifFile }}</PanelItem>
   </div>
 </template>
 
