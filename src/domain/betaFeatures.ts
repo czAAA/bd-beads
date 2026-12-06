@@ -20,3 +20,8 @@ export function betaSubject(name: string): string {
 export function customFrameName(starter: string): string {
   return `Custom frame: ${starter}`
 }
+
+/** Whether a Custom frame of this shape still carries the Beta chip: every shape but the Fringe earring. */
+export function customFrameInBeta(shape: string | undefined): boolean {
+  return shape !== undefined && shape !== 'fringeEarring'
+}

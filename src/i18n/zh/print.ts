@@ -70,6 +70,8 @@ export const print: PrintTranslations = {
       faceNote: '此图样只是一面：万花筒环 {total} 个三角形中的 {parts} 个。其他每一面请各建一个边框。',
       pairNote: '(2A) 是转角对：两颗珠一起穿上。| 表示一条边到此结束。',
       middlePairNote: '(2A) 是中间对：两颗珠一起穿上。',
+      earringsCopy: '这只耳环做两次：第二只与第一只完全相同。',
+      earringsTwo: '两只耳环：先做第一只，再做第二只，它的行接在后面。',
     },
   },
 }

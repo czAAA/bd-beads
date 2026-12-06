@@ -167,6 +167,7 @@ function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], 
   if (chart.count) notes.push(chart.count === 'even' ? t.evenCount : t.oddCount)
   if (chart.marked) notes.push(t.sides)
   notes.push(fillBlanks(t.runNote, { bead: RUN_NOTE_BEAD }))
+  if (chart.earrings) notes.push(chart.earrings === 'copy' ? t.earringsCopy : t.earringsTwo)
   if (chart.rows.some((row) => row.sides)) notes.push(t.pairNote)
   if (chart.rows.some((row) => row.spine)) notes.push(t.middlePairNote)
   return {

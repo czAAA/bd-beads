@@ -245,7 +245,9 @@ describe('an Earring Starter (ticket 0597)', () => {
   it('is a brick-stitch Fringe earring of its top and fringe, its Fringe style the design\'s: the V fringe 87 beads', () => {
     const project = starterProject(starterById('vFringe'), { name: 'Drop', beadId, ...asDesigned('vFringe') })
     expect(layersView(project)).toMatchObject({ technique: 'brick', frame: { shape: 'fringeEarring', technique: 'brick', settings: { topWidth: 7, topRows: 6, fringeStyle: 'v', fringeLength: 12 } } })
-    expect(frameOf(project)!.beads).toEqual(starterDesign(starterById('vFringe')))
+    // A pair: the design in the first earring, its reflection in the second.
+    expect(frameOf(project)!.beads).toMatchObject(starterDesign(starterById('vFringe')))
+    expect(beadCount(frameOf(project)!.beads)).toBe(2 * beadCount(starterDesign(starterById('vFringe'))))
     expect(starterBeadCount(starterById('vFringe'), asDesigned('vFringe'), delica)).toBe(87)
     expect(starterBeadCount(starterById('straightFringe'), asDesigned('straightFringe'), delica)).toBe(97)
   })

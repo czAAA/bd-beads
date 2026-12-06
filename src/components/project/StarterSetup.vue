@@ -49,7 +49,7 @@ import { layerSummary } from './layerSettingsOf'
 import StarterPicture from './StarterPicture.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
-import { customFrameName } from '../../domain/betaFeatures'
+import { customFrameInBeta, customFrameName } from '../../domain/betaFeatures'
 import BetaChip from '../ui/BetaChip.vue'
 
 // A Starter's setup (tickets 0596, 0597, 0671, 0952; StarterGallery card, Setup): the live picture, its sizes and
@@ -258,7 +258,7 @@ function onSubmit() {
       <StarterPicture :starter="starter" :choice="choice" :bead-id="bead?.id" :drawn-px="320" />
     </div>
     <p v-if="starter.shape" class="starter-setup__option" data-testid="starter-setup-option">
-      {{ optionName }}<BetaChip feature="customFrames" :name="customFrameName(optionName)" />
+      {{ optionName }}<BetaChip v-if="customFrameInBeta(starter.shape)" feature="customFrames" :name="customFrameName(optionName)" />
     </p>
 
     <template v-for="row in rows" :key="'size' in row ? row.size.id : 'pick' in row ? row.pick.id : 'system'">
