@@ -166,6 +166,28 @@ describe('useProjectLibrary', () => {
     expect(grid[1]![1]!.color).toBe('#e63746')
   })
 
+  it('replaces a Project by an imported one of its id: at the front, saved now, still open, and Undo brings the old one back (ticket 1308)', () => {
+    const library = useProjectLibrary()
+    const mine = makeProject({ updatedAt: 1000 })
+    const other = makeProject({ updatedAt: 500 })
+    library.addProject(other)
+    library.addProject(mine)
+    library.openProject(mine.id)
+
+    const undo = library.replaceImported(withPaintedCell({ ...mine, updatedAt: 2000 }, 0, 0))
+
+    expect(library.projects.value.map((project) => project.id)).toEqual([mine.id, other.id])
+    expect(painted(library.activeProject.value)).toBe('#e63746')
+    expect(library.activeProjectId.value).toBe(mine.id)
+    expect(painted(loadProjects().find((project) => project.id === mine.id))).toBe('#e63746')
+
+    undo()
+
+    expect(library.projects.value).toHaveLength(2)
+    expect(painted(library.projects.value.find((project) => project.id === mine.id))).toBeNull()
+    expect(painted(loadProjects().find((project) => project.id === mine.id))).toBeNull()
+  })
+
   it('removes a Project, persists the removal, and opens another remaining one, or none once the last is gone', () => {
     const library = useProjectLibrary()
     const first = makeProject({ updatedAt: 1000 })

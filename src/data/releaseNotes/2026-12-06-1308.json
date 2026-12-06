@@ -1,13 +1,13 @@
 {
   "date": "2026-12-06",
-  "kind": "fixed",
+  "kind": "new",
   "line": {
-    "en": "Exported files are named by the Frame, the maker and the Technique, and the cover no longer says “No account”",
-    "es": "Los archivos exportados se nombran por el marco, la autoría y la técnica, y la portada ya no dice «Sin cuenta»",
-    "pl": "Wyeksportowane pliki noszą nazwę ramki, autora i techniki, a okładka nie pisze już „Bez konta”",
-    "uk": "Експортовані файли називаються за рамкою, авторством і технікою, а обкладинка більше не каже «Без акаунта»",
-    "ru": "Экспортированные файлы называются по рамке, автору и технике, а обложка больше не пишет «Без аккаунта»",
-    "be": "Экспартаваныя файлы называюцца па рамцы, аўтару і тэхніцы, а вокладка больш не піша «Без акаўнта»",
-    "zh": "导出的文件现在按画框、作者和技法命名，封面也不再写“无需账号”"
+    "en": "Opening a Project file you already have now asks whether to replace it, keep yours or save a copy, and Replace can be undone",
+    "es": "Abrir un archivo de proyecto que ya tienes ahora pregunta si reemplazarlo, conservar el tuyo o guardar una copia, y Reemplazar se puede deshacer",
+    "pl": "Otwarcie pliku projektu, który już masz, pyta teraz, czy go zastąpić, zachować swój, czy zapisać kopię, a Zastąp można cofnąć",
+    "uk": "Відкриття файлу проєкту, який у вас уже є, тепер питає, замінити його, залишити свій чи зберегти копію, а Замінити можна скасувати",
+    "ru": "Открытие файла проекта, который у вас уже есть, теперь спрашивает, заменить его, оставить свой или сохранить копию, а Заменить можно отменить",
+    "be": "Адкрыццё файла праекта, які ў вас ужо ёсць, цяпер пытае, замяніць яго, пакінуць свой ці захаваць копію, а Замяніць можна адмяніць",
+    "zh": "打开你已有的项目文件时，现在会询问是替换、保留你的版本还是另存为副本，并且“替换”可以撤销"
   }
 }

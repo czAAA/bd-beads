@@ -44,6 +44,7 @@ import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { canvasOf, frameOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn, withRowMarks, withStartBackground } from '../../domain/layerRecord'
 import { canvasWeave } from '../../domain/layerWeave'
 import { useExportFlow } from '../export/useExportFlow'
+import { useImportClashFlow } from '../import/useImportClashFlow'
 import { useImportSwitchFlow } from '../import/useImportSwitchFlow'
 import { useNewProjectFlow } from '../project/useNewProjectFlow'
 import type { OpenPanel } from './openPanel'
@@ -143,6 +144,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     addProjects,
     names: projectNames,
     replaceProject,
+    replaceImported,
     removeProject,
     removed: removedProject,
     restoreRemoved,
@@ -890,11 +892,27 @@ function wireAppShell(services: Services, options: ShellOptions) {
     messages,
     locale: () => locale.value,
   })
-  /** Imported Projects bring their reference images' pictures, kept under the ids they came in under. */
+  /** An import's answers applied (ticket 1308): imported Projects bring their reference images' pictures, kept under the
+   * ids they came in under; one that replaced the open Project starts its Undo and Selection afresh. */
+  const importClash = useImportClashFlow({
+    held: () => [...projects.value, ...sealed.value],
+    replaceImported,
+    openProject,
+    commit: ({ added, replaced, pictures }) => {
+      void referenceImage.keepImported(pictures)
+      sinceFile.imported([...added, ...replaced].map((project) => project.id))
+      if (replaced.some((project) => project.id === activeProjectId.value)) {
+        resetHistory()
+        resetSelection()
+      }
+      importSwitch.onImportProjects(added, replaced)
+    },
+    showToast,
+    messages,
+    dialogs,
+  })
   const onImportProjects = (imported: Project[], pictures: ReadonlyMap<string, Blob> = new Map(), shelf: readonly Motif[] = []) => {
-    void referenceImage.keepImported(pictures)
-    sinceFile.imported(imported.map((project) => project.id))
-    importSwitch.onImportProjects(imported)
+    importClash.onImport(imported, pictures)
     void shelfFlow.importShelf(shelf)
   }
 
@@ -1639,6 +1657,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
       deleteAllCount: computed(() => projects.value.length + sealed.value.length),
       onSaveAndDeleteAllProjects: manageProject.onSaveAndDeleteAllProjects,
       pendingShelfImport: shelfFlow.pendingImport,
+      pendingImportClash: importClash.pending,
+      onImportClashAnswer: importClash.onAnswer,
+      onImportClashCancel: importClash.onCancel,
       onShelfImportAnswer: (mode: ShelfImport) => void shelfFlow.onImportAnswer(mode),
       onConfirmLeaveConverter: convertImage.onConfirmLeave,
       onConfirmRemoveReferenceImage: referenceImage.confirmRemove,

@@ -38,7 +38,7 @@ async function pickFile(wrapper: ReturnType<typeof mount>, contents: string | Fi
 describe('ProjectImport import', () => {
   it('puts no accept filter on either file input on a touch device, so an iPad does not grey out .openbeads (ticket 469)', () => {
     for (const compact of [false, true]) {
-      const input = mount(ProjectImport, { props: { projects: [], compact } }).find('[data-testid="import-file"]')
+      const input = mount(ProjectImport, { props: { compact } }).find('[data-testid="import-file"]')
       expect(input.exists()).toBe(true)
       expect(input.attributes('accept')).toBeUndefined()
     }
@@ -48,7 +48,7 @@ describe('ProjectImport import', () => {
     Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 0 })
     try {
       for (const compact of [false, true]) {
-        const input = mount(ProjectImport, { props: { projects: [], compact } }).find('[data-testid="import-file"]')
+        const input = mount(ProjectImport, { props: { compact } }).find('[data-testid="import-file"]')
         expect(input.attributes('accept')).toBe('.openbeads')
       }
     } finally {
@@ -58,7 +58,7 @@ describe('ProjectImport import', () => {
 
   it('hands back the Projects in a single-Project file', async () => {
     const project = makeProject('Fox')
-    const wrapper = mount(ProjectImport, { props: { projects: [] } })
+    const wrapper = mount(ProjectImport)
 
     await pickFile(wrapper, serializeProject(project))
 
@@ -67,7 +67,7 @@ describe('ProjectImport import', () => {
   })
 
   it('names a Project whose name is only spaces as a Project left unnamed is named (ticket 0988)', async () => {
-    const wrapper = mount(ProjectImport, { props: { projects: [] } })
+    const wrapper = mount(ProjectImport)
 
     await pickFile(wrapper, serializeProject(withLayer(makeProject('Fox'), 'canvas', { name: '     ' })))
 
@@ -77,28 +77,26 @@ describe('ProjectImport import', () => {
 
   it('hands back a whole library at once', async () => {
     const library = [makeProject('Fox'), makeProject('Owl')]
-    const wrapper = mount(ProjectImport, { props: { projects: [] } })
+    const wrapper = mount(ProjectImport)
 
     await pickFile(wrapper, serializeLibrary(library))
 
     expect(wrapper.emitted('import')).toEqual([[library, new Map(), []]])
   })
 
-  it('brings in a Project that clashes with a local one under a new identity, keeping both', async () => {
-    const local = makeProject('Fox')
-    const incoming = paintAt(local, [{ row: 0, column: 0 }], '#e63746')
-    const wrapper = mount(ProjectImport, { props: { projects: [local] } })
+  it('hands a Project back with the id the file gave it, a taken one being the library\'s to ask about (ticket 1308)', async () => {
+    const incoming = paintAt(makeProject('Fox'), [{ row: 0, column: 0 }], '#e63746')
+    const wrapper = mount(ProjectImport)
 
     await pickFile(wrapper, serializeProject(incoming))
 
     const [added] = wrapper.emitted('import')![0] as [Project[]]
-    expect(added).toHaveLength(1)
-    expect(added[0]!.id).not.toBe(local.id)
+    expect(added[0]!.id).toBe(incoming.id)
     expect(frameGrid(added[0]!)[0]![0]!.color).toBe('#e63746')
   })
 
   it('says a damaged Project file is damaged, and imports nothing', async () => {
-    const wrapper = mount(ProjectImport, { props: { projects: [] } })
+    const wrapper = mount(ProjectImport)
 
     await pickFile(wrapper, 'this is not a project')
     expect(wrapper.get('[data-testid="import-error"]').text()).toBe(en.transfer.damagedFile)
@@ -107,7 +105,7 @@ describe('ProjectImport import', () => {
   })
 
   it('points a picture at Convert image, and says anything else is not a Project file (ticket 0859)', async () => {
-    const wrapper = mount(ProjectImport, { props: { projects: [] } })
+    const wrapper = mount(ProjectImport)
 
     await pickFile(wrapper, new File(['\x89PNG'], 'sunflower.png', { type: 'image/png' }))
     expect(wrapper.get('[data-testid="import-error"]').text()).toBe(en.transfer.pictureFile)
@@ -122,7 +120,7 @@ describe('ProjectImport testidPrefix (ticket 168)', () => {
   })
 
   it('prefixes its testids and shows the inline result', async () => {
-    const wrapper = mount(ProjectImport, { props: { projects: [], testidPrefix: 'menu-' } })
+    const wrapper = mount(ProjectImport, { props: { testidPrefix: 'menu-' } })
     const input = wrapper.find<HTMLInputElement>('[data-testid="menu-import-file"]')
     Object.defineProperty(input.element, 'files', {
       configurable: true,

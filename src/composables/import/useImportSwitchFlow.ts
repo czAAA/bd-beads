@@ -38,12 +38,14 @@ export function useImportSwitchFlow(deps: ImportSwitchFlowDeps) {
    * an empty library. */
   const pendingImportOpens = computed(() => (pendingImport.value ? mostRecentlyUpdated(pendingImport.value.projects) : undefined))
 
-  /** Imported Projects join the library (which opens one when none is open); with a Project open, the question asks
-   * whether to open what came in. */
-  function onImportProjects(imported: Project[]) {
-    const wasOpen = deps.currentProject() !== undefined
-    const joined = deps.addProjects(imported)
-    if (!wasOpen || joined.length === 0) return
+  /** Imported Projects join the library (which opens one when none is open), and `replaced` ones, already in it, took the
+   * place of the held one of their id (ticket 1308); with a Project open, the question asks whether to open what
+   * came in, but for the open Project itself. */
+  function onImportProjects(imported: Project[], replaced: Project[] = []) {
+    const open = deps.currentProject()
+    const added = imported.length > 0 ? deps.addProjects(imported) : []
+    const joined = [...added, ...replaced.filter((project) => project.id !== open?.id)]
+    if (!open || joined.length === 0) return
     const cameAs = new Map(imported.map((project) => [project.id, projectNameOf(project)]))
     const takenNames = new Map<string, string>()
     for (const project of joined) {

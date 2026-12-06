@@ -11,6 +11,7 @@ type DialogId =
   | 'remove-section'
   | 'replace-bead'
   | 'import-switch'
+  | 'import-clash'
   | 'switch-project'
   | 'delete-project'
   | 'delete-all-projects'

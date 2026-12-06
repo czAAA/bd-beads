@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ImportClashModal from '../import/ImportClashModal.vue'
 import ShelfImportModal from '../project/ShelfImportModal.vue'
 import { computed } from 'vue'
 import { fillBlanks } from '../../domain/fillBlanks'
@@ -75,6 +76,9 @@ const {
   deleteAllCount,
   onSaveAndDeleteAllProjects,
   pendingShelfImport,
+  pendingImportClash,
+  onImportClashAnswer,
+  onImportClashCancel,
   onShelfImportAnswer,
   feedbackRequest,
   onCloseFeedback,
@@ -333,6 +337,13 @@ const deleteAllChoices = computed<Choice[]>(() => [
     :choices="deleteAllChoices"
     @choose="$event === 'save-and-delete' ? onSaveAndDeleteAllProjects() : onConfirmDeleteAllProjects()"
     @cancel="onCancelDeleteAllProjects"
+  />
+
+  <ImportClashModal
+    v-if="open === 'import-clash' && pendingImportClash"
+    :clashes="pendingImportClash.clashes"
+    @answer="onImportClashAnswer"
+    @cancel="onImportClashCancel"
   />
 
   <ShelfImportModal

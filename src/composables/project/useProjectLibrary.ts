@@ -43,6 +43,9 @@ export interface ProjectLibrary {
   /** Every name the library holds, sealed Projects' too: what a new or imported name must not repeat (tickets 0860, 0866). */
   names: () => string[]
   replaceProject: (project: Project, options?: ReplaceOptions) => void
+  /** An imported Project takes the place of the one with its id (ticket 1308, ADR 0105): at the front, saved now, open
+   * still if that was. Hands back what puts the old one, in its stored form, back as it was. */
+  replaceImported: (project: Project) => () => void
   /** Removes a Project from this device and holds it in memory as `removed`, for Delete's Undo (ticket 0983). */
   removeProject: (id: string) => void
   /** The Project removed last, held in memory only (never stored) until Undo brings it back or the hold is let go: its
@@ -368,6 +371,24 @@ export function useProjectLibrary(
     replaceProject(project: Project, options?: ReplaceOptions) {
       toFront(project)
       commit(options)
+    },
+
+    replaceImported(project: Project) {
+      const old = inMemory().find((each) => each.id === project.id)
+      toFront(project)
+      sealed.value = sealed.value.filter((each) => each.id !== project.id)
+      commit()
+      return () => {
+        if (!old) return
+        const rest = projects.value.filter((each) => each.id !== old.id)
+        if (isSealed(old)) {
+          projects.value = rest
+          sealed.value = [...sealed.value, old]
+        } else {
+          projects.value = inSavedOrder([...rest, old])
+        }
+        commit()
+      }
     },
 
     /** Removes a Project; if it was the open one, the most recently updated of the rest takes its place. */
