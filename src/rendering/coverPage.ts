@@ -77,22 +77,26 @@ function drawPiece(context: CanvasRenderingContext2D, project: Project, layout: 
   context.fill()
 
   const scale = context.getTransform().a
-  const tile = document.createElement('canvas')
-  tile.width = Math.max(1, Math.ceil(piece.width * scale))
-  tile.height = Math.max(1, Math.ceil(piece.height * scale))
-  const tileContext = tile.getContext('2d')
-  if (!tileContext) return
-  const region = { x: start.x * zoom * scale, y: start.y * zoom * scale, width: tile.width, height: tile.height }
-  renderProject(tileContext, { project, space: spaceOf(project, false, ref), region, zoom: zoom * scale, theme: COVER_THEME, rowMarks: false, positionMarks: false, drawBead: paintedOnly })
-  // A shadow's offset and blur are in device px, whatever the transform.
-  context.save()
-  context.shadowColor = shadowColor()
-  context.shadowOffsetY = SHADOW.down * scale
-  context.shadowBlur = SHADOW.blur * scale
-  context.drawImage(tile, piece.x, piece.y, tile.width / scale, tile.height / scale)
-  context.restore()
-  tile.width = 0
-  tile.height = 0
+  // A pair is two pieces, each drawn from its own half of the Schema; any other piece is one.
+  const pieces = layout.halves ?? [{ box: piece, start }]
+  for (const { box, start: from } of pieces) {
+    const tile = document.createElement('canvas')
+    tile.width = Math.max(1, Math.ceil(box.width * scale))
+    tile.height = Math.max(1, Math.ceil(box.height * scale))
+    const tileContext = tile.getContext('2d')
+    if (!tileContext) return
+    const region = { x: from.x * zoom * scale, y: from.y * zoom * scale, width: tile.width, height: tile.height }
+    renderProject(tileContext, { project, space: spaceOf(project, false, ref), region, zoom: zoom * scale, theme: COVER_THEME, rowMarks: false, positionMarks: false, drawBead: paintedOnly })
+    // A shadow's offset and blur are in device px, whatever the transform.
+    context.save()
+    context.shadowColor = shadowColor()
+    context.shadowOffsetY = SHADOW.down * scale
+    context.shadowBlur = SHADOW.blur * scale
+    context.drawImage(tile, box.x, box.y, tile.width / scale, tile.height / scale)
+    context.restore()
+    tile.width = 0
+    tile.height = 0
+  }
 }
 
 /** The title's lines: at most two, the second ending in an ellipsis when the title runs on. */

@@ -5,6 +5,7 @@ import type { Technique } from '../domain/weave'
 import { COVER_PAD, coverPageLayout as laidCover } from './coverPageLayout'
 import { A4_PORTRAIT, displayedGrid, mm, PRINT_MARGIN } from './printPlan'
 import { bareProject } from '../testUtils/layerFields'
+import { designSizes, starterById, starterProject } from '../domain/starters'
 
 const shape = (technique: Technique, columns: number, rows: number, rotation: Rotation = 0) => bareProject({ technique, orientation: rotation, beads: {}, frame: { technique, row: 0, column: 0, columns, rows, beads: {} } })
 
@@ -50,5 +51,19 @@ describe('coverPageLayout', () => {
     expect(trimmed.piece).toEqual(coverPageLayout(shape('loom', 13, 30)).piece)
     expect(trimmed.start).toEqual({ x: 8 * stepAcross, y: 4 * stepDown })
     expect(coverPageLayout(shape('loom', 30, 39)).start).toEqual({ x: 0, y: 0 })
+  })
+
+  it('lays a pair of earrings as two pieces, the second stepped down off the first\'s line and nothing outside the board\'s pad', () => {
+    const project = starterProject(starterById('vFringe'), { name: 'Drop', beadId: 'miyuki/delica/11-0', sizes: designSizes(starterById('vFringe')), useDesign: true })
+    const { board, piece, halves } = laidCover(project, frameIdIn(project))
+    const [first, second] = halves!
+
+    expect(first!.box.y).toBeCloseTo(piece.y, 6)
+    expect(second!.box.y).toBeGreaterThan(first!.box.y)
+    expect(second!.box.x).toBeGreaterThanOrEqual(first!.box.x + first!.box.width - 1e-6)
+    expect(second!.box.y + second!.box.height).toBeCloseTo(piece.y + piece.height, 6)
+    expect(piece.x - board.x).toBeGreaterThanOrEqual(COVER_PAD - 1e-6)
+    expect(piece.y - board.y).toBeGreaterThanOrEqual(COVER_PAD - 1e-6)
+    expect(second!.start.x).toBeGreaterThan(first!.start.x)
   })
 })

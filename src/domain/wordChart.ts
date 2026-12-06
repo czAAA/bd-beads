@@ -1,5 +1,7 @@
-import { colorAt, type Rect } from './canvas'
+import { colorAt, forEachBead, type BeadMap, type Rect } from './canvas'
 import { rotationSwapsAxes, type GridPosition, type Rotation, type FrameRef } from './grid'
+import { isPair } from './frameShape'
+import { SECOND_EARRING_COLUMN } from './frameLayout'
 import { frameRowOrder } from './rowProgress'
 import { frameQuarterTurnOf } from './table'
 import { frameWeave } from './layerWeave'
@@ -70,6 +72,9 @@ export interface WordChart {
    * point, a Fringe earring's top from its base and then its strands (ticket 0597), or parts in making order and then
    * their joins. */
   start?: 'centre' | 'point' | 'base' | 'parts'
+  /** A pair of earrings (a Fringe earring made twice): `copy` when the second is an exact copy of the first, so only the
+   * first is written and a note says to make it twice; `two` when they differ, both written, one after the other. */
+  earrings?: 'copy' | 'two'
 }
 
 // Where the Frame's first row lies on the displayed picture: the grid never turns, only its presentation does
@@ -198,12 +203,16 @@ function roundThePair(letters: readonly (string | undefined)[], { pair }: SpineR
  * no runs. */
 function customWordChart(project: Project, order: RowOrder, ref: FrameRef): WordChart {
   const beads = beadsOfLayer(project, ref)!
+  const frame = frameById(project, ref)
+  const earrings = frame && isPair(frame) ? (secondIsCopy(beads) ? 'copy' : 'two') : undefined
   let hasEmpty = false
   let parts = false
   let strands = false
   const rows: WordRow[] = []
   for (let pass = 0; pass < order.count; pass += 1) {
-    const step = order.stepOf!(pass)!
+    // The second earring of an exact copy is not written out again.
+    if (earrings === 'copy' && order.positionsOf(pass).some(({ column }) => column >= SECOND_EARRING_COLUMN)) continue
+    const step = earrings === 'copy' ? withoutPart(order.stepOf!(pass)!) : order.stepOf!(pass)!
     parts ||= step.kind === 'join' || (step.kind !== 'strand' && step.part !== undefined)
     strands ||= step.kind === 'strand'
     const letters = step.kind === 'join'
@@ -216,7 +225,7 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
     const sides = order.sidesOf?.(pass)
     const spine = order.spineOf?.(pass)
     const across = spine ? { marker: spine.from === 'left' ? ('L' as const) : ('R' as const), spine: roundThePair(letters, spine) } : {}
-    rows.push({ number: pass + 1, both: false, step, runs: runsOf(letters), ...(sides ? { sides: cutIntoSides(letters, sides) } : {}), ...across })
+    rows.push({ number: rows.length + 1, both: false, step, runs: runsOf(letters), ...(sides ? { sides: cutIntoSides(letters, sides) } : {}), ...across })
   }
   const first = order.stepOf!(0)
   return {
@@ -225,6 +234,21 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
     rows,
     lastNumber: rows.length,
     hasEmpty,
-    start: parts ? 'parts' : strands ? 'base' : first?.kind === 'row' ? 'point' : 'centre',
+    start: parts && !earrings ? 'parts' : strands ? 'base' : first?.kind === 'row' ? 'point' : 'centre',
+    ...(earrings ? { earrings } : {}),
   }
+}
+
+/** Whether a pair's second earring has every bead of the first, in the color it has, and no other. */
+function secondIsCopy(beads: BeadMap): boolean {
+  const [first, second] = [new Map<string, string>(), new Map<string, string>()]
+  forEachBead(beads, (row, column, hex) => (column >= SECOND_EARRING_COLUMN ? second.set(`${row}:${column - SECOND_EARRING_COLUMN}`, hex) : first.set(`${row}:${column}`, hex)))
+  return first.size === second.size && [...first].every(([key, hex]) => second.get(key) === hex)
+}
+
+/** A pass without its part's number: with one earring written out, there is no other part to tell it from. */
+function withoutPart(step: OrderStep): OrderStep {
+  if (step.kind === 'join' || step.kind === 'strand') return step
+  const { part: _part, ...rest } = step
+  return rest
 }

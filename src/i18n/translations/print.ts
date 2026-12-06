@@ -98,6 +98,10 @@ export interface PrintTranslations {
       pairNote: string
       /** What a Kite row's middle pair, its spine pair, looks like in it (ticket 0874). */
       middlePairNote: string
+      /** A pair of earrings whose second is an exact copy: only the first is written. */
+      earringsCopy: string
+      /** A pair of earrings that differ: both are written, one after the other. */
+      earringsTwo: string
     }
   }
 }

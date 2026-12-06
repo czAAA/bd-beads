@@ -79,6 +79,9 @@ export interface FrameLayout {
    * and back, so Row order reads the back from the face, and a count takes each bead twice but these, on both (the
    * tips), as indexes into `positions`. */
   back?: { shared: readonly number[] }
+  /** Two copies of one piece side by side (a pair of earrings): the vector from the first's beads to the second's, in
+   * bead widths. Mirror lays the second as the first's reflection, Repeat as its copy. */
+  pair?: LayoutPoint
 }
 
 /** Beads whose outlines lie this close touch, in bead widths (ticket 0723): side by side, end to end, a corner pair at
@@ -199,7 +202,7 @@ function joinedParts(parts: readonly RoundsPart[]): { positions: LayoutPosition[
 /** A layout worked out round 0, 0, moved so its beads sit in the middle of a box hugging them: half a bead's diagonal
  * round their centres, not the empty points of the shape's corners. Its Seams stop at the box. */
 function boxed(
-  raw: Pick<FrameLayout, 'positions' | 'panels' | 'seams' | 'beadDepth' | 'links' | 'symmetry' | 'twoPasses' | 'back'> & { joins?: readonly LayoutJoin[] },
+  raw: Pick<FrameLayout, 'positions' | 'panels' | 'seams' | 'beadDepth' | 'links' | 'symmetry' | 'twoPasses' | 'back' | 'pair'> & { joins?: readonly LayoutJoin[] },
   middle: LayoutPoint = { x: 0, y: 0 },
 ): FrameLayout {
   const pad = Math.hypot(0.5, raw.beadDepth / 2)
@@ -228,6 +231,7 @@ function boxed(
     ...(raw.symmetry ? { symmetry: raw.symmetry } : {}),
     ...(raw.twoPasses ? { twoPasses: raw.twoPasses } : {}),
     ...(raw.back ? { back: raw.back } : {}),
+    ...(raw.pair ? { pair: raw.pair } : {}),
   }
 }
 
@@ -381,11 +385,20 @@ export interface FringeSettings {
   topRows: number
   fringeStyle: 'straight' | 'v'
   fringeLength: number
+  /** Two earrings side by side, the second named from this column on (a pair); one where left out. */
+  pair?: boolean
 }
 
 /** A strand's beads are named from this row down, and by their strand as the column, so neither the top's rows nor a
  * strand's beads are renamed when Top rows or Fringe length change. */
 const STRAND_ROW = 1000
+
+/** A pair's second earring is named from this column on, so its beads keep their names as Width changes. A shortcut: a
+ * Width is at most 30, so no earring reaches it. */
+export const SECOND_EARRING_COLUMN = 1000
+
+/** The empty space between a pair's earrings, in bead widths. */
+const EARRING_GAP = 3
 
 /** A body row's name (ticket 0814): its place from the base row up, from this row on. Below the point's, so the rows of
  * the top read from the base up in the order of their names, and apart from them, so the point's beads keep their names
@@ -471,24 +484,43 @@ function columnsTop({ topWidth, topRows }: FringeSettings, top: FringeTop, posit
  * its base, a Seam between. The top is a point tapering from the Width (cut off by fewer Top rows), over a full-width
  * body of the rest. Every bead lies upright. */
 export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TOP, depth = 1): FrameLayout {
-  const { topWidth, topRows, fringeStyle, fringeLength } = settings
-  return remembered(`fringe:${topWidth}:${topRows}:${fringeStyle}:${fringeLength}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}`, () => {
+  const { topWidth, topRows, fringeStyle, fringeLength, pair = false } = settings
+  return remembered(`fringe:${topWidth}:${topRows}:${fringeStyle}:${fringeLength}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}:${pair}`, () => {
     const gap = fringeGap(depth)
+    const shift = topWidth + EARRING_GAP
     const positions: LayoutPosition[] = []
-    const bases = top.lines === 'columns' ? columnsTop(settings, top, positions, depth) : rowsTop(settings, top, positions, depth)
-    for (let strand = 0; strand < topWidth; strand += 1) {
-      for (let bead = 0; bead < strandLength(settings, strand); bead += 1) {
-        positions.push({ row: STRAND_ROW + bead, column: strand, panel: strand + 1, angle: 0, x: strand, y: bases[strand]! + depth + gap + bead * depth })
+    const panels: LayoutPanel[] = []
+    const seams: (readonly [LayoutPoint, LayoutPoint])[] = []
+    const lower: number[] = []
+    // One earring: its top (panel 0 of its own) and a strand under each column, then its Seams.
+    const earring = (index: number) => {
+      const [dx, columns] = [index * shift, index * SECOND_EARRING_COLUMN]
+      const first = positions.length
+      const bases = top.lines === 'columns' ? columnsTop(settings, top, positions, depth) : rowsTop(settings, top, positions, depth)
+      const topPanel = panels.length
+      panels.push({ part: topPanel, order: topPanel })
+      for (let at = first; at < positions.length; at += 1) positions[at] = { ...positions[at]!, panel: topPanel }
+      for (let strand = 0; strand < topWidth; strand += 1) {
+        const panel = panels.length
+        panels.push({ part: panel, order: panel, strand: true })
+        for (let bead = 0; bead < strandLength(settings, strand); bead += 1) {
+          positions.push({ row: STRAND_ROW + bead, column: strand, panel, angle: 0, x: strand, y: bases[strand]! + depth + gap + bead * depth })
+        }
       }
+      for (let at = first; at < positions.length; at += 1) positions[at] = { ...positions[at]!, column: positions[at]!.column + columns, x: positions[at]!.x + dx }
+      const level = bases.every((base) => base === 0)
+      // Under a peyote top the Seam steps with its columns' bases.
+      if (level) seams.push([{ x: dx - 0.5, y: (depth + gap) / 2 }, { x: dx + topWidth - 0.5, y: (depth + gap) / 2 }])
+      else seams.push(...bases.map((base, column) => [{ x: dx + column - 0.5, y: base + (depth + gap) / 2 }, { x: dx + column + 0.5, y: base + (depth + gap) / 2 }] as const))
+      lower.push(...bases.flatMap((base, column) => (base > 0 ? [column + columns] : [])))
     }
-    const panels: LayoutPanel[] = [{ part: 0, order: 0 }, ...Array.from({ length: topWidth }, (_unused, strand) => ({ part: strand + 1, order: strand + 1, strand: true as const }))]
-    const level = bases.every((base) => base === 0)
-    // Under a peyote top the Seam steps with its columns' bases.
-    const seams: (readonly [LayoutPoint, LayoutPoint])[] = level
-      ? [[{ x: -0.5, y: (depth + gap) / 2 }, { x: topWidth - 0.5, y: (depth + gap) / 2 }]]
-      : bases.map((base, column) => [{ x: column - 0.5, y: base + (depth + gap) / 2 }, { x: column + 0.5, y: base + (depth + gap) / 2 }] as const)
-    const lower = bases.flatMap((base, column) => (base > 0 ? [column] : []))
-    return boxed({ positions, panels, seams, beadDepth: depth, symmetry: MIRRORED_ACROSS, ...(top.twoPasses ? { twoPasses: { lower } } : {}) }, { x: (topWidth - 1) / 2, y: 0 })
+    earring(0)
+    if (pair) earring(1)
+    const middle = { x: ((pair ? shift : 0) + topWidth - 1) / 2, y: 0 }
+    return boxed(
+      { positions, panels, seams, beadDepth: depth, symmetry: MIRRORED_ACROSS, ...(top.twoPasses ? { twoPasses: { lower } } : {}), ...(pair ? { pair: { x: shift, y: 0 } } : {}) },
+      middle,
+    )
   })
 }
 
@@ -539,6 +571,7 @@ export function turnedLayout(layout: FrameLayout, turns: number): FrameLayout {
       centre: turn(from.centre),
       seams: from.seams.map(([start, end]) => [turn(start), turn(end)] as const),
       ...(from.symmetry ? { symmetry: { ...from.symmetry, line: from.symmetry.line + Math.PI / 2 } } : {}),
+      ...(from.pair ? { pair: { x: -from.pair.y, y: from.pair.x } } : {}),
     }
   }
   let turned = layout
