@@ -16,8 +16,9 @@ describe('the Homepage on touch (ticket 0962)', () => {
       const { root } = await mountAt(HomePage, { projectCount: 0, feedback: fakeFeedback() }, { locale: 'en', width })
       const steps = [...root.querySelectorAll<HTMLElement>('[data-testid="section-step"]')]
       expect(steps).toHaveLength(4)
-      // More below rides on the bar's top edge; its pad lies over no step.
-      const controls = { ...Object.fromEntries(steps.map((step) => [`step ${step.dataset.step}`, step])), 'more below': root.querySelector('[data-testid="more-below-button"]')! }
+      // More below, where Welcome is taller than its room, rides on the bar's top edge; its pad lies over no step.
+      const moreBelow = root.querySelector('[data-testid="more-below-button"]')
+      const controls = { ...Object.fromEntries(steps.map((step) => [`step ${step.dataset.step}`, step])), ...(moreBelow && { 'more below': moreBelow }) }
       expect(hitAreaProblems(controls, tokenPx(root, '--touch-target'))).toEqual([])
 
       await turnToSection(root, 'inside')

@@ -10,11 +10,11 @@ import GroupedList from './GroupedList.vue'
 import WelcomeCuff from './WelcomeCuff.vue'
 import { welcomeHeading, welcomeLine, welcomePromises } from './welcomeCopy'
 
-// The Welcome section (Homepage card, tickets 0830, 1157): the heading, its line, the way in (two `2xl` buttons: the one
-// primary and Projects library or, new, Start from a ready design, 0953), the cuff being woven with Row progress, and
-// four promises. On a phone the bar carries the way in, and the promises are a grouped list under the tile.
+// Welcome (Homepage card, tickets 0830, 1157, 1325), straight on the page: the heading, its line, the way in (two `2xl`
+// buttons), the cuff woven with Row progress as big as the room left gives it, and four promises. On a phone the bar
+// carries the way in, and the promises are a grouped list.
 const props = defineProps<{
-  /** Drawn for a phone: no button, the promises apart from the tile. */
+  /** Drawn for a phone: no button, the promises a grouped list. */
   phone?: boolean
   /** No Projects saved: the way in is Make your first Project. */
   isNew: boolean
@@ -44,7 +44,7 @@ function rowWidth(row: HTMLElement | null): number {
 }
 
 /** The way in at twice `lg` where both buttons fit on one row, a size down where they don't (a longer language, a
- * narrower tile), and wrapping only where neither fits (ticket 1130). */
+ * narrower screen), and wrapping only where neither fits (ticket 1130). */
 const wayIn = ref<HTMLElement | null>(null)
 const { width: wayInRoom } = useElementSize(wayIn)
 const wayInFit = useFittingForm({
@@ -59,74 +59,62 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
 </script>
 
 <template>
-  <!-- Named by its own heading, which sits in the tile, as What's inside names its own. -->
-  <section class="welcome" aria-labelledby="homepage-welcome" data-testid="homepage-welcome">
-    <div class="welcome__tile">
-      <!-- A sentence, balanced over as many lines as the tile's width asks: `data-wrap-ok` tells the fit check so. -->
-      <!-- The page's one h1 (ticket 0995): the sections under it are h2s. -->
-      <h1 id="homepage-welcome" class="welcome__heading" data-wrap-ok>{{ heading }}</h1>
-      <p class="welcome__line">{{ line }}</p>
-      <!-- The way in, twice the `lg` size: two buttons, so a new visitor's second is Start from a ready design. -->
-      <div v-if="!phone" ref="wayIn" class="welcome__way-in" :class="{ 'welcome__way-in--wraps': !wayInFit }">
-        <template v-if="isNew">
-          <AppButton variant="primary" :size="wayInSize" data-testid="welcome-make-first" @click="emit('makeFirstProject')">
-            {{ t.homepage.makeFirstProject }}
-          </AppButton>
-          <!-- The first Project, made at once, open on the Project panel's Starter gallery (ticket 0953). -->
-          <AppButton :size="wayInSize" icon="frame" data-testid="welcome-start-from-starter" @click="emit('startFromStarter')">
-            {{ t.homepage.welcome.startFromStarter }}
-          </AppButton>
-        </template>
-        <template v-else>
-          <AppButton variant="primary" :size="wayInSize" data-testid="welcome-open-editor" @click="emit('openEditor')">
-            {{ t.homepage.openEditor }}
-          </AppButton>
-          <AppButton :size="wayInSize" :action="savedProjects" data-testid="welcome-saved-projects" @click="emit('openSavedProjects')">
-            {{ savedProjects.name(t) }} · {{ count }}
-          </AppButton>
-        </template>
-      </div>
-      <WelcomeCuff class="welcome__cuff" :shown="shown" />
-      <!-- The promises: an icon, a name and its line each, nothing to press. -->
-      <ul v-if="!phone" class="welcome__promises" data-testid="welcome-promises">
-        <li v-for="promise in promises" :key="promise.id" class="welcome__promise" :data-testid="`welcome-promise-${promise.id}`">
-          <AppIcon class="welcome__promise-icon" :name="promise.icon" :size="18" />
-          <span class="welcome__promise-words">
-            <span class="welcome__promise-name">{{ promise.name }}</span>
-            <!-- The stop keeps a screen reader from running the name into its line. -->
-            <span class="welcome__stop">. </span>
-            <span class="welcome__promise-line">{{ promise.text }}</span>
-          </span>
-        </li>
-      </ul>
+  <!-- Named by its own heading, as What's inside names its own. -->
+  <section class="welcome" :class="{ 'welcome--phone': phone }" aria-labelledby="homepage-welcome" data-testid="homepage-welcome">
+    <!-- A sentence, balanced over as many lines as the width asks: `data-wrap-ok` tells the fit check so. -->
+    <!-- The page's one h1 (ticket 0995): the sections under it are h2s. -->
+    <h1 id="homepage-welcome" class="welcome__heading" data-wrap-ok>{{ heading }}</h1>
+    <p class="welcome__line">{{ line }}</p>
+    <!-- The way in, twice the `lg` size: two buttons, so a new visitor's second is Start from a ready design. -->
+    <div v-if="!phone" ref="wayIn" class="welcome__way-in" :class="{ 'welcome__way-in--wraps': !wayInFit }">
+      <template v-if="isNew">
+        <AppButton variant="primary" :size="wayInSize" data-testid="welcome-make-first" @click="emit('makeFirstProject')">
+          {{ t.homepage.makeFirstProject }}
+        </AppButton>
+        <!-- The first Project, made at once, open on the Project panel's Starter gallery (ticket 0953). -->
+        <AppButton :size="wayInSize" icon="frame" data-testid="welcome-start-from-starter" @click="emit('startFromStarter')">
+          {{ t.homepage.welcome.startFromStarter }}
+        </AppButton>
+      </template>
+      <template v-else>
+        <AppButton variant="primary" :size="wayInSize" data-testid="welcome-open-editor" @click="emit('openEditor')">
+          {{ t.homepage.openEditor }}
+        </AppButton>
+        <AppButton :size="wayInSize" :action="savedProjects" data-testid="welcome-saved-projects" @click="emit('openSavedProjects')">
+          {{ savedProjects.name(t) }} · {{ count }}
+        </AppButton>
+      </template>
     </div>
-    <GroupedList v-if="phone" :rows="promises" testid="welcome-promises" row-testid="welcome-promise" />
+    <WelcomeCuff class="welcome__cuff" :shown="shown" />
+    <!-- The promises: an icon, a name and its line each, nothing to press. -->
+    <ul v-if="!phone" class="welcome__promises" data-testid="welcome-promises">
+      <li v-for="promise in promises" :key="promise.id" class="welcome__promise" :data-testid="`welcome-promise-${promise.id}`">
+        <AppIcon class="welcome__promise-icon" :name="promise.icon" :size="18" />
+        <span class="welcome__promise-words">
+          <span class="welcome__promise-name">{{ promise.name }}</span>
+          <!-- The stop keeps a screen reader from running the name into its line. -->
+          <span class="welcome__stop">. </span>
+          <span class="welcome__promise-line">{{ promise.text }}</span>
+        </span>
+      </li>
+    </ul>
+    <GroupedList v-if="phone" class="welcome__list" :rows="promises" testid="welcome-promises" row-testid="welcome-promise" />
   </section>
 </template>
 
 <style scoped>
-/* The tile, at most `--welcome-tile-width` wide, centred; on a phone the promises' list 12px under it. */
+/* Straight on the page, the box's whole width: the heading, its line and the way in on top, the promises at the foot,
+ * and the cuff as big as the room between them gives it. */
 .welcome {
+  container: welcome / inline-size;
   display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: var(--space-12);
-  width: 100%;
-  max-width: var(--welcome-tile-width);
-  margin: 0 auto;
-}
-
-/* Under 744px: padding 24 20, the heading 34 on 38. */
-.welcome__tile {
-  display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   align-items: center;
-  box-sizing: border-box;
-  padding: var(--space-24) var(--space-20);
+  justify-content: center;
+  width: 100%;
+  padding-top: var(--space-24);
   text-align: center;
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
-  border-radius: var(--radius-lg);
 }
 
 .welcome__heading {
@@ -162,20 +150,17 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
   flex-wrap: wrap;
 }
 
-/* 18px under the way in, as the card has it. */
 .welcome__cuff {
-  margin-top: 1.125rem;
+  margin-top: var(--space-24);
 }
 
-/* The tile's width, inside its padding, under a hairline: one under another, two by two from 744, four across from
- * 1000, 24px apart. */
+/* The page's width under a hairline: one under another, two by two from 744, four across from 1000, 24px apart. */
 .welcome__promises {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12) var(--space-24);
   align-self: stretch;
-  /* 22px over the hairline, as the card has it. */
-  margin: 1.375rem 0 0;
+  margin: var(--space-24) 0 0;
   padding: var(--space-20) 0 0;
   text-align: left;
   list-style: none;
@@ -221,12 +206,20 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
   white-space: nowrap;
 }
 
-/* From 744px: padding 28 32 24, the heading 44 on 48, the promises two by two. */
-@container homepage (min-width: 744px) {
-  .welcome__tile {
-    padding: 1.75rem var(--space-32) var(--space-24);
-  }
+/* A phone's section scrolls, so Welcome is only as tall as it is, the cuff its whole width. */
+.welcome--phone {
+  flex: none;
+  padding-top: 0;
+}
 
+.welcome__list {
+  align-self: stretch;
+  margin-top: var(--space-24);
+  text-align: start;
+}
+
+/* From 744px: the heading 44 on 48, the promises two by two. */
+@container homepage (min-width: 744px) {
   .welcome__heading {
     font-size: var(--welcome-heading-size);
     line-height: 3rem;
@@ -237,21 +230,10 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
   }
 }
 
-/* From 1000px: padding 36 60 30, the promises four across. */
+/* From 1000px: the promises four across. */
 @container homepage (min-width: 1000px) {
-  .welcome__tile {
-    padding: 2.25rem 3.75rem 1.875rem;
-  }
-
   .welcome__promises {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* On a phone: padding 20 18. */
-@container homepage (max-width: 480px) {
-  .welcome__tile {
-    padding: var(--space-20) 1.125rem;
   }
 }
 </style>

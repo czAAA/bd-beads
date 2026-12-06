@@ -26,9 +26,9 @@ function wayIn(root: HTMLElement): { sizes: string[]; oneRow: boolean } {
   }
 }
 
-// The Welcome tile's way in (ticket 1130): two buttons twice as tall as `lg` where both fit on one row, a size down where
+// Welcome's way in (ticket 1130): two buttons twice as tall as `lg` where both fit on one row, a size down where
 // they don't, so they always stand side by side.
-describe("The Welcome tile's way in", () => {
+describe("Welcome's way in", () => {
   for (const projectCount of [0, 3]) {
     const who = projectCount ? 'with Projects' : 'a new visitor'
     for (const locale of SHIPPED) {
@@ -44,12 +44,13 @@ describe("The Welcome tile's way in", () => {
     })
   }
 
-  // The longer languages' heading and promises take more lines: the owner chose a small scroll there over a smaller piece.
-  for (const locale of ['en', 'zh'] as const) {
-    it(`leaves the tile whole at 1440 × 900 in ${locale}`, async () => {
+  // The cuff takes the room the rest leaves, so Welcome fits whole in every language, the cuff well over its old 544px.
+  for (const locale of SHIPPED) {
+    it(`leaves Welcome whole at 1440 × 900 in ${locale}, the cuff as big as the room gives`, async () => {
       const root = await welcomeAt1440(locale, 3)
       const section = root.querySelector<HTMLElement>('[data-testid="homepage-section-welcome"]')!
       expect(section.scrollHeight).toBeLessThanOrEqual(section.clientHeight + 1)
+      expect(root.querySelector('[data-testid="welcome-cuff-drawing"]')!.getBoundingClientRect().width).toBeGreaterThan(640)
     })
   }
 })
