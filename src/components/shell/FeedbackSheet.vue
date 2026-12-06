@@ -20,6 +20,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppMessage from '../ui/AppMessage.vue'
 import AppModal from '../ui/AppModal.vue'
+import ConfirmModal from '../ui/ConfirmModal.vue'
 import ChipRadioGroup from '../ui/form/ChipRadioGroup.vue'
 import FileButton from '../ui/form/FileButton.vue'
 import FormField from '../ui/form/FormField.vue'
@@ -52,6 +53,22 @@ const problem = ref<'wrong' | 'missing'>(props.request.prefill.problem ?? 'wrong
 const code = ref(props.request.prefill.code ?? '')
 const looksLike = ref('')
 const email = ref(props.request.email)
+
+/** Anything the person wrote or attached beyond what the sheet opened with: closing then asks first, so a report is
+ * never lost silently. The email and the language alone don't count. */
+const dirty = computed(
+  () =>
+    message.value !== (props.request.prefill.message ?? '') ||
+    code.value !== (props.request.prefill.code ?? '') ||
+    [shown, shouldSay, note, looksLike].some((field) => field.value.trim() !== '') ||
+    attached.value !== undefined,
+)
+const askingDiscard = ref(false)
+
+function requestCancel() {
+  if (dirty.value) askingDiscard.value = true
+  else emit('cancel')
+}
 
 /** The one screenshot the person attached (ticket 1180): shown before Send, removable, never taken by itself. */
 const attached = ref<{ screenshot: ReportScreenshot; size: number }>()
@@ -207,7 +224,7 @@ onBeforeUnmount(() => stopVerifying?.())
 </script>
 
 <template>
-  <AppModal :title="title" size="panel" data-testid="feedback-sheet" :data-kind="kind" @cancel="emit('cancel')">
+  <AppModal :title="title" size="panel" data-testid="feedback-sheet" :data-kind="kind" @cancel="requestCancel">
     <form id="feedback-sheet-form" class="feedback-sheet__form" novalidate @submit.prevent="submit">
       <p class="feedback-sheet__intro">{{ intro }}</p>
       <FormField v-if="kind === 'general'" :label="words.message" label-for="feedback-message" :error="shownError('message')">
@@ -325,12 +342,23 @@ onBeforeUnmount(() => stopVerifying?.())
     <div ref="verifyEl" class="feedback-sheet__verify" />
 
     <template #actions>
-      <AppButton variant="in-box" data-testid="feedback-cancel" @click="emit('cancel')">{{ words.cancel }}</AppButton>
+      <AppButton variant="in-box" data-testid="feedback-cancel" @click="requestCancel">{{ words.cancel }}</AppButton>
       <AppButton variant="primary" type="submit" form="feedback-sheet-form" :disabled="sending || shrinking" data-testid="feedback-send">
         {{ sending ? words.sending : words.send }}
       </AppButton>
     </template>
   </AppModal>
+  <!-- Closing a sheet with something written asks first; Keep writing is the default. -->
+  <ConfirmModal
+    v-if="askingDiscard"
+    data-testid="feedback-discard-modal"
+    :title="words.discardTitle"
+    :message="words.discardMessage"
+    :confirm-label="words.discardConfirm"
+    :cancel-label="words.discardKeep"
+    @confirm="emit('cancel')"
+    @cancel="askingDiscard = false"
+  />
 </template>
 
 <style scoped>

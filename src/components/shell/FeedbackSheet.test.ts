@@ -167,9 +167,27 @@ describe('FeedbackSheet', () => {
     expect(wrapper.get('[data-testid="feedback-copied"]').text()).toBe('Report copied.')
   })
 
-  it('cancels from its Cancel button', async () => {
+  it('cancels at once from its Cancel button when nothing was written', async () => {
     const { wrapper } = sheet(request('general'))
     await wrapper.get('[data-testid="feedback-cancel"]').trigger('click')
+    expect(wrapper.emitted('cancel')).toHaveLength(1)
+  })
+
+  it('asks before closing once something is written, and keeps the sheet on Keep writing', async () => {
+    const { wrapper } = sheet(request('general'))
+    await wrapper.get('[data-testid="feedback-message"]').setValue('The editor does not open.')
+    await wrapper.get('[data-testid="feedback-cancel"]').trigger('click')
+    expect(wrapper.emitted('cancel')).toBeUndefined()
+    await wrapper.get('[data-testid="confirm-modal-cancel"]').trigger('click')
+    expect(wrapper.find('[data-testid="feedback-discard-modal"]').exists()).toBe(false)
+    expect(wrapper.emitted('cancel')).toBeUndefined()
+  })
+
+  it('closes on Discard', async () => {
+    const { wrapper } = sheet(request('general'))
+    await wrapper.get('[data-testid="feedback-message"]').setValue('The editor does not open.')
+    await wrapper.get('[data-testid="feedback-cancel"]').trigger('click')
+    await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
     expect(wrapper.emitted('cancel')).toHaveLength(1)
   })
 
