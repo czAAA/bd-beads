@@ -178,7 +178,7 @@ export const tools: ToolsTranslations = {
     zoomFit: '缩放以显示全部内容。',
     colors: '设置用于涂色的颜色。',
     newProject: '开始一个空白项目，或从起始方案开始。',
-    importFile: '从 .openbeads 文件打开项目。',
+    importFile: '导入项目、项目库或纹样文件（.openbeads）。',
     changeName: '更改印在导出文件上的制作者姓名。',
     convertImage: '把图片变成图样。',
     makeEmpty: '点按一种颜色，去掉它的珠子。再点一次同一位置即可放回。',

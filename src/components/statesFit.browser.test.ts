@@ -12,6 +12,7 @@ import BeadColorList from './palette/BeadColorList.vue'
 import ProjectsLibrary from './project/ProjectsLibrary.vue'
 import StarterGallery from './project/StarterGallery.vue'
 import StarterSetup from './project/StarterSetup.vue'
+import ImportDropOverlay from './import/ImportDropOverlay.vue'
 import PictureDropOverlay from './import/PictureDropOverlay.vue'
 import EmptyCanvas from './canvas/EmptyCanvas.vue'
 import CanvasHint from './canvas/CanvasHint.vue'
@@ -97,6 +98,18 @@ const PictureDragged = defineComponent({
       window.dispatchEvent(new DragEvent('dragover', { dataTransfer: transfer, bubbles: true, cancelable: true }))
     })
     return () => h(PictureDropOverlay, { disabled: false })
+  },
+})
+
+/** The app's veil, a Project, library or Motif file being dragged over it (ticket 1313). */
+const FileDragged = defineComponent({
+  setup() {
+    onMounted(() => {
+      const transfer = new DataTransfer()
+      transfer.items.add(new File(['x'], 'library.openbeads'))
+      window.dispatchEvent(new DragEvent('dragover', { dataTransfer: transfer, bubbles: true, cancelable: true }))
+    })
+    return () => h(ImportDropOverlay, { disabled: false })
   },
 })
 
@@ -300,6 +313,7 @@ const CASES: FitCase[] = [
   ['BeadColorList failed', BeadColorList, { colors: beadColors('failed') }],
   ['Convert image page (no picture)', ConvertPageHost, wizardProps(false)],
   ['PictureDropOverlay', PictureDragged, {}],
+  ['ImportDropOverlay', FileDragged, {}],
   [
     'Convert image page (Leave a color out)',
     ConvertPageHost,

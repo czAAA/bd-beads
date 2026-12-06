@@ -182,7 +182,7 @@ export const tools: ToolsTranslations = {
     zoomFit: 'Zoom to fit everything.',
     colors: 'Set up the colors to paint with.',
     newProject: 'Start a blank Project, or begin from a Starter.',
-    importFile: 'Open a Project from a .openbeads file.',
+    importFile: 'Bring in a Project, library or Motif file (.openbeads).',
     changeName: "Change the maker's name printed on exports.",
     convertImage: 'Turn a picture into a bead pattern.',
     makeEmpty: 'Tap a color to leave its beads out. Tap the same place again to put them back.',

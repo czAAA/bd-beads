@@ -43,8 +43,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   select: [id: string]
   remove: [id: string]
-  /** The Projects a file held, ready to be saved. */
-  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: readonly Motif[], motifFile: boolean]
+  /** A file picked with Import file, for the app's one handler to read (ticket 1313). */
+  importFile: [file: File]
   rename: [id: string, name: string]
   pasteMotif: [id: string]
   removeMotif: [id: string]
@@ -161,7 +161,7 @@ watch(
 <template>
   <div class="projects-library" data-testid="project-list">
     <div class="projects-library__import" data-testid="menu-import">
-      <ProjectImport testid-prefix="menu-" value=".openbeads" @import="(imported, pictures, motifs, motifFile) => emit('import', imported, pictures, motifs, motifFile)" />
+      <ProjectImport testid-prefix="menu-" value=".openbeads" @file="emit('importFile', $event)" />
     </div>
     <PanelItem
       icon="export"

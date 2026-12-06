@@ -180,11 +180,18 @@ export interface ProjectsTranslations {
     /** In place of the count while the Project has never had a file (ticket 0987): why to save. */
     noFileWhy: string
   }
-  /** Open Project file and Save all Projects to a Project file, in the Projects library (ticket 0859: the file's one name). */
+  /** Import file and Save all Projects to a Project file, in the Projects library (tickets 0859, 1313). */
   transfer: {
     exportLibraryButton: string
     importLabel: string
+    /** The toast when several Projects came in (ticket 1313); `{count}`. */
     importedLabel: string
+    /** The toast when one Project came in: `{name}`. A file's Motifs follow as `importedMotifs`. */
+    importedOne: string
+    importedMotifs: PluralForms
+    /** The veil while a file is dragged over the app. */
+    dropTitle: string
+    dropLine: string
     /** Why a picked file didn't open (ticket 0859): not a Project file, a picture, a damaged Project file. */
     notProjectFile: string
     pictureFile: string

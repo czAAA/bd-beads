@@ -1,11 +1,11 @@
 # ImportResult
 
-**Approved 2026-12-06, not yet in the app (ticket 1312, ProjectsLibrary card):** "Open Project file" becomes **Import file** everywhere, and its result is one toast that says where things landed ("Imported “{name}” to Projects. {count} Motifs added to the Shelf.", with **Open** when one Project came in), whether the file was picked or dropped anywhere in the app. Errors are the same words, in a `danger` toast. What follows stays true until then.
+**Approved 2026-12-06, in the app since ticket 1313 (ProjectsLibrary card):** "Open Project file" becomes **Import file** everywhere, and its result is one toast that says where things landed ("Imported “{name}” to Projects. {count} Motifs added to the Shelf.", with **Open** when one Project came in), whether the file was picked or dropped anywhere in the app. Errors are the same words, in a `danger` toast. The result line and the lines below no longer show; the words of the errors stay.
 
-The result or error of Open Project file (ticket 0859: in is "Open Project file" everywhere).
+The result or error of Import file (ticket 0859, 1313).
 
 - Results and errors show under the control that caused them, on a line of their own that wraps, as DESIGN.md says: no shadow, no close; they go when the next action happens.
-- In the Menu panel the line shows under the Open Project file row, its text from the rows' label column, and the panel stays open after an import (ticket 523); there is no import toast. Under the empty Canvas's buttons it takes a row of its own.
+- In the Menu panel the line shows under the Import file row, its text from the rows' label column, and the panel stays open after an import (ticket 523); there is no import toast. Under the empty Canvas's buttons it takes a row of its own.
 - **Result:** "Projects added: {count}".
 - **Errors** (`danger`, the `warning` icon), each saying what the file is and what to do (ticket 0859):
   - a picture (its type is `image/…` or its name ends in a picture's ending): "This is a picture. Use Convert image to turn it into beads."

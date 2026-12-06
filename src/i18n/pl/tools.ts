@@ -186,7 +186,7 @@ export const tools: ToolsTranslations = {
     zoomFit: 'Powiększ tak, aby zmieściło się wszystko.',
     colors: 'Ustaw kolory do malowania.',
     newProject: 'Zacznij pusty projekt albo wybierz starter.',
-    importFile: 'Otwórz projekt z pliku .openbeads.',
+    importFile: 'Wczytaj plik projektu, biblioteki lub motywu (.openbeads).',
     changeName: 'Zmień imię twórcy drukowane w eksportach.',
     convertImage: 'Zamień obraz w schemat.',
     makeEmpty: 'Dotknij koloru, by pominąć jego koraliki. Dotknij tego samego miejsca jeszcze raz, by je przywrócić.',

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "kind": "new",
+  "line": {
+    "en": "Import file brings in any .openbeads file, picked or dropped anywhere in the app, and a message says where it landed",
+    "ru": "«Импортировать файл» принимает любой файл .openbeads, выбранный или брошенный в любое место приложения, а сообщение говорит, куда он попал",
+    "uk": "«Імпортувати файл» приймає будь-який файл .openbeads, вибраний чи кинутий у будь-яке місце застосунку, а повідомлення каже, куди він потрапив",
+    "be": "«Імпартаваць файл» прымае любы файл .openbeads, выбраны ці кінуты ў любое месца праграмы, а паведамленне кажа, куды ён трапіў",
+    "zh": "“导入文件”可导入任何 .openbeads 文件，无论是选取的还是拖放到应用任意位置的，并会提示它去了哪里",
+    "es": "Importar archivo trae cualquier archivo .openbeads, elegido o soltado en cualquier parte de la app, y un aviso dice dónde quedó",
+    "pl": "Importuj plik wczytuje każdy plik .openbeads, wybrany lub upuszczony w dowolnym miejscu aplikacji, a komunikat mówi, gdzie trafił"
+  }
+}

@@ -48,7 +48,9 @@ async function pasteFromClipboard() {
 
 /** The first picture a clipboard or drop hands over, if any. */
 function pictureIn(transfer: DataTransfer | null | undefined): File | undefined {
-  return [...(transfer?.files ?? [])].find((file) => file.type.startsWith('image/') || file.type === '') ?? transfer?.files[0]
+  // A Project file dropped on the page is Import file's (ticket 1313), not a picture.
+  const files = [...(transfer?.files ?? [])].filter((file) => !/\.openbeads$/i.test(file.name))
+  return files.find((file) => file.type.startsWith('image/') || file.type === '') ?? files[0]
 }
 
 // Ctrl/Cmd+V anywhere on the page: a picture on the clipboard is taken; text pastes into a field as usual.
@@ -62,7 +64,9 @@ onMounted(() => document.addEventListener('paste', onPaste))
 onBeforeUnmount(() => document.removeEventListener('paste', onPaste))
 
 const dropping = ref(false)
-const carriesFiles = (event: DragEvent) => [...(event.dataTransfer?.types ?? [])].includes('Files')
+// Its own look is for a picture; any other file dragged over is Import file's veil (ticket 1313).
+const carriesFiles = (event: DragEvent) =>
+  [...(event.dataTransfer?.types ?? [])].includes('Files') && (!event.dataTransfer?.items?.length || [...event.dataTransfer.items].some((item) => item.type.startsWith('image/')))
 function onDragOver(event: DragEvent) {
   if (!carriesFiles(event)) return
   event.preventDefault()

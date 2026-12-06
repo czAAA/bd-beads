@@ -2,6 +2,7 @@
 import AppButton from '../ui/AppButton.vue'
 import AppMessage from '../ui/AppMessage.vue'
 import AppDialogs from './AppDialogs.vue'
+import ImportDropOverlay from '../import/ImportDropOverlay.vue'
 import PictureDropOverlay from '../import/PictureDropOverlay.vue'
 import CanvasPanel from '../canvas/CanvasPanel.vue'
 import AppPanels from './AppPanels.vue'
@@ -20,6 +21,7 @@ const {
   onExportMissed,
   onDismissMissed,
   onPictureForConvert,
+  onImportFile,
   dialogOpen,
   page,
 } = useShellFrame()
@@ -68,6 +70,9 @@ const {
 
     <!-- A picture dropped or pasted on the editor opens Convert image (spec 0645); on Convert image the page takes it. -->
     <PictureDropOverlay :disabled="!!dialogOpen || page !== 'editor'" @picture="onPictureForConvert" />
+
+    <!-- A Project, library or Motif file dropped anywhere on the app is imported, as Import file does (ticket 1313). -->
+    <ImportDropOverlay :disabled="!!dialogOpen" @file="onImportFile" />
 
   </div>
 </template>

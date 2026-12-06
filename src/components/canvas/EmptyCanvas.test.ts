@@ -21,7 +21,7 @@ describe('EmptyCanvas (EmptyCanvas card)', () => {
 
     expect(message.get('.empty-canvas__title').text()).toBe('No Project open yet')
     expect(message.get('.empty-canvas__hint').text()).toBe(
-      'Make one with New Project, open one from the Projects library, or open a Project file. Drag the Canvas around while holding Space.',
+      'Make one with New Project, open one from the Projects library, or import a file. Drag the Canvas around while holding Space.',
     )
     expect(message.find('[data-testid="empty-canvas-library"]').exists()).toBe(false)
     expect(message.find('[data-testid="slotted"]').exists()).toBe(true)
@@ -33,7 +33,7 @@ describe('EmptyCanvas (EmptyCanvas card)', () => {
     resetKeyHintsDevice()
     try {
       expect(mountEmpty().get('.empty-canvas__hint').text()).toBe(
-        'Make one with New Project, open one from the Projects library, or open a Project file. Drag the Canvas around with two fingers.',
+        'Make one with New Project, open one from the Projects library, or import a file. Drag the Canvas around with two fingers.',
       )
     } finally {
       window.matchMedia = realMatchMedia

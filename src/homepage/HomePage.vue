@@ -5,10 +5,11 @@ import DeleteProjectModal from '../components/project/DeleteProjectModal.vue'
 import ProjectsLibrary from '../components/project/ProjectsLibrary.vue'
 import ImportClashModal from '../components/import/ImportClashModal.vue'
 import { useImportClashFlow } from '../composables/import/useImportClashFlow'
+import { useImportFileFlow } from '../composables/import/useImportFileFlow'
 import ShelfImportModal from '../components/project/ShelfImportModal.vue'
 import { useShelfFlow } from '../composables/project/useShelfFlow'
 import { useProjectManageFlow } from '../composables/project/useProjectManageFlow'
-import type { Motif, Shelf } from '../domain/shelf'
+import type { Shelf } from '../domain/shelf'
 import { memoryShelfStore, type ShelfStore } from '../services/shelfStore'
 import LoadingState from '../components/ui/LoadingState.vue'
 import LibraryUnopened from '../components/shell/LibraryUnopened.vue'
@@ -416,17 +417,23 @@ const importClash = useImportClashFlow({
   openProject: (id) => emit('openProject', id),
   commit: ({ added }) => {
     if (added.length > 0) library.value?.addProjects(added)
+    importFile.landed(added)
   },
   showToast,
   messages: () => t.value,
   dialogs,
 })
 
-function onImport(projects: Project[], pictures: ReadonlyMap<string, Blob>, motifs: readonly Motif[], motifFile = false) {
-  if (motifFile) return void shelfFlow.importMotifFile(motifs)
-  importClash.onImport(projects, pictures)
-  void shelfFlow.importShelf(motifs)
-}
+/** Import file (ticket 1313): the same handler as the app's, its toast saying where things landed. */
+const importFile = useImportFileFlow({
+  importProjects: importClash.onImport,
+  importShelf: shelfFlow.importShelf,
+  importMotifFile: shelfFlow.importMotifFile,
+  openProject: (id) => emit('openProject', id),
+  showToast,
+  messages: () => t.value,
+  locale: () => locale.value,
+})
 
 const manageProject = useProjectManageFlow({
   currentProject: () => undefined,
@@ -578,7 +585,7 @@ const savedProjects = controlAction('saved-projects')
               @select="emit('openProject', $event)"
               @remove="deleteProject.onRequestDelete"
               :shelf="shelfFlow.shelf.value"
-              @import="onImport"
+              @import-file="importFile.onFile"
               @rename="(id, name) => manageProject.onRenameProject(name, id)"
               @paste-motif="emit('openSavedProjects')"
               @rename-motif="shelfFlow.rename"

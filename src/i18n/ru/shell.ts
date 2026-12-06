@@ -63,7 +63,7 @@ export const shell: ShellTranslations = {
     ariaLabel: 'Язык интерфейса',
   },
   shell: {
-    canvasPlaceholderHint: 'Создайте его кнопкой «Новый проект», откройте проект из библиотеки проектов или из файла проекта.',
+    canvasPlaceholderHint: 'Создайте его кнопкой «Новый проект», откройте проект из библиотеки проектов или импортируйте файл.',
     canvasPlaceholder: 'Проект пока не открыт',
     updateReady: 'Обновление готово',
     updateReload: 'Перезагрузить',
