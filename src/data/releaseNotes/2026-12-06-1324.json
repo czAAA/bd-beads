@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "kind": "fixed",
+  "line": {
+    "en": "Report a translation problem no longer runs past the edge of the language list",
+    "ru": "«Сообщить об ошибке перевода» больше не вылезает за край списка языков",
+    "uk": "«Повідомити про помилку перекладу» більше не виходить за край списку мов",
+    "be": "«Паведаміць пра памылку перакладу» больш не вылазіць за край спісу моў",
+    "zh": "“报告翻译问题”不再超出语言列表的边缘",
+    "es": "Informar de un problema de traducción ya no se sale del borde de la lista de idiomas",
+    "pl": "Zgłoś błąd tłumaczenia nie wychodzi już poza krawędź listy języków"
+  }
+}

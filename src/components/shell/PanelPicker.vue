@@ -377,11 +377,12 @@ function onListKeydown(event: KeyboardEvent) {
   width: 100%;
   min-height: var(--panel-item-secondary-height);
   margin-top: var(--space-4);
-  padding: 0 var(--space-10);
+  padding: var(--space-6) var(--space-10);
   font: var(--type-meta);
   color: var(--muted);
   text-align: left;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   background: none;
   border: 0;
   border-top: 1px solid var(--overlay-line);
