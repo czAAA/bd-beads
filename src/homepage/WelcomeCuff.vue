@@ -63,7 +63,8 @@ const view = computed(() => shownCuffView(project.value, ENDS_ONLY_BELOW_ZOOM, s
 const shape = (({ width, height }) => width / height)(view.value.size)
 const region = computed(() => ({ ...view.value.scroll, ...view.value.size }))
 /** Drawn at twice the size it is shown at, so it stays sharp however big on a 2× screen. */
-const pixelRatio = computed(() => Math.max(2, Math.ceil((2 * shownWidth.value) / view.value.size.width)))
+const SHARPNESS = 2
+const pixelRatio = computed(() => Math.max(SHARPNESS, Math.ceil((SHARPNESS * shownWidth.value) / view.value.size.width)))
 
 /** The cuff's colors as the editor's Canvas draws them: the theme shown and the Project's own Background. */
 const background = useCanvasBackground(() => project.value)
