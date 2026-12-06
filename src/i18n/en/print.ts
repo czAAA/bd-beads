@@ -42,7 +42,7 @@ export const print: PrintTranslations = {
     noColors: 'Nothing painted yet',
     byMaker: 'by {maker}',
     madeWith: 'Made with',
-    coverTag: 'Free bead pattern maker. No account.',
+    coverTag: 'Free bead pattern maker.',
     partArea: 'Part {part} · columns {columns} · rows {rows}',
     continuesBoth: 'Continues right on page {right}, below on page {below} →',
     continuesRight: 'Continues right on page {right} →',

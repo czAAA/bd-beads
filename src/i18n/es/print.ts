@@ -42,7 +42,7 @@ export const print: PrintTranslations = {
     noColors: 'Aún no hay nada pintado',
     byMaker: 'por {maker}',
     madeWith: 'Hecho con',
-    coverTag: 'Creador gratuito de patrones de cuentas. Sin cuenta.',
+    coverTag: 'Creador gratuito de patrones de cuentas.',
     partArea: 'Parte {part} · columnas {columns} · filas {rows}',
     continuesBoth: 'Continúa a la derecha en la página {right}, abajo en la página {below} →',
     continuesRight: 'Continúa a la derecha en la página {right} →',

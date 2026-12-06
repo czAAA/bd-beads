@@ -3,7 +3,7 @@ import { withMakerName } from '../../domain/makerName'
 import type { FrameId, Layer } from '../../domain/grid'
 import { lastEditedFrameId, lettersOn, withLetters, firstFrameId, soloFrame } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import { libraryFileName, projectExportFileName, projectFileName, projectFileNameOf } from '../../domain/projectFile'
+import { libraryFileName, projectFileName, projectFileNameOf } from '../../domain/projectFile'
 import type { SealedProject } from '../../domain/sealedProject'
 import type { Locale, Translations } from '../../i18n/translations'
 import { pdfPageDpi, pngDpiFor } from '../../rendering/exportDpi'
@@ -15,7 +15,7 @@ import type { Shelf } from '../../domain/shelf'
 import { packLibraryFile, packProjectFile, packStoredProjectFile } from '../../services/projectFileCodec'
 import { useExportQuality } from './useExportQuality'
 import { usePrintChoices } from './usePrintChoices'
-import { namedChoices, pdfFileName } from './pdfFileName'
+import { exportFileName, namedChoices, pdfFileName } from './pdfFileName'
 import { savedFileToast } from './savedFileToast'
 import type { MessageTone, Toast } from '../ui/useToasts'
 import { frameOf } from '../../domain/layerRecord'
@@ -245,7 +245,7 @@ export function useExportFlow(deps: ExportFlowDeps) {
     // It is the Cover page, one file (ticket 1096; PngExport card).
     const dpi = pngDpiFor(quality.value)
     return runExport(
-      (project) => projectExportFileName(project, 'png', undefined, firstFrameId(project)),
+      (project) => exportFileName(project, 'png', deps.messages()),
       async (project) => {
         const code = await loadPrintCode()
         return code.exportProjectPng(project, wordsOf(code, project), dpi)

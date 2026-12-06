@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "kind": "fixed",
+  "line": {
+    "en": "Exported files are named by the Frame, the maker and the Technique, and the cover no longer says “No account”",
+    "es": "Los archivos exportados se nombran por el marco, la autoría y la técnica, y la portada ya no dice «Sin cuenta»",
+    "pl": "Wyeksportowane pliki noszą nazwę ramki, autora i techniki, a okładka nie pisze już „Bez konta”",
+    "uk": "Експортовані файли називаються за рамкою, авторством і технікою, а обкладинка більше не каже «Без акаунта»",
+    "ru": "Экспортированные файлы называются по рамке, автору и технике, а обложка больше не пишет «Без аккаунта»",
+    "be": "Экспартаваныя файлы называюцца па рамцы, аўтару і тэхніцы, а вокладка больш не піша «Без акаўнта»",
+    "zh": "导出的文件现在按画框、作者和技法命名，封面也不再写“无需账号”"
+  }
+}

@@ -92,7 +92,7 @@ describe('useExportFlow of a Selection (ticket 1210)', () => {
 
     expect(vi.mocked(exportProjectPng).mock.calls[0]![0]).toBe(part)
     expect(vi.mocked(exportProjectPdf).mock.calls[0]![0]).toBe(part)
-    expect(downloadFile.mock.calls.map((call) => call[0])).toEqual([projectExportFileName(part, 'png', undefined, frameIdIn(part)), expect.stringContaining('part')])
+    expect(downloadFile.mock.calls.map((call) => call[0])).toEqual([projectExportFileName(part, 'png', ['loom'], frameIdIn(part)), expect.stringContaining('part')])
   })
 })
 
@@ -116,7 +116,7 @@ describe('useExportFlow Word chart (ticket 0586)', () => {
     usePrintChoices().rowByRow.value = true
     await setup().onExportPng()
 
-    expect(downloadFile.mock.calls.map((call) => call[0])).toEqual([projectExportFileName(project, 'png', undefined, frameIdIn(project))])
+    expect(downloadFile.mock.calls.map((call) => call[0])).toEqual([projectExportFileName(project, 'png', ['loom'], frameIdIn(project))])
   })
 })
 
@@ -134,7 +134,7 @@ describe('useExportFlow Empty grid and Chart border (ticket 1127)', () => {
     await setup().onExportPdf()
     expect(exportProjectPdf).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ emptyGrid: true }), 300)
     expect(vi.mocked(exportProjectPdf).mock.lastCall![1].chartBorder).toBeUndefined()
-    expect(downloadFile).toHaveBeenCalledWith('my-scarf_cover_empty-grid.pdf', expect.any(Blob), 'application/pdf')
+    expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom_cover_empty-grid.pdf', expect.any(Blob), 'application/pdf')
   })
 })
 
@@ -213,7 +213,7 @@ describe('useExportFlow', () => {
         expect.objectContaining({ name: 'My scarf', labels: en.print, maker: 'Ada' }),
         300,
       )
-      expect(downloadFile).toHaveBeenCalledWith(projectExportFileName({ ...project, makerName: 'Ada' }, 'png', undefined, frameIdIn(project)), expect.any(Blob), 'image/png')
+      expect(downloadFile).toHaveBeenCalledWith(projectExportFileName({ ...project, makerName: 'Ada' }, 'png', ['loom'], frameIdIn(project)), expect.any(Blob), 'image/png')
     })
 
     it('draws the PNG page at the dpi of the Export quality on the device, like a PDF page (ticket 0583)', async () => {
@@ -229,7 +229,7 @@ describe('useExportFlow', () => {
       rowByRow.value = true
       await setup({ project: wide }).onExportPng()
 
-      expect(downloadFile.mock.calls.map((call) => call[0])).toEqual([projectExportFileName(wide, 'png', undefined, frameIdIn(wide))])
+      expect(downloadFile.mock.calls.map((call) => call[0])).toEqual([projectExportFileName(wide, 'png', ['loom'], frameIdIn(wide))])
       expect(exportProjectPng).toHaveBeenCalledTimes(1)
     })
 
@@ -242,14 +242,14 @@ describe('useExportFlow', () => {
     it('draws the open Project as a PDF', async () => {
       await setup().onExportPdf()
       expect(exportProjectPdf).toHaveBeenCalled()
-      expect(downloadFile).toHaveBeenCalledWith('my-scarf_cover_chart-border.pdf', expect.any(Blob), 'application/pdf')
+      expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom_cover_chart-border.pdf', expect.any(Blob), 'application/pdf')
     })
 
     it('names the PDF as it was with every print switch off (ticket 1096)', async () => {
       usePrintChoices().cover.value = false
       usePrintChoices().chartBorder.value = false
       await setup().onExportPdf()
-      expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'pdf', undefined, frameIdIn(project)), expect.any(Blob), 'application/pdf')
+      expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'pdf', ['loom'], frameIdIn(project)), expect.any(Blob), 'application/pdf')
     })
 
     it('names the PDF with a word for each print switch that is on, in the panel’s order (ticket 1096)', async () => {
@@ -258,14 +258,14 @@ describe('useExportFlow', () => {
       largeBeads.value = true
       blackAndWhite.value = true
       await setup({ project: wide }).onExportPdf()
-      expect(downloadFile).toHaveBeenCalledWith('my-scarf_cover_black-and-white_chart-border_large-beads_row-by-row.pdf', expect.any(Blob), 'application/pdf')
+      expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom_cover_black-and-white_chart-border_large-beads_row-by-row.pdf', expect.any(Blob), 'application/pdf')
       expect(vi.mocked(exportProjectPdf).mock.lastCall![1].tones).toBeDefined()
     })
 
     it('names no Large beads, and prints none, where it changes nothing (ticket 1125)', async () => {
       usePrintChoices().largeBeads.value = true
       await setup().onExportPdf()
-      expect(downloadFile).toHaveBeenCalledWith('my-scarf_cover_chart-border.pdf', expect.any(Blob), 'application/pdf')
+      expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom_cover_chart-border.pdf', expect.any(Blob), 'application/pdf')
       expect(vi.mocked(exportProjectPdf).mock.lastCall![1].largeBeads).toBeUndefined()
     })
 
@@ -341,15 +341,15 @@ describe('useExportFlow toasts (ticket 523)', () => {
     const { flow, toasts } = setupToasts('downloaded')
     await flow.onExportPng()
 
-    expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'png', undefined, frameIdIn(project)), expect.any(Blob), 'image/png')
-    expect(toasts).toEqual([{ id: 'saved-file', text: 'Saved to Downloads: my-scarf.png', action: undefined }])
+    expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'png', ['loom'], frameIdIn(project)), expect.any(Blob), 'image/png')
+    expect(toasts).toEqual([{ id: 'saved-file', text: 'Saved to Downloads: my-scarf_loom.png', action: undefined }])
   })
 
   it('says a file the share sheet took went where the person chose (ticket 1139)', async () => {
     const { flow, toasts } = setupToasts('shared')
     await flow.onExportPng()
 
-    expect(toasts.map((toast) => toast.text)).toEqual(['Saved where you chose: my-scarf.png'])
+    expect(toasts.map((toast) => toast.text)).toEqual(['Saved where you chose: my-scarf_loom.png'])
   })
 
   it('names the PDF and the Project file in the same toast, each replacing the last', async () => {
@@ -357,7 +357,7 @@ describe('useExportFlow toasts (ticket 523)', () => {
     await flow.onExportPdf()
     await flow.onSave()
 
-    expect(toasts.map((toast) => [toast.id, toast.text])).toEqual([['saved-file', 'Saved to Downloads: my-scarf_cover_chart-border.pdf'], ['saved-file', `Saved to Downloads: ${projectFileName(project)}`]])
+    expect(toasts.map((toast) => [toast.id, toast.text])).toEqual([['saved-file', 'Saved to Downloads: my-scarf_loom_cover_chart-border.pdf'], ['saved-file', `Saved to Downloads: ${projectFileName(project)}`]])
   })
 
   it('says nothing when the person closed the share sheet', async () => {
@@ -372,13 +372,13 @@ describe('useExportFlow toasts (ticket 523)', () => {
     await flow.onExportPng()
 
     expect(toasts).toHaveLength(1)
-    expect(toasts[0]!.text).toBe('Ready to save: my-scarf.png')
+    expect(toasts[0]!.text).toBe('Ready to save: my-scarf_loom.png')
     expect(toasts[0]!.action!.label).toBe(en.saveBox.readySave)
     downloadFile.mockClear()
     downloadFile.mockReturnValue('shared')
     toasts[0]!.action!.run()
-    expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'png', undefined, frameIdIn(project)), expect.any(Blob), 'image/png')
-    await vi.waitFor(() => expect(toasts.at(-1)!.text).toBe('Saved where you chose: my-scarf.png'))
+    expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'png', ['loom'], frameIdIn(project)), expect.any(Blob), 'image/png')
+    await vi.waitFor(() => expect(toasts.at(-1)!.text).toBe('Saved where you chose: my-scarf_loom.png'))
   })
 
   it('does not count a refused share as saved, so a delete waiting on it does not run (ticket 1283)', async () => {
@@ -393,7 +393,7 @@ describe('useExportFlow toasts (ticket 523)', () => {
     downloadFile.mockReturnValue('downloaded')
     toasts[0]!.action!.run()
 
-    await vi.waitFor(() => expect(toasts.at(-1)!.text).toBe('Saved to Downloads: my-scarf.png'))
+    await vi.waitFor(() => expect(toasts.at(-1)!.text).toBe('Saved to Downloads: my-scarf_loom.png'))
   })
 
   it('says nothing more when the fresh tap is refused or the share sheet closed again', async () => {
@@ -405,7 +405,7 @@ describe('useExportFlow toasts (ticket 523)', () => {
       await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledTimes(2))
       await Promise.resolve()
 
-      expect(toasts.map((toast) => toast.text)).toEqual(['Ready to save: my-scarf.png'])
+      expect(toasts.map((toast) => toast.text)).toEqual(['Ready to save: my-scarf_loom.png'])
       downloadFile.mockClear()
     }
   })

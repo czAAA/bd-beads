@@ -31,6 +31,6 @@ test('the Selection bar’s Export opens the folded Export panel for the Selecti
   await expect(page.getByTestId('app-canvas')).toHaveScreenshot('export-selection-panel.png', { maxDiffPixelRatio: 0.002 })
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-png').click()])
-  expect(download.suggestedFilename()).toMatch(/-part\.png$/)
+  expect(download.suggestedFilename()).toMatch(/^part_loom\.png$/)
   await context.close()
 })

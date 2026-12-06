@@ -282,16 +282,16 @@ describe('single-Project roundtrip', () => {
 describe('the export file names (tickets 73, 74, 0708, 0720)', () => {
   const rose = { ...withLayer(makeProject('Summer'), FRAME_ID, { name: 'Rose' }), makerName: 'Ada Lovelace' }
 
-  it('names the PNG and the PDF {project}-{frame}-{maker}', () => {
-    expect(projectExportFileName(rose, 'png', undefined, frameIdIn(rose))).toBe('summer-rose-ada-lovelace.png')
-    expect(projectExportFileName(rose, 'pdf', undefined, frameIdIn(rose))).toBe('summer-rose-ada-lovelace.pdf')
+  it('names the PNG and the PDF {frame}-{maker}, not starting with the Project’s name', () => {
+    expect(projectExportFileName(rose, 'png', undefined, frameIdIn(rose))).toBe('rose-ada-lovelace.png')
+    expect(projectExportFileName(rose, 'pdf', undefined, frameIdIn(rose))).toBe('rose-ada-lovelace.pdf')
   })
 
   it('names the project file {project}-{maker}, without the Frame’s name', () => {
     expect(projectFileName(rose)).toBe('summer-ada-lovelace.openbeads')
   })
 
-  it('leaves out an unnamed Frame, a missing maker and a name that leaves nothing to write', () => {
+  it('uses the Project’s name for an unnamed Frame, leaves out a missing maker and a name that leaves nothing to write', () => {
     expect(projectExportFileName(makeProject('Summer'), 'pdf', undefined, frameIdIn(makeProject('Summer')))).toBe('summer.pdf')
     expect(projectExportFileName(withLayer(makeProject('Summer'), FRAME_ID, { name: '???' }), 'pdf', undefined, frameIdIn(withLayer(makeProject('Summer'), FRAME_ID, { name: '???' })))).toBe('summer.pdf')
     expect(projectExportFileName({ ...withLayer(makeProject('???'), FRAME_ID, { name: 'Rose' }), makerName: 'Ada' }, 'png', undefined, FRAME_ID)).toBe('rose-ada.png')
@@ -302,9 +302,9 @@ describe('the export file names (tickets 73, 74, 0708, 0720)', () => {
   })
 
   it('adds an underscore and a word for each switch that is on, in the order given (ticket 1096)', () => {
-    expect(projectExportFileName(rose, 'pdf', ['large-beads', 'row-by-row'], frameIdIn(rose))).toBe('summer-rose-ada-lovelace_large-beads_row-by-row.pdf')
-    expect(projectExportFileName(rose, 'pdf', ['ряд-за-рядом'], frameIdIn(rose))).toBe('summer-rose-ada-lovelace_ряд-за-рядом.pdf')
-    expect(projectExportFileName(rose, 'pdf', [], frameIdIn(rose))).toBe('summer-rose-ada-lovelace.pdf')
+    expect(projectExportFileName(rose, 'pdf', ['large-beads', 'row-by-row'], frameIdIn(rose))).toBe('rose-ada-lovelace_large-beads_row-by-row.pdf')
+    expect(projectExportFileName(rose, 'pdf', ['ряд-за-рядом'], frameIdIn(rose))).toBe('rose-ada-lovelace_ряд-за-рядом.pdf')
+    expect(projectExportFileName(rose, 'pdf', [], frameIdIn(rose))).toBe('rose-ada-lovelace.pdf')
   })
 })
 

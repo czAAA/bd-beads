@@ -120,11 +120,13 @@ export function projectFileNameOf(name: string, makerName?: string): string {
   return `${fileStem([name, makerName])}.openbeads`
 }
 
-/** The name a picture or document of the Project is saved under (tickets 73, 74, 0720), e.g. `summer-rose-ada.png`;
- * the PDF's takes an underscore and a word for each print switch that is on (ticket 1096), e.g.
- * `summer-rose-ada_large-beads.pdf`. */
+/** The name a picture or document of the Frame is saved under (tickets 73, 74, 0720): its name, then the maker's, e.g.
+ * `rose-ada.png`, never starting with the Project's name (an unnamed Frame falls back to it); a PDF's takes an
+ * underscore and a word for each Technique or print switch (ticket 1096), e.g. `rose-ada_loom_large-beads.pdf`. */
 export function projectExportFileName(project: Project, extension: 'png' | 'pdf', words: readonly string[] = [], frame: FrameRef): string {
-  const stem = fileStem([projectNameOf(project), frameById(project, frame)?.name, project.makerName])
+  const frameName = frameById(project, frame)?.name
+  const title = fileNameSlug(frameName ?? '') ? frameName : projectNameOf(project)
+  const stem = fileStem([title, project.makerName])
   return `${[stem, ...words.map(fileNameSlug).filter(Boolean)].join('_')}.${extension}`
 }
 
