@@ -36,6 +36,8 @@ const props = defineProps<{
   /** The open sheet, so Menu and Project show lit while theirs is open. */
   openPanel?: OpenPanel | null
   rulers?: boolean
+  /** A Frame expanded: Rotate canvas is away, a turn means nothing there (ticket 1169). */
+  frameExpanded?: boolean
   /** The reference image (ticket 0790): none yet, or shown or hidden; left out off the editor. */
   referenceImage?: 'none' | 'shown' | 'hidden'
   /** The save reminder waits in the Project panel (ticket 1192): an accent dot on the Project button. */
@@ -290,7 +292,7 @@ function onControlsKeydown(event: KeyboardEvent) {
             </template>
             <IconButton v-if="!demo" variant="plain" :icon-size="18" :action="actions.shelf" data-testid="strip-shelf" @click="emit('open-shelf')" />
             <template v-if="!demo">
-              <IconButton variant="plain" :action="actions.rotateCanvas" :deps="deps" data-testid="strip-rotate-canvas" @click="emit('rotate-canvas')">
+              <IconButton v-if="!frameExpanded" variant="plain" :action="actions.rotateCanvas" :deps="deps" data-testid="strip-rotate-canvas" @click="emit('rotate-canvas')">
                 <AppIcon :name="rotateIcon" :size="18" :turn="rotateTurn" />
               </IconButton>
               <IconButton variant="plain" :icon-size="18" :action="actions.rulers" :deps="deps" :selected="rulersLit" data-testid="strip-rulers" @click="emit('toggle-rulers')" />

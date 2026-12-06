@@ -212,6 +212,14 @@ describe('CanvasStrip Rotate canvas (ticket 471)', () => {
     expect(wrapper.emitted('rotate-canvas')).toBeUndefined()
   })
 
+  it('is away while a Frame is expanded, where a turn means nothing', async () => {
+    const project = bareProject({ beads: { 0: { 0: '#000000' } }, technique: 'loom', orientation: 0 })
+    const wrapper = mount(CanvasStrip, { props: { project, frameExpanded: true } })
+    expect(wrapper.find('[data-testid="strip-rotate-canvas"]').exists()).toBe(false)
+    await wrapper.setProps({ frameExpanded: false })
+    expect(wrapper.find('[data-testid="strip-rotate-canvas"]').exists()).toBe(true)
+  })
+
   it("shows the woven Bead's Type, its thread turned on clockwise past 270 as the Canvas turns (ticket 1082)", async () => {
     const delica = BEAD_CATALOG.find((bead) => bead.formFactor.id === 'delica')!
     const project = bareProject({ beads: { 0: { 0: '#000000' } }, technique: 'loom', orientation: 270, beadId: delica.id, bead: delica })

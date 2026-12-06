@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "kind": "changed",
+  "line": {
+    "en": "Rotate canvas leaves the strip while a Frame is expanded, where a turn means nothing",
+    "ru": "«Повернуть холст» пропадает с панели, пока рамка развёрнута: поворот там ничего не значит",
+    "uk": "«Повернути полотно» зникає з панелі, поки рамку розгорнуто: поворот там нічого не означає",
+    "be": "«Павярнуць палатно» знікае з панэлі, пакуль рамка разгорнута: паварот там нічога не значыць",
+    "zh": "展开框架时，顶部栏不再显示“旋转画布”，因为此时旋转没有意义",
+    "es": "Girar el lienzo sale de la barra mientras un marco está expandido, donde un giro no significa nada",
+    "pl": "Obróć płótno znika z paska, gdy ramka jest rozwinięta, bo obrót nic tam nie znaczy"
+  }
+}
