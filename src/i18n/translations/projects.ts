@@ -35,6 +35,12 @@ export interface ProjectsTranslations {
     addToShelfFull: string
     addToShelfTooBig: string
     addToShelfNoBeads: string
+    newProjectFromSelection: string
+    newProjectFromSelectionBody: string
+    newProjectFromSelectionTooBig: string
+    newProjectFromSelectionNoBeads: string
+    /** "“{name}” is a new Project with {count} beads." */
+    newProjectFromSelectionDone: PluralForms
     motifAdded: string
     motifArmedHint: string
     motifColorsChanged: string

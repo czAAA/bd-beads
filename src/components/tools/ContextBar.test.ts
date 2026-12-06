@@ -56,7 +56,7 @@ describe('ContextBar', () => {
     expect(wrapper.emitted('select-all')).toHaveLength(1)
   })
 
-  it('shows the size readout, then Copy, Cut, Add to Shelf, Fill, Frame, Rotate, Mirror, Export and Clear selection, icon-only', async () => {
+  it('shows the size readout, then Copy, Cut, Add to Shelf, New Project from selection, Fill, Frame, Rotate, Mirror, Export and Clear selection, icon-only', async () => {
     const wrapper = mount(ContextBar, {
       props: { project: drawn, selection, selectionSummary: '3×5 ≈ 0.5 × 0.8 cm', pasteArmed: false, canRemoveLine: false },
     })
@@ -64,7 +64,7 @@ describe('ContextBar', () => {
 
     expect(wrapper.get('[data-testid="context-bar-size"]').text()).toBe('3×5 ≈ 0.5 × 0.8 cm')
     const ids = wrapper.findAll('button[data-testid]').map((button) => button.attributes('data-testid'))
-    expect(ids).toEqual(['context-bar-move', 'context-bar-copy', 'context-bar-cut', 'context-bar-add-to-shelf', 'context-bar-fill', 'context-bar-frame', 'context-bar-rotate', 'context-bar-mirror-selection', 'context-bar-export', 'context-bar-clear'])
+    expect(ids).toEqual(['context-bar-move', 'context-bar-copy', 'context-bar-cut', 'context-bar-add-to-shelf', 'context-bar-new-project-from-selection', 'context-bar-fill', 'context-bar-frame', 'context-bar-rotate', 'context-bar-mirror-selection', 'context-bar-export', 'context-bar-clear'])
     for (const id of ids) expect(wrapper.get(`[data-testid="${id}"]`).text(), id).toBe('')
     expect(wrapper.get('[data-testid="context-bar-copy"]').attributes('aria-label')).toBe('Copy')
     expect(wrapper.get('[data-testid="context-bar-clear"]').attributes('aria-label')).toBe('Remove selected beads')
