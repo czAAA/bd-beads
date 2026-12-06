@@ -8,6 +8,7 @@ import ContextBar, { type MirrorBarState } from '../tools/ContextBar.vue'
 import AppButton from '../ui/AppButton.vue'
 import ProjectImport from '../import/ProjectImport.vue'
 import ConvertImageWizard from '../import/ConvertImageWizard.vue'
+import LibraryPage from '../project/LibraryPage.vue'
 import HoldHairline from '../tools/HoldHairline.vue'
 import RadialToolbox from '../tools/RadialToolbox.vue'
 import ToolPill from '../tools/ToolPill.vue'
@@ -65,7 +66,28 @@ const {
   onImportFile,
   openMenuOnForm,
   deletedProjectName,
-  openMenuOnSavedProjects,
+  onOpenLibrary,
+  libraryView,
+  onSetLibraryView,
+  onCloseLibrary,
+  projects,
+  sealed,
+  shelf,
+  onSelectProjectFromLibrary,
+  onRequestRemove,
+  onRenameLibraryProject,
+  onSaveLibraryProjectFile,
+  onNewProjectFromLibrary,
+  onConvertImageFromLibrary,
+  onExportLibraryFile,
+  onRequestDeleteAllProjects,
+  onPasteMotif,
+  onRemoveMotif,
+  onSaveMotifFile,
+  onSaveShelfFile,
+  onRenameMotif,
+  onMoveMotif,
+  onMakeProjectFromLibrary,
   activeProject,
   openElsewhere,
   projectLabel,
@@ -224,9 +246,9 @@ const newProjectAction = controlAction('new-project')
  * lands on the Project as it was. */
 const onEditor = computed(() => page.value === 'editor')
 
-/** Whenever the empty canvas appears (nothing open), Menu opens on its New Project form. */
+/** Whenever the empty canvas appears (nothing open, and no page over it), Menu opens on its New Project form. */
 watch(
-  () => !activeProject.value,
+  () => !activeProject.value && page.value === 'editor',
   (empty) => {
     if (empty) openMenuOnForm()
   },
@@ -554,7 +576,7 @@ const drawingStyle = computed(() => {
         :zoom-percent="onEditor ? stripZoomPercent : undefined"
         @select-panel="onSelectPanel"
         @toggle-expand="onToggleDemoExpand"
-        @close="onCloseConvertImage"
+        @close="page === 'library' ? onCloseLibrary() : onCloseConvertImage()"
         @rotate-canvas="onRotateCanvas"
         @toggle-rulers="toggleRulers"
         @open-shelf="onOpenShelf"
@@ -692,7 +714,7 @@ const drawingStyle = computed(() => {
                 :bar="pictureLayout.bar.value"
                 @pressing="referencePressing = $event"
               />
-              <EmptyCanvas v-else-if="!activeProject" :deleted="deletedProjectName" :quiet="openPanel !== null" @library="openMenuOnSavedProjects">
+              <EmptyCanvas v-else-if="!activeProject" :deleted="deletedProjectName" :quiet="openPanel !== null" @library="onOpenLibrary()">
                 <div class="app-shell__empty-actions" data-testid="phone-project-bar">
                   <AppButton variant="primary" icon="plus" :action="newProjectAction" data-testid="phone-bar-new-project" @click="openMenuOnForm" />
                   <ProjectImport compact testid-prefix="phone-bar-" @file="onImportFile" />
@@ -820,6 +842,35 @@ const drawingStyle = computed(() => {
           @create="onCreateConvertImage"
         />
 
+        <!-- The Projects library fills it the same way, to the bottom (ticket 1314). -->
+        <LibraryPage
+          v-if="page === 'library'"
+          :projects="projects"
+          :sealed="sealed"
+          :active-project-id="activeProject?.id"
+          :shelf="shelf"
+          :view="libraryView"
+          class="app-shell__page app-shell__page--to-bottom"
+          @update:view="onSetLibraryView"
+          @close="onCloseLibrary"
+          @select="onSelectProjectFromLibrary"
+          @remove="onRequestRemove"
+          @rename="onRenameLibraryProject"
+          @save-project-file="onSaveLibraryProjectFile"
+          @new-project="onNewProjectFromLibrary"
+          @convert-image="onConvertImageFromLibrary"
+          @import-file="onImportFile"
+          @export-all="onExportLibraryFile"
+          @delete-all="onRequestDeleteAllProjects"
+          @paste-motif="onPasteMotif"
+          @remove-motif="onRemoveMotif"
+          @save-motif-file="onSaveMotifFile"
+          @make-project="onMakeProjectFromLibrary"
+          @save-shelf="onSaveShelfFile"
+          @rename-motif="onRenameMotif"
+          @move-motif="onMoveMotif"
+        />
+
         <!-- Short-lived results (ticket 76, 429): top-right of the canvas box, under the strip, stacking downward. -->
         <ToastRegion
           :toasts="toasts"
@@ -834,7 +885,7 @@ const drawingStyle = computed(() => {
         -->
         <div
           class="app-shell__footer"
-          :class="{ 'app-shell__footer--behind': page === 'convert-image' && convertSession }"
+          :class="{ 'app-shell__footer--behind': (page === 'convert-image' && convertSession) || page === 'library' }"
           data-bottom-bar
           data-testid="canvas-footer"
         />

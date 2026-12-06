@@ -61,6 +61,7 @@ describe('App select, copy and paste', () => {
     await wrapper.get(`[data-testid="select-project-${other.id}"]`).trigger('click')
     await flushPromises()
     await openSavedProjects(wrapper)
+    await wrapper.get('[data-testid="library-list-shelf"]').trigger('click')
     await wrapper.get('[data-testid^="paste-motif-"]').trigger('click')
     await flushPromises()
     await click(wrapper, 0)

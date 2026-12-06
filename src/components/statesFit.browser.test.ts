@@ -10,6 +10,7 @@ import { fillBlanks } from '../domain/fillBlanks'
 import whatsNewNote from '../data/releaseNotes/2026-11-17-1047.json'
 import BeadColorList from './palette/BeadColorList.vue'
 import ProjectsLibrary from './project/ProjectsLibrary.vue'
+import LibraryPage from './project/LibraryPage.vue'
 import StarterGallery from './project/StarterGallery.vue'
 import StarterSetup from './project/StarterSetup.vue'
 import ImportDropOverlay from './import/ImportDropOverlay.vue'
@@ -275,6 +276,9 @@ const CASES: FitCase[] = [
   ['Missed Project notice', MissedProjectNotice, {}],
   ['ProjectsLibrary (sealed and counting)', ProjectsLibrary, { projects: [withLayers(empty, { id: 'h', name: 'Counting', beads: hugeRows, updatedAt: 1, savedAt: 1 })], sealed: [sealedProject] }],
   ['ProjectsLibrary', ProjectsLibrary, { projects: [empty, withLayers(empty, { id: 'b', name: 'Fox' }), withLayers(empty, { id: 'c', name: 'Owl' }), withLayers(empty, { id: 'd', name: 'Hare' })], activeProjectId: empty.id }],
+  ['LibraryPage', LibraryPage, { projects: [empty, withLayers(empty, { id: 'b', name: 'Fox' })], sealed: [sealedProject], shelf: [], view: 'projects', activeProjectId: empty.id }],
+  ['LibraryPage (empty)', LibraryPage, { projects: [], sealed: [], shelf: [], view: 'projects' }],
+  ['LibraryPage (Shelf)', LibraryPage, { projects: [], sealed: [], shelf: [], view: 'shelf' }],
   ['EmptyCanvas', EmptyCanvas, {}],
   ['EmptyCanvas (deleted)', EmptyCanvas, { deleted: 'Sunflower' }],
   ['CanvasHint', CanvasHint, {}],

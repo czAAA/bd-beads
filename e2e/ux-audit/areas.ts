@@ -72,7 +72,7 @@ async function openExportPanel(page: Page): Promise<void> {
   await page.getByTestId('export-panel').waitFor()
 }
 
-/** Menu → Saved projects: the Projects library. */
+/** Menu → Projects library: the library page. */
 async function openSavedProjectsList(page: Page): Promise<void> {
   await openStripPanel(page, 'strip-menu')
   await page.getByTestId('menu-saved-projects').click()
@@ -368,7 +368,7 @@ const keepIt: AreaWalk = {
       }
       await escape(page)
       await openSavedProjectsList(page)
-      await page.getByTestId('menu-import-file').setInputFiles(savedFile)
+      await page.getByTestId('library-import-file').setInputFiles(savedFile)
       await page.waitForTimeout(REDRAW_MS)
     })
     await walk.step('project-delete-asked', async () => {
@@ -380,7 +380,8 @@ const keepIt: AreaWalk = {
     await walk.step('delete-all-asked', async () => {
       await escape(page)
       await openSavedProjectsList(page)
-      await page.getByTestId('menu-delete-all').click()
+      await page.getByTestId('library-more').click()
+      await page.getByTestId('library-delete-all').click()
       await page.waitForTimeout(PANEL_MS)
     })
     await escape(page)

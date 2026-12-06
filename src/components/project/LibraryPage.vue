@@ -1,0 +1,474 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { controlAction } from '../../composables/shell/controlRegistry'
+import type { LibraryView } from '../../composables/shell/useAppPage'
+import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
+import { MAX_IMAGE_COLORS } from '../../domain/imageConversion'
+import { fillBlanks } from '../../domain/fillBlanks'
+import { heldWeave, openLayerOf, projectNameOf } from '../../domain/layerRecord'
+import type { Project } from '../../domain/project'
+import { isSealedRow, libraryRows } from '../../domain/projectLibrary'
+import type { SealedProject } from '../../domain/sealedProject'
+import type { Motif } from '../../domain/shelf'
+import { useI18n } from '../../i18n/useI18n'
+import ProjectImport from '../import/ProjectImport.vue'
+import AppButton from '../ui/AppButton.vue'
+import AppIcon from '../ui/AppIcon.vue'
+import AppMenuItem from '../ui/AppMenuItem.vue'
+import MenuButton from '../ui/MenuButton.vue'
+import TextField from '../ui/form/TextField.vue'
+import ProjectTagList from './ProjectTagList.vue'
+import ShelfList from './ShelfList.vue'
+
+// The Projects library as an App page (ticket 1314, ADRs 0085, 0086; ProjectsLibrary card): a rail with the lists, Import
+// file, Save library to a file and a ⋯ menu with Delete all Projects, and a main column with the one search field and
+// the current list. Rows, sort and the Activity map above them are for the tickets that follow, each in its own part.
+const props = defineProps<{
+  projects: Project[]
+  /** The Projects kept in their stored form (ticket 0716), listed among the rest by last save. */
+  sealed: SealedProject[]
+  activeProjectId?: string
+  shelf: readonly Motif[]
+  view: LibraryView
+}>()
+
+const emit = defineEmits<{
+  'update:view': [view: LibraryView]
+  /** Escape: back to the editor on the open Project. */
+  close: []
+  select: [id: string]
+  remove: [id: string]
+  rename: [id: string, name: string]
+  saveProjectFile: [id: string]
+  /** The dashed first row and the empty library's card: the Menu's New Project. */
+  newProject: []
+  convertImage: []
+  importFile: [file: File]
+  exportAll: []
+  deleteAll: []
+  pasteMotif: [id: string]
+  removeMotif: [id: string]
+  saveMotifFile: [id: string]
+  makeProject: [id: string]
+  saveShelf: []
+  renameMotif: [id: string, name: string]
+  moveMotif: [id: string, to: number]
+}>()
+
+const { t } = useI18n()
+const newProject = controlAction('new-project')
+const convertImage = controlAction('convert-image')
+const exportAll = controlAction('export-all')
+const deleteAll = controlAction('delete-all-projects')
+
+const rows = computed(() => libraryRows(props.projects, props.sealed))
+const count = computed(() => rows.value.length)
+const empty = computed(() => count.value === 0)
+
+const query = ref('')
+const searching = computed(() => query.value.trim() !== '')
+const named = (name: string) => name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())
+const foundRows = computed(() => rows.value.filter((entry) => !searching.value || named(isSealedRow(entry) ? entry.name : projectNameOf(entry))))
+const foundMotifs = computed(() => (searching.value ? props.shelf.filter((motif) => named(motif.name)) : undefined))
+const nothingFound = computed(() => searching.value && (props.view === 'projects' ? foundRows.value.length === 0 : foundMotifs.value!.length === 0))
+
+/** The open layer's Weave, whose Technique's section the Shelf opens first. */
+const openWeave = computed(() => {
+  const open = props.projects.find((project) => project.id === props.activeProjectId)
+  return open && heldWeave(open, openLayerOf(open))
+})
+
+const lists = computed(() => [
+  { view: 'projects' as const, icon: 'library' as const, label: t.value.projects.projectsSection, count: count.value },
+  { view: 'shelf' as const, icon: 'shelf' as const, label: t.value.projects.shelfSection, count: props.shelf.length },
+])
+
+const rootEl = ref<HTMLElement>()
+// The page is the top layer while it shows, so Escape goes back; a press elsewhere (the strip's Menu) goes through.
+useOverlayLayer({ isOpen: () => true, root: () => rootEl.value, close: () => emit('close'), outside: 'through', onOutsidePress: () => undefined })
+onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]')?.focus({ preventScroll: true }))
+</script>
+
+<template>
+  <div ref="rootEl" class="library-page" role="region" :aria-label="t.projects.heading" data-testid="library-page">
+    <nav class="library-page__rail" :aria-label="t.projects.heading" data-testid="library-rail">
+      <h2 class="library-page__title">{{ t.projects.heading }}</h2>
+      <ul class="library-page__lists">
+        <li v-for="list in lists" :key="list.view">
+          <button
+            type="button"
+            class="ui-control library-page__list"
+            :aria-current="view === list.view ? 'true' : undefined"
+            :data-testid="`library-list-${list.view}`"
+            @click="emit('update:view', list.view)"
+          >
+            <AppIcon :name="list.icon" :size="16" />
+            <span class="library-page__list-name">{{ list.label }}</span>
+            <span class="library-page__list-count">{{ list.count }}</span>
+          </button>
+        </li>
+      </ul>
+      <div class="library-page__foot">
+        <ProjectImport testid-prefix="library-" @file="emit('importFile', $event)" />
+        <AppButton
+          class="library-page__save"
+          variant="text"
+          :action="exportAll"
+          :disabled="empty"
+          :disabled-body="t.projects.emptyTitle"
+          data-testid="library-export-all"
+          @click="emit('exportAll')"
+        />
+        <MenuButton icon="more" icon-only variant="plain" :label="t.contextBar.moreLabel" align="start" data-testid="library-more">
+          <AppMenuItem
+            class="library-page__delete-all"
+            icon="delete"
+            :disabled="empty"
+            :name="deleteAll.name(t)"
+            :disabled-body="t.projects.emptyTitle"
+            data-testid="library-delete-all"
+            @select="emit('deleteAll')"
+          >
+            {{ deleteAll.name(t) }}
+          </AppMenuItem>
+        </MenuButton>
+      </div>
+    </nav>
+
+    <div class="library-page__main">
+      <TextField v-model="query" class="library-page__search" type="search" :placeholder="t.projects.shelfSearch" :aria-label="t.projects.shelfSearch" data-testid="library-search" />
+
+      <section v-if="view === 'projects'" class="library-page__list-area" data-testid="project-list">
+        <header class="library-page__header">
+          <h3 class="library-page__heading">{{ t.projects.projectsSection }}</h3>
+          <span class="library-page__header-count">{{ count }}</span>
+        </header>
+        <div v-if="empty" class="library-page__cards" data-testid="project-list-empty">
+          <button type="button" class="ui-control library-page__card" data-wrap-ok data-testid="library-card-new-project" @click="emit('newProject')">
+            <span class="library-page__card-icon"><AppIcon name="plus" :size="20" /></span>
+            <span class="library-page__card-name">{{ newProject.name(t) }}</span>
+            <span class="library-page__card-detail">{{ t.projects.emptyCardNewProject }}</span>
+          </button>
+          <ProjectImport testid-prefix="library-card-" :detail="t.projects.emptyCardImport" @file="emit('importFile', $event)" />
+          <button type="button" class="ui-control library-page__card" data-wrap-ok data-testid="library-card-convert-image" @click="emit('convertImage')">
+            <span class="library-page__card-icon"><AppIcon name="image" :size="20" /></span>
+            <span class="library-page__card-name">{{ convertImage.name(t) }}</span>
+            <span class="library-page__card-detail">{{ fillBlanks(t.projects.emptyCardConvert, { max: MAX_IMAGE_COLORS }) }}</span>
+          </button>
+        </div>
+        <template v-else>
+          <button v-if="!searching" type="button" class="ui-control library-page__new" data-testid="library-new-project" @click="emit('newProject')">
+            <span class="library-page__new-dot"><AppIcon name="plus" :size="16" /></span>
+            <span class="library-page__new-name">{{ newProject.name(t) }}</span>
+          </button>
+          <p v-if="nothingFound" class="library-page__nothing" role="status" data-testid="library-nothing">{{ fillBlanks(t.projects.nothingNamed, { query: query.trim() }) }}</p>
+          <ProjectTagList
+            v-else
+            :entries="foundRows"
+            :active-project-id="activeProjectId"
+            @select="emit('select', $event)"
+            @remove="emit('remove', $event)"
+            @save-project-file="emit('saveProjectFile', $event)"
+            @rename="(id, name) => emit('rename', id, name)"
+          />
+        </template>
+      </section>
+
+      <section v-else class="library-page__list-area" data-testid="library-shelf">
+        <header class="library-page__header">
+          <h3 class="library-page__heading">{{ t.projects.shelfSection }}</h3>
+          <span class="library-page__header-count">{{ shelf.length }}</span>
+          <AppButton
+            class="library-page__save-shelf"
+            variant="text"
+            icon="save"
+            :disabled="shelf.length === 0"
+            :label="t.projects.saveShelf"
+            :disabled-body="t.projects.noMotifsTitle"
+            data-testid="save-shelf"
+            @click="emit('saveShelf')"
+          >
+            {{ t.projects.saveShelf }}
+          </AppButton>
+        </header>
+        <p v-if="nothingFound" class="library-page__nothing" role="status" data-testid="library-nothing">{{ fillBlanks(t.projects.nothingNamed, { query: query.trim() }) }}</p>
+        <ShelfList
+          v-else
+          :motifs="shelf"
+          :found="foundMotifs"
+          :open-weave="openWeave"
+          @paste="emit('pasteMotif', $event)"
+          @remove="emit('removeMotif', $event)"
+          @save-file="emit('saveMotifFile', $event)"
+          @make-project="emit('makeProject', $event)"
+          @rename="(id, name) => emit('renameMotif', id, name)"
+          @move="(id, to) => emit('moveMotif', id, to)"
+        />
+      </section>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.library-page {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--box);
+}
+
+/* The rail (ProjectsLibrary card): `--library-rail-width` wide, the panel's fill, a 1px edge on its right. */
+.library-page__rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  width: var(--library-rail-width);
+  padding: var(--space-20) var(--space-16) var(--space-16);
+  overflow-y: auto;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+.library-page__title {
+  margin: 0;
+  font: var(--type-title);
+  color: var(--ink);
+}
+
+.library-page__lists {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-page__list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--library-list-height);
+  padding: 0 var(--space-10);
+  font: var(--type-control);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-left: var(--library-list-edge) solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.library-page__list-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-page__list-count {
+  flex: none;
+  font: var(--type-meta);
+  color: var(--muted);
+}
+
+.library-page__list[aria-current='true'] {
+  color: var(--accent-strong);
+  background: var(--elevated);
+  border-left-color: var(--accent);
+}
+
+.library-page__list[aria-current='true'] .library-page__list-count {
+  color: var(--accent-strong);
+}
+
+@media (hover: hover) {
+  .library-page__list:hover:not([aria-current='true']) {
+    background: var(--hover-fill);
+  }
+}
+
+/* Library-wide actions at the rail's foot. */
+.library-page__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: auto;
+}
+
+.library-page__foot :deep(.app-tooltip),
+.library-page__foot :deep(.project-import__button) {
+  width: 100%;
+}
+
+.library-page__foot :deep(.project-import__button),
+.library-page__save {
+  justify-content: flex-start;
+}
+
+.library-page__foot :deep(.menu-button) {
+  align-self: flex-start;
+}
+
+.library-page__delete-all {
+  color: var(--danger);
+}
+
+.library-page__main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-20) var(--space-24);
+  overflow-y: auto;
+}
+
+.library-page__list-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.library-page__header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+.library-page__heading {
+  margin: 0;
+  font: var(--type-title);
+  color: var(--ink);
+}
+
+.library-page__header-count {
+  font: var(--type-meta);
+  color: var(--muted);
+}
+
+.library-page__save-shelf {
+  margin-left: auto;
+}
+
+/* The dashed first row: New Project, the Menu's own action. */
+.library-page__new {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--library-new-height);
+  padding: 0 var(--space-12);
+  font: var(--type-control);
+  color: var(--ink);
+  background: none;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.library-page__new-dot,
+.library-page__card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--library-dot-size);
+  height: var(--library-dot-size);
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: var(--radius-full);
+}
+
+@media (hover: hover) {
+  .library-page__new:hover {
+    border-color: var(--muted);
+  }
+}
+
+/* An empty library: three cards side by side, each running an action the app already has. */
+.library-page__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-12);
+}
+
+.library-page__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  padding: var(--space-16);
+  color: var(--ink);
+  text-align: left;
+  background: var(--elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.library-page__card-name {
+  font: var(--type-control);
+}
+
+.library-page__card-detail {
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .library-page__card:hover {
+    border-color: var(--muted);
+  }
+}
+
+.library-page__nothing {
+  margin: 0;
+  padding: var(--space-16) var(--space-10);
+  font: var(--type-small);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Narrower than an iPad upright (768px keeps the side rail): the rail lies over the list, its lists in a row. */
+@media (max-width: 47.99rem) {
+  .library-page {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .library-page__rail {
+    width: auto;
+    overflow-y: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .library-page__lists {
+    flex-direction: row;
+  }
+
+  .library-page__list {
+    flex: 1 1 0;
+  }
+
+  .library-page__foot {
+    flex-flow: row wrap;
+    margin-top: 0;
+  }
+
+  .library-page__main {
+    overflow-y: visible;
+  }
+}
+</style>

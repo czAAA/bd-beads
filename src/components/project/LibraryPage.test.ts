@@ -1,0 +1,96 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import LibraryPage from './LibraryPage.vue'
+import { createProject } from '../../domain/createProject'
+import { MAX_IMAGE_COLORS } from '../../domain/imageConversion'
+
+beforeEach(() => {
+  localStorage.clear()
+  localStorage.setItem('openbeads:locale', 'en')
+})
+
+const make = (name: string) => createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name, size: { width: 4, height: 4, unit: 'beads' } })
+const first = make('Moth')
+const second = make('Fern')
+const motif = (id: string) => ({ id, name: id, technique: 'loom' as const, gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#e63746' }], codes: {}, addedAt: Date.UTC(2026, 10, 12, 12) })
+
+function mountPage(props: Record<string, unknown> = {}) {
+  return mount(LibraryPage, { props: { projects: [first, second], sealed: [], shelf: [], view: 'projects', ...props }, global: { stubs: { ProjectThumbnail: true } } })
+}
+
+describe('LibraryPage (ticket 1314)', () => {
+  it('has a rail with the two lists and their counts, the current one marked', () => {
+    const wrapper = mountPage({ shelf: [motif('Rose')] })
+    expect(wrapper.get('[data-testid="library-list-projects"]').text()).toContain('2')
+    expect(wrapper.get('[data-testid="library-list-projects"]').attributes('aria-current')).toBe('true')
+    expect(wrapper.get('[data-testid="library-list-shelf"]').text()).toContain('1')
+    expect(wrapper.get('[data-testid="library-list-shelf"]').attributes('aria-current')).toBeUndefined()
+  })
+
+  it('switches list from the rail', async () => {
+    const wrapper = mountPage()
+    await wrapper.get('[data-testid="library-list-shelf"]').trigger('click')
+    expect(wrapper.emitted('update:view')).toEqual([['shelf']])
+  })
+
+  it('draws the Projects as tags under a dashed New Project row that asks for the Menu\'s New Project', async () => {
+    const wrapper = mountPage({ activeProjectId: first.id })
+    expect(wrapper.findAll('[data-testid="project-item"]')).toHaveLength(2)
+    expect(wrapper.get(`[data-testid="select-project-${first.id}"]`).attributes('aria-pressed')).toBe('true')
+    await wrapper.get('[data-testid="library-new-project"]').trigger('click')
+    await wrapper.get(`[data-testid="select-project-${second.id}"]`).trigger('click')
+    expect(wrapper.emitted('newProject')).toHaveLength(1)
+    expect(wrapper.emitted('select')).toEqual([[second.id]])
+  })
+
+  it('searches the Projects by name', async () => {
+    const wrapper = mountPage()
+    await wrapper.get('[data-testid="library-search"]').setValue('fer')
+    expect(wrapper.findAll('[data-testid="project-item"]')).toHaveLength(1)
+    await wrapper.get('[data-testid="library-search"]').setValue('zzz')
+    expect(wrapper.get('[data-testid="library-nothing"]').text()).toContain('zzz')
+  })
+
+  it('has Save library to a file and a menu holding Delete all Projects at the rail\'s foot', async () => {
+    const wrapper = mountPage()
+    expect(wrapper.find('[data-testid="library-import-file"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="library-export-all"]').text()).toBe('Save library to a file')
+    await wrapper.get('[data-testid="library-export-all"]').trigger('click')
+    await wrapper.get('[data-testid="library-more"]').trigger('click')
+    await wrapper.get('[data-testid="library-delete-all"]').trigger('click')
+    expect(wrapper.emitted('exportAll')).toHaveLength(1)
+    expect(wrapper.emitted('deleteAll')).toHaveLength(1)
+  })
+
+  it('shows the Shelf with its sections, tags and Save Shelf on the Shelf list', async () => {
+    const wrapper = mountPage({ view: 'shelf', shelf: [motif('Rose')] })
+    expect(wrapper.find('[data-testid="project-list"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="shelf-section-loom"]').text()).toContain('1 / 10')
+    await wrapper.get('[data-testid="save-shelf"]').trigger('click')
+    await wrapper.get('[data-testid="paste-motif-Rose"]').trigger('click')
+    expect(wrapper.emitted('saveShelf')).toHaveLength(1)
+    expect(wrapper.emitted('pasteMotif')).toEqual([['Rose']])
+  })
+
+  it('shows three cards in an empty library, each running its action, and no dashed row', async () => {
+    const wrapper = mountPage({ projects: [] })
+    expect(wrapper.find('[data-testid="library-new-project"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="library-card-convert-image"]').text()).toContain(`up to ${MAX_IMAGE_COLORS} colors`)
+    expect(wrapper.find('[data-testid="library-card-import-file"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="library-card-new-project"]').trigger('click')
+    await wrapper.get('[data-testid="library-card-convert-image"]').trigger('click')
+    expect(wrapper.emitted('newProject')).toHaveLength(1)
+    expect(wrapper.emitted('convertImage')).toHaveLength(1)
+  })
+
+  it('hands a picked file to Import file from the rail and from the empty card', async () => {
+    const wrapper = mountPage({ projects: [] })
+    const file = new File(['x'], 'a.openbeads')
+    for (const id of ['library-import-file', 'library-card-import-file']) {
+      const input = wrapper.get<HTMLInputElement>(`[data-testid="${id}"]`)
+      Object.defineProperty(input.element, 'files', { configurable: true, value: [file] })
+      await input.trigger('change')
+    }
+    expect(wrapper.emitted('importFile')).toEqual([[file], [file]])
+  })
+})

@@ -83,7 +83,7 @@ for (const { columns, rows } of SIZES) {
       await page.getByTestId('menu-saved-projects').click()
       await settle(page)
       const download = page.waitForEvent('download')
-      await page.getByTestId('menu-export-all').click()
+      await page.getByTestId('library-export-all').click()
       // A .openbeads file is gzip around the JSON (ADR 0048).
       const file = gunzipSync(readFileSync((await (await download).path())!)).toString('utf8')
       const exported = parseProjectsFile(file).projects[0]!

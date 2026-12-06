@@ -49,6 +49,7 @@ const {
   shelf,
   onPasteMotif,
   atShelf,
+  onOpenLibrary,
   onRenameMotif,
   onMoveMotif,
   onRemoveMotif,
@@ -181,7 +182,7 @@ const chosenStarter = ref<StarterId>()
       :may-open-sign-in="mayOpenSignIn"
       :account-unloaded="accountUnloaded"
       @new-project="demo ? onStartDemoAfresh() : ((phoneSavedProjectsOpen = false), (signInOpen = false), (shortcutsOpen = false))"
-      @saved-projects="(phoneSavedProjectsOpen = true), (signInOpen = false), (shortcutsOpen = false)"
+      @saved-projects="demo ? ((phoneSavedProjectsOpen = true), (signInOpen = false), (shortcutsOpen = false)) : onOpenLibrary()"
       @sign-in="(signInOpen = true), (shortcutsOpen = false)"
       @sign-out="onSignOut"
       @delete-account="onRequestDeleteAccount"
