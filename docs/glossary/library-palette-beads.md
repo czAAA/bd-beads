@@ -96,8 +96,8 @@ A Technique together with its settings (peyote's and brick stitch's Drop): what 
 _Avoid_: Technique (when the settings are meant too), technique settings
 
 **Project file** (ticket 0859; CONTEXT.md):
-The `.openbeads` file that holds one Project, or every Project of the library: the only copy the browser can't clear, and the way work moves between devices. It has one name and two actions in every button, row, dialog and toast: **Save Project file** takes it out (the Project panel's row, the save ring, Ctrl/Cmd+S, the save-failed notice, the Delete dialog; "Save all Projects to a Project file" in the Projects library), **Open Project file** brings one in (the Projects library and the empty Canvas). Every file that reaches the device, this one, a PNG or a PDF, is named in the one **saved-file toast**, "Saved to Downloads: {file}", "Saved where you chose: {file}" or "Saved into your file: {file}" by how it left (Message card), and the Project panel's Save row shows the last one's name. A file that won't open says what it is: not a Project file, a picture (Convert image's), or a damaged Project file.
-_Avoid_: Export (the PNG and the PDF only), Import, Save a copy, backup, File ready
+The `.openbeads` file that holds one Project, or every Project of the library: the only copy the browser can't clear, and the way work moves between devices. It has one name and two kinds of action in every button, row, dialog and toast: **Save … file** takes it out (**Save Project file**: the Project panel's row, the save ring, Ctrl/Cmd+S, the save-failed notice, a Project row; **Save library to a file** and a selection's **Save as file** in the Projects library; Save Shelf and Save Motif as file for a **Motif file**), and **Import file** brings any `.openbeads` file in, a Project, library or Motif file, read by its kind (the Projects library, the empty Canvas, and a file dropped anywhere in the app; ticket 1312, which replaces "Open Project file"). Every file that reaches the device, this one, a PNG or a PDF, is named in the one **saved-file toast**, "Saved to Downloads: {file}", "Saved where you chose: {file}" or "Saved into your file: {file}" by how it left (Message card), and the Project panel's Save row shows the last one's name. A file that won't open says what it is: not a Project file, a picture (Convert image's), or a damaged Project file.
+_Avoid_: Export (the PNG and the PDF only), Open Project file (for bringing one in, since ticket 1312), Save a copy, backup, File ready
 
 **My beads** (retired by ticket 1090; was ticket 0902, ADR 0010 D-3):
 A list of the codes a person owns, one per **Color catalog**, which the Convert image page could match a picture to and the Palette's Bead colors list could tick codes into. The app no longer has it: the owner found it of no use for now (2026-11-18). A list a device still held is dropped, and a remembered choice of it opens as the Bead's palette. The word lives on only in the Release notes of tickets 0902, 0903 and 0918.
@@ -105,3 +105,23 @@ _Avoid_: using the term for anything in today's app
 
 **Import clash** (ticket 1308, ADR 0105):
 An incoming Project whose id the Project library already holds, matched by id alone, never by name. The person chooses per Project: Replace, Keep current or Save as copy; the same id and last-updated time is identical and imports nothing.
+
+**In editor** (ticket 1312):
+The label on the Projects library's row of the Project open in this tab, "project · in editor", with the accent edge and tinted fill; the same Project open in another tab is labelled "in another tab". Hover never uses these marks: it lifts the row.
+_Avoid_: open, active, current, selected
+
+**Recently deleted** (ticket 1312):
+Where a deleted Project or Motif waits for 7 days, fixed, before it is deleted for good: Restore puts it back, Delete now and Empty delete for good. Deleting one asks nothing (an Undo toast follows); Delete all Projects still asks, then moves them here. It counts toward the Library size.
+_Avoid_: bin, trash, archive
+
+**Library size** (ticket 1312):
+The bytes the Project library takes as stored on this device, Projects, Shelf and Recently deleted together, shown in the library in B, KB, MB or GB (base 1000, one decimal). The browser's own storage estimate is never shown; it only decides when the library says it is short of room.
+_Avoid_: storage used, quota, disk space
+
+**Huge-Project warning** (ticket 1312):
+The quiet warning icon on a Project with a layer over 250,000 beads (the Fill cap), on its library row and in the Project panel, whose Tooltip suggests moving parts out with **New Project from selection**, the Selection bar action that makes a new Project of the selected beads, up to the size gate.
+_Avoid_: too big, limit, error
+
+**Activity map** (ticket 1312):
+The library's map of the last year, a bead a day, coloured by how many beads were changed that day across every Project (painted, filled, erased or pasted, as the Save reminder counts them). Its per-day log is kept on the device and travels in a library file. A log only: no streaks.
+_Avoid_: heatmap (in the app), streak, contributions

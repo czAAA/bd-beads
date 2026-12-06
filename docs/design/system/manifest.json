@@ -63,6 +63,7 @@
     "components/PrintWide/README.md",
     "components/ProgressBar/README.md",
     "components/ProjectPanel/README.md",
+    "components/ProjectsLibrary/README.md",
     "components/QualitySlider/README.md",
     "components/RadialToolbox/README.md",
     "components/ReferenceImage/README.md",
@@ -267,6 +268,11 @@
       "name": "FirstRunHints",
       "group": "Canvas",
       "summary": "The welcome over an empty Project, saying where Projects are kept and how to keep a file, and nothing else; gone with the first bead."
+    },
+    {
+      "name": "ProjectsLibrary",
+      "group": "Overlays",
+      "summary": "The Projects library as a page: rail, Library size, Activity map of beads, Project rows, multi-select, Recently deleted, the storage nudge, dropping a file anywhere and the huge-Project warning."
     },
     {
       "name": "Shelf",
