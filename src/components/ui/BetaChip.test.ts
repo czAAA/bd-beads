@@ -55,25 +55,40 @@ describe('BetaChip', () => {
     expect(popover(wrapper).isVisible()).toBe(false)
   })
 
-  it('opens on a tap and closes on the next, without pressing the button around it', async () => {
+  it('lets a click on the chip press the button around it and opens nothing', async () => {
     const { wrapper, pressed } = inButton()
     await wrapper.get('[data-testid="beta-chip"]').trigger('click')
+    expect(pressed).toHaveBeenCalledTimes(1)
+    expect(popover(wrapper).isVisible()).toBe(false)
+  })
+
+  it('opens and closes on Enter, without pressing the button around it', async () => {
+    const { wrapper, pressed } = inButton()
+    await wrapper.get('[data-testid="beta-chip"]').trigger('keydown', { key: 'Enter' })
     expect(popover(wrapper).isVisible()).toBe(true)
-    await wrapper.get('[data-testid="beta-chip"]').trigger('click')
+    await wrapper.get('[data-testid="beta-chip"]').trigger('keydown', { key: 'Enter' })
     expect(popover(wrapper).isVisible()).toBe(false)
     expect(pressed).not.toHaveBeenCalled()
   })
 
-  it('keeps the popover a hover or focus opened when the click that follows it comes', async () => {
-    const { wrapper } = inButton()
+  it('keeps the popover a focus opened while a click on the chip presses the button', async () => {
+    const { wrapper, pressed } = inButton()
     await wrapper.get('[data-testid="beta-chip"]').trigger('focusin')
     await wrapper.get('[data-testid="beta-chip"]').trigger('click')
     expect(popover(wrapper).isVisible()).toBe(true)
+    expect(pressed).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a click on the popover from pressing the button around it', async () => {
+    const { wrapper, pressed } = inButton()
+    await wrapper.get('[data-testid="beta-chip"]').trigger('focusin')
+    await wrapper.get('[data-testid="beta-popover"]').trigger('click')
+    expect(pressed).not.toHaveBeenCalled()
   })
 
   it('closes on Escape', async () => {
     const { wrapper } = inButton()
-    await wrapper.get('[data-testid="beta-chip"]').trigger('click')
+    await wrapper.get('[data-testid="beta-chip"]').trigger('focusin')
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     await wrapper.vm.$nextTick()
     expect(popover(wrapper).isVisible()).toBe(false)
@@ -82,7 +97,7 @@ describe('BetaChip', () => {
   it('Send feedback asks for the Feedback sheet with the feature and "(beta)", and closes', async () => {
     const send = vi.fn()
     const { wrapper, pressed } = inButton(send)
-    await wrapper.get('[data-testid="beta-chip"]').trigger('click')
+    await wrapper.get('[data-testid="beta-chip"]').trigger('focusin')
     await wrapper.get('[data-testid="beta-send-feedback"]').trigger('click')
     expect(send).toHaveBeenCalledWith('Convert image (beta)')
     expect(popover(wrapper).isVisible()).toBe(false)
@@ -91,7 +106,7 @@ describe('BetaChip', () => {
 
   it('offers no Send feedback where no sheet is handed down', async () => {
     const { wrapper } = inButton()
-    await wrapper.get('[data-testid="beta-chip"]').trigger('click')
+    await wrapper.get('[data-testid="beta-chip"]').trigger('focusin')
     expect(wrapper.find('[data-testid="beta-send-feedback"]').exists()).toBe(false)
   })
 })

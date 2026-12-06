@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "kind": "fixed",
+  "line": {
+    "en": "Clicking a Beta chip now presses the button it sits in; only Send feedback opens the feedback form",
+    "es": "Al hacer clic en una etiqueta Beta ahora se pulsa el botón donde está; solo Enviar comentarios abre el formulario de comentarios",
+    "pl": "Kliknięcie plakietki Beta uruchamia teraz przycisk, w którym się znajduje; formularz opinii otwiera tylko Wyślij opinię",
+    "uk": "Клік на мітці «Бета» тепер натискає кнопку, в якій вона стоїть; форму відгуку відкриває лише «Надіслати відгук»",
+    "ru": "Клик по метке «Бета» теперь нажимает кнопку, в которой она стоит; форму отзыва открывает только «Отправить отзыв»",
+    "be": "Клік па пазнацы «Бэта» цяпер націскае кнопку, у якой яна стаіць; форму водгуку адкрывае толькі «Даслаць водгук»",
+    "zh": "点击“测试版”标签现在会触发它所在的按钮；只有“发送反馈”才会打开反馈表单"
+  }
+}
