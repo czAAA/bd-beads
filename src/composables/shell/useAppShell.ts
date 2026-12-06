@@ -45,6 +45,7 @@ import { canvasOf, frameOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn,
 import { canvasWeave } from '../../domain/layerWeave'
 import { useExportFlow } from '../export/useExportFlow'
 import { useImportClashFlow } from '../import/useImportClashFlow'
+import { useImportFileFlow } from '../import/useImportFileFlow'
 import { useImportSwitchFlow } from '../import/useImportSwitchFlow'
 import { useNewProjectFlow } from '../project/useNewProjectFlow'
 import type { OpenPanel } from './openPanel'
@@ -69,7 +70,7 @@ import { useReplaceBeadFlow } from '../palette/useReplaceBeadFlow'
 import { useRowOps } from '../project/useRowOps'
 import { useRowInView } from '../canvas/useRowInView'
 import { SHELF_SECTION_ID, useShelfFlow } from '../project/useShelfFlow'
-import type { Motif, ShelfImport } from '../../domain/shelf'
+import type { ShelfImport } from '../../domain/shelf'
 import { useSelectionGesture } from '../tools/useSelectionGesture'
 import { useSettledProject } from '../project/useSettledProject'
 import { useSaveOnPageHide } from '../project/useSaveOnPageHide'
@@ -364,7 +365,10 @@ function wireAppShell(services: Services, options: ShellOptions) {
     showToast,
     messages,
     locale: () => locale.value,
-    addProject: (project) => onImportProjects([project]),
+    addProject: (project) => {
+      importFile.forget()
+      onImportProjects([project])
+    },
     saveMotifs: (motifs, fileName) => exportFlow.onSaveMotifFile(motifs, fileName),
     dialogs,
   })
@@ -909,16 +913,25 @@ function wireAppShell(services: Services, options: ShellOptions) {
         resetSelection()
       }
       importSwitch.onImportProjects(added, replaced)
+      importFile.landed([...added, ...replaced])
     },
     showToast,
     messages,
     dialogs,
   })
-  const onImportProjects = (imported: Project[], pictures: ReadonlyMap<string, Blob> = new Map(), shelf: readonly Motif[] = [], motifFile = false) => {
-    if (motifFile) return void shelfFlow.importMotifFile(shelf)
-    importClash.onImport(imported, pictures)
-    void shelfFlow.importShelf(shelf)
-  }
+  const onImportProjects = (imported: Project[], pictures: ReadonlyMap<string, Blob> = new Map()) => importClash.onImport(imported, pictures)
+  /** Import file (ticket 1313, control `import-file`): picked or dropped anywhere, one handler and one toast. */
+  const importFile = useImportFileFlow({
+    importProjects: onImportProjects,
+    importShelf: shelfFlow.importShelf,
+    importMotifFile: shelfFlow.importMotifFile,
+    openProject: (id) => {
+      activeProjectId.value = id
+    },
+    showToast,
+    messages,
+    locale: () => locale.value,
+  })
 
   /** Rotate: the Selection a quarter turn, with a Message saying when it covered beads (ticket 416, ADR 0052). */
   const rotateFlow = useRotateSelectionFlow({
@@ -1267,6 +1280,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       },
       /** A picture dropped or pasted on the app opens Convert image with it set (spec 0645). */
       onPictureForConvert: convertImage.onPicture,
+      /** A file dropped anywhere on the app goes to Import file's one handler (ticket 1313), after the page's leave guard. */
+      onImportFile: afterLeaving(importFile.onFile),
       dialogOpen: dialogs.open,
       page: appPage.page,
     },
@@ -1298,6 +1313,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       deletedProjectName: deleteProject.deletedName,
       openMenuOnSavedProjects: overlays.openMenuOnSavedProjects,
       onImportProjects,
+      onImportFile: importFile.onFile,
       toasts,
       dismissToast,
       /** The save ring (ticket 0796): shown, its label, the count and last file it tells, and Save. */
@@ -1535,7 +1551,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onSaveShelfFile: () => void shelfFlow.saveShelf(),
       onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
       onMakeProject: (id: string) => shelfFlow.makeProject(id),
-      onImportProjects: afterLeaving(onImportProjects),
+      onImportFile: afterLeaving(importFile.onFile),
       onExportLibraryFile: exportFlow.onExportLibraryFile,
       onRequestDeleteAllProjects: manageProject.onRequestDeleteAllProjects,
       // New Project

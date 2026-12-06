@@ -20,7 +20,7 @@ export const panels: PanelsTranslations = {
       themeLight: '浅色',
       themeDark: '深色',
       tooltipDeleteAll: '从此浏览器中移除所有项目。',
-      tooltipProjectsLibrary: '打开、重命名或删除项目，或打开项目文件。',
+      tooltipProjectsLibrary: '打开、重命名或删除项目，或导入文件。',
       tooltipToolsPosition: '把工具放在左侧、右侧、顶部或底部。',
       tooltipHomepage: '打开 openbeads 网站。',
       tooltipEditor: '打开编辑器。',

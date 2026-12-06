@@ -20,7 +20,7 @@ export const panels: PanelsTranslations = {
       themeLight: 'Jasny',
       themeDark: 'Ciemny',
       tooltipDeleteAll: 'Usuń wszystkie projekty z tej przeglądarki.',
-      tooltipProjectsLibrary: 'Otwórz, zmień nazwę lub usuń projekt albo otwórz plik projektu.',
+      tooltipProjectsLibrary: 'Otwórz, zmień nazwę lub usuń projekt albo zaimportuj plik.',
       tooltipToolsPosition: 'Umieść narzędzia z lewej, z prawej, u góry lub na dole.',
       tooltipHomepage: 'Otwórz stronę openbeads.',
       tooltipEditor: 'Otwórz edytor.',

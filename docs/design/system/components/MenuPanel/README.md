@@ -40,13 +40,13 @@ One list on every page (ticket 1113): the editor, the Convert image page and the
 
 ## Projects library (subpanel)
 
-**Approved 2026-12-06, not yet in the app (ticket 1312, ProjectsLibrary card):** the Projects library row opens the library as a page (no Subpanel); "Open Project file" becomes **Import file**, "Save all Projects to a Project file" becomes **Save library to a file**, and Delete all Projects moves into a ⋯ menu. What follows stays true until then.
+**Approved 2026-12-06, ticket 1313 built Import file (ticket 1312, ProjectsLibrary card):** the Projects library row opens the library as a page (no Subpanel); "Open Project file" becomes **Import file**, "Save all Projects to a Project file" becomes **Save library to a file**, and Delete all Projects moves into a ⋯ menu. What follows stays true until then.
 
 Pushed by the Projects library row, under the header "Projects library" (Back icon button, the title in `title`, the count in `meta` at the right).
 
 Under the file rows come a search field and two folding sections, Projects and the Shelf, each a list of paper tags (Shelf card: the tags, their search, empty states).
 
-- **Open Project file** (`import`, value `.openbeads`), **Save all Projects to a Project file** (`export`, value `.openbeads`) and, in the editor, **Delete all Projects** (`danger`, `delete`) as PanelItems, then a `line-soft` rule (ticket 0859: the file's one name, "Open" in and "Save" out). The two rows line up: each label from the same column, each `.openbeads` at the row's right edge. Open's result or error (ImportResult card) is a line of its own under its row, never in the row. Where the device has no touch, Open's file picker offers `.openbeads` (and an older build's `.json`) files; on iPad and phones it offers every file (ADR 0048).
+- **Import file** (`import`, value `.openbeads`), **Save all Projects to a Project file** (`export`, value `.openbeads`) and, in the editor, **Delete all Projects** (`danger`, `delete`) as PanelItems, then a `line-soft` rule (ticket 0859: the file's one name, "Open" in and "Save" out). The two rows line up: each label from the same column, each `.openbeads` at the row's right edge. Open's result or error (ImportResult card) is a line of its own under its row, never in the row. Where the device has no touch, Open's file picker offers `.openbeads` (and an older build's `.json`) files; on iPad and phones it offers every file (ADR 0048).
 - **Delete all Projects** sits under Save all, above the rule, never at the foot of the list, so it is not the nearest thing under the last Project (ticket 0984). Its confirmation names how many go and offers Save all (ConfirmDialogs card).
 - Empty: Save all Projects to a Project file and Delete all Projects are disabled with their Tooltips, and the list's place says "No Projects yet" over "Projects you make are kept in this browser. Open a Project file to bring one in."
 - A tag's Delete asks the Project panel's Delete question, "Delete “{name}”?" (ConfirmDialogs card, tickets 0842, 1283); deleting the open Project opens the most recently updated other one.

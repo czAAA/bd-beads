@@ -45,7 +45,7 @@ const {
   onSelectFrame,
   onSelectPieceFrame,
   onRequestReplaceBead,
-  onImportProjects,
+  onImportFile,
   shelf,
   onPasteMotif,
   atShelf,
@@ -261,7 +261,7 @@ const chosenStarter = ref<StarterId>()
         deletes-all
         @select="onSelectProjectFromPhoneDrawer"
         @remove="onRequestRemove"
-        @import="onImportProjects"
+        @import-file="onImportFile"
         @export-all="onExportLibraryFile"
         @delete-all="onRequestDeleteAllProjects"
         :shelf="shelf"

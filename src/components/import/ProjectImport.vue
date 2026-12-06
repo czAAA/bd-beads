@@ -1,10 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
-import type { Project } from '../../domain/project'
-import type { Motif } from '../../domain/shelf'
-import { fillBlanks } from '../../domain/fillBlanks'
-import { importProjects, whyNotOpened, type UnopenedFile } from '../../domain/projectFile'
-import { projectFileAccept, readImportedFile } from '../../composables/import/readImportedFile'
+import { useId } from 'vue'
+import { projectFileAccept } from '../../composables/import/readImportedFile'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
@@ -29,61 +25,31 @@ withDefaults(
 )
 
 const emit = defineEmits<{
-  /** The Projects a file turned out to hold, with the ids the file gave them (a taken one is an Import clash for the
-   * library to ask about, ticket 1308), and their reference images' pictures by those ids (ticket 0790). A Motif file
-   * (ticket 1309) holds no Projects: its Motifs are the third argument and the fourth is true. */
-  import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: Motif[], motifFile: boolean]
+  /** The picked file, for Import file's one handler to read (ticket 1313): its toast says where it landed. */
+  file: [file: File]
 }>()
 
 const fileInputId = useId()
 
 const { t } = useI18n()
 const importFile = controlAction('import-file')
-
-const importedCount = ref<number | null>(null)
-/** Why the last file didn't open, if it didn't: each says what to do instead (ticket 0859). */
-const failure = ref<UnopenedFile>()
-const failureText = computed(() => {
-  const { transfer } = t.value
-  return failure.value && { picture: transfer.pictureFile, damaged: transfer.damagedFile, 'not-project': transfer.notProjectFile }[failure.value]
-})
 const accept = projectFileAccept()
 
-async function onImportFile(event: Event): Promise<void> {
+function onImportFile(event: Event): void {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
-  if (!file) {
-    return
-  }
-
-  importedCount.value = null
-  failure.value = undefined
-
-  let read: { projects: Project[]; pictures: ReadonlyMap<string, Blob>; shelf: Motif[]; motifFile: boolean }
-  try {
-    const contents = await readImportedFile(file)
-    const projects = importProjects(contents.projects, fillBlanks(t.value.form.unnamedProject, { number: 1 }))
-    read = { projects, pictures: contents.pictures, shelf: contents.shelf, motifFile: contents.motifFile }
-  } catch {
-    // Only a file that didn't read is blamed: what the app does with the Projects is no fault of the file.
-    failure.value = whyNotOpened(file)
-    return
-  } finally {
-    // Clear the input so re-picking the same file still counts as a change.
-    input.value = ''
-  }
-  importedCount.value = read.motifFile ? null : read.projects.length
-  emit('import', read.projects, read.pictures, read.shelf, read.motifFile)
+  // Clear the input so re-picking the same file still counts as a change.
+  input.value = ''
+  if (file) emit('file', file)
 }
-
 </script>
 
 <template>
   <!--
-    The Import control and its outcome (tickets 117, 142, 169): from a Project file. It is a text button (Button card) that is a label around a visually hidden file input, so the browser's own
+    Import file's control (tickets 117, 142, 169, 1313): a file picked, handed to its one handler. It is a text button (Button card) that is a label around a visually hidden file input, so the browser's own
     file picker opens from it, and keyboard focus on the input shows on the label. Icon-only (`compact`) wraps the
     same label in the design system's own Tooltip instead of a native `title`, so its background matches every other
-    icon control's. A fragment, so the control and its one-line result sit in the header's own row.
+    icon control's.
   -->
   <AppTooltip v-if="compact" :name="importFile.name(t)" :body="importFile.body?.(t)" :announce="false">
     <label class="project-import__button project-import__button--compact" :for="fileInputId">
@@ -114,18 +80,6 @@ async function onImportFile(event: Event): Promise<void> {
       <span v-if="value" class="project-import__value">{{ value }}</span>
     </label>
   </AppTooltip>
-
-  <!--
-    A line of its own under the control, no shadow and no close (ImportResult card); role="status" / "alert" so it
-    is announced as it appears, since the file picker has already closed by then. The Menu panel stays open after an
-    import so this is where the person reads the result (ticket 523).
-  -->
-  <p v-if="importedCount !== null" class="project-import__result" role="status" data-testid="import-result">
-    {{ t.transfer.importedLabel }}: {{ importedCount }}
-  </p>
-  <p v-if="failureText" class="project-import__error" role="alert" data-testid="import-error">
-    <AppIcon name="warning" :size="16" />{{ failureText }}
-  </p>
 </template>
 
 <style scoped>
@@ -196,27 +150,6 @@ async function onImportFile(event: Event): Promise<void> {
 .project-import__button:has(:focus-visible) {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);
-}
-
-/* On a line of its own under the control, wrapping (ticket 0859): an error says what to do, in a sentence or two. */
-.project-import__result,
-.project-import__error {
-  display: flex;
-  flex: 1 0 100%;
-  align-items: flex-start;
-  gap: var(--space-6);
-  margin: 0;
-  font: var(--type-body);
-  color: var(--body);
-}
-
-.project-import__error :deep(svg) {
-  flex: none;
-  margin-top: var(--space-2);
-}
-
-.project-import__error {
-  color: var(--danger);
 }
 
 @media (prefers-reduced-motion: reduce) {

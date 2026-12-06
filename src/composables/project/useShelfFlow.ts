@@ -246,13 +246,23 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     deps.showToast('motif-file-imported', parts.join(' '), result.leftOut.length > 0 ? 'warning' : 'success', open)
   }
 
-  /** A library file's Shelf: taken as it is into an empty one, else asked about. */
-  async function importShelf(motifs: readonly Motif[]): Promise<void> {
-    if (motifs.length === 0) return
+  /** A library file's Shelf: taken as it is into an empty one, else asked about. Resolves to how many Motifs joined at
+   * once (ticket 1313), none when it asked. */
+  async function importShelf(motifs: readonly Motif[]): Promise<number> {
+    if (motifs.length === 0) return 0
     await queue
     const incoming = withMotifNames(motifs, motifName)
-    if (shelf.value.length > 0) pendingImport.value = { incoming, mine: shelf.value.length }
-    else await change((kept) => mergeShelves(kept, incoming, 'imported').shelf)
+    if (shelf.value.length > 0) {
+      pendingImport.value = { incoming, mine: shelf.value.length }
+      return 0
+    }
+    let joined = 0
+    await change((kept) => {
+      const merged = mergeShelves(kept, incoming, 'imported').shelf
+      joined = merged.length
+      return merged
+    })
+    return joined
   }
 
   async function onImportAnswer(mode: ShelfImport): Promise<void> {
