@@ -161,7 +161,7 @@ watch(
 <template>
   <div class="projects-library" data-testid="project-list">
     <div class="projects-library__import" data-testid="menu-import">
-      <ProjectImport :projects="[...projects, ...sealed]" testid-prefix="menu-" value=".openbeads" @import="(imported, pictures, motifs, motifFile) => emit('import', imported, pictures, motifs, motifFile)" />
+      <ProjectImport testid-prefix="menu-" value=".openbeads" @import="(imported, pictures, motifs, motifFile) => emit('import', imported, pictures, motifs, motifFile)" />
     </div>
     <PanelItem
       icon="export"

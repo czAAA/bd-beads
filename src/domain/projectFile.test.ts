@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest'
 import { BEAD_CATALOG, beadCopy, findBead } from './beads'
 import { paintAt } from '../testUtils/layers'
 import {
-  importedPictures,
   importProjects,
   libraryFileName,
   parseProjectsFile,
@@ -493,41 +492,18 @@ describe('importProjects', () => {
   it('adds Projects that are not on this device yet, untouched', () => {
     const incoming = [makeProject('Fox')]
 
-    expect(importProjects(incoming, [], 'Project 1')).toEqual(incoming)
+    expect(importProjects(incoming, 'Project 1')).toEqual(incoming)
   })
 
-  it('keeps a same-identity local Project and brings the imported one in alongside it', () => {
-    const local = decoratedProject()
-    const incoming = paintAt(local, [{ row: 0, column: 0 }], '#2f6fed')
-
-    const added = importProjects([incoming], [local], 'Project 1', () => 'fresh-id')
-
-    expect(added).toHaveLength(1)
-    expect(added[0]!.id).toBe('fresh-id')
-    expect(frameGrid(added[0]!)[0]![0]!.color).toBe('#2f6fed')
-    expect(frameGrid(local)[0]![0]!.color).toBeNull()
-  })
-
-  it('gives every colliding Project in one file its own new identity', () => {
-    const local = makeProject('Fox')
-    let next = 0
-
-    const added = importProjects([local, local], [local], 'Project 1', () => `fresh-${next++}`)
-
-    expect(added.map((project) => project.id)).toEqual(['fresh-0', 'fresh-1'])
-  })
-
-  it('treats a Project already imported in the same batch as a collision too', () => {
+  it('keeps a taken id as it is: an Import clash is the person\'s to answer (ticket 1308)', () => {
     const incoming = makeProject('Fox')
 
-    const added = importProjects([incoming, incoming], [], 'Project 1', () => 'fresh-id')
-
-    expect(added.map((project) => project.id)).toEqual([incoming.id, 'fresh-id'])
+    expect(importProjects([incoming, incoming], 'Project 1').map((project) => project.id)).toEqual([incoming.id, incoming.id])
   })
 
   it('gives a Project whose name is only spaces the name a Project left unnamed takes (ticket 0988)', () => {
     const blank = withLayer(makeProject(), 'canvas', { name: '     ' })
-    const added = importProjects([blank, makeProject('Fox')], [], 'Project 1')
+    const added = importProjects([blank, makeProject('Fox')], 'Project 1')
 
     expect(added.map(projectNameOf)).toEqual(['Project 1', 'Fox'])
   })
@@ -585,12 +561,6 @@ describe('a reference image in the file (ticket 0790, ADR 0089)', () => {
     const contents = parseProjectsFile(JSON.stringify({ ...file, version: 13 }))
     expect(contents.projects).toHaveLength(1)
     expect(contents.pictures).toEqual({})
-  })
-
-  it('keeps an imported picture with its Project when the Project comes in under a fresh id', () => {
-    const project = traced()
-    const added = importProjects([project], [{ id: project.id }], 'Project 1', () => 'fresh')
-    expect(importedPictures([project], added, new Map([[project.id, 'AAEC']]))).toEqual(new Map([['fresh', 'AAEC']]))
   })
 })
 

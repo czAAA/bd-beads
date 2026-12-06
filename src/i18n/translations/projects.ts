@@ -190,6 +190,23 @@ export interface ProjectsTranslations {
     pictureFile: string
     damagedFile: string
   }
+  /** The question an import asks about a Project the library already holds (ticket 1308, ADR 0105). */
+  importClash: {
+    title: string
+    mine: string
+    file: string
+    updated: string
+    beads: string
+    newer: string
+    replace: string
+    keep: string
+    copy: string
+    applyAll: string
+    replaceNewer: string
+    confirm: string
+    replacedToast: string
+    identicalToast: string
+  }
   /** Importing while a Project is open: what came in is in the library, and the question is whether to open it
    * (tickets 154, 0860). `{imported}` is the Project that would open. */
   importSwitch: {

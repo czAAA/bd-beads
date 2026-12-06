@@ -256,29 +256,9 @@ export function parseProjectsFile(text: string): ProjectFileContents {
   }
 }
 
-/** The imported pictures under the ids their Projects came in under (`importProjects` keeps the order). */
-export function importedPictures<T>(incoming: readonly Project[], added: readonly Project[], pictures: ReadonlyMap<string, T>): Map<string, T> {
-  return new Map(incoming.flatMap((project, index) => {
-    const picture = pictures.get(project.id)
-    return picture !== undefined && added[index] ? [[added[index].id, picture] as const] : []
-  }))
-}
-
-/** Picks which imported Projects to add. Importing never overwrites: a taken id comes in under a fresh id (ticket
- * 15). A name of only spaces leaves nothing to show, so that Project comes in under `unnamed`, the name a Project left
- * unnamed takes (ticket 0988); the library then gives it its free number. */
-export function importProjects(
-  incoming: Project[],
-  existing: readonly Pick<Project, 'id'>[],
-  unnamed: string,
-  newId: () => string = () => crypto.randomUUID(),
-): Project[] {
-  const taken = new Set(existing.map((project) => project.id))
-
-  return incoming.map((incomingProject) => {
-    const project = normalizeProjectName(projectNameOf(incomingProject)) ? incomingProject : withProjectName(incomingProject, unnamed)
-    const added = taken.has(project.id) ? { ...project, id: newId() } : project
-    taken.add(added.id)
-    return added
-  })
+/** Gives each imported Project a name to show: a name of only spaces leaves nothing, so that Project comes in under
+ * `unnamed`, the name a Project left unnamed takes (ticket 0988); the library then gives it its free number. Ids stay
+ * as the file has them: a taken one is an Import clash the person answers (ticket 1308, ADR 0105). */
+export function importProjects(incoming: Project[], unnamed: string): Project[] {
+  return incoming.map((project) => (normalizeProjectName(projectNameOf(project)) ? project : withProjectName(project, unnamed)))
 }

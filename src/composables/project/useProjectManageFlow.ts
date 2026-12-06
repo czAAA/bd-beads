@@ -1,6 +1,7 @@
 import type { Project } from '../../domain/project'
+import { projectNameOf } from '../../domain/layerRecord'
 import type { SealedProject } from '../../domain/sealedProject'
-import { normalizeProjectName, withProjectName } from '../../domain/projectName'
+import { freeName, normalizeProjectName, withProjectName } from '../../domain/projectName'
 import { useDialogs, type Dialogs } from '../shell/useDialogs'
 
 /** What managing the open Project needs from the app shell: the library and its commit points. */
@@ -24,12 +25,13 @@ export function useProjectManageFlow(deps: ProjectManageDeps) {
   const dialogs = deps.dialogs ?? useDialogs()
   const deletingAll = dialogs.flag('delete-all-projects')
 
-  /** Renames the open Project, or the library's `id` (its tag's pencil, spec 1284); false (nothing changes) when the
-   * name is empty. */
+  /** Renames the open Project, or the library's `id` (its tag's pencil, spec 1284); a name another Project holds gets the
+   * next free number (ticket 1308); false (nothing changes) when the name is empty. */
   function onRenameProject(name: string, id?: string): boolean {
     const project = id === undefined ? deps.currentProject() : deps.projects().find((each) => each.id === id)
     if (!project || !normalizeProjectName(name)) return false
-    deps.replaceProject(withProjectName(project, name))
+    const others = [...deps.projects().filter((each) => each.id !== project.id).map(projectNameOf), ...(deps.sealed?.() ?? []).map((kept) => kept.name)]
+    deps.replaceProject(withProjectName(project, freeName(normalizeProjectName(name), others)))
     return true
   }
 

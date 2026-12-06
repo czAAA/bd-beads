@@ -3,17 +3,15 @@ import { computed, ref, useId } from 'vue'
 import type { Project } from '../../domain/project'
 import type { Motif } from '../../domain/shelf'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { importedPictures, importProjects, whyNotOpened, type UnopenedFile } from '../../domain/projectFile'
+import { importProjects, whyNotOpened, type UnopenedFile } from '../../domain/projectFile'
 import { projectFileAccept, readImportedFile } from '../../composables/import/readImportedFile'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
-    /** Every Project saved on this device, sealed ones too (ticket 0716): their ids, for spotting import collisions. */
-    projects: readonly Pick<Project, 'id'>[]
     // Icons only, each name kept as tooltip and accessible name: the Menu's look and the empty canvas's (ticket 142;
     // `writing.md`, Fitting longer text).
     compact?: boolean
@@ -31,8 +29,9 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  /** The Projects a file turned out to hold, ready to be saved locally, already given fresh ids where they collided,
-   * and their reference images' pictures by those ids (ticket 0790). */
+  /** The Projects a file turned out to hold, with the ids the file gave them (a taken one is an Import clash for the
+   * library to ask about, ticket 1308), and their reference images' pictures by those ids (ticket 0790). A Motif file
+   * (ticket 1309) holds no Projects: its Motifs are the third argument and the fourth is true. */
   import: [projects: Project[], pictures: ReadonlyMap<string, Blob>, shelf: Motif[], motifFile: boolean]
 }>()
 
@@ -60,11 +59,11 @@ async function onImportFile(event: Event): Promise<void> {
   importedCount.value = null
   failure.value = undefined
 
-  let read: { added: Project[]; pictures: ReadonlyMap<string, Blob>; shelf: Motif[]; motifFile: boolean }
+  let read: { projects: Project[]; pictures: ReadonlyMap<string, Blob>; shelf: Motif[]; motifFile: boolean }
   try {
     const contents = await readImportedFile(file)
-    const added = importProjects(contents.projects, props.projects, fillBlanks(t.value.form.unnamedProject, { number: 1 }))
-    read = { added, pictures: importedPictures(contents.projects, added, contents.pictures), shelf: contents.shelf, motifFile: contents.motifFile }
+    const projects = importProjects(contents.projects, fillBlanks(t.value.form.unnamedProject, { number: 1 }))
+    read = { projects, pictures: contents.pictures, shelf: contents.shelf, motifFile: contents.motifFile }
   } catch {
     // Only a file that didn't read is blamed: what the app does with the Projects is no fault of the file.
     failure.value = whyNotOpened(file)
@@ -73,8 +72,8 @@ async function onImportFile(event: Event): Promise<void> {
     // Clear the input so re-picking the same file still counts as a change.
     input.value = ''
   }
-  importedCount.value = read.motifFile ? null : read.added.length
-  emit('import', read.added, read.pictures, read.shelf, read.motifFile)
+  importedCount.value = read.motifFile ? null : read.projects.length
+  emit('import', read.projects, read.pictures, read.shelf, read.motifFile)
 }
 
 </script>

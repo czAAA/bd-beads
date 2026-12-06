@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "kind": "new",
+  "line": {
+    "en": "Opening a Project file you already have now asks whether to replace it, keep yours or save a copy, and Replace can be undone",
+    "es": "Abrir un archivo de proyecto que ya tienes ahora pregunta si reemplazarlo, conservar el tuyo o guardar una copia, y Reemplazar se puede deshacer",
+    "pl": "Otwarcie pliku projektu, który już masz, pyta teraz, czy go zastąpić, zachować swój, czy zapisać kopię, a Zastąp można cofnąć",
+    "uk": "Відкриття файлу проєкту, який у вас уже є, тепер питає, замінити його, залишити свій чи зберегти копію, а Замінити можна скасувати",
+    "ru": "Открытие файла проекта, который у вас уже есть, теперь спрашивает, заменить его, оставить свой или сохранить копию, а Заменить можно отменить",
+    "be": "Адкрыццё файла праекта, які ў вас ужо ёсць, цяпер пытае, замяніць яго, пакінуць свой ці захаваць копію, а Замяніць можна адмяніць",
+    "zh": "打开你已有的项目文件时，现在会询问是替换、保留你的版本还是另存为副本，并且“替换”可以撤销"
+  }
+}
