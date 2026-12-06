@@ -57,15 +57,15 @@ describe('App PNG and PDF export (tickets 73, 74)', () => {
 
     await wrapper.find('[data-testid="export-png"]').trigger('click')
     // The print code arrives by a dynamic import, which a flush of promises doesn't wait for.
-    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'png', undefined, frameIdIn(project)), expect.any(Blob), 'image/png'))
+    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'png', ['loom'], frameIdIn(project)), expect.any(Blob), 'image/png'))
 
     expect(exportProjectPng).toHaveBeenCalledWith(
       expect.objectContaining({ id: project.id }),
       expect.objectContaining({ name: 'My scarf', labels: en.print }),
       expect.any(Number),
     )
-    expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'png', undefined, frameIdIn(project)), expect.any(Blob), 'image/png')
-    expect(projectExportFileName(project, 'png', undefined, frameIdIn(project))).toBe('my-scarf.png')
+    expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'png', ['loom'], frameIdIn(project)), expect.any(Blob), 'image/png')
+    expect(projectExportFileName(project, 'png', ['loom'], frameIdIn(project))).toBe('my-scarf_loom.png')
   })
 
   it("hands over the open Project as a PDF, with the labels in the app's language", async () => {
@@ -74,14 +74,14 @@ describe('App PNG and PDF export (tickets 73, 74)', () => {
 
     await wrapper.find('[data-testid="export-pdf"]').trigger('click')
     // The print code arrives by a dynamic import, which a flush of promises doesn't wait for.
-    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith('my-scarf_cover_chart-border.pdf', expect.any(Blob), 'application/pdf'))
+    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom_cover_chart-border.pdf', expect.any(Blob), 'application/pdf'))
 
     expect(exportProjectPdf).toHaveBeenCalledWith(
       expect.objectContaining({ id: project.id }),
       expect.objectContaining({ name: 'My scarf', labels: en.print }),
       expect.any(Number),
     )
-    expect(downloadFile).toHaveBeenCalledWith('my-scarf_cover_chart-border.pdf', expect.any(Blob), 'application/pdf')
+    expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom_cover_chart-border.pdf', expect.any(Blob), 'application/pdf')
   })
 
 })
