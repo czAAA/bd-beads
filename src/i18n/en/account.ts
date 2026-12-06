@@ -59,7 +59,6 @@ export const account: AccountTranslations = {
     rateLimited: 'Too many reports at once. Try again in {seconds} s.',
     failed: 'The report could not be sent. Try again later, or copy it.',
     sent: 'Thanks, your report was sent',
-    sentDone: 'Done',
   },
   beta: {
     chip: 'Beta',

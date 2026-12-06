@@ -59,7 +59,6 @@ export const account: AccountTranslations = {
     rateLimited: 'Слишком много отчётов сразу. Попробуйте через {seconds} с.',
     failed: 'Отчёт не отправился. Попробуйте позже или скопируйте его.',
     sent: 'Спасибо, отчёт отправлен',
-    sentDone: 'Готово',
   },
   beta: {
     chip: 'Бета',
