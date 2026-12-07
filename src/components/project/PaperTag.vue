@@ -9,10 +9,17 @@ defineProps<{
   active?: boolean
 }>()
 const emit = defineEmits<{ press: [] }>()
+
+/** The tag is one button under its text: a press on anything that isn't itself a control (a Tooltip's wrapper takes the
+ * press from the button behind it, the icons, the gaps) opens it too. */
+function onTagClick(event: MouseEvent) {
+  if ((event.target as Element).closest('button, input, textarea, select, form, a, [role="menu"], [role="menuitem"]')) return
+  emit('press')
+}
 </script>
 
 <template>
-  <div class="paper-tag" :class="{ 'paper-tag--active': active }">
+  <div class="paper-tag" :class="{ 'paper-tag--active': active }" @click="onTagClick">
     <button type="button" class="ui-control paper-tag__press" :data-testid="pressTestid" :aria-label="label" :aria-pressed="active" @click="emit('press')" />
     <slot />
   </div>

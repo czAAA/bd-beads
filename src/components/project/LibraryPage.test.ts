@@ -101,6 +101,12 @@ describe('LibraryPage (ticket 1314)', () => {
     const sealed = { id: 'big', name: 'Huge', createdAt: 1, updatedAt: 1, layerBeads: [900], beads: 900, stored: '{}' }
     const names = (wrapper: ReturnType<typeof mountPage>) => wrapper.findAll('[data-testid^="select-project-"]').map((button) => button.attributes('aria-label')!.split(' ')[0])
 
+    it('opens the Project from a press on its facts, not only on the tag behind them', async () => {
+      const wrapper = mountPage()
+      await wrapper.get('[data-testid="project-size-line"]').trigger('click')
+      expect(wrapper.emitted('select')).toHaveLength(1)
+    })
+
     it('shows what each Project is: size, edited, the Technique and Bead, with no Row progress', () => {
       const wrapper = mountPage()
       const row = wrapper.get('[data-testid="project-row"]')

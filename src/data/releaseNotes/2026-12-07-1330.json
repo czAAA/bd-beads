@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "kind": "fixed",
+  "line": {
+    "en": "A Project or Motif tile in the library opens from a tap anywhere on it, not only on its name",
+    "ru": "Плитка проекта или мотива в библиотеке открывается нажатием в любом месте, а не только на названии",
+    "uk": "Плитка проєкту чи мотиву в бібліотеці відкривається дотиком у будь-якому місці, а не лише на назві",
+    "be": "Плітка праекта ці матыва ў бібліятэцы адкрываецца націскам у любым месцы, а не толькі на назве",
+    "zh": "点按库中项目或图案卡片的任意位置即可打开，不再只限于名称",
+    "es": "Una ficha de proyecto o motivo de la biblioteca se abre con un toque en cualquier parte, no solo en el nombre",
+    "pl": "Kafelek projektu lub motywu w bibliotece otwiera się dotknięciem w dowolnym miejscu, a nie tylko na nazwie"
+  }
+}
