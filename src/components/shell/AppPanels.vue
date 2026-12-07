@@ -12,6 +12,8 @@ import ProjectsLibrary from '../project/ProjectsLibrary.vue'
 import ProjectPanel from '../project/ProjectPanel.vue'
 import { computed, ref } from 'vue'
 import { starterById, type StarterCategoryId, type StarterId } from '../../domain/starters'
+import { framesFull } from '../../domain/frameLimit'
+import { framesFullReason } from '../../i18n/framesFullReason'
 import { usePanelsContext } from '../../composables/shell/useAppShell'
 
 // The sheets over the canvas box (tickets 79, 295, 443): Menu and Project in one PanelHost, New Project as the Menu's subpanel, and the Projects library and Sign in as others. Each panel only asks; the app shell does the work.
@@ -58,6 +60,7 @@ const {
   onSaveShelfFile,
   onSaveLibraryProjectFile,
   onMakeProject,
+  onAddMotifAsFrame,
   exporting,
   onExportPng,
   onExportPdf,
@@ -266,6 +269,7 @@ const chosenStarter = ref<StarterId>()
         @export-all="onExportLibraryFile"
         @delete-all="onRequestDeleteAllProjects"
         :shelf="shelf"
+        :add-frame="activeProject ? { off: framesFull(activeProject) ? framesFullReason(t) : undefined } : undefined"
         :at-shelf="atShelf"
         @shelf-shown="atShelf = false"
         @rename="(id, name) => onRenameProject(name, id)"
@@ -277,6 +281,7 @@ const chosenStarter = ref<StarterId>()
         @save-shelf="onSaveShelfFile"
         @save-project-file="onSaveLibraryProjectFile"
         @make-project="onMakeProject"
+        @add-motif-frame="onAddMotifAsFrame"
       />
       <!-- Level 1 is New Project; its Pick a starter pushes the Starter gallery's categories, then a category's options,
         then a Starter's setup (ticket 0596). -->

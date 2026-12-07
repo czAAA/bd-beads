@@ -163,6 +163,7 @@ export const frame: FrameTranslations = {
     fringeStyle: { label: 'Estilo de fleco', announce: 'Estilo de fleco: {style}' },
     oddWidthNote: 'El ancho ahora es {count}: una parte superior en peyote necesita una columna central, así que su ancho es un número impar de columnas, o de bloques con más de 1-drop.',
     announceCustom: 'Marco «{shape}», {size}',
+    announceMotifFrame: '{name} añadido como marco',
     snapAddedTop: {
       one: 'Se añadió una fila vacía arriba para que el marco empiece en una fila completa.',
       many: 'Se añadieron {count} filas vacías arriba para que el marco empiece en una fila completa.',

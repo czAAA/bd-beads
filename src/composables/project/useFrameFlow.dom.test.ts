@@ -7,6 +7,7 @@ import { createProject } from '../../domain/createProject'
 import { moveToRow, rowProgressOf, rowProgressStarted } from '../../domain/rowProgress'
 import { coversOf } from '../../domain/sheets'
 import type { FrameRef } from '../../domain/grid'
+import type { Motif } from '../../domain/shelf'
 import { MAX_FRAMES } from '../../domain/frameLimit'
 import { frameMet } from '../../domain/frameSpacing'
 import { withFrameSheet } from '../../domain/frameSheet'
@@ -744,6 +745,25 @@ describe('useFrameFlow', () => {
       placeFromStarter(star, { sizes: { partSize: 5 }, useDesign: true })
       expect(deps.replaceProject).not.toHaveBeenCalled()
     })
+  })
+})
+
+describe('Add as Frame from a Motif on the Shelf', () => {
+  const motif: Motif = { id: 'm', name: 'Rose', technique: 'loom', gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#e63746' }], codes: {}, addedAt: 1 }
+
+  it('adds a Frame as one announced Undo step', () => {
+    const { deps, placeMotif } = setup(sized)
+    expect(placeMotif(motif)).toBe(true)
+    expect(framesOf(deps.harness.project)).toHaveLength(framesOf(sized).length + 1)
+    expect(deps.announce).toHaveBeenCalledWith('Rose added as a Frame')
+  })
+
+  it('adds nothing at the most Frames', () => {
+    let full: Project = sized
+    for (let made = 1; made < MAX_FRAMES; made += 1) full = withFrameSheet(full, { rows: 3, columns: 4, beads: {}, technique: 'loom' }, { frame: frameIdOf({ id: `more-${made}` }) })
+    const { deps, placeMotif } = setup(full)
+    expect(placeMotif(motif)).toBe(false)
+    expect(deps.replaceProject).not.toHaveBeenCalled()
   })
 })
 

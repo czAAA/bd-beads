@@ -85,6 +85,7 @@ const {
   libraryLinkedFiles,
   librarySize,
   activityLog,
+  activitySince,
   activityOpen,
   onSaveAndDelete,
   onRenameLibraryProject,
@@ -102,6 +103,7 @@ const {
   onRenameMotif,
   onMoveMotif,
   onMakeProjectFromLibrary,
+  onAddMotifAsFrame,
   activeProject,
   openElsewhere,
   projectLabel,
@@ -864,6 +866,7 @@ const drawingStyle = computed(() => {
           :sealed="sealed"
           :active-project-id="activeProject?.id"
           :shelf="shelf"
+          :add-frame="activeProject ? { off: framesFull(activeProject) ? framesFullReason(t, locale) : undefined } : undefined"
           :deleted="deletedItems"
           :view="libraryView"
           :linked-files="libraryLinkedFiles"
@@ -875,6 +878,7 @@ const drawingStyle = computed(() => {
           :persisted="librarySize.persisted.value"
           :pressed="librarySize.pressed.value"
           :activity="activityLog"
+          :activity-since="activitySince ?? undefined"
           :activity-open="activityOpen"
           :drawn-elsewhere-id="openElsewhere ? activeProject?.id : undefined"
           class="app-shell__page app-shell__page--to-bottom"
@@ -898,6 +902,7 @@ const drawingStyle = computed(() => {
           @remove-motif="onRemoveMotif"
           @save-motif-file="onSaveMotifFile"
           @make-project="onMakeProjectFromLibrary"
+          @add-motif-frame="onAddMotifAsFrame"
           @save-shelf="onSaveShelfFile"
           @rename-motif="onRenameMotif"
           @move-motif="onMoveMotif"

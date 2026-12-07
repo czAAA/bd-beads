@@ -22,12 +22,15 @@ const props = defineProps<{
   last: boolean
   /** No order to change: a filtered list. */
   still?: boolean
+  /** Add as Frame is offered (a Project is open); `off` is why it is disabled, none when it works. */
+  addFrame?: { off?: string }
 }>()
 const emit = defineEmits<{
   paste: []
   remove: []
   saveFile: []
   makeProject: []
+  addFrame: []
   rename: [name: string]
   /** Move up (-1) or down (1). */
   step: [by: -1 | 1]
@@ -91,6 +94,8 @@ function onArrow(event: KeyboardEvent) {
         </span>
         <span class="motif-tag__actions">
           <IconButton variant="plain" icon="plus" :label="`${t.projects.makeProject}: ${motif.name}`" tooltip :data-testid="`make-project-${motif.id}`" @click="emit('makeProject')" />
+          <IconButton variant="plain" icon="copy" :label="`${t.projects.copyMotif}: ${motif.name}`" tooltip :data-testid="`copy-motif-${motif.id}`" @click="emit('paste')" />
+          <IconButton v-if="addFrame" variant="plain" icon="frame" :label="`${t.projects.addMotifAsFrame}: ${motif.name}`" tooltip :disabled="!!addFrame.off" :disabled-body="addFrame.off" :data-testid="`add-motif-frame-${motif.id}`" @click="emit('addFrame')" />
           <IconButton variant="plain" icon="save" :label="`${t.projects.saveMotifFile}: ${motif.name}`" tooltip :data-testid="`save-motif-${motif.id}`" @click="emit('saveFile')" />
           <IconButton class="motif-tag__delete" variant="plain" icon="delete" :label="`${t.projects.motifDelete}: ${motif.name}`" tooltip :data-testid="`remove-motif-${motif.id}`" @click="emit('remove')" />
         </span>

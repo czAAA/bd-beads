@@ -50,6 +50,12 @@ describe('ProjectsLibrary (ticket 0553)', () => {
     expect(rows[1]!.get('.paper-tag').classes()).not.toContain('paper-tag--active')
   })
 
+  it('opens a project from a press on its facts line too, not only on the tag behind it', async () => {
+    const wrapper = mountLibrary()
+    await wrapper.get('[data-testid="project-line"]').trigger('click')
+    expect(wrapper.emitted('select')).toEqual([[first.id]])
+  })
+
   it('opens a project on a press and asks to remove it from its ×', async () => {
     const wrapper = mountLibrary()
     const button = wrapper.get(`[data-testid="select-project-${first.id}"]`)
@@ -187,6 +193,23 @@ describe('ProjectsLibrary with a Shelf (spec 1284)', () => {
     expect(wrapper.emitted('makeProject')).toEqual([['Rose']])
     expect(wrapper.emitted('saveShelf')).toHaveLength(1)
     expect(wrapper.emitted('saveProjectFile')).toEqual([[first.id]])
+  })
+
+  it('copies a Motif from its tag like a press does', async () => {
+    const wrapper = mountShelf()
+    await wrapper.get('[data-testid="copy-motif-Rose"]').trigger('click')
+    expect(wrapper.emitted('pasteMotif')).toEqual([['Rose']])
+  })
+
+  it('adds a Motif as a Frame while a Project is open, disabled with its reason when the Project is full, and offered to none without one', async () => {
+    const wrapper = mountLibrary({ shelf, activeProjectId: first.id, addFrame: {} })
+    await wrapper.get('[data-testid="add-motif-frame-Rose"]').trigger('click')
+    expect(wrapper.emitted('addMotifFrame')).toEqual([['Rose']])
+    await wrapper.setProps({ addFrame: { off: 'Full' } })
+    await wrapper.get('[data-testid="add-motif-frame-Rose"]').trigger('click')
+    expect(wrapper.emitted('addMotifFrame')).toHaveLength(1)
+    await wrapper.setProps({ addFrame: undefined })
+    expect(wrapper.find('[data-testid="add-motif-frame-Rose"]').exists()).toBe(false)
   })
 
   it('takes a press on a Motif of another Technique than the open layer’s (ticket 1293)', async () => {
