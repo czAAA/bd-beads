@@ -241,7 +241,7 @@ describe('useFrameFlow', () => {
     expect(frameOf(deps.harness.project)).toBeUndefined()
   })
 
-  it('merges the Frame into the Canvas once a pass is done, its passes going with it (ticket 1283)', () => {
+  it('merges the Frame into the Canvas once a pass is done, its passes going with it (ticket 1326)', () => {
     const { deps, remove, confirmMerge } = setup(moveToRow(sized, 1, frameIdIn(sized)))
     remove()
     confirmMerge()
