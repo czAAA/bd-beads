@@ -465,6 +465,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     removeConfirmOpen.value = false
     const outcome = deps.edit('frame', (project) => changeFrame(project, { merge: true }, removing.value ?? firstFrameId(project)))
     if (outcome.kind === 'applied') deps.announce(deps.messages().frame.announceMerged)
+    else tellRefusal(outcome)
   }
 
   /** Remove and copy (ticket 1215): the same, and the Frame's beads are put on the clipboard with Paste mode started, as
