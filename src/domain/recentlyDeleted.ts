@@ -1,5 +1,5 @@
 import type { SealedProject } from './sealedProject'
-import { readShelf, type Motif } from './shelf'
+import { motifBytes, readShelf, type Motif } from './shelf'
 
 // Recently deleted (ticket 1318; ProjectsLibrary card): a deleted Project or Motif waits here for a fixed 7 days, then is
 // deleted for good. Kept on the device only, never in a library file.
@@ -29,7 +29,7 @@ export const expired = (item: DeletedItem, now: number): boolean => now >= item.
 
 /** What it takes on the device, in bytes: the Project's stored JSON, the Motif's own. */
 export function deletedBytes(item: DeletedItem): number {
-  return item.kind === 'project' ? item.project.stored.length : JSON.stringify(item.motif).length
+  return item.kind === 'project' ? item.project.stored.length : motifBytes(item.motif)
 }
 
 /** The newest deleted first. */

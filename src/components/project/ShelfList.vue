@@ -16,6 +16,8 @@ const props = defineProps<{
   /** What a search found, in place of them all. */
   found?: readonly Motif[]
   openWeave?: Weave
+  /** Each Motif's stored size by id (ticket 1319): the library page's tags tell it; the Menu's Shelf gives none. */
+  bytes?: ReadonlyMap<string, number>
 }>()
 const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; saveFile: [id: string]; makeProject: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
 
@@ -51,6 +53,7 @@ const openFirst = computed(() => sections.value.find((section) => section.techni
       <MotifList
         :motifs="section.motifs"
         :still="!!found"
+        :bytes="bytes"
         @paste="emit('paste', $event)"
         @remove="emit('remove', $event)"
         @save-file="emit('saveFile', $event)"

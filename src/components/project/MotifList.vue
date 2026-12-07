@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { findBead } from '../../domain/beads'
+import { formatByteSize } from '../../domain/byteSize'
 import { fillBlanks } from '../../domain/fillBlanks'
+import { groupThousands } from '../../domain/formatNumber'
+import { pluralForm } from '../../i18n/plural'
 import { motifSize, type Motif } from '../../domain/shelf'
 import { ownLength } from '../../composables/ui/cssZoom'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
@@ -15,6 +18,8 @@ const props = defineProps<{
   motifs: readonly Motif[]
   /** A search's filtered list: no order to change. */
   still?: boolean
+  /** Each Motif's stored size by id (ticket 1319); tags tell it when given. */
+  bytes?: ReadonlyMap<string, number>
 }>()
 const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; saveFile: [id: string]; makeProject: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
 
@@ -26,6 +31,14 @@ const weaveLine = (motif: Motif) => weaveBeadLine(t.value, motif.technique, moti
 function line(motif: Motif): string {
   const { rows, columns } = motifSize(motif)
   return fillBlanks(t.value.projects.motifSizeSaved, { width: columns, height: rows, date: dayFormat.value.format(new Date(motif.addedAt)) })
+}
+
+/** "12 beads · added Nov 12 · 3.1 KB": a tag's last line (ticket 1319), only where the sizes are known. */
+function factsLine(motif: Motif): string | undefined {
+  if (!props.bytes) return undefined
+  const size = formatByteSize(props.bytes.get(motif.id) ?? 0, locale.value)
+  const count = motif.cells.length
+  return fillBlanks(pluralForm(locale.value, count, t.value.projects.motifFacts), { date: dayFormat.value.format(new Date(motif.addedAt)), size }, { count: groupThousands(count, locale.value) })
 }
 
 /** The tag held by its handle: where it was, where it would go, how far the pointer has come and a place's height. */
@@ -77,6 +90,7 @@ useOverlayLayer({ isOpen: () => !!held.value, root: () => list.value, close: () 
         :motif="motif"
         :weave-line="weaveLine(motif)"
         :line="line(motif)"
+        :facts-line="factsLine(motif)"
         :first="at === 0"
         :last="at === motifs.length - 1"
         :still="still"

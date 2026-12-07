@@ -28,6 +28,9 @@ interface MotifCell {
   color: string
 }
 
+/** What a Motif takes on the device, in bytes: its stored JSON (ticket 1319). */
+export const motifBytes = (motif: Motif): number => JSON.stringify(motif).length
+
 /** Beads saved from a Selection to paste into any Project of the same Weave (see CONTEXT.md's Motif). */
 export interface Motif {
   id: string

@@ -21,20 +21,21 @@ describe('sortedRows (ticket 1315)', () => {
   it('puts the last saved first by default, sealed Projects among the rest', () => {
     const old = sealed('Old', 5, 0)
     const newest = sealed('Newest', 5, 9)
-    expect(sortedRows([moth, old, newest, fern], 'edited', 'en').map((row) => row.id === 'Old' || row.id === 'Newest' ? row.id : 'p')).toEqual(['Newest', 'p', 'p', 'Old'])
+    expect(sortedRows([moth, old, newest, fern], 'edited', 'en', new Map()).map((row) => row.id === 'Old' || row.id === 'Newest' ? row.id : 'p')).toEqual(['Newest', 'p', 'p', 'Old'])
   })
 
   it('sorts by creation, newest first', () => {
-    expect(sortedRows(rows, 'created', 'en').map((row) => row.createdAt)).toEqual([3, 2, 1])
+    expect(sortedRows(rows, 'created', 'en', new Map()).map((row) => row.createdAt)).toEqual([3, 2, 1])
   })
 
   it('sorts by name, numbers by value', () => {
-    expect(sortedRows(rows, 'name', 'en').map((row) => row.layers[0].name)).toEqual(['fern 2', 'fern 10', 'Moth'])
+    expect(sortedRows(rows, 'name', 'en', new Map()).map((row) => row.layers[0].name)).toEqual(['fern 2', 'fern 10', 'Moth'])
   })
 
-  it('sorts by beads, the most first, sealed counts included', () => {
-    const huge = sealed('Huge', 1_000_000, 0)
-    expect(sortedRows([...rows, huge], 'size', 'en')[0]).toBe(huge)
+  it('sorts by stored size, the most bytes first, a sealed Project among the rest (ticket 1319)', () => {
+    const huge = sealed('Huge', 1, 0)
+    const bytes = new Map([[huge.id, 900], [moth.id, 500], [fern.id, 100]])
+    expect(sortedRows([...rows, huge], 'size', 'en', bytes).map((row) => row.id)).toEqual([huge.id, moth.id, fern.id, owl.id])
   })
 
   it('lists the Techniques held, in the app order, none for a sealed Project', () => {

@@ -151,7 +151,7 @@ describe('LibraryPage (ticket 1314)', () => {
     it('badges a Linked file with its name', () => {
       const wrapper = mountPage({ linkedFiles: new Map([[first.id, 'moth.openbeads']]) })
       expect(wrapper.findAll('[data-testid="project-linked"]')).toHaveLength(1)
-      expect(wrapper.get('[data-testid="project-linked"]').attributes('aria-label')).toBe('Linked file: moth.openbeads')
+      expect(wrapper.get('[data-testid="project-linked"]').attributes('aria-label')?.replace(/\u00a0/g, ' ')).toBe('Linked file: moth.openbeads')
     })
 
     it('puts a quiet warning after the name of a Project with a layer over 250,000 beads, a sealed one too (ticket 1317)', () => {
@@ -222,3 +222,51 @@ describe('LibraryPage (ticket 1314)', () => {
     })
   })
 })
+
+const plain = (text: string) => text.replace(/\u00a0/g, ' ')
+
+describe('Library size and storage (ticket 1319)', () => {
+  const bytes = new Map([[first.id, 1_234_000], [second.id, 940]])
+
+  it('tells each row\'s size, the Library size and a Motif tag\'s facts', () => {
+    const wrapper = mountPage({ projectBytes: bytes, libraryBytes: 48_200_000 })
+    expect(wrapper.findAll('[data-testid="project-bytes"]').map((each) => plain(each.text())).sort()).toEqual(['1.2 MB', '940 B'])
+    expect(plain(wrapper.get('[data-testid="library-size"]').text())).toBe('48.2 MB')
+    expect(wrapper.get('[data-testid="library-size"]').attributes('aria-label')?.replace(/\u00a0/g, ' ')).toBe('Library size: 48.2 MB')
+  })
+
+  it('tells a Motif its beads, day and size on the Shelf', () => {
+    const wrapper = mountPage({ view: 'shelf', shelf: [motif('Rose')], motifBytes: new Map([['Rose', 3100]]) })
+    expect(plain(wrapper.get('[data-testid="motif-facts"]').text())).toBe('1 bead · added Nov 12 · 3.1 KB')
+  })
+
+  it('says the browser keeps it, or that it may clear it, with an Info', () => {
+    expect(mountPage({ persisted: true }).get('[data-testid="storage-kept"]').text()).toBe('Kept by this browser')
+    const wrapper = mountPage({ persisted: false })
+    expect(wrapper.get('[data-testid="storage-may-clear"]').text()).toContain('Browser may clear it')
+    expect(wrapper.find('[data-testid="storage-info"]').exists()).toBe(true)
+  })
+
+  it('shows the nudge only under pressure', () => {
+    expect(mountPage().find('[data-testid="storage-nudge"]').exists()).toBe(false)
+    expect(mountPage({ pressed: true }).get('[data-testid="storage-nudge"]').text()).toContain('This browser is short of room for your Projects.')
+  })
+
+  it('offers Recently deleted first, then the biggest Projects, never the open one', async () => {
+    const gone: DeletedItem = { kind: 'motif', deletedAt: Date.now(), motif: motif('Old') }
+    const wrapper = mountPage({ pressed: true, deleted: [gone], projectBytes: bytes, deletedBytes: 2000, activeProjectId: second.id })
+    const offers = wrapper.findAll('[data-testid^="offer-"]:not(button)').map((each) => plain(each.text()))
+    expect(offers[0]).toContain('Empty Recently deleted · 2.0 KB')
+    expect(offers[1]).toContain('Moth · 1.2 MB')
+    expect(offers).toHaveLength(2)
+    await wrapper.get('[data-testid="offer-empty-deleted-button"]').trigger('click')
+    await wrapper.get(`[data-testid="offer-save-delete-${first.id}"]`).trigger('click')
+    expect(wrapper.emitted('emptyDeleted')).toHaveLength(1)
+    expect(wrapper.emitted('saveAndDelete')).toEqual([[first.id]])
+  })
+
+  it('leaves out the Recently deleted offer while it holds nothing', () => {
+    expect(mountPage({ pressed: true, projectBytes: bytes }).find('[data-testid="offer-empty-deleted"]').exists()).toBe(false)
+  })
+})
+

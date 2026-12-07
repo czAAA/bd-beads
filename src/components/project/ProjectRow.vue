@@ -16,7 +16,7 @@ import ProjectThumbnail from './ProjectThumbnail.vue'
 
 // A Project's row on the library page (ticket 1315; ProjectsLibrary card): the paper tag the full width, with the facts
 // that tell Projects apart in columns, and its actions always shown. A sealed Project (ticket 0716) gives no `project`, so
-// it is never decoded: no picture, Weave line, pencil or Duplicate. The size column is for ticket 1319.
+// it is never decoded: no picture, Weave line, pencil or Duplicate.
 const props = defineProps<{
   id: string
   name: string
@@ -25,6 +25,8 @@ const props = defineProps<{
   weaveLine?: string
   /** "24 × 14 beads", or a sealed Project's bead count. */
   sizeLine: string
+  /** The size as stored on the device, "1.2 MB" (ticket 1319). */
+  bytesLine: string
   /** "edited 3 days ago". */
   editedLine: string
   /** The details Tooltip: dates, Pieces, Frames and maker. */
@@ -58,7 +60,7 @@ const kind = computed(() =>
       ? t.value.projects.projectInTabKind
       : t.value.projects.projectKind,
 )
-const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, props.editedLine].filter(Boolean).join(' '))
+const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, props.editedLine, props.bytesLine].filter(Boolean).join(' '))
 </script>
 
 <template>
@@ -105,6 +107,7 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
           <span class="project-row__facts">
             <span class="project-row__line project-row__size" data-testid="project-size-line">{{ sizeLine }}</span>
             <span class="project-row__line project-row__edited" data-testid="project-edited">{{ editedLine }}</span>
+            <span class="project-row__line project-row__bytes" data-testid="project-bytes">{{ bytesLine }}</span>
           </span>
         </AppTooltip>
         <span class="project-row__actions">
@@ -284,6 +287,11 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
   min-width: var(--library-row-size-width);
 }
 
+.project-row__bytes {
+  min-width: var(--library-row-bytes-width);
+  text-align: right;
+}
+
 .project-row__actions {
   display: flex;
   flex: none;
@@ -305,6 +313,11 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
   .project-row__facts {
     flex-direction: column;
     gap: 0;
+  }
+
+  .project-row__bytes {
+    min-width: 0;
+    text-align: left;
   }
 }
 </style>

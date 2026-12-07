@@ -10,6 +10,7 @@ import { beadOfLayer, heldWeave, layerOf, projectNameOf, firstFrameId } from '..
 import { weaveBeadLine } from '../../i18n/weaveBeadLine'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
+import { formatByteSize } from '../../domain/byteSize'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { spanWords } from '../../i18n/spanWords'
 import ProjectRow from './ProjectRow.vue'
@@ -28,6 +29,8 @@ const props = defineProps<{
   linkedFiles?: ReadonlyMap<string, string>
   /** The open Project when another tab is drawing it: its row says so in place of "in editor". */
   drawnElsewhereId?: string
+  /** Each Project's stored size by id (ticket 1319), for a row's size. */
+  bytes?: ReadonlyMap<string, number>
 }>()
 
 const emit = defineEmits<{
@@ -137,6 +140,7 @@ const stateOf = (entry: Project | SealedProject) =>
         :weave-line="isSealedRow(entry) ? undefined : weaveLine(entry)"
         :size-line="rowSizeLine(entry)"
         :edited-line="editedLine(entry)"
+        :bytes-line="formatByteSize(bytes?.get(entry.id) ?? 0, locale)"
         :tip="rowDetails(entry)"
         :linked-file="linkedFiles?.get(entry.id)"
         :huge="hasHugeLayer(entry)"

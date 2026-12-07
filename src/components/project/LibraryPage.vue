@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { formatByteSize } from '../../domain/byteSize'
+import { offeredProjects } from '../../domain/storageNudge'
+import { spanWords } from '../../i18n/spanWords'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import type { LibraryView } from '../../composables/shell/useAppPage'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
@@ -7,7 +10,7 @@ import { MAX_IMAGE_COLORS } from '../../domain/imageConversion'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { heldWeave, openLayerOf } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import { libraryRows } from '../../domain/projectLibrary'
+import { lastSaved, libraryRows } from '../../domain/projectLibrary'
 import { PROJECT_SORTS, sortedRows, nameOf, techniqueOfRow, techniquesIn, type ProjectSort } from '../../domain/projectSort'
 import type { Technique } from '../../domain/weave'
 import type { SealedProject } from '../../domain/sealedProject'
@@ -17,6 +20,7 @@ import { useI18n } from '../../i18n/useI18n'
 import ProjectImport from '../import/ProjectImport.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
+import AppMessage from '../ui/AppMessage.vue'
 import AppMenuItem from '../ui/AppMenuItem.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
@@ -43,6 +47,15 @@ const props = defineProps<{
   drawnElsewhereId?: string
   /** The Projects list's order, kept on the device by the app shell. */
   sort: ProjectSort
+  /** What each Project and Motif takes on the device, by id (ticket 1319), and the whole library's with Recently deleted. */
+  projectBytes?: ReadonlyMap<string, number>
+  motifBytes?: ReadonlyMap<string, number>
+  libraryBytes?: number
+  deletedBytes?: number
+  /** Whether the browser keeps the library; undefined until it has been read, when nothing shows. */
+  persisted?: boolean
+  /** The browser is short of room, or a save failed: the nudge shows. */
+  pressed?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -71,6 +84,8 @@ const emit = defineEmits<{
   restoreDeleted: [id: string]
   deleteNow: [id: string]
   emptyDeleted: []
+  /** The nudge's offer: the Project's file saved, then the Project moved to Recently deleted. */
+  saveAndDelete: [id: string]
 }>()
 
 const { t, locale } = useI18n()
@@ -105,6 +120,7 @@ const foundRows = computed(() =>
     ),
     props.sort,
     locale.value,
+    props.projectBytes ?? new Map(),
   ),
 )
 const foundMotifs = computed(() => (searching.value ? props.shelf.filter((motif) => named(motif.name)) : undefined))
@@ -120,6 +136,20 @@ const openWeave = computed(() => {
   const open = props.projects.find((project) => project.id === props.activeProjectId)
   return open && heldWeave(open, openLayerOf(open))
 })
+
+const size = (bytes: number | undefined) => formatByteSize(bytes ?? 0, locale.value)
+
+/** The nudge's Project offers (ticket 1319): the biggest and the oldest untouched, each with its size and last edit. */
+const offers = computed(() =>
+  offeredProjects(rows.value, props.projectBytes ?? new Map(), props.activeProjectId).map((entry) => ({
+    id: entry.id,
+    name: nameOf(entry),
+    line: [
+      size(props.projectBytes?.get(entry.id)),
+      fillBlanks(t.value.projects.editedAgo, { time: spanWords(Math.max(0, Date.now() - lastSaved(entry)), locale.value) }),
+    ].join(' · '),
+  })),
+)
 
 const lists = computed(() => [
   { view: 'projects' as const, icon: 'library' as const, label: t.value.projects.projectsSection, count: count.value },
@@ -159,6 +189,14 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
           </button>
         </li>
       </ul>
+      <div class="library-page__storage" data-testid="library-storage">
+        <span class="library-page__size" role="group" :aria-label="`${t.projects.librarySize}: ${size(libraryBytes)}`" data-testid="library-size">{{ size(libraryBytes) }}</span>
+        <span v-if="persisted" class="library-page__state" data-testid="storage-kept"><AppIcon name="device" :size="16" />{{ t.projects.storageKept }}</span>
+        <span v-else-if="persisted === false" class="library-page__state" data-testid="storage-may-clear">
+          {{ t.projects.storageMayClear }}
+          <InfoButton :label="t.projects.storageMayClear" :body="t.projects.storageMayClearInfo" data-testid="storage-info" />
+        </span>
+      </div>
       <div class="library-page__foot">
         <ProjectImport testid-prefix="library-" @file="emit('importFile', $event)" />
         <AppButton
@@ -187,6 +225,19 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
     </nav>
 
     <div class="library-page__main">
+      <AppMessage v-if="pressed" tone="warning" placement="notice" :closable="false" data-testid="storage-nudge">
+        <p class="library-page__nudge-lead">{{ t.projects.storageShort }}</p>
+        <ul class="library-page__offers">
+          <li v-if="deleted.length > 0" class="library-page__offer" data-testid="offer-empty-deleted">
+            <span class="library-page__offer-name">{{ fillBlanks(t.projects.storageEmptyDeleted, { size: size(deletedBytes) }) }}</span>
+            <AppButton variant="in-box" size="sm" data-testid="offer-empty-deleted-button" @click="emit('emptyDeleted')">{{ t.projects.deletedEmpty }}</AppButton>
+          </li>
+          <li v-for="offer in offers" :key="offer.id" class="library-page__offer" data-testid="offer-project">
+            <span class="library-page__offer-name"><span data-user-text>{{ offer.name }}</span> · {{ offer.line }}</span>
+            <AppButton variant="in-box" size="sm" :data-testid="`offer-save-delete-${offer.id}`" @click="emit('saveAndDelete', offer.id)">{{ t.projects.saveAndDelete }}</AppButton>
+          </li>
+        </ul>
+      </AppMessage>
       <TextField v-model="query" class="library-page__search" type="search" :placeholder="t.projects.shelfSearch" :aria-label="t.projects.shelfSearch" data-testid="library-search" />
 
       <section v-if="view === 'projects'" class="library-page__list-area" data-testid="project-list">
@@ -244,6 +295,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
             rows
             :linked-files="linkedFiles"
             :drawn-elsewhere-id="drawnElsewhereId"
+            :bytes="projectBytes"
             @duplicate="emit('duplicate', $event)"
             @select="emit('select', $event)"
             @remove="emit('remove', $event)"
@@ -295,6 +347,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
           :motifs="shelf"
           :found="foundMotifs"
           :open-weave="openWeave"
+          :bytes="motifBytes"
           @paste="emit('pasteMotif', $event)"
           @remove="emit('removeMotif', $event)"
           @save-file="emit('saveMotifFile', $event)"
@@ -390,6 +443,50 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   .library-page__list:hover:not([aria-current='true']) {
     background: var(--hover-fill);
   }
+}
+
+/* The Library size and where the browser keeps it, under the title's lists (ProjectsLibrary card). */
+.library-page__storage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  padding: 0 var(--space-10);
+  font: var(--type-meta);
+  color: var(--muted);
+}
+
+.library-page__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.library-page__nudge-lead {
+  margin: 0;
+}
+
+.library-page__offers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-page__offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-12);
+}
+
+.library-page__offer-name {
+  min-width: 0;
+  font: var(--type-small);
+  color: var(--muted);
 }
 
 /* Library-wide actions at the rail's foot. */

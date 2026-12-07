@@ -24,4 +24,13 @@ describe('browserPersistentStorage', () => {
     expect(await browserPersistentStorage.persisted()).toBeUndefined()
     await expect(browserPersistentStorage.persist()).resolves.toBe(false)
   })
+
+  it('reads the estimate, unknown without the API or when it fails', async () => {
+    vi.stubGlobal('navigator', { storage: { estimate: () => Promise.resolve({ usage: 5, quota: 10 }) } })
+    expect(await browserPersistentStorage.estimate()).toEqual({ usage: 5, quota: 10 })
+    vi.stubGlobal('navigator', {})
+    expect(await browserPersistentStorage.estimate()).toBeUndefined()
+    vi.stubGlobal('navigator', { storage: { estimate: () => Promise.reject(new Error('no')) } })
+    expect(await browserPersistentStorage.estimate()).toBeUndefined()
+  })
 })

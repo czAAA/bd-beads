@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "kind": "new",
+  "line": {
+    "en": "The library shows how much room each Project takes and whether the browser keeps it, and offers what to clear when space runs short",
+    "ru": "Библиотека показывает, сколько места занимает каждый проект и хранит ли её браузер, а когда места мало, подсказывает, что освободить",
+    "uk": "Бібліотека показує, скільки місця займає кожен проєкт і чи зберігає її браузер, а коли місця мало, підказує, що звільнити",
+    "be": "Бібліятэка паказвае, колькі месца займае кожны праект і ці захоўвае яе браўзер, а калі месца мала, падказвае, што вызваліць",
+    "zh": "项目库会显示每个项目占用的空间以及浏览器是否会保留它，空间不足时还会建议清理哪些内容",
+    "es": "La biblioteca muestra cuánto espacio ocupa cada proyecto y si el navegador la conserva, y propone qué liberar cuando falta espacio",
+    "pl": "Biblioteka pokazuje, ile miejsca zajmuje każdy projekt i czy przeglądarka ją przechowuje, a gdy brakuje miejsca, podpowiada, co zwolnić"
+  }
+}
