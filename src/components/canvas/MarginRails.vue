@@ -74,7 +74,7 @@ const emit = defineEmits<{
   'popover-opened': []
   /** The tablet sheet's Export asked for the Export panel, under its button. */
   export: [opener: 'margin-export']
-  'export-png': [part: Project]
+  'export-png': [typedName: undefined, part: Project]
   'export-pdf': [typedName: undefined, part: Project]
   'save-project-file': []
   /** What the rails and Row progress take from each side of the drawing area, with the Tool pill's place (`chrome`:
@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
         :deps="deps"
         :editing="editing"
         :exporting="exporting"
-        @export-png="emit('export-png', $event)"
+        @export-png="(name, part) => emit('export-png', name, part)"
         @export-pdf="(name, part) => emit('export-pdf', name, part)"
         @save-project-file="emit('save-project-file')"
         @save-maker-name="emit('save-maker-name', $event)"

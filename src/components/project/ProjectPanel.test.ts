@@ -91,7 +91,7 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     await wrapper.get('[data-testid="project-export"]').trigger('click')
     await wrapper.get('[data-testid="export-png"]').trigger('click')
     await wrapper.get('[data-testid="export-pdf"]').trigger('click')
-    expect(wrapper.emitted('export-png')).toEqual([[]])
+    expect(wrapper.emitted('export-png')).toEqual([[undefined]])
     expect(wrapper.emitted('export-pdf')).toEqual([[undefined]])
 
     await wrapper.setProps({ exporting: 'png' })

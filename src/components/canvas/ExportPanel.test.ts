@@ -307,9 +307,9 @@ describe('ExportPanel Empty grid and Chart border (ticket 1127)', () => {
     const wrapper = await mountPanel({ ...withProjectName(big(), 'Peacock cuff'), makerName: 'Ada Lind' })
     const fileName = () => wrapper.get('[data-testid="export-file-name"]').text()
     await wrapper.get('[data-testid="export-empty-grid"]').trigger('click')
-    expect(fileName()).toBe('peacock-cuff-ada-lind_loom_cover_empty-grid_chart-border.pdf')
+    expect(fileName()).toBe('peacock-cuff-ada-lind_loom_cover_empty-grid_chart-border')
     await wrapper.get('[data-testid="export-chart-border"]').trigger('click')
-    expect(fileName()).toBe('peacock-cuff-ada-lind_loom_cover_empty-grid.pdf')
+    expect(fileName()).toBe('peacock-cuff-ada-lind_loom_cover_empty-grid')
   })
 })
 
@@ -327,7 +327,7 @@ describe('ExportPanel Large beads only where it acts (ticket 1125)', () => {
 
     // The Cover page (on at first, ticket 1096) and page 1: Large beads adds no page and no word.
     expect(small.get('[data-testid="export-pdf"]').attributes('aria-label')).toMatch(/· 2 pages$/)
-    expect(small.get('[data-testid="export-file-name"]').text()).toBe('charm_loom_cover_chart-border.pdf')
+    expect(small.get('[data-testid="export-file-name"]').text()).toBe('charm_loom_cover_chart-border')
     expect(localStorage.getItem('openbeads:print-large-beads')).toBe('on')
 
     await small.setProps({ project: big() })
@@ -348,39 +348,43 @@ describe('ExportPanel "Saves as" (ticket 1096)', () => {
   it('names the PDF under the switches, with a word for each switch that is on, at once', async () => {
     const wrapper = await mountPanel(named())
     expect(wrapper.get('[data-testid="export-file-name-row"]').text()).toMatch(/^Saves as/)
-    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_chart-border.pdf')
+    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_chart-border')
 
     await wrapper.get('[data-testid="export-row-by-row"]').trigger('click')
-    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_chart-border_row-by-row.pdf')
+    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_chart-border_row-by-row')
     await wrapper.get('[data-testid="export-large-beads"]').trigger('click')
-    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_chart-border_large-beads_row-by-row.pdf')
+    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_chart-border_large-beads_row-by-row')
     await wrapper.get('[data-testid="export-black-and-white"]').trigger('click')
-    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_black-and-white_chart-border_large-beads_row-by-row.pdf')
+    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_black-and-white_chart-border_large-beads_row-by-row')
     await wrapper.get('[data-testid="export-cover-page"]').trigger('click')
-    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_black-and-white_chart-border_large-beads_row-by-row.pdf')
+    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_black-and-white_chart-border_large-beads_row-by-row')
   })
 
   it('takes a typed name, adds no switch’s word to it, and passes it on with the export', async () => {
     const wrapper = await mountPanel(named())
     await rename(wrapper, 'Cuff for Ada')
-    expect(fileName(wrapper)).toBe('Cuff for Ada.pdf')
+    expect(fileName(wrapper)).toBe('Cuff for Ada')
 
     await wrapper.get('[data-testid="export-large-beads"]').trigger('click')
-    expect(fileName(wrapper)).toBe('Cuff for Ada.pdf')
+    expect(fileName(wrapper)).toBe('Cuff for Ada')
     await wrapper.get('[data-testid="export-pdf"]').trigger('click')
-    expect(wrapper.emitted('export-pdf')).toEqual([['Cuff for Ada.pdf']])
+    expect(wrapper.emitted('export-pdf')).toEqual([['Cuff for Ada']])
+    await wrapper.get('[data-testid="export-png"]').trigger('click')
+    expect(wrapper.emitted('export-png')).toEqual([['Cuff for Ada']])
+    await wrapper.get('[data-testid="export-project-file"]').trigger('click')
+    expect(wrapper.emitted('save-project-file')).toEqual([['Cuff for Ada']])
   })
 
   it('brings the made name back for an emptied name, and forgets a typed one once the panel closes', async () => {
     const wrapper = await mountPanel(named())
     await rename(wrapper, 'Cuff for Ada')
     await rename(wrapper, '  ')
-    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_chart-border.pdf')
+    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_chart-border')
 
     await rename(wrapper, 'Cuff for Ada')
     wrapper.unmount()
     const again = await mountPanel(named())
-    expect(fileName(again)).toBe('peacock-cuff-ada-lind_loom_cover_chart-border.pdf')
+    expect(fileName(again)).toBe('peacock-cuff-ada-lind_loom_cover_chart-border')
     await again.get('[data-testid="export-pdf"]').trigger('click')
     expect(again.emitted('export-pdf')).toEqual([[undefined]])
   })
@@ -418,10 +422,10 @@ describe('ExportPanel over a Selection (ticket 1210)', () => {
     await wrapper.get('[data-testid="export-png"]').trigger('click')
     await wrapper.get('[data-testid="export-pdf"]').trigger('click')
 
-    const [png] = wrapper.emitted('export-png')![0] as [Project]
+    const [pngName, png] = wrapper.emitted('export-png')![0] as [string | undefined, Project]
     const [typed, pdf] = wrapper.emitted('export-pdf')![0] as [string | undefined, Project]
     expect([frameOf(png)!.rows, frameOf(png)!.columns, frameOf(png)!.name]).toEqual([3, 4, en.frame.partFileName])
-    expect(typed).toBeUndefined()
+    expect([pngName, typed]).toEqual([undefined, undefined])
     expect(frameOf(pdf)!.name).toBe(en.frame.partFileName)
     expect(wrapper.get('[data-testid="export-file-name"]').text()).toMatch(/^part/)
   })

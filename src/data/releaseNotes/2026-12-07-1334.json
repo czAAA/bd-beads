@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "kind": "changed",
+  "line": {
+    "en": "The name you type in Export now names the PNG, the PDF and the project file, with no extension to type",
+    "ru": "Имя, введённое в экспорте, теперь даёт название и PNG, и PDF, и файлу проекта, а расширение вводить не нужно",
+    "uk": "Назва, введена в експорті, тепер дає ім’я і PNG, і PDF, і файлу проєкту, а розширення вводити не треба",
+    "be": "Назва, уведзеная ў экспарце, цяпер дае імя і PNG, і PDF, і файлу праекта, а пашырэнне ўводзіць не трэба",
+    "zh": "在导出中输入的名称现在同时用于 PNG、PDF 和项目文件，无需输入扩展名",
+    "es": "El nombre que escribes en Exportar ahora nombra el PNG, el PDF y el archivo del proyecto, sin escribir la extensión",
+    "pl": "Nazwa wpisana w eksporcie nazywa teraz PNG, PDF i plik projektu, a rozszerzenia nie trzeba wpisywać"
+  }
+}

@@ -58,10 +58,10 @@ const emit = defineEmits<{
   'remove-reference-image': []
   save: []
   /** Save and Save as (ADR 0090, ticket 0796), the actions the save ring and the keys also run. */
-  'save-project-file': []
+  'save-project-file': [typedName?: string]
   'save-project-file-as': []
   /** The rows the Export row unfolds (ticket 1058), the Export panel's: save a file, or set a Frame first. */
-  'export-png': []
+  'export-png': [typedName?: string]
   'export-pdf': [typedName?: string]
   fit: []
   'select-frame': []
@@ -140,7 +140,7 @@ const canvasSummary = computed(() => layerSummary(t.value, canvas.value))
       <PanelItem v-if="canSaveAs" :icon="saveAs.icon" stays data-testid="save-project-file-as" @select="emit('save-project-file-as')">{{ saveAs.name(t) }}</PanelItem>
       <PanelItem :icon="exportAction.icon" :expanded="exportOpen" :aria-controls="exportRowsId" data-testid="project-export" @select="exportOpen = !exportOpen">{{ exportAction.name(t) }}</PanelItem>
       <div v-if="exportOpen" :id="exportRowsId" class="project-panel__export" role="group" :aria-label="exportAction.name(t)" data-testid="project-export-rows">
-        <ExportRows :project="project" :frame="exportFrame" :exporting="exporting" @pick-frame="emit('pick-export-frame', $event)" @fit="emit('fit')" @select-frame="emit('select-frame')" @select-piece-frame="emit('select-piece-frame')" @export-png="emit('export-png')" @export-pdf="emit('export-pdf', $event)" @save-project-file="emit('save-project-file')" @save-maker-name="emit('save-maker-name', $event)" />
+        <ExportRows :project="project" :frame="exportFrame" :exporting="exporting" @pick-frame="emit('pick-export-frame', $event)" @fit="emit('fit')" @select-frame="emit('select-frame')" @select-piece-frame="emit('select-piece-frame')" @export-png="emit('export-png', $event)" @export-pdf="emit('export-pdf', $event)" @save-project-file="emit('save-project-file', $event)" @save-maker-name="emit('save-maker-name', $event)" />
       </div>
       <PanelItem icon="erase" danger data-testid="project-clear" @select="emit('clear')">{{ clear.name(t) }}</PanelItem>
       <PanelItem icon="delete" danger data-testid="project-delete" @select="emit('delete')">{{ remove.name(t) }}</PanelItem>
