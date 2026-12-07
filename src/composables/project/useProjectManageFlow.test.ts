@@ -16,6 +16,8 @@ function setup(projects: Project[], sealed: SealedProject[] = []) {
     replaceProject: vi.fn((project: Project) => void (library.projects = library.projects.map((p) => (p.id === project.id ? project : p)))),
     removeAllProjects: vi.fn(() => void (library.projects = [])),
     saveAllProjects: vi.fn(async () => true),
+    saveProjectFile: vi.fn(async (_id: string) => true),
+    deleteProject: vi.fn((_id: string) => {}),
   }
   return { flow: useProjectManageFlow(deps), deps, library }
 }
@@ -67,6 +69,34 @@ describe('useProjectManageFlow', () => {
 
     await flow.onSaveAndDeleteAllProjects()
     expect(deps.removeAllProjects).toHaveBeenCalledOnce()
+  })
+
+  it('Save and delete deletes nothing when the save fails (ticket 1332)', async () => {
+    const { flow, deps } = setup([make('Moth')])
+    deps.saveProjectFile.mockRejectedValueOnce(new Error('disk full'))
+    await expect(flow.onSaveAndDeleteProject(deps.projects()[0]!.id)).rejects.toThrow('disk full')
+    expect(deps.deleteProject).not.toHaveBeenCalled()
+  })
+
+  it('Save and delete deletes nothing when the maker cancels the save (ticket 1332)', async () => {
+    const { flow, deps } = setup([make('Moth')])
+    deps.saveProjectFile.mockResolvedValueOnce(false)
+    await flow.onSaveAndDeleteProject(deps.projects()[0]!.id)
+    expect(deps.deleteProject).not.toHaveBeenCalled()
+  })
+
+  it('Save and delete deletes exactly that Project, and only once its save has finished (ticket 1332)', async () => {
+    const { flow, deps } = setup([make('Moth'), make('Owl')])
+    const owl = deps.projects()[1]!.id
+    let finishSave: (saved: boolean) => void = () => {}
+    deps.saveProjectFile.mockReturnValueOnce(new Promise((resolve) => (finishSave = resolve)))
+    const saving = flow.onSaveAndDeleteProject(owl)
+    expect(deps.saveProjectFile).toHaveBeenCalledWith(owl)
+    await Promise.resolve()
+    expect(deps.deleteProject).not.toHaveBeenCalled()
+    finishSave(true)
+    await saving
+    expect(deps.deleteProject.mock.calls).toEqual([[owl]])
   })
 
   it('does not ask to delete all with no Project saved', () => {
