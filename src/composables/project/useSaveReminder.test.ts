@@ -19,7 +19,7 @@ async function setup(options: { since?: SinceFile; persisted?: boolean; createdA
     useSaveReminder({
       project: () => project.value,
       since: () => since.value,
-      persistentStorage: { persisted: async () => options.persisted ?? false, persist: async () => {} },
+      persistentStorage: { persisted: async () => options.persisted ?? false, persist: async () => {}, estimate: async () => undefined },
       busy: () => busy.value,
       announce,
     }),

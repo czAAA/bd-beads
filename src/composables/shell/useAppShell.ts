@@ -75,6 +75,7 @@ import { useLinkedFileNames } from '../project/useLinkedFileNames'
 import { useNewProjectFromSelection } from '../project/useNewProjectFromSelection'
 import { SHELF_SECTION_ID, useShelfFlow } from '../project/useShelfFlow'
 import { useRecentlyDeleted } from '../project/useRecentlyDeleted'
+import { useLibrarySize } from '../project/useLibrarySize'
 import type { ShelfImport } from '../../domain/shelf'
 import { useSelectionGesture } from '../tools/useSelectionGesture'
 import { useSettledProject } from '../project/useSettledProject'
@@ -1151,6 +1152,16 @@ function wireAppShell(services: Services, options: ShellOptions) {
     () => projects.value.map((project) => project.id),
     () => appPage.page.value === 'library',
   )
+  /** The library's sizes and the storage nudge (ticket 1319), worked out only while the page shows. */
+  const librarySize = useLibrarySize({
+    projects: () => projects.value,
+    sealed: () => sealed.value,
+    shelf: () => shelfFlow.shelf.value,
+    deleted: () => recentlyDeleted.items.value,
+    persistentStorage: services.persistentStorage,
+    saveFailed: () => saveFailed.value,
+    active: () => appPage.page.value === 'library',
+  })
   /** Duplicate on a library row (ticket 1315): a copy under the next free name, nothing opened. */
   const duplicateFlow = useDuplicateProject({
     find: (id) => projects.value.find((project) => project.id === id),
@@ -1420,6 +1431,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onRequestRemove: deleteProject.onDelete,
       onDuplicateProject: (id: string) => void duplicateFlow.duplicate(id),
       libraryLinkedFiles,
+      /** The sizes and storage state of the library page (ticket 1319), and the nudge's Save to file & delete. */
+      librarySize,
+      onSaveAndDelete: (id: string) => void exportFlow.onDownloadFileOf(id).then((saved) => saved && deleteProject.onDelete(id)),
       /** The Projects list's order on the library page (ticket 1315), kept on the device. */
       projectSort: services.devicePreferences.get('projectSort'),
       onSetProjectSort: (sort: ProjectSort) => (services.devicePreferences.get('projectSort').value = sort),

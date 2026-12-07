@@ -45,6 +45,18 @@ export interface ProjectsTranslations {
     motifRestoreFull: string
     /** "deleted 2 days ago · 5 days left": {time} and the days left, which {count} counts. */
     deletedAgo: PluralForms
+    /** The rail's Library size, named for screen readers (ticket 1319). */
+    librarySize: string
+    /** The storage state under it: kept by the browser, or not (its Info says what to do). */
+    storageKept: string
+    storageMayClear: string
+    storageMayClearInfo: string
+    /** The storage nudge (ticket 1319): its message, Recently deleted's offer with {size}, and a Project's offer. */
+    storageShort: string
+    storageEmptyDeleted: string
+    saveAndDelete: string
+    /** A Motif tag's last line, "12 beads · added Nov 12 · 3.1 KB": {count} beads, {date}, {size}. */
+    motifFacts: PluralForms
     addToShelf: string
     addToShelfFull: string
     addToShelfTooBig: string

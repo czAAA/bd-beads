@@ -16,6 +16,8 @@ const props = defineProps<{
   weaveLine: string
   /** "24 × 14 beads · saved Nov 12". */
   line: string
+  /** "12 beads · added Nov 12 · 3.1 KB" (ticket 1319): the last line, where the library page knows the sizes. */
+  factsLine?: string
   first: boolean
   last: boolean
   /** No order to change: a filtered list. */
@@ -34,7 +36,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const pressLabel = computed(() => [props.motif.name, props.weaveLine, props.line].join(' '))
+const pressLabel = computed(() => [props.motif.name, props.weaveLine, props.line, props.factsLine].filter(Boolean).join(' '))
 
 /** Pixels on the picture's longer side: `--motif-tag-picture` at twice the density. */
 const DRAWN_SIZE = 112
@@ -83,7 +85,10 @@ function onArrow(event: KeyboardEvent) {
       />
       <span class="motif-tag__line" data-testid="motif-weave">{{ weaveLine }}</span>
       <span class="motif-tag__foot">
-        <span class="motif-tag__line" data-testid="motif-line">{{ line }}</span>
+        <span class="motif-tag__lines">
+          <span class="motif-tag__line" data-testid="motif-line">{{ line }}</span>
+          <span v-if="factsLine" class="motif-tag__line" data-testid="motif-facts">{{ factsLine }}</span>
+        </span>
         <span class="motif-tag__actions">
           <IconButton variant="plain" icon="plus" :label="`${t.projects.makeProject}: ${motif.name}`" tooltip :data-testid="`make-project-${motif.id}`" @click="emit('makeProject')" />
           <IconButton variant="plain" icon="save" :label="`${t.projects.saveMotifFile}: ${motif.name}`" tooltip :data-testid="`save-motif-${motif.id}`" @click="emit('saveFile')" />
@@ -171,6 +176,12 @@ function onArrow(event: KeyboardEvent) {
 .motif-tag__line {
   font: var(--type-meta-small);
   color: var(--muted);
+}
+
+.motif-tag__lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .motif-tag__foot {

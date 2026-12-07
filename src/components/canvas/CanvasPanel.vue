@@ -83,6 +83,8 @@ const {
   projectSort,
   onSetProjectSort,
   libraryLinkedFiles,
+  librarySize,
+  onSaveAndDelete,
   onRenameLibraryProject,
   onSaveLibraryProjectFile,
   onNewProjectFromLibrary,
@@ -862,6 +864,12 @@ const drawingStyle = computed(() => {
           :view="libraryView"
           :linked-files="libraryLinkedFiles"
           :sort="projectSort"
+          :project-bytes="librarySize.projectBytes.value"
+          :motif-bytes="librarySize.motifBytes.value"
+          :library-bytes="librarySize.total.value"
+          :deleted-bytes="librarySize.deletedBytes.value"
+          :persisted="librarySize.persisted.value"
+          :pressed="librarySize.pressed.value"
           :drawn-elsewhere-id="openElsewhere ? activeProject?.id : undefined"
           class="app-shell__page app-shell__page--to-bottom"
           @update:view="onSetLibraryView"
@@ -887,6 +895,7 @@ const drawingStyle = computed(() => {
           @restore-deleted="onRestoreDeleted"
           @delete-now="onDeleteNow"
           @empty-deleted="onEmptyDeleted"
+          @save-and-delete="onSaveAndDelete"
         />
 
         <!-- Short-lived results (ticket 76, 429): top-right of the canvas box, under the strip, stacking downward. -->

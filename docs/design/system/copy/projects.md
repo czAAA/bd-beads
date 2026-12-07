@@ -242,3 +242,7 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 ### Project rows (ticket 1315)
 
 In the app: "project · in editor", "project · in another tab", Sort ("Sort" as its name, the four orders), "All" and "Technique" (the filter's group name), "edited {time} ago" ({time} the largest whole unit, a minute at least: "3 days"), the details Tooltip ("Created {created} · Last edited {edited} · {pieces} · {frames}", then " · by {maker}" when a maker is set; a sealed Project shows its two dates), "{count} frame(s)", "Linked file: {file}", "Duplicate" and its toast "Duplicated as “{name}”" with Open. Written in all seven languages in `src/i18n/<locale>/projects.ts`; the toast and "Sort" are new words, not from ticket 1312's table.
+
+### Library size and storage (ticket 1319)
+
+In the app: the rail's Library size read out as "Library size: {size}" (new, for screen readers), and the Info's label is "Browser may clear it". "Empty Recently deleted · {size}" is followed by the Button "Empty"; a Project's offer reads "{name} · {size} · edited {time} ago". The Motif tag's line is "{count} bead(s) · added {date} · {size}"; Russian, Ukrainian, Belarusian, Polish, Spanish and Chinese use their label-first forms ("Бисеринок: {count} · добавлен {date} · {size}"). Written in all seven languages in `src/i18n/<locale>/projects.ts`.

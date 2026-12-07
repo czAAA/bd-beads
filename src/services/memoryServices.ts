@@ -97,7 +97,7 @@ export function memoryServices(projects: readonly Project[], options: MemoryServ
     appUpdates: { onReady: () => () => undefined, apply: () => undefined },
     appSignIn: { onRunOut: () => () => undefined, signIn: () => undefined },
     // Kept already, so the demo never asks the browser to keep a library it doesn't save.
-    persistentStorage: { persisted: async () => true, persist: async () => undefined },
+    persistentStorage: { persisted: async () => true, persist: async () => undefined, estimate: async () => undefined },
     feedback: browserFeedback,
     openingNote: { read: () => undefined, write: () => undefined, clear: () => undefined },
     openingAddress: () => ({ savedProjects: false, firstProject: false }),

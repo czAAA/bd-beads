@@ -10,6 +10,7 @@ function setup(persisted: boolean | undefined, options: { answer?: boolean | und
   const persistentStorage: PersistentStorage = {
     persisted: vi.fn(() => Promise.resolve(persisted)),
     persist: vi.fn(() => Promise.resolve(answer)),
+    estimate: vi.fn(() => Promise.resolve(undefined)),
   }
   const devicePreferences = createDevicePreferences({
     getItem: (key) => kept[key] ?? null,

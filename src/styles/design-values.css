@@ -124,6 +124,7 @@
   --library-row-picture-height: 72px; /* ProjectsLibrary card: the well's height. */
   --library-row-main-width: 12rem; /* ProjectsLibrary card: a Project row's name column, its widest wish before the facts wrap under it (ticket 1315). */
   --library-row-size-width: 7rem; /* ProjectsLibrary card: a Project row's size-in-beads column (ticket 1315). */
+  --library-row-bytes-width: 5rem; /* ProjectsLibrary card: a Project row's stored-size column, right-aligned (ticket 1319). */
   --library-row-picture-narrow-width: 58px; /* ProjectsLibrary card: the picture well under 768px (ticket 1315). */
   --library-row-picture-narrow-height: 43px; /* ProjectsLibrary card: its height there. */
   --library-row-lift: -2px; /* ProjectsLibrary card: a Project row's hover lift (ticket 1315). */
