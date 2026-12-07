@@ -1153,6 +1153,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       void recentlyDeleted.keepProjects([...projects.value, ...sealed.value]).then(removeAllProjects)
     },
     saveAllProjects: exportFlow.onExportLibraryFile,
+    saveProjectFile: exportFlow.onDownloadFileOf,
+    deleteProject: deleteProject.onDelete,
     dialogs,
   })
 
@@ -1456,7 +1458,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       activityLog: activity.log,
       activitySince: activity.since,
       activityOpen: services.devicePreferences.get('activityOpen'),
-      onSaveAndDelete: (id: string) => void exportFlow.onDownloadFileOf(id).then((saved) => saved && deleteProject.onDelete(id)),
+      onSaveAndDelete: (id: string) => void manageProject.onSaveAndDeleteProject(id),
       /** The Projects list's order on the library page (ticket 1315), kept on the device. */
       projectSort: services.devicePreferences.get('projectSort'),
       onSetProjectSort: (sort: ProjectSort) => (services.devicePreferences.get('projectSort').value = sort),
