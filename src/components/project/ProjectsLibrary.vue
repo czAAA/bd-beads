@@ -31,6 +31,8 @@ const props = withDefaults(
     shelf?: readonly Motif[]
     /** Opened by the Shelf button (ticket 1293): scrolled to the Shelf. */
     atShelf?: boolean
+    /** Add as Frame on a Motif's tag: offered while a Project is open, `off` saying why it is disabled. */
+    addFrame?: { off?: string }
   }>(),
   { sealed: () => [], activeProjectId: undefined, deletesAll: false, shelf: () => [], atShelf: false },
 )
@@ -45,6 +47,7 @@ const emit = defineEmits<{
   removeMotif: [id: string]
   saveMotifFile: [id: string]
   makeProject: [id: string]
+  addMotifFrame: [id: string]
   saveProjectFile: [id: string]
   saveShelf: []
   renameMotif: [id: string, name: string]
@@ -147,10 +150,12 @@ watch(
           :motifs="shelf"
           :found="foundMotifs"
           :open-weave="openWeave"
+          :add-frame="addFrame"
           @paste="emit('pasteMotif', $event)"
           @remove="emit('removeMotif', $event)"
           @save-file="emit('saveMotifFile', $event)"
           @make-project="emit('makeProject', $event)"
+          @add-frame="emit('addMotifFrame', $event)"
           @rename="(id, name) => emit('renameMotif', id, name)"
           @move="(id, to) => emit('moveMotif', id, to)"
         />

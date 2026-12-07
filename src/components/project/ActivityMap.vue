@@ -10,12 +10,15 @@ import AppTooltip from '../ui/AppTooltip.vue'
 import InfoButton from '../ui/InfoButton.vue'
 
 // The Activity map (ProjectsLibrary card, ticket 1321): the library's drawing as one bead a day, folded to a row of week
-// beads or open as 53 week columns by 7 weekdays. A log, never a streak: nothing here counts days in a row or asks to come back.
+// beads or open as 53 or 54 week columns by 7 weekdays. Every day of the year shown is a bead, the days to come empty
+// (ticket 1327). A log, never a streak: nothing here counts days in a row or asks to come back.
 const props = defineProps<{
   log: ActivityLog
   /** Project names by id, for a bead's Tooltip; a Project no longer in the library is left out. */
   names: ReadonlyMap<string, string>
   open: boolean
+  /** The day this device first ran the app: "Last year" starts its month until a year has passed (ticket 1327). */
+  since?: string
   /** The picked day ("2026-12-07"), whose Projects the list shows. */
   day?: string
 }>()
@@ -32,9 +35,9 @@ const range = ref<MapRange>('last-year')
 const years = computed(() => activityYears(props.log))
 // A year chip whose data is gone (an older year emptied by Undo) falls back to the last year.
 const shown = computed<MapRange>(() => (range.value === 'last-year' || years.value.includes(range.value) ? range.value : 'last-year'))
-const grid = computed(() => activityGrid(props.log, shown.value, today.value))
+const grid = computed(() => activityGrid(props.log, shown.value, today.value, props.since))
 /** The folded heading counts the last year, whatever year the open map shows. */
-const lastYearTotal = computed(() => (shown.value === 'last-year' ? grid.value.total : activityGrid(props.log, 'last-year', today.value).total))
+const lastYearTotal = computed(() => (shown.value === 'last-year' ? grid.value.total : activityGrid(props.log, 'last-year', today.value, props.since).total))
 
 const dayFormat = computed(() => new Intl.DateTimeFormat(locale.value, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))
 const monthFormat = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'short' }))
@@ -60,7 +63,7 @@ const press = (day: string) => emit('update:day', props.day === day ? undefined 
 </script>
 
 <template>
-  <section class="activity-map" :aria-label="t.projects.activityMap" data-testid="activity-map">
+  <section class="activity-map" :aria-label="t.projects.activityMap" :style="{ '--activity-weeks': grid.weeks.length }" data-testid="activity-map">
     <header class="activity-map__head">
       <h3 class="activity-map__title" data-wrap-ok data-testid="activity-heading">
         {{ lastYearTotal === 0 ? t.projects.activityEmpty : plural(locale, lastYearTotal, t.projects.activityChanged) }}
@@ -107,7 +110,8 @@ const press = (day: string) => emit('update:day', props.day === day ? undefined 
         <span v-for="(name, row) in weekdays" :key="`w${row}`" class="activity-map__weekday" :style="{ gridRow: row + 2 }">{{ name }}</span>
         <template v-for="(week, column) in grid.weeks" :key="column">
           <div v-for="(cell, row) in week" :key="row" class="activity-map__cell" :style="{ gridColumn: column + 2, gridRow: row + 2 }">
-            <AppTooltip v-if="cell" :name="tip(cell.day, cell.count)" :announce="false">
+            <span v-if="cell?.upcoming" class="activity-map__bead" :data-level="cell.level" :data-testid="`activity-day-${cell.day}`" />
+            <AppTooltip v-else-if="cell" :name="tip(cell.day, cell.count)" :announce="false">
               <button
                 type="button"
                 class="activity-map__bead activity-map__day"
@@ -244,12 +248,12 @@ const press = (day: string) => emit('update:day', props.day === day ? undefined 
 
 .activity-map__weeks {
   display: grid;
-  grid-template-columns: repeat(53, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--activity-weeks), minmax(0, 1fr));
 }
 
 .activity-map__grid {
   display: grid;
-  grid-template-columns: auto repeat(53, minmax(0, 1fr));
+  grid-template-columns: auto repeat(var(--activity-weeks), minmax(0, 1fr));
   grid-template-rows: auto repeat(7, auto);
 }
 

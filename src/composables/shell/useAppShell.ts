@@ -287,7 +287,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** Beads since last file (ticket 0796): Edit, Undo and Redo count, any Project file save puts it back to 0. */
   const sinceFile = useBeadsSinceFile({ currentProject, libraryIds, libraryIdsReady: recentlyDeleted.loaded, store: services.sinceFiles })
-  const activity = useActivityLog({ currentProject, store: services.activityLog })
+  const activity = useActivityLog({ currentProject, store: services.activityLog, since: services.devicePreferences.get('activitySince') })
   /** An Edit, Undo or Redo is counted for the Save reminder and on the Activity map (ticket 1321). */
   const countChange = (before: Layered, after: Layered, sign: 1 | -1) => {
     sinceFile.count(before, after, sign)
@@ -416,6 +416,12 @@ function wireAppShell(services: Services, options: ShellOptions) {
     mirror.marking.value = false
     openPanel.value = null
     selectTool('select')
+  }
+
+  /** Add as Frame on a Motif's tag: the Motif as a new Frame of the open Project, the library page, if up, going. */
+  function onAddMotifAsFrame(id: string) {
+    const motif = shelfFlow.shelf.value.find((each) => each.id === id)
+    if (motif && frameFlow.placeMotif(motif)) showEditor()
   }
 
   /** Undo, which on touch also leaves paste mode: touch has no Escape (ticket 437, ADR 0016). */
@@ -1447,8 +1453,10 @@ function wireAppShell(services: Services, options: ShellOptions) {
       libraryLinkedFiles,
       /** The sizes and storage state of the library page (ticket 1319), and the nudge's Save to file & delete. */
       librarySize,
-      /** The Activity map of the library page (ticket 1321): the log and whether the map is open. */
+      /** The Activity map of the library page (ticket 1321): the log, the day its "Last year" starts from (1327) and
+       * whether the map is open. */
       activityLog: activity.log,
+      activitySince: activity.since,
       activityOpen: services.devicePreferences.get('activityOpen'),
       onSaveAndDelete: (id: string) => void manageProject.onSaveAndDeleteProject(id),
       /** The Projects list's order on the library page (ticket 1315), kept on the device. */
@@ -1469,6 +1477,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onSaveShelfFile: () => void shelfFlow.saveShelf(),
       onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
       onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
+      onAddMotifAsFrame: afterLeaving(onAddMotifAsFrame),
       onMakeProjectFromLibrary: (id: string) => {
         shelfFlow.makeProject(id)
         showEditor()
@@ -1713,6 +1722,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onSaveShelfFile: () => void shelfFlow.saveShelf(),
       onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
       onMakeProject: (id: string) => shelfFlow.makeProject(id),
+      onAddMotifAsFrame: afterLeaving(onAddMotifAsFrame),
       onImportFile: importFileHere,
       onExportLibraryFile: exportFlow.onExportLibraryFile,
       onRequestDeleteAllProjects: manageProject.onRequestDeleteAllProjects,

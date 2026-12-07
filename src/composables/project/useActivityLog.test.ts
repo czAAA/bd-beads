@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ref } from 'vue'
 import { withColors } from '../../domain/canvas'
 import type { ActivityLog } from '../../domain/activityLog'
 import type { Project } from '../../domain/project'
@@ -52,5 +53,15 @@ describe('useActivityLog (ticket 1321)', () => {
     expect(activity.log.value).toEqual({ '2026-12-06': { test: 4 } })
     activity.imported({ '2026-12-06': { test: 9 }, '2026-12-05': { other: 1 } })
     expect(kept()).toEqual({ '2026-12-06': { test: 9 }, '2026-12-05': { other: 1 } })
+  })
+
+  it('keeps the first-open day once, the day it first runs, so "Last year" starts its month (ticket 1327)', () => {
+    const since = ref<string | null>(null)
+    const store: ActivityLogStore = { read: () => ({}), write: () => {} }
+    const first = useActivityLog({ currentProject: () => undefined, store, since, now: () => new Date(2026, 11, 7, 10).getTime() })
+    expect(since.value).toBe('2026-12-07')
+    expect(first.since.value).toBe('2026-12-07')
+    useActivityLog({ currentProject: () => undefined, store, since, now: () => new Date(2027, 2, 1, 10).getTime() })
+    expect(since.value).toBe('2026-12-07')
   })
 })

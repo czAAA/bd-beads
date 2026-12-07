@@ -18,8 +18,10 @@ const props = defineProps<{
   openWeave?: Weave
   /** Each Motif's stored size by id (ticket 1319): the library page's tags tell it; the Menu's Shelf gives none. */
   bytes?: ReadonlyMap<string, number>
+  /** Add as Frame is offered, and why it is off (see MotifTag). */
+  addFrame?: { off?: string }
 }>()
-const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; saveFile: [id: string]; makeProject: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
+const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; saveFile: [id: string]; makeProject: [id: string]; addFrame: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
 
 const { t } = useI18n()
 const sections = computed(() =>
@@ -54,10 +56,12 @@ const openFirst = computed(() => sections.value.find((section) => section.techni
         :motifs="section.motifs"
         :still="!!found"
         :bytes="bytes"
+        :add-frame="addFrame"
         @paste="emit('paste', $event)"
         @remove="emit('remove', $event)"
         @save-file="emit('saveFile', $event)"
         @make-project="emit('makeProject', $event)"
+        @add-frame="emit('addFrame', $event)"
         @rename="(id, name) => emit('rename', id, name)"
         @move="(id, to) => emit('move', id, to)"
       />
