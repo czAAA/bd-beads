@@ -50,6 +50,12 @@ describe('ProjectsLibrary (ticket 0553)', () => {
     expect(rows[1]!.get('.paper-tag').classes()).not.toContain('paper-tag--active')
   })
 
+  it('opens a project from a press on its facts line too, not only on the tag behind it', async () => {
+    const wrapper = mountLibrary()
+    await wrapper.get('[data-testid="project-line"]').trigger('click')
+    expect(wrapper.emitted('select')).toEqual([[first.id]])
+  })
+
   it('opens a project on a press and asks to remove it from its ×', async () => {
     const wrapper = mountLibrary()
     const button = wrapper.get(`[data-testid="select-project-${first.id}"]`)
