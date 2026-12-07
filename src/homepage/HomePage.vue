@@ -48,7 +48,7 @@ import { useMoreBelow } from './useMoreBelow'
 import { useScrollNudge } from './useScrollNudge'
 import { useSectionInput } from './useSectionInput'
 import { provideI18n } from '../i18n/useI18n'
-import { HOMEPAGE_MAX_ZOOM_PERCENT, HOMEPAGE_MIN_ZOOM_PERCENT, useHomepageScale, useHomepageZoom } from './homepageZoom'
+import { HOMEPAGE_MAX_ZOOM_PERCENT, HOMEPAGE_MIN_ZOOM_PERCENT, MOST_SCALE, useHomepageScale, useHomepageZoom } from './homepageZoom'
 import { fillBlanks } from '../domain/fillBlanks'
 import FeedbackSheet from '../components/shell/FeedbackSheet.vue'
 import ShortcutsHelp from '../components/shell/ShortcutsHelp.vue'
@@ -166,6 +166,9 @@ const zoomPercent = computed(() => (phone.value ? 100 : zoom.percent.value))
 const screenScale = useHomepageScale()
 /** How much the sections are drawn larger: the beader's zoom, stepped from the grown size Fit is (ticket 1059). */
 const contentScale = computed(() => (zoomPercent.value / 100) * screenScale.value)
+/** A big screen (ticket 1329): the scale at its cap and the zoom no larger than Fit; Welcome and the coffee screen then
+ * take their two-column layouts. */
+const big = computed(() => !phone.value && screenScale.value >= MOST_SCALE && zoomPercent.value <= 100)
 /** The content's own width once zoomed: the width its layout is made for (the CSS asks the container the same). */
 const pageWidth = computed(() => (bodySize.width.value || window.innerWidth) / contentScale.value)
 /** The sections laid out for a phone's width: What's inside's and the promises' grouped lists, the plans stacked, and
@@ -209,6 +212,9 @@ const sections = computed<HomepageSection[]>(() => [
       onOpenSavedProjects: () => emit('openSavedProjects'),
       onStartFromStarter: () => emit('startFromStarter'),
       shown: sections.value[section.value]?.id === 'welcome',
+      big: big.value,
+      notes: props.notes,
+      updates: props.updates,
     }),
   },
   {
@@ -231,6 +237,7 @@ const sections = computed<HomepageSection[]>(() => [
       notes: props.notes,
       whatsNewOpen: props.atWhatsNew,
       updates: props.updates,
+      big: big.value,
       onFeedback: () => feedback.onOpenFeedback('general'),
     }),
   },
@@ -636,6 +643,7 @@ const savedProjects = controlAction('saved-projects')
                   `homepage__section--${entry.id}`,
                   {
                     'homepage__section--centred': entry.centred,
+                    'homepage__section--big': big && (entry.id === 'welcome' || entry.id === 'coffee'),
                     'homepage__section--nudge': index === 0 && section === 0 && nudge.nudging.value,
                   },
                 ]"
@@ -820,6 +828,12 @@ const savedProjects = controlAction('saved-projects')
   .homepage__section {
     padding: var(--space-16) var(--space-16) var(--space-24);
   }
+}
+
+/* On a big screen Welcome and the coffee screen take the box's whole width in two columns (ticket 1329). */
+.homepage__section.homepage__section--big {
+  max-width: none;
+  padding: var(--space-12) var(--space-24) var(--space-20);
 }
 
 /* What's inside gives its demo the box's whole width (ticket 0825); the phone's plain list keeps the phone's room. */

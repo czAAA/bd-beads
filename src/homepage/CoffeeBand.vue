@@ -6,6 +6,10 @@ import { useI18n } from '../i18n/useI18n'
 // The coffee screen's band (tickets 219, 0823, 0880; Homepage card): a decorative beaded cup, who made the app, a few
 // lines and Buy me a coffee (a new tab, ticket 560; inert while empty), then past a hairline the slot's promises. Only the
 // cup and the button take a click (ticket 0813). No donation-service name, logo or colours.
+defineProps<{
+  /** The big screen's story page (ticket 1329): left-aligned in the middle of its height, the cup beside the title. */
+  story?: boolean
+}>()
 const { t } = useI18n()
 
 /** The cup, one letter a bead: `A` a body bead in the accent, `S` a saucer bead in the ink. */
@@ -25,7 +29,7 @@ const steam = [
 </script>
 
 <template>
-  <div class="coffee" data-testid="homepage-coffee-band">
+  <div class="coffee" :class="{ 'coffee--story': story }" data-testid="homepage-coffee-band">
     <div class="coffee__story">
       <div class="coffee__lead">
         <!-- A pointer shortcut to the Coffee link (ticket 0813): keyboards and screen readers meet the button only. -->
@@ -154,6 +158,40 @@ const steam = [
   .coffee__text {
     align-self: stretch;
   }
+}
+
+/* The story page on a big screen (ticket 1329): the same band, padded 32, its parts 24px apart from the left, the cup and
+   title large and side by side, the text at most 26rem. */
+.coffee--story {
+  --coffee-cup-width: var(--coffee-story-cup);
+  justify-content: center;
+  padding: var(--space-32);
+}
+
+.coffee--story .coffee__story {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-24);
+  text-align: start;
+}
+
+.coffee--story .coffee__lead {
+  justify-content: flex-start;
+}
+
+.coffee--story .coffee__ask {
+  align-items: flex-start;
+  gap: var(--space-24);
+}
+
+.coffee--story .coffee__title {
+  font-size: var(--coffee-story-title-size);
+}
+
+.coffee--story .coffee__text {
+  max-width: var(--coffee-story-text-width);
+  font-size: var(--coffee-story-text-size);
 }
 
 /* The cup's link (ticket 0813): on hover a soft accent halo behind the cup, and the cup grows a little. */

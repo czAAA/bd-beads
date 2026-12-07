@@ -61,7 +61,7 @@ export const homepage: HomepageTranslations = {
     },
     openSource: { name: 'Código abierto', text: 'Todo openbeads es público bajo la licencia AGPL-3.0. Lee el código, informa de un error o propón un cambio.' },
     sayHello: { name: 'Saluda', text: 'Un error, una idea, un diseño que hiciste: envíalo a la familia. También está en {menu} → {feedback}.' },
-    whatsNew: { name: 'Novedades', history: 'Todos los cambios', release: 'Lanzamiento {version}', arrives: 'Llega al recargar' },
+    whatsNew: { name: 'Novedades', history: 'Todos los cambios', release: 'Lanzamiento {version}', arrives: 'Llega al recargar', unreadable: 'No se pudieron cargar las notas. Abre «Todos los cambios» para leerlas.' },
     plans: {
       heading: 'Tres formas de usarlo',
       why: 'Pro aún no está abierto. Todo funciona sin cuenta.',
