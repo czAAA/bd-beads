@@ -150,19 +150,20 @@ export function projectExportFileName(project: Project, extension: 'png' | 'pdf'
 /** The signs a file name can't hold on some system, and control characters. */
 const UNSAFE_FILE_SIGNS = /[\\/:*?"<>|\u0000-\u001f]+/g
 
-/** The longest PDF name the Export panel's pencil takes (ticket 1096): above the longest made name (three names of
- * `MAX_MAKER_NAME`, every switch's word and `.pdf`), so a made name can always be edited. */
-export const MAX_PDF_FILE_NAME = 200
+/** The longest name the Export panel's pencil takes (ticket 1096): above the longest made name (three names of
+ * `MAX_MAKER_NAME`, every switch's word), so a made name can always be edited. */
+export const MAX_EXPORT_FILE_NAME = 200
 
-/** A PDF name typed in the Export panel (ticket 1096), kept as typed but for the signs a file can't hold, and ending in
- * `.pdf` once; nothing when it leaves nothing to write, so the made name stands. */
-export function typedPdfFileName(raw: string): string | undefined {
+/** A name typed in the Export panel (ticket 1096), kept as typed but for the signs a file can't hold and any extension
+ * it was typed with: it is the stem the PDF, the PNG and the Project file are all saved under, each adding its own
+ * extension. Nothing when it leaves nothing to write, so the made name stands. */
+export function typedFileStem(raw: string): string | undefined {
   const stem = raw
     .trim()
-    .replace(/(\.pdf)+$/i, '')
+    .replace(/(\.(pdf|png|openbeads))+$/i, '')
     .replace(UNSAFE_FILE_SIGNS, '-')
     .replace(/^[-.\s]+|[-.\s]+$/g, '')
-  return stem ? `${stem}.pdf` : undefined
+  return stem || undefined
 }
 
 export function libraryFileName(): string {

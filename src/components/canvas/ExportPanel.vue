@@ -32,9 +32,9 @@ const emit = defineEmits<{
   'select-piece-frame': []
   'pick-frame': [frame: FrameId]
   /** `part` is a Selection's Project to export in the open one's place (ticket 1210). */
-  'export-png': [part?: Project]
+  'export-png': [typedName?: string, part?: Project]
   'export-pdf': [typedName?: string, part?: Project]
-  'save-project-file': []
+  'save-project-file': [typedName?: string]
   /** Save Motif file (ticket 1309): the Selection's or the chosen Frame's beads. */
   'save-motif-file': []
   'save-maker-name': [name: string]
@@ -57,7 +57,7 @@ const motifEmpty = computed(() => {
   return Object.keys(frameById(props.project, props.frame ?? lastEditedFrameId(props.project))?.beads ?? {}).length === 0
 })
 /** An export of the Selection hands its part on (ticket 1210); the Frame's export carries nothing more. */
-const onPng = () => (props.selection ? emit('export-png', shown.value) : emit('export-png'))
+const onPng = (typedName?: string) => (props.selection ? emit('export-png', typedName, shown.value) : emit('export-png', typedName))
 const onPdf = (typedName?: string) => (props.selection ? emit('export-pdf', typedName, shown.value) : emit('export-pdf', typedName))
 const title = computed(() => (props.selection ? fillBlanks(t.value.frame.exportingSelection, { ...seenSelectionSize(props.project, props.selection) }) : undefined))
 </script>
@@ -72,7 +72,7 @@ const title = computed(() => (props.selection ? fillBlanks(t.value.frame.exporti
         <span class="export-panel__project" data-user-text data-testid="export-panel-project">· {{ projectNameOf(project) }}</span>
       </span>
     </div>
-    <ExportRows v-if="shown" :project="shown" :frame="selection ? undefined : frame" :exporting="exporting" :opens-on="opensOn" @fit="emit('fit')" @select-frame="emit('select-frame')" @select-piece-frame="emit('select-piece-frame')" @pick-frame="emit('pick-frame', $event)" @export-png="onPng" @export-pdf="onPdf" @save-project-file="emit('save-project-file')" @save-maker-name="emit('save-maker-name', $event)" />
+    <ExportRows v-if="shown" :project="shown" :frame="selection ? undefined : frame" :exporting="exporting" :opens-on="opensOn" @fit="emit('fit')" @select-frame="emit('select-frame')" @select-piece-frame="emit('select-piece-frame')" @pick-frame="emit('pick-frame', $event)" @export-png="onPng" @export-pdf="onPdf" @save-project-file="emit('save-project-file', $event)" @save-maker-name="emit('save-maker-name', $event)" />
     <PanelItem v-if="motifSource" icon="shelf" :disabled="motifEmpty" :name="t.projects.saveMotifFile" :body="t.frame.exportMotifFileBody" :disabled-body="t.frame.exportMotifFileEmpty" data-testid="export-motif-file" @select="emit('save-motif-file')">{{ t.projects.saveMotifFile }}</PanelItem>
   </div>
 </template>
