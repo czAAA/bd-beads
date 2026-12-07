@@ -139,7 +139,8 @@ function rangeDays(log: ActivityLog, range: MapRange, today: string, since: stri
 export function activityGrid(log: ActivityLog, range: MapRange, today: string, since = today): ActivityGrid {
   const [first, last] = rangeDays(log, range, today, since)
   const start = mondayOf(first)
-  const columns = Math.round((dayDate(mondayOf(last)).getTime() - dayDate(start).getTime()) / (7 * 86_400_000)) + 1
+  let columns = 1
+  for (let monday = start; addDays(monday, 7) <= last; monday = addDays(monday, 7)) columns += 1
   const counts = new Map<string, number>()
   for (let day = first; day <= last; day = addDays(day, 1)) counts.set(day, dayTotal(log, day))
   const most = Math.max(0, ...counts.values())

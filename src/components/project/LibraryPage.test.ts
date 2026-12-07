@@ -379,7 +379,7 @@ describe('Activity map (ticket 1321)', () => {
     const tomorrow = wrapper.get(`[data-testid="activity-day-${key(-1)}"]`)
     expect(tomorrow.element.tagName).toBe('SPAN')
     expect(tomorrow.attributes('data-level')).toBe('0')
-    // Nothing before the month of the first open.
+    // Nothing before the month of the first open: 40 days back, then that day's date more, is the last day of the month before.
     const before = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 40, 12)
     expect(wrapper.find(`[data-testid="activity-day-${key(40 + before.getDate())}"]`).exists()).toBe(false)
   })
