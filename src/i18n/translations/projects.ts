@@ -138,6 +138,25 @@ export interface ProjectsTranslations {
     selectDelete: string
     /** The one toast of a delete of several Projects, "3 Projects moved to Recently deleted." */
     movedManyToRecentlyDeleted: PluralForms
+    /** The Activity map (ticket 1321, ProjectsLibrary card): its name, the folded heading, empty note, Show days and Hide days. */
+    activityMap: string
+    activityChanged: PluralForms
+    activityEmpty: string
+    activityShow: string
+    activityHide: string
+    /** The year chips ("Last year", then each year with data) and the Info Tooltip. */
+    activityLastYear: string
+    activityYears: string
+    activityInfo: string
+    /** A bead's Tooltip, {day} "Mon, Dec 7" and {projects} their names; and a day with nothing. */
+    activityDay: PluralForms
+    activityNoDay: string
+    /** The legend, "Less ... More". */
+    activityLess: string
+    activityMore: string
+    /** A row's line when a day is picked ("12 beads that day") and the chip's accessible name. */
+    activityThatDay: PluralForms
+    activityClearDay: string
   }
   /** The Starter gallery and its setup (tickets 0596, 0597; StarterGallery card). */
   starters: {

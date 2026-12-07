@@ -340,3 +340,58 @@ describe('Select mode (ticket 1320)', () => {
     expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(false)
   })
 })
+
+describe('Activity map (ticket 1321)', () => {
+  const today = new Date()
+  const key = (daysAgo: number) => {
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysAgo, 12)
+    return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
+  }
+  const log = { [key(0)]: { [first.id]: 30, 'gone': 4 }, [key(1)]: { [second.id]: 5 } }
+
+  it('is folded by default: the year\'s count and Show days over one row of week beads, remembered by the app', async () => {
+    const wrapper = mountPage({ activity: log })
+    expect(wrapper.get('[data-testid="activity-heading"]').text()).toBe('39 beads changed in the last year')
+    expect(wrapper.get('[data-testid="activity-toggle"]').text()).toBe('Show days')
+    expect(wrapper.findAll('[data-testid="activity-weeks"] > span')).toHaveLength(53)
+    expect(wrapper.find('[data-testid="activity-grid"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="activity-toggle"]').trigger('click')
+    expect(wrapper.emitted('update:activityOpen')).toEqual([[true]])
+  })
+
+  it('says so when nothing was changed yet', () => {
+    expect(mountPage({ activity: {} }).get('[data-testid="activity-heading"]').text()).toBe('No beads changed yet. Each day you draw shows here.')
+  })
+
+  it('open: Hide days, year chips, 53 weeks of 7 labelled weekdays, and a Tooltip text naming the Projects of a day', () => {
+    const wrapper = mountPage({ activity: log, activityOpen: true })
+    expect(wrapper.get('[data-testid="activity-toggle"]').text()).toBe('Hide days')
+    expect(wrapper.get('[data-testid="activity-years"]').text()).toContain('Last year')
+    expect(wrapper.get('[data-testid="activity-years"]').text()).toContain(String(today.getFullYear()))
+    expect(wrapper.findAll('.activity-map__weekday').map((each) => each.text())).toHaveLength(7)
+    const label = wrapper.get(`[data-testid="activity-day-${key(0)}"]`).attributes('aria-label')!
+    expect(label).toMatch(/^34 beads on .+ · Moth$/)
+    expect(wrapper.get(`[data-testid="activity-day-${key(2)}"]`).attributes('aria-label')).toMatch(/^No beads on /)
+    // No day after today.
+    expect(wrapper.find(`[data-testid="activity-day-${key(-1)}"]`).exists()).toBe(false)
+  })
+
+  it('a pressed day shows only the Projects changed that day with their count, a chip clears it, a second press clears it too', async () => {
+    const wrapper = mountPage({ activity: log, activityOpen: true })
+    await wrapper.get(`[data-testid="activity-day-${key(1)}"]`).trigger('click')
+    expect(wrapper.findAll('[data-testid="project-item"]')).toHaveLength(1)
+    expect(wrapper.get('[data-testid="project-edited"]').text()).toBe('5 beads that day')
+    expect(wrapper.get(`[data-testid="activity-day-${key(1)}"]`).attributes('aria-pressed')).toBe('true')
+    await wrapper.get('[data-testid="activity-day-chip"]').trigger('click')
+    expect(wrapper.findAll('[data-testid="project-item"]')).toHaveLength(2)
+    await wrapper.get(`[data-testid="activity-day-${key(0)}"]`).trigger('click')
+    expect(wrapper.findAll('[data-testid="project-item"]')).toHaveLength(1)
+    await wrapper.get(`[data-testid="activity-day-${key(0)}"]`).trigger('click')
+    expect(wrapper.findAll('[data-testid="project-item"]')).toHaveLength(2)
+    expect(wrapper.find('[data-testid="activity-day-chip"]').exists()).toBe(false)
+  })
+
+  it('is not there for an empty library', () => {
+    expect(mountPage({ projects: [], activity: log }).find('[data-testid="activity-map"]').exists()).toBe(false)
+  })
+})

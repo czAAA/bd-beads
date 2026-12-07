@@ -62,6 +62,8 @@ export const PREFERENCES = {
     parse: (raw) => PROJECT_SORTS.find((sort) => sort === raw),
     write: (sort) => (sort === DEFAULT_PROJECT_SORT ? null : sort),
   }),
+  /** Whether the library's Activity map is open (ticket 1321): folded until opened. */
+  activityOpen: offUntilOn('openbeads:activity-open'),
   /** Whether the Rulers toggle is on (Rulers card: off until switched on, ticket 0921; an earlier "on" stays on). */
   rulers: offUntilOn('openbeads:rulers'),
   /** The device's last Canvas color pick (tickets 252, 554, 0653, 1000): a number, 1 to 3, so it survives a change of

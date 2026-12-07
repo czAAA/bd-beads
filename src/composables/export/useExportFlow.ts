@@ -19,6 +19,7 @@ import { exportFileName, namedChoices, pdfFileName } from './pdfFileName'
 import { savedFileToast } from './savedFileToast'
 import type { MessageTone, Toast } from '../ui/useToasts'
 import { frameOf } from '../../domain/layerRecord'
+import { activityOf, type ActivityLog } from '../../domain/activityLog'
 
 /** What exporting needs from the app shell: the open Project and the library, and the app's language. */
 export interface ExportFlowDeps {
@@ -38,6 +39,8 @@ export interface ExportFlowDeps {
   picturesOf?: (projectIds: readonly string[]) => Promise<ReadonlyMap<string, Blob>>
   /** The Shelf's Motifs, which the library file carries (spec 1284). */
   shelf?: () => Shelf
+  /** The Activity log, which a library file carries (ticket 1321, ADR 0107); a file of some Projects carries only theirs. */
+  activity?: () => ActivityLog
   /** Writing into a picked file (ADR 0090); without it, or where the browser can't, every save hands the file over. */
   fileWriter?: FileWriter
   /** Each Project's Linked file (ADR 0090); needed with `fileWriter`. */
@@ -229,7 +232,8 @@ export function useExportFlow(deps: ExportFlowDeps) {
     const projects = keep(deps.projects())
     const kept = keep(deps.sealed?.() ?? [])
     const ids = [...projects.map((project) => project.id), ...kept.map((project) => project.id)]
-    return handOverFile(libraryFileName(), async () => packLibraryFile(projects, kept.map((project) => project.stored), await picturesOf(ids), withShelf ? deps.shelf?.() : undefined), ids)
+    const log = deps.activity?.() ?? {}
+    return handOverFile(libraryFileName(), async () => packLibraryFile(projects, kept.map((project) => project.stored), await picturesOf(ids), withShelf ? deps.shelf?.() : undefined, only ? activityOf(log, only) : log), ids)
   }
 
   /** Export library: every saved Project in one file. Never linked: it is handed over, and counts every Project from 0

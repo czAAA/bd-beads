@@ -84,6 +84,8 @@ const {
   onSetProjectSort,
   libraryLinkedFiles,
   librarySize,
+  activityLog,
+  activityOpen,
   onSaveAndDelete,
   onRenameLibraryProject,
   onSaveLibraryProjectFile,
@@ -872,10 +874,13 @@ const drawingStyle = computed(() => {
           :deleted-bytes="librarySize.deletedBytes.value"
           :persisted="librarySize.persisted.value"
           :pressed="librarySize.pressed.value"
+          :activity="activityLog"
+          :activity-open="activityOpen"
           :drawn-elsewhere-id="openElsewhere ? activeProject?.id : undefined"
           class="app-shell__page app-shell__page--to-bottom"
           @update:view="onSetLibraryView"
           @update:sort="onSetProjectSort"
+          @update:activity-open="activityOpen = $event"
           @close="onCloseLibrary"
           @select="onSelectProjectFromLibrary"
           @remove="onRequestRemove"

@@ -2,6 +2,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { projectNameOf } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
 import { importProjects, whyNotOpened } from '../../domain/projectFile'
+import type { ActivityLog } from '../../domain/activityLog'
 import type { Motif } from '../../domain/shelf'
 import { plural } from '../../i18n/plural'
 import type { Locale, Translations } from '../../i18n/translations'
@@ -14,6 +15,8 @@ export interface ImportFileDeps {
   importProjects: (projects: Project[], pictures: ReadonlyMap<string, Blob>) => void
   /** A library file's Shelf; resolves to how many Motifs joined it at once (0 when it asked first). */
   importShelf: (motifs: readonly Motif[]) => Promise<number>
+  /** A library file's Activity log, merged into this device's (ticket 1321). */
+  importActivity: (log: ActivityLog) => void
   /** A Motif file's Motifs, which say where they landed in a toast of their own. */
   importMotifFile: (motifs: readonly Motif[]) => Promise<void>
   openProject: (id: string) => void
@@ -69,6 +72,7 @@ export function useImportFileFlow(deps: ImportFileDeps) {
     if (read.motifFile) return void deps.importMotifFile(read.shelf)
     const projects = importProjects(read.projects, fillBlanks(form.unnamedProject, { number: 1 }))
     shelfJoined = deps.importShelf(read.shelf)
+    deps.importActivity(read.activity)
     if (projects.length === 0) landed([])
     deps.importProjects(projects, read.pictures)
   }

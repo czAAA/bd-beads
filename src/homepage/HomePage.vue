@@ -11,6 +11,8 @@ import { useProjectManageFlow } from '../composables/project/useProjectManageFlo
 import type { Shelf } from '../domain/shelf'
 import { memoryShelfStore, type ShelfStore } from '../services/shelfStore'
 import { memoryDeletedStore, type DeletedStore } from '../services/deletedStore'
+import type { ActivityLogStore } from '../services/activityLogStore'
+import { mergedActivity } from '../domain/activityLog'
 import { useRecentlyDeleted } from '../composables/project/useRecentlyDeleted'
 import LoadingState from '../components/ui/LoadingState.vue'
 import LibraryUnopened from '../components/shell/LibraryUnopened.vue'
@@ -82,6 +84,8 @@ const props = defineProps<{
   shelfStore?: ShelfStore
   /** Recently deleted (ticket 1318): what a delete here moves to; one in memory if none is given. */
   deletedStore?: DeletedStore
+  /** The Activity log a library file carries (ticket 1321): an import here merges it; none given, it is dropped. */
+  activityLogStore?: ActivityLogStore
   /** Reads What's new's notes file in a language (ticket 1047): the page's own Build's, from the Offline copy too. */
   notes?: NotesSource
   /** Opened by "Update ready"'s What's new (ticket 1048): at the coffee screen, What's new unfolded and in view. */
@@ -414,6 +418,10 @@ const importClash = useImportClashFlow({
 const importFile = useImportFileFlow({
   importProjects: importClash.onImport,
   importShelf: shelfFlow.importShelf,
+  importActivity: (log) => {
+    const store = props.activityLogStore
+    if (store && Object.keys(log).length > 0) store.write(mergedActivity(store.read(), log))
+  },
   importMotifFile: shelfFlow.importMotifFile,
   openProject: (id) => emit('openProject', id),
   showToast,

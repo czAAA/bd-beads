@@ -401,7 +401,20 @@ describe('whole-library roundtrip', () => {
   it('restores every saved Project from one exported file', () => {
     const library = [decoratedProject(), makeProject('Owl')]
 
-    expect(parseProjectsFile(serializeLibrary(library))).toEqual({ projects: library.map(withColorsInPalette), pictures: {}, shelf: [], motifFile: false })
+    expect(parseProjectsFile(serializeLibrary(library))).toEqual({ projects: library.map(withColorsInPalette), pictures: {}, shelf: [], activity: {}, motifFile: false })
+  })
+
+  it('carries the Activity log in a library file (ticket 1321, ADR 0107), and reads a file without one as empty', () => {
+    const library = [makeProject('Owl')]
+    const log = { '2026-12-07': { [library[0]!.id]: 12 } }
+
+    expect(parseProjectsFile(serializeLibrary(library, [], {}, [], log)).activity).toEqual(log)
+    expect(serializeLibrary(library)).not.toContain('activity')
+    expect(parseProjectsFile(serializeLibrary(library)).activity).toEqual({})
+    // A Project file never carries it, and a damaged log reads as none.
+    expect(parseProjectsFile(serializeProject(library[0]!)).activity).toEqual({})
+    const damaged = { ...JSON.parse(serializeLibrary(library)), activity: { nope: 'x' } }
+    expect(parseProjectsFile(JSON.stringify(damaged)).activity).toEqual({})
   })
 
   it('exports to one predictable file name', () => {

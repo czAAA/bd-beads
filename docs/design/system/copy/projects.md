@@ -220,15 +220,18 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 | A Project, library or Motif file (.openbeads). | Файл проекта, библиотеки или мотива (.openbeads). |
 | A picture into a bead pattern, in up to {max} colors. | Картинка в схему для бисера, до {max} цветов. |
 | {count} beads · added {date} · {size} | Бисерин: {count} · добавлен {date} · {size} |
-| {count} beads changed in the last year | Бисерин изменено за год: {count} |
+| {count} beads changed in the last year | Бисеринок изменено за год: {count} |
 | No beads changed yet. Each day you draw shows here. | Пока ничего не изменено. Здесь появится каждый день, когда вы рисуете. |
 | Show days · Hide days | Показать дни · Скрыть дни |
 | Last year | Последний год |
-| Counts the beads painted, filled, erased or pasted each day, in every Project. Kept in this browser and in library files. | Считает бисерины, нарисованные, залитые, стёртые или вставленные за день, во всех проектах. Хранится в этом браузере и в файлах библиотеки. |
-| {count} beads on {day} · {projects} | Бисерин: {count}, {day} · {projects} |
-| No beads on {day} | Ни одной бисерины, {day} |
+| Counts the beads painted, filled, erased or pasted each day, in every Project. Kept in this browser and in library files. | Считает бисеринки, нарисованные, залитые, стёртые или вставленные за день, во всех проектах. Хранится в этом браузере и в файлах библиотеки. |
+| {count} beads on {day} · {projects} | Бисеринок: {count}, {day} · {projects} |
+| No beads on {day} | Нет бисеринок, {day} |
 | Less · More | Меньше · Больше |
-| {count} beads that day | Бисерин за день: {count} |
+| {count} beads that day | Бисеринок за день: {count} |
+| Activity map (the region's name and the Info button's label) | Карта активности |
+| Year (the year chips' group name) | Год |
+| Show every day, not {day} (the picked day chip's accessible name) | Показать все дни, не только {day} |
 | Drop to import | Отпустите, чтобы импортировать |
 | Project, library or Motif file (.openbeads) | Файл проекта, библиотеки или мотива (.openbeads) |
 | Imported “{name}” to Projects. {count} Motifs added to the Shelf. · Open | «{name}» добавлен в проекты. Мотивов добавлено на полку: {count}. · Открыть |

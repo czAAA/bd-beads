@@ -1,3 +1,4 @@
+import type { ActivityLog } from '../domain/activityLog'
 import type { Motif, Shelf } from '../domain/shelf'
 import { parseProjectsFile, serializeLibrary, serializeMotifs, serializeProject, serializeStoredProject, type FilePictures } from '../domain/projectFile'
 import type { Project } from '../domain/project'
@@ -39,8 +40,8 @@ export async function packProjectFile(project: Project, pictures: PictureBlobs =
 
 /** Every saved Project as the bytes of a `.openbeads` file (ticket 15), sealed ones from their stored form (ticket 0716),
  * with every reference image's picture (ticket 0790) and the Shelf (spec 1284). */
-export async function packLibraryFile(projects: Project[], stored: readonly string[] = [], pictures: PictureBlobs = new Map(), shelf: Shelf = []): Promise<Uint8Array<ArrayBuffer>> {
-  return gzip(serializeLibrary(projects, stored, await filePictures(pictures), shelf))
+export async function packLibraryFile(projects: Project[], stored: readonly string[] = [], pictures: PictureBlobs = new Map(), shelf: Shelf = [], activity: ActivityLog = {}): Promise<Uint8Array<ArrayBuffer>> {
+  return gzip(serializeLibrary(projects, stored, await filePictures(pictures), shelf, activity))
 }
 
 /** Motifs alone as the bytes of a `.openbeads` file (ticket 1309). */
@@ -95,6 +96,7 @@ export interface ReadProjectFile {
   pictures: PictureBlobs
   /** The Motifs of its Shelf, none for a file without one. */
   shelf: Motif[]
+  activity: ActivityLog
   /** Whether the file is a Motif file (ticket 1309). */
   motifFile: boolean
 }
@@ -125,5 +127,5 @@ export async function readProjectsFile(file: Blob): Promise<ReadProjectFile> {
   if (!isGzip(bytes)) throw new Error('Not an openbeads file: it is not gzipped')
   const unpacked = await unpack(bytes)
   const contents = parseProjectsFile(new TextDecoder().decode(unpacked))
-  return { projects: contents.projects, pictures: pictureBlobs(contents.projects, contents.pictures), shelf: contents.shelf, motifFile: contents.motifFile }
+  return { projects: contents.projects, pictures: pictureBlobs(contents.projects, contents.pictures), shelf: contents.shelf, activity: contents.activity, motifFile: contents.motifFile }
 }
