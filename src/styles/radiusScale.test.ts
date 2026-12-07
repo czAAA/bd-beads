@@ -12,8 +12,8 @@ const SCALE = tokens.radius.tokens.map(({ name }) => name)
 /** Names that stand for a step of the scale (`canvasBars.test.ts` holds its value to `radius-lg`). */
 const SCALE_NAMES = ['canvas-box-radius']
 
-/** Drawing geometry, not UI corners: DOM outlines that trace the corners the Canvas draws (ticket 1078). */
-const DRAWING_GEOMETRY = ['margin-sheet-radius', 'margin-border-radius', 'piece-line-radius']
+/** Drawing geometry, not UI corners: DOM outlines that trace the corners the Canvas draws (ticket 1078), and the Activity map's bead body, drawn as the bead icon draws it (ticket 1321). */
+const DRAWING_GEOMETRY = ['margin-sheet-radius', 'margin-border-radius', 'piece-line-radius', 'activity-bead-radius']
 
 const allowed = new Set([...SCALE, ...SCALE_NAMES, ...DRAWING_GEOMETRY])
 const fromScale = new Set([...SCALE, ...SCALE_NAMES])
