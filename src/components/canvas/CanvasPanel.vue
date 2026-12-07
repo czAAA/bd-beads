@@ -85,6 +85,7 @@ const {
   libraryLinkedFiles,
   librarySize,
   activityLog,
+  activitySince,
   activityOpen,
   onSaveAndDelete,
   onRenameLibraryProject,
@@ -875,6 +876,7 @@ const drawingStyle = computed(() => {
           :persisted="librarySize.persisted.value"
           :pressed="librarySize.pressed.value"
           :activity="activityLog"
+          :activity-since="activitySince ?? undefined"
           :activity-open="activityOpen"
           :drawn-elsewhere-id="openElsewhere ? activeProject?.id : undefined"
           class="app-shell__page app-shell__page--to-bottom"

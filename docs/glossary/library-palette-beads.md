@@ -123,5 +123,5 @@ The quiet warning icon on a Project with a layer over 250,000 beads (the Fill ca
 _Avoid_: too big, limit, error
 
 **Activity map** (ticket 1312):
-The library's map of the last year, a bead a day, coloured by how many beads were changed that day across every Project (painted, filled, erased or pasted, as the Save reminder counts them). Its per-day log (per Project too) is kept on the device, starts empty the day it ships, and travels in a library file, merged on import by the larger count per day and Project (ADR 0107). A log only: no streaks.
+The library's map of a year, a bead for every day of it (the days to come empty), coloured by how many beads were changed that day across every Project (painted, filled, erased or pasted, as the Save reminder counts them). Its per-day log (per Project too) is kept on the device, starts empty the day it ships, and travels in a library file, merged on import by the larger count per day and Project (ADR 0107). "Last year" starts no earlier than the month the maker began, so a new maker's map fills from the left (ticket 1327). A log only: no streaks.
 _Avoid_: heatmap (in the app), streak, contributions

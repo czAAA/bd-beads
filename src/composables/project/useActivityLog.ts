@@ -1,4 +1,4 @@
-import { shallowRef } from 'vue'
+import { readonly, shallowRef, type Ref } from 'vue'
 import { changedBeadCount } from '../../domain/beadsSinceFile'
 import { countedActivity, dayKey, mergedActivity, type ActivityLog } from '../../domain/activityLog'
 import type { Layered } from '../../domain/layerRecord'
@@ -9,6 +9,8 @@ import type { ActivityLogStore } from '../../services/activityLogStore'
 export interface ActivityLogDeps {
   currentProject: () => Project | undefined
   store: ActivityLogStore
+  /** The local day this device first ran the app (ticket 1327), kept on the device; null until written here. */
+  since?: Ref<string | null>
   now?: () => number
 }
 
@@ -17,6 +19,9 @@ export interface ActivityLogDeps {
 export function useActivityLog(deps: ActivityLogDeps) {
   const now = deps.now ?? Date.now
   const log = shallowRef<ActivityLog>(deps.store.read())
+  const since = deps.since ?? shallowRef<string | null>(null)
+  // No build before this one kept the day, so a device that already had the app begins today too.
+  if (since.value === null) since.value = dayKey(now())
 
   function write(next: ActivityLog) {
     if (next === log.value) return
@@ -36,5 +41,5 @@ export function useActivityLog(deps: ActivityLogDeps) {
     write(mergedActivity(log.value, other))
   }
 
-  return { log, count, imported }
+  return { log, since: readonly(since), count, imported }
 }
