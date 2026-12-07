@@ -32,9 +32,9 @@ const emit = defineEmits<{
   'select-piece-frame': []
   /** A Frame picked in the dropdown. */
   'pick-frame': [frame: FrameId]
-  'export-png': []
+  'export-png': [typedName?: string]
   'export-pdf': [typedName?: string]
-  'save-project-file': []
+  'save-project-file': [typedName?: string]
   'save-maker-name': [name: string]
 }>()
 
@@ -58,7 +58,7 @@ const solo = computed(() => soloFrame(props.project, chosen.value))
       </AppMenuItem>
     </MenuButton>
   </div>
-  <ExportSection v-if="frameOf(project)" :project="solo" :exporting="exporting" :opens-on="opensOn" @export-png="emit('export-png')" @export-pdf="emit('export-pdf', $event)" @save-project-file="emit('save-project-file')" @save-maker-name="emit('save-maker-name', $event)" />
+  <ExportSection v-if="frameOf(project)" :project="solo" :exporting="exporting" :opens-on="opensOn" @export-png="emit('export-png', $event)" @export-pdf="emit('export-pdf', $event)" @save-project-file="emit('save-project-file', $event)" @save-maker-name="emit('save-maker-name', $event)" />
   <template v-else>
     <p class="export-rows__line" data-testid="export-needs-frame">{{ t.frame.exportNeedsFrame }}</p>
     <!-- The one-tap way first once something is drawn (ticket 0944); `frame`, as `fit` is the zoom's. -->

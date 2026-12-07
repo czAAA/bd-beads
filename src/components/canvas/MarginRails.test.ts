@@ -115,11 +115,11 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
     await press(wrapper, 'margin-rail-export')
     expect(control(wrapper, 'margin-rail-export').attributes('aria-expanded')).toBe('true')
     expect(document.querySelector('[data-testid="export-panel"]')).toBeNull()
-    expect(control(wrapper, 'export-file-name').text()).toContain('.pdf')
+    expect(control(wrapper, 'export-file-name').text()).toMatch(/^toho-cube-1-5mm_loom_cover_chart-border$/)
     await press(wrapper, 'export-png')
     await press(wrapper, 'export-pdf')
     await press(wrapper, 'export-project-file')
-    const [part] = wrapper.emitted('export-png')![0] as [Project]
+    const [, part] = wrapper.emitted('export-png')![0] as [undefined, Project]
     expect(part.layers).toHaveLength(2)
     expect(part.layers[1]!.id).toBe(SECOND)
     expect(wrapper.emitted('export-pdf')![0]).toEqual([undefined, part])

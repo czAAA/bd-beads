@@ -167,18 +167,19 @@ export function useExportFlow(deps: ExportFlowDeps) {
   /** The file a Save writes into: the Linked file while it may be written, else one picked in the Save dialog;
    * 'cancelled' when the dialog was closed, 'unavailable' when the browser wouldn't open it. Asked before the file is
    * made, inside the press, as the browser allows a prompt only there. */
-  async function fileToWrite(project: Project, again: boolean): Promise<PickedFile | 'cancelled' | 'unavailable'> {
+  async function fileToWrite(project: Project, again: boolean, stem?: string): Promise<PickedFile | 'cancelled' | 'unavailable'> {
     const current = again ? undefined : await deps.linkedFiles!.get(project.id)
     if (current && (await deps.fileWriter!.ready(current))) return current
-    const picked = await deps.fileWriter!.pick(projectFileName(project))
+    const picked = await deps.fileWriter!.pick(stem ? `${stem}.openbeads` : projectFileName(project))
     return picked.kind === 'picked' ? picked.file : picked.kind === 'failed' ? 'unavailable' : 'cancelled'
   }
 
   /** Save, or with `again` Save as (ADR 0090, ticket 0796), which the Project panel, the save ring and the keys run:
    * into the Linked file where the browser can, else (or if the dialog or write fails) handed over as before. */
-  async function save(project: Project, again: boolean): Promise<boolean> {
+  async function save(project: Project, again: boolean, stem?: string): Promise<boolean> {
     const make = async () => packProjectFile(project, await picturesOf([project.id]))
-    const target = linking.value ? await fileToWrite(project, again) : 'unavailable'
+    const named = stem ? `${stem}.openbeads` : projectFileName(project)
+    const target = linking.value ? await fileToWrite(project, again, stem) : 'unavailable'
     if (target === 'cancelled') {
       return false
     }
@@ -191,18 +192,19 @@ export function useExportFlow(deps: ExportFlowDeps) {
         toast.saved(target.name, 'written')
         return true
       }
-      return handOverFile(projectFileName(project), async () => contents, [project.id])
+      return handOverFile(named, async () => contents, [project.id])
     }
-    return handOverFile(projectFileName(project), make, [project.id])
+    return handOverFile(named, make, [project.id])
   }
 
   /** Save of the open Project; with none open it offers the whole library, the way out when a save fails (ticket 158). */
-  function saveOpen(again: boolean): Promise<boolean> {
+  function saveOpen(again: boolean, stem?: string): Promise<boolean> {
     const project = deps.currentProject()
-    return project ? save(project, again) : onExportLibraryFile()
+    return project ? save(project, again, stem) : onExportLibraryFile()
   }
 
-  const onSave = () => saveOpen(false)
+  /** `typedName` is the stem typed in the Export panel: it names the file when one is handed over or picked, never a Linked file. */
+  const onSave = (typedName?: string) => saveOpen(false, typedName)
   const onSaveAs = () => saveOpen(true)
 
   /** Save Project file for any Project of the library, open or not (ticket 0842: the Delete dialog's): a decoded one
@@ -271,12 +273,12 @@ export function useExportFlow(deps: ExportFlowDeps) {
 
   /** `part` is a Selection's export (ticket 1210, `selectionPart`): the Project laid on just the Selection, which is
    * exported in place of the open one. */
-  function onExportPng(part?: Project) {
+  function onExportPng(typedName?: string, part?: Project) {
     // The words the picture prints (tickets 164, 0583), in the app's language, with the Project's maker's name (ADR 0060).
     // It is the Cover page, one file (ticket 1096; PngExport card).
     const dpi = pngDpiFor(quality.value)
     return runExport(
-      (project) => exportFileName(project, 'png', deps.messages()),
+      (project) => (typedName ? `${typedName}.png` : exportFileName(project, 'png', deps.messages())),
       async (project) => {
         const code = await loadPrintCode()
         return code.exportProjectPng(project, wordsOf(code, project), dpi)
@@ -287,13 +289,13 @@ export function useExportFlow(deps: ExportFlowDeps) {
     )
   }
 
-  /** `typedName` is a name typed in the Export panel for this export (ticket 1096), saved as it is; without one the name
+  /** `typedName` is a name typed in the Export panel for this export (ticket 1096), saved as it is under `.pdf`; without one the name
    * says which print switches are on. */
   function onExportPdf(typedName?: string, part?: Project) {
     // The words the pages print (ticket 162), in the app's language, with the Project's maker's name (ADR 0060).
     return runExport(
       // Large beads is named only where it acts (ticket 1125), which takes the print code to know.
-      async (project) => typedName ?? pdfFileName(project, namedChoices(printChoices.value, wordsOf(await loadPrintCode(), project)), deps.messages()),
+      async (project) => (typedName ? `${typedName}.pdf` : pdfFileName(project, namedChoices(printChoices.value, wordsOf(await loadPrintCode(), project)), deps.messages())),
       async (project) => {
         const code = await loadPrintCode()
         return code.exportProjectPdf(project, wordsOf(code, project), pdfPageDpi())

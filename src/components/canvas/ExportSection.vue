@@ -23,7 +23,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { frameOf, projectNameOf, firstFrameId } from '../../domain/layerRecord'
 import type { ExportChoice } from '../../composables/shell/openPanel'
 import { namedChoices, pdfFileName } from '../../composables/export/pdfFileName'
-import { MAX_PDF_FILE_NAME, typedPdfFileName } from '../../domain/projectFile'
+import { MAX_EXPORT_FILE_NAME, typedFileStem } from '../../domain/projectFile'
 import { MAX_MAKER_NAME } from '../../domain/makerName'
 import BetaChip from '../ui/BetaChip.vue'
 import { customFrameInBeta } from '../../domain/betaFeatures'
@@ -43,10 +43,10 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'export-png': []
+  'export-png': [typedName?: string]
   'export-pdf': [typedName?: string]
   /** File (ticket 1121): the Project's .openbeads file, as the Project panel's Save Project file. */
-  'save-project-file': []
+  'save-project-file': [typedName?: string]
   /** Name on exports (ticket 1210): the Project's own maker's name, saved at once. */
   'save-maker-name': [name: string]
 }>()
@@ -110,18 +110,19 @@ const qualityHint = computed(() => ({
   label: t.value.frame.qualityHintLabel,
   body: fillBlanks(t.value.frame.qualityHint, { low: pngDpiFor('low'), medium: pngDpiFor('medium'), high: pngDpiFor('high') }),
 }))
-/** A name typed for the PDF (ticket 1096): saved as it is, with no switch's word added. It lives while the rows are
+/** A name typed for the exports (ticket 1096): the stem the PDF, the PNG and the Project file are all saved under, each
+ * with its own extension, with no switch's word added. It lives while the rows are
  * shown, so closing the panel forgets it. */
 const typedName = ref<string>()
-/** The PDF's file name as it will be saved, changing at once with each switch. */
-const pdfName = computed(() => typedName.value ?? pdfFileName(props.project, namedChoices(choices.value, wordsNow.value), t.value))
+/** The name the exports are saved under, without an extension, changing at once with each switch. */
+const exportStem = computed(() => typedName.value ?? pdfFileName(props.project, namedChoices(choices.value, wordsNow.value), t.value).replace(/\.pdf$/, ''))
 const fileLine = computed(() => ({
   label: t.value.frame.savesAs,
-  value: pdfName.value,
+  value: exportStem.value,
   editLabel: t.value.frame.fileNameEdit,
   editTooltip: t.value.frame.fileNameTooltip,
-  maxlength: MAX_PDF_FILE_NAME,
-  normalize: (raw: string) => typedPdfFileName(raw) ?? '',
+  maxlength: MAX_EXPORT_FILE_NAME,
+  normalize: (raw: string) => typedFileStem(raw) ?? '',
   fileName: true,
   testid: 'export-file-name',
 }))
@@ -160,7 +161,7 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
       <BetaChip v-if="customFrame" feature="customFrameExports" name="PDF export" />
     </PanelItem>
     <ProjectFileButton row @save-project-file="emit('save-project-file')" />
-    <p class="export-section__name" data-user-text data-testid="export-file-name">{{ pdfName }}</p>
+    <p class="export-section__name" data-user-text data-testid="export-file-name">{{ exportStem }}</p>
     <PanelItem :expanded="makerOpen" data-testid="export-maker-row" @select="makerOpen = !makerOpen">{{ t.frame.nameOnExports }}</PanelItem>
     <div v-if="makerOpen" class="export-section__file">
       <EditableLine v-bind="makerLine" bare @save="emit('save-maker-name', $event)" />
@@ -177,7 +178,7 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
       :disabled="!frame || exportBusy"
       :data-panel-entry="opensOn === 'png' || undefined"
       data-testid="export-png"
-      @click="emit('export-png')"
+      @click="emit('export-png', typedName)"
     >
       PNG
       <BetaChip v-if="customFrame" feature="customFrameExports" name="PNG export" />
@@ -196,7 +197,7 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
       PDF
       <BetaChip v-if="customFrame" feature="customFrameExports" name="PDF export" />
     </AppButton>
-    <ProjectFileButton @save-project-file="emit('save-project-file')" />
+    <ProjectFileButton @save-project-file="emit('save-project-file', typedName)" />
   </div>
   <template v-if="!rail">
     <div class="export-section__file">
