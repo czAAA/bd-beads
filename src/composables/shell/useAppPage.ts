@@ -4,8 +4,8 @@ import { computed, ref, shallowRef } from 'vue'
  * (ticket 1314). */
 export type AppPageId = 'editor' | 'convert-image' | 'library'
 
-/** What the Projects library page lists: the Projects, or the Shelf. */
-export type LibraryView = 'projects' | 'shelf'
+/** What the Projects library page lists: the Projects, the Shelf, or Recently deleted (ticket 1318). */
+export type LibraryView = 'projects' | 'shelf' | 'deleted'
 
 /** A page's answer to "may I leave?": it may ask the person first. */
 export type LeaveGuard = () => boolean | Promise<boolean>

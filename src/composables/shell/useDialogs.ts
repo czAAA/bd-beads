@@ -13,7 +13,6 @@ type DialogId =
   | 'import-switch'
   | 'import-clash'
   | 'switch-project'
-  | 'delete-project'
   | 'delete-all-projects'
   | 'shelf-import'
   | 'leave-converter'

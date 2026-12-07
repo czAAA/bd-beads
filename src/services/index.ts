@@ -19,6 +19,7 @@ import type { OpeningAddress } from '../domain/openingAddress'
 import { browserProjectLocks, type ProjectLocks } from './projectLocks'
 import { browserAccount, type AccountService } from './account'
 import { browserShelfStore, type ShelfStore } from './shelfStore'
+import { browserDeletedStore, type DeletedStore } from './deletedStore'
 
 // Everything reaching outside the page's memory (ADR 0020), as one bundle for the app shell; a test fakes the fields it
 // cares about.
@@ -56,6 +57,8 @@ export interface Services {
   account: AccountService
   /** The Shelf of Motifs kept on this device (spec 1284). */
   shelfStore: ShelfStore
+  /** Recently deleted (ticket 1318). */
+  deletedStore: DeletedStore
 }
 
 export const browserServices: Services = {
@@ -80,4 +83,5 @@ export const browserServices: Services = {
   projectLocks: browserProjectLocks,
   account: browserAccount,
   shelfStore: browserShelfStore,
+  deletedStore: browserDeletedStore,
 }

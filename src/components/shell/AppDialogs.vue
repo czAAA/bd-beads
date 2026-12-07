@@ -5,7 +5,6 @@ import { computed } from 'vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { useDialogsContext } from '../../composables/shell/useAppShell'
 import ConfirmModal from '../ui/ConfirmModal.vue'
-import DeleteProjectModal from '../project/DeleteProjectModal.vue'
 import FeedbackSheet from './FeedbackSheet.vue'
 import { projectNameOf } from '../../domain/layerRecord'
 import { inMillions } from '../../domain/formatNumber'
@@ -63,10 +62,6 @@ const {
   onKeepCurrentAfterImport,
   onSwitchToImported,
   onSaveBeforeImportSwitch,
-  pendingDelete,
-  onConfirmDelete,
-  onCancelDelete,
-  onSaveAndDelete,
   onConfirmDeleteAllProjects,
   onCancelDeleteAllProjects,
   onConfirmDeleteAccount,
@@ -317,15 +312,6 @@ const deleteAllChoices = computed<Choice[]>(() => [
     :copy="copyReport"
     :shrink="shrinkScreenshot"
     @cancel="onCloseFeedback"
-  />
-
-  <!-- Delete “{name}”?, the one question of every delete of a Project, wherever it starts (ticket 0842). -->
-  <DeleteProjectModal
-    v-if="open === 'delete-project' && pendingDelete"
-    :name="pendingDelete.name"
-    @confirm="onConfirmDelete"
-    @cancel="onCancelDelete"
-    @save-and-delete="onSaveAndDelete"
   />
 
   <ConfirmModal

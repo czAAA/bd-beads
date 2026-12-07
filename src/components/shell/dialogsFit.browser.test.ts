@@ -21,7 +21,6 @@ const moth = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name:
 const fox = { ...createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Fox', size: { width: 12, height: 12, unit: 'beads' } }), id: 'fox' }
 const WITH_PROJECT: [DialogId, unknown][] = [
   ['remove-section', 'miyuki-delica'],
-  ['delete-project', { id: 'fox', name: 'Fox' }],
   ['delete-all-projects', true],
   ['switch-project', fox],
   // The size gate's warning (ticket 0716), for the maintainer's 31 million beads.

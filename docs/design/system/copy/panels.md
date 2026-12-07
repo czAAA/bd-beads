@@ -17,8 +17,8 @@ Product nouns are capitalized in English ("New Project", "Saved Projects", "Dele
 | saved · this device · unsaved changes · Not saved. {reason} · Try again | сохранено · на этом устройстве · есть несохранённые изменения · Не сохранено. {reason} · Повторить |
 | Save Project · Export · PNG · PDF · Project file | Сохранить проект · Экспорт · PNG · PDF · Файл проекта |
 | Name on exports · Your name · Printed on this Project's PDF and PNG exports. | Имя на экспорте · Ваше имя · Печатается на PDF и PNG этого проекта. |
-| Delete all Projects? · Every Project is removed from this browser. This can't be undone. Export all first if you want to keep copies. · Clear this Project | Удалить все проекты? · Все проекты будут удалены из этого браузера. Это нельзя отменить. Сначала нажмите «Экспортировать все», если хотите сохранить копии. · Очистить этот проект |
-| Delete this Project · Delete “{name}”? · “{name}” and its Row progress are removed from this browser. Save its Project file if you want to keep it. · Delete and save Project file · Delete Project | Удалить этот проект · Удалить «{name}»? · «{name}» и прогресс по рядам будут удалены из этого браузера. Если хотите оставить его себе, сохраните файл проекта. · Удалить и сохранить файл проекта · Удалить проект |
+| Delete all Projects? · Every Project moves to Recently deleted and is deleted for good after 7 days. Save them to a Project file if you want to keep copies. · Clear this Project | Удалить все проекты? · Все проекты переместятся в недавно удалённые и через 7 дней будут удалены насовсем. Сохраните их в файл проекта, если хотите оставить копии. · Очистить этот проект |
+| Delete this Project · Move this Project to Recently deleted. · Move every Project to Recently deleted. | Удалить этот проект · Переместить этот проект в недавно удалённые. · Переместить все проекты в недавно удалённые. |
 | A Project needs a name. · Enter saves · Escape cancels | У проекта должно быть название. · Enter сохраняет · Esc отменяет |
 | The Canvas stays white in high contrast. | В режиме высокой контрастности холст остаётся белым. |
 

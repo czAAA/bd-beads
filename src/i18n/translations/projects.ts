@@ -34,7 +34,17 @@ export interface ProjectsTranslations {
     motifRename: string
     motifDelete: string
     motifSizeSaved: string
-    motifDeleted: string
+    recentlyDeleted: string
+    recentlyDeletedInfo: string
+    deletedEmpty: string
+    deletedRestore: string
+    deletedDeleteNow: string
+    deletedProjectKind: string
+    deletedMotifKind: string
+    movedToRecentlyDeleted: string
+    motifRestoreFull: string
+    /** "deleted 2 days ago · 5 days left": {time} and the days left, which {count} counts. */
+    deletedAgo: PluralForms
     addToShelf: string
     addToShelfFull: string
     addToShelfTooBig: string

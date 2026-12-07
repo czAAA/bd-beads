@@ -31,10 +31,7 @@ Not here any more: an export section of its own heading the panel (ticket 0956: 
 
 ## Delete
 
-- **Approved 2026-12-06, not yet in the app (ticket 1312, ProjectsLibrary card):** Delete Project asks nothing: the Project goes to Recently deleted with the toast "“{name}” moved to Recently deleted." and Undo. Until then:
-
-- Delete closes the panel, then opens a dialog on the Modal shell (ConfirmDialogs card), `z-modal`. It is not part of Undo and acts at once.
-- **Delete Project:** "Delete “{name}”?", "“{name}” and its Row progress are removed from this browser. Save its Project file if you want to keep it.", Cancel, and the split button "Delete Project" · "Delete and save Project file" (ConfirmDialogs card).
+- Delete Project asks nothing (ticket 1318): the Project goes to Recently deleted with the toast "“{name}” moved to Recently deleted." and Undo (its tooltip: "Move this Project to Recently deleted."). The most recently updated other Project opens, or the empty Canvas.
 
 ## Keyboard and screen readers
 

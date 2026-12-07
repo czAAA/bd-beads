@@ -59,6 +59,8 @@ export interface ShelfFlowDeps {
   saveMotifs?: (motifs: Shelf, fileName: string) => Promise<boolean>
   /** Joins a made Project to the library, as an imported one does (ticket 1309's Open as Project); none where there is no library. */
   addProject?: (project: Project) => void
+  /** Recently deleted (ticket 1318): told of a Motif Delete took off the Shelf, and of the one Undo brought back. */
+  deleted?: { keep: (motif: Motif) => void; undo: (id: string) => void }
   /** The dialog registry its question opens through (ticket 0618); its own when none is given. */
   dialogs?: Dialogs
 }
@@ -123,17 +125,36 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
   const rename = (id: string, name: string) => change((kept) => renameMotif(kept, id, name))
   const move = (id: string, to: number) => change((kept) => moveMotif(kept, id, to))
 
-  /** Delete: at once, with Undo while its toast shows. */
+  /** Delete: at once, to Recently deleted (ticket 1318), with Undo while its toast shows. */
   async function remove(id: string): Promise<void> {
     const motif = shelf.value.find((each) => each.id === id)
     if (!motif) return
     const at = shelf.value.indexOf(motif)
     await change((kept) => removeMotif(kept, id))
+    deps.deleted?.keep(motif)
     const t = deps.messages()
-    deps.showToast('motif-deleted', fillBlanks(t.projects.motifDeleted, { name: motif.name }), 'success', {
+    deps.showToast('motif-deleted', fillBlanks(t.projects.movedToRecentlyDeleted, { name: motif.name }), 'success', {
       label: t.palette.undoButton,
-      run: () => void change((kept) => restoreMotif(kept, motif, at)),
+      run: () => {
+        void change((kept) => restoreMotif(kept, motif, at))
+        deps.deleted?.undo(id)
+      },
     })
+  }
+
+  /** Restore from Recently deleted: the Motif at the end of its Technique's section; false, and a toast, when that is full. */
+  async function restoreDeleted(motif: Motif): Promise<boolean> {
+    let refused: ShelfRefusal | undefined
+    await change((kept) => {
+      const added = addMotif(kept, motif)
+      refused = added.refused
+      return added.shelf
+    })
+    if (refused === 'full') {
+      const text = fillBlanks(deps.messages().projects.motifRestoreFull, { technique: techniqueName(motif.technique), name: motif.name })
+      deps.showToast('motif-restore-full', text, 'warning')
+    }
+    return !refused
   }
 
   const catalogs = new Map<string, ColorCatalog>()
@@ -290,6 +311,7 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     rename,
     move,
     remove,
+    restoreDeleted,
     paste,
     importShelf,
     importMotifFile,

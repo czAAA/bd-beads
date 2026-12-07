@@ -73,6 +73,10 @@ const {
   projects,
   sealed,
   shelf,
+  deletedItems,
+  onRestoreDeleted,
+  onDeleteNow,
+  onEmptyDeleted,
   onSelectProjectFromLibrary,
   onRequestRemove,
   onDuplicateProject,
@@ -854,6 +858,7 @@ const drawingStyle = computed(() => {
           :sealed="sealed"
           :active-project-id="activeProject?.id"
           :shelf="shelf"
+          :deleted="deletedItems"
           :view="libraryView"
           :linked-files="libraryLinkedFiles"
           :sort="projectSort"
@@ -879,6 +884,9 @@ const drawingStyle = computed(() => {
           @save-shelf="onSaveShelfFile"
           @rename-motif="onRenameMotif"
           @move-motif="onMoveMotif"
+          @restore-deleted="onRestoreDeleted"
+          @delete-now="onDeleteNow"
+          @empty-deleted="onEmptyDeleted"
         />
 
         <!-- Short-lived results (ticket 76, 429): top-right of the canvas box, under the strip, stacking downward. -->

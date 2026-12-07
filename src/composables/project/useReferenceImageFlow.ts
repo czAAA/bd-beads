@@ -28,6 +28,8 @@ export interface ReferenceImageFlowDeps {
   replaceProject: (project: Project) => void
   /** Every Project id the library holds, sealed ones too: a picture of none of them is dropped. */
   libraryIds: () => readonly string[]
+  /** Resolves once `libraryIds` is complete (Recently deleted is read late, ticket 1318): the start-up drop waits for it. */
+  libraryIdsReady?: Promise<unknown>
   store: PictureStore
   /** A picked file made ready to keep; throws an ImageConversionError for one Convert image would refuse. */
   prepare: (file: File) => Promise<PreparedPicture>
@@ -284,7 +286,9 @@ export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
 
   // A Project gone from the library (Delete, Delete all, removed from Saved Projects) takes its picture with it; at
   // start, every picture of no Project is dropped.
-  void deps.store.keepOnly(new Set(deps.libraryIds()))
+  const dropStrays = () => void deps.store.keepOnly(new Set(deps.libraryIds()))
+  if (deps.libraryIdsReady) void deps.libraryIdsReady.then(dropStrays)
+  else dropStrays()
   watch(
     () => deps.libraryIds(),
     (now, before) => {

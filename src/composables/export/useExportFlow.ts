@@ -44,6 +44,8 @@ export interface ExportFlowDeps {
   linkedFiles?: LinkedFileStore
   /** Every Project in the library, sealed ones too: a Linked file of none is dropped (Delete, Delete all, start-up). */
   libraryIds?: () => readonly string[]
+  /** Resolves once `libraryIds` is complete (Recently deleted is read late, ticket 1318): the start-up drop waits for it. */
+  libraryIdsReady?: Promise<unknown>
   /** A Project file of these Projects reached the device (ticket 0796): their Beads since last file go back to 0, and
    * the file's name is their last file's (ticket 0859). */
   onFileSaved?: (projectIds: readonly string[], fileName: string) => void
@@ -212,7 +214,9 @@ export function useExportFlow(deps: ExportFlowDeps) {
   // A Project gone from the library takes its Linked file with it; at start, every link of no Project is dropped.
   if (deps.libraryIds && deps.linkedFiles) {
     const store = deps.linkedFiles
-    void store.keepOnly(new Set(deps.libraryIds()))
+    const dropStrays = () => void store.keepOnly(new Set(deps.libraryIds!()))
+    if (deps.libraryIdsReady) void deps.libraryIdsReady.then(dropStrays)
+    else dropStrays()
     watch(deps.libraryIds, (now, before) => {
       const kept = new Set(now)
       for (const id of before ?? []) if (!kept.has(id)) void store.remove(id)
