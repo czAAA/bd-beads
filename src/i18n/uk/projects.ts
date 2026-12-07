@@ -120,6 +120,7 @@ export const projects: ProjectsTranslations = {
     activityYears: 'Рік',
     activityInfo: 'Рахує бісерини, намальовані, залиті, стерті або вставлені за день, у всіх проєктах. Зберігається в цьому браузері та у файлах бібліотеки.',
     activityDay: { other: 'Бісерин: {count}, {day} · {projects}' },
+    activityDayNoProjects: { other: 'Бісерин: {count}, {day}' },
     activityNoDay: 'Жодної бісерини, {day}',
     activityLess: 'Менше',
     activityMore: 'Більше',

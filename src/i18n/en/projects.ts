@@ -120,6 +120,7 @@ export const projects: ProjectsTranslations = {
     activityYears: 'Year',
     activityInfo: 'Counts the beads painted, filled, erased or pasted each day, in every Project. Kept in this browser and in library files.',
     activityDay: { one: '{count} bead on {day} · {projects}', other: '{count} beads on {day} · {projects}' },
+    activityDayNoProjects: { one: '{count} bead on {day}', other: '{count} beads on {day}' },
     activityNoDay: 'No beads on {day}',
     activityLess: 'Less',
     activityMore: 'More',

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { spanWords } from './spanWords'
+import { en } from './en'
+import { editedAgo, spanWords } from './spanWords'
 
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
@@ -14,5 +15,13 @@ describe('spanWords (ticket 1315)', () => {
 
   it('speaks the app language', () => {
     expect(spanWords(2 * DAY, 'ru')).toBe('2 дня')
+  })
+})
+
+describe('editedAgo (ticket 1333)', () => {
+  it("writes a Project's last save as how long ago, never ahead of now", () => {
+    const now = 100 * DAY
+    expect(editedAgo(en, 'en', now - 3 * DAY, now)).toBe('edited 3 days ago')
+    expect(editedAgo(en, 'en', now + DAY, now)).toBe('edited 1 minute ago')
   })
 })

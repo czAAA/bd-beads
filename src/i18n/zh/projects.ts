@@ -120,6 +120,7 @@ export const projects: ProjectsTranslations = {
     activityYears: '年份',
     activityInfo: '统计每天在所有项目中绘制、填充、擦除或粘贴的珠子数。保存在此浏览器和库文件中。',
     activityDay: { other: '{day}：{count} 颗珠子 · {projects}' },
+    activityDayNoProjects: { other: '{day}：{count} 颗珠子' },
     activityNoDay: '{day}：没有珠子',
     activityLess: '少',
     activityMore: '多',

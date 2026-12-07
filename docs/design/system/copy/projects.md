@@ -226,6 +226,7 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 | Last year | Последний год |
 | Counts the beads painted, filled, erased or pasted each day, in every Project. Kept in this browser and in library files. | Считает бисеринки, нарисованные, залитые, стёртые или вставленные за день, во всех проектах. Хранится в этом браузере и в файлах библиотеки. |
 | {count} beads on {day} · {projects} | Бисеринок: {count}, {day} · {projects} |
+| {count} beads on {day} (a day whose Projects are all deleted since) | Бисеринок: {count}, {day} |
 | No beads on {day} | Нет бисеринок, {day} |
 | Less · More | Меньше · Больше |
 | {count} beads that day | Бисеринок за день: {count} |
