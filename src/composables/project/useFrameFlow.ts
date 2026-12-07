@@ -13,6 +13,8 @@ import { isFrameLayer, type FrameId, type FrameRef, type GridPosition, type Laye
 import { describeWeave, weaveSettings, type Technique, type TechniqueSettings } from '../../domain/weave'
 import { changeCanvasWeave, changeFrame, frameChangeRefusal, framedAround } from '../../domain/changeFrame'
 import { changedSetting, frameAllows, settingValuesOf, settingsOf, sizeSettingOf, turnedGrid, type FrameSettings } from '../../domain/frameShape'
+import { placedMotif } from '../../domain/motifProject'
+import type { Motif } from '../../domain/shelf'
 import { placedStarter, type Starter, type StarterChoice, type StarterLayerSettings } from '../../domain/starters'
 import { starterName, starterSizeWords } from '../../i18n/starterWords'
 import { frameById, frameIdOf, frameOf, framesOf, heldWeave, layerOf, firstFrameId, newFrameId } from '../../domain/layerRecord'
@@ -498,6 +500,22 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     else tellRefusal(outcome)
   }
 
+  /** Add as Frame (Motif tag on the Shelf): the Motif as a new Frame round the middle of the view, its beads, Technique
+   * and Bead its own; one Undo step. Whether it was added. */
+  function placeMotif(motif: Motif): boolean {
+    const before = deps.currentProject()
+    if (!before || framesFull(before)) return false
+    const centre = deps.visibleCentre() ?? { row: 0, column: 0 }
+    const ref = newFrameRef()
+    const outcome = deps.edit('frame', (project) => {
+      const placed = placedMotif(project, motif, centre, ref)
+      return placed.kind === 'changed' ? { ...placed, project: withDefaultName(placed.project, ref) } : placed
+    })
+    if (outcome.kind === 'applied') deps.announce(fillBlanks(deps.messages().frame.announceMotifFrame, { name: motif.name }))
+    else tellRefusal(outcome)
+    return outcome.kind === 'applied'
+  }
+
   /** A Custom frame's setting from its settings popover (tickets 0592, 0593, 0597, 0640): a stepper's press shows at once
    * and is held, all of them one Undo step once the popover closes; the Fringe style is a step of its own. Nothing is
    * asked, as what a smaller setting leaves out folds until it grows again (ADR 0066). Held still once a pass is done. */
@@ -579,6 +597,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     confirmMerge,
     removeFramePrompt,
     placeFromStarter,
+    placeMotif,
     setSettings,
     onKey,
     bringIntoView,

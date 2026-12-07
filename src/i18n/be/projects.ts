@@ -78,6 +78,8 @@ export const projects: ProjectsTranslations = {
     openAsProject: 'Адкрыць як праект',
     makeProject: 'Зрабіць праектам',
     saveMotifFile: 'Захаваць матыў у файл',
+    copyMotif: 'Капіраваць матыў',
+    addMotifAsFrame: 'Дадаць матыў як рамку',
     saveShelf: 'Захаваць паліцу',
     frameMotifName: 'Рамка {name}',
     pieces: { one: '{count} частка', few: '{count} часткі', many: '{count} частак', other: '{count} часткі' },

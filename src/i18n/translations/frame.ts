@@ -166,6 +166,7 @@ export interface FrameTranslations {
     oddWidthNote: string
     /** `{shape}` is the Frame shape's name, `{size}` its size setting's summary. */
     announceCustom: string
+    announceMotifFrame: string
     /** Frame from a Selection or a Piece grew past what was picked (ticket 570): rows added on top, and why. */
     snapAddedTop: PluralForms
     /** The same for columns on the left (ticket 0734), where a Technique staggers its columns. */

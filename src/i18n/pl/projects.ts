@@ -78,6 +78,8 @@ export const projects: ProjectsTranslations = {
     openAsProject: 'Otwórz jako projekt',
     makeProject: 'Zrób projekt',
     saveMotifFile: 'Zapisz motyw do pliku',
+    copyMotif: 'Kopiuj motyw',
+    addMotifAsFrame: 'Dodaj motyw jako ramkę',
     saveShelf: 'Zapisz półkę',
     frameMotifName: 'Ramka {name}',
     pieces: { one: '{count} kawałek', few: '{count} kawałki', many: '{count} kawałków', other: '{count} kawałka' },

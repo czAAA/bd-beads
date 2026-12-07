@@ -1,12 +1,15 @@
 import { beadCopy, DEFAULT_BEAD, findBead } from './beads'
 import { beadsFromColors, type BeadMap } from './canvas'
 import { createProject } from './createProject'
-import { withCanvas } from './layerRecord'
+import { frameChanged, type FrameChangeResult } from './changeFrame'
+import { landedClear } from './frameLanding'
+import type { FrameRef, GridPosition } from './grid'
+import { withCanvas, withLayer } from './layerRecord'
 import { addUsedColor, type PaletteCodes, type PaletteIds } from './palette'
-import { lettersOfPalette } from './paletteEdits'
+import { lettersOfPalette, setPalette } from './paletteEdits'
 import type { Project } from './project'
 import { selectionBeadMap, selectionLayer, type Selection } from './selection'
-import { motifBlock, motifHead, type Motif } from './shelf'
+import { motifBlock, motifHead, motifSize, type Motif } from './shelf'
 
 /** A Project of one Canvas holding `beads`, in `head`'s Technique, grid settings and Bead, its Palette exactly the colors
  * `used` in their exact hex with their codes. */
@@ -39,4 +42,28 @@ export function selectionProject(project: Project, selection: Selection, name: s
   const taken = selectionBeadMap(project, selection)
   if (!taken) return undefined
   return { project: beadsProject(motifHead(project, selectionLayer(selection), taken.colors), taken.colors, taken.beads, name), beads: taken.count }
+}
+
+/** A Motif as a new Frame of an open Project (Add as frame on the Motif's tag): the Frame holds its beads, in its Technique,
+ * grid settings and Bead, round a Canvas position, or the nearest place clear of every other Frame's margin; its colors
+ * join the Palette in their exact hex with their codes. Refused as any new Frame is (spec 1214). */
+export function placedMotif(project: Project, motif: Motif, centre: GridPosition, ref: FrameRef): FrameChangeResult {
+  const { rows, columns } = motifSize(motif)
+  const beads = beadsFromColors(motifBlock(motif).colors)
+  const weave = { technique: motif.technique, techniqueSettings: motif.gridSettings }
+  const placed = frameChanged(project, { place: { frame: { rows, columns }, centre, weave, beads } }, ref)
+  if (placed.kind !== 'changed') return placed
+  const bead = motif.bead ?? findBead(motif.beadId)
+  const dressed = bead ? withLayer(placed.project, ref, { bead }) : placed.project
+  let ids: PaletteIds = dressed.palette
+  let codes: PaletteCodes = {}
+  for (const color of new Set(motif.cells.map((cell) => cell.color))) {
+    const joined = addUsedColor(ids, color, { ...dressed.paletteCodes, ...codes }, motif.codes[color])
+    ids = joined.ids
+    codes = { ...codes, ...joined.codes }
+  }
+  // Laid again at its Bead's size, so it lies round the centre as a Starter's does.
+  const again = bead ? frameChanged(dressed, { place: { frame: { rows, columns }, centre, weave, beads } }, ref) : { kind: 'changed' as const, project: dressed }
+  if (again.kind !== 'changed') return again
+  return { kind: 'changed', project: setPalette(landedClear(again.project, ref), ids, codes) }
 }

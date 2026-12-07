@@ -418,6 +418,12 @@ function wireAppShell(services: Services, options: ShellOptions) {
     selectTool('select')
   }
 
+  /** Add as Frame on a Motif's tag: the Motif as a new Frame of the open Project, the library page, if up, going. */
+  function onAddMotifAsFrame(id: string) {
+    const motif = shelfFlow.shelf.value.find((each) => each.id === id)
+    if (motif && frameFlow.placeMotif(motif)) showEditor()
+  }
+
   /** Undo, which on touch also leaves paste mode: touch has no Escape (ticket 437, ADR 0016). */
   function onUndo() {
     if (touch.value) leavePasteMode()
@@ -1467,6 +1473,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onSaveShelfFile: () => void shelfFlow.saveShelf(),
       onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
       onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
+      onAddMotifAsFrame: afterLeaving(onAddMotifAsFrame),
       onMakeProjectFromLibrary: (id: string) => {
         shelfFlow.makeProject(id)
         showEditor()
@@ -1711,6 +1718,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onSaveShelfFile: () => void shelfFlow.saveShelf(),
       onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
       onMakeProject: (id: string) => shelfFlow.makeProject(id),
+      onAddMotifAsFrame: afterLeaving(onAddMotifAsFrame),
       onImportFile: importFileHere,
       onExportLibraryFile: exportFlow.onExportLibraryFile,
       onRequestDeleteAllProjects: manageProject.onRequestDeleteAllProjects,

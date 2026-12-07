@@ -78,6 +78,8 @@ export const projects: ProjectsTranslations = {
     openAsProject: '作为项目打开',
     makeProject: '做成项目',
     saveMotifFile: '将纹样存为文件',
+    copyMotif: '复制纹样',
+    addMotifAsFrame: '将纹样添加为边框',
     saveShelf: '保存收藏架',
     frameMotifName: '框 {name}',
     pieces: { other: '{count} 个小块' },

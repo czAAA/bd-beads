@@ -2,10 +2,10 @@
 import { describe, expect, it } from 'vitest'
 import { createProject } from './createProject'
 import { colorsInFrame } from './canvas'
-import { frameById, firstFrameId, heldWeave, layerOf, projectNameOf, beadsOfLayer, withLayer } from './layerRecord'
+import { frameById, frameIdOf, framesOf, firstFrameId, heldWeave, layerOf, projectNameOf, beadsOfLayer, withLayer } from './layerRecord'
 import { motifFileName, parseProjectsFile, serializeLibrary, serializeMotifs, shelfFileName } from './projectFile'
 import { frameMotif, MAX_MOTIF_BEADS, mergeShelves, motifFitsShelf, motifOf, type Motif } from './shelf'
-import { motifProject } from './motifProject'
+import { motifProject, placedMotif } from './motifProject'
 import { copyLayerSelection } from './selection'
 
 // The Motif file (ticket 1309): `openbeads/motif`, an array of Motifs; the exact hex of every bead survives.
@@ -111,5 +111,24 @@ describe('a Motif as a Project', () => {
     expect(read!.cells).toEqual(big.cells)
     expect(motifFitsShelf(read!)).toBe(false)
     expect(Object.keys(beadsOfLayer(motifProject(read!, 'Frame'), 'canvas'))).toHaveLength(200)
+  })
+})
+
+describe('placedMotif (Add as frame)', () => {
+  const open = () => createProject({ name: 'Mine', technique: 'loom', beadId: 'toho-cube-1.5mm' })
+
+  it('adds the Motif as a new Frame holding its beads in its Technique and Bead, its colors joining the Palette, the Canvas untouched', () => {
+    const before = open()
+    const ref = frameIdOf({ id: 'added' })
+    const result = placedMotif(before, motif('a', { technique: 'peyote', beadId: 'miyuki/delica/11-0' }), { row: 5, column: 5 }, ref)
+    expect(result.kind).toBe('changed')
+    if (result.kind !== 'changed') return
+    const frame = frameById(result.project, ref)!
+    expect(framesOf(result.project)).toHaveLength(1)
+    expect(frame.technique).toBe('peyote')
+    expect(frame.beadId).toBe('miyuki/delica/11-0')
+        expect(Object.values(beadsOfLayer(result.project, ref) ?? {}).flatMap((row) => Object.values(row))).toContain(CODED)
+    expect(result.project.palette.length).toBeGreaterThan(before.palette.length)
+    expect(beadsOfLayer(result.project, 'canvas')).toEqual(beadsOfLayer(before, 'canvas'))
   })
 })

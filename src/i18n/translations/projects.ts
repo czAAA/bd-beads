@@ -92,6 +92,8 @@ export interface ProjectsTranslations {
     openAsProject: string
     makeProject: string
     saveMotifFile: string
+    copyMotif: string
+    addMotifAsFrame: string
     saveShelf: string
     frameMotifName: string
     /** "3 pieces": a project's Pieces count, in the library row's Tooltip. */
