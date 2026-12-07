@@ -1,6 +1,6 @@
 {
   "date": "2026-12-06",
-  "kind": "new",
+  "kind": "changed",
   "line": {
     "en": "Projects in the library show their size, last edit and Linked file, can be duplicated, sorted and filtered by Technique",
     "ru": "Проекты в библиотеке показывают размер, последнее изменение и связанный файл, их можно дублировать, сортировать и фильтровать по технике",
