@@ -40,6 +40,8 @@ const props = defineProps<{
   sealed: SealedProject[]
   activeProjectId?: string
   shelf: readonly Motif[]
+  /** Add as Frame on a Motif's tag: offered while a Project is open, `off` saying why it is disabled. */
+  addFrame?: { off?: string }
   /** Recently deleted (ticket 1318), the newest first; the rail lists it only while it holds something. */
   deleted: readonly DeletedItem[]
   view: LibraryView
@@ -86,6 +88,7 @@ const emit = defineEmits<{
   removeMotif: [id: string]
   saveMotifFile: [id: string]
   makeProject: [id: string]
+  addMotifFrame: [id: string]
   saveShelf: []
   renameMotif: [id: string, name: string]
   moveMotif: [id: string, to: number]
@@ -427,10 +430,12 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
           :found="foundMotifs"
           :open-weave="openWeave"
           :bytes="motifBytes"
+          :add-frame="addFrame"
           @paste="emit('pasteMotif', $event)"
           @remove="emit('removeMotif', $event)"
           @save-file="emit('saveMotifFile', $event)"
           @make-project="emit('makeProject', $event)"
+          @add-frame="emit('addMotifFrame', $event)"
           @rename="(id, name) => emit('renameMotif', id, name)"
           @move="(id, to) => emit('moveMotif', id, to)"
         />

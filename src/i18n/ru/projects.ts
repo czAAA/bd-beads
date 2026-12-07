@@ -78,6 +78,8 @@ export const projects: ProjectsTranslations = {
     openAsProject: 'Открыть как проект',
     makeProject: 'Сделать проектом',
     saveMotifFile: 'Сохранить мотив в файл',
+    copyMotif: 'Копировать мотив',
+    addMotifAsFrame: 'Добавить мотив как рамку',
     saveShelf: 'Сохранить полку',
     frameMotifName: 'Рамка {name}',
     pieces: { one: '{count} часть', few: '{count} части', many: '{count} частей', other: '{count} части' },
