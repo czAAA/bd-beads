@@ -118,6 +118,7 @@ export const projects: ProjectsTranslations = {
     activityYears: 'Rok',
     activityInfo: 'Liczy koraliki namalowane, wypełnione, wymazane lub wklejone każdego dnia, we wszystkich projektach. Zapisane w tej przeglądarce i w plikach biblioteki.',
     activityDay: { other: 'Koralików: {count}, {day} · {projects}' },
+    activityDayNoProjects: { other: 'Koralików: {count}, {day}' },
     activityNoDay: 'Brak koralików, {day}',
     activityLess: 'Mniej',
     activityMore: 'Więcej',

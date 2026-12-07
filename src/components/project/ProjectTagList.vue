@@ -12,7 +12,8 @@ import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import { formatByteSize } from '../../domain/byteSize'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { spanWords } from '../../i18n/spanWords'
+import { formatDate } from '../../i18n/dateFormats'
+import { editedAgo } from '../../i18n/spanWords'
 import ProjectRow from './ProjectRow.vue'
 import ProjectTag from './ProjectTag.vue'
 
@@ -90,17 +91,16 @@ function sealedLine(project: SealedProject): string {
   return `${plural(locale.value, project.beads, t.value.projects.beads)} · ${savedOn(project)}`
 }
 
-const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', year: 'numeric' }))
-const shortDateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short' }))
+/** A date in full, "Dec 7, 2026". */
+const date = (at: number) => formatDate(locale.value, 'date', at)
 
 /** A row's last save, short: "saved Oct 30". */
 function savedOn(project: Project | SealedProject): string {
-  return fillBlanks(t.value.projects.savedOn, { date: shortDateFormat.value.format(new Date(lastSaved(project))) })
+  return fillBlanks(t.value.projects.savedOn, { date: formatDate(locale.value, 'shortDate', lastSaved(project)) })
 }
 
 /** A sealed row's dates in full, for its Tooltip: when it was made and last saved. */
 function sealedDates(project: SealedProject): string {
-  const date = (at: number) => dateFormat.value.format(new Date(at))
   return fillBlanks(t.value.projects.sealedDates, { created: date(project.createdAt), saved: date(project.savedAt ?? project.updatedAt) })
 }
 
@@ -114,14 +114,11 @@ function rowSizeLine(entry: Project | SealedProject): string {
 function editedLine(entry: Project | SealedProject): string {
   const that = props.dayCounts?.get(entry.id)
   if (that !== undefined) return plural(locale.value, that, t.value.projects.activityThatDay)
-  return fillBlanks(t.value.projects.editedAgo, {
-    time: spanWords(Math.max(0, Date.now() - lastSaved(entry)), locale.value),
-  })
+  return editedAgo(t.value, locale.value, lastSaved(entry))
 }
 
 /** A row's details Tooltip: "Created … · Last edited … · 3 pieces · 1 frame · by Mira"; a sealed Project's dates only. */
 function rowDetails(entry: Project | SealedProject): string {
-  const date = (at: number) => dateFormat.value.format(new Date(at))
   const by = entry.makerName ? fillBlanks(t.value.projects.byMaker, { maker: entry.makerName }) : ''
   if (isSealedRow(entry)) return [sealedDates(entry), by].filter(Boolean).join(' · ')
   const frames = plural(locale.value, entry.layers.length - 1, t.value.projects.framesCount)

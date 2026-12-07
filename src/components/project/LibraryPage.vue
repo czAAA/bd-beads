@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { projectsOnDay, type ActivityLog } from '../../domain/activityLog'
+import { dayDate, projectsOnDay, type ActivityLog } from '../../domain/activityLog'
 import { formatByteSize } from '../../domain/byteSize'
 import { offeredProjects } from '../../domain/storageNudge'
-import { spanWords } from '../../i18n/spanWords'
+import { formatDate } from '../../i18n/dateFormats'
+import { editedAgo } from '../../i18n/spanWords'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import type { LibraryView } from '../../composables/shell/useAppPage'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
+import { useLibrarySearch } from '../../composables/project/useLibrarySearch'
 import { MAX_IMAGE_COLORS } from '../../domain/imageConversion'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { heldWeave, openLayerOf } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import { lastSaved, libraryRows } from '../../domain/projectLibrary'
+import { lastSaved } from '../../domain/projectLibrary'
 import { PROJECT_SORTS, sortedRows, nameOf, techniqueOfRow, techniquesIn, type ProjectSort } from '../../domain/projectSort'
 import type { Technique } from '../../domain/weave'
 import type { SealedProject } from '../../domain/sealedProject'
@@ -22,12 +23,14 @@ import ProjectImport from '../import/ProjectImport.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import AppMessage from '../ui/AppMessage.vue'
+import FilterChip from '../ui/FilterChip.vue'
 import AppMenuItem from '../ui/AppMenuItem.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import TextField from '../ui/form/TextField.vue'
 import ActivityMap from './ActivityMap.vue'
 import DeletedRow from './DeletedRow.vue'
+import LibraryCard from './LibraryCard.vue'
 import ProjectTagList from './ProjectTagList.vue'
 import ShelfList from './ShelfList.vue'
 
@@ -105,14 +108,17 @@ const convertImage = controlAction('convert-image')
 const exportAll = controlAction('export-all')
 const deleteAll = controlAction('delete-all-projects')
 const selectProjects = controlAction('select-projects')
+/** Select mode's bar (ticket 1320): Save as file, Delete and Done. */
+const selectBar = { save: controlAction('save-chosen-projects'), delete: controlAction('delete-chosen-projects'), done: controlAction('select-done') }
 
-const rows = computed(() => libraryRows(props.projects, props.sealed))
+const { rows, query, searching, named, foundMotifs, openWeave } = useLibrarySearch({
+  projects: () => props.projects,
+  sealed: () => props.sealed,
+  shelf: () => props.shelf,
+  activeProjectId: () => props.activeProjectId,
+})
 const count = computed(() => rows.value.length)
 const empty = computed(() => count.value === 0)
-
-const query = ref('')
-const searching = computed(() => query.value.trim() !== '')
-const named = (name: string) => name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())
 
 /** The Technique chips (ticket 1315): All and each Technique the library holds; a Project not opened (sealed) has none known. */
 const techniques = computed(() => techniquesIn(rows.value))
@@ -128,7 +134,7 @@ const sortLabels = computed<Record<ProjectSort, string>>(() => ({
 const pickedDay = ref<string>()
 const dayCounts = computed(() => (pickedDay.value ? new Map(projectsOnDay(props.activity ?? {}, pickedDay.value)) : undefined))
 const projectNames = computed(() => new Map(rows.value.map((entry) => [entry.id, nameOf(entry)])))
-const dayLabel = computed(() => (pickedDay.value ? new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${pickedDay.value}T12:00:00`)) : ''))
+const dayLabel = computed(() => (pickedDay.value ? formatDate(locale.value, 'date', dayDate(pickedDay.value)) : ''))
 const foundRows = computed(() =>
   sortedRows(
     rows.value.filter(
@@ -163,19 +169,12 @@ function deleteChosen() {
 // Select mode belongs to the Projects list: another list, or no Project left, ends it.
 watch([() => props.view, empty], ([shown, none]) => (shown !== 'projects' || none) && leaveSelect())
 
-const foundMotifs = computed(() => (searching.value ? props.shelf.filter((motif) => named(motif.name)) : undefined))
 const foundDeleted = computed(() => (searching.value ? props.deleted.filter((item) => named(deletedName(item))) : props.deleted))
 const nothingFound = computed(
   () =>
     searching.value &&
     (props.view === 'projects' ? foundRows.value.length === 0 : props.view === 'deleted' ? foundDeleted.value.length === 0 : foundMotifs.value!.length === 0),
 )
-
-/** The open layer's Weave, whose Technique's section the Shelf opens first. */
-const openWeave = computed(() => {
-  const open = props.projects.find((project) => project.id === props.activeProjectId)
-  return open && heldWeave(open, openLayerOf(open))
-})
 
 const size = (bytes: number | undefined) => formatByteSize(bytes ?? 0, locale.value)
 
@@ -184,10 +183,7 @@ const offers = computed(() =>
   offeredProjects(rows.value, props.projectBytes ?? new Map(), props.activeProjectId).map((entry) => ({
     id: entry.id,
     name: nameOf(entry),
-    line: [
-      size(props.projectBytes?.get(entry.id)),
-      fillBlanks(t.value.projects.editedAgo, { time: spanWords(Math.max(0, Date.now() - lastSaved(entry)), locale.value) }),
-    ].join(' · '),
+    line: [size(props.projectBytes?.get(entry.id)), editedAgo(t.value, locale.value, lastSaved(entry))].join(' · '),
   })),
 )
 
@@ -293,32 +289,22 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         <header class="library-page__header">
           <h3 class="library-page__heading">{{ t.projects.projectsSection }}</h3>
           <span class="library-page__header-count">{{ count }}</span>
-          <button
+          <FilterChip
             v-if="pickedDay"
-            type="button"
-            class="ui-control library-page__chip library-page__chip--day"
-            aria-pressed="true"
+            pressed
             :aria-label="fillBlanks(t.projects.activityClearDay, { day: dayLabel })"
             data-testid="activity-day-chip"
             @click="pickedDay = undefined"
           >
             {{ dayLabel }} <AppIcon name="close" :size="12" />
-          </button>
+          </FilterChip>
           <div v-if="!empty" class="library-page__chips" role="group" :aria-label="t.projects.filterLabel" data-testid="library-filter">
-            <button type="button" class="ui-control library-page__chip" :aria-pressed="!technique" data-testid="library-filter-all" @click="picked = undefined">
+            <FilterChip :pressed="!technique" data-testid="library-filter-all" @click="picked = undefined">
               {{ t.projects.filterAll }}
-            </button>
-            <button
-              v-for="each in techniques"
-              :key="each"
-              type="button"
-              class="ui-control library-page__chip"
-              :aria-pressed="technique === each"
-              :data-testid="`library-filter-${each}`"
-              @click="picked = each"
-            >
+            </FilterChip>
+            <FilterChip v-for="each in techniques" :key="each" :pressed="technique === each" :data-testid="`library-filter-${each}`" @click="picked = each">
               {{ t.techniques[each] }}
-            </button>
+            </FilterChip>
           </div>
           <span v-if="!empty" class="library-page__sort">
             <MenuButton variant="text" :label="`${t.projects.sortLabel}: ${sortLabels[sort]}`" align="end" data-testid="library-sort">
@@ -337,17 +323,15 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
           />
         </header>
         <div v-if="empty" class="library-page__cards" data-testid="project-list-empty">
-          <button type="button" class="ui-control library-page__card" data-wrap-ok data-testid="library-card-new-project" @click="emit('newProject')">
-            <span class="library-page__card-icon"><AppIcon name="plus" :size="20" /></span>
-            <span class="library-page__card-name">{{ newProject.name(t) }}</span>
-            <span class="library-page__card-detail">{{ t.projects.emptyCardNewProject }}</span>
-          </button>
+          <LibraryCard icon="plus" :name="newProject.name(t)" :detail="t.projects.emptyCardNewProject" data-testid="library-card-new-project" @click="emit('newProject')" />
           <ProjectImport testid-prefix="library-card-" :detail="t.projects.emptyCardImport" @file="emit('importFile', $event)" />
-          <button type="button" class="ui-control library-page__card" data-wrap-ok data-testid="library-card-convert-image" @click="emit('convertImage')">
-            <span class="library-page__card-icon"><AppIcon name="image" :size="20" /></span>
-            <span class="library-page__card-name">{{ convertImage.name(t) }}</span>
-            <span class="library-page__card-detail">{{ fillBlanks(t.projects.emptyCardConvert, { max: MAX_IMAGE_COLORS }) }}</span>
-          </button>
+          <LibraryCard
+            icon="image"
+            :name="convertImage.name(t)"
+            :detail="fillBlanks(t.projects.emptyCardConvert, { max: MAX_IMAGE_COLORS })"
+            data-testid="library-card-convert-image"
+            @click="emit('convertImage')"
+          />
         </div>
         <template v-else>
           <button v-if="!searching" type="button" class="ui-control library-page__new" data-testid="library-new-project" @click="emit('newProject')">
@@ -376,11 +360,9 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         </template>
         <div v-if="selecting" class="library-page__bar" role="region" :aria-label="t.projects.select" data-testid="select-bar">
           <span class="library-page__bar-count" role="status" data-testid="select-count">{{ fillBlanks(t.projects.selectedCount, { count: chosen.length, size: chosenSize }) }}</span>
-          <AppButton variant="text" icon="export" :disabled="chosen.length === 0" data-testid="select-save" @click="emit('saveProjectsFile', chosen)">{{ t.projects.saveAsFile }}</AppButton>
-          <AppButton class="library-page__bar-delete" variant="text" icon="delete" :disabled="chosen.length === 0" data-testid="select-delete" @click="deleteChosen">{{
-            t.projects.selectDelete
-          }}</AppButton>
-          <AppButton variant="text" icon="check" data-testid="select-done" @click="leaveSelect">{{ t.projects.selectDone }}</AppButton>
+          <AppButton variant="text" :action="selectBar.save" :disabled="chosen.length === 0" data-testid="select-save" @click="emit('saveProjectsFile', chosen)" />
+          <AppButton class="library-page__bar-delete" variant="text" :action="selectBar.delete" :disabled="chosen.length === 0" data-testid="select-delete" @click="deleteChosen" />
+          <AppButton variant="text" :action="selectBar.done" data-testid="select-done" @click="leaveSelect" />
         </div>
       </section>
 
@@ -671,35 +653,12 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   color: var(--danger);
 }
 
-/* The Technique filter: chips that stand for one Technique at a time. */
+/* The Technique filter: chips (FilterChip) that stand for one Technique at a time. */
 .library-page__chips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
   margin-left: var(--space-8);
-}
-
-.library-page__chip {
-  box-sizing: border-box;
-  padding: var(--space-2) var(--space-10);
-  font: var(--type-meta);
-  color: var(--ink);
-  background: none;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-full);
-  cursor: pointer;
-}
-
-.library-page__chip[aria-pressed='true'] {
-  color: var(--accent-strong);
-  background: var(--elevated);
-  border-color: var(--accent);
-}
-
-@media (hover: hover) {
-  .library-page__chip[aria-pressed='false']:hover {
-    background: var(--hover-fill);
-  }
 }
 
 /* The dashed first row: New Project, the Menu's own action. */
@@ -719,8 +678,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   cursor: pointer;
 }
 
-.library-page__new-dot,
-.library-page__card-icon {
+.library-page__new-dot {
   display: grid;
   flex: none;
   place-items: center;
@@ -737,41 +695,11 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   }
 }
 
-/* An empty library: three cards side by side, each running an action the app already has. */
+/* An empty library: three cards side by side (LibraryCard), each running an action the app already has. */
 .library-page__cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   gap: var(--space-12);
-}
-
-.library-page__card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-8);
-  box-sizing: border-box;
-  padding: var(--space-16);
-  color: var(--ink);
-  text-align: left;
-  background: var(--elevated);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-}
-
-.library-page__card-name {
-  font: var(--type-control);
-}
-
-.library-page__card-detail {
-  font: var(--type-small);
-  color: var(--muted);
-}
-
-@media (hover: hover) {
-  .library-page__card:hover {
-    border-color: var(--muted);
-  }
 }
 
 .library-page__nothing {

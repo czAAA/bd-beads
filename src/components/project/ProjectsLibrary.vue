@@ -2,11 +2,11 @@
 import { computed, ref, watch } from 'vue'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import type { Project } from '../../domain/project'
-import { isSealedRow, libraryRows } from '../../domain/projectLibrary'
 import type { SealedProject } from '../../domain/sealedProject'
-import { heldWeave, projectNameOf, openLayerOf } from '../../domain/layerRecord'
+import { nameOf } from '../../domain/projectSort'
 import type { Motif } from '../../domain/shelf'
 import { SHELF_SECTION_ID } from '../../composables/project/useShelfFlow'
+import { useLibrarySearch } from '../../composables/project/useLibrarySearch'
 import { useI18n } from '../../i18n/useI18n'
 import ProjectImport from '../import/ProjectImport.vue'
 import PanelItem from '../shell/PanelItem.vue'
@@ -59,22 +59,15 @@ const { t } = useI18n()
 const exportAll = controlAction('export-all')
 const deleteAll = controlAction('delete-all-projects')
 
-/** Every row: the Projects in the order they arrive, each sealed one put in by last save. */
-const rows = computed(() => libraryRows(props.projects, props.sealed))
-const count = computed(() => props.projects.length + props.sealed.length)
-
-const query = ref('')
-const searching = computed(() => query.value.trim() !== '')
-const named = (name: string) => name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())
-const foundRows = computed(() => rows.value.filter((entry) => !searching.value || named(isSealedRow(entry) ? entry.name : projectNameOf(entry))))
-const foundMotifs = computed(() => (searching.value ? props.shelf.filter((motif) => named(motif.name)) : undefined))
-const nothingFound = computed(() => searching.value && foundRows.value.length === 0 && foundMotifs.value!.length === 0)
-
-/** The open layer's Weave, whose Technique's section the Shelf opens first. */
-const openWeave = computed(() => {
-  const open = props.projects.find((project) => project.id === props.activeProjectId)
-  return open && heldWeave(open, openLayerOf(open))
+const { rows, query, searching, named, foundMotifs, openWeave } = useLibrarySearch({
+  projects: () => props.projects,
+  sealed: () => props.sealed,
+  shelf: () => props.shelf,
+  activeProjectId: () => props.activeProjectId,
 })
+const count = computed(() => rows.value.length)
+const foundRows = computed(() => rows.value.filter((entry) => !searching.value || named(nameOf(entry))))
+const nothingFound = computed(() => searching.value && foundRows.value.length === 0 && foundMotifs.value!.length === 0)
 
 const shelfSection = ref<InstanceType<typeof PanelSection>>()
 watch(

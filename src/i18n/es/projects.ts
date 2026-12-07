@@ -118,6 +118,7 @@ export const projects: ProjectsTranslations = {
     activityYears: 'Año',
     activityInfo: 'Cuenta las cuentas pintadas, rellenadas, borradas o pegadas cada día, en todos los proyectos. Se guarda en este navegador y en los archivos de biblioteca.',
     activityDay: { one: '{count} cuenta el {day} · {projects}', many: '{count} de cuentas el {day} · {projects}', other: '{count} cuentas el {day} · {projects}' },
+    activityDayNoProjects: { one: '{count} cuenta el {day}', many: '{count} de cuentas el {day}', other: '{count} cuentas el {day}' },
     activityNoDay: 'Ninguna cuenta el {day}',
     activityLess: 'Menos',
     activityMore: 'Más',

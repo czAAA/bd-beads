@@ -118,6 +118,7 @@ export const projects: ProjectsTranslations = {
     activityYears: 'Год',
     activityInfo: 'Считает бисеринки, нарисованные, залитые, стёртые или вставленные за день, во всех проектах. Хранится в этом браузере и в файлах библиотеки.',
     activityDay: { other: 'Бисеринок: {count}, {day} · {projects}' },
+    activityDayNoProjects: { other: 'Бисеринок: {count}, {day}' },
     activityNoDay: 'Нет бисеринок, {day}',
     activityLess: 'Меньше',
     activityMore: 'Больше',
