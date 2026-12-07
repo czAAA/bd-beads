@@ -78,6 +78,8 @@ export const projects: ProjectsTranslations = {
     openAsProject: 'Abrir como proyecto',
     makeProject: 'Hacer proyecto',
     saveMotifFile: 'Guardar motivo como archivo',
+    copyMotif: 'Copiar motivo',
+    addMotifAsFrame: 'Añadir motivo como marco',
     saveShelf: 'Guardar estante',
     frameMotifName: 'Marco {name}',
     pieces: { one: '{count} trozo', many: '{count} trozos', other: '{count} trozos' },

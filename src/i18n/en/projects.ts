@@ -78,6 +78,8 @@ export const projects: ProjectsTranslations = {
     openAsProject: 'Open as Project',
     makeProject: 'Make Project',
     saveMotifFile: 'Save Motif as file',
+    copyMotif: 'Copy Motif',
+    addMotifAsFrame: 'Add Motif as Frame',
     saveShelf: 'Save Shelf',
     frameMotifName: 'Frame {name}',
     pieces: { one: '{count} piece', other: '{count} pieces' },
