@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "kind": "fixed",
+  "line": {
+    "en": "Merge into Canvas works on a Frame with rows marked done",
+    "ru": "«Перенести на полотно» работает и для рамки с рядами, отмеченными как готовые",
+    "uk": "«Перенести на полотно» працює й для рамки з рядами, позначеними як готові",
+    "be": "«Перанесці на палатно» працуе і для рамкі з радамі, пазначанымі як гатовыя",
+    "zh": "有已标记完成的行的边框现在也能“合并到画布”",
+    "es": "Fusionar con el lienzo funciona en un marco con filas marcadas como terminadas",
+    "pl": "„Scal z płótnem” działa też dla ramki z rzędami oznaczonymi jako gotowe"
+  }
+}

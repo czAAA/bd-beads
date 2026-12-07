@@ -123,11 +123,11 @@ export type FrameChangeResult =
   | { kind: 'unchanged'; project: Project }
   | { kind: 'changed'; project: Project }
 
-/** Whether the change throws away finished passes: only Remove Frame once a pass is done, as the passes go with the
- * Frame (ticket 434, ADR 0055). The one place that rule lives; the Remove frame flow asks it before confirming.
+/** Whether the change throws away finished passes: only Remove Frame or Merge into Canvas once a pass is done, as the
+ * passes go with the Frame (tickets 434, 1326, ADR 0055). The one place that rule lives.
  * @internal Its test checks the rule on its own. */
 export function frameChangeDiscardsProgress(project: Project, change: FrameChange, ref: FrameRef): boolean {
-  return 'remove' in change && rowProgressStarted(project, ref)
+  return ('remove' in change || 'merge' in change) && rowProgressStarted(project, ref)
 }
 
 /** Why the change would be refused on this Project, or undefined when it would be allowed. Cheap: it builds nothing. */

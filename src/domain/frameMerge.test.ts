@@ -6,6 +6,7 @@ import { createProject } from './createProject'
 import { mergeBlock } from './frameMerge'
 import { beadsOfLayer, firstFrameId, framesOf, withLayer } from './layerRecord'
 import type { Project } from './project'
+import { moveToRow } from './rowProgress'
 
 const red = '#ff0000'
 const blue = '#0000ff'
@@ -66,6 +67,16 @@ describe('Merge into Canvas (ticket 1283)', () => {
     if (merged.kind !== 'changed') throw new Error('not merged')
 
     expect(JSON.stringify(beadsOfLayer(merged.project, 'canvas'))).not.toContain('#00ff00')
+  })
+
+  it('merges a Frame with rows marked done: its passes go with it, as Remove Frame does', () => {
+    const project = framed()
+    const woven = moveToRow(project, 1, firstFrameId(project))
+    const merged = changeFrame(woven, { merge: true }, firstFrameId(woven))
+    if (merged.kind !== 'changed') throw new Error(`not merged: ${merged.kind}`)
+
+    expect(framesOf(merged.project)).toHaveLength(0)
+    expect(beadsOfLayer(merged.project, 'canvas')).toEqual({ 2: { 2: blue }, 40: { 40: red } })
   })
 
   it('is open to a Frame woven and turned as the Canvas', () => {
