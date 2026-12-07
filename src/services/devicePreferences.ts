@@ -10,6 +10,7 @@ import { normalizeHex } from '../domain/color'
 import { DEFAULT_EXPORT_QUALITY, parseExportQuality, type ExportQuality } from '../domain/exportQuality'
 import { FIRST_CONVERT_CHOICES, parseConvertChoices, writeConvertChoices, type ConvertChoices } from '../domain/convertChoices'
 import { isUtcDay } from '../domain/appOpened'
+import { DEFAULT_PROJECT_SORT, PROJECT_SORTS, type ProjectSort } from '../domain/projectSort'
 import { readKey, removeKey } from './storageKeys'
 
 /** One on-device preference: where it is kept, what it is before anyone picks, and how it reads and writes. */
@@ -54,6 +55,13 @@ function storedPosition(raw: string, earlier = false): number | undefined {
 
 /** Every preference by its name: its storage key, its default and how it reads and writes. */
 export const PREFERENCES = {
+  /** The Projects list's order on the library page (ticket 1315): Last edited until another is picked. */
+  projectSort: preference<ProjectSort>({
+    key: 'openbeads:project-sort',
+    fallback: DEFAULT_PROJECT_SORT,
+    parse: (raw) => PROJECT_SORTS.find((sort) => sort === raw),
+    write: (sort) => (sort === DEFAULT_PROJECT_SORT ? null : sort),
+  }),
   /** Whether the Rulers toggle is on (Rulers card: off until switched on, ticket 0921; an earlier "on" stays on). */
   rulers: offUntilOn('openbeads:rulers'),
   /** The device's last Canvas color pick (tickets 252, 554, 0653, 1000): a number, 1 to 3, so it survives a change of

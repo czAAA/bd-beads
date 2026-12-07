@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import LibraryPage from './LibraryPage.vue'
+import ProjectRow from './ProjectRow.vue'
 import { createProject } from '../../domain/createProject'
 import { MAX_IMAGE_COLORS } from '../../domain/imageConversion'
 
@@ -15,7 +16,7 @@ const second = make('Fern')
 const motif = (id: string) => ({ id, name: id, technique: 'loom' as const, gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#e63746' }], codes: {}, addedAt: Date.UTC(2026, 10, 12, 12) })
 
 function mountPage(props: Record<string, unknown> = {}) {
-  return mount(LibraryPage, { props: { projects: [first, second], sealed: [], shelf: [], view: 'projects', ...props }, global: { stubs: { ProjectThumbnail: true } } })
+  return mount(LibraryPage, { props: { projects: [first, second], sealed: [], shelf: [], view: 'projects', sort: 'edited', ...props }, global: { stubs: { ProjectThumbnail: true } } })
 }
 
 describe('LibraryPage (ticket 1314)', () => {
@@ -92,5 +93,89 @@ describe('LibraryPage (ticket 1314)', () => {
       await input.trigger('change')
     }
     expect(wrapper.emitted('importFile')).toEqual([[file], [file]])
+  })
+
+  describe('rows (ticket 1315)', () => {
+    const peyote = { ...createProject({ technique: 'peyote', beadId: 'toho-cube-1.5mm', name: 'Zed', size: { width: 6, height: 5, unit: 'beads' } }), createdAt: 5, updatedAt: 5 }
+    const sealed = { id: 'big', name: 'Huge', createdAt: 1, updatedAt: 1, layerBeads: [900], beads: 900, stored: '{}' }
+    const names = (wrapper: ReturnType<typeof mountPage>) => wrapper.findAll('[data-testid^="select-project-"]').map((button) => button.attributes('aria-label')!.split(' ')[0])
+
+    it('shows what each Project is: size, edited, the Technique and Bead, with no Row progress', () => {
+      const wrapper = mountPage()
+      const row = wrapper.get('[data-testid="project-row"]')
+      expect(row.get('[data-testid="project-size-line"]').text()).toBe('4 × 4 beads')
+      expect(row.get('[data-testid="project-edited"]').text()).toMatch(/^edited .+ ago$/)
+      expect(row.get('[data-testid="project-weave"]').text()).toContain('Loom')
+      expect(row.text()).not.toMatch(/progress/i)
+    })
+
+    it('shows a sealed Project\'s bead count, with no pencil and no Duplicate', () => {
+      const wrapper = mountPage({ sealed: [sealed] })
+      const row = wrapper.findAll('[data-testid="project-row"]').find((each) => each.text().includes('Huge'))!
+      expect(row.get('[data-testid="project-size-line"]').text()).toBe('900 beads')
+      expect(row.find('[data-testid="rename-project-big"]').exists()).toBe(false)
+      expect(row.find('[data-testid="duplicate-project-big"]').exists()).toBe(false)
+      expect(row.find('[data-testid="more-duplicate-big"]').exists()).toBe(false)
+    })
+
+    it('has Save, Duplicate and Delete on every row and the same three in the more menu', async () => {
+      const wrapper = mountPage()
+      await wrapper.get(`[data-testid="save-project-file-${first.id}"]`).trigger('click')
+      await wrapper.get(`[data-testid="duplicate-project-${first.id}"]`).trigger('click')
+      await wrapper.get(`[data-testid="remove-project-${first.id}"]`).trigger('click')
+      await wrapper.get(`[data-testid="project-more-${first.id}"]`).trigger('click')
+      await wrapper.get(`[data-testid="more-duplicate-${first.id}"]`).trigger('click')
+      expect(wrapper.emitted('saveProjectFile')).toEqual([[first.id]])
+      expect(wrapper.emitted('duplicate')).toEqual([[first.id], [first.id]])
+      expect(wrapper.emitted('remove')).toEqual([[first.id]])
+    })
+
+    it('says in editor for the open Project and in another tab when another tab draws it', async () => {
+      const wrapper = mountPage({ activeProjectId: first.id })
+      const kind = (id: string) => wrapper.get(`[data-testid="select-project-${id}"]`).element.parentElement!.querySelector('[data-testid="project-kind"]')!.textContent
+      expect(kind(first.id)).toBe('project · in editor')
+      expect(kind(second.id)).toBe('project')
+      await wrapper.setProps({ drawnElsewhereId: first.id })
+      expect(kind(first.id)).toBe('project · in another tab')
+    })
+
+    it('writes the details Tooltip with the dates, Pieces, Frames and maker, and a sealed Project\'s two dates', () => {
+      const made = { ...first, makerName: 'Mira', createdAt: Date.UTC(2026, 0, 5, 12), savedAt: Date.UTC(2026, 1, 6, 12) }
+      const wrapper = mountPage({ projects: [made], sealed: [{ ...sealed, makerName: 'Ola' }] })
+      const tips = wrapper.findAllComponents(ProjectRow).map((row) => row.props('tip'))
+      expect(tips).toContain('Created Jan 5, 2026 · Last edited Feb 6, 2026 · 0 pieces · 1 frame · by Mira')
+      expect(tips.some((tip) => tip.startsWith('made ') && tip.endsWith(' · by Ola'))).toBe(true)
+    })
+
+    it('badges a Linked file with its name', () => {
+      const wrapper = mountPage({ linkedFiles: new Map([[first.id, 'moth.openbeads']]) })
+      expect(wrapper.findAll('[data-testid="project-linked"]')).toHaveLength(1)
+      expect(wrapper.get('[data-testid="project-linked"]').attributes('aria-label')).toBe('Linked file: moth.openbeads')
+    })
+
+    it('orders the rows by the sort it is given and asks for the menu\'s pick', async () => {
+      const wrapper = mountPage({ projects: [first, second, peyote] })
+      await wrapper.setProps({ sort: 'name' })
+      expect(names(wrapper)).toEqual(['Fern', 'Moth', 'Zed'])
+      await wrapper.get('[data-testid="library-sort"]').trigger('click')
+      await wrapper.get('[data-testid="library-sort-size"]').trigger('click')
+      expect(wrapper.emitted('update:sort')).toEqual([['size']])
+    })
+
+    it('filters the Projects to one Technique and back to All, sealed Projects only under All', async () => {
+      const wrapper = mountPage({ projects: [first, second, peyote], sealed: [sealed] })
+      expect(wrapper.findAll('[data-testid="project-item"]')).toHaveLength(4)
+      await wrapper.get('[data-testid="library-filter-peyote"]').trigger('click')
+      expect(names(wrapper)).toEqual(['Zed'])
+      expect(wrapper.get('[data-testid="library-filter-peyote"]').attributes('aria-pressed')).toBe('true')
+      await wrapper.get('[data-testid="library-filter-all"]').trigger('click')
+      expect(wrapper.findAll('[data-testid="project-item"]')).toHaveLength(4)
+    })
+
+    it('leaves the Shelf without a sort or a filter', () => {
+      const wrapper = mountPage({ view: 'shelf', shelf: [motif('Rose')] })
+      expect(wrapper.find('[data-testid="library-sort"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="library-filter"]').exists()).toBe(false)
+    })
   })
 })

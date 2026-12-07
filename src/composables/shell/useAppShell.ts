@@ -69,6 +69,9 @@ import { useRemoveColorFlow } from '../palette/useRemoveColorFlow'
 import { useReplaceBeadFlow } from '../palette/useReplaceBeadFlow'
 import { useRowOps } from '../project/useRowOps'
 import { useRowInView } from '../canvas/useRowInView'
+import type { ProjectSort } from '../../domain/projectSort'
+import { useDuplicateProject } from '../project/useDuplicateProject'
+import { useLinkedFileNames } from '../project/useLinkedFileNames'
 import { useNewProjectFromSelection } from '../project/useNewProjectFromSelection'
 import { SHELF_SECTION_ID, useShelfFlow } from '../project/useShelfFlow'
 import type { ShelfImport } from '../../domain/shelf'
@@ -1126,6 +1129,23 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** What the Projects library page lists (ticket 1314). */
   const libraryView = ref<LibraryView>('projects')
+  /** The rows' Linked files' names (ticket 1315), read while the page shows. */
+  const libraryLinkedFiles = useLinkedFileNames(
+    services.linkedFiles,
+    () => projects.value.map((project) => project.id),
+    () => appPage.page.value === 'library',
+  )
+  /** Duplicate on a library row (ticket 1315): a copy under the next free name, nothing opened. */
+  const duplicateFlow = useDuplicateProject({
+    find: (id) => projects.value.find((project) => project.id === id),
+    addProjects,
+    pictureOf: async (id) => (await referenceImage.picturesOf([id])).get(id),
+    keepPicture: (id, blob) => referenceImage.keepImported(new Map([[id, blob]])),
+    openProject: (id) => savedProjectConfirms.onRequestSwitch(id, showEditor),
+    showToast,
+    messages,
+    locale: () => locale.value,
+  })
   /** Menu's Projects library row, the strip's Shelf button and the Radial toolbox's open the library as an App page, on
    * the list asked for (ticket 1314); a page showing is asked to let go first (ADR 0085). The editor has no guard, so it
    * opens at once. The demo keeps the Menu's subpanel, as the Homepage does. */
@@ -1377,6 +1397,11 @@ function wireAppShell(services: Services, options: ShellOptions) {
       shelf: shelfFlow.shelf,
       onSelectProjectFromLibrary: (id: string) => savedProjectConfirms.onRequestSwitch(id, showEditor),
       onRequestRemove: deleteProject.onRequestDelete,
+      onDuplicateProject: (id: string) => void duplicateFlow.duplicate(id),
+      libraryLinkedFiles,
+      /** The Projects list's order on the library page (ticket 1315), kept on the device. */
+      projectSort: services.devicePreferences.get('projectSort'),
+      onSetProjectSort: (sort: ProjectSort) => (services.devicePreferences.get('projectSort').value = sort),
       onRenameLibraryProject: (id: string, name: string) => manageProject.onRenameProject(name, id),
       onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
       onNewProjectFromLibrary,

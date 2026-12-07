@@ -5,9 +5,11 @@ import type { LibraryView } from '../../composables/shell/useAppPage'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { MAX_IMAGE_COLORS } from '../../domain/imageConversion'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { heldWeave, openLayerOf, projectNameOf } from '../../domain/layerRecord'
+import { heldWeave, openLayerOf } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import { isSealedRow, libraryRows } from '../../domain/projectLibrary'
+import { libraryRows } from '../../domain/projectLibrary'
+import { PROJECT_SORTS, sortedRows, nameOf, techniqueOfRow, techniquesIn, type ProjectSort } from '../../domain/projectSort'
+import type { Technique } from '../../domain/weave'
 import type { SealedProject } from '../../domain/sealedProject'
 import type { Motif } from '../../domain/shelf'
 import { useI18n } from '../../i18n/useI18n'
@@ -20,9 +22,9 @@ import TextField from '../ui/form/TextField.vue'
 import ProjectTagList from './ProjectTagList.vue'
 import ShelfList from './ShelfList.vue'
 
-// The Projects library as an App page (ticket 1314, ADRs 0085, 0086; ProjectsLibrary card): a rail with the lists, Import
-// file, Save library to a file and a ⋯ menu with Delete all Projects, and a main column with the one search field and
-// the current list. Rows, sort and the Activity map above them are for the tickets that follow, each in its own part.
+// The Projects library as an App page (ticket 1314, ADRs 0085, 0086; ProjectsLibrary card): a rail with the lists and the
+// library-wide actions, and a main column with the search field and the current list. Its header holds the Technique
+// filter and Sort (ticket 1315); Select, the Activity map and the size column come with the tickets that follow.
 const props = defineProps<{
   projects: Project[]
   /** The Projects kept in their stored form (ticket 0716), listed among the rest by last save. */
@@ -30,16 +32,24 @@ const props = defineProps<{
   activeProjectId?: string
   shelf: readonly Motif[]
   view: LibraryView
+  /** The Linked file's name by Project id, for the rows' badge (ticket 1315). */
+  linkedFiles?: ReadonlyMap<string, string>
+  /** The open Project's id while another tab is drawing it. */
+  drawnElsewhereId?: string
+  /** The Projects list's order, kept on the device by the app shell. */
+  sort: ProjectSort
 }>()
 
 const emit = defineEmits<{
   'update:view': [view: LibraryView]
+  'update:sort': [sort: ProjectSort]
   /** Escape: back to the editor on the open Project. */
   close: []
   select: [id: string]
   remove: [id: string]
   rename: [id: string, name: string]
   saveProjectFile: [id: string]
+  duplicate: [id: string]
   /** The dashed first row and the empty library's card: the Menu's New Project. */
   newProject: []
   convertImage: []
@@ -55,7 +65,7 @@ const emit = defineEmits<{
   moveMotif: [id: string, to: number]
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const newProject = controlAction('new-project')
 const convertImage = controlAction('convert-image')
 const exportAll = controlAction('export-all')
@@ -68,7 +78,27 @@ const empty = computed(() => count.value === 0)
 const query = ref('')
 const searching = computed(() => query.value.trim() !== '')
 const named = (name: string) => name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())
-const foundRows = computed(() => rows.value.filter((entry) => !searching.value || named(isSealedRow(entry) ? entry.name : projectNameOf(entry))))
+
+/** The Technique chips (ticket 1315): All and each Technique the library holds; a Project not opened (sealed) has none known. */
+const techniques = computed(() => techniquesIn(rows.value))
+const picked = ref<Technique>()
+const technique = computed(() => (picked.value && techniques.value.includes(picked.value) ? picked.value : undefined))
+const sortLabels = computed<Record<ProjectSort, string>>(() => ({
+  edited: t.value.projects.sortEdited,
+  created: t.value.projects.sortCreated,
+  name: t.value.projects.sortName,
+  size: t.value.projects.sortSize,
+}))
+const foundRows = computed(() =>
+  sortedRows(
+    rows.value.filter(
+      (entry) =>
+        (!technique.value || techniqueOfRow(entry) === technique.value) && (!searching.value || named(nameOf(entry))),
+    ),
+    props.sort,
+    locale.value,
+  ),
+)
 const foundMotifs = computed(() => (searching.value ? props.shelf.filter((motif) => named(motif.name)) : undefined))
 const nothingFound = computed(() => searching.value && (props.view === 'projects' ? foundRows.value.length === 0 : foundMotifs.value!.length === 0))
 
@@ -142,6 +172,30 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         <header class="library-page__header">
           <h3 class="library-page__heading">{{ t.projects.projectsSection }}</h3>
           <span class="library-page__header-count">{{ count }}</span>
+          <div v-if="!empty" class="library-page__chips" role="group" :aria-label="t.projects.filterLabel" data-testid="library-filter">
+            <button type="button" class="ui-control library-page__chip" :aria-pressed="!technique" data-testid="library-filter-all" @click="picked = undefined">
+              {{ t.projects.filterAll }}
+            </button>
+            <button
+              v-for="each in techniques"
+              :key="each"
+              type="button"
+              class="ui-control library-page__chip"
+              :aria-pressed="technique === each"
+              :data-testid="`library-filter-${each}`"
+              @click="picked = each"
+            >
+              {{ t.techniques[each] }}
+            </button>
+          </div>
+          <span v-if="!empty" class="library-page__sort">
+            <MenuButton variant="text" :label="`${t.projects.sortLabel}: ${sortLabels[sort]}`" align="end" data-testid="library-sort">
+              <template #label>{{ sortLabels[sort] }}</template>
+              <AppMenuItem v-for="each in PROJECT_SORTS" :key="each" :chosen="each === sort" :data-testid="`library-sort-${each}`" @select="emit('update:sort', each)">{{
+                sortLabels[each]
+              }}</AppMenuItem>
+            </MenuButton>
+          </span>
         </header>
         <div v-if="empty" class="library-page__cards" data-testid="project-list-empty">
           <button type="button" class="ui-control library-page__card" data-wrap-ok data-testid="library-card-new-project" @click="emit('newProject')">
@@ -166,6 +220,10 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
             v-else
             :entries="foundRows"
             :active-project-id="activeProjectId"
+            rows
+            :linked-files="linkedFiles"
+            :drawn-elsewhere-id="drawnElsewhereId"
+            @duplicate="emit('duplicate', $event)"
             @select="emit('select', $event)"
             @remove="emit('remove', $event)"
             @save-project-file="emit('saveProjectFile', $event)"
@@ -341,6 +399,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
 
 .library-page__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-8);
 }
@@ -356,8 +415,40 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   color: var(--muted);
 }
 
-.library-page__save-shelf {
+.library-page__save-shelf,
+.library-page__sort {
   margin-left: auto;
+}
+
+/* The Technique filter: chips that stand for one Technique at a time. */
+.library-page__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-left: var(--space-8);
+}
+
+.library-page__chip {
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-10);
+  font: var(--type-meta);
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.library-page__chip[aria-pressed='true'] {
+  color: var(--accent-strong);
+  background: var(--elevated);
+  border-color: var(--accent);
+}
+
+@media (hover: hover) {
+  .library-page__chip[aria-pressed='false']:hover {
+    background: var(--hover-fill);
+  }
 }
 
 /* The dashed first row: New Project, the Menu's own action. */

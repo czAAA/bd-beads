@@ -83,6 +83,28 @@ export interface ProjectsTranslations {
     sealedDates: string
     /** "saved Nov 12": a library row's last save, the date short in the app's language (ticket 0982). */
     savedOn: string
+    /** The open Project's kind label on the library page's rows (ticket 1315): "project · in editor", and one drawn in another tab. */
+    projectInEditorKind: string
+    projectInTabKind: string
+    /** The Projects header's Sort (its name and its four orders) and Technique filter ("All" and its group's name). */
+    sortLabel: string
+    sortEdited: string
+    sortCreated: string
+    sortName: string
+    sortSize: string
+    filterAll: string
+    filterLabel: string
+    /** A row's "edited {time} ago", {time} spelt by `spanWords` ("3 days"). */
+    editedAgo: string
+    /** A row's details Tooltip with {created}, {edited}, {pieces} and {frames}; then `byMaker` with {maker}, when one is set. */
+    rowDetails: string
+    byMaker: string
+    framesCount: PluralForms
+    /** The Linked-file badge's Tooltip, with {file} its name. */
+    linkedFile: string
+    /** Duplicate (control `duplicate-project`) and its toast, with {name} the copy's. */
+    duplicate: string
+    duplicated: string
   }
   /** The Starter gallery and its setup (tickets 0596, 0597; StarterGallery card). */
   starters: {

@@ -11,15 +11,23 @@ import { weaveBeadLine } from '../../i18n/weaveBeadLine'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import { fillBlanks } from '../../domain/fillBlanks'
+import { spanWords } from '../../i18n/spanWords'
+import ProjectRow from './ProjectRow.vue'
 import ProjectTag from './ProjectTag.vue'
 
 // The Projects' paper tags, one under another (ticket 0553, 1314; Shelf and ProjectsLibrary cards): the list the Menu's
 // library and the library page share. A sealed Project (0716) is never decoded: its bead count stands in for the size,
-// its Tooltip has both dates.
+// its Tooltip has both dates. On the library page (`rows`, ticket 1315) each is a full-width row with its facts and actions.
 const props = defineProps<{
   /** The rows to draw, in order: decoded and sealed Projects (`libraryRows`), filtered or not. */
   entries: readonly (Project | SealedProject)[]
   activeProjectId?: string
+  /** The library page's rows (ticket 1315) in place of the tags. */
+  rows?: boolean
+  /** The Linked file's name by Project id, for a row's badge. */
+  linkedFiles?: ReadonlyMap<string, string>
+  /** The open Project when another tab is drawing it: its row says so in place of "in editor". */
+  drawnElsewhereId?: string
 }>()
 
 const emit = defineEmits<{
@@ -27,6 +35,7 @@ const emit = defineEmits<{
   remove: [id: string]
   rename: [id: string, name: string]
   saveProjectFile: [id: string]
+  duplicate: [id: string]
 }>()
 
 const { t, locale } = useI18n()
@@ -85,13 +94,61 @@ function sealedDates(project: SealedProject): string {
   const date = (at: number) => dateFormat.value.format(new Date(at))
   return fillBlanks(t.value.projects.sealedDates, { created: date(project.createdAt), saved: date(project.savedAt ?? project.updatedAt) })
 }
+
+/** A row's "{width} × {height} beads", or a sealed Project's bead count. */
+function rowSizeLine(entry: Project | SealedProject): string {
+  if (isSealedRow(entry)) return plural(locale.value, entry.beads, t.value.projects.beads)
+  const size = shownFrameSize(entry, firstFrameId(entry))
+  return size ? fillBlanks(t.value.projects.rowSize, size) : ''
+}
+
+const editedLine = (entry: Project | SealedProject) =>
+  fillBlanks(t.value.projects.editedAgo, {
+    time: spanWords(Math.max(0, Date.now() - lastSaved(entry)), locale.value),
+  })
+
+/** A row's details Tooltip: "Created … · Last edited … · 3 pieces · 1 frame · by Mira"; a sealed Project's dates only. */
+function rowDetails(entry: Project | SealedProject): string {
+  const date = (at: number) => dateFormat.value.format(new Date(at))
+  const by = entry.makerName ? fillBlanks(t.value.projects.byMaker, { maker: entry.makerName }) : ''
+  if (isSealedRow(entry)) return [sealedDates(entry), by].filter(Boolean).join(' · ')
+  const frames = plural(locale.value, entry.layers.length - 1, t.value.projects.framesCount)
+  const details = fillBlanks(t.value.projects.rowDetails, {
+    created: date(entry.createdAt),
+    edited: date(lastSaved(entry)),
+    pieces: pieceFacts.value.get(entry.id) ?? '',
+    frames,
+  })
+  return [details, by].filter(Boolean).join(' · ')
+}
+
+const stateOf = (entry: Project | SealedProject) =>
+  entry.id !== props.activeProjectId ? undefined : entry.id === props.drawnElsewhereId ? 'another-tab' : 'editor'
 </script>
 
 <template>
   <ul class="project-tag-list">
     <li v-for="entry in entries" :key="entry.id" data-testid="project-item">
+      <ProjectRow
+        v-if="rows"
+        :id="entry.id"
+        :name="isSealedRow(entry) ? entry.name : projectNameOf(entry)"
+        :project="isSealedRow(entry) ? undefined : entry"
+        :weave-line="isSealedRow(entry) ? undefined : weaveLine(entry)"
+        :size-line="rowSizeLine(entry)"
+        :edited-line="editedLine(entry)"
+        :tip="rowDetails(entry)"
+        :linked-file="linkedFiles?.get(entry.id)"
+        :state="stateOf(entry)"
+        :remove-label="`${t.projects.removeButton}: ${isSealedRow(entry) ? entry.name : summarizeProject(entry)}`"
+        @select="emit('select', entry.id)"
+        @remove="emit('remove', entry.id)"
+        @save-file="emit('saveProjectFile', entry.id)"
+        @duplicate="emit('duplicate', entry.id)"
+        @rename="emit('rename', entry.id, $event)"
+      />
       <ProjectTag
-        v-if="isSealedRow(entry)"
+        v-else-if="isSealedRow(entry)"
         :id="entry.id"
         :name="entry.name"
         :line="sealedLine(entry)"

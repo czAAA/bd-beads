@@ -75,6 +75,10 @@ const {
   shelf,
   onSelectProjectFromLibrary,
   onRequestRemove,
+  onDuplicateProject,
+  projectSort,
+  onSetProjectSort,
+  libraryLinkedFiles,
   onRenameLibraryProject,
   onSaveLibraryProjectFile,
   onNewProjectFromLibrary,
@@ -851,11 +855,16 @@ const drawingStyle = computed(() => {
           :active-project-id="activeProject?.id"
           :shelf="shelf"
           :view="libraryView"
+          :linked-files="libraryLinkedFiles"
+          :sort="projectSort"
+          :drawn-elsewhere-id="openElsewhere ? activeProject?.id : undefined"
           class="app-shell__page app-shell__page--to-bottom"
           @update:view="onSetLibraryView"
+          @update:sort="onSetProjectSort"
           @close="onCloseLibrary"
           @select="onSelectProjectFromLibrary"
           @remove="onRequestRemove"
+          @duplicate="onDuplicateProject"
           @rename="onRenameLibraryProject"
           @save-project-file="onSaveLibraryProjectFile"
           @new-project="onNewProjectFromLibrary"
