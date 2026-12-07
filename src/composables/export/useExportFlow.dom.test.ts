@@ -167,6 +167,22 @@ describe('useExportFlow', () => {
       expect(downloadFile).toHaveBeenCalledWith(libraryFileName(), expect.any(Uint8Array), 'application/json')
     })
 
+    it('hands over just the chosen Projects as one library file, with no Shelf, and it reads back (ticket 1320)', async () => {
+      const other = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Owl', size: { width: 3, height: 3, unit: 'beads' } })
+      const third = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Fern', size: { width: 3, height: 3, unit: 'beads' } })
+      const kept = { ...projectSummaryOf(encodeProject(third))!, stored: JSON.stringify(encodeProject(third)) }
+      const shelf = [{ id: 'm', name: 'Rose', technique: 'loom' as const, gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#e63746' }], codes: {}, addedAt: 1 }]
+      const flow = useExportFlow({ currentProject: () => project, projects: () => [project, other], sealed: () => [kept], shelf: () => shelf, messages: () => en, locale: () => 'en', replaceProject: () => {}, downloadFile })
+
+      await flow.onExportProjectsFile([other.id, third.id])
+
+      const [name, bytes] = vi.mocked(downloadFile).mock.calls.at(-1)!
+      expect(name).toBe(libraryFileName())
+      const read = await readProjectsFile(new Blob([bytes as Uint8Array<ArrayBuffer>]))
+      expect(read.projects.map((each) => each.id).sort()).toEqual([other.id, third.id].sort())
+      expect(read.shelf ?? []).toEqual([])
+    })
+
     it('hands over the open Project as a Project file', async () => {
       await setup().onSave()
       expect(downloadFile).toHaveBeenCalledWith(projectFileName(project), expect.any(Uint8Array), 'application/json')

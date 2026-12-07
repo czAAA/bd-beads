@@ -153,6 +153,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     replaceProject,
     replaceImported,
     removeProject,
+    removeProjects,
     removed: removedProject,
     restoreRemoved,
     forgetRemoved,
@@ -279,7 +280,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   const libraryIds = () => [
     ...projects.value.map((project) => project.id),
     ...sealed.value.map((project) => project.id),
-    ...(removedProject.value ? [removedProject.value.project.id] : []),
+    ...removedProject.value.map((each) => each.project.id),
     ...recentlyDeleted.projectIds(),
   ]
 
@@ -1111,13 +1112,15 @@ function wireAppShell(services: Services, options: ShellOptions) {
     removeProject,
     restoreRemoved,
     forgetRemoved,
-    removedProject: () => removedProject.value?.project,
-    keepDeleted: (project) => void recentlyDeleted.keepProjects([project]),
-    undoDeleted: (id) => void recentlyDeleted.drop(id),
+    removeProjects,
+    removedProjects: () => removedProject.value.map((each) => each.project),
+    keepDeleted: (projects) => void recentlyDeleted.keepProjects(projects),
+    undoDeleted: (ids) => void recentlyDeleted.dropMany(ids),
     openProjectId: () => activeProjectId.value,
     showToast,
     toastShowing: (id) => toasts.value.some((toast) => toast.id === id),
     messages,
+    locale: currentLocale,
   })
   const onDeleteOpen = () => {
     const project = currentProject()
@@ -1439,6 +1442,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onSetProjectSort: (sort: ProjectSort) => (services.devicePreferences.get('projectSort').value = sort),
       onRenameLibraryProject: (id: string, name: string) => manageProject.onRenameProject(name, id),
       onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
+      /** The library page's Select mode (ticket 1320): the chosen Projects in one library file, or all to Recently deleted. */
+      onSaveProjectsFile: (ids: readonly string[]) => void exportFlow.onExportProjectsFile(ids),
+      onDeleteProjects: deleteProject.onDeleteMany,
       onNewProjectFromLibrary,
       onConvertImageFromLibrary: () => void afterLeaving(convertImage.open)(),
       onExportLibraryFile: exportFlow.onExportLibraryFile,

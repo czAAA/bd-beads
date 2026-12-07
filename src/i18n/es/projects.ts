@@ -103,6 +103,12 @@ export const projects: ProjectsTranslations = {
     linkedFile: 'Archivo vinculado: {file}',
     duplicate: 'Duplicar',
     duplicated: 'Copia creada: «{name}»',
+    select: 'Seleccionar',
+    selectDone: 'Listo',
+    selectedCount: 'Seleccionados: {count} · {size}',
+    saveAsFile: 'Guardar en archivo',
+    selectDelete: 'Eliminar',
+    movedManyToRecentlyDeleted: { one: '{count} proyecto se movió a Eliminados recientemente.', many: '{count} proyectos se movieron a Eliminados recientemente.', other: '{count} proyectos se movieron a Eliminados recientemente.' },
   },
   starters: {
     title: 'Punto de partida',

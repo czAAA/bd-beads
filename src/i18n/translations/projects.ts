@@ -130,6 +130,14 @@ export interface ProjectsTranslations {
     /** Duplicate (control `duplicate-project`) and its toast, with {name} the copy's. */
     duplicate: string
     duplicated: string
+    /** Select mode on the library page (ticket 1320): the header's Select and the bar's Done, "{count} selected · {size}", Save as file and Delete. */
+    select: string
+    selectDone: string
+    selectedCount: string
+    saveAsFile: string
+    selectDelete: string
+    /** The one toast of a delete of several Projects, "3 Projects moved to Recently deleted." */
+    movedManyToRecentlyDeleted: PluralForms
   }
   /** The Starter gallery and its setup (tickets 0596, 0597; StarterGallery card). */
   starters: {

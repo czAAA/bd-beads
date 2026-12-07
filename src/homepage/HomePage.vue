@@ -111,7 +111,7 @@ const emit = defineEmits<{
 }>()
 
 /** What the Homepage's Saved Projects needs of the library (ticket 0716). */
-type HomepageLibrary = Pick<ProjectLibrary, 'projects' | 'sealed' | 'removed' | 'removeProject' | 'restoreRemoved' | 'forgetRemoved' | 'addProjects' | 'entryOf' | 'replaceProject' | 'replaceImported'>
+type HomepageLibrary = Pick<ProjectLibrary, 'projects' | 'sealed' | 'removed' | 'removeProject' | 'removeProjects' | 'restoreRemoved' | 'forgetRemoved' | 'addProjects' | 'entryOf' | 'replaceProject' | 'replaceImported'>
 
 const { t, locale, setLocale } = provideI18n()
 watchEffect(() => {
@@ -373,12 +373,14 @@ const deleteProject = useDeleteProjectFlow({
   removeProject: (id) => library.value?.removeProject(id),
   restoreRemoved: () => library.value?.restoreRemoved(),
   forgetRemoved: () => library.value?.forgetRemoved(),
-  removedProject: () => library.value?.removed.value?.project,
-  keepDeleted: (project) => void recentlyDeleted.keepProjects([project]),
-  undoDeleted: (id) => void recentlyDeleted.drop(id),
+  removeProjects: (ids) => library.value?.removeProjects(ids),
+  removedProjects: () => library.value?.removed.value.map((each) => each.project) ?? [],
+  keepDeleted: (projects) => void recentlyDeleted.keepProjects(projects),
+  undoDeleted: (ids) => void recentlyDeleted.dropMany(ids),
   showToast,
   toastShowing: (id) => toasts.value.some((toast) => toast.id === id),
   messages: () => t.value,
+  locale: () => locale.value,
 })
 
 /** The Shelf in the Menu's Projects library (spec 1284): everything but Paste, which opens the editor. */

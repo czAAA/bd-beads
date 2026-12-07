@@ -227,11 +227,11 @@ describe('useProjectLibrary', () => {
     const removed = library.activeProject.value!
 
     library.removeProject(second.id)
-    expect(library.removed.value).toEqual({ project: removed, wasOpen: true })
+    expect(library.removed.value).toEqual([{ project: removed, wasOpen: true }])
     expect(loadProjects().map((project) => project.id)).toEqual([first.id])
 
     library.restoreRemoved()
-    expect(library.removed.value).toBeUndefined()
+    expect(library.removed.value).toEqual([])
     expect(library.projects.value.map((project) => project.id)).toEqual([second.id, first.id])
     expect(library.activeProject.value).toBe(removed)
     expect(loadProjects().map((project) => project.id)).toEqual([second.id, first.id])
@@ -249,6 +249,23 @@ describe('useProjectLibrary', () => {
 
     expect(library.activeProjectId.value).toBe(second.id)
     expect(library.projects.value).toHaveLength(2)
+  })
+
+  it('removes several Projects at once and one Undo brings them all back, the open one open again (ticket 1320)', () => {
+    const library = useProjectLibrary()
+    const [first, second, third] = [makeProject({ updatedAt: 1000 }), makeProject({ updatedAt: 2000 }), makeProject({ updatedAt: 3000 })]
+    for (const project of [first, second, third]) library.addProject(project)
+    expect(library.activeProjectId.value).toBe(third.id)
+
+    library.removeProjects([third.id, first.id])
+    expect(library.projects.value.map((project) => project.id)).toEqual([second.id])
+    expect(library.activeProjectId.value).toBe(second.id)
+    expect(library.removed.value.map((each) => each.project.id).sort()).toEqual([first.id, third.id].sort())
+
+    library.restoreRemoved()
+    expect(library.projects.value).toHaveLength(3)
+    expect(library.activeProjectId.value).toBe(third.id)
+    expect(library.removed.value).toEqual([])
   })
 
   it('restores nothing once the hold is let go, or once every Project is removed', () => {

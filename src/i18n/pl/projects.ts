@@ -103,6 +103,12 @@ export const projects: ProjectsTranslations = {
     linkedFile: 'Powiązany plik: {file}',
     duplicate: 'Duplikuj',
     duplicated: 'Utworzono kopię „{name}”',
+    select: 'Zaznacz',
+    selectDone: 'Gotowe',
+    selectedCount: 'Zaznaczono: {count} · {size}',
+    saveAsFile: 'Zapisz do pliku',
+    selectDelete: 'Usuń',
+    movedManyToRecentlyDeleted: { one: '{count} projekt przeniesiono do ostatnio usuniętych.', few: '{count} projekty przeniesiono do ostatnio usuniętych.', many: '{count} projektów przeniesiono do ostatnio usuniętych.', other: '{count} projektu przeniesiono do ostatnio usuniętych.' },
   },
   starters: {
     title: 'Starter',

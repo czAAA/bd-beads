@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "kind": "new",
+  "line": {
+    "en": "Select several Projects in the library to save them as one file or delete them together",
+    "ru": "В библиотеке можно выбрать несколько проектов, чтобы сохранить их в один файл или удалить вместе",
+    "uk": "У бібліотеці можна вибрати кілька проєктів, щоб зберегти їх в один файл або видалити разом",
+    "be": "У бібліятэцы можна выбраць некалькі праектаў, каб захаваць іх у адзін файл або выдаліць разам",
+    "zh": "可在项目库中选择多个项目，一起保存为一个文件或一起删除",
+    "es": "Selecciona varios proyectos de la biblioteca para guardarlos en un solo archivo o eliminarlos juntos",
+    "pl": "W bibliotece można zaznaczyć kilka projektów, żeby zapisać je w jednym pliku lub usunąć razem"
+  }
+}

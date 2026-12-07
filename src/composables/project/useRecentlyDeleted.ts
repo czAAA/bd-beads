@@ -62,6 +62,9 @@ export function useRecentlyDeleted(deps: RecentlyDeletedDeps) {
   /** Lets go of one: Delete now, or a delete's Undo that brought it back by itself. */
   const drop = (id: string) => change((items) => withoutIds(items, new Set([id])))
 
+  /** Lets go of several at once: a delete of many, brought back by its one Undo (ticket 1320). */
+  const dropMany = (ids: readonly string[]) => change((items) => withoutIds(items, new Set(ids)))
+
   /** Deletes everything for good. */
   const empty = () => change(() => [])
 
@@ -93,6 +96,7 @@ export function useRecentlyDeleted(deps: RecentlyDeletedDeps) {
     keepProjects,
     keepMotif,
     drop,
+    dropMany,
     empty,
     restore,
   }

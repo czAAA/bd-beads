@@ -223,13 +223,24 @@ export function useExportFlow(deps: ExportFlowDeps) {
     })
   }
 
-  /** Export library: every saved Project in one file, a sealed one from its stored form (ticket 0716). Never linked:
-   * it is handed over, and counts every Project from 0 again (ADR 0090). */
+  /** One library file of the given Projects (every one when `only` is left out), a sealed one from its stored form (ticket 0716). */
+  function handOverLibrary(only?: ReadonlySet<string>, withShelf = true) {
+    const keep = <T extends { id: string }>(all: readonly T[]) => (only ? all.filter((each) => only.has(each.id)) : [...all])
+    const projects = keep(deps.projects())
+    const kept = keep(deps.sealed?.() ?? [])
+    const ids = [...projects.map((project) => project.id), ...kept.map((project) => project.id)]
+    return handOverFile(libraryFileName(), async () => packLibraryFile(projects, kept.map((project) => project.stored), await picturesOf(ids), withShelf ? deps.shelf?.() : undefined), ids)
+  }
+
+  /** Export library: every saved Project in one file. Never linked: it is handed over, and counts every Project from 0
+   * again (ADR 0090). */
   function onExportLibraryFile() {
-    const projects = deps.projects()
-    const stored = (deps.sealed?.() ?? []).map((project) => project.stored)
-    const ids = [...projects.map((project) => project.id), ...(deps.sealed?.() ?? []).map((project) => project.id)]
-    return handOverFile(libraryFileName(), async () => packLibraryFile(projects, stored, await picturesOf(ids), deps.shelf?.()), ids)
+    return handOverLibrary()
+  }
+
+  /** The library page's Select mode, Save as file (ticket 1320): the chosen Projects in one library file, with no Shelf. */
+  function onExportProjectsFile(ids: readonly string[]) {
+    return handOverLibrary(new Set(ids), false)
   }
 
   /** The library's save-file button (ticket 1309): the Project's file handed over as it is, never written into its Linked file. */
@@ -289,5 +300,5 @@ export function useExportFlow(deps: ExportFlowDeps) {
     )
   }
 
-  return { makerName, onSaveMakerName, onSetLetters, exporting, onSave, onSaveAs, onSaveFileOf, onDownloadFileOf, canSaveAs, linkedFileName, onExportLibraryFile, onSaveMotifFile, onExportSealed, onExportPng, onExportPdf }
+  return { makerName, onSaveMakerName, onSetLetters, exporting, onSave, onSaveAs, onSaveFileOf, onDownloadFileOf, canSaveAs, linkedFileName, onExportLibraryFile, onExportProjectsFile, onSaveMotifFile, onExportSealed, onExportPng, onExportPdf }
 }
