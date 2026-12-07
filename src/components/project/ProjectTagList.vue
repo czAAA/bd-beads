@@ -2,7 +2,7 @@
 import { computed, toRaw } from 'vue'
 import { useIdlePieces } from '../../composables/canvas/idlePieces'
 import type { Project } from '../../domain/project'
-import { isSealedRow, lastSaved, shownFrameSize, summarizeProject } from '../../domain/projectLibrary'
+import { hasHugeLayer, isSealedRow, lastSaved, shownFrameSize, summarizeProject } from '../../domain/projectLibrary'
 import { piecesOf } from '../../domain/pieces'
 import { beadsOver, SIZE_GATE_BEADS, tooManyToWalk } from '../../domain/openingLimits'
 import type { SealedProject } from '../../domain/sealedProject'
@@ -139,6 +139,7 @@ const stateOf = (entry: Project | SealedProject) =>
         :edited-line="editedLine(entry)"
         :tip="rowDetails(entry)"
         :linked-file="linkedFiles?.get(entry.id)"
+        :huge="hasHugeLayer(entry)"
         :state="stateOf(entry)"
         :remove-label="`${t.projects.removeButton}: ${isSealedRow(entry) ? entry.name : summarizeProject(entry)}`"
         @select="emit('select', entry.id)"

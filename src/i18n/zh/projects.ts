@@ -45,6 +45,8 @@ export const projects: ProjectsTranslations = {
     newProjectFromSelectionBody: '用这些珠子新建一个项目，最多 2,000,000 颗。当前项目保留它们。',
     newProjectFromSelectionTooBig: '一个项目最多容纳 2,000,000 颗珠子。请少选一些。',
     newProjectFromSelectionNoBeads: '请选择已绘制的珠子，用它们新建项目。',
+    hugeLayer: '某一图层超过 250,000 颗珠子',
+    hugeLayerBody: '某一图层超过 250,000 颗珠子，因此填充和部件计数在那里无法使用。选中一部分，用“用选区新建项目”把它移出去。',
     newProjectFromSelectionDone: { other: '“{name}”是新项目，含 {count} 颗珠子。' },
     motifAdded: '“{name}”已放上收藏架。',
     motifArmedHint: '点按画布放置“{name}”。选择任一工具即可结束。',

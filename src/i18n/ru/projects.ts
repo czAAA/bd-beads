@@ -45,6 +45,8 @@ export const projects: ProjectsTranslations = {
     newProjectFromSelectionBody: 'Делает из этих бисеринок новый проект, до 2 000 000. В этом проекте они остаются.',
     newProjectFromSelectionTooBig: 'В проекте не больше 2 000 000 бисеринок. Выделите меньше.',
     newProjectFromSelectionNoBeads: 'Выделите нарисованный бисер, чтобы сделать из него проект.',
+    hugeLayer: 'Больше 250 000 бисеринок в слое',
+    hugeLayerBody: 'В слое больше 250 000 бисеринок, поэтому заливка и подсчёт частей там не работают. Выделите часть и вынесите её кнопкой «Новый проект из выделения».',
     newProjectFromSelectionDone: { other: '«{name}» стал новым проектом, бисеринок: {count}.' },
     motifAdded: '«{name}» теперь на полке.',
     motifArmedHint: 'Нажмите на холст, чтобы поставить «{name}». Выберите инструмент, чтобы закончить.',

@@ -45,6 +45,8 @@ export const projects: ProjectsTranslations = {
     newProjectFromSelectionBody: 'Робіць з гэтых бісерын новы праект, да 2 000 000. У гэтым праекце яны застаюцца.',
     newProjectFromSelectionTooBig: 'У праекце не больш за 2 000 000 бісерын. Вылучыце менш.',
     newProjectFromSelectionNoBeads: 'Вылучыце намаляваныя бісерыны, каб зрабіць з іх праект.',
+    hugeLayer: 'Больш за 250 000 бісерын у слоі',
+    hugeLayerBody: 'У слоі больш за 250 000 бісерын, таму заліўка і падлік частак там не працуюць. Вылучыце частку і вынесіце яе кнопкай «Новы праект з вылучэння».',
     newProjectFromSelectionDone: { other: '«{name}» стаў новым праектам, бісерын: {count}.' },
     motifAdded: '«{name}» цяпер на паліцы.',
     motifArmedHint: 'Націсніце на палатно, каб паставіць «{name}». Выберыце інструмент, каб скончыць.',

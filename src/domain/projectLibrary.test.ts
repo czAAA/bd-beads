@@ -2,12 +2,13 @@
 import { frameIdIn } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { createProject } from './createProject'
-import { libraryRows, takeInOutside, mostRecentlyUpdated, summarizeProject } from './projectLibrary'
+import { hasHugeLayer, libraryRows, takeInOutside, mostRecentlyUpdated, summarizeProject } from './projectLibrary'
 import type { SealedProject } from './sealedProject'
 import type { Project } from './project'
 import { BEAD_CATALOG } from './beads'
 import { turnedClockwise } from '../testUtils/rotated'
 import { withFrameSheet } from './frameSheet'
+import { withLayers } from '../testUtils/layerFields'
 
 const cubeBead = BEAD_CATALOG.find((bead) => bead.id === 'toho/cube/1.5mm')!
 
@@ -133,5 +134,22 @@ describe('libraryRows (ticket 1314)', () => {
     const decoded = [stamp('new', 30), stamp('old', 10)] as unknown as Project[]
     const sealed = [stamp('mid', 20), stamp('oldest', 5)] as unknown as SealedProject[]
     expect(libraryRows(decoded, sealed).map((row) => row.id)).toEqual(['new', 'mid', 'old', 'oldest'])
+  })
+})
+
+describe('hasHugeLayer (ticket 1317)', () => {
+  const block = (rows: number, columns: number) =>
+    Object.fromEntries(Array.from({ length: rows }, (_row, row) => [row, Object.fromEntries(Array.from({ length: columns }, (_cell, column) => [column, '#000']))]))
+  const made = (beads: ReturnType<typeof block>) => withLayers(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Big' }), { beads })
+
+  it('is true for a layer past 250,000 beads and false at the cap', () => {
+    expect(hasHugeLayer(made(block(250, 1000)))).toBe(false)
+    expect(hasHugeLayer(made({ ...block(250, 1000), 250: { 0: '#000' } }))).toBe(true)
+  })
+
+  it('reads a sealed Project from its stored counts, layer by layer', () => {
+    const sealed = (layerBeads: number[]) => ({ id: 's', name: 'S', createdAt: 1, updatedAt: 1, layerBeads, beads: layerBeads.reduce((a, b) => a + b, 0), stored: '{}' }) as SealedProject
+    expect(hasHugeLayer(sealed([250_000, 250_000]))).toBe(false)
+    expect(hasHugeLayer(sealed([10, 250_001]))).toBe(true)
   })
 })

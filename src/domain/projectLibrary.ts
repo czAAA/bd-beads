@@ -3,6 +3,8 @@ import type { Project } from './project'
 import { shownDimensions } from './projectExtent'
 import { laidTurnOf } from './framePlacement'
 import { projectNameOf, firstFrameId, frameById } from './layerRecord'
+import { FILL_CAP } from './fill'
+import { beadsOver } from './openingLimits'
 import type { SealedProject } from './sealedProject'
 
 // The Project library's lists (ticket 145): a Project's line in them and their order.
@@ -61,6 +63,13 @@ export function libraryRows(projects: readonly Project[], sealed: readonly Seale
 
 /** Whether a row of `libraryRows` is a sealed Project, never decoded. */
 export const isSealedRow = (entry: Project | SealedProject): entry is SealedProject => 'stored' in entry
+
+/** Whether a Project has a layer over the Fill cap (ticket 1317): Fill and the Piece count don't work there. A sealed
+ * Project is read from the per-layer counts it stored, never decoded; a decoded one stops counting a layer past the cap. */
+export function hasHugeLayer(entry: Project | SealedProject): boolean {
+  if (isSealedRow(entry)) return entry.layerBeads.some((beads) => beads > FILL_CAP)
+  return entry.layers.some((layer) => beadsOver(layer.beads, FILL_CAP))
+}
 
 /** The Project edited last, or none in an empty list: the one the library opens at start, after a removal or from an import. */
 export function mostRecentlyUpdated(projects: Project[]): Project | undefined {
