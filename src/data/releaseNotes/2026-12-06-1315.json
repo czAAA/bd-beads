@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "kind": "changed",
+  "line": {
+    "en": "Projects in the library show their size, last edit and Linked file, can be duplicated, sorted and filtered by Technique",
+    "ru": "Проекты в библиотеке показывают размер, последнее изменение и связанный файл, их можно дублировать, сортировать и фильтровать по технике",
+    "uk": "Проєкти в бібліотеці показують розмір, останню зміну й пов’язаний файл, їх можна дублювати, сортувати та фільтрувати за технікою",
+    "be": "Праекты ў бібліятэцы паказваюць памер, апошнюю змену і звязаны файл, іх можна дубляваць, сартаваць і фільтраваць па тэхніцы",
+    "zh": "项目库中的项目会显示大小、最近编辑和关联文件，还可以复制、排序，并按编织技法筛选",
+    "es": "Los proyectos de la biblioteca muestran su tamaño, la última edición y el archivo vinculado, y se pueden duplicar, ordenar y filtrar por técnica",
+    "pl": "Projekty w bibliotece pokazują rozmiar, ostatnią edycję i powiązany plik; można je duplikować, sortować i filtrować według techniki"
+  }
+}

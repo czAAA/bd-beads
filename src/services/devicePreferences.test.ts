@@ -20,6 +20,7 @@ const blocked: PreferenceStorage = {
 
 /** Each preference: its long-standing key, a saved value that must still read, one that is not valid, and what it is by default. */
 const CASES = [
+  { name: 'projectSort', key: 'openbeads:project-sort', saved: 'size', read: 'size', other: 'name', stored: 'name', invalid: 'biggest', fallback: 'edited' },
   { name: 'rulers', key: 'openbeads:rulers', saved: 'on', read: true, other: true, stored: 'on', invalid: 'yes', fallback: false },
   { name: 'canvasBackground', key: 'openbeads:canvas-background-3', saved: '3', read: 3, other: 2, stored: '2', invalid: '4', fallback: 1 },
   { name: 'canvasBackground', key: 'openbeads:canvas-background-3', saved: 'custom', read: 'custom', other: 'custom', stored: 'custom', invalid: 'mine', fallback: 1 },

@@ -238,3 +238,7 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 | “{name}” is a new Project with {count} beads. · Open | «{name}» стал новым проектом, бисеринок: {count}. · Открыть |
 | A Project holds up to 2,000,000 beads. Select fewer. | В проекте не больше 2 000 000 бисеринок. Выделите меньше. |
 | Select drawn beads to make a Project of them. | Выделите нарисованный бисер, чтобы сделать из него проект. |
+
+### Project rows (ticket 1315)
+
+In the app: "project · in editor", "project · in another tab", Sort ("Sort" as its name, the four orders), "All" and "Technique" (the filter's group name), "edited {time} ago" ({time} the largest whole unit, a minute at least: "3 days"), the details Tooltip ("Created {created} · Last edited {edited} · {pieces} · {frames}", then " · by {maker}" when a maker is set; a sealed Project shows its two dates), "{count} frame(s)", "Linked file: {file}", "Duplicate" and its toast "Duplicated as “{name}”" with Open. Written in all seven languages in `src/i18n/<locale>/projects.ts`; the toast and "Sort" are new words, not from ticket 1312's table.
