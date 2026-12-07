@@ -41,7 +41,7 @@ import { provideTitleBlockFold } from '../canvas/useTitleBlockFold'
 import { provideIdlePieces } from '../canvas/idlePieces'
 import { useBackgroundFlow } from '../project/useBackgroundFlow'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import { canvasOf, frameOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn, withRowMarks, withStartBackground } from '../../domain/layerRecord'
+import { canvasOf, frameOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn, withRowMarks, withStartBackground, type Layered } from '../../domain/layerRecord'
 import { canvasWeave } from '../../domain/layerWeave'
 import { useExportFlow } from '../export/useExportFlow'
 import { useImportClashFlow } from '../import/useImportClashFlow'
@@ -93,6 +93,7 @@ import { useToolPill } from '../tools/useToolPill'
 import { useMirrorFlow } from '../tools/useMirrorFlow'
 import { useUndoHistory } from '../project/useUndoHistory'
 import { useBeadsSinceFile } from '../project/useBeadsSinceFile'
+import { useActivityLog } from '../project/useActivityLog'
 import { useSaveReminder } from '../project/useSaveReminder'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
@@ -286,6 +287,12 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** Beads since last file (ticket 0796): Edit, Undo and Redo count, any Project file save puts it back to 0. */
   const sinceFile = useBeadsSinceFile({ currentProject, libraryIds, libraryIdsReady: recentlyDeleted.loaded, store: services.sinceFiles })
+  const activity = useActivityLog({ currentProject, store: services.activityLog })
+  /** An Edit, Undo or Redo is counted for the Save reminder and on the Activity map (ticket 1321). */
+  const countChange = (before: Layered, after: Layered, sign: 1 | -1) => {
+    sinceFile.count(before, after, sign)
+    activity.count(before, after, sign)
+  }
 
   /** Undo/redo history and the commit/step logic around it (ticket 189). Its deps reach for Selection
    * state declared below, through lazy arrows only called at runtime. */
@@ -304,7 +311,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       editing.restore(snapshot)
     },
     settle: () => editing.settle(),
-    countChange: sinceFile.count,
+    countChange,
   })
 
   /** Every undoable change to the open Project (ADR 0036), and the session resets it runs. Its deps reach for Selection
@@ -317,7 +324,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       clearSelectionAndHover()
     },
     flushPendingSave,
-    countChange: sinceFile.count,
+    countChange,
     onRowsHeld: () => rowOps.tellMarkedDone(),
     // Open in another tab (ticket 0937): nothing changes here, so no Undo step and no bead counted since the last file.
     readOnly: () => openElsewhere.value,
@@ -955,6 +962,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   const importFile = useImportFileFlow({
     importProjects: onImportProjects,
     importShelf: shelfFlow.importShelf,
+    importActivity: activity.imported,
     importMotifFile: shelfFlow.importMotifFile,
     openProject: (id) => {
       activeProjectId.value = id
@@ -1059,6 +1067,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     showToast,
     picturesOf: referenceImage.picturesOf,
     shelf: () => shelfFlow.shelf.value,
+    activity: () => activity.log.value,
     fileWriter: services.fileWriter,
     linkedFiles: services.linkedFiles,
     libraryIds,
@@ -1436,6 +1445,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
       libraryLinkedFiles,
       /** The sizes and storage state of the library page (ticket 1319), and the nudge's Save to file & delete. */
       librarySize,
+      /** The Activity map of the library page (ticket 1321): the log and whether the map is open. */
+      activityLog: activity.log,
+      activityOpen: services.devicePreferences.get('activityOpen'),
       onSaveAndDelete: (id: string) => void exportFlow.onDownloadFileOf(id).then((saved) => saved && deleteProject.onDelete(id)),
       /** The Projects list's order on the library page (ticket 1315), kept on the device. */
       projectSort: services.devicePreferences.get('projectSort'),

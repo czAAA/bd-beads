@@ -132,6 +132,7 @@
   --activity-bead-1: color-mix(in srgb, var(--accent-2) 35%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's quietest day. */
   --activity-bead-2: color-mix(in srgb, var(--accent-2) 60%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's second step. */
   --activity-bead-3: color-mix(in srgb, var(--accent-2) 82%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's third step. */
+  --activity-bead-radius: 38%; /* ProjectsLibrary card: a day's bead body, as the `bead` icon draws it. */
   --activity-bead-4: var(--accent-2); /* ProjectsLibrary card: the Activity map's busiest days. */
   --panel-edge-fade: 1.5rem; /* MenuPanel card: the fade on each edge of a panel's body where more of it scrolls, 24px. */
   --panel-thumb-width: 3px; /* MenuPanel card: the scroll thumb in the panel's right padding, in line-strong. */

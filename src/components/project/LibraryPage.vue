@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { projectsOnDay, type ActivityLog } from '../../domain/activityLog'
 import { formatByteSize } from '../../domain/byteSize'
 import { offeredProjects } from '../../domain/storageNudge'
 import { spanWords } from '../../i18n/spanWords'
@@ -25,13 +26,14 @@ import AppMenuItem from '../ui/AppMenuItem.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import TextField from '../ui/form/TextField.vue'
+import ActivityMap from './ActivityMap.vue'
 import DeletedRow from './DeletedRow.vue'
 import ProjectTagList from './ProjectTagList.vue'
 import ShelfList from './ShelfList.vue'
 
 // The Projects library as an App page (ticket 1314, ADRs 0085, 0086; ProjectsLibrary card): a rail with the lists and the
 // library-wide actions, and a main column with the search field and the current list. Its header holds the Technique
-// filter and Sort (ticket 1315); Select, the Activity map and the size column come with the tickets that follow.
+// filter and Sort (ticket 1315), Select (1320); above it the Activity map (1321).
 const props = defineProps<{
   projects: Project[]
   /** The Projects kept in their stored form (ticket 0716), listed among the rest by last save. */
@@ -56,11 +58,15 @@ const props = defineProps<{
   persisted?: boolean
   /** The browser is short of room, or a save failed: the nudge shows. */
   pressed?: boolean
+  /** The Activity log (ticket 1321) and whether its map is open; the map is folded until opened. */
+  activity?: ActivityLog
+  activityOpen?: boolean
 }>()
 
 const emit = defineEmits<{
   'update:view': [view: LibraryView]
   'update:sort': [sort: ProjectSort]
+  'update:activityOpen': [open: boolean]
   /** Escape: back to the editor on the open Project. */
   close: []
   select: [id: string]
@@ -116,10 +122,16 @@ const sortLabels = computed<Record<ProjectSort, string>>(() => ({
   name: t.value.projects.sortName,
   size: t.value.projects.sortSize,
 }))
+/** The Activity map's picked day (ticket 1321): the list shows only the Projects changed that day. */
+const pickedDay = ref<string>()
+const dayCounts = computed(() => (pickedDay.value ? new Map(projectsOnDay(props.activity ?? {}, pickedDay.value)) : undefined))
+const projectNames = computed(() => new Map(rows.value.map((entry) => [entry.id, nameOf(entry)])))
+const dayLabel = computed(() => (pickedDay.value ? new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${pickedDay.value}T12:00:00`)) : ''))
 const foundRows = computed(() =>
   sortedRows(
     rows.value.filter(
       (entry) =>
+        (!dayCounts.value || dayCounts.value.has(entry.id)) &&
         (!technique.value || techniqueOfRow(entry) === technique.value) && (!searching.value || named(nameOf(entry))),
     ),
     props.sort,
@@ -267,9 +279,28 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
       <TextField v-model="query" class="library-page__search" type="search" :placeholder="t.projects.shelfSearch" :aria-label="t.projects.shelfSearch" data-testid="library-search" />
 
       <section v-if="view === 'projects'" class="library-page__list-area" data-testid="project-list">
+        <ActivityMap
+          v-if="!empty"
+          :log="activity ?? {}"
+          :names="projectNames"
+          :open="activityOpen ?? false"
+          v-model:day="pickedDay"
+          @update:open="emit('update:activityOpen', $event)"
+        />
         <header class="library-page__header">
           <h3 class="library-page__heading">{{ t.projects.projectsSection }}</h3>
           <span class="library-page__header-count">{{ count }}</span>
+          <button
+            v-if="pickedDay"
+            type="button"
+            class="ui-control library-page__chip library-page__chip--day"
+            aria-pressed="true"
+            :aria-label="fillBlanks(t.projects.activityClearDay, { day: dayLabel })"
+            data-testid="activity-day-chip"
+            @click="pickedDay = undefined"
+          >
+            {{ dayLabel }} <AppIcon name="close" :size="12" />
+          </button>
           <div v-if="!empty" class="library-page__chips" role="group" :aria-label="t.projects.filterLabel" data-testid="library-filter">
             <button type="button" class="ui-control library-page__chip" :aria-pressed="!technique" data-testid="library-filter-all" @click="picked = undefined">
               {{ t.projects.filterAll }}
@@ -331,6 +362,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
             :bytes="projectBytes"
             :selecting="selecting"
             :ticked="ticked"
+            :day-counts="dayCounts"
             @toggle="toggle"
             @duplicate="emit('duplicate', $event)"
             @select="emit('select', $event)"

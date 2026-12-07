@@ -14,6 +14,7 @@ import { browserPictureStore, type PictureStore } from './pictureStore'
 import { browserFileWriter, type FileWriter } from './fileWriter'
 import { browserLinkedFileStore, type LinkedFileStore } from './linkedFileStore'
 import { browserSinceFileStore, type SinceFileStore } from './sinceFileStore'
+import { browserActivityLogStore, type ActivityLogStore } from './activityLogStore'
 import { drawablePicture, preparePicture, type DrawablePicture, type PreparedPicture } from './referencePicture'
 import type { OpeningAddress } from '../domain/openingAddress'
 import { browserProjectLocks, type ProjectLocks } from './projectLocks'
@@ -51,6 +52,8 @@ export interface Services {
   linkedFiles: LinkedFileStore
   /** Each Project's Beads since last file and last-file time (ticket 0796). */
   sinceFiles: SinceFileStore
+  /** The Activity log: beads changed per day and Project (ticket 1321). */
+  activityLog: ActivityLogStore
   /** Which tab has a Project open first, so the same Project in a second tab keeps the first one's beads (ticket 0834). */
   projectLocks: ProjectLocks
   /** The openbeads account: who is signed in, Sign in with Google and Sign out (ticket 0078). Not `appSignIn`. */
@@ -80,6 +83,7 @@ export const browserServices: Services = {
   fileWriter: browserFileWriter,
   linkedFiles: browserLinkedFileStore,
   sinceFiles: browserSinceFileStore,
+  activityLog: browserActivityLogStore,
   projectLocks: browserProjectLocks,
   account: browserAccount,
   shelfStore: browserShelfStore,

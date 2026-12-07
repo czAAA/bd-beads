@@ -183,6 +183,19 @@ describe('useExportFlow', () => {
       expect(read.shelf ?? []).toEqual([])
     })
 
+    it('carries the Activity log in a library file, and only the chosen Projects\' days in a file of some (ticket 1321)', async () => {
+      const other = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Owl', size: { width: 3, height: 3, unit: 'beads' } })
+      const activity = { '2026-12-07': { [project.id]: 4, [other.id]: 2 } }
+      const flow = useExportFlow({ currentProject: () => project, projects: () => [project, other], activity: () => activity, messages: () => en, locale: () => 'en', replaceProject: () => {}, downloadFile })
+
+      await flow.onExportLibraryFile()
+      await flow.onExportProjectsFile([other.id])
+
+      const [all, some] = vi.mocked(downloadFile).mock.calls.slice(-2)
+      expect((await readProjectsFile(new Blob([all![1] as Uint8Array<ArrayBuffer>]))).activity).toEqual(activity)
+      expect((await readProjectsFile(new Blob([some![1] as Uint8Array<ArrayBuffer>]))).activity).toEqual({ '2026-12-07': { [other.id]: 2 } })
+    })
+
     it('hands over the open Project as a Project file', async () => {
       await setup().onSave()
       expect(downloadFile).toHaveBeenCalledWith(projectFileName(project), expect.any(Uint8Array), 'application/json')

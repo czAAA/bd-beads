@@ -9,6 +9,7 @@ import { memoryLibraryStore } from './memoryLibraryStore'
 import type { ProjectKeyedStore } from './deviceDatabase'
 import { browserFileWriter } from './fileWriter'
 import type { SinceFiles } from './sinceFileStore'
+import type { ActivityLog } from '../domain/activityLog'
 import type { Services } from './index'
 import { soleProjectLocks } from './projectLocks'
 import { memoryAccount } from './memoryAccount'
@@ -67,6 +68,12 @@ function memoryKeyed<T>(): ProjectKeyedStore<T> {
   }
 }
 
+/** The Activity log (ticket 1321), in memory. */
+function memoryActivityLog() {
+  let kept: ActivityLog = {}
+  return { read: () => kept, write: (log: ActivityLog) => void (kept = log) }
+}
+
 /** How far each Project is behind its file, in memory. */
 function memorySinceFiles() {
   let kept: SinceFiles = {}
@@ -107,6 +114,7 @@ export function memoryServices(projects: readonly Project[], options: MemoryServ
     fileWriter: browserFileWriter,
     linkedFiles: memoryKeyed(),
     sinceFiles: memorySinceFiles(),
+    activityLog: memoryActivityLog(),
     projectLocks: soleProjectLocks,
     preparePicture,
     drawablePicture,

@@ -34,6 +34,8 @@ const props = defineProps<{
   /** Select mode (ticket 1320): the rows show boxes, and `ticked` holds the ids chosen. */
   selecting?: boolean
   ticked?: ReadonlySet<string>
+  /** A day picked on the Activity map (ticket 1321): the beads changed that day by Project id, in place of "edited … ago". */
+  dayCounts?: ReadonlyMap<string, number>
 }>()
 
 const emit = defineEmits<{
@@ -109,10 +111,13 @@ function rowSizeLine(entry: Project | SealedProject): string {
   return size ? fillBlanks(t.value.projects.rowSize, size) : ''
 }
 
-const editedLine = (entry: Project | SealedProject) =>
-  fillBlanks(t.value.projects.editedAgo, {
+function editedLine(entry: Project | SealedProject): string {
+  const that = props.dayCounts?.get(entry.id)
+  if (that !== undefined) return plural(locale.value, that, t.value.projects.activityThatDay)
+  return fillBlanks(t.value.projects.editedAgo, {
     time: spanWords(Math.max(0, Date.now() - lastSaved(entry)), locale.value),
   })
+}
 
 /** A row's details Tooltip: "Created … · Last edited … · 3 pieces · 1 frame · by Mira"; a sealed Project's dates only. */
 function rowDetails(entry: Project | SealedProject): string {

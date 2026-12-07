@@ -16,6 +16,7 @@ import { browserAppUpdates, startOfflineShell } from '../services/offlineShell'
 import { browserOpeningNote } from '../services/openingNote'
 import { browserShelfStore } from '../services/shelfStore'
 import { browserDeletedStore } from '../services/deletedStore'
+import { browserActivityLogStore } from '../services/activityLogStore'
 import type { Shelf } from '../domain/shelf'
 import { downloadFile } from '../services/fileDownload'
 import { packLibraryFile } from '../services/projectFileCodec'
@@ -80,7 +81,7 @@ async function openDemoCopy(snapshot: DemoSnapshot) {
 
 /** Export all from the Menu's Saved Projects: a sealed Project is written from its stored form (ticket 0716). */
 async function exportAll(projects: Project[], sealed: SealedProject[], shelf: Shelf) {
-  await downloadFile(libraryFileName(), await packLibraryFile(projects, sealed.map((project) => project.stored), new Map(), shelf), 'application/json')
+  await downloadFile(libraryFileName(), await packLibraryFile(projects, sealed.map((project) => project.stored), new Map(), shelf, browserActivityLogStore.read()), 'application/json')
 }
 
 // Only the language in use is fetched before the page starts (ticket 0616), and the count of Projects (spec 1018).
@@ -100,6 +101,7 @@ void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), brow
         feedback: browserFeedback,
         shelfStore: browserShelfStore,
         deletedStore: browserDeletedStore,
+        activityLogStore: browserActivityLogStore,
         // What's new's notes, this Build's file in the language shown, read when it opens (ticket 1047).
         notes: notesFromBase(base),
         // "Update ready"'s What's new (ticket 1048) opens the page at What's new, unfolded and in view.

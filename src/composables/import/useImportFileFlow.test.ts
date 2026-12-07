@@ -25,6 +25,7 @@ function setup(shelfJoined = 0) {
   const deps: ImportFileDeps = {
     importProjects: vi.fn((projects: Project[]) => flow.current!.landed(projects)),
     importShelf: vi.fn(() => Promise.resolve(shelfJoined)),
+    importActivity: vi.fn(),
     importMotifFile: vi.fn(() => Promise.resolve()),
     openProject: vi.fn(),
     showToast: vi.fn(),
@@ -79,6 +80,16 @@ describe('useImportFileFlow', () => {
 
     const [[projects]] = vi.mocked(deps.importProjects).mock.calls
     expect(projects!.map(projectNameOf)).toEqual([fillBlanks(en.form.unnamedProject, { number: 1 })])
+  })
+
+  it('hands a library file\'s Activity log on (ticket 1321), and an empty one for a Project file', async () => {
+    const { deps, onFile } = setup()
+    const owl = makeProject('Owl')
+
+    await pick(onFile, await openbeads(serializeLibrary([owl], [], {}, [], { '2026-12-07': { [owl.id]: 9 } })))
+    await pick(onFile, await openbeads(serializeProject(makeProject('Fox'))))
+
+    expect(vi.mocked(deps.importActivity).mock.calls).toEqual([[{ '2026-12-07': { [owl.id]: 9 } }], [{}]])
   })
 
   it('leaves a Motif file to its own toast', async () => {
