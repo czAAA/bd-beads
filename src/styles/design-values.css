@@ -506,6 +506,12 @@
   --plan-price-line: 1.5rem;
   /* Homepage card, the coffee band (ticket 0997). */
   --coffee-steam: 2.4s; /* One bead of steam rising and fading; the three start a third of it apart, on --ease-out. */
+  /* Homepage card, the coffee screen as a story page on a big screen (approved 2026-12-07, not yet in the app; ticket 1329). */
+  --coffee-story-title-size: 3.25rem; /* "Made by one family", serif-heading. */
+  --coffee-story-cup: 6rem; /* The beaded cup beside it, its width. */
+  --coffee-story-text-size: 1.0625rem; /* The text under them, body's color. */
+  --coffee-story-text-width: 26rem; /* The text's widest. */
+  --coffee-story-notes-height: 18rem; /* What's new opened under the columns: its notes scroll in a box this tall. */
   /* Homepage card, the Progress bar's steps (ticket 0743) */
   --step-dot: 0.5rem; /* A step's dot on the track, passed or ahead, 8px. */
   --step-dot-current: 0.875rem; /* The current step's ring, 14px. */
