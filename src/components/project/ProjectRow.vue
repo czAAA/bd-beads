@@ -31,6 +31,8 @@ const props = defineProps<{
   tip: string
   /** The Linked file's name, when the Project has one. */
   linkedFile?: string
+  /** A layer is over the Fill cap (ticket 1317): a quiet `warning` after the name, its Tooltip saying what to do. */
+  huge?: boolean
   /** Open in the editor here, or open here but drawn in another tab: two channels apart from hover (edge and fill, label). */
   state?: 'editor' | 'another-tab'
   /** The delete button's accessible name. */
@@ -89,6 +91,11 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
             <AppTooltip v-if="linkedFile" :name="fillBlanks(t.projects.linkedFile, { file: linkedFile })" :announce="false">
               <span class="project-row__linked" role="img" :aria-label="fillBlanks(t.projects.linkedFile, { file: linkedFile })" data-testid="project-linked"
                 ><AppIcon name="link" :size="14"
+              /></span>
+            </AppTooltip>
+            <AppTooltip v-if="huge" :name="t.projects.hugeLayerBody" :announce="false">
+              <span class="project-row__huge" role="img" :aria-label="t.projects.hugeLayerBody" data-testid="project-huge"
+                ><AppIcon name="warning" :size="14"
               /></span>
             </AppTooltip>
           </span>
@@ -260,6 +267,11 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
 .project-row__linked {
   display: inline-flex;
   color: var(--muted);
+}
+
+.project-row__huge {
+  display: inline-flex;
+  color: var(--warning);
 }
 
 .project-row__facts {

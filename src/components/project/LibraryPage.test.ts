@@ -154,6 +154,15 @@ describe('LibraryPage (ticket 1314)', () => {
       expect(wrapper.get('[data-testid="project-linked"]').attributes('aria-label')).toBe('Linked file: moth.openbeads')
     })
 
+    it('puts a quiet warning after the name of a Project with a layer over 250,000 beads, a sealed one too (ticket 1317)', () => {
+      const huge = { ...sealed, layerBeads: [250_001], beads: 250_001 }
+      const wrapper = mountPage({ sealed: [huge] })
+      const flagged = wrapper.findAllComponents(ProjectRow).filter((row) => row.find('[data-testid="project-huge"]').exists())
+      expect(flagged.map((row) => row.props('id'))).toEqual(['big'])
+      expect(flagged[0]!.get('[data-testid="project-huge"]').attributes('aria-label')).toContain('Select a part and use New Project from selection')
+      expect(mountPage().find('[data-testid="project-huge"]').exists()).toBe(false)
+    })
+
     it('orders the rows by the sort it is given and asks for the menu\'s pick', async () => {
       const wrapper = mountPage({ projects: [first, second, peyote] })
       await wrapper.setProps({ sort: 'name' })

@@ -45,6 +45,8 @@ export const projects: ProjectsTranslations = {
     newProjectFromSelectionBody: 'Crea un proyecto nuevo con estas cuentas, hasta 2 000 000. Este las conserva.',
     newProjectFromSelectionTooBig: 'Un proyecto admite hasta 2 000 000 de cuentas. Selecciona menos.',
     newProjectFromSelectionNoBeads: 'Selecciona cuentas dibujadas para hacer un proyecto con ellas.',
+    hugeLayer: 'Más de 250 000 cuentas en una capa',
+    hugeLayerBody: 'Una capa tiene más de 250 000 cuentas, así que el relleno y el recuento de piezas no funcionan ahí. Selecciona una parte y usa «Nuevo proyecto desde la selección» para sacarla.',
     newProjectFromSelectionDone: { one: '«{name}» es un proyecto nuevo con {count} cuenta.', many: '«{name}» es un proyecto nuevo con {count} cuentas.', other: '«{name}» es un proyecto nuevo con {count} cuentas.' },
     motifAdded: '«{name}» está en el estante.',
     motifArmedHint: 'Toca el lienzo para colocar «{name}». Elige una herramienta para terminar.',

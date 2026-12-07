@@ -45,6 +45,8 @@ export const projects: ProjectsTranslations = {
     newProjectFromSelectionBody: 'Tworzy z tych koralików nowy projekt, do 2 000 000. Ten projekt je zachowuje.',
     newProjectFromSelectionTooBig: 'Projekt mieści najwyżej 2 000 000 koralików. Zaznacz mniej.',
     newProjectFromSelectionNoBeads: 'Zaznacz narysowane koraliki, aby zrobić z nich projekt.',
+    hugeLayer: 'Ponad 250 000 koralików w warstwie',
+    hugeLayerBody: 'W warstwie jest ponad 250 000 koralików, więc wypełnianie i liczenie części tam nie działają. Zaznacz fragment i użyj „Nowy projekt z zaznaczenia”, żeby go wynieść.',
     newProjectFromSelectionDone: { other: '„{name}” to nowy projekt, koralików: {count}.' },
     motifAdded: '„{name}” jest na półce.',
     motifArmedHint: 'Dotknij płótna, aby wstawić „{name}”. Wybierz narzędzie, aby zakończyć.',

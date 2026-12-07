@@ -53,6 +53,9 @@ export interface ProjectsTranslations {
     newProjectFromSelectionBody: string
     newProjectFromSelectionTooBig: string
     newProjectFromSelectionNoBeads: string
+    /** A Project with a layer over the Fill cap (ticket 1317): the Project panel's quiet row, and its Tooltip on the row and the Info button. */
+    hugeLayer: string
+    hugeLayerBody: string
     /** "“{name}” is a new Project with {count} beads." */
     newProjectFromSelectionDone: PluralForms
     motifAdded: string

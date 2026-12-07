@@ -185,7 +185,7 @@ The other five languages are written in ticket 1285.
 
 ## Projects library page copy (ticket 1312)
 
-Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is in the app (ticket 1316), the rest not yet. "Open Project file" becomes "Import file" everywhere; "Import" is no longer a word to avoid for bringing a file in. Sizes take a no-break space before the unit ("48.2 MB" / «48,2 МБ»). The other app languages are written in ticket 1312.
+Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is in the app (ticket 1316) and the huge-Project warning (ticket 1317), the rest not yet. "Open Project file" becomes "Import file" everywhere; "Import" is no longer a word to avoid for bringing a file in. Sizes take a no-break space before the unit ("48.2 MB" / «48,2 МБ»). The other app languages are written in ticket 1312.
 
 | English | Russian |
 | --- | --- |

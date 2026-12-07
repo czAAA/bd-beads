@@ -45,6 +45,8 @@ export const projects: ProjectsTranslations = {
     newProjectFromSelectionBody: 'Makes a new Project of these beads, up to 2,000,000. This one keeps them.',
     newProjectFromSelectionTooBig: 'A Project holds up to 2,000,000 beads. Select fewer.',
     newProjectFromSelectionNoBeads: 'Select drawn beads to make a Project of them.',
+    hugeLayer: 'Over 250,000 beads in a layer',
+    hugeLayerBody: 'A layer has over 250,000 beads, so Fill and piece counts don\'t work there. Select a part and use New Project from selection to move it out.',
     newProjectFromSelectionDone: { one: '“{name}” is a new Project with {count} bead.', other: '“{name}” is a new Project with {count} beads.' },
     motifAdded: '{name} is on the Shelf.',
     motifArmedHint: 'Tap the Canvas to place “{name}”. Pick a tool to stop.',

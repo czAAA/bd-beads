@@ -11,6 +11,8 @@ import type { SinceFile } from '../../domain/beadsSinceFile'
 import { saveReminderMeta } from '../../i18n/saveReminderWords'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import AppTooltip from '../ui/AppTooltip.vue'
+import InfoButton from '../ui/InfoButton.vue'
+import { hasHugeLayer } from '../../domain/projectLibrary'
 
 // The head of the Project panel, always shown (ProjectPanel card, ticket 554): the `project:` title with the local save
 // state, the Project's name and maker. Each layer's Technique is in its Layer settings (ticket 0670). It only asks.
@@ -48,6 +50,9 @@ const stateText = computed(() =>
           : t.value.referenceImage.notSaved
       : fillBlanks(t.value.panels.project.notSaved, { reason: t.value.panels.project.saveRefused }),
 )
+
+/** A layer is over the Fill cap (ticket 1317): one quiet row says so. */
+const huge = computed(() => hasHugeLayer(props.project))
 
 const since = computed<SinceFile>(() => props.sinceFile ?? { beads: 0 })
 /** The Project file holds every bead: one was saved and nothing was drawn since. A status, never a button. */
@@ -97,6 +102,13 @@ const fileMeta = computed(() => saveReminderMeta(t.value.saveReminder, locale.va
       :name="projectNameOf(project)"
       @update:name="emit('rename', $event)"
     />
+
+    <!-- A layer over the Fill cap (ticket 1317, ProjectsLibrary card): quiet, no toast and no modal; the way out in its Info. -->
+    <div v-if="huge" class="project-head__huge" data-testid="project-huge">
+      <span class="project-head__huge-icon" aria-hidden="true"><AppIcon name="warning" :size="16" /></span>
+      <p class="project-head__huge-text">{{ t.projects.hugeLayer }}</p>
+      <InfoButton :label="t.projects.hugeLayer" :body="t.projects.hugeLayerBody" data-testid="project-huge-info" />
+    </div>
 
   </section>
 </template>
@@ -177,6 +189,24 @@ const fileMeta = computed(() => saveReminderMeta(t.value.saveReminder, locale.va
 .project-head__file:focus-visible {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);
+}
+
+.project-head__huge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--muted);
+}
+
+.project-head__huge-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--warning);
+}
+
+.project-head__huge-text {
+  margin: 0;
+  font: var(--type-small);
 }
 
 .project-head__lines {

@@ -45,6 +45,14 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     expect(wrapper.get('[data-testid="save-project-file"]').text()).toBe(`${en.panels.project.saveFile}.openbeads`)
   })
 
+  it('says quietly that a layer is over 250,000 beads, with an Info button, and says nothing otherwise (ticket 1317)', () => {
+    expect(mountPanel().find('[data-testid="project-huge"]').exists()).toBe(false)
+    const beads = Object.fromEntries(Array.from({ length: 251 }, (_row, row) => [row, Object.fromEntries(Array.from({ length: 1000 }, (_cell, column) => [column, '#000']))]))
+    const wrapper = mountPanel({ project: withLayers(project, { beads }) })
+    expect(wrapper.get('[data-testid="project-huge"] p').text()).toBe('Over 250,000 beads in a layer')
+    expect(wrapper.find('[data-testid="project-huge-info"]').exists()).toBe(true)
+  })
+
   it('unfolds the export rows under its Export row, with the fold mark, and folds them again (ticket 1058)', async () => {
     const wrapper = mountPanel()
     const row = wrapper.get('[data-testid="project-export"]')
