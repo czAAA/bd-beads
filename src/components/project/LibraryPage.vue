@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import type { LibraryView } from '../../composables/shell/useAppPage'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
@@ -11,14 +11,17 @@ import { libraryRows } from '../../domain/projectLibrary'
 import { PROJECT_SORTS, sortedRows, nameOf, techniqueOfRow, techniquesIn, type ProjectSort } from '../../domain/projectSort'
 import type { Technique } from '../../domain/weave'
 import type { SealedProject } from '../../domain/sealedProject'
+import { deletedId, deletedName, type DeletedItem } from '../../domain/recentlyDeleted'
 import type { Motif } from '../../domain/shelf'
 import { useI18n } from '../../i18n/useI18n'
 import ProjectImport from '../import/ProjectImport.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import AppMenuItem from '../ui/AppMenuItem.vue'
+import InfoButton from '../ui/InfoButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import TextField from '../ui/form/TextField.vue'
+import DeletedRow from './DeletedRow.vue'
 import ProjectTagList from './ProjectTagList.vue'
 import ShelfList from './ShelfList.vue'
 
@@ -31,6 +34,8 @@ const props = defineProps<{
   sealed: SealedProject[]
   activeProjectId?: string
   shelf: readonly Motif[]
+  /** Recently deleted (ticket 1318), the newest first; the rail lists it only while it holds something. */
+  deleted: readonly DeletedItem[]
   view: LibraryView
   /** The Linked file's name by Project id, for the rows' badge (ticket 1315). */
   linkedFiles?: ReadonlyMap<string, string>
@@ -63,6 +68,9 @@ const emit = defineEmits<{
   saveShelf: []
   renameMotif: [id: string, name: string]
   moveMotif: [id: string, to: number]
+  restoreDeleted: [id: string]
+  deleteNow: [id: string]
+  emptyDeleted: []
 }>()
 
 const { t, locale } = useI18n()
@@ -100,7 +108,12 @@ const foundRows = computed(() =>
   ),
 )
 const foundMotifs = computed(() => (searching.value ? props.shelf.filter((motif) => named(motif.name)) : undefined))
-const nothingFound = computed(() => searching.value && (props.view === 'projects' ? foundRows.value.length === 0 : foundMotifs.value!.length === 0))
+const foundDeleted = computed(() => (searching.value ? props.deleted.filter((item) => named(deletedName(item))) : props.deleted))
+const nothingFound = computed(
+  () =>
+    searching.value &&
+    (props.view === 'projects' ? foundRows.value.length === 0 : props.view === 'deleted' ? foundDeleted.value.length === 0 : foundMotifs.value!.length === 0),
+)
 
 /** The open layer's Weave, whose Technique's section the Shelf opens first. */
 const openWeave = computed(() => {
@@ -111,7 +124,14 @@ const openWeave = computed(() => {
 const lists = computed(() => [
   { view: 'projects' as const, icon: 'library' as const, label: t.value.projects.projectsSection, count: count.value },
   { view: 'shelf' as const, icon: 'shelf' as const, label: t.value.projects.shelfSection, count: props.shelf.length },
+  ...(props.deleted.length > 0 ? [{ view: 'deleted' as const, icon: 'delete' as const, label: t.value.projects.recentlyDeleted, count: props.deleted.length }] : []),
 ])
+
+// The last of Recently deleted gone (restored, deleted now or emptied): back to the Projects.
+watch(
+  () => props.deleted.length,
+  (left) => left === 0 && props.view === 'deleted' && emit('update:view', 'projects'),
+)
 
 const rootEl = ref<HTMLElement>()
 // The page is the top layer while it shows, so Escape goes back; a press elsewhere (the strip's Menu) goes through.
@@ -128,6 +148,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
           <button
             type="button"
             class="ui-control library-page__list"
+            data-wrap-ok
             :aria-current="view === list.view ? 'true' : undefined"
             :data-testid="`library-list-${list.view}`"
             @click="emit('update:view', list.view)"
@@ -232,6 +253,25 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         </template>
       </section>
 
+      <section v-else-if="view === 'deleted'" class="library-page__list-area" data-testid="library-deleted">
+        <header class="library-page__header">
+          <h3 class="library-page__heading">{{ t.projects.recentlyDeleted }}</h3>
+          <span class="library-page__header-count">{{ deleted.length }}</span>
+          <InfoButton :label="t.projects.recentlyDeleted" :body="t.projects.recentlyDeletedInfo" data-testid="deleted-info" />
+          <AppButton class="library-page__empty" variant="text" icon="delete" data-testid="empty-deleted" @click="emit('emptyDeleted')">{{ t.projects.deletedEmpty }}</AppButton>
+        </header>
+        <p v-if="nothingFound" class="library-page__nothing" role="status" data-testid="library-nothing">{{ fillBlanks(t.projects.nothingNamed, { query: query.trim() }) }}</p>
+        <ul v-else class="library-page__deleted">
+          <DeletedRow
+            v-for="item in foundDeleted"
+            :key="deletedId(item)"
+            :item="item"
+            @restore="emit('restoreDeleted', deletedId(item))"
+            @delete-now="emit('deleteNow', deletedId(item))"
+          />
+        </ul>
+      </section>
+
       <section v-else class="library-page__list-area" data-testid="library-shelf">
         <header class="library-page__header">
           <h3 class="library-page__heading">{{ t.projects.shelfSection }}</h3>
@@ -312,7 +352,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   gap: var(--space-8);
   box-sizing: border-box;
   width: 100%;
-  height: var(--library-list-height);
+  min-height: var(--library-list-height);
   padding: 0 var(--space-10);
   font: var(--type-control);
   color: var(--ink);
@@ -326,10 +366,8 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
 .library-page__list-name {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .library-page__list-count {
@@ -416,8 +454,18 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
 }
 
 .library-page__save-shelf,
+.library-page__empty,
 .library-page__sort {
   margin-left: auto;
+}
+
+.library-page__deleted {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* The Technique filter: chips that stand for one Technique at a time. */
@@ -546,11 +594,11 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   }
 
   .library-page__lists {
-    flex-direction: row;
+    flex-flow: row wrap;
   }
 
   .library-page__list {
-    flex: 1 1 0;
+    flex: 1 1 8rem;
   }
 
   .library-page__foot {

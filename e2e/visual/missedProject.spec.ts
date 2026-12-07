@@ -3,7 +3,7 @@ import { openApp, settle } from '../support/app'
 import { fixtureProject } from '../support/projects'
 
 // The notice about a Project that didn't open last time (ticket 0985): it comes up with the Menu open on the Projects
-// library, and its buttons act on the first press, the panel's press outside leaving them alone (mouse and touch).
+// library, and its buttons act on the first press (Remove asks nothing, ticket 1318), the panel's press outside leaving them alone (mouse and touch).
 
 const IPAD = { width: 1366, height: 1024 }
 
@@ -32,10 +32,10 @@ for (const device of ['mouse', 'touch'] as const) {
       expect(download.suggestedFilename()).toMatch(/\.openbeads$/)
     })
 
-    test('the first press on Remove asks its question', async ({ page }) => {
+    test('the first press on Remove moves the Project to Recently deleted', async ({ page }) => {
       await openAfterFrozenLoad(page)
       await press(page, 'missed-project-remove')
-      await expect(page.getByTestId('delete-project-modal')).toBeVisible()
+      await expect(page.getByTestId('missed-project')).toBeHidden()
     })
   })
 }

@@ -9,6 +9,8 @@ export interface BeadsSinceFileDeps {
   currentProject: () => Project | undefined
   /** Every Project in the library, sealed ones too: a record of none is dropped (Delete, Delete all, start-up). */
   libraryIds: () => readonly string[]
+  /** Resolves once `libraryIds` is complete (Recently deleted is read late, ticket 1318): the start-up drop waits for it. */
+  libraryIdsReady?: Promise<unknown>
   store: SinceFileStore
   now?: () => number
 }
@@ -63,7 +65,8 @@ export function useBeadsSinceFile(deps: BeadsSinceFileDeps) {
   }
 
   // At start every record of no Project is dropped; then a Project gone from the library takes its record with it.
-  keepOnly(deps.libraryIds())
+  if (deps.libraryIdsReady) void deps.libraryIdsReady.then(() => keepOnly(deps.libraryIds()))
+  else keepOnly(deps.libraryIds())
   watch(deps.libraryIds, (now, before) => {
     const kept = new Set(now)
     if (before?.some((id) => !kept.has(id))) keepOnly(now)

@@ -74,6 +74,7 @@ import { useDuplicateProject } from '../project/useDuplicateProject'
 import { useLinkedFileNames } from '../project/useLinkedFileNames'
 import { useNewProjectFromSelection } from '../project/useNewProjectFromSelection'
 import { SHELF_SECTION_ID, useShelfFlow } from '../project/useShelfFlow'
+import { useRecentlyDeleted } from '../project/useRecentlyDeleted'
 import type { ShelfImport } from '../../domain/shelf'
 import { useSelectionGesture } from '../tools/useSelectionGesture'
 import { useSettledProject } from '../project/useSettledProject'
@@ -264,16 +265,25 @@ function wireAppShell(services: Services, options: ShellOptions) {
     () => activeProject.value !== undefined && viewPlaced.value,
   )
 
-  /** Every Project in the library, sealed ones too, and the one Delete holds for Undo (ticket 0983): what a Project's
-   * records beside the library are kept for. */
+  /** Recently deleted (ticket 1318): Projects and Motifs wait here 7 days, kept on the device outside every Project. */
+  const recentlyDeleted = useRecentlyDeleted({
+    store: services.deletedStore,
+    addProjects,
+    holds: (id) => projects.value.some((project) => project.id === id) || sealed.value.some((project) => project.id === id),
+    restoreMotif: (motif) => shelfFlow.restoreDeleted(motif),
+  })
+
+  /** Every Project in the library, sealed ones too, the one Delete holds for Undo (ticket 0983) and those in Recently
+   * deleted: what a Project's records beside the library are kept for. */
   const libraryIds = () => [
     ...projects.value.map((project) => project.id),
     ...sealed.value.map((project) => project.id),
     ...(removedProject.value ? [removedProject.value.project.id] : []),
+    ...recentlyDeleted.projectIds(),
   ]
 
   /** Beads since last file (ticket 0796): Edit, Undo and Redo count, any Project file save puts it back to 0. */
-  const sinceFile = useBeadsSinceFile({ currentProject, libraryIds, store: services.sinceFiles })
+  const sinceFile = useBeadsSinceFile({ currentProject, libraryIds, libraryIdsReady: recentlyDeleted.loaded, store: services.sinceFiles })
 
   /** Undo/redo history and the commit/step logic around it (ticket 189). Its deps reach for Selection
    * state declared below, through lazy arrows only called at runtime. */
@@ -369,6 +379,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     showToast,
     messages,
     locale: () => locale.value,
+    deleted: { keep: (motif) => void recentlyDeleted.keepMotif(motif), undo: (id) => void recentlyDeleted.drop(id) },
     addProject: (project) => {
       importFile.forget()
       onImportProjects([project])
@@ -870,6 +881,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     currentProject,
     replaceProject,
     libraryIds,
+    libraryIdsReady: recentlyDeleted.loaded,
     store: services.pictureStore,
     prepare: services.preparePicture,
     decode: services.drawablePicture,
@@ -1048,6 +1060,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     fileWriter: services.fileWriter,
     linkedFiles: services.linkedFiles,
     libraryIds,
+    libraryIdsReady: recentlyDeleted.loaded,
     onFileSaved: sinceFile.fileSaved,
     onFileReached: storageAsk.onFileReached,
     exportFrame: () => overlays.exportedFrame.value,
@@ -1097,17 +1110,17 @@ function wireAppShell(services: Services, options: ShellOptions) {
     removeProject,
     restoreRemoved,
     forgetRemoved,
-    saveProjectFile: exportFlow.onSaveFileOf,
+    removedProject: () => removedProject.value?.project,
+    keepDeleted: (project) => void recentlyDeleted.keepProjects([project]),
+    undoDeleted: (id) => void recentlyDeleted.drop(id),
     openProjectId: () => activeProjectId.value,
-    openProjectName: () => activeProject.value && projectNameOf(activeProject.value),
     showToast,
     toastShowing: (id) => toasts.value.some((toast) => toast.id === id),
     messages,
-    dialogs,
   })
-  const onRequestDeleteOpen = () => {
+  const onDeleteOpen = () => {
     const project = currentProject()
-    if (project) deleteProject.onRequestDelete(project.id)
+    if (project) deleteProject.onDelete(project.id)
   }
 
   /** Rename for the open Project, from the Project panel, and Delete all (spec 0440, ticket 443). */
@@ -1116,7 +1129,10 @@ function wireAppShell(services: Services, options: ShellOptions) {
     projects: () => projects.value,
     sealed: () => sealed.value,
     replaceProject,
-    removeAllProjects,
+    removeAllProjects: () => {
+      // Kept first, so a tab closed between the two loses none.
+      void recentlyDeleted.keepProjects([...projects.value, ...sealed.value]).then(removeAllProjects)
+    },
     saveAllProjects: exportFlow.onExportLibraryFile,
     dialogs,
   })
@@ -1348,7 +1364,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onSaveProjectFile: exportFlow.onSave,
       /** The notice of a Project that didn't open last time (ticket 0716), with its Remove and Export. */
       missedProject,
-      onRemoveMissed: () => missedProject.value && deleteProject.onRequestDelete(missedProject.value.id),
+      onRemoveMissed: () => missedProject.value && deleteProject.onDelete(missedProject.value.id),
       onExportMissed: () => missedProject.value && exportFlow.onExportSealed(missedProject.value),
       onDismissMissed: () => {
         safeStart.missed.value = undefined
@@ -1395,8 +1411,13 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onCloseLibrary: () => void appPage.leave(),
       sealed,
       shelf: shelfFlow.shelf,
+      /** Recently deleted on the library page (ticket 1318). */
+      deletedItems: recentlyDeleted.items,
+      onRestoreDeleted: (id: string) => void recentlyDeleted.restore(id),
+      onDeleteNow: (id: string) => void recentlyDeleted.drop(id),
+      onEmptyDeleted: () => void recentlyDeleted.empty(),
       onSelectProjectFromLibrary: (id: string) => savedProjectConfirms.onRequestSwitch(id, showEditor),
-      onRequestRemove: deleteProject.onRequestDelete,
+      onRequestRemove: deleteProject.onDelete,
       onDuplicateProject: (id: string) => void duplicateFlow.duplicate(id),
       libraryLinkedFiles,
       /** The Projects list's order on the library page (ticket 1315), kept on the device. */
@@ -1644,7 +1665,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       projects,
       sealed,
       activeProjectId,
-      onRequestRemove: deleteProject.onRequestDelete,
+      onRequestRemove: deleteProject.onDelete,
       shelf: shelfFlow.shelf,
       onPasteMotif: afterLeaving(onPasteMotif),
       atShelf,
@@ -1675,7 +1696,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       openElsewhere,
       saveNow,
       onRenameProject: manageProject.onRenameProject,
-      onRequestDelete: onRequestDeleteOpen,
+      onRequestDelete: onDeleteOpen,
       onRequestDeleteAll: deleteAll.onRequestDeleteAll,
       // Each layer's Layer settings (ticket 0670): the Canvas's in Project, the Frame's in the Frame panel
       onSetTechnique,
@@ -1779,10 +1800,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       verifyFeedback: feedback.verifyFeedback,
       copyReport: feedback.copyReport,
       shrinkScreenshot: feedback.shrinkScreenshot,
-      pendingDelete: deleteProject.pendingDelete,
-      onConfirmDelete: deleteProject.onConfirmDelete,
-      onCancelDelete: deleteProject.onCancelDelete,
-      onSaveAndDelete: deleteProject.onSaveAndDelete,
       onConfirmDeleteAllProjects: manageProject.onConfirmDeleteAllProjects,
       onCancelDeleteAllProjects: manageProject.onCancelDeleteAllProjects,
       /** Delete account (ticket 0082): "Delete your account?". */

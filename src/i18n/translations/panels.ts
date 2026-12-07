@@ -79,10 +79,6 @@ export interface PanelsTranslations {
       saveFile: string
       saveFileAs: string
       deleteThis: string
-      deleteTitle: string
-      deleteMessage: string
-      deleteConfirm: string
-      deleteAndSave: string
       cancel: string
       save: string
       tooltipRename: string
@@ -103,8 +99,6 @@ export interface PanelsTranslations {
       beadSize: string
       /** Said under 1024px, where the strip shows no name, when a Project opens from the library (ticket 0986). */
       openedToast: string
-      /** After Delete of the open Project (ticket 0983): `{name}` is the deleted one, `{open}` the one open now. */
-      deletedToast: string
     }
   }
   /** The Techniques' names, by each Technique's name key (ADR 0078): open, so a new Technique is its entry and its strings;

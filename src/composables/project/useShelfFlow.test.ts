@@ -21,6 +21,7 @@ function setup(technique: 'loom' | 'peyote' = 'loom') {
   const showToast = vi.fn()
   const addProject = vi.fn()
   const saveMotifs = vi.fn((_motifs: readonly Motif[], _fileName: string) => Promise.resolve(true))
+  const deleted = { keep: vi.fn(), undo: vi.fn() }
   const flow = useShelfFlow({
     store: memoryShelfStore(),
     currentProject: harness.currentProject,
@@ -31,6 +32,7 @@ function setup(technique: 'loom' | 'peyote' = 'loom') {
     locale: () => 'en',
     addProject,
     saveMotifs,
+    deleted,
   })
   /** Another Project of `technique`, opened in the same editor. */
   const open = () => harness.replaceProject({ ...createProject({ technique, beadId: 'toho-cube-1.5mm' }), palette: [] })
@@ -38,7 +40,7 @@ function setup(technique: 'loom' | 'peyote' = 'loom') {
     gesture.beginPress(5, 5)
     gesture.endPress()
   }
-  return { harness, gesture, flow, showToast, open, stamp, addProject, saveMotifs }
+  return { harness, gesture, flow, showToast, open, stamp, addProject, saveMotifs, deleted }
 }
 
 describe('useShelfFlow (spec 1284)', () => {
@@ -75,13 +77,33 @@ describe('useShelfFlow (spec 1284)', () => {
     expect(colorAt(beadsOfLayer(harness.project, 'canvas'), 5, 5)).toBe(RED)
   })
 
-  it('deletes at once, with Undo in its toast', async () => {
-    const { flow, showToast } = setup()
+  it('deletes at once to Recently deleted, with Undo in its toast that takes it back out (ticket 1318)', async () => {
+    const { flow, showToast, deleted } = setup()
     await flow.add()
-    await flow.remove(flow.shelf.value[0]!.id)
+    const motif = flow.shelf.value[0]!
+    await flow.remove(motif.id)
     expect(flow.shelf.value).toEqual([])
+    expect(deleted.keep).toHaveBeenCalledExactlyOnceWith(motif)
+    expect(showToast.mock.calls.at(-1)![1]).toBe('“Motif 1” moved to Recently deleted.')
     showToast.mock.calls.at(-1)![3].run()
     await vi.waitFor(() => expect(flow.shelf.value).toHaveLength(1))
+    expect(deleted.undo).toHaveBeenCalledExactlyOnceWith(motif.id)
+  })
+
+  it('restores a Motif from Recently deleted to the end of its section, and says so when that section is full (ticket 1318)', async () => {
+    const { flow, showToast } = setup()
+    await flow.add()
+    const motif = flow.shelf.value[0]!
+    await flow.remove(motif.id)
+    expect(await flow.restoreDeleted(motif)).toBe(true)
+    expect(flow.shelf.value).toEqual([motif])
+
+    for (let at = 0; at < 9; at += 1) await flow.importMotifFile([{ ...motif, id: `m${at}`, name: `m${at}`, cells: [{ row: 0, column: at + 1, color: RED }] }])
+    expect(flow.shelf.value).toHaveLength(10)
+    const extra = { ...motif, id: 'extra', name: 'Extra' }
+    expect(await flow.restoreDeleted(extra)).toBe(false)
+    expect(flow.shelf.value).toHaveLength(10)
+    expect(showToast.mock.calls.at(-1)![1]).toBe('Loom is full: 10 of 10 Motifs. “Extra” stays in Recently deleted.')
   })
 
   it('takes a file’s Shelf into an empty one, and asks over one that holds Motifs', async () => {

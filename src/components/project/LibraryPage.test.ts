@@ -4,6 +4,7 @@ import LibraryPage from './LibraryPage.vue'
 import ProjectRow from './ProjectRow.vue'
 import { createProject } from '../../domain/createProject'
 import { MAX_IMAGE_COLORS } from '../../domain/imageConversion'
+import type { DeletedItem } from '../../domain/recentlyDeleted'
 
 beforeEach(() => {
   localStorage.clear()
@@ -16,7 +17,7 @@ const second = make('Fern')
 const motif = (id: string) => ({ id, name: id, technique: 'loom' as const, gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#e63746' }], codes: {}, addedAt: Date.UTC(2026, 10, 12, 12) })
 
 function mountPage(props: Record<string, unknown> = {}) {
-  return mount(LibraryPage, { props: { projects: [first, second], sealed: [], shelf: [], view: 'projects', sort: 'edited', ...props }, global: { stubs: { ProjectThumbnail: true } } })
+  return mount(LibraryPage, { props: { projects: [first, second], sealed: [], shelf: [], deleted: [], view: 'projects', sort: 'edited', ...props }, global: { stubs: { ProjectThumbnail: true } } })
 }
 
 describe('LibraryPage (ticket 1314)', () => {
@@ -176,6 +177,39 @@ describe('LibraryPage (ticket 1314)', () => {
       const wrapper = mountPage({ view: 'shelf', shelf: [motif('Rose')] })
       expect(wrapper.find('[data-testid="library-sort"]').exists()).toBe(false)
       expect(wrapper.find('[data-testid="library-filter"]').exists()).toBe(false)
+    })
+  })
+
+  describe('Recently deleted (ticket 1318)', () => {
+    const gone: DeletedItem[] = [
+      { kind: 'motif', deletedAt: Date.now() - 2 * 24 * 60 * 60 * 1000, motif: motif('Rose') },
+      { kind: 'project', deletedAt: Date.now() - 60 * 60 * 1000, project: { id: 'owl', name: 'Owl', createdAt: 1, updatedAt: 1, layerBeads: [1], beads: 1, stored: '{}' } },
+    ]
+
+    it('has no rail row while it holds nothing, and one with its count when it does', () => {
+      expect(mountPage().find('[data-testid="library-list-deleted"]').exists()).toBe(false)
+      expect(mountPage({ deleted: gone }).get('[data-testid="library-list-deleted"]').text()).toContain('2')
+    })
+
+    it('lists each with its kind, how long ago and the days left, and its size, with Restore and Delete now', async () => {
+      const wrapper = mountPage({ deleted: gone, view: 'deleted' })
+      const rows = wrapper.findAll('[data-testid="deleted-row"]')
+      expect(rows.map((row) => row.get('[data-testid="deleted-kind"]').text())).toEqual(['Motif', 'Project'])
+      expect(rows[0]!.get('[data-testid="deleted-ago"]').text()).toBe('deleted 2 days ago · 5 days left')
+      expect(rows[1]!.get('[data-testid="deleted-ago"]').text()).toBe('deleted 1 hour ago · 7 days left')
+      expect(rows[1]!.get('[data-testid="deleted-size"]').text()).toBe('2\u00a0B')
+      await rows[1]!.get('[data-testid="restore-deleted-owl"]').trigger('click')
+      await rows[1]!.get('[data-testid="delete-now-owl"]').trigger('click')
+      await wrapper.get('[data-testid="empty-deleted"]').trigger('click')
+      expect(wrapper.emitted('restoreDeleted')).toEqual([['owl']])
+      expect(wrapper.emitted('deleteNow')).toEqual([['owl']])
+      expect(wrapper.emitted('emptyDeleted')).toHaveLength(1)
+    })
+
+    it('goes back to the Projects when the last one has left', async () => {
+      const wrapper = mountPage({ deleted: gone, view: 'deleted' })
+      await wrapper.setProps({ deleted: [] })
+      expect(wrapper.emitted('update:view')).toEqual([['projects']])
     })
   })
 })

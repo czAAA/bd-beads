@@ -15,11 +15,12 @@ import { browserLibraryStore } from '../services/libraryStore'
 import { browserAppUpdates, startOfflineShell } from '../services/offlineShell'
 import { browserOpeningNote } from '../services/openingNote'
 import { browserShelfStore } from '../services/shelfStore'
+import { browserDeletedStore } from '../services/deletedStore'
 import type { Shelf } from '../domain/shelf'
 import { downloadFile } from '../services/fileDownload'
-import { packLibraryFile, packProjectFile, packStoredProjectFile } from '../services/projectFileCodec'
+import { packLibraryFile } from '../services/projectFileCodec'
 import { useProjectLibrary } from '../composables/project/useProjectLibrary'
-import { libraryFileName, projectFileName, projectFileNameOf } from '../domain/projectFile'
+import { libraryFileName } from '../domain/projectFile'
 import { firstProjectAddress, firstStarterAddress, newProjectAddress, projectAddress, savedProjectsAddress } from '../domain/openingAddress'
 import type { Project } from '../domain/project'
 import type { SealedProject } from '../domain/sealedProject'
@@ -82,24 +83,6 @@ async function exportAll(projects: Project[], sealed: SealedProject[], shelf: Sh
   await downloadFile(libraryFileName(), await packLibraryFile(projects, sealed.map((project) => project.stored), new Map(), shelf), 'application/json')
 }
 
-/** The Delete dialog's save (tickets 0842, 1283): one Project's file with its reference image's picture, a sealed one
- * written from its stored form. Answers whether it was handed over, as only then is the Project deleted. */
-async function saveProjectFile(project: Project | SealedProject, done: (saved: boolean) => void) {
-  let saved = false
-  try {
-    const picture = await browserPictureStore.get(project.id)
-    const pictures = new Map(picture ? [[project.id, picture]] : [])
-    const [name, contents] =
-      'stored' in project
-        ? [projectFileNameOf(project.name, project.makerName), await packStoredProjectFile(project.stored, pictures)]
-        : [projectFileName(project), await packProjectFile(project, pictures)]
-    const outcome = await downloadFile(name, contents, 'application/json')
-    saved = outcome !== 'refused' && outcome !== 'cancelled'
-  } finally {
-    done(saved)
-  }
-}
-
 // Only the language in use is fetched before the page starts (ticket 0616), and the count of Projects (spec 1018).
 void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), browserLibraryStore.count()]).then(([, counted]) => {
   // A maker with Projects who opens the main address as a tab's first page lands in the editor (ticket 1052).
@@ -116,6 +99,7 @@ void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), brow
         libraryUnopened: counted === 'unopened',
         feedback: browserFeedback,
         shelfStore: browserShelfStore,
+        deletedStore: browserDeletedStore,
         // What's new's notes, this Build's file in the language shown, read when it opens (ticket 1047).
         notes: notesFromBase(base),
         // "Update ready"'s What's new (ticket 1048) opens the page at What's new, unfolded and in view.
@@ -140,7 +124,6 @@ void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), brow
         onOpenProject: (id: string) => goToEditor(projectAddress(editor(), id)),
         onOpenDemoCopy: openDemoCopy,
         onExportAll: exportAll,
-        onSaveProjectFile: saveProjectFile,
       }),
   }).mount('#app')
 

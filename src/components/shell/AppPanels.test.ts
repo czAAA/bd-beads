@@ -161,19 +161,19 @@ describe('Menu', () => {
     expect(mounted.wrapper.find('[data-testid="panel-body"]').exists()).toBe(false)
   })
 
-  it('deletes a Project from the Projects library after the Delete question naming it, whose Delete and save saves that Project, then deletes it (tickets 232, 0842, 1283)', async () => {
+  it('deletes a Project from the Projects library at once, asking nothing, and lists it in Recently deleted (tickets 232, 1318)', async () => {
     saveProjects([moth(), other()])
     const mounted = mountWithLibraryPage()
     await openSavedProjects(mounted)
     await click(mounted, 'remove-project-other')
 
-    expect(text(mounted, 'delete-project-modal')).toContain('Delete “Other”?')
-    expect(mounted.wrapper.get('[data-testid="confirm-modal-confirm"]').classes().join(' ')).toContain('danger')
-    await click(mounted, 'confirm-modal-more')
-    await click(mounted, 'confirm-modal-choice-save-and-delete')
-    await click(mounted, 'confirm-modal-confirm')
+    expect(mounted.wrapper.find('[data-testid="delete-project-modal"]').exists()).toBe(false)
     await vi.waitFor(() => expect(names()).toEqual(['Moth']))
-    expect(downloadFile).toHaveBeenCalledWith(projectFileNameOf('Other'), expect.any(Uint8Array), 'application/json')
+    await click(mounted, 'library-list-deleted')
+    expect(mounted.wrapper.findAll('[data-testid="deleted-row"]')).toHaveLength(1)
+    expect(text(mounted, 'deleted-kind')).toBe(en.projects.deletedProjectKind)
+    await click(mounted, 'restore-deleted-other')
+    await vi.waitFor(() => expect(names()).toEqual(['Moth', 'Other']))
   })
 
   it('opens a picked Project at once and puts the library away, asking nothing (tickets 232, 0860)', async () => {
@@ -289,20 +289,14 @@ describe('Project', () => {
     expect(text(mounted, 'save-state')).toBe(en.panels.project.savedLocal)
   })
 
-  it('deletes the open Project after the same Delete question, and the other Project opens; Cancel keeps it (ticket 0842)', async () => {
+  it('deletes the open Project at once, and the other Project opens (tickets 0842, 1318)', async () => {
     saveProjects([moth(), other()])
     const mounted = mountPanels()
     await mounted.openPanel('project')
     const open = text(mounted, 'project-name')
     await click(mounted, 'project-delete')
-    expect(text(mounted, 'delete-project-modal')).toContain(`Delete “${open}”?`)
-    await click(mounted, 'confirm-modal-cancel')
-    expect(loadProjects()).toHaveLength(2)
 
-    await mounted.openPanel('project')
-    await click(mounted, 'project-delete')
-    await click(mounted, 'confirm-modal-confirm')
-
+    expect(mounted.wrapper.find('[data-testid="delete-project-modal"]').exists()).toBe(false)
     expect(loadProjects().map((project) => canvasOf(project).name)).toEqual([open === 'Moth' ? 'Other' : 'Moth'])
     expect(mounted.panels.activeProject.value?.id).toBe(loadProjects()[0]!.id)
   })
@@ -312,7 +306,7 @@ describe('Project', () => {
     stripButton.dataset.testid = 'strip-project'
     document.body.append(stripButton)
     const mounted = mountPanels()
-    for (const [row, close] of [['project-delete', 'cancel'], ['project-clear', 'escape']] as const) {
+    for (const [row, close] of [['project-clear', 'cancel'], ['project-clear', 'escape']] as const) {
       await mounted.openPanel('project')
       const opener = mounted.wrapper.get(`[data-testid="${row}"]`)
       ;(opener.element as HTMLElement).focus()

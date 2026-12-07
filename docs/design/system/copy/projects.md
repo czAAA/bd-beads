@@ -110,7 +110,6 @@ Opening and switching Projects say what happened and ask only when something can
 | {count} Projects are now in the Projects library. Names already in the library got the next free number. | Добавлено проектов в библиотеку: {count}. Названия, которые уже были заняты, получили следующий свободный номер. | Додано проєктів до бібліотеки: {count}. Назви, які вже були зайняті, отримали наступний вільний номер. | Дададзена праектаў у бібліятэку: {count}. Назвы, якія ўжо былі занятыя, атрымалі наступны вольны нумар. | 已向项目库添加 {count} 个项目。已被占用的名称获得了下一个可用编号。 | Se añadieron {count} proyectos a la biblioteca de proyectos. Los nombres que ya estaban recibieron el siguiente número libre. | Dodano projekty do biblioteki: {count}. Nazwy, które już były zajęte, dostały następny wolny numer. |
 | Open · Cancel (its buttons) | Открыть · Отмена | Відкрити · Скасувати | Адкрыць · Скасаваць | 打开 · 取消 | Abrir · Cancelar | Otwórz · Anuluj |
 | Now in “{name}”. (the toast after a pick in the Projects library under 1024px, where the strip shows no name, ticket 0986) | Теперь открыт «{name}». | Тепер відкрито «{name}». | Цяпер адкрыты «{name}». | 现在打开的是“{name}”。 | Ahora estás en “{name}”. | Teraz otwarty jest „{name}”. |
-| “{name}” was deleted. Now in “{open}”. (the toast after Delete of the open Project, with Undo, ticket 0983; “{name}” was deleted. alone when the open Project stays or none is left) | Проект «{name}» удалён. Теперь открыт «{open}». | Проєкт «{name}» видалено. Тепер відкрито «{open}». | Праект «{name}» выдалены. Цяпер адкрыты «{open}». | “{name}”已删除。现在打开的是“{open}”。 | Se eliminó «{name}». Ahora estás en «{open}». | Projekt „{name}” został usunięty. Teraz otwarty jest „{open}”. |
 
 ## Kaleidocycle face copy (ticket 0876)
 
@@ -167,7 +166,6 @@ The other five languages are written in ticket 1285.
 | {technique} is full: 10 of 10 Motifs. Delete one to add another. | {technique}: полка заполнена, 10 из 10 мотивов. Удалите один, чтобы добавить новый. |
 | Move up · Move down · Drag to move · Rename · Delete | Выше · Ниже · Перетащить · Переименовать · Удалить |
 | {width} × {height} beads · saved {date} | {width} × {height} бисеринок · сохранён {date} |
-| “{name}” deleted · Undo | «{name}» удалён · Отменить |
 | Add to Shelf | На полку |
 | {technique} is full: 10 of 10 Motifs. Delete one from the Shelf first. | {technique}: полка заполнена, 10 из 10 мотивов. Сначала удалите один с полки. |
 | Add to Shelf takes up to 40,000 beads. | На полку помещается не больше 40 000 бисеринок. |
@@ -212,6 +210,8 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 | Empty · Restore · Delete now | Очистить · Восстановить · Удалить сейчас |
 | deleted {time} ago · {days} days left | удалён {time} назад · осталось дней: {days} |
 | “{name}” moved to Recently deleted. · Undo | «{name}» перемещён в недавно удалённые. · Отменить |
+| Project · Motif (Recently deleted's kind) | Проект · Мотив |
+| {technique} is full: 10 of 10 Motifs. “{name}” stays in Recently deleted. | {technique}: полка заполнена, 10 из 10 мотивов. «{name}» остаётся в недавно удалённых. |
 | This browser is short of room for your Projects. | В этом браузере мало места для ваших проектов. |
 | Empty Recently deleted · {size} | Очистить недавно удалённые · {size} |
 | Save to file & delete | Сохранить в файл и удалить |

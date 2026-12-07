@@ -60,7 +60,6 @@ describe('opening the editor (ticket 0716)', () => {
     await vi.waitFor(() => expect(downloadFile).toHaveBeenCalled())
 
     await wrapper.get('[data-testid="missed-project-remove"]').trigger('click')
-    await wrapper.get('[data-testid="delete-project-modal"] [data-testid="confirm-modal-confirm"]').trigger('click')
 
     expect(loadProjects().map((each) => each.id)).toEqual([other.id])
     expect(wrapper.find('[data-testid="missed-project"]').exists()).toBe(false)
@@ -73,7 +72,6 @@ describe('opening the editor (ticket 0716)', () => {
 
     await openPanel(wrapper, 'strip-project')
     await wrapper.get('[data-testid="project-delete"]').trigger('click')
-    await wrapper.get('[data-testid="delete-project-modal"] [data-testid="confirm-modal-confirm"]').trigger('click')
     await flushPromises()
     await closePanel(wrapper)
 
@@ -83,7 +81,7 @@ describe('opening the editor (ticket 0716)', () => {
     expect(wrapper.find('[data-testid="project-list"]').exists()).toBe(true)
   })
 
-  it('says after Delete which Project is open now, and its Undo brings the deleted one back with its records (ticket 0983)', async () => {
+  it('after Delete, Undo brings the deleted one back with its records (ticket 0983)', async () => {
     const bracelet = project('Summer bracelet', 2000)
     const cuff = project('Loom cuff', 1000)
     storeLibrary([bracelet, cuff])
@@ -93,7 +91,6 @@ describe('opening the editor (ticket 0716)', () => {
 
     await openPanel(wrapper, 'strip-project')
     await wrapper.get('[data-testid="project-delete"]').trigger('click')
-    await wrapper.get('[data-testid="delete-project-modal"] [data-testid="confirm-modal-confirm"]').trigger('click')
     await flushPromises()
 
     const toast = wrapper.get('[data-testid="project-deleted"]')
@@ -106,13 +103,12 @@ describe('opening the editor (ticket 0716)', () => {
     expect(document.title).toContain('Summer bracelet')
     expect(localStorage.getItem('openbeads:since-file')).toContain(bracelet.id)
 
-    // Deleted again, and the toast goes: the Project is gone from the device, its records with it.
+    // Deleted again, and the toast goes: the Project waits in Recently deleted, its records beside it (ticket 1318).
     await openPanel(wrapper, 'strip-project')
     await wrapper.get('[data-testid="project-delete"]').trigger('click')
-    await wrapper.get('[data-testid="delete-project-modal"] [data-testid="confirm-modal-confirm"]').trigger('click')
     await wrapper.get('[data-testid="project-deleted"] [data-testid="message-close"]').trigger('click')
     await flushPromises()
-    expect(localStorage.getItem('openbeads:since-file')).not.toContain(bracelet.id)
+    expect(localStorage.getItem('openbeads:since-file')).toContain(bracelet.id)
     wrapper.unmount()
   })
 

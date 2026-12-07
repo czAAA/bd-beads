@@ -4,7 +4,7 @@ The Projects library as two folding sections of paper tags, Projects and the She
 
 ## The library
 
-**Approved 2026-12-06, not yet in the app (ticket 1312, ProjectsLibrary card):** the library becomes a page of its own; its layout, Project rows (paper tags the full width), Recently deleted, the Library size, the Activity map and multi-select are the ProjectsLibrary card's. A Project's Delete no longer asks; a Motif tag adds "{count} beads · added {date} · {size}". The tags keep this card's paper-tag look.
+**Approved 2026-12-06, not yet in the app (ticket 1312, ProjectsLibrary card):** the library becomes a page of its own; its layout, Project rows (paper tags the full width), Recently deleted, the Library size, the Activity map and multi-select are the ProjectsLibrary card's. A Project's Delete no longer asks and Recently deleted is in the app (ticket 1318); a Motif tag adds "{count} beads · added {date} · {size}". The tags keep this card's paper-tag look.
 
 Inside the Projects library Subpanel (MenuPanel card), top to bottom: the three file rows and their rule as before, one search field, the Projects section, the Shelf section.
 
@@ -39,7 +39,7 @@ At least `--motif-tag-min-height`, padding 2 0. Left to right:
 - **Reorder column,** `touch-target` wide: Move up (`arrow-up`), the drag handle (the AreaMoveGrip's 18 × 4 pill, `muted`), Move down (`arrow-down`), each `--motif-tag-move-height` tall. Move up is disabled on a section's first tag and Move down on its last; all three while searching. The two arrows are the keyboard way.
 - **Picture:** `--motif-tag-picture` square, no well, the Motif's beads in their Technique's layout.
 - **Facts:** the name (`control`), one line, ellipsis, its pencil right after it. "{technique} · {bead}" (Brand and shape), then "{width} × {height} beads · saved {date}", the day it was added; renaming doesn't change it.
-- **Delete:** the `delete` icon in `danger`, bottom-right. At once, with an Undo toast "“{name}” deleted" for 5 s.
+- **Delete:** the `delete` icon in `danger`, bottom-right. At once, to Recently deleted, with an Undo toast "“{name}” moved to Recently deleted." for 5 s.
 - **Rename:** the name becomes a TextField in the tag. The name is trimmed, at most 40 characters, and stored so; left empty, the old one stays.
 - **Dragged:** the tag lifts out of the list with an `accent` edge and follows the pointer; the others make room.
 - **Hit areas:** the tag's small controls are under `touch-target` in height (three stacked in a tag this short), a deliberate difference signed off with the design; each takes the whole width of its column.

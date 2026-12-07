@@ -1,6 +1,6 @@
 # ProjectsLibrary
 
-The Projects library as a page of its own, with Recently deleted, the library's size, the Activity map, multi-select, the storage nudge, dropping a file anywhere and the huge-Project warning. Approved 2026-12-06; **in the app so far (ticket 1314): the page, its rail (Projects, Shelf, Import file, Save library to a file, ⋯ with Delete all Projects), the dashed New Project row, the empty library's three cards and the Shelf list; (ticket 1315) the Project rows with their facts, Linked-file badge, details Tooltip and actions incl. Duplicate, "in editor" and "in another tab", Sort and the Technique chips; the rest is not yet**: design ticket 1312 lists the tickets that build it. Design session "Projects library redesign" (option 1C "Library page", 2A "Veil", 3), drawn at desktop 1710×907 at 2×, English, dark. Until those tickets land, the MenuPanel card's Projects library Subpanel and the Shelf card are what the app draws; once they land, this card wins where they differ. The paper tags themselves stay the Shelf card's.
+The Projects library as a page of its own, with Recently deleted, the library's size, the Activity map, multi-select, the storage nudge, dropping a file anywhere and the huge-Project warning. Approved 2026-12-06; **in the app so far (ticket 1314): the page, its rail (Projects, Shelf, Import file, Save library to a file, ⋯ with Delete all Projects), the dashed New Project row, the empty library's three cards and the Shelf list; (ticket 1315) the Project rows with their facts, Linked-file badge, details Tooltip and actions incl. Duplicate, "in editor" and "in another tab", Sort and the Technique chips; (ticket 1318) Recently deleted; the rest is not yet**: design ticket 1312 lists the tickets that build it. Design session "Projects library redesign" (option 1C "Library page", 2A "Veil", 3), drawn at desktop 1710×907 at 2×, English, dark. Until those tickets land, the MenuPanel card's Projects library Subpanel and the Shelf card are what the app draws; once they land, this card wins where they differ. The paper tags themselves stay the Shelf card's.
 
 ## Where it lives
 
@@ -61,6 +61,7 @@ A Project with a layer over 250,000 beads (the Fill cap). Quiet, not a nag.
 - **Header:** "Recently deleted" and its count, an Info button ("Deleted Projects and Motifs stay here for 7 days, then are deleted for good."), and **Empty** at the right.
 - **Row:** a small picture, the name, "Project" or "Motif", "deleted {time} ago · {days} days left", the size; **Restore** (a text Button) and **Delete now** (`delete`, `danger`).
 - **Deleting one** Project or Motif asks nothing: it goes to Recently deleted with the toast "“{name}” moved to Recently deleted." and **Undo**. Delete all Projects still asks (ConfirmDialogs card), then moves them here.
+- **Restore** puts a Project back in the library (a taken name gets the next free number, as an import's does) and a Motif at the end of its Technique's section on the Shelf; a full section says so in a toast ("{technique} is full: 10 of 10 Motifs. “{name}” stays in Recently deleted.") and the Motif stays. **Delete now** and **Empty** delete for good and ask nothing. The last one gone returns the page to the Projects.
 
 ## Storage nudge
 
@@ -82,6 +83,10 @@ The Shelf card's sections and Motif tags, unchanged in order and actions (Make P
 - **One action** (control `import-file`): the rail's Import file, the empty library's card and the empty Canvas's button all open the same picker, and one handler reads the file's kind (Project, library or Motif file).
 - **Drop anywhere:** a `.openbeads` file dropped anywhere in the app goes to the same handler. While a file is dragged over the app, the window dims under a scrim (`canvas` at 70%) with a 2px dashed `accent` frame 12px in from its edge, and one card in the middle (`elevated`, `elevation-3`, `radius-lg`): a 32px `import` icon, "Drop to import" (`title`), "Project, library or Motif file (.openbeads)" (`small`, `muted`). It fades in and out with `duration-fast`; nothing else moves.
 - **Result:** one toast that says where things landed, e.g. "Imported “Owl choker” to Projects. 2 Motifs added to the Shelf." with **Open** when one Project came in (ImportResult card).
+
+## Built in ticket 1318 (notes)
+
+- Recently deleted is kept on the device in a database of its own (a Project in its stored form, a Motif as it was), never in a library file; every start drops what is past 7 days. The search field filters it by name. The rows are plain cards (`elevated`, `line-strong`, `radius-lg`) with the narrow picture well (`--library-row-picture-narrow-*`), the size in the Library size's way of writing (base 1000, one decimal, no-break space). A Project over the size gate shows no picture. The Homepage's own Projects library deletes the same way and has no Recently deleted list of its own.
 
 ## Built in ticket 1315 (notes)
 

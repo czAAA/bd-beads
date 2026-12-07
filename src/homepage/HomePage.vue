@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, watch, watchEffect } from 'vue'
 import AppButton from '../components/ui/AppButton.vue'
-import DeleteProjectModal from '../components/project/DeleteProjectModal.vue'
 import ProjectsLibrary from '../components/project/ProjectsLibrary.vue'
 import ImportClashModal from '../components/import/ImportClashModal.vue'
 import { useImportClashFlow } from '../composables/import/useImportClashFlow'
@@ -11,6 +10,8 @@ import { useShelfFlow } from '../composables/project/useShelfFlow'
 import { useProjectManageFlow } from '../composables/project/useProjectManageFlow'
 import type { Shelf } from '../domain/shelf'
 import { memoryShelfStore, type ShelfStore } from '../services/shelfStore'
+import { memoryDeletedStore, type DeletedStore } from '../services/deletedStore'
+import { useRecentlyDeleted } from '../composables/project/useRecentlyDeleted'
 import LoadingState from '../components/ui/LoadingState.vue'
 import LibraryUnopened from '../components/shell/LibraryUnopened.vue'
 import { controlAction } from '../composables/shell/controlRegistry'
@@ -83,6 +84,8 @@ const props = defineProps<{
   openLibrary?: () => Promise<HomepageLibrary>
   /** The Shelf of Motifs the Projects library shows (spec 1284); one in memory if none is given. */
   shelfStore?: ShelfStore
+  /** Recently deleted (ticket 1318): what a delete here moves to; one in memory if none is given. */
+  deletedStore?: DeletedStore
   /** Reads What's new's notes file in a language (ticket 1047): the page's own Build's, from the Offline copy too. */
   notes?: NotesSource
   /** Opened by "Update ready"'s What's new (ticket 1048): at the coffee screen, What's new unfolded and in view. */
@@ -107,14 +110,12 @@ const emit = defineEmits<{
   /** The editor on the Project picked in the Menu's Saved Projects. */
   openProject: [id: string]
   exportAll: [projects: Project[], sealed: SealedProject[], shelf: Shelf]
-  /** The Delete dialog's Save Project file (ticket 0842): one Project's file, a sealed one in its stored form. */
-  saveProjectFile: [project: Project | SealedProject, done: (saved: boolean) => void]
   /** What's inside's Open editor from here (ticket 0879): the editor on a copy of the demo's Project, kept in the library. */
   openDemoCopy: [snapshot: DemoSnapshot]
 }>()
 
 /** What the Homepage's Saved Projects needs of the library (ticket 0716). */
-type HomepageLibrary = Pick<ProjectLibrary, 'projects' | 'sealed' | 'removeProject' | 'restoreRemoved' | 'forgetRemoved' | 'addProjects' | 'entryOf' | 'replaceProject' | 'replaceImported'>
+type HomepageLibrary = Pick<ProjectLibrary, 'projects' | 'sealed' | 'removed' | 'removeProject' | 'restoreRemoved' | 'forgetRemoved' | 'addProjects' | 'entryOf' | 'replaceProject' | 'replaceImported'>
 
 const { t, locale, setLocale } = provideI18n()
 watchEffect(() => {
@@ -381,21 +382,23 @@ function onSectionScroll(id: string, event: Event) {
 
 // The Menu's Saved Projects (ticket 0716): the editor's list, its × asking the editor's Delete question first (ticket
 // 0842), a pick opening the editor on it.
+const recentlyDeleted = useRecentlyDeleted({
+  store: props.deletedStore ?? memoryDeletedStore(),
+  addProjects: (projects) => library.value?.addProjects(projects),
+  holds: (id) => !!library.value?.entryOf(id),
+  restoreMotif: (motif) => shelfFlow.restoreDeleted(motif),
+})
 const deleteProject = useDeleteProjectFlow({
   findProject: (id) => library.value?.entryOf(id),
   removeProject: (id) => library.value?.removeProject(id),
   restoreRemoved: () => library.value?.restoreRemoved(),
   forgetRemoved: () => library.value?.forgetRemoved(),
-  // The Homepage opens no Project: its toast says only which one was deleted.
-  openProjectName: () => undefined,
+  removedProject: () => library.value?.removed.value?.project,
+  keepDeleted: (project) => void recentlyDeleted.keepProjects([project]),
+  undoDeleted: (id) => void recentlyDeleted.drop(id),
   showToast,
   toastShowing: (id) => toasts.value.some((toast) => toast.id === id),
   messages: () => t.value,
-  saveProjectFile: (id) => {
-    const project = library.value?.projects.value.find((each) => each.id === id) ?? library.value?.sealed.value.find((each) => each.id === id)
-    return project ? new Promise<boolean>((done) => emit('saveProjectFile', project, done)) : Promise.resolve(false)
-  },
-  dialogs,
 })
 
 /** The Shelf in the Menu's Projects library (spec 1284): everything but Paste, which opens the editor. */
@@ -406,6 +409,7 @@ const shelfFlow = useShelfFlow({
   showToast,
   messages: () => t.value,
   locale: () => locale.value,
+  deleted: { keep: (motif) => void recentlyDeleted.keepMotif(motif), undo: (id) => void recentlyDeleted.drop(id) },
   addProject: (project) => library.value?.addProjects([project]),
   dialogs,
 })
@@ -583,7 +587,7 @@ const savedProjects = controlAction('saved-projects')
               :projects="library.projects.value"
               :sealed="library.sealed.value"
               @select="emit('openProject', $event)"
-              @remove="deleteProject.onRequestDelete"
+              @remove="deleteProject.onDelete"
               :shelf="shelfFlow.shelf.value"
               @import-file="importFile.onFile"
               @rename="(id, name) => manageProject.onRenameProject(name, id)"
@@ -595,13 +599,6 @@ const savedProjects = controlAction('saved-projects')
             />
           </template>
         </PanelHost>
-        <DeleteProjectModal
-          v-if="dialogs.open.value === 'delete-project' && deleteProject.pendingDelete.value"
-          :name="deleteProject.pendingDelete.value.name"
-          @confirm="deleteProject.onConfirmDelete"
-          @cancel="deleteProject.onCancelDelete"
-          @save-and-delete="deleteProject.onSaveAndDelete"
-        />
         <ImportClashModal
           v-if="dialogs.open.value === 'import-clash' && importClash.pending.value"
           :clashes="importClash.pending.value.clashes"
