@@ -86,6 +86,9 @@ const emit = defineEmits<{
   emptyDeleted: []
   /** The nudge's offer: the Project's file saved, then the Project moved to Recently deleted. */
   saveAndDelete: [id: string]
+  /** Select mode's bar (ticket 1320): the chosen Projects in one library file, or all to Recently deleted. */
+  saveProjectsFile: [ids: string[]]
+  deleteProjects: [ids: string[]]
 }>()
 
 const { t, locale } = useI18n()
@@ -93,6 +96,7 @@ const newProject = controlAction('new-project')
 const convertImage = controlAction('convert-image')
 const exportAll = controlAction('export-all')
 const deleteAll = controlAction('delete-all-projects')
+const selectProjects = controlAction('select-projects')
 
 const rows = computed(() => libraryRows(props.projects, props.sealed))
 const count = computed(() => rows.value.length)
@@ -123,6 +127,28 @@ const foundRows = computed(() =>
     props.projectBytes ?? new Map(),
   ),
 )
+
+/** Select mode (ticket 1320): a box on each row, a press ticks it; only the Projects shown count. */
+const selecting = ref(false)
+const ticked = ref<ReadonlySet<string>>(new Set())
+const chosen = computed(() => foundRows.value.filter((entry) => ticked.value.has(entry.id)).map((entry) => entry.id))
+const chosenSize = computed(() => size(chosen.value.reduce((sum, id) => sum + (props.projectBytes?.get(id) ?? 0), 0)))
+function toggle(id: string) {
+  const next = new Set(ticked.value)
+  if (!next.delete(id)) next.add(id)
+  ticked.value = next
+}
+function leaveSelect() {
+  selecting.value = false
+  ticked.value = new Set()
+}
+function deleteChosen() {
+  emit('deleteProjects', chosen.value)
+  leaveSelect()
+}
+// Select mode belongs to the Projects list: another list, or no Project left, ends it.
+watch([() => props.view, empty], ([shown, none]) => (shown !== 'projects' || none) && leaveSelect())
+
 const foundMotifs = computed(() => (searching.value ? props.shelf.filter((motif) => named(motif.name)) : undefined))
 const foundDeleted = computed(() => (searching.value ? props.deleted.filter((item) => named(deletedName(item))) : props.deleted))
 const nothingFound = computed(
@@ -165,7 +191,7 @@ watch(
 
 const rootEl = ref<HTMLElement>()
 // The page is the top layer while it shows, so Escape goes back; a press elsewhere (the strip's Menu) goes through.
-useOverlayLayer({ isOpen: () => true, root: () => rootEl.value, close: () => emit('close'), outside: 'through', onOutsidePress: () => undefined })
+useOverlayLayer({ isOpen: () => true, root: () => rootEl.value, close: () => (selecting.value ? leaveSelect() : emit('close')), outside: 'through', onOutsidePress: () => undefined })
 onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]')?.focus({ preventScroll: true }))
 </script>
 
@@ -268,6 +294,13 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
               }}</AppMenuItem>
             </MenuButton>
           </span>
+          <AppButton
+            v-if="!empty && !selecting"
+            variant="text"
+            :action="selectProjects"
+            data-testid="library-select"
+            @click="selecting = true"
+          />
         </header>
         <div v-if="empty" class="library-page__cards" data-testid="project-list-empty">
           <button type="button" class="ui-control library-page__card" data-wrap-ok data-testid="library-card-new-project" @click="emit('newProject')">
@@ -296,6 +329,9 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
             :linked-files="linkedFiles"
             :drawn-elsewhere-id="drawnElsewhereId"
             :bytes="projectBytes"
+            :selecting="selecting"
+            :ticked="ticked"
+            @toggle="toggle"
             @duplicate="emit('duplicate', $event)"
             @select="emit('select', $event)"
             @remove="emit('remove', $event)"
@@ -303,6 +339,14 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
             @rename="(id, name) => emit('rename', id, name)"
           />
         </template>
+        <div v-if="selecting" class="library-page__bar" role="region" :aria-label="t.projects.select" data-testid="select-bar">
+          <span class="library-page__bar-count" role="status" data-testid="select-count">{{ fillBlanks(t.projects.selectedCount, { count: chosen.length, size: chosenSize }) }}</span>
+          <AppButton variant="text" icon="export" :disabled="chosen.length === 0" data-testid="select-save" @click="emit('saveProjectsFile', chosen)">{{ t.projects.saveAsFile }}</AppButton>
+          <AppButton class="library-page__bar-delete" variant="text" icon="delete" :disabled="chosen.length === 0" data-testid="select-delete" @click="deleteChosen">{{
+            t.projects.selectDelete
+          }}</AppButton>
+          <AppButton variant="text" icon="check" data-testid="select-done" @click="leaveSelect">{{ t.projects.selectDone }}</AppButton>
+        </div>
       </section>
 
       <section v-else-if="view === 'deleted'" class="library-page__list-area" data-testid="library-deleted">
@@ -563,6 +607,33 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Select mode's bar (ProjectsLibrary card): pinned at the page's foot over the list. */
+.library-page__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+  box-sizing: border-box;
+  padding: var(--space-8) var(--space-12);
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-3);
+}
+
+.library-page__bar-count {
+  flex: 1 1 auto;
+  font: var(--type-control);
+  color: var(--ink);
+}
+
+.library-page__bar-delete {
+  color: var(--danger);
 }
 
 /* The Technique filter: chips that stand for one Technique at a time. */

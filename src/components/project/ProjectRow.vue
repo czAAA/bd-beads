@@ -39,6 +39,9 @@ const props = defineProps<{
   state?: 'editor' | 'another-tab'
   /** The delete button's accessible name. */
   removeLabel: string
+  /** Select mode (ticket 1320): a box at the left edge, a press ticks the row, and the row's own actions are away. */
+  selecting?: boolean
+  ticked?: boolean
 }>()
 const emit = defineEmits<{
   select: []
@@ -46,6 +49,7 @@ const emit = defineEmits<{
   saveFile: []
   duplicate: []
   rename: [name: string]
+  toggle: []
 }>()
 
 const { t } = useI18n()
@@ -64,8 +68,17 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
 </script>
 
 <template>
-  <div class="project-row" :class="{ 'project-row--editor': state === 'editor' }" data-testid="project-row">
-    <PaperTag class="project-row__tag" :label="pressLabel" :press-testid="`select-project-${id}`" :active="state === 'editor'" @press="emit('select')">
+  <div class="project-row" :class="{ 'project-row--editor': state === 'editor' && !selecting }" data-testid="project-row">
+    <PaperTag
+      class="project-row__tag"
+      :label="pressLabel"
+      :press-testid="`select-project-${id}`"
+      :active="selecting ? ticked : state === 'editor'"
+      @press="selecting ? emit('toggle') : emit('select')"
+    >
+      <span v-if="selecting" class="project-row__box" :class="{ 'project-row__box--ticked': ticked }" aria-hidden="true" data-testid="project-box">
+        <AppIcon v-if="ticked" name="check" :size="16" />
+      </span>
       <span class="project-row__well" aria-hidden="true">
         <ProjectThumbnail v-if="project" :project="project" well />
         <span v-else class="project-row__sealed" data-testid="project-sealed"><AppIcon name="library" :size="16" /></span>
@@ -75,7 +88,7 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
           <span class="project-row__kind" :class="{ 'project-row__kind--editor': state === 'editor' }" data-testid="project-kind">{{ kind }}</span>
           <span class="project-row__title">
             <EditableLine
-              v-if="project"
+              v-if="project && !selecting"
               class="project-row__name"
               unlabelled
               :label="t.panels.project.nameLabel"
@@ -110,7 +123,7 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
             <span class="project-row__line project-row__bytes" data-testid="project-bytes">{{ bytesLine }}</span>
           </span>
         </AppTooltip>
-        <span class="project-row__actions">
+        <span v-if="!selecting" class="project-row__actions">
           <IconButton
             variant="plain"
             :icon="save.icon ?? 'save'"
@@ -178,6 +191,25 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
   min-height: var(--library-row-min-height);
   padding: var(--space-6) calc(var(--space-20) + var(--paper-tag-cut)) var(--space-6) var(--space-8);
   gap: var(--space-12);
+}
+
+/* Select mode's box (ProjectsLibrary card): 24px, `accent` with a check once ticked. */
+.project-row__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--space-24);
+  height: var(--space-24);
+  color: var(--on-accent);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+.project-row__box--ticked {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 /* The open Project's fill: `elevated` tinted with the accent, always shown. Doubled to win over the tag's own fill. */

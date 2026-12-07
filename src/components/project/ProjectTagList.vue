@@ -31,6 +31,9 @@ const props = defineProps<{
   drawnElsewhereId?: string
   /** Each Project's stored size by id (ticket 1319), for a row's size. */
   bytes?: ReadonlyMap<string, number>
+  /** Select mode (ticket 1320): the rows show boxes, and `ticked` holds the ids chosen. */
+  selecting?: boolean
+  ticked?: ReadonlySet<string>
 }>()
 
 const emit = defineEmits<{
@@ -39,6 +42,7 @@ const emit = defineEmits<{
   rename: [id: string, name: string]
   saveProjectFile: [id: string]
   duplicate: [id: string]
+  toggle: [id: string]
 }>()
 
 const { t, locale } = useI18n()
@@ -145,12 +149,15 @@ const stateOf = (entry: Project | SealedProject) =>
         :linked-file="linkedFiles?.get(entry.id)"
         :huge="hasHugeLayer(entry)"
         :state="stateOf(entry)"
+        :selecting="selecting"
+        :ticked="ticked?.has(entry.id)"
         :remove-label="`${t.projects.removeButton}: ${isSealedRow(entry) ? entry.name : summarizeProject(entry)}`"
         @select="emit('select', entry.id)"
         @remove="emit('remove', entry.id)"
         @save-file="emit('saveProjectFile', entry.id)"
         @duplicate="emit('duplicate', entry.id)"
         @rename="emit('rename', entry.id, $event)"
+        @toggle="emit('toggle', entry.id)"
       />
       <ProjectTag
         v-else-if="isSealedRow(entry)"

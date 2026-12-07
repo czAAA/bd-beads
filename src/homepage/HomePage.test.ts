@@ -112,7 +112,7 @@ describe('HomePage', () => {
       vi.useFakeTimers()
       try {
         const project = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 4, height: 4, unit: 'beads' } })
-        const library = { projects: shallowRef([project]), sealed: shallowRef([]), removed: shallowRef(), removeProject: vi.fn(), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), replaceProject: vi.fn(), replaceImported: vi.fn(() => () => undefined), entryOf: (id: string) => ({ id, name: 'Moth' }) }
+        const library = { projects: shallowRef([project]), sealed: shallowRef([]), removed: shallowRef([]), removeProjects: vi.fn(), removeProject: vi.fn(), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), replaceProject: vi.fn(), replaceImported: vi.fn(() => () => undefined), entryOf: (id: string) => ({ id, name: 'Moth' }) }
         let arrive: (opened: typeof library) => void = () => undefined
         const openLibrary = vi.fn(() => new Promise<typeof library>((resolve) => (arrive = resolve)))
         const wrapper = mount(HomePage, { props: { projectCount: 1, openLibrary, feedback: fakeFeedback() }, attachTo: document.body })
@@ -150,7 +150,7 @@ describe('HomePage', () => {
     it('lists the library in the Menu\'s Saved Projects, opened only then, with × deleting at once and a pick opening it (tickets 0716, 0842, 1318)', async () => {
       const project = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 4, height: 4, unit: 'beads' } })
       const projects = shallowRef([project])
-      const library = { projects, sealed: shallowRef([]), removed: shallowRef(), removeProject: vi.fn(() => void (projects.value = [])), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), replaceProject: vi.fn(), replaceImported: vi.fn(() => () => undefined), entryOf: (id: string) => ({ id, name: 'Moth' }) }
+      const library = { projects, sealed: shallowRef([]), removed: shallowRef([]), removeProjects: vi.fn(), removeProject: vi.fn(() => void (projects.value = [])), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), replaceProject: vi.fn(), replaceImported: vi.fn(() => () => undefined), entryOf: (id: string) => ({ id, name: 'Moth' }) }
       const openLibrary = vi.fn(async () => library)
       const wrapper = mount(HomePage, { props: { projectCount: 1, openLibrary, feedback: fakeFeedback() }, attachTo: document.body })
       await wrapper.get('[data-testid="strip-menu"]').trigger('click')

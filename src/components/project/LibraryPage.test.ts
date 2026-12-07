@@ -270,3 +270,73 @@ describe('Library size and storage (ticket 1319)', () => {
   })
 })
 
+describe('Select mode (ticket 1320)', () => {
+  const bytes = new Map([[first.id, 1000], [second.id, 2500]])
+  const enter = async (props: Record<string, unknown> = {}) => {
+    const wrapper = mountPage({ projectBytes: bytes, ...props })
+    await wrapper.get('[data-testid="library-select"]').trigger('click')
+    return wrapper
+  }
+
+  it('enters from the header, puts a box on each row and ticks a row by a press instead of opening it', async () => {
+    const wrapper = await enter()
+    expect(wrapper.findAll('[data-testid="project-box"]')).toHaveLength(2)
+    expect(wrapper.find('[data-testid="library-select"]').exists()).toBe(false)
+    await wrapper.get(`[data-testid="select-project-${first.id}"]`).trigger('click')
+    expect(wrapper.emitted('select')).toBeUndefined()
+    expect(wrapper.get(`[data-testid="select-project-${first.id}"]`).attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-testid="select-count"]').text()).toBe('1 selected · 1.0\u00a0KB')
+    await wrapper.get(`[data-testid="select-project-${first.id}"]`).trigger('click')
+    expect(wrapper.get('[data-testid="select-count"]').text()).toContain('0 selected')
+  })
+
+  it('has no Select button on an empty library, and no row actions in select mode', async () => {
+    expect(mountPage({ projects: [] }).find('[data-testid="library-select"]').exists()).toBe(false)
+    const wrapper = await enter()
+    expect(wrapper.find(`[data-testid="remove-project-${first.id}"]`).exists()).toBe(false)
+  })
+
+  it('saves the ticked Projects as one file, and Save as file and Delete wait for a tick', async () => {
+    const wrapper = await enter()
+    expect(wrapper.get('[data-testid="select-save"]').attributes('aria-disabled')).toBe('true')
+    await wrapper.get(`[data-testid="select-project-${second.id}"]`).trigger('click')
+    await wrapper.get('[data-testid="select-save"]').trigger('click')
+    expect(wrapper.emitted('saveProjectsFile')).toEqual([[[second.id]]])
+    expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(true)
+  })
+
+  it('deletes the ticked Projects in one go and leaves select mode', async () => {
+    const wrapper = await enter()
+    await wrapper.get(`[data-testid="select-project-${first.id}"]`).trigger('click')
+    await wrapper.get(`[data-testid="select-project-${second.id}"]`).trigger('click')
+    await wrapper.get('[data-testid="select-delete"]').trigger('click')
+    expect(wrapper.emitted('deleteProjects')).toHaveLength(1)
+    expect((wrapper.emitted('deleteProjects')![0]![0] as string[]).sort()).toEqual([first.id, second.id].sort())
+    expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(false)
+  })
+
+  it('leaves by Done and by Escape, the first Escape leaving select mode and not the page', async () => {
+    const wrapper = await enter()
+    await wrapper.get('[data-testid="select-done"]').trigger('click')
+    expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-testid="project-box"]')).toHaveLength(0)
+
+    await wrapper.get('[data-testid="library-select"]').trigger('click')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(false)
+    expect(wrapper.emitted('close')).toBeUndefined()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(wrapper.emitted('close')).toHaveLength(1)
+  })
+
+  it('counts only the Projects shown, and ends when another list is chosen', async () => {
+    const wrapper = await enter()
+    await wrapper.get(`[data-testid="select-project-${first.id}"]`).trigger('click')
+    await wrapper.get('[data-testid="library-search"]').setValue('fer')
+    expect(wrapper.get('[data-testid="select-count"]').text()).toContain('0 selected')
+    await wrapper.setProps({ view: 'shelf' })
+    await wrapper.setProps({ view: 'projects' })
+    expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(false)
+  })
+})

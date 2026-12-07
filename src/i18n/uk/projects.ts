@@ -103,6 +103,12 @@ export const projects: ProjectsTranslations = {
     linkedFile: 'Пов’язаний файл: {file}',
     duplicate: 'Дублювати',
     duplicated: 'Створено копію «{name}»',
+    select: 'Вибрати',
+    selectDone: 'Готово',
+    selectedCount: 'Вибрано: {count} · {size}',
+    saveAsFile: 'Зберегти у файл',
+    selectDelete: 'Видалити',
+    movedManyToRecentlyDeleted: { one: '{count} проєкт переміщено до нещодавно видалених.', few: '{count} проєкти переміщено до нещодавно видалених.', many: '{count} проєктів переміщено до нещодавно видалених.', other: '{count} проєкта переміщено до нещодавно видалених.' },
   },
   starters: {
     title: 'Шаблон',

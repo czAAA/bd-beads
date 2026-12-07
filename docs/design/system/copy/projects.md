@@ -185,7 +185,7 @@ The other five languages are written in ticket 1285.
 
 ## Projects library page copy (ticket 1312)
 
-Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is in the app (ticket 1316) and the huge-Project warning (ticket 1317), the rest not yet. "Open Project file" becomes "Import file" everywhere; "Import" is no longer a word to avoid for bringing a file in. Sizes take a no-break space before the unit ("48.2 MB" / «48,2 МБ»). The other app languages are written in ticket 1312.
+Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is in the app (ticket 1316) and the huge-Project warning (ticket 1317), Select mode (ticket 1320), the rest not yet. "Open Project file" becomes "Import file" everywhere; "Import" is no longer a word to avoid for bringing a file in. Sizes take a no-break space before the unit ("48.2 MB" / «48,2 МБ»). The other app languages are written in ticket 1312.
 
 | English | Russian |
 | --- | --- |
@@ -210,6 +210,7 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 | Empty · Restore · Delete now | Очистить · Восстановить · Удалить сейчас |
 | deleted {time} ago · {days} days left | удалён {time} назад · осталось дней: {days} |
 | “{name}” moved to Recently deleted. · Undo | «{name}» перемещён в недавно удалённые. · Отменить |
+| {count} Projects moved to Recently deleted. · Undo (Select mode's Delete; the bar's Delete reads Delete) | {count} проекта перемещены в недавно удалённые. · Отменить |
 | Project · Motif (Recently deleted's kind) | Проект · Мотив |
 | {technique} is full: 10 of 10 Motifs. “{name}” stays in Recently deleted. | {technique}: полка заполнена, 10 из 10 мотивов. «{name}» остаётся в недавно удалённых. |
 | This browser is short of room for your Projects. | В этом браузере мало места для ваших проектов. |

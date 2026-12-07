@@ -87,6 +87,8 @@ const {
   onSaveAndDelete,
   onRenameLibraryProject,
   onSaveLibraryProjectFile,
+  onSaveProjectsFile,
+  onDeleteProjects,
   onNewProjectFromLibrary,
   onConvertImageFromLibrary,
   onExportLibraryFile,
@@ -880,6 +882,8 @@ const drawingStyle = computed(() => {
           @duplicate="onDuplicateProject"
           @rename="onRenameLibraryProject"
           @save-project-file="onSaveLibraryProjectFile"
+          @save-projects-file="onSaveProjectsFile"
+          @delete-projects="onDeleteProjects"
           @new-project="onNewProjectFromLibrary"
           @convert-image="onConvertImageFromLibrary"
           @import-file="onImportFile"

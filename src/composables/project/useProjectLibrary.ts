@@ -48,12 +48,14 @@ export interface ProjectLibrary {
   replaceImported: (project: Project) => () => void
   /** Removes a Project from this device and holds it in memory as `removed`, for Delete's Undo (ticket 0983). */
   removeProject: (id: string) => void
-  /** The Project removed last, held in memory only (never stored) until Undo brings it back or the hold is let go: its
-   * records beside the library stay while it is held (ticket 0983). */
-  removed: ShallowRef<RemovedProject | undefined>
-  /** Puts the held Project back in the library as it was, and opens it again if it was open. */
+  /** Removes several Projects at once (ticket 1320), held together for one Undo. */
+  removeProjects: (ids: readonly string[]) => void
+  /** The Projects removed last (one delete's), held in memory only (never stored) until Undo brings them back or the hold
+   * is let go: their records beside the library stay while they are held (ticket 0983). Empty when none is held. */
+  removed: ShallowRef<readonly RemovedProject[]>
+  /** Puts the held Projects back in the library as they were, and opens one again if it was open. */
   restoreRemoved: () => void
-  /** Lets the held Project go: it is gone from the device, its records beside the library with it. */
+  /** Lets the held Projects go: they are gone from the device, their records beside the library with them. */
   forgetRemoved: () => void
   /** Removes every Project from this device and leaves none open (Menu's Delete all Projects, ticket 443). */
   removeAllProjects: () => void
@@ -319,7 +321,18 @@ export function useProjectLibrary(
     if (getCurrentScope()) onScopeDispose(() => claimed?.letGo())
   }
 
-  const removed = shallowRef<RemovedProject>()
+  const removed = shallowRef<readonly RemovedProject[]>([])
+
+  function removeProjects(ids: readonly string[]) {
+    const gone = new Set(ids)
+    removed.value = inMemory().filter((each) => gone.has(each.id)).map((project) => ({ project, wasOpen: activeProjectId.value === project.id }))
+    projects.value = projects.value.filter((project) => !gone.has(project.id))
+    sealed.value = sealed.value.filter((project) => !gone.has(project.id))
+    if (activeProjectId.value && gone.has(activeProjectId.value)) {
+      activeProjectId.value = mostRecentlyUpdated(projects.value)?.id
+    }
+    commit()
+  }
 
   const names = () => [...projects.value.map(projectNameOf), ...sealed.value.map((kept) => kept.name)]
 
@@ -393,36 +406,33 @@ export function useProjectLibrary(
 
     /** Removes a Project; if it was the open one, the most recently updated of the rest takes its place. */
     removeProject(id: string) {
-      const project = inMemory().find((each) => each.id === id)
-      if (project) removed.value = { project, wasOpen: activeProjectId.value === id }
-      projects.value = projects.value.filter((project) => project.id !== id)
-      sealed.value = sealed.value.filter((project) => project.id !== id)
-      if (activeProjectId.value === id) {
-        activeProjectId.value = mostRecentlyUpdated(projects.value)?.id
-      }
-      commit()
+      removeProjects([id])
     },
+
+    removeProjects,
 
     removed,
 
     restoreRemoved() {
       const held = removed.value
-      if (!held) return
-      removed.value = undefined
-      const { project, wasOpen } = held
-      if (isSealed(project)) sealed.value = [...sealed.value, project]
-      else projects.value = inSavedOrder([...projects.value, project])
-      if (wasOpen) activeProjectId.value = project.id
+      if (held.length === 0) return
+      removed.value = []
+      for (const { project } of held) {
+        if (isSealed(project)) sealed.value = [...sealed.value, project]
+        else projects.value = inSavedOrder([...projects.value, project])
+      }
+      const open = held.find((each) => each.wasOpen)
+      if (open) activeProjectId.value = open.project.id
       commit()
     },
 
     forgetRemoved() {
-      removed.value = undefined
+      removed.value = []
     },
 
     /** Removes every Project; none is open afterwards. */
     removeAllProjects() {
-      removed.value = undefined
+      removed.value = []
       projects.value = []
       sealed.value = []
       activeProjectId.value = undefined

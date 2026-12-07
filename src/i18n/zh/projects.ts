@@ -103,6 +103,12 @@ export const projects: ProjectsTranslations = {
     linkedFile: '关联文件：{file}',
     duplicate: '复制一份',
     duplicated: '已复制为“{name}”',
+    select: '选择',
+    selectDone: '完成',
+    selectedCount: '已选 {count} 个 · {size}',
+    saveAsFile: '保存为文件',
+    selectDelete: '删除',
+    movedManyToRecentlyDeleted: { other: '{count} 个项目已移至最近删除。' },
   },
   starters: {
     title: '起始方案',

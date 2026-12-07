@@ -103,6 +103,12 @@ export const projects: ProjectsTranslations = {
     linkedFile: 'Linked file: {file}',
     duplicate: 'Duplicate',
     duplicated: 'Duplicated as “{name}”',
+    select: 'Select',
+    selectDone: 'Done',
+    selectedCount: '{count} selected · {size}',
+    saveAsFile: 'Save as file',
+    selectDelete: 'Delete',
+    movedManyToRecentlyDeleted: { one: '{count} Project moved to Recently deleted.', other: '{count} Projects moved to Recently deleted.' },
   },
   starters: {
     title: 'Starter',

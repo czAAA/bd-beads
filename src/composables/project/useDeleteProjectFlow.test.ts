@@ -12,22 +12,24 @@ const held = (id: string) => ({ id, name: NAMES[id] }) as unknown as SealedProje
 function setup(open?: string) {
   const openId = ref(open)
   const { toasts, show, dismiss } = useToasts()
-  let removed: SealedProject | undefined
+  let removed: SealedProject[] = []
   const deps = {
     findProject: (id: string) => (NAMES[id] ? { id, name: NAMES[id]! } : undefined),
     removeProject: vi.fn((id: string) => {
-      removed = held(id)
+      removed = [held(id)]
       if (openId.value === id) openId.value = id === 'owl' ? 'moth' : undefined
     }),
+    removeProjects: vi.fn((ids: readonly string[]) => void (removed = ids.map(held))),
     restoreRemoved: vi.fn(),
     forgetRemoved: vi.fn(),
-    removedProject: () => removed,
+    removedProjects: () => removed,
     keepDeleted: vi.fn(),
     undoDeleted: vi.fn(),
     openProjectId: () => openId.value,
     showToast: show,
     toastShowing: (id: string) => toasts.value.some((toast) => toast.id === id),
     messages: () => en,
+    locale: () => 'en' as const,
   }
   const toast = () => toasts.value.find((each) => each.id === DELETED_TOAST)
   return { deps, openId, toast, dismiss, ...useDeleteProjectFlow(deps) }
@@ -38,7 +40,7 @@ describe('useDeleteProjectFlow', () => {
     const { deps, onDelete } = setup()
     onDelete('owl')
     expect(deps.removeProject).toHaveBeenCalledExactlyOnceWith('owl')
-    expect(deps.keepDeleted).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'owl' }))
+    expect(deps.keepDeleted).toHaveBeenCalledExactlyOnceWith([expect.objectContaining({ id: 'owl' })])
   })
 
   it('does nothing for a Project the library does not hold', () => {
@@ -72,7 +74,7 @@ describe('useDeleteProjectFlow', () => {
 
     toast()!.action!.run()
     expect(deps.restoreRemoved).toHaveBeenCalledOnce()
-    expect(deps.undoDeleted).toHaveBeenCalledExactlyOnceWith('owl')
+    expect(deps.undoDeleted).toHaveBeenCalledExactlyOnceWith(['owl'])
   })
 
   it('holds the deleted Project for Undo while its toast shows, and lets it go once the toast goes', async () => {
@@ -84,5 +86,27 @@ describe('useDeleteProjectFlow', () => {
     dismiss(DELETED_TOAST)
     await nextTick()
     expect(deps.forgetRemoved).toHaveBeenCalledOnce()
+  })
+
+  it('moves several Projects at once with one toast and one Undo (ticket 1320)', () => {
+    const { deps, toast, onDeleteMany } = setup('moth')
+    onDeleteMany(['moth', 'owl', 'gone'])
+    expect(deps.removeProjects).toHaveBeenCalledExactlyOnceWith(['moth', 'owl'])
+    expect(deps.keepDeleted).toHaveBeenCalledExactlyOnceWith([expect.objectContaining({ id: 'moth' }), expect.objectContaining({ id: 'owl' })])
+    expect(toast()).toMatchObject({ text: '2 Projects moved to Recently deleted.', action: { label: 'Undo' } })
+
+    toast()!.action!.run()
+    expect(deps.restoreRemoved).toHaveBeenCalledOnce()
+    expect(deps.undoDeleted).toHaveBeenCalledExactlyOnceWith(['moth', 'owl'])
+  })
+
+  it('treats a selection of one as the single delete, and one of none as nothing', () => {
+    const { deps, toast, onDeleteMany } = setup()
+    onDeleteMany([])
+    onDeleteMany(['gone'])
+    expect(deps.keepDeleted).not.toHaveBeenCalled()
+    onDeleteMany(['owl'])
+    expect(deps.removeProject).toHaveBeenCalledExactlyOnceWith('owl')
+    expect(toast()).toMatchObject({ text: '“Owl” moved to Recently deleted.' })
   })
 })
