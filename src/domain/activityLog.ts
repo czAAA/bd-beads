@@ -79,10 +79,7 @@ export function projectsOnDay(log: ActivityLog, day: string): [id: string, count
   return Object.entries(log[day] ?? {}).sort((a, b) => b[1] - a[1])
 }
 
-/** How many weeks the map is wide. */
-const MAP_WEEKS = 53
-
-/** The map's range: the last 53 weeks, or one calendar year. */
+/** The map's range: a year of days up to and around today ("Last year"), or one calendar year. */
 export type MapRange = 'last-year' | number
 
 /** One day of the map. */
@@ -91,12 +88,14 @@ interface MapDay {
   count: number
   /** 0 for nothing, then 1 to 4 by the day's share of the busiest day shown. */
   level: 0 | 1 | 2 | 3 | 4
+  /** A day after today: an empty bead still to fill, not pressable. */
+  upcoming: boolean
 }
 
 export interface ActivityGrid {
-  /** 53 weeks, each Monday to Sunday; a day outside the range or after today is null. */
+  /** 53 or 54 weeks, each Monday to Sunday; a day outside the range is null. */
   weeks: (MapDay | null)[][]
-  /** The columns whose Monday starts the month (its first seven days), with the month 0 to 11. */
+  /** The columns holding a month's 1st, with the month 0 to 11. */
   months: { column: number; month: number }[]
   /** Each week's total and its level, for the folded row. */
   weekLevels: { count: number; level: MapDay['level'] }[]
@@ -118,34 +117,46 @@ export function activityYears(log: ActivityLog): number[] {
   return [...new Set(Object.keys(log).map((day) => Number(day.slice(0, 4))))].sort((a, b) => b - a)
 }
 
-/** The map of a range as of `today` (a day): the last 53 weeks ending with this week, or a calendar year laid from the
- * Monday on or before its first day. */
-export function activityGrid(log: ActivityLog, range: MapRange, today: string): ActivityGrid {
-  const [first, last] = range === 'last-year' ? [addDays(mondayOf(today), -7 * (MAP_WEEKS - 1)), today] : [`${range}-01-01`, `${range}-12-31`]
+/** The same day a year earlier, 29 February as the 28th. */
+function yearBefore(day: string): string {
+  const [year, rest] = [Number(day.slice(0, 4)), day.slice(4)]
+  return rest === '-02-29' ? `${year - 1}-02-28` : `${year - 1}${rest}`
+}
+
+/** A range's first and last day (ticket 1327): a calendar year whole; "Last year" from the 1st of the month the maker
+ * began (`since`, or the log's earliest day if earlier) for 12 months, so a new map fills from the left, and once that
+ * year is over, the year of days ending today. */
+function rangeDays(log: ActivityLog, range: MapRange, today: string, since: string): [first: string, last: string] {
+  if (range !== 'last-year') return [`${range}-01-01`, `${range}-12-31`]
+  const began = Object.keys(log).reduce((earliest, day) => (day < earliest ? day : earliest), since < today ? since : today)
+  const first = `${began.slice(0, 7)}-01`
+  const last = addDays(`${Number(first.slice(0, 4)) + 1}${first.slice(4)}`, -1)
+  return today <= last ? [first, last] : [addDays(yearBefore(today), 1), today]
+}
+
+/** The map of a range as of `today` (a day), every day of it a bead, laid from the Monday on or before its first day.
+ * `since` is the day the maker first opened the app, which "Last year" starts the month of; unknown, it is today. */
+export function activityGrid(log: ActivityLog, range: MapRange, today: string, since = today): ActivityGrid {
+  const [first, last] = rangeDays(log, range, today, since)
   const start = mondayOf(first)
-  const inside = (day: string) => day >= first && day <= last && day <= today
+  const columns = Math.round((dayDate(mondayOf(last)).getTime() - dayDate(start).getTime()) / (7 * 86_400_000)) + 1
   const counts = new Map<string, number>()
-  for (let week = 0; week < MAP_WEEKS; week += 1) {
-    for (let row = 0; row < 7; row += 1) {
-      const day = addDays(start, week * 7 + row)
-      if (inside(day)) counts.set(day, dayTotal(log, day))
-    }
-  }
+  for (let day = first; day <= last; day = addDays(day, 1)) counts.set(day, dayTotal(log, day))
   const most = Math.max(0, ...counts.values())
-  const weeks = Array.from({ length: MAP_WEEKS }, (_, week) =>
+  const weeks = Array.from({ length: columns }, (_, week) =>
     Array.from({ length: 7 }, (_, row): MapDay | null => {
       const day = addDays(start, week * 7 + row)
       const count = counts.get(day)
-      return count === undefined ? null : { day, count, level: levelOf(count, most) }
+      return count === undefined ? null : { day, count, level: levelOf(count, most), upcoming: day > today }
     }),
   )
   const sums = weeks.map((week) => week.reduce((sum, each) => sum + (each?.count ?? 0), 0))
   const mostWeek = Math.max(0, ...sums)
   return {
     weeks,
-    months: weeks.flatMap((_, column) => {
-      const monday = dayDate(addDays(start, column * 7))
-      return monday.getDate() <= 7 && weeks[column]!.some(Boolean) ? [{ column, month: monday.getMonth() }] : []
+    months: weeks.flatMap((week, column) => {
+      const firstOfMonth = week.find((each) => each?.day.endsWith('-01'))
+      return firstOfMonth ? [{ column, month: Number(firstOfMonth.day.slice(5, 7)) - 1 }] : []
     }),
     weekLevels: sums.map((count) => ({ count, level: levelOf(count, mostWeek) })),
     total: sums.reduce((sum, count) => sum + count, 0),

@@ -64,6 +64,14 @@ export const PREFERENCES = {
   }),
   /** Whether the library's Activity map is open (ticket 1321): folded until opened. */
   activityOpen: offUntilOn('openbeads:activity-open'),
+  /** The local day this device first ran the app, `YYYY-MM-DD` (ticket 1327): the Activity map's "Last year" starts its
+   * month. Written once; none until then. */
+  activitySince: preference<string | null>({
+    key: 'openbeads:activity-since',
+    fallback: null,
+    parse: (raw) => (isUtcDay(raw) ? raw : undefined),
+    write: (day) => day,
+  }),
   /** Whether the Rulers toggle is on (Rulers card: off until switched on, ticket 0921; an earlier "on" stays on). */
   rulers: offUntilOn('openbeads:rulers'),
   /** The device's last Canvas color pick (tickets 252, 554, 0653, 1000): a number, 1 to 3, so it survives a change of

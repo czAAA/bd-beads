@@ -61,6 +61,8 @@ const props = defineProps<{
   /** The Activity log (ticket 1321) and whether its map is open; the map is folded until opened. */
   activity?: ActivityLog
   activityOpen?: boolean
+  /** The day this device first ran the app: the map's "Last year" starts its month (ticket 1327). */
+  activitySince?: string
 }>()
 
 const emit = defineEmits<{
@@ -282,6 +284,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         <ActivityMap
           v-if="!empty"
           :log="activity ?? {}"
+          :since="activitySince"
           :names="projectNames"
           :open="activityOpen ?? false"
           v-model:day="pickedDay"
