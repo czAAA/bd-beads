@@ -24,8 +24,6 @@ import PanelHost from '../components/shell/PanelHost.vue'
 import { useElementSize } from '../composables/ui/useElementSize'
 import { useMediaQuery } from '../composables/ui/useMediaQuery'
 import AppLogo from '../components/ui/AppLogo.vue'
-import { positionMarkBackground } from '../rendering/positionMarks'
-import { markLookAt } from '../rendering/tonalTiles'
 import { useCanvasBackground } from '../theme/useCanvasBackground'
 import CoffeeScreen from './CoffeeScreen.vue'
 import { wheelPixels } from './wheelTurn'
@@ -49,8 +47,6 @@ import { useSectionInput } from './useSectionInput'
 import { provideI18n } from '../i18n/useI18n'
 import { HOMEPAGE_MAX_ZOOM_PERCENT, HOMEPAGE_MIN_ZOOM_PERCENT, useHomepageScale, useHomepageZoom } from './homepageZoom'
 import { fillBlanks } from '../domain/fillBlanks'
-import { findBead } from '../domain/beads'
-import { beadCell, type Technique } from '../domain/weave'
 import FeedbackSheet from '../components/shell/FeedbackSheet.vue'
 import ShortcutsHelp from '../components/shell/ShortcutsHelp.vue'
 import ConfirmModal from '../components/ui/ConfirmModal.vue'
@@ -173,26 +169,10 @@ const narrow = computed(() => pageWidth.value < EDITOR_FROM)
 /** The width from which What's inside's list stands beside its demo, as the CSS's 1000px steps (ticket 0830). */
 const LIST_FROM = 1000
 const wide = computed(() => pageWidth.value >= LIST_FROM)
-/** What the page's background is woven in (ticket 0734: its every other column hangs half a bead lower). */
-const BACKGROUND: { technique: Technique } = { technique: 'peyote' }
-/** The Delica 11/0's real cell, the one an editor Project in that Bead draws (ticket 0724). */
-const DELICA_CELL = beadCell(findBead('miyuki/delica/11-0'), BACKGROUND.technique)
-// The page's background is the editor Canvas's empty positions of a Miyuki Delica 11/0 Project worked in peyote, in the
-// Bead's real cell, as the theme marks them (tonal tiles in light and dark, ticket 1001), sized by the zoom.
+/** The drawing area's plain ground: the device's Canvas background, no position marks (the box is a page, not a Canvas). */
 const boxStyle = computed(() => {
   const color = canvasBackground.background.value?.color
-  const pixelRatio = window.devicePixelRatio || 1
-  const marks = positionMarkBackground({
-    technique: BACKGROUND.technique,
-    cell: DELICA_CELL,
-    deviceScale: contentScale.value * pixelRatio,
-    pixelRatio,
-    ...markLookAt(canvasBackground.projectTheme.value, contentScale.value * pixelRatio),
-  })
-  return {
-    ...(color ? { '--canvas-bg': color } : undefined),
-    ...(marks ? { '--canvas-marks': `url(${marks.url})`, '--canvas-tile': `${marks.width}px ${marks.height}px` } : undefined),
-  }
+  return color ? { '--canvas-bg': color } : undefined
 })
 
 /** Whether the library couldn't be opened: the list says so, with Reload. */
@@ -765,15 +745,13 @@ const savedProjects = controlAction('saved-projects')
   border-radius: 0;
 }
 
-/* The drawing area: today's Canvas background with its peyote position marks. */
+/* The drawing area: the Canvas background, plain. */
 .homepage__body {
   position: relative;
   display: flex;
   flex: 1 1 0;
   min-height: 0;
   background-color: var(--canvas-bg, var(--canvas));
-  background-image: var(--canvas-marks, none);
-  background-size: var(--canvas-tile);
 }
 
 /* The zoom scales the content; the layout is made for the width it ends up with, so the text reflows and the page never

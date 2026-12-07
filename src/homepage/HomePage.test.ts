@@ -5,8 +5,6 @@ import HomePage from './HomePage.vue'
 import { createProject } from '../domain/createProject'
 import { en } from '../i18n/en'
 import { chooseLanguage } from '../testUtils/chooseLanguage'
-import { findBead } from '../domain/beads'
-import { beadCell } from '../domain/weave'
 import { fakeFeedback } from '../testUtils/fakeFeedback'
 import { memoryAccount } from '../services/memoryAccount'
 import { choosePanelOption } from '../testUtils/choosePanelOption'
@@ -790,25 +788,6 @@ describe('HomePage on a phone (ticket 0827)', () => {
     expect(wrapper.get('[data-testid="homepage-plans"]').classes()).toContain('plans--phone')
     expect(wrapper.find('.homepage__free-room').exists()).toBe(false)
     expect(wrapper.get('[data-testid="free-window"]').attributes('style')).toBeUndefined()
-  })
-})
-
-// jsdom has no canvas to draw the tile on: a stand-in gives the picture and the size the editor's tile would have.
-const { positionMarkBackground } = vi.hoisted(() => ({
-  positionMarkBackground: vi.fn((_input: { technique: string }) => ({ url: 'data:image/png;base64,AAAA', width: 20, height: 30 })),
-}))
-vi.mock('../rendering/positionMarks', () => ({ positionMarkBackground }))
-
-describe('HomePage background', () => {
-  it("draws the Canvas's empty positions of a Delica 11/0 peyote Project at the Bead's real cell, not the loom's square grid", () => {
-    page()
-    expect(positionMarkBackground).toHaveBeenLastCalledWith(expect.objectContaining({ technique: 'peyote', cell: beadCell(findBead('miyuki/delica/11-0'), 'peyote') }))
-  })
-
-  it("is the editor's tile: a bead across", () => {
-    const style = page().find('[data-testid="homepage"]').attributes('style') ?? ''
-    expect(style).toContain('--canvas-marks: url(data:image/png;base64,AAAA)')
-    expect(style).toContain('--canvas-tile: 20px')
   })
 })
 

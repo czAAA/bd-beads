@@ -77,26 +77,25 @@ describe('The Homepage on a phone (ticket 0827)', () => {
           // No zoom on a phone.
           expect(box('[data-testid="zoom-reset"]').width).toBe(0)
 
-          // Welcome first (tickets 0830, 1157): the tile with no way in (the bar's main button is), the cuff inside it
-          // with the editor's Row progress strip under it, Back a row and Row done on it, and the four promises a
-          // grouped list under the tile.
+          // Welcome first (tickets 0830, 1157): no way in (the bar's main button is), the cuff the page's width with the
+          // editor's Row progress strip under it, Back a row and Row done on it, and the four promises a grouped list
+          // under it.
           expect(mounted.root.querySelectorAll('[data-testid="phone-bar-segment"]')).toHaveLength(4)
           insideTheSection()
-          const welcome = box('.welcome__tile')
+          const welcome = box('[data-testid="homepage-welcome"]')
           const buttons = [...mounted.root.querySelectorAll('[data-testid="homepage-welcome"] button')].map((button) => button.getAttribute('data-testid'))
           expect(buttons).toEqual(['welcome-cuff-previous', 'welcome-cuff-next'])
           const cuff = box('[data-testid="welcome-cuff-drawing"]')
           expect(cuff.left).toBeGreaterThanOrEqual(welcome.left)
           expect(cuff.right).toBeLessThanOrEqual(welcome.right)
-          expect(cuff.width, "the cuff the tile's width but its padding").toBeGreaterThan(welcome.width * 0.8)
+          expect(cuff.width, "the cuff the page's width").toBeGreaterThan(welcome.width * 0.95)
           const cuffCounter = box('[data-testid="welcome-cuff-compact-position"]')
           const done = box('[data-testid="welcome-cuff-next"]')
           expect(cuffCounter.top).toBeGreaterThanOrEqual(cuff.bottom)
           expect(done.top, 'Row done on the strip under the cuff').toBeGreaterThanOrEqual(cuff.bottom)
-          expect(done.right, 'the strip stays inside the tile').toBeLessThanOrEqual(welcome.right)
-          expect(done.bottom).toBeLessThanOrEqual(welcome.bottom)
+          expect(done.right, 'the strip stays on the page').toBeLessThanOrEqual(welcome.right)
           const kept = box('[data-testid="welcome-promises"]')
-          expect(kept.top).toBeGreaterThanOrEqual(welcome.bottom)
+          expect(kept.top).toBeGreaterThanOrEqual(done.bottom)
           expect(mounted.root.querySelectorAll('[data-testid="welcome-promises"] > li')).toHaveLength(4)
           endsWithNext(el('#homepage-inside').textContent!)
           found.push(...(await misfitsNow()))
