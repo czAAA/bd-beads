@@ -61,7 +61,7 @@ export const homepage: HomepageTranslations = {
     },
     openSource: { name: 'Адкрыты код', text: 'Увесь openbeads адкрыты па ліцэнзіі AGPL-3.0. Чытайце код, паведамляйце пра памылкі, прапаноўвайце змены.' },
     sayHello: { name: 'Напішыце нам', text: 'Памылка, ідэя, ваша праца: адпраўце сям’і. Гэта ёсць і ў {menu} → {feedback}.' },
-    whatsNew: { name: 'Што новага', history: 'Усе змены', release: 'Выпуск {version}', arrives: 'Прыйдзе пасля перазагрузкі', unreadable: 'Не ўдалося загрузіць нататкі. Адкрыйце «Усе змены», каб іх прачытаць.' },
+    whatsNew: { name: 'Што новага', history: 'Усе змены', release: 'Выпуск {version}', arrives: 'Прыйдзе пасля перазагрузкі' },
     plans: {
       heading: 'Тры варыянты',
       why: 'Pro пакуль не адкрыты. Усё працуе і без акаўнта.',
