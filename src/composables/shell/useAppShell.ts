@@ -4,7 +4,7 @@ import { plural } from '../../i18n/plural'
 import { useThemePick } from '../../theme/useThemePick'
 import { browserServices, type Services } from '../../services/index'
 import { devicePreferencesKey } from '../../services/devicePreferences'
-import { isFrameLayer, type FrameId, type GridPosition } from '../../domain/grid'
+import { isFrameLayer, type FrameId, type FrameRef, type GridPosition } from '../../domain/grid'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { UNDER_TABLET_QUERY } from '../../rendering/rulerScale'
 import type { Layer } from '../../domain/layers'
@@ -1474,6 +1474,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onPasteMotif: afterLeaving(onPasteMotif),
       onRemoveMotif: (id: string) => void shelfFlow.remove(id),
       onSaveMotifFile: (id: string) => void shelfFlow.saveMotif(id),
+      onSaveFrameMotif: (frame?: FrameRef) => void shelfFlow.saveFrame(frame),
       onSaveShelfFile: () => void shelfFlow.saveShelf(),
       onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
       onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
@@ -1717,7 +1718,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
       onRemoveMotif: (id: string) => void shelfFlow.remove(id),
       /** Save Motif file (ticket 1309): the Export panel's Selection or Frame, one Shelf Motif, the Shelf, a library Project. */
-      onSaveExportedMotif: () => void (overlays.exportScope.value === 'selection' ? shelfFlow.saveSelection() : shelfFlow.saveFrame(overlays.exportedFrame.value)),
+      onSaveExportedMotif: (frame?: FrameRef) => void (overlays.exportScope.value === 'selection' ? shelfFlow.saveSelection() : shelfFlow.saveFrame(frame ?? overlays.exportedFrame.value)),
+      onSaveFrameMotif: (frame?: FrameRef) => void shelfFlow.saveFrame(frame),
       onSaveMotifFile: (id: string) => void shelfFlow.saveMotif(id),
       onSaveShelfFile: () => void shelfFlow.saveShelf(),
       onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),

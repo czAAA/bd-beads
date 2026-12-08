@@ -53,6 +53,14 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     expect(wrapper.find('[data-testid="project-huge-info"]').exists()).toBe(true)
   })
 
+  it('saves the Frame as a Motif file from the unfolded Export rows (ticket 1335)', async () => {
+    const drawn = withLayers(project, { frame: { row: 0, column: 0, rows: 4, columns: 4, technique: 'loom', beads: { 0: { 0: '#ff0000' } } } })
+    const wrapper = mountPanel({ project: drawn })
+    await wrapper.get('[data-testid="project-export"]').trigger('click')
+    await wrapper.get('[data-testid="export-motif-file"]').trigger('click')
+    expect(wrapper.emitted('save-motif-file')).toHaveLength(1)
+  })
+
   it('unfolds the export rows under its Export row, with the fold mark, and folds them again (ticket 1058)', async () => {
     const wrapper = mountPanel()
     const row = wrapper.get('[data-testid="project-export"]')
@@ -67,9 +75,6 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     // The Export panel's rows, without the Frame panel's Letters.
     expect(rows.find('[data-testid="export-png"]').exists()).toBe(true)
     expect(rows.text()).not.toContain(en.frame.lettersLabel)
-    // Their File saves the Project file, as the Save Project file row does (ticket 1121).
-    await rows.get('[data-testid="export-project-file"]').trigger('click')
-    expect(wrapper.emitted('save-project-file')).toHaveLength(1)
 
     await row.trigger('click')
     expect(row.attributes('aria-expanded')).toBe('false')

@@ -76,7 +76,7 @@ const emit = defineEmits<{
   export: [opener: 'margin-export']
   'export-png': [typedName: undefined, part: Project]
   'export-pdf': [typedName: undefined, part: Project]
-  'save-project-file': []
+  'save-motif-file': []
   /** What the rails and Row progress take from each side of the drawing area, with the Tool pill's place (`chrome`:
    * the canvas fits the rows into the rest) and without it (`round`: the pill docks round the rest). */
   measured: [chrome: Insets, round: Insets]
@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
         :exporting="exporting"
         @export-png="(name, part) => emit('export-png', name, part)"
         @export-pdf="(name, part) => emit('export-pdf', name, part)"
-        @save-project-file="emit('save-project-file')"
+        @save-motif-file="emit('save-motif-file')"
         @save-maker-name="emit('save-maker-name', $event)"
         @set-background="emit('set-background', $event)"
       />

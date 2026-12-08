@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import ExportSection from './ExportSection.vue'
-import ProjectFileButton from './ProjectFileButton.vue'
 import PanelItem from '../shell/PanelItem.vue'
 import AppMenuItem from '../ui/AppMenuItem.vue'
 import MenuButton from '../ui/MenuButton.vue'
@@ -34,7 +33,8 @@ const emit = defineEmits<{
   'pick-frame': [frame: FrameId]
   'export-png': [typedName?: string]
   'export-pdf': [typedName?: string]
-  'save-project-file': [typedName?: string]
+  /** Motif file of the chosen Frame (ticket 1309). */
+  'save-motif-file': [frame: FrameId]
   'save-maker-name': [name: string]
 }>()
 
@@ -58,7 +58,7 @@ const solo = computed(() => soloFrame(props.project, chosen.value))
       </AppMenuItem>
     </MenuButton>
   </div>
-  <ExportSection v-if="frameOf(project)" :project="solo" :exporting="exporting" :opens-on="opensOn" @export-png="emit('export-png', $event)" @export-pdf="emit('export-pdf', $event)" @save-project-file="emit('save-project-file', $event)" @save-maker-name="emit('save-maker-name', $event)" />
+  <ExportSection v-if="frameOf(project)" :project="solo" :exporting="exporting" :opens-on="opensOn" @export-png="emit('export-png', $event)" @export-pdf="emit('export-pdf', $event)" @save-motif-file="emit('save-motif-file', chosen)" @save-maker-name="emit('save-maker-name', $event)" />
   <template v-else>
     <p class="export-rows__line" data-testid="export-needs-frame">{{ t.frame.exportNeedsFrame }}</p>
     <!-- The one-tap way first once something is drawn (ticket 0944); `frame`, as `fit` is the zoom's. -->
@@ -66,9 +66,6 @@ const solo = computed(() => soloFrame(props.project, chosen.value))
     <PanelItem icon="select" data-testid="export-select-frame" :name="t.frame.selectAFrame" :body="t.frame.selectFrameHint" @select="emit('select-frame')">{{ t.frame.selectAFrame }}</PanelItem>
     <PanelItem icon="piece" data-testid="export-select-piece-frame" @select="emit('select-piece-frame')">{{ t.frame.selectAPieceFrame }}</PanelItem>
     <PanelItem v-if="nothingToFit" icon="frame" stays disabled :name="t.frame.fitAFrame" :disabled-body="t.frame.fitNothing" data-testid="export-fit">{{ t.frame.fitAFrame }}</PanelItem>
-    <div class="export-rows__files">
-      <ProjectFileButton @save-project-file="emit('save-project-file')" />
-    </div>
   </template>
 </template>
 
@@ -85,19 +82,6 @@ const solo = computed(() => soloFrame(props.project, chosen.value))
 .export-rows__pick-label {
   font: var(--type-control);
   color: var(--ink);
-}
-
-/* File alone, the size it is beside PNG and PDF: a third of the row (ticket 1133). */
-.export-rows__files {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-8);
-  padding: var(--space-4) var(--space-10);
-}
-
-.export-rows__files :deep(.app-button-wrap),
-.export-rows__files :deep(.app-button) {
-  width: 100%;
 }
 
 .export-rows__line {

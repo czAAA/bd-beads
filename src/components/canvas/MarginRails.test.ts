@@ -109,7 +109,7 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
   })
 
   it('unfolds Export downward as rows, never a popover, exporting its own Frame alone', async () => {
-    const project = twoFrames()
+    const project = paintAt(twoFrames(), [{ row: 20, column: 20 }], '#c83737')
     const wrapper = mountRails({ project, frame: SECOND })
     expect(has(wrapper, 'export-png')).toBe(false)
     await press(wrapper, 'margin-rail-export')
@@ -118,12 +118,12 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
     expect(control(wrapper, 'export-file-name').text()).toMatch(/^toho-cube-1-5mm_loom_cover_chart-border$/)
     await press(wrapper, 'export-png')
     await press(wrapper, 'export-pdf')
-    await press(wrapper, 'export-project-file')
+    await press(wrapper, 'export-motif-file')
     const [, part] = wrapper.emitted('export-png')![0] as [undefined, Project]
     expect(part.layers).toHaveLength(2)
     expect(part.layers[1]!.id).toBe(SECOND)
     expect(wrapper.emitted('export-pdf')![0]).toEqual([undefined, part])
-    expect(wrapper.emitted('save-project-file')).toHaveLength(1)
+    expect(wrapper.emitted('save-motif-file')).toHaveLength(1)
   })
 
   it('unfolds Name on exports and Export settings in place', async () => {

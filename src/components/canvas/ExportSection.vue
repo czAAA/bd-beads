@@ -2,7 +2,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import EditableLine from '../project/EditableLine.vue'
 import AppButton from '../ui/AppButton.vue'
-import ProjectFileButton from './ProjectFileButton.vue'
+import MotifFileButton from './MotifFileButton.vue'
 import PanelSection from '../shell/PanelSection.vue'
 import PanelItem from '../shell/PanelItem.vue'
 import PanelSwitchRow from '../shell/PanelSwitchRow.vue'
@@ -29,7 +29,7 @@ import BetaChip from '../ui/BetaChip.vue'
 import { customFrameInBeta } from '../../domain/betaFeatures'
 import { frameShapeOf } from '../../domain/frameShape'
 
-// The export rows (tickets 568, 0652, 0916, 1095, 1096, 1121; ExportPanel card): PNG, PDF and File (the .openbeads) in one
+// The export rows (tickets 568, 0652, 0916, 1095, 1096, 1121; ExportPanel card): PNG, PDF and Motif (a Motif file) in one
 // row, each saying on hover what it gives, "Saves as" (the PDF's name with its pencil), Export quality folded, Cover page, Black and white, Empty grid, Chart border (ticket 1127), Large beads, Row by row. One component for the Frame panel's Export
 // section and the Export panel; the slot holds what a panel adds under the switches (the Frame panel's Letters).
 const props = defineProps<{
@@ -45,8 +45,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   'export-png': [typedName?: string]
   'export-pdf': [typedName?: string]
-  /** File (ticket 1121): the Project's .openbeads file, as the Project panel's Save Project file. */
-  'save-project-file': [typedName?: string]
+  /** Motif (ticket 1309): the chosen Frame's beads as a Motif file; the Project's own file is the Project panel's. */
+  'save-motif-file': []
   /** Name on exports (ticket 1210): the Project's own maker's name, saved at once. */
   'save-maker-name': [name: string]
 }>()
@@ -110,7 +110,7 @@ const qualityHint = computed(() => ({
   label: t.value.frame.qualityHintLabel,
   body: fillBlanks(t.value.frame.qualityHint, { low: pngDpiFor('low'), medium: pngDpiFor('medium'), high: pngDpiFor('high') }),
 }))
-/** A name typed for the exports (ticket 1096): the stem the PDF, the PNG and the Project file are all saved under, each
+/** A name typed for the exports (ticket 1096): the stem the PDF and the PNG are saved under, each
  * with its own extension, with no switch's word added. It lives while the rows are
  * shown, so closing the panel forgets it. */
 const typedName = ref<string>()
@@ -146,6 +146,8 @@ function onRename(name: string) {
 const settings = usePanelSection(() => 'export:settings', () => true)
 /** Name on exports' row in the rail, unfolded to the maker's chip. */
 const makerOpen = ref(false)
+/** Motif waits for a bead drawn in the Frame. */
+const motifEmpty = computed(() => Object.keys(frame.value?.beads ?? {}).length === 0)
 const exportBusy = computed(() => !!props.exporting)
 const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.value.saveBox.makingPdf : t.value.saveBox.makingPng, { name: projectNameOf(props.project) }))
 </script>
@@ -160,7 +162,7 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
       PDF
       <BetaChip v-if="customFrame" feature="customFrameExports" name="PDF export" />
     </PanelItem>
-    <ProjectFileButton row @save-project-file="emit('save-project-file')" />
+    <MotifFileButton row :disabled="motifEmpty" @save-motif-file="emit('save-motif-file')" />
     <p class="export-section__name" data-user-text data-testid="export-file-name">{{ exportStem }}</p>
     <PanelItem :expanded="makerOpen" data-testid="export-maker-row" @select="makerOpen = !makerOpen">{{ t.frame.nameOnExports }}</PanelItem>
     <div v-if="makerOpen" class="export-section__file">
@@ -197,7 +199,7 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
       PDF
       <BetaChip v-if="customFrame" feature="customFrameExports" name="PDF export" />
     </AppButton>
-    <ProjectFileButton @save-project-file="emit('save-project-file', typedName)" />
+    <MotifFileButton :disabled="motifEmpty" @save-motif-file="emit('save-motif-file')" />
   </div>
   <template v-if="!rail">
     <div class="export-section__file">
@@ -276,7 +278,7 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
   padding-inline: var(--space-4) var(--space-6);
 }
 
-/* PNG, PDF and File side by side, a third of the row each (ticket 1121). */
+/* PNG, PDF and Motif side by side, a third of the row each (ticket 1121). */
 .export-section__files {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

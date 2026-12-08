@@ -56,6 +56,7 @@ const {
   onMoveMotif,
   onRemoveMotif,
   onSaveExportedMotif,
+  onSaveFrameMotif,
   onSaveMotifFile,
   onSaveShelfFile,
   onSaveLibraryProjectFile,
@@ -148,7 +149,6 @@ const chosenStarter = ref<StarterId>()
       @pick-frame="onPickExportFrame"
       @export-png="onExportPng"
       @export-pdf="onExportPdf"
-      @save-project-file="onSaveProjectFile"
       @save-motif-file="onSaveExportedMotif"
       @save-maker-name="onSaveMakerName"
     />
@@ -220,6 +220,7 @@ const chosenStarter = ref<StarterId>()
       @save-project-file-as="onSaveProjectFileAs"
       @export-png="onExportPng"
       @export-pdf="onExportPdf"
+      @save-motif-file="onSaveFrameMotif"
       @fit="onFitFrame"
       @select-frame="onSelectFrame('export')"
       @select-piece-frame="onSelectPieceFrame('export')"

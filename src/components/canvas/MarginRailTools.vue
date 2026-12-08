@@ -28,7 +28,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'export-png': [typedName: undefined, part: Project]
   'export-pdf': [typedName: undefined, part: Project]
-  'save-project-file': []
+  'save-motif-file': []
   'save-maker-name': [name: string]
   'set-background': [background: Background]
 }>()
@@ -85,7 +85,7 @@ function press(item: FrameToolItem, folds: boolean) {
             :exporting="exporting"
             @export-png="emit('export-png', undefined, solo)"
             @export-pdf="emit('export-pdf', undefined, solo)"
-            @save-project-file="emit('save-project-file')"
+            @save-motif-file="emit('save-motif-file')"
             @save-maker-name="emit('save-maker-name', $event)"
           />
           <MarginColorChoices v-if="row.item.id === 'color' && unfolded.has('color')" class="margin-rail-tools__color" rail :project="project" :frame="frame" @set-background="emit('set-background', $event)" />

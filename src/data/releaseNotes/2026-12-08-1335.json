@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-08",
+  "kind": "changed",
+  "line": {
+    "en": "Export's File button is now Motif and saves the chosen Frame as a Motif file; the whole project's file stays in the Project panel",
+    "ru": "Кнопка «Файл» в экспорте теперь «Мотив» и сохраняет выбранную рамку как файл мотива; файл всего проекта остался в панели проекта",
+    "uk": "Кнопка «Файл» в експорті тепер «Мотив» і зберігає вибрану рамку як файл мотиву; файл усього проєкту лишився в панелі проєкту",
+    "be": "Кнопка «Файл» у экспарце цяпер «Матыў» і захоўвае абраную рамку як файл матыву; файл усяго праекта застаўся ў панэлі праекта",
+    "zh": "导出中的“文件”按钮现在是“纹样”，会把所选边框保存为纹样文件；整个项目的文件仍在项目面板中",
+    "es": "El botón Archivo de Exportar ahora es Motivo y guarda el marco elegido como archivo de motivo; el archivo de todo el proyecto sigue en el panel del proyecto",
+    "pl": "Przycisk Plik w eksporcie to teraz Motyw i zapisuje wybraną ramkę jako plik motywu; plik całego projektu zostaje w panelu projektu"
+  }
+}
