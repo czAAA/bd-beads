@@ -517,23 +517,18 @@ export function useFrameFlow(deps: FrameFlowDeps) {
   }
 
   /** A Custom frame's setting from its settings popover (tickets 0592, 0593, 0597, 0640): a stepper's press shows at once
-   * and is held, all of them one Undo step once the popover closes; the Fringe style is a step of its own. Nothing is
+   * and is held, all of them one Undo step once the popover closes. Nothing is
    * asked, as what a smaller setting leaves out folds until it grows again (ADR 0066). Held still once a pass is done. */
   function setSettings(change: FrameSettings, given?: FrameRef): void {
     const ref = named(given)
     const frame = frameById(deps.currentProject(), ref)
     if (!frame || !settingsOf(frame) || lockedOn(ref)) return
     const name = changedSetting(change)
-    const command = (current: Project) => changeFrame(current, { settings: change }, ref)
-    const outcome = name === 'fringeStyle' ? deps.edit('frame', command) : deps.hold(command)
+    const outcome = deps.hold((current) => changeFrame(current, { settings: change }, ref))
     const settled = frameById(deps.currentProject(), ref)
     if (outcome.kind === 'refused') return tellRefusal(outcome)
     if (outcome.kind !== 'applied' || !settled) return
     const t = deps.messages()
-    if (name === 'fringeStyle') {
-      deps.announce(fillBlanks(t.frame.fringeStyle.announce, { style: t.starters.picks.fringeStyle.options[change.fringeStyle!] }))
-      return
-    }
     const value = settingValuesOf(settled).find((each) => each.name === name)?.value
     deps.announce(fillBlanks(t.frame.sizeSettings[name].announce, { count: String(value) }))
   }

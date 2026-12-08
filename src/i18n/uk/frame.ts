@@ -159,7 +159,6 @@ export const frame: FrameTranslations = {
         announce: 'Рядів: {count}',
       },
     },
-    fringeStyle: { label: 'Вид бахроми', announce: 'Вид бахроми: {style}' },
     oddWidthNote: 'Ширина тепер {count}: верху в пейоті потрібен середній стовпчик, тому його ширина дорівнює непарній кількості стовпчиків (при drop більше за 1 непарній кількості блоків).',
     announceCustom: 'Рамка «{shape}», {size}',
     announceMotifFrame: 'Мотив {name} додано як рамку',

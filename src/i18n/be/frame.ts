@@ -159,7 +159,6 @@ export const frame: FrameTranslations = {
         announce: 'Радоў: {count}',
       },
     },
-    fringeStyle: { label: 'Від махраў', announce: 'Від махраў: {style}' },
     oddWidthNote: 'Шырыня цяпер {count}: верху ў пяёце патрэбны сярэдні слупок, таму яго шырыня роўная няцотнай колькасці слупкоў (пры drop больш за 1 няцотнай колькасці блокаў).',
     announceCustom: 'Рамка «{shape}», {size}',
     announceMotifFrame: 'Матыў {name} дададзены як рамка',

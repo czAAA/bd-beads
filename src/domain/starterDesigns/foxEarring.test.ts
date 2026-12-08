@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest'
+import { fringeLayout, type FringeTop } from '../frameLayout'
+import { foxEarring } from './foxEarring'
+import type { Role } from './roles'
+
+const DELICA = 1.6 / 1.3
+const BRICK: FringeTop = { lines: 'shiftedRows', drop: 1, twoPasses: false }
+const LOOM: FringeTop = { lines: 'rows', drop: 1, twoPasses: false }
+const PEYOTE: FringeTop = { lines: 'columns', drop: 1, twoPasses: true }
+
+/** A single earring at a Width with its whole point, its roles by position key. */
+function fox(topWidth: number, fringeStyle: 'straight' | 'v' = 'straight', top: FringeTop = BRICK, topRows = topWidth, pair = false) {
+  const fringeLength = 2 * topWidth + 2
+  const layout = fringeLayout({ topWidth, topRows, fringeStyle, fringeLength, pair }, top, DELICA)
+  const roles = foxEarring(layout, { topWidth, topRows, fringeLength })
+  // The layout is boxed: x runs from its left edge and y down from its top, so measure from the first column and the base row.
+  const x0 = Math.min(...layout.positions.filter((p) => p.row >= 1000).map((p) => p.x))
+  const base = Math.max(...layout.positions.filter((p) => p.row < 1000).map((p) => p.y))
+  return { layout, roles, x0, base, at: layout.positions.map((p, i) => ({ ...p, x: p.x - x0, y: p.y - base, role: roles[i]!.role })) }
+}
+
+describe.each([5, 7, 9, 13])('Fox at %i wide', (width) => {
+  const { at } = fox(width)
+  const top = at.filter((p) => p.row < 1000)
+
+  it('gives every position a role, row and column kept', () => {
+    const { layout, roles } = fox(width)
+    expect(roles.map(({ row, column }) => [row, column])).toEqual(layout.positions.map(({ row, column }) => [row, column]))
+  })
+
+  it('is mirror-symmetric about the middle column', () => {
+    const mid = (width - 1) / 2
+    for (const p of at) {
+      const mate = at.find((q) => Math.abs(q.x - (2 * mid - p.x)) < 1e-6 && Math.abs(q.y - p.y) < 1e-6 && (q.row >= 1000) === (p.row >= 1000))
+      expect(mate?.role).toBe(p.role)
+    }
+  })
+
+  it('puts two dots on the middle line, the amber above the brown, each clear of the tip and the base row', () => {
+    const middle = top.filter((p) => Math.abs(p.x - (width - 1) / 2) < 0.51).sort((a, b) => a.y - b.y)
+    const roles = middle.map((p) => p.role)
+    const first = (role: Role) => roles.indexOf(role)
+    expect(first('accent')).toBeGreaterThanOrEqual(0)
+    expect(first('body')).toBeGreaterThanOrEqual(0)
+    // y grows down, so the sorted list runs from the top of the earring to its base.
+    expect(first('accent')).toBeLessThan(first('body'))
+    expect(roles.lastIndexOf('accent')).toBeLessThan(roles.indexOf('body'))
+    // The tip bead above and the base row below stay dark.
+    expect(roles[0]).toBe('ground')
+    expect(roles.at(-1)).toBe('ground')
+  })
+
+  it('ends the top on one dark bead over a dark base row', () => {
+    const highest = Math.min(...top.map((p) => p.y))
+    const tip = top.filter((p) => p.y === highest)
+    expect(tip).toHaveLength(1)
+    expect(tip[0]!.role).toBe('ground')
+    const edge = top.filter((p) => p.y === 0)
+    expect(edge).toHaveLength(width)
+    expect(edge.every((p) => p.role === 'ground')).toBe(true)
+  })
+})
+
+describe('Fox strands', () => {
+  it('carries the dark down the middle as a point and ends every strand in the crystal tip', () => {
+    const { at } = fox(9)
+    const strand = (column: number) => at.filter((p) => p.row >= 1000 && p.column === column).sort((a, b) => a.row - b.row)
+    expect(strand(4)[0]!.role).toBe('ground')
+    expect(strand(0)[0]!.role).toBe('body')
+    for (const column of [0, 4, 8]) expect(strand(column).at(-1)!.role).toBe('tip')
+  })
+
+  it('follows a V: the last bead of a short strand is already the tip', () => {
+    const { at } = fox(9, 'v')
+    const outer = at.filter((p) => p.row >= 1000 && p.column === 0)
+    expect(outer.at(-1)!.role).toBe('tip')
+  })
+
+  it('draws the same on both earrings of a pair', () => {
+    const { at, layout } = fox(7, 'straight', BRICK, 7, true)
+    const first = at.filter((p) => p.column < 1000)
+    const second = at.filter((p) => p.column >= 1000)
+    expect(second).toHaveLength(first.length)
+    for (const p of first) {
+      const mate = second.find((q) => q.row === p.row && q.column === p.column + 1000)
+      expect(mate?.role).toBe(p.role)
+    }
+    expect(layout.pair).toBeDefined()
+  })
+
+  it.each([
+    ['loom', LOOM],
+    ['peyote', PEYOTE],
+  ] as const)('also reads a %s top by its bead centres', (_name, top) => {
+    const { at } = fox(9, 'straight', top, 5)
+    expect(at.some((p) => p.row < 1000 && p.role === 'accent')).toBe(true)
+  })
+})

@@ -14,7 +14,7 @@ import { wordChartOf } from './wordChart'
 // A pair of earrings: one Fringe earring Frame with two earrings side by side; Mirror lays the second as the first's
 // reflection, Repeat as its copy.
 const beadId = 'miyuki/delica/11-0'
-const asDesigned = (id: Parameters<typeof starterById>[0]) => ({ sizes: designSizes(starterById(id)), useDesign: true })
+const asDesigned = (id: Parameters<typeof starterById>[0]) => ({ sizes: designSizes(starterById(id)) })
 const pairProject = () => starterProject(starterById('vFringe'), { name: 'Drop', beadId, ...asDesigned('vFringe') })
 const inMode = (mode: MirrorSetting['mode']): MirrorSetting => ({ ...MIRROR_OFF, mode, axes: { ...MIRROR_OFF.axes, leftRight: true }, place: { layer: 'frame' } })
 const second = (column: number) => column + SECOND_EARRING_COLUMN
@@ -34,7 +34,7 @@ describe('a pair of earrings', () => {
     const project = pairProject()
     expect(isPair(frameOf(project)!)).toBe(true)
     expect(settingsOf(frameOf(project)!)).toMatchObject({ pair: true })
-    expect(starterBeadCount(starterById('vFringe'), asDesigned('vFringe'), findBead(beadId)!)).toBe(87)
+    expect(starterBeadCount(starterById('vFringe'), asDesigned('vFringe'), findBead(beadId)!)).toBe(88)
   })
 
   it('writes its rows earring by earring, the strands counted again for the second', () => {

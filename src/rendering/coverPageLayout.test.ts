@@ -54,7 +54,7 @@ describe('coverPageLayout', () => {
   })
 
   it('lays a pair of earrings as two pieces, the second stepped down off the first\'s line and nothing outside the board\'s pad', () => {
-    const project = starterProject(starterById('vFringe'), { name: 'Drop', beadId: 'miyuki/delica/11-0', sizes: designSizes(starterById('vFringe')), useDesign: true })
+    const project = starterProject(starterById('vFringe'), { name: 'Drop', beadId: 'miyuki/delica/11-0', sizes: designSizes(starterById('vFringe')) })
     const { board, piece, halves } = laidCover(project, frameIdIn(project))
     const [first, second] = halves!
 

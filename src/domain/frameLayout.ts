@@ -436,11 +436,11 @@ function peyoteBlocks(topWidth: number, drop: number): { blocks: number; middle:
   return { blocks, middle: (blocks - 1) / 2 }
 }
 
-/** The rows a Fringe earring's point takes to taper from its Width (ticket 0814): brick stitch a stitch a row block, to a
- * pair; loom a bead off each side a row, to one or two; peyote its middle column's, a stitch less a block outwards, to
+/** The rows a Fringe earring's point takes to taper from its Width (ticket 0814): brick stitch a stitch a row block, to
+ * one bead (ticket 1336; an older file's W−1 rows read as the point cut one row short, the same pair on top); loom a bead off each side a row, to one or two; peyote its middle column's, a stitch less a block outwards, to
  * one. Top rows beyond them are its body. */
 export function fringePointRows(topWidth: number, top: FringeTop = BRICK_TOP): number {
-  if (top.lines === 'shiftedRows') return (topWidth - 1) * top.drop
+  if (top.lines === 'shiftedRows') return topWidth * top.drop
   if (top.lines === 'rows') return Math.ceil(topWidth / 2)
   return peyoteBlocks(topWidth, top.drop).middle + 1
 }

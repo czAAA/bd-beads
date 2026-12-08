@@ -1,11 +1,11 @@
 {
   "id": "kite",
-  "design": "kite.json",
   "shape": "kite",
   "weave": {"technique": "peyote"},
   "measure": "frame",
+  "pattern": "ombre",
+  "palette": {"ground": "DB310", "body": "DB1221", "light": "DB233", "accent": "DB741"},
   "sizes": [
-    {"id": "rows", "default": 21, "presets": [15, 21, 30]}
-  ],
-  "picks": []
+    {"id": "rows", "default": 21}
+  ]
 }

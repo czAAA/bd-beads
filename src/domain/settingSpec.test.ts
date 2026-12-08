@@ -22,7 +22,7 @@ describe('settingValue (ticket 0624)', () => {
 describe('every registry\'s settings (ADR 0078, ticket 0624)', () => {
   const onStep = (setting: SettingSpec, value: number) => Number.isInteger((value - setting.min) / setting.step)
 
-  /** What is wrong with one owner's settings: their ids, their bounds, and their default and presets inside them. */
+  /** What is wrong with one owner's settings: their ids, their bounds, and their default inside them. */
   function problems(owner: string, settings: readonly SettingSpec[]): string[] {
     const ids = settings.map((setting) => setting.id)
     return settings.flatMap((setting) => {
@@ -31,16 +31,15 @@ describe('every registry\'s settings (ADR 0078, ticket 0624)', () => {
       if (!setting.labelKey) found.push('no label key')
       if (!(setting.step > 0 && setting.min <= setting.max && onStep(setting, setting.max))) found.push('bounds')
       if (!(setting.default >= setting.min && setting.default <= setting.max && onStep(setting, setting.default))) found.push('default out of bounds')
-      if (setting.presets?.some((preset) => preset < setting.min || preset > setting.max || !onStep(setting, preset))) found.push('preset out of bounds')
       return found.map((problem) => `${owner} ${setting.id}: ${problem}`)
     })
   }
 
-  it('gives every Technique\'s setting a default and presets inside its bounds', () => {
+  it('gives every Technique\'s setting a default inside its bounds', () => {
     expect(TECHNIQUES.flatMap((technique) => problems(technique, describeWeave({ technique }).settings))).toEqual([])
   })
 
-  it('gives every Frame shape\'s setting a default and presets inside its bounds', () => {
+  it('gives every Frame shape\'s setting a default inside its bounds', () => {
     expect(FRAME_SHAPE_IDS.flatMap((shape) => problems(shape, frameShapeOf({ shape })!.settings))).toEqual([])
   })
 })

@@ -205,13 +205,13 @@ describe('printText Word chart (ticket 0574)', () => {
 
   it('starts a Fringe earring\'s Word chart at its top\'s base row and names each strand (ticket 0597)', () => {
     const open = withFrameSheet(createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: frameIdIn(createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 4, unit: 'beads' } })) })
-    const settings = { topWidth: 3, topRows: 2, fringeStyle: 'straight', fringeLength: 2 } as const
+    const settings = { topWidth: 3, topRows: 3, fringeStyle: 'straight', fringeLength: 4 } as const
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings, centre: { row: 20, column: 20 } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
     const chart = printText(letters(placed.project), en, 'en', at, ROW_BY_ROW, frameIdIn(letters(placed.project))).wordChart!
 
     expect(chart.notes).toEqual([en.print.wordChart.firstBase, runNote])
-    expect(asLine(chart.rows[2]!.runs)).toBe('Strand 1: 2×')
+    expect(asLine(chart.rows[3]!.runs)).toBe('Strand 1: 4×')
   })
 
   it('writes a Kite\'s rows back and forth, each marked with its end, its middle pair in brackets (ticket 0874)', () => {

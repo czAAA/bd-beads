@@ -651,8 +651,8 @@ describe('a Fringe earring (ticket 0597)', () => {
     })
 
     it('tapers a 2-drop brick top a stitch, a bead, every two rows, its body in blocks of two', () => {
-      const twoDrop = woven({ lines: 'shiftedRows', drop: 2, twoPasses: false }, 4, 6 + 4)
-      expect(rowSizes({ ...twoDrop, positions: top(twoDrop).filter(({ row }) => row >= 0) })).toEqual([4, 4, 3, 3, 2, 2])
+      const twoDrop = woven({ lines: 'shiftedRows', drop: 2, twoPasses: false }, 4, 8 + 4)
+      expect(rowSizes({ ...twoDrop, positions: top(twoDrop).filter(({ row }) => row >= 0) })).toEqual([4, 4, 3, 3, 2, 2, 1, 1])
       const body = top(twoDrop).filter(({ row }) => row < 0)
       expect([0, 1, 2, 3].map((line) => body.filter(({ row }) => row === -1000 + line).length)).toEqual([4, 4, 3, 3])
       expect(mirrored(twoDrop)).toBe(true)
@@ -670,8 +670,8 @@ describe('a Fringe earring (ticket 0597)', () => {
     }
 
     it('lays a full-width body under the point, its brick rows alternating the Width and one fewer half a bead in', () => {
-      const tall = earring('straight', 5, 4 + 4, 6)
-      expect(rowsUp(tall).map(({ beads }) => beads)).toEqual([5, 4, 5, 4, 5, 4, 3, 2])
+      const tall = earring('straight', 5, 5 + 4, 6)
+      expect(rowsUp(tall).map(({ beads }) => beads)).toEqual([5, 4, 5, 4, 5, 4, 3, 2, 1])
       const [base, second] = rowsUp(tall)
       expect(second!.x - base!.x).toBeCloseTo(0.5)
       // The strands still hang one under each bead of the base row.
@@ -679,15 +679,15 @@ describe('a Fringe earring (ticket 0597)', () => {
     })
 
     it('stays symmetric about the middle of its base row', () => {
-      const layout = earring('v', 6, 5 + 6, 9)
+      const layout = earring('v', 6, 6 + 6, 9)
       const at = (x: number, y: number) => `${(x - layout.centre.x).toFixed(3)}:${y.toFixed(3)}`
       const places = new Set(layout.positions.map(({ x, y }) => at(x, y)))
       expect(layout.positions.filter(({ x, y }) => !places.has(at(2 * layout.centre.x - x, y)))).toEqual([])
     })
 
     it('keeps the point\'s beads in the point as the body grows, the body\'s own rows named apart from both', () => {
-      const point = earring('straight', 6, 5)
-      const tall = earring('straight', 6, 5 + 2)
+      const point = earring('straight', 6, 6)
+      const tall = earring('straight', 6, 6 + 2)
       const names = (layout: FrameLayout) => new Set(top(layout).map(({ row, column }) => `${row}:${column}`))
       expect([...names(point)].every((key) => names(tall).has(key))).toBe(true)
       // The point lies two rows higher over the body, each of its beads as it was.
@@ -695,7 +695,7 @@ describe('a Fringe earring (ticket 0597)', () => {
       const strandTop = (layout: FrameLayout) => layout.positions.find(({ row, column }) => row === 1000 && column === 0)!
       expect(strandTop(tall).y - pointBase(tall).y).toBeCloseTo(strandTop(point).y - pointBase(point).y + 2)
       // A taller body keeps the rows of the shorter one.
-      expect([...names(tall)].every((key) => names(earring('straight', 6, 5 + 4)).has(key))).toBe(true)
+      expect([...names(tall)].every((key) => names(earring('straight', 6, 6 + 4)).has(key))).toBe(true)
     })
   })
 

@@ -138,7 +138,7 @@ describe('a Starter on an open Project (ticket 1218)', () => {
     const project = withFrameSheet(base, onCanvas(base, { row: 0, column: 0, rows: 6, columns: 4, beads: {}, technique: 'loom' }), { frame: frameIdIn(base) })
     const starter = starterById('triangle')
     const added = newLayerId() as FrameId
-    const placed = changed(placedStarter(project, starter, { sizes: designSizes(starter), useDesign: true }, { row: 60, column: 60 }, added))
+    const placed = changed(placedStarter(project, starter, { sizes: designSizes(starter) }, { row: 60, column: 60 }, added))
     expect(framesOf(placed).map(frameIdOf)).toEqual([firstOf(project), added])
     expect(frameById(placed, firstOf(project))).toEqual(frameById(project, firstOf(project)))
     expect(frameById(placed, added)!.shape).toBe('triangle')
@@ -160,7 +160,7 @@ describe('a new Frame among the others (spec 1214, ticket 1222)', () => {
     const project = withFrameSheet(base, onCanvas(base, { row: 0, column: 0, rows: 6, columns: 4, beads: {}, technique: 'loom' }), { frame: frameIdIn(base) })
     const starter = starterById('triangle')
     const added = newFrameId(project)
-    const placed = changed(placedStarter(project, starter, { sizes: designSizes(starter), useDesign: false }, { row: 3, column: 2 }, added))
+    const placed = changed(placedStarter(project, starter, { sizes: designSizes(starter) }, { row: 3, column: 2 }, added))
     expect(frameMet(placed, added)).toBeUndefined()
     expect(frameById(placed, firstOf(project))).toEqual(frameById(project, firstOf(project)))
   })

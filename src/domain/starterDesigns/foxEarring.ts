@@ -1,0 +1,57 @@
+import { SECOND_EARRING_COLUMN, type FrameLayout } from '../frameLayout'
+import { ramp, type Role, type RoleBead } from './roles'
+
+/** The strand beads are named from this row down (`fringeLayout`). */
+const STRAND_ROW = 1000
+
+/** What the Fox rule reads of a Fringe earring's settings. */
+export interface FoxSettings {
+  topWidth: number
+  topRows: number
+  fringeLength: number
+}
+
+/** The two dots on the top's middle line: where each sits up the top (a fraction of its height) and how wide it grows
+ * toward the base (a fraction of the top's half width there). Under 9 wide they are smaller so they stay apart. */
+function dotsFor(width: number) {
+  return width < 9
+    ? { amber: { at: 0.62, scale: 0.5 }, brown: { at: 0.25, scale: 0.45 } }
+    : { amber: { at: 0.64, scale: 0.95 }, brown: { at: 0.3, scale: 0.6 } }
+}
+
+/** The Fox Fringe earring (ticket 1336): a dark top with two round dots on its middle line, its dark carried down the
+ * strands as a point, then an ombré along each strand's own length, so a V's bands follow the V. Mirror-symmetric, read
+ * from bead centres, so brick, loom and peyote tops and both earrings of a pair work. */
+export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, fringeLength }: FoxSettings): RoleBead[] {
+  const mid = (width - 1) / 2
+  const pairX = layout.pair?.x ?? 0
+  const x0 = Math.min(...layout.positions.filter((position) => position.column < SECOND_EARRING_COLUMN).map((position) => position.x))
+  // The layout is boxed, so y runs down from its top: heights are measured up from the base row's.
+  const baseY = Math.max(...layout.positions.filter((position) => position.row < STRAND_ROW).map((position) => position.y))
+  const height = Math.max(1, topRows) * layout.beadDepth
+  const lengths = new Map<number, number>()
+  for (const { row, column } of layout.positions) if (row >= STRAND_ROW) lengths.set(column, (lengths.get(column) ?? 0) + 1)
+  const dots = dotsFor(width)
+  const inDot = (dx: number, h: number, { at, scale }: { at: number; scale: number }) => {
+    const centre = at * height
+    const radius = Math.max(0.55, scale * (width / 2) * (1 - centre / height))
+    return Math.hypot(dx, h - centre) <= radius + 0.05
+  }
+  const reach = Math.max(1, Math.round(0.42 * fringeLength))
+  return layout.positions.map(({ row, column, x, y }): RoleBead => {
+    const second = column >= SECOND_EARRING_COLUMN
+    const dx = (second ? x - pairX : x) - x0 - mid
+    if (row < STRAND_ROW) {
+      const role: Role = inDot(dx, baseY - y, dots.amber) ? 'accent' : inDot(dx, baseY - y, dots.brown) ? 'body' : 'ground'
+      return { row, column, role }
+    }
+    const strand = column % SECOND_EARRING_COLUMN
+    const k = row - STRAND_ROW
+    const length = lengths.get(column) ?? 1
+    const half = Math.max(0, (width / 2 - 1) * 0.75) * (1 - k / reach)
+    if (Math.abs(strand - mid) <= half) return { row, column, role: 'ground' }
+    const t = length <= 1 ? 1 : k / (length - 1)
+    const stops = [[0, 'body'], [0.3, 'body'], [0.68, 'accent'], [0.74, 'accent'], [0.8, 'tip'], [1, 'tip']] as const
+    return { row, column, role: ramp(stops, t, strand, k) }
+  })
+}

@@ -1,11 +1,11 @@
 {
   "id": "kaleidocycle",
-  "design": "kaleidocycle.json",
   "shape": "kaleidocycle",
   "weave": {"technique": "peyote"},
   "measure": "frame",
+  "pattern": "ombreTurning",
+  "palette": {"ground": "DB310", "body": "DB1221", "light": "DB233", "accent": "DB741"},
   "sizes": [
-    {"id": "partSize", "default": 9, "presets": [9, 11, 13]}
-  ],
-  "picks": []
+    {"id": "partSize", "default": 9}
+  ]
 }

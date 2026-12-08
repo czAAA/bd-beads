@@ -156,7 +156,7 @@ describe('a Frame named by its id (ticket 1216)', () => {
     expect(swapped.palette).toEqual(project.palette)
 
     const starter = starterById('triangle')
-    const placed = changed(placedStarter(project, starter, { sizes: designSizes(starter), useDesign: true }, { row: 30, column: 30 }, SECOND))
+    const placed = changed(placedStarter(project, starter, { sizes: designSizes(starter) }, { row: 30, column: 30 }, SECOND))
     firstUntouched(project, placed)
     expect(frameById(placed, SECOND)!.shape).toBe('triangle')
     // A Custom frame named turns about its own centre, in its own Weave.

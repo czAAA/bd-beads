@@ -5,7 +5,7 @@ import { backBeadsAt, pieceFaceOf, wholePieceOf } from './pieceFaces'
 import { STARTER_BEAD_ID, starterBeadCount, starterById } from './starters'
 
 const delica = findBead(STARTER_BEAD_ID)!
-const faceBeads = (partSize: number) => starterBeadCount(starterById('kaleidocycle'), { sizes: { partSize }, useDesign: false }, delica)
+const faceBeads = (partSize: number) => starterBeadCount(starterById('kaleidocycle'), { sizes: { partSize } }, delica)
 
 describe('a Frame that is one face of a piece (ticket 0876)', () => {
   it('is a Kaleidocycle: one face of four, six of its 24 triangles', () => {
@@ -55,7 +55,7 @@ describe('the beads that join a Kaleidocycle (ticket 0877, the Kali Primer)', ()
 })
 
 describe('a Frame whose back mirrors its face (ticket 0875)', () => {
-  const star = (partSize: number) => starterBeadCount(starterById('star'), { sizes: { partSize }, useDesign: false }, delica)
+  const star = (partSize: number) => starterBeadCount(starterById('star'), { sizes: { partSize } }, delica)
 
   it('counts a whole Star, front and back: every face bead twice, the five tips once', () => {
     expect([3, 5, 10].map(star)).toEqual([85, 245, 995])

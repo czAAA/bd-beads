@@ -282,10 +282,10 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
   })
 
   it('steps a Fringe earring\'s point from its base row up (ticket 0814)', () => {
-    const earring = { shape: 'fringeEarring' as const, settings: { topWidth: 3, topRows: 2 + 2, fringeStyle: 'straight' as const, fringeLength: 2 }, rows: 1, columns: 1, technique: 'brick' as const }
+    const earring = { shape: 'fringeEarring' as const, settings: { topWidth: 3, topRows: 3 + 2, fringeStyle: 'straight' as const, fringeLength: 2 }, rows: 1, columns: 1, technique: 'brick' as const }
     const order = rowOrderOf(earring)
-    // Top rows past the point of 2 rows are cut to it: no body is stepped before it.
-    expect(order.count).toBe(2 + 3)
+    // Top rows past the point of 3 rows are cut to it: no body is stepped before it.
+    expect(order.count).toBe(3 + 3)
     expect([0, 1].map((pass) => order.stepOf?.(pass))).toEqual([1, 2].map((number) => ({ kind: 'row', number })))
     expect([0, 1].map((pass) => order.positionsOf(pass).length)).toEqual([3, 2])
     expect(order.positionsOf(0)).toEqual([0, 1, 2].map((column) => ({ row: 0, column })))

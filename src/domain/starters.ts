@@ -1,25 +1,31 @@
 import { findBead, type Bead } from './beads'
-import { forEachBead, type BeadMap } from './canvas'
+import type { BeadMap } from './canvas'
 import { frameChanged, type FrameChange, type FrameChangeResult } from './changeFrame'
 import { landedClear } from './frameLanding'
-import { changedSettings, customFrameSize, followsWeave, frameGeometry, frameLayoutOf, frameShapeOf, settingsOf, settingValuesOf, type FrameShapeId, type FrameSettingName, type FrameSettings, type QuarterTurns } from './frameShape'
+import { changedSettings, customFrameSize, followsWeave, frameGeometry, frameLayoutOf, frameShapeOf, settingsOf, settingValuesOf, type FrameShapeId, type FrameSettingName, type FrameSettings, type FringeStyle, type QuarterTurns } from './frameShape'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
 import { createProject, type CreateProjectInput } from './createProject'
 import { resolveProjectBead } from './projectBead'
-import { sameWeave, weaveOf } from './layerWeave'
-import { frameToLay, withBackground, withCanvas, withLayer } from './layerRecord'
+import { weaveOf } from './layerWeave'
+import { canvasOf, frameToLay, withBackground, withCanvas, withLayer } from './layerRecord'
+import { tableTurnOf } from './table'
 import type { Background, Project } from './project'
-import { decodeBeads, type EncodedBeads } from './projectEncoding'
 import { estimatedSizeMm } from './projectSize'
-import { pairMirrored } from './mirror'
+import { addUsedColor, type PaletteCodes, type PaletteIds } from './palette'
+import { setPalette } from './paletteEdits'
+import { foxEarring } from './starterDesigns/foxEarring'
+import { ombreShape } from './starterDesigns/ombreShape'
+import type { Role, RoleBead } from './starterDesigns/roles'
+import { delicaColors, type StarterColors, type StarterPalette } from './starterDesigns/starterColors'
+import { stripMotif, type StripMotif } from './starterDesigns/stripMotifs'
 import { backBeadsAt } from './pieceFaces'
 import type { SettingSpec } from './settingSpec'
 import { beadCell, describeWeave, withCell, type Weave } from './weave'
 import categories from '../data/starters/categories.json'
 
-// The Starters (spec 0590, tickets 0596, 0597, 0633; StarterGallery card): each a design for a Frame at one best
-// size, kept with the app in `src/data/starters/` as a manifest (`<id>.starter.json`) beside its design, its Frame's
-// size and beads alone (ticket 0636). A new one is data alone.
+// The Starters (spec 0590, tickets 0596, 0597, 0633, 1336; StarterGallery card): each a pattern for a Frame, drawn at any
+// size in real Delica colors by a generator rule (ADR 0108), kept with the app in `src/data/starters/` as a manifest
+// (`<id>.starter.json`). A new one on an existing pattern is data alone.
 
 /** The Starter gallery's categories. */
 export type StarterCategoryId = 'shapes' | 'earrings' | 'rings' | 'bands'
@@ -31,17 +37,7 @@ export type StarterId = string
  * size (EU: the inside round in mm) or Wrist (cm, measured snug). */
 export type StarterSizeName = FrameSettingName | 'width' | 'ringSize' | 'wrist'
 
-/** What a Starter's setup chooses: a Fringe earring's style, or how a Band fits. */
-export type StarterPickName = 'fringeStyle' | 'fit'
-
-/** How a Band sits on the wrist (StarterGallery card): the ease added to the wrist, 1, 1.5 or 2 cm. */
-export type BandFit = 'snug' | 'comfortable' | 'loose'
-
-/** Each Fit's ease, in mm.
- * @internal The registry test checks every Band's Fits have one. */
-export const BAND_EASE_MM: Readonly<Record<BandFit, number>> = { snug: 10, comfortable: 15, loose: 20 }
-
-/** The Bead the designs are made for and the cards are drawn and counted with (StarterGallery card): Delica 11/0. */
+/** The Bead the cards are drawn and counted with (StarterGallery card): Delica 11/0. */
 export const STARTER_BEAD_ID = 'miyuki/delica/11-0'
 
 /** What the Homepage's first Project starts on (ticket 0945): peyote on the Starters' Bead, the piece the Homepage and
@@ -51,71 +47,54 @@ export const FIRST_PROJECT_START: Readonly<CreateProjectInput> = { technique: 'p
 /** What a Band leaves for its clasp, in mm (StarterGallery card). */
 export const BAND_CLASP_MM = 15
 
+/** A Band's ease round the wrist, in mm: what a comfortable fit was before Fit went (ticket 1336). */
+const BAND_EASE_MM = 15
+
 /** A Ring runs small once woven, so its band is this much longer than the finger's round, in mm (StarterGallery card). */
 const RING_EASE_MM = 4
 
-/** The usual US Ring sizes, offered as chips when the Size system is US. */
-export const US_RING_PRESETS: readonly number[] = [5, 6, 7, 8, 9]
-
 /** How a Starter's Frame is sized and measured, the rule its manifest names (ticket 0633): `frame` by its Frame shape's
  * settings, `ring` and `band` as a strip woven across its width (ticket 0832), shown lying across, as long as the
- * finger's round or the wrist with its Fit. */
+ * finger's round or the wrist. */
 type StarterMeasureRule = 'frame' | 'ring' | 'band'
 
-/** One size of a Starter, in the shape every setting has (ADR 0078): its default is the value its design is made for,
- * never cropped, scaled or repeated to another; its presets the usual values offered as chips. */
+/** The pattern a Starter's design is drawn by (ADR 0108): one generator module each, or a strip's motif. */
+type StarterPattern = 'fox' | 'ombre' | 'ombreTurning' | StripMotif
+
+/** One size of a Starter, in the shape every setting has (ADR 0078): its default is where the setup starts. */
 export type StarterSize = SettingSpec<StarterSizeName> & {
-  presets: readonly number[]
   /** Left out of a card's caption, where it would make it too long. */
   caption?: false
 }
 
-/** One choice of a Starter: the value its design is made for, the values offered, and the size the setup shows it
- * before (a Fringe style before the Fringe length), or after them all. */
-export interface StarterPick {
-  id: StarterPickName
-  default: string
-  values: readonly string[]
-  before?: StarterSizeName
-}
-
-/** A size as a manifest gives it: one of its Frame shape's settings names only what differs from the shape's own (the design's
- * default and presets), any other every field. */
+/** A size as a manifest gives it: one of its Frame shape's settings names only what differs from the shape's own, any
+ * other every field. */
 type ManifestSize = Partial<StarterSize> & Pick<StarterSize, 'id'>
 
-/** A Starter's manifest (ticket 0633), the file `<id>.starter.json` beside its design: its Frame shape, its Frame's
- * Weave, its sizes and choices, how it is measured, and whether it is made as a pair (an earring).
+/** A Starter's manifest (ticket 0633), the file `<id>.starter.json`: its Frame shape, its Frame's Weave, its sizes, its
+ * pattern and palette (ADR 0108), how it is measured, and whether it is made as a pair (an earring).
  * @internal The registry test reads every manifest file as one, to find any no category lists. */
 export interface StarterManifest {
   id: StarterId
-  /** Its design's file name, beside it: the design's Frame size and beads (StoredDesign). */
-  design: string
   /** Its Frame shape: a Shape's or an earring's; none for a Ring or Band, a Frame without one. */
   shape?: FrameShapeId
   /** Its Frame's Weave (ADR 0079): its only Technique, one its Frame shape supports, and that Technique's settings. */
   weave: Weave
   measure: StarterMeasureRule
   pair?: true
+  /** How a Fringe earring's strands hang: fixed by the Starter, as the Earrings page names it. */
+  fringeStyle?: FringeStyle
+  pattern: StarterPattern
+  /** Its colors by role, in Miyuki Delica codes. */
+  palette: StarterPalette
   sizes: readonly ManifestSize[]
-  picks: readonly StarterPick[]
 }
 
-/** A Starter's design as its file stores it (ticket 0636): its Frame's rows and columns, and its beads in the compact
- * encoding a Project file uses (ADR 0009), by their position in the layout or the rectangle. A Ring's or Band's is
- * drawn as peyote weaves it (ticket 0832): its length in rows, its Width in columns. */
-interface StoredDesign {
-  rows: number
-  columns: number
-  encodedBeads: EncodedBeads
-}
-
-/** A ready-made design for a Frame (ADR 0077): its manifest, its sizes in full, its category and its stored design. A
- * Ring or Band is a Frame without a Frame shape, sized for the finger or the wrist. */
-export interface Starter extends Omit<StarterManifest, 'design' | 'sizes'> {
+/** A ready-made pattern for a Frame (ADR 0077): its manifest, its sizes in full and its category. A Ring or Band is a
+ * Frame without a Frame shape, sized for the finger or the wrist. */
+export interface Starter extends Omit<StarterManifest, 'sizes'> {
   category: StarterCategoryId
   sizes: readonly StarterSize[]
-  /** Its design as its file stores it. */
-  file: StoredDesign
 }
 
 /** A category of the gallery: its Starters in the order its step shows them, and the one whose design is its picture. */
@@ -125,20 +104,17 @@ export interface StarterCategory {
   best: Starter
 }
 
-const FOLDER = '../data/starters/'
 const MANIFESTS = import.meta.glob<StarterManifest>('../data/starters/*.starter.json', { eager: true, import: 'default' })
-const DESIGNS = import.meta.glob<StoredDesign>(['../data/starters/*.json', '!**/*.starter.json', '!**/categories.json'], { eager: true, import: 'default' })
 
-/** A size in full: a setting of the Starter's Frame shape takes the shape's range, default and presets where it gives
- * none. */
+/** A size in full: a setting of the Starter's Frame shape takes the shape's range and default where it gives none. */
 function sizeOf(shape: FrameShapeId | undefined, size: ManifestSize): StarterSize {
   const own = frameShapeOf({ shape })?.settings.find((each) => each.id === size.id)
-  return { presets: [], ...own, ...size } as StarterSize
+  return { ...own, ...size } as StarterSize
 }
 
 /** A Starter from its manifest, in the category that lists it. */
-function starterOf({ design, sizes, ...manifest }: StarterManifest, category: StarterCategoryId): Starter {
-  return { ...manifest, category, sizes: sizes.map((size) => sizeOf(manifest.shape, size)), file: DESIGNS[FOLDER + design] }
+function starterOf({ sizes, ...manifest }: StarterManifest, category: StarterCategoryId): Starter {
+  return { ...manifest, category, sizes: sizes.map((size) => sizeOf(manifest.shape, size)) }
 }
 
 const BY_ID = new Map(Object.values(MANIFESTS).map((manifest) => [manifest.id, manifest]))
@@ -155,51 +131,25 @@ export function starterById(id: StarterId): Starter {
   return STARTER_CATEGORIES.flatMap((each) => each.starters).find((starter) => starter.id === id)!
 }
 
-/** A Starter's design as read: its Frame's beads and size. */
-interface Design {
-  beads: BeadMap
-  rows: number
-  columns: number
-}
-
-const designs = new Map<StarterId, Design>()
-
-function designOf(starter: Starter): Design {
-  const known = designs.get(starter.id)
-  if (known) return known
-  const { rows, columns, encodedBeads } = starter.file
-  const design = { beads: decodeBeads(encodedBeads), rows, columns }
-  designs.set(starter.id, design)
-  return design
-}
-
-/** A Starter's design: the beads of its Frame. Read once.
- * @internal Tests compare a new Project with the Starter's own beads. */
-export function starterDesign(starter: Starter): BeadMap {
-  return designOf(starter).beads
-}
-
 /** A Starter's sizes as the setup holds them: a value for each, a Ring size always in EU. */
 export type StarterSizes = Partial<Record<StarterSizeName, number>>
 
-/** A Starter's choices as the setup holds them. */
-export type StarterPicks = Partial<Record<StarterPickName, string>>
-
-/** What the setup asks of a Starter: its sizes and choices, and whether the design is put in place or the Frame starts
- * empty. The design goes in only at its own sizes and choices; any not given are the design's. */
+/** What the setup asks of a Starter: its sizes (any not given are its defaults), and the Frame's Weave and the colors
+ * its design is laid in. The design is always laid in, at these sizes (ADR 0108). */
 export interface StarterChoice {
   sizes: StarterSizes
-  picks?: StarterPicks
-  useDesign: boolean
   /** The Frame's Weave as the setup sets it (ticket 0671); the Starter's own where none is given. */
   weave?: Weave
+  /** The colors by role: the manifest's Delica codes where none are given; the nearest of another Bead line's catalog. */
+  colors?: StarterColors
 }
 
-/** The rest of the Frame's Layer settings a Starter's setup sets (ADR 0079, ticket 0671): its Bead and Background.
- * Left out, a Frame keeps what it would have had: a new one the Canvas's, one replaced its own. */
+/** The rest of the Frame's Layer settings a Starter's setup sets (ADR 0079, ticket 0671): its Bead and, on New Project,
+ * the device's start Background (the setup has no control for it, ticket 1336). Left out, a Frame keeps what it would
+ * have had: a new one the Canvas's, one replaced its own. */
 export interface StarterLayerSettings {
   beadId: string
-  background: Background
+  background?: Background
 }
 
 /** What a Starter's setup asks on New Project (ticket 0671): its choice, the Frame's Layer settings and a name. */
@@ -210,61 +160,31 @@ function weaveIn(starter: Starter, choice: Pick<StarterChoice, 'weave'>): Weave 
   return weaveOf(choice.weave ?? starter.weave)
 }
 
-/** A Starter's sizes as its design is made. */
+/** A Starter's sizes as the setup starts. */
 export function designSizes(starter: Starter): StarterSizes {
   return Object.fromEntries(starter.sizes.map((size) => [size.id, size.default]))
 }
 
-/** A Starter's choices as its design is made. */
-export function designPicks(starter: Starter): StarterPicks {
-  return Object.fromEntries(starter.picks.map((pick) => [pick.id, pick.default]))
-}
-
-/** A size the choice sets, or the design's where it sets none. */
+/** A size the choice sets, or the Starter's default where it sets none. */
 function sizeIn(starter: Starter, sizes: StarterSizes, id: StarterSizeName): number {
   return sizes[id] ?? starter.sizes.find((each) => each.id === id)!.default
 }
 
-/** A choice the setup makes, or the design's where it makes none. */
-function pickIn(starter: Starter, picks: StarterPicks | undefined, id: StarterPickName): string {
-  return picks?.[id] ?? starter.picks.find((each) => each.id === id)!.default
-}
-
-/** What a setup has moved off its Starter's design: a size, a choice, or a Custom frame's Weave, whose layout the design's
- * beads are named by (a Fringe earring's top, ticket 0814). */
-export type DesignDifference = { size: StarterSize } | { pick: StarterPick } | { weave: Weave }
-
-/** The design's Weave, sizes and choices a setup has moved away from, in the setup's order; none when the design fits.
- * A Ring size set in US counts as the whole EU size it comes to. */
-export function designDifferences(starter: Starter, { sizes, picks, weave }: Pick<StarterChoice, 'sizes' | 'picks' | 'weave'>): DesignDifference[] {
-  const rewoven = starter.measure === 'frame' && weave !== undefined && !sameWeave(weaveOf(weave), weaveOf(starter.weave))
-  return [
-    ...(rewoven ? [{ weave: starter.weave }] : []),
-    ...starter.sizes.filter((size) => Math.round(sizeIn(starter, sizes, size.id)) !== size.default).map((size) => ({ size })),
-    ...starter.picks.filter((pick) => pickIn(starter, picks, pick.id) !== pick.default).map((pick) => ({ pick })),
-  ]
-}
-
-/** Whether a choice's sizes and choices are the design's. */
-export function designFits(starter: Starter, choice: Pick<StarterChoice, 'sizes' | 'picks' | 'weave'>): boolean {
-  return designDifferences(starter, choice).length === 0
-}
-
-/** The range each of a Starter's sizes may take with the others as they are: on a Fringe earring, Top rows up to the
- * height of its point (ticket 0814). */
+/** The range each of a Starter's sizes may take with the others as they are: on a Fringe earring, Top rows up to what
+ * the widest point allows (ticket 1336). */
 export function starterSizeRanges(starter: Starter, sizes: StarterSizes, weave: Weave = starter.weave): Partial<Record<StarterSizeName, { min: number; max: number }>> {
   const custom = new Map(settingValuesOf({ shape: starter.shape, settings: customSettings(starter, { sizes }), ...weave }).map((each) => [each.name as StarterSizeName, each]))
-  return Object.fromEntries(starter.sizes.map(({ id, min, max }) => [id, { min, max: custom.get(id)?.max ?? max }]))
+  return Object.fromEntries(starter.sizes.map(({ id, min, max }) => [id, { min: custom.get(id)?.min ?? min, max: custom.get(id)?.max ?? max }]))
 }
 
-/** A Starter's sizes with one set from its stepper or a chip (ticket 0814): within its range, and on a Custom frame
- * Starter kept together as a change of its Frame shape's settings keeps them (a Fringe earring's Top rows stop at its
- * point, a Width keeps a whole point whole, and a V fringe's length moves with it, ticket 0816, as the choices `picks` have it). */
-export function sizesWith(starter: Starter, sizes: StarterSizes, id: StarterSizeName, value: number, weave: Weave = starter.weave, picks?: StarterPicks): StarterSizes {
+/** A Starter's sizes with one set from its stepper (tickets 0814, 1336): within its range, and on a Custom frame Starter
+ * kept together as a change of its Frame shape's settings keeps them (a Fringe earring's Top rows + at its point grow
+ * its Width, a Width keeps a whole point whole, and a V fringe's length moves with it, ticket 0816). */
+export function sizesWith(starter: Starter, sizes: StarterSizes, id: StarterSizeName, value: number, weave: Weave = starter.weave): StarterSizes {
   const { min, max } = starterSizeRanges(starter, sizes, weave)[id]!
   const set = { ...sizes, [id]: Math.min(max, Math.max(min, Math.round(value))) }
   if (starter.measure !== 'frame') return set
-  const changed = changedSettings({ shape: starter.shape, settings: customSettings(starter, { sizes, picks }), ...weave }, { [id]: set[id] })
+  const changed = changedSettings({ shape: starter.shape, settings: customSettings(starter, { sizes }), ...weave }, { [id]: set[id] })
   return Object.fromEntries(starter.sizes.map((size) => [size.id, changed[size.id as FrameSettingName] ?? set[size.id]]))
 }
 
@@ -276,17 +196,17 @@ export function sizesIn(starter: Starter, sizes: StarterSizes, weave: Weave): St
   return Object.fromEntries(starter.sizes.map((size) => [size.id, kept[size.id as FrameSettingName] ?? sizeIn(starter, sizes, size.id)]))
 }
 
-/** A strip rule's length round the finger or wrist, in mm: a Ring's size and its ease, or a Band's wrist with its Fit's
- * ease, less the clasp. */
-const STRIP_LENGTH_MM: Readonly<Record<Exclude<StarterMeasureRule, 'frame'>, (starter: Starter, choice: Pick<StarterChoice, 'sizes' | 'picks'>) => number>> = {
+/** A strip rule's length round the finger or wrist, in mm: a Ring's size and its ease, or a Band's wrist and its ease,
+ * less the clasp. */
+const STRIP_LENGTH_MM: Readonly<Record<Exclude<StarterMeasureRule, 'frame'>, (starter: Starter, choice: Pick<StarterChoice, 'sizes'>) => number>> = {
   ring: (starter, { sizes }) => sizeIn(starter, sizes, 'ringSize') + RING_EASE_MM,
-  band: (starter, { sizes, picks }) => sizeIn(starter, sizes, 'wrist') * 10 + (BAND_EASE_MM[pickIn(starter, picks, 'fit') as BandFit] ?? BAND_EASE_MM.comfortable) - BAND_CLASP_MM,
+  band: (starter, { sizes }) => sizeIn(starter, sizes, 'wrist') * 10 + BAND_EASE_MM - BAND_CLASP_MM,
 }
 
-/** A Custom frame Starter's settings for a choice: its sizes and choices in its Frame shape's settings. */
-function customSettings(starter: Starter, { sizes, picks }: Pick<StarterChoice, 'sizes' | 'picks'>): FrameSettings {
+/** A Custom frame Starter's settings for a choice: its sizes in its Frame shape's settings, its Fringe style and pair. */
+function customSettings(starter: Starter, { sizes }: Pick<StarterChoice, 'sizes'>): FrameSettings {
   const numbers = Object.fromEntries(starter.sizes.map(({ id }) => [id, sizeIn(starter, sizes, id)]))
-  return { ...numbers, ...Object.fromEntries(starter.picks.map(({ id }) => [id, pickIn(starter, picks, id)])), ...(starter.pair ? { pair: true as const } : {}) }
+  return { ...numbers, ...(starter.fringeStyle ? { fringeStyle: starter.fringeStyle } : {}), ...(starter.pair ? { pair: true as const } : {}) }
 }
 
 /** Whether a strip's length runs down a Weave's rows (ticket 0832). A strip is woven across its width, the thread from
@@ -310,14 +230,13 @@ function seenTurn(starter: Starter, weave: Weave): number | undefined {
 }
 
 /** A Starter's Frame rows and columns for a choice on a Bead: a Custom frame's rectangle; a Ring or Band its length in
- * beads on their sides (the design's own when put in place) and its Width, as its Weave works a strip (`runsDown`).
+ * beads on their sides and its Width, as its Weave works a strip (`runsDown`).
  * @internal Its test checks each Starter's size on its own. */
 export function starterFrameSize(starter: Starter, choice: StarterChoice, bead: Bead): GridDimensions {
   const weave = weaveIn(starter, choice)
   if (starter.measure === 'frame') return customFrameSize(starter.shape!, customSettings(starter, choice), undefined, weave, beadCell(bead, weave.technique))
   const step = describeWeave(weave).stepMm(bead)
-  const worked = Math.max(1, Math.round(STRIP_LENGTH_MM[starter.measure](starter, choice) / (runsDown(weave) ? step.down : step.across)))
-  const length = choice.useDesign && designFits(starter, choice) ? designOf(starter).rows : worked
+  const length = Math.max(1, Math.round(STRIP_LENGTH_MM[starter.measure](starter, choice) / (runsDown(weave) ? step.down : step.across)))
   const width = sizeIn(starter, choice.sizes, 'width')
   return runsDown(weave) ? { rows: length, columns: width } : { rows: width, columns: length }
 }
@@ -366,39 +285,44 @@ export function starterMeasure(starter: Starter, choice: StarterChoice, bead: Be
   return { shape: 'band', widthMm, lengthMm, rows: round }
 }
 
-const designsAlongRows = new Map<StarterId, BeadMap>()
-
-/** A strip's design laid along a Weave's rows (brick stitch, ticket 0832): its rows the columns, which is the design
- * lying across seen in a mirror. The mirror keeps the stagger in register: peyote's odd lines, turned, sit half a
- * bead left, brick's half a bead right. Made once. */
-function designAlongRows(starter: Starter): BeadMap {
-  const known = designsAlongRows.get(starter.id)
-  if (known) return known
-  const { beads } = designOf(starter)
-  const along: BeadMap = {}
-  forEachBead(beads, (row, column, color) => ((along[column] ??= {})[row] = color))
-  designsAlongRows.set(starter.id, along)
-  return along
+/** The roles a Starter's pattern gives every bead of its Frame at a choice: the generator its manifest names (ADR 0108),
+ * on the Frame's layout or, for a strip, its bead centres. */
+function designRoles(starter: Starter, choice: StarterChoice, bead: Bead): RoleBead[] {
+  const weave = withCell(weaveIn(starter, choice), beadCell(bead, weaveIn(starter, choice).technique))
+  if (starter.measure !== 'frame') {
+    const { rows, columns } = starterFrameSize(starter, choice, bead)
+    return stripMotif(starter.pattern as StripMotif, rows, columns, weave, runsDown(weave))
+  }
+  const settings = customSettings(starter, choice)
+  const layout = frameLayoutOf({ shape: starter.shape, settings, ...weave })!
+  if (starter.pattern === 'fox') return foxEarring(layout, { topWidth: sizeIn(starter, choice.sizes, 'topWidth'), topRows: sizeIn(starter, choice.sizes, 'topRows'), fringeLength: sizeIn(starter, choice.sizes, 'fringeLength') })
+  return ombreShape(layout, starter.pattern === 'ombreTurning')
 }
 
-/** The beads a Starter puts in place: its design when asked for at its sizes and choices, else none. */
-function chosenBeads(starter: Starter, choice: StarterChoice, bead: Bead): BeadMap {
-  if (!choice.useDesign || !designFits(starter, choice)) return {}
-  if (starter.pair) return pairedDesign(starter, choice, bead)
-  return starter.measure === 'frame' || runsDown(weaveIn(starter, choice)) ? starterDesign(starter) : designAlongRows(starter)
+/** The colors a choice lays a Starter's design in: the setup's, or the manifest's own Delica codes. */
+function colorsOf(starter: Starter, choice: Pick<StarterChoice, 'colors'>): StarterColors {
+  return choice.colors ?? delicaColors(starter.palette)
 }
 
-/** A pair's design: the earring's beads, and the second earring's beads where Mirror lays them, its reflection. */
-function pairedDesign(starter: Starter, choice: StarterChoice, bead: Bead): BeadMap {
-  const weave = weaveIn(starter, choice)
-  const layout = frameLayoutOf({ shape: starter.shape, settings: customSettings(starter, choice), ...weave, cell: beadCell(bead, weave.technique) })
-  const paired: BeadMap = {}
-  forEachBead(starterDesign(starter), (row, column, color) => {
-    ;(paired[row] ??= {})[column] = color
-    const mate = layout && pairMirrored(layout, { row, column })
-    if (mate) (paired[mate.row] ??= {})[mate.column] = color
-  })
-  return paired
+/** The beads a Starter puts in place: its pattern at its sizes, in its colors (ADR 0108). */
+function starterBeads(starter: Starter, choice: StarterChoice, bead: Bead): BeadMap {
+  const colors = colorsOf(starter, choice)
+  const beads: BeadMap = {}
+  for (const { row, column, role } of designRoles(starter, choice, bead)) (beads[row] ??= {})[column] = colors[role]!.hex
+  return beads
+}
+
+/** The Palette's ids and codes with the design's colors in, last in their catalog's section, each with its code. */
+function withDesignColors(project: Project, colors: StarterColors, roles: readonly Role[]): Project {
+  let ids: PaletteIds = project.palette
+  let codes: PaletteCodes = {}
+  for (const role of roles) {
+    const { hex, code } = colors[role]!
+    const joined = addUsedColor(ids, hex, { ...project.paletteCodes, ...codes }, code)
+    ids = joined.ids
+    codes = { ...codes, ...joined.codes }
+  }
+  return setPalette(project, ids, codes)
 }
 
 /** Add Frame from Starter (tickets 0596, 0671, 1222): the Starter's Frame as a new Frame round a Canvas position, in the
@@ -406,25 +330,32 @@ function pairedDesign(starter: Starter, choice: StarterChoice, bead: Bead): Bead
  * margin it goes to the nearest place clear of them (spec 1214). */
 export function placedStarter(project: Project, starter: Starter, choice: StarterChoice & Partial<StarterLayerSettings>, centre: GridPosition, ref: FrameRef): FrameChangeResult {
   const bead = choice.beadId === undefined ? undefined : findBead(choice.beadId)
-  const placement = starterPlacement(starter, choice, centre, bead ?? resolveProjectBead(project)!)
+  const placement = starterPlacement(starter, choice, centre, bead ?? resolveProjectBead(project)!, project)
   const placed = frameChanged(project, placement, ref)
   if (placed.kind !== 'changed') return placed
-  if (!bead && choice.background === undefined) return { kind: 'changed', project: landedClear(placed.project, ref) }
+  const colored = (laid: Project) => withDesignColors(laid, colorsOf(starter, choice), usedRoles(starter))
+  if (!bead && choice.background === undefined) return { kind: 'changed', project: colored(landedClear(placed.project, ref)) }
   // Laid again once it has its Bead, so it lies round the centre at that Bead's size.
   const dressed = withLayer(placed.project, ref, { bead })
   const again = frameChanged(choice.background === undefined ? dressed : withBackground(dressed, ref, choice.background), placement, ref)
-  return again.kind === 'changed' ? { kind: 'changed', project: landedClear(again.project, ref) } : again
+  return again.kind === 'changed' ? { kind: 'changed', project: colored(landedClear(again.project, ref)) } : again
+}
+
+/** The roles a Starter's manifest gives a code, in a fixed order. */
+function usedRoles(starter: Starter): Role[] {
+  return (['ground', 'body', 'light', 'accent', 'tip'] as const).filter((role) => starter.palette[role] !== undefined)
 }
 
 /** The Frame change that puts a Starter's Frame in place round a Canvas position, a Ring's or Band's length in `bead`
  * and its angle the one it is seen at (`seenTurn`), on the Canvas's grid. */
-function starterPlacement(starter: Starter, choice: StarterChoice, centre: GridPosition, bead: Bead): FrameChange {
-  const beads = chosenBeads(starter, choice, bead)
+function starterPlacement(starter: Starter, choice: StarterChoice, centre: GridPosition, bead: Bead, project: Project): FrameChange {
+  const beads = starterBeads(starter, choice, bead)
   const weave = weaveIn(starter, choice)
-  const seen = seenTurn(starter, weave)
-  // Its quarter turn on the Table is the one it is seen at (ticket 1188, spec 1234).
-  const quarterTurns = seen === undefined ? undefined : ((seen / 90) as QuarterTurns)
-  const turned = quarterTurns === undefined ? {} : { quarterTurns }
+  // Its quarter turn on the Table is the one it is seen at less the Table's own turn, so it lands on screen as charted
+  // whatever the Table turn (tickets 1188, 1336, spec 1234). A Fringe earring is seen as the Canvas shows its Weave.
+  const intended = seenTurn(starter, weave) ?? canvasOf(project).orientation
+  const quarterTurns = ((((Math.round((intended - tableTurnOf(project)) / 90) % 4) + 4) % 4) as QuarterTurns)
+  const turned = { quarterTurns }
   if (starter.shape) return { custom: { shape: starter.shape, settings: customSettings(starter, choice), centre, beads, weave, ...turned } }
   const { rows, columns } = starterFrameSize(starter, choice, bead)
   return { place: { frame: { rows, columns }, centre, weave, beads, ...turned } }
@@ -443,13 +374,8 @@ export function starterProject(starter: Starter, choice: StarterChoice & Pick<St
   return placed.kind === 'changed' ? placed.project : project
 }
 
-/** A Ring size in US sizes, to the nearest half, from the EU one (the inside round in mm): US size n is
+/** A Ring size in US sizes, to the nearest half, from the EU one (the inside round in mm), the setup's read-only hint: US size n is
  * 11.63 + 0.8128 × n mm across, as the usual conversion charts give it. */
 export function usRingSize(eu: number): number {
   return Math.round(((eu / Math.PI - 11.63) / 0.8128) * 2) / 2
-}
-
-/** A US Ring size as the EU one, the inside round in mm. */
-export function euRingSize(us: number): number {
-  return Math.PI * (11.63 + 0.8128 * us)
 }

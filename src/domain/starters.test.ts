@@ -8,18 +8,12 @@ import { createProject } from './createProject'
 import { weaveOf } from './layerWeave'
 import { TECHNIQUES } from './weave'
 import {
-  BAND_EASE_MM,
-  designDifferences,
-  designFits,
-  designPicks,
   designSizes,
-  euRingSize,
   placedStarter,
   STARTER_BEAD_ID,
   STARTER_CATEGORIES,
   starterBeadCount,
   starterById,
-  starterDesign,
   starterFrameSize,
   starterMeasure,
   starterProject,
@@ -29,6 +23,8 @@ import {
   type StarterManifest,
 } from './starters'
 import { beadsOfLayer, canvasOf, frameOf, withBackground } from './layerRecord'
+import { withTableTurned } from './framePlacement'
+import { STARTER_DELICA_HEX } from './starterDesigns/starterColors'
 import { frameGeometryOf } from './layers'
 import { laidFrame } from './frameOrientation'
 import { rotateCanvas } from './rotate'
@@ -38,7 +34,7 @@ import { placeOf } from '../testUtils/placeOf'
 const beadId = 'miyuki/delica/11-0'
 const delica = findBead(beadId)!
 const allStarters = STARTER_CATEGORIES.flatMap((category) => category.starters)
-const asDesigned = (id: Parameters<typeof starterById>[0]) => ({ sizes: designSizes(starterById(id)), useDesign: true })
+const asDesigned = (id: Parameters<typeof starterById>[0]) => ({ sizes: designSizes(starterById(id)) })
 
 describe('the Starter registry', () => {
   it('has the Shapes, Earrings, Rings and Bands, each with its best design', () => {
@@ -63,7 +59,7 @@ describe('the Starter registry', () => {
   it('estimates a Kite of 15, 21 and 30 rows at 128, 242 and 480 beads, about as wide as it is tall (ticket 0874)', () => {
     const kite = starterById('kite')
     const estimates = [15, 21, 30].map((rows) => {
-      const choice = { sizes: { rows }, useDesign: false }
+      const choice = { sizes: { rows } }
       const measure = starterMeasure(kite, choice, delica)
       return [starterBeadCount(kite, choice, delica), measure.shape === 'frame' && Math.round(measure.widthMm), measure.shape === 'frame' && Math.round(measure.heightMm)]
     })
@@ -75,27 +71,26 @@ describe('the Starter registry', () => {
   })
 
   it('measures a Star of Part size 10 in Delica 11/0 about 5 cm across, as a MiniStar is (ticket 0875)', () => {
-    const { widthMm } = starterMeasure(starterById('star'), { sizes: { partSize: 10 }, useDesign: false }, delica) as { widthMm: number }
+    const { widthMm } = starterMeasure(starterById('star'), { sizes: { partSize: 10 } }, delica) as { widthMm: number }
     // The bead centres span 36.8 bead widths; the box adds half a bead's diagonal each side.
     expect(widthMm).toBeGreaterThan(48)
     expect(widthMm).toBeLessThan(51)
   })
 
   for (const starter of allStarters) {
-    it(`fills every position of the ${starter.id} design's Frame, and nothing beyond it`, () => {
-      const beads = starterDesign(starter)
-      const layout = frameLayoutOf({ shape: starter.shape, settings: { ...designSizes(starter), ...designPicks(starter) } as FrameSettings })
-      const { rows, columns } = starterFrameSize(starter, { sizes: designSizes(starter), useDesign: true }, delica)
+    it(`lays the ${starter.id} pattern on every position of its Frame, in its four Delica colors and nowhere beyond it`, () => {
+      const project = starterProject(starter, { name: 'Piece', beadId, ...asDesigned(starter.id) })
+      const beads = frameOf(project)!.beads
+      const layout = frameLayoutOf({ shape: starter.shape, settings: { ...designSizes(starter), ...(starter.fringeStyle ? { fringeStyle: starter.fringeStyle } : {}), ...(starter.pair ? { pair: true } : {}) } as FrameSettings })
+      const { rows, columns } = starterFrameSize(starter, { sizes: designSizes(starter) }, delica)
       const positions = layout ? layout.positions : Array.from({ length: rows * columns }, (_unused, index) => ({ row: Math.floor(index / columns), column: index % columns }))
       expect(beadCount(beads)).toBe(positions.length)
-      for (const { row, column } of positions) expect(beads[row]?.[column]).toMatch(/^#[0-9a-f]{6}$/)
+      const colors = new Set(Object.values(STARTER_DELICA_HEX))
+      for (const { row, column } of positions) expect(colors.has(beads[row]?.[column] ?? '')).toBe(true)
     })
 
-    it(`offers the ${starter.id} design's sizes among its chips, every chip within its range`, () => {
-      for (const { default: size, presets, min, max } of starter.sizes) {
-        expect(presets).toContain(size)
-        for (const preset of presets) expect(preset >= min && preset <= max).toBe(true)
-      }
+    it(`keeps every size of ${starter.id} on a range its default is inside, with a stepper that can always move`, () => {
+      for (const { default: size, min, max } of starter.sizes) expect(size >= min && size <= max).toBe(true)
     })
   }
 })
@@ -104,19 +99,24 @@ describe('the Starter manifests (ticket 0633)', () => {
   const files = import.meta.glob<StarterManifest>('../data/starters/*.starter.json', { eager: true, import: 'default' })
   const manifests = Object.entries(files).map(([path, manifest]) => ({ file: path.split('/').pop()!, manifest }))
 
-  it('lists every manifest in one category, once, each under its own file name and with a design beside it', () => {
+  it('lists every manifest in one category, once, each under its own file name', () => {
     for (const { file, manifest } of manifests) expect(file, 'its file name').toBe(`${manifest.id}.starter.json`)
     expect(allStarters.map((starter) => starter.id).sort(), 'listed once each').toEqual(manifests.map(({ manifest }) => manifest.id).sort())
-    for (const starter of allStarters) expect(starterDesign(starter), `${starter.id}'s design`).not.toEqual({})
     for (const category of STARTER_CATEGORIES) expect(category.starters, `${category.id}'s best`).toContain(category.best)
   })
 
-  it('keeps each design as its Frame\'s size and beads alone, no Project around them (ticket 0636)', () => {
-    for (const starter of allStarters) expect(Object.keys(starter.file).sort(), starter.id).toEqual(['columns', 'encodedBeads', 'rows'])
+  it('names each pattern and its palette by role in Delica codes the catalog has (ticket 1336)', () => {
+    for (const starter of allStarters) {
+      expect(['fox', 'ombre', 'ombreTurning', 'stripes', 'chevrons', 'diamonds', 'plaid'], starter.id).toContain(starter.pattern)
+      const codes = Object.values(starter.palette)
+      expect(codes.length, starter.id).toBeGreaterThanOrEqual(3)
+      expect(codes.length, starter.id).toBeLessThanOrEqual(5)
+      for (const code of codes) expect(STARTER_DELICA_HEX[code], `${starter.id} ${code}`).toMatch(/^#[0-9a-f]{6}$/)
+    }
   })
 
   for (const starter of allStarters) {
-    it(`gives the ${starter.id} Starter a known Frame shape or none, one Weave its shape supports, and the sizes and choices its measuring rule reads`, () => {
+    it(`gives the ${starter.id} Starter a known Frame shape or none, one Weave its shape supports, and the sizes its measuring rule reads`, () => {
       const custom = frameShapeOf(starter)
       if (starter.shape) expect(FRAME_SHAPE_IDS).toContain(starter.shape)
       expect(TECHNIQUES).toContain(starter.weave.technique)
@@ -129,32 +129,31 @@ describe('the Starter manifests (ticket 0633)', () => {
         expect(custom).toBeUndefined()
         expect(ids).toEqual(starter.measure === 'ring' ? ['width', 'ringSize'] : ['width', 'wrist'])
       }
-      if (starter.measure === 'band') expect(Object.keys(BAND_EASE_MM)).toEqual(expect.arrayContaining([...starter.picks.find((pick) => pick.id === 'fit')!.values]))
       for (const size of starter.sizes) {
         expect(size.labelKey, `${size.id}'s words`).toEqual(expect.any(String))
         expect(size.step, `${size.id}'s step`).toBeGreaterThan(0)
         expect(size.default, `${size.id}'s default`).toBeGreaterThanOrEqual(size.min)
         expect(size.default, `${size.id}'s default`).toBeLessThanOrEqual(size.max)
       }
-      for (const pick of starter.picks) {
-        expect(pick.values).toContain(pick.default)
-        if (pick.before) expect(ids).toContain(pick.before)
-      }
     })
   }
 })
 
 describe('a new Project from a Starter', () => {
-  it('puts the design in place in the Frame, named as asked, on the chosen Bead', () => {
+  it('puts the design in place in the Frame, named as asked, on the chosen Bead, its colors in the Palette with their Delica codes', () => {
     const project = starterProject(starterById('triangle'), { name: 'Sun', beadId, ...asDesigned('triangle') })
     expect(layersView(project)).toMatchObject({ name: 'Sun', beadId, frame: { shape: 'triangle', settings: { rounds: 10 } } })
-    expect(frameOf(project)!.beads).toEqual(starterDesign(starterById('triangle')))
+    expect(beadCount(frameOf(project)!.beads)).toBe(165)
     expect(beadsOfLayer(project, 'canvas')).toEqual({})
+    const held = Object.values(project.paletteCodes ?? {}).filter((code) => code.catalog === 'miyuki-delica').map((code) => code.code)
+    expect(held).toEqual(expect.arrayContaining(['DB310', 'DB1221', 'DB233', 'DB741']))
   })
 
-  it('puts the same Frame in place empty when it starts empty, or at another size', () => {
-    expect(frameOf(starterProject(starterById('star'), { name: 'Star', beadId, sizes: { partSize: 5 }, useDesign: false }))).toMatchObject({ shape: 'star', settings: { partSize: 5 }, beads: {} })
-    expect(frameOf(starterProject(starterById('star'), { name: 'Star', beadId, sizes: { partSize: 7 }, useDesign: true }))).toMatchObject({ settings: { partSize: 7 }, beads: {} })
+  it('draws its design at any size set, never an empty Frame', () => {
+    expect(beadCount(frameOf(starterProject(starterById('star'), { name: 'Star', beadId, sizes: { partSize: 5 } }))!.beads)).toBeGreaterThan(0)
+    const seven = frameOf(starterProject(starterById('star'), { name: 'Star', beadId, sizes: { partSize: 7 } }))!
+    expect(seven).toMatchObject({ settings: { partSize: 7 } })
+    expect(beadCount(seven.beads)).toBeGreaterThan(beadCount(frameOf(starterProject(starterById('star'), { name: 'Star', beadId, sizes: { partSize: 5 } }))!.beads))
   })
 
   it('starts a round shape on a Delica 11/0, packed by it, its rectangle covering its layout a bead to a cell (ticket 0723)', () => {
@@ -212,7 +211,7 @@ describe('the Frame\'s Layer settings from a Starter\'s setup (ADR 0079, ticket 
     const result = placedStarter(open, starterById('triangle'), { ...asDesigned('triangle'), ...set }, { row: 20, column: 20 }, frameIdIn(open))
     if (result.kind !== 'changed') throw new Error(result.kind)
     expect(frameOf(result.project)).toMatchObject({ shape: 'triangle', technique: 'peyote', beadId: toho, background: '#123456' })
-    expect(frameOf(result.project)!.beads).toEqual(starterDesign(starterById('triangle')))
+    expect(beadCount(frameOf(result.project)!.beads)).toBe(165)
     expect(canvasOf(result.project)).toEqual(canvasOf(open))
   })
 
@@ -226,14 +225,14 @@ describe('the Frame\'s Layer settings from a Starter\'s setup (ADR 0079, ticket 
 
   it('measures a Ring\'s length in the setup\'s Bead, not the Project\'s', () => {
     const open = createProject({ technique: 'loom', beadId, name: 'Open' })
-    const result = placedStarter(open, starterById('ringStripes'), { sizes: { width: 7, ringSize: 54 }, useDesign: false, ...set }, { row: 50, column: 50 }, frameIdIn(open))
+    const result = placedStarter(open, starterById('ringStripes'), { sizes: { width: 7, ringSize: 54 }, ...set }, { row: 50, column: 50 }, frameIdIn(open))
     if (result.kind !== 'changed') throw new Error(result.kind)
     // 58 mm of 1.5 mm cubes: 39 rows.
     expect(frameSheetOf(result.project)).toMatchObject({ rows: 39, columns: 7 })
   })
 
   it('sizes and counts a Starter in the Technique the setup chose', () => {
-    const ring = { sizes: { width: 7, ringSize: 54 }, useDesign: false }
+    const ring = { sizes: { width: 7, ringSize: 54 } }
     // Peyote counts each row twice round; loom once.
     expect(starterMeasure(starterById('ringStripes'), { ...ring, weave: { technique: 'loom' } }, delica)).toMatchObject({ rows: 36 })
     expect(starterBeadCount(starterById('ringStripes'), { ...ring, weave: { technique: 'loom' } }, delica)).toBe(252)
@@ -242,44 +241,48 @@ describe('the Frame\'s Layer settings from a Starter\'s setup (ADR 0079, ticket 
 })
 
 describe('an Earring Starter (ticket 0597)', () => {
-  it('is a brick-stitch Fringe earring of its top and fringe, its Fringe style the design\'s: the V fringe 87 beads', () => {
+  it('is a brick-stitch Fringe earring of its top and fringe, its Fringe style the Starter\'s, a pair laid as Fox', () => {
     const project = starterProject(starterById('vFringe'), { name: 'Drop', beadId, ...asDesigned('vFringe') })
-    expect(layersView(project)).toMatchObject({ technique: 'brick', frame: { shape: 'fringeEarring', technique: 'brick', settings: { topWidth: 7, topRows: 6, fringeStyle: 'v', fringeLength: 12 } } })
-    // A pair: the design in the first earring, its reflection in the second.
-    expect(frameOf(project)!.beads).toMatchObject(starterDesign(starterById('vFringe')))
-    expect(beadCount(frameOf(project)!.beads)).toBe(2 * beadCount(starterDesign(starterById('vFringe'))))
-    expect(starterBeadCount(starterById('vFringe'), asDesigned('vFringe'), delica)).toBe(87)
-    expect(starterBeadCount(starterById('straightFringe'), asDesigned('straightFringe'), delica)).toBe(97)
+    expect(layersView(project)).toMatchObject({ technique: 'brick', frame: { shape: 'fringeEarring', technique: 'brick', settings: { topWidth: 7, topRows: 7, fringeStyle: 'v', fringeLength: 12 } } })
+    const one = starterBeadCount(starterById('vFringe'), asDesigned('vFringe'), delica)
+    expect(beadCount(frameOf(project)!.beads)).toBe(2 * one)
+    expect(starterBeadCount(starterById('straightFringe'), asDesigned('straightFringe'), delica)).toBeGreaterThan(one)
   })
 
-  it('puts the same earring in place empty at another length, or with the other Fringe style', () => {
+  it('draws the same earring at another length, in the Fringe style its Starter has', () => {
     const straight = starterById('straightFringe')
-    expect(frameOf(starterProject(straight, { name: 'Drop', beadId, sizes: { fringeLength: 12 }, useDesign: true }))).toMatchObject({ settings: { fringeStyle: 'straight', fringeLength: 12 }, beads: {} })
-    expect(frameOf(starterProject(straight, { name: 'Drop', beadId, sizes: {}, picks: { fringeStyle: 'v' }, useDesign: true }))).toMatchObject({ settings: { fringeStyle: 'v' }, beads: {} })
-    expect(designDifferences(straight, { sizes: { fringeLength: 12 }, picks: { fringeStyle: 'v' } })).toEqual([{ size: straight.sizes[2] }, { pick: straight.picks[0] }])
+    const made = frameOf(starterProject(straight, { name: 'Drop', beadId, sizes: { fringeLength: 14 } }))!
+    expect(made).toMatchObject({ settings: { fringeStyle: 'straight', fringeLength: 14 } })
+    expect(beadCount(made.beads)).toBeGreaterThan(0)
   })
 
-  it('offers Top rows up to its point, never a body under it, and keeps a whole point whole when the Width changes (ticket 0814)', () => {
+  it('offers Top rows 3 to the widest point it can grow, Width 3 to 15, and Fringe length 4 to 40 (ticket 1336)', () => {
     const straight = starterById('straightFringe')
-    // A Width of 6 tapers to a pair in 5 rows: its Top rows go no higher.
-    expect(starterSizeRanges(straight, { topWidth: 6 }).topRows).toEqual({ min: 1, max: 5 })
-    expect(starterSizeRanges(straight, {}).topWidth).toEqual({ min: 2, max: 30 })
-    expect(sizesWith(straight, { topWidth: 7, topRows: 6 }, 'topRows', 7)).toMatchObject({ topWidth: 7, topRows: 6 })
-    expect(sizesWith(straight, { topWidth: 7, topRows: 6 }, 'topRows', 5)).toMatchObject({ topRows: 5 })
-    expect(sizesWith(straight, { topWidth: 7, topRows: 6 }, 'topWidth', 9)).toMatchObject({ topWidth: 9, topRows: 8 })
+    expect(starterSizeRanges(straight, { topWidth: 6 }).topRows).toEqual({ min: 3, max: 15 })
+    expect(starterSizeRanges(straight, {}).topWidth).toEqual({ min: 3, max: 15 })
+    expect(starterSizeRanges(straight, {}).fringeLength).toEqual({ min: 4, max: 40 })
   })
 
-  it('moves a V fringe\'s length with its Width, as the style picked has it (ticket 0816)', () => {
-    const v = starterById('vFringe')
-    expect(sizesWith(v, { topWidth: 7, fringeLength: 12 }, 'topWidth', 9)).toMatchObject({ topWidth: 9, fringeLength: 14 })
-    expect(sizesWith(v, { topWidth: 7, fringeLength: 12 }, 'topWidth', 9, v.weave, { fringeStyle: 'straight' })).toMatchObject({ topWidth: 9, fringeLength: 12 })
-    expect(sizesWith(starterById('straightFringe'), { topWidth: 7, fringeLength: 12 }, 'topWidth', 9, undefined, { fringeStyle: 'v' })).toMatchObject({ fringeLength: 14 })
+  it('links Width and Top rows: + at the point\'s height grows the Width a stitch and the point with it, - below cuts it flat (ticket 1336)', () => {
+    const straight = starterById('straightFringe')
+    expect(sizesWith(straight, { topWidth: 7, topRows: 7 }, 'topRows', 8)).toMatchObject({ topWidth: 8, topRows: 8 })
+    expect(sizesWith(straight, { topWidth: 7, topRows: 7 }, 'topRows', 5)).toMatchObject({ topWidth: 7, topRows: 5 })
+    // Width keeps a whole point whole, and a cut one its rows.
+    expect(sizesWith(straight, { topWidth: 7, topRows: 7 }, 'topWidth', 9)).toMatchObject({ topWidth: 9, topRows: 9 })
+    expect(sizesWith(straight, { topWidth: 7, topRows: 5 }, 'topWidth', 9)).toMatchObject({ topWidth: 9, topRows: 5 })
+    // + goes dead only at the range's end.
+    expect(sizesWith(straight, { topWidth: 15, topRows: 15 }, 'topRows', 16)).toMatchObject({ topWidth: 15, topRows: 15 })
+  })
+
+  it('moves a V fringe\'s length with its Width, and a straight one\'s not (ticket 0816)', () => {
+    expect(sizesWith(starterById('vFringe'), { topWidth: 7, topRows: 7, fringeLength: 12 }, 'topWidth', 9)).toMatchObject({ topWidth: 9, fringeLength: 14 })
+    expect(sizesWith(starterById('straightFringe'), { topWidth: 7, topRows: 7, fringeLength: 12 }, 'topWidth', 9)).toMatchObject({ fringeLength: 12 })
   })
 })
 
 describe('a Ring or Band Starter (ticket 0597)', () => {
   const toho = findBead('toho-cube-1.5mm')!
-  const ringAt = (ringSize: number) => ({ sizes: { width: 7, ringSize }, useDesign: false })
+  const ringAt = (ringSize: number) => ({ sizes: { width: 7, ringSize } })
 
   it('is woven across its width in peyote, its length in rows of the Bead and its Width in columns: a 54 mm Ring 7 wide is 36 beads long (ticket 0832)', () => {
     // EU 54 is 54 mm round; 58 mm of Delica 11/0 on their sides, 1.6 mm a row, is 36 rows, each two lines of the zig-zag.
@@ -306,42 +309,31 @@ describe('a Ring or Band Starter (ticket 0597)', () => {
     expect(layersView(starterProject(starterById('ringStripes'), { name: 'Ring', beadId, ...brick }))).toMatchObject({ technique: 'brick', orientation: 0, frame: { rows: 7, columns: 36 } })
   })
 
-  it('lays its design in brick stitch with its rows as columns, the stagger in register: the lying peyote strip in a mirror', () => {
+  it('draws a strip in brick stitch from its bead centres: the same motif along its rows, mirrored across its width (ticket 1336)', () => {
     const ring = starterById('ringChevrons')
-    const design = starterDesign(ring)
     const beads = frameOf(starterProject(ring, { name: 'Ring', beadId, ...asDesigned('ringChevrons'), weave: { technique: 'brick' } }))!.beads
     expect(beadCount(beads)).toBe(252)
-    expect(beads[0]![0]).toBe(design[0]![0])
-    expect(beads[6]![0]).toBe(design[0]![6])
-    expect(beads[2]![35]).toBe(design[35]![2])
-    // An odd line's bead sits half a bead further along the strip than the even lines' in both: peyote's odd column
-    // hangs half a row down, brick's odd row half a bead across.
-    expect(beads[1]![4]).toBe(design[4]![1])
+    // 7 rows across the width: the middle row is its own mirror, the ones either side match.
+    for (let column = 0; column < 36; column += 1) for (let row = 0; row < 3; row += 1) expect(beads[row]![column], `row ${row} column ${column}`).toBe(beads[6 - row]![column])
   })
 
-  it('makes a Band of the wrist and its Fit\'s ease, less 1.5 cm for the clasp', () => {
-    // A 16 cm wrist, Comfortable (1.5 cm) less the clasp: 160 mm, 100 rows of 1.6 mm, 200 lines.
-    const comfortable = { sizes: { width: 11, wrist: 16 }, useDesign: false }
-    expect(starterFrameSize(starterById('bandStripes'), comfortable, delica)).toEqual({ rows: 100, columns: 11 })
-    expect(starterMeasure(starterById('bandStripes'), comfortable, delica)).toMatchObject({ shape: 'band', lengthMm: 160, rows: 200 })
-    expect(starterFrameSize(starterById('bandStripes'), { ...comfortable, picks: { fit: 'snug' } }, delica).rows).toBe(97)
-    expect(starterFrameSize(starterById('bandStripes'), { ...comfortable, picks: { fit: 'loose' } }, delica).rows).toBe(103)
-    expect(starterFrameSize(starterById('bandStripes'), comfortable, toho).rows).toBe(107)
-    expect(designFits(starterById('bandStripes'), { sizes: { width: 11, wrist: 16 }, picks: { fit: 'loose' } })).toBe(false)
+  it('makes a Band of the wrist and a fixed ease, less 1.5 cm for the clasp', () => {
+    // A 16 cm wrist with 1.5 cm of ease, less the clasp: 160 mm, 100 rows of 1.6 mm, 200 lines.
+    const band = { sizes: { width: 11, wrist: 16 } }
+    expect(starterFrameSize(starterById('bandStripes'), band, delica)).toEqual({ rows: 100, columns: 11 })
+    expect(starterMeasure(starterById('bandStripes'), band, delica)).toMatchObject({ shape: 'band', lengthMm: 160, rows: 200 })
+    expect(starterFrameSize(starterById('bandStripes'), band, toho).rows).toBe(107)
   })
 
-  it('gives a Ring size in US sizes and back: US 7 is EU 54, US 9 is EU 59', () => {
+  it('gives a Ring size in US sizes for its hint: US 7 is EU 54, US 9 is EU 59', () => {
     expect(usRingSize(54)).toBe(7)
     expect(usRingSize(59)).toBe(9)
-    expect(Math.round(euRingSize(7))).toBe(54)
-    expect(designFits(starterById('ringChevrons'), { sizes: { width: 7, ringSize: euRingSize(7) } })).toBe(true)
-    expect(designFits(starterById('ringChevrons'), { sizes: { width: 7, ringSize: euRingSize(7.5) } })).toBe(false)
   })
 
-  it('keeps the design\'s own rectangle when put in place on another Bead, never cropping it', () => {
+  it('works a Ring\'s or Band\'s length from its size and the Bead, always: on another Bead the Frame is longer or shorter, its design drawn the whole length', () => {
     const project = starterProject(starterById('bandDiamonds'), { name: 'Band', beadId: 'toho-cube-1.5mm', ...asDesigned('bandDiamonds') })
-    expect(frameOf(project)).toMatchObject({ rows: 100, columns: 11, technique: 'peyote' })
-    expect(frameOf(project)!.beads).toEqual(starterDesign(starterById('bandDiamonds')))
+    expect(frameOf(project)).toMatchObject({ rows: 107, columns: 11, technique: 'peyote' })
+    expect(beadCount(frameOf(project)!.beads)).toBe(107 * 11)
   })
 })
 
@@ -353,16 +345,16 @@ describe('a Starter put on an open Project', () => {
     const result = placedStarter(painted, starterById('warpedSquare'), asDesigned('warpedSquare'), { row: 20, column: 30 }, frameIdIn(painted))
     if (result.kind !== 'changed') throw new Error(result.kind)
     expect(frameOf(result.project)).toMatchObject({ shape: 'warpedSquare', settings: { rounds: 8 } })
-    expect(frameOf(result.project)!.beads).toEqual(starterDesign(starterById('warpedSquare')))
+    expect(beadCount(frameOf(result.project)!.beads)).toBe(144)
     expect(beadsOfLayer(result.project, 'canvas')).toBe(beadsOfLayer(painted, 'canvas'))
     expect(canvasOf(result.project).technique).toBe('loom')
   })
 
-  it('is the same Frame as an empty Custom frame of that Frame shape and size', () => {
+  it('is the same Frame as a Custom frame of that Frame shape and size, with the design\'s beads', () => {
     const frameOf = (result: FrameChangeResult) => (result.kind === 'changed' ? frameSheetOf(result.project) : undefined)
-    const empty = frameOf(placedStarter(open, starterById('kaleidocycle'), { sizes: { partSize: 9 }, useDesign: false }, { row: 0, column: 0 }, frameIdIn(open)))
-    expect(empty).toMatchObject({ shape: 'kaleidocycle', beads: {} })
-    expect(empty).toEqual(frameOf(changeFrame(open, { custom: { shape: 'kaleidocycle', size: 9, centre: { row: 0, column: 0 } } }, frameIdIn(open))))
+    const empty = frameOf(placedStarter(open, starterById('kaleidocycle'), { sizes: { partSize: 9 } }, { row: 0, column: 0 }, frameIdIn(open)))
+    expect(empty).toMatchObject({ shape: 'kaleidocycle' })
+    expect({ ...empty, beads: {} }).toEqual(frameOf(changeFrame(open, { custom: { shape: 'kaleidocycle', size: 9, centre: { row: 0, column: 0 } } }, frameIdIn(open))))
   })
 
   it('puts a Ring in place through the Frame change that places any Frame, holding its design', () => {
@@ -370,9 +362,10 @@ describe('a Starter put on an open Project', () => {
     const frameOf = (result: FrameChangeResult) => (result.kind === 'changed' ? frameSheetOf(result.project) : undefined)
     const turned = rotateCanvas(open)
     const frame = { rows: 36, columns: 7 }
-    const placed = frameOf(changeFrame(turned, { place: { frame, centre: { row: 50, column: 50 }, weave: weaveOf({ technique: 'peyote' }), beads: starterDesign(ring), quarterTurns: 1 } }, frameIdIn(turned)))
-    expect(placed?.beads).toEqual(starterDesign(ring))
-    expect(frameOf(placedStarter(turned, ring, asDesigned('ringDiamonds'), { row: 50, column: 50 }, frameIdIn(turned)))).toEqual(placed)
+    const beads = frameSheetOf(starterProject(ring, { name: 'Ring', beadId, ...asDesigned('ringDiamonds') }))!.beads
+    const placed = frameOf(changeFrame(turned, { place: { frame, centre: { row: 50, column: 50 }, weave: weaveOf({ technique: 'peyote' }), beads, quarterTurns: 1 } }, frameIdIn(turned)))
+    expect(placed?.beads).toEqual(beads)
+    expect(frameOf(placedStarter(turned, ring, asDesigned('ringDiamonds'), { row: 50, column: 50 }, frameIdIn(turned)))?.beads).toEqual(placed?.beads)
   })
 
   it('lays a Ring across on an unturned Canvas too (ticket 0832): its Frame turned a quarter round the centre, in its own Technique', () => {
@@ -385,7 +378,7 @@ describe('a Starter put on an open Project', () => {
     // Its drawn size, not the whole-cell rectangle round it (ticket 1241), decides which Canvas beads it lies over.
     expect(placeOf(result.project)).toMatchObject({ row: 48, column: 28, rows: 5, columns: 45 })
     expect(settingsOf(frame)).toBeUndefined()
-    expect(frame.beads).toEqual(starterDesign(starterById('ringDiamonds')))
+    expect(beadCount(frame.beads)).toBe(36 * 7)
     expect(canvasOf(result.project).technique).toBe('loom')
   })
 
@@ -410,7 +403,33 @@ describe('a Starter put on an open Project', () => {
     // A Fringe earring is laid in its Technique's lines, so it lies as the Canvas shows them.
     expect(canvases.map((project) => frameOf(turnsOf(project, 'vFringe')!)!.quarterTurns ?? 0)).toEqual([0, 1, 2, 1])
     const placed = turnsOf(peyote, 'triangle')!
-    expect(frameOf(placed)!.beads).toEqual(starterDesign(starterById('triangle')))
+    expect(beadCount(frameOf(placed)!.beads)).toBe(165)
     expect(frameOf(turnedCustomFrame(placed, frameIdIn(placed))!)!.quarterTurns).toBe(1)
+  })
+
+  it('lands seen on screen as charted after one, two and three Table turns and Rotate canvas (ticket 1336)', () => {
+    const peyote = createProject({ technique: 'peyote', beadId, name: 'Open' })
+    const turns = (project: typeof open) => [project, ...[90, 180, 270].map((angle) => withTableTurned(project, angle)), rotateCanvas(project), withTableTurned(rotateCanvas(project), 180)]
+    const onScreen = (project: typeof open, id: 'triangle' | 'ringDiamonds' | 'vFringe') => {
+      const result = placedStarter(project, starterById(id), asDesigned(id), { row: 50, column: 50 }, frameIdIn(project))
+      if (result.kind !== 'changed') throw new Error(result.kind)
+      return (((frameOf(result.project)!.quarterTurns ?? 0) + Math.round((canvasOf(result.project).tableTurn ?? 0) / 90)) % 4 + 4) % 4
+    }
+    for (const base of [open, peyote]) {
+      // A shape stands upright and a ring lies across, whatever the Table is turned to; an earring is laid as its Weave's lines on the Canvas stand, the Table turn never moving it.
+      for (const project of turns(base)) {
+        expect(onScreen(project, 'triangle')).toBe(0)
+        expect(onScreen(project, 'ringDiamonds')).toBe(1)
+        expect(onScreen(project, 'vFringe')).toBe((canvasOf(project).orientation / 90) % 4)
+      }
+    }
+  })
+
+  it('lands seen as charted on New Project too, its Table unturned', () => {
+    for (const id of ['triangle', 'ringDiamonds'] as const) {
+      const project = starterProject(starterById(id), { name: 'New', beadId, ...asDesigned(id) })
+      expect(canvasOf(project).tableTurn ?? 0).toBe(0)
+      expect(frameOf(project)!.quarterTurns ?? 0).toBe(id === 'triangle' ? 0 : 1)
+    }
   })
 })
