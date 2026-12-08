@@ -70,7 +70,6 @@ export const reference: ReferenceTranslations = {
       colorsCount: '{count} из {max}',
       colorsLess: 'На один цвет меньше',
       colorsMore: 'На один цвет больше',
-      hideAfter: 'Потом скрыть картинку',
       allSettings: 'Все настройки',
       button: { one: 'Перевести {count} бисеринку', few: 'Перевести {count} бисеринки', many: 'Перевести {count} бисеринок', other: 'Перевести {count} бисеринки' },
       replaces: { one: 'Заменит {count} бисеринку, которая уже там.', few: 'Заменит {count} бисеринки, которые уже там.', many: 'Заменит {count} бисеринок, которые уже там.', other: 'Заменит {count} бисеринки, которые уже там.' },

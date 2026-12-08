@@ -46,7 +46,7 @@ const changeButton = ref<InstanceType<typeof IconButton>>()
 function linesOf(target: TargetColor): { color: LabelledColor; source?: string } {
   const color = { hex: target.hex, ...(target.colorId ? { id: target.colorId } : {}), ...(target.code ? { code: target.code } : {}), ...(target.family ? { family: target.family } : {}), ...(target.finish ? { finish: target.finish } : {}) }
   if (target.code) return { color }
-  if (target.colorId && !isAddedColorId(target.colorId)) return { color, source: words.value.defaultPalette }
+  if (target.colorId && !isAddedColorId(target.colorId)) return { color }
   return { color, source: t.value.palette.customColorLabel }
 }
 
@@ -62,7 +62,7 @@ const lines = computed<{ color?: LabelledColor; source?: string }>(() => {
 
 const nameText = computed(() => (lines.value.color ? colorLabel(t.value, lines.value.color, wizard.catalog.value).text : words.value.empty))
 
-/** A Bead color made from its family and Finish says so (ticket 0905); a Default Palette, Exact or empty swatch is no bead of a catalog. */
+/** A Bead color made from its family and Finish says so (ticket 0905); an Exact or empty swatch is no bead of a catalog. */
 const approximate = computed(() => (props.row.result?.code ? props.row.result.approximate === true : undefined))
 
 const rowName = computed(() =>

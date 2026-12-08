@@ -70,7 +70,6 @@ export const reference: ReferenceTranslations = {
       colorsCount: '{count} / {max}',
       colorsLess: '少一种颜色',
       colorsMore: '多一种颜色',
-      hideAfter: '之后隐藏图片',
       allSettings: '全部设置',
       button: { other: '转换 {count} 颗珠子' },
       replaces: { other: '将替换那里已有的 {count} 颗珠子。' },

@@ -1,10 +1,10 @@
 // The features that work but are still being tested (ticket 1198): each place that names one asks `isBeta` and shows
 // the Beta chip. Removing a feature from the list removes all its chips in one commit; an empty list, the chip entirely.
 
-export type BetaFeature = 'convertImage' | 'convertToBeads' | 'customFrames' | 'customFrameExports'
+export type BetaFeature = 'convertImage' | 'customFrames' | 'customFrameExports'
 
 /** The features in beta right now. */
-const BETA_FEATURES: readonly BetaFeature[] = ['convertImage', 'convertToBeads', 'customFrames', 'customFrameExports']
+const BETA_FEATURES: readonly BetaFeature[] = ['convertImage', 'customFrames', 'customFrameExports']
 
 /** Whether a feature still carries the Beta chip. */
 export function isBeta(feature: BetaFeature, features: readonly BetaFeature[] = BETA_FEATURES): boolean {

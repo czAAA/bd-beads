@@ -1,5 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { colorCatalogIds } from '../../domain/beads'
+import { catalogName } from '../../domain/palette'
 import { en } from '../../i18n/en'
 import { FakeResizeObserver } from '../../testUtils/fakeResizeObserver'
 import ConvertToBeadsPopover from './ConvertToBeadsPopover.vue'
@@ -20,7 +22,6 @@ function mountPopover(props: Record<string, unknown> = {}) {
       colors: 14,
       colorsMax: 14,
       swatches: ['#ff0000', '#0000ff'],
-      hideAfter: true,
       convertLabel: 'Convert 468 beads',
       ready: true,
       ...props,
@@ -48,24 +49,27 @@ describe('ConvertToBeadsPopover (ReferenceImage card, ticket 0883)', () => {
     wrapper.unmount()
   })
 
-  it('offers Exact first, the Bead\'s palette only with a Color catalog, and the Default Palette', () => {
-    const without = mountPopover()
-    expect(without.findAll('[data-testid="convert-to-beads-source"] [role="radio"]').map((option) => option.text())).toEqual([en.convertImage.wizard.exactShort, 'Default Palette'])
-    without.unmount()
-    const withCatalog = mountPopover({ beadName: 'TOHO Cube 1.5mm' })
-    expect(withCatalog.findAll('[data-testid="convert-to-beads-source"] [role="radio"]').map((option) => option.text())).toEqual([en.convertImage.wizard.exactShort, 'TOHO Cube 1.5mm palette', 'Default Palette'])
-    withCatalog.unmount()
+  it('offers Picture\'s own first and a chip per Color catalog the app has, and emits the one pressed (ticket 1339)', async () => {
+    const wrapper = mountPopover()
+    const chips = wrapper.findAll('[data-testid="convert-to-beads-source"] [role="radio"]')
+    expect(chips.map((option) => option.text())).toEqual([en.convertImage.wizard.exactShort, ...colorCatalogIds().map(catalogName)])
+    expect(chips.find((chip) => chip.attributes('aria-checked') === 'true')!.text()).toBe(en.convertImage.wizard.exactShort)
+    await chips[1]!.trigger('click')
+    expect(wrapper.emitted('source')).toEqual([[colorCatalogIds()[0]]])
+    wrapper.unmount()
   })
 
-  it('notes where the Bead palette’s colors were read from when its catalog has them, in its own words (tickets 0886, 1068)', async () => {
+  it('notes the catalog, the size its codes are taken in and where its colors were read from (tickets 0886, 1068, 1339)', async () => {
     const note = async (props: Record<string, unknown>) => {
-      const wrapper = mountPopover({ beadName: 'Miyuki Delica 11/0', source: 'bead-colors', ...props })
-      const text = wrapper.get('.convert-popover__note').text()
+      const wrapper = mountPopover({ source: 'miyuki-delica', sourceSize: '11/0', ...props })
+      const text = wrapper.find('.convert-popover__note').text()
       wrapper.unmount()
       return text
     }
-    expect(await note({})).toContain('colors are approximate')
-    expect(await note({ measuredFrom: 'photographs' })).toBe("The codes are real Miyuki Delica 11/0 beads. Their colors were read from MIYUKI's photographs: close to the real beads, not exact.")
+    expect(await note({})).toBe('The codes are real Miyuki Delica beads in size 11/0. Their colors are approximate, made from the color family and the finish.')
+    expect(await note({ measuredFrom: 'photographs' })).toBe("The codes are real Miyuki Delica beads in size 11/0. Their colors were read from MIYUKI's photographs: close to the real beads, not exact.")
+    expect(await note({ source: 'toho', sourceSize: '15/0', measuredFrom: 'sample-cards' })).toBe("The codes are real TOHO beads in size 15/0. Their colors were read from TOHO's sample cards: close to the real beads, not exact.")
+    expect(await note({ source: 'exact', sourceSize: undefined })).toBe(en.convertImage.wizard.exactNote)
   })
 
   it('says what it replaces, and asks for Convert, All settings and close', async () => {

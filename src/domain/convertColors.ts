@@ -2,14 +2,16 @@ import { catalogSwatches, type CatalogSwatch } from './beadSwatch'
 import type { ColorCatalog } from './colorCatalog'
 import { channelsOf, colorDistance, toOklab, type Oklab } from './color'
 import { LEAST_COLOR_DISTANCE, nearestColor, pictureReducer, type ReducedColors } from './imageColors'
-import { addedColorId, codesOfColors, type PaletteCode, type PaletteCodes, type PaletteColor } from './palette'
+import { addedColorId, brandColors, codesOfColors, type PaletteCode, type PaletteCodes, type PaletteColor } from './palette'
+import { brandOfColorCatalog } from './beads'
 import type { Cell, Grid } from './project'
 
 // The Convert image wizard's colors (spec 0645, ADR 0010): the picture's reduced colors matched to a source, then the
 // maker's choice for each applied after the match, so changing the source keeps every keep, remap and empty.
 
-/** What found colors are matched to: the Bead's Color catalog, its Brand's built-in colors, or nothing (Exact). */
-export type ColorSource = 'bead-colors' | 'default' | 'exact'
+/** What found colors are matched to (ticket 1339): the id of a Color catalog, whichever the Bead is, or `exact` for nothing,
+ * the picture's own colors. */
+export type ColorSource = string
 
 /** A color a found color becomes. A Bead color carries its code, family and Finish; a built-in color its id; one with
  * neither is a Custom color. */
@@ -48,11 +50,20 @@ export function beadColorTargets(catalog: ColorCatalog, size: string, builtIns: 
     .map(({ hex, code, family, finish, approximate }) => ({ hex, code, family, finish, ...(approximate ? { approximate: true as const } : {}) }))
 }
 
-/** The colors a source matches to: the Bead colors given, the built-in colors (the
- * Bead's default colors with their codes, ticket 1070), or none for Exact. */
-export function sourceTargets(source: ColorSource, builtIns: readonly PaletteColor[], beadColors: readonly TargetColor[]): TargetColor[] | undefined {
-  if (source === 'exact') return undefined
-  return source === 'default' ? builtIns.map((color) => ({ hex: color.hex, colorId: color.id, ...(color.code ? { code: color.code } : {}) })) : [...beadColors]
+/** The size a catalog's codes are taken in (ticket 1339): the Bead's when the catalog lists a code made in it, else its 11/0. */
+export function catalogSize(catalog: ColorCatalog, beadSize: string): string {
+  return catalog.codes.some((code) => !code.discontinued && code.sizes.includes(beadSize)) ? beadSize : '11/0'
+}
+
+/** The codes a catalog offers a match for a Bead of `beadSize` (ticket 1339): in `catalogSize`, with the generic colors of
+ * the Brand the catalog belongs to for those made from family and Finish. */
+export function catalogTargets(catalog: ColorCatalog, beadSize: string): TargetColor[] {
+  return beadColorTargets(catalog, catalogSize(catalog, beadSize), brandColors(brandOfColorCatalog(catalog.id)))
+}
+
+/** A Bead's default colors as match targets: what a match uses while a catalog loads or when it can't be read. */
+export function builtInTargets(builtIns: readonly PaletteColor[]): TargetColor[] {
+  return builtIns.map((color) => ({ hex: color.hex, colorId: color.id, ...(color.code ? { code: color.code } : {}) }))
 }
 
 /** How far a measured code may lie from the color sought and still win over a nearer generated one (ticket 0887, D-1):

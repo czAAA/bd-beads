@@ -110,16 +110,14 @@ export interface ConvertTranslations {
       previewName: string
       previewEmpty: string
       zoomLevel: string
-      /** The Colors section's source control and what each source does. */
+      /** The Colors section's source control, "colors from" (ticket 1339), and what each source does. */
       matchTo: string
-      /** Match to's first option: the Bead's palette, `{bead}` its maker, name and shape; and the Note under it. */
-      beadPalette: string
+      /** The Note under a Color catalog: `{catalog}` its name as the Palette's section, `{size}` the size its codes are taken in. */
       beadPaletteNote: string
-      /** The Bead palette's note for a catalog with measured colors (ticket 0886), as beadPaletteNote. */
+      /** The catalog's note for one with measured colors (ticket 0886), as beadPaletteNote. */
       beadPaletteNotePhotos: string
       /** The same for a catalog whose colors were read from TOHO's sample cards (ticket 1068). */
       beadPaletteNoteCards: string
-      defaultPalette: string
       exact: string
       codesInSize: PluralForms
       /** The count line's measured part (ticket 0905): the codes left in the Finishes whose color was read. */
@@ -142,8 +140,6 @@ export interface ConvertTranslations {
       /** The empty preview on touch (ticket 0846): where the picture goes and the ways in, nothing to drop. */
       emptyTouchTitle: string
       emptyTouchLine: string
-      /** What match to's Default Palette and Exact do (ticket 0863), as beadPaletteNote is the Bead palette's. */
-      defaultPaletteNote: string
       exactNote: string
       /** The Colors slider's hints under Exact (ticket 0863): its colors are not beads to buy. */
       colorsHintExact: string
@@ -173,7 +169,6 @@ export interface ConvertTranslations {
       /** A dock setting's accessible name: "Width: 60 beads". */
       settingName: string
       matchedBead: string
-      matchedDefault: string
       matchedExact: string
       sizeTitle: string
       colorsLabel: string
@@ -243,7 +238,6 @@ export interface ConvertTranslations {
         /** What joins the Finish names in `matched`: a short list, not a sentence, so no "and" (", ", Chinese "、"). */
         separator: string
         buttonOn: string
-        offDefault: string
         offExact: string
         tooFew: PluralForms
         colorsShort: string

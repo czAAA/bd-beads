@@ -70,7 +70,6 @@ export const reference: ReferenceTranslations = {
       colorsCount: '{count} of {max}',
       colorsLess: 'One color fewer',
       colorsMore: 'One color more',
-      hideAfter: 'Hide the picture after',
       allSettings: 'All settings',
       button: { one: 'Convert {count} bead', other: 'Convert {count} beads' },
       replaces: { one: 'Replaces {count} bead already there.', other: 'Replaces {count} beads already there.' },

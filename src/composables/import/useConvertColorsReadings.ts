@@ -1,7 +1,7 @@
 import { computed } from 'vue'
 import { useConvertImageWizardState } from './useConvertImageWizard'
 import { useConvertColorsReach } from './useConvertColorsReach'
-import { beadLabel } from '../../domain/beads'
+import { catalogName } from '../../domain/palette'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import { MIN_IMAGE_COLORS } from '../../domain/imageConversion'
@@ -24,12 +24,11 @@ export function useConvertColorsReadings() {
   )
   /** The most Finishes the line under Colors names; more are counted (DS-2). */
   const NAMED_FINISHES = 3
-  /** Under Colors, where they are matched (DS-1): the Bead's palette, the Default Palette, or the picture's own. */
+  /** Under Colors, where they are matched (DS-1): the catalog's real beads, or the picture's own. */
   const matchedLine = computed(() => {
     const source = wizard.source.value
     if (source === 'exact') return words.value.matchedExact
-    if (source === 'default') return words.value.matchedDefault
-    const bead = beadLabel(wizard.bead.value).toLocaleLowerCase(locale.value)
+    const bead = catalogName(source).toLocaleLowerCase(locale.value)
     const on = wizard.finishesApplied.value
     // With Finishes on (ticket 0901, DS-2): their names, or past three their count, so the line stays two lines at most.
     if (on.length > NAMED_FINISHES) return fillBlanks(pluralForm(locale.value, on.length, words.value.finish.matchedMany), { bead }, { count: on.length })

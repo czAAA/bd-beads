@@ -18,7 +18,8 @@ import { layersView } from '../../testUtils/layerFields'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { resetKeyHintsDevice } from '../../composables/ui/useKeyHints'
 import { NARROW_CONVERTER } from '../../composables/import/useConvertCompare'
-import { codesOfColors, createPalette, defaultPalette } from '../../domain/palette'
+import { catalogName, codesOfColors, createPalette, defaultPalette } from '../../domain/palette'
+import { colorCatalogIds } from '../../domain/beads'
 
 beforeEach(() => localStorage.setItem('openbeads:locale', 'en'))
 afterEach(() => {
@@ -280,7 +281,7 @@ describe('ConvertImageWizard rejections', () => {
     const { wrapper } = open({ draft: delica, loadCatalog: () => Promise.reject(new Error('offline')) })
     await chooseFile(wrapper, picture())
     await show(wrapper, 'colors')
-    await matchTo(wrapper, 'bead-colors')
+    await matchTo(wrapper, 'miyuki-delica')
     expect(wrapper.get('[data-testid="convert-catalog-failed"]').text()).toBe(en.palette.beadColors.failed)
     await openColorByColor(wrapper)
     // The Default Palette is the Bead's default colors, real codes (ticket 1070): the row names the nearest one's code.
@@ -315,17 +316,16 @@ describe('ConvertImageWizard setup', () => {
     expect(draft).toEqual(before)
   })
 
-  // Every catalog Bead has a Color catalog since ticket 0694, so the sources without Bead colors have no Bead to show.
-  it('offers the Bead’s palette, the Default Palette and Exact for a Bead with a Color catalog, and opens on the Bead’s palette (tickets 0758, 0863)', async () => {
+  it('offers every Color catalog and Exact, whatever the Bead is, and opens on the Bead’s catalog (tickets 0758, 0863, 1339)', async () => {
     const withCatalog = open({ draft: delica })
     await chooseFile(withCatalog.wrapper, picture())
     await show(withCatalog.wrapper, 'colors')
     const options = await sourceItems(withCatalog.wrapper)
 
-    expect(options.map((option) => option.attributes('data-value'))).toEqual(['bead-colors', 'default', 'exact'])
-    expect(options.map((option) => option.text())).toEqual(['Miyuki Delica 11/0 palette1', en.convertImage.wizard.defaultPalette, en.convertImage.wizard.exact])
-    expect(options.find((option) => option.attributes('aria-current') === 'true')!.attributes('data-value')).toBe('bead-colors')
-    expect(withCatalog.wrapper.get('[data-testid="convert-color-source"]').text()).toBe('Miyuki Delica 11/0 palette')
+    expect(options.map((option) => option.attributes('data-value'))).toEqual([...colorCatalogIds(), 'exact'])
+    expect(options.map((option) => option.text())).toEqual([...colorCatalogIds().map(catalogName), en.convertImage.wizard.exact])
+    expect(options.find((option) => option.attributes('aria-current') === 'true')!.attributes('data-value')).toBe('miyuki-delica')
+    expect(withCatalog.wrapper.get('[data-testid="convert-color-source"]').text()).toBe('Miyuki Delica')
   })
 
   it('says what each choice does behind an Info button, and under Exact that a color is one bead color (tickets 0758, 0863, 0894)', async () => {
@@ -336,15 +336,12 @@ describe('ConvertImageWizard setup', () => {
     const note = () => infoBody(wrapper, 'convert-color-source-info')
     const hint = () => infoBody(wrapper, 'convert-colors-slider-info')
 
-    // The three notes share one Info, each led by its choice's name (ticket 0896).
-    expect(note()).toBe(
-      `Miyuki Delica 11/0 palette: ${fillBlanks(words.beadPaletteNotePhotos, { bead: 'Miyuki Delica 11/0' })} ${words.defaultPalette}: ${words.defaultPaletteNote} ${words.exact}: ${words.exactNote} ${words.finish.note}`,
-    )
+    // The note is the choice's, led by its name, with the Finish note (ticket 0896, 1339).
+    expect(note()).toBe(`Miyuki Delica: ${fillBlanks(words.beadPaletteNotePhotos, { catalog: 'Miyuki Delica', size: '11/0' })} ${words.finish.note}`)
     expect(hint()).toBe(fillBlanks(words.colorsHint, { n: '2' }))
-    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica 11/0 · approximate colors')
-    await matchTo(wrapper, 'default')
-    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe(words.matchedDefault)
+    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica · approximate colors')
     await matchTo(wrapper, 'exact')
+    expect(note()).toBe(`${words.exact}: ${words.exactNote}`)
     expect(hint()).toBe(fillBlanks(words.colorsHintExact, { n: '2' }))
     expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe(words.matchedExact)
   })
@@ -356,7 +353,7 @@ describe('ConvertImageWizard setup', () => {
     await show(wrapper, 'colors')
     const words = en.convertImage.wizard
 
-    expect(infoBody(wrapper, 'convert-color-source-info')).toContain(fillBlanks(words.beadPaletteNote, { bead: 'Miyuki Delica 11/0' }))
+    expect(infoBody(wrapper, 'convert-color-source-info')).toContain(fillBlanks(words.beadPaletteNote, { catalog: 'Miyuki Delica', size: '11/0' }))
     expect(infoBody(wrapper, 'convert-color-source-info')).not.toContain('photographs')
     // The "becomes" swatch is dashed for a generated code only (ticket 0905), plain for one whose color was read.
     expect(wrapper.find('.found-color .bead-swatch-chip--approximate').exists()).toBe(true)
@@ -404,7 +401,7 @@ describe('ConvertImageWizard setup', () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
     await show(wrapper, 'colors')
-    await matchTo(wrapper, 'bead-colors')
+    await matchTo(wrapper, 'miyuki-delica')
     await openColorByColor(wrapper)
     const label = wrapper.get('[data-picture-hex~="#e63746"] [data-testid="found-color-name"]')
 
@@ -452,7 +449,7 @@ describe('ConvertImageWizard Create Project', () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
     await show(wrapper, 'colors')
-    await matchTo(wrapper, 'bead-colors')
+    await matchTo(wrapper, 'miyuki-delica')
     await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
 
     const project = created(wrapper)!
@@ -1121,7 +1118,7 @@ describe('ConvertImageWizard the match kept to chosen Finishes (ticket 0901)', (
 
     await finishLine(wrapper, 'opaque').trigger('click')
     await flushPromises()
-    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica 11/0 · opaque, matte · approximate colors')
+    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica · opaque, matte · approximate colors')
 
     await wrapper.get('[data-testid="convert-finish-list"] [data-testid="bead-colors-filters-clear"]').trigger('click')
     await flushPromises()
@@ -1137,27 +1134,24 @@ describe('ConvertImageWizard the match kept to chosen Finishes (ticket 0901)', (
 
     expect(wrapper.get('[data-testid="convert-too-few"]').text()).toBe('Only 1 code left: 1 color, not 2.')
     expect(wrapper.get('[data-testid="convert-result-colors"]').text()).toBe('1 color (only 1 code left)')
-    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica 11/0 · plated · approximate colors')
+    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica · plated · approximate colors')
   })
 
-  it('is off under Default Palette and Exact, saying why, and brings its Finishes back with the Bead’s palette', async () => {
+  it('is off under Exact, saying why, and brings its Finishes back with a catalog', async () => {
     const { wrapper } = await opened()
     await openFinish(wrapper)
     await finishLine(wrapper, 'matte').trigger('click')
     await flushPromises()
 
-    await matchTo(wrapper, 'default')
-    await flushPromises()
-    expect(isOff(wrapper, 'convert-finish')).toBe(true)
-    expect(wrapper.findComponent({ name: 'ConvertFinishFilter' }).findComponent({ name: 'AppButton' }).props('disabledBody')).toBe(words.offDefault)
     await matchTo(wrapper, 'exact')
     await flushPromises()
+    expect(isOff(wrapper, 'convert-finish')).toBe(true)
     expect(wrapper.findComponent({ name: 'ConvertFinishFilter' }).findComponent({ name: 'AppButton' }).props('disabledBody')).toBe(words.offExact)
 
-    await matchTo(wrapper, 'bead-colors')
+    await matchTo(wrapper, 'miyuki-delica')
     await flushPromises()
     expect(isOff(wrapper, 'convert-finish')).toBe(false)
-    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica 11/0 · matte · approximate colors')
+    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica · matte · approximate colors')
   })
 
   it('opens Color by color’s Change picker on the converter’s Finishes, its Filters counting them', async () => {

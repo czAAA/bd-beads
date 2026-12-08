@@ -2,19 +2,20 @@ import { computed, inject, onScopeDispose, provide, readonly, ref, shallowRef, t
 import { catalogSwatches } from '../../domain/beadSwatch'
 import { BACKGROUND_TOLERANCE, backgroundShare, findBackground, withoutBackground, type BackgroundMark } from '../../domain/convertBackground'
 import { keptGrid } from '../../domain/convertKeep'
-import { colorCatalogOf, DEFAULT_BEAD, findBead } from '../../domain/beads'
+import { brandOfColorCatalog, colorCatalogOf, DEFAULT_BEAD, findBead } from '../../domain/beads'
 import { clamp } from '../../domain/clamp'
 import type { ColorCatalog, Finish } from '../../domain/colorCatalog'
 import {
   beadColorRows,
-  beadColorTargets,
+  builtInTargets,
+  catalogSize,
+  catalogTargets,
   convertFrame,
   LEAST_COLOR_BEADS,
   matchFoundColors,
   newProjectPalette,
   NO_LEAST_COLOR_BEADS,
   type ReductionRequest,
-  sourceTargets,
   type ColorSource,
   type FoundColorChoice,
 } from '../../domain/convertColors'
@@ -137,10 +138,15 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   const sizeUnit = ref<ConvertSizeUnit>('beads')
 
   // Colors.
-  const catalogId = computed(() => colorCatalogOf(bead.value.id))
+  /** The Bead's own Color catalog, if it has one: the first choice of where the colors come from (ticket 1339). */
+  const beadCatalogId = computed(() => colorCatalogOf(bead.value.id))
+  const chosenSource = ref<ColorSource | undefined>(startSource)
+  /** Where the found colors come from: the catalog or Exact chosen, else the Bead's own catalog, else the picture's own. */
+  const source = computed<ColorSource>(() => chosenSource.value ?? beadCatalogId.value ?? 'exact')
+  /** The Color catalog whose codes the colors may carry: the one chosen, else (under Exact) the Bead's, for a remap. */
+  const catalogId = computed(() => (source.value === 'exact' ? beadCatalogId.value : source.value))
   const catalog = shallowRef<ColorCatalog>()
   const catalogState = ref<'idle' | 'loading' | 'ready' | 'failed'>('idle')
-  const chosenSource = ref<ColorSource | undefined>(startSource)
   const chosenColors = ref(DEFAULT_MAX_IMAGE_COLORS)
   const choices = shallowRef<ReadonlyMap<string, FoundColorChoice>>(new Map())
 
@@ -424,22 +430,16 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   const hasCatalog = computed(() => !!catalogId.value)
   const builtIns = computed(() => defaultPalette(bead.value.id))
-  const beadTargets = computed(() =>
-    catalog.value && catalog.value.id === catalogId.value ? beadColorTargets(catalog.value, bead.value.size, brandColors(bead.value.brand.id)) : [],
-  )
-  /** What the found colors are matched to: the Bead's colors until a source is chosen, the Default Palette for a Bead
-   * with no Color catalog (ticket 0863). */
-  const source = computed<ColorSource>(() => {
-    const wanted = chosenSource.value ?? 'bead-colors'
-    return wanted === 'bead-colors' && !hasCatalog.value ? 'default' : wanted
-  })
+  /** The codes of the catalog in hand, in the size it is taken in (the Bead's, else its 11/0, ticket 1339). */
+  const beadTargets = computed(() => (catalog.value && catalog.value.id === catalogId.value ? catalogTargets(catalog.value, bead.value.size) : []))
+  /** The size the catalog's codes are taken in. */
+  const catalogSizeUsed = computed(() => (catalog.value && catalog.value.id === catalogId.value ? catalogSize(catalog.value, bead.value.size) : bead.value.size))
   const finishes = useConvertFinishes({ start: startFinishes, source, sourceTargets: beadTargets })
-  // Until its catalog has loaded, Bead colors match to the Default Palette, so the preview never shows bare pixels.
-  const targets = computed(() =>
-    source.value === 'bead-colors' && beadTargets.value.length === 0
-      ? sourceTargets('default', builtIns.value, [])
-      : sourceTargets(source.value, builtIns.value, finishes.targets.value),
-  )
+  // Until its catalog has loaded, a catalog matches to the Bead's default colors, so the preview never shows bare pixels.
+  const targets = computed(() => {
+    if (source.value === 'exact') return undefined
+    return beadTargets.value.length === 0 ? builtInTargets(builtIns.value) : finishes.targets.value
+  })
 
   const frameSampled = computed(() => rest.value && frameColors(rest.value.sampled, rest.value.lattice, rest.value.grid))
   /** Every color the part has (the Colors slider's max, ConvertImage card): the distinct colors its beads sample, at
@@ -697,7 +697,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
    * marked taken. */
   const remapSwatches = computed(() => {
     if (!catalog.value || catalog.value.id !== catalogId.value) return []
-    return catalogSwatches(catalog.value, bead.value.size, remapPalette.value.colors, brandColors(bead.value.brand.id))
+    return catalogSwatches(catalog.value, catalogSize(catalog.value, bead.value.size), remapPalette.value.colors, brandColors(brandOfColorCatalog(catalog.value.id)))
   })
 
   /** The beads the Project would get at another number of colors, every other setting as it stands (the Colors
@@ -871,14 +871,14 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     catalogState,
     /** The loaded catalog itself, for the remap picker's empty state to name a code's other sizes (ticket 0713). */
     catalog,
-    /** The Color catalog of the Bead in hand, none while another Bead's (or none) is loaded: names Review's coded colors (ticket 0759). */
+    /** The Color catalog the colors come from, none while another is loaded: names Review's coded colors (ticket 0759). */
     beadCatalog: computed(() => (catalog.value?.id === catalogId.value ? catalog.value : undefined)),
     source,
-    /** The source the person chose or the page opened on, none for Bead colors where the Bead has them: what the device
-     * keeps (ticket 0893), not a fallback forced by a Bead without a Color catalog. */
+    /** The source the person chose or the page opened on, none for the Bead's own catalog: what the device keeps (ticket 0893). */
     chosenSource: readonly(chosenSource),
     setSource: (next: ColorSource) => (chosenSource.value = next),
     beadTargets,
+    catalogSizeUsed,
     colorsMax,
     colorsCapped,
     maxColors,
@@ -904,7 +904,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     lighting,
     // The Finish filter (ticket 0901)
     finishes: finishes.finishes,
-    /** The Finishes that narrow the match: none under Default Palette or Exact, where they are kept, off. */
+    /** The Finishes that narrow the match: none under Exact, where they are kept, off. */
     finishesApplied: finishes.applied,
     toggleFinish: finishes.toggle,
     clearFinishes: finishes.clear,

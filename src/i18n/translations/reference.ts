@@ -92,7 +92,6 @@ export interface ReferenceTranslations {
       colorsCount: string
       colorsLess: string
       colorsMore: string
-      hideAfter: string
       allSettings: string
       button: PluralForms
       replaces: PluralForms

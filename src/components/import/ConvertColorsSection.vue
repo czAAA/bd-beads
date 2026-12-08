@@ -5,7 +5,8 @@ import { useConvertImageWizardState } from '../../composables/import/useConvertI
 import type { ColorSource } from '../../domain/convertColors'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
-import { beadLabel } from '../../domain/beads'
+import { colorCatalogIds } from '../../domain/beads'
+import { catalogName } from '../../domain/palette'
 import { measuredColorSource } from '../../domain/colorCatalog'
 import { beadPaletteNote } from '../../i18n/measuredColorWords'
 import { plural, pluralForm } from '../../i18n/plural'
@@ -30,17 +31,12 @@ const sourceLabelId = useId()
 /** In a docked layout's sheet (DS-4, ticket 0919): its head holds Back, "Colors" with its (i), the count and Close. */
 const sheet = useConvertSheet()
 
-/** The Bead as the palette's Bead colors entry names it: its maker, name and shape, with no finish. */
-const beadName = computed(() => beadLabel(wizard.bead.value))
-/** Where the Bead's catalog's colors were read from (tickets 0886, 1068): the palette's note says so in its own words. */
+/** Where the chosen catalog's colors were read from (tickets 0886, 1068): the note says so in its own words. */
 const measuredFrom = computed(() => measuredColorSource(wizard.beadCatalog.value))
-/** match to's menu (ConvertImage card DS-2): the Bead's palette with its count, Default Palette and Exact. */
-const sourceOptions = computed<{ value: ColorSource; label: string; meta?: string }[]>(() => [
-  ...(wizard.hasCatalog.value
-    ? [{ value: 'bead-colors' as const, label: fillBlanks(words.value.beadPalette, { bead: beadName.value }), meta: count(wizard.beadTargets.value.length) }]
-    : []),
-  { value: 'default' as const, label: words.value.defaultPalette },
-  { value: 'exact' as const, label: words.value.exact },
+/** colors from's menu (ConvertImage card DS-2, ticket 1339): a Color catalog each, as the Palette names its section, and Exact. */
+const sourceOptions = computed<{ value: ColorSource; label: string }[]>(() => [
+  ...colorCatalogIds().map((id) => ({ value: id, label: catalogName(id) })),
+  { value: 'exact', label: words.value.exact },
 ])
 const sourceLabel = computed(() => sourceOptions.value.find((option) => option.value === wizard.source.value)?.label ?? '')
 const count = (n: number) => groupThousands(n, locale.value)
@@ -52,22 +48,17 @@ const colorsInfo = computed(() => {
   const hint = exact ? (capped ? words.value.colorsHintExactCapped : words.value.colorsHintExact) : capped ? words.value.colorsHintCapped : words.value.colorsHint
   return { label: fillBlanks(words.value.whatDoes, { name: words.value.colorsLabel }), body: fillBlanks(hint, { n: colorsMaxText.value }) }
 })
-/** Where colors come from: each choice's note led by its name, the three in one Info button (ticket 0896). */
-const sourceNote = computed(() =>
-  sourceOptions.value
-    .map((option) => {
-      const note =
-        option.value === 'bead-colors' ? fillBlanks(beadPaletteNote(t.value, measuredFrom.value), { bead: beadName.value })
-        : option.value === 'default' ? words.value.defaultPaletteNote
-        : words.value.exactNote
-      return `${option.label}: ${note}`
-    })
-    .concat(wizard.hasCatalog.value ? [words.value.finish.note] : [])
-    .join(' '),
-)
+/** Where colors come from: the choice's note led by its name, with the Finish note for a catalog (ticket 0896). */
+const sourceNote = computed(() => {
+  const source = wizard.source.value
+  const label = sourceOptions.value.find((option) => option.value === source)?.label ?? ''
+  const note =
+    source === 'exact' ? words.value.exactNote : fillBlanks(beadPaletteNote(t.value, measuredFrom.value), { catalog: label, size: wizard.catalogSizeUsed.value })
+  return [`${label}: ${note}`, ...(source === 'exact' ? [] : [words.value.finish.note])].join(' ')
+})
 
 /** The count line: the source's codes in the Finishes on (ticket 0901), as bead colors ("1 191 bead colors in size 11/0", ticket 0966). */
-const codes = computed(() => fillBlanks(pluralForm(locale.value, wizard.codesLeft.value, words.value.codesInSize), { size: wizard.bead.value.size, count: count(wizard.codesLeft.value) }))
+const codes = computed(() => fillBlanks(pluralForm(locale.value, wizard.codesLeft.value, words.value.codesInSize), { size: wizard.catalogSizeUsed.value, count: count(wizard.codesLeft.value) }))
 /** The count line with how many of those codes are measured (ticket 0905), as the legend reads it. */
 const codesLine = computed(() => `${codes.value} · ${fillBlanks(words.value.measuredIn, { n: count(wizard.measuredLeft.value) })}`)
 /** Fewer codes left in the Finishes on than colors asked: as many colors come out, and the line says so (DS-2). */
@@ -122,12 +113,11 @@ const remapping = ref<string>()
             @select="wizard.setSource(option.value)"
           >
             <span>{{ option.label }}</span>
-            <span v-if="option.meta" class="convert-colors__source-meta">{{ option.meta }}</span>
           </AppMenuItem>
         </MenuButton>
         <ConvertFinishFilter :codes="codes" />
       </div>
-      <span v-if="wizard.source.value === 'bead-colors'" class="convert-colors__counts">
+      <span v-if="wizard.source.value !== 'exact'" class="convert-colors__counts">
         <span class="convert-colors__codes" data-testid="convert-codes">{{ codesLine }}</span>
         <span class="convert-colors__legend" data-testid="convert-legend">
           <BeadSwatchChip :size="12" :approximate="true" :tip="false" />
@@ -135,7 +125,7 @@ const remapping = ref<string>()
         </span>
       </span>
       <span v-if="tooFew" class="convert-colors__too-few" role="status" data-testid="convert-too-few">{{ tooFew }}</span>
-      <AppNote v-if="wizard.source.value === 'bead-colors' && wizard.catalogState.value === 'failed'" role="alert" data-testid="convert-catalog-failed">
+      <AppNote v-if="wizard.source.value !== 'exact' && wizard.catalogState.value === 'failed'" role="alert" data-testid="convert-catalog-failed">
         {{ t.palette.beadColors.failed }}
       </AppNote>
     </div>
@@ -230,11 +220,6 @@ const remapping = ref<string>()
   gap: var(--space-12);
   align-items: baseline;
   justify-content: space-between;
-}
-
-.convert-colors__source-meta {
-  font: var(--type-meta-small);
-  color: var(--muted);
 }
 
 .convert-colors__counts {

@@ -257,6 +257,18 @@ export function colorCatalogOf(beadId: string | undefined): string | undefined {
   return beadId === undefined ? undefined : findBead(beadId)?.formFactor.colorCatalog
 }
 
+/** The Color catalogs the app has, each once, in the order the Beads name them (ticket 1339): Convert to beads offers one
+ * choice per catalog, so a new catalog's Form factor brings its own. */
+export function colorCatalogIds(): string[] {
+  return [...new Set(BEAD_CATALOG.flatMap((bead) => (bead.formFactor.colorCatalog ? [bead.formFactor.colorCatalog] : [])))]
+}
+
+/** The Brand whose Beads a Color catalog lists (ticket 1339): its color families are the generic colors a code made from
+ * its family and Finish takes. Undefined for an id no Bead names. */
+export function brandOfColorCatalog(catalogId: string): string | undefined {
+  return BEAD_CATALOG.find((bead) => bead.formFactor.colorCatalog === catalogId)?.brand.id
+}
+
 /** What a layer's Bead pickers offer in place of its own Bead (tickets 48, 534, 0670): everything offered but its own,
  * with the catalog's current Bead of its id when its copy has gone out of date (ADR 0072), which is then `outdated` and
  * shows "(as saved)". One rule for Layer settings and the margin's title block (ticket 1015). */

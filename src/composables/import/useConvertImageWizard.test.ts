@@ -92,11 +92,10 @@ describe('useConvertImageWizard colors (ticket 0747)', () => {
   })
 
   it('counts the bead colors after the match, and Leave a color out takes a bead color whole (ticket 0863)', async () => {
-    // Two blues the Default Palette both matches to its Blue, and a red.
+    // Two blues the Bead's default colors both match to their Blue, and a red (the catalog stays loading).
     const data = new Uint8ClampedArray(30 * 4)
     for (let x = 0; x < 30; x += 1) data.set(x < 10 ? [47, 111, 219, 255] : x < 20 ? [40, 100, 230, 255] : [230, 55, 70, 255], x * 4)
     const wizard = await setup({ width: 30, height: 1, data })
-    wizard.setSource('default')
     expect(wizard.found.value).toHaveLength(3)
     expect(wizard.rows.value).toHaveLength(2)
     expect(wizard.usedColorCount.value).toBe(2)
@@ -401,17 +400,17 @@ describe('useConvertImageWizard the match kept to chosen Finishes (ticket 0901)'
     expect(wizard.usedColorCount.value).toBe(3)
   })
 
-  it('does not apply under Default Palette or Exact, and keeps its Finishes for the Bead’s palette again', async () => {
+  it('does not apply under Exact, and keeps its Finishes for a catalog again', async () => {
     const wizard = await opened(['matte'])
     expect(wizard.finishesApplied.value).toEqual(['matte'])
     expect(finishesUsed(wizard)).toEqual(['matte'])
 
-    wizard.setSource('default')
+    wizard.setSource('exact')
     expect(wizard.finishesApplied.value).toEqual([])
     expect(wizard.finishesShort.value).toBe(false)
     expect(wizard.finishes.value).toEqual(['matte'])
 
-    wizard.setSource('bead-colors')
+    wizard.setSource('miyuki-delica')
     expect(finishesUsed(wizard)).toEqual(['matte'])
   })
 })

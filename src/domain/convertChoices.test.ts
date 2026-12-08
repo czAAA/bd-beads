@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findBead, offeredBeads } from './beads'
+import { colorCatalogIds, findBead, offeredBeads } from './beads'
 import { converterStart, FIRST_CONVERT_CHOICES, parseConvertChoices, writeConvertChoices, type ConvertChoices } from './convertChoices'
 import { NEW_PROJECT_DEFAULTS } from './createProject'
 
@@ -18,8 +18,12 @@ describe('the converter’s remembered choices (ticket 0893, ADR 0010 D-3)', () 
     expect(parseConvertChoices(writeConvertChoices(lastUsed))).toEqual(lastUsed)
   })
 
-  it('read a last source of My beads, retired, as the Bead’s palette (ticket 1090)', () => {
-    expect(parseConvertChoices(JSON.stringify({ ...lastUsed, source: 'my-beads' }))?.source).toBe('bead-colors')
+  it('read a last source of My beads, the Bead’s palette or the Default Palette as the first-time choice, the Bead’s catalog (tickets 1090, 1339)', () => {
+    for (const source of ['my-beads', 'bead-colors', 'default']) expect(parseConvertChoices(JSON.stringify({ ...lastUsed, source }))?.source).toBeUndefined()
+  })
+
+  it('read a last source of any Color catalog or Exact, as it was written', () => {
+    for (const source of [...colorCatalogIds(), 'exact']) expect(parseConvertChoices(writeConvertChoices({ ...lastUsed, source }))?.source).toBe(source)
   })
 
   it('read nothing from a saved string that is not choices', () => {
@@ -34,9 +38,9 @@ describe('the converter’s remembered choices (ticket 0893, ADR 0010 D-3)', () 
   })
 
   it('keep the parts that are fine beside one that is not, and put a Drop out of range back within it', () => {
-    const saved = JSON.stringify({ beadId: 'gone/bead/1', technique: 'peyote', techniqueSettings: { peyoteDrop: 999 }, source: 'default' })
+    const saved = JSON.stringify({ beadId: 'gone/bead/1', technique: 'peyote', techniqueSettings: { peyoteDrop: 999 }, source: 'exact' })
     const read = parseConvertChoices(saved)
-    expect(read).toMatchObject({ beadId: FIRST_CONVERT_CHOICES.beadId, technique: 'peyote', source: 'default' })
+    expect(read).toMatchObject({ beadId: FIRST_CONVERT_CHOICES.beadId, technique: 'peyote', source: 'exact' })
     expect(read!.techniqueSettings.peyoteDrop).toBeLessThan(999)
   })
 
