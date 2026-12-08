@@ -20,8 +20,10 @@ const props = defineProps<{
   still?: boolean
   /** Each Motif's stored size by id (ticket 1319); tags tell it when given. */
   bytes?: ReadonlyMap<string, number>
+  /** Add as Frame is offered, and why it is off (see MotifTag). */
+  addFrame?: { off?: string }
 }>()
-const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; saveFile: [id: string]; makeProject: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
+const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; saveFile: [id: string]; makeProject: [id: string]; addFrame: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
 
 const { t, locale } = useI18n()
 const dayFormat = computed(() => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short' }))
@@ -94,10 +96,12 @@ useOverlayLayer({ isOpen: () => !!held.value, root: () => list.value, close: () 
         :first="at === 0"
         :last="at === motifs.length - 1"
         :still="still"
+        :add-frame="addFrame"
         @paste="emit('paste', motif.id)"
         @remove="emit('remove', motif.id)"
         @save-file="emit('saveFile', motif.id)"
         @make-project="emit('makeProject', motif.id)"
+        @add-frame="emit('addFrame', motif.id)"
         @rename="emit('rename', motif.id, $event)"
         @step="emit('move', motif.id, at + $event)"
         @grab="grab($event, motif.id, at)"

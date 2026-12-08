@@ -12,8 +12,8 @@ export function dayKey(at: number): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-/** A day's local noon, so adding days never lands on a daylight-saving gap. */
-function dayDate(day: string): Date {
+/** A day's local noon, so adding days never lands on a daylight-saving gap, and the day written is that day. */
+export function dayDate(day: string): Date {
   const [year, month, date] = day.split('-').map(Number)
   return new Date(year!, month! - 1, date!, 12)
 }

@@ -443,6 +443,8 @@ const manageProject = useProjectManageFlow({
   replaceProject: (project) => library.value?.replaceProject(project),
   removeAllProjects: () => {},
   saveAllProjects: () => Promise.resolve(false),
+  saveProjectFile: () => Promise.resolve(false),
+  deleteProject: () => {},
   dialogs,
 })
 

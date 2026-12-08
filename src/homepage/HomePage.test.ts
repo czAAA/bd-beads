@@ -10,6 +10,9 @@ import { memoryAccount } from '../services/memoryAccount'
 import { choosePanelOption } from '../testUtils/choosePanelOption'
 import type { NotesSource } from '../services/notesFile'
 import WelcomeCuff from './WelcomeCuff.vue'
+import type { ActivityLog } from '../domain/activityLog'
+import { packLibraryFile } from '../services/projectFileCodec'
+import { settleImport } from '../testUtils/settleImport'
 
 /** What the stand-in What's inside's Open editor from here gives. */
 const demoSnapshot = vi.hoisted(() => ({ value: undefined as unknown }))
@@ -790,6 +793,37 @@ describe('HomePage: Create free account (ticket 0391)', () => {
     await wrapper.get('[data-testid="plan-create-account"]').trigger('click')
     expect(wrapper.emitted('createAccount')).toHaveLength(1)
     expect(wrapper.emitted('openEditor')).toBeUndefined()
+    wrapper.unmount()
+  })
+})
+
+describe("HomePage's Projects library: Import file (ticket 1321)", () => {
+  it("merges a library file's Activity log into this browser's, the larger count of each day and Project kept", async () => {
+    const moth = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 4, height: 4, unit: 'beads' } })
+    const library = {
+      projects: shallowRef([moth]),
+      sealed: shallowRef([]),
+      removed: shallowRef([]),
+      ...{ removeProjects: vi.fn(), removeProject: vi.fn(), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), replaceProject: vi.fn() },
+      replaceImported: vi.fn(() => () => undefined),
+      entryOf: (id: string) => ({ id, name: 'Moth' }),
+    }
+    const openLibrary = async () => library
+    let kept: ActivityLog = { '2026-12-01': { [moth.id]: 3 } }
+    const activityLogStore = { read: () => kept, write: (log: ActivityLog) => void (kept = log) }
+    const wrapper = mount(HomePage, { props: { projectCount: 1, openLibrary, activityLogStore, feedback: fakeFeedback() }, attachTo: document.body })
+    await wrapper.get('[data-testid="strip-menu"]').trigger('click')
+    await wrapper.get('[data-testid="menu-saved-projects"]').trigger('click')
+    await flushPromises()
+
+    const rose = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Rose', size: { width: 4, height: 4, unit: 'beads' } })
+    const file = await packLibraryFile([rose], [], new Map(), [], { '2026-12-01': { [moth.id]: 2, [rose.id]: 5 }, '2026-12-02': { [rose.id]: 1 } })
+    const input = wrapper.get<HTMLInputElement>('[data-testid="menu-import-file"]')
+    Object.defineProperty(input.element, 'files', { configurable: true, value: [new File([file], 'library.openbeads')] })
+    await input.trigger('change')
+    await settleImport()
+
+    expect(kept).toEqual({ '2026-12-01': { [moth.id]: 3, [rose.id]: 5 }, '2026-12-02': { [rose.id]: 1 } })
     wrapper.unmount()
   })
 })

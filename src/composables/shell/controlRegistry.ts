@@ -691,6 +691,10 @@ export const CONTROLS: readonly ControlAction[] = [
   unkeyed('rename-project', (t) => t.panels.project.renameAction, 'edit', { icon: 'pencil', body: (t) => t.panels.project.tooltipRename }),
   unkeyed('duplicate-project', (t) => t.projects.duplicate, 'edit', { icon: 'copy' }),
   unkeyed('select-projects', (t) => t.projects.select, 'edit', { icon: 'check' }),
+  // Select mode's bar on the library page (ticket 1320): the chosen Projects in one file, to Recently deleted, or done.
+  unkeyed('save-chosen-projects', (t) => t.projects.saveAsFile, 'edit', { icon: 'export' }),
+  unkeyed('delete-chosen-projects', (t) => t.projects.selectDelete, 'edit', { icon: 'delete' }),
+  unkeyed('select-done', (t) => t.projects.selectDone, 'edit', { icon: 'check' }),
   unkeyed('delete-project', (t) => t.panels.project.deleteThis, 'edit', { icon: 'delete', body: (t) => t.panels.project.tooltipDelete }),
   unkeyed('delete-all-projects', (t) => t.panels.menu.deleteAll, 'edit', { icon: 'delete', body: (t) => t.panels.menu.tooltipDeleteAll }),
   unkeyed('clear-project', (t) => t.panels.project.clear, 'edit', { icon: 'erase', body: (t) => t.panels.project.tooltipClear }),

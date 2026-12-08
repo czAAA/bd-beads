@@ -1,4 +1,5 @@
-import type { Locale } from './translations'
+import { fillBlanks } from '../domain/fillBlanks'
+import type { Locale, Translations } from './translations'
 
 const MINUTE = 60_000
 const UNITS: readonly (readonly [number, Intl.NumberFormatOptions['unit']])[] = [
@@ -19,4 +20,9 @@ export function spanWords(span: number, locale: Locale): string {
     unit,
     unitDisplay: 'long',
   }).format(Math.max(1, Math.floor(span / size)))
+}
+
+/** A Project's "edited 3 days ago" from its last save (tickets 1315, 1319): a library row's and the storage nudge's. */
+export function editedAgo(t: Translations, locale: Locale, savedAt: number, now = Date.now()): string {
+  return fillBlanks(t.projects.editedAgo, { time: spanWords(Math.max(0, now - savedAt), locale) })
 }

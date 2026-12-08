@@ -92,6 +92,8 @@ export interface ProjectsTranslations {
     openAsProject: string
     makeProject: string
     saveMotifFile: string
+    copyMotif: string
+    addMotifAsFrame: string
     saveShelf: string
     frameMotifName: string
     /** "3 pieces": a project's Pieces count, in the library row's Tooltip. */
@@ -148,8 +150,10 @@ export interface ProjectsTranslations {
     activityLastYear: string
     activityYears: string
     activityInfo: string
-    /** A bead's Tooltip, {day} "Mon, Dec 7" and {projects} their names; and a day with nothing. */
+    /** A bead's Tooltip, {day} "Mon, Dec 7" and {projects} their names; without them when none is left in the library
+     * (each deleted since), a whole sentence of its own (ticket 1333); and a day with nothing. */
     activityDay: PluralForms
+    activityDayNoProjects: PluralForms
     activityNoDay: string
     /** The legend, "Less ... More". */
     activityLess: string

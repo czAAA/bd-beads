@@ -15,7 +15,7 @@ import {
   whyNotOpened,
   serializeStoredProject,
   projectFileNameOf,
-  typedPdfFileName,
+  typedFileStem,
 } from './projectFile'
 import { createProject } from './createProject'
 import { encodeProject } from './projectEncoding'
@@ -308,21 +308,23 @@ describe('the export file names (tickets 73, 74, 0708, 0720)', () => {
   })
 })
 
-describe('a PDF name typed in the Export panel (ticket 1096)', () => {
-  it('keeps what was typed and ends it in .pdf once', () => {
-    expect(typedPdfFileName('  My Rose ')).toBe('My Rose.pdf')
-    expect(typedPdfFileName('rose.PDF')).toBe('rose.pdf')
-    expect(typedPdfFileName('rose.pdf.pdf')).toBe('rose.pdf')
+describe('a name typed in the Export panel (ticket 1096)', () => {
+  it('keeps what was typed, without the extension of a PDF, a PNG or a Project file', () => {
+    expect(typedFileStem('  My Rose ')).toBe('My Rose')
+    expect(typedFileStem('rose.PDF')).toBe('rose')
+    expect(typedFileStem('rose.pdf.pdf')).toBe('rose')
+    expect(typedFileStem('rose.png')).toBe('rose')
+    expect(typedFileStem('rose.openbeads')).toBe('rose')
   })
 
   it('turns the signs a file name cannot hold into dashes', () => {
-    expect(typedPdfFileName('a/b:c*?"<>|d')).toBe('a-b-c-d.pdf')
+    expect(typedFileStem('a/b:c*?"<>|d')).toBe('a-b-c-d')
   })
 
   it('gives nothing for a name that leaves nothing to write, so the made name comes back', () => {
-    expect(typedPdfFileName('   ')).toBeUndefined()
-    expect(typedPdfFileName('.pdf')).toBeUndefined()
-    expect(typedPdfFileName('///')).toBeUndefined()
+    expect(typedFileStem('   ')).toBeUndefined()
+    expect(typedFileStem('.pdf')).toBeUndefined()
+    expect(typedFileStem('///')).toBeUndefined()
   })
 })
 

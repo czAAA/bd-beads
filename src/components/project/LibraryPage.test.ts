@@ -390,6 +390,11 @@ describe('Activity map (ticket 1321)', () => {
     expect(wrapper.find(`[data-testid="activity-day-${key(40 + before.getDate())}"]`).exists()).toBe(false)
   })
 
+  it('a day whose Projects are all deleted since says its count and day in a sentence of its own (ticket 1333)', () => {
+    const wrapper = mountPage({ activity: { [key(3)]: { gone: 4 } }, activityOpen: true, activitySince: since })
+    expect(wrapper.get(`[data-testid="activity-day-${key(3)}"]`).attributes('aria-label')).toMatch(/^4 beads on [^·]+$/)
+  })
+
   it('a pressed day shows only the Projects changed that day with their count, a chip clears it, a second press clears it too', async () => {
     const wrapper = mountPage({ activity: log, activityOpen: true, activitySince: since })
     await wrapper.get(`[data-testid="activity-day-${key(1)}"]`).trigger('click')

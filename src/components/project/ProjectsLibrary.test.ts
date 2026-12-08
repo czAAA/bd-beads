@@ -195,6 +195,23 @@ describe('ProjectsLibrary with a Shelf (spec 1284)', () => {
     expect(wrapper.emitted('saveProjectFile')).toEqual([[first.id]])
   })
 
+  it('copies a Motif from its tag like a press does', async () => {
+    const wrapper = mountShelf()
+    await wrapper.get('[data-testid="copy-motif-Rose"]').trigger('click')
+    expect(wrapper.emitted('pasteMotif')).toEqual([['Rose']])
+  })
+
+  it('adds a Motif as a Frame while a Project is open, disabled with its reason when the Project is full, and offered to none without one', async () => {
+    const wrapper = mountLibrary({ shelf, activeProjectId: first.id, addFrame: {} })
+    await wrapper.get('[data-testid="add-motif-frame-Rose"]').trigger('click')
+    expect(wrapper.emitted('addMotifFrame')).toEqual([['Rose']])
+    await wrapper.setProps({ addFrame: { off: 'Full' } })
+    await wrapper.get('[data-testid="add-motif-frame-Rose"]').trigger('click')
+    expect(wrapper.emitted('addMotifFrame')).toHaveLength(1)
+    await wrapper.setProps({ addFrame: undefined })
+    expect(wrapper.find('[data-testid="add-motif-frame-Rose"]').exists()).toBe(false)
+  })
+
   it('takes a press on a Motif of another Technique than the open layer’s (ticket 1293)', async () => {
     const wrapper = mountShelf()
     await wrapper.get('[data-testid="shelf-section-peyote"] button').trigger('click')

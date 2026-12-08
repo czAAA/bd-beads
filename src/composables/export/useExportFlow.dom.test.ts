@@ -87,12 +87,23 @@ describe('useExportFlow of a Selection (ticket 1210)', () => {
   it('exports the part it is given in the open Project\'s place, named by it', async () => {
     const part = withFrameSheet(project, { ...frameOf(project)!, name: 'part' }, { frame: frameIdIn(project) })
     const flow = setup()
-    await flow.onExportPng(part)
+    await flow.onExportPng(undefined, part)
     await flow.onExportPdf(undefined, part)
 
     expect(vi.mocked(exportProjectPng).mock.calls[0]![0]).toBe(part)
     expect(vi.mocked(exportProjectPdf).mock.calls[0]![0]).toBe(part)
     expect(downloadFile.mock.calls.map((call) => call[0])).toEqual([projectExportFileName(part, 'png', ['loom'], frameIdIn(part)), expect.stringContaining('part')])
+  })
+})
+
+describe('useExportFlow with a name typed in the Export panel (ticket 1096)', () => {
+  it('saves the PNG, the PDF and the Project file under it, each with its own extension', async () => {
+    const flow = setup()
+    await flow.onExportPng('Cuff for Ada')
+    await flow.onExportPdf('Cuff for Ada')
+    await flow.onSave('Cuff for Ada')
+
+    expect(downloadFile.mock.calls.map((call) => call[0])).toEqual(['Cuff for Ada.png', 'Cuff for Ada.pdf', 'Cuff for Ada.openbeads'])
   })
 })
 
@@ -300,7 +311,7 @@ describe('useExportFlow', () => {
 
     it('saves the PDF under a name typed in the panel as it is, with no words added (ticket 1096)', async () => {
       usePrintChoices().rowByRow.value = true
-      await setup().onExportPdf('Scarf for Ada.pdf')
+      await setup().onExportPdf('Scarf for Ada')
       expect(downloadFile).toHaveBeenCalledWith('Scarf for Ada.pdf', expect.any(Blob), 'application/pdf')
     })
 

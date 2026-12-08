@@ -15,6 +15,10 @@ export interface ProjectManageDeps {
   removeAllProjects: () => void
   /** Save all to a Project file; false when no file was handed over. */
   saveAllProjects: () => Promise<boolean>
+  /** Save one Project to a file; false when no file was handed over (the maker cancelled). */
+  saveProjectFile: (id: string) => Promise<boolean>
+  /** Deletes one Project, to Recently deleted with its Undo (useDeleteProjectFlow's). */
+  deleteProject: (id: string) => void
   /** The dialog registry its questions open through (ticket 0618); its own when none is given. */
   dialogs?: Dialogs
 }
@@ -60,5 +64,11 @@ export function useProjectManageFlow(deps: ProjectManageDeps) {
     if ((await deps.saveAllProjects()) && deletingAll.value && asked === asking) onConfirmDeleteAllProjects()
   }
 
-  return { onSaveAndDeleteAllProjects, deletingAll, onRequestDeleteAllProjects, onCancelDeleteAllProjects, onConfirmDeleteAllProjects, onRenameProject }
+  /** The storage nudge's Save and delete (ticket 1319): the Project's file first, and the delete only once it is handed
+   * over (ticket 1332). A save that fails or is cancelled deletes nothing; its failure is passed on. */
+  async function onSaveAndDeleteProject(id: string) {
+    if (await deps.saveProjectFile(id)) deps.deleteProject(id)
+  }
+
+  return { onSaveAndDeleteAllProjects, onSaveAndDeleteProject, deletingAll, onRequestDeleteAllProjects, onCancelDeleteAllProjects, onConfirmDeleteAllProjects, onRenameProject }
 }

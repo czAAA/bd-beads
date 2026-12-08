@@ -26,7 +26,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'export-png': [part: Project]
+  'export-png': [typedName: undefined, part: Project]
   'export-pdf': [typedName: undefined, part: Project]
   'save-project-file': []
   'save-maker-name': [name: string]
@@ -83,7 +83,7 @@ function press(item: FrameToolItem, folds: boolean) {
             rail
             :project="solo"
             :exporting="exporting"
-            @export-png="emit('export-png', solo)"
+            @export-png="emit('export-png', undefined, solo)"
             @export-pdf="emit('export-pdf', undefined, solo)"
             @save-project-file="emit('save-project-file')"
             @save-maker-name="emit('save-maker-name', $event)"

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { activityGrid, activityYears, dayKey, projectsOnDay, type ActivityLog, type MapRange } from '../../domain/activityLog'
+import { activityGrid, activityYears, dayDate, dayKey, projectsOnDay, type ActivityLog, type MapRange } from '../../domain/activityLog'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
+import { formatDate } from '../../i18n/dateFormats'
 import { plural, pluralForm } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
+import FilterChip from '../ui/FilterChip.vue'
 import InfoButton from '../ui/InfoButton.vue'
 
 // The Activity map (ProjectsLibrary card, ticket 1321): the library's drawing as one bead a day, folded to a row of week
@@ -39,23 +41,19 @@ const grid = computed(() => activityGrid(props.log, shown.value, today.value, pr
 /** The folded heading counts the last year, whatever year the open map shows. */
 const lastYearTotal = computed(() => (shown.value === 'last-year' ? grid.value.total : activityGrid(props.log, 'last-year', today.value, props.since).total))
 
-const dayFormat = computed(() => new Intl.DateTimeFormat(locale.value, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))
-const monthFormat = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'short' }))
-const weekdayFormat = computed(() => new Intl.DateTimeFormat(locale.value, { weekday: 'short' }))
-const at = (day: string) => new Date(`${day}T12:00:00`)
-const weekdays = computed(() => Array.from({ length: 7 }, (_, row) => weekdayFormat.value.format(new Date(2024, 0, 1 + row, 12))))
-const monthName = (month: number) => monthFormat.value.format(new Date(2024, month, 1, 12))
+const weekdays = computed(() => Array.from({ length: 7 }, (_, row) => formatDate(locale.value, 'weekday', new Date(2024, 0, 1 + row, 12))))
+const monthName = (month: number) => formatDate(locale.value, 'month', new Date(2024, month, 1, 12))
 
 function tip(day: string, count: number): string {
-  const words = dayFormat.value.format(at(day))
+  const words = formatDate(locale.value, 'weekdayDate', dayDate(day))
   if (count === 0) return fillBlanks(t.value.projects.activityNoDay, { day: words })
   const projects = projectsOnDay(props.log, day)
     .flatMap(([id]) => props.names.get(id) ?? [])
     .join(', ')
-  const form = pluralForm(locale.value, count, t.value.projects.activityDay)
-  // No Project of the library changed on it (all since deleted): just the count and the day.
   const optional = { count: groupThousands(count, locale.value) }
-  return projects ? fillBlanks(form, { day: words, projects }, optional) : fillBlanks(form.replace(/ · \{projects\}$/, ''), { day: words }, optional)
+  // No Project of the library changed on it (all since deleted): just the count and the day.
+  if (!projects) return fillBlanks(pluralForm(locale.value, count, t.value.projects.activityDayNoProjects), { day: words }, optional)
+  return fillBlanks(pluralForm(locale.value, count, t.value.projects.activityDay), { day: words, projects }, optional)
 }
 
 /** A day pressed again lets go of it. */
@@ -87,20 +85,12 @@ const press = (day: string) => emit('update:day', props.day === day ? undefined 
     <template v-else>
       <div class="activity-map__tools">
         <div class="activity-map__chips" role="group" :aria-label="t.projects.activityYears" data-testid="activity-years">
-          <button type="button" class="ui-control activity-map__chip" :aria-pressed="shown === 'last-year'" data-testid="activity-year-last" @click="range = 'last-year'">
+          <FilterChip :pressed="shown === 'last-year'" data-testid="activity-year-last" @click="range = 'last-year'">
             {{ t.projects.activityLastYear }}
-          </button>
-          <button
-            v-for="year in years"
-            :key="year"
-            type="button"
-            class="ui-control activity-map__chip"
-            :aria-pressed="shown === year"
-            :data-testid="`activity-year-${year}`"
-            @click="range = year"
-          >
+          </FilterChip>
+          <FilterChip v-for="year in years" :key="year" :pressed="shown === year" :data-testid="`activity-year-${year}`" @click="range = year">
             {{ year }}
-          </button>
+          </FilterChip>
         </div>
         <InfoButton :label="t.projects.activityMap" :body="t.projects.activityInfo" data-testid="activity-info" />
       </div>
@@ -169,29 +159,6 @@ const press = (day: string) => emit('update:day', props.day === day ? undefined 
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
-}
-
-.activity-map__chip {
-  box-sizing: border-box;
-  padding: var(--space-2) var(--space-10);
-  font: var(--type-meta);
-  color: var(--ink);
-  background: none;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-full);
-  cursor: pointer;
-}
-
-.activity-map__chip[aria-pressed='true'] {
-  color: var(--accent-strong);
-  background: var(--elevated);
-  border-color: var(--accent);
-}
-
-@media (hover: hover) {
-  .activity-map__chip[aria-pressed='false']:hover {
-    background: var(--hover-fill);
-  }
 }
 
 /* A day is a bead, as the `bead` icon draws one: a body with 38% corners, 1px inside a `bead-seam` cell, its hole in the
