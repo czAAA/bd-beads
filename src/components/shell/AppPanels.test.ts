@@ -21,7 +21,6 @@ import { MAX_FRAMES } from '../../domain/frameLimit'
 import { withFrameSheet } from '../../domain/frameSheet'
 import { withLayers } from '../../testUtils/layerFields'
 import { newReferenceImage, withReferenceImage } from '../../domain/referenceImage'
-import { projectFileNameOf } from '../../domain/projectFile'
 import { downloadFile } from '../../services/fileDownload'
 
 vi.mock('../../services/fileDownload', () => ({ downloadFile: vi.fn() }))
@@ -437,22 +436,13 @@ describe('Backgrounds (ticket 0666)', () => {
 })
 
 describe('The Export panel', () => {
-  it('saves the Project file from the panel\'s File, as Save Project file does (ticket 1121)', async () => {
+  it('saves the Frame as a Motif file from the panel\'s Motif button', async () => {
     vi.mocked(downloadFile).mockClear()
-    saveProjects([moth()])
+    saveProjects([withLayers(moth(), { frame: { row: 2, column: 3, rows: 6, columns: 5, technique: 'loom', beads: withColors({}, [{ row: 0, column: 0, color: '#ff0000' }]) } })])
     const mounted = mountPanels()
     await mounted.openPanel('export')
-    await click(mounted, 'export-project-file')
-    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(projectFileNameOf('Moth'), expect.any(Uint8Array), 'application/json'))
-  })
-
-  it('saves the Project file from its File with no Frame too (ticket 1133)', async () => {
-    vi.mocked(downloadFile).mockClear()
-    saveProjects([withFrameSheet(moth(), undefined, { frame: frameIdIn(moth()) })])
-    const mounted = mountPanels()
-    await mounted.openPanel('export')
-    await click(mounted, 'export-project-file')
-    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(projectFileNameOf('Moth'), expect.any(Uint8Array), 'application/json'))
+    await click(mounted, 'export-motif-file')
+    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(expect.stringMatching(/\.openbeads$/), expect.any(Uint8Array), 'application/json'))
   })
 
   it('is not opened by the Project panel\'s Export row, which unfolds the rows in Project and saves nothing (ticket 1058)', async () => {

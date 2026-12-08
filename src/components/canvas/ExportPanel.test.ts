@@ -34,6 +34,8 @@ function empty(): Project {
   return unframed
 }
 const drawn = (): Project => (withLayers(empty(), { beads: withColors({}, [{ row: 1, column: 1, color: '#ff0000' }]) }))
+/** A Frame with a bead drawn in it: the Motif button has something to save. */
+const framedDrawn = (): Project => withLayers(empty(), { frame: { row: 2, column: 3, rows: 6, columns: 5, technique: 'loom', beads: withColors({}, [{ row: 0, column: 0, color: '#ff0000' }]) } })
 const framed = (): Project => (withLayers(empty(), { frame: { row: 2, column: 3, rows: 6, columns: 5, technique: 'loom', beads: {} } }))
 /** A Frame with a Frame shape: a Custom frame. */
 const custom = (): Project => withLayers(empty(), { frame: { row: 2, column: 3, rows: 6, columns: 5, technique: 'loom', shape: 'triangle', beads: {} } })
@@ -142,19 +144,19 @@ describe('ExportPanel (ticket 0652)', () => {
     expect(wrapper.emitted('export-pdf')).toHaveLength(1)
   })
 
-  it('has a File button after PNG and PDF, in their row, that saves the Project file and says what it holds (ticket 1121)', async () => {
-    const wrapper = await mountPanel(framed())
-    const file = wrapper.get('[data-testid="export-files"] [data-testid="export-project-file"]')
+  it('has a Motif button after PNG and PDF, in their row, that saves the Frame as a Motif file and says what it holds', async () => {
+    const wrapper = await mountPanel(framedDrawn())
+    const motif = wrapper.get('[data-testid="export-files"] [data-testid="export-motif-file"]')
 
-    expect(file.text()).toBe(en.frame.exportProjectFile)
-    expect(file.attributes('aria-label')).toBe(`${en.panels.project.saveFile}, ${en.frame.exportProjectFileBody}`)
-    await file.trigger('click')
-    expect(wrapper.emitted('save-project-file')).toHaveLength(1)
+    expect(motif.text()).toBe(en.frame.exportMotif)
+    expect(motif.attributes('aria-label')).toBe(`${en.projects.saveMotifFile}, ${en.frame.exportMotifFileBody}`)
+    await motif.trigger('click')
+    expect(wrapper.emitted('save-motif-file')).toHaveLength(1)
   })
 
   it('puts Saves as right under the buttons, then Name on exports, then Export quality and the switches (tickets 1121, 1210)', async () => {
     const wrapper = await mountPanel(big())
-    const ids = ['export-png', 'export-pdf', 'export-project-file', 'export-file-name', 'export-maker-name-row', 'quality-slider', 'export-cover-page', 'export-black-and-white', 'export-empty-grid', 'export-chart-border', 'export-large-beads', 'export-row-by-row']
+    const ids = ['export-png', 'export-pdf', 'export-motif-file', 'export-file-name', 'export-maker-name-row', 'quality-slider', 'export-cover-page', 'export-black-and-white', 'export-empty-grid', 'export-chart-border', 'export-large-beads', 'export-row-by-row']
     const order = wrapper.findAll('[data-testid]').map((part) => part.attributes('data-testid')).filter((id) => ids.includes(id!))
 
     expect(order).toEqual(ids)
@@ -203,13 +205,10 @@ describe('ExportPanel (ticket 0652)', () => {
     expect(wrapper.emitted('fit')).toHaveLength(1)
   })
 
-  it('offers File with no Frame too, after the ways to a Frame, and it saves the Project file (ticket 1133)', async () => {
+  it('offers no file button with no Frame: the Project file is the Project panel\'s', async () => {
     const wrapper = await mountPanel(drawn())
-    const order = wrapper.findAll('[data-testid]').map((part) => part.attributes('data-testid')).filter((id) => ['export-needs-frame', 'export-fit', 'export-select-frame', 'export-project-file'].includes(id!))
-
-    expect(order).toEqual(['export-needs-frame', 'export-fit', 'export-select-frame', 'export-project-file'])
-    await wrapper.get('[data-testid="export-project-file"]').trigger('click')
-    expect(wrapper.emitted('save-project-file')).toHaveLength(1)
+    expect(wrapper.find('[data-testid="export-project-file"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="export-motif-file"]').exists()).toBe(false)
   })
 
   it('has Fit off, with its reason, and second while nothing is drawn', async () => {
@@ -371,8 +370,6 @@ describe('ExportPanel "Saves as" (ticket 1096)', () => {
     expect(wrapper.emitted('export-pdf')).toEqual([['Cuff for Ada']])
     await wrapper.get('[data-testid="export-png"]').trigger('click')
     expect(wrapper.emitted('export-png')).toEqual([['Cuff for Ada']])
-    await wrapper.get('[data-testid="export-project-file"]').trigger('click')
-    expect(wrapper.emitted('save-project-file')).toEqual([['Cuff for Ada']])
   })
 
   it('brings the made name back for an emptied name, and forgets a typed one once the panel closes', async () => {
@@ -414,7 +411,7 @@ describe('ExportPanel over a Selection (ticket 1210)', () => {
     const wrapper = await mountSelection(drawn())
     expect(wrapper.get('[data-testid="export-panel-scope"]').text()).toBe('Exporting the Selection · 4×3')
     expect(wrapper.find('[data-testid="export-panel-project"]').exists()).toBe(false)
-    expect(['export-png', 'export-pdf', 'export-project-file', 'export-file-name', 'export-maker-name-row'].filter((id) => has(wrapper as Panel, id))).toHaveLength(5)
+    expect(['export-png', 'export-pdf', 'export-motif-file', 'export-file-name', 'export-maker-name-row'].filter((id) => has(wrapper as Panel, id))).toHaveLength(5)
   })
 
   it('hands the Selection laid as a Frame with each export, named part in the file name\'s Frame place', async () => {

@@ -26,9 +26,8 @@ export interface FrameTranslations {
     sizeHeading: string
     exportPicture: string
     exportChart: string
-    /** The export rows' third button (ticket 1121): the Project's .openbeads file, by the Save Project file action. */
-    exportProjectFile: string
-    exportProjectFileBody: string
+    /** The export rows' third button (ticket 1335): the chosen Frame as a Motif file. */
+    exportMotif: string
     exportMotifFileBody: string
     exportMotifFileEmpty: string
     exportQuality: string

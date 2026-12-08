@@ -99,6 +99,7 @@ const {
   onPasteMotif,
   onRemoveMotif,
   onSaveMotifFile,
+  onSaveFrameMotif,
   onSaveShelfFile,
   onRenameMotif,
   onMoveMotif,
@@ -1037,7 +1038,7 @@ const drawingStyle = computed(() => {
             @measured="onExpandedMeasured"
             @export-png="onExportPng"
             @export-pdf="onExportPdf"
-            @save-project-file="onSaveProjectFile"
+            @save-motif-file="onSaveFrameMotif(id)"
             @mirror="onMirrorWholeFrame(id)"
             @rotate="onRotateFrame(id)"
             @toggle-edit="onEditFrame(id)"
