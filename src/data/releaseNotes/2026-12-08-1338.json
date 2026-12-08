@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-08",
+  "kind": "fixed",
+  "line": {
+    "en": "The picture's corner and Turn handles now move with it while you drag it by the Move grip",
+    "ru": "Угловые маркеры и маркер поворота картинки теперь двигаются вместе с ней, пока вы тащите её за ручку перемещения",
+    "uk": "Кутові маркери та маркер повороту картинки тепер рухаються разом із нею, поки ви тягнете її за ручку переміщення",
+    "be": "Вуглавыя маркеры і маркер павароту карцінкі цяпер рухаюцца разам з ёю, пакуль вы цягнеце яе за ручку перамяшчэння",
+    "zh": "用移动手柄拖动图片时，它的角手柄和旋转手柄现在会一起移动",
+    "es": "Los tiradores de esquina y de giro de la imagen ahora se mueven con ella mientras la arrastras por el agarre de mover",
+    "pl": "Uchwyty narożne i obrotu obrazu przesuwają się teraz razem z nim, gdy przeciągasz go za uchwyt przenoszenia"
+  }
+}
