@@ -86,12 +86,10 @@ export interface CanvasTranslations {
      * of 10" (`unit` is Row or Pass), and on peyote that `step` with the rulers' row, "Pass 3 of 27, row 2". */
     announcePosition: string
     announcePass: string
-    /** The Row progress settings list's Switch that shows and hides the ring and the number pill, Row highlight. */
+    /** The strip's icon button that shows the ring and the number pill, Row highlight, while they are hidden. */
     showRowMarks: string
     /** The strip's icon button while the marks show. */
     hideRowMarks: string
-    /** The Row progress strip's settings button and its list's name (ticket 1251). */
-    settingsButton: string
   }
   /** Remove row/column's question where it touches finished rows (ticket 0647), worded for rows or columns as the rows
    * run: `{number}` is the line's number the way the rows run, `{backTo}` the row Row progress shows after. */

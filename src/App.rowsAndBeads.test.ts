@@ -31,15 +31,14 @@ const loadedProject = () => loadProjects()[0]!
 describe('App row progress', () => {
   it('keeps Show row marks per Frame in the Project, on for a new one: handed to the bar and the canvas', async () => {
     const wrapper = await mountWithProject(15, 30)
-    // Show row marks, in the settings list (ticket 0973).
-    await wrapper.get('[data-testid="margin-progress-settings"]').trigger('click')
-    const highlight = () => wrapper.get('[data-testid="margin-progress-row-marks"]').attributes('aria-checked')
+    // Show row marks, the strip's icon (tickets 1256, 1337): selected while the marks are hidden.
+    const marks = () => wrapper.get('[data-testid="margin-progress-strip-marks"]')
 
-    expect(highlight()).toBe('true')
+    expect(marks().classes()).not.toContain('icon-btn--selected')
 
-    await wrapper.get('[data-testid="margin-progress-row-marks"]').trigger('click')
+    await marks().trigger('click')
 
-    expect(highlight()).toBe('false')
+    expect(marks().classes()).toContain('icon-btn--selected')
     expect(JSON.stringify(loadProjects()[0]!.layers.at(-1))).toContain('"rowMarks":false')
   })
 

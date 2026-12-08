@@ -374,20 +374,17 @@ describe('Row progress follows the Frame (tickets 411, 426, 443)', () => {
     await wrapper.get('[data-testid="margin-progress-next"]').trigger('click')
     expect((savedProgress())).toBe(1)
 
-    await wrapper.get('[data-testid="margin-progress-settings"]').trigger('click')
-    await wrapper.get('[data-testid="margin-progress-reset"]').trigger('click')
+    await wrapper.get('[data-testid="margin-progress-strip-reset"]').trigger('click')
     expect(wrapper.find('[data-testid="reset-progress-modal"]').exists()).toBe(true)
     await wrapper.get('[data-testid="confirm-modal-cancel"]').trigger('click')
     expect((savedProgress())).toBe(1)
 
-    await wrapper.get('[data-testid="margin-progress-settings"]').trigger('click')
-    await wrapper.get('[data-testid="margin-progress-reset"]').trigger('click')
+    await wrapper.get('[data-testid="margin-progress-strip-reset"]').trigger('click')
     await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
     await flushPromises()
     expect(savedProgress()).toBe(0)
     expect(savedFrame()).toEqual({ row: 2, column: 3, rows: 2, columns: 3 })
-    await wrapper.get('[data-testid="margin-progress-settings"]').trigger('click')
-    expect(wrapper.get('[data-testid="margin-progress-reset"]').attributes('aria-disabled')).toBe('true')
+    expect(wrapper.get('[data-testid="margin-progress-strip-reset"]').attributes('aria-disabled')).toBe('true')
   })
 })
 

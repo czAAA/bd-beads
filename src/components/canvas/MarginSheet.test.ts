@@ -126,7 +126,7 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
   it('holds Expand the Frame, the Frame\'s chips, the Move bar and the tools in its top band, and Row progress in its foot, in that order and with their names (tickets 1176, 1258)', () => {
     const wrapper = mountSheet()
     const named = (testid: string) => control(wrapper, testid).findAll('button').map((button) => button.attributes('aria-label') ?? button.text())
-    expect(named('margin-progress-strip')).toEqual(['Row progress settings', 'Back a row', 'Reset progress', 'Show row marks', 'Row done'])
+    expect(named('margin-progress-strip')).toEqual(['Back a row', 'Reset progress', 'Show row marks', 'Row done'])
     expect(named('margin-band')).toEqual([
       'Expand the Frame',
       'Name this Frame',
@@ -150,7 +150,7 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
     const stops = () => wrapper.findAll('button').filter((button) => button.attributes('tabindex') !== '-1')
     const names = stops().map((button) => button.attributes('aria-label') ?? button.text())
     expect(names.slice(0, 7)).toEqual(['Expand the Frame', 'Name this Frame', 'Change Technique: Loom', 'Your name', 'Fold the title block', 'Move Frame', 'Mirror the whole Frame'])
-    expect(names.indexOf('Row progress settings')).toBeGreaterThan(names.indexOf('Letters'))
+    expect(names.indexOf('Back a row')).toBeGreaterThan(names.indexOf('Letters'))
 
     const mirror = control(wrapper, 'margin-mirror-frame')
     ;(mirror.element as HTMLElement).focus()

@@ -303,15 +303,12 @@ const beadIt: AreaWalk = {
       await settle(page)
     })
     await walk.step('progress-highlight-toggled', async () => {
-      // Show row marks, in the settings list (tickets 0973, 1251).
-      await page.getByTestId('margin-progress-settings').click()
-      await page.getByTestId('margin-progress-row-marks').click()
-      await escape(page)
+      // Show row marks, the strip's icon (tickets 1256, 1337).
+      await page.getByTestId('margin-progress-strip-marks').click()
       await settle(page)
     })
     await walk.step('progress-reset-asked', async () => {
-      await page.getByTestId('margin-progress-settings').click()
-      await page.getByTestId('margin-progress-reset').click()
+      await page.getByTestId('margin-progress-strip-reset').click()
       await page.getByTestId('reset-progress-modal').waitFor()
     })
     await walk.step('frame-removed-no-progress', async () => {

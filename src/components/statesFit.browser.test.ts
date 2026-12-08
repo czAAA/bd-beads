@@ -20,7 +20,6 @@ import CanvasHint from './canvas/CanvasHint.vue'
 import FirstRunHints from './canvas/FirstRunHints.vue'
 import MarginBeadCell from './canvas/MarginBeadCell.vue'
 import MarginColorPopover from './canvas/MarginColorPopover.vue'
-import RowListHost from '../testUtils/RowListHost.vue'
 import ContextBar from './tools/ContextBar.vue'
 import { BEAD_CATALOG } from '../domain/beads'
 import { createProject } from '../domain/createProject'
@@ -292,8 +291,6 @@ const CASES: FitCase[] = [
   ['MarginSheet (floor)', marginSheetHost(0.3), {}],
   ['MarginSheet (bare)', marginSheetHost(0.25), {}],
   ['MarginColorPopover', MarginColorPopoverHost as Component, {}],
-  // The settings list: Show row marks and Reset progress (tickets 0973, 1223, 1292).
-  ['The counter\'s list', RowListHost, {}],
   [
     'ContextBar',
     ContextBar,

@@ -67,7 +67,6 @@ export const canvas: CanvasTranslations = {
     announcePass: '{step}, rząd {line}',
     showRowMarks: 'Pokazuj oznaczenia rzędów',
     hideRowMarks: 'Ukryj oznaczenia rzędów',
-    settingsButton: 'Ustawienia postępu rzędów',
   },
   removeLine: {
     rowTitle: 'Usunąć rząd?',

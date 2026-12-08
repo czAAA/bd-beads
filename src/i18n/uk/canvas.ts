@@ -67,7 +67,6 @@ export const canvas: CanvasTranslations = {
     announcePass: '{step}, ряд {line}',
     showRowMarks: 'Показувати позначки рядів',
     hideRowMarks: 'Сховати позначки рядів',
-    settingsButton: 'Налаштування прогресу рядів',
   },
   removeLine: {
     rowTitle: 'Видалити ряд?',
