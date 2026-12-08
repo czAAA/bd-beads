@@ -52,7 +52,7 @@ export function useHomepageZoom(): {
 /** The screen the Homepage's layout is made to fit whole (ticket 1059): a 13–14" laptop's. */
 const FIT_SCREEN = { width: 1440, height: 900 }
 /** The most a large screen grows the box and its sections (ticket 1059): a third. */
-export const MOST_SCALE = 4 / 3
+const MOST_SCALE = 4 / 3
 
 /** How much a screen larger than 1440 × 900 grows the Homepage's box and sections (ticket 1059): the smaller of its
  * width and height against that screen's, never under 1 and never over a third more. The zoom's Fit is this size.

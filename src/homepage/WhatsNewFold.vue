@@ -24,15 +24,10 @@ const props = defineProps<{
   startOpen?: boolean
   /** The Offline copy's update, as "Update ready" hears it (ticket 1049): what waits, and the Reload that takes it. */
   updates?: AppUpdates
-  /** Stands open beside Welcome on a big screen (ticket 1329): its head is no button, its notes scroll inside it and
-   * Every change stays at its foot; it reads its notes as it is drawn. */
-  beside?: boolean
-  /** Open under the coffee story page's columns (ticket 1329): its notes scroll in a box of their own. */
-  boxed?: boolean
 }>()
 
 const { t, locale } = useI18n()
-const open = ref(props.startOpen === true || props.beside === true)
+const open = ref(props.startOpen === true)
 const foldEl = ref<HTMLElement>()
 const notesId = useId()
 const built = computed(() => shownDay(BUILD_DATE, locale.value))
@@ -44,8 +39,6 @@ watch([open, locale], async ([isOpen, shown]) => {
   const notes = (await props.notes?.(shown)) ?? null
   if (locale.value === shown) file.value = { locale: shown, notes }
 }, { immediate: true })
-/** The notes file of the language shown was asked for and couldn't be read: beside Welcome a line says so. */
-const unreadable = computed(() => file.value?.locale === locale.value && !file.value.notes)
 /** What waits, learned in a language through the toast's port, asked again in a language newly shown. */
 const waits = shallowRef<{ locale: Locale; waits: WhatWaits }>()
 watch(locale, (shown, _, onCleanup) => {
@@ -88,21 +81,13 @@ watch(
 </script>
 
 <template>
-  <section ref="foldEl" class="whats-new" :class="{ 'whats-new--open': open, 'whats-new--beside': beside, 'whats-new--boxed': boxed }" data-testid="homepage-whats-new">
-    <component
-      :is="beside ? 'div' : 'button'"
-      class="whats-new__head"
-      :type="beside ? undefined : 'button'"
-      :aria-expanded="beside ? undefined : open"
-      :aria-controls="beside ? undefined : notesId"
-      :data-testid="beside ? 'homepage-whats-new-head' : 'homepage-whats-new-toggle'"
-      @click="!beside && (open = !open)"
-    >
+  <section ref="foldEl" class="whats-new" :class="{ 'whats-new--open': open }" data-testid="homepage-whats-new">
+    <button type="button" class="whats-new__head" :aria-expanded="open" :aria-controls="notesId" data-testid="homepage-whats-new-toggle" @click="open = !open">
       <AppIcon class="whats-new__icon" name="bead" :size="18" />
       <span class="whats-new__name">{{ t.homepage.whatsNew.name }}</span>
       <span class="whats-new__latest" data-testid="homepage-whats-new-latest"><span class="whats-new__build">{{ BUILD_VERSION }} ·</span> <time class="whats-new__build" :datetime="built.date">{{ built.when }}</time></span>
-      <AppIcon v-if="!beside" class="whats-new__chevron" name="chevron-down" :size="16" />
-    </component>
+      <AppIcon class="whats-new__chevron" name="chevron-down" :size="16" />
+    </button>
     <div v-show="open" :id="notesId" class="whats-new__body" data-testid="homepage-whats-new-notes">
       <template v-for="item in items" :key="'waiting' in item ? 'waiting' : 'block' in item ? item.block.version : `release ${item.release.version}`">
         <section
@@ -133,13 +118,6 @@ watch(
           <span class="whats-new__rule" aria-hidden="true" />
         </div>
       </template>
-      <p v-if="beside && unreadable" class="whats-new__unreadable" data-testid="homepage-whats-new-unreadable">{{ t.homepage.whatsNew.unreadable }}</p>
-      <AppButton v-if="!beside" variant="link" trailing-icon="external" :href="CHANGELOG_URL" class="whats-new__history" data-testid="homepage-history">
-        {{ t.homepage.whatsNew.history }}
-      </AppButton>
-    </div>
-    <!-- Beside Welcome Every change stays in view under the scrolling notes. -->
-    <div v-if="beside" class="whats-new__foot">
       <AppButton variant="link" trailing-icon="external" :href="CHANGELOG_URL" class="whats-new__history" data-testid="homepage-history">
         {{ t.homepage.whatsNew.history }}
       </AppButton>
@@ -329,47 +307,6 @@ watch(
   justify-self: start;
   text-decoration: underline;
   text-decoration-color: var(--faint);
-}
-
-/* Beside Welcome (ticket 1329): as tall as the section, the head fixed, the notes scrolling, Every change at the foot under a
-   hairline. */
-.whats-new--beside {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-
-.whats-new--beside .whats-new__head {
-  flex: none;
-  cursor: default;
-}
-
-.whats-new--beside .whats-new__body {
-  flex: 1 1 0;
-  align-content: start;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.whats-new__foot {
-  flex: none;
-  padding: var(--space-12) var(--homepage-tile-inset);
-  border-top: 1px solid var(--panel-rule);
-}
-
-.whats-new__unreadable {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: var(--space-8) 0;
-  font: var(--type-body);
-  color: var(--muted);
-}
-
-/* Open under the story page's columns: the notes scroll in a box this tall. */
-.whats-new--boxed .whats-new__body {
-  max-height: var(--coffee-story-notes-height);
-  overflow-y: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
