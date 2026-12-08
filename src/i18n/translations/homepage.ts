@@ -113,9 +113,8 @@ export interface HomepageTranslations {
     /** The coffee screen's Say hello tile (ticket 0823): {menu} and {feedback}, and its button, are the Menu's own labels. */
     sayHello: { name: string; text: string }
     /** The coffee screen's What's new tile (tickets 0824, 1047): its name, Every change (the link to `CHANGELOG.md`), a
-     * Production release's line, {version} its Version, the chip of what waits for Reload (ticket 1049) and the line standing
-     * in for notes that can't be read beside Welcome (ticket 1329). */
-    whatsNew: { name: string; history: string; release: string; arrives: string; unreadable: string }
+     * Production release's line, {version} its Version, and the chip of what waits for Reload (ticket 1049). */
+    whatsNew: { name: string; history: string; release: string; arrives: string }
     /** The plan tiles (ticket 220; Homepage card). */
     plans: {
       heading: string

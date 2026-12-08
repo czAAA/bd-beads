@@ -777,7 +777,7 @@ describe('HomePage on a phone (ticket 0827)', () => {
     // Welcome has no way in of its own: the bar's main button is the way in (ticket 0830); its cuff keeps its moves.
     const buttons = wrapper.findAll('[data-testid="homepage-welcome"] button').map((button) => button.attributes('data-testid'))
     expect(buttons).toEqual(['welcome-cuff-previous', 'welcome-cuff-next'])
-    expect(wrapper.get('[data-testid="homepage-welcome"] [data-testid="welcome-promises"]').classes()).toContain('grouped-list')
+    expect(wrapper.get('[data-testid="homepage-welcome"] > [data-testid="welcome-promises"]').classes()).toContain('grouped-list')
     expect(wrapper.get('[data-testid="whats-inside"]').attributes('data-with-editor')).toBe('false')
     expect(wrapper.get('[data-testid="homepage-coffee"] > [data-testid="homepage-promises"]').classes()).toContain('grouped-list')
     expect(wrapper.get('[data-testid="homepage-plans"]').classes()).toContain('plans--phone')

@@ -165,11 +165,3 @@ What's new's box of what waits for Reload (Homepage card) has one new string, it
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
 | Arrives with Reload (the chip) | Придёт после перезагрузки | Прийде після перезавантаження | Прыйдзе пасля перазагрузкі | 重新加载后到来 | Llega al recargar | Pojawi się po ponownym załadowaniu |
-
-## What's new beside Welcome (ticket 1329)
-
-On a big screen What's new stands open beside Welcome (Homepage card, "On a big screen") and reads its notes file as the page opens, so a file that can't be read leaves a tall empty column: one line says so and points at Every change, the button under it, named as the button is. English was signed off on the canvas; the others are proposals for review with the build. The coffee story page has no new string.
-
-| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
-|---|---|---|---|---|---|---|
-| The notes couldn't be loaded. Open Every change to read them. (What's new's body when its notes file can't be read) | Не удалось загрузить заметки. Откройте «Все изменения», чтобы их прочитать. | Не вдалося завантажити нотатки. Відкрийте «Усі зміни», щоб їх прочитати. | Не ўдалося загрузіць нататкі. Адкрыйце «Усе змены», каб іх прачытаць. | 无法加载更新说明。打开“全部更改”即可阅读。 | No se pudieron cargar las notas. Abre «Todos los cambios» para leerlas. | Nie udało się wczytać notatek. Otwórz „Wszystkie zmiany”, aby je przeczytać. |
