@@ -241,5 +241,36 @@
   ] },
   { "version": "1.17.12", "date": "2026-12-04", "notes": [
     { "name": "2026-12-04-1300", "version": "1.17.12", "kind": "changed" }
+  ] },
+  { "version": "1.26.7", "date": "2026-12-08", "notes": [
+    { "name": "2026-12-04-1303", "version": "1.17.13", "kind": "fixed" },
+    { "name": "2026-12-04-1304", "version": "1.17.14", "kind": "changed" },
+    { "name": "2026-12-04-1305", "version": "1.17.15", "kind": "fixed" },
+    { "name": "2026-12-06-1307", "version": "1.17.16", "kind": "fixed" },
+    { "name": "2026-12-06-1306", "version": "1.17.17", "kind": "fixed" },
+    { "name": "2026-12-06-1308", "version": "1.18.0", "kind": "new" },
+    { "name": "2026-12-06-1310", "version": "1.18.1", "kind": "fixed" },
+    { "name": "2026-12-06-1309", "version": "1.19.0", "kind": "new" },
+    { "name": "2026-12-06-1311", "version": "1.19.1", "kind": "changed" },
+    { "name": "2026-12-06-1313", "version": "1.20.0", "kind": "new" },
+    { "name": "2026-12-06-1316", "version": "1.21.0", "kind": "new" },
+    { "name": "2026-12-06-1322", "version": "1.21.1", "kind": "changed" },
+    { "name": "2026-12-06-1324", "version": "1.21.2", "kind": "fixed" },
+    { "name": "2026-12-06-1314", "version": "1.21.3", "kind": "changed" },
+    { "name": "2026-12-06-1323", "version": "1.22.0", "kind": "new" },
+    { "name": "2026-12-06-1315", "version": "1.22.1", "kind": "changed" },
+    { "name": "2026-12-06-1325", "version": "1.22.2", "kind": "changed" },
+    { "name": "2026-12-07-1318", "version": "1.23.0", "kind": "new" },
+    { "name": "2026-12-07-1317", "version": "1.23.1", "kind": "changed" },
+    { "name": "2026-12-07-1319", "version": "1.24.0", "kind": "new" },
+    { "name": "2026-12-07-1320", "version": "1.25.0", "kind": "new" },
+    { "name": "2026-12-07-1321", "version": "1.26.0", "kind": "new" },
+    { "name": "2026-12-07-1326", "version": "1.26.1", "kind": "fixed" },
+    { "name": "2026-12-07-1330", "version": "1.26.2", "kind": "fixed" },
+    { "name": "2026-12-07-1327", "version": "1.26.3", "kind": "changed" },
+    { "name": "2026-12-07-1331", "version": "1.26.4", "kind": "changed" },
+    { "name": "2026-12-07-1334", "version": "1.26.5", "kind": "changed" },
+    { "name": "2026-12-07-1329", "version": "1.26.6", "kind": "changed" },
+    { "name": "2026-12-08-1335", "version": "1.26.7", "kind": "changed" }
   ] }
 ]
