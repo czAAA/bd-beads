@@ -6,13 +6,16 @@ import { useFittingForm } from '../composables/canvas/useFittingForm'
 import { useElementSize } from '../composables/ui/useElementSize'
 import { controlAction } from '../composables/shell/controlRegistry'
 import { useI18n } from '../i18n/useI18n'
+import type { NotesSource } from '../services/notesFile'
+import type { AppUpdates } from '../services/offlineShell'
 import GroupedList from './GroupedList.vue'
 import WelcomeCuff from './WelcomeCuff.vue'
+import WhatsNewFold from './WhatsNewFold.vue'
 import { welcomeHeading, welcomeLine, welcomePromises } from './welcomeCopy'
 
-// Welcome (Homepage card, tickets 0830, 1157, 1325), straight on the page: the heading, its line, the way in (two `2xl`
-// buttons), the cuff woven with Row progress as big as the room left gives it, and four promises. On a phone the bar
-// carries the way in, and the promises are a grouped list.
+// Welcome (Homepage card, tickets 0830, 1157, 1325, 1329): the heading, its line, the way in (two `2xl` buttons), the
+// cuff woven with Row progress as big as the room left gives it, and four promises. A phone's bar carries the way in
+// and the promises are a grouped list; a big screen has it the left half, What's new open beside it.
 const props = defineProps<{
   /** Drawn for a phone: no button, the promises a grouped list. */
   phone?: boolean
@@ -22,6 +25,12 @@ const props = defineProps<{
   count: number
   /** Whether Welcome is the section shown: the cuff weaves by itself only then. */
   shown?: boolean
+  /** Drawn for a big screen (ticket 1329): in a panel on the left, What's new open beside it. */
+  big?: boolean
+  /** Reads What's new's notes file, which beside Welcome is read as Welcome is drawn. */
+  notes?: NotesSource
+  /** What waits for Reload, and Reload itself, for What's new's box. */
+  updates?: AppUpdates
 }>()
 const emit = defineEmits<{ makeFirstProject: []; openEditor: []; openSavedProjects: []; startFromStarter: [] }>()
 
@@ -60,7 +69,8 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
 
 <template>
   <!-- Named by its own heading, as What's inside names its own. -->
-  <section class="welcome" :class="{ 'welcome--phone': phone }" aria-labelledby="homepage-welcome" data-testid="homepage-welcome">
+  <section class="welcome" :class="{ 'welcome--phone': phone, 'welcome--big': big }" aria-labelledby="homepage-welcome" data-testid="homepage-welcome">
+    <div class="welcome__main">
     <!-- A sentence, balanced over as many lines as the width asks: `data-wrap-ok` tells the fit check so. -->
     <!-- The page's one h1 (ticket 0995): the sections under it are h2s. -->
     <h1 id="homepage-welcome" class="welcome__heading" data-wrap-ok>{{ heading }}</h1>
@@ -99,6 +109,8 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
       </li>
     </ul>
     <GroupedList v-if="phone" class="welcome__list" :rows="promises" testid="welcome-promises" row-testid="welcome-promise" />
+    </div>
+    <WhatsNewFold v-if="big" beside :notes="notes" :updates="updates" />
   </section>
 </template>
 
@@ -130,6 +142,11 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
   margin: var(--space-8) 0 0;
   font: 400 1rem/1.5rem var(--font-sans);
   color: var(--body);
+}
+
+/* Only on a big screen is the wrapper a box of its own. */
+.welcome__main {
+  display: contents;
 }
 
 /* The two big buttons 16px apart on one row, as wide as they need: a row too wide steps them a size down, and only
@@ -216,6 +233,52 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
   align-self: stretch;
   margin-top: var(--space-24);
   text-align: start;
+}
+
+/* On a big screen (ticket 1329): two equal halves 12px apart, the section's whole height. The left is the coffee band's
+   panel, its words left-aligned; the cuff takes what room is left and gives way before any text does. */
+.welcome--big {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1 1 0;
+  gap: var(--space-12);
+  align-items: stretch;
+  min-height: 0;
+  padding-top: 0;
+  text-align: start;
+}
+
+.welcome--big .welcome__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-32);
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius-lg);
+}
+
+.welcome--big .welcome__heading {
+  font-size: var(--coffee-story-title-size);
+  line-height: 1.05;
+}
+
+.welcome--big .welcome__way-in {
+  justify-content: flex-start;
+}
+
+.welcome--big .welcome__cuff {
+  flex: 1 1 0;
+  justify-content: flex-start;
+  min-height: 0;
+}
+
+.welcome--big .welcome__promises {
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* From 744px: the heading 44 on 48, the promises two by two. */

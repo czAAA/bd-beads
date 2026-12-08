@@ -16,3 +16,16 @@ for (const scheme of ['light', 'dark', 'contrast'] as const) {
     await expect(page).toHaveScreenshot(`homepage-large-${scheme}.png`, { maxDiffPixelRatio: 0.01 })
   })
 }
+
+// On a big screen (ticket 1329) the coffee screen is a story page beside the grouped list of its promises.
+test('The coffee screen at 2560 × 1440 (ticket 1329)', async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1440 })
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.clock.setFixedTime(new Date('2026-11-18T12:00:00'))
+  await page.goto('./')
+  await expect(page.getByTestId('homepage-welcome')).toBeVisible()
+  await page.locator('[data-testid="section-step"][data-step="coffee"]').click()
+  await expect(page.getByTestId('homepage-coffee')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page).toHaveScreenshot('homepage-large-coffee.png', { maxDiffPixelRatio: 0.01 })
+})

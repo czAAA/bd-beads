@@ -61,7 +61,7 @@ export const homepage: HomepageTranslations = {
     },
     openSource: { name: 'Open source', text: 'All of openbeads is public under the AGPL-3.0 licence. Read the code, report a bug or suggest a change.' },
     sayHello: { name: 'Say hello', text: "A bug, an idea, a pattern you made: send it to the family. It's also in {menu} → {feedback}." },
-    whatsNew: { name: "What's new", history: 'Every change', release: 'Release {version}', arrives: 'Arrives with Reload' },
+    whatsNew: { name: "What's new", history: 'Every change', release: 'Release {version}', arrives: 'Arrives with Reload', unreadable: "The notes couldn't be loaded. Open Every change to read them." },
     plans: {
       heading: 'Three ways to use it',
       why: "Pro isn't open yet. Everything works without an account.",

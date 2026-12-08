@@ -168,7 +168,7 @@ What's new's box of what waits for Reload (Homepage card) has one new string, it
 
 ## What's new beside Welcome (ticket 1329)
 
-On a big screen What's new stands open beside Welcome (Homepage card, "On a big screen"; approved 2026-12-07, not yet in the app) and reads its notes file as the page opens, so a file that can't be read leaves a tall empty column: one line says so and points at Every change, the button under it, named as the button is. English was signed off on the canvas; the others are proposals for review with the build. The coffee story page has no new string.
+On a big screen What's new stands open beside Welcome (Homepage card, "On a big screen") and reads its notes file as the page opens, so a file that can't be read leaves a tall empty column: one line says so and points at Every change, the button under it, named as the button is. English was signed off on the canvas; the others are proposals for review with the build. The coffee story page has no new string.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
