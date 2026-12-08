@@ -23,7 +23,7 @@ export type FrameSettingName = 'rounds' | 'partSize' | 'rows' | 'topWidth' | 'to
 export type FringeStyle = FringeSettings['fringeStyle']
 
 /** The Fringe styles, in the order they are offered. */
-export const FRINGE_STYLES: readonly FringeStyle[] = ['straight', 'v']
+const FRINGE_STYLES: readonly FringeStyle[] = ['straight', 'v']
 
 /** A Custom frame's settings as the Frame holds them: what its panel builder lays it out from. */
 export type FrameSettings = Partial<Record<FrameSettingName, number>> & { fringeStyle?: FringeStyle; pair?: true }
@@ -116,18 +116,18 @@ const FRAME: FrameRules = {
 }
 
 /** Rounds as a Triangle and a Warped Square offer them: a Kaleidocycle's triangles are 9 a side (research). */
-const ROUNDS: FrameSetting = { id: 'rounds', labelKey: 'rounds', min: 2, max: 40, step: 1, default: 9, presets: [6, 9, 12], lossOnChange: true }
+const ROUNDS: FrameSetting = { id: 'rounds', labelKey: 'rounds', min: 2, max: 40, step: 1, default: 9, lossOnChange: true }
 /** A Star's squares in rounds, the partial last one counted: the MiniStar's are 10 (research; ticket 0875). */
-const STAR_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 2, max: 30, step: 1, default: 10, presets: [6, 8, 10], lossOnChange: true }
+const STAR_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 2, max: 30, step: 1, default: 10, lossOnChange: true }
 /** A Kaleidocycle's triangles, beads a side: 9 in the primer, which finds smaller ones fold badly (research). */
-const KALEIDOCYCLE_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 3, max: 30, step: 1, default: 9, presets: [7, 9, 12], lossOnChange: true }
+const KALEIDOCYCLE_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 3, max: 30, step: 1, default: 9, lossOnChange: true }
 /** A Kite's Rows from its point: 21 rows are 242 beads (ticket 0874). */
-const KITE_ROWS: FrameSetting = { id: 'rows', labelKey: 'rows', min: 4, max: 60, step: 1, default: 21, presets: [15, 21, 30], lossOnChange: true }
+const KITE_ROWS: FrameSetting = { id: 'rows', labelKey: 'rows', min: 4, max: 60, step: 1, default: 21, lossOnChange: true }
 /** A Fringe earring's base row, its rows up to a pair at the top, and its longest strand (StarterGallery card). */
-const TOP_WIDTH: FrameSetting = { id: 'topWidth', labelKey: 'topWidth', min: 2, max: 30, step: 1, default: 7, presets: [5, 7, 9], lossOnChange: true }
+const TOP_WIDTH: FrameSetting = { id: 'topWidth', labelKey: 'topWidth', min: 3, max: 15, step: 1, default: 7, lossOnChange: true }
 /** As many as its point needs, and no more: the top is always a point (ticket 0814). */
-const TOP_ROWS: FrameSetting = { id: 'topRows', labelKey: 'topRows', min: 1, max: 60, step: 1, default: 6, presets: [4, 6, 8], lossOnChange: true }
-const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 2, max: 80, step: 1, default: 12, presets: [8, 12, 16], lossOnChange: true }
+const TOP_ROWS: FrameSetting = { id: 'topRows', labelKey: 'topRows', min: 3, max: 15, step: 1, default: 6, lossOnChange: true }
+const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 4, max: 40, step: 1, default: 12, lossOnChange: true }
 
 /** What a Custom frame offers (ADR 0079, ticket 0669): every Frame action, each done through its shape, but Remove
  * row/column, which needs plain rows. */
@@ -186,17 +186,21 @@ function settledFringe(read: NumberedSettings, weave: Weave, before?: FrameSetti
   return { ...top, fringeLength: Math.min(FRINGE_LENGTH.max, Math.max(FRINGE_LENGTH.min, length)) }
 }
 
-/** A Fringe earring's top kept together (ticket 0814): a peyote Width odd in blocks of Drop. The top is always a point:
- * Top rows stop at the point's height, so no full-width body grows under it. A changed Width keeps a whole point whole,
- * a cut-off one its rows where the new point has them. */
+/** A Fringe earring's top kept together (tickets 0814, 1336): a peyote Width odd in blocks of Drop, Top rows at most the
+ * point's height, but Top rows moved up from there grow the Width a stitch and the point with it. A changed Width keeps
+ * a whole point whole, a cut-off one its rows. */
 function settledFringeTop(read: NumberedSettings, weave: Weave, before?: NumberedSettings): NumberedSettings {
   const top = fringeTopOf(weave)
   const blocks = top.lines === 'columns' ? 2 * top.drop : 1
   const firstWidth = top.lines === 'columns' ? top.drop * (2 * Math.ceil((TOP_WIDTH.min / top.drop - 1) / 2) + 1) : TOP_WIDTH.min
-  const width = onGrid(read.topWidth!, firstWidth, blocks, firstWidth, onGrid(TOP_WIDTH.max, firstWidth, blocks, firstWidth, TOP_WIDTH.max), before?.topWidth)
-  const point = fringePointRows(width, top)
+  const lastWidth = onGrid(TOP_WIDTH.max, firstWidth, blocks, firstWidth, TOP_WIDTH.max)
+  let width = onGrid(read.topWidth!, firstWidth, blocks, firstWidth, lastWidth, before?.topWidth)
   const widthChanged = before !== undefined && before.topWidth !== width
   const wasWhole = before !== undefined && before.topRows! >= fringePointRows(before.topWidth!, top)
+  if (before !== undefined && !widthChanged && read.topRows! > before.topRows!) {
+    while (width < lastWidth && fringePointRows(width, top) < read.topRows!) width = Math.min(lastWidth, width + blocks)
+  }
+  const point = fringePointRows(width, top)
   const rows = widthChanged && wasWhole ? point : Math.min(read.topRows!, point)
   return { ...read, topWidth: width, topRows: Math.min(rows, TOP_ROWS.max) }
 }
@@ -316,7 +320,8 @@ export function settingValuesOf(frame: Pick<FrameSheet, 'shape' | 'settings'> & 
   const weave = wovenIn(shape, frame)
   const read = readWithin(shape, frame.settings)
   const values = settled(shape, read, weave)
-  const kept = (setting: FrameSetting, value: number) => settled(shape, { ...read, [setting.id]: value }, weave)[setting.id]!
+  const now = { ...frame.settings, ...values }
+  const kept = (setting: FrameSetting, value: number) => settled(shape, { ...read, [setting.id]: value }, weave, now)[setting.id]!
   return shape.settings.map((setting) => ({ name: setting.id, value: values[setting.id]!, min: kept(setting, setting.min), max: kept(setting, setting.max) }))
 }
 
@@ -330,14 +335,14 @@ export function changedSettings(frame: Pick<FrameSheet, 'shape' | 'settings'> & 
   return settingsOf({ ...frame, settings: { ...before, ...asked, ...values } })!
 }
 
-/** The one setting a Frame panel change names (it changes one at a time): a numbered setting or the Fringe style. */
-export function changedSetting(change: FrameSettings): FrameSettingName | 'fringeStyle' {
-  return Object.keys(change)[0] as FrameSettingName | 'fringeStyle'
+/** The one setting a Frame panel change names (it changes one at a time). */
+export function changedSetting(change: FrameSettings): FrameSettingName {
+  return Object.keys(change)[0] as FrameSettingName
 }
 
 /** A Fringe earring's Fringe style as it keeps it, straight where none or an unknown one is stored; none for a Frame
  * whose shape has no styles. */
-export function fringeStyleOf(frame: Pick<FrameSheet, 'shape' | 'settings'>): FringeStyle | undefined {
+function fringeStyleOf(frame: Pick<FrameSheet, 'shape' | 'settings'>): FringeStyle | undefined {
   const styles = frameShapeOf(frame)?.styles
   if (!styles) return undefined
   return styles.find((style) => style === frame.settings?.fringeStyle) ?? styles[0]

@@ -769,13 +769,6 @@ function layoutImages(layout: FrameLayout, setting: MirrorSetting): PositionImag
   }
 }
 
-/** Where a pair's second earring has the bead that mirrors a position of the first, as Mirror lays it; none for a layout
- * that is not a pair, or a bead with none. */
-export function pairMirrored(layout: FrameLayout, position: GridPosition): GridPosition | undefined {
-  const images = layout.pair ? layoutImages(layout, { ...MIRROR_OFF, mode: 'mirror' }) : undefined
-  return images?.(position).find((image) => image !== undefined && (image.row !== position.row || image.column !== position.column)) ?? undefined
-}
-
 /** How the layer maps a position inside its region, or nothing where it has no Axis to map by: a layout's geometry on a
  * Custom frame; else Radial about the Area's centre when that is on, else the straight Axes, each as the Area offers it
  * (`mirrorFit`). */

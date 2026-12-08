@@ -8,13 +8,13 @@ import { renderProject } from '../../rendering/projectRenderer'
 import { spaceOf } from '../../rendering/space'
 import { useResolvedTheme } from '../../theme/useResolvedTheme'
 
-// A Starter's picture (tickets 0596, 0597; StarterGallery card, Pictures): its design, or its shape empty with its Seams,
+// A Starter's picture (tickets 0596, 0597, 1336; StarterGallery card, Pictures): its design at the sizes set,
 // drawn by the Project renderer in its Bead's real cell, turned as its Canvas is (a Ring lies across, ticket 0832) and
 // fitted to its well. On a card a Band stands upright and the Earrings' category shows a pair. Decorative.
 const props = withDefaults(
   defineProps<{
     starter: Starter
-    /** The sizes and choices drawn, and whether with the design: the design's own unless the setup has changed them. */
+    /** The sizes and colors drawn: the Starter's defaults unless the setup has changed them. */
     choice?: StarterChoice
     /** The Bead whose shape the beads take: the setup's, or Delica 11/0 on a card. */
     beadId?: string
@@ -30,7 +30,7 @@ const theme = useResolvedTheme()
 const canvasEl = ref<HTMLCanvasElement>()
 
 const project = computed(() =>
-  starterProject(props.starter, { name: '', beadId: props.beadId, ...(props.choice ?? { sizes: designSizes(props.starter), useDesign: true }) }),
+  starterProject(props.starter, { name: '', beadId: props.beadId, ...(props.choice ?? { sizes: designSizes(props.starter) }) }),
 )
 
 function draw() {

@@ -1,16 +1,15 @@
 {
   "id": "vFringe",
-  "design": "vFringe.json",
   "shape": "fringeEarring",
   "weave": {"technique": "brick"},
   "measure": "frame",
   "pair": true,
+  "fringeStyle": "v",
+  "pattern": "fox",
+  "palette": {"ground": "DB310", "body": "DB1221", "accent": "DB233", "tip": "DB741"},
   "sizes": [
     {"id": "topWidth"},
-    {"id": "topRows", "caption": false},
-    {"id": "fringeLength", "default": 12, "presets": [8, 12, 16]}
-  ],
-  "picks": [
-    {"id": "fringeStyle", "default": "v", "values": ["straight", "v"], "before": "fringeLength"}
+    {"id": "topRows", "caption": false, "default": 7},
+    {"id": "fringeLength", "default": 12}
   ]
 }

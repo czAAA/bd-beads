@@ -158,9 +158,6 @@ export interface FrameTranslations {
     /** A Custom frame's size setting in the Frame panel, one entry per setting (tickets 0592, 0593): its stepper, the
      * Size line's summary and what is announced. A smaller size folds what it leaves out, so nothing is asked (0640). */
     sizeSettings: Record<FrameSettingName, { label: string; less: string; more: string; summary: PluralForms; announce: string }>
-    /** A Fringe earring's Fringe style in the Frame panel (ticket 0597), its options the setup's: its label and what is
-     * announced. */
-    fringeStyle: { label: string; announce: string }
     /** Why a Fringe earring's Width moved when its top was switched to peyote (ticket 0814); {count} is the new Width. */
     oddWidthNote: string
     /** `{shape}` is the Frame shape's name, `{size}` its size setting's summary. */

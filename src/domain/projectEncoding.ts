@@ -190,9 +190,9 @@ function decodeRow(entry: string, colors: readonly string[]): { cells: Record<nu
   return { cells, runs, inOrder: [...new Set([...ahead, ...behind])] }
 }
 
-/** The beads a compact encoding holds, by position: a layer's, or a Starter's design (ticket 0636). What it reads on
- * the way (each row's runs and colors, the count and the box round them) is kept, so a huge layer just opened is not
- * walked again for them (ticket 0716). */
+/** The beads a compact encoding holds, by position (ticket 0716: what it reads on the way is kept, so a huge layer just
+ * opened is not walked again for them).
+ * @internal Its test reads a layer's encoding back; the app reads it through `decodeProject`. */
 export function decodeBeads({ colors, rows }: EncodedBeads): BeadMap {
   const beads: BeadMap = {}
   let count = 0

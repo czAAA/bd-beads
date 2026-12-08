@@ -1,5 +1,5 @@
-import type { FrameShapeId, FringeStyle } from '../../domain/frameShape'
-import type { BandFit, StarterCategoryId, StarterSizeName } from '../../domain/starters'
+import type { FrameShapeId } from '../../domain/frameShape'
+import type { StarterCategoryId, StarterSizeName } from '../../domain/starters'
 import type { PluralForms } from '../plural'
 
 /** The Projects library, the Starters, saving, the Save reminder, Project files, switching and deleting Projects. */
@@ -172,39 +172,20 @@ export interface ProjectsTranslations {
     categories: Record<StarterCategoryId, { name: string; lead: string; count: PluralForms }>
     /** An option card's and the Estimated size's bead count, "165 beads". */
     beads: PluralForms
-    /** The setup's Design choice: Use design or Start empty. */
-    designLabel: string
-    useDesign: string
-    startEmpty: string
-    /** Under Design once a size has turned the design off, with {size} the design's ("10 rounds"). */
-    designOffNote: string
-    /** Under Design on Start empty at the design's own size. */
-    emptyNote: string
-    /** The dot on the chip of the design's own size, for screen readers. */
-    designSize: string
-    /** The chips' group, "Usual sizes". */
-    presetsLabel: string
     /** The setup picture's name, with {option} the Starter's ("Star, with design"). */
     pictureWithDesign: string
-    pictureEmpty: string
     /** A size as a caption or the note names it, by the setting it is in ("10 rounds", "part size 5", "EU 54"). */
     sizes: Record<StarterSizeName, PluralForms>
     /** Beside a Custom frame's first size label: what it counts ("from the centre", "rounds a triangle"). */
     hints: Record<FrameShapeId, string>
     /** Beside the other size labels (ticket 0597): what each counts ("one bead fewer each", "cm, measured snug"), a
-     * Ring size's in each Size system. */
-    sizeHints: Record<'topRows' | 'fringeLength' | 'width' | 'ringSize' | 'ringSizeUs' | 'wrist', string>
+     * Ring size's the US size it comes to, read-only, with {size}. */
+    sizeHints: Record<'topRows' | 'fringeLength' | 'width' | 'ringSizeUs' | 'wrist', string>
     /** A Ring's or Band's sizes in the setup (ticket 0597): each stepper's label and its buttons' names. */
     setupSizes: Record<'width' | 'ringSize' | 'wrist', { label: string; less: string; more: string }>
-    /** The setup's choices (ticket 0597): a Fringe earring's style and a Band's Fit, each a label and its options. */
-    picks: { fringeStyle: { label: string; options: Record<FringeStyle, string> }; fit: { label: string; options: Record<BandFit, string> } }
     /** The Earrings', Rings' and Bands' names by Starter id (tickets 0597, 0633): a plain key per Starter, checked in
      * every language by a test (ADR 0078); a Shape is named by its Frame shape. */
     options: Record<string, string>
-    /** A Ring size's Size system, a view of the one size: EU (the inside round in mm) or US. */
-    sizeSystem: { label: string; eu: string; us: string }
-    /** Under Design once a choice has turned the design off ("The design is made for V fringe."). */
-    designOffChoiceNote: string
     /** A Fringe earring's counts: one earring's beads and the pair's. */
     beadsEach: PluralForms
     forPair: PluralForms

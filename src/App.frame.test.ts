@@ -341,7 +341,7 @@ describe('A Frame from the Project panel (ticket 1222)', () => {
 describe('Painting a Custom frame', () => {
   it('paints a bead whose place lies past the Frame\'s columns: the press stays on the Frame (ADR 0077)', async () => {
     const triangle = starterById('triangle')
-    const wrapper = await mountOpen(starterProject(triangle, { name: 'Triangle', beadId: STARTER_BEAD_ID, sizes: designSizes(triangle), useDesign: false }))
+    const wrapper = await mountOpen(starterProject(triangle, { name: 'Triangle', beadId: STARTER_BEAD_ID, sizes: designSizes(triangle) }))
     await pickColor(wrapper, defaultColorOf('red', STARTER_BEAD_ID).id)
     const { columns } = frameOf(loadProjects()[0])!
     // Round 7 of a 10-round Triangle runs one place past the Frame's last column.

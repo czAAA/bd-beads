@@ -263,18 +263,17 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     }
   })
 
-  it('offers a Fringe earring\'s Width, Top rows and Fringe length, and its Fringe style (tickets 0597, 0814)', async () => {
-    const result = changeFrame(framed(), { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 6, fringeStyle: 'v', fringeLength: 12 }, centre: { row: 10, column: 10 } } }, frameIdIn(framed()))
+  it('offers a Fringe earring\'s Width, Top rows and Fringe length, but no Fringe style (tickets 0597, 0814, 1336)', async () => {
+    const result = changeFrame(framed(), { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 7, fringeStyle: 'v', fringeLength: 12 }, centre: { row: 10, column: 10 } } }, frameIdIn(framed()))
     if (result.kind !== 'changed') throw new Error('expected an earring')
     const wrapper = mountBar(result.project)
-    expect(['topWidth', 'topRows', 'fringeLength'].map((name) => wrapper.get(`[data-testid="frame-setting-${name}-value"]`).text())).toEqual(['7', '6', '12'])
-    // Top rows stop at the point: 6 rows of a Width of 7 are a whole point, with no body to go on into.
+    expect(['topWidth', 'topRows', 'fringeLength'].map((name) => wrapper.get(`[data-testid="frame-setting-${name}-value"]`).text())).toEqual(['7', '7', '12'])
     expect(wrapper.get('[data-testid="frame-setting-topWidth"]').text()).toContain('Width')
-    expect(wrapper.get('[data-testid="frame-setting-topRows-more"]').attributes('disabled')).toBeDefined()
-    expect(wrapper.get('[data-testid="frame-fringe-style"]').text()).toContain(en.starters.picks.fringeStyle.options.straight)
+    // Top rows + at the point's height is not dead: it grows the Width.
+    expect(wrapper.get('[data-testid="frame-setting-topRows-more"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('[data-testid="frame-fringe-style"]').exists()).toBe(false)
     await wrapper.get('[data-testid="frame-setting-fringeLength-more"]').trigger('click')
-    await wrapper.get('[data-testid="frame-fringe-style"] [data-value="straight"]').trigger('click')
-    expect(wrapper.emitted('set-settings')).toEqual([[{ fringeLength: 13 }], [{ fringeStyle: 'straight' }]])
+    expect(wrapper.emitted('set-settings')).toEqual([[{ fringeLength: 13 }]])
   })
 
   it('shows Rounds in place of Width and Height', async () => {

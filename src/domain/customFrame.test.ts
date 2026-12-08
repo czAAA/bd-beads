@@ -336,7 +336,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
   })
 
   it('reads settings it was not given as the shape\'s defaults, and Top rows no taller than its point, never a body under it', () => {
-    expect(frameOf(earring({ topWidth: 5, topRows: 9 }))!.settings).toEqual({ topWidth: 5, topRows: 4, fringeStyle: 'straight', fringeLength: 12 })
+    expect(frameOf(earring({ topWidth: 5, topRows: 9 }))!.settings).toEqual({ topWidth: 5, topRows: 5, fringeStyle: 'straight', fringeLength: 12 })
   })
 
   describe('with its top woven in another Technique (ticket 0814)', () => {
@@ -349,18 +349,18 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(frameOf(changed(peyote, { settings: { topWidth: 8 } }))!.settings!.topWidth).toBe(9)
       expect(frameOf(changed(peyote, { settings: { topWidth: 6 } }))!.settings!.topWidth).toBe(5)
       expect(frameOf(woven('peyote', { peyoteDrop: 2 }, { ...settings, topWidth: 8 }))!.settings!.topWidth).toBe(6)
-      // Its stepper offers only those: from 3 to 29 on 1-drop.
-      expect(settingValuesOf(frameOf(peyote)!).find(({ name }) => name === 'topWidth')).toMatchObject({ min: 3, max: 29 })
+      // Its stepper offers only those: from 3 to 15 on 1-drop.
+      expect(settingValuesOf(frameOf(peyote)!).find(({ name }) => name === 'topWidth')).toMatchObject({ min: 3, max: 15 })
     })
 
-    it('stops Top rows at the point in peyote, loom and 2-drop brick: there is never a body under it', () => {
-      // A peyote Width of 5 tapers in 3 lines, a loom one in 3 rows; a 2-drop brick Width of 6 in 10 rows.
+    it('stops Top rows at the point in peyote, loom and 2-drop brick, + there growing the Width a stitch (ticket 1336)', () => {
+      // A peyote Width of 5 tapers in 3 lines, a loom one in 3 rows; a 2-drop brick Width of 6 in 12 rows.
       const peyote = woven('peyote', undefined, { ...settings, topWidth: 5, topRows: 3 })
-      expect(changeFrame(peyote, { settings: { topRows: 4 } }, frameIdIn(peyote)).kind).toBe('unchanged')
-      expect(frameOf(changed(peyote, { settings: { topRows: 2 } }))!.settings!.topRows).toBe(2)
-      expect(changeFrame(woven('loom', undefined, { ...settings, topWidth: 5, topRows: 3 }), { settings: { topRows: 4 } }, frameIdIn(woven('loom', undefined, { ...settings, topWidth: 5, topRows: 3 }))).kind).toBe('unchanged')
-      const brick = woven('brick', { brickDrop: 2 }, { ...settings, topRows: 10 })
-      expect(changeFrame(brick, { settings: { topRows: 11 } }, frameIdIn(brick)).kind).toBe('unchanged')
+      expect(frameOf(changed(peyote, { settings: { topRows: 4 } }))!.settings).toMatchObject({ topWidth: 7, topRows: 4 })
+      const loom = woven('loom', undefined, { ...settings, topWidth: 5, topRows: 3 })
+      expect(frameOf(changed(loom, { settings: { topRows: 4 } }))!.settings).toMatchObject({ topWidth: 7, topRows: 4 })
+      const brick = woven('brick', { brickDrop: 2 }, { ...settings, topRows: 12 })
+      expect(frameOf(changed(brick, { settings: { topRows: 13 } }))!.settings).toMatchObject({ topWidth: 7, topRows: 13 })
     })
 
     it('switches its top\'s Technique keeping each bead\'s row and column, folding what has no place, the strands untouched, as one change', () => {
@@ -375,7 +375,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       const peyote = changed(project, { technique: 'peyote' })
       expect(frameOf(peyote)!.settings!.topWidth).toBe(5)
       // Saved and opened again, its settings are read in its own Weave.
-      const tall = changed(peyote, { settings: { topRows: 2 } })
+      const tall = changed(peyote, { settings: { topWidth: 7 } })
       expect(parseProjectsFile(serializeProject(tall)).projects).toEqual([withColorsInPalette(tall)])
       // On 2-drop the base row's block is two rows of the Width.
       expect(frameLayoutOf(frameOf(changed(project, { techniqueSettings: { brickDrop: 2 } }))!)!.positions.filter(({ row }) => row === 1)).toHaveLength(6)
@@ -423,7 +423,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     const paintedAll = (project: Project) => paintFrame(project, [...frameGeometryOf(project, frameIdIn(project)).positions()], RED)
 
     /** The Starter's own sizes: a whole point and no body. */
-    const starter = { topWidth: 7, topRows: 6, fringeStyle: 'straight', fringeLength: 10 } as const
+    const starter = { topWidth: 7, topRows: 7, fringeStyle: 'straight', fringeLength: 10 } as const
     /** Each with the side its handle drives Top rows by: the top, or a turned earring's right. */
     const handleCases: [string, () => Project, 'top' | 'right'][] = [
       ['a cut-off point', () => earring(), 'top'],
@@ -446,7 +446,8 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
 
     it.each(['left', 'right', 'top', 'bottom'] as const)('loses beads on the side its %s handle drags in, and has them back as it drags out again', (edge) => {
       // A cut-off point made whole by a narrower Width stays whole as it widens again (ticket 0814).
-      for (const [name, made] of handleCases.filter(([name]) => name !== 'a cut-off point')) {
+      // A loom top's point is 4 rows, so dragging in below Top rows' least of 3 and back out would grow it (ticket 1336).
+      for (const [name, made] of handleCases.filter(([name]) => name !== 'a cut-off point' && !(name === 'a loom top' && edge === 'top'))) {
         const project = paintedAll(made())
         const shrunk = changed(project, { set: dragged(project, edge, -2) })
         expect(fromKeptEdge(project, edge), `${name}, ${edge}`).toEqual(expect.arrayContaining(fromKeptEdge(shrunk, edge)))
@@ -504,8 +505,8 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(frameOf(taller)!.settings).toMatchObject({ topWidth: 6, fringeLength: 9, topRows: 5 })
       expect(edges(taller).bottom).toBe(edges(project).bottom)
       expect(edges(taller).top).toBeLessThan(edges(project).top)
-      // A whole point is as tall as it goes: dragging further out changes nothing, never a body under it.
-      expect(changeFrame(taller, { set: dragged(taller, 'top', 3) }, frameIdIn(taller)).kind).toBe('unchanged')
+      // Past a whole point the Width grows a stitch and the point with it, never a body under it (ticket 1336).
+      expect(frameOf(changed(taller, { set: dragged(taller, 'top', 3) }))!.settings!.topWidth).toBeGreaterThan(6)
     })
 
     it('changes Fringe length by its bottom handle, the top staying put', () => {
@@ -529,9 +530,9 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
 
     it('keeps a V fringe\'s length within its range as Width moves it (ticket 0816)', () => {
       const v = earring({ ...settings, topWidth: 7, fringeStyle: 'v', fringeLength: 12 })
-      expect(frameOf(changed(v, { settings: { topWidth: 2 } }))!.settings).toMatchObject({ topWidth: 2, fringeLength: 6 })
-      const long = changed(v, { settings: { fringeLength: 79 } })
-      expect(frameOf(changed(long, { settings: { topWidth: 11 } }))!.settings).toMatchObject({ topWidth: 11, fringeLength: 80 })
+      expect(frameOf(changed(v, { settings: { topWidth: 3 } }))!.settings).toMatchObject({ topWidth: 3, fringeLength: 8 })
+      const long = changed(v, { settings: { fringeLength: 39 } })
+      expect(frameOf(changed(long, { settings: { topWidth: 11 } }))!.settings).toMatchObject({ topWidth: 11, fringeLength: 40 })
     })
 
     it('keeps a straight fringe\'s length as Width changes, and a V\'s as another setting does (ticket 0816)', () => {
@@ -548,26 +549,29 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(frameOf(changed(turned, { set: dragged(turned, 'bottom', 2) }))!.settings).toEqual({ ...settings, topWidth: 8 })
     })
 
-    it('stops Top rows at its point, and keeps a whole point whole when Width changes', () => {
-      // A Width of 6 tapers to a pair in 5 rows.
-      const point = changed(earring(), { settings: { topRows: 5 } })
-      expect(changeFrame(point, { settings: { topRows: 6 } }, frameIdIn(point)).kind).toBe('unchanged')
+    it('stops Top rows at its point, grows the Width past it, and keeps a whole point whole when Width changes', () => {
+      // A Width of 6 tapers to one bead in 6 rows.
+      const point = changed(earring(), { settings: { topRows: 6 } })
+      expect(frameOf(changed(point, { settings: { topRows: 7 } }))!.settings).toMatchObject({ topWidth: 7, topRows: 7 })
       expect(frameOf(changed(point, { settings: { topRows: 4 } }))!.settings!.topRows).toBe(4)
       // A whole point stays whole, and a cut-off one keeps its rows where the point has them.
-      expect(frameOf(changed(point, { settings: { topWidth: 4 } }))!.settings).toMatchObject({ topWidth: 4, topRows: 3 })
-      expect(frameOf(changed(point, { settings: { topWidth: 8 } }))!.settings).toMatchObject({ topWidth: 8, topRows: 7 })
+      expect(frameOf(changed(point, { settings: { topWidth: 4 } }))!.settings).toMatchObject({ topWidth: 4, topRows: 4 })
+      expect(frameOf(changed(point, { settings: { topWidth: 8 } }))!.settings).toMatchObject({ topWidth: 8, topRows: 8 })
       expect(frameOf(changed(earring(), { settings: { topWidth: 8 } }))!.settings).toMatchObject({ topWidth: 8, topRows: 4 })
-      expect(frameOf(changed(earring(), { settings: { topWidth: 4 } }))!.settings).toMatchObject({ topWidth: 4, topRows: 3 })
+      expect(frameOf(changed(earring(), { settings: { topWidth: 4 } }))!.settings).toMatchObject({ topWidth: 4, topRows: 4 })
+      // At the range's end + is dead.
+      const widest = changed(earring(), { settings: { topWidth: 15, topRows: 15 } })
+      expect(changeFrame(widest, { settings: { topRows: 16 } }, frameIdIn(widest)).kind).toBe('unchanged')
     })
 
     it('folds the point\'s given-up rows as Top rows shrink, until they come back', () => {
-      const whole = changed(earring(), { settings: { topRows: 5 } })
-      const topBead = frameLayoutOf(frameOf(whole)!)!.positions.find(({ row }) => row === 4)!
+      const whole = changed(earring(), { settings: { topRows: 6 } })
+      const topBead = frameLayoutOf(frameOf(whole)!)!.positions.find(({ row }) => row === 5)!
       const painted = paintFrame(whole, [base, topBead], RED)
       const short = changed(painted, { settings: { topRows: 3 } })
       expect(frameOf(short)!.beads).toEqual({ [base.row]: { [base.column]: RED } })
       expect(colorAt(frameOf(short)!.folded!, topBead.row, topBead.column)).toBe(RED)
-      expect(frameOf(changed(short, { settings: { topRows: 5 } }))!.beads).toEqual(frameOf(painted)!.beads)
+      expect(frameOf(changed(short, { settings: { topRows: 6 } }))!.beads).toEqual(frameOf(painted)!.beads)
     })
   })
 

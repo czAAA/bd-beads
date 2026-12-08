@@ -13,8 +13,6 @@ export interface SettingSpec<Id extends string = string> {
   /** How far one press moves it; the values it takes are its minimum and every step up from it. */
   step: number
   default: number
-  /** The sizes offered at one press, where it offers any. */
-  presets?: readonly number[]
   /** Whether a change of it can drop painted beads, so the weaver is asked first (a smaller Custom frame). */
   lossOnChange?: boolean
   /** Whether it changes where beads lie, so a Motif pastes only onto a layer with the same value (spec 1284). */

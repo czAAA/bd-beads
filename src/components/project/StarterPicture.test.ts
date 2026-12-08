@@ -20,8 +20,8 @@ describe('the Starter picture', () => {
     const wrapper = mount(StarterPicture, { props: { starter: starterById('star') } })
     const before = canvas.renders()
 
-    await wrapper.setProps({ choice: { sizes: { partSize: 7 }, useDesign: true } })
-    await wrapper.setProps({ choice: { sizes: { partSize: 7 }, useDesign: false } })
+    await wrapper.setProps({ choice: { sizes: { partSize: 7 } } })
+    await wrapper.setProps({ choice: { sizes: { partSize: 9 } } })
 
     expect(canvas.renders()).toBeGreaterThan(before + 1)
   })

@@ -60,7 +60,7 @@ const cards = computed<Card[]>(() => {
   }
   return category.starters.map((starter) => {
     const name = starterName(t.value, starter)
-    const designed = { sizes: designSizes(starter), useDesign: true }
+    const designed = { sizes: designSizes(starter) }
     return {
       testid: `starter-card-${starter.id}`,
       name,

@@ -159,7 +159,6 @@ export const frame: FrameTranslations = {
         announce: '行数：{count}',
       },
     },
-    fringeStyle: { label: '流苏样式', announce: '流苏样式：{style}' },
     oddWidthNote: '宽度现为 {count}：佩奥特针法的顶部需要一列居中，所以宽度须为奇数列（多于 1-drop 时为奇数个块）。',
     announceCustom: '边框「{shape}」，{size}',
     announceMotifFrame: '已将 {name} 添加为边框',

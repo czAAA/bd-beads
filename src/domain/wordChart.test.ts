@@ -205,18 +205,19 @@ describe('Word chart of a Custom frame (ticket 0594)', () => {
 
   it('lists a Fringe earring\'s top from its base row up, then each strand from the top down (ticket 0597)', () => {
     const open = withFrameSheet(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: frameIdIn(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })) })
-    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 2, fringeStyle: 'v', fringeLength: 3 }, centre: { row: 20, column: 20 } } }, frameIdIn(open))
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 3, fringeStyle: 'v', fringeLength: 4 }, centre: { row: 20, column: 20 } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
     // The strands' last beads painted, a drop at each tip.
-    const tips = frameLayoutOf(frameOf(placed.project)!)!.positions.filter(({ row, column }) => row === 1000 + (column === 1 ? 2 : 0))
+    const tips = frameLayoutOf(frameOf(placed.project)!)!.positions.filter(({ row, column }) => row === 1000 + (column === 1 ? 3 : 1))
     const project = withLayers(onLayer(placed.project, FRAME_ID, (view) => paintCells(view, tips, HEX.A)), { letters: true, paletteLetters: { [HEX.A]: 'A' } })
     expect(wordChartOf(project, frameIdIn(project))!.start).toBe('base')
     expect(words(project)).toEqual([
       '1 {"kind":"row","number":1}: 3*',
       '2 {"kind":"row","number":2}: 2*',
-      '3 {"kind":"strand","number":1}: 1A',
-      '4 {"kind":"strand","number":2}: 2*,1A',
-      '5 {"kind":"strand","number":3}: 1A',
+      '3 {"kind":"row","number":3}: 1*',
+      '4 {"kind":"strand","number":1}: 1*,1A',
+      '5 {"kind":"strand","number":2}: 3*,1A',
+      '6 {"kind":"strand","number":3}: 1*,1A',
     ])
   })
 

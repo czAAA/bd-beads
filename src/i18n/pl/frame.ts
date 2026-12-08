@@ -159,7 +159,6 @@ export const frame: FrameTranslations = {
         announce: 'Rzędy: {count}',
       },
     },
-    fringeStyle: { label: 'Rodzaj frędzli', announce: 'Rodzaj frędzli: {style}' },
     oddWidthNote: 'Szerokość to teraz {count}: góra w peyote potrzebuje środkowej kolumny, więc jej szerokość to nieparzysta liczba kolumn (przy drop większym niż 1 nieparzysta liczba bloków).',
     announceCustom: 'Ramka „{shape}”, {size}',
     announceMotifFrame: 'Dodano motyw {name} jako ramkę',

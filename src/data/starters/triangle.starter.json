@@ -1,11 +1,11 @@
 {
   "id": "triangle",
-  "design": "triangle.json",
   "shape": "triangle",
   "weave": {"technique": "peyote"},
   "measure": "frame",
+  "pattern": "ombre",
+  "palette": {"ground": "DB310", "body": "DB1221", "light": "DB233", "accent": "DB741"},
   "sizes": [
-    {"id": "rounds", "default": 10, "presets": [6, 8, 10, 12]}
-  ],
-  "picks": []
+    {"id": "rounds", "default": 10}
+  ]
 }

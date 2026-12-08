@@ -288,7 +288,7 @@ describe('BeadQuantities and the Frame (ticket 233)', () => {
 describe('BeadQuantities on a Kaleidocycle (ticket 0876)', () => {
   const kaleidocycle = () => {
     const open = createProject({ technique: 'peyote', beadId: 'miyuki/delica/11-0', size: { width: 60, height: 60, unit: 'beads' } })
-    const placed = placedStarter(open, starterById('kaleidocycle'), { sizes: { partSize: 9 }, useDesign: true }, { row: 30, column: 30 }, frameIdIn(open))
+    const placed = placedStarter(open, starterById('kaleidocycle'), { sizes: { partSize: 9 } }, { row: 30, column: 30 }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error('expected a Kaleidocycle')
     return placed.project
   }
@@ -315,7 +315,7 @@ describe('BeadQuantities on a Kaleidocycle (ticket 0876)', () => {
 describe('BeadQuantities on a Star (ticket 0875)', () => {
   it('counts the whole star, front and back, and says so under the rows', () => {
     const open = createProject({ technique: 'peyote', beadId: 'miyuki/delica/11-0', size: { width: 60, height: 60, unit: 'beads' } })
-    const placed = placedStarter(open, starterById('star'), { sizes: { partSize: 5 }, useDesign: true }, { row: 30, column: 30 }, frameIdIn(open))
+    const placed = placedStarter(open, starterById('star'), { sizes: { partSize: 5 } }, { row: 30, column: 30 }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error('expected a Star')
     const wrapper = mountQuantities(placed.project)
     expect(wrapper.get('[data-testid="quantity-total"]').text()).toMatch(/^245 · /)

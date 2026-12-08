@@ -502,7 +502,7 @@
     {
       "name": "StarterGallery",
       "group": "Screens",
-      "summary": "The two-step Starter gallery: category and option cards with bead-drawn hero pictures, and the setup with Use design / Start empty, the option's sizes, the Estimated size and Create Project or Add Frame."
+      "summary": "The two-step Starter gallery: category and option cards with bead-drawn hero pictures, and the setup with the option's sizes, the Estimated size and Create Project or Add Frame."
     },
     {
       "name": "TextField",

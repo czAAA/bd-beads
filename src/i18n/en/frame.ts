@@ -159,7 +159,6 @@ export const frame: FrameTranslations = {
         announce: 'Rows: {count}',
       },
     },
-    fringeStyle: { label: 'Fringe style', announce: 'Fringe style: {style}' },
     oddWidthNote: 'Width is now {count}: a peyote top needs a middle column, so its Width is an odd number of columns, or of blocks on more than 1-drop.',
     announceCustom: '{shape} Frame set, {size}',
     announceMotifFrame: '{name} added as a Frame',
