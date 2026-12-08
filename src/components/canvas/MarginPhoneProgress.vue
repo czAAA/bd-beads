@@ -41,8 +41,8 @@ const fitting = useFittingForm<`${'upright' | 'sideways'}:${StripFit}`>({
     return JSON.stringify([locale.value, t.value.rowProgress, current, total])
   },
 })
-/** Where none fits, the strip stays at its least: its settings, Back a row and Row done are never dropped. */
-const fit = computed(() => (fitting.value?.split(':')[1] as StripFit | undefined) ?? 'spare')
+/** Where none fits, the strip stays at its least: Back a row and Row done are never dropped. */
+const fit = computed(() => (fitting.value?.split(':')[1] as StripFit | undefined) ?? 'icons')
 
 /** Row progress is one Tab stop, ←/→ along its controls (ADR 0075). */
 const roving = useRovingFocus(rootEl, { axis: () => 'horizontal', managesTabIndex: true })

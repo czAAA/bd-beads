@@ -58,9 +58,9 @@ describe('the expanded Frame on a phone (MarginSheet card, Expanded on a phone; 
     expect(wrapper.emitted('redo')).toBeUndefined()
   })
 
-  it('holds Row progress with its settings, Back a row, Reset progress, Show row marks and Row done', () => {
+  it('holds Row progress with Back a row, Reset progress, Show row marks and Row done', () => {
     mountPhone()
-    for (const part of ['settings', 'previous', 'strip-reset', 'strip-marks', 'next']) expect(inPage(`margin-progress-${part}`), part).not.toBeNull()
+    for (const part of ['previous', 'strip-reset', 'strip-marks', 'next']) expect(inPage(`margin-progress-${part}`), part).not.toBeNull()
   })
 
   it('keeps the facts, the six tools and Beads needed behind ···, and returns the focus to it on Close', async () => {

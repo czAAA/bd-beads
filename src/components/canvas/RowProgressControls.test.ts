@@ -1,5 +1,4 @@
 import { withFrameSheet } from '../../domain/frameSheet'
-import { nextTick } from 'vue'
 import { frameIdIn } from '../../testUtils/frameId'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -33,7 +32,7 @@ const at = (project: Project, row: number) => moveToRow(project, row, frameIdIn(
 const id = (name: string) => `[data-testid="margin-progress-${name}"]`
 
 /** What the strip shows, by its test ids and dividers. */
-function shown(project: Project, drop: 0 | 1 | 2 | 3 | 4 = 0): string[] {
+function shown(project: Project, drop: 0 | 1 | 2 | 3 = 0): string[] {
   const wrapper = strip(project, { drop })
   const parts = wrapper.findAll(':scope > *').map((part) =>
     part.classes('row-progress__divider') ? '|' : (part.attributes('data-testid') ?? part.find('[data-testid]').attributes('data-testid'))!.replace('margin-progress-', ''),
@@ -43,12 +42,11 @@ function shown(project: Project, drop: 0 | 1 | 2 | 3 | 4 = 0): string[] {
 }
 
 describe('Row progress strip as it runs out of room (MarginSheet card, 1221 option 4B)', () => {
-  it('gives up its track first and the two icons last, never Back a row or Row done', () => {
+  it('gives up its track first, never Back a row, Row done or the two icons', () => {
     const icons = ['strip-reset', 'strip-marks']
-    expect(shown(makeProject())).toEqual(['settings', 'previous', 'compact-position', 'track', ...icons, 'next'])
-    expect(shown(makeProject(), 1)).toEqual(['settings', 'previous', 'compact-position', ...icons, 'next'])
-    expect(shown(makeProject(), 3)).toEqual(['settings', 'previous', 'compact-position', ...icons, 'next'])
-    expect(shown(makeProject(), 4)).toEqual(['settings', 'previous', 'compact-position', 'next'])
+    expect(shown(makeProject())).toEqual(['previous', 'compact-position', 'track', ...icons, 'next'])
+    expect(shown(makeProject(), 1)).toEqual(['previous', 'compact-position', ...icons, 'next'])
+    expect(shown(makeProject(), 3)).toEqual(['previous', 'compact-position', ...icons, 'next'])
   })
 
   it('shows Back a row as its arrow alone at the last drop', () => {
@@ -146,38 +144,21 @@ describe('Row progress strip', () => {
   })
 })
 
-describe('the settings list (MarginSheet card; tickets 0973, 455, 1251)', () => {
-  const list = (wrapper: ReturnType<typeof strip>) => wrapper.find(id('settings-list'))
-
-  it('holds Row highlight as the Switch Show row marks, the strip having none of its own', async () => {
+describe('the strip\'s icons (MarginSheet card; tickets 455, 1256, 1337)', () => {
+  it('has no settings button: Show row marks and Reset progress are always its icons', () => {
     const wrapper = strip(makeProject())
-    expect(wrapper.find(id('highlight')).exists()).toBe(false)
-
-    await wrapper.get(id('settings')).trigger('click')
-    const marks = () => wrapper.get(id('row-marks'))
-    expect(marks().attributes('role')).toBe('switch')
-    expect(marks().attributes('aria-checked')).toBe('true')
-    expect(marks().attributes('aria-label')).toBe(ru.rowProgress.showRowMarks)
-
-    await wrapper.setProps({ rowHighlight: false })
-    expect(marks().attributes('aria-checked')).toBe('false')
-    await marks().trigger('click')
-    expect(wrapper.emitted('toggle-row-highlight')).toHaveLength(1)
-    // The list stays open, so the beader sees the marks come back.
-    expect(list(wrapper).exists()).toBe(true)
+    expect(wrapper.find(id('settings')).exists()).toBe(false)
+    expect(wrapper.find(id('strip-marks')).exists()).toBe(true)
+    expect(wrapper.find(id('strip-reset')).exists()).toBe(true)
     wrapper.unmount()
   })
 
-  it('closes its list on Escape and on a press outside, changing nothing', async () => {
-    const wrapper = strip(at(makeProject(), 4))
-    for (const leave of [() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })), () => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))]) {
-      await wrapper.get(id('settings')).trigger('click')
-      expect(list(wrapper).exists()).toBe(true)
-      leave()
-      await nextTick()
-      expect(list(wrapper).exists()).toBe(false)
-    }
-    expect(wrapper.emitted()).not.toHaveProperty('reset-progress')
+  it('keeps Reset progress off while no row is done', async () => {
+    const wrapper = strip(makeProject())
+    const reset = wrapper.get(id('strip-reset'))
+    expect(reset.attributes('aria-disabled')).toBe('true')
+    await reset.trigger('click')
+    expect(wrapper.emitted('reset-progress')).toBeUndefined()
     wrapper.unmount()
   })
 
@@ -195,40 +176,6 @@ describe('the settings list (MarginSheet card; tickets 0973, 455, 1251)', () => 
       const wrapper = strip(withCanvas(makeProject(), { tableTurn }))
       for (const control of ['previous', 'next']) expect(wrapper.get(id(control)).classes(), `${control} ${tableTurn}`).toContain(`row-progress__arrow--${way}`)
     }
-  })
-
-  it('asks to reset progress from its list, and closes it (ticket 455)', async () => {
-    const wrapper = strip(at(makeProject(), 4))
-    await wrapper.get(id('settings')).trigger('click')
-
-    await wrapper.get(id('reset')).trigger('click')
-
-    expect(wrapper.emitted('reset-progress')).toHaveLength(1)
-    expect(list(wrapper).exists()).toBe(false)
-    wrapper.unmount()
-  })
-
-  it('keeps Reset progress off while no row is done', async () => {
-    const wrapper = strip(makeProject())
-    await wrapper.get(id('settings')).trigger('click')
-
-    const reset = wrapper.get(id('reset'))
-    expect(reset.attributes('aria-disabled')).toBe('true')
-    await reset.trigger('click')
-    expect(wrapper.emitted('reset-progress')).toBeUndefined()
-    wrapper.unmount()
-  })
-
-  it('names a Custom frame\'s round, with Show row marks and Reset progress in its list', async () => {
-    const placed = changeFrame(makeProject(), { custom: { shape: 'triangle', size: 4, centre: { row: 10, column: 10 } } }, frameIdIn(makeProject()))
-    if (placed.kind !== 'changed') throw new Error('expected a Triangle')
-    const wrapper = strip(at(placed.project, 2))
-    expect(wrapper.get(id('compact-position')).text()).toContain('Круг 3 из 4')
-
-    await wrapper.get(id('settings')).trigger('click')
-    expect(wrapper.find(id('row-marks')).exists()).toBe(true)
-    expect(wrapper.find(id('reset')).exists()).toBe(true)
-    wrapper.unmount()
   })
 
   it('names a Star\'s part and its joins, and a Fringe earring\'s strands, in the counter (tickets 0594, 0597)', () => {

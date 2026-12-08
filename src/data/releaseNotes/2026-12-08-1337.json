@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-08",
+  "kind": "changed",
+  "line": {
+    "en": "The Row progress settings button is gone: Show row marks and Reset progress stay as icons next to Row done",
+    "ru": "Кнопки настроек прогресса рядов больше нет: «Показывать отметки рядов» и «Сбросить прогресс» остались значками рядом с «Ряд готов»",
+    "uk": "Кнопки налаштувань прогресу рядів більше немає: «Показувати позначки рядів» і «Скинути прогрес» лишились значками поруч із «Ряд готовий»",
+    "be": "Кнопкі налад ходу радоў больш няма: «Паказваць адзнакі радоў» і «Скінуць прагрэс» засталіся значкамі побач з «Рад гатовы»",
+    "zh": "行进度设置按钮已移除：“显示行标记”和“重置进度”仍以图标形式留在“行已完成”旁",
+    "es": "El botón de ajustes del progreso por filas ya no está: Mostrar marcas de fila y Reiniciar progreso siguen como iconos junto a Fila terminada",
+    "pl": "Przycisku ustawień postępu rzędów już nie ma: Pokazuj oznaczenia rzędów i Zresetuj postęp zostają jako ikony obok Rząd gotowy"
+  }
+}

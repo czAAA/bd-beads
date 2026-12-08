@@ -11,22 +11,20 @@ import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import IconButton from '../ui/IconButton.vue'
 import ProgressTrack from './ProgressTrack.vue'
-import RowSettingsPopover from './RowSettingsPopover.vue'
 
 // Row progress's strip (MarginSheet card, "Several Frames"; tickets 1176, 1223): on each Frame's margin sheet and, as
-// `woven`, under the Homepage cuff, which has nothing to reset. The settings button and its list, Back a row, the
-// counter, the track, Reset progress and the row marks toggle again as icons (tickets 1251, 1256) and Row done.
+// `woven`, under the Homepage cuff, which has nothing to reset. Back a row, the counter, the track, the Reset progress
+// and row marks icons (tickets 1251, 1256) and Row done; the settings button and its list are gone (ticket 1337).
 const props = withDefaults(defineProps<{
   project: Project
   /** The Frame whose Row progress this is: its own pointer and counter. */
   frame: FrameId
-  /** Whether the Canvas draws the Row progress look (ticket 474): the Switch is on while it does. */
+  /** Whether the Canvas draws the Row progress look (ticket 474): the Show row marks icon is selected while it doesn't. */
   rowHighlight?: boolean
-  /** `woven` is the Homepage cuff's (ticket 1157): no settings button, and the keys stay the page's. */
+  /** `woven` is the Homepage cuff's (ticket 1157): no reset or marks icons, and the keys stay the page's. */
   form?: 'strip' | 'woven'
-  /** What a strip too narrow for the whole of it gives up: 1 the track, 2 Back a row's words too, 3 Row done's, 4 the
-   * Reset progress and Show row marks icons, which the settings list still holds. */
-  drop?: 0 | 1 | 2 | 3 | 4
+  /** What a strip too narrow for the whole of it gives up: 1 the track, 2 Back a row's words too, 3 Row done's. */
+  drop?: 0 | 1 | 2 | 3
   /** The prefix of the controls' test ids, so the places can be told apart. */
   testid: string
   /** The last press of Row done or Back a row, wherever it was made (ticket 0730): Row done flares the spark. */
@@ -40,7 +38,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'move-row': [delta: number]
-  /** Reset progress, which asks first (ticket 455); it is only enabled once a row is done. From the icon or the list. */
+  /** Reset progress, which asks first (ticket 455); it is only enabled once a row is done. */
   'reset-progress': []
   'toggle-row-highlight': []
 }>()
@@ -87,24 +85,15 @@ const count = computed(() => rowProgressCount(t.value.rowProgress, props.project
 const arrowTurn = computed(() => arrowWayOf(props.project, props.frame))
 const canReset = computed(() => rowProgressStarted(props.project, props.frame))
 
-/** The settings list (tickets 0973, 1251): its button's press opens it and turns nothing. */
-const listOpen = ref(false)
-const settingsEl = ref<HTMLElement>()
-function toggleList(event: MouseEvent) {
-  settingsEl.value = event.currentTarget as HTMLElement
-  listOpen.value = !listOpen.value
-}
-
-type Item = 'settings' | 'back' | 'counter' | 'track' | 'reset' | 'marks' | 'divider' | 'done'
-const ITEMS: readonly Item[] = ['settings', 'back', 'divider', 'counter', 'track', 'reset', 'marks', 'divider', 'done']
+type Item = 'back' | 'counter' | 'track' | 'reset' | 'marks' | 'divider' | 'done'
+const ITEMS: readonly Item[] = ['back', 'divider', 'counter', 'track', 'reset', 'marks', 'divider', 'done']
 const woven = computed(() => props.form === 'woven')
-/** What each drop leaves out: the track first, the two icons last; the Homepage's cuff has nothing behind them. */
+/** What each drop leaves out: the track first; the Homepage's cuff has no icons. */
 const items = computed(() => {
   const gone: Partial<Record<Item, boolean>> = {
-    settings: woven.value,
     track: props.drop >= 1 && props.phone !== 'upright',
-    reset: woven.value || props.drop >= 4,
-    marks: woven.value || props.drop >= 4,
+    reset: woven.value,
+    marks: woven.value,
   }
   // The margin's strip stands on the sheet with no rules (MarginSheet card, Calmer sheet); the cuff keeps them.
   const left = ITEMS.filter((item) => !gone[item] && (woven.value || item !== 'divider'))
@@ -117,22 +106,9 @@ const arrowDone = computed(() => props.drop >= 3)
 <template>
   <div class="row-progress" :class="[`row-progress--${form}`, phone && 'row-progress--phone', { 'row-progress--short': shortCount }]" :data-testid="`${testid}-strip`">
   <template v-for="(item, index) in items" :key="`${item}-${index}`">
-    <!-- The strip's one settings button (ticket 1251): its list holds Show row marks and Reset progress. -->
-    <IconButton
-      v-if="item === 'settings'"
-      variant="plain"
-      :label="t.rowProgress.settingsButton"
-      icon="settings"
-      class="row-progress__settings"
-      tooltip
-      :expanded="listOpen"
-      aria-haspopup="dialog"
-      :data-testid="`${testid}-settings`"
-      @click="toggleList($event)"
-    />
     <!-- Back a row stays to the last: its words go before it does, leaving its arrow. -->
     <IconButton
-      v-else-if="item === 'back' && arrowBack"
+      v-if="item === 'back' && arrowBack"
       variant="plain"
       :action="actions.notDone"
       :label="t.rowProgress.previousButton"
@@ -187,7 +163,7 @@ const arrowDone = computed(() => props.drop >= 3)
       :now="position.current"
       :testid="testid"
     />
-    <!-- Second triggers of the list's Reset progress and Show row marks (ticket 1256), through the same events. -->
+    <!-- Reset progress and Show row marks, always on the strip (tickets 1256, 1337). -->
     <IconButton
       v-else-if="item === 'reset'"
       variant="plain"
@@ -228,16 +204,6 @@ const arrowDone = computed(() => props.drop >= 3)
       <span class="row-progress__words">{{ t.rowProgress.nextButton }}</span>
     </AppButton>
   </template>
-  <RowSettingsPopover
-    v-if="listOpen && settingsEl"
-    :anchor="settingsEl"
-    :row-highlight="rowHighlight"
-    :can-reset="canReset"
-    :testid="testid"
-    @close="listOpen = false"
-    @toggle-row-highlight="emit('toggle-row-highlight')"
-    @reset="emit('reset-progress')"
-  />
   </div>
 </template>
 
@@ -301,7 +267,6 @@ const arrowDone = computed(() => props.drop >= 3)
 }
 
 /* Back a row and Row done keep to the strip's ends; the track fills what is left, never under 64 (ticket 1176). */
-.row-progress__settings,
 .row-progress__back,
 .row-progress__reset,
 .row-progress__marks,

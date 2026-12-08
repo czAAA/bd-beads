@@ -198,7 +198,7 @@ for (const [way, viewport] of Object.entries(PHONES)) {
         await settle(page)
         // Nothing of the foot or the corners is off screen or over the rows' window.
         const rows = (await page.getByTestId('margin-rails-window').boundingBox())!
-        for (const id of ['margin-expand-frame', 'margin-frame-tools', 'margin-phone-undo', 'margin-phone-redo', 'tool-pill', 'margin-progress-settings', 'margin-progress-previous', 'margin-progress-strip-reset', 'margin-progress-strip-marks', 'margin-progress-next']) {
+        for (const id of ['margin-expand-frame', 'margin-frame-tools', 'margin-phone-undo', 'margin-phone-redo', 'tool-pill', 'margin-progress-previous', 'margin-progress-strip-reset', 'margin-progress-strip-marks', 'margin-progress-next']) {
           const box = (await page.getByTestId(id).boundingBox())!
           expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height, `${id} on screen`).toBe(true)
           const over = box.x < rows.x + rows.width - 1 && box.x + box.width > rows.x + 1 && box.y < rows.y + rows.height - 1 && box.y + box.height > rows.y + 1

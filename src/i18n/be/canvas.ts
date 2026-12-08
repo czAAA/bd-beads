@@ -67,7 +67,6 @@ export const canvas: CanvasTranslations = {
     announcePass: '{step}, рад {line}',
     showRowMarks: 'Паказваць адзнакі радоў',
     hideRowMarks: 'Схаваць адзнакі радоў',
-    settingsButton: 'Налады ходу радоў',
   },
   removeLine: {
     rowTitle: 'Выдаліць рад?',
