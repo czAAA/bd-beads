@@ -242,7 +242,7 @@
   { "version": "1.17.12", "date": "2026-12-04", "notes": [
     { "name": "2026-12-04-1300", "version": "1.17.12", "kind": "changed" }
   ] },
-  { "version": "1.26.7", "date": "2026-12-08", "notes": [
+  { "version": "1.26.8", "date": "2026-12-08", "notes": [
     { "name": "2026-12-04-1303", "version": "1.17.13", "kind": "fixed" },
     { "name": "2026-12-04-1304", "version": "1.17.14", "kind": "changed" },
     { "name": "2026-12-04-1305", "version": "1.17.15", "kind": "fixed" },
@@ -271,6 +271,7 @@
     { "name": "2026-12-07-1331", "version": "1.26.4", "kind": "changed" },
     { "name": "2026-12-07-1334", "version": "1.26.5", "kind": "changed" },
     { "name": "2026-12-07-1329", "version": "1.26.6", "kind": "changed" },
-    { "name": "2026-12-08-1335", "version": "1.26.7", "kind": "changed" }
+    { "name": "2026-12-08-1335", "version": "1.26.7", "kind": "changed" },
+    { "name": "2026-12-08-1329", "version": "1.26.8", "kind": "changed" }
   ] }
 ]
