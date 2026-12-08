@@ -268,9 +268,11 @@ function onSubmit() {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  align-items: flex-start;
 }
 
 .starter-setup__label {
+  align-self: stretch;
   display: flex;
   gap: var(--space-8);
   justify-content: space-between;
