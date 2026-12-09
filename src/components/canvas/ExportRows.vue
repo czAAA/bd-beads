@@ -10,6 +10,7 @@ import type { Project } from '../../domain/project'
 import { frameLabel } from '../../i18n/frameLabel'
 import { useI18n } from '../../i18n/useI18n'
 import { frameById, frameIdOf, framesOf, frameOf, lastEditedFrameId, soloFrame } from '../../domain/layerRecord'
+import { controlAction } from '../../composables/shell/controlRegistry'
 import type { ExportChoice } from '../../composables/shell/openPanel'
 
 // What the Export panel holds (ticket 0652; ExportPanel card), also unfolded under the Project panel's Export row (1058):
@@ -23,6 +24,8 @@ const props = defineProps<{
   exporting?: ExportChoice
   /** The row it opens on, focused (ticket 0847): Picture, from the Progress bar's Fit a Frame and export a picture. */
   opensOn?: ExportChoice
+  /** What the rows hold (ticket 1343), as ExportSection's: the Project panel's `settings` has no Frame to choose. */
+  scope?: 'strip' | 'frame' | 'settings'
 }>()
 
 const emit = defineEmits<{
@@ -35,10 +38,12 @@ const emit = defineEmits<{
   'export-pdf': [typedName?: string]
   /** Motif file of the chosen Frame (ticket 1309). */
   'save-motif-file': [frame: FrameId]
+  'export-project-file': []
   'save-maker-name': [name: string]
 }>()
 
 const { t } = useI18n()
+const projectFile = controlAction('save-project-file')
 /** Fit a Frame to the drawing needs something drawn. */
 const nothingToFit = computed(() => fitToDrawing(props.project) === undefined)
 /** The Frames to choose from, and the one the rows are of. */
@@ -50,6 +55,8 @@ const solo = computed(() => soloFrame(props.project, chosen.value))
 </script>
 
 <template>
+  <ExportSection v-if="scope === 'settings'" scope="settings" :project="project" @save-maker-name="emit('save-maker-name', $event)" />
+  <template v-else>
   <div v-if="frames.length > 1" class="export-rows__pick" data-testid="export-frame-pick">
     <span class="export-rows__pick-label">{{ t.frame.title }}</span>
     <MenuButton :label="chosenName" variant="secondary" align="end" data-testid="export-frame-button">
@@ -58,14 +65,16 @@ const solo = computed(() => soloFrame(props.project, chosen.value))
       </AppMenuItem>
     </MenuButton>
   </div>
-  <ExportSection v-if="frameOf(project)" :project="solo" :exporting="exporting" :opens-on="opensOn" @export-png="emit('export-png', $event)" @export-pdf="emit('export-pdf', $event)" @save-motif-file="emit('save-motif-file', chosen)" @save-maker-name="emit('save-maker-name', $event)" />
+  <ExportSection v-if="frameOf(project)" :scope="scope" :project="solo" :exporting="exporting" :opens-on="opensOn" @export-png="emit('export-png', $event)" @export-pdf="emit('export-pdf', $event)" @save-motif-file="emit('save-motif-file', chosen)" @export-project-file="emit('export-project-file')" @save-maker-name="emit('save-maker-name', $event)" />
   <template v-else>
     <p class="export-rows__line" data-testid="export-needs-frame">{{ t.frame.exportNeedsFrame }}</p>
     <!-- The one-tap way first once something is drawn (ticket 0944); `frame`, as `fit` is the zoom's. -->
     <PanelItem v-if="!nothingToFit" icon="frame" stays data-testid="export-fit" :name="t.frame.fitAFrame" :body="t.tooltips.fitToDrawing" @select="emit('fit')">{{ t.frame.fitAFrame }}</PanelItem>
     <PanelItem icon="select" data-testid="export-select-frame" :name="t.frame.selectAFrame" :body="t.frame.selectFrameHint" @select="emit('select-frame')">{{ t.frame.selectAFrame }}</PanelItem>
     <PanelItem icon="piece" data-testid="export-select-piece-frame" @select="emit('select-piece-frame')">{{ t.frame.selectAPieceFrame }}</PanelItem>
+    <PanelItem v-if="scope === 'strip'" :icon="projectFile.icon" stays data-testid="export-project-file" :name="projectFile.name(t)" :body="t.frame.exportProjectBody" @select="emit('export-project-file')">{{ projectFile.name(t) }}</PanelItem>
     <PanelItem v-if="nothingToFit" icon="frame" stays disabled :name="t.frame.fitAFrame" :disabled-body="t.frame.fitNothing" data-testid="export-fit">{{ t.frame.fitAFrame }}</PanelItem>
+  </template>
   </template>
 </template>
 

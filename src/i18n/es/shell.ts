@@ -77,7 +77,7 @@ export const shell: ShellTranslations = {
   },
   storage: {
     saveFailedMessage:
-      'No se pudo guardar en este navegador. Tu último cambio solo está en pantalla. Libera espacio en el navegador o guarda un archivo de proyecto para conservarlo.',
+      'No se pudo guardar en este navegador. Tu último cambio solo está en pantalla. Libera espacio en el navegador o exporta un archivo de proyecto para conservarlo.',
     openElsewhere: 'Este proyecto está abierto en otra pestaña',
     openElsewhereBody: 'Los cambios hechos aquí no se guardan mientras siga abierto allí.',
     openAnotherProject: 'Abrir otro proyecto',

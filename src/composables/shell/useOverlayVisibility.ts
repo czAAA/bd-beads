@@ -24,12 +24,17 @@ export function useOverlayVisibility(deps: { selectProject: (id: string, opened?
   const exportPick = ref<FrameId>()
   /** The Frame exported: the one picked, else the one whose sheet's button opened the panel, else none (the Last edited
    * Frame then). */
+  /** Export this Frame… from the Project panel (ticket 1343): the strip's panel about that Frame alone, no Project file. */
+  const exportAboutFrame = ref(false)
+  /** Whether the Export panel also exports the whole Project as a Project file: only the one the strip's button opens. */
+  const exportHoldsProject = computed(() => exportOpener.value === 'strip-export' && exportScope.value === 'frame' && !exportFrame.value && !exportAboutFrame.value)
   const exportedFrame = computed(() => exportPick.value ?? exportFrame.value)
   watch(openPanel, (sheet) => {
     if (sheet !== 'export') {
       exportScope.value = 'frame'
       exportFrame.value = undefined
       exportPick.value = undefined
+      exportAboutFrame.value = false
     }
   }, { flush: 'sync' })
 
@@ -60,6 +65,7 @@ export function useOverlayVisibility(deps: { selectProject: (id: string, opened?
     exportOpener.value = from
     exportFrame.value = frame
     exportPick.value = undefined
+    exportAboutFrame.value = false
     exportChoice.value = choice
     exportScope.value = 'frame'
     openPanel.value = 'export'
@@ -158,6 +164,8 @@ export function useOverlayVisibility(deps: { selectProject: (id: string, opened?
     exportFrame,
     exportPick,
     exportedFrame,
+    exportAboutFrame,
+    exportHoldsProject,
     projectOpensOnStarters,
     openProjectOnStarters,
     onOpenSelectionExport,

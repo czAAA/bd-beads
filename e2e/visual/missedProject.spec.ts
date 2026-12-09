@@ -26,7 +26,7 @@ for (const device of ['mouse', 'touch'] as const) {
     if (device === 'touch') test.use({ viewport: IPAD, hasTouch: true })
     const press = (page: Page, testId: string) => (device === 'touch' ? page.getByTestId(testId).tap() : page.getByTestId(testId).click())
 
-    test('the first press on Save Project file saves the file', async ({ page }) => {
+    test('the first press on Export Project file saves the file', async ({ page }) => {
       await openAfterFrozenLoad(page)
       const [download] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), press(page, 'missed-project-export')])
       expect(download.suggestedFilename()).toMatch(/\.openbeads$/)

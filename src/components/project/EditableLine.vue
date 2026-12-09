@@ -6,6 +6,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import IconButton from '../ui/IconButton.vue'
+import CutText from '../ui/CutText.vue'
 import FieldCounter from '../ui/form/FieldCounter.vue'
 import TextField from '../ui/form/TextField.vue'
 import { useShellScope } from '../../composables/ui/shellScope'
@@ -39,8 +40,8 @@ const props = defineProps<{
   /** A chip's words round its value, as "by" round the maker's name. */
   prefix?: string
   suffix?: string
-  /** A file's name (ticket 1096, the Export panel's "Saves as" line): the label `meta-small`, the value in DM Mono `ink`,
-   * broken anywhere so a long name wraps inside the panel. */
+  /** The Export panel's "Saves as" and "Name on exports" lines (tickets 1096, 1343): label and value both `meta-small`,
+   * the value in `ink`, one line. */
   fileName?: boolean
   /** A paper tag's name (spec 1284): no label, the pencil right after the value however long it is. */
   unlabelled?: boolean
@@ -149,7 +150,7 @@ useOverlayLayer({ isOpen: () => editing.value, root: () => form.value, close: di
         <AppIcon name="pencil" :size="12" />
       </AppButton>
       <template v-else-if="value">
-        <span class="editable-line__value" data-user-text :data-testid="testid">{{ value }}</span>
+        <CutText class="editable-line__value" :text="value" :data-testid="testid" />
         <IconButton variant="plain" icon="pencil" :label="editLabel" :tooltip="{ body: editTooltip }" :data-testid="`${testid}-edit`" @click="start" />
       </template>
       <button v-else class="ui-control editable-line__empty" type="button" :data-testid="`${testid}-add`" @click="start">
@@ -226,7 +227,7 @@ useOverlayLayer({ isOpen: () => editing.value, root: () => form.value, close: di
   gap: var(--space-4);
 }
 
-.editable-line__value {
+.editable-line :deep(.editable-line__value) {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -235,7 +236,7 @@ useOverlayLayer({ isOpen: () => editing.value, root: () => form.value, close: di
   white-space: nowrap;
 }
 
-.editable-line--small .editable-line__value {
+.editable-line--small :deep(.editable-line__value) {
   font: var(--type-control);
   color: var(--body);
 }
@@ -274,21 +275,19 @@ useOverlayLayer({ isOpen: () => editing.value, root: () => form.value, close: di
 }
 
 /* A tag's name: the pencil stays with the words. */
-.editable-line--unlabelled .editable-line__value {
+.editable-line--unlabelled :deep(.cut-text),
+.editable-line--unlabelled :deep(.editable-line__value) {
   flex: 0 1 auto;
 }
 
-/* A file's name (ticket 1096): it wraps anywhere instead of being cut. */
+/* The Export panel's lines (tickets 1096, 1343): the small type, the value cut on one line. */
 .editable-line--file .editable-line__label {
   font: var(--type-meta-small);
 }
 
-.editable-line--file .editable-line__value {
-  overflow: visible;
-  font: var(--type-meta);
+.editable-line--file :deep(.editable-line__value) {
+  font: var(--type-meta-small);
   color: var(--ink);
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 /* The margin sheet's chip (ticket 0657): one line; the field floats over the sheet above it, on the panel's own

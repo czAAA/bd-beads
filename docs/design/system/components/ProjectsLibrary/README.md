@@ -18,7 +18,7 @@ The Projects library as a page of its own, with Recently deleted, the library's 
 ## Library size and storage state
 
 - **Library size:** bytes as stored on the device, Projects + Shelf + Recently deleted, base 1000, one decimal ("0 B", "940 B", "3.1 KB", "48.2 MB", "1.4 GB"), a no-break space before the unit. `storage.estimate()` is never shown.
-- **Storage state** beside it: "Kept by this browser" (`device`, `muted`) when storage is persisted; otherwise "Browser may clear it" with an Info button whose Tooltip reads "Safari clears data from sites you haven't used in a while. Save library to a file to keep a copy."
+- **Storage state** beside it: "Kept by this browser" (`device`, `muted`) when storage is persisted; otherwise "Browser may clear it" with an Info button whose Tooltip reads "Safari clears data from sites you haven't used in a while. Export library to keep a copy."
 
 ## Activity map
 
@@ -38,7 +38,7 @@ At the top of the Projects list, above its header, the full width of the main co
 - **Header:** "Projects" (`title`) and its count, then the Technique filter chips (FilterChip card; All · each Technique in the library; Projects only), and at the right **Sort** ("Last edited" with `chevron-down`; menu: Last edited, Created, Name A–Z, Size; remembered on the device) and **Select** (`check`). No New Project button here.
 - **First row: New Project.** A dashed 2px `line-strong` row, `radius-lg`, 56px tall, a 32px `accent` dot with `plus`, "New Project" (`control`). Hover darkens the dash to `muted`; no lift.
 - **A Project row** is a paper tag (Shelf card), the full width, at least `--library-row-min-height`, padding 6 (20 + `--paper-tag-cut`) 6 8, its columns: the picture well (`--library-row-picture-width` × `--library-row-picture-height`, `board`, `radius-sm`); the kind label, name with its pencil, Linked-file badge (`link`, Tooltip "Linked file: {file}") and huge warning beside it, and "{technique} · {bead}" under it; "{width} × {height} beads"; "edited {time} ago"; the size ("1.2 MB", right-aligned); then the actions. All facts in `meta-small` / `muted` but the name (`title`).
-- **Actions,** always shown (no hover needed, so touch reaches them): Save Project file (`save`, control `save-project-file`), Duplicate (`copy`; control `duplicate-project`, the domain's `duplicateProject`), Delete (`delete`, `danger`), and ⋯ holding the same three. A sealed Project has no pencil and no Duplicate.
+- **Actions,** always shown (no hover needed, so touch reaches them): Export Project file (`save`, control `save-project-file`), Duplicate (`copy`; control `duplicate-project`, the domain's `duplicateProject`), Delete (`delete`, `danger`), and ⋯ holding the same three. A sealed Project has no pencil and no Duplicate.
 - **Details Tooltip** on the facts: "Created {date} · Last edited {date} · {pieces} · {frames} · by {maker}". No Row progress anywhere in the library.
 - **Open vs hover, two channels:** the open Project's kind label reads "project · in editor" (`accent-strong`), its edge is 2px `accent` and its fill `elevated` tinted `--library-row-tint` (9%) with `accent`, always shown. A Project drawn in another tab reads "project · in another tab" (`muted`). Hover lifts the row `--library-row-lift` (2px up; `duration-fast`, `ease-out`) with `elevation-float-filter`, which follows the cut corner, and never changes a colour. `focus-visible` keeps its ring. The open Project is not pinned: sort wins.
 - **Sealed:** the well holds `library` in `muted`; the bead count stands for the size in beads.

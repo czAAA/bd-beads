@@ -56,7 +56,6 @@ const {
   onMoveMotif,
   onRemoveMotif,
   onSaveExportedMotif,
-  onSaveFrameMotif,
   onSaveMotifFile,
   onSaveShelfFile,
   onSaveLibraryProjectFile,
@@ -70,7 +69,6 @@ const {
   canSaveAs,
   lastFileName,
   sinceFile,
-  saveReminderInPanel,
   onExportLibraryFile,
   saveNow,
   onSaveMakerName,
@@ -97,6 +95,7 @@ const {
   exportChoice,
   exportOpener,
   exportScope,
+  exportHoldsProject,
   exportFrame,
   exportSelection,
   signInOpen,
@@ -143,6 +142,7 @@ const chosenStarter = ref<StarterId>()
       :exporting="exporting"
       :opens-on="exportChoice"
       :selection="exportScope === 'selection' ? exportSelection : undefined"
+      :scope="exportHoldsProject ? 'strip' : 'frame'"
       @fit="onFitFrame"
       @select-frame="onSelectFrame('export')"
       @select-piece-frame="onSelectPieceFrame('export')"
@@ -150,6 +150,7 @@ const chosenStarter = ref<StarterId>()
       @export-png="onExportPng"
       @export-pdf="onExportPdf"
       @save-motif-file="onSaveExportedMotif"
+      @export-project-file="onSaveProjectFile()"
       @save-maker-name="onSaveMakerName"
     />
   </PanelHost>
@@ -203,10 +204,7 @@ const chosenStarter = ref<StarterId>()
       :reference="referencePanel"
       :last-file-name="lastFileName"
       :since-file="sinceFile"
-      :save-reminder="saveReminderInPanel"
       :can-save-as="canSaveAs"
-      :exporting="exporting"
-      :export-frame="exportedFrame"
       @rename="onRenameProject"
       @pick-reference-image="referenceImage.pick($event, 'panel')"
       @set-reference-opacity="referenceImage.setOpacity"
@@ -218,13 +216,7 @@ const chosenStarter = ref<StarterId>()
       @save="saveNow"
       @save-project-file="onSaveProjectFile"
       @save-project-file-as="onSaveProjectFileAs"
-      @export-png="onExportPng"
-      @export-pdf="onExportPdf"
-      @save-motif-file="onSaveFrameMotif"
       @fit="onFitFrame"
-      @select-frame="onSelectFrame('export')"
-      @select-piece-frame="onSelectPieceFrame('export')"
-      @pick-export-frame="onPickExportFrame"
       @draw-frame="onSelectFrame()"
       @show-frame="onBringFrameIntoView"
       @export-frame="onExportFrame"

@@ -9,7 +9,7 @@ import AppTooltip from '../ui/AppTooltip.vue'
 import { actionKey } from '../ui/controlAction'
 
 // The save ring (SaveReminder card, tickets 0796, 1111): at the drawing area's top-right, under Export, once the open
-// Project's Project file is well behind. A press runs Save; its label "Save Project file · n beads since the last file"
+// Project's Project file is well behind. A press runs Save; its label "Export Project file · n beads since the last file"
 // (before a first file, why to save, ticket 0987) hangs under it a moment, right edges aligned.
 const props = defineProps<{
   /** The open Project's Beads since last file. */
@@ -85,7 +85,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     align="end"
     :announce="false"
   >
-    <!-- Open, the label's words are the ring's name (ticket 0940); closed, it is Save Project file, the count its description. -->
+    <!-- Open, the label's words are the ring's name (ticket 0940); closed, it is Export Project file, the count its description. -->
     <button
       ref="buttonEl"
       type="button"
@@ -157,7 +157,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   outline-offset: 2px;
 }
 
-/* The label hangs 6px under the ring, right edges aligned, over the drawing area: "Save Project file" then "n beads since
+/* The label hangs 6px under the ring, right edges aligned, over the drawing area: "Export Project file" then "n beads since
  * the last file". Part of the button, so a press on it saves too. At most as wide as the screen leaves it; a count with
  * no room wraps onto the hidden second line, leaving the words. */
 .save-ring__label {

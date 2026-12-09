@@ -54,8 +54,8 @@ describe('ShortcutsHelp', () => {
       'Remove selected beads: ⌫',
       'Remove selected row/column: Shift+⌫',
       'Rotate: Shift+R',
-      'Save Project file: ⌘S',
-      'Save Project file as…: Shift+⌘S',
+      'Export Project file: ⌘S',
+      'Export Project file as…: Shift+⌘S',
     ])
     expect(canvas).toEqual([
       'Rulers: R',

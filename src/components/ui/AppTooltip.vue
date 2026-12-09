@@ -364,6 +364,8 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: var(--space-6) var(--space-8);
   overflow: visible;
+  /* A name with no space in it (a file's or a Project's) breaks inside the bubble (ticket 1343). */
+  overflow-wrap: anywhere;
   font: var(--type-small);
   line-height: var(--tooltip-line);
   color: var(--ink);

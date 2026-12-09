@@ -10,29 +10,29 @@ function mountRing(props: Partial<InstanceType<typeof SaveReminder>['$props']> =
 }
 
 describe('SaveReminder (ticket 0796)', () => {
-  it('is a button named Save Project file, described by its count line', () => {
+  it('is a button named Export Project file, described by its count line', () => {
     const wrapper = mountRing()
     const button = wrapper.get('[data-testid="save-ring"]')
     const described = document.getElementById(button.attributes('aria-describedby')!)
 
-    expect(button.attributes('aria-label')).toBe('Save Project file')
+    expect(button.attributes('aria-label')).toBe('Export Project file')
     expect(described?.textContent).toBe('Beads since last file: 64')
   })
 
-  it('shows its label only when open: Save Project file and what the count counts (ticket 0858)', async () => {
+  it('shows its label only when open: Export Project file and what the count counts (ticket 0858)', async () => {
     const wrapper = mountRing({ lastFileAt: Date.now() })
     expect(wrapper.classes()).not.toContain('save-ring--open')
 
     await wrapper.setProps({ labelOpen: true })
     expect(wrapper.classes()).toContain('save-ring--open')
-    expect(wrapper.get('[data-testid="save-ring-label"] .save-ring__text').text()).toBe('Save Project file')
+    expect(wrapper.get('[data-testid="save-ring-label"] .save-ring__text').text()).toBe('Export Project file')
     expect(wrapper.get('[data-testid="save-ring-count"]').text()).toBe('64 beads since the last file')
     // Open, its words are its name (ticket 0940): no label over them, and no second count line.
     const button = wrapper.get('[data-testid="save-ring"]')
     expect(button.attributes('aria-label')).toBeUndefined()
     expect(button.attributes('aria-describedby')).toBeUndefined()
     expect(wrapper.get('[data-testid="save-ring-label"]').attributes('aria-hidden')).toBeUndefined()
-    expect(button.text().replace(/\s+/g, ' ')).toBe('Save Project file 64 beads since the last file')
+    expect(button.text().replace(/\s+/g, ' ')).toBe('Export Project file 64 beads since the last file')
     await wrapper.setProps({ beads: 1 })
     expect(wrapper.get('[data-testid="save-ring-count"]').text()).toBe('1 bead since the last file')
   })
@@ -49,7 +49,7 @@ describe('SaveReminder (ticket 0796)', () => {
     const wrapper = mountRing({ lastFileAt: Date.now() })
     const tooltip = wrapper.getComponent(AppTooltip)
 
-    expect(tooltip.props()).toMatchObject({ name: 'Save Project file', hotkey: 'Ctrl+S', body: en.saveReminder.body, meta: ['Beads since last file: 64', 'Last file: today'] })
+    expect(tooltip.props()).toMatchObject({ name: 'Export Project file', hotkey: 'Ctrl+S', body: en.saveReminder.body, meta: ['Beads since last file: 64', 'Last file: today'] })
     await wrapper.setProps({ lastFileAt: undefined })
     expect((tooltip.props() as TooltipProps).meta).toEqual(['Beads since last file: 64', 'No Project file yet'])
   })

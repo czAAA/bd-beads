@@ -9,7 +9,7 @@ The notice row after a load that found the safe start's note still set (Message 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
 | “{name}” didn't open last time. | Проект «{name}» не открылся в прошлый раз. | Проєкт «{name}» не відкрився минулого разу. | Праект «{name}» не адкрыўся ў мінулы раз. | “{name}”上次没有打开。 | «{name}» no se abrió la última vez. | Projekt „{name}” nie otworzył się ostatnim razem. |
-| Remove · Save Project file (the Project panel's own words since ticket 0859) | Удалить · Сохранить файл проекта | Видалити · Зберегти файл проєкту | Выдаліць · Захаваць файл праекта | 移除 · 保存项目文件 | Quitar · Guardar archivo de proyecto | Usuń · Zapisz plik projektu |
+| Remove · Export Project file (the Project panel's own words since ticket 0859) | Удалить · Экспортировать файл проекта | Видалити · Експортувати файл проєкту | Выдаліць · Экспартаваць файл праекта | 移除 · 保存项目文件 | Quitar · Exportar archivo de proyecto | Usuń · Eksportuj plik projektu |
 | Open “{name}”? | Открыть «{name}»? | Відкрити «{name}»? | Адкрыць «{name}»? | 打开“{name}”？ | ¿Abrir «{name}»? | Otworzyć „{name}”? |
 | {count} million beads. Opening may be slow or fail. | {count} млн бисеринок. Открытие может быть медленным или не удаться. | {count} млн бісерин. Відкриття може бути повільним або не вдатися. | {count} млн бісерынак. Адкрыццё можа быць павольным або не атрымацца. | {count} 百万颗珠子。打开可能很慢或失败。 | {count} millones de cuentas. Abrirlo puede ser lento o fallar. | {count} mln koralików. Otwieranie może być wolne lub się nie udać. |
 | Open anyway · Cancel | Всё равно открыть · Отмена | Однаково відкрити · Скасувати | Усё адно адкрыць · Скасаваць | 仍然打开 · 取消 | Abrir igualmente · Cancelar | Otwórz mimo to · Anuluj |

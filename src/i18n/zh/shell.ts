@@ -76,7 +76,7 @@ export const shell: ShellTranslations = {
     canvasPlaceholderPanTouch: '用两根手指拖动画布。',
   },
   storage: {
-    saveFailedMessage: '无法保存到此浏览器。你最近的修改只在屏幕上。请释放浏览器空间，或保存项目文件以保留修改。',
+    saveFailedMessage: '无法保存到此浏览器。你最近的修改只在屏幕上。请释放浏览器空间，或导出项目文件以保留修改。',
     openElsewhere: '此项目已在另一个标签页中打开',
     openElsewhereBody: '在那里打开期间，这里的更改不会保存。',
     openAnotherProject: '打开其他项目',

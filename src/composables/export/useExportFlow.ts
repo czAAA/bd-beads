@@ -207,7 +207,7 @@ export function useExportFlow(deps: ExportFlowDeps) {
   const onSave = (typedName?: string) => saveOpen(false, typedName)
   const onSaveAs = () => saveOpen(true)
 
-  /** Save Project file for any Project of the library, open or not (ticket 0842: the Delete dialog's): a decoded one
+  /** Export Project file for any Project of the library, open or not (ticket 0842: the Delete dialog's): a decoded one
    * saves as Save does, a sealed one from its stored form. */
   function onSaveFileOf(id: string): Promise<boolean> {
     const project = deps.projects().find((each) => each.id === id)
@@ -256,7 +256,7 @@ export function useExportFlow(deps: ExportFlowDeps) {
     return handOverFile(projectFileName(project), async () => packProjectFile(project, await picturesOf([id])), [id])
   }
 
-  /** Save Motif file (ticket 1309): Motifs handed over alone, never through the Linked file, and counting no Project. */
+  /** Export Motif file (ticket 1309): Motifs handed over alone, never through the Linked file, and counting no Project. */
   function onSaveMotifFile(motifs: Shelf, fileName: string) {
     return makeAndHandOver(fileName, () => packMotifFile(motifs), FILE_TYPE)
   }
