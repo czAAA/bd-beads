@@ -2,12 +2,12 @@
   "date": "2026-12-10",
   "kind": "changed",
   "line": {
-    "en": "Export now saves the Project file too, and every file you take out is an Export: Export Project file, Export library, Export Shelf. A Frame's export is about that Frame only, and the Project panel keeps just the export settings",
-    "ru": "Экспорт теперь сохраняет и файл проекта, а любой файл, который вы выносите из приложения, называется экспортом: Экспортировать файл проекта, Экспортировать библиотеку, Экспортировать полку. Экспорт рамки касается только этой рамки, а в панели проекта остались лишь настройки экспорта",
-    "uk": "Експорт тепер зберігає й файл проєкту, а кожен файл, який ви виносите з застосунку, називається експортом: Експортувати файл проєкту, Експортувати бібліотеку, Експортувати полицю. Експорт рамки стосується лише цієї рамки, а в панелі проєкту лишилися тільки налаштування експорту",
-    "be": "Экспарт цяпер захоўвае і файл праекта, а кожны файл, які вы выносіце з праграмы, завецца экспартам: Экспартаваць файл праекта, Экспартаваць бібліятэку, Экспартаваць паліцу. Экспарт рамкі датычыцца толькі гэтай рамкі, а ў панэлі праекта засталіся толькі налады экспарту",
-    "zh": "导出现在也能导出项目文件，所有导出的文件都叫“导出”：导出项目文件、导出项目库、导出收藏架。边框的导出只针对该边框，项目面板只保留导出设置",
-    "es": "Exportar ahora también exporta el archivo de proyecto, y todo archivo que sacas de la app es una exportación: Exportar archivo de proyecto, Exportar biblioteca, Exportar estante. La exportación de un marco trata solo de ese marco, y el panel del proyecto conserva solo los ajustes de exportación",
-    "pl": "Eksport zapisuje teraz także plik projektu, a każdy plik, który wyprowadzasz z aplikacji, to eksport: Eksportuj plik projektu, Eksportuj bibliotekę, Eksportuj półkę. Eksport ramki dotyczy tylko tej ramki, a panel projektu zachowuje tylko ustawienia eksportu"
+    "en": "Export now saves the Project file too, and every file you take out is an Export",
+    "ru": "Экспорт теперь сохраняет и файл проекта, а любой файл, который вы выносите, называется экспортом",
+    "uk": "Експорт тепер зберігає й файл проєкту, а кожен файл, який ви виносите, називається експортом",
+    "be": "Экспарт цяпер захоўвае і файл праекта, а кожны файл, які вы выносіце, завецца экспартам",
+    "zh": "导出现在也能导出项目文件，所有导出的文件都叫“导出”",
+    "es": "Exportar ahora también exporta el archivo de proyecto, y todo archivo que sacas es una exportación",
+    "pl": "Eksport zapisuje teraz także plik projektu, a każdy plik, który wyprowadzasz, to eksport"
   }
 }
