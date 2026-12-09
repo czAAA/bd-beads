@@ -8,7 +8,9 @@ import { createProject } from '../domain/createProject'
 import { paintCells } from '../domain/drawing'
 import type { Project } from '../domain/project'
 import { TECHNIQUES, type Technique } from '../domain/weave'
-import { chartLookOf, drawChartParts, K, letterPt, mmPt, placeBeads, rulerNumberPt } from './chartVector'
+import { chartLookOf, drawChartParts, drawKeySwatch, K, letterPt, mmPt, placeBeads, rulerNumberPt } from './chartVector'
+import { COLOR_INK, printInkOf } from './printInk'
+import { BLACK_TONE } from '../domain/printTones'
 import { HELVETICA_CAP_HEIGHT, helveticaWidth } from '../domain/helvetica'
 import { type PageDrawing, type Paint, PdfContent, type TextStyle } from '../domain/pdfContent'
 import { PRINT_COLORS } from './printColors'
@@ -513,16 +515,51 @@ describe('the chart has no bold lines, each bead its own border and one rim (tic
     expect(numbers).toEqual(on.numbers.map(({ value, x, baseline }) => `${value} ${x} ${baseline}`))
   })
 
-  it('keeps a round bead\'s circle and its hairline edge, with no line between the circles', () => {
+  /** A round-bead loom Schema, 12 × 12, its first row painted `color`. */
+  function roundRow(color: string): Project {
     const base = createProject({ technique: 'loom', beadId: 'toho/round/8-0', size: { width: 12, height: 12, unit: 'beads' } })
-    const project = withLayers(base, { frame: { ...frameOf(base)!, beads: { 0: Object.fromEntries(Array.from({ length: 12 }, (_, column) => [column, DARK])) } }, paletteLetters: LETTERS, letters: false })
+    return withLayers(base, { frame: { ...frameOf(base)!, beads: { 0: Object.fromEntries(Array.from({ length: 12 }, (_, column) => [column, color])) } }, paletteLetters: { ...LETTERS, [color]: 'K' }, letters: false })
+  }
+
+  it('fills a round bead\'s cell with the screen\'s corner, its hairline edge where it meets its neighbour (ticket 1344)', () => {
+    const project = roundRow(DARK)
     const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
     const { rounds, lines } = drawn(project, plan, plan.parts)
-    const circles = rounds.filter((round) => round.paint.fill !== undefined)
+    const beads = rounds.filter((round) => round.paint.fill !== undefined).sort((p, q) => p.x - q.x)
 
-    expect(circles).toHaveLength(12)
-    expect(circles.every((circle) => circle.paint.stroke === PRINT_COLORS.lineStrong && circle.paint.lineWidth === cell.width && circle.radius >= circle.width / 2)).toBe(true)
+    expect(beads).toHaveLength(12)
+    expect(beads.every((bead) => bead.paint.stroke === PRINT_COLORS.lineStrong && bead.paint.lineWidth === cell.width)).toBe(true)
+    expect(beads.every((bead) => Math.abs(bead.radius - 0.3 * Math.min(bead.width, bead.height)) < 1e-6)).toBe(true)
+    // Each touches the next: one bead's right edge is its neighbour's left, so their edges are one hairline.
+    beads.slice(1).forEach((bead, index) => expect(bead.x).toBeCloseTo(beads[index]!.x + beads[index]!.width, 6))
     expect(lines.filter(({ color }) => color === PRINT_COLORS.lineStrong)).toHaveLength(0)
+  })
+
+  it('keeps a solid black round bead apart from its neighbours by paper in Black and white (ticket 1344)', () => {
+    const project = roundRow('#000000')
+    const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
+    const rounds: { x: number; width: number; radius: number; paint: Paint }[] = []
+    const recorder: PageDrawing = { fillRect: () => {}, lines: () => {}, roundRect: (x, _y, width, _height, radius, paint) => rounds.push({ x, width, radius, paint }), polygon: () => {}, text: () => {} }
+    drawChartParts(recorder, project, plan, plan.parts, { ...LETTERS, '#000000': 'K' }, undefined, undefined, printInkOf({ tones: { '#000000': BLACK_TONE } }))
+    const beads = rounds.filter((round) => round.paint.fill !== undefined).sort((p, q) => p.x - q.x)
+
+    expect(beads).toHaveLength(12)
+    expect(beads.every((bead) => bead.paint.stroke === undefined)).toBe(true)
+    // 0.1 mm of paper each side: 0.2 mm between two blacks.
+    beads.slice(1).forEach((bead, index) => expect(bead.x - (beads[index]!.x + beads[index]!.width)).toBeCloseTo(mmPt(0.2), 4))
+  })
+
+  it('draws a round bead\'s key swatch as the chart\'s bead, filling its 3 mm with the screen\'s corner (ticket 1344)', () => {
+    const rounds: { x: number; y: number; width: number; height: number; radius: number }[] = []
+    const letters: number[] = []
+    const recorder: PageDrawing = { fillRect: () => {}, lines: () => {}, roundRect: (x, y, width, height, radius) => rounds.push({ x, y, width, height, radius }), polygon: () => {}, text: (_value, x) => letters.push(x) }
+    drawKeySwatch(recorder, 10, 20, DARK, 'B', true, COLOR_INK)
+
+    expect(rounds).toHaveLength(1)
+    expect(rounds[0]!.width).toBeCloseTo(mmPt(3), 6)
+    expect(rounds[0]!.radius).toBeCloseTo(0.3 * mmPt(3), 6)
+    // Its letter stays centred on it.
+    expect(letters).toEqual([rounds[0]!.x + rounds[0]!.width / 2])
   })
 
   it('keeps an overlap bead\'s tint under its border', () => {
@@ -542,9 +579,9 @@ function plan842(): number {
 }
 
 /** A peyote Triangle of `size` rounds on a loom Canvas, its inner rounds painted dark and its 4th round White. */
-function triangleOf(size: number): Project {
+function triangleOf(size: number, beadId = 'toho-cube-1.5mm'): Project {
   const centre = Math.max(20, size * 2)
-  const open = withFrameSheet(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: frameIdIn(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })) })
+  const open = withFrameSheet(createProject({ technique: 'loom', beadId, size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: frameIdIn(createProject({ technique: 'loom', beadId, size: { width: 4, height: 4, unit: 'beads' } })) })
   const placed = changeFrame(open, { custom: { shape: 'triangle', size, centre: { row: centre, column: centre } } }, frameIdIn(open))
   if (placed.kind !== 'changed') throw new Error('expected a Triangle')
   const positions = frameLayoutOf(frameOf(placed.project)!)!.positions
@@ -576,6 +613,27 @@ describe('a Custom frame\'s chart page (ticket 0594)', () => {
     expect(crossArms(pdf)).toHaveLength((frameLayoutOf(frameOf(project)!)!.positions.length - 30) * 2)
     // No ruler numbers: the only text is the beads' letters.
     expect(texts(pdf).every((text) => /^[A-Z]+$/.test(text.value))).toBe(true)
+  })
+
+  it('draws a round bead filling its place with the screen\'s corner, turned to its panel, an empty one\'s outline too (ticket 1344)', () => {
+    const project = triangleOf(9, 'toho/round/8-0')
+    const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
+    const shapes: { width: number; height: number; radius: number; paint: Paint; angle: number }[] = []
+    const recorder: PageDrawing = {
+      fillRect: () => {},
+      lines: () => {},
+      roundRect: (_x, _y, width, height, radius, paint, angle = 0) => shapes.push({ width, height, radius, paint, angle }),
+      polygon: () => { throw new Error('a round bead is no polygon') },
+      text: () => {},
+    }
+    drawChartParts(recorder, project, plan, [plan.parts[0]!], LETTERS, undefined, EMPTY_GRID_ON)
+    // Everything but the rim (0.2 mm).
+    const beads = shapes.filter((shape) => shape.paint.lineWidth !== mmPt(0.2))
+
+    expect(beads.filter((bead) => bead.paint.fill !== undefined).length).toBeGreaterThan(0)
+    expect(beads.some((bead) => bead.paint.fill === undefined && bead.paint.stroke === PRINT_COLORS.faint)).toBe(true)
+    expect(beads.every((bead) => Math.abs(bead.radius - 0.3 * Math.min(bead.width, bead.height)) < 1e-6)).toBe(true)
+    expect(new Set(beads.map((bead) => bead.angle.toFixed(3))).size).toBeGreaterThan(1)
   })
 })
 

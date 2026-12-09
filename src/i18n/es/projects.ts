@@ -49,6 +49,7 @@ export const projects: ProjectsTranslations = {
     addToShelfFull: '{technique}: estante lleno, 10 de 10 motivos. Elimina antes uno del estante.',
     addToShelfTooBig: 'Al estante caben hasta 40 000 cuentas.',
     addToShelfNoBeads: 'Selecciona cuentas dibujadas para añadirlas al estante.',
+    addFrameToShelfNoBeads: 'Este marco no tiene cuentas para poner en el estante.',
     newProjectFromSelection: 'Nuevo proyecto desde la selección',
     newProjectFromSelectionBody: 'Crea un proyecto nuevo con estas cuentas, hasta 2 000 000. Este las conserva.',
     newProjectFromSelectionTooBig: 'Un proyecto admite hasta 2 000 000 de cuentas. Selecciona menos.',

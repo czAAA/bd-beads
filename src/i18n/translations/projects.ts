@@ -61,6 +61,7 @@ export interface ProjectsTranslations {
     addToShelfFull: string
     addToShelfTooBig: string
     addToShelfNoBeads: string
+    addFrameToShelfNoBeads: string
     newProjectFromSelection: string
     newProjectFromSelectionBody: string
     newProjectFromSelectionTooBig: string

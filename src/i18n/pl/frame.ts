@@ -87,7 +87,7 @@ export const frame: FrameTranslations = {
       frameTools: 'Narzędzia ramki',
       names: 'Nazwy',
       beadAndTechnique: 'Koralik i technika',
-      tiles: { mirror: 'Odbicie', rotate: 'Obróć', edit: 'Edytuj', export: 'Eksport', color: 'Kolor', remove: 'Usuń' },
+      tiles: { mirror: 'Odbicie', rotate: 'Obróć', edit: 'Edytuj', export: 'Eksport', shelf: 'Półka', color: 'Kolor', remove: 'Usuń' },
     },
     qualityHintLabel: 'Co daje każda jakość',
     qualityHint: 'Jakość dotyczy tylko obrazu. Niska rysuje obraz w {low} DPI: mały plik, który telefon zawsze utworzy. Średnia to {medium} DPI, do druku. Wysoka to {high} DPI, najostrzejsza. Wykres do druku jest rysowany liniami i pozostaje ostry przy każdym powiększeniu.',

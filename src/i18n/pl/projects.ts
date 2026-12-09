@@ -49,6 +49,7 @@ export const projects: ProjectsTranslations = {
     addToShelfFull: '{technique}: półka pełna, 10 z 10 motywów. Najpierw usuń jeden z półki.',
     addToShelfTooBig: 'Na półkę mieści się najwyżej 40 000 koralików.',
     addToShelfNoBeads: 'Zaznacz narysowane koraliki, aby odłożyć je na półkę.',
+    addFrameToShelfNoBeads: 'W tej ramce nie ma koralików do położenia na półce.',
     newProjectFromSelection: 'Nowy projekt z zaznaczenia',
     newProjectFromSelectionBody: 'Tworzy z tych koralików nowy projekt, do 2 000 000. Ten projekt je zachowuje.',
     newProjectFromSelectionTooBig: 'Projekt mieści najwyżej 2 000 000 koralików. Zaznacz mniej.',

@@ -49,6 +49,7 @@ export const projects: ProjectsTranslations = {
     addToShelfFull: '{technique} is full: 10 of 10 Motifs. Delete one from the Shelf first.',
     addToShelfTooBig: 'Add to Shelf takes up to 40,000 beads.',
     addToShelfNoBeads: 'Select drawn beads to add them to the Shelf.',
+    addFrameToShelfNoBeads: 'This Frame has no beads to add to the Shelf.',
     newProjectFromSelection: 'New Project from selection',
     newProjectFromSelectionBody: 'Makes a new Project of these beads, up to 2,000,000. This one keeps them.',
     newProjectFromSelectionTooBig: 'A Project holds up to 2,000,000 beads. Select fewer.',

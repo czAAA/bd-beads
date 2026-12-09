@@ -36,7 +36,7 @@ const rootEl = ref<HTMLElement>()
 const colorButton = computed(() => (colorOpen.value ? (rootEl.value?.querySelector<HTMLElement>('[data-testid="margin-color"]') ?? undefined) : undefined))
 
 /** The band's own test ids, one control wherever it stands. */
-const TEST_IDS = { mirror: 'margin-mirror-frame', rotate: 'margin-rotate-frame', edit: 'frame-edit-toggle', export: 'margin-export', color: 'margin-color', remove: 'frame-chrome-remove' } as const
+const TEST_IDS = { mirror: 'margin-mirror-frame', rotate: 'margin-rotate-frame', edit: 'frame-edit-toggle', export: 'margin-export', shelf: 'margin-add-to-shelf', color: 'margin-color', remove: 'frame-chrome-remove' } as const
 
 const buttons = computed(() =>
   props.items.map((item) => ({

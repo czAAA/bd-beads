@@ -81,8 +81,8 @@ export interface MarkLook extends TouchingShapes {
  * `positionMark`, as high contrast, the draft look and every export keep. */
 export function markLookOf(theme: ProjectTheme, shown = true): MarkLook {
   const tiles = theme.tonalTiles && shown
-  const { ownColorRim, touchingRounds } = theme
-  return { color: tiles ? tileColorOf(theme.canvas) : theme.positionMark, tiles, ownColorRim, touchingRounds }
+  const { ownColorRim } = theme
+  return { color: tiles ? tileColorOf(theme.canvas) : theme.positionMark, tiles, ownColorRim }
 }
 
 /** The marks a page laid under or beside the drawing repeats (the empty Canvas under it, the Homepage's ground): the

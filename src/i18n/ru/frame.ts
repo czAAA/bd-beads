@@ -87,7 +87,7 @@ export const frame: FrameTranslations = {
       frameTools: 'Инструменты рамки',
       names: 'Имена',
       beadAndTechnique: 'Бисер и техника',
-      tiles: { mirror: 'Отражение', rotate: 'Повернуть', edit: 'Править', export: 'Экспорт', color: 'Цвет', remove: 'Убрать' },
+      tiles: { mirror: 'Отражение', rotate: 'Повернуть', edit: 'Править', export: 'Экспорт', shelf: 'Полка', color: 'Цвет', remove: 'Убрать' },
     },
     qualityHintLabel: 'Что даёт каждое качество',
     qualityHint: 'Качество влияет только на картинку. Низкое рисует картинку в {low} DPI: файл маленький, и телефон всегда с ним справится. Среднее: {medium} DPI, для печати. Высокое: {high} DPI, самое чёткое. Схема для печати нарисована линиями и остаётся чёткой при любом увеличении.',

@@ -56,6 +56,7 @@ const emit = defineEmits<{
   rotate: []
   'toggle-edit': []
   remove: []
+  'add-to-shelf': []
   'toggle-expand': []
   'move-row': [delta: number]
   'reset-progress': []
@@ -93,6 +94,7 @@ const tools = useFrameTools(() => props.project, () => props.frame, {
     // Export and Margin color are the rails' own: unfolded in them, or a tablet's panel and popover.
     export: () => {},
     color: () => {},
+    shelf: () => emit('add-to-shelf'),
     remove: () => emit('remove'),
   },
 })

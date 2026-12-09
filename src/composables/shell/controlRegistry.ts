@@ -642,6 +642,8 @@ export const CONTROLS: readonly ControlAction[] = [
   unkeyed('move-mirror-area', (t) => t.mirror.moveArea, 'canvas', { body: (t) => t.mirror.moveAreaBody }),
   // The picture bar's Move grip (ReferenceImage card, ticket 0883): a drag moves the reference image, arrows a bead.
   unkeyed('move-reference-image', (t) => t.referenceImage.bar.move, 'canvas', { body: (t) => t.referenceImage.bar.moveBody }),
+  // The margin's Add to Shelf (ticket 1342): the whole Frame as a Motif named as the Frame is.
+  unkeyed('add-frame-to-shelf', (t) => t.projects.addToShelf, 'canvas', { icon: 'add-to-shelf' }),
   // The margin sheet's Margin color button (ticket 0657, MarginSheet card): opens the margin color's picker under it.
   unkeyed('margin-color', (t) => t.frame.margin.colorLabel, 'canvas', { icon: 'palette' }),
   unkeyed('fold-title-block', (t) => t.frame.margin.foldTitleBlock, 'canvas', { icon: 'chevron-down' }),

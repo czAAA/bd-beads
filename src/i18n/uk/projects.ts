@@ -49,6 +49,7 @@ export const projects: ProjectsTranslations = {
     addToShelfFull: '{technique}: полиця заповнена, 10 із 10 мотивів. Спершу видаліть один із полиці.',
     addToShelfTooBig: 'На полицю вміщується не більше 40 000 бісерин.',
     addToShelfNoBeads: 'Виділіть намальований бісер, щоб покласти його на полицю.',
+    addFrameToShelfNoBeads: 'У цій рамці немає бісерин, щоб покласти на полицю.',
     newProjectFromSelection: 'Новий проєкт із виділення',
     newProjectFromSelectionBody: 'Робить із цих бісерин новий проєкт, до 2 000 000. У цьому проєкті вони залишаються.',
     newProjectFromSelectionTooBig: 'У проєкті не більше 2 000 000 бісерин. Виділіть менше.',
