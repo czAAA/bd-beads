@@ -45,6 +45,7 @@ const emit = defineEmits<{
   rotate: []
   'toggle-edit': []
   remove: []
+  'add-to-shelf': []
   'toggle-expand': []
   undo: []
   redo: []
@@ -96,6 +97,7 @@ const tools = useFrameTools(() => props.project, () => props.frame, {
     edit: () => emit('toggle-edit'),
     export: () => emit('export', 'margin-frame-tools'),
     color: () => (colorOpen.value = true),
+    shelf: () => emit('add-to-shelf'),
     remove: () => emit('remove'),
   },
 })

@@ -108,18 +108,42 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     const block = copyLayerSelection(project, selection)
     if (!block) return
     const motif = motifOf(project, selectionLayer(selection), block, { id: crypto.randomUUID(), name: '', addedAt: Date.now() })
+    await keep(motif, (kept) => freeMotifName(kept, motifName))
+  }
+
+  /** Puts a Motif on the Shelf under the name `named` gives for the Shelf as it is, and tells the person. */
+  async function keep(motif: Motif, named: (kept: Shelf) => string): Promise<void> {
     let name: string | undefined
     let refused: ShelfRefusal | undefined
     await change((kept) => {
-      const named = { ...motif, name: freeMotifName(kept, motifName) }
-      const added = addMotif(kept, named)
+      const next = { ...motif, name: named(kept) }
+      const added = addMotif(kept, next)
       refused = added.refused
-      name = added.refused ? undefined : named.name
+      name = added.refused ? undefined : next.name
       return added.shelf
     })
     // A few beads spread too far apart pass the bead count; the Shelf still refuses them.
     if (refused === 'too-big') deps.showToast('motif-too-big', deps.messages().projects.addToShelfTooBig, 'warning')
+    if (refused === 'full') deps.showToast('motif-shelf-full', fillBlanks(deps.messages().projects.addToShelfFull, { technique: techniqueName(motif.technique) }), 'warning')
     if (name) deps.showToast('motif-added', fillBlanks(deps.messages().projects.motifAdded, { name }), 'success')
+  }
+
+  /** Add to Shelf from a Frame's margin (ticket 1342): the whole Frame as a Motif named as the Frame is, "Motif N" when
+   * it has no name; one already on the Shelf by that name gets " 2", " 3" and on. */
+  async function addFrame(chosen?: FrameRef): Promise<void> {
+    const project = deps.currentProject()
+    if (!project) return
+    const ref = chosen ?? lastEditedFrameId(project)
+    const motif = frameMotif(project, ref, { id: crypto.randomUUID(), name: '', addedAt: Date.now() })
+    if (!motif) return void deps.showToast('motif-no-beads', deps.messages().projects.addFrameToShelfNoBeads, 'warning')
+    const own = frameById(project, ref)?.name ?? ''
+    await keep(motif, (kept) => {
+      if (!own) return freeMotifName(kept, motifName)
+      const taken = new Set(kept.map((each) => each.name))
+      let name = own
+      for (let number = 2; taken.has(name); number += 1) name = `${own} ${number}`
+      return name
+    })
   }
 
   const rename = (id: string, name: string) => change((kept) => renameMotif(kept, id, name))
@@ -308,6 +332,7 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     loaded,
     refusal,
     add,
+    addFrame,
     rename,
     move,
     remove,

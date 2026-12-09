@@ -74,7 +74,7 @@ const unfold = async (wrapper: ReturnType<typeof mountSheet>, testid: string) =>
 }
 
 /** Every tool as the Frame tools menu lists it: the band's own among them, as second triggers (ticket 1220). */
-const ALL_TOOLS = ['Mirror the whole Frame', 'Rotate Frame', 'Edit Frame', 'Export', 'Margin color', 'Remove Frame']
+const ALL_TOOLS = ['Mirror the whole Frame', 'Rotate Frame', 'Edit Frame', 'Export', 'Add to Shelf', 'Margin color', 'Remove Frame']
 /** The popover's tiles by their accessible names, each its action's, over a short word (ticket 1257). */
 const toolLabels = (wrapper: { findAll: (selector: string) => { attributes: (name: string) => string | undefined }[] }) =>
   wrapper.findAll('.frame-popover__tile').map((tile) => tile.attributes('aria-label'))
@@ -138,6 +138,7 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
       'Rotate Frame',
       'Edit Frame',
       'Export',
+      'Add to Shelf',
       'Margin color',
       'Remove Frame',
       'Frame tools',
@@ -182,13 +183,14 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
     expect(move.classes()).not.toContain('margin-move--dragging')
   })
 
-  it('asks for each tool: Rotate Frame, Edit Frame (pressed while on), Export and Remove Frame', async () => {
+  it('asks for each tool: Rotate Frame, Edit Frame (pressed while on), Export, Add to Shelf and Remove Frame', async () => {
     const wrapper = mountSheet({ editing: true })
     expect(control(wrapper, 'frame-edit-toggle').attributes('aria-pressed')).toBe('true')
-    for (const testid of ['margin-rotate-frame', 'frame-edit-toggle', 'margin-export', 'frame-chrome-remove']) await control(wrapper, testid).trigger('click')
+    for (const testid of ['margin-rotate-frame', 'frame-edit-toggle', 'margin-export', 'margin-add-to-shelf', 'frame-chrome-remove']) await control(wrapper, testid).trigger('click')
     expect(wrapper.emitted('rotate')).toHaveLength(1)
     expect(wrapper.emitted('toggle-edit')).toHaveLength(1)
     expect(wrapper.emitted('export')).toEqual([['margin-export']])
+    expect(wrapper.emitted('add-to-shelf')).toHaveLength(1)
     expect(wrapper.emitted('remove')).toHaveLength(1)
   })
 
@@ -371,6 +373,7 @@ describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom 
       'Rotate Frame',
       'Edit Frame',
       'Export',
+      'Add to Shelf',
       'Margin color',
       'Remove Frame',
       'Frame tools',
@@ -874,7 +877,7 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
   it('draws each tool as a tile with a short word, and every other part folded with its summary', async () => {
     const named = withLayer({ ...framed(), makerName: 'Olga' }, frameIdIn(framed()), { name: 'Gerdan' })
     const wrapper = await open(named)
-    expect(wrapper.findAll('.frame-popover__tile').map((tile) => tile.text())).toEqual(['Mirror', 'Rotate', 'Edit', 'Export', 'Color', 'Remove'])
+    expect(wrapper.findAll('.frame-popover__tile').map((tile) => tile.text())).toEqual(['Mirror', 'Rotate', 'Edit', 'Export', 'Shelf', 'Color', 'Remove'])
     for (const section of SECTIONS) expect(header(wrapper, section).attributes('aria-expanded'), section).toBe('false')
     expect(control(wrapper, 'frame-popover-names').text()).toContain('Gerdan · by Olga')
     expect(control(wrapper, 'frame-popover-bead').text()).toContain('TOHO Cube 1.5mm · Loom')

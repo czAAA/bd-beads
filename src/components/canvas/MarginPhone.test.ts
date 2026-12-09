@@ -63,13 +63,13 @@ describe('the expanded Frame on a phone (MarginSheet card, Expanded on a phone; 
     for (const part of ['previous', 'strip-reset', 'strip-marks', 'next']) expect(inPage(`margin-progress-${part}`), part).not.toBeNull()
   })
 
-  it('keeps the facts, the six tools and Beads needed behind ···, and returns the focus to it on Close', async () => {
+  it('keeps the facts, the seven tools and Beads needed behind ···, and returns the focus to it on Close', async () => {
     mountPhone()
     expect(inPage('margin-phone-sheet')).toBeNull()
     await press('margin-frame-tools')
     const words = inPage('margin-phone-sheet')!.textContent
     for (const word of ['Frame tools', 'Sun band', '40 × 11', 'Loom', 'TOHO Cube 1.5mm', 'Beads needed', 'Letters']) expect(words, word).toContain(word)
-    expect(document.querySelectorAll('.frame-popover__tile')).toHaveLength(6)
+    expect(document.querySelectorAll('.frame-popover__tile')).toHaveLength(7)
     await press('margin-phone-sheet-close')
     expect(inPage('margin-phone-sheet')).toBeNull()
     expect(document.activeElement).toBe(inPage('margin-frame-tools'))

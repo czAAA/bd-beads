@@ -49,6 +49,7 @@ export const projects: ProjectsTranslations = {
     addToShelfFull: '{technique}已满：10 / 10 个纹样。请先从收藏架删除一个。',
     addToShelfTooBig: '收藏架最多接受 40,000 颗珠子。',
     addToShelfNoBeads: '请选中已绘制的珠子，再放上收藏架。',
+    addFrameToShelfNoBeads: '此边框里没有珠子可放上收藏架。',
     newProjectFromSelection: '用选区新建项目',
     newProjectFromSelectionBody: '用这些珠子新建一个项目，最多 2,000,000 颗。当前项目保留它们。',
     newProjectFromSelectionTooBig: '一个项目最多容纳 2,000,000 颗珠子。请少选一些。',

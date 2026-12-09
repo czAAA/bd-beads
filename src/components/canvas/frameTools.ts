@@ -20,6 +20,7 @@ export function useFrameTools(project: () => Project, frame: () => FrameId, { mi
     rotate: controlAction('rotate-frame'),
     edit: controlAction('edit-frame'),
     export: controlAction('strip-export'),
+    shelf: controlAction('add-frame-to-shelf'),
     color: controlAction('margin-color'),
     remove: controlAction('remove-frame'),
   }
@@ -27,7 +28,7 @@ export function useFrameTools(project: () => Project, frame: () => FrameId, { mi
    * offered on a turned Frame (ticket 1016), and on one with a row done, disabled there saying why (ticket 0975). */
   const ids = computed(() => {
     const rotatable = frameAllows(project(), 'rotate', frame())
-    const offered: Record<BandToolId, boolean> = { mirror: rotatable, rotate: rotatable, edit: frameAllows(project(), 'resize', frame()), export: true, color: true, remove: true }
+    const offered: Record<BandToolId, boolean> = { mirror: rotatable, rotate: rotatable, edit: frameAllows(project(), 'resize', frame()), export: true, shelf: true, color: true, remove: true }
     return BAND_ORDER.filter((id) => offered[id])
   })
   /** Every tool as an item, Mirror the whole Frame checked while on. */
