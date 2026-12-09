@@ -1,5 +1,6 @@
 import type { FrameRef } from '../domain/grid'
 import { fromHex, mix, toHex, WHITE } from '../domain/color'
+import { touchingCorner } from './beadLook'
 import { HELVETICA_CAP_HEIGHT, helveticaWidth } from '../domain/helvetica'
 import type { PageDrawing } from '../domain/pdfContent'
 import type { SwatchLetters } from '../domain/swatchLetters'
@@ -32,10 +33,8 @@ const LINE_FIVE = mmPt(0.18)
 const PAD_LINE = mmPt(0.2)
 const PAD_RADIUS = mmPt(2)
 const OVERLAP_LINE = mmPt(0.5)
-/** `print-letter`, in points: the most a ruler number takes, and the Swatch letter on a 3 mm bead. The share of its bead
- * a round bead's circle takes (2.6 of 3 mm). */
+/** `print-letter`, in points: the most a ruler number takes, and the Swatch letter on a 3 mm bead. */
 const LETTER_PT = 6.5
-const ROUND_SHARE = 2.6 / 3
 /** The key's swatch, drawn like a 3 mm bead whatever the chart's bead. */
 const KEY_SWATCH_MM = 3
 /** How far a column number's baseline stands above the chart (its cap top below it at the bottom), and a row number
@@ -65,7 +64,8 @@ function tint(hex: string, amount: number): string {
   return rgb ? toHex(mix(rgb, WHITE, amount)) : hex
 }
 
-/** Whether the Project's beads are drawn round (a circle in the cell) rather than as squares. */
+/** Whether the Project's beads are drawn round (filling the cell with the screen's corner, ticket 1344) rather than as
+ * squares. */
 export function beadsAreRound(project: Layered, ref: FrameRef): boolean {
   const weave = frameWeave(project, ref)
   return beadRoundness(weave.technique, weave.cell) * CELL_SIZE_PX >= CELL_SIZE_PX * 0.4
@@ -196,9 +196,8 @@ function letterAt(content: PageDrawing, letter: string, box: Box, color: string,
 
 /** A swatch drawn like a bead on the page: its fill (in one ink, its tone), a hairline edge and its letter (the key's). */
 export function drawKeySwatch(content: PageDrawing, x: number, y: number, hex: string, letter: string, round: boolean, ink: PrintInk): void {
-  const size = mm(KEY_SWATCH_MM)
-  const inset = round ? (size * (1 - ROUND_SHARE)) / 2 : 0
-  content.roundRect((x + inset) * K, (y + inset) * K, (size - inset * 2) * K, (size - inset * 2) * K, round ? size : 0, { fill: ink.fill(hex), stroke: ink.colors.lineStrong, lineWidth: LINE_CELL })
+  const size = mm(KEY_SWATCH_MM) * K
+  content.roundRect(x * K, y * K, size, size, round ? touchingCorner(size, size) : 0, { fill: ink.fill(hex), stroke: ink.colors.lineStrong, lineWidth: LINE_CELL })
   letterAt(content, letter, { x, y, width: size, height: size }, ink.letter(hex), letterPt(KEY_SWATCH_MM))
 }
 
@@ -275,27 +274,29 @@ function drawPart(content: PageDrawing, project: Project, plan: PrintPlan, part:
   const beads = placeBeads(project, plan, part, plan.frame)
   const round = beadsAreRound(project, plan.frame)
 
-  // Fills, one colour after another. A solid black bead stands apart by paper, with no hairline round it.
+  // Fills, one colour after another. A solid black bead stands apart by paper, with no hairline round it. A round bead
+  // fills its own box with the screen's corner (ticket 1344), its edge drawn with it: where two touch, the later bead's
+  // fill covers the earlier's half of the line and its own edge lies on it, so they share one hairline.
   const solid = (bead: PlacedBead) => isSolid(bead.color, inOverlap(bead), ink)
   const filled = beads.filter((bead) => bead.color !== null).sort((p, q) => (p.color! < q.color! ? -1 : 1))
   for (const bead of filled) {
     const fill = fillOf(bead.color!, inOverlap(bead), ink)
     // A square bead fills its cell, so staggered beads don't overlap.
     const { x, y, width, height } = round ? bead.box : bead.cell
-    const inset = round ? (Math.min(width, height) * (1 - ROUND_SHARE)) / 2 : solid(bead) ? SOLID_INSET : 0
+    const inset = solid(bead) ? SOLID_INSET : 0
     const left = (chart.x + x + inset) * K
     const top = (chart.y + y + inset) * K
     const wide = (width - inset * 2) * K
     const tall = (height - inset * 2) * K
     if (round) {
-      content.roundRect(left, top, wide, tall, Math.min(wide, tall), solid(bead) ? { fill } : { fill, stroke: colors.lineStrong, lineWidth: LINE_CELL })
+      content.roundRect(left, top, wide, tall, touchingCorner(wide, tall), solid(bead) ? { fill } : { fill, stroke: colors.lineStrong, lineWidth: LINE_CELL })
     } else {
       content.fillRect(left, top, wide, tall, fill)
     }
   }
 
   // Over the fills, each square bead's own border round its cell (ticket 1126), an empty one's too while Empty grid is on;
-  // a shared edge is one hairline. No line every 5th or 10th and no edge: a round bead carries its circle's alone. No edge
+  // a shared edge is one hairline. No line every 5th or 10th and no edge: a round bead carries its own edge alone. No edge
   // touching a solid black bead is drawn, so paper keeps it apart.
   const apart = new Set(beads.filter(solid).flatMap(({ cell }) => [
     edgeKey(false, cell.x, cell.y, cell.y + cell.height),
@@ -418,13 +419,9 @@ function emptyCross(x: number, y: number, size: number): [number, number, number
   return emptyCrossArms(x * K, y * K, size * K)
 }
 
-/** Whether a Custom frame's bead, as drawn (a turned square, or a round bead's circle), lies wholly inside `box`. */
-function beadWithin(bead: ChartBead, round: boolean, box: Box): boolean {
+/** Whether a Custom frame's bead, its turned box, lies wholly inside `box`: a round bead's rounded corners lie within it. */
+function beadWithin(bead: ChartBead, box: Box): boolean {
   const inside = (x: number, y: number) => x >= box.x - 1e-6 && x <= box.x + box.width + 1e-6 && y >= box.y - 1e-6 && y <= box.y + box.height + 1e-6
-  if (round) {
-    const half = (Math.min(bead.width, bead.height) * ROUND_SHARE) / 2
-    return inside(bead.x - half, bead.y - half) && inside(bead.x + half, bead.y + half)
-  }
   const cos = Math.cos(bead.angle)
   const sin = Math.sin(bead.angle)
   return [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([across, out]) => {
@@ -449,22 +446,23 @@ function drawCustomPart(content: PageDrawing, project: Project, part: PrintPart,
     return across < part.firstAcross || down < part.firstDown
   }
   const round = beadsAreRound(project, ref)
-  const beads = custom.beads.filter((bead) => own(bead) && (bead.color !== null || (emptyWithin && beadWithin(bead, round, emptyWithin))))
+  const beads = custom.beads.filter((bead) => own(bead) && (bead.color !== null || (emptyWithin && beadWithin(bead, emptyWithin))))
   for (const bead of beads) {
     const fill = bead.color === null ? undefined : fillOf(bead.color, inOverlap(bead), ink)
     const solid = isSolid(bead.color, inOverlap(bead), ink)
     const paint = solid ? { fill } : { ...(fill ? { fill } : {}), stroke: fill ? ink.colors.lineStrong : ink.colors.faint, lineWidth: LINE_CELL }
+    // A solid black bead gives up its edge to paper, as on a grid.
+    const halfWide = bead.width / 2 - (solid ? SOLID_INSET : 0)
+    const halfDeep = bead.height / 2 - (solid ? SOLID_INSET : 0)
     if (round) {
-      const size = Math.min(bead.width, bead.height) * ROUND_SHARE
-      content.roundRect((chart.x + bead.x - size / 2) * K, (chart.y + bead.y - size / 2) * K, size * K, size * K, size * K, paint)
+      // Filling its place with the screen's corner, turned as the screen turns it (ticket 1344).
+      const [wide, deep] = [halfWide * 2 * K, halfDeep * 2 * K]
+      content.roundRect((chart.x + bead.x - halfWide) * K, (chart.y + bead.y - halfDeep) * K, wide, deep, touchingCorner(wide, deep), paint, bead.angle)
       continue
     }
     const cos = Math.cos(bead.angle)
     const sin = Math.sin(bead.angle)
     const corner = (across: number, out: number): [number, number] => [(chart.x + bead.x + across * cos - out * sin) * K, (chart.y + bead.y + across * sin + out * cos) * K]
-    // A solid black bead gives up its edge to paper, as on a grid.
-    const halfWide = bead.width / 2 - (solid ? SOLID_INSET : 0)
-    const halfDeep = bead.height / 2 - (solid ? SOLID_INSET : 0)
     content.polygon([corner(-halfWide, -halfDeep), corner(halfWide, -halfDeep), corner(halfWide, halfDeep), corner(-halfWide, halfDeep)], paint)
   }
   const local = { x: 0, y: 0, width: part.region.width, height: part.region.height }

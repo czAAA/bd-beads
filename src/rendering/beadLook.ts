@@ -90,8 +90,6 @@ export interface ProjectTheme {
   /** Whether a bead sits in a rim of its own color with a satin light (ticket 1003, BeadBoard card, Canvas look): the
    * screen in light and dark. High contrast and exports keep the flat bead in `rim`. */
   ownColorRim: boolean
-  /** Whether a round bead in its own-color look fills its cell (ticket 1252): the screen only, never an export. */
-  touchingRounds: boolean
   /** Whether empty positions are tonal tiles from the Background (ticket 1001, BeadBoard card, Tonal tiles): the screen
    * in light and dark. High contrast and exports keep the `positionMark` outline and the `emptyBead` bead. */
   tonalTiles: boolean
@@ -140,7 +138,6 @@ export const LIGHT_THEME: ProjectTheme = withAutoMargin('light', {
   background: '#e8e3df',
   rim: 'rgba(20,20,19,.12)',
   ownColorRim: true,
-  touchingRounds: true,
   tonalTiles: true,
   rimOnBlack: WHITE_RIM,
   seam: BEAD_SEAM,
@@ -166,7 +163,6 @@ export const DARK_THEME: ProjectTheme = withAutoMargin('dark', {
   background: '#202020',
   rim: WHITE_RIM,
   ownColorRim: true,
-  touchingRounds: true,
   tonalTiles: true,
   rimOnBlack: WHITE_RIM,
   seam: BEAD_SEAM,
@@ -191,7 +187,6 @@ const CONTRAST_THEME: ProjectTheme = {
   background: '#e8e3df',
   rim: 'rgba(0,0,0,.35)',
   ownColorRim: false,
-  touchingRounds: false,
   tonalTiles: false,
   rimOnBlack: 'rgba(0,0,0,.35)',
   seam: BEAD_SEAM,
@@ -207,7 +202,7 @@ const CONTRAST_THEME: ProjectTheme = {
 }
 
 /** PNG and PDF exports: always light, whatever the app's theme, on the `print-board`, in the flat bead. */
-export const PRINT_THEME: ProjectTheme = { ...LIGHT_THEME, offShape: LIGHT_THEME.canvas, background: '#f7f3ec', ownColorRim: false, touchingRounds: false, tonalTiles: false }
+export const PRINT_THEME: ProjectTheme = { ...LIGHT_THEME, offShape: LIGHT_THEME.canvas, background: '#f7f3ec', ownColorRim: false, tonalTiles: false }
 
 const flatLooks = new WeakMap<ProjectTheme, ProjectTheme>()
 
@@ -516,19 +511,20 @@ export function isOpenWeave(cornerRadius: number, width: number): boolean {
   return width > 0 && hasHalfCircleCorner(cornerRadius / width)
 }
 
-/** A round bead's corner on screen, as a share of its short side (ticket 1252). */
+/** A round bead's corner where it touches its neighbours, as a share of its short side (ticket 1252): on screen, on the
+ * PNG and PDF cover, and on the PDF's chart pages (ticket 1344). */
 const TOUCHING_CORNER = 0.3
 
-/** What of a theme says its round beads touch (ticket 1252). */
-export type TouchingShapes = Partial<Pick<ProjectTheme, 'ownColorRim' | 'touchingRounds'>>
+/** What of a theme says its round beads touch: its own-color look (tickets 1252, 1344). */
+export type TouchingShapes = Partial<Pick<ProjectTheme, 'ownColorRim'>>
 
-/** Whether `theme` draws its round beads filling their cells. */
+/** Whether `theme` draws its round beads filling their cells: wherever the own-color look is on (ticket 1344). */
 export function touchesRounds(theme: TouchingShapes): boolean {
-  return !!theme.ownColorRim && !!theme.touchingRounds
+  return !!theme.ownColorRim
 }
 
-/** Whether a bead of this corner and width is drawn in `theme` as a touching round one: Open weave on screen, its body
- * filling its cell (ticket 1252). The flat look keeps the pill, a gap in. */
+/** Whether a bead of this corner and width is drawn in `theme` as a touching round one: Open weave in the own-color look,
+ * its body filling its cell (tickets 1252, 1344). The flat look keeps the pill, a gap in. */
 export function drawsTouching(cornerRadius: number, width: number, theme: TouchingShapes): boolean {
   return touchesRounds(theme) && isOpenWeave(cornerRadius, width)
 }
@@ -539,7 +535,8 @@ export function bodyCorner(cornerRadius: number, width: number, height: number, 
   return drawsTouching(cornerRadius, width, theme) ? touchingCorner(width, height) : cornerRadius
 }
 
-function touchingCorner(width: number, height: number): number {
+/** A touching round bead's corner in a `width` × `height` box: one rule for the canvas and the PDF's vector chart. */
+export function touchingCorner(width: number, height: number): number {
   return TOUCHING_CORNER * Math.min(width, height)
 }
 

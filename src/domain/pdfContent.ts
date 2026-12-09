@@ -37,8 +37,9 @@ export interface PageDrawing {
   fillRect(x: number, y: number, width: number, height: number, color: string): void
   /** Straight lines `[x1, y1, x2, y2]`, all in one path. */
   lines(segments: readonly (readonly [number, number, number, number])[], width: number, color: string): void
-  /** A rounded rectangle (a circle when `radius` is half its side), filled and/or outlined. */
-  roundRect(x: number, y: number, width: number, height: number, radius: number, paint: Paint): void
+  /** A rounded rectangle (a circle when `radius` is half its side), filled and/or outlined, turned by `angle` (radians,
+   * clockwise on the page) round its centre: a round bead of a Custom frame (ticket 1344). */
+  roundRect(x: number, y: number, width: number, height: number, radius: number, paint: Paint, angle?: number): void
   /** A closed polygon through `points` (a turned bead of a Custom frame, ticket 0594), filled and/or outlined. */
   polygon(points: readonly (readonly [number, number])[], paint: Paint): void
   /** `value` in Helvetica with its baseline at `baseline`, starting at `x` (`align` left), or centred or ending there. */
@@ -86,13 +87,19 @@ export class PdfContent implements PageDrawing {
     this.operators.push(segments.map(([x1, y1, x2, y2]) => `${number(x1)} ${this.y(y1)} m ${number(x2)} ${this.y(y2)} l`).join(' '), 'S')
   }
 
-  /** A rounded rectangle (a circle when `radius` is half its side), filled and/or outlined. */
-  roundRect(x: number, y: number, width: number, height: number, radius: number, paint: Paint): void {
+  /** A rounded rectangle (a circle when `radius` is half its side), filled and/or outlined, turned by `angle` round its
+   * centre. A turn moves the curves' control points with the corners, so the shape stays exact. */
+  roundRect(x: number, y: number, width: number, height: number, radius: number, paint: Paint, angle = 0): void {
     const r = Math.min(radius, width / 2, height / 2)
     const k = r * KAPPA
     const right = x + width
     const bottom = y + height
-    const point = (px: number, py: number) => `${number(px)} ${this.y(py)}`
+    const [cx, cy, cos, sin] = [x + width / 2, y + height / 2, Math.cos(angle), Math.sin(angle)]
+    const point = (px: number, py: number) => {
+      if (angle === 0) return `${number(px)} ${this.y(py)}`
+      const [dx, dy] = [px - cx, py - cy]
+      return `${number(cx + dx * cos - dy * sin)} ${this.y(cy + dx * sin + dy * cos)}`
+    }
     const path = [
       `${point(x + r, y)} m`,
       `${point(right - r, y)} l`,
