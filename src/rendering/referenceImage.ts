@@ -3,7 +3,7 @@ import { beadBounds, type Rect } from '../domain/canvas'
 import { coversOf } from '../domain/sheets'
 import { beadsOfLayer, type Layered } from '../domain/layerRecord'
 import { canvasWeave } from '../domain/layerWeave'
-import { radians, type OpacityStep, type ReferenceBox, type ReferencePlace, type WidthLimits } from '../domain/referenceImage'
+import { radians, visibleOf, type OpacityStep, type ReferenceBox, type ReferenceCrop, type ReferencePlace, type WidthLimits } from '../domain/referenceImage'
 import type { DrawingContext } from './beadLook'
 import { cellSizePx } from './cellSize'
 import { gridBox } from './surfaceView'
@@ -17,6 +17,8 @@ export interface DrawnReference {
   place: ReferencePlace
   /** Its drawn height in grid px, its width in its own shape. */
   height: number
+  /** The part of it that shows (ticket 1340); the whole picture where none. */
+  crop?: ReferenceCrop
   opacity: OpacityStep
   /** Drawn over every bead and the Frame, to compare them against it (ticket 1009), not under them. */
   over?: boolean
@@ -26,15 +28,29 @@ export interface DrawnReference {
  * picture shows more, the rim always kept. */
 export const EMPTY_BEAD_OPACITY: Readonly<Record<OpacityStep, number>> = { 25: 0.5, 50: 0.37, 75: 0.25, 100: 0.12 }
 
-/** Draws the picture through the context's grid transform: at its centre, turned by its own angle, at its opacity. */
-export function drawReference(context: DrawingContext, { image, place, height, opacity }: DrawnReference): void {
+/** The pixel size a drawable image decodes to. */
+function sizeOf(image: CanvasImageSource): { width: number; height: number } {
+  const element = image as { naturalWidth?: number; naturalHeight?: number; width: number; height: number }
+  return { width: element.naturalWidth ?? element.width, height: element.naturalHeight ?? element.height }
+}
+
+/** Draws the picture through the context's grid transform: its kept part (ticket 1340) at its centre, turned by the
+ * picture's own angle, at its opacity. */
+export function drawReference(context: DrawingContext, { image, place, height, crop, opacity }: DrawnReference): void {
+  const kept = visibleOf(place, height, crop)
   context.save()
-  context.translate(place.x, place.y)
+  context.translate(kept.place.x, kept.place.y)
   context.rotate(radians(place.angle))
   context.globalAlpha = opacity / 100
   // A picture is resampled as it is laid down, unlike the bead bitmaps.
   context.imageSmoothingEnabled = true
-  context.drawImage(image, -place.width / 2, -height / 2, place.width, height)
+  const [x, y, width, tall] = [-kept.place.width / 2, -kept.height / 2, kept.place.width, kept.height]
+  if (crop) {
+    const source = sizeOf(image)
+    context.drawImage(image, crop.left * source.width, crop.top * source.height, crop.width * source.width, crop.height * source.height, x, y, width, tall)
+  } else {
+    context.drawImage(image, x, y, width, tall)
+  }
   context.restore()
 }
 

@@ -12,6 +12,7 @@ import { beadsToDraw, bitmapBox, coversArea, gestureTransform, mayRedrawMidGestu
 import { draftPixelRatio, drawsDraft } from '../../../rendering/draftRenderer'
 import { canvasBoxOnSurface, canvasRowsOnSurface, renderProject, type RenderInput, type ExpandedPaper } from '../../../rendering/projectRenderer'
 import type { DrawnReference } from '../../../rendering/referenceImage'
+import { sameCrop } from '../../../domain/referenceImage'
 import type { Space } from '../../../rendering/space'
 import type { Region, Scroll, SurfaceView } from '../../../rendering/surfaceView'
 import type { RulerLayout } from '../../../rendering/rulers'
@@ -143,7 +144,7 @@ export interface BeadLayerDeps {
 function sameReference(a: DrawnReference | undefined, b: DrawnReference | undefined): boolean {
   if (a === b) return true
   if (!a || !b) return false
-  return a.image === b.image && a.opacity === b.opacity && a.height === b.height && a.over === b.over && sameFields(a.place, b.place)
+  return a.image === b.image && a.opacity === b.opacity && a.height === b.height && a.over === b.over && sameFields(a.place, b.place) && sameCrop(a.crop, b.crop)
 }
 
 /** Whether two Projects differ only in the colors of their beads (`updatedAt` and `savedAt`, which every stroke step

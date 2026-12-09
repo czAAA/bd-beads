@@ -43,10 +43,12 @@ export const reference: ReferenceTranslations = {
     turned: '已旋转 {angle}°',
     moved: '已移动',
     resized: '已调整大小',
+    cropped: '图片已裁剪',
     notSaved: '参考图未保存在此浏览器中',
     bar: {
       move: '移动图片',
       moveBody: '拖动以移动参考图。',
+      crop: { name: '裁剪', body: '隐藏图片中不需要的部分。向外拖回手柄即可再次显示。' },
       more: '图片的更多操作',
       close: '关闭',
       over: { name: '图片置于珠子上方', body: '按其不透明度把图片放在珠子上方，便于对照。再按一次放回下方。' },

@@ -43,10 +43,12 @@ export const reference: ReferenceTranslations = {
     turned: 'Girada {angle}°',
     moved: 'Movida',
     resized: 'Tamaño cambiado',
+    cropped: 'Imagen recortada',
     notSaved: 'Imagen de referencia no guardada en este navegador',
     bar: {
       move: 'Mover la imagen',
       moveBody: 'Arrastra para mover la imagen de referencia.',
+      crop: { name: 'Recorte', body: 'Oculta lo que no necesites de la imagen. Arrastra el tirador hacia fuera para volver a mostrarlo.' },
       more: 'Más opciones de la imagen',
       close: 'Cerrar',
       over: { name: 'Imagen sobre las cuentas', body: 'Pone la imagen sobre tus cuentas con su opacidad, para compararlas. Pulsa de nuevo para volver a ponerla debajo.' },

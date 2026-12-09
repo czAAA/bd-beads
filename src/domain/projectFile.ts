@@ -19,8 +19,8 @@ const LIBRARY_FILE_KIND = 'openbeads/library'
 const MOTIF_FILE_KIND = 'openbeads/motif'
 /** Version 3 is the first gzipped one (ADR 0009); 4 (0066) Frame's beads, 5 (0525) Palette, 6 (0528) removed defaults, 7
  * (534) Bead's copy, 8 (0538) codes, 9 (0592) Custom frame, 10 (0638) Folded, 11 (0636) settings maps, 12 (0664) layers, 13
- * (0691) Drop id, 14 (0790) pictures, 15 (1185) Frame's place, 16 (1225) Palette sections, 17 (1220) the Last edited Frame, 18 (1237) Frame's centre and quarter turn on the Table, 19 (1292) one Row progress count; older builds refuse. */
-const FILE_VERSION = 19
+ * (0691) Drop id, 14 (0790) pictures, 15 (1185) Frame's place, 16 (1225) Palette sections, 17 (1220) the Last edited Frame, 18 (1237) Frame's centre and quarter turn on the Table, 19 (1292) one Row progress count, 20 (1340) the reference image's crop; older builds refuse. */
+const FILE_VERSION = 20
 /** The first version that holds reference images' pictures (ADR 0089). */
 const PICTURED_VERSION = 14
 
@@ -56,6 +56,7 @@ const READERS: Record<number, (projects: unknown[]) => StoredProject[]> = {
   16: (projects) => (projects as EncodedProject[]).map(decodeProject),
   17: (projects) => (projects as EncodedProject[]).map(decodeProject),
   18: (projects) => (projects as EncodedProject[]).map(decodeProject),
+  19: (projects) => (projects as EncodedProject[]).map(decodeProject),
   [FILE_VERSION]: (projects) => (projects as EncodedProject[]).map(decodeProject),
 }
 

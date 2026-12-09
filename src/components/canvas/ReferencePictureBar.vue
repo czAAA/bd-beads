@@ -8,7 +8,7 @@ import { useRovingFocus } from '../../composables/ui/useRovingFocus'
 import { pictureBarPlace, type ScreenBox } from '../../composables/canvas/pictureBarPlacement'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { imageInputAccept } from '../../domain/imageConversion'
-import { FINE_TURN_STEP, KEY_RESIZE_STEP, movedBy, OPACITY_STEPS, scaledBy, turnedBy, type OpacityStep, type ReferencePlace, type WidthLimits } from '../../domain/referenceImage'
+import { FINE_TURN_STEP, KEY_RESIZE_STEP, movedBy, OPACITY_STEPS, placeChangedVisibly, scaledBy, turnedBy, type OpacityStep, type ReferenceCrop, type ReferencePlace, type WidthLimits } from '../../domain/referenceImage'
 import { useI18n } from '../../i18n/useI18n'
 import { arrowMove, screenToGrid, type ReferenceView } from '../../rendering/referenceImage'
 import AppButton from '../ui/AppButton.vue'
@@ -21,6 +21,11 @@ import IconButton from '../ui/IconButton.vue'
 // `toolbar` Tab stop; the grip's drag and arrows move the picture, its keys resize and turn it, no Undo step.
 const props = defineProps<{
   place: ReferencePlace
+  /** The picture's height over its width, and the part of it that shows (ticket 1340): its keys keep that part in place. */
+  aspect: number
+  crop?: ReferenceCrop
+  /** Crop mode is on: the Crop button is pressed. */
+  cropping: boolean
   /** The picture's box on screen, the bar's height and where it stands (pictureBarPlacement). */
   picture: ScreenBox
   barHeight: number
@@ -46,6 +51,8 @@ const emit = defineEmits<{
   /** A drag of the Move grip as it goes, drawn but not saved. */
   preview: [place: ReferencePlace]
   commit: [place: ReferencePlace, announcement: string]
+  /** The Crop button: crop mode on or off. */
+  crop: []
   /** Set Frame around the picture hovered or focused (its preview), and pressed. */
   'frame-preview': [on: boolean]
   frame: []
@@ -126,10 +133,11 @@ function onGripKey(event: KeyboardEvent) {
 function keyedChange(event: KeyboardEvent): [ReferencePlace, string] | undefined {
   const moved = arrowMove(props.view, props.bead, event)
   if (moved) return [movedBy(props.place, moved.x, moved.y), words.value.moved]
-  if (event.key === '+' || event.key === '=') return [scaledBy(props.place, KEY_RESIZE_STEP, props.limits), words.value.resized]
-  if (event.key === '-' || event.key === '_' || event.key === '−') return [scaledBy(props.place, 1 / KEY_RESIZE_STEP, props.limits), words.value.resized]
+  const kept = (change: (visible: ReferencePlace) => ReferencePlace) => placeChangedVisibly(props.place, props.aspect, props.crop, change)
+  if (event.key === '+' || event.key === '=') return [kept((visible) => scaledBy(visible, KEY_RESIZE_STEP, props.limits)), words.value.resized]
+  if (event.key === '-' || event.key === '_' || event.key === '−') return [kept((visible) => scaledBy(visible, 1 / KEY_RESIZE_STEP, props.limits)), words.value.resized]
   if (event.key !== '[' && event.key !== ']') return undefined
-  const turned = turnedBy(props.place, event.key === ']' ? FINE_TURN_STEP : -FINE_TURN_STEP)
+  const turned = kept((visible) => turnedBy(visible, event.key === ']' ? FINE_TURN_STEP : -FINE_TURN_STEP))
   return [turned, fillBlanks(words.value.turned, { angle: Math.round(turned.angle) })]
 }
 
@@ -174,6 +182,17 @@ function onFile(event: Event) {
       <span class="picture-bar__grip-line" aria-hidden="true" />
     </IconButton>
     <span class="picture-bar__divider" aria-hidden="true" />
+    <IconButton
+      variant="plain"
+      shape="round"
+      class="picture-bar__item"
+      icon="crop"
+      :label="words.bar.crop.name"
+      :tooltip="{ body: words.bar.crop.body }"
+      :pressed="cropping"
+      data-testid="picture-bar-crop"
+      @click="emit('crop')"
+    />
     <IconButton
       variant="plain"
       shape="round"

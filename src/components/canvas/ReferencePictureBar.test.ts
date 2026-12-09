@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { FakeResizeObserver } from '../../testUtils/fakeResizeObserver'
+import { en } from '../../i18n/en'
 import ReferencePictureBar from './ReferencePictureBar.vue'
 
 beforeEach(() => {
@@ -14,7 +15,7 @@ const place = { x: 50, y: 50, width: 40, angle: 0 }
 
 function mountBar(props: Record<string, unknown> = {}) {
   return mount(ReferencePictureBar, {
-    props: { place, picture: { left: 70, top: 100, width: 80, height: 40 }, barHeight: 40, view, bead: 20, limits: { min: 10, max: 400 }, opacity: 50, frameBody: 'A 4×2 Frame where the picture lies.', convertBody: 'Turns the picture into 4×2 beads.', converting: false, over: false, ...props },
+    props: { place, aspect: 0.5, cropping: false, picture: { left: 70, top: 100, width: 80, height: 40 }, barHeight: 40, view, bead: 20, limits: { min: 10, max: 400 }, opacity: 50, frameBody: 'A 4×2 Frame where the picture lies.', convertBody: 'Turns the picture into 4×2 beads.', converting: false, over: false, ...props },
     attachTo: document.body,
   })
 }
@@ -119,6 +120,30 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
     expect(convert.attributes('aria-disabled')).toBe('true')
     await convert.trigger('click')
     expect(wrapper.emitted('convert')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('has a Crop button after the Move grip and before Set Frame, pressed in crop mode (ticket 1340)', async () => {
+    const wrapper = mountBar()
+    const items = wrapper.findAll('.picture-bar__item').map((item) => item.attributes('data-testid'))
+    expect(items.slice(0, 3)).toEqual(['picture-bar-move', 'picture-bar-crop', 'picture-bar-frame'])
+    const crop = wrapper.get('[data-testid="picture-bar-crop"]')
+    expect(crop.attributes('aria-label')).toBe(en.referenceImage.bar.crop.name)
+    expect(crop.attributes('aria-pressed')).toBe('false')
+    await crop.trigger('click')
+    expect(wrapper.emitted('crop')).toHaveLength(1)
+    await wrapper.setProps({ cropping: true })
+    expect(wrapper.get('[data-testid="picture-bar-crop"]').attributes('aria-pressed')).toBe('true')
+    wrapper.unmount()
+  })
+
+  it('resizes a cropped picture by its keys about the part that shows (ticket 1340)', async () => {
+    const wrapper = mountBar({ crop: { left: 0.5, top: 0, width: 0.5, height: 1 } })
+    await wrapper.get('[data-testid="picture-bar-move"]').trigger('keydown', { key: '+' })
+    const [kept] = wrapper.emitted('commit')![0] as [typeof place]
+    // The kept part's centre, (60, 50), stays; the whole picture is a tenth wider.
+    expect(kept.width).toBeCloseTo(44)
+    expect(kept.x + 0.25 * kept.width).toBeCloseTo(60)
     wrapper.unmount()
   })
 })
