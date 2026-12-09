@@ -45,7 +45,7 @@ describe('useConvertImageFlow', () => {
 
   it('says nothing of a new Project when Add to Canvas puts the beads on the open one (ticket 0968)', async () => {
     const { showToast, flow } = setup(pixels(120, 80))
-    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', box: { row: 2, column: 3, rows: 20, columns: 30 }, source: 'exact' as const, colors: 1, hideAfter: true }
+    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', box: { row: 2, column: 3, rows: 20, columns: 30 }, source: 'exact' as const, colors: 1 }
     await flow.openFromReference(request, formValues)
     flow.onCreate()
     expect(showToast).not.toHaveBeenCalled()
@@ -54,7 +54,7 @@ describe('useConvertImageFlow', () => {
   it('opens from the reference image\'s All settings with its size, match and colors set, and adds the beads to the Canvas (ticket 0883)', async () => {
     const remembered: ConvertChoices = { beadId: 'toho/round/11-0', technique: 'loom', techniqueSettings: {} }
     const { appPage, addProject, addToCanvas, convertChoices, flow } = setup(pixels(120, 80), remembered)
-    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', box: { row: 2, column: 3, rows: 20, columns: 30 }, source: 'exact' as const, colors: 1, hideAfter: true }
+    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', box: { row: 2, column: 3, rows: 20, columns: 30 }, source: 'exact' as const, colors: 1 }
     await flow.openFromReference(request, formValues)
     const wizard = flow.session.value!
     expect(appPage.page.value).toBe('convert-image')
@@ -64,7 +64,7 @@ describe('useConvertImageFlow', () => {
     expect(wizard.technique.value).toBe('peyote')
     flow.onCreate()
     expect(addProject).not.toHaveBeenCalled()
-    expect(addToCanvas).toHaveBeenCalledWith(expect.objectContaining({ length: 20 }), request)
+    expect(addToCanvas).toHaveBeenCalledWith(expect.objectContaining({ length: 20 }), request, expect.any(Object))
     expect(appPage.page.value).toBe('editor')
     expect(convertChoices.value).toEqual(remembered)
   })

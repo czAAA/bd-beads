@@ -5,7 +5,7 @@ import { cellCenter, type Technique, type TechniqueSettings } from './weave'
 import { channelsOf } from './color'
 import { partLattice, type PreviewLattice } from './imageFraming'
 import { reducePictureColors } from './imageColors'
-import { convertFrame, matchFoundColors, sourceTargets } from './convertColors'
+import { convertFrame, matchFoundColors, builtInTargets } from './convertColors'
 import { BUILT_IN_COLORS } from './palette'
 import type { Grid } from './project'
 import type { PixelCrop } from './convertSize'
@@ -86,7 +86,7 @@ function sampleLattice(input: Parameters<typeof sampleLatticePacked>[0]): (strin
 function convertSampled(sampled: Int32Array, lattice: PreviewLattice, dimensions: GridDimensions, maxColors: number): { grid: Grid; imageColors: string[] } {
   const { raw, counts } = frameColors(sampled, lattice, dimensions)
   const reduced = reducePictureColors(counts, maxColors)
-  const found = matchFoundColors(reduced, sourceTargets('default', BUILT_IN_COLORS, []), new Map())
+  const found = matchFoundColors(reduced, builtInTargets(BUILT_IN_COLORS), new Map())
   return { grid: convertFrame(raw, reduced, found), imageColors: [...new Set(found.map((color) => color.result!.hex))] }
 }
 

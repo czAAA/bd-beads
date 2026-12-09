@@ -15,14 +15,14 @@ import {
   newProjectPalette,
   NO_LEAST_COLOR_BEADS,
   smallColorsJoined,
-  sourceTargets,
+  builtInTargets,
   type FoundColorChoice,
   type TargetColor,
 } from './convertColors'
 
 const reduced = (entries: Record<string, number>) => reducePictureColors(new Map(Object.entries(entries)), 14)
 const choices = (entries: Record<string, FoundColorChoice> = {}) => new Map(Object.entries(entries))
-const defaults = sourceTargets('default', BUILT_IN_COLORS, [])
+const defaults = builtInTargets(BUILT_IN_COLORS)
 /** A reduced picture of these colors, as the reduction hands it over. */
 const reducedPicture = (entries: Record<string, number>): ReducedColors => ({
   colors: Object.entries(entries).map(([hex, count]) => ({ hex, count })),
@@ -175,7 +175,7 @@ describe('beadColorRows (ticket 0863)', () => {
   })
 
   it('gives a row the choice its colors share, and none when they differ', () => {
-    const blue = defaults!.find((target) => target.colorId === 'blue')!
+    const blue = defaults.find((target) => target.colorId === 'blue')!
     const found = matchFoundColors(reduced({ '#0000ff': 2, '#00a000': 3 }), defaults, choices({ '#00a000': { kind: 'remap', target: blue } }))
     const [row] = beadColorRows(found)
     expect(row!.pictureHexes).toEqual(['#00a000', '#0000ff'])

@@ -1,8 +1,8 @@
 import { computed, ref, shallowRef, watch } from 'vue'
-import { beadLabel, colorCatalogOf, DEFAULT_BEAD, findBead, type Bead } from '../../domain/beads'
+import { DEFAULT_BEAD, findBead, type Bead } from '../../domain/beads'
 import type { Rect } from '../../domain/canvas'
 import { measuredColorSource, type ColorCatalog } from '../../domain/colorCatalog'
-import { beadColorTargets, sourceTargets, type ColorSource } from '../../domain/convertColors'
+import { builtInTargets, catalogSize, catalogTargets, type ColorSource } from '../../domain/convertColors'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import { LARGE_SCHEMA_BEADS } from '../../domain/convertSize'
@@ -10,7 +10,7 @@ import { DEFAULT_MAX_IMAGE_COLORS, MAX_IMAGE_COLORS, type PixelData } from '../.
 import { snappedFrame } from '../../domain/frame'
 import { beadOfLayer, canvasOf, heldWeave } from '../../domain/layerRecord'
 import { canvasWeave } from '../../domain/layerWeave'
-import { brandColors, defaultPalette } from '../../domain/palette'
+import { defaultPalette, type PaletteCodes } from '../../domain/palette'
 import type { Grid, Project } from '../../domain/project'
 import { estimatedSizeMm, formatSizeMm } from '../../domain/projectSize'
 import { beadsReplaced, conversionRequest, convertReduced, sampledCounts, gridChanges, sampledColorCount, sampledColors, withConvertedBeads, type ReferenceConversion } from '../../domain/referenceConvert'
@@ -32,14 +32,14 @@ const MIN_SIDE = 4
 export type ConvertOff = 'too-small' | 'too-big'
 
 /** What All settings hands Convert image (ConvertImage card, From the reference image): the picture, the size it
- * covers and where, the Canvas's Bead and Weave, Exact or the match chosen, the color count and Hide the picture after. */
+ * covers and where, the Canvas's Bead and Weave, Exact or the catalog chosen and the color count. The picture is always
+ * hidden after (ticket 1339). */
 export interface AllSettingsRequest {
   picture: Blob
   name: string
   box: Rect
   source: ColorSource
   colors: number
-  hideAfter: boolean
 }
 
 /** What the picture bar needs from the app shell: the open Project and its Edit and Undo, the picture as it lies now
@@ -71,12 +71,11 @@ export interface PictureBarFlowDeps {
 export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   /** The Convert to beads popover is open: the picture is drawn as the beads it will make. */
   const converting = ref(false)
-  /** The match the person chose, kept from one opening to the next; none is the Bead's palette (ticket 0969). */
-  const chosenSource = ref<ColorSource>()
+  /** The colors the beads are made from (ticket 1339): the picture's own at every opening, else a Color catalog. */
+  const source = ref<ColorSource>('exact')
   /** The Colors stepper's choice, kept from one opening to the next; none is 12, or every color where that is fewer. */
   const chosenColors = ref<number>()
-  const hideAfter = ref(true)
-  const catalog = shallowRef<ColorCatalog>()
+  const catalogs = shallowRef<ReadonlyMap<string, ColorCatalog>>(new Map())
   const pixels = shallowRef<{ blob: Blob; data: PixelData }>()
 
   const bead = computed<Bead>(() => {
@@ -131,20 +130,16 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   }
   const convertOff = computed(() => offFor(box.value))
 
-  const hasCatalog = computed(() => !!colorCatalogOf(bead.value.id))
-  /** The match: the Bead's palette by default, as Convert image opens; the Default Palette for a Bead with no Color
-   * catalog (ticket 0969). */
-  const source = computed<ColorSource>(() => {
-    const wanted = chosenSource.value ?? 'bead-colors'
-    return wanted === 'bead-colors' && !hasCatalog.value ? 'default' : wanted
-  })
+  /** The catalog the colors come from, once loaded. */
+  const catalog = computed(() => (source.value === 'exact' ? undefined : catalogs.value.get(source.value)))
+  const catalogCodes = computed(() => (catalog.value ? catalogTargets(catalog.value, bead.value.size) : []))
   const targets = computed(() => {
-    const builtIns = defaultPalette(bead.value.id)
-    const loaded = catalog.value
-    const beadTargets = loaded && loaded.id === colorCatalogOf(bead.value.id) ? beadColorTargets(loaded, bead.value.size, brandColors(bead.value.brand.id)) : []
-    // Until its catalog has loaded, the Bead's palette matches to the Default Palette, as Convert image does.
-    return source.value === 'bead-colors' && beadTargets.length === 0 ? sourceTargets('default', builtIns, []) : sourceTargets(source.value, builtIns, beadTargets)
+    if (source.value === 'exact') return undefined
+    // Until its catalog has loaded, or if it won't, the Bead's default colors stand in, as Convert image does.
+    return catalogCodes.value.length > 0 ? catalogCodes.value : builtInTargets(defaultPalette(bead.value.id))
   })
+  /** The catalog the targets are codes of: none while the Bead's default colors stand in, or under Exact. */
+  const codesOf = computed(() => (catalogCodes.value.length > 0 ? catalog.value?.id : undefined))
 
   const sampled = computed(() => {
     const read = pixels.value
@@ -163,7 +158,7 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   watch(
     [reducing, reduced],
     () => {
-      if (!reducing.value) finished.value = sampled.value && counted.value ? convertReduced(sampled.value, counted.value, reduced.value, targets.value) : undefined
+      if (!reducing.value) finished.value = sampled.value && counted.value ? convertReduced(sampled.value, counted.value, reduced.value, targets.value, codesOf.value) : undefined
     },
     { flush: 'sync', immediate: true },
   )
@@ -189,24 +184,23 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     if (deps.picture() === blob) pixels.value = { blob, data }
   }
 
-  async function readCatalog(): Promise<void> {
-    const id = colorCatalogOf(bead.value.id)
-    if (!id || catalog.value?.id === id) return
+  async function readCatalog(id: string): Promise<void> {
+    if (catalogs.value.has(id)) return
     try {
-      catalog.value = await deps.loadCatalog(id)
+      const loaded = await deps.loadCatalog(id)
+      catalogs.value = new Map(catalogs.value).set(id, loaded)
     } catch {
-      // The Bead's palette then matches to the Default Palette, as while it loads.
+      // The Bead's default colors then stand in, as while it loads.
     }
   }
 
-  /** Convert to beads pressed: the popover opens on the match and colors chosen last, at first the Bead's palette and 12
-   * colors (ticket 0969); off while the picture is too small or big. */
+  /** Convert to beads pressed: the popover opens on the picture's own colors and the colors count chosen last (ticket
+   * 1339); off while the picture is too small or big. */
   function open(): void {
     if (convertOff.value || converting.value) return
-    hideAfter.value = true
+    source.value = 'exact'
     converting.value = true
     void readPixels()
-    if (source.value === 'bead-colors') void readCatalog()
   }
 
   function close(): void {
@@ -214,8 +208,8 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   }
 
   function setSource(next: ColorSource): void {
-    chosenSource.value = next
-    if (next === 'bead-colors') void readCatalog()
+    source.value = next
+    if (next !== 'exact') void readCatalog(next)
   }
 
   function setColors(count: number): void {
@@ -227,31 +221,32 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   function convert(): void {
     const made = conversion.value
     if (!made || reducing.value || convertOff.value) return
-    const outcome = deps.edit('drawing', (project) => withConvertedBeads(project, made.changes))
+    const outcome = deps.edit('drawing', (project) => withConvertedBeads(project, made.changes, made.codes))
     converting.value = false
     if (outcome.kind !== 'applied') return
-    told(made.changes.length, made.colors.length, hideAfter.value)
+    told(made.changes.length, made.colors.length)
   }
 
   /** Convert image's Add to Canvas (ticket 0883): its beads laid where the picture lay when All settings was pressed, as
-   * Convert does, one Undo step, the same toast. */
-  function addGrid(grid: Grid, request: AllSettingsRequest): void {
+   * Convert does with the codes its colors carry, one Undo step, the same toast. */
+  function addGrid(grid: Grid, request: AllSettingsRequest, codes: PaletteCodes): void {
     const changes = gridChanges(grid, request.box)
-    const outcome = deps.edit('drawing', (project) => withConvertedBeads(project, changes))
-    if (outcome.kind === 'applied') told(changes.length, new Set(changes.map((change) => change.color)).size, request.hideAfter)
+    const outcome = deps.edit('drawing', (project) => withConvertedBeads(project, changes, codes))
+    if (outcome.kind === 'applied') told(changes.length, new Set(changes.map((change) => change.color)).size)
   }
 
-  /** What a conversion says once it is on the Canvas, from here or from Convert image's Add to Canvas. */
-  function told(beads: number, colorCount: number, hide: boolean): void {
+  /** What a conversion says once it is on the Canvas, from here or from Convert image's Add to Canvas: the picture is
+   * hidden (ticket 1339), and Undo shows it again. */
+  function told(beads: number, colorCount: number): void {
     const words = deps.messages().referenceImage.convert
-    if (hide) deps.setShown(false)
+    deps.setShown(false)
     const made = fillBlanks(pluralForm(deps.locale(), colorCount, words.made), { n: groupThousands(beads, deps.locale()), colors: colorCount })
     deps.announce(made)
-    deps.showToast('convert-to-beads', hide ? `${made} ${words.hidden}` : made, 'success', {
+    deps.showToast('convert-to-beads', `${made} ${words.hidden}`, 'success', {
       label: deps.messages().palette.undoButton,
       run: () => {
         deps.onUndo()
-        if (hide) deps.setShown(true)
+        deps.setShown(true)
       },
     })
   }
@@ -262,7 +257,7 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     const at = box.value
     const project = deps.currentProject()
     if (!blob || !at || !project?.referenceImage) return
-    const request = { picture: blob, name: project.referenceImage.picture.name, box: at, source: source.value, colors: colors.value, hideAfter: hideAfter.value }
+    const request = { picture: blob, name: project.referenceImage.picture.name, box: at, source: source.value, colors: colors.value }
     converting.value = false
     deps.openAllSettings(request)
   }
@@ -283,9 +278,10 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   /** The words a count of beads takes in the popover. */
   const convertLabel = computed(() => plural(deps.locale(), conversion.value?.changes.length ?? 0, deps.messages().referenceImage.convert.button))
   const replacedLabel = computed(() => (replaced.value > 0 ? plural(deps.locale(), replaced.value, deps.messages().referenceImage.convert.replaces) : undefined))
-  const beadName = computed(() => beadLabel(bead.value))
-  /** Where the Bead's loaded catalog's colors were read from: its note then says so (tickets 0886, 1068). */
-  const measuredFrom = computed(() => (catalog.value?.id === colorCatalogOf(bead.value.id) ? measuredColorSource(catalog.value) : undefined))
+  /** The size the chosen catalog's codes are taken in, once it has loaded (ticket 1339): the note says it. */
+  const sourceSize = computed(() => catalog.value && catalogSize(catalog.value, bead.value.size))
+  /** Where the chosen catalog's colors were read from: its note then says so (tickets 0886, 1068). */
+  const measuredFrom = computed(() => measuredColorSource(catalog.value))
 
   return {
     cover,
@@ -295,12 +291,10 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     convertOff,
     converting,
     source,
-    hasCatalog,
-    beadName,
+    sourceSize,
     measuredFrom,
     colors,
     colorsMax,
-    hideAfter,
     conversion,
     /** Whether the colors are being reduced (ticket 1163): the popover shows a loading state, Convert waits. */
     reducing,

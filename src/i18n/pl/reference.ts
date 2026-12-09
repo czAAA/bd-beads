@@ -70,7 +70,6 @@ export const reference: ReferenceTranslations = {
       colorsCount: '{count} z {max}',
       colorsLess: 'O jeden kolor mniej',
       colorsMore: 'O jeden kolor więcej',
-      hideAfter: 'Potem ukryj obraz',
       allSettings: 'Wszystkie ustawienia',
       button: { one: 'Zamień {count} koralik', few: 'Zamień {count} koraliki', many: 'Zamień {count} koralików', other: 'Zamień {count} koralika' },
       replaces: { one: 'Zastąpi {count} koralik, który już tam jest.', few: 'Zastąpi {count} koraliki, które już tam są.', many: 'Zastąpi {count} koralików, które już tam są.', other: 'Zastąpi {count} koralika, które już tam są.' },

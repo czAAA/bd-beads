@@ -3,7 +3,7 @@ import { nextTick, ref, shallowRef } from 'vue'
 import { findBead, type Bead } from '../../domain/beads'
 import { withColors } from '../../domain/canvas'
 import type { ColorCatalog } from '../../domain/colorCatalog'
-import { nearestTarget, sourceTargets } from '../../domain/convertColors'
+import { nearestTarget, builtInTargets } from '../../domain/convertColors'
 import { createProject } from '../../domain/createProject'
 import { NO_COLOR, type PixelData } from '../../domain/imageConversion'
 import { defaultPalette } from '../../domain/palette'
@@ -157,7 +157,7 @@ describe('usePickColor', () => {
       const { deps, pickColorAt } = pictureSetup({ catalogOf: null })
       pickColorAt(0, 0)
       await settled()
-      const match = nearestTarget('#ee0000', sourceTargets('default', defaultPalette(cube.id), []))
+      const match = nearestTarget('#ee0000', builtInTargets(defaultPalette(cube.id)))
       expect(deps.onSelectCustomColor).toHaveBeenCalledExactlyOnceWith(match.hex, { catalog: 'toho', code: match.code })
     })
 

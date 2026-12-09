@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { type Technique } from './weave'
 import { nearestColor, reducePictureColors } from './imageColors'
 import { NO_COLOR, frameColors, sampleLatticePacked, type PixelData } from './imageConversion'
-import { convertFrame, matchFoundColors, sourceTargets } from './convertColors'
+import { convertFrame, matchFoundColors, builtInTargets } from './convertColors'
 import { BUILT_IN_COLORS } from './palette'
 import { partLattice } from './imageFraming'
 import { approximatePreviewColors, exactPreviewColors, heldColorLookup, nearestColorLookup } from './framingPreview'
@@ -76,7 +76,7 @@ describe('exactPreviewColors', () => {
         const packed = sampleLatticePacked({ image, part, pixelsPerBead, technique, lattice })
         const { raw, counts } = frameColors(packed, lattice, dimensions)
         const reduced = reducePictureColors(counts, maxColors)
-        const found = matchFoundColors(reduced, sourceTargets('default', BUILT_IN_COLORS, []), new Map())
+        const found = matchFoundColors(reduced, builtInTargets(BUILT_IN_COLORS), new Map())
         const grid = convertFrame(raw, reduced, found)
         const held = heldColorLookup(found)
         const expected = Array.from({ length: lattice.rows }, (_row, row) =>

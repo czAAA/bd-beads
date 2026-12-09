@@ -6,6 +6,7 @@ import type { GridPosition, FrameRef } from './grid'
 import { MAX_IMAGE_COLORS, MIN_IMAGE_COLORS, NO_COLOR, packedToHex, pixelPackedAt, type PixelData } from './imageConversion'
 import { cellUnder, layerUnder } from './sheets'
 import { beadsOfLayer, withLayer } from './layerRecord'
+import { paletteColors, type PaletteCodes } from './palette'
 import { touch, type Grid, type Project } from './project'
 
 // Convert to beads (ReferenceImage card, ticket 0883): the reference image read at the centre of every Canvas position
@@ -53,6 +54,8 @@ export interface ReferenceConversion {
   changes: (BeadChange & { color: string })[]
   colors: string[]
   colorsFound: number
+  /** The code and Color catalog of each bead color that has one (ticket 1339), by hex: the Palette's section for it. */
+  codes: PaletteCodes
 }
 
 /** The distinct colors the sampled beads have, how many beads each, and the hex each bead's packed color is. */
@@ -82,8 +85,9 @@ export function conversionRequest(counts: ReadonlyMap<string, number>, maxColors
   return { counts, asked: clamp(maxColors, MIN_IMAGE_COLORS, MAX_IMAGE_COLORS), targets, choices: new Map(), leastBeads: LEAST_COLOR_BEADS }
 }
 
-/** The sampled colors, once reduced, matched to `targets` (none for Exact, convertColors' matchFoundColors) as the beads they become. */
-export function convertReduced(sampled: readonly SampledPosition[], counted: SampledCounts, reduced: ReducedColors, targets: readonly TargetColor[] | undefined): ReferenceConversion {
+/** The sampled colors, once reduced, matched to `targets` (none for Exact, convertColors' matchFoundColors) as the beads they
+ * become; the codes among them are of `catalog`, the Color catalog the targets were read from. */
+export function convertReduced(sampled: readonly SampledPosition[], counted: SampledCounts, reduced: ReducedColors, targets: readonly TargetColor[] | undefined, catalog?: string): ReferenceConversion {
   const found = matchFoundColors(reduced, targets, new Map())
   const result = new Map(found.map((color) => [color.pictureHex, color.result?.hex]))
   const changes: ReferenceConversion['changes'] = []
@@ -92,14 +96,15 @@ export function convertReduced(sampled: readonly SampledPosition[], counted: Sam
     if (made) changes.push({ row, column, color: made })
   }
   const colors = [...new Set(found.flatMap((color) => (color.result ? [color.result.hex] : [])))]
-  return { changes, colors, colorsFound: counted.counts.size }
+  const codes = Object.fromEntries(found.flatMap(({ result }) => (result?.code && catalog ? [[result.hex, { catalog, code: result.code }]] : [])))
+  return { changes, colors, colorsFound: counted.counts.size, codes }
 }
 
 /** The sampled colors reduced to `maxColors` and matched to `targets`, at once: the tests' way (the app reduces off the
  * main thread, ticket 1163). @internal */
-export function convertSampled(sampled: readonly SampledPosition[], maxColors: number, targets: readonly TargetColor[] | undefined): ReferenceConversion {
+export function convertSampled(sampled: readonly SampledPosition[], maxColors: number, targets: readonly TargetColor[] | undefined, catalog?: string): ReferenceConversion {
   const counted = sampledCounts(sampled)
-  return convertReduced(sampled, counted, reduceRequested(conversionRequest(counted.counts, maxColors, targets)), targets)
+  return convertReduced(sampled, counted, reduceRequested(conversionRequest(counted.counts, maxColors, targets)), targets, catalog)
 }
 
 /** The changes split by the layer they land on: each goes to the layer drawn on top at its bead's place on the Table, a
@@ -119,10 +124,15 @@ function byLayer(project: Project, changes: readonly BeadChange[]): { canvas: Be
   return split
 }
 
-/** The Project with the conversion's beads laid where the picture lies, replacing what was on those positions. */
-export function withConvertedBeads(project: Project, changes: readonly BeadChange[]): Project {
+/** The Project with the conversion's beads laid where the picture lies, replacing what was on those positions. Each color
+ * of `codes` that no swatch of the Palette holds yet joins with its code, so its section is the code's Color catalog
+ * (ADR 0103); the Edit then adds the swatch. */
+export function withConvertedBeads(project: Project, changes: readonly BeadChange[], codes: PaletteCodes = {}): Project {
   const { canvas, frames } = byLayer(project, changes)
-  let next = project
+  const held = new Set(paletteColors(project.palette, project.paletteCodes).map((color) => color.hex))
+  const used = new Set(changes.map((change) => change.color))
+  const joining = Object.entries(codes).filter(([hex]) => used.has(hex) && !held.has(hex))
+  let next = joining.length > 0 ? touch(project, { paletteCodes: { ...project.paletteCodes, ...Object.fromEntries(joining) } }) : project
   if (canvas.length > 0) next = withLayer(next, 'canvas', { beads: withColors(beadsOfLayer(next, 'canvas'), canvas) })
   for (const [ref, laid] of frames) next = withLayer(next, ref, { beads: withColors(beadsOfLayer(next, ref)!, laid) })
   return next === project ? project : touch(next, {})

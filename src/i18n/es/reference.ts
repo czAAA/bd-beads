@@ -70,7 +70,6 @@ export const reference: ReferenceTranslations = {
       colorsCount: '{count} de {max}',
       colorsLess: 'Un color menos',
       colorsMore: 'Un color más',
-      hideAfter: 'Ocultar la imagen después',
       allSettings: 'Todos los ajustes',
       button: { one: 'Convertir {count} cuenta', many: 'Convertir {count} de cuentas', other: 'Convertir {count} cuentas' },
       replaces: { one: 'Sustituye {count} cuenta que ya hay ahí.', many: 'Sustituye {count} de cuentas que ya hay ahí.', other: 'Sustituye {count} cuentas que ya hay ahí.' },

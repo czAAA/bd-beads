@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useConvertImageWizardState } from './useConvertImageWizard'
 import { useConvertSizeReadings } from './useConvertSizeReadings'
-import { beadLabel } from '../../domain/beads'
+import { catalogName } from '../../domain/palette'
 import { estimatedGrams, formatGrams } from '../../domain/beadQuantities'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
@@ -26,12 +26,10 @@ export function useConvertFootLines() {
   })
 
   /** Where fewer colors come out than asked and no Finish is the reason, the colors matched to that the picture has no
-   * more to give in (ticket 0928): the Bead or the Default Palette; none for Exact, whose colors are the picture's own. */
+   * more to give in (ticket 0928): the catalog; none for Exact, whose colors are the picture's own. */
   const givenIn = computed(() => {
     const source = wizard.source.value
-    if (source === 'bead-colors') return beadLabel(wizard.bead.value)
-    if (source === 'default') return words.value.defaultPalette
-    return undefined
+    return source === 'exact' ? undefined : catalogName(source)
   })
 
   /** The result: the size, the colors (a kept part's, with the whole it was kept from), the beads needed. */

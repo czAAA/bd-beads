@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
-import { beadCopy, DEFAULT_BEAD } from '../../domain/beads'
 import type { PixelData } from '../../domain/imageConversion'
+import type { ColorCatalog } from '../../domain/colorCatalog'
 import { beadsOfLayer } from '../../domain/layerRecord'
+import { paletteColors } from '../../domain/palette'
 import type { Project } from '../../domain/project'
 import { withReferenceImage, type ReferencePlace } from '../../domain/referenceImage'
 import { en } from '../../i18n/en'
@@ -67,12 +68,12 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     expect(deps.setFrameAround).toHaveBeenCalledWith({ row: 0, column: 0, rows: 4, columns: 6 })
   })
 
-  it('opens Convert to beads on the Bead\'s palette and 12 colors, as Convert image does (ticket 0969)', async () => {
+  it('opens Convert to beads on the picture\'s own colors and 12 colors (tickets 0969, 1339)', async () => {
     const { flow, deps } = setup()
     flow.open()
     await flushPromises()
-    expect(flow.source.value).toBe('bead-colors')
-    expect(deps.loadCatalog).toHaveBeenCalled()
+    expect(flow.source.value).toBe('exact')
+    expect(deps.loadCatalog).not.toHaveBeenCalled()
     expect(flow.colors.value).toBe(2)
   })
 
@@ -85,24 +86,32 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     expect(flow.colors.value).toBe(12)
   })
 
-  it('opens on the Default Palette for a Bead with no Color catalog', async () => {
-    const { flow } = setup(bareProject({ technique: 'loom', beadId: 'brand/gone/1', bead: { ...beadCopy(DEFAULT_BEAD), id: 'brand/gone/1' } }))
-    flow.open()
-    await flushPromises()
-    expect(flow.hasCatalog.value).toBe(false)
-    expect(flow.source.value).toBe('default')
-  })
-
-  it('keeps the match and color count chosen for the next opening; Exact is one choice away', async () => {
+  it('opens on the picture\'s own colors at every opening, and keeps the color count chosen (ticket 1339)', async () => {
     const { flow } = setup()
     flow.open()
     await flushPromises()
-    flow.setSource('exact')
+    flow.setSource('miyuki-delica')
     flow.setColors(1)
     flow.close()
     flow.open()
     expect(flow.source.value).toBe('exact')
     expect(flow.colors.value).toBe(1)
+  })
+
+  it('converts to the codes of any catalog, whatever the Bead, and adds its section to the Palette with the codes (ticket 1339)', async () => {
+    const code = (name: string, hex: string, family: string) => ({ code: name, family: [family], finish: 'opaque' as const, wording: 'Opaque', sizes: ['11/0'], hex })
+    const toho: ColorCatalog = { id: 'toho', codes: [code('45', '#ff1010', 'Red'), code('46', '#1010ff', 'Blue')] }
+    const { flow, harness, deps } = setup()
+    deps.loadCatalog.mockResolvedValue(toho)
+    flow.open()
+    flow.setSource('toho')
+    await flushPromises()
+    expect(deps.loadCatalog).toHaveBeenCalledWith('toho')
+    expect(flow.sourceSize.value).toBe('11/0')
+    flow.convert()
+    expect(beadsOfLayer(harness.project, 'canvas')[3]).toMatchObject({ 0: '#ff1010', 3: '#1010ff' })
+    expect(harness.project.paletteCodes).toMatchObject({ '#ff1010': { catalog: 'toho', code: '45' }, '#1010ff': { catalog: 'toho', code: '46' } })
+    expect(paletteColors(harness.project.palette, harness.project.paletteCodes).filter((color) => color.catalog === 'toho').map((color) => color.code)).toEqual(['45', '46'])
   })
 
   it('previews Exact\'s beads without changing the Project', async () => {
@@ -140,14 +149,12 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     expect(harness.history.canUndo.value).toBe(false)
   })
 
-  it('keeps the picture shown with Hide the picture after off, and reduces to the Colors count', async () => {
+  it('reduces to the Colors count', async () => {
     const { flow, harness } = setup()
     flow.open()
     await flushPromises()
-    flow.hideAfter.value = false
     flow.setColors(1)
     flow.convert()
-    expect(harness.project.referenceImage?.shown).toBe(true)
     expect(new Set(Object.values(beadsOfLayer(harness.project, 'canvas')[1]!)).size).toBe(1)
   })
 
@@ -219,7 +226,7 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     flow.open()
     await flushPromises()
     flow.allSettings()
-    expect(deps.openAllSettings).toHaveBeenCalledWith(expect.objectContaining({ box: { row: 0, column: 0, rows: 4, columns: 6 }, source: 'bead-colors', colors: 2, hideAfter: true }))
+    expect(deps.openAllSettings).toHaveBeenCalledWith(expect.objectContaining({ box: { row: 0, column: 0, rows: 4, columns: 6 }, source: 'exact', colors: 2 }))
     expect(flow.converting.value).toBe(false)
   })
 
@@ -227,20 +234,16 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     const { flow, harness, deps } = setup()
     const red = { color: '#ff0000' }
     const none = { color: null }
-    flow.addGrid([[red, none], [red, red]], { picture: new Blob(), name: 'rose.png', box: { row: 5, column: 7, rows: 2, columns: 2 }, source: 'exact', colors: 1, hideAfter: false })
+    flow.addGrid([[red, none], [red, red]], { picture: new Blob(), name: 'rose.png', box: { row: 5, column: 7, rows: 2, columns: 2 }, source: 'exact', colors: 1 }, {})
     expect(beadsOfLayer(harness.project, 'canvas')).toEqual({ 0: { 0: '#00ff00' }, 5: { 7: '#ff0000' }, 6: { 7: '#ff0000', 8: '#ff0000' } })
-    expect(deps.showToast).toHaveBeenCalledWith('convert-to-beads', '3 beads made from the picture, 1 color.', 'success', expect.anything())
+    expect(deps.showToast).toHaveBeenCalledWith('convert-to-beads', '3 beads made from the picture, 1 color. The picture is hidden: show it from the Canvas strip.', 'success', expect.anything())
     harness.history.onUndo()
     expect(beadsOfLayer(harness.project, 'canvas')).toEqual({ 0: { 0: '#00ff00' } })
   })
 
-  it('opens with Hide the picture after on each time, and folds away when the picture is hidden', async () => {
+  it('folds away when the picture is hidden', async () => {
     const { flow, harness } = setup()
     flow.open()
-    flow.hideAfter.value = false
-    flow.close()
-    flow.open()
-    expect(flow.hideAfter.value).toBe(true)
     harness.replaceProject(withReferenceImage(harness.project, { ...harness.project.referenceImage!, shown: false }))
     await flushPromises()
     expect(flow.converting.value).toBe(false)

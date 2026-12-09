@@ -178,5 +178,5 @@ _Avoid_: image toolbar, picture menu
 The picture bar's action that sets the Frame to the beads the Reference image covers: adds a Frame, one Undo step (a Frame already there stays: Remove it first to have one in its place).
 
 **Convert to beads** (ticket 0883):
-The picture bar's action that turns the Reference image into beads where it lies, at the size it covers on the Canvas, in Exact colors by default: one Undo step. Not Convert image, which is the full page; All settings opens that page from here.
+The picture bar's action that turns the Reference image into beads where it lies, at the size it covers on the Canvas: one Undo step. Its popover's **colors from** choice is Picture's own colors (always where it opens) or any Color catalog the app has, whatever the Canvas's Bead is: the catalog's codes are taken in the Bead's size when it lists codes in that size, else in its 11/0, and a catalog other than the Bead's adds its section to the Palette. The picture is always hidden after, and the toast says so. Not Convert image, which is the full page, with the same choice (it remembers the last, per device); All settings opens that page from here.
 _Avoid_: trace, auto-bead, import picture

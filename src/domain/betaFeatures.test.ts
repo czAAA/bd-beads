@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { betaSubject, customFrameName, isBeta } from './betaFeatures'
 
 describe('the Beta registry (ticket 1198)', () => {
-  it('lists the four features in beta', () => {
-    for (const feature of ['convertImage', 'convertToBeads', 'customFrameExports', 'customFrames'] as const) expect(isBeta(feature)).toBe(true)
+  it('lists the three features in beta', () => {
+    for (const feature of ['convertImage', 'customFrameExports', 'customFrames'] as const) expect(isBeta(feature)).toBe(true)
   })
 
   it('answers by the registry it is given: a feature taken out has no chip', () => {

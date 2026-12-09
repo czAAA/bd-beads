@@ -64,7 +64,6 @@ The picture bar on the reference image and its two actions (ReferenceImage card)
 | size · Where the size comes from · The picture's size on the Canvas. Drag a corner of the picture to change it. | размер · Откуда размер · Размер картинки на холсте. Потяните за угол картинки, чтобы его изменить. | розмір · Звідки розмір · Розмір зображення на полотні. Потягніть за кут зображення, щоб його змінити. | rozmiar · Skąd ten rozmiar · Rozmiar obrazu na płótnie. Przeciągnij róg obrazu, aby go zmienić. |
 | {count} of {max} (the colors' count) | {count} из {max} | {count} з {max} | {count} z {max} |
 | One color fewer · One color more (the Colors stepper's − and +, written with the build) | На один цвет меньше · На один цвет больше | На один колір менше · На один колір більше | O jeden kolor mniej · O jeden kolor więcej |
-| Hide the picture after | Потом скрыть картинку | Потім сховати зображення | Potem ukryj obraz |
 | All settings · Add to Canvas (Convert image's last button when opened from here) | Все настройки · Добавить на холст | Усі налаштування · Додати на полотно | Wszystkie ustawienia · Dodaj na płótno |
 | Convert {n} beads (one: Convert {n} bead) | Перевести {n} бисеринку / бисеринки / бисеринок | Перетворити {n} бісерину / бісерини / бісерин | Zamień {n} koralik / koraliki / koralików |
 | Replaces {n} beads already there. | Заменит {n} бисеринку / бисеринки / бисеринок, которые уже там. | Замінить {n} бісерину / бісерини / бісерин, що вже там. | Zastąpi {n} koralik / koraliki / koralików, które już tam są. |
@@ -87,7 +86,6 @@ The picture bar on the reference image and its two actions (ReferenceImage card)
 | size · Where the size comes from · The picture's size on the Canvas. Drag a corner of the picture to change it. | памер · Адкуль памер · Памер выявы на палатне. Пацягніце за кут выявы, каб яго змяніць. | tamaño · De dónde sale el tamaño · El tamaño de la imagen en el lienzo. Arrastra una esquina de la imagen para cambiarlo. | 尺寸 · 尺寸从哪里来 · 图片在画布上的大小。拖动图片的一角来更改。 |
 | {count} of {max} | {count} з {max} | {count} de {max} | {count} / {max} |
 | One color fewer · One color more | На адзін колер менш · На адзін колер больш | Un color menos · Un color más | 少一种颜色 · 多一种颜色 |
-| Hide the picture after | Потым схаваць выяву | Ocultar la imagen después | 之后隐藏图片 |
 | All settings · Add to Canvas | Усе налады · Дадаць на палатно | Todos los ajustes · Añadir al lienzo | 全部设置 · 添加到画布 |
 | Convert {n} beads | Перавесці {n} бісерыну / бісерыны / бісерын | Convertir {n} cuenta / cuentas | 转换 {n} 颗珠子 |
 | Replaces {n} beads already there. | Заменіць {n} бісерыну / бісерыны / бісерын, што ўжо там. | Sustituye {n} cuenta / cuentas que ya hay ahí. | 将替换那里已有的 {n} 颗珠子。 |

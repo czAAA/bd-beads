@@ -1,7 +1,7 @@
 import { watch, type Ref } from 'vue'
 import { colorCatalogOf, type Bead } from '../../domain/beads'
 import type { ColorCatalog } from '../../domain/colorCatalog'
-import { beadColorTargets, nearestTarget, sourceTargets, type TargetColor } from '../../domain/convertColors'
+import { beadColorTargets, builtInTargets, nearestTarget, type TargetColor } from '../../domain/convertColors'
 import type { PixelData } from '../../domain/imageConversion'
 import { beadColorAt } from '../../domain/layerBeads'
 import { beadIdOfLayer, wovenLayerOf } from '../../domain/layerRecord'
@@ -120,7 +120,7 @@ export function usePickColor(deps: PickColorDeps) {
     const catalog = deps.beadColors?.catalog.value
     const bead = deps.beadColors?.bead.value
     const codes = catalog && bead ? beadColorTargets(catalog, bead.size, brandColors(bead.brand.id)) : []
-    return codes.length > 0 ? codes : sourceTargets('default', defaultPalette(bead?.id ?? beadIdOfLayer(project, wovenLayerOf(project))), [])!
+    return codes.length > 0 ? codes : builtInTargets(defaultPalette(bead?.id ?? beadIdOfLayer(project, wovenLayerOf(project))))
   }
 
   // The picture and the catalog are fetched once the pick is armed over a shown picture, so the press has them at hand.

@@ -3,23 +3,23 @@ import { computed, onMounted, ref, useId } from 'vue'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { convertPopoverPlace, type ScreenBox } from '../../composables/canvas/pictureBarPlacement'
+import { colorCatalogIds } from '../../domain/beads'
 import type { MeasuredColorSource } from '../../domain/colorCatalog'
 import type { ColorSource } from '../../domain/convertColors'
 import { fillBlanks } from '../../domain/fillBlanks'
+import { catalogName } from '../../domain/palette'
 import { beadPaletteNote } from '../../i18n/measuredColorWords'
 import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
-import AppSwitch from '../ui/AppSwitch.vue'
 import IconButton from '../ui/IconButton.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import LoadingState from '../ui/LoadingState.vue'
 import AppStepper from '../ui/form/AppStepper.vue'
-import SegmentedControl from '../ui/form/SegmentedControl.vue'
-import BetaChip from '../ui/BetaChip.vue'
+import ChipRadioGroup from '../ui/form/ChipRadioGroup.vue'
 
 // The Convert to beads popover (ReferenceImage card, ticket 0883): a non-modal dialog beside the reference image, its
-// top level with the picture bar's, so the picture's place stays in view. Size, match to (Exact first), Colors, Hide the
-// picture after, All settings and Convert {n} beads; Escape or × closes it and gives focus back to the bar's button.
+// top level with the picture bar's, so the picture's place stays in view. Size, colors from (Picture's own, then a chip per
+// Color catalog), Colors, All settings and Convert {n} beads; Escape or × closes it and gives focus back to the bar's button.
 const props = defineProps<{
   picture: ScreenBox
   barTop: number
@@ -27,15 +27,14 @@ const props = defineProps<{
   /** "26×18" and its measure through the Canvas's Bead. */
   size: { grid: string; measure: string }
   source: ColorSource
-  /** The Bead's name, for its palette's choice, with a Color catalog. */
-  beadName?: string
-  /** Where the Bead's catalog's colors were read from (tickets 0886, 1068): the palette's note says so. */
+  /** The size the chosen catalog's codes are taken in, once it has loaded (ticket 1339): the note names it. */
+  sourceSize?: string
+  /** Where the chosen catalog's colors were read from (tickets 0886, 1068): its note says so. */
   measuredFrom?: MeasuredColorSource
   colors: number
   colorsMax: number
   /** The bead colors the conversion uses, most beads first. */
   swatches: readonly string[]
-  hideAfter: boolean
   convertLabel: string
   replacedLabel?: string
   ready: boolean
@@ -47,7 +46,6 @@ const emit = defineEmits<{
   close: []
   source: [source: ColorSource]
   colors: [count: number]
-  'hide-after': [on: boolean]
   'all-settings': []
   convert: []
 }>()
@@ -61,19 +59,23 @@ const sourceId = useId()
 const { width, height } = useElementSize(rootEl, { box: 'border-box' })
 const at = computed(() => convertPopoverPlace(props.picture, props.barTop, { width: width.value, height: height.value }, props.viewport))
 
-const sourceOptions = computed(() => [
-  { value: 'exact' as const, label: wizard.value.exactShort },
-  ...(props.beadName ? [{ value: 'bead-colors' as const, label: fillBlanks(wizard.value.beadPalette, { bead: props.beadName }) }] : []),
-  { value: 'default' as const, label: wizard.value.defaultPalette },
-])
-/** Convert image's own Note for the choice in hand. */
+/** Picture's own, then one chip per Color catalog the app has, named as the Palette names its section (ticket 1339). */
+const sourceOptions = computed(() =>
+  [{ value: 'exact', label: wizard.value.exactShort }, ...colorCatalogIds().map((id) => ({ value: id, label: catalogName(id) }))].map((option) => ({
+    ...option,
+    action: { name: () => option.label, chords: [] },
+    testid: 'convert-to-beads-source-option',
+  })),
+)
+const sourceModel = computed({ get: () => props.source, set: (next: ColorSource) => emit('source', next) })
+/** What the choice does: Convert image's own notes; a catalog's names it, the size used and where its colors were read. */
 const sourceNote = computed(() => {
-  if (props.source === 'bead-colors') return fillBlanks(beadPaletteNote(t.value, props.measuredFrom), { bead: props.beadName ?? '' })
-  return props.source === 'default' ? wizard.value.defaultPaletteNote : wizard.value.exactNote
+  if (props.source === 'exact') return wizard.value.exactNote
+  if (!props.sourceSize) return undefined
+  return fillBlanks(beadPaletteNote(t.value, props.measuredFrom), { catalog: catalogName(props.source), size: props.sourceSize })
 })
 const countText = computed(() => fillBlanks(words.value.colorsCount, { count: props.colors, max: props.colorsMax }))
 const colorsModel = computed({ get: () => props.colors, set: (count: number) => emit('colors', count) })
-const hideModel = computed({ get: () => props.hideAfter, set: (on: boolean) => emit('hide-after', on) })
 
 /** Escape, × and a press outside close it; the canvas gives focus back to the bar's Convert to beads button. */
 const close = () => emit('close')
@@ -99,7 +101,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('button, [tabindex="0"]
     data-testid="convert-to-beads"
   >
     <div class="convert-popover__head">
-      <h2 :id="titleId" class="convert-popover__title">{{ words.name }}<BetaChip feature="convertToBeads" :name="words.name" /></h2>
+      <h2 :id="titleId" class="convert-popover__title">{{ words.name }}</h2>
       <IconButton variant="plain" icon="close" :label="t.referenceImage.bar.close" data-testid="convert-to-beads-close" @click="close" />
     </div>
 
@@ -112,8 +114,8 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('button, [tabindex="0"]
 
     <div class="convert-popover__part">
       <span :id="sourceId" class="convert-popover__label">{{ wizard.matchTo }}</span>
-      <SegmentedControl :model-value="source" :options="sourceOptions" :labelledby="sourceId" class="convert-popover__source" data-testid="convert-to-beads-source" @update:model-value="emit('source', $event)" />
-      <p class="convert-popover__note">{{ sourceNote }}</p>
+      <ChipRadioGroup v-model="sourceModel" :options="sourceOptions" :labelledby="sourceId" data-testid="convert-to-beads-source" />
+      <p v-if="sourceNote" class="convert-popover__note" data-testid="convert-to-beads-source-note">{{ sourceNote }}</p>
     </div>
 
     <div class="convert-popover__part">
@@ -134,11 +136,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('button, [tabindex="0"]
       <ul class="convert-popover__swatches" data-testid="convert-to-beads-swatches">
         <li v-for="hex in swatches" :key="hex" class="convert-popover__swatch" :style="{ background: hex }" />
       </ul>
-    </div>
-
-    <div class="convert-popover__switch">
-      <span>{{ words.hideAfter }}</span>
-      <AppSwitch v-model="hideModel" :label="words.hideAfter" data-testid="convert-to-beads-hide" />
     </div>
 
     <LoadingState v-if="reducing" compact :text="t.convertImage.findingColors" />
@@ -212,16 +209,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('button, [tabindex="0"]
   gap: var(--space-6);
 }
 
-.convert-popover__source {
-  width: 100%;
-}
-
-/* The options share the row by their text, as the card asks; a long Bead's palette takes a row of its own. */
-.convert-popover__source :deep(.segmented__option) {
-  flex: 1 1 auto;
-  white-space: nowrap;
-}
-
 .convert-popover__note,
 .convert-popover__replaces {
   margin: 0;
@@ -263,16 +250,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('button, [tabindex="0"]
   height: var(--convert-swatch);
   border-radius: var(--radius-sm);
   box-shadow: inset 0 0 0 1px var(--swatch-edge);
-}
-
-.convert-popover__switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-  padding-top: var(--space-14);
-  font: var(--type-control);
-  border-top: 1px solid var(--panel-rule);
 }
 
 .convert-popover__actions {

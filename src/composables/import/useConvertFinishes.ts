@@ -13,10 +13,10 @@ export interface ConvertFinishesDeps {
 }
 
 /** The match kept to chosen Finishes (ticket 0901, ConvertImage card DS-2), through the Palette popover's own filter
- * (`filterBeadColors`). It applies to a catalog source only; under Default Palette or Exact the Finishes are kept, off. */
+ * (`filterBeadColors`). It applies to a catalog source only; under Exact the Finishes are kept, off. */
 export function useConvertFinishes({ start = [], source, sourceTargets }: ConvertFinishesDeps) {
   const finishes = ref<Finish[]>(FINISHES.filter((finish) => start.includes(finish)))
-  const applies = computed(() => source.value === 'bead-colors')
+  const applies = computed(() => source.value !== 'exact')
   const kept = computed(() => (applies.value ? filterBeadColors(sourceTargets.value, { families: [], finishes: finishes.value }) : [...sourceTargets.value]))
   // A filter that leaves no code matches to the whole source rather than to nothing.
   const targets = computed(() => (kept.value.length > 0 ? kept.value : [...sourceTargets.value]))
@@ -30,7 +30,7 @@ export function useConvertFinishes({ start = [], source, sourceTargets }: Conver
     measuredLeft: computed(() => kept.value.filter((target) => !target.approximate).length),
     /** Whether any Finish is on and narrows the match. */
     on: computed(() => applies.value && finishes.value.length > 0),
-    /** The Finishes that narrow the match now: none under Default Palette or Exact. */
+    /** The Finishes that narrow the match now: none under Exact. */
     applied: computed<readonly Finish[]>(() => (applies.value ? finishes.value : [])),
     /** Turns a Finish on or off, kept in the shared order. */
     toggle(finish: Finish) {

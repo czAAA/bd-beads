@@ -1,4 +1,4 @@
-import { BEAD_CATALOG } from './beads'
+import { brandOfColorCatalog } from './beads'
 import { normalizeHex } from './color'
 
 /** The Finishes every Brand's wording is mapped onto (ADR 0072, ticket 536), in the order they are listed. */
@@ -102,6 +102,6 @@ const MEASURED_FROM: Readonly<Record<string, MeasuredColorSource>> = { miyuki: '
  * catalog with no measured color, or none loaded, which keeps the words for generated swatches. */
 export function measuredColorSource(catalog: ColorCatalog | undefined): MeasuredColorSource | undefined {
   if (!catalog || !hasMeasuredColors(catalog)) return undefined
-  const brand = BEAD_CATALOG.find((bead) => bead.formFactor.colorCatalog === catalog.id)?.brand.id
+  const brand = brandOfColorCatalog(catalog.id)
   return brand ? MEASURED_FROM[brand] : undefined
 }

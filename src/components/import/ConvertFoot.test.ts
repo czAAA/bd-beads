@@ -103,16 +103,16 @@ describe('ConvertFoot with a picture', () => {
     await withPicture(wizard)
     wizard.setMaxColors(3)
     await flushPromises()
-    expect(text(wrapper, 'convert-result-colors')).toBe("2 colors (all this picture gives in Miyuki Delica 11/0)")
+    expect(text(wrapper, 'convert-result-colors')).toBe("2 colors (all this picture gives in Miyuki Delica)")
   })
 
-  it('names the Default Palette where it is matched to, and gives no reason under Exact (ticket 0928)', async () => {
+  it('names the catalog where it is matched to, and gives no reason under Exact (tickets 0928, 1339)', async () => {
     const { wizard, wrapper } = open({ picture: twoRedsAndWhite })
     await withPicture(wizard)
-    wizard.setSource('default')
+    wizard.setSource('toho')
     wizard.setMaxColors(3)
     await flushPromises()
-    expect(text(wrapper, 'convert-result-colors')).toBe('2 colors (all this picture gives in Default Palette)')
+    expect(text(wrapper, 'convert-result-colors')).toBe('2 colors (all this picture gives in TOHO)')
     wizard.setSource('exact')
     await flushPromises()
     expect(text(wrapper, 'convert-result-colors')).toMatch(/^\d colors?$/)

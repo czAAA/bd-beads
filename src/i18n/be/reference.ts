@@ -70,7 +70,6 @@ export const reference: ReferenceTranslations = {
       colorsCount: '{count} з {max}',
       colorsLess: 'На адзін колер менш',
       colorsMore: 'На адзін колер больш',
-      hideAfter: 'Потым схаваць выяву',
       allSettings: 'Усе налады',
       button: { one: 'Перавесці {count} бісерыну', few: 'Перавесці {count} бісерыны', many: 'Перавесці {count} бісерын', other: 'Перавесці {count} бісерыны' },
       replaces: { one: 'Заменіць {count} бісерыну, што ўжо там.', few: 'Заменіць {count} бісерыны, што ўжо там.', many: 'Заменіць {count} бісерын, што ўжо там.', other: 'Заменіць {count} бісерыны, што ўжо там.' },

@@ -1,4 +1,4 @@
-import { findBead } from './beads'
+import { colorCatalogIds, findBead } from './beads'
 import { FINISHES, type Finish } from './colorCatalog'
 import type { ColorSource } from './convertColors'
 import { NEW_PROJECT_DEFAULTS, type CreateProjectInput } from './createProject'
@@ -11,7 +11,7 @@ export interface ConvertChoices {
   beadId: string
   technique: Technique
   techniqueSettings: TechniqueSettings
-  /** None until a conversion has been made: the converter's own first choice (Bead colors) applies. */
+  /** None until a conversion has been made: the converter's own first choice (the Bead's catalog) applies. */
   source?: ColorSource
   /** The Finishes the match was kept to (ticket 0901), in the shared order; none is every Finish. */
   finishes?: Finish[]
@@ -22,8 +22,6 @@ const FIRST_SETUP = { beadId: 'miyuki/delica/11-0', technique: 'peyote' } as con
 
 /** Where a device that has converted nothing starts: Miyuki Delica 11/0 in peyote, its Drop at its default. */
 export const FIRST_CONVERT_CHOICES: ConvertChoices = { ...FIRST_SETUP, techniqueSettings: weaveSettings(FIRST_SETUP) }
-
-const COLOR_SOURCES: readonly ColorSource[] = ['bead-colors', 'default', 'exact']
 
 /** The choices a saved string stands for, or undefined when it is not choices at all. Each part that no longer reads (a
  * Bead that left the catalog, a Technique or source this build lacks) is the first-time choice for that part. */
@@ -38,8 +36,9 @@ export function parseConvertChoices(raw: string): ConvertChoices | undefined {
   const fields = saved as Record<string, unknown>
   const bead = typeof fields.beadId === 'string' ? findBead(fields.beadId) : undefined
   const technique = TECHNIQUES.find((known) => known === fields.technique)
-  // A choice of My beads, retired by ticket 1090, is the Bead's palette it was a part of.
-  const source = fields.source === 'my-beads' ? 'bead-colors' : COLOR_SOURCES.find((known) => known === fields.source)
+  // A catalog or Exact. The Bead's palette and the Default Palette of before ticket 1339 (and My beads of 1090) are the
+  // first-time choice, the Bead's own catalog.
+  const source = [...colorCatalogIds(), 'exact'].find((known) => known === fields.source)
   const savedFinishes = Array.isArray(fields.finishes) ? (fields.finishes as unknown[]) : []
   const finishes = FINISHES.filter((finish) => savedFinishes.includes(finish))
   return {
