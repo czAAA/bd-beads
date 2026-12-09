@@ -100,6 +100,7 @@ const {
   onRemoveMotif,
   onSaveMotifFile,
   onSaveFrameMotif,
+  onAddFrameToShelf,
   onSaveShelfFile,
   onRenameMotif,
   onMoveMotif,
@@ -1053,6 +1054,7 @@ const drawingStyle = computed(() => {
             @rotate="onRotateFrame(id)"
             @toggle-edit="onEditFrame(id)"
             @export="onOpenExport($event, id)"
+            @add-to-shelf="onAddFrameToShelf(id)"
             @remove="onRemoveFrame(id)"
             @move-press="surfaceRef?.pressMoveHandle($event, id)"
             @key="onFrameKey($event, id)"

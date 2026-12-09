@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { en } from '../../i18n/en'
 import { createProject } from '../../domain/createProject'
 import { colorAt } from '../../domain/canvas'
-import { beadsOfLayer } from '../../domain/layerRecord'
+import { beadsOfLayer, firstFrameId, withLayer } from '../../domain/layerRecord'
 import { paintAt } from '../../testUtils/layers'
 import { editHarness } from '../../testUtils/editHarness'
 import { memoryShelfStore } from '../../services/shelfStore'
 import { useSelectionGesture } from '../tools/useSelectionGesture'
 import type { Selection } from '../../domain/selection'
 import { MAX_MOTIF_BEADS, type Motif } from '../../domain/shelf'
+import type { Project } from '../../domain/project'
 import { useShelfFlow } from './useShelfFlow'
 
 const RED = '#e63746'
@@ -16,6 +17,10 @@ const SELECTION: Selection = { top: 20, left: 20, rows: 2, columns: 2 }
 
 function setup(technique: 'loom' | 'peyote' = 'loom') {
   const source = paintAt(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm' }), [{ row: 20, column: 20 }], RED)
+  return setupWith(source, technique)
+}
+
+function setupWith(source: Project, technique: 'loom' | 'peyote' = 'loom') {
   const harness = editHarness(source)
   const gesture = useSelectionGesture(harness.currentProject, harness.edit, () => {})
   const showToast = vi.fn()
@@ -44,6 +49,36 @@ function setup(technique: 'loom' | 'peyote' = 'loom') {
 }
 
 describe('useShelfFlow (spec 1284)', () => {
+  it('shelves a whole Frame from its margin under the Frame’s own name, a taken one getting " 2" (ticket 1342)', async () => {
+    const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 2, unit: 'beads' } })
+    const ref = firstFrameId(base)
+    const painted = withLayer(base, ref, { name: 'Sun band', beads: { 0: { 0: RED }, 1: { 2: RED } } })
+    const { flow, showToast } = setupWith(painted)
+    await flow.addFrame(ref)
+    await flow.addFrame(ref)
+    expect(flow.shelf.value.map((motif) => motif.name)).toEqual(['Sun band', 'Sun band 2'])
+    expect(showToast).toHaveBeenCalledWith('motif-added', 'Sun band is on the Shelf.', 'success')
+  })
+
+  it('names a Frame with no name "Motif 1" and says when a section is full', async () => {
+    const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 2, unit: 'beads' } })
+    const ref = firstFrameId(base)
+    const { flow, showToast } = setupWith(withLayer(base, ref, { name: '', beads: { 0: { 0: RED } } }))
+    await flow.addFrame(ref)
+    expect(flow.shelf.value.map((motif) => motif.name)).toEqual(['Motif 1'])
+    for (let n = 0; n < 12; n++) await flow.addFrame(ref)
+    expect(flow.shelf.value).toHaveLength(10)
+    expect(showToast).toHaveBeenCalledWith('motif-shelf-full', expect.stringContaining('full'), 'warning')
+  })
+
+  it('shelves nothing for a Frame with no bead, and says so', async () => {
+    const empty = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 2, unit: 'beads' } })
+    const { flow, showToast } = setupWith(empty)
+    await flow.addFrame(firstFrameId(empty))
+    expect(flow.shelf.value).toEqual([])
+    expect(showToast).toHaveBeenCalledWith('motif-no-beads', en.projects.addFrameToShelfNoBeads, 'warning')
+  })
+
   it('shelves the drawn beads at once as "Motif 1", leaving the Project alone', async () => {
     const { flow, harness, gesture, showToast } = setup()
     await flow.add()

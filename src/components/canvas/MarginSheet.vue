@@ -67,6 +67,7 @@ const emit = defineEmits<{
   /** Export, hung from the button it was asked from: the sheet's Export or, folded, its Frame tools menu. */
   export: [opener: ExportOpener]
   remove: []
+  'add-to-shelf': []
   'move-press': [event: PointerEvent]
   key: [event: KeyboardEvent]
   'move-row': [delta: number]
@@ -104,6 +105,7 @@ const frameTools = useFrameTools(() => props.project, () => own.value, {
     edit: () => emit('toggle-edit'),
     export: () => emit('export', 'margin-frame-tools'),
     color: () => (colorOpen.value = true),
+    shelf: () => emit('add-to-shelf'),
     remove: () => emit('remove'),
   },
 })
@@ -409,6 +411,17 @@ const popoverHandlers = {
           :data-frame="own"
           data-testid="margin-export"
           @click="emit('export', 'margin-export')"
+        />
+        <IconButton
+          v-if="onBand('shelf')"
+          variant="plain"
+          class="margin-sheet__tool"
+          :icon-size="iconSize"
+          :action="actions.shelf"
+          :deps="deps"
+          :data-frame="own"
+          data-testid="margin-add-to-shelf"
+          @click="emit('add-to-shelf')"
         />
         <IconButton
           v-if="onBand('color')"

@@ -4,13 +4,13 @@ import { MARGIN_PX } from './marginSizes'
 // card, Zoom forms, ticket 1195): one rule by the band's width, at every zoom and for every pointer.
 
 /** A Frame tool of the band, by its id. */
-export type BandToolId = 'mirror' | 'rotate' | 'edit' | 'export' | 'color' | 'remove'
+export type BandToolId = 'mirror' | 'rotate' | 'edit' | 'export' | 'shelf' | 'color' | 'remove'
 
 /** The band's tools in the order they stand on it, left to right. */
-export const BAND_ORDER: readonly BandToolId[] = ['mirror', 'rotate', 'edit', 'export', 'color', 'remove']
+export const BAND_ORDER: readonly BandToolId[] = ['mirror', 'rotate', 'edit', 'export', 'shelf', 'color', 'remove']
 
 /** The order the tools leave the band for the menu where the width runs out: the least used first, Edit Frame last. */
-const OVERFLOW_ORDER: readonly BandToolId[] = ['remove', 'export', 'color', 'mirror', 'rotate', 'edit']
+const OVERFLOW_ORDER: readonly BandToolId[] = ['remove', 'shelf', 'export', 'color', 'mirror', 'rotate', 'edit']
 
 /** What a fit puts where: the tools on the band in their order, and the tools in the menu; `named` where the row holds
  * the Frame's name after Expand. */
