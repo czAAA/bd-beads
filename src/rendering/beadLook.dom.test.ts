@@ -83,15 +83,21 @@ describe('the own-color rim', () => {
     expect(named('roundRect')[0]!.args[4]).toBeCloseTo(4.2)
   })
 
-  it('keeps a round bead the pill it was, a gap in from its cell, in high contrast and exports', () => {
-    // The PDF Cover page draws the own-color look on the print board, with no touching rounds.
-    const cover = { ...PRINT_THEME, ownColorRim: true }
-    for (const theme of [PRINT_THEME, PROJECT_THEMES.contrast, cover]) {
+  it('keeps a round bead the pill it was, a gap in from its cell, in high contrast and the flat print look', () => {
+    for (const theme of [PRINT_THEME, PROJECT_THEMES.contrast]) {
       const { context, named } = recordingContext()
       drawFlatBead(context, bead({ width: 20, height: 28, cornerRadius: 10, color: '#e63746', theme }))
       expect(named('roundRect')[0]!.args).toEqual([40.5, 20.5, 19, 27, 9.5])
       expect(named('fillRect')).toHaveLength(0)
     }
+  })
+
+  it('fills a round bead\'s cell on the PNG and PDF cover, its own-color look on the print board, as on screen (ticket 1344)', () => {
+    const cover = { ...PRINT_THEME, ownColorRim: true }
+    const { context, named } = recordingContext()
+    drawFlatBead(context, bead({ width: 20, height: 28, cornerRadius: 10, color: '#e63746', theme: cover }))
+    expect(named('roundRect')[0]!.args.slice(0, 4)).toEqual([40, 20, 20, 28])
+    expect(named('roundRect')[0]!.args[4]).toBeCloseTo(6)
   })
 
   it('keeps the rim round a bead whose corner is not a half circle: a Delica\'s and a cube\'s', () => {

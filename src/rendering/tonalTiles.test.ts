@@ -40,9 +40,9 @@ describe('markLookOf', () => {
     expect(markLookOf(look, false)).toMatchObject({ color: look.positionMark, tiles: false })
   })
 
-  it("carries whether the theme's round beads touch, so an empty tile takes their shape (ticket 1252)", () => {
-    expect(markLookOf(PROJECT_THEMES.dark)).toMatchObject({ ownColorRim: true, touchingRounds: true })
-    expect(markLookOf(PRINT_THEME).touchingRounds).toBe(false)
+  it("carries whether the theme's round beads touch, its own-color look, so an empty tile takes their shape (tickets 1252, 1344)", () => {
+    expect(markLookOf(PROJECT_THEMES.dark)).toMatchObject({ ownColorRim: true })
+    expect(markLookOf(PRINT_THEME).ownColorRim).toBe(false)
   })
 
   it("rounds a round bead's empty tile as the touching bead on screen, and as a pill in high contrast (ticket 1252)", () => {
