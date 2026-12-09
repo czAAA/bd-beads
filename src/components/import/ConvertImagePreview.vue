@@ -3,7 +3,6 @@ import { firstFrameId } from '../../domain/layerRecord'
 import { computed, nextTick, onBeforeUnmount, ref, watch, watchPostEffect } from 'vue'
 import { NARROW_CONVERTER, useConvertCompare, type CompareView } from '../../composables/import/useConvertCompare'
 import { useConvertImageWizardState, type ConvertTool } from '../../composables/import/useConvertImageWizard'
-import { useConvertResult } from '../../composables/import/useConvertResult'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useActionKeys } from '../../composables/shell/useActionKeys'
 import { useElementSize } from '../../composables/ui/useElementSize'
@@ -12,7 +11,6 @@ import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { useRefitGlide } from '../../composables/ui/useRefitGlide'
 import { clamp } from '../../domain/clamp'
 import { foundRuns } from '../../domain/convertBackground'
-import { CROP_HANDLES, type CropHandle } from '../../domain/convertSize'
 import type { ConvertLayout } from '../../domain/convertLayout'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { beadCell, beadRoundness } from '../../domain/weave'
@@ -20,22 +18,20 @@ import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching, LIGHT_THEME } from '../../rendering/beadLook'
 import { drawCleanedRings } from '../../rendering/cleanedRings'
-import type { HandleId } from '../../rendering/frameHandles'
-import { reachLimit } from '../../rendering/handleSizes'
 import { renderDraft, usesDraftLook } from '../../rendering/draftRenderer'
 import { renderProject } from '../../rendering/projectRenderer'
 import { spaceOf } from '../../rendering/space'
 import { surfaceView } from '../../rendering/surfaceView'
 import { EYEDROPPER_CURSOR } from '../canvas/eyedropperCursor'
 import AppButton from '../ui/AppButton.vue'
-import AppHandle from '../ui/AppHandle.vue'
 import IconButton from '../ui/IconButton.vue'
 import SegmentedControl from '../ui/form/SegmentedControl.vue'
 import ConvertBackgroundChip from './ConvertBackgroundChip.vue'
+import ConvertCropStage from './ConvertCropStage.vue'
 import ConvertDropZone from './ConvertDropZone.vue'
 
 // Convert image's preview (ConvertImage card DS-1, DS-3; tickets 0747, 0780, 0787, 0896, 0898, 0909): the beads with
-// the crop's handles, what was found hatched, a chip while a tool or Compare shows something, the floating bar, and with
+// what was found hatched, a chip while a tool or Compare shows something, the floating bar, and with
 // Compare on the picture beside the beads in two halves at one scale. With no picture yet, the drop zone.
 const props = withDefaults(
   defineProps<{
@@ -62,7 +58,6 @@ const actions = {
   background: controlAction('convert-background'),
   compare: controlAction('convert-compare'),
 }
-const cropName = (handle: CropHandle) => controlAction(`crop-${handle}`).name(t.value)
 
 const paneEl = ref<HTMLElement>()
 
@@ -74,8 +69,6 @@ const sideBySide = compare.sideBySide
 /** The preview's halves: the picture's and the beads' while Compare is on, wide; else the beads' alone. */
 type Half = CompareView
 const halves = computed<Half[]>(() => (sideBySide.value ? ['picture', 'beads'] : ['beads']))
-/** Where the crop's handles stand: on the picture's half while it has one, else on the beads. */
-const cropHalf = computed<Half>(() => (sideBySide.value ? 'picture' : 'beads'))
 
 // Each half's viewport (it scrolls), box and canvas; the beads' half is the one measured and always on.
 const viewportEl = ref<HTMLElement>()
@@ -186,7 +179,6 @@ const frameBox = computed(() => {
   if (!view.value || !at || !size) return undefined
   return view.value.beadBox({ row: at.frameRow, column: at.frameColumn, rows: size.rows, columns: size.columns })
 })
-const boxPlace = (box: { x: number; y: number; width: number; height: number }) => ({ left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` })
 
 const colorsText = computed(() => plural(locale.value, wizard.usedColorCount.value, words.value.colorsCount))
 /** The beads' canvas's name: the beads, the two side by side, or the picture shown in their place (ticket 0909). */
@@ -370,108 +362,13 @@ function drawFound(context: CanvasRenderingContext2D, pixelRatio: number) {
   context.fill(path)
 }
 
-// --- The crop on the picture (ticket 0898) ----------------------------------------------------------------------------
+// --- The crop on the picture (ticket 1341) ---------------------------------------------------------------------------
 
-/** Each crop handle as the shared handle's corner or edge (Handle card, ticket 0867). */
-const HANDLE_PLACES: Record<CropHandle, HandleId> = {
-  topLeft: 'top-left',
-  top: 'top',
-  topRight: 'top-right',
-  right: 'right',
-  bottomRight: 'bottom-right',
-  bottom: 'bottom',
-  bottomLeft: 'bottom-left',
-  left: 'left',
-}
+/** Keep all, on the beads' top while something is cropped: it puts the whole picture back at its defaults. */
+const keepChip = computed(() => wizard.cropped.value && !compare.held.value && !compare.pictureAlone.value)
 
-const crop = computed(() => wizard.crop.value)
-/** The crop in the box, in px: round the whole picture until something is cropped. */
-const cropBox = computed(() => (crop.value && view.value ? view.value.beadBox(crop.value.rect) : undefined))
-const cropStyle = computed(() => (cropBox.value ? boxPlace(cropBox.value) : undefined))
-/** A handle's reach on the crop as it is on screen (Handle card). */
-const handleLimit = computed(() => (cropBox.value ? reachLimit(cropBox.value) : undefined))
-
-/** Where a handle stands on the crop's box: its corner or the middle of its edge. */
-function handlePoint(handle: CropHandle) {
-  const box = cropBox.value
-  if (!box) return undefined
-  const lower = handle.toLowerCase()
-  const x = lower.includes('left') ? box.x : lower.includes('right') ? box.x + box.width : box.x + box.width / 2
-  const y = handle.startsWith('top') ? box.y : handle.startsWith('bottom') ? box.y + box.height : box.y + box.height / 2
-  return { x, y }
-}
-function handleStyle(handle: CropHandle) {
-  const at = handlePoint(handle)
-  return at && { left: `${at.x}px`, top: `${at.y}px` }
-}
-
-/** What a drag on the crop does: a handle pulls an edge or corner, a press inside moves it whole. `per` is the screen
- * px of one bead each way when it began, so it moves by whole beads at the size on show. */
-type Drag = { pointerId: number; x: number; y: number; per: { x: number; y: number } } & ({ kind: 'handle'; handle: CropHandle } | { kind: 'move' })
-const drag = ref<Drag | null>(null)
-
-function beadPx() {
-  const at = lattice.value
-  const whole = at && view.value?.beadBox({ row: 0, column: 0, rows: at.rows, columns: at.columns })
-  return whole && at ? { x: whole.width / at.columns, y: whole.height / at.rows } : { x: 1, y: 1 }
-}
-
-function onDragMove(event: PointerEvent) {
-  const started = drag.value
-  if (!started || event.pointerId !== started.pointerId) return
-  const columns = Math.round((event.clientX - started.x) / started.per.x)
-  const rows = Math.round((event.clientY - started.y) / started.per.y)
-  if (started.kind === 'handle') wizard.pullCrop(started.handle, columns, rows)
-  else wizard.shiftCrop(columns, rows)
-}
-
-function endDrag(event?: PointerEvent) {
-  if (event && drag.value && event.pointerId !== drag.value.pointerId) return
-  const was = drag.value
-  drag.value = null
-  window.removeEventListener('pointermove', onDragMove)
-  window.removeEventListener('pointerup', endDrag)
-  window.removeEventListener('pointercancel', endDrag)
-  if (was) wizard.endCrop()
-}
-
-function beginDrag(event: PointerEvent, gesture: { kind: 'handle'; handle: CropHandle } | { kind: 'move' }) {
-  if (drag.value || (event.pointerType === 'mouse' && event.button !== 0)) return
-  event.preventDefault()
-  event.stopPropagation()
-  ;(event.currentTarget as Element | null)?.setPointerCapture?.(event.pointerId)
-  drag.value = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, per: beadPx(), ...gesture }
-  wizard.beginCrop()
-  window.addEventListener('pointermove', onDragMove)
-  window.addEventListener('pointerup', endDrag)
-  window.addEventListener('pointercancel', endDrag)
-}
-
-/** A press inside a crop moves it whole (the `move` pointer over it); with nothing cropped there is nothing to move.
- * Returns whether it took the press. */
-function startMoveDrag(event: PointerEvent) {
-  const box = (event.currentTarget as HTMLElement | null)?.getBoundingClientRect()
-  const at = cropBox.value
-  if (!crop.value?.cropped || !box || !at) return false
-  const x = event.clientX - box.left
-  const y = event.clientY - box.top
-  if (x < at.x || x > at.x + at.width || y < at.y || y > at.y + at.height) return false
-  beginDrag(event, { kind: 'move' })
-  return true
-}
-
-/** A focused handle moves one bead per arrow, ten with Shift (ConvertImage card DS-1). */
-function onHandleKey(event: KeyboardEvent, handle: CropHandle) {
-  const by = event.shiftKey ? 10 : 1
-  const columns = event.key === 'ArrowLeft' ? -by : event.key === 'ArrowRight' ? by : 0
-  const rows = event.key === 'ArrowUp' ? -by : event.key === 'ArrowDown' ? by : 0
-  if (columns === 0 && rows === 0) return
-  event.preventDefault()
-  wizard.nudgeCrop(handle, columns, rows)
-}
-
-/** A press on a half: on the beads Make empty's tap or the Background tool's mark; where the crop stands, inside it,
- * its move; else, zoomed in, a mouse's drag pans both halves (ticket 0909). */
+/** A press on a half: on the beads Make empty's tap or the Background tool's mark; else, zoomed in, a mouse's drag pans
+ * both halves (ticket 0909). */
 function onBoxDown(event: PointerEvent, half: Half) {
   if (pinch.value) return
   if (half === 'beads' && tool.value === 'make-empty') {
@@ -479,37 +376,10 @@ function onBoxDown(event: PointerEvent, half: Half) {
     emptyAt(event)
   } else if (half === 'beads' && tool.value === 'background') {
     startMark(event)
-  } else if (!(half === cropHalf.value && showCrop.value && startMoveDrag(event))) {
+  } else {
     startPan(event)
   }
 }
-
-/** The handles, the line and the kept chip stand where the crop is shown: not while a hold shows the picture, nor on the
- * beads while a tool rings them. */
-const showCrop = computed(() => !!cropBox.value && !compare.held.value && (cropHalf.value === 'picture' || !ringed.value))
-const cropOn = (half: Half) => showCrop.value && half === cropHalf.value
-
-const result = useConvertResult(wizard)
-/** The kept chip on the crop's top edge ("keeping 34×38", Keep all). */
-const keptChip = computed(() => {
-  const at = crop.value
-  const box = cropBox.value
-  if (!at?.cropped || !box || drag.value?.kind === 'handle') return undefined
-  return { text: fillBlanks(words.value.keeping, { columns: at.rect.columns, rows: at.rect.rows }), style: { left: `${box.x + box.width / 2}px`, top: `${box.y}px` } }
-})
-/** The size chip beside the handle held, live: "34×38 beads" over "≈ 4.4 × 6.1 cm". */
-const sizeChip = computed(() => {
-  const held = drag.value
-  const at = crop.value
-  const shown = result.value?.kept ?? result.value
-  const point = held?.kind === 'handle' ? handlePoint(held.handle) : undefined
-  if (!at || !point || !shown) return undefined
-  return {
-    grid: fillBlanks(words.value.resultGrid, { columns: at.rect.columns, rows: at.rect.rows }),
-    measure: fillBlanks(words.value.cropMeasure, { measure: shown.measured }),
-    style: { left: `${point.x}px`, top: `${point.y}px` },
-  }
-})
 
 // --- The view's zoom: buttons, Ctrl or ⌘ + wheel, and a pinch --------------------------------------------------------
 
@@ -576,7 +446,6 @@ function onViewportDown(event: PointerEvent) {
   if (event.pointerType !== 'touch') return
   touches.set(event.pointerId, { x: event.clientX, y: event.clientY })
   if (touches.size === 2) {
-    endDrag()
     pinch.value = { distance: distance(), zoom: viewZoom.value }
   }
 }
@@ -701,7 +570,6 @@ const backgroundChip = computed(
 const backgroundChipOn = (half: Half) => half === 'beads' && backgroundChip.value
 
 onBeforeUnmount(() => {
-  endDrag()
   endMark()
   endPan()
 })
@@ -712,7 +580,7 @@ onBeforeUnmount(() => {
     <ConvertDropZone v-if="!wizard.hasPicture.value" @paste="emit('paste')" />
 
     <div v-else class="convert-preview__room" :class="{ 'convert-preview__room--split': sideBySide }">
-      <div class="convert-preview__halves">
+      <div v-show="!wizard.cropping.value" class="convert-preview__halves">
         <div v-for="half in halves" :key="half" class="convert-preview__half" :class="`convert-preview__half--${half}`" :data-testid="`convert-half-${half}`">
           <div
             :ref="(element) => place(half, 'viewport', element)"
@@ -734,7 +602,7 @@ onBeforeUnmount(() => {
                 @pointermove="half === 'beads' && onBoxHover($event)"
                 @pointerleave="hovered = undefined"
               >
-                <!-- The beads and the crop's dimming are clipped to the box; the handles and the chips may stand past it. -->
+                <!-- The beads are clipped to the box; the ring may stand past it. -->
                 <div class="convert-preview__clip">
                   <canvas
                     v-if="half === 'beads'"
@@ -750,52 +618,30 @@ onBeforeUnmount(() => {
                   />
                   <!-- The picture's half is named with the beads' canvas ("side by side"), so a reader hears it once. -->
                   <canvas v-else :ref="(element) => place(half, 'canvas', element)" class="convert-preview__canvas" aria-hidden="true" :style="boxStyle" data-testid="convert-picture-canvas" />
-                  <div v-if="cropOn(half) && crop?.cropped" class="convert-preview__crop" :style="cropStyle" data-testid="convert-crop-line" />
-                  <!-- Beside the picture the beads show only what is kept. -->
-                  <div v-if="half === 'beads' && sideBySide && crop?.cropped" class="convert-preview__kept-only" :style="cropStyle" aria-hidden="true" />
                 </div>
-                <template v-if="cropOn(half)">
-                  <AppHandle
-                    v-for="handle in CROP_HANDLES"
-                    :key="handle"
-                    :place="HANDLE_PLACES[handle]"
-                    :hot="drag?.kind === 'handle' && drag.handle === handle"
-                    :limit="handleLimit"
-                    class="convert-preview__handle"
-                    :class="{ 'convert-preview__handle--corner': HANDLE_PLACES[handle].includes('-') }"
-                    :style="handleStyle(handle)"
-                    :aria-label="cropName(handle)"
-                    :data-testid="`convert-crop-${handle}`"
-                    @pointerdown="beginDrag($event, { kind: 'handle', handle })"
-                    @keydown="onHandleKey($event, handle)"
-                  />
-                  <div v-if="keptChip" class="convert-preview__kept-chip" :style="keptChip.style" data-testid="convert-kept">
-                    <span>{{ keptChip.text }}</span>
-                    <AppButton size="sm" class="convert-preview__keep-all" data-testid="convert-keep-all" @click="wizard.keepAll">{{ words.keepAll }}</AppButton>
-                  </div>
-                  <div v-if="sizeChip" class="convert-preview__size-chip" :style="sizeChip.style" role="status" data-testid="convert-crop-size">
-                    <span class="convert-preview__size-grid">{{ sizeChip.grid }}</span>
-                    <span class="convert-preview__size-measure">{{ sizeChip.measure }}</span>
-                  </div>
-                </template>
                 <span v-if="half === 'beads' && ringStyle" class="convert-preview__ring" :style="ringStyle" aria-hidden="true" />
               </div>
             </div>
           </div>
-          <div v-if="chipFor(half) || backgroundChipOn(half)" class="convert-preview__chips">
+          <div v-if="chipFor(half) || backgroundChipOn(half) || (half === 'beads' && keepChip)" class="convert-preview__chips">
             <span
               v-if="chipFor(half)"
               class="convert-preview__chip"
               :class="{ 'convert-preview__chip--compare': chipFor(half) !== words.bandMakeEmpty }"
               :data-half="half" data-testid="convert-chip">{{ chipFor(half) }}</span>
             <ConvertBackgroundChip v-if="backgroundChipOn(half)" />
+            <div v-if="half === 'beads' && keepChip" class="convert-preview__keep-chip" data-testid="convert-kept">
+              <AppButton size="sm" class="convert-preview__keep-all" data-testid="convert-keep-all" @click="wizard.keepAll">{{ words.keepAll }}</AppButton>
+            </div>
           </div>
         </div>
       </div>
 
+      <ConvertCropStage v-if="wizard.cropping.value" :picture="original" />
+
       <span v-if="compare.held.value && pressedAt" class="convert-preview__press" :style="{ left: `${pressedAt.x}px`, top: `${pressedAt.y}px` }" aria-hidden="true" />
 
-      <div v-show="!barHidden" class="convert-preview__tools" :data-layout="layout" :class="{ 'convert-preview__tools--narrow': narrow && !toolWords }" data-testid="convert-preview-tools">
+      <div v-show="!barHidden && !wizard.cropping.value" class="convert-preview__tools" :data-layout="layout" :class="{ 'convert-preview__tools--narrow': narrow && !toolWords }" data-testid="convert-preview-tools">
         <template v-if="!toolWords">
           <IconButton
             variant="plain"
@@ -977,73 +823,27 @@ onBeforeUnmount(() => {
   display: block;
 }
 
-/* The crop (DS-1): a 1.5px ink line with a 4px canvas halo at 75%, and the beads outside dimmed as `--found-dim`; a
-   press inside moves it, so a touch on it never scrolls. */
-.convert-preview__crop {
-  position: absolute;
-  cursor: move;
-  touch-action: none;
-  outline: var(--convert-crop-line) solid var(--ink);
-  box-shadow:
-    0 0 0 calc(var(--convert-crop-line) + var(--convert-crop-halo)) var(--convert-crop-halo-color),
-    0 0 0 9999px var(--found-dim);
-}
-
-.convert-preview--eyedropper .convert-preview__half--beads .convert-preview__crop,
-.convert-preview--background .convert-preview__half--beads .convert-preview__crop {
-  pointer-events: none;
-}
-
-/* Beside the picture, the beads outside the crop are not shown: the `box` ground stands in for them. */
-.convert-preview__kept-only {
-  position: absolute;
-  pointer-events: none;
-  box-shadow: 0 0 0 9999px var(--box);
-}
-
-/* The crop's handles are the shared handle (Handle card), over the clipped picture; a corner wins where it and an
-   edge's reach meet, as on the Canvas. */
-.convert-preview__handle {
-  z-index: var(--convert-layer-handle);
-}
-
-.convert-preview__handle--corner {
-  z-index: calc(var(--convert-layer-handle) + 1);
-}
-
-/* Under a finger the held corner's disc is 44 across (DS-1). */
-@media (pointer: coarse) {
-  .convert-preview__handle {
-    --handle-hot-disc: var(--handle-reach-touch);
-  }
-}
-
-/* The kept chip, centred on the crop's top edge with its bottom 14 above it (DS-1). */
-.convert-preview__kept-chip {
-  position: absolute;
-  z-index: var(--convert-layer-chip);
+/* Keep all, one chip on the beads while something is cropped (ConvertImage card, ticket 1341), in the look the Background
+   chip has. */
+.convert-preview__keep-chip {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
   box-sizing: border-box;
   height: var(--convert-kept-chip-height);
-  padding: 0 var(--space-4) 0 var(--space-12);
-  font: var(--type-meta);
-  color: var(--ink);
-  white-space: nowrap;
+  padding: 0 var(--space-4);
+  pointer-events: auto;
   background: var(--canvas);
   border: 1px solid var(--line);
   border-radius: var(--radius-full);
   box-shadow: var(--elevation-3);
-  transform: translate(-50%, calc(-100% - var(--space-14)));
 }
 
-:root[data-theme='dark'] .convert-preview__kept-chip {
+:root[data-theme='dark'] .convert-preview__keep-chip {
   border-color: var(--line-strong);
 }
 
 @media (pointer: coarse) {
-  .convert-preview__kept-chip {
+  .convert-preview__keep-chip {
     height: var(--convert-kept-chip-height-touch);
   }
 }
@@ -1055,32 +855,7 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-full);
 }
 
-/* The size chip, 26 right of the handle held, in the Tooltip's look (DS-1). */
-.convert-preview__size-chip {
-  position: absolute;
-  z-index: var(--convert-layer-chip);
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-6) var(--space-10);
-  white-space: nowrap;
-  pointer-events: none;
-  background: var(--tooltip-fill);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-md);
-  box-shadow: var(--elevation-3);
-  transform: translate(var(--convert-size-chip-gap), -50%);
-}
-
-.convert-preview__size-grid {
-  font: var(--type-small);
-  color: var(--ink);
-}
-
-.convert-preview__size-measure {
-  font: var(--type-meta-small);
-  color: var(--muted);
-}
-
+/* The ring round the bead under Leave a color out's and the Background tool's pointer. */
 .convert-preview__ring {
   position: absolute;
   z-index: var(--convert-layer-handle);

@@ -135,16 +135,23 @@ describe('ConvertFoot with a picture', () => {
     expect(text(wrapper, 'convert-project-line')).toBe('project spring cat')
   })
 
-  it('counts only the kept beads, and says what the part was kept from', async () => {
-    const { wizard, wrapper } = open()
+  it('counts the beads and colors of the cropped part alone, with no "kept from" (ticket 1341)', async () => {
+    // A 32 × 16 picture, red on the left half and white on the right.
+    const halves = async () => {
+      const data: number[] = []
+      for (let y = 0; y < 16; y += 1) for (let x = 0; x < 32; x += 1) data.push(...(x < 16 ? [230, 55, 70, 255] : [255, 255, 255, 255]))
+      return { width: 32, height: 16, data: new Uint8ClampedArray(data) }
+    }
+    const { wizard, wrapper } = open({ picture: halves })
     await withPicture(wizard)
-    // The left half of 16 × 8 beads kept with the crop's right edge (ticket 0898).
-    wizard.setWidth(16)
-    wizard.nudgeCrop('right', -8, 0)
+    wizard.setWidth(32)
+    wizard.toggleCrop()
+    wizard.nudgeCrop('right', -16, 0)
+    wizard.doneCrop()
     await flushPromises()
-    expect(text(wrapper, 'convert-result-size')).toMatch(/^8×8 beads/)
-    expect(text(wrapper, 'convert-result-colors')).toMatch(/ · kept from 16×8$/)
-    expect(text(wrapper, 'convert-result-beads')).toMatch(/^beads needed 64 · ≈/)
+    expect(text(wrapper, 'convert-result-size')).toMatch(/^16×16 beads/)
+    expect(text(wrapper, 'convert-result-colors')).toBe('1 color')
+    expect(text(wrapper, 'convert-result-beads')).toMatch(/^beads needed 256 · ≈/)
   })
 
   it('opened from a reference image, adds to the open Project where the picture lies, with Add to Canvas', async () => {

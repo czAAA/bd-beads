@@ -210,7 +210,7 @@ export function centrePixelBeads(wizard: ConvertImageWizard): (string | undefine
   wizard.setPart({ x: 0, y: 0, width, height })
   const centre = previewBeads(wizard)
   wizard.endMove()
-  wizard.keepAll()
+  wizard.setPart(undefined)
   return centre
 }
 

@@ -4,6 +4,7 @@ import type { Bead } from './beads'
 import {
   LARGE_SCHEMA_BEADS,
   convertResult,
+  cropPulled,
   flipPicture,
   fullCrop,
   heightRange,
@@ -295,6 +296,36 @@ describe('isLargeSchema', () => {
   it('is more than 300 beads on a side', () => {
     expect(isLargeSchema({ columns: 300, rows: 300 })).toBe(false)
     expect(isLargeSchema({ columns: 301, rows: 10 })).toBe(true)
+  })
+})
+
+describe('cropPulled (tickets 1340, 1341)', () => {
+  const size = { width: 100, height: 80 }
+  const crop = { x: 20, y: 10, width: 40, height: 30 }
+
+  it('moves a corner by a pixel delta and leaves the other edges', () => {
+    expect(cropPulled(crop, 'bottomRight', 7, -3, size, 8)).toEqual({ x: 20, y: 10, width: 47, height: 27 })
+    expect(cropPulled(crop, 'topLeft', -5, 4, size, 8)).toEqual({ x: 15, y: 14, width: 45, height: 26 })
+  })
+
+  it('moves an edge on its own axis only', () => {
+    expect(cropPulled(crop, 'right', 9, 50, size, 8)).toEqual({ x: 20, y: 10, width: 49, height: 30 })
+    expect(cropPulled(crop, 'top', 50, -4, size, 8)).toEqual({ x: 20, y: 6, width: 40, height: 34 })
+  })
+
+  it('keeps the part on the picture', () => {
+    expect(cropPulled(crop, 'topLeft', -99, -99, size, 8)).toEqual({ x: 0, y: 0, width: 60, height: 40 })
+    expect(cropPulled(crop, 'bottomRight', 99, 99, size, 8)).toEqual({ x: 20, y: 10, width: 80, height: 70 })
+  })
+
+  it('keeps at least the least pixels a side, fewer only where the picture has fewer', () => {
+    expect(cropPulled(crop, 'left', 99, 0, size, 8)).toEqual({ x: 52, y: 10, width: 8, height: 30 })
+    expect(cropPulled(crop, 'bottom', 0, -99, size, 8)).toEqual({ x: 20, y: 10, width: 40, height: 8 })
+    expect(cropPulled({ x: 0, y: 0, width: 5, height: 5 }, 'right', -9, 0, { width: 5, height: 5 }, 8)).toEqual({ x: 0, y: 0, width: 5, height: 5 })
+  })
+
+  it('moves by whole pixels', () => {
+    expect(cropPulled(crop, 'right', 2.6, 0, size, 8).width).toBe(43)
   })
 })
 

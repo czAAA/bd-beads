@@ -326,14 +326,29 @@ const CASES: FitCase[] = [
     },
   ],
   [
-    'Convert image page (a part kept)',
+    'Convert image page (crop mode)',
     ConvertPageHost,
     wizardProps(true),
     async (root) => {
       await pictureSet(root)
-      // The bottom-right handle stepped in, as its keys do (ticket 0898): the crop's line and the kept chip show.
+      // Crop mode on, the bottom-right handle stepped in as its keys do: the line, the handles and Done show.
+      press(root, 'convert-crop')
+      await new Promise((done) => setTimeout(done, 50))
       const corner = root.querySelector<HTMLElement>('[data-testid="convert-crop-bottomRight"]')
       for (const key of ['ArrowLeft', 'ArrowUp']) corner?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: true, bubbles: true }))
+    },
+  ],
+  [
+    'Convert image page (a part cropped)',
+    ConvertPageHost,
+    wizardProps(true),
+    async (root) => {
+      await pictureSet(root)
+      press(root, 'convert-crop')
+      await new Promise((done) => setTimeout(done, 50))
+      const corner = root.querySelector<HTMLElement>('[data-testid="convert-crop-bottomRight"]')
+      for (const key of ['ArrowLeft', 'ArrowUp']) corner?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: true, bubbles: true }))
+      press(root, 'convert-crop-done')
     },
   ],
   // The neighbours' card beside the Colors slider (ticket 0904): its captions, an end of the range and the field's row.

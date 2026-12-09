@@ -188,6 +188,7 @@ export const tools: ToolsTranslations = {
     makeEmpty: 'Tap a color to leave its beads out. Tap the same place again to put them back.',
     backgroundTool: 'Tap or drag over beads to keep them or take them away.',
     compare: 'Show the picture beside the beads. Hold to see it in their place.',
+    convertCrop: 'Choose the part of the picture to turn into beads.',
     remapColor: 'Pick the bead color this picture color becomes.',
     emptyColor: 'Leave this color out, so its beads stay empty.',
     list: (names) => `${names.join(', ')}.`,

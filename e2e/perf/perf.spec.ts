@@ -207,8 +207,8 @@ for (const slowdown of SLOWDOWNS) {
     })
   }
 
-  // The crop (spec 0645, tickets 0747, 0898): one pixel one bead, the bottom-right handle on the whole picture dragged
-  // back and forth.
+  // The crop (spec 0645, tickets 0747, 1341): crop mode on, the bottom-right handle on the whole picture dragged back
+  // and forth.
   if (wanted('crop')) {
     for (const [technique, size] of TECHNIQUES.flatMap((technique) => FRAMING_SIZES.map((size) => [technique, size] as const))) {
       const name = TECHNIQUES.length > 1 ? `${label(size)} ${technique}` : label(size)
@@ -219,6 +219,7 @@ for (const slowdown of SLOWDOWNS) {
         await chooseNewProjectTechnique(page, technique)
         await convertPicture(page, fixturePicture(size.columns, size.rows))
         await setConvertWidth(page, size.columns)
+        await page.getByTestId('convert-crop').click()
         const handle = page.getByTestId('convert-crop-bottomRight')
         const box = (await handle.boundingBox())!
         const cdp = await throttle(page, slowdown)

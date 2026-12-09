@@ -30,12 +30,6 @@ const keepShapeInfo = computed(() => ({
   label: fillBlanks(words.value.whatDoes, { name: words.value.keepShape }),
   body: keepShape.value ? words.value.keepShapeOn : words.value.keepShapeOff,
 }))
-
-/** With a part of the beads kept, the result is its size and measure, then the whole it was kept from. */
-const keptFrom = computed(() =>
-  result.value?.kept ? fillBlanks(words.value.resultKeptFrom, { columns: wizard.dimensions.value.columns, rows: wizard.dimensions.value.rows }) : undefined,
-)
-const shown = computed(() => result.value?.kept ?? result.value)
 </script>
 
 <template>
@@ -69,11 +63,11 @@ const shown = computed(() => result.value?.kept ?? result.value)
 
     <ConvertSwitchRow v-model="keepShape" :label="words.keepShape" :info="keepShapeInfo" testid="convert-keep-shape" />
 
-    <div v-if="shown" class="convert-size__result" data-testid="convert-size-result">
+    <div v-if="result" class="convert-size__result" data-testid="convert-size-result">
       <p class="convert-size__line">
-        <span class="convert-size__grid">{{ shown.grid }}</span> · {{ shown.measured }}<template v-if="keptFrom"> · {{ keptFrom }}</template>
+        <span class="convert-size__grid">{{ result.grid }}</span> · {{ result.measured }}
       </p>
-      <p class="convert-size__ratio" data-testid="convert-size-ratio">{{ result?.ratio }}</p>
+      <p class="convert-size__ratio" data-testid="convert-size-ratio">{{ result.ratio }}</p>
     </div>
   </div>
 </template>

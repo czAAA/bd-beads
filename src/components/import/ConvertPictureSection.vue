@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch, watchPostEffect } from 'vue'
+import { controlAction } from '../../composables/shell/controlRegistry'
 import { useConvertFileInput } from '../../composables/import/useConvertFileInput'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import { useMiddleCut } from '../../composables/ui/useMiddleCut'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { useI18n } from '../../i18n/useI18n'
+import AppButton from '../ui/AppButton.vue'
 import AppMenuItem from '../ui/AppMenuItem.vue'
 import AppMessage from '../ui/AppMessage.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
@@ -13,7 +15,7 @@ import FileButton from '../ui/form/FileButton.vue'
 import ConvertLightingRow from './ConvertLightingRow.vue'
 
 // The column's picture section (ConvertImage card DS-1, ticket 0896): the thumbnail, the file's name and size, Replace
-// (Choose file, Paste, Take photo on touch), "More for the picture" (Turn 90°, Flip) and Auto-fix lighting's row (DS-3,
+// (Choose file, Paste, Take photo on touch), Crop (ticket 1341), "More for the picture" (Turn 90°, Flip) and Auto-fix lighting's row (DS-3,
 // 0907). With no picture yet it says so, and while one is read, that it is being read; the ways in are the drop zone's.
 const emit = defineEmits<{ paste: [] }>()
 
@@ -21,6 +23,7 @@ const { t } = useI18n()
 const wizard = useConvertImageWizardState()
 const { accept, touch, error, onFileChange } = useConvertFileInput(wizard)
 const words = computed(() => t.value.convertImage.wizard)
+const cropAction = controlAction('convert-crop')
 
 const replaceEl = ref<HTMLElement>()
 /** Replace's Choose file and Take photo open the pickers of the file inputs kept beside the menu. */
@@ -99,6 +102,7 @@ watchPostEffect(() => {
             <AppMenuItem icon="paste" data-testid="convert-replace-paste" @select="emit('paste')">{{ words.paste }}</AppMenuItem>
             <AppMenuItem v-if="touch" icon="camera" data-testid="convert-replace-photo" @select="pick('convert-replace-photo-input')">{{ words.takePhoto }}</AppMenuItem>
           </MenuButton>
+          <AppButton variant="in-box" :action="cropAction" icon="crop" :selected="wizard.cropping.value" data-testid="convert-crop" @click="wizard.toggleCrop" />
           <MenuButton :label="t.referenceImage.bar.more" icon="more" icon-only variant="in-box" align="end" :items="[words.turn, words.flipLeftRight]" data-testid="convert-picture-more">
             <AppMenuItem icon="rotate" data-testid="convert-turn" @select="wizard.turn">{{ words.turn }}</AppMenuItem>
             <AppMenuItem icon="flip" data-testid="convert-flip" @select="wizard.flip">{{ words.flipLeftRight }}</AppMenuItem>

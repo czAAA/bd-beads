@@ -5,6 +5,7 @@ import ConvertImageWizard from './ConvertImageWizard.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import { useConvertImageWizard, type ConvertImageWizard as Wizard } from '../../composables/import/useConvertImageWizard'
 import type { ColorCatalog } from '../../domain/colorCatalog'
+import { startingSize } from '../../domain/convertSize'
 import type { CreateProjectInput } from '../../domain/createProject'
 import { ImageConversionError, type PixelData, type ReadPicture } from '../../domain/imageConversion'
 import { imageLimitsText } from '../../i18n/imageLimits'
@@ -792,7 +793,7 @@ describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)
     vi.useRealTimers()
   })
 
-  it('puts the picture beside the beads on a press, named together, the crop’s handles on the picture, until pressed again', async () => {
+  it('puts the picture beside the beads on a press, named together, until pressed again', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
     const compare = wrapper.get('[data-testid="convert-compare"]')
@@ -803,9 +804,6 @@ describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)
     expect(halves(wrapper)).toEqual(['convert-half-picture', 'convert-half-beads'])
     expect(chips(wrapper)).toEqual([['picture', 'picture'], ['beads', 'beads']])
     expect(wrapper.get('[data-testid="convert-image-canvas"]').attributes('aria-label')).toBe('The picture and the beads side by side: 8×4 beads, 2 colors')
-    const pictureHalf = wrapper.get('[data-testid="convert-half-picture"]')
-    expect(pictureHalf.find('[data-testid="convert-crop-topLeft"]').exists()).toBe(true)
-    expect(wrapper.get('[data-testid="convert-half-beads"]').find('[data-testid="convert-crop-topLeft"]').exists()).toBe(false)
     // The column's result lines do not change with Compare.
     expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('8×4 beads')
 
@@ -870,7 +868,7 @@ describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)
   })
 })
 
-describe('ConvertImageWizard the crop on the picture (ticket 0898)', () => {
+describe('ConvertImageWizard the crop on the picture (ticket 1341)', () => {
   /** An 80 × 40 picture, red left and white right: one pixel one bead at Width 80, 80 × 40 beads. */
   const eightyWide = async (): Promise<PixelData> => {
     const data: number[] = []
@@ -878,57 +876,72 @@ describe('ConvertImageWizard the crop on the picture (ticket 0898)', () => {
     return { width: 80, height: 40, data: new Uint8ClampedArray(data) }
   }
   const handle = (wrapper: VueWrapper, name: string) => wrapper.get(`[data-testid="convert-crop-${name}"]`)
+  const cropMode = async (wrapper: VueWrapper) => {
+    await wrapper.get('[data-testid="convert-crop"]').trigger('click')
+    await flushPromises()
+  }
 
-  it('stands its eight named handles on the whole picture, before the Bead and Technique, with no line round it', async () => {
+  it('has a Crop button by the thumbnail and no handles until crop mode is on', async () => {
     const { wrapper } = open({ decodeImage: eightyWide })
-    expect(wrapper.find('[data-testid="convert-crop-topLeft"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="convert-crop"]').exists()).toBe(false)
     await chooseFile(wrapper, picture())
+    expect(wrapper.get('[data-testid="convert-crop"]').text()).toBe('Crop')
+    expect(wrapper.find('[data-testid="convert-crop-topLeft"]').exists()).toBe(false)
 
-    const handles = wrapper.findAll('[data-testid^="convert-crop-"]').filter((found) => found.element.tagName === 'BUTTON')
+    await cropMode(wrapper)
+    expect(wrapper.get('[data-testid="convert-crop"]').attributes('aria-pressed')).toBe('true')
+    const handles = wrapper.findAll('button[data-testid^="convert-crop-"]').filter((found) => found.attributes('aria-label'))
     expect(handles.map((found) => found.attributes('aria-label'))).toEqual([
       'Crop: top-left corner', 'Crop: top edge', 'Crop: top-right corner', 'Crop: right edge',
       'Crop: bottom-right corner', 'Crop: bottom edge', 'Crop: bottom-left corner', 'Crop: left edge',
     ])
-    const bead = wrapper.get('[data-testid="convert-bead-button"]').element
-    expect(handles[0]!.element.compareDocumentPosition(bead) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(wrapper.find('[data-testid="convert-crop-line"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="convert-kept"]').exists()).toBe(false)
   })
 
-  it('moves a focused handle a bead per arrow and ten with Shift, keeping only the beads inside, the result reading the part', async () => {
+  it('moves a focused handle a bead per arrow and ten with Shift, converting only on Done', async () => {
     const { wrapper, wizard } = open({ decodeImage: eightyWide })
     await chooseFile(wrapper, picture())
     wizard.setWidth(80)
     await flushPromises()
+    await cropMode(wrapper)
     await handle(wrapper, 'bottomRight').trigger('keydown', { key: 'ArrowLeft', shiftKey: true })
     await handle(wrapper, 'bottomRight').trigger('keydown', { key: 'ArrowUp' })
+    expect(wizard.cropShown.value).toEqual({ x: 0, y: 0, width: 70, height: 39 })
+    expect(wizard.dimensions.value).toEqual({ columns: 80, rows: 40 })
 
-    expect(wrapper.find('[data-testid="convert-crop-line"]').exists()).toBe(true)
-    expect(wrapper.get('[data-testid="convert-kept"]').text()).toContain('keeping 70×39')
-    expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('70×39 beads')
-    expect(wrapper.get('[data-testid="convert-result-colors"]').text()).toContain('kept from 80×40')
-    expect(sliderValue(wrapper, 'convert-width')).toBe(70)
+    await wrapper.get('[data-testid="convert-crop-done"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="convert-crop-stage"]').exists()).toBe(false)
+    expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 70, height: 39 })
   })
 
-  it('puts the whole picture back at the Width it had with Keep all', async () => {
+  it('leaves crop mode with Crop again, and converts nothing when the crop is unchanged', async () => {
+    const { wrapper, wizard } = open({ decodeImage: eightyWide })
+    await chooseFile(wrapper, picture())
+    await cropMode(wrapper)
+    await cropMode(wrapper)
+    expect(wrapper.find('[data-testid="convert-crop-stage"]').exists()).toBe(false)
+    expect(wizard.cropped.value).toBe(false)
+    expect(wrapper.find('[data-testid="convert-keep-all"]').exists()).toBe(false)
+  })
+
+  it('puts the whole picture back at its defaults with the one Keep all chip', async () => {
     const { wrapper, wizard } = open({ decodeImage: eightyWide })
     await chooseFile(wrapper, picture())
     wizard.setWidth(80)
     await flushPromises()
+    await cropMode(wrapper)
     await handle(wrapper, 'left').trigger('keydown', { key: 'ArrowRight', shiftKey: true })
+    await wrapper.get('[data-testid="convert-crop-done"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('[data-testid="convert-keep-all"]')).toHaveLength(1)
     await slide(wrapper, 'convert-width', 35)
     expect(wizard.dimensions.value.columns).toBe(35)
 
     await wrapper.get('[data-testid="convert-keep-all"]').trigger('click')
-    expect(wizard.dimensions.value).toEqual({ columns: 80, rows: 40 })
-    expect(wrapper.find('[data-testid="convert-kept"]').exists()).toBe(false)
-  })
-
-  it('hides the handles while Leave a color out is on', async () => {
-    const { wrapper } = open({ decodeImage: eightyWide })
-    await chooseFile(wrapper, picture())
-    await wrapper.get('[data-testid="convert-tool-make-empty"]').trigger('click')
-    expect(wrapper.find('[data-testid="convert-crop-topLeft"]').exists()).toBe(false)
+    expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 80, height: 40 })
+    expect(wizard.dimensions.value.columns).toBe(startingSize({ width: 80, height: 40 }).width)
+    expect(wrapper.find('[data-testid="convert-keep-all"]').exists()).toBe(false)
   })
 })
 
