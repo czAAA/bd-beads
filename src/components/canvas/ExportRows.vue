@@ -57,24 +57,24 @@ const solo = computed(() => soloFrame(props.project, chosen.value))
 <template>
   <ExportSection v-if="scope === 'settings'" scope="settings" :project="project" @save-maker-name="emit('save-maker-name', $event)" />
   <template v-else>
-  <div v-if="frames.length > 1" class="export-rows__pick" data-testid="export-frame-pick">
-    <span class="export-rows__pick-label">{{ t.frame.title }}</span>
-    <MenuButton :label="chosenName" variant="secondary" align="end" data-testid="export-frame-button">
-      <AppMenuItem v-for="(each, at) in frames" :key="each.id" :chosen="each.id === chosen" :data-testid="`export-frame-${each.id}`" @select="emit('pick-frame', frameIdOf(each))">
-        <span data-user-text>{{ frameLabel(t, each, at) }}</span>
-      </AppMenuItem>
-    </MenuButton>
-  </div>
-  <ExportSection v-if="frameOf(project)" :scope="scope" :project="solo" :exporting="exporting" :opens-on="opensOn" @export-png="emit('export-png', $event)" @export-pdf="emit('export-pdf', $event)" @save-motif-file="emit('save-motif-file', chosen)" @export-project-file="emit('export-project-file')" @save-maker-name="emit('save-maker-name', $event)" />
-  <template v-else>
-    <p class="export-rows__line" data-testid="export-needs-frame">{{ t.frame.exportNeedsFrame }}</p>
-    <!-- The one-tap way first once something is drawn (ticket 0944); `frame`, as `fit` is the zoom's. -->
-    <PanelItem v-if="!nothingToFit" icon="frame" stays data-testid="export-fit" :name="t.frame.fitAFrame" :body="t.tooltips.fitToDrawing" @select="emit('fit')">{{ t.frame.fitAFrame }}</PanelItem>
-    <PanelItem icon="select" data-testid="export-select-frame" :name="t.frame.selectAFrame" :body="t.frame.selectFrameHint" @select="emit('select-frame')">{{ t.frame.selectAFrame }}</PanelItem>
-    <PanelItem icon="piece" data-testid="export-select-piece-frame" @select="emit('select-piece-frame')">{{ t.frame.selectAPieceFrame }}</PanelItem>
-    <PanelItem v-if="scope === 'strip'" :icon="projectFile.icon" stays data-testid="export-project-file" :name="projectFile.name(t)" :body="t.frame.exportProjectBody" @select="emit('export-project-file')">{{ projectFile.name(t) }}</PanelItem>
-    <PanelItem v-if="nothingToFit" icon="frame" stays disabled :name="t.frame.fitAFrame" :disabled-body="t.frame.fitNothing" data-testid="export-fit">{{ t.frame.fitAFrame }}</PanelItem>
-  </template>
+    <div v-if="frames.length > 1" class="export-rows__pick" data-testid="export-frame-pick">
+      <span class="export-rows__pick-label">{{ t.frame.title }}</span>
+      <MenuButton :label="chosenName" variant="secondary" align="end" data-testid="export-frame-button">
+        <AppMenuItem v-for="(each, at) in frames" :key="each.id" :chosen="each.id === chosen" :data-testid="`export-frame-${each.id}`" @select="emit('pick-frame', frameIdOf(each))">
+          <span data-user-text>{{ frameLabel(t, each, at) }}</span>
+        </AppMenuItem>
+      </MenuButton>
+    </div>
+    <ExportSection v-if="frameOf(project)" :scope="scope" :project="solo" :exporting="exporting" :opens-on="opensOn" @export-png="emit('export-png', $event)" @export-pdf="emit('export-pdf', $event)" @save-motif-file="emit('save-motif-file', chosen)" @export-project-file="emit('export-project-file')" @save-maker-name="emit('save-maker-name', $event)" />
+    <template v-else>
+      <p class="export-rows__line" data-testid="export-needs-frame">{{ t.frame.exportNeedsFrame }}</p>
+      <!-- The one-tap way first once something is drawn (ticket 0944); `frame`, as `fit` is the zoom's. -->
+      <PanelItem v-if="!nothingToFit" icon="frame" stays data-testid="export-fit" :name="t.frame.fitAFrame" :body="t.tooltips.fitToDrawing" @select="emit('fit')">{{ t.frame.fitAFrame }}</PanelItem>
+      <PanelItem icon="select" data-testid="export-select-frame" :name="t.frame.selectAFrame" :body="t.frame.selectFrameHint" @select="emit('select-frame')">{{ t.frame.selectAFrame }}</PanelItem>
+      <PanelItem icon="piece" data-testid="export-select-piece-frame" @select="emit('select-piece-frame')">{{ t.frame.selectAPieceFrame }}</PanelItem>
+      <PanelItem v-if="scope === 'strip'" :icon="projectFile.icon" stays data-testid="export-project-file" :name="projectFile.name(t)" :body="t.frame.exportProjectBody" @select="emit('export-project-file')">{{ projectFile.name(t) }}</PanelItem>
+      <PanelItem v-if="nothingToFit" icon="frame" stays disabled :name="t.frame.fitAFrame" :disabled-body="t.frame.fitNothing" data-testid="export-fit">{{ t.frame.fitAFrame }}</PanelItem>
+    </template>
   </template>
 </template>
 

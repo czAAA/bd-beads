@@ -1,6 +1,6 @@
 # ProjectsLibrary
 
-The Projects library as a page of its own, with Recently deleted, the library's size, the Activity map, multi-select, the storage nudge, dropping a file anywhere and the huge-Project warning. Approved 2026-12-06; **in the app so far (ticket 1314): the page, its rail (Projects, Shelf, Import file, Save library to a file, ⋯ with Delete all Projects), the dashed New Project row, the empty library's three cards and the Shelf list; (ticket 1315) the Project rows with their facts, Linked-file badge, details Tooltip and actions incl. Duplicate, "in editor" and "in another tab", Sort and the Technique chips; (ticket 1318) Recently deleted; (ticket 1317) the huge-Project warning, on the row and in the Project panel; (ticket 1319) the sizes, the Library size, the storage state and the nudge; (ticket 1320) Select mode; (ticket 1321) the Activity map and its log in the library file**: design ticket 1312 lists the tickets that build it. Design session "Projects library redesign" (option 1C "Library page", 2A "Veil", 3), drawn at desktop 1710×907 at 2×, English, dark. Until those tickets land, the MenuPanel card's Projects library Subpanel and the Shelf card are what the app draws; once they land, this card wins where they differ. The paper tags themselves stay the Shelf card's.
+The Projects library as a page of its own, with Recently deleted, the library's size, the Activity map, multi-select, the storage nudge, dropping a file anywhere and the huge-Project warning. Approved 2026-12-06; **in the app so far (ticket 1314): the page, its rail (Projects, Shelf, Import file, Export library, ⋯ with Delete all Projects), the dashed New Project row, the empty library's three cards and the Shelf list; (ticket 1315) the Project rows with their facts, Linked-file badge, details Tooltip and actions incl. Duplicate, "in editor" and "in another tab", Sort and the Technique chips; (ticket 1318) Recently deleted; (ticket 1317) the huge-Project warning, on the row and in the Project panel; (ticket 1319) the sizes, the Library size, the storage state and the nudge; (ticket 1320) Select mode; (ticket 1321) the Activity map and its log in the library file**: design ticket 1312 lists the tickets that build it. Design session "Projects library redesign" (option 1C "Library page", 2A "Veil", 3), drawn at desktop 1710×907 at 2×, English, dark. Until those tickets land, the MenuPanel card's Projects library Subpanel and the Shelf card are what the app draws; once they land, this card wins where they differ. The paper tags themselves stay the Shelf card's.
 
 ## Where it lives
 
@@ -12,7 +12,7 @@ The Projects library as a page of its own, with Recently deleted, the library's 
 - **Rail:** `--library-rail-width` wide, `panel` fill, a 1px `line` edge on its right, padding 20 16 16, gap 12.
   - The title "Projects library" (`title`), under it the **Library size** ("48.2 MB", `meta`) and the storage state (below).
   - Three rows, `--library-list-height`, `control`, each with its count at the right in `muted`: **Projects** (`library`), **Shelf** (`shelf`), **Recently deleted** (`delete`, only when it holds something). The current one has `elevated` fill, a `--library-list-edge` `accent` edge on its left, its label and count in `accent-strong`. Hover is `hover-fill`.
-  - At the rail's foot, library-wide: **Import file** (`import`), **Save library to a file** (`export`, carries the Shelf; control `export-all`), and a ⋯ (`more`) whose menu holds **Delete all Projects** (`danger`, control `delete-all-projects`). No danger button sits next to Save.
+  - At the rail's foot, library-wide: **Import file** (`import`), **Export library** (`export`, carries the Shelf; control `export-all`), and a ⋯ (`more`) whose menu holds **Delete all Projects** (`danger`, control `delete-all-projects`). No danger button sits next to Save.
 - **Main column:** the rest of the page, scrolling, padding 20 24. On top one search field, "Search Projects and Motifs" (Shelf card's rules), then the current list.
 
 ## Library size and storage state
@@ -54,7 +54,7 @@ A Project with a layer over 250,000 beads (the Fill cap). Quiet, not a nag.
 ## Multi-select
 
 - **Select** in the Projects header enters it (touch too; no Shift or Ctrl). Each row gets a 24px box at its left edge, `accent` with `check` when ticked; a press on a row ticks it instead of opening it. The Shelf and Recently deleted take no part.
-- **Bar** pinned at the page's foot over the list (`elevated`, `elevation-3`, `radius-md`): "{count} selected · {size}", **Save as file** (`export`: one library-format file of these Projects, no Shelf), **Delete** (`danger`: to Recently deleted), **Done**.
+- **Bar** pinned at the page's foot over the list (`elevated`, `elevation-3`, `radius-md`): "{count} selected · {size}", **Export as file** (`export`: one library-format file of these Projects, no Shelf), **Delete** (`danger`: to Recently deleted), **Done**.
 
 ## Recently deleted
 
@@ -77,7 +77,7 @@ In place of the rows, three cards side by side (`elevated`, `radius-lg`, 1px `li
 
 ## Shelf list
 
-The Shelf card's sections and Motif tags, unchanged in order and actions (Make Project, Save Motif as file, Delete, manual order; no sort, no filter). Each Motif tag adds "{count} beads · added {date} · {size}" as its last line.
+The Shelf card's sections and Motif tags, unchanged in order and actions (Make Project, Export Motif file, Delete, manual order; no sort, no filter). Each Motif tag adds "{count} beads · added {date} · {size}" as its last line.
 
 ## Import file and dropping a file
 
@@ -105,5 +105,5 @@ The Shelf card's sections and Motif tags, unchanged in order and actions (Make P
 ## Built in ticket 1320 (notes)
 
 - Select (control `select-projects`, `check`) sits after Sort in the Projects header and is left out of an empty library. In select mode a row shows a 24px box at its left edge (a 1px `line-strong` box; `accent` with `check` once ticked) and its edge turns 2px `accent` as the open Project's does; its name is plain text and its actions are away, so a press only ticks. No new token: the box is `--space-24`.
-- The bar is the last child of the Projects list, sticky at the foot of the main column. "{count} selected · {size}" counts the ticked Projects that are shown (a search or Technique filter hides the rest from the count and from both actions), with the size summed from the stored sizes. Save as file and Delete wait for a tick. Done and Escape leave (Escape leaves select mode before it leaves the page), as does choosing another list or deleting.
-- Save as file hands over one library-format file of exactly the ticked Projects (a sealed one from its stored form), no Shelf; like Export library it is never linked and counts them from 0 again. Delete moves them all to Recently deleted with one toast, "{count} Projects moved to Recently deleted.", and one Undo that brings them all back.
+- The bar is the last child of the Projects list, sticky at the foot of the main column. "{count} selected · {size}" counts the ticked Projects that are shown (a search or Technique filter hides the rest from the count and from both actions), with the size summed from the stored sizes. Export as file and Delete wait for a tick. Done and Escape leave (Escape leaves select mode before it leaves the page), as does choosing another list or deleting.
+- Export as file hands over one library-format file of exactly the ticked Projects (a sealed one from its stored form), no Shelf; like Export library it is never linked and counts them from 0 again. Delete moves them all to Recently deleted with one toast, "{count} Projects moved to Recently deleted.", and one Undo that brings them all back.

@@ -63,13 +63,13 @@ The ring at the drawing area's top-right, under Export, that offers to save a Pr
 
 | English | Беларуская | Español | 中文 |
 |---|---|---|---|
-| Export Project file | Экспартаваць файл праекта | Exportar archivo de proyecto | 保存项目文件 |
+| Export Project file | Экспартаваць файл праекта | Exportar archivo de proyecto | 导出项目文件 |
 | The browser keeps your work but can clear it. A Project file stays. | Браўзер захоўвае працу, але можа яе ачысціць. Файл праекта застанецца. | El navegador guarda tu trabajo, pero puede borrarlo. Un archivo de proyecto se queda. | 浏览器会保存你的作品，但可能会清除它。项目文件会一直保留。 |
 | Beads since last file: {count} | Бісерын з апошняга файла: {count} | Cuentas desde el último archivo: {count} | 自上次保存文件后的珠子：{count} |
 | Last file: {when} · No Project file yet | Апошні файл: {when} · Файла праекта яшчэ няма | Último archivo: {when} · Aún no hay archivo de proyecto | 上次文件：{when} · 还没有项目文件 |
 | Beads since last file: {count}. Export a Project file to keep them. | Бісерын з апошняга файла: {count}. Экспартуйце файл праекта, каб яны засталіся. | Cuentas desde el último archivo: {count}. Exporta un archivo de proyecto para conservarlas. | 自上次保存文件后的珠子：{count}。导出项目文件以留住它们。 |
 | Saved to Downloads: {file} · Saved where you chose: {file} · Saved into your file: {file} | Захавана ў «Спампоўкі»: {file} · Захавана ў выбранае месца: {file} · Захавана ў ваш файл: {file} | Guardado en Descargas: {file} · Guardado donde elegiste: {file} · Guardado en tu archivo: {file} | 已保存到“下载”：{file} · 已保存到你选择的位置：{file} · 已保存到你的文件：{file} |
-| Export Project file · Export Project file as… | Экспартаваць файл праекта · Экспартаваць файл праекта як… | Exportar archivo de proyecto · Exportar archivo de proyecto como… | 保存项目文件 · 导出项目文件为… |
+| Export Project file · Export Project file as… | Экспартаваць файл праекта · Экспартаваць файл праекта як… | Exportar archivo de proyecto · Exportar archivo de proyecto como… | 导出项目文件 · 导出项目文件为… |
 | {count} beads since the last file | {count} бісерынка / бісерынкі / бісерынак з апошняга файла | {count} cuenta / cuentas / de cuentas desde el último archivo | 自上次文件后 {count} 颗珠子 |
 | Project: {name} | Праект: {name} | Proyecto: {name} | 项目：{name} |
 | the browser can clear your work, a file stays | браўзер можа ачысціць працу, файл застанецца | el navegador puede borrar tu trabajo, un archivo se queda | 浏览器可能清除作品，文件会一直保留 |
@@ -187,7 +187,7 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 | English | Russian |
 | --- | --- |
 | Import file | Импортировать файл |
-| Save library to a file | Сохранить библиотеку в файл |
+| Export library | Сохранить библиотеку в файл |
 | Kept by this browser | Хранится в этом браузере |
 | Browser may clear it | Браузер может её стереть |
 | Safari clears data from sites you haven’t used in a while. Export library to keep a copy. | Safari стирает данные сайтов, которыми вы давно не пользовались. Экспортируйте библиотеку, чтобы осталась копия. |
@@ -201,7 +201,7 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 | Duplicate | Дублировать |
 | Linked file: {file} | Связанный файл: {file} |
 | {count} selected · {size} | Выбрано: {count} · {size} |
-| Save as file | Сохранить в файл |
+| Export as file | Сохранить в файл |
 | Recently deleted | Недавно удалённые |
 | Deleted Projects and Motifs stay here for 7 days, then are deleted for good. | Удалённые проекты и мотивы хранятся здесь 7 дней, потом удаляются насовсем. |
 | Empty · Restore · Delete now | Очистить · Восстановить · Удалить сейчас |

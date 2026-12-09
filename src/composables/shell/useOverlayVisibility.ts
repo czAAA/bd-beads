@@ -22,12 +22,12 @@ export function useOverlayVisibility(deps: { selectProject: (id: string, opened?
   const exportFrame = ref<FrameId>()
   /** The Frame picked in Export's Frame dropdown (ticket 1222), shown with more than one Frame. */
   const exportPick = ref<FrameId>()
-  /** The Frame exported: the one picked, else the one whose sheet's button opened the panel, else none (the Last edited
-   * Frame then). */
   /** Export this Frame… from the Project panel (ticket 1343): the strip's panel about that Frame alone, no Project file. */
   const exportAboutFrame = ref(false)
   /** Whether the Export panel also exports the whole Project as a Project file: only the one the strip's button opens. */
   const exportHoldsProject = computed(() => exportOpener.value === 'strip-export' && exportScope.value === 'frame' && !exportFrame.value && !exportAboutFrame.value)
+  /** The Frame exported: the one picked, else the one whose sheet's button opened the panel, else none (the Last edited
+   * Frame then). */
   const exportedFrame = computed(() => exportPick.value ?? exportFrame.value)
   watch(openPanel, (sheet) => {
     if (sheet !== 'export') {
