@@ -92,3 +92,13 @@ The picture bar on the reference image and its two actions (ReferenceImage card)
 | preview | папярэдні прагляд | vista previa | 预览 |
 | {n} beads made from the picture, {colors} colors. · The picture is hidden: show it from the Canvas strip. · Undo | З выявы зроблена бісерын: {n}, колераў: {colors}. · Выява схавана: паказаць яе можна на панэлі палатна. · Адмяніць | {n} cuentas hechas con la imagen, {colors} colores. · La imagen está oculta: muéstrala desde la barra del lienzo. · Deshacer | 已用图片做出 {n} 颗珠子，{colors} 种颜色。 · 图片已隐藏：可在画布栏中显示。 · 撤销 |
 | The picture is too small to bead. Make it bigger first. · Too big to convert here. Use Convert image. | Выява занадта малая для бісеру. Спачатку павялічце яе. · Занадта вялікая для гэтага. Скарыстайцеся «З малюнка». | La imagen es demasiado pequeña para cuentas. Hazla más grande primero. · Demasiado grande para convertirla aquí. Usa Convertir imagen. | 图片太小，无法做成珠子。请先放大。 · 太大，无法在这里转换。请使用“转换图片”。 |
+
+### Crop (ticket 1340)
+
+The Crop button on the picture bar and what crop mode announces (ReferenceImage card). The button's name is the noun Convert image's Crop button already uses ("Crop"), one word per language (`oneWordPerThing`); the handles' names are Convert image's ("Crop: top edge"). The Tooltip is two short sentences.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Crop (the bar's button) | Обрезка | Обрізання | Абрэзка | 裁剪 | Recorte | Kadrowanie |
+| Hide the parts of the picture you don't need. Drag a handle back out to show them again. (its Tooltip) | Скройте ненужное в картинке. Потяните край обратно, чтобы вернуть его. | Сховайте непотрібне в зображенні. Потягніть край назад, щоб повернути його. | Схавайце непатрэбнае ў выяве. Пацягніце край назад, каб вярнуць яго. | 隐藏图片中不需要的部分。向外拖回手柄即可再次显示。 | Oculta lo que no necesites de la imagen. Arrastra el tirador hacia fuera para volver a mostrarlo. | Ukryj niepotrzebne fragmenty obrazu. Przeciągnij uchwyt z powrotem, aby je pokazać. |
+| Picture cropped (announced) | Картинка обрезана | Зображення обрізано | Выява абрэзана | 图片已裁剪 | Imagen recortada | Obraz przycięty |

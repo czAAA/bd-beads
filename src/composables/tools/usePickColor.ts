@@ -9,13 +9,15 @@ import type { Layer } from '../../domain/layers'
 import { brandColors, defaultPalette, type PaletteCode } from '../../domain/palette'
 import type { Project } from '../../domain/project'
 import { pictureColorAt } from '../../domain/referenceConvert'
-import type { ReferencePlace } from '../../domain/referenceImage'
+import type { ReferenceCrop, ReferencePlace } from '../../domain/referenceImage'
 import { pressOnPicture } from '../../rendering/referenceCover'
 
 /** The Reference image as Pick color reads it: its stored bytes, where it lies and how tall it is drawn. */
 interface PickedPicture {
   blob: Blob
   place: ReferencePlace
+  /** The part of it that shows (ticket 1340): no color is taken from the rest. */
+  crop?: ReferenceCrop
   height: number
 }
 
@@ -85,7 +87,7 @@ export function usePickColor(deps: PickColorDeps) {
   async function takePictureColorAt(row: number, column: number, layer?: Layer): Promise<void> {
     const project = deps.currentProject()
     const shown = deps.picture?.()
-    const at = project && shown ? pressOnPicture(project, { row, column }, layer, shown.place, shown.height) : undefined
+    const at = project && shown ? pressOnPicture(project, { row, column }, layer, shown.place, shown.height, shown.crop) : undefined
     if (!project || !shown || !at) return
     const [pixels, targets] = await Promise.all([pixelsOf(shown.blob), targetsFor(project)])
     const hex = pixels && pictureColorAt(pixels, at)

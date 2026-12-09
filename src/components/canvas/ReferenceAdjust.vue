@@ -1,32 +1,51 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { controlAction } from '../../composables/shell/controlRegistry'
+import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { reachClearOf, type ScreenBox } from '../../composables/canvas/pictureBarPlacement'
 import { ownPoint } from '../../composables/ui/cssZoom'
+import { CROP_HANDLES, type CropHandle } from '../../domain/convertSize'
 import { fillBlanks } from '../../domain/fillBlanks'
 import {
+  cropPulledBy,
+  leastCropPx,
+  placeChangedVisibly,
   radians,
   REFERENCE_CORNERS,
   resizedFromCorner,
+  sameCrop,
   turnedToward,
+  visibleOf,
   type OpacityStep,
   type ReferenceCorner,
+  type ReferenceCrop,
+  type ReferencePicture,
   type ReferencePlace,
   type WidthLimits,
 } from '../../domain/referenceImage'
 import { useI18n } from '../../i18n/useI18n'
+import { CROP_HANDLE_PLACES, type HandleId } from '../../rendering/frameHandles'
 import { reachLimit } from '../../rendering/handleSizes'
-import { placeOnScreen, REFERENCE_TURN_CLEAR_PX, REFERENCE_TURN_OFFSET_PX, screenToGrid, type ReferenceView } from '../../rendering/referenceImage'
+import { arrowMove, placeOnScreen, REFERENCE_TURN_CLEAR_PX, REFERENCE_TURN_OFFSET_PX, screenToGrid, type ReferenceView } from '../../rendering/referenceImage'
 import AppHandle from '../ui/AppHandle.vue'
 import AppIcon from '../ui/AppIcon.vue'
 
-// The reference image's handles (ReferenceImage card, tickets 0790, 0799, 1118), in screen px: whenever it is shown a
-// corner resizes it and the Turn handle turns it, any tool in hand; the picture itself takes no press, its picture bar
-// moves it.
+// The reference image's handles (ReferenceImage card, tickets 0790, 0799, 1118, 1340), in screen px, standing on the part
+// that shows: a corner resizes it and the Turn handle turns it, the picture bar moves it. In crop mode the eight
+// accent-2 crop handles pull the crop's edges instead and the Turn handle hides.
 const props = defineProps<{
   place: ReferencePlace
   /** The picture's height over its width. */
   aspect: number
   limits: WidthLimits
+  /** The part of the picture that shows (ticket 1340); none for the whole picture. */
+  crop?: ReferenceCrop
+  /** Crop mode is on: the handles pull the crop. */
+  cropping: boolean
+  /** The stored picture's size in pixels: what the crop is pulled in. */
+  picture: Pick<ReferencePicture, 'width' | 'height'>
+  /** One bead across, in grid px: what an arrow moves a crop edge. */
+  bead: number
   opacity: OpacityStep
   /** The surface's view, which the picture's grid px are drawn through. */
   view: ReferenceView & { viewport: { width: number; height: number } }
@@ -42,6 +61,12 @@ const emit = defineEmits<{
   preview: [place: ReferencePlace]
   /** A change to save, and what to announce of it. */
   commit: [place: ReferencePlace, announcement: string]
+  /** A crop drag as it goes, drawn but not saved; none is the whole picture. */
+  'preview-crop': [crop: ReferenceCrop | undefined]
+  /** A crop to save, and what to announce of it. */
+  'commit-crop': [crop: ReferenceCrop | undefined, announcement?: string]
+  /** Escape or a press outside leaves crop mode. */
+  'leave-crop': []
   /** A handle is pressed or let go: the picture bar hides meanwhile (ticket 0883). */
   pressing: [on: boolean]
 }>()
@@ -57,9 +82,23 @@ interface TurnStand {
 }
 
 /** The press under way: what it works, where the pointer is, the place it started from and where the Turn handle stood. */
-const press = ref<{ kind: 'turn' | ReferenceCorner; pointer: number; at: { x: number; y: number }; from: ReferencePlace; place: ReferencePlace; turn: TurnStand }>()
+const press = ref<{
+  kind: 'turn' | ReferenceCorner | CropHandle
+  pointer: number
+  at: { x: number; y: number }
+  /** Where the press began, in grid px: a crop is pulled by the pointer's travel from it. */
+  grid: { x: number; y: number }
+  from: ReferencePlace
+  place: ReferencePlace
+  /** The crop the press began with, and where the drag has pulled it. */
+  crop: { from: ReferenceCrop | undefined; now: ReferenceCrop | undefined }
+  turn: TurnStand
+}>()
 const shown = computed(() => press.value?.place ?? props.place)
-const onScreen = computed(() => placeOnScreen(props.view, shown.value, shown.value.width * props.aspect))
+/** The part that shows, which the handles stand on. */
+const kept = computed(() => visibleOf(shown.value, shown.value.width * props.aspect, props.crop))
+const onScreen = computed(() => placeOnScreen(props.view, kept.value.place, kept.value.height))
+const cropWords = (handle: CropHandle) => controlAction(`crop-${handle}`).name(t.value)
 
 /** The middle of the picture's bottom edge on screen (`below`), or its top edge's, and the way the Turn handle's stem
  * runs on from it. */
@@ -112,9 +151,9 @@ const pictureStyle = computed(() => {
 })
 
 /** The diagonal resize cursor of a corner, as it points on screen once the picture is turned. */
-const CORNER_DEGREES: Record<ReferenceCorner, number> = { 'top-left': 225, 'top-right': 315, 'bottom-right': 45, 'bottom-left': 135 }
+const HANDLE_DEGREES: Record<HandleId, number> = { 'top-left': 225, top: 270, 'top-right': 315, right: 0, 'bottom-right': 45, bottom: 90, 'bottom-left': 135, left: 180 }
 const CURSORS = ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize']
-const cursorOf = (corner: ReferenceCorner) => CURSORS[Math.round((((CORNER_DEGREES[corner] + onScreen.value.angle) % 180) + 180) / 45) % 4]
+const cursorOf = (place: HandleId) => CURSORS[Math.round((((HANDLE_DEGREES[place] + onScreen.value.angle) % 180) + 180) / 45) % 4]
 
 /** A corner's reach on the picture as it is on screen (Handle card). */
 const handleLimit = computed(() => reachLimit(onScreen.value))
@@ -127,7 +166,10 @@ function local(event: PointerEvent): { x: number; y: number } {
   return ownPoint(rootEl.value, event)
 }
 
-function begin(event: PointerEvent, kind: 'turn' | ReferenceCorner) {
+/** The least pixels a side the crop keeps: the picture's smallest size, at the scale it lies. */
+const leastCrop = computed(() => leastCropPx(props.limits, shown.value, props.picture))
+
+function begin(event: PointerEvent, kind: 'turn' | ReferenceCorner | CropHandle) {
   if (event.button !== 0) return
   // A second finger is a pinch, which moves the view: the drag gives way and the picture goes back.
   if (press.value) {
@@ -136,7 +178,8 @@ function begin(event: PointerEvent, kind: 'turn' | ReferenceCorner) {
   }
   event.stopPropagation()
   ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
-  press.value = { kind, pointer: event.pointerId, at: local(event), from: props.place, place: props.place, turn: turnStand.value }
+  const at = local(event)
+  press.value = { kind, pointer: event.pointerId, at, grid: screenToGrid(props.view, at), from: props.place, place: props.place, crop: { from: props.crop, now: props.crop }, turn: turnStand.value }
   emit('pressing', true)
 }
 
@@ -144,12 +187,16 @@ function drag(event: PointerEvent) {
   const pressed = press.value
   if (!pressed || event.pointerId !== pressed.pointer) return
   const point = screenToGrid(props.view, local(event))
-  let place: ReferencePlace
-  if (pressed.kind === 'turn') {
-    place = turnedToward(pressed.from, point, { below: pressed.turn.below, fine: event.shiftKey })
-  } else {
-    place = resizedFromCorner(pressed.from, props.aspect, pressed.kind, point, props.limits)
+  if (isCropHandle(pressed.kind)) {
+    const crop = cropPulledBy(pressed.crop.from, pressed.kind, { x: point.x - pressed.grid.x, y: point.y - pressed.grid.y }, pressed.from, props.picture, leastCrop.value)
+    press.value = { ...pressed, crop: { ...pressed.crop, now: crop }, at: local(event) }
+    emit('preview-crop', crop)
+    return
   }
+  const kind = pressed.kind
+  const place = placeChangedVisibly(pressed.from, props.aspect, props.crop, (visible, aspect) =>
+    kind === 'turn' ? turnedToward(visible, point, { below: pressed.turn.below, fine: event.shiftKey }) : resizedFromCorner(visible, aspect, kind, point, props.limits),
+  )
   press.value = { ...pressed, place, at: local(event) }
   emit('preview', place)
 }
@@ -159,6 +206,7 @@ function end(event: PointerEvent) {
   if (!pressed || event.pointerId !== pressed.pointer) return
   press.value = undefined
   emit('pressing', false)
+  if (isCropHandle(pressed.kind)) return emit('commit-crop', pressed.crop.now, sameCrop(pressed.crop.from, pressed.crop.now) ? undefined : words.value.cropped)
   if (pressed.place === pressed.from) return
   emit('commit', pressed.place, pressed.kind === 'turn' ? fillBlanks(words.value.turned, { angle: Math.round(pressed.place.angle) }) : words.value.resized)
 }
@@ -168,8 +216,30 @@ function cancel() {
   press.value = undefined
   if (!pressed) return
   emit('pressing', false)
-  emit('preview', pressed.from)
+  if (isCropHandle(pressed.kind)) emit('commit-crop', pressed.crop.from)
+  else emit('preview', pressed.from)
 }
+
+const isCropHandle = (kind: string): kind is CropHandle => (CROP_HANDLES as readonly string[]).includes(kind)
+
+/** A focused crop handle moves its edge one bead the way the arrow points on screen, ten with Shift. */
+function onCropKey(event: KeyboardEvent, handle: CropHandle) {
+  const by = arrowMove(props.view, props.bead, event)
+  if (!by) return
+  event.preventDefault()
+  event.stopPropagation()
+  const crop = cropPulledBy(props.crop, handle, by, props.place, props.picture, leastCrop.value)
+  if (!sameCrop(props.crop, crop)) emit('commit-crop', crop, words.value.cropped)
+}
+
+// Escape leaves crop mode; a press on the picture bar (its Move grip, Crop, Convert to beads) or in Convert to beads'
+// popover goes on to its own control and leaves it on.
+useOverlayLayer({
+  isOpen: () => props.cropping,
+  root: () => rootEl.value,
+  close: () => emit('leave-crop'),
+  keepsPress: (event) => event.target instanceof Element && event.target.closest('[data-testid="picture-bar"], [data-testid="convert-to-beads"]') !== null,
+})
 </script>
 
 <template>
@@ -184,21 +254,39 @@ function cancel() {
       @pointerup="end"
       @pointercancel="cancel"
     >
-      <AppHandle
-        v-for="corner in REFERENCE_CORNERS"
-        :key="corner"
-        :place="corner"
-        :hot="press?.kind === corner"
-        :limit="handleLimit"
-        class="reference-adjust__corner"
-        :class="`reference-adjust__corner--${corner}`"
-        tabindex="-1"
-        :aria-label="words.corners[corner]"
-        :style="{ cursor: cursorOf(corner) }"
-        :data-testid="`reference-adjust-${corner}`"
-        @pointerdown="begin($event, corner)"
-      />
-      <span class="reference-adjust__turn" :class="{ 'reference-adjust__turn--below': turnStand.below }">
+      <template v-if="cropping">
+        <AppHandle
+          v-for="handle in CROP_HANDLES"
+          :key="handle"
+          :place="CROP_HANDLE_PLACES[handle]"
+          :hot="press?.kind === handle"
+          :limit="handleLimit"
+          class="reference-adjust__corner reference-adjust__crop"
+          :class="`reference-adjust__corner--${CROP_HANDLE_PLACES[handle]}`"
+          :aria-label="cropWords(handle)"
+          :style="{ cursor: cursorOf(CROP_HANDLE_PLACES[handle]) }"
+          :data-testid="`reference-adjust-crop-${handle}`"
+          @pointerdown="begin($event, handle)"
+          @keydown="onCropKey($event, handle)"
+        />
+      </template>
+      <template v-else>
+        <AppHandle
+          v-for="corner in REFERENCE_CORNERS"
+          :key="corner"
+          :place="corner"
+          :hot="press?.kind === corner"
+          :limit="handleLimit"
+          class="reference-adjust__corner"
+          :class="`reference-adjust__corner--${corner}`"
+          tabindex="-1"
+          :aria-label="words.corners[corner]"
+          :style="{ cursor: cursorOf(corner) }"
+          :data-testid="`reference-adjust-${corner}`"
+          @pointerdown="begin($event, corner)"
+        />
+      </template>
+      <span v-if="!cropping" class="reference-adjust__turn" :class="{ 'reference-adjust__turn--below': turnStand.below }">
         <span class="reference-adjust__stem" :style="stemStyle" aria-hidden="true" />
         <button
           class="reference-adjust__turn-handle"
@@ -268,6 +356,37 @@ function cancel() {
 .reference-adjust__corner--bottom-left {
   top: calc(100% + var(--reference-outline));
   left: calc(-1 * var(--reference-outline));
+}
+
+.reference-adjust__corner--top,
+.reference-adjust__corner--bottom {
+  left: 50%;
+}
+
+.reference-adjust__corner--top {
+  top: calc(-1 * var(--reference-outline));
+}
+
+.reference-adjust__corner--bottom {
+  top: calc(100% + var(--reference-outline));
+}
+
+.reference-adjust__corner--left,
+.reference-adjust__corner--right {
+  top: 50%;
+}
+
+.reference-adjust__corner--left {
+  left: calc(-1 * var(--reference-outline));
+}
+
+.reference-adjust__corner--right {
+  left: calc(100% + var(--reference-outline));
+}
+
+/* Crop mode: the crop handles are teal, as in Convert image's crop (ticket 1341). */
+.reference-adjust__crop {
+  --handle-color: var(--accent-2);
 }
 
 /* The Turn handle on its dashed stem, below the bottom edge's middle (above the top edge where there is no room). */

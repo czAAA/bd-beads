@@ -44,6 +44,7 @@ import projectFileV16Sections from './fixtures/project-file-v16-palette-sections
 import projectFileV17LastEdited from './fixtures/project-file-v17-last-edited-frame.json?raw'
 import { heldFromRecord, parseRecords } from '../services/libraryFormats'
 import projectFileV19 from './fixtures/project-file-v19-row-progress.json?raw'
+import projectFileV20Crop from './fixtures/project-file-v20-reference-crop.json?raw'
 import libraryV11 from './fixtures/library-v11-row-progress.json?raw'
 import projectFileV14LettersByLayer from './fixtures/project-file-v14-letters-by-layer.json?raw'
 import projectFileV12Twisted from './fixtures/project-file-v12-canvas-twisted.json?raw'
@@ -132,11 +133,11 @@ function writtenBack(stored: string): unknown {
 }
 
 /** The current file version, which every Project file is written back as. */
-const FILE_VERSION = 19
+const FILE_VERSION = 20
 /** The current library version, which the browser library is written back as (ticket 1237). */
 const LIBRARY_VERSION = 11
 
-/** A stored layer list's Frames as file version 19 writes them back (tickets 1185, 1237): the Frame's own angle on the
+/** A stored layer list's Frames as file version 20 writes them back (tickets 1185, 1237): the Frame's own angle on the
  * table (the Canvas's orientation plus its turn on it), its centre there in mm (`centreMm`) in place of its Canvas
  * position and turn, and its Row progress one count: an older one kept where it ran the way the Frame is now woven. */
 function placedFrames([canvas, ...frames]: Record<string, unknown>[]): Record<string, unknown>[] {
@@ -725,7 +726,7 @@ describe('stored-data compatibility', () => {
       expect(parseProjectsFile(serializeProject(opened!)).projects).toEqual([opened])
     })
 
-    it('opens a version 15 file with the Frame\'s own angle and centre on the table, the Canvas split into its quarter turn and the Table turn, and writes it back as version 19 (tickets 1185, 1237)', () => {
+    it('opens a version 15 file with the Frame\'s own angle and centre on the table, the Canvas split into its quarter turn and the Table turn, and writes it back as version 20 (tickets 1185, 1237)', () => {
       const [opened] = parseProjectsFile(projectFileV15Placement).projects
       // The Canvas at 37.5° opens upright with the whole 37.5° as the Table turn: it shows exactly where it was.
       expect(canvasOf(opened!)).toMatchObject({ name: 'Leaning cuff', technique: 'peyote', orientation: 0, tableTurn: 37.5 })
@@ -737,7 +738,7 @@ describe('stored-data compatibility', () => {
       expect(frame.centre.y).toBeCloseTo(TWISTED_CENTRE.y, 5)
       // Saved running left, the other way from how it is now woven.
       expect(rowProgressOf(opened!, frameIdIn(opened))).toBe(0)
-      // Written back as version 19, its Palette in sections (ADR 0103), the centre in mm and the Table turn kept.
+      // Written back as version 20, its Palette in sections (ADR 0103), the centre in mm and the Table turn kept.
       const stored = JSON.parse(projectFileV15Placement)
       const written = JSON.parse(serializeProject(opened!))
       expect(written).toEqual(twistedAsWritten({ ...stored, projects: [{ ...stored.projects[0], ...inSections(stored.projects[0]) }] }, TWISTED_CENTRE))
@@ -783,6 +784,14 @@ describe('stored-data compatibility', () => {
       expect(rowProgressOf(opened!, frameIdIn(opened!))).toBe(3)
       expect(JSON.parse(serializeProject(opened!)).projects[0].layers[1].rowProgress).toBe(3)
       expect(parseProjectsFile(serializeProject(opened!)).projects).toEqual([opened])
+    })
+
+    it('opens a version 20 file with its reference image\'s crop, and writes it back the same (ticket 1340)', () => {
+      const { projects: [opened], pictures } = parseProjectsFile(projectFileV20Crop)
+      expect(opened!.referenceImage?.crop).toEqual({ left: 0.25, top: 0.125, width: 0.5, height: 0.75 })
+      const written = JSON.parse(serializeProject(opened!, pictures))
+      expect(written).toMatchObject({ version: FILE_VERSION, projects: [{ referenceImage: { crop: { left: 0.25, top: 0.125, width: 0.5, height: 0.75 } } }] })
+      expect(parseProjectsFile(JSON.stringify(written)).projects).toEqual([opened])
     })
 
     it('reads a version 11 library with each Frame\'s one Row progress count (ticket 1292)', () => {

@@ -43,10 +43,12 @@ export const reference: ReferenceTranslations = {
     turned: 'Obrócono o {angle}°',
     moved: 'Przesunięto',
     resized: 'Zmieniono rozmiar',
+    cropped: 'Obraz przycięty',
     notSaved: 'Obraz pomocniczy nie jest zapisany w tej przeglądarce',
     bar: {
       move: 'Przesuń obraz',
       moveBody: 'Przeciągnij, aby przesunąć obraz pomocniczy.',
+      crop: { name: 'Kadrowanie', body: 'Ukryj niepotrzebne fragmenty obrazu. Przeciągnij uchwyt z powrotem, aby je pokazać.' },
       more: 'Więcej dla obrazu',
       close: 'Zamknij',
       over: { name: 'Obraz nad koralikami', body: 'Kładzie obraz nad koralikami z jego kryciem, by je porównać. Naciśnij ponownie, by wrócił pod spód.' },

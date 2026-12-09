@@ -68,6 +68,13 @@ describe('the reference image on the Canvas (ReferenceImage card, ticket 0790)',
     expect(calls.slice(0, at).filter((call) => call.name === 'rotate').at(-1)!.args).toEqual([Math.PI / 2])
   })
 
+  it('draws only the kept part of a cropped picture, in the place the part has (ticket 1340)', () => {
+    const { calls } = render(framedProject(), { reference: { ...reference, crop: { left: 0.5, top: 0, width: 0.5, height: 1 } } })
+    const at = calls.findIndex(isPicture)
+    expect(calls[at]!.args.slice(1)).toEqual([5, 0, 5, 5, -25, -25, 50, 50])
+    expect(calls.slice(0, at).filter((call) => call.name === 'translate').at(-1)!.args).toEqual([60, 75])
+  })
+
   it('is drawn under high contrast\'s outlines, which stay over it', () => {
     const { calls } = render(framedProject(), { reference, theme: PROJECT_THEMES.contrast, frameTheme: PROJECT_THEMES.contrast })
     const marks = calls.findIndex((call) => call.name === 'fillRect' && typeof call.fillStyle === 'object')

@@ -47,6 +47,13 @@ describe('the positions a reference image covers (ReferenceImage card: the size)
     ])
   })
 
+  it('covers only the kept part of a cropped picture, its positions placed on the whole picture (ticket 1340)', () => {
+    // The right half of the 80 × 40 picture: x 100 to 140.
+    const cover = pictureCover(loom, { x: 100, y: 60, width: 80, angle: 0 }, 40, { left: 0.5, top: 0, width: 0.5, height: 1 })
+    expect(cover.box).toEqual({ row: 2, column: 5, rows: 2, columns: 2 })
+    expect(cover.positions[0]).toMatchObject({ row: 2, column: 5, u: 0.625, v: 0.25 })
+  })
+
   it('covers nothing when the picture falls between the centres', () => {
     expect(pictureCover(loom, { x: 20, y: 20, width: 4, angle: 0 }, 4)).toMatchObject({ positions: [], box: undefined })
   })
@@ -74,6 +81,14 @@ describe('where a pressed bead lies on the picture (Pick color, ticket 1119)', (
   it("reads a Canvas bead's centre, and a Frame's alike with the Canvas at the same place", () => {
     expect(at(pressOnPicture(withLayers(framed(), { frame: undefined }), { row: 2, column: 3 }, undefined, picture, 200))).toEqual([0.35, 0.25])
     expect(at(pressOnPicture(framed(), { row: 0, column: 0 }, FRAME_ID, picture, 200))).toEqual([0.35, 0.25])
+  })
+
+  it('reads nothing off the kept part of a cropped picture (ticket 1340)', () => {
+    const right = { left: 0.5, top: 0, width: 0.5, height: 1 }
+    const canvas = withLayers(framed(), { frame: undefined })
+    // Column 3's centre is at x 70, left of the kept right half; column 6's, at 130, is on it.
+    expect(pressOnPicture(canvas, { row: 2, column: 3 }, undefined, picture, 200, right)).toBeUndefined()
+    expect(at(pressOnPicture(canvas, { row: 2, column: 6 }, undefined, picture, 200, right))).toEqual([0.65, 0.25])
   })
 
   it("reads a Frame bead of a smaller Bead where the Frame draws it, through its Bead's size, round the Frame's centre", () => {

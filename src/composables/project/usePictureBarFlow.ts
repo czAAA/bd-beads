@@ -14,7 +14,7 @@ import { defaultPalette, type PaletteCodes } from '../../domain/palette'
 import type { Grid, Project } from '../../domain/project'
 import { estimatedSizeMm, formatSizeMm } from '../../domain/projectSize'
 import { beadsReplaced, conversionRequest, convertReduced, sampledCounts, gridChanges, sampledColorCount, sampledColors, withConvertedBeads, type ReferenceConversion } from '../../domain/referenceConvert'
-import { referenceHeight, samePlace, type ReferencePlace } from '../../domain/referenceImage'
+import { referenceHeight, sameCrop, samePlace, type ReferenceCrop, type ReferencePlace } from '../../domain/referenceImage'
 import { keepAllowedEdits } from '../../domain/allowedEdits'
 import { plural, pluralForm } from '../../i18n/plural'
 import type { Locale, Translations } from '../../i18n/translations'
@@ -53,6 +53,8 @@ export interface PictureBarFlowDeps {
   onUndo: () => void
   /** The reference image's place now: a drag's as it goes, else the saved one. */
   place: () => ReferencePlace | undefined
+  /** The part of the picture that shows now, a crop drag's as it goes (ticket 1340); none for the whole picture. */
+  crop: () => ReferenceCrop | undefined
   /** The open Project's picture, its stored bytes. */
   picture: () => Blob | undefined
   decodePixels: (blob: Blob) => Promise<PixelData>
@@ -84,19 +86,19 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     return beadOfLayer(project, 'canvas').bead ?? findBead(canvasOf(project).beadId) ?? DEFAULT_BEAD
   })
 
-  /** A handle or the Move grip is dragging the picture: it lies off the place it is saved at. */
+  /** A handle or the Move grip is dragging the picture, or a crop handle its crop: it lies off where it is saved. */
   const dragging = computed(() => {
-    const saved = deps.currentProject()?.referenceImage?.place
+    const saved = deps.currentProject()?.referenceImage
     const now = deps.place()
-    return !!saved && !!now && !samePlace(saved, now)
+    return !!saved && !!now && (!samePlace(saved.place, now) || !sameCrop(saved.crop, deps.crop()))
   })
-  /** The positions the picture covers where it rests, at its saved place: what Convert to beads makes its beads from.
+  /** The positions the picture's kept part covers where it rests, at its saved place: what Convert to beads makes its beads from.
    * Not a drag's place as it goes: making the beads again takes far longer than a frame of the drag, so every move
    * held the app (ticket 1160). */
   const restingCover = computed(() => {
     const project = deps.currentProject()
     const image = project?.referenceImage
-    return project && image ? pictureCover(canvasWeave(project), image.place, referenceHeight(image)) : undefined
+    return project && image ? pictureCover(canvasWeave(project), image.place, referenceHeight(image), image.crop) : undefined
   })
   /** The positions the picture covers as it lies now, a drag's place as it goes, and the box round them. */
   const cover = computed(() => {
@@ -104,7 +106,7 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     const place = deps.place()
     const picture = project?.referenceImage?.picture
     if (!project || !place || !picture) return undefined
-    return dragging.value ? pictureCover(canvasWeave(project), place, referenceHeight({ picture, place })) : restingCover.value
+    return dragging.value ? pictureCover(canvasWeave(project), place, referenceHeight({ picture, place }), deps.crop()) : restingCover.value
   })
   const box = computed(() => cover.value?.box)
   /** The Frame Set Frame around the picture makes: the box, its top and left where a Frame may start. */

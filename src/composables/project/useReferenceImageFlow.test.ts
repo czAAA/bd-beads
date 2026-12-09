@@ -189,4 +189,52 @@ describe('useReferenceImageFlow (ReferenceImage card, ticket 0790)', () => {
     expect(harness.project.referenceImage!.place).toEqual({ x: 100, y: 100, width: 80, angle: 10 })
     expect(deps.announce).toHaveBeenCalledWith('Turned 10°')
   })
+
+  it('draws a crop drag as it goes and saves it once, a view with no Undo step; the picture is drawn cropped (ticket 1340)', async () => {
+    const { harness, flow, deps } = setup()
+    await flow.pick(file(), 'strip')
+    const crop = { left: 0.25, top: 0, width: 0.75, height: 1 }
+    const saves = harness.replaceProject.mock.calls.length
+    flow.previewCrop(crop)
+    expect(flow.crop.value).toEqual(crop)
+    expect(flow.drawn.value!.crop).toEqual(crop)
+    expect(harness.replaceProject.mock.calls.length).toBe(saves)
+    flow.commitCrop(crop, 'Picture cropped')
+    expect(harness.project.referenceImage!.crop).toEqual(crop)
+    expect(deps.announce).toHaveBeenCalledWith('Picture cropped')
+    expect(harness.history.canUndo.value).toBe(false)
+    // Dragged back out to the whole picture, the crop is taken off.
+    flow.commitCrop(undefined)
+    expect(harness.project.referenceImage).not.toHaveProperty('crop')
+    // A drag that ends where it began saves nothing.
+    const after = harness.replaceProject.mock.calls.length
+    flow.previewCrop(undefined)
+    flow.commitCrop(undefined)
+    expect(harness.replaceProject.mock.calls.length).toBe(after)
+    expect(flow.drawn.value!.crop).toBeUndefined()
+  })
+
+  it('leaves crop mode as the picture is hidden, replaced or removed, and starts a replacement uncropped (ticket 1340)', async () => {
+    const { harness, flow } = setup()
+    await flow.pick(file(), 'strip')
+    flow.commitCrop({ left: 0.5, top: 0, width: 0.5, height: 1 })
+    flow.toggleCrop()
+    expect(flow.cropping.value).toBe(true)
+    flow.toggleCrop()
+    expect(flow.cropping.value).toBe(false)
+    flow.toggleCrop()
+    flow.setShown(false)
+    await flushPromises()
+    expect(flow.cropping.value).toBe(false)
+    flow.toggleCrop()
+    expect(flow.cropping.value).toBe(false)
+    flow.setShown(true)
+    flow.toggleCrop()
+    await flow.pick(file('other.png'), 'bar')
+    expect(flow.cropping.value).toBe(false)
+    expect(harness.project.referenceImage).not.toHaveProperty('crop')
+    flow.commitCrop({ left: 0.5, top: 0, width: 0.5, height: 1 })
+    await flow.confirmRemove()
+    expect(harness.project.referenceImage).toBeUndefined()
+  })
 })

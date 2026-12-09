@@ -31,6 +31,8 @@ const Area = defineComponent({
         }),
         h(ReferencePictureBar, {
           place,
+          aspect: 0.5,
+          cropping: false,
           picture,
           barHeight: 40,
           view,

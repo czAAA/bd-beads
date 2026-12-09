@@ -6,7 +6,7 @@ import { useElementSize } from '../../composables/ui/useElementSize'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { CROP_HANDLES, type CropHandle } from '../../domain/convertSize'
 import { useI18n } from '../../i18n/useI18n'
-import type { HandleId } from '../../rendering/frameHandles'
+import { CROP_HANDLE_PLACES } from '../../rendering/frameHandles'
 import { reachLimit } from '../../rendering/handleSizes'
 import AppButton from '../ui/AppButton.vue'
 import AppHandle from '../ui/AppHandle.vue'
@@ -23,18 +23,6 @@ const { t } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard)
 const cropName = (handle: CropHandle) => controlAction(`crop-${handle}`).name(t.value)
-
-/** Each crop handle as the shared handle's corner or edge (Handle card, ticket 0867). */
-const HANDLE_PLACES: Record<CropHandle, HandleId> = {
-  topLeft: 'top-left',
-  top: 'top',
-  topRight: 'top-right',
-  right: 'right',
-  bottomRight: 'bottom-right',
-  bottom: 'bottom',
-  bottomLeft: 'bottom-left',
-  left: 'left',
-}
 
 const stageEl = ref<HTMLElement>()
 const boxEl = ref<HTMLElement>()
@@ -154,11 +142,11 @@ onBeforeUnmount(() => endDrag())
       <AppHandle
         v-for="handle in CROP_HANDLES"
         :key="handle"
-        :place="HANDLE_PLACES[handle]"
+        :place="CROP_HANDLE_PLACES[handle]"
         :hot="drag?.handle === handle"
         :limit="handleLimit"
         class="convert-crop__handle"
-        :class="{ 'convert-crop__handle--corner': HANDLE_PLACES[handle].includes('-') }"
+        :class="{ 'convert-crop__handle--corner': CROP_HANDLE_PLACES[handle].includes('-') }"
         :style="handleStyle(handle)"
         :aria-label="cropName(handle)"
         :data-testid="`convert-crop-${handle}`"

@@ -22,6 +22,7 @@ function setup() {
     project: () => project,
     view: () => view,
     place: () => place.value,
+    crop: () => undefined,
     covered: () => undefined,
     framed: () => undefined,
     sheet: () => undefined,

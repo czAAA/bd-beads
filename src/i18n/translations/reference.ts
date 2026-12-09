@@ -57,6 +57,8 @@ export interface ReferenceTranslations {
     turned: string
     moved: string
     resized: string
+    /** Crop (ticket 1340): what is announced once the picture's crop changes. */
+    cropped: string
     /** The Project panel's save icon while the picture is not kept on this device. */
     notSaved: string
     /** The picture bar (ticket 0883): the Move grip's name and Tooltip, ··· and its pressed face, the opened part's short
@@ -64,6 +66,8 @@ export interface ReferenceTranslations {
     bar: {
       move: string
       moveBody: string
+      /** The Crop button (ticket 1340): its name and Tooltip body. */
+      crop: { name: string; body: string }
       more: string
       close: string
       /** Picture over the beads (ticket 1009): its name and Tooltip body. */

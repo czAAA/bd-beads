@@ -916,7 +916,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   function shownPicture() {
     const drawn = referenceImage.drawn.value
     const blob = referenceImage.blob.value
-    return drawn && blob ? { blob, place: drawn.place, height: drawn.height } : undefined
+    return drawn && blob ? { blob, place: drawn.place, height: drawn.height, crop: drawn.crop } : undefined
   }
   /** The reference image's picture bar (ticket 0883): the size it covers, Set Frame around the picture and Convert to
    * beads, whose All settings opens Convert image to add to this Project. */
@@ -925,6 +925,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     edit,
     onUndo,
     place: () => referenceImage.place.value,
+    crop: () => referenceImage.crop.value,
     picture: () => referenceImage.blob.value,
     decodePixels: services.decodeImage,
     loadCatalog: loadColorCatalog,

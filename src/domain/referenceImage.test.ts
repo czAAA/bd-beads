@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import {
+  cropPulledBy,
+  leastCropPx,
   newReferenceImage,
+  placeChangedVisibly,
+  pointOnCrop,
   readReferenceImage,
   referenceHeight,
   replacedPicture,
@@ -10,6 +14,7 @@ import {
   snappedAngle,
   turnedBy,
   turnedToward,
+  visibleOf,
   withReferenceImage,
   type ReferenceImage,
   type ReferencePicture,
@@ -141,5 +146,69 @@ describe('reading a stored reference image', () => {
     const withImage = withReferenceImage(project, stored)
     expect(withImage.referenceImage).toEqual(stored)
     expect('referenceImage' in withReferenceImage(withImage, undefined)).toBe(false)
+  })
+})
+
+describe('the crop (ticket 1340)', () => {
+  // The picture is 400 × 200 px, laid 200 grid px wide (100 tall) round (100, 100); its right half is kept.
+  const place = { x: 100, y: 100, width: 200, angle: 0 }
+  const right = { left: 0.5, top: 0, width: 0.5, height: 1 }
+
+  it('puts the kept part where it lies on the picture, whole where there is no crop', () => {
+    expect(visibleOf(place, 100, undefined)).toEqual({ place, height: 100 })
+    expect(visibleOf(place, 100, right)).toEqual({ place: { x: 150, y: 100, width: 100, angle: 0 }, height: 100 })
+  })
+
+  it('turns the kept part with the picture', () => {
+    const kept = visibleOf({ ...place, angle: 90 }, 100, right)
+    expect(kept.place.x).toBeCloseTo(100)
+    expect(kept.place.y).toBeCloseTo(150)
+    expect(kept.place.angle).toBe(90)
+  })
+
+  it('reads a point on the kept part as fractions of the whole picture, and none off it', () => {
+    expect(pointOnCrop(place, 100, right, { x: 90, y: 100 })).toBeUndefined()
+    expect(pointOnCrop(place, 100, right, { x: 150, y: 100 })).toEqual({ u: 0.75, v: 0.5 })
+    expect(pointOnCrop(place, 100, undefined, { x: 110, y: 100 })).toEqual({ u: 0.55, v: 0.5 })
+  })
+
+  it('changes the place by its kept part: a resize or a turn leaves what shows where the change puts it', () => {
+    const doubled = placeChangedVisibly(place, 0.5, right, (visible) => scaledBy(visible, 2, limits))
+    expect(doubled.width).toBe(400)
+    // The kept part's centre stays at (150, 100), as it is after the change, with its size doubled.
+    expect(visibleOf(doubled, 200, right).place).toMatchObject({ x: 150, y: 100, width: 200 })
+    const turnedHalf = placeChangedVisibly(place, 0.5, right, (visible) => turnedBy(visible, 90))
+    expect(visibleOf(turnedHalf, 100, right).place).toMatchObject({ x: 150, y: 100, angle: 90 })
+    expect(placeChangedVisibly(place, 0.5, undefined, (visible) => scaledBy(visible, 2, limits))).toEqual(scaledBy(place, 2, limits))
+  })
+
+  it('pulls an edge through the picture\'s pixels, never moving the picture, and keeps the least a side', () => {
+    // The 400 px picture lies 200 grid px wide, so 20 grid px is 40 picture pixels.
+    expect(cropPulledBy(undefined, 'left', { x: 20, y: 0 }, place, wide, 8)).toEqual({ left: 0.1, top: 0, width: 0.9, height: 1 })
+    expect(cropPulledBy(right, 'left', { x: -1000, y: 0 }, place, wide, 8)).toBeUndefined()
+    expect(cropPulledBy(undefined, 'right', { x: -1000, y: 0 }, place, wide, 8)).toEqual({ left: 0, top: 0, width: 8 / 400, height: 1 })
+  })
+
+  it('reads a pull along the picture\'s own axes when it is turned', () => {
+    const turnedPlace = { ...place, angle: 90 }
+    // Down on the Canvas is along the turned picture's width.
+    const pulled = cropPulledBy(undefined, 'left', { x: 0, y: 20 }, turnedPlace, wide, 8)
+    expect(pulled?.left).toBeCloseTo(0.1)
+  })
+
+  it('has a least that is the smallest size, in pixels, at the scale the picture lies', () => {
+    expect(leastCropPx({ min: 20, max: 2000 }, place, wide)).toBe(40)
+  })
+
+  it('is read back from a saved image, and dropped where it is unreadable or the whole picture', () => {
+    const stored = { ...newReferenceImage(wide, box), crop: right }
+    expect(readReferenceImage(JSON.parse(JSON.stringify(stored)))?.crop).toEqual(right)
+    expect(readReferenceImage({ ...stored, crop: { left: 0, top: 0, width: 1, height: 1 } })?.crop).toBeUndefined()
+    expect(readReferenceImage({ ...stored, crop: { left: 'x', top: 0, width: 1, height: 1 } })?.crop).toBeUndefined()
+    expect(readReferenceImage({ ...stored, crop: { left: 0.6, top: 0, width: 0.9, height: 1 } })?.crop).toEqual({ left: 0.6, top: 0, width: 0.4, height: 1 })
+  })
+
+  it('starts the replacing picture uncropped', () => {
+    expect(replacedPicture({ ...newReferenceImage(wide, box), crop: right }, tall).crop).toBeUndefined()
   })
 })

@@ -5,7 +5,7 @@ import { framedAround } from '../../domain/changeFrame'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { canvasWeave } from '../../domain/layerWeave'
 import type { Project } from '../../domain/project'
-import { referenceHeight, type ReferencePlace } from '../../domain/referenceImage'
+import { referenceHeight, visibleOf, type ReferenceCrop, type ReferencePlace } from '../../domain/referenceImage'
 import type { Translations } from '../../i18n/translations'
 import { marginSheetPx } from '../../rendering/projectRenderer'
 import { placeOnScreen } from '../../rendering/referenceImage'
@@ -20,6 +20,8 @@ export interface PictureBarLayoutDeps {
   project: () => Project | undefined
   view: () => SurfaceView | undefined
   place: () => ReferencePlace | undefined
+  /** The part of the picture that shows now (ticket 1340): its box is the picture's on screen. */
+  crop: () => ReferenceCrop | undefined
   covered: () => Rect | undefined
   /** The Frame Set Frame around the picture would set. */
   framed: () => Rect | undefined
@@ -54,7 +56,8 @@ export function usePictureBarLayout(deps: PictureBarLayoutDeps) {
     const place = deps.place()
     const image = deps.project()?.referenceImage
     if (!view || !place || !image) return undefined
-    return pictureBounds(placeOnScreen(view, place, referenceHeight({ picture: image.picture, place })))
+    const kept = visibleOf(place, referenceHeight({ picture: image.picture, place }), deps.crop())
+    return pictureBounds(placeOnScreen(view, kept.place, kept.height))
   })
 
   const barTop = computed(() => {

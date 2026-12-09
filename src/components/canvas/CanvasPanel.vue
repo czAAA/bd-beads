@@ -343,6 +343,7 @@ const pictureLayout = usePictureBarLayout({
   project: () => activeProject.value,
   view: () => surfaceView.value,
   place: () => referenceImage.place.value,
+  crop: () => referenceImage.crop.value,
   covered: () => pictureBar.box.value,
   framed: () => pictureBar.frameBox.value,
   sheet: () => frameAnchor.value?.sheet,
@@ -723,10 +724,17 @@ const drawingStyle = computed(() => {
                 :place="referenceImage.place.value ?? handled.image.place"
                 :aspect="handled.aspect"
                 :limits="handled.limits"
+                :crop="referenceImage.crop.value"
+                :cropping="referenceImage.cropping.value"
+                :picture="handled.image.picture"
+                :bead="handled.bead"
                 :opacity="handled.image.opacity"
                 :view="handled.view"
                 @preview="referenceImage.preview"
                 @commit="referenceImage.commit"
+                @preview-crop="referenceImage.previewCrop"
+                @commit-crop="referenceImage.commitCrop"
+                @leave-crop="referenceImage.endCrop"
                 :size="referenceSize"
                 :sheet="frameAnchor?.sheet"
                 :bar="pictureLayout.bar.value"
@@ -743,6 +751,9 @@ const drawingStyle = computed(() => {
                 v-if="barShown && handled"
                 ref="pictureBarRef"
                 :place="handled.image.place"
+                :aspect="handled.aspect"
+                :crop="referenceImage.crop.value"
+                :cropping="referenceImage.cropping.value"
                 :picture="pictureLayout.picture.value!"
                 :bar-height="pictureLayout.barHeight.value"
                 :sheet="frameAnchor?.sheet"
@@ -759,6 +770,7 @@ const drawingStyle = computed(() => {
                 @preview="referenceImage.preview"
                 @commit="referenceImage.commit"
                 @width="pictureBarWidth = $event"
+                @crop="referenceImage.toggleCrop"
                 @frame-preview="framePreviewOn = $event"
                 @frame="pictureBar.frameAround"
                 @convert="pictureBar.converting.value ? pictureBar.close() : pictureBar.open()"

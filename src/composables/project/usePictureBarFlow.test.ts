@@ -6,7 +6,7 @@ import type { ColorCatalog } from '../../domain/colorCatalog'
 import { beadsOfLayer } from '../../domain/layerRecord'
 import { paletteColors } from '../../domain/palette'
 import type { Project } from '../../domain/project'
-import { withReferenceImage, type ReferencePlace } from '../../domain/referenceImage'
+import { withReferenceImage, type ReferenceCrop, type ReferencePlace } from '../../domain/referenceImage'
 import { en } from '../../i18n/en'
 import { editHarness } from '../../testUtils/editHarness'
 import { bareProject } from '../../testUtils/layerFields'
@@ -31,12 +31,14 @@ const picture = { name: 'rose.png', type: 'image/png', width: 6, height: 4, byte
 function setup(start: Project = bareProject({ technique: 'loom', beads: { 0: { 0: '#00ff00' } } })) {
   const harness = editHarness(withReferenceImage(start, { picture, place, opacity: 50, shown: true }))
   const at = ref(place)
+  const cropped = ref<ReferenceCrop>()
   const blob = new Blob(['picture'])
   const deps = {
     currentProject: harness.currentProject,
     edit: harness.edit,
     onUndo: harness.history.onUndo,
     place: () => at.value,
+    crop: () => cropped.value,
     picture: () => blob,
     decodePixels: vi.fn(async () => halves),
     loadCatalog: vi.fn(),
@@ -50,7 +52,7 @@ function setup(start: Project = bareProject({ technique: 'loom', beads: { 0: { 0
     reducer: countingReducer(),
   }
   const flow = usePictureBarFlow(deps)
-  return { harness, deps, flow, at }
+  return { harness, deps, flow, at, cropped }
 }
 
 describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
@@ -60,6 +62,30 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     expect(flow.size.value?.grid).toBe('6×4')
     at.value = { x: 40, y: 40, width: 80, angle: 0 }
     expect(flow.size.value?.grid).toBe('4×2')
+  })
+
+  it('sizes only the part that shows, and follows a crop drag (ticket 1340)', () => {
+    const { flow, cropped } = setup()
+    // The right half of the 6 × 4 beads.
+    cropped.value = { left: 0.5, top: 0, width: 0.5, height: 1 }
+    expect(flow.box.value).toEqual({ row: 0, column: 3, rows: 4, columns: 3 })
+    expect(flow.size.value?.grid).toBe('3×4')
+    expect(flow.frameBox.value).toMatchObject({ rows: 4, columns: 3 })
+  })
+
+  it('makes beads only from the saved crop, and holds the preview while it is dragged (ticket 1340)', async () => {
+    const { harness, flow, cropped } = setup()
+    const kept = { left: 0.25, top: 0, width: 0.75, height: 1 }
+    harness.replaceProject(withReferenceImage(harness.project, { ...harness.project.referenceImage!, crop: kept }))
+    cropped.value = kept
+    flow.open()
+    await flushPromises()
+    // Five of the six columns, and none of the cropped-away first.
+    expect(flow.conversion.value?.changes).toHaveLength(20)
+    expect(flow.conversion.value?.changes.some((change) => change.column === 0)).toBe(false)
+    cropped.value = { left: 0.25, top: 0, width: 0.5, height: 0.5 }
+    expect(flow.previewProject.value).toBeUndefined()
+    expect(flow.size.value?.grid).toBe('3×2')
   })
 
   it('sets the Frame round the positions the picture covers', () => {

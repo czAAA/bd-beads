@@ -7,9 +7,12 @@ import {
   newReferenceImage,
   referenceHeight,
   replacedPicture,
+  sameCrop,
+  visibleOf,
   withReferenceImage,
   type OpacityStep,
   type ReferenceBox,
+  type ReferenceCrop,
   type ReferenceImage,
   type ReferencePlace,
   type WidthLimits,
@@ -74,6 +77,10 @@ export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
   const refusal = ref<ImageRejection>()
   /** The place a drag shows before it is let go and saved. */
   const draft = ref<ReferencePlace>()
+  /** The crop a drag shows before it is let go and saved (ticket 1340); `none` is the whole picture. */
+  const draftCrop = ref<{ crop: ReferenceCrop | undefined }>()
+  /** Crop mode is on (ticket 1340): the handles pull the crop, not the size. A view for the session. */
+  const cropping = ref(false)
   const loaded = shallowRef<LoadedPicture>()
   /** Pictures the device refused to keep (ticket 1083), by Project id: shown for the
    * session from here. */
@@ -86,6 +93,14 @@ export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
     () => deps.currentProject()?.id,
     () => (over.value = false),
   )
+  // Crop mode ends with the picture: another Project, or the picture hidden, replaced or removed.
+  watch(
+    () => [deps.currentProject()?.id, image.value?.shown, image.value?.picture.name, image.value?.picture.bytes] as const,
+    () => {
+      cropping.value = false
+      draftCrop.value = undefined
+    },
+  )
 
   /** The Canvas's box, or the part in view on an empty Canvas without a Frame. */
   function box(project: Project): ReferenceBox {
@@ -97,13 +112,17 @@ export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
     return project && referenceWidthLimits(project, box(project))
   })
 
+  /** The kept part of the picture now: a drag's as it goes, else the saved one (ticket 1340). */
+  const cropNow = computed(() => (draftCrop.value ? draftCrop.value.crop : image.value?.crop))
+
   const drawn = computed<DrawnReference | undefined>(() => {
     const project = deps.currentProject()
     const shown = image.value
     const picture = loaded.value
     if (!project || !shown?.shown || picture?.projectId !== project.id || !picture.drawable) return undefined
     const place = draft.value ?? shown.place
-    return { image: picture.drawable.image, place, height: referenceHeight({ picture: shown.picture, place }), opacity: shown.opacity, over: over.value }
+    const crop = cropNow.value
+    return { image: picture.drawable.image, place, height: referenceHeight({ picture: shown.picture, place }), ...(crop ? { crop } : {}), opacity: shown.opacity, over: over.value }
   })
 
   /** Where the picture lies now: a drag's place as it goes, else the saved one (the picture bar's size, ticket 0883). */
@@ -199,9 +218,10 @@ export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
     const project = deps.currentProject()
     if (!project?.referenceImage) return
     save(project, { ...project.referenceImage, shown: !project.referenceImage.shown })
-    const { picture, place, shown } = project.referenceImage
+    const { picture, place, shown, crop } = project.referenceImage
     if (!shown) deps.bringIntoView((surface) => {
-      const { left, top, width, height } = pictureBounds(placeOnScreen(surface, place, referenceHeight({ picture, place })))
+      const kept = visibleOf(place, referenceHeight({ picture, place }), crop)
+      const { left, top, width, height } = pictureBounds(placeOnScreen(surface, kept.place, kept.height))
       return { x: left, y: top, width, height }
     })
   }
@@ -254,6 +274,30 @@ export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
     const project = deps.currentProject()
     if (!project?.referenceImage) return
     save(project, { ...project.referenceImage, place })
+    if (announcement) deps.announce(announcement)
+  }
+
+  /** Crop mode on or off, from the picture bar's Crop (ticket 1340). */
+  function toggleCrop(): void {
+    if (image.value?.shown) cropping.value = !cropping.value
+  }
+
+  function endCrop(): void {
+    cropping.value = false
+  }
+
+  /** A crop handle's drag, drawn as it goes and saved once it is let go. */
+  function previewCrop(next: ReferenceCrop | undefined): void {
+    draftCrop.value = { crop: next }
+  }
+
+  /** A change to the crop, saved: a drag let go or a key. It is a view like the place, not an Undo step. */
+  function commitCrop(next: ReferenceCrop | undefined, announcement?: string): void {
+    draftCrop.value = undefined
+    const project = deps.currentProject()
+    if (!project?.referenceImage || sameCrop(project.referenceImage.crop, next)) return
+    const { crop: _before, ...rest } = project.referenceImage
+    save(project, next ? { ...rest, crop: next } : rest)
     if (announcement) deps.announce(announcement)
   }
 
@@ -317,6 +361,12 @@ export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
     over: readonly(over),
     setOver,
     place,
+    crop: cropNow,
+    cropping: readonly(cropping),
+    toggleCrop,
+    endCrop,
+    previewCrop,
+    commitCrop,
     blob,
     requestRemove,
     cancelRemove,

@@ -1,5 +1,6 @@
 import type { FrameSheet, Rect } from '../domain/canvas'
 import type { FrameEdge } from '../domain/frame'
+import type { CropHandle } from '../domain/convertSize'
 import type { Rotation } from '../domain/grid'
 import { HANDLE_PX, reachLimit } from './handleSizes'
 import type { SurfaceView } from './surfaceView'
@@ -8,6 +9,18 @@ import type { SurfaceView } from './surfaceView'
 // where they stand on screen; what one drags is the Frame's own edge, which a turned view carries to another side. All
 // are drawn as hot corners (MarginSheet card, ticket 0657), a Selection's and a Canvas Area's too (ticket 0807).
 export type HandleId = 'top-left' | 'top' | 'top-right' | 'right' | 'bottom-right' | 'bottom' | 'bottom-left' | 'left'
+
+/** Each crop handle (tickets 1340, 1341) as the shared handle's corner or edge (Handle card, ticket 0867). */
+export const CROP_HANDLE_PLACES: Record<CropHandle, HandleId> = {
+  topLeft: 'top-left',
+  top: 'top',
+  topRight: 'top-right',
+  right: 'right',
+  bottomRight: 'bottom-right',
+  bottom: 'bottom',
+  bottomLeft: 'bottom-left',
+  left: 'left',
+}
 
 export interface Handle {
   id: HandleId
