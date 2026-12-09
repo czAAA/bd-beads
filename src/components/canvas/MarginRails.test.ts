@@ -88,7 +88,7 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
   it('names every tool with its words, each a second trigger of the band\'s', async () => {
     const wrapper = mountRails()
     const rows = control(wrapper, 'margin-rail-tools').findAll('.margin-rail-tools__row')
-    expect(rows.map((row) => row.text())).toEqual(['Mirror the whole Frame', 'Rotate Frame', 'Edit Frame', 'Export', 'Margin color', 'Remove Frame'])
+    expect(rows.map((row) => row.text())).toEqual(['Mirror the whole Frame', 'Rotate Frame', 'Edit Frame', 'Export', 'Add to Shelf', 'Margin color', 'Remove Frame'])
     for (const id of ['mirror', 'rotate', 'edit', 'remove']) await press(wrapper, `margin-rail-${id}`)
     expect([wrapper.emitted('mirror'), wrapper.emitted('rotate'), wrapper.emitted('toggle-edit'), wrapper.emitted('remove')].map((emitted) => emitted?.length)).toEqual([1, 1, 1, 1])
   })

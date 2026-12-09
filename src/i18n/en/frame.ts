@@ -85,7 +85,7 @@ export const frame: FrameTranslations = {
       frameTools: 'Frame tools',
       names: 'Names',
       beadAndTechnique: 'Bead and Technique',
-      tiles: { mirror: 'Mirror', rotate: 'Rotate', edit: 'Edit', export: 'Export', color: 'Color', remove: 'Remove' },
+      tiles: { mirror: 'Mirror', rotate: 'Rotate', edit: 'Edit', export: 'Export', shelf: 'Shelf', color: 'Color', remove: 'Remove' },
     },
     qualityHintLabel: 'What each quality gives',
     qualityHint: 'Quality is for the picture only. Low draws the picture at {low} DPI: a small file, and one a phone can always make. Medium is {medium} DPI, for print. High is {high} DPI, the sharpest. The printable chart is drawn in lines and stays sharp at any zoom.',

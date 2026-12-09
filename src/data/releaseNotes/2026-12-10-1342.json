@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-10",
+  "kind": "changed",
+  "line": {
+    "en": "A Frame's margin has Add to Shelf, which puts the whole Frame on the Shelf under its own name",
+    "ru": "На поле рамки есть «На полку»: вся рамка ложится на полку под своим именем",
+    "uk": "На полі рамки є «На полицю»: уся рамка лягає на полицю під своєю назвою",
+    "be": "На полі рамкі ёсць «На паліцу»: уся рамка кладзецца на паліцу пад сваёй назвай",
+    "zh": "边框的页边有“放上收藏架”，可把整个边框以它自己的名称放上收藏架",
+    "es": "El margen del marco tiene Al estante, que pone el marco entero en el estante con su propio nombre",
+    "pl": "Margines ramki ma Na półkę, które kładzie całą ramkę na półce pod jej własną nazwą"
+  }
+}

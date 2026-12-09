@@ -85,7 +85,7 @@ export const frame: FrameTranslations = {
       frameTools: 'Herramientas del marco',
       names: 'Nombres',
       beadAndTechnique: 'Cuenta y técnica',
-      tiles: { mirror: 'Espejo', rotate: 'Girar', edit: 'Editar', export: 'Exportar', color: 'Color', remove: 'Quitar' },
+      tiles: { mirror: 'Espejo', rotate: 'Girar', edit: 'Editar', export: 'Exportar', shelf: 'Estante', color: 'Color', remove: 'Quitar' },
     },
     qualityHintLabel: 'Qué da cada calidad',
     qualityHint: 'La calidad solo afecta a la imagen. Baja dibuja la imagen a {low} DPI: un archivo pequeño, que un móvil siempre puede crear. Media es {medium} DPI, para imprimir. Alta es {high} DPI, la más nítida. El gráfico para imprimir se dibuja con líneas y se ve nítido con cualquier zoom.',
