@@ -720,7 +720,7 @@ const drawingStyle = computed(() => {
                 image role. -->
               <ReferenceAdjust
                 v-if="handled"
-                :place="handled.image.place"
+                :place="referenceImage.place.value ?? handled.image.place"
                 :aspect="handled.aspect"
                 :limits="handled.limits"
                 :opacity="handled.image.opacity"
