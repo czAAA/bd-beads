@@ -1,6 +1,6 @@
 {
   "date": "2026-12-09",
-  "kind": "new",
+  "kind": "changed",
   "line": {
     "en": "Crop the reference image to hide the parts you don't need, without changing its size",
     "ru": "Обрезайте подложку, чтобы скрыть ненужное, не меняя её размер",
