@@ -196,8 +196,8 @@ function letterAt(content: PageDrawing, letter: string, box: Box, color: string,
 
 /** A swatch drawn like a bead on the page: its fill (in one ink, its tone), a hairline edge and its letter (the key's). */
 export function drawKeySwatch(content: PageDrawing, x: number, y: number, hex: string, letter: string, round: boolean, ink: PrintInk): void {
-  const size = mm(KEY_SWATCH_MM) * K
-  content.roundRect(x * K, y * K, size, size, round ? touchingCorner(size, size) : 0, { fill: ink.fill(hex), stroke: ink.colors.lineStrong, lineWidth: LINE_CELL })
+  const size = mm(KEY_SWATCH_MM)
+  content.roundRect(x * K, y * K, size * K, size * K, round ? touchingCorner(size * K, size * K) : 0, { fill: ink.fill(hex), stroke: ink.colors.lineStrong, lineWidth: LINE_CELL })
   letterAt(content, letter, { x, y, width: size, height: size }, ink.letter(hex), letterPt(KEY_SWATCH_MM))
 }
 

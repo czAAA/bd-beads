@@ -9,7 +9,6 @@ import { paintCells } from '../domain/drawing'
 import type { Project } from '../domain/project'
 import { TECHNIQUES, type Technique } from '../domain/weave'
 import { chartLookOf, drawChartParts, drawKeySwatch, K, letterPt, mmPt, placeBeads, rulerNumberPt } from './chartVector'
-import { touchingCorner } from './beadLook'
 import { COLOR_INK, printInkOf } from './printInk'
 import { BLACK_TONE } from '../domain/printTones'
 import { HELVETICA_CAP_HEIGHT, helveticaWidth } from '../domain/helvetica'
@@ -530,7 +529,7 @@ describe('the chart has no bold lines, each bead its own border and one rim (tic
 
     expect(beads).toHaveLength(12)
     expect(beads.every((bead) => bead.paint.stroke === PRINT_COLORS.lineStrong && bead.paint.lineWidth === cell.width)).toBe(true)
-    expect(beads.every((bead) => Math.abs(bead.radius - touchingCorner(bead.width, bead.height)) < 1e-6)).toBe(true)
+    expect(beads.every((bead) => Math.abs(bead.radius - 0.3 * Math.min(bead.width, bead.height)) < 1e-6)).toBe(true)
     // Each touches the next: one bead's right edge is its neighbour's left, so their edges are one hairline.
     beads.slice(1).forEach((bead, index) => expect(bead.x).toBeCloseTo(beads[index]!.x + beads[index]!.width, 6))
     expect(lines.filter(({ color }) => color === PRINT_COLORS.lineStrong)).toHaveLength(0)
@@ -551,13 +550,16 @@ describe('the chart has no bold lines, each bead its own border and one rim (tic
   })
 
   it('draws a round bead\'s key swatch as the chart\'s bead, filling its 3 mm with the screen\'s corner (ticket 1344)', () => {
-    const rounds: { width: number; height: number; radius: number }[] = []
-    const recorder: PageDrawing = { fillRect: () => {}, lines: () => {}, roundRect: (_x, _y, width, height, radius) => rounds.push({ width, height, radius }), polygon: () => {}, text: () => {} }
-    drawKeySwatch(recorder, 0, 0, DARK, 'B', true, COLOR_INK)
+    const rounds: { x: number; y: number; width: number; height: number; radius: number }[] = []
+    const letters: number[] = []
+    const recorder: PageDrawing = { fillRect: () => {}, lines: () => {}, roundRect: (x, y, width, height, radius) => rounds.push({ x, y, width, height, radius }), polygon: () => {}, text: (_value, x) => letters.push(x) }
+    drawKeySwatch(recorder, 10, 20, DARK, 'B', true, COLOR_INK)
 
     expect(rounds).toHaveLength(1)
     expect(rounds[0]!.width).toBeCloseTo(mmPt(3), 6)
-    expect(rounds[0]!.radius).toBeCloseTo(touchingCorner(mmPt(3), mmPt(3)), 6)
+    expect(rounds[0]!.radius).toBeCloseTo(0.3 * mmPt(3), 6)
+    // Its letter stays centred on it.
+    expect(letters).toEqual([rounds[0]!.x + rounds[0]!.width / 2])
   })
 
   it('keeps an overlap bead\'s tint under its border', () => {
@@ -630,7 +632,7 @@ describe('a Custom frame\'s chart page (ticket 0594)', () => {
 
     expect(beads.filter((bead) => bead.paint.fill !== undefined).length).toBeGreaterThan(0)
     expect(beads.some((bead) => bead.paint.fill === undefined && bead.paint.stroke === PRINT_COLORS.faint)).toBe(true)
-    expect(beads.every((bead) => Math.abs(bead.radius - touchingCorner(bead.width, bead.height)) < 1e-6)).toBe(true)
+    expect(beads.every((bead) => Math.abs(bead.radius - 0.3 * Math.min(bead.width, bead.height)) < 1e-6)).toBe(true)
     expect(new Set(beads.map((bead) => bead.angle.toFixed(3))).size).toBeGreaterThan(1)
   })
 })
