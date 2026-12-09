@@ -25,6 +25,23 @@ export interface PixelCrop {
 export const CROP_HANDLES = ['topLeft', 'top', 'topRight', 'right', 'bottomRight', 'bottom', 'bottomLeft', 'left'] as const
 export type CropHandle = (typeof CROP_HANDLES)[number]
 
+/** The crop with a handle's edges moved by a pixel delta, in the picture's pixels (tickets 1340, 1341): the other edges
+ * stay put, the part stays on the picture with at least `least` pixels a side (fewer only where the picture is smaller). */
+export function cropPulled(crop: PixelCrop, handle: CropHandle, dx: number, dy: number, picture: ImageSize, least: number): PixelCrop {
+  const lower = handle.toLowerCase()
+  const axis = (start: number, extent: number, by: number, length: number, low: boolean, high: boolean) => {
+    const atLeast = Math.min(least, length)
+    let from = start
+    let to = start + extent
+    if (low) from = clamp(Math.round(from + by), 0, to - atLeast)
+    if (high) to = clamp(Math.round(to + by), from + atLeast, length)
+    return [from, to - from] as const
+  }
+  const [x, width] = axis(crop.x, crop.width, dx, picture.width, lower.includes('left'), lower.includes('right'))
+  const [y, height] = axis(crop.y, crop.height, dy, picture.height, handle.startsWith('top'), handle.startsWith('bottom'))
+  return { x, y, width, height }
+}
+
 /** The whole picture as the part: weave Whole picture. */
 export function fullCrop({ width, height }: ImageSize): PixelCrop {
   return { x: 0, y: 0, width, height }

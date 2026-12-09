@@ -16,7 +16,7 @@ async function openPage(page: Page, technique?: string) {
 }
 
 /** The page's controls a person can reach before pressing anything (the strip's Menu and Close are outside the page):
- * every visible, focusable one, the crop's eight handles counted as one (DS-1), and whether each stands whole in the window. */
+ * every visible, focusable one, the crop's eight handles (in crop mode only) counted as one, and whether each stands whole in the window. */
 function firstWindow(page: Page) {
   return page.getByTestId('convert-image-wizard').evaluate((root) => {
     const controls = [...root.querySelectorAll<HTMLElement>('button, input, select, [tabindex]')].filter((element) => {
@@ -61,7 +61,7 @@ test.describe('Convert image layouts', () => {
       const shown = await firstWindow(page)
       // DS-1's dozen, DS-3's Clean up button (ticket 0906), Auto-fix lighting's switch (ticket 0907) and its sun button (0908).
       expect(shown.count, shown.names.join(', ')).toBeLessThanOrEqual(15)
-      expect(shown.handles).toBe(8)
+      expect(shown.handles).toBe(0)
       expect(shown.cut).toEqual([])
       // At the 18px root Clean up's button (ticket 0906) stands under the pinned foot until the column scrolls, at 1440 × 900
       // too since Auto-fix lighting's row (0907), by at most that row and its 10: scrolled, it stands whole above the foot.
@@ -135,13 +135,14 @@ test.describe('Convert image layouts', () => {
   })
 })
 
-test.describe('Convert image crop (ticket 0898)', () => {
-  test('opens on the whole picture, and a dragged corner keeps the part, read live and after', async ({ page }) => {
+test.describe('Convert image crop (ticket 1341)', () => {
+  test('crop mode drags a corner freely, converts on Done, and Keep all puts the whole back', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await openPage(page)
     await setConvertWidth(page, 30)
-    await expect(page.getByTestId('convert-crop-line')).toHaveCount(0)
-    const picture = (await page.getByTestId('convert-image-canvas').boundingBox())!
+    await expect(page.getByTestId('convert-crop-stage')).toHaveCount(0)
+    await page.getByTestId('convert-crop').click()
+    const picture = (await page.getByTestId('convert-crop-canvas').boundingBox())!
     const corner = (await page.getByTestId('convert-crop-bottomRight').boundingBox())!
     // At the whole picture's corner: nothing cropped in.
     expect(Math.abs(corner.x + corner.width / 2 - (picture.x + picture.width))).toBeLessThan(2)
@@ -149,16 +150,17 @@ test.describe('Convert image crop (ticket 0898)', () => {
     await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2)
     await page.mouse.down()
     await page.mouse.move(corner.x + corner.width / 2 - picture.width / 2, corner.y + corner.height / 2 - picture.height / 2, { steps: 6 })
-    await expect(page.getByTestId('convert-crop-size')).toContainText('15×10 beads')
     await page.mouse.up()
-    await expect(page.getByTestId('convert-crop-size')).toHaveCount(0)
-    await expect(page.getByTestId('convert-kept')).toContainText('keeping 15×10')
-    await expect(page.getByTestId('convert-result')).toContainText('15×10 beads')
-    await expect(page.getByTestId('convert-width-range')).toHaveAttribute('aria-valuenow', '15')
+    // Nothing converts while crop mode is on.
+    await expect(page.getByTestId('convert-keep-all')).toHaveCount(0)
+    await page.getByTestId('convert-crop-done').click()
+    await expect(page.getByTestId('convert-crop-stage')).toHaveCount(0)
+    await expect(page.getByTestId('convert-keep-all')).toBeVisible()
+    await expect(page.getByTestId('convert-result')).not.toContainText('30×20')
 
     await page.getByTestId('convert-keep-all').click()
-    await expect(page.getByTestId('convert-kept')).toHaveCount(0)
-    await expect(page.getByTestId('convert-result')).toContainText('30×20')
+    await expect(page.getByTestId('convert-keep-all')).toHaveCount(0)
+    await expect(page.getByTestId('convert-result')).not.toContainText('15×10')
   })
 
   test.describe('on touch', () => {
@@ -167,6 +169,9 @@ test.describe('Convert image crop (ticket 0898)', () => {
     test('a finger on a handle drags it and never scrolls the page', async ({ page }) => {
       await openPage(page)
       await setConvertWidth(page, 30)
+      await page.getByTestId('convert-crop').click()
+      await expect.poll(async () => (await page.getByTestId('convert-crop-canvas').boundingBox())?.width ?? 0).toBeGreaterThan(100)
+      await page.waitForTimeout(200)
       const corner = (await page.getByTestId('convert-crop-bottomRight').boundingBox())!
       const x = corner.x + corner.width / 2
       const y = corner.y + corner.height / 2
@@ -176,7 +181,8 @@ test.describe('Convert image crop (ticket 0898)', () => {
       await touch('touchStart', [{ x, y }])
       for (let step = 1; step <= 6; step += 1) await touch('touchMove', [{ x: x - step * 20, y: y - step * 20 }])
       await touch('touchEnd', [])
-      await expect(page.getByTestId('convert-kept')).toBeVisible()
+      await page.getByTestId('convert-crop-done').click()
+      await expect(page.getByTestId('convert-keep-all')).toBeVisible()
       expect(await scrolled()).toBe(false)
     })
   })

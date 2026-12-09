@@ -32,9 +32,9 @@ export function useConvertFootLines() {
     return source === 'exact' ? undefined : catalogName(source)
   })
 
-  /** The result: the size, the colors (a kept part's, with the whole it was kept from), the beads needed. */
+  /** The result: the size, the colors, the beads needed. */
   const lines = computed(() => {
-    const shown = result.value?.kept ?? result.value
+    const shown = result.value
     if (!ready.value || !shown) return undefined
     // Too few codes in the Finishes on (ticket 0901) says why fewer come out; otherwise, that the picture has no more
     // to give (ticket 0928).
@@ -46,11 +46,10 @@ export function useConvertFootLines() {
       : wizard.foundColorCount.value < wizard.maxColors.value && givenIn.value
       ? fillBlanks(words.value.fewerFound.allGiven, { colors: count, bead: givenIn.value })
       : count
-    const kept = result.value?.kept && fillBlanks(words.value.resultKeptFrom, { columns: wizard.dimensions.value.columns, rows: wizard.dimensions.value.rows })
     return {
       grid: shown.grid,
       measured: shown.measured,
-      colors: kept ? `${colors} · ${kept}` : colors,
+      colors,
       beads: beadsNeeded.value,
       goesWhere: wizard.addsToCanvas ? words.value.resultGoesWhere : undefined,
     }

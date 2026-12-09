@@ -80,8 +80,6 @@ export interface ConvertTranslations {
       bandMakeEmpty: string
       bandBackground: string
       bandCompare: string
-      /** The result's line after a kept part's size: the whole grid it was kept from. */
-      resultKeptFrom: string
       /** Size (ticket 0747): the unit row's label ("units", ticket 0863), a slider's value in each unit, its max end
        * ("max {value}"), and what Width does, behind its Info. */
       units: string
@@ -181,10 +179,10 @@ export interface ConvertTranslations {
       resultBeadsNeeded: string
       resultBeadsNeededCount: string
       resultGoesWhere: string
-      /** The crop on the picture (ticket 0898): the kept chip ("keeping 34×38", Keep all) and the size chip's measure. */
-      keeping: string
+      /** The crop on the picture (ticket 1341): Keep all on the beads, and the column's Crop button and its Done. */
       keepAll: string
-      cropMeasure: string
+      cropButton: string
+      cropDone: string
       /** Clean up (ticket 0906, DS-3): the popover's title, the button's name (`{line}` its first line), Info, switch,
        * steps and their off reason, the counts, the pixel-art lines, and Drop colors used by few beads with its Info, stepper names
        * and result (`colorsJoined` then `joinedBeads`, joined by " · "). */

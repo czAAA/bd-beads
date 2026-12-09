@@ -419,6 +419,33 @@ describe('the Convert image picture row', () => {
   }
 })
 
+// The crop on the picture (ticket 1341): a handle moves in picture pixels, never snapped to the beads.
+describe('the Convert image crop mode', () => {
+  const wide = async () => ({ width: 400, height: 300, data: new Uint8ClampedArray(400 * 300 * 4).fill(200) })
+
+  it('moves a corner handle by less than one bead by exactly that many picture pixels', async () => {
+    const mounted = await mountAt(ConvertPageHost, { ...props, decodeImage: wide }, { locale: 'en', width: 1366 })
+    await pictureSet(mounted.root)
+    const find = (testid: string) => mounted.root.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!
+    find('convert-crop').click()
+    await settleForMeasuring()
+
+    // A bead is 400 px over 60 beads, 6.7 picture pixels: 5 px is under one.
+    const perPixel = find('convert-crop-canvas').getBoundingClientRect().width / 400
+    const lineWidth = () => find('convert-crop-line').getBoundingClientRect().width / perPixel
+    expect(lineWidth()).toBeCloseTo(400, 0)
+    const handle = find('convert-crop-bottomRight')
+    const at = handle.getBoundingClientRect()
+    const from = { clientX: at.left + at.width / 2, clientY: at.top + at.height / 2, bubbles: true, pointerId: 1, button: 0 }
+    handle.dispatchEvent(new PointerEvent('pointerdown', from))
+    window.dispatchEvent(new PointerEvent('pointermove', { ...from, clientX: from.clientX - 5 * perPixel, pointerId: 1 }))
+    await settleForMeasuring()
+    window.dispatchEvent(new PointerEvent('pointerup', { ...from, clientX: from.clientX - 5 * perPixel, pointerId: 1 }))
+
+    expect(lineWidth()).toBeCloseTo(395, 0)
+  })
+})
+
 // The background still found once its popover closes (ticket 0930): Escape leaves Background pressed and the chip whole
 // over the beads, inside their half, in the longest wording and on a phone.
 describe('the Convert image background chip', () => {

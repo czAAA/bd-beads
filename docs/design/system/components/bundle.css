@@ -64,10 +64,9 @@
   --convert-crop-line: 1.5px; /* ConvertImage card (DS-1, ticket 0898): the ink line round a crop on the picture. */
   --convert-crop-halo: 4px; /* ConvertImage card (ticket 0898): the canvas halo round the crop's line. */
   --convert-crop-halo-color: color-mix(in srgb, var(--canvas) 75%, transparent); /* ConvertImage card (ticket 0898): the halo's canvas at 75%. */
-  --convert-kept-chip-height: 36px; /* ConvertImage card (ticket 0898): the kept chip on a crop's top edge ("keeping 34×38", Keep all). */
-  --convert-kept-chip-height-touch: 40px; /* ConvertImage card (ticket 0898): the kept chip on a coarse pointer. */
-  --convert-keep-all-height: 28px; /* ConvertImage card (ticket 0898): Keep all in the kept chip. */
-  --convert-size-chip-gap: 26px; /* ConvertImage card (ticket 0898): the size chip's room right of the crop handle held. */
+  --convert-kept-chip-height: 36px; /* ConvertImage card (ticket 0898): the Keep all chip on the beads and Done in crop mode. */
+  --convert-kept-chip-height-touch: 40px; /* ConvertImage card (tickets 0898, 1341): the same chips on a coarse pointer. */
+  --convert-keep-all-height: 28px; /* ConvertImage card (ticket 0898): Keep all and Done inside their chips. */
   --convert-result-button-height: 48px; /* ConvertImage card (DS-3, ticket 0900): the Clean up button under Colors, at least this tall. */
   --convert-result-button-height-touch: 52px; /* ConvertImage card (ticket 0900): the Clean up button on a coarse pointer. */
   --convert-cleaned-ring: 2px; /* ConvertImage card (ticket 0900): the marker ring round each bead Clean up changed, while its popover is open. */
@@ -143,7 +142,7 @@
   --convert-layer-pinned: 1; /* A sticky row over what scrolls under it: the column's foot, the Colors list's header. */
   --convert-layer-handle: 2; /* The crop's handles and the ring over the clipped picture; a corner one above. */
   --convert-layer-tools: 3; /* The preview's floating bar and the chips over its halves. */
-  --convert-layer-chip: 4; /* Over the bar: the kept chip, the size chip, the pressed disc. */
+  --convert-layer-chip: 4; /* Over the bar: the Keep all chip, Done, the pressed disc. */
   --convert-layer-dropping: 5; /* A picture dragged over the page: the drop look over all of it. */
   --convert-layer-popover: 6; /* The converter's popovers and the neighbours' card, over everything else on the page. */
   --slider-mark-width: 2px; /* ValueSlider card: a mark across the track. */

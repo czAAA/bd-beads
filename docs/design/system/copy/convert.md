@@ -283,3 +283,13 @@ The compact Loading state (Loading card) shown in Convert image's foot and in Co
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
 | Finding the colors | Подбираем цвета | Добираємо кольори | Падбіраем колеры | 正在查找颜色 | Buscando los colores | Szukam kolorów |
+
+## Crop on the picture (ticket 1341)
+
+Crop mode on the Convert image picture (ConvertImage card; the handle names are the table above's, "Crop: top edge"). The words are the noun the handle names already use, so Crop is one word in each language (`oneWordPerThing`). The Tooltip is one sentence ending in a full stop. Keep all is the existing string ("Keep all", "Оставить всё"). Gone with this ticket, in every language: "keeping {w}×{h}", the size chip's "≈ {measure}" and the result line's "kept from {W}×{H}".
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Crop (the button by the picture's thumbnail) | Обрезка | Обрізання | Абрэзка | 裁剪 | Recorte | Kadrowanie |
+| Done (leaves crop mode and converts the part) | Готово | Готово | Гатова | 完成 | Listo | Gotowe |
+| Choose the part of the picture to turn into beads. (Crop's Tooltip) | Выберите часть изображения, которая станет бисером. | Виберіть частину зображення, яка стане бісером. | Абярыце частку выявы, якая стане бісерам. | 选择图片中要变成珠子的部分。 | Elige la parte de la imagen que se convertirá en cuentas. | Wybierz część obrazu, która zamieni się w koraliki. |

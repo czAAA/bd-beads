@@ -246,6 +246,7 @@ export interface ToolsTranslations {
     makeEmpty: string
     backgroundTool: string
     compare: string
+    convertCrop: string
     remapColor: string
     emptyColor: string
     /** "A, B, C." from the item names. */

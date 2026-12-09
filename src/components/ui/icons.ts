@@ -28,6 +28,7 @@ export const ICON_NAMES = [
   'contrast',
   'convert-to-beads',
   'copy',
+  'crop',
   'cut',
   'delete',
   'device',

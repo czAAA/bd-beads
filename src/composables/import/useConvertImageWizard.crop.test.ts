@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { effectScope, nextTick } from 'vue'
+import { startingSize } from '../../domain/convertSize'
 import { frameOf } from '../../domain/layerRecord'
 import type { PixelData } from '../../domain/imageConversion'
 import { useConvertImageWizard } from './useConvertImageWizard'
@@ -32,127 +33,122 @@ async function setup(...pictures: PixelData[]) {
   return { wizard, setNext }
 }
 
-/** The bottom-right corner dragged up and left by whole beads, as the preview's handle does. */
-function pullCorner(wizard: ReturnType<typeof useConvertImageWizard>, columns: number, rows: number) {
+type Wizard = Awaited<ReturnType<typeof setup>>['wizard']
+
+/** Crop mode on, the bottom-right corner dragged up and left by picture pixels, crop mode off (Done). */
+function cropTo(wizard: Wizard, dx: number, dy: number) {
+  wizard.toggleCrop()
   wizard.beginCrop()
-  wizard.pullCrop('bottomRight', columns, rows)
+  wizard.pullCrop('bottomRight', dx, dy)
   wizard.endCrop()
+  wizard.doneCrop()
 }
 
-describe('useConvertImageWizard the crop (ticket 0898)', () => {
-  it('opens on the whole picture, never cropped in, and Create Project makes every bead shown', async () => {
+describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
+  it('opens on the whole picture, never cropped, and Create Project makes every bead shown', async () => {
     const { wizard } = await setup()
+    expect(wizard.cropped.value).toBe(false)
     expect(wizard.dimensions.value).toEqual({ columns: 60, rows: 59 })
-    expect(wizard.crop.value).toEqual({ rect: { row: 0, column: 0, rows: 59, columns: 60 }, cropped: false })
-    const project = wizard.createProject()!
-    expect(frameOf(project)).toMatchObject({ columns: 60, rows: 59 })
+    expect(frameOf(wizard.createProject()!)).toMatchObject({ columns: 60, rows: 59 })
   })
 
-  it('keeps exactly the beads inside a dragged corner, converting nothing again, and reads the part', async () => {
+  it('moves a handle freely in picture pixels while nothing converts, and enters crop mode on the whole picture', async () => {
     const { wizard } = await setup()
     const beads = wizard.previewGrid.value
-    pullCorner(wizard, -26, -21)
+    wizard.toggleCrop()
+    expect(wizard.cropping.value).toBe(true)
+    expect(wizard.cropShown.value).toEqual({ x: 0, y: 0, width: 240, height: 236 })
 
-    expect(wizard.kept.value).toEqual({ row: 0, column: 0, rows: 38, columns: 34 })
-    expect(wizard.crop.value).toEqual({ rect: { row: 0, column: 0, rows: 38, columns: 34 }, cropped: true })
+    wizard.beginCrop()
+    wizard.pullCrop('bottomRight', -103, -77)
+    expect(wizard.cropShown.value).toEqual({ x: 0, y: 0, width: 137, height: 159 })
+    wizard.pullCrop('topLeft', 3, 5)
+    // A pull is from where the drag began, so the second moves the other corner only.
+    expect(wizard.cropShown.value).toEqual({ x: 3, y: 5, width: 237, height: 231 })
+    wizard.endCrop()
+
+    expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 240, height: 236 })
     expect(wizard.previewGrid.value).toBe(beads)
-    expect(wizard.dimensions.value).toEqual({ columns: 60, rows: 59 })
-    // Width reads the part, its range the part's 136 px.
-    expect(wizard.sizing.value.width).toBe(34)
-    expect(wizard.sizing.value.range).toEqual({ min: 8, max: 136 })
-    expect(frameOf(wizard.createProject()!)).toMatchObject({ columns: 34, rows: 38 })
+    expect(wizard.cropped.value).toBe(false)
   })
 
-  it('counts only the kept part’s colors', async () => {
+  it('converts the part on Done as if the picture had opened cropped: its defaults, its colors alone', async () => {
     const { wizard } = await setup()
-    expect(wizard.usedColorCount.value).toBe(4)
-    pullCorner(wizard, -40, -40)
+    cropTo(wizard, -120, -118)
+
+    expect(wizard.cropping.value).toBe(false)
+    expect(wizard.cropped.value).toBe(true)
+    expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 120, height: 118 })
+    const opening = startingSize({ width: 120, height: 118 })
+    expect(wizard.dimensions.value.columns).toBe(opening.width)
+    expect(wizard.colorsMax.value).toBe(1)
     expect(wizard.usedColorCount.value).toBe(1)
+    expect(frameOf(wizard.createProject()!)).toMatchObject({ columns: opening.width })
   })
 
-  it('converts the part again at a new Width, and Keep all puts the whole back at the Width it had', async () => {
+  it('converts nothing when crop mode ends with the crop unchanged, or dragged back onto the whole', async () => {
     const { wizard } = await setup()
-    pullCorner(wizard, -26, -21)
-    wizard.setWidth(68)
+    wizard.setWidth(40)
+    wizard.toggleCrop()
+    wizard.toggleCrop()
+    expect(wizard.cropped.value).toBe(false)
+    expect(wizard.dimensions.value.columns).toBe(40)
 
-    expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 136, height: 152 })
-    expect(wizard.kept.value).toBeUndefined()
-    expect(wizard.dimensions.value.columns).toBe(68)
-    expect(wizard.crop.value?.cropped).toBe(true)
+    cropTo(wizard, -50, -50)
+    expect(wizard.cropped.value).toBe(true)
+    wizard.setWidth(30)
+    wizard.toggleCrop()
+    wizard.doneCrop()
+    expect(wizard.dimensions.value.columns).toBe(30)
+  })
 
+  it('steps a focused handle by one bead at the size on show, ten with Shift, never below 8 pixels', async () => {
+    const { wizard } = await setup()
+    wizard.toggleCrop()
+    // 4 × 4 px a bead at Width 60.
+    wizard.nudgeCrop('left', 1, 0)
+    expect(wizard.cropShown.value).toEqual({ x: 4, y: 0, width: 236, height: 236 })
+    wizard.nudgeCrop('top', 0, 10)
+    expect(wizard.cropShown.value).toMatchObject({ y: 40, height: 196 })
+    wizard.nudgeCrop('right', -1000, 0)
+    expect(wizard.cropShown.value).toMatchObject({ x: 4, width: 8 })
+  })
+
+  it('puts the whole picture back at its defaults with Keep all', async () => {
+    const { wizard } = await setup()
+    cropTo(wizard, -120, -118)
+    wizard.setWidth(100)
     wizard.keepAll()
+    expect(wizard.cropped.value).toBe(false)
     expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 240, height: 236 })
     expect(wizard.dimensions.value).toEqual({ columns: 60, rows: 59 })
-    expect(wizard.crop.value?.cropped).toBe(false)
-  })
-
-  it('counts the colors from the part once it is converted again', async () => {
-    const { wizard } = await setup()
-    // 20 × 19 beads in the red quarter, then twice the detail of it.
-    pullCorner(wizard, -40, -40)
-    wizard.setWidth(40)
-    expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 80, height: 76 })
-    expect(wizard.colorsMax.value).toBe(1)
-  })
-
-  it('moves the part whole, kept on the picture, and steps a handle by whole beads', async () => {
-    const { wizard } = await setup()
-    pullCorner(wizard, -26, -21)
-    wizard.beginCrop()
-    wizard.shiftCrop(100, 5)
-    wizard.endCrop()
-    expect(wizard.kept.value).toEqual({ row: 5, column: 26, rows: 38, columns: 34 })
-
-    wizard.nudgeCrop('left', 1, 0)
-    expect(wizard.kept.value).toEqual({ row: 5, column: 27, rows: 38, columns: 33 })
-  })
-
-  it('pulls a part of the picture by whole beads at the size on show once it was converted again', async () => {
-    const { wizard } = await setup()
-    pullCorner(wizard, -26, -21)
-    wizard.setWidth(68)
-    // 136 px over 68 beads: 2 px a bead, so ten beads more to the right are 20 px more of the picture.
-    wizard.beginCrop()
-    wizard.pullCrop('right', 10, 0)
-    wizard.endCrop()
-    expect(wizard.part.value).toMatchObject({ x: 0, y: 0, width: 156 })
-    expect(wizard.dimensions.value.columns).toBe(78)
   })
 
   it('turns and flips the part with the picture, on the same piece of it', async () => {
     const { wizard } = await setup()
-    pullCorner(wizard, -26, -21)
+    cropTo(wizard, -104, -84)
     wizard.turn()
     // The top-left 136 × 152 px of a 240 × 236 picture is, turned, its top-right 152 × 136 px.
     expect(wizard.part.value).toEqual({ x: 84, y: 0, width: 152, height: 136 })
-    expect(wizard.crop.value?.cropped).toBe(true)
-    expect(wizard.dimensions.value).toEqual({ columns: 38, rows: 34 })
+    expect(wizard.cropped.value).toBe(true)
 
     wizard.flip()
     expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 152, height: 136 })
   })
 
-  it('converts the part again at a new Height too', async () => {
-    const { wizard } = await setup()
-    pullCorner(wizard, -26, -21)
-    wizard.setHeight(76)
-    expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 136, height: 152 })
-    expect(wizard.dimensions.value.rows).toBe(76)
-  })
-
   it('keeps the Width on a turn with nothing cropped, on the whole turned picture', async () => {
     const { wizard } = await setup()
     wizard.turn()
-    expect(wizard.crop.value?.cropped).toBe(false)
+    expect(wizard.cropped.value).toBe(false)
     expect(wizard.dimensions.value.columns).toBe(60)
   })
 
   it('opens a new picture on the whole, the crop never kept (ADR 0010)', async () => {
     const { wizard, setNext } = await setup(quarters(), quarters())
-    pullCorner(wizard, -26, -21)
-    wizard.setWidth(68)
+    cropTo(wizard, -120, -118)
     await setNext()
-    expect(wizard.crop.value).toEqual({ rect: { row: 0, column: 0, rows: 59, columns: 60 }, cropped: false })
+    expect(wizard.cropped.value).toBe(false)
+    expect(wizard.cropping.value).toBe(false)
     expect(wizard.dimensions.value).toEqual({ columns: 60, rows: 59 })
   })
 })

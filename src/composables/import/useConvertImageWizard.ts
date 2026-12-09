@@ -1,7 +1,6 @@
 import { computed, inject, onScopeDispose, provide, readonly, ref, shallowRef, toRaw, watch, type InjectionKey } from 'vue'
 import { catalogSwatches } from '../../domain/beadSwatch'
 import { BACKGROUND_TOLERANCE, backgroundShare, findBackground, withoutBackground, type BackgroundMark } from '../../domain/convertBackground'
-import { keptGrid } from '../../domain/convertKeep'
 import { brandOfColorCatalog, colorCatalogOf, DEFAULT_BEAD, findBead } from '../../domain/beads'
 import { clamp } from '../../domain/clamp'
 import type { ColorCatalog, Finish } from '../../domain/colorCatalog'
@@ -53,11 +52,11 @@ import { brandColors, createPalette, defaultPalette } from '../../domain/palette
 import { pictureKind } from '../../domain/pictureKind'
 import type { Grid } from '../../domain/project'
 import { estimatedSizeMm } from '../../domain/projectSize'
-import { columnCycle, rowCycle, weaveSettings, type Technique, type TechniqueSettings } from '../../domain/weave'
+import { weaveSettings, type Technique, type TechniqueSettings } from '../../domain/weave'
 import { createColorReductionQueue } from '../../services/colorReducer'
 import { useColorReduction } from './useColorReduction'
 import { useConvertCleanUp } from './useConvertCleanUp'
-import { useConvertCrop, type CropBeads } from './useConvertCrop'
+import { useConvertCrop } from './useConvertCrop'
 import { useConvertFinishes } from './useConvertFinishes'
 import { useConvertLighting } from './useConvertLighting'
 
@@ -183,26 +182,17 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     lastWasTolerance = false
   }
 
-  // The crop on the picture (ticket 0898): a part of the beads kept as they are, or a part of the picture converted.
-  const beadsOf = (at: Sample | undefined): CropBeads | undefined =>
-    at && { part: at.part, pixelsPerBead: at.pixelsPerBead, frameRow: at.lattice.frameRow, frameColumn: at.lattice.frameColumn, grid: at.grid, lattice: at.lattice }
+  // The crop on the picture (ticket 1341): a part of the picture in its pixels, converted as if the picture had opened cropped.
   const crop = useConvertCrop({
     image,
-    rest: () => beadsOf(rest.value),
-    shown: () => beadsOf(live.value),
-    cycles: () => ({ rowCycle: rowCycle(weave.value), columnCycle: columnCycle(weave.value) }),
+    pixelsPerBead: () => woven.value.pixelsPerBead,
+    defaults: (at) => startingSize(at, kind.value),
     width: widthBeads,
     height: heightBeads,
     lead,
-    beginMove: () => (moving.value = true),
-    endMove: () => {
-      moving.value = false
-      settle()
-    },
   })
-  const kept = crop.kept
 
-  /** The part of the picture to weave: the whole picture, or the part the crop holds once converted again. */
+  /** The part of the picture to weave: the whole picture, or the part the crop holds. */
   const part = computed<PixelCrop>(() => {
     const picture = image.value
     if (!picture) return { x: 0, y: 0, width: 1, height: 1 }
@@ -247,20 +237,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   const sizingOf = (at: PixelCrop) => sizingFor(sizingInputOf(at))
   const woven = computed(() => sizingOf(part.value))
   const dimensions = computed(() => woven.value.grid)
-  /** What Width and Height read (ticket 0898): with a part of the beads kept, its size over the pixels it stands on,
-   * with that part's range and marks; else the beads woven. */
-  const sizing = computed(() => {
-    const at = kept.value
-    const pixels = at && crop.cropPixels()
-    if (!at || !pixels) return woven.value
-    return sizingFor({ ...sizingInputOf(pixels), width: at.columns, height: at.rows, linked: false })
-  })
-  // A kept part that no longer fits the beads (another Bead or Technique) goes.
-  watch(dimensions, (size) => {
-    const at = kept.value
-    if (at && (at.row + at.rows > size.rows || at.column + at.columns > size.columns)) kept.value = undefined
-  })
-
   /** A Width in beads as the piece's width in mm through the Bead, for the slider's labels. */
   function widthMmOf(beads: number): number {
     return Math.round(estimatedSizeMm({ columns: beads, rows: 1 }, bead.value, technique.value).widthMm)
@@ -271,15 +247,12 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     return Math.round(estimatedSizeMm({ columns: 1, rows: beads }, bead.value, technique.value).heightMm)
   }
 
-  /** A new Width converts again: after a crop, the part it holds, at more or less detail (ticket 0898). */
   function setWidth(beads: number) {
-    crop.beforeResize()
     widthBeads.value = beads
     lead.value = 'width'
   }
 
   function setHeight(beads: number) {
-    crop.beforeResize()
     heightBeads.value = beads
     lead.value = 'height'
   }
@@ -303,9 +276,9 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     settle()
   }
 
-  /** A new picture opens on the whole, the crop never kept (ADR 0010, ticket 0898), and the steps go. */
+  /** A new picture opens on the whole, the crop never kept (ADR 0010, ticket 1341), and the steps go. */
   function restartPart() {
-    crop.keepAll()
+    crop.clear()
     forgetMarks()
   }
 
@@ -322,7 +295,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
       image.value = decoded
       pictureSize.value = decoded.ownSize ?? { width: decoded.width, height: decoded.height }
       fileName.value = file.name
-      if (first) {
+      if (first || crop.cut.value) {
         const opening = startingSize(decoded, kind.value)
         widthBeads.value = opening.width
         heightBeads.value = opening.height
@@ -338,7 +311,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     }
   }
 
-  /** Turn 90°: the picture's sides swap, before sampling; a crop turns with it, on the same piece (ticket 0898). */
+  /** Turn 90°: the picture's sides swap, before sampling; a crop turns with it, on the same piece (ticket 1341). */
   function turn() {
     const picture = image.value
     if (!picture) return
@@ -707,23 +680,17 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     const reduced = await reducedFor(count)
     if (!frameSampled.value) return []
     const at = cleanUp.cleanedOf(reduced)
-    const beads = convertFrame(at.raw, at.reduced, at.found)
-    return kept.value ? keptGrid(beads, kept.value) : beads
+    return convertFrame(at.raw, at.reduced, at.found)
   }
 
   /** How many bead colors the beads use, counted after the match (ticket 0863): the rows not set to empty. */
-  const usedColorCount = computed(() => {
-    const part = kept.value
-    if (!part) return rows.value.filter((row) => row.result).length
-    return new Set(keptGrid(grid.value, part).flatMap((cells) => cells.map((cell) => cell.color)).filter((color) => color !== null)).size
-  })
+  const usedColorCount = computed(() => rows.value.filter((row) => row.result).length)
   const emptyColorCount = computed(() => rows.value.filter((row) => !row.result).length)
 
   /** The Project the converted grid at rest makes: the page's own setup, the grid and its Palette (spec 0645). */
   function projectAtRest() {
     if (!image.value || !rest.value) return undefined
-    const part = kept.value
-    const size = part ? { columns: part.columns, rows: part.rows } : rest.value.grid
+    const size = rest.value.grid
     return createProjectFromImage({
       name: projectName.value,
       technique: technique.value,
@@ -731,7 +698,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
       beadId: bead.value.id,
       makerName: makerName.value.trim(),
       size: { width: size.columns, height: size.rows, unit: 'beads' },
-      grid: part ? keptGrid(grid.value, part) : grid.value,
+      grid: grid.value,
       palette: palette.value,
     })
   }
@@ -742,21 +709,16 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     return projectAtRest()
   }
 
-  /** Add to Canvas (ticket 0883): the beads at rest, the kept part's where one is kept, whatever was moving settled. */
+  /** Add to Canvas (ticket 0883): the beads at rest, whatever was moving settled. */
   function canvasGrid(): Grid {
     settle()
-    const part = kept.value
-    return part ? keptGrid(grid.value, part) : grid.value
+    return grid.value
   }
 
   /** The Project as it would be created now, for Review's counts; none without a picture. */
   const draftProject = computed(() => projectAtRest())
-  /** How many beads the Project will hold: the kept part's, with no empty place counted (Review's summary). */
-  const beadCount = computed(() => {
-    const part = kept.value
-    const cells = part ? keptGrid(grid.value, part) : grid.value
-    return cells.reduce((sum, row) => sum + row.filter((cell) => cell.color !== null).length, 0)
-  })
+  /** How many beads the Project will hold, with no empty place counted (Review's summary). */
+  const beadCount = computed(() => grid.value.reduce((sum, row) => sum + row.filter((cell) => cell.color !== null).length, 0))
 
   return {
     // Setup
@@ -791,7 +753,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     pictureKind: kind,
     part,
     /** @internal The sampling tests weave a part of their own while a handle would move one, to see its centre pixels. */
-    setPart: (next: PixelCrop) => (crop.cut.value = next),
+    setPart: (next?: PixelCrop) => (crop.cut.value = next),
     // Background
     background,
     setRemoveBackground,
@@ -828,21 +790,20 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     canUndo: computed(() => past.value.length > 0),
     canRedo: computed(() => undone.value.length > 0),
     // Size
-    sizing,
+    sizing: woven,
     dimensions,
-    /** The part of the beads kept with the crop, if any (tickets 0780, 0898): only these become the Project. */
-    kept,
-    /** The crop on the picture (ticket 0898): its place in the lattice's beads, a drag's or a key's pull and shift, and
-     * Keep all. */
-    crop: crop.crop,
+    /** The crop on the picture (ticket 1341): crop mode, the part its handles hold, a handle's pull in picture pixels,
+     * the part converted (none while the whole is), and Keep all. */
+    cropping: crop.cropping,
+    cropShown: crop.shown,
+    cropped: computed(() => !!crop.cut.value),
+    toggleCrop: crop.toggle,
+    doneCrop: crop.done,
     beginCrop: crop.beginCrop,
     pullCrop: crop.pullCrop,
-    shiftCrop: crop.shiftCrop,
     endCrop: crop.endCrop,
     nudgeCrop: crop.nudgeCrop,
     keepAll: crop.keepAll,
-    /** The size the Project will have: the kept part's, or the whole grid's. */
-    keptDimensions: computed(() => (kept.value ? { columns: kept.value.columns, rows: kept.value.rows } : dimensions.value)),
     setWidth,
     setHeight,
     linked,
@@ -889,7 +850,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     /** How many rows are set to empty (the Color by color summary). */
     emptyColorCount,
     /** The colors found over the whole picture, set to empty or not (ticket 0928): fewer than asked where the picture has
-     * no more to give, not where some are set to empty or a kept part leaves some out. */
+     * no more to give, not where some are set to empty. */
     foundColorCount: computed(() => rows.value.length),
     choices,
     setChoice,
@@ -913,8 +874,8 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     finishesShort,
     // The Colors neighbours (ticket 0904)
     beadsAtColors,
-    /** The beads the Project would get now (the kept part's where one is kept), as the neighbours' middle shows them. */
-    beadsShown: computed(() => (kept.value ? keptGrid(grid.value, kept.value) : grid.value)),
+    /** The beads the Project would get now as the neighbours' middle shows them. */
+    beadsShown: grid,
     /** A grid of beads as the Project renderer draws it, in this Bead and Weave (the neighbours' small pictures). */
     drawnBeads: (cells: Grid) => framedGrid(cells, { ...weave.value, beadId: bead.value.id, bead: bead.value }),
     // Review and Create
