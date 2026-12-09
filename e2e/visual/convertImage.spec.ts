@@ -142,6 +142,8 @@ test.describe('Convert image crop (ticket 1341)', () => {
     await setConvertWidth(page, 30)
     await expect(page.getByTestId('convert-crop-stage')).toHaveCount(0)
     await page.getByTestId('convert-crop').click()
+    await expect.poll(async () => (await page.getByTestId('convert-crop-canvas').boundingBox())?.width ?? 0).toBeGreaterThan(100)
+    await page.waitForTimeout(200)
     const picture = (await page.getByTestId('convert-crop-canvas').boundingBox())!
     const corner = (await page.getByTestId('convert-crop-bottomRight').boundingBox())!
     // At the whole picture's corner: nothing cropped in.
