@@ -377,7 +377,6 @@ const keepIt: AreaWalk = {
     await walk.step('delete-all-asked', async () => {
       await escape(page)
       await openSavedProjectsList(page)
-      await page.getByTestId('library-more').click()
       await page.getByTestId('library-delete-all').click()
       await page.waitForTimeout(PANEL_MS)
     })

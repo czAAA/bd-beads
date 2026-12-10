@@ -82,6 +82,8 @@ const {
   onDuplicateProject,
   projectSort,
   onSetProjectSort,
+  projectSortReversed,
+  onSetProjectSortReversed,
   libraryLinkedFiles,
   librarySize,
   activityLog,
@@ -881,6 +883,7 @@ const drawingStyle = computed(() => {
           :view="libraryView"
           :linked-files="libraryLinkedFiles"
           :sort="projectSort"
+          :sort-reversed="projectSortReversed"
           :project-bytes="librarySize.projectBytes.value"
           :motif-bytes="librarySize.motifBytes.value"
           :library-bytes="librarySize.total.value"
@@ -894,6 +897,7 @@ const drawingStyle = computed(() => {
           class="app-shell__page app-shell__page--to-bottom"
           @update:view="onSetLibraryView"
           @update:sort="onSetProjectSort"
+          @update:sort-reversed="onSetProjectSortReversed"
           @update:activity-open="activityOpen = $event"
           @close="onCloseLibrary"
           @select="onSelectProjectFromLibrary"

@@ -63,9 +63,8 @@ async function openSavedProjects(mounted: Mounted) {
   await click(mounted, 'menu-saved-projects')
 }
 
-/** Delete all Projects, from the library page's ⋯ menu. */
+/** Delete all Projects, from the library page's rail. */
 async function deleteAllFromLibrary(mounted: Mounted) {
-  await click(mounted, 'library-more')
   await click(mounted, 'library-delete-all')
 }
 

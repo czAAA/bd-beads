@@ -62,6 +62,8 @@ export const PREFERENCES = {
     parse: (raw) => PROJECT_SORTS.find((sort) => sort === raw),
     write: (sort) => (sort === DEFAULT_PROJECT_SORT ? null : sort),
   }),
+  /** Whether that order is turned around (ticket 1349). */
+  projectSortReversed: offUntilOn('openbeads:project-sort-reversed'),
   /** Whether the library's Activity map is open (ticket 1321): folded until opened. */
   activityOpen: offUntilOn('openbeads:activity-open'),
   /** The local day this device first ran the app, `YYYY-MM-DD` (ticket 1327): the Activity map's "Last year" starts its

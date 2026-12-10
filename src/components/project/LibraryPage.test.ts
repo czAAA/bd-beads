@@ -53,15 +53,37 @@ describe('LibraryPage (ticket 1314)', () => {
     expect(wrapper.get('[data-testid="library-nothing"]').text()).toContain('zzz')
   })
 
-  it('has Save library to a file and a menu holding Delete all Projects at the rail\'s foot', async () => {
+  it('has Export library, the Library size and Delete all Projects at the rail\'s foot, in that order (ticket 1349)', async () => {
     const wrapper = mountPage()
     expect(wrapper.find('[data-testid="library-import-file"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="library-export-all"]').text()).toBe('Export library')
+    const foot = wrapper.get('.library-page__foot').html()
+    expect(foot.indexOf('library-export-all')).toBeLessThan(foot.indexOf('library-size'))
+    expect(foot.indexOf('library-size')).toBeLessThan(foot.indexOf('library-delete-all'))
     await wrapper.get('[data-testid="library-export-all"]').trigger('click')
-    await wrapper.get('[data-testid="library-more"]').trigger('click')
     await wrapper.get('[data-testid="library-delete-all"]').trigger('click')
     expect(wrapper.emitted('exportAll')).toHaveLength(1)
     expect(wrapper.emitted('deleteAll')).toHaveLength(1)
+  })
+
+  it('goes on into the Shelf under the Projects, but not an empty one, nor in select mode (ticket 1349)', async () => {
+    expect(mountPage().find('[data-testid="library-shelf"]').exists()).toBe(false)
+    const wrapper = mountPage({ shelf: [motif('Rose')] })
+    const html = wrapper.html()
+    expect(html.indexOf('data-testid="project-list"')).toBeLessThan(html.indexOf('data-testid="library-shelf"'))
+    await wrapper.get('[data-testid="library-select"]').trigger('click')
+    expect(wrapper.find('[data-testid="library-shelf"]').exists()).toBe(false)
+  })
+
+  it('says nothing is named so only when neither the Projects nor the Shelf below has it (ticket 1349)', async () => {
+    const wrapper = mountPage({ shelf: [motif('Rose')] })
+    await wrapper.get('[data-testid="library-search"]').setValue('ros')
+    expect(wrapper.find('[data-testid="library-nothing"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="paste-motif-Rose"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="library-search"]').setValue('fer')
+    expect(wrapper.find('[data-testid="library-shelf"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="library-search"]').setValue('zzz')
+    expect(wrapper.findAll('[data-testid="library-nothing"]')).toHaveLength(1)
   })
 
   it('shows the Shelf with its sections, tags and Save Shelf on the Shelf list', async () => {
@@ -178,6 +200,20 @@ describe('LibraryPage (ticket 1314)', () => {
       expect(wrapper.emitted('update:sort')).toEqual([['size']])
     })
 
+    it('turns the order around with the arrow by Sort, which names it, and starts a newly picked sort forward (ticket 1349)', async () => {
+      const wrapper = mountPage({ sort: 'name' })
+      const arrow = () => wrapper.get('[data-testid="library-sort-order"]')
+      expect(arrow().attributes('aria-label')).toBe('A to Z')
+      await arrow().trigger('click')
+      expect(wrapper.emitted('update:sortReversed')).toEqual([[true]])
+      await wrapper.setProps({ sortReversed: true })
+      expect(arrow().attributes('aria-label')).toBe('Z to A')
+      expect(names(wrapper)).toEqual(['Moth', 'Fern'])
+      await wrapper.get('[data-testid="library-sort"]').trigger('click')
+      await wrapper.get('[data-testid="library-sort-size"]').trigger('click')
+      expect(wrapper.emitted('update:sortReversed')).toEqual([[true], [false]])
+    })
+
     it('filters the Projects to one Technique and back to All, sealed Projects only under All', async () => {
       const wrapper = mountPage({ projects: [first, second, peyote], sealed: [sealed] })
       expect(wrapper.findAll('[data-testid="project-item"]')).toHaveLength(4)
@@ -249,7 +285,7 @@ describe('Library size and storage (ticket 1319)', () => {
   it('says the browser keeps it, or that it may clear it, with an Info', () => {
     expect(mountPage({ persisted: true }).get('[data-testid="storage-kept"]').text()).toBe('Kept by this browser')
     const wrapper = mountPage({ persisted: false })
-    expect(wrapper.get('[data-testid="storage-may-clear"]').text()).toContain('Browser may clear it')
+    expect(wrapper.get('[data-testid="storage-may-clear"]').text()).toContain('Stored only in browser')
     expect(wrapper.find('[data-testid="storage-info"]').exists()).toBe(true)
   })
 
@@ -287,7 +323,6 @@ describe('Select mode (ticket 1320)', () => {
   it('enters from the header, puts a box on each row and ticks a row by a press instead of opening it', async () => {
     const wrapper = await enter()
     expect(wrapper.findAll('[data-testid="project-box"]')).toHaveLength(2)
-    expect(wrapper.find('[data-testid="library-select"]').exists()).toBe(false)
     await wrapper.get(`[data-testid="select-project-${first.id}"]`).trigger('click')
     expect(wrapper.emitted('select')).toBeUndefined()
     expect(wrapper.get(`[data-testid="select-project-${first.id}"]`).attributes('aria-pressed')).toBe('true')
@@ -319,6 +354,16 @@ describe('Select mode (ticket 1320)', () => {
     expect(wrapper.emitted('deleteProjects')).toHaveLength(1)
     expect((wrapper.emitted('deleteProjects')![0]![0] as string[]).sort()).toEqual([first.id, second.id].sort())
     expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(false)
+  })
+
+  it('turns the header\'s Select into Done while selecting (ticket 1349)', async () => {
+    const wrapper = mountPage()
+    const button = () => wrapper.get('[data-testid="library-select"]')
+    await button().trigger('click')
+    expect(button().text()).toBe('Done')
+    await button().trigger('click')
+    expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(false)
+    expect(button().text()).toBe('Select')
   })
 
   it('leaves by Done and by Escape, the first Escape leaving select mode and not the page', async () => {

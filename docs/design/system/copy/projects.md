@@ -189,10 +189,12 @@ Approved 2026-12-06 with the ProjectsLibrary card; the huge-Project warning (tic
 | Import file | Импортировать файл |
 | Export library | Сохранить библиотеку в файл |
 | Kept by this browser | Хранится в этом браузере |
-| Browser may clear it | Браузер может её стереть |
+| Stored only in browser | Хранится только в браузере |
 | Safari clears data from sites you haven’t used in a while. Export library to keep a copy. | Safari стирает данные сайтов, которыми вы давно не пользовались. Экспортируйте библиотеку, чтобы осталась копия. |
 | Projects · Shelf · Recently deleted | Проекты · Полка · Недавно удалённые |
-| Last edited · Created · Name A–Z · Size | Последние изменения · Дата создания · Название А–Я · Размер |
+| Last edited · Created · Name · Size | Последние изменения · Дата создания · Название · Размер |
+| Newest first · Oldest first · A to Z · Z to A · Biggest first · Smallest first (the order arrow, ticket 1349) | Сначала новые · Сначала старые · От А до Я · От Я до А · Сначала большие · Сначала маленькие |
+| Turns the order around. | Меняет порядок на обратный. |
 | All | Все |
 | Select · Done | Выбрать · Готово |
 | project · in editor · project · in another tab | проект · в редакторе · проект · в другой вкладке |

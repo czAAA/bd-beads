@@ -24,6 +24,7 @@ import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import AppMessage from '../ui/AppMessage.vue'
 import FilterChip from '../ui/FilterChip.vue'
+import IconButton from '../ui/IconButton.vue'
 import AppMenuItem from '../ui/AppMenuItem.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
@@ -54,6 +55,8 @@ const props = defineProps<{
   drawnElsewhereId?: string
   /** The Projects list's order, kept on the device by the app shell. */
   sort: ProjectSort
+  /** The order turned around (ticket 1349), kept like `sort`. */
+  sortReversed?: boolean
   /** What each Project and Motif takes on the device, by id (ticket 1319), and the whole library's with Recently deleted. */
   projectBytes?: ReadonlyMap<string, number>
   motifBytes?: ReadonlyMap<string, number>
@@ -73,6 +76,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:view': [view: LibraryView]
   'update:sort': [sort: ProjectSort]
+  'update:sortReversed': [reversed: boolean]
   'update:activityOpen': [open: boolean]
   /** Escape: back to the editor on the open Project. */
   close: []
@@ -133,6 +137,19 @@ const sortLabels = computed<Record<ProjectSort, string>>(() => ({
   name: t.value.projects.sortName,
   size: t.value.projects.sortSize,
 }))
+/** What the arrow by Sort is called: each sort's order as it is now, forward then turned around (ticket 1349). */
+const orderLabel = computed(() => {
+  const p = t.value.projects
+  const dates = [p.orderNewest, p.orderOldest]
+  const orders: Record<ProjectSort, string[]> = { edited: dates, created: dates, name: [p.orderAZ, p.orderZA], size: [p.orderBiggest, p.orderSmallest] }
+  return orders[props.sort][props.sortReversed ? 1 : 0]
+})
+/** A newly picked sort starts forward. */
+function pickSort(sort: ProjectSort) {
+  if (sort === props.sort) return
+  emit('update:sort', sort)
+  if (props.sortReversed) emit('update:sortReversed', false)
+}
 /** The Activity map's picked day (ticket 1321): the list shows only the Projects changed that day. */
 const pickedDay = ref<string>()
 const dayCounts = computed(() => (pickedDay.value ? new Map(projectsOnDay(props.activity ?? {}, pickedDay.value)) : undefined))
@@ -148,6 +165,7 @@ const foundRows = computed(() =>
     props.sort,
     locale.value,
     props.projectBytes ?? new Map(),
+    props.sortReversed,
   ),
 )
 
@@ -173,10 +191,12 @@ function deleteChosen() {
 watch([() => props.view, empty], ([shown, none]) => (shown !== 'projects' || none) && leaveSelect())
 
 const foundDeleted = computed(() => (searching.value ? props.deleted.filter((item) => named(deletedName(item))) : props.deleted))
+/** The Shelf goes on under the Projects (ticket 1349): when it holds a Motif the search finds, and not in select mode. */
+const shelfFollows = computed(() => props.view === 'projects' && !selecting.value && (foundMotifs.value ?? props.shelf).length > 0)
 const nothingFound = computed(
   () =>
     searching.value &&
-    (props.view === 'projects' ? foundRows.value.length === 0 : props.view === 'deleted' ? foundDeleted.value.length === 0 : foundMotifs.value!.length === 0),
+    (props.view === 'projects' ? foundRows.value.length === 0 && !shelfFollows.value : props.view === 'deleted' ? foundDeleted.value.length === 0 : foundMotifs.value!.length === 0),
 )
 
 const size = (bytes: number | undefined) => formatByteSize(bytes ?? 0, locale.value)
@@ -228,14 +248,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
           </button>
         </li>
       </ul>
-      <div class="library-page__storage" data-testid="library-storage">
-        <span class="library-page__size" role="group" :aria-label="`${t.projects.librarySize}: ${size(libraryBytes)}`" data-testid="library-size">{{ size(libraryBytes) }}</span>
-        <span v-if="persisted" class="library-page__state" data-testid="storage-kept"><AppIcon name="device" :size="16" />{{ t.projects.storageKept }}</span>
-        <span v-else-if="persisted === false" class="library-page__state" data-testid="storage-may-clear">
-          {{ t.projects.storageMayClear }}
-          <InfoButton :label="t.projects.storageMayClear" :body="t.projects.storageMayClearInfo" data-testid="storage-info" />
-        </span>
-      </div>
       <div class="library-page__foot">
         <ProjectImport testid-prefix="library-" @file="emit('importFile', $event)" />
         <AppButton
@@ -247,19 +259,23 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
           data-testid="library-export-all"
           @click="emit('exportAll')"
         />
-        <MenuButton icon="more" icon-only variant="plain" :label="t.contextBar.moreLabel" align="start" data-testid="library-more">
-          <AppMenuItem
-            class="library-page__delete-all"
-            icon="delete"
-            :disabled="empty"
-            :name="deleteAll.name(t)"
-            :disabled-body="t.projects.emptyTitle"
-            data-testid="library-delete-all"
-            @select="emit('deleteAll')"
-          >
-            {{ deleteAll.name(t) }}
-          </AppMenuItem>
-        </MenuButton>
+        <div class="library-page__storage" data-testid="library-storage">
+          <span class="library-page__size" role="group" :aria-label="`${t.projects.librarySize}: ${size(libraryBytes)}`" data-testid="library-size">{{ size(libraryBytes) }}</span>
+          <span v-if="persisted" class="library-page__state" data-testid="storage-kept"><AppIcon name="device" :size="16" />{{ t.projects.storageKept }}</span>
+          <span v-else-if="persisted === false" class="library-page__state" data-testid="storage-may-clear">
+            {{ t.projects.storageMayClear }}
+            <InfoButton :label="t.projects.storageMayClear" :body="t.projects.storageMayClearInfo" data-testid="storage-info" />
+          </span>
+        </div>
+        <AppButton
+          class="library-page__delete-all"
+          variant="text"
+          :action="deleteAll"
+          :disabled="empty"
+          :disabled-body="t.projects.emptyTitle"
+          data-testid="library-delete-all"
+          @click="emit('deleteAll')"
+        />
       </div>
     </nav>
 
@@ -312,17 +328,26 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
           <span v-if="!empty" class="library-page__sort">
             <MenuButton variant="text" :label="`${t.projects.sortLabel}: ${sortLabels[sort]}`" align="end" data-testid="library-sort">
               <template #label>{{ sortLabels[sort] }}</template>
-              <AppMenuItem v-for="each in PROJECT_SORTS" :key="each" :chosen="each === sort" :data-testid="`library-sort-${each}`" @select="emit('update:sort', each)">{{
+              <AppMenuItem v-for="each in PROJECT_SORTS" :key="each" :chosen="each === sort" :data-testid="`library-sort-${each}`" @select="pickSort(each)">{{
                 sortLabels[each]
               }}</AppMenuItem>
             </MenuButton>
+            <IconButton
+              variant="plain"
+              :icon="sortReversed ? 'arrow-up' : 'arrow-down'"
+              :label="orderLabel"
+              :tooltip="{ body: t.projects.orderTooltip }"
+              data-testid="library-sort-order"
+              @click="emit('update:sortReversed', !sortReversed)"
+            />
           </span>
           <AppButton
-            v-if="!empty && !selecting"
+            v-if="!empty"
             variant="text"
-            :action="selectProjects"
+            :action="selecting ? selectBar.done : selectProjects"
+            class="library-page__select"
             data-testid="library-select"
-            @click="selecting = true"
+            @click="selecting ? leaveSelect() : (selecting = true)"
           />
         </header>
         <div v-if="empty" class="library-page__cards" data-testid="project-list-empty">
@@ -363,7 +388,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         </template>
         <div v-if="selecting" class="library-page__bar" role="region" :aria-label="t.projects.select" data-testid="select-bar">
           <span class="library-page__bar-count" role="status" data-testid="select-count">{{ fillBlanks(t.projects.selectedCount, { count: chosen.length, size: chosenSize }) }}</span>
-          <AppButton variant="text" :action="selectBar.save" :disabled="chosen.length === 0" data-testid="select-save" @click="emit('saveProjectsFile', chosen)" />
+          <AppButton variant="accent-2" :action="selectBar.save" :disabled="chosen.length === 0" data-testid="select-save" @click="emit('saveProjectsFile', chosen)" />
           <AppButton class="library-page__bar-delete" variant="text" :action="selectBar.delete" :disabled="chosen.length === 0" data-testid="select-delete" @click="deleteChosen" />
           <AppButton variant="text" :action="selectBar.done" data-testid="select-done" @click="leaveSelect" />
         </div>
@@ -388,7 +413,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         </ul>
       </section>
 
-      <section v-else class="library-page__list-area" data-testid="library-shelf">
+      <section v-if="view === 'shelf' || shelfFollows" class="library-page__list-area library-page__shelf" data-testid="library-shelf">
         <header class="library-page__header">
           <h3 class="library-page__heading">{{ t.projects.shelfSection }}</h3>
           <span class="library-page__header-count">{{ shelf.length }}</span>
@@ -511,7 +536,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   }
 }
 
-/* The Library size and where the browser keeps it, under the title's lists (ProjectsLibrary card). */
+/* The Library size and where the browser keeps it, over Delete all at the rail's foot (ProjectsLibrary card). */
 .library-page__storage {
   display: flex;
   flex-wrap: wrap;
@@ -568,16 +593,17 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   width: 100%;
 }
 
+.library-page__storage :deep(.app-tooltip) {
+  width: auto;
+}
+
 .library-page__foot :deep(.project-import__button),
-.library-page__save {
+.library-page__save,
+.library-page__delete-all {
   justify-content: flex-start;
 }
 
-.library-page__foot :deep(.menu-button) {
-  align-self: flex-start;
-}
-
-.library-page__delete-all {
+.library-page__delete-all:not([aria-disabled='true']) {
   color: var(--danger);
 }
 
@@ -622,6 +648,20 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   margin-left: auto;
 }
 
+.library-page__sort {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+}
+
+.library-page__select {
+  align-self: center;
+}
+
+.library-page__list-area + .library-page__shelf {
+  margin-top: var(--space-12);
+}
+
 .library-page__deleted {
   display: flex;
   flex-direction: column;
@@ -642,8 +682,8 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   gap: var(--space-8) var(--space-12);
   box-sizing: border-box;
   padding: var(--space-8) var(--space-12);
-  background: var(--elevated);
-  border: 1px solid var(--line);
+  background: var(--accent-2-soft);
+  border: 2px solid var(--accent-2);
   border-radius: var(--radius-md);
   box-shadow: var(--elevation-3);
 }
@@ -651,7 +691,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
 .library-page__bar-count {
   flex: 1 1 auto;
   font: var(--type-control);
-  color: var(--ink);
+  color: var(--accent-2);
 }
 
 .library-page__bar-delete {
@@ -740,6 +780,10 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   .library-page__foot {
     flex-flow: row wrap;
     margin-top: 0;
+  }
+
+  .library-page__storage {
+    flex-basis: 100%;
   }
 
   .library-page__main {

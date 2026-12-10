@@ -114,6 +114,14 @@ export interface ProjectsTranslations {
     sortCreated: string
     sortName: string
     sortSize: string
+    /** The arrow by Sort (ticket 1349): the order's name, forward and turned around, and its Tooltip body. */
+    orderNewest: string
+    orderOldest: string
+    orderAZ: string
+    orderZA: string
+    orderBiggest: string
+    orderSmallest: string
+    orderTooltip: string
     filterAll: string
     filterLabel: string
     /** A row's "edited {time} ago", {time} spelt by `spanWords` ("3 days"). */
