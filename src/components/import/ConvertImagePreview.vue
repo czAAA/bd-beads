@@ -276,8 +276,8 @@ watchPostEffect(() => {
   drawPicture(context, fitBitmap(canvas).pixelRatio)
 })
 
-/** The picture as the beads are sampled from it, as a canvas, made once per picture (a turn, a flip or Auto-fix lighting,
- * ticket 0907, is a new one): what Compare shows. */
+/** The picture as the beads are sampled from it, as a canvas, made once per picture (a turn, a flip or a Lighting slider,
+ * ticket 0908, is a new one): what Compare shows. */
 const original = computed(() => {
   const image = wizard.lighting.picture.value
   if (!image || typeof document === 'undefined' || typeof ImageData === 'undefined') return undefined

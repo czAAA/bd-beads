@@ -119,7 +119,7 @@ The bytes the Project library takes as stored on this device, Projects, Shelf an
 _Avoid_: storage used, quota, disk space
 
 **Huge-Project warning** (ticket 1312):
-The quiet warning icon on a Project with a layer over 250,000 beads (the Fill cap), on its library row and in the Project panel, whose Tooltip suggests moving parts out with **New Project from selection**, the Selection bar action that makes a new Project of the selected beads, up to the size gate.
+The quiet warning icon on a Project with a layer over 250,000 beads (the Fill cap), on its library row and in the Project panel, whose Tooltip suggests moving parts out through the Shelf: Add to Shelf (up to 40,000 beads), then the Motif tag's Make Project.
 _Avoid_: too big, limit, error
 
 **Activity map** (ticket 1312):

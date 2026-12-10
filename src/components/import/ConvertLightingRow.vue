@@ -1,22 +1,19 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed } from 'vue'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { signedValue } from '../../domain/formatNumber'
-import { LIGHTING_SLIDERS } from '../../domain/lightingFix'
+import { LIGHTING_SLIDERS } from '../../domain/lightingSliders'
 import { useI18n } from '../../i18n/useI18n'
-import AppSwitch from '../ui/AppSwitch.vue'
 import IconButton from '../ui/IconButton.vue'
 
-// Auto-fix lighting's row (ConvertImage card DS-3, ticket 0907): under the picture row, as it changes the picture before
-// it becomes beads. Its name in `control` takes the room and wraps; the switch beside it, then the sun button that opens
-// the Lighting popover (ticket 0908), and under the row a line naming the sliders off 0.
+// The Lighting row (ConvertImage card DS-3, ticket 0908): under the picture row, as it changes the picture before it
+// becomes beads. Its name in `control` takes the room and wraps; beside it the sun button that opens the Lighting
+// popover, and under the row a line naming the sliders off 0.
 const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
 const lighting = wizard.lighting
 const words = computed(() => t.value.convertImage.wizard.lighting)
-const nameId = useId()
-const on = computed({ get: () => lighting.on.value, set: (next: boolean) => lighting.setOn(next) })
 const open = computed(() => wizard.popover.value === 'lighting')
 
 /** "brightness +10 · contrast +18": the moved sliders only; none at 0. */
@@ -32,8 +29,7 @@ const moved = computed(() =>
 <template>
   <div class="convert-lighting" data-testid="convert-lighting">
     <div class="convert-lighting__row">
-      <span :id="nameId" class="convert-lighting__name">{{ t.convertImage.wizard.autoFixLighting }}</span>
-      <AppSwitch v-model="on" :label="t.convertImage.wizard.autoFixLighting" :aria-labelledby="nameId" data-testid="convert-lighting-switch" />
+      <span class="convert-lighting__name">{{ words.title }}</span>
       <IconButton
         icon="sun"
         :icon-size="18"
@@ -71,11 +67,9 @@ const moved = computed(() =>
   color: var(--ink);
 }
 
-/* Touch (ticket 0962): the row is `touch-target` tall, so the switch's and the sun's pads stay in it, and 16 apart, so
- * neither pad lies over the other. */
+/* Touch (ticket 0962): the row is `touch-target` tall, so the sun's pad stays in it. */
 @media (pointer: coarse) {
   .convert-lighting__row {
-    gap: var(--space-16);
     min-height: var(--touch-target);
   }
 }

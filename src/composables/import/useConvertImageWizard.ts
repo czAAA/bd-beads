@@ -426,8 +426,8 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   /** Fewer codes left in the Finishes on than colors asked: as many colors come out as there are codes (ticket 0901). */
   const shortOf = (count: number) => finishes.on.value && finishes.codesLeft.value > 0 && finishes.codesLeft.value < count
   const finishesShort = computed(() => shortOf(maxColors.value))
-  // Auto-fix lighting (ticket 0907): the picture corrected before the sampler reads it, so Clean up and the found colors
-  // follow the lit beads. Off until the person turns it on.
+  // Lighting (ticket 0908): the picture adjusted before the sampler reads it, so Clean up and the found colors follow the
+  // lit beads. At rest until the person moves a slider.
   const lighting = useConvertLighting(image)
   /** What every reduction of the part asks, whatever the count: a new one is a new setup. */
   const requestBase = computed<Omit<ReductionRequest, 'asked'>>(() => ({
@@ -861,7 +861,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     remapSwatches,
     /** Clean up (ticket 0906): Clean up stray beads, its strength and Drop colors used by few beads, with what each did. */
     cleanUp,
-    /** Auto-fix lighting (ticket 0907): its switch, and the picture the beads are sampled from (what Compare shows). */
+    /** Lighting (ticket 0908): its sliders, and the picture the beads are sampled from (what Compare shows). */
     lighting,
     // The Finish filter (ticket 0901)
     finishes: finishes.finishes,

@@ -150,7 +150,7 @@ describe('the control registry', () => {
   it('gives every action that can be disabled a reason, in every language', () => {
     for (const control of CONTROLS.filter((c) => c.enabled)) {
       const project = bareProject({})
-      const deps = { activeProject: () => project, hasSelection: () => true, shelfRefusal: () => undefined, newProjectRefusal: () => undefined } as never
+      const deps = { activeProject: () => project, hasSelection: () => true, shelfRefusal: () => undefined } as never
       for (const t of Object.values(LANGUAGES)) expect(control.disabledBody?.(t, deps).trim(), control.id).toBeTruthy()
     }
   })

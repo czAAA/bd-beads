@@ -18,7 +18,6 @@ import type { Project } from '../../domain/project'
 import { selectionExportable } from '../../domain/selectionExport'
 import { isFrameLayer } from '../../domain/grid'
 import type { ShelfRefusal } from '../../domain/shelf'
-import type { NewProjectRefusal } from '../../composables/project/useNewProjectFromSelection'
 import { selectionHasBeads, selectionInFinishedRows, selectionLayer, type Selection } from '../../domain/selection'
 import type { Rect } from '../../domain/canvas'
 import type { MirrorFit, MirrorSetting, ShapeAxes } from '../../domain/mirror'
@@ -56,8 +55,6 @@ const props = withDefaults(defineProps<{
   hasClipboard?: boolean
   /** Why Add to Shelf would take nothing of the Selection (spec 1284). */
   shelfRefusal?: () => { reason: ShelfRefusal; technique?: string } | undefined
-  /** Why New Project from selection would take nothing of the Selection (ticket 1316). */
-  newProjectRefusal?: () => NewProjectRefusal | undefined
   /** The open Project: what the actions' enabled states and disabled reasons read (ADR 0035). */
   project: Project
   canRemoveLine: boolean
@@ -81,7 +78,6 @@ const emit = defineEmits<{
   cut: []
   paste: []
   'add-to-shelf': []
-  'new-project-from-selection': []
   fill: []
   frame: []
   'clear-selection': []
@@ -106,7 +102,6 @@ const actions = {
   cut: controlAction('cut'),
   paste: controlAction('tool-paste'),
   addToShelf: controlAction('add-to-shelf'),
-  newProjectFromSelection: controlAction('new-project-from-selection'),
   fill: controlAction('fill-selection'),
   frame: controlAction('frame-from-selection'),
   rotate: controlAction('rotate'),
@@ -124,7 +119,6 @@ const deps = computed(() =>
     selectionInFinishedRows: () => !!props.selection && selectionInFinishedRows(props.project, props.selection),
     hasClipboard: () => !!props.hasClipboard,
     shelfRefusal: () => props.shelfRefusal?.(),
-    newProjectRefusal: () => props.newProjectRefusal?.(),
     canRemoveSelectedLine: () => props.canRemoveLine,
     hasPaintColor: () => props.hasPaintColor,
     selectionOnFrame: () => !!props.selection && isFrameLayer(selectionLayer(props.selection)),
@@ -170,7 +164,6 @@ const items = computed<BarItem[]>(() => {
     { id: 'cut', action: actions.cut, group: 1, run: () => emit('cut') },
     ...(props.hasClipboard ? [{ id: 'paste', action: actions.paste, group: 1, run: () => emit('paste') }] : []),
     { id: 'add-to-shelf', action: actions.addToShelf, group: 1, run: () => emit('add-to-shelf') },
-    { id: 'new-project-from-selection', action: actions.newProjectFromSelection, group: 1, run: () => emit('new-project-from-selection') },
   ]
   list.push({ id: 'fill', action: actions.fill, group: 2, run: () => emit('fill') })
   // Always offered: it adds a Frame round the Selection (ticket 1222), disabled at the most Frames, saying so.

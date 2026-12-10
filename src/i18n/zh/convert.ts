@@ -178,7 +178,6 @@ export const convert: ConvertTranslations = {
         codesLeft: { other: '只剩 {count} 个色号' },
         note: '表面处理：只匹配你勾选的表面处理。',
       },
-      autoFixLighting: '自动修正光线',
       neighbours: {
         name: '颜色数量',
         typeNumber: '输入数字',
@@ -192,7 +191,7 @@ export const convert: ConvertTranslations = {
         more: '光线的更多选项',
         title: '光线',
         whatDoes: '光线滑块的作用',
-        whatDoesBody: '亮度、对比度和饱和度会在图片变成珠子之前调整图片；如果打开了自动修正光线，则在它之后调整。为 0 时不做任何改变。',
+        whatDoesBody: '亮度、对比度和饱和度会在图片变成珠子之前调整图片。为 0 时不做任何改变。',
         brightness: '亮度',
         contrast: '对比度',
         saturation: '饱和度',

@@ -165,7 +165,7 @@ describe('LibraryPage (ticket 1314)', () => {
       const wrapper = mountPage({ sealed: [huge] })
       const flagged = wrapper.findAllComponents(ProjectRow).filter((row) => row.find('[data-testid="project-huge"]').exists())
       expect(flagged.map((row) => row.props('id'))).toEqual(['big'])
-      expect(flagged[0]!.get('[data-testid="project-huge"]').attributes('aria-label')).toContain('Select a part and use New Project from selection')
+      expect(flagged[0]!.get('[data-testid="project-huge"]').attributes('aria-label')).toContain('add it to the Shelf and use Make Project')
       expect(mountPage().find('[data-testid="project-huge"]').exists()).toBe(false)
     })
 

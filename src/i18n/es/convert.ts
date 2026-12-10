@@ -182,7 +182,6 @@ export const convert: ConvertTranslations = {
         codesLeft: { one: 'solo queda {count} código', many: 'solo quedan {count} de códigos', other: 'solo quedan {count} códigos' },
         note: 'Acabado: limita el ajuste a los acabados que marques.',
       },
-      autoFixLighting: 'Corregir la luz automáticamente',
       neighbours: {
         name: 'Número de colores',
         typeNumber: 'escribe un número',
@@ -196,7 +195,7 @@ export const convert: ConvertTranslations = {
         more: 'Más opciones de la luz',
         title: 'Luz',
         whatDoes: 'Qué hacen los controles de luz',
-        whatDoesBody: 'Brillo, Contraste y Saturación cambian la imagen antes de que se convierta en cuentas, después de Corregir la luz si está activado. En 0 no cambian nada.',
+        whatDoesBody: 'Brillo, Contraste y Saturación cambian la imagen antes de que se convierta en cuentas. En 0 no cambian nada.',
         brightness: 'Brillo',
         contrast: 'Contraste',
         saturation: 'Saturación',

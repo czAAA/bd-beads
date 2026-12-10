@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-10",
+  "kind": "changed",
+  "line": {
+    "en": "Convert image no longer has Auto-fix lighting: Brightness, Contrast and Saturation under Lighting set a photo's light by hand",
+    "ru": "В «Конвертировать изображение» больше нет автокоррекции освещения: яркость, контраст и насыщенность в «Освещении» настраивают свет фотографии вручную",
+    "uk": "У «Конвертувати зображення» більше немає автокорекції освітлення: яскравість, контраст і насиченість в «Освітленні» налаштовують світло фотографії вручну",
+    "be": "У «Канвертаваць выяву» больш няма аўтакарэкцыі асвятлення: яркасць, кантраст і насычанасць у «Асвятленні» наладжваюць святло фатаграфіі ўручную",
+    "zh": "“转换图片”不再有自动修正光线：在“光线”中用亮度、对比度和饱和度手动调整照片的光线",
+    "es": "Convertir imagen ya no tiene Corregir la luz automáticamente: Brillo, Contraste y Saturación en Luz ajustan la luz de una foto a mano",
+    "pl": "Konwertuj obraz nie ma już automatycznej korekty światła: jasność, kontrast i nasycenie w sekcji Światło ustawiają światło zdjęcia ręcznie"
+  }
+}

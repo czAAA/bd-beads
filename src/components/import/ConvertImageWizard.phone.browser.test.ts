@@ -199,11 +199,6 @@ describe('the Colors list, Clean up and Lighting as sheets on a phone', () => {
     expect(at.bottom).toBeLessThanOrEqual(body.getBoundingClientRect().bottom + 1)
     expect(at.top, 'under the head, which stays').toBeGreaterThanOrEqual(byId(root, 'convert-sheet-close')!.getBoundingClientRect().bottom - 1)
     expect(Math.min(at.width, at.height), 'touch-target to hit').toBeGreaterThanOrEqual(44)
-
-    const autoFix = () => byId(root, 'convert-lighting-sheet-switch')!
-    const was = autoFix().getAttribute('aria-checked')
-    await press(root, 'convert-lighting-sheet-switch')
-    expect(autoFix().getAttribute('aria-checked'), 'Auto-fix lighting switches in the sheet').not.toBe(was)
   })
 
   for (const locale of ['en', 'longest'] as const) {
