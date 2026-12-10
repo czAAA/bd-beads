@@ -14,7 +14,7 @@ const props = {
   readClipboardImage: async () => undefined,
 }
 
-// On touch the converter's small controls take a finger (ticket 0962): Auto-fix lighting's row, each Lighting slider
+// On touch the converter's small controls take a finger (ticket 0962): the Lighting row's sun, each Lighting slider
 // and its reset, and Small colors join's −, number and +, each across `touch-target`, none over another.
 describe('the Convert image page on touch (ticket 0962)', () => {
   it('gives the Lighting row, the Lighting sliders and Small colors join’s stepper a touch-target hit area each', async () => {
@@ -22,7 +22,7 @@ describe('the Convert image page on touch (ticket 0962)', () => {
     const { root } = await mountAt(ConvertPageHost, props, { locale: 'en', width: 1366 })
     await pictureSet(root)
     const least = tokenPx(document.body, '--touch-target')
-    expect(hitAreaProblems(byTestid(root, ['convert-lighting-switch', 'convert-lighting-more']), least)).toEqual([])
+    expect(hitAreaProblems(byTestid(root, ['convert-lighting-more']), least)).toEqual([])
 
     root.querySelector<HTMLElement>('[data-testid="convert-lighting-more"]')!.click()
     await settleForMeasuring()

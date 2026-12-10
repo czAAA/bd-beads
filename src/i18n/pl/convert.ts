@@ -178,7 +178,6 @@ export const convert: ConvertTranslations = {
         codesLeft: { other: 'zostało kodów: {count}' },
         note: 'Wykończenie: dopasowanie tylko do zaznaczonych wykończeń.',
       },
-      autoFixLighting: 'Automatyczna korekta światła',
       neighbours: {
         name: 'Liczba kolorów',
         typeNumber: 'wpisz liczbę',
@@ -192,7 +191,7 @@ export const convert: ConvertTranslations = {
         more: 'Więcej dla światła',
         title: 'Światło',
         whatDoes: 'Co robią suwaki światła',
-        whatDoesBody: 'Jasność, kontrast i nasycenie zmieniają obraz, zanim stanie się koralikami, po automatycznej korekcie światła, jeśli jest włączona. Na 0 nic nie zmieniają.',
+        whatDoesBody: 'Jasność, kontrast i nasycenie zmieniają obraz, zanim stanie się koralikami. Na 0 nic nie zmieniają.',
         brightness: 'Jasność',
         contrast: 'Kontrast',
         saturation: 'Nasycenie',

@@ -167,7 +167,7 @@ describe('the preview’s overlays on the canvas', () => {
 // whole with no scroll, in the longest wording too, a popover opens beside it, and under 1024 px the column stacks.
 /** The foot's bottom padding (20 at the 18px root is --space-20): what the column may overrun at 1180 × 820, ticket 0897. */
 const FOOT_BOTTOM_PADDING_PX = 20
-/** What Auto-fix lighting's row stands under the picture row by (DS-3: the section's 8 and 2), ticket 0907. */
+/** What the Lighting row stands under the picture row by (DS-3: the section's 8 and 2), ticket 0908. */
 const LIGHTING_ROW_GAP_PX = 10
 /** What the file's name stands under the label by (the head's 2), on its own line since ticket 0929. */
 const NAME_LINE_GAP_PX = 2
@@ -188,7 +188,7 @@ describe('Convert image, the quiet converter', () => {
         await settleForMeasuring()
         const root = mounted.root
         const column = find(root, 'convert-column')
-        // At 1180 × 820 the column overruns by the foot's padding (0897) and Auto-fix lighting's row with its 10 (0907), in
+        // At 1180 × 820 the column overruns by the foot's padding (0897) and the Lighting row with its 10 (0908), in
         // the longest words Clean up's button wraps too (0906), and the file's name line (0929): it scrolls above the pinned
         // foot, the lighting row in view.
         const lightingRow = rect(root, 'convert-lighting').height + LIGHTING_ROW_GAP_PX
@@ -196,7 +196,7 @@ describe('Convert image, the quiet converter', () => {
         // The line under Colors says the beads are real and their colors approximate on a second line (ticket 0966).
         const matchedLine = rect(root, 'convert-matched').height / 2
         if (locale !== 'longest') expect(column.scrollHeight - column.clientHeight).toBeLessThanOrEqual(width === 1440 ? matchedLine : FOOT_BOTTOM_PADDING_PX + lightingRow + nameLine + matchedLine)
-        expect(rect(root, 'convert-lighting-switch').bottom).toBeLessThanOrEqual(column.getBoundingClientRect().bottom)
+        expect(rect(root, 'convert-lighting-more').bottom).toBeLessThanOrEqual(column.getBoundingClientRect().bottom)
         expect(rect(root, 'convert-image-create').bottom).toBeLessThanOrEqual(height)
         // The bar's buttons stand whole inside it.
         const bar = rect(root, 'convert-preview-tools')

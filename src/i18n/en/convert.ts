@@ -178,7 +178,6 @@ export const convert: ConvertTranslations = {
         codesLeft: { one: 'only {count} code left', other: 'only {count} codes left' },
         note: 'Finish: only the beads of the Finishes you tick.',
       },
-      autoFixLighting: 'Auto-fix lighting',
       neighbours: {
         name: 'Number of colors',
         typeNumber: 'type a number',
@@ -192,7 +191,7 @@ export const convert: ConvertTranslations = {
         more: 'More for the lighting',
         title: 'Lighting',
         whatDoes: 'What the lighting sliders do',
-        whatDoesBody: 'Brightness, Contrast and Saturation change the picture before it becomes beads, after Auto-fix lighting if it is on. At 0 they change nothing.',
+        whatDoesBody: 'Brightness, Contrast and Saturation change the picture before it becomes beads. At 0 they change nothing.',
         brightness: 'Brightness',
         contrast: 'Contrast',
         saturation: 'Saturation',
