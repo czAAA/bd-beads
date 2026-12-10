@@ -27,29 +27,16 @@ function page() {
   return { wrapper, wizard }
 }
 
-describe('Auto-fix lighting on the converter page (ticket 0907, DS-3)', () => {
-  it('is a row of the picture section once a picture is read, its switch off and named by the row', async () => {
+describe('The Lighting row on the converter page (ticket 0908, DS-3)', () => {
+  it('is a row of the picture section once a picture is read, named Lighting, with no switch', async () => {
     const { wrapper, wizard } = page()
     expect(wrapper.find('[data-testid="convert-lighting"]').exists()).toBe(false)
     await wizard.setFile(new File(['x'], 'night.png', { type: 'image/png' }))
     await flushPromises()
 
     const row = wrapper.get('[data-testid="convert-picture"] [data-testid="convert-lighting"]')
-    expect(row.get('[id]').text()).toBe('Auto-fix lighting')
-    const toggle = row.get('[data-testid="convert-lighting-switch"]')
-    expect(toggle.attributes('aria-checked')).toBe('false')
-    expect(wrapper.get(`#${toggle.attributes('aria-labelledby')}`).text()).toBe('Auto-fix lighting')
-  })
-
-  it('turns the lighting on and off with its switch', async () => {
-    const { wrapper, wizard } = page()
-    await wizard.setFile(new File(['x'], 'night.png', { type: 'image/png' }))
-    await flushPromises()
-    await wrapper.get('[data-testid="convert-lighting-switch"]').trigger('click')
-    expect(wizard.lighting.on.value).toBe(true)
-    expect(wrapper.get('[data-testid="convert-lighting-switch"]').attributes('aria-checked')).toBe('true')
-    await wrapper.get('[data-testid="convert-lighting-switch"]').trigger('click')
-    expect(wizard.lighting.on.value).toBe(false)
+    expect(row.get('.convert-lighting__name').text()).toBe('Lighting')
+    expect(row.find('[role="switch"]').exists()).toBe(false)
   })
 
   it('opens the Lighting popover from the sun button, its three sliders at 0 with their resets off, and closes on Escape (ticket 0908)', async () => {

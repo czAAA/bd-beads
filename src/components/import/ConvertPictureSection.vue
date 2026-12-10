@@ -15,8 +15,8 @@ import FileButton from '../ui/form/FileButton.vue'
 import ConvertLightingRow from './ConvertLightingRow.vue'
 
 // The column's picture section (ConvertImage card DS-1, ticket 0896): the thumbnail, the file's name and size, Replace
-// (Choose file, Paste, Take photo on touch), Crop (ticket 1341), "More for the picture" (Turn 90°, Flip) and Auto-fix lighting's row (DS-3,
-// 0907). With no picture yet it says so, and while one is read, that it is being read; the ways in are the drop zone's.
+// (Choose file, Paste, Take photo on touch), Crop (ticket 1341), "More for the picture" (Turn 90°, Flip) and the Lighting row (DS-3,
+// 0908). With no picture yet it says so, and while one is read, that it is being read; the ways in are the drop zone's.
 const emit = defineEmits<{ paste: [] }>()
 
 const { t } = useI18n()

@@ -59,12 +59,12 @@ test.describe('Convert image layouts', () => {
       await page.setViewportSize(viewport)
       await openPage(page)
       const shown = await firstWindow(page)
-      // DS-1's dozen, DS-3's Clean up button (ticket 0906), Auto-fix lighting's switch (ticket 0907) and its sun button (0908).
-      expect(shown.count, shown.names.join(', ')).toBeLessThanOrEqual(15)
+      // DS-1's dozen, DS-3's Clean up button (ticket 0906) and the Lighting row's sun button (0908).
+      expect(shown.count, shown.names.join(', ')).toBeLessThanOrEqual(14)
       expect(shown.handles).toBe(0)
       expect(shown.cut).toEqual([])
       // At the 18px root Clean up's button (ticket 0906) stands under the pinned foot until the column scrolls, at 1440 × 900
-      // too since Auto-fix lighting's row (0907), by at most that row and its 10: scrolled, it stands whole above the foot.
+      // too since the Lighting row (0907, 0908), by at most that row and its 10: scrolled, it stands whole above the foot.
       const lightingRow = (await page.getByTestId('convert-lighting').boundingBox())!.height + 10
       // The foot's colors line wraps where it says the picture gives no more (ticket 0928): its second line is allowed too.
       const colorsWrap = (await page.getByTestId('convert-result-colors').boundingBox())!.height - (await page.getByTestId('convert-result-size').boundingBox())!.height

@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed } from 'vue'
 import { useConvertSheet } from '../../composables/import/convertSheet'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { LIGHTING_SLIDER_LEAST, LIGHTING_SLIDER_MOST, LIGHTING_SLIDERS, type LightingSlider } from '../../domain/lightingFix'
+import { LIGHTING_SLIDER_LEAST, LIGHTING_SLIDER_MOST, LIGHTING_SLIDERS, type LightingSlider } from '../../domain/lightingSliders'
 import { signedValue } from '../../domain/formatNumber'
 import { useI18n } from '../../i18n/useI18n'
-import AppSwitch from '../ui/AppSwitch.vue'
 import IconButton from '../ui/IconButton.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import ValueSlider from '../ui/form/ValueSlider.vue'
@@ -20,10 +19,8 @@ const { lighting } = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard.lighting)
 /** Shift and an arrow, and Page Up and Page Down, move a slider by 10 (DS-3). */
 const SHIFT_STEP = 10
-/** In a docked layout's sheet (DS-4, ticket 0919): the sheet's head, then Auto-fix lighting's switch over the sliders. */
+/** In a docked layout's sheet (DS-4, ticket 0919): the sheet's head over the sliders. */
 const sheet = useConvertSheet()
-const autoFixId = useId()
-const autoFix = computed({ get: () => lighting.on.value, set: (next: boolean) => lighting.setOn(next) })
 const MIDDLE = [{ value: 0 }]
 
 const sliders = computed(() =>
@@ -41,10 +38,6 @@ const sliders = computed(() =>
       <ConvertSheetHead :title="words.title">
         <InfoButton :label="words.whatDoes" :body="words.whatDoesBody" data-testid="convert-lighting-info" />
       </ConvertSheetHead>
-      <div class="convert-lighting-sliders__auto-fix">
-        <span :id="autoFixId">{{ t.convertImage.wizard.autoFixLighting }}</span>
-        <AppSwitch v-model="autoFix" :label="t.convertImage.wizard.autoFixLighting" :aria-labelledby="autoFixId" data-testid="convert-lighting-sheet-switch" />
-      </div>
     </template>
     <span v-else class="convert-lighting-sliders__title">
       {{ words.title }}
@@ -100,19 +93,6 @@ const sliders = computed(() =>
   font: var(--type-control);
   font-weight: 600;
   color: var(--ink);
-}
-
-/* A sheet's first row, under the head's `line-soft` rule: Auto-fix lighting and its switch, `touch-target` tall. */
-.convert-lighting-sliders__auto-fix {
-  display: flex;
-  gap: var(--space-12);
-  align-items: center;
-  justify-content: space-between;
-  min-height: var(--touch-target);
-  font: var(--type-control);
-  color: var(--ink);
-  border-top: 1px solid var(--line-soft);
-  overflow-wrap: anywhere;
 }
 
 /* The head at least 28 tall: the name, the value and 4 after it the reset (DS-3). */
