@@ -1447,6 +1447,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       /** The Projects list's order on the library page (ticket 1315), kept on the device. */
       projectSort: services.devicePreferences.get('projectSort'),
       onSetProjectSort: (sort: ProjectSort) => (services.devicePreferences.get('projectSort').value = sort),
+      projectSortReversed: services.devicePreferences.get('projectSortReversed'),
+      onSetProjectSortReversed: (reversed: boolean) => (services.devicePreferences.get('projectSortReversed').value = reversed),
       onRenameLibraryProject: (id: string, name: string) => manageProject.onRenameProject(name, id),
       onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
       /** The library page's Select mode (ticket 1320): the chosen Projects in one library file, or all to Recently deleted. */

@@ -41,4 +41,8 @@ describe('sortedRows (ticket 1315)', () => {
   it('lists the Techniques held, in the app order, none for a sealed Project', () => {
     expect(techniquesIn([fern, sealed('S', 1, 0), moth])).toEqual(['loom', 'peyote'])
   })
+
+  it('turns an order around when reversed (ticket 1349)', () => {
+    expect(sortedRows(rows, 'created', 'en', new Map(), true).map((row) => row.createdAt)).toEqual([1, 2, 3])
+  })
 })

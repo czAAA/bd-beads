@@ -17,9 +17,9 @@ export const DEFAULT_PROJECT_SORT: ProjectSort = 'edited'
 /** A row's name, a sealed Project's too. */
 export const nameOf = (entry: Row) => (isSealedRow(entry) ? entry.name : projectNameOf(entry))
 
-/** The rows in the order `sort` names (Size by `bytes`, each Project's stored size by id); ties fall back to the last save,
- * then to where they were, so it never shuffles. The open Project is not pinned. */
-export function sortedRows<T extends Row>(rows: readonly T[], sort: ProjectSort, locale: string, bytes: ReadonlyMap<string, number>): T[] {
+/** The rows in the order `sort` names (Size by `bytes`, each Project's stored size by id), turned around when `reversed`;
+ * ties fall back to the last save, then to where they were, so it never shuffles. The open Project is not pinned. */
+export function sortedRows<T extends Row>(rows: readonly T[], sort: ProjectSort, locale: string, bytes: ReadonlyMap<string, number>, reversed = false): T[] {
   const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' })
   const byKey: Record<ProjectSort, (a: T, b: T) => number> = {
     edited: () => 0,
@@ -27,7 +27,8 @@ export function sortedRows<T extends Row>(rows: readonly T[], sort: ProjectSort,
     name: (a, b) => collator.compare(nameOf(a), nameOf(b)),
     size: (a, b) => (bytes.get(b.id) ?? 0) - (bytes.get(a.id) ?? 0),
   }
-  return inSavedOrder([...rows]).sort((a, b) => byKey[sort](a, b) || lastSaved(b) - lastSaved(a))
+  const sorted = inSavedOrder([...rows]).sort((a, b) => byKey[sort](a, b) || lastSaved(b) - lastSaved(a))
+  return reversed ? sorted.reverse() : sorted
 }
 
 /** A row's Technique: its Canvas's; a sealed Project is never decoded, so it has none. */
