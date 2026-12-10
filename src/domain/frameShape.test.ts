@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { findBead } from './beads'
 import { bareProject } from '../testUtils/layerFields'
-import { customFrameSize, followsWeave, FRAME_SHAPE_IDS, frameAllows, frameGeometry, frameLayoutOf, frameShapeOf, frameSizeMm, isFrameShape, rowOrderOf, techniquesOf, type FrameSettings } from './frameShape'
+import { customFrameSize, followsWeave, FRAME_SHAPE_IDS, frameAllows, frameGeometry, frameLayoutOf, frameShapeOf, frameSizeMm, isFrameShape, rowOrderOf, sizeSettingOf, techniquesOf, type FrameSettings, type FrameShapeId } from './frameShape'
 import { layoutNeighbors, type FrameLayout, type LayoutPosition } from './frameLayout'
 import { beadCell, cellCenter, TECHNIQUES } from './weave'
 import type { Weave } from './weave'
@@ -342,3 +342,14 @@ describe('every Frame shape\'s golden layout (ADR 0078, ticket 0632)', () => {
     }
   })
 })
+
+describe('how big a Custom frame goes (ticket 1347)', () => {
+  const beads = (shape: FrameShapeId, size: number) => frameLayoutOf({ shape, settings: { [sizeSettingOf({ shape })!.id]: size } })!.positions.length
+
+  it.each(['triangle', 'warpedSquare', 'star', 'kaleidocycle', 'kite'] as const)('sizes a %s up to the most that keeps within 30,000 beads', (shape) => {
+    const { max } = sizeSettingOf({ shape })!
+    expect(beads(shape, max)).toBeGreaterThan(29_000)
+    expect(beads(shape, max)).toBeLessThanOrEqual(30_000)
+  })
+})
+

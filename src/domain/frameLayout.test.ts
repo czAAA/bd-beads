@@ -712,3 +712,12 @@ describe('a Fringe earring (ticket 0597)', () => {
     expect(layoutNeighbors(layout, firstOfStrand)).toContainEqual({ row: 0, column: 0 })
   })
 })
+
+describe('the layouts remembered (ticket 1347)', () => {
+  it('keeps the last used, and builds again one pushed out by big ones', () => {
+    const small = roundsLayout(3, 4, 1.25)
+    expect(roundsLayout(3, 4, 1.25)).toBe(small)
+    for (let rounds = 133; rounds <= 140; rounds += 1) roundsLayout(3, rounds, 1.25)
+    expect(roundsLayout(3, 4, 1.25)).not.toBe(small)
+  })
+})

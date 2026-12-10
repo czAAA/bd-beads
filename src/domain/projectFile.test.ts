@@ -392,7 +392,7 @@ describe('the Frame shape in a file (tickets 0591, 0668)', () => {
 
   it('reads a Custom frame\'s Rounds within its range, and a Frame without a shape without settings', () => {
     const wide = serializeProject(customFramed()).replace('"rounds":5', '"rounds":400')
-    expect(frameOf(parseProjectsFile(wide).projects[0])!.settings).toEqual({ rounds: 40 })
+    expect(frameOf(parseProjectsFile(wide).projects[0])!.settings).toEqual({ rounds: 140 })
     const stray = JSON.parse(serializeProject(decoratedProject()))
     stray.projects[0].layers[1].settings = { rounds: 5 }
     expect(frameOf(parseProjectsFile(JSON.stringify(stray)).projects[0])).not.toHaveProperty('settings')

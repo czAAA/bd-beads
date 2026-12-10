@@ -256,11 +256,11 @@ describe('an Earring Starter (ticket 0597)', () => {
     expect(beadCount(made.beads)).toBeGreaterThan(0)
   })
 
-  it('offers Top rows 3 to the widest point it can grow, Width 3 to 15, and Fringe length 4 to 40 (ticket 1336)', () => {
+  it('offers Top rows 3 to the widest point it can grow, Width 3 to 75, and Fringe length 4 to 200 (tickets 1336, 1347)', () => {
     const straight = starterById('straightFringe')
-    expect(starterSizeRanges(straight, { topWidth: 6 }).topRows).toEqual({ min: 3, max: 15 })
-    expect(starterSizeRanges(straight, {}).topWidth).toEqual({ min: 3, max: 15 })
-    expect(starterSizeRanges(straight, {}).fringeLength).toEqual({ min: 4, max: 40 })
+    expect(starterSizeRanges(straight, { topWidth: 6 }).topRows).toEqual({ min: 3, max: 75 })
+    expect(starterSizeRanges(straight, {}).topWidth).toEqual({ min: 3, max: 75 })
+    expect(starterSizeRanges(straight, {}).fringeLength).toEqual({ min: 4, max: 200 })
   })
 
   it('links Width and Top rows: + at the point\'s height grows the Width a stitch and the point with it, - below cuts it flat (ticket 1336)', () => {
@@ -271,7 +271,7 @@ describe('an Earring Starter (ticket 0597)', () => {
     expect(sizesWith(straight, { topWidth: 7, topRows: 7 }, 'topWidth', 9)).toMatchObject({ topWidth: 9, topRows: 9 })
     expect(sizesWith(straight, { topWidth: 7, topRows: 5 }, 'topWidth', 9)).toMatchObject({ topWidth: 9, topRows: 5 })
     // + goes dead only at the range's end.
-    expect(sizesWith(straight, { topWidth: 15, topRows: 15 }, 'topRows', 16)).toMatchObject({ topWidth: 15, topRows: 15 })
+    expect(sizesWith(straight, { topWidth: 75, topRows: 75 }, 'topRows', 76)).toMatchObject({ topWidth: 75, topRows: 75 })
   })
 
   it('moves a V fringe\'s length with its Width, and a straight one\'s not (ticket 0816)', () => {

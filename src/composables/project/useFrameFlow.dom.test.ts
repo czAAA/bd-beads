@@ -171,6 +171,40 @@ describe('useFrameFlow', () => {
     expect(lastFrame(deps)).toEqual({ row: -3, column: -4, rows: 17, columns: 28 })
   })
 
+  it('grows the Frame about its centre by an Alt corner drag, reading the next move on the Frame as shown (ticket 1347)', () => {
+    const wide = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 24, height: 14, unit: 'beads' } })
+    const { deps, press, drag, release } = setupEditing(wide)
+    press({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 14, column: 24 })
+    drag({ row: 16, column: 27 }, undefined, true)
+    // The same pointer, now measured on the Frame whose top and left moved out 2 rows and 3 columns.
+    drag({ row: 18, column: 30 }, undefined, true)
+    release()
+    expect(lastFrame(deps)).toEqual({ row: -2, column: -3, rows: 18, columns: 30 })
+  })
+
+  it('reads a round shape\'s drag against its shown Frame, which grows about its centre (ticket 1347)', () => {
+    const open = withFrameSheet(sized, undefined, { frame: FRAME_ID })
+    const placed = changeFrame(open, { custom: { shape: 'triangle', size: 9, centre: { row: 20, column: 20 } } }, FRAME_ID)
+    if (placed.kind !== 'changed') throw new Error('expected a Triangle')
+    const { rows, columns } = frameOf(placed.project)!
+    const flow = setupEditing(placed.project)
+    flow.press({ kind: 'handle', edges: ['bottom', 'right'] }, { row: rows, column: columns })
+    flow.drag({ row: rows + 6, column: columns + 6 })
+    const shown = frameOf(flow.draftProject.value!)!
+    // The same pointer, now measured on the shown Frame, whose top and left moved out half of what it grew.
+    flow.drag({ row: rows + 6 + Math.round((shown.rows - rows) / 2), column: columns + 6 + Math.round((shown.columns - columns) / 2) })
+    expect(frameOf(flow.draftProject.value!)!.settings).toEqual(shown.settings)
+  })
+
+  it('moves one edge only by an Alt side handle drag (ticket 1347)', () => {
+    const wide = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 24, height: 14, unit: 'beads' } })
+    const { deps, press, drag, release } = setupEditing(wide)
+    press({ kind: 'handle', edges: ['right'] }, { row: 7, column: 24 })
+    drag({ row: 7, column: 26 }, undefined, true)
+    release()
+    expect(lastFrame(deps)).toEqual({ row: 0, column: 0, rows: 14, columns: 26 })
+  })
+
   it('folds what a shrinking handle drag gives up once, on release, as one Undo step, the Canvas untouched (tickets 513, 1215)', () => {
     const own = withColors({}, [{ row: 0, column: 0, color: '#e63746' }, { row: 2, column: 3, color: '#2a9d8f' }])
     const start = withLayer(sized, FRAME_ID, { beads: own })

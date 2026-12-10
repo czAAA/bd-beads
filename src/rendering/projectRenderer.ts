@@ -303,11 +303,11 @@ function drawOffShape(context: DrawingContext, { project, box, area, color, skip
     for (const corner of corners.slice(1)) context.lineTo(...corner)
     context.closePath()
   }
-  context.clip('evenodd')
   context.fillStyle = color
-  const strip = stripIn(context, area)
-  strip(...box)
+  context.fill('evenodd')
   context.restore()
+  // The spent path is emptied: a restore keeps it, and WebKit moves it again at every bead's turn after (ADR 0104).
+  context.beginPath()
 }
 
 // The band of the surface, in device pixels, that a cut across the grid takes, in grid px: rows `top` to `bottom`,

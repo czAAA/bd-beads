@@ -90,13 +90,25 @@ export interface FrameLayout {
 const TOUCHING = 0.3
 
 const layouts = new Map<string, FrameLayout>()
+/** The most beads the remembered layouts hold between them: a handle drag builds every size it passes, which at the
+ * biggest is millions (ticket 1347). */
+const REMEMBERED_BEADS = 200_000
+let rememberedBeads = 0
 
-/** A layout built once per kind and size. */
+/** A layout built once per kind and size, while it is among the last used. */
 function remembered(key: string, build: () => FrameLayout): FrameLayout {
   const known = layouts.get(key)
-  if (known) return known
-  const layout = build()
+  const layout = known ?? build()
+  // Last used goes last, so the first are the ones to go.
+  layouts.delete(key)
   layouts.set(key, layout)
+  if (known) return layout
+  rememberedBeads += layout.positions.length
+  for (const [old, each] of layouts) {
+    if (rememberedBeads <= REMEMBERED_BEADS || old === key) break
+    layouts.delete(old)
+    rememberedBeads -= each.positions.length
+  }
   return layout
 }
 
@@ -190,7 +202,8 @@ function joinedParts(parts: readonly RoundsPart[]): { positions: LayoutPosition[
   parts.forEach((part, index) => {
     const sides = part.corners.length
     const firstPanel = panels.length
-    links.push(...part.links.map(([a, b]): [number, number] => [positions.length + a, positions.length + b]))
+    // One at a time: a big part holds more than a call takes arguments (ticket 1347).
+    for (const [a, b] of part.links) links.push([positions.length + a, positions.length + b])
     for (let side = 0; side < sides; side += 1) panels.push({ part: index, order: index })
     for (const position of part.positions) {
       positions.push({ ...position, column: index * sides * (position.row + 1) + position.column, panel: firstPanel + position.panel })
@@ -533,12 +546,12 @@ function fringeRowInset(row: number, top: FringeTop): number {
 }
 
 /** The name a Fringe earring's bead takes as the handle on one side of its shape moves it from `before` to `after`, so
- * it stays where it lay and beads come or go on that side alone: `left` takes the columns along, `top` keeps a top
- * bead as many rows up from the base. `right` and `bottom` keep names, growing where `fringeLayout` already adds. */
-export function fringeRenamed(before: FringeSettings, after: FringeSettings, top: FringeTop, side: 'top' | 'right' | 'bottom' | 'left'): (position: GridPosition) => GridPosition {
+ * it stays where it lay: `left` takes the columns along (`middle`, both sides, half as far), `top` keeps a top bead
+ * as many rows up from the base. `right` and `bottom` keep names, growing where `fringeLayout` already adds. */
+export function fringeRenamed(before: FringeSettings, after: FringeSettings, top: FringeTop, side: 'top' | 'right' | 'bottom' | 'left' | 'middle'): (position: GridPosition) => GridPosition {
   const wider = after.topWidth - before.topWidth
   // A peyote top's columns step out from its middle, so its Width grows evenly, half a side, whichever handle moves it.
-  const by = top.lines === 'columns' && (side === 'left' || side === 'right') ? wider / 2 : side === 'left' ? wider : 0
+  const by = side === 'middle' ? Math.trunc(wider / 2) : top.lines === 'columns' && (side === 'left' || side === 'right') ? wider / 2 : side === 'left' ? wider : 0
   if (by) return ({ row, column }) => ({ row, column: column + by })
   if (side !== 'top') return (position) => position
   const body = (settings: FringeSettings) => Math.max(0, settings.topRows - fringePointRows(settings.topWidth, top))
