@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-10",
+  "kind": "fixed",
+  "line": {
+    "en": "Dragging a Frame's top or left edge resizes it smoothly, without flickering back",
+    "ru": "Перетаскивание верхнего или левого края рамки меняет её размер плавно, без мерцания",
+    "uk": "Перетягування верхнього чи лівого краю рамки змінює її розмір плавно, без мерехтіння",
+    "be": "Перацягванне верхняга ці левага краю рамкі змяняе яе памер плаўна, без мігцення",
+    "zh": "拖动边框的上边或左边时，大小会平滑变化，不再来回闪烁",
+    "es": "Arrastrar el borde superior o izquierdo de un marco cambia su tamaño con suavidad, sin parpadeos",
+    "pl": "Przeciąganie górnej lub lewej krawędzi ramki zmienia jej rozmiar płynnie, bez migotania"
+  }
+}

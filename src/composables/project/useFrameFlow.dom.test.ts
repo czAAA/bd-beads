@@ -160,6 +160,17 @@ describe('useFrameFlow', () => {
     expect(lastFrame(deps)).toEqual({ row: 2, column: 3, rows: 12, columns: 21 })
   })
 
+  it('reads a top or left handle drag against the Frame as shown mid-drag, so a move does not undo the one before', () => {
+    const wide = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 24, height: 14, unit: 'beads' } })
+    const { deps, press, drag, release } = setupEditing(wide)
+    press({ kind: 'handle', edges: ['top', 'left'] }, { row: -1, column: -1 })
+    drag({ row: -4, column: -5 })
+    // The same pointer, now measured on the Frame grown 3 rows and 4 columns.
+    drag({ row: -1, column: -1 })
+    release()
+    expect(lastFrame(deps)).toEqual({ row: -3, column: -4, rows: 17, columns: 28 })
+  })
+
   it('folds what a shrinking handle drag gives up once, on release, as one Undo step, the Canvas untouched (tickets 513, 1215)', () => {
     const own = withColors({}, [{ row: 0, column: 0, color: '#e63746' }, { row: 2, column: 3, color: '#2a9d8f' }])
     const start = withLayer(sized, FRAME_ID, { beads: own })

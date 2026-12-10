@@ -327,10 +327,12 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (!project || !gesture) return
     dragged = true
     if (gesture.kind === 'resize') {
-      const { grip, start } = gesture
-      const at = { row: cell.row - grip.row, column: cell.column - grip.column }
-      const weave = frameWeave(project, gesture.frame)
-      draft.value = { ref: gesture.frame, frame: turnedGrid(start) ? turnedWithEdges({ ...start, ...weave }, gesture.edges, at) : frameWithEdges(weave, start, gesture.edges, at) }
+      const { grip, start, edges, frame: ref } = gesture
+      // Mid-drag the surface measures on the draft, whose top and left may have moved: read back on the Frame as pressed.
+      const [pressed, shown] = [laidFrame(project, ref)!, laidFrame(draftProject.value!, ref)!]
+      const at = { row: cell.row - grip.row + (edges.includes('top') ? pressed.rows - shown.rows : 0), column: cell.column - grip.column + (edges.includes('left') ? pressed.columns - shown.columns : 0) }
+      const weave = frameWeave(project, ref)
+      draft.value = { ref, frame: turnedGrid(start) ? turnedWithEdges({ ...start, ...weave }, edges, at) : frameWithEdges(weave, start, edges, at) }
     } else {
       const to = at ?? tablePointOf(project, cell)
       const next = { x: to.x - gesture.origin.x, y: to.y - gesture.origin.y }
