@@ -182,7 +182,7 @@ The other five languages are written in ticket 1285.
 
 ## Projects library page copy (ticket 1312)
 
-Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is in the app (ticket 1316) and the huge-Project warning (ticket 1317), Select mode (ticket 1320), the rest not yet. "Open Project file" becomes "Import file" everywhere; "Import" is no longer a word to avoid for bringing a file in. Sizes take a no-break space before the unit ("48.2 MB" / «48,2 МБ»). The other app languages are written in ticket 1312.
+Approved 2026-12-06 with the ProjectsLibrary card; the huge-Project warning (ticket 1317), Select mode (ticket 1320), the rest not yet. "Open Project file" becomes "Import file" everywhere; "Import" is no longer a word to avoid for bringing a file in. Sizes take a no-break space before the unit ("48.2 MB" / «48,2 МБ»). The other app languages are written in ticket 1312.
 
 | English | Russian |
 | --- | --- |
@@ -234,10 +234,7 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 | Project, library or Motif file (.openbeads) | Файл проекта, библиотеки или мотива (.openbeads) |
 | Imported “{name}” to Projects. {count} Motifs added to the Shelf. · Open | «{name}» добавлен в проекты. Мотивов добавлено на полку: {count}. · Открыть |
 | Over 250,000 beads in a layer | Больше 250 000 бисерин в слое |
-| A layer has over 250,000 beads, so Fill and piece counts don’t work there. Select a part and use New Project from selection to move it out. | В слое больше 250 000 бисерин, поэтому заливка и подсчёт частей там не работают. Выделите часть и вынесите её кнопкой «Новый проект из выделения». |
-| New Project from selection | Новый проект из выделения |
-| Makes a new Project of these beads, up to 2,000,000. This one keeps them. | Делает из этих бисеринок новый проект, до 2 000 000. В этом проекте они остаются. |
-| “{name}” is a new Project with {count} beads. · Open | «{name}» стал новым проектом, бисеринок: {count}. · Открыть |
+| A layer has over 250,000 beads, so Fill and piece counts don’t work there. Select a part of up to 40,000 beads, add it to the Shelf and use Make Project there to move it out. (ticket 1348) | В слое больше 250 000 бисеринок, поэтому заливка и подсчёт частей там не работают. Выделите часть до 40 000 бисеринок, положите её «На полку» и вынесите там кнопкой «Сделать проектом». |
 | A Project holds up to 2,000,000 beads. Select fewer. | В проекте не больше 2 000 000 бисеринок. Выделите меньше. |
 | Select drawn beads to make a Project of them. | Выделите нарисованный бисер, чтобы сделать из него проект. |
 
