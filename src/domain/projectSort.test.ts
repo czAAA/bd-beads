@@ -43,7 +43,6 @@ describe('sortedRows (ticket 1315)', () => {
   })
 
   it('turns an order around when reversed (ticket 1349)', () => {
-    const rows = [fern, moth]
-    expect(sortedRows(rows, 'name', 'en', new Map(), true)).toEqual(sortedRows(rows, 'name', 'en', new Map()).reverse())
+    expect(sortedRows(rows, 'created', 'en', new Map(), true).map((row) => row.createdAt)).toEqual([1, 2, 3])
   })
 })

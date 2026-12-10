@@ -340,15 +340,13 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
               data-testid="library-sort-order"
               @click="emit('update:sortReversed', !sortReversed)"
             />
+            <AppButton
+              variant="text"
+              :action="selecting ? selectBar.done : selectProjects"
+              data-testid="library-select"
+              @click="selecting ? leaveSelect() : (selecting = true)"
+            />
           </span>
-          <AppButton
-            v-if="!empty"
-            variant="text"
-            :action="selecting ? selectBar.done : selectProjects"
-            class="library-page__select"
-            data-testid="library-select"
-            @click="selecting ? leaveSelect() : (selecting = true)"
-          />
         </header>
         <div v-if="empty" class="library-page__cards" data-testid="project-list-empty">
           <LibraryCard icon="plus" :name="newProject.name(t)" :detail="t.projects.emptyCardNewProject" data-testid="library-card-new-project" @click="emit('newProject')" />
@@ -598,12 +596,11 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
 }
 
 .library-page__foot :deep(.project-import__button),
-.library-page__save,
-.library-page__delete-all {
+.library-page__save {
   justify-content: flex-start;
 }
 
-.library-page__delete-all:not([aria-disabled='true']) {
+.library-page__foot :deep(.library-page__delete-all:not([aria-disabled='true'])) {
   color: var(--danger);
 }
 
@@ -650,12 +647,10 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
 
 .library-page__sort {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-self: center;
   align-items: center;
-}
-
-.library-page__select {
-  align-self: center;
 }
 
 .library-page__list-area + .library-page__shelf {
@@ -694,7 +689,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   color: var(--accent-2);
 }
 
-.library-page__bar-delete {
+.library-page__bar :deep(.library-page__bar-delete:not([aria-disabled='true'])) {
   color: var(--danger);
 }
 
