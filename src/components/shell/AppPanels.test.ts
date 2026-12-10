@@ -436,6 +436,15 @@ describe('Backgrounds (ticket 0666)', () => {
 })
 
 describe('The Export panel', () => {
+  it('exports the whole Project as a Project file from the strip\'s panel (ticket 1343)', async () => {
+    vi.mocked(downloadFile).mockClear()
+    saveProjects([withLayers(moth(), { frame: { row: 2, column: 3, rows: 6, columns: 5, technique: 'loom', beads: withColors({}, [{ row: 0, column: 0, color: '#ff0000' }]) } })])
+    const mounted = mountPanels()
+    await mounted.openPanel('export')
+    await click(mounted, 'export-project-file')
+    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(expect.stringMatching(/\.openbeads$/), expect.any(Uint8Array), 'application/json'))
+  })
+
   it('saves the Frame as a Motif file from the panel\'s Motif button', async () => {
     vi.mocked(downloadFile).mockClear()
     saveProjects([withLayers(moth(), { frame: { row: 2, column: 3, rows: 6, columns: 5, technique: 'loom', beads: withColors({}, [{ row: 0, column: 0, color: '#ff0000' }]) } })])
@@ -455,19 +464,6 @@ describe('The Export panel', () => {
     expect(mounted.wrapper.find('[data-testid="project-panel"]').exists()).toBe(true)
     expect(mounted.wrapper.find('[data-testid="export-panel"]').exists()).toBe(false)
     expect(downloadFile).not.toHaveBeenCalled()
-  })
-
-  it('fits a frame from the Project panel\'s unfolded rows, which then show the exports with Project still open (ticket 1058)', async () => {
-    const open = withFrameSheet(moth(), undefined, { frame: frameIdIn(moth()) })
-    saveProjects([withLayers(open, { beads: withColors({}, [{ row: 2, column: 2, color: '#ff0000' }, { row: 4, column: 5, color: '#00ff00' }]) })])
-    const mounted = mountPanels()
-    await mounted.openPanel('project')
-    await click(mounted, 'project-export')
-    await click(mounted, 'export-fit')
-
-    expect(frameOf(loadProjects()[0])).toBeDefined()
-    expect(mounted.wrapper.find('[data-testid="project-panel"]').exists()).toBe(true)
-    expect(mounted.wrapper.find('[data-testid="project-export-rows"] [data-testid="export-png"]').exists()).toBe(true)
   })
 
   it('opens on its first row, Picture, from its strip button (ticket 0939)', async () => {

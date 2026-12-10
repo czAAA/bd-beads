@@ -5,7 +5,7 @@ import AppButton from '../ui/AppButton.vue'
 import { useI18n } from '../../i18n/useI18n'
 
 // Motif (ExportPanel card): the export rows' button that saves the chosen Frame (or the Selection) as a Motif file
-// (ticket 1309). The whole Project's file is the Project panel's Save Project file, not an export row.
+// (ticket 1309). The whole Project's file is the Project panel's Export Project file, not an export row.
 /** A row of the expanded sheet's rail (ticket 1260) in place of the button; `disabled` waits for beads. */
 const props = defineProps<{ row?: boolean; disabled?: boolean }>()
 const emit = defineEmits<{ 'save-motif-file': [] }>()

@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import EditableLine from '../project/EditableLine.vue'
 import AppButton from '../ui/AppButton.vue'
+import CutText from '../ui/CutText.vue'
 import MotifFileButton from './MotifFileButton.vue'
 import PanelSection from '../shell/PanelSection.vue'
 import PanelItem from '../shell/PanelItem.vue'
@@ -28,6 +29,7 @@ import { MAX_MAKER_NAME } from '../../domain/makerName'
 import BetaChip from '../ui/BetaChip.vue'
 import { customFrameInBeta } from '../../domain/betaFeatures'
 import { frameShapeOf } from '../../domain/frameShape'
+import { controlAction } from '../../composables/shell/controlRegistry'
 
 // The export rows (tickets 568, 0652, 0916, 1095, 1096, 1121; ExportPanel card): PNG, PDF and Motif (a Motif file) in one
 // row, each saying on hover what it gives, "Saves as" (the PDF's name with its pencil), Export quality folded, Cover page, Black and white, Empty grid, Chart border (ticket 1127), Large beads, Row by row. One component for the Frame panel's Export
@@ -40,6 +42,9 @@ const props = defineProps<{
   opensOn?: ExportChoice
   /** Unfolded in the expanded sheet's rail (ticket 1260): plain rows, the file's name read only. */
   rail?: boolean
+  /** What it holds (ticket 1343): `strip` the Export panel's, with the Project file beside PNG, PDF and Motif; `frame`
+   * a Frame's or a Selection's, those three alone; `settings` the Project panel's, Name on exports and the settings. */
+  scope?: 'strip' | 'frame' | 'settings'
 }>()
 
 const emit = defineEmits<{
@@ -47,10 +52,13 @@ const emit = defineEmits<{
   'export-pdf': [typedName?: string]
   /** Motif (ticket 1309): the chosen Frame's beads as a Motif file; the Project's own file is the Project panel's. */
   'save-motif-file': []
+  /** The whole Project as a Project file (ticket 1343), the strip's panel alone: the action Ctrl/Cmd+S runs. */
+  'export-project-file': []
   /** Name on exports (ticket 1210): the Project's own maker's name, saved at once. */
   'save-maker-name': [name: string]
 }>()
 
+const exportProjectFile = controlAction('save-project-file')
 const QUALITY_WORDS = { low: 'qualityLow', medium: 'qualityMedium', high: 'qualityHigh' } as const
 const QUALITY_CAPTIONS = { low: 'qualityLowCaption', medium: 'qualityMediumCaption', high: 'qualityHighCaption' } as const
 const { t, locale } = useI18n()
@@ -136,6 +144,7 @@ const makerLine = computed(() => ({
   placeholder: t.value.saveBox.yourName,
   maxlength: MAX_MAKER_NAME,
   normalize: (raw: string) => raw.trim(),
+  fileName: true,
   testid: 'export-maker-name',
 }))
 /** Empty brings the made name back. */
@@ -148,6 +157,7 @@ const settings = usePanelSection(() => 'export:settings', () => true)
 const makerOpen = ref(false)
 /** Motif waits for a bead drawn in the Frame. */
 const motifEmpty = computed(() => Object.keys(frame.value?.beads ?? {}).length === 0)
+const files = computed(() => !props.rail && props.scope !== 'settings')
 const exportBusy = computed(() => !!props.exporting)
 const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.value.saveBox.makingPdf : t.value.saveBox.makingPng, { name: projectNameOf(props.project) }))
 </script>
@@ -163,14 +173,14 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
       <BetaChip v-if="customFrame" feature="customFrameExports" name="PDF export" />
     </PanelItem>
     <MotifFileButton row :disabled="motifEmpty" @save-motif-file="emit('save-motif-file')" />
-    <p class="export-section__name" data-user-text data-testid="export-file-name">{{ exportStem }}</p>
+    <CutText class="export-section__name" :text="exportStem" data-testid="export-file-name" />
     <PanelItem :expanded="makerOpen" data-testid="export-maker-row" @select="makerOpen = !makerOpen">{{ t.frame.nameOnExports }}</PanelItem>
     <div v-if="makerOpen" class="export-section__file">
       <EditableLine v-bind="makerLine" bare @save="emit('save-maker-name', $event)" />
     </div>
     <PanelItem :expanded="settings.open.value" data-testid="export-settings-row" @select="settings.toggle()">{{ t.frame.exportSettings }}</PanelItem>
   </div>
-  <div v-if="!rail" class="export-section__files" data-testid="export-files">
+  <div v-if="files" class="export-section__files" :class="{ 'export-section__files--four': scope === 'strip' }" data-testid="export-files">
     <AppButton
       variant="accent-2"
       icon="image"
@@ -200,9 +210,21 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
       <BetaChip v-if="customFrame" feature="customFrameExports" name="PDF export" />
     </AppButton>
     <MotifFileButton :disabled="motifEmpty" @save-motif-file="emit('save-motif-file')" />
+    <AppButton
+      v-if="scope === 'strip'"
+      variant="primary"
+      :icon="exportProjectFile.icon"
+      :label="exportProjectFile.name(t)"
+      :tooltip="{ body: t.frame.exportProjectBody }"
+      :aria-label="`${exportProjectFile.name(t)}, ${t.frame.exportProjectBody}`"
+      data-testid="export-project-file"
+      @click="emit('export-project-file')"
+    >
+      {{ t.frame.exportProject }}
+    </AppButton>
   </div>
   <template v-if="!rail">
-    <div class="export-section__file">
+    <div v-if="files" class="export-section__file">
       <EditableLine v-bind="fileLine" @save="onRename" />
     </div>
     <div class="export-section__file">
@@ -247,12 +269,10 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
   padding-inline: var(--panel-item-indent) var(--space-6);
 }
 
-.export-section__name {
-  margin: 0;
+.export-section__rows :deep(.export-section__name) {
   padding: var(--space-4) var(--space-6) var(--space-4) var(--panel-item-indent);
-  font: var(--type-meta);
+  font: var(--type-meta-small);
   color: var(--muted);
-  overflow-wrap: anywhere;
 }
 
 .export-section__settings {
@@ -285,6 +305,11 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
   gap: var(--space-8);
   padding: var(--space-4) var(--space-10);
   container-type: inline-size;
+}
+
+/* Project joins them in the strip's panel: a quarter each. */
+.export-section__files--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 /* A third of a narrow row has no room for the icon, the name and a Beta chip: the buttons that carry the chip drop their

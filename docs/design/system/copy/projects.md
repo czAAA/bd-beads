@@ -46,37 +46,37 @@ Russian here is a proposal for review, like the section below.
 
 ## Save reminder copy (ticket 0796)
 
-The ring at the drawing area's top-right, under Export, that offers to save a Project file (SaveReminder card). The words stay calm: they say where the work is and what keeps it, never "lost" or "deleted". "Beads since last file: {count}" is a Label: number, so no plural is needed; the button's accessible name is "Save Project file" (ticket 0859; it was "Save a copy") with the count line as its description for the same reason. `{when}` is `Intl.RelativeTimeFormat` with `numeric: "auto"` in the app's language. Every language but English and Russian is a draft, to be checked by a speaker.
+The ring at the drawing area's top-right, under Export, that offers to save a Project file (SaveReminder card). The words stay calm: they say where the work is and what keeps it, never "lost" or "deleted". "Beads since last file: {count}" is a Label: number, so no plural is needed; the button's accessible name is "Export Project file" (ticket 0859; it was "Save a copy") with the count line as its description for the same reason. `{when}` is `Intl.RelativeTimeFormat` with `numeric: "auto"` in the app's language. Every language but English and Russian is a draft, to be checked by a speaker.
 
 | English | Русский | Українська | Polski |
 |---|---|---|---|
-| Save Project file (label, Tooltip name, accessible name) | Сохранить файл проекта | Зберегти файл проєкту | Zapisz plik projektu |
+| Export Project file (label, Tooltip name, accessible name) | Экспортировать файл проекта | Експортувати файл проєкту | Eksportuj plik projektu |
 | The browser keeps your work but can clear it. A Project file stays. (Tooltip body) | Браузер хранит работу, но может её очистить. Файл проекта останется. | Браузер зберігає роботу, але може її очистити. Файл проєкту залишиться. | Przeglądarka przechowuje twoją pracę, ale może ją wyczyścić. Plik projektu zostanie. |
 | Beads since last file: {count} | Бисеринок с последнего файла: {count} | Бісерин з останнього файлу: {count} | Koralików od ostatniego pliku: {count} |
 | Last file: {when} · No Project file yet | Последний файл: {when} · Файла проекта ещё нет | Останній файл: {when} · Файлу проєкту ще немає | Ostatni plik: {when} · Nie ma jeszcze pliku projektu |
-| Beads since last file: {count}. Save a Project file to keep them. (live region) | Бисеринок с последнего файла: {count}. Сохраните файл проекта, чтобы они остались. | Бісерин з останнього файлу: {count}. Збережіть файл проєкту, щоб вони залишилися. | Koralików od ostatniego pliku: {count}. Zapisz plik projektu, żeby je zachować. |
+| Beads since last file: {count}. Export a Project file to keep them. (live region) | Бисеринок с последнего файла: {count}. Экспортируйте файл проекта, чтобы они остались. | Бісерин з останнього файлу: {count}. Експортуйте файл проєкту, щоб вони залишилися. | Koralików od ostatniego pliku: {count}. Eksportuj plik projektu, żeby je zachować. |
 | Saved to Downloads: {file} · Saved where you chose: {file} · Saved into your file: {file} (toast: download, share sheet, picked or Linked file; ticket 1139) | Сохранено в «Загрузки»: {file} · Сохранено в выбранное место: {file} · Сохранено в ваш файл: {file} | Збережено в «Завантаження»: {file} · Збережено у вибране місце: {file} · Збережено у ваш файл: {file} | Zapisano w Pobranych: {file} · Zapisano w wybranym miejscu: {file} · Zapisano w Twoim pliku: {file} |
-| Save Project file · Save Project file as… (Project panel rows, the Save and Save as actions; they replace the row "Project file") | Сохранить файл проекта · Сохранить файл проекта как… | Зберегти файл проєкту · Зберегти файл проєкту як… | Zapisz plik projektu · Zapisz plik projektu jako… |
+| Export Project file · Export Project file as… (Project panel rows, the Save and Save as actions; they replace the row "Project file") | Экспортировать файл проекта · Экспортировать файл проекта как… | Експортувати файл проєкту · Експортувати файл проєкту як… | Eksportuj plik projektu · Eksportuj plik projektu jako… |
 | {count} beads since the last file (the label's count, a counted word, ticket 0858; one: {count} bead since the last file) | {count} бисеринка / бисеринки / бисеринок с последнего файла | {count} бісерина / бісерини / бісерин з останнього файлу | {count} koralik / koraliki / koralików od ostatniego pliku |
 | Project: {name} (the strip's Project button, its accessible name and Tooltip name, ticket 0858) | Проект: {name} | Проєкт: {name} | Projekt: {name} |
 | the browser can clear your work, a file stays (the label's second line in place of the count while the Project has never had a file, ticket 0987) | браузер может очистить работу, файл останется | браузер може очистити роботу, файл залишиться | przeglądarka może wyczyścić twoją pracę, plik zostanie |
 
 | English | Беларуская | Español | 中文 |
 |---|---|---|---|
-| Save Project file | Захаваць файл праекта | Guardar archivo de proyecto | 保存项目文件 |
+| Export Project file | Экспартаваць файл праекта | Exportar archivo de proyecto | 导出项目文件 |
 | The browser keeps your work but can clear it. A Project file stays. | Браўзер захоўвае працу, але можа яе ачысціць. Файл праекта застанецца. | El navegador guarda tu trabajo, pero puede borrarlo. Un archivo de proyecto se queda. | 浏览器会保存你的作品，但可能会清除它。项目文件会一直保留。 |
 | Beads since last file: {count} | Бісерын з апошняга файла: {count} | Cuentas desde el último archivo: {count} | 自上次保存文件后的珠子：{count} |
 | Last file: {when} · No Project file yet | Апошні файл: {when} · Файла праекта яшчэ няма | Último archivo: {when} · Aún no hay archivo de proyecto | 上次文件：{when} · 还没有项目文件 |
-| Beads since last file: {count}. Save a Project file to keep them. | Бісерын з апошняга файла: {count}. Захавайце файл праекта, каб яны засталіся. | Cuentas desde el último archivo: {count}. Guarda un archivo de proyecto para conservarlas. | 自上次保存文件后的珠子：{count}。保存项目文件以留住它们。 |
+| Beads since last file: {count}. Export a Project file to keep them. | Бісерын з апошняга файла: {count}. Экспартуйце файл праекта, каб яны засталіся. | Cuentas desde el último archivo: {count}. Exporta un archivo de proyecto para conservarlas. | 自上次保存文件后的珠子：{count}。导出项目文件以留住它们。 |
 | Saved to Downloads: {file} · Saved where you chose: {file} · Saved into your file: {file} | Захавана ў «Спампоўкі»: {file} · Захавана ў выбранае месца: {file} · Захавана ў ваш файл: {file} | Guardado en Descargas: {file} · Guardado donde elegiste: {file} · Guardado en tu archivo: {file} | 已保存到“下载”：{file} · 已保存到你选择的位置：{file} · 已保存到你的文件：{file} |
-| Save Project file · Save Project file as… | Захаваць файл праекта · Захаваць файл праекта як… | Guardar archivo de proyecto · Guardar archivo de proyecto como… | 保存项目文件 · 项目文件另存为… |
+| Export Project file · Export Project file as… | Экспартаваць файл праекта · Экспартаваць файл праекта як… | Exportar archivo de proyecto · Exportar archivo de proyecto como… | 导出项目文件 · 导出项目文件为… |
 | {count} beads since the last file | {count} бісерынка / бісерынкі / бісерынак з апошняга файла | {count} cuenta / cuentas / de cuentas desde el último archivo | 自上次文件后 {count} 颗珠子 |
 | Project: {name} | Праект: {name} | Proyecto: {name} | 项目：{name} |
 | the browser can clear your work, a file stays | браўзер можа ачысціць працу, файл застанецца | el navegador puede borrar tu trabajo, un archivo se queda | 浏览器可能清除作品，文件会一直保留 |
 
 ## Project file copy (ticket 0859)
 
-The file that holds a Project has one name, **Project file**: "Save Project file" takes it out of the app and "Open Project file" brings it in, in every button, row, dialog and toast; the row for every Project takes the same words. "Export" is the PNG and the PDF only. Every file that reaches the device, Project file, PNG or PDF, says so in one toast naming it (Message card); a file that won't open says what it is and what to do (ImportResult card). English follows the audit (F-05-08, F-05-14, F-05-15, F-02-08); the other languages are proposals for review with the build. Russian, Ukrainian, Belarusian, Spanish and Polish say "all" without "Projects" in the row for every Project («Сохранить всё в файл проекта», "Guardar todo en un archivo de proyecto"), so it stays one line on a 320px phone.
+The file that holds a Project has one name, **Project file**: "Export Project file" takes it out of the app and "Open Project file" brings it in, in every button, row, dialog and toast; the row for every Project takes the same words. "Export" is the PNG and the PDF only. Every file that reaches the device, Project file, PNG or PDF, says so in one toast naming it (Message card); a file that won't open says what it is and what to do (ImportResult card). English follows the audit (F-05-08, F-05-14, F-05-15, F-02-08); the other languages are proposals for review with the build. Russian, Ukrainian, Belarusian, Spanish and Polish say "all" without "Projects" in the row for every Project («Сохранить всё в файл проекта», "Guardar todo en un archivo de proyecto"), so it stays one line on a 320px phone.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
@@ -91,8 +91,8 @@ The file that holds a Project has one name, **Project file**: "Save Project file
 | Saved into your file: {file} (written into a picked or Linked file) | Сохранено в ваш файл: {file} | Збережено у ваш файл: {file} | Захавана ў ваш файл: {file} | 已保存到你的文件：{file} | Guardado en tu archivo: {file} | Zapisano w Twoim pliku: {file} |
 | Ready to save: {file} · Save (a share that needs a fresh tap) | Готов к сохранению: {file} · Сохранить | Готовий до збереження: {file} · Зберегти | Гатовы да захавання: {file} · Захаваць | 可以保存：{file} · 保存 | Listo para guardar: {file} · Guardar | Gotowy do zapisania: {file} · Zapisz |
 | Make one with New Project, open one from the Projects library, or open a Project file. (empty Canvas) | Создайте его кнопкой «Новый проект», откройте проект из библиотеки проектов или из файла проекта. | Створіть його кнопкою «Новий проєкт», відкрийте проєкт із бібліотеки проєктів або з файлу проєкту. | Стварыце яго кнопкай «Новы праект», адкрыйце праект з бібліятэкі праектаў або з файла праекта. | 用“新建项目”创建一个，从项目库打开一个，或打开项目文件。 | Crea uno con Nuevo proyecto, abre uno de la biblioteca de proyectos o abre un archivo de proyecto. | Utwórz projekt przyciskiem Nowy projekt, otwórz projekt z biblioteki projektów albo z pliku projektu. |
-| Couldn't save in this browser. Your latest change is only on screen. Free up space in the browser, or save a Project file to keep it. (notice; its button is Save Project file) | Не удалось сохранить в этом браузере. Последние изменения есть только на экране. Освободите место в браузере или сохраните файл проекта, чтобы не потерять изменения. | Не вдалося зберегти в цьому браузері. Останні зміни є лише на екрані. Звільніть місце в браузері або збережіть файл проєкту, щоб не втратити зміни. | Не атрымалася захаваць у гэтым браўзеры. Апошнія змены ёсць толькі на экране. Вызваліце месца ў браўзеры або захавайце файл праекта, каб не страціць змены. | 无法保存到此浏览器。你最近的修改只在屏幕上。请释放浏览器空间，或保存项目文件以保留修改。 | No se pudo guardar en este navegador. Tu último cambio solo está en pantalla. Libera espacio en el navegador o guarda un archivo de proyecto para conservarlo. | Nie udało się zapisać w tej przeglądarce. Twoja ostatnia zmiana jest tylko na ekranie. Zwolnij miejsce w przeglądarce albo zapisz plik projektu, żeby jej nie stracić. |
-| … Save them to a Project file if you want to keep copies. (Delete all Projects?) | … Сохраните их в файл проекта, если хотите оставить копии. | … Збережіть їх у файл проєкту, якщо хочете залишити копії. | … Захавайце іх у файл праекта, калі хочаце пакінуць копіі. | … 如需保留副本，请将它们保存到项目文件。 | … Guárdalos en un archivo de proyecto si quieres conservar copias. | … Zapisz je w pliku projektu, jeśli chcesz zachować kopie. |
+| Couldn't save in this browser. Your latest change is only on screen. Free up space in the browser, or export a Project file to keep it. (notice; its button is Export Project file) | Не удалось сохранить в этом браузере. Последние изменения есть только на экране. Освободите место в браузере или экспортируйте файл проекта, чтобы не потерять изменения. | Не вдалося зберегти в цьому браузері. Останні зміни є лише на екрані. Звільніть місце в браузері або експортуйте файл проєкту, щоб не втратити зміни. | Не атрымалася захаваць у гэтым браўзеры. Апошнія змены ёсць толькі на экране. Вызваліце месца ў браўзеры або экспартуйце файл праекта, каб не страціць змены. | 无法保存到此浏览器。你最近的修改只在屏幕上。请释放浏览器空间，或导出项目文件以保留修改。 | No se pudo guardar en este navegador. Tu último cambio solo está en pantalla. Libera espacio en el navegador o exporta un archivo de proyecto para conservarlo. | Nie udało się zapisać w tej przeglądarce. Twoja ostatnia zmiana jest tylko na ekranie. Zwolnij miejsce w przeglądarce albo wyeksportuj plik projektu, żeby jej nie stracić. |
+| … Export them to a Project file if you want to keep copies. (Delete all Projects?) | … Экспортируйте их в файл проекта, если хотите оставить копии. | … Експортуйте їх у файл проєкту, якщо хочете залишити копії. | … Экспартуйце іх у файл праекта, калі хочаце пакінуць копіі. | … 如需保留副本，请将它们导出到项目文件。 | … Expórtalos a un archivo de proyecto si quieres conservar copias. | … Wyeksportuj je do pliku projektu, jeśli chcesz zachować kopie. |
 
 ## Library actions copy (ticket 0860)
 
@@ -187,10 +187,10 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 | English | Russian |
 | --- | --- |
 | Import file | Импортировать файл |
-| Save library to a file | Сохранить библиотеку в файл |
+| Export library | Сохранить библиотеку в файл |
 | Kept by this browser | Хранится в этом браузере |
 | Browser may clear it | Браузер может её стереть |
-| Safari clears data from sites you haven’t used in a while. Save library to a file to keep a copy. | Safari стирает данные сайтов, которыми вы давно не пользовались. Сохраните библиотеку в файл, чтобы осталась копия. |
+| Safari clears data from sites you haven’t used in a while. Export library to keep a copy. | Safari стирает данные сайтов, которыми вы давно не пользовались. Экспортируйте библиотеку, чтобы осталась копия. |
 | Projects · Shelf · Recently deleted | Проекты · Полка · Недавно удалённые |
 | Last edited · Created · Name A–Z · Size | Последние изменения · Дата создания · Название А–Я · Размер |
 | All | Все |
@@ -201,7 +201,7 @@ Approved 2026-12-06 with the ProjectsLibrary card; New Project from selection is
 | Duplicate | Дублировать |
 | Linked file: {file} | Связанный файл: {file} |
 | {count} selected · {size} | Выбрано: {count} · {size} |
-| Save as file | Сохранить в файл |
+| Export as file | Сохранить в файл |
 | Recently deleted | Недавно удалённые |
 | Deleted Projects and Motifs stay here for 7 days, then are deleted for good. | Удалённые проекты и мотивы хранятся здесь 7 дней, потом удаляются насовсем. |
 | Empty · Restore · Delete now | Очистить · Восстановить · Удалить сейчас |

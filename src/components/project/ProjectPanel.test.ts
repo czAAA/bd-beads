@@ -8,7 +8,6 @@ import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { createProject } from '../../domain/createProject'
 import { en } from '../../i18n/en'
 import { frameOf } from '../../domain/layerRecord'
-import { withFrameSheet } from '../../domain/frameSheet'
 import { TECHNIQUES } from '../../domain/weave'
 import { withLayers } from '../../testUtils/layerFields'
 import { withFrame } from '../../testUtils/withFrame'
@@ -33,7 +32,7 @@ function mountPanel(props: Record<string, unknown> = {}) {
 describe('ProjectPanel (tickets 443, 554, 0670)', () => {
   it('has the head, then the Canvas\'s Layer settings, the reference image and the Project\'s own rows, in that order', () => {
     const wrapper = mountPanel()
-    const order = ['project-head', 'project-frames', 'canvas-technique', 'bead-brand', 'canvas-section', 'reference-image-add', 'save-project-file', 'project-export', 'project-clear', 'project-delete']
+    const order = ['project-head', 'save-project-file', 'project-frames', 'canvas-technique', 'bead-brand', 'canvas-section', 'reference-image-add', 'project-export', 'project-clear', 'project-delete']
     const html = wrapper.html()
     const positions = order.map((id) => html.indexOf(`data-testid="${id}"`))
     expect(positions.every((position) => position >= 0)).toBe(true)
@@ -42,7 +41,8 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     expect(wrapper.get('[data-testid="project-rows"]').find('.panel-section__header').exists()).toBe(false)
     expect(wrapper.get('[data-testid="project-delete"]').classes()).toContain('panel-item--danger')
     expect(wrapper.get('[data-testid="project-clear"]').text()).toBe(en.panels.project.clear)
-    expect(wrapper.get('[data-testid="save-project-file"]').text()).toBe(`${en.panels.project.saveFile}.openbeads`)
+    expect(wrapper.get('[data-testid="save-project-file"]').text()).toBe(en.panels.project.saveFile)
+    expect(wrapper.get('[data-testid="save-project-file"]').element.closest('[data-testid="project-head"]')).not.toBeNull()
   })
 
   it('says quietly that a layer is over 250,000 beads, with an Info button, and says nothing otherwise (ticket 1317)', () => {
@@ -53,18 +53,10 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     expect(wrapper.find('[data-testid="project-huge-info"]').exists()).toBe(true)
   })
 
-  it('saves the Frame as a Motif file from the unfolded Export rows (ticket 1335)', async () => {
-    const drawn = withLayers(project, { frame: { row: 0, column: 0, rows: 4, columns: 4, technique: 'loom', beads: { 0: { 0: '#ff0000' } } } })
-    const wrapper = mountPanel({ project: drawn })
-    await wrapper.get('[data-testid="project-export"]').trigger('click')
-    await wrapper.get('[data-testid="export-motif-file"]').trigger('click')
-    expect(wrapper.emitted('save-motif-file')).toHaveLength(1)
-  })
-
-  it('unfolds the export rows under its Export row, with the fold mark, and folds them again (ticket 1058)', async () => {
+  it('unfolds Export settings to Name on exports and the settings fold alone, and folds them again (tickets 1058, 1343)', async () => {
     const wrapper = mountPanel()
     const row = wrapper.get('[data-testid="project-export"]')
-    expect(row.text()).toBe(en.panels.project.exportHeading)
+    expect(row.text()).toBe(en.frame.exportSettings)
     expect(row.attributes('aria-expanded')).toBe('false')
     expect(wrapper.find('[data-testid="project-export-rows"]').exists()).toBe(false)
 
@@ -72,9 +64,11 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     expect(row.attributes('aria-expanded')).toBe('true')
     const rows = wrapper.get('[data-testid="project-export-rows"]')
     expect(row.attributes('aria-controls')).toBe(rows.attributes('id'))
-    // The Export panel's rows, without the Frame panel's Letters.
-    expect(rows.find('[data-testid="export-png"]').exists()).toBe(true)
-    expect(rows.text()).not.toContain(en.frame.lettersLabel)
+    expect(rows.find('[data-testid="export-maker-name-row"]').exists()).toBe(true)
+    for (const gone of ['export-png', 'export-pdf', 'export-motif-file', 'export-project-file', 'export-file-name-row', 'export-frame-pick', 'export-needs-frame']) {
+      expect(rows.find(`[data-testid="${gone}"]`).exists()).toBe(false)
+    }
+    expect(rows.text()).toContain(en.frame.exportSettings)
 
     await row.trigger('click')
     expect(row.attributes('aria-expanded')).toBe('false')
@@ -91,34 +85,12 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     expect(again.find('[data-testid="project-export-rows"]').exists()).toBe(false)
   })
 
-  it('saves from the unfolded rows, which wait while an export runs (ticket 1058)', async () => {
-    const wrapper = mountPanel()
-    await wrapper.get('[data-testid="project-export"]').trigger('click')
-    await wrapper.get('[data-testid="export-png"]').trigger('click')
-    await wrapper.get('[data-testid="export-pdf"]').trigger('click')
-    expect(wrapper.emitted('export-png')).toEqual([[undefined]])
-    expect(wrapper.emitted('export-pdf')).toEqual([[undefined]])
-
-    await wrapper.setProps({ exporting: 'png' })
-    expect(wrapper.get('[data-testid="export-png"]').attributes('aria-disabled')).toBe('true')
-  })
-
-  it('with no Frame, passes on Drag a Frame from the unfolded rows (ticket 1058)', async () => {
-    const wrapper = mountPanel({ project: withFrameSheet(project, undefined, { frame: frameIdIn(project) }) })
-    await wrapper.get('[data-testid="project-export"]').trigger('click')
-    const rows = wrapper.get('[data-testid="project-export-rows"]')
-    await rows.get('[data-testid="export-select-frame"]').trigger('click')
-    expect(wrapper.emitted('select-frame')).toEqual([[]])
-    await rows.get('[data-testid="export-select-piece-frame"]').trigger('click')
-    expect(wrapper.emitted('select-piece-frame')).toEqual([[]])
-  })
-
-  it('names the last saved file on the Save row, and offers Save as only where the browser can link a file (ADR 0090)', async () => {
+  it('offers Export Project file as… only where the browser can link a file (ADR 0090)', async () => {
     const wrapper = mountPanel()
     expect(wrapper.find('[data-testid="save-project-file-as"]').exists()).toBe(false)
 
     await wrapper.setProps({ lastFileName: 'Moth.openbeads', canSaveAs: true })
-    expect(wrapper.get('[data-testid="save-project-file"]').text()).toBe(`${en.panels.project.saveFile}Moth.openbeads`)
+    expect(wrapper.get('[data-testid="save-project-file-as"]').attributes('aria-label')).toBe(en.panels.project.saveFileAs)
     await wrapper.get('[data-testid="save-project-file-as"]').trigger('click')
     expect(wrapper.emitted('save-project-file-as')).toHaveLength(1)
   })
@@ -172,15 +144,15 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     expect(state().text()).toBe(en.panels.project.savedLocal)
     expect(state().attributes('role')).toBe('status')
     expect(state().attributes('aria-live')).toBe('polite')
-    // Saved is a check: the floppy means only the Save Project file action (ticket 0858).
+    // Saved is a check, never the floppy (ticket 0858).
     expect(wrapper.find('[data-testid="save-icon"] [data-icon="check"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="project-head"] [data-icon="save"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="save-icon"] [data-icon="save"]').exists()).toBe(false)
     expect(wrapper.find('[data-icon="cloud"]').exists()).toBe(false)
 
     await wrapper.setProps({ unsaved: true })
     expect(state().text()).toBe(en.panels.project.notSavedYet)
     expect(state().classes()).toContain('project-head__state--unsaved')
-    expect(wrapper.find('[data-testid="project-head"] [data-icon="save"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="save-icon"] [data-icon="save"]').exists()).toBe(false)
 
     await wrapper.setProps({ saveFailed: true })
     expect(state().text()).toContain('Not saved. ')
@@ -272,7 +244,7 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     }
   })
 
-  it('emits Clear, Delete and Save', async () => {
+  it('emits Clear, Delete and Export Project file', async () => {
     const wrapper = mountPanel()
     await wrapper.get('[data-testid="project-clear"]').trigger('click')
     await wrapper.get('[data-testid="project-delete"]').trigger('click')
@@ -308,11 +280,10 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     expect(row().find('[data-testid="file-state-tick"]').exists()).toBe(true)
   })
 
-  it('offers Save Project file just after the cross once the save ring has left the Canvas', async () => {
+  it('has no save reminder icon: the Export Project file button is always in the head (ticket 1343)', async () => {
     const wrapper = mountPanel()
     expect(wrapper.find('[data-testid="save-reminder-in-panel"]').exists()).toBe(false)
-    await wrapper.setProps({ saveReminder: true })
-    await wrapper.get('[data-testid="save-reminder-in-panel"]').trigger('click')
+    await wrapper.get('[data-testid="save-project-file"]').trigger('click')
     expect(wrapper.emitted('save-project-file')).toHaveLength(1)
   })
 })

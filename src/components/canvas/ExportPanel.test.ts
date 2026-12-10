@@ -124,8 +124,27 @@ describe('ExportPanel (ticket 0652)', () => {
   it('names the open Project on the title line, with or without a Frame (ticket 0986)', async () => {
     for (const project of [framed(), empty()]) {
       const wrapper = await mountPanel(withProjectName(project, 'Loom cuff'))
-      expect(wrapper.get('.export-panel__title [data-testid="export-panel-project"]').text()).toBe('· Loom cuff')
+      expect(wrapper.get('.export-panel__title [data-testid="export-panel-project"]').text()).toBe('Loom cuff')
     }
+  })
+
+  it('has the Project button, in the accent color, only in the strip\'s panel, and it ignores a typed name (ticket 1343)', async () => {
+    const strip = mount(ExportPanel, { props: { project: framed(), scope: 'strip' }, attachTo: document.body })
+    await flushPromises()
+    const button = strip.get('[data-testid="export-files"] [data-testid="export-project-file"]')
+    expect(button.text()).toBe(en.frame.exportProject)
+    expect(button.classes()).toContain('app-button--primary')
+    await button.trigger('click')
+    expect(strip.emitted('export-project-file')).toEqual([[]])
+
+    const frameOnly = await mountPanel(framed())
+    expect(has(frameOnly, 'export-project-file')).toBe(false)
+    const selection: Selection = { top: 1, left: 1, rows: 3, columns: 4, layer: 'canvas' }
+    const selected = mount(ExportPanel, { props: { project: framed(), scope: 'strip', selection }, attachTo: document.body })
+    await vi.dynamicImportSettled()
+    await flushPromises()
+    expect(selected.find('[data-testid="export-png"]').exists()).toBe(true)
+    expect(selected.find('[data-testid="export-project-file"]').exists()).toBe(false)
   })
 
   it('holds the PNG and PDF buttons in one row with a Frame, each naming its file and size, and passes each export on (ticket 1121)', async () => {

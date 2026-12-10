@@ -40,7 +40,7 @@ One list on every page (ticket 1113): the editor, the Convert image page and the
 
 ## Projects library (subpanel)
 
-**Approved 2026-12-06, ticket 1313 built Import file (ticket 1312, ProjectsLibrary card):** the Projects library row opens the library as a page (no Subpanel); "Open Project file" becomes **Import file**, "Save all Projects to a Project file" becomes **Save library to a file**, and Delete all Projects moves into a ⋯ menu. What follows stays true until then.
+**Approved 2026-12-06, ticket 1313 built Import file (ticket 1312, ProjectsLibrary card):** the Projects library row opens the library as a page (no Subpanel); "Open Project file" becomes **Import file**, "Save all Projects to a Project file" becomes **Export library**, and Delete all Projects moves into a ⋯ menu. What follows stays true until then.
 
 Pushed by the Projects library row, under the header "Projects library" (Back icon button, the title in `title`, the count in `meta` at the right).
 

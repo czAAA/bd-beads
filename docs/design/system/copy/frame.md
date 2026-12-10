@@ -133,7 +133,7 @@ The Printable chart's two switches in the Export panel and the Frame panel's exp
 
 ## Export buttons copy (ticket 1121)
 
-The export rows' third button, after PNG and PDF, and with no Frame the one export button (ExportPanel card, ticket 1133): **File** saves the Project's `.openbeads` file by the Save Project file action, so its Tooltip is named "Save Project file" with the action's key, and this line under it says what the file holds. PNG and PDF are the formats' own names in every language; their Tooltips reuse Picture, Printable chart and the File size estimate. English is the ticket's; the other languages are proposals for review.
+The export rows' third button, after PNG and PDF, and with no Frame the one export button (ExportPanel card, ticket 1133): **File** saves the Project's `.openbeads` file by the Export Project file action, so its Tooltip is named "Export Project file" with the action's key, and this line under it says what the file holds. PNG and PDF are the formats' own names in every language; their Tooltips reuse Picture, Printable chart and the File size estimate. English is the ticket's; the other languages are proposals for review.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|

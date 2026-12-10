@@ -1,6 +1,6 @@
 # FirstRunHints
 
-What an empty Project says: the next step, how to place a bead, and under it one quiet line on where Projects are kept (ticket 0920). Nothing else is written over the Canvas: no caption beside a control, no arrow, no ring. The full advice on keeping a Project file is where it is acted on: the Project panel (Save Project file) and the Save reminder on the Canvas strip (SaveReminder card). Approved on the claude.ai canvas "openbeads first-run: decluttered welcome" (ticket 0738), then cut down to the welcome alone in the repo (tickets 0795 and 0798, from the user's screenshot of the welcome by itself). It replaces the hand-drawn notes and arrows of ticket 0725.
+What an empty Project says: the next step, how to place a bead, and under it one quiet line on where Projects are kept (ticket 0920). Nothing else is written over the Canvas: no caption beside a control, no arrow, no ring. The full advice on keeping a Project file is where it is acted on: the Project panel (Export Project file) and the Save reminder on the Canvas strip (SaveReminder card). Approved on the claude.ai canvas "openbeads first-run: decluttered welcome" (ticket 0738), then cut down to the welcome alone in the repo (tickets 0795 and 0798, from the user's screenshot of the welcome by itself). It replaces the hand-drawn notes and arrows of ticket 0725.
 
 ## When it shows
 

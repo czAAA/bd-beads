@@ -28,6 +28,8 @@ export interface FrameTranslations {
     exportChart: string
     /** The export rows' third button (ticket 1335): the chosen Frame as a Motif file. */
     exportMotif: string
+    exportProject: string
+    exportProjectBody: string
     exportMotifFileBody: string
     exportMotifFileEmpty: string
     exportQuality: string

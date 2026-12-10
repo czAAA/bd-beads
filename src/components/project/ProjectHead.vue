@@ -4,6 +4,7 @@ import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 import IconButton from '../ui/IconButton.vue'
+import AppButton from '../ui/AppButton.vue'
 import NamesSection from './NamesSection.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { projectNameOf } from '../../domain/layerRecord'
@@ -26,17 +27,21 @@ const props = defineProps<{
   openElsewhere?: boolean
   /** The open Project's Beads since last file (ticket 1192): its Project file's state, under the save state. */
   sinceFile?: SinceFile
-  /** The save ring has left the Canvas (SaveReminder card): its Save Project file button sits just after the cross. */
-  saveReminder?: boolean
+  /** The Project's Linked file's name, else its last file's (ADR 0090, ticket 0859): in the button's Tooltip. */
+  lastFileName?: string
+  /** Export Project file as… is offered only where the browser can link a file (ADR 0090). */
+  canSaveAs?: boolean
 }>()
 const emit = defineEmits<{
   rename: [name: string]
   save: []
   'save-project-file': []
+  'save-project-file-as': []
 }>()
 
 const { t, locale } = useI18n()
 const saveFile = controlAction('save-project-file')
+const saveFileAs = controlAction('save-project-file-as')
 
 const state = computed(() => (props.saveFailed ? 'failed' : props.unsaved || props.referenceNotSaved || props.openElsewhere ? 'unsaved' : 'saved'))
 const stateText = computed(() =>
@@ -58,6 +63,8 @@ const since = computed<SinceFile>(() => props.sinceFile ?? { beads: 0 })
 /** The Project file holds every bead: one was saved and nothing was drawn since. A status, never a button. */
 const fileSaved = computed(() => since.value.lastFileAt !== undefined && since.value.beads === 0)
 const fileMeta = computed(() => saveReminderMeta(t.value.saveReminder, locale.value, since.value, Date.now()))
+/** The button's Tooltip (ticket 1343): the last file's name (or `.openbeads`), then the Beads since last file. */
+const buttonBody = computed(() => [props.lastFileName ?? '.openbeads', ...fileMeta.value].join(' · '))
 </script>
 
 <template>
@@ -65,7 +72,7 @@ const fileMeta = computed(() => saveReminderMeta(t.value.saveReminder, locale.va
     <div class="project-head__title">
       <span class="project-head__label">{{ t.panels.project.titleLabel }}</span>
       <!-- The save state in words beside its icon (SaveStates card, ticket 0858): a polite live region, so "Not saved" is
-           announced. Saved is a check, never the floppy, which is the Save Project file action alone. -->
+           announced. Saved is a check, never the floppy, which is the Export Project file action alone. -->
       <div class="project-head__state" :class="`project-head__state--${state}`">
         <p class="project-head__text" role="status" aria-live="polite" data-testid="save-state" :class="`project-head__state--${state}`">{{ stateText }}</p>
         <IconButton v-if="state === 'failed'" variant="plain" icon="warning" :label="stateText" tooltip data-testid="save-try-again" @click="emit('save')" />
@@ -76,8 +83,15 @@ const fileMeta = computed(() => saveReminderMeta(t.value.saveReminder, locale.va
       </div>
     </div>
 
-    <!-- The Project file's state (ticket 1192), in the save state's own style: a tick or a cross, the why in its Tooltip. -->
+    <!-- The Project file line (tickets 1192, 1343): Export Project file at the start, the file's state in the save state's
+         own style at the end, a tick or a cross, the why in its Tooltip. -->
     <div class="project-head__file-row">
+      <div class="project-head__file-actions">
+        <AppButton variant="primary" size="sm" :icon="saveFile.icon" :label="saveFile.name(t)" :tooltip="{ body: buttonBody }" data-testid="save-project-file" @click="emit('save-project-file')">
+          {{ saveFile.name(t) }}
+        </AppButton>
+        <IconButton v-if="canSaveAs" variant="plain" :icon="saveFileAs.icon" :label="saveFileAs.name(t)" tooltip data-testid="save-project-file-as" @click="emit('save-project-file-as')" />
+      </div>
       <AppTooltip class="project-head__file-tip" :name="t.panels.project.savedDevice" :body="t.saveReminder.body" :meta="fileMeta" :announce="false">
         <div
           class="project-head__state project-head__file"
@@ -93,7 +107,6 @@ const fileMeta = computed(() => saveReminderMeta(t.value.saveReminder, locale.va
           </span>
         </div>
       </AppTooltip>
-      <IconButton v-if="saveReminder" variant="plain" :icon="saveFile.icon" :label="saveFile.name(t)" tooltip data-testid="save-reminder-in-panel" @click="emit('save-project-file')" />
     </div>
 
     <NamesSection
@@ -178,8 +191,15 @@ const fileMeta = computed(() => saveReminderMeta(t.value.saveReminder, locale.va
 .project-head__file-row {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.project-head__file-actions {
+  display: flex;
+  align-items: center;
   gap: var(--space-4);
+  min-width: 0;
 }
 
 .project-head__file {

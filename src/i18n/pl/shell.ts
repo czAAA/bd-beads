@@ -77,7 +77,7 @@ export const shell: ShellTranslations = {
   },
   storage: {
     saveFailedMessage:
-      'Nie udało się zapisać w tej przeglądarce. Twoja ostatnia zmiana jest tylko na ekranie. Zwolnij miejsce w przeglądarce albo zapisz plik projektu, żeby jej nie stracić.',
+      'Nie udało się zapisać w tej przeglądarce. Twoja ostatnia zmiana jest tylko na ekranie. Zwolnij miejsce w przeglądarce albo wyeksportuj plik projektu, żeby jej nie stracić.',
     openElsewhere: 'Ten projekt jest otwarty w innej karcie',
     openElsewhereBody: 'Zmiany wprowadzone tutaj nie są zapisywane, dopóki jest tam otwarty.',
     openAnotherProject: 'Otwórz inny projekt',

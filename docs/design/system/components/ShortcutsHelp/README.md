@@ -83,7 +83,7 @@ Apple keyboard shown. Rows the app answered that the Modal never listed are mark
 | edit | Remove selected beads | ⌫ |
 | edit | Remove selected row/column | Shift + ⌫ |
 | edit | Rotate | Shift + R |
-| edit | Save Project file · Save Project file as… | ⌘S · Shift + ⌘S |
+| edit | Export Project file · Export Project file as… | ⌘S · Shift + ⌘S |
 | canvas | Rulers · Reference image | R · I |
 | canvas | Zoom in · Zoom out · Fit | ⌘+ · ⌘− · ⌘0 |
 | canvas | Move the Canvas | Space + drag |
@@ -106,7 +106,7 @@ Apple keyboard shown. Rows the app answered that the Modal never listed are mark
 - Both Removes are in edit (Remove selected beads was in tools). Keyboard shortcuts' own `?` is the header's chip and the
   Help row's value, with no row of its own. The Palette's one row ("Select a color: 1 to 3 the recent colors, then the
   Palette in order") becomes the three colors rows.
-- "Back a row", not "Previous row" (ticket 0972) (DESIGN.md §8). Save Project file and Save Project file as… are in
+- "Back a row", not "Previous row" (ticket 0972) (DESIGN.md §8). Export Project file and Export Project file as… are in
   edit (ticket 0796): there is no Project group.
 - The Radial toolbox's rows (tickets 1064, 1065) repeat the Canvas hint, which screen readers do not hear (RadialToolbox
   card). Grid focus (`G`) is gone (ticket 1007).

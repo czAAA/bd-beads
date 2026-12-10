@@ -245,12 +245,12 @@ export interface ProjectsTranslations {
     lastFile: string
     noFile: string
     announce: string
-    /** The label's count beside "Save Project file" (ticket 0858): "89 beads since the last file". */
+    /** The label's count beside "Export Project file" (ticket 0858): "89 beads since the last file". */
     since: PluralForms
     /** In place of the count while the Project has never had a file (ticket 0987): why to save. */
     noFileWhy: string
   }
-  /** Import file and Save library to a file, in the Projects library (tickets 0859, 1313). */
+  /** Import file and Export library, in the Projects library (tickets 0859, 1313). */
   transfer: {
     exportLibraryButton: string
     importLabel: string

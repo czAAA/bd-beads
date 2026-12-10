@@ -21,6 +21,8 @@ export const frame: FrameTranslations = {
     exportPicture: 'Карцінка',
     exportChart: 'Схема для друку',
     exportMotif: 'Матыў',
+    exportProject: 'Праект',
+    exportProjectBody: 'Увесь праект, усе рамкі, у файле .openbeads.',
     exportMotifFileBody: 'Толькі гэтыя бісерыны ў невялікім файле .openbeads: іх колеры, тэхніка і бісер, каб пакласці на іншую паліцу або адкрыць як праект.',
     exportMotifFileEmpty: 'Тут няма бісерын, каб захаваць.',
     exportQuality: 'Якасць экспарту',

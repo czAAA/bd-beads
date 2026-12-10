@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-10",
+  "kind": "changed",
+  "line": {
+    "en": "Export now saves the Project file too, and every file you take out is an Export",
+    "ru": "Экспорт теперь сохраняет и файл проекта, а любой файл, который вы выносите, называется экспортом",
+    "uk": "Експорт тепер зберігає й файл проєкту, а кожен файл, який ви виносите, називається експортом",
+    "be": "Экспарт цяпер захоўвае і файл праекта, а кожны файл, які вы выносіце, завецца экспартам",
+    "zh": "导出现在也能导出项目文件，所有导出的文件都叫“导出”",
+    "es": "Exportar ahora también exporta el archivo de proyecto, y todo archivo que sacas es una exportación",
+    "pl": "Eksport zapisuje teraz także plik projektu, a każdy plik, który wyprowadzasz, to eksport"
+  }
+}

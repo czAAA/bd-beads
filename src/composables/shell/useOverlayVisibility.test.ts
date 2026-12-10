@@ -16,6 +16,22 @@ describe('useOverlayVisibility', () => {
     expect(overlays.phoneSavedProjectsOpen.value).toBe(false)
   })
 
+  it('holds the Project file only in the strip\'s Export panel, not from a margin sheet, the Selection bar or Export this Frame… (ticket 1343)', () => {
+    const overlays = setup()
+    overlays.onSelectPanel('export')
+    expect(overlays.exportHoldsProject.value).toBe(true)
+    overlays.onOpenExport('margin-export')
+    expect(overlays.exportHoldsProject.value).toBe(false)
+    overlays.onOpenSelectionExport()
+    expect(overlays.exportHoldsProject.value).toBe(false)
+    overlays.showExport('strip-export')
+    overlays.exportAboutFrame.value = true
+    expect(overlays.exportHoldsProject.value).toBe(false)
+    overlays.openPanel.value = null
+    overlays.showExport('strip-export')
+    expect(overlays.exportHoldsProject.value).toBe(true)
+  })
+
   it('opens a panel from its strip button, and closes it on the same button again', () => {
     const { openPanel, onSelectPanel } = setup()
     onSelectPanel('menu')

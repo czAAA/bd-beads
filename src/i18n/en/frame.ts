@@ -21,6 +21,8 @@ export const frame: FrameTranslations = {
     exportPicture: 'Picture',
     exportChart: 'Printable chart',
     exportMotif: 'Motif',
+    exportProject: 'Project',
+    exportProjectBody: 'The whole Project, every Frame, as an .openbeads file.',
     exportMotifFileBody: 'Just these beads in a small .openbeads file: their colors, Technique and Bead, to put on another Shelf or open as a Project.',
     exportMotifFileEmpty: 'Nothing drawn here to save.',
     exportQuality: 'Export quality',

@@ -17,7 +17,7 @@ Product nouns are capitalized in English ("New Project", "Saved Projects", "Dele
 | saved · this device · unsaved changes · Not saved. {reason} · Try again | сохранено · на этом устройстве · есть несохранённые изменения · Не сохранено. {reason} · Повторить |
 | Save Project · Export · PNG · PDF · Project file | Сохранить проект · Экспорт · PNG · PDF · Файл проекта |
 | Name on exports · Your name · Printed on this Project's PDF and PNG exports. | Имя на экспорте · Ваше имя · Печатается на PDF и PNG этого проекта. |
-| Delete all Projects? · Every Project moves to Recently deleted and is deleted for good after 7 days. Save them to a Project file if you want to keep copies. · Clear this Project | Удалить все проекты? · Все проекты переместятся в недавно удалённые и через 7 дней будут удалены насовсем. Сохраните их в файл проекта, если хотите оставить копии. · Очистить этот проект |
+| Delete all Projects? · Every Project moves to Recently deleted and is deleted for good after 7 days. Export them to a Project file if you want to keep copies. · Clear this Project | Удалить все проекты? · Все проекты переместятся в недавно удалённые и через 7 дней будут удалены насовсем. Экспортируйте их в файл проекта, если хотите оставить копии. · Очистить этот проект |
 | Delete this Project · Move this Project to Recently deleted. · Move every Project to Recently deleted. | Удалить этот проект · Переместить этот проект в недавно удалённые. · Переместить все проекты в недавно удалённые. |
 | A Project needs a name. · Enter saves · Escape cancels | У проекта должно быть название. · Enter сохраняет · Esc отменяет |
 | The Canvas stays white in high contrast. | В режиме высокой контрастности холст остаётся белым. |
@@ -26,7 +26,7 @@ Russian here is a proposal for review. The Technique explanation in Project is t
 
 ## Panels redesign (tickets 0553 to 0555)
 
-`.openbeads` is named wherever a project file is read or written (Open Project file, Save all Projects to a Project file, Save Project file, the file picker's Tooltip, the error for a file that isn't one). The file has one name, "Project file": "Save Project file" out and "Open Project file" in, never Import, Export, Save a copy or File ready (ticket 0859; Project file copy). The `project`, `frame`, `name:` and `maker:` labels are lowercased by style in every language, like the section labels; `project` and `frame` are section headers, so they take no colon (ticket 0853).
+`.openbeads` is named wherever a project file is read or written (Open Project file, Save all Projects to a Project file, Export Project file, the file picker's Tooltip, the error for a file that isn't one). The file has one name, "Project file": "Export Project file" out and "Open Project file" in, never Import, Export, Save a copy or File ready (ticket 0859; Project file copy). The `project`, `frame`, `name:` and `maker:` labels are lowercased by style in every language, like the section labels; `project` and `frame` are section headers, so they take no colon (ticket 0853).
 
 | English | Русский |
 |---|---|

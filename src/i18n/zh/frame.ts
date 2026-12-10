@@ -21,6 +21,8 @@ export const frame: FrameTranslations = {
     exportPicture: '图片',
     exportChart: '可打印图表',
     exportMotif: '纹样',
+    exportProject: '项目',
+    exportProjectBody: '整个项目，所有边框，保存为 .openbeads 文件。',
     exportMotifFileBody: '只保存这些珠子的小型 .openbeads 文件：包含颜色、技法和珠子，可放上另一个收藏架或作为项目打开。',
     exportMotifFileEmpty: '这里没有可保存的珠子。',
     exportQuality: '导出质量',

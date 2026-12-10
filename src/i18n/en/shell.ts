@@ -77,7 +77,7 @@ export const shell: ShellTranslations = {
   },
   storage: {
     saveFailedMessage:
-      "Couldn't save in this browser. Your latest change is only on screen. Free up space in the browser, or save a Project file to keep it.",
+      "Couldn't save in this browser. Your latest change is only on screen. Free up space in the browser, or export a Project file to keep it.",
     openElsewhere: 'This Project is open in another tab',
     openElsewhereBody: "Changes made here aren't saved while it is open there.",
     openAnotherProject: 'Open another Project',

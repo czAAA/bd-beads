@@ -1054,7 +1054,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   })
 
   /** Asking the browser to keep the library, at a device's first Project file or export, and saying its answer
-   * (tickets 399, 0839); its Message saves the open Project's file through Save Project file. */
+   * (tickets 399, 0839); its Message saves the open Project's file through Export Project file. */
   const storageAsk = useStorageAskFlow({
     persistentStorage: services.persistentStorage,
     devicePreferences: services.devicePreferences,
@@ -1719,9 +1719,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
       onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
       onRemoveMotif: (id: string) => void shelfFlow.remove(id),
-      /** Save Motif file (ticket 1309): the Export panel's Selection or Frame, one Shelf Motif, the Shelf, a library Project. */
+      /** Export Motif file (ticket 1309): the Export panel's Selection or Frame, one Shelf Motif, the Shelf, a library Project. */
       onSaveExportedMotif: (frame?: FrameRef) => void (overlays.exportScope.value === 'selection' ? shelfFlow.saveSelection() : shelfFlow.saveFrame(frame ?? overlays.exportedFrame.value)),
-      onSaveFrameMotif: (frame?: FrameRef) => void shelfFlow.saveFrame(frame),
       onAddFrameToShelf: (frame?: FrameRef) => void shelfFlow.addFrame(frame),
       onSaveMotifFile: (id: string) => void shelfFlow.saveMotif(id),
       onSaveShelfFile: () => void shelfFlow.saveShelf(),
@@ -1758,8 +1757,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       canSaveAs: exportFlow.canSaveAs,
       /** The open Project's Beads since last file: the Project panel's head says whether its Project file holds them all. */
       sinceFile: sinceFile.current,
-      /** The save ring has left the canvas (SaveReminder card): the head offers Save Project file just after the cross. */
-      saveReminderInPanel: saveReminder.inPanel,
       // The Save row's value (ticket 0859): the Linked file, else the last file saved of the open Project, by any route.
       lastFileName: computed(() => exportFlow.linkedFileName.value ?? sinceFile.current.value.fileName),
       onSaveMakerName: exportFlow.onSaveMakerName,
@@ -1775,6 +1772,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onExportFrame: (frame: FrameId) => {
         overlays.showExport('strip-export')
         overlays.exportPick.value = frame
+        overlays.exportAboutFrame.value = true
       },
       exporting: exportFlow.exporting,
       onExportPng: exportFlow.onExportPng,
@@ -1783,6 +1781,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       exportChoice: overlays.exportChoice,
       // What the Export panel exports (ticket 1210): the Frame, or the Selection the bar's Export button names.
       exportScope: overlays.exportScope,
+      exportHoldsProject: overlays.exportHoldsProject,
       exportFrame: overlays.exportFrame,
       /** The Frame the panel's rows are about: the one picked, else its sheet's, else the Last edited (ticket 1222). */
       exportedFrame: overlays.exportedFrame,

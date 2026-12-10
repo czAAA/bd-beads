@@ -9,7 +9,6 @@ import type { OpacityStep } from '../../domain/referenceImage'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useI18n } from '../../i18n/useI18n'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import type { ExportChoice } from '../../composables/shell/openPanel'
 import ExportRows from '../canvas/ExportRows.vue'
 import ProjectFrames from './ProjectFrames.vue'
 import PanelItem from '../shell/PanelItem.vue'
@@ -37,14 +36,8 @@ const props = defineProps<{
   lastFileName?: string
   /** The open Project's Beads since last file (ticket 1192): the head says whether its Project file holds them all. */
   sinceFile?: SinceFile
-  /** The save ring has moved off the Canvas into the head: a Save Project file button sits after the cross. */
-  saveReminder?: boolean
   /** Save as is offered only where the browser can link a file (ADR 0090). */
   canSaveAs?: boolean
-  /** A PNG or PDF is being drawn (ticket 1058): the unfolded export rows wait, as in the Export panel. */
-  exporting?: ExportChoice
-  /** The Frame the unfolded export rows are of (ticket 1222): the one picked, else the Last edited Frame. */
-  exportFrame?: FrameId
 }>()
 const emit = defineEmits<{
   rename: [name: string]
@@ -60,20 +53,12 @@ const emit = defineEmits<{
   /** Save and Save as (ADR 0090, ticket 0796), the actions the save ring and the keys also run. */
   'save-project-file': [typedName?: string]
   'save-project-file-as': []
-  /** The rows the Export row unfolds (ticket 1058), the Export panel's: save a file, or set a Frame first. */
-  'export-png': [typedName?: string]
-  'export-pdf': [typedName?: string]
-  /** Motif file of the Frame the rows are of (ticket 1309). */
-  'save-motif-file': [frame: FrameId]
   fit: []
-  'select-frame': []
-  'select-piece-frame': []
   /** The Frames section: Drag a Frame, and a Frame's own rows (ticket 1222). */
   'draw-frame': []
   'show-frame': [frame: FrameId]
   'export-frame': [frame: FrameId]
   'remove-frame': [frame: FrameId]
-  'pick-export-frame': [frame: FrameId]
   'save-maker-name': [name: string]
   clear: []
   delete: []
@@ -83,9 +68,6 @@ const { t } = useI18n()
 const backgrounds = useCanvasBackground(() => props.project)
 const remove = controlAction('delete-project')
 const clear = controlAction('clear-project')
-const save = controlAction('save-project-file')
-const saveAs = controlAction('save-project-file-as')
-const exportAction = controlAction('strip-export')
 
 /** The Export row's rows (ticket 1058): folded every time the panel opens and kept nowhere, as the Frame panel's are. */
 const exportOpen = ref(false)
@@ -107,10 +89,12 @@ const canvasSummary = computed(() => layerSummary(t.value, canvas.value))
       :reference-not-saved="reference?.notSaved"
       :open-elsewhere="openElsewhere"
       :since-file="sinceFile"
-      :save-reminder="saveReminder"
+      :last-file-name="lastFileName"
+      :can-save-as="canSaveAs"
       @rename="emit('rename', $event)"
       @save="emit('save')"
       @save-project-file="emit('save-project-file')"
+      @save-project-file-as="emit('save-project-file-as')"
     />
 
     <ProjectFrames :project="project" @fit="emit('fit')" @select-frame="emit('draw-frame')" @show-frame="emit('show-frame', $event)" @export-frame="emit('export-frame', $event)" @remove-frame="emit('remove-frame', $event)" />
@@ -138,11 +122,9 @@ const canvasSummary = computed(() => layerSummary(t.value, canvas.value))
     />
 
     <div class="project-panel__rows" data-testid="project-rows">
-      <PanelItem :icon="save.icon" :value="lastFileName ?? '.openbeads'" stays data-testid="save-project-file" @select="emit('save-project-file')">{{ save.name(t) }}</PanelItem>
-      <PanelItem v-if="canSaveAs" :icon="saveAs.icon" stays data-testid="save-project-file-as" @select="emit('save-project-file-as')">{{ saveAs.name(t) }}</PanelItem>
-      <PanelItem :icon="exportAction.icon" :expanded="exportOpen" :aria-controls="exportRowsId" data-testid="project-export" @select="exportOpen = !exportOpen">{{ exportAction.name(t) }}</PanelItem>
-      <div v-if="exportOpen" :id="exportRowsId" class="project-panel__export" role="group" :aria-label="exportAction.name(t)" data-testid="project-export-rows">
-        <ExportRows :project="project" :frame="exportFrame" :exporting="exporting" @pick-frame="emit('pick-export-frame', $event)" @fit="emit('fit')" @select-frame="emit('select-frame')" @select-piece-frame="emit('select-piece-frame')" @export-png="emit('export-png', $event)" @export-pdf="emit('export-pdf', $event)" @save-motif-file="emit('save-motif-file', $event)" @save-maker-name="emit('save-maker-name', $event)" />
+      <PanelItem icon="settings" :expanded="exportOpen" :aria-controls="exportRowsId" data-testid="project-export" @select="exportOpen = !exportOpen">{{ t.frame.exportSettings }}</PanelItem>
+      <div v-if="exportOpen" :id="exportRowsId" class="project-panel__export" role="group" :aria-label="t.frame.exportSettings" data-testid="project-export-rows">
+        <ExportRows scope="settings" :project="project" @save-maker-name="emit('save-maker-name', $event)" />
       </div>
       <PanelItem icon="erase" danger data-testid="project-clear" @select="emit('clear')">{{ clear.name(t) }}</PanelItem>
       <PanelItem icon="delete" danger data-testid="project-delete" @select="emit('delete')">{{ remove.name(t) }}</PanelItem>

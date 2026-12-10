@@ -2,6 +2,7 @@
 import { seenSelectionSize } from '../../domain/selection'
 import { computed, shallowRef } from 'vue'
 import ExportRows from './ExportRows.vue'
+import CutText from '../ui/CutText.vue'
 import type { Project } from '../../domain/project'
 import type { FrameId } from '../../domain/grid'
 import type { Selection } from '../../domain/selection'
@@ -23,6 +24,8 @@ const props = defineProps<{
   exporting?: ExportChoice
   /** The row it opens on, focused (ticket 0847): Picture, from the Progress bar's Fit a Frame and export a picture. */
   opensOn?: ExportChoice
+  /** `strip`: the strip's Export button's panel, which also exports the Project file (ticket 1343); else the Frame's. */
+  scope?: 'strip' | 'frame'
 }>()
 
 const emit = defineEmits<{
@@ -33,8 +36,9 @@ const emit = defineEmits<{
   /** `part` is a Selection's Project to export in the open one's place (ticket 1210). */
   'export-png': [typedName?: string, part?: Project]
   'export-pdf': [typedName?: string, part?: Project]
-  /** Save Motif file (ticket 1309): the Selection's or the chosen Frame's beads. */
+  /** Export Motif file (ticket 1309): the Selection's or the chosen Frame's beads. */
   'save-motif-file': [frame?: FrameId]
+  'export-project-file': []
   'save-maker-name': [name: string]
 }>()
 
@@ -61,10 +65,10 @@ const title = computed(() => (props.selection ? fillBlanks(t.value.frame.exporti
       <span v-else class="export-panel__label">
         <span>{{ t.panels.project.exportHeading }}</span>
         <!-- The open Project's name, where the strip may show none (under 1024px, ticket 0986). -->
-        <span class="export-panel__project" data-user-text data-testid="export-panel-project">· {{ projectNameOf(project) }}</span>
+        <span class="export-panel__project"><span>·</span><CutText :text="projectNameOf(project)" data-testid="export-panel-project" /></span>
       </span>
     </div>
-    <ExportRows v-if="shown" :project="shown" :frame="selection ? undefined : frame" :exporting="exporting" :opens-on="opensOn" @fit="emit('fit')" @select-frame="emit('select-frame')" @select-piece-frame="emit('select-piece-frame')" @pick-frame="emit('pick-frame', $event)" @export-png="onPng" @export-pdf="onPdf" @save-motif-file="emit('save-motif-file', $event)" @save-maker-name="emit('save-maker-name', $event)" />
+    <ExportRows v-if="shown" :project="shown" :frame="selection ? undefined : frame" :exporting="exporting" :opens-on="opensOn" :scope="selection ? 'frame' : scope" @fit="emit('fit')" @select-frame="emit('select-frame')" @select-piece-frame="emit('select-piece-frame')" @pick-frame="emit('pick-frame', $event)" @export-png="onPng" @export-pdf="onPdf" @save-motif-file="emit('save-motif-file', $event)" @export-project-file="emit('export-project-file')" @save-maker-name="emit('save-maker-name', $event)" />
   </div>
 </template>
 
@@ -91,19 +95,18 @@ const title = computed(() => (props.selection ? fillBlanks(t.value.frame.exporti
   text-transform: lowercase;
 }
 
-/* The Project's name after the title where the strip hides it (ticket 0986): as typed, one line, cut by an ellipsis. */
+/* The Project's name after the title where the strip hides it (ticket 0986): as typed, one line, cut by an ellipsis,
+   its whole in a Tooltip (ticket 1343). */
 .export-panel__project {
   display: none;
+  gap: var(--space-4);
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   text-transform: none;
 }
 
 @container shell (max-width: 1023px) {
   .export-panel__project {
-    display: block;
+    display: flex;
   }
 }
 </style>
