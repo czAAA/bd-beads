@@ -61,7 +61,7 @@ export function frameWithEdges(weave: Weave, frame: Pick<Rect, 'rows' | 'columns
 
 /** `dragged`, what a corner drag made of the Frame, with each side moved as far as the one dragged (Alt, ticket 1347), so
  * the Frame keeps its centre; by whole cycles where its lines stagger, and never under a bead each way. */
-export function aboutCentre(weave: Weave, frame: Pick<Rect, 'rows' | 'columns'>, dragged: Rect): Rect {
+export function frameAboutCentre(weave: Weave, frame: Pick<Rect, 'rows' | 'columns'>, dragged: Rect): Rect {
   const side = (count: number, grown: number, cycle: number) => Math.max(cycle * Math.ceil(grown / cycle), -cycle * Math.floor((count - 1) / (2 * cycle)))
   const down = side(frame.rows, dragged.rows - frame.rows, rowCycle(weave))
   const across = side(frame.columns, dragged.columns - frame.columns, columnCycle(weave))

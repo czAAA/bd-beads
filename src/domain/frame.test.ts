@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { withColors, sameFrame } from './canvas'
-import { aboutCentre, fitToDrawing, frameWithEdges, frameResizedAround, frameWithEdgeStep, frameWithSize, snapColumn, snapRow } from './frame'
+import { frameAboutCentre, fitToDrawing, frameWithEdges, frameResizedAround, frameWithEdgeStep, frameWithSize, snapColumn, snapRow } from './frame'
 import { bareProject } from '../testUtils/layerFields'
 
 describe('snapRow', () => {
@@ -54,23 +54,23 @@ describe('frameWithEdges', () => {
 })
 
 // Alt + a corner drag (ticket 1347): the one-sided drag's growth, given to the opposite sides too.
-describe('aboutCentre', () => {
+describe('frameAboutCentre', () => {
   const frame = { rows: 10, columns: 8 }
   const corner = ['bottom', 'right'] as const
 
   it('moves each side as far as the dragged one, two beads of size for each bead', () => {
-    expect(aboutCentre({ technique: 'loom' }, frame, frameWithEdges({ technique: 'loom' }, frame, corner, { row: 12, column: 8 }))).toEqual({ row: -3, column: -1, rows: 16, columns: 10 })
-    expect(aboutCentre({ technique: 'loom' }, frame, frameWithEdges({ technique: 'loom' }, frame, ['top', 'left'], { row: 2, column: 1 }))).toEqual({ row: 2, column: 1, rows: 6, columns: 6 })
+    expect(frameAboutCentre({ technique: 'loom' }, frame, frameWithEdges({ technique: 'loom' }, frame, corner, { row: 12, column: 8 }))).toEqual({ row: -3, column: -1, rows: 16, columns: 10 })
+    expect(frameAboutCentre({ technique: 'loom' }, frame, frameWithEdges({ technique: 'loom' }, frame, ['top', 'left'], { row: 2, column: 1 }))).toEqual({ row: 2, column: 1, rows: 6, columns: 6 })
   })
 
   it('moves by whole cycles where the lines stagger, from any corner', () => {
-    expect(aboutCentre({ technique: 'brick' }, frame, frameWithEdges({ technique: 'brick' }, frame, corner, { row: 10, column: 8 }))).toEqual({ row: -2, column: -1, rows: 14, columns: 10 })
-    expect(aboutCentre({ technique: 'peyote' }, frame, frameWithEdges({ technique: 'peyote' }, frame, corner, { row: 10, column: 8 }))).toEqual({ row: -1, column: -2, rows: 12, columns: 12 })
+    expect(frameAboutCentre({ technique: 'brick' }, frame, frameWithEdges({ technique: 'brick' }, frame, corner, { row: 10, column: 8 }))).toEqual({ row: -2, column: -1, rows: 14, columns: 10 })
+    expect(frameAboutCentre({ technique: 'peyote' }, frame, frameWithEdges({ technique: 'peyote' }, frame, corner, { row: 10, column: 8 }))).toEqual({ row: -1, column: -2, rows: 12, columns: 12 })
   })
 
   it('stops while the Frame still holds a bead each way', () => {
-    expect(aboutCentre({ technique: 'loom' }, frame, frameWithEdges({ technique: 'loom' }, frame, corner, { row: -20, column: -20 }))).toEqual({ row: 4, column: 3, rows: 2, columns: 2 })
-    expect(aboutCentre({ technique: 'brick' }, frame, frameWithEdges({ technique: 'brick' }, frame, corner, { row: -20, column: -20 }))).toEqual({ row: 4, column: 3, rows: 2, columns: 2 })
+    expect(frameAboutCentre({ technique: 'loom' }, frame, frameWithEdges({ technique: 'loom' }, frame, corner, { row: -20, column: -20 }))).toEqual({ row: 4, column: 3, rows: 2, columns: 2 })
+    expect(frameAboutCentre({ technique: 'brick' }, frame, frameWithEdges({ technique: 'brick' }, frame, corner, { row: -20, column: -20 }))).toEqual({ row: 4, column: 3, rows: 2, columns: 2 })
   })
 })
 

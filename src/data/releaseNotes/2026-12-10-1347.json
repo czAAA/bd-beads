@@ -3,11 +3,11 @@
   "kind": "changed",
   "line": {
     "en": "Alt-drag a Frame's corner to grow it from the centre, and Custom frames go much bigger",
-    "ru": "Тяните угол рамки с Alt, чтобы увеличивать её от центра, а фигурные рамки стали намного больше",
-    "uk": "Тягніть кут рамки з Alt, щоб збільшувати її від центру, а фігурні рамки стали значно більшими",
-    "be": "Цягніце вугал рамкі з Alt, каб павялічваць яе ад цэнтра, а фігурныя рамкі сталі значна большымі",
-    "zh": "按住 Alt 拖动边框的角即可从中心缩放，异形边框也能做得大得多",
-    "es": "Arrastra una esquina de un marco con Alt para ampliarlo desde el centro; los marcos con forma llegan mucho más grandes",
-    "pl": "Przeciągnij róg ramki z klawiszem Alt, aby powiększać ją od środka, a ramki w kształtach mogą być dużo większe"
+    "ru": "Тяните угол рамки с Alt, чтобы увеличивать её от центра, а кастомные рамки стали намного больше",
+    "uk": "Тягніть кут рамки з Alt, щоб збільшувати її від центру, а кастомні рамки стали значно більшими",
+    "be": "Цягніце вугал рамкі з Alt, каб павялічваць яе ад цэнтра, а кастомныя рамкі сталі значна большымі",
+    "zh": "按住 Alt 拖动边框的角即可从中心缩放，自定义边框也能做得大得多",
+    "es": "Arrastra una esquina de un marco con Alt para ampliarlo desde el centro; los marcos personalizados llegan a tamaños mucho mayores",
+    "pl": "Przeciągnij róg ramki z klawiszem Alt, aby powiększać ją od środka, a ramki niestandardowe mogą być dużo większe"
   }
 }

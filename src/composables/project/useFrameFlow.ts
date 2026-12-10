@@ -1,7 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { type FrameSheet, type Rect, sameFrame } from '../../domain/canvas'
 import {
-  aboutCentre as resizedAboutCentre,
+  frameAboutCentre,
   fitToDrawing,
   frameResizedAround,
   frameWithEdges,
@@ -80,7 +80,7 @@ function gripOf(frame: Rect, edges: readonly FrameEdge[], press: GridPosition): 
 /** A Frame drag held open (ticket 1220): which Frame it moves or resizes, whatever other Frames are being set. */
 type Gesture =
   | { kind: 'move'; frame: FrameId; origin: TablePoint }
-  | { kind: 'resize'; frame: FrameId; edges: FrameEdge[]; start: FrameSheet; grip: GridPosition; about?: boolean }
+  | { kind: 'resize'; frame: FrameId; edges: FrameEdge[]; start: FrameSheet; grip: GridPosition; fromCentre?: boolean }
 
 /** The Frames a Project holds, none while no Project is open. */
 const framesIn = (project: Project | undefined) => (project ? framesOf(project) : [])
@@ -323,8 +323,8 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     else if (target.kind === 'handle' && settingOn(ref)) gesture = { kind: 'resize', frame: ref, edges: target.edges, start: frame, grip: gripOf(laidFrame(project!, ref)!, target.edges, cell) }
   }
 
-  /** `aboutCentre` (Alt) on a corner grows the Frame as far on the sides across too (ticket 1347). */
-  function drag(cell: GridPosition, at?: TablePoint, aboutCentre?: boolean): void {
+  /** `altHeld` on a corner grows the Frame as far on the sides across too (ticket 1347). */
+  function drag(cell: GridPosition, at?: TablePoint, altHeld?: boolean): void {
     const project = deps.currentProject()
     if (!project || !gesture) return
     dragged = true
@@ -332,14 +332,16 @@ export function useFrameFlow(deps: FrameFlowDeps) {
       const { grip, start, edges, frame: ref } = gesture
       // Mid-drag the surface measures on the draft, whose top and left may have moved: read back on the Frame as pressed.
       const [pressed, shown] = [laidFrame(project, ref)!, laidFrame(draftProject.value!, ref)!]
-      // Of what the shown Frame grew, its top or left took all, or half where it grew about its centre, as a round shape does.
-      const centred = gesture.about || (!!frameShapeOf(start) && !frameShapeOf(start)!.sides)
+      // Of what the shown Frame grew, its top or left took all, or half where it grew about its centre, as a round shape
+      // and a Kite always do.
+      const shape = frameShapeOf(start)
+      const centred = gesture.fromCentre || (!!shape && !shape.sides)
       const moved = (edge: FrameEdge, grown: number) => Math.round(grown * (centred ? 0.5 : edges.includes(edge) ? 1 : 0))
       const at = { row: cell.row - grip.row - moved('top', shown.rows - pressed.rows), column: cell.column - grip.column - moved('left', shown.columns - pressed.columns) }
       const weave = frameWeave(project, ref)
       const sized = turnedGrid(start) ? turnedWithEdges({ ...start, ...weave }, edges, at) : frameWithEdges(weave, start, edges, at)
-      gesture.about = aboutCentre && edges.length === 2
-      draft.value = { ref, frame: gesture.about ? resizedAboutCentre(weave, start, sized) : sized }
+      gesture.fromCentre = altHeld && edges.length === 2
+      draft.value = { ref, frame: gesture.fromCentre ? frameAboutCentre(weave, start, sized) : sized }
     } else {
       const to = at ?? tablePointOf(project, cell)
       const next = { x: to.x - gesture.origin.x, y: to.y - gesture.origin.y }

@@ -182,6 +182,20 @@ describe('useFrameFlow', () => {
     expect(lastFrame(deps)).toEqual({ row: -2, column: -3, rows: 18, columns: 30 })
   })
 
+  it('reads a round shape\'s drag against its shown Frame, which grows about its centre (ticket 1347)', () => {
+    const open = withFrameSheet(sized, undefined, { frame: FRAME_ID })
+    const placed = changeFrame(open, { custom: { shape: 'triangle', size: 9, centre: { row: 20, column: 20 } } }, FRAME_ID)
+    if (placed.kind !== 'changed') throw new Error('expected a Triangle')
+    const { rows, columns } = frameOf(placed.project)!
+    const flow = setupEditing(placed.project)
+    flow.press({ kind: 'handle', edges: ['bottom', 'right'] }, { row: rows, column: columns })
+    flow.drag({ row: rows + 6, column: columns + 6 })
+    const shown = frameOf(flow.draftProject.value!)!
+    // The same pointer, now measured on the shown Frame, whose top and left moved out half of what it grew.
+    flow.drag({ row: rows + 6 + Math.round((shown.rows - rows) / 2), column: columns + 6 + Math.round((shown.columns - columns) / 2) })
+    expect(frameOf(flow.draftProject.value!)!.settings).toEqual(shown.settings)
+  })
+
   it('moves one edge only by an Alt side handle drag (ticket 1347)', () => {
     const wide = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 24, height: 14, unit: 'beads' } })
     const { deps, press, drag, release } = setupEditing(wide)

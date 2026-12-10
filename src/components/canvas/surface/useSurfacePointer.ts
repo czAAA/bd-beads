@@ -163,6 +163,9 @@ function hoversFor(event: PointerEvent): boolean {
   return event.pointerType !== 'touch'
 }
 
+/** What a held drag keeps of its last pointer event; Alt is a Frame resize's (ticket 1347). */
+type HeldPointer = Pick<PointerEvent, 'clientX' | 'clientY' | 'pointerType'> & { altKey?: boolean }
+
 /** The Drawing surface's pointer and cursor (ticket 0619): it reads presses, drags, hover and the wheel (ticket 60:
  * pointer events, so mouse, touch and pen work alike) into bead positions and gestures, and picks the cursor, the bead
  * marker, the hovering Pencil's pointer and the pick chip that show for them. */
@@ -749,7 +752,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
 
   /** While a Frame or a Selection is dragged with the pointer at the edge (ticket 0660), the view scrolls toward it
    * each frame and the drag follows (the pointer is still, so no move event would say so). */
-  let heldPointer: Pick<PointerEvent, 'clientX' | 'clientY' | 'pointerType'> & { altKey?: boolean } | undefined
+  let heldPointer: HeldPointer | undefined
   let edgeScrollFrame = 0
   function edgeScrollTick(): void {
     edgeScrollFrame = 0
@@ -771,7 +774,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
 
   /** Moves a held drag to the pointer and keeps the edge scroll following it, starting the frame loop if it isn't
    * running. */
-  function dragTo(event: Pick<PointerEvent, 'clientX' | 'clientY' | 'pointerType'> & { altKey?: boolean }): void {
+  function dragTo(event: HeldPointer): void {
     heldPointer = { clientX: event.clientX, clientY: event.clientY, pointerType: event.pointerType, altKey: event.altKey }
     if (!edgeScrollFrame && typeof requestAnimationFrame === 'function') edgeScrollFrame = requestAnimationFrame(edgeScrollTick)
     followHeldDrag(pointInDrawing(event))

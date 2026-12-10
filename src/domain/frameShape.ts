@@ -448,14 +448,14 @@ export function resizedName(frame: Pick<FrameSheet, 'shape' | 'settings' | 'quar
 }
 
 /** A Custom frame's settings with one setting stepped, a change at a time, to where its rectangle comes nearest the
- * asked one along rows or columns (ticket 0814). */
-function nearestStep(frame: Laid & Pick<FrameSheet, 'technique'>, settings: FrameSettings, name: FrameSettingName, along: keyof GridDimensions, asked: GridDimensions): FrameSettings {
+ * asked one along rows or columns (ticket 0814), never moving `held` with it. */
+function nearestStep(frame: Laid & Pick<FrameSheet, 'technique'>, settings: FrameSettings, name: FrameSettingName, along: keyof GridDimensions, asked: GridDimensions, held?: FrameSettingName): FrameSettings {
   const miss = (each: FrameSettings) => Math.abs(customFrameSize(frame.shape!, each, frame.quarterTurns, frame, frame.cell)[along] - asked[along])
   let best = settings
   for (const by of [1, -1]) {
     for (;;) {
       const next = changedSettings({ ...frame, settings: best }, { [name]: best[name]! + by })
-      if (sameSettings(next, best) || miss(next) >= miss(best)) break
+      if (sameSettings(next, best) || (held && next[held] !== best[held]) || miss(next) >= miss(best)) break
       best = next
     }
   }
@@ -470,12 +470,15 @@ export function sizedSettings(frame: Laid & Pick<FrameSheet, 'rows' | 'columns' 
   if (fit === 'nearest' && sides && edges) {
     const along = (edge: FrameEdge) => (edge === 'top' || edge === 'bottom' ? 'rows' : 'columns')
     const driven = (edge: FrameEdge) => sides[shapeSide(edge, frame.quarterTurns)]
-    return edges.reduce((settings, edge) => {
-      // Opposite edges with a setting each (a Fringe earring's top and bottom) go half the way each (ticket 1347).
+    // About its centre (ticket 1347) the Width goes first, as it moves the point's height, and the rows then leave it be.
+    const aboutCentre = (edges.includes('top') && edges.includes('bottom')) || (edges.includes('left') && edges.includes('right'))
+    const widthFirst = aboutCentre ? [...edges].sort((a, b) => Number(driven(b) === sides.left) - Number(driven(a) === sides.left)) : edges
+    return widthFirst.reduce((settings, edge) => {
+      // Opposite edges with a setting each (a Fringe earring's top and bottom) go half the way each.
       const across = edge === 'top' ? 'bottom' : edge === 'left' ? 'right' : undefined
       const half = across && edges.includes(across) && driven(across) !== driven(edge)
       const target = half ? { ...asked, [along(edge)]: (frame[along(edge)] + asked[along(edge)]) / 2 } : asked
-      return nearestStep(frame, settings, driven(edge), along(edge), target)
+      return nearestStep(frame, settings, driven(edge), along(edge), target, aboutCentre && driven(edge) !== sides.left ? sides.left : undefined)
     }, settingsOf(frame)!)
   }
   const setting = sizeSettingOf(frame)

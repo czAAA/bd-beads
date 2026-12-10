@@ -554,6 +554,14 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect((edges(grown).left + edges(grown).right) / 2).toBeCloseTo((edges(project).left + edges(project).right) / 2)
     })
 
+    it('follows an Alt drag to the rectangle asked, the point growing with the Width (ticket 1347)', () => {
+      const project = earring({ ...settings, topWidth: 7, topRows: 7, fringeLength: 12 })
+      const { rows, columns } = frameOf(project)!
+      const grown = frameOf(changed(project, { set: { row: -10, column: -1, rows: rows + 20, columns: columns + 2 } }))!
+      expect(Math.abs(grown.rows - (rows + 20))).toBeLessThanOrEqual(1)
+      expect(Math.abs(grown.columns - (columns + 2))).toBeLessThanOrEqual(1)
+    })
+
     it('drives the setting of the shape\'s side a handle sits on once Rotate Frame has turned it', () => {
       // A quarter turn clockwise lays the top on the right and the strands on the left.
       const turned = rotateFrame(earring(), frameIdIn(earring()))!
