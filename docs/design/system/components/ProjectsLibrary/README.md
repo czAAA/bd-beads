@@ -47,9 +47,9 @@ At the top of the Projects list, above its header, the full width of the main co
 
 A Project with a layer over 250,000 beads (the Fill cap). Quiet, not a nag.
 
-- **Row:** a `warning` icon (`warning` colour) right after the name; its Tooltip reads "A layer has over 250,000 beads, so Fill and piece counts don't work there. Select a part and use New Project from selection to move it out."
+- **Row:** a `warning` icon (`warning` colour) right after the name; its Tooltip reads "A layer has over 250,000 beads, so Fill and piece counts don't work there. Select a part of up to 40,000 beads, add it to the Shelf and use Make Project there to move it out."
 - **Project panel:** under the save state, one quiet row: `warning` + "Over 250,000 beads in a layer" (`small`, `muted`) and an Info button with the same Tooltip.
-- **New Project from selection** (ContextBar card).
+- **Moving a part out:** Add to Shelf, then the Motif tag's Make Project (Shelf card). The Selection bar's own New Project from selection is gone (2026-12-10): the Shelf does the rest.
 
 ## Multi-select
 
