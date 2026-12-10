@@ -72,7 +72,6 @@ import { useRowInView } from '../canvas/useRowInView'
 import type { ProjectSort } from '../../domain/projectSort'
 import { useDuplicateProject } from '../project/useDuplicateProject'
 import { useLinkedFileNames } from '../project/useLinkedFileNames'
-import { useNewProjectFromSelection } from '../project/useNewProjectFromSelection'
 import { SHELF_SECTION_ID, useShelfFlow } from '../project/useShelfFlow'
 import { useRecentlyDeleted } from '../project/useRecentlyDeleted'
 import { useLibrarySize } from '../project/useLibrarySize'
@@ -395,19 +394,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     },
     saveMotifs: (motifs, fileName) => exportFlow.onSaveMotifFile(motifs, fileName),
     dialogs,
-  })
-
-  /** New Project from selection (ticket 1316): the Selection's beads as a Project of their own, the open one untouched. */
-  const newProjectFlow = useNewProjectFromSelection({
-    currentProject,
-    selection: () => selection.value,
-    addProjects,
-    openProject: (id) => {
-      activeProjectId.value = id
-    },
-    showToast,
-    messages,
-    locale: () => locale.value,
   })
 
   /** A Motif's tag pressed: Paste mode under Select, as after Copy, with the panel closed and out of Mirror mode. */
@@ -1303,8 +1289,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     hasClipboard,
     shelfRefusal: shelfFlow.refusal,
     onAddToShelf: () => void shelfFlow.add(),
-    newProjectRefusal: newProjectFlow.refusal,
-    onNewProjectFromSelection: newProjectFlow.make,
     onPickColorKey: toolPill.pickByKey,
     cancelColorPick: () => {
       const was = pickingColor.value
@@ -1604,8 +1588,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onPasteMode,
       shelfRefusal: shelfFlow.refusal,
       onAddToShelf: () => void shelfFlow.add(),
-      newProjectRefusal: newProjectFlow.refusal,
-      onNewProjectFromSelection: newProjectFlow.make,
       onClearSelection,
       onFillSelection,
       hasPaintColor,

@@ -1,6 +1,6 @@
 import { isFrameLayer, type FrameRef, type GridDimensions, type GridPosition } from './grid'
 import { canvasMirrors, counterparts, MIRROR_OFF, type MirrorSetting } from './mirror'
-import { beadBounds, beadCount, beadsFromColors, colorAt, frameContains, withColors, type BeadMap, type Rect } from './canvas'
+import { beadBounds, beadCount, colorAt, frameContains, withColors, type BeadMap, type Rect } from './canvas'
 import type { FrameEdge } from './frame'
 import type { Weave } from './weave'
 import { laidFrame, seenSize } from './frameOrientation'
@@ -321,50 +321,6 @@ export function selectionBeadsOver(project: Project, selection: Selection, limit
     }
   }
   return false
-}
-
-/** A Selection's drawn beads as Copy captures them (the same beads, trimmed to their bounding box), but kept as the sparse
- * map a layer holds instead of a block of every position (ticket 1316): a huge layer's Selection is read bead by bead,
- * never laid out as a grid of rows by columns. `colors` is every color used. None for a Selection with no bead. */
-export function selectionBeadMap(project: Project, selection: Selection): { beads: BeadMap; colors: Set<string>; count: number } | undefined {
-  const layer = selectionLayer(selection)
-  const sheet = layerSheet(project, layer)
-  if (!sheet.geometry.inRows) {
-    const block = copyCustomSelection(sheet, selection)
-    const beads = block && beadsFromColors(block.colors)
-    return beads && { beads, colors: new Set(block.colors.flat().filter((color): color is string => !!color)), count: beadCount(beads) }
-  }
-  const selectable = selectableOn(project, sheet)
-  const mask = selectionMask(selection)
-  const { top, left } = selection
-  const each = (visit: (row: number, column: number, color: string) => void) => {
-    for (const rowKey in sheet.beads) {
-      const row = Number(rowKey)
-      if (row < top || row >= top + selection.rows) continue
-      for (const columnKey in sheet.beads[row]) {
-        const column = Number(columnKey)
-        if (column < left || column >= left + selection.columns) continue
-        const color = colorAt(sheet.beads, row, column)
-        if (color && (!mask || mask(row, column)) && selectable(row, column)) visit(row, column, color)
-      }
-    }
-  }
-  let firstRow = Infinity
-  let firstColumn = Infinity
-  each((row, column) => {
-    firstRow = Math.min(firstRow, row)
-    firstColumn = Math.min(firstColumn, column)
-  })
-  if (firstRow === Infinity) return undefined
-  const beads: BeadMap = {}
-  const colors = new Set<string>()
-  let count = 0
-  each((row, column, color) => {
-    ;(beads[row - firstRow] ??= {})[column - firstColumn] = color
-    colors.add(color)
-    count += 1
-  })
-  return { beads, colors, count }
 }
 
 /** Snapshots a Custom frame's Selection (ticket 0594): its beads' places on screen, and the same beads in its cells. */

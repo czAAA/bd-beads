@@ -60,9 +60,9 @@ export function sectionFull(shelf: Shelf, technique: Technique): boolean {
   return shelf.filter((motif) => motif.technique === technique).length >= MOTIFS_PER_TECHNIQUE
 }
 
-/** What a Motif keeps of a layer besides its beads, and a Project made of a Selection too (ticket 1316): the Technique, the
- * grid settings, the Bead and its catalog, and the codes of the colors used. */
-export function motifHead(project: Project, layer: Layer, used: ReadonlySet<string>): Omit<Motif, 'id' | 'name' | 'cells' | 'addedAt'> {
+/** What a Motif keeps of a layer besides its beads: the Technique, the grid settings, the Bead and its catalog, and the
+ * codes of the colors used. */
+function motifHead(project: Project, layer: Layer, used: ReadonlySet<string>): Omit<Motif, 'id' | 'name' | 'cells' | 'addedAt'> {
   const weave = heldWeave(project, layer) ?? heldWeave(project, 'canvas')
   const beadId = beadIdOfLayer(project, layer)
   const bead = beadOfLayer(project, layer).bead

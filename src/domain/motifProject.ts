@@ -8,8 +8,7 @@ import { withCanvas, withLayer } from './layerRecord'
 import { addUsedColor, type PaletteCodes, type PaletteIds } from './palette'
 import { lettersOfPalette, setPalette } from './paletteEdits'
 import type { Project } from './project'
-import { selectionBeadMap, selectionLayer, type Selection } from './selection'
-import { motifBlock, motifHead, motifSize, type Motif } from './shelf'
+import { motifBlock, motifSize, type Motif } from './shelf'
 
 /** A Project of one Canvas holding `beads`, in `head`'s Technique, grid settings and Bead, its Palette exactly the colors
  * `used` in their exact hex with their codes. */
@@ -34,14 +33,6 @@ function beadsProject(head: Pick<Motif, 'technique' | 'gridSettings' | 'beadId' 
  * none. Shared by importing a Motif file and the Motif tag's Make Project. */
 export function motifProject(motif: Motif, name: string): Project {
   return beadsProject(motif, motif.cells.map((cell) => cell.color), beadsFromColors(motifBlock(motif).colors), name)
-}
-
-/** A Selection as a Project of its own (ticket 1316): the beads as Copy captures them, in their layer's Technique, grid
- * settings and Bead, with no cap but the size gate's; none for a Selection with no bead. */
-export function selectionProject(project: Project, selection: Selection, name: string): { project: Project; beads: number } | undefined {
-  const taken = selectionBeadMap(project, selection)
-  if (!taken) return undefined
-  return { project: beadsProject(motifHead(project, selectionLayer(selection), taken.colors), taken.colors, taken.beads, name), beads: taken.count }
 }
 
 /** A Motif as a new Frame of an open Project (Add as frame on the Motif's tag): the Frame holds its beads, in its Technique,

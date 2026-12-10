@@ -22,7 +22,6 @@ import {
   selectionHasHandles,
   selectionInFinishedRows,
   selectionHasBeads,
-  selectionBeadMap,
   pasteStampOnLayer,
   stampCells,
   type CopiedBlock,
@@ -537,23 +536,5 @@ frame: { technique: 'loom', row: 10, column: 10, rows: 6, columns: 6, beads: {} 
   it('reads a shaped Selection by its own cells', () => {
     const shape = { top: 1, left: 0, rows: 2, columns: 2, cells: [{ row: 2, column: 1 }], layer: FRAME_ID }
     expect(selectionInFinishedRows(woven, shape)).toBe(false)
-  })
-})
-
-describe('selectionBeadMap (ticket 1316)', () => {
-  it('holds exactly the selected beads, trimmed to their top-left and as sparse as the layer', () => {
-    const project = withLayer(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm' }), 'canvas', { beads: withColors({}, [{ row: 3, column: 4, color: '#ff0000' }, { row: 5, column: 9, color: '#0000ff' }, { row: 40, column: 40, color: '#00ff00' }]) })
-    const taken = selectionBeadMap(project, { top: 0, left: 0, rows: 10, columns: 10 })!
-    expect(taken.beads).toEqual({ 0: { 0: '#ff0000' }, 2: { 5: '#0000ff' } })
-    expect([...taken.colors].sort()).toEqual(['#0000ff', '#ff0000'])
-    expect(taken.count).toBe(2)
-    expect(selectionBeadMap(project, { top: 20, left: 20, rows: 5, columns: 5 })).toBeUndefined()
-  })
-
-  it('reads a huge, spread-out layer without laying out its box', () => {
-    const cells = Array.from({ length: 300_000 }, (_, at) => ({ row: (at % 3000) * 30, column: Math.floor(at / 3000) * 30, color: '#ff0000' }))
-    const project = withLayer(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm' }), 'canvas', { beads: withColors({}, cells) })
-    const taken = selectionBeadMap(project, { top: 0, left: 0, rows: 90_000, columns: 3000 })!
-    expect(taken.count).toBe(300_000)
   })
 })
