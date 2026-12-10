@@ -90,10 +90,10 @@ export interface FrameShape extends FrameRules {
    * moved on the way it was changed from `before` (a Fringe earring's top, ticket 0814, and V fringe, ticket 0816);
    * without it every value in range is one. */
   settle?(read: NumberedSettings, weave: Weave, before?: FrameSettings): NumberedSettings
-  /** Where a bead goes as the resize handle on one side of the shape moves its settings from `before` to `after`, so it
+  /** Where a bead goes as a resize handle on one side of the shape, or on both its left and right (`middle`), moves its settings from `before` to `after`, so it
    * stays where it lay on the Canvas: a Fringe earring's columns are named from the left, its top's rows from the base.
    * Without it every bead keeps its name. */
-  renamed?(before: FrameSettings, after: FrameSettings, weave: Weave, side: FrameEdge): (position: GridPosition) => GridPosition
+  renamed?(before: FrameSettings, after: FrameSettings, weave: Weave, side: FrameEdge | 'middle'): (position: GridPosition) => GridPosition
   /** Built from its settings as `settingsOf` reads them, every one the shape has, and its Bead's depth across the
    * thread over its pitch along it, which a round shape packs by (ticket 0723) and a Kite draws (ticket 0874). */
   layout(settings: FrameSettings, depth: number, weave: Weave): FrameLayout
@@ -116,18 +116,18 @@ const FRAME: FrameRules = {
 }
 
 /** Rounds as a Triangle and a Warped Square offer them: a Kaleidocycle's triangles are 9 a side (research). */
-const ROUNDS: FrameSetting = { id: 'rounds', labelKey: 'rounds', min: 2, max: 40, step: 1, default: 9, lossOnChange: true }
+const ROUNDS: FrameSetting = { id: 'rounds', labelKey: 'rounds', min: 2, max: 200, step: 1, default: 9, lossOnChange: true }
 /** A Star's squares in rounds, the partial last one counted: the MiniStar's are 10 (research; ticket 0875). */
-const STAR_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 2, max: 30, step: 1, default: 10, lossOnChange: true }
+const STAR_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 2, max: 150, step: 1, default: 10, lossOnChange: true }
 /** A Kaleidocycle's triangles, beads a side: 9 in the primer, which finds smaller ones fold badly (research). */
-const KALEIDOCYCLE_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 3, max: 30, step: 1, default: 9, lossOnChange: true }
+const KALEIDOCYCLE_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 3, max: 150, step: 1, default: 9, lossOnChange: true }
 /** A Kite's Rows from its point: 21 rows are 242 beads (ticket 0874). */
-const KITE_ROWS: FrameSetting = { id: 'rows', labelKey: 'rows', min: 4, max: 60, step: 1, default: 21, lossOnChange: true }
+const KITE_ROWS: FrameSetting = { id: 'rows', labelKey: 'rows', min: 4, max: 300, step: 1, default: 21, lossOnChange: true }
 /** A Fringe earring's base row, its rows up to a pair at the top, and its longest strand (StarterGallery card). */
-const TOP_WIDTH: FrameSetting = { id: 'topWidth', labelKey: 'topWidth', min: 3, max: 15, step: 1, default: 7, lossOnChange: true }
+const TOP_WIDTH: FrameSetting = { id: 'topWidth', labelKey: 'topWidth', min: 3, max: 75, step: 1, default: 7, lossOnChange: true }
 /** As many as its point needs, and no more: the top is always a point (ticket 0814). */
-const TOP_ROWS: FrameSetting = { id: 'topRows', labelKey: 'topRows', min: 3, max: 15, step: 1, default: 6, lossOnChange: true }
-const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 4, max: 40, step: 1, default: 12, lossOnChange: true }
+const TOP_ROWS: FrameSetting = { id: 'topRows', labelKey: 'topRows', min: 3, max: 75, step: 1, default: 6, lossOnChange: true }
+const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 4, max: 200, step: 1, default: 12, lossOnChange: true }
 
 /** What a Custom frame offers (ADR 0079, ticket 0669): every Frame action, each done through its shape, but Remove
  * row/column, which needs plain rows. */
@@ -431,7 +431,10 @@ export function resizedName(frame: Pick<FrameSheet, 'shape' | 'settings' | 'quar
   const renamed = frameShapeOf(frame)?.renamed
   if (!renamed) return (position) => position
   const [before, now] = [settingsOf({ ...frame, ...weave })!, settingsOf({ ...frame, settings: after, ...weave })!]
-  const moves = edges.map((edge) => renamed(before, now, weave, shapeSide(edge, frame.quarterTurns)))
+  const sides = edges.map((edge) => shapeSide(edge, frame.quarterTurns))
+  // Left and right together (Alt, ticket 1347) share the Width's change, one move for the two.
+  const across = sides.includes('left') && sides.includes('right')
+  const moves = (across ? [...sides.filter((side) => side !== 'left' && side !== 'right'), 'middle' as const] : sides).map((side) => renamed(before, now, weave, side))
   return (position) => moves.reduce((at, move) => move(at), position)
 }
 
@@ -457,7 +460,14 @@ export function sizedSettings(frame: Laid & Pick<FrameSheet, 'rows' | 'columns' 
   const sides = frameShapeOf(frame)?.sides
   if (fit === 'nearest' && sides && edges) {
     const along = (edge: FrameEdge) => (edge === 'top' || edge === 'bottom' ? 'rows' : 'columns')
-    return edges.reduce((settings, edge) => nearestStep(frame, settings, sides[shapeSide(edge, frame.quarterTurns)], along(edge), asked), settingsOf(frame)!)
+    const driven = (edge: FrameEdge) => sides[shapeSide(edge, frame.quarterTurns)]
+    return edges.reduce((settings, edge) => {
+      // Opposite edges with a setting each (a Fringe earring's top and bottom) go half the way each (ticket 1347).
+      const across = edge === 'top' ? 'bottom' : edge === 'left' ? 'right' : undefined
+      const half = across && edges.includes(across) && driven(across) !== driven(edge)
+      const target = half ? { ...asked, [along(edge)]: (frame[along(edge)] + asked[along(edge)]) / 2 } : asked
+      return nearestStep(frame, settings, driven(edge), along(edge), target)
+    }, settingsOf(frame)!)
   }
   const setting = sizeSettingOf(frame)
   if (!setting) return undefined

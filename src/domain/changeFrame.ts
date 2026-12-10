@@ -10,7 +10,7 @@ import {
   type FrameSheet,
   sameFrame,
 } from './canvas'
-import { withFrameMadeOn, withFrameResized, withoutFrame, type FrameEdge } from './frame'
+import { withFrameMadeOn, withFrameResized, withoutFrame, type FrameEdge, FRAME_EDGES } from './frame'
 import { layerSheet, shownBeads } from './layers'
 import { copiedOntoLayout } from './customSelection'
 import type { GridPosition, FrameRef } from './grid'
@@ -354,20 +354,19 @@ function resettled<T extends FrameSheet & { centre: TablePoint }>(project: Proje
   return { ...rest, ...sheet, ...refoldSheet(frame, (position) => geometry.hasPosition(position)) }
 }
 
-/** The edges of a Frame's rectangle a resize handle moved to make `asked`, in its own rows and columns: the top or left
- * where its first row or column moved, else the bottom or right where its rows or columns changed. */
+/** The edges of a Frame's rectangle a resize handle moved to make `asked`, in its own rows and columns: all four where it
+ * grew about its centre (Alt, ticket 1347). */
 function movedEdges(frame: Pick<Rect, 'rows' | 'columns'>, asked: Rect): FrameEdge[] {
-  return [
-    ...(asked.row !== 0 ? (['top'] as const) : asked.rows !== frame.rows ? (['bottom'] as const) : []),
-    ...(asked.column !== 0 ? (['left'] as const) : asked.columns !== frame.columns ? (['right'] as const) : []),
-  ]
+  const moved: Record<FrameEdge, boolean> = { top: asked.row !== 0, bottom: asked.row + asked.rows !== frame.rows, left: asked.column !== 0, right: asked.column + asked.columns !== frame.columns }
+  return FRAME_EDGES.filter((edge) => moved[edge])
 }
 
 /** A Custom frame laid out again by its resize handles (ticket 0814): on each side of its rectangle a handle moved, only
- * the moved edge goes, the one across from it staying where it was on the Table; along the other its centre stays. */
+ * the moved edge goes, the one across from it staying where it was on the Table; along the other, or where both went, its
+ * centre stays. */
 function keptEdges<T extends FrameSheet & { centre: TablePoint }>(project: Project, before: FrameSheet & { centre: TablePoint }, sheet: T, edges: readonly FrameEdge[], ref: FrameRef): T {
   const [was, now] = [extentMmOf(project, ref, before), extentMmOf(project, ref, sheet)]
-  const kept = (centre: number, from: number, to: number, first: boolean, last: boolean) => (first ? centre + from / 2 - to / 2 : last ? centre - from / 2 + to / 2 : centre)
+  const kept = (centre: number, from: number, to: number, first: boolean, last: boolean) => (first === last ? centre : first ? centre + from / 2 - to / 2 : centre - from / 2 + to / 2)
   const [x, y] = [
     kept(before.centre.x, was.x, now.x, edges.includes('left'), edges.includes('right')),
     kept(before.centre.y, was.y, now.y, edges.includes('top'), edges.includes('bottom')),

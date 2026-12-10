@@ -541,6 +541,19 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(frameOf(changed(v, { settings: { topRows: 5 } }))!.settings!.fringeLength).toBe(12)
     })
 
+    it('drives both sides\' settings about its centre by an Alt corner drag, its beads staying put (ticket 1347)', () => {
+      const project = earring({ ...settings, topWidth: 7 })
+      const frame = frameOf(project)!
+      const grown = changed(project, { set: { row: -2, column: -2, rows: frame.rows + 4, columns: frame.columns + 4 } })
+      const now = frameOf(grown)!.settings!
+      expect(now.topWidth).toBeGreaterThan(7)
+      expect(now.fringeLength).toBeGreaterThan(settings.fringeLength!)
+      expect(edges(grown).top).toBeLessThan(edges(project).top)
+      expect(edges(grown).bottom).toBeGreaterThan(edges(project).bottom)
+      expect((edges(grown).top + edges(grown).bottom) / 2).toBeCloseTo((edges(project).top + edges(project).bottom) / 2)
+      expect((edges(grown).left + edges(grown).right) / 2).toBeCloseTo((edges(project).left + edges(project).right) / 2)
+    })
+
     it('drives the setting of the shape\'s side a handle sits on once Rotate Frame has turned it', () => {
       // A quarter turn clockwise lays the top on the right and the strands on the left.
       const turned = rotateFrame(earring(), frameIdIn(earring()))!
