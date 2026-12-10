@@ -143,7 +143,7 @@ describe('changing a Custom frame\'s Rounds', () => {
 
   it('is no change at the Rounds it has, and keeps within the shape\'s range', () => {
     expect(changeFrame(triangle(4), { settings: { rounds: 4 } }, frameIdIn(triangle(4))).kind).toBe('unchanged')
-    expect(frameOf(changed(triangle(4), { settings: { rounds: 999 } }))!.settings).toEqual({ rounds: 40 })
+    expect(frameOf(changed(triangle(4), { settings: { rounds: 999 } }))!.settings).toEqual({ rounds: 140 })
   })
 })
 
@@ -349,8 +349,8 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(frameOf(changed(peyote, { settings: { topWidth: 8 } }))!.settings!.topWidth).toBe(9)
       expect(frameOf(changed(peyote, { settings: { topWidth: 6 } }))!.settings!.topWidth).toBe(5)
       expect(frameOf(woven('peyote', { peyoteDrop: 2 }, { ...settings, topWidth: 8 }))!.settings!.topWidth).toBe(6)
-      // Its stepper offers only those: from 3 to 15 on 1-drop.
-      expect(settingValuesOf(frameOf(peyote)!).find(({ name }) => name === 'topWidth')).toMatchObject({ min: 3, max: 15 })
+      // Its stepper offers only those: from 3 to 75 on 1-drop.
+      expect(settingValuesOf(frameOf(peyote)!).find(({ name }) => name === 'topWidth')).toMatchObject({ min: 3, max: 75 })
     })
 
     it('stops Top rows at the point in peyote, loom and 2-drop brick, + there growing the Width a stitch (ticket 1336)', () => {
@@ -531,8 +531,8 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     it('keeps a V fringe\'s length within its range as Width moves it (ticket 0816)', () => {
       const v = earring({ ...settings, topWidth: 7, fringeStyle: 'v', fringeLength: 12 })
       expect(frameOf(changed(v, { settings: { topWidth: 3 } }))!.settings).toMatchObject({ topWidth: 3, fringeLength: 8 })
-      const long = changed(v, { settings: { fringeLength: 39 } })
-      expect(frameOf(changed(long, { settings: { topWidth: 11 } }))!.settings).toMatchObject({ topWidth: 11, fringeLength: 40 })
+      const long = changed(v, { settings: { fringeLength: 199 } })
+      expect(frameOf(changed(long, { settings: { topWidth: 11 } }))!.settings).toMatchObject({ topWidth: 11, fringeLength: 200 })
     })
 
     it('keeps a straight fringe\'s length as Width changes, and a V\'s as another setting does (ticket 0816)', () => {
@@ -573,8 +573,8 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(frameOf(changed(earring(), { settings: { topWidth: 8 } }))!.settings).toMatchObject({ topWidth: 8, topRows: 4 })
       expect(frameOf(changed(earring(), { settings: { topWidth: 4 } }))!.settings).toMatchObject({ topWidth: 4, topRows: 4 })
       // At the range's end + is dead.
-      const widest = changed(earring(), { settings: { topWidth: 15, topRows: 15 } })
-      expect(changeFrame(widest, { settings: { topRows: 16 } }, frameIdIn(widest)).kind).toBe('unchanged')
+      const widest = changed(earring(), { settings: { topWidth: 75, topRows: 75 } })
+      expect(changeFrame(widest, { settings: { topRows: 76 } }, frameIdIn(widest)).kind).toBe('unchanged')
     })
 
     it('folds the point\'s given-up rows as Top rows shrink, until they come back', () => {

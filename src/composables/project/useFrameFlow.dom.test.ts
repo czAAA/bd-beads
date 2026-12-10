@@ -171,6 +171,26 @@ describe('useFrameFlow', () => {
     expect(lastFrame(deps)).toEqual({ row: -3, column: -4, rows: 17, columns: 28 })
   })
 
+  it('grows the Frame about its centre by an Alt corner drag, reading the next move on the Frame as shown (ticket 1347)', () => {
+    const wide = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 24, height: 14, unit: 'beads' } })
+    const { deps, press, drag, release } = setupEditing(wide)
+    press({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 14, column: 24 })
+    drag({ row: 16, column: 27 }, undefined, true)
+    // The same pointer, now measured on the Frame whose top and left moved out 2 rows and 3 columns.
+    drag({ row: 18, column: 30 }, undefined, true)
+    release()
+    expect(lastFrame(deps)).toEqual({ row: -2, column: -3, rows: 18, columns: 30 })
+  })
+
+  it('moves one edge only by an Alt side handle drag (ticket 1347)', () => {
+    const wide = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 24, height: 14, unit: 'beads' } })
+    const { deps, press, drag, release } = setupEditing(wide)
+    press({ kind: 'handle', edges: ['right'] }, { row: 7, column: 24 })
+    drag({ row: 7, column: 26 }, undefined, true)
+    release()
+    expect(lastFrame(deps)).toEqual({ row: 0, column: 0, rows: 14, columns: 26 })
+  })
+
   it('folds what a shrinking handle drag gives up once, on release, as one Undo step, the Canvas untouched (tickets 513, 1215)', () => {
     const own = withColors({}, [{ row: 0, column: 0, color: '#e63746' }, { row: 2, column: 3, color: '#2a9d8f' }])
     const start = withLayer(sized, FRAME_ID, { beads: own })

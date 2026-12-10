@@ -115,14 +115,16 @@ const FRAME: FrameRules = {
   followsWeave: true,
 }
 
+// A round shape's or a Kite's most keeps it within 30,000 beads (ticket 1347): past that a stroke lags in WebKit at 2×.
 /** Rounds as a Triangle and a Warped Square offer them: a Kaleidocycle's triangles are 9 a side (research). */
-const ROUNDS: FrameSetting = { id: 'rounds', labelKey: 'rounds', min: 2, max: 200, step: 1, default: 9, lossOnChange: true }
+const TRIANGLE_ROUNDS: FrameSetting = { id: 'rounds', labelKey: 'rounds', min: 2, max: 140, step: 1, default: 9, lossOnChange: true }
+const SQUARE_ROUNDS: FrameSetting = { ...TRIANGLE_ROUNDS, max: 121 }
 /** A Star's squares in rounds, the partial last one counted: the MiniStar's are 10 (research; ticket 0875). */
-const STAR_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 2, max: 150, step: 1, default: 10, lossOnChange: true }
+const STAR_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 2, max: 77, step: 1, default: 10, lossOnChange: true }
 /** A Kaleidocycle's triangles, beads a side: 9 in the primer, which finds smaller ones fold badly (research). */
-const KALEIDOCYCLE_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 3, max: 150, step: 1, default: 9, lossOnChange: true }
+const KALEIDOCYCLE_PART: FrameSetting = { id: 'partSize', labelKey: 'partSize', min: 3, max: 57, step: 1, default: 9, lossOnChange: true }
 /** A Kite's Rows from its point: 21 rows are 242 beads (ticket 0874). */
-const KITE_ROWS: FrameSetting = { id: 'rows', labelKey: 'rows', min: 4, max: 300, step: 1, default: 21, lossOnChange: true }
+const KITE_ROWS: FrameSetting = { id: 'rows', labelKey: 'rows', min: 4, max: 243, step: 1, default: 21, lossOnChange: true }
 /** A Fringe earring's base row, its rows up to a pair at the top, and its longest strand (StarterGallery card). */
 const TOP_WIDTH: FrameSetting = { id: 'topWidth', labelKey: 'topWidth', min: 3, max: 75, step: 1, default: 7, lossOnChange: true }
 /** As many as its point needs, and no more: the top is always a point (ticket 0814). */
@@ -207,8 +209,8 @@ function settledFringeTop(read: NumberedSettings, weave: Weave, before?: Numbere
 
 /** The registry, one entry per Frame shape, like the Starters'. */
 const FRAME_SHAPES: Readonly<Record<FrameShapeId, FrameShape>> = {
-  triangle: frameShape('triangle', 'round', { techniques: ['peyote'], settings: [ROUNDS], layout: ({ rounds }, depth) => roundsLayout(3, rounds!, depth) }),
-  warpedSquare: frameShape('warpedSquare', 'round', { techniques: ['peyote'], settings: [ROUNDS], layout: ({ rounds }, depth) => roundsLayout(4, rounds!, depth) }),
+  triangle: frameShape('triangle', 'round', { techniques: ['peyote'], settings: [TRIANGLE_ROUNDS], layout: ({ rounds }, depth) => roundsLayout(3, rounds!, depth) }),
+  warpedSquare: frameShape('warpedSquare', 'round', { techniques: ['peyote'], settings: [SQUARE_ROUNDS], layout: ({ rounds }, depth) => roundsLayout(4, rounds!, depth) }),
   star: frameShape('star', 'round', { techniques: ['peyote'], settings: [STAR_PART], layout: ({ partSize }, depth) => starLayout(partSize!, depth) }),
   kaleidocycle: frameShape('kaleidocycle', 'round', {
     techniques: ['peyote'],
@@ -395,11 +397,17 @@ export function frameSizeMm(frame: Measured, bead: Bead): { widthMm: number; hei
   return rulesOf(frame).sizeMm(frame, bead)
 }
 
+/** Rectangles already worked out: a resize walks every size on the way, more layouts than are remembered (ticket 1347). */
+const frameSizes = new Map<string, GridDimensions>()
+
 /** The rows and columns of a Custom frame's Technique (the first its shape supports unless given) that cover its
  * layout: the bounding rectangle its footprint is made from (ADR 0077), counted in the cells of its layer's Bead
  * (ticket 0723), so a bead of the layout is a cell wide. */
 export function customFrameSize(shape: FrameShapeId, settings: FrameSettings, quarterTurns?: QuarterTurns, woven: Woven = {}, cell?: Laid['cell']): GridDimensions {
   const weave = wovenIn(FRAME_SHAPES[shape], woven)
+  const key = JSON.stringify([shape, settings, quarterTurns, weave, cell])
+  const known = frameSizes.get(key)
+  if (known) return known
   const layout = laidLayout({ shape, settings, quarterTurns, cell, ...weave })
   const description = describeWeave(withCell({ technique: weave.technique }, cell))
   const aspect = description.cellAspect
@@ -407,6 +415,7 @@ export function customFrameSize(shape: FrameShapeId, settings: FrameSettings, qu
   while (description.blockExtent(columns, 2, 1, aspect).width < layout.width) columns += 1
   let rows = 1
   while (description.blockExtent(columns, rows, 1, aspect).height < layout.height) rows += 1
+  frameSizes.set(key, { rows, columns })
   return { rows, columns }
 }
 

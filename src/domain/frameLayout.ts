@@ -90,13 +90,25 @@ export interface FrameLayout {
 const TOUCHING = 0.3
 
 const layouts = new Map<string, FrameLayout>()
+/** The most beads the remembered layouts hold between them: a handle drag builds every size it passes, which at the
+ * biggest is millions (ticket 1347). */
+const REMEMBERED_BEADS = 200_000
+let rememberedBeads = 0
 
-/** A layout built once per kind and size. */
+/** A layout built once per kind and size, while it is among the last used. */
 function remembered(key: string, build: () => FrameLayout): FrameLayout {
   const known = layouts.get(key)
-  if (known) return known
-  const layout = build()
+  const layout = known ?? build()
+  // Last used goes last, so the first are the ones to go.
+  layouts.delete(key)
   layouts.set(key, layout)
+  if (known) return layout
+  rememberedBeads += layout.positions.length
+  for (const [old, each] of layouts) {
+    if (rememberedBeads <= REMEMBERED_BEADS || old === key) break
+    layouts.delete(old)
+    rememberedBeads -= each.positions.length
+  }
   return layout
 }
 
@@ -207,10 +219,10 @@ function boxed(
   middle: LayoutPoint = { x: 0, y: 0 },
 ): FrameLayout {
   const pad = Math.hypot(0.5, raw.beadDepth / 2)
-  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity]
-  for (const { x, y } of raw.positions) [left, top, right, bottom] = [Math.min(left, x), Math.min(top, y), Math.max(right, x), Math.max(bottom, y)]
-  ;[left, top] = [left - pad, top - pad]
-  const [width, height] = [right + pad - left, bottom + pad - top]
+  const left = Math.min(...raw.positions.map(({ x }) => x)) - pad
+  const top = Math.min(...raw.positions.map(({ y }) => y)) - pad
+  const width = Math.max(...raw.positions.map(({ x }) => x)) + pad - left
+  const height = Math.max(...raw.positions.map(({ y }) => y)) + pad - top
   const shift = ({ x, y }: LayoutPoint) => ({ x: x - left, y: y - top })
   // A Seam runs from its first point, inside the box, towards its second, as far as the box.
   const clipped = (from: LayoutPoint, to: LayoutPoint): LayoutPoint => {
