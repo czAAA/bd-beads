@@ -2473,6 +2473,17 @@ describe('ProjectSurface with a Frame', () => {
     expect(wrapper.emitted('frame-drag')!.map(([cell]) => cell)).toEqual([{ row: pressed.row - 1, column: pressed.column - 1 }])
   })
 
+  it('says a resize drag is held with Alt (ticket 1347)', async () => {
+    const { wrapper } = await mountSurface(framed(), 1, { x: 0, y: 0 }, { tools: can({ settingFrame: true }) })
+    const surface = wrapper.get('[data-testid="project-surface"]')
+    await surface.trigger('pointerdown', { button: 0, buttons: 1, clientX: 175, clientY: 135, pointerId: 1 })
+    // `trigger` cannot set a modifier on the event it makes.
+    const move = new MouseEvent('pointermove', { bubbles: true, buttons: 1, clientX: 195, clientY: 155, altKey: true })
+    surface.element.dispatchEvent(Object.defineProperty(move, 'pointerId', { value: 1 }))
+
+    expect(wrapper.emitted('frame-drag')!.at(-1)![2]).toBe(true)
+  })
+
   it('reports a press on a resize handle, the drag and the release, and draws no bead', async () => {
     const { wrapper } = await mountSurface(framed(), 1, { x: 0, y: 0 }, { tools: can({ settingFrame: true }) })
     // The bottom-right handle stands in the gutter, 7.5px out from the corner of the Frame's line, which is 7px outside its beads (8 × 6 beads of 20px).

@@ -203,3 +203,19 @@ describe('what Row progress costs, however many passes are done (ADR 0104)', () 
     expect(calls(250)).toEqual(calls(10))
   })
 })
+
+// WebKit moves the current path again at every change of transform (ADR 0104): a Custom frame's Off-shape, a shape a
+// bead, must be out of it before the beads turn (ticket 1347).
+describe('a Custom frame\'s Off-shape path', () => {
+  it('is emptied before its beads turn', () => {
+    let held = 0
+    const atTurns: number[] = []
+    for (const { name } of drawn(triangle(0, 9)).calls) {
+      if (name === 'beginPath') held = 0
+      else if (name === 'lineTo') held += 1
+      else if (name === 'rotate') atTurns.push(held)
+    }
+    expect(atTurns.length).toBeGreaterThan(0)
+    expect(Math.max(...atTurns)).toBeLessThan(20)
+  })
+})

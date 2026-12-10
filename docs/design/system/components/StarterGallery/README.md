@@ -66,11 +66,11 @@ Settings and sizes by option (Delica 11/0: 1.6 mm by 1.3 mm; peyote rows 0.8 mm 
 
 | Option | Settings (start) | Range | Estimated size |
 | --- | --- | --- | --- |
-| Triangle, Warped Square | Rounds, from the centre (10; 8) | 2 to 40 | Its width × height in cm |
-| Kite | Rows, from the point (21) | 4 to 60 | Width × height |
-| Star | Part size, rounds a part (5) | 2 to 30 | Width × height |
-| Kaleidocycle | Part size, rounds a triangle (9) | 3 to 30 | Width × height |
-| Fringe earrings | Width, Beads in the base row (7); Top rows, one Bead fewer each to one Bead (7, a whole point); Fringe length, the longest strand (12 for V, 10 straight) | Width 3 to 15; Top rows 3 to the point's height, 15 at most (+ at the point grows the Width a stitch); Fringe length 4 to 40 | One earring's width × height; the count "88 beads each · 176 for the pair" |
+| Triangle, Warped Square | Rounds, from the centre (10; 8) | 2 to 140; 2 to 121 | Its width × height in cm |
+| Kite | Rows, from the point (21) | 4 to 243 | Width × height |
+| Star | Part size, rounds a part (5) | 2 to 77 | Width × height |
+| Kaleidocycle | Part size, rounds a triangle (9) | 3 to 57 | Width × height |
+| Fringe earrings | Width, Beads in the base row (7); Top rows, one Bead fewer each to one Bead (7, a whole point); Fringe length, the longest strand (12 for V, 10 straight) | Width 3 to 75; Top rows 3 to the point's height, 75 at most (+ at the point grows the Width a stitch); Fringe length 4 to 200 | One earring's width × height; the count "88 beads each · 176 for the pair" |
 | Ring | Width, Beads (7); Ring size, EU (54) | 3 to 15; EU 44 to 76 | "ø 17.2 mm inside · 9.1 mm wide"; rows round the middle of the band, 4 mm longer than the finger, because a woven ring runs small: "72 rows round" |
 | Band | Width, Beads (11); Wrist, cm measured snug (16) | 3 to 25; 12 to 24 | Wrist plus 1.5 cm of ease, less 1.5 cm for the clasp: "1.4 × 16.0 cm"; "200 rows · 1.5 cm left for the clasp" |
 

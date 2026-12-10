@@ -54,7 +54,7 @@ export interface SurfacePointerEvents {
   /** Edit Frame: a press grabbed a handle, the inside of the Frame or the Canvas, at this bead position. */
   'frame-press': [target: FramePress, cell: GridPosition, frame: FrameId, at: TablePoint]
   /** Edit Frame: the pointer moved with the press held, over this bead position. */
-  'frame-drag': [cell: GridPosition, at: TablePoint]
+  'frame-drag': [cell: GridPosition, at: TablePoint, aboutCentre?: boolean]
   /** Edit Frame: the press ended. */
   'frame-release': []
   /** The Selection's handles or inside were pressed (ticket 414), at this bead position; or the move grip of an
@@ -162,6 +162,9 @@ function isSameBead(a: GridPosition | undefined, b: GridPosition | undefined): b
 function hoversFor(event: PointerEvent): boolean {
   return event.pointerType !== 'touch'
 }
+
+/** What a held drag keeps of its last pointer event; Alt is a Frame resize's (ticket 1347). */
+type HeldPointer = Pick<PointerEvent, 'clientX' | 'clientY' | 'pointerType'> & { altKey?: boolean }
 
 /** The Drawing surface's pointer and cursor (ticket 0619): it reads presses, drags, hover and the wheel (ticket 60:
  * pointer events, so mouse, touch and pen work alike) into bead positions and gestures, and picks the cursor, the bead
@@ -671,7 +674,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   /** Reports the cell at `point` to whichever drag is held: a Frame's, a Selection's adjust or a Select drag. */
   function followHeldDrag(point: { x: number; y: number }): void {
     const carried = carryGrip && surface.value.carriedCell(carryGrip.from, carryGrip.pressed, point, gestureLayer, carryGrip.byCycles)
-    if (framing.value) emit('frame-drag', surface.value.pointToLaidCell({ x: point.x + frameGrip.x, y: point.y + frameGrip.y }, gestureLayer), tableAt(point))
+    // Alt grows a Frame about its centre (ticket 1347); read off the held pointer, which the edge scroll follows too.
+    if (framing.value) emit('frame-drag', surface.value.pointToLaidCell({ x: point.x + frameGrip.x, y: point.y + frameGrip.y }, gestureLayer), tableAt(point), heldPointer?.altKey)
     else if (adjusting.value) emit('selection-drag', carried ?? surface.value.pointToCell(point, gestureLayer))
     else if (selectDrag) {
       const near = surface.value.pointToCell(point, selectLayer)
@@ -748,7 +752,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
 
   /** While a Frame or a Selection is dragged with the pointer at the edge (ticket 0660), the view scrolls toward it
    * each frame and the drag follows (the pointer is still, so no move event would say so). */
-  let heldPointer: Pick<PointerEvent, 'clientX' | 'clientY' | 'pointerType'> | undefined
+  let heldPointer: HeldPointer | undefined
   let edgeScrollFrame = 0
   function edgeScrollTick(): void {
     edgeScrollFrame = 0
@@ -770,8 +774,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
 
   /** Moves a held drag to the pointer and keeps the edge scroll following it, starting the frame loop if it isn't
    * running. */
-  function dragTo(event: Pick<PointerEvent, 'clientX' | 'clientY' | 'pointerType'>): void {
-    heldPointer = { clientX: event.clientX, clientY: event.clientY, pointerType: event.pointerType }
+  function dragTo(event: HeldPointer): void {
+    heldPointer = { clientX: event.clientX, clientY: event.clientY, pointerType: event.pointerType, altKey: event.altKey }
     if (!edgeScrollFrame && typeof requestAnimationFrame === 'function') edgeScrollFrame = requestAnimationFrame(edgeScrollTick)
     followHeldDrag(pointInDrawing(event))
   }
