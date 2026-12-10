@@ -292,3 +292,35 @@ Crop mode on the Convert image picture (ConvertImage card; the handle names are 
 | Crop (the button by the picture's thumbnail) | Обрезка | Обрізання | Абрэзка | 裁剪 | Recorte | Kadrowanie |
 | Done (leaves crop mode and converts the part) | Готово | Готово | Гатова | 完成 | Listo | Gotowe |
 | Choose the part of the picture to turn into beads. (Crop's Tooltip) | Выберите часть изображения, которая станет бисером. | Виберіть частину зображення, яка стане бісером. | Абярыце частку выявы, якая стане бісерам. | 选择图片中要变成珠子的部分。 | Elige la parte de la imagen que se convertirá en cuentas. | Wybierz część obrazu, która zamieni się w koraliki. |
+
+## Stepped converter copy (ticket 1350, D1)
+
+Approved 2026-12-10, not yet in the app (ConvertImage card, The stepped converter; StepFooter card). The step names are the words the app already uses for those things (the dock's Picture, Crop, the Background tool, the Colors label, Color by color), so each thing keeps one word (`oneWordPerThing`). A step's line is its chip's Tooltip and its panel head's line: one sentence, ending in a full stop. Step 2's line is Crop's existing Tooltip (ticket 1341). Back and Next are the Homepage's words, except in Chinese, where its "上一节 / 下一节" (section) becomes "上一步 / 下一步" (step). Convert is the one name of the final button for a new Project and for a reference image; the destination line is lowercase, like the column's labels, with the name in `ink`. Longest labels: "Колер за колерам" (be) and "Преобразовать" (ru) are the ones the footer is measured with; where they don't fit, every step shows its number only (StepFooter card).
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Picture (step 1) | Картинка | Картинка | Малюнак | 图片 | Imagen | Obraz |
+| Crop (step 2) | Обрезка | Обрізання | Абрэзка | 裁剪 | Recorte | Kadrowanie |
+| Grid (step 3) | Сетка | Сітка | Сетка | 网格 | Cuadrícula | Siatka |
+| Background (step 4) | Фон | Тло | Фон | 背景 | Fondo | Tło |
+| Colors (step 5) | Цвета | Кольори | Колеры | 颜色 | Colores | Kolory |
+| Color by color (step 6) | Цвет за цветом | Колір за кольором | Колер за колерам | 逐色查看 | Color por color | Kolor po kolorze |
+| Choose, paste or take the picture to turn into beads. (step 1's line) | Выберите, вставьте или сфотографируйте изображение, которое станет бисером. | Виберіть, вставте або сфотографуйте зображення, яке стане бісером. | Абярыце, устаўце або сфатаграфуйце выяву, якая стане бісерам. | 选择、粘贴或拍摄要变成珠子的图片。 | Elige, pega o haz una foto de la imagen que se convertirá en cuentas. | Wybierz, wklej lub zrób zdjęcie obrazu, który zamieni się w koraliki. |
+| Choose the part of the picture to turn into beads. (step 2's line, the existing Crop Tooltip) | Выберите часть изображения, которая станет бисером. | Виберіть частину зображення, яка стане бісером. | Абярыце частку выявы, якая стане бісерам. | 选择图片中要变成珠子的部分。 | Elige la parte de la imagen que se convertirá en cuentas. | Wybierz część obrazu, która zamieni się w koraliki. |
+| Choose the bead, the technique and how big the grid is. (step 3's line) | Выберите бисер, технику и размер сетки. | Виберіть бісер, техніку й розмір сітки. | Абярыце бісер, тэхніку і памер сеткі. | 选择珠子、技法和网格大小。 | Elige la cuenta, la técnica y el tamaño de la cuadrícula. | Wybierz koralik, technikę i rozmiar siatki. |
+| Leave the background out, or keep it. (step 4's line) | Уберите фон или оставьте его. | Приберіть тло або залиште його. | Прыбярыце фон або пакіньце яго. | 去掉背景，或保留它。 | Quita el fondo o déjalo. | Usuń tło lub je zostaw. |
+| Choose how many colors, and from which beads. (step 5's line) | Выберите, сколько цветов и из какого бисера. | Виберіть, скільки кольорів і з якого бісеру. | Абярыце, колькі колераў і з якога бісеру. | 选择颜色数量，以及用哪些珠子。 | Elige cuántos colores y de qué cuentas. | Wybierz, ile kolorów i z jakich koralików. |
+| Check each color found; change one or leave it out. (step 6's line) | Проверьте каждый найденный цвет: замените его или уберите. | Перевірте кожен знайдений колір: замініть його або приберіть. | Праверце кожны знойдзены колер: замяніце яго або прыбярыце. | 逐一检查找到的颜色，可替换或去掉。 | Revisa cada color encontrado; cámbialo o quítalo. | Sprawdź każdy znaleziony kolor; zmień go lub usuń. |
+| Back | Назад | Назад | Назад | 上一步 | Atrás | Wstecz |
+| Next | Дальше | Далі | Далей | 下一步 | Siguiente | Dalej |
+| Convert (step 6's button) | Преобразовать | Перетворити | Пераўтварыць | 转换 | Convertir | Konwertuj |
+| new Project · {name} (destination line) | новый проект · {name} | новий проєкт · {name} | новы праект · {name} | 新建项目 · {name} | nuevo proyecto · {name} | nowy projekt · {name} |
+| adds to · {project} (destination line, from a reference image) | добавится в · {project} | додасться до · {project} | дадасца ў · {project} | 添加到 · {project} | se añade a · {project} | trafi do · {project} |
+| Add a picture first. (beside Next before a picture; the existing string) | Сначала добавьте изображение. | Спочатку додайте зображення. | Спачатку дадайце выяву. | 请先添加图片。 | Primero añade una imagen. | Najpierw dodaj obraz. |
+| Beads come in step 4. (Compare's Tooltip on steps 1 to 3) | Бисер появится на шаге 4. | Бісер з'явиться на кроці 4. | Бісер з'явіцца на кроку 4. | 珠子在第 4 步出现。 | Las cuentas aparecen en el paso 4. | Koraliki pojawią się w kroku 4. |
+| Converting the picture (Loading line on a re-convert; no full stop, like "Reading the picture") | Преобразуем изображение | Перетворюємо зображення | Пераўтвараем выяву | 正在转换图片 | Convirtiendo la imagen | Konwertowanie obrazu |
+| Nothing to set until a picture is in. (step 1's panel) | Пока нет изображения, настраивать нечего. | Поки немає зображення, налаштовувати нічого. | Пакуль няма выявы, наладжваць няма чаго. | 添加图片后才有可设置的内容。 | No hay nada que ajustar hasta que haya una imagen. | Nie ma czego ustawiać, dopóki nie ma obrazu. |
+| No picture yet (the result line before a picture) | Изображения пока нет | Зображення поки немає | Выявы пакуль няма | 还没有图片 | Aún no hay imagen | Brak obrazu |
+| {file} · {width}×{height} px (the result line, steps 1 to 3) | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px |
+| {grid} beads · {colors} (the result line, steps 4 to 6; {colors} is the plural "12 colors") | {grid} бисерин · {colors} | {grid} бісерин · {colors} | {grid} бісерын · {colors} | {grid} 颗珠子 · {colors} | {grid} cuentas · {colors} | {grid} koralików · {colors} |
+| turn and flip · picture (the Crop panel's labels; Turn 90°, Flip left to right and Replace are the existing strings) | поворот и отражение · изображение | поворот і віддзеркалення · зображення | паварот і адлюстраванне · выява | 旋转和翻转 · 图片 | girar y voltear · imagen | obrót i odbicie · obraz |

@@ -80,6 +80,7 @@
     "components/Shelf/README.md",
     "components/SignIn/README.md",
     "components/StackingOrder/README.md",
+    "components/StepFooter/README.md",
     "components/Stepper/README.md",
     "components/SwitchAndFileButton/README.md",
     "components/StarterGallery/README.md",
@@ -488,6 +489,11 @@
       "name": "StackingOrder",
       "group": "Accessibility",
       "summary": "Which layer sits above which: the twelve zIndex tokens, from the canvas overlays up to tooltips."
+    },
+    {
+      "name": "StepFooter",
+      "group": "Screens",
+      "summary": "The bar of steps under Convert image: numbered circles on a line that fills as steps are done, Back and Next, Convert on the last step with where the result goes. Approved 2026-12-10 (ticket 1350), not yet in the app."
     },
     {
       "name": "Stepper",
