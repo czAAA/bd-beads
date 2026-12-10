@@ -49,6 +49,12 @@
   --convert-step-foot-height: 56px; /* StepFooter card (ticket 1350, D1): the stepped converter's footer of steps, at least; approved 2026-12-10, not yet in the app. */
   --convert-step-link: 2px; /* StepFooter card (ticket 1350): the line joining two steps' circles, filled `accent-2` up to the current step. */
   --convert-sheet-max: 60%; /* ConvertImage card (ticket 1350, D1): the phone sheet open, at most, of the room between the strip and the step footer. */
+  --convert-loupe-size: 160px; /* ConvertImage card (ticket 1351, D2): the Grid step's loupe, at the stage's top-left in the one-bead phase. */
+  --convert-loupe-zoom: 4; /* ConvertImage card (ticket 1351, D2): the loupe shows the cell and its neighbours at 4× the stage's own scale. */
+  --convert-grid-cell-line: 2px; /* ConvertImage card (ticket 1351, D2): the one bead's `accent-2` outline on the picture. */
+  --convert-grid-gap-alpha: 90%; /* ConvertImage card (ticket 1351, D2): the tiles' 1.5px gap over the picture, `ink` at this strength. */
+  --convert-grid-edge: 1.5px; /* ConvertImage card (ticket 1351, D2): the `canvas` edge each side of a gap over the picture, so it reads on pale and dark parts. */
+  --convert-grid-edge-alpha: 70%; /* ConvertImage card (ticket 1351, D2): that edge's strength. */
   --convert-fit-top: 72px; /* ConvertImage card (ticket 0895): room above the beads when the preview is at Fit. */
   --convert-fit-side: 40px; /* ConvertImage card (ticket 0895): room at each side of the beads at Fit. */
   --convert-fit-bottom: 90px; /* ConvertImage card (ticket 0895): room under the beads at Fit, so the floating bar never covers them. */
