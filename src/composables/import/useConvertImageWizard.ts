@@ -72,10 +72,6 @@ export interface ConvertImageWizardDeps {
  * place (ticket 0898). */
 export type ConvertTool = 'make-empty' | 'background'
 
-/** Background (ConvertImage card, 2 Background; ticket 0780): off, found and hatched (1 Find), or made empty places
- * (2 Remove). */
-export type BackgroundStage = 'off' | 'find' | 'removed'
-
 /** One step of the Background tool (ticket 0787) as the wizard keeps it: in picture pixels, so a new Width, Height or
  * crop replays it on the beads that then stand there. */
 interface PixelMark {
@@ -137,23 +133,27 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   // The preview's tools (ConvertImage card, the floating bar); Compare is the preview's own (ticket 0909).
   const tool = ref<ConvertTool>()
-  // Background (ticket 0780).
-  const background = ref<BackgroundStage>('off')
-  const tolerance = ref<number>(BACKGROUND_TOLERANCE.start)
+  // Background (tickets 0780, 1355): How much to take as the person set it, none for the picture's own start, the found
+  // value for a photo and 0 (nothing) for flat art and pixel art.
+  const chosenTolerance = ref<number>()
+  const tolerance = computed(() => chosenTolerance.value ?? (kind.value === 'photo' ? BACKGROUND_TOLERANCE.found : 0))
   // The Background tool's steps (ticket 0787), oldest first.
   const marks = shallowRef<readonly PixelMark[]>([])
-  // Every background decision (the switch, Tolerance, Remove, Show what was found, a step, Start over) is one step of the
-  // history the Tool pill's Undo and Redo walk: what stood before each one, and what was undone, the last undone first.
+  // Whether step 4 has been left behind: what it found is then removed, and the colors are counted from what is left.
+  const removes = ref(false)
+  /** What was found as the slider's drag began: the beads found since are tinted while it lasts. */
+  const dragFrom = shallowRef<Uint8Array>()
+  // Every background decision (How much to take, a tool step, Start over) is one step of the history Undo and Redo
+  // walk: what stood before each one, and what was undone, the last undone first.
   interface BackgroundDecision {
-    background: BackgroundStage
-    tolerance: number
+    tolerance: number | undefined
     marks: readonly PixelMark[]
   }
   const past = shallowRef<readonly BackgroundDecision[]>([])
   const undone = shallowRef<readonly BackgroundDecision[]>([])
-  /** Whether the last step was a Tolerance change: the next one joins it, so a slider drag is one step. */
+  /** Whether the last step was a slider change: the next one joins it, so a drag is one step. */
   let lastWasTolerance = false
-  const decided = (): BackgroundDecision => ({ background: background.value, tolerance: tolerance.value, marks: marks.value })
+  const decided = (): BackgroundDecision => ({ tolerance: chosenTolerance.value, marks: marks.value })
   /** Records what stands now as the step a decision is about to change; a new decision drops what was undone. */
   function decide(isTolerance = false) {
     if (!(isTolerance && lastWasTolerance)) past.value = [...past.value, decided()]
@@ -161,8 +161,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     undone.value = []
   }
   function restore(state: BackgroundDecision) {
-    background.value = state.background
-    tolerance.value = state.tolerance
+    chosenTolerance.value = state.tolerance
     marks.value = state.marks
     stroke = undefined
     lastWasTolerance = false
@@ -328,6 +327,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
       cleanUp.reset()
       lighting.reset()
       restartPart()
+      chosenTolerance.value = undefined
       // The first step moves on by itself when a picture lands; on Crop the new picture takes the handles.
       if (steps.step.value === 'picture') steps.goTo('crop')
       else if (steps.step.value === 'crop') crop.enter()
@@ -430,24 +430,25 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     return block
   }
 
-  /** The background found in a sample's Frame (1 Find) with the Background tool's marks over it, none while Remove
-   * background is off. */
+  /** The background found in a sample's Frame, with the Background tool's marks over it. */
   function foundIn(at: Sample | undefined) {
-    if (!at || background.value === 'off') return undefined
+    if (!at) return undefined
     const colors = frameBlock(at)
     const found = findBackground({ colors, columns: at.grid.columns, rows: at.grid.rows, tolerance: tolerance.value }, marksOn(at))
     return { found, ...backgroundShare(colors, found) }
   }
 
-  /** A sample with the background's beads made empty places once it is removed (2 Remove), so the colors are counted
-   * from what is left. */
-  function removedFrom(at: Sample | undefined, found: Uint8Array | undefined) {
-    if (!at || !found || background.value !== 'removed') return at
+  /** A sample with the background's beads made empty places once step 4 is left, so the colors are counted from what is
+   * left. */
+  function removedFrom(at: Sample | undefined, background: () => NonNullable<ReturnType<typeof foundIn>>) {
+    if (!at || !removes.value) return at
+    const found = background()
+    if (found.beads === 0) return at
     const { lattice, grid: size } = at
     const sampled = at.sampled.slice()
     for (let row = 0; row < size.rows; row += 1) {
       const from = (row + lattice.frameRow) * lattice.columns + lattice.frameColumn
-      sampled.set(withoutBackground(sampled.subarray(from, from + size.columns), found.subarray(row * size.columns, (row + 1) * size.columns)), from)
+      sampled.set(withoutBackground(sampled.subarray(from, from + size.columns), found.found.subarray(row * size.columns, (row + 1) * size.columns)), from)
     }
     return { ...at, sampled }
   }
@@ -465,7 +466,14 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     return made.beads
   })
   const restBackground = computed(() => foundIn(rawRest.value))
-  const rest = computed(() => removedFrom(rawRest.value, restBackground.value?.found))
+  const rest = computed(() => removedFrom(rawRest.value, () => restBackground.value!))
+  /** While the slider is dragged, the beads its move has added to the found area (1 marks one). */
+  const freshFound = computed(() => {
+    const before = dragFrom.value
+    const now = restBackground.value?.found
+    if (!before || !now || before.length !== now.length) return undefined
+    return now.map((found, index) => (found && !before[index] ? 1 : 0))
+  })
 
   const hasCatalog = computed(() => !!catalogId.value)
   const builtIns = computed(() => defaultPalette(bead.value.id))
@@ -549,7 +557,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     if (!approximate.value) return rest.value
     const input = samplingOf(part.value)
     const moved = input && sample(input, 'centre')
-    return removedFrom(moved, foundIn(moved)?.found)
+    return removedFrom(moved, () => foundIn(moved)!)
   })
 
   const beadColors = computed(() => {
@@ -623,14 +631,9 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     if (row) toggleEmpty(row.pictureHexes)
   }
 
-  /** Pressing the tool that is on turns it off; the tools wait for a picture. Picking Background turns Remove background
-   * on, so the tool has something to mark (ticket 0787). */
+  /** Pressing the tool that is on turns it off; the tools wait for a picture. */
   function setTool(next: ConvertTool | undefined) {
     tool.value = next === tool.value || !image.value ? undefined : next
-    if (tool.value === 'background' && background.value === 'off') {
-      decide()
-      background.value = 'find'
-    }
   }
 
   // --- The Background tool's marks (ticket 0787) ----------------------------------------------------------------------
@@ -655,7 +658,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     // A place with no color is nothing to keep or remove: no step.
     if (!at || index === undefined || at.sampled[latticeIndex] === NO_COLOR) return
     decide()
-    if (background.value === 'off') background.value = 'find'
     const kind = restBackground.value?.found[index] ? 'keep' : 'remove'
     marks.value = [...marks.value, { kind, points: [pixelAtFrameBead(at, index)] }]
     stroke = { lastBead: index }
@@ -700,13 +702,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     if (!picture) tool.value = undefined
   })
 
-  /** Remove background's switch: on, the background is found (1 Find); off, everything is back (the tool's steps stay
-   * for the next time). */
-  function setRemoveBackground(on: boolean) {
-    if (on !== (background.value !== 'off')) decide()
-    background.value = on ? 'find' : 'off'
-  }
-
   // --- The steps (ticket 1353) --------------------------------------------------------------------------------------
 
   /** Clean up's controls open under their button on the Colors step; what it changed is ringed meanwhile. */
@@ -716,6 +711,8 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     steps.step,
     (now, before) => {
       tool.value = undefined
+      dragFrom.value = undefined
+      if (steps.showsBeads.value) removes.value = now !== 'background'
       if (before === 'crop') crop.done()
       if (now === 'crop') crop.enter()
     },
@@ -825,25 +822,24 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     /** @internal The sampling tests weave a part of their own while a handle would move one, to see its centre pixels. */
     setPart: (next?: PixelCrop) => (crop.cut.value = next),
     // Background
-    background,
-    setRemoveBackground,
-    removeFound: () => {
-      if (background.value === 'removed') return
-      decide()
-      background.value = 'removed'
-    },
-    showFound: () => {
-      if (background.value === 'find') return
-      decide()
-      background.value = 'find'
-    },
-    tolerance,
+    tolerance: readonly(tolerance),
     setTolerance: (next: number) => {
-      const value = clamp(Math.round(next), BACKGROUND_TOLERANCE.min, BACKGROUND_TOLERANCE.max)
-      if (value === tolerance.value) return
+      const kept = clamp(Math.round(next), BACKGROUND_TOLERANCE.min, BACKGROUND_TOLERANCE.max)
+      if (kept === tolerance.value) return
       decide(true)
-      tolerance.value = value
+      chosenTolerance.value = kept
     },
+    /** The slider is taken hold of, and let go: between the two, what it adds is `freshFound`. */
+    startToleranceDrag: () => {
+      dragFrom.value ??= restBackground.value?.found
+    },
+    endToleranceDrag: () => {
+      dragFrom.value = undefined
+      lastWasTolerance = false
+    },
+    freshFound,
+    /** Whether what was found is removed from the beads: step 4 has been left behind. */
+    backgroundRemoved: readonly(removes),
     /** The background found in the Frame at rest, row by row (1 marks a bead), and how much of the picture it takes. */
     backgroundFound: restBackground,
     /** The Background tool's steps (ticket 0787): a press on a lattice bead begins one, the drag extends it, letting go
@@ -853,7 +849,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     endMark,
     resetMarks,
     hasMarks: computed(() => marks.value.length > 0),
-    /** Undo and Redo walk the background decisions (the switch, Tolerance, Remove, Show what was found, the tool's steps),
+    /** Undo and Redo walk the background decisions (How much to take, the tool's steps, Start over),
      * with whether each has anything to do; the Tool pill under the picture holds them. */
     undo,
     redo,

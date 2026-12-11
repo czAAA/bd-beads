@@ -1,10 +1,10 @@
 import { colorDistance, toOklab, type Oklab } from './color'
 import { NO_COLOR } from './imageConversion'
 
-/** Tolerance's range (ConvertImage card, 2 Background; ticket 0787): how far, in hundredths of an OKLab distance, a bead's
- * color may be from a background family and still be background. 10 takes a photo's noise and soft shading round a
- * plain field; 40 reaches well into colors that only look alike. */
-export const BACKGROUND_TOLERANCE = { min: 2, max: 40, start: 10 } as const
+/** How much to take's range (ConvertImage card, step 4; tickets 0787, 1355): how far, in hundredths of an OKLab distance,
+ * a bead's color may be from a background family and still be background. 0 takes nothing; `found`, where a photo opens,
+ * takes its noise and soft shading round a plain field; 40 reaches well into colors that only look alike. */
+export const BACKGROUND_TOLERANCE = { min: 0, max: 40, found: 10 } as const
 
 /** What the background is found in: a block of bead colors, row by row, packed (imageConversion's pixelPackedAt), with
  * NO_COLOR where the picture has none. */
@@ -147,15 +147,15 @@ function* border(columns: number, rows: number) {
   }
 }
 
-/** The background, found from the edges inward (ConvertImage card, 2 Background; tickets 0780, 0787): the beads within
- * Tolerance of one of the border's background families, as far as they join up with the edge, through places with no
- * color (gone through but not counted); then each mark keeps or removes the patch under it. 1 marks a bead found. */
+/** The background, found from the edges inward (tickets 0780, 0787): the beads within Tolerance (at 0, none) of a border
+ * family, as far as they join up with the edge through places with no color; then each mark keeps or removes the patch
+ * under it. 1 marks a bead found. */
 export function findBackground(input: BackgroundInput, marks: readonly BackgroundMark[] = []): Uint8Array {
   const { colors, columns, rows, tolerance } = input
   const found = new Uint8Array(columns * rows)
   if (columns === 0 || rows === 0) return found
   const lab = oklabLookup()
-  const families = backgroundFamilies(input, lab)
+  const families = tolerance > 0 ? backgroundFamilies(input, lab) : []
   const reach = reachOf(tolerance)
   const judged = new Map<number, boolean>()
   const isBackground = (packed: number) => {
@@ -167,7 +167,7 @@ export function findBackground(input: BackgroundInput, marks: readonly Backgroun
     }
     return known
   }
-  flood(
+  if (families.length > 0) flood(
     columns,
     rows,
     border(columns, rows),
@@ -185,7 +185,8 @@ export function findBackground(input: BackgroundInput, marks: readonly Backgroun
 function applyMark(found: Uint8Array, { colors, columns, rows, tolerance }: BackgroundInput, mark: BackgroundMark, lab: Lab) {
   const from = mark.kind === 'keep' ? 1 : 0
   const to = mark.kind === 'keep' ? 0 : 1
-  const reach = reachOf(tolerance) * MARK_REACH
+  // With nothing taken by the slider the tool still takes a patch, as wide as at the found value.
+  const reach = reachOf(tolerance || BACKGROUND_TOLERANCE.found) * MARK_REACH
   for (const at of mark.beads) {
     const packed = colors[at]
     if (packed === undefined || packed === NO_COLOR || found[at] !== from) continue
@@ -202,28 +203,31 @@ function applyMark(found: Uint8Array, { colors, columns, rows, tolerance }: Back
   }
 }
 
-/** A row's neighbouring found beads, as one piece: where it starts and how many beads it covers. */
+/** A line's neighbouring marked beads, as one piece: where it starts and how many rows and columns it covers. */
 export interface FoundRun {
   row: number
   column: number
+  rows: number
   columns: number
 }
 
-/** The found beads as runs, row by row (ticket 0785): what the preview hatches in one fill. A fill per bead is tens of
- * thousands on a large picture, which Safari rasterizes so slowly the page stalls for seconds. */
-export function foundRuns({ found, columns, rows }: { found: Uint8Array; columns: number; rows: number }): FoundRun[] {
+/** The marked beads as runs (ticket 0785): what the preview fills in one path. A fill per bead is tens of thousands on a
+ * large picture, which Safari rasterizes so slowly the page stalls for seconds. `down` runs them down the columns, for a
+ * weave whose columns are staggered: only a run along an unshifted line is a plain rectangle (ticket 1355). */
+export function foundRuns({ found, columns, rows, down = false }: { found: Uint8Array; columns: number; rows: number; down?: boolean }): FoundRun[] {
   const runs: FoundRun[] = []
-  for (let row = 0; row < rows; row += 1) {
-    const from = row * columns
-    for (let column = 0; column < columns; ) {
-      if (!found[from + column]) {
-        column += 1
+  const [lines, length, step, next] = down ? [columns, rows, columns, 1] : [rows, columns, 1, columns]
+  for (let line = 0; line < lines; line += 1) {
+    const from = line * next
+    for (let at = 0; at < length; ) {
+      if (!found[from + at * step]) {
+        at += 1
         continue
       }
       let run = 1
-      while (column + run < columns && found[from + column + run]) run += 1
-      runs.push({ row, column, columns: run })
-      column += run
+      while (at + run < length && found[from + (at + run) * step]) run += 1
+      runs.push(down ? { row: at, column: line, rows: run, columns: 1 } : { row: line, column: at, rows: 1, columns: run })
+      at += run
     }
   }
   return runs

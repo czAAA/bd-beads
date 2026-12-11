@@ -112,20 +112,28 @@ describe('backgroundShare and withoutBackground', () => {
 })
 
 describe('foundRuns', () => {
+  it('runs down the columns where asked, for a weave whose columns are staggered (ticket 1355)', () => {
+    expect(foundRuns({ ...mask('xx', 'x-', 'xx'), down: true })).toEqual([
+      { row: 0, column: 0, rows: 3, columns: 1 },
+      { row: 0, column: 1, rows: 1, columns: 1 },
+      { row: 2, column: 1, rows: 1, columns: 1 },
+    ])
+  })
+
   const mask = (...rows: string[]) => ({ found: Uint8Array.from(rows.join('').split('').map((on) => (on === 'x' ? 1 : 0))), columns: rows[0]!.length, rows: rows.length })
 
   it('joins a row’s neighbouring found beads into one run, row by row', () => {
     expect(foundRuns(mask('xxxxx', 'x---x', 'xx-xx', '-----'))).toEqual([
-      { row: 0, column: 0, columns: 5 },
-      { row: 1, column: 0, columns: 1 },
-      { row: 1, column: 4, columns: 1 },
-      { row: 2, column: 0, columns: 2 },
-      { row: 2, column: 3, columns: 2 },
+      { row: 0, column: 0, rows: 1, columns: 5 },
+      { row: 1, column: 0, rows: 1, columns: 1 },
+      { row: 1, column: 4, rows: 1, columns: 1 },
+      { row: 2, column: 0, rows: 1, columns: 2 },
+      { row: 2, column: 3, rows: 1, columns: 2 },
     ])
   })
 
   it('gives one run for one stretch of found beads inside a row', () => {
-    expect(foundRuns(mask('-xxx-'))).toEqual([{ row: 0, column: 1, columns: 3 }])
+    expect(foundRuns(mask('-xxx-'))).toEqual([{ row: 0, column: 1, rows: 1, columns: 3 }])
   })
 
   it('gives no run where nothing is found', () => {

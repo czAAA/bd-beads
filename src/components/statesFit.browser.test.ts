@@ -29,7 +29,7 @@ import { frameIdIn } from '../testUtils/frameId'
 import { armSelectionBar } from '../testUtils/pill'
 import ConvertPageHost from '../testUtils/ConvertPageHost.vue'
 import ConvertSectionHost from '../testUtils/ConvertSectionHost.vue'
-import ConvertBackgroundSection from './import/ConvertBackgroundSection.vue'
+import ConvertBackgroundStep from './import/ConvertBackgroundStep.vue'
 import ConvertColorByColorStep from './import/ConvertColorByColorStep.vue'
 import ConvertColorsSection from './import/ConvertColorsSection.vue'
 import ConvertFinishFilter from './import/ConvertFinishFilter.vue'
@@ -372,17 +372,7 @@ const CASES: FitCase[] = [
       await new Promise((done) => setTimeout(done, 20))
     },
   ],
-  ['Convert image Background step (found)', ConvertSectionHost, popoverBody(ConvertBackgroundSection, true), bodyShown],
-  [
-    'Convert image Background step (removed)',
-    ConvertSectionHost,
-    popoverBody(ConvertBackgroundSection, true),
-    async (root) => {
-      await bodyShown(root)
-      await new Promise((done) => setTimeout(done, 20))
-      press(root, 'convert-remove-found')
-    },
-  ],
+  ['Convert image Background step', ConvertSectionHost, popoverBody(ConvertBackgroundStep, true), bodyShown],
   // A Finish on (ticket 0901): the head with the Finish badge and the too-few line, the list closed again so the head's
   // Tooltips are tried; then the Finish list open on its own, its Clear filters and count line.
   [

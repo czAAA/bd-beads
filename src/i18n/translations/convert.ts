@@ -95,12 +95,9 @@ export interface ConvertTranslations {
       /** The preview's floating bar (ticket 0780; Select is the editor's tool name): its tools. */
       makeEmpty: string
       compare: string
-      /** The Background step (ticket 0780): the switch and its Info (ticket 0894), the stage in hand as a numbered line
-       * (ticket 0863), what was found, Tolerance and its ends, and what was removed (`{count}` beads). */
-      removeBackground: string
-      removeBackgroundOff: string
-      stageFind: string
-      stageRemove: string
+      /** Step 4's two section labels (ticket 1355). */
+      background: string
+      backgroundToolSection: string
       foundLine: string
       tolerance: string
       toleranceMin: string
@@ -108,10 +105,6 @@ export interface ConvertTranslations {
       /** Tolerance's info button (ticket 0817): its accessible name and the Tooltip saying what it changes. */
       toleranceInfoLabel: string
       toleranceInfo: string
-      removeFound: string
-      removed: string
-      removedLine: PluralForms
-      showFound: string
       /** The Background tool (ticket 0787): its name on the floating bar, and Start over for its steps. */
       backgroundTool: string
       startOver: string
@@ -286,10 +279,6 @@ export interface ConvertTranslations {
         short: string
         allGiven: string
       }
-      /** The chip over the beads while the background is found and the Background popover is closed (ticket 0930): what
-       * was found, then Remove what was found and Turn off. */
-      backgroundChip: string
-      backgroundTurnOff: string
       /** `exact`'s short name, where a segmented control has no room for it: Convert to beads on the Canvas (ticket 0966). */
       exactShort: string
       /** The foot's name as a screen reader lists the converter's regions (ticket 0995): what the picture makes. */

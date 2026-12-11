@@ -97,22 +97,36 @@ describe('the preview’s overlays on the canvas', () => {
     return Array.from(canvas.getContext('2d')!.getImageData(canvas.width - 4, 4, 1, 1).data)
   }
 
-  it('fades and hatches the found beads where they are, to the picture’s far corner', async () => {
+  /** The slider moved to a value, as a drag moves it; `held` leaves it in hand. */
+  const take = async (root: HTMLElement, value: number, held = false) => {
+    const slider = root.querySelector<HTMLInputElement>('[data-testid="convert-tolerance"] input')!
+    slider.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    slider.value = String(value)
+    slider.dispatchEvent(new Event('input', { bubbles: true }))
+    if (!held) window.dispatchEvent(new PointerEvent('pointerup'))
+    await settleForMeasuring()
+  }
+
+  it('draws the found beads as the bare board, to the picture’s far corner, tinted while the slider is held', async () => {
     const mounted = await mountAt(ConvertPageHost, { ...props, decodeImage: cornered }, { locale: 'en', width: 1366 })
     await atEveryPixel(mounted.root)
-    // Background on the bar turns Remove background on with its tool (ticket 0896).
-    mounted.root.querySelector<HTMLElement>('[data-testid="convert-tool-background"]')!.click()
-    await settleForMeasuring()
+    // Flat art opens at 0: the bead is drawn.
+    expect(topRightPixel(mounted.root)[1]).toBeGreaterThan(200)
+    await take(mounted.root, 10, true)
     const [r, g, b] = topRightPixel(mounted.root)
-    // Pure green is the bead as drawn; faded, or under a hatch line, it is not.
-    expect(g).toBeGreaterThan(100)
-    expect(r! + b!).toBeGreaterThan(80)
+    // `accent-2` is a teal: its green over its red.
+    expect(g! - r!).toBeGreaterThan(60)
+    expect(b! - r!).toBeGreaterThan(60)
+    window.dispatchEvent(new PointerEvent('pointerup'))
+    await settleForMeasuring()
+    expect(topRightPixel(mounted.root).slice(0, 3)).toEqual([232, 227, 223])
   })
 
   it('keeps the patch under a tap of the Background tool, through the pointer, with Undo then on show', async () => {
     const mounted = await mountAt(ConvertPageHost, { ...props, decodeImage: cornered }, { locale: 'en', width: 1366 })
     await atEveryPixel(mounted.root)
     const find = (testid: string) => mounted.root.querySelector<HTMLElement>(`[data-testid="${testid}"]`)
+    await take(mounted.root, 10)
     find('convert-tool-background')!.click()
     await settleForMeasuring()
     expect(find('convert-reset-marks')).toBeNull()
@@ -149,9 +163,8 @@ describe('the preview’s overlays on the canvas', () => {
     const mounted = await mountAt(ConvertPageHost, { ...props, decodeImage: cornered }, { locale: 'en', width: 1366 })
     await atEveryPixel(mounted.root)
     const find = (testid: string) => mounted.root.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!
-    find('convert-tool-background').click()
-    await settleForMeasuring()
-    find('convert-remove-found').click()
+    await take(mounted.root, 10)
+    await goToStep(mounted.root, 'colors')
     find('convert-compare').click()
     await settleForMeasuring()
     const canvas = mounted.root.querySelector<HTMLCanvasElement>('[data-testid="convert-picture-canvas"]')!
@@ -370,35 +383,4 @@ describe('the Convert image Crop step', () => {
 
     expect(lineWidth()).toBeCloseTo(395, 0)
   })
-})
-
-// The background still found after its step (ticket 0930): the chip stands whole over the beads, inside their half, in
-// the longest wording and on a phone.
-describe('the Convert image background chip', () => {
-  for (const [width, height] of [
-    [1366, 1024],
-    [390, 844],
-  ] as const) {
-    for (const locale of ['en', 'longest'] as const) {
-      it(`stands whole over the beads on the next step at ${width} × ${height} in ${locale}`, async () => {
-        const mounted = await mountAt(ConvertPageHost, props, { locale, width })
-        await page.viewport(width, height)
-        await goToStep(mounted.root, 'background')
-        const find = (testid: string) => mounted.root.querySelector<HTMLElement>(`[data-testid="${testid}"]`)
-        find('convert-tool-background')!.click()
-        await settleForMeasuring()
-        expect(find('convert-background-chip')).toBeNull()
-        await goToStep(mounted.root, 'colors')
-        await settleForMeasuring()
-
-        const chip = find('convert-background-chip')!.getBoundingClientRect()
-        const half = find('convert-half-beads')!.getBoundingClientRect()
-        expect(chip.left).toBeGreaterThanOrEqual(half.left)
-        expect(chip.right).toBeLessThanOrEqual(half.right)
-        expect(chip.top).toBeGreaterThanOrEqual(half.top)
-        expect(chip.left + chip.width / 2).toBeCloseTo(half.left + half.width / 2, 0)
-        expect(await fitProblems('Convert image page, background chip', locale, width)).toEqual([])
-      })
-    }
-  }
 })

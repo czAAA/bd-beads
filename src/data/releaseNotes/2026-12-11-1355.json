@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-11",
+  "kind": "changed",
+  "line": {
+    "en": "Convert image's Background step: one slider, and the background it finds simply disappears from the beads",
+    "ru": "Шаг «Фон» в преобразовании изображения: один ползунок, а найденный фон просто исчезает из бисера",
+    "uk": "Крок «Тло» в перетворенні зображення: один повзунок, а знайдене тло просто зникає з бісеру",
+    "be": "Крок «Фон» у пераўтварэнні выявы: адзін паўзунок, а знойдзены фон проста знікае з бісеру",
+    "zh": "图片转换的“背景”步骤：只需一个滑块，找到的背景会直接从珠子中消失",
+    "es": "El paso Fondo al convertir una imagen: un solo deslizador, y el fondo encontrado desaparece de las cuentas",
+    "pl": "Krok Tło w konwertowaniu obrazu: jeden suwak, a znalezione tło po prostu znika z koralików"
+  }
+}

@@ -73,7 +73,7 @@ Signed off on 2026-12-10 in the local design canvas "Convert image, step 3: Grid
 
 **Retired with this step, drawn nowhere:** Height, Keep the picture's shape, the beads | mm units, the marks, the Size popover, the doubling Width slider; the One bead | Whole grid switch the ticket proposed; the faint grid round the one bead.
 
-## Steps 4 to 6, Background, Colors, Color by color (D3, ticket 1352), approved 2026-12-11, not yet in the app
+## Steps 4 to 6, Background, Colors, Color by color (D3, ticket 1352), approved 2026-12-11; step 4 built by ticket 1355, steps 5 and 6 not yet in the app
 
 Signed off on 2026-12-11 in the local design canvas "Convert image, steps 4–6" (`../bd-beads-ux/converter-colors-background/`; round 1 in `canvas-round1.html`, the last round in `canvas-options.html`): **1E · Board only** for the found background, **2B · One label column, Finish always on** for step 5, **3H · Outer rim** for Color by color's hover, with the hovered beads drawn as no color. Drawn on an iPad in landscape (1366×1024), dark, English. It fills in steps 4 to 6 of the stepped converter above and wins over DS-1 to DS-4 and the sections below (the Background popover and its two stages, the Colors popover, the neighbours card, Clean up, Lighting) wherever they differ. From step 4 on, the stage shows the **beads**, drawn as the editor's tiles (the Grid step's look, filled).
 
@@ -548,3 +548,14 @@ Step 3 is in the app as D2 draws it: `convertGrid` (domain) lays the grid, `Conv
 - **Width's reasons** name "beads across" only where 8 or 1280 across is the limit; where the other side sets it they say the Grid size's reason.
 - **Turn the grid 90°** makes a Frame turned a quarter on the Canvas, its own rows down the picture.
 - **From a reference image** the picture's kept part is the crop, and at another Width Add to Canvas resizes the picture on the Canvas about its top-left corner (a view, so Undo of the beads leaves it resized). A picture turned on the Canvas still lays by its box.
+
+## As built (ticket 1355)
+
+Step 4 is in the app as D3 draws it: `ConvertBackgroundStep` is the panel, `rendering/convertFound` draws the found beads as the bare board and the drag's tint, in both of the preview's looks. The Background switch, its two stages, the chip over the beads, the hatch and Show what was found are gone. What the build settled:
+
+- **The found value is 10**, where How much to take opened as Tolerance before; its range is 0 to 40. A new picture starts again; a turn or a flip keeps what was set.
+- **Undo and Redo** walk the slider's changes (one drag, one step) as well as the tool's steps; Start over takes back the tool's steps only.
+- **The tool at 0** takes patches as wide as at the found value.
+- **Removed on leaving the step:** while step 4 stands, the colors are counted from the whole picture, the found beads only left undrawn, so the slider converts nothing; leaving it removes them and counts the colors again. From then on their positions stay bare on the beads, apart from a left-out color's empty tiles.
+- **Timed at 1280 × 720** in WebKit on an Apple silicon Mac at 2×: entering the step about 0.45 s, a move of the slider 33 to 48 ms (found, tinted and drawn), leaving the step about 0.3 s.
+
