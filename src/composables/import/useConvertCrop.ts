@@ -1,20 +1,17 @@
-import { computed, ref, shallowRef, type Ref, type ShallowRef } from 'vue'
-import { cropPulled, fullCrop, partFlipped, partTurned, type CropHandle, type PixelCrop, type SizeSide } from '../../domain/convertSize'
+import { computed, ref, shallowRef, type ShallowRef } from 'vue'
+import { cropPulled, fullCrop, partFlipped, partTurned, type CropHandle, type PixelCrop } from '../../domain/convertSize'
 import type { PixelData } from '../../domain/imageConversion'
 
 /** The fewest picture pixels the crop has on a side (ConvertImage card, ticket 1341). */
 const LEAST_CROP_PX = 8
 
-/** What the crop needs of its page: the picture, the bead size on show, the sizes a part opens at, and the sizes it sets. */
+/** What the crop needs of its page: the picture, the bead size on show, and what a new crop starts over. */
 export interface ConvertCropDeps {
   image: ShallowRef<PixelData | undefined>
   /** The picture pixels one bead covers now: what an arrow key moves a handle by. */
   pixelsPerBead: () => { x: number; y: number }
-  /** The Width and Height a part of the picture opens at, as a new picture would. */
-  defaults: (part: PixelCrop) => { width: number; height: number }
-  width: Ref<number>
-  height: Ref<number>
-  lead: Ref<SizeSide>
+  /** The part changed on leaving the step: the grid's offset starts again (ticket 1354); its Grid size stays. */
+  onCrop: () => void
 }
 
 const same = (a: PixelCrop, b: PixelCrop) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
@@ -22,7 +19,7 @@ const same = (a: PixelCrop, b: PixelCrop) => a.x === b.x && a.y === b.y && a.wid
 /** The crop on the picture (ConvertImage card, tickets 1340, 1341): always a part of the picture in its pixels, set by
  * free handles on the Crop step and converted only when the step is left, as if the picture had been opened cropped. Never
  * remembered (ADR 0010): a new picture opens on the whole. */
-export function useConvertCrop({ image, pixelsPerBead, defaults, width, height, lead }: ConvertCropDeps) {
+export function useConvertCrop({ image, pixelsPerBead, onCrop }: ConvertCropDeps) {
   /** The part of the picture converted: none while the whole is. */
   const cut = shallowRef<PixelCrop>()
   /** Whether crop mode is on, and the part its handles hold meanwhile. */
@@ -30,13 +27,6 @@ export function useConvertCrop({ image, pixelsPerBead, defaults, width, height, 
   const draft = shallowRef<PixelCrop>()
   /** The part a drag or a key began on. */
   let start: PixelCrop | undefined
-
-  function opensAt(part: PixelCrop) {
-    const sizes = defaults(part)
-    width.value = sizes.width
-    height.value = sizes.height
-    lead.value = 'width'
-  }
 
   function enter() {
     const picture = image.value
@@ -54,7 +44,13 @@ export function useConvertCrop({ image, pixelsPerBead, defaults, width, height, 
     start = undefined
     if (!picture || !next || same(next, cut.value ?? fullCrop(picture))) return
     cut.value = same(next, fullCrop(picture)) ? undefined : next
-    opensAt(next)
+    onCrop()
+  }
+
+  /** A part set from outside (the reference image's own crop, ticket 1354), crop mode following it. */
+  function preset(part: PixelCrop) {
+    cut.value = part
+    if (draft.value) draft.value = part
   }
 
   function beginCrop() {
@@ -98,6 +94,7 @@ export function useConvertCrop({ image, pixelsPerBead, defaults, width, height, 
     shown: draft,
     enter,
     done,
+    preset,
     /** Whether the handles hold less than the whole picture, so Keep all has something to put back. */
     trimmed: computed(() => !!draft.value && !!image.value && !same(draft.value, fullCrop(image.value))),
     beginCrop,

@@ -18,16 +18,8 @@ import {
   type ColorSource,
   type FoundColorChoice,
 } from '../../domain/convertColors'
-import {
-  flipPicture,
-  fullCrop,
-  isLargeSchema,
-  sizingFor,
-  startingSize,
-  turnPicture,
-  type PixelCrop,
-  type SizeSide,
-} from '../../domain/convertSize'
+import { anchorOnPart, anchorWrapped, gridSizeAsked, gridSizeRange, layGrid, onCanvas, turnedBackPoint, turnedBackRect, turnedForthPoint, seenBeadMm, type CanvasLie } from '../../domain/convertGrid'
+import { flipPicture, fullCrop, partFlipped, partTurned, startingWidth, turnPicture, turnPictureBack, type PixelCrop } from '../../domain/convertSize'
 import { createProjectFromImage, type CreateProjectInput } from '../../domain/createProject'
 import { approximatePreviewColors, exactPreviewColors, heldColorLookup, nearestColorLookup } from '../../domain/framingPreview'
 import {
@@ -51,7 +43,7 @@ import { framedGrid } from '../../domain/layerBeads'
 import { brandColors, createPalette, defaultPalette } from '../../domain/palette'
 import { pictureKind } from '../../domain/pictureKind'
 import type { Grid } from '../../domain/project'
-import { estimatedSizeMm } from '../../domain/projectSize'
+import type { ReferenceCrop } from '../../domain/referenceImage'
 import { weaveSettings, type Technique, type TechniqueSettings } from '../../domain/weave'
 import { createColorReductionQueue } from '../../services/colorReducer'
 import { useColorReduction } from './useColorReduction'
@@ -91,10 +83,6 @@ interface PixelMark {
   points: readonly { x: number; y: number }[]
 }
 
-/** The unit the Width slider reads in (ConvertImage card, slide in): it moves in whole beads either way. Not the
- * device's Size unit: the wizard remembers nothing (spec 0645). */
-export type ConvertSizeUnit = 'beads' | 'mm'
-
 /** How long a moved handle has to stay still before the colors are worked out exactly (ticket 122). */
 const PAUSE_MS = 150
 
@@ -125,14 +113,14 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   /** Photo or flat art (ticket 0889), told again for each new picture: it sets defaults only (Width, Clean up's in 0906). */
   const kind = computed(() => (image.value ? pictureKind(image.value) : undefined))
 
-  // How big (ConvertImage card): the Width in beads, and the unit it reads in; the part is the crop's (ticket 0898).
-  const widthBeads = ref(0)
-  const heightBeads = ref(0)
-  // Keep the picture's shape (ticket 0780, was the chain of 0757): on, the side moved last leads and the other follows the
-  // picture's shape; off, each is its own.
-  const linked = ref(true)
-  const lead = ref<SizeSide>('width')
-  const sizeUnit = ref<ConvertSizeUnit>('beads')
+  // The Grid step (ConvertImage card D2, ticket 1354): the Grid size, none for the part's own start; the bead the person
+  // placed, none for the grid on the part's corner; whether the grid is turned, and whether the whole of it shows.
+  const chosenGridSize = ref<number>()
+  const anchor = shallowRef<{ x: number; y: number }>()
+  const turned = ref(false)
+  const wholeGrid = ref(false)
+  /** Where a reference image's kept part lies on the Canvas grid, whose offset the grid then follows (ticket 1354). */
+  const lie = shallowRef<CanvasLie & { kept: PixelCrop }>()
 
   // Colors.
   /** The Bead's own Color catalog, if it has one: the first choice of where the colors come from (ticket 1339). */
@@ -183,11 +171,8 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   // The crop on the picture (ticket 1341): a part of the picture in its pixels, converted as if the picture had opened cropped.
   const crop = useConvertCrop({
     image,
-    pixelsPerBead: () => woven.value.pixelsPerBead,
-    defaults: (at) => startingSize(at, kind.value),
-    width: widthBeads,
-    height: heightBeads,
-    lead,
+    pixelsPerBead: () => ({ x: laid.value.cell.width, y: laid.value.cell.height }),
+    onCrop: () => (anchor.value = undefined),
   })
 
   /** The part of the picture to weave: the whole picture, or the part the crop holds. */
@@ -218,50 +203,86 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   )
   onScopeDispose(() => clearTimeout(pauseTimer))
 
-  // --- Size ---------------------------------------------------------------------------------------------------------
+  // --- The grid -----------------------------------------------------------------------------------------------------
 
-  /** The one sizing rule over a part (convertSize's sizingFor), with the Width and Height asked for. The part only
-   * chooses what is woven: both stay as they were, held to the part's pixels. */
-  const sizingInputOf = (at: PixelCrop) => ({
-    part: at,
-    width: widthBeads.value,
-    height: heightBeads.value,
-    linked: linked.value,
-    lead: lead.value,
-    bead: bead.value,
-    technique: technique.value,
-    techniqueSettings: techniqueSettings.value,
-  })
-  const sizingOf = (at: PixelCrop) => sizingFor(sizingInputOf(at))
-  const woven = computed(() => sizingOf(part.value))
-  const dimensions = computed(() => woven.value.grid)
-  /** A Width in beads as the piece's width in mm through the Bead, for the slider's labels. */
-  function widthMmOf(beads: number): number {
-    return Math.round(estimatedSizeMm({ columns: beads, rows: 1 }, bead.value, technique.value).widthMm)
+  const gridBase = (at: PixelCrop) => ({ part: at, bead: bead.value, ...weave.value, turned: turned.value })
+  /** The Grid size over a part: the one chosen, else the part's own start, held to its ends. */
+  function gridOf(at: PixelCrop) {
+    const base = gridBase(at)
+    const range = gridSizeRange(base)
+    const opening = lie.value ? lie.value.kept.width / lie.value.across : at.width / startingWidth(at, kind.value)
+    const gridSize = clamp(chosenGridSize.value ?? opening, range.min, range.max)
+    return { base, range, gridSize }
+  }
+  /** Where a part of a reference image's picture lies on the Canvas at a Grid size. */
+  function canvasPlace(at: PixelCrop, gridSize: number) {
+    const from = lie.value
+    if (!from) return undefined
+    const mm = seenBeadMm({ bead: bead.value, ...weave.value })
+    return onCanvas(from, { x: (at.x - from.kept.x) / gridSize, y: (at.y - from.kept.y) / ((gridSize * mm.height) / mm.width) })
+  }
+  function layOver(at: PixelCrop) {
+    const { base, gridSize } = gridOf(at)
+    const place = canvasPlace(at, gridSize)
+    return layGrid({ ...base, gridSize, ...(place ? { shift: place.shift } : { anchor: anchor.value }) })
+  }
+  const laid = computed(() => layOver(part.value))
+  const gridNow = computed(() => gridOf(part.value))
+  const dimensions = computed(() => ({ columns: laid.value.columns, rows: laid.value.rows }))
+
+  function setGridSize(size: number) {
+    chosenGridSize.value = gridSizeAsked(size, gridNow.value.range)
   }
 
-  /** A Height in beads as the piece's height in mm through the Bead, for the slider's labels. */
-  function heightMmOf(beads: number): number {
-    return Math.round(estimatedSizeMm({ columns: 1, rows: beads }, bead.value, technique.value).heightMm)
-  }
-
+  /** Width in beads sets the Grid size: the part's width over it. */
   function setWidth(beads: number) {
-    widthBeads.value = beads
-    lead.value = 'width'
+    chosenGridSize.value = clamp(part.value.width / beads, gridNow.value.range.min, gridNow.value.range.max)
   }
 
-  function setHeight(beads: number) {
-    heightBeads.value = beads
-    lead.value = 'height'
+  /** The one bead dragged or sized: its centre, kept on the part. */
+  function placeBead(centre: { x: number; y: number }) {
+    anchor.value = anchorOnPart(centre, part.value)
   }
 
-  /** Keep the picture's shape: turning it off keeps the sizes on show, and linking again takes the shape back from the side moved last. */
-  function setLinked(next: boolean) {
-    if (!next && linked.value) {
-      widthBeads.value = woven.value.width
-      heightBeads.value = woven.value.height
-    }
-    linked.value = next
+  /** The whole grid dragged or nudged by picture pixels. */
+  function moveGrid(dx: number, dy: number) {
+    if (lie.value) return
+    const { oneBead, period } = laid.value
+    anchor.value = anchorWrapped({ x: oneBead.x + oneBead.width / 2 + dx, y: oneBead.y + oneBead.height / 2 + dy }, part.value, period)
+  }
+
+  /** A new picture opens on one bead at the grid's start: nothing of the last picture's grid is kept. From a reference
+   * image it lies where the first did, as many beads wide, on the Canvas's grid still. */
+  function restartGrid() {
+    chosenGridSize.value = undefined
+    anchor.value = undefined
+    const picture = image.value
+    if (lie.value && picture) lie.value = { ...lie.value, kept: fullCrop(picture) }
+    wholeGrid.value = !!lie.value
+  }
+
+  /** A turn or a flip moves the picture under the grid: the placed bead is let go, and a reference image's kept part
+   * moves with the pixels, its beads the size they were. */
+  function moveGridWith(picture: PixelData, move: typeof partTurned) {
+    anchor.value = undefined
+    const from = lie.value
+    if (!from) return
+    const kept = move(from.kept, picture)
+    lie.value = { ...from, kept, across: (from.across * kept.width) / from.kept.width }
+  }
+
+  /** From a reference image (ticket 1354): the picture's kept part as the crop, the grid on the Canvas's own where the
+   * picture lies, the whole of it showing. */
+  function setLie(at: CanvasLie, kept?: ReferenceCrop) {
+    const picture = image.value
+    if (!picture) return
+    const rect = kept
+      ? { x: Math.round(kept.left * picture.width), y: Math.round(kept.top * picture.height), width: Math.round(kept.width * picture.width), height: Math.round(kept.height * picture.height) }
+      : fullCrop(picture)
+    if (kept) crop.preset(rect)
+    lie.value = { ...at, kept: rect }
+    chosenGridSize.value = undefined
+    wholeGrid.value = true
   }
 
   // --- Picture ------------------------------------------------------------------------------------------------------
@@ -300,15 +321,10 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     readingFile.value = { name: file.name, bytes: file.size }
     try {
       const decoded = await decodeImage(file)
-      const first = !image.value
       image.value = decoded
       pictureSize.value = decoded.ownSize ?? { width: decoded.width, height: decoded.height }
       fileName.value = file.name
-      if (first || crop.cut.value) {
-        const opening = startingSize(decoded, kind.value)
-        widthBeads.value = opening.width
-        heightBeads.value = opening.height
-      }
+      restartGrid()
       cleanUp.reset()
       lighting.reset()
       restartPart()
@@ -328,6 +344,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     const picture = image.value
     if (!picture) return
     crop.moveWith(picture, 'turn')
+    moveGridWith(picture, partTurned)
     image.value = turnPicture(picture)
     if (pictureSize.value) pictureSize.value = { width: pictureSize.value.height, height: pictureSize.value.width }
     moveMarks(({ x, y }) => ({ x: picture.height - y, y: x }))
@@ -338,34 +355,60 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     const picture = image.value
     if (!picture) return
     crop.moveWith(picture, 'flip')
+    moveGridWith(picture, partFlipped)
     image.value = flipPicture(picture)
     moveMarks(({ x, y }) => ({ x: picture.width - x, y }))
   }
 
   // --- The preview's beads ------------------------------------------------------------------------------------------
 
+  /** The picture the beads are read from: turned back a quarter where the grid is turned, so rows stay the Frame's. */
+  const sampledPicture = computed(() => {
+    const picture = lighting.picture.value
+    return picture && turned.value ? turnPictureBack(picture) : picture
+  })
+
+  /** What a part's beads are read by: the Frame's own rows and columns on the picture as sampled. */
+  function samplingOf(at: PixelCrop) {
+    const picture = image.value
+    if (!picture) return undefined
+    const { own } = layOver(at)
+    const from = turned.value ? turnedBackRect(at, picture.width) : at
+    const area = { x: from.x + own.offset.x, y: from.y + own.offset.y, width: own.columns * own.cell.width, height: own.rows * own.cell.height }
+    return {
+      area,
+      pixelsPerBead: { x: own.cell.width, y: own.cell.height },
+      grid: { columns: own.columns, rows: own.rows },
+      pictureWidth: picture.width,
+      turned: turned.value,
+      ...weave.value,
+    }
+  }
+
   /** The beads over a part: each the color most of its area has at rest, its centre pixel while a handle moves, as the
    * full rule is too slow for every move (ticket 0888). */
-  function sample(at: PixelCrop, rule: SamplingRule = 'area') {
-    const picture = lighting.picture.value
-    if (!picture) return undefined
-    const { grid, pixelsPerBead } = sizingOf(at)
-    const lattice = partLattice({ image: picture, part: at, pixelsPerBead, dimensions: grid, ...weave.value })
-    return { grid, lattice, part: at, pixelsPerBead, sampled: sampleLatticePacked({ image: picture, ...weave.value, part: at, pixelsPerBead, lattice, rule }) }
+  function sample(input: NonNullable<ReturnType<typeof samplingOf>>, rule: SamplingRule = 'area') {
+    const picture = sampledPicture.value!
+    const { area: part, pixelsPerBead, grid, technique, techniqueSettings } = input
+    const lattice = partLattice({ image: picture, part, pixelsPerBead, dimensions: grid, technique, techniqueSettings })
+    const sampled = sampleLatticePacked({ image: picture, technique, techniqueSettings, part, pixelsPerBead, lattice, rule })
+    return { grid, lattice, part, pixelsPerBead, pictureWidth: input.pictureWidth, turned: input.turned, sampled }
   }
-  type Sample = NonNullable<ReturnType<typeof sample>>
+  type Sample = ReturnType<typeof sample>
 
   /** The Frame's bead a picture pixel falls on (by its cell, the stagger left aside: a mark seeds a patch, so a bead off
    * hardly tells), as an index into the Frame's block; none off the Frame. */
-  function frameBeadAtPixel({ part: at, pixelsPerBead, grid: size }: Sample, point: { x: number; y: number }): number | undefined {
+  function frameBeadAtPixel({ part: at, pixelsPerBead, grid: size, pictureWidth, turned: back }: Sample, pixel: { x: number; y: number }): number | undefined {
+    const point = back ? turnedBackPoint(pixel, pictureWidth) : pixel
     const column = Math.floor((point.x - at.x) / pixelsPerBead.x)
     const row = Math.floor((point.y - at.y) / pixelsPerBead.y)
     return column >= 0 && column < size.columns && row >= 0 && row < size.rows ? row * size.columns + column : undefined
   }
 
   /** The picture pixel at the middle of a Frame bead's cell: how a mark remembers the bead. */
-  function pixelAtFrameBead({ part: at, pixelsPerBead, grid: size }: Sample, index: number) {
-    return { x: at.x + ((index % size.columns) + 0.5) * pixelsPerBead.x, y: at.y + (Math.floor(index / size.columns) + 0.5) * pixelsPerBead.y }
+  function pixelAtFrameBead({ part: at, pixelsPerBead, grid: size, pictureWidth, turned: back }: Sample, index: number) {
+    const point = { x: at.x + ((index % size.columns) + 0.5) * pixelsPerBead.x, y: at.y + (Math.floor(index / size.columns) + 0.5) * pixelsPerBead.y }
+    return back ? turnedForthPoint(point, pictureWidth) : point
   }
 
   /** The marks on a sample's Frame, each point on the bead that now stands at its pixel. */
@@ -377,7 +420,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   }
 
   /** The Frame's own beads of a sample, row by row: what the background is found in. */
-  function frameBlock(at: NonNullable<ReturnType<typeof sample>>): Int32Array {
+  function frameBlock(at: Sample): Int32Array {
     const { lattice, grid: size, sampled } = at
     const block = new Int32Array(size.columns * size.rows)
     for (let row = 0; row < size.rows; row += 1) {
@@ -389,7 +432,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   /** The background found in a sample's Frame (1 Find) with the Background tool's marks over it, none while Remove
    * background is off. */
-  function foundIn(at: ReturnType<typeof sample>) {
+  function foundIn(at: Sample | undefined) {
     if (!at || background.value === 'off') return undefined
     const colors = frameBlock(at)
     const found = findBackground({ colors, columns: at.grid.columns, rows: at.grid.rows, tolerance: tolerance.value }, marksOn(at))
@@ -398,7 +441,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   /** A sample with the background's beads made empty places once it is removed (2 Remove), so the colors are counted
    * from what is left. */
-  function removedFrom(at: ReturnType<typeof sample>, found: Uint8Array | undefined) {
+  function removedFrom(at: Sample | undefined, found: Uint8Array | undefined) {
     if (!at || !found || background.value !== 'removed') return at
     const { lattice, grid: size } = at
     const sampled = at.sampled.slice()
@@ -409,7 +452,18 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     return { ...at, sampled }
   }
 
-  const rawRest = computed(() => sample(restPart.value))
+  // Nothing converts before step 4 (ConvertImage card D1, D2; ticket 1354): the last beads made are held until a step
+  // that shows beads asks again, and made again only if something they are read from changed.
+  let made: { picture: PixelData; key: string; beads: Sample } | undefined
+  const rawRest = computed(() => {
+    if (!steps.showsBeads.value) return made?.beads
+    const picture = sampledPicture.value
+    const input = samplingOf(restPart.value)
+    if (!picture || !input) return undefined
+    const key = JSON.stringify(input)
+    if (made?.picture !== picture || made.key !== key) made = { picture, key, beads: sample(input) }
+    return made.beads
+  })
   const restBackground = computed(() => foundIn(rawRest.value))
   const rest = computed(() => removedFrom(rawRest.value, restBackground.value?.found))
 
@@ -493,7 +547,8 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   const approximate = computed(() => moving.value && part.value !== restPart.value)
   const live = computed(() => {
     if (!approximate.value) return rest.value
-    const moved = sample(part.value, 'centre')
+    const input = samplingOf(part.value)
+    const moved = input && sample(input, 'centre')
     return removedFrom(moved, foundIn(moved)?.found)
   })
 
@@ -706,6 +761,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
       beadId: bead.value.id,
       makerName: makerName.value.trim(),
       size: { width: size.columns, height: size.rows, unit: 'beads' },
+      turned: rest.value.turned,
       grid: grid.value,
       palette: palette.value,
     })
@@ -803,8 +859,25 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     redo,
     canUndo: computed(() => past.value.length > 0),
     canRedo: computed(() => undone.value.length > 0),
-    // Size
-    sizing: woven,
+    // The grid
+    /** The grid on the part: beads across and down as seen, one bead's size, and the Frame's own rows and columns. */
+    grid: laid,
+    gridSize: computed(() => gridNow.value.gridSize),
+    gridSizeRange: computed(() => gridNow.value.range),
+    setGridSize,
+    setWidth,
+    placeBead,
+    moveGrid,
+    turned: readonly(turned),
+    turnGrid: () => (turned.value = !turned.value),
+    wholeGrid,
+    /** From a reference image: the grid is the Canvas's. */
+    onCanvasGrid: computed(() => !!lie.value),
+    setLie,
+    /** The Canvas position the first bead goes to, from a reference image. */
+    canvasCorner: () => canvasPlace(part.value, gridNow.value.gridSize)?.corner,
+    /** How many times bigger a reference image's picture lies now than it did: the Width changed. */
+    canvasScale: () => (lie.value ? lie.value.kept.width / lie.value.across / gridNow.value.gridSize : 1),
     dimensions,
     /** The crop on the picture (ticket 1341): the Crop step's handles, a handle's pull in picture pixels, and Keep all. */
     cropping: crop.cropping,
@@ -815,15 +888,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     endCrop: crop.endCrop,
     nudgeCrop: crop.nudgeCrop,
     keepAll: crop.keepAll,
-    setWidth,
-    setHeight,
-    linked,
-    setLinked,
-    heightMmOf,
-    sizeUnit,
-    setSizeUnit: (next: ConvertSizeUnit) => (sizeUnit.value = next),
-    widthMmOf,
-    largeSchema: computed(() => isLargeSchema(dimensions.value)),
     // The preview
     tool,
     setTool,
@@ -838,6 +902,9 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     beadColors,
     previewGrid: computed(() => live.value?.grid),
     drawnProject,
+    sampledPicture,
+    /** The part of the sampled picture the Frame's beads cover. */
+    sampledArea: computed(() => rest.value?.part),
     // Colors
     hasCatalog,
     catalogState,
@@ -854,7 +921,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     colorsMax,
     colorsCapped,
     maxColors,
-    setMaxColors: (next: number) => (chosenColors.value = clamp(Math.round(next), MIN_IMAGE_COLORS, colorsMax.value)),
+    setMaxColors: (next: number) => (chosenColors.value = clamp(Math.round(next), MIN_IMAGE_COLORS, MAX_IMAGE_COLORS)),
     found,
     rows,
     usedColorCount,

@@ -167,7 +167,7 @@ describe('ConvertImageWizard regions (ticket 0995)', () => {
     await go(wrapper, 'grid')
     const words = en.convertImage.wizard
     const named = wrapper.get('[data-testid="convert-panel"]').findAll('section[aria-label], [role="region"][aria-label]')
-    expect(named.map((region) => region.attributes('aria-label'))).toEqual([words.beadAndTechnique, words.sizeTitle, words.resultLabel])
+    expect(named.map((region) => region.attributes('aria-label'))).toEqual([words.beadAndTechnique, words.grid.size, words.resultLabel])
     expect(named.at(-1)!.attributes('data-testid')).toBe('convert-foot')
   })
 })
@@ -201,10 +201,10 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     const result = () => wrapper.get('[data-testid="convert-result"]').text()
     expect(result()).toBe('fox.png · 4×2 px')
     await go(wrapper, 'background')
-    expect(result()).toBe('8×4 beads · 2 colors')
+    expect(result()).toBe('16×8 beads · 2 colors')
     expect(wrapper.find('[data-testid="convert-result-beads"]').exists()).toBe(false)
     await go(wrapper, 'colorByColor')
-    expect(wrapper.get('[data-testid="convert-result-beads"]').text()).toContain('beads needed 32')
+    expect(wrapper.get('[data-testid="convert-result-beads"]').text()).toContain('beads needed 128')
   })
 
   it('writes where the beads go beside Convert on the last step alone', async () => {
@@ -257,14 +257,14 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     expect(heard().attributes('role')).toBe('status')
     vi.advanceTimersByTime(1000)
     await flushPromises()
-    expect(heard().text()).toBe('8×4 beads · 2 colors')
-    wizard.setWidth(12)
+    expect(heard().text()).toBe('16×8 beads · 2 colors')
+    wizard.setWidth(24)
     await flushPromises()
     vi.advanceTimersByTime(100)
-    expect(heard().text()).toBe('8×4 beads · 2 colors')
+    expect(heard().text()).toBe('16×8 beads · 2 colors')
     vi.advanceTimersByTime(1000)
     await flushPromises()
-    expect(heard().text()).toBe('12×6 beads · 2 colors')
+    expect(heard().text()).toBe('24×12 beads · 2 colors')
     vi.useRealTimers()
   })
 
@@ -553,7 +553,7 @@ describe('ConvertImageWizard setup', () => {
 })
 
 describe('ConvertImageWizard Convert', () => {
-  it('makes the Project of the picture from the footer, one pixel one bead for a small picture, in the Bead’s colors', async () => {
+  it('makes the Project of the picture from the footer, a small picture at the fewest beads its short side takes, in the Bead’s colors', async () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colors')
@@ -561,8 +561,8 @@ describe('ConvertImageWizard Convert', () => {
     await convert(wrapper)
 
     const project = created(wrapper)!
-    // A 4 px wide picture goes from 8 beads up to 16 and starts at the least, on the ×2 mark: 8 × 4 beads.
-    expect(frameOf(project)).toMatchObject({ columns: 8, rows: 4 })
+    // A 4 × 2 px picture has at least 8 Delica 11/0 down its short side: 20 × 8 beads.
+    expect(frameOf(project)).toMatchObject({ columns: 20, rows: 8 })
     expect(frameGrid(project)[0]![0]!.color).toBe('#d02030')
     expect(project.paletteCodes).toMatchObject({ '#d02030': { catalog: 'miyuki-delica', code: 'DB723' } })
   })
@@ -592,7 +592,7 @@ describe('ConvertImageWizard Color by color rows (ticket 0863)', () => {
 
     expect(rows()).toHaveLength(1)
     expect(rows()[0]!.attributes('data-picture-hex')).toBe('#e63746 #ffffff')
-    expect(rows()[0]!.get('[role="group"]').attributes('aria-label')).toBe('#e63746 and #ffffff to DB723 Opaque Red, 32 beads')
+    expect(rows()[0]!.get('[role="group"]').attributes('aria-label')).toBe('#e63746 and #ffffff to DB723 Opaque Red, 160 beads')
     expect(wrapper.get('[data-testid="convert-found-count"]').text()).toBe('1 color')
 
     await rows()[0]!.get('[data-testid="found-color-empty"]').trigger('click')
@@ -865,9 +865,9 @@ describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)
     expect(compare.attributes('aria-pressed')).toBe('true')
     expect(halves(wrapper)).toEqual(['convert-half-picture', 'convert-half-beads'])
     expect(chips(wrapper)).toEqual([['picture', 'picture'], ['beads', 'beads']])
-    expect(wrapper.get('[data-testid="convert-image-canvas"]').attributes('aria-label')).toBe('The picture and the beads side by side: 8×4 beads, 2 colors')
+    expect(wrapper.get('[data-testid="convert-image-canvas"]').attributes('aria-label')).toBe('The picture and the beads side by side: 16×8 beads, 2 colors')
     // The panel's result line does not change with Compare.
-    expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('8×4 beads')
+    expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('16×8 beads')
 
     await compare.trigger('click')
     expect(compare.attributes('aria-pressed')).toBe('false')
@@ -1031,57 +1031,88 @@ describe('ConvertImageWizard Background (ticket 0780)', () => {
 })
 
 describe('ConvertImageWizard Width, size and Colors (tickets 0747, 0896)', () => {
-  it('sizes with the Width slider on a doubling scale, read in both units, the height following', async () => {
-    const { wrapper } = open()
-    await chooseFile(wrapper, picture())
-    await go(wrapper, 'grid')
-    const grid = () => wrapper.get('[data-testid="convert-size-result"]').text()
-    const range = wrapper.get('[data-testid="convert-width-range"]')
-
-    // A 4 px wide picture goes from 8 to 16 beads and starts at the least, the ×2 mark; a cube bead is 1.5 mm.
-    expect([sliderRange(wrapper, 'convert-width'), sliderValue(wrapper, 'convert-width')]).toEqual([{ min: 8, max: 16 }, 8])
-    expect(wrapper.get('[data-testid="convert-width-value"]').text()).toBe('8 beads · 12 mm')
-    expect(range.attributes('aria-valuetext')).toBe('8 beads, 12 mm, 1 px of your picture = 2 × 2 beads')
-    expect(wrapper.findAll('[data-testid="convert-width-mark"]').map((mark) => mark.attributes('data-value'))).toEqual(['8', '16'])
-    expect(wrapper.get('[data-testid="convert-width"] .vs-ends').text()).toBe('8max 16')
-    expect(grid()).toContain('8×4 beads')
-
-    await slide(wrapper, 'convert-width', 12)
-    expect(sliderValue(wrapper, 'convert-width')).toBe(12)
-    expect(grid()).toContain('12×6 beads')
-    expect(range.attributes('aria-valuetext')).toBe('12 beads, 18 mm')
-    await range.trigger('keydown', { key: 'ArrowRight' })
-    expect(sliderValue(wrapper, 'convert-width')).toBe(13)
-
-    expect(infoBody(wrapper, 'convert-width-info')).toBe(en.convertImage.wizard.widthHint)
-    expect(wrapper.get('[data-testid="convert-size-ratio"]').text()).toMatch(/^About [\d.]+ × [\d.]+ px of your picture = 1 bead$/)
-    await wrapper.get('[data-testid="convert-size-unit"] [data-value="mm"]').trigger('click')
-    expect(wrapper.get('[data-testid="convert-width-value"]').text()).toBe('20 mm · 13 beads')
-  })
-
-  it('joins Width with Height and Keep the picture’s shape: on they move together, off each stretches the picture (tickets 0757, 0780)', async () => {
-    const wide = async (): Promise<PixelData> => ({ width: 40, height: 20, data: new Uint8ClampedArray(40 * 20 * 4).fill(200) })
+  it('links the Grid size and Width Steppers, writing the limit’s reason where one is reached (ticket 1354)', async () => {
+    const wide = async (): Promise<PixelData> => ({ width: 400, height: 200, data: new Uint8ClampedArray(400 * 200 * 4).fill(200) })
     const { wrapper } = open({ decodeImage: wide })
     await chooseFile(wrapper, picture())
     await go(wrapper, 'grid')
-    const keepShape = wrapper.get('[data-testid="convert-keep-shape"]')
-    const line = () => infoBody(wrapper, 'convert-keep-shape-info')
+    const value = (testid: string) => wrapper.get(`[data-testid="${testid}"]`).text()
+    const press = async (testid: string) => {
+      await wrapper.get(`[data-testid="${testid}"]`).trigger('click')
+      await flushPromises()
+    }
+    const type = async (testid: string, text: string) => {
+      await wrapper.get(`[data-testid="${testid}"] button`).trigger('click')
+      const input = wrapper.get(`[data-testid="${testid}"] input`)
+      await input.setValue(text)
+      await input.trigger('keydown', { key: 'Enter' })
+    }
 
-    // Opens one bead per pixel, under 60 beads wide (ticket 0863): 40 px goes up to 160 beads. Height has its own range
-    // over the picture's 20 px.
-    expect([sliderRange(wrapper, 'convert-width').max, sliderValue(wrapper, 'convert-width')]).toEqual([160, 40])
-    expect([sliderRange(wrapper, 'convert-height'), sliderValue(wrapper, 'convert-height')]).toEqual([{ min: 8, max: 80 }, 20])
-    expect(keepShape.attributes('aria-checked')).toBe('true')
-    expect(line()).toBe(en.convertImage.wizard.keepShapeOn)
+    expect([value('convert-grid-size-value'), value('convert-width-value')]).toEqual(['8', '50'])
+    expect(value('convert-grid-pill')).toBe('grid size · 8 px')
+    // A cube is 1.5 mm.
+    expect(value('convert-result')).toBe('50 × 25 beads · 7.5 × 3.8 cm')
+    await type('convert-grid-size-value', '12.5')
+    expect([value('convert-grid-size-value'), value('convert-width-value')]).toEqual(['12.5', '32'])
+    await type('convert-width-value', '40')
+    expect(value('convert-grid-size-value')).toBe('10')
+    expect(wrapper.find('[data-testid="convert-grid-size-reason"]').exists()).toBe(false)
 
-    await slide(wrapper, 'convert-height', 40)
-    expect(sliderValue(wrapper, 'convert-width')).toBe(80)
+    await type('convert-grid-size-value', '999')
+    expect(value('convert-grid-size-reason')).toBe('The least is 8 beads on the short side.')
+    expect(value('convert-width-reason')).toBe('The least is 8 beads on the short side.')
+    await type('convert-width-value', '9999')
+    expect(value('convert-grid-size-reason')).toBe('The most is 1280 × 720 beads.')
+    expect(value('convert-width-reason')).toBe('The most is 1280 beads across.')
+    await press('convert-grid-size-more')
+    expect(wrapper.find('[data-testid="convert-grid-size-reason"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="convert-height"]').exists()).toBe(false)
+  })
 
-    await keepShape.trigger('click')
-    expect(line()).toBe(en.convertImage.wizard.keepShapeOff)
-    await slide(wrapper, 'convert-height', 20)
-    expect([sliderValue(wrapper, 'convert-width'), sliderValue(wrapper, 'convert-height')]).toEqual([80, 20])
-    expect(wrapper.get('[data-testid="convert-size-result"]').text()).toContain('80×20 beads')
+  it('places one bead first, then shows the whole grid and back, nudged by arrows (ticket 1354)', async () => {
+    const wide = async (): Promise<PixelData> => ({ width: 400, height: 200, data: new Uint8ClampedArray(400 * 200 * 4).fill(200) })
+    const { wrapper, wizard } = open({ decodeImage: wide })
+    await chooseFile(wrapper, picture())
+    await go(wrapper, 'grid')
+    const phase = () => wrapper.get('[data-testid="convert-grid"]').attributes('data-phase')
+    const toggle = wrapper.get('[data-testid="convert-whole-grid"]')
+
+    expect(phase()).toBe('one')
+    expect(wrapper.findAll('[data-testid^="convert-grid-corner-"]').map((corner) => corner.attributes('aria-label'))).toHaveLength(4)
+    const before = wizard.grid.value.oneBead
+    await wrapper.get('[data-testid="convert-grid-bead"]').trigger('keydown', { key: 'ArrowRight' })
+    expect(wizard.grid.value.oneBead.x).toBe(before.x + 1)
+    await wrapper.get('[data-testid="convert-grid-corner-bottom-right"]').trigger('keydown', { key: 'ArrowRight', shiftKey: true })
+    expect(wizard.gridSize.value).toBe(9)
+
+    expect(toggle.text()).toBe('Show the whole grid')
+    await toggle.trigger('click')
+    expect([phase(), toggle.text()]).toEqual(['whole', 'Back to one bead'])
+    const offset = wizard.grid.value.own.offset.x
+    await wrapper.get('[data-testid="convert-grid-grab"]').trigger('keydown', { key: 'ArrowRight' })
+    expect(wizard.grid.value.own.offset.x).toBeCloseTo(offset + 1)
+    // Next works from either phase, and coming back shows the step as it was left.
+    await go(wrapper, 'background')
+    await go(wrapper, 'grid')
+    expect(phase()).toBe('whole')
+  })
+
+  it('on the Canvas’s own grid has the whole grid only, the Bead, Technique and Turn off with why (ticket 1354)', async () => {
+    const { wrapper, wizard } = open()
+    await chooseFile(wrapper, picture())
+    wizard.setLie({ left: 0, top: 0, across: 20 })
+    await go(wrapper, 'grid')
+
+    expect(wrapper.get('[data-testid="convert-grid"]').attributes('data-phase')).toBe('whole')
+    expect(wrapper.find('[data-testid="convert-grid-grab"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="convert-whole-grid"]').exists()).toBe(false)
+    expect(isOff(wrapper, 'convert-turn-grid')).toBe(true)
+    for (const picker of ['convert-technique', 'bead-brand', 'bead-type', 'bead-size']) {
+      expect(wrapper.get(`[data-testid="${picker}"] button[aria-haspopup]`).attributes('aria-disabled'), picker).toBe('true')
+    }
+    expect(wrapper.get('[data-testid="convert-grid-locked"]').text()).toBe(en.convertImage.wizard.grid.locked)
+    await wrapper.get('[data-testid="convert-turn-grid"]').trigger('click')
+    expect(wizard.turned.value).toBe(false)
   })
 
   it('offers a Colors slider up to every color the picture has, Color by color on the next step', async () => {

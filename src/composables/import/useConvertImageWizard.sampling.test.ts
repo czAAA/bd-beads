@@ -42,7 +42,7 @@ describe('Convert image sampling: pixel art', () => {
   it('is exactly the pixel grid on a mark', async () => {
     const wizard = await convertAt(pixelArtPicture(32), 8)
 
-    expect(wizard.sizing.value.mark).toEqual({ width: 8, pixelsPerBead: 4 })
+    expect(wizard.gridSize.value).toBe(4)
     expect(previewBeads(wizard)).toEqual(expected)
   })
 
@@ -98,7 +98,7 @@ describe('Convert image sampling: lines', () => {
     const wizard = await convertAt(strokePicture({ antialiased }), width)
     const grid = previewBeads(wizard)
     const stroke = beadGroups(grid, (hex) => hex !== undefined && distanceTo(hex, STROKE_INK) < 0.1)
-    const per = wizard.sizing.value.pixelsPerBead
+    const per = { x: wizard.grid.value.cell.width, y: wizard.grid.value.cell.height }
 
     expect(stroke).toHaveLength(1)
     // Each end and the corner is in it, give or take a bead.
@@ -181,7 +181,7 @@ describe('Convert image sampling: transparency', () => {
 describe('Convert image sampling: a moving handle', () => {
   it('shows each bead’s centre pixel while a handle moves, and its area at rest', async () => {
     // Red on the left with a white pixel at each 4 px bead's centre, white on the right.
-    const picture = drawPicture(40, 20, (x, y) => (x < 20 && (x % 4 !== 2 || y % 4 !== 2) ? [220, 30, 40] : [255, 255, 255]))
+    const picture = drawPicture(40, 40, (x, y) => (x < 20 && (x % 4 !== 2 || y % 4 !== 2) ? [220, 30, 40] : [255, 255, 255]))
     const wizard = await convertAt(picture, 10)
     expect(previewBeads(wizard)[0]![0]).toBe('#dc1e28')
 

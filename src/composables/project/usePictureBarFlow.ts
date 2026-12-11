@@ -1,6 +1,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { DEFAULT_BEAD, findBead, type Bead } from '../../domain/beads'
 import type { Rect } from '../../domain/canvas'
+import type { CanvasLie } from '../../domain/convertGrid'
 import { measuredColorSource, type ColorCatalog } from '../../domain/colorCatalog'
 import { builtInTargets, catalogSize, catalogTargets, type ColorSource } from '../../domain/convertColors'
 import { fillBlanks } from '../../domain/fillBlanks'
@@ -11,14 +12,16 @@ import { snappedFrame } from '../../domain/frame'
 import { beadOfLayer, canvasOf, heldWeave } from '../../domain/layerRecord'
 import { canvasWeave } from '../../domain/layerWeave'
 import { defaultPalette, type PaletteCodes } from '../../domain/palette'
+import type { GridPosition } from '../../domain/grid'
 import type { Grid, Project } from '../../domain/project'
 import { estimatedSizeMm, formatSizeMm } from '../../domain/projectSize'
 import { beadsReplaced, conversionRequest, convertReduced, sampledCounts, gridChanges, sampledColorCount, sampledColors, withConvertedBeads, type ReferenceConversion } from '../../domain/referenceConvert'
-import { referenceHeight, sameCrop, samePlace, type ReferenceCrop, type ReferencePlace } from '../../domain/referenceImage'
+import { placeResized, referenceHeight, sameCrop, samePlace, visibleOf, type ReferenceCrop, type ReferencePlace } from '../../domain/referenceImage'
 import { keepAllowedEdits } from '../../domain/allowedEdits'
 import { plural, pluralForm } from '../../i18n/plural'
 import type { Locale, Translations } from '../../i18n/translations'
 import { pictureCover } from '../../rendering/referenceCover'
+import { beadStepPx } from '../../rendering/surfaceView'
 import type { MessageTone, Toast } from '../ui/useToasts'
 import type { ColorReducer } from '../../services/colorReducer'
 import { useColorReduction } from '../import/useColorReduction'
@@ -37,7 +40,10 @@ export type ConvertOff = 'too-small' | 'too-big'
 export interface AllSettingsRequest {
   picture: Blob
   name: string
-  box: Rect
+  /** Where the picture's kept part lies on the Canvas grid, in beads (ticket 1354). */
+  lie: CanvasLie
+  /** The kept part, as fractions of the picture; none for all of it. */
+  crop?: ReferenceCrop
   source: ColorSource
   colors: number
 }
@@ -60,6 +66,8 @@ export interface PictureBarFlowDeps {
   decodePixels: (blob: Blob) => Promise<PixelData>
   loadCatalog: (id: string) => Promise<ColorCatalog>
   setShown: (shown: boolean) => void
+  /** The reference image's place saved (a view, no Undo step): Add to Canvas at another Width resizes it. */
+  setPlace: (place: ReferencePlace) => void
   setFrameAround: (frame: Rect) => void
   openAllSettings: (request: AllSettingsRequest) => void
   showToast: (id: string, text: string, tone?: MessageTone, action?: Toast['action']) => void
@@ -231,10 +239,14 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
 
   /** Convert image's Add to Canvas (ticket 0883): its beads laid where the picture lay when All settings was pressed, as
    * Convert does with the codes its colors carry, one Undo step, the same toast. */
-  function addGrid(grid: Grid, request: AllSettingsRequest, codes: PaletteCodes): void {
-    const changes = gridChanges(grid, request.box)
+  function addGrid(grid: Grid, laid: { corner: GridPosition; scale: number }, codes: PaletteCodes): void {
+    const changes = gridChanges(grid, laid.corner)
     const outcome = deps.edit('drawing', (project) => withConvertedBeads(project, changes, codes))
-    if (outcome.kind === 'applied') told(changes.length, new Set(changes.map((change) => change.color)).size)
+    if (outcome.kind !== 'applied') return
+    // At another Width the picture is that much bigger or smaller on the Canvas, about its top-left corner (ticket 1354).
+    const image = deps.currentProject()?.referenceImage
+    if (image && Math.abs(laid.scale - 1) > 1e-6) deps.setPlace(placeResized(image, laid.scale))
+    told(changes.length, new Set(changes.map((change) => change.color)).size)
   }
 
   /** What a conversion says once it is on the Canvas, from here or from Convert image's Add to Canvas: the picture is
@@ -259,7 +271,15 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     const at = box.value
     const project = deps.currentProject()
     if (!blob || !at || !project?.referenceImage) return
-    const request = { picture: blob, name: project.referenceImage.picture.name, box: at, source: source.value, colors: colors.value }
+    const { picture, place, crop } = project.referenceImage
+    const visible = visibleOf(place, referenceHeight({ picture, place }), crop)
+    const step = beadStepPx(canvasWeave(project))
+    // A turned picture lies at an angle to the grid, so its box stands in for it.
+    const lie =
+      visible.place.angle % 360 === 0
+        ? { left: (visible.place.x - visible.place.width / 2) / step.across, top: (visible.place.y - visible.height / 2) / step.down, across: visible.place.width / step.across }
+        : { left: at.column, top: at.row, across: at.columns }
+    const request = { picture: blob, name: picture.name, lie, ...(crop ? { crop } : {}), source: source.value, colors: colors.value }
     converting.value = false
     deps.openAllSettings(request)
   }

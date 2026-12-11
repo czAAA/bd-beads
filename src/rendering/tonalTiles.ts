@@ -46,8 +46,7 @@ function steppedToInk(background: string, step: number): string {
 
 const gapColors = new Map<string, string>()
 
-/** The tile on a Background: the color moved TILE_STEP_L toward ink.
- * @internal Tests and the visual check name the tile a Background gives. */
+/** The tile on a Background: the color moved TILE_STEP_L toward ink. */
 export function tileColorOf(background: string): string {
   return steppedToInk(background, TILE_STEP_L)
 }
@@ -102,7 +101,7 @@ export interface TileCell {
 
 /** Adds the tile of a cell to the current path: the cell TILE_INSET_PX in on every side (`further` more for the inside
  * of its edge), its corner the one `bodyCorner` gives the bead and never under TILE_LEAST_CORNER_PX. */
-function addTilePath(context: DrawingContext, { x, y, width, height, cornerRadius }: TileCell, further = 0): void {
+export function addTilePath(context: DrawingContext, { x, y, width, height, cornerRadius }: TileCell, further = 0): void {
   const inset = TILE_INSET_PX + further
   const [left, top] = [x + inset, y + inset]
   const [right, bottom] = [x + width - inset, y + height - inset]

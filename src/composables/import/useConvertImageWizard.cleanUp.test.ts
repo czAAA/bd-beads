@@ -17,6 +17,7 @@ async function opened(...pictures: PixelData[]) {
   const open = async () => {
     await wizard.setFile(new File(['x'], 'picture.png', { type: 'image/png' }))
     wizard.setSource('exact')
+    wizard.goToStep('background')
     await nextTick()
   }
   await open()

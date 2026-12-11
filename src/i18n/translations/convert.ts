@@ -65,10 +65,33 @@ export interface ConvertTranslations {
       dropToUse: string
       dropToConvert: string
       dropLimits: string
-      /** Keep the picture's shape (ticket 0780): the switch between Width and Height and its Info in each state. */
-      keepShape: string
-      keepShapeOn: string
-      keepShapeOff: string
+      /** The Grid step (ConvertImage card D2, ticket 1354): its labels, the pill on the picture (`{n}` picture pixels),
+       * the Steppers' names, the limit reasons (`{long}`, `{short}`, `{n}` beads) and the result (`{w} × {h}` beads, cm). */
+      grid: {
+        size: string
+        gridSize: string
+        pill: string
+        gridSizeInfo: string
+        gridSizeInfoLabel: string
+        gridSizeValue: string
+        smaller: string
+        bigger: string
+        across: string
+        fewerAcross: string
+        moreAcross: string
+        showWhole: string
+        backToOne: string
+        howTo: string
+        howToLabel: string
+        turn: string
+        mostBeads: string
+        leastShort: string
+        mostAcross: string
+        leastAcross: string
+        result: string
+        locked: string
+        corners: Record<'top-left' | 'top-right' | 'bottom-right' | 'bottom-left', string>
+      }
       /** The preview's floating bar (ticket 0780; Select is the editor's tool name): its tools. */
       makeEmpty: string
       compare: string
@@ -97,13 +120,8 @@ export interface ConvertTranslations {
       bandMakeEmpty: string
       bandBackground: string
       bandCompare: string
-      /** Size (ticket 0747): the unit row's label ("units", ticket 0863), a slider's value in each unit, its max end
-       * ("max {value}"), and what Width does, behind its Info. */
-      units: string
-      widthBeads: string
-      widthMm: string
+      /** The Colors slider's max end ("max {value}"). */
       maxLabel: string
-      widthHint: string
       /** The Colors slider's hint, `{n}` every color the picture has; the Color by color row and its empty count. */
       colorsHint: string
       /** The hint while the picture has more colors than the slider offers (MAX_IMAGE_COLORS). */
@@ -112,13 +130,8 @@ export interface ConvertTranslations {
       emptyCount: string
       /** The part's handles' names, each edge and corner. */
       crop: Record<CropHandle, string>
-      /** The Large Schema Note; `{beads}` is the threshold. */
-      largeSchema: string
-      /** The result: the grid size, and the ratio exact, approximate or one pixel as beads. */
+      /** A grid's size in beads, as the preview is named. */
       resultGrid: string
-      resultExact: string
-      resultApprox: string
-      resultPerPixel: string
       /** The footer's color count after the size. */
       colorsCount: PluralForms
       /** The preview's accessible name. */
@@ -159,19 +172,16 @@ export interface ConvertTranslations {
       /** The Colors slider's hints under Exact (ticket 0863): its colors are not beads to buy. */
       colorsHintExact: string
       colorsHintExactCapped: string
-      /** The Info buttons' names (ticket 0894): Width's, one setting's (`{name}`: Colors, Keep the picture's shape,
-       * Remove background) and match to's. */
-      whatSizeDoes: string
+      /** The Info buttons' names (ticket 0894): one setting's (`{name}`: Colors, Remove background) and match to's. */
       whatDoes: string
       whereColorsFrom: string
       /** The steps' panels (ticket 0896): their labels, the line under Colors for each source (`{bead}` the Bead in lower
-       * case), the size's title, Colors' name, the drop zone's Info, the file being read (`{file}`, `{mb}`) and the line
+       * case), Colors' name, the drop zone's Info, the file being read (`{file}`, `{mb}`) and the line
        * meanwhile, and Flip. */
       pictureLabel: string
       beadAndTechnique: string
       matchedBead: string
       matchedExact: string
-      sizeTitle: string
       colorsLabel: string
       whatPictures: string
       readingDetail: string

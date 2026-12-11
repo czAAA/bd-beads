@@ -33,7 +33,6 @@ import ConvertBackgroundSection from './import/ConvertBackgroundSection.vue'
 import ConvertColorByColorStep from './import/ConvertColorByColorStep.vue'
 import ConvertColorsSection from './import/ConvertColorsSection.vue'
 import ConvertFinishFilter from './import/ConvertFinishFilter.vue'
-import ConvertSizeSection from './import/ConvertSizeSection.vue'
 import { flatColorsPicture, goToStep, pictureSet } from '../testUtils/convertPicture'
 import { addedColorId, createPalette, defaultPaletteIds } from '../domain/palette'
 import { provideBeadColors, type BeadColors } from '../composables/palette/useBeadColors'
@@ -357,12 +356,20 @@ const CASES: FitCase[] = [
     },
   ],
   [
-    'Convert image size (in mm)',
-    ConvertSectionHost,
-    popoverBody(ConvertSizeSection),
+    'Convert image Grid step (at the limit)',
+    ConvertPageHost,
+    wizardProps(true),
     async (root) => {
-      await bodyShown(root)
-      root.querySelector<HTMLElement>('[data-testid="convert-size-unit"] [data-value="mm"]')?.click()
+      await goToStep(root, 'grid')
+      // Typed far past the cap, so the reasons show under both Steppers.
+      root.querySelector<HTMLElement>('[data-testid="convert-width-value"] button')?.click()
+      await new Promise((done) => setTimeout(done, 20))
+      const field = root.querySelector<HTMLInputElement>('[data-testid="convert-width-value"] input')!
+      field.value = '9999'
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      root.querySelector<HTMLElement>('[data-testid="convert-whole-grid"]')?.click()
+      await new Promise((done) => setTimeout(done, 20))
     },
   ],
   ['Convert image Background step (found)', ConvertSectionHost, popoverBody(ConvertBackgroundSection, true), bodyShown],

@@ -190,23 +190,13 @@ export async function goToConvertStep(page: Page, step: 'crop' | 'grid' | 'backg
   await expect(page.getByTestId('convert-image-wizard')).not.toHaveAttribute('data-reducing')
 }
 
-/** Sets the Grid step's Width slider to a number of beads (tickets 0747, 0896); the height follows the picture. The slider
- * runs on the doubling scale, so the thumb's place is worked out from the value as the slider places it. */
+/** Types a number of beads into the Grid step's Width Stepper (ticket 1354); the rows follow the picture. */
 export async function setConvertWidth(page: Page, beads: number): Promise<void> {
-  const range = page.getByTestId('convert-width-range')
-  // The slider's bounds are set once the picture is read: a place worked out before them is NaN.
-  await expect(range).toHaveAttribute('aria-valuemax', /^[1-9]\d*$/)
-  await expect(range).toHaveAttribute('aria-valuemin', /^[1-9]\d*$/)
-  const place = await range.evaluate((input, value) => {
-    const min = Number(input.getAttribute('aria-valuemin'))
-    const max = Number(input.getAttribute('aria-valuemax'))
-    return Math.round((Math.log(value / min) / Math.log(max / min)) * Number((input as HTMLInputElement).max))
-  }, beads)
-  await range.fill(String(place))
-  // A place on the track can fall between two values: the arrows step the value itself, one bead at a time.
-  const off = beads - Number(await range.getAttribute('aria-valuenow'))
-  for (let step = 0; step < Math.abs(off); step += 1) await range.press(off > 0 ? 'ArrowRight' : 'ArrowLeft')
-  await expect(range).toHaveAttribute('aria-valuenow', String(beads))
+  const value = page.getByTestId('convert-width-value')
+  await value.getByRole('button').click()
+  await value.getByRole('textbox').fill(String(beads))
+  await value.getByRole('textbox').press('Enter')
+  await expect(value).toHaveText(String(beads))
 }
 
 /** The Projects the app has stored, as the library's records hold them (ADR 0094): read from the database itself, where the
