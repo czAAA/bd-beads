@@ -13,13 +13,14 @@ import type { Project } from '../../domain/project'
 import { frameGrid } from '../../testUtils/frameGrid'
 import { choosePanelOption } from '../../testUtils/choosePanelOption'
 import { en } from '../../i18n/en'
+import { TOOLTIP_HOLD_MS } from '../../domain/hold'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { frameOf } from '../../domain/layerRecord'
 import { layersView } from '../../testUtils/layerFields'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { resetKeyHintsDevice } from '../../composables/ui/useKeyHints'
 import { NARROW_CONVERTER } from '../../composables/import/useConvertCompare'
-import { catalogName, codesOfColors, createPalette, defaultPalette } from '../../domain/palette'
+import { codesOfColors, createPalette, defaultPalette } from '../../domain/palette'
 import { colorCatalogIds } from '../../domain/beads'
 
 beforeEach(() => localStorage.setItem('openbeads:locale', 'en'))
@@ -82,16 +83,15 @@ async function convert(wrapper: VueWrapper) {
   await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
 }
 
-/** A slider on the doubling scale (ValueSlider card): its value as heard, and a move of its thumb to a value. */
-const sliderValue = (wrapper: VueWrapper, testid: string) => Number(wrapper.get(`[data-testid="${testid}-range"]`).attributes('aria-valuenow'))
-const sliderRange = (wrapper: VueWrapper, testid: string) => {
-  const range = wrapper.get(`[data-testid="${testid}-range"]`)
-  return { min: Number(range.attributes('aria-valuemin')), max: Number(range.attributes('aria-valuemax')) }
+/** The Colors stepper's − or +, pressed once (ticket 1356). */
+async function stepColors(wrapper: VueWrapper, way: 'fewer' | 'more') {
+  const button = wrapper.get(`[data-testid="bead-choice-${way}"]`)
+  await button.trigger('pointerdown', { button: 0, pointerId: 1 })
+  await button.trigger('pointerup', { button: 0, pointerId: 1 })
+  await button.trigger('click')
+  await flushPromises()
 }
-async function slide(wrapper: VueWrapper, testid: string, value: number) {
-  const { min, max } = sliderRange(wrapper, testid)
-  await wrapper.get(`[data-testid="${testid}-range"]`).setValue(String(Math.round((Math.log(value / min) / Math.log(max / min)) * 1000)))
-}
+const colorsShown = (wrapper: VueWrapper) => wrapper.get('[data-testid="bead-choice-colors"]').text()
 
 async function chooseFile(wrapper: VueWrapper, file: File, testid = 'convert-choose-file') {
   const input = wrapper.get(`[data-testid="${testid}"]`)
@@ -105,11 +105,11 @@ const created = (wrapper: VueWrapper) => wrapper.emitted('create')?.[0]?.[0] as 
 /** The Tooltip body of the Info button with this test id (ticket 0894). */
 const infoBody = (wrapper: VueWrapper, testid: string) =>
   wrapper.findAllComponents(InfoButton).find((info) => info.vm.$attrs['data-testid'] === testid)?.props('body')
-/** The match to menu's items, opened from its button (ConvertImage card DS-2). */
+/** Beads from's items, opened from its button (ticket 1356). */
 async function sourceItems(wrapper: VueWrapper) {
-  const button = wrapper.get('[data-testid="convert-color-source"]')
+  const button = wrapper.get('[data-testid="bead-choice-source"]')
   if (button.attributes('aria-expanded') !== 'true') await button.trigger('click')
-  return wrapper.findAll('[data-testid="convert-color-source-option"]')
+  return wrapper.findAll('[data-testid="bead-choice-source-option"]')
 }
 /** Match to a source, as its menu item does (the step opens on the Bead's palette, ticket 0863). */
 async function matchTo(wrapper: VueWrapper, value: string) {
@@ -242,10 +242,14 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     await go(wrapper, 'colors')
     wizard.setMaxColors(3)
     await flushPromises()
-    expect(wrapper.get('[data-testid="convert-result-colors"]').text()).toBe('1 color (all this picture gives in Miyuki Delica)')
+    // The picture has three colors, so three are asked; Delica has one code for them all.
+    expect(wrapper.get('[data-testid="bead-choice-reason"]').text()).toBe('1 color (all this picture gives in Miyuki Delica 11/0)')
+    expect(wrapper.get('[data-testid="bead-choice-readout"]').text()).toContain('3 → 1')
+    expect(wrapper.get('[data-testid="bead-choice-readout"]').text()).toContain('3 asked · 1 found')
     wizard.setSource('exact')
     await flushPromises()
-    expect(wrapper.find('[data-testid="convert-result-colors"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="bead-choice-reason"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="bead-choice-readout"]').exists()).toBe(false)
   })
 
   it('lets a screen reader hear the result once, after a change settles', async () => {
@@ -277,6 +281,17 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     wizard.setWidth(16)
     await go(wrapper, 'colorByColor')
     expect(wizard.emptyColorCount.value).toBe(1)
+  })
+
+  it('keeps a replaced color after back to Grid and forward again (ticket 1356)', async () => {
+    const { wrapper, wizard } = open()
+    await chooseFile(wrapper, picture())
+    await go(wrapper, 'colorByColor')
+    wizard.setChoice(['#ffffff'], { kind: 'remap', target: { hex: '#00ff00' } })
+    await go(wrapper, 'grid')
+    wizard.setWidth(16)
+    await go(wrapper, 'colorByColor')
+    expect(wrapper.get('[data-picture-hex~="#ffffff"] [data-testid="found-color-source"]').text()).toContain(en.convertImage.wizard.remapped)
   })
 })
 
@@ -392,7 +407,7 @@ describe('ConvertImageWizard rejections', () => {
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colors')
     await matchTo(wrapper, 'miyuki-delica')
-    expect(wrapper.get('[data-testid="convert-catalog-failed"]').text()).toBe(en.palette.beadColors.failed)
+    expect(wrapper.get('[data-testid="bead-choice-failed"]').text()).toBe(en.palette.beadColors.failed)
     await go(wrapper, 'colorByColor')
     // The Default Palette is the Bead's default colors, real codes (ticket 1070): the row names the nearest one's code.
     const builtIns = defaultPalette(delica.beadId)
@@ -426,34 +441,36 @@ describe('ConvertImageWizard setup', () => {
     expect(draft).toEqual(before)
   })
 
-  it('offers every Color catalog and Exact, whatever the Bead is, and opens on the Bead’s catalog (tickets 0758, 0863, 1339)', async () => {
+  it('offers the picture’s own colors first, then every Color catalog with its size and codes, and opens on the Bead’s (tickets 0758, 1339, 1356)', async () => {
     const withCatalog = open({ draft: delica })
     await chooseFile(withCatalog.wrapper, picture())
     await go(withCatalog.wrapper, 'colors')
     const options = await sourceItems(withCatalog.wrapper)
 
-    expect(options.map((option) => option.attributes('data-value'))).toEqual([...colorCatalogIds(), 'exact'])
-    expect(options.map((option) => option.text())).toEqual([...colorCatalogIds().map(catalogName), en.convertImage.wizard.exact])
-    expect(options.find((option) => option.attributes('aria-current') === 'true')!.attributes('data-value')).toBe('miyuki-delica')
-    expect(withCatalog.wrapper.get('[data-testid="convert-color-source"]').text()).toBe('Miyuki Delica')
+    expect(options.map((option) => option.attributes('data-value'))).toEqual(['exact', ...colorCatalogIds()])
+    expect(options[0]!.text()).toBe(en.convertImage.wizard.exact)
+    const chosen = options.find((option) => option.attributes('aria-current') === 'true')!
+    expect(chosen.attributes('data-value')).toBe('miyuki-delica')
+    expect(chosen.text()).toBe(`Miyuki Delica 11/0${catalog.codes.length}`)
+    expect(withCatalog.wrapper.get('[data-testid="bead-choice-source"]').text()).toBe('Miyuki Delica 11/0')
   })
 
-  it('says what each choice does behind an Info button, and under Exact that a color is one bead color (tickets 0758, 0863, 0894)', async () => {
+  it('says what each choice does behind an Info button, and under Exact that a color is one bead color (tickets 0758, 0894, 1356)', async () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colors')
     const words = en.convertImage.wizard
-    const note = () => infoBody(wrapper, 'convert-color-source-info')
-    const hint = () => infoBody(wrapper, 'convert-colors-slider-info')
+    const note = () => infoBody(wrapper, 'bead-choice-source-info')
+    const hint = () => infoBody(wrapper, 'bead-choice-colors-info')
 
-    // The note is the choice's, led by its name, with the Finish note (ticket 0896, 1339).
-    expect(note()).toBe(`Miyuki Delica: ${fillBlanks(words.beadPaletteNotePhotos, { catalog: 'Miyuki Delica', size: '11/0' })} ${words.finish.note}`)
+    expect(note()).toBe(`${fillBlanks(words.beadPaletteNotePhotos, { catalog: 'Miyuki Delica', size: '11/0' })} ${words.finish.note}`)
     expect(hint()).toBe(fillBlanks(words.colorsHint, { n: '2' }))
-    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica · approximate colors')
+    expect(wrapper.get('[data-testid="bead-choice-codes"]').text()).toBe('1 bead color in size 11/0')
     await matchTo(wrapper, 'exact')
-    expect(note()).toBe(`${words.exact}: ${words.exactNote}`)
+    expect(note()).toBe(words.exactNote)
     expect(hint()).toBe(fillBlanks(words.colorsHintExact, { n: '2' }))
-    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe(words.matchedExact)
+    expect(wrapper.get('[data-testid="bead-choice-source"]').text()).toBe(words.exactShort)
+    expect(wrapper.find('[data-testid="bead-choice-codes"]').exists()).toBe(false)
   })
 
   it('says the Bead palette’s colors are approximate while its catalog has no measured color, and were read from the maker’s photographs once it has (ticket 0886)', async () => {
@@ -463,8 +480,8 @@ describe('ConvertImageWizard setup', () => {
     await go(wrapper, 'colors')
     const words = en.convertImage.wizard
 
-    expect(infoBody(wrapper, 'convert-color-source-info')).toContain(fillBlanks(words.beadPaletteNote, { catalog: 'Miyuki Delica', size: '11/0' }))
-    expect(infoBody(wrapper, 'convert-color-source-info')).not.toContain('photographs')
+    expect(infoBody(wrapper, 'bead-choice-source-info')).toContain(fillBlanks(words.beadPaletteNote, { catalog: 'Miyuki Delica', size: '11/0' }))
+    expect(infoBody(wrapper, 'bead-choice-source-info')).not.toContain('photographs')
     // The "becomes" swatch is dashed for a generated code only (ticket 0905), plain for one whose color was read.
     await go(wrapper, 'colorByColor')
     expect(wrapper.find('.found-color .bead-swatch-chip--approximate').exists()).toBe(true)
@@ -473,21 +490,6 @@ describe('ConvertImageWizard setup', () => {
     await go(measured.wrapper, 'colorByColor')
     expect(measured.wrapper.find('.found-color .bead-swatch-chip--approximate').exists()).toBe(false)
     expect(measured.wrapper.find('.found-color .bead-swatch-chip').exists()).toBe(true)
-  })
-
-  it('says on the count line how many codes are measured, with the legend of the approximate mark (ticket 0905)', async () => {
-    const part: ColorCatalog = { id: 'miyuki-delica', codes: [...catalog.codes, { ...catalog.codes[0]!, code: 'DB724', hex: undefined }] }
-    const lineOf = async (loaded: ColorCatalog) => {
-      const { wrapper } = open({ draft: delica, loadCatalog: async () => loaded })
-      await chooseFile(wrapper, picture())
-      await go(wrapper, 'colors')
-      return wrapper
-    }
-    const part1 = await lineOf(part)
-    expect(part1.find('[data-testid="convert-codes"]').text()).toMatch(/ · 1 measured$/)
-    expect(part1.find('[data-testid="convert-legend"]').text()).toBe('approximate')
-    const none = await lineOf({ id: 'miyuki-delica', codes: part.codes.map((entry) => ({ ...entry, hex: undefined })) })
-    expect(none.find('[data-testid="convert-codes"]').text()).toMatch(/ · 0 measured$/)
   })
 
   it('matches the found colors to the Bead’s colors at first, and heads their table From picture, Becomes, Beads, Change, Empty (tickets 0758, 0863)', async () => {
@@ -598,6 +600,78 @@ describe('ConvertImageWizard Color by color rows (ticket 0863)', () => {
     await rows()[0]!.get('[data-testid="found-color-empty"]').trigger('click')
     expect(rows()).toHaveLength(1)
     expect(wrapper.get('[data-testid="convert-found-count"]').text()).toBe('0 colors · 1 empty')
+  })
+})
+
+describe('ConvertImageWizard Color by color’s hover (ticket 1356)', () => {
+  const rowOf = (wrapper: VueWrapper, hex: string) => wrapper.get(`[data-picture-hex~="${hex}"] .found-color__row`)
+  async function opened() {
+    const opening = open()
+    await chooseFile(opening.wrapper, picture())
+    await go(opening.wrapper, 'colorByColor')
+    const { columns, rows } = opening.wizard.previewGrid.value!
+    return { ...opening, marked: () => opening.wizard.highlightedBeads.value?.reduce((sum, bead) => sum + bead, 0), beads: columns * rows }
+  }
+
+  it('marks the pointed-at color’s beads and rims them over the preview, until the pointer leaves', async () => {
+    const { wrapper, wizard, marked, beads } = await opened()
+    expect(wrapper.find('[data-testid="convert-patches"]').exists()).toBe(false)
+
+    await rowOf(wrapper, '#ffffff').trigger('pointerenter', { pointerType: 'mouse' })
+    expect(marked()).toBeGreaterThan(0)
+    expect(marked()).toBeLessThan(beads)
+    expect(wrapper.find('[data-testid="convert-patches"]').exists()).toBe(true)
+
+    await rowOf(wrapper, '#ffffff').trigger('pointerleave', { pointerType: 'mouse' })
+    expect(wizard.highlightedBeads.value).toBeUndefined()
+    expect(wrapper.find('[data-testid="convert-patches"]').exists()).toBe(false)
+  })
+
+  it('still rims where a left-out color was', async () => {
+    const { wrapper, marked } = await opened()
+    await rowOf(wrapper, '#ffffff').trigger('pointerenter', { pointerType: 'mouse' })
+    const before = marked()
+    await wrapper.get('[data-picture-hex~="#ffffff"] [data-testid="found-color-empty"]').trigger('click')
+    await rowOf(wrapper, '#ffffff').trigger('pointerenter', { pointerType: 'mouse' })
+    expect(marked()).toBe(before)
+  })
+
+  it('waits for a held finger on touch, not a tap, and lets go with it', async () => {
+    const { wrapper, wizard, marked } = await opened()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const row = rowOf(wrapper, '#ffffff')
+
+    await row.trigger('pointerenter', { pointerType: 'touch' })
+    await row.trigger('pointerdown', { pointerType: 'touch' })
+    vi.advanceTimersByTime(TOOLTIP_HOLD_MS - 1)
+    expect(wizard.highlightedBeads.value).toBeUndefined()
+    vi.advanceTimersByTime(1)
+    expect(marked()).toBeGreaterThan(0)
+    await row.trigger('pointerup', { pointerType: 'touch' })
+    expect(wizard.highlightedBeads.value).toBeUndefined()
+    vi.useRealTimers()
+  })
+
+  it('follows a keyboard’s focus, staying while it moves between the row’s buttons', async () => {
+    const { wrapper, wizard, marked } = await opened()
+    const row = rowOf(wrapper, '#ffffff')
+    const [change, empty] = ['remap', 'empty'].map((name) => row.get(`[data-testid="found-color-${name}"]`))
+    vi.spyOn(change!.element, 'matches').mockReturnValue(true)
+
+    await change!.trigger('focusin')
+    expect(marked()).toBeGreaterThan(0)
+    await change!.trigger('focusout', { relatedTarget: empty!.element })
+    expect(marked()).toBeGreaterThan(0)
+    await empty!.trigger('focusout', { relatedTarget: null })
+    expect(wizard.highlightedBeads.value).toBeUndefined()
+  })
+
+  it('goes with the step', async () => {
+    const { wrapper, wizard } = await opened()
+    await rowOf(wrapper, '#ffffff').trigger('pointerenter', { pointerType: 'mouse' })
+    await go(wrapper, 'colors')
+    await go(wrapper, 'colorByColor')
+    expect(wizard.highlightedBeads.value).toBeUndefined()
   })
 })
 
@@ -1040,18 +1114,18 @@ describe('ConvertImageWizard Width, size and Colors (tickets 0747, 0896)', () =>
     expect(wizard.turned.value).toBe(false)
   })
 
-  it('offers a Colors slider up to every color the picture has, Color by color on the next step', async () => {
+  it('steps the Colors up to every color the picture has, Color by color on the next step (ticket 1356)', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colors')
-    // Red and white: two colors, so the slider starts at its max of 2.
-    expect([sliderRange(wrapper, 'convert-colors-slider').max, sliderValue(wrapper, 'convert-colors-slider')]).toEqual([2, 2])
-    expect(wrapper.get('[data-testid="convert-colors-slider-value"]').text()).toBe('2 colors')
-    expect(wrapper.get('[data-testid="convert-colors-slider"] .vs-ends').text()).toBe('1max 2')
+    // Red and white: two colors, so the Stepper starts at its max of 2.
+    expect(colorsShown(wrapper)).toBe('2')
+    expect(wrapper.get('[data-testid="bead-choice-more"]').attributes('disabled')).toBeDefined()
 
-    await slide(wrapper, 'convert-colors-slider', 1)
+    await stepColors(wrapper, 'fewer')
+    expect(colorsShown(wrapper)).toBe('1')
     expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('1 color')
-    await slide(wrapper, 'convert-colors-slider', 2)
+    await stepColors(wrapper, 'more')
     await go(wrapper, 'colorByColor')
     expect(wrapper.findAll('[data-testid="found-color"]')).toHaveLength(2)
   })
@@ -1102,77 +1176,78 @@ describe('ConvertImageWizard the match kept to chosen Finishes (ticket 0901)', (
     return opening
   }
   async function openFinish(wrapper: VueWrapper) {
-    const button = wrapper.get('[data-testid="convert-finish"]')
+    const button = wrapper.get('[data-testid="bead-choice-finish"]')
     if (button.attributes('aria-expanded') !== 'true') await button.trigger('click')
     await flushPromises()
   }
-  const finishLine = (wrapper: VueWrapper, finish: string) => wrapper.get(`[data-testid="convert-finish-list"] [data-testid="bead-colors-finish"][data-value="${finish}"]`)
+  const finishLine = (wrapper: VueWrapper, finish: string) => wrapper.get(`[data-testid="bead-choice-finish-list"] [data-testid="bead-colors-finish"][data-value="${finish}"]`)
   const codesUsed = (wrapper: VueWrapper) => wrapper.findAll('[data-testid="found-color-name"]').map((name) => name.text())
-
-  it('lists the Bead’s Finishes with their counts in the Palette popover’s own filter, and keeps the match to those ticked', async () => {
-    const { wrapper } = await opened()
+  const finishValue = (wrapper: VueWrapper) => wrapper.get('[data-testid="bead-choice-finish"]').text()
+  const codesLine = (wrapper: VueWrapper) => wrapper.get('[data-testid="bead-choice-codes"]').text()
+  async function untick(wrapper: VueWrapper, ...finishes: string[]) {
     await openFinish(wrapper)
-    const list = wrapper.get('[data-testid="convert-finish-list"]')
-    expect(list.findAll('[data-testid="bead-colors-finish"]').map((line) => line.attributes('aria-label'))).toEqual(['Opaque, 2', 'Matte, 2', 'Plated, 1'])
-    expect(list.find('[data-testid="bead-colors-family"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="convert-codes"]').text()).toBe('5 bead colors in size 11/0 · 5 measured')
-
-    await finishLine(wrapper, 'matte').trigger('click')
+    for (const finish of finishes) await finishLine(wrapper, finish).trigger('click')
     await flushPromises()
-    expect(finishLine(wrapper, 'matte').attributes('aria-pressed')).toBe('true')
-    expect(wrapper.get('[data-testid="convert-codes"]').text()).toBe('2 bead colors in size 11/0 · 2 measured')
-    expect(wrapper.get('[data-testid="convert-finish-codes"]').text()).toBe('2 bead colors in size 11/0')
+  }
+
+  it('starts with every Finish ticked, reading All, and keeps the match to those left ticked (ticket 1356)', async () => {
+    const { wrapper } = await opened()
+    expect(finishValue(wrapper)).toBe(words.all)
+    await openFinish(wrapper)
+    const list = wrapper.get('[data-testid="bead-choice-finish-list"]')
+    expect(list.findAll('[data-testid="bead-colors-finish"]').map((line) => line.attributes('aria-label'))).toEqual(['Opaque, 2', 'Matte, 2', 'Plated, 1'])
+    expect(list.findAll('[data-testid="bead-colors-finish"][aria-pressed="true"]')).toHaveLength(3)
+    expect(list.find('[data-testid="bead-colors-family"]').exists()).toBe(false)
+    expect(codesLine(wrapper)).toBe('5 bead colors in size 11/0')
+
+    await untick(wrapper, 'opaque', 'plated')
+    expect(finishValue(wrapper)).toBe('Matte')
+    expect(codesLine(wrapper)).toBe('2 bead colors in size 11/0')
     await go(wrapper, 'colorByColor')
     expect(codesUsed(wrapper).every((name) => name.startsWith('DB378') || name.startsWith('DB351'))).toBe(true)
+
     await go(wrapper, 'colors')
-    await openFinish(wrapper)
-    expect(wrapper.get('[data-testid="convert-finish"]').attributes('aria-label')).toBe('Finish, 1 on')
-    expect(wrapper.get('[data-testid="convert-finish-badge"]').text()).toBe('1')
-
-    await finishLine(wrapper, 'opaque').trigger('click')
+    await untick(wrapper, 'opaque')
+    expect(finishValue(wrapper)).toBe('Opaque, Matte')
+    await wrapper.get('[data-testid="bead-choice-finish-list"] [data-testid="bead-colors-filters-clear"]').trigger('click')
     await flushPromises()
-    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica · opaque, matte · approximate colors')
-
-    await wrapper.get('[data-testid="convert-finish-list"] [data-testid="bead-colors-filters-clear"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.get('[data-testid="convert-codes"]').text()).toBe('5 bead colors in size 11/0 · 5 measured')
-    expect(wrapper.find('[data-testid="convert-finish-badge"]').exists()).toBe(false)
+    expect(finishValue(wrapper)).toBe(words.all)
+    expect(codesLine(wrapper)).toBe('5 bead colors in size 11/0')
   })
 
-  it('says when too few codes are left, by the source and under the slider', async () => {
+  it('is never off: unticking the last one ticks them all again (ticket 1356)', async () => {
     const { wrapper } = await opened()
-    await openFinish(wrapper)
-    await finishLine(wrapper, 'plated').trigger('click')
-    await flushPromises()
-
-    expect(wrapper.get('[data-testid="convert-too-few"]').text()).toBe('Only 1 code left: 1 color, not 2.')
-    expect(wrapper.get('[data-testid="convert-result-colors"]').text()).toBe('1 color (only 1 code left)')
-    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica · plated · approximate colors')
+    await untick(wrapper, 'opaque', 'plated', 'matte')
+    expect(finishValue(wrapper)).toBe(words.all)
+    expect(codesLine(wrapper)).toBe('5 bead colors in size 11/0')
   })
 
-  it('is off under Exact, saying why, and brings its Finishes back with a catalog', async () => {
+  it('says why fewer colors come out when too few codes are left', async () => {
     const { wrapper } = await opened()
-    await openFinish(wrapper)
-    await finishLine(wrapper, 'matte').trigger('click')
-    await flushPromises()
+    await untick(wrapper, 'opaque', 'matte')
+
+    expect(wrapper.get('[data-testid="bead-choice-reason"]').text()).toBe('1 color (only 1 code left)')
+  })
+
+  it('still opens under the picture’s own colors, saying they have none, and brings its ticks back with a catalog', async () => {
+    const { wrapper, wizard } = await opened()
+    await untick(wrapper, 'opaque', 'plated')
 
     await matchTo(wrapper, 'exact')
-    await flushPromises()
-    expect(isOff(wrapper, 'convert-finish')).toBe(true)
-    expect(wrapper.findComponent({ name: 'ConvertFinishFilter' }).findComponent({ name: 'AppButton' }).props('disabledBody')).toBe(words.offExact)
+    await openFinish(wrapper)
+    expect(isOff(wrapper, 'bead-choice-finish')).toBe(false)
+    expect(wrapper.get('[data-testid="bead-choice-finish-note"]').text()).toBe(words.offExact)
+    expect(finishValue(wrapper)).toContain('Matte')
+    expect(wizard.finishesApplied.value).toEqual([])
 
     await matchTo(wrapper, 'miyuki-delica')
     await flushPromises()
-    expect(isOff(wrapper, 'convert-finish')).toBe(false)
-    expect(wrapper.get('[data-testid="convert-matched"]').text()).toBe('real beads · miyuki delica · matte · approximate colors')
+    expect(wizard.finishesApplied.value).toEqual(['matte'])
   })
 
   it('opens Color by color’s Change picker on the converter’s Finishes, its Filters counting them', async () => {
     const { wrapper } = await opened()
-    await openFinish(wrapper)
-    await finishLine(wrapper, 'matte').trigger('click')
-    await finishLine(wrapper, 'opaque').trigger('click')
-    await flushPromises()
+    await untick(wrapper, 'plated')
     document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     await flushPromises()
 

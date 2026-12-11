@@ -31,8 +31,7 @@ import ConvertPageHost from '../testUtils/ConvertPageHost.vue'
 import ConvertSectionHost from '../testUtils/ConvertSectionHost.vue'
 import ConvertBackgroundStep from './import/ConvertBackgroundStep.vue'
 import ConvertColorByColorStep from './import/ConvertColorByColorStep.vue'
-import ConvertColorsSection from './import/ConvertColorsSection.vue'
-import ConvertFinishFilter from './import/ConvertFinishFilter.vue'
+import ConvertColorsStep from './import/ConvertColorsStep.vue'
 import { flatColorsPicture, goToStep, pictureSet } from '../testUtils/convertPicture'
 import { addedColorId, createPalette, defaultPaletteIds } from '../domain/palette'
 import { provideBeadColors, type BeadColors } from '../composables/palette/useBeadColors'
@@ -336,7 +335,6 @@ const CASES: FitCase[] = [
       for (const key of ['ArrowLeft', 'ArrowUp']) corner?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: true, bubbles: true }))
     },
   ],
-  // The neighbours' card under the Colors slider (ticket 0904): its captions, an end of the range and the field's row.
   [
     'Convert image page (number of colors)',
     ConvertPageHost,
@@ -373,30 +371,38 @@ const CASES: FitCase[] = [
     },
   ],
   ['Convert image Background step', ConvertSectionHost, popoverBody(ConvertBackgroundStep, true), bodyShown],
-  // A Finish on (ticket 0901): the head with the Finish badge and the too-few line, the list closed again so the head's
-  // Tooltips are tried; then the Finish list open on its own, its Clear filters and count line.
+  // A Finish unticked (tickets 0901, 1356): the row names the ticked ones; then the Finish list open.
   [
-    'Convert image Colors source (Finish on)',
+    'Convert image Colors step (a Finish unticked)',
     ConvertSectionHost,
-    popoverBody(ConvertColorsSection),
+    popoverBody(ConvertColorsStep),
     async (root) => {
       await bodyShown(root)
-      press(root, 'convert-finish')
+      press(root, 'bead-choice-finish')
       await new Promise((done) => setTimeout(done, 20))
       press(root, 'bead-colors-finish')
       await new Promise((done) => setTimeout(done, 20))
-      press(root, 'convert-finish')
+      press(root, 'bead-choice-finish')
     },
   ],
   [
     'Convert image Finish list',
     ConvertSectionHost,
-    popoverBody(defineComponent(() => () => h(ConvertFinishFilter, { codes: '1 191 bead colors in size 11/0' }))),
+    popoverBody(ConvertColorsStep),
     async (root) => {
       await bodyShown(root)
-      press(root, 'convert-finish')
+      press(root, 'bead-choice-finish')
       await new Promise((done) => setTimeout(done, 20))
       press(root, 'bead-colors-finish')
+    },
+  ],
+  [
+    'Convert image Beads from list',
+    ConvertSectionHost,
+    popoverBody(ConvertColorsStep),
+    async (root) => {
+      await bodyShown(root)
+      press(root, 'bead-choice-source')
     },
   ],
 ]

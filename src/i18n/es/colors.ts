@@ -89,7 +89,6 @@ export const colors: ColorsTranslations = {
       info: 'Sobre estos colores',
       codeCount: 'códigos: {count}',
       firstShown: 'se muestran los primeros {count}',
-      legendApproximate: 'aproximado',
       approximateName: 'Color aproximado',
       approximateBody: 'Hecho a partir de la familia de color y el acabado. La cuenta real puede verse distinta.',
       measuredName: 'Color medido',

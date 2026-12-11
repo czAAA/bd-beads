@@ -1,9 +1,9 @@
 import { computed, ref, shallowRef, watch } from 'vue'
-import { DEFAULT_BEAD, findBead, type Bead } from '../../domain/beads'
+import { colorCatalogIds, colorCatalogOf, DEFAULT_BEAD, findBead, type Bead } from '../../domain/beads'
 import type { Rect } from '../../domain/canvas'
 import type { CanvasLie } from '../../domain/convertGrid'
-import { measuredColorSource, type ColorCatalog } from '../../domain/colorCatalog'
-import { builtInTargets, catalogSize, catalogTargets, type ColorSource } from '../../domain/convertColors'
+import type { ColorCatalog, Finish } from '../../domain/colorCatalog'
+import { builtInTargets, catalogTargets, type ColorSource } from '../../domain/convertColors'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import { LARGE_SCHEMA_BEADS } from '../../domain/convertSize'
@@ -24,7 +24,9 @@ import { pictureCover } from '../../rendering/referenceCover'
 import { beadStepPx } from '../../rendering/surfaceView'
 import type { MessageTone, Toast } from '../ui/useToasts'
 import type { ColorReducer } from '../../services/colorReducer'
+import { useColorCatalogs } from '../import/useColorCatalogs'
 import { useColorReduction } from '../import/useColorReduction'
+import { useConvertFinishes } from '../import/useConvertFinishes'
 import type { EditFn } from './useEdit'
 
 /** The fewest positions a side Convert to beads takes (ReferenceImage card); the most is the Large Schema limit, past
@@ -46,6 +48,7 @@ export interface AllSettingsRequest {
   crop?: ReferenceCrop
   source: ColorSource
   colors: number
+  finishes: Finish[]
 }
 
 /** What the picture bar needs from the app shell: the open Project and its Edit and Undo, the picture as it lies now
@@ -85,7 +88,7 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   const source = ref<ColorSource>('exact')
   /** The Colors stepper's choice, kept from one opening to the next; none is 12, or every color where that is fewer. */
   const chosenColors = ref<number>()
-  const catalogs = shallowRef<ReadonlyMap<string, ColorCatalog>>(new Map())
+  const { catalogs, readAll } = useColorCatalogs(deps.loadCatalog)
   const pixels = shallowRef<{ blob: Blob; data: PixelData }>()
 
   const bead = computed<Bead>(() => {
@@ -143,10 +146,17 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   /** The catalog the colors come from, once loaded. */
   const catalog = computed(() => (source.value === 'exact' ? undefined : catalogs.value.get(source.value)))
   const catalogCodes = computed(() => (catalog.value ? catalogTargets(catalog.value, bead.value.size) : []))
+  // Under the picture's own colors the Finish list counts the Bead's catalog, else the first, and changes nothing.
+  const finishTargets = computed(() => {
+    if (source.value !== 'exact') return catalogCodes.value
+    const counted = catalogs.value.get(colorCatalogOf(bead.value.id) ?? colorCatalogIds()[0]!)
+    return counted ? catalogTargets(counted, bead.value.size) : []
+  })
+  const finishes = useConvertFinishes({ source, sourceTargets: finishTargets })
   const targets = computed(() => {
     if (source.value === 'exact') return undefined
     // Until its catalog has loaded, or if it won't, the Bead's default colors stand in, as Convert image does.
-    return catalogCodes.value.length > 0 ? catalogCodes.value : builtInTargets(defaultPalette(bead.value.id))
+    return catalogCodes.value.length > 0 ? finishes.targets.value : builtInTargets(defaultPalette(bead.value.id))
   })
   /** The catalog the targets are codes of: none while the Bead's default colors stand in, or under Exact. */
   const codesOf = computed(() => (catalogCodes.value.length > 0 ? catalog.value?.id : undefined))
@@ -158,12 +168,17 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     if (!converting.value || !read || !at?.listed || offFor(at.box) || read.blob !== deps.picture()) return undefined
     return sampledColors(read.data, at.positions)
   })
+  const colorsSampled = computed(() => (sampled.value ? sampledColorCount(sampled.value) : 1))
   /** Every color the picture's beads sample, at most 256: the Colors stepper's most. */
-  const colorsMax = computed(() => Math.max(1, Math.min(MAX_IMAGE_COLORS, sampled.value ? sampledColorCount(sampled.value) : 1)))
+  const colorsMax = computed(() => Math.max(1, Math.min(MAX_IMAGE_COLORS, colorsSampled.value)))
+  /** Whether the picture has more colors than that, so the Info says so. */
+  const colorsCapped = computed(() => colorsSampled.value > MAX_IMAGE_COLORS)
   const colors = computed(() => Math.min(colorsMax.value, chosenColors.value ?? DEFAULT_MAX_IMAGE_COLORS))
+  /** Fewer codes left in the ticked Finishes than colors asked: as many colors come out as there are codes. */
+  const finishesShort = computed(() => finishes.asked(colors.value) < colors.value)
   const counted = computed(() => sampled.value && sampledCounts(sampled.value))
   // The reduction runs off the main thread (ticket 1163); the conversion before it stays until the new one is made.
-  const { reduced, reducing } = useColorReduction(() => conversionRequest(counted.value?.counts ?? new Map(), colors.value, targets.value), deps.reducer)
+  const { reduced, reducing } = useColorReduction(() => conversionRequest(counted.value?.counts ?? new Map(), finishes.asked(colors.value), targets.value), deps.reducer)
   const finished = shallowRef<ReferenceConversion>()
   watch(
     [reducing, reduced],
@@ -194,22 +209,13 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     if (deps.picture() === blob) pixels.value = { blob, data }
   }
 
-  async function readCatalog(id: string): Promise<void> {
-    if (catalogs.value.has(id)) return
-    try {
-      const loaded = await deps.loadCatalog(id)
-      catalogs.value = new Map(catalogs.value).set(id, loaded)
-    } catch {
-      // The Bead's default colors then stand in, as while it loads.
-    }
-  }
-
   /** Convert to beads pressed: the popover opens on the picture's own colors and the colors count chosen last (ticket
    * 1339); off while the picture is too small or big. */
   function open(): void {
     if (convertOff.value || converting.value) return
     source.value = 'exact'
     converting.value = true
+    readAll()
     void readPixels()
   }
 
@@ -219,7 +225,6 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
 
   function setSource(next: ColorSource): void {
     source.value = next
-    if (next !== 'exact') void readCatalog(next)
   }
 
   function setColors(count: number): void {
@@ -279,7 +284,7 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
       visible.place.angle % 360 === 0
         ? { left: (visible.place.x - visible.place.width / 2) / step.across, top: (visible.place.y - visible.height / 2) / step.down, across: visible.place.width / step.across }
         : { left: at.column, top: at.row, across: at.columns }
-    const request = { picture: blob, name: picture.name, lie, ...(crop ? { crop } : {}), source: source.value, colors: colors.value }
+    const request = { picture: blob, name: picture.name, lie, ...(crop ? { crop } : {}), source: source.value, colors: colors.value, finishes: [...finishes.finishes.value] }
     converting.value = false
     deps.openAllSettings(request)
   }
@@ -300,11 +305,6 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   /** The words a count of beads takes in the popover. */
   const convertLabel = computed(() => plural(deps.locale(), conversion.value?.changes.length ?? 0, deps.messages().referenceImage.convert.button))
   const replacedLabel = computed(() => (replaced.value > 0 ? plural(deps.locale(), replaced.value, deps.messages().referenceImage.convert.replaces) : undefined))
-  /** The size the chosen catalog's codes are taken in, once it has loaded (ticket 1339): the note says it. */
-  const sourceSize = computed(() => catalog.value && catalogSize(catalog.value, bead.value.size))
-  /** Where the chosen catalog's colors were read from: its note then says so (tickets 0886, 1068). */
-  const measuredFrom = computed(() => measuredColorSource(catalog.value))
-
   return {
     cover,
     box,
@@ -313,10 +313,16 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     convertOff,
     converting,
     source,
-    sourceSize,
-    measuredFrom,
+    catalogs,
+    bead,
+    finishOptions: finishes.options,
+    codesLeft: finishes.codesLeft,
+    finishesShort,
+    toggleFinish: finishes.toggle,
+    clearFinishes: finishes.clear,
     colors,
     colorsMax,
+    colorsCapped,
     conversion,
     /** Whether the colors are being reduced (ticket 1163): the popover shows a loading state, Convert waits. */
     reducing,

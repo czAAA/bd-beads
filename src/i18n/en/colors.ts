@@ -80,7 +80,6 @@ export const colors: ColorsTranslations = {
       info: 'About these colors',
       codeCount: 'codes: {count}',
       firstShown: 'first {count} shown',
-      legendApproximate: 'approximate',
       approximateName: 'Approximate color',
       approximateBody: 'Made from the color family and the Finish. The real bead may look different.',
       measuredName: 'Measured color',

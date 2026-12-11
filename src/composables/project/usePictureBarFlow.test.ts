@@ -1,3 +1,4 @@
+import { colorCatalogIds } from '../../domain/beads'
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
@@ -100,7 +101,8 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     flow.open()
     await flushPromises()
     expect(flow.source.value).toBe('exact')
-    expect(deps.loadCatalog).not.toHaveBeenCalled()
+    // Every catalog is read, for Beads from's list and its counts (ticket 1356).
+    expect(deps.loadCatalog.mock.calls.map(([id]) => id)).toEqual(colorCatalogIds())
     expect(flow.colors.value).toBe(2)
   })
 
@@ -134,7 +136,6 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     flow.setSource('toho')
     await flushPromises()
     expect(deps.loadCatalog).toHaveBeenCalledWith('toho')
-    expect(flow.sourceSize.value).toBe('11/0')
     flow.convert()
     expect(beadsOfLayer(harness.project, 'canvas')[3]).toMatchObject({ 0: '#ff1010', 3: '#1010ff' })
     expect(harness.project.paletteCodes).toMatchObject({ '#ff1010': { catalog: 'toho', code: '45' }, '#1010ff': { catalog: 'toho', code: '46' } })

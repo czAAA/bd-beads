@@ -2,6 +2,7 @@ import { foundRuns } from '../domain/convertBackground'
 import type { Rect } from '../domain/canvas'
 import { mix, toHex } from '../domain/color'
 import { parseColor } from './beadLook'
+import type { SurfaceView } from './surfaceView'
 
 // Convert image's found background on the beads (ConvertImage card, step 4; ticket 1355): a found bead is not drawn, its
 // position is the bare board, and while How much to take moves the beads it has just added are tinted. Two ways in, one
@@ -13,6 +14,15 @@ export interface FoundBeads {
   fresh?: Uint8Array
   columns: number
   rows: number
+}
+
+/** The box, in CSS px, of a run of beads along a line, from where its first bead lies. `view.beadBox` won't do: a
+ * block's leaves its stagger out and takes the room a shifted line needs, half a bead too much for a run. */
+export function runBox(view: Pick<SurfaceView, 'beadToPoint'>, { row, column, rows, columns }: Rect): { x: number; y: number; width: number; height: number } {
+  const centre = view.beadToPoint({ row, column })
+  const width = view.beadToPoint({ row, column: column + 1 }).x - centre.x
+  const height = view.beadToPoint({ row: row + 1, column }).y - centre.y
+  return { x: centre.x - width / 2, y: centre.y - height / 2, width: width * columns, height: height * rows }
 }
 
 /** The tint of a freshly found bead: `ink` at `strength` (0 to 1) over the board. */

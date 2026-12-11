@@ -1,7 +1,7 @@
-import { computed, inject, onScopeDispose, provide, readonly, ref, shallowRef, toRaw, watch, type InjectionKey } from 'vue'
+import { computed, inject, onScopeDispose, provide, readonly, ref, shallowRef, watch, type InjectionKey } from 'vue'
 import { catalogSwatches } from '../../domain/beadSwatch'
 import { BACKGROUND_TOLERANCE, backgroundShare, findBackground, withoutBackground, type BackgroundMark } from '../../domain/convertBackground'
-import { brandOfColorCatalog, colorCatalogOf, DEFAULT_BEAD, findBead } from '../../domain/beads'
+import { brandOfColorCatalog, colorCatalogIds, colorCatalogOf, DEFAULT_BEAD, findBead } from '../../domain/beads'
 import { clamp } from '../../domain/clamp'
 import type { ColorCatalog, Finish } from '../../domain/colorCatalog'
 import {
@@ -10,7 +10,6 @@ import {
   catalogSize,
   catalogTargets,
   convertFrame,
-  LEAST_COLOR_BEADS,
   matchFoundColors,
   newProjectPalette,
   NO_LEAST_COLOR_BEADS,
@@ -38,19 +37,16 @@ import {
   type PixelData,
 } from '../../domain/imageConversion'
 import { partLattice, type ImageSize } from '../../domain/imageFraming'
-import type { ReducedColors } from '../../domain/imageColors'
 import { framedGrid } from '../../domain/layerBeads'
 import { brandColors, createPalette, defaultPalette } from '../../domain/palette'
 import { pictureKind } from '../../domain/pictureKind'
 import type { Grid } from '../../domain/project'
 import type { ReferenceCrop } from '../../domain/referenceImage'
 import { weaveSettings, type Technique, type TechniqueSettings } from '../../domain/weave'
-import { createColorReductionQueue } from '../../services/colorReducer'
+import { useColorCatalogs } from './useColorCatalogs'
 import { useColorReduction } from './useColorReduction'
-import { useConvertCleanUp } from './useConvertCleanUp'
 import { useConvertCrop } from './useConvertCrop'
 import { useConvertFinishes } from './useConvertFinishes'
-import { useConvertLighting } from './useConvertLighting'
 import { useConvertSteps } from './useConvertSteps'
 
 /** What the wizard needs from outside it: the New Project form's values it starts from (its own copy, spec 0645), how
@@ -106,7 +102,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   const reading = ref(false)
   /** The file being read, for the slow picture's line ("img_2041.jpg · 9.6 MB", ticket 0896). */
   const readingFile = shallowRef<{ name: string; bytes: number }>()
-  /** Photo or flat art (ticket 0889), told again for each new picture: it sets defaults only (Width, Clean up's in 0906). */
+  /** Photo or flat art (ticket 0889), told again for each new picture: it sets defaults only (Width, How much to take). */
   const kind = computed(() => (image.value ? pictureKind(image.value) : undefined))
 
   // The Grid step (ConvertImage card D2, ticket 1354): the Grid size, none for the part's own start; the bead the person
@@ -324,8 +320,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
       pictureSize.value = decoded.ownSize ?? { width: decoded.width, height: decoded.height }
       fileName.value = file.name
       restartGrid()
-      cleanUp.reset()
-      lighting.reset()
       restartPart()
       chosenTolerance.value = undefined
       // The first step moves on by itself when a picture lands; on Crop the new picture takes the handles.
@@ -364,7 +358,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   /** The picture the beads are read from: turned back a quarter where the grid is turned, so rows stay the Frame's. */
   const sampledPicture = computed(() => {
-    const picture = lighting.picture.value
+    const picture = image.value
     return picture && turned.value ? turnPictureBack(picture) : picture
   })
 
@@ -481,7 +475,14 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   const beadTargets = computed(() => (catalog.value && catalog.value.id === catalogId.value ? catalogTargets(catalog.value, bead.value.size) : []))
   /** The size the catalog's codes are taken in. */
   const catalogSizeUsed = computed(() => (catalog.value && catalog.value.id === catalogId.value ? catalogSize(catalog.value, bead.value.size) : bead.value.size))
-  const finishes = useConvertFinishes({ start: startFinishes, source, sourceTargets: beadTargets })
+  // Every catalog, for Beads from's list; under Exact on a Bead with none, the first lends the Finish list its lines.
+  const everyCatalog = useColorCatalogs(loadCatalog)
+  const finishTargets = computed(() => {
+    if (beadTargets.value.length > 0 || source.value !== 'exact') return beadTargets.value
+    const lent = everyCatalog.catalogs.value.get(colorCatalogIds()[0]!)
+    return lent ? catalogTargets(lent, bead.value.size) : []
+  })
+  const finishes = useConvertFinishes({ start: startFinishes, source, sourceTargets: finishTargets })
   // Until its catalog has loaded, a catalog matches to the Bead's default colors, so the preview never shows bare pixels.
   const targets = computed(() => {
     if (source.value === 'exact') return undefined
@@ -495,59 +496,24 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   const colorsMax = computed(() => Math.min(MAX_IMAGE_COLORS, colorsFound.value))
   /** Whether the part has more colors than the slider offers, so the hint says so. */
   const colorsCapped = computed(() => colorsFound.value > MAX_IMAGE_COLORS)
-  /** The Colors slider: 12 at first, or every color where that is fewer; a part with fewer colors pulls it down. */
+  /** The number of colors: 12 at first, or every color where that is fewer; a part with fewer colors pulls it down. */
   const maxColors = computed(() => clamp(chosenColors.value, MIN_IMAGE_COLORS, colorsMax.value))
-  /** Fewer codes left in the Finishes on than colors asked: as many colors come out as there are codes (ticket 0901). */
-  const shortOf = (count: number) => finishes.on.value && finishes.codesLeft.value > 0 && finishes.codesLeft.value < count
-  const finishesShort = computed(() => shortOf(maxColors.value))
-  // Lighting (ticket 0908): the picture adjusted before the sampler reads it, so Clean up and the found colors follow the
-  // lit beads. At rest until the person moves a slider.
-  const lighting = useConvertLighting(image)
-  /** What every reduction of the part asks, whatever the count: a new one is a new setup. */
-  const requestBase = computed<Omit<ReductionRequest, 'asked'>>(() => ({
+  /** Fewer codes left in the ticked Finishes than colors asked: as many colors come out as there are codes (ticket 0901). */
+  const finishesShort = computed(() => finishes.asked(maxColors.value) < maxColors.value)
+  /** What the picture's reduction is asked, to the codes left where the Finishes leave fewer. */
+  const request = (): ReductionRequest => ({
     counts: frameSampled.value?.counts ?? new Map(),
+    asked: finishes.asked(maxColors.value),
     targets: targets.value,
     choices: choices.value,
-    leastBeads: kind.value === 'photo' ? LEAST_COLOR_BEADS : NO_LEAST_COLOR_BEADS,
-  }))
-  /** What the reduction is asked for a number of colors, to the codes left where the Finishes leave fewer. */
-  const requestFor = (count: number): ReductionRequest => ({ ...requestBase.value, asked: shortOf(count) ? finishes.codesLeft.value : count })
-  // The picture reduced for another number of colors (the Colors reach and neighbours): off the main thread, as a noisy
-  // photo's reduction takes seconds, and each count once per setup, however many ask for it (ticket 1253).
-  const otherCounts = createColorReductionQueue()
-  const reducedAt = new Map<number, Promise<ReducedColors>>()
-  watch(
-    requestBase,
-    () => {
-      reducedAt.clear()
-      otherCounts.clear()
-    },
-    { flush: 'sync' },
-  )
-  onScopeDispose(() => otherCounts.clear())
-  function reducedFor(count: number): Promise<ReducedColors> {
-    const request = requestFor(count)
-    const known = reducedAt.get(request.asked)
-    if (known) return known
-    const reduced = otherCounts.reduce({ ...request, counts: toRaw(request.counts), targets: toRaw(request.targets), choices: toRaw(request.choices) })
-    reducedAt.set(request.asked, reduced)
-    return reduced
-  }
-  // The page's own reduction runs off the main thread (ticket 1163); `reducing` shows the loading state meanwhile.
-  const { reduced: sampledReduced, reducing } = useColorReduction(() => requestFor(maxColors.value))
-  // Clean up (ticket 0906): stray beads and small colors, between the reduction and the beads; the found colors follow.
-  const cleanUp = useConvertCleanUp({
-    kind,
-    raw: computed(() => frameSampled.value?.raw),
-    reduced: sampledReduced,
-    weave,
-    match: (at, leastBeads) => matchFoundColors(at, targets.value, choices.value, leastBeads),
+    leastBeads: NO_LEAST_COLOR_BEADS,
   })
-  const reduced = cleanUp.reduced
-  const found = cleanUp.found
+  // The page's own reduction runs off the main thread (ticket 1163); `reducing` shows the loading state meanwhile.
+  const { reduced, reducing } = useColorReduction(request)
+  const found = computed(() => matchFoundColors(reduced.value, targets.value, choices.value, NO_LEAST_COLOR_BEADS))
   /** Color by color's rows: the found colors joined by the bead color they become (ticket 0863). */
   const rows = computed(() => beadColorRows(found.value))
-  const grid = computed<Grid>(() => (frameSampled.value ? convertFrame(cleanUp.raw.value, reduced.value, found.value) : []))
+  const grid = computed<Grid>(() => (frameSampled.value ? convertFrame(frameSampled.value.raw, reduced.value, found.value) : []))
   const held = computed(() => heldColorLookup(found.value))
   const palette = computed(() => newProjectPalette(builtIns.value, found.value, catalogId.value))
 
@@ -623,13 +589,41 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     const shown = live.value
     const packed = shown?.sampled[index]
     if (packed === undefined || packed === NO_COLOR) return
-    // In the Frame at rest a bead shows its color after Clean up (ticket 0906).
-    const at = approximate.value ? undefined : frameIndexOf(shown!, index)
-    const cleaned = at === undefined ? undefined : cleanUp.raw.value[Math.floor(at / shown!.grid.columns)]?.[at % shown!.grid.columns]
-    const pictureHex = reduced.value.byHex.get(cleaned ?? packedToHex(packed)) ?? nearestColorLookup(found.value.map((color) => color.pictureHex))(packed)
+    const pictureHex = reduced.value.byHex.get(packedToHex(packed)) ?? nearestColorLookup(found.value.map((color) => color.pictureHex))(packed)
     const row = pictureHex && rows.value.find((candidate) => candidate.pictureHexes.includes(pictureHex))
     if (row) toggleEmpty(row.pictureHexes)
   }
+
+  // --- Color by color's hover (ticket 1356) -------------------------------------------------------------------------
+
+  /** The row pointed at, by a found color it joins. */
+  const highlighted = ref<string>()
+  /** Each Frame bead's row of Color by color, row by row, -1 where there is no bead; worked out only once a row is
+   * pointed at. A left-out color's beads keep their row, so its patches show where it was. */
+  const rowOfBead = computed(() => {
+    const sampled = frameSampled.value
+    if (!sampled) return undefined
+    const byPicture = new Map(rows.value.flatMap((row, at) => row.pictureHexes.map((hex) => [hex, at] as const)))
+    const columns = sampled.raw[0]?.length ?? 0
+    const ofBead = new Int16Array(columns * sampled.raw.length).fill(-1)
+    sampled.raw.forEach((line, row) =>
+      line.forEach((hex, column) => {
+        const at = hex === undefined ? undefined : byPicture.get(reduced.value.byHex.get(hex) ?? '')
+        if (at !== undefined) ofBead[row * columns + column] = at
+      }),
+    )
+    return ofBead
+  })
+  /** The Frame's beads of the highlighted row (1 marks one), none while no row is. */
+  const highlightedBeads = computed(() => {
+    const hex = highlighted.value
+    const at = hex === undefined ? -1 : rows.value.findIndex((row) => row.pictureHexes.includes(hex))
+    const ofBead = at < 0 ? undefined : rowOfBead.value
+    if (!ofBead) return undefined
+    const marked = new Uint8Array(ofBead.length)
+    for (let index = 0; index < ofBead.length; index += 1) if (ofBead[index] === at) marked[index] = 1
+    return marked
+  })
 
   /** Pressing the tool that is on turns it off; the tools wait for a picture. */
   function setTool(next: ConvertTool | undefined) {
@@ -704,14 +698,13 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   // --- The steps (ticket 1353) --------------------------------------------------------------------------------------
 
-  /** Clean up's controls open under their button on the Colors step; what it changed is ringed meanwhile. */
-  const cleanUpOpen = ref(false)
   // Leaving a step keeps what it set: the crop converts on the way out, and a tool on the beads goes off with its step.
   watch(
     steps.step,
     (now, before) => {
       tool.value = undefined
       dragFrom.value = undefined
+      highlighted.value = undefined
       if (steps.showsBeads.value) removes.value = now !== 'background'
       if (before === 'crop') crop.done()
       if (now === 'crop') crop.enter()
@@ -732,16 +725,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     if (!catalog.value || catalog.value.id !== catalogId.value) return []
     return catalogSwatches(catalog.value, catalogSize(catalog.value, bead.value.size), remapPalette.value.colors, brandColors(brandOfColorCatalog(catalog.value.id)))
   })
-
-  /** The beads the Project would get at another number of colors, every other setting as it stands (the Colors
-   * neighbours, ticket 0904): the page's own path, sampled grid, reduction, Finish cap and Clean up. */
-  async function beadsAtColors(count: number): Promise<Grid> {
-    if (!frameSampled.value) return []
-    const reduced = await reducedFor(count)
-    if (!frameSampled.value) return []
-    const at = cleanUp.cleanedOf(reduced)
-    return convertFrame(at.raw, at.reduced, at.found)
-  }
 
   /** How many bead colors the beads use, counted after the match (ticket 0863): the rows not set to empty. */
   const usedColorCount = computed(() => rows.value.filter((row) => row.result).length)
@@ -801,7 +784,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     nextStep: steps.next,
     backStep: steps.back,
     showsBeads: steps.showsBeads,
-    cleanUpOpen,
     // Picture
     image,
     pictureSize,
@@ -918,6 +900,12 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     colorsCapped,
     maxColors,
     setMaxColors: (next: number) => (chosenColors.value = clamp(Math.round(next), MIN_IMAGE_COLORS, MAX_IMAGE_COLORS)),
+    /** Every Color catalog read so far, and reading them all: what Beads from lists. */
+    catalogs: everyCatalog.catalogs,
+    readCatalogs: everyCatalog.readAll,
+    /** Color by color's hover: the row pointed at and its beads on the Frame. */
+    highlight: (pictureHex: string | undefined) => (highlighted.value = pictureHex),
+    highlightedBeads,
     found,
     rows,
     usedColorCount,
@@ -933,25 +921,15 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     palette,
     remapPalette,
     remapSwatches,
-    /** Clean up (ticket 0906): Clean up stray beads, its strength and Drop colors used by few beads, with what each did. */
-    cleanUp,
-    /** Lighting (ticket 0908): its sliders, and the picture the beads are sampled from (what Compare shows). */
-    lighting,
-    // The Finish filter (ticket 0901)
+    // The Finish row (tickets 0901, 1356)
     finishes: finishes.finishes,
-    /** The Finishes that narrow the match: none under Exact, where they are kept, off. */
+    finishOptions: finishes.options,
+    /** The Finishes that narrow the match: none while all are ticked, and none under Exact. */
     finishesApplied: finishes.applied,
     toggleFinish: finishes.toggle,
     clearFinishes: finishes.clear,
     codesLeft: finishes.codesLeft,
-    measuredLeft: finishes.measuredLeft,
     finishesShort,
-    // The Colors neighbours (ticket 0904)
-    beadsAtColors,
-    /** The beads the Project would get now as the neighbours' middle shows them. */
-    beadsShown: grid,
-    /** A grid of beads as the Project renderer draws it, in this Bead and Weave (the neighbours' small pictures). */
-    drawnBeads: (cells: Grid) => framedGrid(cells, { ...weave.value, beadId: bead.value.id, bead: bead.value }),
     // Review and Create
     draftProject,
     beadCount,

@@ -183,14 +183,14 @@ onBeforeUnmount(() => endDrag())
 }
 
 /* The crop (ConvertImage card): a 1.5px ink line with a 4px canvas halo at 75%, the picture outside it dimmed as
-   `--found-dim`. */
+   `--convert-crop-dim`. */
 .convert-crop__line {
   position: absolute;
   pointer-events: none;
   outline: var(--convert-crop-line) solid var(--ink);
   box-shadow:
     0 0 0 calc(var(--convert-crop-line) + var(--convert-crop-halo)) var(--convert-crop-halo-color),
-    0 0 0 9999px var(--found-dim);
+    0 0 0 9999px var(--convert-crop-dim);
 }
 
 .convert-crop__handle {

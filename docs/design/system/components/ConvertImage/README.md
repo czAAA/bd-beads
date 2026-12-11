@@ -4,7 +4,7 @@ The Convert image page: an App page (ADR 0085, ADR 0086) where a picture becomes
 
 Built in ticket 0780 (As built, below). The phone and tablet layout is signed off (DS-4, ticket 0910: On a phone and a tablet, below) and built by tickets 0911 (the page, the dock, the sheets) and 0919 (the Colors list, Clean up and Lighting as phone sheets; until it lands each shows its popover's content in the sheet).
 
-**Which section wins (2026-12-11):** the stepped converter, D1 to D3 below (tickets 1350, 1351, 1352), wins over DS-1 to DS-4 and every older section and As built note wherever they differ. Its shell, with steps 1 and 2, is built (ticket 1353: As built, at the end); steps 3 to 6 hold the earlier settings until tickets 1354 to 1356. Retired by it, drawn nowhere: the DS-4 dock and DS-1's column and popovers; Height, Keep the picture's shape, the units and the marks; the doubling Width and Colors sliders; the neighbours card; Lighting; Clean up stray beads and Drop colors used by few beads; the Background switch, its two stages, its chip and the hatch over found beads; Create Project and Add to Canvas as the final button's names. The older sections stay as the record of what the app does today.
+**Which section wins (2026-12-11):** the stepped converter, D1 to D3 below (tickets 1350, 1351, 1352), wins over DS-1 to DS-4 and every older section and As built note wherever they differ. It is all in the app (tickets 1353 to 1356: As built, at the end). Retired by it, drawn nowhere: the DS-4 dock and DS-1's column and popovers; Height, Keep the picture's shape, the units and the marks; the doubling Width and Colors sliders; the neighbours card; Lighting; Clean up stray beads and Drop colors used by few beads; the Background switch, its two stages, its chip and the hatch over found beads; Create Project and Add to Canvas as the final button's names. The older sections are the record of earlier looks, not what the app does.
 
 ## The stepped converter (D1, ticket 1350), approved 2026-12-10, built by ticket 1353
 
@@ -73,7 +73,7 @@ Signed off on 2026-12-10 in the local design canvas "Convert image, step 3: Grid
 
 **Retired with this step, drawn nowhere:** Height, Keep the picture's shape, the beads | mm units, the marks, the Size popover, the doubling Width slider; the One bead | Whole grid switch the ticket proposed; the faint grid round the one bead.
 
-## Steps 4 to 6, Background, Colors, Color by color (D3, ticket 1352), approved 2026-12-11; step 4 built by ticket 1355, steps 5 and 6 not yet in the app
+## Steps 4 to 6, Background, Colors, Color by color (D3, ticket 1352), approved 2026-12-11, step 4 built by ticket 1355, steps 5 and 6 by ticket 1356
 
 Signed off on 2026-12-11 in the local design canvas "Convert image, steps 4–6" (`../bd-beads-ux/converter-colors-background/`; round 1 in `canvas-round1.html`, the last round in `canvas-options.html`): **1E · Board only** for the found background, **2B · One label column, Finish always on** for step 5, **3H · Outer rim** for Color by color's hover, with the hovered beads drawn as no color. Drawn on an iPad in landscape (1366×1024), dark, English. It fills in steps 4 to 6 of the stepped converter above and wins over DS-1 to DS-4 and the sections below (the Background popover and its two stages, the Colors popover, the neighbours card, Clean up, Lighting) wherever they differ. From step 4 on, the stage shows the **beads**, drawn as the editor's tiles (the Grid step's look, filled).
 
@@ -530,7 +530,7 @@ What the Colors list, Clean up and Lighting as sheets (DS-4, block 0911b) had to
 
 The shell of D1 is in the app: `ConvertImageWizard` is the picture beside `ConvertStepPanel`, with `ConvertStepFooter` across under both; one panel component per step (`ConvertPictureStep`, `ConvertCropStep`, `ConvertGridStep`, `ConvertBackgroundStep`, `ConvertColorsStep`, `ConvertColorByColorStep`), the step itself in `useConvertSteps`. The DS-4 dock and sheets, DS-1's column and popovers, and Create Project and Add to Canvas as button names are gone.
 
-- **Until tickets 1354 to 1356**, steps 3 to 6 hold the earlier settings, laid out in the panel: step 3 the Bead and Technique, Width and the Size section; step 4 the Background section, with its tool on the floating bar; step 5 the Colors slider with its neighbours' card in the panel's flow, where the colors come from, Clean up and Lighting, each opening under its row; step 6 the found-colors list, with Leave a color out on the floating bar. The background chip stands over the beads on steps 5 and 6 while something is found and not removed.
+- **Until tickets 1354 to 1356** (all since built), steps 3 to 6 held the earlier settings, laid out in the panel: step 3 the Bead and Technique, Width and the Size section; step 4 the Background section, with its tool on the floating bar; step 5 the Colors slider with its neighbours' card in the panel's flow, where the colors come from, Clean up and Lighting, each opening under its row; step 6 the found-colors list, with Leave a color out on the floating bar. The background chip stands over the beads on steps 5 and 6 while something is found and not removed.
 - **Step 1 with a picture** (not drawn in D1) shows the picture, and in the panel its name, size and Replace.
 - **Keep all** stands over the picture on the Crop step while the handles trim anything: it puts them back round the whole.
 - **A turn or a flip** moves the Background tool's marks with the picture's pixels rather than dropping them.
@@ -558,4 +558,18 @@ Step 4 is in the app as D3 draws it: `ConvertBackgroundStep` is the panel, `rend
 - **The tool at 0** takes patches as wide as at the found value.
 - **Removed on leaving the step:** while step 4 stands, the colors are counted from the whole picture, the found beads only left undrawn, so the slider converts nothing; leaving it removes them and counts the colors again. From then on their positions stay bare on the beads, apart from a left-out color's empty tiles.
 - **Timed at 1280 × 720** in WebKit on an Apple silicon Mac at 2×: entering the step about 0.45 s, a move of the slider 33 to 48 ms (found, tinted and drawn), leaving the step about 0.3 s.
+
+## As built (ticket 1356)
+
+Steps 5 and 6 are in the app as D3 draws them: `BeadsFinishColors` is Beads from, Finish and Colors, shown by `ConvertColorsStep` and by the reference image's Convert to beads popover (ReferenceImage card); `domain/patchOutline` and `rendering/convertRim` draw the hovered color on a canvas of its own over the beads. The Colors slider, the neighbours card, Clean up, Lighting and the Finish button's badge are gone, with the passes they ran: Convert image changes no bead after the match and joins no color for being used by few beads (the reference image's popover still does, ticket 0891). What the build settled:
+
+- **Beads from keeps its Info button** (not drawn in D3): it says what the choice does and that a catalog's colors are approximate or read from the maker's photographs or sample cards, which the retired line and legend under Colors said before.
+- **The list** names each catalog in the size its codes are taken in, with how many it has in that size.
+- **Finish** is kept as "all" when every one is ticked or none is: unticking the last one ticks them all again.
+- **The Colors stepper's most** is every color the picture has, at most 256, as its Info says.
+- **A row is pointed at** by a mouse or pen over it, a keyboard's focus in it, or a finger held on it (`TOOLTIP_HOLD_MS`) until it lifts; a press on one of its buttons is the button's own. A left-out row rims where its color was.
+- **A left-out color's beads** stay empty tiles and the found background stays bare board.
+- **On a panel too narrow** for a long name the button wraps it, and "12 → 7" goes under the Stepper.
+- **Timed at 1280 × 720** (1280 × 715 peyote and loom, a noisy picture) in WebKit on an Apple silicon Mac at 2×: the first hover 80 to 100 ms (it works out each bead's row), then 10 to 35 ms. The rects are filled one at a time: as one path WebKit took up to 6.5 s.
+- **Found beads on a staggered weave** are painted where their stagger puts them (`runBox`): step 4's overlay had cut half beads out of the ones beside them on peyote and brick stitch.
 

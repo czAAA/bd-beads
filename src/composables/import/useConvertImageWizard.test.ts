@@ -420,7 +420,9 @@ describe('useConvertImageWizard the match kept to chosen Finishes (ticket 0901)'
   it('names only codes of the one Finish on, or of one of several', async () => {
     const wizard = await opened()
     expect(wizard.codesLeft.value).toBe(6)
-    wizard.toggleFinish('matte')
+    // Every Finish starts ticked, so keeping matte alone is unticking the other two (ticket 1356).
+    wizard.toggleFinish('opaque')
+    wizard.toggleFinish('plated')
     expect(wizard.finishes.value).toEqual(['matte'])
     expect(wizard.codesLeft.value).toBe(2)
     expect(finishesUsed(wizard)).toEqual(['matte'])
@@ -433,7 +435,8 @@ describe('useConvertImageWizard the match kept to chosen Finishes (ticket 0901)'
 
   it('brings fewer colors out when fewer codes are left than asked, the count asked kept', async () => {
     const wizard = await opened()
-    wizard.toggleFinish('plated')
+    wizard.toggleFinish('opaque')
+    wizard.toggleFinish('matte')
     expect(wizard.codesLeft.value).toBe(1)
     expect(wizard.usedColorCount.value).toBe(1)
     expect(wizard.rows.value.map((row) => row.result?.code)).toEqual(['DB33'])
