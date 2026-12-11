@@ -92,7 +92,6 @@ export interface ColorsTranslations {
       /** The count line: `{count}` codes matched, and how many are shown past the cap. */
       codeCount: string
       firstShown: string
-      legendApproximate: string
       approximateName: string
       approximateBody: string
       measuredName: string

@@ -1,3 +1,4 @@
+import { colorCatalogIds } from '../../domain/beads'
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
@@ -100,7 +101,8 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     flow.open()
     await flushPromises()
     expect(flow.source.value).toBe('exact')
-    expect(deps.loadCatalog).not.toHaveBeenCalled()
+    // Every catalog is read, for Beads from's list and its counts (ticket 1356).
+    expect(deps.loadCatalog.mock.calls.map(([id]) => id)).toEqual(colorCatalogIds())
     expect(flow.colors.value).toBe(2)
   })
 

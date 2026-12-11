@@ -62,6 +62,7 @@ const Area = defineComponent({
           finishesShort: false,
           colors: 128,
           colorsMax: 256,
+          colorsCapped: true,
           swatches: ['#e63946', '#f1c40f', '#1d3557'],
           convertLabel: plural(locale.value, 14868, words.value.convert.button),
           replacedLabel: plural(locale.value, 1204, words.value.convert.replaces),

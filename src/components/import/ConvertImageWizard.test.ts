@@ -652,6 +652,20 @@ describe('ConvertImageWizard Color by color’s hover (ticket 1356)', () => {
     vi.useRealTimers()
   })
 
+  it('follows a keyboard’s focus, staying while it moves between the row’s buttons', async () => {
+    const { wrapper, wizard, marked } = await opened()
+    const row = rowOf(wrapper, '#ffffff')
+    const [change, empty] = ['remap', 'empty'].map((name) => row.get(`[data-testid="found-color-${name}"]`))
+    vi.spyOn(change!.element, 'matches').mockReturnValue(true)
+
+    await change!.trigger('focusin')
+    expect(marked()).toBeGreaterThan(0)
+    await change!.trigger('focusout', { relatedTarget: empty!.element })
+    expect(marked()).toBeGreaterThan(0)
+    await empty!.trigger('focusout', { relatedTarget: null })
+    expect(wizard.highlightedBeads.value).toBeUndefined()
+  })
+
   it('goes with the step', async () => {
     const { wrapper, wizard } = await opened()
     await rowOf(wrapper, '#ffffff').trigger('pointerenter', { pointerType: 'mouse' })

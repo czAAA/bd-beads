@@ -40,6 +40,8 @@ export function useConvertFinishes({ start = [], source, sourceTargets }: Conver
     codesLeft: computed(() => targets.value.length),
     /** The Finishes that narrow the match now: none when all are ticked, and none under Exact. */
     applied,
+    /** The colors a reduction is asked for: no more than the codes ticked Finishes leave (ticket 0901). */
+    asked: (colors: number) => (applied.value.length > 0 ? Math.min(colors, targets.value.length) : colors),
     /** Ticks or unticks a Finish. Every one ticked, or none, is kept as all. */
     toggle(finish: Finish) {
       const ticked = options.value.filter((option) => option.on).map((option) => option.finish)

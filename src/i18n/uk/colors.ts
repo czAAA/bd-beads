@@ -92,7 +92,6 @@ export const colors: ColorsTranslations = {
       info: 'Про ці кольори',
       codeCount: 'кодів: {count}',
       firstShown: 'показано перші {count}',
-      legendApproximate: 'приблизний',
       approximateName: 'Приблизний колір',
       approximateBody: 'Складений із родини кольору та покриття. Справжній бісер може виглядати інакше.',
       measuredName: 'Виміряний колір',

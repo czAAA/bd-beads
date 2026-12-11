@@ -499,11 +499,11 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   /** The number of colors: 12 at first, or every color where that is fewer; a part with fewer colors pulls it down. */
   const maxColors = computed(() => clamp(chosenColors.value, MIN_IMAGE_COLORS, colorsMax.value))
   /** Fewer codes left in the ticked Finishes than colors asked: as many colors come out as there are codes (ticket 0901). */
-  const finishesShort = computed(() => finishes.applied.value.length > 0 && finishes.codesLeft.value < maxColors.value)
+  const finishesShort = computed(() => finishes.asked(maxColors.value) < maxColors.value)
   /** What the picture's reduction is asked, to the codes left where the Finishes leave fewer. */
   const request = (): ReductionRequest => ({
     counts: frameSampled.value?.counts ?? new Map(),
-    asked: finishesShort.value ? finishes.codesLeft.value : maxColors.value,
+    asked: finishes.asked(maxColors.value),
     targets: targets.value,
     choices: choices.value,
     leastBeads: NO_LEAST_COLOR_BEADS,

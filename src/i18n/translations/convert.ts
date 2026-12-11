@@ -190,13 +190,12 @@ export interface ConvertTranslations {
       comparePicture: string
       compareSideBySideName: string
       comparePictureName: string
-      /** The match kept to chosen Finishes (ticket 0901, DS-2): the line under Colors with Finishes on (`{finishes}` their
-       * names in lower case, or `{count}` of them from 4), the Finish button's name with its count, why it is off, the
-       * too-few line and the foot's colors line (`{colors}` the colors, `{codes}` codesLeft), and Finish's note. */
+      /** The Finish row (tickets 0901, 1356): its value with all ticked, its note under the picture's own colors, the
+       * reason line where too few codes are left (`{colors}` the colors, `{codes}` codesLeft) and Finish's note. */
       finish: {
         /** Finish\'s value with every Finish ticked. */
         all: string
-        /** What joins the Finish names in `matched`: a short list, not a sentence, so no "and" (", ", Chinese "、"). */
+        /** What joins the ticked Finishes' names: a short list, not a sentence, so no "and" (", ", Chinese "、"). */
         separator: string
         offExact: string
         colorsShort: string

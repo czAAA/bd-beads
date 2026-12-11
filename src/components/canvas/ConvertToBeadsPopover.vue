@@ -30,6 +30,7 @@ const props = defineProps<{
   finishesShort: boolean
   colors: number
   colorsMax: number
+  colorsCapped: boolean
   /** The bead colors the conversion uses, most beads first. */
   swatches: readonly string[]
   convertLabel: string
@@ -104,6 +105,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('button, [tabindex="0"]
         :finishes-short="finishesShort"
         :colors="colors"
         :colors-max="colorsMax"
+        :colors-capped="colorsCapped"
         :found="found"
         @source="emit('source', $event)"
         @toggle-finish="emit('toggle-finish', $event)"

@@ -26,6 +26,7 @@ function mountPopover(props: Record<string, unknown> = {}) {
       finishesShort: false,
       colors: 14,
       colorsMax: 14,
+      colorsCapped: false,
       swatches: ['#ff0000', '#0000ff'],
       convertLabel: 'Convert 468 beads',
       ready: true,

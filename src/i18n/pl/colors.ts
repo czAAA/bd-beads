@@ -92,7 +92,6 @@ export const colors: ColorsTranslations = {
       info: 'O tych kolorach',
       codeCount: 'kodów: {count}',
       firstShown: 'pokazano pierwsze {count}',
-      legendApproximate: 'przybliżony',
       approximateName: 'Kolor przybliżony',
       approximateBody: 'Utworzony z rodziny kolorów i wykończenia. Prawdziwy koralik może wyglądać inaczej.',
       measuredName: 'Kolor zmierzony',

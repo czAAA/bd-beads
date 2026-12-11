@@ -141,11 +141,9 @@ describe('useConvertImageFlow', () => {
   })
 
   it('keeps the Finishes the match was kept to, and opens the next converter on them (ticket 0901)', async () => {
-    const { flow, convertChoices } = setup()
+    const { flow, convertChoices } = setup(pixels(), { ...FIRST_CONVERT_CHOICES, finishes: ['opaque', 'matte'] })
     flow.open({ ...NEW_PROJECT_DEFAULTS })
     const first = flow.session.value!
-    first.toggleFinish('matte')
-    first.toggleFinish('opaque')
     await first.setFile(picture)
     flow.session.value!.goToStep('colorByColor')
     flow.onCreate()

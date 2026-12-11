@@ -794,6 +794,7 @@ const drawingStyle = computed(() => {
                 :finishes-short="pictureBar.finishesShort.value"
                 :colors="pictureBar.colors.value"
                 :colors-max="pictureBar.colorsMax.value"
+                :colors-capped="pictureBar.colorsCapped.value"
                 :swatches="pictureBar.conversion.value?.colors ?? []"
                 :convert-label="pictureBar.convertLabel.value"
                 :replaced-label="pictureBar.replacedLabel.value"

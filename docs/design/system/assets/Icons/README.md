@@ -37,7 +37,7 @@ Ticket 0862 added two for Convert image. `flip` is the picture turned over left 
 
 Ticket 0883 added `convert-to-beads`: a small picture (a 9 × 9 frame, radius 2, with the `image` hill) at the top left, a curved arrow turning down from it, and four beads in a square at the bottom right (stroke 3.2, as `grid` draws them). The reference image's picture bar and its Convert popover's primary button: "this picture becomes beads". Chosen from seven drawn options on the ticket 0883 design canvas, because the bead grid alone read as Grid or Pattern, not as an action.
 
-Ticket 0900 added `clean-up`: two beads side by side (7 × 9 rounded rectangles, radius 2.5, at the bottom) and a small plus-shaped sparkle over the right one, which is the bead that was tidied. The Convert image page's Clean up button under Colors (DS-3): "stray beads were tidied into their neighbours' color". Drawn on the ticket 0900 design canvas.
+Ticket 1356 removed `clean-up` with the converter's Clean up.
 
 Ticket 0948 added `eye-off`: an eye (one closed 1.75 stroke, pointed at both ends, 17 wide), a ring for its pupil and the set's slash from corner to corner, as `cloud-off` and `pen-mode-off` draw theirs. The coffee screen's **No ads or tracking**: nothing watches what you do. It replaces `close` there, which read as Close.
 

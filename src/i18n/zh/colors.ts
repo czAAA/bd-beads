@@ -79,7 +79,6 @@ export const colors: ColorsTranslations = {
       info: '关于这些颜色',
       codeCount: '色号：{count}',
       firstShown: '显示前 {count} 个',
-      legendApproximate: '近似',
       approximateName: '近似颜色',
       approximateBody: '由颜色系列和表面处理生成。实际的珠子可能看起来不同。',
       measuredName: '实测颜色',

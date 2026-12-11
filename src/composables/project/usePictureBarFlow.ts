@@ -168,14 +168,17 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     if (!converting.value || !read || !at?.listed || offFor(at.box) || read.blob !== deps.picture()) return undefined
     return sampledColors(read.data, at.positions)
   })
+  const colorsSampled = computed(() => (sampled.value ? sampledColorCount(sampled.value) : 1))
   /** Every color the picture's beads sample, at most 256: the Colors stepper's most. */
-  const colorsMax = computed(() => Math.max(1, Math.min(MAX_IMAGE_COLORS, sampled.value ? sampledColorCount(sampled.value) : 1)))
+  const colorsMax = computed(() => Math.max(1, Math.min(MAX_IMAGE_COLORS, colorsSampled.value)))
+  /** Whether the picture has more colors than that, so the Info says so. */
+  const colorsCapped = computed(() => colorsSampled.value > MAX_IMAGE_COLORS)
   const colors = computed(() => Math.min(colorsMax.value, chosenColors.value ?? DEFAULT_MAX_IMAGE_COLORS))
   /** Fewer codes left in the ticked Finishes than colors asked: as many colors come out as there are codes. */
-  const finishesShort = computed(() => finishes.applied.value.length > 0 && finishes.codesLeft.value < colors.value)
+  const finishesShort = computed(() => finishes.asked(colors.value) < colors.value)
   const counted = computed(() => sampled.value && sampledCounts(sampled.value))
   // The reduction runs off the main thread (ticket 1163); the conversion before it stays until the new one is made.
-  const { reduced, reducing } = useColorReduction(() => conversionRequest(counted.value?.counts ?? new Map(), finishesShort.value ? finishes.codesLeft.value : colors.value, targets.value), deps.reducer)
+  const { reduced, reducing } = useColorReduction(() => conversionRequest(counted.value?.counts ?? new Map(), finishes.asked(colors.value), targets.value), deps.reducer)
   const finished = shallowRef<ReferenceConversion>()
   watch(
     [reducing, reduced],
@@ -319,6 +322,7 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     clearFinishes: finishes.clear,
     colors,
     colorsMax,
+    colorsCapped,
     conversion,
     /** Whether the colors are being reduced (ticket 1163): the popover shows a loading state, Convert waits. */
     reducing,
