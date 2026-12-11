@@ -292,3 +292,77 @@ Crop mode on the Convert image picture (ConvertImage card; the handle names are 
 | Crop (the button by the picture's thumbnail) | Обрезка | Обрізання | Абрэзка | 裁剪 | Recorte | Kadrowanie |
 | Done (leaves crop mode and converts the part) | Готово | Готово | Гатова | 完成 | Listo | Gotowe |
 | Choose the part of the picture to turn into beads. (Crop's Tooltip) | Выберите часть изображения, которая станет бисером. | Виберіть частину зображення, яка стане бісером. | Абярыце частку выявы, якая стане бісерам. | 选择图片中要变成珠子的部分。 | Elige la parte de la imagen que se convertirá en cuentas. | Wybierz część obrazu, która zamieni się w koraliki. |
+
+## Stepped converter copy (ticket 1350, D1)
+
+Approved 2026-12-10, not yet in the app (ConvertImage card, The stepped converter; StepFooter card). The step names are the words the app already uses for those things (the dock's Picture, Crop, the Background tool, the Colors label, Color by color), so each thing keeps one word (`oneWordPerThing`). A step's line is its chip's Tooltip and its panel head's line: one sentence, ending in a full stop. Step 2's line is Crop's existing Tooltip (ticket 1341). Back and Next are the Homepage's words, except in Chinese, where its "上一节 / 下一节" (section) becomes "上一步 / 下一步" (step). Convert is the one name of the final button for a new Project and for a reference image; the destination line is lowercase, like the column's labels, with the name in `ink`. Longest labels: "Колер за колерам" (be) and "Преобразовать" (ru) are the ones the footer is measured with; where they don't fit, every step shows its number only (StepFooter card).
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Picture (step 1) | Картинка | Картинка | Малюнак | 图片 | Imagen | Obraz |
+| Crop (step 2) | Обрезка | Обрізання | Абрэзка | 裁剪 | Recorte | Kadrowanie |
+| Grid (step 3) | Сетка | Сітка | Сетка | 网格 | Cuadrícula | Siatka |
+| Background (step 4) | Фон | Тло | Фон | 背景 | Fondo | Tło |
+| Colors (step 5) | Цвета | Кольори | Колеры | 颜色 | Colores | Kolory |
+| Color by color (step 6) | Цвет за цветом | Колір за кольором | Колер за колерам | 逐色查看 | Color por color | Kolor po kolorze |
+| Choose, paste or take the picture to turn into beads. (step 1's line) | Выберите, вставьте или сфотографируйте изображение, которое станет бисером. | Виберіть, вставте або сфотографуйте зображення, яке стане бісером. | Абярыце, устаўце або сфатаграфуйце выяву, якая стане бісерам. | 选择、粘贴或拍摄要变成珠子的图片。 | Elige, pega o haz una foto de la imagen que se convertirá en cuentas. | Wybierz, wklej lub zrób zdjęcie obrazu, który zamieni się w koraliki. |
+| Choose the part of the picture to turn into beads. (step 2's line, the existing Crop Tooltip) | Выберите часть изображения, которая станет бисером. | Виберіть частину зображення, яка стане бісером. | Абярыце частку выявы, якая стане бісерам. | 选择图片中要变成珠子的部分。 | Elige la parte de la imagen que se convertirá en cuentas. | Wybierz część obrazu, która zamieni się w koraliki. |
+| Choose the bead, the technique and how big the grid is. (step 3's line) | Выберите бисер, технику и размер сетки. | Виберіть бісер, техніку й розмір сітки. | Абярыце бісер, тэхніку і памер сеткі. | 选择珠子、技法和网格大小。 | Elige la cuenta, la técnica y el tamaño de la cuadrícula. | Wybierz koralik, technikę i rozmiar siatki. |
+| Leave the background out, or keep it. (step 4's line) | Уберите фон или оставьте его. | Приберіть тло або залиште його. | Прыбярыце фон або пакіньце яго. | 去掉背景，或保留它。 | Quita el fondo o déjalo. | Usuń tło lub je zostaw. |
+| Choose how many colors, and from which beads. (step 5's line) | Выберите, сколько цветов и из какого бисера. | Виберіть, скільки кольорів і з якого бісеру. | Абярыце, колькі колераў і з якога бісеру. | 选择颜色数量，以及用哪些珠子。 | Elige cuántos colores y de qué cuentas. | Wybierz, ile kolorów i z jakich koralików. |
+| Check each color found; change one or leave it out. (step 6's line) | Проверьте каждый найденный цвет: замените его или уберите. | Перевірте кожен знайдений колір: замініть його або приберіть. | Праверце кожны знойдзены колер: замяніце яго або прыбярыце. | 逐一检查找到的颜色，可替换或去掉。 | Revisa cada color encontrado; cámbialo o quítalo. | Sprawdź każdy znaleziony kolor; zmień go lub usuń. |
+| Back | Назад | Назад | Назад | 上一步 | Atrás | Wstecz |
+| Next | Дальше | Далі | Далей | 下一步 | Siguiente | Dalej |
+| Convert (step 6's button) | Преобразовать | Перетворити | Пераўтварыць | 转换 | Convertir | Konwertuj |
+| new Project · {name} (destination line) | новый проект · {name} | новий проєкт · {name} | новы праект · {name} | 新建项目 · {name} | nuevo proyecto · {name} | nowy projekt · {name} |
+| adds to · {project} (destination line, from a reference image) | добавится в · {project} | додасться до · {project} | дадасца ў · {project} | 添加到 · {project} | se añade a · {project} | trafi do · {project} |
+| Add a picture first. (beside Next before a picture; the existing string) | Сначала добавьте изображение. | Спочатку додайте зображення. | Спачатку дадайце выяву. | 请先添加图片。 | Primero añade una imagen. | Najpierw dodaj obraz. |
+| Beads come in step 4. (Compare's Tooltip on steps 1 to 3) | Бисер появится на шаге 4. | Бісер з'явиться на кроці 4. | Бісер з'явіцца на кроку 4. | 珠子在第 4 步出现。 | Las cuentas aparecen en el paso 4. | Koraliki pojawią się w kroku 4. |
+| Converting the picture (Loading line on a re-convert; no full stop, like "Reading the picture") | Преобразуем изображение | Перетворюємо зображення | Пераўтвараем выяву | 正在转换图片 | Convirtiendo la imagen | Konwertowanie obrazu |
+| Nothing to set until a picture is in. (step 1's panel) | Пока нет изображения, настраивать нечего. | Поки немає зображення, налаштовувати нічого. | Пакуль няма выявы, наладжваць няма чаго. | 添加图片后才有可设置的内容。 | No hay nada que ajustar hasta que haya una imagen. | Nie ma czego ustawiać, dopóki nie ma obrazu. |
+| No picture yet (the result line before a picture) | Изображения пока нет | Зображення поки немає | Выявы пакуль няма | 还没有图片 | Aún no hay imagen | Brak obrazu |
+| {file} · {width}×{height} px (the result line, steps 1 to 3) | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px |
+| {grid} beads · {colors} (the result line, steps 4 to 6; {colors} is the plural "12 colors") | {grid} бисерин · {colors} | {grid} бісерин · {colors} | {grid} бісерын · {colors} | {grid} 颗珠子 · {colors} | {grid} cuentas · {colors} | {grid} koralików · {colors} |
+| turn and flip · picture (the Crop panel's labels; Turn 90°, Flip left to right and Replace are the existing strings) | поворот и отражение · изображение | поворот і віддзеркалення · зображення | паварот і адлюстраванне · выява | 旋转和翻转 · 图片 | girar y voltear · imagen | obrót i odbicie · obraz |
+
+## Grid step copy (ticket 1351, D2)
+
+Approved 2026-12-10, not yet in the app (ConvertImage card, Step 3, Grid). **Grid size** is the owner's word for the width of one bead on the picture; it is a size, so each language uses its word for size, not for step or scale. "Bead" here is one bead (ru бисерина, uk бісерина, be бісерына), as in the result line. Width keeps the app's existing `widthLabel`; Turn the grid 90° is built on Crop's existing "Turn 90°". The section labels are lowercase like the column's others. The limit reasons are written under their Stepper and end in a full stop; numbers keep the app's "×" with spaces round it.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| bead and technique (section label) | бисер и техника | бісер і техніка | бісер і тэхніка | 珠子和技法 | cuenta y técnica | koralik i technika |
+| size (section label) | размер | розмір | памер | 尺寸 | tamaño | rozmiar |
+| Grid size (Stepper label) | Размер сетки | Розмір сітки | Памер сеткі | 网格大小 | Tamaño de cuadrícula | Rozmiar siatki |
+| grid size · {n} px (pill on the picture) | размер сетки · {n} px | розмір сітки · {n} px | памер сеткі · {n} px | 网格大小 · {n} px | tamaño de cuadrícula · {n} px | rozmiar siatki · {n} px |
+| The size of one bead on the picture, in its pixels. (Grid size's Info) | Размер одной бисерины на изображении, в его пикселях. | Розмір однієї бісерини на зображенні, у його пікселях. | Памер адной бісерыны на выяве, у яе пікселях. | 一颗珠子在图片上的大小，以图片像素计。 | El tamaño de una cuenta en la imagen, en sus píxeles. | Rozmiar jednego koralika na obrazie, w jego pikselach. |
+| What grid size is (that Info button's name) | Что такое размер сетки | Що таке розмір сітки | Што такое памер сеткі | 什么是网格大小 | Qué es el tamaño de cuadrícula | Czym jest rozmiar siatki |
+| Grid size in picture pixels (the number's name) | Размер сетки в пикселях изображения | Розмір сітки в пікселях зображення | Памер сеткі ў пікселях выявы | 网格大小（图片像素） | Tamaño de cuadrícula en píxeles de la imagen | Rozmiar siatki w pikselach obrazu |
+| Smaller grid size · Bigger grid size (− and +) | Меньше сетка · Больше сетка | Менша сітка · Більша сітка | Меншая сетка · Большая сетка | 缩小网格 · 放大网格 | Cuadrícula más pequeña · Cuadrícula más grande | Mniejsza siatka · Większa siatka |
+| beads across (after Width) | бисерин в ширину | бісерин завширшки | бісерын у шырыню | 颗（横向） | cuentas de ancho | koralików wszerz |
+| Fewer beads across · More beads across (Width's − and +) | Меньше в ширину · Больше в ширину | Менше завширшки · Більше завширшки | Менш у шырыню · Больш у шырыню | 减少横向珠子 · 增加横向珠子 | Menos de ancho · Más de ancho | Mniej wszerz · Więcej wszerz |
+| Show the whole grid | Показать всю сетку | Показати всю сітку | Паказаць усю сетку | 显示整个网格 | Mostrar toda la cuadrícula | Pokaż całą siatkę |
+| Back to one bead | Назад к одной бисерине | Назад до однієї бісерини | Назад да адной бісерыны | 返回单颗珠子 | Volver a una cuenta | Wróć do jednego koralika |
+| Put the cell on one bead of the picture, then size it by its corners or here. Then show the whole grid to check it lines up to the far edge. (the size label's Info) | Поставьте клетку на одну бисерину изображения и подгоните её размер за углы или здесь. Потом покажите всю сетку и проверьте, что она совпадает до дальнего края. | Поставте клітинку на одну бісерину зображення й підженіть її розмір за кути або тут. Потім покажіть усю сітку й перевірте, що вона збігається до дальнього краю. | Пастаўце клетку на адну бісерыну выявы і падгоніце яе памер за вуглы або тут. Потым пакажыце ўсю сетку і праверце, што яна супадае да далёкага краю. | 把格子放在图片中的一颗珠子上，拖动四角或在这里调整大小。然后显示整个网格，检查它到远端是否对齐。 | Pon la celda sobre una cuenta de la imagen y ajusta su tamaño por las esquinas o aquí. Luego muestra toda la cuadrícula para comprobar que encaja hasta el borde lejano. | Ustaw komórkę na jednym koraliku obrazu i dopasuj jej rozmiar za rogi lub tutaj. Potem pokaż całą siatkę i sprawdź, czy pasuje aż do dalszej krawędzi. |
+| How to set the grid (that Info button's name) | Как настроить сетку | Як налаштувати сітку | Як наладзіць сетку | 如何设置网格 | Cómo ajustar la cuadrícula | Jak ustawić siatkę |
+| Bead: top-left corner (and the other three; the one bead's handles) | Бисерина: левый верхний угол | Бісерина: лівий верхній кут | Бісерына: левы верхні вугал | 珠子：左上角 | Cuenta: esquina superior izquierda | Koralik: lewy górny róg |
+| Turn the grid 90° | Повернуть сетку на 90° | Повернути сітку на 90° | Павярнуць сетку на 90° | 将网格旋转 90° | Girar la cuadrícula 90° | Obróć siatkę o 90° |
+| The most is 1280 × 720 beads. (Grid size's − at the cap) | Не больше 1280 × 720 бисерин. | Не більше ніж 1280 × 720 бісерин. | Не больш за 1280 × 720 бісерын. | 最多 1280 × 720 颗珠子。 | Como máximo 1280 × 720 cuentas. | Najwyżej 1280 × 720 koralików. |
+| The least is 8 beads on the short side. (Grid size's + at the other end) | Не меньше 8 бисерин по короткой стороне. | Не менше ніж 8 бісерин по короткій стороні. | Не менш за 8 бісерын па кароткім баку. | 短边最少 8 颗珠子。 | Como mínimo 8 cuentas en el lado corto. | Co najmniej 8 koralików na krótszym boku. |
+| The most is 1280 beads across. (Width's +) | Не больше 1280 бисерин в ширину. | Не більше ніж 1280 бісерин завширшки. | Не больш за 1280 бісерын у шырыню. | 横向最多 1280 颗珠子。 | Como máximo 1280 cuentas de ancho. | Najwyżej 1280 koralików wszerz. |
+| The least is 8 beads across. (Width's −) | Не меньше 8 бисерин в ширину. | Не менше ніж 8 бісерин завширшки. | Не менш за 8 бісерын у шырыню. | 横向最少 8 颗珠子。 | Como mínimo 8 cuentas de ancho. | Co najmniej 8 koralików wszerz. |
+| {w} × {h} beads · {a} × {b} cm (step 3's result line) | {w} × {h} бисерин · {a} × {b} см | {w} × {h} бісерин · {a} × {b} см | {w} × {h} бісерын · {a} × {b} см | {w} × {h} 颗珠子 · {a} × {b} 厘米 | {w} × {h} cuentas · {a} × {b} cm | {w} × {h} koralików · {a} × {b} cm |
+| The Canvas's bead and technique: the beads go where the picture lies on the Canvas. (from a reference image) | Бисер и техника холста: бисер ляжет туда, где лежит изображение на холсте. | Бісер і техніка полотна: бісер ляже туди, де лежить зображення на полотні. | Бісер і тэхніка палатна: бісер ляжа туды, дзе ляжыць выява на палатне. | 画布的珠子和技法：珠子会放在图片在画布上的位置。 | La cuenta y la técnica del lienzo: las cuentas van donde está la imagen en el lienzo. | Koralik i technika płótna: koraliki trafią tam, gdzie leży obraz na płótnie. |
+
+## Background, Colors and Color by color copy (ticket 1352, D3)
+
+Approved 2026-12-11, not yet in the app (ConvertImage card, Steps 4 to 6). Everything else these steps say is an existing string, kept as it is: How much to take, its ends and Info, "found · {n}% of the picture", "tap or drag over beads to keep them or take them away", Undo, Redo, Start over, Finish, "The picture's own colors have no Finish.", "Picture's own", "The picture's own colors (not beads)", Colors and its Info, the fewer-found read-out and reason line, the Color by color row's words (From picture, Becomes, Beads, Keep exact, Change, Empty, Remapped, Leave a color out), "beads needed {count} · ≈ {grams}". **Beads from** replaces "colors from" (`matchTo`): the choice is which beads, and "colors" is the number under it. Finish's **All** is the Finish list's own word for every value on; the ticked Finishes are joined with the existing `finish.separator`. The section labels are lowercase like the column's others.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| background (step 4's section label) | фон | тло | фон | 背景 | fondo | tło |
+| background tool (step 4's section label) | инструмент «Фон» | інструмент «Тло» | інструмент «Фон» | 背景工具 | herramienta Fondo | narzędzie Tło |
+| beads and colors (step 5's section label) | бисер и цвета | бісер і кольори | бісер і колеры | 珠子和颜色 | cuentas y colores | koraliki i kolory |
+| Beads from (replaces "colors from") | Бисер из | Бісер з | Бісер з | 珠子来自 | Cuentas de | Koraliki z |
+| All (Finish's value, every Finish ticked) | Все | Усі | Усе | 全部 | Todos | Wszystkie |
+| Fewer colors · More colors (the Colors Stepper's − and +) | Меньше цветов · Больше цветов | Менше кольорів · Більше кольорів | Менш колераў · Больш колераў | 减少颜色 · 增加颜色 | Menos colores · Más colores | Mniej kolorów · Więcej kolorów |
