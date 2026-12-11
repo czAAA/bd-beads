@@ -113,8 +113,6 @@ export interface ConvertTranslations {
       bandMakeEmpty: string
       bandBackground: string
       bandCompare: string
-      /** The Colors slider's max end ("max {value}"). */
-      maxLabel: string
       /** The Colors slider's hint, `{n}` every color the picture has; the Color by color row and its empty count. */
       colorsHint: string
       /** The hint while the picture has more colors than the slider offers (MAX_IMAGE_COLORS). */
@@ -141,8 +139,6 @@ export interface ConvertTranslations {
       beadPaletteNoteCards: string
       exact: string
       codesInSize: PluralForms
-      /** The count line's measured part (ticket 0905): the codes left in the Finishes whose color was read. */
-      measuredIn: string
       /** The found-colors table's headings (Empty and Change are the buttons' names). */
       fromPicture: string
       becomes: string
@@ -173,9 +169,11 @@ export interface ConvertTranslations {
        * meanwhile, and Flip. */
       pictureLabel: string
       beadAndTechnique: string
-      matchedBead: string
-      matchedExact: string
       colorsLabel: string
+      /** Step 5's section label and the Colors stepper's buttons (ticket 1356). */
+      beadsAndColors: string
+      fewerColors: string
+      moreColors: string
       whatPictures: string
       readingDetail: string
       readingLine: string
@@ -184,42 +182,6 @@ export interface ConvertTranslations {
       resultBeadsNeededCount: string
       /** The crop on the picture (ticket 1341): Keep all, on the Crop step. */
       keepAll: string
-      /** Clean up (ticket 0906, DS-3): the popover's title, the button's name (`{line}` its first line), Info, switch,
-       * steps and their off reason, the counts, the pixel-art lines, and Drop colors used by few beads with its Info, stepper names
-       * and result (`colorsJoined` then `joinedBeads`, joined by " · "). */
-      cleanUp: {
-        title: string
-        whatDoes: string
-        whatDoesBody: string
-        strayBeads: string
-        strength: string
-        light: string
-        medium: string
-        strong: string
-        turnOnFirst: string
-        cleaned: PluralForms
-        none: string
-        smallJoined: PluralForms
-        off: string
-        left: PluralForms
-        offForPixelArt: string
-        everyPixel: string
-        pixelArtLine: string
-        singleKept: PluralForms
-        smallColors: string
-        smallColorsWhat: string
-        smallColorsBody: string
-        under: string
-        leastBeads: string
-        fewer: string
-        more: string
-        stepOff: string
-        colorsJoined: PluralForms
-        joinedBeads: PluralForms
-        everyColorStays: string
-        /** The Clean up button's first line with its name before it (ticket 0966): "Clean up · off for pixel art". */
-        named: string
-      }
       /** Compare (ticket 0909): the chips over its halves, the narrow bar's Beads | Picture ("Show"), the preview's names. */
       compareChipPicture: string
       compareChipBeads: string
@@ -232,43 +194,14 @@ export interface ConvertTranslations {
        * names in lower case, or `{count}` of them from 4), the Finish button's name with its count, why it is off, the
        * too-few line and the foot's colors line (`{colors}` the colors, `{codes}` codesLeft), and Finish's note. */
       finish: {
-        matched: string
-        matchedMany: PluralForms
+        /** Finish\'s value with every Finish ticked. */
+        all: string
         /** What joins the Finish names in `matched`: a short list, not a sentence, so no "and" (", ", Chinese "、"). */
         separator: string
-        buttonOn: string
         offExact: string
-        tooFew: PluralForms
         colorsShort: string
         codesLeft: PluralForms
         note: string
-      }
-      /** One color fewer and one more (ticket 0904, DS-2): the card's and its field's name, the field's label and range
-       * (`{max}` the most colors), the ends in place of a neighbour, the slider's right end past its last value
-       * (`{value}`), and why a neighbour that gives the beads shown is off. */
-      neighbours: {
-        name: string
-        typeNumber: string
-        range: string
-        noFewer: string
-        noMore: string
-        pastEnd: string
-        same: string
-      }
-      /** Brightness, Contrast and Saturation (ticket 0908, DS-3): the Lighting row, its sun button, the Lighting
-       * popover, each slider's name, ends (less, more) and reset, and the column's line naming the moved ones. */
-      lighting: {
-        more: string
-        title: string
-        whatDoes: string
-        whatDoesBody: string
-        brightness: string
-        contrast: string
-        saturation: string
-        ends: Record<'brightness' | 'contrast' | 'saturation', readonly [string, string]>
-        reset: string
-        atZero: string
-        moved: string
       }
       /** Fewer colors found than asked (ticket 0928): the Colors slider's value with both numbers, and the result's
        * colors where the picture has no more to give in the colors matched to. */

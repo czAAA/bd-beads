@@ -13,32 +13,16 @@ const props = {
   readClipboardImage: async () => undefined,
 }
 
-// On touch the converter's small controls take a finger (ticket 0962): the Lighting row's sun, each Lighting slider
-// and its reset, and Small colors join's −, number and +, each across `touch-target`, none over another.
+// On touch the converter's small controls take a finger (tickets 0962, 1356): the Colors step's Beads from and Finish
+// buttons and the Colors stepper's −, number and +, each across `touch-target`, none over another.
 describe('the Convert image page on touch (ticket 0962)', () => {
-  it('gives the Lighting row, the Lighting sliders and Small colors join’s stepper a touch-target hit area each', async () => {
+  it('gives Beads from, Finish and the Colors stepper a touch-target hit area each', async () => {
     expectTouchScreen()
     const { root } = await mountAt(ConvertPageHost, props, { locale: 'en', width: 1366 })
     await goToStep(root, 'colors')
-    const least = tokenPx(document.body, '--touch-target')
-    root.querySelector('[data-testid="convert-lighting-more"]')!.scrollIntoView({ block: 'center' })
-    expect(hitAreaProblems(byTestid(root, ['convert-lighting-more']), least)).toEqual([])
-
-    root.querySelector<HTMLElement>('[data-testid="convert-lighting-more"]')!.click()
     await settleForMeasuring()
-    const sliders = [...root.querySelectorAll('[data-testid="convert-lighting-sliders"] input[type="range"]')]
-    const resets = [...root.querySelectorAll('[data-testid="convert-lighting-sliders"] .convert-lighting-sliders__reset')]
-    expect(sliders.length).toBeGreaterThan(1)
-    expect(resets.length).toBe(sliders.length)
-    const lighting = Object.fromEntries([...sliders.map((slider, index) => [`slider ${index}`, slider]), ...resets.map((reset, index) => [`reset ${index}`, reset])])
-    root.querySelector('[data-testid="convert-lighting-sliders"]')!.scrollIntoView({ block: 'center' })
-    expect(hitAreaProblems(lighting, least)).toEqual([])
-
-    root.querySelector<HTMLElement>('[data-testid="convert-clean-up-button"]')!.click()
-    await settleForMeasuring()
-    const stepper = byTestid(root, ['convert-small-colors-fewer', 'convert-small-colors-more'])
-    stepper.value = root.querySelector('[data-testid="convert-small-colors-value"] button')!
-    root.querySelector('[data-testid="convert-small-colors-fewer"]')!.scrollIntoView({ block: 'center' })
-    expect(hitAreaProblems(stepper, least)).toEqual([])
+    const controls = byTestid(root, ['bead-choice-source', 'bead-choice-finish', 'bead-choice-fewer', 'bead-choice-more'])
+    controls.value = root.querySelector('[data-testid="bead-choice-colors"] button')!
+    expect(hitAreaProblems(controls, tokenPx(document.body, '--touch-target'))).toEqual([])
   })
 })

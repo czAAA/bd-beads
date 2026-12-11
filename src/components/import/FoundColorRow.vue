@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, provide, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, provide, ref } from 'vue'
 import { provideBeadColors, type BeadColors } from '../../composables/palette/useBeadColors'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import { controlAction } from '../../composables/shell/controlRegistry'
@@ -8,6 +8,7 @@ import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { useRevealWhenOpen } from '../../composables/ui/useRevealWhenOpen'
 import type { BeadColorRow, TargetColor } from '../../domain/convertColors'
 import { fillBlanks } from '../../domain/fillBlanks'
+import { TOOLTIP_HOLD_MS } from '../../domain/hold'
 import { isAddedColorId } from '../../domain/palette'
 import { colorLabel, type LabelledColor } from '../../i18n/colorLabel'
 import { formatList } from '../../i18n/listFormat'
@@ -111,6 +112,29 @@ const selectedColorId = computed(() => {
 /** The found color's hex, which the picker marks as the Custom color's when no Palette swatch holds it. */
 const customColor = computed(() => props.row.result?.hex)
 
+// Pointing at the row rims its color's beads on the stage (ticket 1356): a mouse or pen over it, a keyboard's focus in
+// it, or a finger held on it, until it lifts. A press on a button is the button's own.
+const point = (on: boolean) => wizard.highlight(on ? props.row.pictureHexes[0] : undefined)
+let holding: ReturnType<typeof setTimeout> | undefined
+function onEnter(event: PointerEvent) {
+  if (event.pointerType !== 'touch') point(true)
+}
+function onDown(event: PointerEvent) {
+  if (event.pointerType !== 'touch' || (event.target as Element).closest('button')) return
+  holding = setTimeout(() => point(true), TOOLTIP_HOLD_MS)
+}
+function onRelease() {
+  clearTimeout(holding)
+  point(false)
+}
+function onFocus(event: FocusEvent) {
+  if ((event.target as Element).matches(':focus-visible')) point(true)
+}
+function onBlur(event: FocusEvent) {
+  if (!(event.currentTarget as Element).contains(event.relatedTarget as Node | null)) point(false)
+}
+onBeforeUnmount(onRelease)
+
 /** The Bead colors list, as the popover's own: picking a code remaps to it, and the code joins the grid. */
 const beadColors: BeadColors = {
   available: computed(() => wizard.hasCatalog.value),
@@ -148,7 +172,18 @@ useRevealWhenOpen(rowEl, () => props.open)
 
 <template>
   <li ref="rowEl" class="found-color" :class="{ 'found-color--open': open }" data-testid="found-color" :data-picture-hex="row.pictureHexes.join(' ')">
-    <div class="found-color__row" role="group" :aria-label="rowName">
+    <div
+      class="found-color__row"
+      role="group"
+      :aria-label="rowName"
+      @pointerenter="onEnter"
+      @pointerleave="onRelease"
+      @pointerdown="onDown"
+      @pointerup="$event.pointerType === 'touch' && onRelease()"
+      @pointercancel="onRelease"
+      @focusin="onFocus"
+      @focusout="onBlur"
+    >
       <span class="found-color__from" aria-hidden="true">
         <span class="found-color__swatch" :style="pictureSwatch" data-testid="found-color-picture" />
         <AppIcon class="found-color__arrow" name="arrow-down" :size="12" />
@@ -242,9 +277,12 @@ useRevealWhenOpen(rowEl, () => props.open)
   padding: 0 var(--space-4) 0 var(--space-6);
 }
 
+/* A finger held on a row shows its color on the stage, so it selects no text and opens no callout. */
 @media (pointer: coarse) {
   .found-color__row {
     min-height: var(--panel-row-two-line-touch);
+    -webkit-touch-callout: none;
+    user-select: none;
   }
 }
 

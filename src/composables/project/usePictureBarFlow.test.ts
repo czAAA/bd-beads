@@ -134,7 +134,6 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     flow.setSource('toho')
     await flushPromises()
     expect(deps.loadCatalog).toHaveBeenCalledWith('toho')
-    expect(flow.sourceSize.value).toBe('11/0')
     flow.convert()
     expect(beadsOfLayer(harness.project, 'canvas')[3]).toMatchObject({ 0: '#ff1010', 3: '#1010ff' })
     expect(harness.project.paletteCodes).toMatchObject({ '#ff1010': { catalog: 'toho', code: '45' }, '#1010ff': { catalog: 'toho', code: '46' } })

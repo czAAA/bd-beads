@@ -46,7 +46,7 @@ describe('useConvertImageFlow', () => {
 
   it('says nothing of a new Project when Add to Canvas puts the beads on the open one (ticket 0968)', async () => {
     const { showToast, flow } = setup(pixels(120, 80))
-    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', lie: { left: 3, top: 2, across: 30 }, source: 'exact' as const, colors: 1 }
+    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', lie: { left: 3, top: 2, across: 30 }, source: 'exact' as const, colors: 1, finishes: [] }
     await flow.openFromReference(request, formValues)
     flow.session.value!.goToStep('colorByColor')
     flow.onCreate()
@@ -56,7 +56,7 @@ describe('useConvertImageFlow', () => {
   it('opens from the reference image\'s All settings with its size, match and colors set, and adds the beads to the Canvas (ticket 0883)', async () => {
     const remembered: ConvertChoices = { beadId: 'toho/round/11-0', technique: 'loom', techniqueSettings: {} }
     const { appPage, addProject, addToCanvas, convertChoices, flow } = setup(pixels(120, 80), remembered)
-    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', lie: { left: 3, top: 2, across: 30 }, source: 'exact' as const, colors: 1 }
+    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', lie: { left: 3, top: 2, across: 30 }, source: 'exact' as const, colors: 1, finishes: [] }
     await flow.openFromReference(request, formValues)
     const wizard = flow.session.value!
     expect(appPage.page.value).toBe('convert-image')

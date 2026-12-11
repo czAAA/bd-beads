@@ -59,7 +59,7 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
     scope = effectScope()
     fromReference = request
     // From the reference image the page keeps what it was opened with; else what this device used last (ticket 0893).
-    const { start, source, finishes } = request ? { start: draft, source: undefined, finishes: undefined } : converterStart(draft, deps.convertChoices.value)
+    const { start, source, finishes } = request ? { start: draft, source: undefined, finishes: request.finishes } : converterStart(draft, deps.convertChoices.value)
     const wizard = scope.run(() =>
       useConvertImageWizard({ start, startSource: source, startFinishes: finishes, decodeImage: deps.decodeImage, loadCatalog: deps.loadCatalog, addsToCanvas: !!request }),
     )!
@@ -70,7 +70,7 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
   }
 
   /** All settings in the reference image's Convert to beads (ticket 0883, ConvertImage card): the page opens with the
-   * picture, the Canvas's grid where it lies, the open Project's Bead and Weave, the match and the color count set, and
+   * picture, the Canvas's grid where it lies, the open Project's Bead and Weave, the match, its Finishes and the color count set, and
    * ends in Add to Canvas. */
   async function openFromReference(request: AllSettingsRequest, draft: CreateProjectInput): Promise<void> {
     const wizard = open(draft, undefined, request)

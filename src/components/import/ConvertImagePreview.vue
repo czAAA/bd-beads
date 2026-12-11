@@ -13,12 +13,12 @@ import { turnedBackPoint } from '../../domain/convertGrid'
 import type { ConvertLayout } from '../../domain/convertLayout'
 import type { PixelData } from '../../domain/imageConversion'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { beadCell, beadRoundness, describeWeave } from '../../domain/weave'
+import { beadCell, describeWeave } from '../../domain/weave'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
-import { BEAD_GAP_PX, bodyCorner, drawsTouching, LIGHT_THEME } from '../../rendering/beadLook'
-import { drawCleanedRings } from '../../rendering/cleanedRings'
+import { BEAD_GAP_PX, LIGHT_THEME } from '../../rendering/beadLook'
 import { beadsPath, foundColors, freshColor, type FoundBeads } from '../../rendering/convertFound'
+import { drawPatches } from '../../rendering/convertRim'
 import { drawsDraft, renderDraft, usesDraftLook } from '../../rendering/draftRenderer'
 import { renderProject } from '../../rendering/projectRenderer'
 import { spaceOf } from '../../rendering/space'
@@ -34,7 +34,7 @@ import LoadingState from '../ui/LoadingState.vue'
 
 // Convert image's picture and beads (ConvertImage card D1, DS-3; tickets 0747, 0780, 0787, 0896, 0909, 1353): the drop
 // zone before a picture, the picture itself on the first three steps (the crop's handles on Crop), then the beads, the
-// found background left bare (ticket 1355); the floating bar holds the step's tool and Compare.
+// found background left bare (ticket 1355), the floating bar the step's tool and Compare; a pointed-at color is rimmed.
 const props = withDefaults(defineProps<{ layout?: ConvertLayout }>(), { layout: 'desktop' })
 const emit = defineEmits<{ paste: [] }>()
 /** Phone, Tablet and Side (DS-4, ticket 0911): the beads fit close, with the bar and zoom chip of the phone. */
@@ -224,12 +224,9 @@ watchPostEffect(() => {
   const { width, height } = drawnSize.value
   const { pixelRatio, bitmapWidth, bitmapHeight } = fitBitmap(canvas)
   if (compare.pictureAlone.value) return drawPicture(context, pixelRatio)
-  // A block too big to draw bead by bead is drawn coarsely (draftRenderer): while a handle moves the part, where its
-  // beads are too small on screen to show their shape, and always past MOST_BEADS_DRAWN (ticket 1354, up to 1280 × 720).
   const { columns, rows } = lattice.value
   const bare = foundBeads()
-  const coarse = wizard.approximate.value || drawsDraft(scale.value * pixelRatio) || columns * rows > MOST_BEADS_DRAWN
-  if (coarse && usesDraftLook(wizard.technique.value, columns * rows)) {
+  if (drawsCoarsely(pixelRatio)) {
     renderDraft(context, {
       technique: wizard.technique.value,
       techniqueSettings: wizard.techniqueSettings.value,
@@ -245,37 +242,67 @@ watchPostEffect(() => {
   // The board look in light whatever the app's theme (ticket 150), as the Project will print.
   renderProject(context, { project: drawn, space: at, region: { x: 0, y: 0, width, height }, zoom: scale.value, pixelRatio, theme: LIGHT_THEME, rowMarks: false })
   if (bare) drawBare(context, pixelRatio, bare)
-  if (wizard.step.value === 'colors' && wizard.cleanUpOpen.value) drawRings(context, pixelRatio)
 })
 
-/** Clean up open on the Colors step (ticket 0906): every bead it changed ringed in `marker`, a bead's step apart read off the view. */
-function drawRings(context: CanvasRenderingContext2D, pixelRatio: number) {
-  const changed = wizard.cleanUp.changedBeads.value
-  const at = lattice.value
-  const size = grid.value
-  const shown = view.value
-  if (!changed || !at || !size || !shown || !paneEl.value) return
-  const centre = (row: number, column: number) => shown.beadToPoint({ row: at.frameRow + row, column: at.frameColumn + column })
-  const roundness = beadRoundness(wizard.technique.value, cell.value)
-  // Rings are drawn only over the full render, never the draft one, so the beads are the screen's.
-  const touching = drawsTouching(roundness, 1, LIGHT_THEME)
-  const gap = touching ? 0 : BEAD_GAP_PX * scale.value
-  const step = { width: Math.abs(centre(0, 1).x - centre(0, 0).x), height: Math.abs(centre(1, 0).y - centre(0, 0).y) }
-  const style = getComputedStyle(paneEl.value)
-  // The ring is as thick as it stands off the bead (DS-3: 2px, 2 outside).
-  const ring = parseFloat(style.getPropertyValue('--convert-cleaned-ring'))
-  const bead = { width: step.width - gap, height: step.height - gap }
-  drawCleanedRings(context, {
-    changed,
-    columns: size.columns,
-    centre: ({ row, column }) => centre(row, column),
-    bead: { ...bead, roundness: bodyCorner(roundness * bead.width, bead.width, bead.height, LIGHT_THEME) / bead.width },
-    ring,
-    gap: ring,
-    color: style.getPropertyValue('--marker').trim(),
-    pixelRatio,
-  })
+/** A block too big to draw bead by bead is drawn coarsely (draftRenderer): while a handle moves the part, where its
+ * beads are too small on screen to show their shape, and always past MOST_BEADS_DRAWN (ticket 1354, up to 1280 × 720). */
+function drawsCoarsely(pixelRatio: number) {
+  const { columns, rows } = lattice.value!
+  const coarse = wizard.approximate.value || drawsDraft(scale.value * pixelRatio) || columns * rows > MOST_BEADS_DRAWN
+  return coarse && usesDraftLook(wizard.technique.value, columns * rows)
 }
+
+// --- Color by color's hover (ticket 1356) ------------------------------------------------------------------------------
+
+const patchesEl = ref<HTMLCanvasElement>()
+const patches = computed(() => {
+  const marked = wizard.highlightedBeads.value
+  const size = grid.value
+  if (wizard.step.value !== 'colorByColor' || compare.pictureAlone.value || !size || !view.value || !lattice.value) return undefined
+  return marked?.length === size.columns * size.rows ? { marked, ...size } : undefined
+})
+
+/** The overlay stands the line's width past the beads on every side, so an outer bead's rim is whole. */
+const rimWidth = () => parseFloat((paneEl.value && getComputedStyle(paneEl.value).getPropertyValue('--convert-hover-rim')) || '2')
+const patchesStyle = computed(() => {
+  const rim = rimWidth()
+  const { width, height } = drawnSize.value
+  return { left: `${-rim}px`, top: `${-rim}px`, width: `${width + rim * 2}px`, height: `${height + rim * 2}px` }
+})
+
+watchPostEffect(() => {
+  const canvas = patchesEl.value
+  const beads = patches.value
+  const context = canvas?.getContext('2d')
+  if (!canvas || !beads || !context || !paneEl.value) return
+  const rim = rimWidth()
+  const { width, height } = drawnSize.value
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_BITMAP_PX / Math.max(1, width + rim * 2, height + rim * 2))
+  // Sizing a bitmap clears it, so the last color's rim goes.
+  canvas.width = Math.round((width + rim * 2) * pixelRatio)
+  canvas.height = Math.round((height + rim * 2) * pixelRatio)
+  const down = describeWeave({ technique: wizard.technique.value, techniqueSettings: wizard.techniqueSettings.value }).staggers === 'columns'
+  // Where each line starts says which stand half a bead along (a Drop shifts them in groups).
+  const starts = Array.from({ length: down ? beads.columns : beads.rows }, (_, line) =>
+    beadBoxOf({ row: down ? 0 : line, column: down ? line : 0, rows: 1, columns: 1 }),
+  )
+  const cell = starts[0]!
+  const first = Math.min(...starts.map((box) => (down ? box.y : box.x)))
+  const half = (down ? cell.height : cell.width) / 2
+  const origin = beadBoxOf({ row: 0, column: 0, rows: 1, columns: 1 })
+  drawPatches(
+    context,
+    { ...beads, down, shifts: Uint8Array.from(starts, (box) => Math.round(((down ? box.y : box.x) - first) / half)) },
+    {
+      place: { x: rim + (down ? origin.x : first), y: rim + (down ? first : origin.y), cell },
+      pixelRatio,
+      rim,
+      rimColor: getComputedStyle(paneEl.value).getPropertyValue('--accent-2').trim(),
+      fill: LIGHT_THEME.emptyBead,
+      gap: drawsCoarsely(pixelRatio) ? undefined : BEAD_GAP_PX * scale.value,
+    },
+  )
+})
 
 /** The picture's half (ticket 0909): the same box as the beads', so both stand at one scale and in the same place. */
 watchPostEffect(() => {
@@ -294,8 +321,8 @@ function canvasOfPicture(image: PixelData | undefined) {
   canvas.getContext('2d')?.putImageData(new ImageData(Uint8ClampedArray.from(image.data), image.width, image.height), 0, 0)
   return canvas
 }
-/** The picture as seen (a turn, a flip or a Lighting slider, ticket 0908, is a new one): Crop's and Grid's. */
-const original = computed(() => canvasOfPicture(wizard.lighting.picture.value))
+/** The picture as seen (a turn or a flip is a new one): Crop's and Grid's. */
+const original = computed(() => canvasOfPicture(wizard.image.value))
 /** The picture as the beads are read from it, turned back under a turned grid: what Compare shows. */
 const sampled = computed(() => (wizard.turned.value ? canvasOfPicture(wizard.sampledPicture.value) : original.value))
 
@@ -644,6 +671,7 @@ onBeforeUnmount(() => {
                     <!-- The picture's half is named with the beads' canvas ("side by side"), so a reader hears it once. -->
                     <canvas v-else :ref="(element) => place(half, 'canvas', element)" class="convert-preview__canvas" aria-hidden="true" :style="drawnStyle" data-testid="convert-picture-canvas" />
                   </div>
+                  <canvas v-if="half === 'beads' && patches" ref="patchesEl" class="convert-preview__patches" :style="patchesStyle" aria-hidden="true" data-testid="convert-patches" />
                   <span v-if="half === 'beads' && ringStyle" class="convert-preview__ring" :style="ringStyle" aria-hidden="true" />
                 </div>
                 <ConvertGridOverlay
@@ -848,6 +876,12 @@ onBeforeUnmount(() => {
 
 .convert-preview__canvas {
   display: block;
+}
+
+/* Color by color's rim, over the beads and past their edge. */
+.convert-preview__patches {
+  position: absolute;
+  pointer-events: none;
 }
 
 /* "Converting the picture" over the picture while the beads are made again. */

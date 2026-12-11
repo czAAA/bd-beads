@@ -93,9 +93,6 @@ export interface ReferenceTranslations {
       /** The size's measure, with {measure}. */
       measure: string
       /** The colors' count, with {count} and {max}. */
-      colorsCount: string
-      colorsLess: string
-      colorsMore: string
       allSettings: string
       button: PluralForms
       replaces: PluralForms

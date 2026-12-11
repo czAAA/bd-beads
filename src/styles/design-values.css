@@ -30,18 +30,14 @@
   --convert-fit-bottom: 90px; /* ConvertImage card (ticket 0895): room under the beads at Fit, so the floating bar never covers them. */
   --convert-fit-bottom-touch: 96px; /* ConvertImage card (ticket 0895): the same on a coarse pointer, whose bar is taller. */
   --convert-message-width: 440px; /* ConvertImage card (ticket 0896): a refused file's Message in the drop zone at its widest. */
-  --convert-neighbour-width: 96px; /* ConvertImage card (DS-2, ticket 0899): one place in the neighbours' card (one color fewer, the count, one more); its height follows the picture. */
-  --convert-count-field-width: 64px; /* ConvertImage card (ticket 0899): the "type a number" field for the number of colors, 1 to 256. */
-  --convert-finish-list-width: 232px; /* ConvertImage card (ticket 0899): the Finish list under the Colors popover's Finish button. */
+  --convert-finish-list-width: 232px; /* ConvertImage card (ticket 0899): the Finish list under the Finish button. */
+  --convert-finish-value-width: 10rem; /* ConvertImage card (D3, ticket 1356): the most of the ticked Finishes' names on the Finish button, cut with an ellipsis past it. */
   --convert-crop-line: 1.5px; /* ConvertImage card (DS-1, ticket 0898): the ink line round a crop on the picture. */
   --convert-crop-halo: 4px; /* ConvertImage card (ticket 0898): the canvas halo round the crop's line. */
   --convert-crop-halo-color: color-mix(in srgb, var(--canvas) 75%, transparent); /* ConvertImage card (ticket 0898): the halo's canvas at 75%. */
   --convert-kept-chip-height: 36px; /* ConvertImage card (ticket 0898): the Keep all chip on the Crop step. */
   --convert-kept-chip-height-touch: 40px; /* ConvertImage card (tickets 0898, 1341): the same chip on a coarse pointer. */
   --convert-keep-all-height: 28px; /* ConvertImage card (ticket 0898): Keep all inside its chip. */
-  --convert-result-button-height: 48px; /* ConvertImage card (DS-3, ticket 0900): the Clean up button under Colors, at least this tall. */
-  --convert-result-button-height-touch: 52px; /* ConvertImage card (ticket 0900): the Clean up button on a coarse pointer. */
-  --convert-cleaned-ring: 2px; /* ConvertImage card (ticket 0900): the marker ring round each bead Clean up changed, while its popover is open. */
   --bead-swatch: 24px; /* ConvertImage card (tickets 0902, 0905): a Bead color's swatch in a row, the Palette grid and Color by color. */
   --bead-swatch-sm: 16px; /* ConvertImage card (ticket 0905): the swatch in the Change picker's head. */
   --bead-swatch-xs: 12px; /* ConvertImage card (ticket 0905): the swatch in the count line's legend. */
@@ -52,18 +48,15 @@
   --convert-tablet-min: 600px; /* ConvertImage card (DS-4, ticket 0910): from this width a portrait page takes the Tablet layout; under it, the Phone. */
   --convert-fit-phone: 16px; /* ConvertImage card (ticket 0910): room above and at each side of the beads at Fit on a phone. */
   --convert-fit-bottom-phone: 64px; /* ConvertImage card (ticket 0910): room under the beads at Fit on a phone, the bar's 44 and 10 either side. */
-  --convert-lighting-track-height: 40px; /* ConvertImage card (DS-3, ticket 0908): a Lighting slider's track, its line at 18. */
   --convert-fit-tablet: 24px; /* ConvertImage card (ticket 0910): the same above and at the sides on a portrait tablet. */
   --convert-fit-bottom-tablet: 76px; /* ConvertImage card (ticket 0910): room under the beads at Fit on a portrait tablet. */
   --convert-tools-lift-phone: 10px; /* ConvertImage card (ticket 0910): how far the bar on the beads stands above the preview's bottom on a phone. */
-  --convert-neighbour-phone-width: 63px; /* ConvertImage card (ticket 0910): a neighbour's frame in the phone's Colors sheet (one fewer, shown, one more). */
-  --convert-neighbour-phone-height: 76px; /* ConvertImage card (ticket 0910): its height. */
   --privacy-measure: 640px; /* SignIn card (ticket 0082): the privacy policy page's column, a comfortable line to read. */
   --step-bar-height: 64px; /* ProgressBar card (tickets 0778, 0780): the Homepage's Progress bar of named steps, the names under the track. */
   --step-bar-gap: 28px; /* ProgressBar card (ticket 0780): between a bar of steps' counter, track and buttons. */
   --step-names-inset: 52px; /* ProgressBar card (ticket 0778): how far a bar of steps' first and last dots stand in from the track's ends, so their names stay inside it. */
   --accent-2-ring: inset 0 0 0 1px var(--accent-2); /* Button card (ticket 1121): the accent-2 button's edge doubled on hover and press, so its soft fill keeps its label's contrast. */
-  --found-dim: color-mix(in srgb, var(--canvas) 60%, transparent); /* ConvertImage card (ticket 1341): the picture outside the crop, faded. */
+  --convert-crop-dim: color-mix(in srgb, var(--canvas) 60%, transparent); /* ConvertImage card (ticket 1341): the picture outside the crop, faded. */
   --handle-arm: 14px; /* Handle card: a corner bracket's arms along the line. */
   --handle-line: 3px; /* Handle card: a bracket's thickness. */
   --handle-offset: 3px; /* Handle card: how far outside the line a bracket and a bar stand. */
@@ -132,10 +125,6 @@
   --convert-layer-tools: 3; /* The preview's floating bar and the chips over its halves. */
   --convert-layer-chip: 4; /* Over the bar: the Keep all chip, the loading line, the pressed disc. */
   --convert-layer-dropping: 5; /* A picture dragged over the page: the drop look over all of it. */
-  --slider-mark-width: 2px; /* ValueSlider card: a mark across the track. */
-  --slider-mark-height: 14px; /* ValueSlider card: a mark's height, taller than the track so it shows over the filled part. */
-  --slider-mark-snap: 6px; /* ValueSlider card: a drag released this near a mark lands on it. */
-  --slider-label-gap: 12px; /* ValueSlider card (ticket 0862): the least room between two labels under the track. */
   --picture-drop-width: 400px; /* ConvertImage card: the card a picture dragged over the app shows. */
   --picture-drop-height: 220px; /* ConvertImage card: its height. */
   --focus-ring-lit: var(--surface); /* KeyboardFocus card (ticket 0857): the ring on a lit (ink-filled) control, the surface color, so it shows against the fill. */

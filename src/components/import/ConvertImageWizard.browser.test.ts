@@ -86,9 +86,9 @@ describe('the preview’s overlays on the canvas', () => {
     field.dispatchEvent(new Event('input', { bubbles: true }))
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await goToStep(root, 'colors')
-    root.querySelector<HTMLElement>('[data-testid="convert-color-source"]')!.click()
+    root.querySelector<HTMLElement>('[data-testid="bead-choice-source"]')!.click()
     await settleForMeasuring()
-    root.querySelector<HTMLElement>('[data-testid="convert-color-source-option"][data-value="exact"]')!.click()
+    root.querySelector<HTMLElement>('[data-testid="bead-choice-source-option"][data-value="exact"]')!.click()
     await goToStep(root, 'background')
     await settleForMeasuring()
   }
