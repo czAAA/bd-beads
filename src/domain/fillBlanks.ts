@@ -19,6 +19,20 @@ export function fillBlanks(template: string, values: BlankValues, optional: Blan
   return filled
 }
 
+/** A translated string cut at its blanks and filled, so a screen can draw a value (a name, a number) heavier than the
+ * words round it (ticket 1353). */
+export function blankParts(template: string, values: BlankValues): { text: string; value: boolean }[] {
+  // A blank or a value left over fails here as it does anywhere else.
+  fillBlanks(template, values)
+  return template
+    .split(/(\{\w+\})/)
+    .filter(Boolean)
+    .map((part) => {
+      const name = /^\{(\w+)\}$/.exec(part)?.[1]
+      return name && Object.hasOwn(values, name) ? { text: String(values[name]), value: true } : { text: part, value: false }
+    })
+}
+
 function mismatch(message: string, kept: string): string {
   // Optional: Playwright's specs import the domain without Vite, where `import.meta.env` is not defined.
   if (import.meta.env?.DEV) throw new Error(message)

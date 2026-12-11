@@ -1,3 +1,4 @@
+import type { ConvertStep } from '../composables/import/useConvertSteps'
 import type { PixelData } from '../domain/imageConversion'
 
 /** A picture of a few flat colours (red, blue, yellow), for the Convert image wizard to read. */
@@ -14,4 +15,11 @@ export function flatColorsPicture(): PixelData {
 export async function pictureSet(root: HTMLElement): Promise<void> {
   const settled = () => root.querySelector('[data-testid="convert-result"]') && !root.querySelector('[data-reducing]')
   for (let tries = 0; tries < 50 && !settled(); tries += 1) await new Promise((done) => setTimeout(done, 20))
+}
+
+/** Goes to one of the converter's steps by its chip in the footer (ticket 1353), once the picture is read. */
+export async function goToStep(root: HTMLElement, step: ConvertStep): Promise<void> {
+  await pictureSet(root)
+  root.querySelector<HTMLElement>(`[data-testid="convert-step-${step}"]`)!.click()
+  await pictureSet(root)
 }

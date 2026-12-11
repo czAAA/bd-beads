@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { convertPicture, openApp, openNewProjectForm, setConvertWidth, settle } from '../support/app'
+import { convertPicture, openApp, openNewProjectForm, setConvertWidth, settle, goToConvertStep } from '../support/app'
 import { fixturePicture } from '../support/picture'
 
 /** Nothing sits under the Tool pill (tickets 0850, 1223): after Create Project, and on every Fit, the converted Frame's
@@ -32,8 +32,10 @@ for (const [name, viewport, hasTouch] of DEVICES) {
     await openApp(page, [])
     await openNewProjectForm(page)
     await convertPicture(page, fixturePicture(240, 160))
+    await goToConvertStep(page, 'grid')
     await setConvertWidth(page, 60)
-      await page.getByTestId('convert-image-create').click()
+    await goToConvertStep(page, 'colorByColor')
+    await page.getByTestId('convert-image-create').click()
     await page.getByTestId('margin-sheet').waitFor()
     await settle(page)
     await expectSheetClear(page, 'after Create Project')

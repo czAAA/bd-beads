@@ -35,28 +35,31 @@ async function setup(...pictures: PixelData[]) {
 
 type Wizard = Awaited<ReturnType<typeof setup>>['wizard']
 
-/** Crop mode on, the bottom-right corner dragged up and left by picture pixels, crop mode off (Done). */
+/** On the Crop step, the bottom-right corner dragged up and left by picture pixels, then on to the next step. */
 function cropTo(wizard: Wizard, dx: number, dy: number) {
-  wizard.toggleCrop()
+  wizard.goToStep('crop')
   wizard.beginCrop()
   wizard.pullCrop('bottomRight', dx, dy)
   wizard.endCrop()
-  wizard.doneCrop()
+  wizard.nextStep()
 }
+
+/** Whether less than the whole picture is converted. */
+const cropped = (wizard: Wizard) => wizard.part.value.width !== wizard.image.value!.width || wizard.part.value.height !== wizard.image.value!.height
 
 describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
   it('opens on the whole picture, never cropped, and Create Project makes every bead shown', async () => {
     const { wizard } = await setup()
-    expect(wizard.cropped.value).toBe(false)
+    expect(cropped(wizard)).toBe(false)
     expect(wizard.dimensions.value).toEqual({ columns: 60, rows: 59 })
     expect(frameOf(wizard.createProject()!)).toMatchObject({ columns: 60, rows: 59 })
   })
 
-  it('moves a handle freely in picture pixels while nothing converts, and enters crop mode on the whole picture', async () => {
+  it('moves a handle freely in picture pixels while nothing converts, and the step opens on the whole picture', async () => {
     const { wizard } = await setup()
     const beads = wizard.previewGrid.value
-    wizard.toggleCrop()
-    expect(wizard.cropping.value).toBe(true)
+    // The picture lands on the Crop step.
+    expect([wizard.step.value, wizard.cropping.value]).toEqual(['crop', true])
     expect(wizard.cropShown.value).toEqual({ x: 0, y: 0, width: 240, height: 236 })
 
     wizard.beginCrop()
@@ -69,15 +72,15 @@ describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
 
     expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 240, height: 236 })
     expect(wizard.previewGrid.value).toBe(beads)
-    expect(wizard.cropped.value).toBe(false)
+    expect(cropped(wizard)).toBe(false)
   })
 
-  it('converts the part on Done as if the picture had opened cropped: its defaults, its colors alone', async () => {
+  it('converts the part on leaving the step as if the picture had opened cropped: its defaults, its colors alone', async () => {
     const { wizard } = await setup()
     cropTo(wizard, -120, -118)
 
     expect(wizard.cropping.value).toBe(false)
-    expect(wizard.cropped.value).toBe(true)
+    expect(cropped(wizard)).toBe(true)
     expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 120, height: 118 })
     const opening = startingSize({ width: 120, height: 118 })
     expect(wizard.dimensions.value.columns).toBe(opening.width)
@@ -86,25 +89,25 @@ describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
     expect(frameOf(wizard.createProject()!)).toMatchObject({ columns: opening.width })
   })
 
-  it('converts nothing when crop mode ends with the crop unchanged, or dragged back onto the whole', async () => {
+  it('converts nothing when the step is left with the crop unchanged, or dragged back onto the whole', async () => {
     const { wizard } = await setup()
     wizard.setWidth(40)
-    wizard.toggleCrop()
-    wizard.toggleCrop()
-    expect(wizard.cropped.value).toBe(false)
+    wizard.nextStep()
+    wizard.backStep()
+    wizard.nextStep()
+    expect(cropped(wizard)).toBe(false)
     expect(wizard.dimensions.value.columns).toBe(40)
 
     cropTo(wizard, -50, -50)
-    expect(wizard.cropped.value).toBe(true)
+    expect(cropped(wizard)).toBe(true)
     wizard.setWidth(30)
-    wizard.toggleCrop()
-    wizard.doneCrop()
+    wizard.goToStep('crop')
+    wizard.nextStep()
     expect(wizard.dimensions.value.columns).toBe(30)
   })
 
   it('steps a focused handle by one bead at the size on show, ten with Shift, never below 8 pixels', async () => {
     const { wizard } = await setup()
-    wizard.toggleCrop()
     // 4 × 4 px a bead at Width 60.
     wizard.nudgeCrop('left', 1, 0)
     expect(wizard.cropShown.value).toEqual({ x: 4, y: 0, width: 236, height: 236 })
@@ -114,13 +117,16 @@ describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
     expect(wizard.cropShown.value).toMatchObject({ x: 4, width: 8 })
   })
 
-  it('puts the whole picture back at its defaults with Keep all', async () => {
+  it('puts the handles back round the whole picture with Keep all, converted at its defaults on leaving', async () => {
     const { wizard } = await setup()
     cropTo(wizard, -120, -118)
     wizard.setWidth(100)
+    wizard.goToStep('crop')
+    expect(wizard.cropTrimmed.value).toBe(true)
     wizard.keepAll()
-    expect(wizard.cropped.value).toBe(false)
-    expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 240, height: 236 })
+    expect(wizard.cropTrimmed.value).toBe(false)
+    wizard.nextStep()
+    expect(cropped(wizard)).toBe(false)
     expect(wizard.dimensions.value).toEqual({ columns: 60, rows: 59 })
   })
 
@@ -130,7 +136,7 @@ describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
     wizard.turn()
     // The top-left 136 × 152 px of a 240 × 236 picture is, turned, its top-right 152 × 136 px.
     expect(wizard.part.value).toEqual({ x: 84, y: 0, width: 152, height: 136 })
-    expect(wizard.cropped.value).toBe(true)
+    expect(cropped(wizard)).toBe(true)
 
     wizard.flip()
     expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 152, height: 136 })
@@ -139,7 +145,7 @@ describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
   it('keeps the Width on a turn with nothing cropped, on the whole turned picture', async () => {
     const { wizard } = await setup()
     wizard.turn()
-    expect(wizard.cropped.value).toBe(false)
+    expect(cropped(wizard)).toBe(false)
     expect(wizard.dimensions.value.columns).toBe(60)
   })
 
@@ -147,7 +153,7 @@ describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
     const { wizard, setNext } = await setup(quarters(), quarters())
     cropTo(wizard, -120, -118)
     await setNext()
-    expect(wizard.cropped.value).toBe(false)
+    expect(cropped(wizard)).toBe(false)
     expect(wizard.cropping.value).toBe(false)
     expect(wizard.dimensions.value).toEqual({ columns: 60, rows: 59 })
   })

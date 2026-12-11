@@ -1,4 +1,4 @@
-import { ref, shallowRef, type Ref, type ShallowRef } from 'vue'
+import { computed, ref, shallowRef, type Ref, type ShallowRef } from 'vue'
 import { cropPulled, fullCrop, partFlipped, partTurned, type CropHandle, type PixelCrop, type SizeSide } from '../../domain/convertSize'
 import type { PixelData } from '../../domain/imageConversion'
 
@@ -19,8 +19,8 @@ export interface ConvertCropDeps {
 
 const same = (a: PixelCrop, b: PixelCrop) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
 
-/** The crop on the picture (ConvertImage card, tickets 1340, 1341): always a part of the picture in its pixels, set in
- * crop mode by free handles and converted only when crop mode ends, as if the picture had been opened cropped. Never
+/** The crop on the picture (ConvertImage card, tickets 1340, 1341): always a part of the picture in its pixels, set by
+ * free handles on the Crop step and converted only when the step is left, as if the picture had been opened cropped. Never
  * remembered (ADR 0010): a new picture opens on the whole. */
 export function useConvertCrop({ image, pixelsPerBead, defaults, width, height, lead }: ConvertCropDeps) {
   /** The part of the picture converted: none while the whole is. */
@@ -86,11 +86,10 @@ export function useConvertCrop({ image, pixelsPerBead, defaults, width, height, 
     start = undefined
   }
 
-  /** Keep all: the whole picture back, at the sizes a new picture opens at. */
+  /** Keep all: the handles back round the whole picture. */
   function keepAll() {
     const picture = image.value
-    clear()
-    if (picture) opensAt(fullCrop(picture))
+    if (picture && draft.value) draft.value = fullCrop(picture)
   }
 
   return {
@@ -99,8 +98,8 @@ export function useConvertCrop({ image, pixelsPerBead, defaults, width, height, 
     shown: draft,
     enter,
     done,
-    /** Crop on the button: enters crop mode, or leaves it. */
-    toggle: () => (cropping.value ? done() : enter()),
+    /** Whether the handles hold less than the whole picture, so Keep all has something to put back. */
+    trimmed: computed(() => !!draft.value && !!image.value && !same(draft.value, fullCrop(image.value))),
     beginCrop,
     pullCrop,
     endCrop,

@@ -76,6 +76,14 @@ beforeEach(() => {
   decodeState.error = undefined
 })
 
+/** The footer's last step, then its Convert. */
+async function convert(wrapper: ReturnType<typeof mount>) {
+  await wrapper.get('[data-testid="convert-step-colorByColor"]').trigger('click')
+  await flushPromises()
+  await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
+  await flushPromises()
+}
+
 const page = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-testid="convert-image-wizard"]')
 const leaveModal = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-testid="leave-converter-modal"]')
 const undoOff = (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-testid="strip-undo"]').attributes('aria-disabled') === 'true'
@@ -89,7 +97,7 @@ async function openFromNewProject(wrapper: ReturnType<typeof mount>) {
 }
 
 describe('App Convert image as an App page (ADR 0086)', () => {
-  it('opens from New Project on the device’s last Bead, and creates the Project it shows from the column’s foot, kept as the last (tickets 0893, 0896)', async () => {
+  it('opens from New Project on the device’s last Bead, and creates the Project it shows from the step footer, kept as the last (tickets 0893, 0896)', async () => {
     localStorage.setItem(CHOICES_KEY, JSON.stringify({ beadId: roundBead.id, technique: 'loom' }))
     const wrapper = mount(App, { attachTo: document.body })
     await openWizard(wrapper)
@@ -103,10 +111,10 @@ describe('App Convert image as an App page (ADR 0086)', () => {
     expect(wrapper.find('.app-modal').exists()).toBe(false)
 
     await chooseImage(wrapper)
-    // The device's last Bead on the column's Bead and Technique button; nothing to set before Create Project.
-    expect(wrapper.get('[data-testid="convert-bead-button"]').text()).toContain(roundBead.size)
-    await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
-    await flushPromises()
+    // The device's last Bead on the Grid step; going forward runs on defaults, nothing to set before Convert.
+    await wrapper.get('[data-testid="convert-step-grid"]').trigger('click')
+    expect(wrapper.get('[data-testid="convert-panel"]').text()).toContain(roundBead.size)
+    await convert(wrapper)
 
     expect(page(wrapper).exists()).toBe(false)
     // An 8 px picture opens one bead per pixel, under 60 beads wide (ticket 0863): 8 × 8 beads of 11/0 rounds, the left
@@ -116,7 +124,7 @@ describe('App Convert image as an App page (ADR 0086)', () => {
     expect(beadColor(wrapper, 0)).toBeTruthy()
     expect(beadColor(wrapper, 7)).toBeTruthy()
     expect(beadColor(wrapper, 7)).not.toBe(beadColor(wrapper, 0))
-    // The editor shows Create Project's toast, read once as a status (ticket 0968); its words are the flow's test.
+    // The editor shows the new Project's toast, read once as a status (ticket 0968); its words are the flow's test.
     expect(wrapper.get('[data-testid="project-created"]').attributes('role')).toBe('status')
     wrapper.unmount()
   })
@@ -245,8 +253,7 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     await openFromNewProject(wrapper)
     await chooseImage(wrapper)
-    await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
-    await flushPromises()
+    await convert(wrapper)
 
     expect(loadProjects()).toHaveLength(2)
     expect(undoOff(wrapper)).toBe(true)

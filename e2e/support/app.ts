@@ -172,23 +172,25 @@ export async function gridBox(page: Page): Promise<Box> {
   return projectBox(page, box)
 }
 
-/** Opens the Convert image page from the New Project form with a picture (spec 0645), read and shown. */
+/** Opens the Convert image page from the New Project form with a picture (spec 0645), read and shown on the Crop step. */
 export async function convertPicture(page: Page, buffer: Buffer): Promise<void> {
   await page.getByTestId('convert-image').click()
   await page.getByTestId('convert-choose-file').setInputFiles({ name: 'fixture.png', mimeType: 'image/png', buffer })
-  await page.getByTestId('convert-image-canvas').waitFor()
-  // The colors are reduced off the main thread (ticket 1163): until they land the foot shows its loading line too, a line
-  // taller than the settled page, so a measure or screenshot taken then sees a page no person is left looking at.
-  await expect(page.getByTestId('convert-finding-colors')).toHaveCount(0)
+  // A picture lands on the Crop step (ticket 1353).
+  await page.getByTestId('convert-crop-canvas').waitFor()
+  // The colors are reduced off the main thread (ticket 1163): until they land a measure or screenshot sees a page no
+  // person is left looking at.
+  await expect(page.getByTestId('convert-image-wizard')).not.toHaveAttribute('data-reducing')
 }
 
-/** Opens one of the Convert image column's popovers by its button (ticket 0896): Bead and Technique, Size or Colors. */
-export async function openConvertPopover(page: Page, popover: 'bead' | 'size' | 'colors'): Promise<void> {
-  await page.getByTestId(popover === 'bead' ? 'convert-bead-button' : `convert-${popover}-more`).click()
-  await page.getByTestId(`convert-${popover}-popover`).waitFor()
+/** Goes to one of the converter's steps by its chip in the footer (ticket 1353). */
+export async function goToConvertStep(page: Page, step: 'crop' | 'grid' | 'background' | 'colors' | 'colorByColor'): Promise<void> {
+  await page.getByTestId(`convert-step-${step}`).click()
+  await expect(page.getByTestId(`convert-step-${step}`)).toHaveAttribute('aria-current', 'step')
+  await expect(page.getByTestId('convert-image-wizard')).not.toHaveAttribute('data-reducing')
 }
 
-/** Sets the column's Width slider to a number of beads (tickets 0747, 0896); the height follows the picture. The slider
+/** Sets the Grid step's Width slider to a number of beads (tickets 0747, 0896); the height follows the picture. The slider
  * runs on the doubling scale, so the thumb's place is worked out from the value as the slider places it. */
 export async function setConvertWidth(page: Page, beads: number): Promise<void> {
   const range = page.getByTestId('convert-width-range')

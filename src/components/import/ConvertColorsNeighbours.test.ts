@@ -28,6 +28,7 @@ async function opened(colors = 120) {
   await wizard.setFile(new File(['x'], 'stripes.png', { type: 'image/png' }))
   wizard.setSource('exact')
   wizard.setWidth(colors)
+  wizard.goToStep('colors')
   const wrapper = mount(ConvertImageWizard, { props: { wizard, readClipboardImage: async () => undefined }, attachTo: document.body })
   await flushPromises()
   return { wizard, wrapper }
@@ -46,11 +47,8 @@ async function rest() {
 }
 
 describe('The number of colors with one fewer and one more (ticket 0904)', () => {
-  it('shows the neighbours while the slider has focus, and takes a neighbour’s count on a tap', async () => {
+  it('shows the neighbours on the Colors step, and takes a neighbour’s count on a tap', async () => {
     const { wizard, wrapper } = await opened()
-    expect(card(wrapper).exists()).toBe(false)
-    range(wrapper).element.focus()
-    await flushPromises()
     expect(card(wrapper).attributes()).toMatchObject({ role: 'group', 'aria-label': 'Number of colors' })
     expect(captions(wrapper)).toEqual(['11 colors', '12 colors', '13 colors'])
     await rest()
@@ -67,8 +65,6 @@ describe('The number of colors with one fewer and one more (ticket 0904)', () =>
     const { wizard, wrapper } = await opened()
     expect(range(wrapper).attributes('aria-valuemax')).toBe('40')
     expect(wrapper.get('[data-testid="convert-colors-slider"] .vs-max').text()).toBe('40+')
-    range(wrapper).element.focus()
-    await flushPromises()
 
     const field = card(wrapper).get<HTMLInputElement>('[data-testid="convert-colors-count"]')
     await field.setValue('64')
@@ -94,8 +90,6 @@ describe('The number of colors with one fewer and one more (ticket 0904)', () =>
     wizard.cleanUp.setOn(false)
     wizard.setMaxColors(15)
     await flushPromises()
-    range(wrapper).element.focus()
-    await flushPromises()
     const field = card(wrapper).get<HTMLInputElement>('[data-testid="convert-colors-count"]')
     await field.setValue('300')
     await field.trigger('keydown', { key: 'Enter' })
@@ -103,29 +97,12 @@ describe('The number of colors with one fewer and one more (ticket 0904)', () =>
     expect(card(wrapper).get('[data-side="more"]').text()).toBe('no more')
   })
 
-  it('does not open while fewer colors are found than asked (ticket 1253)', async () => {
+  it('holds the typed number only while fewer colors are found than asked (ticket 1253)', async () => {
     const { wizard, wrapper } = await opened()
     wizard.setMaxColors(64)
     await flushPromises()
     expect(wizard.foundColorCount.value).toBeLessThan(64)
-    range(wrapper).element.focus()
-    await flushPromises()
-    expect(card(wrapper).exists()).toBe(false)
-  })
-
-  it('closes on Escape with focus back on the slider, and when focus leaves the slider and the card', async () => {
-    const { wrapper } = await opened()
-    range(wrapper).element.focus()
-    await flushPromises()
-    await range(wrapper).trigger('keydown', { key: 'Escape' })
-    expect(card(wrapper).exists()).toBe(false)
-    expect(document.activeElement).toBe(range(wrapper).element)
-
-    await range(wrapper).trigger('pointerdown')
-    expect(card(wrapper).exists()).toBe(true)
-    wrapper.get<HTMLElement>('[data-testid="convert-colors-more"]').element.focus()
-    await new Promise((done) => setTimeout(done))
-    await flushPromises()
-    expect(card(wrapper).exists()).toBe(false)
+    expect(captions(wrapper)).toEqual([])
+    expect(card(wrapper).find('[data-testid="convert-colors-count"]').exists()).toBe(true)
   })
 })

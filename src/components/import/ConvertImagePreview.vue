@@ -8,7 +8,6 @@ import { useActionKeys } from '../../composables/shell/useActionKeys'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import { useMediaQuery } from '../../composables/ui/useMediaQuery'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
-import { useRefitGlide } from '../../composables/ui/useRefitGlide'
 import { clamp } from '../../domain/clamp'
 import { foundRuns } from '../../domain/convertBackground'
 import type { ConvertLayout } from '../../domain/convertLayout'
@@ -29,20 +28,14 @@ import SegmentedControl from '../ui/form/SegmentedControl.vue'
 import ConvertBackgroundChip from './ConvertBackgroundChip.vue'
 import ConvertCropStage from './ConvertCropStage.vue'
 import ConvertDropZone from './ConvertDropZone.vue'
+import LoadingState from '../ui/LoadingState.vue'
 
-// Convert image's preview (ConvertImage card DS-1, DS-3; tickets 0747, 0780, 0787, 0896, 0898, 0909): the beads with
-// what was found hatched, a chip while a tool or Compare shows something, the floating bar, and with
-// Compare on the picture beside the beads in two halves at one scale. With no picture yet, the drop zone.
-const props = withDefaults(
-  defineProps<{
-    layout?: ConvertLayout
-    /** The bar on the beads steps aside (a Phone's sheet at its full detent, ticket 0919). */
-    barHidden?: boolean
-  }>(),
-  { layout: 'desktop' },
-)
+// Convert image's picture and beads (ConvertImage card D1, DS-3; tickets 0747, 0780, 0787, 0896, 0909, 1353): the drop
+// zone before a picture, the picture itself on the first three steps (the crop's handles on Crop), then the beads with
+// what was found hatched; the floating bar holds the step's tool and Compare.
+const props = withDefaults(defineProps<{ layout?: ConvertLayout }>(), { layout: 'desktop' })
 const emit = defineEmits<{ paste: [] }>()
-/** Phone, Tablet and Side (DS-4, ticket 0911): the dock below or beside the beads, the bar and zoom chip of the phone. */
+/** Phone, Tablet and Side (DS-4, ticket 0911): the beads fit close, with the bar and zoom chip of the phone. */
 const docked = computed(() => props.layout !== 'desktop')
 /** Background and Make empty carry their words on a Tablet, whose bar has room; under 600 wide they are icons. */
 const toolWords = computed(() => !narrow.value || props.layout === 'tablet')
@@ -102,7 +95,7 @@ const ROOM = computed(() => {
   // Phone, Tablet and Side fit the beads close, the bar's room under them (DS-4, ticket 0911).
   if (props.layout === 'phone') {
     const close = px('--convert-fit-phone', 16)
-    return { top: close, side: close, bottom: props.barHidden ? close : px('--convert-fit-bottom-phone', 64) }
+    return { top: close, side: close, bottom: px('--convert-fit-bottom-phone', 64) }
   }
   if (props.layout === 'tablet') return { top: px('--convert-fit-tablet', 24), side: px('--convert-fit-tablet', 24), bottom: px('--convert-fit-bottom-tablet', 76) }
   if (props.layout === 'side') return { top: px('--space-12', 12), side: px('--convert-fit-phone', 16), bottom: px('--convert-fit-bottom-phone', 64) }
@@ -112,28 +105,6 @@ const ROOM = computed(() => {
     bottom: coarse.value ? px('--convert-fit-bottom-touch', 96) : px('--convert-fit-bottom', 90),
   }
 })
-
-/** The px a tall popover (Colors) covers at the preview's right while it is open beside the column: the beads fit into
- * the room left of it and go back on close, gliding there (ticket 0967). Not with Compare's two halves, which it would
- * squeeze to nothing, nor under 1024 px or in portrait, where the popover opens in the column. */
-const covered = ref(0)
-const { width: paneWidth, height: paneHeight } = useElementSize(paneEl)
-const glide = useRefitGlide(() => [...(paneEl.value?.querySelectorAll<HTMLElement>('.convert-preview__box') ?? [])])
-function coveredNow(): number {
-  const pane = paneEl.value
-  if (!pane || narrow.value || sideBySide.value) return 0
-  const popover = pane.closest('.convert-page')?.querySelector('.convert-popover--tall')
-  return popover ? Math.max(0, pane.getBoundingClientRect().right - popover.getBoundingClientRect().left) : 0
-}
-watch(
-  [() => wizard.popover.value, narrow, sideBySide],
-  () => {
-    const next = coveredNow()
-    if (next !== covered.value) void glide(() => (covered.value = next))
-  },
-  { flush: 'post' },
-)
-watch([paneWidth, paneHeight], () => (covered.value = coveredNow()))
 
 /** The view's own zoom steps, a multiple of the fit. */
 const VIEW_ZOOMS = [1, 1.5, 2, 3, 4, 6, 8]
@@ -149,7 +120,7 @@ const space = computed(() => project.value && spaceOf(project.value, false, firs
 const fitScale = computed(() => {
   const extent = space.value?.extent
   if (!extent || extent.width === 0 || extent.height === 0) return 1
-  const width = Math.max(1, viewportWidth.value - ROOM.value.side * 2 - covered.value)
+  const width = Math.max(1, viewportWidth.value - ROOM.value.side * 2)
   const height = Math.max(1, viewportHeight.value - ROOM.value.top - ROOM.value.bottom)
   return Math.min(width / extent.width, height / extent.height)
 })
@@ -167,9 +138,9 @@ const displayed = computed(() => {
 })
 const boxStyle = computed(() => ({ width: `${displayed.value.width}px`, height: `${displayed.value.height}px` }))
 const stageStyle = computed(() => ({
-  width: `${Math.max(viewportWidth.value, displayed.value.width + ROOM.value.side * 2 + covered.value)}px`,
+  width: `${Math.max(viewportWidth.value, displayed.value.width + ROOM.value.side * 2)}px`,
   height: `${Math.max(viewportHeight.value, displayed.value.height + ROOM.value.top + ROOM.value.bottom)}px`,
-  padding: `${ROOM.value.top}px ${ROOM.value.side + covered.value}px ${ROOM.value.bottom}px ${ROOM.value.side}px`,
+  padding: `${ROOM.value.top}px ${ROOM.value.side}px ${ROOM.value.bottom}px`,
 }))
 
 /** The Frame's beads in the box, in px: the line goes round them and everything else is dimmed. */
@@ -185,7 +156,7 @@ const colorsText = computed(() => plural(locale.value, wizard.usedColorCount.val
 const previewName = computed(() => {
   const size = grid.value
   if (!wizard.hasPicture.value || !size) return words.value.previewEmpty
-  if (compare.pictureAlone.value) return words.value.comparePictureName
+  if (!wizard.showsBeads.value || compare.pictureAlone.value) return words.value.comparePictureName
   if (sideBySide.value) return fillBlanks(words.value.compareSideBySideName, { grid: `${size.columns}×${size.rows}`, colors: colorsText.value })
   return fillBlanks(words.value.previewName, { size: fillBlanks(words.value.resultGrid, { columns: size.columns, rows: size.rows }), colors: colorsText.value })
 })
@@ -216,6 +187,7 @@ watchPostEffect(() => {
   if (!canvas || !drawn || !at || !context || !lattice.value) return
   const { width, height } = displayed.value
   const { pixelRatio, bitmapWidth, bitmapHeight } = fitBitmap(canvas)
+  if (!wizard.showsBeads.value) return drawPicture(context, pixelRatio, { cut: true })
   if (compare.pictureAlone.value) return drawPicture(context, pixelRatio)
   // While a handle moves the part, a block too big to draw bead by bead is drawn coarsely (draftRenderer).
   const { columns, rows } = lattice.value
@@ -236,10 +208,10 @@ watchPostEffect(() => {
   // The board look in light whatever the app's theme (ticket 150), as the Project will print.
   renderProject(context, { project: drawn, space: at, region: { x: 0, y: 0, width, height }, zoom: scale.value, pixelRatio, theme: LIGHT_THEME, rowMarks: false })
   if (wizard.background.value === 'find') drawFound(context, pixelRatio)
-  if (wizard.popover.value === 'clean-up') drawRings(context, pixelRatio)
+  if (wizard.step.value === 'colors' && wizard.cleanUpOpen.value) drawRings(context, pixelRatio)
 })
 
-/** Clean up's popover open (ticket 0906): every bead it changed ringed in `marker`, a bead's step apart read off the view. */
+/** Clean up open on the Colors step (ticket 0906): every bead it changed ringed in `marker`, a bead's step apart read off the view. */
 function drawRings(context: CanvasRenderingContext2D, pixelRatio: number) {
   const changed = wizard.cleanUp.changedBeads.value
   const at = lattice.value
@@ -288,9 +260,9 @@ const original = computed(() => {
   return canvas
 })
 
-/** Compare (ConvertImage card DS-3): the picture as it becomes beads, smoothed, laid so the part woven covers the Frame's
- * beads, a removed background left empty so the `box` ground shows through it. */
-function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number) {
+/** The picture as it becomes beads, smoothed, laid so the part woven covers the Frame's beads. Compare leaves a removed
+ * background empty so the `box` ground shows through it; before the beads (`cut`) only the part woven is drawn, whole. */
+function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number, { cut = false } = {}) {
   const picture = original.value
   const frame = frameBox.value
   const part = wizard.part.value
@@ -300,6 +272,12 @@ function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number) {
   const scaleX = frame.width / part.width
   const scaleY = frame.height / part.height
   context.imageSmoothingEnabled = true
+  context.save()
+  if (cut) {
+    context.beginPath()
+    context.rect(frame.x * pixelRatio, frame.y * pixelRatio, frame.width * pixelRatio, frame.height * pixelRatio)
+    context.clip()
+  }
   context.drawImage(
     picture,
     (frame.x - part.x * scaleX) * pixelRatio,
@@ -307,7 +285,8 @@ function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number) {
     picture.width * scaleX * pixelRatio,
     picture.height * scaleY * pixelRatio,
   )
-  const removed = wizard.background.value === 'removed' ? foundPath(pixelRatio) : undefined
+  context.restore()
+  const removed = !cut && wizard.background.value === 'removed' ? foundPath(pixelRatio) : undefined
   if (!removed) return
   context.globalCompositeOperation = 'destination-out'
   context.fill(removed)
@@ -362,10 +341,7 @@ function drawFound(context: CanvasRenderingContext2D, pixelRatio: number) {
   context.fill(path)
 }
 
-// --- The crop on the picture (ticket 1341) ---------------------------------------------------------------------------
-
-/** Keep all, on the beads' top while something is cropped: it puts the whole picture back at its defaults. */
-const keepChip = computed(() => wizard.cropped.value && !compare.held.value && !compare.pictureAlone.value)
+// --- Pointer ----------------------------------------------------------------------------------------------------------
 
 /** A press on a half: on the beads Make empty's tap or the Background tool's mark; else, zoomed in, a mouse's drag pans
  * both halves (ticket 0909). */
@@ -427,7 +403,7 @@ function startPan(event: PointerEvent) {
 }
 const zoomLevel = computed(() => fillBlanks(words.value.zoomLevel, { percent: Math.round(viewZoom.value * 100) }))
 /** The zoom chip joins the bar only while zoomed in past Fit (DS-1): at rest zoom is pinch, wheel and the keys. */
-const zoomed = computed(() => viewZoom.value > VIEW_ZOOMS[0]! + 1e-6)
+const zoomed = computed(() => viewZoom.value > VIEW_ZOOMS[0]! + 1e-6 && !wizard.cropping.value)
 useActionKeys({ 'zoom-in': zoomIn, 'zoom-out': zoomOut, 'zoom-fit': fit }, () => wizard.hasPicture.value)
 
 function onWheel(event: WheelEvent) {
@@ -470,6 +446,14 @@ const hovered = ref<number>()
 useOverlayLayer({ isOpen: () => tool.value !== undefined, root: () => paneEl.value, close: () => wizard.setTool(undefined), keepsPress: () => true })
 
 const pickTool = (next: ConvertTool) => wizard.setTool(next)
+/** The step's own tool on the bar: Background's on its step, Leave a color out's on the last. */
+const stepTool = computed<ConvertTool | undefined>(() =>
+  wizard.step.value === 'background' ? 'background' : wizard.step.value === 'colorByColor' ? 'make-empty' : undefined,
+)
+// Compare waits for the beads: back on an earlier step it goes off.
+watch(wizard.showsBeads, (shows) => {
+  if (!shows) compare.choose('beads')
+})
 
 /** Where a finger holds Compare or Picture, in the preview's px: a disc stands under it while the hold shows the
  * picture (DS-3). */
@@ -554,19 +538,18 @@ const ringStyle = computed(() => {
 /** What a half shows now, as a chip over it (DS-1, DS-3): the picture held in the beads' place, the halves' names, the
  * picture chosen under 1024 px, or Make empty's tap. */
 function chipFor(half: Half) {
+  if (!wizard.showsBeads.value) return undefined
   if (compare.held.value) return words.value.bandCompare
   if (half === 'picture' || compare.pictureAlone.value) return words.value.compareChipPicture
   if (tool.value === 'make-empty') return words.value.bandMakeEmpty
   return sideBySide.value ? words.value.compareChipBeads : undefined
 }
 
-/** The background found and not yet removed still marks the beads once its popover is closed (ticket 0930): the
- * Background button stays drawn on, and a chip over the beads names the state with its ways on. */
-const backgroundOn = computed(() => wizard.popover.value === 'background' || wizard.background.value === 'find')
+/** The background found and not yet removed still marks the beads on the steps after it (ticket 0930): a chip over the
+ * beads names the state with its ways on. It stands on the beads' half only. */
 const backgroundChip = computed(
-  () => wizard.background.value === 'find' && wizard.popover.value !== 'background' && !compare.held.value && !compare.pictureAlone.value,
+  () => wizard.step.value !== 'background' && wizard.showsBeads.value && wizard.background.value === 'find' && !compare.held.value && !compare.pictureAlone.value,
 )
-/** The background's chip stands on the beads' half only. */
 const backgroundChipOn = (half: Half) => half === 'beads' && backgroundChip.value
 
 onBeforeUnmount(() => {
@@ -623,114 +606,103 @@ onBeforeUnmount(() => {
               </div>
             </div>
           </div>
-          <div v-if="chipFor(half) || backgroundChipOn(half) || (half === 'beads' && keepChip)" class="convert-preview__chips">
+          <div v-if="chipFor(half) || backgroundChipOn(half)" class="convert-preview__chips">
             <span
               v-if="chipFor(half)"
               class="convert-preview__chip"
               :class="{ 'convert-preview__chip--compare': chipFor(half) !== words.bandMakeEmpty }"
               :data-half="half" data-testid="convert-chip">{{ chipFor(half) }}</span>
             <ConvertBackgroundChip v-if="backgroundChipOn(half)" />
-            <div v-if="half === 'beads' && keepChip" class="convert-preview__keep-chip" data-testid="convert-kept">
-              <AppButton size="sm" class="convert-preview__keep-all" data-testid="convert-keep-all" @click="wizard.keepAll">{{ words.keepAll }}</AppButton>
-            </div>
           </div>
         </div>
       </div>
 
-      <ConvertCropStage v-if="wizard.cropping.value" :picture="original" />
+      <ConvertCropStage v-if="wizard.cropping.value" :picture="original" :room="ROOM" />
 
       <span v-if="compare.held.value && pressedAt" class="convert-preview__press" :style="{ left: `${pressedAt.x}px`, top: `${pressedAt.y}px` }" aria-hidden="true" />
+    </div>
 
-      <div v-show="!barHidden && !wizard.cropping.value" class="convert-preview__tools" :data-layout="layout" :class="{ 'convert-preview__tools--narrow': narrow && !toolWords }" data-testid="convert-preview-tools">
-        <template v-if="!toolWords">
+    <div class="convert-preview__tools" :data-layout="layout" :class="{ 'convert-preview__tools--narrow': narrow && !toolWords }" data-testid="convert-preview-tools">
+      <template v-if="stepTool === 'background'">
+        <IconButton v-if="!toolWords" variant="plain" :icon-size="16" :action="actions.background" :selected="tool === 'background'" data-testid="convert-tool-background" @click="pickTool('background')" />
+        <AppButton v-else variant="text" :action="actions.background" :selected="tool === 'background'" data-testid="convert-tool-background" @click="pickTool('background')" />
+      </template>
+      <template v-else-if="stepTool === 'make-empty'">
+        <IconButton v-if="!toolWords" variant="plain" :icon-size="16" :action="actions.makeEmpty" :selected="tool === 'make-empty'" data-testid="convert-tool-make-empty" @click="pickTool('make-empty')" />
+        <AppButton v-else variant="text" :action="actions.makeEmpty" :selected="tool === 'make-empty'" data-testid="convert-tool-make-empty" @click="pickTool('make-empty')" />
+      </template>
+      <span v-if="stepTool" class="convert-preview__divider" aria-hidden="true" />
+      <SegmentedControl
+        v-if="narrow && wizard.showsBeads.value"
+        v-model="shownView"
+        :options="showOptions"
+        class="convert-preview__show"
+        :aria-label="words.compareShow"
+        data-testid="convert-show"
+        @pointerdown="onChoicePress"
+        @pointerup="compare.pressEnd()"
+        @pointercancel="compare.pressEnd()"
+        @pointerleave="compare.pressEnd()"
+        @click.capture="onChoiceClick"
+      />
+      <AppButton
+        v-else-if="!wizard.showsBeads.value"
+        variant="text"
+        :action="actions.compare"
+        disabled
+        :disabled-body="words.steps.beadsInStep4"
+        data-testid="convert-compare"
+      />
+      <AppButton
+        v-else
+        variant="text"
+        :action="actions.compare"
+        :selected="compare.on.value"
+        data-testid="convert-compare"
+        @pointerdown="onComparePress"
+        @pointerup="compare.pressEnd()"
+        @pointercancel="compare.pressEnd()"
+        @pointerleave="compare.pressEnd()"
+        @keydown="compare.keyDown"
+        @keyup="compare.keyUp"
+        @blur="compare.pressEnd()"
+        @click="compare.clicked()"
+      />
+      <template v-if="zoomed && !docked">
+        <span class="convert-preview__divider" aria-hidden="true" />
+        <span class="convert-preview__zoom" data-testid="convert-zoom-chip">
+          <IconButton variant="plain" :icon-size="16" :action="actions.zoomOut" data-testid="convert-zoom-out" @click="zoomOut" />
+          <span class="convert-preview__level" data-testid="convert-zoom-level">{{ zoomLevel }}</span>
           <IconButton
             variant="plain"
             :icon-size="16"
-            :action="actions.background"
-            :selected="backgroundOn"
-            aria-haspopup="dialog"
-            :aria-expanded="wizard.popover.value === 'background'"
-            data-testid="convert-tool-background"
-            @click="wizard.togglePopover('background')"
+            :action="actions.zoomIn"
+            :disabled="viewZoom >= VIEW_ZOOMS.at(-1)!"
+            :disabled-body="t.tooltips.zoomInLimit"
+            data-testid="convert-zoom-in"
+            @click="zoomIn"
           />
-          <IconButton variant="plain" :icon-size="16" :action="actions.makeEmpty" :selected="tool === 'make-empty'" data-testid="convert-tool-make-empty" @click="pickTool('make-empty')" />
-        </template>
-        <template v-else>
-          <AppButton
-            variant="text"
-            :action="actions.background"
-            :selected="backgroundOn"
-            aria-haspopup="dialog"
-            :aria-expanded="wizard.popover.value === 'background'"
-            data-testid="convert-tool-background"
-            @click="wizard.togglePopover('background')"
-          />
-          <AppButton variant="text" :action="actions.makeEmpty" :selected="tool === 'make-empty'" data-testid="convert-tool-make-empty" @click="pickTool('make-empty')" />
-        </template>
-        <span class="convert-preview__divider" aria-hidden="true" />
-        <SegmentedControl
-          v-if="narrow"
-          v-model="shownView"
-          :options="showOptions"
-          class="convert-preview__show"
-          :aria-label="words.compareShow"
-          data-testid="convert-show"
-          @pointerdown="onChoicePress"
-          @pointerup="compare.pressEnd()"
-          @pointercancel="compare.pressEnd()"
-          @pointerleave="compare.pressEnd()"
-          @click.capture="onChoiceClick"
-        />
-        <AppButton
-          v-else
-          variant="text"
-          :action="actions.compare"
-          :selected="compare.on.value"
-          data-testid="convert-compare"
-          @pointerdown="onComparePress"
-          @pointerup="compare.pressEnd()"
-          @pointercancel="compare.pressEnd()"
-          @pointerleave="compare.pressEnd()"
-          @keydown="compare.keyDown"
-          @keyup="compare.keyUp"
-          @blur="compare.pressEnd()"
-          @click="compare.clicked()"
-        />
-        <template v-if="zoomed && !docked">
-          <span class="convert-preview__divider" aria-hidden="true" />
-          <span class="convert-preview__zoom" data-testid="convert-zoom-chip">
-            <IconButton variant="plain" :icon-size="16" :action="actions.zoomOut" data-testid="convert-zoom-out" @click="zoomOut" />
-            <span class="convert-preview__level" data-testid="convert-zoom-level">{{ zoomLevel }}</span>
-            <IconButton
-              variant="plain"
-              :icon-size="16"
-              :action="actions.zoomIn"
-              :disabled="viewZoom >= VIEW_ZOOMS.at(-1)!"
-              :disabled-body="t.tooltips.zoomInLimit"
-              data-testid="convert-zoom-in"
-              @click="zoomIn"
-            />
-            <IconButton variant="plain" :icon-size="16" :action="actions.zoomFit" data-testid="convert-zoom-fit" @click="fit" />
-          </span>
-        </template>
-      </div>
-      <div v-if="zoomed && docked" class="convert-preview__zoom-chip">
-          <span class="convert-preview__zoom" data-testid="convert-zoom-chip">
-            <IconButton variant="plain" :icon-size="16" :action="actions.zoomOut" data-testid="convert-zoom-out" @click="zoomOut" />
-            <span class="convert-preview__level" data-testid="convert-zoom-level">{{ zoomLevel }}</span>
-            <IconButton
-              variant="plain"
-              :icon-size="16"
-              :action="actions.zoomIn"
-              :disabled="viewZoom >= VIEW_ZOOMS.at(-1)!"
-              :disabled-body="t.tooltips.zoomInLimit"
-              data-testid="convert-zoom-in"
-              @click="zoomIn"
-            />
-            <IconButton variant="plain" :icon-size="16" :action="actions.zoomFit" data-testid="convert-zoom-fit" @click="fit" />
-          </span>
-        </div>
+          <IconButton variant="plain" :icon-size="16" :action="actions.zoomFit" data-testid="convert-zoom-fit" @click="fit" />
+        </span>
+      </template>
     </div>
+    <div v-if="zoomed && docked" class="convert-preview__zoom-chip">
+      <span class="convert-preview__zoom" data-testid="convert-zoom-chip">
+          <IconButton variant="plain" :icon-size="16" :action="actions.zoomOut" data-testid="convert-zoom-out" @click="zoomOut" />
+          <span class="convert-preview__level" data-testid="convert-zoom-level">{{ zoomLevel }}</span>
+          <IconButton
+            variant="plain"
+            :icon-size="16"
+            :action="actions.zoomIn"
+            :disabled="viewZoom >= VIEW_ZOOMS.at(-1)!"
+            :disabled-body="t.tooltips.zoomInLimit"
+            data-testid="convert-zoom-in"
+            @click="zoomIn"
+          />
+          <IconButton variant="plain" :icon-size="16" :action="actions.zoomFit" data-testid="convert-zoom-fit" @click="fit" />
+        </span>
+      </div>
+    <LoadingState v-if="wizard.showsBeads.value && wizard.reducing.value" class="convert-preview__converting" :text="t.convertImage.converting" data-testid="convert-converting" />
   </div>
 </template>
 
@@ -823,36 +795,28 @@ onBeforeUnmount(() => {
   display: block;
 }
 
-/* Keep all, one chip on the beads while something is cropped (ConvertImage card, ticket 1341), in the look the Background
-   chip has. */
-.convert-preview__keep-chip {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  height: var(--convert-kept-chip-height);
-  padding: 0 var(--space-4);
-  pointer-events: auto;
-  background: var(--canvas);
+/* "Converting the picture" over the picture while the beads are made again. */
+.convert-preview__converting {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: var(--convert-layer-chip);
+  background: var(--elevated);
   border: 1px solid var(--line);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-lg);
   box-shadow: var(--elevation-3);
+  transform: translate(-50%, -50%);
 }
 
-:root[data-theme='dark'] .convert-preview__keep-chip {
-  border-color: var(--line-strong);
+/* The drop zone keeps clear of the floating bar. */
+.convert-preview > .convert-drop {
+  margin-bottom: var(--convert-fit-bottom);
 }
 
 @media (pointer: coarse) {
-  .convert-preview__keep-chip {
-    height: var(--convert-kept-chip-height-touch);
+  .convert-preview > .convert-drop {
+    margin-bottom: var(--convert-fit-bottom-touch);
   }
-}
-
-.convert-preview__keep-all {
-  height: var(--convert-keep-all-height);
-  min-height: 0;
-  font: var(--type-tab);
-  border-radius: var(--radius-full);
 }
 
 /* The ring round the bead under Leave a color out's and the Background tool's pointer. */

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
-import { useConvertSheet } from '../../composables/import/convertSheet'
+import { computed, useId } from 'vue'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import type { ColorSource } from '../../domain/convertColors'
 import { fillBlanks } from '../../domain/fillBlanks'
@@ -9,7 +8,7 @@ import { colorCatalogIds } from '../../domain/beads'
 import { catalogName } from '../../domain/palette'
 import { measuredColorSource } from '../../domain/colorCatalog'
 import { beadPaletteNote } from '../../i18n/measuredColorWords'
-import { plural, pluralForm } from '../../i18n/plural'
+import { pluralForm } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import BeadSwatchChip from '../palette/BeadSwatchChip.vue'
 import AppMenuItem from '../ui/AppMenuItem.vue'
@@ -17,20 +16,13 @@ import AppNote from '../ui/AppNote.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import ConvertFinishFilter from './ConvertFinishFilter.vue'
-import ConvertSheetHead from './ConvertSheetHead.vue'
-import FoundColorRow from './FoundColorRow.vue'
-import FoundColorsHeader from './FoundColorsHeader.vue'
 
-// The Colors popover's body, from "More for the colors" (ConvertImage card DS-1, ticket 0896; tickets 0747, 0758, 0863):
-// "Colors" and match to, each with what it does behind an Info button, then Color by color already open, its list
-// scrolling inside the popover: a row per bead color the found colors become, one Change open at a time.
+// Where the colors come from, on the Colors step (ConvertImage card DS-2; tickets 0747, 0758, 0901, 1353): match to with
+// what it does behind an Info button, the Finish filter and how many bead colors that leaves.
 const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard)
 const sourceLabelId = useId()
-/** In a docked layout's sheet (DS-4, ticket 0919): its head holds Back, "Colors" with its (i), the count and Close. */
-const sheet = useConvertSheet()
-
 /** Where the chosen catalog's colors were read from (tickets 0886, 1068): the note says so in its own words. */
 const measuredFrom = computed(() => measuredColorSource(wizard.beadCatalog.value))
 /** colors from's menu (ConvertImage card DS-2, ticket 1339): a Color catalog each, as the Palette names its section, and Exact. */
@@ -40,14 +32,6 @@ const sourceOptions = computed<{ value: ColorSource; label: string }[]>(() => [
 ])
 const sourceLabel = computed(() => sourceOptions.value.find((option) => option.value === wizard.source.value)?.label ?? '')
 const count = (n: number) => groupThousands(n, locale.value)
-const colorsMaxText = computed(() => count(wizard.colorsMax.value))
-/** Under Exact a color is not a bead to buy, so the Info says what it is instead (tickets 0863, 0894). */
-const colorsInfo = computed(() => {
-  const exact = wizard.source.value === 'exact'
-  const capped = wizard.colorsCapped.value
-  const hint = exact ? (capped ? words.value.colorsHintExactCapped : words.value.colorsHintExact) : capped ? words.value.colorsHintCapped : words.value.colorsHint
-  return { label: fillBlanks(words.value.whatDoes, { name: words.value.colorsLabel }), body: fillBlanks(hint, { n: colorsMaxText.value }) }
-})
 /** Where colors come from: the choice's note led by its name, with the Finish note for a catalog (ticket 0896). */
 const sourceNote = computed(() => {
   const source = wizard.source.value
@@ -68,35 +52,10 @@ const tooFew = computed(() =>
     : undefined,
 )
 
-/** Color by color's count: the colors the beads use, and how many found colors are empty when any are. */
-const summary = computed(() => {
-  const empty = wizard.emptyColorCount.value
-  return [plural(locale.value, wizard.usedColorCount.value, words.value.colorsCount), ...(empty > 0 ? [fillBlanks(words.value.emptyCount, { n: empty })] : [])].join(' · ')
-})
-
-/** The one row whose Remap picker is open, by a found color it joins, so it stays open when a pick joins it to another. */
-const remapping = ref<string>()
 </script>
 
 <template>
-  <div class="convert-colors" :class="{ 'convert-colors--sheet': sheet }" data-testid="convert-colors">
-    <ConvertSheetHead
-      v-if="sheet"
-      class="convert-colors__sheet-head"
-      :title="words.colorsLabel"
-      :back="words.backToColorsCount"
-      back-testid="convert-colors-back"
-      :value="summary"
-      value-testid="convert-found-count"
-      @back="wizard.togglePopover('colors-count')"
-    >
-      <InfoButton :label="colorsInfo.label" :body="colorsInfo.body" data-testid="convert-colors-slider-info" />
-    </ConvertSheetHead>
-    <div class="convert-colors__head">
-      <span v-if="!sheet" class="convert-colors__title">
-        {{ words.colorsLabel }}
-        <InfoButton :label="colorsInfo.label" :body="colorsInfo.body" data-testid="convert-colors-slider-info" />
-      </span>
+  <div class="convert-colors" data-testid="convert-colors">
       <span class="convert-colors__label convert-colors__source-head">
         <span :id="sourceLabelId">{{ words.matchTo }}</span>
         <InfoButton :label="words.whereColorsFrom" :body="sourceNote" data-testid="convert-color-source-info" />
@@ -125,55 +84,17 @@ const remapping = ref<string>()
         </span>
       </span>
       <span v-if="tooFew" class="convert-colors__too-few" role="status" data-testid="convert-too-few">{{ tooFew }}</span>
-      <AppNote v-if="wizard.source.value !== 'exact' && wizard.catalogState.value === 'failed'" role="alert" data-testid="convert-catalog-failed">
-        {{ t.palette.beadColors.failed }}
-      </AppNote>
-    </div>
-
-    <div v-if="!sheet" class="convert-colors__found-head">
-      <span class="convert-colors__title">{{ words.colorByColor }}</span>
-      <span class="convert-colors__count" role="status" data-testid="convert-found-count">{{ summary }}</span>
-    </div>
-    <div class="convert-colors__table">
-      <FoundColorsHeader />
-      <ul class="convert-colors__list" data-testid="convert-found-colors">
-        <FoundColorRow
-          v-for="row in wizard.rows.value"
-          :key="row.pictureHexes[0]"
-          :row="row"
-          :open="!!remapping && row.pictureHexes.includes(remapping)"
-          @toggle-remap="remapping = remapping && row.pictureHexes.includes(remapping) ? undefined : row.pictureHexes[0]"
-        />
-      </ul>
-    </div>
+    <AppNote v-if="wizard.source.value !== 'exact' && wizard.catalogState.value === 'failed'" role="alert" data-testid="convert-catalog-failed">
+      {{ t.palette.beadColors.failed }}
+    </AppNote>
   </div>
 </template>
 
 <style scoped>
-/* The head stays; the list under it scrolls inside the popover. */
 .convert-colors {
   display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.convert-colors__head {
-  display: flex;
-  flex: none;
   flex-direction: column;
   gap: var(--space-6);
-  padding: var(--space-14) var(--space-16) var(--space-12);
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.convert-colors__title {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  font: var(--type-control);
-  font-weight: 600;
-  color: var(--ink);
 }
 
 .convert-colors__label {
@@ -246,72 +167,5 @@ const remapping = ref<string>()
   font: var(--type-control);
   font-weight: 500;
   color: var(--ink);
-}
-
-.convert-colors__found-head {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-12);
-  padding: var(--space-12) var(--space-16) var(--space-8);
-}
-
-.convert-colors__count {
-  font: var(--type-meta);
-  color: var(--muted);
-}
-
-/* The found-colors table: its heading row and rows take their narrow columns by its width (FoundColorRow card,
- * ticket 0782). Only the list scrolls. */
-.convert-colors__table {
-  container: found-colors / inline-size;
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-height: 0;
-  padding: 0 var(--space-16) var(--space-12);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-
-/* Under 1024 px or in portrait the popover stands in the column's flow, which scrolls: the list need not. */
-@media (max-width: 63.99rem), (orientation: portrait) {
-  .convert-colors__table {
-    overflow-y: visible;
-  }
-}
-
-/* In a sheet (DS-4, ticket 0919) the sheet scrolls: its head stays, the table's heading row under it; the rows a
- * sheet's own columns. */
-.convert-colors--sheet {
-  --found-header-top: var(--convert-sheet-head);
-}
-
-.convert-colors__sheet-head {
-  padding-inline: var(--space-16);
-}
-
-.convert-colors--sheet .convert-colors__head {
-  padding-block: 0 var(--space-8);
-  border-bottom: 0;
-}
-
-.convert-colors--sheet .convert-colors__source-head {
-  min-height: var(--space-24);
-}
-
-.convert-colors--sheet .convert-colors__table {
-  overflow-y: visible;
-}
-
-.convert-colors__list {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
 }
 </style>

@@ -28,6 +28,7 @@ async function opened(colors = 16) {
   )!
   await wizard.setFile(new File(['x'], 'reds.png', { type: 'image/png' }))
   wizard.setWidth(colors)
+  wizard.goToStep('colors')
   const wrapper = mount(ConvertImageWizard, { props: { wizard, readClipboardImage: async () => undefined }, attachTo: document.body })
   await flushPromises()
   return { wizard, wrapper }

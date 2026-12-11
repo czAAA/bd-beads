@@ -5,20 +5,20 @@ import type { ColorCatalog } from '../domain/colorCatalog'
 import type { CreateProjectInput } from '../domain/createProject'
 import type { DecodeImage } from '../domain/imageConversion'
 
-// One popover's body of Convert image (ticket 0896) under a wizard with a picture set, for a browser fit test that tries
-// its text and Tooltips on its own: on the page, a long press on a trigger outside an open popover closes it first.
+// One section of Convert image's panel (ticket 0896) under a wizard with a picture set, for a browser fit test that tries
+// its text and Tooltips on its own: on the page, it stands only on its own step.
 const props = defineProps<{
   body: Component
   start: { draft: CreateProjectInput; file: File }
   decodeImage: DecodeImage
   loadCatalog: (id: string) => Promise<ColorCatalog | undefined>
-  /** Background's body is shown with its tool on, as the bar's button opens it. */
+  /** Background's body is shown with its tool on, as the bar's button turns it on. */
   background?: boolean
 }>()
 
 const wizard = useConvertImageWizard({ start: props.start.draft, decodeImage: props.decodeImage, loadCatalog: props.loadCatalog as (id: string) => Promise<ColorCatalog> })
 provideConvertImageWizard(wizard)
-void wizard.setFile(props.start.file).then(() => props.background && wizard.togglePopover('background'))
+void wizard.setFile(props.start.file).then(() => props.background && wizard.setTool('background'))
 </script>
 
 <template>
@@ -32,7 +32,6 @@ void wizard.setFile(props.start.file).then(() => props.background && wizard.togg
 .convert-section-host {
   display: flex;
   flex-direction: column;
-  /* As the popover stands in the column under 1024 px: its body edge to edge, its own padding inside. */
-  background: var(--elevated);
+  background: var(--canvas);
 }
 </style>

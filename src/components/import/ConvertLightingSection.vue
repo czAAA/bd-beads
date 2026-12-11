@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useConvertSheet } from '../../composables/import/convertSheet'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { LIGHTING_SLIDER_LEAST, LIGHTING_SLIDER_MOST, LIGHTING_SLIDERS, type LightingSlider } from '../../domain/lightingSliders'
@@ -9,9 +8,8 @@ import { useI18n } from '../../i18n/useI18n'
 import IconButton from '../ui/IconButton.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import ValueSlider from '../ui/form/ValueSlider.vue'
-import ConvertSheetHead from './ConvertSheetHead.vue'
 
-// The Lighting popover's body (ConvertImage card DS-3, ticket 0908): "Lighting" with its (i), then Brightness, Contrast
+// Lighting's sliders, under its row (ConvertImage card DS-3, ticket 0908): "Lighting" with its (i), then Brightness, Contrast
 // and Saturation, each from a middle that changes nothing, with its value and its own reset. No Undo: each shows its
 // value and puts itself back.
 const { t } = useI18n()
@@ -19,8 +17,6 @@ const { lighting } = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard.lighting)
 /** Shift and an arrow, and Page Up and Page Down, move a slider by 10 (DS-3). */
 const SHIFT_STEP = 10
-/** In a docked layout's sheet (DS-4, ticket 0919): the sheet's head over the sliders. */
-const sheet = useConvertSheet()
 const MIDDLE = [{ value: 0 }]
 
 const sliders = computed(() =>
@@ -33,13 +29,8 @@ const sliders = computed(() =>
 </script>
 
 <template>
-  <div class="convert-lighting-sliders" :class="{ 'convert-lighting-sliders--sheet': sheet }" data-testid="convert-lighting-sliders">
-    <template v-if="sheet">
-      <ConvertSheetHead :title="words.title">
-        <InfoButton :label="words.whatDoes" :body="words.whatDoesBody" data-testid="convert-lighting-info" />
-      </ConvertSheetHead>
-    </template>
-    <span v-else class="convert-lighting-sliders__title">
+  <div class="convert-lighting-sliders" data-testid="convert-lighting-sliders">
+    <span class="convert-lighting-sliders__title">
       {{ words.title }}
       <InfoButton :label="words.whatDoes" :body="words.whatDoesBody" data-testid="convert-lighting-info" />
     </span>

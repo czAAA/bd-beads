@@ -59,6 +59,7 @@ import { useConvertCleanUp } from './useConvertCleanUp'
 import { useConvertCrop } from './useConvertCrop'
 import { useConvertFinishes } from './useConvertFinishes'
 import { useConvertLighting } from './useConvertLighting'
+import { useConvertSteps } from './useConvertSteps'
 
 /** What the wizard needs from outside it: the New Project form's values it starts from (its own copy, spec 0645), how
  * a picture is decoded and how a Bead's Color catalog is fetched (both services, handed in by the app shell). */
@@ -78,10 +79,6 @@ export interface ConvertImageWizardDeps {
  * a tap; Background keeps or removes the patch under a tap or a drag (ticket 0787). The crop on the picture took Select's
  * place (ticket 0898). */
 export type ConvertTool = 'make-empty' | 'background'
-
-/** The popovers of the quiet converter (ticket 0896, ConvertImage card DS-1): the column's three, each from its own
- * button, and Background's from the floating bar. One is open at a time; Background's is open while its tool is on. */
-export type ConvertPopover = 'bead' | 'size' | 'colors' | 'background' | 'clean-up' | 'lighting' | 'width' | 'picture' | 'colors-count'
 
 /** Background (ConvertImage card, 2 Background; ticket 0780): off, found and hatched (1 Find), or made empty places
  * (2 Remove). */
@@ -120,6 +117,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   /** The picture's own size, for the size line: a large one is read smaller (readSize, ticket 0931). Turn swaps it. */
   const pictureSize = shallowRef<ImageSize>()
   const fileName = ref('')
+  const steps = useConvertSteps({ hasPicture: computed(() => !!image.value) })
   const rejection = ref<ImageRejection>()
   const reading = ref(false)
   /** The file being read, for the slow picture's line ("img_2041.jpg · 9.6 MB", ticket 0896). */
@@ -268,7 +266,18 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   // --- Picture ------------------------------------------------------------------------------------------------------
 
-  /** The Background tool's steps go (a new picture, a turn or a flip): their pixels no longer stand where they were. */
+  /** The Background tool's steps move with the picture's pixels on a turn or a flip, undone ones too (D1: edits that
+   * still apply are kept). */
+  function moveMarks(move: (point: { x: number; y: number }) => { x: number; y: number }) {
+    const moved = (list: readonly PixelMark[]) => list.map((mark) => ({ ...mark, points: mark.points.map(move) }))
+    const decision = (state: BackgroundDecision) => ({ ...state, marks: moved(state.marks) })
+    marks.value = moved(marks.value)
+    past.value = past.value.map(decision)
+    undone.value = undone.value.map(decision)
+    settle()
+  }
+
+  /** The Background tool's steps go with a new picture: their pixels are another picture's. */
   function forgetMarks() {
     marks.value = []
     past.value = []
@@ -303,6 +312,9 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
       cleanUp.reset()
       lighting.reset()
       restartPart()
+      // The first step moves on by itself when a picture lands; on Crop the new picture takes the handles.
+      if (steps.step.value === 'picture') steps.goTo('crop')
+      else if (steps.step.value === 'crop') crop.enter()
     } catch (error) {
       rejection.value = error instanceof ImageConversionError ? error.reason : 'decodeFailed'
     } finally {
@@ -318,7 +330,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     crop.moveWith(picture, 'turn')
     image.value = turnPicture(picture)
     if (pictureSize.value) pictureSize.value = { width: pictureSize.value.height, height: pictureSize.value.width }
-    forgetMarks()
+    moveMarks(({ x, y }) => ({ x: picture.height - y, y: x }))
   }
 
   /** Flip left to right, a crop with it. */
@@ -327,7 +339,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     if (!picture) return
     crop.moveWith(picture, 'flip')
     image.value = flipPicture(picture)
-    forgetMarks()
+    moveMarks(({ x, y }) => ({ x: picture.width - x, y }))
   }
 
   // --- The preview's beads ------------------------------------------------------------------------------------------
@@ -560,7 +572,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
    * on, so the tool has something to mark (ticket 0787). */
   function setTool(next: ConvertTool | undefined) {
     tool.value = next === tool.value || !image.value ? undefined : next
-    if (tool.value === 'background') columnPopover.value = undefined
     if (tool.value === 'background' && background.value === 'off') {
       decide()
       background.value = 'find'
@@ -635,29 +646,26 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   })
 
   /** Remove background's switch: on, the background is found (1 Find); off, everything is back (the tool's steps stay
-   * for the next time). The switch stands in the tool's popover, so the tool stays on with it (ticket 0896). */
+   * for the next time). */
   function setRemoveBackground(on: boolean) {
     if (on !== (background.value !== 'off')) decide()
     background.value = on ? 'find' : 'off'
   }
 
-  // --- The popovers (ticket 0896) -------------------------------------------------------------------------------------
+  // --- The steps (ticket 1353) --------------------------------------------------------------------------------------
 
-  /** The column's popover that is open, if any: Bead and Technique, Size or Colors. */
-  const columnPopover = ref<Exclude<ConvertPopover, 'background'>>()
-  const popover = computed<ConvertPopover | undefined>(() => (tool.value === 'background' ? 'background' : columnPopover.value))
-  /** A popover's button: opens it, closing any other, and pressed again closes it. Background's turns its tool on with
-   * it, in one press. */
-  function togglePopover(next: ConvertPopover) {
-    if (next === 'background') return setTool('background')
-    columnPopover.value = columnPopover.value === next ? undefined : next
-    if (columnPopover.value && tool.value === 'background') tool.value = undefined
-  }
-  /** Closing a popover (Escape, a press outside, its button): Background's turns its tool off and keeps every decision. */
-  function closePopover() {
-    if (tool.value === 'background') tool.value = undefined
-    columnPopover.value = undefined
-  }
+  /** Clean up's controls open under their button on the Colors step; what it changed is ringed meanwhile. */
+  const cleanUpOpen = ref(false)
+  // Leaving a step keeps what it set: the crop converts on the way out, and a tool on the beads goes off with its step.
+  watch(
+    steps.step,
+    (now, before) => {
+      tool.value = undefined
+      if (before === 'crop') crop.done()
+      if (now === 'crop') crop.enter()
+    },
+    { flush: 'sync' },
+  )
 
   /** The picture's file name without its extension: Name's placeholder, and the Name when it is left blank. */
   const fileStem = computed(() => fileName.value.replace(/\.[^.]*$/, ''))
@@ -703,13 +711,13 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     })
   }
 
-  /** Create Project: whatever was moving settles first, so the Project is what the preview shows. */
+  /** Convert: whatever was moving settles first, so the Project is what the preview shows. */
   function createProject() {
     settle()
     return projectAtRest()
   }
 
-  /** Add to Canvas (ticket 0883): the beads at rest, whatever was moving settled. */
+  /** Convert from a reference image (ticket 0883): the beads at rest, whatever was moving settled. */
   function canvasGrid(): Grid {
     settle()
     return grid.value
@@ -731,10 +739,16 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     settings,
     techniqueSettings,
     setSetting: (id: string, value: number) => (settings.value = { ...settings.value, [id]: value }),
-    // The popovers, one at a time
-    popover,
-    togglePopover,
-    closePopover,
+    // The steps
+    step: steps.step,
+    stepIndex: steps.index,
+    visitedSteps: steps.visited,
+    canGoTo: steps.reachable,
+    goToStep: steps.goTo,
+    nextStep: steps.next,
+    backStep: steps.back,
+    showsBeads: steps.showsBeads,
+    cleanUpOpen,
     // Picture
     image,
     pictureSize,
@@ -792,13 +806,10 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     // Size
     sizing: woven,
     dimensions,
-    /** The crop on the picture (ticket 1341): crop mode, the part its handles hold, a handle's pull in picture pixels,
-     * the part converted (none while the whole is), and Keep all. */
+    /** The crop on the picture (ticket 1341): the Crop step's handles, a handle's pull in picture pixels, and Keep all. */
     cropping: crop.cropping,
     cropShown: crop.shown,
-    cropped: computed(() => !!crop.cut.value),
-    toggleCrop: crop.toggle,
-    doneCrop: crop.done,
+    cropTrimmed: crop.trimmed,
     beginCrop: crop.beginCrop,
     pullCrop: crop.pullCrop,
     endCrop: crop.endCrop,

@@ -1,6 +1,6 @@
 import { test, type CDPSession, type Page } from '@playwright/test'
 import { busyMs, startFrameCounter, stopFrameCounter, throttle } from './measure'
-import { chooseNewProjectTechnique, copySelection, currentZoomPercent, openApp, openStripPanel, openNewProjectForm, projectBox, selectTool, setConvertWidth, settle, convertPicture } from '../support/app'
+import { chooseNewProjectTechnique, copySelection, currentZoomPercent, openApp, openStripPanel, openNewProjectForm, projectBox, selectTool, setConvertWidth, settle, convertPicture, goToConvertStep } from '../support/app'
 import { beadCentre, fixtureProject } from '../support/projects'
 import { fixturePicture } from '../support/picture'
 import { frameOf } from '../../src/domain/layerRecord'
@@ -207,7 +207,7 @@ for (const slowdown of SLOWDOWNS) {
     })
   }
 
-  // The crop (spec 0645, tickets 0747, 1341): crop mode on, the bottom-right handle on the whole picture dragged back
+  // The crop (spec 0645, tickets 0747, 1341): on the Crop step, the bottom-right handle on the whole picture dragged back
   // and forth.
   if (wanted('crop')) {
     for (const [technique, size] of TECHNIQUES.flatMap((technique) => FRAMING_SIZES.map((size) => [technique, size] as const))) {
@@ -218,8 +218,9 @@ for (const slowdown of SLOWDOWNS) {
         await openNewProjectForm(page)
         await chooseNewProjectTechnique(page, technique)
         await convertPicture(page, fixturePicture(size.columns, size.rows))
+        await goToConvertStep(page, 'grid')
         await setConvertWidth(page, size.columns)
-        await page.getByTestId('convert-crop').click()
+        await goToConvertStep(page, 'crop')
         const handle = page.getByTestId('convert-crop-bottomRight')
         const box = (await handle.boundingBox())!
         const cdp = await throttle(page, slowdown)

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import type { NeighbourPlace } from '../../composables/import/useConvertNeighbours'
-import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
@@ -10,22 +9,16 @@ import AppTooltip from '../ui/AppTooltip.vue'
 import TextField from '../ui/form/TextField.vue'
 import ConvertBeadsThumb from './ConvertBeadsThumb.vue'
 
-// The Colors neighbours' card (ConvertImage card DS-2, tickets 0904, 1253): beside the Colors slider in use, the beads at one
+// The Colors neighbours' card (ConvertImage card DS-2, tickets 0904, 1253): under the Colors slider, the beads at one
 // color fewer, the count shown and one more (up to 20 colors), each taking its count, and a field for a number past the
-// slider's end. Escape or a press outside closes it; focus leaving the slider and the card closes it too (ConvertColumn).
+// slider's end.
 const props = defineProps<{
   fewer: NeighbourPlace
   more: NeighbourPlace
   /** Whether the card draws the three places: up to 20 colors, with as many found as asked (ticket 1253). Else it holds
    * the typed number only. */
   previews: boolean
-  /** The Colors slider's range: its own press is not outside. */
-  slider: () => HTMLElement | undefined
-  /** The Colors section the card stands level with, 8 above its top. */
-  anchor: () => HTMLElement | undefined
 }>()
-/** Escape asks for focus back on the slider; a press outside does not. */
-const emit = defineEmits<{ close: [refocus: boolean] }>()
 
 const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
@@ -33,18 +26,8 @@ const words = computed(() => t.value.convertImage.wizard.neighbours)
 const caption = (count: number) => plural(locale.value, count, t.value.convertImage.wizard.colorsCount)
 
 const rootEl = ref<HTMLElement>()
-const top = ref<number>()
 /** The picture's shape as the count shown draws it: a place not yet drawn keeps it, so the card does not jump. */
 const ratio = ref<number>()
-
-useOverlayLayer({
-  isOpen: () => true,
-  root: () => rootEl.value,
-  close: () => emit('close', true),
-  onOutsidePress: () => emit('close', false),
-  isOpener: (target) => props.slider()?.contains(target) ?? false,
-  outside: 'through',
-})
 
 /** The three places in their order: the left, the count shown, the right. */
 const places = computed(() => [
@@ -87,18 +70,13 @@ function step(by: 1 | -1) {
   wizard.setMaxColors(wizard.maxColors.value + by)
 }
 
-onMounted(() => {
-  const section = props.anchor?.()
-  const page = rootEl.value?.closest('.convert-page')
-  if (section && page) top.value = section.getBoundingClientRect().top - page.getBoundingClientRect().top
-})
 </script>
 
 <template>
   <div
     ref="rootEl"
     class="convert-neighbours"
-    :style="{ ...(top !== undefined ? { '--convert-neighbours-top': `${top}px` } : {}), ...(ratio ? { '--convert-neighbours-ratio': ratio } : {}) }"
+    :style="ratio ? { '--convert-neighbours-ratio': ratio } : undefined"
     role="group"
     :aria-label="words.name"
     data-testid="convert-neighbours"
@@ -166,26 +144,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* Over the preview's right edge, 12 left of the column, its top 8 above the Colors section's (DS-2). */
+/* In the panel's flow, under the slider. */
 .convert-neighbours {
-  position: absolute;
-  top: calc(var(--convert-neighbours-top, var(--space-16)) - var(--space-8));
-  right: calc(var(--convert-column-width) + var(--space-12));
-  z-index: var(--convert-layer-popover);
   display: flex;
   flex-direction: column;
   gap: var(--space-10);
   box-sizing: border-box;
-  padding: var(--space-12) var(--space-12) var(--space-10);
-  background: var(--elevated);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--elevation-3);
-}
-
-:root[data-theme='dark'] .convert-neighbours {
-  border-color: var(--line-strong);
-  box-shadow: none;
 }
 
 .convert-neighbours__places {
@@ -319,19 +283,5 @@ onMounted(() => {
   font: var(--type-meta-small);
   color: var(--muted);
   white-space: nowrap;
-}
-
-@media (max-width: 74.99rem) {
-  .convert-neighbours {
-    right: calc(var(--convert-column-width-narrow) + var(--space-12));
-  }
-}
-
-/* Under 1024 px or in portrait the column stacks: the card stands in its flow, under the slider. */
-@media (max-width: 63.99rem), (orientation: portrait) {
-  .convert-neighbours {
-    position: static;
-    box-shadow: none;
-  }
 }
 </style>

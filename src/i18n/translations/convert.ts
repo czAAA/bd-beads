@@ -1,3 +1,4 @@
+import type { ConvertStep } from '../../composables/import/useConvertSteps'
 import type { CropHandle } from '../../domain/convertSize'
 import type { PluralForms } from '../plural'
 
@@ -11,14 +12,13 @@ export interface ConvertTranslations {
     readingPicture: string
     /** While the picture's colors are reduced, past a blink (ticket 1163; Loading card). */
     findingColors: string
+    /** Over the picture while the beads are converted again (ticket 1353; Loading card). */
+    converting: string
     /** The New Project form's button that opens the wizard. */
     fileLabel: string
     /** The limits, shown as helper text under the file input and repeated as its `title`. */
     limitsHint: string
-    createButton: string
-    /** The last button when opened from the reference image's All settings (ticket 0883). */
-    addToCanvas: string
-    /** The converter's leave confirmation (ADR 0086): asked once a picture is set. */
+        /** The converter's leave confirmation (ADR 0086): asked once a picture is set. */
     leave: {
       title: string
       message: string
@@ -28,7 +28,25 @@ export interface ConvertTranslations {
     /** The Convert image wizard (spec 0645; ConvertImage, ValueSlider, FoundColorRow cards; `copy/convert.md`). */
     wizard: {
       title: string
-      /** Why Width, Colors, their buttons and Create Project are off until a picture is set. */
+      /** The stepped converter (ticket 1353, D1; StepFooter card): each step's name and one line (its Tooltip and its
+       * panel's head), the footer's buttons and destination (`{name}`, `{project}`), and the panel's result lines. */
+      steps: {
+        names: Record<ConvertStep, string>
+        lines: Record<ConvertStep, string>
+        back: string
+        next: string
+        convert: string
+        newProject: string
+        addsTo: string
+        beadsInStep4: string
+        nothingToSet: string
+        noPicture: string
+        /** `{file}`, `{width}`, `{height}`; and `{grid}` ("64×64") with `{colors}` counted. */
+        fileLine: string
+        beadsLine: string
+        turnAndFlip: string
+      }
+      /** Why the steps after the first and Next are off until a picture is set. */
       addPictureFirst: string
       chooseFile: string
       paste: string
@@ -74,9 +92,8 @@ export interface ConvertTranslations {
       /** The Background tool (ticket 0787): its name on the floating bar, and Start over for its steps. */
       backgroundTool: string
       startOver: string
-      /** No picture yet (the column and its foot), and the lines on what the preview shows now (ticket 0896): Leave a color out's
-       * and Compare's chips, and the Background popover's tool line. */
-      bandEmpty: string
+      /** The lines on what the preview shows now (ticket 0896): Leave a color out's and Compare's chips, and the
+       * Background step's tool line. */
       bandMakeEmpty: string
       bandBackground: string
       bandCompare: string
@@ -147,25 +164,11 @@ export interface ConvertTranslations {
       whatSizeDoes: string
       whatDoes: string
       whereColorsFrom: string
-      /** The quiet converter's column (ticket 0896, DS-1): its labels, the "More for …" buttons beside Width and Colors,
-       * the line under Colors for each source (`{bead}` the Bead in lower case), the Size popover's title, Colors' name,
-       * the drop zone's Info, the file being read (`{file}`, `{mb}`) and the column's line meanwhile, and the ··· menu's Flip. */
+      /** The steps' panels (ticket 0896): their labels, the line under Colors for each source (`{bead}` the Bead in lower
+       * case), the size's title, Colors' name, the drop zone's Info, the file being read (`{file}`, `{mb}`) and the line
+       * meanwhile, and Flip. */
       pictureLabel: string
       beadAndTechnique: string
-      moreForSize: string
-      moreForColors: string
-      /** The Colors list's back arrow in a docked layout's sheet (ticket 0919). */
-      backToColorsCount: string
-      /** The dock's Picture and Bead settings, at most 9 letters (ConvertImage card DS-4, ticket 0911). */
-      dockPicture: string
-      dockBead: string
-      sheetBeadAndTechnique: string
-      /** The dock's row of five settings, as a group's name. */
-      settingsLabel: string
-      /** A dock sheet's Close button. */
-      sheetClose: string
-      /** A dock setting's accessible name: "Width: 60 beads". */
-      settingName: string
       matchedBead: string
       matchedExact: string
       sizeTitle: string
@@ -174,15 +177,10 @@ export interface ConvertTranslations {
       readingDetail: string
       readingLine: string
       flipLeftRight: string
-      footProject: string
-      footAddsTo: string
       resultBeadsNeeded: string
       resultBeadsNeededCount: string
-      resultGoesWhere: string
-      /** The crop on the picture (ticket 1341): Keep all on the beads, and the column's Crop button and its Done. */
+      /** The crop on the picture (ticket 1341): Keep all, on the Crop step. */
       keepAll: string
-      cropButton: string
-      cropDone: string
       /** Clean up (ticket 0906, DS-3): the popover's title, the button's name (`{line}` its first line), Info, switch,
        * steps and their off reason, the counts, the pixel-art lines, and Drop colors used by few beads with its Info, stepper names
        * and result (`colorsJoined` then `joinedBeads`, joined by " · "). */

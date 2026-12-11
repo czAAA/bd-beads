@@ -8,7 +8,7 @@ import { useI18n } from '../../i18n/useI18n'
 import MenuButton from '../ui/MenuButton.vue'
 import BeadColorFilters from '../palette/BeadColorFilters.vue'
 
-// The Colors popover's Finish button and its list (ConvertImage card DS-2, ticket 0901): the Palette popover's own Finish
+// The Colors step's Finish button and its list (ConvertImage card DS-2, ticket 0901): the Palette popover's own Finish
 // filter (BeadColorFilters with no families), keeping the match to the Finishes on. Off under Exact,
 // whose colors have no Finish; the Finishes are kept for a catalog again.
 defineProps<{ codes: string }>()

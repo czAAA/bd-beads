@@ -253,20 +253,11 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     const picture = await balloonFile()
     // New Project's form, which holds Convert image, would empty the demo: the picture is handed over as a drop would.
     hand.canvas.onPictureForConvert(picture)
-    await hand.find('convert-image-canvas')
+    // The picture lands on the Crop step (ticket 1353): the beads, then the colors found, then out.
+    await hand.press('convert-step-background')
     await hand.wait(HOLD.convertPicture)
-    // In a box under 1024px wide the converter is docked (ticket 0911): the Colors sheet, then its list, closed by its Close.
-    if (await present(hand, 'convert-dock')) {
-      await hand.press('convert-setting-colors-count')
-      await hand.press('convert-colors-more')
-      await hand.wait(HOLD.convertColors)
-      await hand.press('convert-sheet-close')
-    } else {
-      await hand.press('convert-colors-more')
-      await hand.wait(HOLD.convertColors)
-      // Pressed again, the button closes its popover, so the strip's Close is not taken as a press outside it.
-      await hand.press('convert-colors-more')
-    }
+    await hand.press('convert-step-colorByColor')
+    await hand.wait(HOLD.convertColors)
     await hand.press('convert-close')
     if (await present(hand, 'leave-converter-modal')) await hand.press('confirm-modal-confirm')
   },

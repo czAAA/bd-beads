@@ -8,12 +8,11 @@ import { fixturePicture } from '../support/picture'
 
 const IPAD = { width: 1366, height: 1024 }
 
-/** Crop mode on the picture, open on the whole (ticket 1341), and the top-left handle's point: the corner it stands on. */
+/** The Crop step a picture lands on, open on the whole (tickets 1341, 1353), and the top-left handle's point: the corner it stands on. */
 async function openCrop(page: Page): Promise<{ x: number; y: number }> {
   await openApp(page, [])
   await openNewProjectForm(page)
   await convertPicture(page, fixturePicture())
-  await page.getByTestId('convert-crop').click()
   // The picture is fitted once the stage is measured: wait for its size before reading where a handle stands.
   await expect.poll(async () => (await page.getByTestId('convert-crop-canvas').boundingBox())?.width ?? 0).toBeGreaterThan(100)
   await page.waitForTimeout(200)
