@@ -178,7 +178,7 @@
     {
       "name": "ConvertImage",
       "group": "Screens",
-      "summary": "The Convert image page: the beads are the page: a live bead preview with a short column of four decisions beside it, settings in popovers, and Create Project from the first second, with no steps and no Progress bar (a dock and sheets on a phone)."
+      "summary": "The Convert image page: six steps, the picture or the beads at the left, the current step's settings in a panel at the right (a folding sheet on a phone) and a footer of numbered steps ending in Convert."
     },
     {
       "name": "DisclosureRow",
@@ -493,7 +493,7 @@
     {
       "name": "StepFooter",
       "group": "Screens",
-      "summary": "The bar of steps under Convert image: numbered circles on a line that fills as steps are done, Back and Next, Convert on the last step with where the result goes. Approved 2026-12-10 (ticket 1350), not yet in the app."
+      "summary": "The bar of steps under Convert image: numbered circles on a line that fills as steps are done, Back and Next, Convert on the last step with where the result goes. Approved 2026-12-10 (ticket 1350)."
     },
     {
       "name": "Stepper",

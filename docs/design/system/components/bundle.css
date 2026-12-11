@@ -60,6 +60,7 @@
   --convert-fit-bottom-touch: 96px; /* ConvertImage card (ticket 0895): the same on a coarse pointer, whose bar is taller. */
   --convert-message-width: 440px; /* ConvertImage card (ticket 0896): a refused file's Message in the drop zone at its widest. */
   --convert-finish-list-width: 232px; /* ConvertImage card (ticket 0899): the Finish list under the Finish button. */
+  --convert-source-list-width: 288px; /* ConvertImage card (D3, ticket 1356): the most Beads from's list takes across; a longer name wraps. */
   --convert-finish-value-width: 10rem; /* ConvertImage card (D3, ticket 1356): the most of the ticked Finishes' names on the Finish button, cut with an ellipsis past it. */
   --convert-crop-line: 1.5px; /* ConvertImage card (DS-1, ticket 0898): the ink line round a crop on the picture. */
   --convert-crop-halo: 4px; /* ConvertImage card (ticket 0898): the canvas halo round the crop's line. */
@@ -125,10 +126,6 @@
   --convert-layer-tools: 3; /* The preview's floating bar and the chips over its halves. */
   --convert-layer-chip: 4; /* Over the bar: the Keep all chip, the loading line, the pressed disc. */
   --convert-layer-dropping: 5; /* A picture dragged over the page: the drop look over all of it. */
-  --slider-mark-width: 2px; /* ValueSlider card: a mark across the track. */
-  --slider-mark-height: 14px; /* ValueSlider card: a mark's height, taller than the track so it shows over the filled part. */
-  --slider-mark-snap: 6px; /* ValueSlider card: a drag released this near a mark lands on it. */
-  --slider-label-gap: 12px; /* ValueSlider card (ticket 0862): the least room between two labels under the track. */
   --picture-drop-width: 400px; /* ConvertImage card: the card a picture dragged over the app shows. */
   --picture-drop-height: 220px; /* ConvertImage card: its height. */
   --focus-ring-lit: var(--surface); /* KeyboardFocus card (ticket 0857): the ring on a lit (ink-filled) control, the surface color, so it shows against the fill. */

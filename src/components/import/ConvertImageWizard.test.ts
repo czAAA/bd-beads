@@ -13,6 +13,7 @@ import type { Project } from '../../domain/project'
 import { frameGrid } from '../../testUtils/frameGrid'
 import { choosePanelOption } from '../../testUtils/choosePanelOption'
 import { en } from '../../i18n/en'
+import { TOOLTIP_HOLD_MS } from '../../domain/hold'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { frameOf } from '../../domain/layerRecord'
 import { layersView } from '../../testUtils/layerFields'
@@ -241,10 +242,10 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     await go(wrapper, 'colors')
     wizard.setMaxColors(3)
     await flushPromises()
-    // The picture has two colors, so two are asked; Delica has one code for both.
+    // The picture has three colors, so three are asked; Delica has one code for them all.
     expect(wrapper.get('[data-testid="bead-choice-reason"]').text()).toBe('1 color (all this picture gives in Miyuki Delica 11/0)')
-    expect(wrapper.get('[data-testid="bead-choice-readout"]').text()).toContain('2 → 1')
-    expect(wrapper.get('[data-testid="bead-choice-readout"]').text()).toContain('2 asked · 1 found')
+    expect(wrapper.get('[data-testid="bead-choice-readout"]').text()).toContain('3 → 1')
+    expect(wrapper.get('[data-testid="bead-choice-readout"]').text()).toContain('3 asked · 1 found')
     wizard.setSource('exact')
     await flushPromises()
     expect(wrapper.find('[data-testid="bead-choice-reason"]').exists()).toBe(false)
@@ -599,6 +600,64 @@ describe('ConvertImageWizard Color by color rows (ticket 0863)', () => {
     await rows()[0]!.get('[data-testid="found-color-empty"]').trigger('click')
     expect(rows()).toHaveLength(1)
     expect(wrapper.get('[data-testid="convert-found-count"]').text()).toBe('0 colors · 1 empty')
+  })
+})
+
+describe('ConvertImageWizard Color by color’s hover (ticket 1356)', () => {
+  const rowOf = (wrapper: VueWrapper, hex: string) => wrapper.get(`[data-picture-hex~="${hex}"] .found-color__row`)
+  async function opened() {
+    const opening = open()
+    await chooseFile(opening.wrapper, picture())
+    await go(opening.wrapper, 'colorByColor')
+    const { columns, rows } = opening.wizard.previewGrid.value!
+    return { ...opening, marked: () => opening.wizard.highlightedBeads.value?.reduce((sum, bead) => sum + bead, 0), beads: columns * rows }
+  }
+
+  it('marks the pointed-at color’s beads and rims them over the preview, until the pointer leaves', async () => {
+    const { wrapper, wizard, marked, beads } = await opened()
+    expect(wrapper.find('[data-testid="convert-patches"]').exists()).toBe(false)
+
+    await rowOf(wrapper, '#ffffff').trigger('pointerenter', { pointerType: 'mouse' })
+    expect(marked()).toBeGreaterThan(0)
+    expect(marked()).toBeLessThan(beads)
+    expect(wrapper.find('[data-testid="convert-patches"]').exists()).toBe(true)
+
+    await rowOf(wrapper, '#ffffff').trigger('pointerleave', { pointerType: 'mouse' })
+    expect(wizard.highlightedBeads.value).toBeUndefined()
+    expect(wrapper.find('[data-testid="convert-patches"]').exists()).toBe(false)
+  })
+
+  it('still rims where a left-out color was', async () => {
+    const { wrapper, marked } = await opened()
+    await rowOf(wrapper, '#ffffff').trigger('pointerenter', { pointerType: 'mouse' })
+    const before = marked()
+    await wrapper.get('[data-picture-hex~="#ffffff"] [data-testid="found-color-empty"]').trigger('click')
+    await rowOf(wrapper, '#ffffff').trigger('pointerenter', { pointerType: 'mouse' })
+    expect(marked()).toBe(before)
+  })
+
+  it('waits for a held finger on touch, not a tap, and lets go with it', async () => {
+    const { wrapper, wizard, marked } = await opened()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const row = rowOf(wrapper, '#ffffff')
+
+    await row.trigger('pointerenter', { pointerType: 'touch' })
+    await row.trigger('pointerdown', { pointerType: 'touch' })
+    vi.advanceTimersByTime(TOOLTIP_HOLD_MS - 1)
+    expect(wizard.highlightedBeads.value).toBeUndefined()
+    vi.advanceTimersByTime(1)
+    expect(marked()).toBeGreaterThan(0)
+    await row.trigger('pointerup', { pointerType: 'touch' })
+    expect(wizard.highlightedBeads.value).toBeUndefined()
+    vi.useRealTimers()
+  })
+
+  it('goes with the step', async () => {
+    const { wrapper, wizard } = await opened()
+    await rowOf(wrapper, '#ffffff').trigger('pointerenter', { pointerType: 'mouse' })
+    await go(wrapper, 'colors')
+    await go(wrapper, 'colorByColor')
+    expect(wizard.highlightedBeads.value).toBeUndefined()
   })
 })
 

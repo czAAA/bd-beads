@@ -31,6 +31,7 @@
   --convert-fit-bottom-touch: 96px; /* ConvertImage card (ticket 0895): the same on a coarse pointer, whose bar is taller. */
   --convert-message-width: 440px; /* ConvertImage card (ticket 0896): a refused file's Message in the drop zone at its widest. */
   --convert-finish-list-width: 232px; /* ConvertImage card (ticket 0899): the Finish list under the Finish button. */
+  --convert-source-list-width: 288px; /* ConvertImage card (D3, ticket 1356): the most Beads from's list takes across; a longer name wraps. */
   --convert-finish-value-width: 10rem; /* ConvertImage card (D3, ticket 1356): the most of the ticked Finishes' names on the Finish button, cut with an ellipsis past it. */
   --convert-crop-line: 1.5px; /* ConvertImage card (DS-1, ticket 0898): the ink line round a crop on the picture. */
   --convert-crop-halo: 4px; /* ConvertImage card (ticket 0898): the canvas halo round the crop's line. */

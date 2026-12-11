@@ -17,7 +17,7 @@ import { beadCell, describeWeave } from '../../domain/weave'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import { BEAD_GAP_PX, LIGHT_THEME } from '../../rendering/beadLook'
-import { beadsPath, foundColors, freshColor, type FoundBeads } from '../../rendering/convertFound'
+import { beadsPath, foundColors, freshColor, runBox, type FoundBeads } from '../../rendering/convertFound'
 import { drawPatches } from '../../rendering/convertRim'
 import { drawsDraft, renderDraft, usesDraftLook } from '../../rendering/draftRenderer'
 import { renderProject } from '../../rendering/projectRenderer'
@@ -299,6 +299,7 @@ watchPostEffect(() => {
       rim,
       rimColor: getComputedStyle(paneEl.value).getPropertyValue('--accent-2').trim(),
       fill: LIGHT_THEME.emptyBead,
+      board: LIGHT_THEME.background,
       gap: drawsCoarsely(pixelRatio) ? undefined : BEAD_GAP_PX * scale.value,
     },
   )
@@ -379,10 +380,10 @@ function freshTint() {
   return freshColor(value('--accent-2'), parseFloat(value('--convert-found-fresh')) / 100, LIGHT_THEME.background)
 }
 
-/** The box, in CSS px, of a block of the Frame's beads. Only asked once there is a lattice to draw. */
+/** The box, in CSS px, of a run of the Frame's beads along a line. Only asked once there is a lattice to draw. */
 function beadBoxOf(block: { row: number; column: number; rows: number; columns: number }) {
   const at = lattice.value!
-  return view.value!.beadBox({ ...block, row: at.frameRow + block.row, column: at.frameColumn + block.column })
+  return runBox(view.value!, { ...block, row: at.frameRow + block.row, column: at.frameColumn + block.column })
 }
 
 /** Some of the Frame's beads as one path in bitmap px. */
@@ -605,7 +606,7 @@ const ringStyle = computed(() => {
   const at = lattice.value
   const index = hovered.value
   if (!ringed.value || index === undefined || !at || !view.value) return undefined
-  const box = view.value.beadBox({ row: Math.floor(index / at.columns), column: index % at.columns, rows: 1, columns: 1 })
+  const box = runBox(view.value, { row: Math.floor(index / at.columns), column: index % at.columns, rows: 1, columns: 1 })
   return { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` }
 })
 
@@ -671,7 +672,7 @@ onBeforeUnmount(() => {
                     <!-- The picture's half is named with the beads' canvas ("side by side"), so a reader hears it once. -->
                     <canvas v-else :ref="(element) => place(half, 'canvas', element)" class="convert-preview__canvas" aria-hidden="true" :style="drawnStyle" data-testid="convert-picture-canvas" />
                   </div>
-                  <canvas v-if="half === 'beads' && patches" ref="patchesEl" class="convert-preview__patches" :style="patchesStyle" aria-hidden="true" data-testid="convert-patches" />
+                  <canvas v-if="half === 'beads' && patches" :ref="(element) => (patchesEl = (element ?? undefined) as HTMLCanvasElement | undefined)" class="convert-preview__patches" :style="patchesStyle" aria-hidden="true" data-testid="convert-patches" />
                   <span v-if="half === 'beads' && ringStyle" class="convert-preview__ring" :style="ringStyle" aria-hidden="true" />
                 </div>
                 <ConvertGridOverlay

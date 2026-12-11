@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed } from 'vue'
 import { colorCatalogIds } from '../../domain/beads'
 import { measuredColorSource, type ColorCatalog, type Finish } from '../../domain/colorCatalog'
 import { catalogSize, catalogTargets, type ColorSource } from '../../domain/convertColors'
@@ -51,8 +51,6 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 const words = computed(() => t.value.convertImage.wizard)
 const listWords = computed(() => t.value.palette.beadColors)
-const sourceLabelId = useId()
-const finishLabelId = useId()
 const count = (n: number) => groupThousands(n, locale.value)
 
 /** Picture's own, then each Color catalog the app has, in the size its codes are taken in, with how many it has. */
@@ -111,54 +109,58 @@ const colorsInfo = computed(() => {
   <div class="bead-choice" data-testid="bead-choice">
     <div class="bead-choice__row">
       <span class="bead-choice__label">
-        <span :id="sourceLabelId">{{ words.matchTo }}</span>
+        {{ words.matchTo }}
         <InfoButton :label="words.whereColorsFrom" :body="sourceNote" data-testid="bead-choice-source-info" />
       </span>
-      <MenuButton :label="sourceValue" align="end" :aria-label="`${words.matchTo}: ${sourceValue}`" data-wrap-ok data-testid="bead-choice-source">
-        <AppMenuItem :chosen="!chosen" class="bead-choice__item" data-value="exact" data-testid="bead-choice-source-option" @select="emit('source', 'exact')">
-          {{ words.exact }}
-        </AppMenuItem>
-        <AppMenuItem
-          v-for="option in catalogOptions"
-          :key="option.value"
-          :chosen="option.value === source"
-          class="bead-choice__item"
-          :data-value="option.value"
-          data-testid="bead-choice-source-option"
-          @select="emit('source', option.value)"
-        >
-          <span>{{ option.label }}</span>
-          <span v-if="option.codes !== undefined" class="bead-choice__count">{{ count(option.codes) }}</span>
-        </AppMenuItem>
-      </MenuButton>
+      <span class="bead-choice__control bead-choice__source">
+        <MenuButton :label="sourceValue" align="end" :aria-label="`${words.matchTo}: ${sourceValue}`" data-wrap-ok data-testid="bead-choice-source">
+          <AppMenuItem :chosen="!chosen" class="bead-choice__item" data-wrap-ok data-value="exact" data-testid="bead-choice-source-option" @select="emit('source', 'exact')">
+            {{ words.exact }}
+          </AppMenuItem>
+          <AppMenuItem
+            v-for="option in catalogOptions"
+            :key="option.value"
+            :chosen="option.value === source"
+            class="bead-choice__item"
+            data-wrap-ok
+            :data-value="option.value"
+            data-testid="bead-choice-source-option"
+            @select="emit('source', option.value)"
+          >
+            <span>{{ option.label }}</span>
+            <span v-if="option.codes !== undefined" class="bead-choice__count">{{ count(option.codes) }}</span>
+          </AppMenuItem>
+        </MenuButton>
+      </span>
     </div>
     <span v-if="codesLine" class="bead-choice__line" data-testid="bead-choice-codes">{{ codesLine }}</span>
     <AppNote v-if="source !== 'exact' && catalogFailed" role="alert" data-testid="bead-choice-failed">{{ listWords.failed }}</AppNote>
 
     <div class="bead-choice__row">
-      <span :id="finishLabelId" class="bead-choice__label">{{ listWords.finishFilter }}</span>
-      <MenuButton
-        :label="listWords.finishFilter"
-        popover
-        align="end"
-        class="bead-choice__finish"
-        :aria-label="`${listWords.finishFilter}: ${finishValue}`"
-        data-testid="bead-choice-finish"
-      >
-        <template #label><span class="bead-choice__value">{{ finishValue }}</span></template>
-        <div class="bead-choice__list" data-testid="bead-choice-finish-list">
-          <span v-if="source === 'exact'" class="bead-choice__note" data-testid="bead-choice-finish-note">{{ words.finish.offExact }}</span>
-          <BeadColorFilters
-            class="bead-choice__filters"
-            :families="[]"
-            :finishes="finishLines"
-            :any-on="narrowed"
-            :open="true"
-            @toggle-finish="emit('toggle-finish', $event)"
-            @clear="emit('all-finishes')"
-          />
-        </div>
-      </MenuButton>
+      <span class="bead-choice__label">{{ listWords.finishFilter }}</span>
+      <span class="bead-choice__control bead-choice__finish">
+        <MenuButton
+          :label="listWords.finishFilter"
+          popover
+          align="end"
+          :aria-label="`${listWords.finishFilter}: ${finishValue}`"
+          data-testid="bead-choice-finish"
+        >
+          <template #label><span class="bead-choice__value">{{ finishValue }}</span></template>
+          <div class="bead-choice__list" data-testid="bead-choice-finish-list">
+            <span v-if="source === 'exact'" class="bead-choice__note" data-testid="bead-choice-finish-note">{{ words.finish.offExact }}</span>
+            <BeadColorFilters
+              class="bead-choice__filters"
+              :families="[]"
+              :finishes="finishLines"
+              :any-on="narrowed"
+              :open="true"
+              @toggle-finish="emit('toggle-finish', $event)"
+              @clear="emit('all-finishes')"
+            />
+          </div>
+        </MenuButton>
+      </span>
     </div>
 
     <div class="bead-choice__row">
@@ -195,13 +197,11 @@ const colorsInfo = computed(() => {
   gap: var(--space-8);
 }
 
-/* The control goes under its label when the words leave it no room beside it. */
 .bead-choice__row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4) var(--space-8);
+  gap: var(--space-8);
   min-height: var(--control-height);
 }
 
@@ -213,14 +213,15 @@ const colorsInfo = computed(() => {
   color: var(--ink);
 }
 
-.bead-choice__row > :deep(.menu-button) {
+.bead-choice__control {
+  display: inline-flex;
   min-width: 0;
   max-width: 100%;
   margin-left: auto;
 }
 
 /* A long catalog name wraps in its button, never cut. */
-.bead-choice__row > :deep(.menu-button > .app-button) {
+.bead-choice__control :deep(.menu-button > .app-button) {
   height: auto;
   min-height: var(--control-height);
   max-width: 100%;
@@ -237,6 +238,12 @@ const colorsInfo = computed(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The list is as wide as its names, never wider than the screen, where a long one wraps. */
+.bead-choice__source :deep(.menu-button__list) {
+  width: max-content;
+  max-width: min(var(--convert-source-list-width), calc(100vw - 2 * var(--space-8)));
 }
 
 .bead-choice :deep(.bead-choice__item) {
@@ -282,11 +289,14 @@ const colorsInfo = computed(() => {
   background: transparent;
 }
 
+/* "12 → 7" goes under the stepper where the row leaves it no room beside it. */
 .bead-choice__colors {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8);
-  margin-left: auto;
+  justify-content: flex-end;
+  gap: var(--space-4) var(--space-8);
+  min-width: 0;
 }
 
 .bead-choice__readout,

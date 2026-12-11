@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-11",
+  "kind": "changed",
+  "line": {
+    "en": "Convert image's colors are three rows, Beads from, Finish and Colors, and pointing at a color outlines its beads",
+    "ru": "Цвета в преобразовании изображения: три строки «Бисер из», «Покрытие» и «Цвета», а при наведении на цвет его бисер обводится",
+    "uk": "Кольори в перетворенні зображення: три рядки «Бісер з», «Покриття» й «Кольори», а наведення на колір обводить його бісер",
+    "be": "Колеры ў пераўтварэнні выявы: тры радкі «Бісер з», «Пакрыццё» і «Колеры», а навядзенне на колер абводзіць яго бісер",
+    "zh": "图片转换的颜色设置改为三行：珠子来自、表面处理和颜色；指向某种颜色会勾勒出它的珠子",
+    "es": "Los colores al convertir una imagen son tres filas, Cuentas de, Acabado y Colores, y al señalar un color se rodean sus cuentas",
+    "pl": "Kolory w konwertowaniu obrazu to trzy wiersze: Koraliki z, Wykończenie i Kolory, a wskazanie koloru obrysowuje jego koraliki"
+  }
+}

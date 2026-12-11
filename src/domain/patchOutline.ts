@@ -21,43 +21,43 @@ export interface OutlinePiece {
   to: number
 }
 
+/** One pass over the lines on typed arrays: a hover asks it of up to 1280 × 720 beads. */
 export function patchOutline({ marked, columns, rows, down, shifts }: PatchBeads): OutlinePiece[] {
   const [lines, length] = down ? [columns, rows] : [rows, columns]
-  const has = (line: number, index: number) =>
-    line >= 0 && line < lines && index >= 0 && index < length && marked[down ? index * columns + line : line * columns + index] === 1
+  const [toNext, toLine] = down ? [columns, 1] : [1, columns]
   const halves = length * 2 + 1
   const pieces: OutlinePiece[] = []
-
-  // Across the lines: where a line goes from marked to not, joined with the same edge of the line before.
+  // Which half beads a line and the one before it cover; where each cross piece still running began.
+  let before = new Uint8Array(halves + 1)
+  let here = new Uint8Array(halves + 1)
   const open = new Int32Array(halves + 1).fill(-1)
   for (let line = 0; line <= lines; line += 1) {
-    const edges = new Uint8Array(halves + 1)
+    here.fill(0)
     if (line < lines) {
-      for (let index = 0; index <= length; index += 1) {
-        if (has(line, index - 1) !== has(line, index)) edges[index * 2 + shifts[line]!] = 1
+      for (let index = 0, half = shifts[line]!; index < length; index += 1, half += 2) {
+        if (marked[line * toLine + index * toNext] === 1) here[half] = here[half + 1] = 1
       }
     }
-    for (let at = 0; at <= halves; at += 1) {
-      if (edges[at] && open[at] === -1) open[at] = line
-      else if (!edges[at] && open[at] !== -1) {
-        pieces.push({ cross: true, at, from: open[at]!, to: line })
-        open[at] = -1
-      }
-    }
-  }
-
-  // Along the lines: where a half bead differs from the one in the line before.
-  const covers = (line: number, half: number) => line >= 0 && line < lines && has(line, (half - shifts[line]!) >> 1)
-  for (let edge = 0; edge <= lines; edge += 1) {
     let from = -1
-    for (let half = 0; half <= halves; half += 1) {
-      const differs = half < halves && covers(edge - 1, half) !== covers(edge, half)
-      if (differs && from === -1) from = half
-      else if (!differs && from !== -1) {
-        pieces.push({ cross: false, at: edge, from, to: half })
+    for (let half = 0, left = 0; half <= halves; half += 1) {
+      const now = here[half] ?? 0
+      // Across the lines: where this one goes from marked to not, joined with the same edge of the line before.
+      if (now !== left) {
+        if (open[half] === -1) open[half] = line
+      } else if (open[half] !== -1) {
+        pieces.push({ cross: true, at: half, from: open[half]!, to: line })
+        open[half] = -1
+      }
+      left = now
+      // Along the lines: where a half bead differs from the one in the line before.
+      if (now !== (before[half] ?? 0)) {
+        if (from === -1) from = half
+      } else if (from !== -1) {
+        pieces.push({ cross: false, at: line, from, to: half })
         from = -1
       }
     }
+    ;[before, here] = [here, before]
   }
   return pieces
 }
