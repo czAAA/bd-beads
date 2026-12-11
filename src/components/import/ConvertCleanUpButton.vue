@@ -14,7 +14,7 @@ const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard.cleanUp)
 const cleanUp = wizard.cleanUp
-const open = computed(() => wizard.popover.value === 'clean-up')
+const open = computed(() => wizard.cleanUpOpen.value)
 
 /** The button's two lines for each state (DS-3, "The words for each state"); the second is left out when it says nothing. */
 const lines = computed(() => {

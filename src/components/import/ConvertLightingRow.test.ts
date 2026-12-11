@@ -28,47 +28,41 @@ function page() {
 }
 
 describe('The Lighting row on the converter page (ticket 0908, DS-3)', () => {
-  it('is a row of the picture section once a picture is read, named Lighting, with no switch', async () => {
-    const { wrapper, wizard } = page()
-    expect(wrapper.find('[data-testid="convert-lighting"]').exists()).toBe(false)
-    await wizard.setFile(new File(['x'], 'night.png', { type: 'image/png' }))
+  /** The picture read, on the Colors step. */
+  async function onColors() {
+    const opened = page()
+    await opened.wizard.setFile(new File(['x'], 'night.png', { type: 'image/png' }))
+    opened.wizard.goToStep('colors')
     await flushPromises()
+    return opened
+  }
 
-    const row = wrapper.get('[data-testid="convert-picture"] [data-testid="convert-lighting"]')
+  it('opens its three sliders under the row from the sun button, at 0 with their resets off (tickets 0908, 1353)', async () => {
+    const { wrapper } = await onColors()
+    const row = wrapper.get('[data-testid="convert-lighting"]')
     expect(row.get('.convert-lighting__name').text()).toBe('Lighting')
     expect(row.find('[role="switch"]').exists()).toBe(false)
-  })
-
-  it('opens the Lighting popover from the sun button, its three sliders at 0 with their resets off, and closes on Escape (ticket 0908)', async () => {
-    const { wrapper, wizard } = page()
-    await wizard.setFile(new File(['x'], 'night.png', { type: 'image/png' }))
-    await flushPromises()
-    const sun = wrapper.get('[data-testid="convert-lighting"] [data-testid="convert-lighting-more"]')
+    const sun = row.get('[data-testid="convert-lighting-more"]')
     expect(sun.attributes('aria-label')).toBe('More for the lighting')
     await sun.trigger('click')
     await flushPromises()
-    const popover = wrapper.get('[data-testid="convert-lighting-popover"]')
-    expect(popover.attributes('aria-label')).toBe('Lighting')
+    const sliders = wrapper.get('[data-testid="convert-lighting-sliders"]')
     expect(sun.attributes('aria-expanded')).toBe('true')
     for (const name of ['Brightness', 'Contrast', 'Saturation']) {
       const slug = name.toLowerCase()
-      expect(popover.get(`[data-testid="convert-lighting-${slug}-range"]`).attributes()).toMatchObject({ 'aria-label': name, 'aria-valuetext': '0' })
-      const reset = popover.get(`[data-testid="convert-lighting-${slug}-reset"]`)
+      expect(sliders.get(`[data-testid="convert-lighting-${slug}-range"]`).attributes()).toMatchObject({ 'aria-label': name, 'aria-valuetext': '0' })
+      const reset = sliders.get(`[data-testid="convert-lighting-${slug}-reset"]`)
       expect(reset.attributes()).toMatchObject({ 'aria-label': `Reset ${name}`, 'aria-disabled': 'true' })
     }
-    expect(popover.text()).toContain('darker')
-    expect(popover.text()).toContain('brighter colors')
+    expect(sliders.text()).toContain('darker')
+    expect(sliders.text()).toContain('brighter colors')
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    await flushPromises()
-    expect(wrapper.find('[data-testid="convert-lighting-popover"]').exists()).toBe(false)
-    expect(document.activeElement).toBe(sun.element)
+    await sun.trigger('click')
+    expect(wrapper.find('[data-testid="convert-lighting-sliders"]').exists()).toBe(false)
   })
 
   it('moves a slider by its keys, names the moved ones under the row, and a reset puts back its own, focus staying on it', async () => {
-    const { wrapper, wizard } = page()
-    await wizard.setFile(new File(['x'], 'night.png', { type: 'image/png' }))
-    await flushPromises()
+    const { wrapper, wizard } = await onColors()
     await wrapper.get('[data-testid="convert-lighting-more"]').trigger('click')
     await flushPromises()
     const range = (name: string) => wrapper.get(`[data-testid="convert-lighting-${name}-range"]`)

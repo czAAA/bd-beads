@@ -9,7 +9,7 @@ import SegmentedControl from '../ui/form/SegmentedControl.vue'
 import ValueSlider from '../ui/form/ValueSlider.vue'
 import ConvertSwitchRow from './ConvertSwitchRow.vue'
 
-// The Size popover's body, from "More for the size" beside Width (ConvertImage card DS-1, ticket 0896; tickets 0747, 0757,
+// The size under Width on the Grid step (ConvertImage card DS-1, ticket 0896; tickets 0747, 0757,
 // 0780, 0894): "Size" with what Width and Height do behind an Info button, the units, Height, Keep the picture's shape
 // (on, the side not moved follows the picture's shape), and the result box with how much picture one bead takes.
 const { t } = useI18n()

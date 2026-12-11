@@ -13,7 +13,7 @@ import IconButton from '../ui/IconButton.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import ValueSlider from '../ui/form/ValueSlider.vue'
 
-// The Background popover's body (ConvertImage card DS-1, ticket 0896; tickets 0780, 0787): the Remove background switch,
+// The Background step's settings (ConvertImage card DS-1, ticket 0896; tickets 0780, 0787): the Remove background switch,
 // the stage in hand as a plain numbered line, then 1 Find (what was found, Tolerance) or 2 Remove (what is left out), the
 // tool line, and the actions: Undo and Redo of the background decisions, Start over, and the step to the other stage.
 const { t, locale } = useI18n()
@@ -79,7 +79,7 @@ const stage = computed(() => wizard.background.value)
       <IconButton variant="plain" :icon-size="16" :action="undo" :disabled="!wizard.canUndo.value" :disabled-body="t.tooltips.nothingToUndo" data-testid="convert-undo" @click="wizard.undo" />
       <IconButton variant="plain" :icon-size="16" :action="redo" :disabled="!wizard.canRedo.value" :disabled-body="t.tooltips.nothingToRedo" data-testid="convert-redo" @click="wizard.redo" />
       <AppButton v-if="wizard.hasMarks.value" variant="text" data-testid="convert-reset-marks" @click="wizard.resetMarks">{{ words.startOver }}</AppButton>
-      <!-- The step to the other stage, at the right: secondary with an ink edge, as the accent is Create Project's. -->
+      <!-- The step to the other stage, at the right: secondary with an ink edge, as the accent is the footer's Next. -->
       <span v-if="on" class="convert-background__next">
         <AppButton v-if="stage === 'find'" data-testid="convert-remove-found" @click="wizard.removeFound">{{ words.removeFound }}</AppButton>
         <AppButton v-else data-testid="convert-show-found" @click="wizard.showFound">{{ words.showFound }}</AppButton>

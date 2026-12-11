@@ -6,15 +6,12 @@ import { MIN_IMAGE_COLORS } from '../../domain/imageConversion'
 import { useI18n } from '../../i18n/useI18n'
 import ValueSlider from '../ui/form/ValueSlider.vue'
 
-// The Colors slider of the column and of the phone's Colors sheet (ConvertImage card DS-1, DS-2, DS-4; tickets 0904,
-// 0928, 0911): 1 to "40+", the reach of what changes the beads, off before a picture. Its #action slot holds "More".
+// The Colors slider of the Colors step (ConvertImage card DS-1, DS-2; tickets 0904, 0928, 1353): 1 to "40+", the reach
+// of what changes the beads.
 const { t } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard)
-const has = computed(() => wizard.hasPicture.value)
-const offBody = computed(() => (has.value ? undefined : words.value.addPictureFirst))
-const NONE = '—'
-const { colorsEnd, colorsMarks, colorsValue, colorsValueText, colorsReach, colorsMaxLabel } = useConvertColorsReadings()
+const { colorsInfo, colorsEnd, colorsMarks, colorsValue, colorsValueText, colorsReach, colorsMaxLabel } = useConvertColorsReadings()
 </script>
 
 <template>
@@ -23,18 +20,16 @@ const { colorsEnd, colorsMarks, colorsValue, colorsValueText, colorsReach, color
     :model-value="wizard.maxColors.value"
     :min="MIN_IMAGE_COLORS"
     :max="colorsEnd"
-    :value="has ? colorsValue : NONE"
-    :valuetext="has ? colorsValueText : NONE"
-    :min-label="has ? String(MIN_IMAGE_COLORS) : ''"
-    :max-label="has ? colorsMaxLabel : ''"
-    :marks="has ? colorsMarks : undefined"
-    :reach="has ? colorsReach : undefined"
-    :off-body="offBody"
+    :value="colorsValue"
+    :valuetext="colorsValueText"
+    :min-label="String(MIN_IMAGE_COLORS)"
+    :max-label="colorsMaxLabel"
+    :marks="colorsMarks"
+    :reach="colorsReach"
+    :info="colorsInfo"
     doubling
     :page-step="5"
     testid="convert-colors-slider"
     @update:model-value="wizard.setMaxColors"
-  >
-    <template #action><slot name="action" /></template>
-  </ValueSlider>
+  />
 </template>

@@ -4,8 +4,8 @@ import { defineComponent, effectScope, h } from 'vue'
 import ConvertImageWizard from './ConvertImageWizard.vue'
 import InfoButton from '../ui/InfoButton.vue'
 import { useConvertImageWizard, type ConvertImageWizard as Wizard } from '../../composables/import/useConvertImageWizard'
+import { CONVERT_STEPS, type ConvertStep } from '../../composables/import/useConvertSteps'
 import type { ColorCatalog } from '../../domain/colorCatalog'
-import { startingSize } from '../../domain/convertSize'
 import type { CreateProjectInput } from '../../domain/createProject'
 import { ImageConversionError, type PixelData, type ReadPicture } from '../../domain/imageConversion'
 import { imageLimitsText } from '../../i18n/imageLimits'
@@ -48,7 +48,7 @@ function picture(name = 'fox.png', type = 'image/png', size?: number): File {
   return file
 }
 
-/** The page as the canvas box mounts it for one converter session (ticket 0756), its Create Project making the Project. */
+/** The page as the canvas box mounts it for one converter session (ticket 0756), its Convert making the Project. */
 const Page = defineComponent({
   props: { wizard: { type: Object as () => Wizard, required: true }, readClipboardImage: { type: Function, required: true } },
   emits: ['create', 'close'],
@@ -70,11 +70,16 @@ function open(options: { draft?: CreateProjectInput; file?: File; decodeImage?: 
   return { wrapper, decodeImage, draft, wizard }
 }
 
-/** Opens one of the column's popovers by its button (ticket 0896), unless it is open already. */
-async function show(wrapper: VueWrapper, popover: 'bead' | 'size' | 'colors') {
-  const button = wrapper.get(`[data-testid="${popover === 'bead' ? 'convert-bead-button' : `convert-${popover}-more`}"]`)
-  if (button.attributes('aria-expanded') !== 'true') await button.trigger('click')
+/** Goes to a step by its chip in the footer (ticket 1353). */
+async function go(wrapper: VueWrapper, step: ConvertStep) {
+  await wrapper.get(`[data-testid="convert-step-${step}"]`).trigger('click')
   await flushPromises()
+}
+
+/** The last step's Convert. */
+async function convert(wrapper: VueWrapper) {
+  await go(wrapper, 'colorByColor')
+  await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
 }
 
 /** A slider on the doubling scale (ValueSlider card): its value as heard, and a move of its thumb to a value. */
@@ -97,8 +102,6 @@ async function chooseFile(wrapper: VueWrapper, file: File, testid = 'convert-cho
 
 const isOff = (wrapper: VueWrapper, testid: string) => wrapper.get(`[data-testid="${testid}"]`).attributes('aria-disabled') === 'true'
 const created = (wrapper: VueWrapper) => wrapper.emitted('create')?.[0]?.[0] as Project | undefined
-/** Color by color is open in the Colors popover (ticket 0896): its rows are one press away. */
-const openColorByColor = (wrapper: VueWrapper) => show(wrapper, 'colors')
 /** The Tooltip body of the Info button with this test id (ticket 0894). */
 const infoBody = (wrapper: VueWrapper, testid: string) =>
   wrapper.findAllComponents(InfoButton).find((info) => info.vm.$attrs['data-testid'] === testid)?.props('body')
@@ -115,23 +118,21 @@ async function matchTo(wrapper: VueWrapper, value: string) {
 }
 
 describe('ConvertImageWizard before a picture is set', () => {
-  it('holds the drop zone and the column, Width, Colors, their buttons and Create Project off with why, Bead and Technique live (ticket 0896)', async () => {
+  it('holds the drop zone on step 1, every later step shut and Next off with why, Compare off until the beads (ticket 1353)', async () => {
     const { wrapper } = open()
-    expect(wrapper.find('[data-testid="convert-step-pane"]').exists()).toBe(false)
+    const words = en.convertImage.wizard
     expect(wrapper.find('[data-testid="convert-drop-zone"]').exists()).toBe(true)
-    expect(wrapper.get('[data-testid="convert-no-picture"]').text()).toBe(en.convertImage.wizard.bandEmpty)
-    for (const testid of ['convert-width-range', 'convert-colors-slider-range', 'convert-size-more', 'convert-colors-more', 'convert-image-create']) {
-      expect(isOff(wrapper, testid), testid).toBe(true)
-    }
-    expect(wrapper.get('[data-testid="convert-width-value"]').text()).toBe('—')
-    expect(wrapper.find('[data-testid="convert-preview-tools"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="convert-panel-title"]').text()).toBe('1 · Picture')
+    expect(wrapper.get('[data-testid="convert-no-picture"]').text()).toBe(words.steps.nothingToSet)
+    expect(wrapper.get('[data-testid="convert-result-none"]').text()).toBe(words.steps.noPicture)
+    for (const step of CONVERT_STEPS.slice(1)) expect(isOff(wrapper, `convert-step-${step}`), step).toBe(true)
+    expect(isOff(wrapper, 'convert-next')).toBe(true)
+    expect(isOff(wrapper, 'convert-back')).toBe(true)
+    expect(wrapper.get('[data-testid="convert-step-note"]').text()).toBe(words.addPictureFirst)
+    expect(isOff(wrapper, 'convert-compare')).toBe(true)
 
-    // Bead and Technique can be chosen before a picture.
-    await show(wrapper, 'bead')
-    expect(wrapper.find('[data-testid="convert-technique"]').exists()).toBe(true)
-    // An off slider does not move.
-    await wrapper.get('[data-testid="convert-size-more"]').trigger('click')
-    expect(wrapper.find('[data-testid="convert-size-popover"]').exists()).toBe(false)
+    await go(wrapper, 'colorByColor')
+    expect(wrapper.get('[data-testid="convert-panel-title"]').text()).toBe('1 · Picture')
   })
 
   it('says what pictures work behind an Info button in the drop zone, and names the picture once one is set', async () => {
@@ -142,7 +143,7 @@ describe('ConvertImageWizard before a picture is set', () => {
     await chooseFile(wrapper, picture())
 
     expect(wrapper.find('[data-testid="convert-drop-zone"]').exists()).toBe(false)
-    expect(isOff(wrapper, 'convert-size-more')).toBe(false)
+    expect(wrapper.get('[data-testid="convert-panel-title"]').text()).toBe('2 · Crop')
     expect(wrapper.get('[data-testid="convert-picture-size"]').text()).toBe('4×2 px')
     vi.restoreAllMocks()
   })
@@ -154,20 +155,76 @@ describe('ConvertImageWizard before a picture is set', () => {
 
     expect(wrapper.find('[data-testid="convert-image-error"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="convert-picture-size"]').text()).toBe('5472×2736 px')
-    await wrapper.get('[data-testid="convert-picture-more"]').trigger('click')
     await wrapper.get('[data-testid="convert-turn"]').trigger('click')
     expect(wrapper.get('[data-testid="convert-picture-size"]').text()).toBe('2736×5472 px')
   })
 })
 
 describe('ConvertImageWizard regions (ticket 0995)', () => {
-  it('names each section of the column and the result, so a screen reader can go to them', async () => {
+  it('names each section of the panel and the result, so a screen reader can go to them', async () => {
     const { wrapper } = open({ file: picture() })
     await flushPromises()
+    await go(wrapper, 'grid')
     const words = en.convertImage.wizard
-    const named = wrapper.get('[data-testid="convert-column"]').findAll('section[aria-label], [role="region"][aria-label]')
-    expect(named.map((region) => region.attributes('aria-label'))).toEqual([words.pictureLabel, words.beadAndTechnique, words.sizeTitle, words.colorsLabel, words.resultLabel])
+    const named = wrapper.get('[data-testid="convert-panel"]').findAll('section[aria-label], [role="region"][aria-label]')
+    expect(named.map((region) => region.attributes('aria-label'))).toEqual([words.beadAndTechnique, words.sizeTitle, words.resultLabel])
     expect(named.at(-1)!.attributes('data-testid')).toBe('convert-foot')
+  })
+})
+
+describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
+  const title = (wrapper: VueWrapper) => wrapper.get('[data-testid="convert-panel-title"]').text()
+  const press = async (wrapper: VueWrapper, testid: string) => {
+    await wrapper.get(`[data-testid="${testid}"]`).trigger('click')
+    await flushPromises()
+  }
+
+  it('walks the six steps with Next and Back, each panel headed by its number, name and line', async () => {
+    const { wrapper } = open()
+    await chooseFile(wrapper, picture())
+    const names = en.convertImage.wizard.steps.names
+    for (const [at, step] of CONVERT_STEPS.entries()) {
+      if (at < 2) continue
+      await press(wrapper, 'convert-next')
+      expect(title(wrapper)).toBe(`${at + 1} · ${names[step]}`)
+      expect(wrapper.get('[data-testid="convert-panel-line"]').text()).toBe(en.convertImage.wizard.steps.lines[step])
+      expect(wrapper.get(`[data-testid="convert-step-${step}"]`).attributes('aria-current')).toBe('step')
+    }
+    expect(wrapper.find('[data-testid="convert-next"]').exists()).toBe(false)
+    await press(wrapper, 'convert-back')
+    expect(title(wrapper)).toBe(`5 · ${names.colors}`)
+  })
+
+  it('shows the file and its size before the beads, then the grid and its colors, with the beads needed on the last step', async () => {
+    const { wrapper } = open()
+    await chooseFile(wrapper, picture())
+    const result = () => wrapper.get('[data-testid="convert-result"]').text()
+    expect(result()).toBe('fox.png · 4×2 px')
+    await go(wrapper, 'background')
+    expect(result()).toBe('8×4 beads · 2 colors')
+    expect(wrapper.find('[data-testid="convert-result-beads"]').exists()).toBe(false)
+    await go(wrapper, 'colorByColor')
+    expect(wrapper.get('[data-testid="convert-result-beads"]').text()).toContain('beads needed 32')
+  })
+
+  it('writes where the beads go beside Convert on the last step alone', async () => {
+    const { wrapper } = open({ draft: { ...cube, name: 'Spring bracelet' } })
+    await chooseFile(wrapper, picture())
+    expect(wrapper.find('[data-testid="convert-step-note"]').exists()).toBe(false)
+    await go(wrapper, 'colorByColor')
+    expect(wrapper.get('[data-testid="convert-step-note"]').text()).toBe('new Project · Spring bracelet')
+    expect(wrapper.get('[data-testid="convert-image-create"]').text()).toBe(en.convertImage.wizard.steps.convert)
+  })
+
+  it('keeps a color left out when an earlier step changes and the beads are made again', async () => {
+    const { wrapper, wizard } = open()
+    await chooseFile(wrapper, picture())
+    await go(wrapper, 'colorByColor')
+    await wrapper.get('[data-picture-hex~="#ffffff"] [data-testid="found-color-empty"]').trigger('click')
+    await go(wrapper, 'grid')
+    wizard.setWidth(16)
+    await go(wrapper, 'colorByColor')
+    expect(wizard.emptyColorCount.value).toBe(1)
   })
 })
 
@@ -218,13 +275,13 @@ describe('ConvertImageWizard ways in', () => {
     expect(wrapper.get('[data-testid="convert-file-name"]').text()).toBe('dropped.png')
   })
 
-  it('gives focus to Replace, the column\'s first control, once the first picture is read from Paste (ticket 0939)', async () => {
+  it('gives focus to Turn 90°, the panel\'s first control, once the first picture is read from Paste (ticket 0939)', async () => {
     const { wrapper } = open({ clipboard: picture('clipboard.png') })
     const paste = wrapper.get('[data-testid="convert-paste"]')
     ;(paste.element as HTMLElement).focus()
     await paste.trigger('click')
     await flushPromises()
-    expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-picture"] .convert-picture__menus button').element)
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-turn"]').element)
   })
 
   it('takes a picture from Paste, and says nothing when the clipboard holds none', async () => {
@@ -281,10 +338,10 @@ describe('ConvertImageWizard rejections', () => {
   it('shows the catalog could not be read, matching to the Default Palette meanwhile', async () => {
     const { wrapper } = open({ draft: delica, loadCatalog: () => Promise.reject(new Error('offline')) })
     await chooseFile(wrapper, picture())
-    await show(wrapper, 'colors')
+    await go(wrapper, 'colors')
     await matchTo(wrapper, 'miyuki-delica')
     expect(wrapper.get('[data-testid="convert-catalog-failed"]').text()).toBe(en.palette.beadColors.failed)
-    await openColorByColor(wrapper)
+    await go(wrapper, 'colorByColor')
     // The Default Palette is the Bead's default colors, real codes (ticket 1070): the row names the nearest one's code.
     const builtIns = defaultPalette(delica.beadId)
     const nearest = createPalette(builtIns.map((color) => color.id), codesOfColors(builtIns)).nearest('#e63746')!
@@ -309,9 +366,9 @@ describe('ConvertImageWizard setup', () => {
     const { wrapper, draft } = open()
     const before = structuredClone(draft)
     await chooseFile(wrapper, picture())
-    await show(wrapper, 'bead')
+    await go(wrapper, 'grid')
     await choosePanelOption(wrapper, 'convert-technique', 'peyote')
-    await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
+    await convert(wrapper)
 
     expect(layersView(created(wrapper)!)).toMatchObject({ technique: 'peyote', name: 'fox' })
     expect(draft).toEqual(before)
@@ -320,7 +377,7 @@ describe('ConvertImageWizard setup', () => {
   it('offers every Color catalog and Exact, whatever the Bead is, and opens on the Bead’s catalog (tickets 0758, 0863, 1339)', async () => {
     const withCatalog = open({ draft: delica })
     await chooseFile(withCatalog.wrapper, picture())
-    await show(withCatalog.wrapper, 'colors')
+    await go(withCatalog.wrapper, 'colors')
     const options = await sourceItems(withCatalog.wrapper)
 
     expect(options.map((option) => option.attributes('data-value'))).toEqual([...colorCatalogIds(), 'exact'])
@@ -332,7 +389,7 @@ describe('ConvertImageWizard setup', () => {
   it('says what each choice does behind an Info button, and under Exact that a color is one bead color (tickets 0758, 0863, 0894)', async () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
-    await show(wrapper, 'colors')
+    await go(wrapper, 'colors')
     const words = en.convertImage.wizard
     const note = () => infoBody(wrapper, 'convert-color-source-info')
     const hint = () => infoBody(wrapper, 'convert-colors-slider-info')
@@ -351,16 +408,17 @@ describe('ConvertImageWizard setup', () => {
     const generated: ColorCatalog = { id: 'miyuki-delica', codes: catalog.codes.map((entry) => ({ ...entry, hex: undefined })) }
     const { wrapper } = open({ draft: delica, loadCatalog: async () => generated })
     await chooseFile(wrapper, picture())
-    await show(wrapper, 'colors')
+    await go(wrapper, 'colors')
     const words = en.convertImage.wizard
 
     expect(infoBody(wrapper, 'convert-color-source-info')).toContain(fillBlanks(words.beadPaletteNote, { catalog: 'Miyuki Delica', size: '11/0' }))
     expect(infoBody(wrapper, 'convert-color-source-info')).not.toContain('photographs')
     // The "becomes" swatch is dashed for a generated code only (ticket 0905), plain for one whose color was read.
+    await go(wrapper, 'colorByColor')
     expect(wrapper.find('.found-color .bead-swatch-chip--approximate').exists()).toBe(true)
     const measured = open({ draft: delica })
     await chooseFile(measured.wrapper, picture())
-    await show(measured.wrapper, 'colors')
+    await go(measured.wrapper, 'colorByColor')
     expect(measured.wrapper.find('.found-color .bead-swatch-chip--approximate').exists()).toBe(false)
     expect(measured.wrapper.find('.found-color .bead-swatch-chip').exists()).toBe(true)
   })
@@ -370,7 +428,7 @@ describe('ConvertImageWizard setup', () => {
     const lineOf = async (loaded: ColorCatalog) => {
       const { wrapper } = open({ draft: delica, loadCatalog: async () => loaded })
       await chooseFile(wrapper, picture())
-      await show(wrapper, 'colors')
+      await go(wrapper, 'colors')
       return wrapper
     }
     const part1 = await lineOf(part)
@@ -383,8 +441,7 @@ describe('ConvertImageWizard setup', () => {
   it('matches the found colors to the Bead’s colors at first, and heads their table From picture, Becomes, Beads, Change, Empty (tickets 0758, 0863)', async () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
-    await show(wrapper, 'colors')
-    await openColorByColor(wrapper)
+    await go(wrapper, 'colorByColor')
     const words = en.convertImage.wizard
 
     // A Bead color has no source line: its code says it is a bead (ticket 0966).
@@ -401,9 +458,9 @@ describe('ConvertImageWizard setup', () => {
   it('names the bead a found color becomes by its code and name, with its hex in a Tooltip (ticket 0760)', async () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
-    await show(wrapper, 'colors')
+    await go(wrapper, 'colors')
     await matchTo(wrapper, 'miyuki-delica')
-    await openColorByColor(wrapper)
+    await go(wrapper, 'colorByColor')
     const label = wrapper.get('[data-picture-hex~="#e63746"] [data-testid="found-color-name"]')
 
     expect(label.get('[data-testid="color-label"]').text()).toBe('DB723 Opaque Red')
@@ -413,8 +470,7 @@ describe('ConvertImageWizard setup', () => {
   it('changes a found color with the palette icon, which opens the colour popover’s body: Keep exact, the new Palette, Bead colors (ticket 0758)', async () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
-    await show(wrapper, 'colors')
-    await openColorByColor(wrapper)
+    await go(wrapper, 'colorByColor')
     const row = wrapper.get('[data-picture-hex~="#e63746"]')
     const change = row.get('[data-testid="found-color-remap"]')
 
@@ -433,8 +489,7 @@ describe('ConvertImageWizard setup', () => {
   it('remaps a found color through the Bead colors list with its filter rows (ticket 0713)', async () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
-    await show(wrapper, 'colors')
-    await openColorByColor(wrapper)
+    await go(wrapper, 'colorByColor')
     const row = wrapper.get('[data-picture-hex~="#e63746"]')
 
     await row.get('[data-testid="found-color-remap"]').trigger('click')
@@ -445,13 +500,13 @@ describe('ConvertImageWizard setup', () => {
   })
 })
 
-describe('ConvertImageWizard Create Project', () => {
-  it('makes the Project of the picture from the column’s foot, one pixel one bead for a small picture, in the Bead’s colors', async () => {
+describe('ConvertImageWizard Convert', () => {
+  it('makes the Project of the picture from the footer, one pixel one bead for a small picture, in the Bead’s colors', async () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
-    await show(wrapper, 'colors')
+    await go(wrapper, 'colors')
     await matchTo(wrapper, 'miyuki-delica')
-    await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
+    await convert(wrapper)
 
     const project = created(wrapper)!
     // A 4 px wide picture goes from 8 beads up to 16 and starts at the least, on the ×2 mark: 8 × 4 beads.
@@ -460,22 +515,15 @@ describe('ConvertImageWizard Create Project', () => {
     expect(project.paletteCodes).toMatchObject({ '#d02030': { catalog: 'miyuki-delica', code: 'DB723' } })
   })
 
-  it('shows the size and the colors over the button', async () => {
-    const { wrapper } = open()
-    await chooseFile(wrapper, picture())
-    expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('8×4 beads')
-    expect(wrapper.get('[data-testid="convert-result-colors"]').text()).toBe('2 colors')
-  })
-
   it('leaves a found color set to empty without beads', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
-    await openColorByColor(wrapper)
+    await go(wrapper, 'colorByColor')
     const white = wrapper.findAll('[data-testid="found-color"]').find((row) => row.attributes('data-picture-hex')!.split(' ').includes('#ffffff'))!
     await white.get('[data-testid="found-color-empty"]').trigger('click')
     expect(white.get('[data-testid="found-color-name"]').text()).toBe(en.convertImage.wizard.empty)
 
-    await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
+    await convert(wrapper)
     const grid = frameGrid(created(wrapper)!)
     expect(grid[0]!.at(-1)!.color).toBeNull()
     expect(grid[0]![0]!.color).not.toBeNull()
@@ -487,7 +535,7 @@ describe('ConvertImageWizard Color by color rows (ticket 0863)', () => {
     // Red and white both become the catalog's one code, DB723.
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
-    await openColorByColor(wrapper)
+    await go(wrapper, 'colorByColor')
     const rows = () => wrapper.findAll('[data-testid="found-color"]')
 
     expect(rows()).toHaveLength(1)
@@ -498,49 +546,6 @@ describe('ConvertImageWizard Color by color rows (ticket 0863)', () => {
     await rows()[0]!.get('[data-testid="found-color-empty"]').trigger('click')
     expect(rows()).toHaveLength(1)
     expect(wrapper.get('[data-testid="convert-found-count"]').text()).toBe('0 colors · 1 empty')
-  })
-})
-
-describe('ConvertImageWizard popovers (ticket 0896)', () => {
-  it('opens a setting’s more in a popover of its button, one at a time, closed by its button, a press outside or Escape, focus back home', async () => {
-    const { wrapper } = open()
-    await chooseFile(wrapper, picture())
-    const more = wrapper.get('[data-testid="convert-size-more"]')
-    const popover = (name: string) => wrapper.find(`[data-testid="convert-${name}-popover"]`)
-
-    await more.trigger('click')
-    await flushPromises()
-    expect(popover('size').exists()).toBe(true)
-    expect(more.attributes('aria-expanded')).toBe('true')
-    expect(popover('size').element.contains(document.activeElement)).toBe(true)
-    await more.trigger('click')
-    expect(popover('size').exists()).toBe(false)
-
-    await show(wrapper, 'size')
-    await show(wrapper, 'colors')
-    expect([popover('size').exists(), popover('colors').exists()]).toEqual([false, true])
-
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    await flushPromises()
-    expect(popover('colors').exists()).toBe(false)
-    expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-colors-more"]').element)
-    // Escape closed the popover, not the page.
-    expect(wrapper.emitted('close')).toBeUndefined()
-
-    await show(wrapper, 'bead')
-    const outside = document.createElement('button')
-    document.body.append(outside)
-    outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))
-    await flushPromises()
-    expect(popover('bead').exists()).toBe(false)
-  })
-
-  it('names the Bead and Technique on its button, and opens their pickers', async () => {
-    const { wrapper } = open({ draft: delica })
-    expect(wrapper.get('[data-testid="convert-bead-button"]').text()).toBe('Miyuki Delica 11/0 · Loom')
-    await show(wrapper, 'bead')
-    await choosePanelOption(wrapper, 'convert-technique', 'peyote')
-    expect(wrapper.get('[data-testid="convert-bead-button"]').text()).toBe('Miyuki Delica 11/0 · Peyote')
   })
 })
 
@@ -555,6 +560,7 @@ describe('ConvertImageWizard preview zoom (ticket 0650)', () => {
   it('zooms the preview with Ctrl/⌘ + plus, minus and 0, the zoom chip on the bar only while zoomed in (ticket 0896)', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'grid')
     expect(wrapper.find('[data-testid="convert-zoom-chip"]').exists()).toBe(false)
 
     expect(press('+').defaultPrevented).toBe(true)
@@ -579,6 +585,7 @@ describe('ConvertImageWizard preview zoom (ticket 0650)', () => {
   it('names the zoom chip’s buttons as the Canvas strip does, and says why one at its limit is off', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'grid')
     press('+')
     await flushPromises()
     expect(wrapper.get('[data-testid="convert-zoom-out"]').attributes('aria-label')).toBe(en.canvas.zoomOutLabel)
@@ -608,30 +615,34 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
   const chip = (wrapper: VueWrapper) => wrapper.find('[data-testid="convert-chip"]')
   afterEach(() => vi.useRealTimers())
 
-  it('holds Background, Leave a color out and Compare, named from the registry, once a picture is set: no Select, Undo or Redo', async () => {
+  it('holds Compare alone before the beads, then the step’s own tool beside it (ticket 1353)', async () => {
     const { wrapper } = open()
-    expect(wrapper.find('[data-testid="convert-preview-tools"]').exists()).toBe(false)
     await chooseFile(wrapper, picture())
-
-    const bar = wrapper.get('[data-testid="convert-preview-tools"]')
     const words = en.convertImage.wizard
-    expect(bar.findAll('button').map((button) => button.text())).toEqual([words.backgroundTool, words.makeEmpty, words.compare])
-    for (const gone of ['convert-tool-select', 'convert-undo', 'convert-redo', 'convert-turn', 'convert-flip']) expect(bar.find(`[data-testid="${gone}"]`).exists(), gone).toBe(false)
+    const names = () => wrapper.get('[data-testid="convert-preview-tools"]').findAll('button').map((button) => button.text())
+    expect(names()).toEqual([words.compare])
+    expect(isOff(wrapper, 'convert-compare')).toBe(true)
+    await go(wrapper, 'background')
+    expect(names()).toEqual([words.backgroundTool, words.compare])
+    expect(isOff(wrapper, 'convert-compare')).toBe(false)
+    await go(wrapper, 'colors')
+    expect(names()).toEqual([words.compare])
+    await go(wrapper, 'colorByColor')
+    expect(names()).toEqual([words.makeEmpty, words.compare])
   })
 
-  it('turns the picture and flips it from More for the picture beside its name', async () => {
+  it('turns the picture and flips it from the Crop step', async () => {
     const { wrapper, wizard } = open()
     await chooseFile(wrapper, picture())
-    await wrapper.get('[data-testid="convert-picture-more"]').trigger('click')
     await wrapper.get('[data-testid="convert-turn"]').trigger('click')
     expect([wizard.image.value!.width, wizard.image.value!.height]).toEqual([2, 4])
-    await wrapper.get('[data-testid="convert-picture-more"]').trigger('click')
     expect(wrapper.get('[data-testid="convert-flip"]').text()).toBe(en.convertImage.wizard.flipLeftRight)
   })
 
   it('makes a color empty with Leave a color out’s tap, and brings it back with a tap on its empty place, in step with Color by color', async () => {
     const { wrapper, wizard } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'colorByColor')
     expect(box(wrapper).attributes('style')).not.toContain('cursor')
     await tool(wrapper, 'make-empty').trigger('click')
 
@@ -641,7 +652,6 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     wizard.toggleEmptyAtBead(0)
     await flushPromises()
     expect(wizard.emptyColorCount.value).toBe(1)
-    await openColorByColor(wrapper)
     const red = wrapper.findAll('[data-testid="found-color"]').find((row) => row.attributes('data-picture-hex')!.split(' ').includes('#e63746'))!
     expect(red.get('[data-testid="found-color-name"]').text()).toBe(en.convertImage.wizard.empty)
 
@@ -653,16 +663,17 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     expect(tool(wrapper, 'make-empty').attributes('aria-pressed')).toBe('false')
   })
 
-  it('opens Background’s popover with its tool in one press, and takes its steps back with the popover’s Undo, Redo and Start over (ticket 0787)', async () => {
+  it('takes the Background tool’s steps back with the step’s Undo, Redo and Start over (ticket 0787)', async () => {
     const { wrapper, wizard } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'background')
     const found = () => wrapper.get('[data-testid="convert-background-found"]').text()
 
     await tool(wrapper, 'background').trigger('click')
     await flushPromises()
     expect(tool(wrapper, 'background').attributes('aria-pressed')).toBe('true')
     expect(wizard.background.value).toBe('find')
-    const popover = wrapper.get('[data-testid="convert-background-popover"]')
+    const popover = wrapper.get('[data-testid="convert-background"]')
     expect(popover.get('[data-testid="convert-background-tool-line"]').text()).toBe(en.convertImage.wizard.bandBackground)
     expect(wrapper.find('[data-testid="convert-reset-marks"]').exists()).toBe(false)
     expect(found()).toBe('found · 100% of the picture')
@@ -683,66 +694,63 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     await popover.get('[data-testid="convert-undo"]').trigger('click')
     expect(found()).toBe('found · 50% of the picture')
 
-    // Closing the popover turns the tool off and keeps what was decided.
-    await tool(wrapper, 'background').trigger('click')
-    expect(wrapper.find('[data-testid="convert-background-popover"]').exists()).toBe(false)
+    // Leaving the step turns the tool off and keeps what was decided.
+    await go(wrapper, 'colors')
+    expect(wizard.tool.value).toBeUndefined()
     expect(wizard.background.value).toBe('find')
   })
 
-  describe('the background still found once its popover is closed (ticket 0930)', () => {
+  describe('the background still found after its step (ticket 0930)', () => {
     const backgroundChip = (wrapper: VueWrapper) => wrapper.find('[data-testid="convert-background-chip"]')
-    async function foundThenClosed() {
+    async function foundThenLeft() {
       const opened = open()
       await chooseFile(opened.wrapper, picture())
+      await go(opened.wrapper, 'background')
       await tool(opened.wrapper, 'background').trigger('click')
       await flushPromises()
       expect(backgroundChip(opened.wrapper).exists()).toBe(false)
-      await tool(opened.wrapper, 'background').trigger('click')
-      await flushPromises()
+      await go(opened.wrapper, 'colors')
       return opened
     }
 
     it('shows no chip while Background was never pressed', async () => {
       const { wrapper } = open()
       await chooseFile(wrapper, picture())
+      await go(wrapper, 'colors')
       expect(backgroundChip(wrapper).exists()).toBe(false)
-      expect(tool(wrapper, 'background').attributes('aria-pressed')).toBe('false')
     })
 
-    it('keeps a chip over the beads in the popover’s words and the Background button pressed', async () => {
-      const { wrapper } = await foundThenClosed()
+    it('keeps a chip over the beads in the step’s words', async () => {
+      const { wrapper } = await foundThenLeft()
       const chip = backgroundChip(wrapper)
       expect(wrapper.get('[data-testid="convert-half-beads"]').find('[data-testid="convert-background-chip"]').exists()).toBe(true)
       const words = en.convertImage.wizard
       expect(chip.text()).toContain(fillBlanks(words.backgroundChip, { n: 100 }))
       expect(chip.get('[data-testid="convert-background-chip-remove"]').text()).toBe(words.removeFound)
       expect(chip.get('[data-testid="convert-background-chip-off"]').text()).toBe(words.backgroundTurnOff)
-      expect(tool(wrapper, 'background').attributes('aria-pressed')).toBe('true')
     })
 
-    it('turns Remove background off from the chip: no hatch, no chip, the button not pressed', async () => {
-      const { wrapper, wizard } = await foundThenClosed()
+    it('turns Remove background off from the chip: no hatch, no chip', async () => {
+      const { wrapper, wizard } = await foundThenLeft()
       await backgroundChip(wrapper).get('[data-testid="convert-background-chip-off"]').trigger('click')
       expect(wizard.background.value).toBe('off')
       expect(backgroundChip(wrapper).exists()).toBe(false)
-      expect(tool(wrapper, 'background').attributes('aria-pressed')).toBe('false')
       // One decision, as the switch's: Undo takes it back.
       wizard.undo()
       expect(wizard.background.value).toBe('find')
     })
 
-    it('removes what was found from the chip as the popover’s button does', async () => {
-      const { wrapper, wizard } = await foundThenClosed()
+    it('removes what was found from the chip as the step’s button does', async () => {
+      const { wrapper, wizard } = await foundThenLeft()
       await backgroundChip(wrapper).get('[data-testid="convert-background-chip-remove"]').trigger('click')
       expect(wizard.background.value).toBe('removed')
       expect(backgroundChip(wrapper).exists()).toBe(false)
-      expect(tool(wrapper, 'background').attributes('aria-pressed')).toBe('false')
-      await tool(wrapper, 'background').trigger('click')
+      await go(wrapper, 'background')
       expect(wrapper.find('[data-testid="convert-background-removed"]').exists()).toBe(true)
     })
 
     it('stands under the half’s own chip while Compare puts the picture beside the beads', async () => {
-      const { wrapper } = await foundThenClosed()
+      const { wrapper } = await foundThenLeft()
       await wrapper.get('[data-testid="convert-compare"]').trigger('click')
       const beads = wrapper.get('[data-testid="convert-half-beads"] .convert-preview__chips').element
       expect([...beads.children].map((chip) => chip.getAttribute('data-testid'))).toEqual(['convert-chip', 'convert-background-chip'])
@@ -750,7 +758,7 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     })
 
     it('goes while Compare is held, as the picture stands in the beads’ place', async () => {
-      const { wrapper } = await foundThenClosed()
+      const { wrapper } = await foundThenLeft()
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
       const compare = wrapper.get('[data-testid="convert-compare"]')
       await compare.trigger('pointerdown', { button: 0 })
@@ -766,6 +774,7 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
   it('shows the picture in the beads’ place while Compare is held past 300 ms, with its chip, and leaves Compare as it was', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'colors')
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const compare = wrapper.get('[data-testid="convert-compare"]')
     const canvas = () => wrapper.get('[data-testid="convert-image-canvas"]')
@@ -796,6 +805,7 @@ describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)
   it('puts the picture beside the beads on a press, named together, until pressed again', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'colors')
     const compare = wrapper.get('[data-testid="convert-compare"]')
     expect(halves(wrapper)).toEqual(['convert-half-beads'])
 
@@ -804,7 +814,7 @@ describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)
     expect(halves(wrapper)).toEqual(['convert-half-picture', 'convert-half-beads'])
     expect(chips(wrapper)).toEqual([['picture', 'picture'], ['beads', 'beads']])
     expect(wrapper.get('[data-testid="convert-image-canvas"]').attributes('aria-label')).toBe('The picture and the beads side by side: 8×4 beads, 2 colors')
-    // The column's result lines do not change with Compare.
+    // The panel's result line does not change with Compare.
     expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('8×4 beads')
 
     await compare.trigger('click')
@@ -816,17 +826,19 @@ describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)
   it('reaches Compare’s action from the keys', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'colors')
     const compare = wrapper.get('[data-testid="convert-compare"]')
     await compare.trigger('keydown', { key: 'Enter' })
     await compare.trigger('keyup', { key: 'Enter' })
     expect(compare.attributes('aria-pressed')).toBe('true')
   })
 
-  it('under 1024 px holds Background and Leave a color out as icons and Beads | Picture, a tap on Picture staying', async () => {
+  it('under 1024 px holds Leave a color out as an icon and Beads | Picture, a tap on Picture staying', async () => {
     const media = fakeMatchMedia({ [NARROW_CONVERTER]: true })
     window.matchMedia = media.matchMedia
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'colorByColor')
     const bar = wrapper.get('[data-testid="convert-preview-tools"]')
     expect(bar.find('[data-testid="convert-compare"]').exists()).toBe(false)
     expect(bar.get('[data-testid="convert-tool-make-empty"]').attributes('aria-label')).toBe(en.convertImage.wizard.makeEmpty)
@@ -855,6 +867,7 @@ describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)
     window.matchMedia = fakeMatchMedia({ [NARROW_CONVERTER]: true }).matchMedia
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'colors')
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const picture_ = wrapper.get('[data-testid="convert-show"] [data-value="picture"]')
     await picture_.trigger('pointerdown', { button: 0 })
@@ -876,71 +889,43 @@ describe('ConvertImageWizard the crop on the picture (ticket 1341)', () => {
     return { width: 80, height: 40, data: new Uint8ClampedArray(data) }
   }
   const handle = (wrapper: VueWrapper, name: string) => wrapper.get(`[data-testid="convert-crop-${name}"]`)
-  const cropMode = async (wrapper: VueWrapper) => {
-    await wrapper.get('[data-testid="convert-crop"]').trigger('click')
-    await flushPromises()
-  }
 
-  it('has a Crop button by the thumbnail and no handles until crop mode is on', async () => {
+  it('shows the eight handles on the Crop step alone, with no Done chip', async () => {
     const { wrapper } = open({ decodeImage: eightyWide })
-    expect(wrapper.find('[data-testid="convert-crop"]').exists()).toBe(false)
     await chooseFile(wrapper, picture())
-    expect(wrapper.get('[data-testid="convert-crop"]').text()).toBe('Crop')
-    expect(wrapper.find('[data-testid="convert-crop-topLeft"]').exists()).toBe(false)
-
-    await cropMode(wrapper)
-    expect(wrapper.get('[data-testid="convert-crop"]').attributes('aria-pressed')).toBe('true')
     const handles = wrapper.findAll('button[data-testid^="convert-crop-"]').filter((found) => found.attributes('aria-label'))
     expect(handles.map((found) => found.attributes('aria-label'))).toEqual([
       'Crop: top-left corner', 'Crop: top edge', 'Crop: top-right corner', 'Crop: right edge',
       'Crop: bottom-right corner', 'Crop: bottom edge', 'Crop: bottom-left corner', 'Crop: left edge',
     ])
-    expect(wrapper.find('[data-testid="convert-kept"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="convert-crop-done"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="convert-keep-all"]').exists()).toBe(false)
+    await go(wrapper, 'grid')
+    expect(wrapper.find('[data-testid="convert-crop-stage"]').exists()).toBe(false)
   })
 
-  it('moves a focused handle a bead per arrow and ten with Shift, converting only on Done', async () => {
+  it('moves a focused handle a bead per arrow and ten with Shift, converting only on leaving the step', async () => {
     const { wrapper, wizard } = open({ decodeImage: eightyWide })
     await chooseFile(wrapper, picture())
     wizard.setWidth(80)
     await flushPromises()
-    await cropMode(wrapper)
     await handle(wrapper, 'bottomRight').trigger('keydown', { key: 'ArrowLeft', shiftKey: true })
     await handle(wrapper, 'bottomRight').trigger('keydown', { key: 'ArrowUp' })
     expect(wizard.cropShown.value).toEqual({ x: 0, y: 0, width: 70, height: 39 })
     expect(wizard.dimensions.value).toEqual({ columns: 80, rows: 40 })
 
-    await wrapper.get('[data-testid="convert-crop-done"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.find('[data-testid="convert-crop-stage"]').exists()).toBe(false)
+    await go(wrapper, 'grid')
     expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 70, height: 39 })
   })
 
-  it('leaves crop mode with Crop again, and converts nothing when the crop is unchanged', async () => {
+  it('puts the handles back round the whole picture with the one Keep all chip', async () => {
     const { wrapper, wizard } = open({ decodeImage: eightyWide })
     await chooseFile(wrapper, picture())
-    await cropMode(wrapper)
-    await cropMode(wrapper)
-    expect(wrapper.find('[data-testid="convert-crop-stage"]').exists()).toBe(false)
-    expect(wizard.cropped.value).toBe(false)
-    expect(wrapper.find('[data-testid="convert-keep-all"]').exists()).toBe(false)
-  })
-
-  it('puts the whole picture back at its defaults with the one Keep all chip', async () => {
-    const { wrapper, wizard } = open({ decodeImage: eightyWide })
-    await chooseFile(wrapper, picture())
-    wizard.setWidth(80)
-    await flushPromises()
-    await cropMode(wrapper)
     await handle(wrapper, 'left').trigger('keydown', { key: 'ArrowRight', shiftKey: true })
-    await wrapper.get('[data-testid="convert-crop-done"]').trigger('click')
-    await flushPromises()
     expect(wrapper.findAll('[data-testid="convert-keep-all"]')).toHaveLength(1)
-    await slide(wrapper, 'convert-width', 35)
-    expect(wizard.dimensions.value.columns).toBe(35)
 
     await wrapper.get('[data-testid="convert-keep-all"]').trigger('click')
-    expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 80, height: 40 })
-    expect(wizard.dimensions.value.columns).toBe(startingSize({ width: 80, height: 40 }).width)
+    expect(wizard.cropShown.value).toEqual({ x: 0, y: 0, width: 80, height: 40 })
     expect(wrapper.find('[data-testid="convert-keep-all"]').exists()).toBe(false)
   })
 })
@@ -958,6 +943,7 @@ describe('ConvertImageWizard Background (ticket 0780)', () => {
     await chooseFile(wrapper, picture())
     // On the ×4 mark, each pixel whole beads.
     wizard.setWidth(24)
+    await go(wrapper, 'background')
     await wrapper.get('[data-testid="convert-tool-background"]').trigger('click')
     await wrapper.get('[data-testid="convert-remove-background"]').trigger('click')
     expect(wizard.background.value).toBe('off')
@@ -976,7 +962,7 @@ describe('ConvertImageWizard Background (ticket 0780)', () => {
     expect(wrapper.get('[data-testid="convert-background-stages"]').text()).toBe(en.convertImage.wizard.stageRemove)
     expect(wrapper.get('[data-testid="convert-background-removed"]').text()).toContain('beads left out')
     expect(wizard.usedColorCount.value).toBe(1)
-    await wrapper.get('[data-testid="convert-image-create"]').trigger('click')
+    await convert(wrapper)
     const removed = frameGrid(created(wrapper)!)
     expect(removed[0]![0]!.color).toBeNull()
     expect(removed[removed.length / 2]![removed[0]!.length / 2]!.color).not.toBeNull()
@@ -985,16 +971,19 @@ describe('ConvertImageWizard Background (ticket 0780)', () => {
   it('says what Tolerance does behind an info button beside its name, its ends in full words (tickets 0817, 0863)', async () => {
     const { wrapper } = open({ decodeImage: onAWall })
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'background')
     await wrapper.get('[data-testid="convert-tool-background"]').trigger('click')
     expect(wrapper.get('[data-testid="convert-tolerance-info"]').attributes('aria-label')).toBe(en.convertImage.wizard.toleranceInfoLabel)
     expect(wrapper.get('[data-testid="convert-tolerance"] .vs-ends').text()).toBe(`${en.convertImage.wizard.toleranceMin}${en.convertImage.wizard.toleranceMax}`)
   })
 })
 
-describe('ConvertImageWizard Width, Size and Colors (tickets 0747, 0896)', () => {
+describe('ConvertImageWizard Width, size and Colors (tickets 0747, 0896)', () => {
   it('sizes with the Width slider on a doubling scale, read in both units, the height following', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'grid')
+    const grid = () => wrapper.get('[data-testid="convert-size-result"]').text()
     const range = wrapper.get('[data-testid="convert-width-range"]')
 
     // A 4 px wide picture goes from 8 to 16 beads and starts at the least, the ×2 mark; a cube bead is 1.5 mm.
@@ -1003,27 +992,26 @@ describe('ConvertImageWizard Width, Size and Colors (tickets 0747, 0896)', () =>
     expect(range.attributes('aria-valuetext')).toBe('8 beads, 12 mm, 1 px of your picture = 2 × 2 beads')
     expect(wrapper.findAll('[data-testid="convert-width-mark"]').map((mark) => mark.attributes('data-value'))).toEqual(['8', '16'])
     expect(wrapper.get('[data-testid="convert-width"] .vs-ends').text()).toBe('8max 16')
-    expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('8×4 beads')
+    expect(grid()).toContain('8×4 beads')
 
     await slide(wrapper, 'convert-width', 12)
     expect(sliderValue(wrapper, 'convert-width')).toBe(12)
-    expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('12×6 beads')
+    expect(grid()).toContain('12×6 beads')
     expect(range.attributes('aria-valuetext')).toBe('12 beads, 18 mm')
     await range.trigger('keydown', { key: 'ArrowRight' })
     expect(sliderValue(wrapper, 'convert-width')).toBe(13)
 
-    await show(wrapper, 'size')
     expect(infoBody(wrapper, 'convert-width-info')).toBe(en.convertImage.wizard.widthHint)
     expect(wrapper.get('[data-testid="convert-size-ratio"]').text()).toMatch(/^About [\d.]+ × [\d.]+ px of your picture = 1 bead$/)
     await wrapper.get('[data-testid="convert-size-unit"] [data-value="mm"]').trigger('click')
     expect(wrapper.get('[data-testid="convert-width-value"]').text()).toBe('20 mm · 13 beads')
   })
 
-  it('joins Width with the Size popover’s Height and Keep the picture’s shape: on they move together, off each stretches the picture (tickets 0757, 0780)', async () => {
+  it('joins Width with Height and Keep the picture’s shape: on they move together, off each stretches the picture (tickets 0757, 0780)', async () => {
     const wide = async (): Promise<PixelData> => ({ width: 40, height: 20, data: new Uint8ClampedArray(40 * 20 * 4).fill(200) })
     const { wrapper } = open({ decodeImage: wide })
     await chooseFile(wrapper, picture())
-    await show(wrapper, 'size')
+    await go(wrapper, 'grid')
     const keepShape = wrapper.get('[data-testid="convert-keep-shape"]')
     const line = () => infoBody(wrapper, 'convert-keep-shape-info')
 
@@ -1041,21 +1029,22 @@ describe('ConvertImageWizard Width, Size and Colors (tickets 0747, 0896)', () =>
     expect(line()).toBe(en.convertImage.wizard.keepShapeOff)
     await slide(wrapper, 'convert-height', 20)
     expect([sliderValue(wrapper, 'convert-width'), sliderValue(wrapper, 'convert-height')]).toEqual([80, 20])
-    expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('80×20 beads')
+    expect(wrapper.get('[data-testid="convert-size-result"]').text()).toContain('80×20 beads')
   })
 
-  it('offers a Colors slider up to every color the picture has, Color by color one press away', async () => {
+  it('offers a Colors slider up to every color the picture has, Color by color on the next step', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
+    await go(wrapper, 'colors')
     // Red and white: two colors, so the slider starts at its max of 2.
     expect([sliderRange(wrapper, 'convert-colors-slider').max, sliderValue(wrapper, 'convert-colors-slider')]).toEqual([2, 2])
     expect(wrapper.get('[data-testid="convert-colors-slider-value"]').text()).toBe('2 colors')
     expect(wrapper.get('[data-testid="convert-colors-slider"] .vs-ends').text()).toBe('1max 2')
 
     await slide(wrapper, 'convert-colors-slider', 1)
-    expect(wrapper.get('[data-testid="convert-result-colors"]').text()).toBe('1 color')
+    expect(wrapper.get('[data-testid="convert-result"]').text()).toContain('1 color')
     await slide(wrapper, 'convert-colors-slider', 2)
-    await openColorByColor(wrapper)
+    await go(wrapper, 'colorByColor')
     expect(wrapper.findAll('[data-testid="found-color"]')).toHaveLength(2)
   })
 })
@@ -1101,7 +1090,7 @@ describe('ConvertImageWizard the match kept to chosen Finishes (ticket 0901)', (
   async function opened() {
     const opening = open({ draft: delica, loadCatalog: async () => finishes })
     await chooseFile(opening.wrapper, picture())
-    await show(opening.wrapper, 'colors')
+    await go(opening.wrapper, 'colors')
     return opening
   }
   async function openFinish(wrapper: VueWrapper) {
@@ -1125,7 +1114,10 @@ describe('ConvertImageWizard the match kept to chosen Finishes (ticket 0901)', (
     expect(finishLine(wrapper, 'matte').attributes('aria-pressed')).toBe('true')
     expect(wrapper.get('[data-testid="convert-codes"]').text()).toBe('2 bead colors in size 11/0 · 2 measured')
     expect(wrapper.get('[data-testid="convert-finish-codes"]').text()).toBe('2 bead colors in size 11/0')
+    await go(wrapper, 'colorByColor')
     expect(codesUsed(wrapper).every((name) => name.startsWith('DB378') || name.startsWith('DB351'))).toBe(true)
+    await go(wrapper, 'colors')
+    await openFinish(wrapper)
     expect(wrapper.get('[data-testid="convert-finish"]').attributes('aria-label')).toBe('Finish, 1 on')
     expect(wrapper.get('[data-testid="convert-finish-badge"]').text()).toBe('1')
 
@@ -1139,7 +1131,7 @@ describe('ConvertImageWizard the match kept to chosen Finishes (ticket 0901)', (
     expect(wrapper.find('[data-testid="convert-finish-badge"]').exists()).toBe(false)
   })
 
-  it('says when too few codes are left, in the head and in the foot', async () => {
+  it('says when too few codes are left, by the source and under the slider', async () => {
     const { wrapper } = await opened()
     await openFinish(wrapper)
     await finishLine(wrapper, 'plated').trigger('click')
@@ -1176,6 +1168,7 @@ describe('ConvertImageWizard the match kept to chosen Finishes (ticket 0901)', (
     document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     await flushPromises()
 
+    await go(wrapper, 'colorByColor')
     const row = wrapper.findAll('[data-testid="found-color"]')[0]!
     await row.get('[data-testid="found-color-remap"]').trigger('click')
     await row.get('[data-testid="bead-colors-toggle"]').trigger('click')

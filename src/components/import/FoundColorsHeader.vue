@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useConvertSheet } from '../../composables/import/convertSheet'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 
@@ -9,11 +8,10 @@ import AppIcon from '../ui/AppIcon.vue'
 // Beads", the buttons naming themselves. Decorative: each row names itself to a screen reader.
 const { t } = useI18n()
 const words = computed(() => t.value.convertImage.wizard)
-const sheet = useConvertSheet()
 </script>
 
 <template>
-  <div class="found-colors-header" :class="{ 'found-colors-header--sheet': sheet }" aria-hidden="true" data-testid="found-colors-header">
+  <div class="found-colors-header" aria-hidden="true" data-testid="found-colors-header">
     <div class="found-colors-header__pair">
       <span>{{ words.fromPicture }}</span>
       <AppIcon class="found-colors-header__arrow" name="arrow-down" :size="12" />
@@ -84,9 +82,9 @@ const sheet = useConvertSheet()
   }
 }
 
-/* A sheet's own columns, as its rows take them (FoundColorRow, ticket 0919). */
+/* A phone sheet's columns, as its rows take them (FoundColorRow, ticket 0919). */
 @container found-colors (width >= 328px) and (width < 360px) {
-  .found-colors-header--sheet {
+  .found-colors-header {
     grid-template-columns: var(--found-columns-sheet);
   }
 }

@@ -27,6 +27,7 @@ async function opened(picture: PixelData) {
   )!
   await wizard.setFile(new File(['x'], 'picture.png', { type: 'image/png' }))
   wizard.setSource('exact')
+  wizard.goToStep('colors')
   const wrapper = mount(Page, { props: { wizard }, attachTo: document.body })
   await flushPromises()
   return { wrapper, wizard }
@@ -43,10 +44,10 @@ describe('Clean up on the converter page (ticket 0906, DS-3)', () => {
     expect(button.attributes('aria-expanded')).toBe('false')
   })
 
-  it('opens its popover in one press: the switch off brings the speckles back, and the steps say why they are off', async () => {
+  it('opens its controls under the button in one press: the switch off brings the speckles back, and the steps say why they are off', async () => {
     const { wrapper, wizard } = await opened(photoPicture())
     await wrapper.get('[data-testid="convert-clean-up-button"]').trigger('click')
-    const popover = wrapper.get('[data-testid="convert-clean-up-popover"]')
+    const popover = wrapper.get('[data-testid="convert-clean-up"]')
     expect(wrapper.get('[data-testid="convert-clean-up-button"]').attributes('aria-expanded')).toBe('true')
     expect(popover.get('[data-testid="convert-clean-up-strength"] [aria-checked="true"]').text()).toBe('Medium')
 
@@ -73,7 +74,7 @@ describe('Clean up on the converter page (ticket 0906, DS-3)', () => {
     expect(wrapper.get('[data-testid="convert-small-colors-joined"]').text()).toBe('every color stays')
   })
 
-  it('says why it is off for pixel art, on the button and in the popover', async () => {
+  it('says why it is off for pixel art, on the button and under it', async () => {
     const { wrapper } = await opened(pixelArtPicture(48))
     expect(wrapper.get('[data-testid="convert-clean-up-first"]').text()).toBe('Clean up · off for pixel art')
     expect(wrapper.get('[data-testid="convert-clean-up-second"]').text()).toBe('every pixel stays a bead')

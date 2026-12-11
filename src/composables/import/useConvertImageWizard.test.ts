@@ -126,29 +126,15 @@ describe('useConvertImageWizard colors (ticket 0747)', () => {
   })
 })
 
-describe('useConvertImageWizard popovers (ticket 0896)', () => {
-  it('opens one popover at a time, a second press closing it, and Background with its tool in one press', async () => {
+describe('useConvertImageWizard the steps (ticket 1353)', () => {
+  it('moves on to Crop when a picture lands, and a tool goes off with its step, keeping what was decided', async () => {
     const wizard = await setup(flat(16, 16))
-    wizard.togglePopover('size')
-    expect(wizard.popover.value).toBe('size')
-    wizard.togglePopover('colors')
-    expect(wizard.popover.value).toBe('colors')
-    wizard.togglePopover('colors')
-    expect(wizard.popover.value).toBeUndefined()
-
-    wizard.togglePopover('bead')
-    wizard.togglePopover('background')
-    expect([wizard.popover.value, wizard.tool.value, wizard.background.value]).toEqual(['background', 'background', 'find'])
-    wizard.togglePopover('size')
-    expect([wizard.popover.value, wizard.tool.value]).toEqual(['size', undefined])
-  })
-
-  it('turns the Background tool off when its popover closes, keeping what was decided', async () => {
-    const wizard = await setup(flat(16, 16))
-    wizard.togglePopover('background')
+    expect(wizard.step.value).toBe('crop')
+    wizard.goToStep('background')
+    wizard.setTool('background')
     wizard.setTolerance(30)
-    wizard.closePopover()
-    expect([wizard.popover.value, wizard.tool.value, wizard.background.value, wizard.tolerance.value]).toEqual([undefined, undefined, 'find', 30])
+    wizard.nextStep()
+    expect([wizard.step.value, wizard.tool.value, wizard.background.value, wizard.tolerance.value]).toEqual(['colors', undefined, 'find', 30])
   })
 
   it('names the file being read while it is read, and nothing once it is', async () => {
@@ -245,7 +231,7 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
     expect(wizard.canRedo.value).toBe(false)
   })
 
-  it('keeps the Background tool, and so its popover, on when the switch or Undo turns Remove background off (ticket 0896)', async () => {
+  it('keeps the Background tool on when the switch or Undo turns Remove background off (ticket 0896)', async () => {
     const wizard = await wall()
     wizard.setTool('background')
     expect(wizard.background.value).toBe('find')
@@ -253,7 +239,7 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
     expect([wizard.background.value, wizard.tool.value]).toEqual(['off', 'background'])
     wizard.setRemoveBackground(true)
     wizard.setRemoveBackground(false)
-    expect([wizard.background.value, wizard.popover.value]).toEqual(['off', 'background'])
+    expect([wizard.background.value, wizard.tool.value]).toEqual(['off', 'background'])
   })
 
   it('makes the patch under a step on a kept bead background, a drag one step, and replays it on a new Width', async () => {
@@ -273,7 +259,7 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
     expect(percent(wizard)).toBe(94)
   })
 
-  it('drops the steps on a turn, a flip or a new picture, and keeps them while Remove background is off', async () => {
+  it('keeps the steps through a turn and a flip, moved with the picture, and while Remove background is off', async () => {
     const wizard = await wall()
     wizard.setRemoveBackground(true)
     wizard.beginMark(latticeIndex(wizard, 5, 5))
@@ -286,8 +272,23 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
     expect(percent(wizard)).toBe(100)
 
     wizard.turn()
-    expect(wizard.canUndo.value).toBe(false)
+    wizard.flip()
+    expect(percent(wizard)).toBe(100)
+    // Back past the switch's two presses to before the step.
+    wizard.undo()
+    wizard.undo()
+    wizard.undo()
     expect(percent(wizard)).toBe(89)
+  })
+
+  it('drops the steps with a new picture', async () => {
+    const wizard = await wall()
+    wizard.setRemoveBackground(true)
+    wizard.beginMark(latticeIndex(wizard, 5, 5))
+    wizard.endMark()
+    await wizard.setFile(new File(['x'], 'wall.png', { type: 'image/png' }))
+    expect(wizard.hasMarks.value).toBe(false)
+    expect(wizard.canUndo.value).toBe(false)
   })
 
   it('turns Remove background on with the tool, and a step on an off background too', async () => {

@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, ref, watchPostEffect } from 'vue'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useElementSize } from '../../composables/ui/useElementSize'
-import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { CROP_HANDLES, type CropHandle } from '../../domain/convertSize'
 import { useI18n } from '../../i18n/useI18n'
 import { CROP_HANDLE_PLACES } from '../../rendering/frameHandles'
@@ -11,12 +10,14 @@ import { reachLimit } from '../../rendering/handleSizes'
 import AppButton from '../ui/AppButton.vue'
 import AppHandle from '../ui/AppHandle.vue'
 
-// Crop mode on the picture (ConvertImage card, tickets 1340, 1341): the picture whole, fitted to the preview, with the
-// crop's eight handles in `accent-2` moving its edges freely in picture pixels. Nothing converts while a handle moves;
-// Done, Crop again or Escape leaves, and the wizard converts the part.
+// The Crop step on the picture (ConvertImage card, tickets 1340, 1341, 1353): the picture whole, fitted to the preview,
+// with the crop's eight handles in `accent-2` moving its edges freely in picture pixels. Nothing converts while a handle
+// moves; leaving the step converts the part.
 const props = defineProps<{
   /** The picture as the beads are sampled from it, drawn whole. */
   picture: HTMLCanvasElement | undefined
+  /** The room kept round the picture, in px, as round the beads at Fit. */
+  room: { top: number; side: number; bottom: number }
 }>()
 
 const { t } = useI18n()
@@ -27,20 +28,15 @@ const cropName = (handle: CropHandle) => controlAction(`crop-${handle}`).name(t.
 const stageEl = ref<HTMLElement>()
 const boxEl = ref<HTMLElement>()
 const canvasEl = ref<HTMLCanvasElement>()
-const { width: stageWidth, height: stageHeight } = useElementSize(stageEl)
+const { width: stageWidth, height: stageHeight } = useElementSize(stageEl, { box: 'border-box' })
 
 const image = computed(() => wizard.image.value)
 /** The picture's size in the box's own px per picture pixel: the whole picture fits the room the stage leaves. */
 const scale = computed(() => {
   const picture = image.value
   if (!picture) return 1
-  const style = stageEl.value && typeof getComputedStyle === 'function' ? getComputedStyle(stageEl.value) : undefined
-  const px = (name: string, fallback: number) => {
-    const read = Number.parseFloat(style?.getPropertyValue(name) ?? '')
-    return Number.isFinite(read) ? read : fallback
-  }
-  const across = Math.max(1, stageWidth.value - px('--convert-fit-side', 40) * 2)
-  const down = Math.max(1, stageHeight.value - px('--convert-fit-top', 72) - px('--convert-fit-bottom', 90))
+  const across = Math.max(1, stageWidth.value - props.room.side * 2)
+  const down = Math.max(1, stageHeight.value - props.room.top - props.room.bottom)
   return Math.min(across / picture.width, down / picture.height)
 })
 const boxStyle = computed(() => ({ width: `${(image.value?.width ?? 0) * scale.value}px`, height: `${(image.value?.height ?? 0) * scale.value}px` }))
@@ -127,13 +123,11 @@ function onHandleKey(event: KeyboardEvent, handle: CropHandle) {
   wizard.nudgeCrop(handle, columns, rows)
 }
 
-// Escape leaves crop mode and converts the part; a press elsewhere (Crop, Done) goes through to its own control.
-useOverlayLayer({ isOpen: () => wizard.cropping.value, root: () => stageEl.value, close: wizard.doneCrop, keepsPress: () => true })
 onBeforeUnmount(() => endDrag())
 </script>
 
 <template>
-  <div ref="stageEl" class="convert-crop" data-testid="convert-crop-stage">
+  <div ref="stageEl" class="convert-crop" :style="{ padding: `${room.top}px ${room.side}px ${room.bottom}px` }" data-testid="convert-crop-stage">
     <div ref="boxEl" class="convert-crop__box" :style="boxStyle">
       <div class="convert-crop__clip">
         <canvas ref="canvasEl" class="convert-crop__canvas" aria-hidden="true" data-testid="convert-crop-canvas" />
@@ -154,8 +148,8 @@ onBeforeUnmount(() => endDrag())
         @keydown="onHandleKey($event, handle)"
       />
     </div>
-    <div class="convert-crop__chip">
-      <AppButton size="sm" class="convert-crop__done" data-testid="convert-crop-done" @click="wizard.doneCrop">{{ words.cropDone }}</AppButton>
+    <div v-if="wizard.cropTrimmed.value" class="convert-crop__chip">
+      <AppButton size="sm" class="convert-crop__keep" data-testid="convert-keep-all" @click="wizard.keepAll">{{ words.keepAll }}</AppButton>
     </div>
   </div>
 </template>
@@ -167,6 +161,7 @@ onBeforeUnmount(() => endDrag())
   position: absolute;
   inset: 0;
   display: grid;
+  box-sizing: border-box;
   place-items: center;
   overflow: hidden;
 }
@@ -213,7 +208,7 @@ onBeforeUnmount(() => endDrag())
   }
 }
 
-/* Done, a chip over the picture's top, in the Keep all chip's look. */
+/* Keep all, a chip over the picture's top while something is trimmed. */
 .convert-crop__chip {
   position: absolute;
   top: var(--space-14);
@@ -241,7 +236,7 @@ onBeforeUnmount(() => endDrag())
   }
 }
 
-.convert-crop__done {
+.convert-crop__keep {
   height: var(--convert-keep-all-height);
   min-height: 0;
   font: var(--type-tab);

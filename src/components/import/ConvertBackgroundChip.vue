@@ -5,8 +5,8 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 
-// The chip over the beads while the background is found and not yet removed, with the Background popover closed
-// (ConvertImage card, ticket 0930): the hatch, what was found in the popover's words, its Remove what was found and a
+// The chip over the beads while the background is found and not yet removed, on a step after Background
+// (ConvertImage card, ticket 0930): the hatch, what was found in the step's words, its Remove what was found and a
 // Turn off that is the switch's. The hatched beads are never a state with no name and no way out in view.
 const { t } = useI18n()
 const wizard = useConvertImageWizardState()

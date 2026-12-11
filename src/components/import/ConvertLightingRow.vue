@@ -7,14 +7,14 @@ import { LIGHTING_SLIDERS } from '../../domain/lightingSliders'
 import { useI18n } from '../../i18n/useI18n'
 import IconButton from '../ui/IconButton.vue'
 
-// The Lighting row (ConvertImage card DS-3, ticket 0908): under the picture row, as it changes the picture before it
-// becomes beads. Its name in `control` takes the room and wraps; beside it the sun button that opens the Lighting
-// popover, and under the row a line naming the sliders off 0.
+// The Lighting row (ConvertImage card DS-3, ticket 0908), on the Colors step. Its name in `control` takes the room and
+// wraps; beside it the sun button that opens the Lighting sliders, and under the row a line naming those off 0.
 const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
 const lighting = wizard.lighting
 const words = computed(() => t.value.convertImage.wizard.lighting)
-const open = computed(() => wizard.popover.value === 'lighting')
+/** Whether the sliders show under the row. */
+const open = defineModel<boolean>('open', { required: true })
 
 /** "brightness +10 · contrast +18": the moved sliders only; none at 0. */
 const moved = computed(() =>
@@ -35,11 +35,10 @@ const moved = computed(() =>
         :icon-size="18"
         :label="words.more"
         :tooltip="true"
-        :class="{ 'convert-column__more--open': open }"
-        aria-haspopup="dialog"
+        :class="{ 'convert-lighting__more--open': open }"
         :aria-expanded="open"
         data-testid="convert-lighting-more"
-        @click="wizard.togglePopover('lighting')"
+        @click="open = !open"
       />
     </div>
     <p v-if="moved" class="convert-lighting__moved" data-testid="convert-lighting-moved">{{ moved }}</p>
@@ -80,5 +79,12 @@ const moved = computed(() =>
   overflow-wrap: anywhere;
   font: var(--type-meta-small);
   color: var(--muted);
+}
+
+/* The sun while its sliders are open: ink fill, canvas icon. */
+.convert-lighting :deep(.convert-lighting__more--open.icon-btn) {
+  color: var(--canvas);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 </style>

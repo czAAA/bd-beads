@@ -30,10 +30,11 @@ import { armSelectionBar } from '../testUtils/pill'
 import ConvertPageHost from '../testUtils/ConvertPageHost.vue'
 import ConvertSectionHost from '../testUtils/ConvertSectionHost.vue'
 import ConvertBackgroundSection from './import/ConvertBackgroundSection.vue'
+import ConvertColorByColorStep from './import/ConvertColorByColorStep.vue'
 import ConvertColorsSection from './import/ConvertColorsSection.vue'
 import ConvertFinishFilter from './import/ConvertFinishFilter.vue'
 import ConvertSizeSection from './import/ConvertSizeSection.vue'
-import { flatColorsPicture, pictureSet } from '../testUtils/convertPicture'
+import { flatColorsPicture, goToStep, pictureSet } from '../testUtils/convertPicture'
 import { addedColorId, createPalette, defaultPaletteIds } from '../domain/palette'
 import { provideBeadColors, type BeadColors } from '../composables/palette/useBeadColors'
 import { provideMoveSection, providePalette, provideRemoveAddedColor, provideRemoveSection } from '../composables/tools/usePalette'
@@ -321,21 +322,8 @@ const CASES: FitCase[] = [
     ConvertPageHost,
     wizardProps(true),
     async (root) => {
-      await pictureSet(root)
+      await goToStep(root, 'colorByColor')
       press(root, 'convert-tool-make-empty')
-    },
-  ],
-  [
-    'Convert image page (crop mode)',
-    ConvertPageHost,
-    wizardProps(true),
-    async (root) => {
-      await pictureSet(root)
-      // Crop mode on, the bottom-right handle stepped in as its keys do: the line, the handles and Done show.
-      press(root, 'convert-crop')
-      await new Promise((done) => setTimeout(done, 50))
-      const corner = root.querySelector<HTMLElement>('[data-testid="convert-crop-bottomRight"]')
-      for (const key of ['ArrowLeft', 'ArrowUp']) corner?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: true, bubbles: true }))
     },
   ],
   [
@@ -344,35 +332,32 @@ const CASES: FitCase[] = [
     wizardProps(true),
     async (root) => {
       await pictureSet(root)
-      press(root, 'convert-crop')
-      await new Promise((done) => setTimeout(done, 50))
+      // On the Crop step, the bottom-right handle stepped in as its keys do: the line, the handles and Keep all show.
       const corner = root.querySelector<HTMLElement>('[data-testid="convert-crop-bottomRight"]')
       for (const key of ['ArrowLeft', 'ArrowUp']) corner?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: true, bubbles: true }))
-      press(root, 'convert-crop-done')
     },
   ],
-  // The neighbours' card beside the Colors slider (ticket 0904): its captions, an end of the range and the field's row.
+  // The neighbours' card under the Colors slider (ticket 0904): its captions, an end of the range and the field's row.
   [
     'Convert image page (number of colors)',
     ConvertPageHost,
     wizardProps(true),
     async (root) => {
-      await pictureSet(root)
-      root.querySelector<HTMLElement>('[data-testid="convert-colors-slider-range"]')?.focus()
+      await goToStep(root, 'colors')
       await new Promise((done) => setTimeout(done, 200))
     },
   ],
   [
-    'Convert image Colors popover (remapping)',
+    'Convert image Color by color (remapping)',
     ConvertSectionHost,
-    popoverBody(ConvertColorsSection),
+    popoverBody(ConvertColorByColorStep),
     async (root) => {
       await bodyShown(root)
       press(root, 'found-color-remap')
     },
   ],
   [
-    'Convert image Size popover (in mm)',
+    'Convert image size (in mm)',
     ConvertSectionHost,
     popoverBody(ConvertSizeSection),
     async (root) => {
@@ -380,9 +365,9 @@ const CASES: FitCase[] = [
       root.querySelector<HTMLElement>('[data-testid="convert-size-unit"] [data-value="mm"]')?.click()
     },
   ],
-  ['Convert image Background popover (found)', ConvertSectionHost, popoverBody(ConvertBackgroundSection, true), bodyShown],
+  ['Convert image Background step (found)', ConvertSectionHost, popoverBody(ConvertBackgroundSection, true), bodyShown],
   [
-    'Convert image Background popover (removed)',
+    'Convert image Background step (removed)',
     ConvertSectionHost,
     popoverBody(ConvertBackgroundSection, true),
     async (root) => {
@@ -394,7 +379,7 @@ const CASES: FitCase[] = [
   // A Finish on (ticket 0901): the head with the Finish badge and the too-few line, the list closed again so the head's
   // Tooltips are tried; then the Finish list open on its own, its Clear filters and count line.
   [
-    'Convert image Colors popover (Finish on)',
+    'Convert image Colors source (Finish on)',
     ConvertSectionHost,
     popoverBody(ConvertColorsSection),
     async (root) => {

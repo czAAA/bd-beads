@@ -8,7 +8,7 @@ import { MIN_IMAGE_COLORS } from '../../domain/imageConversion'
 import { plural, pluralForm } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 
-/** What the Colors slider and the line under it read (DS-2), for the column and the phone's Colors sheet (ticket 0911). */
+/** What the Colors slider and the lines under it read (DS-2), on the Colors step. */
 export function useConvertColorsReadings() {
   const { t, locale } = useI18n()
   const wizard = useConvertImageWizardState()
@@ -57,5 +57,24 @@ export function useConvertColorsReadings() {
       : fillBlanks(words.value.maxLabel, { value: groupThousands(wizard.colorsMax.value, locale.value) }),
   )
 
-  return { colorsEnd, colorsMarks, matchedLine, colorsValue, colorsValueText, colorsReach, colorsMaxLabel }
+  /** Under Exact a color is not a bead to buy, so the slider's Info says what it is instead (tickets 0863, 0894). */
+  const colorsInfo = computed(() => {
+    const exact = wizard.source.value === 'exact'
+    const capped = wizard.colorsCapped.value
+    const hint = exact ? (capped ? words.value.colorsHintExactCapped : words.value.colorsHintExact) : capped ? words.value.colorsHintCapped : words.value.colorsHint
+    return { label: fillBlanks(words.value.whatDoes, { name: words.value.colorsLabel }), body: fillBlanks(hint, { n: groupThousands(wizard.colorsMax.value, locale.value) }) }
+  })
+
+  /** Why fewer colors come out than asked: too few codes in the Finishes on (ticket 0901), else the picture has no more
+   * to give in the catalog matched to (ticket 0928); none under Exact, whose colors are the picture's own. */
+  const fewerLine = computed(() => {
+    const source = wizard.source.value
+    const colors = plural(locale.value, wizard.usedColorCount.value, words.value.colorsCount)
+    const finish = words.value.finish
+    if (wizard.finishesShort.value) return fillBlanks(finish.colorsShort, { colors, codes: plural(locale.value, wizard.codesLeft.value, finish.codesLeft) })
+    if (source === 'exact' || wizard.foundColorCount.value >= wizard.maxColors.value) return undefined
+    return fillBlanks(words.value.fewerFound.allGiven, { colors, bead: catalogName(source) })
+  })
+
+  return { colorsInfo, fewerLine, colorsEnd, colorsMarks, matchedLine, colorsValue, colorsValueText, colorsReach, colorsMaxLabel }
 }

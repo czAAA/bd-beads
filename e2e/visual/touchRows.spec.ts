@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { convertPicture, openApp, openConvertPopover, openNewProjectForm, openStripPanel, settle } from '../support/app'
+import { convertPicture, openApp, goToConvertStep, openNewProjectForm, openStripPanel, settle } from '../support/app'
 import { fixturePicture } from '../support/picture'
 import { fixtureProject } from '../support/projects'
 
@@ -44,7 +44,7 @@ test.describe('on touch', () => {
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
     await openNewProjectForm(page)
     await convertPicture(page, fixturePicture())
-    await openConvertPopover(page, 'bead')
+    await goToConvertStep(page, 'grid')
 
     for (const picker of PICKERS) {
       const button = page.getByTestId(picker).locator('button[aria-haspopup]')

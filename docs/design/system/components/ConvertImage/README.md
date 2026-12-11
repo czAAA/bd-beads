@@ -4,9 +4,9 @@ The Convert image page: an App page (ADR 0085, ADR 0086) where a picture becomes
 
 Built in ticket 0780 (As built, below). The phone and tablet layout is signed off (DS-4, ticket 0910: On a phone and a tablet, below) and built by tickets 0911 (the page, the dock, the sheets) and 0919 (the Colors list, Clean up and Lighting as phone sheets; until it lands each shows its popover's content in the sheet).
 
-**Which section wins (2026-12-11):** the stepped converter, D1 to D3 below (tickets 1350, 1351, 1352), approved and not yet in the app, wins over DS-1 to DS-4 and every older section and As built note wherever they differ, until its build tickets land. Retired by it, drawn nowhere: the DS-4 dock and DS-1's column and popovers; Height, Keep the picture's shape, the units and the marks; the doubling Width and Colors sliders; the neighbours card; Lighting; Clean up stray beads and Drop colors used by few beads; the Background switch, its two stages, its chip and the hatch over found beads; Create Project and Add to Canvas as the final button's names. The older sections stay as the record of what the app does today.
+**Which section wins (2026-12-11):** the stepped converter, D1 to D3 below (tickets 1350, 1351, 1352), wins over DS-1 to DS-4 and every older section and As built note wherever they differ. Its shell, with steps 1 and 2, is built (ticket 1353: As built, at the end); steps 3 to 6 hold the earlier settings until tickets 1354 to 1356. Retired by it, drawn nowhere: the DS-4 dock and DS-1's column and popovers; Height, Keep the picture's shape, the units and the marks; the doubling Width and Colors sliders; the neighbours card; Lighting; Clean up stray beads and Drop colors used by few beads; the Background switch, its two stages, its chip and the hatch over found beads; Create Project and Add to Canvas as the final button's names. The older sections stay as the record of what the app does today.
 
-## The stepped converter (D1, ticket 1350), approved 2026-12-10, not yet in the app
+## The stepped converter (D1, ticket 1350), approved 2026-12-10, built by ticket 1353
 
 Signed off on 2026-12-10 in the local design canvas "Convert image, six steps: the shell" (`../bd-beads-ux/converter-stepped-shell/`, options round in `canvas-options.html`): **1A · Pinned head** for the panel, **2C · Numbered line** for the step footer, **3C · Fold** for the phone sheet. Drawn on an iPad in landscape (1366×1024) and a phone (390×844), dark, English. **This section wins over DS-1 (The quiet converter) and DS-4 (On a phone and a tablet) and everything below** wherever they differ. Tickets 1351 (D2, the Grid step) and 1352 (D3, Background, Colors and Color by color) fill steps 3 to 6 in; build tickets are written after D3.
 
@@ -525,3 +525,13 @@ What the Colors list, Clean up and Lighting as sheets (DS-4, block 0911b) had to
 - **Lighting** opens with the three sliders under the head; each reset is `touch-target` square in a row as tall, on any pointer (the drawn 28 row would lay the reset's hit area over the track, ticket 0962).
 - **Tablet and Side** take the same content: the card at most 360 tall scrolling inside, the column scrolling inside.
 - **Still as ticket 0911 left it:** the Colors sheet (the number of colors) keeps the neighbours' card with its "type a number" field rather than a number field in its head.
+
+## As built (ticket 1353)
+
+The shell of D1 is in the app: `ConvertImageWizard` is the picture beside `ConvertStepPanel`, with `ConvertStepFooter` across under both; one panel component per step (`ConvertPictureStep`, `ConvertCropStep`, `ConvertGridStep`, `ConvertBackgroundStep`, `ConvertColorsStep`, `ConvertColorByColorStep`), the step itself in `useConvertSteps`. The DS-4 dock and sheets, DS-1's column and popovers, and Create Project and Add to Canvas as button names are gone.
+
+- **Until tickets 1354 to 1356**, steps 3 to 6 hold the earlier settings, laid out in the panel: step 3 the Bead and Technique, Width and the Size section; step 4 the Background section, with its tool on the floating bar; step 5 the Colors slider with its neighbours' card in the panel's flow, where the colors come from, Clean up and Lighting, each opening under its row; step 6 the found-colors list, with Leave a color out on the floating bar. The background chip stands over the beads on steps 5 and 6 while something is found and not removed.
+- **Step 1 with a picture** (not drawn in D1) shows the picture, and in the panel its name, size and Replace.
+- **Keep all** stands over the picture on the Crop step while the handles trim anything: it puts them back round the whole.
+- **A turn or a flip** moves the Background tool's marks with the picture's pixels rather than dropping them.
+- **Conversion** still follows each change as it is made; "Converting the picture" shows over the beads, from step 4, while the colors are being reduced.

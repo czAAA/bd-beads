@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-11",
+  "kind": "changed",
+  "line": {
+    "en": "Convert image goes step by step: each step has its own panel, with Back and Next under the picture",
+    "ru": "Преобразование изображения идёт по шагам: у каждого шага своя панель, а под картинкой кнопки «Назад» и «Дальше»",
+    "uk": "Перетворення зображення йде крок за кроком: у кожного кроку своя панель, а під картинкою кнопки «Назад» і «Далі»",
+    "be": "Пераўтварэнне выявы ідзе па кроках: у кожнага кроку свая панэль, а пад малюнкам кнопкі «Назад» і «Далей»",
+    "zh": "图片转换分步进行：每一步有自己的面板，图片下方是“上一步”和“下一步”",
+    "es": "Convertir imagen va paso a paso: cada paso tiene su panel, con Atrás y Siguiente bajo la imagen",
+    "pl": "Konwertowanie obrazu idzie krok po kroku: każdy krok ma swój panel, a pod obrazem są przyciski Wstecz i Dalej"
+  }
+}
