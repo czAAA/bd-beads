@@ -117,9 +117,9 @@ describe('App Convert image as an App page (ADR 0086)', () => {
     await convert(wrapper)
 
     expect(page(wrapper).exists()).toBe(false)
-    // An 8 px picture opens one bead per pixel, under 60 beads wide (ticket 0863): 8 × 8 beads of 11/0 rounds, the left
+    // An 8 px square picture has at least 8 beads down (ticket 1354), 11 across in the taller 11/0 rounds, the left
     // half one bead color and the right half another, matched to the Bead's colors.
-    expect(layersView(drawnProject(wrapper))).toMatchObject({ beadId: roundBead.id, frame: { technique: 'loom' as const, rows: 8, columns: 8 } })
+    expect(layersView(drawnProject(wrapper))).toMatchObject({ beadId: roundBead.id, frame: { technique: 'loom' as const, rows: 8, columns: 11 } })
     expect(JSON.parse(localStorage.getItem(CHOICES_KEY)!)).toMatchObject({ beadId: roundBead.id, technique: 'loom' })
     expect(beadColor(wrapper, 0)).toBeTruthy()
     expect(beadColor(wrapper, 7)).toBeTruthy()
