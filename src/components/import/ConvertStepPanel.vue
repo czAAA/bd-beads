@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useConvertFileInput } from '../../composables/import/useConvertFileInput'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
+import AppMessage from '../ui/AppMessage.vue'
 import ConvertResultLine from './ConvertResultLine.vue'
 
 // The stepped converter's panel (ConvertImage card D1, ticket 1353): the step's head pinned, its settings (the slot)
@@ -11,6 +13,8 @@ const props = defineProps<{ sheet: boolean }>()
 
 const { t } = useI18n()
 const wizard = useConvertImageWizardState()
+// A picture dropped or pasted on any step can be refused; with none yet the drop zone says so.
+const { error } = useConvertFileInput(wizard)
 const words = computed(() => t.value.convertImage.wizard.steps)
 const title = computed(() => `${wizard.stepIndex.value + 1} · ${words.value.names[wizard.step.value]}`)
 
@@ -32,6 +36,7 @@ const hidden = computed(() => props.sheet && folded.value)
       <h2 class="convert-panel__title" data-testid="convert-panel-title">{{ title }}</h2>
       <p class="convert-panel__line" data-testid="convert-panel-line">{{ words.lines[wizard.step.value] }}</p>
     </div>
+    <AppMessage v-if="error && wizard.hasPicture.value" tone="danger" placement="notice" :closable="false" class="convert-panel__error" data-testid="convert-image-error">{{ error }}</AppMessage>
     <div v-show="!hidden" class="convert-panel__scroll" data-testid="convert-panel-settings">
       <slot />
     </div>
@@ -69,6 +74,11 @@ const hidden = computed(() => props.sheet && folded.value)
   margin: 0;
   font: var(--type-meta);
   color: var(--muted);
+}
+
+.convert-panel__error {
+  flex: none;
+  margin: var(--space-12) var(--space-20) 0;
 }
 
 .convert-panel__scroll {

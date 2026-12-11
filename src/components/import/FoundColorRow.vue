@@ -214,7 +214,7 @@ useRevealWhenOpen(rowEl, () => props.open)
 <style scoped>
 .found-color {
   /* Revealed clear of the table's heading row, pinned at the top of the list as it scrolls. */
-  scroll-margin-top: calc(var(--space-32) + var(--found-header-top, 0px));
+  scroll-margin-top: var(--space-32);
   list-style: none;
   border-top: 1px solid var(--line-soft);
 }

@@ -216,6 +216,58 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     expect(wrapper.get('[data-testid="convert-image-create"]').text()).toBe(en.convertImage.wizard.steps.convert)
   })
 
+  it('says a picture refused on a later step too (drop and paste work on every step)', async () => {
+    const { wrapper } = open()
+    await chooseFile(wrapper, picture())
+    await go(wrapper, 'colors')
+    await wrapper.get('.convert-page').trigger('drop', { dataTransfer: { files: [picture('IMG_0001.HEIC', '')], types: ['Files'] } })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="convert-image-error"]').text()).toBe(en.convertImage.errors.heic)
+  })
+
+  it('writes "adds to" with the Project from a reference image', async () => {
+    const wizard = effectScope().run(() =>
+      useConvertImageWizard({ start: { ...cube, name: 'Spring bracelet' }, decodeImage: async () => redAndWhite(), loadCatalog: async () => catalog, addsToCanvas: true }),
+    )!
+    const wrapper = mount(Page, { props: { wizard, readClipboardImage: async () => undefined }, attachTo: document.body })
+    await chooseFile(wrapper, picture())
+    await go(wrapper, 'colorByColor')
+    expect(wrapper.get('[data-testid="convert-step-note"]').text()).toBe('adds to · Spring bracelet')
+  })
+
+  it('says under Colors that the picture gives no more in a catalog, and nothing under Exact (tickets 0928, 1339)', async () => {
+    const reds = async (): Promise<PixelData> => ({ width: 3, height: 1, data: new Uint8ClampedArray([230, 55, 70, 255, 228, 55, 70, 255, 255, 255, 255, 255]) })
+    const { wrapper, wizard } = open({ draft: delica, decodeImage: reds })
+    await chooseFile(wrapper, picture())
+    await go(wrapper, 'colors')
+    wizard.setMaxColors(3)
+    await flushPromises()
+    expect(wrapper.get('[data-testid="convert-result-colors"]').text()).toBe('1 color (all this picture gives in Miyuki Delica)')
+    wizard.setSource('exact')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="convert-result-colors"]').exists()).toBe(false)
+  })
+
+  it('lets a screen reader hear the result once, after a change settles', async () => {
+    const { wrapper, wizard } = open()
+    await chooseFile(wrapper, picture())
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    await go(wrapper, 'background')
+    const heard = () => wrapper.get('[data-testid="convert-result-heard"]')
+    expect(heard().attributes('role')).toBe('status')
+    vi.advanceTimersByTime(1000)
+    await flushPromises()
+    expect(heard().text()).toBe('8×4 beads · 2 colors')
+    wizard.setWidth(12)
+    await flushPromises()
+    vi.advanceTimersByTime(100)
+    expect(heard().text()).toBe('8×4 beads · 2 colors')
+    vi.advanceTimersByTime(1000)
+    await flushPromises()
+    expect(heard().text()).toBe('12×6 beads · 2 colors')
+    vi.useRealTimers()
+  })
+
   it('keeps a color left out when an earlier step changes and the beads are made again', async () => {
     const { wrapper, wizard } = open()
     await chooseFile(wrapper, picture())

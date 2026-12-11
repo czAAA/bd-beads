@@ -286,7 +286,7 @@ describe('Convert image, the stepped page', () => {
     await settleForMeasuring()
     const picker = rect(mounted.root, 'found-color-picker')
     const list = mounted.root.querySelector('.convert-panel__scroll')!.getBoundingClientRect()
-    expect(picker.top).toBeGreaterThanOrEqual(list.top - 1)
+    expect([picker.top >= list.top - 1, picker.bottom <= list.bottom + 1]).toEqual([true, true])
     expect(await fitProblems('Convert image page (iPad)', 'en', 1180)).toEqual([])
   })
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fillBlanks } from './fillBlanks'
+import { blankParts, fillBlanks } from './fillBlanks'
 
 describe('fillBlanks', () => {
   afterEach(() => vi.unstubAllEnvs())
@@ -33,5 +33,18 @@ describe('fillBlanks', () => {
   it('in the built app keeps a blank with no value and leaves out a value with no blank', () => {
     vi.stubEnv('DEV', false)
     expect(fillBlanks('{count} beads of {color}', { count: 3, size: 11 })).toBe('3 beads of {color}')
+  })
+})
+
+describe('blankParts (ticket 1353)', () => {
+  it('cuts a string at its blanks, each filled value marked apart from the words', () => {
+    expect(blankParts('adds to · {project}', { project: 'Cat' })).toEqual([
+      { text: 'adds to · ', value: false },
+      { text: 'Cat', value: true },
+    ])
+  })
+
+  it('fails on a value with no blank, as fillBlanks does', () => {
+    expect(() => blankParts('new Project', { name: 'Cat' })).toThrow('no blank {name}')
   })
 })

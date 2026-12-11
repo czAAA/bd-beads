@@ -21,7 +21,6 @@ const { matchedLine, fewerLine } = useConvertColorsReadings()
 const neighbours = useConvertNeighbours({
   count: wizard.maxColors,
   most: wizard.colorsMax,
-  shown: computed(() => true),
   found: wizard.foundColorCount,
   beadsAt: wizard.beadsAtColors,
   beadsShown: wizard.beadsShown,

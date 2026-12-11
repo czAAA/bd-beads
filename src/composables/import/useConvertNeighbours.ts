@@ -2,13 +2,12 @@ import { computed, onScopeDispose, shallowRef, watch, type Ref } from 'vue'
 import type { Grid } from '../../domain/project'
 import { MIN_IMAGE_COLORS } from '../../domain/imageConversion'
 
-/** What the neighbours read from the wizard: the count shown and the most there can be, whether the card is on screen,
+/** What the neighbours read from the wizard: the count shown and the most there can be,
  * the colors the beads use, the beads at another count (worked out off the main thread, ticket 1253), and the beads
  * shown now. */
 export interface ConvertNeighboursDeps {
   count: Ref<number>
   most: Ref<number>
-  shown: Ref<boolean>
   found: Ref<number>
   beadsAt: (count: number) => Promise<Grid>
   beadsShown: Ref<Grid>
@@ -33,8 +32,8 @@ type Drawn = { at: number; beads: Grid } | undefined
 
 /** The Colors neighbours (ConvertImage card DS-2, ticket 0904): the beads at one color fewer and one more, the page's own
  * conversion, following the count and the beads shown once they rest, each kept until the next is drawn; only while the
- * card shows and draws them (`previews`: up to 20 colors, as many found as asked, ticket 1253). */
-export function useConvertNeighbours({ count, most, shown, found, beadsAt, beadsShown }: ConvertNeighboursDeps) {
+ * card draws them (`previews`: up to 20 colors, as many found as asked, ticket 1253). */
+export function useConvertNeighbours({ count, most, found, beadsAt, beadsShown }: ConvertNeighboursDeps) {
   const fewerDrawn = shallowRef<Drawn>()
   const moreDrawn = shallowRef<Drawn>()
   const previews = computed(() => count.value <= NEIGHBOUR_PREVIEWS_UP_TO && found.value >= count.value)
@@ -57,14 +56,9 @@ export function useConvertNeighbours({ count, most, shown, found, beadsAt, beads
   }
 
   watch(
-    [shown, previews, count, beadsShown],
-    ([on, drawing, now]) => {
+    [previews, count, beadsShown],
+    ([drawing, now]) => {
       stop()
-      if (!on) {
-        // Hidden, the drawn ones go: the settings may change before the card shows again.
-        fewerDrawn.value = moreDrawn.value = undefined
-        return
-      }
       if (!drawing) return
       const mine = run
       timer = setTimeout(() => void draw(now, mine), NEIGHBOURS_REST_MS)

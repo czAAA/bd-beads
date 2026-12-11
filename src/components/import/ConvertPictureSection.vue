@@ -6,7 +6,6 @@ import { useMiddleCut } from '../../composables/ui/useMiddleCut'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { useI18n } from '../../i18n/useI18n'
 import AppMenuItem from '../ui/AppMenuItem.vue'
-import AppMessage from '../ui/AppMessage.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import FileButton from '../ui/form/FileButton.vue'
@@ -17,7 +16,7 @@ const emit = defineEmits<{ paste: [] }>()
 
 const { t } = useI18n()
 const wizard = useConvertImageWizardState()
-const { accept, touch, error, onFileChange } = useConvertFileInput(wizard)
+const { accept, touch, onFileChange } = useConvertFileInput(wizard)
 const words = computed(() => t.value.convertImage.wizard)
 
 const replaceEl = ref<HTMLElement>()
@@ -62,8 +61,6 @@ const replaceItems = computed(() => [words.value.chooseFile, words.value.paste, 
         </span>
       </span>
     </div>
-
-    <AppMessage v-if="error" tone="danger" placement="notice" :closable="false" data-testid="convert-image-error">{{ error }}</AppMessage>
   </div>
 </template>
 

@@ -26,8 +26,8 @@ const words = computed(() => t.value.convertImage.wizard)
 <style scoped>
 .found-colors-header {
   position: sticky;
-  /* At the top of the Colors popover's list as it scrolls (ticket 0896). */
-  top: var(--found-header-top, 0);
+  /* At the top of the panel's settings as they scroll (ticket 0896). */
+  top: 0;
   z-index: var(--convert-layer-pinned);
   display: grid;
   grid-template-columns: var(--found-columns);

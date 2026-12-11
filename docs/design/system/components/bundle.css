@@ -218,12 +218,6 @@
   --message-line: var(--line-strong);
 }
 
-/* ConvertImage card (DS-4, ticket 0910): a phone sheet's shadow, cast upward over the beads; flat in dark and high contrast, as the elevations are */
-:root, [data-theme="light"] {
-}
-[data-theme="dark"], [data-theme="contrast"] {
-}
-
 :root, [data-theme="light"], [data-theme="dark"] { --focus-offset: -2px; }
 :root {
   /* Control geometry (Button, IconButton, Swatch, Tooltip cards): fixed sizes the spacing scale does not cover */
