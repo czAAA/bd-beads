@@ -353,3 +353,16 @@ Approved 2026-12-10, not yet in the app (ConvertImage card, Step 3, Grid). **Gri
 | The least is 8 beads across. (Width's −) | Не меньше 8 бисерин в ширину. | Не менше ніж 8 бісерин завширшки. | Не менш за 8 бісерын у шырыню. | 横向最少 8 颗珠子。 | Como mínimo 8 cuentas de ancho. | Co najmniej 8 koralików wszerz. |
 | {w} × {h} beads · {a} × {b} cm (step 3's result line) | {w} × {h} бисерин · {a} × {b} см | {w} × {h} бісерин · {a} × {b} см | {w} × {h} бісерын · {a} × {b} см | {w} × {h} 颗珠子 · {a} × {b} 厘米 | {w} × {h} cuentas · {a} × {b} cm | {w} × {h} koralików · {a} × {b} cm |
 | The Canvas's bead and technique: the beads go where the picture lies on the Canvas. (from a reference image) | Бисер и техника холста: бисер ляжет туда, где лежит изображение на холсте. | Бісер і техніка полотна: бісер ляже туди, де лежить зображення на полотні. | Бісер і тэхніка палатна: бісер ляжа туды, дзе ляжыць выява на палатне. | 画布的珠子和技法：珠子会放在图片在画布上的位置。 | La cuenta y la técnica del lienzo: las cuentas van donde está la imagen en el lienzo. | Koralik i technika płótna: koraliki trafią tam, gdzie leży obraz na płótnie. |
+
+## Background, Colors and Color by color copy (ticket 1352, D3)
+
+Approved 2026-12-11, not yet in the app (ConvertImage card, Steps 4 to 6). Everything else these steps say is an existing string, kept as it is: How much to take, its ends and Info, "found · {n}% of the picture", "tap or drag over beads to keep them or take them away", Undo, Redo, Start over, Finish, "The picture's own colors have no Finish.", "Picture's own", "The picture's own colors (not beads)", Colors and its Info, the fewer-found read-out and reason line, the Color by color row's words (From picture, Becomes, Beads, Keep exact, Change, Empty, Remapped, Leave a color out), "beads needed {count} · ≈ {grams}". **Beads from** replaces "colors from" (`matchTo`): the choice is which beads, and "colors" is the number under it. Finish's **All** is the Finish list's own word for every value on; the ticked Finishes are joined with the existing `finish.separator`. The section labels are lowercase like the column's others.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| background (step 4's section label) | фон | тло | фон | 背景 | fondo | tło |
+| background tool (step 4's section label) | инструмент «Фон» | інструмент «Тло» | інструмент «Фон» | 背景工具 | herramienta Fondo | narzędzie Tło |
+| beads and colors (step 5's section label) | бисер и цвета | бісер і кольори | бісер і колеры | 珠子和颜色 | cuentas y colores | koraliki i kolory |
+| Beads from (replaces "colors from") | Бисер из | Бісер з | Бісер з | 珠子来自 | Cuentas de | Koraliki z |
+| All (Finish's value, every Finish ticked) | Все | Усі | Усе | 全部 | Todos | Wszystkie |
+| Fewer colors · More colors (the Colors Stepper's − and +) | Меньше цветов · Больше цветов | Менше кольорів · Більше кольорів | Менш колераў · Больш колераў | 减少颜色 · 增加颜色 | Menos colores · Más colores | Mniej kolorów · Więcej kolorów |
