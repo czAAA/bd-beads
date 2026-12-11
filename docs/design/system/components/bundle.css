@@ -52,7 +52,7 @@
   --convert-grid-gap-alpha: 90%; /* ConvertImage card (ticket 1351, D2): the tiles' 1.5px gap over the picture, `ink` at this strength. */
   --convert-grid-edge: 1.5px; /* ConvertImage card (ticket 1351, D2): the `canvas` edge each side of a gap over the picture, so it reads on pale and dark parts. */
   --convert-grid-edge-alpha: 70%; /* ConvertImage card (ticket 1351, D2): that edge's strength. */
-  --convert-found-fresh: 75%; /* ConvertImage card (ticket 1352, D3): while How much to take moves, the beads the drag has just added to the found area, `accent-2` at this strength; approved 2026-12-11, not yet in the app. */
+  --convert-found-fresh: 75%; /* ConvertImage card (ticket 1352, D3): while How much to take moves, the beads the drag has just added to the found area, `accent-2` at this strength; approved 2026-12-11. */
   --convert-hover-rim: 2px; /* ConvertImage card (ticket 1352, D3): Color by color's `accent-2` line round each patch of the hovered color (side or corner neighbours one patch). */
   --convert-fit-top: 72px; /* ConvertImage card (ticket 0895): room above the beads when the preview is at Fit. */
   --convert-fit-side: 40px; /* ConvertImage card (ticket 0895): room at each side of the beads at Fit. */
@@ -91,13 +91,8 @@
   --step-bar-height: 64px; /* ProgressBar card (tickets 0778, 0780): the Homepage's Progress bar of named steps, the names under the track. */
   --step-bar-gap: 28px; /* ProgressBar card (ticket 0780): between a bar of steps' counter, track and buttons. */
   --step-names-inset: 52px; /* ProgressBar card (ticket 0778): how far a bar of steps' first and last dots stand in from the track's ends, so their names stay inside it. */
-  --found-hatch-ink: color-mix(in srgb, var(--marker) 70%, transparent); /* ConvertImage card (ticket 0780): the hatch's lines. */
-  --found-hatch-wash: color-mix(in srgb, var(--marker) 10%, transparent); /* ConvertImage card (ticket 0780): under the hatch's lines. */
   --accent-2-ring: inset 0 0 0 1px var(--accent-2); /* Button card (ticket 1121): the accent-2 button's edge doubled on hover and press, so its soft fill keeps its label's contrast. */
-  --found-hatch-line: 1.1px; /* ConvertImage card (ticket 0780): a hatch line's width. */
-  --found-hatch-step: 4px; /* ConvertImage card (ticket 0780): from one hatch line to the next. */
-  --found-hatch: repeating-linear-gradient(135deg, var(--found-hatch-ink) 0 var(--found-hatch-line), var(--found-hatch-wash) var(--found-hatch-line) var(--found-hatch-step)); /* ConvertImage card (ticket 0778): what Remove background found, hatched over the beads and on its legend swatch; the preview's canvas draws it from its four parts. */
-  --found-dim: color-mix(in srgb, var(--canvas) 60%, transparent); /* ConvertImage card (ticket 0787): the found beads faded under the hatch, as beads outside a kept part are, so the background reads as gone whatever the bead's color. */
+  --found-dim: color-mix(in srgb, var(--canvas) 60%, transparent); /* ConvertImage card (ticket 1341): the picture outside the crop, faded. */
   --handle-arm: 14px; /* Handle card: a corner bracket's arms along the line. */
   --handle-line: 3px; /* Handle card: a bracket's thickness. */
   --handle-offset: 3px; /* Handle card: how far outside the line a bracket and a bar stand. */

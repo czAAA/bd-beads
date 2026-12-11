@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { effectScope, nextTick } from 'vue'
+import { flushPromises } from '@vue/test-utils'
 import type { ColorCatalog, Finish } from '../../domain/colorCatalog'
 import { BACKGROUND_TOLERANCE } from '../../domain/convertBackground'
 import { frameOf } from '../../domain/layerRecord'
 import type { PixelData } from '../../domain/imageConversion'
+import { frameGrid } from '../../testUtils/frameGrid'
 import { photoPictureSized, pixelArtPicture } from '../../testUtils/samplerPictures'
 import { useConvertImageWizard } from './useConvertImageWizard'
 
@@ -171,7 +173,7 @@ describe('useConvertImageWizard the steps (ticket 1353)', () => {
     wizard.setTool('background')
     wizard.setTolerance(30)
     wizard.nextStep()
-    expect([wizard.step.value, wizard.tool.value, wizard.background.value, wizard.tolerance.value]).toEqual(['colors', undefined, 'find', 30])
+    expect([wizard.step.value, wizard.tool.value, wizard.tolerance.value]).toEqual(['colors', undefined, 30])
   })
 
   it('names the file being read while it is read, and nothing once it is', async () => {
@@ -206,17 +208,20 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
     return (at.frameRow + row) * at.columns + at.frameColumn + column
   }
   const percent = (wizard: Awaited<ReturnType<typeof setup>>) => wizard.backgroundFound.value?.percent
-  /** The wall at one bead a pixel (the starting Width of a small picture is larger), with Remove background on. */
+  /** The wall at one bead a pixel (the starting Width of a small picture is larger) on the Background step, its slider at
+   * the found value: flat art opens at 0. */
   async function wall() {
     const wizard = await setup(onAWall())
     wizard.setWidth(12)
+    wizard.goToStep('background')
+    expect([wizard.tolerance.value, percent(wizard)]).toEqual([0, 0])
+    wizard.setTolerance(BACKGROUND_TOLERANCE.found)
     expect(wizard.dimensions.value).toEqual({ columns: 12, rows: 12 })
     return wizard
   }
 
   it('keeps the patch under a step on a found bead, and takes it back and forth with Undo, Redo and Start over', async () => {
     const wizard = await wall()
-    wizard.setRemoveBackground(true)
     expect(percent(wizard)).toBe(89)
     wizard.beginMark(latticeIndex(wizard, 0, 0))
     wizard.endMark()
@@ -236,52 +241,67 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
     expect(percent(wizard)).toBe(0)
   })
 
-  it('rolls back every background decision: the switch, Tolerance as one step, Remove and Show what was found', async () => {
+  it('opens a photo at the found value and flat art at 0, again for each new picture (ticket 1355)', async () => {
+    const photo = await setup(photoPictureSized(240, 240))
+    expect(photo.tolerance.value).toBe(BACKGROUND_TOLERANCE.found)
+    const art = await wall()
+    await art.setFile(new File(['x'], 'wall.png', { type: 'image/png' }))
+    expect(art.tolerance.value).toBe(0)
+  })
+
+  it('takes a slider drag as one step of Undo, and drops what was undone on a new decision', async () => {
     const wizard = await wall()
-    expect(wizard.canUndo.value).toBe(false)
-    wizard.setRemoveBackground(true)
-    wizard.setTolerance(10)
     wizard.setTolerance(11)
     wizard.setTolerance(12)
-    wizard.removeFound()
-    expect(wizard.background.value).toBe('removed')
-
     wizard.undo()
-    expect(wizard.background.value).toBe('find')
-    expect(wizard.tolerance.value).toBe(12)
-    wizard.undo()
-    expect(wizard.tolerance.value).toBe(BACKGROUND_TOLERANCE.start)
-    wizard.undo()
-    expect(wizard.background.value).toBe('off')
+    expect(wizard.tolerance.value).toBe(0)
     expect(wizard.canUndo.value).toBe(false)
-
     wizard.redo()
-    wizard.redo()
-    wizard.redo()
-    expect(wizard.background.value).toBe('removed')
     expect(wizard.tolerance.value).toBe(12)
-    expect(wizard.canRedo.value).toBe(false)
-
-    // A new decision drops what was undone.
     wizard.undo()
     wizard.setTolerance(20)
     expect(wizard.canRedo.value).toBe(false)
   })
 
-  it('keeps the Background tool on when the switch or Undo turns Remove background off (ticket 0896)', async () => {
+  it('keeps two drags of the slider two steps of Undo', async () => {
     const wizard = await wall()
-    wizard.setTool('background')
-    expect(wizard.background.value).toBe('find')
+    for (const value of [20, 30]) {
+      wizard.startToleranceDrag()
+      wizard.setTolerance(value)
+      wizard.endToleranceDrag()
+    }
     wizard.undo()
-    expect([wizard.background.value, wizard.tool.value]).toEqual(['off', 'background'])
-    wizard.setRemoveBackground(true)
-    wizard.setRemoveBackground(false)
-    expect([wizard.background.value, wizard.tool.value]).toEqual(['off', 'background'])
+    expect(wizard.tolerance.value).toBe(20)
   })
 
-  it('makes the patch under a step on a kept bead background, a drag one step, and replays it on a new Width', async () => {
+  it('marks what a drag of the slider adds, until it is let go (ticket 1355)', async () => {
     const wizard = await wall()
-    wizard.setRemoveBackground(true)
+    wizard.setTolerance(0)
+    expect(wizard.freshFound.value).toBeUndefined()
+    wizard.startToleranceDrag()
+    wizard.setTolerance(10)
+    expect(wizard.freshFound.value!.reduce((sum, bead) => sum + bead, 0)).toBe(128)
+    wizard.endToleranceDrag()
+    expect(wizard.freshFound.value).toBeUndefined()
+  })
+
+  it('removes what is found once the step is left, and counts the colors from what is left (ticket 1355)', async () => {
+    const wizard = await wall()
+    expect(wizard.backgroundRemoved.value).toBe(false)
+    expect(wizard.beadColors.value.filter(Boolean)).toHaveLength(144)
+    wizard.goToStep('colors')
+    await flushPromises()
+    expect(wizard.backgroundRemoved.value).toBe(true)
+    expect(wizard.usedColorCount.value).toBe(1)
+    expect(frameGrid(wizard.createProject()!)[0]![0]!.color).toBeNull()
+    // Back on the step the beads are whole again, only left undrawn.
+    wizard.goToStep('background')
+    expect(wizard.backgroundRemoved.value).toBe(false)
+    expect(percent(wizard)).toBe(89)
+  })
+
+  it('makes the patch under a step on a kept bead background, a drag one step, and replays it after going back to the Grid', async () => {
+    const wizard = await wall()
     wizard.beginMark(latticeIndex(wizard, 5, 5))
     wizard.extendMark(latticeIndex(wizard, 6, 6))
     wizard.endMark()
@@ -289,57 +309,43 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
     expect(wizard.hasMarks.value).toBe(true)
 
     // A smaller Width: the step's pixels now fall on the red square's beads of the 8 × 8 grid, so it is still removed.
+    wizard.goToStep('grid')
     wizard.setWidth(8)
+    wizard.goToStep('background')
     expect(wizard.dimensions.value).toEqual({ columns: 8, rows: 8 })
     expect(percent(wizard)).toBe(100)
     wizard.undo()
     expect(percent(wizard)).toBe(94)
   })
 
-  it('keeps the steps through a turn and a flip, moved with the picture, and while Remove background is off', async () => {
+  it('takes a patch with the tool at 0, as wide as at the found value', async () => {
     const wizard = await wall()
-    wizard.setRemoveBackground(true)
+    wizard.setTolerance(0)
     wizard.beginMark(latticeIndex(wizard, 5, 5))
     wizard.endMark()
-    expect(percent(wizard)).toBe(100)
+    expect(percent(wizard)).toBe(11)
+  })
 
-    wizard.setRemoveBackground(false)
-    expect(wizard.backgroundFound.value).toBeUndefined()
-    wizard.setRemoveBackground(true)
+  it('keeps the steps through a turn and a flip, moved with the picture', async () => {
+    const wizard = await wall()
+    wizard.beginMark(latticeIndex(wizard, 5, 5))
+    wizard.endMark()
     expect(percent(wizard)).toBe(100)
 
     wizard.turn()
     wizard.flip()
     expect(percent(wizard)).toBe(100)
-    // Back past the switch's two presses to before the step.
-    wizard.undo()
-    wizard.undo()
     wizard.undo()
     expect(percent(wizard)).toBe(89)
   })
 
   it('drops the steps with a new picture', async () => {
     const wizard = await wall()
-    wizard.setRemoveBackground(true)
     wizard.beginMark(latticeIndex(wizard, 5, 5))
     wizard.endMark()
     await wizard.setFile(new File(['x'], 'wall.png', { type: 'image/png' }))
     expect(wizard.hasMarks.value).toBe(false)
     expect(wizard.canUndo.value).toBe(false)
-  })
-
-  it('turns Remove background on with the tool, and a step on an off background too', async () => {
-    const wizard = await wall()
-    wizard.setTool('background')
-    expect(wizard.tool.value).toBe('background')
-    expect(wizard.background.value).toBe('find')
-    wizard.setRemoveBackground(false)
-    expect(wizard.tool.value).toBe('background')
-
-    wizard.beginMark(latticeIndex(wizard, 0, 0))
-    wizard.endMark()
-    expect(wizard.background.value).toBe('find')
-    expect(percent(wizard)).toBe(0)
   })
 })
 

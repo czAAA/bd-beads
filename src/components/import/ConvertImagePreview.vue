@@ -9,16 +9,16 @@ import { useElementSize } from '../../composables/ui/useElementSize'
 import { useMediaQuery } from '../../composables/ui/useMediaQuery'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { clamp } from '../../domain/clamp'
-import { foundRuns } from '../../domain/convertBackground'
 import { turnedBackPoint } from '../../domain/convertGrid'
 import type { ConvertLayout } from '../../domain/convertLayout'
 import type { PixelData } from '../../domain/imageConversion'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { beadCell, beadRoundness } from '../../domain/weave'
+import { beadCell, beadRoundness, describeWeave } from '../../domain/weave'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching, LIGHT_THEME } from '../../rendering/beadLook'
 import { drawCleanedRings } from '../../rendering/cleanedRings'
+import { beadsPath, foundColors, freshColor, type FoundBeads } from '../../rendering/convertFound'
 import { drawsDraft, renderDraft, usesDraftLook } from '../../rendering/draftRenderer'
 import { renderProject } from '../../rendering/projectRenderer'
 import { spaceOf } from '../../rendering/space'
@@ -27,15 +27,14 @@ import { EYEDROPPER_CURSOR } from '../canvas/eyedropperCursor'
 import AppButton from '../ui/AppButton.vue'
 import IconButton from '../ui/IconButton.vue'
 import SegmentedControl from '../ui/form/SegmentedControl.vue'
-import ConvertBackgroundChip from './ConvertBackgroundChip.vue'
 import ConvertCropStage from './ConvertCropStage.vue'
 import ConvertDropZone from './ConvertDropZone.vue'
 import ConvertGridOverlay from './ConvertGridOverlay.vue'
 import LoadingState from '../ui/LoadingState.vue'
 
 // Convert image's picture and beads (ConvertImage card D1, DS-3; tickets 0747, 0780, 0787, 0896, 0909, 1353): the drop
-// zone before a picture, the picture itself on the first three steps (the crop's handles on Crop), then the beads with
-// what was found hatched; the floating bar holds the step's tool and Compare.
+// zone before a picture, the picture itself on the first three steps (the crop's handles on Crop), then the beads, the
+// found background left bare (ticket 1355); the floating bar holds the step's tool and Compare.
 const props = withDefaults(defineProps<{ layout?: ConvertLayout }>(), { layout: 'desktop' })
 const emit = defineEmits<{ paste: [] }>()
 /** Phone, Tablet and Side (DS-4, ticket 0911): the beads fit close, with the bar and zoom chip of the phone. */
@@ -228,6 +227,7 @@ watchPostEffect(() => {
   // A block too big to draw bead by bead is drawn coarsely (draftRenderer): while a handle moves the part, where its
   // beads are too small on screen to show their shape, and always past MOST_BEADS_DRAWN (ticket 1354, up to 1280 × 720).
   const { columns, rows } = lattice.value
+  const bare = foundBeads()
   const coarse = wizard.approximate.value || drawsDraft(scale.value * pixelRatio) || columns * rows > MOST_BEADS_DRAWN
   if (coarse && usesDraftLook(wizard.technique.value, columns * rows)) {
     renderDraft(context, {
@@ -235,17 +235,16 @@ watchPostEffect(() => {
       techniqueSettings: wizard.techniqueSettings.value,
       columns,
       rows,
-      colors: wizard.beadColors.value,
+      colors: bare ? foundColors(wizard.beadColors.value, lattice.value, bare, LIGHT_THEME.background, freshTint()) : wizard.beadColors.value,
       theme: LIGHT_THEME,
       bitmapWidth,
       bitmapHeight,
     })
-    if (wizard.background.value === 'find') drawFound(context, pixelRatio)
     return
   }
   // The board look in light whatever the app's theme (ticket 150), as the Project will print.
   renderProject(context, { project: drawn, space: at, region: { x: 0, y: 0, width, height }, zoom: scale.value, pixelRatio, theme: LIGHT_THEME, rowMarks: false })
-  if (wizard.background.value === 'find') drawFound(context, pixelRatio)
+  if (bare) drawBare(context, pixelRatio, bare)
   if (wizard.step.value === 'colors' && wizard.cleanUpOpen.value) drawRings(context, pixelRatio)
 })
 
@@ -329,59 +328,62 @@ function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number) {
     picture.width * scaleX * pixelRatio,
     picture.height * scaleY * pixelRatio,
   )
-  const removed = wizard.background.value === 'removed' ? foundPath(pixelRatio) : undefined
+  const found = wizard.backgroundRemoved.value ? foundBeads() : undefined
+  const removed = found && pathOf(found, pixelRatio)
   if (!removed) return
   context.globalCompositeOperation = 'destination-out'
   context.fill(removed)
   context.globalCompositeOperation = 'source-over'
 }
 
-/** The found background's beads as one path in bitmap px, run by run (ticket 0785): a fill per bead stalls Safari. */
-function foundPath(pixelRatio: number) {
-  const found = wizard.backgroundFound.value?.found
-  const at = lattice.value
+/** The Frame's found beads, and those the slider's drag has added, none where nothing is found or the preview is still
+ * on another grid's. */
+function foundBeads(): FoundBeads | undefined {
+  const background = wizard.backgroundFound.value
   const size = grid.value
-  if (!found || !at || !size || !view.value) return undefined
-  const path = new Path2D()
-  for (const run of foundRuns({ found, ...size })) {
-    const box = view.value.beadBox({ row: at.frameRow + run.row, column: at.frameColumn + run.column, rows: 1, columns: run.columns })
-    path.rect(box.x * pixelRatio, box.y * pixelRatio, box.width * pixelRatio, box.height * pixelRatio)
-  }
-  return path
+  if (!background?.beads || !size || background.found.length !== size.columns * size.rows) return undefined
+  return { found: background.found, fresh: wizard.freshFound.value, ...size }
 }
 
-/** Background found (1 Find): every bead it takes hatched over its own color with `--found-hatch`'s lines. */
-function drawFound(context: CanvasRenderingContext2D, pixelRatio: number) {
-  const path = foundPath(pixelRatio)
-  if (!path || !paneEl.value) return
-  // The Project renderer leaves its grid transform on the context (ticket 0787): the boxes are in CSS px, so draw plain.
+/** The color a bead the drag has just found is drawn in: `accent-2` at `--convert-found-fresh` over the board. */
+function freshTint() {
+  const style = paneEl.value && getComputedStyle(paneEl.value)
+  const value = (name: string) => style?.getPropertyValue(name).trim() ?? ''
+  return freshColor(value('--accent-2'), parseFloat(value('--convert-found-fresh')) / 100, LIGHT_THEME.background)
+}
+
+/** The box, in CSS px, of a block of the Frame's beads. Only asked once there is a lattice to draw. */
+function beadBoxOf(block: { row: number; column: number; rows: number; columns: number }) {
+  const at = lattice.value!
+  return view.value!.beadBox({ ...block, row: at.frameRow + block.row, column: at.frameColumn + block.column })
+}
+
+/** Some of the Frame's beads as one path in bitmap px. */
+function pathOf(mask: { found: Uint8Array; columns: number; rows: number }, pixelRatio: number) {
+  if (!lattice.value || !view.value) return undefined
+  const down = describeWeave({ technique: wizard.technique.value, techniqueSettings: wizard.techniqueSettings.value }).staggers === 'columns'
+  return beadsPath(mask, { boxOf: beadBoxOf, pixelRatio, down })
+}
+
+/** Over the drawn beads: every found one painted out to the bare board, then the fresh ones tinted, each a tile apart. */
+function drawBare(context: CanvasRenderingContext2D, pixelRatio: number, bare: FoundBeads) {
+  const path = pathOf(bare, pixelRatio)
+  if (!path) return
+  // The Project renderer leaves its grid transform on the context (ticket 0787): the path is in bitmap px.
   context.setTransform(1, 0, 0, 1, 0, 0)
-  // The canvas draws `--found-hatch` from its parts, so the preview and the step's swatch are one look.
-  const style = getComputedStyle(paneEl.value)
-  const value = (name: string) => style.getPropertyValue(name).trim()
-  const step = parseFloat(value('--found-hatch-step')) * pixelRatio
-  const tile = document.createElement('canvas')
-  tile.width = step
-  tile.height = step
-  const pen = tile.getContext('2d')
-  if (!pen || !step) return
-  pen.fillStyle = value('--found-hatch-wash')
-  pen.fillRect(0, 0, tile.width, tile.height)
-  pen.strokeStyle = value('--found-hatch-ink')
-  pen.lineWidth = parseFloat(value('--found-hatch-line')) * pixelRatio
-  pen.beginPath()
-  for (const shift of [-tile.width, 0, tile.width]) {
-    pen.moveTo(shift, tile.height)
-    pen.lineTo(shift + tile.width, 0)
+  context.fillStyle = LIGHT_THEME.background
+  context.fill(path)
+  if (!bare.fresh) return
+  // A rect a bead, so the tiles keep their gap, filled as one path (a fill a bead stalls Safari).
+  const inset = (BEAD_GAP_PX * scale.value) / 2
+  const tiles = new Path2D()
+  for (let index = 0; index < bare.fresh.length; index += 1) {
+    if (!bare.fresh[index]) continue
+    const box = beadBoxOf({ row: Math.floor(index / bare.columns), column: index % bare.columns, rows: 1, columns: 1 })
+    tiles.rect((box.x + inset) * pixelRatio, (box.y + inset) * pixelRatio, (box.width - inset * 2) * pixelRatio, (box.height - inset * 2) * pixelRatio)
   }
-  pen.stroke()
-  const hatch = context.createPattern(tile, 'repeat')
-  if (!hatch) return
-  // Faded first (ticket 0787), then hatched: the background reads as gone whatever the bead's color.
-  context.fillStyle = value('--found-dim')
-  context.fill(path)
-  context.fillStyle = hatch
-  context.fill(path)
+  context.fillStyle = freshTint()
+  context.fill(tiles)
 }
 
 // --- Pointer ----------------------------------------------------------------------------------------------------------
@@ -590,12 +592,6 @@ function chipFor(half: Half) {
   return sideBySide.value ? words.value.compareChipBeads : undefined
 }
 
-/** The background found and not yet removed still marks the beads on the steps after it (ticket 0930): a chip over the
- * beads names the state with its ways on. It stands on the beads' half only. */
-const backgroundChip = computed(
-  () => wizard.step.value !== 'background' && wizard.showsBeads.value && wizard.background.value === 'find' && !compare.held.value && !compare.pictureAlone.value,
-)
-const backgroundChipOn = (half: Half) => half === 'beads' && backgroundChip.value
 
 onBeforeUnmount(() => {
   endMark()
@@ -660,13 +656,11 @@ onBeforeUnmount(() => {
               </div>
             </div>
           </div>
-          <div v-if="chipFor(half) || backgroundChipOn(half)" class="convert-preview__chips">
+          <div v-if="chipFor(half)" class="convert-preview__chips">
             <span
-              v-if="chipFor(half)"
               class="convert-preview__chip"
               :class="{ 'convert-preview__chip--compare': chipFor(half) !== words.bandMakeEmpty }"
               :data-half="half" data-testid="convert-chip">{{ chipFor(half) }}</span>
-            <ConvertBackgroundChip v-if="backgroundChipOn(half)" />
           </div>
         </div>
       </div>

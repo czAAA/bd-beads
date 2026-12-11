@@ -720,13 +720,14 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     await chooseFile(wrapper, picture())
     await go(wrapper, 'background')
     const found = () => wrapper.get('[data-testid="convert-background-found"]').text()
+    // Two flat colors are flat art, which opens at 0.
+    expect(found()).toBe('found · 0% of the picture')
+    wizard.setTolerance(10)
 
     await tool(wrapper, 'background').trigger('click')
     await flushPromises()
     expect(tool(wrapper, 'background').attributes('aria-pressed')).toBe('true')
-    expect(wizard.background.value).toBe('find')
-    const popover = wrapper.get('[data-testid="convert-background"]')
-    expect(popover.get('[data-testid="convert-background-tool-line"]').text()).toBe(en.convertImage.wizard.bandBackground)
+    expect(wrapper.get('[data-testid="convert-background-tool-line"]').text()).toBe(en.convertImage.wizard.bandBackground)
     expect(wrapper.find('[data-testid="convert-reset-marks"]').exists()).toBe(false)
     expect(found()).toBe('found · 100% of the picture')
 
@@ -736,91 +737,20 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     wizard.endMark()
     await flushPromises()
     expect(found()).toBe('found · 50% of the picture')
-    expect(popover.get('[data-testid="convert-redo"]').attributes('aria-disabled')).toBe('true')
-    await popover.get('[data-testid="convert-undo"]').trigger('click')
+    expect(wrapper.get('[data-testid="convert-redo"]').attributes('aria-disabled')).toBe('true')
+    await wrapper.get('[data-testid="convert-undo"]').trigger('click')
     expect(found()).toBe('found · 100% of the picture')
-    await popover.get('[data-testid="convert-redo"]').trigger('click')
+    await wrapper.get('[data-testid="convert-redo"]').trigger('click')
     expect(found()).toBe('found · 50% of the picture')
     await wrapper.get('[data-testid="convert-reset-marks"]').trigger('click')
     expect(found()).toBe('found · 100% of the picture')
-    await popover.get('[data-testid="convert-undo"]').trigger('click')
+    await wrapper.get('[data-testid="convert-undo"]').trigger('click')
     expect(found()).toBe('found · 50% of the picture')
 
     // Leaving the step turns the tool off and keeps what was decided.
     await go(wrapper, 'colors')
     expect(wizard.tool.value).toBeUndefined()
-    expect(wizard.background.value).toBe('find')
-  })
-
-  describe('the background still found after its step (ticket 0930)', () => {
-    const backgroundChip = (wrapper: VueWrapper) => wrapper.find('[data-testid="convert-background-chip"]')
-    async function foundThenLeft() {
-      const opened = open()
-      await chooseFile(opened.wrapper, picture())
-      await go(opened.wrapper, 'background')
-      await tool(opened.wrapper, 'background').trigger('click')
-      await flushPromises()
-      expect(backgroundChip(opened.wrapper).exists()).toBe(false)
-      await go(opened.wrapper, 'colors')
-      return opened
-    }
-
-    it('shows no chip while Background was never pressed', async () => {
-      const { wrapper } = open()
-      await chooseFile(wrapper, picture())
-      await go(wrapper, 'colors')
-      expect(backgroundChip(wrapper).exists()).toBe(false)
-    })
-
-    it('keeps a chip over the beads in the step’s words', async () => {
-      const { wrapper } = await foundThenLeft()
-      const chip = backgroundChip(wrapper)
-      expect(wrapper.get('[data-testid="convert-half-beads"]').find('[data-testid="convert-background-chip"]').exists()).toBe(true)
-      const words = en.convertImage.wizard
-      expect(chip.text()).toContain(fillBlanks(words.backgroundChip, { n: 100 }))
-      expect(chip.get('[data-testid="convert-background-chip-remove"]').text()).toBe(words.removeFound)
-      expect(chip.get('[data-testid="convert-background-chip-off"]').text()).toBe(words.backgroundTurnOff)
-    })
-
-    it('turns Remove background off from the chip: no hatch, no chip', async () => {
-      const { wrapper, wizard } = await foundThenLeft()
-      await backgroundChip(wrapper).get('[data-testid="convert-background-chip-off"]').trigger('click')
-      expect(wizard.background.value).toBe('off')
-      expect(backgroundChip(wrapper).exists()).toBe(false)
-      // One decision, as the switch's: Undo takes it back.
-      wizard.undo()
-      expect(wizard.background.value).toBe('find')
-    })
-
-    it('removes what was found from the chip as the step’s button does', async () => {
-      const { wrapper, wizard } = await foundThenLeft()
-      await backgroundChip(wrapper).get('[data-testid="convert-background-chip-remove"]').trigger('click')
-      expect(wizard.background.value).toBe('removed')
-      expect(backgroundChip(wrapper).exists()).toBe(false)
-      await go(wrapper, 'background')
-      expect(wrapper.find('[data-testid="convert-background-removed"]').exists()).toBe(true)
-    })
-
-    it('stands under the half’s own chip while Compare puts the picture beside the beads', async () => {
-      const { wrapper } = await foundThenLeft()
-      await wrapper.get('[data-testid="convert-compare"]').trigger('click')
-      const beads = wrapper.get('[data-testid="convert-half-beads"] .convert-preview__chips').element
-      expect([...beads.children].map((chip) => chip.getAttribute('data-testid'))).toEqual(['convert-chip', 'convert-background-chip'])
-      expect(wrapper.get('[data-testid="convert-half-picture"]').find('[data-testid="convert-background-chip"]').exists()).toBe(false)
-    })
-
-    it('goes while Compare is held, as the picture stands in the beads’ place', async () => {
-      const { wrapper } = await foundThenLeft()
-      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-      const compare = wrapper.get('[data-testid="convert-compare"]')
-      await compare.trigger('pointerdown', { button: 0 })
-      vi.advanceTimersByTime(300)
-      await flushPromises()
-      expect(backgroundChip(wrapper).exists()).toBe(false)
-      await compare.trigger('pointerup')
-      await compare.trigger('click')
-      expect(backgroundChip(wrapper).exists()).toBe(true)
-    })
+    expect(wizard.hasMarks.value).toBe(true)
   })
 
   it('shows the picture in the beads’ place while Compare is held past 300 ms, with its chip, and leaves Compare as it was', async () => {
@@ -843,6 +773,7 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     expect(chip(wrapper).exists()).toBe(false)
     expect(compare.attributes('aria-pressed')).toBe('false')
   })
+
 })
 
 describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)', () => {
@@ -996,23 +927,17 @@ describe('ConvertImageWizard Background (ticket 0780)', () => {
     // On the ×4 mark, each pixel whole beads.
     wizard.setWidth(24)
     await go(wrapper, 'background')
-    await wrapper.get('[data-testid="convert-tool-background"]').trigger('click')
-    await wrapper.get('[data-testid="convert-remove-background"]').trigger('click')
-    expect(wizard.background.value).toBe('off')
-    // What the switch does is behind its Info button, not a line under it (ticket 0894).
-    expect(infoBody(wrapper, 'convert-remove-background-info')).toBe(en.convertImage.wizard.removeBackgroundOff)
+    // Flat art opens at 0: nothing found until the slider says.
+    expect(wrapper.get('[data-testid="convert-background-found"]').text()).toBe('found · 0% of the picture')
     const colorsBefore = wizard.usedColorCount.value
 
-    await wrapper.get('[data-testid="convert-remove-background"]').trigger('click')
+    wizard.setTolerance(10)
+    await flushPromises()
     // The wall is 32 of the 36 pixels, so 89% of the beads, however many beads a pixel makes.
     expect(wrapper.get('[data-testid="convert-background-found"]').text()).toBe('found · 89% of the picture')
     expect(wizard.usedColorCount.value).toBe(colorsBefore)
-    // The stage in hand is a plain numbered line, not a pair of chips (ticket 0863).
-    expect(wrapper.get('[data-testid="convert-background-stages"]').text()).toBe(en.convertImage.wizard.stageFind)
 
-    await wrapper.get('[data-testid="convert-remove-found"]').trigger('click')
-    expect(wrapper.get('[data-testid="convert-background-stages"]').text()).toBe(en.convertImage.wizard.stageRemove)
-    expect(wrapper.get('[data-testid="convert-background-removed"]').text()).toContain('beads left out')
+    await go(wrapper, 'colorByColor')
     expect(wizard.usedColorCount.value).toBe(1)
     await convert(wrapper)
     const removed = frameGrid(created(wrapper)!)
