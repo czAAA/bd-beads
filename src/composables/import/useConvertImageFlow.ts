@@ -28,7 +28,7 @@ export interface ConvertImageFlowDeps {
   /** What Close goes on to once the page has gone: the New Project form while no Project is open (ticket 0861). */
   onClosed?: () => void
   /** Add to Canvas (ticket 0883): the converted beads put on the open Project where the reference image lies. */
-  addToCanvas?: (grid: Grid, laid: { corner: GridPosition; across: number }, request: AllSettingsRequest, codes: PaletteCodes) => void
+  addToCanvas?: (grid: Grid, laid: { corner: GridPosition; scale: number }, codes: PaletteCodes) => void
   /** The last conversion's choices, kept on the device (ticket 0893): the converter opens on them, Create Project sets them. */
   convertChoices: Ref<ConvertChoices>
   /** Create Project says what it made and where it is kept, in a toast (ticket 0968). */
@@ -148,9 +148,9 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
     if (request && session.value) {
       const grid = session.value.canvasGrid()
       const { codes } = session.value.palette.value
-      const laid = { corner: session.value.canvasCorner()!, across: session.value.canvasAcross()! }
+      const laid = { corner: session.value.canvasCorner()!, scale: session.value.canvasScale() }
       appPage.open('editor')
-      deps.addToCanvas?.(grid, laid, request, codes)
+      deps.addToCanvas?.(grid, laid, codes)
       return
     }
     const wizard = session.value

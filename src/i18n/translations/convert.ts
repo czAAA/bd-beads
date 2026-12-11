@@ -65,7 +65,6 @@ export interface ConvertTranslations {
       dropToUse: string
       dropToConvert: string
       dropLimits: string
-      /** The preview's floating bar (ticket 0780; Select is the editor's tool name): its tools. */
       /** The Grid step (ConvertImage card D2, ticket 1354): its labels, the pill on the picture (`{n}` picture pixels),
        * the Steppers' names, the limit reasons (`{long}`, `{short}`, `{n}` beads) and the result (`{w} × {h}` beads, cm). */
       grid: {
@@ -93,6 +92,7 @@ export interface ConvertTranslations {
         locked: string
         corners: Record<'top-left' | 'top-right' | 'bottom-right' | 'bottom-left', string>
       }
+      /** The preview's floating bar (ticket 0780; Select is the editor's tool name): its tools. */
       makeEmpty: string
       compare: string
       /** The Background step (ticket 0780): the switch and its Info (ticket 0894), the stage in hand as a numbered line

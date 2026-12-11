@@ -67,7 +67,7 @@ describe('useConvertImageFlow', () => {
     wizard.goToStep('colorByColor')
     flow.onCreate()
     expect(addProject).not.toHaveBeenCalled()
-    expect(addToCanvas).toHaveBeenCalledWith(expect.objectContaining({ length: 16 }), { corner: { row: 2, column: 3 }, across: 30 }, request, expect.any(Object))
+    expect(addToCanvas).toHaveBeenCalledWith(expect.objectContaining({ length: 16 }), { corner: { row: 2, column: 3 }, scale: 1 }, expect.any(Object))
     expect(appPage.page.value).toBe('editor')
     expect(convertChoices.value).toEqual(remembered)
   })

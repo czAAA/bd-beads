@@ -211,7 +211,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       if (!activeProject.value) overlays.openMenuOnForm()
     },
     // Opened from the reference image's All settings, Add to Canvas puts the beads on the open Project (ticket 0883).
-    addToCanvas: (grid, laid, request, codes) => pictureBar.addGrid(grid, laid, request, codes),
+    addToCanvas: (grid, laid, codes) => pictureBar.addGrid(grid, laid, codes),
     convertChoices: services.devicePreferences.get('convertChoices'),
     showToast,
     messages,

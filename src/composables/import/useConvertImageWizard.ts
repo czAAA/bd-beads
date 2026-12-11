@@ -19,7 +19,7 @@ import {
   type FoundColorChoice,
 } from '../../domain/convertColors'
 import { anchorOnPart, anchorWrapped, gridSizeAsked, gridSizeRange, layGrid, onCanvas, turnedBackPoint, turnedBackRect, turnedForthPoint, seenBeadMm, type CanvasLie } from '../../domain/convertGrid'
-import { flipPicture, fullCrop, startingWidth, turnPicture, turnPictureBack, type PixelCrop } from '../../domain/convertSize'
+import { flipPicture, fullCrop, partFlipped, partTurned, startingWidth, turnPicture, turnPictureBack, type PixelCrop } from '../../domain/convertSize'
 import { createProjectFromImage, type CreateProjectInput } from '../../domain/createProject'
 import { approximatePreviewColors, exactPreviewColors, heldColorLookup, nearestColorLookup } from '../../domain/framingPreview'
 import {
@@ -43,6 +43,7 @@ import { framedGrid } from '../../domain/layerBeads'
 import { brandColors, createPalette, defaultPalette } from '../../domain/palette'
 import { pictureKind } from '../../domain/pictureKind'
 import type { Grid } from '../../domain/project'
+import type { ReferenceCrop } from '../../domain/referenceImage'
 import { weaveSettings, type Technique, type TechniqueSettings } from '../../domain/weave'
 import { createColorReductionQueue } from '../../services/colorReducer'
 import { useColorReduction } from './useColorReduction'
@@ -250,16 +251,29 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     anchor.value = anchorWrapped({ x: oneBead.x + oneBead.width / 2 + dx, y: oneBead.y + oneBead.height / 2 + dy }, part.value, period)
   }
 
-  /** A new picture opens on one bead at the grid's start: nothing of the last picture's grid is kept. */
+  /** A new picture opens on one bead at the grid's start: nothing of the last picture's grid is kept. From a reference
+   * image it lies where the first did, as many beads wide, on the Canvas's grid still. */
   function restartGrid() {
     chosenGridSize.value = undefined
     anchor.value = undefined
-    wholeGrid.value = false
+    const picture = image.value
+    if (lie.value && picture) lie.value = { ...lie.value, kept: fullCrop(picture) }
+    wholeGrid.value = !!lie.value
+  }
+
+  /** A turn or a flip moves the picture under the grid: the placed bead is let go, and a reference image's kept part
+   * moves with the pixels, its beads the size they were. */
+  function moveGridWith(picture: PixelData, move: typeof partTurned) {
+    anchor.value = undefined
+    const from = lie.value
+    if (!from) return
+    const kept = move(from.kept, picture)
+    lie.value = { ...from, kept, across: (from.across * kept.width) / from.kept.width }
   }
 
   /** From a reference image (ticket 1354): the picture's kept part as the crop, the grid on the Canvas's own where the
    * picture lies, the whole of it showing. */
-  function setLie(at: CanvasLie, kept?: { left: number; top: number; width: number; height: number }) {
+  function setLie(at: CanvasLie, kept?: ReferenceCrop) {
     const picture = image.value
     if (!picture) return
     const rect = kept
@@ -330,7 +344,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     const picture = image.value
     if (!picture) return
     crop.moveWith(picture, 'turn')
-    anchor.value = undefined
+    moveGridWith(picture, partTurned)
     image.value = turnPicture(picture)
     if (pictureSize.value) pictureSize.value = { width: pictureSize.value.height, height: pictureSize.value.width }
     moveMarks(({ x, y }) => ({ x: picture.height - y, y: x }))
@@ -341,7 +355,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     const picture = image.value
     if (!picture) return
     crop.moveWith(picture, 'flip')
-    anchor.value = undefined
+    moveGridWith(picture, partFlipped)
     image.value = flipPicture(picture)
     moveMarks(({ x, y }) => ({ x: picture.width - x, y }))
   }
@@ -862,8 +876,8 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     setLie,
     /** The Canvas position the first bead goes to, from a reference image. */
     canvasCorner: () => canvasPlace(part.value, gridNow.value.gridSize)?.corner,
-    /** How many beads wide the whole of the reference image's kept part is now. */
-    canvasAcross: () => (lie.value ? lie.value.kept.width / gridNow.value.gridSize : undefined),
+    /** How many times bigger a reference image's picture lies now than it did: the Width changed. */
+    canvasScale: () => (lie.value ? lie.value.kept.width / lie.value.across / gridNow.value.gridSize : 1),
     dimensions,
     /** The crop on the picture (ticket 1341): the Crop step's handles, a handle's pull in picture pixels, and Keep all. */
     cropping: crop.cropping,

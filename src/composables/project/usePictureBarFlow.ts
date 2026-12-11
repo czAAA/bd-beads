@@ -239,14 +239,13 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
 
   /** Convert image's Add to Canvas (ticket 0883): its beads laid where the picture lay when All settings was pressed, as
    * Convert does with the codes its colors carry, one Undo step, the same toast. */
-  function addGrid(grid: Grid, laid: { corner: GridPosition; across: number }, request: AllSettingsRequest, codes: PaletteCodes): void {
+  function addGrid(grid: Grid, laid: { corner: GridPosition; scale: number }, codes: PaletteCodes): void {
     const changes = gridChanges(grid, laid.corner)
     const outcome = deps.edit('drawing', (project) => withConvertedBeads(project, changes, codes))
     if (outcome.kind !== 'applied') return
     // At another Width the picture is that much bigger or smaller on the Canvas, about its top-left corner (ticket 1354).
     const image = deps.currentProject()?.referenceImage
-    const factor = laid.across / request.lie.across
-    if (image && Math.abs(factor - 1) > 1e-6) deps.setPlace(placeResized(image, factor))
+    if (image && Math.abs(laid.scale - 1) > 1e-6) deps.setPlace(placeResized(image, laid.scale))
     told(changes.length, new Set(changes.map((change) => change.color)).size)
   }
 

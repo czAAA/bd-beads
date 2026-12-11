@@ -170,9 +170,9 @@ function onMove(event: PointerEvent) {
   if (whole.value) {
     wizard.moveGrid((event.clientX - at.x) / s, (event.clientY - at.y) / s)
   } else if (corner) {
-    const turned = side(corner)
-    const to = { x: (turned.left ? start.x : start.x + start.width) + travel.x, y: (turned.top ? start.y : start.y + start.height) + travel.y }
-    const { gridSize, centre } = cornerDragged(start, turned, to, wizard.gridSizeRange.value)
+    const sides = side(corner)
+    const to = { x: (sides.left ? start.x : start.x + start.width) + travel.x, y: (sides.top ? start.y : start.y + start.height) + travel.y }
+    const { gridSize, centre } = cornerDragged(start, sides, to, wizard.gridSizeRange.value)
     wizard.setGridSize(gridSize)
     wizard.placeBead(centre)
   } else {

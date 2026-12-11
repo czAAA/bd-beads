@@ -1107,6 +1107,9 @@ describe('ConvertImageWizard Width, size and Colors (tickets 0747, 0896)', () =>
     expect(wrapper.find('[data-testid="convert-grid-grab"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="convert-whole-grid"]').exists()).toBe(false)
     expect(isOff(wrapper, 'convert-turn-grid')).toBe(true)
+    for (const picker of ['convert-technique', 'bead-brand', 'bead-type', 'bead-size']) {
+      expect(wrapper.get(`[data-testid="${picker}"] button[aria-haspopup]`).attributes('aria-disabled'), picker).toBe('true')
+    }
     expect(wrapper.get('[data-testid="convert-grid-locked"]').text()).toBe(en.convertImage.wizard.grid.locked)
     await wrapper.get('[data-testid="convert-turn-grid"]').trigger('click')
     expect(wizard.turned.value).toBe(false)

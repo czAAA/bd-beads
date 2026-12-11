@@ -108,7 +108,16 @@ describe('useConvertImageWizard the grid (tickets 0747, 1354)', () => {
     wizard.setLie({ left: 3.2, top: 2, across: 30 })
     expect([wizard.dimensions.value, wizard.canvasCorner(), wizard.wholeGrid.value]).toEqual([{ columns: 30, rows: 20 }, { row: 2, column: 3 }, true])
     wizard.setWidth(60)
-    expect([wizard.canvasCorner(), wizard.canvasAcross()]).toEqual([{ row: 2, column: 3 }, 60])
+    expect([wizard.canvasCorner(), wizard.canvasScale()]).toEqual([{ row: 2, column: 3 }, 2])
+  })
+
+  it('keeps a reference image’s bead size through a turn, and lays a replaced picture where the first lay (ticket 1354)', async () => {
+    const wizard = await setup(flat(120, 80))
+    wizard.setLie({ left: 3, top: 2, across: 30 })
+    wizard.turn()
+    expect([wizard.gridSize.value, wizard.dimensions.value, wizard.canvasScale()]).toEqual([4, { columns: 20, rows: 30 }, 1])
+    await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
+    expect([wizard.onCanvasGrid.value, wizard.wholeGrid.value, wizard.canvasCorner(), wizard.canvasScale()]).toEqual([true, true, { row: 2, column: 3 }, 1])
   })
 })
 

@@ -261,7 +261,7 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     const { flow, harness, deps } = setup()
     const red = { color: '#ff0000' }
     const none = { color: null }
-    flow.addGrid([[red, none], [red, red]], { corner: { row: 5, column: 7 }, across: 2 }, { picture: new Blob(), name: 'rose.png', lie: { left: 7, top: 5, across: 2 }, source: 'exact', colors: 1 }, {})
+    flow.addGrid([[red, none], [red, red]], { corner: { row: 5, column: 7 }, scale: 1 }, {})
     expect(deps.setPlace).not.toHaveBeenCalled()
     expect(beadsOfLayer(harness.project, 'canvas')).toEqual({ 0: { 0: '#00ff00' }, 5: { 7: '#ff0000' }, 6: { 7: '#ff0000', 8: '#ff0000' } })
     expect(deps.showToast).toHaveBeenCalledWith('convert-to-beads', '3 beads made from the picture, 1 color. The picture is hidden: show it from the Canvas strip.', 'success', expect.anything())
@@ -272,7 +272,7 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
   it('resizes the picture about its top-left corner when Add to Canvas lays it at another Width (ticket 1354)', () => {
     const { flow, deps, harness } = setup()
     const before = harness.project.referenceImage!.place
-    flow.addGrid([[{ color: '#ff0000' }]], { corner: { row: 0, column: 0 }, across: 12 }, { picture: new Blob(), name: 'rose.png', lie: { left: 0, top: 0, across: 6 }, source: 'exact', colors: 1 }, {})
+    flow.addGrid([[{ color: '#ff0000' }]], { corner: { row: 0, column: 0 }, scale: 2 }, {})
     const placed = vi.mocked(deps.setPlace).mock.calls[0]![0]
     expect(placed.width).toBe(before.width * 2)
     expect(placed.x - placed.width / 2).toBeCloseTo(before.x - before.width / 2)

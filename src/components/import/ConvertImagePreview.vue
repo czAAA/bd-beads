@@ -10,6 +10,7 @@ import { useMediaQuery } from '../../composables/ui/useMediaQuery'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { clamp } from '../../domain/clamp'
 import { foundRuns } from '../../domain/convertBackground'
+import { turnedBackPoint } from '../../domain/convertGrid'
 import type { ConvertLayout } from '../../domain/convertLayout'
 import type { PixelData } from '../../domain/imageConversion'
 import { fillBlanks } from '../../domain/fillBlanks'
@@ -529,7 +530,7 @@ function beadIndexAt(clientX: number, clientY: number): number | undefined {
   const at = lattice.value
   if (!box || !view.value || !at) return undefined
   const point = { x: clientX - box.left, y: clientY - box.top }
-  const { row, column } = view.value.pointToCell(turned.value ? { x: point.y, y: displayed.value.width - point.x } : point)
+  const { row, column } = view.value.pointToCell(turned.value ? turnedBackPoint(point, displayed.value.width) : point)
   return row >= 0 && row < at.rows && column >= 0 && column < at.columns ? row * at.columns + column : undefined
 }
 
