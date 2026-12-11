@@ -35,7 +35,7 @@ Signed off on 2026-12-10 in the local design canvas "Convert image, six steps: t
 
 **Not drawn in D1:** Desktop 1710×907, iPad portrait and the light and contrast themes were left out of the session's scope; the layout rules above hold for them. Steps 3 to 6 are placeholder panels until D2 and D3. Strings were drawn in English; every app language is in `copy/convert.md` (Stepped converter, ticket 1350).
 
-## Step 3, Grid (D2, ticket 1351), approved 2026-12-10, not yet in the app
+## Step 3, Grid (D2, ticket 1351), approved 2026-12-10, built by ticket 1354
 
 Signed off on 2026-12-10 in the local design canvas "Convert image, step 3: Grid" (`../bd-beads-ux/converter-grid-step/`, option `final`; the round of nine options is `canvas-options.html`): **1A** (the grid's look, redrawn as the editor's tiles), **2B** (one bead with a loupe, reworked into one bead first, then the whole grid) and **3B** (the panel, bead first) with **Turn the grid 90°** added. Drawn on an iPad in landscape (1366×1024), dark, English. It fills in step 3 of the stepped converter above and wins over the Size sections below (DS-1's Width and Height, the marks, Keep the picture's shape, the Size popover). Build tickets are written after D3 (ticket 1352).
 
@@ -535,3 +535,16 @@ The shell of D1 is in the app: `ConvertImageWizard` is the picture beside `Conve
 - **Keep all** stands over the picture on the Crop step while the handles trim anything: it puts them back round the whole.
 - **A turn or a flip** moves the Background tool's marks with the picture's pixels rather than dropping them.
 - **Conversion** still follows each change as it is made; "Converting the picture" shows over the beads, from step 4, while the colors are being reduced.
+
+## As built (ticket 1354)
+
+Step 3 is in the app as D2 draws it: `convertGrid` (domain) lays the grid, `ConvertGridOverlay` draws it over the picture (`rendering/convertGrid`: the editor's tile color and tile shape, as one repeating pattern), `ConvertGridStep` is the panel. What the build settled:
+
+- **The starting Grid size** is the one that gives about 60 beads across (a whole n × n block for flat art where one is within a fifth of 60), as the converter opened before. A Grid size the person set stays through a new crop, held to its ends; a new picture starts again.
+- **Grid size shows to a tenth.** Set from Width it is the crop's width ÷ Width exactly, so the Width asked for is the Width made.
+- **Blocks of 8 × 8** are drawn while a bead is under 5 screen px on its shorter side, straight whatever the Technique.
+- **The cap is 1280 × 720**, kept: timed in WebKit on an Apple silicon Mac at 2×, converting takes about 0.6 s, a change on steps 5 and 6 about 0.35 s, the grid itself under 0.1 s. So that it holds, the preview draws more than 150 000 beads, or beads under 5 device px, in the draft look (one flat pixel a bead).
+- **Nothing converts before step 4**; coming back to it with nothing changed converts nothing.
+- **Width's reasons** name "beads across" only where 8 or 1280 across is the limit; where the other side sets it they say the Grid size's reason.
+- **Turn the grid 90°** makes a Frame turned a quarter on the Canvas, its own rows down the picture.
+- **From a reference image** the picture's kept part is the crop, and at another Width Add to Canvas resizes the picture on the Canvas about its top-left corner (a view, so Undo of the beads leaves it resized). A picture turned on the Canvas still lays by its box.

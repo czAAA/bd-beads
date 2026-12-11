@@ -45,6 +45,7 @@ function setup(start: Project = bareProject({ technique: 'loom', beads: { 0: { 0
     setShown: vi.fn((shown: boolean) => harness.replaceProject(withReferenceImage(harness.project, { ...harness.project.referenceImage!, shown }))),
     setFrameAround: vi.fn(),
     openAllSettings: vi.fn(),
+    setPlace: vi.fn(),
     showToast: vi.fn(),
     announce: vi.fn(),
     messages: () => en,
@@ -252,7 +253,7 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     flow.open()
     await flushPromises()
     flow.allSettings()
-    expect(deps.openAllSettings).toHaveBeenCalledWith(expect.objectContaining({ box: { row: 0, column: 0, rows: 4, columns: 6 }, source: 'exact', colors: 2 }))
+    expect(deps.openAllSettings).toHaveBeenCalledWith(expect.objectContaining({ lie: { left: 0, top: 0, across: 6 }, source: 'exact', colors: 2 }))
     expect(flow.converting.value).toBe(false)
   })
 
@@ -260,11 +261,21 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     const { flow, harness, deps } = setup()
     const red = { color: '#ff0000' }
     const none = { color: null }
-    flow.addGrid([[red, none], [red, red]], { picture: new Blob(), name: 'rose.png', box: { row: 5, column: 7, rows: 2, columns: 2 }, source: 'exact', colors: 1 }, {})
+    flow.addGrid([[red, none], [red, red]], { corner: { row: 5, column: 7 }, across: 2 }, { picture: new Blob(), name: 'rose.png', lie: { left: 7, top: 5, across: 2 }, source: 'exact', colors: 1 }, {})
+    expect(deps.setPlace).not.toHaveBeenCalled()
     expect(beadsOfLayer(harness.project, 'canvas')).toEqual({ 0: { 0: '#00ff00' }, 5: { 7: '#ff0000' }, 6: { 7: '#ff0000', 8: '#ff0000' } })
     expect(deps.showToast).toHaveBeenCalledWith('convert-to-beads', '3 beads made from the picture, 1 color. The picture is hidden: show it from the Canvas strip.', 'success', expect.anything())
     harness.history.onUndo()
     expect(beadsOfLayer(harness.project, 'canvas')).toEqual({ 0: { 0: '#00ff00' } })
+  })
+
+  it('resizes the picture about its top-left corner when Add to Canvas lays it at another Width (ticket 1354)', () => {
+    const { flow, deps, harness } = setup()
+    const before = harness.project.referenceImage!.place
+    flow.addGrid([[{ color: '#ff0000' }]], { corner: { row: 0, column: 0 }, across: 12 }, { picture: new Blob(), name: 'rose.png', lie: { left: 0, top: 0, across: 6 }, source: 'exact', colors: 1 }, {})
+    const placed = vi.mocked(deps.setPlace).mock.calls[0]![0]
+    expect(placed.width).toBe(before.width * 2)
+    expect(placed.x - placed.width / 2).toBeCloseTo(before.x - before.width / 2)
   })
 
   it('folds away when the picture is hidden', async () => {

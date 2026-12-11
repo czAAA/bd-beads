@@ -189,6 +189,7 @@ export async function convertAt(picture: PixelData, width: number): Promise<Conv
   await wizard.setFile(new File(['x'], 'picture.png', { type: 'image/png' }))
   wizard.setSource('exact')
   wizard.setWidth(width)
+  wizard.goToStep('background')
   await nextTick()
   return wizard
 }

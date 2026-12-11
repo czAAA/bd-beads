@@ -21,5 +21,7 @@ export async function pictureSet(root: HTMLElement): Promise<void> {
 export async function goToStep(root: HTMLElement, step: ConvertStep): Promise<void> {
   await pictureSet(root)
   root.querySelector<HTMLElement>(`[data-testid="convert-step-${step}"]`)!.click()
+  // The beads are made on the way into step 4 (ticket 1354): let the page say so before asking whether they are.
+  await new Promise((done) => setTimeout(done, 20))
   await pictureSet(root)
 }

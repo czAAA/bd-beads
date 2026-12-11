@@ -16,6 +16,8 @@ const props = defineProps<{
   /** The settings' values by id; a setting with none shows its default. */
   settings: TechniqueSettings
   disabled?: boolean
+  /** Why the Technique and its settings are not this form's to change (the converter on the Canvas's own, ticket 1354). */
+  lockedBody?: string
   /** The prefix of the controls' test ids. */
   testid: string
   /** The Techniques offered (a Custom frame's shape's, ADR 0079); every one when none are given. */
@@ -37,7 +39,7 @@ const steppers = computed(() =>
   (props.withoutSettings ? [] : describeWeave({ technique: technique.value }).settings).map((setting) => ({
     setting,
     value: settingValue(setting, props.settings[setting.id]),
-    disabledBody: props.disabled ? weaveSettingWords(t.value, setting).locked : undefined,
+    disabledBody: props.lockedBody ?? (props.disabled ? weaveSettingWords(t.value, setting).locked : undefined),
   })),
 )
 </script>
@@ -49,6 +51,8 @@ const steppers = computed(() =>
       :label="t.form.techniqueLabel"
       :options="options"
       :info="info"
+      :disabled="!!lockedBody"
+      :disabled-body="lockedBody"
       :data-testid="`${testid}-technique`"
     />
     <SettingStepper
@@ -56,7 +60,7 @@ const steppers = computed(() =>
       :key="setting.id"
       :setting="setting"
       :model-value="value"
-      :disabled="disabled"
+      :disabled="disabled || !!lockedBody"
       :disabled-body="disabledBody"
       :testid="settingTestid(testid, setting)"
       @update:model-value="emit('set-setting', setting.id, $event)"

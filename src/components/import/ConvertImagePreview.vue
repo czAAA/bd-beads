@@ -11,13 +11,14 @@ import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { clamp } from '../../domain/clamp'
 import { foundRuns } from '../../domain/convertBackground'
 import type { ConvertLayout } from '../../domain/convertLayout'
+import type { PixelData } from '../../domain/imageConversion'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { beadCell, beadRoundness } from '../../domain/weave'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching, LIGHT_THEME } from '../../rendering/beadLook'
 import { drawCleanedRings } from '../../rendering/cleanedRings'
-import { renderDraft, usesDraftLook } from '../../rendering/draftRenderer'
+import { drawsDraft, renderDraft, usesDraftLook } from '../../rendering/draftRenderer'
 import { renderProject } from '../../rendering/projectRenderer'
 import { spaceOf } from '../../rendering/space'
 import { surfaceView } from '../../rendering/surfaceView'
@@ -28,6 +29,7 @@ import SegmentedControl from '../ui/form/SegmentedControl.vue'
 import ConvertBackgroundChip from './ConvertBackgroundChip.vue'
 import ConvertCropStage from './ConvertCropStage.vue'
 import ConvertDropZone from './ConvertDropZone.vue'
+import ConvertGridOverlay from './ConvertGridOverlay.vue'
 import LoadingState from '../ui/LoadingState.vue'
 
 // Convert image's picture and beads (ConvertImage card D1, DS-3; tickets 0747, 0780, 0787, 0896, 0909, 1353): the drop
@@ -110,16 +112,26 @@ const ROOM = computed(() => {
 const VIEW_ZOOMS = [1, 1.5, 2, 3, 4, 6, 8]
 const viewZoom = ref(1)
 
-const project = computed(() => wizard.drawnProject.value)
-const lattice = computed(() => wizard.lattice.value)
-const grid = computed(() => wizard.previewGrid.value)
+// Before the beads (steps 1 to 3) nothing is converted, so nothing of the beads is read.
+const project = computed(() => (wizard.showsBeads.value ? wizard.drawnProject.value : undefined))
+const lattice = computed(() => (wizard.showsBeads.value ? wizard.lattice.value : undefined))
+const grid = computed(() => (wizard.showsBeads.value ? wizard.previewGrid.value : undefined))
+/** The beads lie in the Frame's own rows; a turned grid's are shown a quarter turn clockwise (ticket 1354). */
+const turned = computed(() => wizard.showsBeads.value && wizard.turned.value)
 const cell = computed(() => beadCell(wizard.bead.value, wizard.technique.value))
 const space = computed(() => project.value && spaceOf(project.value, false, firstFrameId(project.value)))
 
-/** The scale at which the whole lattice fits the pane: only the drawing scales. */
+/** What is shown, as seen: the lattice's beads, or before them the part of the picture to weave. */
+const seen = computed(() => {
+  if (!wizard.showsBeads.value) return wizard.part.value
+  const extent = space.value?.extent ?? { width: 0, height: 0 }
+  return turned.value ? { width: extent.height, height: extent.width } : extent
+})
+
+/** The scale at which the whole of it fits the pane: only the drawing scales. */
 const fitScale = computed(() => {
-  const extent = space.value?.extent
-  if (!extent || extent.width === 0 || extent.height === 0) return 1
+  const extent = seen.value
+  if (extent.width === 0 || extent.height === 0) return 1
   const width = Math.max(1, viewportWidth.value - ROOM.value.side * 2)
   const height = Math.max(1, viewportHeight.value - ROOM.value.top - ROOM.value.bottom)
   return Math.min(width / extent.width, height / extent.height)
@@ -132,11 +144,26 @@ const view = computed(() =>
     : undefined,
 )
 
-const displayed = computed(() => {
-  const extent = space.value?.extent ?? { width: 0, height: 0 }
-  return { width: extent.width * scale.value, height: extent.height * scale.value }
-})
+const displayed = computed(() => ({ width: seen.value.width * scale.value, height: seen.value.height * scale.value }))
 const boxStyle = computed(() => ({ width: `${displayed.value.width}px`, height: `${displayed.value.height}px` }))
+/** The drawing's own size, before it is turned. */
+const drawnSize = computed(() => (turned.value ? { width: displayed.value.height, height: displayed.value.width } : displayed.value))
+const drawnStyle = computed(() => ({ width: `${drawnSize.value.width}px`, height: `${drawnSize.value.height}px` }))
+const turnStyle = computed(() => (turned.value ? { ...drawnStyle.value, transform: `translateX(${displayed.value.width}px) rotate(90deg)` } : drawnStyle.value))
+
+/** Where the beads' half has scrolled to, for what stays in view of the Grid step. */
+const scrolled = ref({ x: 0, y: 0 })
+/** The part of the preview in view, in the picture box's px: the box stands centred in the room round it. */
+const inView = computed(() => {
+  const room = ROOM.value
+  const spare = (viewport: number, size: number, before: number, after: number) => before + Math.max(0, viewport - before - after - size) / 2
+  return {
+    x: scrolled.value.x - spare(viewportWidth.value, displayed.value.width, room.side, room.side),
+    y: scrolled.value.y - spare(viewportHeight.value, displayed.value.height, room.top, room.bottom),
+    width: viewportWidth.value,
+    height: viewportHeight.value,
+  }
+})
 const stageStyle = computed(() => ({
   width: `${Math.max(viewportWidth.value, displayed.value.width + ROOM.value.side * 2)}px`,
   height: `${Math.max(viewportHeight.value, displayed.value.height + ROOM.value.top + ROOM.value.bottom)}px`,
@@ -155,20 +182,24 @@ const colorsText = computed(() => plural(locale.value, wizard.usedColorCount.val
 /** The beads' canvas's name: the beads, the two side by side, or the picture shown in their place (ticket 0909). */
 const previewName = computed(() => {
   const size = grid.value
-  if (!wizard.hasPicture.value || !size) return words.value.previewEmpty
+  if (!wizard.hasPicture.value) return words.value.previewEmpty
   if (!wizard.showsBeads.value || compare.pictureAlone.value) return words.value.comparePictureName
+  if (!size) return words.value.previewEmpty
   if (sideBySide.value) return fillBlanks(words.value.compareSideBySideName, { grid: `${size.columns}×${size.rows}`, colors: colorsText.value })
   return fillBlanks(words.value.previewName, { size: fillBlanks(words.value.resultGrid, { columns: size.columns, rows: size.rows }), colors: colorsText.value })
 })
 
 // --- Drawing ----------------------------------------------------------------------------------------------------------
 
+/** The most beads the preview draws one by one: past it each redraw takes seconds. */
+const MOST_BEADS_DRAWN = 150_000
+
 /** The largest bitmap side the preview draws, so a zoomed view stays within what a canvas holds. */
 const MAX_BITMAP_PX = 8192
 
 /** Sizes a canvas's bitmap to the box at the screen's pixel ratio, kept within what a canvas holds; returns the ratio. */
 function fitBitmap(canvas: HTMLCanvasElement) {
-  const { width, height } = displayed.value
+  const { width, height } = drawnSize.value
   const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_BITMAP_PX / Math.max(1, width, height))
   const bitmapWidth = Math.max(1, Math.round(width * pixelRatio))
   const bitmapHeight = Math.max(1, Math.round(height * pixelRatio))
@@ -184,14 +215,20 @@ watchPostEffect(() => {
   const drawn = project.value
   const at = space.value
   const context = canvas?.getContext('2d')
-  if (!canvas || !drawn || !at || !context || !lattice.value) return
-  const { width, height } = displayed.value
+  if (!canvas || !context || !wizard.hasPicture.value) return
+  if (!wizard.showsBeads.value) {
+    fitBitmap(canvas)
+    return drawPart(context)
+  }
+  if (!drawn || !at || !lattice.value) return
+  const { width, height } = drawnSize.value
   const { pixelRatio, bitmapWidth, bitmapHeight } = fitBitmap(canvas)
-  if (!wizard.showsBeads.value) return drawPicture(context, pixelRatio, { cut: true })
   if (compare.pictureAlone.value) return drawPicture(context, pixelRatio)
-  // While a handle moves the part, a block too big to draw bead by bead is drawn coarsely (draftRenderer).
+  // A block too big to draw bead by bead is drawn coarsely (draftRenderer): while a handle moves the part, where its
+  // beads are too small on screen to show their shape, and always past MOST_BEADS_DRAWN (ticket 1354, up to 1280 × 720).
   const { columns, rows } = lattice.value
-  if (wizard.approximate.value && usesDraftLook(wizard.technique.value, columns * rows)) {
+  const coarse = wizard.approximate.value || drawsDraft(scale.value * pixelRatio) || columns * rows > MOST_BEADS_DRAWN
+  if (coarse && usesDraftLook(wizard.technique.value, columns * rows)) {
     renderDraft(context, {
       technique: wizard.technique.value,
       techniqueSettings: wizard.techniqueSettings.value,
@@ -248,36 +285,42 @@ watchPostEffect(() => {
   drawPicture(context, fitBitmap(canvas).pixelRatio)
 })
 
-/** The picture as the beads are sampled from it, as a canvas, made once per picture (a turn, a flip or a Lighting slider,
- * ticket 0908, is a new one): what Compare shows. */
-const original = computed(() => {
-  const image = wizard.lighting.picture.value
+/** A picture as a canvas. */
+function canvasOfPicture(image: PixelData | undefined) {
   if (!image || typeof document === 'undefined' || typeof ImageData === 'undefined') return undefined
   const canvas = document.createElement('canvas')
   canvas.width = image.width
   canvas.height = image.height
   canvas.getContext('2d')?.putImageData(new ImageData(Uint8ClampedArray.from(image.data), image.width, image.height), 0, 0)
   return canvas
-})
+}
+/** The picture as seen (a turn, a flip or a Lighting slider, ticket 0908, is a new one): Crop's and Grid's. */
+const original = computed(() => canvasOfPicture(wizard.lighting.picture.value))
+/** The picture as the beads are read from it, turned back under a turned grid: what Compare shows. */
+const sampled = computed(() => (wizard.turned.value ? canvasOfPicture(wizard.sampledPicture.value) : original.value))
 
-/** The picture as it becomes beads, smoothed, laid so the part woven covers the Frame's beads. Compare leaves a removed
- * background empty so the `box` ground shows through it; before the beads (`cut`) only the part woven is drawn, whole. */
-function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number, { cut = false } = {}) {
+/** Before the beads (steps 1 to 3) the part to weave, whole, as large as its box. */
+function drawPart(context: CanvasRenderingContext2D) {
   const picture = original.value
-  const frame = frameBox.value
-  const part = wizard.part.value
+  const { x, y, width, height } = wizard.part.value
   context.setTransform(1, 0, 0, 1, 0, 0)
   context.clearRect(0, 0, context.canvas.width, context.canvas.height)
-  if (!picture || !frame) return
+  context.imageSmoothingEnabled = true
+  if (picture) context.drawImage(picture, x, y, width, height, 0, 0, context.canvas.width, context.canvas.height)
+}
+
+/** The picture as it becomes beads, smoothed, laid so the part the beads cover lies on the Frame's. Compare leaves a
+ * removed background empty so the `box` ground shows through it. */
+function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number) {
+  const picture = sampled.value
+  const frame = frameBox.value
+  const part = wizard.sampledArea.value
+  context.setTransform(1, 0, 0, 1, 0, 0)
+  context.clearRect(0, 0, context.canvas.width, context.canvas.height)
+  if (!picture || !frame || !part) return
   const scaleX = frame.width / part.width
   const scaleY = frame.height / part.height
   context.imageSmoothingEnabled = true
-  context.save()
-  if (cut) {
-    context.beginPath()
-    context.rect(frame.x * pixelRatio, frame.y * pixelRatio, frame.width * pixelRatio, frame.height * pixelRatio)
-    context.clip()
-  }
   context.drawImage(
     picture,
     (frame.x - part.x * scaleX) * pixelRatio,
@@ -285,8 +328,7 @@ function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number, { cu
     picture.width * scaleX * pixelRatio,
     picture.height * scaleY * pixelRatio,
   )
-  context.restore()
-  const removed = !cut && wizard.background.value === 'removed' ? foundPath(pixelRatio) : undefined
+  const removed = wizard.background.value === 'removed' ? foundPath(pixelRatio) : undefined
   if (!removed) return
   context.globalCompositeOperation = 'destination-out'
   context.fill(removed)
@@ -372,6 +414,7 @@ function fit() {
 /** Panning either half pans both (ticket 0909): the same part of the picture is in the middle of each. */
 function onScroll(half: Half) {
   const from = elements[half].viewport.value
+  if (half === 'beads' && from) scrolled.value = { x: from.scrollLeft, y: from.scrollTop }
   const to = elements[half === 'beads' ? 'picture' : 'beads'].viewport.value
   if (!from || !to || (to.scrollLeft === from.scrollLeft && to.scrollTop === from.scrollTop)) return
   to.scrollLeft = from.scrollLeft
@@ -485,7 +528,8 @@ function beadIndexAt(clientX: number, clientY: number): number | undefined {
   const box = boxEl.value?.getBoundingClientRect()
   const at = lattice.value
   if (!box || !view.value || !at) return undefined
-  const { row, column } = view.value.pointToCell({ x: clientX - box.left, y: clientY - box.top })
+  const point = { x: clientX - box.left, y: clientY - box.top }
+  const { row, column } = view.value.pointToCell(turned.value ? { x: point.y, y: displayed.value.width - point.x } : point)
   return row >= 0 && row < at.rows && column >= 0 && column < at.columns ? row * at.columns + column : undefined
 }
 
@@ -585,24 +629,33 @@ onBeforeUnmount(() => {
                 @pointermove="half === 'beads' && onBoxHover($event)"
                 @pointerleave="hovered = undefined"
               >
-                <!-- The beads are clipped to the box; the ring may stand past it. -->
-                <div class="convert-preview__clip">
-                  <canvas
-                    v-if="half === 'beads'"
-                    :ref="(element) => place(half, 'canvas', element)"
-                    class="convert-preview__canvas"
-                    role="img"
-                    :aria-label="previewName"
-                    :style="boxStyle"
-                    :data-columns="lattice?.columns"
-                    :data-rows="lattice?.rows"
-                    :data-comparing="compare.pictureAlone.value || undefined"
-                    data-testid="convert-image-canvas"
-                  />
-                  <!-- The picture's half is named with the beads' canvas ("side by side"), so a reader hears it once. -->
-                  <canvas v-else :ref="(element) => place(half, 'canvas', element)" class="convert-preview__canvas" aria-hidden="true" :style="boxStyle" data-testid="convert-picture-canvas" />
+                <div class="convert-preview__turn" :style="turnStyle">
+                  <!-- The beads are clipped to the box; the ring may stand past it. -->
+                  <div class="convert-preview__clip">
+                    <canvas
+                      v-if="half === 'beads'"
+                      :ref="(element) => place(half, 'canvas', element)"
+                      class="convert-preview__canvas"
+                      role="img"
+                      :aria-label="previewName"
+                      :style="drawnStyle"
+                      :data-columns="lattice?.columns"
+                      :data-rows="lattice?.rows"
+                      :data-comparing="compare.pictureAlone.value || undefined"
+                      data-testid="convert-image-canvas"
+                    />
+                    <!-- The picture's half is named with the beads' canvas ("side by side"), so a reader hears it once. -->
+                    <canvas v-else :ref="(element) => place(half, 'canvas', element)" class="convert-preview__canvas" aria-hidden="true" :style="drawnStyle" data-testid="convert-picture-canvas" />
+                  </div>
+                  <span v-if="half === 'beads' && ringStyle" class="convert-preview__ring" :style="ringStyle" aria-hidden="true" />
                 </div>
-                <span v-if="half === 'beads' && ringStyle" class="convert-preview__ring" :style="ringStyle" aria-hidden="true" />
+                <ConvertGridOverlay
+                  v-if="half === 'beads' && wizard.step.value === 'grid'"
+                  :picture="original"
+                  :scale="scale"
+                  :view="inView"
+                  :pinching="!!pinch"
+                />
               </div>
             </div>
           </div>
@@ -773,6 +826,13 @@ onBeforeUnmount(() => {
 
 .convert-preview__box {
   position: relative;
+}
+
+.convert-preview__turn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
 }
 
 .convert-preview__clip {

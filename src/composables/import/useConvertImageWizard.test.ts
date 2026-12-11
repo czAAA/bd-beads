@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { effectScope, nextTick } from 'vue'
 import type { ColorCatalog, Finish } from '../../domain/colorCatalog'
 import { BACKGROUND_TOLERANCE } from '../../domain/convertBackground'
+import { frameOf } from '../../domain/layerRecord'
 import type { PixelData } from '../../domain/imageConversion'
 import { photoPictureSized, pixelArtPicture } from '../../testUtils/samplerPictures'
 import { useConvertImageWizard } from './useConvertImageWizard'
@@ -33,54 +34,81 @@ async function setup(picture: PixelData, beadId = 'toho/cube/1.5mm') {
     }),
   )!
   await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
+  wizard.goToStep('background')
   await nextTick()
   return wizard
 }
 
-describe('useConvertImageWizard sizing (ticket 0747)', () => {
-  it('starts on the whole picture at a small piece, the mark nearest 60 beads wide, linked (ticket 0863)', async () => {
+describe('useConvertImageWizard the grid (tickets 0747, 1354)', () => {
+  it('starts on the whole picture at a small piece, the whole-block Width nearest 60 (ticket 0863)', async () => {
     const wizard = await setup(flat(240, 160))
-    expect(wizard.linked.value).toBe(true)
-    expect(wizard.sizing.value.width).toBe(60)
-    expect(wizard.sizing.value.mark).toEqual({ width: 60, pixelsPerBead: 4 })
+    expect(wizard.gridSize.value).toBe(4)
     expect(wizard.dimensions.value).toEqual({ columns: 60, rows: 40 })
   })
 
-  it('follows the picture’s physical shape through the Bead between marks', async () => {
-    const cube = await setup(flat(200, 100))
-    cube.setWidth(40)
-    expect(cube.dimensions.value).toEqual({ columns: 40, rows: 20 })
-
+  it('links Width and Grid size, the rows following the Bead’s shape', async () => {
     const delica = await setup(flat(200, 100), 'miyuki/delica/11-0')
     delica.setWidth(40)
-    expect(delica.dimensions.value).toEqual({ columns: 40, rows: 16 })
+    expect([delica.gridSize.value, delica.dimensions.value]).toEqual([5, { columns: 40, rows: 16 }])
+    delica.setGridSize(4)
+    expect(delica.dimensions.value).toEqual({ columns: 50, rows: 20 })
   })
 
-  it('reads the Width in mm through the Bead', async () => {
-    const wizard = await setup(flat(200, 100))
-    wizard.setWidth(40)
-    expect(wizard.widthMmOf(40)).toBe(60)
+  it('turns the grid: the bead’s sides swap, the Grid size stays its width, and the Project’s Frame lies a quarter turned', async () => {
+    const wizard = await setup(bands(160, 130), 'miyuki/delica/11-0')
+    wizard.turnGrid()
+    wizard.setGridSize(16)
+    expect(wizard.grid.value.cell).toEqual({ width: 16, height: 13 })
+    expect(wizard.dimensions.value).toEqual({ columns: 10, rows: 10 })
+    wizard.goToStep('colorByColor')
+    expect(frameOf(wizard.createProject()!)).toMatchObject({ columns: 10, rows: 10, quarterTurns: 1 })
   })
 
-  it('lets either slider lead while linked, and the other follow the picture', async () => {
-    const wizard = await setup(flat(200, 100))
-    wizard.setWidth(40)
-    expect(wizard.dimensions.value).toEqual({ columns: 40, rows: 20 })
-    wizard.setHeight(30)
-    expect(wizard.dimensions.value).toEqual({ columns: 60, rows: 30 })
+  it('reads a turned grid’s beads where they lie on the picture', async () => {
+    // Red on the left, blue in the middle, yellow on the right: turned a quarter, a Frame row runs down the picture.
+    const wizard = await setup(bands(90, 60))
+    wizard.setSource('exact')
+    wizard.setWidth(9)
+    wizard.turnGrid()
+    wizard.goToStep('colorByColor')
+    const rows = wizard.canvasGrid().map((row) => [...new Set(row.map((cell) => cell.color))])
+    expect(rows[0]).toEqual(['#fadc3c'])
+    expect(rows.at(-1)).toEqual(['#e63746'])
   })
 
-  it('keeps the sizes on show when unlinked, sets them apart, and takes the shape back when linked again', async () => {
-    const wizard = await setup(flat(200, 100))
-    wizard.setWidth(40)
-    wizard.setLinked(false)
-    expect(wizard.dimensions.value).toEqual({ columns: 40, rows: 20 })
-    wizard.setHeight(50)
-    expect(wizard.dimensions.value).toEqual({ columns: 40, rows: 50 })
-    wizard.setWidth(80)
-    expect(wizard.dimensions.value).toEqual({ columns: 80, rows: 50 })
-    wizard.setLinked(true)
-    expect(wizard.dimensions.value).toEqual({ columns: 80, rows: 40 })
+  it('converts nothing before step 4, and nothing again where only a step changed (ticket 1354)', async () => {
+    const wizard = await setup(flat(240, 160))
+    wizard.goToStep('grid')
+    const before = wizard.lattice.value
+    wizard.setWidth(30)
+    expect(wizard.lattice.value).toBe(before)
+    wizard.goToStep('background')
+    const beads = wizard.lattice.value
+    expect(wizard.previewGrid.value).toEqual({ columns: 30, rows: 20 })
+    wizard.goToStep('grid')
+    wizard.goToStep('colors')
+    expect(wizard.lattice.value).toBe(beads)
+  })
+
+  it('keeps a chosen Grid size through a new crop, and starts a new picture afresh (ticket 1354)', async () => {
+    const wizard = await setup(flat(240, 160))
+    wizard.setGridSize(6)
+    wizard.goToStep('crop')
+    wizard.beginCrop()
+    wizard.pullCrop('right', -120, 0)
+    wizard.endCrop()
+    wizard.goToStep('grid')
+    expect([wizard.gridSize.value, wizard.dimensions.value.columns]).toEqual([6, 20])
+    await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
+    expect(wizard.gridSize.value).toBe(4)
+  })
+
+  it('follows the Canvas grid from a reference image, the picture resized about its top-left corner (ticket 1354)', async () => {
+    const wizard = await setup(flat(120, 80))
+    wizard.setLie({ left: 3.2, top: 2, across: 30 })
+    expect([wizard.dimensions.value, wizard.canvasCorner(), wizard.wholeGrid.value]).toEqual([{ columns: 30, rows: 20 }, { row: 2, column: 3 }, true])
+    wizard.setWidth(60)
+    expect([wizard.canvasCorner(), wizard.canvasAcross()]).toEqual([{ row: 2, column: 3 }, 60])
   })
 })
 
@@ -129,7 +157,7 @@ describe('useConvertImageWizard colors (ticket 0747)', () => {
 describe('useConvertImageWizard the steps (ticket 1353)', () => {
   it('moves on to Crop when a picture lands, and a tool goes off with its step, keeping what was decided', async () => {
     const wizard = await setup(flat(16, 16))
-    expect(wizard.step.value).toBe('crop')
+    wizard.goToStep('crop')
     wizard.goToStep('background')
     wizard.setTool('background')
     wizard.setTolerance(30)
@@ -326,22 +354,22 @@ describe('useConvertImageWizard photo or flat art (ticket 0889)', () => {
     for (const width of [800, 1000]) {
       const { wizard } = await opening(photoPictureSized(width, 600))
       expect(wizard.pictureKind.value).toBe('photo')
-      expect(wizard.sizing.value.width).toBe(60)
+      expect(wizard.dimensions.value.columns).toBe(60)
     }
   })
 
-  it('opens flat art on a mark, as before', async () => {
+  it('opens flat art on a whole block, as before', async () => {
     const { wizard } = await opening(pixelArtPicture(200))
     expect(wizard.pictureKind.value).toBe('flat')
-    expect(wizard.sizing.value.mark).toEqual({ width: 50, pixelsPerBead: 4 })
+    expect([wizard.dimensions.value.columns, wizard.gridSize.value]).toEqual([50, 4])
   })
 
-  it('tells a replaced picture again, and never changes the Width the person set', async () => {
+  it('tells a replaced picture again, and opens it at its own Width: a Grid size is the picture’s (ticket 1354)', async () => {
     const { wizard, setNext } = await opening(pixelArtPicture(200), photoPictureSized(800, 600))
     wizard.setWidth(42)
     await setNext()
     expect(wizard.pictureKind.value).toBe('photo')
-    expect(wizard.sizing.value.width).toBe(42)
+    expect(wizard.dimensions.value.columns).toBe(60)
   })
 })
 
@@ -368,6 +396,7 @@ describe('useConvertImageWizard the match kept to chosen Finishes (ticket 0901)'
       }),
     )!
     await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
+    wizard.goToStep('background')
     await nextTick()
     return wizard
   }

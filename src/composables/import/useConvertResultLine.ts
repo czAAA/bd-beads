@@ -1,6 +1,8 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useConvertImageWizardState } from './useConvertImageWizard'
 import { estimatedGrams, formatGrams } from '../../domain/beadQuantities'
+import { seenBeadMm } from '../../domain/convertGrid'
+import { formatMm } from '../../domain/projectSize'
 import { blankParts, fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import { plural } from '../../i18n/plural'
@@ -10,7 +12,7 @@ import { useI18n } from '../../i18n/useI18n'
 const ANNOUNCE_AFTER_MS = 600
 
 /** The panel's pinned result line (ConvertImage card D1, ticket 1353): the picture's file and size before the beads, the
- * grid and its colors from step 4, with the beads needed on the last step, and what a screen reader hears of it. */
+ * grid and its size on step 3, the grid and its colors from step 4, with the beads needed on the last step, and what a screen reader hears of it. */
 export function useConvertResultLine() {
   const { t, locale } = useI18n()
   const wizard = useConvertImageWizardState()
@@ -20,6 +22,12 @@ export function useConvertResultLine() {
 
   const parts = computed(() => {
     if (!ready.value) return undefined
+    // Step 3 says the grid and its size: beads × the Bead as laid, a stagger's half bead not added (ticket 1354).
+    if (wizard.step.value === 'grid') {
+      const { columns: w, rows: h } = wizard.dimensions.value
+      const mm = seenBeadMm({ bead: wizard.bead.value, technique: wizard.technique.value, techniqueSettings: wizard.techniqueSettings.value, turned: wizard.turned.value })
+      return blankParts(words.value.grid.result, { w, h, a: formatMm((w * mm.width) / 10, locale.value), b: formatMm((h * mm.height) / 10, locale.value) })
+    }
     if (!wizard.showsBeads.value) {
       const size = wizard.pictureSize.value!
       return blankParts(words.value.steps.fileLine, { file: wizard.fileName.value, width: size.width, height: size.height })

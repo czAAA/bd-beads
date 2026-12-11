@@ -13,6 +13,8 @@ const props = withDefaults(
     max?: number
     /** How far a press moves the number (a setting's step, ticket 0624). */
     stepBy?: number
+    /** How many decimals a typed number keeps (the converter's Grid size, ticket 1354); a whole number without. */
+    decimals?: number
     /** How far a press with Shift moves it; with it the arrow keys on the stepper step too, Shift by this (ticket 0906). */
     shiftStepBy?: number
     decreaseLabel: string
@@ -31,7 +33,7 @@ const props = withDefaults(
      * 342). */
     display?: string
   }>(),
-  { min: -Infinity, max: Infinity, stepBy: 1, shiftStepBy: undefined, tooltip: false, disabledBody: undefined, decreaseTestid: undefined, increaseTestid: undefined, valueTestid: undefined, display: undefined },
+  { min: -Infinity, max: Infinity, stepBy: 1, decimals: 0, shiftStepBy: undefined, tooltip: false, disabledBody: undefined, decreaseTestid: undefined, increaseTestid: undefined, valueTestid: undefined, display: undefined },
 )
 const value = defineModel<number>({ required: true })
 /** The number's button is named by what it counts and then what it shows, so its name holds its visible text (ticket
@@ -91,15 +93,15 @@ async function startEditing(event: Event) {
   event.preventDefault()
   if (props.disabled || editing.value) return
   hold.stop()
-  draft.value = String(value.value)
+  draft.value = String(Number(value.value.toFixed(props.decimals)))
   editing.value = true
   await nextTick()
   // The person tapped the number to type, so the keyboard rises on a touch device too (ticket 518).
   input.value?.focus({ select: true, asked: true })
 }
 
-/** A plain number, whole or decimal; hex, exponents and the like are not a value (a decimal is rounded to a whole
- * one). */
+/** A plain number, whole or decimal; hex, exponents and the like are not a value (a decimal is rounded to
+ * `decimals` places). */
 function typedNumber(text: string): number {
   const typed = text.trim().replace(',', '.')
   return /^[+-]?\d+(\.\d+)?$/.test(typed) ? Number(typed) : NaN
@@ -111,7 +113,7 @@ function closeEditor(commit: boolean, refocus: boolean): number | undefined {
   if (!editing.value) return undefined
   editing.value = false
   const number = typedNumber(draft.value)
-  const committed = commit && Number.isFinite(number) ? clamp(Math.round(number), props.min, props.max) : undefined
+  const committed = commit && Number.isFinite(number) ? clamp(Number(number.toFixed(props.decimals)), props.min, props.max) : undefined
   if (committed !== undefined) value.value = committed
   if (refocus) void nextTick(() => valueButton.value?.focus())
   return committed
@@ -164,7 +166,7 @@ watch(
         v-model="draft"
         bare
         type="text"
-        inputmode="numeric"
+        :inputmode="decimals ? 'decimal' : 'numeric'"
         autocomplete="off"
         :aria-label="valueLabel"
         @keydown.enter.prevent="commitEdit"

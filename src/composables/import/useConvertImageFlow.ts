@@ -6,6 +6,7 @@ import type { CreateProjectInput } from '../../domain/createProject'
 import { fillBlanks } from '../../domain/fillBlanks'
 import type { DecodeImage } from '../../domain/imageConversion'
 import type { PaletteCodes } from '../../domain/palette'
+import type { GridPosition } from '../../domain/grid'
 import type { Grid, Project } from '../../domain/project'
 import type { AllSettingsRequest } from '../project/usePictureBarFlow'
 import { DEFAULT_TECHNIQUE } from '../../domain/weave'
@@ -27,7 +28,7 @@ export interface ConvertImageFlowDeps {
   /** What Close goes on to once the page has gone: the New Project form while no Project is open (ticket 0861). */
   onClosed?: () => void
   /** Add to Canvas (ticket 0883): the converted beads put on the open Project where the reference image lies. */
-  addToCanvas?: (grid: Grid, request: AllSettingsRequest, codes: PaletteCodes) => void
+  addToCanvas?: (grid: Grid, laid: { corner: GridPosition; across: number }, request: AllSettingsRequest, codes: PaletteCodes) => void
   /** The last conversion's choices, kept on the device (ticket 0893): the converter opens on them, Create Project sets them. */
   convertChoices: Ref<ConvertChoices>
   /** Create Project says what it made and where it is kept, in a toast (ticket 0968). */
@@ -69,15 +70,13 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
   }
 
   /** All settings in the reference image's Convert to beads (ticket 0883, ConvertImage card): the page opens with the
-   * picture, the size it covers, the open Project's Bead and Weave, the match and the color count set, and ends in Add to
-   * Canvas. */
+   * picture, the Canvas's grid where it lies, the open Project's Bead and Weave, the match and the color count set, and
+   * ends in Add to Canvas. */
   async function openFromReference(request: AllSettingsRequest, draft: CreateProjectInput): Promise<void> {
     const wizard = open(draft, undefined, request)
     await wizard.setFile(new File([request.picture], request.name, { type: request.picture.type }))
     if (session.value !== wizard || !wizard.hasPicture.value) return
-    wizard.setLinked(false)
-    wizard.setWidth(request.box.columns)
-    wizard.setHeight(request.box.rows)
+    wizard.setLie(request.lie, request.crop)
     wizard.setSource(request.source)
     wizard.setMaxColors(request.colors)
   }
@@ -149,8 +148,9 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
     if (request && session.value) {
       const grid = session.value.canvasGrid()
       const { codes } = session.value.palette.value
+      const laid = { corner: session.value.canvasCorner()!, across: session.value.canvasAcross()! }
       appPage.open('editor')
-      deps.addToCanvas?.(grid, request, codes)
+      deps.addToCanvas?.(grid, laid, request, codes)
       return
     }
     const wizard = session.value

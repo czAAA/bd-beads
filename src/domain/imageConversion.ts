@@ -78,7 +78,7 @@ export const IMAGE_MAX_MEGABYTES = 50
 /** @internal Tests try a file just over the cap. */
 export const IMAGE_MAX_BYTES = IMAGE_MAX_MEGABYTES * 1024 * 1024
 /** The most pixels a picture is read at (readSize): a canvas any browser draws, an iPad's included, and far more than
- * the 300 beads a side the converter uses. */
+ * the 1280 beads the converter's long side takes. */
 const IMAGE_MAX_MEGAPIXELS = 16
 /** @internal Tests read a picture just over the cap. */
 export const IMAGE_MAX_PIXELS = IMAGE_MAX_MEGAPIXELS * 1_000_000

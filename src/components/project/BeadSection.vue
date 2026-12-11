@@ -16,6 +16,8 @@ const props = defineProps<{
   outdated?: boolean
   /** Each picker under its name, as the Frame popover draws them (ticket 1257). */
   labelled?: boolean
+  /** Why the Bead is not this form's to change (the converter on the Canvas's own, ticket 1354). */
+  lockedBody?: string
 }>()
 const emit = defineEmits<{ pick: [beadId: string] }>()
 
@@ -74,15 +76,15 @@ function pickSize(beadId: string) {
     <div v-if="own" class="bead-section__pickers" role="group" :aria-label="t.panels.project.bead">
       <div class="bead-section__field">
         <span v-if="labelled" class="bead-section__label" aria-hidden="true">{{ t.panels.project.beadBrand }}</span>
-        <PanelPicker bare :label="t.panels.project.beadBrand" :model-value="own.brand.id" :options="brands" data-testid="bead-brand" @update:model-value="pickBrand" />
+        <PanelPicker bare :disabled="!!lockedBody" :disabled-body="lockedBody" :label="t.panels.project.beadBrand" :model-value="own.brand.id" :options="brands" data-testid="bead-brand" @update:model-value="pickBrand" />
       </div>
       <div class="bead-section__field">
         <span v-if="labelled" class="bead-section__label" aria-hidden="true">{{ t.panels.project.beadType }}</span>
-        <PanelPicker bare :label="t.panels.project.beadType" :model-value="own.formFactor.id" :options="types" data-testid="bead-type" @update:model-value="pickType" />
+        <PanelPicker bare :disabled="!!lockedBody" :disabled-body="lockedBody" :label="t.panels.project.beadType" :model-value="own.formFactor.id" :options="types" data-testid="bead-type" @update:model-value="pickType" />
       </div>
       <div class="bead-section__field">
         <span v-if="labelled" class="bead-section__label" aria-hidden="true">{{ t.panels.project.beadSize }}</span>
-        <PanelPicker bare :label="t.panels.project.beadSize" :model-value="sizeShown" :options="sizes" data-testid="bead-size" @update:model-value="pickSize" />
+        <PanelPicker bare :disabled="!!lockedBody" :disabled-body="lockedBody" :label="t.panels.project.beadSize" :model-value="sizeShown" :options="sizes" data-testid="bead-size" @update:model-value="pickSize" />
       </div>
     </div>
   </div>

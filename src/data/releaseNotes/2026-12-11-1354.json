@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-11",
+  "kind": "new",
+  "line": {
+    "en": "Convert image's Grid step: size the grid from one bead on the picture, turn it 90°, and make up to 1280 × 720 beads",
+    "ru": "Шаг «Сетка» в преобразовании изображения: подгоните сетку по одной бисеринке на картинке, поверните на 90° и сделайте до 1280 × 720 бисеринок",
+    "uk": "Крок «Сітка» в перетворенні зображення: підженіть сітку за однією бісериною на картинці, поверніть на 90° і зробіть до 1280 × 720 бісерин",
+    "be": "Крок «Сетка» ў пераўтварэнні выявы: падганіце сетку па адной бісерыне на малюнку, павярніце на 90° і зрабіце да 1280 × 720 бісерын",
+    "zh": "图片转换的“网格”步骤：用图片上的一颗珠子确定网格大小，可旋转 90°，最多 1280 × 720 颗珠子",
+    "es": "El paso Cuadrícula al convertir una imagen: ajusta la cuadrícula a una cuenta de la imagen, gírala 90° y llega hasta 1280 × 720 cuentas",
+    "pl": "Krok Siatka w konwertowaniu obrazu: dopasuj siatkę do jednego koralika na obrazie, obróć ją o 90° i zrób nawet 1280 × 720 koralików"
+  }
+}

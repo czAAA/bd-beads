@@ -38,6 +38,7 @@ async function openWithPicture() {
 describe('useConvertImageFlow', () => {
   it('says the Project Create Project made, by its name, and where it is kept, in one success toast (ticket 0968)', async () => {
     const { showToast, flow } = await openWithPicture()
+    flow.session.value!.goToStep('colorByColor')
     flow.onCreate()
     expect(showToast).toHaveBeenCalledOnce()
     expect(showToast).toHaveBeenCalledWith('project-created', 'Project “Fox” made from your picture. It is kept in this browser.', 'success')
@@ -45,8 +46,9 @@ describe('useConvertImageFlow', () => {
 
   it('says nothing of a new Project when Add to Canvas puts the beads on the open one (ticket 0968)', async () => {
     const { showToast, flow } = setup(pixels(120, 80))
-    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', box: { row: 2, column: 3, rows: 20, columns: 30 }, source: 'exact' as const, colors: 1 }
+    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', lie: { left: 3, top: 2, across: 30 }, source: 'exact' as const, colors: 1 }
     await flow.openFromReference(request, formValues)
+    flow.session.value!.goToStep('colorByColor')
     flow.onCreate()
     expect(showToast).not.toHaveBeenCalled()
   })
@@ -54,17 +56,18 @@ describe('useConvertImageFlow', () => {
   it('opens from the reference image\'s All settings with its size, match and colors set, and adds the beads to the Canvas (ticket 0883)', async () => {
     const remembered: ConvertChoices = { beadId: 'toho/round/11-0', technique: 'loom', techniqueSettings: {} }
     const { appPage, addProject, addToCanvas, convertChoices, flow } = setup(pixels(120, 80), remembered)
-    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', box: { row: 2, column: 3, rows: 20, columns: 30 }, source: 'exact' as const, colors: 1 }
+    const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', lie: { left: 3, top: 2, across: 30 }, source: 'exact' as const, colors: 1 }
     await flow.openFromReference(request, formValues)
     const wizard = flow.session.value!
     expect(appPage.page.value).toBe('convert-image')
     expect(wizard.addsToCanvas).toBe(true)
-    expect(wizard.dimensions.value).toEqual({ columns: 30, rows: 20 })
+    expect(wizard.dimensions.value).toEqual({ columns: 30, rows: 16 })
     expect(wizard.source.value).toBe('exact')
     expect(wizard.technique.value).toBe('peyote')
+    wizard.goToStep('colorByColor')
     flow.onCreate()
     expect(addProject).not.toHaveBeenCalled()
-    expect(addToCanvas).toHaveBeenCalledWith(expect.objectContaining({ length: 20 }), request, expect.any(Object))
+    expect(addToCanvas).toHaveBeenCalledWith(expect.objectContaining({ length: 16 }), { corner: { row: 2, column: 3 }, across: 30 }, request, expect.any(Object))
     expect(appPage.page.value).toBe('editor')
     expect(convertChoices.value).toEqual(remembered)
   })
@@ -90,18 +93,21 @@ describe('useConvertImageFlow', () => {
     const { addProject, flow } = setup()
     flow.open({ ...formValues, makerName: 'Olga' })
     await flow.session.value!.setFile(picture)
+    flow.session.value!.goToStep('colorByColor')
     flow.onCreate()
     expect(layersView(addProject.mock.lastCall![0])).toMatchObject({ name: 'Fox', makerName: 'Olga' })
 
     flow.onNewProjectDraft({ ...formValues, makerName: 'Olga' })
     flow.open()
     await flow.session.value!.setFile(new File(['x'], 'tabby.jpeg', { type: 'image/jpeg' }))
+    flow.session.value!.goToStep('colorByColor')
     flow.onCreate()
     expect(layersView(addProject.mock.lastCall![0])).toMatchObject({ name: 'tabby' })
     expect(addProject.mock.lastCall![0].makerName ?? '').toBe('')
 
     expect(flow.onPicture(new File(['x'], 'spring.png', { type: 'image/png' }))).toBe(true)
     await vi.waitFor(() => expect(flow.session.value?.hasPicture.value).toBe(true))
+    flow.session.value!.goToStep('colorByColor')
     flow.onCreate()
     expect(layersView(addProject.mock.lastCall![0])).toMatchObject({ name: 'spring' })
     expect(addProject.mock.lastCall![0].makerName ?? '').toBe('')
@@ -121,6 +127,7 @@ describe('useConvertImageFlow', () => {
     first.setSetting('brickDrop', 2)
     first.setSource('exact')
     await first.setFile(picture)
+    flow.session.value!.goToStep('colorByColor')
     flow.onCreate()
     expect(convertChoices.value).toEqual({ beadId: 'toho/round/11-0', technique: 'brick', techniqueSettings: { brickDrop: 2 }, source: 'exact' })
 
@@ -140,6 +147,7 @@ describe('useConvertImageFlow', () => {
     first.toggleFinish('matte')
     first.toggleFinish('opaque')
     await first.setFile(picture)
+    flow.session.value!.goToStep('colorByColor')
     flow.onCreate()
     expect(convertChoices.value.finishes).toEqual(['opaque', 'matte'])
 
@@ -162,6 +170,7 @@ describe('useConvertImageFlow', () => {
 
   it('adds the Project the wizard made and goes back to the editor', async () => {
     const { appPage, addProject, flow } = await openWithPicture()
+    flow.session.value!.goToStep('colorByColor')
     flow.onCreate()
     expect(addProject).toHaveBeenCalledOnce()
     expect(appPage.page.value).toBe('editor')

@@ -74,13 +74,17 @@ describe('the preview’s overlays on the canvas', () => {
     }
     return { width: 40, height: 40, data }
   }
-  /** Every pixel 4 × 4 beads in its own color: the widest Width and Exact, where the converter opens smaller and on the
+  /** Every pixel 4 × 4 beads in its own color: a wide Width and Exact, where the converter opens smaller and on the
    * Bead's palette (ticket 0863). */
   const atEveryPixel = async (root: HTMLElement) => {
     await goToStep(root, 'grid')
-    const slider = root.querySelector<HTMLInputElement>('[data-testid="convert-width-range"]')!
-    slider.value = slider.max
-    slider.dispatchEvent(new Event('input', { bubbles: true }))
+    root.querySelector<HTMLElement>('[data-testid="convert-width-value"] button')!.click()
+    await settleForMeasuring()
+    const field = root.querySelector<HTMLInputElement>('[data-testid="convert-width-value"] input')!
+    // Four beads a pixel of the 40 px picture.
+    field.value = '160'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await goToStep(root, 'colors')
     root.querySelector<HTMLElement>('[data-testid="convert-color-source"]')!.click()
     await settleForMeasuring()

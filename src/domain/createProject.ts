@@ -86,6 +86,8 @@ export interface CreateProjectFromImageInput extends CreateProjectInput {
   /** The Palette the conversion made (spec 0645, convertColors.ts): the built-in colors and every color the beads use,
    * with the Bead colors' codes. Left out, the built-in colors. */
   palette?: { ids: PaletteIds; codes: PaletteCodes }
+  /** Turn the grid 90° (ticket 1354): `size` and `grid` are the Frame's own rows, and the Frame lies a quarter turned. */
+  turned?: boolean
 }
 
 /** The rows and columns of the Frame a Project holds. */
@@ -102,8 +104,10 @@ export function createProjectFromImage(input: CreateProjectFromImageInput): Proj
   const upright = withCanvas(createProject(input), { orientation: 0 })
   // A new Project's one Frame.
   const ref = firstFrameId(upright)
-  const centre = canvasRectCentre(upright, { row: 0, column: 0, ...dimensionsOf(upright, ref) })
-  const project = withFrameFields(upright, { angle: 0, centre, rowProgress: 0 }, ref)
+  // A turned grid (ticket 1354) is a Frame turned a quarter clockwise: its own rows lie down the Canvas's columns.
+  const { rows, columns } = dimensionsOf(upright, ref)
+  const centre = canvasRectCentre(upright, { row: 0, column: 0, rows: input.turned ? columns : rows, columns: input.turned ? rows : columns })
+  const project = withFrameFields(upright, { angle: input.turned ? 90 : 0, centre, rowProgress: 0 }, ref)
   const frame = frameById(project, ref)!
   const palette = input.palette
   const cells = Array.from({ length: frame.rows }, (_row, rowIndex) =>

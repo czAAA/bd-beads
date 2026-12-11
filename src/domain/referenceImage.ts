@@ -81,6 +81,14 @@ export function referenceHeight({ picture, place }: Pick<ReferenceImage, 'pictur
   return (place.width * picture.height) / picture.width
 }
 
+/** The place with the picture's kept part `factor` times its size, its top-left corner staying put (ticket 1354). */
+export function placeResized({ picture, place, crop }: Pick<ReferenceImage, 'picture' | 'place' | 'crop'>, factor: number): ReferencePlace {
+  const shown = visibleOf(place, referenceHeight({ picture, place }), crop)
+  const grown = turned({ x: (shown.place.width * (factor - 1)) / 2, y: (shown.height * (factor - 1)) / 2 }, shown.place.angle)
+  const visible = { ...shown.place, x: shown.place.x + grown.x, y: shown.place.y + grown.y, width: shown.place.width * factor }
+  return placeOfVisible(visible, picture.height / picture.width, crop)
+}
+
 /** The place that fits a picture inside a box, centred and upright: a new picture's. */
 function fittedPlace(picture: ReferencePicture, box: ReferenceBox): ReferencePlace {
   const scale = Math.min(box.width / picture.width, box.height / picture.height)
