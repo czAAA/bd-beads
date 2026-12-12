@@ -71,6 +71,11 @@ function nextNotes(text: string): string {
   return JSON.stringify({ ...file, version, notes: [{ name: '2099-01-01-9999', version, date: '2099-01-01', kind: 'new', line: NEXT_LINE }, ...file.notes] })
 }
 
+/** How long the first sight of a waiting version may take. Its worker fetches the whole app again before it waits, and
+ * after a page load Chromium holds the look for it back a second or two: past the usual 5 s when the machine is busy,
+ * as in a full local run (ticket 1366). */
+const NEW_WORKER = { timeout: 20_000 }
+
 /** A Build with the page's own Version: only its worker differs, with another cache name, and its pages carry a mark. */
 function sameVersion(path: string, text: string): string {
   if (path.endsWith('/sw.js')) return text.replace('"bd-beads-', '"bd-beads-next-')
@@ -258,7 +263,7 @@ test.describe('once the Access sign-in has run out', () => {
     await expect(page.getByTestId('update-ready')).toHaveCount(0)
 
     await signIn(page)
-    await expect(page.getByTestId('update-ready')).toBeVisible()
+    await expect(page.getByTestId('update-ready')).toBeVisible(NEW_WORKER)
     // Signing in went through the host, and still opened the version the device holds.
     await expect(page.locator('meta[name="next-version"]')).toHaveCount(0)
   })
@@ -336,7 +341,7 @@ test.describe('a new version', () => {
     await lookForUpdate(page)
 
     const toast = page.getByTestId('update-ready')
-    await expect(toast.getByTestId('update-version')).toHaveText(next)
+    await expect(toast.getByTestId('update-version')).toHaveText(next, NEW_WORKER)
     await expect(toast.getByTestId('update-note')).toContainText(NEXT_LINE)
     await expect(toast.getByTestId('kind-label')).toHaveAttribute('data-kind', 'new')
     // Not forced: the old version is still the one in control until Reload is pressed.
@@ -356,7 +361,7 @@ test.describe('a new version', () => {
     const next = nextOf(await pageVersion(page))
     host.rewrite = newVersion
     await lookForUpdate(page)
-    await expect(page.getByTestId('update-ready')).toBeVisible()
+    await expect(page.getByTestId('update-ready')).toBeVisible(NEW_WORKER)
 
     await context.setOffline(true)
     await reloadsIntoTheApp(page)
@@ -399,7 +404,7 @@ test.describe('a new version', () => {
     await openAndInstall(page)
     host.rewrite = newVersion
     await lookForUpdate(page)
-    await expect(page.getByTestId('update-ready')).toBeVisible()
+    await expect(page.getByTestId('update-ready')).toBeVisible(NEW_WORKER)
     const scripts = () => page.evaluate(() => [...document.scripts].map((script) => script.src))
     const before = await scripts()
 
@@ -415,7 +420,7 @@ test.describe('a new version', () => {
     await openAndInstall(page)
     host.rewrite = sameVersion
     await lookForUpdate(page)
-    await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.waiting !== null)).toBe(true)
+    await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.waiting !== null), NEW_WORKER).toBe(true)
     // The question to the waiting worker has had its time to be answered.
     await page.waitForTimeout(2500)
     await expect(page.getByTestId('update-ready')).toHaveCount(0)
