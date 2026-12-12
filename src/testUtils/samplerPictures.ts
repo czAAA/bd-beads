@@ -196,10 +196,9 @@ export async function convertAt(picture: PixelData, width: number): Promise<Conv
 
 export type BeadGrid = readonly (readonly (string | undefined)[])[]
 
-/** The beads the preview shows, row by row: each its color, or undefined for no bead. The whole picture has no margin
- * round it, so they are the Frame's. */
+/** The beads the preview shows, row by row: each its color, or undefined for no bead. */
 export function previewBeads(wizard: ConvertImageWizard): (string | undefined)[][] {
-  const { columns, rows } = wizard.lattice.value!
+  const { columns, rows } = wizard.previewGrid.value!
   return Array.from({ length: rows }, (_row, row) => wizard.beadColors.value.slice(row * columns, (row + 1) * columns))
 }
 

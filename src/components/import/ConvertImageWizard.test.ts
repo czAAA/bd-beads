@@ -806,8 +806,8 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     expect(found()).toBe('found · 100% of the picture')
 
     // Both halves touch the edge, so all is found; a step on the white half keeps it.
-    const at = wizard.lattice.value!
-    wizard.beginMark((at.frameRow + 1) * at.columns + at.frameColumn + 3)
+    const at = wizard.previewGrid.value!
+    wizard.beginMark(at.columns + 3)
     wizard.endMark()
     await flushPromises()
     expect(found()).toBe('found · 50% of the picture')

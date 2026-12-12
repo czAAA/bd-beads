@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "kind": "fixed",
+  "line": {
+    "en": "Convert image makes beads from the cropped part of the picture only",
+    "ru": "Преобразование картинки делает бисер только из обрезанной части",
+    "uk": "Перетворення зображення робить бісер лише з обрізаної частини",
+    "be": "Пераўтварэнне выявы робіць бісер толькі з абрэзанай часткі",
+    "zh": "图片转换现在只把裁剪出的部分变成珠子",
+    "es": "Convertir imagen hace cuentas solo de la parte recortada",
+    "pl": "Konwersja obrazu robi koraliki tylko z przyciętej części"
+  }
+}

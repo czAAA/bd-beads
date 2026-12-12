@@ -81,15 +81,15 @@ describe('useConvertImageWizard the grid (tickets 0747, 1354)', () => {
   it('converts nothing before step 4, and nothing again where only a step changed (ticket 1354)', async () => {
     const wizard = await setup(flat(240, 160))
     wizard.goToStep('grid')
-    const before = wizard.lattice.value
+    const before = wizard.previewGrid.value
     wizard.setWidth(30)
-    expect(wizard.lattice.value).toBe(before)
+    expect(wizard.previewGrid.value).toBe(before)
     wizard.goToStep('background')
-    const beads = wizard.lattice.value
+    const beads = wizard.previewGrid.value
     expect(wizard.previewGrid.value).toEqual({ columns: 30, rows: 20 })
     wizard.goToStep('grid')
     wizard.goToStep('colors')
-    expect(wizard.lattice.value).toBe(beads)
+    expect(wizard.previewGrid.value).toBe(beads)
   })
 
   it('keeps a chosen Grid size through a new crop, and starts a new picture afresh (ticket 1354)', async () => {
@@ -202,10 +202,10 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
     for (let y = 0; y < 12; y += 1) for (let x = 0; x < 12; x += 1) data.push(...(x >= 4 && x < 8 && y >= 4 && y < 8 ? [230, 55, 70, 255] : [255, 255, 255, 255]))
     return { width: 12, height: 12, data: new Uint8ClampedArray(data) }
   }
-  /** The lattice index of a Frame bead, as the preview hands it to the wizard. */
-  const latticeIndex = (wizard: Awaited<ReturnType<typeof setup>>, row: number, column: number) => {
-    const at = wizard.lattice.value!
-    return (at.frameRow + row) * at.columns + at.frameColumn + column
+  /** The index of a bead, as the preview hands it to the wizard. */
+  const beadIndex = (wizard: Awaited<ReturnType<typeof setup>>, row: number, column: number) => {
+    const at = wizard.previewGrid.value!
+    return row * at.columns + column
   }
   const percent = (wizard: Awaited<ReturnType<typeof setup>>) => wizard.backgroundFound.value?.percent
   /** The wall at one bead a pixel (the starting Width of a small picture is larger) on the Background step, its slider at
@@ -223,7 +223,7 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
   it('keeps the patch under a step on a found bead, and takes it back and forth with Undo, Redo and Start over', async () => {
     const wizard = await wall()
     expect(percent(wizard)).toBe(89)
-    wizard.beginMark(latticeIndex(wizard, 0, 0))
+    wizard.beginMark(beadIndex(wizard, 0, 0))
     wizard.endMark()
     expect(percent(wizard)).toBe(0)
     expect(wizard.hasMarks.value).toBe(true)
@@ -302,8 +302,8 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
 
   it('makes the patch under a step on a kept bead background, a drag one step, and replays it after going back to the Grid', async () => {
     const wizard = await wall()
-    wizard.beginMark(latticeIndex(wizard, 5, 5))
-    wizard.extendMark(latticeIndex(wizard, 6, 6))
+    wizard.beginMark(beadIndex(wizard, 5, 5))
+    wizard.extendMark(beadIndex(wizard, 6, 6))
     wizard.endMark()
     expect(percent(wizard)).toBe(100)
     expect(wizard.hasMarks.value).toBe(true)
@@ -321,14 +321,14 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
   it('takes a patch with the tool at 0, as wide as at the found value', async () => {
     const wizard = await wall()
     wizard.setTolerance(0)
-    wizard.beginMark(latticeIndex(wizard, 5, 5))
+    wizard.beginMark(beadIndex(wizard, 5, 5))
     wizard.endMark()
     expect(percent(wizard)).toBe(11)
   })
 
   it('keeps the steps through a turn and a flip, moved with the picture', async () => {
     const wizard = await wall()
-    wizard.beginMark(latticeIndex(wizard, 5, 5))
+    wizard.beginMark(beadIndex(wizard, 5, 5))
     wizard.endMark()
     expect(percent(wizard)).toBe(100)
 
@@ -341,7 +341,7 @@ describe('useConvertImageWizard the Background tool’s steps (ticket 0787)', ()
 
   it('drops the steps with a new picture', async () => {
     const wizard = await wall()
-    wizard.beginMark(latticeIndex(wizard, 5, 5))
+    wizard.beginMark(beadIndex(wizard, 5, 5))
     wizard.endMark()
     await wizard.setFile(new File(['x'], 'wall.png', { type: 'image/png' }))
     expect(wizard.hasMarks.value).toBe(false)

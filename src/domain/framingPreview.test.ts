@@ -1,12 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { type Technique } from './weave'
-import { nearestColor, reducePictureColors } from './imageColors'
-import { NO_COLOR, frameColors, sampleLatticePacked, type PixelData } from './imageConversion'
-import { convertFrame, matchFoundColors, builtInTargets } from './convertColors'
-import { BUILT_IN_COLORS } from './palette'
-import { partLattice } from './imageFraming'
-import { approximatePreviewColors, exactPreviewColors, heldColorLookup, nearestColorLookup } from './framingPreview'
+import { nearestColor } from './imageColors'
+import { NO_COLOR, sampleBeadsPacked, type PixelData } from './imageConversion'
+import { approximatePreviewColors, heldColorLookup, nearestColorLookup } from './framingPreview'
 
 function pack(hex: string): number {
   return Number.parseInt(hex.slice(1), 16)
@@ -61,40 +57,8 @@ describe('heldColorLookup', () => {
   })
 })
 
-describe('exactPreviewColors', () => {
-  it.each(['loom', 'peyote', 'brick'] as const)(
-    'shows the Project inside the frame and the held color around it (%s)',
-    (technique: Technique) => {
-      const image = busyImage(60, 45)
-      const part = { x: 12, y: 20, width: 24, height: 16 }
-      const pixelsPerBead = { x: 1.2, y: 1 }
-      const dimensions = { columns: 20, rows: 16 }
-
-      for (const maxColors of [3, 7, 14]) {
-        const lattice = partLattice({ image, part, pixelsPerBead, dimensions, technique })
-
-        const packed = sampleLatticePacked({ image, part, pixelsPerBead, technique, lattice })
-        const { raw, counts } = frameColors(packed, lattice, dimensions)
-        const reduced = reducePictureColors(counts, maxColors)
-        const found = matchFoundColors(reduced, builtInTargets(BUILT_IN_COLORS), new Map())
-        const grid = convertFrame(raw, reduced, found)
-        const held = heldColorLookup(found)
-        const expected = Array.from({ length: lattice.rows }, (_row, row) =>
-          Array.from({ length: lattice.columns }, (_cell, column) => {
-            const inFrame = grid[row - lattice.frameRow]?.[column - lattice.frameColumn]
-            return inFrame ? (inFrame.color ?? undefined) : held(packed[row * lattice.columns + column]!)
-          }),
-        ).flat()
-
-        expect(exactPreviewColors(packed, lattice, dimensions, grid, held)).toEqual(expected)
-        expect(lattice.frameColumn).toBeGreaterThan(0)
-      }
-    },
-  )
-})
-
 describe('approximatePreviewColors', () => {
-  it('puts every bead to its held color, the frame\'s included', () => {
+  it('puts every bead to its held color', () => {
     const held = heldColorLookup([
       { pictureHex: '#ff0000', result: { hex: '#ff0000' } },
       { pictureHex: '#0000ff', result: { hex: '#0000ff' } },
@@ -112,12 +76,11 @@ describe('approximatePreviewColors', () => {
     const held = heldColorLookup(colors.map((hex) => ({ pictureHex: hex, result: { hex } })))
 
     for (const part of [{ x: 0, y: 0, width: 20, height: 15 }, { x: 20, y: 15, width: 20, height: 15 }, { x: 40, y: 30, width: 20, height: 15 }]) {
-      const lattice = partLattice({ image, part, pixelsPerBead, dimensions, technique: 'loom' })
-      const packed = sampleLatticePacked({ image, part, pixelsPerBead, technique: 'loom', lattice })
+      const packed = sampleBeadsPacked({ image, part, pixelsPerBead, technique: 'loom', dimensions })
 
       const shown = approximatePreviewColors(packed, held)
 
-      expect(shown).toHaveLength(lattice.rows * lattice.columns)
+      expect(shown).toHaveLength(dimensions.rows * dimensions.columns)
       expect(shown.every((color) => color === undefined || colors.includes(color))).toBe(true)
     }
   })

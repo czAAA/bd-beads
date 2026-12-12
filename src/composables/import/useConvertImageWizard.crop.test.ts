@@ -56,6 +56,29 @@ describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
     expect(frameOf(wizard.createProject()!)).toMatchObject({ columns: 60, rows: 59 })
   })
 
+  it.each(['next', 'footer'] as const)('beads only the cropped part on Background, gone to by %s (ticket 1359)', async (way) => {
+    const { wizard } = await setup()
+    cropTo(wizard, -120, 0)
+    wizard.goToStep('crop')
+    if (way === 'next') {
+      wizard.nextStep()
+      wizard.nextStep()
+    } else {
+      wizard.goToStep('grid')
+      wizard.goToStep('background')
+    }
+    for (const move of [() => {}, wizard.turn, wizard.flip]) {
+      move()
+      const { columns, rows } = wizard.dimensions.value
+      expect(wizard.drawnProject.value).toBeDefined()
+      expect(frameOf(wizard.drawnProject.value!)).toMatchObject({ columns, rows })
+    }
+    const before = wizard.dimensions.value
+    cropTo(wizard, -40, -40)
+    expect(wizard.dimensions.value).not.toEqual(before)
+    expect(frameOf(wizard.drawnProject.value!)).toMatchObject(wizard.dimensions.value)
+  })
+
   it('moves a handle freely in picture pixels while nothing converts, and the step opens on the whole picture', async () => {
     const { wizard } = await setup()
     wizard.goToStep('background')

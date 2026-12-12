@@ -33,24 +33,14 @@ export function freshColor(ink: string, strength: number, board: string): string
   return toHex(mix(under, top, strength))
 }
 
-/** The draft look's colors with every found bead the board's, a fresh one the tint's. `colors` is the lattice's, row by
- * row, and the Frame's block lies at `frameRow`, `frameColumn` of it. */
+/** The draft look's colors with every found bead the board's, a fresh one the tint's; `colors` is row by row. */
 export function foundColors(
   colors: readonly (string | undefined)[],
-  lattice: { columns: number; frameRow: number; frameColumn: number },
-  { found, fresh, columns, rows }: FoundBeads,
+  { found, fresh }: FoundBeads,
   board: string,
   tint: string,
 ): (string | undefined)[] {
-  const shown = colors.slice()
-  for (let row = 0; row < rows; row += 1) {
-    const from = (row + lattice.frameRow) * lattice.columns + lattice.frameColumn
-    for (let column = 0; column < columns; column += 1) {
-      const index = row * columns + column
-      if (found[index]) shown[from + column] = fresh?.[index] ? tint : board
-    }
-  }
-  return shown
+  return colors.map((color, index) => (found[index] ? (fresh?.[index] ? tint : board) : color))
 }
 
 /** The marked beads as one path in bitmap px, from each run's box (`boxOf`, in CSS px). Edges are rounded to whole
