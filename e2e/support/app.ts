@@ -52,7 +52,8 @@ export async function openApp(
   await page.addInitScript((css) => {
     const style = document.createElement('style')
     style.textContent = css
-    document.documentElement.appendChild(style)
+    // WebKit runs this before the page has an element to hang it on.
+    document.documentElement?.appendChild(style)
   }, '* { text-rendering: geometricPrecision; font-kerning: normal; font-synthesis: none; -webkit-font-smoothing: antialiased; }')
   await page.goto(url)
   await page.getByTestId('app-canvas').waitFor({ state: options.canvasHidden ? 'attached' : 'visible' })
