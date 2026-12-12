@@ -29,3 +29,7 @@ Hand-written from the approved Rulers design (claude.ai, variant A). Replace thi
 ## As built (ticket 0730)
 
 - **Gliding pill:** drawn on the canvas, the pill moves from the number of the pass left to the next one's in each band that numbers both, and the two numbers crossfade by drawing each in both styles at opposite opacities. In a band that numbers only the next pass the pill shows there at once. Once every pass is done the pill and its number fade back to the plain number over 150ms where they were.
+
+## A Fringe earring's part rulers (ticket 1371)
+
+The only rulers a Custom frame has. Each earring's top numbers its rows; its fringe its strands and its rows. They are a Frame's rulers (shown whatever the Rulers toggle says, on the margin sheet's scale, in its colors, with its Ruler step, dots and current-pass `marker` pill or tick), counted on each part's own grid from the top-left as seen and standing on the sides then left and top. No line goes round a part: a number stands off the beads' own edge. The strand numbers stand in the space between the top and the fringe, one bead wide (half a row more under a peyote top), drawn with the Rulers on or off; the Seam lies 0.15 bead under the base row, clear of them. A pair's second earring numbers its rows in the gap between the earrings. Row progress marks a top row on the top's ruler and a strand on the strand ruler. The space between top and fringe is left out of the Estimated size.

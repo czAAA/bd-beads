@@ -34,6 +34,14 @@ export interface PartGrid {
   ownToLaid: Matrix
   /** The part's column 0 as a Selection names it. */
   base: number
+  /** Whether it is a fringe's strands, whose columns are numbered as well as its rows (ticket 1371). */
+  strands: boolean
+  /** The rows and columns of its own that hold its beads (ticket 1371). */
+  span: { row: number; column: number; rows: number; columns: number }
+  /** The box its beads cover in the Frame's rectangle, in cell widths (ticket 1371). */
+  box: { x: number; y: number; width: number; height: number }
+  /** Where the middle of one of its cells (its own column) lies in the rectangle, in cell widths (ticket 1371). */
+  centre(cell: GridPosition): LayoutPoint
   /** The name of the bead in a cell of the part (its own column), none where the part has no bead there. */
   nameAt(cell: GridPosition): GridPosition | undefined
   /** The part's beads by name, each with its own cell. */
@@ -45,6 +53,8 @@ export interface PartGrid {
 }
 
 export interface PartGrids {
+  /** Every part, in the layout's order. */
+  all: readonly PartGrid[]
   /** The part a Selection's column is of, none for a column of the rectangle. */
   of(column: number): PartGrid | undefined
   /** The part a point of the rectangle lies on, or the nearest. */
@@ -131,12 +141,20 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
     const rectToOwn = inverted(ownToLaid)
     const base = (section + 1) * PART_STRIDE
     const description = describeWeave(gridWeave)
+    const [rows, columns] = [cells.map((each) => each.cell.row), cells.map((each) => each.cell.column)]
+    const span = { row: Math.min(...rows), column: Math.min(...columns), rows: Math.max(...rows) - Math.min(...rows) + 1, columns: Math.max(...columns) - Math.min(...columns) + 1 }
+    const [from, to] = [applied(uprightToRect, { x: left, y: top }), applied(uprightToRect, { x: right, y: bottom })]
+    const box = { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), width: Math.abs(to.x - from.x), height: Math.abs(to.y - from.y) }
     const part: PartGrid = {
       weave: gridWeave,
       kind: beadKind(strands ? STRAND_TECHNIQUE : weave.technique, strands ? quarter + 1 : quarter),
       turns: quarter,
       ownToLaid,
       base,
+      strands,
+      span,
+      box,
+      centre: (cell) => applied(ownToLaid, description.center(cell, 1, depth)),
       cells,
       nameAt: (cell) => names.get(keyOf(cell)),
       cellAt: (point) => {
@@ -153,6 +171,7 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
   })
 
   return {
+    all: grids,
     of: (column) => grids.find((part) => Math.abs(column - part.base) < PART_STRIDE / 2),
     at: (point) => grids.reduce((best, part) => (part.distance(point) < best.distance(point) ? part : best)),
   }

@@ -3,7 +3,8 @@ import type { FrameSheet, Rect } from '../domain/canvas'
 import { frameRowOrder, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
 import type { DrawingContext } from './beadLook'
 import type { RulerScale } from './rulerScale'
-import type { RuledBox, RulerDot, RulerLabel, RulerLayout } from './rulers'
+import { shownBox, type RuledBox, type RulerDot, type RulerLabel, type RulerLayout } from './rulers'
+import { frameGeometryOf } from '../domain/frameGeometryOf'
 import { MARGIN_PX } from './marginSizes'
 import { HANDLE_HOT_DISC_ALPHA, HANDLE_PX } from './handleSizes'
 import type { Region, SurfaceView } from './surfaceView'
@@ -107,9 +108,12 @@ function drawNumber(context: DrawingContext, label: RulerLabel, looks: Looks, cu
   }
 }
 
-/** The current pass of a Frame with lines, as it lies on screen: which line of the Frame it is, and where its first
- * bead is. None for a Custom frame, nor once every pass is done. */
+/** The current pass of a Frame with lines, or of a part's ruler, as it lies on screen: which line of the Frame or the
+ * part it is, and where its first bead is. None for another Custom frame, nor once every pass is done. */
 interface PassOnScreen {
+  /** The ruler that numbers it: a Frame's rows, or a fringe's strands (ticket 1371), of the whole Frame or of a part. */
+  axis: 'row' | 'column'
+  part?: number
   line: number
   /** Whether the pass runs across the screen: its number is on the left ruler (ticket 1170) and its ticks on the Frame's
    * left and right sides, not its top. */
@@ -121,31 +125,46 @@ interface PassOnScreen {
 function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number | undefined, ref: FrameRef): PassOnScreen | undefined {
   const pass = at ?? rowProgressOf(project, ref)
   const frame = frameById(project, ref)
-  const box = layout.boxes.find((ruled) => ruled.kind === 'frame')
   const order = frameRowOrder(project, ref)
-  const line = pass < order.count ? order.lineOf(pass) : undefined
-  if (!frame || !box || line === undefined) return undefined
+  if (!frame || pass >= order.count) return undefined
+  const parts = frame.shape ? frameGeometryOf(project, ref).parts?.all : undefined
+  if (parts) {
+    // A part's pass is a row of its own grid, or a whole strand (ticket 1371).
+    const position = order.positionsOf(pass)[0]
+    for (const part of parts) {
+      const found = part.cells.find(({ name }) => name.row === position?.row && name.column === position.column)
+      const box = layout.boxes.find((ruled) => ruled.part === part.base)
+      if (!found || !box) continue
+      const axis = order.stepOf?.(pass)?.kind === 'strand' ? 'column' : 'row'
+      const across = (axis === 'row') !== (part.turns % 2 === 1)
+      return { axis, part: part.base, line: found.cell[axis], across, first: surface.beadToPoint(found.name, ref), box }
+    }
+    return undefined
+  }
+  const box = layout.boxes.find((ruled) => ruled.kind === 'frame')
+  const line = order.lineOf(pass)
+  if (!box || line === undefined) return undefined
   const first = surface.beadToPoint({ row: line, column: 0 }, ref)
   const along = surface.beadStep(ref).column
   // A Frame lying a quarter round runs its own rows the other way on screen (ticket 0667).
   const across = Math.abs(along.x) >= Math.abs(along.y) !== ((frame.quarterTurns ?? 0) % 2 === 1)
-  return { line, across, first, box }
+  return { axis: 'row', line, across, first, box }
 }
 
 /** Whether a ruler number is the current pass's own: only the Frame's can be, never a Piece's on the same Canvas line
  * (ticket 1115). */
 function numbersPass(label: RulerLabel, pass: PassOnScreen, project: DrawnProject, ref: FrameRef): boolean {
-  const frame = frameById(project, ref)
-  if (label.kind !== 'frame' || !frame) return false
-  return label.axis === 'row' && label.position === pass.line
+  if (label.kind !== 'frame' || !frameById(project, ref)) return false
+  return label.axis === pass.axis && label.part === pass.part && label.position === pass.line
 }
 
 // Where the current pass has no number drawn (Rulers off, a turned Frame, a Ruler step
 // past it), a `marker` tick from the Frame's line in to the beads (ticket 0685): inside the line, so never under a tool.
-function drawPassTicks(context: DrawingContext, { surface }: RulerDrawInput, { across, first, box }: Pick<PassOnScreen, 'across' | 'first' | 'box'>, theme: ProjectTheme): void {
-  const shown = surface.laidBox(box, box.layer)
+function drawPassTicks(context: DrawingContext, { surface, layout: { frameScale: { frameOutset } } }: RulerDrawInput, { across, first, box }: Pick<PassOnScreen, 'across' | 'first' | 'box'>, theme: ProjectTheme): void {
+  const shown = shownBox(surface, box)
   const thick = MARGIN_PX.pass.tick
-  const reach = box.outset + FRAME_LINE_PX / 2
+  // A part has no line: its tick reaches as far out as a Frame's line stands.
+  const reach = box.part === undefined ? box.outset + FRAME_LINE_PX / 2 : frameOutset
   const ticks = across
     ? [{ x: shown.x - reach, y: first.y - thick / 2, width: reach, height: thick }, { x: shown.x + shown.width, y: first.y - thick / 2, width: reach, height: thick }]
     : [{ x: first.x - thick / 2, y: shown.y - reach, width: thick, height: reach }]

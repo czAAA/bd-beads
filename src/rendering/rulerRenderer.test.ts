@@ -14,6 +14,7 @@ import { OPEN_SPACE } from './space'
 import { surfaceView } from './surfaceView'
 import { beadsOfLayer, frameOf } from '../domain/layerRecord'
 import { withFrameSheet } from '../domain/frameSheet'
+import { changeFrame } from '../domain/changeFrame'
 import { withLayers } from '../testUtils/layerFields'
 import { placedFrame } from '../domain/layerWeave'
 
@@ -347,3 +348,35 @@ describe('drawFrameEditing (MarginSheet card, ticket 0657)', () => {
     expect(tip.rect[1]).toBe(corner.y + 16)
   })
 })
+
+describe('the current pass\'s mark on a Fringe earring (ticket 1371)', () => {
+  const made = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })
+  const open = withFrameSheet(made, undefined, { frame: frameIdIn(made) })
+  const settings = { topWidth: 6, topRows: 4, fringeStyle: 'straight', fringeLength: 9 } as const
+  const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings, centre: { row: 20, column: 30 }, weave: { technique: 'brick' } } }, frameIdIn(open))
+  if (placed.kind !== 'changed') throw new Error(placed.kind)
+  const earring = placed.project
+  const ref = frameIdIn(earring)
+
+  /** The ruler numbers on a `marker` pill at a pass, each by its axis. */
+  function marked(project: typeof earring, pass: number) {
+    const at = moveToRow(project, pass, ref)
+    const surface = surfaceView({ space: OPEN_SPACE, technique: 'loom', frame: placedFrame(at, ref)!, rotation: 0, zoom: 1 })
+    const layout = rulerLayout(at, surface, { fontPx: 11, numbers: true }, ref)
+    const { context, fills, texts, textStyles } = fakeContext()
+    drawRulers(context, { project: at, surface, layout, pixelRatio: 1, theme: LIGHT_THEME, rowMarks: true }, ref)
+    const pills = fills.filter((fill) => fill.style === LIGHT_THEME.marker).map(({ rect: [x, y, width, height] }) => ({ x: x! + width! / 2, y: y! + height! / 2 }))
+    return { layout, pills, numbers: texts.filter((_, i) => textStyles[i] === LIGHT_THEME.canvas) }
+  }
+
+  // The top's base row is its 4th from the tip, and its 1st from the left once turned; the 6th pass is the second strand.
+  it.each([['upright', earring, '4'], ['turned', rotateFrame(earring, ref)!, '1']] as const)('is on the top\'s ruler for a top row and the strand ruler for a strand, %s', (_name, project, base) => {
+    for (const [pass, axis, number] of [[0, 'row', base], [5, 'column', '2']] as const) {
+      const { layout, pills, numbers } = marked(project, pass)
+      expect(numbers).toEqual([number])
+      const label = layout.labels.find((each) => Math.abs(each.x - pills[0]!.x) < 0.5 && Math.abs(each.y - pills[0]!.y) < 0.5)!
+      expect(label.axis).toBe(axis)
+    }
+  })
+})
+

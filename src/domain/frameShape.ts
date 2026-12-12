@@ -146,9 +146,9 @@ function frameShape(id: FrameShapeId, lines: 'round' | 'row', own: ShapeOwn): Fr
     id,
     geometry: (sheet) => layoutGeometry(laidLayout(sheet), sheet),
     sizeMm: (frame, bead) => {
-      const { width, height } = laidLayout({ ...frame, cell: beadCell(bead, frame.technique) })
+      const { width, height, slack = { x: 0, y: 0 } } = laidLayout({ ...frame, cell: beadCell(bead, frame.technique) })
       const { widthMm } = describeWeave({ technique: frame.technique }).beadMm(bead)
-      return { widthMm: width * widthMm, heightMm: height * widthMm }
+      return { widthMm: (width - slack.x) * widthMm, heightMm: (height - slack.y) * widthMm }
     },
     rowOrder: (sheet) => layoutOrder(laidLayout(sheet), lines),
     allows: CUSTOM_ALLOWS,
