@@ -1,5 +1,5 @@
 import { describeWeave, type Weave, type WeaveDescription } from '../domain/weave'
-import { BEAD_GAP_PX, LIGHT_THEME } from './beadLook'
+import { BEAD_GAP_PX, beadOutline, LIGHT_THEME } from './beadLook'
 import { addTilePath, tileColorOf } from './tonalTiles'
 
 // The Grid step's tiles over the picture (ConvertImage card D2, ticket 1354): the editor's tiles, unfilled on the
@@ -80,15 +80,18 @@ export function drawConvertGrid(context: CanvasRenderingContext2D, drawing: Conv
 
   const gaps = pattern(context, grid, (pen, path) => {
     // The edge lies just inside each tile, the gap on the line between two: each one stroke, so no strength adds up.
+    // A square bead stands half a gap in from that line; a round one fills its cell.
+    const corner = grid.roundness * Math.min(grid.cell.width, grid.cell.height)
+    const out = beadOutline({ x: 0, y: 0, ...grid.cell, cornerRadius: corner }, LIGHT_THEME).x
     pen.lineWidth = edge
     pen.globalAlpha = colors.edgeAlpha
     pen.strokeStyle = colors.canvas
-    path(edge / 2)
+    path(edge / 2 + BEAD_GAP_PX / 2 - out)
     pen.stroke()
     pen.lineWidth = BEAD_GAP_PX
     pen.globalAlpha = colors.gapAlpha
     pen.strokeStyle = colors.ink
-    path(-BEAD_GAP_PX / 2)
+    path(-out)
     pen.stroke()
   })
   if (!gaps) return

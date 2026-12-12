@@ -695,6 +695,17 @@ describe('Empty grid and Chart border (ticket 1127)', () => {
     for (const [x1, y1, x2, y2] of segments) expect(onSide((x1! + x2!) / 2, (y1! + y2!) / 2)).toBe(true)
   })
 
+  it('gives a round empty position a round bead\'s edge with Empty grid on, and none with it off (ticket 1365)', () => {
+    const base = createProject({ technique: 'loom', beadId: 'toho/round/8-0', size: { width: 4, height: 4, unit: 'beads' } })
+    // Two opposite corners painted, so the trimmed chart keeps its 14 empty positions.
+    const project = withLayers(base, { frame: { ...frameOf(base)!, beads: { 0: { 0: DARK }, 3: { 3: DARK } } } })
+    const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
+    const edged = (emptyGrid: boolean) => calls(project, plan, { rim: false, emptyGrid }).filter((call) => call.startsWith('round') && !call.includes('"fill"') && call.includes(PRINT_COLORS.lineStrong))
+
+    expect(edged(true)).toHaveLength(14)
+    expect(edged(false)).toHaveLength(0)
+  })
+
   it('outlines a Custom frame\'s empty position only where it lies wholly inside the trimmed rectangle, and none with Empty grid off', () => {
     // A Triangle whose painted beads take the first five positions: trimmed to them, its rim's empties reach past it.
     const triangle = triangleOf(9)
