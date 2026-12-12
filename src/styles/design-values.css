@@ -17,8 +17,16 @@
   --convert-step-foot-height: 56px; /* StepFooter card (tickets 1350, 1353): the stepped converter's footer of steps, at least. */
   --convert-step-link: 2px; /* StepFooter card (ticket 1350): the line joining two steps' circles, filled `accent-2` up to the current step. */
   --convert-sheet-max: 60%; /* ConvertImage card (ticket 1350, D1): the phone sheet open, at most, of the room between the strip and the step footer. */
-  --convert-loupe-size: 160px; /* ConvertImage card (ticket 1351, D2): the Grid step's loupe, at the stage's top-left in the one-bead phase. */
-  --convert-loupe-zoom: 4; /* ConvertImage card (ticket 1351, D2): the loupe shows the cell and its neighbours at 4× the stage's own scale. */
+  --convert-loupe-size: 160px; /* ConvertImage card (ticket 1351, D2): the Grid step's loupe, at the stage's top-left in the one-bead phase. Ticket 1357 makes it 176 (its ring included), beside the bead: set by ticket 1360. */
+  --convert-loupe-zoom: 4; /* ConvertImage card (ticket 1351, D2): the loupe shows the cell and its neighbours at 4× the stage's own scale. Ticket 1357 replaces it with --convert-loupe-fill and its ends: removed by ticket 1360. */
+  --convert-loupe-gap: 24px; /* ConvertImage card (ticket 1357): the loupe's near edge from the one bead's outline, above it or below; approved 2026-12-12, built by ticket 1360. */
+  --convert-loupe-fill: 45%; /* ConvertImage card (ticket 1357): the one bead's longer side as seen, of the lens's inside; it sets the loupe's zoom. Built by ticket 1360. */
+  --convert-loupe-zoom-min: 2; /* ConvertImage card (ticket 1357): the loupe's zoom at least, times the stage's scale. Built by ticket 1360. */
+  --convert-loupe-zoom-max: 8; /* ConvertImage card (ticket 1357): the loupe's zoom at most, times the stage's scale. Built by ticket 1360. */
+  --convert-loupe-cone-alpha: 9%; /* ConvertImage card (ticket 1357): the cone from the one bead to the lens, `ink` at this strength. Built by ticket 1360. */
+  --convert-loupe-grip-width: 40px; /* ConvertImage card (ticket 1357): the lens's grip on its rim; 56 on a coarse pointer. Built by ticket 1360. */
+  --convert-loupe-grip-height: 20px; /* ConvertImage card (ticket 1357): the grip's height; `touch-target` on a coarse pointer. Built by ticket 1360. */
+  --convert-loupe-button: 32px; /* ConvertImage card (ticket 1357): Turn the grid 90° on the lens's rim, round; `touch-target` on a coarse pointer. Built by ticket 1360. */
   --convert-grid-cell-line: 2px; /* ConvertImage card (ticket 1351, D2): the one bead's `accent-2` outline on the picture. */
   --convert-grid-gap-alpha: 90%; /* ConvertImage card (ticket 1351, D2): the tiles' 1px gap over the picture, `ink` at this strength. */
   --convert-grid-edge: 1.5px; /* ConvertImage card (ticket 1351, D2): the `canvas` edge each side of a gap over the picture, so it reads on pale and dark parts. */
