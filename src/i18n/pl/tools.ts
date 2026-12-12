@@ -79,6 +79,7 @@ export const tools: ToolsTranslations = {
       many: '{count} koralików nie zmieściło się w ramce.',
       other: '{count} koralika nie zmieściło się w ramce.',
     },
+    pasteKindMessage: 'Nic nie wklejono: te koraliki mają inną technikę lub inny kierunek niż ta część.',
     droppedOnShapeMessage: {
       one: '{count} koralik trafił na szew lub poza kształt i nie został położony.',
       few: '{count} koraliki trafiły na szew lub poza kształt i nie zostały położone.',

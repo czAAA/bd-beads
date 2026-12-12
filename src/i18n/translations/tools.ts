@@ -108,6 +108,8 @@ export interface ToolsTranslations {
     pasteClippedMessage: PluralForms
     /** A Paste or Rotate on a Custom frame: beads that landed on a Seam or Off-shape (ticket 0594). */
     droppedOnShapeMessage: PluralForms
+    /** A Paste onto a Fringe earring's part of another Technique or bead direction (ticket 1370): nothing lands. */
+    pasteKindMessage: string
     cutButton: string
     /** Ctrl/Cmd+V (ticket 92) has no Toolbox button of its own — only the shortcuts help overlay (ticket 96) names
      * it. */

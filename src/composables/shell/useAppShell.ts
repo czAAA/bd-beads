@@ -374,7 +374,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   } = useSelectionGesture(
     currentProject,
     edit,
-    (count, loss) => showToast('paste-clipped', plural(locale.value, count, loss === 'shape' ? t.value.tools.droppedOnShapeMessage : t.value.tools.pasteClippedMessage), 'info'),
+    (count, loss) => showToast('paste-clipped', loss === 'kind' ? t.value.tools.pasteKindMessage : plural(locale.value, count, loss === 'shape' ? t.value.tools.droppedOnShapeMessage : t.value.tools.pasteClippedMessage), 'info'),
     () => mirror.setting.value,
   )
 

@@ -76,6 +76,7 @@ export const tools: ToolsTranslations = {
     pasteClippedMessage: {
       other: '{count} 颗珠子超出边框，未放入。',
     },
+    pasteKindMessage: '未粘贴任何内容：这些珠子的针法或方向与该部分不同。',
     droppedOnShapeMessage: { other: '{count} 颗珠子落在接缝上或形状外，未放入。' },
     cutButton: '剪切',
     pasteLabel: '粘贴',

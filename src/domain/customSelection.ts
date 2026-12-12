@@ -1,10 +1,11 @@
 import { colorAt, type BeadChange } from './canvas'
-import { frameLayoutOf } from './frameShape'
 import { laidSize } from './frameOrientation'
 import { beadUnder, keyOf, landingAt, layoutPosition, type FrameLayout, type LayoutPoint, type LayoutPosition } from './frameLayout'
 import type { GridPosition } from './grid'
 import { layoutPlacement, type LayoutPlacement } from './layerGeometry'
+import { frameLayoutOf } from './frameShape'
 import type { LayerSheet } from './layers'
+import type { PartGrid, PartGrids } from './partGrid'
 import { describeWeave, type Weave } from './weave'
 
 // A Selection over a Custom frame (ticket 0594), the one layer with no rows of its own: a rectangle of the Frame's cells
@@ -82,6 +83,8 @@ export function cellOfBead(sheet: LayerSheet, position: GridPosition): GridPosit
   const placement = placementOf(sheet)
   const found = layoutPosition(placement.layout, position)
   if (!found) return position
+  const parts = partsOf(sheet)
+  if (parts) return parts.at(centreOf(placement, found)).cellAt(centreOf(placement, found))
   const weave = sheet.weave
   const holding = cellAt(weave, centreOf(placement, found))
   const near = cellsAround(holding)
@@ -96,18 +99,70 @@ export function cellOfBead(sheet: LayerSheet, position: GridPosition): GridPosit
 /** The copied beads of a Custom frame's Selection (Copy keeps each bead's place on screen): their centres from the first
  * bead's in reading order, and the same beads as a block of the Frame's cells, for a Paste onto a rectangle. */
 export function copiedFromCustom(sheet: LayerSheet, selection: CellRectangle): { points: PlacedColor[]; cells: (GridPosition & { color: string })[] } | undefined {
-  const placement = placementOf(sheet)
   const weave = sheet.weave
-  const drawn = positionsInRectangle(sheet, selection).flatMap((position) => {
-    const color = colorAt(sheet.beads, position.row, position.column)
-    return color ? [{ ...centreOf(placement, position), color }] : []
-  })
+  const drawn = drawnBeads(sheet, positionsInRectangle(sheet, selection))
   if (drawn.length === 0) return undefined
-  const anchor = drawn[0]!
-  return {
-    points: drawn.map(({ x, y, color }) => ({ x: x - anchor.x, y: y - anchor.y, color })),
-    cells: drawn.map((bead) => ({ ...cellAt(weave, bead), color: bead.color })),
-  }
+  return { points: fromFirst(drawn), cells: drawn.map((bead) => ({ ...cellAt(weave, bead), color: bead.color })) }
+}
+
+/** The painted ones of some positions, each with its centre on screen and its color. */
+function drawnBeads(sheet: LayerSheet, positions: readonly GridPosition[]): PlacedColor[] {
+  const placement = placementOf(sheet)
+  return positions.flatMap((position) => {
+    const color = colorAt(sheet.beads, position.row, position.column)
+    return color ? [{ ...centreOf(placement, layoutPosition(placement.layout, position)!), color }] : []
+  })
+}
+
+/** Beads' places from the first one's. */
+function fromFirst(beads: readonly PlacedColor[]): PlacedColor[] {
+  const first = beads[0]!
+  return beads.map(({ x, y, color }) => ({ x: x - first.x, y: y - first.y, color }))
+}
+
+/** The part grids of a Custom frame drawn in parts (ticket 1370), none for any other. */
+export function partsOf(sheet: LayerSheet): PartGrids | undefined {
+  return sheet.geometry.parts
+}
+
+/** A part's painted beads in its own rows and columns. */
+export function partBeads({ beads }: LayerSheet, part: PartGrid): BeadChange[] {
+  return part.cells.flatMap(({ name, cell }) => {
+    const color = colorAt(beads, name.row, name.column)
+    return color ? [{ ...cell, color }] : []
+  })
+}
+
+/** A part's Selection rectangle in the part's own rows and columns. */
+export function inPart<S extends CellRectangle>(part: PartGrid, selection: S): S {
+  return { ...selection, left: selection.left - part.base }
+}
+
+/** The names of the beads in a part's Selection, in its cells' reading order. */
+export function partPositions(part: PartGrid, selection: CellRectangle): GridPosition[] {
+  const { top, left, rows, columns } = inPart(part, selection)
+  return part.cells
+    .filter(({ cell }) => cell.row >= top && cell.row < top + rows && cell.column >= left && cell.column < left + columns)
+    .sort((a, b) => a.cell.row - b.cell.row || a.cell.column - b.cell.column)
+    .map(({ name }) => name)
+}
+
+/** A part's copied beads as they lay on screen, for a Paste onto another Custom frame. */
+export function partPoints(sheet: LayerSheet, positions: readonly GridPosition[]): PlacedColor[] | undefined {
+  const drawn = drawnBeads(sheet, positions)
+  return drawn.length ? fromFirst(drawn) : undefined
+}
+
+/** The part a Paste aimed at a cell lands on, and the cell in the part's own rows and columns: the cell's own part, else
+ * the one under the cell's centre. None on a Custom frame with no parts. */
+export function partAim(sheet: LayerSheet, at: GridPosition): { part: PartGrid; cell: GridPosition } | undefined {
+  const parts = partsOf(sheet)
+  if (!parts) return undefined
+  const named = parts.of(at.column)
+  const point = named ? undefined : cellCentre(sheet.weave, at)
+  const part = named ?? parts.at(point!)
+  const cell = point ? part.cellAt(point) : at
+  return { part, cell: { row: cell.row, column: cell.column - part.base } }
 }
 
 /** A block's cells as beads on screen (a Paste of a rectangle's copy onto a Custom frame): each cell's centre from the
@@ -176,6 +231,16 @@ export function copiedOntoLayout(sheet: LayerSheet, cells: readonly (GridPositio
  * Seam or Off-shape. */
 export function aimOf(sheet: LayerSheet, cell: GridPosition): LayoutPoint {
   const placement = placementOf(sheet)
+  const part = partsOf(sheet)?.of(cell.column)
+  if (part) {
+    // A part's cell: the centre of its bead, else where the part's grid puts the cell.
+    const own = { row: cell.row, column: cell.column - part.base }
+    const name = part.nameAt(own)
+    if (name) return centreOf(placement, layoutPosition(placement.layout, name)!)
+    const { x, y } = describeWeave(part.weave).center(own, 1, part.weave.cell!.aspect)
+    const [a, b, c, d, e, f] = part.ownToLaid
+    return { x: a * x + c * y + e, y: b * x + d * y + f }
+  }
   const aim = cellCentre(sheet.weave, cell)
   const under = beadUnder(placement.layout, (aim.x - placement.x) / placement.scale, (aim.y - placement.y) / placement.scale)
   return under ? centreOf(placement, under) : aim

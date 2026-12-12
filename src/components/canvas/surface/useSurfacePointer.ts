@@ -569,8 +569,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   let gestureLayer: ViewLayer = 'canvas'
 
   /** The bead position nearest a pointer, wherever it is: dragging needs one even between beads. In the layer's own count. */
-  function cellNear(event: PointerEvent, layer: ViewLayer = gestureLayer): GridPosition {
-    return surface.value.pointToCell(pointInDrawing(event), layer)
+  function cellNear(event: PointerEvent, layer: ViewLayer = gestureLayer, column?: number): GridPosition {
+    return surface.value.pointToCell(pointInDrawing(event), layer, column)
   }
 
   /** The point of the Table a point of the drawing lies over, in mm: where the Move handle carries a Frame to (spec 1234). */
@@ -653,6 +653,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
    * geometry of the layer it began on. */
   let selectDrag = false
   let selectLayer: ViewLayer = 'canvas'
+  /** The column it began at, which keeps a drag from a Fringe earring's part on that part's grid (ticket 1370). */
+  let selectColumn: number | undefined
 
   /** How far the middle of the bead a Frame drag was pressed on is from the press, in viewport pixels (ticket 0977):
    * a resize drag reads its beads from there, so an edge moves once the pointer has gone half a bead, not as soon as a
@@ -666,7 +668,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
 
   /** Begins a move at the press, by whole stagger cycles for a Piece's shape; returns the position pressed. */
   function beginCarry(event: PointerEvent, byCycles = false): GridPosition {
-    const from = cellNear(event, gestureLayer)
+    const from = cellNear(event, gestureLayer, props.selection?.left)
     carryGrip = { from, pressed: surface.value.pointToGrid(pointInDrawing(event)), byCycles }
     return from
   }
@@ -676,9 +678,9 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     const carried = carryGrip && surface.value.carriedCell(carryGrip.from, carryGrip.pressed, point, gestureLayer, carryGrip.byCycles)
     // Alt grows a Frame about its centre (ticket 1347); read off the held pointer, which the edge scroll follows too.
     if (framing.value) emit('frame-drag', surface.value.pointToLaidCell({ x: point.x + frameGrip.x, y: point.y + frameGrip.y }, gestureLayer), tableAt(point), heldPointer?.altKey)
-    else if (adjusting.value) emit('selection-drag', carried ?? surface.value.pointToCell(point, gestureLayer))
+    else if (adjusting.value) emit('selection-drag', carried ?? surface.value.pointToCell(point, gestureLayer, props.selection?.left))
     else if (selectDrag) {
-      const near = surface.value.pointToCell(point, selectLayer)
+      const near = surface.value.pointToCell(point, selectLayer, selectColumn)
       emit('cell-primary-move', near.row, near.column)
     }
   }
@@ -883,7 +885,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
       const found: FramePress = held.cells
         ? { kind: onHeldPiece(event, held) ? 'inside' : 'outside' }
         : selectionHasHandles(held)
-          ? areaPressAt(box, surface.value.cellTurn(selectionViewLayer()), point, touchInput.value, AREA_SHEET_OUTSET)
+          ? areaPressAt(box, surface.value.cellTurn(selectionViewLayer(), held.left), point, touchInput.value, AREA_SHEET_OUTSET)
           : { kind: pointInBox(box, point) ? 'inside' : 'outside' }
       const target: FramePress = areaHandlesOnly.value && found.kind !== 'handle' ? { kind: 'outside' } : found
       if (target.kind !== 'outside') {
@@ -894,7 +896,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
         rootEl.value?.setPointerCapture?.(event.pointerId)
         gestureLayer = selectionViewLayer()
         carryGrip = undefined
-        const pressed = resizing ? cellNear(event) : beginCarry(event, !!held.cells)
+        const pressed = resizing ? cellNear(event, gestureLayer, held.left) : beginCarry(event, !!held.cells)
         emit('selection-press', target, pressed, ...(areaHandlesOnly.value ? ['mirror' as const] : []))
         // A handle's press is the handle's and is never timed; the inside's is, while its move starts (ticket 1084).
         if (target.kind === 'inside' && timesHold) timeHold(event)
@@ -938,6 +940,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
           if (props.tools.selectsAnywhere) {
             selectDrag = true
             selectLayer = 'canvas'
+            selectColumn = undefined
             rootEl.value?.setPointerCapture?.(event.pointerId)
           }
           emit('cell-primary-down', near.row, near.column)
@@ -970,6 +973,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
       if (props.tools.selects) rootEl.value?.setPointerCapture?.(event.pointerId)
       selectDrag = props.tools.selectsAnywhere
       selectLayer = bead.layer ?? 'canvas'
+      selectColumn = bead.column
       // A press on a finished row never draws (the lock), and, while its dimming shows, toggles the finished rows
       // between dimmed and normal.
       if (marksShown.value && finishedRowsOfFrames(props.project)(bead) && !(event.pointerType === 'touch' && !event.isPrimary)) {

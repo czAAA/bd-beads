@@ -12,7 +12,8 @@ import { withCanvasTurned, withTableTurned } from './framePlacement'
 import { frameMet } from './frameSpacing'
 import type { TablePoint } from './table'
 import { turnedCustomFrame } from './changeFrame'
-import { coveredOnLayout, turnedOnLayout } from './customSelection'
+import { coveredOnLayout, inPart, partBeads, partsOf, turnedOnLayout } from './customSelection'
+import type { PartGrid } from './partGrid'
 import { selectableOn, selectionFrame, selectionLayer, selectionMask, type Selection } from './selection'
 import { describeWeave, type Weave } from './weave'
 
@@ -123,11 +124,29 @@ export function rotateLayerSelection(project: Project, selection: Selection): Ro
  * nearest free position of the panel under it, those on a Seam or Off-shape dropped; the rectangle turns as on a Frame
  * of its Weave. */
 function rotateCustomSelection(project: Project, selection: Selection, sheet: LayerSheet, ref: Layer): RotatedSelection & { covered: number; dropped: number } {
+  const part = partsOf(sheet)?.of(selection.left)
+  if (part) return rotatePartSelection(project, selection, sheet, part, ref)
   const { lifted, landed, dropped } = turnedOnLayout(sheet, selection)
   const covered = coveredOnLayout(sheet, landed, lifted)
   const rotated = onLayer(project, ref, ({ beads }) => withColors(withColors(beads, lifted.map(({ row, column }) => ({ row, column, color: null }))), landed))
   const turned = rotatedSelection(layerWeave(project, ref), selection)
   return { project: rotated, selection: { ...turned, layer: ref }, covered: rotated === project ? 0 : covered, dropped }
+}
+
+/** A part's Selection turned on the part's own grid (ticket 1370), as a Frame's is on its rows and columns: a bead
+ * turned off the part is dropped. */
+function rotatePartSelection(project: Project, selection: Selection, sheet: LayerSheet, part: PartGrid, ref: Layer): RotatedSelection & { covered: number; dropped: number } {
+  const before = { beads: withColors({}, partBeads(sheet, part)), weave: part.weave }
+  const local = inPart(part, selection)
+  const after = turnedBeads(before, local)
+  const changes = part.cells.map(({ name, cell }) => ({ ...name, color: colorAt(after.beads, cell.row, cell.column) }))
+  const rotated = onLayer(project, ref, ({ beads }) => withColors(beads, changes))
+  let dropped = 0
+  forEachBead(after.beads, (row, column) => {
+    if (!part.nameAt({ row, column })) dropped += 1
+  })
+  const covered = rotated === project ? 0 : coveredByRotation(before, after, local, after.selection)
+  return { project: rotated, selection: { ...after.selection, left: after.selection.left + part.base, layer: ref }, covered, dropped }
 }
 
 /** How many beads outside the Selection the turn replaced: under the turned footprint, outside the old rectangle,

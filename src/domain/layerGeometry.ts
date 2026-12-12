@@ -1,6 +1,7 @@
+import { partGrids, type PartGrids } from './partGrid'
 import type { Rect } from './canvas'
 import type { ShapedSheet } from './frameShape'
-import { layoutNeighbors, layoutPosition, layoutPositionAt, type FrameLayout, type LayoutPoint, type LayoutSymmetry } from './frameLayout'
+import { layoutNeighbors, layoutPosition, layoutPositionAt, type FrameLayout, type LayoutPoint, type LayoutSymmetry, quarterTurnMatrix, type Matrix } from './frameLayout'
 import type { GridDimensions, GridPosition } from './grid'
 import { describeWeave, type Weave } from './weave'
 import { insideBounds, type Box, type SpanAxis } from './weaveGeometry'
@@ -38,6 +39,8 @@ export interface LayerGeometry {
    * 0677, 0734) and which positions of the line either side a bead of `line` touches, as offsets from its own. None on a
    * Custom frame, whose beads touch by its layout. */
   readonly spans?: { along: SpanAxis; reach: (line: number, toLine: number) => readonly [number, number] }
+  /** The grids of its parts' own (ticket 1370), on a Custom frame drawn in parts: a Fringe earring's. */
+  readonly parts?: PartGrids
   /** Where a position's bead lies, or none where the Layer has no such position. */
   place(position: GridPosition): BeadPlace | undefined
   /** The position whose bead a point is on, or none between beads, on a Seam, Off-shape or off the Layer. */
@@ -141,7 +144,9 @@ export function layoutGeometry(layout: FrameLayout, frame: ShapedSheet): LayerGe
   const rectangle = description.blockBox({ row: 0, column: 0, rows: frame.rows, columns: frame.columns }, 1, description.cellAspect)
   const at = (point: LayoutPoint): LayoutPoint => ({ x: x + point.x * scale, y: y + point.y * scale })
   const all = (): GridPosition[] => layout.positions.map(({ row, column }) => ({ row, column }))
+  const parts = partGrids(layout, frame, frame.quarterTurns ?? 0, { scale, x, y })
   return {
+    ...(parts ? { parts } : {}),
     grid: false,
     inRows: false,
     positions: all,
@@ -170,16 +175,6 @@ export function layoutGeometry(layout: FrameLayout, frame: ShapedSheet): LayerGe
 type TurnedGrid = Pick<ShapedSheet, 'rows' | 'columns' | 'quarterTurns'> & Weave
 
 /** A 2D transform `[a, b, c, d, e, f]`, as a canvas's `transform` takes it. */
-type Matrix = readonly [number, number, number, number, number, number]
-
-/** A block `width` by `height` turned `turns` quarters clockwise with y down, as `turnedLayout` turns one. */
-function quarterTurnMatrix(turns: number, { width, height }: { width: number; height: number }): Matrix {
-  if (turns === 1) return [0, 1, -1, 0, height, 0]
-  if (turns === 2) return [-1, 0, 0, -1, width, height]
-  if (turns === 3) return [0, -1, 1, 0, 0, width]
-  return [1, 0, 0, 1, 0, 0]
-}
-
 /** A point of a block `width` by `height` turned `turns` quarters clockwise with y down (as `turnedLayout` turns one)
  * back in the block as it was. */
 function unturnPoint({ x, y }: LayoutPoint, width: number, height: number, turns: number): LayoutPoint {
