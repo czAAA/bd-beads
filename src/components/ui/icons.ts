@@ -105,8 +105,15 @@ export const ICON_NAMES = [
 export type IconName = (typeof ICON_NAMES)[number]
 
 /** Whether a name made from data (a Form factor's id, ticket 1082) is one of the set's icons. */
-export function isIconName(name: string): name is IconName {
+function isIconName(name: string): name is IconName {
   return (ICON_NAMES as readonly string[]).includes(name)
+}
+
+/** The drawing of a Form factor's bead turning (ticket 1082; Icons README), for a button that turns the bead; a Form
+ * factor with no drawing keeps the plain `rotate-canvas`. */
+export function rotateBeadIcon(formFactor: string | undefined): IconName {
+  const drawn = `rotate-canvas-${formFactor}`
+  return formFactor && isIconName(drawn) ? drawn : 'rotate-canvas'
 }
 
 /** The sizes the design system uses (README, Iconography): 12 the picker chevron, 14 expand, panel marks and saved check, 15 buttons, 16 links, rows,

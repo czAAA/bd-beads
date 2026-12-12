@@ -67,6 +67,7 @@ export const convert: ConvertTranslations = {
         leastAcross: '横向最少 {n} 颗珠子。',
         result: '{w} × {h} 颗珠子 · {a} × {b} 厘米',
         locked: '画布的珠子和技法：珠子会放在图片在画布上的位置。',
+        moveLoupe: '移动放大镜',
         corners: { 'top-left': '珠子：左上角', 'top-right': '珠子：右上角', 'bottom-right': '珠子：右下角', 'bottom-left': '珠子：左下角' },
       },
       makeEmpty: '去掉一种颜色',

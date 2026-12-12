@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watchPostEffect } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, watchPostEffect } from 'vue'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import { cornerDragged } from '../../domain/convertGrid'
 import { fillBlanks } from '../../domain/fillBlanks'
@@ -11,11 +11,12 @@ import type { HandleId } from '../../rendering/frameHandles'
 import { reachLimit } from '../../rendering/handleSizes'
 import { useResolvedTheme } from '../../theme/useResolvedTheme'
 import AppHandle from '../ui/AppHandle.vue'
+import ConvertGridLoupe from './ConvertGridLoupe.vue'
 
 // The Grid step on the picture (ConvertImage card D2, ticket 1354), lying in the picture's box: first one bead to drag
 // and size by its corners, with a loupe, then the whole grid to drag. Nothing converts while it moves.
 const props = defineProps<{
-  /** The picture as the beads are read from it, drawn whole: what the loupe magnifies. */
+  /** The picture as seen, cropped and turned: what the loupe magnifies. */
   picture: HTMLCanvasElement | undefined
   /** Screen px per picture pixel. */
   scale: number
@@ -53,7 +54,6 @@ const viewStyle = computed(() => ({ left: `${props.view.x}px`, top: `${props.vie
 
 const rootEl = ref<HTMLElement>()
 const gridEl = ref<HTMLCanvasElement>()
-const loupeEl = ref<HTMLCanvasElement>()
 
 /** A design value read off the overlay, with what stands where no style sheet loads. */
 function value(name: string, fallback: string): string {
@@ -102,29 +102,14 @@ watchPostEffect(() => {
   })
 })
 
-// --- The loupe: round the one bead, four times the stage's scale, while a bead is small on screen ------------------
+// --- The loupe's place: kept where its grip put it until the picture changes (ticket 1360) ---------------------------
 
-const loupeShown = computed(() => !whole.value && Math.min(bead.value.width, bead.value.height) < amount('--convert-loupe-size', 160) / amount('--convert-loupe-zoom', 4))
-
-watchPostEffect(() => {
-  const canvas = loupeEl.value
-  const picture = props.picture
-  const { x, y, width, height } = grid.value.oneBead
-  const s = props.scale
-  void theme.value
-  if (!canvas || !picture || !loupeShown.value) return
-  const size = amount('--convert-loupe-size', 160)
-  const zoomed = s * amount('--convert-loupe-zoom', 4)
-  const { context } = fitted(canvas, size, size)
-  if (!context) return
-  const half = size / 2 / zoomed
-  context.drawImage(picture, part.value.x + x + width / 2 - half, part.value.y + y + height / 2 - half, 2 * half, 2 * half, 0, 0, size, size)
-  context.strokeStyle = value('--accent-2', '#000000')
-  context.lineWidth = amount('--convert-grid-cell-line', 2)
-  context.beginPath()
-  context.roundRect?.((size - width * zoomed) / 2, (size - height * zoomed) / 2, width * zoomed, height * zoomed, roundness.value * Math.min(width, height) * zoomed)
-  context.stroke()
-})
+/** Where the grip has put the loupe's centre, from the view's corner; none: it stands beside the bead. */
+const loupeMoved = ref<{ x: number; y: number }>()
+watch(
+  () => [wizard.image.value, ...Object.values(part.value)],
+  () => (loupeMoved.value = undefined),
+)
 
 // --- Dragging: the one bead, one of its corners, or the whole grid ---------------------------------------------------
 
@@ -142,6 +127,10 @@ function cornerStyle(corner: Corner) {
 interface Drag {
   pointerId: number
   corner?: Corner
+  /** Screen px per picture pixel where it was pressed: the picture's, or the loupe's. */
+  scale: number
+  /** Pressed in the loupe, whose picture stays still meanwhile. */
+  inLoupe: boolean
   /** Where the pointer last was, and the one bead as the drag began. */
   x: number
   y: number
@@ -150,12 +139,12 @@ interface Drag {
 }
 const drag = ref<Drag>()
 
-function startDrag(event: PointerEvent, corner?: Corner) {
+function startDrag(event: PointerEvent, corner?: Corner, loupeScale?: number) {
   if (drag.value || props.pinching || (event.pointerType === 'mouse' && event.button !== 0)) return
   event.preventDefault()
   event.stopPropagation()
   ;(event.currentTarget as HTMLElement).focus({ preventScroll: true })
-  drag.value = { pointerId: event.pointerId, corner, x: event.clientX, y: event.clientY, from: { x: event.clientX, y: event.clientY }, start: grid.value.oneBead }
+  drag.value = { pointerId: event.pointerId, corner, scale: loupeScale ?? props.scale, inLoupe: loupeScale !== undefined, x: event.clientX, y: event.clientY, from: { x: event.clientX, y: event.clientY }, start: grid.value.oneBead }
   window.addEventListener('pointermove', onMove)
   window.addEventListener('pointerup', endDrag)
   window.addEventListener('pointercancel', endDrag)
@@ -164,8 +153,7 @@ function startDrag(event: PointerEvent, corner?: Corner) {
 function onMove(event: PointerEvent) {
   const at = drag.value
   if (!at || event.pointerId !== at.pointerId || props.pinching) return
-  const s = props.scale
-  const { start, corner } = at
+  const { start, corner, scale: s } = at
   const travel = { x: (event.clientX - at.from.x) / s, y: (event.clientY - at.from.y) / s }
   if (whole.value) {
     wizard.moveGrid((event.clientX - at.x) / s, (event.clientY - at.y) / s)
@@ -232,7 +220,7 @@ function onKey(event: KeyboardEvent, corner?: Corner) {
         :key="corner"
         class="convert-grid__corner"
         :place="corner"
-        :hot="drag?.corner === corner"
+        :hot="drag?.corner === corner && !drag.inLoupe"
         :limit="reachLimit(bead)"
         :style="cornerStyle(corner)"
         :aria-label="cornerName(corner)"
@@ -242,7 +230,20 @@ function onKey(event: KeyboardEvent, corner?: Corner) {
       />
     </template>
 
-    <canvas v-if="loupeShown" ref="loupeEl" class="convert-grid__loupe" :style="{ left: `${view.x}px`, top: `${view.y}px` }" aria-hidden="true" data-testid="convert-grid-loupe" />
+    <ConvertGridLoupe
+      v-if="!whole"
+      v-model:moved="loupeMoved"
+      :picture="picture"
+      :scale="scale"
+      :view="view"
+      :bead="bead"
+      :roundness="roundness"
+      :label="pill"
+      :held="!!drag?.inLoupe"
+      :hot="drag?.inLoupe ? drag.corner : undefined"
+      @press="startDrag"
+      @key="onKey"
+    />
     <span class="convert-grid__pill" data-testid="convert-grid-pill">{{ pill }}</span>
   </div>
 </template>
@@ -289,22 +290,14 @@ function onKey(event: KeyboardEvent, corner?: Corner) {
   box-shadow: 0 0 0 var(--focus-width) var(--focus-ring);
 }
 
+/* Over the loupe's cone, which starts at the bead's outline. */
+.convert-grid__bead,
 .convert-grid__corner {
-  --handle-color: var(--accent-2);
+  z-index: calc(var(--convert-layer-handle) + 1);
 }
 
-.convert-grid__loupe {
-  position: absolute;
-  z-index: var(--convert-layer-chip);
-  width: var(--convert-loupe-size);
-  height: var(--convert-loupe-size);
-  margin: var(--space-16);
-  pointer-events: none;
-  background: var(--box);
-  border: var(--space-4) solid var(--canvas);
-  border-radius: var(--radius-full);
-  outline: 1px solid var(--line-strong);
-  box-shadow: var(--elevation-3);
+.convert-grid__corner {
+  --handle-color: var(--accent-2);
 }
 
 .convert-grid__pill {

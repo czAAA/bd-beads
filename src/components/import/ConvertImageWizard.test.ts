@@ -1096,6 +1096,23 @@ describe('ConvertImageWizard Width, size and Colors (tickets 0747, 0896)', () =>
     expect(phase()).toBe('whole')
   })
 
+  it('has the loupe for the whole one-bead phase: its corners size the bead, its rim turns the grid (ticket 1360)', async () => {
+    const wide = async (): Promise<PixelData> => ({ width: 400, height: 200, data: new Uint8ClampedArray(400 * 200 * 4).fill(200) })
+    const { wrapper, wizard } = open({ decodeImage: wide })
+    await chooseFile(wrapper, picture())
+    await go(wrapper, 'grid')
+    const loupe = () => wrapper.find('[data-testid="convert-loupe"]')
+
+    expect(loupe().exists()).toBe(true)
+    await wrapper.get('[data-testid="convert-loupe-corner-bottom-right"]').trigger('keydown', { key: 'ArrowRight', shiftKey: true })
+    expect(wizard.gridSize.value).toBe(9)
+    expect(wizard.turned.value).toBe(false)
+    await wrapper.get('[data-testid="convert-loupe-turn"]').trigger('click')
+    expect(wizard.turned.value).toBe(true)
+    await wrapper.get('[data-testid="convert-whole-grid"]').trigger('click')
+    expect(loupe().exists()).toBe(false)
+  })
+
   it('on the Canvas’s own grid has the whole grid only, the Bead, Technique and Turn off with why (ticket 1354)', async () => {
     const { wrapper, wizard } = open()
     await chooseFile(wrapper, picture())

@@ -67,6 +67,7 @@ export const convert: ConvertTranslations = {
         leastAcross: 'The least is {n} beads across.',
         result: '{w} × {h} beads · {a} × {b} cm',
         locked: 'The Canvas\'s bead and technique: the beads go where the picture lies on the Canvas.',
+        moveLoupe: 'Move the loupe',
         corners: { 'top-left': 'Bead: top-left corner', 'top-right': 'Bead: top-right corner', 'bottom-right': 'Bead: bottom-right corner', 'bottom-left': 'Bead: bottom-left corner' },
       },
       makeEmpty: 'Leave a color out',

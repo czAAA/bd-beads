@@ -369,7 +369,7 @@ Approved 2026-12-11 (ConvertImage card, steps 4 to 6); in the app (tickets 1355,
 
 ## The loupe, the bar and the width in cm copy (ticket 1357)
 
-Approved 2026-12-12 (ConvertImage card, The loupe, Turn and Flip on the bar, the width in cm); not yet in the app: tickets 1360 (the loupe), 1361 (the bar) and 1362 (the panel). Turn 90°, Flip left to right, Turn the grid 90°, Compare and "Beads come in step 4." keep their strings; only the bar's two Tooltip bodies are new. "Bead" is one bead, as in the Grid step copy; the unit after Width in beads takes the count's plural form (1 bead, 2 beads; 1 бисеринка, 2 бисеринки, 5 бисеринок). The two reason lines at the least end are written for 1 (ticket 1364), each language's form for one.
+Approved 2026-12-12 (ConvertImage card, The loupe, Turn and Flip on the bar, the width in cm). The loupe's string is in the app; not yet: tickets 1361 (the bar) and 1362 (the panel). Turn 90°, Flip left to right, Turn the grid 90°, Compare and "Beads come in step 4." keep their strings; only the bar's two Tooltip bodies are new. "Bead" is one bead, as in the Grid step copy; the unit after Width in beads takes the count's plural form (1 bead, 2 beads; 1 бисеринка, 2 бисеринки, 5 бисеринок). The two reason lines at the least end are written for 1 (ticket 1364), each language's form for one.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|

@@ -43,9 +43,7 @@ const COPIED: Record<string, string> = {
 
 /** Values of a look approved before it is built (DESIGN.md §6), by the ticket that builds it, which their comment names
  * too. Once the app reads one, take it off this list. */
-const PENDING: Record<string, string> = Object.fromEntries(
-  ['gap', 'fill', 'zoom-min', 'zoom-max', 'cone-alpha', 'grip-width', 'grip-height', 'button'].map((part) => [`--convert-loupe-${part}`, '1360']),
-)
+const PENDING: Record<string, string> = {}
 
 const read = (path: string) => readFileSync(join(repo, path), 'utf8')
 /** A source less its comments. HTML's are cut by splitting: a single regex pass can leave a new `<!--` behind. */

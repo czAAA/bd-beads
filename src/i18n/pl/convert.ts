@@ -67,6 +67,7 @@ export const convert: ConvertTranslations = {
         leastAcross: 'Co najmniej {n} koralików wszerz.',
         result: '{w} × {h} koralików · {a} × {b} cm',
         locked: 'Koralik i technika płótna: koraliki trafią tam, gdzie leży obraz na płótnie.',
+        moveLoupe: 'Przesuń lupę',
         corners: { 'top-left': 'Koralik: lewy górny róg', 'top-right': 'Koralik: prawy górny róg', 'bottom-right': 'Koralik: prawy dolny róg', 'bottom-left': 'Koralik: lewy dolny róg' },
       },
       makeEmpty: 'Pomiń kolor',
