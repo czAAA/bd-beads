@@ -84,7 +84,7 @@ Where the build differs from the sections above, and why:
 - **Convert to beads under a Frame:** positions under a Frame woven and beaded as the Canvas, without a Frame shape, get their beads on the Frame in its own positions; under any other Frame they get none, as it hides the Canvas there and has no positions to match. Where the picture lets the Canvas through, a bead already there stays.
 - **The measure** in the size chip and the popover is the app's estimate ("≈ 4.2 × 2.9 cm", in mm under a centimetre); the Colors stepper's buttons are named "Fewer colors" and "More colors" (ticket 1356).
 - **Set Frame around the picture's Frame** starts on a row (and column) where a Frame may start in the Canvas's Technique, as Frame from Selection's does, so on alternating rows it can be a row taller than the box the picture covers; the Tooltip's size, the preview and its tag show that Frame.
-- **All settings** opens Convert image, whose own limits apply: at least 8 beads a side. Convert image has no turn of its own, so it converts the picture upright at the size the turned picture covers; the bar's own Convert to beads takes it as it lies.
+- **All settings** opens Convert image, whose own limits apply: at least 1 bead on the short side. Convert image has no turn of its own, so it converts the picture upright at the size the turned picture covers; the bar's own Convert to beads takes it as it lies.
 
 ## Canvas strip button
 
