@@ -230,6 +230,17 @@ describe('ExportPanel (ticket 0652)', () => {
     expect(wrapper.find('[data-testid="export-motif-file"]').exists()).toBe(false)
   })
 
+  it('tops the strip\'s panel with no Frame with one accent Export Project file button (ticket 1373)', async () => {
+    const wrapper = mount(ExportPanel, { props: { project: drawn(), scope: 'strip' }, attachTo: document.body })
+    await flushPromises()
+    const button = wrapper.get('[data-testid="export-project-file"]')
+    expect(button.classes()).toContain('app-button--primary')
+    expect(button.text()).toBe(en.panels.project.saveFile)
+    expect(wrapper.findAll('button')[0]!.element).toBe(button.element)
+    await button.trigger('click')
+    expect(wrapper.emitted('export-project-file')).toEqual([[]])
+  })
+
   it('has Fit off, with its reason, and second while nothing is drawn', async () => {
     const wrapper = await mountPanel(empty())
     const fit = wrapper.get('[data-testid="export-fit"]')

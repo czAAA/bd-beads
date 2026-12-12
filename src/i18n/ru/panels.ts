@@ -53,6 +53,8 @@ export const panels: PanelsTranslations = {
       exportPdf: 'PDF',
       saveFile: 'Экспортировать файл проекта',
       saveFileAs: 'Экспортировать файл проекта как…',
+      saveProject: 'Сохранить файл проекта',
+      saveProjectAs: 'Сохранить файл проекта как…',
       deleteThis: 'Удалить проект',
       cancel: 'Отмена',
       save: 'Сохранить',
