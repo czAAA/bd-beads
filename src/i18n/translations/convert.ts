@@ -75,7 +75,18 @@ export interface ConvertTranslations {
         gridSizeValue: string
         smaller: string
         bigger: string
-        across: string
+        widthBeads: string
+        /** The word after Width in beads, by its count. */
+        beadUnit: PluralForms
+        narrower: string
+        wider: string
+        widthCm: string
+        widthCmInfo: string
+        widthCmInfoLabel: string
+        heightBeads: string
+        heightCm: string
+        heightInfo: string
+        heightInfoLabel: string
         fewerAcross: string
         moreAcross: string
         showWhole: string

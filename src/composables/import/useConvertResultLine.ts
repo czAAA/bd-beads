@@ -1,7 +1,6 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useConvertImageWizardState } from './useConvertImageWizard'
 import { estimatedGrams, formatGrams } from '../../domain/beadQuantities'
-import { seenBeadMm } from '../../domain/convertGrid'
 import { formatMm } from '../../domain/projectSize'
 import { blankParts, fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
@@ -25,8 +24,8 @@ export function useConvertResultLine() {
     // Step 3 says the grid and its size: beads × the Bead as laid, a stagger's half bead not added (ticket 1354).
     if (wizard.step.value === 'grid') {
       const { columns: w, rows: h } = wizard.dimensions.value
-      const mm = seenBeadMm({ bead: wizard.bead.value, technique: wizard.technique.value, techniqueSettings: wizard.techniqueSettings.value, turned: wizard.turned.value })
-      return blankParts(words.value.grid.result, { w, h, a: formatMm((w * mm.width) / 10, locale.value), b: formatMm((h * mm.height) / 10, locale.value) })
+      const { width, height } = wizard.sizeCm.value
+      return blankParts(words.value.grid.result, { w, h, a: formatMm(width, locale.value), b: formatMm(height, locale.value) })
     }
     if (!wizard.showsBeads.value) {
       const size = wizard.pictureSize.value!

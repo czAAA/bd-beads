@@ -241,6 +241,19 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     chosenGridSize.value = clamp(part.value.width / beads, gridNow.value.range.min, gridNow.value.range.max)
   }
 
+  /** The grid's size in cm: the beads each way × the bead as laid, the grid's turn included; a stagger's half bead is
+   * not added (ticket 1354). */
+  const beadMm = computed(() => seenBeadMm({ bead: bead.value, ...weave.value, turned: turned.value }))
+  /** One formula for the width shown and the Stepper's ends, so an end compares equal in floating point. */
+  const widthCmOf = (beads: number) => (beads * beadMm.value.width) / 10
+  const sizeCm = computed(() => ({ width: widthCmOf(laid.value.columns), height: (laid.value.rows * beadMm.value.height) / 10 }))
+
+  /** A width in cm sets the Width in beads, rounded to whole beads (ticket 1362). The cm shown, committed as it
+   * stands, sets nothing: it is the true width rounded to tenths. */
+  function setWidthCm(cm: number) {
+    if (cm !== Number(sizeCm.value.width.toFixed(1))) setWidth(Math.max(1, Math.round((cm * 10) / beadMm.value.width)))
+  }
+
   /** The one bead dragged or sized: its centre, kept on the part. */
   function placeBead(centre: { x: number; y: number }) {
     anchor.value = anchorOnPart(centre, part.value)
@@ -828,6 +841,9 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     gridSizeRange: computed(() => gridNow.value.range),
     setGridSize,
     setWidth,
+    setWidthCm,
+    sizeCm,
+    widthCmOf,
     placeBead,
     moveGrid,
     turned: readonly(turned),
