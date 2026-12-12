@@ -1068,6 +1068,58 @@ describe('ConvertImageWizard Width, size and Colors (tickets 0747, 0896)', () =>
     expect(wrapper.find('[data-testid="convert-height"]').exists()).toBe(false)
   })
 
+  it('gives the width in cm linked to the width in beads, and the height in both (ticket 1362)', async () => {
+    const wide = async (): Promise<PixelData> => ({ width: 400, height: 200, data: new Uint8ClampedArray(400 * 200 * 4).fill(200) })
+    const { wrapper, wizard } = open({ decodeImage: wide })
+    await chooseFile(wrapper, picture())
+    await go(wrapper, 'grid')
+    const value = (testid: string) => wrapper.get(`[data-testid="${testid}"]`).text()
+    const sizes = () => ['convert-width-value', 'convert-width-cm-value', 'convert-height-beads', 'convert-height-cm'].map(value)
+    const press = async (testid: string) => {
+      await wrapper.get(`[data-testid="${testid}"]`).trigger('click')
+      await flushPromises()
+    }
+    const type = async (text: string) => {
+      await wrapper.get('[data-testid="convert-width-cm-value"] button').trigger('click')
+      const input = wrapper.get('[data-testid="convert-width-cm-value"] input')
+      await input.setValue(text)
+      await input.trigger('keydown', { key: 'Enter' })
+    }
+
+    // A cube is 1.5 mm.
+    expect(sizes()).toEqual(['50', '7.5', '25', '3.8'])
+    // 8.5 cm is nearest 57 beads, which are 8.55 cm.
+    await press('convert-width-cm-more')
+    expect(sizes()).toEqual(['57', '8.6', '28', '4.2'])
+    await type('6')
+    expect(sizes()).toEqual(['40', '6', '20', '3'])
+    // A comma is taken too, and the field shows the true cm of the whole beads.
+    await type('6,2')
+    expect(sizes().slice(0, 2)).toEqual(['41', '6.2'])
+    expect(wrapper.find('[data-testid="convert-width-cm-reason"]').exists()).toBe(false)
+
+    await type('999')
+    expect(sizes().slice(0, 2)).toEqual(['1280', '192'])
+    expect(value('convert-width-cm-reason')).toBe('The most is 1280 beads across.')
+    await type('0')
+    expect(sizes().slice(0, 2)).toEqual(['16', '2.4'])
+    expect(value('convert-width-cm-reason')).toBe('The least is 8 beads on the short side.')
+
+    // The cm shown, committed as they stand, leave the Grid size as it was.
+    wizard.setGridSize(11)
+    await flushPromises()
+    await type(value('convert-width-cm-value'))
+    expect(wizard.gridSize.value).toBe(11)
+
+    // A Round 11/0 bead is not square, so Turn the grid 90° changes its width across.
+    wizard.beadId.value = 'toho/round/11-0'
+    await flushPromises()
+    const upright = value('convert-width-cm-value')
+    await press('convert-turn-grid')
+    expect(value('convert-width-cm-value')).not.toBe(upright)
+    expect(value('convert-result')).toContain(`${value('convert-width-cm-value')} × ${value('convert-height-cm')} cm`)
+  })
+
   it('places one bead first, then shows the whole grid and back, nudged by arrows (ticket 1354)', async () => {
     const wide = async (): Promise<PixelData> => ({ width: 400, height: 200, data: new Uint8ClampedArray(400 * 200 * 4).fill(200) })
     const { wrapper, wizard } = open({ decodeImage: wide })
