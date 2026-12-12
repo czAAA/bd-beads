@@ -17,7 +17,7 @@ import {
   type ColorSource,
   type FoundColorChoice,
 } from '../../domain/convertColors'
-import { anchorOnPart, anchorWrapped, gridSizeAsked, gridSizeRange, layGrid, onCanvas, turnedBackPoint, turnedBackRect, turnedForthPoint, seenBeadMm, type CanvasLie } from '../../domain/convertGrid'
+import { anchorOnPart, anchorWrapped, gridSizeAsked, gridSizeRange, layGrid, onCanvas, openingGridSize, turnedBackPoint, turnedBackRect, turnedForthPoint, seenBeadMm, type CanvasLie } from '../../domain/convertGrid'
 import { flipPicture, fullCrop, partFlipped, partTurned, startingWidth, turnPicture, turnPictureBack, type PixelCrop } from '../../domain/convertSize'
 import { createProjectFromImage, type CreateProjectInput } from '../../domain/createProject'
 import { approximatePreviewColors, heldColorLookup, nearestColorLookup } from '../../domain/framingPreview'
@@ -205,8 +205,9 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   function gridOf(at: PixelCrop) {
     const base = gridBase(at)
     const range = gridSizeRange(base)
-    const opening = lie.value ? lie.value.kept.width / lie.value.across : at.width / startingWidth(at, kind.value)
-    const gridSize = clamp(chosenGridSize.value ?? opening, range.min, range.max)
+    // From a reference image the Canvas says the size; a picture on its own opens no coarser than 8 beads.
+    const opening = () => (lie.value ? lie.value.kept.width / lie.value.across : openingGridSize(at.width / startingWidth(at, kind.value), range))
+    const gridSize = clamp(chosenGridSize.value ?? opening(), range.min, range.max)
     return { base, range, gridSize }
   }
   /** Where a part of a reference image's picture lies on the Canvas at a Grid size. */

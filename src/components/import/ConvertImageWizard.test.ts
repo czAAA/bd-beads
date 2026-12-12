@@ -1058,8 +1058,8 @@ describe('ConvertImageWizard Width, size and Colors (tickets 0747, 0896)', () =>
     expect(wrapper.find('[data-testid="convert-grid-size-reason"]').exists()).toBe(false)
 
     await type('convert-grid-size-value', '999')
-    expect(value('convert-grid-size-reason')).toBe('The least is 8 beads on the short side.')
-    expect(value('convert-width-reason')).toBe('The least is 8 beads on the short side.')
+    expect(value('convert-grid-size-reason')).toBe('The least is 1 bead on the short side.')
+    expect(value('convert-width-reason')).toBe('The least is 1 bead on the short side.')
     await type('convert-width-value', '9999')
     expect(value('convert-grid-size-reason')).toBe('The most is 1280 × 720 beads.')
     expect(value('convert-width-reason')).toBe('The most is 1280 beads across.')
@@ -1102,8 +1102,8 @@ describe('ConvertImageWizard Width, size and Colors (tickets 0747, 0896)', () =>
     expect(sizes().slice(0, 2)).toEqual(['1280', '192'])
     expect(value('convert-width-cm-reason')).toBe('The most is 1280 beads across.')
     await type('0')
-    expect(sizes().slice(0, 2)).toEqual(['16', '2.4'])
-    expect(value('convert-width-cm-reason')).toBe('The least is 8 beads on the short side.')
+    expect(sizes().slice(0, 2)).toEqual(['2', '0.3'])
+    expect(value('convert-width-cm-reason')).toBe('The least is 1 bead on the short side.')
 
     // The cm shown, committed as they stand, leave the Grid size as it was.
     wizard.setGridSize(11)
