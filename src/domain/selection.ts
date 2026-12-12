@@ -13,6 +13,7 @@ import { paintCells } from './drawing'
 import type { Project } from './project'
 import { isInFinishedRow } from './rowProgress'
 import { blockOnGrid, layerTurn, onScreen, type BlockTurn } from './pasteTurn'
+import { restaggered, staggerOf, type BlockStagger } from './stagger'
 import { aimOf, cellOfBead, copiedFromCustom, inPart, landOnLayout, partAim, partBeads, partPoints, partPositions, partsOf, pointsOfCells, positionsInRectangle, type PlacedColor } from './customSelection'
 import { beadKind, type BeadKind, type PartGrid } from './partGrid'
 
@@ -44,6 +45,9 @@ export interface CopiedBlock {
   points?: readonly PlacedColor[]
   /** The quarter turn on screen of the rows and columns `colors` holds (ticket 1272); absent: upright. */
   turn?: BlockTurn
+  /** The lines of `colors` that sat half a bead along where they were copied (spec 1374), which every landing keeps to;
+   * absent on loom and on a block that came from no one grid. */
+  stagger?: BlockStagger
   /** The Technique and bead direction of the beads it was copied from (ticket 1370): a part of a Custom frame takes
    * only its own. None for a block that came from no one grid. */
   kind?: BeadKind
@@ -203,7 +207,7 @@ export function selectableOn(project: Layered, sheet: LayerSheet): (row: number,
 
 /** Snapshots a Selection's drawn beads on a layer laid on a grid into a block (ticket 437, ADR 0016): trimmed to the
  * bounding box, anchored on the first bead. */
-function copySelection({ beads }: Pick<LayerSheet, 'beads'>, selection: Selection, selectable: (row: number, column: number) => boolean): CopiedBlock | undefined {
+function copySelection({ beads, weave }: Pick<LayerSheet, 'beads' | 'weave'>, selection: Selection, selectable: (row: number, column: number) => boolean): CopiedBlock | undefined {
   const mask = selectionMask(selection)
   const colorIn = (row: number, column: number) => ((!mask || mask(row, column)) && selectable(row, column) ? colorAt(beads, row, column) : null)
   const drawn: GridPosition[] = []
@@ -222,7 +226,10 @@ function copySelection({ beads }: Pick<LayerSheet, 'beads'>, selection: Selectio
     Array.from({ length: right - left + 1 }, (_column, columnOffset) => colorIn(top + rowOffset, left + columnOffset)),
   )
 
-  return { rows: colors.length, columns: colors[0].length, colors, anchor: { row: drawn[0].row - top, column: drawn[0].column - left } }
+  const stagger = staggerOf(weave)
+  const taken = stagger && { ...stagger, start: stagger.along === 'rows' ? top : left }
+
+  return { rows: colors.length, columns: colors[0].length, colors, anchor: { row: drawn[0].row - top, column: drawn[0].column - left }, ...(taken ? { stagger: taken } : {}) }
 }
 
 /** Where a block's painted cells land with its top-left at `at`; empty cells are holes, nothing is clipped (ADR
@@ -252,14 +259,15 @@ export function stampedCells(block: CopiedBlock, at: GridPosition): PastedCell[]
   return pastedCells(block, { row: at.row - block.anchor.row, column: at.column - block.anchor.column })
 }
 
-/** The block as it lands on a layer laid on a grid: turned to lie as it was seen (ticket 1272). */
-function blockFor(project: Project, block: CopiedBlock, layer: Layer, sheet: LayerSheet): CopiedBlock {
-  return blockOnGrid(block, layerTurn(project, layer, sheet), sheet.weave)
+/** The block as it lands on a layer laid on a grid aimed at `at`: turned to lie as it was seen (ticket 1272) and
+ * re-staggered for the line it lands on (spec 1374). */
+function landing(project: Project, block: CopiedBlock, layer: Layer, sheet: LayerSheet, at: GridPosition): { block: CopiedBlock; at: GridPosition } {
+  return restaggered(blockOnGrid(block, layerTurn(project, layer, sheet), sheet.weave), sheet.weave, at)
 }
 
 /** The paste stamp: `block` at `at` on a layer laid on a grid, as one edit (one undo step): the beads put down, and
  * the block's own cells, whose counterparts under Mirror are the rest. */
-function stampBlock(sheet: LayerSheet, block: CopiedBlock, at: GridPosition, mirror: MirrorSetting): { beads: BeadMap; sources: readonly GridPosition[] } {
+function stampBlock(sheet: LayerSheet, { block, at }: ReturnType<typeof landing>, mirror: MirrorSetting): { beads: BeadMap; sources: readonly GridPosition[] } {
   const { edge } = sheet
   // A Frame holds only its own cells: what a stamp puts outside it is dropped (ADR 0066).
   const cells = stampedCells(block, at).filter((cell) => !edge || frameContains(edge, cell))
@@ -338,7 +346,7 @@ function copyCustomSelection(sheet: LayerSheet, selection: Selection): CopiedBlo
 /** Snapshots a part's Selection (ticket 1370): its beads in the part's own rows and columns. */
 function copyPartSelection(sheet: LayerSheet, part: PartGrid, selection: Selection): CopiedBlock | undefined {
   const beads = withColors({}, partBeads(sheet, part))
-  const block = copySelection({ beads }, inPart(part, selection), () => true)
+  const block = copySelection({ beads, weave: part.weave }, inPart(part, selection), () => true)
   const points = block && partPoints(sheet, partPositions(part, selection))
   return block && { ...block, ...(part.turns ? { turn: part.turns as BlockTurn } : {}), kind: part.kind, points }
 }
@@ -348,7 +356,8 @@ function copyPartSelection(sheet: LayerSheet, part: PartGrid, selection: Selecti
  * none. */
 function landedOnPart({ part, cell }: { part: PartGrid; cell: GridPosition }, block: CopiedBlock): ReturnType<typeof landOnLayout> & { refused?: true } {
   if (block.kind && (block.kind.technique !== part.kind.technique || block.kind.direction !== part.kind.direction)) return { landed: [], dropped: 0, refused: true }
-  const cells = stampedCells(blockOnGrid(block, part.turns as BlockTurn, part.weave), cell)
+  const laid = restaggered(blockOnGrid(block, part.turns as BlockTurn, part.weave), part.weave, cell)
+  const cells = stampedCells(laid.block, laid.at)
   const landed = cells.flatMap(({ color, ...at }) => {
     const name = part.nameAt(at)
     return name ? [{ ...name, color }] : []
@@ -374,7 +383,9 @@ function landedOnCustom(sheet: LayerSheet, block: CopiedBlock, at: GridPosition)
   // A copy of no one grid (several parts, another Custom frame) has no kind to match: it lands by its screen places.
   const aimed = block.points && !block.kind ? undefined : partAim(sheet, at)
   if (aimed) return landedOnPart(aimed, block)
-  const points = block.points ?? onScreen(pointsOfCells(sheet, pastedCells(block, { row: 0, column: 0 }), block.anchor), block.turn)
+  // Its cells are placed from the first line, so they are staggered for it (spec 1374).
+  const laid = block.points ? block : restaggered(block, sheet.weave, block.anchor).block
+  const points = block.points ?? onScreen(pointsOfCells(sheet, pastedCells(laid, { row: 0, column: 0 }), laid.anchor), block.turn)
   const aim = aimOf(sheet, at)
   return landOnLayout(sheet, points.map(({ x, y, color }) => ({ x: aim.x + x, y: aim.y + y, color })))
 }
@@ -426,7 +437,7 @@ export function pasteOnLayer(project: Project, block: CopiedBlock, at: GridPosit
   let sources: readonly GridPosition[] = []
   const stamped = (sheet: LayerSheet): BeadMap => {
     if (!sheet.geometry.inRows) return withColors(sheet.beads, landedOnCustom(sheet, block, at).landed)
-    const stamp = stampBlock(sheet, blockFor(project, block, layer, sheet), at, mirror)
+    const stamp = stampBlock(sheet, landing(project, block, layer, sheet, at), mirror)
     sources = stamp.sources
     return stamp.beads
   }
@@ -469,8 +480,8 @@ export function pasteStampOnLayer(project: Project, block: CopiedBlock, at: Grid
   const layer = layerAt(project, at)
   const sheet = layerSheet(project, layer)
   if (!sheet.geometry.inRows) return undefined
-  const laid = blockFor(project, block, layer, sheet)
-  const corner = { row: at.row - laid.anchor.row, column: at.column - laid.anchor.column }
+  const { block: laid, at: aimed } = landing(project, block, layer, sheet, at)
+  const corner = { row: aimed.row - laid.anchor.row, column: aimed.column - laid.anchor.column }
   const { edge } = sheet
   const lands = edge ? (row: number, column: number) => frameContains(edge, { row, column }) : () => true
   return { layer, colors: laid.colors, top: corner.row, left: corner.column, rows: laid.rows, columns: laid.columns, lands }
@@ -513,7 +524,8 @@ export function pasteLostCount(project: Project, block: CopiedBlock, at: GridPos
     const { dropped, refused } = landedOnCustom(sheet, block, at)
     return refused ? { count: 0, loss: 'kind' } : { count: dropped, loss: 'shape' }
   }
-  const cells = stampedCells(blockFor(project, block, layer, sheet), at)
+  const laid = landing(project, block, layer, sheet, at)
+  const cells = stampedCells(laid.block, laid.at)
   return { count: cells.filter((cell) => !frameContains(sheet.edge!, cell)).length, loss: 'edge' }
 }
 

@@ -2322,8 +2322,8 @@ describe('ProjectSurface with a Selection (ticket 414)', () => {
     await surface.trigger('pointerup', { pointerId: 1 })
 
     expect(wrapper.emitted('selection-press')!.map(([, cell]) => cell)).toEqual([{ row: 2, column: 2 }])
-    // By whole stagger cycles, a pair of columns: half a cycle goes the way of the drag.
-    expect(wrapper.emitted('selection-drag')!.map(([cell]) => cell)).toEqual([4, 4, 6, 6].map((column) => ({ row: 2, column })))
+    // A column at a time (spec 1374), the row kept.
+    expect(wrapper.emitted('selection-drag')!.map(([cell]) => cell)).toEqual([3, 4, 5, 6].map((column) => ({ row: 2, column })))
   })
 
   it('under Select, leaves a press on a bead of the selected Piece to the tool, which marks out a new Selection', async () => {

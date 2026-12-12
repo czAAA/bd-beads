@@ -140,12 +140,12 @@ describe('moveLayerSelection (ticket 1013)', () => {
 })
 
 describe('stepMove (ticket 1013)', () => {
-  it('steps a bead where rows and columns stand straight, and a whole cycle across a stagger', () => {
+  it('steps a bead, on a staggered weave too (spec 1374)', () => {
     const loom = canvasWith(PIECE)
     const peyote = canvasWith(PIECE, { technique: 'peyote' })
 
     expect(stepMove(loom, pieceSelectionOnLayer(loom, { row: 10, column: 10 })!, 0, -1)).toEqual({ rows: 0, columns: -1 })
-    expect(stepMove(peyote, pieceSelectionOnLayer(peyote, { row: 10, column: 10 })!, 1, -1)).toEqual({ rows: 1, columns: -2 })
+    expect(stepMove(peyote, pieceSelectionOnLayer(peyote, { row: 10, column: 10 })!, 1, -1)).toEqual({ rows: 1, columns: -1 })
   })
 })
 
@@ -156,13 +156,12 @@ describe('wholeMove (ticket 1013)', () => {
     expect(wholeMove(project, pieceSelectionOnLayer(project, { row: 10, column: 10 })!, 3, -1)).toEqual({ rows: 3, columns: -1 })
   })
 
-  it('moves by a pair of columns on peyote and a pair of rows on brick stitch, so the beads touch as they did', () => {
+  it('moves by every column on peyote and every row on brick stitch, or by a Drop of them (spec 1374)', () => {
     const peyote = canvasWith(PIECE, { technique: 'peyote' })
-    const brick = canvasWith(PIECE, { technique: 'brick' })
+    const brick = canvasWith(PIECE, { technique: 'brick', techniqueSettings: { brickDrop: 2 } })
 
-    expect(wholeMove(peyote, pieceSelectionOnLayer(peyote, { row: 10, column: 10 })!, 3, 3)).toEqual({ rows: 3, columns: 4 })
+    expect(wholeMove(peyote, pieceSelectionOnLayer(peyote, { row: 10, column: 10 })!, 3, 3)).toEqual({ rows: 3, columns: 3 })
     expect(wholeMove(peyote, pieceSelectionOnLayer(peyote, { row: 10, column: 10 })!, 0, -0.4)).toEqual({ rows: 0, columns: 0 })
-    expect(wholeMove(peyote, pieceSelectionOnLayer(peyote, { row: 10, column: 10 })!, 0, -1)).toEqual({ rows: 0, columns: -2 })
     expect(wholeMove(brick, pieceSelectionOnLayer(brick, { row: 10, column: 10 })!, 1, 5)).toEqual({ rows: 2, columns: 5 })
   })
 })
