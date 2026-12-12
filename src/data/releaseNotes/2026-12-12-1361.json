@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "kind": "changed",
+  "line": {
+    "en": "Convert image turns and flips the picture from the bar at every step, and the grid stays as you set it",
+    "ru": "Конвертер поворачивает и отражает изображение с панели на любом шаге, а сетка остаётся как настроена",
+    "uk": "Конвертер повертає й віддзеркалює зображення з панелі на будь-якому кроці, а сітка лишається як налаштована",
+    "be": "Канвертар паварочвае і адлюстроўвае выяву з панэлі на любым кроку, а сетка застаецца як наладжана",
+    "zh": "图片转换的每一步都可从工具条旋转和翻转图片，网格保持你的设置",
+    "es": "Convertir imagen gira y voltea la imagen desde la barra en cada paso, y la cuadrícula queda como la pusiste",
+    "pl": "Konwerter obraca i odbija obraz z paska na każdym etapie, a siatka zostaje tak, jak ją ustawiono"
+  }
+}

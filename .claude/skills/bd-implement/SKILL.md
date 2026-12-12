@@ -16,7 +16,7 @@ Run typechecking regularly and single test files regularly. At the end, and agai
 
 Once done, use /bd-review to review the work. Every item of its `## Needs your call` goes, as it stands, into what your final message leaves for a human.
 
-A user-facing change adds one Release note with its kind, by the rules in `docs/agents/pull-requests.md` (Release notes): a `fix` PR's note is Fixed, the bigger kind wins, and before a note is New ask the owner (say what the maker can now do); a no makes it Changed. In a bulk run you can't ask: the brief carries the owner's answer from planning, so write that kind. Only for a note the brief gives no answer for, and that you find to be New, open the PR with it as New and put `New needs the owner's yes: <what the maker can now do>` as the first line of your report, so the orchestrator asks before it merges. Never name a Version in the title or the ticket.
+A user-facing change adds one Release note with its kind, by the rules in `docs/agents/pull-requests.md` (Release notes): a `fix` PR's note is Fixed, the bigger kind wins, and you pick the kind yourself, never asking the owner. Never name a Version in the title or the ticket.
 
 `npm run test:full` runs the whole visual check too. Settle every visual failure before the first push, never by pushing to see what CI says: a look the work meant to change gets its references remade with `npm run visual:update` (CI's own Linux container, never macOS's Chromium), each changed image read, and committed in the same commit as the change; any other failure is a bug to fix (`docs/testing.md`, Visual baselines). If the machine skipped the full suite, say so in the final message.
 
@@ -28,4 +28,4 @@ Once the PR that completes the ticket is open and ready for review, archive the 
 
 End your final message with a `Skills used:` line listing every skill you invoked during the implementation (e.g. `bd-tdd`, `bd-review`), or `none`.
 
-When a PR was opened, put its link on its own line right after the `Skills used:` line. Then the PR needs no mention anywhere above it (no number, no link), unless the prose itself needs to refer to it.
+When a PR was opened, put its link on its own line right after the `Skills used:` line. When the PR adds a Release note, the next line is `Release note: <New|Changed|Fixed>, <what the maker can now do or what differs>`, so the owner can ask for another kind before merging. Then the PR needs no mention anywhere above it (no number, no link), unless the prose itself needs to refer to it.

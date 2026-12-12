@@ -23,7 +23,7 @@ Act on the summary:
 - **`code files 0`**: the diff touches only docs or config. Review it inline, without sub-agents: read the diff parts, the two briefs and `.claude/agents/bd-reviewer.md` (how to read and what a finding holds) yourself.
 - **`pr title BAD`**: an open PR's title must match `type:[NNNN] Description` (`docs/agents/pull-requests.md`); a mismatch is a hard finding.
 - **`release pr yes`**: a release PR (`release: X.Y.Z`, no ticket; `docs/agents/pull-requests.md`, The release PR) holds only what `npm run release` wrote, so check that and skip the Spec sub-agent.
-- **`release notes`**: if the diff adds or touches a Release note (`src/data/releaseNotes/*.json`), check its kind against the rules in `docs/agents/pull-requests.md` (Release notes) yourself, as a Spec finding: a `fix` PR's note that isn't Fixed, a kind smaller than the change (the bigger kind wins), or a New note with no sign the owner said yes is a hard finding; so is a title or ticket that names a Version, and a note that is deleted or renamed. A user-facing change with no note is a judgement finding.
+- **`release notes`**: if the diff adds or touches a Release note (`src/data/releaseNotes/*.json`), check its kind against the rules in `docs/agents/pull-requests.md` (Release notes) yourself, as a Spec finding: a `fix` PR's note that isn't Fixed, or a kind smaller than the change (the bigger kind wins) is a hard finding; so is a title or ticket that names a Version, and a note that is deleted or renamed. A user-facing change with no note is a judgement finding.
 
 ### 2. Find the spec
 

@@ -42,7 +42,6 @@ export const convert: ConvertTranslations = {
         noPicture: 'Aún no hay imagen',
         fileLine: '{file} · {width}×{height} px',
         beadsLine: '{grid} cuentas · {colors}',
-        turnAndFlip: 'girar y voltear',
       },
       grid: {
         size: 'tamaño',
