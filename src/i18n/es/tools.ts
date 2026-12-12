@@ -190,6 +190,8 @@ export const tools: ToolsTranslations = {
     makeEmpty: 'Toca un color para dejar fuera sus cuentas. Toca el mismo sitio otra vez para recuperarlas.',
     backgroundTool: 'Toca o arrastra sobre las cuentas para conservarlas o quitarlas.',
     compare: 'Muestra la imagen junto a las cuentas. Mantén pulsado para verla en su lugar.',
+    convertTurn: 'Gira la imagen un cuarto a la derecha, con el recorte. La cuadrícula se queda como está.',
+    convertFlip: 'Voltea la imagen, con el recorte. La cuadrícula se queda como está.',
     remapColor: 'Elige el color de cuenta en que se convierte este color de la imagen.',
     emptyColor: 'Quita este color: sus cuentas quedan vacías.',
     list: (names) => `${names.join(', ')}.`,

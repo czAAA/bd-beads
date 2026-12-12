@@ -342,13 +342,13 @@ describe('ConvertImageWizard ways in', () => {
     expect(wrapper.get('[data-testid="convert-file-name"]').text()).toBe('dropped.png')
   })
 
-  it('gives focus to Turn 90°, the panel\'s first control, once the first picture is read from Paste (ticket 0939)', async () => {
+  it('gives focus to Replace, the panel\'s first control, once the first picture is read from Paste (ticket 0939)', async () => {
     const { wrapper } = open({ clipboard: picture('clipboard.png') })
     const paste = wrapper.get('[data-testid="convert-paste"]')
     ;(paste.element as HTMLElement).focus()
     await paste.trigger('click')
     await flushPromises()
-    expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-turn"]').element)
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-panel"] button').element)
   })
 
   it('takes a picture from Paste, and says nothing when the clipboard holds none', async () => {
@@ -745,24 +745,34 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
     const words = en.convertImage.wizard
-    const names = () => wrapper.get('[data-testid="convert-preview-tools"]').findAll('button').map((button) => button.text())
-    expect(names()).toEqual([words.compare])
+    const names = () => wrapper.get('[data-testid="convert-preview-tools"]').findAll('button').map((button) => button.attributes('aria-label') || button.text())
+    const picturePair = [words.turn, words.flipLeftRight]
+    expect(names()).toEqual([...picturePair, words.compare])
     expect(isOff(wrapper, 'convert-compare')).toBe(true)
     await go(wrapper, 'background')
-    expect(names()).toEqual([words.backgroundTool, words.compare])
+    expect(names()).toEqual([...picturePair, words.backgroundTool, words.compare])
     expect(isOff(wrapper, 'convert-compare')).toBe(false)
     await go(wrapper, 'colors')
-    expect(names()).toEqual([words.compare])
+    expect(names()).toEqual([...picturePair, words.compare])
     await go(wrapper, 'colorByColor')
-    expect(names()).toEqual([words.makeEmpty, words.compare])
+    expect(names()).toEqual([...picturePair, words.makeEmpty, words.compare])
   })
 
-  it('turns the picture and flips it from the Crop step', async () => {
+  it('turns the picture and flips it from the floating bar, on every step (ticket 1361)', async () => {
     const { wrapper, wizard } = open()
     await chooseFile(wrapper, picture())
-    await wrapper.get('[data-testid="convert-turn"]').trigger('click')
-    expect([wizard.image.value!.width, wizard.image.value!.height]).toEqual([2, 4])
-    expect(wrapper.get('[data-testid="convert-flip"]').text()).toBe(en.convertImage.wizard.flipLeftRight)
+    for (const step of CONVERT_STEPS) {
+      await go(wrapper, step)
+      const bar = wrapper.get('[data-testid="convert-preview-tools"]')
+      const width = wizard.image.value!.width
+      await bar.get('[data-testid="convert-turn"]').trigger('click')
+      expect(wizard.image.value!.width).not.toBe(width)
+      const flip = bar.get('[data-testid="convert-flip"]')
+      expect(flip.attributes('aria-label')).toBe(en.convertImage.wizard.flipLeftRight)
+      const unflipped = wizard.image.value
+      await flip.trigger('click')
+      expect(wizard.image.value).not.toBe(unflipped)
+    }
   })
 
   it('makes a color empty with Leave a color out’s tap, and brings it back with a tap on its empty place, in step with Color by color', async () => {

@@ -192,6 +192,8 @@ export const tools: ToolsTranslations = {
     makeEmpty: 'Dotknij koloru, by pominąć jego koraliki. Dotknij tego samego miejsca jeszcze raz, by je przywrócić.',
     backgroundTool: 'Dotknij lub przeciągnij po koralikach, by je zachować lub usunąć.',
     compare: 'Pokaż obraz obok koralików. Przytrzymaj, by zobaczyć go w ich miejscu.',
+    convertTurn: 'Obraca obraz o ćwierć w prawo razem z kadrowaniem. Siatka zostaje bez zmian.',
+    convertFlip: 'Odbija obraz razem z kadrowaniem. Siatka zostaje bez zmian.',
     remapColor: 'Wybierz kolor koralików, którym stanie się ten kolor obrazu.',
     emptyColor: 'Pomiń ten kolor: jego koraliki zostaną puste.',
     list: (names) => `${names.join(', ')}.`,

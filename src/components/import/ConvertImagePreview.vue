@@ -34,7 +34,7 @@ import LoadingState from '../ui/LoadingState.vue'
 
 // Convert image's picture and beads (ConvertImage card D1, DS-3; tickets 0747, 0780, 0787, 0896, 0909, 1353): the drop
 // zone before a picture, the picture itself on the first three steps (the crop's handles on Crop), then the beads, the
-// found background left bare (ticket 1355), the floating bar the step's tool and Compare; a pointed-at color is rimmed.
+// found background left bare (ticket 1355), the floating bar Turn, Flip, the step's tool and Compare; a pointed-at color is rimmed.
 const props = withDefaults(defineProps<{ layout?: ConvertLayout }>(), { layout: 'desktop' })
 const emit = defineEmits<{ paste: [] }>()
 /** Phone, Tablet and Side (DS-4, ticket 0911): the beads fit close, with the bar and zoom chip of the phone. */
@@ -52,6 +52,8 @@ const actions = {
   makeEmpty: controlAction('make-empty'),
   background: controlAction('convert-background'),
   compare: controlAction('convert-compare'),
+  turn: controlAction('convert-turn'),
+  flip: controlAction('convert-flip'),
 }
 
 const paneEl = ref<HTMLElement>()
@@ -697,6 +699,9 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="convert-preview__tools" :data-layout="layout" :class="{ 'convert-preview__tools--narrow': narrow && !toolWords }" data-testid="convert-preview-tools">
+      <IconButton variant="plain" :icon-size="16" :action="actions.turn" data-testid="convert-turn" @click="wizard.turn" />
+      <IconButton variant="plain" :icon-size="16" :action="actions.flip" data-testid="convert-flip" @click="wizard.flip" />
+      <span class="convert-preview__divider" aria-hidden="true" />
       <template v-if="stepTool === 'background'">
         <IconButton v-if="!toolWords" variant="plain" :icon-size="16" :action="actions.background" :selected="tool === 'background'" data-testid="convert-tool-background" @click="pickTool('background')" />
         <AppButton v-else variant="text" :action="actions.background" :selected="tool === 'background'" data-testid="convert-tool-background" @click="pickTool('background')" />
