@@ -75,9 +75,12 @@ export interface PanelsTranslations {
       exportHeading: string
       exportPng: string
       exportPdf: string
-      /** Save and Save as (ADR 0090, ticket 0796): the Project panel rows and the actions' names. */
+      /** Save and Save as (ADR 0090, ticket 0796): the actions' names, as the Export panel, notices and keys help say them. */
       saveFile: string
       saveFileAs: string
+      /** The Project panel's own words for the two (ticket 1373): its head is about saving. */
+      saveProject: string
+      saveProjectAs: string
       deleteThis: string
       cancel: string
       save: string

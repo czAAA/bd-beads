@@ -29,7 +29,7 @@ const props = defineProps<{
   sinceFile?: SinceFile
   /** The Project's Linked file's name, else its last file's (ADR 0090, ticket 0859): in the button's Tooltip. */
   lastFileName?: string
-  /** Export Project file as… is offered only where the browser can link a file (ADR 0090). */
+  /** Save Project file as… is offered only where the browser can link a file (ADR 0090). */
   canSaveAs?: boolean
 }>()
 const emit = defineEmits<{
@@ -83,14 +83,14 @@ const buttonBody = computed(() => [props.lastFileName ?? '.openbeads', ...fileMe
       </div>
     </div>
 
-    <!-- The Project file line (tickets 1192, 1343): Export Project file at the start, the file's state in the save state's
+    <!-- The Project file line (tickets 1192, 1343): Save Project file at the start, the file's state in the save state's
          own style at the end, a tick or a cross, the why in its Tooltip. -->
     <div class="project-head__file-row">
       <div class="project-head__file-actions">
-        <AppButton variant="primary" size="sm" :icon="saveFile.icon" :label="saveFile.name(t)" :tooltip="{ body: buttonBody }" data-testid="save-project-file" @click="emit('save-project-file')">
-          {{ saveFile.name(t) }}
+        <AppButton variant="primary" size="sm" :icon="saveFile.icon" :label="t.panels.project.saveProject" :tooltip="{ body: buttonBody }" data-testid="save-project-file" @click="emit('save-project-file')">
+          {{ t.panels.project.saveProject }}
         </AppButton>
-        <IconButton v-if="canSaveAs" variant="plain" :icon="saveFileAs.icon" :label="saveFileAs.name(t)" tooltip data-testid="save-project-file-as" @click="emit('save-project-file-as')" />
+        <IconButton v-if="canSaveAs" variant="plain" :icon="saveFileAs.icon" :label="t.panels.project.saveProjectAs" tooltip data-testid="save-project-file-as" @click="emit('save-project-file-as')" />
       </div>
       <AppTooltip class="project-head__file-tip" :name="t.panels.project.savedDevice" :body="t.saveReminder.body" :meta="fileMeta" :announce="false">
         <div

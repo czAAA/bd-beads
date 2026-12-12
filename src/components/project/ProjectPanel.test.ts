@@ -41,7 +41,7 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     expect(wrapper.get('[data-testid="project-rows"]').find('.panel-section__header').exists()).toBe(false)
     expect(wrapper.get('[data-testid="project-delete"]').classes()).toContain('panel-item--danger')
     expect(wrapper.get('[data-testid="project-clear"]').text()).toBe(en.panels.project.clear)
-    expect(wrapper.get('[data-testid="save-project-file"]').text()).toBe(en.panels.project.saveFile)
+    expect(wrapper.get('[data-testid="save-project-file"]').text()).toBe(en.panels.project.saveProject)
     expect(wrapper.get('[data-testid="save-project-file"]').element.closest('[data-testid="project-head"]')).not.toBeNull()
   })
 
@@ -85,12 +85,12 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
     expect(again.find('[data-testid="project-export-rows"]').exists()).toBe(false)
   })
 
-  it('offers Export Project file as… only where the browser can link a file (ADR 0090)', async () => {
+  it('offers Save Project file as… only where the browser can link a file (ADR 0090)', async () => {
     const wrapper = mountPanel()
     expect(wrapper.find('[data-testid="save-project-file-as"]').exists()).toBe(false)
 
     await wrapper.setProps({ lastFileName: 'Moth.openbeads', canSaveAs: true })
-    expect(wrapper.get('[data-testid="save-project-file-as"]').attributes('aria-label')).toBe(en.panels.project.saveFileAs)
+    expect(wrapper.get('[data-testid="save-project-file-as"]').attributes('aria-label')).toBe(en.panels.project.saveProjectAs)
     await wrapper.get('[data-testid="save-project-file-as"]').trigger('click')
     expect(wrapper.emitted('save-project-file-as')).toHaveLength(1)
   })
