@@ -24,7 +24,7 @@ import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, pass
 import { dropShadow, showsShadow } from './raisedShadow'
 import { canvasLook } from './projectRenderer'
 import { drawDraftBeads, drawsDraft } from './draftRenderer'
-import { drawTile, markLookAt, markLookOf, tileEdgeColorOf } from './tonalTiles'
+import { drawTile, markLookAt, markLookOf } from './tonalTiles'
 import { beadsOfLayer, firstFrameId, quarterTurnOf, frameById } from '../domain/layerRecord'
 import { isMirrorOn, mirrorLines, shapeOwnAxes, type MirrorSetting } from '../domain/mirror'
 import type { LayoutPoint, LayoutSymmetry } from '../domain/frameLayout'
@@ -226,7 +226,7 @@ function sizeOf(bead: PassCell, side: number): { size: number; width?: number; h
  * bead (ticket 1251). */
 function drawRaisedEmpty(context: DrawingContext, box: PassCell, cornerRadius: number, deviceScale: number, theme: ProjectTheme, tiles: boolean): void {
   const mark = markLookOf(theme, tiles)
-  if (mark.tiles) drawTile(context, { x: box.x, y: box.y, width: box.width, height: box.height, cornerRadius: bodyCorner(cornerRadius, box.width, box.height, theme) }, mark.color, tileEdgeColorOf(theme.canvas), deviceScale)
+  if (mark.tiles) drawTile(context, { x: box.x, y: box.y, width: box.width, height: box.height, cornerRadius }, mark.color, theme, deviceScale)
   else drawFlatBead(context, { x: box.x, y: box.y, ...sizeOf(box, box.width), cornerRadius, color: null, dimmed: false, deviceScale, theme })
 }
 

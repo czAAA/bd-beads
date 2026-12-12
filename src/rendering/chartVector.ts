@@ -295,6 +295,13 @@ function drawPart(content: PageDrawing, project: Project, plan: PrintPlan, part:
     }
   }
 
+  // A round empty position wears a round bead's edge while Empty grid is on.
+  for (const { box, color } of beads) {
+    if (!round || color !== null || !look.emptyGrid) continue
+    const [wide, tall] = [box.width * K, box.height * K]
+    content.roundRect((chart.x + box.x) * K, (chart.y + box.y) * K, wide, tall, touchingCorner(wide, tall), { stroke: colors.lineStrong, lineWidth: LINE_CELL })
+  }
+
   // Over the fills, each square bead's own border round its cell (ticket 1126), an empty one's too while Empty grid is on;
   // a shared edge is one hairline. No line every 5th or 10th and no edge: a round bead carries its own edge alone. No edge
   // touching a solid black bead is drawn, so paper keeps it apart.

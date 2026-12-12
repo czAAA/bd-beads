@@ -20,7 +20,7 @@
   --convert-loupe-size: 160px; /* ConvertImage card (ticket 1351, D2): the Grid step's loupe, at the stage's top-left in the one-bead phase. */
   --convert-loupe-zoom: 4; /* ConvertImage card (ticket 1351, D2): the loupe shows the cell and its neighbours at 4× the stage's own scale. */
   --convert-grid-cell-line: 2px; /* ConvertImage card (ticket 1351, D2): the one bead's `accent-2` outline on the picture. */
-  --convert-grid-gap-alpha: 90%; /* ConvertImage card (ticket 1351, D2): the tiles' 1.5px gap over the picture, `ink` at this strength. */
+  --convert-grid-gap-alpha: 90%; /* ConvertImage card (ticket 1351, D2): the tiles' 1px gap over the picture, `ink` at this strength. */
   --convert-grid-edge: 1.5px; /* ConvertImage card (ticket 1351, D2): the `canvas` edge each side of a gap over the picture, so it reads on pale and dark parts. */
   --convert-grid-edge-alpha: 70%; /* ConvertImage card (ticket 1351, D2): that edge's strength. */
   --convert-found-fresh: 75%; /* ConvertImage card (ticket 1352, D3): while How much to take moves, the beads the drag has just added to the found area, `accent-2` at this strength; approved 2026-12-11. */

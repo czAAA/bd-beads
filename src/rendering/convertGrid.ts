@@ -1,5 +1,6 @@
 import { describeWeave, type Weave, type WeaveDescription } from '../domain/weave'
-import { addTilePath, TILE_INSET_PX, tileColorOf } from './tonalTiles'
+import { BEAD_GAP_PX, LIGHT_THEME } from './beadLook'
+import { addTilePath, tileColorOf } from './tonalTiles'
 
 // The Grid step's tiles over the picture (ConvertImage card D2, ticket 1354): the editor's tiles, unfilled on the
 // picture and filled past it. Drawn as one repeating tile of the lattice, so a grid of a million beads costs one fill.
@@ -45,7 +46,7 @@ function pattern(context: CanvasRenderingContext2D, { cell, offset, pixelRatio, 
   const copies = beads.flatMap((bead) => [-1, 0, 1].flatMap((across) => [-1, 0, 1].map((down) => ({ ...bead, x: bead.x + across * size.width, y: bead.y + down * size.height }))))
   const path = (inset = 0) => {
     pen.beginPath()
-    for (const bead of copies) addTilePath(pen, { ...bead, cornerRadius: corner }, inset)
+    for (const bead of copies) addTilePath(pen, { ...bead, cornerRadius: corner }, LIGHT_THEME, inset)
   }
   paint(pen, path)
   const made = context.createPattern(bitmap, 'repeat')
@@ -84,10 +85,10 @@ export function drawConvertGrid(context: CanvasRenderingContext2D, drawing: Conv
     pen.strokeStyle = colors.canvas
     path(edge / 2)
     pen.stroke()
-    pen.lineWidth = 2 * TILE_INSET_PX
+    pen.lineWidth = BEAD_GAP_PX
     pen.globalAlpha = colors.gapAlpha
     pen.strokeStyle = colors.ink
-    path(-TILE_INSET_PX)
+    path(-BEAD_GAP_PX / 2)
     pen.stroke()
   })
   if (!gaps) return

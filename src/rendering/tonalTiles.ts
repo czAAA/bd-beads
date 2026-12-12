@@ -1,5 +1,5 @@
 import { BLACK_WHITE_BALANCE, channelsOf, fromCielab, mix, relativeLuminance, toCielab, toHex } from '../domain/color'
-import { RIM_PX, type DrawingContext, type ProjectTheme, type TouchingShapes } from './beadLook'
+import { beadOutline, type BeadCellBox, type DrawingContext, type ProjectTheme, type TouchingShapes } from './beadLook'
 import { drawsDraft } from './draftRenderer'
 import { cachedSprite } from './sprites'
 
@@ -12,20 +12,9 @@ import { cachedSprite } from './sprites'
  * @internal Exported for that tuning; tests check a tile against it. */
 export const TILE_STEP_L = 6.5
 
-/** How far a tile stands in from its position's cell on every side, in grid px: the gap between two is twice it.
- * @internal Tests check the tile's shape against it. */
-export const TILE_INSET_PX = 0.75
-
-/** The least a tile's corner is rounded, in grid px, a square Technique's included. */
-const TILE_LEAST_CORNER_PX = 1.5
-
 /** How far toward the tile's color the gap goes: about 3.8 L* left of the tile's 6.5, 1.11:1, so the grid is calm
  * everywhere on the Canvas. */
 const GAP_TOWARD_TILE = 0.42
-
-/** How far the edge just inside a Frame's empty tile steps from the Frame's Background toward ink, in L*: twice the
- * tile's, so the 1.5px gap between two tiles in a row shows (an empty brick row read as one bar without it). */
-const TILE_EDGE_STEP_L = 2 * TILE_STEP_L
 
 const steppedColors = new Map<string, string>()
 
@@ -49,13 +38,6 @@ const gapColors = new Map<string, string>()
 /** The tile on a Background: the color moved TILE_STEP_L toward ink. */
 export function tileColorOf(background: string): string {
   return steppedToInk(background, TILE_STEP_L)
-}
-
-/** The edge of a Frame's empty tile on the Frame's Background (ticket 1001 follow-up, BeadBoard card, Tonal tiles): the
- * Background moved TILE_EDGE_STEP_L toward ink, so every empty position of the Frame reads as a bead of its own.
- * @internal Tests name the edge a Background gives. */
-export function tileEdgeColorOf(background: string): string {
-  return steppedToInk(background, TILE_EDGE_STEP_L)
 }
 
 /** The gap between tiles on a Background: the Background moved GAP_TOWARD_TILE of the way to its tile (Night `#202020`
@@ -90,23 +72,13 @@ export function markLookAt(theme: ProjectTheme, deviceScale: number): MarkLook {
   return markLookOf(theme, !drawsDraft(deviceScale))
 }
 
-/** One position's cell and the corner its Technique rounds a bead by, in grid px. */
-export interface TileCell {
-  x: number
-  y: number
-  width: number
-  height: number
-  cornerRadius: number
-}
-
-/** Adds the tile of a cell to the current path: the cell TILE_INSET_PX in on every side (`further` more for the inside
- * of its edge), its corner the one `bodyCorner` gives the bead and never under TILE_LEAST_CORNER_PX. */
-export function addTilePath(context: DrawingContext, { x, y, width, height, cornerRadius }: TileCell, further = 0): void {
-  const inset = TILE_INSET_PX + further
-  const [left, top] = [x + inset, y + inset]
-  const [right, bottom] = [x + width - inset, y + height - inset]
-  const corner = Math.max(TILE_LEAST_CORNER_PX, cornerRadius) - further
-  const radius = Math.max(0, Math.min(corner, (right - left) / 2, (bottom - top) / 2))
+/** Adds the tile of a cell to the current path: the outline of the bead that will lie on it (`beadOutline`), `further`
+ * in from it on every side (out where negative). */
+export function addTilePath(context: DrawingContext, cell: BeadCellBox, shape: TouchingShapes, further = 0): void {
+  const outline = beadOutline(cell, shape)
+  const [left, top] = [outline.x + further, outline.y + further]
+  const [right, bottom] = [outline.x + outline.width - further, outline.y + outline.height - further]
+  const radius = Math.max(0, Math.min(outline.radius - further, (right - left) / 2, (bottom - top) / 2))
   context.moveTo(left + radius, top)
   context.arcTo(right, top, right, bottom, radius)
   context.arcTo(right, bottom, left, bottom, radius)
@@ -116,31 +88,21 @@ export function addTilePath(context: DrawingContext, { x, y, width, height, corn
 }
 
 /** Fills the tiles of many cells in one path, in `color`: the few a Position marks tile repeats. */
-export function fillTiles(context: DrawingContext, cells: readonly TileCell[], color: string): void {
+export function fillTiles(context: DrawingContext, cells: readonly BeadCellBox[], color: string, shape: TouchingShapes): void {
   if (!cells.length) return
   context.beginPath()
-  for (const cell of cells) addTilePath(context, cell)
+  for (const cell of cells) addTilePath(context, cell, shape)
   context.fillStyle = color
   context.fill()
 }
 
-/** A tile in `color` with an edge a flat bead's rim wide (RIM_PX) just inside it in `edge`. */
-function fillEdgedTile(context: DrawingContext, cell: TileCell, color: string, edge: string): void {
-  fillTiles(context, [cell], color)
-  context.beginPath()
-  addTilePath(context, cell)
-  addTilePath(context, cell, RIM_PX)
-  context.fillStyle = edge
-  context.fill('evenodd')
-}
-
-/** One empty position of the Frame as its tile, edged in `edge` (`tileEdgeColorOf` the Frame's Background), blitted
- * from a bitmap made once at its size on the screen: a Frame can hold tens of thousands, too many to fill as paths. */
-export function drawTile(context: DrawingContext, cell: TileCell, color: string, edge: string, deviceScale: number): void {
+/** One empty position of the Frame as its tile, blitted from a bitmap made once at its size on the screen: a Frame can
+ * hold tens of thousands, too many to fill as paths. */
+export function drawTile(context: DrawingContext, cell: BeadCellBox, color: string, shape: TouchingShapes, deviceScale: number): void {
   const { x, y, width, height, cornerRadius } = cell
   const [across, down] = [Math.max(1, Math.round(width * deviceScale)), Math.max(1, Math.round(height * deviceScale))]
-  const key = `tile|${across}|${down}|${width}x${height}|${cornerRadius}|${color}|${edge}`
-  const sprite = cachedSprite(key, across, width, (own) => fillEdgedTile(own, { ...cell, x: 0, y: 0 }, color, edge), down)
+  const key = `tile|${across}|${down}|${width}x${height}|${cornerRadius}|${color}|${!!shape.ownColorRim}`
+  const sprite = cachedSprite(key, across, width, (own) => fillTiles(own, [{ ...cell, x: 0, y: 0 }], color, shape), down)
   if (sprite) context.drawImage(sprite, x, y, width, height)
-  else fillEdgedTile(context, cell, color, edge)
+  else fillTiles(context, [cell], color, shape)
 }

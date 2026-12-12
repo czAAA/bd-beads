@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "kind": "changed",
+  "line": {
+    "en": "Empty places in the grid have the same shape and size as the beads you put on them",
+    "ru": "Пустые места в сетке той же формы и размера, что и бисер, который на них ляжет",
+    "uk": "Порожні місця в сітці мають ту саму форму й розмір, що й бісер, який на них ляже",
+    "be": "Пустыя месцы ў сетцы маюць тую ж форму і памер, што і бісер, які на іх ляжа",
+    "zh": "网格中的空位与放上去的珠子形状和大小一致",
+    "es": "Los huecos de la cuadrícula tienen la misma forma y tamaño que las cuentas que pones en ellos",
+    "pl": "Puste miejsca w siatce mają ten sam kształt i rozmiar co koraliki, które na nich układasz"
+  }
+}

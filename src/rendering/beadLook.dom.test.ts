@@ -126,15 +126,16 @@ describe('the own-color rim', () => {
     expect(named('fill')[0]!.fillStyle).toBe(faded)
   })
 
-  it('leaves an empty position as it is, in the faint `bead-rim` a gap in from its cell', () => {
+  it('leaves an empty position as it is, in the faint `bead-rim`, shaped as a painted bead\'s body', () => {
     const { context, named } = recordingContext()
 
     drawFlatBead(context, bead({ color: null }))
 
-    expect(named('fillRect').map((call) => [call.fillStyle, ...call.args])).toEqual([
-      [blendOver(LIGHT_THEME.rim, LIGHT_THEME.emptyBead), 40.5, 20.5, 19, 19],
-      [LIGHT_THEME.emptyBead, 41.25, 21.25, 17.5, 17.5],
+    expect(named('roundRect').map((call) => call.args)).toEqual([
+      [40.5, 20.5, 19, 19, 1.25],
+      [41.25, 21.25, 17.5, 17.5, 0.5],
     ])
+    expect(named('fill').map((call) => call.fillStyle)).toEqual([blendOver(LIGHT_THEME.rim, LIGHT_THEME.emptyBead), LIGHT_THEME.emptyBead])
     expect(named('createRadialGradient')).toHaveLength(0)
   })
 
