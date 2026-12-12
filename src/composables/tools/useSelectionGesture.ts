@@ -215,6 +215,11 @@ export function useSelectionGesture(
       }
     }
     const lost = pasteLostCount(project, block, at)
+    // A part of another Technique or bead direction takes none of the block (ticket 1370): no Edit, only the why.
+    if (lost.loss === 'kind') {
+      onClipped(lost.count, lost.loss)
+      return
+    }
     const put = (from: Project, painted: CopiedBlock) => pasteOnLayer(from, painted, at, mirror())
     const outcome = edit('drawing', (current) => (rule ? rule.paste(current, block, layer, put) : put(current, block)))
     if (lost.count > 0 && outcome.kind === 'applied') onClipped(lost.count, lost.loss)

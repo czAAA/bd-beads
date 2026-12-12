@@ -266,14 +266,15 @@ export interface SurfaceView {
   frameCellAt(point: Scroll): (GridPosition & { layer: FrameRef }) | undefined
   /** The bead position nearest a point, gaps and rounded corners included, in a layer's own rows and columns (a Custom
    * frame's: the cells of its rectangle): what dragging a Selection needs. */
-  pointToCell(point: Scroll, layer?: ViewLayer): GridPosition
+  /** `column` of a part's Selection counts in that part's grid (ticket 1370). */
+  pointToCell(point: Scroll, layer?: ViewLayer, column?: number): GridPosition
   /** The cell nearest a point of the rectangle a layer lies in (see `laidBox`): what resizing a Frame needs. */
   pointToLaidCell(point: Scroll, layer?: ViewLayer): GridPosition
   /** Where the middle of a cell of the rectangle a layer lies in is (see `pointToLaidCell`): the cell alone, without the
    * half bead a block's box adds on a staggered Weave. */
   laidCentre(cell: GridPosition, layer?: ViewLayer): Scroll
   /** How far a layer's rows and columns lie turned on screen, clockwise: which of them a handle on a side drags. */
-  cellTurn(layer?: ViewLayer): Rotation
+  cellTurn(layer?: ViewLayer, column?: number): Rotation
   /** The bead position a drag pressed at `pressed` (grid space, `pointToGrid`) has carried `from` to, the pointer now
    * at `point`: as far as the pointer went, in whole beads, or in whole stagger cycles of the layer's Weave, which is
    * how a Piece moves (ticket 1150). Not the position under the pointer: on a staggered Weave that one zigzags. */
@@ -312,7 +313,7 @@ export function inGridPx({ x, y, width, height }: Region): Region {
 }
 
 /** A turned grid's `ownToLaid` in grid px, as a canvas's `transform` takes it; none where rows and columns lie as drawn. */
-export function ownToLaidPx({ ownToLaid }: LayerGeometry): [number, number, number, number, number, number] | undefined {
+export function ownToLaidPx({ ownToLaid }: Pick<LayerGeometry, 'ownToLaid'>): [number, number, number, number, number, number] | undefined {
   if (!ownToLaid) return undefined
   const [a, b, c, d, e, f] = ownToLaid
   return [a, b, c, d, e * CELL_SIZE_PX, f * CELL_SIZE_PX]
@@ -390,14 +391,14 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
   }
   /** The turned grid of a layer as a transform of its own px: from its rows and columns to where they lie; none where
    * they lie as drawn. */
-  const turnOf = ({ geometry }: Layer): Affine | undefined => {
+  const turnOf = ({ geometry }: { geometry: Pick<LayerGeometry, 'ownToLaid'> }): Affine | undefined => {
     const matrix = ownToLaidPx(geometry)
     if (!matrix) return undefined
     const [a, b, c, d, e, f] = matrix
     return { a, b, c, d, e, f }
   }
   /** A layer's px as its rows and columns count them, of a point of its px as it lies. */
-  const unturned = (layer: Layer, point: Scroll): Scroll => {
+  const unturned = (layer: { geometry: Pick<LayerGeometry, 'ownToLaid'> }, point: Scroll): Scroll => {
     const turn = turnOf(layer)
     return turn ? applied(inverted(turn), point.x, point.y) : point
   }
@@ -495,6 +496,8 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
     },
     beadBox: (box, name) => {
       const layer = layerNamed(name)
+      const part = layer.geometry.parts?.of(box.column)
+      if (part) return inViewport(displayedBox({ ...box, column: box.column - part.base }, zoom, { ...layer, weave: part.weave }, turnOf({ geometry: part })))
       return inViewport(displayedBox(box, zoom, layer, turnOf(layer)))
     },
     laidBox: (box, layer) => inViewport(displayedBox(box, zoom, layerNamed(layer))),
@@ -521,6 +524,12 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const hit = sheetAt(point)
       if (!hit || hit.on.layer.geometry.grid) return undefined
       const { layer: laidOut, laid, ref } = hit.on
+      // A Fringe earring's parts each count in a grid of their own (ticket 1370).
+      const { parts } = laidOut.geometry
+      if (parts) {
+        const at = { x: hit.at.x / CELL_SIZE_PX, y: hit.at.y / CELL_SIZE_PX }
+        return { ...parts.at(at).cellAt(at), layer: ref }
+      }
       const own = unturned(laidOut, hit.at)
       const cell = cellIn(laidOut, own.x, own.y)
       // Within its own rows and columns where it has them, else the rectangle it lies in.
@@ -532,8 +541,13 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const hit = pointToHit(point)
       return hit && { row: hit.row, column: hit.column }
     },
-    pointToCell: (point, layer) => {
+    pointToCell: (point, layer, column) => {
       const on = layerNamed(layer)
+      const part = column === undefined ? undefined : on.geometry.parts?.of(column)
+      if (part) {
+        const at = ownPoint(on, point)
+        return part.cellAt({ x: at.x / CELL_SIZE_PX, y: at.y / CELL_SIZE_PX })
+      }
       const own = unturned(on, ownPoint(on, point))
       return cellIn(on, own.x, own.y)
     },
@@ -548,20 +562,23 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const at = placed(layer, box.x + box.width / 2, box.y + box.height / 2, zoom)
       return { x: at.x - scroll.x, y: at.y - scroll.y }
     },
-    cellTurn: (name) => {
+    cellTurn: (name, column) => {
       const sheet = sheetNamed(layerNamed(name))
-      return nearestQuarterTurn((sheet?.rotation ?? rotation) + (sheet?.cellTurns ?? 0) * 90)
+      const part = column === undefined ? undefined : sheet?.layer.geometry.parts?.of(column)
+      return nearestQuarterTurn((sheet?.rotation ?? rotation) + (part?.turns ?? sheet?.cellTurns ?? 0) * 90)
     },
     carriedCell: (from, pressed, point, layer, byCycles = false) => {
       const on = layerNamed(layer)
-      const { weave } = on
+      const part = on.geometry.parts?.of(from.column)
+      const weave = part?.weave ?? on.weave
       const { across, down } = beadStepPx(weave)
       // How far the pointer went in the layer's own px: the Frame's through its own transform where it has one.
       const [gridX, gridY] = toGrid(point)
       const own = !!sheetNamed(on)?.own
       const now = own ? ownPoint(on, point) : { x: gridX / on.scale, y: gridY / on.scale }
       const then = own ? ownPoint(on, gridPoint(pressed.x, pressed.y)) : { x: pressed.x / on.scale, y: pressed.y / on.scale }
-      const went = difference(unturned(on, now), unturned(on, then))
+      const counted = part ? { geometry: part } : on
+      const went = difference(unturned(counted, now), unturned(counted, then))
       const rows = wholeCycles(went.y / down, byCycles ? rowCycle(weave) : 1)
       const columns = wholeCycles(went.x / across, byCycles ? columnCycle(weave) : 1)
       return { row: from.row + rows, column: from.column + columns }

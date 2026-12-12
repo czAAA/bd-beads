@@ -264,7 +264,7 @@ export function describeWeave(weave: Weave): WeaveDescription {
 const techniqueDescriptions = new Map<Technique, WeaveDescription>()
 
 /** A Technique's own description, with no settings or Bead: what its facts and row values are read from, per bead. */
-function describeTechnique(technique: Technique): WeaveDescription {
+export function describeTechnique(technique: Technique): WeaveDescription {
   let known = techniqueDescriptions.get(technique)
   if (!known) {
     known = describeWeave({ technique })

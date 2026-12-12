@@ -1,3 +1,4 @@
+import { partGrids, type PartGrids } from './partGrid'
 import type { Rect } from './canvas'
 import type { ShapedSheet } from './frameShape'
 import { layoutNeighbors, layoutPosition, layoutPositionAt, type FrameLayout, type LayoutPoint, type LayoutSymmetry } from './frameLayout'
@@ -38,6 +39,8 @@ export interface LayerGeometry {
    * 0677, 0734) and which positions of the line either side a bead of `line` touches, as offsets from its own. None on a
    * Custom frame, whose beads touch by its layout. */
   readonly spans?: { along: SpanAxis; reach: (line: number, toLine: number) => readonly [number, number] }
+  /** The grids of its parts' own (ticket 1370), on a Custom frame drawn in parts: a Fringe earring's. */
+  readonly parts?: PartGrids
   /** Where a position's bead lies, or none where the Layer has no such position. */
   place(position: GridPosition): BeadPlace | undefined
   /** The position whose bead a point is on, or none between beads, on a Seam, Off-shape or off the Layer. */
@@ -141,7 +144,9 @@ export function layoutGeometry(layout: FrameLayout, frame: ShapedSheet): LayerGe
   const rectangle = description.blockBox({ row: 0, column: 0, rows: frame.rows, columns: frame.columns }, 1, description.cellAspect)
   const at = (point: LayoutPoint): LayoutPoint => ({ x: x + point.x * scale, y: y + point.y * scale })
   const all = (): GridPosition[] => layout.positions.map(({ row, column }) => ({ row, column }))
+  const parts = partGrids(layout, frame, frame.quarterTurns ?? 0, { scale, x, y })
   return {
+    ...(parts ? { parts } : {}),
     grid: false,
     inRows: false,
     positions: all,

@@ -78,6 +78,7 @@ export const tools: ToolsTranslations = {
       many: 'No cupieron {count} de cuentas en el marco.',
       other: 'No cupieron {count} cuentas en el marco.',
     },
+    pasteKindMessage: 'No se ha pegado nada: estas cuentas tienen otra técnica u otra dirección que esta parte.',
     droppedOnShapeMessage: {
       one: '{count} cuenta cayó en una costura o fuera de la forma y no se colocó.',
       many: '{count} de cuentas cayeron en una costura o fuera de la forma y no se colocaron.',

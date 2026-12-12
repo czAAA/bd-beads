@@ -118,6 +118,7 @@ describe('copyLayerSelection (ticket 437, ADR 0016)', () => {
         [BLUE, RED],
       ],
       anchor: { row: 0, column: 0 },
+      kind: { technique: 'loom', direction: 'across' },
     })
   })
 
@@ -133,6 +134,7 @@ describe('copyLayerSelection (ticket 437, ADR 0016)', () => {
         [BLUE, null],
       ],
       anchor: { row: 0, column: 1 },
+      kind: { technique: 'loom', direction: 'across' },
     })
   })
 

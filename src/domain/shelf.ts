@@ -80,7 +80,10 @@ function motifHead(project: Project, layer: Layer, used: ReadonlySet<string>): O
 /** The Motif of a copied block (Copy's own capture) on a layer of a Project. */
 export function motifOf(project: Project, layer: Layer, block: CopiedBlock, made: { id: string; name: string; addedAt: number }): Motif {
   const cells = block.colors.flatMap((line, row) => line.flatMap((color, column) => (color ? [{ row, column, color }] : [])))
-  return { ...made, ...motifHead(project, layer, new Set(cells.map((cell) => cell.color))), cells }
+  const head = motifHead(project, layer, new Set(cells.map((cell) => cell.color)))
+  // A fringe's cells are a plain grid's, not its Frame's Technique's (ticket 1370).
+  const woven = block.kind && block.kind.technique !== head.technique ? { technique: block.kind.technique, gridSettings: {} } : {}
+  return { ...made, ...head, ...woven, cells }
 }
 
 /** Whether a Motif holds more beads, or spreads further, than the Shelf takes. */

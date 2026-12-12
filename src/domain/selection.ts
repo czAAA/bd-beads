@@ -13,7 +13,8 @@ import { paintCells } from './drawing'
 import type { Project } from './project'
 import { isInFinishedRow } from './rowProgress'
 import { blockOnGrid, layerTurn, onScreen, type BlockTurn } from './pasteTurn'
-import { aimOf, cellOfBead, copiedFromCustom, landOnLayout, pointsOfCells, positionsInRectangle, type PlacedColor } from './customSelection'
+import { aimOf, cellOfBead, copiedFromCustom, inPart, landOnLayout, partAim, partBeads, partPoints, partPositions, partsOf, pointsOfCells, positionsInRectangle, type PlacedColor } from './customSelection'
+import { beadKind, type BeadKind, type PartGrid } from './partGrid'
 
 /** A rectangular area of a Project's grid, marked out with the Select tool (CONTEXT.md's Selection): top-left corner
  * plus size in cells. */
@@ -43,6 +44,9 @@ export interface CopiedBlock {
   points?: readonly PlacedColor[]
   /** The quarter turn on screen of the rows and columns `colors` holds (ticket 1272); absent: upright. */
   turn?: BlockTurn
+  /** The Technique and bead direction of the beads it was copied from (ticket 1370): a part of a Custom frame takes
+   * only its own. None for a block that came from no one grid. */
+  kind?: BeadKind
   /** A Motif's (spec 1284): kept in a layer's own rows and columns, so it is never turned to the layer it lands on. */
   onGrid?: boolean
 }
@@ -275,7 +279,7 @@ export function copyLayerSelection(project: Project, selection: Selection): Copi
   if (!sheet.geometry.inRows) return copyCustomSelection(sheet, selection)
   const block = copySelection(sheet, selection, selectableOn(project, sheet))
   const turn = layerTurn(project, layer, sheet)
-  return block && turn ? { ...block, turn } : block
+  return block && { ...block, ...(turn ? { turn } : {}), kind: beadKind(sheet.weave.technique, turn) }
 }
 
 /** Whether Copy would take any bead from a Selection (ticket 0675): `copyLayerSelection`'s answer, found by stopping at
@@ -325,8 +329,31 @@ export function selectionBeadsOver(project: Project, selection: Selection, limit
 
 /** Snapshots a Custom frame's Selection (ticket 0594): its beads' places on screen, and the same beads in its cells. */
 function copyCustomSelection(sheet: LayerSheet, selection: Selection): CopiedBlock | undefined {
+  const part = partsOf(sheet)?.of(selection.left)
+  if (part) return copyPartSelection(sheet, part, selection)
   const copied = copiedFromCustom(sheet, selection)
   return copied && { ...blockOfBeads(copied.cells), points: copied.points }
+}
+
+/** Snapshots a part's Selection (ticket 1370): its beads in the part's own rows and columns. */
+function copyPartSelection(sheet: LayerSheet, part: PartGrid, selection: Selection): CopiedBlock | undefined {
+  const beads = withColors({}, partBeads(sheet, part))
+  const block = copySelection({ beads }, inPart(part, selection), () => true)
+  const points = block && partPoints(sheet, partPositions(part, selection))
+  return block && { ...block, ...(part.turns ? { turn: part.turns as BlockTurn } : {}), kind: part.kind, points }
+}
+
+/** Where a block's beads land on a part aimed at its cell `at` (ticket 1370): the block's cells on the part's, turned to
+ * lie as they were seen; one with no bead under it is dropped. A part of another Technique or bead direction takes
+ * none. */
+function landedOnPart({ part, cell }: { part: PartGrid; cell: GridPosition }, block: CopiedBlock): ReturnType<typeof landOnLayout> & { refused?: true } {
+  if (block.kind && (block.kind.technique !== part.kind.technique || block.kind.direction !== part.kind.direction)) return { landed: [], dropped: 0, refused: true }
+  const cells = stampedCells(blockOnGrid(block, part.turns as BlockTurn, part.weave), cell)
+  const landed = cells.flatMap(({ color, ...at }) => {
+    const name = part.nameAt(at)
+    return name ? [{ ...name, color }] : []
+  })
+  return { landed, dropped: cells.length - landed.length }
 }
 
 /** Beads as a block trimmed to the box round them, anchored on the first. */
@@ -343,7 +370,9 @@ function blockOfBeads(beads: readonly PastedCell[]): CopiedBlock {
 
 /** Where a block's beads land on a Custom frame aimed at its cell `at`: its anchor bead on that cell's centre, each other
  * bead as it lay on screen, and how many fell on a Seam or Off-shape (ticket 0594). */
-function landedOnCustom(sheet: LayerSheet, block: CopiedBlock, at: GridPosition): ReturnType<typeof landOnLayout> {
+function landedOnCustom(sheet: LayerSheet, block: CopiedBlock, at: GridPosition): ReturnType<typeof landedOnPart> {
+  const aimed = partAim(sheet, at)
+  if (aimed) return landedOnPart(aimed, block)
   const points = block.points ?? onScreen(pointsOfCells(sheet, pastedCells(block, { row: 0, column: 0 }), block.anchor), block.turn)
   const aim = aimOf(sheet, at)
   return landOnLayout(sheet, points.map(({ x, y, color }) => ({ x: aim.x + x, y: aim.y + y, color })))
@@ -352,7 +381,10 @@ function landedOnCustom(sheet: LayerSheet, block: CopiedBlock, at: GridPosition)
 /** Every position in a Selection on its layer: the Selection's rectangle (a shape's own cells), cut to what the layer
  * shows (`selectableOn`); on a Custom frame every bead whose centre lies in it (ticket 0594). */
 export function selectionCells(sheet: LayerSheet, selection: Selection, selectable: (row: number, column: number) => boolean): GridPosition[] {
-  if (!sheet.geometry.inRows) return positionsInRectangle(sheet, selection).map(({ row, column }) => ({ row, column }))
+  if (!sheet.geometry.inRows) {
+    const part = partsOf(sheet)?.of(selection.left)
+    return part ? partPositions(part, selection) : positionsInRectangle(sheet, selection).map(({ row, column }) => ({ row, column }))
+  }
   const mask = selectionMask(selection)
   const cells: GridPosition[] = []
   for (let row = selection.top; row < selection.top + selection.rows; row++) {
@@ -467,8 +499,8 @@ export function pastedCellsOnLayer(project: Project, block: CopiedBlock, at: Gri
 }
 
 /** Where a Paste loses beads: past the Frame's edge (ticket 491), or on a Custom frame's Seams and Off-shape (ticket
- * 0594). */
-export type PasteLoss = 'edge' | 'shape'
+ * 0594). `kind`: all of it, on a part of another Technique or bead direction (ticket 1370). */
+export type PasteLoss = 'edge' | 'shape' | 'kind'
 
 /** How many beads a Paste at `at` loses, and where: those of a block landing in the Frame that fall outside it, or on
  * a Custom frame those that land on a Seam or Off-shape. None on the Canvas, which has no edge. */
@@ -476,7 +508,10 @@ export function pasteLostCount(project: Project, block: CopiedBlock, at: GridPos
   const layer = layerAt(project, at)
   if (!isFrameLayer(layer)) return { count: 0, loss: 'edge' }
   const sheet = layerSheet(project, layer)
-  if (!sheet.geometry.inRows) return { count: landedOnCustom(sheet, block, at).dropped, loss: 'shape' }
+  if (!sheet.geometry.inRows) {
+    const { dropped, refused } = landedOnCustom(sheet, block, at)
+    return refused ? { count: 0, loss: 'kind' } : { count: dropped, loss: 'shape' }
+  }
   const cells = stampedCells(blockFor(project, block, layer, sheet), at)
   return { count: cells.filter((cell) => !frameContains(sheet.edge!, cell)).length, loss: 'edge' }
 }

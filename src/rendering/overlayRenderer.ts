@@ -564,6 +564,14 @@ function drawPointer(context: DrawingContext, technique: Technique, cell: BeadCe
  * (ticket 1279). */
 function drawFrameSelection(context: DrawingContext, frame: Pick<FrameSheet, 'rows' | 'columns'>, geometry: LayerGeometry, weave: Weave, space: Space, selection: Selection, color: string, view: () => VisiblePositions, origin: GridPosition, theme: ProjectTheme): void {
   context.save()
+  // A Fringe earring's part has a grid of its own, placed in the Frame's rectangle (ticket 1370).
+  const part = geometry.parts?.of(selection.left)
+  if (part) {
+    context.transform(...ownToLaidPx(part)!)
+    drawSelection(context, part.weave, { ...space, open: true }, { ...selection, left: selection.left - part.base }, color, () => EVERYWHERE, origin, theme)
+    context.restore()
+    return
+  }
   const turn = ownToLaidPx(geometry)
   if (turn) context.transform(...turn)
   // A space with an edge is the rectangle the Frame lies in, which a turned grid's own rows run across.

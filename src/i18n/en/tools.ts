@@ -77,6 +77,7 @@ export const tools: ToolsTranslations = {
       one: '{count} bead was cut off by the Frame.',
       other: '{count} beads were cut off by the Frame.',
     },
+    pasteKindMessage: 'Nothing was pasted: these beads differ from this part in Technique or bead direction.',
     droppedOnShapeMessage: {
       one: '{count} bead landed on a Seam or off the shape and was left out.',
       other: '{count} beads landed on a Seam or off the shape and were left out.',
