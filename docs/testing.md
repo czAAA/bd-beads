@@ -88,4 +88,6 @@ A change can alter screenshots you didn't touch: a row added to a panel, a style
 
 `Process from config.webServer was not able to start` means `npm run build` failed (the server builds first, `e2e/support/server.ts`) and Playwright hides why: run `npm run build` by hand to see it. Missing `esbuild`, `miniflare` or `wrangler` means `npm ci` is due.
 
+To drive the built app by hand (time a step, check a hover) in WebKit at 2×, `npm run drive -- <script.ts>`: `scripts/drive.sh` shows the few lines the script needs.
+
 The references are made on Linux, in CI's own image: `npm run visual` and `npm run visual:update` run there through Docker (`scripts/visual.sh`), and on a Mac without Docker they stop rather than draw references CI would refuse ([`testing/visual-check.md`](testing/visual-check.md)). Never commit a reference drawn by macOS's own Chromium. Commit the new images in the same commit as the change that alters the look. When a run fails, read its `diff.png` first (see `CLAUDE.md`'s context hygiene).
