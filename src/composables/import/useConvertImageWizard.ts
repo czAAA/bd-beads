@@ -47,7 +47,7 @@ import { useColorCatalogs } from './useColorCatalogs'
 import { useColorReduction } from './useColorReduction'
 import { useConvertCrop } from './useConvertCrop'
 import { useConvertFinishes } from './useConvertFinishes'
-import { useConvertSteps } from './useConvertSteps'
+import { CONVERT_STEPS, useConvertSteps } from './useConvertSteps'
 
 /** What the wizard needs from outside it: the New Project form's values it starts from (its own copy, spec 0645), how
  * a picture is decoded and how a Bead's Color catalog is fetched (both services, handed in by the app shell). */
@@ -77,6 +77,9 @@ interface PixelMark {
 
 /** How long a moved handle has to stay still before the colors are worked out exactly (ticket 122). */
 const PAUSE_MS = 150
+
+/** A point of the picture, in its pixels. */
+type Point = { x: number; y: number }
 
 /** The Convert image wizard's state (spec 0645, ADR 0010; ticket 0747): its own copy of the setup, the picture, the part,
  * the Width, the colors, and the preview and Project they make. It keeps nothing (the flow keeps the last choices,
@@ -256,13 +259,16 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     wholeGrid.value = !!lie.value
   }
 
-  /** A turn or a flip moves the picture under the grid: the placed bead is let go, and a reference image's kept part
-   * moves with the pixels, its beads the size they were. */
-  function moveGridWith(picture: PixelData, move: typeof partTurned) {
-    anchor.value = undefined
+  /** A turn or a flip moves the picture under the grid (ticket 1361): the placed bead moves with the pixels, and the
+   * Grid size the Grid step has shown stays; before that step the turned part opens at its own. A reference image's kept
+   * part moves too, its beads the size they were. */
+  function moveGridWith(picture: PixelData, movePart: typeof partTurned, movePoint: (point: Point) => Point) {
     const from = lie.value
+    const gridReached = [...steps.visited.value].some((step) => CONVERT_STEPS.indexOf(step) >= CONVERT_STEPS.indexOf('grid'))
+    if (!from && gridReached) chosenGridSize.value ??= gridNow.value.gridSize
+    if (anchor.value) anchor.value = movePoint(anchor.value)
     if (!from) return
-    const kept = move(from.kept, picture)
+    const kept = movePart(from.kept, picture)
     lie.value = { ...from, kept, across: (from.across * kept.width) / from.kept.width }
   }
 
@@ -284,7 +290,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   /** The Background tool's steps move with the picture's pixels on a turn or a flip, undone ones too (D1: edits that
    * still apply are kept). */
-  function moveMarks(move: (point: { x: number; y: number }) => { x: number; y: number }) {
+  function moveMarks(move: (point: Point) => Point) {
     const moved = (list: readonly PixelMark[]) => list.map((mark) => ({ ...mark, points: mark.points.map(move) }))
     const decision = (state: BackgroundDecision) => ({ ...state, marks: moved(state.marks) })
     marks.value = moved(marks.value)
@@ -337,21 +343,23 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   function turn() {
     const picture = image.value
     if (!picture) return
+    const movePoint = ({ x, y }: Point) => ({ x: picture.height - y, y: x })
+    moveGridWith(picture, partTurned, movePoint)
     crop.moveWith(picture, 'turn')
-    moveGridWith(picture, partTurned)
     image.value = turnPicture(picture)
     if (pictureSize.value) pictureSize.value = { width: pictureSize.value.height, height: pictureSize.value.width }
-    moveMarks(({ x, y }) => ({ x: picture.height - y, y: x }))
+    moveMarks(movePoint)
   }
 
   /** Flip left to right, a crop with it. */
   function flip() {
     const picture = image.value
     if (!picture) return
+    const movePoint = ({ x, y }: Point) => ({ x: picture.width - x, y })
+    moveGridWith(picture, partFlipped, movePoint)
     crop.moveWith(picture, 'flip')
-    moveGridWith(picture, partFlipped)
     image.value = flipPicture(picture)
-    moveMarks(({ x, y }) => ({ x: picture.width - x, y }))
+    moveMarks(movePoint)
   }
 
   // --- The preview's beads ------------------------------------------------------------------------------------------

@@ -8,6 +8,7 @@ import type { PixelData } from '../../domain/imageConversion'
 import { frameGrid } from '../../testUtils/frameGrid'
 import { photoPictureSized, pixelArtPicture } from '../../testUtils/samplerPictures'
 import { useConvertImageWizard } from './useConvertImageWizard'
+import type { ConvertStep } from './useConvertSteps'
 
 /** A flat picture of this size, enough for the size arithmetic. */
 function flat(width: number, height: number): PixelData {
@@ -26,7 +27,7 @@ function bands(width: number, height: number): PixelData {
   return { width, height, data }
 }
 
-async function setup(picture: PixelData, beadId = 'toho/cube/1.5mm') {
+async function setup(picture: PixelData, beadId = 'toho/cube/1.5mm', step: ConvertStep = 'background') {
   const scope = effectScope()
   const wizard = scope.run(() =>
     useConvertImageWizard({
@@ -36,7 +37,7 @@ async function setup(picture: PixelData, beadId = 'toho/cube/1.5mm') {
     }),
   )!
   await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
-  wizard.goToStep('background')
+  wizard.goToStep(step)
   await nextTick()
   return wizard
 }
@@ -120,6 +121,35 @@ describe('useConvertImageWizard the grid (tickets 0747, 1354)', () => {
     expect([wizard.gridSize.value, wizard.dimensions.value, wizard.canvasScale()]).toEqual([4, { columns: 20, rows: 30 }, 1])
     await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
     expect([wizard.onCanvasGrid.value, wizard.wholeGrid.value, wizard.canvasCorner(), wizard.canvasScale()]).toEqual([true, true, { row: 2, column: 3 }, 1])
+  })
+})
+
+describe('useConvertImageWizard Turn 90° and Flip keep the grid (ticket 1361)', () => {
+  const centre = ({ oneBead }: { oneBead: { x: number; y: number; width: number; height: number } }) => ({ x: oneBead.x + oneBead.width / 2, y: oneBead.y + oneBead.height / 2 })
+
+  it('moves the placed bead with the picture on a turn and a flip', async () => {
+    const wizard = await setup(flat(240, 160))
+    wizard.goToStep('grid')
+    wizard.placeBead({ x: 101, y: 43 })
+    wizard.turn()
+    expect(centre(wizard.grid.value)).toEqual({ x: 117, y: 101 })
+    wizard.flip()
+    expect(centre(wizard.grid.value)).toEqual({ x: 43, y: 101 })
+  })
+
+  it('keeps the Grid size the Grid step showed, and Turn the grid 90°', async () => {
+    const wizard = await setup(flat(240, 160))
+    wizard.goToStep('grid')
+    wizard.turnGrid()
+    const size = wizard.gridSize.value
+    wizard.turn()
+    expect([wizard.gridSize.value, wizard.turned.value]).toEqual([size, true])
+  })
+
+  it('opens the turned part at its own start where the grid was never reached', async () => {
+    const turning = await setup(flat(240, 160), undefined, 'crop')
+    turning.turn()
+    expect(turning.gridSize.value).toBe((await setup(flat(160, 240))).gridSize.value)
   })
 })
 

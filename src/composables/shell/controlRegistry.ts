@@ -694,6 +694,9 @@ export const CONTROLS: readonly ControlAction[] = [
   // Undo and Redo of the background decisions, in the Background popover; the editor's own keys are ignored in a modal.
   unkeyed('convert-undo', (t) => t.palette.undoButton, 'edit', { icon: 'undo', disabledBody: (t) => t.tooltips.nothingToUndo }),
   unkeyed('convert-redo', (t) => t.palette.redoButton, 'edit', { icon: 'redo', disabledBody: (t) => t.tooltips.nothingToRedo }),
+  // Turn 90° and Flip left to right, on the floating bar at every step (ticket 1361).
+  unkeyed('convert-turn', (t) => t.convertImage.wizard.turn, 'edit', { icon: 'rotate', body: (t) => t.tooltips.convertTurn }),
+  unkeyed('convert-flip', (t) => t.convertImage.wizard.flipLeftRight, 'edit', { icon: 'flip', body: (t) => t.tooltips.convertFlip }),
   unkeyed('convert-compare', (t) => t.convertImage.wizard.compare, 'edit', { icon: 'contrast', body: (t) => t.tooltips.compare }),
   unkeyed('remap-color', (t) => t.convertImage.wizard.change, 'colors', { icon: 'palette', body: (t) => t.tooltips.remapColor }),
   unkeyed('empty-color', (t) => t.convertImage.wizard.empty, 'colors', { icon: 'erase', body: (t) => t.tooltips.emptyColor }),

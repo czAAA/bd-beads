@@ -323,7 +323,7 @@ Approved 2026-12-10, in the app since ticket 1353 (ConvertImage card; StepFooter
 | No picture yet (the result line before a picture) | Изображения пока нет | Зображення поки немає | Выявы пакуль няма | 还没有图片 | Aún no hay imagen | Brak obrazu |
 | {file} · {width}×{height} px (the result line, steps 1 to 3) | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px | {file} · {width}×{height} px |
 | {grid} beads · {colors} (the result line, steps 4 to 6; {colors} is the plural "12 colors") | {grid} бисеринок · {colors} | {grid} бісерин · {colors} | {grid} бісерын · {colors} | {grid} 颗珠子 · {colors} | {grid} cuentas · {colors} | {grid} koralików · {colors} |
-| turn and flip · picture (the Crop panel's labels; Turn 90°, Flip left to right and Replace are the existing strings) | поворот и отражение · изображение | поворот і віддзеркалення · зображення | паварот і адлюстраванне · выява | 旋转和翻转 · 图片 | girar y voltear · imagen | obrót i odbicie · obraz |
+| picture (the Crop panel's label; Replace is the existing string) | изображение | зображення | выява | 图片 | imagen | obraz |
 
 ## Grid step copy (ticket 1351, D2)
 
@@ -369,7 +369,7 @@ Approved 2026-12-11 (ConvertImage card, steps 4 to 6); in the app (tickets 1355,
 
 ## The loupe, the bar and the width in cm copy (ticket 1357)
 
-Approved 2026-12-12 (ConvertImage card, The loupe, Turn and Flip on the bar, the width in cm). The loupe's string is in the app; not yet: tickets 1361 (the bar) and 1362 (the panel). Turn 90°, Flip left to right, Turn the grid 90°, Compare and "Beads come in step 4." keep their strings; only the bar's two Tooltip bodies are new. "Bead" is one bead, as in the Grid step copy; the unit after Width in beads takes the count's plural form (1 bead, 2 beads; 1 бисеринка, 2 бисеринки, 5 бисеринок). The two reason lines at the least end are written for 1 (ticket 1364), each language's form for one.
+Approved 2026-12-12 (ConvertImage card, The loupe, Turn and Flip on the bar, the width in cm). The loupe's and the bar's strings are in the app; not yet: ticket 1362 (the panel). Turn 90°, Flip left to right, Turn the grid 90°, Compare and "Beads come in step 4." keep their strings; only the bar's two Tooltip bodies are new. "Bead" is one bead, as in the Grid step copy; the unit after Width in beads takes the count's plural form (1 bead, 2 beads; 1 бисеринка, 2 бисеринки, 5 бисеринок). The two reason lines at the least end are written for 1 (ticket 1364), each language's form for one.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|

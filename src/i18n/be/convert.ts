@@ -42,7 +42,6 @@ export const convert: ConvertTranslations = {
         noPicture: 'Выявы пакуль няма',
         fileLine: '{file} · {width}×{height} px',
         beadsLine: '{grid} бісерын · {colors}',
-        turnAndFlip: 'паварот і адлюстраванне',
       },
       grid: {
         size: 'памер',

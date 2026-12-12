@@ -184,6 +184,8 @@ export const tools: ToolsTranslations = {
     makeEmpty: '点按一种颜色，去掉它的珠子。再点一次同一位置即可放回。',
     backgroundTool: '点按或划过珠子以保留或去掉它们。',
     compare: '在珠子旁显示图片。按住可在珠子的位置查看图片。',
+    convertTurn: '将图片连同裁剪向右旋转四分之一圈。网格保持不变。',
+    convertFlip: '将图片连同裁剪左右翻转。网格保持不变。',
     remapColor: '选择这个图片颜色要变成的珠子颜色。',
     emptyColor: '去掉这个颜色，它的珠子留空。',
     list: (names) => `${names.join('、')}。`,

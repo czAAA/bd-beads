@@ -44,7 +44,6 @@ export interface ConvertTranslations {
         /** `{file}`, `{width}`, `{height}`; and `{grid}` ("64×64") with `{colors}` counted. */
         fileLine: string
         beadsLine: string
-        turnAndFlip: string
       }
       /** Why the steps after the first and Next are off until a picture is set. */
       addPictureFirst: string
