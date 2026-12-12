@@ -23,6 +23,9 @@ interface LayoutPanel {
   order: number
   /** A Fringe earring's strand (ticket 0597): strung top to bottom in one pass, not in rows. */
   strand?: true
+  /** The section of the piece it lies in, where one is drawn on apart from the rest: a Fringe earring's top, and its
+   * fringe. A Fill keeps to its section, never spreading into another however their beads touch; none, one section. */
+  section?: number
 }
 
 /** A join between parts, in making order: a zip of two parts' edges, or the join that closes the piece, made last; on a
@@ -505,17 +508,18 @@ export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TO
     const panels: LayoutPanel[] = []
     const seams: (readonly [LayoutPoint, LayoutPoint])[] = []
     const lower: number[] = []
-    // One earring: its top (panel 0 of its own) and a strand under each column, then its Seams.
+    // One earring: its top (panel 0 of its own) and a strand under each column, then its Seams. Each earring is two
+    // sections, its top's numbered 2 × its index and its fringe's the next.
     const earring = (index: number) => {
       const [dx, columns] = [index * shift, index * SECOND_EARRING_COLUMN]
       const first = positions.length
       const bases = top.lines === 'columns' ? columnsTop(settings, top, positions, depth) : rowsTop(settings, top, positions, depth)
       const topPanel = panels.length
-      panels.push({ part: topPanel, order: topPanel })
+      panels.push({ part: topPanel, order: topPanel, section: 2 * index })
       for (let at = first; at < positions.length; at += 1) positions[at] = { ...positions[at]!, panel: topPanel }
       for (let strand = 0; strand < topWidth; strand += 1) {
         const panel = panels.length
-        panels.push({ part: panel, order: panel, strand: true })
+        panels.push({ part: panel, order: panel, strand: true, section: 2 * index + 1 })
         for (let bead = 0; bead < strandLength(settings, strand); bead += 1) {
           positions.push({ row: STRAND_ROW + bead, column: strand, panel, angle: 0, x: strand, y: bases[strand]! + depth + gap + bead * depth })
         }
@@ -682,7 +686,7 @@ function touching(a: LayoutPosition, b: LayoutPosition, depth: number): boolean 
   )
 }
 
-/** The positions whose beads touch this one's, on its panel or across a Seam: where a Fill spreads. */
+/** The positions whose beads touch this one's, on its panel or across a Seam within its section: where a Fill spreads. */
 export function layoutNeighbors(layout: FrameLayout, position: GridPosition): GridPosition[] {
   let lists = neighbors.get(layout)
   if (!lists) {
@@ -695,6 +699,7 @@ export function layoutNeighbors(layout: FrameLayout, position: GridPosition): Gr
       const key = bucketOf(each.x, each.y)
       buckets.set(key, [...(buckets.get(key) ?? []), each])
     }
+    const sectionOf = (bead: LayoutPosition) => layout.panels[bead.panel]?.section
     for (const each of layout.positions) {
       const bucketX = Math.floor(each.x / size)
       const bucketY = Math.floor(each.y / size)
@@ -702,7 +707,7 @@ export function layoutNeighbors(layout: FrameLayout, position: GridPosition): Gr
       for (let dx = -1; dx <= 1; dx += 1) {
         for (let dy = -1; dy <= 1; dy += 1) {
           for (const other of buckets.get(`${bucketX + dx}:${bucketY + dy}`) ?? []) {
-            if (other !== each && touching(each, other, layout.beadDepth)) near.push({ row: other.row, column: other.column })
+            if (other !== each && sectionOf(other) === sectionOf(each) && touching(each, other, layout.beadDepth)) near.push({ row: other.row, column: other.column })
           }
         }
       }

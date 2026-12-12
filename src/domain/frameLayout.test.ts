@@ -552,10 +552,10 @@ describe('a Fringe earring (ticket 0597)', () => {
     expect(strandLengths(earring('v', 9, 3, 4))).toEqual([1, 1, 1, 2, 4, 2, 1, 1, 1])
   })
 
-  it('is one part with its strands, a Seam between the top and the strands, and no joins', () => {
+  it('is one part with its strands, the top and the strands each a section, a Seam between, and no joins', () => {
     // A bead a row shallower than wide leaves the gap the Seam lies in.
     const layout = fringeLayout({ topWidth: 8, topRows: 5, fringeStyle: 'straight', fringeLength: 12 }, undefined, 0.8)
-    expect(layout.panels).toEqual([{ part: 0, order: 0 }, ...[1, 2, 3, 4, 5, 6, 7, 8].map((part) => ({ part, order: part, strand: true }))])
+    expect(layout.panels).toEqual([{ part: 0, order: 0, section: 0 }, ...[1, 2, 3, 4, 5, 6, 7, 8].map((part) => ({ part, order: part, strand: true, section: 1 }))])
     expect(layout.joins).toEqual([])
     expect(layout.seams).toHaveLength(1)
     const base = top(layout).find(({ row, column }) => row === 0 && column === 3)!
@@ -706,10 +706,13 @@ describe('a Fringe earring (ticket 0597)', () => {
     expect([...small].every((key) => big.has(key))).toBe(true)
   })
 
-  it('fills down a strand and up into the top, where beads touch', () => {
+  it('fills down a strand and across to the next, never up into the top, though their beads touch', () => {
     const layout = earring()
     const firstOfStrand = layout.positions.filter(({ panel }) => panel === 1).sort((a, b) => a.y - b.y)[0]!
-    expect(layoutNeighbors(layout, firstOfStrand)).toContainEqual({ row: 0, column: 0 })
+    const near = layoutNeighbors(layout, firstOfStrand)
+    expect(near).toContainEqual({ row: firstOfStrand.row + 1, column: firstOfStrand.column })
+    expect(near).toContainEqual({ row: firstOfStrand.row, column: firstOfStrand.column + 1 })
+    expect(near.some(({ row }) => row < 1000)).toBe(false)
   })
 })
 
