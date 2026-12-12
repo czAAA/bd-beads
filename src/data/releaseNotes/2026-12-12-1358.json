@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "kind": "fixed",
+  "line": {
+    "en": "Convert image's grid keeps the technique's stagger when a large grid is seen zoomed out",
+    "ru": "Сетка преобразования изображения сохраняет сдвиг техники, когда большая сетка видна издалека",
+    "uk": "Сітка перетворення зображення зберігає зсув техніки, коли велику сітку видно здалеку",
+    "be": "Сетка пераўтварэння выявы захоўвае зрух тэхнікі, калі вялікую сетку відаць здалёк",
+    "zh": "缩小查看大网格时，图片转换的网格仍保持该针法的错位排列",
+    "es": "Al ver de lejos una cuadrícula grande, al convertir una imagen se conserva el escalonado de la técnica",
+    "pl": "Siatka w konwertowaniu obrazu zachowuje przesunięcie ściegu, gdy duża siatka jest widziana z daleka"
+  }
+}

@@ -57,8 +57,8 @@ function pattern(context: CanvasRenderingContext2D, { cell, offset, pixelRatio, 
 export function drawConvertGrid(context: CanvasRenderingContext2D, drawing: ConvertGridDrawing): void {
   const blocks = Math.min(drawing.cell.width, drawing.cell.height) < LEAST_BEAD_PX ? BLOCK : 1
   const cell = { width: drawing.cell.width * blocks, height: drawing.cell.height * blocks }
-  // A block stands straight: the stagger is too small to see at this size.
-  const tile = blocks === 1 ? describeWeave(drawing.weave).tile(cell.width, cell.height) : { size: cell, beads: [{ x: 0, y: 0, ...cell }] }
+  // Blocks are staggered as beads are: at this size they read as beads, so a straight grid looks like loom (ticket 1358).
+  const tile = describeWeave(drawing.weave).tile(cell.width, cell.height)
   const grid: Lattice = { ...drawing, ...tile, cell, columns: drawing.columns / blocks, rows: drawing.rows / blocks }
   const { offset, columns, rows, colors, edge } = grid
   const inner = { x: offset.x, y: offset.y, width: columns * cell.width, height: rows * cell.height }

@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import type { Technique } from '../domain/weave'
 import { drawConvertGrid } from './convertGrid'
 
 /** The grid drawn alone on a clear canvas, its first bead's corner at 40, 40; reads one pixel's opacity. */
-function drawn(bead: number, beads: number) {
+function drawn(bead: number, beads: number, technique: Technique = 'loom') {
   const canvas = document.createElement('canvas')
   canvas.width = 200
   canvas.height = 200
   const context = canvas.getContext('2d')!
   context.translate(40, 40)
   drawConvertGrid(context, {
-    weave: { technique: 'loom' },
+    weave: { technique },
     cell: { width: bead, height: bead },
     offset: { x: 0, y: 0 },
     columns: beads,
@@ -36,5 +37,18 @@ describe('drawConvertGrid (ConvertImage card, Step 3)', () => {
     // No gap between two beads, one between two blocks.
     expect(alpha(8, 8)).toBe(0)
     expect(alpha(16, 8)).toBeGreaterThan(150)
+  })
+
+  // Blocks are 16px here: a line's gap stands half a block on from its neighbour's, where its Technique staggers.
+  it('keeps brick stitch rows staggered in blocks', () => {
+    const alpha = drawn(2, 40, 'brick')
+    expect(alpha(8, 24)).toBeGreaterThan(150)
+    expect(alpha(16, 24)).toBe(0)
+  })
+
+  it('keeps peyote columns staggered in blocks', () => {
+    const alpha = drawn(2, 40, 'peyote')
+    expect(alpha(24, 8)).toBeGreaterThan(150)
+    expect(alpha(24, 16)).toBe(0)
   })
 })
