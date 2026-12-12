@@ -1,5 +1,5 @@
 import { beadRoundness, describeWeave, type BeadCell, type Technique, type TechniqueSettings } from '../domain/weave'
-import { BEAD_GAP_PX, bodyCorner, touchesRounds, type DrawingContext, type TouchingShapes } from './beadLook'
+import { BEAD_GAP_PX, touchesRounds, type DrawingContext, type TouchingShapes } from './beadLook'
 import { cellSizePx, CELL_SIZE_PX } from './cellSize'
 import type { Region } from './surfaceView'
 import { fillTiles } from './tonalTiles'
@@ -66,8 +66,7 @@ function drawSquares(context: DrawingContext, input: MarkTileInput, tile: Tile):
     }
   }
   if (input.tiles) {
-    // A tile takes the shape of the bead that will lie on it (ticket 1252).
-    fillTiles(context, squares.map((square) => ({ ...square, cornerRadius: bodyCorner(radius, square.width, square.height, input) })), input.color)
+    fillTiles(context, squares.map((square) => ({ ...square, cornerRadius: radius })), input.color, input)
     return
   }
   squares.sort((a, b) => a.y - b.y)

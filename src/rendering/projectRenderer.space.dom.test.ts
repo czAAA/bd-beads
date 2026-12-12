@@ -17,7 +17,7 @@ import { gridToRegion, positionBoxPx, type Region } from './surfaceView'
 import { beadsOfLayer, canvasOf, frameOf, withLayer } from '../domain/layerRecord'
 import { withLayers } from '../testUtils/layerFields'
 import { changeFrame } from '../domain/changeFrame'
-import { gapColorOf, TILE_INSET_PX, tileColorOf, tileEdgeColorOf } from './tonalTiles'
+import { gapColorOf, tileColorOf } from './tonalTiles'
 
 /** A 3-wide, 4-tall Frame at row 6, column 5, every position painted, with Row progress on and two rows done. */
 /** Where the Frame starts: peyote's must be an even column, as its columns alternate (ticket 0734). */
@@ -383,17 +383,13 @@ describe('Position marks tile', () => {
     look = PROJECT_THEMES.contrast
   })
 
-  it('draws tonal tiles in light and dark: filled, never stroked, a gap in from the cell, corners never under 1.5px', () => {
+  it('draws tonal tiles in light and dark: filled, never stroked, the painted bead\'s body', () => {
     look = PROJECT_THEMES.dark
     const loom = tileCalls('loom')
     expect(loom.named('stroke')).toHaveLength(0)
     expect(loom.named('fill').every((call) => call.fillStyle === tileColorOf(PROJECT_THEMES.dark.canvas))).toBe(true)
     expect(loom.named('fill').length).toBeGreaterThan(0)
-    expect(loom.named('arcTo').every((call) => call.args[4] === 1.5)).toBe(true)
-    const rights = loom.named('arcTo').map((call) => call.args[0] as number)
-    expect(rights).toContain(CELL_SIZE_PX - TILE_INSET_PX)
-    look = PROJECT_THEMES.light
-    expect(tileCalls('peyote').named('arcTo').some((call) => (call.args[4] as number) > 1.5)).toBe(true)
+    expect(loom.named('arcTo').map((call) => call.args[0] as number)).toContain(CELL_SIZE_PX - BEAD_GAP_PX / 2)
   })
 
   it('draws squares as outlines with the Technique\'s corner radius and no arcs', () => {
@@ -527,9 +523,8 @@ describe('the Frame\'s empty positions', () => {
   it.each([
     ['dark', '#0b1d2a'],
     ['light', '#efe6d8'],
-  ] as const)('fills each tile and its edge in colors from the Frame\'s own Background, on a %s one', (theme, background) => {
+  ] as const)('fills each tile flat in the color from the Frame\'s own Background, on a %s one', (theme, background) => {
     const fills = emptyFrameFills('brick', background, PROJECT_THEMES[theme])
     expect(fills).toContain(tileColorOf(background))
-    expect(fills).toContain(tileEdgeColorOf(background))
   })
 })

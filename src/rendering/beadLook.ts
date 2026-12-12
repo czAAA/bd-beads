@@ -268,8 +268,8 @@ export const BEAD_GAP_PX = 1
 /** How far a bead stands in from its cell on each side. */
 const GAP_PX = BEAD_GAP_PX / 2
 
-/** Width of the faint rim inside each bead's edge, in the Project's own px; a Frame's empty tile's edge too. */
-export const RIM_PX = 0.75
+/** Width of the faint rim inside each bead's edge, in the Project's own px. */
+const RIM_PX = 0.75
 
 /** Below this luma (0-255) a bead is near-black. */
 const NEAR_BLACK_LUMA = 45
@@ -540,17 +540,32 @@ export function touchingCorner(width: number, height: number): number {
   return TOUCHING_CORNER * Math.min(width, height)
 }
 
+/** A bead's cell in grid px and the corner its Technique rounds it by. */
+export interface BeadCellBox {
+  x: number
+  y: number
+  width: number
+  height: number
+  cornerRadius: number
+}
+
+/** The body of the bead in a cell as `theme` draws it: the one shape painted beads and empty positions share, so the
+ * empty grid looks like the beads that will lie on it. A round bead in the own-color look fills its cell. */
+export function beadOutline({ x, y, width, height, cornerRadius }: BeadCellBox, theme: TouchingShapes): { x: number; y: number; width: number; height: number; radius: number } {
+  const touching = drawsTouching(cornerRadius, width, theme)
+  const inset = touching ? 0 : GAP_PX
+  const [across, down] = [width - inset * 2, height - inset * 2]
+  const least = theme.ownColorRim ? OWN_BODY_LEAST_RADIUS : 0
+  const radius = touching ? touchingCorner(width, height) : Math.max(0, Math.min(Math.max(least, cornerRadius - GAP_PX), across / 2, down / 2))
+  return { x: x + inset, y: y + inset, width: across, height: down, radius }
+}
+
 // A bead in its own-color rim (ticket 1003): the cell in the rim, the body a gap in, one soft light in its middle. A
 // round bead is in Open weave (ticket 1010): its body alone, filling its cell so neighbours touch (ticket 1252); one as
 // light as the ground keeps its rim as a thin edge of the body (ticket 1037).
 function drawOwnColorBead(context: DrawingContext, { x, y, size, width = size, height = size, cornerRadius, theme }: BeadShape, { rim, fill, satin, edged }: BeadInk): void {
   const open = isOpenWeave(cornerRadius, width)
-  const touching = drawsTouching(cornerRadius, width, theme)
-  const inset = touching ? 0 : GAP_PX
-  const [left, top] = [x + inset, y + inset]
-  const bodyWidth = width - inset * 2
-  const bodyHeight = height - inset * 2
-  const radius = touching ? touchingCorner(width, height) : Math.min(Math.max(OWN_BODY_LEAST_RADIUS, cornerRadius - GAP_PX), bodyWidth / 2, bodyHeight / 2)
+  const { x: left, y: top, width: bodyWidth, height: bodyHeight, radius } = beadOutline({ x, y, width, height, cornerRadius }, theme)
   if (!open) {
     context.fillStyle = rim
     context.fillRect(x, y, width, height)
@@ -582,16 +597,12 @@ function drawOwnColorBead(context: DrawingContext, { x, y, size, width = size, h
 // The bead drawn straight onto a context, every shape an opaque fill: the bead a gap in from its cell and a faint rim
 // just inside its edge. A finished bead is the same shapes in its faded colors, so it covers whatever is under it (the
 // bead on the cells layer, when drawn on the overlay).
-function drawBeadShapes(context: DrawingContext, { x, y, size, width = size, height = size, cornerRadius }: BeadShape, { rim, fill }: BeadInk): void {
-  const outerWidth = width - GAP_PX * 2
-  const outerHeight = height - GAP_PX * 2
-  // A corner is at most half the shorter side: a round bead drawn longer than wide is a pill.
-  const outerRadius = Math.min(Math.max(0, cornerRadius - GAP_PX), outerWidth / 2, outerHeight / 2)
-
+function drawBeadShapes(context: DrawingContext, { x, y, size, width = size, height = size, cornerRadius, theme }: BeadShape, { rim, fill }: BeadInk): void {
+  const outer = beadOutline({ x, y, width, height, cornerRadius }, theme)
   context.fillStyle = rim
-  fillShape(context, x + GAP_PX, y + GAP_PX, outerWidth, outerHeight, outerRadius)
+  fillShape(context, outer.x, outer.y, outer.width, outer.height, outer.radius)
   context.fillStyle = fill
-  fillShape(context, x + GAP_PX + RIM_PX, y + GAP_PX + RIM_PX, outerWidth - RIM_PX * 2, outerHeight - RIM_PX * 2, Math.max(0, outerRadius - RIM_PX))
+  fillShape(context, outer.x + RIM_PX, outer.y + RIM_PX, outer.width - RIM_PX * 2, outer.height - RIM_PX * 2, Math.max(0, outer.radius - RIM_PX))
 }
 
 /** The bitmap of a bead at its size on the screen: the ink's own last one while the size holds, as it does through a
@@ -635,12 +646,10 @@ export const drawFlatBead: BeadDrawer = (context, bead) => {
 /** An empty bead over a reference image (ReferenceImage card, ticket 0790): its rim kept opaque so the grid stays
  * readable, its fill (the empty bead's) at `opacity`, so the picture reads through it. Square or rounded as any bead. */
 export function drawSeeThroughBead(context: DrawingContext, { x, y, size, width = size, height = size, cornerRadius, theme }: BeadShape, opacity: number): void {
-  const outerWidth = width - GAP_PX * 2
-  const outerHeight = height - GAP_PX * 2
-  const outerRadius = Math.min(Math.max(0, cornerRadius - GAP_PX), outerWidth / 2, outerHeight / 2)
-  const inner = [x + GAP_PX + RIM_PX, y + GAP_PX + RIM_PX, outerWidth - RIM_PX * 2, outerHeight - RIM_PX * 2, Math.max(0, outerRadius - RIM_PX)] as const
+  const outer = beadOutline({ x, y, width, height, cornerRadius }, theme)
+  const inner = [outer.x + RIM_PX, outer.y + RIM_PX, outer.width - RIM_PX * 2, outer.height - RIM_PX * 2, Math.max(0, outer.radius - RIM_PX)] as const
   context.beginPath()
-  roundedRectPath(context, x + GAP_PX, y + GAP_PX, outerWidth, outerHeight, outerRadius)
+  roundedRectPath(context, outer.x, outer.y, outer.width, outer.height, outer.radius)
   roundedRectPath(context, ...inner)
   context.fillStyle = blendOver(theme.rim, theme.emptyBead)
   context.fill('evenodd')

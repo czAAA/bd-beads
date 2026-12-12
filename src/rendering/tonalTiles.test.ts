@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { channelsOf, toCielab } from '../domain/color'
 import { recordingContext } from '../testUtils/recordingContext'
-import { bodyCorner, PRINT_THEME, PROJECT_THEMES } from './beadLook'
+import { drawFlatBead, PRINT_THEME, PROJECT_THEMES } from './beadLook'
 import { canvasTheme } from './canvasBackgrounds'
 import { fillTiles, gapColorOf, markLookAt, markLookOf, TILE_STEP_L, tileColorOf } from './tonalTiles'
 
@@ -49,11 +49,30 @@ describe('markLookOf', () => {
     const cornerOfTile = (theme: typeof PRINT_THEME) => {
       const { context, named } = recordingContext()
       const mark = markLookOf(theme)
-      fillTiles(context, [{ x: 0, y: 0, width: 20, height: 30, cornerRadius: bodyCorner(10, 20, 30, mark) }], mark.color)
+      fillTiles(context, [{ x: 0, y: 0, width: 20, height: 30, cornerRadius: 10 }], mark.color, mark)
       return named('arcTo')[0]!.args[4]
     }
     expect(cornerOfTile(PROJECT_THEMES.dark)).toBe(6)
     expect(cornerOfTile(PROJECT_THEMES.contrast)).toBeGreaterThan(9)
+  })
+
+  it.each([
+    ['a square bead', 4],
+    ['a round bead', 10],
+  ])('gives the empty position of %s the very shape the painted bead is drawn in', (_, cornerRadius) => {
+    const theme = PROJECT_THEMES.dark
+    const cell = { x: 0, y: 0, width: 20, height: 22, cornerRadius }
+    const tile = recordingContext()
+    fillTiles(tile.context, [cell], '#2e2e2e', theme)
+    const painted = recordingContext()
+    drawFlatBead(painted.context, { ...cell, size: 20, color: '#c0392b', dimmed: false, deviceScale: 1, theme })
+    // The painted bead's last shape is its body: x, y, width, height, radius.
+    const [x, y, width, height, radius] = painted.named('roundRect').at(-1)!.args as number[]
+    const arcs = tile.named('arcTo').map((call) => call.args as number[])
+    expect(arcs).toHaveLength(4)
+    expect(arcs.every((args) => args[4] === radius)).toBe(true)
+    expect([Math.min(...arcs.map((args) => args[0]!)), Math.max(...arcs.map((args) => args[0]!))]).toEqual([x, x! + width!])
+    expect([Math.min(...arcs.map((args) => args[1]!)), Math.max(...arcs.map((args) => args[1]!))]).toEqual([y, y! + height!])
   })
 
   it('gives a page laid beside the drawing the marks the renderer draws at its scale', () => {
