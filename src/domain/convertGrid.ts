@@ -10,7 +10,9 @@ import { describeWeave, type Technique, type TechniqueSettings } from './weave'
 /** The most beads a conversion makes: this many on the long side and on the short side, however the picture lies. */
 export const MAX_GRID = { long: 1280, short: 720 } as const
 /** The fewest beads on the short side. */
-export const MIN_GRID_SIDE = 8
+export const MIN_GRID_SIDE = 1
+/** The fewest beads on the short side a picture opens with (ticket 1364). */
+const OPENING_GRID_SIDE = 8
 /** Float noise allowed before a bead's centre counts as off the picture. */
 const NOISE = 1e-7
 
@@ -72,7 +74,7 @@ function caps(part: ImageSize, aspect: number): { columns: number; rows: number 
   return { columns: wide ? MAX_GRID.long : MAX_GRID.short, rows: wide ? MAX_GRID.short : MAX_GRID.long }
 }
 
-/** The Grid size's ends: the smallest reaches the most beads, the largest leaves 8 on the short side. */
+/** The Grid size's ends: the smallest reaches the most beads, the largest leaves 1 on the short side. */
 export function gridSizeRange(input: Omit<GridInput, 'gridSize'>): { min: number; max: number } {
   const { part } = input
   const mm = seenBeadMm(input)
@@ -81,6 +83,11 @@ export function gridSizeRange(input: Omit<GridInput, 'gridSize'>): { min: number
   const min = Math.max(part.width / most.columns, part.height / (aspect * most.rows))
   const max = Math.min(part.width / MIN_GRID_SIDE, part.height / (aspect * MIN_GRID_SIDE))
   return { min, max: Math.max(min, max) }
+}
+
+/** The Grid size a part opens with: the one wanted, never so big that under 8 beads lie on the short side. */
+export function openingGridSize(wanted: number, { min, max }: { min: number; max: number }): number {
+  return clamp(wanted, min, Math.max(min, (max * MIN_GRID_SIDE) / OPENING_GRID_SIDE))
 }
 
 /** A distance as the nearest offset under one bead: from half a bead back to half a bead on. */

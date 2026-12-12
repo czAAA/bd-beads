@@ -11,7 +11,7 @@ One of Convert image's six steps, in order **Picture**, **Crop**, **Grid**, **Ba
 _Avoid_: stage, page, tab, wizard step (for a step); Create Project, Add to Canvas (the final button's old names); Progress bar, StepBar (the retired bar of the five steps)
 
 **Grid size** (tickets 1351, 1354; ConvertImage card, Step 3, Grid):
-In Convert image's **Grid** step, the width of one bead on the picture, in the picture's own pixels and in tenths ("grid size · 12.4 px"). The cell's height follows the Bead as laid in the Technique. Zoom never changes it. It is linked to **Width** (beads across = the crop's width ÷ Grid size); there is no Height: the rows are those the picture covers, every cell whose centre falls on it. At most 1280 × 720 beads, at least 8 on the short side.
+In Convert image's **Grid** step, the width of one bead on the picture, in the picture's own pixels and in tenths ("grid size · 12.4 px"). The cell's height follows the Bead as laid in the Technique. Zoom never changes it. It is linked to **Width** (beads across = the crop's width ÷ Grid size); there is no Height: the rows are those the picture covers, every cell whose centre falls on it. At most 1280 × 720 beads, at least 1 on the short side.
 _Avoid_: grid step (the ticket's working name), ratio, pixel to bead ratio, scale, bead size (that is the Bead's own size, 11/0)
 
 **One bead, then the whole grid** (tickets 1351, 1354; ConvertImage card, Step 3, Grid):

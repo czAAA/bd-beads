@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { Bead } from './beads'
-import { anchorWrapped, cornerDragged, gridSizeAsked, gridSizeRange, layGrid, MAX_GRID, onCanvas } from './convertGrid'
+import { anchorWrapped, cornerDragged, gridSizeAsked, gridSizeRange, layGrid, MAX_GRID, onCanvas, openingGridSize } from './convertGrid'
 
 const cube: Bead = {
   id: 'test-cube',
@@ -65,11 +65,24 @@ describe('layGrid (ConvertImage card, Step 3)', () => {
 })
 
 describe('gridSizeRange', () => {
-  it('runs from 1280 beads on the long side to 8 on the short one', () => {
+  it('runs from 1280 beads on the long side to 1 on the short one', () => {
     const range = gridSizeRange({ part: { width: 2560, height: 1280 }, ...square })
-    expect(range).toEqual({ min: 2, max: 160 })
+    expect(range).toEqual({ min: 2, max: 1280 })
     expect(layGrid({ part: { width: 2560, height: 1280 }, gridSize: range.min, ...square })).toMatchObject({ columns: MAX_GRID.long, rows: 640 })
-    expect(layGrid({ part: { width: 2560, height: 1280 }, gridSize: range.max, ...square }).rows).toBe(8)
+    expect(layGrid({ part: { width: 2560, height: 1280 }, gridSize: range.max, ...square }).rows).toBe(1)
+  })
+
+  it.each(['loom', 'peyote', 'brick'] as const)('lays one bead on the short side of a narrow %s strip, either way round (ticket 1364)', (technique) => {
+    const upright = { part: { width: 55, height: 440 }, bead: cube, technique }
+    expect(layGrid({ ...upright, gridSize: gridSizeRange(upright).max })).toMatchObject({ columns: 1, rows: 8 })
+    const lying = { part: { width: 440, height: 55 }, bead: cube, technique }
+    expect(layGrid({ ...lying, gridSize: gridSizeRange(lying).max })).toMatchObject({ columns: 8, rows: 1 })
+  })
+
+  it('opens with no fewer than 8 beads on the short side, though 1 can be asked for', () => {
+    const range = gridSizeRange({ part: { width: 440, height: 55 }, ...square })
+    expect(openingGridSize(40, range)).toBe(55 / 8)
+    expect(openingGridSize(2, range)).toBe(2)
   })
 
   it('holds the short side to 720 on a squarer picture, and the long side the way the picture lies', () => {
