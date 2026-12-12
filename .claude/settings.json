@@ -4,5 +4,13 @@
       "Read(./docs/design/system/**/preview.html)"
     ],
     "additionalDirectories": ["../bd-beads-docs"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/background-guard.ts\"" }]
+      }
+    ]
   }
 }

@@ -32,7 +32,7 @@ Standing orders for every implementation (incl. `bd-implement` skill); don't ask
 
 ### Coding standards
 
-Before writing or reviewing code, read `CODING_STANDARDS.md`: where code goes, the rules every change keeps, and what lint and tests already enforce. Writing tests: `docs/testing.md`.
+Before writing code, read where it goes: the "Where new code goes" section of `CODING_STANDARDS.md`. Reviewing code, read the whole file: also the rules every change keeps, and what lint and tests already enforce. Writing tests: `docs/testing.md`.
 
 ### Domain docs
 

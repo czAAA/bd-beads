@@ -41,8 +41,21 @@ const COPIED: Record<string, string> = {
   '--slogan-hold': 'src/homepage/slogan.ts',
 }
 
+/** Values of a look approved before it is built (DESIGN.md §6), by the ticket that builds it, which their comment names
+ * too. Once the app reads one, take it off this list. */
+const PENDING: Record<string, string> = Object.fromEntries(
+  ['gap', 'fill', 'zoom-min', 'zoom-max', 'cone-alpha', 'grip-width', 'grip-height', 'button'].map((part) => [`--convert-loupe-${part}`, '1360']),
+)
+
 const read = (path: string) => readFileSync(join(repo, path), 'utf8')
-const uncommented = (source: string) => source.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '').replace(/(^|\s)\/\/.*$/gm, '$1')
+/** A source less its comments. HTML's are cut by splitting: a single regex pass can leave a new `<!--` behind. */
+const uncommented = (source: string) =>
+  source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('<!--')
+    .map((part, index) => (index === 0 ? part : part.slice(part.indexOf('-->') + 3)))
+    .join('')
+    .replace(/(^|\s)\/\/.*$/gm, '$1')
 
 function sources(dir: string): string[] {
   return readdirSync(join(repo, dir), { withFileTypes: true }).flatMap((entry) => {
@@ -84,13 +97,18 @@ describe('design-values.css', () => {
   it('holds no value that nothing in the app uses', () => {
     expect(names.length).toBeGreaterThan(100)
     // Remove it here and in bundle.css; or, if TypeScript has to hold a copy, list it in COPIED.
-    expect(names.filter((name) => !live.has(name) && !(name in COPIED))).toEqual([])
+    expect(names.filter((name) => !live.has(name) && !(name in COPIED) && !(name in PENDING))).toEqual([])
   })
 
   it.each(Object.entries(COPIED))('%s is still declared, unread by the app and named in %s', (name, file) => {
     expect(names).toContain(name)
     expect(live).not.toContain(name)
     expect(read(file)).toMatch(new RegExp(`${name}(?![a-z0-9-])`))
+  })
+
+  it.each(Object.entries(PENDING))('%s waits for ticket %s, which its comment names', (name, ticket) => {
+    expect(live).not.toContain(name)
+    expect(read(VALUES)).toMatch(new RegExp(`${name}:[^\\n]*/\\*[^\\n]*ticket ${ticket}`, 'i'))
   })
 
   it('holds every value the top of the design system bundle declares, so none outlives its removal there', () => {
