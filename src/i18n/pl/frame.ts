@@ -21,7 +21,7 @@ export const frame: FrameTranslations = {
     exportPicture: 'Obraz',
     exportChart: 'Wykres do druku',
     exportMotif: 'Motyw',
-    exportProject: 'Projekt',
+    exportFile: 'Plik',
     exportProjectBody: 'Cały projekt, każda ramka, w pliku .openbeads.',
     exportMotifFileBody: 'Tylko te koraliki w małym pliku .openbeads: ich kolory, technika i koralik, by położyć je na innej półce lub otworzyć jako projekt.',
     exportMotifFileEmpty: 'Nie ma tu koralików do zapisania.',

@@ -220,7 +220,7 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
       data-testid="export-project-file"
       @click="emit('export-project-file')"
     >
-      {{ t.frame.exportProject }}
+      {{ t.frame.exportFile }}
     </AppButton>
   </div>
   <template v-if="!rail">
@@ -301,15 +301,28 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
 /* PNG, PDF and Motif side by side, a third of the row each (ticket 1121). */
 .export-section__files {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
   gap: var(--space-8);
   padding: var(--space-4) var(--space-10);
   container-type: inline-size;
 }
 
-/* Project joins them in the strip's panel: a quarter each. */
+/* File joins them in the strip's panel: a quarter each. A word wider than its share (a phone's "Archivo") takes what it needs
+   from the others. */
 .export-section__files--four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(min-content, 1fr));
+}
+
+/* Icon and name sit together in the middle of their button, a Beta chip with them, close enough for a quarter of the row
+   to hold them. */
+.export-section__files :deep(.app-button) {
+  gap: var(--space-4);
+  justify-content: center;
+  padding-inline: var(--space-4);
+}
+
+.export-section__files :deep(.app-button > .beta-chip) {
+  margin-inline: 0;
 }
 
 /* A third of a narrow row has no room for the icon, the name and a Beta chip: the buttons that carry the chip drop their
@@ -320,11 +333,18 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
   }
 }
 
-/* Narrower still (a phone's longest Beta word): the button and the chip squeeze their padding too. */
+/* A phone's row: the padding gives way, so the longest words still fit inside the panel. */
+@container (max-width: 340px) {
+  .export-section__files :deep(.app-button) {
+    padding-inline: var(--space-2);
+  }
+}
+
+/* Narrower still (a phone's longest Beta word): the button and the chip squeeze further. */
 @container (max-width: 300px) {
   .export-section__files :deep(.app-button:has(> .beta-chip)) {
     gap: var(--space-2);
-    padding-inline: var(--space-6) var(--space-4);
+    padding-inline: var(--space-2);
   }
 
   .export-section__files :deep(.app-button > .beta-chip .beta-chip__label) {
