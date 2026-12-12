@@ -62,6 +62,6 @@ The canvas is open at every width: no board, no size to set first, pieces with t
 
 Unlike the editor, the page changes layout with the width (spec 0645), because it is a form beside a live picture; it is always the canvas box (ADR 0086), never a popup or a sheet:
 
-- **Four layouts**, chosen from the page's own size: Phone, Tablet, Side and Desktop (ConvertImage card, "On a phone and a tablet"). There is no step pane and no Progress bar since ticket 0896: the beads take the page, with a column or a dock holding the result, the settings and Create Project.
+- **Four layouts**, chosen from the page's own size: Phone, Tablet, Side and Desktop (ConvertImage card, Layouts). The picture or the beads take the page, with the current step's panel at the right (a folding sheet on a phone) and the step footer across under both.
 - Text wraps inside its column and sheets at every supported width and in every language; nothing scrolls sideways. The Text fit check covers the page.
 

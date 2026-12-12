@@ -209,7 +209,7 @@ As built, beyond the card (ticket 1222): the Margin color popover also holds the
 
 ## Calmer Frame popover (ticket 1257)
 
-The ··· popover's tool tiles and its two new rows (MarginSheet card, Calmer sheet). A tile's word is short; its accessible name and Tooltip stay the tool's. The other rows and fields keep their existing keys (Size, Row progress, Beads needed, Frame name, Maker's name, Technique, Brand, Type, Show row marks, Reset progress). The other languages are proposals for review.
+The ··· popover's tool tiles and its two new rows (MarginSheet card, The ··· Frame popover). A tile's word is short; its accessible name and Tooltip stay the tool's. The other rows and fields keep their existing keys (Size, Row progress, Beads needed, Frame name, Maker's name, Technique, Brand, Type, Show row marks, Reset progress). The other languages are proposals for review.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 | --- | --- | --- | --- | --- | --- | --- |

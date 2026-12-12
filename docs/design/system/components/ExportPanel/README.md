@@ -98,4 +98,4 @@ Every string is the Frame's: Export, Picture, Printable chart, Export quality, S
 
 Hand-written from the ticket 0652 design canvas; static rendition.
 
-**In the expanded sheet's rail (ticket 1260; MarginSheet card, As built 1260):** the same rows unfold under the rail's Export as plain indented panel rows, never a popover: PNG, PDF, File, the file name read only (mono, `muted`), Name on exports and Export settings, which unfolds in place.
+**In the expanded sheet's rail (ticket 1260; MarginSheet card, Expand the Frame):** the same rows unfold under the rail's Export as plain indented panel rows, never a popover: PNG, PDF, File, the file name read only (mono, `muted`), Name on exports and Export settings, which unfolds in place.
