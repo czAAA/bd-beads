@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "kind": "fixed",
+  "line": {
+    "en": "In Convert image, the grid's bead can be as big as a real bead on a narrow picture",
+    "es": "En Convertir imagen, la cuenta de la cuadrícula puede ser tan grande como una cuenta real en una imagen estrecha",
+    "ru": "В преобразовании картинки бисеринку сетки можно увеличить до настоящей бисеринки на узкой картинке",
+    "uk": "У перетворенні зображення бісерину сітки можна збільшити до справжньої бісерини на вузькому зображенні",
+    "be": "У пераўтварэнні выявы бісерыну сеткі можна павялічыць да сапраўднай бісерыны на вузкай выяве",
+    "pl": "W konwersji obrazu koralik siatki może być tak duży jak prawdziwy koralik na wąskim obrazku",
+    "zh": "在图片转换中，窄图上网格的珠子可以放大到与实物珠子一样大"
+  }
+}
