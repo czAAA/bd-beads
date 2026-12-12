@@ -767,7 +767,11 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
       const width = wizard.image.value!.width
       await bar.get('[data-testid="convert-turn"]').trigger('click')
       expect(wizard.image.value!.width).not.toBe(width)
-      expect(bar.get('[data-testid="convert-flip"]').attributes('aria-label')).toBe(en.convertImage.wizard.flipLeftRight)
+      const flip = bar.get('[data-testid="convert-flip"]')
+      expect(flip.attributes('aria-label')).toBe(en.convertImage.wizard.flipLeftRight)
+      const unflipped = wizard.image.value
+      await flip.trigger('click')
+      expect(wizard.image.value).not.toBe(unflipped)
     }
   })
 

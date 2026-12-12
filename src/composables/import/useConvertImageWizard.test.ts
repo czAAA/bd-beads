@@ -151,6 +151,14 @@ describe('useConvertImageWizard Turn 90° and Flip keep the grid (ticket 1361)',
     turning.turn()
     expect(turning.gridSize.value).toBe((await setup(flat(160, 240))).gridSize.value)
   })
+
+  it('forgets that the grid was shown when the picture is replaced', async () => {
+    const wizard = await setup(flat(240, 160))
+    wizard.goToStep('crop')
+    await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
+    wizard.turn()
+    expect(wizard.gridSize.value).toBe((await setup(flat(160, 240))).gridSize.value)
+  })
 })
 
 describe('useConvertImageWizard colors (ticket 0747)', () => {

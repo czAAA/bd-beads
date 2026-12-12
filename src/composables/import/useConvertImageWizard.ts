@@ -114,6 +114,10 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   const anchor = shallowRef<{ x: number; y: number }>()
   const turned = ref(false)
   const wholeGrid = ref(false)
+  /** Whether the Grid step, or one past it, has shown this picture's Grid size. */
+  let gridSeen = false
+  const pastGrid = () => steps.index.value >= CONVERT_STEPS.indexOf('grid')
+  watch(steps.step, () => (gridSeen ||= pastGrid()), { flush: 'sync' })
   /** Where a reference image's kept part lies on the Canvas grid, whose offset the grid then follows (ticket 1354). */
   const lie = shallowRef<CanvasLie & { kept: PixelCrop }>()
 
@@ -257,6 +261,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     const picture = image.value
     if (lie.value && picture) lie.value = { ...lie.value, kept: fullCrop(picture) }
     wholeGrid.value = !!lie.value
+    gridSeen = pastGrid()
   }
 
   /** A turn or a flip moves the picture under the grid (ticket 1361): the placed bead moves with the pixels, and the
@@ -264,8 +269,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
    * part moves too, its beads the size they were. */
   function moveGridWith(picture: PixelData, movePart: typeof partTurned, movePoint: (point: Point) => Point) {
     const from = lie.value
-    const gridReached = [...steps.visited.value].some((step) => CONVERT_STEPS.indexOf(step) >= CONVERT_STEPS.indexOf('grid'))
-    if (!from && gridReached) chosenGridSize.value ??= gridNow.value.gridSize
+    if (!from && gridSeen) chosenGridSize.value ??= gridNow.value.gridSize
     if (anchor.value) anchor.value = movePoint(anchor.value)
     if (!from) return
     const kept = movePart(from.kept, picture)
