@@ -16,6 +16,9 @@ const MAX_DROP = 20
 /** One more than the longest cycle a stagger repeats after (2 × MAX_DROP). */
 const MAX_CYCLE = 2 * MAX_DROP + 1
 
+/** The Technique whose plain grid a Fringe earring's strands are (ticket 1370): rows and columns, unstaggered. */
+export const STRAND_TECHNIQUE: Technique = 'loom'
+
 /** A Technique's setting (ticket 0627): the shape every setting has, and the number of its Technique's geometry it sets
  * in place of the entry's own, where it changes the layout. */
 interface TechniqueSetting<Sets extends string = GeometryNumber> extends SettingSpec {

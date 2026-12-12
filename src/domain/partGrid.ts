@@ -1,6 +1,6 @@
 import { keyOf, type FrameLayout, type LayoutPoint, type LayoutPosition } from './frameLayout'
 import type { GridPosition } from './grid'
-import { describeTechnique, describeWeave, type Technique, type Weave } from './weave'
+import { describeTechnique, describeWeave, STRAND_TECHNIQUE, type Technique, type Weave } from './weave'
 
 // A Custom frame drawn in parts (a Fringe earring's top and its fringe, on each earring of a pair) gives each part a grid
 // of its own (ticket 1370, ADR 0109): a Selection, Paste and Rotate over a part count in its rows and columns. A part's
@@ -10,7 +10,7 @@ import { describeTechnique, describeWeave, type Technique, type Weave } from './
 const PART_STRIDE = 10_000
 
 /** Which way a bead's hole lies as seen: the thread across or down. */
-export type BeadDirection = 'across' | 'down'
+type BeadDirection = 'across' | 'down'
 
 /** What a copied bead must meet to be pasted on a part (ticket 1370). */
 export interface BeadKind {
@@ -129,7 +129,7 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
     const centres = positions.map((position) => applied(rectToUpright, { x: placed.x + position.x * placed.scale, y: placed.y + position.y * placed.scale }))
     // A fringe is a plain grid; under a peyote top its strands hang stepped, so on the top's own where that fits better.
     const own: Weave = { technique: weave.technique, techniqueSettings: weave.techniqueSettings, cell }
-    const weaves: Weave[] = strands ? [{ technique: 'loom', cell }, own] : [own]
+    const weaves: Weave[] = strands ? [{ technique: STRAND_TECHNIQUE, cell }, own] : [own]
     const [grid, gridWeave] = weaves.map((each) => [fitted(each, centres, depth), each] as const).reduce((best, next) => (next[0].off < best[0].off - EPSILON ? next : best))
     const cells = positions.map(({ row, column }, index) => ({ name: { row, column }, cell: grid.cells[index]! }))
     const names = new Map(cells.map((each) => [keyOf(each.cell), each.name]))
@@ -143,7 +143,7 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
     const description = describeWeave(gridWeave)
     const part: PartGrid = {
       weave: gridWeave,
-      kind: beadKind(strands ? 'loom' : weave.technique, strands ? quarter + 1 : quarter),
+      kind: beadKind(strands ? STRAND_TECHNIQUE : weave.technique, strands ? quarter + 1 : quarter),
       turns: quarter,
       ownToLaid,
       base,
