@@ -21,7 +21,7 @@ export const frame: FrameTranslations = {
     exportPicture: 'Imagen',
     exportChart: 'Gráfico para imprimir',
     exportMotif: 'Motivo',
-    exportProject: 'Proyecto',
+    exportFile: 'Archivo',
     exportProjectBody: 'Todo el proyecto, cada marco, en un archivo .openbeads.',
     exportMotifFileBody: 'Solo estas cuentas en un archivo .openbeads pequeño: sus colores, técnica y cuenta, para ponerlo en otro estante o abrirlo como proyecto.',
     exportMotifFileEmpty: 'No hay cuentas dibujadas que guardar.',

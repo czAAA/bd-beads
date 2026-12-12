@@ -68,6 +68,33 @@ test('PNG export is the Cover page: one A4 portrait picture, drawn on the print 
   expect(nonWhiteIn(png, 0, png.height - 260, png.width, 140)).toBe(true)
 })
 
+// Spanish "Archivo" is the row's widest word, Russian "Мотив" next; English stands for the short ones.
+for (const locale of ['en', 'ru', 'es']) {
+  test(`each export button's icon and name sit in its middle, inside its edges, on a narrow phone, ${locale} (ticket 1363)`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.addInitScript((shown) => localStorage.setItem('openbeads:locale', shown), locale)
+    await openApp(page, [fixtureProject({ technique: 'loom', columns: 20, rows: 8 })])
+    await openStripPanel(page, 'strip-export')
+
+    const sides = await page.getByTestId('export-files').locator('button').evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const box = button.getBoundingClientRect()
+        const content = document.createRange()
+        content.selectNodeContents(button)
+        const inner = content.getBoundingClientRect()
+        return { left: inner.left - box.left, right: box.right - inner.right, past: box.right - button.closest('[data-testid="export-files"]')!.getBoundingClientRect().right }
+      }),
+    )
+
+    expect(sides).toHaveLength(4)
+    for (const { left, right, past } of sides) {
+      expect(left).toBeGreaterThanOrEqual(1)
+      expect(Math.abs(left - right)).toBeLessThanOrEqual(1)
+      expect(past).toBeLessThanOrEqual(0)
+    }
+  })
+}
+
 test('PNG export of a 250 × 250 peyote Project is the same single A4 page', async ({ page }) => {
   const project = fixtureProject({ technique: 'peyote', columns: 250, rows: 250 })
   await openApp(page, [project])

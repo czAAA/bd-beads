@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "kind": "changed",
+  "line": {
+    "en": "The Export panel's Project button is now File, and the export buttons hold their icons and names centered",
+    "ru": "Кнопка «Проект» в панели экспорта теперь «Файл», а значки и названия на кнопках экспорта стоят по центру",
+    "uk": "Кнопка «Проєкт» на панелі експорту тепер «Файл», а значки й назви на кнопках експорту стоять по центру",
+    "be": "Кнопка «Праект» на панэлі экспарту цяпер «Файл», а значкі і назвы на кнопках экспарту стаяць па цэнтры",
+    "zh": "导出面板的“项目”按钮改名为“文件”，导出按钮上的图标和名称居中显示",
+    "es": "El botón Proyecto del panel de exportación ahora es Archivo, y los botones muestran centrados su icono y nombre",
+    "pl": "Przycisk Projekt w panelu eksportu to teraz Plik, a ikony i nazwy na przyciskach eksportu są wyśrodkowane"
+  }
+}

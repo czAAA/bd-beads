@@ -128,11 +128,11 @@ describe('ExportPanel (ticket 0652)', () => {
     }
   })
 
-  it('has the Project button, in the accent color, only in the strip\'s panel, and it ignores a typed name (ticket 1343)', async () => {
+  it('has the File button, in the accent color, only in the strip\'s panel, and it ignores a typed name (ticket 1343)', async () => {
     const strip = mount(ExportPanel, { props: { project: framed(), scope: 'strip' }, attachTo: document.body })
     await flushPromises()
     const button = strip.get('[data-testid="export-files"] [data-testid="export-project-file"]')
-    expect(button.text()).toBe(en.frame.exportProject)
+    expect(button.text()).toBe(en.frame.exportFile)
     expect(button.classes()).toContain('app-button--primary')
     await button.trigger('click')
     expect(strip.emitted('export-project-file')).toEqual([[]])
