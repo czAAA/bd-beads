@@ -56,6 +56,8 @@ On `box`. With no picture it is the drop zone; on the Crop step, the crop stage 
 | Side | `space-12` · 16 · 64 |
 | Tablet | `--convert-fit-tablet` (24) · 24 · `--convert-fit-bottom-tablet` (76) |
 
+The beads are the Crop’s alone (ticket 1359): no bead is laid round it, in Compare’s picture half too. A bead on the Crop’s edge may still read up to half a bead past it.
+
 - **Drawing:** the Project renderer's board look; the empty position of a left-out color is drawn as the Canvas draws one. Past 150 000 beads, or with beads under 5 device px, a large block is drawn in the draft look (one flat pixel a bead).
 - **Speed at the 1280 × 720 cap** (timed in WebKit on an Apple silicon Mac at 2×): converting about 0.6s, a change on steps 5 and 6 about 0.35s, the grid under 0.1s, a move of How much to take under 50ms, a hover 10 to 35ms (the first 80 to 100ms). Keep it so: in Safari a fill per bead stalls, and the rim's rects are filled one at a time, as one path took up to 6.5s.
 - **Zoom** is the view only: steps of 1×, 1.5×, 2×, 3×, 4×, 6× and 8× the fit; Ctrl/⌘ + plus, minus and 0 (the registry's zoom actions; the canvas beneath is never zoomed), Ctrl/⌘ + wheel and pinch. While zoomed past Fit a mouse's drag pans (a finger scrolls) and the **zoom chip** shows (zoom out, the level, zoom in, Fit; zoom in off at the top with its reason): in the floating bar on Desktop, on the other layouts a box of its own at the right, 8 above the bar. No zoom while cropping.

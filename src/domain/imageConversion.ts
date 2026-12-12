@@ -4,7 +4,7 @@ import { fillBlanks } from './fillBlanks'
 import { type GridDimensions } from './grid'
 import { describeWeave, type Technique, type TechniqueSettings } from './weave'
 import type { PixelCrop } from './convertSize'
-import { type ImageSize, type PreviewLattice } from './imageFraming'
+import type { ImageSize } from './imageFraming'
 
 /** Convert image's conversion (ticket 58, ADR 0010): pixels to cells, and what a picture may be. Pure functions over
  * a decoded picture; file reading and decoding live in imageDecode.ts so tests can use hand-built pixel data. */
@@ -197,28 +197,26 @@ type SamplingInput = {
  * crosses it (beadSampler), at rest; `centre`, the one pixel at its centre, fast enough for a moving preview. */
 export type SamplingRule = 'centre' | 'area'
 
-/** The picture's raw colors for each bead of the preview's lattice (see partLattice), row by row, packed (see
+/** The picture's raw colors for each bead of the part, row by row, packed (see
  * pixelPackedAt), by the rule asked (centre by default); NO_COLOR off the picture or for a too-transparent bead. The
  * cells are in picture pixels, a bead step one cell, and the Weave's description places each bead (ticket 0622). */
-export function sampleLatticePacked(input: SamplingInput & { lattice: PreviewLattice; rule?: SamplingRule }): Int32Array {
-  const { image, lattice, part, pixelsPerBead } = input
+export function sampleBeadsPacked(input: SamplingInput & { dimensions: GridDimensions; rule?: SamplingRule }): Int32Array {
+  const { image, dimensions, part, pixelsPerBead } = input
   const description = describeWeave(input)
-  // The frame's corner: its first row is never shifted.
-  const { x: originX, y: originY } = description.origin({ row: lattice.frameRow, column: lattice.frameColumn }, pixelsPerBead.x, pixelsPerBead.y)
-  const packed = new Int32Array(lattice.rows * lattice.columns).fill(NO_COLOR)
+  const packed = new Int32Array(dimensions.rows * dimensions.columns).fill(NO_COLOR)
   // A staggered line's last bead reaches half a bead past the part: one cell of slack keeps it on the picture.
   const onPicture = (at: number, length: number, slack: number) => (at >= length && at < length + slack ? length - 1 : at)
   const slackX = Math.max(1, pixelsPerBead.x)
   const slackY = Math.max(1, pixelsPerBead.y)
   const readArea = input.rule === 'area' ? beadSampler(image, pixelsPerBead, (x, y) => pixelPackedAt(image, x, y), NO_COLOR) : undefined
-  for (let row = 0; row < lattice.rows; row += 1) {
-    for (let column = 0; column < lattice.columns; column += 1) {
+  for (let row = 0; row < dimensions.rows; row += 1) {
+    for (let column = 0; column < dimensions.columns; column += 1) {
       const { x, y } = description.center({ row, column }, pixelsPerBead.x, pixelsPerBead.y)
-      const sourceX = onPicture(Math.floor(x - originX + part.x), image.width, slackX)
-      const sourceY = onPicture(Math.floor(y - originY + part.y), image.height, slackY)
+      const sourceX = onPicture(Math.floor(x + part.x), image.width, slackX)
+      const sourceY = onPicture(Math.floor(y + part.y), image.height, slackY)
       if (sourceX >= 0 && sourceX < image.width && sourceY >= 0 && sourceY < image.height) {
-        packed[row * lattice.columns + column] = readArea
-          ? readArea(x - originX + part.x, y - originY + part.y)
+        packed[row * dimensions.columns + column] = readArea
+          ? readArea(x + part.x, y + part.y)
           : pixelPackedAt(image, sourceX, sourceY)
       }
     }
@@ -226,18 +224,17 @@ export function sampleLatticePacked(input: SamplingInput & { lattice: PreviewLat
   return packed
 }
 
-/** The Frame's own sampled colors from a lattice (see sampleLatticePacked), as `#rrggbb` (undefined for no bead), and
- * how many beads each covers: only the frame's cells take part, so panning never changes the colors found in it. */
+/** The beads' sampled colors (see sampleBeadsPacked), as `#rrggbb` (undefined for no bead), and how many beads each
+ * covers. */
 export function frameColors(
   sampled: Int32Array,
-  lattice: PreviewLattice,
   dimensions: GridDimensions,
 ): { raw: (string | undefined)[][]; counts: Map<string, number> } {
   const hexes = new Map<number, string>()
   const counts = new Map<string, number>()
   const raw = Array.from({ length: dimensions.rows }, (_row, row) =>
     Array.from({ length: dimensions.columns }, (_cell, column) => {
-      const color = sampled[(row + lattice.frameRow) * lattice.columns + column + lattice.frameColumn]!
+      const color = sampled[row * dimensions.columns + column]!
       if (color === NO_COLOR) {
         return undefined
       }

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import type { GridDimensions } from './grid'
 import { cellCenter, type Technique, type TechniqueSettings } from './weave'
 import { channelsOf } from './color'
-import { partLattice, type PreviewLattice } from './imageFraming'
 import { reducePictureColors } from './imageColors'
 import { convertFrame, matchFoundColors, builtInTargets } from './convertColors'
 import { BUILT_IN_COLORS } from './palette'
@@ -21,7 +20,7 @@ import {
   packedToHex,
   pixelPackedAt,
   readSize,
-  sampleLatticePacked,
+  sampleBeadsPacked,
   validateImageFile,
   type PixelData,
 } from './imageConversion'
@@ -70,37 +69,35 @@ function wholePicture(image: PixelData, dimensions: GridDimensions) {
   return { part: { x: 0, y: 0, width: image.width, height: image.height }, pixelsPerBead: { x: image.width / dimensions.columns, y: image.height / dimensions.rows } }
 }
 
-/** The picture's raw colors for every cell of a lattice, as `#rrggbb` strings. */
-function sampleLattice(input: Parameters<typeof sampleLatticePacked>[0]): (string | undefined)[][] {
-  const { lattice } = input
-  const packed = sampleLatticePacked(input)
-  return Array.from({ length: lattice.rows }, (_row, row) =>
-    Array.from({ length: lattice.columns }, (_cell, column) => {
-      const color = packed[row * lattice.columns + column]!
+/** The picture's raw colors for every bead, as `#rrggbb` strings. */
+function sampleBeads(input: Parameters<typeof sampleBeadsPacked>[0]): (string | undefined)[][] {
+  const { dimensions } = input
+  const packed = sampleBeadsPacked(input)
+  return Array.from({ length: dimensions.rows }, (_row, row) =>
+    Array.from({ length: dimensions.columns }, (_cell, column) => {
+      const color = packed[row * dimensions.columns + column]!
       return color === NO_COLOR ? undefined : packedToHex(color)
     }),
   )
 }
 
-/** One Convert image matched to the Default Palette, from a lattice already sampled. */
-function convertSampled(sampled: Int32Array, lattice: PreviewLattice, dimensions: GridDimensions, maxColors: number): { grid: Grid; imageColors: string[] } {
-  const { raw, counts } = frameColors(sampled, lattice, dimensions)
+/** One Convert image matched to the Default Palette, from beads already sampled. */
+function convertSampled(sampled: Int32Array, dimensions: GridDimensions, maxColors: number): { grid: Grid; imageColors: string[] } {
+  const { raw, counts } = frameColors(sampled, dimensions)
   const reduced = reducePictureColors(counts, maxColors)
   const found = matchFoundColors(reduced, builtInTargets(BUILT_IN_COLORS), new Map())
   return { grid: convertFrame(raw, reduced, found), imageColors: [...new Set(found.map((color) => color.result!.hex))] }
 }
 
-/** One Convert image of the whole picture onto a grid, the frame the whole lattice. */
+/** One Convert image of the whole picture onto a grid. */
 function convert(image: PixelData, technique: Technique, dimensions: GridDimensions, maxColors = 4096): { grid: Grid; imageColors: string[] } {
-  const lattice: PreviewLattice = { ...dimensions, frameColumn: 0, frameRow: 0 }
-  return convertSampled(sampleLatticePacked({ image, technique, ...wholePicture(image, dimensions), lattice }), lattice, dimensions, maxColors)
+  return convertSampled(sampleBeadsPacked({ image, technique, ...wholePicture(image, dimensions), dimensions }), dimensions, maxColors)
 }
 
 /** The grid's raw sampled colors, before Convert image snaps them onto the Palette (ticket 177), which would
  * otherwise obscure which source pixel each cell picked (nearby markers can snap to one color). */
 function convertRawGrid(image: PixelData, technique: Technique, dimensions: GridDimensions): (string | undefined)[][] {
-  const lattice: PreviewLattice = { ...dimensions, frameColumn: 0, frameRow: 0 }
-  return sampleLattice({ image, technique, ...wholePicture(image, dimensions), lattice })
+  return sampleBeads({ image, technique, ...wholePicture(image, dimensions), dimensions })
 }
 
 describe('pixelColorAt', () => {
@@ -145,7 +142,7 @@ describe('pixelPackedAt', () => {
   })
 })
 
-describe('sampleLatticePacked', () => {
+describe('sampleBeadsPacked', () => {
   /** What one cell took, the way it was worked out before sampling ran a row at a time: cellCenter, then the pixel
    * under it, then the pixel's color. */
   function cellByCell(
@@ -153,18 +150,15 @@ describe('sampleLatticePacked', () => {
     technique: Technique,
     part: PixelCrop,
     pixelsPerBead: { x: number; y: number },
-    lattice: PreviewLattice,
+    dimensions: GridDimensions,
     techniqueSettings?: TechniqueSettings,
   ): (string | undefined)[] {
-    // The frame's first row and column are never shifted, so its corner is a whole cell per row and column.
-    const originX = lattice.frameColumn * pixelsPerBead.x
-    const originY = lattice.frameRow * pixelsPerBead.y
     const cells: (string | undefined)[] = []
-    for (let row = 0; row < lattice.rows; row += 1) {
-      for (let column = 0; column < lattice.columns; column += 1) {
+    for (let row = 0; row < dimensions.rows; row += 1) {
+      for (let column = 0; column < dimensions.columns; column += 1) {
         const center = cellCenter({ technique, techniqueSettings }, { row, column }, pixelsPerBead.x, pixelsPerBead.y)
-        const x = Math.floor(center.x - originX + part.x)
-        const y = Math.floor(center.y - originY + part.y)
+        const x = Math.floor(center.x + part.x)
+        const y = Math.floor(center.y + part.y)
         const slackX = Math.max(1, pixelsPerBead.x)
         const slackY = Math.max(1, pixelsPerBead.y)
         const onX = x >= image.width && x < image.width + slackX ? image.width - 1 : x
@@ -192,12 +186,10 @@ describe('sampleLatticePacked', () => {
     for (const part of [{ x: 0, y: 0, width: 53, height: 41 }, { x: 10, y: 7, width: 24, height: 20 }, { x: 40, y: 30, width: 13, height: 11 }]) {
       for (const pixelsPerBead of [{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 1.3, y: 1.7 }, { x: 0.5, y: 0.5 }]) {
         const dimensions = { columns: Math.ceil(part.width / pixelsPerBead.x), rows: Math.ceil(part.height / pixelsPerBead.y) }
-        const lattice = partLattice({ image, part, pixelsPerBead, dimensions, technique })
-
-        const packed = sampleLatticePacked({ image, part, pixelsPerBead, technique, lattice })
+        const packed = sampleBeadsPacked({ image, part, pixelsPerBead, technique, dimensions })
 
         expect(Array.from(packed, (color) => (color === NO_COLOR ? undefined : packedToHex(color)))).toEqual(
-          cellByCell(image, technique, part, pixelsPerBead, lattice),
+          cellByCell(image, technique, part, pixelsPerBead, dimensions),
         )
       }
     }
@@ -211,9 +203,9 @@ describe('sampleLatticePacked', () => {
       for (const part of [{ x: 0, y: 0, width: 53, height: 41 }, { x: 10, y: 7, width: 24, height: 20 }, { x: 40, y: 30, width: 13, height: 11 }]) {
         for (const pixelsPerBead of [{ x: 1, y: 1 }, { x: 0.5, y: 0.5 }, { x: 1, y: 0.4 }]) {
           const dimensions = { columns: Math.ceil(part.width / pixelsPerBead.x), rows: Math.ceil(part.height / pixelsPerBead.y) }
-          const input = { image, part, pixelsPerBead, technique, lattice: partLattice({ image, part, pixelsPerBead, dimensions, technique }) }
+          const input = { image, part, pixelsPerBead, technique, dimensions }
 
-          expect(sampleLatticePacked({ ...input, rule: 'area' })).toEqual(sampleLatticePacked(input))
+          expect(sampleBeadsPacked({ ...input, rule: 'area' })).toEqual(sampleBeadsPacked(input))
         }
       }
     },
@@ -222,26 +214,20 @@ describe('sampleLatticePacked', () => {
   it('reads a bead’s whole area by the area rule, and its centre pixel by default (ticket 0888)', () => {
     // Red, with one white pixel at each 4 × 4 bead's centre: the centre pixel says white, the area red.
     const image = pixels(8, 4, Array.from({ length: 32 }, (_pixel, at) => ((at % 8) % 4 === 2 && Math.floor(at / 8) === 2 ? [255, 255, 255, 255] : [200, 0, 0, 255])))
-    const input = { image, part: { x: 0, y: 0, width: 8, height: 4 }, pixelsPerBead: { x: 4, y: 4 }, technique: 'loom' as const, lattice: { columns: 2, rows: 1, frameColumn: 0, frameRow: 0 } }
+    const input = { image, part: { x: 0, y: 0, width: 8, height: 4 }, pixelsPerBead: { x: 4, y: 4 }, technique: 'loom' as const, dimensions: { columns: 2, rows: 1 } }
 
-    expect(Array.from(sampleLatticePacked(input), packedToHex)).toEqual(['#ffffff', '#ffffff'])
-    expect(Array.from(sampleLatticePacked({ ...input, rule: 'area' }), packedToHex)).toEqual(['#c80000', '#c80000'])
+    expect(Array.from(sampleBeadsPacked(input), packedToHex)).toEqual(['#ffffff', '#ffffff'])
+    expect(Array.from(sampleBeadsPacked({ ...input, rule: 'area' }), packedToHex)).toEqual(['#c80000', '#c80000'])
   })
 
   it('leaves off-picture cells as NO_COLOR', () => {
     const image = flat(2, 2, [10, 20, 30])
 
-    // A lattice bigger than the picture: 6 × 6 cells with the frame in the middle.
-    const packed = sampleLatticePacked({
-      image,
-      part: { x: 0, y: 0, width: 2, height: 2 },
-      pixelsPerBead: { x: 1, y: 1 },
-      technique: 'loom',
-      lattice: { columns: 6, rows: 6, frameColumn: 2, frameRow: 2 },
-    })
+    // A grid wider and taller than the picture: 6 × 6 beads over 2 × 2 px.
+    const packed = sampleBeadsPacked({ image, part: { x: 0, y: 0, width: 2, height: 2 }, pixelsPerBead: { x: 1, y: 1 }, technique: 'loom', dimensions: { columns: 6, rows: 6 } })
 
-    expect(packed[0]).toBe(NO_COLOR)
-    expect(packed[2 * 6 + 2]).not.toBe(NO_COLOR)
+    expect(packed[0]).not.toBe(NO_COLOR)
+    expect(packed[5 * 6 + 5]).toBe(NO_COLOR)
   })
 })
 
@@ -473,40 +459,21 @@ describe('convertImage', () => {
 })
 
 describe('frameColors', () => {
-  it('converts exactly the cells the preview shows inside the frame', () => {
-    const image = coordinateImage(40, 20)
-    const technique: Technique = 'peyote'
-    const part = { x: 12, y: 4, width: 20, height: 12 }
-    const pixelsPerBead = { x: 2, y: 2 }
-    const dimensions = { columns: 10, rows: 6 }
-    const lattice = partLattice({ image, part, pixelsPerBead, dimensions, technique })
-
-    const sampled = sampleLatticePacked({ image, part, pixelsPerBead, technique, lattice })
-    const fromPreview = convertSampled(sampled, lattice, dimensions, 4096)
-    const frameOnly: PreviewLattice = { ...dimensions, frameColumn: 0, frameRow: 0 }
-    const direct = convertSampled(sampleLatticePacked({ image, part, pixelsPerBead, technique, lattice: frameOnly }), frameOnly, dimensions, 4096)
-
-    expect(lattice.frameColumn).toBeGreaterThan(0)
-    expect(fromPreview).toEqual(direct)
-  })
-
   it('counts the beads each sampled color covers, none for an empty one', () => {
-    const lattice: PreviewLattice = { columns: 2, rows: 1, frameColumn: 0, frameRow: 0 }
-    const { raw, counts } = frameColors(Int32Array.from([0xff0000, NO_COLOR]), lattice, { columns: 2, rows: 1 })
+    const { raw, counts } = frameColors(Int32Array.from([0xff0000, NO_COLOR]), { columns: 2, rows: 1 })
     expect(raw).toEqual([['#ff0000', undefined]])
     expect([...counts]).toEqual([['#ff0000', 1]])
   })
 })
 
 describe('sampling the part (spec 0645, ticket 0747)', () => {
-  /** The pixel each bead of a frame-only lattice took. */
+  /** The pixel each bead of the part took. */
   function partPixels(image: PixelData, technique: Technique, part: PixelCrop, per: number) {
     const dimensions = { columns: Math.ceil(part.width / per), rows: Math.ceil(part.height / per) }
-    const lattice: PreviewLattice = { ...dimensions, frameColumn: 0, frameRow: 0 }
-    const packed = sampleLatticePacked({ image, technique, part, pixelsPerBead: { x: per, y: per }, lattice })
-    return Array.from({ length: lattice.rows }, (_row, row) =>
-      Array.from({ length: lattice.columns }, (_cell, column) => {
-        const color = packed[row * lattice.columns + column]!
+    const packed = sampleBeadsPacked({ image, technique, part, pixelsPerBead: { x: per, y: per }, dimensions })
+    return Array.from({ length: dimensions.rows }, (_row, row) =>
+      Array.from({ length: dimensions.columns }, (_cell, column) => {
+        const color = packed[row * dimensions.columns + column]!
         return color === NO_COLOR ? undefined : sampledPixel(packedToHex(color))
       }),
     )
@@ -548,16 +515,5 @@ describe('sampling the part (spec 0645, ticket 0747)', () => {
     const pixelsTaken = partPixels(coordinateImage(4, 8), 'peyote', { x: 0, y: 0, width: 4, height: 8 }, 2)
     expect(pixelsTaken.map((row) => row[1]!.y)).toEqual([2, 4, 6, 7])
     expect(pixelsTaken[0]!.map((pixel) => pixel!.x)).toEqual([1, 3])
-  })
-
-  it('draws the rest of the picture round the part in the preview, off-picture beads left empty', () => {
-    const image = coordinateImage(8, 8)
-    const part = { x: 2, y: 2, width: 4, height: 4 }
-    const pixelsPerBead = { x: 2, y: 2 }
-    const lattice = partLattice({ image, part, pixelsPerBead, dimensions: { columns: 2, rows: 2 }, technique: 'loom' })
-    const packed = sampleLatticePacked({ image, technique: 'loom', part, pixelsPerBead, lattice })
-    // The first lattice row lies above the picture: rows above the frame are whole cycles of the shift.
-    expect(packed[0]).toBe(NO_COLOR)
-    expect(sampledPixel(packedToHex(packed[2 * 4 + 1]!))).toEqual({ x: 3, y: 3 })
   })
 })

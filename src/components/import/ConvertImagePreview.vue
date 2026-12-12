@@ -114,14 +114,13 @@ const viewZoom = ref(1)
 
 // Before the beads (steps 1 to 3) nothing is converted, so nothing of the beads is read.
 const project = computed(() => (wizard.showsBeads.value ? wizard.drawnProject.value : undefined))
-const lattice = computed(() => (wizard.showsBeads.value ? wizard.lattice.value : undefined))
 const grid = computed(() => (wizard.showsBeads.value ? wizard.previewGrid.value : undefined))
-/** The beads lie in the Frame's own rows; a turned grid's are shown a quarter turn clockwise (ticket 1354). */
+/** The beads lie in the Frame's own rows, the part's alone (ticket 1359); a turned grid's are shown a quarter turn clockwise (ticket 1354). */
 const turned = computed(() => wizard.showsBeads.value && wizard.turned.value)
 const cell = computed(() => beadCell(wizard.bead.value, wizard.technique.value))
 const space = computed(() => project.value && spaceOf(project.value, false, firstFrameId(project.value)))
 
-/** What is shown, as seen: the lattice's beads, or before them the part of the picture to weave. */
+/** What is shown, as seen: the beads, or before them the part of the picture to weave. */
 const seen = computed(() => {
   if (!wizard.showsBeads.value) return wizard.part.value
   const extent = space.value?.extent ?? { width: 0, height: 0 }
@@ -170,12 +169,11 @@ const stageStyle = computed(() => ({
   padding: `${ROOM.value.top}px ${ROOM.value.side}px ${ROOM.value.bottom}px`,
 }))
 
-/** The Frame's beads in the box, in px: the line goes round them and everything else is dimmed. */
-const frameBox = computed(() => {
-  const at = lattice.value
+/** The beads in the box, in px: where Compare's picture lies. */
+const beadsBox = computed(() => {
   const size = grid.value
-  if (!view.value || !at || !size) return undefined
-  return view.value.beadBox({ row: at.frameRow, column: at.frameColumn, rows: size.rows, columns: size.columns })
+  if (!view.value || !size) return undefined
+  return view.value.beadBox({ row: 0, column: 0, rows: size.rows, columns: size.columns })
 })
 
 const colorsText = computed(() => plural(locale.value, wizard.usedColorCount.value, words.value.colorsCount))
@@ -220,11 +218,11 @@ watchPostEffect(() => {
     fitBitmap(canvas)
     return drawPart(context)
   }
-  if (!drawn || !at || !lattice.value) return
+  if (!drawn || !at || !grid.value) return
   const { width, height } = drawnSize.value
   const { pixelRatio, bitmapWidth, bitmapHeight } = fitBitmap(canvas)
   if (compare.pictureAlone.value) return drawPicture(context, pixelRatio)
-  const { columns, rows } = lattice.value
+  const { columns, rows } = grid.value
   const bare = foundBeads()
   if (drawsCoarsely(pixelRatio)) {
     renderDraft(context, {
@@ -232,7 +230,7 @@ watchPostEffect(() => {
       techniqueSettings: wizard.techniqueSettings.value,
       columns,
       rows,
-      colors: bare ? foundColors(wizard.beadColors.value, lattice.value, bare, LIGHT_THEME.background, freshTint()) : wizard.beadColors.value,
+      colors: bare ? foundColors(wizard.beadColors.value, bare, LIGHT_THEME.background, freshTint()) : wizard.beadColors.value,
       theme: LIGHT_THEME,
       bitmapWidth,
       bitmapHeight,
@@ -247,7 +245,7 @@ watchPostEffect(() => {
 /** A block too big to draw bead by bead is drawn coarsely (draftRenderer): while a handle moves the part, where its
  * beads are too small on screen to show their shape, and always past MOST_BEADS_DRAWN (ticket 1354, up to 1280 × 720). */
 function drawsCoarsely(pixelRatio: number) {
-  const { columns, rows } = lattice.value!
+  const { columns, rows } = grid.value!
   const coarse = wizard.approximate.value || drawsDraft(scale.value * pixelRatio) || columns * rows > MOST_BEADS_DRAWN
   return coarse && usesDraftLook(wizard.technique.value, columns * rows)
 }
@@ -258,7 +256,7 @@ const patchesEl = ref<HTMLCanvasElement>()
 const patches = computed(() => {
   const marked = wizard.highlightedBeads.value
   const size = grid.value
-  if (wizard.step.value !== 'colorByColor' || compare.pictureAlone.value || !size || !view.value || !lattice.value) return undefined
+  if (wizard.step.value !== 'colorByColor' || compare.pictureAlone.value || !size || !view.value) return undefined
   return marked?.length === size.columns * size.rows ? { marked, ...size } : undefined
 })
 
@@ -309,7 +307,7 @@ watchPostEffect(() => {
 watchPostEffect(() => {
   const canvas = pictureCanvasEl.value
   const context = canvas?.getContext('2d')
-  if (!canvas || !context || !sideBySide.value || !lattice.value) return
+  if (!canvas || !context || !sideBySide.value || !grid.value) return
   drawPicture(context, fitBitmap(canvas).pixelRatio)
 })
 
@@ -341,7 +339,7 @@ function drawPart(context: CanvasRenderingContext2D) {
  * removed background empty so the `box` ground shows through it. */
 function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number) {
   const picture = sampled.value
-  const frame = frameBox.value
+  const frame = beadsBox.value
   const part = wizard.sampledArea.value
   context.setTransform(1, 0, 0, 1, 0, 0)
   context.clearRect(0, 0, context.canvas.width, context.canvas.height)
@@ -380,15 +378,14 @@ function freshTint() {
   return freshColor(value('--accent-2'), parseFloat(value('--convert-found-fresh')) / 100, LIGHT_THEME.background)
 }
 
-/** The box, in CSS px, of a run of the Frame's beads along a line. Only asked once there is a lattice to draw. */
+/** The box, in CSS px, of a run of the beads along a line. Only asked once there are beads to draw. */
 function beadBoxOf(block: { row: number; column: number; rows: number; columns: number }) {
-  const at = lattice.value!
-  return runBox(view.value!, { ...block, row: at.frameRow + block.row, column: at.frameColumn + block.column })
+  return runBox(view.value!, block)
 }
 
 /** Some of the Frame's beads as one path in bitmap px. */
 function pathOf(mask: { found: Uint8Array; columns: number; rows: number }, pixelRatio: number) {
-  if (!lattice.value || !view.value) return undefined
+  if (!view.value) return undefined
   const down = describeWeave({ technique: wizard.technique.value, techniqueSettings: wizard.techniqueSettings.value }).staggers === 'columns'
   return beadsPath(mask, { boxOf: beadBoxOf, pixelRatio, down })
 }
@@ -554,10 +551,10 @@ const showOptions = computed(() => [
   { value: 'picture' as const, label: words.value.comparePicture, icon: 'image' as const },
 ])
 
-/** The lattice bead under a point on screen, none off the beads. */
+/** The bead under a point on screen, none off the beads. */
 function beadIndexAt(clientX: number, clientY: number): number | undefined {
   const box = boxEl.value?.getBoundingClientRect()
-  const at = lattice.value
+  const at = grid.value
   if (!box || !view.value || !at) return undefined
   const point = { x: clientX - box.left, y: clientY - box.top }
   const { row, column } = view.value.pointToCell(turned.value ? turnedBackPoint(point, displayed.value.width) : point)
@@ -603,7 +600,7 @@ function startMark(event: PointerEvent) {
 }
 
 const ringStyle = computed(() => {
-  const at = lattice.value
+  const at = grid.value
   const index = hovered.value
   if (!ringed.value || index === undefined || !at || !view.value) return undefined
   const box = runBox(view.value, { row: Math.floor(index / at.columns), column: index % at.columns, rows: 1, columns: 1 })
@@ -664,8 +661,8 @@ onBeforeUnmount(() => {
                       role="img"
                       :aria-label="previewName"
                       :style="drawnStyle"
-                      :data-columns="lattice?.columns"
-                      :data-rows="lattice?.rows"
+                      :data-columns="grid?.columns"
+                      :data-rows="grid?.rows"
                       :data-comparing="compare.pictureAlone.value || undefined"
                       data-testid="convert-image-canvas"
                     />

@@ -20,7 +20,7 @@ import {
 import { anchorOnPart, anchorWrapped, gridSizeAsked, gridSizeRange, layGrid, onCanvas, turnedBackPoint, turnedBackRect, turnedForthPoint, seenBeadMm, type CanvasLie } from '../../domain/convertGrid'
 import { flipPicture, fullCrop, partFlipped, partTurned, startingWidth, turnPicture, turnPictureBack, type PixelCrop } from '../../domain/convertSize'
 import { createProjectFromImage, type CreateProjectInput } from '../../domain/createProject'
-import { approximatePreviewColors, exactPreviewColors, heldColorLookup, nearestColorLookup } from '../../domain/framingPreview'
+import { approximatePreviewColors, heldColorLookup, nearestColorLookup } from '../../domain/framingPreview'
 import {
   DEFAULT_MAX_IMAGE_COLORS,
   ImageConversionError,
@@ -29,14 +29,14 @@ import {
   NO_COLOR,
   frameColors,
   packedToHex,
-  sampleLatticePacked,
+  sampleBeadsPacked,
   type SamplingRule,
   validateImageFile,
   type DecodeImage,
   type ImageRejection,
   type PixelData,
 } from '../../domain/imageConversion'
-import { partLattice, type ImageSize } from '../../domain/imageFraming'
+import type { ImageSize } from '../../domain/imageFraming'
 import { framedGrid } from '../../domain/layerBeads'
 import { brandColors, createPalette, defaultPalette } from '../../domain/palette'
 import { pictureKind } from '../../domain/pictureKind'
@@ -384,9 +384,8 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   function sample(input: NonNullable<ReturnType<typeof samplingOf>>, rule: SamplingRule = 'area') {
     const picture = sampledPicture.value!
     const { area: part, pixelsPerBead, grid, technique, techniqueSettings } = input
-    const lattice = partLattice({ image: picture, part, pixelsPerBead, dimensions: grid, technique, techniqueSettings })
-    const sampled = sampleLatticePacked({ image: picture, technique, techniqueSettings, part, pixelsPerBead, lattice, rule })
-    return { grid, lattice, part, pixelsPerBead, pictureWidth: input.pictureWidth, turned: input.turned, sampled }
+    const sampled = sampleBeadsPacked({ image: picture, technique, techniqueSettings, part, pixelsPerBead, dimensions: grid, rule })
+    return { grid, part, pixelsPerBead, pictureWidth: input.pictureWidth, turned: input.turned, sampled }
   }
   type Sample = ReturnType<typeof sample>
 
@@ -413,21 +412,10 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     }))
   }
 
-  /** The Frame's own beads of a sample, row by row: what the background is found in. */
-  function frameBlock(at: Sample): Int32Array {
-    const { lattice, grid: size, sampled } = at
-    const block = new Int32Array(size.columns * size.rows)
-    for (let row = 0; row < size.rows; row += 1) {
-      const from = (row + lattice.frameRow) * lattice.columns + lattice.frameColumn
-      block.set(sampled.subarray(from, from + size.columns), row * size.columns)
-    }
-    return block
-  }
-
   /** The background found in a sample's Frame, with the Background tool's marks over it. */
   function foundIn(at: Sample | undefined) {
     if (!at) return undefined
-    const colors = frameBlock(at)
+    const colors = at.sampled
     const found = findBackground({ colors, columns: at.grid.columns, rows: at.grid.rows, tolerance: tolerance.value }, marksOn(at))
     return { found, ...backgroundShare(colors, found) }
   }
@@ -438,13 +426,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     if (!at || !removes.value) return at
     const found = background()
     if (found.beads === 0) return at
-    const { lattice, grid: size } = at
-    const sampled = at.sampled.slice()
-    for (let row = 0; row < size.rows; row += 1) {
-      const from = (row + lattice.frameRow) * lattice.columns + lattice.frameColumn
-      sampled.set(withoutBackground(sampled.subarray(from, from + size.columns), found.found.subarray(row * size.columns, (row + 1) * size.columns)), from)
-    }
-    return { ...at, sampled }
+    return { ...at, sampled: withoutBackground(at.sampled, found.found) }
   }
 
   // Nothing converts before step 4 (ConvertImage card D1, D2; ticket 1354): the last beads made are held until a step
@@ -489,7 +471,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     return beadTargets.value.length === 0 ? builtInTargets(builtIns.value) : finishes.targets.value
   })
 
-  const frameSampled = computed(() => rest.value && frameColors(rest.value.sampled, rest.value.lattice, rest.value.grid))
+  const frameSampled = computed(() => rest.value && frameColors(rest.value.sampled, rest.value.grid))
   /** Every color the part has (the Colors slider's max, ConvertImage card): the distinct colors its beads sample, at
    * most MAX_IMAGE_COLORS, since a pattern of more would not be one. */
   const colorsFound = computed(() => Math.max(MIN_IMAGE_COLORS, frameSampled.value?.counts.size ?? MIN_IMAGE_COLORS))
@@ -532,15 +514,15 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     if (!shown || !exact) return []
     return approximate.value
       ? approximatePreviewColors(shown.sampled, held.value)
-      : exactPreviewColors(exact.sampled, exact.lattice, exact.grid, grid.value, held.value)
+      : grid.value.flatMap((row) => row.map((cell) => cell.color ?? undefined))
   })
 
-  /** The lattice as a block of beads for the Project renderer: shaped like a Project, upright, with no Row progress,
+  /** The beads as a block for the Project renderer: shaped like a Project, upright, with no Row progress,
    * in its Bead's real cell. */
   const drawnProject = computed(() => {
     const shown = live.value
     if (!shown) return undefined
-    const { columns, rows } = shown.lattice
+    const { columns, rows } = shown.grid
     const cells: Grid = Array.from({ length: rows }, (_row, row) =>
       Array.from({ length: columns }, (_cell, column) => ({ color: beadColors.value[row * columns + column] ?? null })),
     )
@@ -632,25 +614,16 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   // --- The Background tool's marks (ticket 0787) ----------------------------------------------------------------------
 
-  /** The Frame's block index of a lattice bead (the preview's index), none outside the Frame. */
-  function frameIndexOf(at: Sample, latticeIndex: number): number | undefined {
-    const { lattice, grid: size } = at
-    const row = Math.floor(latticeIndex / lattice.columns) - lattice.frameRow
-    const column = (latticeIndex % lattice.columns) - lattice.frameColumn
-    return row >= 0 && row < size.rows && column >= 0 && column < size.columns ? row * size.columns + column : undefined
-  }
-
   /** The stroke being made, if any: the mark at the end of `marks`, and the last bead it took, so a pointer resting on a
    * bead adds it once. */
   let stroke: { lastBead: number } | undefined
 
-  /** A press of the Background tool on a lattice bead (ticket 0787): a new step, keep if the bead is found and remove if
+  /** A press of the Background tool on a bead (ticket 0787): a new step, keep if the bead is found and remove if
    * not, that the drag then extends. A new step drops what was undone. */
-  function beginMark(latticeIndex: number) {
+  function beginMark(index: number) {
     const at = rawRest.value
-    const index = at && frameIndexOf(at, latticeIndex)
     // A place with no color is nothing to keep or remove: no step.
-    if (!at || index === undefined || at.sampled[latticeIndex] === NO_COLOR) return
+    if (!at || at.sampled[index] === NO_COLOR) return
     decide()
     const kind = restBackground.value?.found[index] ? 'keep' : 'remove'
     marks.value = [...marks.value, { kind, points: [pixelAtFrameBead(at, index)] }]
@@ -658,11 +631,10 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   }
 
   /** The drag going on over another bead: the step takes it too, in its own sense. */
-  function extendMark(latticeIndex: number) {
+  function extendMark(index: number) {
     const at = rawRest.value
-    const index = at && frameIndexOf(at, latticeIndex)
     const last = marks.value.at(-1)
-    if (!stroke || !at || index === undefined || index === stroke.lastBead || !last) return
+    if (!stroke || !at || index === stroke.lastBead || !last) return
     stroke.lastBead = index
     marks.value = [...marks.value.slice(0, -1), { ...last, points: [...last.points, pixelAtFrameBead(at, index)] }]
   }
@@ -824,7 +796,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     backgroundRemoved: readonly(removes),
     /** The background found in the Frame at rest, row by row (1 marks a bead), and how much of the picture it takes. */
     backgroundFound: restBackground,
-    /** The Background tool's steps (ticket 0787): a press on a lattice bead begins one, the drag extends it, letting go
+    /** The Background tool's steps (ticket 0787): a press on a bead begins one, the drag extends it, letting go
      * ends it; Start over takes them all back. */
     beginMark,
     extendMark,
@@ -876,7 +848,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
       settle()
     },
     approximate,
-    lattice: computed(() => live.value?.lattice),
     beadColors,
     previewGrid: computed(() => live.value?.grid),
     drawnProject,
