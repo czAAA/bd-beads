@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "kind": "changed",
+  "line": {
+    "en": "Convert image takes the width in cm and shows the height in beads and cm",
+    "ru": "При преобразовании изображения ширину можно задать в см, а высота видна в бисеринках и см",
+    "uk": "Під час перетворення зображення ширину можна задати в см, а висоту видно в бісеринах і см",
+    "be": "Пры пераўтварэнні выявы шырыню можна задаць у см, а вышыня відаць у бісерынах і см",
+    "zh": "图片转换可按厘米设置宽度，并以珠子数和厘米显示高度",
+    "es": "Al convertir una imagen se puede fijar el ancho en cm y ver el alto en cuentas y cm",
+    "pl": "Przy zamianie obrazu można podać szerokość w cm i zobaczyć wysokość w koralikach i cm"
+  }
+}
