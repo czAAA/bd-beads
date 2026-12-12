@@ -1113,6 +1113,39 @@ describe('ConvertImageWizard Width, size and Colors (tickets 0747, 0896)', () =>
     expect(loupe().exists()).toBe(false)
   })
 
+  it('keeps the loupe where its grip put it until the picture changes, and drags in it at its zoom (ticket 1360)', async () => {
+    const wide = async (): Promise<PixelData> => ({ width: 400, height: 200, data: new Uint8ClampedArray(400 * 200 * 4).fill(200) })
+    const { wrapper, wizard } = open({ decodeImage: wide })
+    await chooseFile(wrapper, picture())
+    await go(wrapper, 'grid')
+    const place = () => wrapper.get('[data-testid="convert-loupe"]').attributes('style')
+    const pointer = (target: EventTarget, type: string, clientX: number) =>
+      target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientX, clientY: 0 }))
+    const travel = async (testid: string) => {
+      const before = wizard.grid.value.oneBead.x
+      pointer(wrapper.get(`[data-testid="${testid}"]`).element, 'pointerdown', 0)
+      // A fraction of a px: with no layout the stage is tiny, and a longer drag would end at the picture's edge.
+      pointer(window, 'pointermove', 0.1)
+      pointer(window, 'pointerup', 0.1)
+      await flushPromises()
+      return wizard.grid.value.oneBead.x - before
+    }
+
+    // The same travel moves the bead less far in the loupe, which magnifies it.
+    const onPicture = await travel('convert-grid-bead')
+    const inLoupe = await travel('convert-loupe-bead')
+    expect(inLoupe).toBeGreaterThan(0)
+    expect(inLoupe).toBeLessThan(onPicture)
+
+    const beside = place()
+    await wrapper.get('[data-testid="convert-loupe-grip"]').trigger('keydown', { key: 'ArrowDown' })
+    const moved = place()
+    expect(moved).not.toBe(beside)
+    wizard.flip()
+    await flushPromises()
+    expect(place()).not.toBe(moved)
+  })
+
   it('on the Canvas’s own grid has the whole grid only, the Bead, Technique and Turn off with why (ticket 1354)', async () => {
     const { wrapper, wizard } = open()
     await chooseFile(wrapper, picture())

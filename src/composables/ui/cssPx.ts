@@ -1,5 +1,5 @@
 /** A length design value in CSS px as `element` resolves it: a `rem` one by the root's font size; none, or no element,
- * is 0. The Homepage's parts that place by measuring read their tokens this way. */
+ * is 0. For the parts that place by measuring. */
 export function cssPx(element: Element | undefined, name: string): number {
   const value = element ? getComputedStyle(element).getPropertyValue(name).trim() : ''
   const amount = Number.parseFloat(value)

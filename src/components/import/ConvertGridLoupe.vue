@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch, watchPostEffect } from 'vue'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
+import { cssPx } from '../../composables/ui/cssPx'
 import { useMediaQuery } from '../../composables/ui/useMediaQuery'
+import { ARROW_STEPS } from '../../domain/arrowSteps'
 import { clamp } from '../../domain/clamp'
 import { loupeCone, loupePlace, loupeZoom, onRim } from '../../domain/convertLoupe'
 import { useI18n } from '../../i18n/useI18n'
 import { reachLimit } from '../../rendering/handleSizes'
 import type { HandleId } from '../../rendering/frameHandles'
-import { useResolvedTheme } from '../../theme/useResolvedTheme'
 import AppHandle from '../ui/AppHandle.vue'
 import IconButton from '../ui/IconButton.vue'
 import { rotateBeadIcon } from '../ui/icons'
@@ -44,17 +45,12 @@ const CORNERS: readonly Corner[] = ['top-left', 'top-right', 'bottom-right', 'bo
 const { t } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard.grid)
-const theme = useResolvedTheme()
 
 const rootEl = ref<HTMLElement>()
 const canvasEl = ref<HTMLCanvasElement>()
 
-/** A design value read off the loupe, with what stands where no style sheet loads. */
-function value(name: string, fallback: string): string {
-  const read = rootEl.value && typeof getComputedStyle === 'function' ? getComputedStyle(rootEl.value).getPropertyValue(name).trim() : ''
-  return read || fallback
-}
-const amount = (name: string, fallback: number) => Number.parseFloat(value(name, String(fallback)))
+/** A design value in px read off the loupe, with what stands where no style sheet loads. */
+const amount = (name: string, fallback: number) => cssPx(rootEl.value, name) || fallback
 
 const metrics = computed(() => {
   const size = amount('--convert-loupe-size', 176)
@@ -163,7 +159,6 @@ watchPostEffect(() => {
   const { inner } = metrics.value
   const { ax, ay } = shown.value
   const z = zoomed.value
-  void theme.value
   if (!canvas || !picture) return
   const ratio = window.devicePixelRatio || 1
   canvas.width = Math.round(inner * ratio)
@@ -176,6 +171,8 @@ watchPostEffect(() => {
 
 // --- The rim: the grip on the side away from the bead, and Turn the grid 90° 62° round from it --------------------------
 
+/** How far round the rim from the grip the Turn button stands. */
+const TURN_FROM_GRIP = 62
 const gripDegrees = computed(() => (shown.value.above ? 0 : 180))
 function rimStyle(degrees: number) {
   const { x, y } = onRim(metrics.value.size / 2, degrees)
@@ -219,11 +216,11 @@ onBeforeUnmount(() => endGrip())
 
 /** Arrows on the grip move the lens a bead at a time, as the Frame's Move handle moves the Frame. */
 function onGripKey(event: KeyboardEvent) {
-  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
+  const step = ARROW_STEPS[event.key]
   if (!step) return
   event.preventDefault()
   event.stopPropagation()
-  const [dx, dy] = step as [number, number]
+  const [dx, dy] = step
   const least = amount('--space-8', 8)
   const at = centreInView()
   moved.value = inside({ x: at.x + dx * Math.max(least, props.bead.width), y: at.y + dy * Math.max(least, props.bead.height) })
@@ -256,7 +253,7 @@ function onGripKey(event: KeyboardEvent) {
           @keydown="onGripKey"
         />
       </div>
-      <div class="convert-loupe__rim" :style="rimStyle(gripDegrees + (shown.above ? 62 : -62))">
+      <div class="convert-loupe__rim" :style="rimStyle(gripDegrees + (shown.above ? TURN_FROM_GRIP : -TURN_FROM_GRIP))">
         <IconButton
           :icon="turnIcon"
           :icon-size="16"

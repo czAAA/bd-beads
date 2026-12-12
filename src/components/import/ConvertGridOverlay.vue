@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch, watchPostEffect } from 'vue'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
+import { ARROW_STEPS } from '../../domain/arrowSteps'
 import { cornerDragged } from '../../domain/convertGrid'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { formatMm } from '../../domain/projectSize'
@@ -180,11 +181,11 @@ onBeforeUnmount(() => endDrag())
 
 /** Arrows move by one picture pixel, Shift by ten: the grid, or the one bead; on a corner they size it by tenths. */
 function onKey(event: KeyboardEvent, corner?: Corner) {
-  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
+  const step = ARROW_STEPS[event.key]
   if (!step) return
   event.preventDefault()
   event.stopPropagation()
-  const [dx, dy] = step as [number, number]
+  const [dx, dy] = step
   const by = event.shiftKey ? 10 : 1
   if (corner) {
     const at = side(corner)
