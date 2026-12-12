@@ -626,3 +626,30 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     expect(parseProjectsFile(serializeProject(project)).projects).toEqual([withColorsInPalette(project)])
   })
 })
+
+describe('a Fringe earring pair\'s top and fringe, each its own section', () => {
+  /** The Earrings Starter's Frame: a pair, its top 2-drop brick stitch. */
+  const earrings = () =>
+    changed(open(), {
+      custom: { shape: 'fringeEarring', settings: { topWidth: 6, topRows: 12, fringeStyle: 'straight', fringeLength: 10, pair: true }, centre: { row: 30, column: 40 }, weave: { technique: 'brick', techniqueSettings: { brickDrop: 2 } } },
+    })
+  const filledFrom = (bead: { row: number; column: number }) => frameOf(onLayer(earrings(), FRAME_ID, (view) => fillArea(view, bead.row, bead.column, RED)))!.beads
+  const at = (beads: ReturnType<typeof filledFrom>, row: number, column: number) => colorAt(beads, row, column)
+
+  it('fills only the top from a top bead, never down the strands that touch its base row', () => {
+    const beads = filledFrom({ row: 0, column: 0 })
+    expect([at(beads, 0, 5), at(beads, 1000, 0), at(beads, 0, 1000)]).toEqual([RED, null, null])
+  })
+
+  it('fills only the fringe from a strand, every strand of that earring and never up into its top', () => {
+    const beads = filledFrom({ row: 1000, column: 0 })
+    expect([at(beads, 1009, 5), at(beads, 0, 0), at(beads, 1000, 1000)]).toEqual([RED, null, null])
+  })
+
+  it('keeps a Fill on the second earring to its own top or fringe', () => {
+    const top = filledFrom({ row: 0, column: 1000 })
+    expect([at(top, 0, 1005), at(top, 1000, 1000), at(top, 0, 0)]).toEqual([RED, null, null])
+    const fringe = filledFrom({ row: 1000, column: 1000 })
+    expect([at(fringe, 1009, 1005), at(fringe, 0, 1000), at(fringe, 1000, 0)]).toEqual([RED, null, null])
+  })
+})

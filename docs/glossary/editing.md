@@ -63,7 +63,7 @@ Copy, then empty the Selection's beads, as one undo step (Ctrl/Cmd+X, the Select
 _Avoid_: remove, move
 
 **Fill tool**:
-The Tools-group tool that floods a region with the current color in one press (ticket 25; key `2`), as one Undo step: the pressed bead and every bead of its color joined to it, or the empty positions joined to an empty one, as the layer's Weave joins them. Inside the Frame it stops at the Frame's edge; on the Canvas it keeps to **Fill reach**. Its hover preview shows the whole region a press there would fill, nothing when the press would change nothing (ticket 1153). Not the Selection bar's Fill, which fills a chosen rectangle.
+The Tools-group tool that floods a region with the current color in one press (ticket 25; key `2`), as one Undo step: the pressed bead and every bead of its color joined to it, or the empty positions joined to an empty one, as the layer's Weave joins them. Inside the Frame it stops at the Frame's edge, and on a Custom frame it spreads where beads touch, across Seams, but never out of its **section**: a Fringe earring's top and its fringe are each one, so a Fill on the top never runs down the strands nor up from them; on the Canvas it keeps to **Fill reach**. Its hover preview shows the whole region a press there would fill, nothing when the press would change nothing (ticket 1153). Not the Selection bar's Fill, which fills a chosen rectangle.
 _Avoid_: bucket, flood fill
 
 **Fill reach**:
