@@ -3,7 +3,7 @@ import { laidSize } from './frameOrientation'
 import { beadUnder, keyOf, landingAt, layoutPosition, type FrameLayout, type LayoutPoint, type LayoutPosition } from './frameLayout'
 import type { GridPosition } from './grid'
 import { layoutPlacement, type LayoutPlacement } from './layerGeometry'
-import { frameGeometry, frameLayoutOf } from './frameShape'
+import { frameLayoutOf } from './frameShape'
 import type { LayerSheet } from './layers'
 import type { PartGrid, PartGrids } from './partGrid'
 import { describeWeave, type Weave } from './weave'
@@ -122,7 +122,7 @@ function fromFirst(beads: readonly PlacedColor[]): PlacedColor[] {
 
 /** The part grids of a Custom frame drawn in parts (ticket 1370), none for any other. */
 export function partsOf(sheet: LayerSheet): PartGrids | undefined {
-  return frameGeometry({ ...sheet.frame!, ...sheet.weave }).parts
+  return sheet.geometry.parts
 }
 
 /** A part's painted beads in its own rows and columns. */
@@ -231,6 +231,16 @@ export function copiedOntoLayout(sheet: LayerSheet, cells: readonly (GridPositio
  * Seam or Off-shape. */
 export function aimOf(sheet: LayerSheet, cell: GridPosition): LayoutPoint {
   const placement = placementOf(sheet)
+  const part = partsOf(sheet)?.of(cell.column)
+  if (part) {
+    // A part's cell: the centre of its bead, else where the part's grid puts the cell.
+    const own = { row: cell.row, column: cell.column - part.base }
+    const name = part.nameAt(own)
+    if (name) return centreOf(placement, layoutPosition(placement.layout, name)!)
+    const { x, y } = describeWeave(part.weave).center(own, 1, part.weave.cell!.aspect)
+    const [a, b, c, d, e, f] = part.ownToLaid
+    return { x: a * x + c * y + e, y: b * x + d * y + f }
+  }
   const aim = cellCentre(sheet.weave, cell)
   const under = beadUnder(placement.layout, (aim.x - placement.x) / placement.scale, (aim.y - placement.y) / placement.scale)
   return under ? centreOf(placement, under) : aim

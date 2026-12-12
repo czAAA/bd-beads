@@ -568,6 +568,17 @@ export function fringeRenamed(before: FringeSettings, after: FringeSettings, top
   }
 }
 
+/** A 2D transform as a canvas's `transform` takes it. */
+export type Matrix = readonly [number, number, number, number, number, number]
+
+/** A block `width` by `height` turned `turns` quarters clockwise with y down, as `turnedLayout` turns one. */
+export function quarterTurnMatrix(turns: number, { width, height }: { width: number; height: number }): Matrix {
+  if (turns === 1) return [0, 1, -1, 0, height, 0]
+  if (turns === 2) return [-1, 0, 0, -1, width, height]
+  if (turns === 3) return [0, -1, 1, 0, 0, width]
+  return [1, 0, 0, 1, 0, 0]
+}
+
 const turnedLayouts = new WeakMap<FrameLayout, FrameLayout[]>()
 
 /** A layout turned a quarter clockwise on screen `turns` times (Rotate Frame, ticket 0594): every bead keeps its name and

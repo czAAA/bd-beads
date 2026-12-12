@@ -371,7 +371,8 @@ function blockOfBeads(beads: readonly PastedCell[]): CopiedBlock {
 /** Where a block's beads land on a Custom frame aimed at its cell `at`: its anchor bead on that cell's centre, each other
  * bead as it lay on screen, and how many fell on a Seam or Off-shape (ticket 0594). */
 function landedOnCustom(sheet: LayerSheet, block: CopiedBlock, at: GridPosition): ReturnType<typeof landedOnPart> {
-  const aimed = partAim(sheet, at)
+  // A copy of no one grid (several parts, another Custom frame) has no kind to match: it lands by its screen places.
+  const aimed = block.points && !block.kind ? undefined : partAim(sheet, at)
   if (aimed) return landedOnPart(aimed, block)
   const points = block.points ?? onScreen(pointsOfCells(sheet, pastedCells(block, { row: 0, column: 0 }), block.anchor), block.turn)
   const aim = aimOf(sheet, at)

@@ -1,7 +1,7 @@
 import { partGrids, type PartGrids } from './partGrid'
 import type { Rect } from './canvas'
 import type { ShapedSheet } from './frameShape'
-import { layoutNeighbors, layoutPosition, layoutPositionAt, type FrameLayout, type LayoutPoint, type LayoutSymmetry } from './frameLayout'
+import { layoutNeighbors, layoutPosition, layoutPositionAt, type FrameLayout, type LayoutPoint, type LayoutSymmetry, quarterTurnMatrix, type Matrix } from './frameLayout'
 import type { GridDimensions, GridPosition } from './grid'
 import { describeWeave, type Weave } from './weave'
 import { insideBounds, type Box, type SpanAxis } from './weaveGeometry'
@@ -175,16 +175,6 @@ export function layoutGeometry(layout: FrameLayout, frame: ShapedSheet): LayerGe
 type TurnedGrid = Pick<ShapedSheet, 'rows' | 'columns' | 'quarterTurns'> & Weave
 
 /** A 2D transform `[a, b, c, d, e, f]`, as a canvas's `transform` takes it. */
-type Matrix = readonly [number, number, number, number, number, number]
-
-/** A block `width` by `height` turned `turns` quarters clockwise with y down, as `turnedLayout` turns one. */
-function quarterTurnMatrix(turns: number, { width, height }: { width: number; height: number }): Matrix {
-  if (turns === 1) return [0, 1, -1, 0, height, 0]
-  if (turns === 2) return [-1, 0, 0, -1, width, height]
-  if (turns === 3) return [0, -1, 1, 0, 0, width]
-  return [1, 0, 0, 1, 0, 0]
-}
-
 /** A point of a block `width` by `height` turned `turns` quarters clockwise with y down (as `turnedLayout` turns one)
  * back in the block as it was. */
 function unturnPoint({ x, y }: LayoutPoint, width: number, height: number, turns: number): LayoutPoint {

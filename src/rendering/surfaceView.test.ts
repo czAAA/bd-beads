@@ -386,6 +386,27 @@ describe('a Frame lying turned on the Canvas (ticket 0667)', () => {
   })
 })
 
+describe('a Fringe earring\'s part grids in the view (ticket 1370)', () => {
+  const settings = { topWidth: 6, topRows: 6, fringeStyle: 'straight' as const, fringeLength: 9 }
+  const woven = { technique: 'brick' as const, shape: 'fringeEarring' as const, settings }
+
+  it.each([0, 1])('gives a part\'s cell under a point, its box and its move in the part\'s own grid, turned %i quarters', (quarterTurns) => {
+    const frame = { ...woven, quarterTurns: quarterTurns as 0 | 1, ...customFrameSize('fringeEarring', settings, quarterTurns as 0 | 1, woven) }
+    const view = surfaceView({ space: OPEN_SPACE, technique: 'loom', frame, rotation: 0, zoom: 1 })
+    const part = frameGeometry(frame).parts!.of(20_000)!
+    const cell = { row: 2, column: part.base + 1 }
+    const box = view.beadBox({ ...cell, rows: 1, columns: 1 }, FRAME_ID)
+    const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    expect(view.frameCellAt(middle)).toEqual({ ...cell, layer: FRAME_ID })
+    expect(view.pointToCell(middle, FRAME_ID, part.base)).toEqual(cell)
+    expect(view.cellTurn(FRAME_ID, part.base)).toBe(quarterTurns * 90)
+    // One strand row down: down on screen upright, to the left once turned.
+    const next = view.beadBox({ row: 3, column: cell.column, rows: 1, columns: 1 }, FRAME_ID)
+    const to = { x: next.x + next.width / 2, y: next.y + next.height / 2 }
+    expect(view.carriedCell(cell, view.pointToGrid(middle), to, FRAME_ID)).toEqual({ row: 3, column: cell.column })
+  })
+})
+
 describe('the Frame layer by its own transform (ticket 1187)', () => {
   // A 4 × 4 loom Frame over a loom Canvas, its sheet drawn on a surface of its own.
   const frame = { technique: 'loom' as const, rows: 4, columns: 4 }

@@ -1203,3 +1203,27 @@ describe('a turned Frame (ticket 1279)', () => {
     expect(gesture.selection.value).toMatchObject({ top: 2, left: 3 })
   })
 })
+
+describe('a Paste onto a Fringe earring part of another Technique (ticket 1370)', () => {
+  it('makes no Edit and says why', () => {
+    const made = createProject({ technique: 'loom', beadId: BEAD_CATALOG[0]!.id, size: { width: 4, height: 4, unit: 'beads' } })
+    const open = withFrameSheet(made, undefined, { frame: frameIdIn(made) })
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 6, topRows: 6, fringeStyle: 'straight', fringeLength: 9 }, centre: { row: 20, column: 30 } } }, frameIdIn(open))
+    if (placed.kind !== 'changed') throw new Error(placed.kind)
+    const positions = frameLayoutOf(frameOf(placed.project)!)!.positions
+    const project = onLayer(placed.project, FRAME_ID, (view) => paintCells(view, positions.filter(({ row }) => row >= 1000), '#e63746'))
+    const { gesture, harness, losses } = setup(project)
+    // The fringe's grid is its first part but one, the top's its first.
+    const [top, fringe] = [10_000, 20_000]
+    gesture.beginPress(0, fringe, FRAME_ID)
+    gesture.extendPress(1, fringe + 1)
+    gesture.endPress()
+    expect(gesture.copy()).toBe(true)
+
+    gesture.beginPress(0, top, FRAME_ID)
+    gesture.endPress()
+
+    expect(losses).toEqual(['kind'])
+    expect(beadsOfLayer(harness.currentProject()!, FRAME_ID)).toEqual(beadsOfLayer(project, FRAME_ID))
+  })
+})

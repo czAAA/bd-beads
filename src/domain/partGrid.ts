@@ -1,4 +1,4 @@
-import { keyOf, type FrameLayout, type LayoutPoint, type LayoutPosition } from './frameLayout'
+import { keyOf, quarterTurnMatrix, type Matrix, type FrameLayout, type LayoutPoint, type LayoutPosition } from './frameLayout'
 import type { GridPosition } from './grid'
 import { describeTechnique, describeWeave, STRAND_TECHNIQUE, type Technique, type Weave } from './weave'
 
@@ -23,8 +23,6 @@ export function beadKind(technique: Technique, turns: number): BeadKind {
   const down = describeTechnique(technique).threadDirection === 'topToBottom'
   return { technique, direction: down !== (turns % 2 !== 0) ? 'down' : 'across' }
 }
-
-type Matrix = readonly [number, number, number, number, number, number]
 
 export interface PartGrid {
   /** The grid's Weave, its cell as deep as the layout packs its beads. */
@@ -58,14 +56,6 @@ interface Placed {
   scale: number
   x: number
   y: number
-}
-
-/** A block `width` by `height` turned `turns` quarters clockwise with y down, as `turnedLayout` turns one. */
-function quarterTurn(turns: number, width: number, height: number): Matrix {
-  if (turns === 1) return [0, 1, -1, 0, height, 0]
-  if (turns === 2) return [-1, 0, 0, -1, width, height]
-  if (turns === 3) return [0, -1, 1, 0, 0, width]
-  return [1, 0, 0, 1, 0, 0]
 }
 
 const applied = ([a, b, c, d, e, f]: Matrix, { x, y }: LayoutPoint): LayoutPoint => ({ x: a * x + c * y + e, y: b * x + d * y + f })
@@ -119,7 +109,7 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
   const depth = layout.beadDepth
   const quarter = ((turns % 4) + 4) % 4
   const upright = quarter % 2 ? { width: layout.height, height: layout.width } : { width: layout.width, height: layout.height }
-  const [a, b, c, d, e, f] = quarterTurn(quarter, upright.width, upright.height)
+  const [a, b, c, d, e, f] = quarterTurnMatrix(quarter, upright)
   const uprightToRect: Matrix = [a * placed.scale, b * placed.scale, c * placed.scale, d * placed.scale, placed.x + e * placed.scale, placed.y + f * placed.scale]
   const rectToUpright = inverted(uprightToRect)
   const cell = { aspect: depth, roundness: weave.cell?.roundness ?? describeWeave(weave).roundness }

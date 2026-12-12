@@ -1,6 +1,7 @@
 import { isFrameLayer, type FrameRef, type GridPosition, type PreviewCell } from '../domain/grid'
 import { describeWeave, type Technique, type Weave } from '../domain/weave'
 import { MARGIN } from '../domain/margin'
+import { inPart } from '../domain/customSelection'
 import { beadRoundness, type BeadCell } from '../domain/weave'
 import type { LayerGeometry } from '../domain/layerGeometry'
 import type { Layer } from '../domain/layers'
@@ -568,7 +569,7 @@ function drawFrameSelection(context: DrawingContext, frame: Pick<FrameSheet, 'ro
   const part = geometry.parts?.of(selection.left)
   if (part) {
     context.transform(...ownToLaidPx(part)!)
-    drawSelection(context, part.weave, { ...space, open: true }, { ...selection, left: selection.left - part.base }, color, () => EVERYWHERE, origin, theme)
+    drawSelection(context, part.weave, { ...space, open: true }, inPart(part, selection), color, () => EVERYWHERE, origin, theme)
     context.restore()
     return
   }

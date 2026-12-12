@@ -12,6 +12,7 @@ import type { GridPosition } from './grid'
 import { beadsOfLayer, frameOf } from './layerRecord'
 import { layerSheet, onLayer } from './layers'
 import { rotateFrame, rotateLayerSelection } from './rotate'
+import { motifOf } from './shelf'
 import { copyLayerSelection, pasteLostCount, pasteOnLayer, selectionBetween, selectionCells, type Selection } from './selection'
 import type { PartGrid } from './partGrid'
 import type { Project } from './project'
@@ -127,5 +128,22 @@ describe('a Fringe earring\'s part grids (ticket 1370)', () => {
     for (const section of [0, 1, 2, 3]) expect(part(turned, section).cells).toEqual(part(project, section).cells)
     // A turned fringe's beads lie across, so a block copied upright is turned to lie as it was seen: not onto them.
     expect(part(turned, 1).kind).toEqual({ technique: 'loom', direction: 'across' })
+  })
+
+  it('land a copy of several parts by where its beads lay, as before', () => {
+    const made = earring()
+    const project = paint(made, [...part(made, 0).cells, ...part(made, 1).cells].map(({ name }) => name), RED)
+    const { rows, columns } = frameOf(project)!
+    const block = copyLayerSelection(project, { top: 0, left: 0, rows, columns, layer: FRAME_ID })!
+    expect(block.kind).toBeUndefined()
+    const pasted = pasteOnLayer(project, block, { row: block.anchor.row, column: block.anchor.column, layer: FRAME_ID })
+    expect(beadsOfLayer(pasted, FRAME_ID)).toEqual(beadsOfLayer(project, FRAME_ID))
+  })
+
+  it('make a Motif of a fringe in its plain grid, not the top\'s Technique', () => {
+    const made = earring()
+    const project = paint(made, part(made, 1).cells.map(({ name }) => name), RED)
+    const block = copyLayerSelection(project, select(project, 1, { row: 0, column: 0 }, { row: 3, column: 3 }))!
+    expect(motifOf(project, FRAME_ID, block, { id: 'm', name: 'M', addedAt: 1 }).technique).toBe('loom')
   })
 })
