@@ -8,7 +8,7 @@ import { renderProject } from '../rendering/projectRenderer'
 import { spaceOf } from '../rendering/space'
 import { useResolvedTheme } from '../theme/useResolvedTheme'
 import { afterPaint } from './afterPaint'
-import { cssPx } from './cssPx'
+import { cssPx } from '../composables/ui/cssPx'
 import { charmProject, placeWinter, type PlacedCharm, type PlacedMark, type Side } from './winterCharms'
 
 // The Winter charms and their three marks around the Homepage's box (Homepage card, tickets 1102, 1109), placed and

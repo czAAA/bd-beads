@@ -90,6 +90,7 @@ export interface ConvertTranslations {
         leastAcross: string
         result: string
         locked: string
+        moveLoupe: string
         corners: Record<'top-left' | 'top-right' | 'bottom-right' | 'bottom-left', string>
       }
       /** The preview's floating bar (ticket 0780; Select is the editor's tool name): its tools. */

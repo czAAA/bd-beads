@@ -67,6 +67,7 @@ export const convert: ConvertTranslations = {
         leastAcross: 'Como mínimo {n} cuentas de ancho.',
         result: '{w} × {h} cuentas · {a} × {b} cm',
         locked: 'La cuenta y la técnica del lienzo: las cuentas van donde está la imagen en el lienzo.',
+        moveLoupe: 'Mover la lupa',
         corners: { 'top-left': 'Cuenta: esquina superior izquierda', 'top-right': 'Cuenta: esquina superior derecha', 'bottom-right': 'Cuenta: esquina inferior derecha', 'bottom-left': 'Cuenta: esquina inferior izquierda' },
       },
       makeEmpty: 'Dejar fuera un color',
