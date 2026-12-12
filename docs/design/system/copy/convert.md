@@ -134,7 +134,7 @@ The quiet converter of DS-1 (ConvertImage card's first section; tickets 0896, 08
 
 ## Colors that are real beads copy (ticket 0899)
 
-DS-2's Colors part (ConvertImage card, "Colors that are real beads"; tickets 0901 to 0905 and 0918). Strings the table does not list keep their words from the tables above: Finish and the nine Finish names, Clear filters, Filters, Find a code or color, Discontinued, match to, Default Palette, Exact, Keep exact, Change, Empty, Add {bead} colors, Cancel. The neighbours' captions are the app's `colorsCount` plural ("13 цветов"), and "40+" has no words. Counts take the "Label: number" form, as above. English is from the design; the other languages are proposals for review with the build.
+DS-2's Colors part (ConvertImage card, Step 5, Colors; tickets 0901 to 0905 and 0918). Strings the table does not list keep their words from the tables above: Finish and the nine Finish names, Clear filters, Filters, Find a code or color, Discontinued, match to, Default Palette, Exact, Keep exact, Change, Empty, Add {bead} colors, Cancel. The neighbours' captions are the app's `colorsCount` plural ("13 цветов"), and "40+" has no words. Counts take the "Label: number" form, as above. English is from the design; the other languages are proposals for review with the build.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
@@ -154,7 +154,7 @@ DS-2's Colors part (ConvertImage card, "Colors that are real beads"; tickets 090
 
 ## Before and after and Clean up copy (ticket 0900)
 
-The photo helpers and Compare of DS-3 (ConvertImage card, "Before and after, and Clean up"; tickets 0906, 0907, 0908, 0909). "Clean up stray beads" keeps spec 0761's name; Auto-fix lighting (0907) was removed by ticket 1346. Counts take the language's plural forms as the app's other counts do; where a language puts the number last ("Убрано одиночных бисеринок: {n}") it avoids the plural. Proposals for review with the build, as with the earlier copy tables.
+The photo helpers and Compare of DS-3 (ConvertImage card, Compare; tickets 0906, 0907, 0908, 0909). "Clean up stray beads" keeps spec 0761's name; Auto-fix lighting (0907) was removed by ticket 1346. Counts take the language's plural forms as the app's other counts do; where a language puts the number last ("Убрано одиночных бисеринок: {n}") it avoids the plural. Proposals for review with the build, as with the earlier copy tables.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
@@ -192,7 +192,7 @@ The photo helpers and Compare of DS-3 (ConvertImage card, "Before and after, and
 
 ## Converter on a phone copy (ticket 0910)
 
-The converter on a phone and a portrait tablet (DS-4; ConvertImage card, "On a phone and a tablet"; tickets 0911 and 0919). Every other string on these screens is DS-1's, DS-2's or DS-3's as they are. The five settings' names keep to 9 letters in every language, so they fit a fifth of a 360 px page under their icon (Russian "Картинка", not "Изображение"). English is from the design; the other languages are proposals for review with the build.
+The converter on a phone and a portrait tablet (DS-4; ConvertImage card, Layouts; tickets 0911 and 0919). Every other string on these screens is DS-1's, DS-2's or DS-3's as they are. The five settings' names keep to 9 letters in every language, so they fit a fifth of a 360 px page under their icon (Russian "Картинка", not "Изображение"). English is from the design; the other languages are proposals for review with the build.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
@@ -295,7 +295,7 @@ Crop mode on the Convert image picture (ConvertImage card; the handle names are 
 
 ## Stepped converter copy (ticket 1350, D1)
 
-Approved 2026-12-10, in the app since ticket 1353 (ConvertImage card, The stepped converter; StepFooter card). The step names are the words the app already uses for those things (the dock's Picture, Crop, the Background tool, the Colors label, Color by color), so each thing keeps one word (`oneWordPerThing`). A step's line is its chip's Tooltip and its panel head's line: one sentence, ending in a full stop. Step 2's line is Crop's existing Tooltip (ticket 1341). Back and Next are the Homepage's words, except in Chinese, where its "上一节 / 下一节" (section) becomes "上一步 / 下一步" (step). Convert is the one name of the final button for a new Project and for a reference image; the destination line is lowercase, like the column's labels, with the name in `ink`. Longest labels: "Колер за колерам" (be) and "Преобразовать" (ru) are the ones the footer is measured with; where they don't fit, every step shows its number only (StepFooter card).
+Approved 2026-12-10, in the app since ticket 1353 (ConvertImage card; StepFooter card). The step names are the words the app already uses for those things (the dock's Picture, Crop, the Background tool, the Colors label, Color by color), so each thing keeps one word (`oneWordPerThing`). A step's line is its chip's Tooltip and its panel head's line: one sentence, ending in a full stop. Step 2's line is Crop's existing Tooltip (ticket 1341). Back and Next are the Homepage's words, except in Chinese, where its "上一节 / 下一节" (section) becomes "上一步 / 下一步" (step). Convert is the one name of the final button for a new Project and for a reference image; the destination line is lowercase, like the column's labels, with the name in `ink`. Longest labels: "Колер за колерам" (be) and "Преобразовать" (ru) are the ones the footer is measured with; where they don't fit, every step shows its number only (StepFooter card).
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
@@ -356,7 +356,7 @@ Approved 2026-12-10, built by ticket 1354 (ConvertImage card, Step 3, Grid). **G
 
 ## Background, Colors and Color by color copy (ticket 1352, D3)
 
-Approved 2026-12-11 (ConvertImage card, Steps 4 to 6); in the app (tickets 1355, 1356). Beads from's Info keeps the notes written before for the choice (ticket 1356). Everything else these steps say is an existing string, kept as it is: How much to take, its ends and Info, "found · {n}% of the picture", "tap or drag over beads to keep them or take them away", Undo, Redo, Start over, Finish, "The picture's own colors have no Finish.", "Picture's own", "The picture's own colors (not beads)", Colors and its Info, the fewer-found read-out and reason line, the Color by color row's words (From picture, Becomes, Beads, Keep exact, Change, Empty, Remapped, Leave a color out), "beads needed {count} · ≈ {grams}". **Beads from** replaces "colors from" (`matchTo`): the choice is which beads, and "colors" is the number under it. Finish's **All** is the Finish list's own word for every value on; the ticked Finishes are joined with the existing `finish.separator`. The section labels are lowercase like the column's others.
+Approved 2026-12-11 (ConvertImage card, steps 4 to 6); in the app (tickets 1355, 1356). Beads from's Info keeps the notes written before for the choice (ticket 1356). Everything else these steps say is an existing string, kept as it is: How much to take, its ends and Info, "found · {n}% of the picture", "tap or drag over beads to keep them or take them away", Undo, Redo, Start over, Finish, "The picture's own colors have no Finish.", "Picture's own", "The picture's own colors (not beads)", Colors and its Info, the fewer-found read-out and reason line, the Color by color row's words (From picture, Becomes, Beads, Keep exact, Change, Empty, Remapped, Leave a color out), "beads needed {count} · ≈ {grams}". **Beads from** replaces "colors from" (`matchTo`): the choice is which beads, and "colors" is the number under it. Finish's **All** is the Finish list's own word for every value on; the ticked Finishes are joined with the existing `finish.separator`. The section labels are lowercase like the column's others.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|

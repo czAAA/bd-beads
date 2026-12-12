@@ -202,7 +202,7 @@ When a change touches how something looks, reads or behaves, edit `docs/design/s
 2. Tokens: `tokens.json` and `tokens.css` together (the `tokens` test compares them). A new token needs a role name and
    a `usage` line, in all three themes where it differs.
 3. Values that can't be tokens: the top of `components/bundle.css`, and `src/styles/design-values.css` to match
-   (§4.6).
+   (§4.6). One nothing uses any more goes from both: `src/styles/designValues.test.ts` fails on it.
 4. Guideline files (`accessibility.md`, `responsive.md`, `interaction-and-motion.md`, `forms-and-states.md`,
    `printed-output.md`, `writing.md`) when a rule changes, and the area's `copy/<area>.md` for any new or changed copy
    (the area its strings are in, `src/i18n/translations/<area>.ts`).
@@ -215,6 +215,10 @@ other way round.
 One exception, by the owner's choice: a look approved as a whole may be written into the cards before it is built, so its
 tickets build from one text. Each such part says "approved <date>, not yet in the app" and names the ticket that builds it,
 and that ticket removes the note when it lands. First used for the Canvas look (ticket 0999; BeadBoard card).
+
+**A card says what the app is now.** When a redesign is fully built, rewrite its card to the current state in the
+same PR as its last build ticket: superseded sections and "As built" notes go, what they decided that is still true
+is folded into the spec, and history stays in git. A card has one spec and no "which section wins" note.
 
 **Version in the repo:** design system **v19** is the baseline. Changes since are in git history (the Version section of
 [`docs/design/system/README.md`](docs/design/system/README.md) gives the command); there is no hand-written changelog. v17 is vocabulary only (Project and Pattern); v18 adds

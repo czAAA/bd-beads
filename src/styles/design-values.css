@@ -10,7 +10,6 @@
   --starter-picture-height: 280px; /* StarterGallery card: the setup's large live picture. */
   --note-dot-size: 6px; /* Strip: the accent dot on Project's icon, top-right, while the save reminder waits in its panel. */
   --note-dot-icon: calc(15rem / 16); /* Strip: the Project icon's 15px box (in rem, as AppIcon draws it) the dot sits on the corner of. */
-  --starter-size-dot: 5px; /* StarterGallery card: the dot on the chip of the design's own size. */
   --convert-tools-lift: 18px; /* ConvertImage card (ticket 0780): how far the preview's floating bar stands above its bottom edge. */
   --convert-column-width: 344px; /* ConvertImage card (D1, ticket 1353): the stepped converter's panel at the right of the picture. */
   --convert-column-width-narrow: 328px; /* ConvertImage card (ticket 0895): the panel while the page is under 1200px wide (the iPad in landscape). */
@@ -54,7 +53,6 @@
   --convert-chip-height: 30px; /* ConvertImage card (ticket 0900): a chip over the preview ("picture", "beads", "picture · let go to see the beads"). */
   --convert-chip-height-touch: 32px; /* ConvertImage card (ticket 0900): the same chip on a coarse pointer. */
   --convert-narrow-tool-width: 40px; /* ConvertImage card (ticket 0909): Background and Make empty, icon only, on the bar under 1024 px. */
-  --convert-tablet-min: 600px; /* ConvertImage card (DS-4, ticket 0910): from this width a portrait page takes the Tablet layout; under it, the Phone. */
   --convert-fit-phone: 16px; /* ConvertImage card (ticket 0910): room above and at each side of the beads at Fit on a phone. */
   --convert-fit-bottom-phone: 64px; /* ConvertImage card (ticket 0910): room under the beads at Fit on a phone, the bar's 44 and 10 either side. */
   --convert-fit-tablet: 24px; /* ConvertImage card (ticket 0910): the same above and at the sides on a portrait tablet. */
@@ -152,7 +150,6 @@
   --overlay-fill: var(--canvas);
   --overlay-line: var(--panel-line);
   --overlay-hover: var(--surface);
-  --secondary-hover: var(--surface);
   --in-box-line: var(--line-strong);
   --hover-fill: var(--surface);
   --press-fill: var(--line);
@@ -179,7 +176,6 @@
   --overlay-fill: var(--panel);
   --overlay-line: var(--line-strong);
   --overlay-hover: var(--elevated);
-  --secondary-hover: var(--elevated);
   --in-box-line: var(--elevated);
   --hover-fill: var(--elevated);
   --press-fill: var(--line-strong);
@@ -205,7 +201,6 @@
   --overlay-fill: var(--canvas);
   --overlay-line: var(--line-strong);
   --overlay-hover: var(--surface);
-  --secondary-hover: var(--surface);
   --in-box-line: var(--line-strong);
   --hover-fill: #f0f0f0;
   --press-fill: #d4d4d4;
@@ -306,8 +301,6 @@
   --area-bar-gap: 14px; /* ContextBar card, Area sheet: how far the area's bar stands off its sheet, a mouse's reach of its handles (ticket 0833). */
   --area-cut: 0.45; /* ContextBar card, Area sheet: a half position the area's edge cuts, canvas at this opacity over it, then the band's fill. */
   --area-move-grip: 18px; /* ContextBar card, Area sheet: the area bar's move grip, an 18 x 4 pill in a 28px cell. */
-  --mirror-area-line: 1.5px; /* ContextBar card, Mirror bar: the Area's rectangle. */
-  --mirror-ghost-opacity: 0.45; /* ContextBar card, Mirror bar: a counterpart in the hover preview. */
   --color-wheel-size: 200px;
   --color-slider-height: 20px;
   --color-thumb-size: 18px;
@@ -330,9 +323,6 @@
   --frame-handle-length: 40px;
   --frame-handle-thickness: 6px;
   --frame-handle-hit-width: 56px;
-  --frame-handle-hit-height: 44px;
-  --frame-edit-chip: 32px;
-  --frame-edit-hit: 44px;
   --frame-control-offset: 48px;
   --reference-outline: 1.5px; /* ReferenceImage card: the Turn handle's and its stem's lines, and the picture's edge the handles stand on. */
   --reference-turn: 28px; /* ReferenceImage card: the Turn handle's circle, a 12px turning arrow inside (AppIcon's 12 size). */
@@ -359,7 +349,6 @@
   --margin-band-inset: 14px; /* MarginSheet card: the top band's tools in from the sheet's top-left corner. */
   --margin-move-height: 28px; /* MarginSheet card: the Move bar's hit area on the paper (56 wide, like the gutter handle's). */
   --margin-strip: 26px; /* MarginSheet card: Row progress's strip in the sheet's foot (ticket 1176). */
-  --margin-done: 26px; /* MarginSheet card: Row done on the paper, the bar's primary button at 26px. */
   --margin-track: 64px; /* MarginSheet card: the Row progress track on the paper. */
   --margin-track-height: 8px; /* MarginSheet card: the Row progress groove's height on the paper (ticket 1256). */
   --frame-popover-width: 25rem; /* MarginSheet card: the ··· Frame popover (approved 2026-11-24, ticket 1221; built by 1222; 25rem since ticket 1257). */
@@ -399,8 +388,6 @@
   --hold-duration: 450ms; /* RadialToolbox card (ticket 1063): how long a hold on the Canvas is before the ring opens (a control's Tooltip has its own long-press, 500ms). */
   --hold-quiet: 300ms; /* RadialToolbox card (ticket 1063): how long a hold on the Canvas shows nothing, past the bead a Pencil paints at contact, so a tap never shows the hairline. */
   --radial-out: 150ms; /* RadialToolbox card (ticket 1064): the ring fades out, on --ease-in; --duration-fast under reduced motion. */
-  /* ConvertImage card: outside the frame the picture is dimmed, black at 45% */
-  --framing-dim: rgba(0, 0, 0, .45);
   /* Homepage card: the slogan holds "openbeads" on arrival, then rolls once through its words back to it (ticket 0925) */
   --slogan-hold: 1200ms;
   --slogan-roll: 3600ms;
