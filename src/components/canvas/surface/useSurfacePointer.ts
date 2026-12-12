@@ -662,20 +662,20 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   let frameGrip = { x: 0, y: 0 }
 
   /** The bead position a move was pressed on (a Selection's, or the Frame's by its Move handle), where the press was
-   * in grid space, and whether it goes by whole stagger cycles, as a Piece does (ticket 1150): the move is as far as
+   * in grid space, and whether it goes by the steps a Piece's shape can take (spec 1374): the move is as far as
    * the pointer has gone, so it keeps its line across staggered columns or rows. None while a handle resizes. */
-  let carryGrip: { from: GridPosition; pressed: { x: number; y: number }; byCycles: boolean } | undefined
+  let carryGrip: { from: GridPosition; pressed: { x: number; y: number }; byShape: boolean } | undefined
 
-  /** Begins a move at the press, by whole stagger cycles for a Piece's shape; returns the position pressed. */
-  function beginCarry(event: PointerEvent, byCycles = false): GridPosition {
+  /** Begins a move at the press, `byShape` for a Piece's; returns the position pressed. */
+  function beginCarry(event: PointerEvent, byShape = false): GridPosition {
     const from = cellNear(event, gestureLayer, props.selection?.left)
-    carryGrip = { from, pressed: surface.value.pointToGrid(pointInDrawing(event)), byCycles }
+    carryGrip = { from, pressed: surface.value.pointToGrid(pointInDrawing(event)), byShape }
     return from
   }
 
   /** Reports the cell at `point` to whichever drag is held: a Frame's, a Selection's adjust or a Select drag. */
   function followHeldDrag(point: { x: number; y: number }): void {
-    const carried = carryGrip && surface.value.carriedCell(carryGrip.from, carryGrip.pressed, point, gestureLayer, carryGrip.byCycles)
+    const carried = carryGrip && surface.value.carriedCell(carryGrip.from, carryGrip.pressed, point, gestureLayer, carryGrip.byShape)
     // Alt grows a Frame about its centre (ticket 1347); read off the held pointer, which the edge scroll follows too.
     if (framing.value) emit('frame-drag', surface.value.pointToLaidCell({ x: point.x + frameGrip.x, y: point.y + frameGrip.y }, gestureLayer), tableAt(point), heldPointer?.altKey)
     else if (adjusting.value) emit('selection-drag', carried ?? surface.value.pointToCell(point, gestureLayer, props.selection?.left))

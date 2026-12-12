@@ -1055,14 +1055,18 @@ describe('useSelectionGesture', () => {
       expect(canvasBeads(harness.currentProject())[5]).toEqual({ 5: RED, 6: RED, 9: BLUE })
     })
 
-    it('goes by a pair of columns on peyote, so the Piece keeps its shape', () => {
-      const { gesture } = pieceSelected('peyote')
+    it('goes one column on peyote, its other column sliding a bead so the Piece keeps its shape (spec 1374)', () => {
+      const { gesture, harness } = pieceSelected('peyote')
 
       gesture.beginAdjust({ kind: 'inside' }, { row: 9, column: 9 })
       gesture.dragAdjust({ row: 9, column: 8 })
+      // The line of the Selection's left goes straight, which is what the carried bitmap is laid by.
+      expect(gesture.carriedPiece.value).toMatchObject({ rows: 0, columns: -1, from: { row: 5, column: 5 } })
       gesture.endAdjust()
 
-      expect(gesture.selection.value).toMatchObject({ top: 5, left: 3 })
+      expect(canvasBeads(harness.currentProject())[5]).toEqual({ 4: RED, 9: BLUE })
+      expect(canvasBeads(harness.currentProject())[4]).toEqual({ 5: RED })
+      expect(gesture.selection.value).toMatchObject({ top: 4, left: 4, rows: 2, columns: 2 })
     })
 
     it('an arrow on the grip moves the Piece a bead with its beads, and shows the cue where it can\'t go', () => {

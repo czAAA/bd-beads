@@ -5,6 +5,7 @@ import type { Layer } from './grid'
 import { canvasOf, type Layered } from './layerRecord'
 import type { LayerSheet } from './layers'
 import type { CopiedBlock } from './selection'
+import { turnedStagger } from './stagger'
 import { describeWeave, type Weave } from './weave'
 
 // A Paste lies the way the copied beads looked (ticket 1272): layers lie at quarter turns of their own (spec 1234), so a
@@ -26,7 +27,7 @@ export function layerTurn(project: Layered, layer: Layer, { frame }: LayerSheet)
  * bead. Its screen places are left behind: only a grid reads a turned block. */
 function turnedBlock(block: CopiedBlock, turns: number, weave: Weave): CopiedBlock {
   const description = describeWeave(weave)
-  let { rows, columns, colors, anchor } = block
+  let { rows, columns, colors, anchor, stagger } = block
   for (let step = 0; step < turns; step += 1) {
     const next: (string | null)[][] = Array.from({ length: columns }, () => Array.from({ length: rows }, () => null))
     for (let row = 0; row < rows; row += 1) {
@@ -35,9 +36,10 @@ function turnedBlock(block: CopiedBlock, turns: number, weave: Weave): CopiedBlo
         next[to.row]![to.column] = colors[row]![column] ?? null
       }
     }
+    stagger = stagger && turnedStagger(stagger, rows)
     ;[rows, columns, colors, anchor] = [columns, rows, next, description.turned(anchor, { rows, columns })]
   }
-  return { rows, columns, colors, anchor }
+  return { rows, columns, colors, anchor, ...(stagger ? { stagger } : {}) }
 }
 
 // A hover asks for the same turned block at every bead, so each is turned once (ticket 0675).

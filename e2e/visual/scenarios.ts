@@ -93,8 +93,9 @@ export const SCENARIOS: Scenario[] = [
     // The fixture's bead (1, 1) is empty, so the copy is anchored on its first drawn bead, (1, 2): aiming at (5, 9)
     // puts the block's corner at (5, 8).
     place: (page, context) => pointerOnBead(page, context, 5, 9),
-    // The block of 3 × 4 stamped with its corner at (5, 8), and the beads it was copied from.
-    overlaid: [...beadsIn(1, 1, 3, 4), ...beadsIn(5, 8, 3, 4)],
+    // The block of 3 × 4 stamped with its corner at (5, 8), and the beads it was copied from. On peyote it lands an odd
+    // number of columns on, so every other column slides a row down to keep the shape (spec 1374).
+    overlaid: [...beadsIn(1, 1, 3, 4), ...beadsIn(5, 8, technique === 'peyote' ? 4 : 3, 4)],
   })),
 
   // The paint preview on the hovered bead.

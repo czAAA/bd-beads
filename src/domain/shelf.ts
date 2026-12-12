@@ -8,6 +8,7 @@ import type { Project } from './project'
 import { normalizeProjectName } from './projectName'
 import { copyLayerSelection, frameSelectionArea, type CopiedBlock } from './selection'
 import { SIZE_GATE_BEADS } from './openingLimits'
+import { fromFirstLine, staggerOf } from './stagger'
 import type { FrameRef } from './grid'
 import { shapingSettings, TECHNIQUES, isTechnique, type Technique, type TechniqueSettings } from './weave'
 
@@ -21,7 +22,8 @@ export const MAX_MOTIF_BEADS = 40_000
 /** The most positions the box round a Motif's beads may hold: it is laid out whole, to paste and to draw. */
 const MAX_MOTIF_AREA = 4_000_000
 
-/** One bead of a Motif, in its layer's own rows and columns from the Motif's top-left. */
+/** One bead of a Motif, in its layer's own rows and columns: its first row (brick stitch) or column (peyote) is taken as
+ * an unshifted one (spec 1374), in a Motif saved before that was so as well. */
 interface MotifCell {
   row: number
   column: number
@@ -79,11 +81,11 @@ function motifHead(project: Project, layer: Layer, used: ReadonlySet<string>): O
 
 /** The Motif of a copied block (Copy's own capture) on a layer of a Project. */
 export function motifOf(project: Project, layer: Layer, block: CopiedBlock, made: { id: string; name: string; addedAt: number }): Motif {
-  const cells = block.colors.flatMap((line, row) => line.flatMap((color, column) => (color ? [{ row, column, color }] : [])))
-  const head = motifHead(project, layer, new Set(cells.map((cell) => cell.color)))
+  const head = motifHead(project, layer, new Set(block.colors.flatMap((line) => line.flatMap((color) => color ?? []))))
   // A fringe's cells are a plain grid's, not its Frame's Technique's (ticket 1370).
   const woven = block.kind && block.kind.technique !== head.technique ? { technique: block.kind.technique, gridSettings: {} } : {}
-  return { ...made, ...head, ...woven, cells }
+  const { technique, gridSettings } = { ...head, ...woven }
+  return { ...made, ...head, ...woven, cells: fromFirstLine(block, { technique, techniqueSettings: gridSettings }) }
 }
 
 /** Whether a Motif holds more beads, or spreads further, than the Shelf takes. */
@@ -123,7 +125,8 @@ export function motifBlock(motif: Motif): CopiedBlock {
   const colors: (string | null)[][] = Array.from({ length: rows }, () => Array.from({ length: columns }, () => null))
   for (const { row, column, color } of motif.cells) colors[row]![column] = color
   const first = motif.cells[0]!
-  return { rows, columns, colors, anchor: { row: first.row, column: first.column }, onGrid: true }
+  const stagger = staggerOf({ technique: motif.technique, techniqueSettings: motif.gridSettings })
+  return { rows, columns, colors, anchor: { row: first.row, column: first.column }, onGrid: true, ...(stagger ? { stagger: { ...stagger, start: 0 } } : {}) }
 }
 
 /** The first "Motif N" no Motif has. */

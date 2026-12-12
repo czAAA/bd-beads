@@ -306,7 +306,7 @@ export function useSelectionGesture(
         return
       }
       carried.value = { ...by, project: own.lifted, piece: { project: own.piece, from: { row: held.start.top, column: held.start.left } } }
-      selection.value = selectionAfterMove(held.start, by.rows, by.columns)
+      selection.value = selectionAfterMove(project, held.start, by.rows, by.columns)
       return
     }
     const moved = moveLayerSelection(project, held.start, by.rows, by.columns, { cover: true })

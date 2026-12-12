@@ -4,7 +4,8 @@ import { frameGeometry } from '../domain/frameShape'
 import { nearestQuarterTurn } from '../domain/canvasOrientation'
 import { laidRect } from '../domain/frameOrientation'
 import { gridGeometry, type LayerGeometry } from '../domain/layerGeometry'
-import { columnCycle, describeWeave, rowCycle, wholeCycles, type BeadCell, type Technique, type TechniqueSettings, type Weave } from '../domain/weave'
+import { describeWeave, wholeCycles, type BeadCell, type Technique, type TechniqueSettings, type Weave } from '../domain/weave'
+import { shiftStep } from '../domain/stagger'
 import { beadsBox } from '../domain/weaveGeometry'
 import type { DrawingContext } from './beadLook'
 import { frameOutsetPx } from './rulerScale'
@@ -276,9 +277,9 @@ export interface SurfaceView {
   /** How far a layer's rows and columns lie turned on screen, clockwise: which of them a handle on a side drags. */
   cellTurn(layer?: ViewLayer, column?: number): Rotation
   /** The bead position a drag pressed at `pressed` (grid space, `pointToGrid`) has carried `from` to, the pointer now
-   * at `point`: as far as the pointer went, in whole beads, or in whole stagger cycles of the layer's Weave, which is
-   * how a Piece moves (ticket 1150). Not the position under the pointer: on a staggered Weave that one zigzags. */
-  carriedCell(from: GridPosition, pressed: Scroll, point: Scroll, layer?: ViewLayer, byCycles?: boolean): GridPosition
+   * at `point`: as far as the pointer went, in whole beads, or `byShape` in the steps a Piece can take with its shape
+   * (spec 1374). Not the position under the pointer: on a staggered Weave that one zigzags (ticket 1150). */
+  carriedCell(from: GridPosition, pressed: Scroll, point: Scroll, layer?: ViewLayer, byShape?: boolean): GridPosition
   /** The Frame's line in the viewport: its beads' rectangle with the line's outset, which is what its handles stand
    * on. A Frame given whole is taken as it lies, turned (ticket 0667). */
   frameBox(frame: Rect | FrameSheet): Region
@@ -567,7 +568,7 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const part = column === undefined ? undefined : sheet?.layer.geometry.parts?.of(column)
       return nearestQuarterTurn((sheet?.rotation ?? rotation) + (part?.turns ?? sheet?.cellTurns ?? 0) * 90)
     },
-    carriedCell: (from, pressed, point, layer, byCycles = false) => {
+    carriedCell: (from, pressed, point, layer, byShape = false) => {
       const on = layerNamed(layer)
       const part = on.geometry.parts?.of(from.column)
       const weave = part?.weave ?? on.weave
@@ -579,8 +580,9 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const then = own ? ownPoint(on, gridPoint(pressed.x, pressed.y)) : { x: pressed.x / on.scale, y: pressed.y / on.scale }
       const counted = part ? { geometry: part } : on
       const went = difference(unturned(counted, now), unturned(counted, then))
-      const rows = wholeCycles(went.y / down, byCycles ? rowCycle(weave) : 1)
-      const columns = wholeCycles(went.x / across, byCycles ? columnCycle(weave) : 1)
+      const step = byShape ? shiftStep(weave, 1, 1) : { rows: 1, columns: 1 }
+      const rows = wholeCycles(went.y / down, step.rows)
+      const columns = wholeCycles(went.x / across, step.columns)
       return { row: from.row + rows, column: from.column + columns }
     },
     frameBox: (box) => {

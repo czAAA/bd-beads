@@ -98,7 +98,20 @@ describe('the Surface view maps beads and points both ways', () => {
       })
     })
 
-    it('carries by whole stagger cycles when asked, half a cycle going the way of the drag (ticket 1150)', () => {
+    it('carries a Piece by its Drop along the stagger, half a step going the way of the drag (spec 1374)', () => {
+      const weave = { technique, techniqueSettings: { brickDrop: 2, peyoteDrop: 2 } }
+      const view = surfaceView({ space: OPEN_SPACE, technique, techniqueSettings: weave.techniqueSettings, rotation: 0, zoom: 1 })
+      const from = { row: 2, column: 2 }
+      const press = view.beadToPoint(from)
+      const { column: along, row: down } = view.beadStep()
+      const carried = (columns: number, rows: number) => view.carriedCell(from, view.pointToGrid(press), { x: press.x + along.x * columns + down.x * rows, y: press.y + along.y * columns + down.y * rows }, undefined, true)
+      const went = { columns: [0.9, 1, 2.9, 3, -1].map((beads) => carried(beads, 0).column - 2), rows: [0.9, 1, 2.9, 3, -1].map((beads) => carried(0, beads).row - 2) }
+      const byBeads = [1, 1, 3, 3, -1]
+      const byPairs = [0, 2, 2, 4, -2]
+      expect(went).toEqual({ columns: technique === 'peyote' ? byPairs : byBeads, rows: technique === 'brick' ? byPairs : byBeads })
+    })
+
+    it('carries a Piece by every line across a stagger too, its shape kept by re-staggering (spec 1374)', () => {
       const view = surfaceView({ space: OPEN_SPACE, technique, rotation: 0, zoom: 1 })
       const from = { row: 2, column: 2 }
       const press = view.beadToPoint(from)
@@ -107,8 +120,7 @@ describe('the Surface view maps beads and points both ways', () => {
       // How far each goes, in beads, for the pointer gone 0.9, 1, 2.9, 3 and -1 beads that way.
       const went = { columns: [0.9, 1, 2.9, 3, -1].map((beads) => carried(beads, 0).column - 2), rows: [0.9, 1, 2.9, 3, -1].map((beads) => carried(0, beads).row - 2) }
       const byBeads = [1, 1, 3, 3, -1]
-      const byPairs = [0, 2, 2, 4, -2]
-      expect(went).toEqual({ columns: technique === 'peyote' ? byPairs : byBeads, rows: technique === 'brick' ? byPairs : byBeads })
+      expect(went).toEqual({ columns: byBeads, rows: byBeads })
     })
 
     it('gives no bead for a point outside a Project drawn on its own, and the nearest cell for one on the Canvas', () => {
