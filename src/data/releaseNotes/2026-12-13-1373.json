@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-13",
+  "kind": "changed",
+  "line": {
+    "en": "With no Frame, Export leads with the Project file button, and the Project panel now says Save",
+    "ru": "Без рамки в «Экспорте» кнопка файла проекта теперь сверху, а в панели проекта она называется «Сохранить»",
+    "uk": "Без рамки в «Експорті» кнопка файлу проєкту тепер зверху, а в панелі проєкту вона називається «Зберегти»",
+    "be": "Без рамкі ў «Экспарце» кнопка файла праекта цяпер зверху, а ў панэлі праекта яна называецца «Захаваць»",
+    "zh": "没有边框时，“导出”顶部是项目文件按钮；项目面板中的按钮改为“保存”",
+    "es": "Sin marco, Exportar empieza por el botón del archivo de proyecto, y el panel del proyecto ahora dice Guardar",
+    "pl": "Bez ramki w Eksporcie przycisk pliku projektu jest na górze, a w panelu projektu nazywa się teraz Zapisz"
+  }
+}
