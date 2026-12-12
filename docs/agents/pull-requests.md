@@ -31,7 +31,7 @@ The note's **kind** is what steps the Version (ADR 0096, spec 1043): New steps t
 - A feature that returns is New.
 - **When two kinds fit, the bigger wins**: New, then Changed, then Fixed.
 - **A `fix` PR's note is Fixed.**
-- **Ask the owner before a note is New**, and say what the maker can now do; a no makes it Changed. Changed and Fixed need no question.
+- **Whoever opens the PR picks the kind, without asking.** The final message names it under the PR link; the owner asks for another before the merge if they disagree.
 - **Titles and tickets never name a Version**, except a release's own: the number comes from the order PRs merge into `main`, so the PR can't know it.
 - **A merged note is final in its file name and kind.** It is never deleted or renamed; its wording may be corrected. Taking a feature back is a new Changed note.
 
