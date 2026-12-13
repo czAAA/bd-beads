@@ -193,8 +193,8 @@ type SamplingInput = {
   techniqueSettings?: TechniqueSettings
 } & PartPlacement
 
-/** How a bead's color is read from the picture (ticket 0888): `area`, the color most of its area has unless a thin line
- * crosses it (beadSampler), at rest; `centre`, the one pixel at its centre, fast enough for a moving preview. */
+/** How a bead's color is read from the picture (ticket 0888): `area`, the color most of its area has (beadSampler)
+ * at rest; `centre`, the one pixel at its centre, fast enough for a moving preview. */
 export type SamplingRule = 'centre' | 'area'
 
 /** The picture's raw colors for each bead of the part, row by row, packed (see

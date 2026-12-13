@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-13",
+  "kind": "changed",
+  "line": {
+    "en": "Convert image gives each bead the color most of its area has; very thin lines are no longer favoured",
+    "ru": "При преобразовании изображения каждая бисерина получает цвет большей части своей площади; очень тонкие линии больше не имеют преимущества",
+    "uk": "Під час перетворення зображення кожна намистина отримує колір більшої частини своєї площі; дуже тонкі лінії більше не мають переваги",
+    "be": "Пры пераўтварэнні выявы кожная пацерка атрымлівае колер большай часткі сваёй плошчы; вельмі тонкія лініі больш не маюць перавагі",
+    "zh": "图片转换时，每颗珠子取其区域内占比最大的颜色；极细的线条不再优先保留",
+    "es": "Al convertir una imagen, cada cuenta toma el color que ocupa la mayor parte de su área; las líneas muy finas ya no tienen prioridad",
+    "pl": "Przy konwersji obrazu każdy koralik dostaje kolor większości swojego obszaru; bardzo cienkie linie nie mają już pierwszeństwa"
+  }
+}

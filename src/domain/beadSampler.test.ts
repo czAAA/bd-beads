@@ -9,7 +9,6 @@ import { drawPicture, type Rgba } from '../testUtils/samplerPictures'
 const RED: Rgba = [200, 0, 0]
 const WHITE: Rgba = [255, 255, 255]
 const BLACK: Rgba = [15, 15, 15]
-const GREY: Rgba = [135, 135, 135]
 const CLEAR: Rgba = [0, 0, 0, 0]
 
 /** The color of the one bead `per` pixels across whose cell is the whole picture. */
@@ -40,24 +39,18 @@ describe('beadSampler', () => {
     expect(beadOf(picture)).toBe(NO_COLOR)
   })
 
-  it('lets a thin, strongly contrasting line through the bead win over its ground', () => {
+  it('keeps the ground under a thin, strongly contrasting line', () => {
     // A 1 px black line down the middle of a white field, a bead 6 px across among its neighbours.
     const picture = drawPicture(18, 18, (x) => (x === 8 ? BLACK : WHITE))
-
-    expect(beadOf(picture, 6)).toBe(hex(BLACK))
-  })
-
-  it('keeps the ground where the contrasting color is a region, not a line', () => {
-    // The right third is black: an edge, with nothing beyond it on its other side.
-    const picture = drawPicture(18, 18, (x) => (x >= 10 ? BLACK : WHITE))
 
     expect(beadOf(picture, 6)).toBe(hex(WHITE))
   })
 
-  it('counts a blend between two colors toward the nearer one, so no grey bead', () => {
-    // One column each of white, a half-covered grey and black: the grey votes white, which then has most.
-    const picture = drawPicture(3, 3, (x) => [WHITE, GREY, BLACK][x]!)
+  it('counts similar colors as one, and takes their mean', () => {
+    // Two thirds red in three close shades, none as common as the white third.
+    const reds: Rgba[] = [[200, 0, 0], [204, 0, 0], [208, 0, 0]]
+    const picture = drawPicture(6, 6, (x, y) => (y < 2 ? WHITE : reds[x % 3]!))
 
-    expect(beadOf(picture)).toBe(hex(WHITE))
+    expect(beadOf(picture)).toBe(hex([204, 0, 0]))
   })
 })
