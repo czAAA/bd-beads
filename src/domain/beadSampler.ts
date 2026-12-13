@@ -119,10 +119,10 @@ export function beadSampler(
       count[family]! += binCount[bin]!
       const share = binCount[bin]! / count[family]!
       for (let channel = 0; channel < 3; channel += 1) {
-        const at = family * 3 + channel
+        const slot = family * 3 + channel
         // A new family's share is 1, so its centroid starts at its first color.
-        centroid[at]! += (lab[bin * 3 + channel]! - centroid[at]!) * share
-        sums[at]! += binSums[bin * 3 + channel]!
+        centroid[slot]! += (lab[bin * 3 + channel]! - centroid[slot]!) * share
+        sums[slot]! += binSums[bin * 3 + channel]!
         binSums[bin * 3 + channel] = 0
       }
       binCount[bin] = 0

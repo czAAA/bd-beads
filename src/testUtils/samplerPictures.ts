@@ -74,8 +74,8 @@ const over = (ink: Rgb, ground: Rgb, share: number): Rgba => [
   ink.b * share + ground.b * (1 - share),
 ]
 
-export const RING_INK: Rgb = { r: 15, g: 15, b: 15 }
-export const RING_GROUND: Rgb = { r: 255, g: 255, b: 255 }
+const RING_INK: Rgb = { r: 15, g: 15, b: 15 }
+const RING_GROUND: Rgb = { r: 255, g: 255, b: 255 }
 
 /** Line art: a dark circle `thickness` px wide on white, `size` px square, the circle's middle at radius `size / 3`;
  * crisp (each pixel by its middle) or anti-aliased (each pixel by how much of it the line covers). */
@@ -88,10 +88,10 @@ export function ringPicture({ size = 120, thickness = 3, antialiased = false }: 
   )
 }
 
-export const STROKE_INK: Rgb = { r: 20, g: 30, b: 90 }
-export const STROKE_FIELD: Rgb = { r: 240, g: 140, b: 40 }
+const STROKE_INK: Rgb = { r: 20, g: 30, b: 90 }
+const STROKE_FIELD: Rgb = { r: 240, g: 140, b: 40 }
 /** The stroke's ends and its corner, in picture pixels of strokePicture. */
-export const STROKE_POINTS = [
+const STROKE_POINTS = [
   [20, 80],
   [60, 20],
   [130, 70],
@@ -167,7 +167,7 @@ export async function convertAt(picture: PixelData, width: number): Promise<Conv
   return wizard
 }
 
-export type BeadGrid = readonly (readonly (string | undefined)[])[]
+type BeadGrid = readonly (readonly (string | undefined)[])[]
 
 /** The beads the preview shows, row by row: each its color, or undefined for no bead. */
 export function previewBeads(wizard: ConvertImageWizard): (string | undefined)[][] {
