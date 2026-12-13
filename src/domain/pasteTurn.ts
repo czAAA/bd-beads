@@ -23,9 +23,10 @@ export function layerTurn(project: Layered, layer: Layer, { frame }: LayerSheet)
   return frame && turnedGrid(frame) ? quarters(frame.quarterTurns ?? 0) : 0
 }
 
-/** The block turned `turns` quarters clockwise, as Rotate turns a Selection's beads on this Weave, its anchor the same
- * bead. Its screen places are left behind: only a grid reads a turned block. */
-function turnedBlock(block: CopiedBlock, turns: number, weave: Weave): CopiedBlock {
+/** The block turned `turns` quarters clockwise, its stagger with it, its anchor the same bead: what a Paste's and
+ * Rotate's turns are both made of (spec 1374). Always turn the block as copied or first selected, then `restaggered` it
+ * where it lands. Its screen places are left behind: only a grid reads a turned block. */
+export function turnedBlock(block: CopiedBlock, turns: number, weave: Weave): CopiedBlock {
   const description = describeWeave(weave)
   let { rows, columns, colors, anchor, stagger } = block
   for (let step = 0; step < turns; step += 1) {

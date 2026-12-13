@@ -371,6 +371,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     carriedPiece,
     pasteProjectionActive,
     hasClipboard,
+    pasted,
   } = useSelectionGesture(
     currentProject,
     edit,
@@ -976,6 +977,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     edit,
     currentProject,
     selection,
+    pasted,
     announce,
     showToast,
     onUndo,

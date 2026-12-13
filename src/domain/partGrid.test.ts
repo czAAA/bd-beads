@@ -122,6 +122,17 @@ describe('a Fringe earring\'s part grids (ticket 1370)', () => {
     expect(turned.dropped).toBe(0)
   })
 
+  it('give a part\'s beads and Selection back after four turns, those turned off the part included (spec 1374)', () => {
+    const made = earring()
+    const { nameAt } = part(made, 1)
+    const project = paint(made, [0, 1, 2].map((row) => nameAt({ row, column: 0 })!), BLUE)
+    const selection = select(project, 1, { row: 0, column: 0 }, { row: 4, column: 0 })
+    let turned = rotateLayerSelection(project, selection)
+    for (let turn = 1; turn < 4; turn += 1) turned = rotateLayerSelection(turned.project, turned.selection, { run: turned.run })
+    expect(colors(turned.project, 1)).toEqual(colors(project, 1))
+    expect(turned.selection).toEqual(selection)
+  })
+
   it('turn with the Frame, their beads still in the same cells', () => {
     const project = earring()
     const turned = rotateFrame(project, FRAME_ID)!

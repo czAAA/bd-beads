@@ -1,7 +1,8 @@
 import { computed, type Ref } from 'vue'
-import { rotateLayerSelection } from '../../domain/rotate'
+import { rotateLayerSelection, type TurnRun } from '../../domain/rotate'
+import { beadsOfLayer } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import { selectionInFinishedRows, type Selection } from '../../domain/selection'
+import { selectionInFinishedRows, selectionLayer, type PastedStagger, type Selection } from '../../domain/selection'
 import { plural } from '../../i18n/plural'
 import type { Locale, Translations } from '../../i18n/translations'
 import type { MessageTone, Toast } from '../ui/useToasts'
@@ -12,6 +13,8 @@ export interface RotateSelectionFlowDeps {
   currentProject: () => Project | undefined
   /** The Select tool's Selection: Rotate turns it, and the turned rectangle takes its place. */
   selection: Ref<Selection | undefined>
+  /** What the last Paste left for a quarter turn to line up with (spec 1374). */
+  pasted?: () => PastedStagger | undefined
   announce: (message: string) => void
   showToast: (id: string, text: string, tone?: MessageTone, action?: Toast['action']) => void
   onUndo: () => void
@@ -24,6 +27,9 @@ export interface RotateSelectionFlowDeps {
 // where the Selection reaches into finished rows and trimmed where it lands on them (ticket 0647). The turned rectangle
 // becomes the Selection; a Message says when it covered beads, with Undo, or how many a Custom frame dropped (0594).
 export function useRotateSelectionFlow(deps: RotateSelectionFlowDeps) {
+  /** The turns running on one Selection, worked out from its beads as first selected (spec 1374). */
+  let run: TurnRun | undefined
+
   /** Whether the Selection reaches into finished rows, so Rotate shows disabled and saying why. */
   const heldBack = computed(() => {
     const selection = deps.selection.value
@@ -42,14 +48,19 @@ export function useRotateSelectionFlow(deps: RotateSelectionFlowDeps) {
     let turnedSelection = selection
     let turnedCovered = 0
     let turnedDropped = 0
+    let turnedRun: TurnRun | undefined
     const outcome = deps.edit('drawing', (project) => {
-      const turned = rotateLayerSelection(project, selection)
+      const turned = rotateLayerSelection(project, selection, { run, pasted: deps.pasted?.() })
+      turnedRun = turned.run
       turnedSelection = turned.selection
       turnedCovered = turned.covered
       turnedDropped = turned.dropped
       return turned.project
     })
     deps.selection.value = turnedSelection
+    // The beads as the Edit left them, which may be fewer than the turn put down.
+    const after = deps.currentProject()
+    run = turnedRun && after && { ...turnedRun, beads: beadsOfLayer(after, selectionLayer(turnedSelection))! }
 
     const covered = outcome.kind === 'applied' ? turnedCovered : 0
     const dropped = outcome.kind === 'applied' ? turnedDropped : 0

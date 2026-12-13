@@ -3,7 +3,7 @@ import { frameGeometryOf, layerAt, type Layer } from '../../domain/layers'
 import { isFrameLayer, type GridPosition, type PreviewCell } from '../../domain/grid'
 import { beadColorAt } from '../../domain/layerBeads'
 import type { Project } from '../../domain/project'
-import { selectionLayer,
+import { pastedCrosswise, type PastedStagger, selectionLayer,
   selectAllSelection,
   copyLayerSelection,
   frameSelectionArea,
@@ -24,7 +24,7 @@ import { selectionLayer,
 } from '../../domain/selection'
 import { moveLayerSelection, pieceCarry, selectionAfterMove, stepMove, wholeMove, type PieceCarry } from '../../domain/moveSelection'
 import { frameAllows } from '../../domain/frameShape'
-import { frameById, layerOf, firstFrameId } from '../../domain/layerRecord'
+import { beadsOfLayer, frameById, layerOf, firstFrameId } from '../../domain/layerRecord'
 import type { FrameEdge } from '../../domain/frame'
 import { ownStep } from '../../domain/frameOrientation'
 import type { Rect } from '../../domain/canvas'
@@ -65,6 +65,8 @@ export function useSelectionGesture(
   /** How many times a Selection has been refused where the pointer cannot show it (a key or a tap, ticket 433): the
    * canvas shows the not-allowed cue each time it grows. */
   const refusals = ref(0)
+  /** The stagger of the last Paste, where it lies crosswise: what Rotate turns those beads by (spec 1374). */
+  let pasted: PastedStagger | undefined
 
   // What Copy last snapshotted, ready to stamp (ticket 92, ADR 0016): cleared only by a new Copy or a new Selection
   // (see copy/extendPress), not by a tool or Project switch or cancelling. An editing-session aid like the undo stack,
@@ -222,7 +224,10 @@ export function useSelectionGesture(
     }
     const put = (from: Project, painted: CopiedBlock) => pasteOnLayer(from, painted, at, mirror())
     const outcome = edit('drawing', (current) => (rule ? rule.paste(current, block, layer, put) : put(current, block)))
-    if (lost.count > 0 && outcome.kind === 'applied') onClipped(lost.count, lost.loss)
+    if (outcome.kind !== 'applied') return
+    if (lost.count > 0) onClipped(lost.count, lost.loss)
+    const crosswise = rule ? undefined : pastedCrosswise(project, block, at)
+    pasted = crosswise && { ...crosswise, beads: beadsOfLayer(currentProject()!, crosswise.layer)! }
   }
 
   /** The Piece tool's tap (ticket 414): the Selection becomes the bounding rectangle of the tapped bead's Piece, on
@@ -568,6 +573,7 @@ export function useSelectionGesture(
   }
 
   return {
+    pasted: () => pasted,
     selection,
     refusals,
     beginPress,
