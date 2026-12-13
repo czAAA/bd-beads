@@ -54,6 +54,7 @@ describe('ShortcutsHelp', () => {
       'Remove selected beads: ⌫',
       'Remove selected row/column: Shift+⌫',
       'Rotate: Shift+R',
+      'Turn the copy: Shift+R',
       'Export Project file: ⌘S',
       'Export Project file as…: Shift+⌘S',
     ])

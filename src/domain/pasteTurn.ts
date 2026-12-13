@@ -3,6 +3,7 @@ import { turnedGrid } from './frameShape'
 import type { LayoutPoint } from './frameLayout'
 import type { Layer } from './grid'
 import { canvasOf, type Layered } from './layerRecord'
+import type { BeadKind } from './partGrid'
 import type { LayerSheet } from './layers'
 import type { CopiedBlock } from './selection'
 import { turnedStagger } from './stagger'
@@ -14,7 +15,7 @@ import { describeWeave, type Weave } from './weave'
 /** Quarter turns clockwise from upright. */
 export type BlockTurn = 0 | 1 | 2 | 3
 
-const quarters = (turns: number): BlockTurn => (((turns % 4) + 4) % 4) as BlockTurn
+export const quarters = (turns: number): BlockTurn => (((turns % 4) + 4) % 4) as BlockTurn
 
 /** How a layer's own rows and columns lie on screen: the Canvas's and a turned Frame's by their quarter turn. A Custom
  * frame's beads are copied and landed by their places on screen, so it counts as upright. */
@@ -46,10 +47,10 @@ export function turnedBlock(block: CopiedBlock, turns: number, weave: Weave): Co
 // A hover asks for the same turned block at every bead, so each is turned once (ticket 0675).
 const laid = new WeakMap<CopiedBlock, Map<string, CopiedBlock>>()
 
-/** The block in the rows and columns of a layer laid on a grid that lies at `turn`: the same block where they lie as the
- * ones it was copied from. */
+/** The block in the rows and columns of a layer laid on a grid that lies at `turn`, turned on by what the maker asked in
+ * Paste mode (ticket 1376): the same block where they lie as the ones it was copied from. */
 export function blockOnGrid(block: CopiedBlock, turn: BlockTurn, weave: Weave): CopiedBlock {
-  const turns = block.onGrid ? 0 : quarters((block.turn ?? 0) - turn)
+  const turns = quarters((block.onGrid ? 0 : (block.turn ?? 0) - turn) + (block.turned ?? 0))
   if (turns === 0) return block
   const key = `${turns} ${weave.technique} ${JSON.stringify(weave.techniqueSettings ?? {})}`
   const known = laid.get(block) ?? new Map<string, CopiedBlock>()
@@ -57,6 +58,11 @@ export function blockOnGrid(block: CopiedBlock, turn: BlockTurn, weave: Weave): 
   const found = known.get(key) ?? turnedBlock(block, turns, weave)
   known.set(key, found)
   return found
+}
+
+/** The kind of a copied block's beads as they lie once turned in Paste mode: an odd quarter turns their thread. */
+export function turnedKind({ kind, turned = 0 }: CopiedBlock): BeadKind | undefined {
+  return kind && turned % 2 ? { ...kind, direction: kind.direction === 'down' ? 'across' : 'down' } : kind
 }
 
 /** Places from the anchor bead, in a block's own rows and columns, as they lie on screen with the block's turn. */

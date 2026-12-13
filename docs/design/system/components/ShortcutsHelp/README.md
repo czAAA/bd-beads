@@ -82,7 +82,7 @@ Apple keyboard shown. Rows the app answered that the Modal never listed are mark
 | edit | Copy · Cut · Paste from clipboard | ⌘C · ⌘X · ⌘V |
 | edit | Remove selected beads | ⌫ |
 | edit | Remove selected row/column | Shift + ⌫ |
-| edit | Rotate | Shift + R |
+| edit | Rotate · Turn the copy (in paste mode, ticket 1376) | Shift + R |
 | edit | Export Project file · Export Project file as… | ⌘S · Shift + ⌘S |
 | canvas | Rulers · Reference image | R · I |
 | canvas | Zoom in · Zoom out · Fit | ⌘+ · ⌘− · ⌘0 |

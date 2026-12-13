@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<{
   activeTool: Tool
   /** Whether the clipboard holds something: the Paste tile follows Hand then (ticket 447). */
   hasClipboard?: boolean
-  /** Whether paste mode is on: the Paste tile then shows as the active tool. */
+  /** Whether paste mode is on: the Paste tile then shows as the active tool, with Turn the copy after it. */
   pasteArmed?: boolean
   /** Whether the Mirror is on (ADR 0082): its tile is lit, whatever tool is active. */
   mirrorOn?: boolean
@@ -64,6 +64,8 @@ const emit = defineEmits<{
   'select-tool': [tool: Tool]
   /** The Paste tile was pressed: enter paste mode, stamp nothing (ticket 447). */
   'paste-mode': []
+  /** Turn the copy was pressed, in paste mode (ticket 1376). */
+  'turn-paste': []
   'update:position': [position: PillPosition]
   'update:popoverOpen': [open: boolean]
   /** The Mirror tile was pressed: Mirror mode on, or off as Escape does (ADR 0082). */
@@ -95,6 +97,7 @@ const scrollingTiles = tiles.filter((tile) => tile !== pinnedTile)
 /** A tile's Tooltip opens toward the canvas: beside a vertical pill, else above it (below one docked at the top). */
 const tooltipPlacement = computed(() => ({ placement: vertical.value ? undefined : props.position === 'top' ? ('bottom' as const) : ('top' as const) }))
 const pasteAction = controlAction('tool-paste')
+const turnPasteAction = controlAction('turn-paste')
 const mirrorAction = controlAction('mirror')
 /** The Mirror tile is lit while the Mirror is on and through its pick (ToolPill card). */
 const mirrorLit = computed(() => props.mirrorOn || props.mirrorMarking)
@@ -220,7 +223,7 @@ const pillStyle = computed(() => {
 // Everything that changes the pill's length or its edge's: the layer, the edge, the recents it holds, whether
 // a chosen colour exists, and a drag ending.
 watch(
-  [layerSize.width, layerSize.height, () => props.position, () => props.recentsInPill.length, () => props.hasClipboard, () => props.colorHex === undefined, drag.dragging],
+  [layerSize.width, layerSize.height, () => props.position, () => props.recentsInPill.length, () => props.hasClipboard, () => props.pasteArmed, () => props.colorHex === undefined, drag.dragging],
   () => void probeRoom(),
   { immediate: true, flush: 'post' },
 )
@@ -317,6 +320,20 @@ watch(
           v-bind="off"
           data-testid="pill-tool-paste"
           @click="tapped($event, 'paste'); emit('paste-mode')"
+        />
+
+        <IconButton
+          v-if="hasClipboard && pasteArmed"
+          class="tool-pill__stop"
+          variant="pill"
+          :action="turnPasteAction"
+          :tooltip="tooltipPlacement"
+          hotkey="Shift+R"
+          :aria-pressed="undefined"
+          :tabindex="-1"
+          v-bind="off"
+          data-testid="pill-turn-paste"
+          @click="emit('turn-paste')"
         />
       </div>
 
