@@ -13,7 +13,7 @@ import { areaRegion, displayedGrid, mm, PRINT_DPI, PRINT_MARGIN, PRINT_HEADER, P
 import { beadInSpace, geometryDrawnAlone, spaceOf } from './space'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { gridToRegion, inGridPx, regionInGridSpace } from './surfaceView'
-import { chartCellOf, customChart, type ChartBead } from './customChart'
+import { chartCellOf, customChart, partRulerMarks, partRulerSides, type ChartBead, type PartRulerMark } from './customChart'
 import type { LayoutPoint } from '../domain/frameLayout'
 import { laidTurnOf } from '../domain/framePlacement'
 import { type Layered } from '../domain/layerRecord'
@@ -268,6 +268,8 @@ function drawPart(content: PageDrawing, project: Project, plan: PrintPlan, part:
     const whole = { x: trimmed.x * plan.zoom - part.region.x, y: trimmed.y * plan.zoom - part.region.y, width: trimmed.width * plan.zoom, height: trimmed.height * plan.zoom }
     drawCustomPart(content, project, part, chart, custom, letters, { across: stepAcross, down: stepDown }, letterPt(plan.beadMm), look.emptyGrid && whole, ink, plan.frame)
     drawOverlapLine(content, part, pad, chart, stepAcross, stepDown, ink)
+    const marks = partRulerMarks(project, part.region, plan.zoom, plan.frame)
+    if (marks) drawPartRulerNumbers(content, rim, chart, marks, { across: stepAcross, down: stepDown }, { across: part.overlapAcross * stepAcross, down: part.overlapDown * stepDown }, rulerPt, colors)
     return
   }
 
@@ -395,6 +397,35 @@ function drawRulerNumbers(content: PageDrawing, edge: Box, columns: readonly Rul
   }
 }
 
+/** Where an inner ruler's number stands off its part, in beads: in the drawn space, clear of the Seam. */
+const INNER_NUMBER_OFF = 0.45
+
+/** The numbers of a Fringe earring's part rulers on a chart page (ticket 1371), on all four sides of each part: outside
+ * `edge`, the rim, where the part's side is the chart's, else beside the part. Those of this page's cells alone. */
+function drawPartRulerNumbers(content: PageDrawing, edge: Box, chart: Box, marks: readonly PartRulerMark[], step: { across: number; down: number }, overlap: { across: number; down: number }, size: number, colors: PrintInk['colors']): void {
+  const cap = HELVETICA_CAP_HEIGHT * size
+  for (const mark of marks) {
+    const { across, value, at } = mark
+    const [length, depth, along, out] = across ? [chart.width, chart.height, step.down, overlap.across] : [chart.height, chart.width, step.across, overlap.down]
+    const color = at < out ? colors.faint : colors.muted
+    for (const { side, sign, outer } of partRulerSides(mark, length, depth, along)) {
+      const text = (x: number, baseline: number, align: 'left' | 'center' | 'right') => content.text(String(value), x, baseline, { face: 'regular', size, color }, align)
+      const inner = side + sign * INNER_NUMBER_OFF * along
+      if (across) {
+        const x = (chart.x + at) * K
+        if (!outer) text(x, (chart.y + inner) * K + cap / 2, 'center')
+        else if (sign < 0) text(x, (edge.y - mm(COLUMN_NUMBER_GAP_MM)) * K, 'center')
+        else text(x, (edge.y + edge.height + mm(COLUMN_NUMBER_GAP_MM)) * K + cap, 'center')
+      } else {
+        const baseline = (chart.y + at) * K + cap / 2
+        if (!outer) text((chart.x + inner) * K, baseline, 'center')
+        else if (sign < 0) text((edge.x - mm(ROW_NUMBER_GAP_MM)) * K, baseline, 'right')
+        else text((edge.x + edge.width + mm(ROW_NUMBER_GAP_MM)) * K, baseline, 'left')
+      }
+    }
+  }
+}
+
 /** Where the part itself begins: the line past the overlap it repeats from the part before. */
 function drawOverlapLine(content: PageDrawing, part: PrintPart, pad: Box, chart: Box, stepAcross: number, stepDown: number, ink: PrintInk): void {
   const seam: [number, number, number, number][] = []
@@ -439,7 +470,7 @@ function beadWithin(bead: ChartBead, box: Box): boolean {
 
 /** A Custom frame's part (ticket 0594): each bead whose centre falls in the part's cells, turned, its letter upright; with
  * Empty grid on, each empty position wholly inside `emptyWithin` (the trimmed chart's box, ticket 1127) outlined with its
- * cross; its Seams as lines. No cell lines or rulers: its beads keep no rows and columns. */
+ * cross; its Seams as lines. No cell lines; no rulers but a part's own, drawn after: its beads keep no rows and columns. */
 function drawCustomPart(content: PageDrawing, project: Project, part: PrintPart, chart: Box, custom: NonNullable<ReturnType<typeof customChart>>, letters: SwatchLetters, step: { across: number; down: number }, letterSize: number, emptyWithin: Box | false, ink: PrintInk, ref: FrameRef): void {
   // A part's region reaches past its last cell by a staggered Weave's half bead, onto the next part's: each bead belongs
   // to the part whose cells hold its centre, as the page's key counts it, so none is printed on two pages (ticket 1132).

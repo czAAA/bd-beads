@@ -563,6 +563,16 @@ describe('a Fringe earring (ticket 0597)', () => {
     expect(layoutPositionAt(layout, base.x, (base.y + hanging.y) / 2)).toBeUndefined()
   })
 
+  it.each([['brick', undefined, 1], ['peyote', { lines: 'columns', drop: 1, twoPasses: true }, 1.5]] as const)('leaves a %s top and its strands room for the strand ruler, the Seam clear above it (ticket 1371)', (_name, fringeTop, room) => {
+    const layout = fringeLayout({ topWidth: 7, topRows: 4, fringeStyle: 'straight', fringeLength: 6 }, fringeTop, 1)
+    const fringeStart = Math.min(...layout.positions.filter(({ panel }) => panel > 0).map(({ y }) => y - 0.5))
+    const topEnd = Math.max(...top(layout).map(({ y }) => y + 0.5))
+    // Under a peyote top's lower columns a bead is left, under its higher ones half a row more.
+    expect(fringeStart).toBeGreaterThanOrEqual(topEnd + room - 1 - 1e-9)
+    for (const [, to] of layout.seams) expect(to.y).toBeLessThan(fringeStart - 0.7)
+    expect(layout.slack!.y).toBeCloseTo(room)
+  })
+
   it('shares no position, lies inside its bounding rectangle, and refuses a press beside a short strand', () => {
     const layout = earring('v')
     sharesNothing(layout)
@@ -598,16 +608,16 @@ describe('a Fringe earring (ticket 0597)', () => {
       expect(Math.abs(base(2) - base(3))).toBeCloseTo(0.4)
     })
 
-    it('leaves between the top and its strands the gap a row used to leave, and none where rows never did', () => {
+    it('leaves a bead between the top and its strands whatever the Bead, most of it left out of the size (ticket 1371)', () => {
       const gapOf = (depth: number) => {
         const layout = deep(depth)
         const base = Math.max(...top(layout).map(({ y }) => y))
         const first = Math.min(...layout.positions.filter(({ panel }) => panel > 0).map(({ y }) => y))
         return first - base - depth
       }
-      expect(gapOf(0.8)).toBeCloseTo(0.2)
-      expect(gapOf(1)).toBeCloseTo(0)
-      expect(gapOf(1.4)).toBeCloseTo(0)
+      expect(gapOf(0.8)).toBeCloseTo(1)
+      expect(gapOf(1)).toBeCloseTo(1)
+      expect(gapOf(1.4)).toBeCloseTo(1)
     })
   })
 

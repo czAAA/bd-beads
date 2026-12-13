@@ -7,6 +7,7 @@ import { PRINT_COLORS } from './printColors'
 import type { PrintInk } from './printInk'
 import { renderProject } from './projectRenderer'
 import { spaceOf } from './space'
+import { partRulerSides, type PartRulerMark } from './customChart'
 import {
   PRINT_BOARD_PAD,
   PRINT_RULER,
@@ -311,6 +312,28 @@ export function drawRulers(context: CanvasRenderingContext2D, project: Project, 
     context.lineTo(at.x + at.width + PRINT_BOARD_PAD, y)
   }
   context.stroke()
+  context.restore()
+}
+
+/** Page 1's overview rulers round each part of a Fringe earring (ticket 1371), counted and thinned as `drawRulers`
+ * counts a plain Frame's; no hairlines. `bead` is one bead on the overview, in px: what the space between parts holds. */
+export function drawPartOverviewRulers(context: CanvasRenderingContext2D, marks: readonly PartRulerMark[], at: Board, bead: number, ink: PrintInk, every: 5 | 10): void {
+  const gap = PRINT_BOARD_PAD + PRINT_RULER / 2
+  context.save()
+  context.textBaseline = 'middle'
+  context.textAlign = 'center'
+  context.font = font('400', Math.min(OVERVIEW_NUMBER_PT, (RULER_FIT * bead) / (MONO_DIGIT_HEIGHT * pt(1))), MONO)
+  context.fillStyle = ink.colors.muted
+  for (const mark of marks) {
+    const { across, value, at: along } = mark
+    if (value !== 1 && value % every !== 0) continue
+    const [length, depth] = across ? [at.width, at.height] : [at.height, at.width]
+    // A side of the piece's own stands its numbers off the board, any other beside its part.
+    for (const { side, sign, outer } of partRulerSides(mark, length, depth, bead)) {
+      const off = outer ? (sign < 0 ? -gap : depth + gap) : side + (sign * bead) / 2
+      context.fillText(String(value), across ? at.x + along : at.x + off, across ? at.y + off : at.y + along)
+    }
+  }
   context.restore()
 }
 

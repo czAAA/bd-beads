@@ -85,6 +85,9 @@ export interface FrameLayout {
   /** Two copies of one piece side by side (a pair of earrings): the vector from the first's beads to the second's, in
    * bead widths. Mirror lays the second as the first's reflection, Repeat as its copy. */
   pair?: LayoutPoint
+  /** How much of its width and height is drawn space rather than beading (a Fringe earring's room for a ruler, ticket
+   * 1371): left out of the Estimated size. */
+  slack?: LayoutPoint
 }
 
 /** Beads whose outlines lie this close touch, in bead widths (ticket 0723): side by side, end to end, a corner pair at
@@ -218,7 +221,7 @@ function joinedParts(parts: readonly RoundsPart[]): { positions: LayoutPosition[
 /** A layout worked out round 0, 0, moved so its beads sit in the middle of a box hugging them: half a bead's diagonal
  * round their centres, not the empty points of the shape's corners. Its Seams stop at the box. */
 function boxed(
-  raw: Pick<FrameLayout, 'positions' | 'panels' | 'seams' | 'beadDepth' | 'links' | 'symmetry' | 'twoPasses' | 'back' | 'pair'> & { joins?: readonly LayoutJoin[] },
+  raw: Pick<FrameLayout, 'positions' | 'panels' | 'seams' | 'beadDepth' | 'links' | 'symmetry' | 'twoPasses' | 'back' | 'pair' | 'slack'> & { joins?: readonly LayoutJoin[] },
   middle: LayoutPoint = { x: 0, y: 0 },
 ): FrameLayout {
   const pad = Math.hypot(0.5, raw.beadDepth / 2)
@@ -248,6 +251,7 @@ function boxed(
     ...(raw.twoPasses ? { twoPasses: raw.twoPasses } : {}),
     ...(raw.back ? { back: raw.back } : {}),
     ...(raw.pair ? { pair: raw.pair } : {}),
+    ...(raw.slack ? { slack: raw.slack } : {}),
   }
 }
 
@@ -421,11 +425,15 @@ const EARRING_GAP = 3
  * as the body grows under it. */
 const BODY_ROW = -1000
 
-/** How far below the base row the strands hang, past touching, so the Seam between them shows: as tall as the gap a
- * row of a bead shallower than it is wide used to leave under itself (ticket 1199), in bead widths. */
-function fringeGap(depth: number): number {
-  return 1 - Math.min(depth, 1)
+/** The drawn space between a top's base and its strands, edge to edge, in bead widths: a bead, which holds the fringe's
+ * strand ruler (ticket 1371), and under a peyote top half a row more, as its columns end at two heights and the ruler
+ * runs level over them. */
+function fringeGap(top: FringeTop, depth: number): number {
+  return top.lines === 'columns' ? 1 + depth / 2 : 1
 }
+
+/** Where the Seam lies in that space, this far under the base row: clear of the strand ruler under it. */
+const SEAM_UNDER_BASE = 0.15
 
 /** How long a strand is (StarterGallery card): the Fringe length straight; in a V the middle one or pair the Fringe
  * length, two beads shorter a strand out from the middle, and never less than one bead. */
@@ -502,7 +510,8 @@ function columnsTop({ topWidth, topRows }: FringeSettings, top: FringeTop, posit
 export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TOP, depth = 1): FrameLayout {
   const { topWidth, topRows, fringeStyle, fringeLength, pair = false } = settings
   return remembered(`fringe:${topWidth}:${topRows}:${fringeStyle}:${fringeLength}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}:${pair}`, () => {
-    const gap = fringeGap(depth)
+    const gap = fringeGap(top, depth)
+    const under = depth / 2 + SEAM_UNDER_BASE
     const shift = topWidth + EARRING_GAP
     const positions: LayoutPosition[] = []
     const panels: LayoutPanel[] = []
@@ -525,17 +534,19 @@ export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TO
         }
       }
       for (let at = first; at < positions.length; at += 1) positions[at] = { ...positions[at]!, column: positions[at]!.column + columns, x: positions[at]!.x + dx }
-      const level = bases.every((base) => base === 0)
-      // Under a peyote top the Seam steps with its columns' bases.
-      if (level) seams.push([{ x: dx - 0.5, y: (depth + gap) / 2 }, { x: dx + topWidth - 0.5, y: (depth + gap) / 2 }])
-      else seams.push(...bases.map((base, column) => [{ x: dx + column - 0.5, y: base + (depth + gap) / 2 }, { x: dx + column + 0.5, y: base + (depth + gap) / 2 }] as const))
+      // One level line, under a peyote top's lower columns where its columns end at two heights.
+      const seam = Math.max(...bases) + under
+      seams.push([{ x: dx - 0.5, y: seam }, { x: dx + topWidth - 0.5, y: seam }])
       lower.push(...bases.flatMap((base, column) => (base > 0 ? [column + columns] : [])))
     }
     earring(0)
     if (pair) earring(1)
     const middle = { x: ((pair ? shift : 0) + topWidth - 1) / 2, y: 0 }
+    // The drawn space is room for a ruler, not beading: the Estimated size leaves out what it has over the bead or so
+    // of thread a shallow Bead's strands hang by.
+    const slack = { x: 0, y: gap - (1 - Math.min(depth, 1)) }
     return boxed(
-      { positions, panels, seams, beadDepth: depth, symmetry: MIRRORED_ACROSS, ...(top.twoPasses ? { twoPasses: { lower } } : {}), ...(pair ? { pair: { x: shift, y: 0 } } : {}) },
+      { positions, panels, seams, slack, beadDepth: depth, symmetry: MIRRORED_ACROSS, ...(top.twoPasses ? { twoPasses: { lower } } : {}), ...(pair ? { pair: { x: shift, y: 0 } } : {}) },
       middle,
     )
   })
@@ -600,6 +611,7 @@ export function turnedLayout(layout: FrameLayout, turns: number): FrameLayout {
       seams: from.seams.map(([start, end]) => [turn(start), turn(end)] as const),
       ...(from.symmetry ? { symmetry: { ...from.symmetry, line: from.symmetry.line + Math.PI / 2 } } : {}),
       ...(from.pair ? { pair: { x: -from.pair.y, y: from.pair.x } } : {}),
+      ...(from.slack ? { slack: { x: from.slack.y, y: from.slack.x } } : {}),
     }
   }
   let turned = layout

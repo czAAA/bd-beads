@@ -848,6 +848,50 @@ describe('a turned Schema prints every bead in its place (ticket 1122)', () => {
   })
 })
 
+describe('a Fringe earring\'s printed rulers (ticket 1371)', () => {
+  function earringOf(pair = false) {
+    const made = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })
+    const open = withFrameSheet(made, undefined, { frame: frameIdIn(made) })
+    const settings = { topWidth: 5, topRows: 3, fringeStyle: 'straight', fringeLength: 7, ...(pair ? { pair: true as const } : {}) } as const
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings, centre: { row: 40, column: 40 }, weave: { technique: 'brick' } } }, frameIdIn(open))
+    if (placed.kind !== 'changed') throw new Error(placed.kind)
+    const painted = onLayer(placed.project, FRAME_ID, (view) => paintCells(view, [...frameLayoutOf(frameOf(placed.project)!)!.positions], DARK))
+    return laidAsExported(withLayers(painted, { paletteLetters: LETTERS, letters: false }))
+  }
+
+  /** How often each number is printed: a ruler's two sides print it twice. */
+  function printed(project: Project) {
+    const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
+    const counts: Record<string, number> = {}
+    for (const { value } of rulerTexts(project, plan, plan.parts)) counts[value] = (counts[value] ?? 0) + 1
+    return counts
+  }
+
+  it('number the top\'s rows and the fringe\'s strands and rows, on both sides of each', () => {
+    // Rows of the top 1–3, strands 1–5, rows of the fringe 1–7.
+    expect(printed(earringOf())).toEqual({ 1: 6, 2: 6, 3: 6, 4: 4, 5: 4, 6: 2, 7: 2 })
+  })
+
+  it('number each earring of a pair', () => {
+    expect(printed(earringOf(true))).toEqual({ 1: 12, 2: 12, 3: 12, 4: 8, 5: 8, 6: 4, 7: 4 })
+  })
+
+  it('keep its numbers clear of the beads', () => {
+    const project = earringOf(true)
+    const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
+    const part = plan.parts[0]!
+    const { beads } = customChart(project, part.region, plan.zoom, plan.frame)!
+    const numbers = rulerTexts(project, plan, [part])
+    const pad = drawChartParts(new PdfContent(plan.page.height * K), project, plan, [part], LETTERS)[0]!
+    for (const number of numbers) {
+      const x = number.x / K - pad.x - PRINT_RULER
+      // The baseline lies under the digits' middle by half their height.
+      const y = (number.baseline - (HELVETICA_CAP_HEIGHT * number.style.size) / 2) / K - pad.y - PRINT_RULER
+      expect(beads.filter((bead) => Math.abs(bead.x - x) < bead.width / 2 && Math.abs(bead.y - y) < bead.height / 2)).toEqual([])
+    }
+  })
+})
+
 describe('a Custom frame prints every bead (ticket 1132)', () => {
   /** A Custom frame of `shape` at `size` on a loom Canvas in `beadId`, every bead painted. */
   function customOf(shape: FrameShapeId, beadId: string, size: number): Project {

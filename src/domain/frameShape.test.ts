@@ -353,3 +353,17 @@ describe('how big a Custom frame goes (ticket 1347)', () => {
   })
 })
 
+
+describe('a Fringe earring\'s Estimated size (ticket 1371)', () => {
+  it('leaves out the space drawn for the strand ruler, turned or not', () => {
+    const bead = findBead('toho/round/11-0')!
+    const earring = { shape: 'fringeEarring' as const, technique: 'brick' as const, settings: { topWidth: 6, topRows: 6, fringeLength: 9, fringeStyle: 'straight' as const }, rows: 17, columns: 7 }
+    const layout = frameLayoutOf(earring)!
+    const upright = frameSizeMm(earring, bead)
+    const turned = frameSizeMm({ ...earring, quarterTurns: 1 }, bead)
+    // 6 rows of top and 9 beads of strand, and no drawn bead between them.
+    expect(upright.heightMm / upright.widthMm).toBeLessThan(layout.height / layout.width)
+    expect(turned.widthMm).toBeCloseTo(upright.heightMm)
+    expect(turned.heightMm).toBeCloseTo(upright.widthMm)
+  })
+})

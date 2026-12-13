@@ -11,6 +11,13 @@ import { OPEN_SPACE } from './space'
 import { surfaceView } from './surfaceView'
 import { bareProject } from '../testUtils/layerFields'
 import { canvasOf } from '../domain/layerRecord'
+import { changeFrame } from '../domain/changeFrame'
+import { createProject } from '../domain/createProject'
+import { withFrameSheet } from '../domain/frameSheet'
+import { rotateFrame } from '../domain/rotate'
+import { frameById } from '../domain/layerRecord'
+import { frameGeometryOf } from '../domain/frameGeometryOf'
+import type { FrameSettings } from '../domain/frameShape'
 import { frameRowOrder, moveToRow, passLine } from '../domain/rowProgress'
 
 const R = '#e63746'
@@ -711,5 +718,93 @@ describe('numbers held at the expanded room’s edge (ticket 1260)', () => {
   it('holds nothing and draws no header while the numbers stand clear of the edge', () => {
     const layout = framed(frame, { expanded: true, scroll: { x: -300, y: -300 }, viewport: { width: 1000, height: 600 }, pin: { left: 100, top: 40 } })
     expect(layout.headers).toEqual([])
+  })
+})
+
+describe('a Fringe earring\'s rulers (ticket 1371)', () => {
+  const settings: FrameSettings = { topWidth: 6, topRows: 6, fringeStyle: 'straight', fringeLength: 9 }
+  function earring(technique: Technique = 'brick', given: FrameSettings = settings) {
+    const made = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })
+    const open = withFrameSheet(made, undefined, { frame: frameIdIn(made) })
+    const result = changeFrame(open, { custom: { shape: 'fringeEarring', settings: given, centre: { row: 20, column: 30 }, weave: { technique } } }, frameIdIn(open))
+    if (result.kind !== 'changed') throw new Error(result.kind)
+    return result.project
+  }
+  function viewOf(subject: ReturnType<typeof earring>, look: Partial<Look> = {}) {
+    const ref = frameIdIn(subject)
+    const frame = frameById(subject, ref)!
+    const surface = surfaceView({ space: OPEN_SPACE, technique: 'loom', frame: placedFrame(subject, ref)!, rotation: 0, zoom: look.zoom ?? 1 })
+    return { surface, ref, frame, layout: rulerLayout(subject, surface, { fontPx: 11, numbers: look.numbers ?? true }, ref), parts: frameGeometryOf(subject, ref).parts!.all }
+  }
+  /** Each ruler as its part, axis and numbers in the order they stand. */
+  const rulersOfParts = ({ layout }: ReturnType<typeof viewOf>) => {
+    const found = new Map<string, RulerLabel[]>()
+    for (const label of layout.labels.filter((each) => each.kind === 'frame')) {
+      const key = `${label.part! / 10_000 - 1} ${label.axis}`
+      found.set(key, [...(found.get(key) ?? []), label])
+    }
+    return Object.fromEntries([...found].map(([key, labels]) => [key, [...labels].sort((a, b) => a.x - b.x || a.y - b.y).map(({ text }) => Number(text))]))
+  }
+  const upTo = (count: number) => Array.from({ length: count }, (_, index) => index + 1)
+
+  it('number the top\'s rows, and the fringe\'s strands and rows, from the top-left, with no line round them', () => {
+    const view = viewOf(earring())
+    expect(rulersOfParts(view)).toEqual({ '0 row': upTo(6), '1 column': upTo(6), '1 row': upTo(9) })
+    expect(view.layout.boxes.filter((box) => box.kind === 'frame').map((box) => box.outlined)).toEqual([false, false])
+  })
+
+  it('show the set on each earring of a pair, the second\'s row rulers in the gap between them', () => {
+    const view = viewOf(earring('brick', { ...settings, pair: true }))
+    expect(Object.keys(rulersOfParts(view)).sort()).toEqual(['0 row', '1 column', '1 row', '2 row', '3 column', '3 row'])
+    const [first, second] = [0, 2].map((section) => view.surface.beadBox({ ...view.parts[section]!.span, column: view.parts[section]!.span.column + view.parts[section]!.base }, view.ref))
+    for (const label of view.layout.labels.filter((each) => each.part === view.parts[2]!.base)) {
+      expect(label.x - label.width / 2).toBeGreaterThan(first!.x + first!.width)
+      expect(label.x + label.width / 2).toBeLessThan(second!.x)
+    }
+  })
+
+  it.each(['brick', 'peyote', 'loom'] as const)('stand the %s earring\'s strand numbers between the top and the fringe, clear of both', (technique) => {
+    const view = viewOf(earring(technique))
+    const beads = view.parts.map((part) => part.cells.map(({ name }) => view.surface.beadBox({ row: name.row, column: name.column, rows: 1, columns: 1 }, view.ref)))
+    expect(beads).toHaveLength(2)
+    const strands = view.layout.labels.filter((label) => label.axis === 'column')
+    const [top, fringe] = view.parts.map((part) => view.surface.beadBox({ ...part.span, column: part.span.column + part.base }, view.ref))
+    for (const label of strands) {
+      expect(label.y - label.height / 2).toBeGreaterThanOrEqual(top!.y + top!.height - 0.5)
+      expect(label.y + label.height / 2).toBeLessThanOrEqual(fringe!.y)
+    }
+  })
+
+  it('count from the top-left as seen after Rotate Frame, on the sides then left and top', () => {
+    const made = earring()
+    const turned = viewOf(rotateFrame(made, frameIdIn(made))!)
+    // A quarter round: the top's rows read across, the strands down.
+    expect(rulersOfParts(turned)).toEqual({ '0 row': upTo(6), '1 column': upTo(6), '1 row': upTo(9) })
+    const spread = (part: number, axis: string) => {
+      const labels = turned.layout.labels.filter((label) => label.part === turned.parts[part]!.base && label.axis === axis)
+      return { x: Math.max(...labels.map(({ x }) => x)) - Math.min(...labels.map(({ x }) => x)), y: Math.max(...labels.map(({ y }) => y)) - Math.min(...labels.map(({ y }) => y)) }
+    }
+    expect(spread(0, 'row').y).toBeCloseTo(0)
+    expect(spread(1, 'column').x).toBeCloseTo(0)
+    expect(spread(1, 'row').y).toBeCloseTo(0)
+  })
+
+  it('stay with the Rulers off, as a plain Frame\'s do', () => {
+    const subject = earring()
+    expect(viewOf(subject, { numbers: false }).layout.labels).toEqual(viewOf(subject).layout.labels)
+  })
+
+  it('stand the outer numbers off the Frame\'s rectangle, none across its edge', () => {
+    const view = viewOf(earring('brick', { ...settings, fringeLength: 12 }))
+    const rectangle = view.surface.laidBox({ row: 0, column: 0, rows: view.frame.rows, columns: view.frame.columns }, view.ref)
+    for (const label of view.layout.labels.filter((each) => each.axis === 'row')) expect(label.x + label.width / 2).toBeLessThan(rectangle.x)
+  })
+
+  it('take room for their longest rulers on an expanded Frame\'s sheet, swapped once turned', () => {
+    const made = earring('brick', { ...settings, fringeLength: 12 })
+    const ref = frameIdIn(made)
+    // Two digits down the fringe, one line across the strands.
+    expect(frameNumberBands(made, 10, ref)).toEqual({ left: 12, top: 10 })
+    expect(frameNumberBands(rotateFrame(made, ref)!, 10, ref)).toEqual({ left: 6, top: 10 })
   })
 })

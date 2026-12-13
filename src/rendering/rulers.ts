@@ -10,7 +10,9 @@ import { hasGuides, type Selection } from '../domain/selection'
 import type { MarginForm } from './marginForm'
 import { rulerScale, type RulerScale } from './rulerScale'
 import { ruledPieces, type RuledPieces } from './ruledPieces'
-import { cellSizePx } from './cellSize'
+import { CELL_SIZE_PX, cellSizePx } from './cellSize'
+import { frameGeometryOf } from '../domain/frameGeometryOf'
+import type { PartGrid } from '../domain/partGrid'
 import { gridBox, beadStepPx, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
 import { type Layered, frameById } from '../domain/layerRecord'
 
@@ -43,6 +45,14 @@ export interface RuledBox extends Rect {
   outset: number
   /** False for the box round every bead of a layer whose Pieces aren't counted yet (ticket 0716): numbers, no line. */
   outlined?: false
+  /** The part of a Custom frame drawn in parts whose own grid it is (ticket 1371), as its columns are named: each
+   * earring's top and fringe. Its rows and columns are that grid's. */
+  part?: number
+}
+
+/** Where a ruled box lies in the viewport. */
+export function shownBox(surface: SurfaceView, box: RuledBox): Region {
+  return box.part === undefined ? surface.laidBox(box, box.layer) : surface.beadBox(box, box.layer)
 }
 
 /** One number on a ruler, where it is in the viewport and what a click on it selects. */
@@ -59,6 +69,8 @@ export interface RulerLabel {
   /** Whose ruler it is: the Frame's, drawn at its sheet's scale, or a Piece area's, at the zoom's (ticket 1012). */
   kind: RuledBox['kind']
   axis: 'row' | 'column'
+  /** The part whose ruler it is, as `RuledBox.part`. */
+  part?: number
   /** Zero-based along its ruler: the row or column of the ruled box it numbers. */
   index: number
   /** The row or column of beads a click on it marks out, over the whole ruled box. */
@@ -70,9 +82,19 @@ export interface RulerLabel {
 /** What decides which boxes carry rulers. */
 export type RuledProject = Layered
 
-// The boxes that carry rulers: the Frame as it lies (ticket 0667), then every Piece area of more than 4 beads (the
-// caller picks those near the viewport; only with the Rulers on, ticket 1012). A Custom frame has no box of its own: its
-// beads lie in rounds, not its rectangle's rows and columns (ticket 0592).
+function partsOf(project: RuledProject, ref: FrameRef): readonly PartGrid[] {
+  const frame = frameById(project, ref)
+  return (frame && frameShapeOf(frame) && frameGeometryOf(project, ref).parts?.all) || []
+}
+
+/** A box round each part's own grid, without a line (ticket 1371): the numbers hang from the beads' edges. */
+function partBoxes(parts: readonly PartGrid[], ref: FrameRef): RuledBox[] {
+  return parts.map(({ base, span }) => ({ ...span, column: span.column + base, part: base, kind: 'frame', layer: ref, outset: 0, outlined: false }))
+}
+
+// The boxes that carry rulers: the Frame as it lies (ticket 0667), then every Piece area of more than 4 beads near the
+// viewport, with the Rulers on (ticket 1012). A Custom frame has none of its own (its beads lie in rounds, ticket 0592);
+// one drawn in parts has one a part (`partBoxes`, ticket 1371).
 function ruledBoxes(project: RuledProject, scale: RulerScale, pieces: RuledPieces, ref: FrameRef): RuledBox[] {
   const frame = frameById(project, ref)
   const own: RuledBox[] = []
@@ -131,6 +153,8 @@ const DOT_EVERY_BEAD_FROM_PX = 6
 
 /** A bead's mark on a ruler: where it sits in the viewport, and what a press on it selects. */
 export interface RulerDot {
+  /** The part whose ruler it is, as `RuledBox.part`. */
+  part?: number
   x: number
   y: number
   /** Every 5th bead: drawn bolder. */
@@ -220,36 +244,45 @@ interface BoxLayout {
   step: number
 }
 
-/** A Frame's own grid lying turned (ticket 0667): numbered by its own rows and columns where each bead lies, not by the
- * rectangle it is laid in, whose rows and columns are not its own. */
-interface TurnedOwn {
+/** A grid that counts its own rows and columns where each bead lies, not by the rectangle it is laid in, whose rows and
+ * columns are not its own: a Frame's lying turned (ticket 0667), or a part's of a Custom frame (ticket 1371). */
+interface OwnGrid {
+  /** Its first row and column, and how many it has. */
+  row: number
+  column: number
   rows: number
   columns: number
   turns: number
+  /** The middle of one of its cells, in the viewport. */
+  centre(cell: GridPosition): { x: number; y: number }
+  /** Its rectangle as shown, whose sides its numbers hang from. */
+  shown: Region
+  /** False for a part whose columns have no ruler (a Fringe earring's top). */
+  numbersColumns?: false
 }
 
 // Where a turned grid's own steps lie in the rectangle it is laid in, as `turnPoint` turns them: its own column step and its own row
 // step, in laid px.
-const TURNED_STEPS: Record<number, [[number, number], [number, number]]> = { 1: [[0, 1], [-1, 0]], 2: [[-1, 0], [0, -1]], 3: [[0, -1], [1, 0]] }
+const TURNED_STEPS: Record<number, [[number, number], [number, number]]> = { 0: [[1, 0], [0, 1]], 1: [[0, 1], [-1, 0]], 2: [[-1, 0], [0, -1]], 3: [[0, -1], [1, 0]] }
 
 // Numbers and bead marks of one ruled box touching the viewport. Each number is pushed off the line by half the widest
 // number's size so it stands RULER_GAP_PX clear on one line at any rotation; numbers stay upright, only column numbers
 // from 100 up turn. The Ruler step is worked out once per axis.
-function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: number }; layer: ViewLayer; size?: number; stepped?: boolean; turned?: TurnedOwn; pin?: Pin }, surface: SurfaceView, viewport: { width: number; height: number }, scale: RulerScale): BoxLayout {
+function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: number }; layer: ViewLayer; size?: number; stepped?: boolean; own?: OwnGrid; pin?: Pin }, surface: SurfaceView, viewport: { width: number; height: number }, scale: RulerScale): BoxLayout {
   const { fontPx, gap } = scale
   // The box counted from the layer's first position, and where that sits in grid px (ticket 492).
-  const turned = place.turned
-  const start = turned ? { row: 0, column: 0 } : { row: box.row, column: box.column }
+  const own = place.own
+  const start = own ? { row: own.row, column: own.column } : { row: box.row, column: box.column }
   const margin = fontPx * 4
   const beads: RulerDot[] = []
 
   const description = describeWeave(weave)
-  const count = turned ? { columns: turned.columns, rows: turned.rows } : { columns: box.columns, rows: box.rows }
+  const count = own ? { columns: own.columns, rows: own.rows } : { columns: box.columns, rows: box.rows }
   const cell = cellSizePx(weave.technique, weave.cell)
   // A bead's step across and a row's down in grid px, and where a bead's middle sits.
   const { across: beadAcross, down: rowDown } = beadStepPx(weave)
   const middle = { x: cell.width / 2, y: cell.height / 2 }
-  const area = gridBox(weave, turned ? { ...start, ...count } : { ...box, ...start })
+  const area = gridBox(weave, { ...start, ...count })
   const lastRow = start.row + count.rows - 1
   const lastColumn = start.column + count.columns - 1
   const bottom = area.y + area.height
@@ -266,9 +299,9 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
   // 2-digit one.
   const columnBand = { width: Math.max(...columnSizes.map((size) => size.width)), height: Math.max(...columnSizes.map((size) => size.height)) }
   // A turned grid's own steps on screen: along its own axes, the way its surface lies them, by what a bead step is there.
-  const ownSteps = turned && (() => {
-    const [column, row] = TURNED_STEPS[turned.turns % 4]!.map(([x, y]) => surface.gridDirection(x, y, place.layer))
-    const [a, b] = [surface.beadToPoint({ row: 0, column: 0 }, place.layer), surface.beadToPoint({ row: 0, column: 2 }, place.layer)]
+  const ownSteps = own && (() => {
+    const [column, row] = TURNED_STEPS[own.turns % 4]!.map(([x, y]) => surface.gridDirection(x, y, place.layer))
+    const [a, b] = [own.centre(start), own.centre({ row: start.row, column: start.column + 2 })]
     const perGridPx = Math.hypot(b.x - a.x, b.y - a.y) / (2 * beadAcross)
     return { column: column!, row: row!, perGridPx }
   })()
@@ -289,16 +322,14 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     if (!ownSteps) return surface.gridDirection(normal[0], normal[1], place.layer)
     return { x: normal[0] * ownSteps.column.x + normal[1] * ownSteps.row.x, y: normal[0] * ownSteps.column.y + normal[1] * ownSteps.row.y }
   }
-  // The Frame's rectangle as shown, whose line a turned grid's numbers hang from.
-  const shownBox = ownSteps && surface.laidBox(box, box.layer)
   const outward = (gridX: number, gridY: number, normal: [number, number], bead: GridPosition) => {
     const { x: nx, y: ny } = directionOf(normal)
-    if (shownBox) {
+    if (own) {
       // Level with the bead's middle, out on the box's side: one straight line however the beads are staggered
       // (ticket 1248).
-      const middleOf = surface.beadToPoint(bead, place.layer)
-      const edgeX = nx > 0 ? shownBox.x + shownBox.width : shownBox.x
-      const edgeY = ny > 0 ? shownBox.y + shownBox.height : shownBox.y
+      const middleOf = own.centre(bead)
+      const edgeX = nx > 0 ? own.shown.x + own.shown.width : own.shown.x
+      const edgeY = ny > 0 ? own.shown.y + own.shown.height : own.shown.y
       const out = Math.abs(nx) > Math.abs(ny) ? (edgeX - middleOf.x) / nx : (edgeY - middleOf.y) / ny
       return { x: middleOf.x + nx * out, y: middleOf.y + ny * out, nx, ny }
     }
@@ -369,7 +400,7 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     const reach = gap + (Math.abs(nx) * (column ? band.width : rowSize.width) + Math.abs(ny) * (column ? band.height : rowSize.height)) / 2
     const spot = pinned({ x: x + nx * (box.outset + reach), y: y + ny * (box.outset + reach), ...numberBox }, nx, ny, column ? columnBand : rowSize)
     if (seen(spot)) {
-      const label = { text, ...spot, turned, fifth: number % 5 === 0, kind: box.kind, axis, index, selection, position }
+      const label = { text, ...spot, turned, fifth: number % 5 === 0, kind: box.kind, axis, index, selection, position, ...(box.part === undefined ? {} : { part: box.part }) }
       if (top) onTop.add(label)
       candidates[axis].push({ number, label })
     }
@@ -379,8 +410,8 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
   const columnsAt = (alongRow: number, gridY: number, normal: [number, number]) => {
     for (let index = 0; index < count.columns; index += 1) {
       const gridX = area.x + description.rowOffset(alongRow, cell.width) + index * beadAcross + middle.x
-      const marked = { top: start.row, left: start.column + index, rows: count.rows, columns: 1, layer: box.layer }
-      along('column', index, gridX, gridY, normal, marked, start.column + index, { row: alongRow, column: index })
+      const marked = { top: start.row, left: (box.part ?? 0) + start.column + index, rows: count.rows, columns: 1, layer: box.layer }
+      along('column', index, gridX, gridY, normal, marked, start.column + index, { row: alongRow, column: start.column + index })
     }
   }
   // A column of numbers stands beside the beads of the column it runs along, shifted with them (ticket 0734).
@@ -388,8 +419,8 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     for (let index = 0; index < count.rows; index += 1) {
       const gridY = area.y + description.columnOffset(alongColumn, cell.height) + index * rowDown + middle.y
       const first = start.row + index
-      const marked = { top: first, left: start.column, rows: 1, columns: count.columns, layer: box.layer }
-      along('row', index, gridX, gridY, normal, marked, first, { row: index, column: alongColumn })
+      const marked = { top: first, left: (box.part ?? 0) + start.column, rows: 1, columns: count.columns, layer: box.layer }
+      along('row', index, gridX, gridY, normal, marked, first, { row: first, column: alongColumn })
     }
   }
 
@@ -399,9 +430,9 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     const { x, y } = directionOf(normal)
     if (-x > Math.abs(y) || -y > Math.abs(x)) lay()
   }
-  side([0, -1], () => columnsAt(start.row, area.y, [0, -1]))
+  if (own?.numbersColumns !== false) side([0, -1], () => columnsAt(start.row, area.y, [0, -1]))
   side([-1, 0], () => rowsAt(start.column, left, [-1, 0]))
-  side([0, 1], () => columnsAt(lastRow, bottom, [0, 1]))
+  if (own?.numbersColumns !== false) side([0, 1], () => columnsAt(lastRow, bottom, [0, 1]))
   side([1, 0], () => rowsAt(lastColumn, right, [1, 0]))
   const headers: Region[] = []
   if (held.top) headers.push({ x: 0, y: 0, width: viewport.width, height: held.top })
@@ -456,23 +487,55 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
   const frameScale = expanded ? { ...scale, fontPx: expandedFontPx ?? atFull.fontPx, gap: atFull.gap } : sheetScale !== undefined ? { ...scale, fontPx: fontPx * sheetScale } : scale
   const scaleOf = (kind: RuledBox['kind']) => (kind === 'frame' ? frameScale : scale)
   const reachOf = (kind: RuledBox['kind']) => scaleOf(kind).fontPx * 4 + scale.frameOutset + NEAR_VIEWPORT_PX
-  const boxes = ruledBoxes(project, scale, pieces, ref).filter((box) => {
-    const shown = surface.laidBox(box, box.layer)
+  const parts = partsOf(project, ref)
+  const boxes = [...partBoxes(parts, ref), ...ruledBoxes(project, scale, pieces, ref)].filter((box) => {
+    const shown = shownBox(surface, box)
     const reach = reachOf(box.kind)
     return shown.x + shown.width > -reach && shown.x < viewport.width + reach && shown.y + shown.height > -reach && shown.y < viewport.height + reach
   })
-  const turnedFrame = frameById(project, ref)
-  const turnedOwn = turnedFrame && turnedGrid(turnedFrame) ? { rows: turnedFrame.rows, columns: turnedFrame.columns, turns: turnedFrame.quarterTurns! } : undefined
-  const laid = boxes.map((box) => ({
-    kind: box.kind,
-    ...(box.kind === 'frame'
-      ? layBox(box, frameWeave(project, ref), { origin: { x: 0, y: 0 }, layer: ref, size: frameBeadScale(project, ref), stepped: expanded, ...(pin ? { pin } : {}), ...(turnedOwn ? { turned: turnedOwn } : {}) }, surface, viewport, frameScale)
-      : layBox(box, canvasWeave(project), { origin: { x: 0, y: 0 }, layer: 'canvas' }, surface, viewport, scale)),
-  }))
+  const frame = frameById(project, ref)
+  const turnedOwn = frame && turnedGrid(frame) ? { row: 0, column: 0, rows: frame.rows, columns: frame.columns, turns: frame.quarterTurns! } : undefined
+  // Which parts reach the Frame's left and top as seen: only their numbers are held at an expanded room's edge, and no
+  // other part's is drawn over the paper under those.
+  const partShown = new Map(boxes.filter((box) => box.part !== undefined).map((box) => [box.part, shownBox(surface, box)]))
+  const reaches = (part: number, side: 'x' | 'y') => partShown.get(part)![side] - Math.min(...[...partShown.values()].map((shown) => shown[side])) < (CELL_SIZE_PX * surface.zoom) / 2
+  const whole = frame && parts.length ? surface.laidBox({ ...laidRect({ ...frame, cell: frameWeave(project, ref).cell }), row: 0, column: 0 }, ref) : undefined
+  const partPlace = (box: RuledBox) => {
+    const part = parts.find(({ base }) => base === box.part)!
+    const centre = ({ row, column }: GridPosition) => {
+      const cell = surface.beadBox({ row, column: column + part.base, rows: 1, columns: 1 }, ref)
+      return { x: cell.x + cell.width / 2, y: cell.y + cell.height / 2 }
+    }
+    // A side of the Frame's own hangs its numbers where a plain Frame's line would stand, off its rectangle.
+    const shown = { ...partShown.get(part.base)! }
+    for (const [side, length] of [['x', 'width'], ['y', 'height']] as const) {
+      if (!whole || !reaches(part.base, side)) continue
+      const edge = Math.min(shown[side], whole[side] - frameScale.frameOutset)
+      shown[length] += shown[side] - edge
+      shown[side] = edge
+    }
+    const own: OwnGrid = { ...part.span, turns: part.turns, centre, shown, ...(part.strands ? {} : { numbersColumns: false }) }
+    const held = pin && { ...pin, left: reaches(part.base, 'x') ? pin.left : -Infinity, top: reaches(part.base, 'y') ? pin.top : -Infinity }
+    return { weave: part.weave, own, pin: held }
+  }
+  const laid = boxes.map((box) => {
+    const held = pin ? { pin } : {}
+    if (box.kind === 'piece') return { box, ...layBox(box, canvasWeave(project), { origin: { x: 0, y: 0 }, layer: 'canvas' }, surface, viewport, scale) }
+    const frameAt = { origin: { x: 0, y: 0 }, layer: ref, size: frameBeadScale(project, ref), stepped: expanded }
+    if (box.part !== undefined) {
+      const { weave, own, pin: partPin } = partPlace(box)
+      return { box, ...layBox(box, weave, { ...frameAt, own, ...(partPin ? { pin: partPin } : {}) }, surface, viewport, frameScale) }
+    }
+    const own = turnedOwn && { ...turnedOwn, centre: (cell: GridPosition) => surface.beadToPoint(cell, ref), shown: surface.laidBox(box, box.layer) }
+    return { box, ...layBox(box, frameWeave(project, ref), { ...frameAt, ...held, ...(own ? { own } : {}) }, surface, viewport, frameScale) }
+  })
+  const headers = laid.flatMap((each) => each.headers ?? [])
+  const underHeader = ({ part, x, y }: { part?: number; x: number; y: number }) =>
+    part !== undefined && headers.some((header) => (header.width === viewport.width ? y < header.height && !reaches(part, 'y') : x < header.width && !reaches(part, 'x')))
   // A Frame's numbers need the room of its sheet's full form; a Piece's follow the Rulers toggle.
-  const numbered = laid.filter((box) => (box.kind === 'frame' ? expanded || sheet === 'full' : numbers))
-  const everyLabel = numbered.flatMap((box) => box.labels)
-  const everyBead = numbered.flatMap((box) => box.beads)
+  const numbered = laid.filter(({ box }) => (box.kind === 'frame' ? expanded || sheet === 'full' : numbers))
+  const everyLabel = numbered.flatMap((each) => each.labels).filter((label) => !underHeader(label))
+  const everyBead = numbered.flatMap((each) => each.beads.map((bead) => ({ ...bead, ...(each.box.part === undefined ? {} : { part: each.box.part }) }))).filter((bead) => !underHeader(bead))
 
   return {
     scale,
@@ -484,17 +547,20 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
     sheetScale: expanded ? (expandedFontPx ?? fontPx) / fontPx : (sheetScale ?? 1),
     labels: everyLabel,
     dots: everyBead.filter((dot) => !dot.numbered && (dot.fifth || dot.pitch >= DOT_EVERY_BEAD_FROM_PX)),
-    headers: laid.flatMap((box) => (box.kind === 'frame' ? (box.headers ?? []) : [])),
+    headers,
   }
 }
 
 /** How thick the Frame's numbers stand on the left and on the top as seen, at `fontPx` (ticket 1169): the slim sheet of
  * an expanded Frame is as wide there as they are. A Frame seen turned a quarter (its own turn and the Table's, never
- * the Canvas's, spec 1234) numbers its columns on the left and its rows on top. None for a Custom frame. */
+ * the Canvas's, spec 1234) numbers its columns on the left and its rows on top. None for a Custom frame but one drawn in parts, whose longest rulers count. */
 export function frameNumberBands(project: RuledProject, fontPx: number, ref: FrameRef): { left: number; top: number } {
   const frame = frameById(project, ref)
-  if (!frame || frameShapeOf(frame)) return { left: 0, top: 0 }
-  const { rows, columns } = frame
+  if (!frame) return { left: 0, top: 0 }
+  const parts = partsOf(project, ref)
+  if (frameShapeOf(frame) && !parts.length) return { left: 0, top: 0 }
+  const rows = parts.length ? Math.max(...parts.map(({ span }) => span.rows)) : frame.rows
+  const columns = parts.length ? Math.max(...parts.map(({ span, strands }) => (strands ? span.columns : 0))) : frame.columns
   const across = nearestQuarterTurn(frameAngleOf(project, ref)) % 180 !== 0
   const row = labelBox(String(rows), false, fontPx)
   const columnSizes = [labelBox(String(Math.min(columns, TURNED_FROM - 1)), false, fontPx), ...(columns >= TURNED_FROM ? [labelBox(String(columns), true, fontPx)] : [])]

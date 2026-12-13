@@ -2,11 +2,12 @@ import { drawBeadLetter, PRINT_THEME } from './beadLook'
 import { chartLookOf, drawChartParts, K } from './chartVector'
 import { listHeader, TABLE_COLUMN_GAP, TITLE_MAKER_ROW, TITLE_NAME_ROW, titleRows, type ColorsSlice } from './overviewLayout'
 import { NEEDED_COLUMNS, NEEDED_HEADING, type PageOneLayout } from './pageOneLayout'
-import { blankPage, drawBoard, drawEmptySwatch, drawMark, drawParts, drawRulers, font, MONO, partLabel, pt, SANS, SERIF, text, wrap } from './printPages'
+import { blankPage, drawBoard, drawEmptySwatch, drawMark, drawPartOverviewRulers, drawParts, drawRulers, font, MONO, partLabel, pt, SANS, SERIF, text, wrap } from './printPages'
 import { COLOR_INK, printInkOf, type PrintInk } from './printInk'
 import { areaRegion, displayedGrid, mm, PRINT_MARGIN, type PageSize, type PrintPlan, type TrimmedArea } from './printPlan'
 import type { PrintText } from './printText'
 import { geometryDrawnAlone } from './space'
+import { partRulerMarks } from './customChart'
 import { fillBlanks } from '../domain/fillBlanks'
 import { PdfContent } from '../domain/pdfContent'
 import type { Project } from '../domain/project'
@@ -59,7 +60,9 @@ function drawOverview(context: CanvasRenderingContext2D, project: Project, overv
   drawBoard(context, project, { x: piece.x * overview.zoom, y: piece.y * overview.zoom, width: piece.width * overview.zoom, height: piece.height * overview.zoom }, overview.zoom, board, emptyGrid, ink, ref)
   const grid = displayedGrid(project, ref)
   const every = grid.stepAcross * overview.zoom * 5 >= MIN_FIVE_STEP ? 5 : 10
-  // A Custom frame's beads keep no rows and columns to number (ticket 0594).
+  // A Custom frame's beads keep no rows and columns to number (ticket 0594), but a Fringe earring's parts (ticket 1371).
+  const marks = partRulerMarks(project, { x: piece.x * overview.zoom, y: piece.y * overview.zoom, width: overview.extent.width, height: overview.extent.height }, overview.zoom, ref)
+  if (marks) drawPartOverviewRulers(context, marks, board, grid.stepAcross * overview.zoom, ink, every)
   if (geometryDrawnAlone(project, ref).grid) drawRulers(context, project, overview.zoom, board, { first: trim.firstAcross, last: trim.lastAcross, ...(trim.numberFrom ? { from: trim.numberFrom.across } : {}) }, { first: trim.firstDown, last: trim.lastDown, ...(trim.numberFrom ? { from: trim.numberFrom.down } : {}) }, ink, ref, every)
   if (plan.parts.length > 1) drawParts(context, project, plan, labels, overview.zoom, board, ink)
 }
