@@ -24,7 +24,7 @@ export function staggerOf(weave: Weave): Stagger | undefined {
   return columnCycle > 1 ? { along: 'columns', drop: columnCycle / 2 } : undefined
 }
 
-const mod = (value: number, by: number): number => ((value % by) + by) % by
+export const mod = (value: number, by: number): number => ((value % by) + by) % by
 
 /** Whether a line sits half a bead along (1) or not (0). */
 const shiftOf = (line: number, drop: number): number => mod(Math.floor(line / drop), 2)

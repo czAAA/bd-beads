@@ -1,7 +1,7 @@
 import { frameIdIn, FRAME_ID } from '../../testUtils/frameId'
 import { describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
-import { colorAt, withColors } from '../../domain/canvas'
+import { shallowRef } from 'vue'
+import { colorAt, forEachBead, withColors, type BeadMap } from '../../domain/canvas'
 import { createProject } from '../../domain/createProject'
 import { moveToRow } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
@@ -9,6 +9,7 @@ import type { Selection } from '../../domain/selection'
 import { en } from '../../i18n/en'
 import { editHarness } from '../../testUtils/editHarness'
 import { useRotateSelectionFlow } from './useRotateSelectionFlow'
+import { useSelectionGesture } from './useSelectionGesture'
 import { beadsOfLayer, frameOf } from '../../domain/layerRecord'
 import { frameSheetOf, withLayers } from '../../testUtils/layerFields'
 
@@ -29,7 +30,7 @@ function setup(project: Project | null = framed, selection: Selection | null = s
   const deps = {
     edit: harness.edit,
     currentProject: harness.currentProject,
-    selection: ref<Selection | undefined>(selection ?? undefined),
+    selection: shallowRef<Selection | undefined>(selection ?? undefined),
     announce: vi.fn(),
     showToast: vi.fn(),
     onUndo: vi.fn(),
@@ -37,6 +38,15 @@ function setup(project: Project | null = framed, selection: Selection | null = s
     locale: () => 'en' as const,
   }
   return { deps, harness, ...useRotateSelectionFlow(deps) }
+}
+
+/** Where the beads are drawn, from the leftmost and topmost: the lines along `staggered` sit half a bead along. */
+function seen(beads: BeadMap, staggered: 'rows' | 'columns'): string[] {
+  const points: [number, number][] = []
+  forEachBead(beads, (row, column) => points.push(staggered === 'rows' ? [column + (row % 2) / 2, row] : [column, row + (column % 2) / 2]))
+  const left = Math.min(...points.map(([x]) => x))
+  const top = Math.min(...points.map(([, y]) => y))
+  return points.map(([x, y]) => `${x - left},${y - top}`).sort()
 }
 
 describe('useRotateSelectionFlow', () => {
@@ -116,5 +126,40 @@ describe('useRotateSelectionFlow', () => {
       expect(harness.replaceProject).not.toHaveBeenCalled()
       expect(harness.history.canUndo.value).toBe(false)
     }
+  })
+
+  it('makes an exact half turn on brick stitch, the second turn going on from the beads first selected (spec 1374)', () => {
+    const beads = [[0, 0], [1, 0], [2, 0], [2, 1]].map(([row, column]) => ({ row: 10 + row!, column: 10 + column!, color: RED }))
+    const brick = withLayers(base, { technique: 'brick', frame: undefined, beads: withColors({}, beads) })
+    const start: Selection = { top: 10, left: 10, rows: 3, columns: 2 }
+    const { deps, harness, onRotate } = setup(brick, start)
+    onRotate()
+    onRotate()
+
+    // As seen: (0,0) (0.5,1) (0,2) (1,2), half turned.
+    expect(seen(beadsOfLayer(harness.project, 'canvas')!, 'rows')).toEqual(['0,0', '0.5,1', '1,0', '1,2'])
+
+    onRotate()
+    onRotate()
+    expect(beadsOfLayer(harness.project, 'canvas')).toEqual(beadsOfLayer(brick, 'canvas'))
+    expect(deps.selection.value).toMatchObject(start)
+  })
+
+  it('turns a piece pasted from brick stitch onto peyote into the shape it was copied with (spec 1374)', () => {
+    const beads = [[0, 0], [0, 1], [1, 0], [2, 0]].map(([row, column]) => ({ row: 10 + row!, column: 10 + column!, color: RED }))
+    const brick = withLayers(base, { technique: 'brick', frame: undefined, beads: withColors({}, beads) })
+    const peyote = withLayers(base, { technique: 'peyote', orientation: 0, frame: undefined, beads: {} })
+    const harness = editHarness(brick)
+    const gesture = useSelectionGesture(harness.currentProject, harness.edit, () => {})
+    gesture.selection.value = { top: 10, left: 10, rows: 3, columns: 2 }
+    gesture.copy()
+    harness.replaceProject(peyote)
+    gesture.pasteAt({ row: 20, column: 21 })
+    const selection = shallowRef<Selection | undefined>({ top: 19, left: 20, rows: 5, columns: 4 })
+    const { onRotate } = useRotateSelectionFlow({ ...setup().deps, edit: harness.edit, currentProject: harness.currentProject, selection, pasted: gesture.pasted })
+    onRotate()
+
+    // A quarter turn clockwise of the brick shape. As seen on brick: (0,0) (1,0) (0.5,1) (0,2), turned: (2,0) (2,1) (1,0.5) (0,0).
+    expect(seen(beadsOfLayer(harness.project, 'canvas')!, 'columns')).toEqual(['0,0', '1,0.5', '2,0', '2,1'])
   })
 })

@@ -13,7 +13,7 @@ import { paintCells } from './drawing'
 import type { Project } from './project'
 import { isInFinishedRow } from './rowProgress'
 import { blockOnGrid, layerTurn, onScreen, type BlockTurn } from './pasteTurn'
-import { restaggered, staggerOf, type BlockStagger } from './stagger'
+import { restaggered, staggerOf, type BlockStagger, type Stagger } from './stagger'
 import { aimOf, cellOfBead, copiedFromCustom, inPart, landOnLayout, partAim, partBeads, partPoints, partPositions, partsOf, pointsOfCells, positionsInRectangle, type PlacedColor } from './customSelection'
 import { beadKind, type BeadKind, type PartGrid } from './partGrid'
 
@@ -263,6 +263,35 @@ export function stampedCells(block: CopiedBlock, at: GridPosition): PastedCell[]
  * re-staggered for the line it lands on (spec 1374). */
 function landing(project: Project, block: CopiedBlock, layer: Layer, sheet: LayerSheet, at: GridPosition): { block: CopiedBlock; at: GridPosition } {
   return restaggered(blockOnGrid(block, layerTurn(project, layer, sheet), sheet.weave), sheet.weave, at)
+}
+
+/** The stagger of beads pasted crosswise to their layer's (spec 1374): no landing could keep their shape, so it is
+ * kept for Rotate, whose quarter turn lines them up with the layer's. */
+export interface PastedStagger {
+  layer: Layer
+  along: Stagger['along']
+  drop: number
+  /** The line, in the layer the beads were copied from, of this layer's first line along `along`. */
+  origin: number
+  /** The positions the Paste drew, by `cellKey`. */
+  cells: ReadonlySet<string>
+  /** The layer's beads as the Paste left them: any later change forgets it. */
+  beads: BeadMap
+}
+
+/** What a Paste at `at` leaves for Rotate; none where the block lands with its shape, or has no stagger to keep. */
+export function pastedCrosswise(project: Project, block: CopiedBlock, at: GridPosition): Omit<PastedStagger, 'beads'> | undefined {
+  const layer = layerAt(project, at)
+  const sheet = layerSheet(project, layer)
+  const target = sheet.geometry.inRows ? staggerOf(sheet.weave) : undefined
+  if (!target) return undefined
+  const { block: laid, at: aimed } = landing(project, block, layer, sheet, at)
+  const from = laid.stagger
+  if (!from || from.along === target.along || from.drop !== target.drop) return undefined
+  const corner = { row: aimed.row - laid.anchor.row, column: aimed.column - laid.anchor.column }
+  const selectable = selectableOn(project, sheet)
+  const cells = pastedCells(laid, corner).filter(({ row, column }) => selectable(row, column))
+  return { layer, along: from.along, drop: from.drop, origin: from.start - (from.along === 'rows' ? corner.row : corner.column), cells: new Set(cells.map(({ row, column }) => cellKey(row, column))) }
 }
 
 /** The paste stamp: `block` at `at` on a layer laid on a grid, as one edit (one undo step): the beads put down, and

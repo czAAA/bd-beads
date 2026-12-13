@@ -1,13 +1,17 @@
 // @vitest-environment node
-import { frameIdIn } from '../testUtils/frameId'
+import { FRAME_ID, frameIdIn } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { beadsFromColors, forEachBead, withColors, type BeadMap } from './canvas'
 import { createProject } from './createProject'
 import { rowProgressOf } from './rowProgress'
 import type { Project } from './project'
-import { coveredByRotation, rotateFrame, rotateLayerSelection, rotateSelection, rotatedSelection } from './rotate'
+import type { GridPosition, Layer } from './grid'
+import { onLayer } from './layers'
+import { describeWeave, type Technique, type Weave } from './weave'
+import { withFrame } from '../testUtils/withFrame'
+import { coveredByRotation, rotateFrame, rotateLayerSelection, rotateSelection, rotatedSelection, type TurnRun } from './rotate'
 import { laidFrame } from './frameOrientation'
-import type { Selection } from './selection'
+import { copyLayerSelection, pasteOnLayer, pastedCrosswise, type PastedStagger, type Selection } from './selection'
 import { beadsOfLayer, frameOf } from './layerRecord'
 import { placeOf } from '../testUtils/placeOf'
 import { frameSheetOf, type LayersChange, withLayers } from '../testUtils/layerFields'
@@ -83,42 +87,25 @@ describe('rotateSelection', () => {
     expect(positionsOf(beadsOfLayer(rotateSelection(withBeads(beads), SELECTION).project, 'canvas'))).toContain('30,30:#123456')
   })
 
-  it('snaps the turned left column to an even column on peyote, whose columns alternate (ticket 0734)', () => {
-    const turned = rotatedSelection({ technique: 'peyote' }, { top: 10, left: 11, rows: 2, columns: 5 })
-    expect(turned.left % 2).toBe(0)
-    expect(turned.top).toBe(9)
-    expect(turned).toMatchObject({ rows: 5, columns: 2 })
-  })
-
-  it('snaps the turned top row to a multiple of 2N on brick stitch (ticket 477)', () => {
-    const turned = rotatedSelection({ technique: 'brick', techniqueSettings: { brickDrop: 3 } }, { top: 10, left: 10, rows: 2, columns: 5 })
-    expect(turned.top % 6).toBe(0)
-    expect(turned).toMatchObject({ rows: 5, columns: 2 })
-  })
-
-  it('snaps the turned left column to a multiple of 2N on peyote with a Drop of N (tickets 0691, 0734)', () => {
-    const turned = rotatedSelection({ technique: 'peyote', techniqueSettings: { peyoteDrop: 2 } }, { top: 10, left: 11, rows: 2, columns: 5 })
-    expect(turned.left % 4).toBe(0)
-    expect(turned).toMatchObject({ rows: 5, columns: 2 })
+  it('turns the rectangle about its middle, wherever the stagger falls', () => {
+    expect(rotatedSelection({ top: 10, left: 11, rows: 2, columns: 5 })).toEqual({ top: 9, left: 13, rows: 5, columns: 2 })
   })
 })
 
 describe('coveredByRotation', () => {
-  it('counts the beads outside the Selection that the turn replaced', () => {
-    const beads = withColors(SELECTION_BEADS, [
-      { row: 12, column: 11, color: '#123456' },
-      { row: 30, column: 30, color: '#123456' },
-    ])
-    const project = withBeads(beads)
-    const { project: after, selection } = rotateSelection(project, SELECTION)
-    expect(coveredByRotation({ beads: beadsOfLayer(project, 'canvas') }, { beads: beadsOfLayer(after, 'canvas') }, SELECTION, selection)).toBe(1)
+  const beads = withColors(SELECTION_BEADS, [
+    { row: 12, column: 11, color: '#123456' },
+    { row: 30, column: 30, color: '#123456' },
+  ])
+  const own = [{ row: 10, column: 11 }]
+
+  it('counts the beads not the turn\'s own that it landed on and replaced', () => {
+    const after = withColors(beads, [{ row: 12, column: 11, color: '#ff0000' }, { row: 10, column: 11, color: null }])
+    expect(coveredByRotation(beads, after, own, [{ row: 10, column: 11 }, { row: 12, column: 11 }])).toBe(1)
   })
 
   it('counts nothing a trimmed turn left in place', () => {
-    const beads = withColors(SELECTION_BEADS, [{ row: 12, column: 11, color: '#123456' }])
-    const project = withBeads(beads)
-    const { selection } = rotateSelection(project, SELECTION)
-    expect(coveredByRotation({ beads: beadsOfLayer(project, 'canvas') }, { beads: beadsOfLayer(project, 'canvas') }, SELECTION, selection)).toBe(0)
+    expect(coveredByRotation(beads, beads, own, [{ row: 12, column: 11 }])).toBe(0)
   })
 })
 
@@ -250,7 +237,162 @@ describe('rotating a Piece-tool shape (ticket 547)', () => {
   })
 
   it('reports as covered only the beads the shape landed on', () => {
-    const turned = rotateSelection(withBeads(beads), shape)
-    expect(coveredByRotation({ beads: beadsOfLayer(withBeads(beads), 'canvas') }, { beads: beadsOfLayer(turned.project, 'canvas') }, shape, turned.selection)).toBe(0)
+    expect(rotateLayerSelection(withBeads(beads, { frame: undefined }), shape).covered).toBe(0)
+  })
+})
+
+/** A blob whose lines are all different, so a sheared one cannot pass for it: 5 rows, 4 columns. */
+const BLOB = [
+  [0, 0], [0, 1], [1, 1], [1, 2], [2, 0], [2, 1], [3, 1], [3, 3], [3, 2], [4, 0],
+].map(([row, column]) => ({ row: row!, column: column! }))
+/** A colour of its own for each bead, so beads swapping places show. */
+const colorOf = (index: number) => `#0000${(index + 16).toString(16)}`
+
+const CASES = [
+  ['brick', 1],
+  ['brick', 2],
+  ['peyote', 1],
+  ['peyote', 2],
+] as const
+
+const weaveFor = (technique: Technique, drop: number): Weave => ({ technique, techniqueSettings: { [`${technique}Drop`]: drop } })
+
+function positions(beads: BeadMap): (GridPosition & { color: string })[] {
+  const found: (GridPosition & { color: string })[] = []
+  forEachBead(beads, (row, column, color) => found.push({ row, column, color }))
+  return found
+}
+
+/** Where each bead is drawn, in half beads from the first in screen reading order, after `halfTurns` half turns or a
+ * quarter turn clockwise: equal for two sets whose beads touch alike. */
+function shape(weave: Weave, beads: BeadMap, quarters = 0): string[] {
+  const points = positions(beads).map(({ color, ...cell }) => {
+    let { x, y } = describeWeave(weave).center(cell, 1, 1)
+    for (let turn = 0; turn < quarters; turn += 1) [x, y] = [-y, x]
+    return { x, y, color }
+  })
+  const left = Math.min(...points.map(({ x }) => x))
+  const top = Math.min(...points.map(({ y }) => y))
+  return points.map(({ x, y, color }) => `${x - left},${y - top},${color}`).sort()
+}
+
+const blobAt = (row: number, column: number): BeadMap => withColors({}, BLOB.map((cell, index) => ({ row: cell.row + row, column: cell.column + column, color: colorOf(index) })))
+
+function canvas(technique: Technique, drop: number, beads: BeadMap): Project {
+  const base = createProject({ technique, techniqueSettings: { [`${technique}Drop`]: drop }, beadId: 'toho-cube-1.5mm' })
+  return withLayers(base, { beads })
+}
+
+/** `turns` turns in a row, as the flow makes them: each given the run the last one left. */
+function turn(project: Project, selection: Selection, turns: number, pasted?: PastedStagger) {
+  let current = { project, selection, run: undefined as TurnRun | undefined }
+  for (let step = 0; step < turns; step += 1) {
+    const turned = rotateLayerSelection(current.project, current.selection, { run: current.run, pasted })
+    current = { project: turned.project, selection: turned.selection, run: turned.run }
+  }
+  return current
+}
+
+describe.each(CASES)('turns in a row never drift (spec 1374), %s with a Drop of %i', (technique, drop) => {
+  const weave = weaveFor(technique, drop)
+
+  describe.each([0, 1, 2, 3])('from line %i', (line) => {
+    const at = 10 + line
+    const project = canvas(technique, drop, blobAt(at, at))
+    const selection: Selection = { top: at, left: at, rows: 5, columns: 4, layer: 'canvas' }
+
+    it('gives the starting beads and Selection after four', () => {
+      const turned = turn(project, selection, 4)
+      expect(turned.selection).toEqual(selection)
+      expect(beadsOfLayer(turned.project, 'canvas')).toEqual(beadsOfLayer(project, 'canvas'))
+    })
+
+    it('keeps the same beads touching after two, and after two more from one', () => {
+      const half = turn(project, selection, 2)
+      expect(shape(weave, beadsOfLayer(half.project, 'canvas'))).toEqual(shape(weave, beadsOfLayer(project, 'canvas'), 2))
+      const one = turn(project, selection, 1)
+      const three = turn(project, selection, 3)
+      expect(shape(weave, beadsOfLayer(three.project, 'canvas'))).toEqual(shape(weave, beadsOfLayer(one.project, 'canvas'), 2))
+    })
+  })
+
+  it('gives a Piece\'s shape and its beads back after four', () => {
+    const project = canvas(technique, drop, blobAt(11, 11))
+    const cells = positions(beadsOfLayer(project, 'canvas')).map(({ row, column }) => ({ row, column }))
+    const piece: Selection = { top: 11, left: 11, rows: 5, columns: 4, layer: 'canvas', cells }
+    const turned = turn(project, piece, 4)
+    expect(turned.selection).toEqual(piece)
+    expect(beadsOfLayer(turned.project, 'canvas')).toEqual(beadsOfLayer(project, 'canvas'))
+  })
+
+  it('gives a Frame\'s beads back after four, those its edge cut on the way included', () => {
+    const base = canvas(technique, drop, {})
+    const framed = withFrame(base, { row: 0, column: 0, rows: 8, columns: 8 }, FRAME_ID)
+    const project = onLayer(framed, FRAME_ID, () => blobAt(0, 0))
+    const selection: Selection = { top: 0, left: 0, rows: 5, columns: 4, layer: FRAME_ID }
+    const turned = turn(project, selection, 4)
+    expect(turned.selection).toEqual(selection)
+    expect(beadsOfLayer(turned.project, FRAME_ID)).toEqual(beadsOfLayer(project, FRAME_ID))
+  })
+
+  it('starts from what is there once the beads are edited or selected anew', () => {
+    const project = canvas(technique, drop, blobAt(11, 11))
+    const selection: Selection = { top: 11, left: 11, rows: 5, columns: 4, layer: 'canvas' }
+    const first = rotateLayerSelection(project, selection)
+
+    const edited = onLayer(first.project, 'canvas', ({ beads }) => withColors(beads, [{ row: 40, column: 40, color: '#ffffff' }]))
+    const afterEdit = rotateLayerSelection(edited, first.selection, { run: first.run })
+    expect(afterEdit.run).toMatchObject({ turns: 1, from: first.selection })
+
+    const reselected = rotateLayerSelection(first.project, { ...first.selection }, { run: first.run })
+    expect(reselected.run).toMatchObject({ turns: 1, from: first.selection })
+
+    expect(rotateLayerSelection(first.project, first.selection, { run: first.run }).run).toMatchObject({ turns: 2, from: selection })
+  })
+})
+
+describe.each([1, 2])('a piece pasted crosswise turns into the shape it was copied with, Drop %i', (drop) => {
+  const peyote = weaveFor('peyote', drop)
+  const brick = weaveFor('brick', drop)
+
+  it.each([0, 1, 2, 3].flatMap((from) => [0, 1, 2, 3].map((to) => [from, to] as const)))('copied from brick row %i, pasted on peyote at column %i', (from, to) => {
+    const source = canvas('brick', drop, blobAt(10 + from, 10))
+    const block = copyLayerSelection(source, { top: 10 + from, left: 10, rows: 5, columns: 4, layer: 'canvas' })!
+    // Peyote lying the same way as brick: upright.
+    const upright = canvas('peyote', drop, {})
+    const empty = withLayers(upright, { orientation: 0 })
+    const aim = { row: 40, column: 40 + to }
+    const project = pasteOnLayer(empty, block, aim)
+    const layer: Layer = 'canvas'
+    const pasted: PastedStagger = { ...pastedCrosswise(empty, block, aim)!, beads: beadsOfLayer(project, layer)! }
+    const selection: Selection = { top: 38, left: 38 + to, rows: 9, columns: 8, layer }
+    const original = beadsOfLayer(source, layer)!
+
+    for (const turns of [1, 3]) {
+      const turned = turn(project, selection, turns, pasted)
+      expect(shape(peyote, beadsOfLayer(turned.project, layer)!), `${turns} turns`).toEqual(shape(brick, original, turns))
+    }
+    const half = turn(project, selection, 2, pasted)
+    expect(shape(peyote, beadsOfLayer(half.project, layer)!)).toEqual(shape(peyote, beadsOfLayer(project, layer)!, 2))
+    const round = turn(project, selection, 4, pasted)
+    expect(beadsOfLayer(round.project, layer)).toEqual(beadsOfLayer(project, layer))
+    expect(round.selection).toEqual(selection)
+  })
+
+  it('forgets the Paste once the beads change, or the Selection holds other than what was pasted', () => {
+    const source = canvas('brick', drop, blobAt(11, 10))
+    const block = copyLayerSelection(source, { top: 11, left: 10, rows: 5, columns: 4, layer: 'canvas' })!
+    const empty = withLayers(canvas('peyote', drop, {}), { orientation: 0 })
+    const aim = { row: 40, column: 41 }
+    const project = pasteOnLayer(empty, block, aim)
+    const pasted: PastedStagger = { ...pastedCrosswise(empty, block, aim)!, beads: beadsOfLayer(project, 'canvas')! }
+    const selection: Selection = { top: 38, left: 39, rows: 9, columns: 8, layer: 'canvas' }
+    const turnedBy = (from: Project, of: Selection, memory?: PastedStagger) => beadsOfLayer(rotateLayerSelection(from, of, { pasted: memory }).project, 'canvas')
+
+    const edited = onLayer(project, 'canvas', ({ beads }) => withColors(beads, [{ row: 80, column: 80, color: '#ffffff' }]))
+    expect(turnedBy(edited, selection, pasted)).toEqual(turnedBy(edited, selection))
+    const part = { ...selection, rows: 3 }
+    expect(turnedBy(project, part, pasted)).toEqual(turnedBy(project, part))
+    expect(turnedBy(project, selection, pasted)).not.toEqual(turnedBy(project, selection))
   })
 })
