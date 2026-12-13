@@ -328,7 +328,6 @@ watch(
           variant="pill"
           :action="turnPasteAction"
           :tooltip="tooltipPlacement"
-          hotkey="Shift+R"
           :aria-pressed="undefined"
           :tabindex="-1"
           v-bind="off"

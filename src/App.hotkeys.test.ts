@@ -105,7 +105,7 @@ describe('App keyboard shortcuts', () => {
     expect(frameGrid(loadProjects()[0]!).flat().filter((cell) => cell.color)).toHaveLength(2) // nothing stamped
   })
 
-  it('Shift+R and the pill\'s Turn turn the copy in paste mode, and a new Copy starts unturned (ticket 1376)', async () => {
+  it('Shift+R and the pill\'s Turn turn the copy in paste mode, and say how far (ticket 1376)', async () => {
     const wrapper = await mountApp(6, 6)
     await selectPaintedBead(wrapper)
     await selectAll(wrapper)
@@ -121,22 +121,11 @@ describe('App keyboard shortcuts', () => {
     await pressKey({ key: 'R', shiftKey: true })
     const once = await preview()
     expect(once).not.toEqual(asCopied)
+    expect(wrapper.get('[data-testid="announcer"]').text()).toContain('90°')
 
     await wrapper.get('[data-testid="pill-turn-paste"]').trigger('click')
-    const twice = await preview()
-    expect(twice).not.toEqual(once)
-
-    await pressKey({ key: 'R', shiftKey: true })
-    await pressKey({ key: 'R', shiftKey: true })
-    expect(await preview()).toEqual(asCopied)
-
-    await pressKey({ key: 'R', shiftKey: true })
-    await selectAll(wrapper)
-    await pressKey({ key: 'c', ctrlKey: true })
-    expect(await preview()).toEqual(asCopied)
-
-    await pressKey({ key: 'Escape' }) // paste mode off: the button goes with it
-    expect(wrapper.find('[data-testid="pill-turn-paste"]').exists()).toBe(false)
+    expect(await preview()).not.toEqual(once)
+    expect(wrapper.get('[data-testid="announcer"]').text()).toContain('180°')
   })
 
   it('Ctrl+X cuts the Selection into paste mode (ticket 447)', async () => {

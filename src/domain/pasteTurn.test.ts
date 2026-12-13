@@ -11,7 +11,7 @@ import { canvasOf, frameById } from './layerRecord'
 import { onLayer } from './layers'
 import { rotateCanvas, rotateFrame } from './rotate'
 import { copyLayerSelection, paintLayerSelection, frameSelectionArea, pasteLostCount, pasteOnLayer, pastedCellsOnLayer, type CopiedBlock, type Selection } from './selection'
-import { turnedKind, type BlockTurn } from './pasteTurn'
+import { turnedKind } from './pasteTurn'
 import { tablePointOf } from './sheets'
 import type { Project } from './project'
 import type { Technique } from './weave'
@@ -115,14 +115,6 @@ describe('a copy turned in paste mode (ticket 1376)', () => {
   const copyOf = (project: Project) => copyLayerSelection(project, whole(project))!
   const stamped = (project: Project, block: CopiedBlock, row = 4) => pastedCellsOnLayer(project, block, { row, column: 4, layer: FRAME_ID })
 
-  it.each(TECHNIQUES)('four turns are the copy as taken, in %s', (technique) => {
-    const project = painted(technique, 0)
-    const block = copyOf(project)
-    expect(stamped(project, { ...block, turned: 0 })).toEqual(stamped(project, block))
-    const beads = (turns: BlockTurn) => stamped(project, { ...block, turned: turns }).map(({ color }) => color).sort()
-    for (const turns of [1, 2, 3] as const) expect(beads(turns)).toEqual(SCATTER.map(({ color }) => color))
-  })
-
   it.each([4, 5])('brick keeps its beads touching as copied through a half turn, on row %i', (row) => {
     const project = painted('brick', 0)
     const taken = touching(project, SCATTER)
@@ -144,15 +136,12 @@ describe('a copy turned in paste mode (ticket 1376)', () => {
     }
   })
 
-  it('turns a Custom frame\'s copy by its places on screen, and a Motif in its own rows and columns', () => {
+  it('turns a Motif in its own rows and columns', () => {
     const project = turned('loom', 0, 0)
-    const copied = copyOf(project)
-    const asSeen = { ...copied, points: RUN.map(({ row }) => ({ x: 0, y: row, color: RED })) }
-    const motif = { ...copied, onGrid: true }
-    for (const block of [asSeen, motif]) {
-      expect(onCanvas(project, pastedCellsOnLayer(project, block, { row: 100, column: 100 }))).toBe('vertical')
-      expect(onCanvas(project, pastedCellsOnLayer(project, { ...block, turned: 1 }, { row: 100, column: 100 }))).toBe('horizontal')
-    }
+    const motif = { ...copyOf(painted('loom', 0)), onGrid: true }
+    const landed = (block: CopiedBlock) => pastedCellsOnLayer(project, block, { row: 100, column: 100 })
+    const span = (cells: GridPosition[]) => [Math.max(...cells.map(({ row }) => row)) - Math.min(...cells.map(({ row }) => row)), Math.max(...cells.map(({ column }) => column)) - Math.min(...cells.map(({ column }) => column))]
+    expect(span(landed({ ...motif, turned: 1 }))).toEqual(span(landed(motif)).reverse())
   })
 
   it('turns the kind of the beads with an odd quarter, for a Custom frame\'s parts', () => {

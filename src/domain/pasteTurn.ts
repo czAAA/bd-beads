@@ -15,6 +15,7 @@ import { describeWeave, type Weave } from './weave'
 /** Quarter turns clockwise from upright. */
 export type BlockTurn = 0 | 1 | 2 | 3
 
+/** Any count of quarter turns as 0 to 3. */
 export const quarters = (turns: number): BlockTurn => (((turns % 4) + 4) % 4) as BlockTurn
 
 /** How a layer's own rows and columns lie on screen: the Canvas's and a turned Frame's by their quarter turn. A Custom

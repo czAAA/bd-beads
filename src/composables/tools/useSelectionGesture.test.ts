@@ -1231,3 +1231,40 @@ describe('a Paste onto a Fringe earring part of another Technique (ticket 1370)'
     expect(beadsOfLayer(harness.currentProject()!, FRAME_ID)).toEqual(beadsOfLayer(project, FRAME_ID))
   })
 })
+
+describe('turning the copy in paste mode (ticket 1376)', () => {
+  const at = { row: 2, column: 2 }
+
+  function copied() {
+    const { gesture, harness } = setup(paintAt(makeProject(), [{ row: 0, column: 0 }, { row: 0, column: 1 }], RED))
+    const copy = () => {
+      // In paste mode a drag stamps, so leave it before selecting again.
+      gesture.cancel()
+      gesture.beginPress(0, 0)
+      gesture.extendPress(0, 1)
+      gesture.endPress()
+      gesture.copy()
+    }
+    copy()
+    return { gesture, copy, preview: () => stampCells(gesture.pastePreviewStamp(harness.currentProject()!, at)!).map(({ row, column }) => ({ row, column })) }
+  }
+
+  it('turns what is previewed, four turns giving the copy as taken', () => {
+    const { gesture, preview } = copied()
+    const asTaken = preview()
+    expect(gesture.turnCopy()).toBe(1)
+    expect(preview()).toEqual([at, { row: 3, column: 2 }])
+    gesture.turnCopy()
+    gesture.turnCopy()
+    expect(gesture.turnCopy()).toBe(0)
+    expect(preview()).toEqual(asTaken)
+  })
+
+  it('starts a new Copy unturned', () => {
+    const { gesture, copy, preview } = copied()
+    const asTaken = preview()
+    gesture.turnCopy()
+    copy()
+    expect(preview()).toEqual(asTaken)
+  })
+})
