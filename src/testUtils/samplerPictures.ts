@@ -74,8 +74,8 @@ const over = (ink: Rgb, ground: Rgb, share: number): Rgba => [
   ink.b * share + ground.b * (1 - share),
 ]
 
-export const RING_INK: Rgb = { r: 15, g: 15, b: 15 }
-export const RING_GROUND: Rgb = { r: 255, g: 255, b: 255 }
+const RING_INK: Rgb = { r: 15, g: 15, b: 15 }
+const RING_GROUND: Rgb = { r: 255, g: 255, b: 255 }
 
 /** Line art: a dark circle `thickness` px wide on white, `size` px square, the circle's middle at radius `size / 3`;
  * crisp (each pixel by its middle) or anti-aliased (each pixel by how much of it the line covers). */
@@ -88,10 +88,10 @@ export function ringPicture({ size = 120, thickness = 3, antialiased = false }: 
   )
 }
 
-export const STROKE_INK: Rgb = { r: 20, g: 30, b: 90 }
-export const STROKE_FIELD: Rgb = { r: 240, g: 140, b: 40 }
+const STROKE_INK: Rgb = { r: 20, g: 30, b: 90 }
+const STROKE_FIELD: Rgb = { r: 240, g: 140, b: 40 }
 /** The stroke's ends and its corner, in picture pixels of strokePicture. */
-export const STROKE_POINTS = [
+const STROKE_POINTS = [
   [20, 80],
   [60, 20],
   [130, 70],
@@ -144,33 +144,6 @@ export function photoPicture(seed = 888): PixelData {
   })
 }
 
-/** A "photo" of fur, 300 px square: 400 strands 2 to 3 px thick and 20 to 50 px long at every angle, half lighter
- * and half darker than a brown ground by `strength` (of the whole range), over noise on every pixel. */
-export function furPicture(strength: number, seed = 3): PixelData {
-  const random = seeded(seed)
-  const size = 300
-  const ink = new Float32Array(size * size)
-  for (let strand = 0; strand < 400; strand += 1) {
-    const [x, y, angle, length, sign] = [random() * size, random() * size, random() * Math.PI, 20 + random() * 30, random() < 0.5 ? -1 : 1]
-    for (let along = 0; along < length; along += 0.5) {
-      const px = Math.floor(x + Math.cos(angle) * along)
-      const py = Math.floor(y + Math.sin(angle) * along)
-      for (const [dx, dy] of [
-        [0, 0],
-        [1, 0],
-        [0, 1],
-      ] as const) {
-        if (px + dx < size && py + dy < size && px + dx >= 0 && py + dy >= 0) ink[(py + dy) * size + px + dx] = sign
-      }
-    }
-  }
-  return drawPicture(size, size, (x, y) => {
-    const noise = (random() - 0.5) * 20
-    const shift = ink[y * size + x]! * strength * 255
-    return [150 + shift + noise, 110 + shift * 0.8 + noise, 70 + shift * 0.6 + noise]
-  })
-}
-
 /** Transparent on the left half, red on the right with a few see-through pixels scattered in it, 40 px square. */
 export function transparentPicture(): PixelData {
   return drawPicture(40, 40, (x, y) => (x < 20 ? [0, 0, 0, 0] : (x * 7 + y * 3) % 11 === 0 ? [0, 0, 0, 0] : [220, 30, 40]))
@@ -194,7 +167,7 @@ export async function convertAt(picture: PixelData, width: number): Promise<Conv
   return wizard
 }
 
-export type BeadGrid = readonly (readonly (string | undefined)[])[]
+type BeadGrid = readonly (readonly (string | undefined)[])[]
 
 /** The beads the preview shows, row by row: each its color, or undefined for no bead. */
 export function previewBeads(wizard: ConvertImageWizard): (string | undefined)[][] {
@@ -217,29 +190,6 @@ export function centrePixelBeads(wizard: ConvertImageWizard): (string | undefine
 /** How different a bead's color looks from a color, in OKLab. */
 export const distanceTo = (hex: string, rgb: Rgb) => colorDistance(toOklab(channelsOf(hex)), toOklab(rgb))
 
-/** How far, on average in OKLab, each bead's color is from the mean color of its square of `per` × `per` pixels: what
- * the benchmark's ΔE measures, for beads on a mark over an opaque picture. */
-export function meanDistanceFromArea(picture: PixelData, grid: BeadGrid, per: number): number {
-  let sum = 0
-  let beads = 0
-  grid.forEach((line, row) =>
-    line.forEach((hex, column) => {
-      const mean = { r: 0, g: 0, b: 0 }
-      for (let y = row * per; y < (row + 1) * per; y += 1) {
-        for (let x = column * per; x < (column + 1) * per; x += 1) {
-          const at = (y * picture.width + x) * 4
-          mean.r += picture.data[at]! / (per * per)
-          mean.g += picture.data[at + 1]! / (per * per)
-          mean.b += picture.data[at + 2]! / (per * per)
-        }
-      }
-      sum += distanceTo(hex!, mean)
-      beads += 1
-    }),
-  )
-  return sum / beads
-}
-
 /** The beads with no side neighbour of their own color: the speckle a photo's conversion has. */
 export function loneBeads(grid: BeadGrid): number {
   let lone = 0
@@ -250,57 +200,6 @@ export function loneBeads(grid: BeadGrid): number {
     }),
   )
   return lone
-}
-
-/** The beads a test picks, in groups that touch along a side or at a corner. */
-export function beadGroups(grid: BeadGrid, picked: (hex: string | undefined) => boolean): [number, number][][] {
-  const seen = grid.map((row) => row.map(() => false))
-  const found: [number, number][][] = []
-  grid.forEach((line, row) =>
-    line.forEach((hex, column) => {
-      if (seen[row]![column] || !picked(hex)) return
-      const group: [number, number][] = []
-      const todo: [number, number][] = [[row, column]]
-      seen[row]![column] = true
-      while (todo.length > 0) {
-        const [r, c] = todo.pop()!
-        group.push([r, c])
-        for (let dr = -1; dr <= 1; dr += 1) {
-          for (let dc = -1; dc <= 1; dc += 1) {
-            const [nr, nc] = [r + dr, c + dc]
-            if (nr < 0 || nc < 0 || nr >= grid.length || nc >= line.length || seen[nr]![nc] || !picked(grid[nr]![nc])) continue
-            seen[nr]![nc] = true
-            todo.push([nr, nc])
-          }
-        }
-      }
-      found.push(group)
-    }),
-  )
-  return found
-}
-
-/** Whether a bead is shut in by the picked beads: no path along sides through the others reaches the edge. */
-export function enclosedBy(grid: BeadGrid, picked: (hex: string | undefined) => boolean, [row, column]: [number, number]): boolean {
-  const rows = grid.length
-  const columns = grid[0]!.length
-  const seen = new Set<number>([row * columns + column])
-  const todo: [number, number][] = [[row, column]]
-  while (todo.length > 0) {
-    const [r, c] = todo.pop()!
-    if (r === 0 || c === 0 || r === rows - 1 || c === columns - 1) return false
-    for (const [nr, nc] of [
-      [r - 1, c],
-      [r + 1, c],
-      [r, c - 1],
-      [r, c + 1],
-    ] as const) {
-      if (seen.has(nr * columns + nc) || picked(grid[nr]![nc])) continue
-      seen.add(nr * columns + nc)
-      todo.push([nr, nc])
-    }
-  }
-  return true
 }
 
 /** A generated "photo" like photoPicture, at any size: its three regions stretched to `width` × `height` px, with the
