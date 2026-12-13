@@ -507,6 +507,8 @@ export const CONTROLS: readonly ControlAction[] = [
     disabledBody: (t, deps) => (deps.hasSelection() ? t.tooltips.rotateInFinishedRows : t.tooltips.copyDisabled),
     group: 'edit',
     chords: [{ key: 'r', shift: true, label: 'R' }],
+    // In paste mode the same key turns the copy (ticket 1376).
+    help: [{ name: (t) => t.palette.rotateButton }, { name: (t) => t.tools.turnCopyLabel }],
     run: (deps) => deps.onRotate(),
   },
   // Save and Save as (ADR 0090, ticket 0796): never the browser's Save page; they run from a field and under a panel or
@@ -622,6 +624,8 @@ export const CONTROLS: readonly ControlAction[] = [
   unkeyed('move-mirror-area', (t) => t.mirror.moveArea, 'canvas', { body: (t) => t.mirror.moveAreaBody }),
   // The picture bar's Move grip (ReferenceImage card, ticket 0883): a drag moves the reference image, arrows a bead.
   unkeyed('move-reference-image', (t) => t.referenceImage.bar.move, 'canvas', { body: (t) => t.referenceImage.bar.moveBody }),
+  // The pill's Turn the copy, beside Paste in paste mode (ticket 1376): its key is Rotate's.
+  unkeyed('turn-paste', (t) => t.tools.turnCopyLabel, 'edit', { icon: 'rotate', body: (t) => t.tooltips.turnCopy, shownKey: 'Shift+R' }),
   // The margin's Add to Shelf (ticket 1342): the whole Frame as a Motif named as the Frame is.
   unkeyed('add-frame-to-shelf', (t) => t.projects.addToShelf, 'canvas', { icon: 'add-to-shelf' }),
   // The margin sheet's Margin color button (ticket 0657, MarginSheet card): opens the margin color's picker under it.

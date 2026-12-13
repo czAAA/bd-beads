@@ -10,7 +10,8 @@ import type { GridPosition } from './grid'
 import { canvasOf, frameById } from './layerRecord'
 import { onLayer } from './layers'
 import { rotateCanvas, rotateFrame } from './rotate'
-import { copyLayerSelection, paintLayerSelection, frameSelectionArea, pasteLostCount, pasteOnLayer, pastedCellsOnLayer, type Selection } from './selection'
+import { copyLayerSelection, paintLayerSelection, frameSelectionArea, pasteLostCount, pasteOnLayer, pastedCellsOnLayer, type CopiedBlock, type Selection } from './selection'
+import { turnedKind } from './pasteTurn'
 import { tablePointOf } from './sheets'
 import type { Project } from './project'
 import type { Technique } from './weave'
@@ -92,5 +93,60 @@ describe.each(TECHNIQUES)('a Paste keeps the direction seen, in %s (ticket 1272)
     const asSeen = { ...copied, points: RUN.map(({ row }) => ({ x: 0, y: row, color: RED })) }
     expect(asSeen.turn).toBeUndefined()
     expect(onCanvas(project, pastedCellsOnLayer(project, asSeen, { row: 100, column: 100 }))).toBe('vertical')
+  })
+})
+
+/** The beads as pairs that touch, named by colour: what a turn or a Paste keeps when it keeps the shape. */
+function touching(project: Project, cells: (GridPosition & { color: string })[]): string[] {
+  const at = cells.map((cell) => ({ color: cell.color, box: frameGeometryOf(project, FRAME_ID).place(cell)!.box }))
+  const gap = (a: (typeof at)[number], b: (typeof at)[number]) => Math.hypot(a.box.x + a.box.width / 2 - b.box.x - b.box.width / 2, a.box.y + a.box.height / 2 - b.box.y - b.box.height / 2)
+  const reach = 1.2 * Math.max(...at.map(({ box }) => Math.max(box.width, box.height)))
+  return at.flatMap((a) => at.filter((b) => a.color < b.color && gap(a, b) < reach).map((b) => `${a.color}${b.color}`)).sort()
+}
+
+// A scatter with a different colour a bead, spread over lines of both shifts.
+const SCATTER = [[0, 0], [0, 1], [1, 1], [2, 0], [3, 1], [3, 2]].map(([row, column], index) => ({ row: row! + 4, column: column! + 4, color: `#00000${index + 1}` }))
+
+describe('a copy turned in paste mode (ticket 1376)', () => {
+  const painted = (technique: Technique, frameTurns: number) => {
+    const base = turned(technique, 0, frameTurns)
+    return onLayer(base, FRAME_ID, (sheet) => withColors(withColors(sheet.beads, RUN.map((cell) => ({ ...cell, color: null }))), SCATTER))
+  }
+  const copyOf = (project: Project) => copyLayerSelection(project, whole(project))!
+  const stamped = (project: Project, block: CopiedBlock, row = 4) => pastedCellsOnLayer(project, block, { row, column: 4, layer: FRAME_ID })
+
+  it.each([4, 5])('brick keeps its beads touching as copied through a half turn, on row %i', (row) => {
+    const project = painted('brick', 0)
+    const taken = touching(project, SCATTER)
+    expect(taken).not.toHaveLength(0)
+    expect(touching(project, stamped(project, { ...copyOf(project), turned: 2 }, row))).toEqual(taken)
+  })
+
+  it.each([1, 3] as const)('brick turned %i quarters lands exactly on a quarter-turned brick Frame and on peyote', (turns) => {
+    const project = painted('brick', 0)
+    const block = { ...copyOf(project), turned: turns }
+    const taken = touching(project, SCATTER)
+    for (const row of [4, 5]) {
+      // Each lies with its stagger crosswise to the copy's, so only the turned copy can keep the shape.
+      const quarterTurned = turned('brick', 0, 1)
+      expect(touching(quarterTurned, stamped(quarterTurned, block, row))).toEqual(taken)
+      expect(touching(quarterTurned, stamped(quarterTurned, copyOf(project), row))).not.toEqual(taken)
+      const peyote = turned('peyote', 0, 0)
+      expect(touching(peyote, stamped(peyote, block, row))).toEqual(taken)
+    }
+  })
+
+  it('turns a Motif in its own rows and columns', () => {
+    const project = turned('loom', 0, 0)
+    const motif = { ...copyOf(painted('loom', 0)), onGrid: true }
+    const landed = (block: CopiedBlock) => pastedCellsOnLayer(project, block, { row: 100, column: 100 })
+    const span = (cells: GridPosition[]) => [Math.max(...cells.map(({ row }) => row)) - Math.min(...cells.map(({ row }) => row)), Math.max(...cells.map(({ column }) => column)) - Math.min(...cells.map(({ column }) => column))]
+    expect(span(landed({ ...motif, turned: 1 }))).toEqual(span(landed(motif)).reverse())
+  })
+
+  it('turns the kind of the beads with an odd quarter, for a Custom frame\'s parts', () => {
+    const block = { ...copyOf(painted('brick', 0)), kind: { technique: 'brick', direction: 'across' } as const }
+    expect(turnedKind({ ...block, turned: 1 })!.direction).toBe('down')
+    expect(turnedKind({ ...block, turned: 2 })!.direction).toBe('across')
   })
 })

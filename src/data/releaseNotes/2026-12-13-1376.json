@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-13",
+  "kind": "new",
+  "line": {
+    "en": "Turn a copied piece before you paste it, with Shift+R or the button beside Paste",
+    "ru": "Поворачивайте скопированный фрагмент перед вставкой: Shift+R или кнопка рядом с «Вставить»",
+    "uk": "Повертайте скопійований фрагмент перед вставленням: Shift+R або кнопка поруч із «Вставити»",
+    "be": "Паварочвайце скапіраваны фрагмент перад устаўкай: Shift+R або кнопка побач з «Уставіць»",
+    "zh": "粘贴前可旋转复制的图块：按 Shift+R 或点“粘贴”旁的按钮",
+    "es": "Gira la pieza copiada antes de pegarla, con Shift+R o el botón junto a Pegar",
+    "pl": "Obróć skopiowany fragment przed wklejeniem: Shift+R albo przycisk obok Wklej"
+  }
+}

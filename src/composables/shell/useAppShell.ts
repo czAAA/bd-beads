@@ -354,6 +354,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     armRuled,
     ruledName,
     armPaste,
+    turnCopy,
     dismissPaste: leavePasteMode,
     fill: fillSelection,
     tapPiece,
@@ -641,6 +642,21 @@ function wireAppShell(services: Services, options: ShellOptions) {
     if (!armPaste()) return
     mirror.marking.value = false
     selectTool('select')
+  }
+
+  /** Turns the copy in paste mode (ticket 1376). Said aloud, and on touch in a toast too: with no hover there is no
+   * preview to show it until the tap. */
+  function onTurnPaste() {
+    if (!pasteProjectionActive.value) return
+    const message = fillBlanks(t.value.tools.pasteTurnedMessage, { angle: turnCopy() * 90 })
+    if (touch.value) showToast('paste-turned', message, 'info')
+    else announce(message)
+  }
+
+  /** `Shift+R` and Rotate: in paste mode there is no Selection, and they turn the copy. */
+  function onRotate() {
+    if (pasteProjectionActive.value) onTurnPaste()
+    else rotateFlow.onRotate()
   }
 
   /** Ctrl/Cmd+V (ticket 92) pastes at the pointer and, like Copy, leaves paste mode on under Select (ADR 0016), out of
@@ -1320,7 +1336,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     onEditFrame: editFrame,
     onCopy,
     pasteAtPointer,
-    onRotate: rotateFlow.onRotate,
+    onRotate,
     selectionInFinishedRows: () => rotateFlow.heldBack.value,
     selectionOnFrame: () => !!selection.value && !!currentProject() && isFrameLayer(selectionLayer(selection.value)),
     selectionExportable: () => !!selection.value && !!currentProject() && selectionExportable(currentProject()!, selection.value),
@@ -1591,13 +1607,14 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onCopy,
       onCut,
       onPasteMode,
+      onTurnPaste,
       shelfRefusal: shelfFlow.refusal,
       onAddToShelf: () => void shelfFlow.add(),
       onClearSelection,
       onFillSelection,
       hasPaintColor,
       onSelectAll,
-      onRotate: rotateFlow.onRotate,
+      onRotate,
       canRemoveSelectedLine: removeLine.canRemoveSelectedLine,
       onRemoveSelectedLine: removeLine.onRemoveSelectedLine,
       // The Frame and Row progress

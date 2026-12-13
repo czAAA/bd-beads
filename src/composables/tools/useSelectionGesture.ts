@@ -31,6 +31,7 @@ import type { Rect } from '../../domain/canvas'
 import type { EditFn } from '../project/useEdit'
 import { canvasMirrors, fittedCanvasArea, isMirrorOn, MIRROR_OFF, mirroredOnCanvas, type FitAnchor, type MirrorSetting } from '../../domain/mirror'
 import type { FramePress } from '../../rendering/frameHandles'
+import { quarters, type BlockTurn } from '../../domain/pasteTurn'
 
 /** The drags a finger that comes back from the bezel can pick back up (ticket 0805): marking out a Selection, resizing one
  * by a handle. */
@@ -72,6 +73,13 @@ export function useSelectionGesture(
   // (see copy/extendPress), not by a tool or Project switch or cancelling. An editing-session aid like the undo stack,
   // but it survives a Project switch (see clearSelection()). Held shallowly, as the Selection is (ticket 0675).
   const copiedBlock = shallowRef<CopiedBlock | undefined>()
+  /** The quarter turns given to the copy in paste mode (ticket 1376); a new copy starts with none. */
+  const copyTurns = shallowRef<BlockTurn>(0)
+  /** The copy as it lands, turned: the clipboard's own block where it has not been, so four turns are the original. */
+  const landingBlock = computed(() => {
+    const block = copiedBlock.value
+    return block && copyTurns.value ? { ...block, turned: copyTurns.value } : block
+  })
   // Leaves paste mode (live preview plus stamp, Select-only) without touching copiedBlock (ticket 92, ADR 0016): on
   // leaving Select, on Escape (see leaveSelectTool/cancel) and on touch by Undo or a second tap on Select.
   // A new Copy or Ctrl/Cmd+V re-arms it (ticket 437, ADR 0016); switching back to Select alone does not.
@@ -216,17 +224,18 @@ export function useSelectionGesture(
         return
       }
     }
-    const lost = pasteLostCount(project, block, at)
+    const laid = landingBlock.value!
+    const lost = pasteLostCount(project, laid, at)
     // A part of another Technique or bead direction takes none of the block (ticket 1370): no Edit, only the why.
     if (lost.loss === 'kind') {
       onClipped(lost.count, lost.loss)
       return
     }
     const put = (from: Project, painted: CopiedBlock) => pasteOnLayer(from, painted, at, mirror())
-    const outcome = edit('drawing', (current) => (rule ? rule.paste(current, block, layer, put) : put(current, block)))
+    const outcome = edit('drawing', (current) => (rule ? rule.paste(current, laid, layer, put) : put(current, laid)))
     if (outcome.kind !== 'applied') return
     if (lost.count > 0) onClipped(lost.count, lost.loss)
-    const crosswise = rule ? undefined : pastedCrosswise(project, block, at)
+    const crosswise = rule ? undefined : pastedCrosswise(project, laid, at)
     pasted = crosswise && { ...crosswise, beads: beadsOfLayer(currentProject()!, crosswise.layer)! }
   }
 
@@ -403,6 +412,18 @@ export function useSelectionGesture(
     pasteDismissed.value = false
   }
 
+  function hold(block: CopiedBlock) {
+    copiedBlock.value = block
+    copyTurns.value = 0
+  }
+
+  /** `Shift+R` and the pill's Turn in paste mode (ticket 1376): the copy a quarter turn clockwise on. Returns the quarter
+   * it now lies at. */
+  function turnCopy(): BlockTurn {
+    copyTurns.value = quarters(copyTurns.value + 1)
+    return copyTurns.value
+  }
+
   // Hides the paste projection (ticket 92): Select goes back to marking areas and the live preview stops (a click means
   // Paste only while a projection is active, see beginPress). copiedBlock is left alone so Ctrl/Cmd+V still pastes (see
   // pasteAt); only a new Copy or Selection re-arms the projection (see copy/extendPress).
@@ -438,7 +459,7 @@ export function useSelectionGesture(
     if (!project || !selection.value) return false
     const block = copyLayerSelection(project, selection.value)
     if (!block) return false
-    copiedBlock.value = block
+    hold(block)
     return true
   }
 
@@ -469,7 +490,7 @@ export function useSelectionGesture(
   /** Puts a block of beads that came from no Selection (a removed Frame's, ticket 1215) on the clipboard and arms paste
    * mode, as Cut leaves it. */
   function copyBlock(block: CopiedBlock): void {
-    copiedBlock.value = block
+    hold(block)
     selection.value = undefined
     pasteDismissed.value = false
   }
@@ -530,7 +551,7 @@ export function useSelectionGesture(
   // then put nothing down.
   function pastePreviewCells(project: Project, hovered: GridPosition): PreviewCell[] {
     if (!pasteProjectionActive.value || pastePreviewStamp(project, hovered)) return []
-    const cells = pastedCellsOnLayer(project, copiedBlock.value!, hovered)
+    const cells = pastedCellsOnLayer(project, landingBlock.value!, hovered)
     return mirroredAt(project, hovered) ? mirroredOnCanvas(project, mirror(), cells, firstFrameId(project)) : cells
   }
 
@@ -545,7 +566,7 @@ export function useSelectionGesture(
   /** The same preview on a layer laid on a grid, as the block aimed where it lands (ticket 0675): built in a step
    * however big the block, and read by the overlay only where it shows. */
   function pastePreviewStamp(project: Project, hovered: GridPosition): PasteStamp | undefined {
-    return pasteProjectionActive.value && !mirroredAt(project, hovered) ? pasteStampOnLayer(project, copiedBlock.value!, hovered) : undefined
+    return pasteProjectionActive.value && !mirroredAt(project, hovered) ? pasteStampOnLayer(project, landingBlock.value!, hovered) : undefined
   }
 
   // Clears just the Selection, not the clipboard (ADR 0016): a copied block is colors, not a place. Called on a Project
@@ -590,6 +611,7 @@ export function useSelectionGesture(
     /** The name of the Motif Paste mode is armed with, if it is one (spec 1284). */
     ruledName: computed(() => (copiedBlock.value ? rules.get(copiedBlock.value)?.name : undefined)),
     armPaste,
+    turnCopy,
     dismissPaste,
     fill,
     pasteAt,

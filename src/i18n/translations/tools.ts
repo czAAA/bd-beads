@@ -114,6 +114,10 @@ export interface ToolsTranslations {
     /** Ctrl/Cmd+V (ticket 92) has no Toolbox button of its own — only the shortcuts help overlay (ticket 96) names
      * it. */
     pasteLabel: string
+    /** The pill's button beside Paste in paste mode, and its row in Keyboard shortcuts (ticket 1376). */
+    turnCopyLabel: string
+    /** Said as the copy turns, a toast on touch: {angle} is how far clockwise it now is from how it was copied. */
+    pasteTurnedMessage: string
     /** The Tools-group button next to Eraser (ticket 123): removes the selected whole row/column, enabled only while
      * the Selection is exactly one. */
     removeLineButton: string
@@ -231,6 +235,7 @@ export interface ToolsTranslations {
     /** The Mirror tile's line (ticket 0703). */
     mirror: string
     rotate: string
+    turnCopy: string
     rotateCanvas: string
     rotateFrame: string
     noBeadsToRotate: string

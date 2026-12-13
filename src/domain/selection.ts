@@ -12,7 +12,7 @@ import { pieceBeadsAt } from './pieces'
 import { paintCells } from './drawing'
 import type { Project } from './project'
 import { isInFinishedRow } from './rowProgress'
-import { blockOnGrid, layerTurn, onScreen, type BlockTurn } from './pasteTurn'
+import { blockOnGrid, layerTurn, onScreen, turnedKind, type BlockTurn } from './pasteTurn'
 import { restaggered, staggerOf, type BlockStagger, type Stagger } from './stagger'
 import { aimOf, cellOfBead, copiedFromCustom, inPart, landOnLayout, partAim, partBeads, partPoints, partPositions, partsOf, pointsOfCells, positionsInRectangle, type PlacedColor } from './customSelection'
 import { beadKind, type BeadKind, type PartGrid } from './partGrid'
@@ -45,6 +45,9 @@ export interface CopiedBlock {
   points?: readonly PlacedColor[]
   /** The quarter turn on screen of the rows and columns `colors` holds (ticket 1272); absent: upright. */
   turn?: BlockTurn
+  /** The quarter turns clockwise the maker gave it in Paste mode (ticket 1376), on top of lying as seen; absent: none.
+   * Every landing turns from the beads as copied. */
+  turned?: BlockTurn
   /** The lines of `colors` that sat half a bead along where they were copied (spec 1374), which every landing keeps to;
    * absent on loom and on a block that came from no one grid. */
   stagger?: BlockStagger
@@ -384,7 +387,8 @@ function copyPartSelection(sheet: LayerSheet, part: PartGrid, selection: Selecti
  * lie as they were seen; one with no bead under it is dropped. A part of another Technique or bead direction takes
  * none. */
 function landedOnPart({ part, cell }: { part: PartGrid; cell: GridPosition }, block: CopiedBlock): ReturnType<typeof landOnLayout> & { refused?: true } {
-  if (block.kind && (block.kind.technique !== part.kind.technique || block.kind.direction !== part.kind.direction)) return { landed: [], dropped: 0, refused: true }
+  const kind = turnedKind(block)
+  if (kind && (kind.technique !== part.kind.technique || kind.direction !== part.kind.direction)) return { landed: [], dropped: 0, refused: true }
   const laid = restaggered(blockOnGrid(block, part.turns as BlockTurn, part.weave), part.weave, cell)
   const cells = stampedCells(laid.block, laid.at)
   const landed = cells.flatMap(({ color, ...at }) => {
@@ -414,7 +418,8 @@ function landedOnCustom(sheet: LayerSheet, block: CopiedBlock, at: GridPosition)
   if (aimed) return landedOnPart(aimed, block)
   // Its cells are placed from the first line, so they are staggered for it (spec 1374).
   const laid = block.points ? block : restaggered(block, sheet.weave, block.anchor).block
-  const points = block.points ?? onScreen(pointsOfCells(sheet, pastedCells(laid, { row: 0, column: 0 }), laid.anchor), block.turn)
+  const asSeen = block.points ?? onScreen(pointsOfCells(sheet, pastedCells(laid, { row: 0, column: 0 }), laid.anchor), block.turn)
+  const points = onScreen(asSeen, block.turned)
   const aim = aimOf(sheet, at)
   return landOnLayout(sheet, points.map(({ x, y, color }) => ({ x: aim.x + x, y: aim.y + y, color })))
 }

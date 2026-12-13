@@ -93,6 +93,17 @@ describe('Copy and Paste on a Custom frame (ticket 0594)', () => {
     expect(pasteLostCount(cleared, block, aimedAt(project, anchorOf(project)))).toEqual({ count: 0, loss: 'shape' })
   })
 
+  it('lands a copy turned in paste mode by its places on screen, turned a quarter (ticket 1376)', () => {
+    const block = copyLayerSelection(painted(), everything(painted()))!
+    const places = (turned?: 1) => pastedCellsOnLayer(painted(), { ...block, ...(turned ? { turned } : {}) }, { row: 100, column: 100 })
+    const tall = (cells: { row: number; column: number }[]) => Math.max(...cells.map(({ row }) => row)) - Math.min(...cells.map(({ row }) => row))
+    const wide = (cells: { row: number; column: number }[]) => Math.max(...cells.map(({ column }) => column)) - Math.min(...cells.map(({ column }) => column))
+    const onStar = pastedCellsOnLayer(painted(), { ...block, turned: 1 }, aimedAt(painted(), anchorOf(painted())))
+    expect(onStar).not.toEqual(pastedCellsOnLayer(painted(), block, aimedAt(painted(), anchorOf(painted()))))
+    // Onto the Canvas a Custom frame's block lands by its cells, which turn with it.
+    expect([tall(places(1)), wide(places(1))]).toEqual([wide(places()), tall(places())])
+  })
+
   it('drops the beads that land on a Seam or Off-shape, and counts them', () => {
     const project = painted()
     const block = copyLayerSelection(project, everything(project))!

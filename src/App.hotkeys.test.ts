@@ -1,7 +1,7 @@
 import { frameIdIn } from './testUtils/frameId'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { pickColor, pickTool } from './testUtils/pill'
+import { pickColor, pickTool, selectAll } from './testUtils/pill'
 import { hoverBead, leaveSurface, pressBead, previewedBeads, selectedBeadCount } from './testUtils/beads'
 import { loadProjects, saveProjects } from './services/libraryStore'
 import { mountWithProject, seedProject } from './testUtils/seedProject'
@@ -103,6 +103,29 @@ describe('App keyboard shortcuts', () => {
     await hoverBead(wrapper, 8)
     expect(previewedBeads(wrapper)).toHaveLength(1)
     expect(frameGrid(loadProjects()[0]!).flat().filter((cell) => cell.color)).toHaveLength(2) // nothing stamped
+  })
+
+  it('Shift+R and the pill\'s Turn turn the copy in paste mode, and say how far (ticket 1376)', async () => {
+    const wrapper = await mountApp(6, 6)
+    await selectPaintedBead(wrapper)
+    await selectAll(wrapper)
+    await pressKey({ key: 'c', ctrlKey: true })
+    // Aimed on the Canvas, well clear of the Frame, so no turn is clipped by its edge.
+    const preview = async () => {
+      await hoverBead(wrapper, { row: -20, column: -21 })
+      await hoverBead(wrapper, { row: -20, column: -20 })
+      return previewedBeads(wrapper)
+    }
+    const asCopied = await preview()
+
+    await pressKey({ key: 'R', shiftKey: true })
+    const once = await preview()
+    expect(once).not.toEqual(asCopied)
+    expect(wrapper.get('[data-testid="announcer"]').text()).toContain('90°')
+
+    await wrapper.get('[data-testid="pill-turn-paste"]').trigger('click')
+    expect(await preview()).not.toEqual(once)
+    expect(wrapper.get('[data-testid="announcer"]').text()).toContain('180°')
   })
 
   it('Ctrl+X cuts the Selection into paste mode (ticket 447)', async () => {

@@ -158,6 +158,7 @@ const {
   onCopy,
   onCut,
   onPasteMode,
+  onTurnPaste,
   shelfRefusal,
   onAddToShelf,
   hasClipboard,
@@ -832,6 +833,7 @@ const drawingStyle = computed(() => {
             :off-body="openElsewhere ? t.storage.toolsOff : undefined"
             @select-tool="onSelectTool"
             @paste-mode="onPasteMode"
+            @turn-paste="onTurnPaste"
             @mirror-tile="onMirrorTile"
             @tile-tap="onPillTileTap"
             @pick-recent="pickRecent"
