@@ -20,6 +20,8 @@ import { useConvertImageWizard, type ConvertImageWizard } from './useConvertImag
 /** What the flow needs from the app shell: the dialog registry, the App pages, the library's add and the two services
  * the wizard reads through. */
 export interface ConvertImageFlowDeps {
+  /** This device's maker's name (ticket 1383), for a Project made without the form; empty when none is set. */
+  makerName?: () => string
   dialogs?: Dialogs
   appPage: AppPage
   addProject: (project: Project) => void
@@ -48,8 +50,8 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
   /** The form's last values, for a picture dropped while the form is not shown. */
   const lastDraft = shallowRef<CreateProjectInput>({ name: '', technique: DEFAULT_TECHNIQUE, beadId: DEFAULT_BEAD.id, makerName: '' })
   /** Opened with no form (the Menu's row, a drop or paste): its Bead and Technique, but the names are asked only on the
-   * form, so the Project is named after the file and has no maker's name (ticket 0897). */
-  const withoutForm = (): CreateProjectInput => ({ ...lastDraft.value, name: '', makerName: '' })
+   * form, so the Project is named after the file (ticket 0897), with this device's maker's name (ticket 1383). */
+  const withoutForm = (): CreateProjectInput => ({ ...lastDraft.value, name: '', makerName: deps.makerName?.() ?? '' })
 
   /** The reference image's All settings that opened the page, whose beads Add to Canvas puts on the open Project. */
   let fromReference: AllSettingsRequest | undefined

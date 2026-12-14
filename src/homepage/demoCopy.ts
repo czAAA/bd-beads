@@ -1,4 +1,5 @@
 import type { ProjectLibrary } from '../composables/project/useProjectLibrary'
+import { withDefaultMakerName } from '../domain/makerName'
 import { projectNameOf } from '../domain/layerRecord'
 import type { OpeningView } from '../domain/openingAddress'
 import type { Project } from '../domain/project'
@@ -20,13 +21,15 @@ export interface DemoSnapshot {
 export interface DemoCopyDeps {
   library: Pick<ProjectLibrary, 'addProjects'>
   pictures: PictureStore
+  /** This device's maker's name (ticket 1383); empty when none is set. */
+  makerName?: string
 }
 
 /** Keeps a copy of the demo's Project in the beader's library under a new id, named after it (made free beside theirs,
  * as an import's is), its picture beside it; gives the copy's id. */
 export async function keepDemoCopy(snapshot: Pick<DemoSnapshot, 'project' | 'picture'>, deps: DemoCopyDeps): Promise<string> {
   const { project, picture } = snapshot
-  const [copy] = deps.library.addProjects([duplicateProject(project, projectNameOf(project))])
+  const [copy] = deps.library.addProjects([withDefaultMakerName(duplicateProject(project, projectNameOf(project)), deps.makerName ?? '')])
   if (picture && copy!.referenceImage) await deps.pictures.put(copy!.id, picture)
   return copy!.id
 }

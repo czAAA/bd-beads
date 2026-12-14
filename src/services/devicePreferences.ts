@@ -9,6 +9,7 @@ import { PILL_POSITIONS, DEFAULT_PILL_POSITION, RECENT_COLORS_KEPT, type PillPos
 import { normalizeHex } from '../domain/color'
 import { DEFAULT_EXPORT_QUALITY, parseExportQuality, type ExportQuality } from '../domain/exportQuality'
 import { FIRST_CONVERT_CHOICES, parseConvertChoices, writeConvertChoices, type ConvertChoices } from '../domain/convertChoices'
+import { normalizeMakerName } from '../domain/makerName'
 import { isUtcDay } from '../domain/appOpened'
 import { DEFAULT_PROJECT_SORT, PROJECT_SORTS, type ProjectSort } from '../domain/projectSort'
 import { readKey, removeKey } from './storageKeys'
@@ -64,6 +65,13 @@ export const PREFERENCES = {
   }),
   /** Whether that order is turned around (ticket 1349). */
   projectSortReversed: offUntilOn('openbeads:project-sort-reversed'),
+  /** This device's maker's name (ticket 1383): what a new Project starts with. Empty until set. */
+  makerName: preference<string>({
+    key: 'openbeads:maker-name',
+    fallback: '',
+    parse: (raw) => normalizeMakerName(raw) || undefined,
+    write: (name) => name || null,
+  }),
   /** Whether the library's Activity map is open (ticket 1321): folded until opened. */
   activityOpen: offUntilOn('openbeads:activity-open'),
   /** The local day this device first ran the app, `YYYY-MM-DD` (ticket 1327): the Activity map's "Last year" starts its

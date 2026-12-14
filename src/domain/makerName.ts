@@ -17,3 +17,8 @@ export function withMakerName(project: Project, name: string): Project {
   const makerName = normalizeMakerName(name)
   return makerName ? { ...rest, makerName } : rest
 }
+
+/** The Project with `name` where it has none of its own (ticket 1383); else the Project itself. */
+export function withDefaultMakerName(project: Project, name: string): Project {
+  return project.makerName || !normalizeMakerName(name) ? project : withMakerName(project, name)
+}

@@ -85,6 +85,8 @@ const {
   projectSortReversed,
   onSetProjectSortReversed,
   libraryLinkedFiles,
+  deviceMakerName,
+  onSaveDeviceMakerName,
   librarySize,
   activityLog,
   activitySince,
@@ -901,6 +903,8 @@ const drawingStyle = computed(() => {
           :activity="activityLog"
           :activity-since="activitySince ?? undefined"
           :activity-open="activityOpen"
+          :maker-name="deviceMakerName"
+          @save-maker-name="onSaveDeviceMakerName"
           :drawn-elsewhere-id="openElsewhere ? activeProject?.id : undefined"
           class="app-shell__page app-shell__page--to-bottom"
           @update:view="onSetLibraryView"

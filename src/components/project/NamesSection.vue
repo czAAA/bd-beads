@@ -55,7 +55,7 @@ defineExpose({ focusName })
       <template #after><FieldCounter :length="name.length" :max="MAX_PROJECT_NAME" /></template>
     </FormField>
 
-    <!-- This Project's own maker's name (ticket 182): blank by default, overriding the device-wide one only if set. -->
+    <!-- This Project's own maker's name (ticket 182), started from this device's (ticket 1383). -->
     <FormField :label="t.form.makerNameLabel" label-for="maker-name-input" :aside="t.form.optional">
       <TextField
         id="maker-name-input"

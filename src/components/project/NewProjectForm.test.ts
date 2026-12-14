@@ -277,3 +277,10 @@ describe('NewProjectForm Convert image (spec 0645)', () => {
     expect(values).not.toHaveProperty('size')
   })
 })
+
+describe("NewProjectForm with this device's maker's name (ticket 1383)", () => {
+  it('starts the Maker’s name field with it', () => {
+    const wrapper = mount(NewProjectForm, { props: { namePlaceholder: 'Project 1', defaultMakerName: 'Ada' } })
+    expect(wrapper.get<HTMLInputElement>('[data-testid="maker-name-input"]').element.value).toBe('Ada')
+  })
+})

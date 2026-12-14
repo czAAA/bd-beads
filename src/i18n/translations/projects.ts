@@ -51,6 +51,10 @@ export interface ProjectsTranslations {
     storageKept: string
     storageMayClear: string
     storageMayClearInfo: string
+    /** The library page's maker's name for this device: the pencil, the (i) note and the toast after saving. */
+    makerNameEdit: string
+    makerNameInfo: string
+    makerNameAdded: PluralForms
     /** The storage nudge (ticket 1319): its message, Recently deleted's offer with {size}, and a Project's offer. */
     storageShort: string
     storageEmptyDeleted: string

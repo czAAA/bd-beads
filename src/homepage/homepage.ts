@@ -75,7 +75,7 @@ async function openDemoCopy(snapshot: DemoSnapshot) {
     await goToEditor()
     return
   }
-  const id = await keepDemoCopy(snapshot, { library: opened, pictures: browserPictureStore })
+  const id = await keepDemoCopy(snapshot, { library: opened, pictures: browserPictureStore, makerName: browserDevicePreferences.get('makerName').value })
   await goToEditor(projectAddress(editor(), id, snapshot.view))
 }
 

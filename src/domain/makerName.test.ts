@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_MAKER_NAME, normalizeMakerName, withMakerName } from './makerName'
+import { MAX_MAKER_NAME, normalizeMakerName, withDefaultMakerName, withMakerName } from './makerName'
 import { createProject } from './createProject'
 
 describe('normalizeMakerName', () => {
@@ -16,5 +16,19 @@ describe('withMakerName', () => {
     const named = withMakerName(project, '  Ada ')
     expect(named.makerName).toBe('Ada')
     expect('makerName' in withMakerName(named, '  ')).toBe(false)
+  })
+})
+
+describe('withDefaultMakerName', () => {
+  const project = createProject({ technique: 'loom', beadId: 'miyuki/delica/11-0' })
+
+  it('names a Project that has no name of its own', () => {
+    expect(withDefaultMakerName(project, ' Ada ').makerName).toBe('Ada')
+  })
+
+  it("keeps a Project's own name, and does nothing for an empty default", () => {
+    const named = withMakerName(project, 'Bo')
+    expect(withDefaultMakerName(named, 'Ada')).toBe(named)
+    expect(withDefaultMakerName(project, ' ')).toBe(project)
   })
 })

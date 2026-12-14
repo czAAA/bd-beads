@@ -47,6 +47,8 @@ import { useExportFlow } from '../export/useExportFlow'
 import { useImportClashFlow } from '../import/useImportClashFlow'
 import { useImportFileFlow } from '../import/useImportFileFlow'
 import { useImportSwitchFlow } from '../import/useImportSwitchFlow'
+import { useDefaultMakerName } from '../project/useDefaultMakerName'
+import { withDefaultMakerName } from '../../domain/makerName'
 import { useNewProjectFlow } from '../project/useNewProjectFlow'
 import type { OpenPanel } from './openPanel'
 import type { PaletteCode } from '../../domain/palette'
@@ -158,6 +160,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     restoreRemoved,
     forgetRemoved,
     removeAllProjects,
+    fillMakerName,
     flushPendingSave,
     noteClosing,
     saveNow,
@@ -192,6 +195,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** The device's last Background pick (ticket 0666): a new Project's layers start on it, and keep it on every device. */
   const backgrounds = useCanvasBackground(currentProject, services.devicePreferences)
+  /** This device's maker's name (ticket 1383), what a new Project starts with. */
+  const deviceMakerName = services.devicePreferences.get('makerName')
   /** A new Project opens on the device's last Background with a first color that shows on it (ticket 0838). */
   const addNewProject = (project: Parameters<typeof addProject>[0]) => {
     addProject(withStartBackground(project, backgrounds.start.value))
@@ -204,6 +209,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     dialogs,
     appPage,
     addProject: addNewProject,
+    makerName: () => deviceMakerName.value,
     decodeImage: services.decodeImage,
     loadCatalog: loadColorCatalog,
     // Close with no Project open goes back to the New Project form the converter was opened from (ticket 0861).
@@ -229,7 +235,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
     addProject: addNewProject,
     projectNames,
     messages,
+    makerName: () => deviceMakerName.value,
   })
+  const defaultMakerName = useDefaultMakerName({ makerName: deviceMakerName, fillMakerName, showToast, messages, locale: currentLocale })
   /** New Project's Name placeholder: what the Project is called if it stays empty (ticket 0866). */
   const unnamedProjectName = computed(unnamedName)
 
@@ -392,7 +400,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     deleted: { keep: (motif) => void recentlyDeleted.keepMotif(motif), undo: (id) => void recentlyDeleted.drop(id) },
     addProject: (project) => {
       importFile.forget()
-      onImportProjects([project])
+      onImportProjects([withDefaultMakerName(project, deviceMakerName.value)])
     },
     saveMotifs: (motifs, fileName) => exportFlow.onSaveMotifFile(motifs, fileName),
     dialogs,
@@ -1465,6 +1473,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onSaveAndDelete: (id: string) => void manageProject.onSaveAndDeleteProject(id),
       /** The Projects list's order on the library page (ticket 1315), kept on the device. */
       projectSort: services.devicePreferences.get('projectSort'),
+      /** The library page's maker's name for this device (ticket 1383): saving it also fills the Projects that have none. */
+      deviceMakerName,
+      onSaveDeviceMakerName: defaultMakerName.onSave,
       onSetProjectSort: (sort: ProjectSort) => (services.devicePreferences.get('projectSort').value = sort),
       projectSortReversed: services.devicePreferences.get('projectSortReversed'),
       onSetProjectSortReversed: (reversed: boolean) => (services.devicePreferences.get('projectSortReversed').value = reversed),
@@ -1737,6 +1748,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       // New Project
       onNewProjectDraft: convertImage.onNewProjectDraft,
       unnamedProjectName,
+      deviceMakerName,
       // Each leaves the page first, as the Menu's rows do, should the form show over one (ticket 0861)
       onCreateProject: afterLeaving(onCreateProject),
       onCreateFromStarter: afterLeaving(onCreateFromStarter),

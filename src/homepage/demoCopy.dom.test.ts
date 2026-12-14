@@ -47,6 +47,12 @@ describe("What's inside's Open editor from here keeps a copy of the demo's Proje
     expect(pictures.kept.has(ring.id)).toBe(false)
   })
 
+  it("gives the copy this device's maker's name (ticket 1383)", async () => {
+    await keepDemoCopy({ project: demoRing() }, { library: library(), pictures: memoryPictureStore(), makerName: 'Ada' })
+
+    expect(loadProjects()[0]!.makerName).toBe('Ada')
+  })
+
   it('gives it a free name beside the Projects the beader has, and leaves theirs as they are', async () => {
     const own = library()
     own.addProject(createProject({ name: 'Ring', technique: 'loom', beadId: 'miyuki/delica/11-0' }))

@@ -28,7 +28,7 @@ Whether the browser has agreed to keep the Project library when the device runs 
 _Avoid_: Keep note, permission prompt, storage popup
 
 **Maker's name**:
-Who made a Project: an optional name, at most 40 characters, printed on that Project's PDF and PNG exports as information (made by, the chart page header, "by" on the PNG; never as a watermark), alongside the Project's own name. It belongs to the Project, not to the device, so it is set per Project (the New Project form, then "Name on exports") and travels with the Project (export, import, another device); there is no device-wide name and no fallback, and an empty name leaves the exports without one (ADR 0060, tickets 161, 182, 441).
+Who made a Project: an optional name, at most 40 characters, printed on that Project's PDF and PNG exports as information (made by, the chart page header, "by" on the PNG; never as a watermark), alongside the Project's own name. It belongs to the Project, not to the device, so it is set per Project (the New Project form, then "Name on exports") and travels with the Project (export, import, another device); exports have no fallback, and an empty name leaves them without one. This device may keep a maker's name, set on the library page: a new Project starts with it, and saving it writes it into the Projects that have none (ADR 0060, ADR 0110, tickets 161, 182, 441, 1383).
 _Avoid_: author, owner, signature, user name
 
 **Shelf** (spec 1284):
