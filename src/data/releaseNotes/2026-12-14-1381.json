@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-14",
+  "kind": "changed",
+  "line": {
+    "en": "Importing a Project you already have takes one press: Replace, Keep current or Save as copy",
+    "ru": "Импорт проекта, который у вас уже есть, делается в одно нажатие: «Заменить», «Оставить текущий» или «Сохранить как копию»",
+    "uk": "Імпорт проєкту, який у вас уже є, робиться в одне натискання: «Замінити», «Залишити поточний» або «Зберегти як копію»",
+    "be": "Імпарт праекта, які ў вас ужо ёсць, робіцца ў адзін націск: «Замяніць», «Пакінуць бягучы» ці «Захаваць як копію»",
+    "zh": "导入已有的项目只需点一下：“替换”、“保留当前”或“另存为副本”",
+    "es": "Importar un proyecto que ya tienes se hace con una sola pulsación: Reemplazar, Conservar el actual o Guardar como copia",
+    "pl": "Import projektu, który już masz, to jedno naciśnięcie: Zastąp, Zachowaj obecny lub Zapisz jako kopię"
+  }
+}

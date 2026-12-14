@@ -8,6 +8,7 @@ The Delete all? and Replace bead? confirmations.
 
 Hand-written from the Phase A sign-off (forms, screens and states); static rendition.
 
+- **Already in your library** (ticket 1308, ADR 0105): an imported Project whose id the library holds, both sides side by side, with **Replace**, **Keep current** and **Save as copy**. With one Project a press answers at once: there is no second button, none is marked picked, and focus starts on the safe one (Replace only where the file's is newer). With several, each row holds its pick, **Apply to all** sets them together, and **Import** (primary) answers. Escape keeps what the library holds.
 - **This file has a Shelf too** (ticket 1286): asked when an opened Project file carries a Shelf and this one holds Motifs. Keep mine (focus first, also Escape), Take imported, Merge (primary). Copy in the Shelf card.
 - **Deleting one Project or Motif asks nothing** (ticket 1318, ProjectsLibrary card): it goes to Recently deleted with an Undo toast. Delete all Projects still asks, then moves them to Recently deleted.
 - **Delete your account?** (ticket 0082): asked by the Menu's Delete account. A destructive confirm (danger-filled "Delete account", Cancel on the left with focus first) whose message says what goes and what stays: "Your email address and your settings are deleted from openbeads, and every device is signed out. Your Projects stay on this device." No side action: nothing on the device is touched.
