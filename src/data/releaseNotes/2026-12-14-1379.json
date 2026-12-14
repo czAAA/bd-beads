@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-14",
+  "kind": "fixed",
+  "line": {
+    "en": "Dragging the Tool pill no longer shrinks the pattern while you move it",
+    "ru": "Перетаскивание панели инструментов больше не уменьшает схему, пока вы её двигаете",
+    "uk": "Перетягування панелі інструментів більше не зменшує схему, поки ви її рухаєте",
+    "be": "Перацягванне панэлі інструментаў больш не памяншае схему, пакуль вы яе рухаеце",
+    "zh": "拖动工具栏时，图案不再随之缩小",
+    "es": "Arrastrar la barra de herramientas ya no encoge el patrón mientras la mueves",
+    "pl": "Przeciąganie paska narzędzi nie zmniejsza już wzoru podczas przesuwania"
+  }
+}
