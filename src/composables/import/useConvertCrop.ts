@@ -10,7 +10,7 @@ export interface ConvertCropDeps {
   image: ShallowRef<PixelData | undefined>
   /** The picture pixels one bead covers now: what an arrow key moves a handle by. */
   pixelsPerBead: () => { x: number; y: number }
-  /** The part changed on leaving the step: the grid's offset starts again (ticket 1354); its Grid size stays. */
+  /** The part changed on leaving the step: the grid's offset starts again (ticket 1354); its Grid width stays. */
   onCrop: () => void
 }
 

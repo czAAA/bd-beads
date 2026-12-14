@@ -45,9 +45,8 @@
   --convert-step-foot-height: 56px; /* StepFooter card (tickets 1350, 1353): the stepped converter's footer of steps, at least. */
   --convert-step-link: 2px; /* StepFooter card (ticket 1350): the line joining two steps' circles, filled `accent-2` up to the current step. */
   --convert-sheet-max: 60%; /* ConvertImage card (ticket 1350, D1): the phone sheet open, at most, of the room between the strip and the step footer. */
-  --convert-loupe-size: 176px; /* ConvertImage card (ticket 1357): the Grid step's loupe, its canvas ring included, beside the one bead for the whole one-bead phase. */
-  --convert-loupe-gap: 24px; /* ConvertImage card (ticket 1357): the loupe's near edge from the one bead's outline, above it or below. */
-  --convert-loupe-fill: 45%; /* ConvertImage card (ticket 1357): the one bead's longer side as seen, of the lens's inside; it sets the loupe's zoom. */
+  --convert-loupe-size: 264px; /* ConvertImage card (tickets 1357, 1380): the Grid step's loupe, its canvas ring included, in the stage's margin beside the picture for the whole one-bead phase; held to 40% of the stage's short side. */
+  --convert-loupe-fill: 30%; /* ConvertImage card (tickets 1357, 1380): the one bead's longer side as seen, of the lens's inside; it sets the loupe's zoom. */
   --convert-loupe-zoom-min: 2; /* ConvertImage card (ticket 1357): the loupe's zoom at least, times the stage's scale. */
   --convert-loupe-zoom-max: 8; /* ConvertImage card (ticket 1357): the loupe's zoom at most, times the stage's scale. */
   --convert-loupe-cone-alpha: 9%; /* ConvertImage card (ticket 1357): the cone from the one bead to the lens, `ink` at this strength. */

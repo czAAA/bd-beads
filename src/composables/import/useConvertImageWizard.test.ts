@@ -45,22 +45,22 @@ async function setup(picture: PixelData, beadId = 'toho/cube/1.5mm', step: Conve
 describe('useConvertImageWizard the grid (tickets 0747, 1354)', () => {
   it('starts on the whole picture at a small piece, the whole-block Width nearest 60 (ticket 0863)', async () => {
     const wizard = await setup(flat(240, 160))
-    expect(wizard.gridSize.value).toBe(4)
+    expect(wizard.gridWidth.value).toBe(4)
     expect(wizard.dimensions.value).toEqual({ columns: 60, rows: 40 })
   })
 
-  it('links Width and Grid size, the rows following the Bead’s shape', async () => {
+  it('links Width and Grid width, the rows following the Bead’s shape', async () => {
     const delica = await setup(flat(200, 100), 'miyuki/delica/11-0')
     delica.setWidth(40)
-    expect([delica.gridSize.value, delica.dimensions.value]).toEqual([5, { columns: 40, rows: 16 }])
-    delica.setGridSize(4)
+    expect([delica.gridWidth.value, delica.dimensions.value]).toEqual([5, { columns: 40, rows: 16 }])
+    delica.setGridWidth(4)
     expect(delica.dimensions.value).toEqual({ columns: 50, rows: 20 })
   })
 
-  it('turns the grid: the bead’s sides swap, the Grid size stays its width, and the Project’s Frame lies a quarter turned', async () => {
+  it('turns the grid: the bead’s sides swap, the Grid width stays its width, and the Project’s Frame lies a quarter turned', async () => {
     const wizard = await setup(bands(160, 130), 'miyuki/delica/11-0')
     wizard.turnGrid()
-    wizard.setGridSize(16)
+    wizard.setGridWidth(16)
     expect(wizard.grid.value.cell).toEqual({ width: 16, height: 13 })
     expect(wizard.dimensions.value).toEqual({ columns: 10, rows: 10 })
     wizard.goToStep('colorByColor')
@@ -93,17 +93,17 @@ describe('useConvertImageWizard the grid (tickets 0747, 1354)', () => {
     expect(wizard.previewGrid.value).toBe(beads)
   })
 
-  it('keeps a chosen Grid size through a new crop, and starts a new picture afresh (ticket 1354)', async () => {
+  it('keeps a chosen Grid width through a new crop, and starts a new picture afresh (ticket 1354)', async () => {
     const wizard = await setup(flat(240, 160))
-    wizard.setGridSize(6)
+    wizard.setGridWidth(6)
     wizard.goToStep('crop')
     wizard.beginCrop()
     wizard.pullCrop('right', -120, 0)
     wizard.endCrop()
     wizard.goToStep('grid')
-    expect([wizard.gridSize.value, wizard.dimensions.value.columns]).toEqual([6, 20])
+    expect([wizard.gridWidth.value, wizard.dimensions.value.columns]).toEqual([6, 20])
     await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
-    expect(wizard.gridSize.value).toBe(4)
+    expect(wizard.gridWidth.value).toBe(4)
   })
 
   it('follows the Canvas grid from a reference image, the picture resized about its top-left corner (ticket 1354)', async () => {
@@ -118,9 +118,61 @@ describe('useConvertImageWizard the grid (tickets 0747, 1354)', () => {
     const wizard = await setup(flat(120, 80))
     wizard.setLie({ left: 3, top: 2, across: 30 })
     wizard.turn()
-    expect([wizard.gridSize.value, wizard.dimensions.value, wizard.canvasScale()]).toEqual([4, { columns: 20, rows: 30 }, 1])
+    expect([wizard.gridWidth.value, wizard.dimensions.value, wizard.canvasScale()]).toEqual([4, { columns: 20, rows: 30 }, 1])
     await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
     expect([wizard.onCanvasGrid.value, wizard.wholeGrid.value, wizard.canvasCorner(), wizard.canvasScale()]).toEqual([true, true, { row: 2, column: 3 }, 1])
+  })
+})
+
+describe('useConvertImageWizard Free grid height (ticket 1380)', () => {
+  const centre = ({ oneBead }: { oneBead: { x: number; y: number; width: number; height: number } }) => ({ x: oneBead.x + oneBead.width / 2, y: oneBead.y + oneBead.height / 2 })
+
+  it('starts off, the Grid height following the Bead, and off again for a new picture', async () => {
+    const wizard = await setup(flat(200, 100), 'miyuki/delica/11-0')
+    wizard.setWidth(40)
+    expect(wizard.freeHeight.value).toBe(false)
+    expect(wizard.gridHeight.value).toBeCloseTo((5 * 1.6) / 1.3)
+    wizard.setFreeHeight(true)
+    await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
+    expect(wizard.freeHeight.value).toBe(false)
+  })
+
+  it('on, sets the height apart from the width, one bead to each cell', async () => {
+    const wizard = await setup(flat(240, 160))
+    wizard.setFreeHeight(true)
+    expect(wizard.gridHeight.value).toBe(4)
+    wizard.setGridHeight(8)
+    wizard.setWidth(30)
+    expect([wizard.grid.value.cell, wizard.dimensions.value]).toEqual([{ width: 8, height: 8 }, { columns: 30, rows: 20 }])
+    wizard.goToStep('colorByColor')
+    expect(frameOf(wizard.createProject()!)).toMatchObject({ columns: 30, rows: 20 })
+  })
+
+  it('off again, takes the Bead’s shape back, keeping the cell’s width and centre', async () => {
+    const wizard = await setup(flat(240, 160))
+    wizard.placeBead({ x: 50, y: 50 })
+    wizard.setFreeHeight(true)
+    wizard.setGridHeight(9)
+    wizard.setFreeHeight(false)
+    expect([wizard.grid.value.cell, centre(wizard.grid.value)]).toEqual([{ width: 4, height: 4 }, { x: 50, y: 50 }])
+  })
+
+  it('swaps the cell’s width and height on Turn the grid 90°', async () => {
+    const wizard = await setup(flat(240, 160))
+    wizard.setFreeHeight(true)
+    wizard.setGridHeight(6)
+    wizard.turnGrid()
+    expect(wizard.grid.value.cell).toEqual({ width: 6, height: 4 })
+  })
+
+  it('swaps a free cell’s width and height when the picture is turned, and ignores a Grid height while off', async () => {
+    const wizard = await setup(flat(240, 160))
+    wizard.setGridHeight(9)
+    expect(wizard.grid.value.cell).toEqual({ width: 4, height: 4 })
+    wizard.setFreeHeight(true)
+    wizard.setGridHeight(6)
+    wizard.turn()
+    expect(wizard.grid.value.cell).toEqual({ width: 6, height: 4 })
   })
 })
 
@@ -137,19 +189,19 @@ describe('useConvertImageWizard Turn 90° and Flip keep the grid (ticket 1361)',
     expect(centre(wizard.grid.value)).toEqual({ x: 43, y: 101 })
   })
 
-  it('keeps the Grid size the Grid step showed, and Turn the grid 90°', async () => {
+  it('keeps the Grid width the Grid step showed, and Turn the grid 90°', async () => {
     const wizard = await setup(flat(240, 160))
     wizard.goToStep('grid')
     wizard.turnGrid()
-    const size = wizard.gridSize.value
+    const size = wizard.gridWidth.value
     wizard.turn()
-    expect([wizard.gridSize.value, wizard.turned.value]).toEqual([size, true])
+    expect([wizard.gridWidth.value, wizard.turned.value]).toEqual([size, true])
   })
 
   it('opens the turned part at its own start where the grid was never reached', async () => {
     const turning = await setup(flat(240, 160), undefined, 'crop')
     turning.turn()
-    expect(turning.gridSize.value).toBe((await setup(flat(160, 240))).gridSize.value)
+    expect(turning.gridWidth.value).toBe((await setup(flat(160, 240))).gridWidth.value)
   })
 
   it('forgets that the grid was shown when the picture is replaced', async () => {
@@ -157,7 +209,7 @@ describe('useConvertImageWizard Turn 90° and Flip keep the grid (ticket 1361)',
     wizard.goToStep('crop')
     await wizard.setFile(new File(['x'], 'art.png', { type: 'image/png' }))
     wizard.turn()
-    expect(wizard.gridSize.value).toBe((await setup(flat(160, 240))).gridSize.value)
+    expect(wizard.gridWidth.value).toBe((await setup(flat(160, 240))).gridWidth.value)
   })
 })
 
@@ -414,10 +466,10 @@ describe('useConvertImageWizard photo or flat art (ticket 0889)', () => {
   it('opens flat art on a whole block, as before', async () => {
     const { wizard } = await opening(pixelArtPicture(200))
     expect(wizard.pictureKind.value).toBe('flat')
-    expect([wizard.dimensions.value.columns, wizard.gridSize.value]).toEqual([50, 4])
+    expect([wizard.dimensions.value.columns, wizard.gridWidth.value]).toEqual([50, 4])
   })
 
-  it('tells a replaced picture again, and opens it at its own Width: a Grid size is the picture’s (ticket 1354)', async () => {
+  it('tells a replaced picture again, and opens it at its own Width: a Grid width is the picture’s (ticket 1354)', async () => {
     const { wizard, setNext } = await opening(pixelArtPicture(200), photoPictureSized(800, 600))
     wizard.setWidth(42)
     await setNext()

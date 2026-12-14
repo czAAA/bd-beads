@@ -13,7 +13,7 @@ const props = withDefaults(
     max?: number
     /** How far a press moves the number (a setting's step, ticket 0624). */
     stepBy?: number
-    /** How many decimals a typed number keeps (the converter's Grid size, ticket 1354); a whole number without. */
+    /** How many decimals a typed number keeps (the converter's Grid width, ticket 1354); a whole number without. */
     decimals?: number
     /** How far a press with Shift moves it; with it the arrow keys on the stepper step too, Shift by this (ticket 0906). */
     shiftStepBy?: number

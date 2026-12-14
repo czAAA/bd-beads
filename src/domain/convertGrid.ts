@@ -36,8 +36,10 @@ const turnedForthRect = ({ x, y, width: across, height }: Rectangle, width: numb
 export interface GridInput {
   /** The part of the picture to weave. */
   part: ImageSize
-  /** Grid size: one bead's width on the picture, as seen. */
-  gridSize: number
+  /** Grid width: one bead's width on the picture, as seen. */
+  gridWidth: number
+  /** Grid height, as seen, where it is free (ticket 1380); none follows the Bead's shape as its Technique lays it. */
+  gridHeight?: number
   bead: Pick<Bead, 'widthMm' | 'heightMm' | 'widthCorrectionMm'>
   technique: Technique
   techniqueSettings?: TechniqueSettings
@@ -74,8 +76,8 @@ function caps(part: ImageSize, aspect: number): { columns: number; rows: number 
   return { columns: wide ? MAX_GRID.long : MAX_GRID.short, rows: wide ? MAX_GRID.short : MAX_GRID.long }
 }
 
-/** The Grid size's ends: the smallest reaches the most beads, the largest leaves 1 on the short side. */
-export function gridSizeRange(input: Omit<GridInput, 'gridSize'>): { min: number; max: number } {
+/** The Grid width's ends: the smallest reaches the most beads, the largest leaves 1 on the short side. */
+export function gridWidthRange(input: Omit<GridInput, 'gridWidth'>): { min: number; max: number } {
   const { part } = input
   const mm = seenBeadMm(input)
   const aspect = mm.height / mm.width
@@ -85,20 +87,20 @@ export function gridSizeRange(input: Omit<GridInput, 'gridSize'>): { min: number
   return { min, max: Math.max(min, max) }
 }
 
-/** The Grid size a part opens with: the one wanted, never so big that under 8 beads lie on the short side. */
-export function openingGridSize(wanted: number, { min, max }: { min: number; max: number }): number {
+/** The Grid width a part opens with: the one wanted, never so big that under 8 beads lie on the short side. */
+export function openingGridWidth(wanted: number, { min, max }: { min: number; max: number }): number {
   return clamp(wanted, min, Math.max(min, (max * MIN_GRID_SIDE) / OPENING_GRID_SIDE))
 }
 
 /** A distance as the nearest offset under one bead: from half a bead back to half a bead on. */
 const underOne = (value: number, bead: number) => value - bead * Math.floor(value / bead + 0.5)
 
-/** The grid a Grid size lays on a part: every bead whose centre falls on it. */
+/** The grid a Grid width lays on a part: every bead whose centre falls on it. */
 export function layGrid(input: GridInput): GridLay {
-  const { part, gridSize, technique, techniqueSettings, turned = false, anchor, shift } = input
+  const { part, gridWidth, gridHeight, technique, techniqueSettings, turned = false, anchor, shift } = input
   const mm = seenBeadMm(input)
-  const aspect = mm.height / mm.width
-  const cell = { width: gridSize, height: gridSize * aspect }
+  const cell = { width: gridWidth, height: gridHeight ?? (gridWidth * mm.height) / mm.width }
+  const aspect = cell.height / cell.width
   const weave = describeWeave({ technique, techniqueSettings })
   const swap = (size: ImageSize) => (turned ? { width: size.height, height: size.width } : size)
   const ownPart = swap(part)
@@ -159,21 +161,45 @@ export function anchorWrapped(centre: Point, part: ImageSize, period: ImageSize)
   return { x: wrap(centre.x, part.width, period.width), y: wrap(centre.y, part.height, period.height) }
 }
 
-/** A Grid size as asked: an end exactly, between them in tenths of a picture pixel. */
-export function gridSizeAsked(size: number, { min, max }: { min: number; max: number }): number {
+/** With a free Grid height (ticket 1380), each side's ends on its own: the smallest reaches the most beads, the
+ * largest leaves 1 bead that way. */
+export function freeGridRange(part: ImageSize, cell: ImageSize): { width: Range; height: Range } {
+  const most = caps(part, cell.height / cell.width)
+  return { width: { min: part.width / most.columns, max: part.width }, height: { min: part.height / most.rows, max: part.height } }
+}
+
+interface Range {
+  min: number
+  max: number
+}
+
+/** A Grid width or height as asked: an end exactly, between them in tenths of a picture pixel. */
+export function gridLengthAsked(size: number, { min, max }: { min: number; max: number }): number {
   if (size <= min) return min
   if (size >= max) return max
   return clamp(Math.round(size * 10) / 10, min, max)
 }
 
-/** A corner of the one bead dragged to a point, the opposite corner staying put: the new size and centre. */
-export function cornerDragged(bead: Rectangle, corner: { left: boolean; top: boolean }, to: Point, range: { min: number; max: number }): { gridSize: number; centre: Point } {
+/** A corner of the one bead dragged to a point: the new size and centre. On the picture the opposite corner stays put;
+ * in the loupe (`centred`) the centre does, the bead growing both ways (ticket 1380). With a `height` range the height
+ * goes to the corner too; without, it keeps the bead's shape. */
+export function cornerDragged(
+  bead: Rectangle,
+  corner: { left: boolean; top: boolean },
+  to: Point,
+  ranges: { width: Range; height?: Range },
+  { centred = false } = {},
+): { width: number; height: number; centre: Point } {
   const aspect = bead.height / bead.width
-  const fixed = { x: corner.left ? bead.x + bead.width : bead.x, y: corner.top ? bead.y + bead.height : bead.y }
-  const out = { x: corner.left ? fixed.x - to.x : to.x - fixed.x, y: corner.top ? fixed.y - to.y : to.y - fixed.y }
-  const gridSize = gridSizeAsked(Math.max(out.x, out.y / aspect), range)
-  const centre = { x: fixed.x + ((corner.left ? -1 : 1) * gridSize) / 2, y: fixed.y + ((corner.top ? -1 : 1) * gridSize * aspect) / 2 }
-  return { gridSize, centre }
+  const sign = { x: corner.left ? -1 : 1, y: corner.top ? -1 : 1 }
+  // What stays put: the opposite corner, or the centre; a centred bead grows twice what the corner travels.
+  const fixed = centred ? { x: bead.x + bead.width / 2, y: bead.y + bead.height / 2 } : { x: corner.left ? bead.x + bead.width : bead.x, y: corner.top ? bead.y + bead.height : bead.y }
+  const times = centred ? 2 : 1
+  const out = { x: sign.x * (to.x - fixed.x) * times, y: sign.y * (to.y - fixed.y) * times }
+  const width = gridLengthAsked(ranges.height ? out.x : Math.max(out.x, out.y / aspect), ranges.width)
+  const height = ranges.height ? gridLengthAsked(out.y, ranges.height) : width * aspect
+  const centre = centred ? fixed : { x: fixed.x + (sign.x * width) / 2, y: fixed.y + (sign.y * height) / 2 }
+  return { width, height, centre }
 }
 
 /** Where a picture from the reference image lies on the Canvas grid, in beads: its left and top edges and its width. */

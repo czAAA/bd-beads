@@ -17,7 +17,7 @@ import {
   type ColorSource,
   type FoundColorChoice,
 } from '../../domain/convertColors'
-import { anchorOnPart, anchorWrapped, gridSizeAsked, gridSizeRange, layGrid, onCanvas, openingGridSize, turnedBackPoint, turnedBackRect, turnedForthPoint, seenBeadMm, type CanvasLie } from '../../domain/convertGrid'
+import { anchorOnPart, anchorWrapped, freeGridRange, gridLengthAsked, gridWidthRange, layGrid, onCanvas, openingGridWidth, turnedBackPoint, turnedBackRect, turnedForthPoint, seenBeadMm, type CanvasLie } from '../../domain/convertGrid'
 import { flipPicture, fullCrop, partFlipped, partTurned, startingWidth, turnPicture, turnPictureBack, type PixelCrop } from '../../domain/convertSize'
 import { createProjectFromImage, type CreateProjectInput } from '../../domain/createProject'
 import { approximatePreviewColors, heldColorLookup, nearestColorLookup } from '../../domain/framingPreview'
@@ -108,13 +108,16 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   /** Photo or flat art (ticket 0889), told again for each new picture: it sets defaults only (Width, How much to take). */
   const kind = computed(() => (image.value ? pictureKind(image.value) : undefined))
 
-  // The Grid step (ConvertImage card D2, ticket 1354): the Grid size, none for the part's own start; the bead the person
+  // The Grid step (ConvertImage card D2, ticket 1354): the Grid width, none for the part's own start; the bead the person
   // placed, none for the grid on the part's corner; whether the grid is turned, and whether the whole of it shows.
-  const chosenGridSize = ref<number>()
+  const chosenGridWidth = ref<number>()
+  /** Free grid height (ticket 1380): off at every conversion, never remembered; on, the Grid height chosen. */
+  const freeHeight = ref(false)
+  const chosenGridHeight = ref<number>()
   const anchor = shallowRef<{ x: number; y: number }>()
   const turned = ref(false)
   const wholeGrid = ref(false)
-  /** Whether the Grid step, or one past it, has shown this picture's Grid size. */
+  /** Whether the Grid step, or one past it, has shown this picture's Grid width. */
   let gridSeen = false
   const pastGrid = () => steps.index.value >= CONVERT_STEPS.indexOf('grid')
   watch(steps.step, () => (gridSeen ||= pastGrid()), { flush: 'sync' })
@@ -207,44 +210,81 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   // --- The grid -----------------------------------------------------------------------------------------------------
 
+  /** The Bead as seen, in mm: its shape is the cell's while the Grid height follows it. */
+  const beadMm = computed(() => seenBeadMm({ bead: bead.value, ...weave.value, turned: turned.value }))
   const gridBase = (at: PixelCrop) => ({ part: at, bead: bead.value, ...weave.value, turned: turned.value })
-  /** The Grid size over a part: the one chosen, else the part's own start, held to its ends. */
+  /** The Grid width over a part: the one chosen, else the part's own start, held to its ends. */
   function gridOf(at: PixelCrop) {
     const base = gridBase(at)
-    const range = gridSizeRange(base)
+    const range = gridWidthRange(base)
     // From a reference image the Canvas says the size; a picture on its own opens no coarser than 8 beads.
-    const opening = () => (lie.value ? lie.value.kept.width / lie.value.across : openingGridSize(at.width / startingWidth(at, kind.value), range))
-    const gridSize = clamp(chosenGridSize.value ?? opening(), range.min, range.max)
-    return { base, range, gridSize }
+    const opening = () => (lie.value ? lie.value.kept.width / lie.value.across : openingGridWidth(at.width / startingWidth(at, kind.value), range))
+    const aspect = beadMm.value.height / beadMm.value.width
+    const chosenHeight = chosenGridHeight.value
+    if (chosenHeight === undefined || lie.value) {
+      const gridWidth = clamp(chosenGridWidth.value ?? opening(), range.min, range.max)
+      return { base, range, gridWidth, gridHeight: gridWidth * aspect, heightRange: { min: range.min * aspect, max: range.max * aspect } }
+    }
+    // A free height (ticket 1380): each side held to its own ends.
+    const asked = chosenGridWidth.value ?? opening()
+    const free = freeGridRange(at, { width: asked, height: chosenHeight })
+    const gridHeight = clamp(chosenHeight, free.height.min, free.height.max)
+    return { base: { ...base, gridHeight }, range: free.width, gridWidth: clamp(asked, free.width.min, free.width.max), gridHeight, heightRange: free.height }
   }
-  /** Where a part of a reference image's picture lies on the Canvas at a Grid size. */
-  function canvasPlace(at: PixelCrop, gridSize: number) {
+  /** Where a part of a reference image's picture lies on the Canvas at a Grid width. */
+  function canvasPlace(at: PixelCrop, gridWidth: number) {
     const from = lie.value
     if (!from) return undefined
     const mm = seenBeadMm({ bead: bead.value, ...weave.value })
-    return onCanvas(from, { x: (at.x - from.kept.x) / gridSize, y: (at.y - from.kept.y) / ((gridSize * mm.height) / mm.width) })
+    return onCanvas(from, { x: (at.x - from.kept.x) / gridWidth, y: (at.y - from.kept.y) / ((gridWidth * mm.height) / mm.width) })
   }
   function layOver(at: PixelCrop) {
-    const { base, gridSize } = gridOf(at)
-    const place = canvasPlace(at, gridSize)
-    return layGrid({ ...base, gridSize, ...(place ? { shift: place.shift } : { anchor: anchor.value }) })
+    const { base, gridWidth } = gridOf(at)
+    const place = canvasPlace(at, gridWidth)
+    return layGrid({ ...base, gridWidth, ...(place ? { shift: place.shift } : { anchor: anchor.value }) })
   }
   const laid = computed(() => layOver(part.value))
   const gridNow = computed(() => gridOf(part.value))
   const dimensions = computed(() => ({ columns: laid.value.columns, rows: laid.value.rows }))
 
-  function setGridSize(size: number) {
-    chosenGridSize.value = gridSizeAsked(size, gridNow.value.range)
+  function setGridWidth(size: number) {
+    chosenGridWidth.value = gridLengthAsked(size, gridNow.value.range)
   }
 
-  /** Width in beads sets the Grid size: the part's width over it. */
+  /** The Grid height, where Free grid height is on (ticket 1380). */
+  function setGridHeight(size: number) {
+    if (freeHeight.value) chosenGridHeight.value = gridLengthAsked(size, gridNow.value.heightRange)
+  }
+
+  /** Free grid height on starts from the height the Bead gave; off, the height follows the Bead again, the cell's width
+   * and centre kept (ticket 1380). */
+  function setFreeHeight(on: boolean) {
+    if (on) {
+      chosenGridWidth.value ??= gridNow.value.gridWidth
+      chosenGridHeight.value = gridNow.value.gridHeight
+    } else {
+      chosenGridHeight.value = undefined
+    }
+    freeHeight.value = on
+  }
+
+  /** Turn the grid 90°: the beads lie the other way; a free cell's width and height swap. */
+  function turnGrid() {
+    if (freeHeight.value) {
+      const { gridWidth, gridHeight } = gridNow.value
+      chosenGridWidth.value = gridHeight
+      chosenGridHeight.value = gridWidth
+    }
+    turned.value = !turned.value
+  }
+
+  /** Width in beads sets the Grid width: the part's width over it. */
   function setWidth(beads: number) {
-    chosenGridSize.value = clamp(part.value.width / beads, gridNow.value.range.min, gridNow.value.range.max)
+    chosenGridWidth.value = clamp(part.value.width / beads, gridNow.value.range.min, gridNow.value.range.max)
   }
 
-  /** The grid's size in cm: the beads each way × the bead as laid, the grid's turn included; a stagger's half bead is
-   * not added (ticket 1354). */
-  const beadMm = computed(() => seenBeadMm({ bead: bead.value, ...weave.value, turned: turned.value }))
+  /** The grid's size in cm: the beads each way × the bead as laid (beadMm), the grid's turn included; a stagger's half
+   * bead is not added (ticket 1354). */
   /** One formula for the width shown and the Stepper's ends, so an end compares equal in floating point. */
   const widthCmOf = (beads: number) => (beads * beadMm.value.width) / 10
   const sizeCm = computed(() => ({ width: widthCmOf(laid.value.columns), height: (laid.value.rows * beadMm.value.height) / 10 }))
@@ -270,7 +310,8 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   /** A new picture opens on one bead at the grid's start: nothing of the last picture's grid is kept. From a reference
    * image it lies where the first did, as many beads wide, on the Canvas's grid still. */
   function restartGrid() {
-    chosenGridSize.value = undefined
+    chosenGridWidth.value = undefined
+    setFreeHeight(false)
     anchor.value = undefined
     const picture = image.value
     if (lie.value && picture) lie.value = { ...lie.value, kept: fullCrop(picture) }
@@ -279,11 +320,11 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   }
 
   /** A turn or a flip moves the picture under the grid (ticket 1361): the placed bead moves with the pixels, and the
-   * Grid size the Grid step has shown stays; before that step the turned part opens at its own. A reference image's kept
+   * Grid width the Grid step has shown stays; before that step the turned part opens at its own. A reference image's kept
    * part moves too, its beads the size they were. */
   function moveGridWith(picture: PixelData, movePart: typeof partTurned, movePoint: (point: Point) => Point) {
     const from = lie.value
-    if (!from && gridSeen) chosenGridSize.value ??= gridNow.value.gridSize
+    if (!from && gridSeen) chosenGridWidth.value ??= gridNow.value.gridWidth
     if (anchor.value) anchor.value = movePoint(anchor.value)
     if (!from) return
     const kept = movePart(from.kept, picture)
@@ -300,7 +341,8 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
       : fullCrop(picture)
     if (kept) crop.preset(rect)
     lie.value = { ...at, kept: rect }
-    chosenGridSize.value = undefined
+    chosenGridWidth.value = undefined
+    setFreeHeight(false)
     wholeGrid.value = true
   }
 
@@ -363,6 +405,8 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     if (!picture) return
     const movePoint = ({ x, y }: Point) => ({ x: picture.height - y, y: x })
     moveGridWith(picture, partTurned, movePoint)
+    // A free cell turns with the picture's beads under it.
+    if (chosenGridHeight.value !== undefined) [chosenGridWidth.value, chosenGridHeight.value] = [chosenGridHeight.value, chosenGridWidth.value]
     crop.moveWith(picture, 'turn')
     image.value = turnPicture(picture)
     if (pictureSize.value) pictureSize.value = { width: pictureSize.value.height, height: pictureSize.value.width }
@@ -838,25 +882,31 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     // The grid
     /** The grid on the part: beads across and down as seen, one bead's size, and the Frame's own rows and columns. */
     grid: laid,
-    gridSize: computed(() => gridNow.value.gridSize),
-    gridSizeRange: computed(() => gridNow.value.range),
-    setGridSize,
+    gridWidth: computed(() => gridNow.value.gridWidth),
+    gridWidthRange: computed(() => gridNow.value.range),
+    setGridWidth,
     setWidth,
     setWidthCm,
     sizeCm,
     widthCmOf,
     placeBead,
     moveGrid,
+    /** Free grid height and the Grid height (ticket 1380): the Bead's while it is off, the one set while on. */
+    freeHeight: readonly(freeHeight),
+    setFreeHeight,
+    gridHeight: computed(() => gridNow.value.gridHeight),
+    gridHeightRange: computed(() => gridNow.value.heightRange),
+    setGridHeight,
     turned: readonly(turned),
-    turnGrid: () => (turned.value = !turned.value),
+    turnGrid,
     wholeGrid,
     /** From a reference image: the grid is the Canvas's. */
     onCanvasGrid: computed(() => !!lie.value),
     setLie,
     /** The Canvas position the first bead goes to, from a reference image. */
-    canvasCorner: () => canvasPlace(part.value, gridNow.value.gridSize)?.corner,
+    canvasCorner: () => canvasPlace(part.value, gridNow.value.gridWidth)?.corner,
     /** How many times bigger a reference image's picture lies now than it did: the Width changed. */
-    canvasScale: () => (lie.value ? lie.value.kept.width / lie.value.across / gridNow.value.gridSize : 1),
+    canvasScale: () => (lie.value ? lie.value.kept.width / lie.value.across / gridNow.value.gridWidth : 1),
     dimensions,
     /** The crop on the picture (ticket 1341): the Crop step's handles, a handle's pull in picture pixels, and Keep all. */
     cropping: crop.cropping,
