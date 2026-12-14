@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loupeCone, loupePlace, loupeZoom, onRim } from './convertLoupe'
+import { loupeCone, loupeHome, loupeSize, loupeZoom, onRim } from './convertLoupe'
 
 const view = { x: 0, y: 0, width: 1000, height: 700 }
 const lens = { size: 176, gap: 24, margin: 8 }
@@ -12,23 +12,24 @@ describe('the converter loupe (ticket 1360)', () => {
     expect(loupeZoom({ width: 100, height: 60 }, zoom)).toBe(2)
   })
 
-  it('stands above the bead where there is room for it and the gap', () => {
-    expect(loupePlace({ x: 500, y: 300, width: 20, height: 20 }, view, lens)).toEqual({ x: 510, y: 188, above: true })
+  it('opens in the stage’s margin beside the picture, on the wider side, centred in it', () => {
+    // The picture 600 wide from x 100: 100 px left of it, 300 right.
+    const picture = { x: 0, y: 0, width: 600, height: 500 }
+    const stage = { x: -100, y: -100, width: 1000, height: 700 }
+    expect(loupeHome({ x: 10, y: 10, width: 20, height: 20 }, picture, stage, lens)).toEqual({ x: 750, y: 250 })
+    const leftWide = { ...stage, x: -300 }
+    expect(loupeHome({ x: 10, y: 10, width: 20, height: 20 }, picture, leftWide, lens)).toEqual({ x: -150, y: 250 })
   })
 
-  it('stands below when the bead is near the top', () => {
-    expect(loupePlace({ x: 500, y: 40, width: 20, height: 20 }, view, lens)).toEqual({ x: 510, y: 172, above: false })
+  it('opens in the stage corner farthest from the bead when there is no room beside the picture', () => {
+    const picture = { x: 0, y: 0, width: 1000, height: 700 }
+    expect(loupeHome({ x: 100, y: 100, width: 20, height: 20 }, picture, view, lens)).toEqual({ x: 904, y: 604 })
+    expect(loupeHome({ x: 900, y: 100, width: 20, height: 20 }, picture, view, lens)).toEqual({ x: 96, y: 604 })
   })
 
-  it('takes the side with more room when neither holds it', () => {
-    const short = { ...view, height: 200 }
-    expect(loupePlace({ x: 500, y: 140, width: 20, height: 20 }, short, lens).above).toBe(true)
-    expect(loupePlace({ x: 500, y: 30, width: 20, height: 20 }, short, lens).above).toBe(false)
-  })
-
-  it('is held inside the view at the sides, the view scrolled or not', () => {
-    expect(loupePlace({ x: 0, y: 300, width: 10, height: 10 }, view, lens).x).toBe(96)
-    expect(loupePlace({ x: 1290, y: 300, width: 10, height: 10 }, { ...view, x: 300 }, lens).x).toBe(1204)
+  it('is 264 px, held to 40% of the stage’s short side on a small screen', () => {
+    expect(loupeSize(264, { width: 1400, height: 900 })).toBe(264)
+    expect(loupeSize(264, { width: 390, height: 500 })).toBe(156)
   })
 
   it('joins the bead’s two near corners to the lens’s tangent points', () => {

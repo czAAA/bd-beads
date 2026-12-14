@@ -9,12 +9,14 @@ import { pluralForm } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import BeadSection from '../project/BeadSection.vue'
 import TechniqueSection from '../project/TechniqueSection.vue'
+import PanelSwitchRow from '../shell/PanelSwitchRow.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppStepper from '../ui/form/AppStepper.vue'
 import InfoButton from '../ui/InfoButton.vue'
 
 // Step 3's panel (ConvertImage card D2, 3B · bead first; ticket 1354): the Technique, the Bead and Turn the grid 90°,
-// then Grid size, Width in beads and Width in cm, linked, the height in both (ticket 1362), and the way from one bead to the whole grid.
+// then Grid width and Grid height, free by its switch (ticket 1380), Width in beads and Width in cm, linked, the height in
+// both (ticket 1362), and the way from one bead to the whole grid.
 const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard)
@@ -23,8 +25,12 @@ const gridWords = computed(() => words.value.grid)
 const locked = computed(() => (wizard.onCanvasGrid.value ? gridWords.value.locked : undefined))
 const lockedId = useId()
 
-const range = computed(() => wizard.gridSizeRange.value)
-const size = computed(() => wizard.gridSize.value)
+const range = computed(() => wizard.gridWidthRange.value)
+const size = computed(() => wizard.gridWidth.value)
+const heights = computed(() => wizard.gridHeightRange.value)
+const free = computed({ get: () => wizard.freeHeight.value, set: wizard.setFreeHeight })
+/** While Free grid height is off the Grid height follows the Bead: its Stepper shows it, locked. */
+const heightFollows = computed(() => (wizard.freeHeight.value ? undefined : gridWords.value.gridHeightFollows))
 const columns = computed(() => wizard.dimensions.value.columns)
 const widths = computed(() => ({ min: Math.round(wizard.part.value.width / range.value.max), max: Math.round(wizard.part.value.width / range.value.min) }))
 
@@ -72,8 +78,8 @@ const widthReason = computed(() => {
 
     <div class="convert-grid-step__field">
       <span class="convert-grid-step__head">
-        <span>{{ gridWords.gridSize }}</span>
-        <InfoButton :label="gridWords.gridSizeInfoLabel" :body="gridWords.gridSizeInfo" data-testid="convert-grid-size-info" />
+        <span>{{ gridWords.gridWidth }}</span>
+        <InfoButton :label="gridWords.gridWidthInfoLabel" :body="gridWords.gridWidthInfo" data-testid="convert-grid-width-info" />
       </span>
       <span class="convert-grid-step__value">
         <AppStepper
@@ -84,18 +90,54 @@ const widthReason = computed(() => {
           :shift-step-by="1"
           :decimals="1"
           :display="formatMm(size, locale)"
-          :value-label="gridWords.gridSizeValue"
+          :value-label="gridWords.gridWidthValue"
           :decrease-label="gridWords.smaller"
           :increase-label="gridWords.bigger"
-          decrease-testid="convert-grid-size-less"
-          increase-testid="convert-grid-size-more"
-          value-testid="convert-grid-size-value"
-          @update:model-value="wizard.setGridSize"
+          decrease-testid="convert-grid-width-less"
+          increase-testid="convert-grid-width-more"
+          value-testid="convert-grid-width-value"
+          @update:model-value="wizard.setGridWidth"
         />
         <span class="convert-grid-step__unit">px</span>
       </span>
-      <p v-if="sizeReason" class="convert-grid-step__reason" data-testid="convert-grid-size-reason">{{ sizeReason }}</p>
+      <p v-if="sizeReason" class="convert-grid-step__reason" data-testid="convert-grid-width-reason">{{ sizeReason }}</p>
     </div>
+
+    <div class="convert-grid-step__field">
+      <span>{{ gridWords.gridHeight }}</span>
+      <span class="convert-grid-step__value">
+        <AppStepper
+          :model-value="wizard.gridHeight.value"
+          :min="heights.min"
+          :max="heights.max"
+          :step-by="0.1"
+          :shift-step-by="1"
+          :decimals="1"
+          :display="formatMm(wizard.gridHeight.value, locale)"
+          :disabled="!!heightFollows"
+          :disabled-body="heightFollows"
+          :value-label="gridWords.gridHeightValue"
+          :decrease-label="gridWords.shorter"
+          :increase-label="gridWords.taller"
+          decrease-testid="convert-grid-height-less"
+          increase-testid="convert-grid-height-more"
+          value-testid="convert-grid-height-value"
+          @update:model-value="wizard.setGridHeight"
+        />
+        <span class="convert-grid-step__unit">px</span>
+      </span>
+    </div>
+
+    <!-- From a reference image the grid is the Canvas's: its cells keep the Bead's shape. -->
+    <PanelSwitchRow
+      v-if="!wizard.onCanvasGrid.value"
+      v-model="free"
+      class="convert-grid-step__switch"
+      :label="gridWords.freeHeight"
+      :info-label="gridWords.freeHeightInfoLabel"
+      :body="gridWords.freeHeightInfo"
+      testid="convert-free-height"
+    />
 
     <div class="convert-grid-step__field">
       <span>{{ gridWords.widthBeads }}</span>
@@ -171,6 +213,11 @@ const widthReason = computed(() => {
 
 .convert-grid-step__pickers :deep(.panel-picker:not(.panel-picker--bare)),
 .convert-grid-step__pickers :deep(.bead-section) {
+  padding-inline: 0;
+}
+
+.convert-grid-step__switch.panel-switch-row {
+  min-height: var(--control-height-plain);
   padding-inline: 0;
 }
 

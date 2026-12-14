@@ -29,7 +29,7 @@ describe('Convert image sampling: pixel art', () => {
   it('is exactly the pixel grid on a mark', async () => {
     const wizard = await convertAt(pixelArtPicture(32), 8)
 
-    expect(wizard.gridSize.value).toBe(4)
+    expect(wizard.gridWidth.value).toBe(4)
     expect(previewBeads(wizard)).toEqual(expected)
   })
 

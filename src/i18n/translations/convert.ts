@@ -64,17 +64,26 @@ export interface ConvertTranslations {
       dropToUse: string
       dropToConvert: string
       dropLimits: string
-      /** The Grid step (ConvertImage card D2, ticket 1354): its labels, the pill on the picture (`{n}` picture pixels),
+      /** The Grid step (ConvertImage card D2, ticket 1354): its labels, the pill on the picture (`{n}` picture pixels; `{w} × {h}` with a free height, ticket 1380),
        * the Steppers' names, the limit reasons (`{long}`, `{short}`, `{n}` beads) and the result (`{w} × {h}` beads, cm). */
       grid: {
         size: string
-        gridSize: string
+        gridWidth: string
         pill: string
-        gridSizeInfo: string
-        gridSizeInfoLabel: string
-        gridSizeValue: string
+        gridWidthInfo: string
+        gridWidthInfoLabel: string
+        gridWidthValue: string
         smaller: string
         bigger: string
+        pillFree: string
+        gridHeight: string
+        gridHeightValue: string
+        shorter: string
+        taller: string
+        gridHeightFollows: string
+        freeHeight: string
+        freeHeightInfo: string
+        freeHeightInfoLabel: string
         widthBeads: string
         /** The word after Width in beads, by its count. */
         beadUnit: PluralForms

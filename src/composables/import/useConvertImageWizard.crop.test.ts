@@ -143,17 +143,17 @@ describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
     expect(wizard.cropShown.value).toMatchObject({ x: 4, width: 8 })
   })
 
-  it('puts the handles back round the whole picture with Keep all, the Grid size kept on leaving', async () => {
+  it('puts the handles back round the whole picture with Keep all, the Grid width kept on leaving', async () => {
     const { wizard } = await setup()
     cropTo(wizard, -120, -118)
-    wizard.setGridSize(3)
+    wizard.setGridWidth(3)
     wizard.goToStep('crop')
     expect(wizard.cropTrimmed.value).toBe(true)
     wizard.keepAll()
     expect(wizard.cropTrimmed.value).toBe(false)
     wizard.nextStep()
     expect(cropped(wizard)).toBe(false)
-    // The Grid size chosen stays over the whole picture again (ticket 1354).
+    // The Grid width chosen stays over the whole picture again (ticket 1354).
     expect(wizard.dimensions.value).toEqual({ columns: 80, rows: 79 })
   })
 
@@ -169,9 +169,9 @@ describe('useConvertImageWizard the crop on the picture (ticket 1341)', () => {
     expect(wizard.part.value).toEqual({ x: 0, y: 0, width: 152, height: 136 })
   })
 
-  it('keeps a chosen Grid size on a turn with nothing cropped, on the whole turned picture', async () => {
+  it('keeps a chosen Grid width on a turn with nothing cropped, on the whole turned picture', async () => {
     const { wizard } = await setup()
-    wizard.setGridSize(4)
+    wizard.setGridWidth(4)
     wizard.turn()
     expect(cropped(wizard)).toBe(false)
     expect(wizard.dimensions.value).toEqual({ columns: 59, rows: 60 })

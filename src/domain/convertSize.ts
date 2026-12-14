@@ -60,7 +60,7 @@ const OPENING_MARK_REACH = OPENING_WIDTH_BEADS / 5
 const BLOCKS_PX = [32, 16, 8, 4, 2, 1]
 
 /** The Width the Grid step opens at (tickets 0863, 0889, 1354): a small piece. Flat art takes the whole-block Width
- * nearest 60 if one is near, else 60, or one bead per pixel if narrower; a photo 60. The Grid size's ends hold it. */
+ * nearest 60 if one is near, else 60, or one bead per pixel if narrower; a photo 60. The Grid width's ends hold it. */
 export function startingWidth(part: ImageSize, kind: PictureKind = 'flat'): number {
   if (kind === 'photo') return OPENING_WIDTH_BEADS
   if (part.width <= OPENING_WIDTH_BEADS) return part.width

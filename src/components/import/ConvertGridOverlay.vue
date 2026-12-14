@@ -35,7 +35,11 @@ const theme = useResolvedTheme()
 const grid = computed(() => wizard.grid.value)
 const part = computed(() => wizard.part.value)
 const whole = computed(() => wizard.wholeGrid.value)
-const pill = computed(() => fillBlanks(words.value.pill, { n: formatMm(wizard.gridSize.value, locale.value) }))
+/** "grid width · 12.4 px", or with a free height "grid 12.4 × 10.1 px" (ticket 1380). */
+const pill = computed(() => {
+  const n = (value: number) => formatMm(value, locale.value)
+  return wizard.freeHeight.value ? fillBlanks(words.value.pillFree, { w: n(wizard.gridWidth.value), h: n(wizard.gridHeight.value) }) : fillBlanks(words.value.pill, { n: n(wizard.gridWidth.value) })
+})
 const roundness = computed(() => beadRoundness(wizard.technique.value, beadCell(wizard.bead.value, wizard.technique.value)))
 
 /** The one bead in the box, in px. */
@@ -103,12 +107,13 @@ watchPostEffect(() => {
   })
 })
 
-// --- The loupe's place: kept where its grip put it until the picture changes (ticket 1360) ---------------------------
+// --- The loupe's place: where it opened or its grip put it, until the picture changes (tickets 1360, 1380) ------------
 
-/** Where the grip has put the loupe's centre, from the view's corner; none: it stands beside the bead. */
+/** Where the loupe's centre stands, from the view's corner; none: it opens anew beside the picture. */
 const loupeMoved = ref<{ x: number; y: number }>()
+// A new picture, a new part or a resized stage opens it anew beside the picture.
 watch(
-  () => [wizard.image.value, ...Object.values(part.value)],
+  () => [wizard.image.value, ...Object.values(part.value), props.view.width, props.view.height],
   () => (loupeMoved.value = undefined),
 )
 
@@ -130,7 +135,7 @@ interface Drag {
   corner?: Corner
   /** Screen px per picture pixel where it was pressed: the picture's, or the loupe's. */
   scale: number
-  /** Pressed in the loupe, whose picture stays still meanwhile. */
+  /** Pressed in the loupe, where a corner sizes the bead about its centre. */
   inLoupe: boolean
   /** Where the pointer last was, and the one bead as the drag began. */
   x: number
@@ -161,9 +166,11 @@ function onMove(event: PointerEvent) {
   } else if (corner) {
     const sides = side(corner)
     const to = { x: (sides.left ? start.x : start.x + start.width) + travel.x, y: (sides.top ? start.y : start.y + start.height) + travel.y }
-    const { gridSize, centre } = cornerDragged(start, sides, to, wizard.gridSizeRange.value)
-    wizard.setGridSize(gridSize)
-    wizard.placeBead(centre)
+    const free = wizard.freeHeight.value
+    const sized = cornerDragged(start, sides, to, { width: wizard.gridWidthRange.value, height: free ? wizard.gridHeightRange.value : undefined }, { centred: at.inLoupe })
+    wizard.setGridWidth(sized.width)
+    if (free) wizard.setGridHeight(sized.height)
+    wizard.placeBead(sized.centre)
   } else {
     wizard.placeBead({ x: start.x + start.width / 2 + travel.x, y: start.y + start.height / 2 + travel.y })
   }
@@ -179,7 +186,8 @@ function endDrag(event?: PointerEvent) {
 }
 onBeforeUnmount(() => endDrag())
 
-/** Arrows move by one picture pixel, Shift by ten: the grid, or the one bead; on a corner they size it by tenths. */
+/** Arrows move by one picture pixel, Shift by ten: the grid, or the one bead; on a corner they size it by tenths, with a
+ * free height the up and down arrows its height. */
 function onKey(event: KeyboardEvent, corner?: Corner) {
   const step = ARROW_STEPS[event.key]
   if (!step) return
@@ -189,8 +197,14 @@ function onKey(event: KeyboardEvent, corner?: Corner) {
   const by = event.shiftKey ? 10 : 1
   if (corner) {
     const at = side(corner)
-    const outward = dx * (at.left ? -1 : 1) + dy * (at.top ? -1 : 1)
-    wizard.setGridSize(wizard.gridSize.value + (outward * by) / 10)
+    const across = dx * (at.left ? -1 : 1)
+    const down = dy * (at.top ? -1 : 1)
+    if (wizard.freeHeight.value) {
+      if (across) wizard.setGridWidth(wizard.gridWidth.value + (across * by) / 10)
+      if (down) wizard.setGridHeight(wizard.gridHeight.value + (down * by) / 10)
+    } else {
+      wizard.setGridWidth(wizard.gridWidth.value + ((across + down) * by) / 10)
+    }
   } else if (whole.value) {
     wizard.moveGrid(dx * by, dy * by)
   } else {
@@ -240,7 +254,7 @@ function onKey(event: KeyboardEvent, corner?: Corner) {
       :bead="bead"
       :roundness="roundness"
       :label="pill"
-      :held="!!drag?.inLoupe"
+      :held="!!drag?.inLoupe && !!drag.corner"
       :hot="drag?.inLoupe ? drag.corner : undefined"
       @press="startDrag"
       @key="onKey"

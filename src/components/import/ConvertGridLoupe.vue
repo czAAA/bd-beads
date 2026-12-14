@@ -5,7 +5,7 @@ import { cssPx } from '../../composables/ui/cssPx'
 import { useMediaQuery } from '../../composables/ui/useMediaQuery'
 import { ARROW_STEPS } from '../../domain/arrowSteps'
 import { clamp } from '../../domain/clamp'
-import { loupeCone, loupePlace, loupeZoom, onRim } from '../../domain/convertLoupe'
+import { loupeCone, loupeHome, loupeSize, loupeZoom, onRim } from '../../domain/convertLoupe'
 import { useI18n } from '../../i18n/useI18n'
 import { reachLimit } from '../../rendering/handleSizes'
 import type { HandleId } from '../../rendering/frameHandles'
@@ -13,20 +13,20 @@ import AppHandle from '../ui/AppHandle.vue'
 import IconButton from '../ui/IconButton.vue'
 import { rotateBeadIcon } from '../ui/icons'
 
-// The Grid step's loupe (ConvertImage card, 1A · Lens and cone; ticket 1360): a lens beside the one bead, a cone from
-// the bead to it, a grip to move it, Turn the grid 90° on its rim, and the bead inside it, dragged and sized as on the
-// picture (the overlay's drags, at the lens's zoom).
+// The Grid step's loupe (ConvertImage card, 1A · Lens and cone; tickets 1360, 1380): a lens fixed in the stage's margin
+// beside the picture, a cone from the bead to it, a grip to move it, Turn the grid 90° on its rim, and the bead always at
+// its centre, dragged and sized as on the picture (the overlay's drags, at the lens's zoom).
 const props = defineProps<{
   picture: HTMLCanvasElement | undefined
   /** Screen px per picture pixel. */
   scale: number
-  /** The part of the preview in view and the one bead, both in the picture box's px. */
+  /** The part of the preview in view (the stage) and the one bead, both in the picture box's px. */
   view: { x: number; y: number; width: number; height: number }
   bead: { x: number; y: number; width: number; height: number }
   roundness: number
   /** The bead's name, as on the picture. */
   label: string
-  /** A drag in the lens: its picture stays still. */
+  /** A corner held in the lens: the zoom holds until it is let go. */
   held: boolean
   /** The corner dragged in the lens. */
   hot: Corner | undefined
@@ -36,7 +36,7 @@ const emit = defineEmits<{
   press: [event: PointerEvent, corner: Corner | undefined, scale: number]
   key: [event: KeyboardEvent, corner: Corner]
 }>()
-/** Where the grip has put the lens's centre, from the view's corner. */
+/** Where the lens's centre stands, from the view's corner: set once where it opens, then only by its grip. */
 const moved = defineModel<{ x: number; y: number } | undefined>('moved')
 
 type Corner = Extract<HandleId, `${'top' | 'bottom'}-${'left' | 'right'}`>
@@ -53,13 +53,13 @@ const canvasEl = ref<HTMLCanvasElement>()
 const amount = (name: string, fallback: number) => cssPx(rootEl.value, name) || fallback
 
 const metrics = computed(() => {
-  const size = amount('--convert-loupe-size', 176)
+  const size = loupeSize(amount('--convert-loupe-size', 264), props.view)
   return {
     size,
     inner: size - 2 * amount('--space-4', 4),
-    gap: amount('--convert-loupe-gap', 24),
-    margin: amount('--space-8', 8),
-    fill: amount('--convert-loupe-fill', 45) / 100,
+    // Its rim's grip stands half outside it: the margin keeps the grip in the stage too.
+    margin: amount('--space-8', 8) + amount('--convert-loupe-grip-height', 20) / 2,
+    fill: amount('--convert-loupe-fill', 30) / 100,
     min: amount('--convert-loupe-zoom-min', 2),
     max: amount('--convert-loupe-zoom-max', 8),
   }
@@ -72,26 +72,32 @@ function inside(at: { x: number; y: number }) {
   return { x: clamp(at.x, least, Math.max(least, props.view.width - least)), y: clamp(at.y, least, Math.max(least, props.view.height - least)) }
 }
 
-/** How the lens stands for the bead as it is now: its centre, its side, its zoom and the picture pixel in its middle. */
-const beside = computed(() => {
-  const { x, y, width, height } = wizard.grid.value.oneBead
-  const place = loupePlace(props.bead, props.view, metrics.value)
-  // Moved, its grip stands at 12 o'clock.
-  const at = moved.value ? { ...inside(moved.value), above: true } : undefined
-  return {
-    x: at ? props.view.x + at.x : place.x,
-    y: at ? props.view.y + at.y : place.y,
-    above: at ? true : place.above,
-    zoom: loupeZoom({ width: props.bead.width, height: props.bead.height }, metrics.value),
-    ax: x + width / 2,
-    ay: y + height / 2,
-  }
+/** Where the lens opens for the bead as it is now, from the view's corner. */
+function home() {
+  const { width, height } = wizard.part.value
+  const at = loupeHome(props.bead, { x: 0, y: 0, width: width * props.scale, height: height * props.scale }, props.view, metrics.value)
+  return { x: at.x - props.view.x, y: at.y - props.view.y }
+}
+
+// Fixed: it opens once the stage is measured and its own size read, and never moves by itself after (ticket 1380).
+watch(
+  () => moved.value === undefined && props.view.width > 0 && props.view.height > 0,
+  (open) => {
+    if (open) moved.value = home()
+  },
+  { immediate: true, flush: 'post' },
+)
+
+const centre = computed(() => {
+  const at = inside(moved.value ?? home())
+  return { x: props.view.x + at.x, y: props.view.y + at.y }
 })
 
-// --- Still during a drag in the lens, then re-centred -----------------------------------------------------------------
+// --- The zoom: the bead's fill, held while a corner in the lens is held, then re-fitted --------------------------------
 
+const fitted = computed(() => loupeZoom({ width: props.bead.width, height: props.bead.height }, metrics.value))
 const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-const shown = ref(beside.value)
+const zoom = ref(fitted.value)
 let frame: number | undefined
 
 function stop() {
@@ -99,9 +105,8 @@ function stop() {
   frame = undefined
 }
 
-function recentre() {
-  const from = shown.value
-  const to = beside.value
+function refit() {
+  const from = zoom.value
   const duration = amount('--duration-base', 200)
   let began: number | undefined
   const step = (now: number) => {
@@ -109,32 +114,31 @@ function recentre() {
     const passed = Math.min(1, (now - began) / duration)
     // Near --ease-out: quick away, slow to arrive.
     const eased = 1 - (1 - passed) ** 3
-    const between = (a: number, b: number) => a + (b - a) * eased
-    shown.value = { ...to, x: between(from.x, to.x), y: between(from.y, to.y), zoom: between(from.zoom, to.zoom), ax: between(from.ax, to.ax), ay: between(from.ay, to.ay) }
+    zoom.value = from + (fitted.value - from) * eased
     frame = passed < 1 ? requestAnimationFrame(step) : undefined
   }
   frame = requestAnimationFrame(step)
 }
 
-watch([beside, () => props.held], ([to, held], [, wasHeld]) => {
-  if (held) return stop()
+watch([fitted, () => props.held], ([to, held], [, wasHeld]) => {
   stop()
-  if (wasHeld && !reducedMotion.value && typeof requestAnimationFrame === 'function') recentre()
-  else shown.value = to
+  if (held) return
+  if (wasHeld && !reducedMotion.value && typeof requestAnimationFrame === 'function') refit()
+  else zoom.value = to
 })
 onBeforeUnmount(stop)
 
 // --- What the lens shows ----------------------------------------------------------------------------------------------
 
 /** Screen px per picture pixel in the lens. */
-const zoomed = computed(() => props.scale * shown.value.zoom)
+const zoomed = computed(() => props.scale * zoom.value)
 
-/** The one bead as it lies in the lens, from the lens's own corner. */
+/** The one bead as it lies in the lens, from the lens's own corner: always at its centre. */
 const inLens = computed(() => {
-  const { x, y, width, height } = wizard.grid.value.oneBead
+  const { width, height } = wizard.grid.value.oneBead
   const z = zoomed.value
   const half = metrics.value.size / 2
-  return { x: half + (x - shown.value.ax) * z, y: half + (y - shown.value.ay) * z, width: width * z, height: height * z }
+  return { x: half - (width * z) / 2, y: half - (height * z) / 2, width: width * z, height: height * z }
 })
 const beadStyle = computed(() => {
   const { x, y, width, height } = inLens.value
@@ -146,10 +150,10 @@ function cornerStyle(corner: Corner) {
 }
 
 const lensStyle = computed(() => {
-  const half = metrics.value.size / 2
-  return { left: `${shown.value.x - half}px`, top: `${shown.value.y - half}px` }
+  const { size } = metrics.value
+  return { left: `${centre.value.x - size / 2}px`, top: `${centre.value.y - size / 2}px`, width: `${size}px`, height: `${size}px` }
 })
-const cone = computed(() => loupeCone(shown.value, metrics.value.size / 2, props.bead))
+const cone = computed(() => loupeCone(centre.value, metrics.value.size / 2, props.bead))
 const conePoints = (points: { x: number; y: number }[]) => points.map((point) => `${point.x},${point.y}`).join(' ')
 
 watchPostEffect(() => {
@@ -157,7 +161,9 @@ watchPostEffect(() => {
   const picture = props.picture
   const part = wizard.part.value
   const { inner } = metrics.value
-  const { ax, ay } = shown.value
+  const { x, y, width, height } = wizard.grid.value.oneBead
+  const ax = x + width / 2
+  const ay = y + height / 2
   const z = zoomed.value
   if (!canvas || !picture) return
   const ratio = window.devicePixelRatio || 1
@@ -169,11 +175,10 @@ watchPostEffect(() => {
   context.drawImage(picture, part.x, part.y, part.width, part.height, inner / 2 - ax * z, inner / 2 - ay * z, part.width * z, part.height * z)
 })
 
-// --- The rim: the grip on the side away from the bead, and Turn the grid 90° 62° round from it --------------------------
+// --- The rim: the grip at 12 o'clock, and Turn the grid 90° 62° round from it ----------------------------------------
 
 /** How far round the rim from the grip the Turn button stands. */
 const TURN_FROM_GRIP = 62
-const gripDegrees = computed(() => (shown.value.above ? 0 : 180))
 function rimStyle(degrees: number) {
   const { x, y } = onRim(metrics.value.size / 2, degrees)
   return { left: `${x}px`, top: `${y}px` }
@@ -183,7 +188,7 @@ const turnIcon = computed(() => rotateBeadIcon(wizard.bead.value.formFactor.id))
 let grip: { pointerId: number; x: number; y: number; from: { x: number; y: number } } | undefined
 const gripping = ref(false)
 
-const centreInView = () => ({ x: beside.value.x - props.view.x, y: beside.value.y - props.view.y })
+const centreInView = () => ({ x: centre.value.x - props.view.x, y: centre.value.y - props.view.y })
 
 function startGrip(event: PointerEvent) {
   if (grip || (event.pointerType === 'mouse' && event.button !== 0)) return
@@ -199,8 +204,6 @@ function startGrip(event: PointerEvent) {
 function onGripMove(event: PointerEvent) {
   if (!grip || event.pointerId !== grip.pointerId) return
   const travel = { x: event.clientX - grip.x, y: event.clientY - grip.y }
-  // A press that does not travel leaves the lens beside the bead.
-  if (!moved.value && !travel.x && !travel.y) return
   moved.value = inside({ x: grip.from.x + travel.x, y: grip.from.y + travel.y })
 }
 
@@ -236,12 +239,12 @@ function onGripKey(event: KeyboardEvent) {
     </svg>
 
     <!-- A press on the rim's controls never pans the view under them. -->
-    <div class="convert-loupe__lens" :style="lensStyle" :data-side="shown.above ? 'above' : 'below'" data-testid="convert-loupe" @pointerdown.stop>
+    <div class="convert-loupe__lens" :style="lensStyle" data-testid="convert-loupe" @pointerdown.stop>
       <div class="convert-loupe__glass">
         <canvas ref="canvasEl" class="convert-loupe__picture" aria-hidden="true" data-testid="convert-grid-loupe" />
       </div>
 
-      <div class="convert-loupe__rim convert-loupe__rim--grip" :style="rimStyle(gripDegrees)">
+      <div class="convert-loupe__rim convert-loupe__rim--grip" :style="rimStyle(0)">
         <IconButton
           icon="move-frame"
           :icon-size="14"
@@ -253,7 +256,7 @@ function onGripKey(event: KeyboardEvent) {
           @keydown="onGripKey"
         />
       </div>
-      <div class="convert-loupe__rim" :style="rimStyle(gripDegrees + (shown.above ? TURN_FROM_GRIP : -TURN_FROM_GRIP))">
+      <div class="convert-loupe__rim" :style="rimStyle(TURN_FROM_GRIP)">
         <IconButton
           :icon="turnIcon"
           :icon-size="16"
@@ -312,8 +315,6 @@ function onGripKey(event: KeyboardEvent) {
 .convert-loupe__lens {
   position: absolute;
   z-index: var(--convert-layer-tools);
-  width: var(--convert-loupe-size);
-  height: var(--convert-loupe-size);
   pointer-events: none;
 }
 

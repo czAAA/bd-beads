@@ -1,4 +1,4 @@
-// Where the Grid step's loupe stands beside the one bead, and what it draws toward it (ConvertImage card, ticket 1360).
+// Where the Grid step's loupe opens beside the picture, and what it draws toward the bead (ConvertImage card, tickets 1360, 1380).
 // Everything is in the picture box's px but the zoom, a multiple of the stage's scale.
 import { clamp } from './clamp'
 
@@ -16,17 +16,26 @@ export function loupeZoom(bead: { width: number; height: number }, lens: { inner
   return clamp((lens.fill * lens.inner) / Math.max(bead.width, bead.height), lens.min, lens.max)
 }
 
-/** The lens's centre beside the bead: above where the view has room for it and the gap, or more room than below; held
- * `margin` inside the view at the sides. */
-export function loupePlace(bead: Rectangle, view: Rectangle, lens: { size: number; gap: number; margin: number }): Point & { above: boolean } {
+/** The lens's side: `size` px, held to about 40% of the stage's short side on a small screen (ticket 1380). */
+export function loupeSize(size: number, stage: { width: number; height: number }): number {
+  return Math.min(size, Math.round(0.4 * Math.min(stage.width, stage.height)))
+}
+
+/** Where the lens opens, once (ticket 1380): in the stage's margin beside the picture, the wider side, centred in it;
+ * where neither side holds it with `margin` round it, in the stage corner farthest from the bead, `margin` in. */
+export function loupeHome(bead: Rectangle, picture: Rectangle, stage: Rectangle, lens: { size: number; margin: number }): Point {
   const half = lens.size / 2
-  const roomAbove = bead.y - view.y
-  const roomBelow = view.y + view.height - (bead.y + bead.height)
-  const above = roomAbove >= lens.size + lens.gap || roomAbove >= roomBelow
+  const left = picture.x - stage.x
+  const right = stage.x + stage.width - (picture.x + picture.width)
+  const middleY = clamp(stage.y + stage.height / 2, stage.y + lens.margin + half, stage.y + stage.height - lens.margin - half)
+  if (Math.max(left, right) >= lens.size + 2 * lens.margin) {
+    return { x: right >= left ? picture.x + picture.width + right / 2 : stage.x + left / 2, y: middleY }
+  }
+  const toRight = bead.x + bead.width / 2 < stage.x + stage.width / 2
+  const toBottom = bead.y + bead.height / 2 < stage.y + stage.height / 2
   return {
-    x: clamp(bead.x + bead.width / 2, view.x + lens.margin + half, view.x + view.width - lens.margin - half),
-    y: above ? bead.y - lens.gap - half : bead.y + bead.height + lens.gap + half,
-    above,
+    x: toRight ? stage.x + stage.width - lens.margin - half : stage.x + lens.margin + half,
+    y: toBottom ? stage.y + stage.height - lens.margin - half : stage.y + lens.margin + half,
   }
 }
 

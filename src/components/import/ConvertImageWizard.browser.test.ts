@@ -384,3 +384,41 @@ describe('the Convert image Crop step', () => {
     expect(lineWidth()).toBeCloseTo(395, 0)
   })
 })
+
+// The Grid step's loupe (ticket 1380): it opens in the stage's margin beside the picture and stays there whatever the
+// bead does, the bead always at its centre; only its grip moves it.
+describe('the Grid step’s loupe', () => {
+  const upright = async () => {
+    const data = new Uint8ClampedArray(10 * 16 * 4)
+    for (let i = 0; i < 10 * 16; i += 1) data.set(i % 2 ? [230, 55, 70, 255] : [47, 111, 219, 255], i * 4)
+    return { width: 10, height: 16, data }
+  }
+  const box = (root: HTMLElement, testid: string) => root.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!.getBoundingClientRect()
+  const middle = (rect: DOMRect) => ({ x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) })
+
+  it('opens beside an upright picture, stays put as the bead moves, the bead at its centre, and moves by its grip', async () => {
+    const mounted = await mountAt(ConvertPageHost, { ...props, decodeImage: upright }, { locale: 'en', width: 1440 })
+    await page.viewport(1440, 900)
+    const root = mounted.root
+    await goToStep(root, 'grid')
+    await settleForMeasuring()
+
+    const picture = box(root, 'convert-image-box')
+    const lens = box(root, 'convert-loupe')
+    expect(lens.width).toBeCloseTo(264, 0)
+    expect(lens.left >= picture.right || lens.right <= picture.left).toBe(true)
+
+    const bead = root.querySelector<HTMLElement>('[data-testid="convert-grid-bead"]')!
+    bead.focus()
+    for (let press = 0; press < 3; press += 1) bead.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey: true, bubbles: true }))
+    await settleForMeasuring()
+    expect(box(root, 'convert-loupe').toJSON()).toEqual(lens.toJSON())
+    const inLens = middle(box(root, 'convert-loupe-bead'))
+    const centre = middle(lens)
+    expect(Math.abs(inLens.x - centre.x) + Math.abs(inLens.y - centre.y)).toBeLessThanOrEqual(2)
+
+    root.querySelector<HTMLElement>('[data-testid="convert-loupe-grip"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+    await settleForMeasuring()
+    expect(box(root, 'convert-loupe').top).toBeLessThan(lens.top)
+  })
+})
