@@ -1210,6 +1210,12 @@ describe('ConvertImageWizard Width, size and Colors (tickets 0747, 0896)', () =>
     const before = wizard.gridHeight.value
     await less().trigger('click')
     expect(wizard.gridHeight.value).toBeLessThan(before)
+    // On a focused corner ← → size the width, ↑ ↓ the height.
+    const width = wizard.gridWidth.value
+    const height = wizard.gridHeight.value
+    await wrapper.get('[data-testid="convert-grid-corner-bottom-right"]').trigger('keydown', { key: 'ArrowDown', shiftKey: true })
+    expect(wizard.gridWidth.value).toBe(width)
+    expect(wizard.gridHeight.value).toBeGreaterThan(height)
     expect(wrapper.get('[data-testid="convert-grid-pill"]').text()).toMatch(/^grid [\d.]+ × [\d.]+ px$/)
   })
 

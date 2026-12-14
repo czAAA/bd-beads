@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { Bead } from './beads'
-import { anchorWrapped, cornerDragged, freeGridRange, gridWidthAsked, gridWidthRange, layGrid, MAX_GRID, onCanvas, openingGridWidth } from './convertGrid'
+import { anchorWrapped, cornerDragged, freeGridRange, gridLengthAsked, gridWidthRange, layGrid, MAX_GRID, onCanvas, openingGridWidth } from './convertGrid'
 
 const cube: Bead = {
   id: 'test-cube',
@@ -129,9 +129,9 @@ describe('the Grid width asked and the one bead dragged', () => {
   const range = { min: 1.0666, max: 40 }
 
   it('takes tenths between the ends and an end as it is', () => {
-    expect(gridWidthAsked(12.44, range)).toBe(12.4)
-    expect(gridWidthAsked(1.0666, range)).toBe(1.0666)
-    expect(gridWidthAsked(99, range)).toBe(40)
+    expect(gridLengthAsked(12.44, range)).toBe(12.4)
+    expect(gridLengthAsked(1.0666, range)).toBe(1.0666)
+    expect(gridLengthAsked(99, range)).toBe(40)
   })
 
   it('sizes the bead by a corner, the opposite one staying put and the shape kept', () => {

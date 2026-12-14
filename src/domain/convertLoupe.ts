@@ -16,9 +16,12 @@ export function loupeZoom(bead: { width: number; height: number }, lens: { inner
   return clamp((lens.fill * lens.inner) / Math.max(bead.width, bead.height), lens.min, lens.max)
 }
 
+/** The most of the stage's short side the lens takes, on a small screen (ticket 1380). */
+const MOST_OF_STAGE = 0.4
+
 /** The lens's side: `size` px, held to about 40% of the stage's short side on a small screen (ticket 1380). */
 export function loupeSize(size: number, stage: { width: number; height: number }): number {
-  return Math.min(size, Math.round(0.4 * Math.min(stage.width, stage.height)))
+  return Math.min(size, Math.round(MOST_OF_STAGE * Math.min(stage.width, stage.height)))
 }
 
 /** Where the lens opens, once (ticket 1380): in the stage's margin beside the picture, the wider side, centred in it;

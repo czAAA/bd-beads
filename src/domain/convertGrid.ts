@@ -173,8 +173,8 @@ interface Range {
   max: number
 }
 
-/** A Grid width as asked: an end exactly, between them in tenths of a picture pixel. */
-export function gridWidthAsked(size: number, { min, max }: { min: number; max: number }): number {
+/** A Grid width or height as asked: an end exactly, between them in tenths of a picture pixel. */
+export function gridLengthAsked(size: number, { min, max }: { min: number; max: number }): number {
   if (size <= min) return min
   if (size >= max) return max
   return clamp(Math.round(size * 10) / 10, min, max)
@@ -196,8 +196,8 @@ export function cornerDragged(
   const fixed = centred ? { x: bead.x + bead.width / 2, y: bead.y + bead.height / 2 } : { x: corner.left ? bead.x + bead.width : bead.x, y: corner.top ? bead.y + bead.height : bead.y }
   const times = centred ? 2 : 1
   const out = { x: sign.x * (to.x - fixed.x) * times, y: sign.y * (to.y - fixed.y) * times }
-  const width = gridWidthAsked(ranges.height ? out.x : Math.max(out.x, out.y / aspect), ranges.width)
-  const height = ranges.height ? gridWidthAsked(out.y, ranges.height) : width * aspect
+  const width = gridLengthAsked(ranges.height ? out.x : Math.max(out.x, out.y / aspect), ranges.width)
+  const height = ranges.height ? gridLengthAsked(out.y, ranges.height) : width * aspect
   const centre = centred ? fixed : { x: fixed.x + (sign.x * width) / 2, y: fixed.y + (sign.y * height) / 2 }
   return { width, height, centre }
 }

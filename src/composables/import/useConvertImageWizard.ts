@@ -17,7 +17,7 @@ import {
   type ColorSource,
   type FoundColorChoice,
 } from '../../domain/convertColors'
-import { anchorOnPart, anchorWrapped, freeGridRange, gridWidthAsked, gridWidthRange, layGrid, onCanvas, openingGridWidth, turnedBackPoint, turnedBackRect, turnedForthPoint, seenBeadMm, type CanvasLie } from '../../domain/convertGrid'
+import { anchorOnPart, anchorWrapped, freeGridRange, gridLengthAsked, gridWidthRange, layGrid, onCanvas, openingGridWidth, turnedBackPoint, turnedBackRect, turnedForthPoint, seenBeadMm, type CanvasLie } from '../../domain/convertGrid'
 import { flipPicture, fullCrop, partFlipped, partTurned, startingWidth, turnPicture, turnPictureBack, type PixelCrop } from '../../domain/convertSize'
 import { createProjectFromImage, type CreateProjectInput } from '../../domain/createProject'
 import { approximatePreviewColors, heldColorLookup, nearestColorLookup } from '../../domain/framingPreview'
@@ -248,12 +248,12 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   const dimensions = computed(() => ({ columns: laid.value.columns, rows: laid.value.rows }))
 
   function setGridWidth(size: number) {
-    chosenGridWidth.value = gridWidthAsked(size, gridNow.value.range)
+    chosenGridWidth.value = gridLengthAsked(size, gridNow.value.range)
   }
 
   /** The Grid height, where Free grid height is on (ticket 1380). */
   function setGridHeight(size: number) {
-    if (freeHeight.value) chosenGridHeight.value = gridWidthAsked(size, gridNow.value.heightRange)
+    if (freeHeight.value) chosenGridHeight.value = gridLengthAsked(size, gridNow.value.heightRange)
   }
 
   /** Free grid height on starts from the height the Bead gave; off, the height follows the Bead again, the cell's width

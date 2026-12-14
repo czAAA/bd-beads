@@ -164,6 +164,16 @@ describe('useConvertImageWizard Free grid height (ticket 1380)', () => {
     wizard.turnGrid()
     expect(wizard.grid.value.cell).toEqual({ width: 6, height: 4 })
   })
+
+  it('swaps a free cell’s width and height when the picture is turned, and ignores a Grid height while off', async () => {
+    const wizard = await setup(flat(240, 160))
+    wizard.setGridHeight(9)
+    expect(wizard.grid.value.cell).toEqual({ width: 4, height: 4 })
+    wizard.setFreeHeight(true)
+    wizard.setGridHeight(6)
+    wizard.turn()
+    expect(wizard.grid.value.cell).toEqual({ width: 6, height: 4 })
+  })
 })
 
 describe('useConvertImageWizard Turn 90° and Flip keep the grid (ticket 1361)', () => {
