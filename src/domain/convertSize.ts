@@ -14,6 +14,8 @@ export interface PixelCrop {
 /** The part's handles on the preview, in Tab order round it (ConvertImage card): four corners, four edge bars. */
 export const CROP_HANDLES = ['topLeft', 'top', 'topRight', 'right', 'bottomRight', 'bottom', 'bottomLeft', 'left'] as const
 export type CropHandle = (typeof CROP_HANDLES)[number]
+/** What a drag holds on the crop: a handle, or with `move` the crop itself (ticket 1382). */
+export type CropGrip = CropHandle | 'move'
 
 /** The crop with a handle's edges moved by a pixel delta, in the picture's pixels (tickets 1340, 1341): the other edges
  * stay put, the part stays on the picture with at least `least` pixels a side (fewer only where the picture is smaller). */
@@ -30,6 +32,11 @@ export function cropPulled(crop: PixelCrop, handle: CropHandle, dx: number, dy: 
   const [x, width] = axis(crop.x, crop.width, dx, picture.width, lower.includes('left'), lower.includes('right'))
   const [y, height] = axis(crop.y, crop.height, dy, picture.height, handle.startsWith('top'), handle.startsWith('bottom'))
   return { x, y, width, height }
+}
+
+/** The crop moved whole by a pixel delta, its size kept, stopping at the picture's edges (ticket 1382). */
+export function cropMoved(crop: PixelCrop, dx: number, dy: number, picture: ImageSize): PixelCrop {
+  return { ...crop, x: clamp(Math.round(crop.x + dx), 0, picture.width - crop.width), y: clamp(Math.round(crop.y + dy), 0, picture.height - crop.height) }
 }
 
 /** The whole picture as the part: weave Whole picture. */
