@@ -227,9 +227,13 @@ watch(
   () => void probeRoom(),
   { immediate: true, flush: 'post' },
 )
+// Not while dragged: the lifted pill is nowhere yet, and a Fit would count all under it as covered (ticket 0850).
 watch(
-  [pillSize.width, pillSize.height, layerSize.width, layerSize.height, () => props.position, () => props.flank?.left, () => props.flank?.right, () => pillStyle.value?.left, () => pillStyle.value?.top],
-  () => void nextTick(() => emit('rect', measure())),
+  [pillSize.width, pillSize.height, layerSize.width, layerSize.height, () => props.position, () => props.flank?.left, () => props.flank?.right, () => pillStyle.value?.left, () => pillStyle.value?.top, drag.dragging],
+  () =>
+    void nextTick(() => {
+      if (!drag.dragging.value) emit('rect', measure())
+    }),
   { immediate: true },
 )
 </script>

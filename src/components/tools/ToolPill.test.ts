@@ -378,6 +378,31 @@ describe('dragging the Tool pill (ticket 439)', () => {
     wrapper.unmount()
   })
 
+  it('reports no place while dragged, so a fit never counts the lifted pill as covering the Canvas', async () => {
+    const wrapper = mount(ToolPill, { props: base, attachTo: document.body })
+    area(wrapper)
+    const pill = wrapper.get('[data-testid="tool-pill"]')
+    // jsdom lays nothing out: a sized pill, so it has a place to report.
+    pill.element.getBoundingClientRect = () => new DOMRect(100, 246, 200, 48)
+    await flushPromises()
+    const reported = () => wrapper.emitted('rect')?.length ?? 0
+    const atRest = reported()
+
+    await pill.trigger('pointerdown', { button: 0, clientX: 200, clientY: 280, pointerId: 1 })
+    for (const y of [200, 100]) {
+      move(200, y)
+      await flushPromises()
+    }
+    expect(reported()).toBe(atRest)
+
+    // Let go back on its own edge: its place is reported again.
+    move(200, 290)
+    move(200, 290, 'pointerup')
+    await flushPromises()
+    expect(reported()).toBeGreaterThan(atRest)
+    wrapper.unmount()
+  })
+
   it('shows the four zones, none lit, while a mouse or pen hovers the grip, not on a finger’s tap (ticket 1145)', async () => {
     const wrapper = mount(ToolPill, { props: base, attachTo: document.body })
     const grip = wrapper.get('[data-testid="tool-pill-grip"]')
