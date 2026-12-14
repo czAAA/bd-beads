@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { cropPulled, flipPicture, fullCrop, partFlipped, partTurned, startingWidth, turnPicture, turnPictureBack } from './convertSize'
+import { cropMoved, cropPulled, flipPicture, fullCrop, partFlipped, partTurned, startingWidth, turnPicture, turnPictureBack } from './convertSize'
 import type { PixelData } from './imageConversion'
 
 /** A picture whose pixel at (x, y) holds red x, green y, so a moved pixel can be told apart. */
@@ -83,6 +83,20 @@ describe('cropPulled (tickets 1340, 1341)', () => {
 
   it('moves by whole pixels', () => {
     expect(cropPulled(crop, 'right', 2.6, 0, size, 8).width).toBe(43)
+  })
+})
+
+describe('cropMoved (ticket 1382)', () => {
+  const size = { width: 100, height: 80 }
+  const crop = { x: 20, y: 10, width: 40, height: 30 }
+
+  it('moves the part by whole pixels and keeps its size', () => {
+    expect(cropMoved(crop, 7.4, -3, size)).toEqual({ x: 27, y: 7, width: 40, height: 30 })
+  })
+
+  it('stops at the picture’s edges', () => {
+    expect(cropMoved(crop, -99, -99, size)).toEqual({ x: 0, y: 0, width: 40, height: 30 })
+    expect(cropMoved(crop, 99, 99, size)).toEqual({ x: 60, y: 50, width: 40, height: 30 })
   })
 })
 

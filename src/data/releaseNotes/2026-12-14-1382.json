@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-14",
+  "kind": "changed",
+  "line": {
+    "en": "In Convert image, drag inside the cropped area to move it",
+    "ru": "В конвертации картинки область обрезки можно передвинуть, потянув внутри неё",
+    "uk": "У конвертації зображення область обрізання можна пересунути, потягнувши всередині неї",
+    "be": "У канвертацыі выявы вобласць абрэзкі можна перасунуць, пацягнуўшы ўнутры яе",
+    "zh": "在图片转换中，在裁剪区域内拖动即可移动它",
+    "es": "Al convertir una imagen, arrastra dentro del área recortada para moverla",
+    "pl": "W konwersji obrazu przeciągnij wewnątrz przyciętego obszaru, aby go przesunąć"
+  }
+}

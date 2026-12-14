@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watchPostEffect } from 'vue'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useElementSize } from '../../composables/ui/useElementSize'
-import { CROP_HANDLES, type CropHandle } from '../../domain/convertSize'
+import { CROP_HANDLES, type CropGrip, type CropHandle } from '../../domain/convertSize'
 import { useI18n } from '../../i18n/useI18n'
 import { CROP_HANDLE_PLACES } from '../../rendering/frameHandles'
 import { reachLimit } from '../../rendering/handleSizes'
@@ -11,8 +11,8 @@ import AppButton from '../ui/AppButton.vue'
 import AppHandle from '../ui/AppHandle.vue'
 
 // The Crop step on the picture (ConvertImage card, tickets 1340, 1341, 1353): the picture whole, fitted to the preview,
-// with the crop's eight handles in `accent-2` moving its edges freely in picture pixels. Nothing converts while a handle
-// moves; leaving the step converts the part.
+// with the crop's eight handles in `accent-2` moving its edges freely in picture pixels, and a drag inside a trimmed crop
+// moving it whole. Nothing converts while either moves; leaving the step converts the part.
 const props = defineProps<{
   /** The picture as the beads are sampled from it, drawn whole. */
   picture: HTMLCanvasElement | undefined
@@ -75,8 +75,8 @@ watchPostEffect(() => {
   context.drawImage(picture, 0, 0, canvas.width, canvas.height)
 })
 
-/** The handle being dragged, with where the press began, so the pull is the pointer's travel in picture pixels. */
-const drag = ref<{ pointerId: number; handle: CropHandle; x: number; y: number } | null>(null)
+/** The handle being dragged, or `move` for the crop itself, with where the press began, so the pull is the pointer's travel in picture pixels. */
+const drag = ref<{ pointerId: number; handle: CropGrip; x: number; y: number } | null>(null)
 
 /** Screen px of the box per picture pixel: the pointer's travel is in on-screen px, which include any CSS zoom. */
 function screenScale() {
@@ -101,7 +101,7 @@ function endDrag(event?: PointerEvent) {
   if (was) wizard.endCrop()
 }
 
-function beginDrag(event: PointerEvent, handle: CropHandle) {
+function beginDrag(event: PointerEvent, handle: CropGrip) {
   if (drag.value || (event.pointerType === 'mouse' && event.button !== 0)) return
   event.preventDefault()
   event.stopPropagation()
@@ -133,6 +133,14 @@ onBeforeUnmount(() => endDrag())
         <canvas ref="canvasEl" class="convert-crop__canvas" aria-hidden="true" data-testid="convert-crop-canvas" />
         <div class="convert-crop__line" :style="cropStyle" data-testid="convert-crop-line" />
       </div>
+      <div
+        v-if="wizard.cropTrimmed.value"
+        class="convert-crop__move"
+        :class="{ 'convert-crop__move--held': drag?.handle === 'move' }"
+        :style="cropStyle"
+        data-testid="convert-crop-move"
+        @pointerdown="beginDrag($event, 'move')"
+      />
       <AppHandle
         v-for="handle in CROP_HANDLES"
         :key="handle"
@@ -191,6 +199,17 @@ onBeforeUnmount(() => endDrag())
   box-shadow:
     0 0 0 calc(var(--convert-crop-line) + var(--convert-crop-halo)) var(--convert-crop-halo-color),
     0 0 0 9999px var(--convert-crop-dim);
+}
+
+/* Inside a trimmed crop, under the handles, so their reach wins. */
+.convert-crop__move {
+  position: absolute;
+  cursor: move;
+  touch-action: none;
+}
+
+.convert-crop__move--held {
+  cursor: grabbing;
 }
 
 .convert-crop__handle {

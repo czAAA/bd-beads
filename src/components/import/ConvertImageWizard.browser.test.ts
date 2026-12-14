@@ -383,6 +383,34 @@ describe('the Convert image Crop step', () => {
 
     expect(lineWidth()).toBeCloseTo(395, 0)
   })
+
+  it('moves a trimmed crop by a drag inside it, its size kept', async () => {
+    const mounted = await mountAt(ConvertPageHost, { ...props, decodeImage: wide }, { locale: 'en', width: 1366 })
+    await pictureSet(mounted.root)
+    const find = (testid: string) => mounted.root.querySelector<HTMLElement>(`[data-testid="${testid}"]`)
+    await settleForMeasuring()
+    const perPixel = find('convert-crop-canvas')!.getBoundingClientRect().width / 400
+    const line = () => {
+      const canvas = find('convert-crop-canvas')!.getBoundingClientRect()
+      const box = find('convert-crop-line')!.getBoundingClientRect()
+      return [(box.left - canvas.left) / perPixel, (box.top - canvas.top) / perPixel, box.width / perPixel, box.height / perPixel].map(Math.round)
+    }
+    const drag = async (testid: string, dx: number, dy: number) => {
+      const at = find(testid)!.getBoundingClientRect()
+      const from = { clientX: at.left + at.width / 2, clientY: at.top + at.height / 2, bubbles: true, pointerId: 1, button: 0 }
+      const to = { ...from, clientX: from.clientX + dx * perPixel, clientY: from.clientY + dy * perPixel }
+      find(testid)!.dispatchEvent(new PointerEvent('pointerdown', from))
+      window.dispatchEvent(new PointerEvent('pointermove', to))
+      window.dispatchEvent(new PointerEvent('pointerup', to))
+      await settleForMeasuring()
+    }
+
+    // The whole picture has nowhere to go.
+    expect(find('convert-crop-move')).toBeNull()
+    await drag('convert-crop-bottomRight', -100, -100)
+    await drag('convert-crop-move', 40, 30)
+    expect(line()).toEqual([40, 30, 300, 200])
+  })
 })
 
 // The Grid step's loupe (ticket 1380): it opens in the stage's margin beside the picture and stays there whatever the

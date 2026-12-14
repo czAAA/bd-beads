@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef, type ShallowRef } from 'vue'
-import { cropPulled, fullCrop, partFlipped, partTurned, type CropHandle, type PixelCrop } from '../../domain/convertSize'
+import { cropMoved, cropPulled, fullCrop, partFlipped, partTurned, type CropGrip, type CropHandle, type PixelCrop } from '../../domain/convertSize'
 import type { PixelData } from '../../domain/imageConversion'
 
 /** The fewest picture pixels the crop has on a side (ConvertImage card, ticket 1341). */
@@ -57,10 +57,12 @@ export function useConvertCrop({ image, pixelsPerBead, onCrop }: ConvertCropDeps
     start = draft.value
   }
 
-  /** A handle moves its edge or corner by a delta in picture pixels, from where the drag or key began. */
-  function pullCrop(handle: CropHandle, dx: number, dy: number) {
+  /** A handle moves its edge or corner, `move` the whole part, by a delta in picture pixels from where the drag or key
+   * began. */
+  function pullCrop(grip: CropGrip, dx: number, dy: number) {
     const picture = image.value
-    if (start && picture) draft.value = cropPulled(start, handle, dx, dy, picture, LEAST_CROP_PX)
+    if (!start || !picture) return
+    draft.value = grip === 'move' ? cropMoved(start, dx, dy, picture) : cropPulled(start, grip, dx, dy, picture, LEAST_CROP_PX)
   }
 
   function endCrop() {
