@@ -48,6 +48,16 @@ describe('ImportClashModal (ticket 1308)', () => {
     wrapper.unmount()
   })
 
+  it.each(['replace', 'keep', 'copy'] as const)('answers one Project at a press of %s, with no Import button', async (choice) => {
+    const wrapper = mountModal(clashesOf([1000, 2000]))
+    expect(wrapper.find('[data-testid="import-clash-import"]').exists()).toBe(false)
+    const button = wrapper.get(`[data-testid="import-clash-${choice}"]`)
+    expect(button.attributes('aria-pressed')).toBeUndefined()
+    await button.trigger('click')
+    expect(wrapper.emitted('answer')).toEqual([[[choice]]])
+    wrapper.unmount()
+  })
+
   it('offers Apply to all only where there is more than one row', () => {
     const wrapper = mountModal(clashesOf([1000, 2000]))
     expect(wrapper.find('[data-testid="import-clash-all"]').exists()).toBe(false)
