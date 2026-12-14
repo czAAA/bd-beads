@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-14",
+  "kind": "new",
+  "line": {
+    "en": "Set your maker's name once in the library: new Projects start with it, and unnamed ones get it",
+    "ru": "Задайте имя автора один раз в библиотеке: новые проекты и проекты без имени получат его",
+    "uk": "Задайте ім’я майстра раз у бібліотеці: його отримають нові проєкти та проєкти без імені",
+    "be": "Задайце імя майстра адзін раз у бібліятэцы: яго атрымаюць новыя праекты і праекты без імя",
+    "zh": "在项目库中设置一次制作者姓名：新项目和没有姓名的项目都会用上",
+    "es": "Pon tu nombre una vez en la biblioteca: lo llevan los proyectos nuevos y los que no tenían",
+    "pl": "Ustaw imię twórcy raz w bibliotece: nowe projekty je dostają, a projekty bez imienia też"
+  }
+}

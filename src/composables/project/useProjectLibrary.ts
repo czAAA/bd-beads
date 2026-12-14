@@ -1,7 +1,8 @@
 import { computed, getCurrentScope, onScopeDispose, ref, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue'
 import { inSavedOrder, markSaved, mostRecentlyUpdated, takeInOutside } from '../../domain/projectLibrary'
 import type { Project } from '../../domain/project'
-import { gated, type ProjectSummary, type SealedProject } from '../../domain/sealedProject'
+import { gated, sealedWithDefaultMakerName, type ProjectSummary, type SealedProject } from '../../domain/sealedProject'
+import { withDefaultMakerName } from '../../domain/makerName'
 import { projectNameOf } from '../../domain/layerRecord'
 import { withFreeNames } from '../../domain/projectName'
 import type { LibraryEntry } from './useSavedProjectConfirms'
@@ -43,6 +44,9 @@ export interface ProjectLibrary {
   /** Every name the library holds, sealed Projects' too: what a new or imported name must not repeat (tickets 0860, 0866). */
   names: () => string[]
   replaceProject: (project: Project, options?: ReplaceOptions) => void
+  /** Writes `name` into every Project that has none of its own (ticket 1383), leaving their order and dates alone, and
+   * says how many took it. */
+  fillMakerName: (name: string) => number
   /** An imported Project takes the place of the one with its id (ticket 1308, ADR 0105): at the front, saved now, open
    * still if that was. Hands back what puts the old one, in its stored form, back as it was. */
   replaceImported: (project: Project) => () => void
@@ -384,6 +388,23 @@ export function useProjectLibrary(
     replaceProject(project: Project, options?: ReplaceOptions) {
       toFront(project)
       commit(options)
+    },
+
+    fillMakerName(name: string) {
+      let filled = 0
+      const fill = <T extends HeldProject>(project: T, next: T): T => {
+        if (next !== project) filled += 1
+        return next
+      }
+      // Not one another tab has open: this tab writes nothing to it.
+      const blocked = refused()
+      const named = projects.value.map((project) => (blocked.has(project.id) ? project : fill(project, withDefaultMakerName(project, name))))
+      const kept = sealed.value.map((project) => (blocked.has(project.id) ? project : fill(project, sealedWithDefaultMakerName(project, name))))
+      if (filled === 0) return 0
+      projects.value = named
+      sealed.value = kept
+      commit()
+      return filled
     },
 
     replaceImported(project: Project) {

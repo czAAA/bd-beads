@@ -30,6 +30,7 @@ import InfoButton from '../ui/InfoButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import TextField from '../ui/form/TextField.vue'
 import ActivityMap from './ActivityMap.vue'
+import DefaultMakerName from './DefaultMakerName.vue'
 import DeletedRow from './DeletedRow.vue'
 import LibraryCard from './LibraryCard.vue'
 import ProjectTagList from './ProjectTagList.vue'
@@ -71,6 +72,8 @@ const props = defineProps<{
   activityOpen?: boolean
   /** The day this device first ran the app: the map's "Last year" starts its month (ticket 1327). */
   activitySince?: string
+  /** This device's maker's name (ticket 1383); empty when none is set. */
+  makerName?: string
 }>()
 
 const emit = defineEmits<{
@@ -78,6 +81,7 @@ const emit = defineEmits<{
   'update:sort': [sort: ProjectSort]
   'update:sortReversed': [reversed: boolean]
   'update:activityOpen': [open: boolean]
+  saveMakerName: [name: string]
   /** Escape: back to the editor on the open Project. */
   close: []
   select: [id: string]
@@ -249,6 +253,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         </li>
       </ul>
       <div class="library-page__foot">
+        <DefaultMakerName class="library-page__maker" :value="makerName ?? ''" @save="emit('saveMakerName', $event)" />
         <ProjectImport testid-prefix="library-" @file="emit('importFile', $event)" />
         <AppButton
           class="library-page__save"
@@ -586,11 +591,16 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   margin-top: auto;
 }
 
+.library-page__maker {
+  padding: 0 var(--space-10);
+}
+
 .library-page__foot :deep(.app-tooltip),
 .library-page__foot :deep(.project-import__button) {
   width: 100%;
 }
 
+.library-page__maker :deep(.app-tooltip),
 .library-page__storage :deep(.app-tooltip) {
   width: auto;
 }
@@ -775,6 +785,10 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   .library-page__foot {
     flex-flow: row wrap;
     margin-top: 0;
+  }
+
+  .library-page__maker {
+    width: 100%;
   }
 
   .library-page__storage {

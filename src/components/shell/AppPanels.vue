@@ -29,6 +29,7 @@ const {
   openElsewhere,
   onNewProjectDraft,
   unnamedProjectName,
+  deviceMakerName,
   onCreateProject,
   onCreateFromStarter,
   onPlaceFrameFromStarter,
@@ -281,6 +282,7 @@ const chosenStarter = ref<StarterId>()
       <template v-else-if="depth === 1">
         <NewProjectForm
           :name-placeholder="unnamedProjectName"
+          :default-maker-name="deviceMakerName"
           @submit="(payload) => { onCreateProject(payload); openPanel = null }"
           @draft="onNewProjectDraft"
           @convert-image="(draft) => { onOpenConvertImage(draft); openPanel = null }"

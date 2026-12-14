@@ -58,6 +58,7 @@ import { usePenInputMode } from '../composables/shell/usePenInputMode'
 import { useThemePick } from '../theme/useThemePick'
 import { memoryAccount } from '../services/memoryAccount'
 import { useDevicePreferences } from '../services/devicePreferences'
+import { withDefaultMakerName } from '../domain/makerName'
 import type { AccountService } from '../services/account'
 import ToastRegion from '../components/ui/ToastRegion.vue'
 import { useDialogs } from '../composables/shell/useDialogs'
@@ -396,7 +397,7 @@ const shelfFlow = useShelfFlow({
   messages: () => t.value,
   locale: () => locale.value,
   deleted: { keep: (motif) => void recentlyDeleted.keepMotif(motif), undo: (id) => void recentlyDeleted.drop(id) },
-  addProject: (project) => library.value?.addProjects([project]),
+  addProject: (project) => library.value?.addProjects([withDefaultMakerName(project, preferences.get('makerName').value)]),
   dialogs,
 })
 

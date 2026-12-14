@@ -948,3 +948,45 @@ describe('a library over a store that answers a save later (spec 1018)', () => {
     expect(library.activeProjectId.value).toBe(beta.id)
   })
 })
+
+describe("this device's maker's name written into the library (ticket 1383)", () => {
+  it('names the Projects without one, sealed ones too, keeping their order and dates, and stores it', async () => {
+    const plain = makeProject({ updatedAt: 500, savedAt: 500 })
+    const named = { ...makeProject({ updatedAt: 400, savedAt: 400 }), makerName: 'Bo' }
+    storeLibrary([plain, named], [storedHugeProject({ id: 'huge', savedAt: 100 })])
+    const library = useProjectLibrary()
+
+    expect(library.fillMakerName('Ada')).toBe(2)
+    await flushPromises()
+
+    expect(library.projects.value.map((project) => [project.id, project.makerName, project.savedAt])).toEqual([
+      [plain.id, 'Ada', 500],
+      [named.id, 'Bo', 400],
+    ])
+    expect(library.sealed.value[0]!.makerName).toBe('Ada')
+    const reopened = useProjectLibrary()
+    expect(reopened.sealed.value[0]!.makerName).toBe('Ada')
+    expect(reopened.projects.value[0]!.makerName).toBe('Ada')
+  })
+
+  it('writes nothing to a Project another tab has open', async () => {
+    storeLibrary([makeProject()])
+    const locks = sharedProjectLocks()
+    const scopes = [effectScope(), effectScope()]
+    const [, second] = scopes.map((scope) => scope.run(() => useProjectLibrary(browserLibraryStore, { locks }))!)
+    await flushPromises()
+
+    expect(second!.fillMakerName('Ada')).toBe(0)
+    expect(loadProjects()[0]!.makerName).toBeUndefined()
+    scopes.forEach((scope) => scope.stop())
+  })
+
+  it('leaves the library alone when every Project has a name', () => {
+    const library = useProjectLibrary()
+    library.addProject({ ...makeProject(), makerName: 'Bo' })
+    const before = library.projects.value
+
+    expect(library.fillMakerName('Ada')).toBe(0)
+    expect(library.projects.value).toBe(before)
+  })
+})

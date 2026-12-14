@@ -14,7 +14,9 @@ import BetaChip from '../ui/BetaChip.vue'
 
 const { t, locale } = useI18n()
 
-defineProps<{
+const props = defineProps<{
+  /** This device's maker's name (ticket 1383), which the Maker's name field starts with. */
+  defaultMakerName?: string
   /** What the Project is called if Name stays empty (ticket 0866): "Project 1", or the next free number. */
   namePlaceholder: string
 }>()
@@ -36,8 +38,8 @@ const technique = ref<Technique>(NEW_PROJECT_DEFAULTS.technique)
 const settings = ref<TechniqueSettings>({})
 /** The chosen Technique's settings at their values, each within its range. */
 const techniqueSettings = computed(() => weaveSettings({ technique: technique.value, techniqueSettings: settings.value }))
-/** This Project's own maker's name (ticket 182): blank by default regardless of the device-wide value it overrides. */
-const makerName = ref('')
+/** This Project's own maker's name (ticket 182), started from this device's (ticket 1383). */
+const makerName = ref(props.defaultMakerName ?? '')
 
 const names = ref<InstanceType<typeof NamesSection>>()
 

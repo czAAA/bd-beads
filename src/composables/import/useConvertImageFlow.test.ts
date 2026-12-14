@@ -14,7 +14,7 @@ const formValues: CreateProjectInput = { technique: 'peyote', beadId: 'miyuki/de
 const picture = new File(['x'], 'fox.png', { type: 'image/png' })
 const pixels = (width = 8, height = 8): PixelData => ({ width, height, data: new Uint8ClampedArray(width * height * 4).fill(200) })
 
-function setup(decoded = pixels(), remembered: ConvertChoices = FIRST_CONVERT_CHOICES) {
+function setup(decoded = pixels(), remembered: ConvertChoices = FIRST_CONVERT_CHOICES, makerName?: () => string) {
   const convertChoices = ref(remembered)
   const dialogs = useDialogs()
   const appPage = useAppPage()
@@ -22,7 +22,7 @@ function setup(decoded = pixels(), remembered: ConvertChoices = FIRST_CONVERT_CH
   const onClosed = vi.fn()
   const addToCanvas = vi.fn()
   const showToast = vi.fn()
-  const flow = useConvertImageFlow({ dialogs, appPage, addProject, decodeImage: async () => decoded, loadCatalog: () => Promise.reject(new Error('none')), onClosed, addToCanvas, convertChoices, showToast, messages: () => en })
+  const flow = useConvertImageFlow({ dialogs, appPage, addProject, decodeImage: async () => decoded, loadCatalog: () => Promise.reject(new Error('none')), onClosed, addToCanvas, convertChoices, showToast, messages: () => en, makerName })
   return { dialogs, appPage, addProject, onClosed, addToCanvas, convertChoices, showToast, flow }
 }
 
@@ -87,6 +87,15 @@ describe('useConvertImageFlow', () => {
     expect(appPage.page.value).toBe('convert-image')
     await vi.waitFor(() => expect(flow.session.value?.hasPicture.value).toBe(true))
     expect(flow.session.value?.technique.value).toBe('peyote')
+  })
+
+  it("gives a picture dropped on the app this device's maker's name (ticket 1383)", async () => {
+    const { addProject, flow } = setup(pixels(), FIRST_CONVERT_CHOICES, () => 'Ada')
+    flow.onPicture(new File(['x'], 'spring.png', { type: 'image/png' }))
+    await vi.waitFor(() => expect(flow.session.value?.hasPicture.value).toBe(true))
+    flow.session.value!.goToStep('colorByColor')
+    flow.onCreate()
+    expect(addProject.mock.lastCall![0].makerName).toBe('Ada')
   })
 
   it('asks the names once: the form’s go to the Project, and opened from the Menu or a drop it is named after the file (ticket 0897)', async () => {

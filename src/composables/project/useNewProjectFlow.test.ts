@@ -26,6 +26,14 @@ describe('useNewProjectFlow', () => {
     expect(layersView(deps.addProject.mock.calls[0][0])).toMatchObject({ frame: { columns: 3, rows: 2 } })
   })
 
+  it("gives a Project made without the form this device's maker's name (ticket 1383)", () => {
+    const { deps } = setup()
+    const flow = useNewProjectFlow({ ...deps, makerName: () => 'Ada' })
+    flow.onCreateFirstProject()
+    flow.onCreateFromStarter(starterById('triangle'), { name: 'Sun', beadId: 'miyuki/delica/11-0', background: 0, sizes: { rounds: 10 } })
+    expect(deps.addProject.mock.calls.map(([project]) => project.makerName)).toEqual(['Ada', 'Ada'])
+  })
+
   it('creates a Project from a Starter, its design in the Frame (ticket 0596)', () => {
     const { deps, flow } = setup()
     flow.onCreateFromStarter(starterById('triangle'), { name: 'Sun', beadId: 'miyuki/delica/11-0', background: 0, sizes: { rounds: 10 } })
