@@ -132,7 +132,9 @@ const referencePanel = computed(() => ({
 
 /** Whose Install app steps Menu's Subpanel shows (ticket 1385); none while another Subpanel is its own. */
 const installSteps = ref<'ios' | 'mac'>()
-watch([openPanel, shortcutsOpen], () => (installSteps.value = undefined))
+watch(openPanel, () => (installSteps.value = undefined))
+// `?` opens Keyboard shortcuts over the steps. Only its opening: the steps' own row closes it.
+watch(shortcutsOpen, (open) => open && (installSteps.value = undefined))
 
 /** The Starter gallery's category and Starter open (ticket 0596): a card sets its own as it pushes the next level. */
 const chosenCategory = ref<StarterCategoryId>()

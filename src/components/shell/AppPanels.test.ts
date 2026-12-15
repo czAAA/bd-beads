@@ -24,6 +24,11 @@ import { newReferenceImage, withReferenceImage } from '../../domain/referenceIma
 import { downloadFile } from '../../services/fileDownload'
 
 vi.mock('../../services/fileDownload', () => ({ downloadFile: vi.fn() }))
+// A browser that can't be asked to install, so Menu's Install app pushes its steps (ticket 1385).
+vi.mock('../../composables/shell/useInstallApp', async () => {
+  const { shallowRef } = await import('vue')
+  return { useInstallApp: () => ({ way: shallowRef('ios'), installedApart: false, prompt: () => {} }) }
+})
 
 /** Menu, Project and Export reach their flows and dialogs without the canvas (tickets 232, 443, 0618), one
  * test per control → flow. What the panels hold is in MenuPanel and ProjectPanel, Back, Escape and focus in AppPanel
@@ -87,6 +92,16 @@ describe('Menu', () => {
     await click(mounted, 'menu-new-project')
     expect(text(mounted, 'panel-sub-title')).toBe(en.projects.newProjectButton)
     expect(mounted.wrapper.find('[data-testid="bead-section"]').exists()).toBe(true)
+  })
+
+  it("pushes Install app's steps after Back from Keyboard shortcuts (ticket 1385)", async () => {
+    const mounted = mountPanels()
+    await mounted.openPanel('menu')
+    await click(mounted, 'menu-item-shortcuts')
+    await click(mounted, 'panel-back')
+    await click(mounted, 'menu-item-install')
+    expect(text(mounted, 'panel-sub-title')).toBe(en.panels.install.title)
+    expect(mounted.wrapper.find('[data-testid="install-steps"]').exists()).toBe(true)
   })
 
   it('pushes Keyboard shortcuts from Help, wider than Menu with `?` in its header (ticket 1159)', async () => {

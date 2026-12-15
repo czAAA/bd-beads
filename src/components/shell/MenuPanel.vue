@@ -83,11 +83,11 @@ const emit = defineEmits<{
   /** Opens the Feedback sheet with its Report kind (ticket 0700). */
   feedback: [kind: 'general' | 'translation']
   /** The Sign in Subpanel is about to be pushed, and Sign out (ticket 0078). */
-  /** The Install app Subpanel is about to be pushed, with the steps of this browser (ticket 1385). */
-  'install-steps': [way: 'ios' | 'mac']
   'sign-in': []
   'sign-out': []
   'delete-account': []
+  /** The Install app Subpanel is about to be pushed, with the steps of this browser (ticket 1385). */
+  'install-steps': [way: 'ios' | 'mac']
 }>()
 
 const { t, locale, setLocale } = useI18n()

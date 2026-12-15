@@ -584,7 +584,7 @@ const savedProjects = controlAction('saved-projects')
             @feedback="feedback.onOpenFeedback"
           />
           <template #sub="{ depth }">
-            <InstallSteps v-if="depth === 1 && installSteps" :way="installSteps" :nothing-to-export="!library || count === 0" @export-library="exportLibrary" />
+            <InstallSteps v-if="depth === 1 && installSteps && !libraryFailed" :way="installSteps" :nothing-to-export="count === 0" @export-library="exportLibrary" />
             <ShortcutsHelp v-else-if="depth === 1 && shortcutsOpen" />
             <LibraryUnopened v-else-if="depth === 1 && libraryFailed" list />
             <LoadingState v-else-if="depth === 1 && libraryLoading" compact :text="t.projects.loading" />
