@@ -69,8 +69,6 @@ export interface PrintChoices {
   blackAndWhite?: boolean
   /** Empty grid (ticket 1127, off at first): each empty position its outline and cross, else bare paper. */
   emptyGrid?: boolean
-  /** Chart border (ticket 1127, on at first): the chart's one rim round its beads (ticket 1126). */
-  chartBorder?: boolean
   largeBeads?: boolean
   rowByRow?: boolean
 }
@@ -107,9 +105,8 @@ export interface PrintText {
   cover?: boolean
   /** Black and white (ticket 1096): each color's tone as a share of black, the pages after the cover in one ink. */
   tones?: Readonly<Record<string, number>>
-  /** Empty grid and Chart border (ticket 1127): how the charts draw empty positions and whether a rim goes round them. */
+  /** Empty grid (ticket 1127): how the charts draw empty positions. */
   emptyGrid?: boolean
-  chartBorder?: boolean
   labels: Translations['print']
 }
 
@@ -253,7 +250,6 @@ export function printText(shown: Project, t: Translations, locale: Locale, at: D
     ...(choices.cover ? { cover: true } : {}),
     ...(choices.blackAndWhite ? { tones: printTones(quantities) } : {}),
     ...(choices.emptyGrid ? { emptyGrid: true } : {}),
-    ...(choices.chartBorder ? { chartBorder: true } : {}),
     labels: t.print,
   }
   // Large beads only where it makes the beads bigger (ticket 1125): a remembered "on" does nothing on a small piece.

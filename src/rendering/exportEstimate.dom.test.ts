@@ -50,7 +50,7 @@ describe('exportFacts', () => {
   })
 })
 
-describe('the File size estimate with Empty grid and Chart border (ticket 1127)', () => {
+describe('the File size estimate with Empty grid (ticket 1127)', () => {
   it('weighs the empty positions\' crosses only with Empty grid on, on the overview; the picture, the Cover page, shows none', () => {
     for (const size of [40, 150]) {
       const off = factsOf('loom', size, size)
@@ -63,8 +63,8 @@ describe('the File size estimate with Empty grid and Chart border (ticket 1127)'
     expect(estimatePdf(factsOf('loom', 150, 150, { emptyGrid: true }), 300).bytes).toBeGreaterThan(estimatePdf(factsOf('loom', 150, 150), 300).bytes)
   })
 
-  it('counts the same pages whatever either says', () => {
-    for (const choices of [{}, { emptyGrid: true }, { chartBorder: true }, { emptyGrid: true, chartBorder: true }]) {
+  it('counts the same pages whatever it says', () => {
+    for (const choices of [{}, { emptyGrid: true }]) {
       expect(factsOf('loom', 150, 150, choices).pdfPages).toBe(factsOf('loom', 150, 150).pdfPages)
     }
   })

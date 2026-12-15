@@ -54,13 +54,10 @@ export interface FrameTranslations {
     blackAndWhiteLabel: string
     blackAndWhiteInfoLabel: string
     blackAndWhiteLine: string
-    /** Empty grid and Chart border (ticket 1127, ExportPanel card): the empty positions' outline and cross, and the chart's rim. */
+    /** Empty grid (ticket 1127, ExportPanel card): the empty positions' outline and cross. */
     emptyGridLabel: string
     emptyGridInfoLabel: string
     emptyGridLine: string
-    chartBorderLabel: string
-    chartBorderInfoLabel: string
-    chartBorderLine: string
     largeBeadsLabel: string
     largeBeadsInfoLabel: string
     largeBeadsLine: string
@@ -81,7 +78,6 @@ export interface FrameTranslations {
     fileWordCover: string
     fileWordBlackAndWhite: string
     fileWordEmptyGrid: string
-    fileWordChartBorder: string
     fileWordLargeBeads: string
     fileWordRowByRow: string
     fileNameEdit: string

@@ -278,7 +278,7 @@
   --print-ruler-fit: 80%; /* Ticket 1129 (approved 2026-11-19, ticket 1123): the most of its bead the page's widest ruler number takes, a column number of its column's width and a row number's digits of its row's height. Every ruler number on a page is one size, the largest that keeps the widest within this and its band, at most print-letter (approved 2026-11-20): the one exception to the 6.5 pt floor; every row and column is numbered. */
   --print-line-cell: 0.1mm; /* Each colored bead's own border round its cell, in line-strong, so neighbours share one hairline (ticket 1126); an empty position's cell line while Empty grid is on. */
   --print-line-five: 0.18mm; /* A Custom frame's Seams, in field-line. The chart has no line after every 5th or 10th bead (ticket 1126). */
-  --print-pad-line: 0.2mm; /* The chart's one rim (ticket 1126), print-rim-gap round its outermost beads with the ruler numbers outside it, and the Word chart's key strip, in faint; no fill. The rim shows while Chart border is on (ticket 1127). */
+  --print-pad-line: 0.2mm; /* The chart's one rim (ticket 1126), print-rim-gap round its outermost beads with the ruler numbers outside it, and the Word chart's key strip, in faint; no fill. */
   --print-pad-radius: 2mm; /* Corner radius of the chart's rim. */
   --print-rim-gap: 1mm; /* How far the chart's one rounded rim (print-pad-line, print-pad-radius) stands clear of the trimmed chart's outermost beads, an even margin on every side; the ruler numbers stand outside the rim, in the rest of the print-ruler band (ticket 1126). */
   --print-overlap-tint: 60%; /* How far the overlap beads' colors are mixed toward white; their letters muted, their numbers faint. */

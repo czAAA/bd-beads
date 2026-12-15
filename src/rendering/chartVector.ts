@@ -224,19 +224,18 @@ const SOLID_INSET = mm(0.1)
 /** A cell edge, the same for both beads it lies between. */
 const edgeKey = (horizontal: boolean, at: number, from: number, to: number) => [horizontal ? 'h' : 'v', at, Math.min(from, to), Math.max(from, to)].map((value) => (typeof value === 'number' ? Math.round(value * 100) : value)).join(':')
 
-/** What a chart draws besides its colored beads (PrintChartPage card): the one rim round them (ticket 1126) and the empty
- * positions' outline and cross, as the Export panel's Chart border and Empty grid say (ticket 1127). */
+/** What a chart draws besides its colored beads and the one rim round them (PrintChartPage card, ticket 1126): the empty
+ * positions' outline and cross, as the Export panel's Empty grid says (ticket 1127). */
 interface ChartLook {
-  rim: boolean
   emptyGrid: boolean
 }
 
-/** The switches as they start: the rim on, the empty positions bare paper. */
-const DEFAULT_LOOK: ChartLook = { rim: true, emptyGrid: false }
+/** The switch as it starts: the empty positions bare paper. */
+const DEFAULT_LOOK: ChartLook = { emptyGrid: false }
 
-/** The chart's look in an export's words (ticket 1127): Chart border shows the rim, Empty grid the empty positions. */
-export function chartLookOf(words: Pick<PrintText, 'emptyGrid' | 'chartBorder'>): ChartLook {
-  return { rim: !!words.chartBorder, emptyGrid: !!words.emptyGrid }
+/** The chart's look in an export's words (ticket 1127): Empty grid shows the empty positions. */
+export function chartLookOf(words: Pick<PrintText, 'emptyGrid'>): ChartLook {
+  return { emptyGrid: !!words.emptyGrid }
 }
 
 /** A box grown by `by` on every side. */
@@ -260,7 +259,7 @@ function drawPart(content: PageDrawing, project: Project, plan: PrintPlan, part:
   // The chart's one rim, `print-rim-gap` clear of its outermost beads; the ruler numbers stand outside it (ticket 1126).
   const rim = outset(chart, mm(RIM_GAP_MM))
   const { colors } = ink
-  if (look.rim) content.roundRect(rim.x * K, rim.y * K, rim.width * K, rim.height * K, PAD_RADIUS, { stroke: colors.faint, lineWidth: PAD_LINE })
+  content.roundRect(rim.x * K, rim.y * K, rim.width * K, rim.height * K, PAD_RADIUS, { stroke: colors.faint, lineWidth: PAD_LINE })
 
   const custom = customChart(project, part.region, plan.zoom, plan.frame)
   if (custom) {
@@ -342,7 +341,7 @@ function drawPart(content: PageDrawing, project: Project, plan: PrintPlan, part:
 
   drawOverlapLine(content, part, pad, chart, stepAcross, stepDown, ink)
 
-  // Rulers: every row and column numbered (ticket 1129), outside the rim, where they stay with Chart border off (1126).
+  // Rulers: every row and column numbered (ticket 1129), outside the rim.
   const columns = Array.from({ length: lastAcross + 1 }, (_, index) => ({
     value: acrossNumber(plan.trim, firstIndexAcross + index),
     at: chart.x + index * stepAcross + (grid.beadAcross * plan.zoom) / 2,

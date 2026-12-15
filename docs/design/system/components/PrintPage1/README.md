@@ -23,10 +23,10 @@ The chart on this page, whole or in strips, and the overview are trimmed to the 
 
 Signed off by the owner on 2026-11-19 (ticket 1123). Where this page's description above says otherwise, this wins:
 
-- **The chart** on this page, whole or in strips, is the new chart (PrintChartPage card): no lines between beads and no bold edge, one rounded rim round the beads with the numbers outside it (1126; its switch Chart border, 1127), empty positions bare unless Empty grid is on (1127), and every row and column numbered from 1 (1129).
+- **The chart** on this page, whole or in strips, is the new chart (PrintChartPage card): no lines between beads and no bold edge, one rounded rim round the beads with the numbers outside it (1126), empty positions bare unless Empty grid is on (1127), and every row and column numbered from 1 (1129).
 - **The overview** follows Empty grid (1127): off, an empty position is bare board; on, it carries the small `faint` cross. It keeps a number every 5 (every 10 when the beads are small) and its hairline every 10, counted as the chart's rulers count (1129): from 1 at the trimmed piece's left and top, whichever way it is turned, all regular in `muted`. Its numbers are one size too, as a chart page's are (approved 2026-11-20): 6.5 pt, or one smaller size for all of them where its widest number would not fit 80% of the room between two numbers. Its cut pills use those numbers ("76 →", "51 ↓").
 
-The owner agreed to these overview rules on 2026-11-19 (ticket 1123). The overview has no rim: its board and its rulers stay as they are, whatever Chart border says.
+The owner agreed to these overview rules on 2026-11-19 (ticket 1123). The overview has no rim: its board and its rulers stay as they are.
 
 ## Acceptance
 

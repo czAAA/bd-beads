@@ -32,7 +32,7 @@ import { frameShapeOf } from '../../domain/frameShape'
 import { controlAction } from '../../composables/shell/controlRegistry'
 
 // The export rows (tickets 568, 0652, 0916, 1095, 1096, 1121; ExportPanel card): PNG, PDF and Motif (a Motif file) in one
-// row, each saying on hover what it gives, "Saves as" (the PDF's name with its pencil), Export quality folded, Cover page, Black and white, Empty grid, Chart border (ticket 1127), Large beads, Row by row. One component for the Frame panel's Export
+// row, each saying on hover what it gives, "Saves as" (the PDF's name with its pencil), Export quality folded, Cover page, Black and white, Empty grid (ticket 1127), Large beads, Row by row. One component for the Frame panel's Export
 // section and the Export panel; the slot holds what a panel adds under the switches (the Frame panel's Letters).
 const props = defineProps<{
   project: Project
@@ -67,9 +67,9 @@ const frame = computed(() => frameOf(props.project))
 const customFrame = computed(() => !!frame.value && !!frameShapeOf(frame.value) && customFrameInBeta(frame.value.shape))
 /** The Export quality on this device (ticket 576): one choice for the picture and the chart. */
 const quality = useExportQuality()
-/** Cover page, Black and white, Empty grid, Chart border, Large beads and Row by row on this device (tickets 0916, 1096,
+/** Cover page, Black and white, Empty grid, Large beads and Row by row on this device (tickets 0916, 1096,
  * 1127): the PDF's pages, its count and its look follow them at once. */
-const { cover, blackAndWhite, emptyGrid, chartBorder, largeBeads, rowByRow, choices } = usePrintChoices()
+const { cover, blackAndWhite, emptyGrid, largeBeads, rowByRow, choices } = usePrintChoices()
 /** The print code the estimate is worked out with (ticket 0991): asked for as the rows first show, not with the page. */
 const printCode = shallowRef<PrintCode>()
 loadPrintCode().then(
@@ -247,7 +247,6 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
     <PanelSwitchRow v-model="cover" :label="t.frame.coverPageLabel" :info-label="t.frame.coverPageInfoLabel" :body="t.frame.coverPageLine" testid="export-cover-page" />
     <PanelSwitchRow v-model="blackAndWhite" :label="t.frame.blackAndWhiteLabel" :info-label="t.frame.blackAndWhiteInfoLabel" :body="t.frame.blackAndWhiteLine" testid="export-black-and-white" />
     <PanelSwitchRow v-model="emptyGrid" :label="t.frame.emptyGridLabel" :info-label="t.frame.emptyGridInfoLabel" :body="t.frame.emptyGridLine" testid="export-empty-grid" />
-    <PanelSwitchRow v-model="chartBorder" :label="t.frame.chartBorderLabel" :info-label="t.frame.chartBorderInfoLabel" :body="t.frame.chartBorderLine" testid="export-chart-border" />
     <PanelSwitchRow v-if="largeBeadsShown" v-model="largeBeads" :label="t.frame.largeBeadsLabel" :info-label="t.frame.largeBeadsInfoLabel" :body="t.frame.largeBeadsLine" testid="export-large-beads" />
     <PanelSwitchRow v-model="rowByRow" :label="t.frame.rowByRowLabel" :info-label="t.frame.rowByRowInfoLabel" :body="t.frame.rowByRowLine" testid="export-row-by-row" />
   </component>

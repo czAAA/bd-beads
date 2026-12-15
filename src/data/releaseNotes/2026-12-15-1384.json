@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-15",
+  "kind": "changed",
+  "line": {
+    "en": "Exported charts always have their border: the Chart border switch is gone",
+    "ru": "У схем в экспорте теперь всегда есть контур: переключателя «Контур схемы» больше нет",
+    "uk": "Схеми в експорті тепер завжди мають контур: перемикача «Контур схеми» більше немає",
+    "be": "Схемы ў экспарце цяпер заўсёды маюць контур: пераключальніка «Контур схемы» больш няма",
+    "zh": "导出的图样现在总是带边线：图样边线开关已移除",
+    "es": "Los esquemas exportados siempre llevan borde: el interruptor Borde del esquema ya no está",
+    "pl": "Wyeksportowane schematy zawsze mają obramowanie: przełącznika Obramowanie schematu już nie ma"
+  }
+}
