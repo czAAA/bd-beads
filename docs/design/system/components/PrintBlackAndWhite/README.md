@@ -9,7 +9,7 @@ It is a one-ink design, not the color pages turned grey. A 600 dpi office printe
 ## One ink
 
 - **All text and all lines are pure black** (`#000000`). What the color pages set in `muted` or `faint` is black here; weight and size carry the order instead (the rulers' tens bold, the fives regular).
-- **Lines** keep their widths (`print-line-cell`, `print-pad-line`, and `print-line-five` for a Custom frame's Seams) and are all black: each bead's own `print-line-cell` border, the chart's rounded rim while Chart border is on, and the Seams. A solid black bead keeps 0.2 mm of paper round it in place of its border. The chart has no line every 5 or 10 and no bold edge (ticket 1126). Every ruler number is regular, the tens no longer bold (ticket 1129).
+- **Lines** keep their widths (`print-line-cell`, `print-pad-line`, and `print-line-five` for a Custom frame's Seams) and are all black: each bead's own `print-line-cell` border, the chart's rounded rim, and the Seams. A solid black bead keeps 0.2 mm of paper round it in place of its border. The chart has no line every 5 or 10 and no bold edge (ticket 1126). Every ruler number is regular, the tens no longer bold (ticket 1129).
 - **Nothing is accent**: the technique word, the lines where chart parts meet, the part labels, the mini map's current part (filled black) and the X1 mark (`bd-beads-mark-ink.svg`) are black.
 
 ## A bead's tone

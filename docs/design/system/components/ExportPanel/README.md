@@ -49,17 +49,16 @@ The Canvas strip's Export button, a Frame's sheet's Export button and the Select
 - **Life:** it closes when the Selection is dropped or the tool changes, and stays open, its page count and "Saves as" following, while the Selection is moved or resized (a press on the canvas or the bar leaves it open).
 - Left out on purpose: Row progress on a part chart.
 
-### Empty grid and Chart border (ticket 1127; in the app)
+### Empty grid (ticket 1127; in the app)
 
-Signed off by the owner on 2026-11-19 (ticket 1123), Chart border approved on 2026-11-20:
+Signed off by the owner on 2026-11-19 (ticket 1123). The Chart border switch of 2026-11-20 is gone: the rim is always on.
 
-- **Two more switches, Empty grid, then Chart border**, right after Cover page and Black and white (ticket 1096), so the order is Cover page, Black and white, Empty grid, Chart border, Large beads (where it shows), Row by row.
+- **One more switch, Empty grid**, right after Cover page and Black and white (ticket 1096), so the order is Cover page, Black and white, Empty grid, Large beads (where it shows), Row by row.
   - **Empty grid** ("What Empty grid does"). A PanelSwitchRow like the others, with its Info button; off at first and remembered on the device like them. Off, an empty position on the PDF's charts and overview is bare paper or bare board; on, it gets its outline and small cross (PrintChartPage card). It adds or removes no page.
-  - **Chart border** ("What Chart border does"). The same kind of row, remembered on the device, **on at first**. On, every chart has its one rounded rim, 1 mm round the beads with the ruler numbers outside it (PrintChartPage card); off, nothing goes round the chart and the numbers keep their places. It changes the PDF's charts only (not the overview or the Cover page) and adds or removes no page.
-- **Their file words**, `empty-grid` and `chart-border` in English (`copy/frame.md`), come after Cover page's (and Black and white's) in the name, in the panel's order, each while its switch is on: `peacock-cuff-ada-lind_cover_black-and-white_empty-grid_chart-border.pdf`. Chart border is on at first, so a name made with the switches as they start ends `_cover_chart-border`.
-- While Picture is still page 1 (until ticket 1096's Picture saves the Cover page), the picture is that page, so its chart and overview follow both switches too; their Info bodies don't say so yet, as the Cover page shows no empty positions and no rim and that sentence goes once Picture saves it.
+- **Its file word**, `empty-grid` in English (`copy/frame.md`), comes after Cover page's (and Black and white's) in the name, while its switch is on: `peacock-cuff-ada-lind_cover_black-and-white_empty-grid.pdf`.
+- While Picture is still page 1 (until ticket 1096's Picture saves the Cover page), the picture is that page, so its chart and overview follow both switches too; their Info bodies don't say so yet, as the Cover page shows no empty positions and that sentence goes once Picture saves it.
 
-The owner agreed to Empty grid's file word and its place after Black and white, and asked for the rim's switch, on 2026-11-19 (ticket 1123). The owner approved Chart border's name, default, Info body and file word on 2026-11-20.
+The owner agreed to Empty grid's file word and its place after Black and white on 2026-11-19 (ticket 1123).
 
 ### With no Frame
 

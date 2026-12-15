@@ -92,16 +92,16 @@ function rulerTexts(project: Project, plan: PrintPlan, parts: PrintPlan['parts']
   return found
 }
 
-/** Empty grid and Chart border both on (ticket 1127): the empty positions' outline and cross, and the rim. */
-const EMPTY_GRID_ON = { rim: true, emptyGrid: true }
+/** Empty grid on (ticket 1127): the empty positions' outline and cross. */
+const EMPTY_GRID_ON = { emptyGrid: true }
 
 /** The parts drawn as PDF operators. */
-function pdfOf(project: Project, plan: ReturnType<typeof planPrint>, parts: ReturnType<typeof planPrint>['parts'], letters: Record<string, string>, height = plan.page.height, look?: { rim: boolean; emptyGrid: boolean }) {
+function pdfOf(project: Project, plan: ReturnType<typeof planPrint>, parts: ReturnType<typeof planPrint>['parts'], letters: Record<string, string>, height = plan.page.height, look?: { emptyGrid: boolean }) {
   const content = new PdfContent(height * K)
   return { content, pads: drawChartParts(content, project, plan, parts, letters, undefined, look) }
 }
 
-function chartOf(shown: Project, part = 0, look?: { rim: boolean; emptyGrid: boolean }) {
+function chartOf(shown: Project, part = 0, look?: { emptyGrid: boolean }) {
   // As the export lays the Project before it plans a chart: a new peyote Project lies at 90 on the Table (ticket 1237).
   const project = laidAsExported(shown)
   const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
@@ -494,27 +494,6 @@ describe('the chart has no bold lines, each bead its own border and one rim (tic
     expect(new Set(numbers.filter((number) => number.align === 'left').map((number) => number.x.toFixed(3)))).toEqual(new Set([(rim.x + rim.width + mmPt(1.3)).toFixed(3)]))
   })
 
-  it('draws neither the rim nor the empty positions\' outline and cross with the look\'s switches off, the numbers in place', () => {
-    const project = schema('loom', 30, 30)
-    const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
-    const on = drawn(project, plan, plan.parts)
-    const off: string[] = []
-    const numbers: string[] = []
-    const recorder: PageDrawing = {
-      fillRect: () => {},
-      lines: (segments, width, color) => segments.length && off.push(`${width} ${color}`),
-      roundRect: (...args) => off.push(`round ${args[5].fill ?? 'none'}`),
-      polygon: () => {},
-      text: (value, x, baseline) => /^\d+$/.test(value) && numbers.push(`${value} ${x} ${baseline}`),
-    }
-    drawChartParts(recorder, project, plan, plan.parts, LETTERS, undefined, { rim: false, emptyGrid: false })
-
-    expect(on.rims).toHaveLength(1)
-    expect(off.filter((kind) => kind === 'round none')).toEqual([])
-    expect(off.filter((kind) => kind === `${cell.width} ${PRINT_COLORS.faint}`)).toEqual([])
-    expect(numbers).toEqual(on.numbers.map(({ value, x, baseline }) => `${value} ${x} ${baseline}`))
-  })
-
   /** A round-bead loom Schema, 12 × 12, its first row painted `color`. */
   function roundRow(color: string): Project {
     const base = createProject({ technique: 'loom', beadId: 'toho/round/8-0', size: { width: 12, height: 12, unit: 'beads' } })
@@ -637,9 +616,9 @@ describe('a Custom frame\'s chart page (ticket 0594)', () => {
   })
 })
 
-describe('Empty grid and Chart border (ticket 1127)', () => {
+describe('Empty grid (ticket 1127)', () => {
   /** Every call a chart's parts make, in order, as text: what the page would draw. */
-  function calls(project: Project, plan: PrintPlan, look: { rim: boolean; emptyGrid: boolean }) {
+  function calls(project: Project, plan: PrintPlan, look: { emptyGrid: boolean }) {
     const made: string[] = []
     const recorder: PageDrawing = {
       fillRect: (...args) => made.push(`fill ${JSON.stringify(args)}`),
@@ -653,21 +632,9 @@ describe('Empty grid and Chart border (ticket 1127)', () => {
   }
   const faint = (made: string[]) => made.filter((call) => call.includes(`"stroke":"${PRINT_COLORS.faint}"`) || call.startsWith(`lines ${mmPt(0.1)} ${PRINT_COLORS.faint}`))
 
-  it('reads the look from the export\'s words: the rim with Chart border, the empty positions with Empty grid, neither as the words start', () => {
-    expect(chartLookOf({})).toEqual({ rim: false, emptyGrid: false })
-    expect(chartLookOf({ chartBorder: true })).toEqual({ rim: true, emptyGrid: false })
-    expect(chartLookOf({ emptyGrid: true, chartBorder: true })).toEqual({ rim: true, emptyGrid: true })
-  })
-
-  it('with Chart border off draws everything but the rim, each in its place', () => {
-    const project = schema('loom', 30, 30)
-    const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
-    const on = calls(project, plan, EMPTY_GRID_ON)
-    const off = calls(project, plan, { rim: false, emptyGrid: true })
-    const rims = on.filter((call) => call.startsWith('round') && !call.includes('"fill"'))
-
-    expect(rims).toHaveLength(1)
-    expect(off).toEqual(on.filter((call) => call !== rims[0]))
+  it('reads the look from the export\'s words: the empty positions with Empty grid, not as the words start', () => {
+    expect(chartLookOf({})).toEqual({ emptyGrid: false })
+    expect(chartLookOf({ emptyGrid: true })).toEqual({ emptyGrid: true })
   })
 
   it('with Empty grid off leaves every empty position bare paper and draws the colored beads as with it on', () => {
@@ -675,7 +642,7 @@ describe('Empty grid and Chart border (ticket 1127)', () => {
     const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
     const part = plan.parts[0]!
     const on = calls(project, plan, EMPTY_GRID_ON)
-    const off = calls(project, plan, { rim: true, emptyGrid: false })
+    const off = calls(project, plan, { emptyGrid: false })
 
     // No faint cross and no empty position's border; the fills, the letters, the numbers and the rim are the same.
     expect(faint(on).length).toBeGreaterThan(0)
@@ -700,7 +667,7 @@ describe('Empty grid and Chart border (ticket 1127)', () => {
     // Two opposite corners painted, so the trimmed chart keeps its 14 empty positions.
     const project = withLayers(base, { frame: { ...frameOf(base)!, beads: { 0: { 0: DARK }, 3: { 3: DARK } } } })
     const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
-    const edged = (emptyGrid: boolean) => calls(project, plan, { rim: false, emptyGrid }).filter((call) => call.startsWith('round') && !call.includes('"fill"') && call.includes(PRINT_COLORS.lineStrong))
+    const edged = (emptyGrid: boolean) => calls(project, plan, { emptyGrid }).filter((call) => call.startsWith('round') && !call.includes('"fill"') && call.includes(PRINT_COLORS.lineStrong))
 
     expect(edged(true)).toHaveLength(14)
     expect(edged(false)).toHaveLength(0)
@@ -714,7 +681,7 @@ describe('Empty grid and Chart border (ticket 1127)', () => {
     const plan = planWithKey(project, { frame: frameIdIn(project) })
     expect(plan.parts).toHaveLength(1)
     const part = plan.parts[0]!
-    const empties = (look: { rim: boolean; emptyGrid: boolean }) => {
+    const empties = (look: { emptyGrid: boolean }) => {
       const outlines: (readonly (readonly [number, number])[])[] = []
       const recorder: PageDrawing = {
         fillRect: () => {},
@@ -734,7 +701,7 @@ describe('Empty grid and Chart border (ticket 1127)', () => {
     expect(outlines.length).toBeGreaterThan(0)
     expect(outlines.every((points) => points.every(inside))).toBe(true)
     expect(outlines.length).toBeLessThan(centred.length)
-    expect(empties({ rim: true, emptyGrid: false }).outlines).toEqual([])
+    expect(empties({ emptyGrid: false }).outlines).toEqual([])
   })
 })
 

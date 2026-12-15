@@ -54,14 +54,7 @@ describe('page 1 of the PDF', () => {
     expect(drawPageOne(project, words, layout, layout.plan).drawing).toBeUndefined()
   })
 
-  it('draws its chart with the rim only with Chart border on, and its overview\'s crosses only with Empty grid on (ticket 1127)', () => {
-    const small = fixtureProject({ technique: 'loom', columns: 20, rows: 20 })
-    const chart = (chartBorder: boolean) => {
-      const words = printText(small, en, 'en', new Date(), { chartBorder }, frameIdIn(small))
-      return drawPageOne(small, words, pageOneLayout(small, words), pageOneLayout(small, words).plan).drawing!.split('\n').filter((line) => line.includes(' c ') && line.endsWith(' S')).length
-    }
-    expect(chart(true) - chart(false)).toBe(1)
-
+  it('draws its overview\'s crosses only with Empty grid on (ticket 1127)', () => {
     const big = fixtureProject({ technique: 'loom', columns: 150, rows: 150 })
     const crosses = (emptyGrid: boolean) => {
       const words = printText(big, en, 'en', new Date(), { emptyGrid }, frameIdIn(big))

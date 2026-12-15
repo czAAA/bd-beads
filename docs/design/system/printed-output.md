@@ -32,10 +32,10 @@ The chart, the overview, the PNG picture and the Cover page show only the rows a
 
 ## Approved 2026-11-19 (tickets 1126, 1127; in the app)
 
-Signed off by the owner on 2026-11-19 (ticket 1123; the claude.ai page "PDF chart, beads only", linked on the ticket). The PrintChartPage card has the detail; the rest of this file describes the chart with Empty grid and Chart border on, and where it says otherwise this section wins.
+Signed off by the owner on 2026-11-19 (ticket 1123; the claude.ai page "PDF chart, beads only", linked on the ticket). The PrintChartPage card has the detail; the rest of this file describes the chart with Empty grid on, and where it says otherwise this section wins.
 
 - **Lines** (1126, in the app): no lines inside the chart and no bold edge. The lines every 5 and 10 and the chart's 0.3 mm outer edge are gone (`print-line-five` stays for a Custom frame's Seams); each colored bead keeps its own slim border, `print-line-cell` in `line-strong`, so neighbours share one hairline and a staggered row is outlined bead by bead.
-- **One rounded rim** (approved 2026-11-20; 1126; its switch 1127): the pad's rounded outline (`print-pad-line`, `print-pad-radius`) moves in to `print-rim-gap` (1 mm) clear of the outermost beads, and the ruler numbers stand outside it. It is the only line round the chart, a Custom frame's too; no bead touches it. The Export panel's **Chart border** (approved 2026-11-20), on at first, shows it; off, nothing goes round the chart and the numbers keep their places. It is a rim where the owner first wanted no edge; the bold edge stays gone.
+- **One rounded rim** (approved 2026-11-20; 1126): the pad's rounded outline (`print-pad-line`, `print-pad-radius`) moves in to `print-rim-gap` (1 mm) clear of the outermost beads, and the ruler numbers stand outside it. It is the only line round the chart, a Custom frame's too; no bead touches it. It is always on. It is a rim where the owner first wanted no edge; the bold edge stays gone.
 - **Empty grid** (1127), a switch in the Export panel, off at first: off, an empty position on a chart or the overview is bare paper or bare board; on, it gets today's outline and small `faint` cross. Colored beads look the same either way.
 - **Letters always** is unchanged: every bead carries its Swatch letter. An empty position has no letter and no fill, and with Empty grid off no cross either: bare paper. A White bead keeps its border and its `ink` letter, which tell it from an empty position.
 
