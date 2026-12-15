@@ -17,7 +17,24 @@ import {
   type ColorSource,
   type FoundColorChoice,
 } from '../../domain/convertColors'
-import { anchorOnPart, anchorWrapped, freeGridRange, gridLengthAsked, gridWidthRange, layGrid, onCanvas, openingGridWidth, turnedBackPoint, turnedBackRect, turnedForthPoint, seenBeadMm, type CanvasLie } from '../../domain/convertGrid'
+import {
+  anchorOnPart,
+  anchorWrapped,
+  beadsAlong,
+  freeGridRange,
+  gridLengthAsked,
+  gridWidthFor,
+  gridWidthRange,
+  layGrid,
+  onCanvas,
+  openingGridWidth,
+  staggerAcross,
+  turnedBackPoint,
+  turnedBackRect,
+  turnedForthPoint,
+  seenBeadMm,
+  type CanvasLie,
+} from '../../domain/convertGrid'
 import { flipPicture, fullCrop, partFlipped, partTurned, startingWidth, turnPicture, turnPictureBack, type PixelCrop } from '../../domain/convertSize'
 import { createProjectFromImage, type CreateProjectInput } from '../../domain/createProject'
 import { approximatePreviewColors, heldColorLookup, nearestColorLookup } from '../../domain/framingPreview'
@@ -212,13 +229,15 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
 
   /** The Bead as seen, in mm: its shape is the cell's while the Grid height follows it. */
   const beadMm = computed(() => seenBeadMm({ bead: bead.value, ...weave.value, turned: turned.value }))
+  /** The half bead a stagger running across adds to the width (ticket 1384). */
+  const stagger = computed(() => staggerAcross({ ...weave.value, turned: turned.value }))
   const gridBase = (at: PixelCrop) => ({ part: at, bead: bead.value, ...weave.value, turned: turned.value })
   /** The Grid width over a part: the one chosen, else the part's own start, held to its ends. */
   function gridOf(at: PixelCrop) {
     const base = gridBase(at)
     const range = gridWidthRange(base)
     // From a reference image the Canvas says the size; a picture on its own opens no coarser than 8 beads.
-    const opening = () => (lie.value ? lie.value.kept.width / lie.value.across : openingGridWidth(at.width / startingWidth(at, kind.value), range))
+    const opening = () => (lie.value ? lie.value.kept.width / lie.value.across : openingGridWidth(gridWidthFor(at.width, startingWidth(at, kind.value), stagger.value), range))
     const aspect = beadMm.value.height / beadMm.value.width
     const chosenHeight = chosenGridHeight.value
     if (chosenHeight === undefined || lie.value) {
@@ -227,7 +246,7 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     }
     // A free height (ticket 1380): each side held to its own ends.
     const asked = chosenGridWidth.value ?? opening()
-    const free = freeGridRange(at, { width: asked, height: chosenHeight })
+    const free = freeGridRange(at, { width: asked, height: chosenHeight }, stagger.value)
     const gridHeight = clamp(chosenHeight, free.height.min, free.height.max)
     return { base: { ...base, gridHeight }, range: free.width, gridWidth: clamp(asked, free.width.min, free.width.max), gridHeight, heightRange: free.height }
   }
@@ -278,9 +297,9 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     turned.value = !turned.value
   }
 
-  /** Width in beads sets the Grid width: the part's width over it. */
+  /** Width in beads sets the Grid width: the part's width over it, a stagger's half bead included (ticket 1384). */
   function setWidth(beads: number) {
-    chosenGridWidth.value = clamp(part.value.width / beads, gridNow.value.range.min, gridNow.value.range.max)
+    chosenGridWidth.value = clamp(gridWidthFor(part.value.width, beads, stagger.value), gridNow.value.range.min, gridNow.value.range.max)
   }
 
   /** The grid's size in cm: the beads each way × the bead as laid (beadMm), the grid's turn included; a stagger's half
@@ -884,6 +903,12 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     grid: laid,
     gridWidth: computed(() => gridNow.value.gridWidth),
     gridWidthRange: computed(() => gridNow.value.range),
+    /** Width in beads' ends: the beads the Grid width's ends lay across the part (ticket 1384). */
+    widthBeadsRange: computed(() => {
+      const { width } = part.value
+      const { min, max } = gridNow.value.range
+      return { min: beadsAlong(width, max, stagger.value), max: beadsAlong(width, min, stagger.value) }
+    }),
     setGridWidth,
     setWidth,
     setWidthCm,
