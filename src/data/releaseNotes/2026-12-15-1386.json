@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-15",
+  "kind": "fixed",
+  "line": {
+    "en": "The converter's Colors step opens at the colors the picture really gives, not every shade it samples",
+    "ru": "Шаг «Цвета» в конвертере открывается с числом цветов, которое картинка реально даёт, а не со всеми оттенками",
+    "uk": "Крок «Кольори» в конвертері відкривається з кількістю кольорів, яку картинка справді дає, а не з усіма відтінками",
+    "be": "Крок «Колеры» ў канвертары адкрываецца з колькасцю колераў, якую карцінка сапраўды дае, а не з усімі адценнямі",
+    "zh": "转换器的颜色步骤现在按图片实际给出的颜色数打开，而不是所有采样色调",
+    "es": "El paso Colores del conversor se abre con los colores que la imagen da de verdad, no con todos los tonos muestreados",
+    "pl": "Krok Kolory w konwerterze otwiera się z liczbą kolorów, które obraz naprawdę daje, a nie ze wszystkimi odcieniami"
+  }
+}

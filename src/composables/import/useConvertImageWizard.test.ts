@@ -225,7 +225,7 @@ describe('useConvertImageWizard colors (ticket 0747)', () => {
     const data = new Uint8ClampedArray(30 * 4)
     for (let x = 0; x < 30; x += 1) data.set(x < 10 ? [47, 111, 219, 255] : x < 20 ? [40, 100, 230, 255] : [230, 55, 70, 255], x * 4)
     const wizard = await setup({ width: 30, height: 1, data })
-    expect(wizard.found.value).toHaveLength(3)
+    expect(wizard.found.value).toHaveLength(2)
     expect(wizard.rows.value).toHaveLength(2)
     expect(wizard.usedColorCount.value).toBe(2)
 
@@ -242,6 +242,24 @@ describe('useConvertImageWizard colors (ticket 0747)', () => {
     expect(wizard.found.value).toHaveLength(1)
     wizard.setMaxColors(99)
     expect(wizard.maxColors.value).toBe(3)
+  })
+
+  it('offers the colors the picture gives as beads, not every shade it samples (ticket 1386)', async () => {
+    // Three sampled shades, two of them one blue: the slider offers 2 and opens there.
+    const data = new Uint8ClampedArray(30 * 4)
+    for (let x = 0; x < 30; x += 1) data.set(x < 10 ? [47, 111, 219, 255] : x < 20 ? [40, 100, 230, 255] : [230, 55, 70, 255], x * 4)
+    const wizard = await setup({ width: 30, height: 1, data })
+    expect(wizard.colorsMax.value).toBe(2)
+    expect(wizard.maxColors.value).toBe(2)
+  })
+
+  it('still opens at 12 a picture whose colors stay apart as beads (ticket 1386)', async () => {
+    const data = new Uint8ClampedArray(20 * 4)
+    for (let x = 0; x < 20; x += 1) data.set([x * 12, 255 - x * 12, (x * 97) & 255, 255], x * 4)
+    const wizard = await setup({ width: 20, height: 1, data })
+    wizard.setSource('exact')
+    expect(wizard.colorsMax.value).toBe(20)
+    expect(wizard.maxColors.value).toBe(12)
   })
 
   it('offers at most 256 colors of a picture that has more: a pattern, not the picture itself', async () => {

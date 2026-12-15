@@ -14,6 +14,7 @@ import {
   newProjectPalette,
   NO_LEAST_COLOR_BEADS,
   type ReductionRequest,
+  reduceRequested,
   type ColorSource,
   type FoundColorChoice,
 } from '../../domain/convertColors'
@@ -536,16 +537,28 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   })
   const finishes = useConvertFinishes({ start: startFinishes, source, sourceTargets: finishTargets })
   // Until its catalog has loaded, a catalog matches to the Bead's default colors, so the preview never shows bare pixels.
+  /** The codes a catalog gives before the Finishes narrow them: the Bead's default colors until it has loaded. */
+  const everyTarget = computed(() => (beadTargets.value.length === 0 ? builtInTargets(builtIns.value) : beadTargets.value))
   const targets = computed(() => {
     if (source.value === 'exact') return undefined
-    return beadTargets.value.length === 0 ? builtInTargets(builtIns.value) : finishes.targets.value
+    return beadTargets.value.length === 0 ? everyTarget.value : finishes.targets.value
   })
 
   const frameSampled = computed(() => rest.value && frameColors(rest.value.sampled, rest.value.grid))
-  /** Every color the part has (the Colors slider's max, ConvertImage card): the distinct colors its beads sample, at
-   * most MAX_IMAGE_COLORS, since a pattern of more would not be one. */
+  /** Every distinct color its beads sample, shades and all: what colorsDelivered merges, and what says a part has more
+   * colors than MAX_IMAGE_COLORS, since a pattern of more would not be one. */
   const colorsFound = computed(() => Math.max(MIN_IMAGE_COLORS, frameSampled.value?.counts.size ?? MIN_IMAGE_COLORS))
-  const colorsMax = computed(() => Math.min(MAX_IMAGE_COLORS, colorsFound.value))
+  /** The colors the part gives as beads when every sampled color is asked for: sampled shades that match one code count
+   * once (ticket 1386). Under the picture's own colors nothing merges; past MAX_IMAGE_COLORS the cap is the answer. */
+  const colorsDelivered = computed(() => {
+    const counts = frameSampled.value?.counts
+    if (!counts || counts.size > MAX_IMAGE_COLORS) return colorsFound.value
+    // Every code of the catalog, not only the ticked Finishes': fewer codes there is the Finish row's own note.
+    const every = source.value === 'exact' ? undefined : everyTarget.value
+    const all = reduceRequested({ counts, asked: counts.size, targets: every, choices: choices.value, leastBeads: NO_LEAST_COLOR_BEADS })
+    return Math.max(MIN_IMAGE_COLORS, beadColorRows(matchFoundColors(all, every, choices.value, NO_LEAST_COLOR_BEADS)).length)
+  })
+  const colorsMax = computed(() => Math.min(MAX_IMAGE_COLORS, colorsDelivered.value))
   /** Whether the part has more colors than the slider offers, so the hint says so. */
   const colorsCapped = computed(() => colorsFound.value > MAX_IMAGE_COLORS)
   /** The number of colors: 12 at first, or every color where that is fewer; a part with fewer colors pulls it down. */
