@@ -4,7 +4,10 @@
 /** @internal Its test checks every name against the design system's icon files. */
 export const ICON_NAMES = [
   'account',
+  'add-to-dock',
+  'add-to-home',
   'add-to-shelf',
+  'apple-share',
   'arrow-down',
   'arrow-left',
   'arrow-right',
@@ -48,6 +51,7 @@ export const ICON_NAMES = [
   'image',
   'import',
   'info',
+  'install',
   'keyboard',
   'library',
   'link',

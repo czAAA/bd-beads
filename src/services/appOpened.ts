@@ -1,6 +1,7 @@
 import { BUILD_VERSION } from '../data/build'
 import { openPing, utcDay, type OpenPing } from '../domain/appOpened'
 import { browserDevicePreferences, type DevicePreferences } from './devicePreferences'
+import { runsInstalled } from './installApp'
 
 // The day's count of app opens (ticket 1209, ADR 0102): once a UTC day the editor tells the backend it was opened,
 // with no credentials and nothing that says who. Nothing is shown and nothing waits for it.
@@ -60,12 +61,11 @@ export function privacyControlSent(): boolean {
 }
 
 function browserPlace(): OpenCountPlace {
-  const standalone = (navigator as { standalone?: boolean }).standalone === true
   return {
     host: location.hostname,
     privacyControl: privacyControlSent(),
     automated: navigator.webdriver === true,
-    installed: standalone || (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches),
+    installed: runsInstalled(window),
   }
 }
 

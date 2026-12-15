@@ -2,6 +2,14 @@ import type { PanelsTranslations } from '../translations/panels'
 
 export const panels: PanelsTranslations = {
   panels: {
+    install: {
+      title: 'Встановити застосунок',
+      iosShare: 'Торкніться «Поширити»',
+      iosAdd: 'Виберіть «На Початковий екран»',
+      macFile: 'Відкрийте меню «Файл»',
+      macAdd: 'Виберіть «Додати на панель Dock»',
+      ownLibrary: 'Встановлений застосунок має власну бібліотеку проєктів, спочатку порожню. Спершу «Експортувати бібліотеку», потім у застосунку «Імпортувати файл».',
+    },
     back: 'Назад',
     menu: {
       projects: 'Проєкти',

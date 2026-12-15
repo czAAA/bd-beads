@@ -6,6 +6,10 @@ import { useHelpDevice } from '../../composables/ui/useKeyHints'
 // What an empty Project says (FirstRunHints card, tickets 0920, 1200): a tool's name is a word set off as `**Name**`,
 // `{key}` the save key; no chips or icons. Decoration only: hidden from screen readers and pointers, so the first
 // press on the canvas paints the first bead.
+defineProps<{
+  /** An Installed app with a library of its own, still empty (ticket 1385): where the browser's Projects are. */
+  installedHint?: boolean
+}>()
 const { t } = useI18n()
 const { device, modKey } = useHelpDevice()
 
@@ -45,6 +49,7 @@ const lines = computed(() => {
           </template>
         </p>
       </template>
+      <p v-if="installedHint" class="first-run-hints__storage" data-testid="first-run-installed">{{ t.canvas.firstRun.installed }}</p>
     </div>
   </div>
 </template>

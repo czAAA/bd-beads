@@ -2,6 +2,14 @@ import type { PanelsTranslations } from '../translations/panels'
 
 export const panels: PanelsTranslations = {
   panels: {
+    install: {
+      title: '安装应用',
+      iosShare: '轻点“分享”',
+      iosAdd: '选择“添加到主屏幕”',
+      macFile: '打开“文件”菜单',
+      macAdd: '选择“添加到程序坞”',
+      ownLibrary: '安装的应用有自己的项目库，一开始是空的。请先“导出项目库”，再在应用中“导入文件”。',
+    },
     back: '返回',
     menu: {
       projects: '项目',

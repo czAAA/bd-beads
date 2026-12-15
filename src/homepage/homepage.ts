@@ -34,6 +34,7 @@ import { leaveWithBox } from './boxHandoff'
 import { keepDemoCopy, type DemoSnapshot } from './demoCopy'
 import { editorUrl, hasArrived, markArrived, shouldOpenEditor, WHATS_NEW_HASH } from './homepageRoute'
 import HomePage from './HomePage.vue'
+import { browserInstallApp } from '../services/installApp'
 
 // The Homepage is its own page beside the editor (ticket 77), at the main address (ticket 1052), so it starts the same
 // way main.ts does.
@@ -83,6 +84,9 @@ async function openDemoCopy(snapshot: DemoSnapshot) {
 async function exportAll(projects: Project[], sealed: SealedProject[], shelf: Shelf) {
   await downloadFile(libraryFileName(), await packLibraryFile(projects, sealed.map((project) => project.stored), new Map(), shelf, browserActivityLogStore.read()), 'application/json')
 }
+
+// The browser may offer its install dialog early (ticket 1385).
+browserInstallApp()
 
 // Only the language in use is fetched before the page starts (ticket 0616), and the count of Projects (spec 1018).
 void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), browserLibraryStore.count()]).then(([, counted]) => {

@@ -34,6 +34,7 @@ export const canvas: CanvasTranslations = {
       setFrame: 'Wybierz **Zaznacz**, a potem ustaw **ramkę**, aby eksportować lub zacząć postęp.',
       saveKeys: '{key} lub **Zapisz**, aby zapisać plik na tym urządzeniu.',
       saveTouch: '**Zapisz**, aby zapisać plik na tym urządzeniu.',
+      installed: 'Projekty utworzone w przeglądarce zostają tam. Tam Eksportuj bibliotekę, tutaj Importuj plik.',
     },
   },
   rowProgress: {

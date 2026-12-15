@@ -46,6 +46,8 @@ export interface CanvasTranslations {
       setFrame: string
       saveKeys: string
       saveTouch: string
+      /** In an Installed app with a library of its own, while it is empty (ticket 1385). */
+      installed: string
     }
   }
   rowProgress: {

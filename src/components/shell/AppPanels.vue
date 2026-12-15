@@ -3,6 +3,7 @@ import ExportPanel from '../canvas/ExportPanel.vue'
 import MenuPanel from './MenuPanel.vue'
 import SignInPanel from './SignInPanel.vue'
 import ShortcutsHelp from './ShortcutsHelp.vue'
+import InstallSteps from './InstallSteps.vue'
 import PanelHost from './PanelHost.vue'
 import NewProjectForm from '../project/NewProjectForm.vue'
 import StarterGallery from '../project/StarterGallery.vue'
@@ -10,7 +11,7 @@ import StarterSetup from '../project/StarterSetup.vue'
 import AppButton from '../ui/AppButton.vue'
 import ProjectsLibrary from '../project/ProjectsLibrary.vue'
 import ProjectPanel from '../project/ProjectPanel.vue'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { starterById, type StarterCategoryId, type StarterId } from '../../domain/starters'
 import { framesFull } from '../../domain/frameLimit'
 import { framesFullReason } from '../../i18n/framesFullReason'
@@ -129,6 +130,10 @@ const referencePanel = computed(() => ({
   notSaved: referenceImage.notSaved.value,
 }))
 
+/** Whose Install app steps Menu's Subpanel shows (ticket 1385); none while another Subpanel is its own. */
+const installSteps = ref<'ios' | 'mac'>()
+watch([openPanel, shortcutsOpen], () => (installSteps.value = undefined))
+
 /** The Starter gallery's category and Starter open (ticket 0596): a card sets its own as it pushes the next level. */
 const chosenCategory = ref<StarterCategoryId>()
 const chosenStarter = ref<StarterId>()
@@ -165,11 +170,11 @@ const chosenStarter = ref<StarterId>()
     v-if="openPanel === 'menu' || (openPanel === 'project' && activeProject)"
     :open="openPanel"
     :only="['menu', 'project']"
-    :sub-title="openPanel === 'project' ? t.starters.title : shortcutsOpen ? t.shortcutsHelp.title : signInOpen ? t.account.signIn : phoneSavedProjectsOpen ? t.projects.heading : t.projects.newProjectButton"
-    :sub-meta="openPanel === 'menu' && phoneSavedProjectsOpen && !signInOpen && !shortcutsOpen ? String(projects.length + sealed.length) : undefined"
+    :sub-title="openPanel === 'project' ? t.starters.title : installSteps ? t.panels.install.title : shortcutsOpen ? t.shortcutsHelp.title : signInOpen ? t.account.signIn : phoneSavedProjectsOpen ? t.projects.heading : t.projects.newProjectButton"
+    :sub-meta="openPanel === 'menu' && phoneSavedProjectsOpen && !signInOpen && !shortcutsOpen && !installSteps ? String(projects.length + sealed.length) : undefined"
     :sub-key="openPanel === 'menu' && shortcutsOpen ? '?' : undefined"
     :sub-width="openPanel === 'menu' && shortcutsOpen ? 'var(--panel-width-wide)' : undefined"
-    :sub-opener="shortcutsOpen ? 'menu-item-shortcuts' : undefined"
+    :sub-opener="installSteps ? 'menu-item-install' : shortcutsOpen ? 'menu-item-shortcuts' : undefined"
     :start-in-sub="openPanel === 'project' ? projectOpensOnStarters : shortcutsOpen || (page !== 'convert-image' && !menuOpensOnList && (menuOpensOnForm || projects.length + sealed.length === 0))"
     @close="openPanel = null"
   >
@@ -186,14 +191,15 @@ const chosenStarter = ref<StarterId>()
       :account="account"
       :may-open-sign-in="mayOpenSignIn"
       :account-unloaded="accountUnloaded"
-      @new-project="demo ? onStartDemoAfresh() : ((phoneSavedProjectsOpen = false), (signInOpen = false), (shortcutsOpen = false))"
-      @saved-projects="demo ? ((phoneSavedProjectsOpen = true), (signInOpen = false), (shortcutsOpen = false)) : onOpenLibrary()"
-      @sign-in="(signInOpen = true), (shortcutsOpen = false)"
+      @new-project="demo ? onStartDemoAfresh() : ((installSteps = undefined), (phoneSavedProjectsOpen = false), (signInOpen = false), (shortcutsOpen = false))"
+      @saved-projects="demo ? ((installSteps = undefined), (phoneSavedProjectsOpen = true), (signInOpen = false), (shortcutsOpen = false)) : onOpenLibrary()"
+      @sign-in="(installSteps = undefined), (signInOpen = true), (shortcutsOpen = false)"
       @sign-out="onSignOut"
       @delete-account="onRequestDeleteAccount"
       @update:input-mode="setInputMode"
       @update:handedness="setHandedness"
-      @shortcuts="(shortcutsOpen = true), (signInOpen = false), (phoneSavedProjectsOpen = false)"
+      @install-steps="(installSteps = $event), (signInOpen = false), (shortcutsOpen = false), (phoneSavedProjectsOpen = false)"
+      @shortcuts="(installSteps = undefined), (shortcutsOpen = true), (signInOpen = false), (phoneSavedProjectsOpen = false)"
       @feedback="onOpenFeedback"
     />
     <ProjectPanel
@@ -240,6 +246,12 @@ const chosenStarter = ref<StarterId>()
         />
       </template>
       <!-- Keyboard shortcuts (ticket 1159): Help's Subpanel, or what `?` opens Menu on. -->
+      <InstallSteps
+        v-else-if="installSteps && depth === 1"
+        :way="installSteps"
+        :nothing-to-export="projects.length + sealed.length === 0"
+        @export-library="onExportLibraryFile"
+      />
       <ShortcutsHelp v-else-if="shortcutsOpen && depth === 1" />
       <!-- Sign in (ticket 0078): the Account section's subpanel, also what Menu opens on back from Google refused. -->
       <SignInPanel

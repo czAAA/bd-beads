@@ -21,6 +21,15 @@ export interface SettingWords {
 export interface PanelsTranslations {
   /** The Menu and Project panels (spec 0440, ticket 443). */
   panels: {
+    /** Install app (ticket 1385): the Menu's row and its Subpanel, the steps under Apple's own names. */
+    install: {
+      title: string
+      iosShare: string
+      iosAdd: string
+      macFile: string
+      macAdd: string
+      ownLibrary: string
+    }
     /** The Back arrow of a Subpanel (spec 0478). */
     back: string
     menu: {

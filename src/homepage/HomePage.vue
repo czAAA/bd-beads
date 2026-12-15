@@ -52,6 +52,7 @@ import { HOMEPAGE_MAX_ZOOM_PERCENT, HOMEPAGE_MIN_ZOOM_PERCENT, useHomepageScale,
 import { fillBlanks } from '../domain/fillBlanks'
 import FeedbackSheet from '../components/shell/FeedbackSheet.vue'
 import ShortcutsHelp from '../components/shell/ShortcutsHelp.vue'
+import InstallSteps from '../components/shell/InstallSteps.vue'
 import ConfirmModal from '../components/ui/ConfirmModal.vue'
 import { useAccountFlow } from '../composables/shell/useAccountFlow'
 import { usePenInputMode } from '../composables/shell/usePenInputMode'
@@ -138,8 +139,12 @@ const toolsPosition = preferences.get('toolPillPosition')
 const pen = usePenInputMode(preferences)
 /** Whether Menu's Subpanel is Keyboard shortcuts rather than the Projects library (ticket 1159). */
 const shortcutsOpen = ref(false)
+/** Whose Install app steps the Subpanel shows (ticket 1385); none while another Subpanel is its own. */
+const installSteps = ref<'ios' | 'mac'>()
 watch(menuOpen, (open) => {
-  if (!open) shortcutsOpen.value = false
+  if (open) return
+  shortcutsOpen.value = false
+  installSteps.value = undefined
 })
 const themePick = useThemePick()
 const accountFlow = useAccountFlow({
@@ -457,6 +462,11 @@ async function showSavedProjects() {
   }
 }
 
+/** Export library, from the Projects library and from Install app's steps (ticket 1385). */
+function exportLibrary() {
+  if (library.value) emit('exportAll', library.value.projects.value, library.value.sealed.value, shelfFlow.shelf.value)
+}
+
 /** The phone bar's main button: into the editor as the strip's way in goes, a new visitor making their first Project. */
 function goIn() {
   if (isNew.value) emit('makeFirstProject')
@@ -543,10 +553,11 @@ const savedProjects = controlAction('saved-projects')
           v-if="menuOpen"
           open="menu"
           :only="['menu']"
-          :sub-title="shortcutsOpen ? t.shortcutsHelp.title : t.projects.heading"
-          :sub-meta="shortcutsOpen || libraryFailed ? undefined : String(count)"
+          :sub-title="installSteps ? t.panels.install.title : shortcutsOpen ? t.shortcutsHelp.title : t.projects.heading"
+          :sub-meta="installSteps || shortcutsOpen || libraryFailed ? undefined : String(count)"
           :sub-key="shortcutsOpen ? '?' : undefined"
           :sub-width="shortcutsOpen ? 'var(--panel-width-wide)' : undefined"
+          :sub-opener="installSteps ? 'menu-item-install' : undefined"
           @close="menuOpen = false"
         >
           <MenuPanel
@@ -562,17 +573,19 @@ const savedProjects = controlAction('saved-projects')
             :account-unloaded="accountFlow.accountUnloaded.value"
             @new-project="emit('newProject')"
             @open-editor="emit('openEditor')"
-            @saved-projects="(shortcutsOpen = false), showSavedProjects()"
+            @saved-projects="(installSteps = undefined), (shortcutsOpen = false), showSavedProjects()"
             @sign-in="emit('createAccount')"
             @sign-out="accountFlow.onSignOut"
             @delete-account="accountFlow.onRequestDeleteAccount"
             @update:input-mode="pen.setInputMode"
             @update:handedness="pen.setHandedness"
-            @shortcuts="shortcutsOpen = true"
+            @shortcuts="(installSteps = undefined), (shortcutsOpen = true)"
+            @install-steps="(installSteps = $event), (shortcutsOpen = false), showSavedProjects()"
             @feedback="feedback.onOpenFeedback"
           />
           <template #sub="{ depth }">
-            <ShortcutsHelp v-if="depth === 1 && shortcutsOpen" />
+            <InstallSteps v-if="depth === 1 && installSteps" :way="installSteps" :nothing-to-export="!library || count === 0" @export-library="exportLibrary" />
+            <ShortcutsHelp v-else-if="depth === 1 && shortcutsOpen" />
             <LibraryUnopened v-else-if="depth === 1 && libraryFailed" list />
             <LoadingState v-else-if="depth === 1 && libraryLoading" compact :text="t.projects.loading" />
             <ProjectsLibrary
@@ -588,7 +601,7 @@ const savedProjects = controlAction('saved-projects')
               @rename-motif="shelfFlow.rename"
               @move-motif="shelfFlow.move"
               @remove-motif="shelfFlow.remove"
-              @export-all="emit('exportAll', library.projects.value, library.sealed.value, shelfFlow.shelf.value)"
+              @export-all="exportLibrary"
             />
           </template>
         </PanelHost>
