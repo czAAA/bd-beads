@@ -19,8 +19,11 @@ import { startOpenCount } from './services/appOpened'
 import { installTouchFocusGuard } from './services/touchFocusGuard'
 import { growIntoEditor } from './homepage/boxHandoff'
 import { markArrived } from './homepage/homepageRoute'
+import { browserInstallApp } from './services/installApp'
 
 installTouchFocusGuard()
+// The browser may offer its install dialog early (ticket 1385).
+browserInstallApp()
 // A language's code in the address (ticket 1053) is the device's language from now on, read before it is loaded.
 followAddressLocale(browserDevicePreferences.get('locale'))
 followDeviceTheme(window, document.documentElement, currentThemePick)

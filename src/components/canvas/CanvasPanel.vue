@@ -3,6 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import CanvasHint from './CanvasHint.vue'
 import FirstRunHints from './FirstRunHints.vue'
+import { useInstallApp } from '../../composables/shell/useInstallApp'
 import CanvasStrip from './CanvasStrip.vue'
 import ContextBar, { type MirrorBarState } from '../tools/ContextBar.vue'
 import AppButton from '../ui/AppButton.vue'
@@ -260,6 +261,8 @@ const {
   radialToolbox,
   onDropPress,
 } = useCanvasContext()
+
+const { installedApart } = useInstallApp()
 
 const newProjectAction = controlAction('new-project')
 
@@ -645,7 +648,7 @@ const drawingStyle = computed(() => {
           <!-- Where Projects are kept (tickets 0725, 0798, FirstRunHints card): over an empty Project, gone with
             the first bead. -->
           <Transition name="first-run-hints">
-            <FirstRunHints v-if="emptyProject" />
+            <FirstRunHints v-if="emptyProject" :installed-hint="installedApart && projects.length + sealed.length <= 1" />
           </Transition>
 
           <div class="app-shell__canvas-row">

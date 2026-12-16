@@ -6,6 +6,7 @@ import { pagesBase } from '../../i18n/addressLocale'
 import { useI18n } from '../../i18n/useI18n'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useOpenCount } from '../../composables/shell/useOpenCount'
+import { useInstallApp } from '../../composables/shell/useInstallApp'
 import { homepageUrl } from '../../homepage/homepageRoute'
 import { LOCALE_OPTIONS } from '../../domain/locale'
 import type { ThemePick } from '../../theme/theme'
@@ -85,11 +86,14 @@ const emit = defineEmits<{
   'sign-in': []
   'sign-out': []
   'delete-account': []
+  /** The Install app Subpanel is about to be pushed, with the steps of this browser (ticket 1385). */
+  'install-steps': [way: 'ios' | 'mac']
 }>()
 
 const { t, locale, setLocale } = useI18n()
 const { pick, setPick } = useThemePick()
 const openCount = useOpenCount()
+const install = useInstallApp()
 const context = inject(PANEL_CONTEXT)
 
 /** Under the address's language folder when it names one (ticket 1053), which the language switch changes. */
@@ -99,6 +103,15 @@ const actions = {
   newProject: controlAction('new-project'),
   savedProjects: controlAction('saved-projects'),
   shortcuts: controlAction('shortcuts-help'),
+}
+
+/** Install app (ticket 1385): the browser's own dialog where it can be asked, else the steps in a Subpanel. */
+function installApp() {
+  const way = install.way.value
+  if (way === 'prompt') return install.prompt()
+  if (way === 'none') return
+  emit('install-steps', way)
+  context?.openSub()
 }
 
 /** New Project leaves the page, so it opens its form once the page has let go. The demo's empties the demo and the
@@ -211,6 +224,8 @@ const inputOptions = computed(() => [
     </PanelSection>
 
     <PanelSection id="menu:help" :label="t.panels.menu.help">
+      <!-- Install app (ticket 1385) is there only where this browser has a way to; its row stays for the Subpanel. -->
+      <PanelItem v-if="!demo && install.way.value !== 'none'" icon="install" :sub="install.way.value !== 'prompt'" :stays="install.way.value !== 'prompt'" data-testid="menu-item-install" @select="installApp">{{ t.panels.install.title }}</PanelItem>
       <!-- Keyboard shortcuts is Menu's Subpanel (ticket 1159, ShortcutsHelp card), wider than Menu. -->
       <PanelItem icon="keyboard" sub stays data-testid="menu-item-shortcuts" @select="emit('shortcuts'); context?.openSub()">{{ t.shortcutsHelp.title }}</PanelItem>
       <PanelItem v-if="!demo" icon="message" data-testid="menu-item-feedback" @select="emit('feedback', 'general')">{{ t.panels.menu.sendFeedback }}</PanelItem>

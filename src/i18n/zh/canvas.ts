@@ -34,6 +34,7 @@ export const canvas: CanvasTranslations = {
       setFrame: '用**选择**，再设置**边框**，即可导出或开始进度。',
       saveKeys: '{key} 或**保存**，把文件保存到这台设备。',
       saveTouch: '**保存**，把文件保存到这台设备。',
+      installed: '在浏览器中制作的项目仍留在那里。在那里“导出项目库”，再在这里“导入文件”。',
     },
   },
   rowProgress: {

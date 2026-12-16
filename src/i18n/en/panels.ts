@@ -2,6 +2,14 @@ import type { PanelsTranslations } from '../translations/panels'
 
 export const panels: PanelsTranslations = {
   panels: {
+    install: {
+      title: 'Install app',
+      iosShare: 'Tap Share',
+      iosAdd: 'Choose Add to Home Screen',
+      macFile: 'Open the File menu',
+      macAdd: 'Choose Add to Dock',
+      ownLibrary: 'The installed app starts with an empty Project library of its own. Export library first, then use Import file in the app.',
+    },
     back: 'Back',
     menu: {
       projects: 'Projects',

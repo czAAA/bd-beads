@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-15",
+  "kind": "new",
+  "line": {
+    "en": "Install app is in the Menu under Help, so openbeads opens from its own icon",
+    "ru": "В меню, в разделе «Справка», есть «Установить приложение»: openbeads открывается со своего значка",
+    "uk": "У меню, в розділі «Довідка», є «Встановити застосунок»: openbeads відкривається зі свого значка",
+    "be": "У меню, у раздзеле «Даведка», ёсць «Усталяваць праграму»: openbeads адкрываецца са свайго значка",
+    "zh": "菜单的“帮助”里新增“安装应用”，可从 openbeads 自己的图标打开",
+    "es": "Instalar la app está en el menú, en Ayuda: openbeads se abre desde su propio icono",
+    "pl": "W menu, w sekcji Pomoc, jest Zainstaluj aplikację: openbeads otwiera się z własnej ikony"
+  }
+}
