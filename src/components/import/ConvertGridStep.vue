@@ -32,7 +32,7 @@ const free = computed({ get: () => wizard.freeHeight.value, set: wizard.setFreeH
 /** While Free grid height is off the Grid height follows the Bead: its Stepper shows it, locked. */
 const heightFollows = computed(() => (wizard.freeHeight.value ? undefined : gridWords.value.gridHeightFollows))
 const columns = computed(() => wizard.dimensions.value.columns)
-const widths = computed(() => ({ min: Math.round(wizard.part.value.width / range.value.max), max: Math.round(wizard.part.value.width / range.value.min) }))
+const widths = computed(() => wizard.widthBeadsRange.value)
 
 /** Width in cm's ends: Width in beads' own. */
 const widthsCm = computed(() => ({ min: wizard.widthCmOf(widths.value.min), max: wizard.widthCmOf(widths.value.max) }))

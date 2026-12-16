@@ -87,7 +87,7 @@ describe('a free Grid height (ticket 1380)', () => {
   })
 
   it('runs each side from the most beads to one bead', () => {
-    expect(freeGridRange({ width: 2560, height: 1280 }, { width: 4, height: 2 })).toEqual({ width: { min: 2, max: 2560 }, height: { min: 1280 / 720, max: 1280 } })
+    expect(freeGridRange({ width: 2560, height: 1280 }, { width: 4, height: 2 }, 0)).toEqual({ width: { min: 2, max: 2560 }, height: { min: 1280 / 720, max: 1280 } })
   })
 })
 
@@ -99,11 +99,24 @@ describe('gridWidthRange', () => {
     expect(layGrid({ part: { width: 2560, height: 1280 }, gridWidth: range.max, ...square }).rows).toBe(1)
   })
 
-  it.each(['loom', 'peyote', 'brick'] as const)('lays one bead on the short side of a narrow %s strip, either way round (ticket 1364)', (technique) => {
+  // Brick stitch's rows stagger across: 8 beads of 55 px take 8½, more than 440 px, so 7 fit (ticket 1384).
+  it.each([
+    ['loom', 8],
+    ['peyote', 8],
+    ['brick', 7],
+  ] as const)('lays one bead on the short side of a narrow %s strip, either way round (ticket 1364)', (technique, across) => {
     const upright = { part: { width: 55, height: 440 }, bead: cube, technique }
     expect(layGrid({ ...upright, gridWidth: gridWidthRange(upright).max })).toMatchObject({ columns: 1, rows: 8 })
     const lying = { part: { width: 440, height: 55 }, bead: cube, technique }
-    expect(layGrid({ ...lying, gridWidth: gridWidthRange(lying).max })).toMatchObject({ columns: 8, rows: 1 })
+    expect(layGrid({ ...lying, gridWidth: gridWidthRange(lying).max })).toMatchObject({ columns: across, rows: 1 })
+  })
+
+  it.each([
+    ['brick stitch', { technique: 'brick' as const }],
+    ['peyote turned 90°', { technique: 'peyote' as const, turned: true }],
+  ])('reaches 1280 beads across on %s, the stagger’s half bead included (ticket 1384)', (_name, weave) => {
+    const input = { part: { width: 2561, height: 1280 }, bead: cube, ...weave }
+    expect(layGrid({ ...input, gridWidth: gridWidthRange(input).min }).columns).toBe(MAX_GRID.long)
   })
 
   it('opens with no fewer than 8 beads on the short side, though 1 can be asked for', () => {

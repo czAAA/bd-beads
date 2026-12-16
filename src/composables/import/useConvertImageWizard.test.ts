@@ -124,6 +124,74 @@ describe('useConvertImageWizard the grid (tickets 0747, 1354)', () => {
   })
 })
 
+describe('useConvertImageWizard Width in beads on a staggered grid (ticket 1384)', () => {
+  /** A picture 365 px wide, cropped tight to 36 staggered beads of 10 px: 36 + ½ beads wide. */
+  async function staggered(technique: 'loom' | 'peyote' | 'brick', settings: Record<string, number> = {}, turned = false) {
+    const wizard = await setup(flat(365, 120))
+    wizard.technique.value = technique
+    for (const [id, value] of Object.entries(settings)) wizard.setSetting(id, value)
+    if (turned) wizard.turnGrid()
+    return wizard
+  }
+
+  it.each([
+    ['brick stitch', 'brick', {}, false],
+    ['brick stitch, Drop 2', 'brick', { brickDrop: 2 }, false],
+    ['peyote turned 90°', 'peyote', {}, true],
+  ] as const)('fits a picture cropped tight to N beads of %s to its right edge, every row', async (_name, technique, settings, turned) => {
+    const wizard = await staggered(technique, settings, turned)
+    wizard.setWidth(36)
+    // 36 + ½ beads of 10 px, from the part's left edge: the shifted rows' last bead ends on the picture's right edge.
+    expect([wizard.gridWidth.value, wizard.dimensions.value.columns]).toEqual([10, 36])
+  })
+
+  it.each([
+    ['loom', 'loom', false],
+    ['peyote', 'peyote', false],
+    ['brick stitch turned 90°', 'brick', true],
+  ] as const)('keeps the part’s width over N on %s, whose stagger runs down or nowhere', async (_name, technique, turned) => {
+    const wizard = await staggered(technique, {}, turned)
+    wizard.setWidth(73)
+    expect([wizard.gridWidth.value, wizard.dimensions.value.columns]).toEqual([5, 73])
+  })
+
+  it.each([4, 5, 6])('shows the Width in beads set back with a bead placed at %i px, a little either side of the picture’s own', async (x) => {
+    const wizard = await staggered('brick')
+    wizard.placeBead({ x, y: 30 })
+    wizard.setWidth(36)
+    expect(wizard.dimensions.value.columns).toBe(36)
+    wizard.setWidth(35)
+    expect(wizard.dimensions.value.columns).toBe(35)
+  })
+
+  it.each([false, true])('ends the Width in beads Stepper where the grid ends, 1280 beads across reached (Free grid height %s)', async (free) => {
+    const wizard = await staggered('brick')
+    wizard.setFreeHeight(free)
+    const { min, max } = wizard.widthBeadsRange.value
+    expect(max).toBe(1280)
+    wizard.setWidth(max)
+    expect(wizard.dimensions.value.columns).toBe(max)
+    wizard.setWidth(min)
+    expect(wizard.dimensions.value.columns).toBe(min)
+    wizard.setWidth(min - 1)
+    expect(wizard.dimensions.value.columns).toBe(min)
+  })
+
+  it('sets the Width in beads from a width in cm by the same rule, the cm shown leaving the half bead out (ticket 1354)', async () => {
+    const wizard = await staggered('brick')
+    wizard.setWidthCm(wizard.widthCmOf(36))
+    expect([wizard.gridWidth.value, wizard.dimensions.value.columns, wizard.sizeCm.value.width]).toEqual([10, 36, wizard.widthCmOf(36)])
+  })
+
+  it('sets only the Grid width with Free grid height on, by the same rule', async () => {
+    const wizard = await staggered('brick')
+    wizard.setFreeHeight(true)
+    wizard.setGridHeight(7)
+    wizard.setWidth(36)
+    expect([wizard.gridWidth.value, wizard.gridHeight.value, wizard.dimensions.value.columns]).toEqual([10, 7, 36])
+  })
+})
+
 describe('useConvertImageWizard Free grid height (ticket 1380)', () => {
   const centre = ({ oneBead }: { oneBead: { x: number; y: number; width: number; height: number } }) => ({ x: oneBead.x + oneBead.width / 2, y: oneBead.y + oneBead.height / 2 })
 

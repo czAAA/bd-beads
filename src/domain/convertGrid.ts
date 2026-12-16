@@ -70,19 +70,34 @@ export function seenBeadMm({ bead, technique, techniqueSettings, turned = false 
   return turned ? { width: heightMm, height: widthMm } : { width: widthMm, height: heightMm }
 }
 
+/** The part of a bead a grid's stagger adds across, as seen (ticket 1384): where every other row (or block of rows)
+ * sits half a bead along, N beads across take N + ½. Brick stitch at any Drop, and peyote turned 90°; none elsewhere. */
+export function staggerAcross({ technique, techniqueSettings, turned = false }: Pick<GridInput, 'technique' | 'techniqueSettings' | 'turned'>): number {
+  const weave = describeWeave({ technique, techniqueSettings })
+  return weave.shifted && (weave.staggers === 'rows') !== turned ? weave.shift : 0
+}
+
+/** The Grid width that lays a number of beads across a length: the stagger's half bead included (ticket 1384). */
+export const gridWidthFor = (length: number, beads: number, stagger: number) => length / (beads + stagger)
+
+/** How many beads a Grid width lays along a length from its start: those whose centres fall on it, in the shifted
+ * lines too where a stagger runs that way (ticket 1384). At least 1. */
+export const beadsAlong = (length: number, gridWidth: number, stagger: number) => Math.max(1, Math.ceil(length / gridWidth - 0.5 - stagger - NOISE))
+
 /** The most beads across and down for a part and a bead's shape: the long side 1280, the short one 720. */
 function caps(part: ImageSize, aspect: number): { columns: number; rows: number } {
   const wide = part.width >= part.height / aspect
   return { columns: wide ? MAX_GRID.long : MAX_GRID.short, rows: wide ? MAX_GRID.short : MAX_GRID.long }
 }
 
-/** The Grid width's ends: the smallest reaches the most beads, the largest leaves 1 on the short side. */
+/** The Grid width's ends: the smallest reaches the most beads, a stagger's half bead across included, the largest
+ * leaves 1 on the short side. */
 export function gridWidthRange(input: Omit<GridInput, 'gridWidth'>): { min: number; max: number } {
   const { part } = input
   const mm = seenBeadMm(input)
   const aspect = mm.height / mm.width
   const most = caps(part, aspect)
-  const min = Math.max(part.width / most.columns, part.height / (aspect * most.rows))
+  const min = Math.max(gridWidthFor(part.width, most.columns, staggerAcross(input)), part.height / (aspect * most.rows))
   const max = Math.min(part.width / MIN_GRID_SIDE, part.height / (aspect * MIN_GRID_SIDE))
   return { min, max: Math.max(min, max) }
 }
@@ -124,9 +139,12 @@ export function layGrid(input: GridInput): GridLay {
 
   const most = caps(part, aspect)
   const ownMost = turned ? { columns: most.rows, rows: most.columns } : most
-  const count = (length: number, from: number, bead: number, limit: number) => clamp(Math.ceil((length - from) / bead - 0.5 - NOISE), 1, limit)
-  const columns = count(ownPart.width, offset.x, across, ownMost.columns)
-  const rows = count(ownPart.height, offset.y, down, ownMost.rows)
+  // A line counts where its beads' centres fall on the part. Where the stagger runs across as seen, every row's must:
+  // the shifted rows' too, so N beads take N + ½ and Width in beads shows back the N it set (ticket 1384).
+  const stagger = staggerAcross(input)
+  const count = (length: number, from: number, bead: number, limit: number, half: number) => Math.min(beadsAlong(length - from, bead, half), limit)
+  const columns = count(ownPart.width, offset.x, across, ownMost.columns, turned ? 0 : stagger)
+  const rows = count(ownPart.height, offset.y, down, ownMost.rows, turned ? stagger : 0)
 
   // The bead under the one placed, or under the part's middle.
   const middle = inOwn(anchor ?? { x: part.width / 2, y: part.height / 2 })
@@ -161,11 +179,11 @@ export function anchorWrapped(centre: Point, part: ImageSize, period: ImageSize)
   return { x: wrap(centre.x, part.width, period.width), y: wrap(centre.y, part.height, period.height) }
 }
 
-/** With a free Grid height (ticket 1380), each side's ends on its own: the smallest reaches the most beads, the
- * largest leaves 1 bead that way. */
-export function freeGridRange(part: ImageSize, cell: ImageSize): { width: Range; height: Range } {
+/** With a free Grid height (ticket 1380), each side's ends on its own: the smallest reaches the most beads, a stagger's
+ * half bead across included (ticket 1384), the largest leaves 1 bead that way. */
+export function freeGridRange(part: ImageSize, cell: ImageSize, stagger: number): { width: Range; height: Range } {
   const most = caps(part, cell.height / cell.width)
-  return { width: { min: part.width / most.columns, max: part.width }, height: { min: part.height / most.rows, max: part.height } }
+  return { width: { min: gridWidthFor(part.width, most.columns, stagger), max: part.width }, height: { min: part.height / most.rows, max: part.height } }
 }
 
 interface Range {

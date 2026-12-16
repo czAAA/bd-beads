@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-16",
+  "kind": "fixed",
+  "line": {
+    "en": "In the converter, Width in beads fits the grid to a brick stitch picture cropped to its beads, out to the far edge",
+    "ru": "В конвертере «Ширина в бисеринках» подгоняет сетку к картинке в кирпичном плетении, обрезанной по бисеринкам, до самого дальнего края",
+    "uk": "У конвертері «Ширина в бісеринах» підганяє сітку до картинки в цегляному плетінні, обрізаної по бісеринах, до самого дальнього краю",
+    "be": "У канвертары «Шырыня ў бісерынах» падганяе сетку да карцінкі ў цагляным пляценні, абрэзанай па бісерынах, да самага далёкага краю",
+    "zh": "转换器中，宽度（珠子）会让网格对齐按珠子裁剪的砖形图片，一直到远端",
+    "es": "En el conversor, Ancho en cuentas ajusta la cuadrícula a una imagen en punto ladrillo recortada a sus cuentas, hasta el borde lejano",
+    "pl": "W konwerterze Szerokość w koralikach dopasowuje siatkę do obrazu w ściegu ceglastym przyciętego do koralików, aż do dalszej krawędzi"
+  }
+}
