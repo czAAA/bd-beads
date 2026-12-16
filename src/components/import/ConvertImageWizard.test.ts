@@ -235,17 +235,14 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     expect(wrapper.get('[data-testid="convert-step-note"]').text()).toBe('adds to · Spring bracelet')
   })
 
-  it('says under Colors that the picture gives no more in a catalog, and nothing under Exact (tickets 0928, 1339)', async () => {
+  it('opens Colors at what the catalog gives, so no “asked, found” readout shows, and none under Exact (tickets 0928, 1339, 1386)', async () => {
     const reds = async (): Promise<PixelData> => ({ width: 3, height: 1, data: new Uint8ClampedArray([230, 55, 70, 255, 228, 55, 70, 255, 255, 255, 255, 255]) })
     const { wrapper, wizard } = open({ draft: delica, decodeImage: reds })
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colors')
-    wizard.setMaxColors(3)
     await flushPromises()
-    // The picture has three colors, so three are asked; Delica has one code for them all.
-    expect(wrapper.get('[data-testid="bead-choice-reason"]').text()).toBe('1 color (all this picture gives in Miyuki Delica 11/0)')
-    expect(wrapper.get('[data-testid="bead-choice-readout"]').text()).toContain('3 → 1')
-    expect(wrapper.get('[data-testid="bead-choice-readout"]').text()).toContain('3 asked · 1 found')
+    // Three sampled shades, but Delica has one code for them all: one is the most the slider offers, and it opens there.
+    expect(wrapper.find('[data-testid="bead-choice-readout"]').exists()).toBe(false)
     wizard.setSource('exact')
     await flushPromises()
     expect(wrapper.find('[data-testid="bead-choice-reason"]').exists()).toBe(false)
@@ -464,7 +461,7 @@ describe('ConvertImageWizard setup', () => {
     const hint = () => infoBody(wrapper, 'bead-choice-colors-info')
 
     expect(note()).toBe(`${fillBlanks(words.beadPaletteNotePhotos, { catalog: 'Miyuki Delica', size: '11/0' })} ${words.finish.note}`)
-    expect(hint()).toBe(fillBlanks(words.colorsHint, { n: '2' }))
+    expect(hint()).toBe(fillBlanks(words.colorsHint, { n: '1' }))
     expect(wrapper.get('[data-testid="bead-choice-codes"]').text()).toBe('1 bead color in size 11/0')
     await matchTo(wrapper, 'exact')
     expect(note()).toBe(words.exactNote)
@@ -515,7 +512,7 @@ describe('ConvertImageWizard setup', () => {
     await go(wrapper, 'colors')
     await matchTo(wrapper, 'miyuki-delica')
     await go(wrapper, 'colorByColor')
-    const label = wrapper.get('[data-picture-hex~="#e63746"] [data-testid="found-color-name"]')
+    const label = wrapper.get('[data-testid="found-color"] [data-testid="found-color-name"]')
 
     expect(label.get('[data-testid="color-label"]').text()).toBe('DB723 Opaque Red')
     expect(label.get('[role="tooltip"]').text()).toBe('#D02030')
@@ -525,7 +522,7 @@ describe('ConvertImageWizard setup', () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colorByColor')
-    const row = wrapper.get('[data-picture-hex~="#e63746"]')
+    const row = wrapper.get('[data-testid="found-color"]')
     const change = row.get('[data-testid="found-color-remap"]')
 
     expect(change.find('[data-icon="palette"]').exists()).toBe(true)
@@ -544,7 +541,7 @@ describe('ConvertImageWizard setup', () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colorByColor')
-    const row = wrapper.get('[data-picture-hex~="#e63746"]')
+    const row = wrapper.get('[data-testid="found-color"]')
 
     await row.get('[data-testid="found-color-remap"]').trigger('click')
     await row.get('[data-testid="bead-colors-toggle"]').trigger('click')
@@ -585,16 +582,15 @@ describe('ConvertImageWizard Convert', () => {
 })
 
 describe('ConvertImageWizard Color by color rows (ticket 0863)', () => {
-  it('joins the found colors that become one bead color into one row, its count the popover’s, and Empty takes them all', async () => {
-    // Red and white both become the catalog's one code, DB723.
+  it('gives one row to colors that become one bead color, its count the popover’s, and Empty takes it (ticket 1386)', async () => {
+    // Red and white both become the catalog's one code, DB723: the Colors step opens at 1, the row is the merged color's.
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colorByColor')
     const rows = () => wrapper.findAll('[data-testid="found-color"]')
 
     expect(rows()).toHaveLength(1)
-    expect(rows()[0]!.attributes('data-picture-hex')).toBe('#e63746 #ffffff')
-    expect(rows()[0]!.get('[role="group"]').attributes('aria-label')).toBe('#e63746 and #ffffff to DB723 Opaque Red, 160 beads')
+    expect(rows()[0]!.get('[role="group"]').attributes('aria-label')).toContain('to DB723 Opaque Red, 160 beads')
     expect(wrapper.get('[data-testid="convert-found-count"]').text()).toBe('1 color')
 
     await rows()[0]!.get('[data-testid="found-color-empty"]').trigger('click')
