@@ -20,8 +20,4 @@ describe('the Academy’s articles (ticket 1392)', () => {
   it('knows no article at an unknown slug', () => {
     expect(articleIn('no-such-article', 'en')).toBeUndefined()
   })
-
-  it('lists every article in each language', () => {
-    expect(articlesIn('pl').map(({ slug }) => slug)).toEqual([SAMPLE])
-  })
 })

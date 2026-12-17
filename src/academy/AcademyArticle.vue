@@ -22,6 +22,7 @@ const { t, locale } = useI18n()
       <component :is="block.ordered ? 'ol' : 'ul'" v-else-if="block.kind === 'list'">
         <li v-for="(item, at) in block.items" :key="at"><ArticleRuns :runs="item" /></li>
       </component>
+      <!-- shortcut: names the block in English, untranslated, where the Academy is on; 1396 and 1397 draw them instead. -->
       <p v-else class="academy-article__placeholder" lang="en" data-testid="academy-placeholder">
         {{ block.kind }}: {{ block.kind === 'picture' ? `${block.file}, ${block.caption}` : block.name }}
       </p>

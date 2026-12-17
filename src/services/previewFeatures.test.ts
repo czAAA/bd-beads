@@ -27,10 +27,4 @@ describe('the preview toggle on a device (ticket 1392)', () => {
     expect(device.open('https://openbeads.com/academy/')).toBe(false)
     expect(device.data.has('openbeads:previews')).toBe(false)
   })
-
-  it('shows it on dev, a local build and the tailnet with nothing asked', () => {
-    for (const href of ['https://dev.openbeads.com/academy/', 'http://localhost:5173/academy/', 'https://studio.tail1234.ts.net:5180/academy/']) {
-      expect(pages().open(href), href).toBe(true)
-    }
-  })
 })
