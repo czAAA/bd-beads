@@ -12,6 +12,10 @@ export interface AcademyTranslations {
     line: string
     /** The search field's placeholder and label. */
     search: string
+    /** The quiet line when a search finds nothing (ticket 1395): "No articles match “{query}”." */
+    noMatch: string
+    /** The search field's clear button, and the link button under the empty state. */
+    clearSearch: string
     /** The first category's head. */
     patternToPiece: string
     /** The second category's head. */

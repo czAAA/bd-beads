@@ -5,8 +5,8 @@ and how it works) and **From pattern to piece** (drawing a pattern in the app, t
 piece), and one page per article.
 
 Approved 2026-12-17 (option D, Academy site, with the stage bead 3A; design ticket 1391). In the app (ticket 1392) are
-its addresses, the strip, the index (1394) and the article page (1396), on dev only until it launches (1402); not yet
-built: search (1395) and the live demo (1397). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
+its addresses, the strip, the index (1394), search (1395) and the article page (1396), on dev only until it launches
+(1402); not yet built: the live demo (1397). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
 `responsive.md`, the other themes follow the tokens. Strings: [`copy/academy.md`](../../copy/academy.md).
 
 ## Where it lives

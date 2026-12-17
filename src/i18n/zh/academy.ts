@@ -6,6 +6,8 @@ export const academy: AcademyTranslations = {
     notTranslated: '这篇文章还没有翻译成你的语言。',
     line: '先学会使用应用，再把你的图样编织成作品。',
     search: '搜索学院',
+    noMatch: '没有与“{query}”匹配的文章。',
+    clearSearch: '清除搜索',
     patternToPiece: '从图样到作品',
     theApp: '应用',
     stages: { 1: '绘制', 2: '导出', 3: '编织', 4: '收尾' },
