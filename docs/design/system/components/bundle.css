@@ -91,6 +91,10 @@
   --academy-search-width: 560px; /* Academy card (ticket 1394): the search field at its widest. */
   --academy-card-picture: 72px; /* Academy card (ticket 1394): an Article card's picture on `board`. */
   --academy-chip-height: 22px; /* Academy card (ticket 1394): an Article card's stage, technique and area chips. */
+  --academy-outline-width: 200px; /* Academy card (ticket 1396): On this page, left of the article. */
+  --academy-article-width: 680px; /* Academy card (ticket 1396): the article's column at its widest. */
+  --academy-tile-height: 64px; /* Academy card (ticket 1396): the Back and Next tiles at least this tall. */
+  --academy-prose-width: 64ch; /* Academy card (ticket 1396): a paragraph at its widest. */
   --hand-drawn-outline: 1.6px; /* HandDrawn card (ticket 1394): the outline's pen, whatever the drawing's size. */
   --hand-drawn-inner: 1.1px; /* HandDrawn card (ticket 1394): the inner lines that describe form. */
   --hand-drawn-inner-opacity: 0.85; /* HandDrawn card (ticket 1394): those inner lines' ink. */

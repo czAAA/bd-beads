@@ -26,7 +26,8 @@ export function academyFile(folder?: Locale, slug?: string): string {
 
 /** An address under the Academy as the dev server's one page has it: `/academy/<slug>/` is `/academy/`, its query kept. */
 export function academyDevUrl(url: string): string {
-  return url.replace(/^\/academy\/[^?#]+/, '/academy/')
+  // A file (an Article's picture, `/academy/pictures/x.webp`) is served as it is.
+  return url.replace(/^\/academy\/(?![^?#]*\.[a-z0-9]+(?:[?#]|$))[^?#]+/, '/academy/')
 }
 
 /** Writes the Academy's pages at build time, and serves every Article's address from the one page in development. */

@@ -55,18 +55,33 @@ describe('AcademyPage (ticket 1392)', () => {
     expect(strip.find('[data-testid="language-switcher"]').exists()).toBe(true)
   })
 
-  it('shows an article’s title, lead and body, and names a picture, a drawing and a demo in their places', () => {
+  it('shows an article’s title, lead and body, its picture, drawing and demo in their places, and the page’s description', () => {
     const wrapper = page(SAMPLE)
     expect(wrapper.get('h1').text()).toBe('How an Academy article is written')
     expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['The file', 'What the body holds'])
     expect(wrapper.get('[data-testid="academy-article"] a').attributes('href')).toBe('/app/')
-    expect(wrapper.findAll('[data-testid="academy-placeholder"]').map((block) => block.text())).toEqual([
-      'picture: peyote-cuff.webp, A peyote cuff, three rows in.',
-      'drawing: needle-through-bead',
-      'demo: fill-one-row',
-    ])
+    expect(wrapper.get('[data-testid="academy-picture"] figcaption').text()).toBe('A peyote cuff, three rows in.')
+    expect(wrapper.get('[data-testid="academy-picture"] img').attributes('src')).toBe('/academy/pictures/peyote-cuff.webp')
+    expect(wrapper.find('[data-testid="academy-drawing"] svg[aria-hidden="true"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="academy-placeholder"]').text()).toBe('demo: fill-one-row')
     expect(wrapper.find('[data-testid="academy-untranslated"]').exists()).toBe(false)
     expect(document.title).toBe(`How an Academy article is written · ${en.app.title}`)
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('A sample that shows every part')
+  })
+
+  it('has the Academy pill back to the index keeping the stage, On this page, and Try it in the editor in this tab', () => {
+    history.replaceState(null, '', `/academy/${SAMPLE}/?stage=weave`)
+    const wrapper = page(SAMPLE)
+    expect(wrapper.get('[data-testid="academy-back-to-index"]').attributes('href')).toBe('/academy/?stage=weave')
+    const outline = wrapper.get('nav[aria-label="On this page"]')
+    expect(outline.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([['The file', '#the-file'], ['What the body holds', '#what-the-body-holds']])
+    expect(wrapper.get('h2').attributes('id')).toBe('the-file')
+    const editor = wrapper.get('[data-testid="academy-try-editor"]')
+    expect(editor.attributes('href')).toBe('/app/')
+    expect(editor.attributes('target')).toBe('_self')
+    // The one article has none before or after it.
+    expect(wrapper.find('[data-testid="academy-tile-back"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="academy-tile-next"]').exists()).toBe(false)
   })
 
   it('shows the English article where the language has none, saying so in the language', async () => {

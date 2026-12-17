@@ -14,5 +14,9 @@ export const academy: AcademyTranslations = {
     minRead: '{count} хв читання',
     allTechniques: 'Усі',
     stageLabel: '{stage}, {count}',
+    onThisPage: 'На цій сторінці',
+    tryInEditor: 'Спробувати в редакторі',
+    back: 'Назад',
+    next: 'Далі',
   },
 }

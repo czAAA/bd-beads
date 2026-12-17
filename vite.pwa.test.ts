@@ -52,6 +52,11 @@ describe('renderServiceWorker', () => {
     expect(precacheOf(renderServiceWorker(template, dir).source)).toEqual(['icons/bd-beads-app-icon-512.png', 'index.html'])
   })
 
+  it('leaves out the Academy’s article pictures, fetched when an article shows one (ticket 1396)', () => {
+    const dir = folder({ 'index.html': 'a', 'academy/index.html': 'b', 'academy/pictures/peyote-cuff.webp': 'c' })
+    expect(precacheOf(renderServiceWorker(template, dir).source)).toEqual(['academy/index.html', 'index.html'])
+  })
+
   it('names the cache after the content, so a changed file is a new cache', () => {
     const before = cacheNameOf(renderServiceWorker(template, folder({ 'index.html': 'one' })).source)
     const same = cacheNameOf(renderServiceWorker(template, folder({ 'index.html': 'one' })).source)

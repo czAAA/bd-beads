@@ -53,8 +53,16 @@ const { t, locale, setLocale } = provideI18n()
 const shown = computed(() => (props.slug ? articleIn(props.slug, locale.value) : undefined))
 const articles = computed(() => articlesIn(locale.value))
 const stage = useChosenStage()
+// The tab's title, and the description a link preview shows: the Article's own, the Academy's line for the index.
 watchEffect(() => {
   document.title = `${shown.value?.article.title ?? t.value.academy.title} · ${t.value.app.title}`
+  let description = document.head.querySelector<HTMLMetaElement>('meta[name="description"]')
+  if (!description) {
+    description = document.createElement('meta')
+    description.name = 'description'
+    document.head.append(description)
+  }
+  description.content = shown.value?.article.lead ?? t.value.academy.line
 })
 /** The editor's address in the address's language, which the language switch changes. */
 const editor = computed(() => editorUrl(pagesBase()))
@@ -165,7 +173,7 @@ watch(menuOpen, (open) => open && accountFlow.askAgain())
 
     <!-- Running text: titles and links wrap as they need to. -->
     <main class="academy__page" data-wrap-ok>
-      <AcademyArticle v-if="shown" :shown="shown" />
+      <AcademyArticle v-if="shown" :shown="shown" :articles="articles" :editor="editor" :stage="stage.chosen.value" />
       <AcademyIndex v-else :articles="articles" :chosen="stage.chosen.value" @choose="stage.choose" />
     </main>
   </div>
