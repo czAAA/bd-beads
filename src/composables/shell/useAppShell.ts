@@ -219,6 +219,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     // Opened from the reference image's All settings, Add to Canvas puts the beads on the open Project (ticket 0883).
     addToCanvas: (grid, laid, codes) => pictureBar.addGrid(grid, laid, codes),
     convertChoices: services.devicePreferences.get('convertChoices'),
+    gridStepInfoOff: services.devicePreferences.get('gridStepInfoOff'),
     showToast,
     messages,
   })
@@ -1427,6 +1428,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       // The App page in the box (ADR 0085): Convert image replaces the drawing area and the Progress bar
       page: appPage.page,
       convertSession: convertImage.session,
+      /** The converter's Step info (ticket 1388): the Step info button opens it, and Grid by itself once a run. */
+      convertStepInfo: convertImage.stepInfo,
       /** Opens Convert image with a picture already set: the demo tour's way in, where New Project would empty the demo. */
       onPictureForConvert: convertImage.onPicture,
       readClipboardImage: services.readClipboardImage,

@@ -188,6 +188,9 @@ export async function convertPicture(page: Page, buffer: Buffer): Promise<void> 
 export async function goToConvertStep(page: Page, step: 'crop' | 'grid' | 'background' | 'colors' | 'colorByColor'): Promise<void> {
   await page.getByTestId(`convert-step-${step}`).click()
   await expect(page.getByTestId(`convert-step-${step}`)).toHaveAttribute('aria-current', 'step')
+  // Grid's Step info opens by itself the first time a run enters Grid (ticket 1388): closed, as a person would.
+  const close = page.getByTestId('info-dialog-close')
+  if (step === 'grid' && (await close.isVisible())) await close.click()
   await expect(page.getByTestId('convert-image-wizard')).not.toHaveAttribute('data-reducing')
 }
 

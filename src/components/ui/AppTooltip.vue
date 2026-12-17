@@ -19,6 +19,7 @@ const props = withDefaults(defineProps<TooltipProps>(), {
   announce: true,
   opensOnClick: false,
   suppressed: false,
+  wide: false,
 })
 
 /** What the bubble's second line says: the reason when disabled, the body otherwise. */
@@ -274,6 +275,7 @@ onBeforeUnmount(() => {
         :id="id"
         ref="bubbleEl"
         class="app-tooltip__bubble"
+        :class="{ 'app-tooltip__bubble--wide': wide }"
         :style="{ left: `${position.left / bubbleZoom}px`, top: `${position.top / bubbleZoom}px` }"
         :popover="topLayer ? 'manual' : undefined"
         role="tooltip"
@@ -374,5 +376,10 @@ onBeforeUnmount(() => {
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
   box-shadow: var(--elevation-3);
+}
+
+/* A section's Tooltip, whose text is also an Info dialog's entry, wraps wider before it gets taller (ticket 1388). */
+.app-tooltip__bubble--wide {
+  max-width: min(var(--tooltip-max-width-wide), calc(100vw - 2 * var(--space-8)));
 }
 </style>

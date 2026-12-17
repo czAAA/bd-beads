@@ -7,7 +7,7 @@ import AppButton from './AppButton.vue'
 import AppSwitch from './AppSwitch.vue'
 import AppTooltip from './AppTooltip.vue'
 import IconButton from './IconButton.vue'
-import InfoButton from './InfoButton.vue'
+import InfoTooltipButton from './InfoTooltipButton.vue'
 import { CONTROLS, type ControlDeps } from '../../composables/shell/controlRegistry'
 import type { TooltipProps } from './tooltipProps'
 import { TOOLTIP_HOLD_MS } from '../../domain/hold'
@@ -107,19 +107,19 @@ describe('IconButton', () => {
   })
 })
 
-describe('InfoButton (ticket 0651)', () => {
+describe('InfoTooltipButton (ticket 0651)', () => {
   it('is a plain info icon named for what it explains, with the explanation as its Tooltip', async () => {
-    const wrapper = mount(InfoButton, { attachTo: document.body, props: { label: 'What Letters does', body: 'Print each letter.' } })
+    const wrapper = mount(InfoTooltipButton, { attachTo: document.body, props: { label: 'What Letters does', body: 'Print each letter.' } })
     const button = wrapper.get('button')
     expect(button.attributes('aria-label')).toBe('What Letters does')
-    expect(button.classes()).toContain('icon-btn--plain')
+    expect(button.classes()).toContain('icon-btn--info')
     expect(button.get('svg').attributes('data-icon')).toBe('info')
     await wrapper.get('.app-tooltip').trigger('pointerenter', { pointerType: 'mouse' })
     expect(wrapper.get('.app-tooltip__body').text()).toBe('Print each letter.')
   })
 
   it('opens its note above it on a tap, keeps it until the next tap anywhere, and a tap on it closes it (ticket 0844)', async () => {
-    const wrapper = mount(InfoButton, { attachTo: document.body, props: { label: 'What Letters does', body: 'Print each letter.' } })
+    const wrapper = mount(InfoTooltipButton, { attachTo: document.body, props: { label: 'What Letters does', body: 'Print each letter.' } })
     const bubble = wrapper.get('[role="tooltip"]')
     const tap = async () => {
       for (const type of ['pointerdown', 'pointerup', 'pointerleave'] as const) await wrapper.get('button').trigger(type, { pointerType: 'touch' })

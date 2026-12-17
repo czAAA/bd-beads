@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import NewProjectForm from './NewProjectForm.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import { PANEL_CONTEXT } from '../shell/panelContext'
 import { BEAD_CATALOG } from '../../domain/beads'
 import { chooseBeadInSection } from '../../testUtils/beadPicker'
@@ -42,9 +42,9 @@ describe('NewProjectForm', () => {
 
   it('says what Technique and Bead decide behind an Info button each, as Drop does (ticket 0951)', () => {
     const wrapper = mount(NewProjectForm, { props })
-    const help = (testid: string) => wrapper.findAllComponents(InfoButton).find((info) => info.find(`[data-testid="${testid}"]`).exists())?.props()
-    expect(help('new-project-technique-info')).toEqual({ label: ru.form.techniqueInfoLabel, body: ru.form.techniqueInfo })
-    expect(help('new-project-bead-info')).toEqual({ label: ru.form.beadInfoLabel, body: ru.form.beadPicker.hint })
+    const help = (testid: string) => wrapper.findAllComponents(InfoTooltipButton).find((info) => info.find(`[data-testid="${testid}"]`).exists())?.props()
+    expect(help('new-project-technique-info')).toEqual({ wide: false,  label: ru.form.techniqueInfoLabel, body: ru.form.techniqueInfo })
+    expect(help('new-project-bead-info')).toEqual({ wide: false,  label: ru.form.beadInfoLabel, body: ru.form.beadPicker.hint })
   })
 
   it('opens the Starter gallery one level deeper from Pick a starter, focus to come back to it (ticket 0596)', async () => {

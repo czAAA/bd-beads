@@ -5,11 +5,14 @@ import { useConvertImageWizardState } from '../../composables/import/useConvertI
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 import AppMessage from '../ui/AppMessage.vue'
+import InfoDialogButton from '../ui/InfoDialogButton.vue'
 import ConvertResultLine from './ConvertResultLine.vue'
 
 // The stepped converter's panel (ConvertImage card D1, ticket 1353): the step's head pinned, its settings (the slot)
-// scrolling, the result pinned at the foot. On a phone in portrait it is the folding sheet, its head a bar.
+// scrolling, the result pinned at the foot. On a phone in portrait it is the folding sheet, its head a bar. The Step info
+// button follows the title (ticket 1388): `info` asks for the step's Step info.
 const props = defineProps<{ sheet: boolean }>()
+const emit = defineEmits<{ info: [] }>()
 
 const { t } = useI18n()
 const wizard = useConvertImageWizardState()
@@ -22,22 +25,36 @@ const title = computed(() => `${wizard.stepIndex.value + 1} · ${words.value.nam
 const folded = ref(false)
 watch(wizard.step, () => (folded.value = false))
 const hidden = computed(() => props.sheet && folded.value)
+
+const settingsEl = ref<HTMLElement>()
+defineExpose({
+  /** Focus to the step's first control, past the Info buttons, whose Tooltip focus would open: where Grid's Step info,
+   * opened by itself, hands it back (ticket 1388). */
+  focusFirstControl: () => settingsEl.value?.querySelector<HTMLElement>('button:not(.icon-btn--info)')?.focus({ preventScroll: true }),
+})
 </script>
 
 <template>
   <div class="convert-panel" :class="{ 'convert-panel--sheet': sheet, 'convert-panel--folded': hidden }" data-testid="convert-panel">
-    <h2 v-if="sheet" class="convert-panel__bar-title">
-      <button type="button" class="ui-control convert-panel__bar" :aria-expanded="!folded" data-testid="convert-sheet-fold" @click="folded = !folded">
-        <span data-testid="convert-panel-title">{{ title }}</span>
-        <AppIcon name="chevron-down" :size="18" class="convert-panel__chevron" />
-      </button>
-    </h2>
+    <!-- The sheet's bar: the fold button across it, the Step info button over it right after the title. -->
+    <div v-if="sheet" class="convert-panel__bar-row">
+      <h2 class="convert-panel__bar-title">
+        <button type="button" class="ui-control convert-panel__bar" :aria-expanded="!folded" data-testid="convert-sheet-fold" @click="folded = !folded">
+          <span data-testid="convert-panel-title">{{ title }}</span>
+          <AppIcon name="chevron-down" :size="18" class="convert-panel__chevron" />
+        </button>
+      </h2>
+      <span class="convert-panel__info"><InfoDialogButton :label="t.convertImage.wizard.stepInfo.button" data-testid="convert-step-info-button" @click="emit('info')" /></span>
+    </div>
     <div v-else class="convert-panel__head">
-      <h2 class="convert-panel__title" data-testid="convert-panel-title">{{ title }}</h2>
+      <div class="convert-panel__title-line">
+        <h2 class="convert-panel__title" data-testid="convert-panel-title">{{ title }}</h2>
+        <span class="convert-panel__info"><InfoDialogButton :label="t.convertImage.wizard.stepInfo.button" data-testid="convert-step-info-button" @click="emit('info')" /></span>
+      </div>
       <p class="convert-panel__line" data-testid="convert-panel-line">{{ words.lines[wizard.step.value] }}</p>
     </div>
     <AppMessage v-if="error && wizard.hasPicture.value" tone="danger" placement="notice" :closable="false" class="convert-panel__error" data-testid="convert-image-error">{{ error }}</AppMessage>
-    <div v-show="!hidden" class="convert-panel__scroll" data-testid="convert-panel-settings">
+    <div v-show="!hidden" ref="settingsEl" class="convert-panel__scroll" data-testid="convert-panel-settings">
       <slot />
     </div>
     <ConvertResultLine v-show="!hidden" />
@@ -68,6 +85,19 @@ const hidden = computed(() => props.sheet && folded.value)
   margin: 0;
   font: var(--type-title);
   color: var(--ink);
+}
+
+/* The Step info button on the title's line, right after it; it adds no height to the head. */
+.convert-panel__title-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.convert-panel__title-line .convert-panel__info {
+  display: inline-flex;
+  align-items: center;
+  height: 0;
 }
 
 .convert-panel__line {
@@ -118,15 +148,38 @@ const hidden = computed(() => props.sheet && folded.value)
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
-.convert-panel__bar-title {
+/* The bar's three columns: the title, the Step info button, then the room to the chevron. The fold button spans them
+ * all (a subgrid, so its title and chevron keep their columns) and the Step info button lies over it in the second. */
+.convert-panel__bar-row {
+  display: grid;
   flex: none;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+}
+
+.convert-panel__bar-title,
+.convert-panel__bar {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.convert-panel__info {
+  display: inline-flex;
+  grid-column: 2;
+  grid-row: 1;
+  z-index: 1;
+  margin-inline-start: var(--space-2);
+}
+
+.convert-panel__chevron {
+  grid-column: 3;
+  justify-self: end;
 }
 
 .convert-panel__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
   box-sizing: border-box;
   width: 100%;
   min-height: var(--field-height-phone);
@@ -140,7 +193,6 @@ const hidden = computed(() => props.sheet && folded.value)
 }
 
 .convert-panel__chevron {
-  flex: none;
   color: var(--muted);
 }
 

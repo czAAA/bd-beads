@@ -9,7 +9,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 import FilterChip from '../ui/FilterChip.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 
 // The Activity map (ProjectsLibrary card, ticket 1321): the library's drawing as one bead a day, folded to a row of week
 // beads or open as 53 or 54 week columns by 7 weekdays. Every day of the year shown is a bead, the days to come empty
@@ -92,7 +92,7 @@ const press = (day: string) => emit('update:day', props.day === day ? undefined 
             {{ year }}
           </FilterChip>
         </div>
-        <InfoButton :label="t.projects.activityMap" :body="t.projects.activityInfo" data-testid="activity-info" />
+        <InfoTooltipButton :label="t.projects.activityMap" :body="t.projects.activityInfo" data-testid="activity-info" />
       </div>
 
       <div class="activity-map__grid" data-testid="activity-grid">

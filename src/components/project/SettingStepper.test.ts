@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { ref } from 'vue'
 import SettingStepper from './SettingStepper.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import { BRICK_DROP_SETTING } from '../../domain/weave'
 import type { SettingSpec } from '../../domain/settingSpec'
 
@@ -44,9 +44,9 @@ describe('SettingStepper (ticket 0624)', () => {
   })
 
   it('puts its help behind an Info button where its words have one, and none where they have none (ticket 0844)', () => {
-    const info = mountStepper(BRICK_DROP_SETTING, 1).wrapper.findComponent(InfoButton)
-    expect(info.props()).toEqual({ label: 'What Drop does', body: 'How many beads each stitch carries: 1 for plain brick stitch, 2 for two-drop.' })
-    expect(mountStepper({ ...BRICK_DROP_SETTING, labelKey: 'unworded' }, 1).wrapper.findComponent(InfoButton).exists()).toBe(false)
+    const info = mountStepper(BRICK_DROP_SETTING, 1).wrapper.findComponent(InfoTooltipButton)
+    expect(info.props()).toEqual({ wide: false, label: 'What Drop does', body: 'How many beads each stitch carries: 1 for plain brick stitch, 2 for two-drop.' })
+    expect(mountStepper({ ...BRICK_DROP_SETTING, labelKey: 'unworded' }, 1).wrapper.findComponent(InfoTooltipButton).exists()).toBe(false)
   })
 
   it('locks with its reason while disabled', () => {

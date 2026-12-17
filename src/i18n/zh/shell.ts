@@ -63,6 +63,7 @@ export const shell: ShellTranslations = {
     ariaLabel: '界面语言',
   },
   shell: {
+    close: '关闭',
     canvasPlaceholderHint: '用“新建项目”创建一个，从项目库打开一个，或导入文件。',
     canvasPlaceholder: '还没有打开的项目',
     updateReady: '更新已就绪',

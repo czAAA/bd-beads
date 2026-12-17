@@ -7,7 +7,7 @@ import type { Technique, TechniqueSettings } from '../../domain/weave'
 import { useI18n } from '../../i18n/useI18n'
 import BackgroundSection from './BackgroundSection.vue'
 import BeadSection from './BeadSection.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import TechniqueSection from './TechniqueSection.vue'
 
 // Layer settings (ADR 0079, ticket 0670; LayerSettings card): the one section that sets a layer, wherever a layer is
@@ -67,7 +67,7 @@ const choices = computed(() => beadChoices(props.bead))
     <div class="layer-settings__group" role="group" :aria-labelledby="beadLabelId">
       <span class="layer-settings__label layer-settings__heading">
         <span :id="beadLabelId">{{ t.panels.project.bead }}</span>
-        <InfoButton v-if="explained" :label="t.form.beadInfoLabel" :body="t.form.beadPicker.hint" :data-testid="`${testid}-bead-info`" />
+        <InfoTooltipButton v-if="explained" :label="t.form.beadInfoLabel" :body="t.form.beadPicker.hint" :data-testid="`${testid}-bead-info`" />
       </span>
       <BeadSection :bead="bead" :candidates="choices.candidates" :outdated="choices.outdated" @pick="emit('pick-bead', $event)" />
     </div>

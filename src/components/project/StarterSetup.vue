@@ -31,7 +31,7 @@ import { useStarterColors } from '../../composables/project/useStarterColors'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { weaveSettings, type Technique, type TechniqueSettings, type Weave } from '../../domain/weave'
 import AppNote from '../ui/AppNote.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import AppStepper from '../ui/form/AppStepper.vue'
 import FieldCounter from '../ui/form/FieldCounter.vue'
 import FormField from '../ui/form/FormField.vue'
@@ -191,7 +191,7 @@ function onSubmit() {
       </p>
       <p class="starter-setup__count" data-testid="starter-count">
         {{ estimate.lines.join(' · ') }}
-        <InfoButton v-if="faceInfo" :label="t.starters.faceInfoLabel" :body="faceInfo" data-testid="starter-face-info" />
+        <InfoTooltipButton v-if="faceInfo" :label="t.starters.faceInfoLabel" :body="faceInfo" data-testid="starter-face-info" />
       </p>
     </div>
 

@@ -23,7 +23,8 @@ const props = withDefaults(
     /** Makes it a link that opens in a new tab with `rel="noopener"` (an external page). */
     href?: string
     shape?: 'square' | 'round'
-    variant?: 'secondary' | 'in-box' | 'toolbox' | 'box' | 'plain' | 'tool' | 'pill'
+    /** `info`: the Info button's trigger (Button card, ticket 1388), the plain look; on touch every control's hit area. */
+    variant?: 'secondary' | 'in-box' | 'toolbox' | 'box' | 'plain' | 'info' | 'tool' | 'pill'
     size?: 'md' | 'lg'
     iconSize?: IconSize
     selected?: boolean
@@ -45,7 +46,7 @@ const props = withDefaults(
     showHotkey?: boolean
     /** Gives the button a Tooltip: `true` for its name alone, or the body and side to show it on, whether a click
      * opens it (the Info button), and whether it is kept hidden for now (the popover it opened is open). */
-    tooltip?: boolean | { body?: string; placement?: 'top' | 'bottom'; opensOnClick?: boolean; suppressed?: boolean }
+    tooltip?: boolean | { body?: string; placement?: 'top' | 'bottom'; opensOnClick?: boolean; suppressed?: boolean; wide?: boolean }
   }>(),
   {
     icon: undefined,
@@ -89,13 +90,14 @@ const body = computed(() => {
 const placement = computed(() => (typeof props.tooltip === 'object' ? props.tooltip.placement : undefined))
 const opensOnClick = computed(() => typeof props.tooltip === 'object' && props.tooltip.opensOnClick)
 const suppressed = computed(() => typeof props.tooltip === 'object' && !!props.tooltip.suppressed)
+const wide = computed(() => typeof props.tooltip === 'object' && !!props.tooltip.wide)
 
 const tooltipProps = computed(() => {
   if (!props.tooltip && !props.action) return undefined
   if (isDisabled.value) {
     return reason.value === undefined ? undefined : { name: name.value, disabled: true as const, disabledBody: reason.value, placement: placement.value, announce: false, suppressed: suppressed.value }
   }
-  return { name: name.value, hotkey: key.value, body: body.value, placement: placement.value, announce: false, opensOnClick: opensOnClick.value, suppressed: suppressed.value }
+  return { name: name.value, hotkey: key.value, body: body.value, placement: placement.value, announce: false, opensOnClick: opensOnClick.value, suppressed: suppressed.value, wide: wide.value }
 })
 
 const isTool = computed(() => props.variant === 'tool')
@@ -195,7 +197,8 @@ function swallowClick(event: MouseEvent) {
   border-color: var(--box-button-line);
 }
 
-.icon-btn--plain {
+.icon-btn--plain,
+.icon-btn--info {
   width: var(--control-height-plain);
   height: var(--control-height-plain);
   background: none;
@@ -386,7 +389,7 @@ function swallowClick(event: MouseEvent) {
   cursor: not-allowed;
 }
 
-:root[data-theme='contrast'] .icon-btn:not(.icon-btn--plain, .icon-btn--tool) {
+:root[data-theme='contrast'] .icon-btn:not(.icon-btn--plain, .icon-btn--info, .icon-btn--tool) {
   border-width: var(--border-emphasis);
 }
 

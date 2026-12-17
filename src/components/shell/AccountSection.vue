@@ -5,7 +5,7 @@ import { ACCOUNT_SECTION } from '../../composables/shell/useAccountFlow'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import PanelItem from './PanelItem.vue'
 import PanelSection from './PanelSection.vue'
 import { PANEL_CONTEXT } from './panelContext'
@@ -84,7 +84,7 @@ async function signOut() {
       <!-- The line never changes; its Info button lists which settings are the same on every device (ticket 1086). -->
       <p class="account-section__note account-section__settings" data-testid="menu-account-settings">
         {{ t.account.settingsLine }}
-        <InfoButton :label="t.account.settingsInfoLabel" :body="t.account.settingsInfo" data-testid="menu-account-settings-info" />
+        <InfoTooltipButton :label="t.account.settingsInfoLabel" :body="t.account.settingsInfo" data-testid="menu-account-settings-info" />
       </p>
       <PanelItem icon="sign-out" stays data-testid="menu-sign-out" @select="signOut">{{ t.account.signOut }}</PanelItem>
       <PanelItem icon="delete" danger stays data-testid="menu-delete-account" @select="emit('delete-account')">{{ t.account.deleteAccount }}</PanelItem>

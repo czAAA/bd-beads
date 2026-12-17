@@ -16,6 +16,7 @@ import type { MessageTone } from '../ui/useToasts'
 import type { AppPage } from '../shell/useAppPage'
 import { useDialogs, type Dialogs } from '../shell/useDialogs'
 import { useConvertImageWizard, type ConvertImageWizard } from './useConvertImageWizard'
+import { useConvertStepInfo } from './useConvertStepInfo'
 
 /** What the flow needs from the app shell: the dialog registry, the App pages, the library's add and the two services
  * the wizard reads through. */
@@ -36,6 +37,8 @@ export interface ConvertImageFlowDeps {
   /** Create Project says what it made and where it is kept, in a toast (ticket 0968). */
   showToast: (id: string, text: string, tone?: MessageTone) => void
   messages: () => Translations
+  /** "Don't show again" ticked on Grid's Step info, kept on the device (ticket 1388): it no longer opens by itself. */
+  gridStepInfoOff: Ref<boolean>
 }
 
 /** Convert image (spec 0645, ADR 0010, ADR 0086): an App page that makes a new Project, its setup its own. Open it from
@@ -173,6 +176,8 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
 
   return {
     session,
+    /** Each step's Step info (ticket 1388). */
+    stepInfo: useConvertStepInfo({ dialogs, session, gridStepInfoOff: deps.gridStepInfoOff }),
     leaving,
     open,
     openFromReference,

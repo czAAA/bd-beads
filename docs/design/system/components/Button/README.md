@@ -24,10 +24,10 @@ One component covers every labelled button (ticket 331, ADR 0035), the Link incl
 One component covers every icon-only control (ticket 330, ADR 0035): the Tool tab, plain (the canvas strip), in-box, toolbox, box, round and the sheet close. It shows a Tooltip only when given one (a name, an optional body, the key chip), either explicitly or from a control-registry action, which also supplies its enabled state and, when disabled, the reason (`aria-disabled`, still hoverable, the reason in the Tooltip in place of the key chip).
 
 ## Info button
-One trigger, two kinds (ticket 1388, approved 2026-12-17 as design 1A · Quiet glyph, not yet in the app: until 1388 lands the app has the one `InfoButton`, the Info tooltip button below).
+One trigger, two kinds (ticket 1388, design 1A · Quiet glyph): `IconButton`'s `info` look, drawn by `InfoTooltipButton` and `InfoDialogButton`.
 
 - **The trigger (Info button)**, the same before a press whichever kind it is: the plain `info` icon at 16px in `ink`, in a `control-height-plain` (30px) box, no fill or edge, `radius-sm`; hover and press `hover-fill`, focus the ring. Its hit area grows, invisibly, to `touch-target` on touch (`pointer: coarse`) and stays the box on a mouse; the glyph never grows.
-- **Info tooltip button** (today's `InfoButton`, renamed): opens a Tooltip with help read once. Every one of the app's 22 uses moves to this name and look.
+- **Info tooltip button** (`InfoTooltipButton`, `InfoButton` until ticket 1388): opens a Tooltip with help read once. Every use in the app has this name and look.
 - **Info dialog button**: opens an **Info dialog** (Modal card), help too long for a Tooltip: the converter's **Step info button** (ConvertImage card, Step info).
 - **Placement**, always right after the words it explains, never at a row's far end: by a **step title** (the Step info button, on the title's line, `space-2` after it), by a **section label** (`space-4` after the lowercase label), by a **control** (`space-4` after the control's label).
 - **A section's Tooltip** (an Info tooltip button by a section label whose text is also an Info dialog's entry) wraps at the wider measure `--tooltip-max-width-wide` (20rem), so a long entry gets wider before it gets taller; every other Tooltip keeps `--tooltip-max-width` (15rem). Its name is the section's label as it stands ("size").

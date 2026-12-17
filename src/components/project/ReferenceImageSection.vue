@@ -9,7 +9,7 @@ import { useI18n } from '../../i18n/useI18n'
 import PanelItem from '../shell/PanelItem.vue'
 import PanelListRow from '../shell/PanelListRow.vue'
 import PanelSection from '../shell/PanelSection.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import LoadingState from '../ui/LoadingState.vue'
 import FileButton from '../ui/form/FileButton.vue'
 import SegmentedControl from '../ui/form/SegmentedControl.vue'
@@ -68,7 +68,7 @@ function onFile(event: Event) {
 <template>
   <PanelSection :id="REFERENCE_SECTION_ID" :label="words.section" :summary="summary">
     <template #info>
-      <InfoButton :label="words.name" :body="info" data-testid="reference-image-info" />
+      <InfoTooltipButton :label="words.name" :body="info" data-testid="reference-image-info" />
     </template>
     <div v-if="preparing" class="reference-section__preparing" data-testid="reference-image-preparing">
       <LoadingState compact :text="words.preparing" />

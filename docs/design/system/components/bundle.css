@@ -252,9 +252,15 @@
   --tool-key-right: 0.9375rem;
   --tooltip-max-width: 15rem;
   --tooltip-line: 1rem;
-  --tooltip-max-width-wide: 20rem; /* Button card, Info button (ticket 1388, not yet in the app): a section's Info tooltip button wraps here. */
-  --checkbox-size: 1.125rem; /* Checkbox card (ticket 1388, not yet in the app): the box, square. */
-  --checkbox-line: 1.5px; /* Checkbox card (ticket 1388, not yet in the app): the box's edge. */
+  --tooltip-max-width-wide: 20rem; /* Button card, Info button (ticket 1388): a section's Info tooltip button wraps here. */
+  --checkbox-size: 1.125rem; /* Checkbox card (ticket 1388): the box, square. */
+  --checkbox-line: 1.5px; /* Checkbox card (ticket 1388): the box's edge. */
+  --step-info-pause: 300ms; /* ConvertImage card, Step info (ticket 1388): Grid's demo holds once the cell has faded in. */
+  --step-info-settle: 800ms; /* ConvertImage card, Step info (ticket 1388): the cell moves onto the bead and its corners settle, on --ease-out. */
+  --step-info-look: 600ms; /* ConvertImage card, Step info (ticket 1388): the hold on the settled cell before the loupe goes. */
+  --step-info-beat: 150ms; /* ConvertImage card, Step info (ticket 1388): the hold once the strip is in the middle. */
+  --step-info-grid-in: 600ms; /* ConvertImage card, Step info (ticket 1388): the whole grid fades in, on --ease-standard. */
+  --step-info-loupe-max: 160px; /* ConvertImage card, Step info (ticket 1388): the demo's loupe at most, as big as the room under the strip allows. */
   --link-underline-offset: 3px;
   --link-underline-thickness: 2px;
   --frame-panel-gap: 8px;

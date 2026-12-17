@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
 import { useI18n } from '../../i18n/useI18n'
 import BeadsFinishColors from './BeadsFinishColors.vue'
+import ConvertSectionHead from './ConvertSectionHead.vue'
 
 // Step 5's panel (ConvertImage card D3, ticket 1356): Beads from, Finish and the number of Colors.
 const { t } = useI18n()
@@ -14,7 +15,7 @@ onMounted(() => wizard.readCatalogs())
 
 <template>
   <section class="convert-step__section" :aria-label="words.beadsAndColors" data-testid="convert-colors">
-    <span class="convert-step__label">{{ words.beadsAndColors }}</span>
+    <ConvertSectionHead section="beadsAndColors" />
     <BeadsFinishColors
       :source="wizard.source.value"
       :catalogs="wizard.catalogs.value"

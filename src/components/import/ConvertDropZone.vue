@@ -10,7 +10,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import AppMessage from '../ui/AppMessage.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import LoadingState from '../ui/LoadingState.vue'
 import FileButton from '../ui/form/FileButton.vue'
 import BetaChip from '../ui/BetaChip.vue'
@@ -53,7 +53,7 @@ const readingDetail = computed(() => {
       <span class="convert-drop__title">
         <span class="convert-drop__title-text">{{ lines.title }}</span>
         <BetaChip feature="convertImage" :name="t.convertImage.fileLabel" />
-        <InfoButton :label="words.whatPictures" :body="note" data-testid="convert-picture-note" />
+        <InfoTooltipButton :label="words.whatPictures" :body="note" data-testid="convert-picture-note" />
       </span>
       <span class="convert-drop__line">{{ lines.line }}</span>
       <AppMessage v-if="error" tone="danger" placement="notice" :closable="false" class="convert-drop__error" data-testid="convert-image-error">{{ error }}</AppMessage>

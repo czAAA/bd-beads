@@ -32,6 +32,7 @@ import ConvertSectionHost from '../testUtils/ConvertSectionHost.vue'
 import ConvertBackgroundStep from './import/ConvertBackgroundStep.vue'
 import ConvertColorByColorStep from './import/ConvertColorByColorStep.vue'
 import ConvertColorsStep from './import/ConvertColorsStep.vue'
+import ConvertStepInfoDialog from './import/ConvertStepInfoDialog.vue'
 import { flatColorsPicture, goToStep, pictureSet } from '../testUtils/convertPicture'
 import { addedColorId, createPalette, defaultPaletteIds } from '../domain/palette'
 import { provideBeadColors, type BeadColors } from '../composables/palette/useBeadColors'
@@ -370,6 +371,10 @@ const CASES: FitCase[] = [
       await new Promise((done) => setTimeout(done, 20))
     },
   ],
+  // A Step info (ticket 1388), on its own as the page would only hide what is behind it: Grid's as it opens by itself
+  // the first time, with its demo and the tick, and one from its Step info button, Close alone.
+  ['Convert image Step info (Grid, by itself)', ConvertStepInfoDialog, { asked: { step: 'grid', onCanvas: false, auto: true } }],
+  ['Convert image Step info (Background)', ConvertStepInfoDialog, { asked: { step: 'background', onCanvas: false, auto: false } }],
   ['Convert image Background step', ConvertSectionHost, popoverBody(ConvertBackgroundStep, true), bodyShown],
   // A Finish unticked (tickets 0901, 1356): the row names the ticked ones; then the Finish list open.
   [

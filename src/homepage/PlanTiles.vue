@@ -2,7 +2,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import AppButton from '../components/ui/AppButton.vue'
 import AppIcon from '../components/ui/AppIcon.vue'
-import InfoButton from '../components/ui/InfoButton.vue'
+import InfoTooltipButton from '../components/ui/InfoTooltipButton.vue'
 import { fillBlanks } from '../domain/fillBlanks'
 import { useI18n } from '../i18n/useI18n'
 import FreeList from './FreeList.vue'
@@ -59,7 +59,7 @@ defineExpose({ freeWindow, freeTile })
       <!-- A new visitor's Accounts and Pro line waits in an Info button beside the heading (ticket 0946). -->
       <header class="plans__head" :class="{ 'plans__head--alone': isNew }">
         <h2 id="homepage-plans" class="plans__heading">{{ heading }}</h2>
-        <InfoButton v-if="isNew" :label="t.homepage.plans.alone.info" :body="t.homepage.plans.alone.why" data-testid="plans-info" />
+        <InfoTooltipButton v-if="isNew" :label="t.homepage.plans.alone.info" :body="t.homepage.plans.alone.why" data-testid="plans-info" />
         <p v-else class="plans__why" data-testid="plans-why"><AppIcon name="info" :size="16" />{{ t.homepage.plans.why }}</p>
       </header>
       <div class="plans__grid">

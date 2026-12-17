@@ -63,6 +63,7 @@ export const shell: ShellTranslations = {
     ariaLabel: 'Language',
   },
   shell: {
+    close: 'Close',
     canvasPlaceholderHint: 'Make one with New Project, open one from the Projects library, or import a file.',
     canvasPlaceholder: 'No Project open yet',
     updateReady: 'Update ready',
