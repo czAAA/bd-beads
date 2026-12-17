@@ -1,3 +1,6 @@
+import type { AppArea, Stage } from '../../domain/academyArticle'
+import type { PluralForms } from '../plural'
+
 /** The Academy (ticket 1392; Academy card, copy/academy.md). */
 export interface AcademyTranslations {
   academy: {
@@ -5,5 +8,25 @@ export interface AcademyTranslations {
     title: string
     /** Above an Article shown in English, as the language has no file of its own yet. */
     notTranslated: string
+    /** The index's line under its title (ticket 1394). */
+    line: string
+    /** The search field's placeholder and label. */
+    search: string
+    /** The first category's head. */
+    patternToPiece: string
+    /** The second category's head. */
+    theApp: string
+    /** Each Stage's name, written after its number on the path ("1 Draw"). */
+    stages: Record<Stage, string>
+    /** Each area of The app, on its group's head and its Articles' chip. */
+    areas: Record<AppArea, string>
+    /** A category's or a Stage's count of Articles: "{count} articles". */
+    articleCount: PluralForms
+    /** An Article card's read time: "{count} min read". */
+    minRead: string
+    /** The technique chip of an Article for every Technique. */
+    allTechniques: string
+    /** A stage button's name: its number and name, then its count ("1 Draw, 4 articles"). */
+    stageLabel: string
   }
 }

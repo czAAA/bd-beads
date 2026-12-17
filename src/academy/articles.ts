@@ -1,5 +1,6 @@
 import { parseArticle, type Article } from '../domain/academyArticle'
 import { LOCALES, type Locale } from '../domain/locale'
+import { isIconName, type IconName } from '../components/ui/icons'
 
 // The Academy's Articles (ticket 1392, ADR 0111): `articles/<slug>/<locale>.md`, the folder's name the address in
 // every language. shortcut: every language's text is in the Academy's script (a few KB an article); split it per
@@ -16,13 +17,20 @@ export interface ShownArticle {
   fallback: boolean
 }
 
+/** The icon an app Article's card shows (ticket 1394): its feature's, checked as the files are read. */
+export function articleIcon(article: Article): IconName | undefined {
+  return article.category.kind === 'app' && isIconName(article.category.icon) ? article.category.icon : undefined
+}
+
 /** Each Article's files read, by slug, then by language. */
 const ARTICLES = new Map<string, Partial<Record<Locale, Article>>>()
 for (const [path, source] of Object.entries(FILES)) {
   const [, slug, code] = /^\.\/articles\/([^/]+)\/([^/]+)\.md$/.exec(path) ?? []
   const locale = LOCALES.find((name) => name === code)
   if (!slug || !SLUG.test(slug) || !locale) throw new Error(`${path}: an article is articles/<slug>/<language>.md, the slug in lower-case English words`)
-  ARTICLES.set(slug, { ...ARTICLES.get(slug), [locale]: parseArticle(source, path) })
+  const article = parseArticle(source, path)
+  if (article.category.kind === 'app' && !isIconName(article.category.icon)) throw new Error(`${path}: an app article's icon is one of the design system's icons, not ${article.category.icon}`)
+  ARTICLES.set(slug, { ...ARTICLES.get(slug), [locale]: article })
 }
 for (const [slug, languages] of ARTICLES) if (!languages.en) throw new Error(`articles/${slug}/ has no en.md, which every other language falls back to`)
 

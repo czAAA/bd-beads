@@ -5,8 +5,8 @@ and how it works) and **From pattern to piece** (drawing a pattern in the app, t
 piece), and one page per article.
 
 Approved 2026-12-17 (option D, Academy site, with the stage bead 3A; design ticket 1391). In the app (ticket 1392) are
-its addresses, the strip and a plain list of the articles, on dev only until it launches (1402); not yet built: the
-index (1394), search (1395), the article page (1396) and the live demo (1397). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
+its addresses, the strip and the index (1394), on dev only until it launches (1402); not yet built: search (1395),
+the article page (1396) and the live demo (1397). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
 `responsive.md`, the other themes follow the tokens. Strings: [`copy/academy.md`](../../copy/academy.md).
 
 ## Where it lives
@@ -30,13 +30,20 @@ index (1394), search (1395), the article page (1396) and the live demo (1397). D
   **3 Weave**, **4 Finish**. Each stage is one button (at least 44px): its bead, the name in `type-control`, its count
   under it in `type-meta`. The beads are Delicas lying on their side, drawn by hand (HandDrawn card), in `accent`,
   `accent-2`, `ink` and `muted`, strung on one hand-drawn thread from the first bead's hole to the last's. Hover is
-  `--hover-fill` behind the stage, radius `radius-lg`. A press shows that stage's articles as cards under the path
-  (not drawn yet; the first build ticket settles it with the owner).
+  `--hover-fill` behind the stage, radius `radius-lg`. A press chooses the stage: it keeps `--hover-fill` and a 1px
+  `line-strong` edge inside (`aria-pressed`), and its articles show as cards under the path, in The app's grid; a
+  second press on it chooses none, a press on another changes it (owner's decision, 2026-12-17). The choice is kept in
+  the address (`?stage=weave`, one history entry each), so Back returns to the one before and a shared link opens on
+  it. A stage with no article counts 0 and shows nothing under the path. The thread runs 16px past the first and last
+  bead's ends; each bead has its own fixed seed and tilt.
 - **The app**, second: a grid of article cards, four columns, 12px apart. Grouped by area: Start, Draw, Colors,
-  Frames, Keep.
-- **Article card:** a button, `elevated` fill, 1px `line-strong` edge, `radius-lg`, 8px in. On top a 72px picture on
-  `board` (`radius-sm`): an app article shows its feature's icon at 2.5rem in `muted`; a pattern-to-piece article a
-  small piece of beads. Under it the title in `type-control` (wraps, never cut), then the meta line in
+  Frames, Keep, each under its name in `type-label`, `muted`; an area with no article is left out. The grid is three
+  columns where the page is under 760px wide and two under 560px.
+- **Desktop** (settled at 1440 × 900 and 1920 × 1080, ticket 1394): nothing grows. The column stays 1120px, centred,
+  with `page-ground` either side; the stage path and the grid keep the iPad's sizes.
+- **Article card:** a link to the article, `elevated` fill, 1px `line-strong` edge, `radius-lg`, 8px in. On top a 72px picture on
+  `board` (`radius-sm`): an app article shows its feature's icon at 2.5rem in `muted` (its front matter's `icon`); a
+  pattern-to-piece article a small piece of beads, three rows laid as its technique lays them. Under it the title in `type-control` (wraps, never cut), then the meta line in
   `type-meta-small`, `muted`: the stage chip and the technique chip for a pattern-to-piece article, the area chip for
   an app article, then `{n} min read`. Chips are 22px pills with a 1px `line-strong` edge; the technique chip is
   `accent-2`, and **All** marks an article for every technique. Hover lifts the card 2px with `elevation-float`, as
@@ -79,5 +86,4 @@ index (1394), search (1395), the article page (1396) and the live demo (1397). D
 ## Still open
 
 - The Academy icon.
-- What a press on a stage does (proposed above: show its articles under the path).
 - The articles themselves and their pictures; the list on the mockups is a draft.

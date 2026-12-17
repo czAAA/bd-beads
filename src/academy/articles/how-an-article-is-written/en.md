@@ -3,6 +3,7 @@ title: How an Academy article is written
 lead: A sample that shows every part an article can hold. The first real article replaces it.
 category: app
 area: start
+icon: pencil
 readTime: 2
 order: 1
 ---

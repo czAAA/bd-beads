@@ -25,12 +25,13 @@ import type { FeedbackService } from '../services/feedback'
 import { memoryAccount } from '../services/memoryAccount'
 import { useThemePick } from '../theme/useThemePick'
 import AcademyArticle from './AcademyArticle.vue'
-import { academyUrl } from './academyRoute'
+import AcademyIndex from './AcademyIndex.vue'
 import { articleIn, articlesIn } from './articles'
+import { useChosenStage } from './useChosenStage'
 
 // The Academy (ticket 1392; Academy card): the Homepage's Canvas strip over `page-ground` (Menu, whose editor-only rows
-// leave for the editor, Open the editor, Language), then the index, a plain list until 1394, or an Article. It never
-// navigates itself: it says where to go.
+// leave for the editor, Open the editor, Language), then the index (ticket 1394) or an Article. It never leaves itself:
+// it says where to go; the index's chosen stage is kept in its own address.
 const props = defineProps<{
   /** The Article the address names; none for the index. */
   slug: string
@@ -51,6 +52,7 @@ const emit = defineEmits<{
 const { t, locale, setLocale } = provideI18n()
 const shown = computed(() => (props.slug ? articleIn(props.slug, locale.value) : undefined))
 const articles = computed(() => articlesIn(locale.value))
+const stage = useChosenStage()
 watchEffect(() => {
   document.title = `${shown.value?.article.title ?? t.value.academy.title} · ${t.value.app.title}`
 })
@@ -164,14 +166,7 @@ watch(menuOpen, (open) => open && accountFlow.askAgain())
     <!-- Running text: titles and links wrap as they need to. -->
     <main class="academy__page" data-wrap-ok>
       <AcademyArticle v-if="shown" :shown="shown" />
-      <template v-else>
-        <h1 class="academy__title">{{ t.academy.title }}</h1>
-        <ul class="academy__list" data-testid="academy-articles">
-          <li v-for="{ slug: at, article } in articles" :key="at">
-            <a :href="academyUrl(pagesBase(), at)" :lang="locale">{{ article.title }}</a>
-          </li>
-        </ul>
-      </template>
+      <AcademyIndex v-else :articles="articles" :chosen="stage.chosen.value" @choose="stage.choose" />
     </main>
   </div>
 </template>
@@ -201,25 +196,5 @@ watch(menuOpen, (open) => open && accountFlow.askAgain())
   max-width: calc(var(--academy-width) + 2 * var(--space-32));
   margin: 0 auto;
   padding: var(--space-32);
-}
-
-.academy__title {
-  margin: 0 0 var(--space-24);
-  font: var(--type-serif-heading);
-  letter-spacing: var(--tracking-serif-heading);
-}
-
-.academy__list {
-  margin: 0;
-  padding-left: var(--space-20);
-  font: var(--type-body);
-}
-
-.academy__list li + li {
-  margin-top: var(--space-8);
-}
-
-.academy__list a {
-  color: inherit;
 }
 </style>

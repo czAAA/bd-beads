@@ -5,13 +5,16 @@ import { isTechnique, type Technique } from './weave'
 // that file: the Academy's page draws what it returns, and the build's pre-rendered pages (1398) will write it.
 
 /** A step from pattern to piece: 1 Draw, 2 Export, 3 Weave, 4 Finish. */
-type Stage = 1 | 2 | 3 | 4
-/** The parts of the app an Article of The app is filed under. */
-const APP_AREAS = ['start', 'draw', 'colors', 'frames', 'keep'] as const
-type AppArea = (typeof APP_AREAS)[number]
+export type Stage = 1 | 2 | 3 | 4
+/** The stages in their order. */
+export const STAGES: readonly Stage[] = [1, 2, 3, 4]
+/** The parts of the app an Article of The app is filed under, in the order the index shows them. */
+export const APP_AREAS = ['start', 'draw', 'colors', 'frames', 'keep'] as const
+export type AppArea = (typeof APP_AREAS)[number]
 
-/** Where an Article is filed: From pattern to piece by its Stage and Technique (or all of them), or The app by area. */
-type ArticleCategory = { kind: 'pattern-to-piece'; stage: Stage; technique: Technique | 'all' } | { kind: 'app'; area: AppArea }
+/** Where an Article is filed: From pattern to piece by its Stage and Technique (or all of them), or The app by area,
+ * with the icon of the feature it explains (an Icons v2 name, ticket 1394). */
+type ArticleCategory = { kind: 'pattern-to-piece'; stage: Stage; technique: Technique | 'all' } | { kind: 'app'; area: AppArea; icon: string }
 
 /** What an Article's front matter says of it. */
 interface ArticleFacts {
@@ -99,7 +102,7 @@ function articleFacts(facts: Map<string, string>, where: string): ArticleFacts {
   if (kind === 'app') {
     const area = APP_AREAS.find((name) => name === facts.get('area'))
     if (!area) throw new Error(`${where}: an app article's area is one of ${APP_AREAS.join(', ')}`)
-    category = { kind, area }
+    category = { kind, area, icon: text('icon') }
   } else if (kind === 'pattern-to-piece') {
     const technique = text('technique')
     if (technique !== 'all' && !isTechnique(technique)) throw new Error(`${where}: technique is a Technique's id or all, not ${technique}`)

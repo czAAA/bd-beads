@@ -4,5 +4,15 @@ export const academy: AcademyTranslations = {
   academy: {
     title: 'Akademia',
     notTranslated: 'Ten artykuł nie został jeszcze przetłumaczony na twój język.',
+    line: 'Poznaj aplikację, a potem wypleć ze swojego wzoru gotową rzecz.',
+    search: 'Szukaj w Akademii',
+    patternToPiece: 'Od wzoru do gotowej rzeczy',
+    theApp: 'Aplikacja',
+    stages: { 1: 'Rysowanie', 2: 'Eksport', 3: 'Plecenie', 4: 'Wykończenie' },
+    areas: { start: 'Początek', draw: 'Rysowanie', colors: 'Kolory', frames: 'Ramki', keep: 'Zapisywanie' },
+    articleCount: { one: '{count} artykuł', few: '{count} artykuły', many: '{count} artykułów', other: '{count} artykułu' },
+    minRead: '{count} min czytania',
+    allTechniques: 'Wszystkie',
+    stageLabel: '{stage}, {count}',
   },
 }
