@@ -151,6 +151,8 @@ describe('MenuPanel on every page (tickets 540, 1113)', () => {
     const withEditor = editor.flatMap((id) => (id === 'menu-item-homepage' ? [id, 'menu-item-editor'] : [id]))
     expect(rowsOn({ page: 'homepage' })).toEqual(withEditor.filter((id) => id !== 'menu-item-homepage'))
     expect(rowsOn({ page: 'convert-image' })).toEqual(withEditor)
+    // The Academy has both rows (ticket 1392).
+    expect(rowsOn({ page: 'academy' })).toEqual(withEditor)
   })
 
   it('puts Homepage then Editor in Help, with no current-page mark anywhere', () => {

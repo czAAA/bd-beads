@@ -11,6 +11,7 @@ import type { PrintTranslations } from './translations/print'
 import type { FrameTranslations } from './translations/frame'
 import type { ConvertTranslations } from './translations/convert'
 import type { ReferenceTranslations } from './translations/reference'
+import type { AcademyTranslations } from './translations/academy'
 
 export type { Locale }
 export type { InsideChapterId, InsideRowId } from './translations/homepage'
@@ -30,4 +31,5 @@ export interface Translations
     PrintTranslations,
     FrameTranslations,
     ConvertTranslations,
-    ReferenceTranslations {}
+    ReferenceTranslations,
+    AcademyTranslations {}

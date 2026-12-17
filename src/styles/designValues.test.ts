@@ -71,7 +71,7 @@ const declaredIn = (css: string) => [...css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;{
 const values = uncommented(read(VALUES))
 const declarations = declaredIn(values)
 const names = [...new Set(declarations.map((declaration) => declaration.name))]
-const app = [...sources('src'), 'index.html', 'app/index.html', 'privacy/index.html', '404.html'].map((path) => uncommented(read(path))).join('\n')
+const app = [...sources('src'), 'index.html', 'app/index.html', 'privacy/index.html', '404.html', 'academy/index.html'].map((path) => uncommented(read(path))).join('\n')
 /** Names built in code, as `var(--pattern-done-spark-${n})`: the prefix reads them all. */
 const builtPrefixes = [...app.matchAll(/(?<![a-z0-9_])(--[a-z0-9-]+-)\$\{/g)].map(([, prefix]) => prefix!)
 

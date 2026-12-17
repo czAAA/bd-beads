@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue'
 import { chromium } from 'playwright'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { resolveBase } from './vite.base.ts'
+import { academyPages } from './vite.academy.ts'
 import { crawlerPages } from './vite.crawler.ts'
 import { pageHeaders } from './vite.headers.ts'
 import { releaseNotesFiles } from './vite.notes.ts'
@@ -61,21 +62,22 @@ export default defineConfig(({ mode }) => ({
   // The offline shell (ticket 69, ADR 0045): the service worker, written into the build with the list of every file in it.
   // The pages' security headers (ticket 1024): `_headers` for Cloudflare, and the same from `vite preview`.
   // The notes files (ticket 1047): one per language beside the app, built before the worker lists every file.
-  plugins: [vue(), offlineShell(), pageHeaders(), versionGuard(), releaseNotesFiles(), /* What crawlers read (ticket 1055), and each language's pages (ticket 1053). */ crawlerPages()],
+  plugins: [vue(), offlineShell(), pageHeaders(), versionGuard(), releaseNotesFiles(), /* What crawlers read (ticket 1055), and each language's pages (ticket 1053). */ crawlerPages(), /* The Academy's (ticket 1392). */ academyPages()],
   // Lets `tailscale serve` reach the dev server from other devices on the tailnet.
   server: { allowedHosts: ['.ts.net'] },
   // What About and a Report show (ticket 1045); the catalogs' code counts the Homepage names (ticket 0742).
   define: { ...versionDefines(), __COLOR_CATALOG_CODES__: JSON.stringify(COLOR_CATALOG_CODES) },
   build: {
-    // Four pages: the Homepage, the editor in a folder of its own so a static host serves /app/ with no rewrite rules
-    // (tickets 77, 1052, ADR 0097), the page shown at an address with none (1053) and the privacy policy (0082, also a
-    // folder). Each language's copies of the first two are written by `crawlerPages`.
+    // Five pages: the Homepage, the editor in a folder so a host serves /app/ with no rewrite rules (tickets 77, 1052,
+    // ADR 0097), the page for an address with none (1053), the privacy policy (0082) and the Academy (1392). Their
+    // language copies (and the Academy's per Article) are written by `crawlerPages` and `academyPages`.
     rollupOptions: {
       input: {
         homepage: resolve(import.meta.dirname, 'index.html'),
         main: resolve(import.meta.dirname, 'app/index.html'),
         notFound: resolve(import.meta.dirname, '404.html'),
         privacy: resolve(import.meta.dirname, 'privacy/index.html'),
+        academy: resolve(import.meta.dirname, 'academy/index.html'),
       },
     },
   },

@@ -4,8 +4,9 @@ A wiki-like place to learn, outside the editor: an index of articles in two cate
 and how it works) and **From pattern to piece** (drawing a pattern in the app, then weaving it into a finished
 piece), and one page per article.
 
-Approved 2026-12-17 (option D, Academy site, with the stage bead 3A), not yet in the app (design ticket 1391; the
-build tickets are not written yet). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
+Approved 2026-12-17 (option D, Academy site, with the stage bead 3A; design ticket 1391). In the app (ticket 1392) are
+its addresses, the strip and a plain list of the articles, on dev only until it launches (1402); not yet built: the
+index (1394), search (1395), the article page (1396) and the live demo (1397). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
 `responsive.md`, the other themes follow the tokens. Strings: [`copy/academy.md`](../../copy/academy.md).
 
 ## Where it lives

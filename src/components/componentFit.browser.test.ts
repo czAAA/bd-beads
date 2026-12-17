@@ -7,6 +7,8 @@ import ToolPill from './tools/ToolPill.vue'
 import SaveReminder from './canvas/SaveReminder.vue'
 import PageNotFound from './shell/PageNotFound.vue'
 import PrivacyPolicy from './shell/PrivacyPolicy.vue'
+import AcademyPage from '../academy/AcademyPage.vue'
+import { fakeFeedback } from '../testUtils/fakeFeedback'
 import { BEAD_CATALOG } from '../domain/beads'
 import { createProject } from '../domain/createProject'
 import { moveToRow, rowProgressPosition } from '../domain/rowProgress'
@@ -32,6 +34,9 @@ const CASES: [string, Component, Record<string, unknown>][] = [
   ['PageNotFound', PageNotFound, { homepage: '/' }],
   // The privacy policy (ticket 0082): its line in the device's language, and the way back to the Homepage.
   ['PrivacyPolicy', PrivacyPolicy, { homepage: '/' }],
+  // The Academy (ticket 1392): its index under the strip, and an Article, which "longest" shows in English with its line.
+  ['AcademyPage', AcademyPage, { slug: '', projectCount: 1, feedback: fakeFeedback() }],
+  ['AcademyPage with an Article', AcademyPage, { slug: 'how-an-article-is-written', projectCount: 1, feedback: fakeFeedback() }],
 ]
 
 describeFits(CASES)

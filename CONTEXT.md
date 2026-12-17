@@ -45,6 +45,7 @@ The full glossary, with the words to avoid for each term, lives in [docs/glossar
 | [Import and rendering](docs/glossary/import-and-rendering.md) | Convert image, Crop, Project renderer, Drawing surface, Bead pointer, Letters, Word chart, File size estimate |
 | [Accounts and sharing](docs/glossary/accounts-and-sharing.md) | View link, Guest, Free account, Pro, Sign-in method, Settings kept in step, Edit link, Locked Project, Sync pending, Surface view |
 | [Homepage](docs/glossary/homepage.md) | Homepage, Homepage zoom |
+| [Academy](docs/glossary/academy.md) | Academy, Article, Stage |
 
 ## How to run it
 
@@ -66,6 +67,7 @@ The full glossary, with the words to avoid for each term, lives in [docs/glossar
 | `theme/` | Light, dark and high contrast, following the device | `theme.ts` |
 | `styles/` | Tokens and shared CSS, from the design system | `tokens.css`, `design-values.css` |
 | `homepage/` | The Homepage, at the main address (its own entry, the root `index.html`; the editor's is `app/index.html`, ticket 1052); how it is built: [docs/homepage.md](docs/homepage.md) | `HomePage.vue`, `homepageRoute.ts` |
+| `academy/` | The Academy (its own entry, `academy/index.html`, copied per Article and language folder by `vite.academy.ts`, ADR 0111) and its Articles, one markdown file per language in `articles/<slug>/`, read by `domain/academyArticle.ts` | `AcademyPage.vue`, `articles.ts` |
 | `pwa/` | The offline shell's service worker, which `vite.pwa.ts` writes into the build as `sw.js` with the list of built files (ADR 0045); its page-side half is `services/offlineShell.ts` | `serviceWorker.js` |
 | `testUtils/` | Shared test helpers ([docs/testing/helpers.md](docs/testing/helpers.md)) | `seedProject.ts`, `editHarness.ts` |
 

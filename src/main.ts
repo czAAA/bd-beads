@@ -20,12 +20,15 @@ import { installTouchFocusGuard } from './services/touchFocusGuard'
 import { growIntoEditor } from './homepage/boxHandoff'
 import { markArrived } from './homepage/homepageRoute'
 import { browserInstallApp } from './services/installApp'
+import { keepPreviewsAsked } from './services/previewFeatures'
 
 installTouchFocusGuard()
 // The browser may offer its install dialog early (ticket 1385).
 browserInstallApp()
 // A language's code in the address (ticket 1053) is the device's language from now on, read before it is loaded.
 followAddressLocale(browserDevicePreferences.get('locale'))
+// `?preview=academy` on any page turns a preview feature on for this device (ticket 1392).
+keepPreviewsAsked()
 followDeviceTheme(window, document.documentElement, currentThemePick)
 
 /** The Projects on this device couldn't be opened (ADR 0094): the message with Reload, never the Homepage or the editor. */

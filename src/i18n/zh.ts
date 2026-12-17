@@ -1,4 +1,5 @@
 import type { Translations } from './translations'
+import { academy } from './zh/academy'
 import { account } from './zh/account'
 import { canvas } from './zh/canvas'
 import { colors } from './zh/colors'
@@ -27,4 +28,5 @@ export const zh: Translations = {
   ...frame,
   ...convert,
   ...reference,
+  ...academy,
 }

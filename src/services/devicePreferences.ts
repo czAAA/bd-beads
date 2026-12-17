@@ -12,6 +12,7 @@ import { FIRST_CONVERT_CHOICES, parseConvertChoices, writeConvertChoices, type C
 import { normalizeMakerName } from '../domain/makerName'
 import { isUtcDay } from '../domain/appOpened'
 import { DEFAULT_PROJECT_SORT, PROJECT_SORTS, type ProjectSort } from '../domain/projectSort'
+import { parsePreviews, writePreviews, type PreviewFeature } from '../domain/previewFeatures'
 import { readKey, removeKey } from './storageKeys'
 
 /** One on-device preference: where it is kept, what it is before anyone picks, and how it reads and writes. */
@@ -253,6 +254,13 @@ export const PREFERENCES = {
     fallback: [],
     parse: (raw) => raw.split(',').filter((tile) => tile.length > 0),
     write: (tiles) => (tiles.length ? tiles.join(',') : null),
+  }),
+  /** The preview features this device turned on with `?preview=` (ticket 1392): none until asked. */
+  previews: preference<readonly PreviewFeature[]>({
+    key: 'openbeads:previews',
+    fallback: [],
+    parse: parsePreviews,
+    write: writePreviews,
   }),
   /** Whether this device counts its app opens (ticket 1209, ADR 0102): on until switched off, this device's alone, never
    * one of the Settings kept in step. */

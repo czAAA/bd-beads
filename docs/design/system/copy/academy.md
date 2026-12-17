@@ -1,6 +1,6 @@
 # Academy copy
 
-The copy approved for the Academy's strings (Academy card). It has no strings file yet: the build tickets make one.
+The copy approved for the Academy's strings (Academy card). Its strings file is `src/i18n/<locale>/academy.ts` (area `academy`, ticket 1392).
 The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## The Academy site (ticket 1391)
@@ -29,3 +29,12 @@ names (Peyote, Brick stitch, Loom).
 | No articles match “{query}”. | Нет статей по запросу «{query}». | Немає статей за запитом «{query}». | Няма артыкулаў па запыце «{query}». | 没有与“{query}”匹配的文章。 | Ningún artículo coincide con «{query}». | Żaden artykuł nie pasuje do „{query}”. |
 | Clear search | Очистить поиск | Очистити пошук | Ачысціць пошук | 清除搜索 | Borrar búsqueda | Wyczyść wyszukiwanie |
 | Try it in the editor | Попробовать в редакторе | Спробувати в редакторі | Паспрабаваць у рэдактары | 在编辑器中试试 | Pruébalo en el editor | Wypróbuj w edytorze |
+
+## An article in English (ticket 1392)
+
+The line above an article shown in English because the page's language has no file of its own yet. Written from
+`writing.md` with the build; proposals for review in every language.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+| --- | --- | --- | --- | --- | --- | --- |
+| This article isn't translated into your language yet. | Эта статья ещё не переведена на ваш язык. | Цю статтю ще не перекладено вашою мовою. | Гэты артыкул яшчэ не перакладзены на вашу мову. | 这篇文章还没有翻译成你的语言。 | Este artículo aún no está traducido a tu idioma. | Ten artykuł nie został jeszcze przetłumaczony na twój język. |

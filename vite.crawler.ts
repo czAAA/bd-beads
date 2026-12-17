@@ -234,7 +234,7 @@ const HEAD_END = '</head>'
 
 /** The page in `locale`: its `lang`, and in a language's folder the mark that its language wins over the one the device
  * saved, which the page's first script reads before it paints. */
-function inLanguage(html: string, locale: Locale, folder?: Locale): string {
+export function inLanguage(html: string, locale: Locale, folder?: Locale): string {
   if (!HTML_TAG.test(html)) throw new Error('The page has no <html> tag to name its language on')
   return html.replace(HTML_TAG, `<html lang="${locale}"${folder ? ` data-locale="${folder}"` : ''}>`)
 }
