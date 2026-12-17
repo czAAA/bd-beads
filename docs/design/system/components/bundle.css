@@ -252,6 +252,9 @@
   --tool-key-right: 0.9375rem;
   --tooltip-max-width: 15rem;
   --tooltip-line: 1rem;
+  --tooltip-max-width-wide: 20rem; /* Button card, Info button (ticket 1388, not yet in the app): a section's Info tooltip button wraps here. */
+  --checkbox-size: 1.125rem; /* Checkbox card (ticket 1388, not yet in the app): the box, square. */
+  --checkbox-line: 1.5px; /* Checkbox card (ticket 1388, not yet in the app): the box's edge. */
   --link-underline-offset: 3px;
   --link-underline-thickness: 2px;
   --frame-panel-gap: 8px;
