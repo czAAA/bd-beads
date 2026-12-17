@@ -6,6 +6,7 @@
     "accessibility.md",
     "assets/Icons/README.md",
     "assets/Logos/README.md",
+    "components/Academy/README.md",
     "components/BeadBoard/README.md",
     "components/BeadHover/README.md",
     "components/BeadColors/README.md",
@@ -216,6 +217,11 @@
       "name": "Glossary",
       "group": "Writing",
       "summary": "The app's nouns in English and Russian, and the names of the 12 Palette colors."
+    },
+    {
+      "name": "Academy",
+      "group": "Academy",
+      "summary": "The Academy site at /academy, outside the editor: a hero with search, the stage path of From pattern to piece, The app as cards, and one page per article with On this page and a live demo."
     },
     {
       "name": "HandDrawn",
