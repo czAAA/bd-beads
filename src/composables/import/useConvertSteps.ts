@@ -7,8 +7,8 @@ export type ConvertStep = (typeof CONVERT_STEPS)[number]
 /** The first step that shows beads; before it the stage shows the picture. */
 const FIRST_BEADS_STEP: ConvertStep = 'background'
 
-/** Which step the converter is on and which it has been to (StepFooter card): every step can be reached once a picture
- * is read, none past the first before. */
+/** Which step the converter is on and which it has been to (StepFooter card), forgetting the ones past a step it goes
+ * back to: every step can be reached once a picture is read, none past the first before. */
 export function useConvertSteps({ hasPicture }: { hasPicture: Readonly<Ref<boolean>> }) {
   const step = ref<ConvertStep>('picture')
   const visited = shallowRef<ReadonlySet<ConvertStep>>(new Set(['picture']))
@@ -19,7 +19,10 @@ export function useConvertSteps({ hasPicture }: { hasPicture: Readonly<Ref<boole
 
   function goTo(to: ConvertStep) {
     if (!reachable(to) || to === step.value) return
-    visited.value = new Set([...visited.value, to])
+    // Going back greys the steps past the target again; going forward colors the target.
+    const at = CONVERT_STEPS.indexOf(to)
+    const kept = [...visited.value].filter((s) => at > index.value || CONVERT_STEPS.indexOf(s) <= at)
+    visited.value = new Set([...kept, to])
     step.value = to
   }
   const move = (by: -1 | 1) => {
