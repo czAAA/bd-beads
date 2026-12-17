@@ -4,5 +4,15 @@ export const academy: AcademyTranslations = {
   academy: {
     title: '学院',
     notTranslated: '这篇文章还没有翻译成你的语言。',
+    line: '先学会使用应用，再把你的图样编织成作品。',
+    search: '搜索学院',
+    patternToPiece: '从图样到作品',
+    theApp: '应用',
+    stages: { 1: '绘制', 2: '导出', 3: '编织', 4: '收尾' },
+    areas: { start: '入门', draw: '绘制', colors: '颜色', frames: '边框', keep: '保存' },
+    articleCount: { other: '{count} 篇文章' },
+    minRead: '阅读 {count} 分钟',
+    allTechniques: '全部',
+    stageLabel: '{stage}，{count}',
   },
 }

@@ -38,3 +38,17 @@ The line above an article shown in English because the page's language has no fi
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 | --- | --- | --- | --- | --- | --- | --- |
 | This article isn't translated into your language yet. | Эта статья ещё не переведена на ваш язык. | Цю статтю ще не перекладено вашою мовою. | Гэты артыкул яшчэ не перакладзены на вашу мову. | 这篇文章还没有翻译成你的语言。 | Este artículo aún no está traducido a tu idioma. | Ten artykuł nie został jeszcze przetłumaczony na twój język. |
+
+## The index (ticket 1394)
+
+The areas of The app, on their group's head and an app article's chip, and a stage button's name. Written from
+`writing.md` with the build; proposals for review in every language. The counts and the rest are the site's, above.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+| --- | --- | --- | --- | --- | --- | --- |
+| Start (area) | Начало | Початок | Пачатак | 入门 | Empezar | Początek |
+| Draw (area) | Рисование | Малювання | Маляванне | 绘制 | Dibujar | Rysowanie |
+| Colors (area) | Цвета | Кольори | Колеры | 颜色 | Colores | Kolory |
+| Frames (area) | Рамки | Рамки | Рамкі | 边框 | Marcos | Ramki |
+| Keep (area) | Сохранение | Збереження | Захаванне | 保存 | Guardar | Zapisywanie |
+| {stage}, {count} (a stage button's name: "1 Draw, 4 articles") | {stage}, {count} | {stage}, {count} | {stage}, {count} | {stage}，{count} | {stage}, {count} | {stage}, {count} |

@@ -4,5 +4,15 @@ export const academy: AcademyTranslations = {
   academy: {
     title: 'Academy',
     notTranslated: 'This article isn\'t translated into your language yet.',
+    line: 'Learn the app, then weave your pattern into a piece.',
+    search: 'Search the Academy',
+    patternToPiece: 'From pattern to piece',
+    theApp: 'The app',
+    stages: { 1: 'Draw', 2: 'Export', 3: 'Weave', 4: 'Finish' },
+    areas: { start: 'Start', draw: 'Draw', colors: 'Colors', frames: 'Frames', keep: 'Keep' },
+    articleCount: { one: '{count} article', other: '{count} articles' },
+    minRead: '{count} min read',
+    allTechniques: 'All',
+    stageLabel: '{stage}, {count}',
   },
 }

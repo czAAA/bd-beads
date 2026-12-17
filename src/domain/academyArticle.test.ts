@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseArticle } from './academyArticle'
 
-const APP_FACTS = ['title: Draw your first row', 'lead: Pick a color and fill a row.', 'category: app', 'area: draw', 'readTime: 3', 'order: 2']
+const APP_FACTS = ['title: Draw your first row', 'lead: Pick a color and fill a row.', 'category: app', 'area: draw', 'icon: paint', 'readTime: 3', 'order: 2']
 
 /** An article's file from its front matter's lines and its body. */
 const file = (facts: string[], body = '') => `---\n${facts.join('\n')}\n---\n${body}`
@@ -11,7 +11,7 @@ describe('an Academy article (ticket 1392)', () => {
     expect(parseArticle(file(APP_FACTS), 'a.md')).toEqual({
       title: 'Draw your first row',
       lead: 'Pick a color and fill a row.',
-      category: { kind: 'app', area: 'draw' },
+      category: { kind: 'app', area: 'draw', icon: 'paint' },
       readTime: 3,
       order: 2,
       blocks: [],
@@ -29,6 +29,7 @@ describe('an Academy article (ticket 1392)', () => {
     ['no title', file(APP_FACTS.slice(1))],
     ['an unknown category', file(APP_FACTS.map((line) => line.replace('category: app', 'category: news')))],
     ['an unknown area', file(APP_FACTS.map((line) => line.replace('area: draw', 'area: shop')))],
+    ['an app article with no icon', file(APP_FACTS.filter((line) => !line.startsWith('icon')))],
     ['a stage past 4', file(['title: T', 'lead: L', 'category: pattern-to-piece', 'stage: 5', 'technique: all', 'readTime: 1', 'order: 1'])],
     ['an unknown technique', file(['title: T', 'lead: L', 'category: pattern-to-piece', 'stage: 1', 'technique: knitting', 'readTime: 1', 'order: 1'])],
     ['a read time that is no number', file(APP_FACTS.map((line) => line.replace('readTime: 3', 'readTime: soon')))],

@@ -4,7 +4,9 @@ The Academy's drawing style: a fine-liner ink sketch over flat marker color, so 
 not built from boxes. Used only in the Academy, for its illustrations: beads, thread, needle, hands, steps of
 weaving and finishing. The first one is the stage path of "From pattern to piece" (four Delicas on a thread; Academy card).
 
-Approved 2026-12-17, not yet in the app (ticket 1391; the Academy's build tickets are not written yet and will build it).
+Approved 2026-12-17 (ticket 1391). In the app since ticket 1394: the recipe's strokes in `src/academy/handDrawn.ts`, the
+Delica in `HandDrawnDelica.vue`, which every later Academy drawing reuses; the stroke widths are the `--hand-drawn-*`
+values.
 
 ## Where it goes and where it doesn't
 

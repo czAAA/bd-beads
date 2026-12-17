@@ -87,6 +87,16 @@
   --convert-tools-lift-phone: 10px; /* ConvertImage card (ticket 0910): how far the bar on the beads stands above the preview's bottom on a phone. */
   --privacy-measure: 640px; /* SignIn card (ticket 0082): the privacy policy page's column, a comfortable line to read. */
   --academy-width: 1120px; /* Academy card (ticket 1392): the page's one column, centred, 32px in from the sides. */
+  --academy-search-height: 52px; /* Academy card (ticket 1394): the index's search field, `field` look, taller than a form's. */
+  --academy-search-width: 560px; /* Academy card (ticket 1394): the search field at its widest. */
+  --academy-card-picture: 72px; /* Academy card (ticket 1394): an Article card's picture on `board`. */
+  --academy-chip-height: 22px; /* Academy card (ticket 1394): an Article card's stage, technique and area chips. */
+  --hand-drawn-outline: 1.6px; /* HandDrawn card (ticket 1394): the outline's pen, whatever the drawing's size. */
+  --hand-drawn-inner: 1.1px; /* HandDrawn card (ticket 1394): the inner lines that describe form. */
+  --hand-drawn-inner-opacity: 0.85; /* HandDrawn card (ticket 1394): those inner lines' ink. */
+  --hand-drawn-hatching: 1px; /* HandDrawn card (ticket 1394): the shadow side's hatching. */
+  --hand-drawn-gloss: 1.5px; /* HandDrawn card (ticket 1394): the one gloss stroke near the top. */
+  --hand-drawn-thread: 1.3px; /* HandDrawn card (ticket 1394): a connecting line, thread or wire. */
   --step-bar-height: 64px; /* ProgressBar card (tickets 0778, 0780): the Homepage's Progress bar of named steps, the names under the track. */
   --step-bar-gap: 28px; /* ProgressBar card (ticket 0780): between a bar of steps' counter, track and buttons. */
   --step-names-inset: 52px; /* ProgressBar card (ticket 0778): how far a bar of steps' first and last dots stand in from the track's ends, so their names stay inside it. */
