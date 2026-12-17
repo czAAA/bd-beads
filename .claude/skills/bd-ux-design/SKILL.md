@@ -5,8 +5,8 @@ argument-hint: "[screens=desktop,ipad,ipad-portrait,phone] [langs=en,ru,…] [th
 ---
 
 Design happens on this Mac and stays there until sign-off. **Never call Artifact, DesignSync or Claude Docs, never
-publish or upload anything** (no claude.ai, no gist, no tunnel), and never tell the owner to use them. The tailnet only
-when the owner asks (`CLAUDE.md`, step 5).
+publish or upload anything** (no claude.ai, no gist, no tunnel), and never tell the owner to use them. The one
+exception is the tailnet serve at the end of sign-off (§8 step 3): always, no asking.
 
 The helpers are beside this file; none needs a dependency beyond the repo's Playwright:
 
@@ -266,13 +266,17 @@ When the owner picks a direction:
    at the top of `components/bundle.css` and in `src/styles/design-values.css`, the guideline file whose rule changed,
    and `copy/<area>.md` for the strings. A look written before it is built says "approved <date>, not yet in the app"
    and names the ticket that builds it. Run the tests related to the changed files, then `npm run check`.
-3. **The decisions, in tickets.** Write them into the design ticket: what was chosen and why, what was turned down
+3. **Serve it on the tailnet.** Once the design system is updated and checks pass, always: from the worktree run
+   `npm run tailnet:start [port]` (tailnet only, never `funnel`; `tailnet:status` if one already runs) and give the
+   owner the printed `https://<mac-name>.<tailnet>.ts.net:<port>` URL. Leave it running for them to verify;
+   `npm run tailnet:stop` only once they confirm or the PR merges.
+4. **The decisions, in tickets.** Write them into the design ticket: what was chosen and why, what was turned down
    and why, every state, the scope drawn, the strings in every app language (one the scope left out is
    written now, by `writing.md`), the control ids reused. Then the build tickets with
    `/bd-tickets`, each pointing at the card. No ticket whose only work is a person checking something.
-4. **A memory**, so later sessions don't ask again: one file with the date of the sign-off, the choice, the owner's
+5. **A memory**, so later sessions don't ask again: one file with the date of the sign-off, the choice, the owner's
    own words for each rule they set, the ticket and PR numbers, and "don't re-ask"; add its line to `MEMORY.md`.
-5. **Left for a human**, said explicitly: what only the owner's eyes or hands can settle (a real iPad, a real
+6. **Left for a human**, said explicitly: what only the owner's eyes or hands can settle (a real iPad, a real
    trackpad), and which PR waits for their merge.
 
 Leave the server running: other topics live on it too. `node $S/serve.mjs --stop` only when the owner asks.
