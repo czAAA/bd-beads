@@ -15,8 +15,8 @@ the article page (1396) and the live demo (1397). Drawn at iPad landscape (1366 
   `/academy/<slug>` (`/academy/draw-a-peyote-bracelet`), under the address's language folder as the Homepage is. An
   article's address is what a person shares or bookmarks.
 - **The way in:** a row **Academy** in the Menu's Help section, first, above Keyboard shortcuts, in the editor's Menu
-  and in the Homepage's. It opens the Academy in the same tab, as the Homepage row does. Its icon is still to come
-  (the set has none that fits; `info` stood in on the mockups and must not ship).
+  and in the Homepage's. It opens the Academy in the same tab, as the Homepage row does. Its icon is `academy` (a
+  mortarboard). The row is there only where the Academy is on, and not in the demo editor's Menu.
 - **The strip:** the Homepage's Canvas strip (Homepage card): Menu on the left, **Open the editor** as the way back.
 - **The page:** `page-ground`, one column centred, at most 1120px wide, 32px in from the sides; it scrolls as a page.
 
@@ -85,5 +85,4 @@ the article page (1396) and the live demo (1397). Drawn at iPad landscape (1366 
 
 ## Still open
 
-- The Academy icon.
 - The articles themselves and their pictures; the list on the mockups is a draft.

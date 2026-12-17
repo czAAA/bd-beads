@@ -8,6 +8,8 @@ import { controlAction } from '../../composables/shell/controlRegistry'
 import { useOpenCount } from '../../composables/shell/useOpenCount'
 import { useInstallApp } from '../../composables/shell/useInstallApp'
 import { homepageUrl } from '../../homepage/homepageRoute'
+import { academyUrl } from '../../academy/academyRoute'
+import { usePreviewFeature } from '../../composables/shell/usePreviewFeature'
 import { LOCALE_OPTIONS } from '../../domain/locale'
 import type { ThemePick } from '../../theme/theme'
 import { useThemePick } from '../../theme/useThemePick'
@@ -102,6 +104,11 @@ const context = inject(PANEL_CONTEXT)
 
 /** Under the address's language folder when it names one (ticket 1053), which the language switch changes. */
 const homepageHref = computed(() => homepageUrl(pagesBase()))
+/** The Academy's index, in the page's language (ticket 1393); its row is there only where the preview toggle is on
+ * (ticket 1392), and never in the demo or on the Academy itself. */
+const academyHref = computed(() => academyUrl(pagesBase()))
+const academyOn = usePreviewFeature('academy')
+const academyRow = computed(() => !props.demo && props.page !== 'academy' && academyOn)
 
 const actions = {
   newProject: controlAction('new-project'),
@@ -136,8 +143,16 @@ function openSavedProjects() {
 /** The Homepage is another document: a link that leaves a page with something to lose waits for the page's answer. */
 async function openHomepage(event: MouseEvent) {
   if (props.page === 'editor') return
+  await leaveTo(event, homepageHref.value)
+}
+/** The Academy is another document too, opened in the same tab; as with the Homepage, the editor follows the link. */
+async function openAcademy(event: MouseEvent) {
+  if (props.page === 'editor') return
+  await leaveTo(event, academyHref.value)
+}
+async function leaveTo(event: MouseEvent, href: string) {
   event.preventDefault()
-  if (await props.leave()) location.assign(homepageHref.value)
+  if (await props.leave()) location.assign(href)
 }
 
 /** The Editor row opens the editor from the Homepage (the page does it, with its box handoff) and from Convert image
@@ -230,6 +245,7 @@ const inputOptions = computed(() => [
     <PanelSection id="menu:help" :label="t.panels.menu.help">
       <!-- Install app (ticket 1385) is there only where this browser has a way to; its row stays for the Subpanel. -->
       <PanelItem v-if="!demo && install.way.value !== 'none'" icon="install" :sub="install.way.value !== 'prompt'" :stays="install.way.value !== 'prompt'" data-testid="menu-item-install" @select="installApp">{{ t.panels.install.title }}</PanelItem>
+      <PanelItem v-if="academyRow" icon="academy" :href="academyHref" data-testid="menu-item-academy" @click="openAcademy">{{ t.academy.title }}</PanelItem>
       <!-- Keyboard shortcuts is Menu's Subpanel (ticket 1159, ShortcutsHelp card), wider than Menu. -->
       <PanelItem icon="keyboard" sub stays data-testid="menu-item-shortcuts" @select="emit('shortcuts'); context?.openSub()">{{ t.shortcutsHelp.title }}</PanelItem>
       <PanelItem v-if="!demo" icon="message" data-testid="menu-item-feedback" @select="emit('feedback', 'general')">{{ t.panels.menu.sendFeedback }}</PanelItem>

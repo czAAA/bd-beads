@@ -4,6 +4,7 @@ import { provide, defineComponent, h } from 'vue'
 import MenuPanel from './MenuPanel.vue'
 import { PANEL_CONTEXT } from './panelContext'
 import { en } from '../../i18n/en'
+import { academyUrl } from '../../academy/academyRoute'
 import { LOCALE_NAMES } from '../../domain/locale'
 import { COFFEE_URL } from '../../data/coffeeLink'
 import { choosePanelOption, panelOptionShown } from '../../testUtils/choosePanelOption'
@@ -120,7 +121,7 @@ describe('MenuPanel (ticket 443)', () => {
     const panel = wrapper.getComponent(MenuPanel)
     const group = (label: string) => wrapper.findAll('[role="group"]').find((each) => each.find('h3').text() === label)!
     const rows = group(en.panels.menu.help).findAll('.panel-item').map((row) => row.attributes('data-testid'))
-    expect(rows.slice(0, 2)).toEqual(['menu-item-shortcuts', 'menu-item-feedback'])
+    expect(rows.slice(1, 3)).toEqual(['menu-item-shortcuts', 'menu-item-feedback'])
     expect(wrapper.find('[data-testid="menu-report-translation"]').exists()).toBe(false)
     const feedback = wrapper.get('[data-testid="menu-item-feedback"]')
     expect(feedback.text()).toBe(en.panels.menu.sendFeedback)
@@ -146,13 +147,33 @@ describe('MenuPanel on every page (tickets 540, 1113)', () => {
 
   it('leaves a page\'s own row out on that page, and keeps every other row in the same place (ticket 1201)', () => {
     const editor = rowsOn({})
-    expect(editor).toEqual(expect.arrayContaining(['menu-account', 'menu-new-project', 'menu-saved-projects', 'menu-tools-position', 'menu-input-mode', 'menu-handedness', 'menu-item-shortcuts', 'menu-item-feedback', 'menu-item-homepage']))
+    expect(editor).toEqual(expect.arrayContaining(['menu-account', 'menu-new-project', 'menu-saved-projects', 'menu-tools-position', 'menu-input-mode', 'menu-handedness', 'menu-item-academy', 'menu-item-shortcuts', 'menu-item-feedback', 'menu-item-homepage']))
     expect(editor).not.toContain('menu-item-editor')
     const withEditor = editor.flatMap((id) => (id === 'menu-item-homepage' ? [id, 'menu-item-editor'] : [id]))
     expect(rowsOn({ page: 'homepage' })).toEqual(withEditor.filter((id) => id !== 'menu-item-homepage'))
     expect(rowsOn({ page: 'convert-image' })).toEqual(withEditor)
-    // The Academy has both rows (ticket 1392).
-    expect(rowsOn({ page: 'academy' })).toEqual(withEditor)
+    // The Academy has both page rows and no Academy row of its own (tickets 1392, 1393).
+    expect(rowsOn({ page: 'academy' })).toEqual(withEditor.filter((id) => id !== 'menu-item-academy'))
+  })
+
+  it('starts Help with Academy, above Keyboard shortcuts, where the preview toggle is on (ticket 1393)', () => {
+    const wrapper = mountIn()
+    const academy = wrapper.get('[data-testid="menu-item-academy"]')
+    expect(academy.text()).toBe(en.academy.title)
+    expect(academy.attributes('href')).toBe(academyUrl(import.meta.env.BASE_URL))
+    const order = [...wrapper.element.querySelectorAll('[data-testid="menu-item-academy"], [data-testid="menu-item-shortcuts"]')].map((row) => row.getAttribute('data-testid'))
+    expect(order).toEqual(['menu-item-academy', 'menu-item-shortcuts'])
+  })
+
+  it('has no Academy row where the toggle is off, nor in the demo (ticket 1393)', () => {
+    vi.stubGlobal('location', { ...window.location, hostname: 'openbeads.com', search: '' })
+    try {
+      expect(mountIn().find('[data-testid="menu-item-academy"]').exists()).toBe(false)
+      expect(mountIn({ page: 'homepage' }).find('[data-testid="menu-item-academy"]').exists()).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    expect(mountIn({ demo: true }).find('[data-testid="menu-item-academy"]').exists()).toBe(false)
   })
 
   it('puts Homepage then Editor in Help, with no current-page mark anywhere', () => {
