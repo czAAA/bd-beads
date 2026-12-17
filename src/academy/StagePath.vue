@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Stage } from '../domain/academyArticle'
+import { fillBlanks } from '../domain/fillBlanks'
 import { plural } from '../i18n/plural'
 import { useI18n } from '../i18n/useI18n'
-import { fillBlanks } from '../domain/fillBlanks'
 import HandDrawnDelica from './HandDrawnDelica.vue'
 import { DELICA_BOX, THREAD_TAIL, wobblyLine } from './handDrawn'
 import type { StageArticles } from './academyIndex'

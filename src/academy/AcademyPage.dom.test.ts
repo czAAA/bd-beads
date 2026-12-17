@@ -15,6 +15,7 @@ function page(slug = '') {
 
 beforeEach(() => localStorage.clear())
 afterEach(() => {
+  history.replaceState(null, '', '/')
   useI18n().setLocale('en')
   document.body.innerHTML = ''
 })
@@ -45,7 +46,6 @@ describe('AcademyPage (ticket 1392)', () => {
     wrapper.unmount()
     // A shared link opens on its stage.
     expect(page().get('[data-testid="academy-stage-3"]').attributes('aria-pressed')).toBe('true')
-    history.replaceState(null, '', '/')
   })
 
   it('has the Homepage’s strip: Menu, Open the editor as the way back, and Language', () => {

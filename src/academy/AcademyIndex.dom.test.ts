@@ -53,7 +53,9 @@ describe('the Academy’s index (ticket 1394)', () => {
   })
 
   it('chooses a stage on a press, and none on a second press on the chosen one', async () => {
-    await index().get('[data-testid="academy-stage-3"]').trigger('click')
+    const none = index()
+    await none.get('[data-testid="academy-stage-3"]').trigger('click')
+    expect(none.emitted('choose')).toEqual([[3]])
     const chosen = index(3)
     await chosen.get('[data-testid="academy-stage-3"]').trigger('click')
     await chosen.get('[data-testid="academy-stage-1"]').trigger('click')
