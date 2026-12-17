@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-17",
+  "kind": "fixed",
+  "line": {
+    "en": "In the converter, going back to an earlier step turns the steps after it grey again until you jump forward",
+    "ru": "В конвертере при возврате на прошлый шаг следующие шаги снова становятся серыми, пока вы не перейдёте вперёд",
+    "uk": "У конвертері при поверненні на попередній крок наступні кроки знову стають сірими, доки ви не перейдете вперед",
+    "be": "У канвертары пры вяртанні на папярэдні крок наступныя крокі зноў становяцца шэрымі, пакуль вы не пяройдзеце наперад",
+    "zh": "在转换器中，返回上一步后，之后的步骤会重新变灰，直到你再向前跳转",
+    "es": "En el conversor, al volver a un paso anterior, los pasos siguientes vuelven a ponerse en gris hasta que saltes hacia delante",
+    "pl": "W konwerterze po cofnięciu się do wcześniejszego kroku kolejne kroki znów robią się szare, aż przejdziesz do przodu"
+  }
+}
