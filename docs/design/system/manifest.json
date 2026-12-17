@@ -29,6 +29,7 @@
     "components/FrameControls/README.md",
     "components/Glossary/README.md",
     "components/Header/README.md",
+    "components/HandDrawn/README.md",
     "components/HeaderMenu/README.md",
     "components/HighContrastTheme/README.md",
     "components/ImportResult/README.md",
@@ -215,6 +216,11 @@
       "name": "Glossary",
       "group": "Writing",
       "summary": "The app's nouns in English and Russian, and the names of the 12 Palette colors."
+    },
+    {
+      "name": "HandDrawn",
+      "group": "Academy",
+      "summary": "The Academy's drawing style: a fine-liner ink sketch over off-register flat color, hatched shadow, open wobbly outline; illustrations only, never the editor's demos."
     },
     {
       "name": "Header",
