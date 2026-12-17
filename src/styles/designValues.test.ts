@@ -43,11 +43,7 @@ const COPIED: Record<string, string> = {
 
 /** Values of a look approved before it is built (DESIGN.md §6), by the ticket that builds it, which their comment names
  * too. Once the app reads one, take it off this list. */
-const PENDING: Record<string, string> = {
-  '--checkbox-line': '1388',
-  '--checkbox-size': '1388',
-  '--tooltip-max-width-wide': '1388',
-}
+const PENDING: Record<string, string> = {}
 
 const read = (path: string) => readFileSync(join(repo, path), 'utf8')
 /** A source less its comments. HTML's are cut by splitting: a single regex pass can leave a new `<!--` behind. */

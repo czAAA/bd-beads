@@ -101,7 +101,19 @@ A Tools-group tool shown as an icon-only tile in the Tool pill, the active one o
 _Avoid_: tab, tool tab
 
 **Tooltip**:
-The design system's hover, keyboard-focus and long-press (on touch) help for a control: a name (always), the shortcut as a key chip (optional) and a description line (optional). Any control may have one, icon-only or labelled: a control shows a Tooltip exactly when one is given to it, with no other condition. It replaces the browser's native title everywhere. A disabled control's Tooltip says why it is disabled. It is not an (i) button that has to be clicked; always-visible help text is a Note. A Tooltip is never clipped (ticket 265): its bubble opens in the browser's top layer, outside every column, sheet and canvas that holds its button, on the side of the button that has room (above near the bottom of the screen, below near the top), inside the screen on all four edges, and wraps at a maximum width (the wide-tooltip measure, 15rem) instead of running in one long strip.
+The design system's hover, keyboard-focus and long-press (on touch) help for a control: a name (always), the shortcut as a key chip (optional) and a description line (optional). Any control may have one, icon-only or labelled: a control shows a Tooltip exactly when one is given to it, with no other condition. It replaces the browser's native title everywhere. A disabled control's Tooltip says why it is disabled. It is not an (i) button that has to be clicked, though an **Info tooltip button** opens one on a click or tap as well; always-visible help text is a Note. A Tooltip is never clipped (ticket 265): its bubble opens in the browser's top layer, outside every column, sheet and canvas that holds its button, on the side of the button that has room (above near the bottom of the screen, below near the top), inside the screen on all four edges, and wraps at a maximum width (the wide-tooltip measure, 15rem) instead of running in one long strip.
+
+**Info button** (tickets 0651, 1388; Button card):
+The (i) right after the words it explains: the plain `info` glyph in a 30px box, whose hit area grows unseen to a finger's on touch. It comes in two kinds that look the same before a press. An **Info tooltip button** (`InfoButton` until ticket 1388) opens a Tooltip with help a person reads once; a converter section's, whose text is also its Step info entry, wraps at the wider 20rem measure. An **Info dialog button** opens an **Info dialog**: the converter's Step info button.
+_Avoid_: info icon, help button, (i) popup
+
+**Info dialog** (ticket 1388; Modal card):
+Help too long for a Tooltip, as the panel-wide Modal: a title, an optional demo, an overview, then one entry per section under its label. Opened from its Info dialog button it has Close alone; opened by itself it also offers **Don't show again**, a Checkbox read whichever way it closes.
+_Avoid_: help dialog, info modal, popup
+
+**Checkbox** (ticket 1388; Checkbox card):
+A tick beside its words for a choice read later, not acted on at once: the Info dialog's Don't show again. A setting that acts at once is a Switch.
+_Avoid_: tick box, toggle (that is a Switch)
 
 **Note**:
 A thin, always-visible gray block of helper text under a control or panel (for example the Estimated size or the Bead quantities explanation). It replaces every (i) button that had to be clicked to show its text.

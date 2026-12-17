@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import InfoButton from '../components/ui/InfoButton.vue'
+import InfoTooltipButton from '../components/ui/InfoTooltipButton.vue'
 import PlanTiles from './PlanTiles.vue'
 import { freeListGroups, freeListRows } from './freeList'
 import { en } from '../i18n/en'
@@ -125,7 +125,7 @@ describe('PlanTiles', () => {
         expect(shown.map((part) => part.text()).join(' ')).not.toMatch(/comes later/i)
         const info = wrapper.get('[data-testid="plans-info"]')
         expect(info.attributes('aria-label')).toBe('About accounts and Pro')
-        expect(wrapper.getComponent(InfoButton).props('body')).toBe(en.homepage.plans.alone.why)
+        expect(wrapper.getComponent(InfoTooltipButton).props('body')).toBe(en.homepage.plans.alone.why)
       }
     })
 

@@ -26,7 +26,7 @@ import AppMessage from '../ui/AppMessage.vue'
 import FilterChip from '../ui/FilterChip.vue'
 import IconButton from '../ui/IconButton.vue'
 import AppMenuItem from '../ui/AppMenuItem.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import TextField from '../ui/form/TextField.vue'
 import ActivityMap from './ActivityMap.vue'
@@ -269,7 +269,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
           <span v-if="persisted" class="library-page__state" data-testid="storage-kept"><AppIcon name="device" :size="16" />{{ t.projects.storageKept }}</span>
           <span v-else-if="persisted === false" class="library-page__state" data-testid="storage-may-clear">
             {{ t.projects.storageMayClear }}
-            <InfoButton :label="t.projects.storageMayClear" :body="t.projects.storageMayClearInfo" data-testid="storage-info" />
+            <InfoTooltipButton :label="t.projects.storageMayClear" :body="t.projects.storageMayClearInfo" data-testid="storage-info" />
           </span>
         </div>
         <AppButton
@@ -401,7 +401,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         <header class="library-page__header">
           <h3 class="library-page__heading">{{ t.projects.recentlyDeleted }}</h3>
           <span class="library-page__header-count">{{ deleted.length }}</span>
-          <InfoButton :label="t.projects.recentlyDeleted" :body="t.projects.recentlyDeletedInfo" data-testid="deleted-info" />
+          <InfoTooltipButton :label="t.projects.recentlyDeleted" :body="t.projects.recentlyDeletedInfo" data-testid="deleted-info" />
           <AppButton class="library-page__empty" variant="text" icon="delete" data-testid="empty-deleted" @click="emit('emptyDeleted')">{{ t.projects.deletedEmpty }}</AppButton>
         </header>
         <p v-if="nothingFound" class="library-page__nothing" role="status" data-testid="library-nothing">{{ fillBlanks(t.projects.nothingNamed, { query: query.trim() }) }}</p>

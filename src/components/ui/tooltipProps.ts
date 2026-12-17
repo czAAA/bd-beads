@@ -13,6 +13,8 @@ export type TooltipProps = {
   opensOnClick?: boolean
   /** No tip while set, and a showing one hides: the Colors tile while its popover is open (ticket 0857). */
   suppressed?: boolean
+  /** Wraps at the wide measure (`--tooltip-max-width-wide`): a converter section's help, also its Step info entry (ticket 1388). */
+  wide?: boolean
 } & (
   | { hotkey?: string; disabled?: false; disabledBody?: undefined }
   | { hotkey?: undefined; disabled: true; disabledBody: string }

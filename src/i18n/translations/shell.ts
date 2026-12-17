@@ -86,6 +86,8 @@ export interface ShellTranslations {
     ariaLabel: string
   }
   shell: {
+    /** A dialog's Close (ticket 1388: the Info dialog, Modal card). */
+    close: string
     /** Under 'No Project open yet': what to do (EmptyCanvas card). */
     canvasPlaceholderHint: string
     canvasPlaceholder: string

@@ -4,6 +4,7 @@ import { useConvertImageWizardState } from '../../composables/import/useConvertI
 import { fillBlanks } from '../../domain/fillBlanks'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
+import ConvertSectionHead from './ConvertSectionHead.vue'
 import FoundColorRow from './FoundColorRow.vue'
 import FoundColorsHeader from './FoundColorsHeader.vue'
 
@@ -25,7 +26,9 @@ const remapping = ref<string>()
 
 <template>
   <section class="convert-step__section convert-found" :aria-label="words.colorByColor" data-testid="convert-color-by-color">
-    <span class="convert-found__count" role="status" data-testid="convert-found-count">{{ summary }}</span>
+    <ConvertSectionHead section="colorByColor">
+      <span class="convert-found__count" role="status" data-testid="convert-found-count">{{ summary }}</span>
+    </ConvertSectionHead>
     <div class="convert-found__table">
       <FoundColorsHeader />
       <ul class="convert-found__list" data-testid="convert-found-colors">

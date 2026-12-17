@@ -16,14 +16,15 @@ const pixels = (width = 8, height = 8): PixelData => ({ width, height, data: new
 
 function setup(decoded = pixels(), remembered: ConvertChoices = FIRST_CONVERT_CHOICES, makerName?: () => string) {
   const convertChoices = ref(remembered)
+  const gridStepInfoOff = ref(false)
   const dialogs = useDialogs()
   const appPage = useAppPage()
   const addProject = vi.fn<(project: Project) => void>()
   const onClosed = vi.fn()
   const addToCanvas = vi.fn()
   const showToast = vi.fn()
-  const flow = useConvertImageFlow({ dialogs, appPage, addProject, decodeImage: async () => decoded, loadCatalog: () => Promise.reject(new Error('none')), onClosed, addToCanvas, convertChoices, showToast, messages: () => en, makerName })
-  return { dialogs, appPage, addProject, onClosed, addToCanvas, convertChoices, showToast, flow }
+  const flow = useConvertImageFlow({ dialogs, appPage, addProject, decodeImage: async () => decoded, loadCatalog: () => Promise.reject(new Error('none')), onClosed, addToCanvas, convertChoices, showToast, messages: () => en, makerName, gridStepInfoOff })
+  return { dialogs, appPage, addProject, onClosed, addToCanvas, convertChoices, showToast, flow, gridStepInfoOff }
 }
 
 /** Opens the converter and sets a picture, as the person does. */
@@ -36,6 +37,66 @@ async function openWithPicture() {
 }
 
 describe('useConvertImageFlow', () => {
+  describe('Step info (ticket 1388)', () => {
+    it('opens Grid\'s by itself the first time a run enters Grid, offering Don\'t show again, and not again after Back and Next', async () => {
+      const { dialogs, flow } = await openWithPicture()
+      expect(dialogs.open.value).toBeUndefined()
+      flow.session.value!.goToStep('grid')
+      expect(dialogs.open.value).toBe('convert-step-info')
+      expect(flow.stepInfo.asked.value).toEqual({ step: 'grid', onCanvas: false, auto: true })
+      flow.stepInfo.close(false)
+      expect(dialogs.open.value).toBeUndefined()
+      flow.session.value!.goToStep('crop')
+      flow.session.value!.goToStep('grid')
+      flow.session.value!.goToStep('background')
+      flow.session.value!.goToStep('grid')
+      expect(dialogs.open.value).toBeUndefined()
+    })
+
+    it('opens it again in the next run unless Don\'t show again was ticked, which the device keeps', async () => {
+      const { flow, gridStepInfoOff } = await openWithPicture()
+      flow.session.value!.goToStep('grid')
+      flow.stepInfo.close(false)
+      flow.open(formValues)
+      await flow.session.value!.setFile(picture)
+      flow.session.value!.goToStep('grid')
+      expect(flow.stepInfo.asked.value?.auto).toBe(true)
+      flow.stepInfo.close(true)
+      expect(gridStepInfoOff.value).toBe(true)
+      flow.open(formValues)
+      await flow.session.value!.setFile(picture)
+      flow.session.value!.goToStep('grid')
+      expect(flow.stepInfo.asked.value).toBeUndefined()
+    })
+
+    it('never opens by itself on the Canvas, where the grid is the Canvas\'s', async () => {
+      const { flow } = setup(pixels(120, 80))
+      const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', lie: { left: 3, top: 2, across: 30 }, source: 'exact' as const, colors: 1, finishes: [] }
+      await flow.openFromReference(request, formValues)
+      flow.session.value!.goToStep('grid')
+      expect(flow.stepInfo.asked.value).toBeUndefined()
+      flow.stepInfo.open()
+      expect(flow.stepInfo.asked.value).toEqual({ step: 'grid', onCanvas: true, auto: false })
+    })
+
+    it('opens any step\'s from its Step info button with Close alone: a tick there is not read', async () => {
+      const { dialogs, flow, gridStepInfoOff } = await openWithPicture()
+      flow.stepInfo.open()
+      expect(dialogs.open.value).toBe('convert-step-info')
+      expect(flow.stepInfo.asked.value).toEqual({ step: 'crop', onCanvas: false, auto: false })
+      flow.stepInfo.close(true)
+      expect(gridStepInfoOff.value).toBe(false)
+      expect(dialogs.open.value).toBeUndefined()
+    })
+
+    it('goes with the page', async () => {
+      const { appPage, flow } = await openWithPicture()
+      flow.session.value!.goToStep('grid')
+      appPage.open('editor')
+      expect(flow.stepInfo.asked.value).toBeUndefined()
+    })
+  })
+
   it('says the Project Create Project made, by its name, and where it is kept, in one success toast (ticket 0968)', async () => {
     const { showToast, flow } = await openWithPicture()
     flow.session.value!.goToStep('colorByColor')

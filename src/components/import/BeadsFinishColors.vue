@@ -13,7 +13,7 @@ import { useI18n } from '../../i18n/useI18n'
 import BeadColorFilters from '../palette/BeadColorFilters.vue'
 import AppMenuItem from '../ui/AppMenuItem.vue'
 import AppNote from '../ui/AppNote.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import AppStepper from '../ui/form/AppStepper.vue'
 
@@ -110,7 +110,7 @@ const colorsInfo = computed(() => {
     <div class="bead-choice__row">
       <span class="bead-choice__label">
         {{ words.matchTo }}
-        <InfoButton :label="words.whereColorsFrom" :body="sourceNote" data-testid="bead-choice-source-info" />
+        <InfoTooltipButton :label="words.whereColorsFrom" :body="sourceNote" data-testid="bead-choice-source-info" />
       </span>
       <span class="bead-choice__control bead-choice__source">
         <MenuButton :label="sourceValue" align="end" :aria-label="`${words.matchTo}: ${sourceValue}`" data-wrap-ok data-testid="bead-choice-source">
@@ -166,7 +166,7 @@ const colorsInfo = computed(() => {
     <div class="bead-choice__row">
       <span class="bead-choice__label">
         {{ words.colorsLabel }}
-        <InfoButton :label="fillBlanks(words.whatDoes, { name: words.colorsLabel })" :body="colorsInfo" data-testid="bead-choice-colors-info" />
+        <InfoTooltipButton :label="fillBlanks(words.whatDoes, { name: words.colorsLabel })" :body="colorsInfo" data-testid="bead-choice-colors-info" />
       </span>
       <span class="bead-choice__colors">
         <AppStepper

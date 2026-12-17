@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { defineComponent, effectScope, h } from 'vue'
+import { defineComponent, effectScope, h, ref, shallowRef } from 'vue'
 import ConvertImageWizard from './ConvertImageWizard.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import { useConvertImageWizard, type ConvertImageWizard as Wizard } from '../../composables/import/useConvertImageWizard'
+import { useConvertStepInfo, type ConvertStepInfo } from '../../composables/import/useConvertStepInfo'
+import ConvertStepInfoDialog from './ConvertStepInfoDialog.vue'
+import { useDialogs } from '../../composables/shell/useDialogs'
 import { CONVERT_STEPS, type ConvertStep } from '../../composables/import/useConvertSteps'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import type { CreateProjectInput } from '../../domain/createProject'
@@ -51,24 +54,33 @@ function picture(name = 'fox.png', type = 'image/png', size?: number): File {
 
 /** The page as the canvas box mounts it for one converter session (ticket 0756), its Convert making the Project. */
 const Page = defineComponent({
-  props: { wizard: { type: Object as () => Wizard, required: true }, readClipboardImage: { type: Function, required: true } },
+  props: {
+    wizard: { type: Object as () => Wizard, required: true },
+    stepInfo: { type: Object as () => ConvertStepInfo, required: true },
+    readClipboardImage: { type: Function, required: true },
+  },
   emits: ['create', 'close'],
-  setup: (props, { emit }) => () =>
-    h(ConvertImageWizard, {
-      wizard: props.wizard,
-      readClipboardImage: props.readClipboardImage as () => Promise<File | undefined>,
-      onClose: () => emit('close'),
-      onCreate: () => emit('create', props.wizard.createProject()),
-    }),
+  setup: (props, { emit }) => {
+    return () =>
+      h(ConvertImageWizard, {
+        wizard: props.wizard,
+        stepInfo: props.stepInfo,
+        readClipboardImage: props.readClipboardImage as () => Promise<File | undefined>,
+        onClose: () => emit('close'),
+        onCreate: () => emit('create', props.wizard.createProject()),
+      })
+  },
 })
 
-function open(options: { draft?: CreateProjectInput; file?: File; decodeImage?: () => Promise<PixelData>; clipboard?: File; loadCatalog?: () => Promise<ColorCatalog> } = {}) {
+function open(options: { draft?: CreateProjectInput; file?: File; decodeImage?: () => Promise<PixelData>; clipboard?: File; loadCatalog?: () => Promise<ColorCatalog>; gridStepInfo?: boolean } = {}) {
   const decodeImage = vi.fn(options.decodeImage ?? (async () => redAndWhite()))
   const draft = options.draft ?? cube
   const wizard = effectScope().run(() => useConvertImageWizard({ start: draft, decodeImage, loadCatalog: options.loadCatalog ?? (async () => catalog) }))!
   if (options.file) void wizard.setFile(options.file)
-  const wrapper = mount(Page, { props: { wizard, readClipboardImage: async () => options.clipboard }, attachTo: document.body })
-  return { wrapper, decodeImage, draft, wizard }
+  // Grid's Step info opens by itself only where a test asks for it (ticket 1388); AppDialogs draws it.
+  const stepInfo = useConvertStepInfo({ dialogs: useDialogs(), session: shallowRef(wizard), gridStepInfoOff: ref(!options.gridStepInfo) })
+  const wrapper = mount(Page, { props: { wizard, stepInfo, readClipboardImage: async () => options.clipboard }, attachTo: document.body })
+  return { wrapper, decodeImage, draft, wizard, stepInfo }
 }
 
 /** Goes to a step by its chip in the footer (ticket 1353). */
@@ -104,7 +116,7 @@ const isOff = (wrapper: VueWrapper, testid: string) => wrapper.get(`[data-testid
 const created = (wrapper: VueWrapper) => wrapper.emitted('create')?.[0]?.[0] as Project | undefined
 /** The Tooltip body of the Info button with this test id (ticket 0894). */
 const infoBody = (wrapper: VueWrapper, testid: string) =>
-  wrapper.findAllComponents(InfoButton).find((info) => info.vm.$attrs['data-testid'] === testid)?.props('body')
+  wrapper.findAllComponents(InfoTooltipButton).find((info) => info.vm.$attrs['data-testid'] === testid)?.props('body')
 /** Beads from's items, opened from its button (ticket 1356). */
 async function sourceItems(wrapper: VueWrapper) {
   const button = wrapper.get('[data-testid="bead-choice-source"]')
@@ -229,7 +241,7 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     const wizard = effectScope().run(() =>
       useConvertImageWizard({ start: { ...cube, name: 'Spring bracelet' }, decodeImage: async () => redAndWhite(), loadCatalog: async () => catalog, addsToCanvas: true }),
     )!
-    const wrapper = mount(Page, { props: { wizard, readClipboardImage: async () => undefined }, attachTo: document.body })
+    const wrapper = mount(Page, { props: { wizard, stepInfo: useConvertStepInfo({ dialogs: useDialogs(), session: shallowRef(wizard), gridStepInfoOff: ref(true) }), readClipboardImage: async () => undefined }, attachTo: document.body })
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colorByColor')
     expect(wrapper.get('[data-testid="convert-step-note"]').text()).toBe('adds to · Spring bracelet')
@@ -345,7 +357,7 @@ describe('ConvertImageWizard ways in', () => {
     ;(paste.element as HTMLElement).focus()
     await paste.trigger('click')
     await flushPromises()
-    expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-panel"] button').element)
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-panel-settings"] button:not(.icon-btn--info)').element)
   })
 
   it('takes a picture from Paste, and says nothing when the clipboard holds none', async () => {
@@ -1376,5 +1388,44 @@ describe('ConvertImageWizard the match kept to chosen Finishes (ticket 0901)', (
     await row.get('[data-testid="bead-colors-toggle"]').trigger('click')
     expect(row.get('[data-testid="bead-colors-filters-badge"]').text()).toBe('2')
     expect(row.findAll('[data-testid="bead-colors-finish"][aria-pressed="true"]').map((line) => line.attributes('data-value'))).toEqual(['opaque', 'matte'])
+  })
+})
+
+describe('ConvertImageWizard Step info (ticket 1388)', () => {
+  it("asks for the step's Step info from its Step info button, opened from it: no Don't show again", async () => {
+    const { wrapper, stepInfo } = open({ file: picture() })
+    await flushPromises()
+    await go(wrapper, 'background')
+    await wrapper.get('[data-testid="convert-step-info-button"]').trigger('click')
+    expect(stepInfo.asked.value).toEqual({ step: 'background', onCanvas: false, auto: false })
+  })
+
+  it("shows each section's one text in both places: its Info Tooltip and its Step info entry", async () => {
+    const { wrapper } = open({ file: picture() })
+    await flushPromises()
+    await go(wrapper, 'grid')
+    const tooltips = ['beadAndTechnique', 'size'].map((section) => infoBody(wrapper, `convert-section-info-${section}`))
+    const dialog = mount(ConvertStepInfoDialog, { props: { asked: { step: 'grid', onCanvas: false, auto: false } }, attachTo: document.body })
+    const entries = dialog.findAll('[data-testid="info-dialog-entry"] p').map((entry) => entry.text())
+    expect(entries).toEqual(tooltips)
+    expect(entries).toEqual([en.convertImage.wizard.stepInfo.grid.beadAndTechnique, en.convertImage.wizard.stepInfo.grid.size])
+  })
+
+  it("hands focus to the panel's first control, past the Info buttons, once Grid's, opened by itself, has gone", async () => {
+    const { wrapper, stepInfo } = open({ file: picture(), gridStepInfo: true })
+    await flushPromises()
+    await go(wrapper, 'grid')
+    expect(stepInfo.asked.value?.auto).toBe(true)
+    stepInfo.close(false)
+    await flushPromises()
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-panel-settings"] button:not(.icon-btn--info)').element)
+  })
+
+  it("keeps Free grid height's Info among Grid's, and none on Grid width, Width in cm or Height in beads", async () => {
+    const { wrapper } = open({ file: picture() })
+    await flushPromises()
+    await go(wrapper, 'grid')
+    const words = en.convertImage.wizard
+    expect(wrapper.findAllComponents(InfoTooltipButton).map((info) => info.props('label'))).toEqual([words.beadAndTechnique, words.grid.size, words.grid.freeHeightInfoLabel])
   })
 })

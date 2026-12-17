@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-17",
+  "kind": "new",
+  "line": {
+    "en": "Each converter step explains itself behind the (i) by its name, and the Grid step shows how to size the cell the first time",
+    "ru": "Каждый шаг конвертера объясняет себя за (i) рядом с его названием, а шаг «Сетка» в первый раз показывает, как подогнать клетку",
+    "uk": "Кожен крок конвертера пояснює себе за (i) біля його назви, а крок «Сітка» першого разу показує, як підігнати клітинку",
+    "be": "Кожны крок канвертара тлумачыць сябе за (i) каля яго назвы, а крок «Сетка» першы раз паказвае, як падагнаць клетку",
+    "zh": "转换器的每一步都在名称旁的 (i) 里说明自己，“网格”步骤第一次会演示如何调整格子大小",
+    "es": "Cada paso del conversor se explica tras la (i) junto a su nombre, y el paso Cuadrícula muestra la primera vez cómo ajustar la celda",
+    "pl": "Każdy krok konwertera objaśnia się pod (i) przy swojej nazwie, a krok „Siatka” za pierwszym razem pokazuje, jak dopasować komórkę"
+  }
+}

@@ -4,7 +4,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from './AppButton.vue'
 import AppMenuItem from './AppMenuItem.vue'
 import type { Choice } from './choice'
-import InfoButton from './InfoButton.vue'
+import InfoTooltipButton from './InfoTooltipButton.vue'
 import MenuButton from './MenuButton.vue'
 
 // The split button (ticket 1283; ConfirmDialogs card): one button that runs the answer picked, and past a hairline an
@@ -36,7 +36,7 @@ const variant = computed(() => (current.value.danger ? 'danger' : 'primary'))
       <template v-for="choice in choices" :key="choice.id">
         <div v-if="choice.disabled && choice.help" class="choice-button__blocked" role="none">
           <AppMenuItem :chosen="false" disabled :data-testid="`confirm-modal-choice-${choice.id}`">{{ choice.label }}</AppMenuItem>
-          <InfoButton role="menuitem" tabindex="-1" :label="choice.help.label" :body="choice.help.body" :data-testid="`confirm-modal-help-${choice.id}`" />
+          <InfoTooltipButton role="menuitem" tabindex="-1" :label="choice.help.label" :body="choice.help.body" :data-testid="`confirm-modal-help-${choice.id}`" />
         </div>
         <AppMenuItem v-else :chosen="choice.id === current.id" :disabled="choice.disabled" :data-testid="`confirm-modal-choice-${choice.id}`" @select="picked = choice.id">
           {{ choice.label }}

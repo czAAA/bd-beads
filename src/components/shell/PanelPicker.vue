@@ -4,7 +4,7 @@ import { useAnchoredPosition } from '../../composables/ui/useAnchoredPosition'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import AppIcon from '../ui/AppIcon.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import type { IconName } from '../ui/icons'
 import { useShellScope } from '../../composables/ui/shellScope'
 
@@ -155,7 +155,7 @@ function onListKeydown(event: KeyboardEvent) {
   <div ref="rootEl" class="panel-picker" :class="{ 'panel-picker--bare': bare, 'panel-picker--toolbar': toolbar }">
     <span v-if="!bare && !toolbar" class="panel-picker__label">
       <AppIcon v-if="icon" :name="icon" :size="16" />{{ label }}
-      <InfoButton v-if="info" class="panel-picker__info" :label="info.label" :body="info.body" :data-testid="info.testid" />
+      <InfoTooltipButton v-if="info" class="panel-picker__info" :label="info.label" :body="info.body" :data-testid="info.testid" />
     </span>
     <component
       :is="tooltip ? AppTooltip : 'span'"

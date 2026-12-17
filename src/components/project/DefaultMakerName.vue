@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { MAX_MAKER_NAME, normalizeMakerName } from '../../domain/makerName'
 import { useI18n } from '../../i18n/useI18n'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import EditableLine from './EditableLine.vue'
 
 // This device's maker's name (ProjectsLibrary card, ticket 1383): a line in the library page's rail, its read-once note
@@ -15,7 +15,7 @@ const { t } = useI18n()
   <div class="default-maker" data-testid="default-maker">
     <div class="default-maker__head">
       <span class="default-maker__label">{{ t.form.makerNameLabel }}</span>
-      <InfoButton :label="t.form.makerNameLabel" :body="t.projects.makerNameInfo" data-testid="default-maker-info" />
+      <InfoTooltipButton :label="t.form.makerNameLabel" :body="t.projects.makerNameInfo" data-testid="default-maker-info" />
     </div>
     <EditableLine
       unlabelled

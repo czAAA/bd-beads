@@ -9,7 +9,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import IconButton from '../ui/IconButton.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import LoadingState from '../ui/LoadingState.vue'
 import BeadsFinishColors from '../import/BeadsFinishColors.vue'
 
@@ -92,7 +92,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('button, [tabindex="0"]
       <span class="convert-popover__label">{{ words.size }}</span>
       <span class="convert-popover__grid" data-testid="convert-to-beads-size">{{ fillBlanks(t.referenceImage.bar.sizeBeads, { size: size.grid }) }}</span>
       <span class="convert-popover__measure">{{ fillBlanks(words.measure, { measure: size.measure }) }}</span>
-      <InfoButton :label="words.sizeInfoName" :body="words.sizeInfo" />
+      <InfoTooltipButton :label="words.sizeInfoName" :body="words.sizeInfo" />
     </div>
 
     <div class="convert-popover__part">

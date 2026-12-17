@@ -25,4 +25,15 @@ describe('the Convert image page on touch (ticket 0962)', () => {
     controls.value = root.querySelector('[data-testid="bead-choice-colors"] button')!
     expect(hitAreaProblems(controls, tokenPx(document.body, '--touch-target'))).toEqual([])
   })
+
+  it('gives the Step info button and each section\'s Info a touch-target hit area, unseen and over no other control (ticket 1388)', async () => {
+    expectTouchScreen()
+    const { root } = await mountAt(ConvertPageHost, props, { locale: 'en', width: 1366 })
+    await goToStep(root, 'grid')
+    await settleForMeasuring()
+    const controls = byTestid(root, ['convert-step-info-button', 'convert-section-info-beadAndTechnique', 'convert-section-info-size'])
+    expect(hitAreaProblems(controls, tokenPx(document.body, '--touch-target'))).toEqual([])
+    const info = controls['convert-step-info-button']!.getBoundingClientRect()
+    expect(info.width).toBeCloseTo(tokenPx(document.body, '--control-height-plain'), 0)
+  })
 })

@@ -12,7 +12,7 @@ import TechniqueSection from '../project/TechniqueSection.vue'
 import PanelSwitchRow from '../shell/PanelSwitchRow.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppStepper from '../ui/form/AppStepper.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import ConvertSectionHead from './ConvertSectionHead.vue'
 
 // Step 3's panel (ConvertImage card D2, 3B · bead first; ticket 1354): the Technique, the Bead and Turn the grid 90°,
 // then Grid width and Grid height, free by its switch (ticket 1380), Width in beads and Width in cm, linked, the height in
@@ -51,7 +51,7 @@ const widthReason = computed(() => {
 
 <template>
   <section class="convert-step__section" :aria-label="words.beadAndTechnique">
-    <span class="convert-step__label">{{ words.beadAndTechnique }}</span>
+    <ConvertSectionHead section="beadAndTechnique" />
     <!-- The pickers' panel-row side padding is taken off: the section already has its own. -->
     <div class="convert-grid-step__pickers">
       <TechniqueSection v-model:technique="wizard.technique.value" :settings="wizard.settings.value" testid="convert" :locked-body="locked" @set-setting="wizard.setSetting" />
@@ -71,16 +71,10 @@ const widthReason = computed(() => {
   </section>
 
   <section class="convert-step__section" :aria-label="gridWords.size">
-    <span class="convert-grid-step__head">
-      <span class="convert-step__label">{{ gridWords.size }}</span>
-      <InfoButton v-if="!wizard.onCanvasGrid.value" :label="gridWords.howToLabel" :body="gridWords.howTo" data-testid="convert-grid-howto" />
-    </span>
+    <ConvertSectionHead section="size" />
 
     <div class="convert-grid-step__field">
-      <span class="convert-grid-step__head">
-        <span>{{ gridWords.gridWidth }}</span>
-        <InfoButton :label="gridWords.gridWidthInfoLabel" :body="gridWords.gridWidthInfo" data-testid="convert-grid-width-info" />
-      </span>
+      <span>{{ gridWords.gridWidth }}</span>
       <span class="convert-grid-step__value">
         <AppStepper
           :model-value="size"
@@ -160,10 +154,7 @@ const widthReason = computed(() => {
     </div>
 
     <div class="convert-grid-step__field">
-      <span class="convert-grid-step__head">
-        <span>{{ gridWords.widthCm }}</span>
-        <InfoButton :label="gridWords.widthCmInfoLabel" :body="gridWords.widthCmInfo" data-testid="convert-width-cm-info" />
-      </span>
+      <span>{{ gridWords.widthCm }}</span>
       <span class="convert-grid-step__value">
         <AppStepper
           :model-value="wizard.sizeCm.value.width"
@@ -186,10 +177,7 @@ const widthReason = computed(() => {
 
     <div>
       <div class="convert-grid-step__row">
-        <span class="convert-grid-step__head">
-          <span>{{ gridWords.heightBeads }}</span>
-          <InfoButton :label="gridWords.heightInfoLabel" :body="gridWords.heightInfo" data-testid="convert-height-info" />
-        </span>
+        <span>{{ gridWords.heightBeads }}</span>
         <span class="convert-grid-step__read" data-testid="convert-height-beads">{{ wizard.dimensions.value.rows }}</span>
       </div>
       <div class="convert-grid-step__row">
@@ -224,12 +212,6 @@ const widthReason = computed(() => {
 .convert-grid-step__button {
   align-self: flex-start;
   min-height: var(--field-height);
-}
-
-.convert-grid-step__head {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
 }
 
 .convert-grid-step__field {

@@ -7,7 +7,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { beadColorsNote } from '../../i18n/measuredColorWords'
 import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 
 // The entry to the Bead's palette (BeadColors card, tickets 0746, 1092): "Add {bead} colors" under the Palette grid. The
 // button is the same size open or closed and its chevron points where the list is, so a second press in the same place
@@ -41,7 +41,7 @@ const note = computed(() => [beadColorsNote(t.value, props.measuredFrom), ...(pr
     <AppButton class="bead-colors-entry__button" variant="in-box" size="sm" :trailing-icon="chevron" :aria-expanded="open" :data-testid="testid" @click="$emit('toggle')">
       {{ name }}
     </AppButton>
-    <InfoButton v-if="open" :label="words.info" :body="note" data-testid="bead-colors-info" />
+    <InfoTooltipButton v-if="open" :label="words.info" :body="note" data-testid="bead-colors-info" />
   </div>
 </template>
 

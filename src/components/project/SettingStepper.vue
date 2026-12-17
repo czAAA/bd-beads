@@ -2,7 +2,7 @@
 import { computed, useId } from 'vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 import AppStepper from '../ui/form/AppStepper.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import { settingValue, type SettingSpec } from '../../domain/settingSpec'
 import { weaveSettingWords } from '../../i18n/settingWords'
 import { useI18n } from '../../i18n/useI18n'
@@ -40,7 +40,7 @@ const stepper = computed(() => ({
   <div class="setting-stepper" role="group" :aria-labelledby="labelId" :data-testid="testid">
     <span class="setting-stepper__head">
       <span :id="labelId">{{ words.label }}</span>
-      <InfoButton v-if="words.body" :label="words.infoLabel ?? words.label" :body="words.body" :data-testid="`${testid}-info`" />
+      <InfoTooltipButton v-if="words.body" :label="words.infoLabel ?? words.label" :body="words.body" :data-testid="`${testid}-info`" />
     </span>
     <AppTooltip v-if="tooltip" v-bind="tooltip" placement="top" :announce="false">
       <AppStepper v-model="settled" v-bind="stepper" />

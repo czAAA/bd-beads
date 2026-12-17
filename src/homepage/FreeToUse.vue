@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import AppButton from '../components/ui/AppButton.vue'
 import AppIcon from '../components/ui/AppIcon.vue'
-import InfoButton from '../components/ui/InfoButton.vue'
+import InfoTooltipButton from '../components/ui/InfoTooltipButton.vue'
 import { useI18n } from '../i18n/useI18n'
 import FreeList from './FreeList.vue'
 import { freeListGroups } from './freeList'
@@ -25,7 +25,7 @@ const lastId = computed(() => groups.value.at(-1)?.id)
     <div class="free-to-use__lead">
       <div class="free-to-use__head">
         <h2 id="homepage-plans" class="free-to-use__heading">{{ plans.alone.heading }}</h2>
-        <InfoButton :label="plans.alone.info" :body="plans.alone.why" data-testid="plans-info" />
+        <InfoTooltipButton :label="plans.alone.info" :body="plans.alone.why" data-testid="plans-info" />
       </div>
       <p class="free-to-use__price">
         <b>{{ plans.tiles[0].price }}</b><span>{{ plans.tiles[0].meta }}</span>

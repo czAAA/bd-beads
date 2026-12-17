@@ -70,8 +70,6 @@ export interface ConvertTranslations {
         size: string
         gridWidth: string
         pill: string
-        gridWidthInfo: string
-        gridWidthInfoLabel: string
         gridWidthValue: string
         smaller: string
         bigger: string
@@ -90,18 +88,12 @@ export interface ConvertTranslations {
         narrower: string
         wider: string
         widthCm: string
-        widthCmInfo: string
-        widthCmInfoLabel: string
         heightBeads: string
         heightCm: string
-        heightInfo: string
-        heightInfoLabel: string
         fewerAcross: string
         moreAcross: string
         showWhole: string
         backToOne: string
-        howTo: string
-        howToLabel: string
         turn: string
         mostBeads: string
         leastShort: string
@@ -111,6 +103,22 @@ export interface ConvertTranslations {
         locked: string
         moveLoupe: string
         corners: Record<'top-left' | 'top-right' | 'bottom-right' | 'bottom-left', string>
+      }
+      /** Each step's Step info (ticket 1388; ConvertImage card, Step info; `copy/convert.md`): the Step info button's
+       * name, the Info dialog's tick and Grid's Play again, then per step an overview and one text per section, each
+       * also its section's Info Tooltip. Crop's section is Picture's; on the Canvas, Grid's bead text is `grid.locked`. */
+      stepInfo: {
+        button: string
+        dontShowAgain: string
+        playAgain: string
+        /** `{pasteKey}`, as in `pictureNote`; on touch the overview names no key. */
+        picture: { overview: string; overviewTouch: string; picture: string }
+        crop: { overview: string }
+        grid: { overview: string; beadAndTechnique: string; size: string }
+        gridOnCanvas: { overview: string; size: string }
+        background: { overview: string; background: string; backgroundTool: string }
+        colors: { overview: string; beadsAndColors: string }
+        colorByColor: { overview: string; colorByColor: string }
       }
       /** The preview's floating bar (ticket 0780; Select is the editor's tool name): its tools. */
       makeEmpty: string

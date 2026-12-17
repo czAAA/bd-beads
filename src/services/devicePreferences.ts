@@ -244,6 +244,9 @@ export const PREFERENCES = {
     parse: parseConvertChoices,
     write: writeConvertChoices,
   }),
+  /** "Don't show again" ticked on the converter Grid step's Step info (ticket 1388): it stops opening by itself; its (i)
+   * still opens it. Never reset. */
+  gridStepInfoOff: offUntilOn('openbeads:grid-step-info-off'),
   /** The Tool pill tiles whose name a first tap on touch has said (ticket 0927): each says it once on this device. */
   pillTilesNamed: preference<readonly string[]>({
     key: 'openbeads:pill-tiles-named',

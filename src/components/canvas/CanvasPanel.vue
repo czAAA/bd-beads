@@ -59,6 +59,7 @@ const {
   t,
   page,
   convertSession,
+  convertStepInfo,
   readClipboardImage,
   onCloseConvertImage,
   onCreateConvertImage,
@@ -878,6 +879,7 @@ const drawingStyle = computed(() => {
         <ConvertImageWizard
           v-if="page === 'convert-image' && convertSession"
           :wizard="convertSession"
+          :step-info="convertStepInfo"
           :read-clipboard-image="readClipboardImage"
           class="app-shell__page app-shell__page--to-bottom"
           @close="onCloseConvertImage"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import AppIcon from './AppIcon.vue'
-import InfoButton from './InfoButton.vue'
+import InfoTooltipButton from './InfoTooltipButton.vue'
 
 // A discrete slider of a few named stops (QualitySlider card; ticket 576): a native range input, so touch drag, arrows,
 // Home and End work, with a tappable button under each stop that mirrors it. `foldable` makes the head a fold row,
@@ -61,9 +61,9 @@ function pick(next: number): void {
       />
       <span class="qs-label">
         <span :aria-hidden="foldable || undefined">{{ label }}</span>
-        <InfoButton v-if="hint" class="qs-press" :label="hint.label" :body="hint.body" data-testid="quality-hint" />
+        <InfoTooltipButton v-if="hint" class="qs-press" :label="hint.label" :body="hint.body" data-testid="quality-hint" />
       </span>
-      <InfoButton v-if="reduced && stops.some((stop) => stop.from)" class="qs-info qs-press" :label="reduced.label" :body="reduced.body" data-testid="quality-reduced-info" />
+      <InfoTooltipButton v-if="reduced && stops.some((stop) => stop.from)" class="qs-info qs-press" :label="reduced.label" :body="reduced.body" data-testid="quality-reduced-info" />
       <span class="qs-chosen" :aria-hidden="foldable || undefined" data-testid="quality-chosen">{{ chosen?.word }}</span>
       <AppIcon v-if="foldable" :name="open ? 'chevron-down' : 'chevron-left'" :size="14" class="qs-chevron" :class="{ 'qs-chevron--closed': !open }" aria-hidden="true" />
     </p>

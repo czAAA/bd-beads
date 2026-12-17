@@ -12,7 +12,7 @@ import type { SinceFile } from '../../domain/beadsSinceFile'
 import { saveReminderMeta } from '../../i18n/saveReminderWords'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import AppTooltip from '../ui/AppTooltip.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import { hasHugeLayer } from '../../domain/projectLibrary'
 
 // The head of the Project panel, always shown (ProjectPanel card, ticket 554): the `project:` title with the local save
@@ -120,7 +120,7 @@ const buttonBody = computed(() => [props.lastFileName ?? '.openbeads', ...fileMe
     <div v-if="huge" class="project-head__huge" data-testid="project-huge">
       <span class="project-head__huge-icon" aria-hidden="true"><AppIcon name="warning" :size="16" /></span>
       <p class="project-head__huge-text">{{ t.projects.hugeLayer }}</p>
-      <InfoButton :label="t.projects.hugeLayer" :body="t.projects.hugeLayerBody" data-testid="project-huge-info" />
+      <InfoTooltipButton :label="t.projects.hugeLayer" :body="t.projects.hugeLayerBody" data-testid="project-huge-info" />
     </div>
 
   </section>

@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import IconButton from '../ui/IconButton.vue'
 import ValueSlider from '../ui/form/ValueSlider.vue'
+import ConvertSectionHead from './ConvertSectionHead.vue'
 
 // Step 4's panel (ConvertImage card, Steps 4 to 6; tickets 0780, 0787, 1355): How much to take, the converter's only
 // slider, with the share found under it, then the Background tool's line with Undo, Redo and Start over.
@@ -35,7 +36,7 @@ onBeforeUnmount(letGo)
 
 <template>
   <section class="convert-step__section" :aria-label="words.background" data-testid="convert-background">
-    <span class="convert-step__label">{{ words.background }}</span>
+    <ConvertSectionHead section="background" />
     <div @pointerdown.capture="takeHold" @keydown.capture="takeHold">
       <ValueSlider
         :label="words.tolerance"
@@ -57,7 +58,7 @@ onBeforeUnmount(letGo)
   </section>
 
   <section class="convert-step__section" :aria-label="words.backgroundToolSection">
-    <span class="convert-step__label">{{ words.backgroundToolSection }}</span>
+    <ConvertSectionHead section="backgroundTool" />
     <p class="convert-background__tool" data-testid="convert-background-tool-line">{{ words.bandBackground }}</p>
     <div class="convert-background__actions">
       <IconButton variant="plain" :icon-size="16" :action="undo" :disabled="!wizard.canUndo.value" :disabled-body="t.tooltips.nothingToUndo" data-testid="convert-undo" @click="wizard.undo" />

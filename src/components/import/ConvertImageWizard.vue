@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
+import type { ConvertStepInfo } from '../../composables/import/useConvertStepInfo'
 import { provideConvertImageWizard, type ConvertImageWizard } from '../../composables/import/useConvertImageWizard'
 import type { ConvertStep } from '../../composables/import/useConvertSteps'
 import { useElementSize } from '../../composables/ui/useElementSize'
@@ -19,10 +20,11 @@ import ConvertStepFooter from './ConvertStepFooter.vue'
 import ConvertStepPanel from './ConvertStepPanel.vue'
 
 // Convert image as an App page (tickets 0756, 1353; ADR 0086; ConvertImage card D1): six steps, the picture or the beads
-// at the left, the current step's panel at the right and the step footer under both; on a phone in portrait the panel is
-// a folding sheet under the picture. Escape asks to leave.
+// at the left, the current step's panel at the right, the step footer under both (a phone's panel: a folding sheet under
+// the picture). Escape asks to leave. A step's Step info (ticket 1388) opens over it through the registry (AppDialogs).
 const props = defineProps<{
   wizard: ConvertImageWizard
+  stepInfo: ConvertStepInfo
   readClipboardImage: () => Promise<File | undefined>
 }>()
 
@@ -51,6 +53,17 @@ const PANELS: Record<ConvertStep, Component> = {
 useOverlayLayer({ isOpen: () => true, root: () => rootEl.value, close: () => emit('close'), outside: 'through', onOutsidePress: () => undefined })
 
 onMounted(() => rootEl.value?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true }))
+
+const panel = ref<InstanceType<typeof ConvertStepPanel>>()
+/** Grid's Step info, opened by itself, hands focus to the panel's first control once it has gone (Modal card). */
+watch(
+  () => props.stepInfo.asked.value,
+  async (now, before) => {
+    if (now || !before?.auto) return
+    await nextTick()
+    panel.value?.focusFirstControl()
+  },
+)
 
 // --- Ways in: Paste (the button and Ctrl/Cmd+V) and a drop ---------------------------------------------------------
 
@@ -116,7 +129,7 @@ const dropLimits = computed(() => imageLimitsText(locale.value, words.value.drop
       <div class="convert-page__preview">
         <ConvertImagePreview :layout="layout" @paste="pasteFromClipboard" />
       </div>
-      <ConvertStepPanel class="convert-page__panel" :sheet="layout === 'phone'">
+      <ConvertStepPanel ref="panel" class="convert-page__panel" :sheet="layout === 'phone'" @info="stepInfo.open()">
         <component :is="PANELS[wizard.step.value]" @paste="pasteFromClipboard" />
       </ConvertStepPanel>
     </div>

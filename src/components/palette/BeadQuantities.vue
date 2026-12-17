@@ -9,7 +9,7 @@ import { decimalSign, groupThousands } from '../../domain/formatNumber'
 import { faceInfoWords } from '../../i18n/pieceFaceWords'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import PanelSection from '../shell/PanelSection.vue'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import type { LabelledColor } from '../../i18n/colorLabel'
@@ -93,7 +93,7 @@ const shown = computed(() => (expanded.value ? quantities.value : quantities.val
 <template>
   <PanelSection id="frame:beads" :label="t.quantities.heading" :summary="total || undefined" keep-summary :closed-first="closedFirst" :folded="folded" :always-open="!!place" class="bead-quantities__section" :class="{ 'bead-quantities__section--sheet': place }" data-testid="bead-quantities">
     <template v-if="quantities.length > 0 && info" #info>
-      <InfoButton :label="info.label" :body="info.body" data-testid="quantities-info" />
+      <InfoTooltipButton :label="info.label" :body="info.body" data-testid="quantities-info" />
     </template>
     <template v-if="quantities.length > 0" #summary><span data-testid="quantity-total">{{ total }}</span></template>
     <template v-if="$slots.end" #end><slot name="end" /></template>
@@ -128,7 +128,7 @@ const shown = computed(() => (expanded.value ? quantities.value : quantities.val
       <p v-if="hasPaletteColors" class="bead-quantities__note" data-testid="quantities-palette">{{ t.quantities.paletteNote }}</p>
       <p v-if="piece && quantities.length > 0" class="bead-quantities__piece" data-testid="quantities-piece">
         <span>{{ piece.line }}</span>
-        <InfoButton :label="t.starters.faceInfoLabel" :body="piece.info" data-testid="quantities-piece-info" />
+        <InfoTooltipButton :label="t.starters.faceInfoLabel" :body="piece.info" data-testid="quantities-piece-info" />
       </p>
       <ul v-if="piece && quantities.length > 0" class="bead-quantities__piece-lines">
         <li v-for="line in piece.lines" :key="line.id" class="bead-quantities__piece-line" data-testid="quantities-piece-line">

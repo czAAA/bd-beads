@@ -13,7 +13,7 @@ const words = computed(() => t.value.convertImage.wizard)
  * (ticket 0939), unless it is already somewhere else. */
 const sectionEl = ref<HTMLElement>()
 onMounted(() => {
-  if (document.activeElement === null || document.activeElement === document.body) sectionEl.value?.querySelector('button')?.focus({ preventScroll: true })
+  if (document.activeElement === null || document.activeElement === document.body) sectionEl.value?.querySelector<HTMLElement>('button:not(.icon-btn--info)')?.focus({ preventScroll: true })
 })
 </script>
 

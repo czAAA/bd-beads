@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { clamp } from '../../../domain/clamp'
-import InfoButton from '../InfoButton.vue'
+import InfoTooltipButton from '../InfoTooltipButton.vue'
 
 // A slider that picks one whole number over a range and writes the value above it (ValueSlider card, ticket 0747):
 // QualitySlider's track and thumb on a native range, so touch drag, arrows, Home and End work, moving through every
@@ -51,7 +51,7 @@ function onKeydown(event: KeyboardEvent) {
     <p class="vs-head-line">
       <span class="vs-label">
         {{ label }}
-        <InfoButton v-if="info" :label="info.label" :body="info.body" :data-testid="testid && `${testid}-info`" />
+        <InfoTooltipButton v-if="info" :label="info.label" :body="info.body" :data-testid="testid && `${testid}-info`" />
       </span>
       <span class="vs-value" :data-testid="testid && `${testid}-value`"><b>{{ value }}</b></span>
     </p>

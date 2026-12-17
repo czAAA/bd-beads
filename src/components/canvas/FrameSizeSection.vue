@@ -6,7 +6,7 @@ import { frameEstimate } from './frameEstimate'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
-import InfoButton from '../ui/InfoButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import TextField from '../ui/form/TextField.vue'
 import { controlAction, controlDeps } from '../../composables/shell/controlRegistry'
 import { useHoldRepeat } from '../../composables/ui/useHoldRepeat'
@@ -273,7 +273,7 @@ const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
       <AppIcon name="ruler" :size="16" />
       <span class="frame-size__estimate-label">{{ t.size.estimateLabel }}</span>
       <span class="frame-size__estimate-value">{{ estimate }}</span>
-      <InfoButton :label="t.size.estimateLabel" :body="t.frame.estimateInfo" data-testid="frame-estimate-info" />
+      <InfoTooltipButton :label="t.size.estimateLabel" :body="t.frame.estimateInfo" data-testid="frame-estimate-info" />
     </div>
   </div>
 </template>

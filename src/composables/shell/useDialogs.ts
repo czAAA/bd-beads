@@ -16,6 +16,7 @@ type DialogId =
   | 'delete-all-projects'
   | 'shelf-import'
   | 'leave-converter'
+  | 'convert-step-info'
   | 'feedback'
   | 'open-large-project'
   | 'remove-reference-image'

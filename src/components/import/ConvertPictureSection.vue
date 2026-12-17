@@ -9,6 +9,7 @@ import AppMenuItem from '../ui/AppMenuItem.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import FileButton from '../ui/form/FileButton.vue'
+import ConvertSectionHead from './ConvertSectionHead.vue'
 
 // The picture on the first two steps' panels (ConvertImage card D1, ticket 1353): the file's name and size, and Replace
 // (Choose file, Paste, Take photo on touch).
@@ -38,7 +39,7 @@ const replaceItems = computed(() => [words.value.chooseFile, words.value.paste, 
 <template>
   <div class="convert-picture" data-testid="convert-picture">
     <div class="convert-picture__head">
-      <span class="convert-step__label">{{ words.pictureLabel }}</span>
+      <ConvertSectionHead section="picture" />
       <div ref="nameLine" class="convert-picture__name-line">
         <component :is="name.cut.value ? AppTooltip : 'span'" v-bind="name.cut.value ? { name: fileName, announce: false } : {}">
           <span class="convert-picture__name" data-user-text data-testid="convert-file-name" :aria-hidden="name.cut.value || undefined">{{ name.shown.value }}</span>
