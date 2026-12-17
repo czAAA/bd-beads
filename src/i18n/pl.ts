@@ -1,4 +1,5 @@
 import type { Translations } from './translations'
+import { academy } from './pl/academy'
 import { account } from './pl/account'
 import { canvas } from './pl/canvas'
 import { colors } from './pl/colors'
@@ -27,4 +28,5 @@ export const pl: Translations = {
   ...frame,
   ...convert,
   ...reference,
+  ...academy,
 }

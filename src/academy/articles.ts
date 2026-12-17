@@ -1,0 +1,40 @@
+import { parseArticle, type Article } from '../domain/academyArticle'
+import { LOCALES, type Locale } from '../domain/locale'
+
+// The Academy's Articles (ticket 1392, ADR 0111): `articles/<slug>/<locale>.md`, the folder's name the address in
+// every language. shortcut: every language's text is in the Academy's script (a few KB an article); split it per
+// language once it outweighs the page's own code.
+const FILES = import.meta.glob<string>('./articles/*/*.md', { query: '?raw', import: 'default', eager: true })
+
+/** An address's slug: lower-case English words joined by hyphens. */
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+/** An Article as one language shows it: its own, or the English one with `fallback` set. */
+export interface ShownArticle {
+  slug: string
+  article: Article
+  fallback: boolean
+}
+
+/** Each Article's files read, by slug, then by language. */
+const ARTICLES = new Map<string, Partial<Record<Locale, Article>>>()
+for (const [path, source] of Object.entries(FILES)) {
+  const [, slug, code] = /^\.\/articles\/([^/]+)\/([^/]+)\.md$/.exec(path) ?? []
+  const locale = LOCALES.find((name) => name === code)
+  if (!slug || !SLUG.test(slug) || !locale) throw new Error(`${path}: an article is articles/<slug>/<language>.md, the slug in lower-case English words`)
+  ARTICLES.set(slug, { ...ARTICLES.get(slug), [locale]: parseArticle(source, path) })
+}
+for (const [slug, languages] of ARTICLES) if (!languages.en) throw new Error(`articles/${slug}/ has no en.md, which every other language falls back to`)
+
+/** The Article at `slug` in `locale`, the English one where the language has none; none for an unknown slug. */
+export function articleIn(slug: string, locale: Locale): ShownArticle | undefined {
+  const languages = ARTICLES.get(slug)
+  if (!languages) return undefined
+  const own = languages[locale]
+  return { slug, article: own ?? languages.en!, fallback: !own }
+}
+
+/** Every Article as `locale` shows it, in their order. */
+export function articlesIn(locale: Locale): ShownArticle[] {
+  return [...ARTICLES.keys()].map((slug) => articleIn(slug, locale)!).sort((a, b) => a.article.order - b.article.order || a.slug.localeCompare(b.slug))
+}

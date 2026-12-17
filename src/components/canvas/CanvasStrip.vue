@@ -29,9 +29,9 @@ import type { OpenPanel } from '../../composables/shell/openPanel'
 // Project (Close on Convert image and the library) | Brand | Undo · Redo | tools · zoom · Language | Export, the ends never scrolled away
 // (tickets 543, 0652, 0843); short of room the editor's gives up words, then lines up from the left (ticket 1274).
 const props = defineProps<{
-  /** Which page the strip is on: the editor's Brand opens the Homepage, the Homepage's is the current page, and
-   * Convert image's is plain, so leaving never happens by a link that asks nothing. */
-  page?: 'editor' | 'homepage' | 'convert-image' | 'library'
+  /** Which page the strip is on: the editor's and the Academy's Brand opens the Homepage, the Homepage's is the
+   * current page, and Convert image's is plain, so leaving never happens by a link that asks nothing. */
+  page?: 'editor' | 'homepage' | 'convert-image' | 'library' | 'academy'
   project?: Project
   /** The open sheet, so Menu and Project show lit while theirs is open. */
   openPanel?: OpenPanel | null
@@ -117,8 +117,8 @@ const onHomepage = computed(() => props.page === 'homepage')
 /** The editor's and Convert image's strip gives up words as far as its tools need (`useStripFit`); the Homepage's and
  * its demo's answer to the width alone. */
 const fitted = computed(() => !onHomepage.value && !props.demo)
-/** The Brand is a link only on the editor. */
-const brandLinks = computed(() => !props.demo && (props.page === undefined || props.page === 'editor'))
+/** The Brand is a link only on the editor and the Academy (ticket 1392). */
+const brandLinks = computed(() => !props.demo && (props.page === undefined || props.page === 'editor' || props.page === 'academy'))
 const min = computed(() => props.zoomMinPercent ?? MIN_ZOOM_PERCENT)
 const max = computed(() => props.zoomMaxPercent ?? MAX_ZOOM_PERCENT)
 /** Under the address's language folder when it names one (ticket 1053), which the language switch changes. */

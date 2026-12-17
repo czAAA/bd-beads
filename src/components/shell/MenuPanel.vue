@@ -31,7 +31,7 @@ import { BUILD_MARK, BUILD_VERSION } from '../../data/build'
 const props = withDefaults(
   defineProps<{
     /** The page the panel is opened on. */
-    page?: 'editor' | 'homepage' | 'convert-image' | 'library'
+    page?: 'editor' | 'homepage' | 'convert-image' | 'library' | 'academy'
     /** Leaves the current page: true once it has gone (or had nothing to ask), false when the person stayed. */
     leave?: () => Promise<boolean>
     /** How many Projects the library holds, sealed ones too (ticket 0716). */
@@ -66,10 +66,14 @@ const props = withDefaults(
     mayOpenSignIn: () => Promise.resolve(true),
   },
 )
-/** On the Homepage New Project and Sign in open the editor (ticket 1113): the page goes, with no Subpanel pushed here. */
-const onHomepage = computed(() => props.page === 'homepage')
-/** Whether New Project opens its form here: not in the demo, which it empties, nor on the Homepage, which leaves. */
-const formHere = computed(() => !props.demo && !onHomepage.value)
+/** On the Homepage and the Academy New Project and Sign in open the editor (tickets 1113, 1392): the page goes, with
+ * no Subpanel pushed here. */
+const awayFromEditor = computed(() => props.page === 'homepage' || props.page === 'academy')
+/** Whether New Project opens its form here: not in the demo, which it empties, nor on a page that leaves for it. */
+const formHere = computed(() => !props.demo && !awayFromEditor.value)
+/** Whether Saved Projects is the panel's own Subpanel: on the Homepage and in the demo; the Academy leaves for the
+ * editor's (ticket 1392), which is an App page. */
+const libraryHere = computed(() => props.demo || props.page === 'homepage')
 const emit = defineEmits<{
   'saved-projects': []
   'new-project': []
@@ -126,7 +130,7 @@ async function openNewProject() {
  * the panel's own subpanel (ticket 1314). */
 function openSavedProjects() {
   emit('saved-projects')
-  if (!formHere.value) context?.openSub()
+  if (libraryHere.value) context?.openSub()
 }
 
 /** The Homepage is another document: a link that leaves a page with something to lose waits for the page's answer. */
@@ -139,7 +143,7 @@ async function openHomepage(event: MouseEvent) {
 /** The Editor row opens the editor from the Homepage (the page does it, with its box handoff) and from Convert image
  * (the page lets go, back to the editor in this document), then the panel goes. */
 async function openEditor() {
-  if (onHomepage.value) return emit('open-editor')
+  if (awayFromEditor.value) return emit('open-editor')
   if (await props.leave()) context?.close()
 }
 
@@ -168,11 +172,11 @@ const inputOptions = computed(() => [
 <template>
   <div class="menu-panel" data-testid="menu-panel">
     <!-- Account (ticket 0078): the demo and the demo tour have none. -->
-    <AccountSection v-if="!demo" :account="account" :unloaded="accountUnloaded" :leave="leave" :may-open-sign-in="mayOpenSignIn" :sign-in-here="!onHomepage" @sign-in="emit('sign-in')" @sign-out="emit('sign-out')" @delete-account="emit('delete-account')" />
+    <AccountSection v-if="!demo" :account="account" :unloaded="accountUnloaded" :leave="leave" :may-open-sign-in="mayOpenSignIn" :sign-in-here="!awayFromEditor" @sign-in="emit('sign-in')" @sign-out="emit('sign-out')" @delete-account="emit('delete-account')" />
     <PanelSection id="menu:projects" :label="t.panels.menu.projects">
       <!-- New Project opens in this panel (spec 0478): the shell swaps to the subpanel the app shell fills. -->
       <PanelItem icon="plus" accent :sub="formHere" :stays="formHere" data-testid="menu-new-project" :name="actions.newProject.name(t)" :body="t.tooltips.newProject" @select="formHere ? openNewProject() : emit('new-project')">{{ actions.newProject.name(t) }}</PanelItem>
-      <PanelItem icon="library" :value="countUnknown ? undefined : String(projectCount)" :sub="!formHere" :stays="!formHere" data-testid="menu-saved-projects" :name="actions.savedProjects.name(t)" :body="t.panels.menu.tooltipProjectsLibrary" @select="openSavedProjects">
+      <PanelItem icon="library" :value="countUnknown ? undefined : String(projectCount)" :sub="libraryHere" :stays="libraryHere" data-testid="menu-saved-projects" :name="actions.savedProjects.name(t)" :body="t.panels.menu.tooltipProjectsLibrary" @select="openSavedProjects">
         {{ actions.savedProjects.name(t) }}
       </PanelItem>
     </PanelSection>
@@ -230,7 +234,7 @@ const inputOptions = computed(() => [
       <PanelItem icon="keyboard" sub stays data-testid="menu-item-shortcuts" @select="emit('shortcuts'); context?.openSub()">{{ t.shortcutsHelp.title }}</PanelItem>
       <PanelItem v-if="!demo" icon="message" data-testid="menu-item-feedback" @select="emit('feedback', 'general')">{{ t.panels.menu.sendFeedback }}</PanelItem>
       <!-- Page rows (ticket 1201): Homepage, then Editor; each is left out on its own page. -->
-      <PanelItem v-if="!demo && !onHomepage" icon="bead" :href="homepageHref" data-testid="menu-item-homepage" :name="t.header.homepageItem" :body="t.panels.menu.tooltipHomepage" @click="openHomepage">{{ t.header.homepageItem }}</PanelItem>
+      <PanelItem v-if="!demo && page !== 'homepage'" icon="bead" :href="homepageHref" data-testid="menu-item-homepage" :name="t.header.homepageItem" :body="t.panels.menu.tooltipHomepage" @click="openHomepage">{{ t.header.homepageItem }}</PanelItem>
       <PanelItem v-if="!demo && page !== 'editor'" icon="pencil" data-testid="menu-item-editor" :name="t.header.editorItem" :body="t.panels.menu.tooltipEditor" @select="openEditor">{{ t.header.editorItem }}</PanelItem>
     </PanelSection>
 

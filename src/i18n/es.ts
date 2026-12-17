@@ -1,4 +1,5 @@
 import type { Translations } from './translations'
+import { academy } from './es/academy'
 import { account } from './es/account'
 import { canvas } from './es/canvas'
 import { colors } from './es/colors'
@@ -27,4 +28,5 @@ export const es: Translations = {
   ...frame,
   ...convert,
   ...reference,
+  ...academy,
 }

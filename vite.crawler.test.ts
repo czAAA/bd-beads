@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { build, resolveConfig } from 'vite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { LOCALES, type Locale } from './src/domain/locale.ts'
+import { academyDevUrl, academyFile, articleSlugs } from './vite.academy.ts'
 import {
   alternateAddresses,
   copyHtml,
@@ -110,6 +111,12 @@ describe('what the build writes for crawlers (ticket 1055)', () => {
     expect(content('twitter:image')).toBe(content('og:image'))
     expect(content('twitter:card')).toBe('summary_large_image')
     expect(content('og:image:alt')).toBe(ru.sections[0]!.heading)
+  })
+
+  it('serves every Academy address from the dev server’s one Academy page, its query kept (ticket 1392)', () => {
+    expect(academyDevUrl('/academy/draw-a-row/?preview=academy')).toBe('/academy/?preview=academy')
+    expect(academyDevUrl('/academy/')).toBe('/academy/')
+    expect(academyDevUrl('/app/')).toBe('/app/')
   })
 
   it('serves a language folder’s page from the dev server’s one page with none (ticket 1053)', () => {
@@ -270,5 +277,21 @@ describe('the built Homepage (ticket 1055)', () => {
 
   it('has the page the host shows at an address with none, which asks not to be indexed', () => {
     expect(built('404.html')).toContain('<meta name="robots" content="noindex" />')
+  })
+
+  it('writes the Academy’s index and each Article as pages of their own in every language’s folder, none to be indexed or in the sitemap (ticket 1392)', () => {
+    const slugs = articleSlugs(repo)
+    expect(slugs.length).toBeGreaterThan(0)
+    for (const folder of [undefined, ...LOCALES]) {
+      for (const slug of [undefined, ...slugs]) {
+        const html = built(academyFile(folder, slug))
+        expect(html, academyFile(folder, slug)).toContain('<meta name="robots" content="noindex" />')
+        expect(html).toMatch(folder ? `<html lang="${folder}" data-locale="${folder}">` : '<html lang="en">')
+      }
+    }
+    // An unknown slug has no page: the host answers with its not-found page.
+    expect(existsSync(join(outDir, academyFile(undefined, 'no-such-article')))).toBe(false)
+    expect(built(SITEMAP_FILE)).not.toContain('academy')
+    for (const { folder } of HOMEPAGES) expect(built(homepageFile(folder))).not.toContain('academy')
   })
 })

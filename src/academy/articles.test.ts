@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest'
+import { LOCALES } from '../domain/locale'
+import { articleIn, articlesIn } from './articles'
+
+const SAMPLE = 'how-an-article-is-written'
+
+describe('the Academy’s articles (ticket 1392)', () => {
+  // Each line is an article a language shows in English: translating it removes its line here, a new English-only
+  // article adds its own, so none is missing unnoticed.
+  it('lists every article and language that falls back to English', () => {
+    const fallbacks = articlesIn('en').flatMap(({ slug }) => LOCALES.filter((locale) => articleIn(slug, locale)!.fallback).map((locale) => ({ slug, locale })))
+    expect(fallbacks).toEqual(['ru', 'uk', 'be', 'zh', 'es', 'pl'].map((locale) => ({ slug: SAMPLE, locale })))
+  })
+
+  it('shows a language its own file, and the English one with the fallback marked where it has none', () => {
+    expect(articleIn(SAMPLE, 'en')).toMatchObject({ slug: SAMPLE, fallback: false, article: { title: 'How an Academy article is written' } })
+    expect(articleIn(SAMPLE, 'ru')).toMatchObject({ slug: SAMPLE, fallback: true, article: { title: 'How an Academy article is written' } })
+  })
+
+  it('knows no article at an unknown slug', () => {
+    expect(articleIn('no-such-article', 'en')).toBeUndefined()
+  })
+})

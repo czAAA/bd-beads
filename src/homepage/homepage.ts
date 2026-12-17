@@ -35,6 +35,7 @@ import { keepDemoCopy, type DemoSnapshot } from './demoCopy'
 import { editorUrl, hasArrived, markArrived, shouldOpenEditor, WHATS_NEW_HASH } from './homepageRoute'
 import HomePage from './HomePage.vue'
 import { browserInstallApp } from '../services/installApp'
+import { keepPreviewsAsked } from '../services/previewFeatures'
 
 // The Homepage is its own page beside the editor (ticket 77), at the main address (ticket 1052), so it starts the same
 // way main.ts does.
@@ -43,6 +44,8 @@ followDeviceTheme(window, document.documentElement, currentThemePick)
 const base = import.meta.env.BASE_URL
 // A language's code in the address (ticket 1053) is the device's language from now on, read before it is loaded.
 followAddressLocale(browserDevicePreferences.get('locale'))
+// `?preview=academy` on any page turns a preview feature on for this device (ticket 1392).
+keepPreviewsAsked()
 /** The editor's address, under the address's language folder when it names one, so the way in keeps the code. */
 const editor = () => editorUrl(pagesBase())
 
