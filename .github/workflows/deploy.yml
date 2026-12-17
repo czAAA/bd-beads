@@ -26,12 +26,8 @@ on:
 permissions:
   contents: read
 
-# Push runs go one at a time, each whole run (ticket 1390). The per-Worker lock in deploy-worker.yml is let go once dev's
-# deploy ends, so a push landing right after a release put its own build on dev while the release's Install check
-# (dev) was checking it: the check found the other build's cache and production was skipped (release 1.31.2). Never
-# cancelled halfway. GitHub keeps one waiting run per group: a third push replaces the waiting one, and a release
-# cancelled that way reaches production by a manual run. Manual runs deploy only production, which queues on its own,
-# so they get a group to themselves and never wait behind or cancel a push run.
+# Whole push runs go one at a time, so no other build reaches dev during a release's Install check (dev) (ticket 1390,
+# docs/deploy.md Concurrency). Manual runs deploy only production, which queues on its own: their own group.
 concurrency:
   group: deploy-${{ github.event_name }}
   cancel-in-progress: false
