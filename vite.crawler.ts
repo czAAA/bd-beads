@@ -59,8 +59,8 @@ export async function homepageCopyIn(locale: Locale, root: string, define: Recor
 
 /** The class of the copy written into the page: out of sight until the app draws the same words in its place, so a
  * visitor never sees it unstyled. A crawler reads the page's text whatever its style. */
-const COPY_CLASS = 'homepage-copy'
-const COPY_STYLE = `.${COPY_CLASS}{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`
+export const COPY_CLASS = 'homepage-copy'
+export const COPY_STYLE = `.${COPY_CLASS}{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`
 
 /** A Homepage the build writes: its language, and the language's folder it sits in, none for the main address. */
 interface HomepageAddress {
