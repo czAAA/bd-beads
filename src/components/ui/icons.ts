@@ -3,6 +3,7 @@
 
 /** @internal Its test checks every name against the design system's icon files. */
 export const ICON_NAMES = [
+  'academy',
   'account',
   'add-to-dock',
   'add-to-home',
