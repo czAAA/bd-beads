@@ -5,8 +5,8 @@ and how it works) and **From pattern to piece** (drawing a pattern in the app, t
 piece), and one page per article.
 
 Approved 2026-12-17 (option D, Academy site, with the stage bead 3A; design ticket 1391). In the app (ticket 1392) are
-its addresses, the strip and the index (1394), on dev only until it launches (1402); not yet built: search (1395),
-the article page (1396) and the live demo (1397). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
+its addresses, the strip, the index (1394) and the article page (1396), on dev only until it launches (1402); not yet
+built: search (1395) and the live demo (1397). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
 `responsive.md`, the other themes follow the tokens. Strings: [`copy/academy.md`](../../copy/academy.md).
 
 ## Where it lives
@@ -58,10 +58,11 @@ the article page (1396) and the live demo (1397). Drawn at iPad landscape (1366 
 
 ## An article
 
-- **Back:** **Academy** after the `chevron-left` icon, a 44px pill (1px `line-strong` edge), top left.
+- **Back:** **Academy** after the `chevron-left` icon, a 44px pill (1px `line-strong` edge), top left. It keeps the stage chosen on the index (`?stage=`, which the index's cards and these tiles carry in their addresses).
 - **Two columns:** **On this page** on the left, 200px, sticky while the article scrolls: the `lab` label, then one
   44px row per heading, a 2px `line` rule on their left, the heading being read in `accent-strong` with an `accent`
-  rule. The article on the right, at most 680px, paragraphs at most 64ch.
+  rule. The article on the right, at most 680px, paragraphs at most 64ch. A heading's row goes to it and keeps it in the
+  address (`#heading`); a heading nested under another (`###`) is indented.
 - **Head:** the meta line (stage chip, technique chip, `{n} min read`), the title in `type-serif-heading`, the lead
   paragraph in `muted`.
 - **Body:** headings in `type-title`; text in `type-body`. Pictures sit on `board` (`radius-sm`, 12px in) with a

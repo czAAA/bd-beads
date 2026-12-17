@@ -52,3 +52,13 @@ The areas of The app, on their group's head and an app article's chip, and a sta
 | Frames (area) | Рамки | Рамки | Рамкі | 边框 | Marcos | Ramki |
 | Keep (area) | Сохранение | Збереження | Захаванне | 保存 | Guardar | Zapisywanie |
 | {stage}, {count} (a stage button's name: "1 Draw, 4 articles") | {stage}, {count} | {stage}, {count} | {stage}, {count} | {stage}，{count} | {stage}, {count} | {stage}, {count} |
+
+## The article page (ticket 1396)
+
+The words at an article's end: the tiles to the article before and after. Written from `writing.md` with the build;
+proposals for review in every language. On this page and Try it in the editor are the site's, above.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+| --- | --- | --- | --- | --- | --- | --- |
+| Back (the tile to the article before) | Назад | Назад | Назад | 上一篇 | Anterior | Wstecz |
+| Next (the tile to the article after) | Дальше | Далі | Далей | 下一篇 | Siguiente | Dalej |

@@ -116,6 +116,7 @@ describe('what the build writes for crawlers (ticket 1055)', () => {
   it('serves every Academy address from the dev server’s one Academy page, its query kept (ticket 1392)', () => {
     expect(academyDevUrl('/academy/draw-a-row/?preview=academy')).toBe('/academy/?preview=academy')
     expect(academyDevUrl('/academy/')).toBe('/academy/')
+    expect(academyDevUrl('/academy/pictures/peyote-cuff.webp')).toBe('/academy/pictures/peyote-cuff.webp')
     expect(academyDevUrl('/app/')).toBe('/app/')
   })
 

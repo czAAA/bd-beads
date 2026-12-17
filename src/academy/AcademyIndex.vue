@@ -47,7 +47,7 @@ const query = ref('')
       </h2>
       <StagePath :stages="index.stages" :chosen="chosen" @choose="emit('choose', $event)" />
       <ul v-if="chosenArticles.length" class="academy-index__grid" data-testid="academy-stage-articles">
-        <li v-for="shown in chosenArticles" :key="shown.slug"><ArticleCard :shown="shown" /></li>
+        <li v-for="shown in chosenArticles" :key="shown.slug"><ArticleCard :shown="shown" :stage="chosen" /></li>
       </ul>
     </section>
 
@@ -60,7 +60,7 @@ const query = ref('')
       <section v-for="{ area, articles } in index.areas" :key="area" class="academy-index__area" :aria-labelledby="`academy-area-${area}`">
         <h3 :id="`academy-area-${area}`" class="academy-index__area-name">{{ t.academy.areas[area] }}</h3>
         <ul class="academy-index__grid" :data-testid="`academy-area-${area}`">
-          <li v-for="shown in articles" :key="shown.slug"><ArticleCard :shown="shown" /></li>
+          <li v-for="shown in articles" :key="shown.slug"><ArticleCard :shown="shown" :stage="chosen" /></li>
         </ul>
       </section>
     </section>

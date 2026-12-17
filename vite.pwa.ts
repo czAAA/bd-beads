@@ -14,9 +14,9 @@ export const REDIRECTS_FILE = '_redirects'
 export const HOST_FILES: readonly string[] = [HEADERS_FILE, REDIRECTS_FILE]
 
 /** Folders the offline copy leaves out: the store screenshots (ticket 1057) are for an install dialog or a store, and
- * the link previews' pictures (ticket 1056) for a site showing a shared link; either would only make the first visit's
- * download larger. */
-export const NOT_PRECACHED: readonly string[] = ['screenshots/', 'previews/']
+ * the link previews' pictures (ticket 1056) for a site showing a shared link, and the Academy's Article pictures (ticket
+ * 1396, ADR 0111) are fetched when an Article shows one; each would only make the first visit's download larger. */
+export const NOT_PRECACHED: readonly string[] = ['screenshots/', 'previews/', 'academy/pictures/']
 
 /** Every file under `dir`, as `/`-separated paths from it, sorted. */
 export function filesBelow(dir: string): string[] {

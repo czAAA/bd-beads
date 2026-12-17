@@ -83,7 +83,7 @@ describe('the Academy’s index (ticket 1394)', () => {
 
   it('marks an article for every technique All, and shows a piece of beads for a pattern-to-piece article', () => {
     const card = index(1).get('[data-testid="academy-stage-articles"] [data-testid="academy-card"]')
-    expect(card.find('.article-card__chip--technique').text()).toBe('All')
+    expect(card.find('.article-meta__chip--technique').text()).toBe('All')
     expect(card.find('.bead-piece').exists()).toBe(true)
   })
 
@@ -97,10 +97,10 @@ describe('the Academy’s index (ticket 1394)', () => {
       'academy-stage-2',
       'academy-stage-3',
       'academy-stage-4',
-      '/academy/weave-peyote/',
-      '/academy/weave-loom/',
-      '/academy/first-row/',
-      '/academy/save-it/',
+      '/academy/weave-peyote/?stage=weave',
+      '/academy/weave-loom/?stage=weave',
+      '/academy/first-row/?stage=weave',
+      '/academy/save-it/?stage=weave',
     ])
   })
 })

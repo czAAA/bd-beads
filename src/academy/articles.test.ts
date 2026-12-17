@@ -1,6 +1,9 @@
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { LOCALES } from '../domain/locale'
 import { articleIn, articlesIn } from './articles'
+import { DRAWINGS } from './drawings'
 
 const SAMPLE = 'how-an-article-is-written'
 
@@ -19,5 +22,14 @@ describe('the Academy’s articles (ticket 1392)', () => {
 
   it('knows no article at an unknown slug', () => {
     expect(articleIn('no-such-article', 'en')).toBeUndefined()
+  })
+
+  // A drawing named in an article but not drawn, or a picture not in the folder, would show blank: it fails here instead.
+  it('has every drawing and picture its articles name in every language', () => {
+    const blocks = LOCALES.flatMap((locale) => articlesIn(locale).flatMap(({ article }) => article.blocks))
+    const drawings = blocks.flatMap((block) => (block.kind === 'drawing' ? [block.name] : []))
+    const pictures = blocks.flatMap((block) => (block.kind === 'picture' ? [block.file] : []))
+    expect(drawings.filter((name) => !(name in DRAWINGS))).toEqual([])
+    expect(pictures.filter((file) => !existsSync(fileURLToPath(new URL(`../../public/academy/pictures/${file}`, import.meta.url))))).toEqual([])
   })
 })

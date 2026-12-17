@@ -14,5 +14,9 @@ export const academy: AcademyTranslations = {
     minRead: '{count} min czytania',
     allTechniques: 'Wszystkie',
     stageLabel: '{stage}, {count}',
+    onThisPage: 'Na tej stronie',
+    tryInEditor: 'Wypróbuj w edytorze',
+    back: 'Wstecz',
+    next: 'Dalej',
   },
 }

@@ -14,5 +14,9 @@ export const academy: AcademyTranslations = {
     minRead: '阅读 {count} 分钟',
     allTechniques: '全部',
     stageLabel: '{stage}，{count}',
+    onThisPage: '本页内容',
+    tryInEditor: '在编辑器中试试',
+    back: '上一篇',
+    next: '下一篇',
   },
 }

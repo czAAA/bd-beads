@@ -28,5 +28,13 @@ export interface AcademyTranslations {
     allTechniques: string
     /** A stage button's name: its number and name, then its count ("1 Draw, 4 articles"). */
     stageLabel: string
+    /** The Article's list of its headings (ticket 1396): the `nav`'s name and its label. */
+    onThisPage: string
+    /** The Article's way into the editor, at its end. */
+    tryInEditor: string
+    /** The tile to the Article before, at the end of an Article. */
+    back: string
+    /** The tile to the Article after. */
+    next: string
   }
 }
