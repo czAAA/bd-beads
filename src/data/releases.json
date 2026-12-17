@@ -309,5 +309,17 @@
     { "name": "2026-12-13-1376", "version": "1.27.0", "kind": "new" },
     { "name": "2026-12-13-1371", "version": "1.28.0", "kind": "new" },
     { "name": "2026-12-13-1378", "version": "1.28.1", "kind": "changed" }
+  ] },
+  { "version": "1.31.2", "date": "2026-12-17", "notes": [
+    { "name": "2026-12-14-1379", "version": "1.28.2", "kind": "fixed" },
+    { "name": "2026-12-14-1381", "version": "1.28.3", "kind": "changed" },
+    { "name": "2026-12-14-1380", "version": "1.29.0", "kind": "new" },
+    { "name": "2026-12-14-1382", "version": "1.29.1", "kind": "changed" },
+    { "name": "2026-12-14-1383", "version": "1.30.0", "kind": "new" },
+    { "name": "2026-12-15-1384", "version": "1.30.1", "kind": "changed" },
+    { "name": "2026-12-16-1384", "version": "1.30.2", "kind": "fixed" },
+    { "name": "2026-12-15-1385", "version": "1.31.0", "kind": "new" },
+    { "name": "2026-12-15-1386", "version": "1.31.1", "kind": "fixed" },
+    { "name": "2026-12-17-1387", "version": "1.31.2", "kind": "fixed" }
   ] }
 ]
