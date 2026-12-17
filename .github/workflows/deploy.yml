@@ -26,6 +26,12 @@ on:
 permissions:
   contents: read
 
+# Whole push runs go one at a time, so no other build reaches dev during a release's Install check (dev) (ticket 1390,
+# docs/deploy.md Concurrency). Manual runs deploy only production, which queues on its own: their own group.
+concurrency:
+  group: deploy-${{ github.event_name }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build
