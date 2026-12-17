@@ -2,7 +2,7 @@
 
 The Academy's drawing style: a fine-liner ink sketch over flat marker color, so its pictures look drawn by a hand,
 not built from boxes. Used only in the Academy, for its illustrations: beads, thread, needle, hands, steps of
-weaving and finishing. The first one is the stage path of "From pattern to piece" (four Delicas on a thread).
+weaving and finishing. The first one is the stage path of "From pattern to piece" (four Delicas on a thread; Academy card).
 
 Approved 2026-12-17, not yet in the app (ticket 1391; the Academy's build tickets are not written yet and will build it).
 

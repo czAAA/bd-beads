@@ -1,0 +1,31 @@
+# Academy copy
+
+The copy approved for the Academy's strings (Academy card). It has no strings file yet: the build tickets make one.
+The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+
+## The Academy site (ticket 1391)
+
+The page's own words, signed off in English with the design on 2026-12-17; the other languages were written from
+them by `writing.md` and are proposals for review. Counts take each language's plural forms (`writing.md`,
+Plurals). The article titles and texts are not here: the mockups' list is a draft. Reused as they are, with no words
+of their own: Menu, Help, Back, Next, Demo, Pause, Play, Open editor from here, Open the editor, and the Technique
+names (Peyote, Brick stitch, Loom).
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+| --- | --- | --- | --- | --- | --- | --- |
+| Academy (the Menu row, the page's title, the article's back pill) | Академия | Академія | Акадэмія | 学院 | Academia | Akademia |
+| Learn the app, then weave your pattern into a piece. (the hero's line) | Освойте приложение, а потом сплетите изделие по своей схеме. | Опануйте застосунок, а потім сплетіть виріб за своєю схемою. | Асвойце праграму, а потым спляціце выраб па сваёй схеме. | 先学会使用应用，再把你的图样编织成作品。 | Aprende a usar la app y luego teje tu patrón hasta tener una pieza. | Poznaj aplikację, a potem wypleć ze swojego wzoru gotową rzecz. |
+| Search the Academy (the field's placeholder and label) | Поиск по Академии | Пошук в Академії | Пошук па Акадэміі | 搜索学院 | Buscar en la Academia | Szukaj w Akademii |
+| From pattern to piece | От схемы до изделия | Від схеми до виробу | Ад схемы да вырабу | 从图样到作品 | Del patrón a la pieza | Od wzoru do gotowej rzeczy |
+| The app | Приложение | Застосунок | Праграма | 应用 | La app | Aplikacja |
+| Draw (stage 1, written "1 Draw") | Рисунок | Малюнок | Малюнак | 绘制 | Dibujar | Rysowanie |
+| Export (stage 2) | Экспорт | Експорт | Экспарт | 导出 | Exportar | Eksport |
+| Weave (stage 3) | Плетение | Плетіння | Пляценне | 编织 | Tejer | Plecenie |
+| Finish (stage 4) | Завершение | Завершення | Завяршэнне | 收尾 | Acabar | Wykończenie |
+| {n} articles | {n} статья · статьи · статей | {n} стаття · статті · статей | {n} артыкул · артыкулы · артыкулаў | {n} 篇文章 | {n} artículo · artículos | {n} artykuł · artykuły · artykułów |
+| {n} min read | {n} мин чтения | {n} хв читання | {n} хв чытання | 阅读 {n} 分钟 | {n} min de lectura | {n} min czytania |
+| All (the technique chip of an article for every technique) | Все | Усі | Усе | 全部 | Todas | Wszystkie |
+| On this page | На этой странице | На цій сторінці | На гэтай старонцы | 本页内容 | En esta página | Na tej stronie |
+| No articles match “{query}”. | Нет статей по запросу «{query}». | Немає статей за запитом «{query}». | Няма артыкулаў па запыце «{query}». | 没有与“{query}”匹配的文章。 | Ningún artículo coincide con «{query}». | Żaden artykuł nie pasuje do „{query}”. |
+| Clear search | Очистить поиск | Очистити пошук | Ачысціць пошук | 清除搜索 | Borrar búsqueda | Wyczyść wyszukiwanie |
+| Try it in the editor | Попробовать в редакторе | Спробувати в редакторі | Паспрабаваць у рэдактары | 在编辑器中试试 | Pruébalo en el editor | Wypróbuj w edytorze |
