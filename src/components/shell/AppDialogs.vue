@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ConvertStepInfoDialog from '../import/ConvertStepInfoDialog.vue'
 import ImportClashModal from '../import/ImportClashModal.vue'
 import ShelfImportModal from '../project/ShelfImportModal.vue'
 import { computed } from 'vue'
@@ -83,6 +84,7 @@ const {
   shrinkScreenshot,
   onConfirmLeaveConverter,
   onCancelLeaveConverter,
+  convertStepInfo,
 } = useDialogsContext()
 const { locale } = useI18n()
 
@@ -149,6 +151,13 @@ const deleteAllChoices = computed<Choice[]>(() => [
     :cancel-label="t.convertImage.leave.cancelButton"
     @confirm="onConfirmLeaveConverter"
     @cancel="onCancelLeaveConverter"
+  />
+
+  <!-- A converter step's Step info (ticket 1388): from its Step info button, or Grid's by itself once a run. -->
+  <ConvertStepInfoDialog
+    v-if="open === 'convert-step-info' && convertStepInfo.asked.value"
+    :asked="convertStepInfo.asked.value"
+    @close="convertStepInfo.close"
   />
 
   <!-- Remove image asks first (ReferenceImage card, ticket 0790): the picture goes, the beads stay. -->

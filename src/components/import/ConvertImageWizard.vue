@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import type { ConvertStepInfo } from '../../composables/import/useConvertStepInfo'
 import { provideConvertImageWizard, type ConvertImageWizard } from '../../composables/import/useConvertImageWizard'
 import type { ConvertStep } from '../../composables/import/useConvertSteps'
@@ -17,12 +17,11 @@ import ConvertGridStep from './ConvertGridStep.vue'
 import ConvertImagePreview from './ConvertImagePreview.vue'
 import ConvertPictureStep from './ConvertPictureStep.vue'
 import ConvertStepFooter from './ConvertStepFooter.vue'
-import ConvertStepInfoDialog from './ConvertStepInfoDialog.vue'
 import ConvertStepPanel from './ConvertStepPanel.vue'
 
 // Convert image as an App page (tickets 0756, 1353; ADR 0086; ConvertImage card D1): six steps, the picture or the beads
 // at the left, the current step's panel at the right, the step footer under both (a phone's panel: a folding sheet under
-// the picture). Escape asks to leave. A step's Step info (ticket 1388) opens over it, drawn here, asked through the registry.
+// the picture). Escape asks to leave. A step's Step info (ticket 1388) opens over it through the registry (AppDialogs).
 const props = defineProps<{
   wizard: ConvertImageWizard
   stepInfo: ConvertStepInfo
@@ -57,13 +56,14 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[data-autofocus]')?.fo
 
 const panel = ref<InstanceType<typeof ConvertStepPanel>>()
 /** Grid's Step info, opened by itself, hands focus to the panel's first control once it has gone (Modal card). */
-async function closeStepInfo(dontShowAgain: boolean) {
-  const auto = props.stepInfo.asked.value?.auto
-  props.stepInfo.close(dontShowAgain)
-  if (!auto) return
-  await nextTick()
-  panel.value?.focusFirstControl()
-}
+watch(
+  () => props.stepInfo.asked.value,
+  async (now, before) => {
+    if (now || !before?.auto) return
+    await nextTick()
+    panel.value?.focusFirstControl()
+  },
+)
 
 // --- Ways in: Paste (the button and Ctrl/Cmd+V) and a drop ---------------------------------------------------------
 
@@ -134,7 +134,6 @@ const dropLimits = computed(() => imageLimitsText(locale.value, words.value.drop
       </ConvertStepPanel>
     </div>
     <ConvertStepFooter :phone="layout === 'phone'" @convert="emit('create')" />
-    <ConvertStepInfoDialog v-if="stepInfo.asked.value" :asked="stepInfo.asked.value" @close="closeStepInfo" />
 
     <div v-if="dropping" class="convert-page__dropping" data-testid="convert-dropping">
       <AppIcon name="image" :size="34" />

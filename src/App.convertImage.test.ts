@@ -142,6 +142,20 @@ describe('App Convert image as an App page (ADR 0086)', () => {
     wrapper.unmount()
   })
 
+  it('shows Grid\'s Step info by itself on the way to Grid, and any step\'s from its Step info button (ticket 1388)', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    await openWizard(wrapper)
+    await chooseImage(wrapper)
+    await wrapper.get('[data-testid="convert-step-grid"]').trigger('click')
+    expect(wrapper.find('[data-testid="info-dialog-dont-show"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="info-dialog-close"]').trigger('click')
+    expect(wrapper.find('[data-testid="convert-step-info-dialog"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="convert-step-info-button"]').trigger('click')
+    expect(wrapper.get('[data-testid="convert-step-info-dialog"] h2').text()).toBe(ru.convertImage.wizard.steps.names.grid)
+    expect(wrapper.find('[data-testid="info-dialog-dont-show"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('opens from New Project\'s form, which holds Convert image now', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     await openFromNewProject(wrapper)

@@ -43,8 +43,8 @@ describe('NewProjectForm', () => {
   it('says what Technique and Bead decide behind an Info button each, as Drop does (ticket 0951)', () => {
     const wrapper = mount(NewProjectForm, { props })
     const help = (testid: string) => wrapper.findAllComponents(InfoTooltipButton).find((info) => info.find(`[data-testid="${testid}"]`).exists())?.props()
-    expect(help('new-project-technique-info')).toEqual({ wide: false,  label: ru.form.techniqueInfoLabel, body: ru.form.techniqueInfo })
-    expect(help('new-project-bead-info')).toEqual({ wide: false,  label: ru.form.beadInfoLabel, body: ru.form.beadPicker.hint })
+    expect(help('new-project-technique-info')).toEqual({ wide: false, label: ru.form.techniqueInfoLabel, body: ru.form.techniqueInfo })
+    expect(help('new-project-bead-info')).toEqual({ wide: false, label: ru.form.beadInfoLabel, body: ru.form.beadPicker.hint })
   })
 
   it('opens the Starter gallery one level deeper from Pick a starter, focus to come back to it (ticket 0596)', async () => {

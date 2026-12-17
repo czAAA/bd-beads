@@ -1884,6 +1884,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onConfirmRemoveReferenceImage: referenceImage.confirmRemove,
       onCancelRemoveReferenceImage: referenceImage.cancelRemove,
       onCancelLeaveConverter: convertImage.onCancelLeave,
+      /** A converter step's Step info (ticket 1388): what it asks, and its close, which reads the tick. */
+      convertStepInfo: convertImage.stepInfo,
     },
     /** The registry itself, for a test that opens a dialog the way its flow would. */
     dialogRegistry: dialogs,

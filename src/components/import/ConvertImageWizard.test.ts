@@ -4,7 +4,8 @@ import { defineComponent, effectScope, h, ref, shallowRef } from 'vue'
 import ConvertImageWizard from './ConvertImageWizard.vue'
 import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import { useConvertImageWizard, type ConvertImageWizard as Wizard } from '../../composables/import/useConvertImageWizard'
-import { useConvertStepInfo } from '../../composables/import/useConvertStepInfo'
+import { useConvertStepInfo, type ConvertStepInfo } from '../../composables/import/useConvertStepInfo'
+import ConvertStepInfoDialog from './ConvertStepInfoDialog.vue'
 import { useDialogs } from '../../composables/shell/useDialogs'
 import { CONVERT_STEPS, type ConvertStep } from '../../composables/import/useConvertSteps'
 import type { ColorCatalog } from '../../domain/colorCatalog'
@@ -53,15 +54,17 @@ function picture(name = 'fox.png', type = 'image/png', size?: number): File {
 
 /** The page as the canvas box mounts it for one converter session (ticket 0756), its Convert making the Project. */
 const Page = defineComponent({
-  props: { wizard: { type: Object as () => Wizard, required: true }, readClipboardImage: { type: Function, required: true }, gridStepInfo: { type: Boolean, default: false } },
+  props: {
+    wizard: { type: Object as () => Wizard, required: true },
+    stepInfo: { type: Object as () => ConvertStepInfo, required: true },
+    readClipboardImage: { type: Function, required: true },
+  },
   emits: ['create', 'close'],
   setup: (props, { emit }) => {
-    // Grid's Step info opens by itself only where a test asks for it (ticket 1388).
-    const stepInfo = useConvertStepInfo({ dialogs: useDialogs(), session: shallowRef(props.wizard), gridStepInfoOff: ref(!props.gridStepInfo) })
     return () =>
       h(ConvertImageWizard, {
         wizard: props.wizard,
-        stepInfo,
+        stepInfo: props.stepInfo,
         readClipboardImage: props.readClipboardImage as () => Promise<File | undefined>,
         onClose: () => emit('close'),
         onCreate: () => emit('create', props.wizard.createProject()),
@@ -74,8 +77,10 @@ function open(options: { draft?: CreateProjectInput; file?: File; decodeImage?: 
   const draft = options.draft ?? cube
   const wizard = effectScope().run(() => useConvertImageWizard({ start: draft, decodeImage, loadCatalog: options.loadCatalog ?? (async () => catalog) }))!
   if (options.file) void wizard.setFile(options.file)
-  const wrapper = mount(Page, { props: { wizard, readClipboardImage: async () => options.clipboard, gridStepInfo: options.gridStepInfo }, attachTo: document.body })
-  return { wrapper, decodeImage, draft, wizard }
+  // Grid's Step info opens by itself only where a test asks for it (ticket 1388); AppDialogs draws it.
+  const stepInfo = useConvertStepInfo({ dialogs: useDialogs(), session: shallowRef(wizard), gridStepInfoOff: ref(!options.gridStepInfo) })
+  const wrapper = mount(Page, { props: { wizard, stepInfo, readClipboardImage: async () => options.clipboard }, attachTo: document.body })
+  return { wrapper, decodeImage, draft, wizard, stepInfo }
 }
 
 /** Goes to a step by its chip in the footer (ticket 1353). */
@@ -236,7 +241,7 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     const wizard = effectScope().run(() =>
       useConvertImageWizard({ start: { ...cube, name: 'Spring bracelet' }, decodeImage: async () => redAndWhite(), loadCatalog: async () => catalog, addsToCanvas: true }),
     )!
-    const wrapper = mount(Page, { props: { wizard, readClipboardImage: async () => undefined }, attachTo: document.body })
+    const wrapper = mount(Page, { props: { wizard, stepInfo: useConvertStepInfo({ dialogs: useDialogs(), session: shallowRef(wizard), gridStepInfoOff: ref(true) }), readClipboardImage: async () => undefined }, attachTo: document.body })
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colorByColor')
     expect(wrapper.get('[data-testid="convert-step-note"]').text()).toBe('adds to · Spring bracelet')
@@ -1387,18 +1392,12 @@ describe('ConvertImageWizard the match kept to chosen Finishes (ticket 0901)', (
 })
 
 describe('ConvertImageWizard Step info (ticket 1388)', () => {
-  const dialog = (wrapper: VueWrapper) => wrapper.find('[data-testid="convert-step-info-dialog"]')
-
-  it("opens the step's Step info from its Step info button, titled with the step, with Close alone", async () => {
-    const { wrapper } = open({ file: picture() })
+  it("asks for the step's Step info from its Step info button, opened from it: no Don't show again", async () => {
+    const { wrapper, stepInfo } = open({ file: picture() })
     await flushPromises()
     await go(wrapper, 'background')
     await wrapper.get('[data-testid="convert-step-info-button"]').trigger('click')
-    expect(dialog(wrapper).get('h2').text()).toBe(en.convertImage.wizard.steps.names.background)
-    expect(dialog(wrapper).get('[data-testid="info-dialog-overview"]').text()).toBe(en.convertImage.wizard.stepInfo.background.overview)
-    expect(dialog(wrapper).find('[data-testid="info-dialog-dont-show"]').exists()).toBe(false)
-    await dialog(wrapper).get('[data-testid="info-dialog-close"]').trigger('click')
-    expect(dialog(wrapper).exists()).toBe(false)
+    expect(stepInfo.asked.value).toEqual({ step: 'background', onCanvas: false, auto: false })
   })
 
   it("shows each section's one text in both places: its Info Tooltip and its Step info entry", async () => {
@@ -1406,31 +1405,27 @@ describe('ConvertImageWizard Step info (ticket 1388)', () => {
     await flushPromises()
     await go(wrapper, 'grid')
     const tooltips = ['beadAndTechnique', 'size'].map((section) => infoBody(wrapper, `convert-section-info-${section}`))
-    await wrapper.get('[data-testid="convert-step-info-button"]').trigger('click')
-    const entries = dialog(wrapper).findAll('[data-testid="info-dialog-entry"] p').map((entry) => entry.text())
+    const dialog = mount(ConvertStepInfoDialog, { props: { asked: { step: 'grid', onCanvas: false, auto: false } }, attachTo: document.body })
+    const entries = dialog.findAll('[data-testid="info-dialog-entry"] p').map((entry) => entry.text())
     expect(entries).toEqual(tooltips)
     expect(entries).toEqual([en.convertImage.wizard.stepInfo.grid.beadAndTechnique, en.convertImage.wizard.stepInfo.grid.size])
   })
 
-  it("opens Grid's by itself with Don't show again and its demo, and closed hands focus to the panel's first control", async () => {
-    const { wrapper } = open({ file: picture(), gridStepInfo: true })
+  it("hands focus to the panel's first control, past the Info buttons, once Grid's, opened by itself, has gone", async () => {
+    const { wrapper, stepInfo } = open({ file: picture(), gridStepInfo: true })
     await flushPromises()
     await go(wrapper, 'grid')
-    expect(dialog(wrapper).find('[data-testid="info-dialog-dont-show"]').exists()).toBe(true)
-    expect(dialog(wrapper).find('[data-testid="convert-grid-demo"]').exists()).toBe(true)
-    await dialog(wrapper).get('[data-testid="info-dialog-close"]').trigger('click')
+    expect(stepInfo.asked.value?.auto).toBe(true)
+    stepInfo.close(false)
     await flushPromises()
     expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-panel-settings"] button:not(.icon-btn--info)').element)
   })
 
-  it("keeps only Free grid height's Info among Grid's controls: the others' help is in the section texts", async () => {
+  it("keeps Free grid height's Info among Grid's, and none on Grid width, Width in cm or Height in beads", async () => {
     const { wrapper } = open({ file: picture() })
     await flushPromises()
     await go(wrapper, 'grid')
-    const names = wrapper.findAllComponents(InfoTooltipButton).map((info) => info.props('label'))
-    expect(names).not.toContain('How to set the grid')
-    expect(names.filter((name) => ![en.convertImage.wizard.beadAndTechnique, en.convertImage.wizard.grid.size].includes(name))).toEqual(
-      expect.arrayContaining([en.convertImage.wizard.grid.freeHeightInfoLabel]),
-    )
+    const words = en.convertImage.wizard
+    expect(wrapper.findAllComponents(InfoTooltipButton).map((info) => info.props('label'))).toEqual([words.beadAndTechnique, words.grid.size, words.grid.freeHeightInfoLabel])
   })
 })

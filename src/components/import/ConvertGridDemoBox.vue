@@ -47,6 +47,12 @@ const target = {
   y: GRID_DEMO_BEAD.row * bead.height + described.columnOffset(GRID_DEMO_BEAD.column, bead.height),
 }
 
+/** How much bigger than the bead the cell arrives (3C: "half again too big"), and how far off it, up and left, in beads. */
+const ARRIVES_GROWN = 1.5
+const ARRIVES_OFF = { x: 0.3, y: 0.25 }
+/** How far right of the bead the lens stands, a share of the box's width (3C), so its cone runs aside the strip. */
+const LENS_ASIDE = 0.3
+
 const px = (name: string, fallback: number) => cssPx(boxEl.value, name) || fallback
 type Rect = { x: number; y: number; width: number; height: number }
 
@@ -57,13 +63,18 @@ const layout = computed(() => {
   const scale = box.width / space.extent.width
   const strip = { top: px('--space-10', 10), height: space.extent.height * scale }
   const goal: Rect = { x: target.x * scale, y: target.y * scale, width: bead.width * scale, height: bead.height * scale }
-  // Half again too big, off the bead up and to the left.
-  const start: Rect = { x: goal.x - goal.width * 0.55, y: goal.y - goal.height * 0.5, width: goal.width * 1.5, height: goal.height * 1.5 }
+  const grown = (ARRIVES_GROWN - 1) / 2
+  const start: Rect = {
+    x: goal.x - goal.width * (grown + ARRIVES_OFF.x),
+    y: goal.y - goal.height * (grown + ARRIVES_OFF.y),
+    width: goal.width * ARRIVES_GROWN,
+    height: goal.height * ARRIVES_GROWN,
+  }
   const middle = { x: goal.x + goal.width / 2, y: goal.y + goal.height / 2 }
   const gap = px('--space-12', 12)
   const size = Math.max(0, Math.min(box.height - strip.top - strip.height - gap - px('--space-8', 8), px('--step-info-loupe-max', 160)))
   const inner = size - 2 * px('--space-4', 4)
-  const centre = { x: Math.min(middle.x + 0.3 * box.width, box.width - size / 2 - gap), y: strip.top + strip.height + gap + size / 2 }
+  const centre = { x: Math.min(middle.x + LENS_ASIDE * box.width, box.width - size / 2 - gap), y: strip.top + strip.height + gap + size / 2 }
   // The bead's longer side the stage's share of the lens.
   const zoom = (inner * (px('--convert-loupe-fill', 30) / 100)) / Math.max(goal.width, goal.height)
   const inLens = (rect: Rect): Rect => ({ x: inner / 2 + (rect.x - middle.x) * zoom, y: inner / 2 + (rect.y - middle.y) * zoom, width: rect.width * zoom, height: rect.height * zoom })

@@ -21,7 +21,7 @@ const run = ref(0)
   </div>
   <div v-else class="grid-demo-play">
     <ConvertGridDemoBox :key="run" look="play" />
-    <AppButton size="sm" class="grid-demo-play__again" data-testid="convert-grid-demo-again" @click="run++">{{ words.playAgain }}</AppButton>
+    <AppButton variant="secondary" size="sm" class="grid-demo-play__again" data-testid="convert-grid-demo-again" @click="run++">{{ words.playAgain }}</AppButton>
   </div>
 </template>
 
