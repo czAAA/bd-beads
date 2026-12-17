@@ -6,6 +6,8 @@ export const academy: AcademyTranslations = {
     notTranslated: 'Este artículo aún no está traducido a tu idioma.',
     line: 'Aprende a usar la app y luego teje tu patrón hasta tener una pieza.',
     search: 'Buscar en la Academia',
+    noMatch: 'Ningún artículo coincide con «{query}».',
+    clearSearch: 'Borrar búsqueda',
     patternToPiece: 'Del patrón a la pieza',
     theApp: 'La app',
     stages: { 1: 'Dibujar', 2: 'Exportar', 3: 'Tejer', 4: 'Acabar' },

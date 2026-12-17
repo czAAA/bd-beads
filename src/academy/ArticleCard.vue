@@ -5,13 +5,14 @@ import type { Stage } from '../domain/academyArticle'
 import { pagesBase } from '../i18n/addressLocale'
 import ArticleMeta from './ArticleMeta.vue'
 import BeadPiece from './BeadPiece.vue'
+import MatchedText from './MatchedText.vue'
 import { academyUrl } from './academyRoute'
 import { articleIcon, type ShownArticle } from './articles'
 
 // An Article's card on the Academy's index (ticket 1394; Academy card, Article card): its picture, its title, and a
 // meta line of chips and its read time. A press opens the Article.
 // The Article's address keeps the Stage chosen on the path, so its Academy pill leads back to it (ticket 1396).
-const props = defineProps<{ shown: ShownArticle; stage?: Stage }>()
+const props = defineProps<{ shown: ShownArticle; stage?: Stage; terms?: readonly string[] }>()
 
 const category = computed(() => props.shown.article.category)
 const icon = computed(() => articleIcon(props.shown.article))
@@ -23,8 +24,8 @@ const icon = computed(() => articleIcon(props.shown.article))
       <AppIcon v-if="icon" :name="icon" :size="40" />
       <BeadPiece v-else-if="category.kind === 'pattern-to-piece'" :technique="category.technique" />
     </span>
-    <span class="article-card__title">{{ shown.article.title }}</span>
-    <ArticleMeta class="article-card__meta" :shown="shown" />
+    <span class="article-card__title"><MatchedText :text="shown.article.title" :terms="terms" /></span>
+    <ArticleMeta class="article-card__meta" :shown="shown" :terms="terms" />
   </a>
 </template>
 

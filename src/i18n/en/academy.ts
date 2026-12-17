@@ -6,6 +6,8 @@ export const academy: AcademyTranslations = {
     notTranslated: 'This article isn\'t translated into your language yet.',
     line: 'Learn the app, then weave your pattern into a piece.',
     search: 'Search the Academy',
+    noMatch: 'No articles match “{query}”.',
+    clearSearch: 'Clear search',
     patternToPiece: 'From pattern to piece',
     theApp: 'The app',
     stages: { 1: 'Draw', 2: 'Export', 3: 'Weave', 4: 'Finish' },

@@ -103,4 +103,80 @@ describe('the Academy’s index (ticket 1394)', () => {
       '/academy/save-it/?stage=weave',
     ])
   })
+
+  describe('searching (ticket 1395)', () => {
+    const type = async (wrapper: ReturnType<typeof index>, text: string) => wrapper.get('[data-testid="academy-search"]').setValue(text)
+
+    it('filters both categories as it is typed, keeping their heads with the counts of the results', async () => {
+      const wrapper = index()
+      await type(wrapper, 'WEAVE')
+      expect(wrapper.findAll('h2').map((head) => head.text())).toEqual(['From pattern to piece2 articles'])
+      expect(wrapper.findAll('[data-testid="academy-results"] [data-testid="academy-card"]')).toHaveLength(2)
+      await type(wrapper, 'keep')
+      expect(wrapper.findAll('h2').map((head) => head.text())).toEqual(['The app1 article'])
+      expect(wrapper.findAll('h3').map((head) => head.text())).toEqual(['Keep'])
+    })
+
+    it('hides the stage path and the chosen stage’s cards while searching, and brings them back when it ends', async () => {
+      const wrapper = index(3)
+      await type(wrapper, 'title')
+      expect(wrapper.find('[data-testid="academy-stage-3"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="academy-stage-articles"]').exists()).toBe(false)
+      await type(wrapper, '')
+      expect(wrapper.get('[data-testid="academy-stage-3"]').attributes('aria-pressed')).toBe('true')
+      expect(wrapper.find('[data-testid="academy-stage-articles"]').exists()).toBe(true)
+    })
+
+    it('marks the matched words in a card’s title and chips', async () => {
+      const wrapper = index()
+      await type(wrapper, 'peyote')
+      const card = wrapper.get('[data-testid="academy-card"]')
+      expect(card.find('.article-meta__chip--technique mark').text()).toBe('Peyote')
+      await type(wrapper, 'ti')
+      expect(wrapper.get('.article-card__title mark').text()).toBe('Ti')
+    })
+
+    it('matches without regard to accents or case in another language', async () => {
+      await loadLocale('ru')
+      useI18n().setLocale('ru')
+      const wrapper = index()
+      await type(wrapper, 'ПЛЕТЕНИЕ')
+      expect(wrapper.findAll('[data-testid="academy-card"]')).toHaveLength(2)
+    })
+
+    it('announces the count of the results politely, and nothing when there is no search', async () => {
+      const wrapper = index()
+      const announcer = wrapper.get('[data-testid="academy-search-announcer"]')
+      expect(announcer.attributes('aria-live')).toBe('polite')
+      expect(announcer.text()).toBe('')
+      await type(wrapper, 'weave')
+      expect(announcer.text()).toBe('2 articles')
+    })
+
+    it('says nothing matched, with the query, and clears the search from its link button', async () => {
+      const wrapper = index()
+      await type(wrapper, 'zzz')
+      expect(wrapper.get('[data-testid="academy-empty"]').text()).toContain('No articles match “zzz”.')
+      expect(wrapper.find('h2').exists()).toBe(false)
+      await wrapper.get('[data-testid="academy-empty-clear"]').trigger('click')
+      expect((wrapper.get('[data-testid="academy-search"]').element as HTMLInputElement).value).toBe('')
+      expect(wrapper.find('[data-testid="academy-empty"]').exists()).toBe(false)
+    })
+
+    it('clears with its button or Escape, and puts the focus back in the field', async () => {
+      const wrapper = mount(AcademyIndex, { props: { articles: ARTICLES }, attachTo: document.body })
+      const field = wrapper.get('[data-testid="academy-search"]')
+      expect(wrapper.find('[data-testid="academy-search-clear"]').exists()).toBe(false)
+      await type(wrapper, 'weave')
+      await wrapper.get('[data-testid="academy-search-clear"]').trigger('click')
+      expect((field.element as HTMLInputElement).value).toBe('')
+      expect(document.activeElement).toBe(field.element)
+      await type(wrapper, 'weave')
+      ;(field.element as HTMLInputElement).blur()
+      await field.trigger('keydown', { key: 'Escape' })
+      expect((field.element as HTMLInputElement).value).toBe('')
+      expect(document.activeElement).toBe(field.element)
+      wrapper.unmount()
+    })
+  })
 })
