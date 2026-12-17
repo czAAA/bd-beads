@@ -9,6 +9,12 @@ A centered dialog for confirmations (Delete all?, Replace bead?). Keyboard short
 - **Actions:** right-aligned, 8 apart. Confirm is primary, or danger-filled (`danger`, white text) for destructive actions; cancel is secondary.
 - Escape and the scrim cancel. Focus starts on the `data-autofocus` control (else the first), is trapped inside and brought back there if it leaves, and returns to the opener on close, or to the strip button of the panel the opener was in.
 
+**Info dialog (ticket 1388, approved 2026-12-17 as design 2A · Centered panel Modal, not yet in the app):** help too long for a Tooltip, opened by an Info dialog button (Button card) or once by itself. It is this Modal at the panel width (560), centred over a scrim, with no new look:
+- **Title:** what it explains, `title` role (the converter's Step info: the step's name, "Grid").
+- **Body, in order:** an optional demo box (a still or a demo that plays once, `surface` fill, `radius-md`, the dialog's full width), then the overview paragraph (`body`), then one entry per section: the section's lowercase label (`label` role, `muted`) over its text (`body`), 8 apart, 16 between entries. It scrolls inside the Modal's own max height when it must; the converter's longest, Grid in Russian, fits an iPad in landscape without scrolling.
+- **Two footers.** Opened by itself: the **Don't show again** Checkbox (Checkbox card) on the left, **Close** (secondary) on the right, one row; the tick is read only when the dialog closes, whichever way. Opened from its Info dialog button: **Close** alone, right-aligned. Close, Escape and the scrim close it either way; focus starts on Close and returns to the Info dialog button, or, when it opened by itself, to the panel's first control.
+- **Arrives** as every Modal does (fade and 98% scale over `duration-base`, a fade under reduced motion); opened by itself it comes straight in with the step, no delay.
+
 **Large (tickets 0646, 0756):** gone. The Convert image wizard was the only large Modal; it is an App page in the canvas box now (ConvertImage card, ADR 0086), so the Modal has three sizes, 420, 560 and the narrow one. A page can open a confirmation over itself, which a popup could not (StackingOrder card).
 
 Hand-written from DESIGN.md §5.13; static rendition. Preview copy is illustrative.

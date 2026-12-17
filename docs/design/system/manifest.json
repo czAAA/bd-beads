@@ -83,6 +83,7 @@
     "components/StepFooter/README.md",
     "components/Stepper/README.md",
     "components/SwitchAndFileButton/README.md",
+    "components/Checkbox/README.md",
     "components/StarterGallery/README.md",
     "components/TextField/README.md",
     "components/ThemeToggle/README.md",
@@ -504,6 +505,11 @@
       "name": "SwitchAndFileButton",
       "group": "Forms",
       "summary": "The labelled on/off Switch, and the FileButton that opens the file picker with its limits written under it."
+    },
+    {
+      "name": "Checkbox",
+      "group": "Forms",
+      "summary": "A tick read later, beside its label: the Info dialog's Don't show again."
     },
     {
       "name": "StarterGallery",
