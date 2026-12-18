@@ -304,8 +304,10 @@ describe('the built Homepage (ticket 1055)', () => {
     const shown = english.articles.find(({ article }) => article.blocks.some((block) => block.kind === 'heading') && article.blocks.some((block) => block.kind === 'paragraph'))!
     expect(shown).toBeDefined()
     const own = (words: typeof english) => words.articles.find(({ slug }) => slug === shown.slug)!
+    // The first block of that kind that is plain text: bold, italic and links are written as tags around their words.
     const textOf = (kind: string, blocks: typeof shown.article.blocks) => {
-      const block = blocks.find((candidate) => candidate.kind === kind) as { text: { text: string }[] }
+      const plain = (candidate: (typeof blocks)[number]) => 'text' in candidate && Array.isArray(candidate.text) && candidate.text.every((run) => run.kind === 'text')
+      const block = blocks.find((candidate) => candidate.kind === kind && plain(candidate)) as { text: { text: string }[] }
       return escapeHtml(block.text.map(({ text }) => text).join(''))
     }
     for (const [words, folder] of [[english, undefined], [russian, 'ru' as Locale]] as const) {

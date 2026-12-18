@@ -1,0 +1,47 @@
+---
+title: Startery
+lead: Gotowy wzór w ramce, narysowany w rozmiarze, który ustawisz.
+category: app
+area: start
+icon: frame
+readTime: 3
+order: 2
+---
+
+## Czym jest starter
+
+Starter to wzór dla jednej ramki, narysowany w rozmiarze, który ustawisz. Są cztery grupy:
+
+- **Kształty**: trójkąt, skręcony kwadrat, latawiec, gwiazda i kaleidocykl, plecione w panelach połączonych szwami. Każdy ma znaczek **Beta**.
+- **Kolczyki**: góra ściegiem ceglastym i nitka pod każdym koralikiem rzędu podstawy, z frędzlami prostymi lub w kształcie V.
+- **Pierścionki**: paski, jodełka, romby albo krata.
+- **Bransoletki**: te same cztery wzory, jako pasek na nadgarstek.
+
+Kolory to prawdziwe kolory koralików, więc to, co widzisz, można kupić.
+
+## Zrób z niego projekt
+
+1. Otwórz „Nowy projekt” w „Menu” i naciśnij „Wybierz starter”.
+2. Wybierz grupę, a w niej wzór.
+3. Ustaw rozmiary przyciskami − i +. Bransoletka pyta o „Szerokość” w koralikach i „Nadgarstek” w centymetrach, pierścionek o „Szerokość” i „Rozmiar pierścionka”, kolczyki o „Szerokość”, „Rzędy góry” i „Długość frędzli”. Rysunek przerysowuje się na bieżąco.
+4. Spójrz na „Szacunkowy rozmiar”: rozmiar, liczbę koralików i, przy bransoletce, ile długości zostaje na zapięcie.
+5. Naciśnij „Utwórz projekt”.
+
+::picture[Grupy starterów.](starters-gallery-pl.webp)
+
+::picture[Bransoletka: dwa rozmiary i szacunkowy rozmiar.](starters-setup-pl.webp)
+
+W „Koraliki i technika” są nazwa, technika i koralik. Starter już je wypełnił, a ty możesz je zmienić.
+
+## W projekcie, który już masz
+
+Naciśnij nazwę projektu, potem „Ramka ze startera” (w sekcji „dodaj ramkę”, która zwija się, gdy projekt ma już ramkę). Kroki są te same, ale ostatni przycisk nazywa się „Dodaj ramkę”. Starter staje się nową ramką w projekcie i nigdy nie zastępuje istniejącej. Projekt mieści do czterech ramek, a jedno „Cofnij” usuwa nową.
+
+## Warto wiedzieć
+
+- Wzór rysuje się raz, gdy powstaje ramka. Potem jego koraliki są zwykłymi koralikami: maluj po nich swobodnie. Zmiana rozmiaru później nie przerysowuje wzoru, więc na inny rozmiar zrób starter od nowa.
+- Starter nigdy nie jest pusty. Na czyste płótno utwórz projekt bez niego.
+
+## Co czytać dalej
+
+Jeśli wolisz zacząć od własnego obrazu, przeczytaj [Konwertuj obraz](/pl/academy/convert-image/).
