@@ -8,8 +8,7 @@ The rules it follows are in [`writing.md`](../writing.md). A new ticket's approv
 The page's own words, signed off in English with the design on 2026-12-17; the other languages were written from
 them by `writing.md` and are proposals for review. Counts take each language's plural forms (`writing.md`,
 Plurals). The article titles and texts are not here: the mockups' list is a draft. Reused as they are, with no words
-of their own: Menu, Help, Back, Next, Demo, Pause, Play, Open editor from here, Open the editor, and the Technique
-names (Peyote, Brick stitch, Loom).
+of their own: Menu, Help, Back, Next, Open the editor, and the Technique names (Peyote, Brick stitch, Loom).
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -62,3 +61,15 @@ proposals for review in every language. On this page and Try it in the editor ar
 | --- | --- | --- | --- | --- | --- | --- |
 | Back (the tile to the article before) | Назад | Назад | Назад | 上一篇 | Anterior | Wstecz |
 | Next (the tile to the article after) | Дальше | Далі | Далей | 下一篇 | Siguiente | Dalej |
+
+## The live demo (ticket 1397)
+
+A live demo's chip, its Pause and Play, and its Open editor from here: What's inside's own words in every language
+(Homepage card), kept in the Academy's strings so the page needs nothing of the Homepage's.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+| --- | --- | --- | --- | --- | --- | --- |
+| Demo (the chip in the demo's head) | Демо | Демо | Дэма | 演示 | Demo | Demo |
+| Pause | Пауза | Пауза | Паўза | 暂停 | Pausa | Pauza |
+| Play (once paused or finished) | Продолжить | Продовжити | Працягнуць | 播放 | Reproducir | Odtwórz |
+| Open editor from here | Открыть редактор отсюда | Відкрити редактор звідси | Адкрыць рэдактар адсюль | 从这里打开编辑器 | Abrir el editor desde aquí | Otwórz edytor stąd |

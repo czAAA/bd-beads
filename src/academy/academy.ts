@@ -14,6 +14,7 @@ import { browserDevicePreferences } from '../services/devicePreferences'
 import { browserFeedback } from '../services/feedback'
 import { browserLibraryStore } from '../services/libraryStore'
 import { keepPreviewsAsked, previewFeatureOn } from '../services/previewFeatures'
+import type { Project } from '../domain/project'
 import PageNotFound from '../components/shell/PageNotFound.vue'
 import AcademyPage from './AcademyPage.vue'
 import { academySlugOf } from './academyRoute'
@@ -44,6 +45,8 @@ void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), foun
         feedback: browserFeedback,
         account: browserAccount,
         onLeave: (address: string) => location.assign(address),
+        // A live demo's Open editor from here (ticket 1397), loaded with the demo.
+        onOpenDemoCopy: async (project: Project) => (await import('./demoHandoff')).openDemoCopy(project),
       }),
   }).mount('#app')
 })

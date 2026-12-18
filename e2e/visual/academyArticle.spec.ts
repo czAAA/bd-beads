@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // An Academy article (ticket 1396; Academy card, An article): the Academy pill, On this page, the head, a picture
-// on `board`, a hand-drawn drawing, and Try it in the editor, at iPad landscape and desktop, dark and light.
+// on `board`, a hand-drawn drawing, a live demo, and Try it in the editor, at iPad landscape and desktop, dark and light.
 const SIZES = [
   { name: 'ipad-landscape', width: 1366, height: 1024 },
   { name: 'desktop', width: 1440, height: 900 },
@@ -15,6 +15,8 @@ for (const size of SIZES) {
       await page.goto('./academy/how-an-article-is-written/?stage=weave')
       await expect(page.getByTestId('academy-article')).toBeVisible()
       await expect(page.locator('img[src*="peyote-cuff"]')).toHaveJSProperty('complete', true)
+      // Its live demo (ticket 1397) shows its end under reduced motion, once its Project file is read.
+      await expect(page.getByTestId('academy-demo-open')).not.toHaveAttribute('aria-disabled', 'true')
       await page.evaluate(() => document.fonts.ready)
       await expect(page).toHaveScreenshot(`academy-article-${size.name}-${scheme}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 })
     })
