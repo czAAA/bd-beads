@@ -12,7 +12,8 @@ export interface Stagger {
   drop: number
 }
 
-/** A copied block's stagger: `start` is the line, in the layer it was taken from, that its first line was on. */
+/** A copied block's stagger: `start` is the line of the stagger's cycle, in the layer it was taken from, that its first
+ * line was on (the layer's own line, plus where the layer's stagger starts, ticket 1403). */
 export interface BlockStagger extends Stagger {
   start: number
 }
@@ -23,6 +24,9 @@ export function staggerOf(weave: Weave): Stagger | undefined {
   if (rowCycle > 1) return { along: 'rows', drop: rowCycle / 2 }
   return columnCycle > 1 ? { along: 'columns', drop: columnCycle / 2 } : undefined
 }
+
+/** Where the Weave's stagger starts: the line of its cycle the layer's own first line is (ticket 1403). */
+export const staggerStartOf = (weave: Weave): number => describeWeave(weave).staggerStart
 
 export const mod = (value: number, by: number): number => ((value % by) + by) % by
 
@@ -57,10 +61,11 @@ export function shiftedPiece(weave: Weave, from: GridPosition, rows: number, col
   if (!swaps(along === 'rows' ? rows : columns, drop)) return straight
   const line = along === 'rows' ? ('row' as const) : ('column' as const)
   const across = along === 'rows' ? ('column' as const) : ('row' as const)
-  const kept = shiftOf(from[line], drop)
+  const first = staggerStartOf(weave)
+  const kept = shiftOf(from[line] + first, drop)
   return (cell) => {
     const to = straight(cell)
-    to[across] += shiftOf(cell[line], drop) - kept
+    to[across] += shiftOf(cell[line] + first, drop) - kept
     return to
   }
 }
@@ -104,9 +109,10 @@ export function restaggered(block: CopiedBlock, weave: Weave, at: GridPosition):
   const from = block.stagger
   if (!target || !from || target.along !== from.along || target.drop !== from.drop) return { block, at }
   const line = from.along === 'rows' ? ('row' as const) : ('column' as const)
+  const first = staggerStartOf(weave)
   const corner = at[line] - block.anchor[line]
-  const lines = Math.round((corner - from.start) / from.drop) * from.drop
-  const landing = { ...at, [line]: from.start + lines + block.anchor[line] }
+  const lines = Math.round((corner + first - from.start) / from.drop) * from.drop
+  const landing = { ...at, [line]: from.start + lines - first + block.anchor[line] }
   return { block: swaps(lines, from.drop) ? swappedBlock(block, from) : block, at: landing }
 }
 

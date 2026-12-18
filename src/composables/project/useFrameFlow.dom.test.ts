@@ -387,26 +387,30 @@ describe('useFrameFlow', () => {
     expect(deps.showToast).toHaveBeenCalledWith('frame-meets', 'Too close to Frame 1. Frames and their margins can’t meet.', 'warning')
   })
 
-  describe('explains a snap that grew the Frame (ticket 570)', () => {
+  describe('Frame from Selection starts where it was picked (ticket 1403)', () => {
     const woven = (technique: 'brick') =>
       withFrame(createProject({ technique, beadId: 'toho-cube-1.5mm', size: { width: 12, height: 12, unit: 'beads' } }), undefined, frameIdIn(createProject({ technique, beadId: 'toho-cube-1.5mm', size: { width: 12, height: 12, unit: 'beads' } })))
 
-    it('says nothing on a Loom, which does not snap', () => {
+    it('makes a Loom Frame of the rectangle, with no start', () => {
       const { deps, setTo } = setup(open)
       setTo({ row: 1, column: 1, rows: 3, columns: 3 })
       expect(deps.showToast).not.toHaveBeenCalled()
+      expect(frameOf(deps.harness.project)).toMatchObject({ rows: 3, columns: 3 })
     })
 
-    it('says one row was added on top', () => {
+    it('makes a brick stitch Frame of exactly the rows picked, holding that its first row is a shifted one, and says nothing', () => {
       const { deps, setTo } = setup(woven('brick'))
       setTo({ row: 3, column: 0, rows: 4, columns: 4 })
-      expect(deps.showToast).toHaveBeenCalledWith('frame-snapped', 'Added an empty row on top so the Frame starts on a full row.', 'info')
+      expect(deps.showToast).not.toHaveBeenCalled()
+      expect(frameOf(deps.harness.project)).toMatchObject({ rows: 4, columns: 4, staggerStart: 1 })
     })
 
-    it('counts several rows added on top', () => {
+    it('goes back by a stitch only, with a Drop of 4', () => {
       const { deps, setTo } = setup(withLayers(woven('brick'), { techniqueSettings: { brickDrop: 4 } }))
       setTo({ row: 11, column: 0, rows: 4, columns: 4 })
-      expect(deps.showToast).toHaveBeenCalledWith('frame-snapped', 'Added 3 empty rows on top so the Frame starts on a full row.', 'info')
+      expect(deps.showToast).not.toHaveBeenCalled()
+      expect(frameOf(deps.harness.project)).toMatchObject({ rows: 7, columns: 4 })
+      expect(frameOf(deps.harness.project)!.staggerStart).toBeUndefined()
     })
   })
 
@@ -697,34 +701,34 @@ describe('useFrameFlow', () => {
       expect(deps.replaceProject).not.toHaveBeenCalled()
     })
 
-    it('steps the top edge by a pair of rows where rows alternate', () => {
+    it('steps the top edge a row at a time where rows alternate', () => {
       const woven = withLayers(sized, { technique: 'brick', frame: { technique: 'brick' as const, row: 4, column: 0, rows: 6, columns: 3, beads: {} } })
       const was = placedOf(woven)!
       const { deps, stepEdge } = setup(woven)
       stepEdge('top', 1)
-      // The Canvas positions it covers (by their middles) grow by the pair of rows on top, the columns as they were.
-      expect(lastFrame(deps)).toEqual({ ...was, row: was.row - 2, rows: was.rows + 2 })
+      // The Canvas positions it covers (by their middles) grow by a row on top, the columns as they were.
+      expect(lastFrame(deps)).toEqual({ ...was, row: was.row - 1, rows: was.rows + 1 })
     })
 
-    it('steps the top edge by 2N rows on brick stitch with a Drop of N (ticket 0691)', () => {
+    it('steps the top edge by N rows on brick stitch with a Drop of N, a stitch (tickets 0691, 1403)', () => {
       const dropped = withLayers(sized, { technique: 'brick', frame: { technique: 'brick' as const, techniqueSettings: { brickDrop: 2 }, row: 4, column: 0, rows: 6, columns: 3, beads: {} } })
       const was = placedOf(dropped)!
       const { deps, stepEdge } = setup(dropped)
       stepEdge('top', 1)
-      expect(lastFrame(deps)).toEqual({ ...was, row: was.row - 4, rows: was.rows + 4 })
+      expect(lastFrame(deps)).toEqual({ ...was, row: was.row - 2, rows: was.rows + 2 })
     })
 
-    it('steps the left edge by a pair of columns on peyote, by 2N with a Drop of N (tickets 0691, 0734)', () => {
+    it('steps the left edge a column on peyote, by N with a Drop of N (tickets 0691, 0734, 1403)', () => {
       const peyote = { technique: 'peyote' as const, row: 0, column: 4, rows: 3, columns: 6, beads: {} }
       const woven = withLayers(sized, { technique: 'peyote', frame: peyote })
       const was = placedOf(woven)!
       const { deps, stepEdge } = setup(woven)
       stepEdge('left', 1)
-      expect(lastFrame(deps)).toEqual({ ...was, column: was.column - 2, columns: was.columns + 2 })
+      expect(lastFrame(deps)).toEqual({ ...was, column: was.column - 1, columns: was.columns + 1 })
       const withDrop = withLayers(sized, { technique: 'peyote', frame: { ...peyote, techniqueSettings: { peyoteDrop: 2 } } })
       const dropped = setup(withDrop)
       dropped.stepEdge('left', 1)
-      expect(lastFrame(dropped.deps)).toEqual({ ...placedOf(withDrop)!, column: placedOf(withDrop)!.column - 4, columns: placedOf(withDrop)!.columns + 4 })
+      expect(lastFrame(dropped.deps)).toEqual({ ...placedOf(withDrop)!, column: placedOf(withDrop)!.column - 2, columns: placedOf(withDrop)!.columns + 2 })
     })
 
     it('does nothing with no Frame, or once Row progress holds it (ticket 411)', () => {

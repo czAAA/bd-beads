@@ -14,7 +14,7 @@ import { coveredOnLayout, inPart, partBeads, partsOf, turnedOnLayout } from './c
 import type { PartGrid } from './partGrid'
 import { cellKey, pastedCells, selectableOn, selectionFrame, selectionLayer, selectionMask, type PastedStagger, type Selection } from './selection'
 import { turnedBlock } from './pasteTurn'
-import { mod, restaggered, staggerOf, type BlockStagger } from './stagger'
+import { mod, restaggered, staggerOf, staggerStartOf, type BlockStagger } from './stagger'
 import { describeWeave, type Weave, type WeaveDescription } from './weave'
 
 // Rotate (CONTEXT.md, ADR 0052): a quarter turn clockwise of the Selection's beads about its centre, changing the data.
@@ -92,14 +92,15 @@ function startStaggers(weave: Weave, from: Selection, taken: readonly BeadChange
   const stagger = staggerOf(weave)
   if (!stagger) return undefined
   const { along, drop } = stagger
-  const own = { along, drop, start: along === 'rows' ? from.top : from.left }
+  const first = staggerStartOf(weave)
+  const own = { along, drop, start: first + (along === 'rows' ? from.top : from.left) }
   // The pasted beads and no others: all of them, or what is selected is no longer the piece that was pasted.
   if (pasted && pasted.along !== along && pasted.drop === drop && taken.length === pasted.cells.size && taken.every(({ row, column }) => pasted.cells.has(cellKey(row, column)))) {
     return { own, cross: { along: pasted.along, drop, start: pasted.origin + (pasted.along === 'rows' ? from.top : from.left) } }
   }
   // Turned once (`turnedStagger`), this comes out staggered as the lines it lands on, so none of them slides.
   const turned = rotatedSelection(from)
-  const cross: BlockStagger = along === 'rows' ? { along: 'columns', drop, start: turned.top - drop } : { along: 'rows', drop, start: mod(drop - turned.left - from.rows, 2 * drop) }
+  const cross: BlockStagger = along === 'rows' ? { along: 'columns', drop, start: turned.top + first - drop } : { along: 'rows', drop, start: mod(drop - turned.left - first - from.rows, 2 * drop) }
   return { own, cross }
 }
 

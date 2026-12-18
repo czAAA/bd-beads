@@ -6,8 +6,8 @@ import {
   frameResizedAround,
   frameWithEdges,
   frameWithEdgeStep,
+  wholeStitches,
   frameWithSize,
-  snappedFrame,
   type FrameEdge,
 } from '../../domain/frame'
 import { isFrameLayer, type FrameId, type FrameRef, type GridPosition, type Layer } from '../../domain/grid'
@@ -35,7 +35,6 @@ import { mirrorSettingOf, withFittedArea, type MirrorGrowth } from '../../domain
 import { mirrorGrownMessage } from '../tools/mirrorGrownMessage'
 import { weaveSettingWords } from '../../i18n/settingWords'
 import { techniqueName } from '../../i18n/techniqueName'
-import { plural } from '../../i18n/plural'
 import type { Locale, Translations } from '../../i18n/translations'
 import type { FramePress } from '../../rendering/frameHandles'
 import type { MessageTone, Toast } from '../ui/useToasts'
@@ -407,22 +406,15 @@ export function useFrameFlow(deps: FrameFlowDeps) {
   }
 
   // Frame from a Selection (tickets 415, 452, 1222): a new Frame holding a copy of the beads in its rectangle, one Undo
-  // step, refused naming the Frame it would meet. The rectangle starts on an even row
-  // where rows alternate (ticket 407) or an even column where columns do (ticket 0734).
+  // step, refused naming the Frame it would meet. The rectangle starts on the row or column picked (a whole stitch, with a
+  // Drop), the Frame holding which line of the stagger that is (ticket 1403).
   function setTo(frame: Rect): void {
     const project = deps.currentProject()
-    const snapped = project ? snappedFrame(heldWeave(project, 'canvas'), frame) : frame
-    const top = snapped.row
-    const left = snapped.column
-    const applied = commit(snapped, 'make', newFrameRef())
-    // Ticket 570: a toast saying how many rows or columns the snap added to what was picked.
-    const words = deps.messages().frame
-    if (applied && top < frame.row) deps.showToast('frame-snapped', plural(deps.locale(), frame.row - top, words.snapAddedTop), 'info')
-    else if (applied && left < frame.column) deps.showToast('frame-snapped', plural(deps.locale(), frame.column - left, words.snapAddedLeft), 'info')
+    commit(project ? wholeStitches(heldWeave(project, 'canvas'), frame) : frame, 'make', newFrameRef())
   }
 
   /** Set Frame around the picture (ticket 0883): the Frame becomes the rectangle round the reference image's beads,
-   * already snapped where a Frame may start (domain's framedAround: a Custom frame becomes rectangular). One Undo step. */
+   * its top and left already on a whole stitch (domain's framedAround: a Custom frame becomes rectangular). One Undo step. */
   function setAround(frame: Rect): void {
     commit(frame, 'around', newFrameRef())
   }

@@ -73,8 +73,9 @@ export function rowsOrder(weave: Weave & { rows: number; columns: number }): Row
   const staggeredRows = description.shifted && description.staggers === 'rows' && !description.twoPasses
   const block = staggeredRows ? description.rowCycle / DROP_BLOCKS_A_CYCLE : 1
   if (block > 1) {
-    const edge = Math.floor(mirrorLine(0, lines, reversed) / block)
-    const passOf = (row: number) => Math.abs(Math.floor(row / block) - edge)
+    const start = description.staggerStart
+    const edge = Math.floor((mirrorLine(0, lines, reversed) + start) / block)
+    const passOf = (row: number) => Math.abs(Math.floor((row + start) / block) - edge)
     const woven = Array.from({ length: lines }, (_, line) => mirrorLine(line, lines, reversed))
     const rowsOf = (pass: number) => woven.filter((row) => passOf(row) === pass)
     return {

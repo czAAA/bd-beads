@@ -135,7 +135,7 @@ export interface WeaveGeometry {
 }
 
 /** One geometry module: builds a Weave's answers from its kind's values, with its settings' in place, once. */
-export type GeometryStrategy<G extends GeometryRef> = (geometry: G, cell: BeadCell | undefined) => WeaveGeometry
+export type GeometryStrategy<G extends GeometryRef> = (geometry: G, cell: BeadCell | undefined, start: number) => WeaveGeometry
 
 /** The rectangle round a block's corner beads: beads don't overlap, and the stagger shows in a block's first and last
  * two lines, so every bead lies within them. */

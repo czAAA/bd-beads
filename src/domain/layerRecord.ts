@@ -3,7 +3,7 @@ import { nearestQuarterTurn, normalizedOrientation } from './canvasOrientation'
 import type { BeadMap, FrameSheet } from './canvas'
 import type { FrameId, FrameRef, Layer, Rotation } from './grid'
 import { type Background, type CanvasLayer, type FrameLayer, type LayerFields, type Project } from './project'
-import { beadCell, heldSettings, withCell, type Weave } from './weave'
+import { beadCell, heldSettings, heldStaggerStart, withCell, type Weave } from './weave'
 
 // The one way to read and write a layer, the Canvas or a Frame (ADR 0079, tickets 0661, 0664, 1216): a Project holds its
 // layers in order, the Canvas first, then its Frames, each named by its id; only this file knows where in that list each
@@ -184,14 +184,15 @@ export function newFrameId(project: Layered): FrameId {
 
 /** A layer's Weave as its record holds it (ticket 0625): its Technique and its settings map, read from that map alone
  * and left out where it holds none. A Frame's other fields are left out. */
-export function weaveOf({ technique, techniqueSettings }: Weave): Weave {
+export function weaveOf({ technique, techniqueSettings, staggerStart }: Weave): Weave {
   const settings = heldSettings(technique, techniqueSettings)
-  return Object.keys(settings).length > 0 ? { technique, techniqueSettings: settings } : { technique }
+  const start = heldStaggerStart({ technique, techniqueSettings: settings, staggerStart })
+  return { technique, ...(Object.keys(settings).length > 0 ? { techniqueSettings: settings } : {}), ...(start ? { staggerStart: start } : {}) }
 }
 
 /** A layer's record without its Weave's settings: what a new Weave is written over. */
-export function unwoven<T extends Partial<Weave>>(record: T): Omit<T, 'techniqueSettings'> {
-  const { techniqueSettings: _settings, ...rest } = record
+export function unwoven<T extends Partial<Weave>>(record: T): Omit<T, 'techniqueSettings' | 'staggerStart'> {
+  const { techniqueSettings: _settings, staggerStart: _start, ...rest } = record
   return rest
 }
 

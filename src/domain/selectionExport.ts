@@ -1,5 +1,5 @@
 import { frameContains, shiftedBeads, withColors, type BeadMap, type FrameSheet, type Rect } from './canvas'
-import { snappedFrame } from './frame'
+import { weaveStartedAt, wholeStitches } from './frame'
 import { isFrameLayer, type GridPosition } from './grid'
 import { beadsOfLayer, frameById, frameIdOf, framesOf, heldWeave, lettersOn, withLetters, withLayer } from './layerRecord'
 import { withFrameSheet } from './frameSheet'
@@ -36,8 +36,7 @@ export function selectionExportable(project: Project, selection: Selection): boo
 }
 
 /** The Project to export for a Selection (ticket 1210), or none where it can't be. Only the Selection's layer is cut, a
- * Piece to its own beads. The rectangle snaps outward where the Weave starts a row or column, as Frame from Selection
- * does, the rows it adds empty. `partName` is the file name's Frame place. */
+ * Piece to its own beads. The rectangle goes outward to a whole stitch (a line, with a Drop of 1), as Frame from Selection does. `partName` is the file name's Frame place. */
 export function selectionExportProject(project: Project, selection: Selection, partName: string): Project | undefined {
   if (!selectionExportable(project, selection)) return undefined
   const layer = selectionLayer(selection)
@@ -47,29 +46,28 @@ export function selectionExportProject(project: Project, selection: Selection, p
     const area = framePartArea(project, selection)
     if (!area) return undefined
     const beads = beadsInside(beadsOfLayer(project, layer)!, area, selection.cells)
-    const { shape: _shape, settings: _settings, folded: _folded, quarterTurns: _turns, ...kept } = frame
-    const cut: FrameSheet & Partial<typeof frame> = { ...kept, rows: area.rows, columns: area.columns, beads }
+    const { shape: _shape, settings: _settings, folded: _folded, quarterTurns: _turns, staggerStart: _start, ...kept } = frame
+    const cut: FrameSheet & Partial<typeof frame> = { ...kept, ...weaveStartedAt(heldWeave(project, layer)!, area.row, area.column), rows: area.rows, columns: area.columns, beads }
     return withLayer(withFrameSheet(withLayer(project, 'canvas', { beads: {} }), cut, { frame: layer }), layer, { name: partName })
   }
-  const area = snappedFrame(heldWeave(project, 'canvas'), asked)
+  const area = wholeStitches(heldWeave(project, 'canvas'), asked)
   const beads = beadsInside(beadsOfLayer(project, 'canvas'), asked, selection.cells)
   const unframed = framesOf(project).reduce((next, frame) => withFrameSheet(next, undefined, { frame: frameIdOf(frame) }), project)
   const base = withLayer(unframed, 'canvas', { beads: {} })
-  const sheet: FrameSheet & { centre: TablePoint } = { centre: canvasRectCentre(base, area), rows: area.rows, columns: area.columns, beads: shiftedBeads(beads, asked.row - area.row, asked.column - area.column), ...heldWeave(project, 'canvas') }
+  const sheet: FrameSheet & { centre: TablePoint } = { centre: canvasRectCentre(base, area), rows: area.rows, columns: area.columns, beads: shiftedBeads(beads, asked.row - area.row, asked.column - area.column), ...weaveStartedAt(heldWeave(project, 'canvas'), area.row, area.column) }
   // The one Frame of the Project made, named by the id it is made with.
   const made = frameIdOf({ id: crypto.randomUUID() })
   const laid = withFrameSheet(base, { ...sheet, id: made }, { anew: true, frame: made })
   return withLayer(withLetters(laid, made, lettersOn(project, 'canvas')), made, { name: partName })
 }
 
-/** The rectangle of the Frame a Selection on it exports, in the Frame's own rows and columns, snapped outward where the
- * Weave starts a row or column; none where the Selection holds nothing of the Frame. */
+/** The rectangle of the Frame a Selection on it exports, in the Frame's own rows and columns, taken out to a whole stitch; none where the Selection holds nothing of the Frame. */
 export function framePartArea(project: Project, selection: Selection): Rect | undefined {
   const layer = selectionLayer(selection)
   const frame = frameById(project, layer)
   if (!frame) return undefined
   const inside = clipped(selectionFrame(selection), { row: 0, column: 0, rows: frame.rows, columns: frame.columns })
-  return inside && snappedFrame(heldWeave(project, layer)!, inside)
+  return inside && wholeStitches(heldWeave(project, layer)!, inside)
 }
 
 /** The overlap of two rectangles, or none. */

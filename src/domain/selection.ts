@@ -13,7 +13,7 @@ import { paintCells } from './drawing'
 import type { Project } from './project'
 import { isInFinishedRow } from './rowProgress'
 import { blockOnGrid, layerTurn, onScreen, turnedKind, type BlockTurn } from './pasteTurn'
-import { restaggered, staggerOf, type BlockStagger, type Stagger } from './stagger'
+import { restaggered, staggerOf, staggerStartOf, type BlockStagger, type Stagger } from './stagger'
 import { aimOf, cellOfBead, copiedFromCustom, inPart, landOnLayout, partAim, partBeads, partPoints, partPositions, partsOf, pointsOfCells, positionsInRectangle, type PlacedColor } from './customSelection'
 import { beadKind, type BeadKind, type PartGrid } from './partGrid'
 
@@ -230,7 +230,7 @@ function copySelection({ beads, weave }: Pick<LayerSheet, 'beads' | 'weave'>, se
   )
 
   const stagger = staggerOf(weave)
-  const taken = stagger && { ...stagger, start: stagger.along === 'rows' ? top : left }
+  const taken = stagger && { ...stagger, start: staggerStartOf(weave) + (stagger.along === 'rows' ? top : left) }
 
   return { rows: colors.length, columns: colors[0].length, colors, anchor: { row: drawn[0].row - top, column: drawn[0].column - left }, ...(taken ? { stagger: taken } : {}) }
 }

@@ -9,14 +9,15 @@ const REACH_SAME = [0, 0] as const
 /** Beads laid on columns (peyote, ticket 0734): every other column, or block of `block` columns, sits `shift` of a
  * bead down, and columns and rows sit a full bead apart, so nothing nests. The thread runs along a row, where passes
  * are lines: the first in one pass, every later one in two (the level columns' beads, then the shifted ones'). */
-export const columnsGeometry: GeometryStrategy<ColumnsGeometry> = (geometry, cell) => {
+export const columnsGeometry: GeometryStrategy<ColumnsGeometry> = (geometry, cell, start) => {
   const { shift, passes, block } = geometry
   const columnCycle = 2 * block
   const twoPasses = passes === 'twoAfterFirst'
   // A Bead's cell's own rounding, which a press in a bead's corner misses.
   const roundness = cell?.roundness ?? geometry.roundness
-  // The second half of each cycle is shifted, whichever side of column 0 it is on.
-  const isShiftedColumn = (column: number): boolean => Math.abs(Math.floor((column * 2) / columnCycle)) % 2 === 1
+  // The second half of each cycle is shifted, whichever side of the Frame's start it is on (`start`: the line of the cycle
+  // column 0 is, ticket 1403).
+  const isShiftedColumn = (column: number): boolean => Math.abs(Math.floor(((column + start) * 2) / columnCycle)) % 2 === 1
   const columnOffset = (column: number, cellHeight: number): number => (isShiftedColumn(column) ? cellHeight * shift : 0)
   const center = ({ row, column }: GridPosition, cellWidth: number, cellHeight: number): CellCenter => ({
     x: column * cellWidth + cellWidth / 2,

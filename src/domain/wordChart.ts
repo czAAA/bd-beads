@@ -150,8 +150,9 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
 /** The stitches `columns` columns from `first` take (ticket 1287): the blocks of Drop columns, counted from the Frame's
  * own first, that they touch. A column cycle is two blocks. */
 function stitchesAcross(weave: Weave, first: number, columns: number): number {
-  const drop = describeWeave(weave).columnCycle / 2
-  return Math.floor((first + columns - 1) / drop) - Math.floor(first / drop) + 1
+  const { columnCycle, staggerStart } = describeWeave(weave)
+  const [drop, from] = [columnCycle / 2, first + staggerStart]
+  return Math.floor((from + columns - 1) / drop) - Math.floor(from / drop) + 1
 }
 
 /** The number the printed chart's ruler gives a Frame row (ticket 1129; PrintChartPage card): counted from 1 at the

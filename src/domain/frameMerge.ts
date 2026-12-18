@@ -1,6 +1,5 @@
 import { nearestQuarterTurn } from './canvasOrientation'
 import { frameContains, withColors, type BeadChange } from './canvas'
-import { snapColumn, snapRow } from './frame'
 import { frameShapeOf } from './frameShape'
 import { frameCentreOnCanvas } from './framePlacement'
 import type { FrameRef, GridPosition } from './grid'
@@ -8,6 +7,7 @@ import { beadsOfLayer, canvasOf, frameById, heldFrameById, withLayer, type Layer
 import { canvasWeave, frameWeave, sameWeave } from './layerWeave'
 import type { Project } from './project'
 import { coversOf } from './sheets'
+import { mod, staggerOf } from './stagger'
 import { describeWeave, positionStep } from './weave'
 
 // Merge into Canvas (ticket 1283): Remove Frame's answer that keeps the Frame's picture, its beads put on the Canvas
@@ -26,8 +26,8 @@ export function mergeBlock(project: Layered, ref: FrameRef): MergeBlock | undefi
   return alike ? undefined : 'weave'
 }
 
-/** The Canvas position the Frame's first bead goes to: where its middle lies, on a row and column a Frame may start on, so
- * every row keeps its stagger. */
+/** The Canvas position the Frame's first bead goes to: where its middle lies, moved to the nearest line the Frame's
+ * stagger starts on (`Weave.staggerStart`, ticket 1403), so every row keeps its stagger. */
 function landingCorner(project: Project, ref: FrameRef): GridPosition {
   const { rows, columns } = frameById(project, ref)!
   const weave = canvasWeave(project)
@@ -37,7 +37,14 @@ function landingCorner(project: Project, ref: FrameRef): GridPosition {
   const step = positionStep(weave)
   const row = Math.round((centre.y - box.y - box.height / 2) / step.down)
   const column = Math.round((centre.x - box.x - box.width / 2) / step.across)
-  return { row: snapRow(weave, row), column: snapColumn(weave, column) }
+  const stagger = staggerOf(weave)
+  if (!stagger) return { row, column }
+  const cycle = 2 * stagger.drop
+  const first = describeWeave(frameWeave(project, ref)).staggerStart
+  const line = stagger.along === 'rows' ? row : column
+  const below = line - mod(line - first, cycle)
+  const landed = line - below > cycle / 2 ? below + cycle : below
+  return stagger.along === 'rows' ? { row: landed, column } : { row, column: landed }
 }
 
 /** The Canvas's beads with the Frame's merged in: what the Frame hid is cleared, and each bead it shows is put the same

@@ -8,7 +8,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import { LARGE_SCHEMA_BEADS } from '../../domain/convertSize'
 import { DEFAULT_MAX_IMAGE_COLORS, MAX_IMAGE_COLORS, type PixelData } from '../../domain/imageConversion'
-import { snappedFrame } from '../../domain/frame'
+import { wholeStitches } from '../../domain/frame'
 import { beadOfLayer, canvasOf, heldWeave } from '../../domain/layerRecord'
 import { canvasWeave } from '../../domain/layerWeave'
 import { defaultPalette, type PaletteCodes } from '../../domain/palette'
@@ -120,10 +120,10 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     return dragging.value ? pictureCover(canvasWeave(project), place, referenceHeight({ picture, place }), deps.crop()) : restingCover.value
   })
   const box = computed(() => cover.value?.box)
-  /** The Frame Set Frame around the picture makes: the box, its top and left where a Frame may start. */
+  /** The Frame Set Frame around the picture makes: the box, its top and left on a whole stitch. */
   const frameBox = computed(() => {
     const project = deps.currentProject()
-    return box.value && project ? snappedFrame(heldWeave(project, 'canvas'), box.value) : undefined
+    return box.value && project ? wholeStitches(heldWeave(project, 'canvas'), box.value) : undefined
   })
 
   /** The size in words: "26×18" and its measure through the Canvas's Bead. */

@@ -16,6 +16,8 @@ const BRICK_BLOCK_ID = 'brickBlock'
 export interface FlatWeave {
   brickBlock?: number
   techniqueSettings?: TechniqueSettings
+  /** Where the layer's stagger starts (ticket 1403); a file without it starts on the cycle's first line. */
+  staggerStart?: number
 }
 
 /** A Project as stores and files held it before it held its layers (file versions 3 to 11, library 1 to 4; ticket

@@ -160,18 +160,6 @@ export const frame: FrameTranslations = {
     oddWidthNote: 'Szerokość to teraz {count}: góra w peyote potrzebuje środkowej kolumny, więc jej szerokość to nieparzysta liczba kolumn (przy drop większym niż 1 nieparzysta liczba bloków).',
     announceCustom: 'Ramka „{shape}”, {size}',
     announceMotifFrame: 'Dodano motyw {name} jako ramkę',
-    snapAddedTop: {
-      one: 'Dodano pusty wiersz u góry, by ramka zaczynała się od pełnego wiersza.',
-      few: 'Dodano {count} puste wiersze u góry, by ramka zaczynała się od pełnego wiersza.',
-      many: 'Dodano {count} pustych wierszy u góry, by ramka zaczynała się od pełnego wiersza.',
-      other: 'Dodano {count} pustego wiersza u góry, by ramka zaczynała się od pełnego wiersza.',
-    },
-    snapAddedLeft: {
-      one: 'Dodano pustą kolumnę po lewej, by ramka zaczynała się od pełnej kolumny.',
-      few: 'Dodano {count} puste kolumny po lewej, by ramka zaczynała się od pełnej kolumny.',
-      many: 'Dodano {count} pustych kolumn po lewej, by ramka zaczynała się od pełnej kolumny.',
-      other: 'Dodano {count} pustej kolumny po lewej, by ramka zaczynała się od pełnej kolumny.',
-    },
     announceTechnique: 'Zmieniono technikę na: {technique}',
     announceSelectionRotated: 'Obrócono zaznaczenie',
     rotateFrameLabel: 'Obróć ramkę',

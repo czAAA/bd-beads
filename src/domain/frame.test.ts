@@ -1,27 +1,43 @@
 import { describe, expect, it } from 'vitest'
 import { withColors, sameFrame } from './canvas'
-import { frameAboutCentre, fitToDrawing, frameWithEdges, frameResizedAround, frameWithEdgeStep, frameWithSize, snapColumn, snapRow } from './frame'
+import { frameAboutCentre, fitToDrawing, frameWithEdges, frameResizedAround, frameWithEdgeStep, frameWithSize, weaveStartedAt, wholeStitches } from './frame'
+import { rowOffset, type Weave } from './weave'
 import { bareProject } from '../testUtils/layerFields'
 
-describe('snapRow', () => {
-  it('starts on an even row where rows alternate, reaching one row up rather than losing a row', () => {
-    expect(snapRow({ technique: 'loom' }, 3)).toBe(3)
-    expect(snapRow({ technique: 'brick' }, 3)).toBe(2)
-    expect(snapRow({ technique: 'brick' }, -1)).toBe(-2)
-    expect(snapRow({ technique: 'brick' }, -3)).toBe(-4)
+describe('wholeStitches (ticket 1403)', () => {
+  const [startRow, startColumn] = [(weave: Weave, row: number) => wholeStitches(weave, { row, column: 0, rows: 1, columns: 1 }).row, (weave: Weave, column: number) => wholeStitches(weave, { row: 0, column: column, rows: 1, columns: 1 }).column]
+
+  it('starts a rectangle where it is picked, each line being a stitch with a Drop of 1', () => {
+    expect(startRow({ technique: 'loom' }, 3)).toBe(3)
+    expect(startRow({ technique: 'brick' }, 3)).toBe(3)
+    expect(startRow({ technique: 'brick' }, -3)).toBe(-3)
+    expect(startColumn({ technique: 'peyote' }, 3)).toBe(3)
+    expect(startRow({ technique: 'peyote' }, 3)).toBe(3)
   })
 
-  it('leaves peyote\'s rows alone: its columns alternate instead (ticket 0734)', () => {
-    expect(snapRow({ technique: 'peyote' }, 3)).toBe(3)
+  it('keeps the bottom and right where they are when it moves the top or left back', () => {
+    const weave = { technique: 'brick' as const, techniqueSettings: { brickDrop: 2 } }
+    expect(wholeStitches(weave, { row: 5, column: 4, rows: 3, columns: 2 })).toEqual({ row: 4, column: 4, rows: 4, columns: 2 })
   })
 })
 
-describe('snapColumn (ticket 0734)', () => {
-  it('starts on an even column where columns alternate, reaching one column left rather than losing a column', () => {
-    expect(snapColumn({ technique: 'loom' }, 3)).toBe(3)
-    expect(snapColumn({ technique: 'peyote' }, 3)).toBe(2)
-    expect(snapColumn({ technique: 'peyote' }, -1)).toBe(-2)
-    expect(snapColumn({ technique: 'brick' }, -3)).toBe(-3)
+describe('weaveStartedAt (ticket 1403)', () => {
+  it('holds which line of the stagger the first line is, on the axis that staggers', () => {
+    expect(weaveStartedAt({ technique: 'brick' }, 3, 5)).toEqual({ technique: 'brick', staggerStart: 1 })
+    expect(weaveStartedAt({ technique: 'peyote' }, 3, 5)).toEqual({ technique: 'peyote', staggerStart: 1 })
+    expect(weaveStartedAt({ technique: 'brick' }, 4, 5)).toEqual({ technique: 'brick' })
+    expect(weaveStartedAt({ technique: 'loom' }, 3, 5)).toEqual({ technique: 'loom' })
+  })
+
+  it('adds to the start it already has, in the cycle of its Drop', () => {
+    const weave = { technique: 'brick' as const, techniqueSettings: { brickDrop: 2 }, staggerStart: 3 }
+    expect(weaveStartedAt(weave, 2, 0)).toEqual({ technique: 'brick', techniqueSettings: { brickDrop: 2 }, staggerStart: 1 })
+  })
+
+  it('shifts the first row of the Frame when it starts on a shifted one', () => {
+    const weave = weaveStartedAt({ technique: 'brick' }, 3, 0)
+    expect(rowOffset(weave, 0, 1)).toBe(0.5)
+    expect(rowOffset(weave, 1, 1)).toBe(0)
   })
 })
 
@@ -41,14 +57,14 @@ describe('frameWithEdges', () => {
     expect(frameWithEdges({ technique: 'loom' }, frame, ['bottom'], { row: -54, column: -4 })).toEqual({ row: 0, column: 0, rows: 1, columns: 6 })
   })
 
-  it('keeps the top on an even row for brick stitch, with the bottom where it was', () => {
+  it('moves the top a row at a time for brick stitch, with the bottom where it was', () => {
     const brick = { rows: 6, columns: 3 }
-    expect(frameWithEdges({ technique: 'brick' }, brick, ['top'], { row: -3, column: 0 })).toEqual({ row: -4, column: 0, rows: 10, columns: 3 })
+    expect(frameWithEdges({ technique: 'brick' }, brick, ['top'], { row: -3, column: 0 })).toEqual({ row: -3, column: 0, rows: 9, columns: 3 })
   })
 
-  it('keeps the left on an even column for peyote, with the right where it was (ticket 0734)', () => {
+  it('moves the left a column at a time for peyote, with the right where it was (ticket 0734)', () => {
     const peyote = { rows: 3, columns: 6 }
-    expect(frameWithEdges({ technique: 'peyote' }, peyote, ['left'], { row: 0, column: -3 })).toEqual({ row: 0, column: -4, rows: 3, columns: 10 })
+    expect(frameWithEdges({ technique: 'peyote' }, peyote, ['left'], { row: 0, column: -3 })).toEqual({ row: 0, column: -3, rows: 3, columns: 9 })
     expect(frameWithEdges({ technique: 'peyote' }, peyote, ['top'], { row: -1, column: 0 })).toEqual({ row: -1, column: 0, rows: 4, columns: 6 })
   })
 })
@@ -63,9 +79,9 @@ describe('frameAboutCentre', () => {
     expect(frameAboutCentre({ technique: 'loom' }, frame, frameWithEdges({ technique: 'loom' }, frame, ['top', 'left'], { row: 2, column: 1 }))).toEqual({ row: 2, column: 1, rows: 6, columns: 6 })
   })
 
-  it('moves by whole cycles where the lines stagger, from any corner', () => {
-    expect(frameAboutCentre({ technique: 'brick' }, frame, frameWithEdges({ technique: 'brick' }, frame, corner, { row: 10, column: 8 }))).toEqual({ row: -2, column: -1, rows: 14, columns: 10 })
-    expect(frameAboutCentre({ technique: 'peyote' }, frame, frameWithEdges({ technique: 'peyote' }, frame, corner, { row: 10, column: 8 }))).toEqual({ row: -1, column: -2, rows: 12, columns: 12 })
+  it('moves by whole stitches where the lines stagger, from any corner', () => {
+    expect(frameAboutCentre({ technique: 'brick' }, frame, frameWithEdges({ technique: 'brick' }, frame, corner, { row: 10, column: 8 }))).toEqual({ row: -1, column: -1, rows: 12, columns: 10 })
+    expect(frameAboutCentre({ technique: 'peyote' }, frame, frameWithEdges({ technique: 'peyote' }, frame, corner, { row: 10, column: 8 }))).toEqual({ row: -1, column: -1, rows: 12, columns: 10 })
   })
 
   it('stops while the Frame still holds a bead each way', () => {
@@ -103,12 +119,12 @@ describe('fitToDrawing', () => {
     expect(fitToDrawing(bareProject({ technique: 'loom', beads: covered, frame }))).toEqual({ row: 1, column: -3, rows: 6, columns: 12 })
   })
 
-  it('starts on an even row where rows alternate, keeping the last row where it is', () => {
-    expect(fitToDrawing(bareProject({ technique: 'brick', beads }))).toEqual({ row: 0, column: -3, rows: 7, columns: 12 })
+  it('starts on the first row drawn where rows alternate, with no empty row above', () => {
+    expect(fitToDrawing(bareProject({ technique: 'brick', beads }))).toEqual({ row: 1, column: -3, rows: 6, columns: 12 })
   })
 
-  it('starts on an even column where columns alternate, keeping the last column where it is (ticket 0734)', () => {
-    expect(fitToDrawing(bareProject({ technique: 'peyote', beads }))).toEqual({ row: 1, column: -4, rows: 6, columns: 13 })
+  it('starts on the first column drawn where columns alternate, with no empty column beside it (ticket 0734)', () => {
+    expect(fitToDrawing(bareProject({ technique: 'peyote', beads }))).toEqual({ row: 1, column: -3, rows: 6, columns: 12 })
   })
 
   it('is nothing for an empty canvas', () => {
@@ -144,20 +160,20 @@ describe('frameWithEdgeStep', () => {
     expect(frameWithEdgeStep({ technique: 'loom' }, one, 'right', 1)).toEqual({ row: 0, column: 0, rows: 1, columns: 2 })
   })
 
-  it('moves the top edge by a pair of rows where rows alternate, so the first row stays even', () => {
+  it('moves the top edge a row at a time where rows alternate', () => {
     const brick = { rows: 6, columns: 3 }
-    expect(frameWithEdgeStep({ technique: 'brick' }, brick, 'top', 1)).toEqual({ row: -2, column: 0, rows: 8, columns: 3 })
-    expect(frameWithEdgeStep({ technique: 'brick' }, brick, 'top', -1)).toEqual({ row: 2, column: 0, rows: 4, columns: 3 })
-    const five = { ...brick, rows: 5 }
+    expect(frameWithEdgeStep({ technique: 'brick' }, brick, 'top', 1)).toEqual({ row: -1, column: 0, rows: 7, columns: 3 })
+    expect(frameWithEdgeStep({ technique: 'brick' }, brick, 'top', -1)).toEqual({ row: 1, column: 0, rows: 5, columns: 3 })
+    const five = { ...brick, rows: 4 }
     expect(frameWithEdgeStep({ technique: 'brick' }, five, 'top', -1)).toBe(five)
     expect(frameWithEdgeStep({ technique: 'brick' }, brick, 'bottom', 1)).toEqual({ row: 0, column: 0, rows: 7, columns: 3 })
   })
 
-  it('moves the left edge by a pair of columns where columns alternate, so the first column stays even (ticket 0734)', () => {
+  it('moves the left edge a column at a time where columns alternate (ticket 0734)', () => {
     const peyote = { rows: 3, columns: 6 }
-    expect(frameWithEdgeStep({ technique: 'peyote' }, peyote, 'left', 1)).toEqual({ row: 0, column: -2, rows: 3, columns: 8 })
-    expect(frameWithEdgeStep({ technique: 'peyote' }, peyote, 'left', -1)).toEqual({ row: 0, column: 2, rows: 3, columns: 4 })
-    const five = { ...peyote, columns: 5 }
+    expect(frameWithEdgeStep({ technique: 'peyote' }, peyote, 'left', 1)).toEqual({ row: 0, column: -1, rows: 3, columns: 7 })
+    expect(frameWithEdgeStep({ technique: 'peyote' }, peyote, 'left', -1)).toEqual({ row: 0, column: 1, rows: 3, columns: 5 })
+    const five = { ...peyote, columns: 4 }
     expect(frameWithEdgeStep({ technique: 'peyote' }, five, 'left', -1)).toBe(five)
     expect(frameWithEdgeStep({ technique: 'peyote' }, peyote, 'right', 1)).toEqual({ row: 0, column: 0, rows: 3, columns: 7 })
     expect(frameWithEdgeStep({ technique: 'peyote' }, peyote, 'top', 1)).toEqual({ row: -1, column: 0, rows: 4, columns: 6 })
@@ -174,14 +190,14 @@ describe('frameResizedAround (ticket 473)', () => {
     expect(frameResizedAround({ technique: 'loom' }, frame, 10, 10)).toEqual(same)
   })
 
-  it('moves the top edge by whole pairs of rows where rows alternate', () => {
-    expect(frameResizedAround({ technique: 'brick' }, frame, 10, 20)).toEqual({ row: -4, column: 0, rows: 20, columns: 10 })
-    expect(frameResizedAround({ technique: 'brick' }, frame, 10, 12)).toEqual({ ...same, rows: 12 })
+  it('moves the top edge by whole stitches where rows alternate', () => {
+    expect(frameResizedAround({ technique: 'brick' }, frame, 10, 20)).toEqual({ row: -5, column: 0, rows: 20, columns: 10 })
+    expect(frameResizedAround({ technique: 'brick' }, frame, 10, 12)).toEqual({ ...same, row: -1, rows: 12 })
   })
 
-  it('moves the left edge by whole pairs of columns where columns alternate (ticket 0734)', () => {
-    expect(frameResizedAround({ technique: 'peyote' }, frame, 20, 10)).toEqual({ row: 0, column: -4, rows: 10, columns: 20 })
-    expect(frameResizedAround({ technique: 'peyote' }, frame, 12, 10)).toEqual({ ...same, columns: 12 })
+  it('moves the left edge by whole stitches where columns alternate (ticket 0734)', () => {
+    expect(frameResizedAround({ technique: 'peyote' }, frame, 20, 10)).toEqual({ row: 0, column: -5, rows: 10, columns: 20 })
+    expect(frameResizedAround({ technique: 'peyote' }, frame, 12, 10)).toEqual({ ...same, column: -1, columns: 12 })
     expect(frameResizedAround({ technique: 'peyote' }, frame, 10, 20)).toEqual({ row: -5, column: 0, rows: 20, columns: 10 })
   })
 
@@ -194,46 +210,45 @@ describe('a Drop (tickets 477, 0691)', () => {
   const block2 = { technique: 'brick' as const, techniqueSettings: { brickDrop: 2 } }
   const block3 = { technique: 'brick' as const, techniqueSettings: { brickDrop: 3 } }
 
-  it('starts a Frame on a multiple of 2N rows, reaching up rather than losing a row', () => {
-    expect(snapRow(block2, 7)).toBe(4)
-    expect(snapRow(block2, 4)).toBe(4)
-    expect(snapRow(block2, -1)).toBe(-4)
-    expect(snapRow(block3, 11)).toBe(6)
+  it('starts a rectangle on a multiple of N rows with a Drop of N, reaching up rather than splitting a stitch', () => {
+    const rowOf = (weave: Weave, row: number) => wholeStitches(weave, { row, column: 0, rows: 1, columns: 1 }).row
+    expect(rowOf(block2, 7)).toBe(6)
+    expect(rowOf(block2, 4)).toBe(4)
+    expect(rowOf(block2, -1)).toBe(-2)
+    expect(rowOf(block3, 11)).toBe(9)
   })
 
-  it('leaves a Drop of 1 going by pairs, each Technique reading only its own, and loom as it was', () => {
-    expect(snapRow({ technique: 'brick' }, 3)).toBe(2)
-    expect(snapRow({ technique: 'brick', techniqueSettings: { peyoteDrop: 5 } }, 7)).toBe(6)
-    expect(snapColumn({ technique: 'peyote', techniqueSettings: { brickDrop: 5 } }, 7)).toBe(6)
-    expect(snapRow({ technique: 'loom', techniqueSettings: { brickDrop: 5, peyoteDrop: 5 } }, 7)).toBe(7)
-    expect(snapColumn({ technique: 'loom', techniqueSettings: { brickDrop: 5, peyoteDrop: 5 } }, 7)).toBe(7)
+  it('leaves a Drop of 1 going by lines, each Technique reading only its own, and loom as it was', () => {
+    const at = (weave: Weave) => wholeStitches(weave, { row: 7, column: 7, rows: 1, columns: 1 })
+    expect(at({ technique: 'brick', techniqueSettings: { peyoteDrop: 5 } })).toMatchObject({ row: 7, column: 7 })
+    expect(at({ technique: 'peyote', techniqueSettings: { brickDrop: 5 } })).toMatchObject({ row: 7, column: 7 })
+    expect(at({ technique: 'loom', techniqueSettings: { brickDrop: 5, peyoteDrop: 5 } })).toMatchObject({ row: 7, column: 7 })
   })
 
-  it('starts and edges a peyote Frame on a multiple of 2N columns with a Drop of N, as brick stitch does rows (ticket 0734)', () => {
+  it('goes by N columns with a Drop of N on a peyote Frame, as brick stitch does rows (ticket 0734)', () => {
     const peyote2 = { technique: 'peyote' as const, techniqueSettings: { peyoteDrop: 2 } }
-    expect(snapColumn(peyote2, 7)).toBe(4)
-    expect(snapColumn(peyote2, -1)).toBe(-4)
-    expect(frameWithEdges(peyote2, { rows: 4, columns: 12 }, ['left'], { row: 0, column: -5 })).toEqual({ row: 0, column: -8, rows: 4, columns: 20 })
+    expect(wholeStitches(peyote2, { row: 0, column: 7, rows: 1, columns: 1 }).column).toBe(6)
+    expect(frameWithEdges(peyote2, { rows: 4, columns: 12 }, ['left'], { row: 0, column: -5 })).toEqual({ row: 0, column: -6, rows: 4, columns: 18 })
     const frame = { rows: 12, columns: 12 }
-    expect(frameWithEdgeStep({ technique: 'peyote', techniqueSettings: { peyoteDrop: 3 } }, frame, 'left', 1)).toEqual({ row: 0, column: -6, rows: 12, columns: 18 })
+    expect(frameWithEdgeStep({ technique: 'peyote', techniqueSettings: { peyoteDrop: 3 } }, frame, 'left', 1)).toEqual({ row: 0, column: -3, rows: 12, columns: 15 })
   })
 
-  it('drags the top edge by a whole cycle of the Frame\'s own rows', () => {
+  it('drags the top edge by a stitch of the Frame\'s own rows', () => {
     const frame = { rows: 12, columns: 4 }
     expect(frameWithEdges(block3, frame, ['top'], { row: -5, column: 0 })).toEqual({ row: -6, column: 0, rows: 18, columns: 4 })
   })
 
-  it('steps the top edge by a whole cycle and the bottom by a row', () => {
+  it('steps the top edge by a stitch and the bottom by a row', () => {
     const frame = { rows: 12, columns: 12 }
-    expect(frameWithEdgeStep(block3, frame, 'top', 1)).toEqual({ row: -6, column: 0, rows: 18, columns: 12 })
-    expect(frameWithEdgeStep(block3, frame, 'top', -1)).toEqual({ row: 6, column: 0, rows: 6, columns: 12 })
+    expect(frameWithEdgeStep(block3, frame, 'top', 1)).toEqual({ row: -3, column: 0, rows: 15, columns: 12 })
+    expect(frameWithEdgeStep(block3, frame, 'top', -1)).toEqual({ row: 3, column: 0, rows: 9, columns: 12 })
     expect(frameWithEdgeStep(block3, frame, 'bottom', 1)).toEqual({ row: 0, column: 0, rows: 13, columns: 12 })
   })
 
-  it('resizes round the middle with the top edge moving by whole cycles', () => {
+  it('resizes round the middle with the top edge moving by whole stitches', () => {
     const resized = frameResizedAround(block3, { rows: 12, columns: 12 }, 12, 30)
     expect(resized.rows).toBe(30)
-    expect(resized.row).toBe(-6)
+    expect(resized.row).toBe(-9)
   })
 
   it('fits to the drawing from a legal row', () => {
