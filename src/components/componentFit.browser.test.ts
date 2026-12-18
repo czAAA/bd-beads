@@ -36,7 +36,7 @@ const CASES: [string, Component, Record<string, unknown>][] = [
   ['PrivacyPolicy', PrivacyPolicy, { homepage: '/' }],
   // The Academy (ticket 1392): its index under the strip, and an Article, which "longest" shows in English with its line.
   ['AcademyPage', AcademyPage, { slug: '', projectCount: 1, feedback: fakeFeedback() }],
-  ['AcademyPage with an Article', AcademyPage, { slug: 'your-first-project', projectCount: 1, feedback: fakeFeedback() }],
+  ['AcademyPage with an Article', AcademyPage, { slug: 'draw-a-peyote-bracelet', projectCount: 1, feedback: fakeFeedback() }],
 ]
 
 describeFits(CASES)

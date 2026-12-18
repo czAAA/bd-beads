@@ -94,4 +94,4 @@ only until it launches (1402). Drawn at iPad landscape (1366 × 1024), dark, Eng
 
 ## Still open
 
-- The articles of From pattern to piece and their pictures (1400, 1401); The app's Start is written (1399), the other areas of The app are not. The list on the mockups is a draft.
+- The articles themselves and their pictures; the list on the mockups is a draft. Written so far: Draw a peyote bracelet, Count your beads and Print the pattern (ticket 1400); Your first Project, Starters, Convert image and Saved Projects and files (ticket 1399), all in every language. Open: ticket 1401.

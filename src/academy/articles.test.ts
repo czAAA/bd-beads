@@ -5,7 +5,7 @@ import { LOCALES } from '../domain/locale'
 import { articleIn, articlesIn } from './articles'
 import { DRAWINGS } from './drawings'
 
-const FIRST = 'your-first-project'
+const SAMPLE = 'draw-a-peyote-bracelet'
 
 describe('the Academy’s articles (ticket 1392)', () => {
   // Each line is an article a language shows in English: translating it removes its line here, a new English-only
@@ -16,8 +16,10 @@ describe('the Academy’s articles (ticket 1392)', () => {
   })
 
   it('shows a language its own file, and the English one with the fallback marked where it has none', () => {
-    expect(articleIn(FIRST, 'en')).toMatchObject({ slug: FIRST, fallback: false, article: { title: 'Your first Project' } })
-    expect(articleIn(FIRST, 'ru')).toMatchObject({ slug: FIRST, fallback: false, article: { title: 'Ваш первый проект' } })
+    expect(articleIn(SAMPLE, 'en')).toMatchObject({ slug: SAMPLE, fallback: false, article: { title: 'Draw a peyote bracelet' } })
+    expect(articleIn(SAMPLE, 'ru')).toMatchObject({ slug: SAMPLE, fallback: false, article: { title: 'Нарисуйте браслет мозаичным плетением' } })
+    // A language without its own file shows the English one, marked: a synthetic one stands in, as every article is translated.
+    expect(articleIn(SAMPLE, 'xx' as never)).toMatchObject({ slug: SAMPLE, fallback: true, article: { title: 'Draw a peyote bracelet' } })
   })
 
   it('knows no article at an unknown slug', () => {

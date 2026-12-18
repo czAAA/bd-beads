@@ -12,9 +12,11 @@ for (const size of SIZES) {
     test(`an Academy article at ${size.name} in ${scheme} (ticket 1396)`, async ({ page }) => {
       await page.setViewportSize({ width: size.width, height: size.height })
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
-      await page.goto('./academy/your-first-project/?stage=weave')
+      await page.goto('./academy/draw-a-peyote-bracelet/?stage=weave')
       await expect(page.getByTestId('academy-article')).toBeVisible()
-      await expect(page.locator('img[src*="first-project-new-en"]')).toHaveJSProperty('complete', true)
+      await expect(page.locator('img[src*="peyote-new-project"]')).toHaveJSProperty('complete', true)
+      // Its live demo (ticket 1397) shows its end under reduced motion, once its Project file is read.
+      await expect(page.getByTestId('academy-demo-open')).not.toHaveAttribute('aria-disabled', 'true')
       await page.evaluate(() => document.fonts.ready)
       await expect(page).toHaveScreenshot(`academy-article-${size.name}-${scheme}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 })
     })
