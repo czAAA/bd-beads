@@ -10,7 +10,7 @@ order: 22
 
 ## Abre Exportar
 
-Exportar trabaja sobre un marco, así que pon uno alrededor del dibujo primero. Luego pulsa **Exportar** arriba a la derecha, o el botón **Exportar** del propio marco. El panel tiene cuatro botones:
+Exportar trabaja sobre un marco, así que pon uno alrededor del dibujo primero. Luego pulsa Exportar arriba a la derecha, o el botón Exportar del propio marco. El panel tiene cuatro botones:
 
 - **PNG** guarda la imagen: la portada como imagen para compartir.
 - **PDF** guarda el gráfico para imprimir.

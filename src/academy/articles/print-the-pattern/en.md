@@ -10,7 +10,7 @@ order: 22
 
 ## Open Export
 
-Export works on a Frame, so put one round the drawing first. Then press **Export** at the top right, or use the Frame's own **Export** button. The panel has four buttons:
+Export works on a Frame, so put one round the drawing first. Then press Export at the top right, or use the Frame's own Export button. The panel has four buttons:
 
 - **PNG** saves the picture: the cover page, as an image to share.
 - **PDF** saves the printable chart.

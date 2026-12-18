@@ -10,7 +10,7 @@ order: 21
 
 ## Gdzie jest zestawienie
 
-**Potrzebne koraliki** liczy koraliki wewnątrz jednej ramki, kolor po kolorze. Koraliki poza ramką nie są liczone, a bez ramki edytor prosi, żeby najpierw ją ustawić.
+Potrzebne koraliki liczy koraliki wewnątrz jednej ramki, kolor po kolorze. Koraliki poza ramką nie są liczone, a bez ramki edytor prosi, żeby najpierw ją ustawić.
 
 1. Obejmij rysunek ramką.
 2. Otwórz **Narzędzia ramki** (przycisk **···** na marginesie ramki).

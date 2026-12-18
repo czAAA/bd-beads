@@ -10,7 +10,7 @@ order: 21
 
 ## Where the count is
 
-**Beads needed** counts the beads inside one Frame, color by color. Beads outside the Frame aren't counted, and with no Frame the editor asks you to set one first.
+Beads needed counts the beads inside one Frame, color by color. Beads outside the Frame aren't counted, and with no Frame the editor asks you to set one first.
 
 1. Put a Frame round the drawing.
 2. Open **Frame tools** (the **···** button on the Frame's margin).

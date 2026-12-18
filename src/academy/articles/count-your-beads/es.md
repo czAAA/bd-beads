@@ -10,7 +10,7 @@ order: 21
 
 ## Dónde está el recuento
 
-**Cuentas necesarias** cuenta las cuentas dentro de un marco, color por color. Las que están fuera del marco no se cuentan, y sin marco el editor te pide que pongas uno primero.
+Cuentas necesarias cuenta las cuentas dentro de un marco, color por color. Las que están fuera del marco no se cuentan, y sin marco el editor te pide que pongas uno primero.
 
 1. Pon un marco alrededor del dibujo.
 2. Abre **Herramientas del marco** (el botón **···** del margen del marco).

@@ -10,7 +10,7 @@ order: 22
 
 ## Otwórz eksport
 
-Eksport działa na ramce, więc najpierw obejmij rysunek ramką. Potem naciśnij **Eksport** w prawym górnym rogu albo przycisk **Eksport** na samej ramce. Panel ma cztery przyciski:
+Eksport działa na ramce, więc najpierw obejmij rysunek ramką. Potem naciśnij Eksport w prawym górnym rogu albo przycisk Eksport na samej ramce. Panel ma cztery przyciski:
 
 - **PNG** zapisuje obraz: okładkę jako obrazek do udostępnienia.
 - **PDF** zapisuje wykres do druku.
