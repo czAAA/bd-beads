@@ -10,12 +10,6 @@ const sketch = (layout: BeadSketchLayout): Component => defineComponent(() => ()
 // name no entry has fails articles.test.ts, so a drawing is never shown blank.
 export const DRAWINGS: Record<string, Component> = {
   'needle-through-bead': NeedleThroughBead,
-  'peyote-first-string': sketch(BEAD_SKETCHES['peyote-first-string']),
-  'peyote-row-three': sketch(BEAD_SKETCHES['peyote-row-three']),
-  'peyote-row-four': sketch(BEAD_SKETCHES['peyote-row-four']),
-  'peyote-next-bead': sketch(BEAD_SKETCHES['peyote-next-bead']),
-  'peyote-zip': sketch(BEAD_SKETCHES['peyote-zip']),
-  'weave-in-tail': sketch(BEAD_SKETCHES['weave-in-tail']),
-  'half-hitch': sketch(BEAD_SKETCHES['half-hitch']),
-  'slide-clasp': sketch(BEAD_SKETCHES['slide-clasp']),
+  // Each step of weaving and finishing under its own name (ticket 1401).
+  ...Object.fromEntries(Object.entries(BEAD_SKETCHES).map(([name, layout]) => [name, sketch(layout)])),
 }

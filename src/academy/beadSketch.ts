@@ -1,15 +1,14 @@
 import { DELICA_BOX, type Point } from './handDrawn'
 
-// The HandDrawn steps of weaving and finishing (ticket 1401; HandDrawn card): Delicas from the side, laid as a peyote
-// band lies, with the thread's path through them, a needle and a clasp. A sketch is data, drawn by BeadSketch.vue: its
-// box, its beads, and the strokes behind and in front of them. Each sketch has its own seed and tilt (HandDrawn card,
-// No two the same).
+// The HandDrawn steps of weaving and finishing (ticket 1401; HandDrawn card): Delicas from the side as a peyote band lies,
+// the thread's path, a needle and a clasp. A sketch is data drawn by BeadSketch.vue: its box, its beads, the strokes
+// behind and in front of them, and its own seed and tilt (HandDrawn card, No two the same).
 
 /** A marker color: a role token. */
-export type Marker = 'accent' | 'accent-2' | 'ink' | 'muted'
+type Marker = 'accent' | 'accent-2' | 'ink' | 'muted'
 
 /** A Delica in a sketch: its box's top left (`DELICA_BOX`), its marker, its own tilt. */
-export interface SketchBead {
+interface SketchBead {
   at: Point
   color: Marker
   tilt: number
@@ -39,12 +38,14 @@ const PITCH = { x: DELICA_BOX.width - 4, y: DELICA_BOX.height - 6 }
 /** From a bead's box to its hole's middle, and from there to either end of the hole. */
 const HOLE = { x: DELICA_BOX.width / 2, y: DELICA_BOX.height / 2, half: DELICA_BOX.width / 2 - DELICA_BOX.inset }
 
-/** Where a band's bead sits: `column` across from the band's left at `origin`, `half` half beads up from its bottom. */
+/** Where a band's bead sits: `column` across from the band's left at `origin`, `half` half beads up from its bottom.
+ * @internal Its test checks the band's pitch. */
 export function bandBead(origin: Point, column: number, half: number): Point {
   return { x: origin.x + column * PITCH.x, y: origin.y - (half * PITCH.y) / 2 }
 }
 
-/** A bead's hole, entered at one end and left at the other: `right` runs left to right. */
+/** A bead's hole, entered at one end and left at the other: `right` runs left to right.
+ * @internal Its test checks the thread's way through. */
 export function through(at: Point, direction: 'left' | 'right'): Point[] {
   const middle = { x: at.x + HOLE.x, y: at.y + HOLE.y }
   const [enter, leave] = [middle.x - HOLE.half, middle.x + HOLE.half]
@@ -52,12 +53,12 @@ export function through(at: Point, direction: 'left' | 'right'): Point[] {
 }
 
 /** A bead's hole's middle. */
-export function holeOf(at: Point): Point {
+function holeOf(at: Point): Point {
   return { x: at.x + HOLE.x, y: at.y + HOLE.y }
 }
 
 /** A beading needle from its eye to its tip: a long thin body, a rounded eye end, its eye an inner line. */
-export function needle(eye: Point, tip: Point): SketchStroke[] {
+function needle(eye: Point, tip: Point): SketchStroke[] {
   const length = Math.hypot(tip.x - eye.x, tip.y - eye.y)
   const [along, across] = [{ x: (tip.x - eye.x) / length, y: (tip.y - eye.y) / length }, { x: -(tip.y - eye.y) / length, y: (tip.x - eye.x) / length }]
   const point = (share: number, side: number) => ({ x: eye.x + along.x * share * length + across.x * side, y: eye.y + along.y * share * length + across.y * side })
@@ -207,12 +208,16 @@ const wovenRows = band(
     [0, 1, 2, 3, 4, 5].filter((column) => column % 2 !== half % 2).map((column) => [column, half, (((column - half) % 6) + 6) % 6 === 1 ? 'accent-2' : 'accent'] as const),
   ),
 )
-const at = (column: number, half: number) => wovenRows.find((bead) => bead.at.x === bandBead(FOLLOW_BAND, column, half).x && bead.at.y === bandBead(FOLLOW_BAND, column, half).y)!
+/** The woven bead `column` across and `half` half beads up. */
+const wovenBead = (column: number, half: number): SketchBead => {
+  const place = bandBead(FOLLOW_BAND, column, half)
+  return wovenRows.find(({ at }) => at.x === place.x && at.y === place.y)!
+}
 const rowSevenFirst: SketchBead = { at: bandBead(FOLLOW_BAND, 5, 6), color: 'accent', tilt: -1 }
 /** Lifted a little off the gap it settles into, up the needle. */
 const onNeedle: SketchBead = { at: { x: bandBead(FOLLOW_BAND, 3, 6).x + 7, y: bandBead(FOLLOW_BAND, 3, 6).y - 8 }, color: 'accent', tilt: 2.5 }
 /** The needle's tip at the next up bead's end, its eye on past the bead it carries. */
-const nextUpEnd = through(at(2, 5).at, 'left')[0]!
+const nextUpEnd = through(wovenBead(2, 5).at, 'left')[0]!
 const carried = holeOf(onNeedle.at)
 const followEye = { x: carried.x + (carried.x - nextUpEnd.x) * 1.6, y: carried.y + (carried.y - nextUpEnd.y) * 1.6 }
 
@@ -225,7 +230,7 @@ const PEYOTE_NEXT_BEAD: BeadSketchLayout = {
     {
       kind: 'thread',
       // Row 6 ends out of row 5's bead at the edge, turns up into row 7's first bead and back through row 6's last.
-      points: path(right(at(4, 5)), right(at(5, 4)), { x: holeOf(at(5, 4).at).x + 30, y: holeOf(at(5, 4).at).y - 30 }, left(rowSevenFirst), left(at(4, 5)), followEye),
+      points: path(right(wovenBead(4, 5)), right(wovenBead(5, 4)), { x: holeOf(wovenBead(5, 4).at).x + 30, y: holeOf(wovenBead(5, 4).at).y - 30 }, left(rowSevenFirst), left(wovenBead(4, 5)), followEye),
     },
   ],
   beads: [...wovenRows, rowSevenFirst, onNeedle],

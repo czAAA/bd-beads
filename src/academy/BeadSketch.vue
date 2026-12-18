@@ -11,13 +11,15 @@ const props = defineProps<{ sketch: BeadSketchLayout }>()
 
 /** How far a thread wavers either way, as the stage path's does (HandDrawn card, Connecting lines). */
 const THREAD_WOBBLE = 1.2
+/** How far an inner line (a needle's eye) wavers: barely, as it is short. */
+const INNER_WOBBLE = 0.3
 
 /** Each stroke's path data, with its own seed from the sketch's: a shape's fill and its outline, a line alone. */
 function drawn(strokes: readonly SketchStroke[], from: number) {
   return strokes.map((stroke, at) => {
     const seed = from + at
     if (stroke.kind === 'thread') return { kind: stroke.kind, line: wobblyLine(stroke.points, seed, THREAD_WOBBLE) }
-    if (stroke.kind === 'inner') return { kind: stroke.kind, line: wobblyLine(stroke.points, seed, 0.3) }
+    if (stroke.kind === 'inner') return { kind: stroke.kind, line: wobblyLine(stroke.points, seed, INNER_WOBBLE) }
     return { kind: stroke.kind, color: stroke.color, fill: stroke.color ? smoothPath(stroke.points, true) : undefined, line: sketchOutline(stroke.points, seed) }
   })
 }

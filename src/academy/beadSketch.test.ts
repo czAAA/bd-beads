@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { BEAD_SKETCHES, bandBead, through } from './beadSketch'
-import { DRAWINGS } from './drawings'
 import { DELICA_BOX } from './handDrawn'
 
 const SKETCHES = Object.entries(BEAD_SKETCHES)
@@ -19,10 +18,6 @@ describe('the HandDrawn steps of weaving and finishing (ticket 1401)', () => {
     expect(enter!.y).toBe(DELICA_BOX.height / 2)
     expect(leave!.x).toBeGreaterThan(enter!.x)
     expect(through(at, 'left')).toEqual([leave, enter])
-  })
-
-  it('is a drawing an Article can name, each sketch by its own name', () => {
-    expect(SKETCHES.filter(([name]) => !(name in DRAWINGS))).toEqual([])
   })
 
   // HandDrawn card, No two the same: each drawing its own seed and a tilt within ±3°.
