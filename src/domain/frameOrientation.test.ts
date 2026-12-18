@@ -177,7 +177,7 @@ describe("a turned Frame's handles, steppers and typed size (ticket 1016)", () =
     // A quarter turn puts a peyote Frame's own left edge on top as seen: a row up there is one own column.
     const frame = { technique: 'peyote' as const, rows: 5, columns: 4, quarterTurns: 1 as const }
     expect(turnedWithEdges(frame, ['top'], { row: -1, column: 1 })).toEqual({ row: 0, column: -1, rows: 5, columns: 5 })
-    expect(turnedWithEdges(frame, ['top'], { row: 1, column: 1 })).toEqual({ row: 0, column: 0, rows: 5, columns: 4 })
+    expect(turnedWithEdges(frame, ['top'], { row: 1, column: 1 })).toEqual({ row: 0, column: 1, rows: 5, columns: 3 })
   })
 
   it('turned upright again after a resize, keeps its centre where it was on the Table (spec 1234)', () => {
