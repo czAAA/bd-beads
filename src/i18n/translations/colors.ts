@@ -94,10 +94,7 @@ export interface ColorsTranslations {
       firstShown: string
       approximateName: string
       approximateBody: string
-      measuredName: string
-      measuredBody: string
       approximateSuffix: string
-      measuredSub: string
       /** The narrow layout's disclosure, and its name while `{count}` values are on. */
       filters: string
       filtersOn: string

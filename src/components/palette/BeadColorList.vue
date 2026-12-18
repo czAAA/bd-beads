@@ -116,7 +116,7 @@ function press(entry: Row, state: RowState) {
                 <span class="bead-color-list__code">{{ codeInCatalog(t, catalogId, entry.code) }}</span>
                 {{ ' ' }}
                 <span class="bead-color-list__meta">
-                  {{ entry.approximate ? `${familyName(entry.family)} · ${words.finishes[entry.finish]}` : fillBlanks(words.measuredSub, { family: familyName(entry.family), finish: words.finishes[entry.finish] }) }}
+                  {{ familyName(entry.family) }} · {{ words.finishes[entry.finish] }}
                   <span v-if="entry.discontinued" class="bead-color-list__note"> · {{ words.discontinued }}</span>
                 </span>
               </span>
