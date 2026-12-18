@@ -34,6 +34,12 @@ export interface AcademyTranslations {
     stageLabel: string
     /** The Article's list of its headings (ticket 1396): the `nav`'s name and its label. */
     onThisPage: string
+    /** An Article's live demo (ticket 1397): its chip, its Pause and Play, and its Open editor from here, the words
+     * What's inside's demo uses. */
+    demo: string
+    pause: string
+    play: string
+    openFromHere: string
     /** The Article's way into the editor, at its end. */
     tryInEditor: string
     /** The tile to the Article before, at the end of an Article. */

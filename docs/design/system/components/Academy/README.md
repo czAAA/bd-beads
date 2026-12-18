@@ -5,8 +5,8 @@ and how it works) and **From pattern to piece** (drawing a pattern in the app, t
 piece), and one page per article.
 
 Approved 2026-12-17 (option D, Academy site, with the stage bead 3A; design ticket 1391). In the app (ticket 1392) are
-its addresses, the strip, the index (1394), search (1395) and the article page (1396), on dev only until it launches
-(1402); not yet built: the live demo (1397). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
+its addresses, the strip, the index (1394), search (1395), the article page (1396) and the live demo (1397), on dev
+only until it launches (1402). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
 `responsive.md`, the other themes follow the tokens. Strings: [`copy/academy.md`](../../copy/academy.md).
 
 ## Where it lives
@@ -71,7 +71,15 @@ its addresses, the strip, the index (1394), search (1395) and the article page (
 - **Live demo:** a figure on `elevated`, 1px `line-strong`, `radius-lg`, 12px in. Its head holds the **Demo** chip
   and **Pause** (**Play** once paused or finished); its body is the editor's own parts, exactly as in the editor,
   never sketched; its foot **Open editor from here** (secondary). It fills one bead at a time and then stops; Play
-  after the end starts it again. It plays only while it is on screen; with reduced motion it shows its end state.
+  after the end starts it again. It plays only while it is on screen; with reduced motion it shows its end state, and
+  no Pause. The body is the Frame on its Margin sheet, drawn by the editor's renderer in the page's theme, filled in
+  the order the Frame is woven, as wide as the figure but a small Frame's beads at most 40px (zoom 200%), one bead
+  every `--academy-demo-step` (120ms); it is inert, only to
+  watch as What's inside's demo is. **Open editor from here**, and **Try it in the editor** on an article with a demo,
+  keep a copy of the demo's Project in the library and open the editor on it, by What's inside's path. In the
+  article's markdown a demo is `::demo[name]` on a line of its own; its Project is `name.openbeads`, a Project file
+  as the editor saves it, in the article's folder beside its language files, shared by every language. The editor's
+  drawing code loads only on an article with a demo.
 - **End:** **Try it in the editor** (primary), then **Back** and **Next** side by side: two tiles on `elevated`, at
   least 64px, the word in `type-meta-small`, `muted`, the article's title in `type-control`; Next on the right,
   aligned right.

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // An Academy article (ticket 1396; Academy card, An article): the Academy pill, On this page, the head, a picture
-// on `board`, a hand-drawn drawing, and Try it in the editor, at iPad landscape and desktop, dark and light.
+// on `board`, a hand-drawn drawing, a live demo, and Try it in the editor, at iPad landscape and desktop, dark and light.
 const SIZES = [
   { name: 'ipad-landscape', width: 1366, height: 1024 },
   { name: 'desktop', width: 1440, height: 900 },

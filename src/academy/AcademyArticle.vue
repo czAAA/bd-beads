@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppButton from '../components/ui/AppButton.vue'
 import AppIcon from '../components/ui/AppIcon.vue'
 import type { Stage } from '../domain/academyArticle'
+import type { Project } from '../domain/project'
 import { pagesBase } from '../i18n/addressLocale'
 import { useI18n } from '../i18n/useI18n'
 import { academyUrl } from './academyRoute'
@@ -11,11 +12,12 @@ import ArticleOutline from './ArticleOutline.vue'
 import ArticleRuns from './ArticleRuns.vue'
 import { headingBeingRead, neighbours, outlineOf } from './articlePage'
 import type { ShownArticle } from './articles'
+import { demosOf } from './demos'
 import { DRAWINGS } from './drawings'
 
 // An Article's page (tickets 1392, 1396; Academy card, An article): the Academy pill, On this page, the head and body
-// as the markdown says, Try it in the editor and the tiles to the Articles before and after. A demo shows as a
-// placeholder naming it until 1397.
+// as the markdown says, Try it in the editor and the tiles to the Articles before and after. A live demo (ticket 1397) and
+// what it draws with are loaded only where an Article has one.
 const props = defineProps<{
   shown: ShownArticle
   /** Every Article in the language, for the tiles to the one before and after. */
@@ -25,7 +27,27 @@ const props = defineProps<{
   /** The Stage chosen on the index, which the pill and the tiles keep in their addresses. */
   stage?: Stage
 }>()
+const emit = defineEmits<{
+  /** Open editor from here, or Try it in the editor on an Article with a demo: the editor on a copy of its Project. */
+  openDemoCopy: [project: Project]
+}>()
 const { t, locale } = useI18n()
+const ArticleDemo = defineAsyncComponent(() => import('./ArticleDemo.vue'))
+
+/** The Article's first demo, whose Project Try it in the editor opens; none where it has no demo. */
+const firstDemo = computed(() => demosOf(props.shown.article)[0])
+/** Try it in the editor on an Article with a demo: the editor on a copy of its Project, as its Open editor from here. */
+async function tryDemo(name: string): Promise<void> {
+  let project: Project
+  try {
+    project = await (await import('./demoProject')).demoProject(props.shown.slug, name)
+  } catch {
+    // Its Project not read (no network): the editor all the same, as on an Article with no demo.
+    location.assign(props.editor)
+    return
+  }
+  emit('openDemoCopy', project)
+}
 
 const outline = computed(() => outlineOf(props.shown.article))
 /** Each block with the address of its heading, if it is one. */
@@ -89,11 +111,11 @@ onBeforeUnmount(() => {
           <div v-else-if="block.kind === 'drawing'" class="academy-article__drawing" data-testid="academy-drawing">
             <component :is="DRAWINGS[block.name]" />
           </div>
-          <!-- shortcut: names the demo in English, untranslated, where the Academy is on; 1397 draws it instead. -->
-          <p v-else class="academy-article__placeholder" lang="en" data-testid="academy-placeholder">{{ block.kind }}: {{ block.name }}</p>
+          <ArticleDemo v-else :slug="shown.slug" :name="block.name" @open="emit('openDemoCopy', $event)" />
         </template>
         <div class="academy-article__end">
-          <AppButton variant="primary" :href="editor" target="_self" data-testid="academy-try-editor">{{ t.academy.tryInEditor }}</AppButton>
+          <AppButton v-if="firstDemo" variant="primary" data-testid="academy-try-editor" @click="tryDemo(firstDemo)">{{ t.academy.tryInEditor }}</AppButton>
+          <AppButton v-else variant="primary" :href="editor" target="_self" data-testid="academy-try-editor">{{ t.academy.tryInEditor }}</AppButton>
           <nav class="academy-article__tiles">
             <a v-if="around.back" class="academy-article__tile" :href="addressOf(around.back.slug)" :lang="around.back.fallback ? 'en' : undefined" data-testid="academy-tile-back">
               <span class="academy-article__tile-word" :lang="locale">{{ t.academy.back }}</span>
@@ -228,13 +250,6 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: center;
   padding: var(--space-16);
-}
-
-.academy-article__placeholder {
-  padding: var(--space-12);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
 }
 
 .academy-article__end {

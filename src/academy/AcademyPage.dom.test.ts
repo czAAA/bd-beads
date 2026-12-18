@@ -75,16 +75,13 @@ describe('AcademyPage (ticket 1392)', () => {
     expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Make a Project, put the first beads')
   })
 
-  it('has the Academy pill back to the index keeping the stage, On this page, and Try it in the editor in this tab', () => {
+  it('has the Academy pill back to the index keeping the stage, and On this page', () => {
     history.replaceState(null, '', `/academy/${FIRST}/?stage=weave`)
     const wrapper = page(FIRST)
     expect(wrapper.get('[data-testid="academy-back-to-index"]').attributes('href')).toBe('/academy/?stage=weave')
     const outline = wrapper.get('nav[aria-label="On this page"]')
     expect(outline.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([['Start a Project', '#start-a-project'], ['Put beads on the Canvas', '#put-beads-on-the-canvas'], ['Set a Frame when you need one', '#set-a-frame-when-you-need-one'], ['Where your work is kept', '#where-your-work-is-kept'], ['What to read next', '#what-to-read-next']])
     expect(wrapper.get('h2').attributes('id')).toBe('start-a-project')
-    const editor = wrapper.get('[data-testid="academy-try-editor"]')
-    expect(editor.attributes('href')).toBe('/app/')
-    expect(editor.attributes('target')).toBe('_self')
     // The first of the four has none before it and Starters after it.
     expect(wrapper.find('[data-testid="academy-tile-back"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="academy-tile-next"]').attributes('href')).toBe('/academy/starters/?stage=weave')
