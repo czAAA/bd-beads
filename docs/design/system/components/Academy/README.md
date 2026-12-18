@@ -94,4 +94,4 @@ only until it launches (1402). Drawn at iPad landscape (1366 × 1024), dark, Eng
 
 ## Still open
 
-- The articles themselves and their pictures; the list on the mockups is a draft.
+- The articles themselves and their pictures; the list on the mockups is a draft. Written so far (ticket 1400): Draw a peyote bracelet, Count your beads and Print the pattern, in every language.

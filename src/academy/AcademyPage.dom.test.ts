@@ -2,12 +2,11 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { savedProjectsAddress } from '../domain/openingAddress'
 import { en } from '../i18n/en'
-import { ru } from '../i18n/ru'
 import { loadLocale, useI18n } from '../i18n/useI18n'
 import { fakeFeedback } from '../testUtils/fakeFeedback'
 import AcademyPage from './AcademyPage.vue'
 
-const SAMPLE = 'how-an-article-is-written'
+const SAMPLE = 'draw-a-peyote-bracelet'
 
 function page(slug = '') {
   return mount(AcademyPage, { props: { slug, projectCount: 2, feedback: fakeFeedback() }, attachTo: document.body })
@@ -22,11 +21,12 @@ afterEach(() => {
 
 describe('AcademyPage (ticket 1392)', () => {
   it('is the Academy’s index of its articles, each card linking to its own address', () => {
+    history.replaceState(null, '', '/academy/?stage=draw')
     const wrapper = page()
     expect(wrapper.get('h1').text()).toBe(en.academy.title)
-    const card = wrapper.get('[data-testid="academy-area-start"] [data-testid="academy-card"]')
-    expect(card.text()).toContain('How an Academy article is written')
-    expect(card.attributes('href')).toBe(`/academy/${SAMPLE}/`)
+    const card = wrapper.get('[data-testid="academy-card"]')
+    expect(card.text()).toContain('Draw a peyote bracelet')
+    expect(card.attributes('href')).toBe(`/academy/${SAMPLE}/?stage=draw`)
     expect(document.title).toBe(`${en.academy.title} · ${en.app.title}`)
   })
 
@@ -57,17 +57,15 @@ describe('AcademyPage (ticket 1392)', () => {
 
   it('shows an article’s title, lead and body, its picture, drawing and demo in their places, and the page’s description', async () => {
     const wrapper = page(SAMPLE)
-    expect(wrapper.get('h1').text()).toBe('How an Academy article is written')
-    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['The file', 'What the body holds'])
-    expect(wrapper.get('[data-testid="academy-article"] a').attributes('href')).toBe('/app/')
-    expect(wrapper.get('[data-testid="academy-picture"] figcaption').text()).toBe('A peyote cuff, three rows in.')
-    expect(wrapper.get('[data-testid="academy-picture"] img').attributes('src')).toBe('/academy/pictures/peyote-cuff.webp')
-    expect(wrapper.find('[data-testid="academy-drawing"] svg[aria-hidden="true"]').exists()).toBe(true)
+    expect(wrapper.get('h1').text()).toBe('Draw a peyote bracelet')
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['What you are drawing', 'Start the Project', 'Pick the size for your wrist', 'Draw the pattern', 'Put a Frame round it'])
+    expect(wrapper.get('[data-testid="academy-picture"] figcaption').text()).toBe('The New Project form set to Peyote and Miyuki Delica 11/0.')
+    expect(wrapper.get('[data-testid="academy-picture"] img').attributes('src')).toBe('/academy/pictures/peyote-new-project.webp')
     await vi.dynamicImportSettled()
     expect(wrapper.find('[data-testid="academy-demo"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="academy-untranslated"]').exists()).toBe(false)
-    expect(document.title).toBe(`How an Academy article is written · ${en.app.title}`)
-    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('A sample that shows every part')
+    expect(document.title).toBe(`Draw a peyote bracelet · ${en.app.title}`)
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Set up a Peyote Project with Delica 11/0')
   })
 
   it('has the Academy pill back to the index keeping the stage, and On this page', () => {
@@ -75,21 +73,19 @@ describe('AcademyPage (ticket 1392)', () => {
     const wrapper = page(SAMPLE)
     expect(wrapper.get('[data-testid="academy-back-to-index"]').attributes('href')).toBe('/academy/?stage=weave')
     const outline = wrapper.get('nav[aria-label="On this page"]')
-    expect(outline.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([['The file', '#the-file'], ['What the body holds', '#what-the-body-holds']])
-    expect(wrapper.get('h2').attributes('id')).toBe('the-file')
-    // The one article has none before or after it.
+    expect(outline.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([['What you are drawing', '#what-you-are-drawing'], ['Start the Project', '#start-the-project'], ['Pick the size for your wrist', '#pick-the-size-for-your-wrist'], ['Draw the pattern', '#draw-the-pattern'], ['Put a Frame round it', '#put-a-frame-round-it']])
+    expect(wrapper.get('h2').attributes('id')).toBe('what-you-are-drawing')
+    // It is the first article, so it has a Next and no Back.
     expect(wrapper.find('[data-testid="academy-tile-back"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="academy-tile-next"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="academy-tile-next"]').exists()).toBe(true)
   })
 
-  it('shows the English article where the language has none, saying so in the language', async () => {
+  it('shows a language its own article, with no line about English', async () => {
     await loadLocale('ru')
     useI18n().setLocale('ru')
     const wrapper = page(SAMPLE)
-    const line = wrapper.get('[data-testid="academy-untranslated"]')
-    expect(line.text()).toBe(ru.academy.notTranslated)
-    expect(line.attributes('lang')).toBe('ru')
-    expect(wrapper.get('[data-testid="academy-article"]').attributes('lang')).toBe('en')
+    expect(wrapper.get('h1').text()).toBe('Нарисуйте браслет мозаичным плетением')
+    expect(wrapper.find('[data-testid="academy-untranslated"]').exists()).toBe(false)
   })
 
   it('leaves for the editor’s Projects library from the Menu, as the Academy holds none', async () => {
