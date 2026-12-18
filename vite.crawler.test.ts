@@ -305,7 +305,8 @@ describe('the built Homepage (ticket 1055)', () => {
     expect(shown).toBeDefined()
     const own = (words: typeof english) => words.articles.find(({ slug }) => slug === shown.slug)!
     const textOf = (kind: string, blocks: typeof shown.article.blocks) => {
-      const block = blocks.find((candidate) => candidate.kind === kind) as { text: { text: string }[] }
+      // A paragraph with bold or a link in it is built as markup, so the plain-text check takes one with none.
+      const block = blocks.find((candidate) => candidate.kind === kind && (candidate.kind !== 'paragraph' || candidate.text.every((run) => run.kind === 'text'))) as { text: { text: string }[] }
       return escapeHtml(block.text.map(({ text }) => text).join(''))
     }
     for (const [words, folder] of [[english, undefined], [russian, 'ru' as Locale]] as const) {
