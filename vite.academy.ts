@@ -2,7 +2,8 @@ import { readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { LOCALES, type Locale } from './src/domain/locale.ts'
-import { inLanguage } from './vite.crawler.ts'
+import { academyWordsIn, articlePageHtml, indexPageHtml } from './vite.academyPrerender.ts'
+import { inLanguage, SITE_URL } from './vite.crawler.ts'
 
 // The Academy's pages (ticket 1392, ADR 0111): the index and each Article in its own folder, at the main address and
 // in each language's folder, every one a copy of `academy/index.html`, so the host serves them with no rewrite rule
@@ -31,12 +32,14 @@ export function academyDevUrl(url: string): string {
 }
 
 /** Writes the Academy's pages at build time, and serves every Article's address from the one page in development. */
-export function academyPages(): Plugin {
+export function academyPages(site = process.env.SITE_URL || SITE_URL): Plugin {
   let root = ''
+  let define: Record<string, unknown> = {}
   return {
     name: 'bd-beads:academy-pages',
     configResolved(config) {
       root = config.root
+      define = config.define ?? {}
     },
     // After the crawler pages' plugin has taken the language's folder off the address (vite.crawler.ts).
     configureServer(server) {
@@ -47,15 +50,25 @@ export function academyPages(): Plugin {
     },
     generateBundle: {
       order: 'post',
-      handler(_options, bundle) {
+      async handler(_options, bundle) {
         const page = bundle[academyFile()]
         if (page?.type !== 'asset') throw new Error(`The build has no ${academyFile()} to write the Academy's pages from`)
         const template = String(page.source)
-        const slugs = articleSlugs(root)
-        for (const slug of slugs) this.emitFile({ type: 'asset', fileName: academyFile(undefined, slug), source: template })
+        // Each page holds its Article's words, from the app's own markdown module (ticket 1398).
+        const words = new Map(await Promise.all(LOCALES.map(async (locale) => [locale, await academyWordsIn(locale, root, define)] as const)))
+        const english = words.get('en')!
+        const slugs = english.articles.map(({ slug }) => slug)
+        const owned = (slug: string) => LOCALES.filter((locale) => words.get(locale)!.articles.find((shown) => shown.slug === slug && !shown.fallback))
+        page.source = indexPageHtml(template, english, site)
+        for (const slug of slugs) {
+          const shown = english.articles.find((candidate) => candidate.slug === slug)!
+          this.emitFile({ type: 'asset', fileName: academyFile(undefined, slug), source: articlePageHtml(template, english, shown, owned(slug), site) })
+        }
         for (const folder of LOCALES) {
+          const own = words.get(folder)!
           const html = inLanguage(template, folder, folder)
-          for (const slug of ['', ...slugs]) this.emitFile({ type: 'asset', fileName: academyFile(folder, slug || undefined), source: html })
+          this.emitFile({ type: 'asset', fileName: academyFile(folder), source: indexPageHtml(html, own, site) })
+          for (const shown of own.articles) this.emitFile({ type: 'asset', fileName: academyFile(folder, shown.slug), source: articlePageHtml(html, own, shown, owned(shown.slug), site) })
         }
       },
     },

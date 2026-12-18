@@ -6,6 +6,7 @@ import { build, resolveConfig } from 'vite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { LOCALES, type Locale } from './src/domain/locale.ts'
 import { academyDevUrl, academyFile, articleSlugs } from './vite.academy.ts'
+import { academyAddress, academyWordsIn } from './vite.academyPrerender.ts'
 import {
   alternateAddresses,
   copyHtml,
@@ -294,5 +295,33 @@ describe('the built Homepage (ticket 1055)', () => {
     expect(existsSync(join(outDir, academyFile(undefined, 'no-such-article')))).toBe(false)
     expect(built(SITEMAP_FILE)).not.toContain('academy')
     for (const { folder } of HOMEPAGES) expect(built(homepageFile(folder))).not.toContain('academy')
+  })
+
+  it('writes an Article’s title, a heading and a paragraph into its built page in two languages, an untranslated one in English with the English canonical address, and the index’s list of Articles (ticket 1398)', async () => {
+    const define = (await resolveConfig({ root: repo, configFile }, 'build')).define ?? {}
+    const english = await academyWordsIn('en', repo, define)
+    const russian = await academyWordsIn('ru', repo, define)
+    const shown = english.articles.find(({ article }) => article.blocks.some((block) => block.kind === 'heading') && article.blocks.some((block) => block.kind === 'paragraph'))!
+    expect(shown).toBeDefined()
+    const own = (words: typeof english) => words.articles.find(({ slug }) => slug === shown.slug)!
+    const textOf = (kind: string, blocks: typeof shown.article.blocks) => {
+      const block = blocks.find((candidate) => candidate.kind === kind) as { text: { text: string }[] }
+      return escapeHtml(block.text.map(({ text }) => text).join(''))
+    }
+    for (const [words, folder] of [[english, undefined], [russian, 'ru' as Locale]] as const) {
+      const html = built(academyFile(folder, shown.slug))
+      const page = own(words)
+      expect(html).toContain(`<h1>${escapeHtml(page.article.title)}</h1>`)
+      expect(html).toMatch(new RegExp(`<h[23]>[^<]*${textOf('heading', page.article.blocks).slice(0, 12)}`))
+      expect(html).toContain(textOf('paragraph', page.article.blocks))
+      expect(html).toContain(`<link rel="canonical" href="${academyAddress(SITE_URL, page.fallback ? 'en' : words.locale, shown.slug)}">`)
+      expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${academyAddress(SITE_URL, 'en', shown.slug)}">`)
+      expect(html).toContain(`<meta property="og:title" content="${escapeHtml(page.article.title)} · ${escapeHtml(words.siteName)}">`)
+      expect(html).toContain('<meta name="robots" content="noindex" />')
+    }
+    for (const [words, folder] of [[english, undefined], [russian, 'ru' as Locale]] as const) {
+      const html = built(academyFile(folder))
+      for (const { slug, article } of words.articles) expect(html).toContain(`<a href="${academyAddress(SITE_URL, words.locale, slug)}">${escapeHtml(article.title)}</a>`)
+    }
   })
 })
