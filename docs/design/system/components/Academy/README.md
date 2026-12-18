@@ -86,4 +86,4 @@ its addresses, the strip, the index (1394), search (1395) and the article page (
 
 ## Still open
 
-- The articles themselves and their pictures; the list on the mockups is a draft.
+- The articles of From pattern to piece and their pictures (1400, 1401); The app's Start is written (1399), the other areas of The app are not. The list on the mockups is a draft.

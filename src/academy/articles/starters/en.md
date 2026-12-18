@@ -1,0 +1,47 @@
+---
+title: Starters
+lead: A ready-made design in a Frame, drawn at the size you set.
+category: app
+area: start
+icon: frame
+readTime: 3
+order: 2
+---
+
+## What a Starter is
+
+A Starter is a design for one Frame, drawn at the size you set. It comes in four groups:
+
+- **Shapes**: triangle, warped square, kite, star and kaleidocycle, woven in panels joined at seams. Some carry a **Beta** mark.
+- **Earrings**: a brick stitch top with a strand under each bead of the base row, with a straight or a V fringe.
+- **Rings**: stripes, chevrons, diamonds or plaid.
+- **Bands**: the same four designs, as a strip for the wrist.
+
+The colors are real bead colors, so what you see is what you can buy.
+
+## Make a Project from one
+
+1. Open **New Project** in the **Menu** and press **Pick a starter**.
+2. Choose a group, then a design in it.
+3. Set the sizes with the − and + buttons. A Band asks for the **Width** in beads and the **Wrist** in centimeters, a Ring for the **Width** and the **Ring size**, Earrings for the **Width**, the **Top rows** and the **Fringe length**. The picture is redrawn as you change them.
+4. Read **Estimated size**: the size, the beads it takes, and for a Band the length left for the clasp.
+5. Press **Create Project**.
+
+::picture[The groups of Starters.](starters-gallery-en.webp)
+
+::picture[A Band: two sizes and its estimated size.](starters-setup-en.webp)
+
+Under **Beads and technique** are the Name, the Technique and the Bead. The Starter has filled them in, and you can change them.
+
+## Into a Project you already have
+
+Press the Project's name, then **Frame from starter**. The same steps follow, but the last button reads **Add Frame**. The Starter becomes a new Frame in your Project and never replaces one. A Project holds up to four Frames, and one **Undo** takes the new Frame away.
+
+## Worth knowing
+
+- The design is drawn once, when the Frame is made. After that its beads are ordinary beads: paint over them freely. Changing the size later does not redraw it, so make the Starter again for another size.
+- A Starter never starts empty. For a blank Canvas, make a Project without one.
+
+## What to read next
+
+To start from your own picture instead, read [Convert image](/academy/convert-image/).
