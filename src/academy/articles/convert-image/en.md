@@ -25,7 +25,7 @@ The steps are along the bottom: **Picture**, **Crop**, **Grid**, **Background**,
 3. **Grid.** The main choice: the part of the picture one cell covers becomes one bead. Pick the Technique and the Bead, then set the **Grid width**, or the **Width in beads** you want. The line under the panel gives the result in beads and centimeters, for example 50 × 41 beads · 6.5 × 6.6 cm. **Show the whole grid** to check it lines up to the far edge. This step opens its explanation by itself the first time.
 4. **Background.** Move **How much to take** until the background is taken and none of the subject. Fix what is wrong with the **Background** tool under the picture.
 5. **Colors.** **Beads from** picks a Color catalog or the picture's own colors. **Finish** keeps only the Finishes you tick. **Colors** sets how many colors the pattern uses.
-6. **Color by color.** Each row is a color found, the bead it becomes and how many beads it takes. **Change** picks another bead, and **Leave a color out** drops it. The total beads needed is shown.
+6. **Color by color.** Each row is a color found, the bead it becomes and how many beads it takes. **Change** picks another bead, and **Empty** leaves the color out until you press it again. **Leave a color out**, under the picture, does the same by a tap on the beads. The total beads needed is shown.
 
 ::picture[Grid: the cell on the picture becomes one bead.](convert-grid-en.webp)
 

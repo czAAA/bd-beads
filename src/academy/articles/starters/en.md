@@ -12,7 +12,7 @@ order: 2
 
 A Starter is a design for one Frame, drawn at the size you set. It comes in four groups:
 
-- **Shapes**: triangle, warped square, kite, star and kaleidocycle, woven in panels joined at seams. Some carry a **Beta** mark.
+- **Shapes**: triangle, warped square, kite, star and kaleidocycle, woven in panels joined at seams. Each carries a **Beta** mark.
 - **Earrings**: a brick stitch top with a strand under each bead of the base row, with a straight or a V fringe.
 - **Rings**: stripes, chevrons, diamonds or plaid.
 - **Bands**: the same four designs, as a strip for the wrist.
@@ -35,7 +35,7 @@ Under **Beads and technique** are the Name, the Technique and the Bead. The Star
 
 ## Into a Project you already have
 
-Press the Project's name, then **Frame from starter**. The same steps follow, but the last button reads **Add Frame**. The Starter becomes a new Frame in your Project and never replaces one. A Project holds up to four Frames, and one **Undo** takes the new Frame away.
+Press the Project's name, then **Frame from starter** (under **add a frame**, which folds shut once the Project has a Frame). The same steps follow, but the last button reads **Add Frame**. The Starter becomes a new Frame in your Project and never replaces one. A Project holds up to four Frames, and one **Undo** takes the new Frame away.
 
 ## Worth knowing
 

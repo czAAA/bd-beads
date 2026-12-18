@@ -12,7 +12,7 @@ order: 2
 
 Un punto de partida es un diseño para un marco, dibujado al tamaño que elijas. Hay cuatro grupos:
 
-- **Formas**: triángulo, cuadrado alabeado, cometa, estrella y kaleidociclo, tejidos en paneles unidos por costuras. Algunos llevan la marca **Beta**.
+- **Formas**: triángulo, cuadrado alabeado, cometa, estrella y kaleidociclo, tejidos en paneles unidos por costuras. Todos llevan la marca **Beta**.
 - **Pendientes**: una parte superior en punto ladrillo con un hilo bajo cada cuenta de la fila base, con flequillo recto o en V.
 - **Anillos**: rayas, galones, rombos o cuadros.
 - **Pulseras**: los mismos cuatro diseños, como una tira para la muñeca.
@@ -35,7 +35,7 @@ En «Cuentas y técnica» están el nombre, la técnica y la cuenta. El punto de
 
 ## En un proyecto que ya tienes
 
-Pulsa el nombre del proyecto y luego «Marco desde un punto de partida». Los pasos son los mismos, pero el último botón dice «Añadir marco». El punto de partida se convierte en un marco nuevo del proyecto y nunca sustituye a uno. Un proyecto admite hasta cuatro marcos, y un «Deshacer» quita el nuevo.
+Pulsa el nombre del proyecto y luego «Marco desde un punto de partida» (en «añadir un marco», que se pliega cuando el proyecto ya tiene un marco). Los pasos son los mismos, pero el último botón dice «Añadir marco». El punto de partida se convierte en un marco nuevo del proyecto y nunca sustituye a uno. Un proyecto admite hasta cuatro marcos, y un «Deshacer» quita el nuevo.
 
 ## Conviene saber
 

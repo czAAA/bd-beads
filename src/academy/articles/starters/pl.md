@@ -12,7 +12,7 @@ order: 2
 
 Starter to wzór dla jednej ramki, narysowany w rozmiarze, który ustawisz. Są cztery grupy:
 
-- **Kształty**: trójkąt, skręcony kwadrat, latawiec, gwiazda i kaleidocykl, plecione w panelach połączonych szwami. Niektóre mają znaczek **Beta**.
+- **Kształty**: trójkąt, skręcony kwadrat, latawiec, gwiazda i kaleidocykl, plecione w panelach połączonych szwami. Każdy ma znaczek **Beta**.
 - **Kolczyki**: góra ściegiem ceglastym i nitka pod każdym koralikiem rzędu podstawy, z frędzlami prostymi lub w kształcie V.
 - **Pierścionki**: paski, jodełka, romby albo krata.
 - **Bransoletki**: te same cztery wzory, jako pasek na nadgarstek.
@@ -35,7 +35,7 @@ W „Koraliki i technika” są nazwa, technika i koralik. Starter już je wype�
 
 ## W projekcie, który już masz
 
-Naciśnij nazwę projektu, potem „Ramka ze startera”. Kroki są te same, ale ostatni przycisk nazywa się „Dodaj ramkę”. Starter staje się nową ramką w projekcie i nigdy nie zastępuje istniejącej. Projekt mieści do czterech ramek, a jedno „Cofnij” usuwa nową.
+Naciśnij nazwę projektu, potem „Ramka ze startera” (w sekcji „dodaj ramkę”, która zwija się, gdy projekt ma już ramkę). Kroki są te same, ale ostatni przycisk nazywa się „Dodaj ramkę”. Starter staje się nową ramką w projekcie i nigdy nie zastępuje istniejącej. Projekt mieści do czterech ramek, a jedno „Cofnij” usuwa nową.
 
 ## Warto wiedzieć
 

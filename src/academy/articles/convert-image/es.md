@@ -25,7 +25,7 @@ Los pasos están abajo: **Imagen**, **Recorte**, **Cuadrícula**, **Fondo**, **C
 3. **Cuadrícula.** La elección principal: la parte de la imagen que cubre una celda se convierte en una cuenta. Elige la técnica y la cuenta, y fija el «Ancho de cuadrícula» o el «Ancho en cuentas» que quieras. La línea bajo el panel da el resultado en cuentas y centímetros, por ejemplo 50 × 41 cuentas · 6,5 × 6,6 cm. Usa «Mostrar toda la cuadrícula» para comprobar que encaja hasta el borde lejano. La primera vez, este paso abre solo su explicación.
 4. **Fondo.** Mueve «Cuánto tomar» hasta que se lleve el fondo y nada del motivo. Corrige lo que falle con la herramienta «Fondo» bajo la imagen.
 5. **Colores.** «Cuentas de» elige un catálogo de colores o los colores de la propia imagen. «Acabado» conserva solo los acabados que marques. «Colores» fija cuántos colores usa el patrón.
-6. **Color por color.** Cada fila es un color encontrado, la cuenta en que se convierte y cuántas lleva. «Cambiar» elige otra cuenta, y «Dejar fuera un color» lo descarta. Abajo se muestra el total de cuentas necesarias.
+6. **Color por color.** Cada fila es un color encontrado, la cuenta en que se convierte y cuántas lleva. «Cambiar» elige otra cuenta, y «Vacío» deja fuera el color hasta que lo pulses otra vez. «Dejar fuera un color», bajo la imagen, hace lo mismo tocando las cuentas. Abajo se muestra el total de cuentas necesarias.
 
 ::picture[Cuadrícula: la celda sobre la imagen se convierte en una cuenta.](convert-grid-es.webp)
 
