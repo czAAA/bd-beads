@@ -10,6 +10,10 @@ _Avoid_: help, docs, wiki, tutorials, learning center
 One page of the Academy: a title, a lead, a read time and a body of text, pictures, hand-drawn drawings and live demos, filed under From pattern to piece (a Stage and a Technique, or All) or The app (an area). It is written once per language; a language without its own shows the English one, saying it isn't translated yet. Its address is its slug, in English in every language (`/academy/draw-a-peyote-bracelet/`).
 _Avoid_: post, guide, lesson, tutorial, page (alone)
 
+**Live demo**:
+A figure in an Article that plays a Project on the editor's own drawing: its Frame on its Margin sheet, filled one bead at a time in the order the Frame is woven, then stopped; Pause and Play in its head, Play after the end starting it again (ticket 1397; Academy card, Live demo). It plays only while it is on screen, and with reduced motion shows its end. It is only to watch, as What's inside's demo is: nothing in it can be pressed, and it touches no library, Palette, setting or Undo. **Open editor from here** in its foot, and the Article's **Try it in the editor**, keep a copy of its Project in the beader's library and open the editor on it, by What's inside's path. Written in the Article's body as `::demo[name]` on a line of its own; its Project is the file `name.openbeads` (a Project file as the editor saves it) beside the Article's language files, shared by every language. A named demo without its file fails a test.
+_Avoid_: animation, video, preview, the demo (alone, which is What's inside's)
+
 **Stage**:
 One of the four steps From pattern to piece walks, in order: 1 Draw, 2 Export, 3 Weave, 4 Finish. Every Article of that category belongs to one.
 _Avoid_: step (the converter's), phase, level, chapter

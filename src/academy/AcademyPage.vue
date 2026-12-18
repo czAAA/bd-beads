@@ -16,6 +16,7 @@ import { usePenInputMode } from '../composables/shell/usePenInputMode'
 import { useToasts } from '../composables/ui/useToasts'
 import { signInAddress } from '../domain/account'
 import { newProjectAddress, savedProjectsAddress } from '../domain/openingAddress'
+import type { Project } from '../domain/project'
 import { editorUrl } from '../homepage/homepageRoute'
 import { pagesBase } from '../i18n/addressLocale'
 import { provideI18n } from '../i18n/useI18n'
@@ -47,6 +48,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** Leaves for another page of the app, at this address. */
   leave: [address: string]
+  /** An Article's live demo's Open editor from here (ticket 1397): the editor on a copy of its Project. */
+  openDemoCopy: [project: Project]
 }>()
 
 const { t, locale, setLocale } = provideI18n()
@@ -173,7 +176,7 @@ watch(menuOpen, (open) => open && accountFlow.askAgain())
 
     <!-- Running text: titles and links wrap as they need to. -->
     <main class="academy__page" data-wrap-ok>
-      <AcademyArticle v-if="shown" :shown="shown" :articles="articles" :editor="editor" :stage="stage.chosen.value" />
+      <AcademyArticle v-if="shown" :shown="shown" :articles="articles" :editor="editor" :stage="stage.chosen.value" @open-demo-copy="emit('openDemoCopy', $event)" />
       <AcademyIndex v-else :articles="articles" :chosen="stage.chosen.value" @choose="stage.choose" />
     </main>
   </div>

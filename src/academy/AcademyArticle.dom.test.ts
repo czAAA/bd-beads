@@ -1,8 +1,12 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { createProject } from '../domain/createProject'
 import type { Article } from '../domain/academyArticle'
 import AcademyArticle from './AcademyArticle.vue'
 import type { ShownArticle } from './articles'
+
+const DEMO = createProject({ name: 'Demo heart', technique: 'peyote', beadId: 'miyuki/delica/11-0', size: { unit: 'beads', width: 4, height: 4 } })
+vi.mock('./demoProject', () => ({ demoProject: vi.fn(async () => DEMO) }))
 
 const category: Article['category'] = { kind: 'pattern-to-piece', stage: 1, technique: 'all' }
 const shown = (slug: string, order: number, fallback = false): ShownArticle => ({
@@ -27,5 +31,34 @@ describe('an Article’s end (ticket 1396)', () => {
     expect(article('first').find('[data-testid="academy-tile-back"]').exists()).toBe(false)
     expect(article('first').find('[data-testid="academy-tile-next"]').exists()).toBe(true)
     expect(article('third').find('[data-testid="academy-tile-next"]').exists()).toBe(false)
+  })
+})
+
+describe('an Article’s live demo (ticket 1397)', () => {
+  const withDemo: ShownArticle = { slug: 'with-demo', fallback: false, article: { ...ALL[0]!.article, blocks: [{ kind: 'paragraph', text: [{ kind: 'text', text: 'Before' }] }, { kind: 'demo', name: 'heart' }] } }
+  const demoArticle = () => mount(AcademyArticle, { props: { shown: withDemo, articles: [withDemo], editor: '/app/' } })
+
+  it('shows the demo where the article names it, and its Open editor from here opens a copy of its Project', async () => {
+    const wrapper = demoArticle()
+    await vi.dynamicImportSettled()
+    await flushPromises()
+    const demo = wrapper.get('[data-testid="academy-demo"]')
+    expect(demo.element.previousElementSibling?.textContent).toBe('Before')
+    expect(demo.get('[data-testid="academy-demo-body"]').attributes()).toHaveProperty('inert')
+    await demo.get('[data-testid="academy-demo-open"]').trigger('click')
+    expect(wrapper.emitted('openDemoCopy')).toEqual([[DEMO]])
+  })
+
+  it('has Try it in the editor open a copy of its demo’s Project, and a plain link where the article has no demo', async () => {
+    const wrapper = demoArticle()
+    const tryIt = wrapper.get('[data-testid="academy-try-editor"]')
+    expect(tryIt.attributes('href')).toBeUndefined()
+    await tryIt.trigger('click')
+    await vi.dynamicImportSettled()
+    await flushPromises()
+    expect(wrapper.emitted('openDemoCopy')).toEqual([[DEMO]])
+    const link = article('first').get('[data-testid="academy-try-editor"]')
+    expect(link.attributes('href')).toBe('/app/')
+    expect(link.attributes('target')).toBe('_self')
   })
 })
