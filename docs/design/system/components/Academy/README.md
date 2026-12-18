@@ -91,7 +91,3 @@ only until it launches (1402). Drawn at iPad landscape (1366 × 1024), dark, Eng
 - **On this page** is a `nav` with that name. The search field is labelled **Search the Academy**; its result count
   is announced.
 - Every drawing is decoration: the words beside it carry the meaning.
-
-## Still open
-
-- The articles themselves and their pictures; the list on the mockups is a draft.

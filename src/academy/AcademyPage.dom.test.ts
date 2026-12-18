@@ -1,23 +1,12 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { savedProjectsAddress } from '../domain/openingAddress'
 import { en } from '../i18n/en'
 import { loadLocale, useI18n } from '../i18n/useI18n'
 import { fakeFeedback } from '../testUtils/fakeFeedback'
 import AcademyPage from './AcademyPage.vue'
 
-const SAMPLE = 'start-a-peyote-band'
-/** Its headings, each with its address on the page. */
-const HEADINGS = [
-  ['What you need', 'what-you-need'],
-  ['Thread the needle', 'thread-the-needle'],
-  ['Add a stop bead', 'add-a-stop-bead'],
-  ['String rows 1 and 2', 'string-rows-1-and-2'],
-  ['Weave row 3', 'weave-row-3'],
-  ['Row 4, and every row after', 'row-4-and-every-row-after'],
-  ['Tension', 'tension'],
-  ['Even count and odd count', 'even-count-and-odd-count'],
-]
+const SAMPLE = 'draw-a-peyote-bracelet'
 
 function page(slug = '') {
   return mount(AcademyPage, { props: { slug, projectCount: 2, feedback: fakeFeedback() }, attachTo: document.body })
@@ -31,13 +20,13 @@ afterEach(() => {
 })
 
 describe('AcademyPage (ticket 1392)', () => {
-  it('is the Academy’s index of its articles, each card linking to its own address', async () => {
+  it('is the Academy’s index of its articles, each card linking to its own address', () => {
+    history.replaceState(null, '', '/academy/?stage=draw')
     const wrapper = page()
     expect(wrapper.get('h1').text()).toBe(en.academy.title)
-    await wrapper.get('[data-testid="academy-stage-3"]').trigger('click')
-    const card = wrapper.get('[data-testid="academy-stage-articles"] [data-testid="academy-card"]')
-    expect(card.text()).toContain('Start a peyote band')
-    expect(card.attributes('href')).toBe(`/academy/${SAMPLE}/?stage=weave`)
+    const card = wrapper.get('[data-testid="academy-card"]')
+    expect(card.text()).toContain('Draw a peyote bracelet')
+    expect(card.attributes('href')).toBe(`/academy/${SAMPLE}/?stage=draw`)
     expect(document.title).toBe(`${en.academy.title} · ${en.app.title}`)
   })
 
@@ -66,15 +55,17 @@ describe('AcademyPage (ticket 1392)', () => {
     expect(strip.find('[data-testid="language-switcher"]').exists()).toBe(true)
   })
 
-  it('shows an article’s title, lead and body, its drawings in their places, and the page’s description', () => {
+  it('shows an article’s title, lead and body, its picture, drawing and demo in their places, and the page’s description', async () => {
     const wrapper = page(SAMPLE)
-    expect(wrapper.get('h1').text()).toBe('Start a peyote band')
-    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(HEADINGS.map(([title]) => title))
-    expect(wrapper.get('[data-testid="academy-article"] p a').attributes('href')).toBe('../weave-in-the-thread-ends/')
-    expect(wrapper.findAll('[data-testid="academy-drawing"] > [aria-hidden="true"]')).toHaveLength(3)
+    expect(wrapper.get('h1').text()).toBe('Draw a peyote bracelet')
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['What you are drawing', 'Start the Project', 'Pick the size for your wrist', 'Draw the pattern', 'Put a Frame round it'])
+    expect(wrapper.get('[data-testid="academy-picture"] figcaption').text()).toBe('The New Project form set to Peyote and Miyuki Delica 11/0.')
+    expect(wrapper.get('[data-testid="academy-picture"] img').attributes('src')).toBe('/academy/pictures/peyote-new-project.webp')
+    await vi.dynamicImportSettled()
+    expect(wrapper.find('[data-testid="academy-demo"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="academy-untranslated"]').exists()).toBe(false)
-    expect(document.title).toBe(`Start a peyote band · ${en.app.title}`)
-    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('String the first two rows in one go')
+    expect(document.title).toBe(`Draw a peyote bracelet · ${en.app.title}`)
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Set up a Peyote Project with Delica 11/0')
   })
 
   it('has the Academy pill back to the index keeping the stage, and On this page', () => {
@@ -82,18 +73,28 @@ describe('AcademyPage (ticket 1392)', () => {
     const wrapper = page(SAMPLE)
     expect(wrapper.get('[data-testid="academy-back-to-index"]').attributes('href')).toBe('/academy/?stage=weave')
     const outline = wrapper.get('nav[aria-label="On this page"]')
-    expect(outline.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual(HEADINGS.map(([title, id]) => [title, `#${id}`]))
-    expect(wrapper.get('h2').attributes('id')).toBe('what-you-need')
-    expect(wrapper.get('[data-testid="academy-tile-next"]').text()).toBe('NextFollow the pattern row by row')
+    expect(outline.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([['What you are drawing', '#what-you-are-drawing'], ['Start the Project', '#start-the-project'], ['Pick the size for your wrist', '#pick-the-size-for-your-wrist'], ['Draw the pattern', '#draw-the-pattern'], ['Put a Frame round it', '#put-a-frame-round-it']])
+    expect(wrapper.get('h2').attributes('id')).toBe('what-you-are-drawing')
+    // It is the first article, so it has a Next and no Back.
+    expect(wrapper.find('[data-testid="academy-tile-back"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="academy-tile-next"]').exists()).toBe(true)
   })
 
-  it('shows a language its own article, with no line saying it isn’t translated', async () => {
+  it('shows a language its own article, with no line about English', async () => {
     await loadLocale('ru')
     useI18n().setLocale('ru')
     const wrapper = page(SAMPLE)
-    expect(wrapper.get('h1').text()).toBe('Начните полосу мозаичным плетением')
+    expect(wrapper.get('h1').text()).toBe('Нарисуйте браслет мозаичным плетением')
     expect(wrapper.find('[data-testid="academy-untranslated"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="academy-article"]').attributes('lang')).toBeUndefined()
+  })
+
+  it('shows a Weave article’s steps, its hand-drawn drawings and its link to a Finish article (ticket 1401)', () => {
+    const wrapper = page('start-a-peyote-band')
+    expect(wrapper.get('h1').text()).toBe('Start a peyote band')
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['What you need', 'Thread the needle', 'Add a stop bead', 'String rows 1 and 2', 'Weave row 3', 'Row 4, and every row after', 'Tension', 'Even count and odd count'])
+    expect(wrapper.get('[data-testid="academy-article"] p a').attributes('href')).toBe('../weave-in-the-thread-ends/')
+    expect(wrapper.findAll('[data-testid="academy-drawing"] > [aria-hidden="true"]')).toHaveLength(3)
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('String the first two rows in one go')
   })
 
   it('leaves for the editor’s Projects library from the Menu, as the Academy holds none', async () => {

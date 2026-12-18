@@ -65,16 +65,9 @@ describe('an Article’s live demo (ticket 1397)', () => {
   })
 })
 
-// The blocks no written Article holds yet, and the English shown in another language, drawn from a made-up Article.
-describe('an Article’s picture and its fallback (ticket 1396)', () => {
+// The English shown in another language, drawn from a made-up Article, as every written one is translated.
+describe('an Article’s fallback (ticket 1396)', () => {
   afterEach(() => useI18n().setLocale('en'))
-
-  it('shows a picture on its board with its caption', () => {
-    const withPicture: ShownArticle = { ...ALL[0]!, article: { ...ALL[0]!.article, blocks: [{ kind: 'picture', file: 'cuff.webp', caption: 'A peyote cuff, three rows in.' }] } }
-    const picture = mount(AcademyArticle, { props: { shown: withPicture, articles: [withPicture], editor: '/app/' } }).get('[data-testid="academy-picture"]')
-    expect(picture.get('figcaption').text()).toBe('A peyote cuff, three rows in.')
-    expect(picture.get('img').attributes('src')).toBe('/academy/pictures/cuff.webp')
-  })
 
   it('shows the English article where the language has none, saying so in the language', async () => {
     await loadLocale('ru')
