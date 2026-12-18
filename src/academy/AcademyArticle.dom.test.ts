@@ -1,7 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createProject } from '../domain/createProject'
 import type { Article } from '../domain/academyArticle'
+import { ru } from '../i18n/ru'
+import { loadLocale, useI18n } from '../i18n/useI18n'
 import AcademyArticle from './AcademyArticle.vue'
 import type { ShownArticle } from './articles'
 
@@ -60,5 +62,27 @@ describe('an Article’s live demo (ticket 1397)', () => {
     const link = article('first').get('[data-testid="academy-try-editor"]')
     expect(link.attributes('href')).toBe('/app/')
     expect(link.attributes('target')).toBe('_self')
+  })
+})
+
+// The blocks no written Article holds yet, and the English shown in another language, drawn from a made-up Article.
+describe('an Article’s picture and its fallback (ticket 1396)', () => {
+  afterEach(() => useI18n().setLocale('en'))
+
+  it('shows a picture on its board with its caption', () => {
+    const withPicture: ShownArticle = { ...ALL[0]!, article: { ...ALL[0]!.article, blocks: [{ kind: 'picture', file: 'cuff.webp', caption: 'A peyote cuff, three rows in.' }] } }
+    const picture = mount(AcademyArticle, { props: { shown: withPicture, articles: [withPicture], editor: '/app/' } }).get('[data-testid="academy-picture"]')
+    expect(picture.get('figcaption').text()).toBe('A peyote cuff, three rows in.')
+    expect(picture.get('img').attributes('src')).toBe('/academy/pictures/cuff.webp')
+  })
+
+  it('shows the English article where the language has none, saying so in the language', async () => {
+    await loadLocale('ru')
+    useI18n().setLocale('ru')
+    const wrapper = article('third')
+    const line = wrapper.get('[data-testid="academy-untranslated"]')
+    expect(line.text()).toBe(ru.academy.notTranslated)
+    expect(line.attributes('lang')).toBe('ru')
+    expect(wrapper.get('[data-testid="academy-article"]').attributes('lang')).toBe('en')
   })
 })

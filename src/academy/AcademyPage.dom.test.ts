@@ -1,13 +1,23 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { savedProjectsAddress } from '../domain/openingAddress'
 import { en } from '../i18n/en'
-import { ru } from '../i18n/ru'
 import { loadLocale, useI18n } from '../i18n/useI18n'
 import { fakeFeedback } from '../testUtils/fakeFeedback'
 import AcademyPage from './AcademyPage.vue'
 
-const SAMPLE = 'how-an-article-is-written'
+const SAMPLE = 'start-a-peyote-band'
+/** Its headings, each with its address on the page. */
+const HEADINGS = [
+  ['What you need', 'what-you-need'],
+  ['Thread the needle', 'thread-the-needle'],
+  ['Add a stop bead', 'add-a-stop-bead'],
+  ['String rows 1 and 2', 'string-rows-1-and-2'],
+  ['Weave row 3', 'weave-row-3'],
+  ['Row 4, and every row after', 'row-4-and-every-row-after'],
+  ['Tension', 'tension'],
+  ['Even count and odd count', 'even-count-and-odd-count'],
+]
 
 function page(slug = '') {
   return mount(AcademyPage, { props: { slug, projectCount: 2, feedback: fakeFeedback() }, attachTo: document.body })
@@ -21,12 +31,13 @@ afterEach(() => {
 })
 
 describe('AcademyPage (ticket 1392)', () => {
-  it('is the Academy’s index of its articles, each card linking to its own address', () => {
+  it('is the Academy’s index of its articles, each card linking to its own address', async () => {
     const wrapper = page()
     expect(wrapper.get('h1').text()).toBe(en.academy.title)
-    const card = wrapper.get('[data-testid="academy-area-start"] [data-testid="academy-card"]')
-    expect(card.text()).toContain('How an Academy article is written')
-    expect(card.attributes('href')).toBe(`/academy/${SAMPLE}/`)
+    await wrapper.get('[data-testid="academy-stage-3"]').trigger('click')
+    const card = wrapper.get('[data-testid="academy-stage-articles"] [data-testid="academy-card"]')
+    expect(card.text()).toContain('Start a peyote band')
+    expect(card.attributes('href')).toBe(`/academy/${SAMPLE}/?stage=weave`)
     expect(document.title).toBe(`${en.academy.title} · ${en.app.title}`)
   })
 
@@ -55,19 +66,15 @@ describe('AcademyPage (ticket 1392)', () => {
     expect(strip.find('[data-testid="language-switcher"]').exists()).toBe(true)
   })
 
-  it('shows an article’s title, lead and body, its picture, drawing and demo in their places, and the page’s description', async () => {
+  it('shows an article’s title, lead and body, its drawings in their places, and the page’s description', () => {
     const wrapper = page(SAMPLE)
-    expect(wrapper.get('h1').text()).toBe('How an Academy article is written')
-    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['The file', 'What the body holds'])
-    expect(wrapper.get('[data-testid="academy-article"] a').attributes('href')).toBe('/app/')
-    expect(wrapper.get('[data-testid="academy-picture"] figcaption').text()).toBe('A peyote cuff, three rows in.')
-    expect(wrapper.get('[data-testid="academy-picture"] img').attributes('src')).toBe('/academy/pictures/peyote-cuff.webp')
-    expect(wrapper.find('[data-testid="academy-drawing"] svg[aria-hidden="true"]').exists()).toBe(true)
-    await vi.dynamicImportSettled()
-    expect(wrapper.find('[data-testid="academy-demo"]').exists()).toBe(true)
+    expect(wrapper.get('h1').text()).toBe('Start a peyote band')
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(HEADINGS.map(([title]) => title))
+    expect(wrapper.get('[data-testid="academy-article"] p a').attributes('href')).toBe('../weave-in-the-thread-ends/')
+    expect(wrapper.findAll('[data-testid="academy-drawing"] > [aria-hidden="true"]')).toHaveLength(3)
     expect(wrapper.find('[data-testid="academy-untranslated"]').exists()).toBe(false)
-    expect(document.title).toBe(`How an Academy article is written · ${en.app.title}`)
-    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('A sample that shows every part')
+    expect(document.title).toBe(`Start a peyote band · ${en.app.title}`)
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('String the first two rows in one go')
   })
 
   it('has the Academy pill back to the index keeping the stage, and On this page', () => {
@@ -75,21 +82,18 @@ describe('AcademyPage (ticket 1392)', () => {
     const wrapper = page(SAMPLE)
     expect(wrapper.get('[data-testid="academy-back-to-index"]').attributes('href')).toBe('/academy/?stage=weave')
     const outline = wrapper.get('nav[aria-label="On this page"]')
-    expect(outline.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([['The file', '#the-file'], ['What the body holds', '#what-the-body-holds']])
-    expect(wrapper.get('h2').attributes('id')).toBe('the-file')
-    // The one article has none before or after it.
-    expect(wrapper.find('[data-testid="academy-tile-back"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="academy-tile-next"]').exists()).toBe(false)
+    expect(outline.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual(HEADINGS.map(([title, id]) => [title, `#${id}`]))
+    expect(wrapper.get('h2').attributes('id')).toBe('what-you-need')
+    expect(wrapper.get('[data-testid="academy-tile-next"]').text()).toBe('NextFollow the pattern row by row')
   })
 
-  it('shows the English article where the language has none, saying so in the language', async () => {
+  it('shows a language its own article, with no line saying it isn’t translated', async () => {
     await loadLocale('ru')
     useI18n().setLocale('ru')
     const wrapper = page(SAMPLE)
-    const line = wrapper.get('[data-testid="academy-untranslated"]')
-    expect(line.text()).toBe(ru.academy.notTranslated)
-    expect(line.attributes('lang')).toBe('ru')
-    expect(wrapper.get('[data-testid="academy-article"]').attributes('lang')).toBe('en')
+    expect(wrapper.get('h1').text()).toBe('Начните полосу мозаичным плетением')
+    expect(wrapper.find('[data-testid="academy-untranslated"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="academy-article"]').attributes('lang')).toBeUndefined()
   })
 
   it('leaves for the editor’s Projects library from the Menu, as the Academy holds none', async () => {

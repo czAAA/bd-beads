@@ -5,19 +5,19 @@ import { LOCALES } from '../domain/locale'
 import { articleIn, articlesIn } from './articles'
 import { DRAWINGS } from './drawings'
 
-const SAMPLE = 'how-an-article-is-written'
+const SLUG = 'start-a-peyote-band'
 
 describe('the Academy’s articles (ticket 1392)', () => {
   // Each line is an article a language shows in English: translating it removes its line here, a new English-only
   // article adds its own, so none is missing unnoticed.
   it('lists every article and language that falls back to English', () => {
     const fallbacks = articlesIn('en').flatMap(({ slug }) => LOCALES.filter((locale) => articleIn(slug, locale)!.fallback).map((locale) => ({ slug, locale })))
-    expect(fallbacks).toEqual(['ru', 'uk', 'be', 'zh', 'es', 'pl'].map((locale) => ({ slug: SAMPLE, locale })))
+    expect(fallbacks).toEqual([])
   })
 
-  it('shows a language its own file, and the English one with the fallback marked where it has none', () => {
-    expect(articleIn(SAMPLE, 'en')).toMatchObject({ slug: SAMPLE, fallback: false, article: { title: 'How an Academy article is written' } })
-    expect(articleIn(SAMPLE, 'ru')).toMatchObject({ slug: SAMPLE, fallback: true, article: { title: 'How an Academy article is written' } })
+  it('shows a language its own file', () => {
+    expect(articleIn(SLUG, 'en')).toMatchObject({ slug: SLUG, fallback: false, article: { title: 'Start a peyote band' } })
+    expect(articleIn(SLUG, 'ru')).toMatchObject({ slug: SLUG, fallback: false, article: { title: 'Начните полосу мозаичным плетением' } })
   })
 
   it('knows no article at an unknown slug', () => {
