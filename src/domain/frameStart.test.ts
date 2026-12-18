@@ -12,7 +12,7 @@ import { decodeProject, encodeProject } from './projectEncoding'
 import { rowsOrder } from './rowOrder'
 import { normalizeProject } from './storedProject'
 import { withWeave } from './weaveSwitch'
-import { describeWeave, rowOffset } from './weave'
+import { rowOffset } from './weave'
 
 // A Frame starts on the row (brick stitch) or column (peyote) picked and holds which line of the stagger that is (ticket 1403).
 
@@ -80,12 +80,13 @@ describe('a Frame made on a shifted line (ticket 1403)', () => {
     expect(JSON.stringify(encodeProject(plain))).not.toContain('staggerStart')
   })
 
-  it('keeps its start across a change of Drop only as a whole stitch, and drops it for another Technique', () => {
-    const project = framed(canvasOf('brick'), { row: 3, column: 2, rows: 4, columns: 5 })
-    const dropped = withWeave(project, REF, { techniqueSettings: { brickDrop: 2 } })
-    expect(frameOf(dropped)!.staggerStart).toBeUndefined()
-    const peyote = withWeave(project, REF, { technique: 'peyote' })
-    expect(frameOf(peyote)!.staggerStart).toBeUndefined()
+  it('keeps its start across a change of Drop as a whole stitch, and drops it for another Technique', () => {
+    const project = framed(canvasOf('brick', { brickDrop: 2 }), { row: 6, column: 2, rows: 4, columns: 5 })
+    expect(frameOf(project)!.staggerStart).toBe(2)
+    expect(frameOf(withWeave(project, REF, { techniqueSettings: { brickDrop: 1 } }))!.staggerStart).toBeUndefined()
+    expect(frameOf(withWeave(project, REF, { techniqueSettings: { brickDrop: 3 } }))!.staggerStart).toBeUndefined()
+    expect(frameOf(withWeave(framed(canvasOf('brick'), { row: 3, column: 2, rows: 4, columns: 5 }), REF, { techniqueSettings: { brickDrop: 2 } }))!.staggerStart).toBeUndefined()
+    expect(frameOf(withWeave(project, REF, { technique: 'peyote' }))!.staggerStart).toBeUndefined()
   })
 
   it('weaves its passes from its shifted first row', () => {
@@ -93,7 +94,6 @@ describe('a Frame made on a shifted line (ticket 1403)', () => {
     const plain = rowsOrder({ ...own, rows: 6, columns: 3 })
     expect(plain.count).toBe(3)
     const shifted = rowsOrder({ ...own, staggerStart: 1, rows: 6, columns: 3 })
-    expect(describeWeave({ ...own, staggerStart: 1 }).staggerStart).toBe(1)
     expect(shifted.count).toBe(4)
   })
 

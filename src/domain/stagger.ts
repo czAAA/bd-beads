@@ -28,6 +28,13 @@ export function staggerOf(weave: Weave): Stagger | undefined {
 /** Where the Weave's stagger starts: the line of its cycle the layer's own first line is (ticket 1403). */
 export const staggerStartOf = (weave: Weave): number => describeWeave(weave).staggerStart
 
+/** How many lines a stitch takes along each axis (ticket 1403): a Drop's N where that axis staggers, else 1. What a Frame's
+ * start and its top or left edge go by, so no stitch is split. */
+export function stitchOf(weave: Weave): { rows: number; columns: number } {
+  const stagger = staggerOf(weave)
+  return { rows: stagger?.along === 'rows' ? stagger.drop : 1, columns: stagger?.along === 'columns' ? stagger.drop : 1 }
+}
+
 export const mod = (value: number, by: number): number => ((value % by) + by) % by
 
 /** Whether a line sits half a bead along (1) or not (0). */

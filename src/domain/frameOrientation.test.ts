@@ -173,10 +173,10 @@ describe("a turned Frame's handles, steppers and typed size (ticket 1016)", () =
     }
   })
 
-  it('moves its own top or left edge by a whole cycle on whichever seen edge it lies (peyote)', () => {
-    // A quarter turn puts a peyote Frame's own left edge on top as seen: a row up there is two own columns.
+  it('moves its own top or left edge a stitch at a time on whichever seen edge it lies (peyote, ticket 1403)', () => {
+    // A quarter turn puts a peyote Frame's own left edge on top as seen: a row up there is one own column.
     const frame = { technique: 'peyote' as const, rows: 5, columns: 4, quarterTurns: 1 as const }
-    expect(turnedWithEdges(frame, ['top'], { row: -1, column: 1 })).toEqual({ row: 0, column: -2, rows: 5, columns: 6 })
+    expect(turnedWithEdges(frame, ['top'], { row: -1, column: 1 })).toEqual({ row: 0, column: -1, rows: 5, columns: 5 })
     expect(turnedWithEdges(frame, ['top'], { row: 1, column: 1 })).toEqual({ row: 0, column: 0, rows: 5, columns: 4 })
   })
 

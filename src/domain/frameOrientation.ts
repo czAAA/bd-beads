@@ -4,7 +4,8 @@ import { frameShapeOf, shapeSide, turnedGrid } from './frameShape'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
 import { turnedGridSize } from './layerGeometry'
 import { frameWeave } from './layerWeave'
-import { columnCycle, rowCycle, type Weave } from './weave'
+import { stitchOf } from './stagger'
+import type { Weave } from './weave'
 import { type Layered, frameById } from './layerRecord'
 
 // A Frame's orientation (ADR 0079, ticket 0667): Rotate Frame turns the Frame on the Canvas like a sheet of A4 on an A1.
@@ -92,7 +93,7 @@ function withOwnSide(frame: Oriented, rect: Rect, seen: FrameEdge, wanted: numbe
   const own = ownEdge(frame, seen)
   const across = own === 'top' || own === 'bottom' ? 'rows' : 'columns'
   const along = seen === 'top' || seen === 'bottom' ? 'rows' : 'columns'
-  const step = own === 'top' ? rowCycle(frame) : own === 'left' ? columnCycle(frame) : 1
+  const step = own === 'top' ? stitchOf(frame).rows : own === 'left' ? stitchOf(frame).columns : 1
   const count = rect[across]
   const reach = (n: number) => laidSize({ ...frame, rows: rect.rows, columns: rect.columns, [across]: n })[along]
   let best = { n: count, off: Infinity, reach: 0 }

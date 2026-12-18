@@ -164,8 +164,8 @@ describe('frameWithEdgeStep', () => {
     const brick = { rows: 6, columns: 3 }
     expect(frameWithEdgeStep({ technique: 'brick' }, brick, 'top', 1)).toEqual({ row: -1, column: 0, rows: 7, columns: 3 })
     expect(frameWithEdgeStep({ technique: 'brick' }, brick, 'top', -1)).toEqual({ row: 1, column: 0, rows: 5, columns: 3 })
-    const five = { ...brick, rows: 4 }
-    expect(frameWithEdgeStep({ technique: 'brick' }, five, 'top', -1)).toBe(five)
+    const four = { ...brick, rows: 4 }
+    expect(frameWithEdgeStep({ technique: 'brick' }, four, 'top', -1)).toBe(four)
     expect(frameWithEdgeStep({ technique: 'brick' }, brick, 'bottom', 1)).toEqual({ row: 0, column: 0, rows: 7, columns: 3 })
   })
 
@@ -173,8 +173,8 @@ describe('frameWithEdgeStep', () => {
     const peyote = { rows: 3, columns: 6 }
     expect(frameWithEdgeStep({ technique: 'peyote' }, peyote, 'left', 1)).toEqual({ row: 0, column: -1, rows: 3, columns: 7 })
     expect(frameWithEdgeStep({ technique: 'peyote' }, peyote, 'left', -1)).toEqual({ row: 0, column: 1, rows: 3, columns: 5 })
-    const five = { ...peyote, columns: 4 }
-    expect(frameWithEdgeStep({ technique: 'peyote' }, five, 'left', -1)).toBe(five)
+    const four = { ...peyote, columns: 4 }
+    expect(frameWithEdgeStep({ technique: 'peyote' }, four, 'left', -1)).toBe(four)
     expect(frameWithEdgeStep({ technique: 'peyote' }, peyote, 'right', 1)).toEqual({ row: 0, column: 0, rows: 3, columns: 7 })
     expect(frameWithEdgeStep({ technique: 'peyote' }, peyote, 'top', 1)).toEqual({ row: -1, column: 0, rows: 4, columns: 6 })
   })

@@ -1,7 +1,7 @@
 import { beadBounds, sameFrame, type FrameSheet, type Rect } from './canvas'
 import { refitSheet, type SheetBeads } from './folding'
 import type { GridPosition, FrameRef } from './grid'
-import { mod, staggerOf } from './stagger'
+import { mod, staggerOf, stitchOf } from './stagger'
 import type { Weave } from './weave'
 import { shapeSide } from './frameShape'
 import { heldWeave, type Layered, frameById } from './layerRecord'
@@ -20,13 +20,6 @@ export type FrameEdge = 'top' | 'bottom' | 'left' | 'right'
 
 /** The four edges, in the order Edit Frame's controls list them (ticket 417). */
 export const FRAME_EDGES: readonly FrameEdge[] = ['top', 'bottom', 'left', 'right']
-
-/** How many lines a stitch takes along each axis (ticket 1403): a Drop's N where that axis staggers, else 1. What a Frame's
- * start and its top or left edge go by, so no stitch is split. */
-function stitchOf(weave: Weave): { rows: number; columns: number } {
-  const stagger = staggerOf(weave)
-  return { rows: stagger?.along === 'rows' ? stagger.drop : 1, columns: stagger?.along === 'columns' ? stagger.drop : 1 }
-}
 
 /** The Weave of a layer that starts `row` rows and `column` columns into this one (ticket 1403): the same Technique, its
  * stagger starting on the line those put its first line on, so the beads it holds keep their stagger. */
@@ -56,10 +49,11 @@ export function frameWithEdges(weave: Weave, frame: Pick<Rect, 'rows' | 'columns
   let left = 0
   let right = frame.columns - 1
   const at = cell
+  const stitch = stitchOf(weave)
 
-  if (edges.includes('top')) top = Math.min(at.row - mod(at.row, stitchOf(weave).rows), bottom)
+  if (edges.includes('top')) top = Math.min(at.row - mod(at.row, stitch.rows), bottom)
   if (edges.includes('bottom')) bottom = Math.max(at.row, top)
-  if (edges.includes('left')) left = Math.min(at.column - mod(at.column, stitchOf(weave).columns), right)
+  if (edges.includes('left')) left = Math.min(at.column - mod(at.column, stitch.columns), right)
   if (edges.includes('right')) right = Math.max(at.column, left)
 
   return { row: top, column: left, rows: bottom - top + 1, columns: right - left + 1 }
@@ -69,8 +63,9 @@ export function frameWithEdges(weave: Weave, frame: Pick<Rect, 'rows' | 'columns
  * the Frame keeps its centre; by whole stitches where its lines stagger, and never under a bead each way. */
 export function frameAboutCentre(weave: Weave, frame: Pick<Rect, 'rows' | 'columns'>, dragged: Rect): Rect {
   const side = (count: number, grown: number, cycle: number) => Math.max(cycle * Math.ceil(grown / cycle), -cycle * Math.floor((count - 1) / (2 * cycle)))
-  const down = side(frame.rows, dragged.rows - frame.rows, stitchOf(weave).rows)
-  const across = side(frame.columns, dragged.columns - frame.columns, stitchOf(weave).columns)
+  const stitch = stitchOf(weave)
+  const down = side(frame.rows, dragged.rows - frame.rows, stitch.rows)
+  const across = side(frame.columns, dragged.columns - frame.columns, stitch.columns)
   return { row: -down || 0, column: -across || 0, rows: frame.rows + 2 * down, columns: frame.columns + 2 * across }
 }
 
@@ -89,8 +84,8 @@ export const MAX_TYPED_SIDE = 999
 // ticket 417). The top edge goes by a stitch of rows (brick stitch) and the left by one of columns (peyote, ticket
 // 0734, 1403), as dragging does. A step that would leave less than four beads each way changes nothing (ticket 473).
 export function frameWithEdgeStep<T extends Pick<Rect, 'rows' | 'columns'>>(weave: Weave, frame: T, edge: FrameEdge, step: 1 | -1): T | Rect {
-  const rowStep = stitchOf(weave).rows * step
-  const columnStep = stitchOf(weave).columns * step
+  const stitch = stitchOf(weave)
+  const [rowStep, columnStep] = [stitch.rows * step, stitch.columns * step]
   const own: Rect = { row: 0, column: 0, rows: frame.rows, columns: frame.columns }
   switch (edge) {
     case 'left':

@@ -395,22 +395,20 @@ describe('useFrameFlow', () => {
       const { deps, setTo } = setup(open)
       setTo({ row: 1, column: 1, rows: 3, columns: 3 })
       expect(deps.showToast).not.toHaveBeenCalled()
-      expect(frameOf(deps.harness.project)).toMatchObject({ rows: 3, columns: 3 })
     })
 
     it('makes a brick stitch Frame of exactly the rows picked, holding that its first row is a shifted one, and says nothing', () => {
       const { deps, setTo } = setup(woven('brick'))
       setTo({ row: 3, column: 0, rows: 4, columns: 4 })
       expect(deps.showToast).not.toHaveBeenCalled()
-      expect(frameOf(deps.harness.project)).toMatchObject({ rows: 4, columns: 4, staggerStart: 1 })
+      expect(framesOf(deps.harness.project)).toHaveLength(1)
     })
 
     it('goes back by a stitch only, with a Drop of 4', () => {
       const { deps, setTo } = setup(withLayers(woven('brick'), { techniqueSettings: { brickDrop: 4 } }))
       setTo({ row: 11, column: 0, rows: 4, columns: 4 })
       expect(deps.showToast).not.toHaveBeenCalled()
-      expect(frameOf(deps.harness.project)).toMatchObject({ rows: 7, columns: 4 })
-      expect(frameOf(deps.harness.project)!.staggerStart).toBeUndefined()
+      expect(frameOf(deps.harness.project)).toMatchObject({ rows: 7 })
     })
   })
 

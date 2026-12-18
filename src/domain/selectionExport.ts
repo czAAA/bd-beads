@@ -36,7 +36,8 @@ export function selectionExportable(project: Project, selection: Selection): boo
 }
 
 /** The Project to export for a Selection (ticket 1210), or none where it can't be. Only the Selection's layer is cut, a
- * Piece to its own beads. The rectangle goes outward to a whole stitch (a line, with a Drop of 1), as Frame from Selection does. `partName` is the file name's Frame place. */
+ * Piece to its own beads. The rectangle goes outward to a whole stitch (a line, with a Drop of 1), as Frame from
+ * Selection does. `partName` is the file name's Frame place. */
 export function selectionExportProject(project: Project, selection: Selection, partName: string): Project | undefined {
   if (!selectionExportable(project, selection)) return undefined
   const layer = selectionLayer(selection)

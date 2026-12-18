@@ -6,8 +6,8 @@ import {
   frameResizedAround,
   frameWithEdges,
   frameWithEdgeStep,
-  wholeStitches,
   frameWithSize,
+  wholeStitches,
   type FrameEdge,
 } from '../../domain/frame'
 import { isFrameLayer, type FrameId, type FrameRef, type GridPosition, type Layer } from '../../domain/grid'
