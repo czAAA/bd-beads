@@ -149,8 +149,7 @@ DS-2's Colors part (ConvertImage card, Step 5, Colors; tickets 0901 to 0905 and 
 | no fewer · no more | меньше нельзя · больше нельзя | менше не можна · більше не можна | менш нельга · больш нельга | 不能更少 · 不能更多 | no hay menos · no hay más | mniej się nie da · więcej się nie da |
 | approximate (the legend) | приблизительный | приблизний | прыблізны | 近似 | aproximado | przybliżony |
 | Approximate color · Made from the color family and the Finish. The real bead may look different. | Приблизительный цвет · Собран из семейства цвета и покрытия. Настоящий бисер может выглядеть иначе. | Приблизний колір · Складено з родини кольору й покриття. Справжній бісер може виглядати інакше. | Прыблізны колер · Складзены з сямейства колеру і пакрыцця. Сапраўдны бісер можа выглядаць інакш. | 近似颜色 · 由色系和表面处理生成。真实的珠子可能看起来不同。 | Color aproximado · Hecho con la familia de color y el acabado. La cuenta real puede verse distinta. | Kolor przybliżony · Powstał z rodziny koloru i wykończenia. Prawdziwy koralik może wyglądać inaczej. |
-| Measured color · Read from a photo of this bead. | Измеренный цвет · Снят с фотографии этого бисера. | Виміряний колір · Знято з фотографії цього бісеру. | Вымераны колер · Зняты з фатаграфіі гэтага бісеру. | 实测颜色 · 从这种珠子的照片中读取。 | Color medido · Leído de una foto de esta cuenta. | Kolor zmierzony · Odczytany ze zdjęcia tego koralika. |
-| , approximate color (added to a name) · · measured (after the family and Finish) | , приблизительный цвет · · измерен | , приблизний колір · · виміряно | , прыблізны колер · · вымерана | ，近似颜色 · · 已测量 | , color aproximado · · medido | , kolor przybliżony · · zmierzony |
+| , approximate color (added to a name) | , приблизительный цвет | , приблизний колір | , прыблізны колер | ，近似颜色 | , color aproximado | , kolor przybliżony |
 
 ## Before and after and Clean up copy (ticket 0900)
 

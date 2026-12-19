@@ -16,10 +16,10 @@ describe('BeadSwatchChip (ticket 0905)', () => {
     expect(wrapper.get('.app-tooltip__body').text()).toBe(en.palette.beadColors.approximateBody)
   })
 
-  it('leaves a measured swatch plain, with its own Tooltip', () => {
+  it('leaves a measured swatch plain, with no Tooltip', () => {
     const wrapper = mount(BeadSwatchChip, { props: { hex: '#123456', approximate: false } })
     expect(wrapper.get('.bead-swatch-chip').classes()).not.toContain('bead-swatch-chip--approximate')
-    expect(wrapper.get('.app-tooltip__name').text()).toBe(en.palette.beadColors.measuredName)
+    expect(wrapper.find('.app-tooltip').exists()).toBe(false)
   })
 
   it('draws no mark and no Tooltip for a color that is not a bead of a catalog', () => {

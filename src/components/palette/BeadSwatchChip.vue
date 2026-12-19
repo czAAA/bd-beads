@@ -3,16 +3,16 @@ import { computed } from 'vue'
 import { useI18n } from '../../i18n/useI18n'
 import AppTooltip from '../ui/AppTooltip.vue'
 
-// A Bead color's swatch with the mark of whether it is measured (ConvertImage card DS-2, ticket 0905, decision D-1):
-// measured is the plain swatch, approximate has a 1px dashed `field-line` outline 1px outside it. A shape, so it reads
-// without color. `approximate` unset is a color that is not a bead from a catalog: no mark and no Tooltip.
-const props = withDefaults(
+// A Bead color's swatch with the mark of whether it is approximate (ConvertImage card DS-2, ticket 0905, decision D-1):
+// approximate has a 1px dashed `field-line` outline 1px outside it, a shape, so it reads without color. A measured
+// swatch is plain and says nothing (ticket 1404), as does a color that is not a bead from a catalog (`approximate` unset).
+withDefaults(
   defineProps<{
     hex?: string
     /** Square side in px: 24 in rows and grids, 16 in the picker's head, 12 in the legend. */
     size?: 12 | 16 | 24
     approximate?: boolean
-    /** Whether hover, focus and long-press say what the mark means. */
+    /** Whether hover, focus and long-press say what the approximate mark means. */
     tip?: boolean
   }>(),
   { hex: undefined, size: 24, approximate: undefined, tip: true },
@@ -20,15 +20,11 @@ const props = withDefaults(
 
 const { t } = useI18n()
 const words = computed(() => t.value.palette.beadColors)
-const tooltip = computed(() =>
-  props.approximate
-    ? { name: words.value.approximateName, body: words.value.approximateBody, announce: false }
-    : { name: words.value.measuredName, body: words.value.measuredBody, announce: false },
-)
+const tooltip = computed(() => ({ name: words.value.approximateName, body: words.value.approximateBody, announce: false }))
 </script>
 
 <template>
-  <AppTooltip v-if="tip && approximate !== undefined" v-bind="tooltip" class="bead-swatch-chip__tip">
+  <AppTooltip v-if="tip && approximate" v-bind="tooltip" class="bead-swatch-chip__tip">
     <span
       class="bead-swatch-chip"
       :class="[`bead-swatch-chip--${size}`, { 'bead-swatch-chip--approximate': approximate }]"

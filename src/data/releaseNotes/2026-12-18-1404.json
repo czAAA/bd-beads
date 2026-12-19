@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-18",
+  "kind": "changed",
+  "line": {
+    "en": "The bead color list no longer says \"measured\" after each color, and measured swatches have no tooltip",
+    "ru": "Список цветов бисера больше не пишет «измерен» после каждого цвета, а у измеренных образцов нет подсказки",
+    "uk": "Список кольорів бісеру більше не пише «виміряно» після кожного кольору, а виміряні зразки не мають підказки",
+    "be": "Спіс колераў бісеру больш не піша «вымерана» пасля кожнага колеру, а вымераныя ўзоры не маюць падказкі",
+    "zh": "珠子颜色列表不再在每个颜色后写“实测”，实测色块也不再有提示",
+    "es": "La lista de colores de cuentas ya no dice «medido» tras cada color, y las muestras medidas no tienen indicación",
+    "pl": "Lista kolorów koralików nie pisze już „zmierzony” przy każdym kolorze, a zmierzone próbki nie mają podpowiedzi"
+  }
+}
