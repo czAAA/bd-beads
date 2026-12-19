@@ -4,6 +4,7 @@ lead: Готовый дизайн в рамке, нарисованный в т�
 category: app
 area: start
 icon: frame
+stage: draw
 readTime: 3
 order: 2
 ---

@@ -2,7 +2,7 @@
 title: Narysuj bransoletkę peyote
 lead: Załóż projekt peyote z Delica 11/0, dobierz rozmiar do nadgarstka, narysuj wzór i obejmij go ramką.
 category: pattern-to-piece
-stage: 1
+stage: draw
 technique: peyote
 readTime: 6
 order: 20

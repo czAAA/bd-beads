@@ -2,7 +2,7 @@
 title: Сшыйце канцы
 lead: Злучыце апошні рад палоскі мазаічнага пляцення з першым, і яна замкнецца ў кальцо без шва: бісерыны двух канцоў уваходзяць адна паміж адной, як зубцы маланкі.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: peyote
 readTime: 3
 order: 1

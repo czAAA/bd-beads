@@ -2,7 +2,7 @@
 title: Палічыце бісер
 lead: «Патрэбна бісеру» паказвае колькасць і вагу бісеру кожнага колеру ў рамцы і коды Delica для куплі.
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 3
 order: 21

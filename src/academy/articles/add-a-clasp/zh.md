@@ -2,7 +2,7 @@
 title: 缝上扣头
 lead: 平面手链靠缝在两端的扣头扣起来。选一个适合织带的，再穿过两端的几行把它缝上，每个小环都穿两遍。
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: all
 readTime: 5
 order: 3

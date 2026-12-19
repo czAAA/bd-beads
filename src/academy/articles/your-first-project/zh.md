@@ -4,6 +4,7 @@ lead: 新建一个项目，在画布上放下第一批珠子，并了解你的�
 category: app
 area: start
 icon: plus
+stage: draw
 readTime: 3
 order: 1
 ---

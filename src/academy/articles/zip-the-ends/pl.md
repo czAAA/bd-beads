@@ -2,7 +2,7 @@
 title: Zszyj końce
 lead: Połącz ostatni rząd paska peyote z pierwszym, a zamknie się w obręcz bez szwu: koraliki obu końców wchodzą między siebie jak ząbki zamka błyskawicznego.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: peyote
 readTime: 3
 order: 1

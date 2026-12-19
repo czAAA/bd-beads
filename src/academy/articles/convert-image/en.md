@@ -4,6 +4,7 @@ lead: Turn a picture into a bead pattern, in six steps.
 category: app
 area: start
 icon: convert-to-beads
+stage: draw
 readTime: 4
 order: 3
 ---

@@ -44,19 +44,19 @@ describe('AcademyPage (ticket 1392)', () => {
   it('keeps the stage chosen on the path in the address, and Back returns to the one before (ticket 1394)', async () => {
     history.replaceState(null, '', '/academy/?preview=academy')
     const wrapper = page()
-    await wrapper.get('[data-testid="academy-stage-3"]').trigger('click')
+    await wrapper.get('[data-testid="academy-stage-weave"]').trigger('click')
     expect(location.search).toBe('?preview=academy&stage=weave')
-    expect(wrapper.get('[data-testid="academy-stage-3"]').attributes('aria-pressed')).toBe('true')
-    await wrapper.get('[data-testid="academy-stage-1"]').trigger('click')
+    expect(wrapper.get('[data-testid="academy-stage-weave"]').attributes('aria-pressed')).toBe('true')
+    await wrapper.get('[data-testid="academy-stage-draw"]').trigger('click')
     expect(location.search).toBe('?preview=academy&stage=draw')
     history.back()
     await new Promise((settled) => window.addEventListener('popstate', settled, { once: true }))
     await flushPromises()
-    expect(wrapper.get('[data-testid="academy-stage-3"]').attributes('aria-pressed')).toBe('true')
-    expect(wrapper.get('[data-testid="academy-stage-1"]').attributes('aria-pressed')).toBe('false')
+    expect(wrapper.get('[data-testid="academy-stage-weave"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-testid="academy-stage-draw"]').attributes('aria-pressed')).toBe('false')
     wrapper.unmount()
     // A shared link opens on its stage.
-    expect(page().get('[data-testid="academy-stage-3"]').attributes('aria-pressed')).toBe('true')
+    expect(page().get('[data-testid="academy-stage-weave"]').attributes('aria-pressed')).toBe('true')
   })
 
   it('has the Homepage’s strip: Menu, Open the editor as the way back, and Language', () => {

@@ -2,7 +2,7 @@
 title: Порахуйте бісер
 lead: «Потрібно бісеру» показує кількість і вагу бісеру кожного кольору в рамці та коди Delica для купівлі.
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 3
 order: 21

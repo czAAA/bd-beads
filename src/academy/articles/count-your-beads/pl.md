@@ -2,7 +2,7 @@
 title: Policz koraliki
 lead: „Potrzebne koraliki” podaje liczbę i wagę koralików każdego koloru w ramce, z kodami Delica do zakupu.
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 3
 order: 21

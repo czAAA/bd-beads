@@ -10,7 +10,7 @@ export const academy: AcademyTranslations = {
     clearSearch: 'Clear search',
     patternToPiece: 'From pattern to piece',
     theApp: 'The app',
-    stages: { 1: 'Draw', 2: 'Export', 3: 'Weave', 4: 'Finish' },
+    stages: { draw: 'Draw', export: 'Export', weave: 'Weave', finish: 'Finish' },
     areas: { start: 'Start', draw: 'Draw', colors: 'Colors', frames: 'Frames', keep: 'Keep' },
     articleCount: { one: '{count} article', other: '{count} articles' },
     minRead: '{count} min read',

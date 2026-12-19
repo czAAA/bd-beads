@@ -2,7 +2,7 @@
 title: Нарисуйте браслет мозаичным плетением
 lead: Создайте проект с мозаичным плетением и Delica 11/0, подберите размер под запястье, нарисуйте схему и задайте рамку.
 category: pattern-to-piece
-stage: 1
+stage: draw
 technique: peyote
 readTime: 6
 order: 20

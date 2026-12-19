@@ -2,7 +2,7 @@
 title: Weave in the thread ends
 lead: Every thread ends the same way: back into the beadwork along the path it already takes, a knot or two hidden between beads, then cut close. It finishes a piece, and it is how you join a new thread.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: all
 readTime: 4
 order: 2

@@ -2,7 +2,7 @@
 title: 绘制佩奥手链
 lead: 用 Delica 11/0 新建佩奥项目，按手腕定尺寸，画好图样，再给它设置边框。
 category: pattern-to-piece
-stage: 1
+stage: draw
 technique: peyote
 readTime: 6
 order: 20

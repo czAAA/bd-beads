@@ -2,7 +2,7 @@
 title: Раздрукуйце схему
 lead: Экспартуйце PDF-схему для пляцення або PNG-малюнак, каб падзяліцца, і абярыце, што ў іх будзе.
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 4
 order: 22

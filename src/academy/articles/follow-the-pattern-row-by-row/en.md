@@ -2,7 +2,7 @@
 title: Follow the pattern row by row
 lead: Read one row at a time from the printed pattern or from the app, mark it done when it's woven, and you always know where you are.
 category: pattern-to-piece
-stage: 3
+stage: weave
 technique: all
 readTime: 5
 order: 2

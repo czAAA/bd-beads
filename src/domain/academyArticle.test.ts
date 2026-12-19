@@ -19,9 +19,18 @@ describe('an Academy article (ticket 1392)', () => {
   })
 
   it('files a pattern-to-piece article by its stage and its technique, or all of them', () => {
-    const facts = (technique: string) => ['title: Weave it', 'lead: Off the screen.', 'category: pattern-to-piece', 'stage: 3', `technique: ${technique}`, 'readTime: 8', 'order: 1']
-    expect(parseArticle(file(facts('all')), 'a.md').category).toEqual({ kind: 'pattern-to-piece', stage: 3, technique: 'all' })
+    const facts = (technique: string) => ['title: Weave it', 'lead: Off the screen.', 'category: pattern-to-piece', 'stage: weave', `technique: ${technique}`, 'readTime: 8', 'order: 1']
+    expect(parseArticle(file(facts('all')), 'a.md').category).toEqual({ kind: 'pattern-to-piece', stage: 'weave', technique: 'all' })
     expect(parseArticle(file(facts('peyote')), 'a.md').category).toMatchObject({ technique: 'peyote' })
+  })
+
+  it('requires a stage on a pattern-to-piece article, and lets an app article have one or none', () => {
+    const pattern = (...extra: string[]) => ['title: T', 'lead: L', 'category: pattern-to-piece', 'technique: all', 'readTime: 1', 'order: 1', ...extra]
+    expect(() => parseArticle(file(pattern()), 'a.md')).toThrow(/has no stage/)
+    expect(parseArticle(file(pattern('stage: finish')), 'a.md').category).toMatchObject({ stage: 'finish' })
+    expect(parseArticle(file(APP_FACTS), 'a.md').category).not.toHaveProperty('stage')
+    expect(parseArticle(file([...APP_FACTS, 'stage: draw']), 'a.md').category).toMatchObject({ kind: 'app', stage: 'draw' })
+    expect(() => parseArticle(file([...APP_FACTS, 'stage: 1']), 'a.md')).toThrow(/stage is one of draw, export, weave, finish/)
   })
 
   it.each([
@@ -30,8 +39,8 @@ describe('an Academy article (ticket 1392)', () => {
     ['an unknown category', file(APP_FACTS.map((line) => line.replace('category: app', 'category: news')))],
     ['an unknown area', file(APP_FACTS.map((line) => line.replace('area: draw', 'area: shop')))],
     ['an app article with no icon', file(APP_FACTS.filter((line) => !line.startsWith('icon')))],
-    ['a stage past 4', file(['title: T', 'lead: L', 'category: pattern-to-piece', 'stage: 5', 'technique: all', 'readTime: 1', 'order: 1'])],
-    ['an unknown technique', file(['title: T', 'lead: L', 'category: pattern-to-piece', 'stage: 1', 'technique: knitting', 'readTime: 1', 'order: 1'])],
+    ['a stage that is no name', file(['title: T', 'lead: L', 'category: pattern-to-piece', 'stage: 3', 'technique: all', 'readTime: 1', 'order: 1'])],
+    ['an unknown technique', file(['title: T', 'lead: L', 'category: pattern-to-piece', 'stage: draw', 'technique: knitting', 'readTime: 1', 'order: 1'])],
     ['a read time that is no number', file(APP_FACTS.map((line) => line.replace('readTime: 3', 'readTime: soon')))],
     ['a # heading, which is the title’s', file(APP_FACTS, '# Again')],
     ['a link to a script', file(APP_FACTS, 'See [this](javascript:alert(1)).')],

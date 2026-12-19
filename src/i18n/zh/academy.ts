@@ -10,7 +10,7 @@ export const academy: AcademyTranslations = {
     clearSearch: '清除搜索',
     patternToPiece: '从图样到作品',
     theApp: '应用',
-    stages: { 1: '绘制', 2: '导出', 3: '编织', 4: '收尾' },
+    stages: { draw: '绘制', export: '导出', weave: '编织', finish: '收尾' },
     areas: { start: '入门', draw: '绘制', colors: '颜色', frames: '边框', keep: '保存' },
     articleCount: { other: '{count} 篇文章' },
     minRead: '阅读 {count} 分钟',

@@ -4,6 +4,7 @@ lead: Make a Project, put the first beads on the Canvas and see where your work 
 category: app
 area: start
 icon: plus
+stage: draw
 readTime: 3
 order: 1
 ---

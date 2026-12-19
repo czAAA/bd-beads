@@ -2,7 +2,7 @@
 title: Esconde los hilos
 lead: Todos los hilos terminan igual: de vuelta dentro del tejido por el camino que ya siguen, uno o dos nudos escondidos entre cuentas y un corte al ras. Así se termina una pieza y así se empalma un hilo nuevo.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: all
 readTime: 4
 order: 2

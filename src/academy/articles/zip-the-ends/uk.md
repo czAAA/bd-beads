@@ -2,7 +2,7 @@
 title: Зшийте кінці
 lead: З'єднайте останній ряд смуги мозаїчного плетіння з першим, і вона замкнеться в кільце без шва: бісерини двох кінців входять одна між одну, як зубці блискавки.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: peyote
 readTime: 3
 order: 1

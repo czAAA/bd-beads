@@ -2,7 +2,7 @@
 title: Pracuj według schematu rząd po rzędzie
 lead: Czytaj po jednym rzędzie z wydrukowanego schematu albo z aplikacji, oznaczaj go jako gotowy, gdy jest zrobiony, i zawsze wiesz, gdzie jesteś.
 category: pattern-to-piece
-stage: 3
+stage: weave
 technique: all
 readTime: 5
 order: 2

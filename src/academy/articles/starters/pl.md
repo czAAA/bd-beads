@@ -4,6 +4,7 @@ lead: Gotowy wzór w ramce, narysowany w rozmiarze, który ustawisz.
 category: app
 area: start
 icon: frame
+stage: draw
 readTime: 3
 order: 2
 ---

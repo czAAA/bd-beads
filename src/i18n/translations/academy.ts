@@ -20,7 +20,7 @@ export interface AcademyTranslations {
     patternToPiece: string
     /** The second category's head. */
     theApp: string
-    /** Each Stage's name, written after its number on the path ("1 Draw"). */
+    /** Each Stage's name, on the path, its group heads and its chips ("Draw"); never a number. */
     stages: Record<Stage, string>
     /** Each area of The app, on its group's head and its Articles' chip. */
     areas: Record<AppArea, string>

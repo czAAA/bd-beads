@@ -2,7 +2,7 @@
 title: 拼接两端
 lead: 把佩奥织带的最后一行和第一行接起来，它就合成一个没有接缝的圆环：两端的珠子像拉链的齿一样互相嵌进去。
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: peyote
 readTime: 3
 order: 1

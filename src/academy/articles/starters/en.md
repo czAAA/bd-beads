@@ -4,6 +4,7 @@ lead: A ready-made design in a Frame, drawn at the size you set.
 category: app
 area: start
 icon: frame
+stage: draw
 readTime: 3
 order: 2
 ---

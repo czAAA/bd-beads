@@ -2,7 +2,7 @@
 title: Empieza una tira de peyote
 lead: Ensarta las dos primeras filas de una vez y teje la tercera de vuelta a lo largo de ellas. Con tres filas en su sitio, el resto de la tira es la misma puntada una y otra vez.
 category: pattern-to-piece
-stage: 3
+stage: weave
 technique: peyote
 readTime: 5
 order: 1

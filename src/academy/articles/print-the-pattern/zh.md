@@ -2,7 +2,7 @@
 title: 打印图样
 lead: 导出 PDF 图表用来编织，或导出 PNG 图片用来分享，并选择里面放什么。
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 4
 order: 22

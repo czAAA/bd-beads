@@ -2,7 +2,7 @@
 title: 藏好线头
 lead: 每根线的结尾都一样：沿着它原本走的路回到珠子里，在珠子之间打一两个藏起来的结，再贴着剪断。作品这样收尾，接新线也是这样。
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: all
 readTime: 4
 order: 2
