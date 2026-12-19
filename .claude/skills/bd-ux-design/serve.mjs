@@ -14,6 +14,7 @@ import { homePage } from './home.mjs'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const REPO = path.resolve(HERE, '../../..')
 const FIRST_PORT = 4310
+const PORT_TRIES = 60
 
 /** This Mac's Tailscale IPv4 (in 100.64.0.0/10), or undefined when Tailscale is off. */
 const tailnetIp = () =>
@@ -127,8 +128,9 @@ export async function startServer({ dir, port = FIRST_PORT, watch = true, remote
   const ips = remote ? { lan: lanIp(), tailnet: tailnetIp() } : {}
   const listeners = new Map() // topic ('' for the homepage) → open event streams
   const streams = (topic) => listeners.get(topic) ?? listeners.set(topic, new Set()).get(topic)
+  const id = `${process.pid}-${Math.random().toString(36).slice(2)}` // tells this server's answers from another's
   const send = (res, status, data, type = 'application/json; charset=utf-8') => {
-    res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' })
+    res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', 'x-design-server': id })
     res.end(typeof data === 'string' || Buffer.isBuffer(data) ? data : JSON.stringify(data))
   }
 
@@ -166,7 +168,7 @@ export async function startServer({ dir, port = FIRST_PORT, watch = true, remote
     try {
       const url = new URL(req.url, 'http://localhost')
       // Only this server's own pages: another site's page, or a name pointed at one of its addresses, is refused.
-      const local = (host) => ['127.0.0.1', 'localhost', ips.lan, ips.tailnet].includes((host ?? '').replace(/:\d+$/, '') || null)
+      const local = (host) => ['127.0.0.1', 'localhost', ips.lan, ips.tailnet].filter(Boolean).includes((host ?? '').replace(/:\d+$/, ''))
       if (!local(req.headers.host) || (req.headers.origin && !local(new URL(req.headers.origin).host))) return send(res, 403, { error: 'local only' })
       const urlPath = decodeURIComponent(url.pathname)
       const api = urlPath.match(/^\/([^/]+)\/api\/comments(?:\/(\d+))?$/)
@@ -230,38 +232,49 @@ export async function startServer({ dir, port = FIRST_PORT, watch = true, remote
       target.closeAllConnections()
       target.close(resolve)
     })
+  const portTaken = () => Object.assign(new Error('port taken'), { code: 'EADDRINUSE' })
   // One port for every address. A bind can succeed and still be dead: `tailscale serve` answers its own port on the
-  // tailnet IP, so each remote address is asked for the homepage before the port is taken.
-  async function bind(tryPort) {
+  // tailnet IP, so each remote address is asked who answers before the port is taken. An address that can't be listened
+  // on at all is left out.
+  async function bind(tryPort, addresses) {
     const bound = await listen(server, tryPort, '127.0.0.1')
     const others = []
     const urls = {}
     try {
-      for (const [name, ip] of Object.entries(ips)) {
-        if (!ip) continue
+      for (const [name, ip] of addresses) {
         const other = http.createServer(handle)
-        await listen(other, bound, ip)
+        try {
+          await listen(other, bound, ip)
+        } catch (error) {
+          if (error.code === 'EADDRINUSE') throw error
+          continue
+        }
         others.push(other)
         const url = `http://${ip}:${bound}/`
-        const res = await fetch(url, { signal: AbortSignal.timeout(3000) })
-        await res.arrayBuffer()
-        if (!res.ok) throw Object.assign(new Error(`${url} is answered by something else`), { code: 'EADDRINUSE' })
+        const res = await fetch(url, { signal: AbortSignal.timeout(3000) }).catch(() => null)
+        await res?.arrayBuffer()
+        if (res?.headers.get('x-design-server') !== id) throw portTaken()
         urls[`${name}Url`] = url
       }
     } catch (error) {
       await Promise.all([server, ...others].map(stop))
-      throw Object.assign(error, { code: 'EADDRINUSE' })
+      throw error
     }
     return { bound, others, urls }
   }
-  let taken
-  for (let tryPort = port, tries = 0; !taken; tryPort += port && 1, tries += 1) {
-    try {
-      taken = await bind(tryPort)
-    } catch (error) {
-      if (error.code !== 'EADDRINUSE' || tries > 60) throw error
+  /** The first free port from `port` up, or undefined when none of them serves every address. */
+  async function search(addresses) {
+    for (let tries = 0; tries <= PORT_TRIES; tries += 1) {
+      try {
+        return await bind(port ? port + tries : 0, addresses)
+      } catch (error) {
+        if (error.code !== 'EADDRINUSE') throw error
+      }
     }
   }
+  // Remote addresses that fail on every port (a firewall, a VPN) still leave the server on this Mac.
+  const taken = (await search(Object.entries(ips).filter(([, ip]) => ip))) ?? (await search([]))
+  if (!taken) throw new Error(`no free port from ${port}`)
   const { bound, others, urls } = taken
   return {
     port: bound,
