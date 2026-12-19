@@ -17,10 +17,10 @@ of their own: Menu, Help, Back, Next, Open the editor, and the Technique names (
 | Search the Academy (the field's placeholder and label) | Поиск по Академии | Пошук в Академії | Пошук па Акадэміі | 搜索学院 | Buscar en la Academia | Szukaj w Akademii |
 | From pattern to piece | От схемы до изделия | Від схеми до виробу | Ад схемы да вырабу | 从图样到作品 | Del patrón a la pieza | Od wzoru do gotowej rzeczy |
 | The app | Приложение | Застосунок | Праграма | 应用 | La app | Aplikacja |
-| Draw (stage 1, written "1 Draw") | Рисунок | Малюнок | Малюнак | 绘制 | Dibujar | Rysowanie |
-| Export (stage 2) | Экспорт | Експорт | Экспарт | 导出 | Exportar | Eksport |
-| Weave (stage 3) | Плетение | Плетіння | Пляценне | 编织 | Tejer | Plecenie |
-| Finish (stage 4) | Завершение | Завершення | Завяршэнне | 收尾 | Acabar | Wykończenie |
+| Draw (a Stage; written with no number since spec 1407) | Рисунок | Малюнок | Малюнак | 绘制 | Dibujar | Rysowanie |
+| Export (a Stage) | Экспорт | Експорт | Экспарт | 导出 | Exportar | Eksport |
+| Weave (a Stage) | Плетение | Плетіння | Пляценне | 编织 | Tejer | Plecenie |
+| Finish (a Stage) | Завершение | Завершення | Завяршэнне | 收尾 | Acabar | Wykończenie |
 | {n} articles | {n} статья · статьи · статей | {n} стаття · статті · статей | {n} артыкул · артыкулы · артыкулаў | {n} 篇文章 | {n} artículo · artículos | {n} artykuł · artykuły · artykułów |
 | {n} min read | {n} мин чтения | {n} хв читання | {n} хв чытання | 阅读 {n} 分钟 | {n} min de lectura | {n} min czytania |
 | All (the technique chip of an article for every technique) | Все | Усі | Усе | 全部 | Todas | Wszystkie |
@@ -50,7 +50,7 @@ The areas of The app, on their group's head and an app article's chip, and a sta
 | Colors (area) | Цвета | Кольори | Колеры | 颜色 | Colores | Kolory |
 | Frames (area) | Рамки | Рамки | Рамкі | 边框 | Marcos | Ramki |
 | Keep (area) | Сохранение | Збереження | Захаванне | 保存 | Guardar | Zapisywanie |
-| {stage}, {count} (a stage button's name: "1 Draw, 4 articles") | {stage}, {count} | {stage}, {count} | {stage}, {count} | {stage}，{count} | {stage}, {count} | {stage}, {count} |
+| {stage}, {count} (a stage button's name: "Draw, 1 article") | {stage}, {count} | {stage}, {count} | {stage}, {count} | {stage}，{count} | {stage}, {count} | {stage}, {count} |
 
 ## The article page (ticket 1396)
 
@@ -73,3 +73,10 @@ A live demo's chip, its Pause and Play, and its Open editor from here: What's in
 | Pause | Пауза | Пауза | Паўза | 暂停 | Pausa | Pauza |
 | Play (once paused or finished) | Продолжить | Продовжити | Працягнуць | 播放 | Reproducir | Odtwórz |
 | Open editor from here | Открыть редактор отсюда | Відкрити редактор звідси | Адкрыць рэдактар адсюль | 从这里打开编辑器 | Abrir el editor desde aquí | Otwórz edytor stąd |
+
+## The index filtered by Stage (spec 1407, ticket 1408)
+
+Signed off with the design (B · Sticky filter band) on 2026-12-19. It adds no new strings. The Stages are written by
+name alone, with no number, everywhere they show: the stage path, the group heads of From pattern to piece, and the
+article chips. Their order stays Draw, Export, Weave, Finish. `{n} articles` (the site's, above) is used in three
+places: a Stage's Tooltip (its only count), each group head's count, and each section head's count of what is shown.
