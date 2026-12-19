@@ -2,7 +2,7 @@
 title: Count your beads
 lead: Beads needed gives the count and weight of every color in a Frame, with the Delica codes to buy.
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 3
 order: 21

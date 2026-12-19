@@ -2,7 +2,7 @@
 title: Une los extremos
 lead: Une la última fila de una tira de peyote con la primera y se cierra en un aro sin costura: las cuentas de los dos extremos encajan unas entre otras como los dientes de una cremallera.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: peyote
 readTime: 3
 order: 1

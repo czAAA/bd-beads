@@ -10,7 +10,7 @@ export const academy: AcademyTranslations = {
     clearSearch: 'Очистити пошук',
     patternToPiece: 'Від схеми до виробу',
     theApp: 'Застосунок',
-    stages: { 1: 'Малюнок', 2: 'Експорт', 3: 'Плетіння', 4: 'Завершення' },
+    stages: { draw: 'Малюнок', export: 'Експорт', weave: 'Плетіння', finish: 'Завершення' },
     areas: { start: 'Початок', draw: 'Малювання', colors: 'Кольори', frames: 'Рамки', keep: 'Збереження' },
     articleCount: { one: '{count} стаття', few: '{count} статті', many: '{count} статей', other: '{count} статті' },
     minRead: '{count} хв читання',

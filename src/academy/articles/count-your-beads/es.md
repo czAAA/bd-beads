@@ -2,7 +2,7 @@
 title: Cuenta tus cuentas
 lead: Cuentas necesarias da el número y el peso de cada color de un marco, con los códigos Delica para comprar.
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 3
 order: 21

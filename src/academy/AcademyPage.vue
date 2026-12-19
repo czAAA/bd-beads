@@ -209,4 +209,11 @@ watch(menuOpen, (open) => open && accountFlow.askAgain())
   margin: 0 auto;
   padding: var(--space-32);
 }
+
+/* Narrow: the page sits 16px in from the sides, so the index's rows keep their room (Academy card, Sizes). */
+@media (width < 600px) {
+  .academy__page {
+    padding: var(--space-16);
+  }
+}
 </style>

@@ -4,6 +4,7 @@ lead: Convierte una imagen en un patrón de cuentas en seis pasos.
 category: app
 area: start
 icon: convert-to-beads
+stage: draw
 readTime: 4
 order: 3
 ---

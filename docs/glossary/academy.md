@@ -7,7 +7,7 @@ The pages outside the editor where a beader learns, at `/academy/` and in each l
 _Avoid_: help, docs, wiki, tutorials, learning center
 
 **Article**:
-One page of the Academy: a title, a lead, a read time and a body of text, pictures, hand-drawn drawings and live demos, filed under From pattern to piece (a Stage and a Technique, or All) or The app (an area). It is written once per language; a language without its own shows the English one, saying it isn't translated yet. Its address is its slug, in English in every language (`/academy/draw-a-peyote-bracelet/`).
+One page of the Academy: a title, a lead, a read time and a body of text, pictures, hand-drawn drawings and live demos, filed under From pattern to piece (a Stage required, and a Technique, or All) or The app (an area, and a Stage if it fits one: Your first Project, Starters and Convert image are Draw, Saved Projects and files has none). It is written once per language; a language without its own shows the English one, saying it isn't translated yet. Its address is its slug, in English in every language (`/academy/draw-a-peyote-bracelet/`).
 _Avoid_: post, guide, lesson, tutorial, page (alone)
 
 **Live demo**:
@@ -15,5 +15,5 @@ A figure in an Article that plays a Project on the editor's own drawing: its Fra
 _Avoid_: animation, video, preview, the demo (alone, which is What's inside's)
 
 **Stage**:
-One of the four steps From pattern to piece walks, in order: 1 Draw, 2 Export, 3 Weave, 4 Finish. Every Article of that category belongs to one.
+One of the four steps From pattern to piece walks, in order: Draw, Export, Weave, Finish, named and never numbered (`draw`, `export`, `weave`, `finish` in an Article's front matter and in `?stage=`). Any Article may carry one, at most: a From pattern to piece Article must, an app Article may. It is the index's only filter: pressing one on the bead path shows only its Articles in both categories (an app Article with no Stage hides), and its count of Articles is its Tooltip.
 _Avoid_: step (the converter's), phase, level, chapter

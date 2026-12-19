@@ -4,6 +4,7 @@ lead: Создайте проект, положите первые бисери�
 category: app
 area: start
 icon: plus
+stage: draw
 readTime: 3
 order: 1
 ---

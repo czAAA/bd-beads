@@ -2,7 +2,7 @@
 title: Wydrukuj wzór
 lead: Wyeksportuj wykres PDF do plecenia albo obraz PNG do udostępnienia i wybierz, co ma w nim być.
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 4
 order: 22

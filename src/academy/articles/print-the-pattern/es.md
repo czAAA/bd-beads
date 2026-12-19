@@ -2,7 +2,7 @@
 title: Imprime el patrón
 lead: Exporta un gráfico en PDF para tejer o una imagen PNG para compartir, y elige qué lleva.
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 4
 order: 22

@@ -2,7 +2,7 @@
 title: Намалюйте браслет мозаїчним плетінням
 lead: Створіть проєкт із мозаїчним плетінням і Delica 11/0, підберіть розмір під зап’ястя, намалюйте схему й задайте рамку.
 category: pattern-to-piece
-stage: 1
+stage: draw
 technique: peyote
 readTime: 6
 order: 20

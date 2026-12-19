@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createProject } from '../domain/createProject'
-import type { Article } from '../domain/academyArticle'
+import type { Article, Stage } from '../domain/academyArticle'
 import { ru } from '../i18n/ru'
 import { loadLocale, useI18n } from '../i18n/useI18n'
 import AcademyArticle from './AcademyArticle.vue'
@@ -10,17 +10,17 @@ import type { ShownArticle } from './articles'
 const DEMO = createProject({ name: 'Demo heart', technique: 'peyote', beadId: 'miyuki/delica/11-0', size: { unit: 'beads', width: 4, height: 4 } })
 vi.mock('./demoProject', () => ({ demoProject: vi.fn(async () => DEMO) }))
 
-const category: Article['category'] = { kind: 'pattern-to-piece', stage: 1, technique: 'all' }
+const category: Article['category'] = { kind: 'pattern-to-piece', stage: 'draw', technique: 'all' }
 const shown = (slug: string, order: number, fallback = false): ShownArticle => ({
   slug, fallback,
   article: { title: `Title of ${slug}`, lead: 'Lead', category, readTime: 3, order, blocks: [] },
 })
 const ALL = [shown('first', 1), shown('second', 2), shown('third', 3, true)]
-const article = (slug: string, stage?: 1 | 3) => mount(AcademyArticle, { props: { shown: ALL.find((one) => one.slug === slug)!, articles: ALL, editor: '/app/', stage } })
+const article = (slug: string, stage?: Stage) => mount(AcademyArticle, { props: { shown: ALL.find((one) => one.slug === slug)!, articles: ALL, editor: '/app/', stage } })
 
 describe('an Article’s end (ticket 1396)', () => {
   it('has Back and Next tiles to its neighbours, keeping the chosen stage, Next on the right', () => {
-    const wrapper = article('second', 3)
+    const wrapper = article('second', 'weave')
     const [back, next] = [wrapper.get('[data-testid="academy-tile-back"]'), wrapper.get('[data-testid="academy-tile-next"]')]
     expect(back.text()).toBe('BackTitle of first')
     expect(back.attributes('href')).toBe('/academy/first/?stage=weave')

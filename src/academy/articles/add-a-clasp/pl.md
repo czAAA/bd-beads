@@ -2,7 +2,7 @@
 title: Przyszyj zapięcie
 lead: Płaska bransoletka zapina się na zapięcie przyszyte do jej dwóch końców. Wybierz takie, które pasuje do paska, i przyszyj je przez skrajne rzędy, dwa razy przez każde oczko.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: all
 readTime: 5
 order: 3

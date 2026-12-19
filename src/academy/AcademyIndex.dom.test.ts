@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { Article } from '../domain/academyArticle'
+import type { Article, Stage } from '../domain/academyArticle'
 import { ru } from '../i18n/ru'
 import { loadLocale, useI18n } from '../i18n/useI18n'
 import AcademyIndex from './AcademyIndex.vue'
@@ -14,14 +14,14 @@ const shown = (slug: string, category: Article['category'], readTime = 4): Shown
 })
 
 const ARTICLES = [
-  shown('draw-a-cuff', { kind: 'pattern-to-piece', stage: 1, technique: 'all' }),
-  shown('weave-peyote', { kind: 'pattern-to-piece', stage: 3, technique: 'peyote' }, 12),
-  shown('weave-loom', { kind: 'pattern-to-piece', stage: 3, technique: 'loom' }),
-  shown('first-row', { kind: 'app', area: 'start', icon: 'pencil' }, 2),
+  shown('draw-a-cuff', { kind: 'pattern-to-piece', stage: 'draw', technique: 'all' }),
+  shown('weave-peyote', { kind: 'pattern-to-piece', stage: 'weave', technique: 'peyote' }, 12),
+  shown('weave-loom', { kind: 'pattern-to-piece', stage: 'weave', technique: 'loom' }),
+  shown('first-row', { kind: 'app', area: 'start', icon: 'pencil', stage: 'draw' }, 2),
   shown('save-it', { kind: 'app', area: 'keep', icon: 'save' }),
 ]
 
-const index = (chosen?: 1 | 2 | 3 | 4) => mount(AcademyIndex, { props: { articles: ARTICLES, chosen } })
+const index = (chosen?: Stage) => mount(AcademyIndex, { props: { articles: ARTICLES, chosen } })
 
 afterEach(() => useI18n().setLocale('en'))
 
@@ -35,13 +35,18 @@ describe('the Academy’s index (ticket 1394)', () => {
     expect(search.attributes('aria-label')).toBe('Search the Academy')
   })
 
-  it('heads each category with its count, From pattern to piece first', () => {
-    expect(index().findAll('h2').map((head) => head.text())).toEqual(['From pattern to piece3 articles', 'The app2 articles'])
+  it('shows every article on open, From pattern to piece first by Stage, then The app by area', () => {
+    const wrapper = index()
+    expect(wrapper.findAll('h2').map((head) => head.text())).toEqual(['From pattern to piece3 articles', 'The app2 articles'])
+    expect(wrapper.findAll('h3').map((head) => head.text())).toEqual(['Draw1 article', 'Weave2 articles', 'Start1 article', 'Keep1 article'])
+    expect(wrapper.findAll('[data-testid="academy-card"]')).toHaveLength(5)
   })
 
-  it('names each stage by its number, name and count, a stage with no article counting 0', () => {
-    const stages = index().findAll('[data-testid^="academy-stage-"]').filter((stage) => stage.element.tagName === 'BUTTON')
-    expect(stages.map((stage) => stage.attributes('aria-label'))).toEqual(['1 Draw, 1 article', '2 Export, 0 articles', '3 Weave, 2 articles', '4 Finish, 0 articles'])
+  it('names each stage by its name alone, its count only in its label and Tooltip, a stage with no article counting 0', () => {
+    const wrapper = index()
+    const stages = wrapper.findAll('button[data-testid^="academy-stage-"]')
+    expect(stages.map((stage) => stage.attributes('aria-label'))).toEqual(['Draw, 2 articles', 'Export, 0 articles', 'Weave, 2 articles', 'Finish, 0 articles'])
+    expect(stages.map((stage) => stage.text())).toEqual(['Draw', 'Export', 'Weave', 'Finish'])
     expect(stages.every((stage) => stage.find('svg[aria-hidden="true"]').exists())).toBe(true)
   })
 
@@ -49,31 +54,33 @@ describe('the Academy’s index (ticket 1394)', () => {
     await loadLocale('ru')
     useI18n().setLocale('ru')
     const labels = index().findAll('button[data-testid^="academy-stage-"]').map((stage) => stage.attributes('aria-label'))
-    expect(labels).toEqual([`1 ${ru.academy.stages[1]}, 1 статья`, `2 ${ru.academy.stages[2]}, 0 статей`, `3 ${ru.academy.stages[3]}, 2 статьи`, `4 ${ru.academy.stages[4]}, 0 статей`])
+    expect(labels).toEqual([`${ru.academy.stages.draw}, 2 статьи`, `${ru.academy.stages.export}, 0 статей`, `${ru.academy.stages.weave}, 2 статьи`, `${ru.academy.stages.finish}, 0 статей`])
   })
 
   it('chooses a stage on a press, and none on a second press on the chosen one', async () => {
     const none = index()
-    await none.get('[data-testid="academy-stage-3"]').trigger('click')
-    expect(none.emitted('choose')).toEqual([[3]])
-    const chosen = index(3)
-    await chosen.get('[data-testid="academy-stage-3"]').trigger('click')
-    await chosen.get('[data-testid="academy-stage-1"]').trigger('click')
-    expect(chosen.emitted('choose')).toEqual([[undefined], [1]])
+    await none.get('[data-testid="academy-stage-weave"]').trigger('click')
+    expect(none.emitted('choose')).toEqual([['weave']])
+    const chosen = index('weave')
+    await chosen.get('[data-testid="academy-stage-weave"]').trigger('click')
+    await chosen.get('[data-testid="academy-stage-draw"]').trigger('click')
+    expect(chosen.emitted('choose')).toEqual([[undefined], ['draw']])
   })
 
-  it('shows the chosen stage’s articles as cards under the path, and nothing for a stage with none', () => {
-    expect(index().find('[data-testid="academy-stage-articles"]').exists()).toBe(false)
-    const chosen = index(3)
-    expect(chosen.get('[data-testid="academy-stage-3"]').attributes('aria-pressed')).toBe('true')
-    const cards = chosen.findAll('[data-testid="academy-stage-articles"] [data-testid="academy-card"]')
-    expect(cards.map((card) => card.find('.article-card__meta').text())).toEqual(['WeavePeyote12 min read', 'WeaveLoom4 min read'])
-    expect(index(2).find('[data-testid="academy-stage-articles"]').exists()).toBe(false)
+  it('filters both sections to the chosen stage, hiding the groups, sections and app articles without it', () => {
+    const chosen = index('weave')
+    expect(chosen.get('[data-testid="academy-stage-weave"]').attributes('aria-pressed')).toBe('true')
+    expect(chosen.findAll('h2').map((head) => head.text())).toEqual(['From pattern to piece2 articles'])
+    expect(chosen.findAll('h3').map((head) => head.text())).toEqual(['Weave2 articles'])
+    expect(chosen.findAll('[data-testid="academy-card"] .article-card__meta').map((meta) => meta.text())).toEqual(['WeavePeyote12 min read', 'WeaveLoom4 min read'])
+    const draw = index('draw')
+    expect(draw.findAll('h2').map((head) => head.text())).toEqual(['From pattern to piece1 article', 'The app1 article'])
+    expect(draw.findAll('h3').map((head) => head.text())).toEqual(['Draw1 article', 'Start1 article'])
+    expect(index('export').findAll('h2')).toHaveLength(0)
   })
 
   it('groups The app by area, showing only the areas with articles, each card with its icon and area chip', () => {
     const wrapper = index()
-    expect(wrapper.findAll('h3').map((head) => head.text())).toEqual(['Start', 'Keep'])
     const card = wrapper.get('[data-testid="academy-area-start"] [data-testid="academy-card"]')
     expect(card.attributes('href')).toBe('/academy/first-row/')
     expect(card.find('[data-icon="pencil"]').exists()).toBe(true)
@@ -82,25 +89,23 @@ describe('the Academy’s index (ticket 1394)', () => {
   })
 
   it('marks an article for every technique All, and shows a piece of beads for a pattern-to-piece article', () => {
-    const card = index(1).get('[data-testid="academy-stage-articles"] [data-testid="academy-card"]')
+    const card = index('draw').get('[data-testid="academy-stage-group-draw"] [data-testid="academy-card"]')
     expect(card.find('.article-meta__chip--technique').text()).toBe('All')
     expect(card.find('.bead-piece').exists()).toBe(true)
   })
 
-  it('reaches every stage, then the chosen stage’s cards, then The app’s, in order', () => {
-    const order = index(3)
+  it('reaches the search, the stages, then the cards in order', () => {
+    const order = index('weave')
       .findAll('button, a, input')
       .map((control) => control.attributes('href') ?? control.attributes('data-testid'))
     expect(order).toEqual([
       'academy-search',
-      'academy-stage-1',
-      'academy-stage-2',
-      'academy-stage-3',
-      'academy-stage-4',
+      'academy-stage-draw',
+      'academy-stage-export',
+      'academy-stage-weave',
+      'academy-stage-finish',
       '/academy/weave-peyote/?stage=weave',
       '/academy/weave-loom/?stage=weave',
-      '/academy/first-row/?stage=weave',
-      '/academy/save-it/?stage=weave',
     ])
   })
 
@@ -111,20 +116,23 @@ describe('the Academy’s index (ticket 1394)', () => {
       const wrapper = index()
       await type(wrapper, 'WEAVE')
       expect(wrapper.findAll('h2').map((head) => head.text())).toEqual(['From pattern to piece2 articles'])
-      expect(wrapper.findAll('[data-testid="academy-results"] [data-testid="academy-card"]')).toHaveLength(2)
+      expect(wrapper.findAll('[data-testid="academy-card"]')).toHaveLength(2)
       await type(wrapper, 'keep')
       expect(wrapper.findAll('h2').map((head) => head.text())).toEqual(['The app1 article'])
-      expect(wrapper.findAll('h3').map((head) => head.text())).toEqual(['Keep'])
+      expect(wrapper.findAll('h3').map((head) => head.text())).toEqual(['Keep1 article'])
     })
 
-    it('hides the stage path and the chosen stage’s cards while searching, and brings them back when it ends', async () => {
-      const wrapper = index(3)
+    it('keeps the stage path shown and pressable while searching, and narrows within the chosen stage', async () => {
+      const wrapper = index('weave')
+      await type(wrapper, 'peyote')
+      expect(wrapper.get('[data-testid="academy-stage-weave"]').attributes('aria-pressed')).toBe('true')
+      expect(wrapper.findAll('[data-testid="academy-card"]')).toHaveLength(1)
+      await wrapper.get('[data-testid="academy-stage-draw"]').trigger('click')
+      expect(wrapper.emitted('choose')).toEqual([['draw']])
       await type(wrapper, 'title')
-      expect(wrapper.find('[data-testid="academy-stage-3"]').exists()).toBe(false)
-      expect(wrapper.find('[data-testid="academy-stage-articles"]').exists()).toBe(false)
+      expect(wrapper.findAll('[data-testid="academy-card"]')).toHaveLength(2)
       await type(wrapper, '')
-      expect(wrapper.get('[data-testid="academy-stage-3"]').attributes('aria-pressed')).toBe('true')
-      expect(wrapper.find('[data-testid="academy-stage-articles"]').exists()).toBe(true)
+      expect(wrapper.findAll('[data-testid="academy-card"]')).toHaveLength(2)
     })
 
     it('marks the matched words in a card’s title and chips', async () => {
@@ -158,6 +166,7 @@ describe('the Academy’s index (ticket 1394)', () => {
       await type(wrapper, 'zzz')
       expect(wrapper.get('[data-testid="academy-empty"]').text()).toContain('No articles match “zzz”.')
       expect(wrapper.find('h2').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="academy-stage-path"]').exists()).toBe(true)
       await wrapper.get('[data-testid="academy-empty-clear"]').trigger('click')
       expect((wrapper.get('[data-testid="academy-search"]').element as HTMLInputElement).value).toBe('')
       expect(wrapper.find('[data-testid="academy-empty"]').exists()).toBe(false)

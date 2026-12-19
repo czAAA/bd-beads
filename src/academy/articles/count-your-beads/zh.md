@@ -2,7 +2,7 @@
 title: 计算珠子用量
 lead: “所需珠子”给出边框内每种颜色的数量和重量，以及购买用的 Delica 编号。
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 3
 order: 21

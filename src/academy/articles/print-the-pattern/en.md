@@ -2,7 +2,7 @@
 title: Print the pattern
 lead: Export a PDF chart to weave from, or a PNG picture to share, and choose what goes in it.
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 4
 order: 22

@@ -2,7 +2,7 @@
 title: Zacznij pasek ściegiem peyote
 lead: Nawlecz dwa pierwsze rzędy za jednym razem, a potem wróć wzdłuż nich trzecim. Gdy trzy rzędy są na miejscu, reszta paska to wciąż ten sam ścieg.
 category: pattern-to-piece
-stage: 3
+stage: weave
 technique: peyote
 readTime: 5
 order: 1

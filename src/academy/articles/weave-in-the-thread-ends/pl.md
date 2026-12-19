@@ -2,7 +2,7 @@
 title: Schowaj końce nici
 lead: Każda nić kończy się tak samo: z powrotem w robótkę drogą, którą już idzie, supełek albo dwa ukryte między koralikami, i obcięcie tuż przy koraliku. Tak kończy się pracę i tak samo dołącza nową nić.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: all
 readTime: 4
 order: 2

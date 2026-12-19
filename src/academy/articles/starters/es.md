@@ -4,6 +4,7 @@ lead: Un diseño ya hecho dentro de un marco, dibujado al tamaño que elijas.
 category: app
 area: start
 icon: frame
+stage: draw
 readTime: 3
 order: 2
 ---

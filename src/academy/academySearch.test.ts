@@ -30,8 +30,8 @@ describe('searching the Academy (ticket 1395)', () => {
 
   it('finds an Article by its title, Stage, Technique or area, as the page’s language writes them', () => {
     const articles = [
-      shown('Draw a cuff', { kind: 'pattern-to-piece', stage: 1, technique: 'all' }),
-      shown('Weave it', { kind: 'pattern-to-piece', stage: 3, technique: 'peyote' }),
+      shown('Draw a cuff', { kind: 'pattern-to-piece', stage: 'draw', technique: 'all' }),
+      shown('Weave it', { kind: 'pattern-to-piece', stage: 'weave', technique: 'peyote' }),
       shown('Save a file', { kind: 'app', area: 'keep', icon: 'save' }),
     ]
     const titles = (query: string) => findArticles(articles, searchTerms(query), en).map(({ slug }) => slug)

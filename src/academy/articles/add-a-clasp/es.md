@@ -2,7 +2,7 @@
 title: Pon un cierre
 lead: Una pulsera plana se cierra con un cierre cosido a sus dos extremos. Elige uno que vaya con la tira y cóselo a través de las filas del extremo, dos veces por cada anilla.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: all
 readTime: 5
 order: 3

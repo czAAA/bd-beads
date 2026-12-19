@@ -2,7 +2,7 @@
 title: 开始编一条佩奥织带
 lead: 一次穿好前两行，再沿着它们往回编第三行。三行就位之后，整条织带就是同一种针法反复进行。
 category: pattern-to-piece
-stage: 3
+stage: weave
 technique: peyote
 readTime: 5
 order: 1

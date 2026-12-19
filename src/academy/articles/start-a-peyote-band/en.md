@@ -2,7 +2,7 @@
 title: Start a peyote band
 lead: String the first two rows in one go, then weave the third back along them. Once three rows sit in place, the rest of the band is the same stitch again and again.
 category: pattern-to-piece
-stage: 3
+stage: weave
 technique: peyote
 readTime: 5
 order: 1

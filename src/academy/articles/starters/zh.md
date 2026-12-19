@@ -4,6 +4,7 @@ lead: 边框里现成的图案，按你设定的尺寸绘制。
 category: app
 area: start
 icon: frame
+stage: draw
 readTime: 3
 order: 2
 ---

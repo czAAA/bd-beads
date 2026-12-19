@@ -2,7 +2,7 @@
 title: Add a clasp
 lead: A flat bracelet closes with a clasp sewn to its two ends. Choose one that suits the band, then sew it on through the end rows, twice through every loop.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: all
 readTime: 5
 order: 3

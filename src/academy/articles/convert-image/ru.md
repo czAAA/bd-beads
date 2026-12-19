@@ -4,6 +4,7 @@ lead: Превратите картинку в схему из бисера за
 category: app
 area: start
 icon: convert-to-beads
+stage: draw
 readTime: 4
 order: 3
 ---

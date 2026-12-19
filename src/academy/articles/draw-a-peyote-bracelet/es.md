@@ -2,7 +2,7 @@
 title: Dibuja una pulsera de peyote
 lead: Crea un proyecto de peyote con Delica 11/0, ajusta el tamaño a tu muñeca, dibuja el patrón y ponle un marco.
 category: pattern-to-piece
-stage: 1
+stage: draw
 technique: peyote
 readTime: 6
 order: 20

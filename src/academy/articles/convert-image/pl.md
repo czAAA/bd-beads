@@ -4,6 +4,7 @@ lead: Zamień obraz we wzór z koralików w sześciu krokach.
 category: app
 area: start
 icon: convert-to-beads
+stage: draw
 readTime: 4
 order: 3
 ---

@@ -2,7 +2,7 @@
 title: Draw a peyote bracelet
 lead: Set up a Peyote Project with Delica 11/0, size it to a real wrist, draw the pattern and put a Frame round it.
 category: pattern-to-piece
-stage: 1
+stage: draw
 technique: peyote
 readTime: 6
 order: 20

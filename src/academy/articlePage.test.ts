@@ -35,9 +35,9 @@ describe('an Article’s page (ticket 1396)', () => {
   })
   const ALL = [
     shown('save', { kind: 'app', area: 'keep', icon: 'save' }),
-    shown('weave', { kind: 'pattern-to-piece', stage: 3, technique: 'all' }),
-    shown('draw-b', { kind: 'pattern-to-piece', stage: 1, technique: 'all' }, 2),
-    shown('draw-a', { kind: 'pattern-to-piece', stage: 1, technique: 'all' }, 1),
+    shown('weave', { kind: 'pattern-to-piece', stage: 'weave', technique: 'all' }),
+    shown('draw-b', { kind: 'pattern-to-piece', stage: 'draw', technique: 'all' }, 2),
+    shown('draw-a', { kind: 'pattern-to-piece', stage: 'draw', technique: 'all' }, 1),
     shown('start', { kind: 'app', area: 'start', icon: 'pencil' }),
   ]
 

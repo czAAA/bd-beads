@@ -2,7 +2,7 @@
 title: 按图样逐行编织
 lead: 每次从打印的图样或应用里读一行，编好就标记完成，你随时都知道自己编到了哪里。
 category: pattern-to-piece
-stage: 3
+stage: weave
 technique: all
 readTime: 5
 order: 2

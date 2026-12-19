@@ -2,7 +2,7 @@
 title: Sigue el esquema fila por fila
 lead: Lee una fila cada vez en el esquema impreso o en la app, márcala como terminada cuando esté tejida y siempre sabrás por dónde vas.
 category: pattern-to-piece
-stage: 3
+stage: weave
 technique: all
 readTime: 5
 order: 2

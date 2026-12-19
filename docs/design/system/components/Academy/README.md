@@ -22,10 +22,7 @@ only until it launches (1402). Drawn at iPad landscape (1366 × 1024), dark, Eng
 
 ## The index
 
-The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spec 1407, design ticket 1408). It was
-approved on 2026-12-19 and is not yet in the app: ticket 1409 builds it. Until then the app shows the earlier index:
-a centred hero, a numbered stage path that only lists a Stage's articles once it is pressed, and the path hidden
-during a search.
+The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spec 1407, design ticket 1408) and is in the app (ticket 1409).
 
 - **Everything shows on open:** every article, **From pattern to piece** first, then **The app**.
 - **Hero:** one row, left-aligned. On the left, **Academy** in `type-serif-heading` at `--welcome-heading-size`
@@ -57,6 +54,13 @@ during a search.
 - **Empty hides:** a group, or a whole section, with no article under the chosen Stage (or the search) is left out.
 - **Desktop** (settled at 1440 × 900 and 1920 × 1080, ticket 1394): nothing grows. The column stays 1120px, centred,
   with `page-ground` either side; the band, the stage path and the grid keep the iPad's sizes.
+- **Narrow** (ticket 1409; checked at iPad portrait 768 × 1024 and phone 390): B's layout stays at every size, the hero
+  row (title and line left, search right) and the sticky band with the four beads in one row. Where it doesn't fit, it
+  scales down rather than restacking or unsticking, by the index's own width. Under 700px: the hero's gap 16px, the title
+  2rem, the search field narrower (it gives way down to 9rem), the beads drawn at 75% (33 × 39px) with 4px between
+  stages and 8px above each. Under 420px: the hero's gap 12px, the title 1.5rem, the line and the stage names in
+  `type-meta`, the field down to 6rem, the beads at 60%. The page is 16px in from the sides under 600px. The
+  HandDrawn card's strokes keep their widths at every scale.
 - **Article card:** a link to the article, `elevated` fill, 1px `line-strong` edge, `radius-lg`, 8px in. On top a 72px picture on
   `board` (`radius-sm`): an app article shows its feature's icon at 2.5rem in `muted` (its front matter's `icon`); a
   pattern-to-piece article a small piece of beads, three rows laid as its technique lays them. Under it the title in `type-control` (wraps, never cut), then the meta line in

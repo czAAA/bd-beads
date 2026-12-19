@@ -4,17 +4,17 @@ import { isTechnique, type Technique } from './weave'
 // `key: value` lines, its body a small part of markdown plus three named blocks. This module is the one reader of
 // that file: the Academy's page draws what it returns, and the build's pre-rendered pages (1398) will write it.
 
-/** A step from pattern to piece: 1 Draw, 2 Export, 3 Weave, 4 Finish. */
-export type Stage = 1 | 2 | 3 | 4
+/** A step from pattern to piece, by its name (also its word in the address): draw, export, weave, finish. */
+export type Stage = 'draw' | 'export' | 'weave' | 'finish'
 /** The stages in their order. */
-export const STAGES: readonly Stage[] = [1, 2, 3, 4]
+export const STAGES: readonly Stage[] = ['draw', 'export', 'weave', 'finish']
 /** The parts of the app an Article of The app is filed under, in the order the index shows them. */
 export const APP_AREAS = ['start', 'draw', 'colors', 'frames', 'keep'] as const
 export type AppArea = (typeof APP_AREAS)[number]
 
 /** Where an Article is filed: From pattern to piece by its Stage and Technique (or all of them), or The app by area,
- * with the icon of the feature it explains (an Icons v2 name, ticket 1394). */
-type ArticleCategory = { kind: 'pattern-to-piece'; stage: Stage; technique: Technique | 'all' } | { kind: 'app'; area: AppArea; icon: string }
+ * with the icon of the feature it explains (an Icons v2 name, ticket 1394) and, where it fits one, its Stage (ticket 1409). */
+type ArticleCategory = { kind: 'pattern-to-piece'; stage: Stage; technique: Technique | 'all' } | { kind: 'app'; area: AppArea; icon: string; stage?: Stage }
 
 /** What an Article's front matter says of it. */
 interface ArticleFacts {
@@ -97,16 +97,22 @@ function articleFacts(facts: Map<string, string>, where: string): ArticleFacts {
     if (!Number.isInteger(value) || value < min || value > max) throw new Error(`${where}: ${key} is a whole number from ${min}${max < Infinity ? ` to ${max}` : ''}`)
     return value
   }
+  const parseStage = (value: string | undefined): Stage | undefined => {
+    const stage = STAGES.find((name) => name === value)
+    if (value !== undefined && !stage) throw new Error(`${where}: stage is one of ${STAGES.join(', ')}, not ${value}`)
+    return stage
+  }
   const kind = text('category')
   let category: ArticleCategory
   if (kind === 'app') {
     const area = APP_AREAS.find((name) => name === facts.get('area'))
     if (!area) throw new Error(`${where}: an app article's area is one of ${APP_AREAS.join(', ')}`)
-    category = { kind, area, icon: text('icon') }
+    const stage = parseStage(facts.get('stage'))
+    category = { kind, area, icon: text('icon'), ...(stage && { stage }) }
   } else if (kind === 'pattern-to-piece') {
     const technique = text('technique')
     if (technique !== 'all' && !isTechnique(technique)) throw new Error(`${where}: technique is a Technique's id or all, not ${technique}`)
-    category = { kind, stage: whole('stage', 1, 4) as Stage, technique }
+    category = { kind, stage: parseStage(text('stage'))!, technique }
   } else throw new Error(`${where}: category is app or pattern-to-piece, not ${kind}`)
   return { title: text('title'), lead: text('lead'), category, readTime: whole('readTime', 1), order: whole('order', 0) }
 }

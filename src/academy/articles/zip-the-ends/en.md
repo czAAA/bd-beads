@@ -2,7 +2,7 @@
 title: Zip the ends
 lead: Join a peyote band's last row to its first, and it closes into a ring with no seam: the beads of the two ends fit between each other like the teeth of a zip.
 category: pattern-to-piece
-stage: 4
+stage: finish
 technique: peyote
 readTime: 3
 order: 1

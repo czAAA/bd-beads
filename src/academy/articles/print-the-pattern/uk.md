@@ -2,7 +2,7 @@
 title: Роздрукуйте схему
 lead: Експортуйте PDF-схему для плетіння або PNG-картинку, щоб поділитися, і виберіть, що в них буде.
 category: pattern-to-piece
-stage: 2
+stage: export
 technique: all
 readTime: 4
 order: 22

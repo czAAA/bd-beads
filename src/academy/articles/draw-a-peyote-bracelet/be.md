@@ -2,7 +2,7 @@
 title: Намалюйце бранзалет мазаічным пляценнем
 lead: Стварыце праект з мазаічным пляценнем і Delica 11/0, падбярыце памер пад запясце, намалюйце схему і задайце рамку.
 category: pattern-to-piece
-stage: 1
+stage: draw
 technique: peyote
 readTime: 6
 order: 20

@@ -4,6 +4,7 @@ lead: 分六步把一张图片变成珠子图样。
 category: app
 area: start
 icon: convert-to-beads
+stage: draw
 readTime: 4
 order: 3
 ---

@@ -1,4 +1,4 @@
-import { APP_AREAS, type ArticleText, type Article } from '../domain/academyArticle'
+import { APP_AREAS, STAGES, type ArticleText, type Article } from '../domain/academyArticle'
 import type { ShownArticle } from './articles'
 
 // An Article's page (ticket 1396; Academy card, An article): the list of its headings, the heading being read, and
@@ -48,7 +48,7 @@ export function headingBeingRead(tops: readonly number[], line: number): number 
  * its order. */
 function ownOrder(articles: readonly ShownArticle[], shown: ShownArticle): ShownArticle[] {
   const { kind } = shown.article.category
-  const place = ({ article: { category } }: ShownArticle) => (category.kind === 'pattern-to-piece' ? category.stage : APP_AREAS.indexOf(category.area))
+  const place = ({ article: { category } }: ShownArticle) => (category.kind === 'pattern-to-piece' ? STAGES.indexOf(category.stage) : APP_AREAS.indexOf(category.area))
   return articles.filter(({ article }) => article.category.kind === kind).sort((a, b) => place(a) - place(b) || a.article.order - b.article.order || a.slug.localeCompare(b.slug))
 }
 
