@@ -75,10 +75,17 @@ during a search.
 ## An article
 
 - **Back:** **Academy** after the `chevron-left` icon, a 44px pill (1px `line-strong` edge), top left. It keeps the stage chosen on the index (`?stage=`, which the index's cards and these tiles carry in their addresses).
-- **Two columns:** **On this page** on the left, 200px, sticky while the article scrolls: the `lab` label, then one
-  44px row per heading, a 2px `line` rule on their left, the heading being read in `accent-strong` with an `accent`
-  rule. The article on the right, at most 680px, paragraphs at most 64ch. A heading's row goes to it and keeps it in the
-  address (`#heading`); a heading nested under another (`###`) is indented.
+- **One column and the bar:** the article at most 680px, paragraphs at most 64ch, centred. Along the window's bottom
+  is the ProgressBar card's bar of steps (`StepBar`, its plain shell: square, a 1px `line` hairline on top, on `box`),
+  fixed there and above the iPad's home indicator: the counter, the track with a named dot per main (`##`) heading,
+  Back ↑ and Next ↓. A `###` heading counts with the `##` above it. The fill and the spark follow the scroll between
+  the dots, the heading being read is the ringed, named dot, and a press on a dot, Back or Next goes to that heading and
+  keeps it in the address (`#heading`). Where the names collide only the current one shows; the others show on hover
+  and focus, as on the Homepage. Back is off on the first heading, and Next on the last, each with its tooltip. An
+  article with fewer than two `##` headings has no bar. The article's last words and its end links scroll clear of it.
+  **On a phone** (under 30rem) the Homepage phone's own bar stands in its place: the heading's name, a segment per
+  heading, the counter, ↑ and ↓ (no dots: eight 44px dots don't fit 320px, and a name shown on hover doesn't exist on
+  touch). The bar's words are the Homepage's (**Sections**, **Back**, **Next**, **Go to {section}**).
 - **Head:** the meta line (stage chip, technique chip, `{n} min read`), the title in `type-serif-heading`, the lead
   paragraph in `muted`.
 - **Body:** headings in `type-title`; text in `type-body`. Pictures sit on `board` (`radius-sm`, 12px in) with a
@@ -104,6 +111,6 @@ during a search.
 
 - A stage button is named by its name and its count ("Draw, 1 article"); the count is also its Tooltip; its bead and the thread are
   `aria-hidden`.
-- **On this page** is a `nav` with that name. The search field is labelled **Search the Academy**; its result count
+- The article's bar is a `nav` named **Sections**, one Tab stop with ←/→ between its controls; each dot is a button named **Go to {heading}**, the current one `aria-current="step"`. The search field is labelled **Search the Academy**; its result count
   is announced.
 - Every drawing is decoration: the words beside it carry the meaning.

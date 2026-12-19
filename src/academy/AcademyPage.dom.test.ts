@@ -4,9 +4,18 @@ import { savedProjectsAddress } from '../domain/openingAddress'
 import { en } from '../i18n/en'
 import { loadLocale, useI18n } from '../i18n/useI18n'
 import { fakeFeedback } from '../testUtils/fakeFeedback'
+import { fakeMatchMedia } from '../testUtils/fakeMatchMedia'
 import AcademyPage from './AcademyPage.vue'
 
 const SAMPLE = 'draw-a-peyote-bracelet'
+
+/** jsdom lays nothing out: the headings sit 500px apart from 300px down, so the page is at its top. */
+function layOutHeadings() {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const at = [...document.querySelectorAll('h2')].indexOf(this as HTMLHeadingElement)
+    return { top: at < 0 ? 0 : 300 + 500 * at } as DOMRect
+  })
+}
 
 function page(slug = '') {
   return mount(AcademyPage, { props: { slug, projectCount: 2, feedback: fakeFeedback() }, attachTo: document.body })
@@ -14,6 +23,8 @@ function page(slug = '') {
 
 beforeEach(() => localStorage.clear())
 afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   history.replaceState(null, '', '/')
   useI18n().setLocale('en')
   document.body.innerHTML = ''
@@ -68,16 +79,50 @@ describe('AcademyPage (ticket 1392)', () => {
     expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Set up a Peyote Project with Delica 11/0')
   })
 
-  it('has the Academy pill back to the index keeping the stage, and On this page', () => {
+  it('has the Academy pill back to the index keeping the stage, and no On this page', () => {
     history.replaceState(null, '', `/academy/${SAMPLE}/?stage=weave`)
     const wrapper = page(SAMPLE)
     expect(wrapper.get('[data-testid="academy-back-to-index"]').attributes('href')).toBe('/academy/?stage=weave')
-    const outline = wrapper.get('nav[aria-label="On this page"]')
-    expect(outline.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([['What you are drawing', '#what-you-are-drawing'], ['Start the Project', '#start-the-project'], ['Pick the size for your wrist', '#pick-the-size-for-your-wrist'], ['Draw the pattern', '#draw-the-pattern'], ['Put a Frame round it', '#put-a-frame-round-it']])
+    expect(wrapper.find('nav[aria-label="On this page"]').exists()).toBe(false)
     expect(wrapper.get('h2').attributes('id')).toBe('what-you-are-drawing')
     // It is the first article, so it has a Next and no Back.
     expect(wrapper.find('[data-testid="academy-tile-back"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="academy-tile-next"]').exists()).toBe(true)
+  })
+
+  it('has the bar of the article’s main headings at its bottom: a named dot each, the first current, Back off (ticket 1410)', () => {
+    layOutHeadings()
+    const wrapper = page(SAMPLE)
+    const bar = wrapper.get('[data-testid="academy-step-bar"]')
+    expect(bar.attributes('aria-label')).toBe('Sections')
+    expect(wrapper.get('[data-testid="academy-step-counter"]').text()).toBe('1/5')
+    const dots = wrapper.findAll('[data-testid="academy-step-step"]')
+    expect(dots.map((dot) => dot.text().toLowerCase())).toEqual(['what you are drawing', 'start the project', 'pick the size for your wrist', 'draw the pattern', 'put a frame round it'])
+    expect(dots.map((dot) => dot.attributes('aria-current'))).toEqual(['step', undefined, undefined, undefined, undefined])
+    expect(wrapper.get('[data-testid="academy-step-back"]').attributes('aria-disabled')).toBe('true')
+  })
+
+  it('goes to a heading from its dot and from Next, keeping it in the address (ticket 1410)', async () => {
+    layOutHeadings()
+    // jsdom has no scrollIntoView: give it one for the spy.
+    Element.prototype.scrollIntoView ??= () => {}
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    const wrapper = page(SAMPLE)
+    await wrapper.findAll('[data-testid="academy-step-step"]')[2]!.trigger('click')
+    expect(location.hash).toBe('#pick-the-size-for-your-wrist')
+    await wrapper.get('[data-testid="academy-step-next"]').trigger('click')
+    expect(location.hash).toBe('#start-the-project')
+  })
+
+  it('has the Homepage phone’s bar in place of the dots on a phone (ticket 1410)', async () => {
+    layOutHeadings()
+    const media = fakeMatchMedia({ '(max-width: 30rem)': true })
+    vi.stubGlobal('matchMedia', media.matchMedia)
+    const wrapper = page(SAMPLE)
+    expect(wrapper.find('[data-testid="academy-step-step"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="phone-bar-name"]').text()).toBe('What you are drawing')
+    expect(wrapper.findAll('[data-testid="phone-bar-segment"]')).toHaveLength(5)
+    expect(wrapper.get('[data-testid="phone-bar-counter"]').text()).toBe('1/5')
   })
 
   it('shows a language its own article, with no line about English', async () => {

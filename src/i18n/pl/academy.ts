@@ -16,7 +16,6 @@ export const academy: AcademyTranslations = {
     minRead: '{count} min czytania',
     allTechniques: 'Wszystkie',
     stageLabel: '{stage}, {count}',
-    onThisPage: 'Na tej stronie',
     demo: 'Demo',
     pause: 'Pauza',
     play: 'Odtwórz',
