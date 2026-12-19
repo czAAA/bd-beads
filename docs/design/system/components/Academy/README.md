@@ -22,25 +22,41 @@ only until it launches (1402). Drawn at iPad landscape (1366 × 1024), dark, Eng
 
 ## The index
 
-- **Hero:** centred. **Academy** in `type-serif-heading` at `--welcome-heading-size`, the line under it in `muted`,
-  then the search field: `field` look, 52px tall, at most 560px wide, placeholder **Search the Academy**.
-- **Section heads:** the name in `type-title`, then a 1px `line` rule to the right edge, the count (`{n} articles`,
-  `type-meta`, `muted`) after it.
-- **From pattern to piece**, first: the **stage path**. Four stages in one row, equal columns: **1 Draw**, **2 Export**,
-  **3 Weave**, **4 Finish**. Each stage is one button (at least 44px): its bead, the name in `type-control`, its count
-  under it in `type-meta`. The beads are Delicas lying on their side, drawn by hand (HandDrawn card), in `accent`,
-  `accent-2`, `ink` and `muted`, strung on one hand-drawn thread from the first bead's hole to the last's. Hover is
-  `--hover-fill` behind the stage, radius `radius-lg`. A press chooses the stage: it keeps `--hover-fill` and a 1px
-  `line-strong` edge inside (`aria-pressed`), and its articles show as cards under the path, in The app's grid; a
-  second press on it chooses none, a press on another changes it (owner's decision, 2026-12-17). The choice is kept in
-  the address (`?stage=weave`, one history entry each), so Back returns to the one before and a shared link opens on
-  it. A stage with no article counts 0 and shows nothing under the path. The thread runs 16px past the first and last
-  bead's ends; each bead has its own fixed seed and tilt.
-- **The app**, second: a grid of article cards, four columns, 12px apart. Grouped by area: Start, Draw, Colors,
-  Frames, Keep, each under its name in `type-label`, `muted`; an area with no article is left out. The grid is three
-  columns where the page is under 760px wide and two under 560px.
+The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spec 1407, design ticket 1408). It was
+approved on 2026-12-19 and is not yet in the app: ticket 1409 builds it. Until then the app shows the earlier index:
+a centred hero, a numbered stage path that only lists a Stage's articles once it is pressed, and the path hidden
+during a search.
+
+- **Everything shows on open:** every article, **From pattern to piece** first, then **The app**.
+- **Hero:** one row, left-aligned. On the left, **Academy** in `type-serif-heading` at `--welcome-heading-size`
+  with the line under it in `muted` (12px apart). On the right, 32px away, the search field: `field` look, 52px tall,
+  at most 560px wide, placeholder **Search the Academy**. 16px under the row is the band.
+- **The filter band:** the stage path in a band the page's width, on `page-ground` with a 1px `line` edge below, 4px
+  in top and bottom. It sticks under the strip (`position: sticky`, top = the strip's height, above the cards), so
+  a Stage can be changed from anywhere on the page. It is the only filter.
+- **The stage path:** four stages in one row, equal columns, names only, no numbers: **Draw**, **Export**,
+  **Weave**, **Finish** (in that order). Each stage is one button (at least 44px): its bead, then its name in
+  `type-control`. There is no count under it. The beads are Delicas lying on their side, drawn by hand (HandDrawn card)
+  at full size (44 × 52px box), in `accent`, `accent-2`, `ink` and `muted`. They are strung on one hand-drawn thread
+  from the first bead's hole to the last's. The thread runs 16px past the first and last bead's ends, and each bead has
+  its own fixed seed and tilt. Hover is `--hover-fill` behind the stage, radius `radius-lg`.
+- **Choosing a Stage:** a press chooses it. The chosen stage keeps `--hover-fill` and a 1px `line-strong` edge inside
+  (`aria-pressed`). A second press chooses none; a press on another changes it. The choice is kept in the address
+  (`?stage=weave`, one history entry each), so Back returns to the one before and a shared link opens on it. With a
+  Stage chosen, both sections show only its articles. An app article with no Stage hides.
+- **A Stage's count is its Tooltip** (`{n} articles`) and shows nowhere else. The Tooltip is the shared Tooltip
+  bubble, on hover and focus, to the right of the bead, centred on the thread. On a tablet, with no hover, it isn't
+  seen. The owner accepted this: the filtered grid shows the result.
+- **Section heads:** the name in `type-title`, then a 1px `line` rule to the right edge, then the count of what is
+  shown (`{n} articles`, `type-meta`, `muted`). Content starts 32px under the band.
+- **Group heads:** **From pattern to piece** is grouped by Stage (Draw, Export, Weave, Finish), and **The app** by
+  area (Start, Draw, Colors, Frames, Keep). Within a group, articles go by `order`. Each group has a small ruled
+  head, one step under the section heads: the name in `type-control`, `ink`; a 1px `line` rule; then the group's
+  count (`{n} articles`) in `type-meta-small`, `muted`. Under the head (8px) is a grid of article cards: four columns,
+  12px apart. Groups are 24px apart. The grid is three columns where the page is under 760px wide and two under 560px.
+- **Empty hides:** a group, or a whole section, with no article under the chosen Stage (or the search) is left out.
 - **Desktop** (settled at 1440 × 900 and 1920 × 1080, ticket 1394): nothing grows. The column stays 1120px, centred,
-  with `page-ground` either side; the stage path and the grid keep the iPad's sizes.
+  with `page-ground` either side; the band, the stage path and the grid keep the iPad's sizes.
 - **Article card:** a link to the article, `elevated` fill, 1px `line-strong` edge, `radius-lg`, 8px in. On top a 72px picture on
   `board` (`radius-sm`): an app article shows its feature's icon at 2.5rem in `muted` (its front matter's `icon`); a
   pattern-to-piece article a small piece of beads, three rows laid as its technique lays them. Under it the title in `type-control` (wraps, never cut), then the meta line in
@@ -52,8 +68,8 @@ only until it launches (1402). Drawn at iPad landscape (1366 × 1024), dark, Eng
 ## Search
 
 - Typing filters both categories at once, on titles, stages and techniques. The matched words are marked in
-  `accent-strong`, underlined (the link underline tokens). Results keep their category heads and counts; the stage
-  path hides while a search is on. The field's clear button (`close`, 16px) ends the search.
+  `accent-strong`, underlined (the link underline tokens). Results keep their category and group heads and counts. A search narrows within the
+  chosen Stage, and the stage path stays shown and pressable while it is on. The field's clear button (`close`, 16px) ends the search.
 - **Nothing found:** one quiet line, **No articles match “{query}”.**, and **Clear search** as a link button under it.
 
 ## An article
@@ -86,7 +102,7 @@ only until it launches (1402). Drawn at iPad landscape (1366 × 1024), dark, Eng
 
 ## Accessibility
 
-- A stage button is named by its name and its count ("1 Draw, 4 articles"); its bead and the thread are
+- A stage button is named by its name and its count ("Draw, 1 article"); the count is also its Tooltip; its bead and the thread are
   `aria-hidden`.
 - **On this page** is a `nav` with that name. The search field is labelled **Search the Academy**; its result count
   is announced.
