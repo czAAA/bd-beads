@@ -24,7 +24,6 @@ of their own: Menu, Help, Back, Next, Open the editor, and the Technique names (
 | {n} articles | {n} статья · статьи · статей | {n} стаття · статті · статей | {n} артыкул · артыкулы · артыкулаў | {n} 篇文章 | {n} artículo · artículos | {n} artykuł · artykuły · artykułów |
 | {n} min read | {n} мин чтения | {n} хв читання | {n} хв чытання | 阅读 {n} 分钟 | {n} min de lectura | {n} min czytania |
 | All (the technique chip of an article for every technique) | Все | Усі | Усе | 全部 | Todas | Wszystkie |
-| On this page | На этой странице | На цій сторінці | На гэтай старонцы | 本页内容 | En esta página | Na tej stronie |
 | No articles match “{query}”. | Нет статей по запросу «{query}». | Немає статей за запитом «{query}». | Няма артыкулаў па запыце «{query}». | 没有与“{query}”匹配的文章。 | Ningún artículo coincide con «{query}». | Żaden artykuł nie pasuje do „{query}”. |
 | Clear search | Очистить поиск | Очистити пошук | Ачысціць пошук | 清除搜索 | Borrar búsqueda | Wyczyść wyszukiwanie |
 | Try it in the editor | Попробовать в редакторе | Спробувати в редакторі | Паспрабаваць у рэдактары | 在编辑器中试试 | Pruébalo en el editor | Wypróbuj w edytorze |
@@ -55,7 +54,7 @@ The areas of The app, on their group's head and an app article's chip, and a sta
 ## The article page (ticket 1396)
 
 The words at an article's end: the tiles to the article before and after. Written from `writing.md` with the build;
-proposals for review in every language. On this page and Try it in the editor are the site's, above.
+proposals for review in every language. Try it in the editor is the site's, above. The article's bar takes the Homepage's words (Sections, Back, Next, Go to {section}).
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 | --- | --- | --- | --- | --- | --- | --- |

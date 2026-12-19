@@ -8,16 +8,16 @@ import { pagesBase } from '../i18n/addressLocale'
 import { useI18n } from '../i18n/useI18n'
 import { academyUrl } from './academyRoute'
 import ArticleMeta from './ArticleMeta.vue'
-import ArticleOutline from './ArticleOutline.vue'
 import ArticleRuns from './ArticleRuns.vue'
-import { headingBeingRead, neighbours, outlineOf } from './articlePage'
+import ArticleStepBar from './ArticleStepBar.vue'
+import { headingBeingRead, neighbours, outlineOf, readingPosition, stepsOf } from './articlePage'
 import type { ShownArticle } from './articles'
 import { demosOf } from './demos'
 import { DRAWINGS } from './drawings'
 
-// An Article's page (tickets 1392, 1396; Academy card, An article): the Academy pill, On this page, the head and body
-// as the markdown says, Try it in the editor and the tiles to the Articles before and after. A live demo (ticket 1397) and
-// what it draws with are loaded only where an Article has one.
+// An Article's page (tickets 1392, 1410; Academy card, An article): the Academy pill, the head and body as the
+// markdown says, Try it in the editor, the tiles to the Articles before and after, and the bar of its main headings
+// along the bottom. A live demo (ticket 1397) and what it draws with load only where an Article has one.
 const props = defineProps<{
   shown: ShownArticle
   /** Every Article in the language, for the tiles to the one before and after. */
@@ -65,11 +65,26 @@ const pictureUrl = (file: string) => `${import.meta.env.BASE_URL}academy/picture
 const READ_LINE = 140
 /** How close to the page's end counts as its end (px), for a browser's fractional scroll. */
 const BOTTOM_SLACK = 2
-const read = ref(-1)
+/** The main headings, the Article's steps; an Article with fewer than two has no bar. */
+const steps = computed(() => stepsOf(outline.value))
+const barred = computed(() => steps.value.length >= 2)
+const step = ref(0)
+const position = ref(0)
+const barHeight = ref(0)
 function followReading() {
-  const tops = outline.value.map(({ id }) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity)
+  const tops = steps.value.map(({ id }) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity)
   const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - BOTTOM_SLACK
-  read.value = atEnd && tops.length ? tops.length - 1 : headingBeingRead(tops, READ_LINE)
+  const last = tops.length - 1
+  step.value = atEnd && tops.length ? last : Math.max(0, headingBeingRead(tops, READ_LINE))
+  position.value = atEnd && tops.length ? last : readingPosition(tops, READ_LINE)
+}
+/** A press on a dot, Back or Next: to the heading, kept in the address as a link to its id is. */
+function goTo(index: number) {
+  const id = steps.value[index]?.id
+  if (!id) return
+  history.replaceState(null, '', `#${id}`)
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  document.getElementById(id)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })
 }
 onMounted(() => {
   // The page draws after the address is read, so the browser found no heading to go to.
@@ -85,12 +100,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="academy-article" data-testid="academy-article-page">
+  <div class="academy-article" :style="barred ? { paddingBottom: `${barHeight}px` } : undefined" data-testid="academy-article-page">
     <a class="academy-article__back" :href="addressOf()" data-testid="academy-back-to-index">
       <AppIcon name="chevron-left" :size="20" />{{ t.academy.title }}
     </a>
     <div class="academy-article__columns">
-      <ArticleOutline v-if="outline.length" class="academy-article__outline" :entries="outline" :read="read" />
       <article class="academy-article__article" :lang="shown.fallback ? 'en' : undefined" data-testid="academy-article">
         <p v-if="shown.fallback" class="academy-article__untranslated" :lang="locale" data-testid="academy-untranslated">{{ t.academy.notTranslated }}</p>
         <ArticleMeta :shown="shown" />
@@ -129,12 +143,13 @@ onBeforeUnmount(() => {
         </div>
       </article>
     </div>
+    <ArticleStepBar v-if="barred" :steps="steps" :step="step" :position="position" @go="goTo" @size="barHeight = $event" />
   </div>
 </template>
 
 <style scoped>
-/* The Academy card's An article: the pill top left, then On this page (200px, sticky) and the article (at most 680px,
- * paragraphs at most 64ch) side by side. */
+/* The Academy card's An article: the pill top left, then the article (at most 680px, paragraphs at most 64ch); the bar of
+ * its headings is fixed to the window's bottom, and the page leaves its height under the article's last words. */
 .academy-article {
   --scroll-below-strip: calc(var(--strip-height) + var(--space-16));
 
@@ -168,19 +183,8 @@ onBeforeUnmount(() => {
 
 .academy-article__columns {
   display: grid;
-  grid-template-columns: var(--academy-outline-width) minmax(0, var(--academy-article-width));
-  gap: var(--space-32);
+  grid-template-columns: minmax(0, var(--academy-article-width));
   justify-content: center;
-  align-items: start;
-}
-
-.academy-article__outline {
-  position: sticky;
-  top: var(--scroll-below-strip);
-}
-
-.academy-article__article {
-  grid-column: 2;
 }
 
 .academy-article__untranslated {
@@ -295,20 +299,5 @@ onBeforeUnmount(() => {
 .academy-article__tile-title {
   font: var(--type-control);
   overflow-wrap: anywhere;
-}
-
-/* Too narrow for two columns: the list of headings goes above the article, not sticky. */
-@container academy-article (width < 760px) {
-  .academy-article__columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .academy-article__outline {
-    position: static;
-  }
-
-  .academy-article__article {
-    grid-column: 1;
-  }
 }
 </style>

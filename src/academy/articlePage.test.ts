@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Article } from '../domain/academyArticle'
-import { headingBeingRead, neighbours, outlineOf } from './articlePage'
+import { headingBeingRead, neighbours, outlineOf, readingPosition, stepsOf } from './articlePage'
 import type { ShownArticle } from './articles'
 
 const text = (words: string) => [{ kind: 'text' as const, text: words }]
@@ -28,6 +28,24 @@ describe('an Article’s page (ticket 1396)', () => {
     expect(headingBeingRead([300, 900], 140)).toBe(-1)
     expect(headingBeingRead([100, 900], 140)).toBe(0)
     expect(headingBeingRead([-800, 120, 900], 140)).toBe(1)
+  })
+
+  it('takes the main headings as steps, a sub-heading counting with the one above it (ticket 1410)', () => {
+    const outline = [
+      { id: 'a', level: 2 as const, title: 'A' },
+      { id: 'b', level: 3 as const, title: 'B' },
+      { id: 'c', level: 2 as const, title: 'C' },
+    ]
+    expect(stepsOf(outline).map(({ id, at }) => [id, at])).toEqual([['a', 0], ['c', 2]])
+  })
+
+  it('gives where the scroll is between two headings as a fraction (ticket 1410)', () => {
+    expect(readingPosition([300, 900], 140)).toBe(0)
+    expect(readingPosition([100, 540, 900], 140)).toBeCloseTo(0.0909, 3)
+    expect(readingPosition([-300, 140, 900], 140)).toBe(1)
+    expect(readingPosition([-800, -400, 100], 140)).toBe(2)
+    expect(readingPosition([-300, 140, 900], 440)).toBeCloseTo(1.395, 2)
+    expect(readingPosition([], 140)).toBe(0)
   })
 
   const shown = (slug: string, category: Article['category'], order = 0): ShownArticle => ({

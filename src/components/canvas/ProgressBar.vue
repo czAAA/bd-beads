@@ -3,15 +3,17 @@ import { ref } from 'vue'
 import { useRovingFocus } from '../../composables/ui/useRovingFocus'
 
 // The Progress bar of a page that goes by steps (CONTEXT.md; tickets 0739, 0744, ProgressBar card): the bar along the
-// canvas box's bottom, filled through the slot by StepBar (the Homepage's sections, Convert image's steps). Row progress
-// is no longer in it: each Frame's strip holds that (ticket 1223).
+// canvas box's bottom, filled through the slot by StepBar. Row progress is no longer in it: each Frame's strip holds
+// that (ticket 1223).
+/** For a page with no canvas box (an Academy article, ticket 1410): square, a hairline on top. */
+defineProps<{ plain?: boolean }>()
 const rootEl = ref<HTMLElement>()
 // One Tab stop; ←/→ step along the bar's controls and stop at the ends (ADR 0075).
 const roving = useRovingFocus(rootEl, { axis: () => 'horizontal', managesTabIndex: true })
 </script>
 
 <template>
-  <div ref="rootEl" class="progress-bar no-page-pan" data-testid="progress-bar" @keydown="roving.onKeydown" @focusin="roving.onFocusin">
+  <div ref="rootEl" class="progress-bar no-page-pan" :class="{ 'progress-bar--plain': plain }" data-testid="progress-bar" @keydown="roving.onKeydown" @focusin="roving.onFocusin">
     <slot />
   </div>
 </template>
@@ -33,6 +35,12 @@ const roving = useRovingFocus(rootEl, { axis: () => 'horizontal', managesTabInde
   border: 1px solid color-mix(in srgb, var(--box-muted) 22%, transparent);
   border-bottom: 0;
   border-radius: 0 0 var(--canvas-box-radius) var(--canvas-box-radius);
+}
+
+.progress-bar--plain {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
 }
 
 /* Phone widths (ticket 411): Back a row and Row done take a second row (RowProgressControls), so the bar wraps and is taller:

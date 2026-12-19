@@ -34,6 +34,8 @@ const props = defineProps<{
   nextDisabledBody?: string
   /** Next drawn secondary, on a page whose one primary button is another (the Homepage, ticket 0830). */
   nextVariant?: 'primary' | 'secondary'
+  /** The bar's shell without the canvas box's corners and border, for a page with no canvas box (the Academy's article). */
+  plain?: boolean
   /** Prefix of the test ids: `<testid>-bar`, `-counter`, `-track`, `-step`, `-back`, `-next`. */
   testid: string
 }>()
@@ -125,7 +127,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <ProgressBar class="step-bar" :data-testid="`${testid}-bar`">
+  <ProgressBar class="step-bar" :plain="plain" :data-testid="`${testid}-bar`">
     <p class="step-bar__counter" :data-testid="`${testid}-counter`">{{ step + 1 }}/{{ steps.length }}</p>
     <span ref="dotsEl" class="step-dots" :class="{ 'step-dots--tight': tight }">
       <ProgressTrack

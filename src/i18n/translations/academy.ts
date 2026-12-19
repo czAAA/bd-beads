@@ -32,8 +32,6 @@ export interface AcademyTranslations {
     allTechniques: string
     /** A stage button's name: its number and name, then its count ("1 Draw, 4 articles"). */
     stageLabel: string
-    /** The Article's list of its headings (ticket 1396): the `nav`'s name and its label. */
-    onThisPage: string
     /** An Article's live demo (ticket 1397): its chip, its Pause and Play, and its Open editor from here, the words
      * What's inside's demo uses. */
     demo: string

@@ -44,6 +44,23 @@ export function headingBeingRead(tops: readonly number[], line: number): number 
   return read
 }
 
+/** The steps of an Article's bar (ticket 1410): its level-2 headings, each with the outline entry it is; a level-3 one counts
+ * with the heading above it. */
+export function stepsOf(outline: readonly OutlineEntry[]): (OutlineEntry & { at: number })[] {
+  return outline.flatMap((entry, at) => (entry.level === 2 ? [{ ...entry, at }] : []))
+}
+
+/** Where the scroll is among the steps, as a fraction (1.4 is four tenths of the way from the second heading to the
+ * third): the last whose top has reached `line` plus how far the next one's top is on its way there. 0 above the first;
+ * the last step's number from its top on. `tops` are the steps' tops in order. */
+export function readingPosition(tops: readonly number[], line: number): number {
+  const read = headingBeingRead(tops, line)
+  if (read < 0) return 0
+  if (read === tops.length - 1) return read
+  const span = tops[read + 1]! - tops[read]!
+  return span > 0 ? read + Math.min(1, Math.max(0, (line - tops[read]!) / span)) : read
+}
+
 /** `articles` as the Article's own category lists them: From pattern to piece by Stage, The app by area, each in
  * its order. */
 function ownOrder(articles: readonly ShownArticle[], shown: ShownArticle): ShownArticle[] {
