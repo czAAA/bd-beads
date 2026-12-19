@@ -160,14 +160,6 @@ export const frame: FrameTranslations = {
     oddWidthNote: 'Width is now {count}: a peyote top needs a middle column, so its Width is an odd number of columns, or of blocks on more than 1-drop.',
     announceCustom: '{shape} Frame set, {size}',
     announceMotifFrame: '{name} added as a Frame',
-    snapAddedTop: {
-      one: 'Added an empty row on top so the Frame starts on a full row.',
-      other: 'Added {count} empty rows on top so the Frame starts on a full row.',
-    },
-    snapAddedLeft: {
-      one: 'Added an empty column on the left so the Frame starts on a full column.',
-      other: 'Added {count} empty columns on the left so the Frame starts on a full column.',
-    },
     announceTechnique: 'Technique changed to {technique}',
     announceSelectionRotated: 'Selection rotated',
     rotateFrameLabel: 'Rotate Frame',

@@ -4,8 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { BEAD_CATALOG } from './beads'
 import { withColors } from './canvas'
 import { createProject } from './createProject'
-import { snapColumn, snapRow } from './frame'
-import { beadsOfLayer, frameOf, heldWeave, withLayer } from './layerRecord'
+import { beadsOfLayer, frameOf, withLayer } from './layerRecord'
 import type { Project } from './project'
 import { selectionExportProject, selectionExportable } from './selectionExport'
 import type { Selection } from './selection'
@@ -50,16 +49,14 @@ describe('selectionExportProject', () => {
     expect(beadsOfLayer(part, 'canvas')).toEqual({})
   })
 
-  it('snaps outward on peyote to a row the Weave starts on, the added row empty', () => {
-    const project = painted(canvas('peyote'), [[5, 2, RED]])
-    const part = selectionExportProject(project, { top: 5, left: 2, rows: 2, columns: 2, layer: 'canvas' }, 'part')!
+  it('cuts exactly the Selection on peyote, its Frame holding where the stagger starts, with no empty column', () => {
+    const project = painted(canvas('peyote'), [[5, 3, RED]])
+    const part = selectionExportProject(project, { top: 5, left: 3, rows: 2, columns: 2, layer: 'canvas' }, 'part')!
     const frame = frameOf(part)!
-    const weave = heldWeave(project, 'canvas')
-    const [row, column] = [snapRow(weave, 5), snapColumn(weave, 2)]
-    expect(frame.centre).toEqual(canvasRectCentre(project, { row, column, rows: frame.rows, columns: frame.columns }))
-    expect(row + frame.rows).toBe(7)
-    expect(column + frame.columns).toBe(4)
-    expect(beadsOfLayer(part, frameIdIn(part))![5 - row]?.[2 - column]).toBe(RED)
+    expect([frame.rows, frame.columns]).toEqual([2, 2])
+    expect(frame.staggerStart).toBe(1)
+    expect(frame.centre).toEqual(canvasRectCentre(project, { row: 5, column: 3, rows: 2, columns: 2 }))
+    expect(beadsOfLayer(part, frameIdIn(part))).toEqual({ 0: { 0: RED } })
   })
 
   it('is not offered on a Custom frame, and a Frame Selection outside the Frame has nothing to export', () => {
@@ -69,13 +66,11 @@ describe('selectionExportProject', () => {
     expect(selectionExportProject(custom, { top: 9, left: 9, rows: 2, columns: 2, layer: FRAME_ID }, 'part')).toBeUndefined()
   })
 
-  it('snaps a Frame Selection on peyote through the Frame\'s own Weave', () => {
+  it('cuts a Frame Selection on peyote exactly, its start moved on by where it begins in the Frame', () => {
     const project = withLayer(withFrame(canvas('peyote', 16, 16), { row: 2, column: 2, rows: 10, columns: 10 }, frameIdIn(canvas('peyote', 16, 16))), FRAME_ID, { beads: withColors({}, [{ row: 5, column: 5, color: RED }]) })
     const part = selectionExportProject(project, { top: 5, left: 5, rows: 3, columns: 3, layer: FRAME_ID }, 'part')!
     const frame = frameOf(part)!
-    const weave = heldWeave(project, frameIdIn(project))!
-    // The Frame's own rows and columns the Selection reaches back to: those from where its Weave starts.
-    expect([frame.rows - 3, frame.columns - 3]).toEqual([5 - snapRow(weave, 5), 5 - snapColumn(weave, 5)])
+    expect([frame.rows, frame.columns, frame.staggerStart]).toEqual([3, 3, 1])
   })
 
   it('is offered on the Canvas', () => {

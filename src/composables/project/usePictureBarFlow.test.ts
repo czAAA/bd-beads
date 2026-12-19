@@ -287,13 +287,13 @@ describe('usePictureBarFlow (ReferenceImage card, ticket 0883)', () => {
     expect(flow.converting.value).toBe(false)
   })
 
-  it('sets the Frame from a row where one may start, on a Technique whose rows alternate', () => {
+  it('sets the Frame round the picture exactly, with no empty row, on a Technique whose rows alternate (ticket 1403)', () => {
     const { flow, deps, at } = setup(bareProject({ technique: 'brick' }))
     at.value = { x: 60, y: 60, width: 120, angle: 0 }
     const box = flow.box.value!
     flow.frameAround()
     const set = deps.setFrameAround.mock.calls[0]![0]
-    expect(set.row % 2).toBe(0)
+    expect(set.row).toBe(box.row)
     expect(set.row + set.rows).toBe(box.row + box.rows)
   })
 })

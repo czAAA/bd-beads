@@ -1,7 +1,8 @@
 import { beadBounds, sameFrame, type FrameSheet, type Rect } from './canvas'
 import { refitSheet, type SheetBeads } from './folding'
 import type { GridPosition, FrameRef } from './grid'
-import { columnCycle, rowCycle, type Weave } from './weave'
+import { mod, staggerOf, stitchOf } from './stagger'
+import type { Weave } from './weave'
 import { shapeSide } from './frameShape'
 import { heldWeave, type Layered, frameById } from './layerRecord'
 import { shownBeads } from './layers'
@@ -12,32 +13,30 @@ import { clampProgress } from './rowProgress'
 import { type TablePoint } from './table'
 
 // The geometry of the Frame (CONTEXT.md, ADR 0026): drawing, moving, resizing from its edges and fitting to what is
-// drawn, on whole beads. Made from the Canvas it starts on a cycle of the Canvas's rows (brick stitch) or columns (peyote,
-// ticket 0734) so lifted beads keep their stagger; once made, its edges go by whole cycles of its own (tickets 477, 492).
+// drawn, on whole beads. Made from the Canvas it starts on the line picked and holds which line of the stagger that is
+// (`Weave.staggerStart`, ticket 1403); its edges go by a stitch of its own lines (tickets 477, 492).
 
 export type FrameEdge = 'top' | 'bottom' | 'left' | 'right'
 
 /** The four edges, in the order Edit Frame's controls list them (ticket 417). */
 export const FRAME_EDGES: readonly FrameEdge[] = ['top', 'bottom', 'left', 'right']
 
-/** The row a Frame may start on: the row itself, or the nearest start of a cycle above it where rows alternate. */
-export function snapRow(weave: Weave, row: number): number {
-  const cycle = rowCycle(weave)
-  return row - (((row % cycle) + cycle) % cycle)
+/** The Weave of a layer that starts `row` rows and `column` columns into this one (ticket 1403): the same Technique, its
+ * stagger starting on the line those put its first line on, so the beads it holds keep their stagger. */
+export function weaveStartedAt(weave: Weave, row: number, column: number): Weave {
+  const stagger = staggerOf(weave)
+  const { staggerStart: held = 0, ...rest } = weave
+  if (!stagger) return rest
+  const start = mod(held + (stagger.along === 'rows' ? row : column), 2 * stagger.drop)
+  return start ? { ...rest, staggerStart: start } : rest
 }
 
-/** The column a Frame may start on (ticket 0734): the column itself, or the nearest start of a cycle to its left where
- * columns alternate. */
-export function snapColumn(weave: Weave, column: number): number {
-  const cycle = columnCycle(weave)
-  return column - (((column % cycle) + cycle) % cycle)
-}
-
-/** A rectangle with its top and left moved back to where a Frame may start (snapRow, snapColumn), its bottom and right
- * kept: Frame from Selection's, and Set Frame around the picture's (ticket 0883). */
-export function snappedFrame(weave: Weave, frame: Rect): Rect {
-  const top = snapRow(weave, frame.row)
-  const left = snapColumn(weave, frame.column)
+/** A rectangle with its top and left moved back to a whole stitch where lines stagger (a stitch is a line, with a Drop of
+ * 1), its bottom and right kept: Frame from Selection's, and Set Frame around the picture's (ticket 0883). */
+export function wholeStitches(weave: Weave, frame: Rect): Rect {
+  const { rows, columns } = stitchOf(weave)
+  const top = frame.row - mod(frame.row, rows)
+  const left = frame.column - mod(frame.column, columns)
   return { row: top, column: left, rows: frame.row + frame.rows - top, columns: frame.column + frame.columns - left }
 }
 
@@ -50,21 +49,23 @@ export function frameWithEdges(weave: Weave, frame: Pick<Rect, 'rows' | 'columns
   let left = 0
   let right = frame.columns - 1
   const at = cell
+  const stitch = stitchOf(weave)
 
-  if (edges.includes('top')) top = Math.min(snapRow(weave, at.row), bottom)
+  if (edges.includes('top')) top = Math.min(at.row - mod(at.row, stitch.rows), bottom)
   if (edges.includes('bottom')) bottom = Math.max(at.row, top)
-  if (edges.includes('left')) left = Math.min(snapColumn(weave, at.column), right)
+  if (edges.includes('left')) left = Math.min(at.column - mod(at.column, stitch.columns), right)
   if (edges.includes('right')) right = Math.max(at.column, left)
 
   return { row: top, column: left, rows: bottom - top + 1, columns: right - left + 1 }
 }
 
 /** `dragged`, what a corner drag made of the Frame, with each side moved as far as the one dragged (Alt, ticket 1347), so
- * the Frame keeps its centre; by whole cycles where its lines stagger, and never under a bead each way. */
+ * the Frame keeps its centre; by whole stitches where its lines stagger, and never under a bead each way. */
 export function frameAboutCentre(weave: Weave, frame: Pick<Rect, 'rows' | 'columns'>, dragged: Rect): Rect {
   const side = (count: number, grown: number, cycle: number) => Math.max(cycle * Math.ceil(grown / cycle), -cycle * Math.floor((count - 1) / (2 * cycle)))
-  const down = side(frame.rows, dragged.rows - frame.rows, rowCycle(weave))
-  const across = side(frame.columns, dragged.columns - frame.columns, columnCycle(weave))
+  const stitch = stitchOf(weave)
+  const down = side(frame.rows, dragged.rows - frame.rows, stitch.rows)
+  const across = side(frame.columns, dragged.columns - frame.columns, stitch.columns)
   return { row: -down || 0, column: -across || 0, rows: frame.rows + 2 * down, columns: frame.columns + 2 * across }
 }
 
@@ -80,11 +81,11 @@ export const FEWEST_SIDE = 4
 export const MAX_TYPED_SIDE = 999
 
 // The Frame with one edge moved a bead out (`step` 1) or in (`step` -1), the others staying put (Edit Frame's steppers,
-// ticket 417). The top edge goes by a whole cycle of rows (brick stitch) and the left by one of columns (peyote, ticket
-// 0734), as dragging does. A step that would leave less than four beads each way changes nothing (ticket 473).
+// ticket 417). The top edge goes by a stitch of rows (brick stitch) and the left by one of columns (peyote, ticket
+// 0734, 1403), as dragging does. A step that would leave less than four beads each way changes nothing (ticket 473).
 export function frameWithEdgeStep<T extends Pick<Rect, 'rows' | 'columns'>>(weave: Weave, frame: T, edge: FrameEdge, step: 1 | -1): T | Rect {
-  const rowStep = rowCycle(weave) * step
-  const columnStep = columnCycle(weave) * step
+  const stitch = stitchOf(weave)
+  const [rowStep, columnStep] = [stitch.rows * step, stitch.columns * step]
   const own: Rect = { row: 0, column: 0, rows: frame.rows, columns: frame.columns }
   switch (edge) {
     case 'left':
@@ -99,15 +100,15 @@ export function frameWithEdgeStep<T extends Pick<Rect, 'rows' | 'columns'>>(weav
 }
 
 /** The Frame resized to `columns` × `rows`, each side changing evenly on both edges (ticket 473), the right or bottom
- * taking an odd change's extra bead. Where rows alternate the top edge moves by whole cycles, and where columns do the
- * left edge (ticket 0734). A side keeps between FEWEST_SIDE and MAX_TYPED_SIDE beads. */
+ * taking an odd change's extra bead. The top edge moves by whole stitches, and where columns stagger the left
+ * edge does (tickets 0734, 1403). A side keeps between FEWEST_SIDE and MAX_TYPED_SIDE beads. */
 export function frameResizedAround(weave: Weave, frame: Pick<Rect, 'rows' | 'columns'>, columns: number, rows: number): Rect {
   const side = (n: number) => Math.min(MAX_TYPED_SIDE, Math.max(FEWEST_SIDE, Math.round(n)))
   const wide = side(columns)
   const tall = side(rows)
-  const [across, down] = [columnCycle(weave), rowCycle(weave)]
-  const left = across > 1 ? across * Math.trunc((wide - frame.columns) / (2 * across)) : Math.trunc((wide - frame.columns) / 2)
-  const top = down > 1 ? down * Math.trunc((tall - frame.rows) / (2 * down)) : Math.trunc((tall - frame.rows) / 2)
+  const { rows: down, columns: across } = stitchOf(weave)
+  const left = across * Math.trunc((wide - frame.columns) / (2 * across))
+  const top = down * Math.trunc((tall - frame.rows) / (2 * down))
   return { row: -top || 0, column: -left || 0, rows: tall, columns: wide }
 }
 
@@ -118,9 +119,7 @@ export function fitToDrawing(project: Layered): Rect | undefined {
   if (!bounds) {
     return undefined
   }
-  const canvasWeave = heldWeave(project, 'canvas')
-  const [top, left] = [snapRow(canvasWeave, bounds.row), snapColumn(canvasWeave, bounds.column)]
-  return { row: top, column: left, rows: bounds.row + bounds.rows - top, columns: bounds.column + bounds.columns - left }
+  return wholeStitches(heldWeave(project, 'canvas'), bounds)
 }
 
 /** Where a Frame resized to its own `rectangle` lies on the Table, its centre in mm (spec 1234): along each side as seen,
@@ -165,7 +164,7 @@ export function withFrameResized(project: Project, rectangle: Rect, ref: FrameRe
     columns,
     beads: refit.beads,
     ...(refit.folded ? { folded: refit.folded } : {}),
-    ...heldWeave(project, ref)!,
+    ...weaveStartedAt(heldWeave(project, ref)!, rectangle.row, rectangle.column),
     ...(current.name ? { name: current.name } : {}),
     ...(current.shape ? { shape: current.shape } : {}),
     ...(current.settings ? { settings: current.settings } : {}),
@@ -179,6 +178,6 @@ export function withFrameResized(project: Project, rectangle: Rect, ref: FrameRe
  * afresh (spec 1182); any Frame of that name is replaced. */
 export function withFrameMadeOn(project: Project, rectangle: Rect, ref: FrameRef): Project {
   const { rows, columns } = rectangle
-  const frame: FrameSheet & { centre: TablePoint } = { centre: canvasRectCentre(project, rectangle), rows, columns, beads: {}, ...heldWeave(project, 'canvas')! }
+  const frame: FrameSheet & { centre: TablePoint } = { centre: canvasRectCentre(project, rectangle), rows, columns, beads: {}, ...weaveStartedAt(heldWeave(project, 'canvas'), rectangle.row, rectangle.column) }
   return touchFrameSheet(project, { ...frame, rowProgress: 0 }, { anew: true, frame: ref })
 }

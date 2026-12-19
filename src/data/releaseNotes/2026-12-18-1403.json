@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-18",
+  "kind": "fixed",
+  "line": {
+    "en": "A Frame made from a Selection on brick stitch or peyote starts on the row or column you picked, with no empty line added, and its top or left edge moves one line at a time",
+    "ru": "Рамка из выделения на кирпичном или пейотном плетении начинается с выбранной строки или столбца, без добавленной пустой линии, а её верхний или левый край двигается по одной линии",
+    "uk": "Рамка з виділення на цегляному чи пейотному плетінні починається з обраного рядка або стовпця, без доданої порожньої лінії, а її верхній чи лівий край рухається по одній лінії",
+    "be": "Рамка з вылучэння на цагляным або пейотным пляценні пачынаецца з абранага радка або слупка, без дададзенай пустой лініі, а яе верхні ці левы край рухаецца па адной лініі",
+    "zh": "在砖式或佩奥特编织上由选区生成的边框，会从您选的行或列开始，不再多出空行，其上边或左边也能一行一行地移动",
+    "es": "Un marco creado desde una selección en punto ladrillo o peyote empieza en la fila o columna que elegiste, sin añadir una línea vacía, y su borde superior o izquierdo se mueve de una línea en una",
+    "pl": "Ramka utworzona z zaznaczenia w splocie ceglanym lub peyote zaczyna się od wybranego wiersza lub kolumny, bez dodanej pustej linii, a jej górna lub lewa krawędź przesuwa się o jedną linię"
+  }
+}

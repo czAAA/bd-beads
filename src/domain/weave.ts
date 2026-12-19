@@ -53,6 +53,10 @@ export interface Weave {
   /** How the layer's Bead is drawn (ADR 0068, ticket 0724); absent is the Technique's own cell. Never stored with a
    * layer: the layer's Bead decides it (`beadCell`). */
   cell?: BeadCell
+  /** Which line of the stagger's cycle the layer's own first line is (ticket 1403): 0 for a layer that begins on an
+   * unshifted line, the usual; a Frame made from the Canvas on a shifted line holds where it started, so it needs no empty
+   * line above or beside it. Along the rows on brick stitch, the columns on peyote; none on loom. */
+  staggerStart?: number
 }
 
 /** A Bead's cell as laid on its Technique's Grid (ticket 0734): its height over its width, and how much of the cell's
@@ -170,7 +174,10 @@ interface BeadLaid {
 }
 
 /** Everything the app asks about how a Weave is laid out: its Technique's facts and its geometry's answers. */
-export interface WeaveDescription extends Omit<TechniqueRules, 'geometry'>, WeaveGeometry, BeadLaid {}
+export interface WeaveDescription extends Omit<TechniqueRules, 'geometry'>, WeaveGeometry, BeadLaid {
+  /** The line of the stagger's cycle the layer's first line is (`Weave.staggerStart`); 0 where lines stand straight. */
+  staggerStart: number
+}
 
 /** The Weave's settings, each its Technique describes, read within its range from its settings map, or else its
  * default. Another Technique's (brick stitch's Drop kept off it) is left out. */
@@ -228,8 +235,8 @@ const GEOMETRIES: { [Kind in GeometryRef['kind']]: GeometryStrategy<Extract<Geom
   columns: columnsGeometry,
 }
 
-function geometryOf(geometry: GeometryRef, cell: BeadCell | undefined): WeaveGeometry {
-  return (GEOMETRIES[geometry.kind] as GeometryStrategy<GeometryRef>)(geometry, cell)
+function geometryOf(geometry: GeometryRef, cell: BeadCell | undefined, start: number): WeaveGeometry {
+  return (GEOMETRIES[geometry.kind] as GeometryStrategy<GeometryRef>)(geometry, cell, start)
 }
 
 /** Descriptions already built, by Weave: drawing asks for one per bead, and builds it only once (ticket 0621). */
@@ -242,7 +249,8 @@ export function describeWeave(weave: Weave): WeaveDescription {
   const rules = RULES[weave.technique]
   const values = weaveSettings(weave)
   // Everything a geometry reads from the Weave: a Bead's cell roundness decides where a press misses a bead's corner.
-  const key = `${weave.technique} ${Object.values(values).join(' ')} ${weave.cell?.aspect ?? ''} ${weave.cell?.roundness ?? ''}`
+  const start = weave.staggerStart ?? 0
+  const key = `${weave.technique} ${Object.values(values).join(' ')} ${weave.cell?.aspect ?? ''} ${weave.cell?.roundness ?? ''} ${start}`
   const known = descriptions.get(key)
   if (known) {
     return known
@@ -250,13 +258,13 @@ export function describeWeave(weave: Weave): WeaveDescription {
   const { geometry, ...facts } = rules
   // Each setting that sets a number of the geometry, in place of the entry's own (ADR 0078, ticket 0627).
   const set = Object.fromEntries(rules.settings.flatMap(({ id, sets }) => (sets ? [[sets, values[id]]] : [])))
-  const built = geometryOf({ ...geometry, ...set } as GeometryRef, weave.cell)
+  const built = geometryOf({ ...geometry, ...set } as GeometryRef, weave.cell, start)
   const beadMm = (bead: BeadMeasures) => laidMm(rules.threadDirection, bead)
   const stepMm = (bead: BeadMeasures) => {
     const { widthMm, heightMm } = beadMm(bead)
     return { across: widthMm, down: heightMm }
   }
-  const description: WeaveDescription = { ...facts, ...built, beadMm, stepMm }
+  const description: WeaveDescription = { ...facts, ...built, beadMm, stepMm, staggerStart: start }
   if (descriptions.size >= MAX_DESCRIPTIONS) {
     descriptions.clear()
   }
@@ -288,6 +296,15 @@ export function columnCycle(weave: Weave): number {
   return describeWeave(weave).columnCycle
 }
 
+/** The Weave's stagger start as it is held (ticket 1403): a whole line within its cycle, with no start where lines stand
+ * straight. What a file or a switch of Technique or Drop gives is brought into range; one that does not read is 0. */
+export function heldStaggerStart(weave: Weave): number {
+  const { rowCycle: rows, columnCycle: columns } = describeWeave({ ...weave, staggerStart: 0 })
+  const cycle = Math.max(rows, columns)
+  const start = Number.isInteger(weave.staggerStart) ? weave.staggerStart! : 0
+  return cycle > 1 ? ((start % cycle) + cycle) % cycle : 0
+}
+
 /** A move of this many beads, whole or not, as the nearest whole number of stagger cycles of `cycle` beads; half a
  * cycle goes the way of the move, back as forth. */
 export function wholeCycles(beads: number, cycle: number): number {
@@ -299,7 +316,7 @@ export function wholeCycles(beads: number, cycle: number): number {
  * columns, which brick stitch and peyote with the same Drop do not share. What a cache of Pieces is keyed by. */
 export function touchKey(weave: Weave): number {
   const { rowCycle: rows, columnCycle: columns } = describeWeave(weave)
-  return rows * MAX_CYCLE + columns
+  return (rows * MAX_CYCLE + columns) * MAX_CYCLE + (weave.staggerStart ?? 0)
 }
 
 /** A Technique's name key in the `techniques` translations. */

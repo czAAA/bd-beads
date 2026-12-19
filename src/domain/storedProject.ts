@@ -312,8 +312,8 @@ function catalogCopy(beadId: string): Bead | undefined {
 
 /** A layer's Weave from the settings map a file stores (ticket 0636), each its Technique holds; an earlier version's
  * reader has already lifted its Brick block into the map as brick stitch's Drop (flatWeave.ts). */
-function readWeave(technique: Technique, { techniqueSettings }: FlatWeave): Weave {
-  return weaveOf({ technique, ...(isSettingsMap(techniqueSettings) ? { techniqueSettings } : {}) })
+function readWeave(technique: Technique, { techniqueSettings, staggerStart }: FlatWeave): Weave {
+  return weaveOf({ technique, ...(isSettingsMap(techniqueSettings) ? { techniqueSettings } : {}), ...(typeof staggerStart === 'number' ? { staggerStart } : {}) })
 }
 
 /** A stored Frame's Frame shape, kept only where it is one this build knows (ticket 0591), else none. A Custom frame
