@@ -196,6 +196,7 @@ watch(menuOpen, (open) => open && accountFlow.askAgain())
   position: sticky;
   top: 0;
   z-index: 1;
+  background: var(--page-ground); /* Opaque: the strip has no fill of its own, and the page scrolls under it. */
 }
 
 .academy__strip :deep(.canvas-strip) {
