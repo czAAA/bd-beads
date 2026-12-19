@@ -88,12 +88,13 @@ const count = (articles: number) => plural(locale.value, articles, t.value.acade
 /* One thread from the first bead's hole to the last's, with a loose tail past each, behind the beads and over the
  * stages' hover fill: each bead's centre is an eighth of the row in from its side, plus the gaps' share. */
 .stage-path__thread {
+  --thread-inset: calc((100% - 3 * var(--space-12)) / 8 - var(--thread-reach));
+
   position: absolute;
   z-index: 1;
   top: calc(var(--space-12) + var(--thread-mid));
-  left: calc((100% - 3 * var(--space-12)) / 8 - var(--thread-reach));
-  right: calc((100% - 3 * var(--space-12)) / 8 - var(--thread-reach));
-  width: auto;
+  left: var(--thread-inset);
+  width: calc(100% - 2 * var(--thread-inset)); /* An svg is a replaced element: left and right alone never stretch it. */
   transform: translateY(-50%);
   overflow: visible;
   pointer-events: none;
