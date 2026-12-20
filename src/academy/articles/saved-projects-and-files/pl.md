@@ -31,11 +31,11 @@ Plik projektu kończy się na .openbeads i zawiera cały projekt. To jedyna kopi
 
 - „Zapisz plik projektu” w panelu projektu zapisuje otwarty projekt. Na komputerze z Chrome lub Edge pierwszy zapis pyta, gdzie go położyć, a kolejne zapisują do tego samego pliku.
 - „Eksportuj bibliotekę” w bibliotece projektów zapisuje wszystkie projekty w jednym pliku.
-- „Importuj plik” przywraca projekt, bibliotekę albo plik motywów. Obrazu nie można zaimportować: do tego służy [Konwertuj obraz](/pl/academy/convert-image/).
+- „Importuj plik” przywraca projekt, bibliotekę albo plik motywów. Obrazu nie można zaimportować: do tego służy [Konwertuj obraz](/academy/convert-image/).
 - Gdy sporo narysujesz, w prawym górnym rogu płótna pojawia się okrągły przycisk zapisu z podpowiedzią „Eksportuj plik projektu”.
 
 Zaimportowany projekt od razu trafia do biblioteki. Jeśli jego nazwa jest zajęta, dostaje następny wolny numer.
 
 ## PNG i PDF
 
-„Eksport” w prawym górnym rogu robi też obraz PNG albo PDF do druku. Potrzebuje ramki, jak wyjaśnia [Twój pierwszy projekt](/pl/academy/your-first-project/).
+„Eksport” w prawym górnym rogu robi też obraz PNG albo PDF do druku. Potrzebuje ramki, jak wyjaśnia [Twój pierwszy projekt](/academy/your-first-project/).

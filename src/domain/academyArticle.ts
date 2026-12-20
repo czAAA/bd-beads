@@ -28,7 +28,11 @@ interface ArticleFacts {
 }
 
 /** A run of text: plain, bold, italic, or a link. */
-export type ArticleText = { kind: 'text' | 'strong' | 'em'; text: string } | { kind: 'link'; text: string; href: string }
+export type ArticleText =
+  | { kind: 'text' | 'strong' | 'em'; text: string }
+  | { kind: 'link'; text: string; href: string }
+  /** `:icon[name]`: an icon of the app's, drawn in the text. Whether `name` is one is checked where the Articles are read. */
+  | { kind: 'icon'; name: string }
 
 /** One block of an Article's body. A picture, a drawing and a demo are named in the file; the page draws them. */
 type ArticleBlock =
@@ -51,7 +55,7 @@ const NUMBERED = /^\d+\. (.+)$/
 /** `::picture[caption](file)`, `::drawing[name]`, `::demo[name]` (`::demo[name]{still}` shows only its end): the named blocks, each on a line of its own. */
 const PICTURE = /^::picture\[([^\]]+)\]\(([^)\s]+)\)$/
 const NAMED = /^::(drawing|demo)\[([a-z0-9-]+)\](\{still\})?$/
-const INLINE = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g
+const INLINE = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)|:icon\[([a-z0-9-]+)\]/g
 /** A link goes to another page of the site or to an https address, never a script. */
 const SAFE_HREF = /^(https:\/\/|\/|\.\.?\/|#)/
 
@@ -61,8 +65,9 @@ function inlineText(text: string, where: string): ArticleText[] {
   let from = 0
   for (const match of text.matchAll(INLINE)) {
     if (match.index > from) runs.push({ kind: 'text', text: text.slice(from, match.index) })
-    const [, strong, em, linkText, href] = match
-    if (strong !== undefined) runs.push({ kind: 'strong', text: strong })
+    const [, strong, em, linkText, href, icon] = match
+    if (icon !== undefined) runs.push({ kind: 'icon', name: icon })
+    else if (strong !== undefined) runs.push({ kind: 'strong', text: strong })
     else if (em !== undefined) runs.push({ kind: 'em', text: em })
     else {
       if (!SAFE_HREF.test(href!)) throw new Error(`${where}: a link may go only to the site or an https address, not ${href}`)
@@ -72,6 +77,12 @@ function inlineText(text: string, where: string): ArticleText[] {
   }
   if (from < text.length) runs.push({ kind: 'text', text: text.slice(from) })
   return runs
+}
+
+/** Every run of text in `article`'s body, in order: its headings, paragraphs and list items.
+ * @internal Used by the tests only. */
+export function runsOf(article: Article): ArticleText[] {
+  return article.blocks.flatMap((block) => (block.kind === 'list' ? block.items.flat() : block.kind === 'heading' || block.kind === 'paragraph' ? block.text : []))
 }
 
 /** The front matter's `key: value` lines, by key. */

@@ -45,4 +45,4 @@ Naciśnij nazwę projektu, potem „Ramka ze startera” (w sekcji „dodaj ramk
 
 ## Co czytać dalej
 
-Jeśli wolisz zacząć od własnego obrazu, przeczytaj [Konwertuj obraz](/pl/academy/convert-image/).
+Jeśli wolisz zacząć od własnego obrazu, przeczytaj [Konwertuj obraz](/academy/convert-image/).

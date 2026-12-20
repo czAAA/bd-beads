@@ -45,4 +45,4 @@ order: 3
 
 ## 接下来读什么
 
-[已保存的项目和文件](/zh/academy/saved-projects-and-files/)会告诉你新项目保存在哪里。
+[已保存的项目和文件](/academy/saved-projects-and-files/)会告诉你新项目保存在哪里。

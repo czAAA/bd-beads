@@ -45,4 +45,4 @@ order: 2
 
 ## 接下来读什么
 
-如果想从自己的图片开始，请读[转换图片](/zh/academy/convert-image/)。
+如果想从自己的图片开始，请读[转换图片](/academy/convert-image/)。

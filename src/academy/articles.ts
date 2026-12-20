@@ -1,5 +1,7 @@
 import { parseArticle, type Article } from '../domain/academyArticle'
 import { LOCALES, type Locale } from '../domain/locale'
+import { outlineOf } from './articlePage'
+import { articleLinkOf, academyUrl } from './academyRoute'
 import { isIconName, type IconName } from '../components/ui/icons'
 
 // The Academy's Articles (ticket 1392, ADR 0111): `articles/<slug>/<locale>.md`, the folder's name the address in
@@ -45,4 +47,18 @@ export function articleIn(slug: string, locale: Locale): ShownArticle | undefine
 /** Every Article as `locale` shows it, in their order. */
 export function articlesIn(locale: Locale): ShownArticle[] {
   return [...ARTICLES.keys()].map((slug) => articleIn(slug, locale)!).sort((a, b) => a.article.order - b.article.order || a.slug.localeCompare(b.slug))
+}
+
+/** Where an Article link (`/academy/<slug>/#<heading>`, ticket 1416) leads for a reader of `locale` under `base`. The
+ * heading is the target's English one; the language's Article has the same headings in order, so it is found by place.
+ * Any other link is returned as written. */
+export function articleHref(href: string, locale: Locale, base: string): string {
+  const link = articleLinkOf(href)
+  if (!link) return href
+  const target = articleIn(link.slug, locale)
+  const english = articleIn(link.slug, 'en')
+  if (!target || !english) return href
+  const place = link.heading ? outlineOf(english.article).findIndex((entry) => entry.id === link.heading) : -1
+  const id = place < 0 ? link.heading : (outlineOf(target.article)[place]?.id ?? link.heading)
+  return `${academyUrl(base, link.slug)}${id ? `#${id}` : ''}`
 }
