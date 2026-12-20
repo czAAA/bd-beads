@@ -2,13 +2,14 @@ import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { withPictureTurned } from '../testUtils/layerFields'
 import { withColors } from '../domain/canvas'
+import { channelsOf } from '../domain/color'
 import { createProject } from '../domain/createProject'
 import { frameOf, heldWeave, withLayer } from '../domain/layerRecord'
 import type { Project } from '../domain/project'
 import type { Technique } from '../domain/weave'
 import { moveToRow, rowProgressOf, stepLines } from '../domain/rowProgress'
 import { withLayers } from '../testUtils/layerFields'
-import { DARK_THEME, PRINT_THEME, type DrawingContext, type ProjectTheme } from './beadLook'
+import { DARK_THEME, LIGHT_THEME, PRINT_THEME, type DrawingContext, type ProjectTheme } from './beadLook'
 import { renderProject } from './projectRenderer'
 import { spaceOf } from './space'
 
@@ -125,8 +126,18 @@ describe('the Frame\'s Off-shape (ticket 1196)', () => {
   }
   const black = [5, 5, 5] as const
 
-  it.each(['peyote', 'brick'] as const)('darkens the half beads at the short ends of a %s Frame', (technique) => {
-    expect(pixelsOf(drawnIn(technique, DARK_THEME), black)).toBeGreaterThan(0)
+  it.each(['peyote', 'brick'] as const)('gives the half beads at the short ends of a %s Frame the margin\'s color (ticket 1420)', (technique) => {
+    const rgb = (hex: string): readonly [number, number, number] => {
+      const { r, g, b } = channelsOf(hex)
+      return [r, g, b]
+    }
+    for (const theme of [DARK_THEME, LIGHT_THEME]) {
+      const margin = rgb(theme.margin.fill)
+      // Off-shape left out (as an export has it) leaves the gaps as the Canvas's color: the margin's is only the margin itself.
+      const without = pixelsOf(drawnIn(technique, { ...theme, offShape: theme.canvas }), margin)
+      expect(pixelsOf(drawnIn(technique, theme), margin)).toBeGreaterThan(without)
+      expect(pixelsOf(drawnIn(technique, theme), rgb(theme.offShape))).toBe(0)
+    }
   })
 
   it('draws none on a loom Frame, where every place of the box holds a bead', () => {
