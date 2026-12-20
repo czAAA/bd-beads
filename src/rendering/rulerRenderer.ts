@@ -115,10 +115,14 @@ interface PassOnScreen {
   axis: 'row' | 'column'
   part?: number
   line: number
+  /** Every line the pass weaves, `line` first: a brick stitch Drop of N takes the N rows of a block together. */
+  lines: number[]
   /** Whether the pass runs across the screen: its number is on the left ruler (ticket 1170) and its ticks on the Frame's
    * left and right sides, not its top. */
   across: boolean
   first: { x: number; y: number }
+  /** Where the first bead of each of `lines` is, `first` first. */
+  firsts: { x: number; y: number }[]
   box: RuledBox
 }
 
@@ -137,37 +141,41 @@ function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number |
       if (!found || !box) continue
       const axis = order.stepOf?.(pass)?.kind === 'strand' ? 'column' : 'row'
       const across = (axis === 'row') !== (part.turns % 2 === 1)
-      return { axis, part: part.base, line: found.cell[axis], across, first: surface.beadToPoint(found.name, ref), box }
+      return { axis, part: part.base, line: found.cell[axis], lines: [found.cell[axis]], across, first: surface.beadToPoint(found.name, ref), firsts: [surface.beadToPoint(found.name, ref)], box }
     }
     return undefined
   }
   const box = layout.boxes.find((ruled) => ruled.kind === 'frame')
   const line = order.lineOf(pass)
   if (!box || line === undefined) return undefined
-  const first = surface.beadToPoint({ row: line, column: 0 }, ref)
+  const lines = [...new Set([line, ...order.positionsOf(pass).map(({ row }) => row)])]
+  const firsts = lines.map((row) => surface.beadToPoint({ row, column: 0 }, ref))
+  const first = firsts[0]!
   const along = surface.beadStep(ref).column
   // A Frame lying a quarter round runs its own rows the other way on screen (ticket 0667).
   const across = Math.abs(along.x) >= Math.abs(along.y) !== ((frame.quarterTurns ?? 0) % 2 === 1)
-  return { axis: 'row', line, across, first, box }
+  return { axis: 'row', line, lines, across, first, firsts, box }
 }
 
 /** Whether a ruler number is the current pass's own: only the Frame's can be, never a Piece's on the same Canvas line
  * (ticket 1115). */
 function numbersPass(label: RulerLabel, pass: PassOnScreen, project: DrawnProject, ref: FrameRef): boolean {
   if (label.kind !== 'frame' || !frameById(project, ref)) return false
-  return label.axis === pass.axis && label.part === pass.part && label.position === pass.line
+  return label.axis === pass.axis && label.part === pass.part && pass.lines.includes(label.position)
 }
 
 // Where the current pass has no number drawn (Rulers off, a turned Frame, a Ruler step
 // past it), a `marker` tick from the Frame's line in to the beads (ticket 0685): inside the line, so never under a tool.
-function drawPassTicks(context: DrawingContext, { surface, layout: { frameScale: { frameOutset } } }: RulerDrawInput, { across, first, box }: Pick<PassOnScreen, 'across' | 'first' | 'box'>, theme: ProjectTheme): void {
+function drawPassTicks(context: DrawingContext, { surface, layout: { frameScale: { frameOutset } } }: RulerDrawInput, { across, firsts, box }: Pick<PassOnScreen, 'across' | 'firsts' | 'box'>, theme: ProjectTheme): void {
   const shown = shownBox(surface, box)
   const thick = MARGIN_PX.pass.tick
   // A part has no line: its tick reaches as far out as a Frame's line stands.
   const reach = box.part === undefined ? box.outset + FRAME_LINE_PX / 2 : frameOutset
-  const ticks = across
-    ? [{ x: shown.x - reach, y: first.y - thick / 2, width: reach, height: thick }, { x: shown.x + shown.width, y: first.y - thick / 2, width: reach, height: thick }]
-    : [{ x: first.x - thick / 2, y: shown.y - reach, width: thick, height: reach }]
+  const ticks = firsts.flatMap((first): { x: number; y: number; width: number; height: number }[] =>
+    across
+      ? [{ x: shown.x - reach, y: first.y - thick / 2, width: reach, height: thick }, { x: shown.x + shown.width, y: first.y - thick / 2, width: reach, height: thick }]
+      : [{ x: first.x - thick / 2, y: shown.y - reach, width: thick, height: reach }],
+  )
   context.fillStyle = theme.marker
   for (const tick of ticks) {
     context.beginPath()
@@ -240,7 +248,9 @@ function drawGliding(context: DrawingContext, input: RulerDrawInput, motion: { l
     if (!fromLabels.includes(label) && !toLabels.includes(label)) drawNumber(context, label, looks, false)
   }
   for (const from of fromLabels) {
-    const to = toLabels.find((label) => sameBand(from, label))
+    // The n-th number of the pass left glides to the n-th of the pass reached on the same ruler.
+    const rank = fromLabels.filter((label) => sameBand(from, label)).indexOf(from)
+    const to = toLabels.filter((label) => sameBand(from, label))[rank]
     if (!reached) {
       faded(context, fade, () => drawPill(context, pillOf(from, pad), theme))
       faded(context, fade, () => drawNumber(context, from, looks, true))
@@ -267,7 +277,8 @@ function drawGliding(context: DrawingContext, input: RulerDrawInput, motion: { l
   }
   if (toLabels.length > 0) return
   const glides = fromLabels.length === 0 && reached.across === left.across
-  drawPassTicks(context, input, glides ? { ...reached, first: { x: mix(left.first.x, reached.first.x, t), y: mix(left.first.y, reached.first.y, t) } } : reached, theme)
+  const shift = { x: mix(left.first.x, reached.first.x, t) - reached.first.x, y: mix(left.first.y, reached.first.y, t) - reached.first.y }
+  drawPassTicks(context, input, glides ? { ...reached, firsts: reached.firsts.map((point) => ({ x: point.x + shift.x, y: point.y + shift.y })) } : reached, theme)
 }
 
 /** The size tooltip's look (Frame card): `ink` on the canvas, 12px mono, at the Frame's bottom-right corner. */

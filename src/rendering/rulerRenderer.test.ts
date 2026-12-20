@@ -197,6 +197,13 @@ describe('the current pass\'s mark (MarginSheet and Rulers cards, ticket 0685)',
     const surface = surfaceView({ space: OPEN_SPACE, technique: 'loom', rotation: 0, zoom, viewport: { width: 800, height: 600 }, frame: placedFrame(project, frameIdIn(project)) })
     return { project, surface, layout: rulerLayout(project, surface, { fontPx: 11, numbers, sheet }, frameIdIn(project)), pixelRatio: 1, theme: LIGHT_THEME, rowMarks }
   }
+  it('marks every row of a brick stitch Drop of 2 block on its numbers, not only the first', () => {
+    const drop = createProject({ technique: 'brick', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' }, techniqueSettings: { brickDrop: 2 } })
+    const { context, texts, fills } = fakeContext()
+    drawRulers(context, at(drop, 'full'), frameIdIn(drop))
+    expect(marks(fills)).toHaveLength(2)
+    expect(texts).toEqual(expect.arrayContaining(['3', '4']))
+  })
   it('sets the current row\'s number, on the left (ticket 1170), on a `marker` pill in the canvas\'s ink, and draws no triangle', () => {
     const input = at(moveToRow(base, 1, frameIdIn(base)), 'full')
     const { context, fills, texts, textStyles } = fakeContext()

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-20",
+  "kind": "fixed",
+  "line": {
+    "en": "With a Drop of 2 or more, Row progress marks every row of the pass on the rulers, not only the first",
+    "ru": "При Drop 2 и больше Row progress отмечает на линейках все ряды прохода, а не только первый",
+    "uk": "Із Drop 2 і більше Row progress позначає на лінійках усі ряди проходу, а не лише перший",
+    "be": "Пры Drop 2 і больш Row progress адзначае на лінейках усе рады праходу, а не толькі першы",
+    "zh": "Drop 为 2 或更大时，Row progress 会在标尺上标出该趟的每一行，而不只是第一行",
+    "es": "Con un Drop de 2 o más, Row progress marca en las reglas todas las filas de la pasada, no solo la primera",
+    "pl": "Przy Drop 2 lub większym Row progress zaznacza na linijkach wszystkie rzędy przejścia, a nie tylko pierwszy"
+  }
+}
