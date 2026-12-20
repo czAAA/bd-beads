@@ -6,7 +6,7 @@ import { canvasBackgrounds, marginColorOf } from '../rendering/canvasBackgrounds
 import type { Article } from '../domain/academyArticle'
 import { LOCALES } from '../domain/locale'
 import { articlesIn } from './articles'
-import { demosOf, missingDemos } from './demos'
+import { demosOf, kindOfFiles, missingDemos } from './demos'
 
 const article = (names: string[]): Article => ({
   title: 'A demo',
@@ -23,15 +23,23 @@ const apart = (a: string, b: string): number => {
   return Math.hypot(x.r - y.r, x.g - y.g, x.b - y.b)
 }
 
-describe('an Article’s live demos (ticket 1397)', () => {
+describe('an Article’s demos (tickets 1397, 1417)', () => {
   // A demo named in an article whose Project file isn't beside it would show an empty figure: it fails here instead.
-  it('has the Project file of every demo its articles name, in every language', () => {
-    const missing = LOCALES.flatMap((locale) => articlesIn(locale).flatMap(({ slug, article }) => missingDemos(slug, article).map((name) => `${locale}: articles/${slug}/${name}.openbeads`)))
+  it('has a Project file or a run, and not both, for every demo its articles name, in every language', () => {
+    const missing = LOCALES.flatMap((locale) => articlesIn(locale).flatMap(({ slug, article }) => missingDemos(slug, article).map((name) => `${locale}: articles/${slug}/${name}.openbeads or ${name}.demo.ts, one`)))
     expect(missing).toEqual([])
   })
 
   it('names a demo with no Project file beside its article as missing', () => {
     expect(missingDemos('no-such-article', article(['nowhere']))).toEqual(['nowhere'])
+  })
+
+  // A demo's file decides what it plays: one Project file or one run, never neither and never both.
+  it('plays a Project file or a run, and fails on neither or both', () => {
+    expect(kindOfFiles(true, false)).toBe('canvas')
+    expect(kindOfFiles(false, true)).toBe('run')
+    expect(kindOfFiles(false, false)).toBeUndefined()
+    expect(kindOfFiles(true, true)).toBeUndefined()
   })
 
   it('lists an article’s demos in their order', () => {

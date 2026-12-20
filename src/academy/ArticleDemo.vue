@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Component } from 'vue'
 import AppButton from '../components/ui/AppButton.vue'
 import { sizeCanvas } from '../components/canvas/surface/useSurfaceDrawing'
 import { useElementSize } from '../composables/ui/useElementSize'
@@ -8,21 +8,27 @@ import { withLaidTurn } from '../domain/framePlacement'
 import { firstFrameId } from '../domain/layerRecord'
 import type { Project } from '../domain/project'
 import { useI18n } from '../i18n/useI18n'
+import { TourStopped, type Hand } from '../homepage/inside/hand'
+import type InsideEditor from '../homepage/inside/InsideEditor.vue'
+import { useInsideTour } from '../homepage/inside/useInsideTour'
 import { renderProject } from '../rendering/projectRenderer'
 import { useCanvasBackground } from '../theme/useCanvasBackground'
 import { fillOrder, filledTo } from './demoFill'
 import { demoProject } from './demoProject'
+import { demoKind, demoRun } from './demos'
 import { demoView } from './demoView'
 import { useDemoPlayback } from './useDemoPlayback'
 
-// An Article's live demo (ticket 1397; Academy card, Live demo): the Demo chip and Pause, its Frame on its margin sheet
-// drawn by the editor's renderer, filled a bead at a time, and Open editor from here. Only to watch, as What's inside's
-// demo is: its body is inert, and nothing it does reaches the library, Palette, settings or Undo.
+// An Article's demo (tickets 1397, 1417; Academy card, Demo): its chip, Pause and Open editor from here around a body that
+// is a Project filling in (a `.openbeads` file) or the homepage demo's editor run by the ghost hand (a `.demo.ts` file),
+// on the homepage demo's own tour. `still` shows only the end. Only to watch: nothing reaches the library or Undo.
 const props = defineProps<{
   /** The Article's slug, whose folder holds the demo's Project file. */
   slug: string
-  /** The demo's name: its file is `<name>.openbeads`. */
+  /** The demo's name: its file is `<name>.openbeads` or `<name>.demo.ts`. */
   name: string
+  /** Shows only its end: no Pause or Play. */
+  still?: boolean
 }>()
 const emit = defineEmits<{
   /** Open editor from here: the editor on a copy of the demo's Project. */
@@ -34,15 +40,19 @@ const rootEl = ref<HTMLElement>()
 const bodyEl = ref<HTMLElement>()
 const canvasEl = ref<HTMLCanvasElement>()
 
+/** What its file beside the Article plays: a run, or else a Project (a demo with no file shows an empty figure, which its test fails). */
+const kind = computed(() => (demoKind(props.slug, props.name) === 'run' ? 'run' : 'canvas'))
+
 /** The demo's Project as its file holds it; none until it is read. */
 const source = shallowRef<Project>()
-onMounted(() =>
+onMounted(() => {
+  if (kind.value !== 'canvas') return
   demoProject(props.slug, props.name).then(
     (read) => (source.value = read),
     // Not read (no network): the figure stays empty, Open editor from here off.
     () => undefined,
-  ),
-)
+  )
+})
 /** The Project laid as every preview lays it (ticket 1186). */
 const project = computed(() => source.value && withLaidTurn(source.value, undefined, firstFrameId(source.value)))
 const order = computed(() => (project.value ? fillOrder(project.value) : []))
@@ -69,7 +79,9 @@ function stepMs(): number {
 }
 /** The step where the page has no style sheet (a component test). */
 const STEP_FALLBACK_MS = 120
-const playback = useDemoPlayback({ total: () => order.value.length, stepMs, onScreen: () => onScreen.value, reducedMotion: () => reducedMotion.value })
+/** Only its end is shown: asked for, or with reduced motion. */
+const endOnly = computed(() => props.still || reducedMotion.value)
+const playback = useDemoPlayback({ total: () => order.value.length, stepMs, onScreen: () => onScreen.value, reducedMotion: () => endOnly.value })
 
 /** The Project as the demo shows it now: its first beads filled. */
 const shownProject = computed(() => project.value && filledTo(project.value, order.value, playback.filled.value))
@@ -98,10 +110,50 @@ function draw(): void {
 }
 watch([shownProject, view, background.projectTheme, background.frameTheme], draw, { flush: 'post' })
 
-/** Open editor from here: the Project as its file holds it, every bead, whatever the demo shows. */
-function openFromHere(): void {
-  if (source.value) emit('open', source.value)
+// A run of the editor: the homepage demo's editor and the Article's script load only here, then the homepage demo's tour
+// plays it as its one row: fresh, the hand's steps, a rest, again; with its end only (`endOnly`) applied at once.
+const editor = shallowRef<InstanceType<typeof InsideEditor>>()
+const editorView = shallowRef<Component>()
+const script = shallowRef<(hand: Hand) => Promise<void>>()
+onMounted(() => {
+  if (kind.value !== 'run') return
+  Promise.all([import('../homepage/inside/InsideEditor.vue'), demoRun(props.slug, props.name)]).then(
+    ([view, run]) => ([editorView.value, script.value] = [view.default, run]),
+    // Not arrived (no network): the box stays empty, Open editor from here off.
+    () => undefined,
+  )
+})
+const tour = useInsideTour({
+  rows: [props.name],
+  fresh: async () => editor.value?.fresh(),
+  hand: (instant, signal) => editor.value!.hand(instant, signal),
+  play: async (_, hand) => {
+    await script.value!(hand)
+    editor.value?.giveFocusBack()
+  },
+  hideGhost: () => editor.value?.hideGhost(),
+  reducedMotion: () => endOnly.value,
+  isStop: (error) => error instanceof TourStopped,
+})
+tour.follow(() => kind.value === 'run' && onScreen.value && !!editor.value && !!script.value)
+
+/** Whether Pause shows Play: it is paused (a run), or it has ended (a fill). */
+const stopped = computed(() => (kind.value === 'run' ? tour.paused.value : playback.paused.value || playback.ended.value))
+function toggle(): void {
+  if (kind.value !== 'run') playback.toggle()
+  else if (tour.paused.value) tour.resume()
+  else tour.pause()
 }
+
+/** Open editor from here: the Project as its file holds it, every bead, whatever the demo shows; for a run, the Project
+ * on its editor as it is at the press. */
+async function openFromHere(): Promise<void> {
+  if (kind.value === 'run') {
+    const taken = await editor.value?.snapshot()
+    if (taken) emit('open', taken.project)
+  } else if (source.value) emit('open', source.value)
+}
+const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source.value))
 </script>
 
 <template>
@@ -110,17 +162,18 @@ function openFromHere(): void {
       <span class="article-demo__chip">{{ t.academy.demo }}</span>
       <!-- With reduced motion the demo shows its end and never plays, so it has nothing to pause. Each word keeps the
            width of the other, which its `data-other` holds. -->
-      <AppButton v-if="!reducedMotion" size="sm" data-testid="academy-demo-pause" @click="playback.toggle">
-        <span class="article-demo__word" :data-other="playback.paused.value || playback.ended.value ? t.academy.pause : t.academy.play">{{
-          playback.paused.value || playback.ended.value ? t.academy.play : t.academy.pause
-        }}</span>
+      <AppButton v-if="!endOnly" size="sm" data-testid="academy-demo-pause" @click="toggle">
+        <span class="article-demo__word" :data-other="stopped ? t.academy.pause : t.academy.play">{{ stopped ? t.academy.play : t.academy.pause }}</span>
       </AppButton>
     </div>
-    <div ref="bodyEl" class="article-demo__body" inert :data-filled="playback.filled.value" data-testid="academy-demo-body">
+    <div v-if="kind === 'run'" class="article-demo__body article-demo__body--editor" inert data-testid="academy-demo-body">
+      <component :is="editorView" v-if="editorView" ref="editor" />
+    </div>
+    <div v-else ref="bodyEl" class="article-demo__body" inert :data-filled="playback.filled.value" data-testid="academy-demo-body">
       <canvas ref="canvasEl" aria-hidden="true" />
     </div>
     <div class="article-demo__foot">
-      <AppButton size="sm" :disabled="!source" data-testid="academy-demo-open" @click="openFromHere">{{ t.academy.openFromHere }}</AppButton>
+      <AppButton size="sm" :disabled="!canOpen" data-testid="academy-demo-open" @click="openFromHere">{{ t.academy.openFromHere }}</AppButton>
     </div>
   </figure>
 </template>
@@ -176,6 +229,18 @@ function openFromHere(): void {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+.article-demo__body--editor {
+  display: block;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  min-height: 20rem;
+}
+
+.article-demo__body--editor :deep(.inside-editor) {
+  width: 100%;
+  height: 100%;
 }
 
 .article-demo__body canvas {

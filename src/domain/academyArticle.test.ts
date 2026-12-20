@@ -80,6 +80,11 @@ describe('an Academy article (ticket 1392)', () => {
     ])
   })
 
+  it('reads {still} on a demo, and refuses it on a drawing', () => {
+    expect(parseArticle(file(APP_FACTS, '::demo[fill-one-row]{still}'), 'a.md').blocks).toEqual([{ kind: 'demo', name: 'fill-one-row', still: true }])
+    expect(() => parseArticle(file(APP_FACTS, '::drawing[needle]{still}'), 'a.md')).toThrow('only a demo')
+  })
+
   it('keeps markup in the text as text: nothing from the file is HTML', () => {
     const [paragraph] = parseArticle(file(APP_FACTS, '<b onclick="x">hi</b>'), 'a.md').blocks
     expect(paragraph).toEqual({ kind: 'paragraph', text: [{ kind: 'text', text: '<b onclick="x">hi</b>' }] })

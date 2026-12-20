@@ -5,7 +5,7 @@ and how it works) and **From pattern to piece** (drawing a pattern in the app, t
 piece), and one page per article.
 
 Approved 2026-12-17 (option D, Academy site, with the stage bead 3A; design ticket 1391). In the app (ticket 1392) are
-its addresses, the strip, the index (1394), search (1395), the article page (1396) and the live demo (1397), on dev
+its addresses, the strip, the index (1394), search (1395), the article page (1396) and the demo (1397, 1417), on dev
 only until it launches (1402). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
 `responsive.md`, the other themes follow the tokens. Strings: [`copy/academy.md`](../../copy/academy.md).
 
@@ -95,18 +95,22 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
 - **Body:** headings in `type-title`; text in `type-body`. Pictures sit on `board` (`radius-sm`, 12px in) with a
   caption in `type-meta`, `muted`. Drawings of what the app doesn't draw (beads from the side, thread, needle, clasp,
   hands) are HandDrawn.
-- **Live demo:** a figure on `elevated`, 1px `line-strong`, `radius-lg`, 12px in. Its head holds the **Demo** chip
-  and **Pause** (**Play** once paused or finished); its body is the editor's own parts, exactly as in the editor,
-  never sketched; its foot **Open editor from here** (secondary). It fills one bead at a time and then stops; Play
-  after the end starts it again. It plays only while it is on screen; with reduced motion it shows its end state, and
-  no Pause. The body is the Frame on its Margin sheet, drawn by the editor's renderer in the page's theme, filled in
-  the order the Frame is woven, as wide as the figure but a small Frame's beads at most 40px (zoom 200%), one bead
-  every `--academy-demo-step` (120ms); it is inert, only to
-  watch as What's inside's demo is. **Open editor from here**, and **Try it in the editor** on an article with a demo,
-  keep a copy of the demo's Project in the library and open the editor on it, by What's inside's path. In the
-  article's markdown a demo is `::demo[name]` on a line of its own; its Project is `name.openbeads`, a Project file
-  as the editor saves it, in the article's folder beside its language files, shared by every language. The editor's
-  drawing code loads only on an article with a demo.
+- **Demo:** a figure on `elevated`, 1px `line-strong`, `radius-lg`, 12px in, always said with its name (bracelet demo,
+  Palette demo; never "the demo" alone). Its head holds the **Demo** chip and **Pause** (**Play** once paused or
+  finished); its body is the editor's own parts, exactly as in the editor, never sketched; its foot **Open editor from
+  here** (secondary). It plays only while it is on screen; with reduced motion it shows its end state, and no Pause.
+  `::demo[name]{still}` shows the end state the same way for one demo, with no Pause or Play. The body is inert, only to
+  watch as the homepage demo is; nothing in it reaches the library, Palette, settings or Undo. The file beside the
+  article's language files decides what it plays, shared by every language: `name.openbeads` (a Project file as the
+  editor saves it) is a **Project filling in**: the Frame on its Margin sheet, drawn by the editor's renderer in the
+  page's theme, filled in the order the Frame is woven, as wide as the figure but a small Frame's beads at most 40px
+  (zoom 200%), one bead every `--academy-demo-step` (120ms); `name.demo.ts` is a **UI run**: the homepage demo's editor
+  (4:3, at least 20rem tall) played by the ghost hand on the homepage demo's own tour (fresh, the steps, a rest, again),
+  so a New Project form, the Palette, a Frame or Export is shown in the current UI in every language, not as a
+  screenshot. **Open editor from here**, and **Try it in the editor** on an article with a Project demo, keep a copy of
+  the demo's Project (a run's, as its editor is at the press) in the library and open the editor on it, by the homepage
+  demo's path. A named demo with neither file or with both fails a test. The editor's drawing code loads only on an
+  article with a demo.
 
   **Its new density, "Bar under":** approved 2026-12-20 (ticket 1421), not yet in the app (ticket 1424). It replaces
   the card above, because a 680 × 421 figure for a 490 × 162 Frame spent most of its space on nothing:

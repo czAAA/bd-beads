@@ -14,6 +14,13 @@ const DEMO = (() => {
   return withLayer(project, firstFrameId(project), { beads: beadsFromColors(Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => '#c03030'))) })
 })()
 vi.mock('./demoProject', () => ({ demoProject: async () => DEMO }))
+// 'palette' is a run: a script that notes it ran; any other name is a Project's.
+const played = vi.hoisted(() => ({ names: [] as string[] }))
+vi.mock('./demos', async (original) => ({
+  ...(await original<typeof import('./demos')>()),
+  demoKind: (_: string, name: string) => (name === 'palette' ? 'run' : 'canvas'),
+  demoRun: async () => async () => void played.names.push('ran'),
+}))
 
 /** A page taller than the screen, the demo in its middle, each bead's wait made short. */
 const Page = defineComponent({
@@ -28,8 +35,8 @@ const pass = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 /** The browser tests run under reduced motion; a demo plays only with motion. */
 const withMotion = (on: boolean) => cdp().send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: on ? 'no-preference' : 'reduce' }] })
 
-// A live demo plays only while it is on screen (ticket 1397; Academy card, Live demo).
-describe('an Article’s live demo', () => {
+// A demo plays only while it is on screen (ticket 1397; Academy card, Demo).
+describe('an Article’s demo', () => {
   afterEach(() => withMotion(false))
 
   it('shows its end with reduced motion, with nothing to pause', async () => {
@@ -61,5 +68,38 @@ describe('an Article’s live demo', () => {
     pause(root).click()
     await expect.poll(() => filled(root)).toBeLessThan(16)
     expect(pause(root).textContent).toBe('Pause')
+  })
+})
+
+// A run of the editor (ticket 1417; Academy card, Demo): a `.demo.ts` beside the Article, played by the homepage demo's tour.
+describe('an Article’s demo run of the editor', () => {
+  afterEach(() => withMotion(false))
+
+  const runs = played.names
+  const RunPage = (still: boolean) => defineComponent({ setup: () => () => h(ArticleDemo, { slug: 'an-article', name: 'palette', still }) })
+
+  it('shows its end at once with reduced motion or {still}, with nothing to pause', async () => {
+    for (const still of [false, true]) {
+      // Reduced motion for the first pass; motion on, so only {still} keeps it from playing, for the second.
+      await withMotion(still)
+      played.names.length = 0
+      const { root } = await mountAt(RunPage(still), {}, { locale: 'en', width: 1024 })
+      root.scrollIntoView()
+      await expect.poll(() => runs.length, { timeout: 15000 }).toBe(1)
+      expect(root.querySelector('[data-testid="academy-demo-pause"]')).toBeNull()
+      expect(root.querySelector('[data-testid="academy-demo-body"]')!.hasAttribute('inert')).toBe(true)
+    }
+  })
+
+  it('plays with the ghost hand while on screen, and Pause stops it', async () => {
+    await withMotion(true)
+    played.names.length = 0
+    const { root } = await mountAt(RunPage(false), {}, { locale: 'en', width: 1024 })
+    root.scrollIntoView()
+    await expect.poll(() => runs.length, { timeout: 15000 }).toBeGreaterThan(0)
+    const button = root.querySelector<HTMLElement>('[data-testid="academy-demo-pause"]')!
+    expect(button.textContent).toBe('Pause')
+    button.click()
+    await expect.poll(() => button.textContent).toBe('Play')
   })
 })
