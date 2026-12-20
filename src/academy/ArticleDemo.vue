@@ -167,7 +167,7 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
       </AppButton>
     </div>
     <div v-if="kind === 'run'" class="article-demo__body article-demo__body--editor" inert data-testid="academy-demo-body">
-      <component :is="editorView" v-if="editorView" ref="editor" />
+      <component :is="editorView" v-if="editorView" ref="editor" form />
     </div>
     <div v-else ref="bodyEl" class="article-demo__body" inert :data-filled="playback.filled.value" data-testid="academy-demo-body">
       <canvas ref="canvasEl" aria-hidden="true" />

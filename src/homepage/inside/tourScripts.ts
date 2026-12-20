@@ -1,4 +1,3 @@
-import type { GridPosition } from '../../domain/grid'
 import type { InsideRowId } from '../../i18n/translations'
 import type { Hand } from './hand'
 import type { ReferencePlace } from '../../domain/referenceImage'
@@ -6,25 +5,15 @@ import { addedColorId } from '../../domain/palette'
 import { watch } from 'vue'
 import { TECHNIQUES } from '../../domain/weave'
 import { firstFrameId } from '../../domain/layerRecord'
-import { DEMO_COLORS, DEMO_CUFF, DEMO_CUFF_AXES, DEMO_EDIT_BEADS, DEMO_FIRST_STRIP, DEMO_FRAME, DEMO_MIRROR_STRIP, DEMO_RING_AXES, DEMO_TOOLBOX_BEADS, DEMO_STARTER, DEMO_TECHNIQUE, PEACOCK_COLORS, demoSwatchId, onCanvas, type DemoColor, type DemoFrame } from './demoProjects'
+import { DEMO_COLORS, DEMO_CUFF, DEMO_CUFF_AXES, DEMO_EDIT_BEADS, DEMO_FIRST_STRIP, DEMO_FRAME, DEMO_MIRROR_STRIP, DEMO_RING_AXES, DEMO_TOOLBOX_BEADS, DEMO_STARTER, DEMO_TECHNIQUE, PEACOCK_COLORS, type DemoColor, type DemoFrame } from './demoProjects'
 import { balloonFile } from './balloon'
 import { PEACOCK_CUFF } from './peacock'
 import { peacockFile } from './peacockPicture'
-import { eyeByHand, eyeTrace, pupilMiddle, ringGroundFills, traceStart, wholeDrawing, type TraceBead, type TraceStep } from './peacockTrace'
+import { SWATCH_IDS, beadsOn, cornersOf, pickColor, pressSelectionBar } from './handSteps'
+import { eyeByHand, eyeTrace, pupilMiddle, ringGroundFills, traceStart, wholeDrawing, type TraceStep } from './peacockTrace'
 
 // What the ghost does for each row of What's inside (Homepage card, ticket 0797), in the demo editor, each row picking
 // up where the one before it left the editor.
-
-/** The Palette swatch of each color the tour draws with: its Bead's default colors, and Ring's own three, named as
- * Custom color names what it adds. */
-const SWATCH_IDS = Object.fromEntries((Object.keys(DEMO_COLORS) as DemoColor[]).map((color) => [color, demoSwatchId(color)])) as Record<DemoColor, string>
-
-/** Picks a Palette swatch by its id through the color popover. */
-async function pickSwatch(hand: Hand, id: string): Promise<void> {
-  await hand.press('pill-color')
-  await hand.press(() => hand.root.querySelector(`[data-testid="palette-swatch"][data-color-id="${id}"]`))
-  if (hand.root.querySelector('[data-testid="color-popover"]')) await hand.press('color-popover-close')
-}
 
 /** A catalog color the tour picks: its code, and the color family whose filter brings it into the list, which shows
  * the catalog's first colors only. */
@@ -50,24 +39,6 @@ async function catalogSwatch(hand: Hand, { code, family }: CatalogPick): Promise
     const hex = Object.entries(hand.canvas.activeProject.value?.paletteCodes ?? {}).find(([, each]) => each.code === code)?.[0]
     return hex ? (hand.root.querySelector(`[data-testid="palette-swatch"][data-color-id="${addedColorId(hex)}"]`) ?? undefined) : undefined
   }
-}
-
-/** Picks a color on the Tool pill: a recent swatch, or the color popover for one that isn't recent. */
-async function pickColor(hand: Hand, color: DemoColor): Promise<void> {
-  const hex = DEMO_COLORS[color]
-  const recent = () => [...hand.root.querySelectorAll('[data-testid="pill-recent"]')].find((button) => button.getAttribute('aria-label')?.toLowerCase().includes(hex))
-  if (recent()) await hand.press(recent)
-  else await pickSwatch(hand, SWATCH_IDS[color])
-}
-
-/** The beads of a drawing on Ring's Canvas, in `frame`. */
-function beadsOn(frame: DemoFrame, beads: readonly TraceBead[]): GridPosition[] {
-  return beads.map(([line, along]) => onCanvas(frame, line, along))
-}
-
-/** A Frame's corners, for a drag over the whole of it. */
-function cornersOf(frame: DemoFrame): [GridPosition, GridPosition] {
-  return [onCanvas(frame, 0, 0), onCanvas(frame, frame.columns - 1, frame.rows - 1)]
 }
 
 /** A bead to the next along a line traced over the picture, in ms: half a bead drawn by hand, as the line is there to
@@ -348,18 +319,6 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
 async function pickInToolbox(hand: Hand, pick: () => Promise<unknown>, run: () => void): Promise<void> {
   if (!hand.instant) {
     await pick()
-    return
-  }
-  run()
-  await hand.wait(0)
-}
-
-/** A Selection bar button. The bar arms itself a moment after a Selection (ticket 499), so a stylus tap that selects
- * doesn't press it too; applied at once there is no tap to guard against, so the hand does what the button does through
- * the handler it reaches, rather than wait for it to arm (ticket 0802). */
-async function pressSelectionBar(hand: Hand, id: 'frame' | 'clear', run: () => void): Promise<void> {
-  if (!hand.instant) {
-    await hand.press(`context-bar-${id}`)
     return
   }
   run()

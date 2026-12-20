@@ -66,12 +66,11 @@ describe('AcademyPage (ticket 1392)', () => {
     expect(strip.find('[data-testid="language-switcher"]').exists()).toBe(true)
   })
 
-  it('shows an article’s title, lead and body, its picture, drawing and demo in their places, and the page’s description', async () => {
+  it('shows an article’s title, lead and body, its drawing and demos in their places, and the page’s description', async () => {
     const wrapper = page(SAMPLE)
     expect(wrapper.get('h1').text()).toBe('Draw a peyote bracelet')
-    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['What you are drawing', 'Start the Project', 'Pick the size for your wrist', 'Draw the pattern', 'Put a Frame round it'])
-    expect(wrapper.get('[data-testid="academy-picture"] figcaption').text()).toBe('The New Project form set to Peyote and Miyuki Delica 11/0.')
-    expect(wrapper.get('[data-testid="academy-picture"] img').attributes('src')).toBe('/academy/pictures/peyote-new-project.webp')
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Start the Project', 'The bead', 'Draw', 'Put a Frame round it', 'Export'])
+    expect(wrapper.find('[data-testid="academy-drawing"]').exists()).toBe(true)
     await vi.dynamicImportSettled()
     expect(wrapper.find('[data-testid="academy-demo"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="academy-untranslated"]').exists()).toBe(false)
@@ -84,7 +83,7 @@ describe('AcademyPage (ticket 1392)', () => {
     const wrapper = page(SAMPLE)
     expect(wrapper.get('[data-testid="academy-back-to-index"]').attributes('href')).toBe('/academy/?stage=weave')
     expect(wrapper.find('nav[aria-label="On this page"]').exists()).toBe(false)
-    expect(wrapper.get('h2').attributes('id')).toBe('what-you-are-drawing')
+    expect(wrapper.get('h2').attributes('id')).toBe('start-the-project')
     // It is the first article, so it has a Next and no Back.
     expect(wrapper.find('[data-testid="academy-tile-back"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="academy-tile-next"]').exists()).toBe(true)
@@ -97,7 +96,7 @@ describe('AcademyPage (ticket 1392)', () => {
     expect(bar.attributes('aria-label')).toBe('Sections')
     expect(wrapper.get('[data-testid="academy-step-counter"]').text()).toBe('1/5')
     const dots = wrapper.findAll('[data-testid="academy-step-step"]')
-    expect(dots.map((dot) => dot.text().toLowerCase())).toEqual(['what you are drawing', 'start the project', 'pick the size for your wrist', 'draw the pattern', 'put a frame round it'])
+    expect(dots.map((dot) => dot.text().toLowerCase())).toEqual(['start the project', 'the bead', 'draw', 'put a frame round it', 'export'])
     expect(dots.map((dot) => dot.attributes('aria-current'))).toEqual(['step', undefined, undefined, undefined, undefined])
     expect(wrapper.get('[data-testid="academy-step-back"]').attributes('aria-disabled')).toBe('true')
   })
@@ -109,9 +108,9 @@ describe('AcademyPage (ticket 1392)', () => {
     vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
     const wrapper = page(SAMPLE)
     await wrapper.findAll('[data-testid="academy-step-step"]')[2]!.trigger('click')
-    expect(location.hash).toBe('#pick-the-size-for-your-wrist')
+    expect(location.hash).toBe('#draw')
     await wrapper.get('[data-testid="academy-step-next"]').trigger('click')
-    expect(location.hash).toBe('#start-the-project')
+    expect(location.hash).toBe('#the-bead')
   })
 
   it('has the Homepage phone’s bar in place of the dots on a phone (ticket 1410)', async () => {
@@ -120,7 +119,7 @@ describe('AcademyPage (ticket 1392)', () => {
     vi.stubGlobal('matchMedia', media.matchMedia)
     const wrapper = page(SAMPLE)
     expect(wrapper.find('[data-testid="academy-step-step"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="phone-bar-name"]').text()).toBe('What you are drawing')
+    expect(wrapper.get('[data-testid="phone-bar-name"]').text()).toBe('Start the Project')
     expect(wrapper.findAll('[data-testid="phone-bar-segment"]')).toHaveLength(5)
     expect(wrapper.get('[data-testid="phone-bar-counter"]').text()).toBe('1/5')
   })

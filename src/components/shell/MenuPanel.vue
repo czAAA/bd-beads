@@ -48,6 +48,8 @@ const props = withDefaults(
     /** The Homepage's demo editor (ticket 0797): only the Projects and Keyboard shortcuts, so nothing in the demo
      * changes the app; its New Project empties the demo, with no form. */
     demo?: boolean
+    /** An Academy demo's New Project opens its form here, as the editor's does (ticket 1418). */
+    formInDemo?: boolean
     /** The signed-in account (ticket 0078); none for a Guest. */
     account?: Account
     /** A press on Sign in: whether its Subpanel may open, false once a toast said signing in can't be done now. */
@@ -72,7 +74,7 @@ const props = withDefaults(
  * no Subpanel pushed here. */
 const awayFromEditor = computed(() => props.page === 'homepage' || props.page === 'academy')
 /** Whether New Project opens its form here: not in the demo, which it empties, nor on a page that leaves for it. */
-const formHere = computed(() => !props.demo && !awayFromEditor.value)
+const formHere = computed(() => (!props.demo || props.formInDemo) && !awayFromEditor.value)
 /** Whether Saved Projects is the panel's own Subpanel: on the Homepage and in the demo; the Academy leaves for the
  * editor's (ticket 1392), which is an App page. */
 const libraryHere = computed(() => props.demo || props.page === 'homepage')

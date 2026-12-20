@@ -15,6 +15,8 @@ import { watchOnly } from './watchOnly'
 // it, and its panels, popovers and dialogs stay in it, so the page around it works as before. Starting afresh mounts
 // a new shell on a fresh demo library. The ghost's hand works in it; the beader only watches (ticket 0879).
 defineProps<{
+  /** An Academy demo: its New Project opens the form (ticket 1418). */
+  form?: boolean
   /** Which word its Canvas strip's Expand button reads (ticket 0830); none where the demo has the width already. */
   expand?: 'expand' | 'collapse'
 }>()
@@ -190,7 +192,7 @@ defineExpose({ fresh, refit, snapshot, hand, hideGhost: () => void (ghost.shown 
     @focusin="onFocusIn"
     @click="onClick"
   >
-    <InsideShell :key="session" ref="shell" :projects="library" :expand="expand" @start-afresh="fresh" @toggle-expand="emit('toggleExpand')" />
+    <InsideShell :key="session" ref="shell" :projects="library" :expand="expand" :form="form" @start-afresh="fresh" @toggle-expand="emit('toggleExpand')" />
     <GhostPointer :ghost="ghost" />
   </div>
 </template>
