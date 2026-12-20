@@ -8,7 +8,7 @@ import { COPY_CLASS, COPY_STYLE, escapeHtml, homepageAddress, OPEN_GRAPH_LOCALES
 
 /** A run of an Article's text, as `ArticleText` in src/domain/academyArticle.ts has it: the build can't read the app's
  * types (they import without extensions), so it says the shape it writes. */
-type Run = { kind: 'text' | 'strong' | 'em'; text: string } | { kind: 'link'; text: string; href: string }
+type Run = { kind: 'text' | 'strong' | 'em'; text: string } | { kind: 'link'; text: string; href: string } | { kind: 'icon'; name: string }
 
 /** One block of an Article's body. The named blocks that aren't words (a drawing, a demo, any the format gains later)
  * have nothing to write. */
@@ -62,6 +62,8 @@ export function academyAddress(site: string, locale: Locale, slug?: string): str
 function runsHtml(runs: readonly Run[]): string {
   return runs
     .map((run) => {
+      // An icon has no words to write.
+      if (run.kind === 'icon') return ''
       const text = escapeHtml(run.text)
       if (run.kind === 'strong') return `<strong>${text}</strong>`
       if (run.kind === 'em') return `<em>${text}</em>`
