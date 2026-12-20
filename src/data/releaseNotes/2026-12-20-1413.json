@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-20",
+  "kind": "fixed",
+  "line": {
+    "en": "On a touch screen, tapping Save after renaming a Frame no longer throws the new name away",
+    "ru": "На сенсорном экране нажатие «Сохранить» после переименования рамки больше не отбрасывает новое название",
+    "uk": "На сенсорному екрані натискання «Зберегти» після перейменування рамки більше не відкидає нову назву",
+    "be": "На сэнсарным экране націск «Захаваць» пасля перайменавання рамкі больш не адкідае новую назву",
+    "zh": "在触摸屏上重命名框后点按“保存”，新名称不再丢失",
+    "es": "En una pantalla táctil, tocar Guardar tras renombrar un marco ya no descarta el nombre nuevo",
+    "pl": "Na ekranie dotykowym stuknięcie „Zapisz” po zmianie nazwy ramki nie odrzuca już nowej nazwy"
+  }
+}
