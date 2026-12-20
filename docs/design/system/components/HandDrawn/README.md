@@ -9,8 +9,8 @@ Delica in `HandDrawnDelica.vue`, which every later Academy drawing reuses; the s
 values.
 
 **Drawings** (below) were approved 2026-12-20 (ticket 1421) and are not yet in the app. They change the recipe in three
-places: one pen for every bead (it replaces "no two the same"), a colored thread in place of an `ink` one, and fixed
-bead colors. Ticket 1422 builds the bead, palette, thread, "this one" and needle; ticket 1423 builds the numbers, arrows
+places: one pen for every bead (it replaces "no two the same"), a lavender 2.5px thread in place of an `ink` 1.3px
+one, and fixed bead colors. Ticket 1422 builds the bead, palette, thread, "this one" and needle; ticket 1423 builds the numbers, arrows
 and two threads through one bead. Each ticket removes its part of this note when it lands. The design canvas is
 `../bd-beads-ux/academy-basics/`, kept on the owner's Mac, not in the repo.
 
@@ -82,7 +82,8 @@ Numbers on every bead are `bead-seam`, at least 4.5:1 on each fill (6.6, 5.3 and
 
 ### Thread
 
-- **Color and width:** lavender `#b9a7ee`, 2px. It is never `ink` (an `ink` thread disappears into the bead outlines)
+- **Color and width:** lavender `#b9a7ee`, 2.5px, the same for its ends into each bead, x-ray dashes and the needle's
+  tail. It is never `ink` (an `ink` thread disappears into the bead outlines)
   and never a bead color. It replaces the connecting line's `ink` 1.3px in Drawings.
 - **Contrast:** at least 4.5:1 on the page, because loop numbers are drawn in it (8.6:1 on dark `canvas`). Its light
   and high-contrast values are darkened from it until they reach 4.5:1 there (ticket 1422).
