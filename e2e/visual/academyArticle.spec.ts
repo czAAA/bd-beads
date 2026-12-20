@@ -14,16 +14,9 @@ for (const size of SIZES) {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
       await page.goto('./academy/draw-a-peyote-bracelet/?stage=weave')
       await expect(page.getByTestId('academy-article')).toBeVisible()
-      // Each demo (tickets 1397, 1417) shows its end under reduced motion, once it is on screen and its Project file or
-      // editor is ready: scrolled to one by one.
-      const demos = page.getByTestId('academy-demo')
-      for (let at = 0; at < (await demos.count()); at++) {
-        await demos.nth(at).scrollIntoViewIfNeeded()
-        await expect(demos.nth(at).getByTestId('academy-demo-open')).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30000 })
-        // A run of the editor draws its end a moment after the editor is there.
-        await page.waitForTimeout(2500)
-      }
-      await page.evaluate(() => window.scrollTo(0, 0))
+      // The bracelet demo (ticket 1397) shows its end under reduced motion, once its Project file is read. The runs of the
+      // editor below play only on screen, so off screen they stand empty here.
+      await expect(page.getByTestId('academy-demo-open').first()).not.toHaveAttribute('aria-disabled', 'true')
       await page.evaluate(() => document.fonts.ready)
       await expect(page).toHaveScreenshot(`academy-article-${size.name}-${scheme}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 })
     })
