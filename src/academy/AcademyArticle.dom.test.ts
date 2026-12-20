@@ -36,7 +36,7 @@ describe('an Article’s end (ticket 1396)', () => {
   })
 })
 
-describe('an Article’s live demo (ticket 1397)', () => {
+describe('an Article’s demo (tickets 1397, 1417)', () => {
   const withDemo: ShownArticle = { slug: 'with-demo', fallback: false, article: { ...ALL[0]!.article, blocks: [{ kind: 'paragraph', text: [{ kind: 'text', text: 'Before' }] }, { kind: 'demo', name: 'heart' }] } }
   const demoArticle = () => mount(AcademyArticle, { props: { shown: withDemo, articles: [withDemo], editor: '/app/' } })
 

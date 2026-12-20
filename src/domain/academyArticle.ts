@@ -37,7 +37,7 @@ type ArticleBlock =
   | { kind: 'list'; ordered: boolean; items: ArticleText[][] }
   | { kind: 'picture'; file: string; caption: string }
   | { kind: 'drawing'; name: string }
-  | { kind: 'demo'; name: string }
+  | { kind: 'demo'; name: string; still?: true }
 
 /** An Article in one language: its facts and its body. */
 export interface Article extends ArticleFacts {
@@ -48,9 +48,9 @@ const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n/
 const HEADING = /^(#{1,6}) (.+)$/
 const BULLET = /^- (.+)$/
 const NUMBERED = /^\d+\. (.+)$/
-/** `::picture[caption](file)`, `::drawing[name]`, `::demo[name]`: the named blocks, each on a line of its own. */
+/** `::picture[caption](file)`, `::drawing[name]`, `::demo[name]` (`::demo[name]{still}` shows only its end): the named blocks, each on a line of its own. */
 const PICTURE = /^::picture\[([^\]]+)\]\(([^)\s]+)\)$/
-const NAMED = /^::(drawing|demo)\[([a-z0-9-]+)\]$/
+const NAMED = /^::(drawing|demo)\[([a-z0-9-]+)\](\{still\})?$/
 const INLINE = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g
 /** A link goes to another page of the site or to an https address, never a script. */
 const SAFE_HREF = /^(https:\/\/|\/|\.\.?\/|#)/
@@ -150,7 +150,8 @@ function bodyBlocks(body: string, where: string): ArticleBlock[] {
       blocks.push({ kind: 'picture', caption: picture[1]!, file: picture[2]! })
     } else if (named) {
       endParagraph()
-      blocks.push({ kind: named[1] as 'drawing' | 'demo', name: named[2]! })
+      if (named[3] && named[1] !== 'demo') throw new Error(`${where}: "${line}": only a demo can be {still}`)
+      blocks.push(named[1] === 'demo' ? { kind: 'demo', name: named[2]!, ...(named[3] ? { still: true as const } : {}) } : { kind: 'drawing', name: named[2]! })
     } else if (line.startsWith('::')) {
       throw new Error(`${where}: "${line}" is no named block: ::picture[caption](file), ::drawing[name] or ::demo[name]`)
     } else {

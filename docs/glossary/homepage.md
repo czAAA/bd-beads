@@ -8,3 +8,7 @@ _Avoid_: landing page, home page, about page, marketing page
 
 **Homepage zoom**:
 The Canvas strip's zoom on the Homepage: it scales the page's content (75–200%, remembered on this device; Fit returns to 100%), reflowing text and never scrolling sideways. On a screen larger than 1440 × 900, Fit is the grown size: the box and its sections are drawn up to a third larger, by the smaller of width ÷ 1440 and height ÷ 900, and 100% is that size, the steps going from it (ticket 1059). Welcome and the coffee screen keep one layout at every size; a two-column big-screen layout (ticket 1329) was built and dropped 2026-12-08 as too noisy.
+
+**Homepage demo**:
+What's inside's demo editor: the editor's own shell in a box of the Homepage, on a memory-only library, that a ghost hand plays row by row (`useInsideTour`, `hand.ts`, `tourScripts.ts`, tickets 0797, 0879), only to watch. The Academy's **Demo** of a UI run plays on the same engine (ticket 1417), so there is one engine and no second one.
+_Avoid_: the demo (alone), live demo

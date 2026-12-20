@@ -12,7 +12,7 @@ import ArticleRuns from './ArticleRuns.vue'
 import ArticleStepBar from './ArticleStepBar.vue'
 import { headingBeingRead, neighbours, outlineOf, readingPosition, stepsOf } from './articlePage'
 import type { ShownArticle } from './articles'
-import { demosOf } from './demos'
+import { demoKind, demosOf } from './demos'
 import { DRAWINGS } from './drawings'
 
 // An Article's page (tickets 1392, 1410; Academy card, An article): the Academy pill, the head and body as the
@@ -35,7 +35,7 @@ const { t, locale } = useI18n()
 const ArticleDemo = defineAsyncComponent(() => import('./ArticleDemo.vue'))
 
 /** The Article's first demo, whose Project Try it in the editor opens; none where it has no demo. */
-const firstDemo = computed(() => demosOf(props.shown.article)[0])
+const firstDemo = computed(() => demosOf(props.shown.article).find((name) => demoKind(props.shown.slug, name) !== 'run'))
 /** Try it in the editor on an Article with a demo: the editor on a copy of its Project, as its Open editor from here. */
 async function tryDemo(name: string): Promise<void> {
   let project: Project
@@ -125,7 +125,7 @@ onBeforeUnmount(() => {
           <div v-else-if="block.kind === 'drawing'" class="academy-article__drawing" data-testid="academy-drawing">
             <component :is="DRAWINGS[block.name]" />
           </div>
-          <ArticleDemo v-else :slug="shown.slug" :name="block.name" @open="emit('openDemoCopy', $event)" />
+          <ArticleDemo v-else :slug="shown.slug" :name="block.name" :still="block.still" @open="emit('openDemoCopy', $event)" />
         </template>
         <div class="academy-article__end">
           <AppButton v-if="firstDemo" variant="primary" data-testid="academy-try-editor" @click="tryDemo(firstDemo)">{{ t.academy.tryInEditor }}</AppButton>
