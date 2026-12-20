@@ -13,7 +13,7 @@ export interface OutlineEntry {
 
 /** The words of `runs` without their bold, italic or link. */
 function plainText(runs: readonly ArticleText[]): string {
-  return runs.map((run) => run.text).join('')
+  return runs.map((run) => (run.kind === 'icon' ? '' : run.text)).join('')
 }
 
 /** A heading's address: its words in lower case joined by hyphens, any letter of any language kept. */

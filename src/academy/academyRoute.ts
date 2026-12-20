@@ -18,3 +18,19 @@ export function academySlugOf(pathname: string, base: string): string {
   const inAcademy = (LOCALES as readonly string[]).includes(first) ? rest : [first, ...rest]
   return inAcademy.slice(1).filter(Boolean).join('/')
 }
+
+/** An Article's link as every language writes it (ticket 1416): `/academy/<slug>/`, or `/academy/<slug>/#<heading>`
+ * with the heading's address in the target's English version. The page adds the reader's language folder itself. */
+const ARTICLE_LINK = /^\/academy\/([a-z0-9-]+)\/(?:#(.+))?$/
+
+/** The slug and heading an Article link names, or none when `href` isn't one. */
+export function articleLinkOf(href: string): { slug: string; heading?: string } | undefined {
+  const [, slug, heading] = ARTICLE_LINK.exec(href) ?? []
+  return slug ? { slug, ...(heading ? { heading } : {}) } : undefined
+}
+
+/** A link into the Academy that names a language folder (`/ru/academy/...`): not allowed, the page adds it.
+ * @internal Used by the tests only. */
+export function isPrefixedAcademyLink(href: string): boolean {
+  return new RegExp(`^/(${LOCALES.join('|')})/academy/`).test(href)
+}

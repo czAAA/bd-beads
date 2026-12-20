@@ -45,4 +45,4 @@ Los pasos están abajo: **Imagen**, **Recorte**, **Cuadrícula**, **Fondo**, **C
 
 ## Qué leer después
 
-[Proyectos guardados y archivos](/es/academy/saved-projects-and-files/) cuenta dónde se guarda el proyecto nuevo.
+[Proyectos guardados y archivos](/academy/saved-projects-and-files/) cuenta dónde se guarda el proyecto nuevo.

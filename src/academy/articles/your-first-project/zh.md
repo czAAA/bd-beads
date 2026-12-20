@@ -39,8 +39,8 @@ order: 1
 
 每次改动都会立即保存在此浏览器中、这台设备上。没有“保存”按钮要按，项目面板会显示“已保存在此浏览器中”。
 
-浏览器可能清掉它保存的内容，所以请隔一段时间再保存一个项目文件。方法见[已保存的项目和文件](/zh/academy/saved-projects-and-files/)。
+浏览器可能清掉它保存的内容，所以请隔一段时间再保存一个项目文件。方法见[已保存的项目和文件](/academy/saved-projects-and-files/)。
 
 ## 接下来读什么
 
-[起始方案](/zh/academy/starters/)用现成的图案填满边框，[转换图片](/zh/academy/convert-image/)把图片变成珠子。
+[起始方案](/academy/starters/)用现成的图案填满边框，[转换图片](/academy/convert-image/)把图片变成珠子。

@@ -45,4 +45,4 @@ Kroki są na dole: **Obraz**, **Kadrowanie**, **Siatka**, **Tło**, **Kolory** i
 
 ## Co czytać dalej
 
-[Zapisane projekty i pliki](/pl/academy/saved-projects-and-files/) pokazują, gdzie jest nowy projekt.
+[Zapisane projekty i pliki](/academy/saved-projects-and-files/) pokazują, gdzie jest nowy projekt.

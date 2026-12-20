@@ -49,6 +49,12 @@ describe('an Academy article (ticket 1392)', () => {
     expect(() => parseArticle(source, 'articles/x/en.md')).toThrow(/^articles\/x\/en\.md: /)
   })
 
+  it('reads :icon[name] as an icon run in the text, before a bold name', () => {
+    expect(parseArticle(file(APP_FACTS, ':icon[paint] **Paint** draws.'), 'a.md').blocks).toEqual([
+      { kind: 'paragraph', text: [{ kind: 'icon', name: 'paint' }, { kind: 'text', text: ' ' }, { kind: 'strong', text: 'Paint' }, { kind: 'text', text: ' draws.' }] },
+    ])
+  })
+
   it('reads headings, paragraphs joined across lines, lists, bold, italic and links', () => {
     const body = ['## Pick a color', '', 'One **bold** word and an *italic* one,', 'then [the editor](/app/).', '', '- first', '- second', '', '1. one', '2. two', '', '### Then'].join('\n')
     expect(parseArticle(file(APP_FACTS, body), 'a.md').blocks).toEqual([

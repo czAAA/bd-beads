@@ -45,4 +45,4 @@ Pulsa el nombre del proyecto y luego «Marco desde un punto de partida» (en «a
 
 ## Qué leer después
 
-Si prefieres partir de tu propia imagen, lee [Convertir imagen](/es/academy/convert-image/).
+Si prefieres partir de tu propia imagen, lee [Convertir imagen](/academy/convert-image/).

@@ -2,7 +2,11 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { LOCALES } from '../domain/locale'
-import { articleIn, articlesIn } from './articles'
+import { runsOf } from '../domain/academyArticle'
+import { isIconName } from '../components/ui/icons'
+import { articleLinkOf, isPrefixedAcademyLink } from './academyRoute'
+import { outlineOf } from './articlePage'
+import { articleHref, articleIn, articlesIn } from './articles'
 import { DRAWINGS } from './drawings'
 
 const SAMPLE = 'draw-a-peyote-bracelet'
@@ -33,5 +37,45 @@ describe('the Academy’s articles (ticket 1392)', () => {
     const pictures = blocks.flatMap((block) => (block.kind === 'picture' ? [block.file] : []))
     expect(drawings.filter((name) => !(name in DRAWINGS))).toEqual([])
     expect(pictures.filter((file) => !existsSync(fileURLToPath(new URL(`../../public/academy/pictures/${file}`, import.meta.url))))).toEqual([])
+  })
+
+  // Ticket 1416: every language writes the same link, `/academy/<slug>/` or `/academy/<slug>/#<heading>`.
+  describe('links and icons (ticket 1416)', () => {
+    const runs = LOCALES.flatMap((locale) => articlesIn(locale).flatMap(({ slug, article }) => runsOf(article).map((run) => ({ where: `${slug}/${locale}`, run }))))
+    const links = runs.flatMap(({ where, run }) => (run.kind === 'link' ? [{ where, href: run.href }] : []))
+
+    it('has every Article link written without a language folder', () => {
+      expect(links.filter(({ href }) => isPrefixedAcademyLink(href))).toEqual([])
+    })
+
+    it('has every Article link lead to an Article, and to a heading it has in its English version', () => {
+      const broken = links.filter(({ href }) => href.startsWith('/') && !href.startsWith('/app')).flatMap(({ where, href }) => {
+        const link = articleLinkOf(href)
+        const target = link && articleIn(link.slug, 'en')
+        if (!target) return [`${where}: ${href} is no Article link`]
+        return link.heading && !outlineOf(target.article).some((entry) => entry.id === link.heading) ? [`${where}: ${href} has no such heading`] : []
+      })
+      expect(broken).toEqual([])
+    })
+
+    it('has every translation keep its English Article’s headings in order, so a link to a heading finds it', () => {
+      const shape = (slug: string, locale: (typeof LOCALES)[number]) => outlineOf(articleIn(slug, locale)!.article).map((entry) => entry.level)
+      const off = articlesIn('en').flatMap(({ slug }) => LOCALES.filter((locale) => shape(slug, locale).join() !== shape(slug, 'en').join()).map((locale) => `${slug}/${locale}`))
+      expect(off).toEqual([])
+    })
+
+    it('has every :icon[name] name an icon of the app', () => {
+      expect(runs.flatMap(({ where, run }) => (run.kind === 'icon' && !isIconName(run.name) ? [`${where}: ${run.name}`] : []))).toEqual([])
+    })
+
+    it('adds the reader’s language folder to a link, none for English, and finds a heading by its place in a translation', () => {
+      expect(articleHref('/academy/convert-image/', 'en', '/')).toBe('/academy/convert-image/')
+      expect(articleHref('/academy/convert-image/', 'ru', '/ru/')).toBe('/ru/academy/convert-image/')
+      const english = outlineOf(articleIn('convert-image', 'en')!.article)
+      const russian = outlineOf(articleIn('convert-image', 'ru')!.article)
+      expect(articleHref(`/academy/convert-image/#${english[1]!.id}`, 'ru', '/ru/')).toBe(`/ru/academy/convert-image/#${russian[1]!.id}`)
+      expect(articleHref('/academy/convert-image/#no-such', 'ru', '/ru/')).toBe('/ru/academy/convert-image/#no-such')
+      expect(articleHref('https://example.com/', 'ru', '/ru/')).toBe('https://example.com/')
+    })
   })
 })

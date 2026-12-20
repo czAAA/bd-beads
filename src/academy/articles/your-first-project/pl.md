@@ -39,8 +39,8 @@ Aby ją ustawić, wybierz „Zaznacz”, przeciągnij po koralikach i naciśnij 
 
 Każda zmiana zapisuje się od razu, w tej przeglądarce, na tym urządzeniu. Nie ma przycisku zapisu, a panel projektu pokazuje „Zapisano w tej przeglądarce”.
 
-Przeglądarka może wyczyścić to, co przechowuje, więc od czasu do czasu zapisz też plik projektu. Jak to zrobić, opisuje artykuł [Zapisane projekty i pliki](/pl/academy/saved-projects-and-files/).
+Przeglądarka może wyczyścić to, co przechowuje, więc od czasu do czasu zapisz też plik projektu. Jak to zrobić, opisuje artykuł [Zapisane projekty i pliki](/academy/saved-projects-and-files/).
 
 ## Co czytać dalej
 
-[Startery](/pl/academy/starters/) wypełniają ramkę gotowym wzorem, a [Konwertuj obraz](/pl/academy/convert-image/) zamienia obraz w koraliki.
+[Startery](/academy/starters/) wypełniają ramkę gotowym wzorem, a [Konwertuj obraz](/academy/convert-image/) zamienia obraz w koraliki.

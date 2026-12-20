@@ -39,8 +39,8 @@ Para ponerlo, elige «Seleccionar», arrastra sobre tus cuentas y pulsa «Marco�
 
 Cada cambio se guarda al instante, en este navegador y en este dispositivo. No hay botón de guardar que pulsar, y el panel del proyecto dice «Guardado en este navegador».
 
-Un navegador puede borrar lo que guarda, así que de vez en cuando guarda también un archivo de proyecto. [Proyectos guardados y archivos](/es/academy/saved-projects-and-files/) explica cómo.
+Un navegador puede borrar lo que guarda, así que de vez en cuando guarda también un archivo de proyecto. [Proyectos guardados y archivos](/academy/saved-projects-and-files/) explica cómo.
 
 ## Qué leer después
 
-Los [puntos de partida](/es/academy/starters/) llenan un marco con un diseño ya hecho, y [Convertir imagen](/es/academy/convert-image/) convierte una imagen en cuentas.
+Los [puntos de partida](/academy/starters/) llenan un marco con un diseño ya hecho, y [Convertir imagen](/academy/convert-image/) convierte una imagen en cuentas.

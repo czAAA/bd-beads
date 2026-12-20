@@ -95,6 +95,15 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
 - **Body:** headings in `type-title`; text in `type-body`. Pictures sit on `board` (`radius-sm`, 12px in) with a
   caption in `type-meta`, `muted`. Drawings of what the app doesn't draw (beads from the side, thread, needle, clasp,
   hands) are HandDrawn.
+- **Links to other articles** are written the same in every language, `[text](/academy/<slug>/)` or
+  `[text](/academy/<slug>/#<heading>)`, with the heading's address as in the target's English article (a lower-case
+  slug of its title). The page puts the reader's language folder in front (`/ru/academy/<slug>/`, none for English) and
+  finds the same heading in the translation by its place, so a translation keeps its English article's headings in order.
+  A test fails on a link to a slug with no article or a heading the English one lacks. A target with no translation
+  opens in English.
+- **Inline icon:** `:icon[name]` in a text draws the app's icon (a name from `src/components/ui/icons.ts`, as the
+  Menu and toolbar use) in the text color, 1em, on the baseline, hidden from screen readers. Write it before the tool's
+  bold name with a space, `:icon[paint] **Paint**`: the name is what is read. An unknown name fails a test.
 - **Demo:** a figure on `elevated`, 1px `line-strong`, `radius-lg`, 12px in, always said with its name (bracelet demo,
   Palette demo; never "the demo" alone). Its head holds the **Demo** chip and **Pause** (**Play** once paused or
   finished); its body is the editor's own parts, exactly as in the editor, never sketched; its foot **Open editor from
