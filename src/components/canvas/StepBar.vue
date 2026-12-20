@@ -300,7 +300,7 @@ onMounted(() => {
 }
 
 /* Where the names would run into each other only the current step's shows (ticket 0830); the others keep their dots,
- * and each shows its name, over the current one's, while pointed at or focused. */
+ * and each shows its name as a tooltip above its dot, never over the current one's name, while pointed at or focused. */
 .step-dots--tight .step-dot:not(.step-dot--current) > span {
   visibility: hidden;
 }
@@ -310,8 +310,20 @@ onMounted(() => {
 }
 
 .step-dots--tight .step-dot:is(:hover, :focus-visible) > span {
+  position: absolute;
+  top: auto;
+  bottom: calc(100% + var(--space-4));
+  left: 50%;
+  margin: 0;
+  padding: var(--space-4) var(--space-8);
   visibility: visible;
-  background: var(--box);
+  color: var(--ink);
+  pointer-events: none;
+  background: var(--tooltip-fill);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--elevation-3);
+  transform: translateX(-50%);
 }
 
 .step-dot:focus-visible {
