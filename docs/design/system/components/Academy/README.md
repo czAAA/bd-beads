@@ -111,6 +111,20 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   the demo's Project (a run's, as its editor is at the press) in the library and open the editor on it, by the homepage
   demo's path. A named demo with neither file or with both fails a test. The editor's drawing code loads only on an
   article with a demo.
+
+  **Its new density, "Bar under":** approved 2026-12-20 (ticket 1421), not yet in the app (ticket 1424). It replaces
+  the card above, because a 680 × 421 figure for a 490 × 162 Frame spent most of its space on nothing:
+  - **Size and place:** no card (no `elevated`, no border, no radius, no padding). The figure shrinks to its Frame and
+    sits centered in the column.
+  - **Frame:** the body is the Frame at the zoom it is drawn at today, cropped to the Frame plus 8px of its Margin
+    sheet, with `radius-sm`. It is still the editor's own drawing, exactly as in the editor.
+  - **Controls:** directly under it, with no gap, one bar: **Pause** (**Play**) on the left, **Open editor from here**
+    on the right. Both are quiet text buttons: AppButton `sm`, transparent with no border, `muted`, 8px in; on hover
+    `surface` and `ink`. The bar is as wide as the Frame. Its buttons keep `sm`'s 36px height, as today.
+  - **No Demo chip:** the demo's name stays as the figure's accessible name.
+  - **Unchanged:** playing, reduced motion, inert and Open editor from here behave as above.
+  - **Other kinds (ticket 1417):** a demo that runs the editor keeps the same bar under its screen. A `{still}` demo, or
+    one under reduced motion, has no Pause, so its bar holds only Open editor from here, on the right.
 - **End:** **Try it in the editor** (primary), then **Back** and **Next** side by side: two tiles on `elevated`, at
   least 64px, the word in `type-meta-small`, `muted`, the article's title in `type-control`; Next on the right,
   aligned right.
