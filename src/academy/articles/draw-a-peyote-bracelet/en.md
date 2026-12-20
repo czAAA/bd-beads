@@ -1,59 +1,58 @@
 ---
 title: Draw a peyote bracelet
-lead: Set up a Peyote Project with Delica 11/0, size it to a real wrist, draw the pattern and put a Frame round it.
+lead: Set up a Peyote Project with Delica 11/0, draw the pattern and put a Frame round it.
 category: pattern-to-piece
 stage: draw
 technique: peyote
-readTime: 6
+readTime: 2
 order: 20
 ---
 
-## What you are drawing
+::demo[peyote-bracelet]{still}
 
-A flat peyote bracelet is a strip of beads. In the editor its rows run along the strip, each shifted half a bead from the one above, as in the weaving. The strip is as long as your wrist, so the drawing is long and narrow.
-
-The pattern below is 24 beads long and 10 rows wide: red edges and two zigzags. Watch it fill bead by bead (Play runs it again), then draw your own.
-
-::demo[peyote-bracelet]
+Peyote sets each row half a bead off the last. [Start a peyote band](/academy/start-a-peyote-band/) weaves it, and [How peyote is counted](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted) explains its rows.
 
 ## Start the Project
 
 1. Open the editor. With no Project open, **Menu** opens on **New Project**.
-2. Set **Technique** to **Peyote**. **Drop** stays 1.
+2. Set **Technique** to **Peyote**.
 3. Under **Bead**, choose **Miyuki**, **Delica** and **11/0**.
 4. Press **Create Project**.
 
-::picture[The New Project form set to Peyote and Miyuki Delica 11/0.](peyote-new-project.webp)
+::demo[setup]
 
-Delica 11/0 is the usual bead for a peyote bracelet: its straight sides sit flush, so the rows stay even. The Project keeps its Technique and Bead, so decide them now.
+The Project keeps its Technique and Bead. New to the editor? [Your first Project](/academy/your-first-project/) goes slower.
 
-## Pick the size for your wrist
+## The bead
 
-The editor estimates a Delica 11/0 at about 1.6 mm along the strip and 1.3 mm per row. Measure your wrist and add about 1 cm so the bracelet isn't tight. That is its length: divide it by 1.6 mm to get the beads along the strip. A clasp takes its own length off. For example:
+In the app's Bead data a Delica 11/0 is a straight-sided cylinder, 1.6 mm across and 1.3 mm long, with one hole through its length. The Canvas draws each bead from the side, as below: 1.3 mm along the thread, 1.6 mm across it, the thread through the hole.
 
-- 15 cm long: 94 beads
-- 16 cm long: 100 beads
-- 17 cm long: 106 beads
-- 18 cm long: 113 beads
+::drawing[needle-through-bead]
 
-For the width, 10 rows are about 1.3 cm, 12 rows 1.6 cm and 20 rows 2.6 cm. An even number of rows is the usual choice for flat peyote. These are estimates: thread, tension and the beads themselves make the real bracelet a little different, so weave a few rows and measure.
+## Draw
 
-## Draw the pattern
+1. Press :icon[palette] **Colors** in the **Tool pill** to open the Palette, and pick a color.
+2. Choose :icon[paint] **Paint** and click or drag to place beads.
 
-1. Press **Color** in the Toolbox, bottom right. The Palette shows the 16 Miyuki Delica colors, each with its DB code. **Add another color** brings more.
-2. Choose **Paint** (key 1) and click or drag to place beads. **Fill** (2) floods a region, **Eraser** (4) removes beads and **Mirror** (7) copies what you paint to the other side.
-3. Diagonals look stepped, because every row is shifted half a bead. Draw them two beads wide, as the demo does, and they read clearly.
+::demo[palette]
 
-::picture[The Palette of Miyuki Delica colors, with codes.](peyote-palette.webp)
+Diagonals look stepped, because every row is half a bead off. Draw them two beads wide, as the bracelet demo does.
 
 ## Put a Frame round it
 
 A Frame sets what is exported and counted, so the drawing needs one.
 
-1. Choose **Select** (key 3) and drag a box round the drawing.
-2. Press **Frame** in the bar that appears.
-3. To set the exact size, open **Frame tools** (the **···** button), then **Size**, and type the **Width** and **Height** in beads. **Estimated size** shows the centimetres.
+1. Choose :icon[select] **Select** and drag a box round the drawing.
+2. Press :icon[frame] **Frame** in the bar that appears.
 
-The Frame starts on a full column, so the editor may add an empty column on the left and tell you.
+::demo[frame]
 
-The Project saves in this browser as you draw. To keep a file, press **Export** at the top right, then **File**.
+[Count your beads](/academy/count-your-beads/) reads its numbers from the Frame.
+
+## Export
+
+Press :icon[export] **Export** on the Frame's sheet, or at the top right.
+
+::demo[export]
+
+The PDF is the printed pattern: [Print the pattern](/academy/print-the-pattern/). The Project itself is kept as a file: [Saved Projects and files](/academy/saved-projects-and-files/).

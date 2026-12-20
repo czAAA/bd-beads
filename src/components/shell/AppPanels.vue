@@ -38,6 +38,7 @@ const {
   page,
   onLeavePage,
   demo,
+  demoForm,
   onStartDemoAfresh,
   onRequestDeleteAll,
   onRequestDeleteAllProjects,
@@ -190,10 +191,11 @@ const chosenStarter = ref<StarterId>()
       :pen-seen="inputModeAvailable"
       :handedness="handedness"
       :demo="demo"
+      :form-in-demo="demoForm"
       :account="account"
       :may-open-sign-in="mayOpenSignIn"
       :account-unloaded="accountUnloaded"
-      @new-project="demo ? onStartDemoAfresh() : ((installSteps = undefined), (phoneSavedProjectsOpen = false), (signInOpen = false), (shortcutsOpen = false))"
+      @new-project="demo && !demoForm ? onStartDemoAfresh() : ((installSteps = undefined), (phoneSavedProjectsOpen = false), (signInOpen = false), (shortcutsOpen = false))"
       @saved-projects="demo ? ((installSteps = undefined), (phoneSavedProjectsOpen = true), (signInOpen = false), (shortcutsOpen = false)) : onOpenLibrary()"
       @sign-in="(installSteps = undefined), (signInOpen = true), (shortcutsOpen = false)"
       @sign-out="onSignOut"

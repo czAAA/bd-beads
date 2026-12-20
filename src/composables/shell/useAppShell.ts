@@ -1717,6 +1717,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       /** The Homepage's demo (ticket 0797): its Menu holds only the Projects and Keyboard shortcuts, and New Project
        * empties its Canvas. */
       demo: !!demo,
+      /** An Academy demo's New Project opens the form in the Menu's subpanel instead (ticket 1418). */
+      demoForm: !!demo?.form,
       onStartDemoAfresh: () => demo?.startAfresh(),
       onOpenFeedback: feedback.onOpenFeedback,
       // Menu: the device and the library
@@ -1903,7 +1905,13 @@ export interface ShellOptions {
   /** The Homepage's demo editor (ticket 0797), on services of its own in memory: what belongs to the page (its zoom
    * lock, the update prompt, the save on leaving) stays the page's, and New Project asks the demo to start afresh.
    * Its Canvas strip offers Expand or Collapse (ticket 0830), whichever `expand` says, and none where it says none. */
-  demo?: { startAfresh: () => void; expand?: () => 'expand' | 'collapse' | undefined; toggleExpand?: () => void }
+  demo?: {
+    startAfresh: () => void
+    /** An Academy demo's New Project opens its form, as the editor's does (ticket 1418). */
+    form?: boolean
+    expand?: () => 'expand' | 'collapse' | undefined
+    toggleExpand?: () => void
+  }
 }
 
 type Wired = ReturnType<typeof wireAppShell>

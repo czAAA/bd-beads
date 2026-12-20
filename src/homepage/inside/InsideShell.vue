@@ -14,6 +14,8 @@ const props = defineProps<{
   projects: Project[]
   /** Which word its Canvas strip's Expand button reads (ticket 0830); none where the demo has the width already. */
   expand?: 'expand' | 'collapse'
+  /** An Academy demo: its New Project opens the form (ticket 1418). */
+  form?: boolean
 }>()
 const emit = defineEmits<{
   /** New Project in its Menu: the demo starts afresh. */
@@ -23,7 +25,7 @@ const emit = defineEmits<{
 }>()
 
 const wired = provideAppShell(memoryServices(props.projects), {
-  demo: { startAfresh: () => emit('startAfresh'), expand: () => props.expand, toggleExpand: () => emit('toggleExpand') },
+  demo: { startAfresh: () => emit('startAfresh'), form: props.form, expand: () => props.expand, toggleExpand: () => emit('toggleExpand') },
 })
 const { announcement, endStroke, endCancelledStroke } = wired.shell
 
