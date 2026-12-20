@@ -61,9 +61,9 @@ proposals for review in every language. Try it in the editor is the site's, abov
 | Back (the tile to the article before) | Назад | Назад | Назад | 上一篇 | Anterior | Wstecz |
 | Next (the tile to the article after) | Дальше | Далі | Далей | 下一篇 | Siguiente | Dalej |
 
-## The live demo (ticket 1397)
+## The demo (tickets 1397, 1417)
 
-A live demo's chip, its Pause and Play, and its Open editor from here: What's inside's own words in every language
+A demo's chip, its Pause and Play, and its Open editor from here: What's inside's own words in every language
 (Homepage card), kept in the Academy's strings so the page needs nothing of the Homepage's.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
