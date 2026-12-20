@@ -8,6 +8,12 @@ Approved 2026-12-17 (ticket 1391). In the app since ticket 1394: the recipe's st
 Delica in `HandDrawnDelica.vue`, which every later Academy drawing reuses; the stroke widths are the `--hand-drawn-*`
 values.
 
+**Drawings** (below) were approved 2026-12-20 (ticket 1421) and are not yet in the app. They change the recipe in three
+places: one pen for every bead (it replaces "no two the same"), a colored thread in place of an `ink` one, and fixed
+bead colors. Ticket 1422 builds the bead, palette, thread, "this one" and needle; ticket 1423 builds the numbers, arrows
+and two threads through one bead. Each ticket removes its part of this note when it lands. The design canvas is
+`../bd-beads-ux/academy-basics/`, kept on the owner's Mac, not in the repo.
+
 ## Where it goes and where it doesn't
 
 - **Academy illustrations only.** Never in the editor, the exports, the Homepage or a panel. The Homepage dropped its
@@ -38,14 +44,91 @@ An inline SVG, drawn at 1:1 in CSS px, in this order, back to front:
 with a gentle irregular wobble of 1 to 2px, never a ruler line. It passes behind the subjects, enters each through
 its hole and leaves on the other side, and has loose tails of about 16px past the first and the last.
 
-**No two the same.** Each drawing on a page has its own seed, so its outline wobbles its own way, and a tilt between
-−3° and +3°. The seeds are fixed (the same page always draws the same), and a drawing is never stamped twice.
+**No two the same** (in the app today; it goes with ticket 1422). Each drawing on a page has its own seed, so its
+outline wobbles its own way, and a tilt between −3° and +3°. The seeds are fixed (the same page always draws the same),
+and a drawing is never stamped twice.
+
+## Drawings
+
+Approved 2026-12-20 (ticket 1421), not yet in the app (tickets 1422 and 1423). A **Drawing** is a figure in an Article,
+`::drawing[name]`: Delica 11/0s lying on their side, their thread and the needle (glossary, Academy). Dark is the theme
+it was designed in. Light and high-contrast values are derived from the dark ones when they are built, not designed
+separately. Delica 11/0 is the only bead for now.
+
+### One pen
+
+Every bead in every Drawing is the same drawing, the recipe drawn once with one fixed seed and stamped. Across a
+Drawing only the color changes. Its pen ("Steady", today's pen made fixed):
+
+- **Hatching:** exactly 4 strokes, not 4 to 6.
+- **Lines:** outline nudged up to ±0.6px. Outline 1.6px, rims 1.1px, gloss 1.5px.
+- **Tilt:** none, upright.
+- **Spacing:** beads on a row sit 46px apart, centre to centre: the 38px bead and an 8px gap, where the thread shows.
+
+No alternate pens by position: the owner turned them down for full uniformity.
+
+### Palette: Sea glass
+
+Three bead roles, each a real Delica 11/0 by its DB code, so an Article can say what is drawn. The colors are the beads'
+own (the measured hex in `src/data/colorCatalogs/miyuki-delica.json`), the same in every theme:
+
+| Role | Delica | Hex | Used for |
+| --- | --- | --- | --- |
+| Base | DB1576 (opaque blue-green) | `#54a5a9` | Most beads |
+| This one | DB1411 (opaque orange) | `#d66746` | The one bead the text is about: just picked up, or the next the needle goes into. At most one per Drawing |
+| Second | DB1131 (opaque beige) | `#d5ab7a` | A second pattern color: stripes, two-color examples |
+
+Numbers on every bead are `bead-seam`, at least 4.5:1 on each fill (6.6, 5.3 and 8.9:1). The outline stays `ink`.
+
+### Thread
+
+- **Color and width:** lavender `#b9a7ee`, 2px. It is never `ink` (an `ink` thread disappears into the bead outlines)
+  and never a bead color. It replaces the connecting line's `ink` 1.3px in Drawings.
+- **Contrast:** at least 4.5:1 on the page, because loop numbers are drawn in it (8.6:1 on dark `canvas`). Its light
+  and high-contrast values are darkened from it until they reach 4.5:1 there (ticket 1422).
+- **Path:** behind the beads, through each hole, wavering 1 to 2px.
+- **Into each bead:** where it goes into a bead and comes out, it shows 6px in from each end, solid, over the fill.
+
+### This one
+
+The "this one" bead has, besides its DB1411 fill:
+
+- **Ring:** a second hand-drawn outline in its own color, 1.8px, 3.5px outside its `ink` outline. The key points are
+  pushed out from the bead's centre, nudged like any outline.
+- **Marks:** three short `ink` strokes, 1.5px and 6 to 7px long, fanning out above the bead (left, upright, right).
+  They start about 5px above the ring's top.
+
+### Needle
+
+- **Look:** today's needle, 94px long: a `muted` body under a 1.6px `ink` outline, with an inner line for its eye.
+- **Place:** its eye is 76px of bare thread past the last bead, never closer.
+- **Threaded:** the thread goes through the eye, and a short tail falls back about 30px along the underside of the needle, ending
+  about 10px below it.
+- **Direction:** it points the way the last Thread loop goes, so it is the Drawing's last arrow. At a turn it angles
+  that way.
+
+### Sequence numbers
+
+- **Bead numbers:** on the bead's fill at its centre (with the fill's offset), `type-control` at weight 600,
+  `bead-seam`. They count the order in which the needle **first** passes through each bead. A bead passed again keeps
+  its one number. Beads the needle doesn't go through in this Drawing (rows already woven) get no number and look the
+  same as the rest.
+- **Thread loops:** a Thread loop is one run of the needle, from the first bead it goes into to where it turns or
+  stops. Each loop gets 1, 2, 3 in the thread's color (`type-control` at weight 600), beside the thread where it
+  starts, never on a bead.
+- **Arrows:** one arrowhead per loop, on the thread where the loop starts, pointing the way it goes. It is a small
+  filled head about 9px long, in `accent`, so it stands apart from the thread and the numbers.
+- **Two threads through one bead (x-ray):** in a bead the needle passes twice, each pass runs 6px from the hole, the
+  earlier below and the later above. Between its 6px solid ends each pass is dashed (3px on, 3px off) over the fill,
+  so the bead's number fits between them.
+- **Crowding cap:** at most 3 loops and about 12 beads in one Drawing. A longer sequence splits into two Drawings.
 
 ## Rules
 
 - Colors: role tokens only (`ink`, `muted`, `bead-seam`, the subject's color such as `accent`, `accent-2`), and
   `color-mix()` of them. `ink` flips with the theme, so the sketch works in light, dark and high contrast without a
-  second set.
+  second set. The exception is a Drawing's bead and thread colors (Drawings), which ticket 1422 adds as their own
+  tokens.
 - No motion, no glow, no drop shadow, no gradient fill. A drawing never animates.
 - Proportions are true to the real thing: a Delica 11/0 seen from the side is a short cylinder a little taller
   than it is long (about 1.6 × 1.3 mm; drawn 38 × 46px in a 44 × 52px box with room for the pen), flat ends, soft

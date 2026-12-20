@@ -12,7 +12,7 @@ The domain language of bd-beads, one file per area. Each entry gives a term's me
 | [Import and rendering](import-and-rendering.md) | Convert image, Converter step, Step info, Crop, Project renderer, Drawing surface, Bead pointer, Tool pointer, Letters, Word chart, Cover page, Black and white, Large beads and Row by row, Empty grid and Chart border, Page 1, Printed ruler, Chart rim, Export quality, File size estimate, Clean up stray beads, Lighting |
 | [Accounts and sharing](accounts-and-sharing.md) | View link, Guest, Free account, Pro, Sign-in method, Settings kept in step, Edit link, Locked Project, Sync pending, Surface view |
 | [Homepage](homepage.md) | Homepage, Homepage zoom |
-| [Academy](academy.md) | Academy, Article, Live demo, Stage |
+| [Academy](academy.md) | Academy, Article, Drawing, Live demo, Stage, Thread loop |
 | [Versions and releases](versions-and-releases.md) | Version, Build, Release note, New / Changed / Fixed, Production release, Changelog |
 
 Add a new term to the file of its area, and to this table. `CONTEXT.md` keeps the short core (Quick start, Key concepts, Where to start) and points here.

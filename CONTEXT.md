@@ -45,7 +45,7 @@ The full glossary, with the words to avoid for each term, lives in [docs/glossar
 | [Import and rendering](docs/glossary/import-and-rendering.md) | Convert image, Crop, Project renderer, Drawing surface, Bead pointer, Letters, Word chart, File size estimate |
 | [Accounts and sharing](docs/glossary/accounts-and-sharing.md) | View link, Guest, Free account, Pro, Sign-in method, Settings kept in step, Edit link, Locked Project, Sync pending, Surface view |
 | [Homepage](docs/glossary/homepage.md) | Homepage, Homepage zoom |
-| [Academy](docs/glossary/academy.md) | Academy, Article, Stage |
+| [Academy](docs/glossary/academy.md) | Academy, Article, Drawing, Live demo, Stage, Thread loop |
 
 ## How to run it
 
