@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-20",
+  "kind": "fixed",
+  "line": {
+    "en": "In an Academy article, pointing at a step on a narrow window shows its name in a tooltip, no longer over the current step's name",
+    "ru": "В статье Академии при наведении на шаг в узком окне его название показывается во всплывающей подсказке и больше не перекрывает название текущего шага",
+    "uk": "У статті Академії при наведенні на крок у вузькому вікні його назва показується у підказці й більше не перекриває назву поточного кроку",
+    "be": "У артыкуле Акадэміі пры навядзенні на крок у вузкім акне яго назва паказваецца ў падказцы і больш не перакрывае назву бягучага кроку",
+    "zh": "在较窄的窗口中，将鼠标指向学院文章的某一步时，其名称显示在提示框中，不再盖住当前步骤的名称",
+    "es": "En un artículo de la Academia, al señalar un paso en una ventana estrecha su nombre aparece en una burbuja y ya no tapa el nombre del paso actual",
+    "pl": "W artykule Akademii wskazanie kroku w wąskim oknie pokazuje jego nazwę w dymku i nie zasłania już nazwy bieżącego kroku"
+  }
+}
