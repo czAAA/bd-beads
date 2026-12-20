@@ -1,4 +1,8 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
+import { channelsOf } from '../domain/color'
+import { canvasBackgrounds, marginColorOf } from '../rendering/canvasBackgrounds'
 import type { Article } from '../domain/academyArticle'
 import { LOCALES } from '../domain/locale'
 import { articlesIn } from './articles'
@@ -12,6 +16,12 @@ const article = (names: string[]): Article => ({
   order: 1,
   blocks: [{ kind: 'paragraph', text: [] }, ...names.map((name) => ({ kind: 'demo' as const, name }))],
 })
+
+/** How far two colors are in RGB, 0 to 441. */
+const apart = (a: string, b: string): number => {
+  const [x, y] = [channelsOf(a), channelsOf(b)]
+  return Math.hypot(x.r - y.r, x.g - y.g, x.b - y.b)
+}
 
 describe('an Article’s live demos (ticket 1397)', () => {
   // A demo named in an article whose Project file isn't beside it would show an empty figure: it fails here instead.
@@ -27,5 +37,25 @@ describe('an Article’s live demos (ticket 1397)', () => {
   it('lists an article’s demos in their order', () => {
     expect(demosOf(article(['first', 'second']))).toEqual(['first', 'second'])
     expect(demosOf(article([]))).toEqual([])
+  })
+
+  // A bead the color of the keep-out margin vanishes into it (a black one on a dark margin reads as grey teeth).
+  it('uses no bead color, in any demo, that blends into the margin, on any Canvas color in either theme', () => {
+    const root = new URL('./articles/', import.meta.url)
+    const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.openbeads'))
+    expect(files).not.toEqual([])
+    const beads = new Set(
+      files.flatMap((path) => {
+        const { projects } = JSON.parse(gunzipSync(readFileSync(new URL(path, root))).toString()) as { projects: { layers: { encodedBeads?: { colors: string[] } }[] }[] }
+        return projects.flatMap(({ layers }) => layers.flatMap((layer) => layer.encodedBeads?.colors ?? []))
+      }),
+    )
+    const blending = (['light', 'dark'] as const).flatMap((theme) =>
+      canvasBackgrounds(theme).flatMap((_, index) => {
+        const margin = marginColorOf(theme, index + 1)
+        return [...beads].filter((bead) => apart(bead, margin) < 30).map((bead) => `${theme} ${index + 1}: ${bead} on ${margin}`)
+      }),
+    )
+    expect(blending).toEqual([])
   })
 })
