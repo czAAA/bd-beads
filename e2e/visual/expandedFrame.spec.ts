@@ -222,3 +222,17 @@ for (const [way, viewport] of Object.entries(PHONES)) {
     }
   })
 }
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true })
+  test("a tap anywhere on the Frame name's Save saves it, not Cancel", async ({ page }) => {
+    await page.setViewportSize(SIZES.ipad)
+    await openApp(page, [fixtureProject({ technique: 'loom', columns: 24, rows: 70 })])
+    await page.getByTestId('margin-expand-frame').first().tap()
+    await page.getByTestId('margin-frame-name-edit').tap()
+    await page.getByTestId('margin-frame-name-input').fill('Zed')
+    const box = (await page.getByTestId('margin-frame-name-save').boundingBox())!
+    await page.touchscreen.tap(box.x + box.width * 0.8, box.y + box.height / 2)
+    await expect(page.getByTestId('margin-frame-name')).toHaveText('Zed')
+  })
+})

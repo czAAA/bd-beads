@@ -316,6 +316,13 @@ useOverlayLayer({ isOpen: () => editing.value, root: () => form.value, close: di
   color: var(--body);
 }
 
+/* On touch each of these small buttons has a 44px hit area: far enough apart that Cancel's never lies over Save. */
+@media (pointer: coarse) {
+  .editable-line__form--bare .editable-line__field {
+    gap: calc(var(--touch-target) - var(--margin-pencil));
+  }
+}
+
 .editable-line__form--bare {
   z-index: var(--z-popover);
   box-sizing: border-box;
