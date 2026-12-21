@@ -402,6 +402,12 @@ const PEYOTE_NEXT_BEAD = finished({
   ],
   beads: [...wovenRows, rowSevenFirst, onNeedle],
   front: followNeedle.strokes,
+  // Loop 1 comes out of row 6's last bead (1) and goes through row 5's edge bead (2); loop 2 picks up 3, skips 2, goes back
+  // through 1 (two threads), and picks up 4, the bead on the needle. The woven beads the needle leaves alone have no number.
+  loops: [
+    { beads: [wovenBead(4, 5), wovenBead(5, 4)], direction: 'right' },
+    { beads: [rowSevenFirst, wovenBead(4, 5), onNeedle], direction: 'left' },
+  ],
 })
 
 // Zip the ends: the last row's beads standing up between the first row's, the thread zigzagging from one to the other.
@@ -439,6 +445,8 @@ const PEYOTE_ZIP = finished({
   ],
   beads: [...startEdge, ...endEdge],
   front: zipNeedle.strokes,
+  // One loop, the zigzag: 1 (last row, at the edge), 2 (row 1), 3, 4, 5 and 6 (row 1's last, the one the text is about).
+  loops: [{ beads: [e0, s1, e2, s3, e4, s5], direction: 'right' }],
 })
 
 // Weave in a tail: back through beads the thread already runs through, here along a row's zigzag to the band's edge.

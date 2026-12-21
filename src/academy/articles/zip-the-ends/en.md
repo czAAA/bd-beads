@@ -26,8 +26,8 @@ Keep at least 30 cm of working thread after the last row, so there is enough lef
 
 1. Take off the stop bead. Leave the start tail loose to weave in later.
 2. Bend the band round, the right side out and without a twist, and bring the ends together so the beads standing out of the last row sit in the gaps between those of row 1.
-3. With the thread coming out at the edge, pass through the nearest bead standing out of row 1.
-4. Pass through the next bead standing out of the last row, then the next of row 1, zigzagging from one end to the other all the way across.
+3. The thread comes out of 1, the bead of the last row at the edge. Go through 2, the nearest bead standing out of row 1.
+4. Go through 3, the next bead standing out of the last row, then 4 of row 1, and on to 5 and 6, zigzagging from one end to the other all the way across. In the drawing this is one run, and its arrow shows the way.
 5. Every few stitches, pull the thread gently. The gap closes, and the join looks like any other row.
 
 ::drawing[peyote-zip]

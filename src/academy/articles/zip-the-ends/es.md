@@ -26,8 +26,8 @@ Deja al menos 30 cm de hilo de trabajo después de la última fila, para que lue
 
 1. Quita la cuenta de tope. Deja suelta la cola del principio para esconderla después.
 2. Dobla la tira en aro, con el derecho hacia fuera y sin torcerla, y junta los extremos para que las cuentas que sobresalen de la última fila queden en los huecos entre las de la fila 1.
-3. Con el hilo saliendo por el borde, pasa por la cuenta que sobresale de la fila 1 más cercana.
-4. Pasa por la siguiente cuenta que sobresale de la última fila y luego por la siguiente de la fila 1, en zigzag de un extremo al otro, a todo lo ancho.
+3. El hilo sale de la 1, la cuenta de la última fila que está en el borde. Pasa por la 2, la cuenta que sobresale de la fila 1 más cercana.
+4. Pasa por la 3, la siguiente cuenta que sobresale de la última fila, luego por la 4 de la fila 1, y sigue con la 5 y la 6, en zigzag de un extremo al otro, a todo lo ancho. En el dibujo es un solo recorrido, y su flecha marca el sentido.
 5. Cada pocas puntadas, tira del hilo con suavidad. El hueco se cierra y la unión parece una fila más.
 
 ::drawing[peyote-zip]
