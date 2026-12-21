@@ -439,6 +439,8 @@ const PEYOTE_ZIP = finished({
   ],
   beads: [...startEdge, ...endEdge],
   front: zipNeedle.strokes,
+  // One loop, the zigzag: 1 (last row, at the edge), 2 (row 1), 3, 4, 5 and 6 (row 1's last, the one the text is about).
+  loops: [{ beads: [e0, s1, e2, s3, e4, s5], direction: 'right' }],
 })
 
 // Weave in a tail: back through beads the thread already runs through, here along a row's zigzag to the band's edge.
