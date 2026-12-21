@@ -10,8 +10,8 @@ values.
 
 **Drawings** (below) were approved 2026-12-20 (ticket 1421). They change the recipe in three places: one pen for every
 bead, a lavender 2.5px thread in place of an `ink` 1.3px one, and fixed bead colors. Ticket 1422 built the bead, palette,
-thread, "this one" and needle (the `--drawing-*` tokens and values); the numbers, arrows and two threads through one
-bead (Sequence numbers) are not yet in the app (ticket 1423) and drop this note when they land. The design canvas is
+thread, "this one" and needle (the `--drawing-*` tokens and values); ticket 1423 built the numbers, arrows and two threads
+through one bead (Sequence numbers). The design canvas is
 `../bd-beads-ux/academy-basics/`, kept on the owner's Mac, not in the repo.
 
 ## Where it goes and where it doesn't
@@ -46,7 +46,7 @@ its hole and leaves on the other side, and has loose tails of about 16px past th
 
 ## Drawings
 
-Approved 2026-12-20 (ticket 1421), in the app since ticket 1422 (but for Sequence numbers, ticket 1423). A **Drawing** is a figure in an Article,
+Approved 2026-12-20 (ticket 1421), in the app since tickets 1422 and 1423. A **Drawing** is a figure in an Article,
 `::drawing[name]`: Delica 11/0s lying on their side, their thread and the needle (glossary, Academy). Dark is the theme
 it was designed in. Light and high-contrast values are derived from the dark ones when they are built, not designed
 separately. Delica 11/0 is the only bead for now.
@@ -121,6 +121,9 @@ The "this one" bead has, besides its DB1411 fill:
   earlier below and the later above. Between its 6px solid ends each pass is dashed (3px on, 3px off) over the fill,
   so the bead's number fits between them.
 - **Crowding cap:** at most 3 loops and about 12 beads in one Drawing. A longer sequence splits into two Drawings.
+- **In the app:** a sketch's data (`src/academy/beadSketch.ts`) lists its loops, each an ordered list of its beads and a
+  direction; the numbers, arrowheads and x-ray lines are worked out from them. A Drawing wider than the screen scrolls
+  sideways.
 
 ## Rules
 

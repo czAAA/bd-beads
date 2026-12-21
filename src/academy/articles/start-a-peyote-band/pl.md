@@ -30,6 +30,8 @@ Nawlecz jeden koralik w kolorze, którego nie ma w schemacie, i zsuń go na oko�
 
 W ściegu peyote dwa pierwsze rzędy powstają z jednego nawleczenia. Strony **„Rząd po rzędzie”** wydrukowanego schematu zaczynają się od linii **1&2**: nawlecz jej koraliki w kolejności, w jakiej je wymienia, od strony, którą wskazuje (L) albo (R), i zsuń je do koralika stopującego. Dla paska szerokiego na 10 koralików to 10 koralików.
 
+Na rysunku bieg igły ze strzałką nawleka koraliki po kolei, od 1 do 6, aż do igły.
+
 ::drawing[peyote-first-string]
 
 Policz je, zanim pójdziesz dalej. Koralik za dużo albo za mało przejdzie tu przez wszystkie kolejne rzędy.
@@ -44,6 +46,8 @@ Rząd 3 wraca wzdłuż nawleczenia, od ostatniego nawleczonego koralika w stron�
 
 Po każdym ściegu dociągaj nić. Pominięte koraliki opadają i tworzą rząd 1, te, przez które przechodzisz, unoszą się i tworzą rząd 2, a każdy nowy koralik siada na jednym z opadniętych. Przy parzystej liczbie, jak tutaj, ostatni ścieg wychodzi z pierwszego nawleczonego koralika, obok koralika stopującego, a rząd 3 ma o połowę mniej koralików niż nawleczenie: 5 dla paska szerokiego na 10.
 
+Na rysunku bieg 1 nawleka rzędy 1 i 2 (koraliki od 1 do 6). Bieg 2: nabierz 7, pomiń 6 i przejdź przez 5, nabierz 8, pomiń 4 i przejdź przez 3, potem nabierz 9, pomiń 2 i przejdź przez 1. Koralik z dwiema nićmi na wierzchu to taki, przez który igła przechodzi dwa razy.
+
 ::drawing[peyote-row-three]
 
 Te pierwsze rzędy są najbardziej kapryśne: są luźne i chcą się skręcać. Trzymaj je płasko między kciukiem a palcem wskazującym, z wyrównanymi koralikami, i układaj każdy nowy koralik na miejscu. Po kilku kolejnych rzędach pasek sam trzyma kształt.
@@ -55,6 +59,8 @@ Teraz każdy rząd wraca w drugą stronę. Koraliki rzędu, który właśnie pow
 1. Nawlecz pierwszy koralik nowego rzędu.
 2. Przewlecz igłę przez pierwszy wystający koralik, czyli ostatni koralik poprzedniego rzędu.
 3. Nawlecz kolejny koralik i przewlecz przez kolejny wystający, aż do końca rzędu.
+
+Na rysunku bieg 3 nabiera 10 i wraca przez 9, ostatni koralik rzędu 3. Biegi 1 i 2 są wcześniejsze.
 
 ::drawing[peyote-row-four]
 

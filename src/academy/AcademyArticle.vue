@@ -252,7 +252,9 @@ onBeforeUnmount(() => {
 
 .academy-article__drawing {
   display: flex;
-  justify-content: center;
+  /* Wider than a phone's screen (its numbers sit on the beads): it scrolls sideways instead of poking out. */
+  justify-content: safe center;
+  overflow-x: auto;
   padding: var(--space-16);
 }
 
