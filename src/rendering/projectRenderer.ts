@@ -246,7 +246,7 @@ function drawReferenceCut(context: DrawingContext, reference: DrawnReference, bo
  * its positions in the Frame's look. Tonal tiles are the Frame's own, drawn with its beads (ticket 1001). */
 function drawFrameGround(
   context: DrawingContext,
-  { project, box, area, zoom, pixelRatio, frameLook, reference, tiles }: { project: DrawnProject; box: readonly [number, number, number, number]; area: { left: number; right: number; top: number; bottom: number }; zoom: number; pixelRatio: number; frameLook: ProjectTheme; reference?: DrawnReference; tiles: boolean },
+  { project, box, area, zoom, pixelRatio, frameLook, marginFill, reference, tiles }: { project: DrawnProject; box: readonly [number, number, number, number]; area: { left: number; right: number; top: number; bottom: number }; zoom: number; pixelRatio: number; frameLook: ProjectTheme; marginFill: string; reference?: DrawnReference; tiles: boolean },
   ref: FrameRef,
 ): void {
   const strip = stripIn(context, area)
@@ -264,13 +264,13 @@ function drawFrameGround(
     strip(...box)
     context.imageSmoothingEnabled = false
   }
-  drawOffShape(context, { project, box, area, color: frameLook.offShape, skip: frameLook.offShape === frameLook.canvas }, ref)
+  drawOffShape(context, { project, box, area, color: frameLook.offShape, staggerColor: marginFill, skip: frameLook.offShape === frameLook.canvas }, ref)
 }
 
-/** The part of the Frame's box where it holds no bead position, in the Frame's Off-shape color, over its Background and
- * marks (ticket 1196): a Custom frame outside its shape, a staggered row's or column's empty half bead. The box with
- * every position's cell cut out of it, so whatever lays the positions out (a turned Frame, a Custom frame) decides. */
-function drawOffShape(context: DrawingContext, { project, box, area, color, skip }: { project: DrawnProject; box: readonly [number, number, number, number]; area: { left: number; right: number; top: number; bottom: number }; color: string; skip: boolean }, ref: FrameRef): void {
+/** The part of the Frame's box with no bead position, over its Background and marks (ticket 1196): a Custom frame's
+ * outside its shape in the Off-shape color, a staggered half bead in the margin's, `staggerColor` (ticket 1420). The box
+ * with every position's cell cut out of it, so whatever lays the positions out decides. */
+function drawOffShape(context: DrawingContext, { project, box, area, color, staggerColor, skip }: { project: DrawnProject; box: readonly [number, number, number, number]; area: { left: number; right: number; top: number; bottom: number }; color: string; staggerColor: string; skip: boolean }, ref: FrameRef): void {
   const frame = frameById(project, ref)
   if (skip || !frame) return
   const geometry = geometryDrawnAlone(project, ref)
@@ -282,7 +282,7 @@ function drawOffShape(context: DrawingContext, { project, box, area, color, skip
   const at = (x: number, y: number) => [origin.x + x * scale, origin.y + y * scale] as const
   const [left, top, right, bottom] = box
   if (geometry.grid) {
-    drawStaggerEnds(context, { geometry, frame, area, color, box, at, aspect: describeWeave(frameWeave(project, ref)).cellAspect, seen, staggers: describeWeave(frameWeave(project, ref)).staggers })
+    drawStaggerEnds(context, { geometry, frame, area, color: staggerColor, box, at, aspect: describeWeave(frameWeave(project, ref)).cellAspect, seen, staggers: describeWeave(frameWeave(project, ref)).staggers })
     return
   }
   context.save()
@@ -612,8 +612,9 @@ function drawTurnedBeads(context: DrawingContext, draw: LayerDraw, origin: { x: 
   context.restore()
 }
 
-/** A staggered grid's Off-shape: the half bead at each end of a row (brick stitch) or column (peyote), one strip a line, so
- * a big Frame costs its lines and not its positions (ticket 1196). */
+/** A staggered grid's half-bead gaps, in the margin's color as if part of the keep-out margin (ticket 1420): the half
+ * bead at each end of a row (brick stitch) or column (peyote), one strip a line, so a big Frame costs its lines and not
+ * its positions (ticket 1196). */
 function drawStaggerEnds(
   context: DrawingContext,
   { geometry, frame, area, color, box, at, aspect, seen, staggers }: { geometry: LayerGeometry; frame: { rows: number; columns: number }; area: { left: number; right: number; top: number; bottom: number }; color: string; box: readonly [number, number, number, number]; at: (x: number, y: number) => readonly [number, number]; aspect: number; seen: { x: number; y: number; width: number; height: number }; staggers: 'rows' | 'columns' },
@@ -887,7 +888,7 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
     }
     if (frame && frameBox && layer !== 'canvas') {
       drawMarginSheet(context, project, ref, margin, zoom, pixelRatio, theme.margin, input.expandedPaper)
-      drawFrameGround(context, { project, box: frameBox, area, zoom, pixelRatio, frameLook: frameTheme, reference: under, tiles }, ref)
+      drawFrameGround(context, { project, box: frameBox, area, zoom, pixelRatio, frameLook: frameTheme, marginFill: theme.margin.fill, reference: under, tiles }, ref)
       const origin = { x: 0, y: 0 }
       const sheet = spaceOf(project, false, ref)
       // The Frame is drawn in its own px, its Bead's size over the Canvas's (ticket 0665), from its first position's

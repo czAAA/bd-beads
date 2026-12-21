@@ -94,7 +94,7 @@ The line between two panels of a Custom frame: no bead position, cannot be drawn
 _Avoid_: gap, border, margin (the keep-out margin is outside the Frame)
 
 **Off-shape** (ticket 0592; any Frame, 2026-11-21 grilling):
-The part of a Frame's rectangle that holds no bead position: on a Custom frame, its bounding rectangle outside its shape (between a Star's points, round a Triangle); on a peyote or brick stitch Frame, the half bead at the short end of each staggered row or column. It cannot be drawn on and is drawn darker than the Frame's background (blackish in dark, a few steps darker in light), with no position marks, so it reads as a place no bead can go; the Seams match it. It is inside the Frame, so it hides the Canvas under it, unlike the keep-out margin round the Frame. Screen only: exports leave it white.
+The part of a Frame's rectangle that holds no bead position: on a Custom frame, its bounding rectangle outside its shape (between a Star's points, round a Triangle); on a peyote or brick stitch Frame, the half bead at the short end of each staggered row or column. It cannot be drawn on. A Custom frame's is drawn darker than the Frame's background (blackish in dark, a few steps darker in light), with no position marks, so it reads as a place no bead can go, and the Seams match it; a peyote or brick stitch Frame's half beads take the keep-out margin's color instead, as if part of the margin, so they never pass for a bead (ticket 1420). It is inside the Frame, so it hides the Canvas under it, unlike the keep-out margin round the Frame. Screen only: exports leave it white.
 _Avoid_: margin, keep-out, empty area, stagger gap
 
 **Edit Frame**:
