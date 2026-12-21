@@ -59,6 +59,15 @@ describe('useFeedbackFlow', () => {
     expect(showToast).toHaveBeenCalledWith('feedback-sent', 'Thanks, your report was sent')
   })
 
+  it('closes and says so when the report was sent but its screenshot was lost (ticket 1430)', async () => {
+    const { onOpenFeedback, verifyFeedback, sendReport, showToast, dialogs } = flow({ sent: true, screenshotLost: true })
+    onOpenFeedback('general')
+    verifyFeedback(document.createElement('div'))
+    await sendReport(report)
+    expect(dialogs.open.value).toBeUndefined()
+    expect(showToast).toHaveBeenCalledExactlyOnceWith('feedback-sent', "Your report was sent, but the screenshot didn't get through", 'warning')
+  })
+
   it('keeps the sheet open and shows no toast when sending fails', async () => {
     const { onOpenFeedback, verifyFeedback, sendReport, showToast, dialogs } = flow({ sent: false, reason: 'failed' })
     onOpenFeedback('general')

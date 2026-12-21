@@ -263,11 +263,14 @@ describe('POST /api/feedback', () => {
     const WEBP = [...'RIFF'].map((c) => c.charCodeAt(0)).concat([0, 0, 0, 0], [...'WEBP'].map((c) => c.charCodeAt(0)))
     const report = (screenshot: unknown) => ({ kind: 'general', fields: { message: 'See' }, context, screenshot })
     const stored = (worker: RunningWorker) => worker.outbound.filter(({ url }) => url.startsWith(CONTENTS_URL))
+    const lostToday = async (worker: RunningWorker) =>
+      (await worker.coreDb.prepare('SELECT day, lost_screenshots AS lost FROM feedback_days').all<{ day: string; lost: number }>()).results
 
     it('stores a JPEG or WebP under feedback/ with a random name and links it from the issue', () =>
       withWorker({ env: 'production' }, async (worker) => {
         const jpeg = await send(worker, report({ type: 'image/jpeg', data: base64(JPEG, 1000) }), { 'CF-Connecting-IP': '203.0.113.21' })
         expect(jpeg.status).toBe(201)
+        expect(await jpeg.json()).toEqual({ sent: true, screenshotStored: true })
         const [call] = stored(worker)
         expect(call.method).toBe('PUT')
         expect(call.url).toMatch(/\/contents\/feedback\/[0-9a-f-]{36}\.jpg$/)
@@ -276,11 +279,14 @@ describe('POST /api/feedback', () => {
         expect(webp.status).toBe(201)
         expect(stored(worker)[1].url).toMatch(/\.webp$/)
         expect(stored(worker)[1].url).not.toBe(call.url)
+        expect(await lostToday(worker)).toEqual([{ day: expect.any(String), lost: 0 }])
       }))
 
     it('posts a Report without one as before, and stores nothing', () =>
       withWorker({}, async (worker) => {
-        expect((await send(worker, report(undefined))).status).toBe(201)
+        const response = await send(worker, report(undefined))
+        expect(response.status).toBe(201)
+        expect(await response.json()).toEqual({ sent: true })
         expect(stored(worker)).toHaveLength(0)
         expect(postedIssue(worker)?.body).not.toContain('Screenshot')
       }))
@@ -312,11 +318,24 @@ describe('POST /api/feedback', () => {
         expect(exact.status).toBe(201)
       }))
 
-    it('still posts the text when storing fails, and says the screenshot did not arrive', () =>
-      withWorker({ reply: fakes(201, 500) }, async (worker) => {
+    it('still posts the text when storing fails, answers that the screenshot was lost, and counts it for its UTC day (ticket 1430)', () =>
+      withWorker({ reply: fakes(201, 403) }, async (worker) => {
+        const lost = () => send(worker, report({ type: 'image/jpeg', data: base64(JPEG, 1000) }))
+        const response = await lost()
+        expect(response.status).toBe(201)
+        expect(await response.json()).toEqual({ sent: true, screenshotStored: false })
+        expect(postedIssue(worker)?.body).toMatch(/### Screenshot\n\nThe screenshot did not arrive\.$/)
+        await lost()
+        expect(await lostToday(worker)).toEqual([{ day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), lost: 2 }])
+      }))
+
+    it('still posts and answers the Report as sent when the lost screenshot cannot be counted (ticket 1430)', () =>
+      withWorker({ reply: fakes(201, 403) }, async (worker) => {
+        await worker.coreDb.prepare('ALTER TABLE feedback_days DROP COLUMN lost_screenshots').run()
         const response = await send(worker, report({ type: 'image/jpeg', data: base64(JPEG, 1000) }))
         expect(response.status).toBe(201)
-        expect(postedIssue(worker)?.body).toMatch(/### Screenshot\n\nThe screenshot did not arrive\.$/)
+        expect(await response.json()).toEqual({ sent: true, screenshotStored: false })
+        expect(postedIssue(worker)).toBeDefined()
       }))
   })
 })

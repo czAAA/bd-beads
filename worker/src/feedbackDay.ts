@@ -24,8 +24,20 @@ export async function takeReport(env: Env, now: Date): Promise<boolean> {
   return row !== null && row.reports <= limit
 }
 
-/** Today's count, for the watchdog: the limit plus one once a Report was refused. */
-export async function reportsToday(env: Env, now: Date): Promise<number> {
-  const row = await env.CORE.prepare('SELECT reports FROM feedback_days WHERE day = ?1').bind(dayOf(now)).first<{ reports: number }>()
-  return row?.reports ?? 0
+/** Counts one more screenshot that could not be stored (ticket 1430), on the row `takeReport` made with the same `now`.
+ * A count that fails is only logged: the Report itself still goes through. */
+export async function countLostScreenshot(env: Env, now: Date): Promise<void> {
+  try {
+    await env.CORE.prepare('UPDATE feedback_days SET lost_screenshots = lost_screenshots + 1 WHERE day = ?1').bind(dayOf(now)).run()
+  } catch (error) {
+    console.error('feedback: lost screenshot not counted', error)
+  }
+}
+
+/** Today's counts, for the watchdog: `reports` is the limit plus one once a Report was refused. */
+export async function feedbackToday(env: Env, now: Date): Promise<{ reports: number; lostScreenshots: number }> {
+  const row = await env.CORE.prepare('SELECT reports, lost_screenshots AS lostScreenshots FROM feedback_days WHERE day = ?1')
+    .bind(dayOf(now))
+    .first<{ reports: number; lostScreenshots: number }>()
+  return row ?? { reports: 0, lostScreenshots: 0 }
 }

@@ -31,6 +31,18 @@ describe('reportOutcome', () => {
   })
 })
 
+describe('reportOutcome of a Report with a screenshot (ticket 1430)', () => {
+  it('is sent with the screenshot lost only when the Worker says it was not stored', async () => {
+    expect(await reportOutcome(answer(201, { sent: true, screenshotStored: false }))).toEqual({ sent: true, screenshotLost: true })
+    expect(await reportOutcome(answer(201, { sent: true, screenshotStored: true }))).toEqual({ sent: true })
+  })
+
+  it('is sent with nothing lost when the answer lacks the field or cannot be read', async () => {
+    expect(await reportOutcome(answer(201, { sent: true }))).toEqual({ sent: true })
+    expect(await reportOutcome(new Response('not json', { status: 201 }))).toEqual({ sent: true })
+  })
+})
+
 describe('browserFeedback.send', () => {
   it('posts the Report as JSON with the Turnstile token in X-Turnstile-Token', async () => {
     const fetch = vi.fn(async () => answer(201, { sent: true }))

@@ -86,7 +86,10 @@ export function useFeedbackFlow(deps: FeedbackFlowDeps) {
     const outcome = await deps.feedback.send(report, verification)
     if (outcome.sent) {
       onCloseFeedback()
-      deps.showToast('feedback-sent', deps.messages().feedback.sent)
+      const words = deps.messages().feedback
+      // The sheet closes for a lost screenshot too (ticket 1430): sending again would make a second issue.
+      if (outcome.screenshotLost) deps.showToast('feedback-sent', words.sentWithoutScreenshot, 'warning')
+      else deps.showToast('feedback-sent', words.sent)
     }
     return outcome
   }

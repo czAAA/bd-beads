@@ -120,6 +120,22 @@ describe('the watchdog', () => {
     })
   })
 
+  it("pings /fail naming the day's lost screenshots from the first one, and not on a day with none (ticket 1430)", () =>
+    withWatchdog({}, async (worker) => {
+      await worker.coreDb
+        .prepare("INSERT INTO feedback_days (day, reports, lost_screenshots) VALUES ('2026-10-10', 1, 1), ('2026-10-11', 1, 0)")
+        .run()
+      await worker.scheduled(NOON)
+      expect(onePing(worker).url).toBe(PING)
+      expect(onePing(worker).body).toContain('Report screenshots lost today (this Worker): 0 (warn level 0)')
+      await worker.coreDb.prepare("UPDATE feedback_days SET lost_screenshots = 1 WHERE day = '2026-10-11'").run()
+      worker.outbound.length = 0
+      await worker.scheduled(NOON)
+      const ping = onePing(worker)
+      expect(ping.url).toBe(`${PING}/fail`)
+      expect(ping.body).toContain('Over its warn level:\n- Report screenshots lost today (this Worker): 1 (warn level 0)')
+    }))
+
   it("reports the day's app opens against OPENS_DAILY_LIMIT, and pings /fail on the day it was reached (ticket 1209)", () =>
     withWatchdog({ vars: { OPENS_DAILY_LIMIT: 50 } }, async (worker) => {
       await worker.coreDb.prepare("INSERT INTO open_days (day, opens) VALUES ('2026-10-10', 51), ('2026-10-11', 50)").run()

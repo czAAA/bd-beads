@@ -66,6 +66,7 @@ The FeedbackSheet card's words, with the Menu's Send feedback and Report a trans
 | Too many reports at once. Try again in {seconds} s. | Слишком много отчётов сразу. Попробуйте через {seconds} с. | Забагато звітів одразу. Спробуйте за {seconds} с. | Занадта шмат справаздач адразу. Паспрабуйце праз {seconds} с. | 报告太多。{seconds} 秒后再试。 | Demasiados informes a la vez. Vuelve a intentarlo en {seconds} s. | Za dużo zgłoszeń naraz. Spróbuj za {seconds} s. |
 | The report could not be sent. Try again later, or copy it. | Отчёт не отправился. Попробуйте позже или скопируйте его. | Звіт не надіслано. Спробуйте пізніше або скопіюйте його. | Справаздачу не адпраўлена. Паспрабуйце пазней або скапіруйце яе. | 报告未能发送。稍后再试，或复制下来。 | No se pudo enviar el informe. Inténtalo más tarde o cópialo. | Nie udało się wysłać zgłoszenia. Spróbuj później albo je skopiuj. |
 | Thanks, your report was sent | Спасибо, отчёт отправлен | Дякуємо, звіт надіслано | Дзякуй, справаздачу адпраўлена | 谢谢，报告已发送 | Gracias, tu informe se ha enviado | Dziękujemy, zgłoszenie wysłane |
+| Your report was sent, but the screenshot didn't get through | Отчёт отправлен, но снимок экрана не дошёл | Звіт надіслано, але знімок екрана не дійшов | Справаздачу адпраўлена, але здымак экрана не дайшоў | 报告已发送，但截图未能送达 | Tu informe se ha enviado, pero la captura no ha llegado | Zgłoszenie wysłane, ale zrzut ekranu nie dotarł |
 
 ## Sign-in copy (tickets 1087, 0078, 1086)
 

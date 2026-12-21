@@ -24,7 +24,7 @@ Every kind then has **Screenshot** (optional): a small secondary file button, "A
 
 - Turnstile renders invisibly as the sheet opens (it shows only if Cloudflare asks the person something), so its token is ready by Send.
 - Send with a required field empty, or an email not shaped like one, sends nothing and puts the field's error under it ("Write a message.", "Enter the text as it shows.", "Enter an email such as name@example.com.").
-- **Sent:** the sheet closes and a toast says "Thanks, your report was sent". No issue number: the reporter cannot follow it.
+- **Sent:** the sheet closes and a toast says "Thanks, your report was sent". No issue number: the reporter cannot follow it. When the text arrived but the screenshot could not be stored (ticket 1430), the sheet closes the same way and a `warning` toast says "Your report was sent, but the screenshot didn't get through" instead.
 - **Not sent:** every field is kept, and a `danger` Message (notice placement, no close) says why, with **Copy report** as its link action:
   - switched off: "Sending reports is switched off for now. Try again in 15 min." (the Worker's `Retry-After`);
   - offline: "You are offline. Your report stays here: send it once you are back online, or copy it.";
