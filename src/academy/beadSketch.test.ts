@@ -95,6 +95,19 @@ describe('the sequence a sketch’s loops draw', () => {
     expect(order).toEqual([['1', '2', '3', '4', '5', '6'], ['7', '5', '8', '3', '9', '1']])
   })
 
+  it('numbers "Add a clasp" 1 to 5: the sewn loop’s bead, the one below, the next looped bead, then two more to the one to sew', () => {
+    const sketch = BEAD_SKETCHES['slide-clasp']
+    const firsts = [...new Set(sketch.loops!.flatMap((loop) => loop.beads))]
+    const { numbers } = sequenceOf(sketch)
+    const label = (one: (typeof firsts)[number]) => numbers[firsts.indexOf(one)]!.label
+    expect(sketch.loops!.map((loop) => loop.beads.map(label))).toEqual([['1', '2', '3'], ['4', '5']])
+  })
+
+  it('makes the bead "Add a clasp" ends on, and only that one, the "this one" bead', () => {
+    const sketch = BEAD_SKETCHES['slide-clasp']
+    expect(sketch.beads.filter((one) => one.color === 'this-one')).toEqual([sketch.loops!.at(-1)!.beads.at(-1)])
+  })
+
   it('gives every loop one arrowhead on its thread, along its way and about 9px long', () => {
     for (const [name, sketch] of WITH_LOOPS) {
       const { loops } = sequenceOf(sketch)

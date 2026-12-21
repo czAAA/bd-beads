@@ -28,7 +28,7 @@ Użyj nowej nici albo długiego ogonka, wplecionego kilka rzędów wcześniej, �
 1. Przyłóż zapięcie do końca paska, oczkami do wystających koralików ostatniego rzędu.
 2. Z nicią wychodzącą z koralika pod oczkiem przewlecz igłę przez oczko, a potem w ten sam koralik od jego drugiego końca, żeby nić objęła oczko razem z koralikiem.
 3. Zrób tak jeszcze raz: po dwa przejścia przez każde oczko.
-4. Przejdź przez skrajne rzędy do następnego koralika z oczkiem nad nim i przyszyj to oczko tak samo, aż przyszyjesz wszystkie.
+4. Przejdź przez skrajne rzędy do następnego koralika z oczkiem nad nim i przyszyj to oczko tak samo, aż przyszyjesz wszystkie. Na rysunku oczka nad 1 i 3 są przyszyte: od 3 przejdź przez 4, potem przez 5, koralik pod następnym oczkiem.
 5. Schowaj nić i obetnij. Wsuń drugą połówkę w tę, połóż pasek płasko, bez skręcenia, i tak samo przyszyj drugą połówkę do drugiego końca.
 
 ::drawing[slide-clasp]

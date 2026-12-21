@@ -28,7 +28,7 @@ Use a new thread, or a long tail, woven in from a few rows back so it comes out 
 1. Lay the clasp against the end of the band, its loops on the beads standing out of the last row.
 2. With the thread coming out of the bead under a loop, pass through the loop, then into the same bead from its other end, so the thread wraps the loop and the bead together.
 3. Go round the same way once more: two passes through every loop.
-4. Weave through the end rows to the next bead with a loop over it, and sew that loop the same way, until every loop is on.
+4. Weave through the end rows to the next bead with a loop over it, and sew that loop the same way, until every loop is on. In the drawing the loops over 1 and 3 are sewn: from 3 go through 4, then through 5, the bead under the next loop.
 5. Weave the thread in and cut it. Slide the other half into this one, lay the band flat without a twist, and sew the other half to the other end the same way.
 
 ::drawing[slide-clasp]

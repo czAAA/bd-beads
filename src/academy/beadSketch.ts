@@ -542,17 +542,37 @@ const claspEnd = band(CLASP_BAND, [
   [4, 1, 'base'],
   [1, 2, 'second'],
   [3, 2, 'second'],
-  [5, 2, 'second'],
+  [5, 2, 'this-one'],
 ])
 const lastRow = claspEnd.slice(6)
+const [claspOne, claspTwo, claspThree] = lastRow as [SketchBead, SketchBead, SketchBead]
+/** The beads of the middle row (`claspEnd`'s 4th and 5th: columns 2 and 4) the needle weaves through between two looped beads. */
+const [claspBetweenOne, claspBetweenTwo] = [claspEnd[4]!, claspEnd[5]!]
+/** How many of the clasp's loops are sewn already: the needle comes to the next. */
+const SEWN = 2
+const claspNeedle = threaded(right(claspThree)[1]!, heading(0))
 const TUBE = { left: 34, right: 320, top: 14, bottom: 38 }
 const loops = lastRow.map((bead) => ({ x: holeOf(bead.at).x, y: TUBE.bottom + 10 }))
 
 const SLIDE_CLASP = finished({
-  width: 330,
+  width: 490,
   height: 190,
   seed: 801,
   back: [
+    {
+      kind: 'thread',
+      // Out of the first looped bead, down through the bead below and up through the second looped bead, on down and up to
+      // the third, the next one to sew.
+      points: path(
+        { x: through(claspOne.at, 'right')[0]!.x - 24, y: holeOf(claspOne.at).y + 20 },
+        right(claspOne),
+        right(claspBetweenOne),
+        right(claspTwo),
+        right(claspBetweenTwo),
+        right(claspThree),
+        claspNeedle.approach,
+      ),
+    },
     {
       kind: 'shape',
       color: 'muted',
@@ -570,12 +590,19 @@ const SLIDE_CLASP = finished({
     ...loops.map((centre): SketchStroke => ({ kind: 'shape', points: ring(centre, 9) })),
   ],
   beads: claspEnd,
-  front: lastRow.map((bead, at): SketchStroke => {
+  // The first two loops are sewn, each wrapped twice (the thread round it, back into the bead). The needle comes out of the
+  // third bead's row: 1 is the first looped bead, 2 the bead below, 3 the second looped bead, 4 and 5 the next two, and 5
+  // is the bead the step is about. The beads the needle leaves alone have no number.
+  loops: [
+    { beads: [claspOne, claspBetweenOne, claspTwo], direction: 'right' },
+    { beads: [claspBetweenTwo, claspThree], direction: 'right' },
+  ],
+  front: [...lastRow.slice(0, SEWN).map((bead, at): SketchStroke => {
     // Out of the bead's end, up through its loop, and back into its other end.
     const [from, to] = through(bead.at, 'right') as [Point, Point]
     const loop = loops[at]!
     return { kind: 'thread', points: [to, { x: to.x + 2, y: loop.y + 14 }, { x: loop.x + 3, y: loop.y - 6 }, { x: loop.x - 3, y: loop.y - 6 }, { x: from.x - 2, y: loop.y + 14 }, from] }
-  }),
+  }), ...claspNeedle.strokes],
 })
 
 /** The sketches an Article may name, by their `::drawing[name]`. */
