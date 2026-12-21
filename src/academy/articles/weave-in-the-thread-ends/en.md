@@ -17,6 +17,9 @@ order: 2
 
 Thread a needle onto the end and pass it back through beads the thread already goes through, a few at a time, the way the stitch took it. In peyote that is the zigzag along a row; in brick stitch up and down through the columns; on loom along a row, beside the weft.
 
+1. Go through 1, the bead the tail comes out of.
+2. Follow the zigzag through 2, 3, 4 and 5 to 6, where the needle ends the loop.
+
 ::drawing[weave-in-tail]
 
 - Change direction two or three times, so the end can't work its way back out.
@@ -29,8 +32,8 @@ About 5 to 8 cm of weaving in holds most threads.
 
 A half-hitch knot between beads holds an end for good:
 
-1. Pass the needle under the thread between two beads.
-2. Pull until a small loop is left, and pass the needle through the loop.
+1. Pass the needle under the thread between two beads: the tail comes out of bead 1 and goes under it (loop 1).
+2. Pull until a small loop is left, and pass the needle through the loop, on into bead 2 (loop 2).
 3. Pull tight, so the knot sits on the thread between the beads.
 
 ::drawing[half-hitch]

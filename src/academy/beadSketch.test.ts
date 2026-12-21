@@ -82,7 +82,7 @@ describe('the sequence a sketch’s loops draw', () => {
   })
 
   it('says no number for a sketch without loops, and refuses a loop through a bead the sketch lacks', () => {
-    expect(sequenceOf(BEAD_SKETCHES['half-hitch'])).toEqual({ numbers: [], loops: [] })
+    expect(sequenceOf({ width: 10, height: 10, seed: 1, back: [], front: [], beads: [bead(0)] })).toEqual({ numbers: [], loops: [] })
     const stray = bead(0)
     expect(() => sequenceOf({ width: 10, height: 10, seed: 1, back: [], front: [], beads: [], loops: [{ beads: [stray], direction: 'right' }] })).toThrow()
   })
@@ -136,7 +136,7 @@ describe('the sequence a sketch’s loops draw', () => {
         const onBead = sketch.beads.some((one) => at.x > one.at.x + 3 && at.x < one.at.x + 41 && at.y > one.at.y + 3 && at.y < one.at.y + 49)
         expect(onBead, `${name} loop ${label}`).toBe(false)
       }
-      const path = sketch.back.flatMap((stroke) => (stroke.kind === 'thread' ? [stroke.points] : []))[0]!
+      const path = sketch.back.flatMap((stroke) => (stroke.kind === 'thread' ? stroke.points : []))
       for (const loop of sketch.loops!) {
         const runs = loop.beads.map((one) => through(one.at, loop.direction))
         // Each bead's hole is run along in the loop's way, in the loop's order.

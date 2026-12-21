@@ -17,6 +17,9 @@ order: 2
 
 Enhebra el extremo en una aguja y pásalo de vuelta por cuentas por las que el hilo ya pasa, unas pocas cada vez, por donde lo llevó la puntada. En el peyote es el zigzag a lo largo de una fila; en punto ladrillo, arriba y abajo por las columnas; en telar, a lo largo de una fila, junto a la trama.
 
+1. Pasa por la 1, la cuenta de la que sale la cola.
+2. Sigue el zigzag por la 2, la 3, la 4 y la 5 hasta la 6, donde la aguja termina el recorrido.
+
 ::drawing[weave-in-tail]
 
 - Cambia de dirección dos o tres veces, para que el extremo no pueda salirse.
@@ -29,8 +32,8 @@ Con 5 a 8 cm escondidos basta para la mayoría de los hilos.
 
 Un medio nudo entre cuentas sujeta un extremo para siempre:
 
-1. Pasa la aguja por debajo del hilo que hay entre dos cuentas.
-2. Tira hasta que quede una lazada pequeña y pasa la aguja por la lazada.
+1. Pasa la aguja por debajo del hilo que hay entre dos cuentas: la cola sale de la cuenta 1 y va por debajo (recorrido 1).
+2. Tira hasta que quede una lazada pequeña y pasa la aguja por la lazada, y sigue hacia la cuenta 2 (recorrido 2).
 3. Aprieta, de modo que el nudo quede sobre el hilo entre las cuentas.
 
 ::drawing[half-hitch]
