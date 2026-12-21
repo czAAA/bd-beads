@@ -112,7 +112,8 @@ export const feedbackRoute: Route = {
       throw new ApiError('feature-off', { feature: 'feedback' }, FEATURE_OFF_RETRY_SECONDS)
     }
     const link = stored && (await storeScreenshot(env, stored))
-    if (link && !link.url) await countLostScreenshot(env, now)
+    const screenshotStored = link?.url !== undefined
+    if (link && !screenshotStored) await countLostScreenshot(env, now)
     const issue = reportIssue(report, link)
     if (env.WORKER_NAME === 'dev') issue.labels.push('dev')
     let status: number
@@ -133,6 +134,6 @@ export const feedbackRoute: Route = {
       throw new ApiError('feedback-failed')
     }
     // Only a Report that carried a screenshot is told whether it was stored (ticket 1430).
-    return json({ sent: true, ...(link && { screenshotStored: link.url !== undefined }) }, 201)
+    return json(link ? { sent: true, screenshotStored } : { sent: true }, 201)
   },
 }

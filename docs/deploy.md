@@ -78,7 +78,7 @@ The tests apply every migration before each Worker starts (`docs/testing/worker.
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret | wizard H3b |
 | `HEALTHCHECK_URL` | this Worker's Healthchecks.io ping URL | wizard H3d |
 | `CF_ANALYTICS_TOKEN` | read-only Account Analytics token, for the watchdog | wizard H3d |
-| `GITHUB_TOKEN` | fine-grained GitHub token, Issues and Contents read and write on `FEEDBACK_REPO` only, one year; renewal dated in the runbook's weekly check | `scripts/wizard-feedback.sh` in the docs repo `czAAA/bd-beads-docs` |
+| `GITHUB_TOKEN` | fine-grained GitHub token, Issues read and write on `FEEDBACK_REPO` only, one year; renewal dated in the runbook's weekly check | `scripts/wizard-feedback.sh` in the docs repo `czAAA/bd-beads-docs` |
 
 GitHub holds only what CI needs, in the `production` environment (limited to `main`): the secret `CLOUDFLARE_API_TOKEN` (this account only, Workers Scripts edit and D1 edit), the variable `CLOUDFLARE_ACCOUNT_ID`, and the smoke check's `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`. The weekly backup runs from the private repo `czAAA/bd-beads-backup` (ticket 396), so only the maintainer can download its copies. Its `production` environment, limited to `main`, holds the secrets `CLOUDFLARE_API_TOKEN` (its own token `bd-beads-backup`, this account only, D1 edit: an export fails on D1 read) and `HEALTHCHECK_BACKUP_URL`, and the variables `CLOUDFLARE_ACCOUNT_ID` and `AGE_PUBLIC_KEY`.
 
