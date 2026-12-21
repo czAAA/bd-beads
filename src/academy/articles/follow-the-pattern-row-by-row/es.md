@@ -44,6 +44,12 @@ El peyote se teje media línea cada vez, así que en un marco de peyote la app c
 
 El esquema impreso cuenta las mismas filas: su línea 1&2 es la pasada 1, su fila 3 es la pasada 2 y, de ahí en adelante, el número de cada fila es uno más que el de su pasada.
 
+En el dibujo la fila 7 ha empezado por la derecha:
+
+1. El recorrido 1 sale de la 1, la última cuenta de la fila 6, y pasa por la 2, la cuenta del borde de la fila 5.
+2. El recorrido 2 recoge la 3, se salta la 2 y vuelve por la 1. Una cuenta con dos hilos encima, como la 1, es una por la que la aguja pasa dos veces.
+3. Recoge la 4, la cuenta que ahora está en la aguja, y sigue por la siguiente cuenta alta.
+
 ::drawing[peyote-next-bead]
 
 Cada fila termina en la cuenta que quedó alta la última, y la fila siguiente empieza desde ahí, en sentido contrario. En telar y punto ladrillo el contador dice Fila, y cada «Fila terminada» es una fila.
