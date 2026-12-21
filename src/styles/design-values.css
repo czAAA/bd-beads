@@ -71,7 +71,12 @@
   --hand-drawn-inner-opacity: 0.85; /* HandDrawn card (ticket 1394): those inner lines' ink. */
   --hand-drawn-hatching: 1px; /* HandDrawn card (ticket 1394): the shadow side's hatching. */
   --hand-drawn-gloss: 1.5px; /* HandDrawn card (ticket 1394): the one gloss stroke near the top. */
-  --hand-drawn-thread: 1.3px; /* HandDrawn card (ticket 1394): a connecting line, thread or wire. */
+  --hand-drawn-thread: 1.3px; /* HandDrawn card (ticket 1394): the stage path's connecting line. A Drawing's thread is --drawing-thread-width. */
+  --drawing-thread-width: 2.5px; /* HandDrawn card, Drawings (ticket 1422): a Drawing's thread, whatever its size. */
+  --drawing-ring-width: 1.8px; /* HandDrawn card, Drawings (ticket 1422): the ring round a Drawing's "this one" bead. */
+  --drawing-marks-width: 1.5px; /* HandDrawn card, Drawings (ticket 1422): the three marks above a "this one" bead. */
+  --drawing-needle-gap: 76px; /* HandDrawn card, Drawings (ticket 1422): bare thread between a Drawing's last bead and the needle's eye. */
+  --drawing-bead-pitch: 46px; /* HandDrawn card, Drawings (ticket 1422): beads on a row, centre to centre: the 38px bead and an 8px gap. */
   --step-bar-height: 64px; /* ProgressBar card (tickets 0778, 0780): the Homepage's Progress bar of named steps, the names under the track. */
   --step-bar-gap: 28px; /* ProgressBar card (ticket 0780): between a bar of steps' counter, track and buttons. */
   --step-names-inset: 52px; /* ProgressBar card (ticket 0778): how far a bar of steps' first and last dots stand in from the track's ends, so their names stay inside it. */

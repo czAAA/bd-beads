@@ -35,8 +35,8 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   **Weave**, **Finish** (in that order). Each stage is one button (at least 44px): its bead, then its name in
   `type-control`. There is no count under it. The beads are Delicas lying on their side, drawn by hand (HandDrawn card)
   at full size (44 × 52px box), in `accent`, `accent-2`, `ink` and `muted`. They are strung on one hand-drawn thread
-  from the first bead's hole to the last's. The thread runs 16px past the first and last bead's ends, and each bead has
-  its own fixed seed and tilt. Hover is `--hover-fill` behind the stage, radius `radius-lg`.
+  from the first bead's hole to the last's. The thread runs 16px past the first and last bead's ends, and every bead is
+  the same pen, upright. Hover is `--hover-fill` behind the stage, radius `radius-lg`.
 - **Choosing a Stage:** a press chooses it. The chosen stage keeps `--hover-fill` and a 1px `line-strong` edge inside
   (`aria-pressed`). A second press chooses none; a press on another changes it. The choice is kept in the address
   (`?stage=weave`, one history entry each), so Back returns to the one before and a shared link opens on it. With a

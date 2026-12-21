@@ -19,13 +19,12 @@ defineProps<{
 const emit = defineEmits<{ choose: [stage: Stage | undefined] }>()
 const { t, locale } = useI18n()
 
-/** Each stage's bead: its marker color, and its fixed seed and tilt, so the page draws the same beads each time and
- * no two alike (HandDrawn card, No two the same). */
-const BEADS: Record<Stage, { color: 'accent' | 'accent-2' | 'ink' | 'muted'; seed: number; tilt: number }> = {
-  draw: { color: 'accent', seed: 11, tilt: -2 },
-  export: { color: 'accent-2', seed: 23, tilt: 1.5 },
-  weave: { color: 'ink', seed: 37, tilt: -1 },
-  finish: { color: 'muted', seed: 53, tilt: 2.5 },
+/** Each stage's bead: its marker color. Every bead is the same pen (HandDrawn card, One pen). */
+const BEADS: Record<Stage, { color: 'accent' | 'accent-2' | 'ink' | 'muted' }> = {
+  draw: { color: 'accent' },
+  export: { color: 'accent-2' },
+  weave: { color: 'ink' },
+  finish: { color: 'muted' },
 }
 
 /** The thread's drawing: the row's width as 1000 units across (it stretches with the row; its stroke doesn't), its

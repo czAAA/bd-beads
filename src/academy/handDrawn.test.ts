@@ -44,11 +44,10 @@ describe('the HandDrawn style (ticket 1394)', () => {
     expect(past! - 20).toBeLessThanOrEqual(5)
   })
 
-  it('hatches with 4 to 6 strokes, each leaning from vertical', () => {
+  it('hatches with exactly 4 strokes, each leaning from vertical', () => {
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const strokes = hatching(20, 0, 10, seed).split('M').filter(Boolean)
-      expect(strokes.length).toBeGreaterThanOrEqual(4)
-      expect(strokes.length).toBeLessThanOrEqual(6)
+      expect(strokes).toHaveLength(4)
       for (const stroke of strokes) {
         const [x1, y1, x2, y2] = numbers(stroke)
         const lean = (Math.atan2(Math.abs(x1! - x2!), Math.abs(y2! - y1!)) * 180) / Math.PI

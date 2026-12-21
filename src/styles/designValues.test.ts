@@ -15,6 +15,8 @@ const COPIED: Record<string, string> = {
   '--area-band-fill': 'src/rendering/overlayRenderer.ts',
   '--area-bar-gap': 'src/rendering/frameHandles.test.ts',
   '--area-cut': 'src/rendering/overlayRenderer.ts',
+  '--drawing-bead-pitch': 'src/academy/beadSketch.ts',
+  '--drawing-needle-gap': 'src/academy/beadSketch.ts',
   '--frame-control-offset': 'src/rendering/referenceImage.ts',
   '--frame-turn-duration': 'src/rendering/frameTurn.test.ts',
   '--margin-band-full': 'src/rendering/marginSizes.test.ts',
