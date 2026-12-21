@@ -15,7 +15,7 @@ One file per ticket, `src/data/releaseNotes/YYYY-MM-DD-NNNN.json` (its day and t
 _Avoid_: changelog entry, release item
 
 **New**, **Changed**, **Fixed** (a Release note's kind):
-**New**: the maker can do something they couldn't (a feature that returns is New); it steps the second number, and only with the owner's yes, a no making it Changed. **Changed**: it was there and now looks or works differently, and the old way was intended (something removed is Changed). **Fixed**: it was wrong and now works as meant (a freeze made fast is Fixed); a `fix` pull request's note is Fixed. Changed and Fixed step the third number. When two fit, the bigger wins: New, then Changed, then Fixed.
+**New**: the maker can do something they couldn't (a feature that returns is New); it steps the second number. The author picks the kind without asking, and the owner asks for another before the merge if they disagree (ADR 0096). **Changed**: it was there and now looks or works differently, and the old way was intended (something removed is Changed). **Fixed**: it was wrong and now works as meant (a freeze made fast is Fixed); a `fix` pull request's note is Fixed. Changed and Fixed step the third number. When two fit, the bigger wins: New, then Changed, then Fixed.
 _Avoid_: feature, improvement, bugfix (as kinds)
 
 **Production release**:
