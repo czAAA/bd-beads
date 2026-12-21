@@ -82,7 +82,7 @@ describe('the sequence a sketch’s loops draw', () => {
   })
 
   it('says no number for a sketch without loops, and refuses a loop through a bead the sketch lacks', () => {
-    expect(sequenceOf(BEAD_SKETCHES['half-hitch'])).toEqual({ numbers: [], loops: [] })
+    expect(sequenceOf({ width: 10, height: 10, seed: 1, back: [], front: [], beads: [bead(0)] })).toEqual({ numbers: [], loops: [] })
     const stray = bead(0)
     expect(() => sequenceOf({ width: 10, height: 10, seed: 1, back: [], front: [], beads: [], loops: [{ beads: [stray], direction: 'right' }] })).toThrow()
   })
@@ -106,6 +106,12 @@ describe('the sequence a sketch’s loops draw', () => {
   it('makes the bead "Add a clasp" ends on, and only that one, the "this one" bead', () => {
     const sketch = BEAD_SKETCHES['slide-clasp']
     expect(sketch.beads.filter((one) => one.color === 'this-one')).toEqual([sketch.loops!.at(-1)!.beads.at(-1)])
+  })
+
+  it('numbers "Zip the ends" 1 to 6 along its one zigzag', () => {
+    const sketch = BEAD_SKETCHES['peyote-zip']
+    expect(sketch.loops!.length).toBe(1)
+    expect(sequenceOf(sketch).numbers.map(({ label }) => label)).toEqual(['1', '2', '3', '4', '5', '6'])
   })
 
   it('gives every loop one arrowhead on its thread, along its way and about 9px long', () => {
@@ -143,7 +149,7 @@ describe('the sequence a sketch’s loops draw', () => {
         const onBead = sketch.beads.some((one) => at.x > one.at.x + 3 && at.x < one.at.x + 41 && at.y > one.at.y + 3 && at.y < one.at.y + 49)
         expect(onBead, `${name} loop ${label}`).toBe(false)
       }
-      const path = sketch.back.flatMap((stroke) => (stroke.kind === 'thread' ? [stroke.points] : []))[0]!
+      const path = sketch.back.flatMap((stroke) => (stroke.kind === 'thread' ? stroke.points : []))
       for (const loop of sketch.loops!) {
         const runs = loop.beads.map((one) => through(one.at, loop.direction))
         // Each bead's hole is run along in the loop's way, in the loop's order.

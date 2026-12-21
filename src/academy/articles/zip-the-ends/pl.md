@@ -26,8 +26,8 @@ Po ostatnim rzędzie zostaw co najmniej 30 cm roboczej nici, żeby potem wystarc
 
 1. Zdejmij koralik stopujący. Początkowy ogonek zostaw luźno, schowasz go później.
 2. Zegnij pasek w obręcz, prawą stroną na zewnątrz i bez skręcenia, i zbliż końce tak, żeby wystające koraliki ostatniego rzędu weszły w szczeliny między koralikami rzędu 1.
-3. Z nicią wychodzącą przy brzegu przewlecz igłę przez najbliższy wystający koralik rzędu 1.
-4. Przewlecz przez kolejny wystający koralik ostatniego rzędu, potem przez kolejny rzędu 1, zygzakiem od jednego końca do drugiego, przez całą szerokość.
+3. Nić wychodzi z 1, koralika ostatniego rzędu przy brzegu. Przewlecz igłę przez 2, najbliższy wystający koralik rzędu 1.
+4. Przewlecz przez 3, kolejny wystający koralik ostatniego rzędu, potem przez 4 rzędu 1, i dalej przez 5 i 6, zygzakiem od jednego końca do drugiego, przez całą szerokość. Na rysunku to jeden bieg, a jego strzałka wskazuje kierunek.
 5. Co kilka ściegów delikatnie pociągnij nić. Szczelina się zamyka, a połączenie wygląda jak każdy inny rząd.
 
 ::drawing[peyote-zip]
