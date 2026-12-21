@@ -17,6 +17,9 @@ order: 2
 
 Nawlecz koniec na igłę i przeprowadź go z powrotem przez koraliki, przez które nić już przechodzi, po kilka naraz, tak jak prowadził ją ścieg. W peyote to zygzak wzdłuż rzędu; w ściegu ceglastym w górę i w dół przez kolumny; na krośnie wzdłuż rzędu, obok wątku.
 
+1. Przejdź przez 1, koralik, z którego wychodzi ogonek.
+2. Idź zygzakiem przez 2, 3, 4 i 5 do 6, gdzie igła kończy bieg.
+
 ::drawing[weave-in-tail]
 
 - Dwa albo trzy razy zmień kierunek, żeby koniec nie mógł się wysunąć.
@@ -29,8 +32,8 @@ Dla większości nici wystarczy 5–8 cm.
 
 Półsztyk między koralikami trzyma koniec na dobre:
 
-1. Przeprowadź igłę pod nicią między dwoma koralikami.
-2. Ciągnij, aż zostanie mała pętelka, i przeprowadź igłę przez tę pętelkę.
+1. Przeprowadź igłę pod nicią między dwoma koralikami: ogonek wychodzi z koralika 1 i idzie pod nicią (bieg 1).
+2. Ciągnij, aż zostanie mała pętelka, i przeprowadź igłę przez tę pętelkę, dalej do koralika 2 (bieg 2).
 3. Zaciśnij, żeby supełek usiadł na nici między koralikami.
 
 ::drawing[half-hitch]
