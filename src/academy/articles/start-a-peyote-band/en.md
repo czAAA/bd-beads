@@ -30,6 +30,8 @@ Pick up one bead in a color that isn't in your pattern and slide it to about 20 
 
 In peyote the first two rows come from one string of beads. The printed pattern's **Row by row** pages start with the line **1&2**: pick up its beads in the order it lists them, from the side its (L) or (R) says, and slide them down to the stop bead. For a band 10 beads wide that is 10 beads.
 
+In the drawing the needle's run, with its arrow, strings the beads in order, 1 to 6, up to the needle.
+
 ::drawing[peyote-first-string]
 
 Count them before you go on. A bead too many or too few here runs through every row after it.
@@ -44,6 +46,8 @@ Row 3 goes back along the string, from the last bead you picked up toward the st
 
 Pull the thread snug after each stitch. The beads you skip drop down and become row 1, the ones you pass through rise and become row 2, and each new bead sits on top of a dropped one. On an even count, as here, the last stitch comes out of the first bead you strung, next to the stop bead, and row 3 holds half as many beads as the string: 5 for a band 10 wide.
 
+In the drawing, run 1 strings rows 1 and 2 (beads 1 to 6). Run 2 picks up 7, skips 6 and goes through 5, picks up 8, skips 4 and goes through 3, then picks up 9, skips 2 and goes through 1. A bead with two threads over it is one the needle goes through twice.
+
 ::drawing[peyote-row-three]
 
 These first rows are the fiddly part: they are loose and want to twist. Hold them flat between your thumb and first finger, the beads lined up, and settle each new bead into place as you go. After a few more rows the band holds its own shape.
@@ -55,6 +59,8 @@ Each row now goes back the other way. The beads of the row you just wove stand h
 1. Pick up the first bead of the new row.
 2. Pass through the first up bead, which is the last bead of the row before.
 3. Pick up the next bead and pass through the next up bead, to the end of the row.
+
+In the drawing, run 3 picks up 10 and goes back through 9, the last bead of row 3. Runs 1 and 2 are the ones before.
 
 ::drawing[peyote-row-four]
 

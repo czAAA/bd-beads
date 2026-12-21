@@ -30,6 +30,8 @@ Ensarta una cuenta de un color que no esté en tu esquema y deslízala hasta uno
 
 En el peyote las dos primeras filas salen de una sola tira de cuentas. Las páginas **«Fila por fila»** del esquema impreso empiezan con la línea **1&2**: ensarta sus cuentas en el orden en que las lista, desde el lado que indica su (L) o (R), y deslízalas hasta la cuenta de tope. Para una tira de 10 cuentas de ancho son 10 cuentas.
 
+En el dibujo, el recorrido de la aguja, con su flecha, ensarta las cuentas por orden, de la 1 a la 6, hasta la aguja.
+
 ::drawing[peyote-first-string]
 
 Cuéntalas antes de seguir. Una cuenta de más o de menos aquí se arrastra por todas las filas siguientes.
@@ -44,6 +46,8 @@ La fila 3 vuelve a lo largo de la tira, desde la última cuenta que ensartaste h
 
 Tensa el hilo después de cada puntada. Las cuentas que te saltas bajan y forman la fila 1, las que atraviesas suben y forman la fila 2, y cada cuenta nueva se apoya sobre una de las que bajaron. Con un número par, como aquí, la última puntada sale por la primera cuenta que ensartaste, junto a la cuenta de tope, y la fila 3 tiene la mitad de cuentas que la tira: 5 para una tira de 10 de ancho.
 
+En el dibujo, el recorrido 1 ensarta las filas 1 y 2 (cuentas 1 a 6). El recorrido 2 recoge la 7, se salta la 6 y pasa por la 5, recoge la 8, se salta la 4 y pasa por la 3, y luego recoge la 9, se salta la 2 y pasa por la 1. Una cuenta con dos hilos encima es una por la que la aguja pasa dos veces.
+
 ::drawing[peyote-row-three]
 
 Estas primeras filas son lo más difícil: están flojas y tienden a retorcerse. Sujétalas planas entre el pulgar y el índice, con las cuentas alineadas, y acomoda cada cuenta nueva en su sitio. Unas filas más y la tira mantiene su forma sola.
@@ -55,6 +59,8 @@ Ahora cada fila vuelve en sentido contrario. Las cuentas de la fila que acabas d
 1. Ensarta la primera cuenta de la fila nueva.
 2. Pasa por la primera cuenta alta, que es la última cuenta de la fila anterior.
 3. Ensarta la cuenta siguiente y pasa por la siguiente cuenta alta, hasta el final de la fila.
+
+En el dibujo, el recorrido 3 recoge la 10 y vuelve por la 9, la última cuenta de la fila 3. Los recorridos 1 y 2 son los anteriores.
 
 ::drawing[peyote-row-four]
 

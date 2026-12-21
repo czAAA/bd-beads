@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { FILL_OFFSET, sketchOutline, smoothPath, wobblyLine } from './handDrawn'
-import type { BeadSketchLayout, SketchStroke } from './beadSketch'
+import { sequenceOf, type BeadSketchLayout, type SketchStroke } from './beadSketch'
 import HandDrawnDelica from './HandDrawnDelica.vue'
 
 // A step of weaving or finishing, drawn by hand (ticket 1401; HandDrawn card, Drawings): a sketch's Delicas laid where it
@@ -19,7 +19,7 @@ function drawn(strokes: readonly SketchStroke[], from: number) {
   return strokes.map((stroke, at) => {
     const seed = from + at
     if (stroke.kind === 'thread') {
-      return { kind: stroke.kind, line: wobblyLine(stroke.points, seed, stroke.wobble ?? THREAD_WOBBLE) }
+      return { kind: stroke.kind, dashed: stroke.dashed, line: wobblyLine(stroke.points, seed, stroke.wobble ?? THREAD_WOBBLE) }
     }
     if (stroke.kind === 'inner') return { kind: stroke.kind, line: wobblyLine(stroke.points, seed, INNER_WOBBLE) }
     return { kind: stroke.kind, color: stroke.color, fill: stroke.color ? smoothPath(stroke.points, true) : undefined, line: sketchOutline(stroke.points, seed) }
@@ -30,6 +30,12 @@ const strokes = computed(() => {
   const seed = props.sketch.seed * 10
   return { back: drawn(props.sketch.back, seed + 500), front: drawn(props.sketch.front, seed + 700) }
 })
+
+/** The numbers on the beads, the loops' numbers and arrowheads, worked out from the sketch's loops (HandDrawn card,
+ * Sequence numbers). */
+const sequence = computed(() => sequenceOf(props.sketch))
+/** An arrowhead's path: its three points, filled. */
+const arrowPath = (points: readonly { x: number; y: number }[]) => `M${points.map(({ x, y }) => `${x} ${y}`).join('L')}Z`
 </script>
 
 <template>
@@ -54,8 +60,11 @@ const strokes = computed(() => {
     <svg class="bead-sketch__strokes" :viewBox="`0 0 ${sketch.width} ${sketch.height}`" :width="sketch.width" :height="sketch.height" focusable="false">
       <template v-for="(stroke, at) in strokes.front" :key="at">
         <path v-if="stroke.fill" class="bead-sketch__fill" :class="`bead-sketch__fill--${stroke.color}`" :d="stroke.fill" :transform="`translate(${FILL_OFFSET.x} ${FILL_OFFSET.y})`" />
-        <path :class="`bead-sketch__${stroke.kind}`" :d="stroke.line" />
+        <path :class="[`bead-sketch__${stroke.kind}`, { 'bead-sketch__thread--dashed': stroke.dashed }]" :d="stroke.line" />
       </template>
+      <path v-for="loop in sequence.loops" :key="`arrow-${loop.label}`" class="bead-sketch__arrow" :d="arrowPath(loop.arrow)" />
+      <text v-for="bead in sequence.numbers" :key="`number-${bead.label}`" class="bead-sketch__number" :x="bead.at.x" :y="bead.at.y">{{ bead.label }}</text>
+      <text v-for="loop in sequence.loops" :key="`loop-${loop.label}`" class="bead-sketch__loop" :x="loop.at.x" :y="loop.at.y">{{ loop.label }}</text>
     </svg>
   </span>
 </template>
@@ -86,6 +95,36 @@ const strokes = computed(() => {
   stroke: var(--drawing-thread);
   stroke-width: var(--drawing-thread-width);
   vector-effect: non-scaling-stroke;
+}
+
+/* Two threads through one bead: dashed between its solid ends, 3px on and 3px off. */
+.bead-sketch__thread--dashed {
+  stroke-dasharray: 3 3;
+  stroke-linecap: butt;
+}
+
+/* The sequence (HandDrawn card, Sequence numbers): a bead's number on its fill in the bead's seam color, a loop's number
+   in the thread's color beside where it starts, its arrowhead filled in the accent. */
+.bead-sketch__number,
+.bead-sketch__loop {
+  font: var(--type-control);
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  stroke: none;
+}
+
+.bead-sketch__number {
+  fill: var(--bead-seam);
+}
+
+.bead-sketch__loop {
+  fill: var(--drawing-thread);
+}
+
+.bead-sketch__arrow {
+  fill: var(--accent);
+  stroke: none;
 }
 
 .bead-sketch__fill--muted {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BEAD_SKETCHES, bandBead, through } from './beadSketch'
+import { BEAD_SKETCHES, MAX_LOOPS, MAX_NUMBERED, bandBead, sequenceOf, through, type BeadSketchLayout } from './beadSketch'
 import { DELICA_BOX, type Point } from './handDrawn'
 
 const SKETCHES = Object.entries(BEAD_SKETCHES)
@@ -59,5 +59,91 @@ describe('the HandDrawn steps of weaving and finishing (ticket 1401)', () => {
     const rule = /__thread \{([^}]*)\}/.exec(source)![1]!
     expect(rule).toContain('stroke: var(--drawing-thread);')
     expect(rule).toContain('stroke-width: var(--drawing-thread-width);')
+  })
+})
+
+// HandDrawn card, Drawings › Sequence numbers (ticket 1423).
+describe('the sequence a sketch’s loops draw', () => {
+  const WITH_LOOPS = SKETCHES.filter(([, sketch]) => sketch.loops)
+  const bead = (x: number, y = 0) => ({ at: { x, y }, color: 'base' as const })
+
+  it('numbers each bead by the needle’s first pass, a bead passed again keeping its number', () => {
+    const [a, b, c, d] = [bead(0), bead(60), bead(120), bead(180)] as [ReturnType<typeof bead>, ReturnType<typeof bead>, ReturnType<typeof bead>, ReturnType<typeof bead>]
+    const unused = bead(240)
+    const layout: BeadSketchLayout = {
+      width: 300, height: 100, seed: 1, back: [], front: [], beads: [a, b, c, d, unused],
+      loops: [{ beads: [a, b, c], direction: 'right' }, { beads: [d, c, a], direction: 'left' }],
+    }
+    const { numbers, loops } = sequenceOf(layout)
+    // a, b, c, d are 1 to 4 whatever the second loop passes again; the bead in no loop has none.
+    expect(numbers.map(({ label }) => label)).toEqual(['1', '2', '3', '4'])
+    expect(numbers.map(({ at }) => at.x)).toEqual([a, b, c, d].map(({ at }) => at.x + DELICA_BOX.width / 2 + 1.4))
+    expect(loops.map(({ label }) => label)).toEqual(['1', '2'])
+  })
+
+  it('says no number for a sketch without loops, and refuses a loop through a bead the sketch lacks', () => {
+    expect(sequenceOf(BEAD_SKETCHES['half-hitch'])).toEqual({ numbers: [], loops: [] })
+    const stray = bead(0)
+    expect(() => sequenceOf({ width: 10, height: 10, seed: 1, back: [], front: [], beads: [], loops: [{ beads: [stray], direction: 'right' }] })).toThrow()
+  })
+
+  it('numbers "Start a peyote band" row 3 as the card draws it: 1 to 6 strung, 7, 8, 9 picked up, back through 5, 3 and 1', () => {
+    const sketch = BEAD_SKETCHES['peyote-row-three']
+    const firsts = [...new Set(sketch.loops!.flatMap((loop) => loop.beads))]
+    const { numbers } = sequenceOf(sketch)
+    const order = sketch.loops!.map((loop) => loop.beads.map((one) => numbers[firsts.indexOf(one)]!.label))
+    expect(order).toEqual([['1', '2', '3', '4', '5', '6'], ['7', '5', '8', '3', '9', '1']])
+  })
+
+  it('gives every loop one arrowhead on its thread, along its way and about 9px long', () => {
+    for (const [name, sketch] of WITH_LOOPS) {
+      const { loops } = sequenceOf(sketch)
+      expect(loops, name).toHaveLength(sketch.loops!.length)
+      loops.forEach(({ arrow }, at) => {
+        const way = sketch.loops![at]!.direction === 'right' ? 1 : -1
+        const [, , tip] = arrow as [Point, Point, Point]
+        expect(Math.sign(tip.x - arrow[0]!.x), name).toBe(way)
+        expect(Math.abs(tip.x - arrow[0]!.x), name).toBeCloseTo(9)
+        // On the thread: its base is where the loop’s first bead is entered.
+        expect(arrow[0]!.x, name).toBeCloseTo(through(sketch.loops![at]!.beads[0]!.at, sketch.loops![at]!.direction)[0]!.x)
+      })
+    }
+  })
+
+  it('shows two threads through a bead passed twice: dashed between 6px solid ends, 6px above and below the hole', () => {
+    const sketch = BEAD_SKETCHES['peyote-row-three']
+    const twice = sketch.loops![0]!.beads[0]!
+    const [start] = through(twice.at, 'right') as [Point, Point]
+    const lines = sketch.front.filter((stroke) => stroke.kind === 'thread' && stroke.points[0]!.x >= start.x && stroke.points[0]!.x < start.x + 40 && Math.abs(stroke.points[0]!.y - start.y) === 6)
+    // Two passes, each solid, dashed, solid: the earlier loop below the hole, the later above.
+    expect(lines.map((stroke) => stroke.kind === 'thread' && stroke.dashed === true)).toEqual([false, true, false, false, true, false])
+    const [lower, upper] = [lines.filter((stroke) => stroke.points[0]!.y === start.y + 6), lines.filter((stroke) => stroke.points[0]!.y === start.y - 6)]
+    expect([lower.length, upper.length]).toEqual([3, 3])
+    expect(lower[0]!.points).toEqual([{ x: start.x, y: start.y + 6 }, { x: start.x + 6, y: start.y + 6 }])
+    // That bead has no single thread end left over it.
+    expect(sketch.front.some((stroke) => stroke.kind === 'thread' && stroke.points[0]!.x === start.x && stroke.points[0]!.y === start.y)).toBe(false)
+  })
+
+  it('keeps each loop’s number off every bead, and its thread through the loop’s beads in the loop’s way', () => {
+    for (const [name, sketch] of WITH_LOOPS) {
+      for (const { at, label } of sequenceOf(sketch).loops) {
+        const onBead = sketch.beads.some((one) => at.x > one.at.x + 3 && at.x < one.at.x + 41 && at.y > one.at.y + 3 && at.y < one.at.y + 49)
+        expect(onBead, `${name} loop ${label}`).toBe(false)
+      }
+      const path = sketch.back.flatMap((stroke) => (stroke.kind === 'thread' ? [stroke.points] : []))[0]!
+      for (const loop of sketch.loops!) {
+        const runs = loop.beads.map((one) => through(one.at, loop.direction))
+        // Each bead's hole is run along in the loop's way, in the loop's order.
+        const found = runs.map(([enter, leave]) => path.findIndex((point, index) => Math.abs(point.x - enter!.x) < 0.01 && Math.abs(point.y - enter!.y) < 0.01 && Math.abs(path[index + 1]?.x - leave!.x) < 0.01))
+        expect(found.every((index) => index >= 0), name).toBe(true)
+      }
+    }
+  })
+
+  it(`stays within ${MAX_LOOPS} loops and ${MAX_NUMBERED} numbered beads`, () => {
+    for (const [name, sketch] of WITH_LOOPS) {
+      expect(sketch.loops!.length, name).toBeLessThanOrEqual(MAX_LOOPS)
+      expect(sequenceOf(sketch).numbers.length, name).toBeLessThanOrEqual(MAX_NUMBERED)
+    }
   })
 })
