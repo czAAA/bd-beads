@@ -104,10 +104,9 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
 - **Inline icon:** `:icon[name]` in a text draws the app's icon (a name from `src/components/ui/icons.ts`, as the
   Menu and toolbar use) in the text color, 1em, on the baseline, hidden from screen readers. Write it before the tool's
   bold name with a space, `:icon[paint] **Paint**`: the name is what is read. An unknown name fails a test.
-- **Demo:** a figure on `elevated`, 1px `line-strong`, `radius-lg`, 12px in, always said with its name (bracelet demo,
-  Palette demo; never "the demo" alone). Its head holds the **Demo** chip and **Pause** (**Play** once paused or
-  finished); its body is the editor's own parts, exactly as in the editor, never sketched; its foot **Open editor from
-  here** (secondary). It plays only while it is on screen; with reduced motion it shows its end state, and no Pause.
+- **Demo:** a figure, always said with its name (bracelet demo,
+  Palette demo; never "the demo" alone). Its body is the editor's own parts, exactly as in the editor, never sketched, with one bar under it:
+  **Pause** (**Play** once paused or finished) on the left, **Open editor from here** on the right (see "Bar under"). It plays only while it is on screen; with reduced motion it shows its end state, and no Pause.
   `::demo[name]{still}` shows the end state the same way for one demo, with no Pause or Play. The body is inert, only to
   watch as the homepage demo is; nothing in it reaches the library, Palette, settings or Undo. The file beside the
   article's language files decides what it plays, shared by every language: `name.openbeads` (a Project file as the
@@ -121,8 +120,8 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   demo's path. A named demo with neither file or with both fails a test. The editor's drawing code loads only on an
   article with a demo.
 
-  **Its new density, "Bar under":** approved 2026-12-20 (ticket 1421), not yet in the app (ticket 1424). It replaces
-  the card above, because a 680 × 421 figure for a 490 × 162 Frame spent most of its space on nothing:
+  **Its density, "Bar under":** approved 2026-12-20 (ticket 1421), in the app with ticket 1424. It replaces a card of
+  680 × 421 for a 490 × 162 Frame, which spent most of its space on nothing:
   - **Size and place:** no card (no `elevated`, no border, no radius, no padding). The figure shrinks to its Frame and
     sits centered in the column.
   - **Frame:** the body is the Frame at the zoom it is drawn at today, cropped to the Frame plus 8px of its Margin
