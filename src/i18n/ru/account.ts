@@ -59,6 +59,7 @@ export const account: AccountTranslations = {
     rateLimited: 'Слишком много отчётов сразу. Попробуйте через {seconds} с.',
     failed: 'Отчёт не отправился. Попробуйте позже или скопируйте его.',
     sent: 'Спасибо, отчёт отправлен',
+    sentWithoutScreenshot: 'Отчёт отправлен, но снимок экрана не дошёл',
     discardTitle: 'Отменить этот отчёт?',
     discardMessage: 'Написанное здесь будет потеряно.',
     discardKeep: 'Продолжить писать',

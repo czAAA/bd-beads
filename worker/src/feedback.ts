@@ -11,7 +11,7 @@ import type { Route } from './api'
 import { readJson } from './body'
 import { ApiError, json } from './errors'
 import { FEATURE_OFF_RETRY_SECONDS } from './features'
-import { takeReport } from './feedbackDay'
+import { countLostScreenshot, takeReport } from './feedbackDay'
 import { rateLimit, sizeCap, turnstile } from './guards'
 import { fetchWithin, logOutsideFailure } from './outside'
 
@@ -106,11 +106,15 @@ export const feedbackRoute: Route = {
     }
     // Ticket 1051: the day's ceiling, counted only for a Report that passed every guard and is shaped as one. Past it
     // the answer is a switched-off feature's, so the sheet keeps the text and offers Copy report.
-    if (!(await takeReport(env, new Date()))) {
+    const now = new Date()
+    if (!(await takeReport(env, now))) {
       console.error('feedback: past FEEDBACK_DAILY_LIMIT')
       throw new ApiError('feature-off', { feature: 'feedback' }, FEATURE_OFF_RETRY_SECONDS)
     }
-    const issue = reportIssue(report, stored && (await storeScreenshot(env, stored)))
+    const link = stored && (await storeScreenshot(env, stored))
+    const screenshotStored = link?.url !== undefined
+    if (link && !screenshotStored) await countLostScreenshot(env, now)
+    const issue = reportIssue(report, link)
     if (env.WORKER_NAME === 'dev') issue.labels.push('dev')
     let status: number
     try {
@@ -129,6 +133,7 @@ export const feedbackRoute: Route = {
       console.error(`feedback: github ${status}`)
       throw new ApiError('feedback-failed')
     }
-    return json({ sent: true }, 201)
+    // Only a Report that carried a screenshot is told whether it was stored (ticket 1430).
+    return json(link ? { sent: true, screenshotStored } : { sent: true }, 201)
   },
 }

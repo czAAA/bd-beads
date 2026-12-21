@@ -1,6 +1,6 @@
 import { databaseSize } from '../d1'
 import type { Env } from '../env'
-import { reportsToday } from '../feedbackDay'
+import { feedbackToday } from '../feedbackDay'
 import { opensToday } from '../opened'
 import { graphqlUsageReader, type UsageReader } from './analytics'
 import { healthchecksHeartbeat, type Heartbeat } from './heartbeat'
@@ -57,7 +57,9 @@ export async function runWatchdog(env: Env, scheduledTime: number, deps: Watchdo
     }
   }
   try {
-    usage.reports = await reportsToday(env, now)
+    const { reports, lostScreenshots } = await feedbackToday(env, now)
+    usage.reports = reports
+    usage['lost-screenshots'] = lostScreenshots
   } catch (error) {
     failures.push(`The day's Reports could not be read: ${message(error)}`)
   }

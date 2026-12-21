@@ -61,6 +61,7 @@ export interface AccountTranslations {
     rateLimited: string
     failed: string
     sent: string
+    sentWithoutScreenshot: string
     discardTitle: string
     discardMessage: string
     discardKeep: string

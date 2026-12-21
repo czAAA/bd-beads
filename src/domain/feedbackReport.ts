@@ -66,9 +66,9 @@ export function screenshotTypeOf(bytes: Uint8Array): ScreenshotType | null {
 }
 
 /** How sending a Report ended, as the Feedback sheet tells it (spec 0698): sent, or why not, with the wait the Worker
- * asked for (`Retry-After`) where it gave one. */
+ * asked for (`Retry-After`) where it gave one. `screenshotLost`: the text arrived, its picture did not (ticket 1430). */
 export type ReportSent =
-  | { sent: true }
+  | { sent: true; screenshotLost?: true }
   | { sent: false; reason: 'off' | 'rate-limited'; retryAfterSeconds: number }
   | { sent: false; reason: 'offline' | 'failed' }
 

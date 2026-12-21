@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-21",
+  "kind": "fixed",
+  "line": {
+    "en": "When a report is sent but its screenshot doesn't get through, the app now says so",
+    "ru": "Если отчёт отправлен, но снимок экрана не дошёл, приложение теперь об этом говорит",
+    "uk": "Якщо звіт надіслано, але знімок екрана не дійшов, застосунок тепер про це каже",
+    "be": "Калі справаздачу адпраўлена, але здымак экрана не дайшоў, праграма цяпер пра гэта кажа",
+    "zh": "报告已发送但截图未能送达时，应用现在会告诉你",
+    "es": "Cuando un informe se envía pero su captura no llega, la aplicación ahora lo dice",
+    "pl": "Gdy zgłoszenie zostanie wysłane, ale zrzut ekranu nie dotrze, aplikacja teraz o tym mówi"
+  }
+}

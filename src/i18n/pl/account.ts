@@ -59,6 +59,7 @@ export const account: AccountTranslations = {
     rateLimited: 'Za dużo zgłoszeń naraz. Spróbuj za {seconds} s.',
     failed: 'Nie udało się wysłać zgłoszenia. Spróbuj później albo je skopiuj.',
     sent: 'Dziękujemy, zgłoszenie wysłane',
+    sentWithoutScreenshot: 'Zgłoszenie wysłane, ale zrzut ekranu nie dotarł',
     discardTitle: 'Odrzucić to zgłoszenie?',
     discardMessage: 'To, co tu napisano, zostanie utracone.',
     discardKeep: 'Pisz dalej',

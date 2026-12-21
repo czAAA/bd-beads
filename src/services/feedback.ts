@@ -23,7 +23,11 @@ export interface FeedbackService {
 /** What the Worker's answer means for the sheet (spec 385's API contract; `worker/src/errors.ts`).
  * @internal Its test reads each answer without a network. */
 export async function reportOutcome(response: Response): Promise<ReportSent> {
-  if (response.ok) return { sent: true }
+  if (response.ok) {
+    // An answer without the field, or one that can't be read, lost nothing we know of (ticket 1430).
+    const body = (await response.json().catch(() => undefined)) as { screenshotStored?: boolean } | undefined
+    return body?.screenshotStored === false ? { sent: true, screenshotLost: true } : { sent: true }
+  }
   const wait = retryAfterSeconds(response)
   if (response.status === 429) return { sent: false, reason: 'rate-limited', retryAfterSeconds: wait ?? DEFAULT_RETRY_SECONDS }
   if (response.status === 503) {

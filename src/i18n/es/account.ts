@@ -59,6 +59,7 @@ export const account: AccountTranslations = {
     rateLimited: 'Demasiados informes a la vez. Vuelve a intentarlo en {seconds} s.',
     failed: 'No se pudo enviar el informe. Inténtalo más tarde o cópialo.',
     sent: 'Gracias, tu informe se ha enviado',
+    sentWithoutScreenshot: 'Tu informe se ha enviado, pero la captura no ha llegado',
     discardTitle: '¿Descartar este informe?',
     discardMessage: 'Lo que escribiste aquí se perderá.',
     discardKeep: 'Seguir escribiendo',
