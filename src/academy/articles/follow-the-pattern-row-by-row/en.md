@@ -44,6 +44,12 @@ Peyote is woven half a line at a time, so on a peyote Frame the app counts **pas
 
 The printed pattern counts the same rows: its line 1&2 is pass 1, its row 3 is pass 2, and from there on each row's number is one more than its pass.
 
+In the drawing row 7 has begun from the right:
+
+1. Loop 1 comes out of 1, the last bead of row 6, and goes through 2, the bead at the edge of row 5.
+2. Loop 2 picks up 3, skips 2 and goes back through 1. A bead with two threads over it, like 1, is one the needle goes through twice.
+3. Pick up 4, the bead on the needle now, and go on through the next up bead.
+
 ::drawing[peyote-next-bead]
 
 Each row ends on the bead that stood up last, and the next row starts from there, going back the other way. On loom and brick stitch the counter says Row, and each Row done is one row.
