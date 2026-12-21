@@ -5,6 +5,7 @@ import { defineComponent, h } from 'vue'
 import { beadsFromColors } from '../domain/canvas'
 import { createProject } from '../domain/createProject'
 import { firstFrameId, withLayer } from '../domain/layerRecord'
+import { marginSheetPx } from '../rendering/projectRenderer'
 import { mountAt } from '../testUtils/browserFit'
 import ArticleDemo from './ArticleDemo.vue'
 
@@ -43,6 +44,30 @@ describe('an Article’s demo', () => {
     const { root } = await mountAt(Page, {}, { locale: 'en', width: 1024 })
     await expect.poll(() => filled(root)).toBe(16)
     expect(root.querySelector('[data-testid="academy-demo-pause"]')).toBeNull()
+    // The bar holds only Open editor from here, on the right.
+    const bar = root.querySelector('[data-testid="academy-demo-bar"]')!.getBoundingClientRect()
+    const open = root.querySelector('[data-testid="academy-demo-open"]')!.getBoundingClientRect()
+    expect(open.right).toBeCloseTo(bar.right, 0)
+  })
+
+  it('is no wider than its Frame plus 16px, with the bar right under it, quiet and as wide', async () => {
+    const { root } = await mountAt(Page, {}, { locale: 'en', width: 1024 })
+    await expect.poll(() => filled(root)).toBe(16)
+    const box = root.querySelector('[data-testid="academy-demo-body"]')!.getBoundingClientRect()
+    const canvas = root.querySelector('canvas')!.getBoundingClientRect()
+    const bar = root.querySelector('[data-testid="academy-demo-bar"]')!.getBoundingClientRect()
+    const figure = root.querySelector('[data-testid="academy-demo"]') as HTMLElement
+    expect(box.width).toBeLessThanOrEqual(canvas.width)
+    // A small Frame is enlarged to the most, zoom 200%.
+    const frameWidth = marginSheetPx(DEMO, firstFrameId(DEMO))!.footprint.width * 2
+    expect(box.width).toBeLessThanOrEqual(frameWidth + 16 + 1)
+    expect(box.width).toBeGreaterThan(frameWidth / 2)
+    expect(bar.top).toBeCloseTo(box.bottom, 0)
+    expect(bar.width).toBeCloseTo(box.width, 0)
+    expect(figure.getAttribute('aria-label')).toBe('Demo')
+    expect(getComputedStyle(figure).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    const open = root.querySelector('[data-testid="academy-demo-open"]')!.getBoundingClientRect()
+    expect(open.right).toBeCloseTo(bar.right, 0)
   })
 
   it('plays when scrolled into view, pauses when scrolled away, and Play after the end starts again', async () => {
