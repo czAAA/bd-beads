@@ -28,7 +28,7 @@ Usa un hilo nuevo, o una cola larga, metido desde unas filas atrás para que sal
 1. Apoya el cierre contra el extremo de la tira, con sus anillas sobre las cuentas que sobresalen de la última fila.
 2. Con el hilo saliendo por la cuenta que hay bajo una anilla, pasa por la anilla y luego entra en la misma cuenta por su otro extremo, para que el hilo rodee la anilla y la cuenta juntas.
 3. Da otra vuelta igual: dos pasadas por cada anilla.
-4. Avanza por las filas del extremo hasta la siguiente cuenta con una anilla encima y cose esa anilla igual, hasta que estén todas.
+4. Avanza por las filas del extremo hasta la siguiente cuenta con una anilla encima y cose esa anilla igual, hasta que estén todas. En el dibujo las anillas sobre la 1 y la 3 están cosidas: desde la 3 pasa por la 4 y luego por la 5, la cuenta bajo la siguiente anilla.
 5. Esconde el hilo y córtalo. Desliza la otra mitad dentro de esta, deja la tira plana y sin torcer, y cose la otra mitad al otro extremo de la misma manera.
 
 ::drawing[slide-clasp]
