@@ -19,9 +19,9 @@ import { demoKind, demoRun } from './demos'
 import { demoView } from './demoView'
 import { useDemoPlayback } from './useDemoPlayback'
 
-// An Article's demo (tickets 1397, 1417; Academy card, Demo): its chip, Pause and Open editor from here around a body that
+// An Article's demo (tickets 1397, 1417, 1424; Academy card, Demo): a body that
 // is a Project filling in (a `.openbeads` file) or the homepage demo's editor run by the ghost hand (a `.demo.ts` file),
-// on the homepage demo's own tour. `still` shows only the end. Only to watch: nothing reaches the library or Undo.
+// on the homepage demo's own tour, with one bar under it: Pause and Open editor from here. `still` shows only the end. Only to watch: nothing reaches the library or Undo.
 const props = defineProps<{
   /** The Article's slug, whose folder holds the demo's Project file. */
   slug: string
@@ -37,7 +37,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const rootEl = ref<HTMLElement>()
-const bodyEl = ref<HTMLElement>()
 const canvasEl = ref<HTMLCanvasElement>()
 
 /** What its file beside the Article plays: a run, or else a Project (a demo with no file shows an empty figure, which its test fails). */
@@ -89,11 +88,14 @@ const background = useCanvasBackground(() => shownProject.value)
 
 /** The most a demo's Frame is enlarged: a small Frame stands in the middle at this zoom rather than fill the width. */
 const MOST_ZOOM = 2
-const { width: bodyWidth } = useElementSize(bodyEl)
+/** The room the column gives it: the figure itself is as wide as its Frame, so its width is not measured. */
+const { width: columnWidth } = useElementSize(rootEl)
+/** How much of its Margin sheet the Frame keeps round it, in screen px (Academy card, Bar under). */
+const KEEP_PX = 8
 /** The sheet at zoom 1. */
 const unit = computed(() => project.value && demoView(project.value, 1).region)
-const zoom = computed(() => (unit.value && bodyWidth.value ? Math.min(MOST_ZOOM, bodyWidth.value / unit.value.width) : 1))
-const view = computed(() => project.value && demoView(project.value, zoom.value))
+const zoom = computed(() => (unit.value && columnWidth.value ? Math.min(MOST_ZOOM, columnWidth.value / unit.value.width) : 1))
+const view = computed(() => project.value && demoView(project.value, zoom.value, KEEP_PX))
 
 function draw(): void {
   const canvas = canvasEl.value
@@ -157,60 +159,68 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
 </script>
 
 <template>
-  <figure ref="rootEl" class="article-demo" data-testid="academy-demo">
-    <div class="article-demo__head">
-      <span class="article-demo__chip">{{ t.academy.demo }}</span>
-      <!-- With reduced motion the demo shows its end and never plays, so it has nothing to pause. Each word keeps the
-           width of the other, which its `data-other` holds. -->
-      <AppButton v-if="!endOnly" size="sm" data-testid="academy-demo-pause" @click="toggle">
-        <span class="article-demo__word" :data-other="stopped ? t.academy.pause : t.academy.play">{{ stopped ? t.academy.play : t.academy.pause }}</span>
-      </AppButton>
-    </div>
-    <div v-if="kind === 'run'" class="article-demo__body article-demo__body--editor" inert data-testid="academy-demo-body">
-      <component :is="editorView" v-if="editorView" ref="editor" form />
-    </div>
-    <div v-else ref="bodyEl" class="article-demo__body" inert :data-filled="playback.filled.value" data-testid="academy-demo-body">
-      <canvas ref="canvasEl" aria-hidden="true" />
-    </div>
-    <div class="article-demo__foot">
-      <AppButton size="sm" :disabled="!canOpen" data-testid="academy-demo-open" @click="openFromHere">{{ t.academy.openFromHere }}</AppButton>
+  <figure ref="rootEl" class="article-demo" :aria-label="t.academy.demo" data-testid="academy-demo">
+    <div class="article-demo__box" :class="{ 'article-demo__box--editor': kind === 'run' }" data-testid="academy-demo-box">
+      <div v-if="kind === 'run'" class="article-demo__body article-demo__body--editor" inert data-testid="academy-demo-body">
+        <component :is="editorView" v-if="editorView" ref="editor" form />
+      </div>
+      <div v-else class="article-demo__body" inert :data-filled="playback.filled.value" data-testid="academy-demo-body">
+        <canvas ref="canvasEl" aria-hidden="true" />
+      </div>
+      <!-- One bar as wide as the Frame. With reduced motion or {still} the demo shows its end and never plays, so it has
+           nothing to pause. Each word keeps the width of the other, which its `data-other` holds. -->
+      <div class="article-demo__bar" data-testid="academy-demo-bar">
+        <AppButton v-if="!endOnly" variant="text" size="sm" data-testid="academy-demo-pause" @click="toggle">
+          <span class="article-demo__word" :data-other="stopped ? t.academy.pause : t.academy.play">{{ stopped ? t.academy.play : t.academy.pause }}</span>
+        </AppButton>
+        <AppButton variant="text" size="sm" class="article-demo__open" :disabled="!canOpen" data-testid="academy-demo-open" @click="openFromHere">{{ t.academy.openFromHere }}</AppButton>
+      </div>
     </div>
   </figure>
 </template>
 
 <style scoped>
-/* The Academy card's Live demo: a figure on `elevated`, 1px `line-strong`, `radius-lg`, 12px in; the Demo chip and
- * Pause in its head, the Frame in its body, Open editor from here (secondary) in its foot. */
+/* The Academy card's Demo, Bar under: no card; the figure is as wide as its Frame (the editor's screen of a run, the
+ * column's width) and centered; the Frame cropped to 8px of its Margin sheet with `radius-sm`; one bar of quiet text
+ * buttons right under it, Pause on the left, Open editor from here on the right. */
 .article-demo {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
+  justify-content: center;
   margin: var(--space-16) 0;
-  padding: var(--space-12);
-  background: var(--elevated);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
 }
 
-.article-demo__head,
-.article-demo__foot {
+.article-demo__box {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+}
+
+.article-demo__box--editor {
+  width: 100%;
+}
+
+.article-demo__bar {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
-}
-
-.article-demo__head {
   justify-content: space-between;
 }
 
-/* The demo's chip, as in What's inside's Canvas strip. */
-.article-demo__chip {
-  padding: var(--space-2) var(--space-8);
-  font: var(--type-meta-small);
-  color: var(--accent-strong);
-  white-space: nowrap;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-radius: var(--radius-full);
+/* Stays on the right when Pause is not there (reduced motion, {still}). */
+.article-demo__open {
+  margin-left: auto;
+}
+
+.article-demo__bar :deep(.app-button--text) {
+  /* The Academy card's Bar under: quiet text buttons, `muted`, 8px in; `surface` and `ink` on hover. */
+  padding: 0 var(--space-8);
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .article-demo__bar :deep(.app-button--text:hover:not([aria-disabled='true'])) {
+    color: var(--ink);
+    background: var(--surface);
+  }
 }
 
 .article-demo__word {
@@ -229,6 +239,7 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  border-radius: var(--radius-sm);
 }
 
 .article-demo__body--editor {
