@@ -95,6 +95,12 @@ describe('the sequence a sketch’s loops draw', () => {
     expect(order).toEqual([['1', '2', '3', '4', '5', '6'], ['7', '5', '8', '3', '9', '1']])
   })
 
+  it('numbers "Zip the ends" 1 to 6 along its one zigzag', () => {
+    const sketch = BEAD_SKETCHES['peyote-zip']
+    expect(sketch.loops!.length).toBe(1)
+    expect(sequenceOf(sketch).numbers.map(({ label }) => label)).toEqual(['1', '2', '3', '4', '5', '6'])
+  })
+
   it('gives every loop one arrowhead on its thread, along its way and about 9px long', () => {
     for (const [name, sketch] of WITH_LOOPS) {
       const { loops } = sequenceOf(sketch)
