@@ -44,6 +44,12 @@ Peyote robi się po pół linii naraz, więc na ramce peyote aplikacja liczy **p
 
 Wydrukowany schemat liczy te same rzędy: jego linia 1&2 to przejście 1, jego rząd 3 to przejście 2, a dalej numer każdego rzędu jest o jeden większy niż numer przejścia.
 
+Na rysunku rząd 7 jest zaczęty z prawej:
+
+1. Bieg 1 wychodzi z 1, ostatniego koralika rzędu 6, i przechodzi przez 2, koralik na brzegu rzędu 5.
+2. Bieg 2: nabierz 3, pomiń 2 i wróć przez 1. Koralik z dwiema nićmi na wierzchu, jak 1, to taki, przez który igła przechodzi dwa razy.
+3. Nabierz 4, koralik, który jest teraz na igle, i idź dalej przez następny wystający koralik.
+
 ::drawing[peyote-next-bead]
 
 Każdy rząd kończy się na koraliku, który wystawał ostatni, i następny rząd zaczyna się stamtąd, w przeciwną stronę. Na krośnie i w ściegu ceglastym licznik mówi Rząd, a każde „Rząd gotowy” to jeden rząd.
