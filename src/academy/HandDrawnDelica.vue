@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { DELICA_BOX, FILL_OFFSET, hatching, overshoots, sketchOutline, smoothPath, wobblyLine, type Point } from './handDrawn'
 
-// A Delica 11/0 lying on its side, drawn by hand (ticket 1394; HandDrawn card): a short cylinder a little taller than
-// it is long, 38 × 46px in a 44 × 52px box with room for the pen, flat ends and soft corners, its hole running across
-// at mid-height. Decoration only: the words beside it carry the meaning.
-const props = defineProps<{
-  /** The marker's color: a role token. */
-  color: 'accent' | 'accent-2' | 'ink' | 'muted'
-  /** Its own wobble, fixed so the page draws it the same each time; no two drawings on a page share one. */
-  seed: number
-  /** Its tilt, from −3° to +3°. */
-  tilt: number
+// A Delica 11/0 lying on its side, drawn by hand (ticket 1394; HandDrawn card): a short cylinder, 38 × 46px in a 44 × 52px
+// box, flat ends and soft corners, its hole across at mid-height. One pen for every bead: the same strokes from one fixed
+// seed, upright; only the color changes (Drawings, One pen). Decoration only: the words beside it carry the meaning.
+defineProps<{
+  /** The marker's color: a role token, or one of a Drawing's three bead roles (Sea glass); `this-one` also has its ring
+   * and its marks. */
+  color: 'accent' | 'accent-2' | 'ink' | 'muted' | 'base' | 'this-one' | 'second'
 }>()
+
+/** The one seed every bead is drawn from. */
+const SEED = 77
 
 /** The bead's box and where it sits in it. */
 const { width: WIDTH, height: HEIGHT, inset: INSET } = DELICA_BOX
@@ -59,18 +58,31 @@ const rim = (x: number, bow: number): Point[] => [
   { x, y: BOTTOM - 4 },
 ]
 
-const strokes = computed(() => {
-  // Each stroke takes its own seed from the drawing's, so they waver apart.
-  const seed = props.seed * 7
-  return {
-    fill: smoothPath(SHAPE, true),
-    hatching: hatching(WIDTH / 2, BOTTOM - 10, BOTTOM - 2.5, seed + 1),
-    rims: [wobblyLine(rim(LEFT + 6.5, -1.2), seed + 2, 0.4), wobblyLine(rim(RIGHT - 6.5, 1.2), seed + 3, 0.4)],
-    gloss: wobblyLine([{ x: LEFT + 11, y: TOP + 6.5 }, { x: LEFT + 15, y: TOP + 5 }, { x: LEFT + 20, y: TOP + 4.8 }], seed + 4, 0.3),
-    outline: sketchOutline(SHAPE, seed + 5),
-    overshoots: overshoots(EDGES, seed + 6),
-  }
-})
+/** The "this one" ring: the outline's key points pushed 3.5px out from the bead's centre, nudged like any outline. */
+const RING_GAP = 3.5
+const RING: Point[] = SHAPE.map(({ x, y }) => ({
+  x: WIDTH / 2 + (x - WIDTH / 2) * (1 + RING_GAP / (WIDTH / 2 - INSET)),
+  y: HEIGHT / 2 + (y - HEIGHT / 2) * (1 + RING_GAP / (HEIGHT / 2 - INSET)),
+}))
+
+/** Its three marks above the ring, left, upright and right, 6 to 7px long, starting about 5px above the ring's top. */
+const MARKS: Point[][] = [
+  [{ x: 10, y: -6 }, { x: 6.5, y: -12 }],
+  [{ x: 22, y: -7 }, { x: 22.4, y: -14 }],
+  [{ x: 34, y: -6 }, { x: 37.5, y: -12 }],
+]
+
+// Each stroke takes its own seed from the pen's, so they waver apart.
+const strokes = {
+  fill: smoothPath(SHAPE, true),
+  hatching: hatching(WIDTH / 2, BOTTOM - 10, BOTTOM - 2.5, SEED + 1),
+  rims: [wobblyLine(rim(LEFT + 6.5, -1.2), SEED + 2, 0.4), wobblyLine(rim(RIGHT - 6.5, 1.2), SEED + 3, 0.4)],
+  gloss: wobblyLine([{ x: LEFT + 11, y: TOP + 6.5 }, { x: LEFT + 15, y: TOP + 5 }, { x: LEFT + 20, y: TOP + 4.8 }], SEED + 4, 0.3),
+  outline: sketchOutline(SHAPE, SEED + 5),
+  overshoots: overshoots(EDGES, SEED + 6),
+  ring: sketchOutline(RING, SEED + 7),
+  marks: MARKS.map((mark, at) => wobblyLine(mark, SEED + 8 + at, 0.3)),
+}
 </script>
 
 <template>
@@ -82,14 +94,17 @@ const strokes = computed(() => {
     :height="HEIGHT"
     aria-hidden="true"
     focusable="false"
-    :style="{ transform: `rotate(${tilt}deg)` }"
   >
+    <path v-if="color === 'this-one'" class="hand-drawn-delica__ring" :d="strokes.ring" />
     <path class="hand-drawn-delica__fill" :d="strokes.fill" :transform="`translate(${FILL_OFFSET.x} ${FILL_OFFSET.y})`" />
     <path class="hand-drawn-delica__hatching" :d="strokes.hatching" />
     <path v-for="(line, index) in strokes.rims" :key="index" class="hand-drawn-delica__rim" :d="line" />
     <path class="hand-drawn-delica__gloss" :d="strokes.gloss" />
     <path class="hand-drawn-delica__outline" :d="strokes.outline" />
     <path v-for="(line, index) in strokes.overshoots" :key="`over-${index}`" class="hand-drawn-delica__outline" :d="line" />
+    <template v-if="color === 'this-one'">
+      <path v-for="(line, index) in strokes.marks" :key="`mark-${index}`" class="hand-drawn-delica__mark" :d="line" />
+    </template>
   </svg>
 </template>
 
@@ -114,6 +129,18 @@ const strokes = computed(() => {
 
 .hand-drawn-delica--muted {
   --marker: var(--muted);
+}
+
+.hand-drawn-delica--base {
+  --marker: var(--drawing-bead);
+}
+
+.hand-drawn-delica--this-one {
+  --marker: var(--drawing-bead-this);
+}
+
+.hand-drawn-delica--second {
+  --marker: var(--drawing-bead-second);
 }
 
 .hand-drawn-delica__fill {
@@ -144,5 +171,15 @@ const strokes = computed(() => {
 .hand-drawn-delica__outline {
   stroke: var(--ink);
   stroke-width: var(--hand-drawn-outline);
+}
+
+.hand-drawn-delica__ring {
+  stroke: var(--drawing-bead-this);
+  stroke-width: var(--drawing-ring-width);
+}
+
+.hand-drawn-delica__mark {
+  stroke: var(--ink);
+  stroke-width: var(--drawing-marks-width);
 }
 </style>

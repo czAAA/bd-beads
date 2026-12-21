@@ -1,5 +1,5 @@
 // The HandDrawn style (ticket 1394; HandDrawn card, The recipe): its strokes as SVG path data, each wobble from a fixed
-// seed, so a drawing is drawn the same each time and no two alike. Each drawing (HandDrawnDelica, the stage path's
+// seed, so a drawing is drawn the same each time. Each drawing (HandDrawnDelica, the stage path's
 // thread) lays out its subject from them; stroke widths and colors are in its CSS.
 
 export interface Point {
@@ -23,7 +23,8 @@ const OUTLINE_GAP = 3.5
 /** How far an overshoot runs past the shape: from this, plus up to `OVERSHOOT_SPREAD`. */
 const OVERSHOOT = 4
 const OVERSHOOT_SPREAD = 1
-/** Hatching: 4 to 6 strokes about this far apart, leaning this far from vertical. */
+/** Hatching: 4 strokes about this far apart, leaning this far from vertical. */
+const HATCH_COUNT = 4
 const HATCH_GAP = 5
 const HATCH_LEAN = Math.tan((20 * Math.PI) / 180)
 
@@ -85,14 +86,13 @@ export function overshoots(edges: readonly (readonly [Point, Point])[], seed: nu
   })
 }
 
-/** The shadow side's hatching: 4 to 6 short strokes about `HATCH_GAP` apart, centred on `centre` across, each leaning
+/** The shadow side's hatching: 4 short strokes about `HATCH_GAP` apart, centred on `centre` across, each leaning
  * about 20° from vertical and a little different in place and length, between `top` and `bottom`. */
 export function hatching(centre: number, top: number, bottom: number, seed: number): string {
   const random = seededRandom(seed)
-  const count = 4 + Math.floor(random() * 3)
-  const first = centre - ((count - 1) * HATCH_GAP) / 2
+  const first = centre - ((HATCH_COUNT - 1) * HATCH_GAP) / 2
   let path = ''
-  for (let index = 0; index < count; index++) {
+  for (let index = 0; index < HATCH_COUNT; index++) {
     const x = first + index * HATCH_GAP + signed(random) * 0.8
     const from = top + random() * 2
     const to = bottom - random() * 1.5

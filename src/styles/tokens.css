@@ -60,6 +60,10 @@
   --frame-off-shape: #a5a19b; /* A Frame's Off-shape on screen (ticket 1196): where it holds no bead position, darker than every Frame background in its theme. Exports leave it white. */
   --bead-rim: rgba(20,20,19,.12);
   --bead-seam: #121113;
+  --drawing-bead: #54a5a9; /* An Academy Drawing's base bead: Sea glass, Delica DB1576. A bead's own color, the same in every theme. */
+  --drawing-bead-this: #d66746; /* An Academy Drawing's "this one" bead and its ring: Delica DB1411. The same in every theme. */
+  --drawing-bead-second: #d5ab7a; /* An Academy Drawing's second pattern color: Delica DB1131. The same in every theme. */
+  --drawing-thread: #7f5ee0; /* An Academy Drawing's thread, 2.5px: lavender, never ink or a bead color; at least 4.5:1 on canvas in every theme. */
   --bead-empty: #d8d2cc;
   --position-mark: #d8d2cc;
   --bead-outline: #1f1f1f;
@@ -129,6 +133,10 @@
   --frame-off-shape: #050505; /* A Frame's Off-shape on screen (ticket 1196): where it holds no bead position, darker than every Frame background in its theme. Exports leave it white. */
   --bead-rim: rgba(255,255,255,.16);
   --bead-seam: #121113;
+  --drawing-bead: #54a5a9;
+  --drawing-bead-this: #d66746;
+  --drawing-bead-second: #d5ab7a;
+  --drawing-thread: #b9a7ee;
   --bead-empty: #3c3c3c;
   --position-mark: #3c3c3c;
   --bead-outline: #ffffff;
@@ -198,6 +206,10 @@
   --frame-off-shape: #9a9a9a; /* A Frame's Off-shape on screen (ticket 1196): where it holds no bead position, darker than every Frame background in its theme. Exports leave it white. */
   --bead-rim: rgba(0,0,0,.35);
   --bead-seam: #121113;
+  --drawing-bead: #54a5a9;
+  --drawing-bead-this: #d66746;
+  --drawing-bead-second: #d5ab7a;
+  --drawing-thread: #7f5ee0;
   --bead-empty: #b8b0a8;
   --position-mark: #b8b0a8;
   --bead-outline: #000000;
