@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-21",
+  "kind": "fixed",
+  "line": {
+    "en": "A broken or crafted project file that claims billions of beads is now refused with a message instead of crashing the tab",
+    "ru": "Повреждённый или подделанный файл проекта, в котором якобы миллиарды бусин, теперь отклоняется с сообщением, а вкладка не падает",
+    "uk": "Пошкоджений або підроблений файл проєкту, у якому нібито мільярди бісерин, тепер відхиляється з повідомленням, а вкладка не падає",
+    "be": "Пашкоджаны або падроблены файл праекта, у якім нібыта мільярды бісерын, цяпер адхіляецца з паведамленнем, а ўкладка не падае",
+    "zh": "损坏或伪造的项目文件若声称含有数十亿颗珠子，现在会被拒绝并显示提示，不再使标签页崩溃",
+    "es": "Un archivo de proyecto dañado o manipulado que dice tener miles de millones de cuentas ahora se rechaza con un mensaje y ya no bloquea la pestaña",
+    "pl": "Uszkodzony lub spreparowany plik projektu, który rzekomo ma miliardy koralików, jest teraz odrzucany z komunikatem i nie zawiesza karty"
+  }
+}

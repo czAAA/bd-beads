@@ -447,6 +447,12 @@ describe('parseProjectsFile', () => {
     expect(() => parseProjectsFile(JSON.stringify(tampered))).toThrow()
   })
 
+  it('refuses a few KB of runs that stand for two billion beads, without decoding them (ticket 1429)', () => {
+    const file = JSON.parse(serializeProject(makeProject()))
+    file.projects[0].layers[0].encodedBeads = { colors: ['#1a1a1a'], rows: Object.fromEntries(Array.from({ length: 400 }, (_row, row) => [String(row), '0:1x5000000'])) }
+    expect(() => parseProjectsFile(JSON.stringify(file))).toThrow('too many beads')
+  })
+
   it('rejects a file whose projects are not Projects', () => {
     expect(() =>
       parseProjectsFile('{"kind":"openbeads/library","version":15,"projects":[{"id":"x"}]}'),

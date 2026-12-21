@@ -9,6 +9,8 @@ import { looksLikePicture } from './imageConversion'
 import { normalizeProjectName, withProjectName } from './projectName'
 import { readShelf, type Motif, type Shelf } from './shelf'
 import { readActivity, type ActivityLog } from './activityLog'
+import { FILE_BEAD_CAP } from './openingLimits'
+import { storedBeadTotal } from './storedBeadCount'
 
 // The export file format (ADR 0048). With no backend to migrate for us (ADR 0001), a file carries its kind and format
 // version and the reader refuses what it doesn't understand. This is the JSON inside `.openbeads`; the gzip is
@@ -223,8 +225,8 @@ function looksLikeEncodedProject(value: unknown): boolean {
 }
 
 /** Reads the Projects out of a file's JSON (one Project or a library) of a version this build knows; throws on foreign
- * JSON or an unknown version. */
-export function parseProjectsFile(text: string): ProjectFileContents {
+ * JSON, an unknown version, or Projects of more beads together than `cap`: the file cap unless a test needs fewer. */
+export function parseProjectsFile(text: string, cap = FILE_BEAD_CAP): ProjectFileContents {
   let parsed: unknown
   try {
     parsed = JSON.parse(text)
@@ -256,6 +258,10 @@ export function parseProjectsFile(text: string): ProjectFileContents {
   const known = Array.isArray(file.projects) ? inKnownTechniques(file.projects) : []
   if (!Array.isArray(file.projects) || (file.projects.length > 0 && known.length === 0) || !known.every(looksLikeEncodedProject)) {
     throw new Error('This openbeads file does not contain readable Projects')
+  }
+  // Before any bead is decoded (ticket 1429).
+  if (known.reduce((sum: number, project) => sum + storedBeadTotal(project), 0) > cap) {
+    throw new Error('This openbeads file stands for too many beads')
   }
 
   return {

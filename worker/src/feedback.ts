@@ -53,7 +53,7 @@ function githubHeaders(env: { GITHUB_TOKEN?: string; WORKER_NAME: string }): Rec
   }
 }
 
-/** Commits the screenshot to `feedback/` in the docs repo under a random name (nobody can guess it, two never
+/** Commits the screenshot to `feedback/` in `FEEDBACK_REPO` under a random name (nobody can guess it, two never
  * collide), and returns its link; a failure is logged and the Report is posted without it (ticket 1179). */
 async function storeScreenshot(
   env: { GITHUB_TOKEN?: string; FEEDBACK_REPO?: string; WORKER_NAME: string },

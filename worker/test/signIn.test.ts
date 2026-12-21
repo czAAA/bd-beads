@@ -200,12 +200,14 @@ describe('signing in with Google', () => {
       expect(await rows(worker, 'SELECT id, google_sub FROM accounts')).toEqual([{ id: 'account-1', google_sub: 'google-sub-ann' }])
     }))
 
-  it('signs the verified address in to its account under another Google id, and leaves that id as it was', () =>
-    withSite({}, async ({ worker }) => {
+  it.each(['', 'sign-up'])('signs nobody in to an account that holds another Google id, and changes nothing (ticket 1429; switched off: "%s")', (off) =>
+    withSite({ vars: { DISABLED_FEATURES: off } }, async ({ worker }) => {
       await worker.coreDb.prepare("INSERT INTO accounts (id, email, google_sub, plan, created_at) VALUES ('account-1', 'ann@example.com', 'google-sub-earlier', 'free', 1)").run()
-      const { session } = await signIn(worker)
-      expect(await (await me(worker, session)).json()).toEqual({ email: 'ann@example.com', plan: 'free', settings: {} })
-      expect(await rows(worker, 'SELECT id, google_sub FROM accounts')).toEqual([{ id: 'account-1', google_sub: 'google-sub-earlier' }])
+      const { response, session } = await signIn(worker)
+      expect(response.headers.get('Location')).toBe('/app/?account=failed')
+      expect(session).toBeUndefined()
+      expect(await rows(worker, 'SELECT id, email, google_sub FROM accounts')).toEqual([{ id: 'account-1', email: 'ann@example.com', google_sub: 'google-sub-earlier' }])
+      expect(await rows(worker, 'SELECT * FROM sessions')).toEqual([])
     }))
 
   it('refuses an ID token that fails a check, and signs nobody in', () =>

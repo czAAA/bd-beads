@@ -38,7 +38,8 @@ export interface Env {
   GOOGLE_CLIENT_ID?: string
   TURNSTILE_SITE_KEY?: string
 
-  /** The repo a Report becomes an issue in, `owner/name` (ADR 0081): the private docs repo, for both Workers. */
+  /** The repo a Report becomes an issue in, `owner/name` (ADR 0081): a private repo for Reports alone, for both
+   * Workers. */
   FEEDBACK_REPO?: string
   /** Reports per IP, 2 per 60 seconds (spec 0698); declared under `ratelimits`. */
   FEEDBACK_RATE?: RateLimit
@@ -78,7 +79,8 @@ export interface Env {
   CF_ANALYTICS_TOKEN?: string
   /** Secret: this Worker's Healthchecks.io ping URL (`watchdog-dev` or `watchdog-production`). */
   HEALTHCHECK_URL?: string
-  /** Secret: a fine-grained GitHub token, Issues read and write on `FEEDBACK_REPO` only, renewed yearly (ADR 0081). */
+  /** Secret: a fine-grained GitHub token, Issues and Contents (the screenshots) read and write on `FEEDBACK_REPO` only,
+   * renewed yearly (ADR 0081). */
   GITHUB_TOKEN?: string
   /** Secret: the Google OAuth client's secret, which the Worker exchanges a sign-in's code with (ticket 0078). */
   GOOGLE_CLIENT_SECRET?: string

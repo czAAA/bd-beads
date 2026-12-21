@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { storedLayerBeads } from './storedBeadCount'
+import { storedBeadTotal, storedLayerBeads } from './storedBeadCount'
 
 /** A Project as the library stores it, shaped like the maintainer's repaired drawing (ticket 0716): a Canvas of 50 beads
  * in short runs with gaps and a negative first column, and a 40 × 11 Frame of 440 beads. Synthetic, made up here. */
@@ -72,5 +72,29 @@ describe('the bead count read from the stored runs (ticket 0716)', () => {
   it('has no count for a shape it does not know, so the caller decodes it as before', () => {
     expect(storedLayerBeads({ cells: { colors: [], runs: '' } })).toBeUndefined()
     expect(storedLayerBeads(null)).toBeUndefined()
+  })
+})
+
+describe("the beads a file's Project stands for (ticket 1429)", () => {
+  const beads = (row: string, colors: unknown = ['#000']) => ({ colors, rows: { 0: row } })
+
+  it('counts every layer, its Folded beads and the flat shape together, whichever of them the version reads', () => {
+    const layered = { layers: [{ encodedBeads: beads('0:1x3'), encodedFolded: beads('0:1x4') }, { encodedBeads: beads('0:1x5') }] }
+    const flat = { encodedBeads: beads('0:1x10'), frame: { encodedBeads: beads('0:1x20'), encodedFolded: beads('0:1x30') } }
+    expect(storedBeadTotal(layered)).toBe(12)
+    expect(storedBeadTotal(flat)).toBe(60)
+    expect(storedBeadTotal({ ...layered, ...flat })).toBe(72)
+  })
+
+  it.each([
+    ['an endless run', beads('0:1xInfinity')],
+    ['a run of no number', beads('0:1xmany')],
+    ['a gap of no number', beads('0:0xmany,1')],
+    ['a first column too big to count up from', beads('9007199254740992:1x5')],
+    ['a first column too far below zero, with a gap back', beads('-9107199254740992:1x5,0x9107199254740000')],
+    ['a gap that ends too far out', beads('0:0x9007199254740992,1x5')],
+    ['a color table that is not a list', beads('0:1x5', { 0: '#000' })],
+  ])('has no finite count for %s', (_what, encodedBeads) => {
+    expect(storedBeadTotal({ layers: [{ encodedBeads }] })).toBe(Infinity)
   })
 })
