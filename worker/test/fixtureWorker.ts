@@ -1,5 +1,5 @@
-// The production Worker plus parts that exist only for the tests (ticket 71): the guards, the blob stores and the
-// daily hook have no caller until the feature tickets, so these stand in for one. Never deployed.
+// The guards, the blob stores and the daily hook have no caller until the feature tickets, so these stand in for one.
+// Never deployed.
 import type { Route } from '../src/api'
 import { readBody, upload } from '../src/body'
 import { blobStoreFor, uploadCapFor, type Plan } from '../src/blobs'
@@ -8,7 +8,7 @@ import { FEATURES } from '../src/features'
 import { blobStorageLimit, rateLimit, sizeCap, turnstile } from '../src/guards'
 import { createWorker } from '../src/index'
 
-/** PUT, GET and DELETE of a blob in one plan's store; only the D1 store's uploads meet the storage limit. */
+/** Only the D1 store's uploads meet the storage limit. */
 function blobRoutes(plan: Plan): Route[] {
   const path = `/api/test/${plan}/blobs/:id`
   return [

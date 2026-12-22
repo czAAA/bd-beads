@@ -2,14 +2,12 @@ import { readonly, type Ref } from 'vue'
 import { browserDevicePreferences, useDevicePreferences, type DevicePreferences } from '../services/devicePreferences'
 import { applyTheme, resolveTheme, type ThemePick } from './theme'
 
-/** The user's theme pick (ticket 139), shared by the app; followDeviceTheme (main.ts) reads it. Match device is no
- * pick at all, so it clears the remembered one; any other pick is remembered on this device, like the language. */
-/** The current pick, for followDeviceTheme to read on each device change. */
+/** Match device is no pick at all, so it clears the remembered one. */
 export function currentThemePick(preferences: DevicePreferences = browserDevicePreferences): ThemePick {
   return preferences.get('theme').value
 }
 
-/** A media query's answer, or false where there is no matchMedia to ask (a test's DOM). */
+/** False where there is no matchMedia to ask (a test's DOM). */
 function matches(query: string): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(query).matches
 }
