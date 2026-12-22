@@ -132,7 +132,7 @@ export const frame: FrameTranslations = {
     announceNothingToFit: 'Пока нечего обводить рамкой: ничего не нарисовано',
     shapes: { fringeEarring: 'Серьга с бахромой', triangle: 'Треугольник', warpedSquare: 'Изогнутый квадрат', star: 'Звезда', kaleidocycle: 'Калейдоцикл', kite: 'Воздушный змей' },
     sizeSettings: {
-      topWidth: { label: 'Ширина', less: 'На бисеринку меньше в нижнем ряду', more: 'На бисеринку больше в нижнем ряду', summary: { one: 'ширина {count}', few: 'ширина {count}', many: 'ширина {count}', other: 'ширина {count}' }, announce: 'Ширина: {count}' },
+      topWidth: { label: 'Ширина', less: 'На бисеринку меньше в самом широком ряду', more: 'На бисеринку больше в самом широком ряду', summary: { one: 'ширина {count}', few: 'ширина {count}', many: 'ширина {count}', other: 'ширина {count}' }, announce: 'Ширина: {count}' },
       topRows: { label: 'Ряды верха', less: 'На один ряд меньше', more: 'На один ряд больше', summary: { one: '{count} ряд верха', few: '{count} ряда верха', many: '{count} рядов верха', other: '{count} ряда верха' }, announce: 'Рядов верха: {count}' },
       fringeLength: { label: 'Длина бахромы', less: 'На бисеринку короче', more: 'На бисеринку длиннее', summary: { one: 'бахрома {count}', few: 'бахрома {count}', many: 'бахрома {count}', other: 'бахрома {count}' }, announce: 'Длина бахромы: {count}' },
       fringeStep: { label: 'Шаг бахромы', less: 'На бисеринку положе', more: 'На бисеринку круче', summary: { one: 'шаг {count}', few: 'шаг {count}', many: 'шаг {count}', other: 'шаг {count}' }, announce: 'Шаг бахромы: {count}' },
@@ -160,6 +160,7 @@ export const frame: FrameTranslations = {
       },
     },
     oddWidthNote: 'Ширина теперь {count}: верху в пейоте нужен средний столбец, поэтому его ширина равна нечётному числу столбцов (при drop больше 1 нечётному числу блоков).',
+    diamondWidthNote: 'Ширина теперь {count}: шире верх ромбом при таком drop не бывает, иначе он не поместится целиком.',
     announceCustom: 'Рамка «{shape}», {size}',
     announceMotifFrame: 'Мотив {name} добавлен как рамка',
     announceTechnique: 'Техника изменена: {technique}',

@@ -187,7 +187,7 @@ export interface ProjectsTranslations {
     hints: Record<FrameShapeId, string>
     /** Beside the other size labels (ticket 0597): what each counts ("one bead fewer each", "cm, measured snug"), a
      * Ring size's the US size it comes to, read-only, with {size}. */
-    sizeHints: Record<'topRows' | 'fringeLength' | 'fringeStep' | 'loopDrop' | 'width' | 'ringSizeUs' | 'wrist', string>
+    sizeHints: Record<'topRows' | 'fringeLength' | 'fringeLengthMiddle' | 'fringeStep' | 'fringeStepLower' | 'loopDrop' | 'width' | 'ringSizeUs' | 'wrist', string>
     /** A Ring's or Band's sizes in the setup (ticket 0597): each stepper's label and its buttons' names. */
     setupSizes: Record<'width' | 'ringSize' | 'wrist', { label: string; less: string; more: string }>
     /** The Earrings', Rings' and Bands' names by Starter id (tickets 0597, 0633): a plain key per Starter, checked in

@@ -132,7 +132,7 @@ export const frame: FrameTranslations = {
     announceNothingToFit: 'Nothing drawn yet to fit the Frame to',
     shapes: { fringeEarring: 'Fringe earring', triangle: 'Triangle', warpedSquare: 'Warped Square', star: 'Star', kaleidocycle: 'Kaleidocycle', kite: 'Kite' },
     sizeSettings: {
-      topWidth: { label: 'Width', less: 'One bead fewer in the base row', more: 'One bead more in the base row', summary: { one: '{count} wide', other: '{count} wide' }, announce: 'Width: {count}' },
+      topWidth: { label: 'Width', less: 'One bead fewer in the widest row', more: 'One bead more in the widest row', summary: { one: '{count} wide', other: '{count} wide' }, announce: 'Width: {count}' },
       topRows: { label: 'Top rows', less: 'One row fewer', more: 'One row more', summary: { one: '{count} top row', other: '{count} top rows' }, announce: 'Top rows: {count}' },
       fringeLength: { label: 'Fringe length', less: 'One bead shorter', more: 'One bead longer', summary: { one: 'fringe {count}', other: 'fringe {count}' }, announce: 'Fringe length: {count}' },
       fringeStep: { label: 'Fringe step', less: 'One bead flatter', more: 'One bead steeper', summary: { one: 'step {count}', other: 'step {count}' }, announce: 'Fringe step: {count}' },
@@ -160,6 +160,7 @@ export const frame: FrameTranslations = {
       },
     },
     oddWidthNote: 'Width is now {count}: a peyote top needs a middle column, so its Width is an odd number of columns, or of blocks on more than 1-drop.',
+    diamondWidthNote: 'Width is now {count}: the widest a diamond top goes at this Drop, so that its rows stay whole.',
     announceCustom: '{shape} Frame set, {size}',
     announceMotifFrame: '{name} added as a Frame',
     announceTechnique: 'Technique changed to {technique}',

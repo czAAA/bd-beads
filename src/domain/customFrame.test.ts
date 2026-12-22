@@ -435,6 +435,12 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       ['Rotate Frame', () => rotateFrame(earring(starter), frameIdIn(earring(starter)))!, 'right'],
     ]
 
+    /** A diamond's middle strands start lower as it widens, so their first beads fold (ticket 1433). */
+    const diamondCases: typeof handleCases = [
+      ['a diamond top', () => earring({ ...starter, topShape: 'diamond', fringeStyle: 'v', fringeLength: 24 }), 'top'],
+      ['a 2-drop diamond top', () => changed(earring({ ...starter, topShape: 'diamond', fringeStyle: 'v', fringeLength: 40, fringeStep: 3 }), { techniqueSettings: { brickDrop: 2 } }), 'top'],
+    ]
+
     it.each(['left', 'right', 'top', 'bottom'] as const)('grows on the side its %s handle drags, every bead staying where it lay on the Canvas', (edge) => {
       // A whole point has no room above it: only a cut-off one grows on top, which a turned earring's right side is.
       for (const [name, made] of handleCases.filter(([name, , topSide]) => topSide !== edge || name === 'a cut-off point')) {
@@ -445,10 +451,21 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       }
     })
 
+    it.each(['left', 'right', 'bottom'] as const)('grows a diamond top on the side its %s handle drags, beads staying where they lay but those its middle strands start under (ticket 1433)', (edge) => {
+      for (const [name, made] of diamondCases) {
+        const project = paintedAll(made())
+        const grown = changed(project, { set: dragged(project, edge, 2) })
+        const [was, now] = [fromKeptEdge(project, edge), fromKeptEdge(grown, edge)]
+        expect(was, `${name}, ${edge}`).toEqual(expect.arrayContaining(now))
+        expect(was.length - now.length, `${name}, ${edge}`).toBe(beadCount(frameOf(grown)!.folded ?? {}))
+        expect(frameOf(grown)!.settings, `${name}, ${edge}`).not.toEqual(frameOf(project)!.settings)
+      }
+    })
+
     it.each(['left', 'right', 'top', 'bottom'] as const)('loses beads on the side its %s handle drags in, and has them back as it drags out again', (edge) => {
       // A cut-off point made whole by a narrower Width stays whole as it widens again (ticket 0814).
       // A loom top's point is 4 rows, so dragging in below Top rows' least of 3 and back out would grow it (ticket 1336).
-      for (const [name, made] of handleCases.filter(([name]) => name !== 'a cut-off point' && !(name === 'a loom top' && edge === 'top'))) {
+      for (const [name, made] of [...handleCases, ...diamondCases].filter(([name]) => name !== 'a cut-off point' && !(name === 'a loom top' && edge === 'top'))) {
         const project = paintedAll(made())
         const shrunk = changed(project, { set: dragged(project, edge, -2) })
         expect(fromKeptEdge(project, edge), `${name}, ${edge}`).toEqual(expect.arrayContaining(fromKeptEdge(shrunk, edge)))
@@ -608,6 +625,48 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     })
   })
 
+  describe('with a diamond top (ticket 1433)', () => {
+    const diamond = { topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'v', fringeLength: 57, fringeStep: 2 } as const satisfies FrameSettings
+
+    it('keeps its top shape as its sizes change, and reads a file with none, or an unknown one, as a point', () => {
+      expect(frameOf(changed(earring(diamond), { settings: { fringeLength: 50 } }))!.settings).toEqual({ ...diamond, fringeLength: 50 })
+      const { topShape: _shape, ...point } = diamond
+      expect(frameOf(earring({ ...point, topShape: 'star' } as unknown as FrameSettings))!.settings).toEqual(point)
+      expect(frameOf(earring({ ...point, topShape: 'point' }))!.settings).toEqual(point)
+    })
+
+    it('stays whole as Width changes, the outer strands keeping their length and beads that lose their place folding till it is back', () => {
+      const outer = (project: Project) => frameLayoutOf(frameOf(project)!)!.positions.filter(({ row, column }) => row >= 1000 && column === 0).length
+      for (const fringeStep of [1, 2, 5]) {
+        const project = earring({ ...diamond, fringeStep })
+        const wider = changed(project, { settings: { topWidth: 13 } })
+        expect(frameOf(wider)!.settings).toMatchObject({ topWidth: 13, topRows: 13 })
+        expect(outer(wider), `step ${fringeStep}`).toBe(outer(project))
+      }
+      const painted = paintFrame(earring(diamond), [...frameGeometryOf(earring(diamond), frameIdIn(earring(diamond))).positions()], RED)
+      const narrow = changed(painted, { settings: { topWidth: 7 } })
+      expect(beadCount(frameOf(narrow)!.beads) + beadCount(frameOf(narrow)!.folded!)).toBe(beadCount(frameOf(painted)!.beads))
+      expect(frameOf(changed(narrow, { settings: { topWidth: 9 } }))!.beads).toEqual(frameOf(painted)!.beads)
+    })
+
+    it('goes no wider than Top rows can point at its Drop, so it is always whole', () => {
+      const widest = (project: Project) => settingValuesOf(frameOf(project)!).find(({ name }) => name === 'topWidth')!.max
+      const wide = earring({ ...diamond, topWidth: 75, topRows: 75 })
+      expect(widest(wide)).toBe(75)
+      const twoDrop = changed(wide, { techniqueSettings: { brickDrop: 2 } })
+      expect([widest(twoDrop), frameOf(twoDrop)!.settings!.topWidth]).toEqual([37, 37])
+      const steepest = changed(wide, { techniqueSettings: { brickDrop: 20 } })
+      expect(frameOf(steepest)!.settings!.topWidth).toBe(3)
+      const names = frameLayoutOf(frameOf(steepest)!)!.positions.map(({ row, column }) => `${row}:${column}`)
+      expect(new Set(names).size).toBe(names.length)
+    })
+
+    it('is saved with its shape, every bead where it was', () => {
+      const project = paintFrame(earring(diamond), [{ row: 507, column: 0 }, { row: 1008, column: 4 }, base], RED)
+      expect(frameOf(parseProjectsFile(serializeProject(project)).projects![0]!)).toEqual(frameOf(project))
+    })
+  })
+
   it('has a Fringe step of 1 to 6 in a V alone, 2 where none is saved (ticket 1431)', () => {
     const names = (project: Project) => settingValuesOf(frameOf(project)!).map(({ name }) => name)
     const v = earring({ ...settings, fringeStyle: 'v' })
@@ -681,6 +740,15 @@ describe('a Fringe earring pair\'s top and fringe, each its own section', () => 
   it('fills only the fringe from a strand, every strand of that earring and never up into its top', () => {
     const beads = filledFrom({ row: 1000, column: 0 })
     expect([at(beads, 1009, 5), at(beads, 0, 0), at(beads, 1000, 1000)]).toEqual([RED, null, null])
+  })
+
+  it.each(['brick', 'peyote', 'loom'] as const)('fills a whole %s diamond from either half, and the whole fringe round it from a strand in its notch (ticket 1433)', (technique) => {
+    const diamond = changed(open(), { custom: { shape: 'fringeEarring', settings: { topWidth: 9, topRows: 5, topShape: 'diamond', fringeStyle: 'v', fringeLength: 20 }, centre: { row: 30, column: 40 }, weave: { technique } } })
+    const names = frameLayoutOf({ ...frameOf(diamond)!, technique })!.positions
+    const top = names.filter(({ row }) => row < 1000)
+    const filled = (bead: { row: number; column: number }) => beadCount(frameOf(onLayer(diamond, FRAME_ID, (view) => fillArea(view, bead.row, bead.column, RED)))!.beads)
+    expect([top[0]!, top.filter(({ row }) => row >= 500).at(-1)!].map(filled)).toEqual([top.length, top.length])
+    expect(filled(names.find(({ row, column }) => row >= 1000 && column === 4)!)).toBe(names.length - top.length)
   })
 
   it('keeps a Fill on the second earring to its own top or fringe', () => {

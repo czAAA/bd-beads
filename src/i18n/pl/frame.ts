@@ -132,7 +132,7 @@ export const frame: FrameTranslations = {
     announceNothingToFit: 'Nic jeszcze nie narysowano, do czego można dopasować ramkę',
     shapes: { fringeEarring: 'Kolczyk z frędzlami', triangle: 'Trójkąt', warpedSquare: 'Wygięty kwadrat', star: 'Gwiazda', kaleidocycle: 'Kalejdocykl', kite: 'Latawiec' },
     sizeSettings: {
-      topWidth: { label: 'Szerokość', less: 'O koralik mniej w dolnym rzędzie', more: 'O koralik więcej w dolnym rzędzie', summary: { one: 'szerokość {count}', few: 'szerokość {count}', many: 'szerokość {count}', other: 'szerokość {count}' }, announce: 'Szerokość: {count}' },
+      topWidth: { label: 'Szerokość', less: 'O koralik mniej w najszerszym rzędzie', more: 'O koralik więcej w najszerszym rzędzie', summary: { one: 'szerokość {count}', few: 'szerokość {count}', many: 'szerokość {count}', other: 'szerokość {count}' }, announce: 'Szerokość: {count}' },
       topRows: { label: 'Rzędy góry', less: 'O jeden rząd mniej', more: 'O jeden rząd więcej', summary: { one: '{count} rząd góry', few: '{count} rzędy góry', many: '{count} rzędów góry', other: '{count} rzędu góry' }, announce: 'Rzędy góry: {count}' },
       fringeLength: { label: 'Długość frędzli', less: 'O koralik krócej', more: 'O koralik dłużej', summary: { one: 'frędzle {count}', few: 'frędzle {count}', many: 'frędzle {count}', other: 'frędzle {count}' }, announce: 'Długość frędzli: {count}' },
       fringeStep: { label: 'Skok frędzli', less: 'O koralik łagodniej', more: 'O koralik bardziej stromo', summary: { one: 'skok {count}', few: 'skok {count}', many: 'skok {count}', other: 'skok {count}' }, announce: 'Skok frędzli: {count}' },
@@ -160,6 +160,7 @@ export const frame: FrameTranslations = {
       },
     },
     oddWidthNote: 'Szerokość to teraz {count}: góra w peyote potrzebuje środkowej kolumny, więc jej szerokość to nieparzysta liczba kolumn (przy drop większym niż 1 nieparzysta liczba bloków).',
+    diamondWidthNote: 'Szerokość to teraz {count}: przy tym dropie góra w romb nie może być szersza, żeby zmieściła się w całości.',
     announceCustom: 'Ramka „{shape}”, {size}',
     announceMotifFrame: 'Dodano motyw {name} jako ramkę',
     announceTechnique: 'Zmieniono technikę na: {technique}',

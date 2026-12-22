@@ -66,6 +66,7 @@ export const print: PrintTranslations = {
       firstCentre: 'Round 1 is at the centre; each round goes round the shape.',
       firstPoint: 'Row 1 is the pair at the point; the rows go back and forth.',
       firstBase: 'Row 1 is the top\'s base row; each row reads left to right, then each strand from the left, top to bottom.',
+      firstWidest: 'Row 1 is the top\'s widest row; the rows go up from it to the point, then down from it to the lower point, each read left to right; then each strand from the left, top to bottom.',
       firstBaseLoops: 'Row 1 is the top\'s base row; each row reads left to right, then each loop from the outermost in, from its left base bead round to its right one. Base beads count from the left.',
       partsThenJoins: 'Each part is beaded round by round from its centre, in making order, then the joins.',
       faceNote: 'This chart is one face: {parts} of the Kaleidocycle\'s {total} triangles. Make a Frame for each other face to chart its design.',

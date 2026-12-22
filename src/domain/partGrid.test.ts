@@ -104,6 +104,28 @@ describe('a Fringe earring\'s part grids (ticket 1370)', () => {
     expect(colors(pasteOnLayer(project, block, at), section + 2)).toEqual(colors(project, section))
   })
 
+  it.each(everyTechnique)('hold a %s diamond top and the strands round it, each point on the part whose bead is nearest (ticket 1433)', (_name, technique, held) => {
+    const project = earring(technique, held, { topWidth: 9, topRows: 5, topShape: 'diamond', fringeStyle: 'v', fringeLength: 20, pair: true })
+    const parts = partsOf(sheetOf(project))!
+    for (const section of [0, 1, 2, 3]) {
+      const { base, cells } = part(project, section)
+      expect(new Set(cells.map(({ cell }) => `${cell.row},${cell.column}`)).size).toBe(cells.length)
+      expect(cells.filter(({ name }) => {
+        const { box } = sheetOf(project).geometry.place(name)!
+        return parts.at({ x: box.x + box.width / 2, y: box.y + box.height / 2 }).base !== base
+      })).toEqual([])
+    }
+  })
+
+  it.each(everyTechnique)('paste a block of an outer strand of a %s diamond onto the middle ones, row for row (ticket 1433)', (_name, technique, held) => {
+    const made = earring(technique, held, { topWidth: 9, topRows: 5, topShape: 'diamond', fringeStyle: 'v', fringeLength: 40 })
+    const row = Math.min(...part(made, 1).cells.filter(({ cell }) => cell.column === 4).map(({ cell }) => cell.row))
+    const project = paint(made, [row, row + 2].map((each) => part(made, 1).nameAt({ row: each, column: 0 })!), BLUE)
+    const block = copyLayerSelection(project, select(project, 1, { row, column: 0 }, { row: row + 2, column: 0 }))!
+    const pasted = pasteOnLayer(project, block, aim(project, 1, { row, column: 4 }))
+    expect(colors(pasted, 1)).toEqual({ [`${row},0`]: BLUE, [`${row + 2},0`]: BLUE, [`${row},4`]: BLUE, [`${row + 2},4`]: BLUE })
+  })
+
   it.each([['brick', 0, 1], ['brick', 1, 0], ['loom', 0, 1], ['loom', 1, 2]] as const)('take nothing on a %s earring from part %i onto part %i, of another Technique or bead direction', (technique, from, onto) => {
     const made = earring(technique)
     const project = paint(made, part(made, from).cells.map(({ name }) => name), RED)

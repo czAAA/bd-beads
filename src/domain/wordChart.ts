@@ -1,6 +1,6 @@
 import { colorAt, forEachBead, type BeadMap, type Rect } from './canvas'
 import { rotationSwapsAxes, type GridPosition, type Rotation, type FrameRef } from './grid'
-import { isPair } from './frameShape'
+import { isPair, settingsOf } from './frameShape'
 import { SECOND_EARRING_COLUMN } from './frameLayout'
 import { frameRowOrder } from './rowProgress'
 import { frameQuarterTurnOf } from './table'
@@ -70,8 +70,8 @@ export interface WordChart {
   hasEmpty: boolean
   /** A Custom frame's start in place of the edge Row 1 is at (ticket 0594): rounds from the centre, rows from a Kite's
    * point, a Fringe earring's top from its base and then its strands (ticket 0597), or parts in making order and then
-   * their joins; `loops` where a Looped fringe's loops follow the base in place of strands (ticket 1436). */
-  start?: 'centre' | 'point' | 'base' | 'loops' | 'parts'
+   * their joins; `widest` where a Diamond top's rows go up and then down from its widest (ticket 1433), `loops` where a Looped fringe's loops follow the base in place of strands (ticket 1436). */
+  start?: 'centre' | 'point' | 'base' | 'widest' | 'loops' | 'parts'
   /** A pair of earrings (a Fringe earring made twice): `copy` when the second is an exact copy of the first, so only the
    * first is written and a note says to make it twice; `two` when they differ, both written, one after the other. */
   earrings?: 'copy' | 'two'
@@ -237,7 +237,7 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
     rows,
     lastNumber: rows.length,
     hasEmpty,
-    start: parts && !earrings ? 'parts' : loops ? 'loops' : strands ? 'base' : first?.kind === 'row' ? 'point' : 'centre',
+    start: parts && !earrings ? 'parts' : loops ? 'loops' : strands ? (frame && settingsOf(frame)?.topShape === 'diamond' ? 'widest' : 'base') : first?.kind === 'row' ? 'point' : 'centre',
     ...(earrings ? { earrings } : {}),
   }
 }

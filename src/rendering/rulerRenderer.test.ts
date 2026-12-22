@@ -385,5 +385,20 @@ describe('the current pass\'s mark on a Fringe earring (ticket 1371)', () => {
       expect(label.axis).toBe(axis)
     }
   })
+
+  it('is a tick at the strand\'s own first bead where a strand in a Diamond top\'s notch has no number, none across the diamond (ticket 1433)', () => {
+    const diamond = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'v', fringeLength: 30 }, centre: { row: 20, column: 30 }, weave: { technique: 'brick' } } }, ref)
+    if (diamond.kind !== 'changed') throw new Error(diamond.kind)
+    // Its 17 rows, then the strands: the fifth is the middle one.
+    const at = moveToRow(diamond.project, 21, ref)
+    const surface = surfaceView({ space: OPEN_SPACE, technique: 'loom', frame: placedFrame(at, ref)!, rotation: 0, zoom: 1 })
+    const layout = { ...rulerLayout(at, surface, { fontPx: 11, numbers: true }, ref), labels: [] }
+    const { context, fills } = fakeContext()
+    drawRulers(context, { project: at, surface, layout, pixelRatio: 1, theme: LIGHT_THEME, rowMarks: true }, ref)
+    const ticks = fills.filter((fill) => fill.style === LIGHT_THEME.marker).map(({ rect }) => rect)
+    const first = surface.beadBox({ row: 8, column: 20_004, rows: 1, columns: 1 }, ref)
+    expect(ticks).toHaveLength(1)
+    expect(ticks[0]![1]! + ticks[0]![3]!).toBeCloseTo(first.y)
+  })
 })
 

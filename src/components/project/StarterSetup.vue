@@ -27,6 +27,7 @@ import { plural } from '../../i18n/plural'
 import { faceInfoWords, faceOfPieceWords } from '../../i18n/pieceFaceWords'
 import { starterCountWords, starterName } from '../../i18n/starterWords'
 import { useI18n } from '../../i18n/useI18n'
+import { widthNote } from '../../i18n/widthNote'
 import { useStarterColors } from '../../composables/project/useStarterColors'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { weaveSettings, type Technique, type TechniqueSettings, type Weave } from '../../domain/weave'
@@ -79,7 +80,7 @@ function setSize(size: StarterSize, value: number) {
   widthKept.value = undefined
 }
 
-/** The Width a Weave change moved to keep a middle column (a peyote top, ticket 0814), said in a note until a size
+/** The Width a Weave change moved (a peyote top keeps a middle column, ticket 0814; `widthNote`), said in a note until a size
  * changes again; none while it kept its own. */
 const widthKept = ref<number>()
 
@@ -98,7 +99,9 @@ function setWeave(chosen: Technique, values: TechniqueSettings) {
 function sizeWords(size: StarterSize): { label: string; less: string; more: string; hint: string } {
   const custom = frameShapeOf(props.starter)?.settings.some((setting) => setting.id === size.id) ?? false
   const words = custom ? t.value.frame.sizeSettings[size.labelKey as FrameSettingName] : t.value.starters.setupSizes[size.labelKey as 'width' | 'ringSize' | 'wrist']
-  const hints = t.value.starters.sizeHints as Partial<Record<StarterSizeName, string>>
+  const { fringeLengthMiddle, fringeStepLower, ...sizeHints } = t.value.starters.sizeHints
+  // Under a diamond's notch an outer strand may be the longest, and each hangs lower than its neighbour, not longer (ticket 1433).
+  const hints: Partial<Record<StarterSizeName, string>> = props.starter.topShape ? { ...sizeHints, fringeLength: fringeLengthMiddle, fringeStep: fringeStepLower } : sizeHints
   const us = fillBlanks(t.value.starters.sizeHints.ringSizeUs, { size: usRingSize(sizes.ringSize ?? size.default) })
   const hint = size === props.starter.sizes[0] && custom ? t.value.starters.hints[props.starter.shape!] : size.id === 'ringSize' ? us : hints[size.id]
   return { label: words.label, less: words.less, more: words.more, hint: hint ?? '' }
@@ -182,7 +185,7 @@ function onSubmit() {
     </div>
 
     <!-- Said by the Width it moved, so it shows with the Beads and technique row folded too. -->
-    <AppNote v-if="widthKept !== undefined" data-testid="starter-width-note">{{ fillBlanks(t.frame.oddWidthNote, { count: widthKept }) }}</AppNote>
+    <AppNote v-if="widthKept !== undefined" data-testid="starter-width-note">{{ widthNote(t.frame, weave, widthKept) }}</AppNote>
 
     <div class="starter-setup__estimate" role="group" :aria-label="t.size.estimateLabel">
       <p class="starter-setup__estimate-row">

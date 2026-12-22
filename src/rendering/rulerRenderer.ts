@@ -141,7 +141,9 @@ function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number |
       if (!found || !box) continue
       const axis = order.stepOf?.(pass)?.kind === 'strand' ? 'column' : 'row'
       const across = (axis === 'row') !== (part.turns % 2 === 1)
-      return { axis, part: part.base, line: found.cell[axis], lines: [found.cell[axis]], across, first: surface.beadToPoint(found.name, ref), firsts: [surface.beadToPoint(found.name, ref)], box }
+      // A strand's mark starts where its number stands, in a diamond's notch at the strand's own first bead (ticket 1433).
+      const from = axis === 'column' ? part.numbersOver(found.cell.column) : box.row
+      return { axis, part: part.base, line: found.cell[axis], lines: [found.cell[axis]], across, first: surface.beadToPoint(found.name, ref), firsts: [surface.beadToPoint(found.name, ref)], box: { ...box, row: from, rows: box.row + box.rows - from } }
     }
     return undefined
   }

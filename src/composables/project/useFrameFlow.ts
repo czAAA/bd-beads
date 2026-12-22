@@ -35,6 +35,7 @@ import { mirrorSettingOf, withFittedArea, type MirrorGrowth } from '../../domain
 import { mirrorGrownMessage } from '../tools/mirrorGrownMessage'
 import { weaveSettingWords } from '../../i18n/settingWords'
 import { techniqueName } from '../../i18n/techniqueName'
+import { widthNote } from '../../i18n/widthNote'
 import type { Locale, Translations } from '../../i18n/translations'
 import type { FramePress } from '../../rendering/frameHandles'
 import type { MessageTone, Toast } from '../ui/useToasts'
@@ -243,9 +244,9 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (outcome.kind !== 'applied') return
     const t = deps.messages()
     if (growth) deps.showToast('mirror-grown', mirrorGrownMessage(t, deps.locale(), mirrorSettingOf(deps.currentProject()!), growth), 'info')
-    // A Fringe earring's top switched to peyote keeps a middle column, so its Width may move (ticket 0814).
+    // A Fringe earring's Width may move with its top's Weave (tickets 0814, 1433).
     const kept = isFrameLayer(layer) ? frameById(deps.currentProject(), layer)?.settings?.topWidth : undefined
-    if (kept !== undefined && kept !== width) deps.showToast('frame-odd-width', fillBlanks(t.frame.oddWidthNote, { count: kept }), 'info')
+    if (kept !== undefined && kept !== width) deps.showToast('frame-odd-width', widthNote(t.frame, change, kept), 'info')
     if (technique !== before.technique) {
       deps.announce(fillBlanks(t.frame.announceTechnique, { technique: techniqueName(t, technique) }))
       return

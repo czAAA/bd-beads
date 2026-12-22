@@ -55,6 +55,12 @@ export function shownBox(surface: SurfaceView, box: RuledBox): Region {
   return box.part === undefined ? surface.laidBox(box, box.layer) : surface.beadBox(box, box.layer)
 }
 
+/** A part's box in the viewport from one of its rows on: what the number over a strand hung in a diamond's notch stands
+ * off (ticket 1433). */
+function partShownFrom(surface: SurfaceView, box: RuledBox, row: number): Region {
+  return shownBox(surface, { ...box, row, rows: box.row + box.rows - row })
+}
+
 /** One number on a ruler, where it is in the viewport and what a click on it selects. */
 export interface RulerLabel {
   text: string
@@ -259,6 +265,12 @@ interface OwnGrid {
   shown: Region
   /** False for a part whose columns have no ruler (a Fringe earring's top). */
   numbersColumns?: false
+  /** How many rows, from its first, have a number, where not all do (`PartGrid.numberedRows`). */
+  numberedRows?: number
+  /** The row the numbers over a column stand over (`PartGrid.numbersOver`), and where that is not its first, the
+   * rectangle as shown from that row on. */
+  numbersOver?(column: number): number
+  shownFrom?(row: number): Region
 }
 
 // Where a turned grid's own steps lie in the rectangle it is laid in, as `turnPoint` turns them: its own column step and its own row
@@ -328,8 +340,9 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
       // Level with the bead's middle, out on the box's side: one straight line however the beads are staggered
       // (ticket 1248).
       const middleOf = own.centre(bead)
-      const edgeX = nx > 0 ? own.shown.x + own.shown.width : own.shown.x
-      const edgeY = ny > 0 ? own.shown.y + own.shown.height : own.shown.y
+      const shown = (normal[1] < 0 && bead.row !== own.row && own.shownFrom?.(bead.row)) || own.shown
+      const edgeX = nx > 0 ? shown.x + shown.width : shown.x
+      const edgeY = ny > 0 ? shown.y + shown.height : shown.y
       const out = Math.abs(nx) > Math.abs(ny) ? (edgeX - middleOf.x) / nx : (edgeY - middleOf.y) / ny
       return { x: middleOf.x + nx * out, y: middleOf.y + ny * out, nx, ny }
     }
@@ -411,12 +424,13 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     for (let index = 0; index < count.columns; index += 1) {
       const gridX = area.x + description.rowOffset(alongRow, cell.width) + index * beadAcross + middle.x
       const marked = { top: start.row, left: (box.part ?? 0) + start.column + index, rows: count.rows, columns: 1, layer: box.layer }
-      along('column', index, gridX, gridY, normal, marked, start.column + index, { row: alongRow, column: start.column + index })
+      const over = (normal[1] < 0 && own?.numbersOver?.(start.column + index)) || alongRow
+      along('column', index, gridX, gridY, normal, marked, start.column + index, { row: over, column: start.column + index })
     }
   }
   // A column of numbers stands beside the beads of the column it runs along, shifted with them (ticket 0734).
   const rowsAt = (alongColumn: number, gridX: number, normal: [number, number]) => {
-    for (let index = 0; index < count.rows; index += 1) {
+    for (let index = 0; index < (own?.numberedRows ?? count.rows); index += 1) {
       const gridY = area.y + description.columnOffset(alongColumn, cell.height) + index * rowDown + middle.y
       const first = start.row + index
       const marked = { top: first, left: (box.part ?? 0) + start.column, rows: 1, columns: count.columns, layer: box.layer }
@@ -514,7 +528,8 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
       shown[length] += shown[side] - edge
       shown[side] = edge
     }
-    const own: OwnGrid = { ...part.span, turns: part.turns, centre, shown, ...(part.strands ? {} : { numbersColumns: false }) }
+    const shownFrom = (row: number) => partShownFrom(surface, box, row)
+    const own: OwnGrid = { ...part.span, turns: part.turns, centre, shown, numberedRows: part.numberedRows, numbersOver: part.numbersOver, shownFrom, ...(part.strands ? {} : { numbersColumns: false }) }
     const held = pin && { ...pin, left: reaches(part.base, 'x') ? pin.left : -Infinity, top: reaches(part.base, 'y') ? pin.top : -Infinity }
     return { weave: part.weave, own, pin: held }
   }

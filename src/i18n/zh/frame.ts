@@ -132,7 +132,7 @@ export const frame: FrameTranslations = {
     announceNothingToFit: '还没有画任何东西，无法让边框贴合',
     shapes: { fringeEarring: '流苏耳环', triangle: '三角形', warpedSquare: '弯曲方形', star: '星形', kaleidocycle: '万花筒环', kite: '风筝' },
     sizeSettings: {
-      topWidth: { label: '宽度', less: '底排少一颗', more: '底排多一颗', summary: { other: '宽 {count}' }, announce: '宽度：{count}' },
+      topWidth: { label: '宽度', less: '最宽一行少一颗', more: '最宽一行多一颗', summary: { other: '宽 {count}' }, announce: '宽度：{count}' },
       topRows: { label: '顶部行数', less: '少一行', more: '多一行', summary: { other: '顶部 {count} 行' }, announce: '顶部行数：{count}' },
       fringeLength: { label: '流苏长度', less: '短一颗', more: '长一颗', summary: { other: '流苏 {count}' }, announce: '流苏长度：{count}' },
       fringeStep: { label: '流苏级差', less: '坡度缓一颗', more: '坡度陡一颗', summary: { other: '级差 {count}' }, announce: '流苏级差：{count}' },
@@ -160,6 +160,7 @@ export const frame: FrameTranslations = {
       },
     },
     oddWidthNote: '宽度现为 {count}：佩奥特针法的顶部需要一列居中，所以宽度须为奇数列（多于 1-drop 时为奇数个块）。',
+    diamondWidthNote: '宽度现为 {count}：在这个 drop 下，菱形顶部最宽只能到这里，才能保持完整。',
     announceCustom: '边框「{shape}」，{size}',
     announceMotifFrame: '已将 {name} 添加为边框',
     announceTechnique: '编织技法已改为{technique}',

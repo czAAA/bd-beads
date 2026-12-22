@@ -14,7 +14,7 @@ order: 2
 Starter to wzór dla jednej ramki, narysowany w rozmiarze, który ustawisz. Są cztery grupy:
 
 - **Kształty**: trójkąt, skręcony kwadrat, latawiec, gwiazda i kaleidocykl, plecione w panelach połączonych szwami. Każdy ma znaczek **Beta**.
-- **Kolczyki**: góra ściegiem ceglastym i nitka pod każdym koralikiem rzędu podstawy, z frędzlami prostymi, w kształcie V albo jako „Długie V”, które schodzi w stromy szpic. We „Frędzlach w pętle” zamiast nitek wiszą pętle jedna w drugiej, a każda łączy dwa koraliki rzędu podstawy.
+- **Kolczyki**: góra ściegiem ceglastym i nitka pod każdym koralikiem rzędu podstawy, z frędzlami prostymi, w kształcie V albo jako „Długie V”, które schodzi w stromy szpic. We „Frędzlach w pętle” zamiast nitek wiszą pętle jedna w drugiej, a każda łączy dwa koraliki rzędu podstawy. „Góra w romb” pod najszerszym rzędem znów zwęża się w szpic, a nitki zwisają z jej dwóch dolnych krawędzi.
 - **Pierścionki**: paski, jodełka, romby albo krata.
 - **Bransoletki**: te same cztery wzory, jako pasek na nadgarstek.
 

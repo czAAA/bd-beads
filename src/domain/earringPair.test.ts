@@ -3,6 +3,7 @@ import { frameIdIn } from '../testUtils/frameId'
 import { withLayers } from '../testUtils/layerFields'
 import { fringeLayout, SECOND_EARRING_COLUMN } from './frameLayout'
 import { frameLayoutOf, isPair, settingsOf } from './frameShape'
+import { shapedFrame } from './frameGeometryOf'
 import { frameOf } from './layerRecord'
 import { layerSheet } from './layers'
 import { counterparts, MIRROR_OFF, type MirrorSetting } from './mirror'
@@ -56,6 +57,24 @@ describe('a pair of earrings', () => {
     expect(passes[0]!.map(at)).toEqual(Array.from({ length: 11 }, (_unused, column) => `0:${column}`))
   })
 
+  it.each([['brick', {}], ['loom', { weave: { technique: 'loom' } }], ['peyote', { weave: { technique: 'peyote' } }]] as const)('weaves a %s Diamond top\'s beads once each: its widest row, up to its point, then down from it to the lower one, then its strands (ticket 1433)', (_name, given) => {
+    const project = starterProject(starterById('diamondTop'), { name: 'Drop', beadId, ...asDesigned('diamondTop'), ...given })
+    // Upright: a peyote Project's Canvas starts turned.
+    const layout = frameLayoutOf({ ...shapedFrame(project, frameIdIn(project)), quarterTurns: 0 })!
+    const heights = new Map(layout.positions.map(({ row, column, y }) => [`${row}:${column}`, y]))
+    const order = frameRowOrder(project, frameIdIn(project))
+    const passes = Array.from({ length: order.count }, (_unused, pass) => order.positionsOf(pass))
+    expect(passes.flat().map(({ row, column }) => `${row}:${column}`).sort()).toEqual([...heights.keys()].sort())
+    const rows = passes.filter((beads) => beads[0]!.row < 1000 && beads[0]!.column < SECOND_EARRING_COLUMN)
+    expect(rows[0]).toHaveLength(9)
+    const middle = rows.map((beads) => beads.reduce((sum, { row, column }) => sum + heights.get(`${row}:${column}`)!, 0) / beads.length)
+    const turn = rows.findIndex((beads) => beads[0]!.row >= 500)
+    expect(middle.slice(0, turn).every((y) => y <= middle[0]!)).toBe(true)
+    // Going down, every pass lies under the one before.
+    expect(middle.slice(turn).every((y, at) => y > (at ? middle[turn + at - 1]! : middle[0]!))).toBe(true)
+    expect(wordChartOf(project, frameIdIn(project))).toMatchObject({ start: 'widest', earrings: 'copy', rows: { length: rows.length + 9 } })
+  })
+
   describe('under the Mirror', () => {
     const project = pairProject()
     const sheetOf = () => layerSheet(project, frameIdIn(project))
@@ -71,7 +90,7 @@ describe('a pair of earrings', () => {
       expect(counterparts(sheetOf(), inMode('repeat'), [{ row: 1000, column: second(2) }]).positions.map(({ column }) => column)).toEqual([second(2), 2])
     })
 
-    it.each(['vFringe', 'longV'])('lands every counterpart of every bead of a %s, in both modes', (id) => {
+    it.each(['vFringe', 'longV', 'diamondTop'])('lands every counterpart of every bead of a %s, in both modes', (id) => {
       const pair = starterProject(starterById(id), { name: 'Drop', beadId, ...asDesigned(id) })
       const sheet = layerSheet(pair, frameIdIn(pair))
       for (const mode of ['mirror', 'repeat'] as const) {

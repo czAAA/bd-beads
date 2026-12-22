@@ -2,7 +2,7 @@ import { findBead, type Bead } from './beads'
 import type { BeadMap } from './canvas'
 import { frameChanged, type FrameChange, type FrameChangeResult } from './changeFrame'
 import { landedClear } from './frameLanding'
-import { changedSettings, customFrameSize, followsWeave, frameGeometry, frameLayoutOf, frameShapeOf, settingsOf, settingValuesOf, type FrameShapeId, type FrameSettingName, type FrameSettings, type FringeStyle, type QuarterTurns } from './frameShape'
+import { changedSettings, customFrameSize, followsWeave, frameGeometry, frameLayoutOf, frameShapeOf, settingsOf, settingValuesOf, type FrameShapeId, type FrameSettingName, type FrameSettings, type FringeStyle, type QuarterTurns, type TopShape } from './frameShape'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
 import { createProject, type CreateProjectInput } from './createProject'
 import { resolveProjectBead } from './projectBead'
@@ -84,6 +84,8 @@ export interface StarterManifest {
   pair?: true
   /** How a Fringe earring's strands hang: fixed by the Starter, as the Earrings page names it. */
   fringeStyle?: FringeStyle
+  /** The shape of a Fringe earring's top, fixed as its style is (ticket 1433); a point where left out. */
+  topShape?: TopShape
   pattern: StarterPattern
   /** Its colors by role, in Miyuki Delica codes. */
   palette: StarterPalette
@@ -203,10 +205,10 @@ const STRIP_LENGTH_MM: Readonly<Record<Exclude<StarterMeasureRule, 'frame'>, (st
   band: (starter, { sizes }) => sizeIn(starter, sizes, 'wrist') * 10 + BAND_EASE_MM - BAND_CLASP_MM,
 }
 
-/** A Custom frame Starter's settings for a choice: its sizes in its Frame shape's settings, its Fringe style and pair. */
+/** A Custom frame Starter's settings for a choice: its sizes in its Frame shape's settings, its Fringe style, top shape and pair. */
 function customSettings(starter: Starter, { sizes }: Pick<StarterChoice, 'sizes'>): FrameSettings {
   const numbers = Object.fromEntries(starter.sizes.map(({ id }) => [id, sizeIn(starter, sizes, id)]))
-  return { ...numbers, ...(starter.fringeStyle ? { fringeStyle: starter.fringeStyle } : {}), ...(starter.pair ? { pair: true as const } : {}) }
+  return { ...numbers, ...(starter.fringeStyle ? { fringeStyle: starter.fringeStyle } : {}), ...(starter.topShape ? { topShape: starter.topShape } : {}), ...(starter.pair ? { pair: true as const } : {}) }
 }
 
 /** Whether a strip's length runs down a Weave's rows (ticket 0832). A strip is woven across its width, the thread from
