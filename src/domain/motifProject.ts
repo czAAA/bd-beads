@@ -5,10 +5,10 @@ import { frameChanged, type FrameChange, type FrameChangeResult } from './change
 import { landedClear } from './frameLanding'
 import type { FrameRef, GridPosition } from './grid'
 import { frameToLay, weaveOf, withBackground, withCanvas, withLayer } from './layerRecord'
-import { motifFrameBeads } from './motifFrame'
 import { addUsedColor, type PaletteCodes, type PaletteIds } from './palette'
 import { lettersOfPalette, setPalette } from './paletteEdits'
 import type { Project } from './project'
+import { decodeBeads } from './projectEncoding'
 import { motifBlock, motifSize, type Motif } from './shelf'
 
 /** Its Palette is exactly the colors `used`, in their exact hex with their codes. */
@@ -40,14 +40,13 @@ export function motifProject(motif: Motif, name: string): Project {
   return placed.kind === 'changed' ? placed.project : blank
 }
 
-/** One of a whole Frame keeps its shape, settings and turn; any other is a plain Frame round its beads. */
 function motifPlacement(motif: Motif, centre: GridPosition): FrameChange {
   const { frame } = motif
   if (!frame) {
     const { rows, columns } = motifSize(motif)
     return { place: { frame: { rows, columns }, centre, weave: { technique: motif.technique, techniqueSettings: motif.gridSettings }, beads: beadsFromColors(motifBlock(motif).colors) } }
   }
-  const laid = { centre, weave: weaveOf(frame), beads: motifFrameBeads(frame), quarterTurns: frame.quarterTurns ?? 0 }
+  const laid = { centre, weave: weaveOf(frame), beads: decodeBeads(frame.encodedBeads), quarterTurns: frame.quarterTurns ?? 0 }
   return frame.shape ? { custom: { shape: frame.shape, settings: frame.settings ?? {}, ...laid } } : { place: { frame: { rows: frame.rows, columns: frame.columns }, ...laid } }
 }
 

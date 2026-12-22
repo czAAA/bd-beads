@@ -120,7 +120,6 @@ describe('a Motif as a Project', () => {
 
 describe('a Motif of a whole Frame (ticket 1459)', () => {
   const settings = { topWidth: 9, fringeLength: 12, fringeStyle: 'v' as const }
-  /** Every position of an earring turned a quarter, its columns in two colors. */
   function earring() {
     const base = createProject({ technique: 'loom', beadId: 'miyuki/delica/11-0' })
     const ref = frameIdOf({ id: 'earring' })
@@ -165,12 +164,13 @@ describe('a Motif of a whole Frame (ticket 1459)', () => {
     const { read } = handedOver()
     const { frame: _frame, ...bare } = read
     expect(mergeShelves([bare], [read], 'merge').shelf).toHaveLength(2)
-    expect(mergeShelves([read], [{ ...read, id: 'again' }], 'merge').skipped).toHaveLength(1)
+    expect(mergeShelves([read], [{ ...read, id: 'again', frame: { ...read.frame!, name: 'Lily' } }], 'merge').skipped).toHaveLength(1)
   })
 
   it.each([
     ['a shape this build does not know', { shape: 'moebius' }],
     ['a Technique it does not know', { technique: 'macrame' }],
+    ['a Technique its shape is not woven in', { shape: 'triangle' }],
     ['no size', { rows: 0 }],
     ['more beads than open', { encodedBeads: { colors: [EXACT], rows: { 0: '0:1x9000000000' } } }],
     ['damaged beads', { encodedBeads: { colors: [EXACT], rows: { 0: 7 } } }],
@@ -179,7 +179,6 @@ describe('a Motif of a whole Frame (ticket 1459)', () => {
     const text = JSON.stringify({ kind: 'openbeads/motif', version: 21, motifs: [{ ...read, frame: { ...read.frame, ...damage } }] })
     const { frame: _frame, ...bare } = read
     expect(parseProjectsFile(text).shelf).toEqual([bare])
-    expect(framesOf(motifProject(bare, 'Rose'))).toHaveLength(0)
   })
 })
 

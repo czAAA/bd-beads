@@ -1,15 +1,14 @@
 import { readBackground } from './background'
-import type { BeadMap } from './canvas'
 import { normalizeHex } from './color'
-import { isSettingsMap } from './flatWeave'
-import { isFrameShape, settingsOf, type FrameSettings, type FrameShapeId, type QuarterTurns } from './frameShape'
+import { isFrameShape, settingsOf, techniquesOf, type FrameSettings, type FrameShapeId, type QuarterTurns } from './frameShape'
 import type { FrameRef } from './grid'
-import { frameById, weaveOf } from './layerRecord'
+import { frameById } from './layerRecord'
 import { FILE_BEAD_CAP, overSizeGate } from './openingLimits'
 import type { Background, Project } from './project'
-import { decodeBeads, encodeBeads, type EncodedBeads } from './projectEncoding'
+import { encodeBeads, type EncodedBeads } from './projectEncoding'
 import { normalizeProjectName } from './projectName'
 import { storedBeadTotal } from './storedBeadCount'
+import { readWeave } from './storedProject'
 import { isTechnique, type Weave } from './weave'
 
 /** The Frame a Motif was captured from, so it can be laid again as it was. Its Weave is its own: a fringe's Motif is
@@ -31,10 +30,6 @@ export function motifFrameOf(project: Project, ref: FrameRef): MotifFrame | unde
   return frame && readMotifFrame({ ...frame, encodedBeads: encodeBeads(frame.beads) })
 }
 
-export function motifFrameBeads(frame: MotifFrame): BeadMap {
-  return decodeBeads(frame.encodedBeads)
-}
-
 const isLength = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0
 
 function readBeads(stored: unknown): EncodedBeads | undefined {
@@ -50,12 +45,12 @@ function readBeads(stored: unknown): EncodedBeads | undefined {
 /** None for one this build can't lay (a shape or Technique added since): the Motif then stays its beads alone. */
 export function readMotifFrame(stored: unknown): MotifFrame | undefined {
   const frame = (stored ?? {}) as Partial<Record<keyof MotifFrame, unknown>>
-  const { technique, techniqueSettings, staggerStart, rows, columns, shape, quarterTurns } = frame
+  const { technique, rows, columns, shape, quarterTurns } = frame
   if (!isTechnique(technique) || !isLength(rows) || !isLength(columns) || rows * columns > FILE_BEAD_CAP) return undefined
-  if (shape !== undefined && !isFrameShape(shape)) return undefined
+  if ((shape !== undefined && !isFrameShape(shape)) || !techniquesOf({ shape }).includes(technique)) return undefined
   const encodedBeads = readBeads(frame.encodedBeads)
   if (!encodedBeads) return undefined
-  const weave = weaveOf({ technique, ...(isSettingsMap(techniqueSettings) ? { techniqueSettings } : {}), ...(typeof staggerStart === 'number' ? { staggerStart } : {}) })
+  const weave = readWeave(technique, frame as Partial<Weave>)
   const settings = shape && settingsOf({ shape, settings: (frame.settings ?? {}) as FrameSettings, ...weave })
   const name = typeof frame.name === 'string' ? normalizeProjectName(frame.name) : ''
   const background = readBackground(frame.background)
