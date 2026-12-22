@@ -10,63 +10,58 @@ import type { GridProject, LayeredProject, StoredLayer } from './storedProject'
 import { roundedMm } from './table'
 import { settingsOffDefault, type Weave } from './weave'
 
-/** The compact form a Project's beads are stored in (ADR 0009, ADR 0026): a per-Project color table plus, per row with
- * a bead, its first column and runs of table indexes. Not indexes into the Palette (a bead may hold any hex): it
- * describes the beads as they stand now. */
+/** A per-Project color table plus, per row with a bead, its first column and runs of table indexes (ADR 0009). Not
+ * indexes into the Palette: a bead may hold any hex. */
 export interface EncodedBeads {
-  /** Every distinct hex on the canvas, in the order the beads first use it. */
+  /** In the order the beads first use them. */
   colors: string[]
   /** Per row with a bead, keyed by row: `"<first column>:<runs>"`, runs as color-table indexes (`"3"`, `"3x40"`; 0
    * is a gap). */
   rows: Record<string, string>
 }
 
-/** The Frame as stored (ADR 0066): its place and size, its name, and its own beads in the same compact form, counted
- * from the Frame's first row and column; its Folded beads beside them, where it has any (file version 10, ticket 0638).
- * Its Frame shape is stored as `kind`, the name it had before ADR 0079, so every build reads it alike. */
+/** Beads count from the Frame's first row and column. The Frame shape is stored as `kind`, the name it had before
+ * ADR 0079, so every build reads it alike. */
 type EncodedFrame = Omit<FrameSheet, 'beads' | 'folded' | 'shape'> & FlatWeave & { kind?: unknown; encodedBeads: EncodedBeads; encodedFolded?: EncodedBeads }
 
-/** A Project as a file (versions 4 to 11) and the library (version 4) stored it before its layers: the Canvas's beads,
- * and the Frame with its own. Each layer's settings are its map as the app holds it (file version 11, ticket 0636);
+/** File versions 4 to 11 and library version 4, before layers. Each layer's settings are a map from file version 11;
  * before, its Brick block was flat. Read only. */
 export type EncodedFlatProject = Omit<FlatProject, 'beads' | 'frame'> & FlatWeave & { encodedBeads: EncodedBeads; frame?: EncodedFrame }
 
-/** A layer as a file (version 13) and the library (version 6) store it (ADR 0079, ticket 0664): all it holds, its beads
- * compact. A Frame keeps its own angle and centre on the table (file 15, library 7); since file 18 (library 10, ticket
- * 1237) a quarter turn and `centreMm`, in mm from the Canvas's origin. The Canvas's `orientation` is a quarter turn. */
+/** File version 13, library version 6. A Frame keeps its own angle and centre on the table (file 15, library 7);
+ * since file 18 (library 10) a quarter turn and `centreMm`, in mm from the Canvas's origin. The Canvas's
+ * `orientation` is a quarter turn. */
 export type EncodedLayer = Omit<StoredLayer, 'beads' | 'folded' | 'quarterTurns'> & { encodedBeads: EncodedBeads; encodedFolded?: EncodedBeads }
 
-/** A Project as a file (version 13) and the library (version 6) store it (ticket 0664): what is one per file, and its
- * layers in order, the Canvas first; how many backgrounds the list their positions are in held (ticket 1000); since file
- * version 16 (library 8) its Palette in sections (ADR 0103). */
+/** File version 13, library version 6. `backgroundPositions` is how many backgrounds the list their positions are in
+ * held; since file version 16 (library 8) the Palette is in sections (ADR 0103). */
 export type EncodedProject = Omit<Project, 'layers' | 'palette' | 'paletteCodes'> & Pick<LayeredProject, 'backgroundPositions' | 'lettersByLayer' | 'progressByDrop'> & ReturnType<typeof storedPalette> & { layers: EncodedLayer[] }
 
-/** A Project as stored before the Canvas (ADR 0009's original shape): `columns` × `rows` cells as row-major runs.
- * Read only. */
+/** Before the Canvas: `columns` × `rows` cells as row-major runs (ADR 0009). Read only. */
 interface EncodedCells {
   colors: string[]
   runs: string
 }
 export type EncodedGridProject = Omit<GridProject, 'grid'> & { cells: EncodedCells }
 
-/** The run index for an empty position. Real colors start at 1, so `colors` holds no placeholder for "nothing". */
+/** Real colors start at 1, so `colors` holds no placeholder for "nothing". */
 const EMPTY_INDEX = 0
 
 const RUN_SEPARATOR = ','
-/** Separates a run's index from its length; absent for a run of one bead, which is the common case on a busy row. */
+/** Between a run's index and its length; absent for a run of one bead, the common case on a busy row. */
 const LENGTH_MARKER = 'x'
 const START_SEPARATOR = ':'
 
-/** A row's beads as runs of one color (undefined for a gap), from its first column: what its stored string is made of
- * once the color table numbers the colors. */
+/** From the row's first column, undefined for a gap: what its stored string is made of once the color table numbers
+ * the colors. */
 interface RowRuns {
   first: number
   colors: (string | undefined)[]
   lengths: number[]
 }
 
-/** Each row's runs, kept for that row object: an edit replaces only the rows it changes, so a save after it reads
- * those rows alone and not every bead of a huge layer (ticket 0716). */
+/** Kept per row object: an edit replaces only the rows it changes, so a save after it reads those rows alone and not
+ * every bead of a huge layer. */
 const rowRunsCache = new WeakMap<Record<number, string>, RowRuns>()
 
 function rowRunsOf(cells: Record<number, string>): RowRuns {
@@ -99,7 +94,7 @@ function encodeBeads(beads: BeadMap): EncodedBeads {
   const slotByColor = new Map<string, number>()
   const rows: Record<string, string> = {}
 
-  /** This color's run index, adding it to the table if it's new. One-based, since EMPTY_INDEX has claimed zero. */
+  /** One-based, since EMPTY_INDEX has claimed zero. */
   function slotFor(color: string): number {
     const known = slotByColor.get(color)
     if (known !== undefined) {
@@ -127,8 +122,7 @@ function encodeBeads(beads: BeadMap): EncodedBeads {
   return { colors, rows }
 }
 
-/** The color-table index of each position a stored run list covers, in order. A run that is not a number reads as
- * empty. */
+/** In order. A run that is not a number reads as empty. */
 function expandRuns(runs: string): number[] {
   const indexes: number[] = []
   if (runs === '') {
@@ -145,8 +139,8 @@ function expandRuns(runs: string): number[] {
   return indexes
 }
 
-/** One stored row read back: its beads by column, the runs a save writes them from again, and the colors in the order
- * `Object.values` lists them (columns from 0 up first, then the negative ones). */
+/** Its beads by column, the runs a save writes them from again, and the colors in the order `Object.values` lists
+ * them (columns from 0 up first, then the negative ones). */
 function decodeRow(entry: string, colors: readonly string[]): { cells: Record<number, string>; runs: RowRuns; inOrder: string[] } | undefined {
   const split = entry.indexOf(START_SEPARATOR)
   let column = Number(entry.slice(0, split))
@@ -190,9 +184,8 @@ function decodeRow(entry: string, colors: readonly string[]): { cells: Record<nu
   return { cells, runs, inOrder: [...new Set([...ahead, ...behind])] }
 }
 
-/** The beads a compact encoding holds, by position (ticket 0716: what it reads on the way is kept, so a huge layer just
- * opened is not walked again for them).
- * @internal Its test reads a layer's encoding back; the app reads it through `decodeProject`. */
+/** What it reads on the way is kept, so a huge layer just opened is not walked again for it. @internal Its test
+ * reads a layer's encoding back; the app reads it through `decodeProject`. */
 export function decodeBeads({ colors, rows }: EncodedBeads): BeadMap {
   const beads: BeadMap = {}
   let count = 0
@@ -214,7 +207,7 @@ export function decodeBeads({ colors, rows }: EncodedBeads): BeadMap {
   return beads
 }
 
-/** Expands the original compact cells to `rows` × `columns`; runs that don't add up still yield a usable grid. */
+/** Runs that don't add up still yield a usable grid. */
 function decodeCells({ colors, runs }: EncodedCells, columns: number, rows: number): Grid {
   const flat = expandRuns(runs).map((index) => (index === EMPTY_INDEX ? null : (colors[index - 1] ?? null)))
   return Array.from({ length: rows }, (_row, row) =>
@@ -222,26 +215,23 @@ function decodeCells({ colors, runs }: EncodedCells, columns: number, rows: numb
   )
 }
 
-/** A layer as a file stores its Weave (ticket 0636): its settings map as the app holds it, a setting at its default left
- * out and the map with it when nothing is left. */
+/** A setting at its default is left out, and the map with it when nothing is left. */
 function savedWeave<T extends Weave>({ techniqueSettings, ...layer }: T): Omit<T, 'techniqueSettings'> & Pick<Weave, 'techniqueSettings'> {
   const changed = settingsOffDefault(techniqueSettings)
   return { ...layer, ...(Object.keys(changed).length > 0 ? { techniqueSettings: changed } : {}) }
 }
 
-/** A stored Frame as the app holds it: a `kind` naming a Frame shape this build knows is its shape; any other (an
- * older file's "rectangular", or a shape added since) is a Frame without one. */
+/** A `kind` naming a Frame shape this build knows is its shape; any other (an older file's "rectangular", or a shape
+ * added since) is a Frame without one. */
 function decodeFrame({ encodedBeads, encodedFolded, kind, ...place }: EncodedFrame): FrameSheet & FlatWeave {
   const folded = encodedFolded && decodeBeads(encodedFolded)
   return { ...place, ...(isFrameShape(kind) ? { shape: kind } : {}), beads: decodeBeads(encodedBeads), ...(folded && hasBeads(folded) ? { folded } : {}) }
 }
 
-/** A Project as a file and the library store it (ticket 0664): default layer settings left out, beads compact, a Frame's
- * place on the Table (1237), Background positions of the list of three (1000), each layer's own Letters switch (1092), Row
- * progress counted by Drop (1438), and the Palette in its sections (file version 16, ADR 0103). */
+/** For a file and the library alike. */
 export function encodeProject(project: Project): EncodedProject {
   const [{ origin, ...canvas }, ...frames] = project.layers
-  // A file's Table has its origin at the Canvas's: each Frame's centre is kept from there (ticket 1188).
+  // A file's Table has its origin at the Canvas's.
   const centreOf = (frame: FrameLayer) => ({ x: frame.centre.x - (origin?.x ?? 0), y: frame.centre.y - (origin?.y ?? 0) })
   const { palette, paletteCodes, ...rest } = project
   return { ...rest, ...storedPalette(palette, paletteCodes), backgroundPositions: BACKGROUND_POSITIONS, lettersByLayer: true, progressByDrop: true, layers: [encodeLayer(canvas), ...frames.map((frame) => encodeFrame(frame, centreOf(frame)))] }
@@ -256,15 +246,15 @@ function encodeLayer(layer: Project['layers'][number]): EncodedLayer {
   }
 }
 
-/** A Frame as file version 18 stores it: its own quarter turn and its centre on the Table in mm (kept to a millionth of
- * a mm), not its Canvas position; `quarterTurns` is read from the angle, so it is not kept. */
+/** Its own quarter turn and its centre on the Table in mm (kept to a millionth); `quarterTurns` is read from the
+ * angle, so it is not kept. */
 function encodeFrame(frame: FrameLayer, centre: { x: number; y: number }): EncodedLayer {
   const { quarterTurns: _turns, centre: _centre, ...rest } = frame as FrameLayer & { quarterTurns?: unknown }
   return { ...encodeLayer(rest as FrameLayer), centreMm: { x: roundedMm(centre.x), y: roundedMm(centre.y) } }
 }
 
-/** The Project a file version 13 to 21 or library version 6 to 12 value holds (ticket 0664); it still goes through
- * normalizeProject. A Frame stored before version 15 has its orientation read back as its quarter turns on the Canvas. */
+/** File versions 13 to 21, library versions 6 to 12; still goes through normalizeProject. A Frame stored before
+ * version 15 has its orientation read back as its quarter turns on the Canvas. */
 export function decodeProject(encoded: EncodedProject): LayeredProject {
   const [canvas, ...frames] = encoded.layers.map(decodeLayer)
   const earlier = ({ orientation, ...frame }: StoredLayer): StoredLayer => ({ ...frame, ...(typeof orientation === 'number' ? { quarterTurns: (orientation / 90) as QuarterTurns } : {}) })
@@ -276,21 +266,20 @@ function decodeLayer({ encodedBeads, encodedFolded, ...layer }: EncodedLayer): S
   return { ...layer, beads: decodeBeads(encodedBeads), ...(folded && hasBeads(folded) ? { folded } : {}) }
 }
 
-/** The Project a file version 12 or library version 5 value holds: as version 13's, each layer's Brick block read as
- * brick stitch's Drop (ticket 0691). */
+/** File version 12, library version 5: as version 13's, each layer's Brick block read as brick stitch's Drop. */
 export function decodeVersionTwelveProject(encoded: EncodedProject): LayeredProject {
   const project = decodeProject(encoded)
   return { ...project, layers: project.layers.map(renamedBrickBlock) }
 }
 
-/** The Project a file version 11 value holds, flat as before its layers (ticket 0664), each Weave's settings a map
- * whose Brick block is read as brick stitch's Drop (ticket 0691); it still goes through normalizeProject. */
+/** Flat as before its layers, each Weave's settings a map whose Brick block is read as brick stitch's Drop; still
+ * goes through normalizeProject. */
 export function decodeVersionElevenProject(encoded: EncodedFlatProject): SavedProject {
   return renamedBrickBlocks(decodedFlat(encoded))
 }
 
-/** The Project a value of file version 4 to 10, or of the library, holds: each layer's flat Brick block read into its
- * settings map (ticket 0636) as brick stitch's Drop (ticket 0691). */
+/** File versions 4 to 10, and the library: each layer's flat Brick block is read into its settings map as brick
+ * stitch's Drop. */
 export function decodeFlatProject(encoded: EncodedFlatProject): SavedProject {
   return liftFlatWeave(decodedFlat(encoded))
 }
@@ -299,8 +288,8 @@ function decodedFlat({ encodedBeads, frame, ...rest }: EncodedFlatProject): Save
   return { ...rest, beads: decodeBeads(encodedBeads), ...(frame ? { frame: decodeFrame(frame) } : {}) }
 }
 
-/** The Project a library value of version 2 holds (before the Canvas, ADR 0026), its flat Brick block in its settings
- * map; it still goes through normalizeProject, which gives it a Frame the size of its grid. */
+/** Library version 2, before the Canvas; still goes through normalizeProject, which gives it a Frame the size of its
+ * grid. */
 export function decodeGridProject({ cells, ...rest }: EncodedGridProject): GridProject {
   return liftFlatWeave({ ...rest, grid: decodeCells(cells, rest.columns, rest.rows) })
 }
