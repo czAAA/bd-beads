@@ -28,6 +28,7 @@ const META = 'meta'
 const BY_FORMAT = 'format'
 export const MOVED_FLAG = 'openbeads:library-in-indexeddb'
 const OLD_LIBRARY = 'old-library'
+const UNFINISHED_COPY = 'unfinished-copy'
 
 /** A record of a format not in READ_FORMATS is left alone. @internal Tests read records with it. */
 export const RECORD_FORMAT = 6
@@ -53,6 +54,13 @@ interface OldLibraryMemo {
    * removal waits on. */
   since?: number
   starts?: number
+}
+
+/** The stamp of each record a copy wrote, by id, kept until the device is marked as moved. A record still under its
+ * stamp is a leftover of that copy; any other may be the only one of a real Project. */
+interface UnfinishedCopy {
+  key: string
+  stamps: Record<string, string>
 }
 
 const wrap = <T>(request: IDBRequest<T>): Promise<T> =>
@@ -167,56 +175,80 @@ export function libraryConnection(): LibraryConnection {
 
 // --- The copy -----------------------------------------------------------------------------------------------------------
 
-/** In one transaction, read back and compared; only then is the old library remembered in `meta`. The old key is
- * never written or deleted here. An empty, missing or unreadable library copies nothing. */
+interface OldEntry {
+  stored: string
+  summary: ProjectSummary | undefined
+}
+
+/** Clears an earlier unfinished copy's leftovers, writes `entries` and notes what it wrote, in one transaction. */
+async function writeCopy(db: IDBDatabase, entries: ReadonlyMap<string, OldEntry>): Promise<LibraryRecord[]> {
+  const transaction = db.transaction([PROJECTS, META], 'readwrite')
+  const store = transaction.objectStore(PROJECTS)
+  const meta = transaction.objectStore(META)
+  const written: LibraryRecord[] = []
+  const earlier = meta.get(UNFINISHED_COPY) as IDBRequest<UnfinishedCopy | undefined>
+  const existing = store.getAll() as IDBRequest<LibraryRecord[]>
+  existing.onsuccess = () => {
+    const real = new Map<string, LibraryRecord>()
+    for (const record of existing.result) {
+      if (earlier.result?.stamps[record.id] !== record.stamp) real.set(record.id, record)
+      else if (!entries.has(record.id)) store.delete(record.id)
+    }
+    for (const [id, { stored, summary }] of entries) {
+      const kept = real.get(id)
+      if (kept && (!known(kept) || !summary || (kept.summary && lastSaved(kept.summary) >= lastSaved(summary)))) continue
+      const record = recordOf(id, stored, summary)
+      store.put(record)
+      written.push(record)
+    }
+    const stamps = Object.fromEntries(written.map(({ id, stamp }) => [id, stamp]))
+    meta.put({ key: UNFINISHED_COPY, stamps } satisfies UnfinishedCopy)
+  }
+  await finished(transaction)
+  return written
+}
+
+export async function forgetUnfinishedCopy(db: IDBDatabase): Promise<void> {
+  const transaction = db.transaction(META, 'readwrite')
+  transaction.objectStore(META).delete(UNFINISHED_COPY)
+  await finished(transaction)
+}
+
+/** Read back and compared; only then is the old library remembered in `meta`. The old key is never written or deleted
+ * here. A missing or unreadable library copies nothing. */
 export async function copyOldLibrary(db: IDBDatabase): Promise<void> {
   const raw = readKey(localStorage, STORAGE_KEY)
-  const entries = new Map<string, { stored: string; summary: ProjectSummary | undefined }>()
-  let readable = raw !== null
-  if (raw !== null) {
-    try {
-      for (const [id, record] of parseRecords(raw)) {
-        const stored = stampOf(record)
-        entries.set(id, {
-          stored,
-          summary: projectSummaryOf(JSON.parse(stored)),
-        })
-      }
-    } catch {
-      entries.clear()
-      readable = false
+  // The app never takes the old key out before the move, so without it the localStorage was lost and the records of an
+  // unfinished copy are the only ones left.
+  if (raw === null) return forgetUnfinishedCopy(db)
+  const entries = new Map<string, OldEntry>()
+  try {
+    for (const [id, record] of parseRecords(raw)) {
+      const stored = stampOf(record)
+      entries.set(id, {
+        stored,
+        summary: projectSummaryOf(JSON.parse(stored)),
+      })
     }
+  } catch {
+    return
   }
-  if (entries.size > 0) {
-    const write = db.transaction(PROJECTS, 'readwrite')
-    const store = write.objectStore(PROJECTS)
-    // A failed copy left earlier: the old library is the truth until the flag is set, so records it no longer holds go.
-    for (const format of READ_FORMATS) {
-      const existing = store.index(BY_FORMAT).getAllKeys(format)
-      existing.onsuccess = () => {
-        for (const key of existing.result) if (!entries.has(String(key))) store.delete(key)
-      }
-    }
-    for (const [id, { stored, summary }] of entries) store.put(recordOf(id, stored, summary))
-    await finished(write)
-    const back = db.transaction(PROJECTS, 'readonly')
-    const read = await wrap(back.objectStore(PROJECTS).getAll() as IDBRequest<LibraryRecord[]>)
-    const copied = new Map(read.filter(known).map((record) => [record.id, record.stored]))
-    for (const [id, { stored }] of entries) {
-      if (copied.get(id) !== stored) throw new Error(`The copy of Project ${id} does not match`)
-    }
+  const written = await writeCopy(db, entries)
+  const back = db.transaction(PROJECTS, 'readonly')
+  const read = await wrap(back.objectStore(PROJECTS).getAll() as IDBRequest<LibraryRecord[]>)
+  const copied = new Map(read.map((record) => [record.id, record.stored]))
+  for (const { id, stored } of written) {
+    if (copied.get(id) !== stored) throw new Error(`The copy of Project ${id} does not match`)
   }
-  if (readable && raw !== null) {
-    const memo: OldLibraryMemo = {
-      key: OLD_LIBRARY,
-      digest: digestOf(raw),
-      projects: Object.fromEntries([...entries].map(([id, { stored }]) => [id, digestOf(stored)])),
-      ...waitFromNow(),
-    }
-    const remember = db.transaction(META, 'readwrite')
-    remember.objectStore(META).put(memo)
-    await finished(remember)
+  const memo: OldLibraryMemo = {
+    key: OLD_LIBRARY,
+    digest: digestOf(raw),
+    projects: Object.fromEntries([...entries].map(([id, { stored }]) => [id, digestOf(stored)])),
+    ...waitFromNow(),
   }
+  const remember = db.transaction(META, 'readwrite')
+  remember.objectStore(META).put(memo)
+  await finished(remember)
 }
 
 // --- The old library, taken in -----------------------------------------------------------------------------------------

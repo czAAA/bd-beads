@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-22",
+  "kind": "fixed",
+  "line": {
+    "en": "Projects you delete no longer come back at the next start when the app could not finish moving your library to its new storage",
+    "ru": "Удалённые проекты больше не возвращаются при следующем запуске, если приложение не смогло до конца перенести библиотеку в новое хранилище",
+    "uk": "Видалені проєкти більше не повертаються під час наступного запуску, якщо застосунок не зміг до кінця перенести бібліотеку в нове сховище",
+    "be": "Выдаленыя праекты больш не вяртаюцца пры наступным запуску, калі праграма не змагла да канца перанесці бібліятэку ў новае сховішча",
+    "zh": "如果应用未能把项目库完整移到新的存储位置，已删除的项目不会再在下次启动时重新出现",
+    "es": "Los proyectos que eliminas ya no vuelven al abrir la aplicación de nuevo cuando no se pudo terminar de pasar la biblioteca a su nuevo almacenamiento",
+    "pl": "Usunięte projekty nie wracają już przy następnym uruchomieniu, gdy aplikacja nie zdołała dokończyć przenoszenia biblioteki do nowej pamięci"
+  }
+}
