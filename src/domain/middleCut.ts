@@ -1,8 +1,7 @@
-/** The mark that stands for the characters a middle cut leaves out. */
 const MARK = '…'
 
-/** `text` as one line that `fits`: whole when it fits, otherwise its start and end kept round "…" with as many characters
- * as fit, so a file name keeps both what it begins with and its extension (ticket 0929). Cuts between code points. */
+/** Whole when it fits, otherwise its start and end round "…", so a file name keeps both what it begins with and its
+ * extension. Cuts between code points. */
 export function middleCut(text: string, fits: (candidate: string) => boolean): string {
   if (fits(text)) return text
   const chars = Array.from(text)

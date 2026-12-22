@@ -1,7 +1,6 @@
 import { clamp } from './clamp'
 
-// A cell's color is a hex (ADR 0002), and this is the one module that reads, writes, mixes and compares one
-// (ticket 0612). A caller that needs a color anyway keeps its own fallback.
+// The one module that reads, writes, mixes and compares a hex (ADR 0002).
 
 export interface Rgb {
   r: number
@@ -9,12 +8,10 @@ export interface Rgb {
   b: number
 }
 
-/** White as channels: what a tint or a brightened bead moves toward. */
 export const WHITE: Readonly<Rgb> = { r: 255, g: 255, b: 255 }
-/** Black as channels: what a darkened step moves toward. */
 export const BLACK: Readonly<Rgb> = { r: 0, g: 0, b: 0 }
 
-/** A `#rgb` or `#rrggbb` hex as its channels, or undefined for anything else: the one place a hex is read. */
+/** `#rgb` or `#rrggbb`; undefined for anything else. */
 export function fromHex(hex: string): Rgb | undefined {
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex)
   if (!match) {
@@ -25,33 +22,30 @@ export function fromHex(hex: string): Rgb | undefined {
   return { r: (value >> 16) & 0xff, g: (value >> 8) & 0xff, b: value & 0xff }
 }
 
-/** A hex's channels; every hex a Project stores is well formed, and anything else reads as black. */
+/** Every hex a Project stores is well formed; anything else reads as black. */
 export function channelsOf(hex: string): Rgb {
   return fromHex(hex) ?? { r: 0, g: 0, b: 0 }
 }
 
-/** The `#rrggbb` a grid cell stores, lowercase, the same shape a Palette's own hexes are written in: each channel
- * rounded and held inside 0 to 255, so a mix can be written straight back. */
+/** Lowercase, each channel rounded and held inside 0 to 255, so a mix can be written straight back. */
 export function toHex({ r, g, b }: Rgb): string {
   const byte = (channel: number) => clamp(Math.round(channel), 0, 255).toString(16).padStart(2, '0')
   return `#${byte(r)}${byte(g)}${byte(b)}`
 }
 
-/** A Custom color as the Palette keeps it: lowercase `#rrggbb`, the shape every grid cell stores; undefined for
- * anything else, the short `#rgb` form included. */
+/** Undefined for anything but `#rrggbb`, the short `#rgb` form included. */
 export function normalizeHex(hex: string): string | undefined {
   const lower = hex.trim().toLowerCase()
   return lower.length === 7 && fromHex(lower) ? lower : undefined
 }
 
-/** `from` moved `amount` (0 to 1) of the way toward `to`, channel by channel and unrounded: a tint, a shade, or `to`
- * laid over `from` at `amount` opacity. */
+/** `amount` is 0 to 1; the channels come out unrounded. */
 export function mix(from: Rgb, to: Rgb, amount: number): Rgb {
   const channel = (a: number, b: number) => a * (1 - amount) + b * amount
   return { r: channel(from.r, to.r), g: channel(from.g, to.g), b: channel(from.b, to.b) }
 }
 
-/** WCAG 2's relative luminance, 0 for black to 1 for white: what contrast with a mark or a letter is judged on. */
+/** WCAG 2's, 0 for black to 1 for white. */
 export function relativeLuminance({ r, g, b }: Rgb): number {
   const linear = (channel: number) => {
     const value = channel / 255
@@ -60,37 +54,36 @@ export function relativeLuminance({ r, g, b }: Rgb): number {
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
 }
 
-/** WCAG 2's contrast ratio between two colors, 1 to 21: rulers on the Canvas color want 4.5 (ticket 0653). */
+/** WCAG 2's, 1 to 21. */
 export function contrastRatio(a: Rgb, b: Rgb): number {
   const [high, low] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x)
   return (high + 0.05) / (low + 0.05)
 }
 
-/** The relative luminance where black and white have the same contrast ratio with a color: sqrt(1.05 * 0.05) - 0.05.
- * Above it a dark mark or letter reads better, below it a light one (`--print-letter-balance`). */
+/** Where black and white have the same contrast ratio with a color: sqrt(1.05 * 0.05) - 0.05. Above it a dark mark
+ * or letter reads better, below it a light one (`--print-letter-balance`). */
 export const BLACK_WHITE_BALANCE = 0.1791
 
-/** A rougher brightness, 0 to 255: the channels as stored weighed as CSS grayscale() does, with no gamma. A bead's
- * grey and whether it is near-black are judged on it, so the canvas matches what the DOM grid showed. */
+/** 0 to 255, weighed as CSS grayscale() does, with no gamma. */
 export function luma({ r, g, b }: Rgb): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/** A color in OKLab (Björn Ottosson's perceptual space): `l` is lightness, 0 for black to 1 for white; `a` runs
- * green to red and `b` blue to yellow. Equal steps in it look about equally different, which RGB's don't. */
+/** `l` is lightness, 0 for black to 1 for white; `a` runs green to red and `b` blue to yellow. Equal steps look
+ * about equally different, which RGB's don't. */
 export interface Oklab {
   l: number
   a: number
   b: number
 }
 
-/** A channel, 0 to 255 as stored, as the linear light it stands for (the sRGB transfer curve undone). */
+/** The sRGB transfer curve undone, from 0 to 255. */
 function linear(channel: number): number {
   const value = channel / 255
   return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
 }
 
-/** A color's place in OKLab, what colorDistance measures between: convert a color once to compare it with many. */
+/** Convert a color once to compare it with many. */
 export function toOklab({ r, g, b }: Rgb): Oklab {
   const red = linear(r)
   const green = linear(g)
@@ -105,27 +98,24 @@ export function toOklab({ r, g, b }: Rgb): Oklab {
   }
 }
 
-/** How different two colors look: straight-line distance in OKLab (ΔEOK, ticket 0634), 1 from black to white. The
- * one distance Convert image and the Palette's nearest color both snap by; plain RGB distance misjudged hue. */
+/** ΔEOK, 1 from black to white. Plain RGB distance misjudges hue. */
 export function colorDistance(a: Oklab, b: Oklab): number {
   return Math.sqrt((a.l - b.l) ** 2 + (a.a - b.a) ** 2 + (a.b - b.b) ** 2)
 }
 
-/** A color in CIELAB (D65 white): `l` is lightness L*, 0 for black to 100 for white; `a` and `b` its hue and chroma.
- * The Canvas's tiles step their lightness in it (ticket 1001, BeadBoard card, Tonal tiles). */
+/** D65 white; `l` is lightness L*, 0 for black to 100 for white. */
 export interface Cielab {
   l: number
   a: number
   b: number
 }
 
-/** D65's white in XYZ, which CIELAB is measured from. */
+/** D65's white in XYZ. */
 const D65 = { x: 0.95047, y: 1, z: 1.08883 }
-/** CIELAB's two constants: where its cube root gives way to a straight line near black. */
+/** Where CIELAB's cube root gives way to a straight line near black. */
 const LAB_EPSILON = 216 / 24389
 const LAB_KAPPA = 24389 / 27
 
-/** A color's place in CIELAB. */
 export function toCielab({ r, g, b }: Rgb): Cielab {
   const [red, green, blue] = [linear(r), linear(g), linear(b)]
   const f = (t: number) => (t > LAB_EPSILON ? Math.cbrt(t) : (LAB_KAPPA * t + 16) / 116)
@@ -135,7 +125,7 @@ export function toCielab({ r, g, b }: Rgb): Cielab {
   return { l: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) }
 }
 
-/** A CIELAB color back as channels, unrounded and held inside 0 to 255 (what toHex writes). */
+/** Held inside 0 to 255, unrounded. */
 export function fromCielab({ l, a, b }: Cielab): Rgb {
   const fy = (l + 16) / 116
   const inverse = (t: number) => (t ** 3 > LAB_EPSILON ? t ** 3 : (116 * t - 16) / LAB_KAPPA)

@@ -1,11 +1,10 @@
 import { describeWeave, type Weave } from '../weave'
 import type { Role, RoleBead } from './roles'
 
-/** The four motifs a Ring or Band repeats along its length (ticket 1336). */
 export type StripMotif = 'stripes' | 'chevrons' | 'diamonds' | 'plaid'
 
-/** A bead's place on a strip, in bead widths: `u` along the length from its start, `L` the length, `v` across from the
- * middle (signed) on a strip `W` beads wide. */
+/** In bead widths: `u` along the length from its start, `L` the length, `v` across from the middle (signed) on a
+ * strip `W` beads wide. */
 interface StripPlace {
   u: number
   L: number
@@ -13,9 +12,9 @@ interface StripPlace {
   W: number
 }
 
-/** Where every bead of a `rows` × `columns` strip lies, read from the bead centres of its Weave, so brick stitch and loom
- * work as peyote does. `lengthDown` says whether the length runs down the rows (peyote, loom) or along them (brick).
- * @internal The tests check the places; the app reads them through `stripMotif`. */
+/** Read from the bead centres of the strip's Weave, so brick stitch and loom work as peyote does. `lengthDown`: the
+ * length runs down the rows (peyote, loom), not along them (brick). @internal The tests check the places; the app
+ * reads them through `stripMotif`. */
 export function stripPlaces(rows: number, columns: number, weave: Weave, lengthDown: boolean): (StripPlace & { row: number; column: number })[] {
   const aspect = describeWeave(weave).cellAspect
   const centre = describeWeave(weave).center
@@ -39,7 +38,7 @@ export function stripPlaces(rows: number, columns: number, weave: Weave, lengthD
   }))
 }
 
-/** A repeat of period P centred on the length, the rest split evenly at both ends: a place's phase, 0 to P. */
+/** From 0 to `period`, the repeat centred on the length and the rest split evenly at both ends. */
 function phase({ u, L }: StripPlace, period: number): number {
   const repeats = Math.max(1, Math.floor(L / period))
   return (((u - (L - repeats * period) / 2) % period) + period) % period
@@ -84,7 +83,7 @@ const MOTIFS: Readonly<Record<StripMotif, Motif>> = {
   },
 }
 
-/** A Ring's or Band's design: its motif repeated along the length with both ends matched at the clasp. */
+/** Both ends match at the clasp. */
 export function stripMotif(motif: StripMotif, rows: number, columns: number, weave: Weave, lengthDown: boolean): RoleBead[] {
   return stripPlaces(rows, columns, weave, lengthDown).map((place) => ({ row: place.row, column: place.column, role: MOTIFS[motif](place) }))
 }

@@ -10,11 +10,7 @@ import { coversOf } from './sheets'
 import { mod, staggerOf } from './stagger'
 import { describeWeave, positionStep } from './weave'
 
-// Merge into Canvas (ticket 1283): Remove Frame's answer that keeps the Frame's picture, its beads put on the Canvas
-// where they lie.
-
-/** Why a Frame can't be merged: it has a Frame shape, whose beads keep no Canvas rows, or it isn't woven in the Canvas's
- * Technique (and its settings) and turned the same way. */
+/** `shape`: its beads keep no Canvas rows. `weave`: not the Canvas's Technique, settings and turn. */
 export type MergeBlock = 'shape' | 'weave'
 
 export function mergeBlock(project: Layered, ref: FrameRef): MergeBlock | undefined {
@@ -26,8 +22,7 @@ export function mergeBlock(project: Layered, ref: FrameRef): MergeBlock | undefi
   return alike ? undefined : 'weave'
 }
 
-/** The Canvas position the Frame's first bead goes to: where its middle lies, moved to the nearest line the Frame's
- * stagger starts on (`Weave.staggerStart`, ticket 1403), so every row keeps its stagger. */
+/** Where its middle lies, moved to the nearest line the Frame's stagger starts on, so every row keeps its stagger. */
 function landingCorner(project: Project, ref: FrameRef): GridPosition {
   const { rows, columns } = frameById(project, ref)!
   const weave = canvasWeave(project)
@@ -47,9 +42,7 @@ function landingCorner(project: Project, ref: FrameRef): GridPosition {
   return stagger.along === 'rows' ? { row: landed, column } : { row, column: landed }
 }
 
-/** The Canvas's beads with the Frame's merged in: what the Frame hid is cleared, and each bead it shows is put the same
- * number of rows and columns from its first as in the Frame. Folded beads, out of sight, go with the Frame. The Frame
- * itself stays: the caller removes it. */
+/** What the Frame hid is cleared. Folded beads, out of sight, are not merged. The caller removes the Frame. */
 export function mergedIntoCanvas(project: Project, ref: FrameRef): Project {
   const under = coversOf(project).find((cover) => cover.ref === ref)?.frame
   const corner = landingCorner(project, ref)

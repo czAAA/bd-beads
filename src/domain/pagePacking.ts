@@ -1,18 +1,18 @@
 import type { StripSource } from './pngEncoder'
 
-// How a page's picture is packed (ticket 1142, ADR 0043): only the bytes, never the drawing. A page of words becomes a
-// 256-color picture, a page of beads is filtered when that is smaller, and none comes out bigger than full color unfiltered.
+// Only the bytes, never the drawing (ADR 0043). A page of words becomes a 256-color picture, a page of beads is
+// filtered when that is smaller, and none comes out bigger than full color unfiltered.
 
-/** A page packed: zlib scanlines, each led by its PNG filter byte, of RGB pixels or of indexes into `palette`. */
+/** Zlib scanlines, each led by its PNG filter byte, of RGB pixels or of indexes into `palette`. */
 export interface PackedPage {
   width: number
   height: number
   flate: Uint8Array[]
-  /** The 256 colors or fewer a pixel indexes (R, G, B bytes in turn); absent for a full-color page. */
+  /** R, G, B bytes in turn, 256 colors at most; absent for a full-color page. */
   palette?: Uint8Array
 }
 
-/** A page keeps its 256 colors only while at most this share of its pixels would change (the smoothing shades). */
+/** Of the page's pixels (the smoothing shades); more, and it stays full color. */
 const MAX_CHANGED_SHARE = 0.001
 const PALETTE_SIZE = 256
 /** More distinct colors than this and a page is a picture of beads: it is not counted further. */
@@ -20,7 +20,7 @@ const COLOR_LIMIT = 5_000
 
 const packed = (color: number) => [(color >> 16) & 255, (color >> 8) & 255, color & 255]
 
-/** The `#rrggbb` colors as numbers; anything else is skipped. */
+/** Anything but `#rrggbb` is skipped. */
 export function exactColors(hexes: readonly string[]): Set<number> {
   const colors = new Set<number>()
   for (const hex of hexes) {
@@ -30,7 +30,6 @@ export function exactColors(hexes: readonly string[]): Set<number> {
   return colors
 }
 
-/** A zlib stream written to as bands arrive. */
 function deflater() {
   const compression = new CompressionStream('deflate')
   const writer = compression.writable.getWriter()
@@ -55,7 +54,7 @@ function deflater() {
 
 const size = (parts: Uint8Array[]) => parts.reduce((sum, part) => sum + part.length, 0)
 
-/** How many pixels hold each color, or nothing once there are more than `COLOR_LIMIT` colors. */
+/** Nothing once there are more than `COLOR_LIMIT` colors. */
 async function countColors(width: number, height: number, stripRows: number, strip: StripSource): Promise<Map<number, number> | undefined> {
   const counts = new Map<number, number>()
   let overflow = false
@@ -83,8 +82,8 @@ async function countColors(width: number, height: number, stripRows: number, str
   return overflow || counts.size > COLOR_LIMIT ? undefined : counts
 }
 
-/** The 256 colors or fewer a page keeps, and where each color of the page goes; nothing when the page must stay full color:
- * more of the Project's colors on it than 256 hold, or over `MAX_CHANGED_SHARE` of its pixels changing. */
+/** Nothing when the page must stay full color: more of the Project's colors on it than 256 hold, or over
+ * `MAX_CHANGED_SHARE` of its pixels changing. */
 function choosePalette(counts: ReadonlyMap<number, number>, exact: ReadonlySet<number>, pixels: number): { colors: number[]; index: Map<number, number> } | undefined {
   const index = new Map<number, number>()
   const colors: number[] = []
@@ -124,7 +123,7 @@ function choosePalette(counts: ReadonlyMap<number, number>, exact: ReadonlySet<n
   return { colors, index }
 }
 
-/** A row's bytes under PNG filter `type` (1 sub, 2 up, 3 average, 4 Paeth) for `bpp` bytes a pixel, `prior` the row above. */
+/** `type` is PNG's: 1 sub, 2 up, 3 average, 4 Paeth; `bpp` is bytes a pixel, `prior` the row above. */
 function filterRow(type: number, row: Uint8Array, prior: Uint8Array, bpp: number, out: Uint8Array, at: number) {
   out[at] = type
   for (let i = 0; i < row.length; i += 1) {
@@ -146,7 +145,7 @@ function filterRow(type: number, row: Uint8Array, prior: Uint8Array, bpp: number
   }
 }
 
-/** The filter whose output has the smallest sum of absolute (signed) bytes: the usual guess at what compresses best. */
+/** The smallest sum of absolute (signed) bytes: the usual guess at what compresses best. */
 function bestFiltered(row: Uint8Array, prior: Uint8Array, bpp: number, scratch: Uint8Array, out: Uint8Array, at: number) {
   let best = -1
   let bestSum = Infinity
@@ -165,13 +164,13 @@ function bestFiltered(row: Uint8Array, prior: Uint8Array, bpp: number, scratch: 
   filterRow(best, row, prior, bpp, out, at)
 }
 
-/** The page packed as small as the rules allow; `exact` are the Project's colors, kept to the last bit. */
+/** `exact` are the Project's colors, kept to the last bit. */
 export async function packPage(width: number, height: number, stripRows: number, strip: StripSource, exact: ReadonlySet<number>): Promise<PackedPage> {
   const rowBytes = width * 3
   const counts = await countColors(width, height, stripRows, strip)
   const chosen = counts && choosePalette(counts, exact, width * height)
 
-  // Full color, as it always was; a picture of beads also tries each row filtered, and keeps that only when smaller.
+  // A picture of beads also tries each row filtered, and keeps that only when smaller.
   const plain = deflater()
   const filtered = chosen ? undefined : deflater()
   const indexed = chosen ? deflater() : undefined

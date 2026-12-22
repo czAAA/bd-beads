@@ -3,8 +3,7 @@ import type { Locale } from './locale'
 
 const UNITS = ['B', 'KB', 'MB', 'GB'] as const
 
-/** A size in bytes as the library writes it (ProjectsLibrary card): base 1000, one decimal from KB up, a no-break space
- * before the unit: "940 B", "3.1 KB", "48.2 MB". */
+/** Base 1000, one decimal from KB up, a no-break space before the unit: "940 B", "3.1 KB". */
 export function formatByteSize(bytes: number, locale: Locale = 'en'): string {
   let value = Math.max(0, bytes)
   let unit = 0

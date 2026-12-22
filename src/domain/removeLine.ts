@@ -9,24 +9,19 @@ import { describeWeave } from './weave'
 import type { Project } from './project'
 import type { Selection } from './selection'
 
-/** Remove line (CONTEXT.md, ADR 0026, ticket 313): takes one row or column out of the Frame (or Piece area), closing
- * the gap. */
-
-/** What a Selection reads as: the axis the line runs along and its index counted from the area's first row or
- * column. */
+/** The axis the line runs along, and its index from the area's first row or column. */
 export interface AreaLine {
   axis: 'row' | 'column'
   index: number
 }
 
-/** An AreaLine and the rectangle it is a line of: the Frame (in its own rows and columns), or with no Frame the Piece area. */
+/** The Frame (in its own rows and columns), or with no Frame the Piece area. */
 interface ProjectLine extends AreaLine {
   area: Rect
 }
 
-/** Which whole line of an area a Selection covers exactly, or undefined; a one-bead area counts as a row (fixed
- * tiebreak).
- * @internal Its test checks which line a Selection covers on its own. */
+/** Exactly one whole line; a one-bead area counts as a row (fixed tiebreak). @internal Its test checks which line a
+ * Selection covers on its own. */
 export function selectedAreaLine(frame: Rect | undefined, selection: Selection | undefined): AreaLine | undefined {
   if (!frame || !selection) {
     return undefined
@@ -40,9 +35,9 @@ export function selectedAreaLine(frame: Rect | undefined, selection: Selection |
   return undefined
 }
 
-/** The line the Selection covers, in the Frame or, with no Frame, in whichever Piece area it is a whole line of. */
+/** In the Frame or, with no Frame, in whichever Piece area it is a whole line of. */
 function selectedProjectLine(project: Project, selection: Selection | undefined, ref: FrameRef): ProjectLine | undefined {
-  // Only a Selection one bead thin is a line: the Piece areas go uncounted otherwise, as after every stroke step (0674).
+  // Only a Selection one bead thin is a line: the Piece areas go uncounted otherwise, as after every stroke step.
   if (!selection || (selection.rows !== 1 && selection.columns !== 1)) {
     return undefined
   }
@@ -61,12 +56,10 @@ function selectedProjectLine(project: Project, selection: Selection | undefined,
   return undefined
 }
 
-/** Why Remove line would not apply, or undefined when it would. */
 export type RemoveLineRefusal =
-  /** The Selection isn't exactly one whole row or column of the Frame, or with no Frame of a Piece area: nothing for
-   * it to act on. */
+  /** Not exactly one whole row or column of the Frame, or with no Frame of a Piece area. */
   | 'no-line'
-  /** The Frame has only the one row or column the Selection names, and a Frame is never empty. */
+  /** A Frame is never empty. */
   | 'only-line'
 
 /** With a Frame the refusals are changeFrame's, so Remove line and the Frame's other changes agree on them. */
@@ -79,21 +72,20 @@ export function removeLineRefusal(project: Project, selection: Selection | undef
     return undefined
   }
   const refusal = frameChangeRefusal(project, { removeLine: line }, ref)
-  // A Frame that does not offer it (a Custom frame, or one lying turned: ticket 0667) has no line to remove.
+  // A Custom frame, or one lying turned, has no line to remove.
   if (refusal === 'not-offered') return 'no-line'
   return refusal === 'only-line' ? 'only-line' : undefined
 }
 
-/** What Remove line asks before it goes (ticket 0647, ADR 0055). */
 export type RemoveLineQuestion =
-  /** A finished row: its number counted from the end it is woven from, and the row Row progress shows once it has gone
-   * back by that row's passes; `shifts` where the removed line is the one that alternates (brick stitch's rows). */
+  /** `row` counts from the end it is woven from; `backTo` is the row Row progress shows once it has gone back by
+   * that row's passes; `shifts` where the removed line is the one that alternates (brick stitch's rows). */
   | { kind: 'finished-row'; row: number; backTo: number; shifts: boolean }
-  /** A column across finished rows, which each lose a bead and stay finished: how many such beads. */
+  /** `rows` finished rows each lose a bead and stay finished. */
   | { kind: 'across-rows'; rows: number }
 
-/** The question Remove line asks first, or undefined where it goes without asking: a Piece area's line, or a Frame
- * line that touches no finished pass. The one place the rule lives; the flow knows only the prompt. */
+/** Undefined where it goes without asking: a Piece area's line, or a Frame line that touches no finished pass. The
+ * one place the rule lives; the flow knows only the prompt. */
 export function removeLineQuestion(project: Project, selection: Selection | undefined, ref: FrameRef): RemoveLineQuestion | undefined {
   const line = selectedProjectLine(project, selection, ref)
   if (!line || !frameById(project, ref) || removeLineRefusal(project, selection, ref)) {
@@ -115,7 +107,7 @@ export function removeLineQuestion(project: Project, selection: Selection | unde
   return { kind: 'finished-row', row, backTo, shifts: shifted && staggers === 'rows' }
 }
 
-/** Taking out the Selection's line: changeFrame's result with a Frame, else an edit of a Piece area's beads only. */
+/** With a Frame, changeFrame's result, else an edit of a Piece area's beads only. */
 export function removeSelectedLine(project: Project, selection: Selection | undefined, ref: FrameRef): FrameChangeResult {
   const line = selectedProjectLine(project, selection, ref)
   if (!line) {

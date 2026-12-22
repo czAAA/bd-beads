@@ -11,29 +11,26 @@ import { beadsShown } from './margin'
 import { touch, type Project } from './project'
 import type { Weave } from './weave'
 
-// The two layers of a Project (ADR 0066): the Canvas, and the Frame laid over it. Every drawing command (Paint, Fill,
-// Eraser, Paste, Selection fills) works on one layer's beads in its own positions; `onLayer` hands it the layer as a
-// `LayerSheet`, so none of them has to know there are two.
+// Every drawing command works on one layer's beads in its own positions; `onLayer` hands it the layer as a
+// `LayerSheet`, so none of them has to know there are more.
 
-/** One layer as a drawing command works on it (ADR 0066, 0078): its own beads by its own positions, the Weave it is
- * woven in (ticket 492), and the Layer geometry that says where its beads are. */
+/** Beads by the layer's own positions. */
 export interface LayerSheet {
   beads: BeadMap
-  /** Its Weave, with the cell its Bead draws it in. */
+  /** With the cell its Bead draws it in. */
   weave: Weave
   geometry: LayerGeometry
-  /** The Frame's rectangle in its own positions, its first row and column 0, 0; none on the Canvas, which has no edge. */
+  /** In its own positions, its first row and column 0, 0; none on the Canvas, which has no edge. */
   edge?: Rect
-  /** The Frame as its Frame shape reads it (its shape, settings, turn, size and Weave); none on the Canvas. */
+  /** None on the Canvas. */
   frame?: ShapedSheet
 }
 
 
 export { frameGeometryOf }
 
-/** Which layer a position is on (ADR 0066): the one it names (a Frame's cell by its own row and column), else, for a
- * Canvas position, the Frame drawn on top at its bead's place on the Table (`layerUnder`), the Canvas anywhere else. The
- * one place that decides; a stroke asks once, at its press, and keeps the answer. */
+/** The layer a position names, else, for a Canvas position, the Frame drawn on top at its bead's place on the Table,
+ * the Canvas anywhere else. The one place that decides; a stroke asks once, at its press, and keeps the answer. */
 export function layerAt(project: Layered, position: GridPosition): Layer {
   if (position.layer) {
     return isFrameLayer(position.layer) && frameById(project, position.layer) ? position.layer : 'canvas'
@@ -41,14 +38,13 @@ export function layerAt(project: Layered, position: GridPosition): Layer {
   return layerUnder(project, position)
 }
 
-/** Every Canvas bead you see, by Canvas position: those no Frame's sheet covers (spec 1234). For what asks about the picture
- * as a whole (Select all, Fit to drawing); the same map back when there is no Frame. */
+/** Those no Frame's sheet covers, by Canvas position, for what asks about the picture as a whole (Select all, Fit to
+ * drawing); the same map back when there is no Frame. */
 export function shownBeads(project: Layered): BeadMap {
   return beadsShown(beadsOfLayer(project, 'canvas'), coversOf(project))
 }
 
-/** A layer as a command works on it (see `LayerSheet`): the Frame's from its own first row and column, or the Canvas,
- * open. The Frame's must exist. */
+/** The Frame named must exist. */
 export function layerSheet(project: Layered, layer: Layer): LayerSheet {
   const frame = frameById(project, layer)
   if (!frame || !isFrameLayer(layer)) {
@@ -60,8 +56,8 @@ export function layerSheet(project: Layered, layer: Layer): LayerSheet {
   return { beads, weave, geometry: frameGeometryOf(project, layer), edge, frame: shapedFrame(project, layer) }
 }
 
-/** `after` with every position under the Frame put back as `before` had it, but for those `through` lets by: the Canvas
- * beads a Frame covers are neither changed nor drawn. The same map back when nothing was under it. */
+/** But for those `through` lets by: the Canvas beads a Frame covers are neither changed nor drawn. The same map back
+ * when nothing was under it. */
 function keepUnderFrame(before: BeadMap, after: BeadMap, frame: Rect, through: (position: GridPosition) => boolean = () => false): BeadMap {
   const reverts: BeadChange[] = []
   forEachChangedPosition(before, after, (row, column) => {
@@ -70,14 +66,13 @@ function keepUnderFrame(before: BeadMap, after: BeadMap, frame: Rect, through: (
   return reverts.length === 0 ? after : withColors(after, reverts)
 }
 
-/** What a Canvas command may change under the Frame: nothing by default, the Frame hiding what lies there untouched;
- * `underFrame` names the positions it may paint there, hidden: a Canvas Mirror's counterpart's (spec 0702's Edges). */
+/** `underFrame` names the positions it may paint under the Frame, hidden: a Canvas Mirror's counterparts. Nothing by
+ * default. */
 export interface OnLayerOptions {
   underFrame?: (position: GridPosition) => boolean
 }
 
-/** Runs a command on one layer. The command gets the layer (see `layerSheet`), works in that layer's own positions (a
- * Frame cell is named by its Frame and its own row and column), and gives back the layer's beads, which are put back. The same Project back when they came
+/** The command works in the layer's own positions and gives back its beads. The same Project back when they came
  * back as they went in, which is a drawing command's "nothing changed". */
 export function onLayer(project: Project, layer: Layer, command: (sheet: LayerSheet) => BeadMap, options: OnLayerOptions = {}): Project {
   if (isFrameLayer(layer)) {

@@ -8,11 +8,10 @@ import { selectionFrame, selectionLayer, type Selection } from './selection'
 import { canvasRectCentre } from './sheets'
 import type { TablePoint } from './table'
 
-// A Selection exported as a part (ticket 1210; ExportPanel card): the Project as a Frame laid on just the Selection, so
-// the Picture, the Printable chart, Beads needed, the Word chart and the Cover page need no other path than a Frame's.
+// Exported as a Frame laid on just the Selection, so the Picture, the Printable chart, Beads needed, the Word chart and
+// the Cover page need no other path than a Frame's.
 
-/** The beads of `beads` inside `area`, or only at `cells` when a Piece gave its exact shape, counted from `area`'s first
- * row and column. */
+/** Only at `cells` when a Piece gave its exact shape; counted from `area`'s first row and column. */
 function beadsInside(beads: BeadMap, area: Rect, cells: readonly GridPosition[] | undefined): BeadMap {
   const inside = (position: GridPosition) => frameContains(area, position)
   const only = cells && new Set(cells.map((cell) => `${cell.row}:${cell.column}`))
@@ -27,17 +26,15 @@ function beadsInside(beads: BeadMap, area: Rect, cells: readonly GridPosition[] 
   return shiftedBeads(withColors({}, kept), -area.row, -area.column)
 }
 
-/** Whether a Selection can be exported: not on a Custom frame, whose chart is its Frame shape's whole and has no rectangle
- * of beads to cut. */
+/** Not on a Custom frame, whose chart is its Frame shape's whole and has no rectangle of beads to cut. */
 export function selectionExportable(project: Project, selection: Selection): boolean {
   const layer = selectionLayer(selection)
   const frame = frameById(project, layer)
   return layer === 'canvas' || (!!frame && !frame.shape)
 }
 
-/** The Project to export for a Selection (ticket 1210), or none where it can't be. Only the Selection's layer is cut, a
- * Piece to its own beads. The rectangle goes outward to a whole stitch (a line, with a Drop of 1), as Frame from
- * Selection does. `partName` is the file name's Frame place. */
+/** Only the Selection's layer is cut, a Piece to its own beads. The rectangle goes outward to a whole stitch (a
+ * line, with a Drop of 1), as Frame from Selection does. `partName` is the file name's Frame place. */
 export function selectionExportProject(project: Project, selection: Selection, partName: string): Project | undefined {
   if (!selectionExportable(project, selection)) return undefined
   const layer = selectionLayer(selection)
@@ -56,13 +53,13 @@ export function selectionExportProject(project: Project, selection: Selection, p
   const unframed = framesOf(project).reduce((next, frame) => withFrameSheet(next, undefined, { frame: frameIdOf(frame) }), project)
   const base = withLayer(unframed, 'canvas', { beads: {} })
   const sheet: FrameSheet & { centre: TablePoint } = { centre: canvasRectCentre(base, area), rows: area.rows, columns: area.columns, beads: shiftedBeads(beads, asked.row - area.row, asked.column - area.column), ...weaveStartedAt(heldWeave(project, 'canvas'), area.row, area.column) }
-  // The one Frame of the Project made, named by the id it is made with.
   const made = frameIdOf({ id: crypto.randomUUID() })
   const laid = withFrameSheet(base, { ...sheet, id: made }, { anew: true, frame: made })
   return withLayer(withLetters(laid, made, lettersOn(project, 'canvas')), made, { name: partName })
 }
 
-/** The rectangle of the Frame a Selection on it exports, in the Frame's own rows and columns, taken out to a whole stitch; none where the Selection holds nothing of the Frame. */
+/** In the Frame's own rows and columns, taken out to a whole stitch; none where the Selection holds nothing of the
+ * Frame. */
 export function framePartArea(project: Project, selection: Selection): Rect | undefined {
   const layer = selectionLayer(selection)
   const frame = frameById(project, layer)
@@ -71,7 +68,6 @@ export function framePartArea(project: Project, selection: Selection): Rect | un
   return inside && wholeStitches(heldWeave(project, layer)!, inside)
 }
 
-/** The overlap of two rectangles, or none. */
 function clipped(a: Rect, b: Rect): Rect | undefined {
   const top = Math.max(a.row, b.row)
   const left = Math.max(a.column, b.column)
