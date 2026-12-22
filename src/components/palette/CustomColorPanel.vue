@@ -10,29 +10,23 @@ import AppNote from '../ui/AppNote.vue'
 import TextField from '../ui/form/TextField.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 
-// The Custom color picker (ticket 449; ColorPickers card): wheel, brightness slider, hex field and preview swatch
-// (an `addable` one's + adds the color at once, ticket 0690). An overlay layer (ADR 0061): a press outside, Escape and
-// Enter take the color; a press on a Palette swatch picks that swatch and takes nothing.
+// A press outside, Escape and Enter take the color; a press on a Palette swatch picks that swatch and takes nothing.
 const props = defineProps<{
-  /** The color the picker opens on: the slot's Custom color, else the paint color, else a mid red. */
   color?: string
-  /** The host's swatches, whose press picks that swatch and takes nothing (ticket 0653): the Palette's by default. */
+  /** The Palette's swatches by default. */
   swatchSelector?: string
-  /** The preview is a + button that adds the color at once (ticket 0690): the Palette's picker, not a one-color one. */
+  /** The preview is a + button that adds the color at once. */
   addable?: boolean
-  /** The panel of the Add another color popover (ticket 1226): no layer of its own, so a press outside and Escape take
-   * nothing, and Enter in a field adds the color as the + does. */
+  /** In the Add another color popover: no layer of its own, so a press outside and Escape take nothing, and Enter in
+   * a field adds the color as the + does. */
   inline?: boolean
 }>()
 
 const emit = defineEmits<{
-  /** The color was taken (a press outside, Escape or Enter): it becomes the paint color and joins the Palette. */
   take: [hex: string]
-  /** The + was pressed: the color joins the Palette now and the picker stays open. */
   add: [hex: string]
-  /** The picker was left with nothing to take (opened and untouched). */
+  /** Opened and untouched: nothing to take. */
   leave: []
-  /** Escape with nothing to take: back to the Custom button. */
   cancel: []
 }>()
 
@@ -40,7 +34,7 @@ const MID_RED = '#e03c3c'
 const PALETTE_SWATCH = '[data-testid="palette-swatch"]'
 const HUE_STOPS = [0, 60, 120, 180, 240, 300, 360].map((h) => `${hsvToHex({ h, s: 1, v: 1 })} ${h}deg`).join(', ')
 const WHITE = hsvToHex({ h: 0, s: 0, v: 1 })
-/** Under this brightness a hue can't be seen, so a pick on the wheel lifts it to full (ticket 0959). */
+/** Under this brightness a hue can't be seen, so a pick on the wheel lifts it to full. */
 const DARK_BELOW = 0.2
 
 const { t } = useI18n()
@@ -55,7 +49,7 @@ const hexText = ref(hex.value)
 const invalid = ref(false)
 let touched = false
 
-/** Every change a person makes goes through here, so a picker they never touched can be told from one they did. */
+/** Every change a person makes goes through here, so an untouched picker can be told from a used one. */
 function setHsv(next: Hsv) {
   hsv.value = { h: wrapHue(next.h), s: clamp(next.s, 0, 1), v: clamp(next.v, 0, 1) }
   hexText.value = hex.value
@@ -72,7 +66,6 @@ function onHexInput(text: string | number | undefined) {
   touched = true
 }
 
-/** A pick on the wheel sets hue and saturation; on a near-black it gives the color as the wheel shows it (ticket 0959). */
 function setHs(h: number, s: number) {
   setHsv({ h, s, v: hsv.value.v < DARK_BELOW ? 1 : hsv.value.v })
 }
@@ -98,15 +91,14 @@ useOverlayLayer({
   root: () => rootEl.value,
   close: () => (touched ? take() : emit('cancel')),
   onOutsidePress: take,
-  // A host's swatch is picked as usual (the host closes the picker); the custom color is not added.
   keepsPress: (event) => event.target instanceof Element && event.target.closest(props.swatchSelector ?? PALETTE_SWATCH) !== null,
-  // The Custom button toggles the picker itself (a press on it while open takes the color, like leaving it).
+  // The Custom button toggles the picker itself.
   isOpener: (target) => target.closest('[data-testid="custom-color-button"]') !== null,
 })
 const focus = () => wheelEl.value?.focus()
 defineExpose({ take, focus })
 
-/** A drag begun on the wheel or slider keeps tracking outside it (pointer capture) and ends on release. */
+/** A drag begun on the wheel or slider keeps tracking outside it (pointer capture). */
 function dragOn(el: () => HTMLElement | undefined, apply: (event: PointerEvent, rect: DOMRect) => void) {
   return {
     down(event: PointerEvent) {
@@ -140,7 +132,7 @@ function step(event: KeyboardEvent) {
   return event.shiftKey ? 10 : 1
 }
 
-/** Enter takes the color, unless the hex field holds a mistyped entry: then its Note stays and nothing is taken. */
+/** A mistyped hex keeps its Note and nothing is taken. */
 function takeOnEnter(event: KeyboardEvent) {
   if (event.key !== 'Enter') return false
   event.preventDefault()
@@ -283,8 +275,8 @@ onMounted(async () => {
   margin-top: var(--space-12);
 }
 
-/* Hue is the angle and saturation the distance, always at full brightness (ticket 0959): brightness lives in the
- * slider and the preview. Its colors are the color model's, not the theme's. */
+/* Always at full brightness: brightness lives in the slider and the preview. Its colors are the color model's, not
+   the theme's. */
 .custom-color-panel__wheel {
   position: relative;
   align-self: center;
@@ -360,13 +352,12 @@ onMounted(async () => {
   outline-offset: var(--focus-offset);
 }
 
-/* In the Add another color popover it stands centered, with nothing above it to space from. */
 .custom-color-panel--inline {
   align-items: center;
   margin-top: 0;
 }
 
-/* Centered, the slider and the row have no width of their own: the wheel's (the slider showed as its thumb alone). */
+/* Centered, the slider and the row have no width of their own: the wheel's. */
 .custom-color-panel--inline .custom-color-panel__slider,
 .custom-color-panel--inline .custom-color-panel__row {
   width: min(100%, var(--color-wheel-size));

@@ -14,34 +14,30 @@ import BeadColorFilters from './BeadColorFilters.vue'
 import BeadColorFindRow from './BeadColorFindRow.vue'
 import BeadSwatchChip from './BeadSwatchChip.vue'
 
-// The Bead's Color catalog (ticket 0537, ADR 0072; BeadColors card): every code in the Bead's size; a press adds a code
-// and a press on one the Palette holds takes it out again (ticket 1092), each an Edit. Color and Finish filters narrow
-// the search (ticket 0713), reset on close, and stand beside the rows or behind a Filters button (ticket 0746).
 const props = defineProps<{ colors: BeadColors }>()
 const emit = defineEmits<{ added: [hex: string] }>()
 
 const { t, locale } = useI18n()
 const words = computed(() => t.value.palette.beadColors)
-// The converter's Change picker opens on its Finishes (ticket 0901); a change here is this list's alone.
+// The converter's Change picker opens on its Finishes; a change here is this list's alone.
 const { query, familyName, matches, shown, families, finishes, filtersOnCount, filtersOn, filtersOpen, emptyText, toggleFamily, toggleFinish, clearFilters } = useBeadColorFinder({ swatches: props.colors.swatches, bead: props.colors.bead, catalog: props.colors.catalog, startFinishes: props.colors.finishes?.value })
 
 onMounted(() => void props.colors.load())
 
-/** The swatch the person last moved to with focus (a press focuses it too): a color Report starts from its code. */
+/** A press focuses it too. A color Report starts from its code. */
 const highlighted = ref<{ code: string; hex: string }>()
-/** The highlighted swatch while the list still shows it: a search or filter that hid it leaves no code to start from. */
+/** A search or filter that hid the swatch leaves no code to start from. */
 const highlightedShown = computed(() => (shown.value.some((entry) => entry.code === highlighted.value?.code) ? highlighted.value : undefined))
 
-/** A row's name starts with the words it shows (ticket 0940, WCAG 2.5.3): code, family, finish and Discontinued. */
+/** Starts with the words the row shows (WCAG 2.5.3). */
 function rowName(entry: (typeof shown.value)[number]): string {
   const name = fillBlanks(words.value.rowName, { code: entry.code, family: familyName(entry.family), finish: words.value.finishes[entry.finish] }) + (entry.approximate ? words.value.approximateSuffix : '')
   return entry.discontinued ? fillBlanks(words.value.rowNote, { name, note: words.value.discontinued }) : name
 }
 
 type Row = (typeof shown.value)[number]
-/** What a row is to the Palette (ticket 1092): `free` joins it on a press (one whose color the Palette holds under another
- * code too, added a shade apart, ticket 1226); `held` is in it under this very code and a press takes it out; `kept` is in
- * it too but stays, in a host with no removal. */
+/** `free` joins the Palette on a press (one held under another code too, added a shade apart); `held` is in it under
+ * this very code and a press takes it out; `kept` is in it but stays, in a host with no removal. */
 type RowState = 'free' | 'held' | 'kept'
 
 function stateOf(entry: Row): RowState {
@@ -49,13 +45,10 @@ function stateOf(entry: Row): RowState {
   return props.colors.remove ? 'held' : 'kept'
 }
 
-/** A row's name by its state, and what it says of its place in the Palette at its right end. */
 const ROW_LABEL = { free: 'add', held: 'remove', kept: 'heldLabel' } as const
 const ROW_MARK = { held: 'inPalette', kept: 'inPalette' } as const
-/** The catalog the codes are of, which every code is read with: "TOHO code 1" (ticket 1226). */
 const catalogId = computed(() => colorCatalogOf(props.colors.bead.value?.id) ?? '')
 
-/** The rows shown, each with its state, its name and its mark worked out once. */
 const rows = computed(() =>
   shown.value.map((entry) => {
     const state = stateOf(entry)
@@ -148,8 +141,7 @@ function press(entry: Row, state: RowState) {
 </template>
 
 <style scoped>
-/* The list lays itself out by its own width (BeadColors card): wide at 480px and more, narrow under it. The same
- * 480px is in BeadColorFilters.vue; a container query can't take a token. */
+/* Lays itself out by its own width. The same 480px is in BeadColorFilters.vue; a container query can't take a token. */
 .bead-color-list {
   container: bead-list / inline-size;
   display: flex;
@@ -164,7 +156,6 @@ function press(entry: Row, state: RowState) {
   gap: var(--space-8);
 }
 
-/* Narrow: the filters sit behind the disclosure, closed until it is pressed. */
 .bead-color-list__layout > .bead-color-list__filters {
   display: none;
 }
@@ -269,7 +260,6 @@ function press(entry: Row, state: RowState) {
   outline-offset: var(--focus-offset);
 }
 
-/* A code the Palette holds (ticket 1092): a filled row in `ink` with a check, found at a glance; a press takes it out. */
 .bead-color-list__row--held,
 .bead-color-list__row--held:hover {
   background: var(--press-fill);
@@ -309,8 +299,6 @@ function press(entry: Row, state: RowState) {
   font: var(--type-meta);
 }
 
-/* The foot row (BeadColors card): a link under the list, apart from it; at the left when narrow, the right when wide.
- * The one accent-colored link: it is the way out when a color is wrong or missing. */
 .bead-color-list__report {
   align-self: flex-start;
   color: var(--accent-strong);

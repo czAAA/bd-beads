@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { letterInk } from '../../rendering/beadLook'
 
-// A color as a disc holding its Swatch letter, white on a dark bead and `ink` on a light one: the margin sheet's legend
-// (MarginSheet card, ticket 1258).
 defineProps<{
   hex: string
-  /** The color's Swatch letter; "?" for a color with none, as the Word chart does. */
+  /** "?" for a color with none, as the Word chart does. */
   letter?: string
 }>()
 </script>
@@ -15,7 +13,6 @@ defineProps<{
 </template>
 
 <style scoped>
-/* 14px, its letter Inter 600 8. */
 .letter-disc {
   display: inline-flex;
   flex: none;

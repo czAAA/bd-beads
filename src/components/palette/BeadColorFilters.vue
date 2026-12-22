@@ -9,14 +9,12 @@ import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 
-// The Bead colors list's filters as one piece (BeadColors card, ticket 0746): Color swatches, the Finish check list and
-// Clear filters. The list puts it in a column beside the rows or behind its Filters disclosure; it looks the same in both.
-// The converter's Finish list is this piece with no families (ticket 0901): the Finish part and Clear filters alone.
+// With no families it is the converter's Finish list: the Finish part and Clear filters alone.
 defineProps<{
   families: { family: string; name: string; hex: string; on: boolean; count: number }[]
   finishes: { finish: Finish; name: string; on: boolean; count: number }[]
   anyOn: boolean
-  /** The Filters disclosure is open: the list passes it so the piece re-syncs its Tab stops when it shows. */
+  /** Re-syncs the Tab stops when the piece shows. */
   open: boolean
 }>()
 defineEmits<{ 'toggle-family': [family: string]; 'toggle-finish': [finish: Finish]; clear: [] }>()
@@ -122,7 +120,6 @@ const finishRoving = useRovingFocus(finishRow, { axis: () => 'vertical', manages
   gap: var(--space-6);
 }
 
-/* A family as its swatch (PaletteSwatches card): the same edge, and the Palette's selected ring while it is on. */
 .bead-color-filters__family {
   box-sizing: border-box;
   width: var(--filter-swatch);
@@ -146,7 +143,7 @@ const finishRoving = useRovingFocus(finishRow, { axis: () => 'vertical', manages
   flex-direction: column;
 }
 
-/* Narrow: the disclosure is the full width, so the Finish list runs in two columns (480px, as in BeadColorList). */
+/* 480px as in BeadColorList; a container query can't take a token. */
 @container bead-list (max-width: 479.98px) {
   .bead-color-filters__finishes {
     display: grid;
@@ -155,7 +152,6 @@ const finishRoving = useRovingFocus(finishRow, { axis: () => 'vertical', manages
   }
 }
 
-/* A Finish as a check line: box, name, the live count at the right. */
 .bead-color-filters__finish {
   display: flex;
   gap: var(--space-6);
@@ -211,7 +207,7 @@ const finishRoving = useRovingFocus(finishRow, { axis: () => 'vertical', manages
   font-variant-numeric: tabular-nums;
 }
 
-/* A value with no rows is dimmed, not disabled: pressing it still turns it on (ticket 0713). */
+/* Dimmed, not disabled: pressing a value with no rows still turns it on. */
 .bead-color-filters__value--none {
   opacity: var(--swatch-faded-opacity);
 }
@@ -227,8 +223,7 @@ const finishRoving = useRovingFocus(finishRow, { axis: () => 'vertical', manages
   color: var(--muted);
 }
 
-/* Touch: a family is the Palette's chip size, its own hit area, kept apart by the 6px gap (responsive.md); a Finish line
- * is `touch-target` tall (ticket 0962), the lines touching, each its own hit area. */
+/* A family is its own hit area, kept apart by the 6px gap; the Finish lines touch, each its own hit area. */
 @media (pointer: coarse) {
   .bead-color-filters__family {
     width: var(--swatch-touch-min);

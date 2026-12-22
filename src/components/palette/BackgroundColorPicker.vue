@@ -6,29 +6,22 @@ import AppSwatch from '../ui/AppSwatch.vue'
 import CustomColorPanel from './CustomColorPanel.vue'
 import CustomColorPicker from './CustomColorPicker.vue'
 
-// A background color picker (ticket 0653; CanvasBackground and ColorPickers cards), for the Canvas color and the margin
-// color (ticket 0656): a radio group of swatches applying at once, then the Palette's Custom color tile and picker, and
-// the chosen one's name and hex. The host owns what is stored; this only shows it and says what was picked.
 interface BackgroundSwatch {
   id: string
   color: string
   name: string
-  /** Its accessible name, e.g. "Stone, 2 of 3". */
   label: string
-  /** Drawn split corner to corner, this color top left and `color` bottom right: Auto shows what it does. */
+  /** Drawn split corner to corner, this color top left and `color` bottom right. */
   split?: string
-  /** Marked with a dot while not chosen, and its Tooltip named "Canvas color" (ticket 0684): the margin picker's
-   * swatch that is the Canvas color. */
+  /** Marked with a dot while not chosen: the margin picker's swatch that is the Canvas color. */
   dot?: boolean
 }
 
 const props = defineProps<{
   swatches: readonly BackgroundSwatch[]
-  /** The radio group's name. */
   label: string
-  /** The swatch shown, or none while the Custom color is. */
   selectedId?: string
-  /** The last Custom color taken, kept on the tile even once a swatch is picked. */
+  /** Kept on the tile even once a swatch is picked. */
   customColor?: string
 }>()
 
@@ -58,7 +51,6 @@ function choose(index: number) {
   emit('select', props.swatches[index].id)
 }
 
-/** The arrows move to the neighbouring swatch, wrapping round, and apply it at once. */
 function onSwatchKeydown(event: KeyboardEvent, index: number) {
   const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
   if (!step) return
@@ -185,8 +177,7 @@ async function cancel() {
   color: var(--muted);
 }
 
-/* Touch (ticket 0962): the swatches and the custom color are the Palette's chip size, each its own hit area, kept
- * apart by the 6px gap (responsive.md). */
+/* Each swatch is its own hit area, kept apart by the 6px gap. */
 @media (pointer: coarse) {
   .background-color-picker {
     --swatch-size: var(--swatch-touch-min);
