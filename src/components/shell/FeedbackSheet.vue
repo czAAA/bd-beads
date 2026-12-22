@@ -371,6 +371,7 @@ onBeforeUnmount(() => stopVerifying?.())
   gap: var(--space-16);
 }
 
+/* A least height: both fields can be pulled taller. */
 .feedback-sheet__form :deep(.feedback-sheet__message) {
   min-height: var(--feedback-message-height);
 }
