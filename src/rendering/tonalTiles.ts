@@ -3,23 +3,19 @@ import { beadOutline, type BeadCellBox, type DrawingContext, type ProjectTheme, 
 import { drawsDraft } from './draftRenderer'
 import { cachedSprite } from './sprites'
 
-// Tonal tiles (ticket 1001, BeadBoard card, Canvas look): on the screen in light and dark, every empty position is a
-// faint filled tile and the grid is the gap between two, where the Background shows. One rule makes the tile from any
-// Background, a Custom color included, so the grid is equally quiet on every one.
+// One rule makes the tile from any Background, a Custom color included, so the grid is equally quiet on every one.
 
-/** How far a tile steps from its Background toward ink, in CIELAB lightness (L*): about 1.2:1. One constant, so it
- * can be tuned on a real screen (ticket 1005).
- * @internal Exported for that tuning; tests check a tile against it. */
+/** From the Background toward ink, in CIELAB lightness (L*): about 1.2:1. @internal Exported so it can be tuned on a
+ * real screen; tests check a tile against it. */
 export const TILE_STEP_L = 6.5
 
-/** How far toward the tile's color the gap goes: about 3.8 L* left of the tile's 6.5, 1.11:1, so the grid is calm
- * everywhere on the Canvas. */
+/** About 3.8 L* left of the tile's 6.5, 1.11:1, so the grid is calm everywhere on the Canvas. */
 const GAP_TOWARD_TILE = 0.42
 
 const steppedColors = new Map<string, string>()
 
-/** A Background moved `step` L* toward ink with its hue kept, lighter on a dark Background and darker on a light one,
- * by the rule that picks the look a Custom color is drawn in (canvasBackgrounds.ts). */
+/** Hue kept; lighter on a dark Background and darker on a light one, by the rule that picks the look a Custom color
+ * is drawn in (canvasBackgrounds.ts). */
 function steppedToInk(background: string, step: number): string {
   const key = `${background}|${step}`
   let stepped = steppedColors.get(key)
@@ -35,13 +31,11 @@ function steppedToInk(background: string, step: number): string {
 
 const gapColors = new Map<string, string>()
 
-/** The tile on a Background: the color moved TILE_STEP_L toward ink. */
 export function tileColorOf(background: string): string {
   return steppedToInk(background, TILE_STEP_L)
 }
 
-/** The gap between tiles on a Background: the Background moved GAP_TOWARD_TILE of the way to its tile (Night `#202020`
- * gives `#262626`, Studio `#fafafa` gives `#f2f2f2`). Never the tile, so the grid shows everywhere. */
+/** Night `#202020` gives `#262626`, Studio `#fafafa` gives `#f2f2f2`. Never the tile, so the grid shows everywhere. */
 export function gapColorOf(background: string): string {
   let gap = gapColors.get(background)
   if (gap === undefined) {
@@ -51,14 +45,13 @@ export function gapColorOf(background: string): string {
   return gap
 }
 
-/** How a layer's empty positions are marked: tonal tiles in `color`, or the Position mark outline. */
+/** Tonal tiles in `color`, or the Position mark outline. */
 export interface MarkLook extends TouchingShapes {
   color: string
   tiles: boolean
 }
 
-/** The marks a theme draws its empty positions in: tiles from its own Background where it draws them and `shown`
- * allows (the editor's Canvas in the full look, a reference image or none: it lies over them, ticket 1008), else the outline in
+/** Tiles where the theme draws them and `shown` allows (the editor's Canvas in the full look), else the outline in
  * `positionMark`, as high contrast, the draft look and every export keep. */
 export function markLookOf(theme: ProjectTheme, shown = true): MarkLook {
   const tiles = theme.tonalTiles && shown
@@ -66,14 +59,13 @@ export function markLookOf(theme: ProjectTheme, shown = true): MarkLook {
   return { color: tiles ? tileColorOf(theme.canvas) : theme.positionMark, tiles, ownColorRim }
 }
 
-/** The marks a page laid under or beside the drawing repeats (the empty Canvas under it, the Homepage's ground): the
- * ones the renderer draws at `deviceScale`, the outline in the draft look. */
+/** For a page laid under or beside the drawing (the empty Canvas under it, the Homepage's ground): the marks the
+ * renderer draws at `deviceScale`, the outline in the draft look. */
 export function markLookAt(theme: ProjectTheme, deviceScale: number): MarkLook {
   return markLookOf(theme, !drawsDraft(deviceScale))
 }
 
-/** Adds the tile of a cell to the current path: the outline of the bead that will lie on it (`beadOutline`), `further`
- * in from it on every side (out where negative). */
+/** The outline of the bead that will lie on the cell, `further` in from it on every side (out where negative). */
 export function addTilePath(context: DrawingContext, cell: BeadCellBox, shape: TouchingShapes, further = 0): void {
   const outline = beadOutline(cell, shape)
   const [left, top] = [outline.x + further, outline.y + further]
@@ -87,7 +79,7 @@ export function addTilePath(context: DrawingContext, cell: BeadCellBox, shape: T
   context.closePath()
 }
 
-/** Fills the tiles of many cells in one path, in `color`: the few a Position marks tile repeats. */
+/** In one path: for the few cells a Position marks tile repeats. */
 export function fillTiles(context: DrawingContext, cells: readonly BeadCellBox[], color: string, shape: TouchingShapes): void {
   if (!cells.length) return
   context.beginPath()
@@ -96,8 +88,8 @@ export function fillTiles(context: DrawingContext, cells: readonly BeadCellBox[]
   context.fill()
 }
 
-/** One empty position of the Frame as its tile, blitted from a bitmap made once at its size on the screen: a Frame can
- * hold tens of thousands, too many to fill as paths. */
+/** Blitted from a bitmap made once at its size on the screen: a Frame can hold tens of thousands, too many to fill
+ * as paths. */
 export function drawTile(context: DrawingContext, cell: BeadCellBox, color: string, shape: TouchingShapes, deviceScale: number): void {
   const { x, y, width, height, cornerRadius } = cell
   const [across, down] = [Math.max(1, Math.round(width * deviceScale)), Math.max(1, Math.round(height * deviceScale))]

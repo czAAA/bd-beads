@@ -9,11 +9,10 @@ import { gridToRegion, projectExtentPx, type Region } from './surfaceView'
 import { laidTurnOf } from '../domain/framePlacement'
 import { beadsOfLayer, type Layered, frameById } from '../domain/layerRecord'
 
-// A Custom frame on a printed chart (ticket 0594): its beads lie at angles, not on rows and columns, so a chart page
-// places each one where its Layer geometry puts it, through the same transform as the rest of the page.
+// A Custom frame's beads lie at angles, not on rows and columns, so a chart page places each one where its Layer
+// geometry puts it, through the same transform as the rest of the page.
 
-/** One bead of a Custom frame as a page draws it: its centre in px from the region's top left, its angle there (the
- * page's turn included), its size, and its colour or none. */
+/** `x` and `y` are its centre, in px from the region's top left; the angle has the page's turn in it. */
 export interface ChartBead {
   x: number
   y: number
@@ -23,9 +22,8 @@ export interface ChartBead {
   color: string | null
 }
 
-/** A Custom frame's or a turned Frame's (ticket 0667) beads and Seams drawn into a region of the displayed chart at a
- * zoom; none for an upright Frame without a shape.
- * Every bead is given, wherever it lies: the caller keeps those of its own part. */
+/** None for an upright Frame without a shape. Every bead is given, wherever it lies: the caller keeps those of its
+ * own part. */
 export function customChart(project: Layered, region: Region, zoom: number, ref: FrameRef): { beads: ChartBead[]; seams: [LayoutPoint, LayoutPoint][] } | undefined {
   const frame = frameById(project, ref)
   const geometry = geometryDrawnAlone(project, ref)
@@ -56,28 +54,26 @@ export function customChart(project: Layered, region: Region, zoom: number, ref:
   }
 }
 
-/** Where a displayed point falls in the chart's cells, across and down, given their steps. */
 export function chartCellOf(point: LayoutPoint, stepAcross: number, stepDown: number): { across: number; down: number } {
   return { across: Math.floor(point.x / stepAcross), down: Math.floor(point.y / stepDown) }
 }
 
-/** One number of a part's ruler on paper (ticket 1371), in the region's px: `across` the page its numbers run along x,
- * above and below the part, else down y, left and right of it. */
+/** In the region's px. `across` the page, its numbers run along x, above and below the part, else down y, left and
+ * right of it. */
 export interface PartRulerMark {
   across: boolean
   value: number
-  /** Where it stands along its ruler: the middle of its column or row. */
+  /** Along its ruler: the middle of its column or row. */
   at: number
-  /** The part's two sides its numbers stand beyond: top and bottom, or left and right. */
+  /** Top and bottom, or left and right. */
   near: number
   far: number
-  /** The one side it is printed on: a loop's, toward its top (ticket 1437), `far` then only as deep as it hangs straight. */
+  /** Printed on one side alone: a loop's, toward its top, `far` then only as deep as it hangs straight. */
   only?: -1 | 1
 }
 
-/** The numbers of each part's rulers on a printed chart, as the Canvas counts them: from 1 at the top-left as the page
- * shows it, a top its rows, a fringe its strands and rows; loops from the outermost in, at both ends of each. None for a
- * Frame not drawn in parts. */
+/** Counted as the Canvas counts them: from 1 at the top-left as the page shows it, loops from the outermost in, at
+ * both ends of each. None for a Frame not drawn in parts. */
 export function partRulerMarks(project: Layered, region: Region, zoom: number, ref: FrameRef): PartRulerMark[] | undefined {
   const frame = frameById(project, ref)
   const parts = frame?.shape ? geometryDrawnAlone(project, ref).parts : undefined
@@ -93,7 +89,7 @@ export function partRulerMarks(project: Layered, region: Region, zoom: number, r
       Array.from({ length: count }, (_, index) => ({ cell: cellAt(index), at: onPage(centre(cellAt(index)))[across ? 'x' : 'y'] }))
         .sort((p, q) => p.at - q.at)
         .map(({ cell, at }, index) => ({ cell, mark: { across, value: index + 1, at, near: across ? Math.min(from.y, to.y) : Math.min(from.x, to.x), far: across ? Math.max(from.y, to.y) : Math.max(from.x, to.x) } }))
-    /** A strand's number, off its own first bead where it hangs in a diamond's notch (ticket 1433). */
+    /** Off the strand's own first bead where it hangs in a diamond's notch. */
     const hung = ({ cell, mark }: { cell: GridPosition; mark: PartRulerMark }): PartRulerMark => {
       if (cell.row === span.row) return mark
       const [first, next] = [cell, { ...cell, row: cell.row + 1 }].map((each) => onPage(centre(each))[mark.across ? 'y' : 'x'])
@@ -114,12 +110,12 @@ export function partRulerMarks(project: Layered, region: Region, zoom: number, r
   return [...gridded, ...looped]
 }
 
-/** How far from the chart's own side a part's side may lie, in beads, and still be the chart's: its numbers then stand
- * outside the board, as a plain Frame's do. */
+/** In beads: a part's side this near the chart's own counts as the chart's, its numbers then outside the board, as a
+ * plain Frame's are. */
 const OUTER_PART_SIDE = 1.5
 
-/** The sides of its part a mark is printed beside, on a chart `length` along its ruler and `depth` across it: none where
- * the page holds no bead of its row or column. `outer` where the side is the chart's own. `bead` is one bead across. */
+/** On a chart `length` along the ruler and `depth` across it. None where the page holds no bead of its row or
+ * column. `outer` where the side is the chart's own. `bead` is one bead across. */
 export function partRulerSides({ at, near, far, only }: PartRulerMark, length: number, depth: number, bead: number): { side: number; sign: -1 | 1; outer: boolean }[] {
   if (at < 0 || at > length || far <= 0 || near >= depth) return []
   const sides: ReturnType<typeof partRulerSides> = [

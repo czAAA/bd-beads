@@ -8,9 +8,8 @@ import { type DrawnProject } from './projectRenderer'
 import { OPEN_EXTENT, projectExtentPx, type Extent } from './surfaceView'
 import { beadsOfLayer, frameById } from '../domain/layerRecord'
 
-// Where a Project's positions live (ADR 0018, ADR 0026), shared by the renderer and overlay: on the Canvas from row 0,
-// column 0; drawn on its own (export, picture, Homepage) the Project is the Frame with its first bead at (0, 0). A
-// surface builds it once.
+// On the Canvas positions count from row 0, column 0; drawn on its own (export, picture, Homepage) the Project is the
+// Frame with its first bead at (0, 0). A surface builds it once.
 export interface Space {
   open: boolean
   /** The Frame's first row and column in this space's own coordinates, and its size. */
@@ -18,11 +17,9 @@ export interface Space {
   columns: number
   rows: number
   hasFrame: boolean
-  // What to add to a position in this space to get the bead's address: nothing on the Canvas, the Frame's first on its
-  // own.
+  // Added to a position in this space, gives the bead's address: nothing on the Canvas, the Frame's first on its own.
   toAbsolute: GridPosition
-  /** The size of what is drawn, for the transform: nothing on the Canvas, the box round the Frame's beads on its
-   * own. */
+  /** Nothing on the Canvas, the box round the Frame's beads on its own. */
   extent: Extent
 }
 
@@ -40,16 +37,15 @@ export function spaceOf(project: DrawnProject, open: boolean, ref: FrameRef): Sp
   }
 }
 
-/** The Layer geometry of the Project drawn on its own (ADR 0078, ticket 0630): the Frame's, as its Bead draws it,
- * or for a Canvas without one its Weave's over the box round its beads, from the box's first position. */
+/** The Frame's, as its Bead draws it, or for a Canvas without one its Weave's over the box round its beads, from the
+ * box's first position. */
 export function geometryDrawnAlone(project: DrawnProject, ref: FrameRef): LayerGeometry {
   if (frameById(project, ref)) return frameGeometryOf(project, ref)
   const { rows, columns } = projectDimensions(project, ref)
   return gridGeometry(frameWeave(project, ref), { row: 0, column: 0, rows, columns })
 }
 
-/** The color of the bead drawn at a position of a space (ADR 0066): the Frame's own beads inside the Frame, which are
- * counted from its first row and column whichever space it is drawn in, else the Canvas's. A hex, or null where
+/** The Frame's own beads count from its first row and column whichever space it is drawn in. A hex, or null where
  * nothing is painted. */
 export function beadInSpace(project: DrawnProject, space: Space, row: number, column: number, ref: FrameRef): string | null {
   const frame = frameById(project, ref)
@@ -59,11 +55,9 @@ export function beadInSpace(project: DrawnProject, space: Space, row: number, co
     : colorAt(beadsOfLayer(project, 'canvas'), space.toAbsolute.row + row, space.toAbsolute.column + column)
 }
 
-/** Whether a position can be drawn on: anywhere on the Canvas, inside the Project otherwise. */
 export function inSpace(space: Space, row: number, column: number): boolean {
   return space.open || (row >= 0 && row < space.rows && column >= 0 && column < space.columns)
 }
 
-// The Canvas with no Project to measure: every position real, none yet drawn. For the layers that only need its
-// geometry (the rulers).
+// For the layers that only need the Canvas's geometry (the rulers): every position real, none yet drawn.
 export const OPEN_SPACE: Space = { open: true, origin: { row: 0, column: 0 }, columns: 0, rows: 0, hasFrame: false, toAbsolute: { row: 0, column: 0 }, extent: OPEN_EXTENT }

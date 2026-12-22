@@ -1,4 +1,4 @@
-/** A cell in grid px. */
+/** In grid px. */
 interface Cell {
   x: number
   y: number
@@ -30,8 +30,7 @@ function joinedDown<T extends Cell>(cells: T[]): T[] {
   return joined
 }
 
-/** Cells that touch end to end as one, a row's and then a column's: the current pass's raised beads, one shape for
- * their shadow however the rows lie (ticket 1032). */
+/** A row's and then a column's, so touching cells are one shape however the rows lie. */
 export function joinedTouching<T extends Cell>(cells: readonly T[]): T[] {
   return joinedDown(joinedAcross([...cells]))
 }

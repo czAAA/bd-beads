@@ -1,14 +1,13 @@
-// A QR code for one short string (ticket 1233; PrintCover card, "The address"): version 2, error correction M, byte mode,
-// so up to 26 bytes: room for "https://openbeads.com" and nothing longer. No dependency: the Cover page's footer is its
-// only use.
+// Version 2, error correction M, byte mode, so up to 26 bytes: room for "https://openbeads.com" and nothing longer. No
+// dependency: the Cover page's footer is its only use.
 
 const SIZE = 25
 const DATA_WORDS = 28
 const ECC_WORDS = 16
-/** How many bytes fit: 4 bits of mode and 8 of length leave 28 words less 12 bits. */
+/** 4 bits of mode and 8 of length leave 28 words less 12 bits. */
 const MOST_BYTES = 26
 
-/** A QR code's modules, `true` for dark, row by row. */
+/** `true` for dark, row by row. */
 export type QrMatrix = readonly (readonly boolean[])[]
 
 // GF(256) with the QR polynomial 0x11d.
@@ -29,7 +28,6 @@ function multiply(a: number, b: number): number {
   return a === 0 || b === 0 ? 0 : EXP[LOG[a]! + LOG[b]!]!
 }
 
-/** The Reed-Solomon remainder of `data` for `ECC_WORDS` check words. */
 function checkWords(data: readonly number[]): number[] {
   let generator = [1]
   for (let power = 0; power < ECC_WORDS; power += 1) {
@@ -53,7 +51,7 @@ function checkWords(data: readonly number[]): number[] {
   return remainder.slice(data.length)
 }
 
-/** The data bits: byte mode, the length, the bytes, the terminator and the pad words. */
+/** Byte mode, the length, the bytes, the terminator and the pad words. */
 function dataWords(bytes: Uint8Array): number[] {
   const bits: number[] = []
   const put = (value: number, count: number) => {
@@ -81,7 +79,7 @@ const MASKS: readonly ((row: number, column: number) => boolean)[] = [
   (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
 ]
 
-/** The 15 format bits for error correction M and `mask`: 5 data bits, 10 BCH bits, then XOR 0x5412. */
+/** Error correction M and `mask`: 5 data bits, 10 BCH bits, then XOR 0x5412. */
 function formatBits(mask: number): number {
   const data = (0b00 << 3) | mask
   let remainder = data << 10
@@ -89,7 +87,7 @@ function formatBits(mask: number): number {
   return ((data << 10) | remainder) ^ 0x5412
 }
 
-/** A grid of modules and which of them are fixed (finders, timing, alignment, format). */
+/** `fixed` marks the finders, timing, alignment and format. */
 function frame(): { modules: boolean[][]; fixed: boolean[][] } {
   const modules = Array.from({ length: SIZE }, () => new Array<boolean>(SIZE).fill(false))
   const fixed = Array.from({ length: SIZE }, () => new Array<boolean>(SIZE).fill(false))
@@ -129,17 +127,14 @@ function frame(): { modules: boolean[][]; fixed: boolean[][] } {
   return { modules, fixed }
 }
 
-/** The format bits written round the finders, both copies. */
 function writeFormat(modules: boolean[][], mask: number): void {
   const bits = formatBits(mask)
   const bit = (index: number) => ((bits >> index) & 1) === 1
   for (let index = 0; index < 15; index += 1) {
-    // First copy: round the top-left finder.
     if (index < 6) modules[index]![8] = bit(index)
     else if (index < 8) modules[index + 1]![8] = bit(index)
     else if (index === 8) modules[8]![7] = bit(index)
     else modules[8]![14 - index] = bit(index)
-    // Second copy: under the bottom-left and right of the top-right finder.
     if (index < 8) modules[8]![SIZE - 1 - index] = bit(index)
     else modules[SIZE - 15 + index]![8] = bit(index)
   }
@@ -175,7 +170,7 @@ function penalty(modules: readonly (readonly boolean[])[]): number {
   return score
 }
 
-/** The QR code of `value` (at most 26 bytes of UTF-8): its 25 × 25 modules, no quiet zone. */
+/** At most 26 bytes of UTF-8. 25 × 25 modules, no quiet zone. */
 export function qrMatrix(value: string): QrMatrix {
   const bytes = new TextEncoder().encode(value)
   if (bytes.length > MOST_BYTES) throw new Error(`A QR code of this size holds ${MOST_BYTES} bytes, not ${bytes.length}`)

@@ -5,9 +5,7 @@ import { mm, PRINT_MARGIN, type PageSize, type PrintPlan } from './printPlan'
 import { headerMaker, RUN_NOTE_BEAD, type PrintedRunPart, type PrintedRunUnit, type PrintedWordRow, type PrintText } from './printText'
 import { fillBlanks } from '../domain/fillBlanks'
 
-// The Word chart as PDF pages (tickets 0574, 0586; PrintWordChart card): a header naming the page's own rows, the color
-// key strip, then one line per row with a tick box, its number and runs, in two columns when the longest row fits half
-// the width. A row never splits across columns or pages. Laid out first, so the page count and the drawing can't drift.
+// A row never splits across columns or pages. Laid out first, so the page count and the drawing can't drift.
 
 const PITCH = mm(5.6)
 const ROW_STYLE = font('400', 10, MONO)
@@ -24,23 +22,23 @@ const KEY_NEXT_ROW = mm(4.5)
 const KEY_STEP = mm(31)
 const KEY_INSET = mm(3)
 const SWATCH = mm(3)
-/** A swatch's corner, as a share of its side: a letter swatch's, as on page 1. */
+/** As a share of its side: a letter swatch's, as on page 1. */
 const SWATCH_CORNER = 0.28
 const NOTE_LINE = mm(3.4)
 const BOTTOM = mm(20)
 const NOTE_STYLE = font('400', 7.5, SANS)
-/** A run (ticket 1096; PrintWordChart card): its count, 0.6 mm, the bead's swatch, and 2.4 mm to the next run. */
+/** Between a run's count and its swatch, and from there to the next run. */
 const COUNT_GAP = mm(0.6)
 const RUN_GAP = mm(2.4)
-/** How far above the baseline the middle of the row's digits is (DM Mono's figures stand about 0.7 em tall). */
+/** Above the baseline: DM Mono's figures stand about 0.7 em tall. */
 const DIGIT_MIDDLE = pt(3.5)
 /** The bead on the key line's run ("2 ▢"), and how far above that line's baseline its middle is. */
 const NOTE_SWATCH = mm(2.6)
 const NOTE_MIDDLE = pt(2.7)
-/** The letter on the key line's bead: "2 ▢ is two beads of C". */
+/** On the key line's bead: "2 ▢ is two beads of C". */
 const NOTE_LETTER = 'C'
 
-/** A part of a row where it is drawn: its printed line and how far from the runs' start. */
+/** `x` is from the runs' start. */
 interface PlacedPart {
   part: PrintedRunPart
   line: number
@@ -49,13 +47,13 @@ interface PlacedPart {
 
 interface PlacedRow {
   row: PrintedWordRow
-  /** The runs wrapped to the room beside the number, at a run: never a run from its swatch, a pair or a side's bar. */
+  /** Wrapped to the room beside the number, at a run: never a run from its swatch, a pair or a side's bar. */
   parts: PlacedPart[]
   height: number
 }
 
 interface WordChartPage {
-  /** The rows of each column, read down the first column, then the next. */
+  /** Read down the first column, then the next. */
   columns: PlacedRow[][]
   /** "1–82": the rows this page holds. */
   range: string
@@ -66,16 +64,16 @@ interface Layout {
   runsX: number
   notes: string[]
   keyColors: PrintText['colors']
-  /** Each Swatch letter's color, which a run's swatch is drawn in. */
+  /** What a run's swatch is drawn in. */
   byLetter: Map<string, PrintText['colors'][number]>
   keyHeight: number
-  /** Where the first row's top is, from the top of the page. */
+  /** From the top of the page. */
   rowsTop: number
   pages: WordChartPage[]
 }
 
-/** A context to measure on: the page's own, or where there is no canvas (a test page) one that sets every character as wide
- * as a mono face does (0.6 em), which the Word chart's rows are in. */
+/** The page's own, or where there is no canvas (a test page) one that sets every character as wide as a mono face
+ * does (0.6 em), which the Word chart's rows are in. */
 function scratch(): CanvasRenderingContext2D {
   const context = document.createElement('canvas').getContext('2d')
   if (context) return context
@@ -83,7 +81,7 @@ function scratch(): CanvasRenderingContext2D {
   return measuring as unknown as CanvasRenderingContext2D
 }
 
-/** The colors in Swatch letter order (A, B ... Z, AA ...). */
+/** A, B ... Z, AA ... */
 function inLetterOrder(colors: PrintText['colors']): PrintText['colors'] {
   return [...colors].sort((a, b) => (a.letter ?? '').length - (b.letter ?? '').length || (a.letter ?? '').localeCompare(b.letter ?? ''))
 }
@@ -93,8 +91,7 @@ function partWidth(context: CanvasRenderingContext2D, part: PrintedRunPart): num
   return 'text' in part ? context.measureText(part.text).width : context.measureText(String(part.count)).width + COUNT_GAP + SWATCH
 }
 
-/** The room between two parts: after a swatch the run gap (a closing bracket hugs it), after an opening bracket none,
- * after other words a space. */
+/** After a swatch the run gap (a closing bracket hugs it), after an opening bracket none, after other words a space. */
 function gapBetween(context: CanvasRenderingContext2D, before: PrintedRunPart, after: PrintedRunPart): number {
   if ('count' in before) return 'text' in after && after.text === ')' ? COUNT_GAP : RUN_GAP
   if (before.text.endsWith('(')) return 0
@@ -106,8 +103,7 @@ function unitWidth(context: CanvasRenderingContext2D, unit: PrintedRunUnit): num
   return unit.reduce((width, part, index) => width + partWidth(context, part) + (index > 0 ? gapBetween(context, unit[index - 1]!, part) : 0), 0)
 }
 
-/** A row's parts placed on lines `room` wide (unbounded: one line), wrapping only between units.
- * @internal Its test wraps a row on its own. */
+/** Wraps only between units; `room` unbounded is one line. @internal Its test wraps a row on its own. */
 export function placeRuns(context: CanvasRenderingContext2D, units: readonly PrintedRunUnit[], room = Infinity): { parts: PlacedPart[]; lines: number; width: number } {
   const parts: PlacedPart[] = []
   let line = 0
@@ -133,7 +129,7 @@ export function placeRuns(context: CanvasRenderingContext2D, units: readonly Pri
   return { parts, lines: line + 1, width }
 }
 
-/** The Word chart's notes wrapped to `width`, the key line's bead taking a swatch's room. */
+/** The key line's bead takes a swatch's room. */
 function wrapNotes(context: CanvasRenderingContext2D, notes: readonly string[], width: number): string[] {
   context.font = NOTE_STYLE
   const measure = (value: string) => context.measureText(value.replaceAll(RUN_NOTE_BEAD, '')).width + value.split(RUN_NOTE_BEAD).length * NOTE_SWATCH - NOTE_SWATCH
@@ -206,15 +202,14 @@ function layoutWordChart(context: CanvasRenderingContext2D, words: PrintText, pa
   return { columnWidth, runsX, notes, keyColors, byLetter, keyHeight, rowsTop, pages }
 }
 
-/** How many sheets the Word chart takes in the PDF (0 when there is none). @internal Its browser test counts the sheets it
- * draws against it; the app reads it through pdfPageCount. */
+/** 0 when there is none. @internal Its browser test counts the sheets it draws against it; the app reads it through
+ * pdfPageCount. */
 export function wordChartPageCount(words: PrintText, page: PageSize): number {
   if (!words.wordChart) return 0
   return layoutWordChart(scratch(), words, page).pages.length
 }
 
-/** The PDF's pages (ticket 0916): the plan's (page 1, its list pages, the chart pages) and the Word chart's after them. The
- * Export panel's count, the File size estimate and the export all read it, so they cannot disagree. */
+/** The Export panel's count, the File size estimate and the export all read it, so they cannot disagree. */
 export function pdfPageCount(plan: Pick<PrintPlan, 'pageCount' | 'page'>, words: PrintText): number {
   return plan.pageCount + wordChartPageCount(words, plan.page)
 }
@@ -229,8 +224,7 @@ function drawHeader(context: CanvasRenderingContext2D, words: PrintText, range: 
   text(context, String(pageNumber), right - of - mm(1), mm(18.6), font('600', 18, SANS), colors.ink, 'right')
 }
 
-/** A bead's swatch, the key's and a run's (ticket 1096): its fill (in one ink, its tone), a 0.1 mm `line-strong` edge and
- * its Swatch letter; with no color, the empty swatch with the chart's small cross. */
+/** With no color, the empty swatch with the chart's small cross. */
 function drawSwatch(context: CanvasRenderingContext2D, x: number, top: number, color: Pick<PrintText['colors'][number], 'hex' | 'letter'> | undefined, ink: PrintInk, size = SWATCH): void {
   if (!color) {
     drawEmptySwatch(context, x, top, size, mm(0.1), ink)
@@ -246,7 +240,7 @@ function drawSwatch(context: CanvasRenderingContext2D, x: number, top: number, c
   if (color.letter) drawBeadLetter(context, { x, y: top, size, color: color.hex, letter: color.letter, dimmed: false, theme: PRINT_THEME, ...(ink.oneInk ? { ink: ink.letter(color.hex) } : {}) })
 }
 
-/** A line of the notes, the key line's bead drawn as an outlined swatch with the letter C. */
+/** The key line's bead is an outlined swatch with the letter C. */
 function drawNoteLine(context: CanvasRenderingContext2D, line: string, x: number, baseline: number, ink: PrintInk): void {
   let at = x
   line.split(RUN_NOTE_BEAD).forEach((piece, index) => {
@@ -307,7 +301,7 @@ function drawRow(context: CanvasRenderingContext2D, layout: Layout, placed: Plac
       text(context, part.text, left, lineBaseline, ROW_STYLE, colors.ink)
       continue
     }
-    // A run's count, then its bead's swatch (in one ink, its tone), the swatch's middle on the middle of the digits.
+    // The swatch's middle is on the middle of the digits.
     const count = text(context, String(part.count), left, lineBaseline, ROW_STYLE, colors.ink)
     drawSwatch(context, left + count + COUNT_GAP, lineBaseline - DIGIT_MIDDLE - SWATCH / 2, part.letter === undefined ? undefined : layout.byLetter.get(part.letter), ink)
   }
@@ -329,8 +323,7 @@ function drawFooter(context: CanvasRenderingContext2D, words: PrintText, next: {
   if (next) text(context, fillBlanks(words.labels.wordChart.nextRows, { rows: next.range, page: next.page }), left + width, footer, font('400', 7.5, SANS), colors.muted, 'right')
 }
 
-/** The Word chart's sheets, drawn one at a time by `makePage` (the PDF's blank page at its dpi); numbered from `first` of
- * `total`. */
+/** Drawn one at a time by `makePage` (the PDF's blank page at its dpi); numbered from `first` of `total`. */
 export function* drawWordChartPages(words: PrintText, page: PageSize, makePage: () => { canvas: HTMLCanvasElement; context: CanvasRenderingContext2D }, first: number, total: number): Generator<HTMLCanvasElement> {
   if (!words.wordChart) return
   const layout = layoutWordChart(scratch(), words, page)

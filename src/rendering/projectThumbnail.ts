@@ -16,21 +16,19 @@ export interface ThumbnailImage {
   data: Uint8ClampedArray
 }
 
-/** What a thumbnail reads of a Project: its beads, Frame, Weaves, Beads and rotation. */
 type Thumbnailed = DrawnProject
 
 /** A pixel is sampled at its centre. */
 const PIXEL_CENTRE = 0.5
 
-/** A hex as [r, g, b]; anything else is left clear. */
+/** Anything but a hex is left clear. */
 function rgb(hex: string): [number, number, number] | undefined {
   const channels = fromHex(hex)
   return channels && [channels.r, channels.g, channels.b]
 }
 
-/** A Saved Project's thumbnail (tickets 147, 0631): the Project drawn on its own, fitted to `size` px, its beads where
- * its Layer geometry lays them (shifted rows, a Custom frame's shape), turned as the editor turns it. A grid is sampled
- * a pixel at a time, so cost is at most size × size (ADR 0019); a Custom frame, which is small, bead by bead. */
+/** Turned as the editor turns it. A grid is sampled a pixel at a time, so cost is at most size × size (ADR 0019); a
+ * Custom frame, which is small, bead by bead. */
 export function thumbnailPixels(project: Thumbnailed, size: number, ref: FrameRef): ThumbnailImage {
   const geometry = geometryDrawnAlone(project, ref)
   const extent = geometry.extent()

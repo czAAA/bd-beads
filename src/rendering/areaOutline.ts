@@ -1,21 +1,18 @@
 import type { LayoutPoint } from '../domain/frameLayout'
 import type { Box } from '../domain/weaveGeometry'
 
-// The outline of an area of upright boxes as straight-edged loops (ADR 0104): what a canvas clips to or casts a shadow
-// from in time that grows with the area's edge, never with the boxes in it. A loop runs clockwise on screen round the
-// area and the other way round a hole.
+// What a canvas clips to or casts a shadow from, in time that grows with the area's edge, never with the boxes in it. A
+// loop runs clockwise on screen round the area and the other way round a hole.
 
-/** A closed loop of points, the last joined to the first. */
 export type Loop = LayoutPoint[]
 
-/** Coordinates this close are one: a turned Frame's boxes meet with float noise between them. */
+/** A turned Frame's boxes meet with float noise between them. */
 const SAME_PX = 1e-3
 
-/** How much of each side a straight cut takes off a corner rounded to a radius of 1: the cut then touches the arc at its
- * middle, so it never reaches into the bead. */
+/** The share of each side a straight cut takes off a corner of radius 1: the cut touches the arc at its middle, so
+ * it never reaches into the bead. */
 const CUT = 2 - Math.SQRT2
 
-/** One straight piece of the outline, from corner to corner, and the way it runs. */
 interface Edge {
   from: LayoutPoint
   to: LayoutPoint
@@ -24,7 +21,6 @@ interface Edge {
   way: number
 }
 
-/** Each value read as the first of those within `SAME_PX` of it. */
 function snapper(values: number[]): (value: number) => number {
   const snapped = new Map<number, number>()
   let kept = -Infinity
@@ -35,7 +31,7 @@ function snapper(values: number[]): (value: number) => number {
   return (value) => snapped.get(value)!
 }
 
-/** What lies on one line of the lattice: where a box's side starts (`+way`) and ends (`-way`) along it. */
+/** Where a box's side starts (`+way`) and ends (`-way`) along each line of the lattice. */
 type Lines = Map<number, Map<number, number>>
 
 function addSide(lines: Lines, line: number, from: number, to: number, way: number): void {
@@ -45,7 +41,6 @@ function addSide(lines: Lines, line: number, from: number, to: number, way: numb
   steps.set(to, (steps.get(to) ?? 0) - way)
 }
 
-/** The stretches of the lines with a box on one side alone, each as long as it runs one way. */
 function edgesOf(lines: Lines, across: boolean): Edge[] {
   const edges: Edge[] = []
   for (const [line, steps] of lines) {
@@ -68,7 +63,7 @@ function edgesOf(lines: Lines, across: boolean): Edge[] {
   return edges
 }
 
-/** The outline of boxes that don't overlap, as loops of its corners alone. */
+/** The boxes must not overlap. */
 export function outlineOf(boxes: readonly Box[]): Loop[] {
   const x = snapper(boxes.flatMap((box) => [box.x, box.x + box.width]))
   const y = snapper(boxes.flatMap((box) => [box.y, box.y + box.height]))
@@ -110,18 +105,16 @@ export function outlineOf(boxes: readonly Box[]): Loop[] {
   return loops
 }
 
-/** A box's corners, clockwise from its top left: its outline alone. */
 export function boxLoop({ x, y, width, height }: Box): Loop {
   return [{ x, y }, { x: x + width, y }, { x: x + width, y: y + height }, { x, y: y + height }]
 }
 
-/** The way from one point to another straight across or down, as a step of 1, and how far it is. */
 function stepTo(from: LayoutPoint, to: LayoutPoint): { x: number; y: number; length: number } {
   const length = Math.abs(to.x - from.x) + Math.abs(to.y - from.y)
   return { x: Math.sign(to.x - from.x), y: Math.sign(to.y - from.y), length }
 }
 
-/** A loop of straight-across and straight-down edges moved `by` px outwards from the area it runs round. */
+/** For loops of straight-across and straight-down edges only. */
 export function grownLoop(loop: Loop, by: number): Loop {
   return loop.map((point, at) => {
     const into = stepTo(loop.at(at - 1)!, point)
@@ -131,8 +124,8 @@ export function grownLoop(loop: Loop, by: number): Loop {
   })
 }
 
-/** A loop of straight-across and straight-down edges with each corner that points out of its area cut straight, standing in
- * for one rounded to `radius`; never more than half an edge from each end. */
+/** Cuts straight each corner that points out of the area, standing in for one rounded to `radius`; never more than
+ * half an edge from each end. */
 export function cutCorners(loop: Loop, radius: number): Loop {
   return loop.flatMap((point, at) => {
     const into = stepTo(loop.at(at - 1)!, point)

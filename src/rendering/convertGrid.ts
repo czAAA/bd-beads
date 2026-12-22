@@ -2,38 +2,33 @@ import { describeWeave, type Weave, type WeaveDescription } from '../domain/weav
 import { BEAD_GAP_PX, beadOutline, LIGHT_THEME } from './beadLook'
 import { addTilePath, tileColorOf } from './tonalTiles'
 
-// The Grid step's tiles over the picture (ConvertImage card D2, ticket 1354): the editor's tiles, unfilled on the
-// picture and filled past it. Drawn as one repeating tile of the lattice, so a grid of a million beads costs one fill.
+// Drawn as one repeating tile of the lattice, so a grid of a million beads costs one fill.
 
-/** Beads drawn as one tile where each is too small on screen to read, as at the cap. */
+/** Where each bead is too small on screen to read, as at the cap. */
 const BLOCK = 8
 /** A bead's shorter side on screen under which the grid is drawn in blocks. */
 const LEAST_BEAD_PX = 5
-/** How many beads the grid runs past the picture on every side, for lining up. */
+/** Past the picture on every side, for lining up. */
 const MARGIN_BEADS = 3
 
-/** The grid in screen px, in the Frame's own rows and columns from the part's own corner. */
+/** In screen px, in the Frame's own rows and columns from the part's own corner. */
 export interface ConvertGridDrawing {
   weave: Weave
-  /** One bead's size. */
   cell: { width: number; height: number }
-  /** Where the first bead's cell starts. */
   offset: { x: number; y: number }
   columns: number
   rows: number
-  /** How much of its shorter side a bead's corner is rounded by. */
+  /** A share of the bead's shorter side. */
   roundness: number
   pixelRatio: number
-  /** The stage's `canvas`, which a margin tile is made from, `ink` for the gap, and the gap's strengths (0 to 1). */
+  /** `canvas` is the stage's, which a margin tile is made from; `ink` is for the gap. Strengths from 0 to 1. */
   colors: { canvas: string; ink: string; gapAlpha: number; edgeAlpha: number }
   /** The `canvas` edge each side of a gap, in screen px. */
   edge: number
 }
 
-/** The grid as it is tiled: its beads drawn, and the repeating tile's size and the boxes it holds. */
 type Lattice = Omit<ConvertGridDrawing, 'weave'> & ReturnType<WeaveDescription['tile']>
 
-/** The lattice's repeating tile painted once into a bitmap, as a pattern laid from the grid's offset. */
 function pattern(context: CanvasRenderingContext2D, { cell, offset, pixelRatio, roundness, size, beads }: Lattice, paint: (pen: CanvasRenderingContext2D, path: (inset?: number) => void) => void) {
   const bitmap = document.createElement('canvas')
   bitmap.width = Math.max(1, Math.round(size.width * pixelRatio))
@@ -54,11 +49,10 @@ function pattern(context: CanvasRenderingContext2D, { cell, offset, pixelRatio, 
   return made
 }
 
-/** Draws the grid: margin beads filled, those on the picture only their gap, `ink` with a `canvas` edge each side. */
 export function drawConvertGrid(context: CanvasRenderingContext2D, drawing: ConvertGridDrawing): void {
   const blocks = Math.min(drawing.cell.width, drawing.cell.height) < LEAST_BEAD_PX ? BLOCK : 1
   const cell = { width: drawing.cell.width * blocks, height: drawing.cell.height * blocks }
-  // Blocks are staggered as beads are: at this size they read as beads, so a straight grid looks like loom (ticket 1358).
+  // Blocks are staggered as beads are: at this size they read as beads, so a straight grid looks like loom.
   const tile = describeWeave(drawing.weave).tile(cell.width, cell.height)
   const grid: Lattice = { ...drawing, ...tile, cell, columns: drawing.columns / blocks, rows: drawing.rows / blocks }
   const { offset, columns, rows, colors, edge } = grid

@@ -13,12 +13,7 @@ import { spaceOf } from './space'
 import { fillBlanks } from '../domain/fillBlanks'
 import type { Project } from '../domain/project'
 
-// The Cover page (ticket 1096; PrintCover card): its title, maker, colors and tech line at the top (ticket
-// 1141), then the finished piece in color on the pale board with the technique word under it, and the footer. It opens the PDF while the Cover page switch
-// is on; the page a maker shows or sells the pattern with, so it holds no chart and no Beads needed.
-
-/** The piece as the app draws it in the light theme (its own-color rim and satin light) on the print board, with nothing
- * behind its beads, so the board shows through the gaps and the piece casts its shadow on it. */
+/** Nothing behind the beads, so the board shows through the gaps and the piece casts its shadow on it. */
 const COVER_THEME: ProjectTheme = { ...PRINT_THEME, canvas: PRINT_THEME.background, background: 'rgba(0, 0, 0, 0)', ownColorRim: true }
 
 /** An empty position is bare board, with no cross: the cover is a picture, not a chart. */
@@ -26,39 +21,34 @@ const paintedOnly: BeadDrawer = (context, bead) => {
   if (bead.color !== null) drawFlatBead(context, bead)
 }
 
-/** The piece's one soft shadow on the board: 2.6 mm down, 3.7 mm of blur, `ink` at 16%. */
 const SHADOW = { down: mm(2.6), blur: mm(3.7), alpha: 0.16 }
 /** Between the tech line and the board under it, and between the title block and the tech line's rule. */
 const BOARD_GAP = mm(9.5)
 const TECH_GAP = mm(5.8)
 /** Between the board's bottom edge and the technique word under it. */
 const CAPTION_GAP = mm(5)
-/** The clear space between the technique word's line and the footer's top. */
+/** Between the technique word's line and the footer's top. */
 const FOOTER_GAP = mm(6)
 /** Between the rows of the title block, and between the title and the colors beside it. */
 const ROW_GAP = mm(1.6)
 const COLUMN_GAP = mm(6)
-/** The colors as plain squares, the most used first, rounded as a letter swatch is. */
 const SQUARE = mm(5)
 const SQUARE_GAP = mm(1.6)
 const SQUARE_CORNER = 0.28
 const MOST_SQUARES = 12
-/** A title runs to two lines at most, then an ellipsis. */
 const TITLE_LINES = 2
 const ELLIPSIS = '…'
 const TITLE_TRACKING = -0.02
-/** How far a row's baseline sits above its bottom, as a share of its type size. */
+/** From a row's bottom up to its baseline, as a share of its type size. */
 const DESCENT = 0.22
-/** The tech line's rule, Page 1's table rule. */
 const RULE = pt(0.75)
 
-/** The type sizes, in points: the technique word, the title, "by {maker}", and the Total's words and the tech line. */
+/** In points: `meta` is the Total's words and the tech line. */
 const SIZE = { technique: 18, title: 39, maker: 17, meta: 8 }
 const TECHNIQUE_FONT = font('italic 400', SIZE.technique, SERIF)
 const TITLE_FONT = font('700', SIZE.title, SANS)
 const MAKER_FONT = font('italic 400', SIZE.maker, SERIF)
 const META_FONT = font('400', SIZE.meta, MONO)
-/** The board's corner, the overview's; the colors' hairline edge; the tech line under its rule. */
 const BOARD_CORNER = mm(4)
 const SQUARE_EDGE = pt(0.5)
 const TECH_LINE_GAP = mm(1.6)
@@ -68,7 +58,7 @@ function shadowColor(): string {
   return `rgba(${ink.r}, ${ink.g}, ${ink.b}, ${SHADOW.alpha})`
 }
 
-/** The board and the piece on it, drawn at the page's own resolution, then laid in with its shadow. */
+/** Drawn at the page's own resolution, then laid in with its shadow. */
 function drawPiece(context: CanvasRenderingContext2D, project: Project, layout: CoverPageLayout, ref: FrameRef): void {
   const { board, piece, zoom, start } = layout
   context.fillStyle = PRINT_COLORS.board
@@ -77,7 +67,7 @@ function drawPiece(context: CanvasRenderingContext2D, project: Project, layout: 
   context.fill()
 
   const scale = context.getTransform().a
-  // A pair is two pieces, each drawn from its own half of the Schema; any other piece is one.
+  // A pair is two pieces, each drawn from its own half of the Schema.
   const pieces = layout.halves ?? [{ box: piece, start }]
   for (const { box, start: from } of pieces) {
     const tile = document.createElement('canvas')
@@ -99,7 +89,6 @@ function drawPiece(context: CanvasRenderingContext2D, project: Project, layout: 
   }
 }
 
-/** The title's lines: at most two, the second ending in an ellipsis when the title runs on. */
 function titleLines(context: CanvasRenderingContext2D, title: string, width: number): string[] {
   const lines = wrap(context, title, TITLE_FONT, width)
   if (lines.length <= TITLE_LINES) return lines
@@ -108,8 +97,7 @@ function titleLines(context: CanvasRenderingContext2D, title: string, width: num
   return [...lines.slice(0, TITLE_LINES - 1), `${last}${ELLIPSIS}`]
 }
 
-/** The title block: the title and "by {maker}" on the left, the piece's colors and the Total's words
- * on the right, the two columns sharing a bottom line. Returns that line. */
+/** Returns the bottom line its two columns share. */
 function drawTitleBlock(context: CanvasRenderingContext2D, page: PageSize, words: PrintText, top: number): number {
   const right = page.width - PRINT_MARGIN
   const squares = words.colors.slice(0, MOST_SQUARES)
@@ -119,7 +107,7 @@ function drawTitleBlock(context: CanvasRenderingContext2D, page: PageSize, words
   const columnLeft = right - columnWidth
   const titleWidth = columnLeft - COLUMN_GAP - PRINT_MARGIN
 
-  // The tracking is the title's alone: −0.02 em, set before its lines are measured.
+  // The tracking is the title's alone, set before its lines are measured.
   context.save()
   context.letterSpacing = `${TITLE_TRACKING * pt(SIZE.title)}px`
   const title = words.name.trim() ? titleLines(context, words.name.trim(), titleWidth) : []
@@ -155,15 +143,13 @@ function drawTitleBlock(context: CanvasRenderingContext2D, page: PageSize, words
   return bottom
 }
 
-/** A Cover page: its picture, and for a PDF (`vector`) the QR code as drawing in points over it and the links to lay over the
- * address and the code. The PNG has the code in its picture and no links. */
+/** Only a PDF (`vector`) has `drawing` and links: the PNG has the code in its picture. */
 export interface CoverPage {
   canvas: HTMLCanvasElement
   drawing?: string
   links: PageLink[]
 }
 
-/** The Cover page (ticket 1096; PrintCover card), `pageNumber` of `pageCount`, `scale` times the layout's px. */
 export function drawCoverPage(project: Project, words: PrintText, page: PageSize, pageNumber: number, pageCount: number, scale = 1, vector = false): CoverPage {
   const { canvas, context } = blankPage(page, scale)
   const bottom = drawTitleBlock(context, page, words, PRINT_MARGIN)

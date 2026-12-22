@@ -4,42 +4,37 @@ import { cellSizePx, CELL_SIZE_PX } from './cellSize'
 import type { Region } from './surfaceView'
 import { fillTiles } from './tonalTiles'
 
-// Position marks (CONTEXT.md): the Canvas's empty positions outside the Frame, as one repeating tile (a bead across, a cycle of
-// rows down: 2N for peyote and brick stitch with a Drop of N) filled over the view, not a shape per position. A screen-size bitmap
-// kept like the bead sprites (sprites.ts). Each mark is a tonal tile (tonalTiles.ts), or a square with one shared outline.
+// One repeating tile (a bead across, a cycle of rows down: 2N for peyote and brick stitch with a Drop of N) filled over
+// the view, not a shape per position. A screen-size bitmap kept like the bead sprites (sprites.ts).
 
 const MAX_TILES = 64
 const tiles = new Map<string, CanvasImageSource | null>()
 
-/** What a tile is made from: the Technique's row pitch, how big the grid is on screen, and the mark's color. */
 export interface MarkTileInput extends TouchingShapes {
   technique: Technique
-  /** Its settings (ticket 0625): peyote's or brick stitch's Drop; one left out is its default. */
+  /** One left out is its default. */
   techniqueSettings?: TechniqueSettings
-  /** The Bead's real cell (ADR 0068, ticket 0724); nothing draws the Technique's own cell. */
+  /** Nothing draws the Technique's own cell. */
   cell?: BeadCell
   /** Device pixels per grid px: the zoom times the screen's pixel ratio. */
   deviceScale: number
   pixelRatio: number
   color: string
-  /** Tonal tiles in `color` (ticket 1001) rather than outlines. */
+  /** Tonal tiles in `color` rather than outlines. */
   tiles?: boolean
 }
 
 interface Tile {
-  /** The tile's size in grid px. */
+  /** In grid px. */
   size: { width: number; height: number }
-  /** The bead of each position the tile holds, in the order they are drawn. */
   beads: Region[]
 }
 
-/** What one tile holds, as the Weave's description gives it: a bead across and a cycle of rows down. */
 function tileOf(input: Pick<MarkTileInput, 'technique' | 'techniqueSettings' | 'cell'>): Tile {
   const cell = cellSizePx(input.technique, input.cell)
   return describeWeave(input).tile(cell.width, cell.height)
 }
 
-/** A rounded rectangle as a closed path (the corners cut by `radius`, 0 for square). */
 function squarePath(context: DrawingContext, x: number, y: number, width: number, height: number, radius: number): void {
   radius = Math.min(radius, width / 2, height / 2)
   context.moveTo(x + radius, y)
@@ -50,9 +45,9 @@ function squarePath(context: DrawingContext, x: number, y: number, width: number
   context.closePath()
 }
 
-// Draws a mark for each tile position and the copies spilling over its edges: a tonal tile, or an outline, top row down
-// as beads are, each first clearing the bead's own area (so no outline shows through a bead), then outlining the
-// cell's edge, centred in the gap it shares with its neighbour, at most 1 CSS px thick.
+// Draws the copies spilling over the tile's edges too. An outline goes top row down as beads are, each first clearing
+// the bead's own area (so no outline shows through a bead), then outlining the cell's edge, centred in the gap it
+// shares with its neighbour, at most 1 CSS px thick.
 function drawSquares(context: DrawingContext, input: MarkTileInput, tile: Tile): void {
   const { size } = tile
   const radius = beadRoundness(input.technique, input.cell) * CELL_SIZE_PX
@@ -86,7 +81,7 @@ function drawSquares(context: DrawingContext, input: MarkTileInput, tile: Tile):
   }
 }
 
-/** The tile as a bitmap, kept by its key, with its size in grid px; null without a canvas. */
+/** `size` is in grid px; `tile` is null without a canvas. */
 function tileBitmap(input: MarkTileInput): { tile: CanvasImageSource | null; key: string; size: Tile['size']; width: number; height: number } | undefined {
   if (typeof document === 'undefined') {
     return undefined
@@ -117,8 +112,8 @@ function tileBitmap(input: MarkTileInput): { tile: CanvasImageSource | null; key
   return { tile, key, size, width, height }
 }
 
-// The tile for the Canvas's Position marks as a pattern on `context`, scaled to repeat every bead across in grid px, or
-// undefined without a canvas. Fill with it while the context is in grid space.
+// Scaled to repeat every bead across in grid px: fill with it while the context is in grid space. Undefined without a
+// canvas.
 export function positionMarkPattern(context: DrawingContext, input: MarkTileInput): CanvasPattern | undefined {
   const bitmap = tileBitmap(input)
   if (!bitmap) {
@@ -130,8 +125,7 @@ export function positionMarkPattern(context: DrawingContext, input: MarkTileInpu
   return pattern ?? undefined
 }
 
-/** The same tile as a CSS background: an image URL and the size it repeats at in CSS px, for a page that is not a
- * canvas (the Homepage). Undefined without a canvas to draw it on. */
+/** In CSS px, for a page that is not a canvas (the Homepage). Undefined without a canvas to draw it on. */
 export function positionMarkBackground(input: MarkTileInput): { url: string; width: number; height: number } | undefined {
   const bitmap = tileBitmap(input)
   const tile = bitmap?.tile
@@ -142,7 +136,7 @@ export function positionMarkBackground(input: MarkTileInput): { url: string; wid
   return url === 'data:,' ? undefined : { url, width: bitmap.size.width * (input.deviceScale / input.pixelRatio), height: bitmap.size.height * (input.deviceScale / input.pixelRatio) }
 }
 
-/** The part of a map from grid px to the screen that turns it, a quarter turn: each entry -1, 0 or 1. */
+/** The part of a map from grid px to the screen that turns it: each entry -1, 0 or 1. */
 export interface QuarterTurn {
   a: number
   b: number
@@ -152,8 +146,7 @@ export interface QuarterTurn {
 
 const turnedUrls = new Map<string, string | undefined>()
 
-/** The same tile turned as the screen shows the grid, as an image URL for a CSS background (ticket 0717): the empty
- * Canvas laid under the editor's drawing. Kept by key, as a pinch asks again and again; undefined without a canvas. */
+/** Turned as the screen shows the grid. Kept by key, as a pinch asks again and again; undefined without a canvas. */
 export function positionMarkImage(input: MarkTileInput, turn: QuarterTurn): string | undefined {
   const bitmap = tileBitmap(input)
   const tile = bitmap?.tile
