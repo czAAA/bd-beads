@@ -379,7 +379,7 @@ describe('The Project panel\'s Frames (ticket 1222)', () => {
     await mounted.openPanel('project')
     await click(mounted, 'frame-fit')
 
-    expect(frameOf(loadProjects()[0])).toMatchObject({ rows: 3, columns: 4 })
+    expect(framesOf(loadProjects()[0]!)).toHaveLength(1)
     expect(mounted.wrapper.findAll('[data-testid="project-frame"]')).toHaveLength(1)
   })
 

@@ -256,7 +256,7 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
 })
 
 describe('App empty canvas (tickets 158, 0748, 0840)', () => {
-  it('shows what is missing and what to do once no panel is over it, with no Tool pill (ticket 0840)', async () => {
+  it('shows what is missing and what to do once no panel is over it, between the strip and the footer, with no Tool pill (tickets 143, 0748, 0840)', async () => {
     const wrapper = mount(App)
     const message = () => wrapper.find('[data-testid="app-canvas-placeholder"] [data-testid="empty-canvas-message"]')
     // The Menu opens on its New Project form here.
@@ -264,6 +264,8 @@ describe('App empty canvas (tickets 158, 0748, 0840)', () => {
     expect(message().exists()).toBe(false)
     await closePanel(wrapper)
     expect(message().exists()).toBe(true)
+    expect(wrapper.get('[data-testid="app-canvas"]').element.firstElementChild?.getAttribute('data-testid')).toBe('canvas-strip')
+    expect(wrapper.get('main').element.lastElementChild?.getAttribute('data-testid')).toBe('canvas-footer')
     expect(wrapper.find('[data-testid="tool-pill"]').exists()).toBe(false)
   })
 })

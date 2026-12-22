@@ -8,6 +8,7 @@ import { withLayers } from '../../testUtils/layerFields'
 import { saveProjects } from '../../services/libraryStore'
 import { beadsOfLayer, frameOf } from '../../domain/layerRecord'
 import { moveToRow, rowProgressOf } from '../../domain/rowProgress'
+import { en } from '../../i18n/en'
 
 /** The dialogs as the registry shows them, under the real wiring (ticket 0618). Each dialog's text is in ConfirmModal
  * and its fit in dialogsFit; which question a flow asks, and what its answers do, in that flow's test; a panel control
@@ -44,6 +45,18 @@ describe('AppDialogs', () => {
     await press('confirm')
     expect(frameOf(dialogs.activeProject.value!)?.technique).toBe('brick')
     expect(rowProgressOf(dialogs.activeProject.value!, frameIdIn(dialogs.activeProject.value!))).toBe(0)
+  })
+
+  it('asks Leave the converter? in its own words, Back to converter the default (ADR 0086)', async () => {
+    const { wrapper, dialogRegistry } = mountShellParts(AppDialogs)
+    dialogRegistry.flag('leave-converter').value = true
+    await flushPromises()
+    const dialog = wrapper.get('[data-testid="leave-converter-modal"]')
+    expect(dialog.text()).toContain(en.convertImage.leave.title)
+    expect(dialog.text()).toContain(en.convertImage.leave.message)
+    expect(dialog.get('[data-testid="confirm-modal-cancel"]').text()).toBe(en.convertImage.leave.cancelButton)
+    expect(dialog.get('[data-testid="confirm-modal-confirm"]').text()).toBe(en.convertImage.leave.confirmButton)
+    expect(document.activeElement).toBe(dialog.get('[data-testid="confirm-modal-cancel"]').element)
   })
 
   it('answers Remove Frame? with Cancel, Remove Frame, Merge into Canvas, or Remove and copy, which turns Paste mode on (tickets 1215, 1283)', async () => {

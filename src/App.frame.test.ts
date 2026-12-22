@@ -145,7 +145,7 @@ describe('Edit Frame', () => {
     await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
     await flushPromises()
     expect(savedFrame()).toBeUndefined()
-    expect(wrapper.find('[data-testid="frame-edit-toggle"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="margin-sheet"]').exists()).toBe(false)
   })
 })
 

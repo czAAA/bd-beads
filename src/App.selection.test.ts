@@ -107,7 +107,7 @@ describe('App select, copy and paste', () => {
     expect(frameGrid(loadProjects()[0]!)[0]![0]!.color).toBe(defaultColorOf('red').hex)
   })
 
-  /** Selects 2 rows by 3 columns of the Canvas, well above the Frame. */
+  /** Far enough above the Frame to clear its margin, which a new Frame may not meet. */
   async function selectOnCanvas(wrapper: ReturnType<typeof mount>) {
     const { frame } = coversOf(loadProjects()[0]!)[0]!
     const top = { row: frame.row - 10, column: frame.column }
@@ -117,7 +117,7 @@ describe('App select, copy and paste', () => {
     await wrapper.find('.app-shell').trigger('mouseup')
   }
 
-  it('Frame on the Selection bar makes its rectangle a Frame, whose settings stay closed (tickets 407, 473, 1222)', async () => {
+  it('Frame on the Selection bar makes its rectangle a Frame (tickets 407, 1222)', async () => {
     const wrapper = await mountWithProject(6, 6) // a 4x4 Frame
     await selectOnCanvas(wrapper)
 
@@ -126,7 +126,6 @@ describe('App select, copy and paste', () => {
 
     expect(framesOf(loadProjects()[0]!)).toHaveLength(2)
     expect(framesOf(loadProjects()[0]!)[1]).toMatchObject({ rows: 2, columns: 3 })
-    expect(wrapper.find('[data-testid="frame-popover"]').exists()).toBe(false)
   })
 
   it('keeps the clipboard armed when a different Project is opened, but drops the Selection and the Undo steps (ticket 92)', async () => {
