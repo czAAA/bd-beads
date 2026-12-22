@@ -3,9 +3,9 @@ import { ownPoint } from '../ui/cssZoom'
 import { DRAG_SLOP_PX } from '../../domain/dragSlop'
 import { nearestPillEdge, type PillPosition, type PillRect } from '../../domain/toolPill'
 
-/** Dragging the Tool pill to another edge (ticket 439, ADR 0046): after 8px the pill lifts and follows the pointer, snaps
- * on release to the nearest edge of `layer` (the drawing area) or of the box `area` draws it in to, and the click ending
- * the drag is swallowed. A finger or pen drags it by `grip` only (ticket 0837); a mouse drags it from anywhere. */
+/** The pill snaps on release to the nearest edge of `layer` (the drawing area) or of the box `area` draws it in to,
+ * and the click ending the drag is swallowed. A finger or pen drags it by `grip` only; a mouse drags it from
+ * anywhere. */
 export function useToolPillDrag(
   pill: Ref<HTMLElement | undefined>,
   layer: Ref<HTMLElement | undefined>,
@@ -13,20 +13,18 @@ export function useToolPillDrag(
   deps: {
     onStart: () => void
     onDrop: (position: PillPosition) => void
-    /** The box the drop zones stand round, on screen, where it is not the layer's whole box. */
+    /** On screen, where it is not the layer's whole box. */
     area?: (layer: DOMRect) => PillRect
-    /** Whether the pill is held where it is (a phone's expanded Frame, ticket 1290). */
+    /** Held where it is (a phone's expanded Frame). */
     fixed?: () => boolean
   },
 ) {
   const dragging = ref(false)
-  /** The edge the pill snaps to if it is let go now. */
   const nearest = ref<PillPosition>('bottom')
-  /** The lifted pill's top-left corner in the layer's pixels. */
+  /** In the layer's pixels. */
   const corner = ref({ left: 0, top: 0 })
 
-  /** Whether a mouse or pen hovers the grip: the drop zones show then too, before a drag (ticket 1145); a finger's tap
-   * doesn't count, so it doesn't flash them. */
+  /** The drop zones show on a mouse's or pen's hover too; a finger's tap doesn't count, so it doesn't flash them. */
   const gripHovered = ref(false)
   const showsZones = computed(() => dragging.value || (gripHovered.value && !deps.fixed?.()))
 
@@ -62,7 +60,7 @@ export function useToolPillDrag(
       pill.value?.setPointerCapture?.(pressed.id)
       deps.onStart()
     }
-    // In the layer's own px, should CSS zoom draw it larger (ticket 1071).
+    // In the layer's own px, should CSS zoom draw it larger.
     const at = ownPoint(layer.value, { clientX: event.clientX - pressed.grabX, clientY: event.clientY - pressed.grabY })
     corner.value = { left: at.x, top: at.y }
     nearest.value = nearestPillEdge({ x: event.clientX, y: event.clientY }, deps.area?.(area) ?? area)

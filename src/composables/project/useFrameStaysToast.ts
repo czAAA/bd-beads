@@ -9,20 +9,17 @@ import { techniqueName } from '../../i18n/techniqueName'
 import type { ToastAction } from '../ui/useToasts'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** The part of the Canvas's Layer settings a change set: its Technique or its Bead. */
 type CanvasPart = 'technique' | 'bead'
 
 export interface FrameStaysToastDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast'> {
-  /** The Frame's own change of its Technique and of its Bead (with the question that one asks). */
+  /** Replace Bead asks its question first. */
   setFrameTechnique: (technique: Technique, frame: FrameRef) => void
   requestFrameBead: (beadId: string, frame: FrameRef) => void
-  /** Opens the Frame's settings popover (ticket 1222). */
   openFrameSettings: (frame: FrameRef) => void
 }
 
-/** What the Canvas's Layer settings, set in the Project panel, leave the Frame on (ticket 0935, UX-018): a change of the
- * Canvas's Technique or Bead that leaves a Frame on another says so in a toast, naming the first such Frame and offering
- * its own change and its settings. With no Frame, a change that changed nothing, or Frames that match, it says nothing. */
+/** Names the first Frame the change leaves on another Technique or Bead. With no Frame, a change that changed
+ * nothing, or Frames that match, it says nothing. */
 export function useFrameStaysToast(deps: FrameStaysToastDeps) {
   function canvasValue(project: Project | undefined, part: CanvasPart): string | undefined {
     if (!project) return undefined
@@ -33,7 +30,6 @@ export function useFrameStaysToast(deps: FrameStaysToastDeps) {
     return part === 'technique' ? layerOf(project, frame)?.weave.technique : beadIdOfLayer(project, frame)
   }
 
-  /** A Technique or a Bead by name, as the Layer settings show it. */
   function nameOf(project: Project, layer: Layer, part: CanvasPart): string {
     const t = deps.messages()
     const record = layerOf(project, layer)!
@@ -57,8 +53,7 @@ export function useFrameStaysToast(deps: FrameStaysToastDeps) {
     deps.showToast('frame-stays', text, 'info', { label: t.layerSettings.changeFrameToo, run: change }, { secondAction: open })
   }
 
-  /** Runs a change of a Layer setting and then says what it left the Frame on, should the Canvas's Technique or Bead have
-   * changed; an asking change (Replace Bead's question) is waited for. Either layer's change may run through it. */
+  /** An asking change (Replace Bead's question) is waited for. Either layer's change may run through it. */
   function afterChange<T extends void | Promise<void>>(part: CanvasPart, change: () => T): T {
     const before = canvasValue(deps.currentProject(), part)
     const done = change()

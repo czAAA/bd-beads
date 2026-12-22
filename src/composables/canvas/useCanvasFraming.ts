@@ -9,64 +9,49 @@ import { useCanvasView, type CanvasViewOptions } from './useCanvasView'
 import { useFrameExpand } from './useFrameExpand'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What the canvas view needs from the app shell: the open Project. */
 export interface CanvasFramingDeps extends Pick<FlowDeps, 'currentProject'> {
-  /** Saves the Canvas's orientation a two-finger twist settled on (ticket 0672). */
   keepTwist?: CanvasViewOptions['keepTwist']
-  /** The view a Project opens at this once, in place of its fit: the address's (ticket 0879) or a reload's (1108). */
+  /** The view a Project opens at this once, in place of its fit: the address's or a reload's. */
   opening?: CanvasViewOptions['opening']
-  /** Under bp-tablet (ticket 1169): the expanded Frame's sheet takes its smaller insets and gap there. */
+  /** Under bp-tablet. */
   compact?: Ref<boolean>
-  /** Led by touch (ticket 1277): a wide enough drawing area then takes a tablet's expanded sheet. */
   touch?: Ref<boolean>
-  /** A touch device with a phone's window (ticket 1290): it takes a phone's expanded sheet. */
+  /** A touch device with a phone's window. */
   phone?: Ref<boolean>
 }
 
-/** How the canvas is sized and zoomed (tickets 27, 57, 197; ADR 0020): the measured area, fit zoom and the strip's
- * meta. */
 export function useCanvasFraming(deps: CanvasFramingDeps) {
-  /** The canvas area's own element, measured live (ticket 27) so the Project's fit zoom tracks the real available
-   * space instead of a guessed constant. */
   const canvasAreaEl = ref<HTMLElement | null>(null)
   const { width, height } = useElementSize(canvasAreaEl)
   const viewport = computed(() => ({ width: width.value, height: height.value }))
-  /** What the Tool pill takes from the edge it docks to (ticket 0850), kept while it is away. */
+  /** What the Tool pill takes from the edge it docks to, kept while it is away. */
   const toolPillCover = ref<Insets>(NO_INSETS)
 
-  /** Expand the Frame's room, set once it is made below: the view fits into it while the Frame is expanded. */
+  /** Set once it is made below. */
   let expandedRoom: CanvasViewOptions['expanded'] = () => undefined
   const { zoom, scroll, placed, zoomIn, zoomOut, setZoom, resetZoom, panBy, carryBy, scrollBy, centreOn, bringIntoView, putBack, visibleCentre, keptView, canvasOnScreen, isAtFit, orientation, twistPhase, turnCanvas, pinchStep, endTwist, fit, showView } = useCanvasView(deps.currentProject, viewport, { keepTwist: deps.keepTwist, covered: () => toolPillCover.value, opening: deps.opening, expanded: () => expandedRoom?.(), expandedFrame: () => frameExpand.expandedFrame.value, expandedWhole: () => !!(frameExpand.tablet.value || frameExpand.phone.value), expandedMostPitch: () => (frameExpand.phone.value ? MARGIN_PX.expanded.phone.mostPitch : undefined), fitted: (pitch, at) => frameExpand.fitted(pitch, at) })
-  /** Expand the Frame (ticket 1169): the Frame fitted to the whole drawing area, the Tool pill set aside. */
   const frameExpand = useFrameExpand({ currentProject: deps.currentProject, viewport, zoom, scroll, isAtFit, orientation, compact: deps.compact ?? ref(false), touch: deps.touch, phone: deps.phone, fit, showView })
   expandedRoom = () => (frameExpand.expanded.value ? frameExpand.room : undefined)
 
-  /** The floating zoom cluster's own readout (ticket 57): derived from the same zoom the grid scales by, rather than
-   * threaded down as a second prop. */
   const zoomPercent = computed(() => Math.round(zoom.value * 100))
 
-  /** The strip's zoom level: the Project's, none with nothing on the board. */
   const stripZoomPercent = computed(() => (deps.currentProject() ? zoomPercent.value : undefined))
 
-  /** A template function ref for the canvas area, so the element stays this composable's own rather than a name
-   * App.vue has to declare. */
   function bindCanvasArea(el: unknown) {
     canvasAreaEl.value = el instanceof HTMLElement ? el : null
   }
 
-  /** The drawing area's box on the screen (ticket 0971), or none until it is laid out. */
   function areaOnScreen(): Region | undefined {
     const box = canvasAreaEl.value?.getBoundingClientRect()
     return box && box.width > 0 && box.height > 0 ? { x: box.left, y: box.top, width: box.width, height: box.height } : undefined
   }
 
-  /** The CSS zoom the drawing area is drawn at (ticket 1071): 1 in the editor, more in the Homepage's grown demo. */
+  /** The CSS zoom the drawing area is drawn at: 1 in the editor, more in the Homepage's grown demo. */
   function areaZoom(): number {
     return cssZoomOf(canvasAreaEl.value)
   }
 
-  /** The Tool pill measured in the drawing area (`area`, its size at that moment) and the edge it docks to: a Fit leaves
-   * the room it takes clear (ticket 0850). */
+  /** `area` is the drawing area's size at the moment the pill was measured. */
   function onToolPillPlaced(rect: PillRect | undefined, area: Size, position: PillPosition) {
     if (rect) toolPillCover.value = pillInsets(rect, area, position)
   }
@@ -76,7 +61,6 @@ export function useCanvasFraming(deps: CanvasFramingDeps) {
     canvasViewport: viewport,
     zoom,
     scroll,
-    /** Whether the view has had its first fit (ticket 0991). */
     viewPlaced: placed,
     zoomIn,
     zoomOut,
@@ -86,17 +70,15 @@ export function useCanvasFraming(deps: CanvasFramingDeps) {
     carryBy,
     scrollBy,
     centreOn,
-    /** Pans the shortest way that brings a part of the drawing into view, zoom untouched (ticket 0934). */
     bringIntoView,
-    /** Takes back a move `bringIntoView` made, unless the view was moved since (ticket 0971). */
+    /** Takes back a move `bringIntoView` made, unless the view was moved since. */
     putBack,
     areaOnScreen,
     areaZoom,
     visibleCentre,
-    /** The view to open a reload at, none while it follows the fit (ticket 1108). */
+    /** None while the view follows the fit. */
     keptView,
     canvasOnScreen,
-    /** Whether the view still follows the fit, not a place the person moved it to. */
     isAtFit,
     orientation,
     twistPhase,
@@ -106,14 +88,10 @@ export function useCanvasFraming(deps: CanvasFramingDeps) {
     zoomPercent,
     stripZoomPercent,
     onToolPillPlaced,
-    /** Whether the Frame is expanded (ticket 1169), and what it lies in meanwhile. */
     frameExpanded: frameExpand.expanded,
-    /** Which Frame is expanded (ticket 1220), none while none is. */
     expandedFrame: frameExpand.expandedFrame,
     expandedContent: frameExpand.content,
-    /** Expand the Frame whose sheet asked, or Back to the Canvas: whether it is now expanded. */
     toggleFrameExpand: frameExpand.toggle,
-    /** Back to the Canvas, Escape's: whether it was expanded. */
     collapseFrame: frameExpand.collapse,
     onExpandedMeasured: frameExpand.measured,
   }

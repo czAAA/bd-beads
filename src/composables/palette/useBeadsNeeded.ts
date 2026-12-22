@@ -9,9 +9,8 @@ import type { Project } from '../../domain/project'
 import { resolveProjectBead } from '../../domain/projectBead'
 import { useI18n } from '../../i18n/useI18n'
 
-/** A Frame's Beads needed (BeadsNeeded card, ticket 1218: the one `frame` names, read from a view of it alone): its rows,
- * its Bead's weight, the total as the header reads it ("1 512 · ≈ 7.6 g", each weight rounded up to 0.1 g). One count
- * for the section, the Frame panel's title line and the Frame button's Tooltip (0932); `total` is empty with none. */
+/** One count for the section, the Frame panel's title line and the Frame button's Tooltip, read from a view of the
+ * named Frame alone. `total` is empty with no Frame. */
 export function useBeadsNeeded(whole: () => Project | undefined, frame: () => FrameRef = () => firstFrameId(whole())): {
   palette: ComputedRef<Palette>
   quantities: ComputedRef<ColorQuantity[]>
@@ -26,8 +25,8 @@ export function useBeadsNeeded(whole: () => Project | undefined, frame: () => Fr
     const shown = whole()
     return shown && soloFrame(shown, frame())
   }
-  // Read from the Project itself, not through the library's reactive wrapper: a Project is replaced whole by every edit,
-  // so its identity is all this needs to depend on, and reading each of tens of thousands of beads through a proxy is slow.
+  // Read from the Project itself, not through the library's reactive wrapper: every edit replaces a Project whole, so
+  // its identity is enough to depend on, and reading tens of thousands of beads through a proxy is slow.
   const palette = computed(() => {
     const shown = project()
     return shown ? projectPalette(shown) : createPalette(defaultPaletteIds())
@@ -36,13 +35,11 @@ export function useBeadsNeeded(whole: () => Project | undefined, frame: () => Fr
     const shown = project()
     return shown ? computeColorQuantities(shown, palette.value, frame()) : []
   })
-  /** Estimated weight (ticket 155, CONTEXT.md): count × average weight of the woven layer's Bead, the Frame's (ticket 0665). */
   const bead = computed<Bead | undefined>(() => {
     const shown = project()
     return shown ? resolveProjectBead(shown) : undefined
   })
   const averageGrams = computed(() => gramsPerBead(bead.value))
-  /** The Frame's Bead to buy, "TOHO Cube 1.5mm", as the Layer settings summary names it (ticket 0974); none with no Frame. */
   const beadName = computed(() => {
     const shown = project()
     return shown && frameById(shown, frame()) && bead.value ? beadLabel(bead.value) : undefined

@@ -6,8 +6,8 @@ import type { FeedbackService } from '../../services/feedback'
 import type { Verification } from '../../services/turnstile'
 import type { FlowDeps } from './flowDeps'
 
-/** What an entry point already knows of a bead-color Report (spec 0698): the Bead's Brand and Color catalog, and the
- * code, stored hex and Swatch letter of the swatch it was opened at, where there is one. */
+/** What an entry point already knows of a bead-color Report; the code, stored hex and Swatch letter are of the
+ * swatch it was opened at. */
 export interface FeedbackPrefill {
   brand?: string
   catalog?: string
@@ -15,12 +15,11 @@ export interface FeedbackPrefill {
   hex?: string
   swatchLetter?: string
   problem?: 'wrong' | 'missing'
-  /** A general Report's starting message: the Beta chip's feature name (ticket 1198). */
+  /** A general Report's starting message: the Beta chip's feature name. */
   message?: string
 }
 
-/** The Feedback sheet's question: its Report kind, the prefill, the context gathered as it opened, and the email to
- * start from. */
+/** `context` is gathered as the sheet opened. */
 export interface FeedbackRequest {
   kind: ReportKind
   prefill: FeedbackPrefill
@@ -28,16 +27,16 @@ export interface FeedbackRequest {
   email: string
 }
 
-/** What the Feedback sheet needs from the app shell, or the Homepage, which has its own registry and toasts. */
+/** The Homepage has its own registry and toasts. */
 export interface FeedbackFlowDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast' | 'dialogs'> {
   feedback: FeedbackService
-  /** The signed-in account's email, which the sheet's Email starts as (ticket 0078); none for a Guest. */
+  /** What the sheet's Email starts as; none for a Guest. */
   accountEmail?: () => string | undefined
 }
 
 const PREFILL_CONTEXT = ['brand', 'catalog', 'code', 'hex', 'swatchLetter'] as const
 
-/** What the app attaches to every Report, read as the sheet opens (spec 0698): never the Project or the device id. */
+/** Read as the sheet opens: never the Project or the device id. */
 function baseContext(locale: Locale): ReportContext {
   return {
     appVersion: BUILD_TEXT,
@@ -47,9 +46,7 @@ function baseContext(locale: Locale): ReportContext {
   }
 }
 
-/** The Feedback sheet (ADR 0081, spec 0698): opened from the Menu's Send feedback, the link under it or the Bead
- * colors list's foot row with its Report kind; Send posts the Report and a success closes it with a toast. A failure
- * keeps the sheet open: the sheet shows why and offers Copy report. */
+/** A failure keeps the sheet open, which shows why and offers Copy report. */
 export function useFeedbackFlow(deps: FeedbackFlowDeps) {
   const request = deps.dialogs.question<FeedbackRequest>('feedback')
 
@@ -62,7 +59,7 @@ export function useFeedbackFlow(deps: FeedbackFlowDeps) {
     request.value = undefined
   }
 
-  /** Turnstile in the open sheet (spec 0698: rendered as it opens, so the token is ready by Send). */
+  /** Rendered as the sheet opens, so the token is ready by Send. */
   let verification: Verification | undefined
 
   function verifyFeedback(container: HTMLElement): () => void {
@@ -80,7 +77,7 @@ export function useFeedbackFlow(deps: FeedbackFlowDeps) {
     if (outcome.sent) {
       onCloseFeedback()
       const words = deps.messages().feedback
-      // The sheet closes for a lost screenshot too (ticket 1430): sending again would make a second issue.
+      // The sheet closes for a lost screenshot too: sending again would make a second issue.
       if (outcome.screenshotLost) deps.showToast('feedback-sent', words.sentWithoutScreenshot, 'warning')
       else deps.showToast('feedback-sent', words.sent)
     }

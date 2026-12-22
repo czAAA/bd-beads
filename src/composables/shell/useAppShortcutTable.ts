@@ -1,11 +1,9 @@
 import { CONTROLS, chordMatches, type ControlAction, type ControlDeps } from './controlRegistry'
 import { useKeyboardShortcuts, type KeyboardShortcut } from './useKeyboardShortcuts'
 
-/** What the shortcut table needs from the app shell: the control registry's deps. */
 export type AppShortcutTableDeps = ControlDeps
 
-/** Ticket 94: Enter/Shift+Enter move the Row progress pointer, except on a focused button of a Frame's Row progress
- * strip, or Tab+Enter would do both. */
+/** Enter on a focused button of a Frame's Row progress strip presses it, and must not move the row pointer as well. */
 function isFocusedOnRowProgressButton(event: KeyboardEvent): boolean {
   const target = event.target
   return (
@@ -15,11 +13,8 @@ function isFocusedOnRowProgressButton(event: KeyboardEvent): boolean {
   )
 }
 
-/** The app's keyboard shortcuts (ADR 0035, ticket 329): the table for useKeyboardShortcuts (its only caller), built
- * from the control registry. Deps are lazy. */
+/** Built from the control registry (ADR 0035). Deps are lazy. */
 export function useAppShortcutTable(deps: AppShortcutTableDeps) {
-  /** Withholds a shortcut while a menu or a dialog (anyDialogOpen) is open — same precedence Escape gives those
-   * modals. */
   function noModalOpen(): boolean {
     return !deps.hasOpenLayer() && !deps.anyDialogOpen()
   }
@@ -30,7 +25,7 @@ export function useAppShortcutTable(deps: AppShortcutTableDeps) {
     const isRepeatOfHeldKey = (event: KeyboardEvent) => !!control.actsOnce && event.repeat
     return {
       // A focused button gives way to its native press, except for a held key's repeats, which that press must not
-      // take either (ticket 0835).
+      // take either.
       matches: (event) =>
         control.chords.some((chord) => chordMatches(chord, event)) && (!givesWay(event) || isRepeatOfHeldKey(event)),
       guard: () => (modals !== 'block' || noModalOpen()) && (!control.needsProject || !!deps.activeProject()),

@@ -5,9 +5,9 @@ import { createColorReducer, type ColorReducer } from '../../services/colorReduc
 
 const NOTHING: ReducedColors = { colors: [], byHex: new Map(), keptApart: false }
 
-/** A picture's color reduction that follows `request` without freezing the page (ticket 1163): `reduced` keeps the last
- * result while a newer one is made, only the latest request's result ever lands, and `reducing` says one is running.
- * Where there is no worker the reduction runs at once, so `reduced` is current as soon as `request` changes. */
+/** Follows `request` without freezing the page: `reduced` keeps the last result while a newer one is made, and only
+ * the latest request's result ever lands. Where there is no worker the reduction runs at once, so `reduced` is
+ * current as soon as `request` changes. */
 export function useColorReduction(request: () => ReductionRequest, reducer: ColorReducer = createColorReducer()) {
   const reduced = shallowRef<ReducedColors>(NOTHING)
   const reducing: Ref<boolean> = ref(false)

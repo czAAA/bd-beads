@@ -40,28 +40,25 @@ import type { ShelfStore } from '../../services/shelfStore'
 import type { PasteRule } from '../tools/useSelectionGesture'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** The library's Shelf section, whose fold is kept on the device. */
 export const SHELF_SECTION_ID = 'library:shelf'
 
-/** What the Shelf needs from the app shell: its store, the open Project and Selection, Paste mode and the Messages. */
 export interface ShelfFlowDeps extends FlowDeps {
   store: ShelfStore
   selection: () => Selection | undefined
-  /** Arms Paste mode with a block that lands by `rule` (none where there is no editor, as the Homepage). */
+  /** None where there is no editor, as on the Homepage. */
   arm?: (block: CopiedBlock, rule: PasteRule) => void
-  /** Hands Motifs over as one `.openbeads` file named so (ticket 1309), never through a Linked file; none where nothing saves files. */
+  /** As one `.openbeads` file, never through a Linked file; none where nothing saves files. */
   saveMotifs?: (motifs: Shelf, fileName: string) => Promise<boolean>
-  /** Joins a made Project to the library, as an imported one does (ticket 1309's Open as Project); none where there is no library. */
+  /** As an imported Project joins; none where there is no library. */
   addProject?: (project: Project) => void
-  /** Recently deleted (ticket 1318): told of a Motif Delete took off the Shelf, and of the one Undo brought back. */
+  /** Told of a Motif Delete took off the Shelf, and of the one Undo brought back. */
   deleted?: { keep: (motif: Motif) => void; undo: (id: string) => void }
 }
 
-/** The Shelf (spec 1284; Shelf card): Add to Shelf, the tags' rename, move and delete, Paste from a tag and a file's
- * Shelf. Kept on the device, never in a Project's Undo. Deps are lazy. */
+/** Kept on the device, never in a Project's Undo. Deps are lazy. */
 export function useShelfFlow(deps: ShelfFlowDeps) {
   const dialogs = deps.dialogs
-  /** The Motifs a file brought while this Shelf holds some, until the person answers. */
+  /** Asked only while this Shelf holds some Motifs. */
   const pendingImport = dialogs.question<{ incoming: Motif[]; mine: number }>('shelf-import')
   const shelf = shallowRef<Shelf>([])
   const loaded = deps.store.read().then((kept) => void (shelf.value = kept))
@@ -82,7 +79,6 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
   const techniqueName = (technique: Technique) => deps.messages().techniques[technique]!
   const motifName = (number: number) => fillBlanks(deps.messages().projects.motifName, { number })
 
-  /** Why Add to Shelf would take nothing of the Selection, with the Technique whose section is full. */
   function refusal(): { reason: ShelfRefusal; technique?: string } | undefined {
     const project = deps.currentProject()
     const selection = deps.selection()
@@ -92,7 +88,7 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     return selectionBeadsOver(project, selection, MAX_MOTIF_BEADS) ? { reason: 'too-big' } : undefined
   }
 
-  /** Add to Shelf: Copy's own capture of the Selection, saved at once as "Motif N"; the Selection and the clipboard stay. */
+  /** Copy's own capture of the Selection, saved at once as "Motif N"; the Selection and the clipboard stay. */
   async function add(): Promise<void> {
     const project = deps.currentProject()
     const selection = deps.selection()
@@ -103,7 +99,7 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     await keep(motif, (kept) => freeMotifName(kept, motifName))
   }
 
-  /** Puts a Motif on the Shelf under the name `named` gives for the Shelf as it is, and tells the person. */
+  /** `named` gives the name for the Shelf as it is. */
   async function keep(motif: Motif, named: (kept: Shelf) => string): Promise<void> {
     let name: string | undefined
     let refused: ShelfRefusal | undefined
@@ -120,8 +116,8 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     if (name) deps.showToast('motif-added', fillBlanks(deps.messages().projects.motifAdded, { name }), 'success')
   }
 
-  /** Add to Shelf from a Frame's margin (ticket 1342): the whole Frame as a Motif named as the Frame is, "Motif N" when
-   * it has no name; one already on the Shelf by that name gets " 2", " 3" and on. */
+  /** Named as the Frame is, "Motif N" when it has no name; one already on the Shelf by that name gets " 2", " 3" and
+   * on. */
   async function addFrame(chosen?: FrameRef): Promise<void> {
     const project = deps.currentProject()
     if (!project) return
@@ -141,7 +137,7 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
   const rename = (id: string, name: string) => change((kept) => renameMotif(kept, id, name))
   const move = (id: string, to: number) => change((kept) => moveMotif(kept, id, to))
 
-  /** Delete: at once, to Recently deleted (ticket 1318), with Undo while its toast shows. */
+  /** At once, to Recently deleted, with Undo while its toast shows. */
   async function remove(id: string): Promise<void> {
     const motif = shelf.value.find((each) => each.id === id)
     if (!motif) return
@@ -158,7 +154,7 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     })
   }
 
-  /** Restore from Recently deleted: the Motif at the end of its Technique's section; false, and a toast, when that is full. */
+  /** At the end of its Technique's section; false, and a toast, when that is full. */
   async function restoreDeleted(motif: Motif): Promise<boolean> {
     let refused: ShelfRefusal | undefined
     await change((kept) => {
@@ -176,7 +172,7 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
   const catalogs = new Map<string, ColorCatalog>()
   const unreadable = new Set<string>()
 
-  /** How a Motif lands (spec 1284, ticket 1293): on any layer, as Paste, in that layer's Bead, its colors joining the Palette. */
+  /** On any layer, as Paste, in that layer's Bead, its colors joining the Palette. */
   function ruleOf(motif: Motif): PasteRule {
     return {
       name: motif.name,
@@ -205,7 +201,6 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     }
   }
 
-  /** A tag pressed: Paste mode with the Motif, as after a Copy. */
   function paste(id: string): boolean {
     const motif = shelf.value.find((each) => each.id === id)
     if (!motif || !deps.arm) return false
@@ -217,7 +212,6 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     return true
   }
 
-  /** The Motif a Frame of the open Project makes, named "Frame {name}" (ticket 1309), without touching the Shelf. */
   function motifOfFrame(chosen?: FrameRef): Motif | undefined {
     const project = deps.currentProject()
     if (!project) return undefined
@@ -226,7 +220,6 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     return frameMotif(project, ref, { id: crypto.randomUUID(), name, addedAt: Date.now() })
   }
 
-  /** The Motif a Selection of the open Project makes, named "Motif N", without touching the Shelf (ticket 1309). */
   function motifOfSelection(): Motif | undefined {
     const project = deps.currentProject()
     const selection = deps.selection()
@@ -235,7 +228,6 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     return motifOf(project, selectionLayer(selection), block, { id: crypto.randomUUID(), name: freeMotifName(shelf.value, motifName), addedAt: Date.now() })
   }
 
-  /** Save as Motif file (ticket 1309): a Selection, a Frame, one Shelf Motif or the whole Shelf, one flow for every trigger. */
   function saveMotifs(motifs: Shelf, fileName: string): Promise<boolean> {
     return motifs.length > 0 && deps.saveMotifs ? deps.saveMotifs(motifs, fileName) : Promise.resolve(false)
   }
@@ -253,14 +245,13 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
   }
   const saveShelf = () => saveMotifs(shelf.value, shelfFileName())
 
-  /** Make Project (ticket 1309): a Shelf Motif, or one a file brought, as a Project of its own; the same builder every trigger uses. */
   function makeProject(motif: Motif | string): void {
     const found = typeof motif === 'string' ? shelf.value.find((each) => each.id === motif) : motif
     if (found) deps.addProject?.(motifProject(found, found.name))
   }
 
-  /** A Motif file's Motifs (ticket 1309): merged onto the Shelf, never asked about. Already held ones are skipped and
-   * those past a cap or a full section listed; one Motif can go on as a Project. */
+  /** Merged onto the Shelf, never asked about. Already held ones are skipped and those past a cap or a full section
+   * listed. */
   async function importMotifFile(motifs: readonly Motif[]): Promise<void> {
     if (motifs.length === 0) return
     await queue
@@ -283,8 +274,8 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     deps.showToast('motif-file-imported', parts.join(' '), result.leftOut.length > 0 ? 'warning' : 'success', open)
   }
 
-  /** A library file's Shelf: taken as it is into an empty one, else asked about. Resolves to how many Motifs joined at
-   * once (ticket 1313), none when it asked. */
+  /** Taken as it is into an empty Shelf, else asked about. Resolves to how many Motifs joined at once, none when it
+   * asked. */
   async function importShelf(motifs: readonly Motif[]): Promise<number> {
     if (motifs.length === 0) return 0
     await queue
@@ -320,7 +311,6 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
 
   return {
     shelf: computed(() => shelf.value),
-    /** Once the kept Shelf has been read. */
     loaded,
     refusal,
     add,

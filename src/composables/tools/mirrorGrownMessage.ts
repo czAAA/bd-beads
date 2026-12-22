@@ -3,8 +3,8 @@ import type { MirrorGrowth, MirrorSetting } from '../../domain/mirror'
 import { plural, pluralForm } from '../../i18n/plural'
 import type { Locale, Translations } from '../../i18n/translations'
 
-/** The Message a Canvas Area grown to fit says (ticket 1027, Message card; tickets 1028 and 1029 show it too): the new
- * size as the Mirror bar's readout writes it, the Mode and only what it grew for, an Axis count or Radial's Fold. */
+/** The new size as the Mirror bar's readout writes it, the Mode and only what it grew for: an Axis count or Radial's
+ * Fold. */
 export function mirrorGrownMessage(t: Translations, locale: Locale, setting: MirrorSetting, growth: MirrorGrowth): string {
   const { area, grewFor } = growth
   const size = `${area.columns}×${area.rows}`

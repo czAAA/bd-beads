@@ -1,8 +1,8 @@
 import { computed, type ComputedRef } from 'vue'
 import { useDevicePreferences } from '../../services/devicePreferences'
 
-/** Whether a panel section is open, and a way to flip it (ticket 0553): kept on this device by `panel:section` id, every
- * section open until it is closed, or, for one that starts `folded` (ticket 0971), folded until it is opened. */
+/** Kept on this device by `panel:section` id. A section that starts `folded` is folded until it is opened, any other
+ * open until it is closed. */
 export function usePanelSection(id: () => string, folded: () => boolean = () => false): { open: ComputedRef<boolean>; toggle: () => void } {
   const preferences = useDevicePreferences()
   const closed = preferences.get('panelSectionsClosed')

@@ -8,15 +8,13 @@ import { plural } from '../../i18n/plural'
 import { readImportedFile } from './readImportedFile'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What Import file needs from the surface it runs on: the clash flow and Shelf flow it hands the file's contents to. */
 export interface ImportFileDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast'> {
-  /** The Projects a file held, to the library (they may ask about a clash; `landed` is called once they join). */
+  /** They may ask about a clash; `landed` is called once they join. */
   importProjects: (projects: Project[], pictures: ReadonlyMap<string, Blob>) => void
-  /** A library file's Shelf; resolves to how many Motifs joined it at once (0 when it asked first). */
+  /** Resolves to how many Motifs joined at once (0 when it asked first). */
   importShelf: (motifs: readonly Motif[]) => Promise<number>
-  /** A library file's Activity log, merged into this device's (ticket 1321). */
   importActivity: (log: ActivityLog) => void
-  /** A Motif file's Motifs, which say where they landed in a toast of their own. */
+  /** They say where they landed in a toast of their own. */
   importMotifFile: (motifs: readonly Motif[]) => Promise<void>
   openProject: (id: string) => void
 }
@@ -24,9 +22,7 @@ export interface ImportFileDeps extends Pick<FlowDeps, 'messages' | 'locale' | '
 const RESULT_TOAST = 'import-file-result'
 const FAILED_TOAST = 'import-file-failed'
 
-/** Import file (ticket 1313, control `import-file`): one handler for a picked file and one dropped anywhere. It reads
- * the file's kind (Project, library or Motif file), hands it on, and says in one toast where things landed, or in a
- * danger toast why the file didn't open. Deps are lazy. */
+/** One handler for a picked file and one dropped anywhere. Deps are lazy. */
 export function useImportFileFlow(deps: ImportFileDeps) {
   /** The Shelf's part of the import in flight, so the toast can name it; none for a Project added any other way. */
   let shelfJoined: Promise<number> | undefined
@@ -50,7 +46,8 @@ export function useImportFileFlow(deps: ImportFileDeps) {
     if (motifs) void motifs.then((count) => say(projects, count))
   }
 
-  /** A Project added another way (Make Project) goes through the same clash flow and must not be announced as an import. */
+  /** A Project added another way (Make Project) goes through the same clash flow and must not be announced as an
+   * import. */
   function forget() {
     shelfJoined = undefined
   }

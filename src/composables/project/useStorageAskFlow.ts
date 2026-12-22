@@ -2,23 +2,18 @@ import type { DevicePreferences } from '../../services/devicePreferences'
 import type { PersistentStorage } from '../../services/persistentStorage'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What the storage ask needs from the app shell: the browser's storage, the device's preferences, and a way to say
- * the browser's yes. */
 export interface StorageAskFlowDeps extends Pick<FlowDeps, 'messages' | 'showToast'> {
   persistentStorage: PersistentStorage
   devicePreferences: DevicePreferences
 }
 
-// Asking the browser to keep the library (tickets 399, 0839, 0936): never on open or on creating a Project; at the first
-// file or export, if not kept, once, with no question of the app's first. A yes is said in a toast; a no says nothing,
-// as the Save reminder carries the advice. Nothing here can fail a save.
+// Never on open or on creating a Project: once, at the first file or export, with no question of the app's first. A yes
+// is said in a toast; a no says nothing, as the Save reminder carries the advice. Nothing here can fail a save.
 export function useStorageAskFlow(deps: StorageAskFlowDeps) {
   const asked = deps.devicePreferences.get('storageNoteSeen')
   /** Whether a check is under way or has found nothing to ask, so later files don't repeat it. */
   let settled = false
 
-  /** Called after each Project file or export reaches the device: the first one on a device, with the library not
-   * yet kept, asks the browser. */
   function onFileReached() {
     if (settled || asked.value) return
     settled = true
@@ -27,7 +22,6 @@ export function useStorageAskFlow(deps: StorageAskFlowDeps) {
     })
   }
 
-  /** Asks the browser; only a yes is said (ticket 0936). No answer says nothing. */
   async function ask() {
     asked.value = true
     const answer = await deps.persistentStorage.persist()

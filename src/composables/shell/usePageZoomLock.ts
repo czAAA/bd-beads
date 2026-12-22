@@ -8,9 +8,8 @@ function startsInCanvas(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(CANVAS_SELECTOR) !== null
 }
 
-// Locks Page zoom (ticket 316, ADR 0034) so Canvas zoom is the only zoom. Covers what viewport meta and `touch-action`
-// can't: Ctrl/Cmd + wheel and trackpad pinch outside the canvas, iOS Safari `gesture*` events. A gesture keeps
-// its start target; under touch the canvas pinches by pointer events, so Safari's zoom must not stack (350).
+// Canvas zoom is the only zoom (ADR 0034). Covers what viewport meta and `touch-action` can't: Ctrl/Cmd + wheel and
+// trackpad pinch outside the canvas, iOS Safari `gesture*` events. A gesture keeps its start target.
 export function usePageZoomLock() {
   function onWheel(event: WheelEvent) {
     if ((event.ctrlKey || event.metaKey) && !startsInCanvas(event.target)) {

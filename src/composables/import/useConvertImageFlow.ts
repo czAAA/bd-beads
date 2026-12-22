@@ -16,38 +16,33 @@ import { useConvertImageWizard, type ConvertImageWizard } from './useConvertImag
 import { useConvertStepInfo } from './useConvertStepInfo'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What the flow needs from the app shell: the dialog registry, the App pages, the library's add and the two services
- * the wizard reads through. */
 export interface ConvertImageFlowDeps extends Pick<FlowDeps, 'messages' | 'showToast' | 'dialogs'> {
-  /** This device's maker's name (ticket 1383), for a Project made without the form; empty when none is set. */
   makerName?: () => string
   appPage: AppPage
   addProject: (project: Project) => void
   decodeImage: DecodeImage
   loadCatalog: (id: string) => Promise<ColorCatalog>
-  /** What Close goes on to once the page has gone: the New Project form while no Project is open (ticket 0861). */
+  /** What Close goes on to once the page has gone: the New Project form while no Project is open. */
   onClosed?: () => void
-  /** Add to Canvas (ticket 0883): the converted beads put on the open Project where the reference image lies. */
+  /** Puts the converted beads on the open Project where the reference image lies. */
   addToCanvas?: (grid: Grid, laid: { corner: GridPosition; scale: number }, codes: PaletteCodes) => void
-  /** The last conversion's choices, kept on the device (ticket 0893): the converter opens on them, Create Project sets them. */
   convertChoices: Ref<ConvertChoices>
-  /** "Don't show again" ticked on Grid's Step info, kept on the device (ticket 1388): it no longer opens by itself. */
+  /** "Don't show again" ticked on Grid's Step info: it no longer opens by itself. */
   gridStepInfoOff: Ref<boolean>
 }
 
-/** Convert image (spec 0645, ADR 0010, ADR 0086): an App page that makes a new Project, its setup its own. Open it from
- * New Project, the Menu's row or a picture dropped or pasted on the app; Create adds the Project it made, leaving adds
- * nothing and touches the open Project not at all. Once a picture is set it guards leaving: the person is asked first. */
+/** An App page that makes a new Project; leaving adds nothing and touches the open Project not at all. Once a
+ * picture is set it guards leaving: the person is asked first. */
 export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
   const dialogs = deps.dialogs
   const { appPage } = deps
-  /** The wizard while the page is showing; its effects live in a scope of their own, stopped when the page goes. */
+  /** Its effects live in a scope of their own, stopped when the page goes. */
   const session = shallowRef<ConvertImageWizard>()
   let scope: EffectScope | undefined
   /** The form's last values, for a picture dropped while the form is not shown. */
   const lastDraft = shallowRef<CreateProjectInput>({ name: '', technique: DEFAULT_TECHNIQUE, beadId: DEFAULT_BEAD.id, makerName: '' })
-  /** Opened with no form (the Menu's row, a drop or paste): its Bead and Technique, but the names are asked only on the
-   * form, so the Project is named after the file (ticket 0897), with this device's maker's name (ticket 1383). */
+  /** The names are asked only on the form, so without it the Project is named after the file, with this device's
+   * maker's name. */
   const withoutForm = (): CreateProjectInput => ({ ...lastDraft.value, name: '', makerName: deps.makerName?.() ?? '' })
 
   /** The reference image's All settings that opened the page, whose beads Add to Canvas puts on the open Project. */
@@ -57,7 +52,7 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
     scope?.stop()
     scope = effectScope()
     fromReference = request
-    // From the reference image the page keeps what it was opened with; else what this device used last (ticket 0893).
+    // From the reference image the page keeps what it was opened with; else what this device used last.
     const { start, source, finishes } = request ? { start: draft, source: undefined, finishes: request.finishes } : converterStart(draft, deps.convertChoices.value)
     const wizard = scope.run(() =>
       useConvertImageWizard({ start, startSource: source, startFinishes: finishes, decodeImage: deps.decodeImage, loadCatalog: deps.loadCatalog, addsToCanvas: !!request }),
@@ -68,9 +63,6 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
     return wizard
   }
 
-  /** All settings in the reference image's Convert to beads (ticket 0883, ConvertImage card): the page opens with the
-   * picture, the Canvas's grid where it lies, the open Project's Bead and Weave, the match, its Finishes and the color count set, and
-   * ends in Add to Canvas. */
   async function openFromReference(request: AllSettingsRequest, draft: CreateProjectInput): Promise<void> {
     const wizard = open(draft, undefined, request)
     await wizard.setFile(new File([request.picture], request.name, { type: request.picture.type }))
@@ -93,19 +85,16 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
     { flush: 'sync' },
   )
 
-  /** A picture dropped or pasted on the app with no dialog and no other page showing: the converter opens with it set. */
+  /** Only with no dialog and no other page showing. */
   function onPicture(file: File): boolean {
     if (dialogs.open.value || appPage.page.value !== 'editor') return false
     open(withoutForm(), file)
     return true
   }
 
-  // --- Leaving -----------------------------------------------------------------------------------------------------
-
   const leaving = dialogs.flag('leave-converter')
   let answer: ((leave: boolean) => void) | undefined
 
-  /** "Leave the converter?": resolves true on Leave, false on Back to converter (and on Escape). */
   function askToLeave(): Promise<boolean> {
     answer?.(false)
     return new Promise((resolve) => {
@@ -132,16 +121,14 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
     { flush: 'sync' },
   )
 
-  /** Close (×), Escape and the browser's Back on the page: the same way out as a Menu action that leaves, then on to
-   * where the person came from. True once the page has gone, false when the person stayed. */
+  /** Close (×), Escape and the browser's Back: the same way out as a Menu action that leaves. True once the page has
+   * gone, false when the person stayed. */
   async function close(): Promise<boolean> {
     if (!(await appPage.leave())) return false
     deps.onClosed?.()
     return true
   }
 
-  /** Create Project: the Project the wizard made joins the library and opens, the page goes, and a toast names it
-   * (ticket 0968). */
   function onCreate() {
     const request = fromReference
     if (request && session.value) {
@@ -170,7 +157,6 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
 
   return {
     session,
-    /** Each step's Step info (ticket 1388). */
     stepInfo: useConvertStepInfo({ dialogs, session, gridStepInfoOff: deps.gridStepInfoOff }),
     leaving,
     open,

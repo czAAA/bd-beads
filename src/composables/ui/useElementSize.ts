@@ -5,9 +5,8 @@ export interface ElementSize {
   height: Ref<number>
 }
 
-// The live content-box size (px) of a template-ref'd element via ResizeObserver (ticket 27), or with `border-box` its
-// outer size, for an element placed by its edge (ticket 0833). 0 until the observer's first callback. jsdom has none:
-// tests install src/testUtils/fakeResizeObserver.ts before mounting.
+// In px; 0 until the observer's first callback. jsdom has no ResizeObserver: tests install
+// src/testUtils/fakeResizeObserver.ts before mounting.
 export function useElementSize(target: Ref<HTMLElement | null | undefined>, { box = 'content-box' }: { box?: 'content-box' | 'border-box' } = {}): ElementSize {
   const width = ref(0)
   const height = ref(0)

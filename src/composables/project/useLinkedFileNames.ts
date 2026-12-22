@@ -1,8 +1,7 @@
 import { ref, watch } from 'vue'
 import type { LinkedFileStore } from '../../services/linkedFileStore'
 
-/** The Linked file's name of each Project in `ids` (ticket 1315), read from the device while `active`: the library page's
- * rows' badge. A Project with none, or a browser that can't link, has no entry. */
+/** Read from the device while `active`. A Project with no Linked file, or a browser that can't link, has no entry. */
 export function useLinkedFileNames(store: Pick<LinkedFileStore, 'get'> | undefined, ids: () => readonly string[], active: () => boolean) {
   const names = ref<ReadonlyMap<string, string>>(new Map())
   watch(

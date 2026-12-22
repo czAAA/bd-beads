@@ -1,6 +1,5 @@
 import { computed, shallowRef, type Ref, type WritableComputedRef } from 'vue'
 
-/** Every dialog the shell can show over the app, one per question a flow asks (AppDialogs draws them). */
 type DialogId =
   | 'delete-all'
   | 'reset-progress'
@@ -28,19 +27,17 @@ interface Asked {
   value: unknown
 }
 
-/** The dialog registry: which dialog shows, and what each pending one asks about. */
 export interface Dialogs {
-  /** The dialog showing, or none: the one value the shell keeps for every dialog (ticket 0618). */
+  /** The one value the shell keeps for every dialog. */
   open: Readonly<Ref<DialogId | undefined>>
-  /** What the dialog `id` asks about, as its flow holds it: set to ask, `undefined` to close. One flow owns each id. */
+  /** Set to ask, `undefined` to close. One flow owns each id. */
   question: <T>(id: DialogId) => WritableComputedRef<T | undefined>
-  /** The same for a dialog that asks about nothing: true while it is asked. */
+  /** For a dialog that asks about nothing: true while it is asked. */
   flag: (id: DialogId) => WritableComputedRef<boolean>
 }
 
-/** Opens and closes the app's dialogs (ticket 0618): one shows at a time, and one asked while another shows waits
- * behind it, still pending for its flow, so a question that lands while another shows is neither drawn over it nor
- * lost. */
+/** One shows at a time, and one asked while another shows waits behind it, still pending for its flow, so it is
+ * neither drawn over the other nor lost. */
 export function useDialogs(): Dialogs {
   const asked = shallowRef<readonly Asked[]>([])
 

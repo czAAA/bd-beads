@@ -1,18 +1,14 @@
 import { tableTurnOf } from '../../domain/table'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What Fit needs from the app shell: the open Project, the two moves it makes and whether the Frame is expanded. */
 export interface FitFlowDeps extends Pick<FlowDeps, 'currentProject'> {
-  /** Puts the Table back to 0°, a view setting with no Undo step (the Rotate canvas flow's twist keep). */
+  /** A view setting: no Undo step. */
   turnTableBack: () => void
-  /** The view's own fit (the zoom and place). */
   fitView: () => void
   /** The expanded Frame fills the room and its own turn is the Frame's alone: Fit then only refits it. */
   frameExpanded: () => boolean
 }
 
-/** Fit (ticket 1227, spec 1214, spec 1234): the Table turn back to 0°, every layer's own quarter turn as it is, then the
- * zoom to fit. */
 export function useFitFlow(deps: FitFlowDeps) {
   function onFit(): void {
     const project = deps.currentProject()

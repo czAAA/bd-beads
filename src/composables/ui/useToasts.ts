@@ -3,8 +3,7 @@ import type { UpdateSummary } from '../../domain/waitingBuild'
 
 export type MessageTone = 'success' | 'info' | 'warning' | 'danger'
 
-/** A text button in a toast (Message card): pressing it runs `run` and closes the toast. With `href` it is a link to
- * that page instead, which runs `run` as it leaves (ticket 1048, What's new). */
+/** With `href` it is a link to that page instead, which runs `run` as it leaves. */
 export interface ToastAction {
   label: string
   run: () => void
@@ -12,24 +11,20 @@ export interface ToastAction {
 }
 
 export interface Toast {
-  /** Names the toast, so showing it again replaces it (and starts its clock over) rather than stacking a copy. */
+  /** Showing a toast of the same id again replaces it (and starts its clock over) rather than stacking a copy. */
   id: string
   text: string
   tone: MessageTone
-  /** A text button after the message (Message card), such as Undo; pressing it runs `run` and closes the toast. */
   action?: ToastAction
-  /** A second text button after the first (ticket 0935): the two stand on their own line under the text. */
   secondAction?: ToastAction
-  /** Stays until closed or answered, instead of going after a few seconds (a prompt, not a result). */
+  /** Stays until closed or answered (a prompt, not a result). */
   persistent?: boolean
-  /** "Update ready"'s words after `text` (ticket 1048): the waiting Version and what it brings. */
   update?: UpdateSummary
   /** Bumped on every show, so a replaced toast is a new one to Vue and its clock starts over. */
   stamp: number
 }
 
-// Short-lived results shown as toasts (ticket 76; Message card): newest last, one per id. How long each stays is
-// ToastRegion.vue's business; this only holds what is showing.
+// Newest last, one per id. How long each stays is ToastRegion.vue's business.
 export function useToasts() {
   const toasts = ref<Toast[]>([])
   let stamp = 0

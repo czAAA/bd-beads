@@ -1,12 +1,12 @@
-/** How close to the canvas box's edge the pointer dragging a Frame or a Selection must be before the view follows it,
- * and the fastest the view then moves, in px per frame. */
+/** How close to the canvas box's edge a drag must be before the view follows, and the fastest it moves, in px per
+ * frame. */
 const EDGE_ZONE_PX = 16
 const MAX_STEP_PX = 16
-/** How far in (or past) the edge the pointer is when the view reaches its top speed. */
+/** How far in (or past) the edge the pointer is at top speed. */
 const FULL_SPEED_DEPTH_PX = 2 * EDGE_ZONE_PX
 
-/** The same for a finger or a Pencil (ticket 0805): on a tablet the canvas box's edges are the glass's, which they
- * cannot go past, so the zone is wider and the top speed comes this far short of the edge. */
+/** For a finger or a Pencil: a tablet's canvas edges are the glass's, which they cannot go past, so the zone is
+ * wider and the top speed comes this far short of the edge. */
 const GLASS_ZONE_PX = 44
 const GLASS_FULL_SPEED_INSET_PX = 8
 
@@ -19,9 +19,6 @@ function axisStep(position: number, length: number, onGlass: boolean): number {
   return position < zone ? -step : step
 }
 
-/** How far the view scrolls this frame while a Frame or a Selection is dragged with the pointer at `point` in a box of
- * `size`: toward the edge it touches (or has gone past), faster the further in, none away from the edges. `onGlass`
- * for a finger or a Pencil, which cannot go past the edge. */
 export function edgeScrollStep(point: { x: number; y: number }, size: { width: number; height: number }, onGlass = false): { dx: number; dy: number } {
   return { dx: axisStep(point.x, size.width, onGlass), dy: axisStep(point.y, size.height, onGlass) }
 }
