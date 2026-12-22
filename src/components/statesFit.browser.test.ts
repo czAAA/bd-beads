@@ -10,7 +10,6 @@ import { fillBlanks } from '../domain/fillBlanks'
 import whatsNewNote from '../data/releaseNotes/2026-11-17-1047.json'
 import BeadColorList from './palette/BeadColorList.vue'
 import ProjectsLibrary from './project/ProjectsLibrary.vue'
-import LibraryPage from './project/LibraryPage.vue'
 import StarterGallery from './project/StarterGallery.vue'
 import StarterSetup from './project/StarterSetup.vue'
 import ImportDropOverlay from './import/ImportDropOverlay.vue'
@@ -27,6 +26,8 @@ import { paintAt } from '../testUtils/layers'
 import { marginSheetHost } from '../testUtils/marginSheetHost'
 import { frameIdIn } from '../testUtils/frameId'
 import { armSelectionBar } from '../testUtils/pill'
+import { libraryPageContext } from '../testUtils/libraryPageContext'
+import LibraryPageHost from '../testUtils/LibraryPageHost.vue'
 import ConvertPageHost from '../testUtils/ConvertPageHost.vue'
 import ConvertSectionHost from '../testUtils/ConvertSectionHost.vue'
 import ConvertBackgroundStep from './import/ConvertBackgroundStep.vue'
@@ -275,10 +276,10 @@ const CASES: FitCase[] = [
   ['Missed Project notice', MissedProjectNotice, {}],
   ['ProjectsLibrary (sealed and counting)', ProjectsLibrary, { projects: [withLayers(empty, { id: 'h', name: 'Counting', beads: hugeRows, updatedAt: 1, savedAt: 1 })], sealed: [sealedProject] }],
   ['ProjectsLibrary', ProjectsLibrary, { projects: [empty, withLayers(empty, { id: 'b', name: 'Fox' }), withLayers(empty, { id: 'c', name: 'Owl' }), withLayers(empty, { id: 'd', name: 'Hare' })], activeProjectId: empty.id }],
-  ['LibraryPage', LibraryPage, { deleted: [], projects: [empty, withLayers(empty, { id: 'b', name: 'Fox' })], sealed: [sealedProject], shelf: [], view: 'projects', sort: 'edited', linkedFiles: new Map([[empty.id, 'a-long-file-name-for-a-linked-project.openbeads']]), activeProjectId: empty.id }],
-  ['LibraryPage (empty)', LibraryPage, { deleted: [], projects: [], sealed: [], shelf: [], view: 'projects', sort: 'edited' }],
-  ['LibraryPage (Shelf)', LibraryPage, { deleted: [], projects: [], sealed: [], shelf: [], view: 'shelf', sort: 'edited' }],
-  ['LibraryPage (Recently deleted)', LibraryPage, { projects: [], sealed: [], shelf: [], view: 'deleted', sort: 'edited', deleted: [{ kind: 'project', deletedAt: Date.now() - 3 * 24 * 60 * 60 * 1000, project: { ...sealedProject, stored: '{}' } }] }],
+  ['LibraryPage', LibraryPageHost, { context: libraryPageContext({ projects: [empty, withLayers(empty, { id: 'b', name: 'Fox' })], sealed: [sealedProject], linkedFiles: new Map([[empty.id, 'a-long-file-name-for-a-linked-project.openbeads']]), activeProject: empty }) }],
+  ['LibraryPage (empty)', LibraryPageHost, { context: libraryPageContext() }],
+  ['LibraryPage (Shelf)', LibraryPageHost, { context: libraryPageContext({ view: 'shelf' }) }],
+  ['LibraryPage (Recently deleted)', LibraryPageHost, { context: libraryPageContext({ view: 'deleted', deleted: [{ kind: 'project', deletedAt: Date.now() - 3 * 24 * 60 * 60 * 1000, project: { ...sealedProject, stored: '{}' } }] }) }],
   ['EmptyCanvas', EmptyCanvas, {}],
   ['EmptyCanvas (deleted)', EmptyCanvas, { deleted: 'Sunflower' }],
   ['CanvasHint', CanvasHint, {}],

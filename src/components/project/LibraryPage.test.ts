@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
-import LibraryPage from './LibraryPage.vue'
 import ProjectRow from './ProjectRow.vue'
 import { createProject } from '../../domain/createProject'
 import { MAX_IMAGE_COLORS } from '../../domain/imageConversion'
 import type { DeletedItem } from '../../domain/recentlyDeleted'
+import { libraryPageContext, type LibraryPageState } from '../../testUtils/libraryPageContext'
+import LibraryPageHost from '../../testUtils/LibraryPageHost.vue'
 
 beforeEach(() => {
   localStorage.clear()
@@ -16,8 +18,11 @@ const first = make('Moth')
 const second = make('Fern')
 const motif = (id: string) => ({ id, name: id, technique: 'loom' as const, gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#e63746' }], codes: {}, addedAt: Date.UTC(2026, 10, 12, 12) })
 
-function mountPage(props: Record<string, unknown> = {}) {
-  return mount(LibraryPage, { props: { projects: [first, second], sealed: [], shelf: [], deleted: [], view: 'projects', sort: 'edited', ...props }, global: { stubs: { ProjectThumbnail: true } } })
+/** The context of the page mounted last. */
+let library: ReturnType<typeof libraryPageContext>
+function mountPage(state: LibraryPageState = {}) {
+  library = libraryPageContext({ projects: [first, second], ...state })
+  return mount(LibraryPageHost, { props: { context: library }, global: { stubs: { ProjectThumbnail: true } } })
 }
 
 describe('LibraryPage (ticket 1314)', () => {
@@ -32,17 +37,17 @@ describe('LibraryPage (ticket 1314)', () => {
   it('switches list from the rail', async () => {
     const wrapper = mountPage()
     await wrapper.get('[data-testid="library-list-shelf"]').trigger('click')
-    expect(wrapper.emitted('update:view')).toEqual([['shelf']])
+    expect(library.libraryView.value).toBe('shelf')
   })
 
   it('draws the Projects as tags under a dashed New Project row that asks for the Menu\'s New Project', async () => {
-    const wrapper = mountPage({ activeProjectId: first.id })
+    const wrapper = mountPage({ activeProject: first })
     expect(wrapper.findAll('[data-testid="project-item"]')).toHaveLength(2)
     expect(wrapper.get(`[data-testid="select-project-${first.id}"]`).attributes('aria-pressed')).toBe('true')
     await wrapper.get('[data-testid="library-new-project"]').trigger('click')
     await wrapper.get(`[data-testid="select-project-${second.id}"]`).trigger('click')
-    expect(wrapper.emitted('newProject')).toHaveLength(1)
-    expect(wrapper.emitted('select')).toEqual([[second.id]])
+    expect(library.onNewProject).toHaveBeenCalledTimes(1)
+    expect(library.onSelectProject.mock.calls).toEqual([[second.id]])
   })
 
   it('searches the Projects by name', async () => {
@@ -62,8 +67,8 @@ describe('LibraryPage (ticket 1314)', () => {
     expect(foot.indexOf('library-size')).toBeLessThan(foot.indexOf('library-delete-all'))
     await wrapper.get('[data-testid="library-export-all"]').trigger('click')
     await wrapper.get('[data-testid="library-delete-all"]').trigger('click')
-    expect(wrapper.emitted('exportAll')).toHaveLength(1)
-    expect(wrapper.emitted('deleteAll')).toHaveLength(1)
+    expect(library.exportFlow.onExportLibraryFile).toHaveBeenCalledTimes(1)
+    expect(library.manageProject.onRequestDeleteAllProjects).toHaveBeenCalledTimes(1)
   })
 
   it('goes on into the Shelf under the Projects, but not an empty one, nor in select mode (ticket 1349)', async () => {
@@ -92,8 +97,16 @@ describe('LibraryPage (ticket 1314)', () => {
     expect(wrapper.get('[data-testid="shelf-section-loom"]').text()).toContain('1 / 10')
     await wrapper.get('[data-testid="save-shelf"]').trigger('click')
     await wrapper.get('[data-testid="paste-motif-Rose"]').trigger('click')
-    expect(wrapper.emitted('saveShelf')).toHaveLength(1)
-    expect(wrapper.emitted('pasteMotif')).toEqual([['Rose']])
+    expect(library.shelfFlow.saveShelf).toHaveBeenCalledTimes(1)
+    expect(library.onPasteMotif.mock.calls).toEqual([['Rose']])
+  })
+
+  it('offers a Motif as a Frame only while a Project is open', async () => {
+    const button = '[data-testid="add-motif-frame-Rose"]'
+    expect(mountPage({ view: 'shelf', shelf: [motif('Rose')] }).find(button).exists()).toBe(false)
+    const wrapper = mountPage({ view: 'shelf', shelf: [motif('Rose')], activeProject: first })
+    await wrapper.get(button).trigger('click')
+    expect(library.onAddMotifAsFrame.mock.calls).toEqual([['Rose']])
   })
 
   it('shows three cards in an empty library, each running its action, and no dashed row', async () => {
@@ -103,8 +116,8 @@ describe('LibraryPage (ticket 1314)', () => {
     expect(wrapper.find('[data-testid="library-card-import-file"]').exists()).toBe(true)
     await wrapper.get('[data-testid="library-card-new-project"]').trigger('click')
     await wrapper.get('[data-testid="library-card-convert-image"]').trigger('click')
-    expect(wrapper.emitted('newProject')).toHaveLength(1)
-    expect(wrapper.emitted('convertImage')).toHaveLength(1)
+    expect(library.onNewProject).toHaveBeenCalledTimes(1)
+    expect(library.onConvertImage).toHaveBeenCalledTimes(1)
   })
 
   it('hands a picked file to Import file from the rail and from the empty card', async () => {
@@ -115,7 +128,7 @@ describe('LibraryPage (ticket 1314)', () => {
       Object.defineProperty(input.element, 'files', { configurable: true, value: [file] })
       await input.trigger('change')
     }
-    expect(wrapper.emitted('importFile')).toEqual([[file], [file]])
+    expect(library.importFile.onFile.mock.calls).toEqual([[file], [file]])
   })
 
   describe('rows (ticket 1315)', () => {
@@ -126,7 +139,7 @@ describe('LibraryPage (ticket 1314)', () => {
     it('opens the Project from a press on its facts, not only on the tag behind them', async () => {
       const wrapper = mountPage()
       await wrapper.get('[data-testid="project-size-line"]').trigger('click')
-      expect(wrapper.emitted('select')).toHaveLength(1)
+      expect(library.onSelectProject).toHaveBeenCalledTimes(1)
     })
 
     it('shows what each Project is: size, edited, the Technique and Bead, with no Row progress', () => {
@@ -154,17 +167,18 @@ describe('LibraryPage (ticket 1314)', () => {
       await wrapper.get(`[data-testid="remove-project-${first.id}"]`).trigger('click')
       await wrapper.get(`[data-testid="project-more-${first.id}"]`).trigger('click')
       await wrapper.get(`[data-testid="more-duplicate-${first.id}"]`).trigger('click')
-      expect(wrapper.emitted('saveProjectFile')).toEqual([[first.id]])
-      expect(wrapper.emitted('duplicate')).toEqual([[first.id], [first.id]])
-      expect(wrapper.emitted('remove')).toEqual([[first.id]])
+      expect(library.exportFlow.onDownloadFileOf.mock.calls).toEqual([[first.id]])
+      expect(library.duplicateFlow.duplicate.mock.calls).toEqual([[first.id], [first.id]])
+      expect(library.deleteProject.onDelete.mock.calls).toEqual([[first.id]])
     })
 
     it('says in editor for the open Project and in another tab when another tab draws it', async () => {
-      const wrapper = mountPage({ activeProjectId: first.id })
+      const wrapper = mountPage({ activeProject: first })
       const kind = (id: string) => wrapper.get(`[data-testid="select-project-${id}"]`).element.parentElement!.querySelector('[data-testid="project-kind"]')!.textContent
       expect(kind(first.id)).toBe('project · in editor')
       expect(kind(second.id)).toBe('project')
-      await wrapper.setProps({ drawnElsewhereId: first.id })
+      library.openElsewhere.value = true
+      await nextTick()
       expect(kind(first.id)).toBe('project · in another tab')
     })
 
@@ -193,11 +207,12 @@ describe('LibraryPage (ticket 1314)', () => {
 
     it('orders the rows by the sort it is given and asks for the menu\'s pick', async () => {
       const wrapper = mountPage({ projects: [first, second, peyote] })
-      await wrapper.setProps({ sort: 'name' })
+      library.projectSort.value = 'name'
+      await nextTick()
       expect(names(wrapper)).toEqual(['Fern', 'Moth', 'Zed'])
       await wrapper.get('[data-testid="library-sort"]').trigger('click')
       await wrapper.get('[data-testid="library-sort-size"]').trigger('click')
-      expect(wrapper.emitted('update:sort')).toEqual([['size']])
+      expect(library.projectSort.value).toBe('size')
     })
 
     it('turns the order around with the arrow by Sort, which names it, and starts a newly picked sort forward (ticket 1349)', async () => {
@@ -205,13 +220,12 @@ describe('LibraryPage (ticket 1314)', () => {
       const arrow = () => wrapper.get('[data-testid="library-sort-order"]')
       expect(arrow().attributes('aria-label')).toBe('A to Z')
       await arrow().trigger('click')
-      expect(wrapper.emitted('update:sortReversed')).toEqual([[true]])
-      await wrapper.setProps({ sortReversed: true })
+      expect(library.projectSortReversed.value).toBe(true)
       expect(arrow().attributes('aria-label')).toBe('Z to A')
       expect(names(wrapper)).toEqual(['Moth', 'Fern'])
       await wrapper.get('[data-testid="library-sort"]').trigger('click')
       await wrapper.get('[data-testid="library-sort-size"]').trigger('click')
-      expect(wrapper.emitted('update:sortReversed')).toEqual([[true], [false]])
+      expect(library.projectSortReversed.value).toBe(false)
     })
 
     it('filters the Projects to one Technique and back to All, sealed Projects only under All', async () => {
@@ -252,15 +266,16 @@ describe('LibraryPage (ticket 1314)', () => {
       await rows[1]!.get('[data-testid="restore-deleted-owl"]').trigger('click')
       await rows[1]!.get('[data-testid="delete-now-owl"]').trigger('click')
       await wrapper.get('[data-testid="empty-deleted"]').trigger('click')
-      expect(wrapper.emitted('restoreDeleted')).toEqual([['owl']])
-      expect(wrapper.emitted('deleteNow')).toEqual([['owl']])
-      expect(wrapper.emitted('emptyDeleted')).toHaveLength(1)
+      expect(library.recentlyDeleted.restore.mock.calls).toEqual([['owl']])
+      expect(library.recentlyDeleted.drop.mock.calls).toEqual([['owl']])
+      expect(library.recentlyDeleted.empty).toHaveBeenCalledTimes(1)
     })
 
     it('goes back to the Projects when the last one has left', async () => {
-      const wrapper = mountPage({ deleted: gone, view: 'deleted' })
-      await wrapper.setProps({ deleted: [] })
-      expect(wrapper.emitted('update:view')).toEqual([['projects']])
+      mountPage({ deleted: gone, view: 'deleted' })
+      library.recentlyDeleted.items.value = []
+      await nextTick()
+      expect(library.libraryView.value).toBe('projects')
     })
   })
 })
@@ -296,15 +311,15 @@ describe('Library size and storage (ticket 1319)', () => {
 
   it('offers Recently deleted first, then the biggest Projects, never the open one', async () => {
     const gone: DeletedItem = { kind: 'motif', deletedAt: Date.now(), motif: motif('Old') }
-    const wrapper = mountPage({ pressed: true, deleted: [gone], projectBytes: bytes, deletedBytes: 2000, activeProjectId: second.id })
+    const wrapper = mountPage({ pressed: true, deleted: [gone], projectBytes: bytes, deletedBytes: 2000, activeProject: second })
     const offers = wrapper.findAll('[data-testid^="offer-"]:not(button)').map((each) => plain(each.text()))
     expect(offers[0]).toContain('Empty Recently deleted · 2.0 KB')
     expect(offers[1]).toContain('Moth · 1.2 MB')
     expect(offers).toHaveLength(2)
     await wrapper.get('[data-testid="offer-empty-deleted-button"]').trigger('click')
     await wrapper.get(`[data-testid="offer-save-delete-${first.id}"]`).trigger('click')
-    expect(wrapper.emitted('emptyDeleted')).toHaveLength(1)
-    expect(wrapper.emitted('saveAndDelete')).toEqual([[first.id]])
+    expect(library.recentlyDeleted.empty).toHaveBeenCalledTimes(1)
+    expect(library.manageProject.onSaveAndDeleteProject.mock.calls).toEqual([[first.id]])
   })
 
   it('leaves out the Recently deleted offer while it holds nothing', () => {
@@ -314,8 +329,8 @@ describe('Library size and storage (ticket 1319)', () => {
 
 describe('Select mode (ticket 1320)', () => {
   const bytes = new Map([[first.id, 1000], [second.id, 2500]])
-  const enter = async (props: Record<string, unknown> = {}) => {
-    const wrapper = mountPage({ projectBytes: bytes, ...props })
+  const enter = async (state: LibraryPageState = {}) => {
+    const wrapper = mountPage({ projectBytes: bytes, ...state })
     await wrapper.get('[data-testid="library-select"]').trigger('click')
     return wrapper
   }
@@ -324,7 +339,7 @@ describe('Select mode (ticket 1320)', () => {
     const wrapper = await enter()
     expect(wrapper.findAll('[data-testid="project-box"]')).toHaveLength(2)
     await wrapper.get(`[data-testid="select-project-${first.id}"]`).trigger('click')
-    expect(wrapper.emitted('select')).toBeUndefined()
+    expect(library.onSelectProject).not.toHaveBeenCalled()
     expect(wrapper.get(`[data-testid="select-project-${first.id}"]`).attributes('aria-pressed')).toBe('true')
     expect(wrapper.get('[data-testid="select-count"]').text()).toBe('1 selected · 1.0\u00a0KB')
     await wrapper.get(`[data-testid="select-project-${first.id}"]`).trigger('click')
@@ -342,7 +357,7 @@ describe('Select mode (ticket 1320)', () => {
     expect(wrapper.get('[data-testid="select-save"]').attributes('aria-disabled')).toBe('true')
     await wrapper.get(`[data-testid="select-project-${second.id}"]`).trigger('click')
     await wrapper.get('[data-testid="select-save"]').trigger('click')
-    expect(wrapper.emitted('saveProjectsFile')).toEqual([[[second.id]]])
+    expect(library.exportFlow.onExportProjectsFile.mock.calls).toEqual([[[second.id]]])
     expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(true)
   })
 
@@ -351,8 +366,8 @@ describe('Select mode (ticket 1320)', () => {
     await wrapper.get(`[data-testid="select-project-${first.id}"]`).trigger('click')
     await wrapper.get(`[data-testid="select-project-${second.id}"]`).trigger('click')
     await wrapper.get('[data-testid="select-delete"]').trigger('click')
-    expect(wrapper.emitted('deleteProjects')).toHaveLength(1)
-    expect((wrapper.emitted('deleteProjects')![0]![0] as string[]).sort()).toEqual([first.id, second.id].sort())
+    expect(library.deleteProject.onDeleteMany).toHaveBeenCalledTimes(1)
+    expect([...library.deleteProject.onDeleteMany.mock.calls[0]![0]].sort()).toEqual([first.id, second.id].sort())
     expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(false)
   })
 
@@ -374,11 +389,11 @@ describe('Select mode (ticket 1320)', () => {
 
     await wrapper.get('[data-testid="library-select"]').trigger('click')
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    await wrapper.vm.$nextTick()
+    await nextTick()
     expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(false)
-    expect(wrapper.emitted('close')).toBeUndefined()
+    expect(library.appPage.leave).not.toHaveBeenCalled()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    expect(wrapper.emitted('close')).toHaveLength(1)
+    expect(library.appPage.leave).toHaveBeenCalledTimes(1)
   })
 
   it('counts only the Projects shown, and ends when another list is chosen', async () => {
@@ -386,8 +401,10 @@ describe('Select mode (ticket 1320)', () => {
     await wrapper.get(`[data-testid="select-project-${first.id}"]`).trigger('click')
     await wrapper.get('[data-testid="library-search"]').setValue('fer')
     expect(wrapper.get('[data-testid="select-count"]').text()).toContain('0 selected')
-    await wrapper.setProps({ view: 'shelf' })
-    await wrapper.setProps({ view: 'projects' })
+    library.libraryView.value = 'shelf'
+    await nextTick()
+    library.libraryView.value = 'projects'
+    await nextTick()
     expect(wrapper.find('[data-testid="select-bar"]').exists()).toBe(false)
   })
 })
@@ -409,7 +426,7 @@ describe('Activity map (ticket 1321)', () => {
     expect([53, 54]).toContain(wrapper.findAll('[data-testid="activity-weeks"] > span').length)
     expect(wrapper.find('[data-testid="activity-grid"]').exists()).toBe(false)
     await wrapper.get('[data-testid="activity-toggle"]').trigger('click')
-    expect(wrapper.emitted('update:activityOpen')).toEqual([[true]])
+    expect(library.activityOpen.value).toBe(true)
   })
 
   it('says so when nothing was changed yet', () => {
