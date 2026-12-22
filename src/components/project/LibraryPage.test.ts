@@ -3,7 +3,10 @@ import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import ProjectRow from './ProjectRow.vue'
 import { createProject } from '../../domain/createProject'
+import { MAX_FRAMES } from '../../domain/frameLimit'
+import { withFrameSheet } from '../../domain/frameSheet'
 import { MAX_IMAGE_COLORS } from '../../domain/imageConversion'
+import { frameIdOf } from '../../domain/layerRecord'
 import type { DeletedItem } from '../../domain/recentlyDeleted'
 import { libraryPageContext, type LibraryPageState } from '../../testUtils/libraryPageContext'
 import LibraryPageHost from '../../testUtils/LibraryPageHost.vue'
@@ -18,7 +21,6 @@ const first = make('Moth')
 const second = make('Fern')
 const motif = (id: string) => ({ id, name: id, technique: 'loom' as const, gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#e63746' }], codes: {}, addedAt: Date.UTC(2026, 10, 12, 12) })
 
-/** The context of the page mounted last. */
 let library: ReturnType<typeof libraryPageContext>
 function mountPage(state: LibraryPageState = {}) {
   library = libraryPageContext({ projects: [first, second], ...state })
@@ -101,12 +103,17 @@ describe('LibraryPage (ticket 1314)', () => {
     expect(library.onPasteMotif.mock.calls).toEqual([['Rose']])
   })
 
-  it('offers a Motif as a Frame only while a Project is open', async () => {
+  it('offers a Motif as a Frame while a Project is open, off once it holds all the Frames it may', async () => {
     const button = '[data-testid="add-motif-frame-Rose"]'
     expect(mountPage({ view: 'shelf', shelf: [motif('Rose')] }).find(button).exists()).toBe(false)
     const wrapper = mountPage({ view: 'shelf', shelf: [motif('Rose')], activeProject: first })
     await wrapper.get(button).trigger('click')
     expect(library.onAddMotifAsFrame.mock.calls).toEqual([['Rose']])
+    let full = first
+    for (let made = 1; made < MAX_FRAMES; made += 1) full = withFrameSheet(full, { rows: 4, columns: 4, beads: {}, technique: 'loom' }, { frame: frameIdOf({ id: `frame-${made}` }) })
+    library.activeProject.value = full
+    await nextTick()
+    expect(wrapper.get(button).attributes('aria-disabled')).toBe('true')
   })
 
   it('shows three cards in an empty library, each running its action, and no dashed row', async () => {

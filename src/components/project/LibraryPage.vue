@@ -83,7 +83,6 @@ const { rows, query, searching, named, foundMotifs, openWeave } = useLibrarySear
   shelf: () => shelfFlow.shelf.value,
   activeProjectId: () => activeProject.value?.id,
 })
-/** Add as Frame on a Motif's tag: offered while a Project is open, `off` saying why it is disabled. */
 const addFrame = computed(() => activeProject.value && { off: framesFull(activeProject.value) ? framesFullReason(t.value, locale.value) : undefined })
 const count = computed(() => rows.value.length)
 const empty = computed(() => count.value === 0)

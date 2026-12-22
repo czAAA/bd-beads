@@ -1395,7 +1395,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onCreateConvertImage: convertImage.onCreate,
       // The library and the panels the strip opens
       activeProject,
-      /** The first-run hint to install shows while the library holds no more than one Project. */
       holdsOneProject: computed(() => projects.value.length + sealed.value.length <= 1),
       /** Open in another tab (ticket 0937): the Tool pill's tools are off. */
       openElsewhere,
@@ -1592,7 +1591,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onToggleFrameExpand,
       onExpandedMeasured,
     },
-    /** The Projects library page (LibraryPage). */
     library: {
       projects,
       sealed,
@@ -1856,7 +1854,6 @@ type Wired = ReturnType<typeof wireAppShell>
 export type ShellFrameContext = Wired['shell']
 /** What CanvasPanel draws on. */
 export type CanvasContext = Wired['canvas']
-/** What LibraryPage draws on. */
 export type LibraryPageContext = Wired['library']
 /** What AppPanels draws on. */
 export type PanelsContext = Wired['panels']
@@ -1900,7 +1897,6 @@ function injected<T>(key: InjectionKey<T>, name: string): T {
 export const useShellFrame = () => injected(shellKey, 'useShellFrame')
 /** CanvasPanel's context. */
 export const useCanvasContext = () => injected(canvasKey, 'useCanvasContext')
-/** LibraryPage's context. */
 export const useLibraryPage = () => injected(libraryKey, 'useLibraryPage')
 /** AppPanels' context. */
 export const usePanelsContext = () => injected(panelsKey, 'usePanelsContext')

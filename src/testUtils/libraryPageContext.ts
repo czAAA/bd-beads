@@ -9,7 +9,6 @@ import type { DeletedItem } from '../domain/recentlyDeleted'
 import type { SealedProject } from '../domain/sealedProject'
 import type { Motif } from '../domain/shelf'
 
-/** What the page draws, an empty library where nothing is given. */
 export interface LibraryPageState {
   projects?: Project[]
   sealed?: SealedProject[]
@@ -30,9 +29,9 @@ export interface LibraryPageState {
   activitySince?: string
 }
 
-/** LibraryPage's context for LibraryPageHost: its state in refs a test can change, every action a spy. */
 export function libraryPageContext(state: LibraryPageState = {}) {
-  const context = {
+  // Raw, so a mount that makes its props reactive leaves the refs in it as they are.
+  return markRaw({
     projects: shallowRef(state.projects ?? []),
     sealed: shallowRef(state.sealed ?? []),
     activeProject: shallowRef(state.activeProject),
@@ -67,7 +66,5 @@ export function libraryPageContext(state: LibraryPageState = {}) {
     onPasteMotif: vi.fn(),
     onAddMotifAsFrame: vi.fn(),
     onMakeProject: vi.fn(),
-  }
-  // Raw, so a mount that makes its props reactive leaves the refs in it as they are.
-  return markRaw(context satisfies { [Name in keyof LibraryPageContext]: unknown })
+  } satisfies { [Name in keyof LibraryPageContext]: { [Member in keyof LibraryPageContext[Name]]?: unknown } })
 }
