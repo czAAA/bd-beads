@@ -25,7 +25,6 @@ import { toolCapabilities, type ToolCapabilities } from '../../domain/tool'
 import type { FrameAnchor } from '../../composables/tools/selectionBarPlacement'
 import { canvasOf, firstFrameId, frameOf, heldWeave, quarterTurnOf, withLayer, withRowMarks } from '../../domain/layerRecord'
 import { withFrameSheet } from '../../domain/frameSheet'
-import { frameWeave } from '../../domain/layerWeave'
 import { canvasRectCentre, coversOf } from '../../domain/sheets'
 import { findBead } from '../../domain/beads'
 import { scaledBead } from '../../testUtils/squareBead'
@@ -1596,9 +1595,10 @@ describe('ProjectSurface', () => {
         if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
         const { wrapper } = await mountSurface(placed.project, 1, { x: 0, y: 0 }, { tools: can({ tool: 'select', selects: true, selectsAnywhere: true }) })
         const surface = wrapper.find('[data-testid="project-surface"]')
-        const view = surfaceView({ space: OPEN_SPACE, technique: 'brick', frame: { ...frameOf(placed.project)!, ...frameWeave(placed.project, FRAME_ID) }, rotation: 0, zoom: 1, scroll: { x: 0, y: 0 } })
-        const press = async (row: number, column: number) => {
-          const { x, y } = view.beadToPoint({ row, column }, FRAME_ID)!
+        // Down its middle line: a bead's middle in from its rectangle's bottom edge, on the outermost loop, and from its top.
+        const { box } = (wrapper.emitted('frame-anchor')!.at(-1) as [{ box: { left: number; top: number; width: number; height: number } }])[0]
+        const press = async (y: number) => {
+          const x = box.left + box.width / 2
           await surface.trigger('pointermove', { clientX: x, clientY: y })
           const refused = surface.classes().includes('project-surface--refused')
           await surface.trigger('pointerdown', { clientX: x, clientY: y, button: 0, buttons: 1 })
@@ -1606,9 +1606,9 @@ describe('ProjectSurface', () => {
           return refused
         }
 
-        expect(await press(1001, 0)).toBe(true)
+        expect(await press(box.top + box.height - 17)).toBe(true)
         expect(wrapper.emitted('cell-primary-down')).toBeUndefined()
-        expect(await press(1, 2)).toBe(false)
+        expect(await press(box.top + 40)).toBe(false)
         expect(wrapper.emitted('cell-primary-down')).toHaveLength(1)
       })
 

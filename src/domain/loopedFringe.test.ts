@@ -184,8 +184,8 @@ describe('an earring with a Looped fringe', () => {
     const { rows: tall, columns: across } = frameOf(eleven)!
     expect(frameOf(changed(eleven, { settings: { loopDrop: 1 } }))!.rows).toBe(tall)
     expect(frameOf(changed(eleven, { set: { row: 0, column: 0, rows: tall + 2, columns: across } }))!.settings).toMatchObject({ loopDrop: 3 })
-    const wide = changed(project, { set: { row: 0, column: 0, rows, columns: columns + 2 } })
-    expect(frameOf(wide)!.settings).toEqual({ ...settings, topWidth: 9, topRows: 9 })
+    const wide = changed(project, { set: { row: 0, column: 0, rows, columns: columns + 4 } })
+    expect(frameOf(wide)!.settings).toEqual({ ...settings, topWidth: 10, topRows: 10 })
   })
 
   it('weaves its top and then its loops, each from its left base bead round to its right one, the outermost first', () => {

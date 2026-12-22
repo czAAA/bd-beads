@@ -380,9 +380,8 @@ function keptEdges<T extends FrameSheet & { centre: TablePoint }>(project: Proje
 }
 
 /** A Custom frame laid out again in the Bead its layer now has in `after`, `before` with a Bead replaced (ticket 0723):
- * a round shape packs by its Bead, so its rectangle follows round its own centre, as a size change's does, every bead
- * keeping its name and colour; a Looped fringe's loops hold as many as fit, the rest folding (ticket 1436). `after` itself
- * without a Frame shape, or where the Bead is as deep and the rectangle as big as they were. */
+ * a round shape packs by its Bead, so its rectangle follows round its own centre, every bead keeping its name and colour,
+ * those a Looped fringe has no room for folding (ticket 1436). `after` itself without a Frame shape, or where it lies as before. */
 export function relaidInBead(before: Project, after: Project, ref: FrameRef): Project {
   const frame = frameById(after, ref)
   if (!frame || !frameShapeOf(frame)) return after

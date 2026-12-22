@@ -5,7 +5,7 @@ import type { GridPosition } from './grid'
 
 /** One bead of a loop: `row` counts from the top of its own side, `column` is the base bead that side hangs from, so a
  * bead keeps its name as Width or Loop drop change. Its centre, and the angle it is turned to follow the loop. */
-export interface LoopBead extends GridPosition {
+interface LoopBead extends GridPosition {
   x: number
   y: number
   angle: number

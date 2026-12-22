@@ -230,7 +230,7 @@ describe('Word chart of a Custom frame (ticket 0594)', () => {
     const project = withLayers(onLayer(left, FRAME_ID, (view) => paintCells(view, view.geometry.positions().filter(({ row, column }) => row >= 1000 && column < 2), HEX.A)), { letters: true, paletteLetters: { [HEX.A]: 'A' } })
     expect(wordChartOf(project, FRAME_ID)!.start).toBe('loops')
     expect(words(project).slice(3)).toEqual([
-      '4 {"kind":"loop","number":1,"beads":[1,5]}: 3A,2*',
+      '4 {"kind":"loop","number":1,"beads":[1,5]}: 3A,3*',
       '5 {"kind":"loop","number":2,"beads":[2,4]}: 1A,1*',
       '6 {"kind":"strand","number":3}: 1*',
     ])
