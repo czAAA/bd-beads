@@ -8,19 +8,15 @@ import { startOrientation } from './weave'
 import { touch, type Project } from './project'
 import { rowProgressStarted } from './rowProgress'
 
-// The drawing commands' changes to beads: painting a stroke on a layer, and Delete all.
-
-/** Paints `positions` on a layer as one edit, so a whole stroke (ticket 24) is one undo step: a Frame only where its
- * geometry has a position (not off a Custom frame's layout, ticket 0592), the open Canvas
- * anywhere. The same beads back if nothing changes; only the touched rows are copied (see withColors). */
+/** One edit, so a whole stroke is one undo step. A Frame is painted only where its geometry has a position, the open
+ * Canvas anywhere. The same beads back if nothing changes; only the touched rows are copied. */
 export function paintCells({ beads, geometry, edge }: LayerSheet, positions: GridPosition[], color: string | null): BeadMap {
   const targets = !edge ? positions : positions.filter((position) => geometry.hasPosition(position))
   return withColors(beads, targets.map((position) => ({ ...position, color })))
 }
 
-/** Resets the open Project to as first created (CONTEXT.md's Delete all): layers emptied, Row progress at the first row,
- * the Canvas turned as a new Project starts it, the Table upright; name, size, Technique, Bead and Frames stay, each
- * Frame's centre and turn as they were (spec 1234). Ignores the Row progress lock. The same instance if already so. */
+/** Name, size, Technique, Bead and Frames stay, each Frame's centre and turn as they were; the Canvas turns as a new
+ * Project starts it. Ignores the Row progress lock. The same instance if already so. */
 export function deleteAll(project: Project): Project {
   const frames = framesOf(project).map(frameIdOf)
   const turn = startOrientation(canvasOf(project).technique)
@@ -39,7 +35,6 @@ export function deleteAll(project: Project): Project {
   return touch(emptied, {})
 }
 
-/** A Frame with its Folded beads gone (ticket 0638). */
 function withoutFolded<T extends FrameSheet>({ folded: _folded, ...frame }: T): Omit<T, 'folded'> {
   return frame
 }

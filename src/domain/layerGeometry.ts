@@ -6,76 +6,69 @@ import type { GridDimensions, GridPosition } from './grid'
 import { describeWeave, type Weave } from './weave'
 import { insideBounds, type Box, type SpanAxis } from './weaveGeometry'
 
-// The Layer geometry (ADR 0078, ticket 0628): one set of questions every Layer answers, the Canvas and every Frame,
-// with a Frame shape or none, alike, in bead widths from the Layer's first position's corner (a cell is 1 wide). A grid answers from its Weave, a
-// Custom frame from its layout. Editing (ticket 0629), drawing and exports (ticket 0630) ask it.
+// One set of questions every Layer answers (ADR 0078), in bead widths from its first position's corner (a cell is 1
+// wide). A grid answers from its Weave, a Custom frame from its layout.
 
-/** Where a bead lies: its rectangle as an upright bead, and the angle it is turned by about the rectangle's centre
- * (radians, clockwise on screen). */
+/** An upright bead's rectangle, and the angle it is turned by about the rectangle's centre (radians, clockwise on
+ * screen). */
 export interface BeadPlace {
   box: Box
   angle: number
 }
 
-/** What a Layer answers about where its beads are, whatever lays them out: its Weave's rows, or a Custom
- * frame's layout (ADR 0077). Positions are the Layer's own (a Frame's from its first row and column, a Custom frame's
- * by round and place); points are in bead widths from the Layer's first position's corner. */
+/** Positions are the Layer's own (a Frame's from its first row and column, a Custom frame's by round and place);
+ * points are in bead widths from the Layer's first position's corner. */
 export interface LayerGeometry {
-  /** Whether its positions are a grid's rows and columns (the Canvas, a Frame without a shape), which a Frame's first row and
-   * column put on the Canvas's and Pieces are found on, and its beads stand upright in them, which rulers number and a
-   * chart rules lines between; a Custom frame's are named by round and place, its beads turned to their panels (ADR 0077). */
+  /** Whether its positions are a grid's rows and columns, its beads upright in them (the Canvas, a Frame without a
+   * shape): Pieces are found on them, rulers number them and a chart rules lines between. */
   readonly grid: boolean
-  /** Whether it is laid out in rows and columns of its own (the Canvas, a Frame without a shape, upright or turned):
-   * a Selection, Copy, Paste, Rotate and a move count in those, however the Layer lies on screen (ticket 1279). A Custom
-   * frame has none: they count in the cells of the rectangle it lies in, by where its beads are on screen. */
+  /** Whether it has rows and columns of its own, upright or turned: a Selection, Copy, Paste, Rotate and a move
+   * count in those. On a Custom frame they count in the cells of the rectangle it lies in, by where its beads are on
+   * screen. */
   readonly inRows: boolean
-  /** Every position that holds a bead, within the Layer's edge; none on an open Canvas, which has no edge. */
+  /** Within the Layer's edge; none on an open Canvas, which has no edge. */
   positions(): readonly GridPosition[]
-  /** Whether a position holds a bead: inside the edge, and where the layout has one. */
   hasPosition(position: GridPosition): boolean
-  /** The positions whose beads touch this one's, each a position the Layer has: where a Fill spreads. */
+  /** Where a Fill spreads: each a position the Layer has. */
   neighbors(position: GridPosition): GridPosition[]
-  /** On a Layer of rows and columns (any grid, upright or turned): the lines a Fill floods a span at a time (tickets
-   * 0677, 0734) and which positions of the line either side a bead of `line` touches, as offsets from its own. None on a
-   * Custom frame, whose beads touch by its layout. */
+  /** The lines a Fill floods a span at a time, and which positions of the line either side a bead of `line` touches,
+   * as offsets from its own. None on a Custom frame, whose beads touch by its layout. */
   readonly spans?: { along: SpanAxis; reach: (line: number, toLine: number) => readonly [number, number] }
-  /** The grids of its parts' own (ticket 1370), on a Custom frame drawn in parts: a Fringe earring's. */
+  /** On a Custom frame drawn in parts: a Fringe earring's. */
   readonly parts?: PartGrids
-  /** Where a position's bead lies, or none where the Layer has no such position. */
+  /** None where the Layer has no such position. */
   place(position: GridPosition): BeadPlace | undefined
-  /** The position whose bead a point is on, or none between beads, on a Seam, Off-shape or off the Layer. */
+  /** None between beads, on a Seam, Off-shape or off the Layer. */
   positionAt(point: LayoutPoint): GridPosition | undefined
-  /** The box round the Layer's edge (a Custom frame's is its rectangle), or none on an open Canvas. */
+  /** A Custom frame's is its rectangle; none on an open Canvas. */
   extent(): Box | undefined
-  /** A turned grid's drawn size, the beads as they lie (ticket 1241): smaller than `extent()`, the whole-cell rectangle that
-   * covers it, by up to half a bead on a staggered Weave. What a sheet, a hit test and a gap test measure. None elsewhere. */
+  /** A turned grid's drawn size: smaller than `extent()`, the whole-cell rectangle that covers it, by up to half a
+   * bead on a staggered Weave. What a sheet, a hit test and a gap test measure. None elsewhere. */
   readonly drawn?: Box
-  /** The positions whose beads may lie in or touch a box, a row at a time as a drawing lays them down (a later row's
-   * beads over an earlier one's): what a view of part of the Layer draws. On a grid `rows` keeps only those rows, so
-   * redrawing a band of a big Frame walks the band alone (ticket 0674); a Custom frame's are all its positions. */
+  /** A row at a time as a drawing lays them down, a later row's beads over an earlier one's. On a grid `rows` keeps
+   * only those rows, so redrawing a band of a big Frame walks the band alone; a Custom frame's are all its
+   * positions. */
   positionsIn(box: Box, rows?: { first: number; last: number }): GridPosition[]
-  /** The lines where its parts are joined (a Custom frame's Seams), from point to point; none on a grid. */
+  /** From point to point; none on a grid. */
   seams(): readonly (readonly [LayoutPoint, LayoutPoint])[]
-  /** A Custom frame's symmetry about its layout's centre, as placed (ticket 0706): what Mirror's overlay draws its
-   * lines by. Only a layout with one has it. */
+  /** About its layout's centre, as placed. Only a layout with one has it. */
   symmetry?: () => LayoutSymmetry & { centre: LayoutPoint }
-  /** A Frame's turned grid (ticket 1269): the matrix `[a, b, c, d, e, f]` that lays a point of its own grid, upright,
-   * where the turned grid puts it, in the same units. Everything measured in its rows and columns (a Selection's box,
-   * the cell under a pointer, an outline) goes through it. None elsewhere, whose rows and columns lie as drawn. */
+  /** A turned grid's matrix from a point of its own grid, upright, to where it is drawn, in the same units.
+   * Everything measured in its rows and columns (a Selection's box, the cell under a pointer, an outline) goes
+   * through it. None elsewhere. */
   readonly ownToLaid?: Matrix
 }
 
-/** A Layer laid out by its Weave: the Canvas (open, with no `bounds`), a Frame without a shape (its own rows and columns from
- * 0, 0), or any rectangle of a Weave's positions whose edge is the Layer's. Its answers are the Weave description's
- * (ticket 0623), cut to the edge. */
+/** The Canvas (open, with no `bounds`), a Frame without a shape (from 0, 0), or any rectangle of a Weave's positions
+ * whose edge is the Layer's. */
 export function gridGeometry(weave: Weave, bounds?: Rect): LayerGeometry {
   const description = describeWeave(weave)
   const height = description.cellAspect
   const has = (position: GridPosition): boolean => insideBounds(bounds, position)
   const box = (position: GridPosition): Box => description.box(position, 1, height)
   const extent = bounds && description.blockBox(bounds, 1, height)
-  // A stagger is counted from the first position, so the description takes an edge from it. A rectangle elsewhere is hit
-  // as the open Weave is, then cut to its edge.
+  // A stagger is counted from the first position, so the description takes an edge from it. A rectangle elsewhere is
+  // hit as the open Weave is, then cut to its edge.
   const within = bounds && bounds.row === 0 && bounds.column === 0 ? bounds : undefined
   return {
     grid: true,
@@ -115,9 +108,9 @@ export function gridGeometry(weave: Weave, bounds?: Rect): LayerGeometry {
   }
 }
 
-/** Where a Custom frame's layout lies in its rectangle, in cell widths from its first position's corner: a bead width to
- * a cell's width, smaller only where the Bead's cell makes the rectangle shorter than the layout, and centred. The
- * renderer, the hit test and a Selection over it (ticket 0594) all place it here, so they agree where each bead is. */
+/** In cell widths from the first position's corner: a bead width is a cell's width, smaller only where the Bead's
+ * cell makes the rectangle shorter than the layout, and centred. The renderer, the hit test and a Selection all
+ * place it here, so they agree where each bead is. */
 export interface LayoutPlacement {
   layout: FrameLayout
   scale: number
@@ -125,7 +118,6 @@ export interface LayoutPlacement {
   y: number
 }
 
-/** A Custom frame's layout as placed in its rectangle of its Weave's cells. */
 export function layoutPlacement(layout: FrameLayout, frame: Pick<ShapedSheet, 'rows' | 'columns'>, weave: Weave): LayoutPlacement {
   const description = describeWeave(weave)
   const extent = description.blockExtent(frame.columns, frame.rows, 1, description.cellAspect)
@@ -133,9 +125,7 @@ export function layoutPlacement(layout: FrameLayout, frame: Pick<ShapedSheet, 'r
   return { layout, scale, x: (extent.width - layout.width * scale) / 2, y: (extent.height - layout.height * scale) / 2 }
 }
 
-/** A Custom frame laid out by its layout (ADR 0077), placed in its rectangle as `layoutPlacement` puts it: a bead a
- * cell wide, as deep as the Bead's cell where the rounds leave it room, turned to its panel. Its Frame shape's
- * own geometry (`frameGeometry`). */
+/** A bead is a cell wide, as deep as the Bead's cell where the rounds leave it room, turned to its panel. */
 export function layoutGeometry(layout: FrameLayout, frame: ShapedSheet): LayerGeometry {
   const { scale, x, y } = layoutPlacement(layout, frame, frame)
   const description = describeWeave(frame)
@@ -170,13 +160,10 @@ export function layoutGeometry(layout: FrameLayout, frame: ShapedSheet): LayerGe
   }
 }
 
-/** What a Frame's turned grid is built from: its own rows and columns, its Weave with the Bead's cell, and
- * how many quarter turns clockwise it lies at. */
+/** `quarterTurns` are clockwise. */
 type TurnedGrid = Pick<ShapedSheet, 'rows' | 'columns' | 'quarterTurns'> & Weave
 
-/** A 2D transform `[a, b, c, d, e, f]`, as a canvas's `transform` takes it. */
-/** A point of a block `width` by `height` turned `turns` quarters clockwise with y down (as `turnedLayout` turns one)
- * back in the block as it was. */
+/** Undoes `turns` quarters clockwise with y down of a block `width` by `height`. */
 function unturnPoint({ x, y }: LayoutPoint, width: number, height: number, turns: number): LayoutPoint {
   if (turns === 1) return { x: y, y: height - x }
   if (turns === 2) return { x: width - x, y: height - y }
@@ -184,19 +171,18 @@ function unturnPoint({ x, y }: LayoutPoint, width: number, height: number, turns
   return { x, y }
 }
 
-/** The fewest rows and columns of a Weave's cells whose block covers a box `width` by `height` in cell widths. */
+/** `width` and `height` are in cell widths. */
 function coveringSize(description: ReturnType<typeof describeWeave>, width: number, height: number): GridDimensions {
   const aspect = description.cellAspect
-  // What the stagger adds to a block, along the line that shifts: the half bead a shifted row adds across, or a column down.
+  // The half bead a shifted row adds across, or a shifted column down.
   const extra = description.blockExtent(1, 1, 1, aspect)
   const columns = Math.max(1, Math.ceil(width - (extra.width - 1) - 1e-9))
   const rows = Math.max(1, Math.ceil((height - (extra.height - aspect)) / aspect - 1e-9))
   return { rows, columns }
 }
 
-/** A Frame's own grid turned (Rotate Frame, ADR 0079, ticket 0667): its size as it lies, its rectangle on the
- * Canvas in its own Weave's cells, and where the turned grid sits in that rectangle, centred as a Custom frame's layout
- * is (`layoutPlacement`). */
+/** Its size as it lies, its rectangle on the Canvas in its own Weave's cells, and where the turned grid sits in that
+ * rectangle, centred as `layoutPlacement` centres a layout. */
 function turnedGridPlacement(sheet: TurnedGrid) {
   const description = describeWeave(sheet)
   const aspect = description.cellAspect
@@ -209,15 +195,13 @@ function turnedGridPlacement(sheet: TurnedGrid) {
   return { description, aspect, turns, own, lying, laid, scale, x: (extent.width - lying.width * scale) / 2, y: (extent.height - lying.height * scale) / 2 }
 }
 
-/** The rows and columns of its own Weave's cells a Frame without a shape covers on the Canvas as it lies (ticket 0667): its own
- * where it is upright, else those of its turned grid. Width and Height swap as seen. */
+/** Its own rows and columns where it is upright. Width and Height swap as seen. */
 export function turnedGridSize(sheet: TurnedGrid): GridDimensions {
   return sheet.quarterTurns ? turnedGridPlacement(sheet).laid : { rows: sheet.rows, columns: sheet.columns }
 }
 
-/** A Frame's Layer geometry once Rotate Frame has turned it (ADR 0079, ticket 0667): its positions and a Fill's
- * neighbours are its own grid's, drawn turned in its rectangle, so they are no longer the Canvas's (not `grid`); where a
- * bead lies and which bead a point is on are the grid's turned. */
+/** Its positions and a Fill's neighbours are its own grid's, no longer the Canvas's (not `grid`); where a bead lies
+ * and which bead a point is on are the grid's turned. */
 export function turnedGridGeometry(sheet: TurnedGrid): LayerGeometry {
   const upright = gridGeometry(sheet, { row: 0, column: 0, rows: sheet.rows, columns: sheet.columns })
   const { description, aspect, turns, own, lying, laid, scale, x, y } = turnedGridPlacement(sheet)

@@ -1,9 +1,9 @@
 import type { FrameLayout } from '../frameLayout'
 import { ramp, type Role, type RoleBead } from './roles'
 
-/** The Ombré for every Shape (ticket 1336): from the middle out amber, brown, then black, a crystal edge on the last
- * round. The blends are dithered across each panel's round, so the shape stays mirror-symmetric about every panel's
- * middle. With `turning` (a Kaleidocycle) each part turns the three inside colors a step, so its faces cycle. */
+/** From the middle out amber, brown, then black, a crystal edge on the last round. The blends are dithered across
+ * each panel's round, so the shape stays mirror-symmetric about every panel's middle. With `turning` (a
+ * Kaleidocycle) each part turns the three inside colors a step, so its faces cycle. */
 export function ombreShape(layout: FrameLayout, turning = false): RoleBead[] {
   const rounds = Math.max(...layout.positions.map(({ row }) => row)) + 1
   const groups = new Map<string, number[]>()

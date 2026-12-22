@@ -3,18 +3,15 @@ import type { GridPosition } from './grid'
 import { numericKey, touching } from './pieces'
 import type { Weave } from './weave'
 
-// What an edit did to which Pieces there are, read from the beads it changed alone (ADR 0080), so the Piece areas are
-// followed through an edit without walking the Canvas.
+// Read from the beads an edit changed alone, so the Piece areas are followed without walking the Canvas (ADR 0080).
 
-/** What an edit did to where beads are: the positions it filled and the ones it emptied. A new color on a bead is in
- * neither, as it moves no Piece. */
+/** A new color on a bead is in neither, as it moves no Piece. */
 export interface BeadPresence {
   added: GridPosition[]
   removed: GridPosition[]
 }
 
-/** The positions an edit filled and emptied, read from the rows it changed alone, in no order: a Fill's new colors
- * cost one lookup each (ticket 0731). */
+/** Read from the changed rows alone, in no order: a Fill's new colors cost one lookup each. */
 export function presenceChanges(before: BeadMap, after: BeadMap): BeadPresence {
   const added: GridPosition[] = []
   const removed: GridPosition[] = []
@@ -32,13 +29,13 @@ export function presenceChanges(before: BeadMap, after: BeadMap): BeadPresence {
   return { added, removed }
 }
 
-/** How many beads the search that a Piece stays whole looks at before it gives up: a few, and more for each bead
- * left round the emptied ones, so a stroke step's run of them is still followed round. */
+/** Before the search gives up: a few, and more for each bead left round the emptied ones, so a stroke step's run of
+ * them is still followed round. */
 const SEARCH_BEADS = 256
 const SEARCH_BEADS_PER_NEIGHBOUR = 64
 
-/** Whether emptying `removed` leaves every Piece it touched in one piece: the beads round each run of emptied beads
- * still reach each other in `after`, found by a search that gives up (and says no) past a few beads per neighbour. */
+/** The beads round each run of emptied beads still reach each other in `after`, found by a search that gives up (and
+ * says no) past a few beads per neighbour. */
 export function piecesStayWhole(after: BeadMap, weave: Weave, removed: GridPosition[]): boolean {
   const keys = new Set(removed.map(numericKey))
   const done = new Set<number>()

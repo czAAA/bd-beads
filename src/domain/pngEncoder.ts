@@ -1,8 +1,7 @@
 import { packPage, type PackedPage } from './pagePacking'
 
-/** A PNG written strip by strip (ticket 73), so a picture too big for one canvas (iPad Safari's limit) is still one
- * file: the caller draws a band of rows, this compresses it and keeps only the bytes. Compression is the browser's
- * `CompressionStream` ("deflate" is the zlib format a PNG's data is in). */
+/** Written strip by strip, so a picture too big for one canvas (iPad Safari's limit) is still one file.
+ * `CompressionStream`'s "deflate" is the zlib format a PNG's data is in. */
 
 const SIGNATURE = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10)
 
@@ -38,16 +37,15 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
   return bytes
 }
 
-/** A band of the picture: `rows` full rows of RGBA pixels, `width` across, starting `y` rows down. */
+/** `rows` full rows of RGBA pixels, starting `y` rows down. */
 export type StripSource = (y: number, rows: number) => Uint8ClampedArray | Promise<Uint8ClampedArray>
 
-/** `text` zlib-compressed (ASCII, as a PDF page's drawing operators are): a PDF stream's FlateDecode data (ticket 0585). */
+/** For a PDF stream's FlateDecode data; ASCII, as a page's drawing operators are. */
 export async function deflateText(text: string): Promise<Uint8Array> {
   const compressed = new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('deflate')))
   return new Uint8Array(await compressed.arrayBuffer())
 }
 
-/** A packed page (`packPage`, ticket 1142) as a PNG: RGB, or palette-indexed when it was packed to 256 colors or fewer. */
 function pngOfPacked(page: PackedPage): Blob {
   const header = new Uint8Array(13)
   const headerView = new DataView(header.buffer)
@@ -61,7 +59,7 @@ function pngOfPacked(page: PackedPage): Blob {
   })
 }
 
-/** An opaque PNG read `stripRows` rows at a time from `strip` (alpha ignored), packed as small as keeps `exact` (ticket 1142). */
+/** Alpha is ignored. Packed as small as keeps `exact`. */
 export async function encodePng(width: number, height: number, stripRows: number, strip: StripSource, exact: ReadonlySet<number> = new Set()): Promise<Blob> {
   return pngOfPacked(await packPage(width, height, stripRows, strip, exact))
 }

@@ -19,77 +19,72 @@ import { readRowProgress, type StoredRowProgress } from './rowProgress'
 import { roundedMm, turnedPoint, type TablePoint } from './table'
 import { beadCell, describeWeave, isTechnique, withCell, type Technique, type Weave } from './weave'
 
-// Reading a Project from storage or a file (CONTEXT.md, docs/testing.md's Stored-data compatibility): every shape an
-// older app saved becomes today's Project, so nothing else has to know the old ones.
+// Every shape an older app saved becomes today's Project here, so nothing else has to know the old ones.
 
-/** A Project as saved before the Canvas (ADR 0026): a fixed `columns` x `rows` grid instead of beads by position and
- * a Frame. Read by normalizeProject only, which gives it a Frame the size of the grid. */
+/** Before the Canvas (ADR 0026). Read by normalizeProject only, which gives it a Frame the size of the grid. */
 export type GridProject = Omit<FlatProject, 'beads' | 'frame'> & FlatWeave & { columns: number; rows: number; grid: Grid }
 
-/** A layer as a store or file holds it (file version 12, ticket 0664), before normalizeProject reads it, its id and name
- * possibly missing. A Frame of file version 18 holds its quarter turn and centre in mm from the Canvas's origin (ticket
- * 1237); 15 to 17 its angle and centre in bead widths (1185); an older one quarter turns and Canvas position. */
+/** From file version 12, before normalizeProject reads it, its id and name possibly missing. A Frame of version 18
+ * holds its quarter turn and centre in mm from the Canvas's origin; 15 to 17 its angle and centre in bead widths; an
+ * older one quarter turns and Canvas position. */
 export type StoredLayer = Omit<LayerFields, 'id'> &
   FlatWeave &
   Partial<Omit<FrameSheet, keyof LayerFields>> & {
     id?: string
     name?: string
     orientation?: number
-    /** The first form's Mirror Area on a layer (ticket 0710), which the Mirror is read from (ADR 0082); its Canvas Axes
-     * (ticket 0704) are dropped. */
+    /** The first form's Mirror Area on a layer, which the Mirror is read from; its Canvas Axes are dropped. */
     mirrorAxes?: unknown
     mirrorArea?: unknown
-    /** The Frame's own angle on the table and its centre there (file version 15, ticket 1185), in the Canvas's bead widths
-     * from its origin. Read, never written. */
+    /** File version 15: the angle on the table and the centre there, in the Canvas's bead widths from its origin.
+     * Read, never written. */
     angle?: number
     centre?: TablePoint
-    /** The Frame's centre in mm from the Canvas's origin (file version 18, ticket 1237). */
+    /** In mm from the Canvas's origin (file version 18). */
     centreMm?: TablePoint
-    /** Its first row and column on the Canvas, before file version 15. */
+    /** On the Canvas, before file version 15. */
     row?: number
     column?: number
-    /** The Table turn the Canvas holds (file version 18). */
+    /** On the Canvas (file version 18). */
     tableTurn?: number
-    /** Row progress: its count (file version 19), or a way and a count per way (see readRowProgress). */
+    /** A count (file version 19), or a way and a count per way. */
     rowProgress?: StoredRowProgress
   }
 
-/** A Project as it is stored since it holds its layers (file version 12, library version 5, ticket 0664). */
+/** From file version 12, library version 5. */
 export interface LayeredProject extends Omit<Project, 'layers' | 'palette' | 'paletteCodes'> {
   layers: StoredLayer[]
-  /** The Palette in its sections (file version 16, ADR 0103), or the flat list of ids an earlier one held. */
+  /** In its sections (file version 16), or the flat list of ids an earlier one held. */
   palette: unknown
-  /** Each swatch's code by hex, its catalog its section's; an earlier one's that of the Bead it was woven in. */
+  /** By hex, its catalog its section's; an earlier one's that of the Bead it was woven in. */
   paletteCodes?: unknown
-  /** The default colors removed before the Palette was the Project's own (ticket 0528), which nothing reads now. */
+  /** Nothing reads it now. */
   removedDefaults?: unknown
-  /** How many backgrounds the list its layers' Background positions are in held (ticket 1000): 3 since that ticket;
-   * absent on one stored before it, whose positions are in the list of five and move to their nearest kept one. */
+  /** How many backgrounds the list its positions are in held; absent on an older one, whose positions are in the
+   * list of five and move to their nearest kept one. */
   backgroundPositions?: number
-  /** Whether each layer's Letters switch is its own (ticket 1092). Absent on one stored before it, whose layers shared
-   * the Frame's: its Canvas opens with Letters off, as it never showed any. */
+  /** Absent on one stored when its layers shared the Frame's Letters switch: its Canvas opens with Letters off, as
+   * it never showed any. */
   lettersByLayer?: boolean
-  /** Whether a Row progress count takes a brick stitch top's block of Drop rows as one pass (ticket 1438). Absent on one
-   * stored before it, whose count took each row: it is converted as it is read, so a count is converted once, whatever
-   * keeps or copies its stored form (a sealed Project, the closing note, a library file). */
+  /** Whether a count takes a brick stitch top's block of Drop rows as one pass. Absent on an older one, whose count
+   * took each row: it is converted as it is read, so a count is converted once, whatever keeps or copies its stored
+   * form (a sealed Project, the closing note, a library file). */
   progressByDrop?: boolean
 }
 
-/** A Project in any shape a store or file has held it in, for normalizeProject to read. */
 export type StoredProject = LayeredProject | SavedProject | GridProject
 
 function isGridProject(project: StoredProject): project is GridProject {
   return Array.isArray((project as GridProject).grid)
 }
 
-/** Whether a stored Project holds its layers (ticket 0664), rather than the flat fields of an earlier version. */
+/** Rather than the flat fields of an earlier version. */
 function isLayered(project: StoredProject): project is LayeredProject {
   return Array.isArray((project as LayeredProject).layers)
 }
 
-/** A Project as an older app may have saved it: with the color-to-bead override (ADR 0007/ticket 36), the stored
- * `widthMm`/`heightMm` (ADR 0026), ticket 28's `rotated` boolean instead of ticket 171's `rotation`, and the Bead shape
- * every layer is now drawn without (ADR 0068, ticket 0724). */
+/** Fields an older app saved: the color-to-bead override, the stored `widthMm`/`heightMm`, the `rotated` boolean
+ * before `rotation`, and the Bead shape every layer is now drawn without. */
 type ProjectWithLegacyFields = SavedProject & {
   beadShape?: unknown
   columns?: unknown
@@ -103,8 +98,7 @@ type ProjectWithLegacyFields = SavedProject & {
 
 const ROTATIONS: readonly Rotation[] = [0, 90, 180, 270]
 
-/** `rotation` as ticket 171 shipped it, or ticket 28's `rotated` boolean read as its nearest quarter turn, or
- * upright for a Project from before either existed. */
+/** `rotated` reads as its nearest quarter turn; upright for a Project from before either existed. */
 function legacyRotation(project: ProjectWithLegacyFields): Rotation {
   if (typeof project.rotation === 'number' && (ROTATIONS as readonly number[]).includes(project.rotation)) {
     return project.rotation
@@ -112,23 +106,21 @@ function legacyRotation(project: ProjectWithLegacyFields): Rotation {
   return project.rotated ? 90 : 0
 }
 
-/** Fills in fields added after a Project was saved, re-clamps the row pointer and drops dead fields (the color-to-bead
- * override, ADR 0007; the millimetre size, ADR 0026), so a Project from storage or a file is safe whatever version
- * wrote it, and never re-saves them. One saved before its layers opens looking as it did (`layeredOf`). */
+/** Fills in fields added after a Project was saved, re-clamps the row pointer and drops dead fields, so a Project
+ * from storage or a file is safe whatever version wrote it. One saved before its layers opens looking as it did
+ * (`layeredOf`). */
 export function normalizeProject(stored: StoredProject): Project {
   const layered = isLayered(stored) ? stored : layeredOf(stored)
   const { layers: storedLayers, palette: storedPalette, removedDefaults: _removed, paletteCodes: storedCodes, paletteLetters: storedLetters, mirror: storedMirror, referenceImage: storedReference, backgroundPositions, lettersByLayer, progressByDrop, ...rest } = layered
   const [storedCanvas, ...storedFrames] = storedLayers as [StoredLayer, ...StoredLayer[]]
-  // Positions stored before ticket 1000 are in the list of five: read once, moved to their nearest kept one.
+  // Positions in the list of five are read once, moved to their nearest kept one.
   const earlierBackgrounds = backgroundPositions !== BACKGROUND_POSITIONS
   const canvas = readCanvas(lettersByLayer === true ? storedCanvas : { ...storedCanvas, letters: undefined }, layered.id, earlierBackgrounds)
-  // Every Frame the list holds is kept, though the app makes and shows one (ADR 0079).
   const read = storedFrames.map((stored, index) => readFrame(stored, canvas, `${layered.id}:frame${index > 0 ? index + 1 : ''}`, earlierBackgrounds, progressByDrop === true))
   const frames = read.map(({ frame }) => frame)
 
-  // A Palette saved before its sections is sorted into them by the woven layer's Bead (ADR 0103), read with its id as
-  // stored, before an alias names it anew (ticket 534). A color its beads show and the Palette lacks joins it, so it has
-  // a Swatch letter (ticket 1124: exports printed "?").
+  // A Palette saved before its sections is sorted into them by the woven layer's Bead, read with its id as stored,
+  // before an alias names it anew. A color its beads show and the Palette lacks joins it, so it has a Swatch letter.
   const palettes = readStoredPalette(storedPalette, storedCodes, (storedFrames[0] ?? storedCanvas).beadId)
   const palette = withUsedColors(palettes.ids, { layers: [canvas, ...frames] }, palettes.codes)
   const paletteCodes = palettes.codes
@@ -136,7 +128,7 @@ export function normalizeProject(stored: StoredProject): Project {
   const mirror = readMirrorSetting(storedMirror, { canvasArea: readMirrorArea(storedCanvas.mirrorArea), framed: frames.length > 0 })
   const referenceImage = readReferenceImage(storedReference)
   const lastEditedFrame = frames.find((frame) => frame.id === rest.lastEditedFrame)?.id
-  // An older file's Canvas Area its Mirror does not fit opens grown to a Fitting size (ticket 1029): no Message, no Undo.
+  // An older file's Canvas Area its Mirror does not fit opens grown to a Fitting size: no Message, no Undo.
   const { lastEditedFrame: _stored, ...kept } = rest
   const opened = withFittedArea({
     ...kept,
@@ -145,18 +137,16 @@ export function normalizeProject(stored: StoredProject): Project {
     palette,
     ...(Object.keys(paletteCodes).length > 0 ? { paletteCodes } : {}),
     paletteLetters: lettersOfPalette(palette, storedLetters),
-    // Mirror (tickets 0703, 0750): a file from before it, or an unreadable record, opens with Mirror off.
+    // An unreadable record opens with Mirror off.
     ...(mirror ? { mirror } : {}),
-    // The reference image (ticket 0790): an unreadable record opens with none.
     ...(referenceImage ? { referenceImage } : {}),
   }).project
   // A Frame that rounding its lean to a quarter turn brought into another's margin is nudged to the nearest free place.
   return read.reduce((project, { frame, rounded }) => (rounded && frameMet(project, frameIdOf(frame)) ? landedClear(project, frameIdOf(frame)) : project), opened)
 }
 
-/** A Project saved before its layers (ticket 0664) as its layers: the Canvas from its own fields, its rotation its
- * orientation, the Frame with its Row progress, both with its Bead and Letters. A grid-shaped one gets a Frame the size
- * of its grid that holds its beads, in its Weave. */
+/** The Canvas from its own fields, its rotation its orientation, the Frame with its Row progress, both with its Bead
+ * and Letters. A grid-shaped one gets a Frame the size of its grid that holds its beads, in its Weave. */
 function layeredOf(stored: SavedProject | GridProject): LayeredProject {
   const project = (isGridProject(stored)
     ? {
@@ -202,9 +192,8 @@ function layeredOf(stored: SavedProject | GridProject): LayeredProject {
   return { ...rest, layers: frame ? [canvas, { ...frame, ...shared, beads: frame.beads ?? {}, rowProgress }] : [canvas] }
 }
 
-/** The Canvas a store or file holds, each field read as an older app may have left it. Its name falls back on its
- * Bead's label, for a Project saved before it had one. Its angle on screen splits into its nearest quarter turn and the
- * Table turn of the rest, so an older Canvas at 23° shows exactly where it was (spec 1234, ticket 1237). */
+/** Its name falls back on its Bead's label. Its angle on screen splits into its nearest quarter turn and the Table
+ * turn of the rest, so an older Canvas at 23° shows exactly where it was. */
 function readCanvas(stored: StoredLayer, projectId: string, earlierBackground: boolean): CanvasLayer {
   const layer = readLayer(stored, `${projectId}:canvas`, readWeave(stored.technique, stored), earlierBackground)
   const name = typeof stored.name === 'string' && stored.name ? stored.name : layer.bead ? beadLabel(layer.bead) : layer.beadId
@@ -213,15 +202,15 @@ function readCanvas(stored: StoredLayer, projectId: string, earlierBackground: b
   return { ...layer, name, orientation: nearestQuarterTurn(own), ...(turn ? { tableTurn: turn } : {}) }
 }
 
-/** The Frame a store or file holds, its Row progress read inside it; one without a Weave this build knows takes the
- * Canvas's (ticket 492). Version 18 keeps a quarter turn and centre in mm; 15 to 17 an angle and centre in bead widths,
- * older ones quarter turns and Canvas position (ticket 1185): each opens where it was, its angle rounded to a quarter turn. */
+/** One without a Weave this build knows takes the Canvas's. Version 18 keeps a quarter turn and centre in mm; 15 to
+ * 17 an angle and centre in bead widths, older ones quarter turns and Canvas position: each opens where it was, its
+ * angle rounded to a quarter turn. */
 function readFrame(stored: StoredLayer, canvas: CanvasLayer, fallbackId: string, earlierBackground: boolean, progressByDrop: boolean): { frame: FrameLayer; rounded: boolean } {
   const layer = readLayer(stored, fallbackId, isTechnique(stored.technique) ? readWeave(stored.technique, stored) : weaveOf(canvas), earlierBackground)
   const { rows = 0, columns = 0, folded, name } = stored
   const laid = readFrameShape(stored, weaveOf(layer))
   const seenCanvas = normalizedOrientation(canvas.orientation + (canvas.tableTurn ?? 0))
-  // Before file version 15 a Frame kept its quarter turns on the Canvas: one, two or three, anything else none.
+  // Before file version 15 a Frame kept its quarter turns on the Canvas.
   const earlierTurns = stored.quarterTurns === 1 || stored.quarterTurns === 2 || stored.quarterTurns === 3 ? stored.quarterTurns : 0
   const current = readCentre(stored.centreMm)
   const seenAngle = readOrientation(typeof stored.angle === 'number' ? stored.angle : seenCanvas + 90 * earlierTurns)
@@ -248,9 +237,9 @@ function readFrame(stored: StoredLayer, canvas: CanvasLayer, fallbackId: string,
   return { frame: { ...frame, rowProgress: readRowProgress(stored.rowProgress, shaped, nearestQuarterTurn(angle) / 90, progressByDrop) }, rounded: !current && off % 90 !== 0 }
 }
 
-/** Where an older Frame lies on the Table, in mm from the Canvas's origin: its saved centre in the Canvas's bead widths,
- * which the Canvas shows turned by its whole angle, turned back by the Table turn; else the middle of the rectangle it
- * covers from its saved Canvas position, turned by the Canvas's quarter turn. */
+/** In mm from the Canvas's origin: its saved centre in the Canvas's bead widths, which the Canvas shows turned by
+ * its whole angle, turned back by the Table turn; else the middle of the rectangle it covers from its saved Canvas
+ * position, turned by the Canvas's quarter turn. */
 function onTheTable(probe: Project, stored: StoredLayer, sheet: Pick<FrameSheet, 'rows' | 'columns' | 'shape' | 'settings' | 'quarterTurns'>): TablePoint {
   const [canvas, frame] = probe.layers as [CanvasLayer, FrameLayer]
   const mm = cellWidthMm(probe, 'canvas')
@@ -262,15 +251,13 @@ function onTheTable(probe: Project, stored: StoredLayer, sheet: Pick<FrameSheet,
   return turnedPoint({ x: corner.x * mm + across / 2, y: corner.y * mm + down / 2 }, canvas.orientation)
 }
 
-/** Whether a stored centre is a point: two finite numbers. */
 function readCentre(stored: unknown): stored is TablePoint {
   const { x, y } = (stored ?? {}) as { x?: unknown; y?: unknown }
   return typeof x === 'number' && Number.isFinite(x) && typeof y === 'number' && Number.isFinite(y)
 }
 
-/** What every stored layer holds, read: its id (or `fallbackId` for one saved without), Weave, Bead copy (its own when
- * readable, else the catalog's of that id through the alias map, ticket 534), Background (a position from the list of
- * five where `earlierBackground`, moved, ticket 1000), beads, Letters. */
+/** `fallbackId` is for one saved without an id. The Bead copy is its own when readable, else the catalog's of that
+ * id through the alias map; a Background is moved from the list of five where `earlierBackground`. */
 function readLayer(stored: StoredLayer, fallbackId: string, weave: Weave, earlierBackground: boolean): LayerFields {
   const bead = readBeadCopy(stored.bead) ?? catalogCopy(stored.beadId)
   return {
@@ -285,44 +272,42 @@ function readLayer(stored: StoredLayer, fallbackId: string, weave: Weave, earlie
   }
 }
 
-/** A stored layer's Background (ticket 0666), left out where unreadable or missing: such a layer shows the device's. */
+/** Left out where unreadable or missing: such a layer shows the device's. */
 function withBackgroundRead(stored: unknown, earlier: boolean): Pick<LayerFields, 'background'> {
   const background = readBackground(stored, earlier)
   return background === undefined ? {} : { background }
 }
 
-/** The Canvas's stored orientation in degrees (ticket 0664): any angle (ticket 0672), or upright for what is no number. */
+/** In degrees: any angle, or upright for what is no number. */
 function readOrientation(stored: unknown): number {
   return typeof stored === 'number' && Number.isFinite(stored) ? normalizedOrientation(stored) : 0
 }
 
-/** The stored Projects this build can read (ticket 0644): one whose Canvas is woven in a Technique it doesn't know,
- * such as one since removed, is skipped, so the rest still load. */
+/** One whose Canvas is woven in a Technique this build doesn't know is skipped, so the rest still load. */
 export function inKnownTechniques<T>(stored: readonly T[]): T[] {
   return stored.filter((project) => isTechnique(canvasTechnique(project)))
 }
 
-/** The Technique of a stored Project's Canvas, whichever version saved it. */
+/** Whichever version saved it. */
 function canvasTechnique(project: unknown): unknown {
   const stored = project as { technique?: unknown; layers?: { technique?: unknown }[] } | null
   return Array.isArray(stored?.layers) ? stored.layers[0]?.technique : stored?.technique
 }
 
-/** The copy a file without one gets: the catalog's Bead of that id, if it knows it. */
+/** For a file without a copy. */
 function catalogCopy(beadId: string): Bead | undefined {
   const bead = findBead(beadId)
   return bead && beadCopy(bead)
 }
 
-/** A layer's Weave from the settings map a file stores (ticket 0636), each its Technique holds; an earlier version's
- * reader has already lifted its Brick block into the map as brick stitch's Drop (flatWeave.ts). */
+/** Only the settings its Technique holds; an earlier version's reader has already lifted its Brick block into the
+ * map (flatWeave.ts). */
 function readWeave(technique: Technique, { techniqueSettings, staggerStart }: FlatWeave): Weave {
   return weaveOf({ technique, ...(isSettingsMap(techniqueSettings) ? { techniqueSettings } : {}), ...(typeof staggerStart === 'number' ? { staggerStart } : {}) })
 }
 
-/** A stored Frame's Frame shape, kept only where it is one this build knows (ticket 0591), else none. A Custom frame
- * keeps its settings, read within its shape's range (ticket 0592); its turn, like any Frame's (tickets 0594, 0667), is
- * its angle's. One turned before 0667 had its beads rewritten, and opens upright. */
+/** Only a shape this build knows. Settings are read within its range; its turn is its angle's. One turned by an
+ * older build had its beads rewritten, and opens upright. */
 function readFrameShape({ shape, settings: stored }: StoredLayer, weave: Weave): Pick<FrameSheet, 'shape' | 'settings'> {
   if (!isFrameShape(shape)) {
     return {}

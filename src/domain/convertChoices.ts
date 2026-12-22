@@ -4,27 +4,23 @@ import type { ColorSource } from './convertColors'
 import { NEW_PROJECT_DEFAULTS, type CreateProjectInput } from './createProject'
 import { settingsOffDefault, TECHNIQUES, weaveSettings, type Technique, type TechniqueSettings } from './weave'
 
-/** What the device remembers of its last conversion (ticket 0893, ADR 0010 D-3): the Bead, the Technique with its Drop
- * and the source of the colors. Width, the number of colors and the crop belong to the picture and are never kept.
- * Stored as a JSON object read field by field, so a later choice (the Finish filter, ticket 0901) is one more field. */
+/** Width, the number of colors and the crop belong to the picture and are never kept (ADR 0010). */
 export interface ConvertChoices {
   beadId: string
   technique: Technique
   techniqueSettings: TechniqueSettings
-  /** None until a conversion has been made: the converter's own first choice (the Bead's catalog) applies. */
+  /** None until a conversion has been made: the Bead's catalog applies. */
   source?: ColorSource
-  /** The Finishes the match was kept to (ticket 0901), in the shared order; none is every Finish. */
+  /** None is every Finish. */
   finishes?: Finish[]
 }
 
-/** The Bead and Technique a device that has converted nothing starts on (ticket 0893, finding CB-09). */
 const FIRST_SETUP = { beadId: 'miyuki/delica/11-0', technique: 'peyote' } as const satisfies { beadId: string; technique: Technique }
 
-/** Where a device that has converted nothing starts: Miyuki Delica 11/0 in peyote, its Drop at its default. */
 export const FIRST_CONVERT_CHOICES: ConvertChoices = { ...FIRST_SETUP, techniqueSettings: weaveSettings(FIRST_SETUP) }
 
-/** The choices a saved string stands for, or undefined when it is not choices at all. Each part that no longer reads (a
- * Bead that left the catalog, a Technique or source this build lacks) is the first-time choice for that part. */
+/** Undefined when it is not choices at all. Each part that no longer reads (a Bead that left the catalog, a
+ * Technique or source this build lacks) is the first-time choice for that part. */
 export function parseConvertChoices(raw: string): ConvertChoices | undefined {
   let saved: unknown
   try {
@@ -36,8 +32,7 @@ export function parseConvertChoices(raw: string): ConvertChoices | undefined {
   const fields = saved as Record<string, unknown>
   const bead = typeof fields.beadId === 'string' ? findBead(fields.beadId) : undefined
   const technique = TECHNIQUES.find((known) => known === fields.technique)
-  // A catalog or Exact. The Bead's palette and the Default Palette of before ticket 1339 (and My beads of 1090) are the
-  // first-time choice, the Bead's own catalog.
+  // A source an older build stored (the Bead's palette, the Default Palette, My beads) is the first-time choice.
   const source = [...colorCatalogIds(), 'exact'].find((known) => known === fields.source)
   const savedFinishes = Array.isArray(fields.finishes) ? (fields.finishes as unknown[]) : []
   const finishes = FINISHES.filter((finish) => savedFinishes.includes(finish))
@@ -51,7 +46,6 @@ export function parseConvertChoices(raw: string): ConvertChoices | undefined {
   }
 }
 
-/** The saved form of the choices: a JSON object, its fields read one by one by `parseConvertChoices`. */
 export function writeConvertChoices(choices: ConvertChoices): string {
   return JSON.stringify(choices)
 }
@@ -61,9 +55,8 @@ function numbersOf(value: unknown): TechniqueSettings {
   return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === 'number'))
 }
 
-/** Where the converter opens (ticket 0893): the New Project form's Bead, and its Technique with its Drop, where the
- * person changed them from the form's defaults in this visit, else the remembered ones; and the remembered source and
- * Finishes (ticket 0901). */
+/** The New Project form's Bead and Technique where the person changed them from its defaults in this visit, else the
+ * remembered ones. */
 export function converterStart(
   form: CreateProjectInput,
   remembered: ConvertChoices,

@@ -1,7 +1,7 @@
 import { brandOfColorCatalog } from './beads'
 import { normalizeHex } from './color'
 
-/** The Finishes every Brand's wording is mapped onto (ADR 0072, ticket 536), in the order they are listed. */
+/** Every Brand's wording is mapped onto these, in the order they are listed (ADR 0072). */
 export const FINISHES = [
   'transparent',
   'opaque',
@@ -16,23 +16,22 @@ export const FINISHES = [
 
 export type Finish = (typeof FINISHES)[number]
 
-/** One maker code: facts only, no photo or durability (ADR 0072); a hex only once a human has measured one. */
+/** Facts only, no photo or durability (ADR 0072). */
 interface ColorCode {
-  /** The maker's own code, e.g. `DB1`. */
+  /** E.g. `DB1`. */
   code: string
-  /** The maker's color family names, one or two. */
+  /** The maker's names, one or two. */
   family: string[]
   finish: Finish
-  /** The maker's own words for the finish, kept for display. */
+  /** The maker's own words for the finish. */
   wording: string
-  /** The Bead sizes the code exists in, e.g. `11/0`. */
+  /** E.g. `11/0`. */
   sizes: string[]
-  /** A hex measured for this code (ticket 0537): replaces the generated swatch. Never derived from the code's number. */
+  /** Measured by a human for this code: replaces the generated swatch. Never derived from the code's number. */
   hex?: string
   discontinued?: boolean
 }
 
-/** A Brand's table of maker codes (ADR 0072). Every Form factor of the Brand that has one names its `id`. */
 export interface ColorCatalog {
   id: string
   codes: ColorCode[]
@@ -66,8 +65,8 @@ function parseCode(raw: unknown, catalogId: string): ColorCode {
   }
 }
 
-/** Reads a catalog file's contents, throwing on the first thing that is not a catalog (a bad file fails loudly, not
- * quietly into wrong colors). The id must be the one asked for, and a code may appear once. */
+/** Throws on the first thing that is not a catalog: a bad file fails loudly, not quietly into wrong colors. The id
+ * must be the one asked for, and a code may appear once. */
 export function parseColorCatalog(raw: unknown, expectedId: string): ColorCatalog {
   const file = raw as { id?: unknown; codes?: unknown } | null
   if (typeof file !== 'object' || file === null || file.id !== expectedId || !Array.isArray(file.codes)) {
@@ -80,26 +79,21 @@ export function parseColorCatalog(raw: unknown, expectedId: string): ColorCatalo
   return { id: expectedId, codes }
 }
 
-/** The catalog's entry for a maker code; undefined for a code it does not list (ticket 0760). */
 export function catalogEntry(catalog: ColorCatalog, code: string): ColorCatalog['codes'][number] | undefined {
   return catalog.codes.find((entry) => entry.code === code)
 }
 
-/** Whether any code of the catalog carries a measured color (tickets 0885, 0886): the app then says where they were read
- * from; a catalog with none keeps the words for generated swatches. */
 function hasMeasuredColors(catalog: ColorCatalog | undefined): boolean {
   return !!catalog?.codes.some((entry) => entry.hex !== undefined)
 }
 
-/** Where a catalog's measured colors were read from, the words the app names them by: MIYUKI's photographs of each code
- * (ticket 0886) or TOHO's sample cards (ticket 1068). */
+/** MIYUKI's photographs of each code, or TOHO's sample cards. */
 export type MeasuredColorSource = 'photographs' | 'sample-cards'
 
-/** Each Brand's source, so every catalog of a Brand (both of Miyuki's) names the same one. */
+/** By Brand, so both of Miyuki's catalogs name the same one. */
 const MEASURED_FROM: Readonly<Record<string, MeasuredColorSource>> = { miyuki: 'photographs', toho: 'sample-cards' }
 
-/** Where the catalog's measured colors come from, by the Brand whose Form factors name it (ticket 1068); undefined for a
- * catalog with no measured color, or none loaded, which keeps the words for generated swatches. */
+/** Undefined for a catalog with no measured color, or none loaded. */
 export function measuredColorSource(catalog: ColorCatalog | undefined): MeasuredColorSource | undefined {
   if (!catalog || !hasMeasuredColors(catalog)) return undefined
   const brand = brandOfColorCatalog(catalog.id)

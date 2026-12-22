@@ -7,11 +7,9 @@ import { isInFinishedRow } from './rowProgress'
 import { cellKey, movedSelection, selectableOn, selectionCells, selectionLayer, type Selection } from './selection'
 import { shiftedPiece, shiftStep, wholeShift } from './stagger'
 
-// Moving a Piece (ticket 1013): its move grip carries its beads, their shape kept (spec 1374). No move puts a bead off
-// what its layer shows (the Frame's edge, its keep-out margin) or into a row marked done, nor onto another bead unless
-// asked to cover it (a drag, ticket 1162), its beads then taking those places as a Paste's do.
+// No move puts a bead off what its layer shows (the Frame's edge, its keep-out margin) or into a row marked done, nor
+// onto another bead unless asked to cover it (a drag), its beads then taking those places as a Paste's do.
 
-/** The Project with a Selection's beads moved, and the Selection where they went. */
 export interface MovedSelection {
   project: Project
   selection: Selection
@@ -19,23 +17,22 @@ export interface MovedSelection {
 
 const weaveOf = (project: Project, selection: Selection) => layerSheet(project, selectionLayer(selection)).weave
 
-/** The move nearest one by `rows` and `columns` that keeps the Selection's beads touching as they do (spec 1374). */
+/** The nearest one that keeps the Selection's beads touching as they do. */
 export function wholeMove(project: Project, selection: Selection, rows: number, columns: number): { rows: number; columns: number } {
   return wholeShift(weaveOf(project, selection), rows, columns)
 }
 
-/** The move a step of `rows` and `columns` on the keys makes (see `wholeMove`). */
+/** `rows` and `columns` are the keys' step. */
 export function stepMove(project: Project, selection: Selection, rows: number, columns: number): { rows: number; columns: number } {
   return shiftStep(weaveOf(project, selection), rows, columns)
 }
 
-/** Where a `wholeMove` takes each position of a Selection: the drift of a half bead re-staggers its lines. */
+/** The drift of a half bead re-staggers its lines. */
 function positionsMoved(project: Project, selection: Selection, rows: number, columns: number): (cell: GridPosition) => GridPosition {
   return shiftedPiece(weaveOf(project, selection), { row: selection.top, column: selection.left }, rows, columns)
 }
 
-/** The Selection a move leaves behind: the rectangle moved, or for a Piece's shape, that shape moved and the box round
- * it, which a slid line may make a bead wider or narrower. */
+/** For a Piece's shape, that shape moved and the box round it, which a slid line may make a bead wider or narrower. */
 export function selectionAfterMove(project: Project, selection: Selection, rows: number, columns: number): Selection {
   if (!selection.cells) return movedSelection(selection, rows, columns)
   const cells = selection.cells.map(positionsMoved(project, selection, rows, columns))
@@ -46,8 +43,8 @@ export function selectionAfterMove(project: Project, selection: Selection, rows:
   return { ...selection, top, left, rows: bottom - top + 1, columns: right - left + 1, cells }
 }
 
-/** A Selection's beads and where they may lie: what a move, whole or in a carry's every step, is worked out from, so
- * each step re-staggers from the beads as they were lifted. */
+/** What a move, whole or in a carry's every step, is worked out from, so each step re-staggers from the beads as
+ * they were lifted. */
 function liftedFrom(project: Project, selection: Selection) {
   const layer = selectionLayer(selection)
   const sheet = layerSheet(project, layer)
@@ -61,8 +58,7 @@ function liftedFrom(project: Project, selection: Selection) {
   }
   if (lifted.length === 0) return undefined
   const own = new Set(lifted.map(({ row, column }) => cellKey(row, column)))
-  /** Whether the beads can lie `rows` and `columns` away, over any bead in the way or, without `cover`, not. A step
-   * the shape can't take (`wholeMove`) is none. */
+  /** Over any bead in the way with `cover`. A step the shape can't take (`wholeMove`) is none. */
   const lands = (byRows: number, byColumns: number, cover: boolean) => {
     const whole = wholeShift(sheet.weave, byRows, byColumns)
     if (whole.rows !== byRows || whole.columns !== byColumns) return false
@@ -76,8 +72,7 @@ function liftedFrom(project: Project, selection: Selection) {
   return { layer, lifted, own, lands }
 }
 
-/** A Selection's beads moved by whole beads on its layer, the Selection going with them; with `cover`, over any bead
- * in the way. None when the move can't be made whole (see above), or there is nothing to move. */
+/** With `cover`, over any bead in the way. None when the move can't be made whole, or there is nothing to move. */
 export function moveLayerSelection(project: Project, selection: Selection, rows: number, columns: number, { cover = false }: { cover?: boolean } = {}): MovedSelection | undefined {
   const held = liftedFrom(project, selection)
   if (!held || (rows === 0 && columns === 0) || !held.lands(rows, columns, cover)) return undefined
@@ -88,15 +83,15 @@ export function moveLayerSelection(project: Project, selection: Selection, rows:
   return { project: moved, selection: selectionAfterMove(project, selection, rows, columns) }
 }
 
-/** A Canvas Piece held for a carry (ticket 1151): the Project with its beads lifted out, the Project of those beads alone,
- * both made once, and whether a move over any bead in the way can be made, worked out without building the moved Project. */
+/** Both Projects, the one with the beads lifted out and the one of those beads alone, are made once; whether a move
+ * can be made is worked out without building the moved Project. */
 export interface PieceCarry {
   lifted: Project
   piece: Project
   lands: (rows: number, columns: number) => boolean
 }
 
-/** The Canvas Piece a Selection holds, as a carry sees it; none on the Frame, or with no bead to carry. */
+/** None on the Frame, or with no bead to carry. */
 export function pieceCarry(project: Project, selection: Selection): PieceCarry | undefined {
   const held = liftedFrom(project, selection)
   if (!held || held.layer !== 'canvas') return undefined

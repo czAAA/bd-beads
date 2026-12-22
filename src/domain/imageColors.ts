@@ -1,15 +1,12 @@
 import { channelsOf, colorDistance, toHex, toOklab, type Oklab, type Rgb } from './color'
 
-/** The colors a Convert image (ticket 58) takes from a picture: reduced to a buyable count with no dithering (ticket
- * 177, ADR 0010); convertColors.ts then matches each to the chosen source. */
+/** Reduced to a buyable count with no dithering (ADR 0010); convertColors.ts then matches each to the chosen source. */
 
-/** The least distance (ΔEOK, colorDistance) between two colors a reduced picture delivers (ticket 0890), before the
- * match to the source and after it. 0.09 is where the benchmark portrait's graded dark ground first became one black,
- * its four photos' mean ΔE up by 0.4 (converter benchmark, 02-comparison.md). */
+/** ΔEOK, before the match to the source and after it. 0.09 is where the benchmark portrait's graded dark ground
+ * first became one black, its four photos' mean ΔE up by 0.4. */
 export const LEAST_COLOR_DISTANCE = 0.09
 
-/** The closest of `colors` to `hex` by how alike they look (colorDistance), or undefined when there are none to
- * choose from. */
+/** Undefined when there are none to choose from. */
 export function nearestColor(colors: readonly string[], hex: string): string | undefined {
   const target = toOklab(channelsOf(hex))
   let best: string | undefined
@@ -26,11 +23,11 @@ export function nearestColor(colors: readonly string[], hex: string): string | u
   return best
 }
 
-/** One color of a picture and how many cells sampled it, the unit median cut works in. */
+/** `count` is how many cells sampled it. */
 interface WeightedColor {
   hex: string
   rgb: Rgb
-  /** `rgb` in Oklab, turned once: the reduction measures every sampled color against the seeds many times (ticket 1163). */
+  /** Turned once: the reduction measures every sampled color against the seeds many times. */
   lab: Oklab
   count: number
 }
@@ -39,7 +36,6 @@ type Channel = keyof Rgb
 
 const CHANNELS: readonly Channel[] = ['r', 'g', 'b']
 
-/** How far a box's colors spread along one channel. */
 function channelRange(box: readonly WeightedColor[], channel: Channel): number {
   let min = Infinity
   let max = -Infinity
@@ -50,15 +46,14 @@ function channelRange(box: readonly WeightedColor[], channel: Channel): number {
   return max - min
 }
 
-/** The channel a box spreads widest along — the one median cut splits it on. */
 function widestChannel(box: readonly WeightedColor[]): Channel {
   return CHANNELS.reduce((widest, channel) =>
     channelRange(box, channel) > channelRange(box, widest) ? channel : widest,
   )
 }
 
-/** Splits a box at the cell-count median of its widest channel, so a color covering most of the picture pulls the
- * split towards itself rather than counting like a stray bead. */
+/** At the cell-count median of its widest channel, so a color covering most of the picture pulls the split towards
+ * itself rather than counting like a stray bead. */
 function splitBox(box: readonly WeightedColor[]): [WeightedColor[], WeightedColor[]] {
   const channel = widestChannel(box)
   const sorted = [...box].sort((a, b) => a.rgb[channel] - b.rgb[channel])
@@ -76,9 +71,9 @@ function splitBox(box: readonly WeightedColor[]): [WeightedColor[], WeightedColo
   return [sorted.slice(0, cut), sorted.slice(cut)]
 }
 
-/** The one color that stands in for a box: its cell-weighted average, so it lands where most of the picture is. */
+/** Its cell-weighted average, so it lands where most of the picture is. */
 function representative(box: readonly WeightedColor[]): Rgb {
-  // A plain loop: a box can hold every color of a photo (ticket 1163), and this runs for each group of each reduction.
+  // A plain loop: a box can hold every color of a photo, and this runs for each group of each reduction.
   let total = 0
   let r = 0
   let g = 0
@@ -92,8 +87,8 @@ function representative(box: readonly WeightedColor[]): Rgb {
   return { r: r / total, g: g / total, b: b / total }
 }
 
-/** A box with how far it spreads along its widest channel, worked out once: the Colors slider asks for thousands of
- * boxes from a photo (ticket 0747), and only the two halves of a split change. */
+/** The spread is worked out once: the Colors slider asks for thousands of boxes from a photo, and only the two
+ * halves of a split change. */
 interface MeasuredBox {
   colors: WeightedColor[]
   spread: number
@@ -103,12 +98,12 @@ function measured(colors: WeightedColor[]): MeasuredBox {
   return { colors, spread: colors.length > 1 ? channelRange(colors, widestChannel(colors)) : -1 }
 }
 
-/** Median cut by splitting the widest box (the lowest on a tie) until done. Over k-means (fixed steps, no unlucky
- * start) and a fixed octree (adapts to where flat artwork's few colors crowd the cube). The splits don't depend on
- * how many boxes are wanted, so they are kept: 13 boxes after 12 is one split more (ticket 1163). */
+/** Splits the widest box (the lowest on a tie) until done. Over k-means (fixed steps, no unlucky start) and a fixed
+ * octree (adapts to where flat artwork's few colors crowd the cube). The splits don't depend on how many boxes are
+ * wanted, so they are kept: 13 boxes after 12 is one split more. */
 function medianCutter(colors: WeightedColor[]) {
   const boxes: MeasuredBox[] = [measured(colors)]
-  /** Each split made: the place the left half took and the right half pushed at the end. */
+  /** The place the left half took; the right half is pushed at the end. */
   const steps: { at: number; left: WeightedColor[]; right: WeightedColor[] }[] = []
   let spent = false
 
@@ -128,7 +123,7 @@ function medianCutter(colors: WeightedColor[]) {
     steps.push({ at: widest, left, right })
   }
 
-  /** The boxes, at most `maxColors` of them: fewer when every box is down to one color. */
+  /** Fewer than `maxColors` when every box is down to one color. */
   return (maxColors: number): WeightedColor[][] => {
     while (!spent && boxes.length < maxColors) split()
     const result = [colors]
@@ -140,25 +135,23 @@ function medianCutter(colors: WeightedColor[]) {
   }
 }
 
-/** How many median-cut boxes a reduction picks its colors from, per color asked: enough that a small region of the
- * picture has a box of its own, few enough to stay fast on the Colors slider (ticket 0747). */
+/** Median-cut boxes per color asked: enough that a small region of the picture has a box of its own, few enough to
+ * stay fast on the Colors slider. */
 const CANDIDATES_PER_COLOR = 4
-/** The fewest boxes it picks from, so a small count asked still sees the picture's small regions. */
+/** So a small count asked still sees the picture's small regions. */
 const LEAST_CANDIDATES = 64
 
-/** A median-cut box as a color the reduction may keep: where it lies and how much of the picture it covers. */
 interface Candidate {
   lab: Oklab
   count: number
 }
 
-/** The candidates the reduction keeps (ticket 0890): the biggest first, then each time the one that covers most times how
- * far it is from the nearest kept, so a noisy ground spends one color and a small figure its own; none within the least
- * distance of a kept one. */
+/** The biggest first, then each time the one that covers most times how far it is from the nearest kept, so a noisy
+ * ground spends one color and a small figure its own; none within the least distance of a kept one. */
 function chooseByDifference(candidates: readonly Candidate[], maxColors: number, kept: readonly Oklab[] = []): Oklab[] {
   const chosen: Oklab[] = [...kept]
-  // Squared, ticket 1163: the least of the roots is the root of the least, so the picks are the same without a root per
-  // candidate per color kept.
+  // Squared: the least of the roots is the root of the least, so the picks are the same without a root per candidate
+  // per color kept.
   const nearest = candidates.map((candidate) => {
     let least = Infinity
     for (const lab of chosen) least = Math.min(least, distanceSquared(candidate.lab, lab))
@@ -190,7 +183,6 @@ function distanceSquared(a: Oklab, b: Oklab): number {
   return (a.l - b.l) ** 2 + (a.a - b.a) ** 2 + (a.b - b.b) ** 2
 }
 
-/** The index of the closest of `colors` to `lab`. */
 function closest(colors: readonly Oklab[], lab: Oklab): number {
   let best = 0
   let bestDistance = Infinity
@@ -204,24 +196,24 @@ function closest(colors: readonly Oklab[], lab: Oklab): number {
   return best
 }
 
-/** The sampled colors grouped round the colors chosen by difference, each joining its nearest (ticket 0890): a group
- * gathers one region of the picture, not a slice of the cube cut by cell count, so two regions don't blend. */
+/** Each color joins its nearest seed: a group gathers one region of the picture, not a slice of the cube cut by cell
+ * count, so two regions don't blend. */
 function groupByDifference(sampled: readonly WeightedColor[], maxColors: number, cut: ReturnType<typeof medianCutter>): WeightedColor[][] {
   const boxes = cut(Math.min(sampled.length, Math.max(maxColors * CANDIDATES_PER_COLOR, LEAST_CANDIDATES)))
   const candidates = boxes.map((box) => ({ lab: toOklab(representative(box)), count: size(box) }))
   return filledUp(sampled, maxColors, groupAround(sampled, chooseByDifference(candidates, maxColors)))
 }
 
-/** The sampled colors grouped round `seeds`, each joining its nearest; the groups that end alike joined. */
+/** The groups that end alike are joined. */
 function groupAround(sampled: readonly WeightedColor[], seeds: readonly Oklab[]): WeightedColor[][] {
   const groups: WeightedColor[][] = seeds.map(() => [])
   for (const color of sampled) groups[closest(seeds, color.lab)]!.push(color)
   return joinNear(groups.filter((group) => group.length > 0))
 }
 
-/** The groups with the places a join freed given away (ticket 0892): while fewer than `maxColors` are left, the picture's
- * own color most different from the groups' (at least the least distance from each) seeds one more, and the sampled
- * colors are grouped round them again. Ends at the count asked or when no color is that different; the most groups is kept. */
+/** A join frees a place: while fewer than `maxColors` are left, the picture's own color most different from the
+ * groups' (at least the least distance from each) seeds one more and all are grouped again. Ends at the count asked
+ * or when no color is that different; the most groups is kept. */
 function filledUp(sampled: readonly WeightedColor[], maxColors: number, first: WeightedColor[][]): WeightedColor[][] {
   const own = sampled.map((color) => ({ lab: color.lab, count: color.count }))
   let best = first
@@ -234,7 +226,7 @@ function filledUp(sampled: readonly WeightedColor[], maxColors: number, first: W
     groups = groupAround(sampled, seeds)
     const next = groups.map(boxColor)
     // The next round starts from the groups' colors alone: the same ones again (the join took the new seed straight
-    // back) make every round after it the same too (ticket 1163).
+    // back) make every round after it the same too.
     if (next.length === hexes.length && next.every((hex, at) => hex === hexes[at])) break
     hexes = next
     if (groups.length > best.length) best = groups
@@ -242,8 +234,8 @@ function filledUp(sampled: readonly WeightedColor[], maxColors: number, first: W
   return best
 }
 
-/** The groups with any two whose colors ended closer than the least distance joined, the smaller into the bigger, until
- * none are: a join moves the joined color, so it is measured again. */
+/** The smaller into the bigger, until none are closer than the least distance: a join moves the joined color, so it
+ * is measured again. */
 function joinNear(groups: WeightedColor[][]): WeightedColor[][] {
   const kept = groups.map((colors) => ({ colors, lab: toOklab(channelsOf(boxColor(colors))), cells: size(colors) }))
   for (;;) {
@@ -258,40 +250,35 @@ function joinNear(groups: WeightedColor[][]): WeightedColor[][] {
   }
 }
 
-/** How many cells a group of sampled colors covers. */
+/** In cells. */
 function size(group: readonly WeightedColor[]): number {
   let cells = 0
   for (const color of group) cells += color.count
   return cells
 }
 
-/** A picture's colors reduced to a buyable count (ticket 177, ADR 0010), before any snap: the Convert image wizard
- * matches each to its source afterwards, so a remap or an empty survives a change of source (spec 0645). */
+/** Before any snap: each is matched to its source afterwards, so a remap or an empty survives a change of source. */
 export interface ReducedColors {
-  /** The colors the reduction kept, each a box's cell-weighted average, most of the picture first. */
+  /** Each a box's cell-weighted average, most of the picture first. */
   colors: { hex: string; count: number }[]
   /** Every sampled hex to the kept color it became: itself when nothing was reduced. */
   byHex: Map<string, string>
-  /** Whether the picture was reduced, so what it delivers keeps the least distance (ticket 0890); a picture with no
-   * more colors than asked keeps its own, however alike. */
+  /** True when reduced, so what it delivers keeps the least distance; a picture with no more colors than asked keeps
+   * its own, however alike. */
   keptApart: boolean
 }
 
-/** The color a box of the reduction stands for. */
 function boxColor(box: readonly WeightedColor[]): string {
-  // A box of one is that color itself, untouched.
   return box.length === 1 ? box[0]!.hex : toHex(representative(box))
 }
 
-/** At most `maxColors` colors for sampled cell colors, ordered by coverage. Up to `maxColors` distinct colors are kept as
- * they are (flat artwork, pixel art); more are chosen by difference (ticket 0890), never two within the least distance.
- * @internal The app reduces through pictureReducer; the tests reduce once. */
+/** Ordered by coverage. Up to `maxColors` distinct colors are kept as they are (flat artwork, pixel art). @internal
+ * The app reduces through pictureReducer; the tests reduce once. */
 export function reducePictureColors(counts: ReadonlyMap<string, number>, maxColors: number): ReducedColors {
   return pictureReducer(counts)(maxColors)
 }
 
-/** A picture's reduction to any count, with the work every count shares done once: for asking again and again (ticket
- * 1163, reduceDelivering). */
+/** Does the work every count shares once, for asking again and again. */
 export function pictureReducer(counts: ReadonlyMap<string, number>): (maxColors: number) => ReducedColors {
   const sampled: WeightedColor[] = [...counts].map(([hex, count]) => {
     const rgb = channelsOf(hex)

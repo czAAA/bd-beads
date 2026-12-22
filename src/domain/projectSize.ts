@@ -9,15 +9,14 @@ import { laidTurnOf } from './framePlacement'
 import { NO_FRAME, type Layered, frameById } from './layerRecord'
 import { frameWeave } from './layerWeave'
 
-/** A size as the New Project form states it: a number of beads across and down, or a real-world size in mm/cm. */
+/** In beads across and down, or mm/cm. */
 export interface StatedSize {
   width: number
   height: number
   unit: SizeUnit
 }
 
-/** The positions a stated size works out to. mm/cm go through the chosen Bead's footprint, laid on the Technique's thread
- * (ticket 0734), once and are forgotten (ADR 0026). */
+/** mm/cm go through the Bead's footprint, laid on the Technique's thread, once and are forgotten (ADR 0026). */
 export function gridFromSize(size: StatedSize, bead: Bead, technique: Technique): GridDimensions {
   if (size.unit === 'beads') {
     return { columns: Math.max(1, Math.round(size.width)), rows: Math.max(1, Math.round(size.height)) }
@@ -30,30 +29,28 @@ export function gridFromSize(size: StatedSize, bead: Bead, technique: Technique)
   )
 }
 
-/** One side of a Pattern in mm, "10.5" / "10,5": at most one decimal, no trailing ".0", in the language's decimal
- * sign (ticket 342). */
+/** At most one decimal, no trailing ".0": "10.5" / "10,5". */
 export function formatMm(mm: number, locale: Locale = 'en'): string {
   return trimmedOneDecimal(mm, decimalSign(locale))
 }
 
-/** What a Frame's size is measured from beside its rectangle: its Frame shape, and a Custom frame's settings and turn. */
 type Shaped = Partial<Pick<FrameSheet, 'shape' | 'settings' | 'quarterTurns'>>
 
-/** A grid's Estimated size in mm (CONTEXT.md): width first, as seen on screen. */
+/** Width first, as seen on screen. */
 export interface EstimatedSizeMm {
   widthMm: number
   heightMm: number
 }
 
-// A Project's Estimated size (CONTEXT.md, ADR 0026): the Bead laid on its Technique's thread times beads across and down
-// (ticket 0734), the exact inverse of gridFromSize's mm conversion. No stagger, tension or Drop, hence only an estimate.
-// Width and height follow the rotated view, as summarizeProject's do. A bare grid or Selection says its Technique.
+// The Bead laid on its Technique's thread times beads across and down, the exact inverse of gridFromSize's mm
+// conversion. No stagger, tension or Drop, hence only an estimate. Width and height follow the rotated view. A bare
+// grid or Selection says its Technique.
 export function estimatedSizeMm(project: Layered, bead: Bead, technique: undefined, ref: FrameRef): EstimatedSizeMm
 export function estimatedSizeMm(project: GridDimensions & Shaped, bead: Bead, technique: Technique): EstimatedSizeMm
 export function estimatedSizeMm(project: (GridDimensions & Shaped) | Layered, bead: Bead, technique: Technique | undefined, ref?: FrameRef): EstimatedSizeMm {
   const { columns, rows } = sizeOf(project, ref ?? NO_FRAME)
   const whole = 'layers' in project
-  // The Frame's own shape when there is one (ticket 0592): a Custom frame's shape is what is measured.
+  // A Custom frame's shape is what is measured.
   const woven: Shaped = whole ? (frameById(project, ref!) ?? {}) : project
   const sheet = { shape: woven.shape, settings: woven.settings, quarterTurns: woven.quarterTurns, columns, rows, technique: whole ? frameWeave(project, ref!).technique : technique! }
   const { widthMm, heightMm } = frameSizeMm(sheet, bead)
@@ -65,8 +62,7 @@ export interface SizeUnitLabels {
   cm: string
 }
 
-/** At most one decimal, with a whole number shown without a trailing ".0", in the language's own decimal sign
- * (writing.md). */
+/** No trailing ".0". */
 function trimmedOneDecimal(value: number, decimal: string): string {
   return String(Math.round(value * 10) / 10).replace('.', decimal)
 }
@@ -77,8 +73,8 @@ function inCentimetres(mm: number, decimal: string): string {
   return (Math.round(mm) / 10).toFixed(1).replace('.', decimal)
 }
 
-// "3.3 × 6.6 cm" / "3,3 × 6,6 см": cm with one decimal, or mm when a side is under 10mm; both sides share the unit.
-// A side that only rounds up to 10mm counts as 10mm. `locale` picks the decimal sign (writing.md).
+// Cm with one decimal, or mm when a side is under 10mm; both sides share the unit. A side that only rounds up to 10mm
+// counts as 10mm.
 export function formatSizeMm({ widthMm, heightMm }: EstimatedSizeMm, labels: SizeUnitLabels, locale: Locale = 'en'): string {
   const decimal = decimalSign(locale)
   const smallest = Math.round(Math.min(widthMm, heightMm) * 10) / 10
@@ -88,8 +84,7 @@ export function formatSizeMm({ widthMm, heightMm }: EstimatedSizeMm, labels: Siz
   return `${inCentimetres(widthMm, decimal)} × ${inCentimetres(heightMm, decimal)} ${labels.cm}`
 }
 
-/** "120 × 80 mm" / "16,5 × 44 мм": always mm, never switching to cm, where sizes are set side by side (the Frame panel
- * and Replace Bead, ticket 0687); at most one decimal, in the language's decimal sign. */
+/** Never switching to cm, where sizes are set side by side (the Frame panel and Replace Bead). */
 export function formatSizeInMm({ widthMm, heightMm }: EstimatedSizeMm, mm: string, locale: Locale = 'en'): string {
   return `${formatMm(widthMm, locale)} × ${formatMm(heightMm, locale)} ${mm}`
 }

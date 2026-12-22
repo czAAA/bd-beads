@@ -9,35 +9,33 @@ import { beadsOfLayer, withLayer } from './layerRecord'
 import { paletteColors, type PaletteCodes } from './palette'
 import { touch, type Grid, type Project } from './project'
 
-// Convert to beads (ReferenceImage card, ticket 0883): the reference image read at the centre of every Canvas position
-// it covers, its colors reduced and matched as Convert image does (ADR 0010), and laid where the picture lies.
+// Read at the centre of every Canvas position the picture covers, its colors reduced and matched as Convert image does
+// (ADR 0010).
 
-/** A Canvas position on the picture, and where: fractions of the picture's width and height from its top-left. */
+/** `u` and `v` are fractions of the picture's width and height from its top-left. */
 interface PicturePoint extends GridPosition {
   u: number
   v: number
 }
 
-/** A position and the packed color the picture has under its centre, NO_COLOR where it lets the Canvas through. */
+/** The packed color under its centre, NO_COLOR where the picture lets the Canvas through. */
 export interface SampledPosition extends GridPosition {
   color: number
 }
 
-/** The picture's color under each position's centre (pixelPackedAt: see-through below half alpha). */
+/** See-through below half alpha. */
 export function sampledColors(pixels: PixelData, points: readonly PicturePoint[]): SampledPosition[] {
   return points.map(({ row, column, u, v }) => ({ row, column, color: packedAt(pixels, u, v) }))
 }
 
-/** How many colors the sampled positions hold, the see-through ones left out: the Colors stepper's most before its 256
- * cap. Counted, not reduced: a reduction to 256 colors of a photo's beads takes seconds (ticket 1160). */
+/** The see-through ones left out. Counted, not reduced: a reduction to 256 colors of a photo's beads takes seconds. */
 export function sampledColorCount(sampled: readonly SampledPosition[]): number {
   const colors = new Set<number>()
   for (const { color } of sampled) if (color !== NO_COLOR) colors.add(color)
   return colors.size
 }
 
-/** The picture's color at a point of it, as Convert to beads reads a bead's centre: a hex, or none where it lets the Canvas
- * through. What Pick color from Canvas takes from the reference image before matching it (ticket 1119). */
+/** As Convert to beads reads a bead's centre; none where the picture lets the Canvas through. */
 export function pictureColorAt(pixels: PixelData, { u, v }: { u: number; v: number }): string | undefined {
   const color = packedAt(pixels, u, v)
   return color === NO_COLOR ? undefined : packedToHex(color)
@@ -48,17 +46,17 @@ function packedAt(pixels: PixelData, u: number, v: number): number {
   return pixelPackedAt(pixels, Math.min(width - 1, Math.floor(u * width)), Math.min(height - 1, Math.floor(v * height)))
 }
 
-/** What a conversion makes: a bead for every position the picture doesn't let through, the bead colors it uses (most
- * beads first) and how many colors the picture's beads sample, the Colors stepper's most before its 256 cap. */
+/** A bead for every position the picture doesn't let through, the bead colors most beads first, and how many colors
+ * the picture's beads sample, the Colors stepper's most before its 256 cap. */
 export interface ReferenceConversion {
   changes: (BeadChange & { color: string })[]
   colors: string[]
   colorsFound: number
-  /** The code and Color catalog of each bead color that has one (ticket 1339), by hex: the Palette's section for it. */
+  /** By hex, for each bead color that has a code. */
   codes: PaletteCodes
 }
 
-/** The distinct colors the sampled beads have, how many beads each, and the hex each bead's packed color is. */
+/** `hexOf` is the hex each bead's packed color is. */
 export function sampledCounts(sampled: readonly SampledPosition[]): SampledCounts {
   const hexes = new Map<number, string>()
   const counts = new Map<string, number>()
@@ -74,19 +72,18 @@ export function sampledCounts(sampled: readonly SampledPosition[]): SampledCount
   return { counts, hexes }
 }
 
-/** What sampledCounts counts. */
 export interface SampledCounts {
   counts: Map<string, number>
   hexes: Map<number, string>
 }
 
-/** What the reduction is asked for sampled colors counted by sampledCounts: at most `maxColors` of them. */
+/** At most `maxColors` of them. */
 export function conversionRequest(counts: ReadonlyMap<string, number>, maxColors: number, targets: readonly TargetColor[] | undefined): ReductionRequest {
   return { counts, asked: clamp(maxColors, MIN_IMAGE_COLORS, MAX_IMAGE_COLORS), targets, choices: new Map(), leastBeads: LEAST_COLOR_BEADS }
 }
 
-/** The sampled colors, once reduced, matched to `targets` (none for Exact, convertColors' matchFoundColors) as the beads they
- * become; the codes among them are of `catalog`, the Color catalog the targets were read from. */
+/** `targets` is none for Exact; the codes among the beads are of `catalog`, the Color catalog the targets were read
+ * from. */
 export function convertReduced(sampled: readonly SampledPosition[], counted: SampledCounts, reduced: ReducedColors, targets: readonly TargetColor[] | undefined, catalog?: string): ReferenceConversion {
   const found = matchFoundColors(reduced, targets, new Map())
   const result = new Map(found.map((color) => [color.pictureHex, color.result?.hex]))
@@ -100,16 +97,14 @@ export function convertReduced(sampled: readonly SampledPosition[], counted: Sam
   return { changes, colors, colorsFound: counted.counts.size, codes }
 }
 
-/** The sampled colors reduced to `maxColors` and matched to `targets`, at once: the tests' way (the app reduces off the
- * main thread, ticket 1163). @internal */
+/** @internal The tests' way: the app reduces off the main thread. */
 export function convertSampled(sampled: readonly SampledPosition[], maxColors: number, targets: readonly TargetColor[] | undefined, catalog?: string): ReferenceConversion {
   const counted = sampledCounts(sampled)
   return convertReduced(sampled, counted, reduceRequested(conversionRequest(counted.counts, maxColors, targets)), targets, catalog)
 }
 
-/** The changes split by the layer they land on: each goes to the layer drawn on top at its bead's place on the Table, a
- * Frame's in its own positions (spec 1234); where a Frame lies over a gap between its beads, nowhere, as it hides the
- * Canvas there. */
+/** Each goes to the layer drawn on top at its bead's place on the Table, a Frame's in its own positions; where a
+ * Frame lies over a gap between its beads, nowhere, as it hides the Canvas there. */
 function byLayer(project: Project, changes: readonly BeadChange[]): { canvas: BeadChange[]; frames: Map<FrameRef, BeadChange[]> } {
   const split = { canvas: [] as BeadChange[], frames: new Map<FrameRef, BeadChange[]>() }
   for (const change of changes) {
@@ -124,9 +119,8 @@ function byLayer(project: Project, changes: readonly BeadChange[]): { canvas: Be
   return split
 }
 
-/** The Project with the conversion's beads laid where the picture lies, replacing what was on those positions. Each color
- * of `codes` that no swatch of the Palette holds yet joins with its code, so its section is the code's Color catalog
- * (ADR 0103); the Edit then adds the swatch. */
+/** Replaces what was on those positions. Each color of `codes` that no swatch of the Palette holds yet joins with
+ * its code, so its section is the code's Color catalog (ADR 0103); the Edit then adds the swatch. */
 export function withConvertedBeads(project: Project, changes: readonly BeadChange[], codes: PaletteCodes = {}): Project {
   const { canvas, frames } = byLayer(project, changes)
   const held = new Set(paletteColors(project.palette, project.paletteCodes).map((color) => color.hex))
@@ -138,15 +132,14 @@ export function withConvertedBeads(project: Project, changes: readonly BeadChang
   return next === project ? project : touch(next, {})
 }
 
-/** How many beads already on the positions the conversion paints it replaces: "Replaces {n} beads already there." */
+/** For "Replaces {n} beads already there." */
 export function beadsReplaced(project: Project, changes: readonly BeadChange[]): number {
   const { canvas, frames } = byLayer(project, changes)
   const held = (beads: BeadMap | undefined, list: BeadChange[]) => (beads ? list.filter(({ row, column }) => colorAt(beads, row, column) !== null).length : 0)
   return held(beadsOfLayer(project, 'canvas'), canvas) + [...frames].reduce((sum, [ref, laid]) => sum + held(beadsOfLayer(project, ref), laid), 0)
 }
 
-/** Convert image's beads from the reference image's All settings, its grid's first row and column at `corner` (the box the
- * picture covers), as a conversion's changes: Add to Canvas (ConvertImage card, ticket 0883). */
+/** For Add to Canvas: the grid's first row and column at `corner`, the box the picture covers. */
 export function gridChanges(grid: Grid, corner: GridPosition): ReferenceConversion['changes'] {
   return grid.flatMap((cells, row) => cells.flatMap(({ color }, column) => (color ? [{ row: corner.row + row, column: corner.column + column, color }] : [])))
 }

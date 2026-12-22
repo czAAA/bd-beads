@@ -3,73 +3,70 @@ import type { GridPosition } from './grid'
 import { loopRadii } from './loopedFringe'
 import { describeTechnique, describeWeave, STRAND_TECHNIQUE, type Technique, type Weave } from './weave'
 
-// Each part of a Custom frame drawn in parts (a Fringe earring's top and its fringe) has a grid of its own, whose rows and
-// columns a Selection, Paste and Rotate count in, told apart by its columns' numbers (ticket 1370, ADR 0109). A Looped
-// fringe's loops curve: over them a Selection counts in the cells of the Frame's rectangle (ticket 1437).
+// A Selection, Paste and Rotate count in a part's own rows and columns, told apart by its columns' numbers (ADR 0109).
+// A Looped fringe's loops curve: over them a Selection counts in the cells of the Frame's rectangle.
 
 /** A part's columns are numbered from its own multiple of this: far past the rectangle's and past any part's width. */
 const PART_STRIDE = 10_000
 
-/** Which way a bead's hole lies as seen: the thread across or down. */
+/** The bead's hole as seen: the thread across or down. */
 type BeadDirection = 'across' | 'down'
 
-/** What a copied bead must meet to be pasted on a part (ticket 1370). */
+/** What a copied bead must meet to be pasted on a part. */
 export interface BeadKind {
   technique: Technique
   direction: BeadDirection
 }
 
-/** The bead direction of a Technique's thread as seen on a layer lying at `turns` quarter turns. */
+/** As seen on a layer lying at `turns` quarter turns. */
 export function beadKind(technique: Technique, turns: number): BeadKind {
   const down = describeTechnique(technique).threadDirection === 'topToBottom'
   return { technique, direction: down !== (turns % 2 !== 0) ? 'down' : 'across' }
 }
 
-/** What a Selection over a part is counted in, whether a grid of the part's own or its rectangle's cells. */
+/** A grid of the part's own or its rectangle's cells. */
 interface Part {
-  /** The Weave of the cells it counts in. */
+  /** Of the cells it counts in. */
   weave: Weave
-  /** The quarter turns those cells lie at. */
+  /** Quarter turns those cells lie at. */
   turns: number
   /** From those rows and columns, in cell widths, to the Frame's rectangle's. */
   ownToLaid: Matrix
   /** The part's column 0 as a Selection names it. */
   base: number
-  /** The box its beads cover in the Frame's rectangle, in cell widths (ticket 1371). */
+  /** Round its beads, in the Frame's rectangle, in cell widths. */
   box: { x: number; y: number; width: number; height: number }
-  /** The cell of the part under a point of the rectangle, in cell widths, as a Selection names it. */
+  /** `point` is in the rectangle, in cell widths; the cell is as a Selection names it. */
   cellAt(point: LayoutPoint): GridPosition
-  /** How far a point of the rectangle lies from the box round the part's beads. */
+  /** From the box round the part's beads. */
   distance(point: LayoutPoint): number
-  /** How far it lies from the middle of its nearest bead. */
+  /** From the middle of its nearest bead. */
   toBead(point: LayoutPoint): number
 }
 
-/** A part with rows and columns of its own; its Weave's cell is as deep as the layout packs its beads. */
+/** Its Weave's cell is as deep as the layout packs its beads. */
 export interface PartGrid extends Part {
   grid: true
   kind: BeadKind
-  /** Whether it is a fringe's strands, whose columns are numbered as well as its rows (ticket 1371). */
+  /** A fringe's strands: its columns are numbered as well as its rows. */
   strands: boolean
-  /** The rows and columns of its own that hold its beads (ticket 1371). */
+  /** The rows and columns of its own that hold its beads. */
   span: { row: number; column: number; rows: number; columns: number }
-  /** How many of its rows, from its first, have their numbers beside them: a diamond's lower rows have the strands there,
-   * whose own numbers stand in that line (ticket 1433). */
+  /** From its first: a diamond's lower rows have the strands beside them, whose own numbers stand in that line. */
   numberedRows: number
-  /** The row the numbers over one of its columns (its own) stand over: its first, or in the notch under a diamond, where
-   * a strand starts a row or more lower, that strand's own (ticket 1433). */
+  /** The row the numbers over one of its own columns stand over: its first, or in the notch under a diamond, where a
+   * strand starts a row or more lower, that strand's own. */
   numbersOver(column: number): number
-  /** Where the middle of one of its cells (its own column) lies in the rectangle, in cell widths (ticket 1371). */
+  /** In the rectangle, in cell widths; `cell` is in its own columns. */
   centre(cell: GridPosition): LayoutPoint
-  /** The name of the bead in a cell of the part (its own column), none where the part has no bead there. */
+  /** `cell` is in its own columns; none where the part has no bead there. */
   nameAt(cell: GridPosition): GridPosition | undefined
-  /** The part's beads by name, each with its own cell. */
   cells: readonly { name: GridPosition; cell: GridPosition }[]
 }
 
-/** One end of a loop, where the ruler numbers it (ticket 1437). */
+/** Where the ruler numbers a loop. */
 interface LoopEnd {
-  /** The loop's number, from 1 at the outermost, as Row order counts it: a middle strand's is the last. */
+  /** From 1 at the outermost, as Row order counts it: a middle strand's is the last. */
   number: number
   /** The base bead it hangs from, by its place in the base row. */
   column: number
@@ -77,32 +74,31 @@ interface LoopEnd {
   at: LayoutPoint
 }
 
-/** An earring's loops (ticket 1437): one part, with no rows and columns to number, only each loop's two ends. */
+/** One part, with no rows and columns to number, only each loop's two ends. */
 export interface LoopPart extends Part {
   grid: false
-  /** The Frame's layout with these beads alone: what a Selection over them holds and a Paste there lands on. */
+  /** These beads alone: what a Selection over them holds and a Paste there lands on. */
   layout: FrameLayout
-  /** Every loop's ends in the order of the base row. */
+  /** In the order of the base row. */
   ends: readonly LoopEnd[]
-  /** The way from the loops to their top, a unit step in the rectangle. */
+  /** From the loops to their top, a unit step in the rectangle. */
   up: LayoutPoint
   /** How far down its sides hang straight before the curve, a bead at least, in the rectangle's cell widths. */
   straight: number
 }
 
 export interface PartGrids {
-  /** Every part with a grid of its own, in the layout's order. */
+  /** In the layout's order. */
   all: readonly PartGrid[]
-  /** Every earring's loops, in the layout's order. */
+  /** In the layout's order. */
   loops: readonly LoopPart[]
-  /** The part a Selection's column is of, none for a column of the rectangle. */
+  /** None for a column of the rectangle. */
   of(column: number): PartGrid | LoopPart | undefined
-  /** The part a point of the rectangle lies on, or the nearest: where two parts' boxes both hold it, as a diamond's and
-   * its fringe's do, the one with the nearest bead (ticket 1433). */
+  /** Or the nearest: where two parts' boxes both hold the point, as a diamond's and its fringe's do, the one with
+   * the nearest bead. */
   at(point: LayoutPoint): PartGrid | LoopPart
 }
 
-/** How a layout lies in its Frame's rectangle. */
 interface Placed {
   scale: number
   x: number
@@ -111,18 +107,18 @@ interface Placed {
 
 const applied = ([a, b, c, d, e, f]: Matrix, { x, y }: LayoutPoint): LayoutPoint => ({ x: a * x + c * y + e, y: b * x + d * y + f })
 
-/** A quarter-turn matrix, scaled or not, undone. */
+/** Of a quarter-turn matrix, scaled or not. */
 function inverted([a, b, c, d, e, f]: Matrix): Matrix {
   const det = a * d - b * c
   const [ia, ib, ic, id] = [d / det, -b / det, -c / det, a / det]
   return [ia, ib, ic, id, -(ia * e + ic * f), -(ib * e + id * f)]
 }
 
-/** A hair inside a cell, so a centre on the line between two cells always falls in the same one. */
+/** Inside a cell, so a centre on the line between two cells always falls in the same one. */
 const EPSILON = 1e-6
 
-/** The grid of one Weave that best holds these upright bead centres: its origin, moved by whole lines until its stagger
- * falls where the beads' does, and how far off the beads then lie in all. */
+/** The origin is moved by whole lines until the Weave's stagger falls where the beads' does; also how far off the
+ * beads then lie in all. */
 function fitted(weave: Weave, centres: readonly LayoutPoint[], depth: number) {
   const description = describeWeave(weave)
   const columns = description.staggers === 'columns'
@@ -144,13 +140,11 @@ function fitted(weave: Weave, centres: readonly LayoutPoint[], depth: number) {
   return best!
 }
 
-/** How far a point lies from a box. */
 function distanceTo({ x, y }: LayoutPoint, box: { left: number; top: number; right: number; bottom: number }): number {
   return Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom))
 }
 
-/** The part grids of a layout whose panels are in sections, none for any other: `layout` as it lies, turned `turns`
- * quarters, placed in its Frame's rectangle. */
+/** None for a layout whose panels are in no sections. `layout` lies turned `turns` quarters. */
 export function partGrids(layout: FrameLayout, weave: Weave, turns: number, placed: Placed): PartGrids | undefined {
   const sections = new Map<number, LayoutPosition[]>()
   for (const position of layout.positions) {
@@ -171,12 +165,11 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
   const cell = { aspect: depth, roundness: weave.cell?.roundness ?? describeWeave(weave).roundness }
 
   const centresOf = (positions: readonly LayoutPosition[]) => positions.map((position) => applied(rectToUpright, { x: placed.x + position.x * placed.scale, y: placed.y + position.y * placed.scale }))
-  /** How far a point of the rectangle lies from the middle of the nearest of these upright centres. */
   const nearest = (centres: readonly LayoutPoint[], point: LayoutPoint) => {
     const { x, y } = applied(rectToUpright, point)
     return Math.min(...centres.map((centre) => Math.hypot(centre.x - x, centre.y - y)))
   }
-  /** An upright box as it lies in the rectangle. */
+  /** As it lies in the rectangle. */
   const laidBox = ({ left, top, right, bottom }: { left: number; top: number; right: number; bottom: number }) => {
     const [from, to] = [applied(uprightToRect, { x: left, y: top }), applied(uprightToRect, { x: right, y: bottom })]
     return { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), width: Math.abs(to.x - from.x), height: Math.abs(to.y - from.y) }
