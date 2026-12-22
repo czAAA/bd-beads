@@ -1,20 +1,16 @@
-/** Wait before a held step button starts repeating, in ms (ticket 355).
- * @internal Tests advance the clock by it. */
+/** Before a held step button starts repeating. @internal Tests advance the clock by it. */
 export const HOLD_DELAY_MS = 400
-/** The gap between the first repeats, in ms.
- * @internal Its test advances the clock by it. */
+/** The gap between the first repeats. @internal Its test advances the clock by it. */
 export const HOLD_START_INTERVAL_MS = 160
-/** The fastest the gap gets as the hold goes on, in ms.
- * @internal Its test advances the clock by it. */
+/** The fastest the gap gets. @internal Its test advances the clock by it. */
 export const HOLD_MIN_INTERVAL_MS = 30
-/** Each repeat waits this fraction of the one before, until it reaches the fastest gap. */
+/** Each gap is this fraction of the one before. */
 const HOLD_SPEED_UP = 0.85
-/** How long after a release the browser's own `click` for it is still swallowed, in ms. */
+/** How long after a release the browser's own `click` for it is still swallowed. */
 const CLICK_AFTER_RELEASE_MS = 100
 
-// Hold-to-repeat for a pair of step buttons (ticket 355): a press steps at once, then after a delay keeps stepping
-// faster until release, pointer leave or `step(direction)` returning false (no further). A press that stepped swallows
-// the following `click`; a `click` with no press (screen reader, script) steps once.
+// Stops at `step(direction)` returning false (no further). A press that stepped swallows the following `click`; a
+// `click` with no press (screen reader, script) steps once.
 export function useHoldRepeat(step: (direction: 1 | -1) => boolean) {
   let timer: ReturnType<typeof setTimeout> | undefined
   let pressed = false
@@ -56,7 +52,7 @@ export function useHoldRepeat(step: (direction: 1 | -1) => boolean) {
     return event.key === 'Enter' || event.key === ' '
   }
 
-  /** The listeners for one button: spread them with `v-on`. */
+  /** Spread them with `v-on`. */
   function handlers(direction: 1 | -1) {
     return {
       pointerdown(event: PointerEvent) {

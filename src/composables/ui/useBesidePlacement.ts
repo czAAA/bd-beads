@@ -2,15 +2,14 @@ import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 import { cssZoomOf } from './cssZoom'
 import { scopeRoom, useShellScope } from './shellScope'
 
-/** What stands between a popover and the one it is placed beside, and between it and the room's edge, in the popover's px. */
+/** Between the popover and its anchor, and between it and the room's edge, in the popover's px. */
 const GAP_PX = 12
 const EDGE_PX = 8
-/** The narrowest a popover beside another is drawn; where neither side has this much, it stacks under it instead. */
+/** Where neither side has this much, the popover stacks under its anchor instead. */
 const NARROWEST_PX = 320
 
-/** Places a popover beside another (ticket 1226): on the side with more room, its bottom level with the anchor's; where
- * neither side has `NARROWEST_PX` it is `stacked` in the other's flow. The room is the window or a boxed shell's box
- * (ticket 0797), in the popover's own px (ticket 1071); placed again when either grows or moves. */
+/** On the side with more room, its bottom level with the anchor's. The room is the window or a boxed shell's box, in
+ * the popover's own px. */
 export function useBesidePlacement(root: Ref<HTMLElement | undefined>, anchor: () => Element | null | undefined) {
   const style = ref<Record<string, string>>({ visibility: 'hidden' })
   const stacked = ref(false)
@@ -35,9 +34,8 @@ export function useBesidePlacement(root: Ref<HTMLElement | undefined>, anchor: (
       style.value = {}
       return
     }
-    // Its own width, or what the room leaves of it: measured with no cut of ours, as it is when it fits.
+    // Measured with no cut of ours, as it is when it fits.
     el.style.maxWidth = ''
-    // Never taller than the room, a boxed shell's box too, scrolling inside itself past that.
     const tallest = size.height - 2 * EDGE_PX
     el.style.maxHeight = `${tallest}px`
     const width = Math.min(el.offsetWidth, widest)
