@@ -63,7 +63,7 @@ Deleting a test that repeats a lower level (ticket 0599) loses nothing only when
 
 1. For every test deleted, name the test that still asserts its behavior, at the level that owns it. If there is none, keep the assertion there instead, not back in the App.
 2. Every binding a template makes between a control and its handler (`@cancel="onCancelRemoveFrame"`) stays driven by one test: nothing else notices a control no test presses.
-3. A break caught before is still caught after. Run [`npm run test:missed`](#what-a-modules-tests-miss) on each module the test covered, before the cut and after it, and `diff` the two lists: a line only the second has is a break nothing notices any more, so the assertion that caught it goes back, at the level that owns it. Name an App test you cut or trim after the module in both runs (after deleting the whole file, in the first alone): the related tests leave the App tests out, so without it both lists miss what only it caught.
+3. A break caught before is still caught after. Run [`npm run test:missed`](#what-a-modules-tests-miss) on each module the test covered, before the cut and after it, and `diff` the two lists: a break only the second lists is one nothing notices any more, so the assertion that caught it goes back, at the level that owns it. Name an App test you cut or trim after the module in both runs (after deleting the whole file, in the first alone): the related tests leave the App tests out, so without it both lists miss what only it caught. For a browser component test set `BD_BROWSER_TESTS=1` in both runs, for the same reason.
 
 ## What a module's tests miss
 
@@ -72,7 +72,7 @@ Deleting a test that repeats a lower level (ticket 0599) loses nothing only when
 - **Read the list, don't chase it.** Some missed breaks are harmless (a longer timeout, a guard for speed), so it has no passing score and never runs in CI. A missed break in a rule, a save or a refusal is a test to write.
 - A break is tried on the module's own test files (those beside it with its name), and one they let through on the tests related to the module by its imports (`vitest related`) before it is listed. App tests are left out unless named, and so are the browser component tests unless `BD_BROWSER_TESTS=1`.
 - It works in scratch copies of the checkout in the system's temporary folder, uncommitted files included, so the checkout can be edited meanwhile and a stopped run changes nothing in it. The tests run unbroken there first: it stops if they aren't green.
-- A break that makes the tests run on without end is stopped and counts as caught; those are listed last, as a very busy machine can cause one too.
+- A break that makes the tests run on without end is stopped and counts as caught. Those are named beside the progress, not in the list: check them if the machine was very busy, which can cause one too.
 - The same module gives the same breaks in the same order, so two lists compare line by line.
 - It tries as many breaks at once as Vitest has workers (`BD_TEST_WORKERS`). A long module takes many minutes: run it in the background.
 

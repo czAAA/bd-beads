@@ -47,7 +47,8 @@ describe('missedBreaks', { timeout: 60_000 }, () => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
     writeFileSync(join(root, path), text)
   }
-  const MODULE = `export const mayAdd = (count: number) => count < 10
+  const MODULE = `export const STEP = 5
+export const mayAdd = (count: number) => count < 10
 export function drain(count: number) {
   while (count) count -= 1
   return count
@@ -59,11 +60,12 @@ export function drain(count: number) {
     write('src/limit.ts', MODULE)
     write('src/limit.test.ts', "import { drain, mayAdd } from './limit.ts'\nif (!mayAdd(1) || drain(2) !== 0) throw new Error('own')\n")
     write('src/page.test.ts', "import { mayAdd } from './limit.ts'\nif (mayAdd(10)) throw new Error('related')\n")
-    // Stands in for Vitest: runs the files named, or for `related` the page's, each as a plain script.
+    write('src/App.test.ts', "import { STEP } from './limit.ts'\nif (STEP !== 5) throw new Error('App')\n")
+    // Stands in for Vitest: runs the files named, or for `related` the page's, each as a plain script. SKIP_APP_TESTS leaves an App test out.
     write('node_modules/.bin/vitest', `#!/usr/bin/env node
 const { spawnSync } = require('node:child_process')
 const [mode, ...args] = process.argv.slice(2)
-const files = mode === 'related' ? ['src/page.test.ts'] : args.filter((arg) => arg.endsWith('.test.ts'))
+const files = mode === 'related' ? ['src/page.test.ts'] : args.filter((arg) => arg.endsWith('.test.ts') && !(process.env.SKIP_APP_TESTS && arg.includes('App.')))
 process.exit(files.every((file) => spawnSync(process.execPath, [file], { stdio: 'inherit' }).status === 0) ? 0 : 1)
 `)
     chmodSync(join(root, 'node_modules/.bin/vitest'), 0o755)
@@ -72,16 +74,14 @@ process.exit(files.every((file) => spawnSync(process.execPath, [file], { stdio: 
   })
   afterEach(() => rmSync(folder, { recursive: true, force: true }))
 
-  const request = () => ({ root, module: 'src/limit.ts', workers: 2, graceMs: 1500 })
+  const request = () => ({ root, module: 'src/limit.ts', workers: 2, graceMs: 5000 })
 
   it('lists what every test lets through, and counts a break that never ends as caught', async () => {
-    const report = await missedBreaks(request())
-    // `count <= 10` and `count < 11` get past the module's own test and are caught by the related one.
-    expect(listed('src/limit.ts', report)).toBe(`src/limit.ts: 6 breaks tried, 1 missed
-src/limit.ts:3:26  1 → 2  in  while (count) count -= 1
-
-Caught because the tests never ended: 1
-src/limit.ts:3:23  -= → +=  in  while (count) count -= 1`)
+    const report = await missedBreaks({ ...request(), alsoRun: ['src/App.test.ts'] })
+    // The App test alone catches `STEP = 6`. `count <= 10` and `count < 11` get past the module's own test and are caught by the related one.
+    expect(listed('src/limit.ts', report)).toBe(`src/limit.ts: 7 breaks tried, 1 missed
+src/limit.ts:4:26  1 → 2  in  while (count) count -= 1`)
+    expect(report.endless.map(({ label }) => label)).toEqual(['4:23  -= → +=  in  while (count) count -= 1'])
     expect(readFileSync(join(root, 'src/limit.ts'), 'utf8')).toBe(MODULE)
   })
 
@@ -95,7 +95,11 @@ src/limit.ts:3:23  -= → +=  in  while (count) count -= 1`)
     mkdirSync(temporary)
     const child = spawn(process.execPath, [resolve(import.meta.dirname, 'missed-breaks.ts'), 'src/limit.ts'], { cwd: root, env: { ...process.env, TMPDIR: temporary, NODE_DISABLE_COMPILE_CACHE: '1', BD_TEST_WORKERS: '1' } })
     const code = new Promise((done) => child.on('close', done))
-    await new Promise<void>((started) => child.stderr.on('data', (line: Buffer) => line.toString().includes('breaks to try') && started()))
+    let said = ''
+    await new Promise<void>((started, failed) => {
+      child.stderr.on('data', (chunk: Buffer) => (said += chunk.toString()).includes('breaks to try') && started())
+      child.on('close', () => failed(new Error(`It ended before it tried a break: ${said}`)))
+    })
     // A folder is only removed when it is empty.
     expect(() => rmdirSync(temporary)).toThrow('not empty')
     child.kill('SIGINT')

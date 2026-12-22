@@ -154,7 +154,7 @@ function run(cwd: string, command: string[], limitMs = Infinity): Promise<{ outc
   })
 }
 
-export interface Request {
+export interface MissedBreaksRequest {
   /** The checkout, and the module in it, by its path from there. */
   root: string
   module: string
@@ -175,7 +175,7 @@ export interface Report {
 }
 
 /** The breaks in a module that its own tests, then the related ones, then `alsoRun` all let through. */
-export async function missedBreaks({ root, module, alsoRun = [], workers, graceMs = 20_000, log = () => {} }: Request): Promise<Report> {
+export async function missedBreaks({ root, module, alsoRun = [], workers, graceMs = 20_000, log = () => {} }: MissedBreaksRequest): Promise<Report> {
   const scratch = mkdtempSync(join(realpathSync(tmpdir()), 'missed-breaks-'))
   const clear = () => {
     running.forEach(stop)
@@ -195,20 +195,21 @@ export async function missedBreaks({ root, module, alsoRun = [], workers, graceM
       .filter((name) => name.startsWith(`${stem}.`) && name.endsWith('.test.ts') && (process.env.BD_BROWSER_TESTS === '1' || !name.endsWith('.browser.test.ts')))
       .map((name) => join(dirname(module), name))
     const vitest = (...args: string[]) => ['node_modules/.bin/vitest', ...args, '--run', '--reporter=agent', '--silent=passed-only', '--bail=1']
-    const stages = [
-      ...(own.length > 0 ? [{ name: 'its own tests', command: vitest('run', ...own), limitMs: 0 }] : []),
-      { name: 'the related tests', command: vitest('related', module, ...own.map((file) => `--exclude=${file}`)), limitMs: 0 },
-      ...(alsoRun.length > 0 ? [{ name: alsoRun.join(', '), command: vitest('run', ...alsoRun), limitMs: 0 }] : []),
+    const unbroken = [
+      ...(own.length > 0 ? [{ name: 'its own tests', command: vitest('run', ...own) }] : []),
+      { name: 'the related tests', command: vitest('related', module, ...own.map((file) => `--exclude=${file}`)) },
+      ...(alsoRun.length > 0 ? [{ name: alsoRun.join(', '), command: vitest('run', ...alsoRun) }] : []),
     ]
-    for (const stage of stages) {
+    const stages: { command: string[]; limitMs: number }[] = []
+    for (const { name, command } of unbroken) {
       const started = Date.now()
-      const { outcome, output } = await run(copies[0]!, stage.command)
+      const { outcome, output } = await run(copies[0]!, command)
       if (outcome !== 'passed') {
-        throw new Error(`Stopped: with nothing broken, ${stage.name} are not green in the scratch copy, so every break would look caught.\n${output.trim().split('\n').slice(-40).join('\n')}`)
+        throw new Error(`Stopped: with nothing broken, ${name} are not green in the scratch copy, so every break would look caught.\n${output.trim().split('\n').slice(-40).join('\n')}`)
       }
       const took = Date.now() - started
-      stage.limitMs = took * 3 + graceMs
-      log(`${stage.name}: green unbroken, ${(took / 1000).toFixed(1)} s`)
+      stages.push({ command, limitMs: took * 3 + graceMs })
+      log(`${name}: green unbroken, ${(took / 1000).toFixed(1)} s`)
     }
     log(`${breaks.length} breaks to try, ${workers} at a time`)
 
@@ -240,14 +241,9 @@ export async function missedBreaks({ root, module, alsoRun = [], workers, graceM
   }
 }
 
-/** The list as printed: the same for two runs that found the same, so `diff` compares a run before a change with one after. */
-export function listed(module: string, { tried, missed, endless }: Report): string {
-  const lines = (breaks: Break[]) => breaks.map(({ label }) => `${module}:${label}`)
-  return [
-    `${module}: ${tried} breaks tried, ${missed.length} missed`,
-    ...lines(missed),
-    ...(endless.length > 0 ? ['', `Caught because the tests never ended: ${endless.length}`, ...lines(endless)] : []),
-  ].join('\n')
+/** The list as printed: the same for two runs that missed the same, so `diff` compares one before a change with one after. */
+export function listed(module: string, { tried, missed }: Report): string {
+  return [`${module}: ${tried} breaks tried, ${missed.length} missed`, ...missed.map(({ label }) => `${module}:${label}`)].join('\n')
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -261,7 +257,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.exit(130))
   try {
     const workers = testWorkers(thisMachine(), process.env.BD_TEST_WORKERS)
-    console.log(listed(module, await missedBreaks({ root, module, alsoRun, workers, log: (line) => console.error(line) })))
+    const report = await missedBreaks({ root, module, alsoRun, workers, log: (line) => console.error(line) })
+    for (const { label } of report.endless) console.error(`caught, as the tests never ended: ${module}:${label}`)
+    console.log(listed(module, report))
   } catch (error) {
     console.error((error as Error).message)
     process.exit(1)
