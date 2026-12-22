@@ -3,24 +3,22 @@ import { computed, ref, useId } from 'vue'
 import { usePanelSection } from '../../composables/shell/usePanelSection'
 import AppIcon from '../ui/AppIcon.vue'
 
-// A named section of a panel (MenuPanel card): a header button with the `label`, an optional `summary` (text, or the `summary` slot for a swatch) and a chevron,
-// then rows, split by a 1px `line-soft` rule; a named group for screen readers. It folds shut, and stays so on this
-// device: `id` is the panel and the section ("menu:projects"), open on a first visit; `info`, 0790; `end`, on a fixed heading; closed, its header is accent-2 (1121).
+// Stays folded on this device: `id` is the panel and the section ("menu:projects"), open on a first visit.
 const props = defineProps<{
   label: string
   id: string
   summary?: string
-  /** Shows the summary while the section is open too (Beads needed's total, ticket 555). */
+  /** Shows the summary while the section is open too. */
   keepSummary?: boolean
-  /** Closed every time it mounts and kept nowhere (Convert image's Review, ticket 0759), instead of per device by `id`. */
+  /** Closed every time it mounts and kept nowhere, instead of per device by `id`. */
   closedFirst?: boolean
-  /** With `closedFirst`, open as it mounts (the Shelf's open layer's section, spec 1284). */
+  /** With `closedFirst`, open as it mounts. */
   startsOpen?: boolean
   /** Shown open whatever was folded, while a search shows what it found. */
   heldOpen?: boolean
-  /** Folded until it is opened, then kept per device by `id` (the Starter's beads section, ticket 0971). */
+  /** Folded until it is opened, then kept per device by `id`. */
   folded?: boolean
-  /** Never folds: a heading with no button or chevron over its rows (the Frame panel's Export, ticket 1121). */
+  /** A heading with no button or chevron over its rows. */
   alwaysOpen?: boolean
 }>()
 const labelId = useId()
@@ -34,7 +32,6 @@ const toggle = () => {
   if (props.closedFirst) local.value = !local.value
   else kept.toggle()
 }
-/** The summary shows while folded, and open too when it is kept (Beads needed's total beside its Info button, ticket 0852). */
 const summaryShown = computed(() => !open.value || props.keepSummary)
 </script>
 
@@ -53,7 +50,7 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
         <AppIcon :name="open ? 'chevron-down' : 'chevron-left'" :size="14" class="panel-section__chevron" :class="{ 'panel-section__chevron--closed': !open }" />
       </button>
     </h3>
-    <!-- With an Info button (ticket 0790): the header button lies under the row, so the Info button can stand after the label. -->
+    <!-- The header button lies under the row, so the Info button can stand after the label. -->
     <h3 v-else class="panel-section__heading panel-section__heading--info">
       <button :id="labelId" class="ui-control panel-section__header panel-section__header--under" type="button" :aria-label="summary && summaryShown ? `${label}, ${summary}` : label" :aria-expanded="open" :aria-controls="bodyId" @click="toggle" />
       <span class="panel-section__row" :class="{ 'panel-section__row--kept': keepSummary, 'panel-section__header--closed': !open }">
@@ -80,7 +77,6 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
   margin: 0;
 }
 
-/* Never folding (ticket 1121): the header's look, with nothing to press. */
 .panel-section__heading--fixed {
   display: flex;
   align-items: center;
@@ -93,19 +89,16 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
   text-transform: lowercase;
 }
 
-/* What a fixed heading carries at its end (Beads needed's Letters switch, ticket 1278). */
 .panel-section__end {
   margin-left: auto;
 }
 
-/* Folded (ticket 1121): the label and chevron in accent-2, so what a panel holds shut stands out. */
 .panel-section__header--closed .panel-section__label,
 .panel-section__header--closed .panel-section__chevron {
   color: var(--accent-2);
 }
 
-/* With an Info button: the header button fills the row under its content, which lets presses through but the Info
- * button's. */
+/* The header button fills the row under its content, which lets presses through but the Info button's. */
 .panel-section__heading--info {
   position: relative;
 }
@@ -193,7 +186,7 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
   white-space: nowrap;
 }
 
-/* A kept summary (a total) is never shortened: with no room beside the label it takes a line of its own. */
+/* Never shortened: with no room beside the label a kept summary takes a line of its own. */
 .panel-section__header--kept,
 .panel-section__row--kept {
   flex-wrap: wrap;

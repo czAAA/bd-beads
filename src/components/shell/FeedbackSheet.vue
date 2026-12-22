@@ -27,16 +27,15 @@ import FormField from '../ui/form/FormField.vue'
 import SegmentedControl from '../ui/form/SegmentedControl.vue'
 import TextField from '../ui/form/TextField.vue'
 
-// The Feedback sheet (ADR 0081, spec 0698; FeedbackSheet card): one modal, three Report kinds, each with its fields,
-// an optional Email and the Also sent block showing the context exactly as sent. Send posts the Report; a failure
-// keeps every field, says why and offers Copy report, the Markdown `reportIssue` builds for the Worker too.
+// A failed Send keeps every field, says why and offers Copy report, the Markdown `reportIssue` builds for the Worker
+// too.
 const props = defineProps<{
   request: FeedbackRequest
   /** Starts Turnstile in the given element as the sheet opens; returns its removal. */
   verify: (container: HTMLElement) => () => void
   send: (report: Report) => Promise<ReportSent>
   copy: (text: string) => Promise<boolean>
-  /** Shrinks a picked picture to the screenshot cap on this device (ticket 1180). */
+  /** To the screenshot cap, on this device. */
   shrink: (file: File) => Promise<ScreenshotPick>
 }>()
 const emit = defineEmits<{ cancel: [] }>()
@@ -54,8 +53,8 @@ const code = ref(props.request.prefill.code ?? '')
 const looksLike = ref('')
 const email = ref(props.request.email)
 
-/** Anything the person wrote or attached beyond what the sheet opened with: closing then asks first, so a report is
- * never lost silently. The email and the language alone don't count. */
+/** Anything written or attached beyond what the sheet opened with: closing then asks first. The email and the
+ * language alone don't count. */
 const dirty = computed(
   () =>
     message.value !== (props.request.prefill.message ?? '') ||
@@ -70,7 +69,7 @@ function requestCancel() {
   else emit('cancel')
 }
 
-/** The one screenshot the person attached (ticket 1180): shown before Send, removable, never taken by itself. */
+/** Shown before Send, removable, never taken by itself. */
 const attached = ref<{ screenshot: ReportScreenshot; size: number }>()
 const shrinking = ref(false)
 const screenshotProblem = ref<string>()
@@ -98,12 +97,12 @@ function removeScreenshot() {
   attached.value = undefined
   screenshotProblem.value = undefined
 }
-/** Signed in, the Email starts as the account's (ticket 0078): the hint says so while it is still that address. */
+/** Signed in, the Email starts as the account's: the hint says so while it is still that address. */
 const emailHint = computed(() => (props.request.email && email.value === props.request.email ? words.value.emailHintAccount : words.value.emailHint))
 
 const brandAndCatalog = computed(() => [props.request.prefill.brand, props.request.prefill.catalog].filter(Boolean).join(', '))
 
-/** The context as sent: a translation's language follows its field. */
+/** A translation's language follows its field. */
 const context = computed<ReportContext>(() =>
   kind.value === 'translation' ? { ...props.request.context, language: language.value } : props.request.context,
 )
@@ -154,7 +153,7 @@ const problemOptions = computed(() => [
   { value: 'missing' as const, label: words.value.missingColor },
 ])
 
-/** The Also sent block's rows, in the issue's table order, each value exactly as sent. */
+/** In the issue's table order, each value exactly as sent. */
 const contextRows = computed(() => {
   const labels: Record<keyof ReportContext, string> = {
     appVersion: words.value.ctxAppVersion,
@@ -209,7 +208,7 @@ async function submit() {
   }
 }
 
-/** Copy report: the issue as it would have been posted, its title as the first line. */
+/** The issue as it would have been posted, its title as the first line. */
 async function copyReport() {
   const issue = reportIssue(report.value)
   copied.value = await props.copy(`# ${issue.title}\n\n${issue.body}\n`)
@@ -338,7 +337,7 @@ onBeforeUnmount(() => stopVerifying?.())
     <p v-if="copied !== undefined" class="feedback-sheet__copied" role="status" data-testid="feedback-copied">
       {{ copied ? words.copied : words.copyFailed }}
     </p>
-    <!-- Turnstile's widget (invisible unless Cloudflare asks the person something). -->
+    <!-- Invisible unless Cloudflare asks the person something. -->
     <div ref="verifyEl" class="feedback-sheet__verify" />
 
     <template #actions>
@@ -348,7 +347,7 @@ onBeforeUnmount(() => stopVerifying?.())
       </AppButton>
     </template>
   </AppModal>
-  <!-- Closing a sheet with something written asks first; Keep writing is the default. -->
+  <!-- Keep writing is the default. -->
   <ConfirmModal
     v-if="askingDiscard"
     data-testid="feedback-discard-modal"
@@ -373,7 +372,6 @@ onBeforeUnmount(() => stopVerifying?.())
   gap: var(--space-16);
 }
 
-/* Message and Note start this tall and can be pulled taller (FeedbackSheet card). */
 .feedback-sheet__form :deep(.feedback-sheet__message) {
   min-height: var(--feedback-message-height);
 }
@@ -382,7 +380,7 @@ onBeforeUnmount(() => stopVerifying?.())
   min-height: var(--feedback-note-height);
 }
 
-/* Brand and catalog are what the Bead is: read, not typed (FeedbackSheet card). */
+/* Brand and catalog are what the Bead is: read, not typed. */
 .feedback-sheet__fixed {
   margin: 0;
   font: var(--type-control);

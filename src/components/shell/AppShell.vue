@@ -29,19 +29,13 @@ const {
 
 <template>
   <div class="app-shell" @mouseup="endStroke" @pointerup="endStroke" @pointercancel="endCancelledStroke">
-    <!-- One polite announcement per action (ticket 159): what a Frame move or a rotation just did. -->
     <p class="app-shell__announcer" role="status" aria-live="polite" data-testid="announcer">{{ announcement }}</p>
 
-    <!--
-      The notice row (ticket 141): library-wide notices sit directly under the header, full width, and the row takes no
-      space while there is nothing to say; a Project that didn't open last time is one too (ticket 0716). A failed write to this device's storage (ticket 55, ADR 0012) is one: it's
-      about the whole Project library, not the open Project, and has to be visible whether or not one is open.
-      It is a danger Message (ticket 76), announced the moment it appears, and it stays up until a save gets through
-      (see useProjectLibrary's saveFailed): there's nothing to close, since the edit really isn't saved yet.
-      A press on it is not a press outside an open panel (ticket 0985): its buttons act on the first press.
-    -->
+    <!-- It stays up until a save gets through (useProjectLibrary's saveFailed): there is nothing to close, since
+         the edit really isn't saved yet. A press on it is not a press outside an open panel: its buttons act on the
+         first press. -->
     <div v-if="saveFailed || missedProject" class="app-shell__notices" data-notice-row data-testid="app-notices">
-      <!-- Safe start (ticket 0716): the Project that didn't open last time stays shut, named here with a way out. -->
+      <!-- The Project that didn't open last time stays shut, named here with a way out. -->
       <AppMessage v-if="missedProject" tone="warning" placement="notice" data-testid="missed-project" @close="onDismissMissed">
         <span data-testid="missed-project-message">{{ fillBlanks(t.opening.didNotOpen, { name: missedProject.name }) }}</span>
         <!-- Under the line, not beside it: two buttons beside a long name leave the line no room on a phone. -->
@@ -68,34 +62,31 @@ const {
 
     <AppDialogs />
 
-    <!-- A picture dropped or pasted on the editor opens Convert image (spec 0645); on Convert image the page takes it. -->
+    <!-- On Convert image the page takes a dropped or pasted picture itself. -->
     <PictureDropOverlay :disabled="!!dialogs.open || appPage.page !== 'editor'" @picture="convertImage.onPicture" />
 
-    <!-- A Project, library or Motif file dropped anywhere on the app is imported, as Import file does (ticket 1313). -->
     <ImportDropOverlay :disabled="!!dialogs.open" @file="onImportFile" />
 
   </div>
 </template>
 
 <style scoped>
-/* The app shell (ticket 141, ADR 0021): notice row, then the body, filling the screen. The page never scrolls; the
- * Project scrolls inside the canvas box. */
+/* The page never scrolls; the Project scrolls inside the canvas box. */
 .app-shell {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   /* Pinned to the screen, not sized by 100dvh: iOS's dvh can fall short of the screen and leave a band under the
-   * Dock. */
+     Dock. */
   position: fixed;
   inset: 0;
-  /* clip, not hidden: nothing, not even a focus() on a sheet placed off-screen, may scroll the shell and push the
-   * Canvas strip out of view (iPad Safari). hidden stays as the fallback where clip is unknown (Safari before 16),
-   * with the sheets' preventScroll focus covering it there. */
+  /* clip, not hidden: not even a focus() on a sheet placed off-screen may scroll the shell and push the Canvas strip
+     out of view (iPad Safari). hidden is the fallback where clip is unknown (Safari before 16). */
   overflow: hidden;
   overflow: clip;
   background: var(--canvas);
-  /* The shell's parts size themselves by its width, the screen's here (ticket 0797): a container the screen's size,
-   * fixed at it, so nothing `fixed` inside it moves. */
+  /* The shell's parts size themselves by its width. A container the screen's size, fixed at it, so nothing `fixed`
+     inside it moves. */
   container: shell / inline-size;
 }
 
@@ -110,13 +101,11 @@ const {
   white-space: nowrap;
 }
 
-/* The notice row above the canvas box, full width; it only exists while there is something to say. */
 .app-shell__notices {
   flex: none;
   padding: var(--space-8) var(--space-16) 0;
 }
 
-/* The actions of a notice whose line names a Project, on their own line under it (ticket 0716). */
 .app-shell__notice-actions {
   display: flex;
   flex-wrap: wrap;
@@ -124,10 +113,8 @@ const {
   margin-top: var(--space-8);
 }
 
-/* Body (tickets 383, 439, 513, ADR 0046): the canvas box is the screen, flush with every edge except where the device's
- * safe-area inset (notch, rounded corners, home indicator) takes room. Not at the bottom (ticket 0788): the box runs to
- * the screen's edge there and the footer along its foot takes the inset inside itself (`--bar-bottom-inset`), so
- * no dead band shows under it on an iPad. */
+/* Room for the device's safe-area inset, but not at the bottom: the box runs to the screen's edge there and its
+   footer takes the inset inside itself (`--bar-bottom-inset`), so no dead band shows under it on an iPad. */
 .app-shell__body {
   display: grid;
   flex: 1 1 auto;
@@ -139,9 +126,8 @@ const {
   padding: var(--body-inset);
 }
 
-/* Ticket 450, 513: a transparent frame over the body's padding (the safe-area band; nothing on a device without an
- * inset) with `touch-action: none`, so a drag there pans nothing. A frame,
- * not touch-action on the body, which would reach the canvas box too. */
+/* A transparent frame over the safe-area band with `touch-action: none`, so a drag there pans nothing. Not
+   touch-action on the body, which would reach the canvas box too. */
 .app-shell__body::before {
   content: '';
   position: absolute;

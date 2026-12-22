@@ -8,11 +8,9 @@ import AppIcon from '../ui/AppIcon.vue'
 import AppMessage from '../ui/AppMessage.vue'
 import GoogleMark from '../ui/GoogleMark.vue'
 
-// The Sign in Subpanel of the Menu (SignIn card, ticket 0078): what signing in is for, what openbeads keeps in plain
-// sight above the button, then Continue with Google and the line that a first sign-in makes the account. Back from
-// Google refused, the reason stands at the top.
 const props = defineProps<{
-  /** Why the last try didn't sign the person in, or that it stopped here (the check did not load, Google did not open). */
+  /** Why the last try didn't sign the person in, or that it stopped here (the check did not load, Google did not
+   * open). */
   refusal?: SignInNotice
   /** Cloudflare's widget is asking the person something. */
   asks: boolean
@@ -27,7 +25,6 @@ const { t } = useI18n()
 const words = computed(() => t.value.account)
 const headingId = useId()
 
-/** Each refusal's tone (SignIn card, Back from Google). */
 const TONES = { cancelled: 'info', failed: 'danger', paused: 'warning', checkNotLoaded: 'danger', googleDidNotOpen: 'warning' } as const
 
 const verifyEl = ref<HTMLElement>()
@@ -52,10 +49,10 @@ onBeforeUnmount(() => stopVerifying?.())
         </li>
       </ul>
       <p class="sign-in__nothing">{{ words.keepsNothingElse }}</p>
-      <!-- The policy says the same as this list, at length (ticket 0082); it opens in a new tab, leaving the editor be. -->
+      <!-- The policy says the same as this list, at length. -->
       <a class="sign-in__policy" :href="PRIVACY_URL" target="_blank" rel="noopener" data-testid="sign-in-privacy">{{ words.privacy }}</a>
     </section>
-    <!-- Cloudflare's check runs unseen; its own widget shows here only when it asks the person something. -->
+    <!-- The check runs unseen; its own widget shows here only when it asks the person something. -->
     <div class="sign-in__check" :class="{ 'sign-in__check--asks': asks }">
       <p v-if="asks" class="sign-in__check-note" data-testid="sign-in-check-note">{{ words.oneMoreCheck }}</p>
       <div ref="verifyEl" class="sign-in__verify" />
@@ -132,7 +129,6 @@ onBeforeUnmount(() => stopVerifying?.())
   color: var(--body);
 }
 
-/* The policy's link under the list: small, muted, underlined; ink under the pointer, as a secondary link is. */
 .sign-in__policy {
   align-self: start;
   font: var(--type-small);
@@ -166,14 +162,12 @@ onBeforeUnmount(() => stopVerifying?.())
   gap: var(--space-8);
 }
 
-/* The app's secondary Button at the form's field height, the Subpanel's full width; Google's mark 10 before the label. */
 .sign-in__google {
   gap: var(--space-10);
   width: 100%;
   height: var(--field-height);
 }
 
-/* Busy, from the press until the page leaves for Google: muted on `surface`, the mark as it is. */
 .sign-in__google[aria-disabled='true'] {
   color: var(--muted);
   background: var(--surface);
