@@ -76,7 +76,6 @@ export function versionOf(parsed: unknown): number | undefined {
   return typeof version === 'number' ? version : undefined
 }
 
-/** Decoded or sealed. */
 export type HeldProject = Project | SealedProject
 
 /** Held already, or its stored JSON, not yet decoded. */

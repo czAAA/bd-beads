@@ -5,11 +5,11 @@ import type { Hand } from '../../../homepage/inside/hand'
 /** In the middle of the demo's view; a peyote Frame starts on an even column. */
 export const ZIGZAG_FRAME: DemoFrame = { row: 22, column: 12, rows: 12, columns: 6 }
 
-/** Each step across moves one line, two beads wide. */
 /** Along the piece, and how far across it swings. */
 const PERIOD = 8
 const SWING = PERIOD / 2
 
+/** Each step across moves one line, two beads wide. */
 const ZIGZAG: readonly (readonly [number, number])[] = Array.from({ length: ZIGZAG_FRAME.rows }, (_, along) => {
   const phase = along % PERIOD
   const step = phase < SWING ? phase : PERIOD - phase

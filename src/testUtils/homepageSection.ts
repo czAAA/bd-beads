@@ -18,7 +18,7 @@ export async function turnToSection(root: Element, id: 'welcome' | 'inside' | 'c
   if (id === 'inside') await demoArrived(root)
 }
 
-/** It comes after the page. */
+/** What's inside's demo editor loads after the page. */
 export async function demoArrived(root: Element): Promise<void> {
   const started = performance.now()
   while (root.querySelector('[data-testid="inside-editor-waiting"]')) {

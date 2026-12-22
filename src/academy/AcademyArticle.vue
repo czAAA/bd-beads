@@ -15,7 +15,6 @@ import type { ShownArticle } from './articles'
 import { demoKind, demosOf } from './demos'
 import { DRAWINGS } from './drawings'
 
-// A live demo and what it draws with load only where an Article has one.
 const props = defineProps<{
   shown: ShownArticle
   /** For the tiles to the one before and after. */
@@ -28,6 +27,7 @@ const emit = defineEmits<{
   openDemoCopy: [project: Project]
 }>()
 const { t, locale } = useI18n()
+// A live demo and what it draws with load only where an Article has one.
 const ArticleDemo = defineAsyncComponent(() => import('./ArticleDemo.vue'))
 
 /** None where it has no demo. */

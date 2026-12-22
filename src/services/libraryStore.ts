@@ -72,6 +72,7 @@ function readStored(raw: string, keepSealed: (summary: ProjectSummary) => boolea
       return { projects: inKnownTechniques(read(parsed)).map(normalizeProject), sealed: [] }
     }
   } catch {
+    // Bad JSON, or not the shape its version claims: unreadable either way.
   }
   return undefined
 }

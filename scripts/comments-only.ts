@@ -1,4 +1,4 @@
-// Ticket 1445: proves that a change touches comments only, and says how many characters of comments there were and are.
+// Proves that a change touches comments only, and says how many characters of comments there were and are.
 //   npm run comments -- [--base <ref>] [path ...]   the check and the counts; origin/main and src worker by default
 //   npm run comments -- --list <path ...>           every comment with the line of code it is over
 import { execFileSync } from 'node:child_process'
@@ -164,10 +164,10 @@ function main(args: string[]): void {
   let [before, after] = [0, 0]
   console.log('characters of comments, tests left out:')
   for (const path of paths) {
-    const [was, is] = [count(filesThen(path), atBase), count(filesNow(path), (file) => readFileSync(file, 'utf8'))]
-    before += was
-    after += is
-    console.log(`  ${path}: ${was} -> ${is}`)
+    const [charactersBefore, charactersAfter] = [count(filesThen(path), atBase), count(filesNow(path), (file) => readFileSync(file, 'utf8'))]
+    before += charactersBefore
+    after += charactersAfter
+    console.log(`  ${path}: ${charactersBefore} -> ${charactersAfter}`)
   }
   console.log(`  total: ${before} -> ${after}`)
   if (problems.length) {

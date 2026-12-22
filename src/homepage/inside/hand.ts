@@ -27,7 +27,6 @@ export interface GhostState {
   pressing: boolean
 }
 
-/** At rest and hidden. */
 export function ghostState(): GhostState {
   return reactive({ shown: false, x: 0, y: 0, moveMs: 0, ripples: [], pressing: false })
 }

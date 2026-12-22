@@ -35,6 +35,7 @@ export const browserOpeningNote: OpeningNoteStore = {
     try {
       localStorage.removeItem(OPENING_KEY)
     } catch {
+      // No storage: nothing to clear.
     }
   },
 }

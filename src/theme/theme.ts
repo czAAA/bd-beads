@@ -1,5 +1,3 @@
-/** index.html's inline script does the same before first paint, so there is no flash. */
-
 export type ResolvedTheme = 'light' | 'dark' | 'contrast'
 /** 'device' is Match device. */
 export type ThemePick = 'device' | ResolvedTheme
@@ -18,6 +16,7 @@ export function resolveTheme(pick: ThemePick, device: DeviceTheme): ResolvedThem
   return device.dark ? 'dark' : 'light'
 }
 
+/** index.html's inline script sets the same two before first paint, so there is no flash. */
 export function applyTheme(root: HTMLElement, theme: ResolvedTheme): void {
   root.dataset.theme = theme
   root.style.colorScheme = theme === 'dark' ? 'dark' : 'light'

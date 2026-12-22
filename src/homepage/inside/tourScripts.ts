@@ -337,7 +337,7 @@ async function closeMirror(hand: Hand): Promise<void> {
   await hand.press('mirror-bar-close')
 }
 
-/** Within a moment. */
+/** Waits a few frames for it. */
 async function present(hand: Hand, target: string | (() => Element | null)): Promise<boolean> {
   const there = () => (typeof target === 'string' ? hand.root.querySelector(`[data-testid="${target}"]`) : target())
   for (let frames = 0; frames < 10; frames++) {

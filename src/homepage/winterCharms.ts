@@ -1,4 +1,3 @@
-// From 19 November to 13 January.
 import file from '../../docs/design/system/components/Homepage/winter-charms.json'
 import { beadsFromColors } from '../domain/canvas'
 import { createProject } from '../domain/createProject'
