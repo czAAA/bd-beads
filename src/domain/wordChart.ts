@@ -68,10 +68,9 @@ export interface WordChart {
   lastNumber: number
   /** Whether any cell is empty, so the key names the cross a run writes for it (`×`, ticket 0963). */
   hasEmpty: boolean
-  /** A Custom frame's start in place of the edge Row 1 is at (ticket 0594): rounds from the centre, rows from a Kite's
-   * point, a Fringe earring's top from its base and then its strands (ticket 0597), or parts in making order and then
-   * their joins; `widest` where a Diamond or Arrowhead top's rows go up and then down from its widest (tickets 1433, 1434),
-   * `lowestWidest` where a Long diamond's Body rows make several as wide and they start at the lowest (ticket 1435), `loops` where a Looped fringe's loops follow the base in place of strands (ticket 1436). */
+  /** A Custom frame's start in place of the edge Row 1 is at (ticket 0594): from the `centre`, a Kite's `point`, a Fringe
+   * earring's `base` (ticket 0597), the `widest` row (tickets 1433, 1434) or the `lowestWidest` of several (1435), up and
+   * then down, a base with `loops` under it (1436), or `parts` in making order and then their joins. */
   start?: 'centre' | 'point' | 'base' | 'widest' | 'lowestWidest' | 'loops' | 'parts'
   /** A pair of earrings (a Fringe earring made twice): `copy` when the second is an exact copy of the first, so only the
    * first is written and a note says to make it twice; `two` when they differ, both written, one after the other. */

@@ -448,7 +448,7 @@ const BODY_ROW = -1000
 
 /** A lower row's name (ticket 1433): its place from the one under the widest row down, from this row on. Past the
  * point's, so Row order's lines go up from the widest row and then down from it, and neither half renames the other. */
-export const LOWER_ROW = 500
+const LOWER_ROW = 500
 
 /** Where the Seam lies in the space between a top and its strands, this far under the top's lower edge: clear of the
  * strand ruler under it. */
@@ -499,10 +499,9 @@ function strandsBesideTail(strands: number): number {
   return Math.round(strands / 4)
 }
 
-/** The row a strand ends before, the fringe's bottom edge (StarterGallery card), for the middle strand or pair the Fringe
- * length under the row it starts on, `from`: level there straight, in a V a Fringe step higher a strand out from it, the
- * strands beside a tail the Tail length higher than its own (ticket 1435). A Slanted fringe (ticket 1432) is that deep
- * at its last strand, a Fringe step higher each strand before it. */
+/** The row a strand ends before, the fringe's bottom edge (StarterGallery card): the middle strand's a Fringe length under
+ * the row it starts on, `from`, level there straight, in a V a Fringe step higher a strand out, beside a tail its Tail
+ * length higher (ticket 1435); a Slanted fringe's last that deep, each before it a step higher (ticket 1432). */
 function fringeBottomEdge({ fringeStyle, fringeLength = 0, fringeStep = DEFAULT_FRINGE_STEP, tailLength = fringeStep }: FringeSettings, from: number, strand: number, last: number): number {
   if (fringeStyle === 'straight') return from + fringeLength
   if (fringeStyle === 'slanted') return from + fringeLength - fringeStep * (last - strand)

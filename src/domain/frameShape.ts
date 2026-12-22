@@ -14,10 +14,9 @@ import { type Layered, frameById } from './layerRecord'
  * 0593), and a Fringe earring, a brick-stitch top with strands under it (ticket 0597). A Frame without one is a Frame. */
 export type FrameShapeId = 'triangle' | 'warpedSquare' | 'star' | 'kaleidocycle' | 'kite' | 'fringeEarring'
 
-/** A Custom frame's settings in numbers: Rounds from the centre (Triangle, Warped Square), Part size, the rounds of
- * each part (Star, Kaleidocycle), Rows from its point (Kite), or a Fringe earring's Width, Top rows, an arrowhead's Lower
- * rows, a Long diamond's Body rows, Fringe length, a V's or a Slanted fringe's Fringe step, a tail's Tail length, and a
- * Looped fringe's Loop drop in place of the length. */
+/** A Custom frame's settings in numbers: Rounds from the centre (Triangle, Warped Square), Part size, the rounds of each
+ * part (Star, Kaleidocycle), Rows from its point (Kite), or a Fringe earring's Width, its top's rows (Lower rows an
+ * arrowhead's, Body rows a Long diamond's) and its fringe's sizes, each a Fringe style's or every one's. */
 export type FrameSettingName = 'rounds' | 'partSize' | 'rows' | 'topWidth' | 'topRows' | 'lowerRows' | 'bodyRows' | 'fringeLength' | 'fringeStep' | 'tailLength' | 'loopDrop'
 
 /** How a Fringe earring's strands hang (ticket 0597): all one length, in a V, as nested loops (ticket 1436), longer strand by
@@ -206,10 +205,8 @@ function strandsASide(strands: number): number {
   return Math.floor((strands - 1) / 2)
 }
 
-/** A Fringe earring's settings kept together: its top's (ticket 0814), and Fringe length moved with a changed Width or
- * Lower rows, a Fringe step for each strand a V gains or loses on a side (tickets 0816, 1431) or a Slanted fringe at all
- * (1432), less the rows a diamond's middle strand then starts lower (1433), so the shortest strands keep their length. A tail
- * hangs no lower than leaves each strand beside it a bead, a Fringe length too short for that made longer (1435). */
+/** A Fringe earring's settings kept together: its top's and Fringe length (`settledLength`), and a tail no lower than
+ * leaves each strand beside it a bead, a Fringe length too short for any tail made longer (ticket 1435). */
 function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
   const kept = settledLength(read, weave, before)
   if (read.fringeStyle !== 'tail') return kept
@@ -218,7 +215,9 @@ function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings)
   return { ...kept, fringeLength: kept.fringeLength! + short, tailLength: Math.min(kept.tailLength!, room + short) }
 }
 
-/** A Fringe earring's top kept together, and its Fringe length moved with it. */
+/** A Fringe earring's top kept together (ticket 0814), and Fringe length moved with a changed Width or Lower rows, a
+ * Fringe step for each strand a V gains or loses on a side (tickets 0816, 1431) or a Slanted fringe at all (1432), less
+ * the rows a diamond's middle strand then starts lower (1433), so the shortest strands keep their length. */
 function settledLength(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
   const top = settledFringeTop(read, weave, before)
   // Only a V and a Slanted fringe have a Fringe step (`settingsIn`); a tail's strands step as a V's do by default.
@@ -234,9 +233,8 @@ function settledLength(read: ReadSettings, weave: Weave, before?: FrameSettings)
 }
 
 /** A Fringe earring's top kept together (tickets 0814, 1336): a peyote Width odd in blocks of Drop; Top rows at most the
- * point's height, more growing the Width with it; a changed Width keeping a whole point whole, a cut-off one its rows. A
- * diamond only as wide as Top rows can point (ticket 1433), an arrowhead's Lower rows leaving three strands (1434), a
- * Long diamond's Body rows whole pairs of a brick stitch's blocks, so its points meet them (1435). */
+ * point's height, more growing the Width; a changed Width keeping a whole point whole, a cut-off one its rows. A diamond
+ * as wide as Top rows can point (1433), three strands under Lower rows (1434), Body rows in blocks that fit (1435). */
 function settledFringeTop(read: ReadSettings, weave: Weave, before?: NumberedSettings): NumberedSettings {
   const top = fringeTopOf(weave)
   const blocks = top.lines === 'columns' ? 2 * top.drop : 1
