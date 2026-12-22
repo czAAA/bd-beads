@@ -7,11 +7,11 @@ import { ORIGIN, startWorker, type Outbound, type RunningWorker, type StartOptio
 /** Cloudflare's Turnstile dummy secret keys: one always passes, one always fails. */
 const TURNSTILE_PASSES = '1x0000000000000000000000000000000AA'
 const TURNSTILE_FAILS = '2x0000000000000000000000000000000AA'
-const ISSUES_URL = 'https://api.github.com/repos/czAAA/bd-beads-docs/issues'
+const ISSUES_URL = 'https://api.github.com/repos/czAAA/bd-beads-feedback/issues'
 
 const context = { appVersion: '1.4.0', uiLanguage: 'en', browser: 'Safari', os: 'iOS', viewport: '390 × 844' }
 
-const CONTENTS_URL = 'https://api.github.com/repos/czAAA/bd-beads-docs/contents/'
+const CONTENTS_URL = 'https://api.github.com/repos/czAAA/bd-beads-feedback/contents/'
 
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/'
 /** A token the fake verifier rejects whatever the secret key, as Cloudflare rejects a made-up one. */
@@ -29,7 +29,7 @@ function fakes(github = 201, storage = 201): NonNullable<StartOptions['reply']> 
     if (url === ISSUES_URL) return Response.json({ number: 7 }, { status: github })
     if (url.startsWith(CONTENTS_URL)) {
       const path = url.slice(CONTENTS_URL.length)
-      return Response.json({ content: { html_url: `https://github.com/czAAA/bd-beads-docs/blob/main/${path}` } }, { status: storage })
+      return Response.json({ content: { html_url: `https://github.com/czAAA/bd-beads-feedback/blob/main/${path}` } }, { status: storage })
     }
     return new Response('unexpected', { status: 500 })
   }
@@ -274,7 +274,7 @@ describe('POST /api/feedback', () => {
         const [call] = stored(worker)
         expect(call.method).toBe('PUT')
         expect(call.url).toMatch(/\/contents\/feedback\/[0-9a-f-]{36}\.jpg$/)
-        expect(postedIssue(worker)?.body).toMatch(/### Screenshot\n\n\[Open the screenshot\]\(https:\/\/github\.com\/czAAA\/bd-beads-docs\/blob\/main\/feedback\/[0-9a-f-]{36}\.jpg\)$/)
+        expect(postedIssue(worker)?.body).toMatch(/### Screenshot\n\n\[Open the screenshot\]\(https:\/\/github\.com\/czAAA\/bd-beads-feedback\/blob\/main\/feedback\/[0-9a-f-]{36}\.jpg\)$/)
         const webp = await send(worker, report({ type: 'image/webp', data: base64(WEBP, 1000) }), { 'CF-Connecting-IP': '203.0.113.22' })
         expect(webp.status).toBe(201)
         expect(stored(worker)[1].url).toMatch(/\.webp$/)

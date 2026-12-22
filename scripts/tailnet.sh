@@ -16,6 +16,7 @@ url() { "$TS" serve status 2>/dev/null | grep -o "https://[^ ]*:$1" | head -1; }
 case "${1:-}" in
   start)
     if [ -f "$state" ]; then echo "already serving (npm run tailnet:status)" >&2; exit 1; fi
+    node "$root/scripts/vite-check.ts" || exit 1 # never an old Vite with a known hole (ticket 1429)
     port=${2:-$(node -e 'const s=require("net").createServer().listen(0,()=>{console.log(s.address().port);s.close()})')}
     # Loopback only (ticket 1024): `tailscale serve` reaches it there, and `--host` alone showed it to the whole local network.
     (cd "$root" && nohup npx vite --host 127.0.0.1 --port "$port" --strictPort >"$state.log" 2>&1 & echo $! >"$state.pid")

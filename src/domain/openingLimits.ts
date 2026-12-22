@@ -8,6 +8,11 @@ import { FILL_CAP } from './fill'
  * its stored form until it is picked; measured so an open stays under one second at 4× slowdown (ticket 0716). */
 export const SIZE_GATE_BEADS = 2_000_000
 
+/** The most beads a picked file's Projects may stand for together (ticket 1429): a few KB of runs can name billions, and
+ * decoding those crashes the tab. Over the largest Project known (31.8 million beads, ticket 0716), which has to open
+ * from its own export; 40 million took 2 GB of heap at worst, under a tab's 4 GB. */
+export const FILE_BEAD_CAP = 40_000_000
+
 /** Past this many beads a layer's Pieces are walked only in idle time, never on open or in a press: the Fill cap (ticket
  * 0715). @internal Tests size their layers just over it. */
 export const PIECE_WALK_LIMIT = FILL_CAP

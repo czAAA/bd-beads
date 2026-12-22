@@ -35,7 +35,7 @@ Which of the three Reports the Feedback sheet is sending: **general** (Message),
 _Avoid_: feedback type, category
 
 **Report**:
-One sent Feedback sheet, which becomes one GitHub issue in the private docs repo (ADR 0081), labelled `from-app` and with its Report kind (`feedback`, `translation`, `bead-color`), plus `dev` from the dev Worker. Its title is `feedback: <first words>`, `translation [<lang>]: <text as shown>` or `bead-color [<catalog> <code>]: <problem>`; its body holds the person's fields as headings, the attached context as a table, the email last, and a link to the screenshot when there is one (stored in the docs repo's `feedback/` folder, ticket 1179).
+One sent Feedback sheet, which becomes one GitHub issue in a private repo of their own (ADR 0081), labelled `from-app` and with its Report kind (`feedback`, `translation`, `bead-color`), plus `dev` from the dev Worker. Its title is `feedback: <first words>`, `translation [<lang>]: <text as shown>` or `bead-color [<catalog> <code>]: <problem>`; its body holds the person's fields as headings, the attached context as a table, the email last, and a link to the screenshot when there is one (stored in that repo's `feedback/` folder, ticket 1179).
 _Avoid_: ticket (a ticket is what the maintainer writes after triage), issue (the GitHub side), message
 
 **Subpanel** (was Panel sub-view):

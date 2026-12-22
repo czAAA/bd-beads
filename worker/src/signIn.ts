@@ -116,6 +116,7 @@ const signInCallbackRoute: Route = {
     if (!identity) return back('failed')
     const account = await accountForGoogle(env, identity, now)
     if (account === 'paused') return back('paused')
+    if (account === 'taken') return back('failed')
     return back('signed-in', await startSession(env, account.id, now))
   },
 }
