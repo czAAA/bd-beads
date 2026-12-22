@@ -1,9 +1,8 @@
-// Measuring where a control answers a press in a real browser (ticket 0962): the hit area is what `elementFromPoint`
-// finds, a pad (`::before`) included. Only for `*.browser.test.ts`.
+// The hit area is what `elementFromPoint` finds, a pad (`::before`) included. Only for `*.browser.test.ts`.
 import { expect } from 'vitest'
 
-/** Fails unless the page is a touch screen: a test of touch hit areas runs in the `browser-touch` project, named
- * `*.touch.browser.test.ts`, whose page has Playwright's `hasTouch` (vite.config.ts). */
+/** A test of touch hit areas runs in the `browser-touch` project, named `*.touch.browser.test.ts`, whose page has
+ * Playwright's `hasTouch` (vite.config.ts). */
 export function expectTouchScreen(): void {
   expect(matchMedia('(pointer: coarse)').matches, 'a *.touch.browser.test.ts runs on a touch screen').toBe(true)
 }
@@ -13,7 +12,7 @@ const answers = (control: Element, x: number, y: number) => {
   return !!hit && control.contains(hit)
 }
 
-/** How far the control answers from its centre, along one axis, out to `limit` px each way. */
+/** From its centre, along one axis, out to `limit` px each way. */
 function reach(control: Element, from: { x: number; y: number }, step: { x: number; y: number }, limit: number): number {
   let reached = 0
   for (let distance = 1; distance <= limit; distance += 1) {
@@ -23,7 +22,6 @@ function reach(control: Element, from: { x: number; y: number }, step: { x: numb
   return reached
 }
 
-/** The controls under `root` with these test ids, by test id; every one there. */
 export function byTestid(root: Element, testids: string[]): Record<string, Element> {
   return Object.fromEntries(
     testids.map((testid) => {
@@ -34,20 +32,18 @@ export function byTestid(root: Element, testids: string[]): Record<string, Eleme
   )
 }
 
-/** How far past a control's own drawing a scan looks, as a share of the size asked for. */
+/** As a share of the size asked for. */
 const SCAN_REACH = 2
-/** How far in from a drawn corner a point is taken as the control's own. */
 const CORNER_INSET_PX = 2
 
-/** How far in from its box's corner a control with corners rounded by `radius` px is still drawn: where the round
- * corner crosses the box's diagonal, and a pixel more. For `hitAreaProblems` on round tiles (ticket 1064). */
+/** Where the round corner crosses the box's diagonal, and a pixel more. */
 export function roundCornerInset(radius: number): number {
   return Math.ceil(radius * (1 - Math.SQRT1_2)) + 1
 }
 
-/** What is wrong with each control's hit area, by its name: it answers across less than `least` px wide or tall
- * through its centre, or a point of its own drawing answers to another of `controls` (a neighbour's pad lies over
- * it). `cornerInset` is how far in from its box's corners a control is drawn, for round ones. Empty is a pass. */
+/** A control answers across less than `least` px through its centre, or a point of its own drawing answers to a
+ * neighbour's pad. `cornerInset` is how far in from its box's corners a control is drawn, for round ones. Empty is a
+ * pass. */
 export function hitAreaProblems(controls: Record<string, Element>, least: number, cornerInset: number = CORNER_INSET_PX): string[] {
   const problems: string[] = []
   const all = Object.entries(controls)

@@ -2,8 +2,7 @@ import { reactive } from 'vue'
 import type { DeviceSettings, KeptSettingName, KeptValue } from '../domain/keptSettings'
 import type { DeviceSettingControls } from '../composables/shell/useKeptSettings'
 
-/** A device's Settings kept in step, in memory (ticket 1086): `shown` is what the device shows and a test
- * changes as the Menu would, `controls` is what the account flow reads and sets them through, and `sets` lists every
+/** A test changes `shown` as the Menu would; the account flow reads and sets through `controls`; `sets` lists every
  * value set through them, oldest first. */
 export function memoryDeviceSettings(start: Partial<DeviceSettings> = {}): { shown: DeviceSettings; sets: Partial<DeviceSettings>[]; controls: DeviceSettingControls } {
   const shown = reactive<DeviceSettings>({ language: 'en', theme: 'device', ...start })

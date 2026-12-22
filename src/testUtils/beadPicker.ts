@@ -5,8 +5,7 @@ import { choosePanelOption } from './choosePanelOption'
 
 type Wrapper = { get: (selector: string) => { trigger: (event: string) => Promise<unknown> }; find: (selector: string) => { exists: () => boolean } }
 
-/** Picks a Bead in a Bead picker (ticket 535) the way a person does: opens it if collapsed, then Brand, Form factor and
- * Bead size in turn, stopping once a pick has closed it. `testid` is the picker's own (`bead-picker` in New Project). */
+/** As a person does, stopping once a pick has closed the picker. `testid` is the picker's own. */
 export async function chooseBead(wrapper: Wrapper, beadId: string, testid = 'bead-picker'): Promise<void> {
   const bead = findBead(beadId)
   if (!bead) throw new Error(`no Bead ${beadId}`)
@@ -27,8 +26,7 @@ export async function chooseBead(wrapper: Wrapper, beadId: string, testid = 'bea
   }
 }
 
-/** Picks a Bead in the shared bead section (ticket 568) the way a person does: Brand, then Type, then Size, each a
- * PanelPicker that narrows the next. */
+/** Each PanelPicker narrows the next. */
 export async function chooseBeadInSection(wrapper: Pick<VueWrapper, 'find'>, beadId: string): Promise<void> {
   const bead = findBead(beadId)
   if (!bead) throw new Error(`no Bead ${beadId}`)

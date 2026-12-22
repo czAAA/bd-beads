@@ -8,8 +8,7 @@ import { firstFrameId } from '../domain/layerRecord'
 import type { Project } from '../domain/project'
 import { useI18n } from '../i18n/useI18n'
 
-// A Row progress strip as the sheet and the Homepage cuff lay it, stepping down its forms to the width it is given: what
-// a text fit test mounts, since the strip alone leaves the fitting to its parent.
+// The strip alone leaves the fitting to its parent, so this steps down its forms to the width it is given.
 defineProps<{ project: Project }>()
 const { locale } = useI18n()
 const el = ref<HTMLElement>()

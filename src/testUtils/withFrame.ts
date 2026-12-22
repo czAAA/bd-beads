@@ -5,9 +5,8 @@ import { withFrameSheet } from '../domain/frameSheet'
 import type { Project } from '../domain/project'
 import { onCanvas } from './onCanvas'
 
-/** The Project with its Frame laid over `rectangle`, Canvas positions (row, column, rows, columns), or removed with none: a test's
- * way of putting a Frame at a Canvas place now that a Frame holds a centre in mm (spec 1234). A Frame the Project has keeps its
- * beads and settings; one made anew is empty and woven as the Canvas is. */
+/** `rectangle` is Canvas positions; none removes the Frame. A Frame the Project has keeps its beads and settings;
+ * one made anew is empty and woven as the Canvas is. */
 export function withFrame(project: Project, rectangle: Rect | undefined, ref: FrameRef): Project {
   if (!rectangle) return withFrameSheet(project, undefined, { frame: ref })
   const current = frameById(project, ref)

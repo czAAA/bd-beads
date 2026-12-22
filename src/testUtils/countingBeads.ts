@@ -1,14 +1,13 @@
 import type { BeadMap } from '../domain/canvas'
 
-/** What was read of a set of beads: each bead looked up or listed, and the rows they are in. */
 export interface BeadReads {
   beads: number
   rows: Set<number>
 }
 
-/** `beads` behind a counter of what is read of them (ticket 0674): a test counts the work an edit does instead of
- * timing it. A row's identity can be read freely (an edit shares the rows it leaves alone); looking up or listing a
- * bead of a row counts that row as read. An edit made from the map keeps the counting rows it shares. */
+/** So a test counts the work an edit does instead of timing it. A row's identity can be read freely (an edit shares
+ * the rows it leaves alone); looking up or listing a bead counts its row as read. An edit made from the map keeps
+ * the counting rows it shares. */
 export function countingBeads(beads: BeadMap): { beads: BeadMap; reads: BeadReads; reset: () => void } {
   const reads: BeadReads = { beads: 0, rows: new Set() }
   const counted = new Map<number, Record<number, string>>()

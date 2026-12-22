@@ -1,10 +1,9 @@
-/** A controllable ResizeObserver (jsdom has none): `trigger()` fires the callback with a synthetic entry.
- * Install with `vi.stubGlobal`, read `instances`, and call `reset()` in afterEach so instances don't leak. */
+/** jsdom has none. Install with `vi.stubGlobal`, and call `reset()` in afterEach so instances don't leak. */
 export class FakeResizeObserver implements ResizeObserver {
   static instances: FakeResizeObserver[] = []
 
   private target: Element | undefined
-  /** The options the last observe() was given: which box it watches. */
+  /** Which box the last observe() watches. */
   options: ResizeObserverOptions | undefined
   private readonly callback: ResizeObserverCallback
 
@@ -26,8 +25,7 @@ export class FakeResizeObserver implements ResizeObserver {
     this.target = undefined
   }
 
-  /** Fires the observed callback as if `target` resized to (width, height), its border box `border` (the same by
-   * default); a no-op before observe() is called. */
+  /** `border` is the border box. A no-op before observe() is called. */
   trigger(width: number, height: number, border: { width: number; height: number } = { width, height }): void {
     if (!this.target) {
       return
