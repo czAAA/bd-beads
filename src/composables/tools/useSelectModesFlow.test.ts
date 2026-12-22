@@ -123,11 +123,13 @@ describe('Mirror mode', () => {
   it('ends for another tool, a color picked into Paint too', async () => {
     const { flow, mirror, tools } = setup()
     flow.onMirrorTile()
-    flow.onSelectTool('select')
+    flow.onSelectTool('paint')
     expect(mirror.marking.value).toBe(false)
+    await nextTick()
 
     flow.onMirrorTile()
     await nextTick()
+    expect(mirror.marking.value).toBe(true)
     tools.onSelectColor('blue')
     await nextTick()
     expect(mirror.marking.value).toBe(false)
@@ -182,6 +184,15 @@ describe('Framing', () => {
     drag({ row: 20, column: 20 }, { row: 21, column: 21 })
     expect(spies.setFrame).toHaveBeenCalledTimes(1)
     expect(gesture.selection.value).toBeDefined()
+  })
+
+  it('waits for the drag\'s release', async () => {
+    const { flow, gesture, spies } = setup()
+    flow.onSelectFrame()
+    flow.beginPress(from.row, from.column)
+    gesture.extendPress(to.row, to.column)
+    await nextTick()
+    expect(spies.setFrame).not.toHaveBeenCalled()
   })
 
   it('frames the Piece the next tap selects at once', async () => {
