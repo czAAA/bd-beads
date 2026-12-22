@@ -304,6 +304,28 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
     expect([0, 1, 2, 3].map((pass) => order.stepOf?.(pass))).toEqual([1, 2, 3, 4].map((number) => ({ kind: 'row', number })))
   })
 
+  it('weaves a brick stitch top\'s block of Drop rows in one pass, the last block short where the rows run out (ticket 1438)', () => {
+    const top = (brickDrop: number, settings: FrameSettings) => {
+      const order = rowOrderOf({ shape: 'fringeEarring', settings: { topWidth: 5, fringeStyle: 'straight', fringeLength: 4, ...settings }, rows: 1, columns: 1, technique: 'brick', techniqueSettings: { brickDrop } })
+      const passes = Array.from({ length: order.count }, (_unused, pass) => ({ step: order.stepOf!(pass)!, beads: order.positionsOf(pass) }))
+      // Every pass finds its own beads again, and no bead is woven twice.
+      expect(passes.every(({ beads }, pass) => beads.every((bead) => order.passAt(bead) === pass))).toBe(true)
+      expect(new Set(passes.flatMap(({ beads }) => beads.map(({ row, column }) => `${row}:${column}`))).size).toBe(passes.flatMap(({ beads }) => beads).length)
+      const rows = passes.filter(({ step }) => step.kind === 'row')
+      expect(rows.map(({ step }) => step)).toEqual(rows.map((_unused, at) => ({ kind: 'row', number: at + 1 })))
+      // A strand is one pass still, whatever its length.
+      expect(passes.slice(rows.length).every(({ step, beads }) => step.kind === 'strand' && new Set(beads.map(({ column }) => column)).size === 1)).toBe(true)
+      return rows.map(({ beads }) => [...new Set(beads.map(({ row }) => row))])
+    }
+    expect(top(2, { topRows: 7 })).toEqual([[0, 1], [2, 3], [4, 5], [6]])
+    expect(top(3, { topRows: 11 })).toEqual([[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10]])
+    expect(top(1, { topRows: 3 })).toEqual([[0], [1], [2]])
+    // Up to the point first, then down from the widest row: neither half's block runs into the other's.
+    expect(top(2, { topRows: 5, topShape: 'arrowhead', lowerRows: 3 })).toEqual([[0, 1], [2, 3], [4], [500, 501], [502]])
+    expect(top(3, { topRows: 4, topShape: 'diamond', topWidth: 3 })).toEqual([[0, 1, 2], [3], [500, 501, 502], [503, 504, 505]])
+    expect(top(2, { topRows: 3, topShape: 'longDiamond', topWidth: 3, bodyRows: 4 })).toEqual([[-1000, -999], [-998, -997], [0, 1], [2], [500, 501], [502, 503]])
+  })
+
   it('finishes no position it does not have', () => {
     expect(rowOrderOf(custom('triangle', 2)).passAt({ row: 5, column: 0 })).toBe(Number.POSITIVE_INFINITY)
   })

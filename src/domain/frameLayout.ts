@@ -79,6 +79,9 @@ export interface FrameLayout {
   /** Its rows woven as peyote's lines are (ticket 0814): the first in one pass, every later one in two, the beads of the
    * columns that sit higher, then those of the columns half a bead lower, named here; a Fringe earring's peyote top. */
   twoPasses?: { lower: readonly number[] }
+  /** How many of its rows one pass weaves together (ticket 1438), in the blocks `blockStart` counts: a Fringe earring's
+   * brick stitch top at a Drop above 1; none where every row is a pass of its own. */
+  rowsAPass?: number
   /** Its rows worked back and forth across a spine (ticket 0874): each from one wing's end to the spine pair, its beads
    * named 0 and 1, and out along the other wing, the next row back; a Kite's. */
   acrossSpine?: true
@@ -225,7 +228,7 @@ function joinedParts(parts: readonly RoundsPart[]): { positions: LayoutPosition[
 /** A layout worked out round 0, 0, moved so its beads sit in the middle of a box hugging them: half a bead's diagonal
  * round their centres, not the empty points of the shape's corners. Its Seams stop at the box. */
 function boxed(
-  raw: Pick<FrameLayout, 'positions' | 'panels' | 'seams' | 'beadDepth' | 'links' | 'symmetry' | 'twoPasses' | 'back' | 'pair' | 'slack'> & { joins?: readonly LayoutJoin[] },
+  raw: Pick<FrameLayout, 'positions' | 'panels' | 'seams' | 'beadDepth' | 'links' | 'symmetry' | 'twoPasses' | 'rowsAPass' | 'back' | 'pair' | 'slack'> & { joins?: readonly LayoutJoin[] },
   middle: LayoutPoint = { x: 0, y: 0 },
 ): FrameLayout {
   const pad = Math.hypot(0.5, raw.beadDepth / 2)
@@ -253,6 +256,7 @@ function boxed(
     ...(raw.links ? { links: raw.links } : {}),
     ...(raw.symmetry ? { symmetry: raw.symmetry } : {}),
     ...(raw.twoPasses ? { twoPasses: raw.twoPasses } : {}),
+    ...(raw.rowsAPass ? { rowsAPass: raw.rowsAPass } : {}),
     ...(raw.back ? { back: raw.back } : {}),
     ...(raw.pair ? { pair: raw.pair } : {}),
     ...(raw.slack ? { slack: raw.slack } : {}),
@@ -449,6 +453,13 @@ const BODY_ROW = -1000
 /** A lower row's name (ticket 1433): its place from the one under the widest row down, from this row on. Past the
  * point's, so Row order's lines go up from the widest row and then down from it, and neither half renames the other. */
 const LOWER_ROW = 500
+
+/** The name of the row a top row's block of `drop` rows starts at (ticket 1438), its rows woven in one pass: the body's,
+ * the point's and the lower rows' blocks are each counted from their own first row, so none runs from one into another. */
+export function blockStart(row: number, drop: number): number {
+  const from = row < 0 ? BODY_ROW : row < LOWER_ROW ? 0 : LOWER_ROW
+  return from + Math.floor((row - from) / drop) * drop
+}
 
 /** Where the Seam lies in the space between a top and its strands, this far under the top's lower edge: clear of the
  * strand ruler under it. */
@@ -703,7 +714,7 @@ export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TO
     // of thread a shallow Bead's strands hang by.
     const slack = { x: 0, y: gap - (1 - Math.min(depth, 1)) }
     return boxed(
-      { positions, panels, seams, slack, beadDepth: depth, symmetry: MIRRORED_ACROSS, ...(top.twoPasses ? { twoPasses: { lower } } : {}), ...(pair ? { pair: { x: shift, y: 0 } } : {}) },
+      { positions, panels, seams, slack, beadDepth: depth, symmetry: MIRRORED_ACROSS, ...(top.twoPasses ? { twoPasses: { lower } } : {}), ...(top.lines === 'shiftedRows' && top.drop > 1 ? { rowsAPass: top.drop } : {}), ...(pair ? { pair: { x: shift, y: 0 } } : {}) },
       middle,
     )
   })

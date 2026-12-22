@@ -117,8 +117,8 @@ interface PassOnScreen {
   axis: 'row' | 'column'
   part?: number
   line: number
-  /** Every line the pass weaves, `line` first: a brick stitch Drop of N takes the N rows of a block together, a loop its two
-   * ends. */
+  /** Every line the pass weaves, `line` first: a brick stitch Drop of N takes the N rows of a block together, on a Frame's
+   * rows and on a part's (ticket 1438), a loop its two ends. */
   lines: number[]
   /** Whether the pass runs across the screen: its number is on the left ruler (ticket 1170) and its ticks on the Frame's
    * left and right sides, not its top. */
@@ -136,18 +136,22 @@ function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number |
   if (!frame || pass >= order.count) return undefined
   const parts = frame.shape ? frameGeometryOf(project, ref).parts : undefined
   if (parts) {
-    // A part's pass is a row of its own grid, or a whole strand (ticket 1371).
-    const position = order.positionsOf(pass)[0]
+    // A part's pass is a row of its own grid, a brick stitch top's block of Drop rows (ticket 1438), or a whole strand
+    // (ticket 1371): marked at the first bead of each row, a strand at its first alone.
     const step = order.stepOf?.(pass)
+    const positions = order.positionsOf(pass)
+    const position = positions[0]
+    const starts = step?.kind === 'row' ? positions.filter(({ row }, at) => row !== positions[at - 1]?.row) : positions.slice(0, 1)
     for (const part of parts.all) {
-      const found = part.cells.find(({ name }) => name.row === position?.row && name.column === position.column)
+      const found = starts.flatMap(({ row, column }) => part.cells.find(({ name }) => name.row === row && name.column === column) ?? [])
       const box = layout.boxes.find((ruled) => ruled.part === part.base)
-      if (!found || !box) continue
+      if (!found[0] || !box) continue
       const axis = step?.kind === 'strand' ? 'column' : 'row'
       const across = (axis === 'row') !== (part.turns % 2 === 1)
       // A strand's mark starts where its number stands, in a diamond's notch at the strand's own first bead (ticket 1433).
-      const from = axis === 'column' ? part.numbersOver(found.cell.column) : box.row
-      return { axis, part: part.base, line: found.cell[axis], lines: [found.cell[axis]], across, first: surface.beadToPoint(found.name, ref), firsts: [surface.beadToPoint(found.name, ref)], box: { ...box, row: from, rows: box.row + box.rows - from } }
+      const from = axis === 'column' ? part.numbersOver(found[0].cell.column) : box.row
+      const firsts = found.map(({ name }) => surface.beadToPoint(name, ref))
+      return { axis, part: part.base, line: found[0].cell[axis], lines: found.map(({ cell }) => cell[axis]), across, first: firsts[0]!, firsts, box: { ...box, row: from, rows: box.row + box.rows - from } }
     }
     for (const { base, layout: own } of parts.loops) {
       const box = layout.boxes.find((ruled) => ruled.part === base)

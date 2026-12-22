@@ -11,7 +11,7 @@ import type { FrameSheet } from './canvas'
 import type { FlatProject } from './flatWeave'
 import type { FrameId } from './grid'
 import type { FrameLayer, Grid, Project } from './project'
-import { parseProjectsFile, serializeProject } from './projectFile'
+import { parseProjectsFile, serializeProject, serializeStoredProject } from './projectFile'
 import { readProjectsFile } from '../services/projectFileCodec'
 import { gzipJson } from '../testUtils/gzipJson'
 import { loadProjects, saveProjects } from '../services/libraryStore'
@@ -42,10 +42,14 @@ import projectFileV14PeyoteTurned from './fixtures/project-file-v14-peyote-turne
 import projectFileV15Placement from './fixtures/project-file-v15-placement.json?raw'
 import projectFileV16Sections from './fixtures/project-file-v16-palette-sections.json?raw'
 import projectFileV17LastEdited from './fixtures/project-file-v17-last-edited-frame.json?raw'
-import { heldFromRecord, parseRecords } from '../services/libraryFormats'
+import { heldFromRecord, parseRecords, stampOf, unsealProject } from '../services/libraryFormats'
+import type { SealedProject } from './sealedProject'
 import projectFileV19 from './fixtures/project-file-v19-row-progress.json?raw'
 import projectFileV20Crop from './fixtures/project-file-v20-reference-crop.json?raw'
+import projectFileV20Drop from './fixtures/project-file-v20-drop-rows-progress.json?raw'
+import projectFileV21 from './fixtures/project-file-v21-progress-by-drop.json?raw'
 import libraryV11 from './fixtures/library-v11-row-progress.json?raw'
+import libraryV12 from './fixtures/library-v12-progress-by-drop.json?raw'
 import projectFileV14LettersByLayer from './fixtures/project-file-v14-letters-by-layer.json?raw'
 import projectFileV12Twisted from './fixtures/project-file-v12-canvas-twisted.json?raw'
 import projectFileV13Drops from './fixtures/project-file-v13-drops.json?raw'
@@ -61,7 +65,7 @@ import projectFileV14OldKaleidocycle from './fixtures/project-file-v14-old-kalei
 import { MIRROR_OFF, mirrorSettingOf } from './mirror'
 import libraryV5 from './fixtures/library-v5-layers.json?raw'
 import projectFileV5Delica from './fixtures/project-file-v5-delica-palette.json?raw'
-import { backgroundOf, beadsOfLayer, canvasOf, frameOf, lastEditedFrameId, lettersOn } from './layerRecord'
+import { backgroundOf, beadsOfLayer, canvasOf, frameOf, framesOf, lastEditedFrameId, lettersOn } from './layerRecord'
 import { frameRowOrder, moveToRow, rowProgressOf, type OwnRowProgress } from './rowProgress'
 import { changeFrame } from './changeFrame'
 import { customFrameSize } from './frameShape'
@@ -113,9 +117,9 @@ function ownLetters(project: { layers: Record<string, unknown>[]; lettersByLayer
   return project.lettersByLayer === true ? project.layers : [canvas, ...frames]
 }
 
-/** A stored value as this build writes it back: no Bead shape (ticket 0724), a Delica 11/0 copy with its sizes the
- * right way round (ticket 0722), each Project marked as holding its Background positions in the list of three (ticket
- * 1000) and each layer's own Letters, the Canvas's off where it was the Frame's copy (ticket 1092). */
+/** A stored value as this build writes it back: no Bead shape (ticket 0724), a Delica 11/0 copy with its sizes the right
+ * way round (0722), each Project marked as holding its Background positions in the list of three (1000), each layer's own
+ * Letters, the Canvas's off where it was the Frame's copy (1092), and its Row progress counted by Drop (1438). */
 function writtenBack(stored: string): unknown {
   return JSON.parse(stored, (key, value) => {
     // Written back as this build writes: its own file version.
@@ -125,7 +129,7 @@ function writtenBack(stored: string): unknown {
     if (Array.isArray(value?.layers)) {
       const generic = { ...value, ...genericAsAdded(value) }
       const { removedDefaults: _removed, ...painted } = { ...generic, ...paintedAsAdded(generic) }
-      return { ...painted, ...inSections(painted), backgroundPositions: 3, lettersByLayer: true, layers: placedFrames(ownLetters(value) as Record<string, unknown>[]) }
+      return { ...painted, ...inSections(painted), backgroundPositions: 3, lettersByLayer: true, progressByDrop: true, layers: placedFrames(ownLetters(value) as Record<string, unknown>[]) }
     }
     const oldDelica = value?.id === 'miyuki/delica/11-0' && value.widthMm === 1.6 && value.heightMm === 1.3
     return oldDelica ? { ...value, widthMm: 1.3, heightMm: 1.6 } : value
@@ -133,11 +137,11 @@ function writtenBack(stored: string): unknown {
 }
 
 /** The current file version, which every Project file is written back as. */
-const FILE_VERSION = 20
+const FILE_VERSION = 21
 /** The current library version, which the browser library is written back as (ticket 1237). */
-const LIBRARY_VERSION = 11
+const LIBRARY_VERSION = 12
 
-/** A stored layer list's Frames as file version 20 writes them back (tickets 1185, 1237): the Frame's own angle on the
+/** A stored layer list's Frames as file version 21 writes them back (tickets 1185, 1237): the Frame's own angle on the
  * table (the Canvas's orientation plus its turn on it), its centre there in mm (`centreMm`) in place of its Canvas
  * position and turn, and its Row progress one count: an older one kept where it ran the way the Frame is now woven. */
 function placedFrames([canvas, ...frames]: Record<string, unknown>[]): Record<string, unknown>[] {
@@ -165,7 +169,7 @@ function twistedAsWritten(stored: { projects: { layers: Record<string, unknown>[
   const { orientation: _turn, ...own } = canvas!
   const at = centre ? { x: expect.closeTo(centre.x, 5), y: expect.closeTo(centre.y, 5) } : { x: expect.any(Number), y: expect.any(Number) }
   const placed = frames.map(({ row: _row, column: _column, orientation: _own, centre: _centre, angle: _angle, ...frame }) => ({ ...frame, angle: 90, centreMm: at, rowProgress: 0 }))
-  return { ...stored, version: FILE_VERSION, projects: [{ ...stored.projects[0]!, layers: [{ ...own, orientation: 0, tableTurn: 37.5 }, ...placed] }] }
+  return { ...stored, version: FILE_VERSION, projects: [{ ...stored.projects[0]!, progressByDrop: true, layers: [{ ...own, orientation: 0, tableTurn: 37.5 }, ...placed] }] }
 }
 
 /** A stored Palette as this build writes it back (ticket 1070): a generic color its woven Bead's default colors no
@@ -726,7 +730,7 @@ describe('stored-data compatibility', () => {
       expect(parseProjectsFile(serializeProject(opened!)).projects).toEqual([opened])
     })
 
-    it('opens a version 15 file with the Frame\'s own angle and centre on the table, the Canvas split into its quarter turn and the Table turn, and writes it back as version 20 (tickets 1185, 1237)', () => {
+    it('opens a version 15 file with the Frame\'s own angle and centre on the table, the Canvas split into its quarter turn and the Table turn, and writes it back as version 21 (tickets 1185, 1237)', () => {
       const [opened] = parseProjectsFile(projectFileV15Placement).projects
       // The Canvas at 37.5° opens upright with the whole 37.5° as the Table turn: it shows exactly where it was.
       expect(canvasOf(opened!)).toMatchObject({ name: 'Leaning cuff', technique: 'peyote', orientation: 0, tableTurn: 37.5 })
@@ -738,7 +742,7 @@ describe('stored-data compatibility', () => {
       expect(frame.centre.y).toBeCloseTo(TWISTED_CENTRE.y, 5)
       // Saved running left, the other way from how it is now woven.
       expect(rowProgressOf(opened!, frameIdIn(opened))).toBe(0)
-      // Written back as version 20, its Palette in sections (ADR 0103), the centre in mm and the Table turn kept.
+      // Written back as version 21, its Palette in sections (ADR 0103), the centre in mm and the Table turn kept.
       const stored = JSON.parse(projectFileV15Placement)
       const written = JSON.parse(serializeProject(opened!))
       expect(written).toEqual(twistedAsWritten({ ...stored, projects: [{ ...stored.projects[0], ...inSections(stored.projects[0]) }] }, TWISTED_CENTRE))
@@ -798,6 +802,42 @@ describe('stored-data compatibility', () => {
       const [record] = parseRecords(libraryV11).values()
       const held = heldFromRecord(record!, () => false) as Project
       expect(rowProgressOf(held, frameIdIn(held))).toBe(3)
+    })
+
+    describe('Row progress counted by Drop (ticket 1438)', () => {
+      const counts = (project: Project) => framesOf(project).map(({ rowProgress }) => rowProgress)
+      // A pair of 2-drop Long diamonds in the second one's point, a 3-drop earring in its strands, a plain 2-drop Frame.
+      const byDrop = [15, 4, 2]
+
+      it('opens a version 20 file with the same rows done, a count inside a block at its start, and writes it back so', () => {
+        const [opened] = parseProjectsFile(projectFileV20Drop).projects
+        expect(counts(opened!)).toEqual(byDrop)
+        expect(opened).not.toHaveProperty('progressByDrop')
+        const written = serializeProject(opened!)
+        expect(JSON.parse(written)).toMatchObject({ version: FILE_VERSION, projects: [{ progressByDrop: true }] })
+        expect(parseProjectsFile(written).projects).toEqual([opened])
+      })
+
+      it('opens a version 21 file and a version 12 library as they are', () => {
+        const [opened] = parseProjectsFile(projectFileV21).projects
+        expect(counts(opened!)).toEqual(byDrop)
+        expect(parseProjectsFile(serializeProject(opened!)).projects).toEqual([opened])
+        const [record] = parseRecords(libraryV12).values()
+        expect(counts(heldFromRecord(record!, () => false) as Project)).toEqual(byDrop)
+      })
+
+      it('converts a version 11 library\'s count once, though it is saved, sealed and exported in its stored form', () => {
+        const [record] = parseRecords(JSON.stringify({ version: 11, patterns: JSON.parse(projectFileV20Drop).projects })).values()
+        const held = heldFromRecord(record!, () => false) as Project
+        expect(counts(held)).toEqual(byDrop)
+        // Unchanged since it was read, it is saved as it was stored.
+        const saved = JSON.stringify({ version: LIBRARY_VERSION, patterns: [JSON.parse(stampOf(held))] })
+        const [again] = parseRecords(saved).values()
+        const sealed = heldFromRecord(again!, () => true) as SealedProject
+        expect(counts(unsealProject(sealed))).toEqual(byDrop)
+        expect(counts(parseProjectsFile(serializeStoredProject(sealed.stored)).projects[0]!)).toEqual(byDrop)
+        expect(counts(parseProjectsFile(serializeProject(held)).projects[0]!)).toEqual(byDrop)
+      })
     })
 
     it('opens a version 17 file with its Last edited Frame, and writes it back the same (ticket 1220)', () => {

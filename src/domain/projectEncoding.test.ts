@@ -161,12 +161,12 @@ describe('encodeProject / decodeProject', () => {
     const decoded = decodeProject(JSON.parse(JSON.stringify(encodeProject(project))))
 
     // Beside it, the marks normalizeProject reads: the list its Background positions are in (ticket 1000), that each
-    // layer's Letters switch is its own (ticket 1092), the Frame's centre in mm as `centreMm`, its quarter turn read from
+    // layer's Letters switch is its own (ticket 1092), that Row progress counts by Drop (ticket 1438), the Frame's centre in mm as `centreMm`, its quarter turn read from
     // its angle (ticket 1237), and the Palette in its sections, each code beside it by hex (ADR 0103).
     const [canvas, { centre, quarterTurns: _turns, ...frame }] = project.layers as [CanvasLayer, FrameLayer]
     const { palette: _palette, paletteCodes: _codes, ...rest } = project
     const codes = Object.fromEntries(Object.entries(project.paletteCodes!).map(([hex, { code }]) => [hex, code]))
-    expect(decoded).toEqual({ ...rest, palette: [{ catalog: 'toho', colors: project.palette }], paletteCodes: codes, layers: [canvas, { ...frame, centreMm: centre }], backgroundPositions: 3, lettersByLayer: true })
+    expect(decoded).toEqual({ ...rest, palette: [{ catalog: 'toho', colors: project.palette }], paletteCodes: codes, layers: [canvas, { ...frame, centreMm: centre }], backgroundPositions: 3, lettersByLayer: true, progressByDrop: true })
   })
 
   it('does not fold the grid colors into a field of their own on the Project', () => {

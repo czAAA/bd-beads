@@ -89,11 +89,27 @@ function countKept(held: Partial<OwnRowProgress & SeenRowProgress> | undefined, 
   return fromLast ? held?.currentRowBack : held?.currentRow
 }
 
+/** A count saved when each row of a brick stitch top was a pass of its own, in the passes that weave its Drop rows together
+ * (ticket 1438): the passes whose every row it had done, so one inside a block goes back to the block's start. Any other
+ * Frame's passes hold a row, a strand or a join each, as they did, and keep their count. */
+function countInBlocks(count: number, { count: passes, stepOf, positionsOf }: RowOrder): number {
+  if (!stepOf) return count
+  let counted = 0
+  for (let pass = 0; pass < passes; pass += 1) {
+    counted += stepOf(pass)?.kind === 'row' ? new Set(positionsOf(pass).map(({ row }) => row)).size : 1
+    if (counted > count) return pass
+  }
+  return passes
+}
+
 /** Row progress as a stored Project holds it, read inside its Frame lying `quarters` quarter turns round and clamped to
- * the passes; what is no number is the first pass. */
-export function readRowProgress(stored: unknown, sheet: ShapedSheet, quarters: number): number {
-  const count = typeof stored === 'object' && stored !== null ? countKept(stored, sheet, quarters) : stored
-  return typeof count === 'number' && Number.isFinite(count) ? clampProgress(Math.round(count), sheet) : 0
+ * the passes; what is no number is the first pass. `byDrop`: saved counting a brick stitch top's block of Drop rows as
+ * one pass (ticket 1438). */
+export function readRowProgress(stored: unknown, sheet: ShapedSheet, quarters: number, byDrop: boolean): number {
+  const held = typeof stored === 'object' && stored !== null ? countKept(stored, sheet, quarters) : stored
+  if (typeof held !== 'number' || !Number.isFinite(held)) return 0
+  const count = Math.round(held)
+  return clampProgress(byDrop ? count : countInBlocks(count, rowOrderOf(sheet)), sheet)
 }
 
 /** Whether Row progress is on and a pass is done: the Frame is then held still, since the passes belong to it

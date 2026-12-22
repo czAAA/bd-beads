@@ -69,6 +69,10 @@ export interface LayeredProject extends Omit<Project, 'layers' | 'palette' | 'pa
   /** Whether each layer's Letters switch is its own (ticket 1092). Absent on one stored before it, whose layers shared
    * the Frame's: its Canvas opens with Letters off, as it never showed any. */
   lettersByLayer?: boolean
+  /** Whether a Row progress count takes a brick stitch top's block of Drop rows as one pass (ticket 1438). Absent on one
+   * stored before it, whose count took each row: it is converted as it is read, so a count is converted once, whatever
+   * keeps or copies its stored form (a sealed Project, the closing note, a library file). */
+  progressByDrop?: boolean
 }
 
 /** A Project in any shape a store or file has held it in, for normalizeProject to read. */
@@ -113,13 +117,13 @@ function legacyRotation(project: ProjectWithLegacyFields): Rotation {
  * wrote it, and never re-saves them. One saved before its layers opens looking as it did (`layeredOf`). */
 export function normalizeProject(stored: StoredProject): Project {
   const layered = isLayered(stored) ? stored : layeredOf(stored)
-  const { layers: storedLayers, palette: storedPalette, removedDefaults: _removed, paletteCodes: storedCodes, paletteLetters: storedLetters, mirror: storedMirror, referenceImage: storedReference, backgroundPositions, lettersByLayer, ...rest } = layered
+  const { layers: storedLayers, palette: storedPalette, removedDefaults: _removed, paletteCodes: storedCodes, paletteLetters: storedLetters, mirror: storedMirror, referenceImage: storedReference, backgroundPositions, lettersByLayer, progressByDrop, ...rest } = layered
   const [storedCanvas, ...storedFrames] = storedLayers as [StoredLayer, ...StoredLayer[]]
   // Positions stored before ticket 1000 are in the list of five: read once, moved to their nearest kept one.
   const earlierBackgrounds = backgroundPositions !== BACKGROUND_POSITIONS
   const canvas = readCanvas(lettersByLayer === true ? storedCanvas : { ...storedCanvas, letters: undefined }, layered.id, earlierBackgrounds)
   // Every Frame the list holds is kept, though the app makes and shows one (ADR 0079).
-  const read = storedFrames.map((stored, index) => readFrame(stored, canvas, `${layered.id}:frame${index > 0 ? index + 1 : ''}`, earlierBackgrounds))
+  const read = storedFrames.map((stored, index) => readFrame(stored, canvas, `${layered.id}:frame${index > 0 ? index + 1 : ''}`, earlierBackgrounds, progressByDrop === true))
   const frames = read.map(({ frame }) => frame)
 
   // A Palette saved before its sections is sorted into them by the woven layer's Bead (ADR 0103), read with its id as
@@ -212,7 +216,7 @@ function readCanvas(stored: StoredLayer, projectId: string, earlierBackground: b
 /** The Frame a store or file holds, its Row progress read inside it; one without a Weave this build knows takes the
  * Canvas's (ticket 492). Version 18 keeps a quarter turn and centre in mm; 15 to 17 an angle and centre in bead widths,
  * older ones quarter turns and Canvas position (ticket 1185): each opens where it was, its angle rounded to a quarter turn. */
-function readFrame(stored: StoredLayer, canvas: CanvasLayer, fallbackId: string, earlierBackground: boolean): { frame: FrameLayer; rounded: boolean } {
+function readFrame(stored: StoredLayer, canvas: CanvasLayer, fallbackId: string, earlierBackground: boolean, progressByDrop: boolean): { frame: FrameLayer; rounded: boolean } {
   const layer = readLayer(stored, fallbackId, isTechnique(stored.technique) ? readWeave(stored.technique, stored) : weaveOf(canvas), earlierBackground)
   const { rows = 0, columns = 0, folded, name } = stored
   const laid = readFrameShape(stored, weaveOf(layer))
@@ -241,7 +245,7 @@ function readFrame(stored: StoredLayer, canvas: CanvasLayer, fallbackId: string,
     rowProgress: 0,
   }
   const shaped: ShapedSheet = { ...withCell(weaveOf(layer), beadCell(layer.bead, layer.technique)), ...laid, ...(turns ? { quarterTurns: turns } : {}), rows, columns }
-  return { frame: { ...frame, rowProgress: readRowProgress(stored.rowProgress, shaped, nearestQuarterTurn(angle) / 90) }, rounded: !current && off % 90 !== 0 }
+  return { frame: { ...frame, rowProgress: readRowProgress(stored.rowProgress, shaped, nearestQuarterTurn(angle) / 90, progressByDrop) }, rounded: !current && off % 90 !== 0 }
 }
 
 /** Where an older Frame lies on the Table, in mm from the Canvas's origin: its saved centre in the Canvas's bead widths,

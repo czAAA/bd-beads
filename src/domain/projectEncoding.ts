@@ -39,7 +39,7 @@ export type EncodedLayer = Omit<StoredLayer, 'beads' | 'folded' | 'quarterTurns'
 /** A Project as a file (version 13) and the library (version 6) store it (ticket 0664): what is one per file, and its
  * layers in order, the Canvas first; how many backgrounds the list their positions are in held (ticket 1000); since file
  * version 16 (library 8) its Palette in sections (ADR 0103). */
-export type EncodedProject = Omit<Project, 'layers' | 'palette' | 'paletteCodes'> & Pick<LayeredProject, 'backgroundPositions' | 'lettersByLayer'> & ReturnType<typeof storedPalette> & { layers: EncodedLayer[] }
+export type EncodedProject = Omit<Project, 'layers' | 'palette' | 'paletteCodes'> & Pick<LayeredProject, 'backgroundPositions' | 'lettersByLayer' | 'progressByDrop'> & ReturnType<typeof storedPalette> & { layers: EncodedLayer[] }
 
 /** A Project as stored before the Canvas (ADR 0009's original shape): `columns` × `rows` cells as row-major runs.
  * Read only. */
@@ -236,15 +236,15 @@ function decodeFrame({ encodedBeads, encodedFolded, kind, ...place }: EncodedFra
   return { ...place, ...(isFrameShape(kind) ? { shape: kind } : {}), beads: decodeBeads(encodedBeads), ...(folded && hasBeads(folded) ? { folded } : {}) }
 }
 
-/** A Project as a file and the library store it (ticket 0664): layer settings at their defaults left out, beads compact,
- * a Frame's place on the Table (ticket 1237), Background positions of the list of three (ticket 1000), each layer's own
- * Letters switch (ticket 1092), and the Palette in its sections (file version 16, ADR 0103). */
+/** A Project as a file and the library store it (ticket 0664): default layer settings left out, beads compact, a Frame's
+ * place on the Table (1237), Background positions of the list of three (1000), each layer's own Letters switch (1092), Row
+ * progress counted by Drop (1438), and the Palette in its sections (file version 16, ADR 0103). */
 export function encodeProject(project: Project): EncodedProject {
   const [{ origin, ...canvas }, ...frames] = project.layers
   // A file's Table has its origin at the Canvas's: each Frame's centre is kept from there (ticket 1188).
   const centreOf = (frame: FrameLayer) => ({ x: frame.centre.x - (origin?.x ?? 0), y: frame.centre.y - (origin?.y ?? 0) })
   const { palette, paletteCodes, ...rest } = project
-  return { ...rest, ...storedPalette(palette, paletteCodes), backgroundPositions: BACKGROUND_POSITIONS, lettersByLayer: true, layers: [encodeLayer(canvas), ...frames.map((frame) => encodeFrame(frame, centreOf(frame)))] }
+  return { ...rest, ...storedPalette(palette, paletteCodes), backgroundPositions: BACKGROUND_POSITIONS, lettersByLayer: true, progressByDrop: true, layers: [encodeLayer(canvas), ...frames.map((frame) => encodeFrame(frame, centreOf(frame)))] }
 }
 
 function encodeLayer(layer: Project['layers'][number]): EncodedLayer {
@@ -263,7 +263,7 @@ function encodeFrame(frame: FrameLayer, centre: { x: number; y: number }): Encod
   return { ...encodeLayer(rest as FrameLayer), centreMm: { x: roundedMm(centre.x), y: roundedMm(centre.y) } }
 }
 
-/** The Project a file version 13 to 19 or library version 6 to 11 value holds (ticket 0664); it still goes through
+/** The Project a file version 13 to 21 or library version 6 to 12 value holds (ticket 0664); it still goes through
  * normalizeProject. A Frame stored before version 15 has its orientation read back as its quarter turns on the Canvas. */
 export function decodeProject(encoded: EncodedProject): LayeredProject {
   const [canvas, ...frames] = encoded.layers.map(decodeLayer)

@@ -264,9 +264,9 @@ describe('the library in IndexedDB', () => {
     })
   })
 
-  it('opens a record of format 1 from the stored-data fixtures as the Project it holds', async () => {
+  it.each(Array.from({ length: RECORD_FORMAT }, (_none, index) => index + 1))('opens a record of format %i from the stored-data fixtures as the Project it holds', async (format) => {
     await startTab()
-    await putRecord(recordFixture)
+    await putRecord({ ...recordFixture, format })
     localStorage.setItem(STORAGE_KEY, libraryV5)
     const expected = loadProjects().find((project) => project.id === recordFixture.id)
     localStorage.removeItem(STORAGE_KEY)

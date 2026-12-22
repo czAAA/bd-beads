@@ -386,6 +386,15 @@ describe('the current pass\'s mark on a Fringe earring (ticket 1371)', () => {
     }
   })
 
+  it.each([0, 1])('is on every row of a 2-drop top\'s block, and on the one row of a short one, turned %i quarters (ticket 1438)', (turns) => {
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { ...settings, topRows: 5 }, centre: { row: 20, column: 30 }, weave: { technique: 'brick', techniqueSettings: { brickDrop: 2 } } } }, ref)
+    if (placed.kind !== 'changed') throw new Error(placed.kind)
+    const project = turns ? rotateFrame(placed.project, ref)! : placed.project
+    const shown = [0, 1, 2, 3].map((pass) => marked(project, pass).numbers.map(Number).sort())
+    // The base row is the 5th from the tip, the 1st from the left once turned; the 4th pass is the first strand.
+    expect(shown).toEqual(turns ? [[1, 2], [3, 4], [5], [1]] : [[4, 5], [2, 3], [1], [1]])
+  })
+
   describe('on a Looped fringe (ticket 1437)', () => {
     const looped = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 7, fringeStyle: 'looped', loopDrop: 1 }, centre: { row: 20, column: 30 }, weave: { technique: 'brick' } } }, ref)
     if (looped.kind !== 'changed') throw new Error(looped.kind)
