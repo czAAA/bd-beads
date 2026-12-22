@@ -5,7 +5,7 @@ import { ramp, type Role, type RoleBead } from './roles'
 const STRAND_ROW = 1000
 
 /** What the Fox rule reads of a Fringe earring's settings. */
-export interface FoxSettings {
+interface FoxSettings {
   topWidth: number
   topRows: number
   /** A straight or V fringe's longest strand; a Looped fringe has none. */

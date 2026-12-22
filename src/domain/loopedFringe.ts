@@ -19,9 +19,12 @@ export interface FringeLoop {
   beads: LoopBead[]
 }
 
+/** A rounding error's worth: what a count or an angle may miss its whole by. */
+const ROUNDING = 1e-9
+
 /** How many beads a half circle holds: each turned to it, they meet at their inner corners. */
 function beadsRound(radius: number, depth: number): number {
-  return Math.max(1, Math.floor(Math.PI / (2 * Math.atan(depth / 2 / (radius - 0.5))) + 1e-9))
+  return Math.max(1, Math.floor(Math.PI / (2 * Math.atan(depth / 2 / (radius - 0.5))) + ROUNDING))
 }
 
 /** The loops of a fringe: a half circle each, over `drop` straight beads a side. A loop hangs a bead's width outside the
@@ -48,7 +51,7 @@ export function nestedLoops(width: number, drop: number, depth: number): FringeL
       const named = { row: Math.min(at, fromRight), column: left ? from : to }
       if (named.row < drop) return { ...named, x: middle + (left ? -radius : radius), y: (named.row + 0.5) * depth, angle: 0 }
       const round0 = Math.PI * (1 - (at - drop + 0.5) / round)
-      return { ...named, x: middle + radius * Math.cos(round0), y: centre + radius * Math.sin(round0), angle: round0 > Math.PI / 2 + 1e-9 ? round0 - Math.PI : round0 }
+      return { ...named, x: middle + radius * Math.cos(round0), y: centre + radius * Math.sin(round0), angle: round0 > Math.PI / 2 + ROUNDING ? round0 - Math.PI : round0 }
     })
     return { from, to, beads }
   }).reverse()
