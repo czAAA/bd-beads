@@ -661,7 +661,7 @@ export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TO
       const [side, tip] = [under.seam(inset - 0.5), { x: dx + (topWidth - 1) / 2, y: under.seam(topWidth) }]
       const [left, right] = [{ x: dx + inset - 0.5, y: side }, { x: dx + topWidth - inset - 0.5, y: side }]
       seams.push(...(tip.y === side ? [[left, right] as const] : [[left, tip] as const, [right, tip] as const]))
-      if (top.lines === 'columns') for (let column = 0; column < topWidth; column += 1) if (blockOut(topWidth, top.drop, column) % 2) lower.push(column + columns)
+      if (top.lines === 'columns') lower.push(...Array.from({ length: topWidth }, (_unused, column) => column).filter((column) => blockOut(topWidth, top.drop, column) % 2 > 0).map((column) => column + columns))
     }
     earring(0)
     if (pair) earring(1)

@@ -120,8 +120,11 @@ describe('Fox on an Arrowhead top (ticket 1434)', () => {
     const last = new Map(roles.filter(({ row }) => row >= 1000).map(({ column, role }) => [column, role]))
     expect(new Set(last.values())).toEqual(new Set(['tip']))
     expect(new Set(roles.filter(({ row }) => row < 1000).map(({ role }) => role))).toEqual(new Set(['ground', 'body', 'accent']))
-    // The top's dark goes on down the middle strands, never the whole fringe's.
-    if (topWidth < 9 || lowerRows > 4) return
+  })
+
+  it.each([4, 3])('takes the top\'s dark on down the middle strands with %i Lower rows, never the whole fringe', (lowerRows) => {
+    const given = { topWidth: 17, topRows: 17, lowerRows, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 66, fringeStep: 3 } as const
+    const roles = foxEarring(fringeLayout(given, BRICK, 1.3 / 1.6), given)
     const firsts = roles.filter(({ row }) => row === 1000).map(({ role }) => role)
     expect([firsts[0], firsts[Math.floor(firsts.length / 2)], firsts.at(-1)]).toEqual(['body', 'ground', 'body'])
   })
