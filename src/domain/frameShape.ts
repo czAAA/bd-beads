@@ -296,7 +296,6 @@ export function rowOrderOf(sheet: ShapedSheet): RowOrder {
   return rulesOf(sheet).rowOrder(sheet)
 }
 
-/** Its first; none for a Frame without a shape. */
 export function sizeSettingOf(frame: Pick<FrameSheet, 'shape'>): Readonly<FrameSetting> | undefined {
   return frameShapeOf(frame)?.settings[0]
 }

@@ -422,7 +422,7 @@ export interface FringeSettings {
  * nothing is renamed when Top rows, Fringe length or Fringe step change. */
 const STRAND_ROW = 1000
 
-/** So a pair's beads keep their names as Width changes. A shortcut: a Width is at most 30, so no earring reaches it. */
+/** So a pair's beads keep their names as Width changes. A shortcut: a Width is at most 75, so no earring reaches it. */
 export const SECOND_EARRING_COLUMN = 1000
 
 /** In bead widths. */

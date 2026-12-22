@@ -138,8 +138,8 @@ export function beadsBox(geometry: Pick<WeaveGeometry, 'box'>, { row, column, ro
   return { x, y, width: Math.max(...corners.map((box) => box.x + box.width)) - x, height: Math.max(...corners.map((box) => box.y + box.height)) - y }
 }
 
-/** Than its neighbours, the way the Frame's own lines are counted: peyote's shifted columns, half a bead lower. None
- * where the line's beads lie level, which weaves even beads first. */
+/** Whether the bead at `along` a line sits further on than its neighbours, as the Frame's own lines are counted:
+ * peyote's shifted columns, half a bead lower. None where the line's beads lie level, which weaves even beads first. */
 type FurtherAlong = (along: number) => boolean | undefined
 
 /** Lines are counted from the Frame's first in weaving order. `twoPasses` is peyote's: the beads nearer the lines

@@ -224,7 +224,6 @@ export function withLayer(project: Project, layer: Layer, change: LayerChange): 
   return withFrameById(project, layer, () => ({ ...frame, ...(kept ? { name: kept } : {}) }))
 }
 
-/** The Canvas still first. */
 function mapLayers(layers: Project['layers'], change: <T extends LayerFields>(layer: T) => T): Project['layers'] {
   return [change(layers[0]), ...framesOf({ layers }).map(change)]
 }

@@ -12,7 +12,6 @@ export const PROJECT_SORTS = ['edited', 'created', 'name', 'size'] as const
 export type ProjectSort = (typeof PROJECT_SORTS)[number]
 export const DEFAULT_PROJECT_SORT: ProjectSort = 'edited'
 
-/** A sealed Project's too. */
 export const nameOf = (entry: Row) => (isSealedRow(entry) ? entry.name : projectNameOf(entry))
 
 /** `bytes` is each Project's stored size by id. Ties fall back to the last save, then to where they were, so it
@@ -32,7 +31,6 @@ export function sortedRows<T extends Row>(rows: readonly T[], sort: ProjectSort,
 /** Its Canvas's; a sealed Project is never decoded, so it has none. */
 export const techniqueOfRow = (entry: Row): Technique | undefined => (isSealedRow(entry) ? undefined : heldWeave(entry, 'canvas').technique)
 
-/** In the app's order. */
 export function techniquesIn(rows: readonly Row[]): Technique[] {
   const held = new Set(rows.map(techniqueOfRow))
   return TECHNIQUES.filter((technique) => held.has(technique))

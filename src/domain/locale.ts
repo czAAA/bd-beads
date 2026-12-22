@@ -3,7 +3,6 @@ export const LOCALES = ['en', 'ru', 'uk', 'be', 'zh', 'es', 'pl'] as const
 
 export type Locale = (typeof LOCALES)[number]
 
-/** "EN", "ZH". */
 function localeCode(locale: Locale): string {
   return locale.toUpperCase()
 }

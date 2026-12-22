@@ -322,8 +322,7 @@ function placedCustomFrame(project: Project, placement: CustomPlacement, ref: Fr
   return touchFrameSheet(project, { ...sheet, angle: 90 * turns, beads: beadsOn(beads, customGeometry(project, sheet, ref)), rowProgress: 0 }, { anew: true, frame: ref })
 }
 
-/** `before` is the Project the Frame's place is read from (the one before its Bead changed). Beads with no position
- * in the layout fold, kept by their position's name, until a layout has it again. */
+/** Beads with no position in the layout fold, kept by their position's name, until a layout has it again. */
 function resettled<T extends FrameSheet & { centre: TablePoint }>(project: Project, frame: T, settings: FrameSettings, quarterTurns: QuarterTurns | undefined, _before: Project, ref: FrameRef): Omit<T, 'quarterTurns' | 'folded'> & FrameSheet {
   const sheet = customSheet(project, frame.shape!, settings, frame.centre, quarterTurns, heldWeave(project, ref), ref)
   const { quarterTurns: _turned, folded: _folded, ...rest } = frame

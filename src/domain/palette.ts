@@ -136,7 +136,6 @@ export interface PaletteCode {
 /** By the swatch's hex: a hex names one swatch, one code and one section, as beads store only their hex (ADR 0103). */
 export type PaletteCodes = Readonly<Record<string, PaletteCode>>
 
-/** By hex. */
 export function codesOfColors(colors: readonly PaletteColor[]): PaletteCodes {
   return Object.fromEntries(colors.flatMap((color) => (color.code && color.catalog ? [[color.hex, { catalog: color.catalog, code: color.code }]] : [])))
 }

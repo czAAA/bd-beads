@@ -69,12 +69,10 @@ function dayTotal(log: ActivityLog, day: string): number {
   return Object.values(log[day] ?? {}).reduce((sum, count) => sum + count, 0)
 }
 
-/** The busiest first. */
 export function projectsOnDay(log: ActivityLog, day: string): [id: string, count: number][] {
   return Object.entries(log[day] ?? {}).sort((a, b) => b[1] - a[1])
 }
 
-/** "Last year", or one calendar year. */
 export type MapRange = 'last-year' | number
 
 interface MapDay {
@@ -82,7 +80,6 @@ interface MapDay {
   count: number
   /** 0 for nothing, then 1 to 4 by the day's share of the busiest day shown. */
   level: 0 | 1 | 2 | 3 | 4
-  /** After today. */
   upcoming: boolean
 }
 

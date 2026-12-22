@@ -107,9 +107,9 @@ export function beadCount(beads: BeadMap): number {
   return count
 }
 
-/** Holds the last box worked out: an edit's next set shares every row it did not touch, so its box is grown from
- * that one's by the changed rows alone (ADR 0080). */
 const boundsCache = new WeakMap<BeadMap, { box: Rect | undefined }>()
+/** Kept because an edit's next set shares every row it did not touch, so its box is grown from this one's by the
+ * changed rows alone (ADR 0080). */
 let lastBounds: { beads: BeadMap; box: Rect | undefined } | undefined
 
 /** Decoding knows the box from the stored runs, so a huge layer is never walked for it. */

@@ -50,7 +50,6 @@ export function pushHistory<T>(history: History<T>, snapshot: T, cap?: HistoryCa
 
 export interface HistoryStep<T> {
   history: History<T>
-  /** To restore. */
   snapshot: T
 }
 

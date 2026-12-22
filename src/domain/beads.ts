@@ -287,7 +287,6 @@ function withDelica11Corrected(copy: Bead): Bead {
   return copy.id === 'miyuki/delica/11-0' && copy.widthMm === 1.6 && copy.heightMm === 1.3 ? { ...copy, widthMm: 1.3, heightMm: 1.6 } : copy
 }
 
-/** The first of each key is kept, in order. */
 export function uniqueBy<T>(items: readonly T[], key: (item: T) => string): T[] {
   return items.filter((item, index) => items.findIndex((other) => key(other) === key(item)) === index)
 }

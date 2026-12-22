@@ -2,7 +2,6 @@ export type Tool = 'paint' | 'fill' | 'select' | 'piece' | 'erase' | 'hand'
 
 /** On besides the tool in hand. */
 export interface ToolModes {
-  /** Pick color from canvas is on. */
   picking?: boolean
   /** A drag moves the Canvas and the bead marker gives way to the grab cursor. */
   spaceHeld?: boolean

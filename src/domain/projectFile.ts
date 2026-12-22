@@ -73,8 +73,8 @@ export interface ProjectFileContents {
   motifFile: boolean
 }
 
-/** `stored` are Projects already in the library's stored form, which each file version reads as its own, joined as
- * strings so a sealed Project is never decoded. */
+/** `stored` are in the library's stored form, joined as strings so a sealed Project is never decoded. Safe because its
+ * versions encode a Project as file versions do: 9 as 17, and 6 to 8 read as 13, 15 or 16. */
 function serialize(kind: ProjectFile['kind'], projects: Project[], stored: readonly string[] = [], pictures: FilePictures = {}, shelf: Shelf = [], activity: ActivityLog = {}): string {
   const encoded = [...projects.map((project) => JSON.stringify(encodeProject(project))), ...stored]
   const pictured = Object.keys(pictures).length > 0 ? `,"pictures":${JSON.stringify(pictures)}` : ''

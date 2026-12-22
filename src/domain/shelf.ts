@@ -43,7 +43,6 @@ export interface Motif {
   colorCatalog?: string
   /** Trimmed to the box round them, in reading order; the rest are holes. */
   cells: MotifCell[]
-  /** By hex. */
   codes: PaletteCodes
   addedAt: number
 }
@@ -100,7 +99,6 @@ export function frameMotif(project: Project, ref: FrameRef, made: { id: string; 
   return block && block.colors.some((line) => line.some(Boolean)) ? motifOf(project, ref, block, made) : undefined
 }
 
-/** The box round its beads. */
 export function motifSize(motif: Pick<Motif, 'cells'>): { rows: number; columns: number } {
   let rows = 0
   let columns = 0
@@ -129,7 +127,6 @@ export function freeMotifName(shelf: Shelf, nameOf: (number: number) => string):
   return nameOf(number)
 }
 
-/** At its section's end. */
 export function addMotif(shelf: Shelf, motif: Motif): { shelf: Shelf; refused?: ShelfRefusal } {
   if (motif.cells.length === 0) return { shelf, refused: 'empty' }
   if (tooBig(motif)) return { shelf, refused: 'too-big' }
