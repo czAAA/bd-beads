@@ -15,28 +15,23 @@ import type { ShownArticle } from './articles'
 import { demoKind, demosOf } from './demos'
 import { DRAWINGS } from './drawings'
 
-// An Article's page (tickets 1392, 1410; Academy card, An article): the Academy pill, the head and body as the
-// markdown says, Try it in the editor, the tiles to the Articles before and after, and the bar of its main headings
-// along the bottom. A live demo (ticket 1397) and what it draws with load only where an Article has one.
+// A live demo and what it draws with load only where an Article has one.
 const props = defineProps<{
   shown: ShownArticle
-  /** Every Article in the language, for the tiles to the one before and after. */
+  /** For the tiles to the one before and after. */
   articles: ShownArticle[]
-  /** The editor's address, which Try it in the editor opens in this tab. */
   editor: string
-  /** The Stage chosen on the index, which the pill and the tiles keep in their addresses. */
+  /** The pill and the tiles keep it in their addresses. */
   stage?: Stage
 }>()
 const emit = defineEmits<{
-  /** Open editor from here, or Try it in the editor on an Article with a demo: the editor on a copy of its Project. */
   openDemoCopy: [project: Project]
 }>()
 const { t, locale } = useI18n()
 const ArticleDemo = defineAsyncComponent(() => import('./ArticleDemo.vue'))
 
-/** The Article's first demo, whose Project Try it in the editor opens; none where it has no demo. */
+/** None where it has no demo. */
 const firstDemo = computed(() => demosOf(props.shown.article).find((name) => demoKind(props.shown.slug, name) !== 'run'))
-/** Try it in the editor on an Article with a demo: the editor on a copy of its Project, as its Open editor from here. */
 async function tryDemo(name: string): Promise<void> {
   let project: Project
   try {
@@ -50,22 +45,20 @@ async function tryDemo(name: string): Promise<void> {
 }
 
 const outline = computed(() => outlineOf(props.shown.article))
-/** Each block with the address of its heading, if it is one. */
 const blocks = computed(() => {
   let heading = 0
   return props.shown.article.blocks.map((block) => ({ block, id: block.kind === 'heading' ? outline.value[heading++]!.id : undefined }))
 })
 const around = computed(() => neighbours(props.articles, props.shown.slug))
-/** An Article's address, keeping the chosen Stage. */
 const addressOf = (slug?: string) => academyUrl(pagesBase(), slug, props.stage)
-/** A picture's address: under the build's base, never in a language's folder. */
+/** Under the build's base, never in a language's folder. */
 const pictureUrl = (file: string) => `${import.meta.env.BASE_URL}academy/pictures/${file}`
 
 /** How far down the window a heading has reached once it is being read (px): the strip, `--space-16` and a line. */
 const READ_LINE = 140
-/** How close to the page's end counts as its end (px), for a browser's fractional scroll. */
+/** px, for a browser's fractional scroll. */
 const BOTTOM_SLACK = 2
-/** The main headings, the Article's steps; an Article with fewer than two has no bar. */
+/** An Article with fewer than two has no bar. */
 const steps = computed(() => stepsOf(outline.value))
 const barred = computed(() => steps.value.length >= 2)
 const step = ref(0)
@@ -78,7 +71,7 @@ function followReading() {
   step.value = atEnd && tops.length ? last : Math.max(0, headingBeingRead(tops, READ_LINE))
   position.value = atEnd && tops.length ? last : readingPosition(tops, READ_LINE)
 }
-/** A press on a dot, Back or Next: to the heading, kept in the address as a link to its id is. */
+/** Kept in the address, as a link to the heading's id is. */
 function goTo(index: number) {
   const id = steps.value[index]?.id
   if (!id) return
@@ -148,8 +141,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* The Academy card's An article: the pill top left, then the article (at most 680px, paragraphs at most 64ch); the bar of
- * its headings is fixed to the window's bottom, and the page leaves its height under the article's last words. */
+/* The page leaves the fixed bar's height under the article's last words. */
 .academy-article {
   --scroll-below-strip: calc(var(--strip-height) + var(--space-16));
 
@@ -225,7 +217,6 @@ onBeforeUnmount(() => {
   color: inherit;
 }
 
-/* A picture sits on `board`, `radius-sm`, 12px in, its caption under it in `type-meta`, `muted`. */
 .academy-article__figure {
   margin: var(--space-16) 0;
 }
@@ -266,7 +257,6 @@ onBeforeUnmount(() => {
   margin-top: var(--space-32);
 }
 
-/* Back and Next side by side: two tiles on `elevated`, at least 64px; Next on the right, aligned right. */
 .academy-article__tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;

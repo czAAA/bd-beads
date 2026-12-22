@@ -3,7 +3,6 @@ import type { Hand } from '../../../homepage/inside/hand'
 import { demoSwatchId } from '../../../homepage/inside/demoProjects'
 import { beadsOn, pickSwatch } from '../../../homepage/inside/handSteps'
 
-/** The Palette opened from the Tool pill, a color picked, then Paint with it along a line. */
 export default async function palette(hand: Hand): Promise<void> {
   await closeUp(hand)
   await pickSwatch(hand, demoSwatchId('R'))

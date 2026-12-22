@@ -2,14 +2,11 @@
 import { computed } from 'vue'
 import { techniqueGeometry, type Technique } from '../domain/weave'
 
-// A small piece of beads (ticket 1394; Academy card, Article card): a From pattern to piece Article's picture, three
-// rows of Delicas laid as its Technique's geometry staggers them, a plain grid for every Technique. Decoration only.
 const props = defineProps<{ technique: Technique | 'all' }>()
 
-/** A bead's box, a Delica seen from above, and the gap of thread between beads. */
+/** A Delica seen from above. */
 const [BEAD_W, BEAD_H, GAP] = [9, 10, 1]
 const [COLUMNS, ROWS] = [7, 3]
-/** The band's colors, by row and column: a stripe of `accent` through `muted` with an `accent-2` bead at its heart. */
 const color = (row: number, column: number) =>
   row === 1 && column === 3 ? 'accent-2' : row === 1 || (row + column) % 4 === 0 ? 'accent' : 'muted'
 
