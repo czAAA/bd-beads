@@ -197,10 +197,9 @@ function strandsASide(width: number): number {
   return Math.floor((width - 1) / 2)
 }
 
-/** A Fringe earring's settings kept together: its top's (ticket 0814), and a V fringe's length moved with a changed Width,
- * a Fringe step for each strand the V gains or loses on a side, less the rows a diamond's middle strand then starts
- * lower (ticket 1433), so its outer strands keep their length and the V reaches the edges (tickets 0816, 1431). A Slanted
- * fringe's moves a step for each strand at all, so its shortest keeps its length (ticket 1432). */
+/** A Fringe earring's settings kept together: its top's (ticket 0814), and Fringe length moved with a changed Width, a
+ * Fringe step for each strand a V gains or loses on a side (tickets 0816, 1431) or a Slanted fringe at all (1432), less
+ * the rows a diamond's middle strand then starts lower (1433), so the shortest strands keep their length. */
 function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
   const top = settledFringeTop(read, weave, before)
   // Only a V and a Slanted fringe have a Fringe step (`settingsIn`).

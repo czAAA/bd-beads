@@ -735,10 +735,9 @@ function reflectedAcross({ x, y }: LayoutPoint, centre: LayoutPoint, angle: numb
   return { x: centre.x + 2 * along * Math.sin(angle) - dx, y: centre.y - 2 * along * Math.cos(angle) - dy }
 }
 
-/** A Custom frame's images (ticket 0706) under its own Axes: the bead's centre reflected across a straight line through
- * the layout's centre or turned about it by the fold (in Mirror mode its reflection across the first mirror line turned
- * too), the bead whose outline holds each point taking it, never one beside it: past the end of a Slanted fringe's shorter
- * strand there is none (ticket 1432). A straight line in Repeat maps nothing. */
+/** A Custom frame's images (ticket 0706): the bead's centre reflected across a straight line through the layout's centre
+ * or turned about it by the fold (in Mirror mode its reflection turned too), each on the bead whose outline holds it, none
+ * past the end of a Slanted fringe's shorter strand (ticket 1432). A straight line in Repeat maps nothing. */
 function layoutImages(layout: FrameLayout, setting: MirrorSetting): PositionImages | undefined {
   const { symmetry, centre, pair } = layout
   if (!symmetry) return undefined
