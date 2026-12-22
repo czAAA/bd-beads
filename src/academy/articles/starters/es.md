@@ -14,7 +14,7 @@ order: 2
 Un punto de partida es un diseño para un marco, dibujado al tamaño que elijas. Hay cuatro grupos:
 
 - **Formas**: triángulo, cuadrado alabeado, cometa, estrella y kaleidociclo, tejidos en paneles unidos por costuras. Todos llevan la marca **Beta**.
-- **Pendientes**: una parte superior en punto ladrillo con un hilo bajo cada cuenta de la fila base, con fleco recto, en V o en «V larga», que cae en una punta pronunciada. En el «Fleco en bucles», en lugar de hilos cuelgan bucles uno dentro de otro, y cada uno une dos cuentas de la fila base. El «Rombo superior» vuelve a estrecharse hasta una punta bajo su fila más ancha, y los hilos cuelgan de sus dos bordes inferiores.
+- **Pendientes**: una parte superior en punto ladrillo con un hilo bajo cada cuenta de la fila base, con fleco recto, en V o en «V larga», que cae en una punta pronunciada. En el «Fleco en bucles», en lugar de hilos cuelgan bucles uno dentro de otro, y cada uno une dos cuentas de la fila base. El «Rombo superior» vuelve a estrecharse hasta una punta bajo su fila más ancha, y los hilos cuelgan de sus dos bordes inferiores. En el «Fleco en diagonal» los hilos se alargan de un lado al otro, y el segundo pendiente es el reflejo del primero.
 - **Anillos**: rayas, galones, rombos o cuadros.
 - **Pulseras**: los mismos cuatro diseños, como una tira para la muñeca.
 

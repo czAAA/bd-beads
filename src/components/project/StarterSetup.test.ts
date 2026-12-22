@@ -161,6 +161,12 @@ describe('the Starter setup', () => {
     expect(text(mountSetup('vFringe'), 'starter-size-label-fringeLength')).toContain('beads, longest strand')
   })
 
+  it('names a Slanted fringe\'s Fringe step by how much longer each strand is than the one before (ticket 1432)', () => {
+    const wrapper = mountSetup('slantedFringe')
+    expect(text(wrapper, 'starter-size-label-fringeLength')).toContain('beads, longest strand')
+    expect(text(wrapper, 'starter-size-label-fringeStep')).toContain('beads longer, strand by strand')
+  })
+
   it('says why a Diamond top narrows on a high Drop (ticket 1433)', async () => {
     const wrapper = mountSetup('diamondTop')
     for (let drop = 1; drop < 9; drop += 1) await press(wrapper, 'starter-brick-drop-more')

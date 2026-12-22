@@ -1,4 +1,4 @@
-import { LOWER_ROW, SECOND_EARRING_COLUMN, type FrameLayout } from '../frameLayout'
+import { LOWER_ROW, SECOND_EARRING_COLUMN, type FrameLayout, type FringeSettings } from '../frameLayout'
 import { ramp, type Role, type RoleBead } from './roles'
 
 /** The strand beads are named from this row down (`fringeLayout`). */
@@ -8,8 +8,9 @@ const STRAND_ROW = 1000
 interface FoxSettings {
   topWidth: number
   topRows: number
-  /** A straight or V fringe's longest strand; a Looped fringe has none. */
+  /** The longest strand of any fringe but a Looped one, which has none. */
   fringeLength?: number
+  fringeStyle?: FringeSettings['fringeStyle']
 }
 
 /** The two dots on the top's middle line: where each sits up the top (a fraction of its height) and how wide it grows
@@ -26,7 +27,7 @@ const LOOP_STOPS = [[0, 'ground'], [0.2, 'ground'], [0.4, 'body'], [0.55, 'body'
 /** The Fox Fringe earring (ticket 1336): a dark top with two round dots on its middle line, its dark carried down the
  * strands as a point, then an ombré along each strand's own length, so a V's bands follow the V, or loop by
  * loop from the innermost out (ticket 1436). Mirror-symmetric, read from bead centres, so every top and both earrings work. */
-export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, fringeLength = 0 }: FoxSettings): RoleBead[] {
+export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, fringeLength = 0, fringeStyle }: FoxSettings): RoleBead[] {
   const mid = (width - 1) / 2
   const pairX = layout.pair?.x ?? 0
   // From the top alone: a Looped fringe's outermost loop reaches a hair past it.
@@ -46,7 +47,9 @@ export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, frin
     return Math.hypot(dx, h - centre) <= radius + 0.05
   }
   const looped = layout.panels.some(({ loop }) => loop)
-  const reach = Math.max(1, Math.round(0.42 * fringeLength))
+  const slanted = fringeStyle === 'slanted'
+  // How far down a strand the top's dark runs; a Slanted fringe's by the strand's own length, so short ones end in the tip.
+  const reachOf = (length: number) => Math.max(1, Math.round(0.42 * (slanted ? length : fringeLength)))
   // A Looped fringe's rings on one side, its odd Width's middle strand the innermost.
   const rings = Math.ceil(width / 2)
   return layout.positions.map(({ row, column, x, y }): RoleBead => {
@@ -63,10 +66,11 @@ export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, frin
     }
     const { first, last } = ends.get(column)!
     const k = row - first
-    const half = Math.max(0, (width / 2 - 1) * 0.75) * (1 - k / reach)
+    const half = Math.max(0, (width / 2 - 1) * 0.75) * (1 - k / reachOf(last - first + 1))
     if (Math.abs(strand - mid) <= half) return { row, column, role: 'ground' }
     const t = last === first ? 1 : k / (last - first)
     const stops = [[0, 'body'], [0.3, 'body'], [0.68, 'accent'], [0.74, 'accent'], [0.8, 'tip'], [1, 'tip']] as const
-    return { row, column, role: ramp(stops, t, strand, k) }
+    // A Slanted fringe's second earring is the first's reflection, its dither too (ticket 1432).
+    return { row, column, role: ramp(stops, t, second && slanted ? width - 1 - strand : strand, k) }
   })
 }

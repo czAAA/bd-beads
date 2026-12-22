@@ -1,5 +1,5 @@
 import { frameContains, type Rect } from './canvas'
-import { beadUnder, layoutPosition, type FrameLayout, type LayoutPoint, type LayoutSymmetry } from './frameLayout'
+import { layoutPosition, layoutPositionAt, type FrameLayout, type LayoutPoint, type LayoutSymmetry } from './frameLayout'
 import { frameLayoutOf } from './frameShape'
 import { type FrameId, type FrameRef, type GridPosition } from './grid'
 import { layerAt, layerSheet, type LayerSheet } from './layers'
@@ -737,7 +737,8 @@ function reflectedAcross({ x, y }: LayoutPoint, centre: LayoutPoint, angle: numb
 
 /** A Custom frame's images (ticket 0706) under its own Axes: the bead's centre reflected across a straight line through
  * the layout's centre or turned about it by the fold (in Mirror mode its reflection across the first mirror line turned
- * too), the bead under each point taking it as Paste lands one, none on a Seam. A straight line in Repeat maps nothing. */
+ * too), the bead whose outline holds each point taking it, never one beside it: past the end of a Slanted fringe's shorter
+ * strand there is none (ticket 1432). A straight line in Repeat maps nothing. */
 function layoutImages(layout: FrameLayout, setting: MirrorSetting): PositionImages | undefined {
   const { symmetry, centre, pair } = layout
   if (!symmetry) return undefined
@@ -762,10 +763,7 @@ function layoutImages(layout: FrameLayout, setting: MirrorSetting): PositionImag
   return (position) => {
     const from = layoutPosition(layout, position)
     if (!from) return []
-    return pointsOf(from).map(({ x, y }) => {
-      const under = beadUnder(layout, x, y)
-      return under && { row: under.row, column: under.column }
-    })
+    return pointsOf(from).map(({ x, y }) => layoutPositionAt(layout, x, y))
   }
 }
 

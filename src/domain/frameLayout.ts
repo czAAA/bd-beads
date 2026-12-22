@@ -411,10 +411,11 @@ export interface FringeSettings {
   /** The top's shape (ticket 1433): a point over a level base, or a diamond, which narrows again under its widest row;
    * a point where left out. */
   topShape?: 'point' | 'diamond'
-  fringeStyle: 'straight' | 'v' | 'looped'
-  /** A straight or V fringe's longest strand; a Looped one has none. */
+  fringeStyle: 'straight' | 'v' | 'looped' | 'slanted'
+  /** The longest strand of any fringe but a Looped one, which has none. */
   fringeLength?: number
-  /** A V's slope (ticket 1431): how many beads longer a strand is than its neighbour out from the middle. */
+  /** A V's slope (ticket 1431): how many beads longer a strand is than its neighbour out from the middle; a Slanted
+   * fringe's (ticket 1432): than its neighbour toward the short side. */
   fringeStep?: number
   /** A Looped fringe's straight beads on each side of a loop before it curves (ticket 1436). */
   loopDrop?: number
@@ -466,7 +467,7 @@ function underTop(beads: readonly LayoutPoint[], bases: readonly number[], depth
   return { seam, gap: Math.max(...bases.slice(0, Math.ceil(bases.length / 2)).map((base, strand) => start(strand) - base * depth - depth / 2)) }
 }
 
-/** A V's Fringe step where none is set or saved: every V's before it was a size (ticket 1431). */
+/** The Fringe step where none is set or saved: every V's before it was a size (ticket 1431). */
 export const DEFAULT_FRINGE_STEP = 2
 
 /** The fringe's row a strand starts on, the top's lower edge over it (ticket 1431), counted from the one under the base
@@ -477,9 +478,11 @@ function fringeUpperEdge(base: number): number {
 }
 
 /** The row a strand ends before, the fringe's bottom edge (StarterGallery card), for the middle strand or pair the Fringe
- * length under the row it starts on, `from`: level there straight, in a V a Fringe step higher a strand out from it. */
+ * length under the row it starts on, `from`: level there straight, in a V a Fringe step higher a strand out from it. A
+ * Slanted fringe (ticket 1432) is that deep at its last strand, a Fringe step higher each strand before it. */
 function fringeBottomEdge({ topWidth, fringeStyle, fringeLength = 0, fringeStep = DEFAULT_FRINGE_STEP }: FringeSettings, from: number, strand: number): number {
   if (fringeStyle === 'straight') return from + fringeLength
+  if (fringeStyle === 'slanted') return from + fringeLength - fringeStep * (topWidth - 1 - strand)
   return from + fringeLength - fringeStep * Math.floor(Math.abs(strand - (topWidth - 1) / 2))
 }
 
@@ -612,7 +615,8 @@ export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TO
       for (let strand = 0; strand < (fringeStyle === 'looped' ? 0 : topWidth); strand += 1) {
         const panel = panels.length
         panels.push({ part: panel, order: panel, strand: true, section: 2 * index + 1 })
-        const { start, end } = strandEnds(settings, bases, strand)
+        // A pair's second fringe is the first's reflection (ticket 1432): the same strands where its two sides are alike.
+        const { start, end } = strandEnds(settings, bases, index === 0 ? strand : topWidth - 1 - strand)
         const lowered = (bases[strand]! - start) * depth
         for (let row = start; row < end; row += 1) positions.push({ row: STRAND_ROW + row, column: strand, panel, angle: 0, x: strand, y: lowered + depth + gap + row * depth })
       }
