@@ -1,6 +1,6 @@
 # Canvas copy
 
-The copy approved for the Canvas area's strings (`canvas`, `rowProgress`, `removeLine`: `src/i18n/translations/canvas.ts` and each language's `canvas.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+The copy approved for the Canvas area's strings (`canvas`, `rowProgress`, `removeLine`: `src/i18n/en/canvas.ts` and the same file of each language), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## First-run welcome copy (tickets 0725, 0738, 0795, 0798, 0920)
 

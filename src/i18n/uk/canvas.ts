@@ -1,4 +1,4 @@
-import type { CanvasTranslations } from '../translations/canvas'
+import type { CanvasTranslations } from '../en/canvas'
 
 export const canvas: CanvasTranslations = {
   canvas: {

@@ -1,8 +1,10 @@
-import type { AcademyTranslations } from '../translations/academy'
+import type { AppArea, Stage } from '../../domain/academyArticle'
+import type { Translated } from '../translated'
 
-export const academy: AcademyTranslations = {
+export const academy = {
   academy: {
     title: 'Academy',
+    /** Above an Article shown in English. */
     notTranslated: 'This article isn\'t translated into your language yet.',
     line: 'Learn the app, then weave your pattern into a piece.',
     search: 'Search the Academy',
@@ -10,18 +12,24 @@ export const academy: AcademyTranslations = {
     clearSearch: 'Clear search',
     patternToPiece: 'From pattern to piece',
     theApp: 'The app',
-    stages: { draw: 'Draw', export: 'Export', weave: 'Weave', finish: 'Finish' },
-    areas: { start: 'Start', draw: 'Draw', colors: 'Colors', frames: 'Frames', keep: 'Keep' },
+    stages: { draw: 'Draw', export: 'Export', weave: 'Weave', finish: 'Finish' } satisfies Record<Stage, string>,
+    areas: { start: 'Start', draw: 'Draw', colors: 'Colors', frames: 'Frames', keep: 'Keep' } satisfies Record<AppArea, string>,
     articleCount: { one: '{count} article', other: '{count} articles' },
     minRead: '{count} min read',
+    /** The technique chip of an Article for every Technique. */
     allTechniques: 'All',
+    /** {count} is `articleCount`. */
     stageLabel: '{stage}, {count}',
     demo: 'Demo',
+    /** The words the Homepage's `inside` uses, down to `openFromHere`. */
     pause: 'Pause',
     play: 'Play',
     openFromHere: 'Open editor from here',
     tryInEditor: 'Try it in the editor',
+    /** To the Article before; `next` to the one after. */
     back: 'Back',
     next: 'Next',
   },
 }
+
+export type AcademyTranslations = Translated<typeof academy>

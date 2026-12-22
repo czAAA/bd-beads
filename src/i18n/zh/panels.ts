@@ -1,4 +1,4 @@
-import type { PanelsTranslations } from '../translations/panels'
+import type { PanelsTranslations } from '../en/panels'
 
 export const panels: PanelsTranslations = {
   panels: {

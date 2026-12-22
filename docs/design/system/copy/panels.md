@@ -1,6 +1,6 @@
 # Panels copy
 
-The copy approved for the Panels area's strings (`panels`, `techniques`, `weaveSettings`, `layerSettings`: `src/i18n/translations/panels.ts` and each language's `panels.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+The copy approved for the Panels area's strings (`panels`, `techniques`, `weaveSettings`, `layerSettings`: `src/i18n/en/panels.ts` and the same file of each language), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## Menu and Project (spec 0440)
 

@@ -1,4 +1,4 @@
-import type { HomepageTranslations } from '../translations/homepage'
+import type { HomepageTranslations } from '../en/homepage'
 
 export const homepage: HomepageTranslations = {
   homepage: {

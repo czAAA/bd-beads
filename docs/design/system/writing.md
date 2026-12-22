@@ -214,7 +214,7 @@ The Canvas color control (Russian "Цвет холста") offers five backgroun
 
 ## Where a ticket's approved copy goes
 
-This file holds the rules. The copy approved for a ticket, in every language, goes at the end of its area's file in [`copy/`](copy), never here: the area its strings are in (`src/i18n/translations/<area>.ts`, ticket 1135), so tickets on different screens edit different files. The areas, each named after its screen:
+This file holds the rules. The copy approved for a ticket, in every language, goes at the end of its area's file in [`copy/`](copy), never here: the area its strings are in (`src/i18n/en/<area>.ts`, ticket 1135), so tickets on different screens edit different files. The areas, each named after its screen:
 
 - [`shell`](copy/shell.md): the app around the Canvas, New Project's form and fields, the header, theme and language, storage, opening a Project, "Update ready"
 - [`homepage`](copy/homepage.md): the Homepage and What's new

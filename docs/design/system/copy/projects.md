@@ -1,6 +1,6 @@
 # Projects copy
 
-The copy approved for the Projects area's strings (`projects`, `starters`, `saveBox`, `saveReminder`, `transfer`, `switchProject`, `deleteAll`, `importSwitch`: `src/i18n/translations/projects.ts` and each language's `projects.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+The copy approved for the Projects area's strings (`projects`, `starters`, `saveBox`, `saveReminder`, `transfer`, `switchProject`, `deleteAll`, `importSwitch`: `src/i18n/en/projects.ts` and the same file of each language), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## Template copy (ticket 0493)
 

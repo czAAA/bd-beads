@@ -1,4 +1,4 @@
-import type { PrintTranslations } from '../translations/print'
+import type { PrintTranslations } from '../en/print'
 
 export const print: PrintTranslations = {
   quantities: {
@@ -24,13 +24,11 @@ export const print: PrintTranslations = {
     metaLine: '{size} · {bead} · ≈ {estimate}',
     metaLineNoEstimate: '{size} · {bead}',
     readParts: '线条：图表各部分，每部分占一页，所有行和列均已编号。',
-    /** The Beads needed line that stands in for the table when it does not fit (ticket 0580). */
     beadsNeededSee: '所需珠子：{summary} · 见第 {page} 页',
     columnColor: '颜色',
     columnCode: '编号',
     columnBeads: '珠数',
     columnGrams: '克数',
-    /** A part's pill on page 1: "part A · page 2", and the short form for a narrow part. */
     partPage: '第 {part} 部分 · 第 {page} 页',
     partPageShort: '{part} · {page} 页',
     beadsNeeded: '所需珠子',

@@ -205,7 +205,7 @@ When a change touches how something looks, reads or behaves, edit `docs/design/s
    (§4.6). One nothing uses any more goes from both: `src/styles/designValues.test.ts` fails on it.
 4. Guideline files (`accessibility.md`, `responsive.md`, `interaction-and-motion.md`, `forms-and-states.md`,
    `printed-output.md`, `writing.md`) when a rule changes, and the area's `copy/<area>.md` for any new or changed copy
-   (the area its strings are in, `src/i18n/translations/<area>.ts`).
+   (the area its strings are in, `src/i18n/en/<area>.ts`).
 5. The `ProjectTheme` check (§4.2) fails if a canvas token changed without the renderer; run the tests related to the
    change.
 

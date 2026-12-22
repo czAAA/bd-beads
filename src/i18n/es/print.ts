@@ -1,4 +1,4 @@
-import type { PrintTranslations } from '../translations/print'
+import type { PrintTranslations } from '../en/print'
 
 export const print: PrintTranslations = {
   quantities: {
@@ -24,13 +24,11 @@ export const print: PrintTranslations = {
     metaLine: '{size} · {bead} · ≈ {estimate}',
     metaLineNoEstimate: '{size} · {bead}',
     readParts: 'Líneas: las partes del gráfico, cada una en su página, con todas las filas y columnas numeradas.',
-    /** The Beads needed line that stands in for the table when it does not fit (ticket 0580). */
     beadsNeededSee: 'Cuentas necesarias: {summary} · ver página {page}',
     columnColor: 'Color',
     columnCode: 'Código',
     columnBeads: 'Cuentas',
     columnGrams: 'Gramos',
-    /** A part's pill on page 1: "part A · page 2", and the short form for a narrow part. */
     partPage: 'parte {part} · pág. {page}',
     partPageShort: '{part} · p. {page}',
     beadsNeeded: 'Cuentas necesarias',
