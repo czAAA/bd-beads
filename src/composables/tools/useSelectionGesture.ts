@@ -660,6 +660,8 @@ export interface MarkedArea {
   from: FitAnchor
 }
 
+export type SelectionGesture = ReturnType<typeof useSelectionGesture>
+
 /** A Canvas rectangle as the Selection a Mirror-mode drag shows (ticket 1028), on the layer the drag began on. */
 function stuckSelection(area: Rect, layer: Layer): Selection {
   return { top: area.row, left: area.column, rows: area.rows, columns: area.columns, layer }

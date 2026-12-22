@@ -27,7 +27,7 @@ export function useMirrorFlow(deps: MirrorFlowDeps) {
     return project ? mirrorSettingOf(project) : MIRROR_OFF
   })
   /** Whether Mirror mode is on (ToolPill card): the Select tool's drag makes the Area, the Area's handles take a press.
-   * The shell enters and leaves it with the tool (useAppShell). */
+   * `useSelectModesFlow` enters and leaves it with the tool. */
   const marking = ref(false)
   /** The Canvas Area as its handles drag it, before the release saves it. */
   const draft = ref<Rect>()
@@ -181,6 +181,8 @@ export function useMirrorFlow(deps: MirrorFlowDeps) {
     moveAreaBy,
   }
 }
+
+export type MirrorFlow = ReturnType<typeof useMirrorFlow>
 
 /** The edges a handle's drag keeps where they are as the Area grows to fit (ticket 1028): the one opposite each dragged
  * edge, in the directions the handle resizes. */
