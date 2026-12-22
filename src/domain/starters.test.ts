@@ -45,7 +45,7 @@ describe('the Starter registry', () => {
       ['bands', 'bandDiamonds'],
     ])
     expect(STARTER_CATEGORIES[0]!.starters.map((starter) => starter.id)).toEqual(['triangle', 'warpedSquare', 'kite', 'star', 'kaleidocycle'])
-    expect(STARTER_CATEGORIES[1]!.starters.map((starter) => starter.id)).toEqual(['straightFringe', 'vFringe', 'longV', 'loopedFringe', 'diamondTop', 'slantedFringe'])
+    expect(STARTER_CATEGORIES[1]!.starters.map((starter) => starter.id)).toEqual(['straightFringe', 'vFringe', 'longV', 'loopedFringe', 'diamondTop', 'slantedFringe', 'arrowheadTop'])
     expect(STARTER_CATEGORIES[2]!.starters.map((starter) => starter.id)).toEqual(['ringStripes', 'ringChevrons', 'ringDiamonds', 'ringPlaid'])
     expect(STARTER_CATEGORIES[3]!.starters.map((starter) => starter.id)).toEqual(['bandStripes', 'bandChevrons', 'bandDiamonds', 'bandPlaid'])
   })
@@ -124,7 +124,7 @@ describe('the Starter manifests (ticket 0633)', () => {
       const ids = starter.sizes.map((size) => size.id)
       expect(new Set(ids).size).toBe(ids.length)
       if (starter.measure === 'frame') {
-        expect(ids).toEqual(settingValuesOf({ shape: starter.shape, settings: { fringeStyle: starter.fringeStyle } }).map(({ name }) => name))
+        expect(ids).toEqual(settingValuesOf({ shape: starter.shape, settings: { fringeStyle: starter.fringeStyle, topShape: starter.topShape } }).map(({ name }) => name))
       } else {
         expect(custom).toBeUndefined()
         expect(ids).toEqual(starter.measure === 'ring' ? ['width', 'ringSize'] : ['width', 'wrist'])
@@ -277,6 +277,20 @@ describe('an Earring Starter (ticket 0597)', () => {
     expect(starterBeadCount(starter, asDesigned('slantedFringe'), delica)).toBe(55 + 5 * (68 + 95))
     expect(beadCount(made.beads)).toBe(2 * (55 + 5 * (68 + 95)))
     expect(sizesWith(starter, designSizes(starter), 'topWidth', 12)).toEqual({ topWidth: 12, topRows: 12, fringeLength: 101, fringeStep: 3 })
+  })
+
+  it('makes an Arrowhead top four rows past its widest, over a V of 13 strands (ticket 1434)', () => {
+    const starter = starterById('arrowheadTop')
+    const made = frameOf(starterProject(starter, { name: 'Drop', beadId, ...asDesigned('arrowheadTop') }))!
+    expect(made).toMatchObject({ technique: 'brick', settings: { topWidth: 17, topRows: 17, lowerRows: 4, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 66, fringeStep: 3, pair: true } })
+    // The point's 153 beads, 16 + 15 + 14 + 13 under it, and strands of 48 to 66 and back.
+    const each = 153 + 58 + 66 + 2 * (48 + 51 + 54 + 57 + 60 + 63)
+    expect(starterBeadCount(starter, asDesigned('arrowheadTop'), delica)).toBe(each)
+    expect(beadCount(made.beads)).toBe(2 * each)
+    // A bead a side wider, a strand a side more, the outer ones as long; as when two Lower rows go.
+    expect(sizesWith(starter, designSizes(starter), 'topWidth', 19)).toEqual({ topWidth: 19, topRows: 19, lowerRows: 4, fringeLength: 69, fringeStep: 3 })
+    expect(sizesWith(starter, designSizes(starter), 'lowerRows', 2)).toEqual({ topWidth: 17, topRows: 17, lowerRows: 2, fringeLength: 69, fringeStep: 3 })
+    expect(starterSizeRanges(starter, {}).lowerRows).toEqual({ min: 1, max: 14 })
   })
 
   it('hangs a Looped fringe\'s loops with no straight beads, its sizes Width, Top rows and Loop drop (ticket 1436)', () => {

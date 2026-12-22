@@ -167,6 +167,20 @@ describe('the Starter setup', () => {
     expect(text(wrapper, 'starter-size-label-fringeStep')).toContain('beads longer, strand by strand')
   })
 
+  it('steps an Arrowhead top\'s Lower rows between its Top rows and its Fringe length, from 1 to three strands (ticket 1434)', async () => {
+    const wrapper = mountSetup('arrowheadTop')
+    const order = wrapper.findAll('[data-testid^="starter-size-label-"]').map((label) => label.attributes('data-testid'))
+    expect(order).toEqual(['topWidth', 'topRows', 'lowerRows', 'fringeLength', 'fringeStep'].map((name) => `starter-size-label-${name}`))
+    expect(['topWidth', 'topRows', 'lowerRows', 'fringeLength', 'fringeStep'].map((name) => text(wrapper, `starter-size-value-${name}`))).toEqual(['17', '17', '4', '66', '3'])
+    expect(text(wrapper, 'starter-size-label-lowerRows')).toContain('narrowing downward')
+    expect(text(wrapper, 'starter-size-label-fringeLength')).toContain('beads, longest strand')
+    expect(text(wrapper, 'starter-size-label-fringeStep')).toContain('beads longer toward the middle')
+    await press(wrapper, 'starter-size-decrease-lowerRows', 3)
+    expect(text(wrapper, 'starter-size-value-lowerRows')).toBe('1')
+    expect(wrapper.get('[data-testid="starter-size-decrease-lowerRows"]').attributes('disabled')).toBeDefined()
+    expect(mountSetup('diamondTop').find('[data-testid="starter-size-value-lowerRows"]').exists()).toBe(false)
+  })
+
   it('says why a Diamond top narrows on a high Drop (ticket 1433)', async () => {
     const wrapper = mountSetup('diamondTop')
     for (let drop = 1; drop < 9; drop += 1) await press(wrapper, 'starter-brick-drop-more')

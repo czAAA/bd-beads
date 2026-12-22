@@ -46,7 +46,7 @@ describe('the Starter gallery, step 1', () => {
 describe('the Starter gallery\'s four categories (ticket 0597)', () => {
   it('shows Shapes, Earrings, Rings and Bands, each with its count of options', () => {
     const { wrapper } = mountGallery()
-    expect(wrapper.findAll('.starter-card').map(shown)).toEqual(['Shapes 5 shapes', 'Earrings 6 earrings', 'Rings 4 motifs', 'Bands 4 motifs'])
+    expect(wrapper.findAll('.starter-card').map(shown)).toEqual(['Shapes 5 shapes', 'Earrings 7 earrings', 'Rings 4 motifs', 'Bands 4 motifs'])
   })
 
   it('names each Earring, Ring and Band, the sizes its design is made for and its bead count', () => {

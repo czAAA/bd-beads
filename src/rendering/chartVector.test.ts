@@ -843,7 +843,7 @@ describe('a Fringe earring\'s printed rulers (ticket 1371)', () => {
     expect(printed(earringOf(true))).toEqual({ 1: 12, 2: 12, 3: 12, 4: 8, 5: 8, 6: 4, 7: 4 })
   })
 
-  it.each([['a straight fringe', undefined], ['a Diamond top', { topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'v', fringeLength: 12 }]] as const)('keep the numbers of %s clear of the beads', (_name, given) => {
+  it.each([['a straight fringe', undefined], ['a Diamond top', { topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'v', fringeLength: 12 }], ['an Arrowhead top', { topWidth: 9, topRows: 9, lowerRows: 3, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 12 }]] as const)('keep the numbers of %s clear of the beads', (_name, given) => {
     const project = earringOf(true, given)
     const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
     const part = plan.parts[0]!

@@ -103,6 +103,30 @@ describe('Fox on a Looped fringe (ticket 1436)', () => {
   })
 })
 
+describe('Fox on an Arrowhead top (ticket 1434)', () => {
+  const tops = [['brick', BRICK, 1.3 / 1.6, 72], ['peyote', PEYOTE, DELICA, 36], ['loom', LOOM, DELICA, 36], ['2-drop brick', { ...BRICK, drop: 2 }, 1.3 / 1.6, 75]] as const
+  const sizes = [['smallest', 5, 1, 4, 3], ['default', 17, 4, 66, 3], ['one row shorter', 17, 3, 66, 3], ['largest', 75, undefined, 200, 3], ['widest base', 75, 1, 200, 1]] as const
+
+  it.each(tops.flatMap(([topName, top, depth, most]) => sizes.map(([size, width, rows, fringeLength, fringeStep]) => [size, topName, width, rows ?? most, fringeLength, fringeStep, top, depth] as const)))('fills the %s on a %s top, the same on both sides, both dots on the top and the tip ending every strand', (_size, _name, topWidth, lowerRows, fringeLength, fringeStep, top, depth) => {
+    const given = { topWidth, topRows: Math.min(75, fringePointRows(topWidth, top)), lowerRows, topShape: 'arrowhead', fringeStyle: 'v', fringeLength, fringeStep } as const
+    const layout = fringeLayout(given, top, depth)
+    const roles = foxEarring(layout, given)
+    // An even fringe's dither runs across its middle, as under any even Width: its dark point alone is the same on both sides.
+    const even = layout.panels.filter(({ strand }) => strand).length % 2 === 0
+    const shown = roles.map(({ row, role }) => (even && row >= 1000 && role !== 'ground' ? 'ombré' : role))
+    const at = (x: number, y: number) => `${x.toFixed(3)}:${y.toFixed(3)}`
+    const drawn = new Map(layout.positions.map(({ x, y }, index) => [at(x, y), shown[index]!]))
+    expect(layout.positions.filter(({ x, y }, index) => drawn.get(at(2 * layout.centre.x - x, y)) !== shown[index]!)).toEqual([])
+    const last = new Map(roles.filter(({ row }) => row >= 1000).map(({ column, role }) => [column, role]))
+    expect(new Set(last.values())).toEqual(new Set(['tip']))
+    expect(new Set(roles.filter(({ row }) => row < 1000).map(({ role }) => role))).toEqual(new Set(['ground', 'body', 'accent']))
+    // The top's dark goes on down the middle strands, never the whole fringe's.
+    if (topWidth < 9 || lowerRows > 4) return
+    const firsts = roles.filter(({ row }) => row === 1000).map(({ role }) => role)
+    expect([firsts[0], firsts[Math.floor(firsts.length / 2)], firsts.at(-1)]).toEqual(['body', 'ground', 'body'])
+  })
+})
+
 describe('Fox on a Slanted fringe (ticket 1432)', () => {
   const tops = [['brick', BRICK, 1.3 / 1.6], ['peyote', PEYOTE, DELICA], ['loom', LOOM, DELICA]] as const
   const sizes = [

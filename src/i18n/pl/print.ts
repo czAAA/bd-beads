@@ -66,7 +66,7 @@ export const print: PrintTranslations = {
       firstCentre: 'Okrążenie 1 jest w środku; każde okrąża kształt.',
       firstPoint: 'Rząd 1 to para przy czubku; rzędy idą tam i z powrotem.',
       firstBase: 'Rząd 1 to dolny rząd góry; każdy rząd czyta się od lewej do prawej, potem każdą nitkę od lewej, z góry na dół.',
-      firstWidest: 'Rząd 1 to najszerszy rząd góry; od niego rzędy idą w górę do czubka, potem od niego w dół do dolnego czubka, każdy czyta się od lewej do prawej; potem każdą nitkę od lewej, z góry na dół.',
+      firstWidest: 'Rząd 1 to najszerszy rząd góry; od niego rzędy idą w górę do czubka, potem od niego w dół do najniższego, każdy czyta się od lewej do prawej; potem każdą nitkę od lewej, z góry na dół.',
       firstBaseLoops: 'Rząd 1 to dolny rząd góry; każdy rząd czyta się od lewej do prawej, potem każdą pętlę, od zewnętrznej do środka, od lewego koralika podstawy łukiem do prawego. Koraliki podstawy liczy się od lewej.',
       partsThenJoins: 'Każdą część plecie się okrążeniami od jej środka, w kolejności składania, a potem połączenia.',
       faceNote: 'Ten schemat to jedna ściana: {parts} z {total} trójkątów kalejdocyklu. Dla każdej innej ściany zrób osobną ramkę.',

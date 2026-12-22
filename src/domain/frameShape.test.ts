@@ -367,6 +367,15 @@ describe('a Fringe earring\'s Estimated size (ticket 1371)', () => {
     expect(turned.heightMm).toBeCloseTo(upright.widthMm)
   })
 
+  it.each(['brick', 'loom'] as const)('is a %s Arrowhead top\'s widest row across, and its rows and longest strand down (ticket 1434)', (technique) => {
+    const bead = findBead('miyuki/delica/11-0')!
+    const settings = { topWidth: 9, topRows: 5, lowerRows: 2, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 30, fringeStep: 2 } as const
+    const { widthMm, heightMm } = frameSizeMm({ shape: 'fringeEarring', technique, settings, rows: 1, columns: 1 }, bead)
+    const [across, down] = technique === 'brick' ? [bead.heightMm, bead.widthMm] : [bead.widthMm, bead.heightMm]
+    expect(Math.abs(widthMm - 9 * across)).toBeLessThan(across)
+    expect(Math.abs(heightMm - (5 + 2 + 30) * down)).toBeLessThan(2 * down)
+  })
+
   it.each(['brick', 'loom'] as const)('is a %s Diamond top\'s beads as they hang when beaded, the space down its notch left out (ticket 1433)', (technique) => {
     const bead = findBead('miyuki/delica/11-0')!
     const settings = { topWidth: 9, topRows: technique === 'brick' ? 9 : 5, topShape: 'diamond', fringeStyle: 'v', fringeLength: 57, fringeStep: 2 } as const
