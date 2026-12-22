@@ -1,0 +1,16 @@
+{
+  "id": "longV",
+  "shape": "fringeEarring",
+  "weave": {"technique": "brick", "techniqueSettings": {"brickDrop": 2}},
+  "measure": "frame",
+  "pair": true,
+  "fringeStyle": "v",
+  "pattern": "fox",
+  "palette": {"ground": "DB310", "body": "DB1221", "accent": "DB233", "tip": "DB741"},
+  "sizes": [
+    {"id": "topWidth", "default": 11},
+    {"id": "topRows", "caption": false, "default": 18},
+    {"id": "fringeLength", "default": 48},
+    {"id": "fringeStep", "caption": false, "default": 4}
+  ]
+}

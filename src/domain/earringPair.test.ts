@@ -45,6 +45,17 @@ describe('a pair of earrings', () => {
     expect(steps.filter((step) => step.kind === 'strand').map((step) => step.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7])
   })
 
+  it('weaves a Long V\'s beads once each, its tops from the base row up and its strands from the top down (ticket 1431)', () => {
+    const project = starterProject(starterById('longV'), { name: 'Drop', beadId, ...asDesigned('longV') })
+    const order = frameRowOrder(project, frameIdIn(project))
+    const passes = Array.from({ length: order.count }, (_unused, pass) => order.positionsOf(pass))
+    const at = ({ row, column }: { row: number; column: number }) => `${row}:${column}`
+    expect(passes.flat().map(at).sort()).toEqual(frameLayoutOf(frameOf(project)!)!.positions.map(at).sort())
+    const strand = passes.find((beads) => beads[0]!.row === 1000)!
+    expect(strand.map(({ row }) => row)).toEqual(Array.from({ length: 28 }, (_unused, bead) => 1000 + bead))
+    expect(passes[0]!.map(at)).toEqual(Array.from({ length: 11 }, (_unused, column) => `0:${column}`))
+  })
+
   describe('under the Mirror', () => {
     const project = pairProject()
     const sheetOf = () => layerSheet(project, frameIdIn(project))
@@ -60,10 +71,11 @@ describe('a pair of earrings', () => {
       expect(counterparts(sheetOf(), inMode('repeat'), [{ row: 1000, column: second(2) }]).positions.map(({ column }) => column)).toEqual([second(2), 2])
     })
 
-    it('lands every counterpart of every bead, in both modes', () => {
-      const layout = frameLayoutOf(frameOf(project)!)!
+    it.each(['vFringe', 'longV'])('lands every counterpart of every bead of a %s, in both modes', (id) => {
+      const pair = starterProject(starterById(id), { name: 'Drop', beadId, ...asDesigned(id) })
+      const sheet = layerSheet(pair, frameIdIn(pair))
       for (const mode of ['mirror', 'repeat'] as const) {
-        for (const { row, column } of layout.positions) expect(counterparts(sheetOf(), inMode(mode), [{ row, column }]).dropped).toBe(0)
+        for (const { row, column } of frameLayoutOf(frameOf(pair)!)!.positions) expect(counterparts(sheet, inMode(mode), [{ row, column }]).dropped).toBe(0)
       }
     })
   })

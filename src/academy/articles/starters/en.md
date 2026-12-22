@@ -14,7 +14,7 @@ order: 2
 A Starter is a design for one Frame, drawn at the size you set. It comes in four groups:
 
 - **Shapes**: triangle, warped square, kite, star and kaleidocycle, woven in panels joined at seams. Each carries a **Beta** mark.
-- **Earrings**: a brick stitch top with a strand under each bead of the base row, with a straight or a V fringe.
+- **Earrings**: a brick stitch top with a strand under each bead of the base row, with a straight fringe, a V fringe or a **Long V**, whose fringe falls to a steep point.
 - **Rings**: stripes, chevrons, diamonds or plaid.
 - **Bands**: the same four designs, as a strip for the wrist.
 
@@ -24,7 +24,7 @@ The colors are real bead colors, so what you see is what you can buy.
 
 1. Open **New Project** in the **Menu** and press **Pick a starter**.
 2. Choose a group, then a design in it.
-3. Set the sizes with the − and + buttons. A Band asks for the **Width** in beads and the **Wrist** in centimeters, a Ring for the **Width** and the **Ring size**, Earrings for the **Width**, the **Top rows** and the **Fringe length**. The picture is redrawn as you change them.
+3. Set the sizes with the − and + buttons. A Band asks for the **Width** in beads and the **Wrist** in centimeters, a Ring for the **Width** and the **Ring size**, Earrings for the **Width**, the **Top rows** and the **Fringe length**, and a V also for the **Fringe step**: how many beads longer each strand is than its neighbor, toward the middle. The picture is redrawn as you change them.
 4. Read **Estimated size**: the size, the beads it takes, and for a Band the length left for the clasp.
 5. Press **Create Project**.
 

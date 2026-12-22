@@ -552,6 +552,17 @@ describe('a Fringe earring (ticket 0597)', () => {
     expect(strandLengths(earring('v', 9, 3, 4))).toEqual([1, 1, 1, 2, 4, 2, 1, 1, 1])
   })
 
+  it('makes a V as steep as its Fringe step, each strand that many beads longer than its neighbour out (ticket 1431)', () => {
+    const stepped = (fringeStep: number, topWidth = 7) => strandLengths(fringeLayout({ topWidth, topRows: 4, fringeStyle: 'v', fringeLength: 20, fringeStep }))
+    expect(stepped(1)).toEqual([17, 18, 19, 20, 19, 18, 17])
+    expect(stepped(6)).toEqual([2, 8, 14, 20, 14, 8, 2])
+    expect(stepped(4, 6)).toEqual([12, 16, 20, 20, 16, 12])
+    // The Long V: a 2-drop top cut off three beads wide.
+    const longV = fringeLayout({ topWidth: 11, topRows: 18, fringeStyle: 'v', fringeLength: 48, fringeStep: 4 }, { lines: 'shiftedRows', drop: 2, twoPasses: false })
+    expect(rowSizes({ ...longV, positions: top(longV) })).toEqual([11, 11, 10, 10, 9, 9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3])
+    expect(strandLengths(longV)).toEqual([28, 32, 36, 40, 44, 48, 44, 40, 36, 32, 28])
+  })
+
   it('is one part with its strands, the top and the strands each a section, a Seam between, and no joins', () => {
     // A bead a row shallower than wide leaves the gap the Seam lies in.
     const layout = fringeLayout({ topWidth: 8, topRows: 5, fringeStyle: 'straight', fringeLength: 12 }, undefined, 0.8)

@@ -14,7 +14,7 @@ order: 2
 Un punto de partida es un diseño para un marco, dibujado al tamaño que elijas. Hay cuatro grupos:
 
 - **Formas**: triángulo, cuadrado alabeado, cometa, estrella y kaleidociclo, tejidos en paneles unidos por costuras. Todos llevan la marca **Beta**.
-- **Pendientes**: una parte superior en punto ladrillo con un hilo bajo cada cuenta de la fila base, con flequillo recto o en V.
+- **Pendientes**: una parte superior en punto ladrillo con un hilo bajo cada cuenta de la fila base, con fleco recto, en V o en «V larga», que cae en una punta pronunciada.
 - **Anillos**: rayas, galones, rombos o cuadros.
 - **Pulseras**: los mismos cuatro diseños, como una tira para la muñeca.
 
@@ -24,7 +24,7 @@ Los colores son colores reales de cuentas, así que lo que ves se puede comprar.
 
 1. Abre «Nuevo proyecto» en el «Menú» y pulsa «Elegir un punto de partida».
 2. Elige un grupo y luego un diseño.
-3. Ajusta los tamaños con los botones − y +. Una pulsera pide el «Ancho» en cuentas y la «Muñeca» en centímetros, un anillo el «Ancho» y la «Talla de anillo», y los pendientes el «Ancho», las «Filas superiores» y el «Largo del fleco». El dibujo se rehace mientras cambias los valores.
+3. Ajusta los tamaños con los botones − y +. Una pulsera pide el «Ancho» en cuentas y la «Muñeca» en centímetros, un anillo el «Ancho» y la «Talla de anillo», y los pendientes el «Ancho», las «Filas superiores» y el «Largo del fleco», y si es en V también el «Escalón del fleco»: cuántas cuentas más largo es cada hilo que su vecino hacia el centro. El dibujo se rehace mientras cambias los valores.
 4. Mira el «Tamaño estimado»: el tamaño, las cuentas que lleva y, en una pulsera, lo que queda para el cierre.
 5. Pulsa «Crear proyecto».
 

@@ -135,6 +135,7 @@ export const frame: FrameTranslations = {
       topWidth: { label: 'Szerokość', less: 'O koralik mniej w dolnym rzędzie', more: 'O koralik więcej w dolnym rzędzie', summary: { one: 'szerokość {count}', few: 'szerokość {count}', many: 'szerokość {count}', other: 'szerokość {count}' }, announce: 'Szerokość: {count}' },
       topRows: { label: 'Rzędy góry', less: 'O jeden rząd mniej', more: 'O jeden rząd więcej', summary: { one: '{count} rząd góry', few: '{count} rzędy góry', many: '{count} rzędów góry', other: '{count} rzędu góry' }, announce: 'Rzędy góry: {count}' },
       fringeLength: { label: 'Długość frędzli', less: 'O koralik krócej', more: 'O koralik dłużej', summary: { one: 'frędzle {count}', few: 'frędzle {count}', many: 'frędzle {count}', other: 'frędzle {count}' }, announce: 'Długość frędzli: {count}' },
+      fringeStep: { label: 'Skok frędzli', less: 'O koralik łagodniej', more: 'O koralik bardziej stromo', summary: { one: 'skok {count}', few: 'skok {count}', many: 'skok {count}', other: 'skok {count}' }, announce: 'Skok frędzli: {count}' },
       rounds: {
         label: 'Okrążenia',
         less: 'O jedno okrążenie mniej',

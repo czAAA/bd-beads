@@ -263,17 +263,18 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     }
   })
 
-  it('offers a Fringe earring\'s Width, Top rows and Fringe length, but no Fringe style (tickets 0597, 0814, 1336)', async () => {
+  it('offers a V earring\'s Width, Top rows, Fringe length and Fringe step, but no Fringe style (tickets 0597, 0814, 1336, 1431)', async () => {
     const result = changeFrame(framed(), { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 7, fringeStyle: 'v', fringeLength: 12 }, centre: { row: 10, column: 10 } } }, frameIdIn(framed()))
     if (result.kind !== 'changed') throw new Error('expected an earring')
     const wrapper = mountBar(result.project)
-    expect(['topWidth', 'topRows', 'fringeLength'].map((name) => wrapper.get(`[data-testid="frame-setting-${name}-value"]`).text())).toEqual(['7', '7', '12'])
+    expect(['topWidth', 'topRows', 'fringeLength', 'fringeStep'].map((name) => wrapper.get(`[data-testid="frame-setting-${name}-value"]`).text())).toEqual(['7', '7', '12', '2'])
     expect(wrapper.get('[data-testid="frame-setting-topWidth"]').text()).toContain('Width')
     // Top rows + at the point's height is not dead: it grows the Width.
     expect(wrapper.get('[data-testid="frame-setting-topRows-more"]').attributes('disabled')).toBeUndefined()
     expect(wrapper.find('[data-testid="frame-fringe-style"]').exists()).toBe(false)
     await wrapper.get('[data-testid="frame-setting-fringeLength-more"]').trigger('click')
-    expect(wrapper.emitted('set-settings')).toEqual([[{ fringeLength: 13 }]])
+    await wrapper.get('[data-testid="frame-setting-fringeStep-more"]').trigger('click')
+    expect(wrapper.emitted('set-settings')).toEqual([[{ fringeLength: 13 }], [{ fringeStep: 3 }]])
   })
 
   it('shows Rounds in place of Width and Height', async () => {
