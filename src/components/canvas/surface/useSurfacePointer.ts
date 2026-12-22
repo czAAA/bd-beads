@@ -113,7 +113,8 @@ export interface SurfacePointerDeps {
   /** A press on a finished row then toggles its dimming. */
   marksShown: Ref<boolean>
   refuse: () => void
-  /** Its rails, the Tool pill's place or the paper under its held numbers. No bead there is hovered or pressed. */
+  /** On the expanded sheet's rails, the Tool pill's place or the paper under its held numbers: no bead there is
+   * hovered or pressed. */
   underSheet: (point: { x: number; y: number }) => boolean
 }
 

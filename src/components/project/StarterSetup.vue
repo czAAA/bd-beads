@@ -56,6 +56,7 @@ const name = ref('')
 const technique = ref<Technique>(props.starter.weave.technique)
 const settings = ref<TechniqueSettings>({ ...props.starter.weave.techniqueSettings })
 const beadId = ref(STARTER_BEAD_ID)
+// A New Project takes the device's start Background; this setup has no control for it.
 const deviceBackground = useCanvasBackground().start
 const weave = computed<Weave>(() => {
   const techniqueSettings = weaveSettings({ technique: technique.value, techniqueSettings: settings.value })

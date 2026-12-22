@@ -40,7 +40,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-/** Lays the Selection as a Project of its own (selectionPart), and works out the rows' estimate. */
 const printCode = shallowRef<PrintCode>()
 loadPrintCode().then(
   (code) => (printCode.value = code),

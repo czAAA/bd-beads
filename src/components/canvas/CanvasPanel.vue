@@ -137,7 +137,6 @@ watch(
   { immediate: true },
 )
 
-/** A Palette colour's own name, "Custom" for a one-off. */
 const colorHex = computed(() => toolAndColor.selectedColorHex() ?? undefined)
 const palette = usePalette()
 const beadColors = useBeadColorsList()
@@ -177,7 +176,6 @@ const handled = computed(() => {
   return { image, limits, aspect: image.picture.height / image.picture.width, bead: cellSizePx(weave.technique, weave.cell).width, view: surfaceView.value }
 })
 
-/** Convert to beads' preview while its popover is open, else the Frame mid-drag. */
 const shownProject = computed(() => pictureBar.previewProject ?? frameDraftProject.value)
 
 const pictureBarRef = ref<InstanceType<typeof ReferencePictureBar>>()

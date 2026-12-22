@@ -19,7 +19,7 @@ import { isMirrorOn, type MirrorSetting } from '../../../domain/mirror'
 
 // As --duration-fast, redrawn frame by frame; with reduced motion at once.
 const MARGIN_FADE_MS = 120
-/** Of the margin's outline, or the not-allowed pointer after a Fill. */
+/** How long a refused press shows its cue: the margin's outline, or the not-allowed pointer after a Fill. */
 export const REFUSED_PRESS_MS = 1000
 const SIZE_FLASH_MS = 1200
 

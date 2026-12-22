@@ -5,7 +5,6 @@ import ProgressMoves from './ProgressMoves.vue'
 import ProgressBar from './ProgressBar.vue'
 import ProgressTrack from './ProgressTrack.vue'
 
-// Knows only the list of steps given.
 const props = defineProps<{
   /** From 0. */
   step: number

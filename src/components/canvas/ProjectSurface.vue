@@ -261,8 +261,7 @@ const expandedPaper = computed<ExpandedPaper | undefined>(() => {
   return { sheet: { x, y, width: Math.abs(corners[1]!.x - corners[0]!.x), height: Math.abs(corners[1]!.y - corners[0]!.y) }, radius: 0 }
 })
 
-/** In the Frame drawing's grid px; expanded, the whole paper. Not to be read from `surface`: `frameSurface` falls
- * back to it while the Frame isn't drawn apart, and the two would cycle. */
+/** In the Frame drawing's grid px; expanded, the whole paper. */
 const sheetGrid = computed((): Region | undefined => expandedPaper.value?.sheet ?? marginSheetPx(frameProject.value, primary.value)?.sheet)
 
 /** Built once, so the pointer and the Frame's handles agree with what is drawn. Its points are the Canvas drawing's;
@@ -574,7 +573,6 @@ const patternDoneAt = computed(() => {
   return { id: rowMotion.patternDone.value, sheet, frame: { ...box, x: box.x - sheet.x, y: box.y - sheet.y }, stars }
 })
 
-/** At the view the beads are drawn at. */
 const emptyCanvasStyle = useEmptyCanvasLook({ props: canvasLayer.props, surface: layerSurface, size: layerSize, theme, root: rootEl })
 
 /** In client pixels: the Homepage's tour points its ghost there. */

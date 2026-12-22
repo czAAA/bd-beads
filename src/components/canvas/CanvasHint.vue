@@ -4,7 +4,6 @@ import { useI18n } from '../../i18n/useI18n'
 import KeyChip from '../ui/KeyChip.vue'
 import { useHelpDevice, useKeyHints } from '../../composables/ui/useKeyHints'
 
-// ⌘ reads "Ctrl" off Apple devices.
 const { t } = useI18n()
 /** The key line is made of key chips, so it goes when they do. */
 const { shown } = useKeyHints()

@@ -71,7 +71,6 @@ const frame = computed(() => frameById(props.project, own.value))
 
 const canvas = useCanvasBackground(() => props.project)
 const touch = useMediaQuery('(pointer: coarse)')
-// The margin's popups follow their cells as the canvas is panned or zoomed.
 const fold = useTitleBlockFold()
 /** Unseen until the canvas view is set and two frames after: the band's chips and the foot first measure themselves
  * and step down to the forms that fit, so the sheet is first seen where it stays, in the forms it keeps. */
