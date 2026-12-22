@@ -440,8 +440,9 @@ const SEAM_UNDER_BASE = 0.15
 /** A V's Fringe step where none is set or saved: every V's before it was a size (ticket 1431). */
 export const DEFAULT_FRINGE_STEP = 2
 
-/** The fringe's row a strand starts on, the top's lower edge over it (ticket 1431), counted from the row under the base
- * row: `base` is the rows its column ends below that. A peyote column's half row lowers a strand without starting it a row down. */
+/** The fringe's row a strand starts on, the top's lower edge over it (ticket 1431), counted from the one under the base
+ * row: `base` is how many rows its column ends below that row. A peyote column's half a row lowers its strand but starts
+ * it no row later. */
 function fringeUpperEdge(base: number): number {
   return Math.floor(base)
 }
@@ -526,7 +527,7 @@ function columnsTop({ topWidth, topRows }: FringeSettings, top: FringeTop, posit
  * its base, a Seam between. The top is a point tapering from the Width (cut off by fewer Top rows), over a full-width
  * body of the rest. Every bead lies upright. */
 export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TOP, depth = 1): FrameLayout {
-  const { topWidth, topRows, fringeStyle, fringeLength, fringeStep, pair = false } = settings
+  const { topWidth, topRows, fringeStyle, fringeLength, fringeStep = DEFAULT_FRINGE_STEP, pair = false } = settings
   return remembered(`fringe:${topWidth}:${topRows}:${fringeStyle}:${fringeLength}:${fringeStep}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}:${pair}`, () => {
     const gap = fringeGap(top, depth)
     const under = depth / 2 + SEAM_UNDER_BASE

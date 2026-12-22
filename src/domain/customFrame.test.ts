@@ -431,6 +431,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       ['a 2-drop top', () => changed(earring(starter), { techniqueSettings: { brickDrop: 2 } }), 'top'],
       ['a loom top', () => changed(earring(starter), { technique: 'loom' }), 'top'],
       ['a V fringe', () => earring({ ...starter, fringeStyle: 'v' }), 'top'],
+      ['a steep V under a 2-drop top', () => changed(earring({ ...starter, fringeStyle: 'v', fringeLength: 24, fringeStep: 4 }), { techniqueSettings: { brickDrop: 2 } }), 'top'],
       ['Rotate Frame', () => rotateFrame(earring(starter), frameIdIn(earring(starter)))!, 'right'],
     ]
 

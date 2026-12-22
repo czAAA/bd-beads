@@ -45,6 +45,17 @@ describe('a pair of earrings', () => {
     expect(steps.filter((step) => step.kind === 'strand').map((step) => step.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7])
   })
 
+  it('weaves a Long V\'s beads once each, its tops from the base row up and its strands from the top down (ticket 1431)', () => {
+    const project = starterProject(starterById('longV'), { name: 'Drop', beadId, ...asDesigned('longV') })
+    const order = frameRowOrder(project, frameIdIn(project))
+    const passes = Array.from({ length: order.count }, (_unused, pass) => order.positionsOf(pass))
+    const at = ({ row, column }: { row: number; column: number }) => `${row}:${column}`
+    expect(passes.flat().map(at).sort()).toEqual(frameLayoutOf(frameOf(project)!)!.positions.map(at).sort())
+    const strand = passes.find((beads) => beads[0]!.row === 1000)!
+    expect(strand.map(({ row }) => row)).toEqual(Array.from({ length: 28 }, (_unused, bead) => 1000 + bead))
+    expect(passes[0]!.map(at)).toEqual(Array.from({ length: 11 }, (_unused, column) => `0:${column}`))
+  })
+
   describe('under the Mirror', () => {
     const project = pairProject()
     const sheetOf = () => layerSheet(project, frameIdIn(project))

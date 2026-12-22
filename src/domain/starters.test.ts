@@ -256,6 +256,7 @@ describe('an Earring Starter (ticket 0597)', () => {
       techniqueSettings: { brickDrop: 2 },
       settings: { topWidth: 11, topRows: 18, fringeStyle: 'v', fringeLength: 48, fringeStep: 4, pair: true },
     })
+    // The top's rows of 11 to 3 beads, each twice, and strands of 28 to 48 and back.
     expect(starterBeadCount(starterById('longV'), asDesigned('longV'), delica)).toBe(126 + 408)
     expect(starterSizeRanges(starterById('longV'), {}).fringeStep).toEqual({ min: 1, max: 6 })
     expect(sizesWith(starterById('longV'), designSizes(starterById('longV')), 'topWidth', 13)).toMatchObject({ topWidth: 13, fringeLength: 52, fringeStep: 4 })

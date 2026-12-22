@@ -188,8 +188,10 @@ function strandsASide(width: number): number {
  * the edges (tickets 0816, 1431). */
 function settledFringe(read: NumberedSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
   const top = settledFringeTop(read, weave, before)
-  if (before?.fringeStyle !== 'v' || before.topWidth === top.topWidth) return top
-  const length = read.fringeLength! + read.fringeStep! * (strandsASide(top.topWidth!) - strandsASide(before.topWidth!))
+  // Only a V has a Fringe step (`settingsIn`).
+  const step = read.fringeStep
+  if (!step || !before || before.topWidth === top.topWidth) return top
+  const length = read.fringeLength! + step * (strandsASide(top.topWidth!) - strandsASide(before.topWidth!))
   return { ...top, fringeLength: Math.min(FRINGE_LENGTH.max, Math.max(FRINGE_LENGTH.min, length)) }
 }
 
