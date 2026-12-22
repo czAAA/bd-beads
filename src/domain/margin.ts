@@ -9,41 +9,37 @@ import type { Selection } from './selection'
 
 export { MARGIN }
 
-/** The keep-out margin round each Frame (CONTEXT.md, ticket 261, ADR 0066): 4 of the Frame's own bead positions outside
- * its line (spec 1234; 3 until ticket 427, 6 until ticket 0656) where nothing can be drawn on the Canvas. Erase still
- * works there; a Frame change leaves beads already there in place. Every rule here holds for each Frame in turn. */
+/** Nothing can be drawn on the Canvas within `MARGIN` of the Frame's own bead positions outside its line (ADR 0066).
+ * Erase still works there; a Frame change leaves beads already there in place. Every rule here holds for each Frame
+ * in turn. */
 
-/** The Canvas positions a Frame covers (spec 1234): those under the Frame itself and those under it with its margin, its
- * sheet. */
+/** The Canvas positions under the Frame itself, and those under it with its margin, its sheet. */
 export interface Cover {
   frame: Rect
   sheet: Rect
 }
 
-/** The covers a rule is asked of: one Frame's, every Frame's in a list, or none. */
+/** One Frame's, every Frame's in a list, or none. */
 export type Covers = Cover | readonly Cover[] | undefined
 
-/** The covers as a list. */
 export function coverList(covers: Covers): readonly Cover[] {
   return covers === undefined ? [] : 'sheet' in covers ? [covers] : covers
 }
 
-/** The cover of a rectangle of Canvas positions with a margin of `margin` positions round it. */
+/** `margin` is in positions. */
 export function coverOf(frame: Rect, margin: number = MARGIN): Cover {
   return { frame, sheet: withMargin(frame, margin) }
 }
 
-/** The Frame grown by the margin on every side: the Frame and its margin together.
- * @internal Tests check it on its own; the app asks `coverOf`. */
+/** On every side. @internal Tests check it on its own; the app asks `coverOf`. */
 export function withMargin(frame: Rect, margin: number = MARGIN): Rect {
   return { row: frame.row - margin, column: frame.column - margin, rows: frame.rows + 2 * margin, columns: frame.columns + 2 * margin }
 }
 
 const shownMemo = new WeakMap<BeadMap, { key: string; shown: BeadMap }>()
 
-/** The Canvas beads that show (tickets 1012, 1218): those no Frame's sheet covers, neither drawn nor counted. `beads`
- * itself where nothing is covered; else a copy kept per `beads` and sheets, sharing the rows it leaves be. Only the covered
- * rows are read, so it costs the cover, not the layer. */
+/** Those no Frame's sheet covers. `beads` itself where nothing is covered; else a copy kept per `beads` and sheets,
+ * sharing the rows it leaves be. Only the covered rows are read, so it costs the cover, not the layer. */
 export function beadsShown(beads: BeadMap, frames: Covers): BeadMap {
   const covers = coverList(frames).map(({ sheet }) => sheet)
   if (covers.length === 0) return beads
@@ -66,27 +62,24 @@ export function beadsShown(beads: BeadMap, frames: Covers): BeadMap {
   return shown
 }
 
-/** Whether a bead may be placed at a position: not in a row the weaver has finished on any Frame (ticket 33), and not
- * in any Frame's margin (tickets 261, 1218). The one statement of the rule, which an Edit enforces and a press asks to
- * show it is refused. */
+/** Not in a row finished on any Frame, and not in any Frame's margin. The one statement of the rule, which an Edit
+ * enforces and a press asks to show it is refused. */
 export function mayPlace(project: Layered, position: GridPosition): boolean {
   return !(isFrameLayer(position.layer) && framesOf(project).some((frame) => isInFinishedRow(project, position, frameIdOf(frame)))) && !inMargin(coversOf(project), position)
 }
 
-/** Whether a position lies in a Frame's margin: under its sheet (ADR 0066, spec 1234), but not under the Frame. A position
- * that names a Frame's layer is in that Frame, whatever its number says. */
+/** Under its sheet but not under the Frame. A position that names a Frame's layer is in that Frame, whatever its
+ * number says. */
 export function inMargin(frames: Covers, position: GridPosition): boolean {
   return !isFrameLayer(position.layer) && coverList(frames).some((cover) => frameContains(cover.sheet, position) && !frameContains(cover.frame, position))
 }
 
-/** What a Piece tap's Selection may be (tickets 433, 1218, ADR 0051, spec 432): for each Frame, wholly inside it, clear
- * of its margin band, or round the whole Frame and band. No Frame, no rule. A drag lies anywhere (ticket 0659).
- * @internal Tests check the rule on its own; `trimToAllowed` is how the app asks it. */
+/** For a Piece tap: for each Frame, wholly inside it, clear of its margin band, or round the whole Frame and band. A
+ * drag lies anywhere. @internal Tests check the rule on its own; `trimToAllowed` is how the app asks it. */
 export function selectionAllowed(frames: Covers, selection: Selection): boolean {
   return coverList(frames).every((cover) => allowedBy(cover, selection))
 }
 
-/** `selectionAllowed` for one Frame. */
 function allowedBy({ frame, sheet: box }: Cover, selection: Selection): boolean {
   const overlaps =
     selection.top < box.row + box.rows &&
@@ -106,9 +99,8 @@ function allowedBy({ frame, sheet: box }: Cover, selection: Selection): boolean 
   return !overlaps || inside || encloses
 }
 
-/** `selection` cut to the largest allowed rectangle holding `anchor` (tickets 433, 1218), taking each Frame's band out
- * on the axis that keeps more, until every Frame allows it. Unchanged if allowed; none if `anchor` is in a margin or no
- * cut is left. */
+/** To the largest allowed rectangle holding `anchor`, taking each Frame's band out on the axis that keeps more.
+ * Unchanged if allowed; none if `anchor` is in a margin or no cut is left. */
 export function trimToAllowed(frames: Covers, selection: Selection, anchor: GridPosition): Selection | undefined {
   const list = coverList(frames)
   if (inMargin(list, anchor)) return selectionAllowed(list, selection) ? selection : undefined
@@ -120,7 +112,7 @@ export function trimToAllowed(frames: Covers, selection: Selection, anchor: Grid
   return trimmed && selectionAllowed(list, trimmed) ? trimmed : undefined
 }
 
-/** `trimToAllowed` for one Frame, the anchor clear of its margin. */
+/** The anchor must be clear of the margin. */
 function trimmedFor(cover: Cover, selection: Selection, anchor: GridPosition): Selection | undefined {
   if (allowedBy(cover, selection)) return selection
   const bottom = selection.top + selection.rows
@@ -144,9 +136,8 @@ function trimmedFor(cover: Cover, selection: Selection, anchor: GridPosition): S
     .sort((x, y) => y.rows * y.columns - x.rows * x.columns)[0]
 }
 
-/** What an edit did, with every bead it newly painted in any Frame's margin taken back (erasing there stays); nothing
- * left to change returns `before` itself, the drawing commands' "unchanged" signal. Only the positions the edit changed
- * are looked at (ticket 0674). */
+/** Takes back every bead newly painted in a margin (erasing there stays); nothing left to change returns `before`
+ * itself, the drawing commands' "unchanged" signal. Only the positions the edit changed are looked at. */
 export function keepMarginClear(before: Project, after: Project): Project {
   const frame = coversOf(before)
   if (frame.length === 0) {
