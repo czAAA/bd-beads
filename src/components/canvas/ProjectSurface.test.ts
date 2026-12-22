@@ -1589,7 +1589,7 @@ describe('ProjectSurface', () => {
         }
       })
 
-      it('refuses the Select tool\'s press on a Looped fringe\'s loops, and takes one on its top (ticket 1436)', async () => {
+      it('takes the Select tool\'s press on a Looped fringe\'s loops as on its top, each by its own cells (ticket 1437)', async () => {
         const open = withFrameSheet(projectOf(60, 60, {}, 'brick'), undefined, { frame: FRAME_ID })
         const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 6, topRows: 6, fringeStyle: 'looped' }, centre: { row: 15, column: 12 } } }, FRAME_ID)
         if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
@@ -1606,10 +1606,10 @@ describe('ProjectSurface', () => {
           return refused
         }
 
-        expect(await press(box.top + box.height - 17)).toBe(true)
-        expect(wrapper.emitted('cell-primary-down')).toBeUndefined()
-        expect(await press(box.top + 40)).toBe(false)
-        expect(wrapper.emitted('cell-primary-down')).toHaveLength(1)
+        expect([await press(box.top + box.height - 17), await press(box.top + 40)]).toEqual([false, false])
+        // The second section is the loops', the first the top's.
+        const sections = wrapper.emitted<[number, number, string]>('cell-primary-down')!.map(([, column]) => Math.round(column / 10_000))
+        expect(sections).toEqual([2, 1])
       })
 
       it('takes no press on the expanded Frame\'s paper, which hides the Canvas round it (tickets 1194, 1260)', async () => {

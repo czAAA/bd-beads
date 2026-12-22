@@ -12,7 +12,7 @@ import { rulerScale, type RulerScale } from './rulerScale'
 import { ruledPieces, type RuledPieces } from './ruledPieces'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { frameGeometryOf } from '../domain/frameGeometryOf'
-import type { PartGrid } from '../domain/partGrid'
+import type { LoopPart, PartGrid, PartGrids } from '../domain/partGrid'
 import { gridBox, beadStepPx, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
 import { type Layered, frameById } from '../domain/layerRecord'
 
@@ -48,10 +48,21 @@ export interface RuledBox extends Rect {
   /** The part of a Custom frame drawn in parts whose own grid it is (ticket 1371), as its columns are named: each
    * earring's top and fringe. Its rows and columns are that grid's. */
   part?: number
+  /** Of a Looped fringe's loops (ticket 1437), which have no rows and columns: where they lie in the viewport. */
+  loops?: RuledLoops
+}
+
+/** An earring's loops as their ruler numbers them, in the viewport: the box round them, both ends of every loop and the
+ * way from there to the top, where the numbers stand. */
+interface RuledLoops {
+  shown: Region
+  ends: readonly { number: number; column: number; x: number; y: number }[]
+  up: { x: number; y: number }
 }
 
 /** Where a ruled box lies in the viewport. */
 export function shownBox(surface: SurfaceView, box: RuledBox): Region {
+  if (box.loops) return box.loops.shown
   return box.part === undefined ? surface.laidBox(box, box.layer) : surface.beadBox(box, box.layer)
 }
 
@@ -88,14 +99,26 @@ export interface RulerLabel {
 /** What decides which boxes carry rulers. */
 export type RuledProject = Layered
 
-function partsOf(project: RuledProject, ref: FrameRef): readonly PartGrid[] {
+function partsOf(project: RuledProject, ref: FrameRef): PartGrids | undefined {
   const frame = frameById(project, ref)
-  return (frame && frameShapeOf(frame) && frameGeometryOf(project, ref).parts?.all) || []
+  return frame && frameShapeOf(frame) ? frameGeometryOf(project, ref).parts : undefined
 }
 
 /** A box round each part's own grid, without a line (ticket 1371): the numbers hang from the beads' edges. */
 function partBoxes(parts: readonly PartGrid[], ref: FrameRef): RuledBox[] {
   return parts.map(({ base, span }) => ({ ...span, column: span.column + base, part: base, kind: 'frame', layer: ref, outset: 0, outlined: false }))
+}
+
+/** A box round each earring's loops, their ends as its columns (ticket 1437). `size` is how many times larger than the
+ * Canvas's the Frame's beads are drawn. */
+function loopBoxes(loops: readonly LoopPart[], surface: SurfaceView, ref: FrameRef, size: number): RuledBox[] {
+  const shown = ({ x, y }: { x: number; y: number }) => surface.gridToPoint(x * CELL_SIZE_PX * size, y * CELL_SIZE_PX * size, ref)
+  return loops.map(({ base, box, ends, up }) => {
+    const [from, to] = [shown(box), shown({ x: box.x + box.width, y: box.y + box.height })]
+    const region = { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), width: Math.abs(to.x - from.x), height: Math.abs(to.y - from.y) }
+    const ruled = { shown: region, ends: ends.map(({ number, column, at }) => ({ number, column, ...shown(at) })), up: surface.gridDirection(up.x, up.y, ref) }
+    return { row: 0, column: base, rows: 1, columns: ends.length, part: base, loops: ruled, kind: 'frame', layer: ref, outset: 0, outlined: false }
+  })
 }
 
 // The boxes that carry rulers: the Frame as it lies (ticket 0667), then every Piece area of more than 4 beads near the
@@ -271,6 +294,9 @@ interface OwnGrid {
    * rectangle as shown from that row on. */
   numbersOver?(column: number): number
   shownFrom?(row: number): Region
+  /** The number of each column, where they are a Looped fringe's loop ends (ticket 1437): the same on both ends of a loop,
+   * always between the loops and their top, and no row has one. */
+  loopNumbers?: readonly number[]
 }
 
 // Where a turned grid's own steps lie in the rectangle it is laid in, as `turnPoint` turns them: its own column step and its own row
@@ -302,9 +328,10 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
   const left = area.x
 
   // The widest column numbers: the longest upright one (under 100) and the longest turned one.
-  const columnSizes = [labelBox(String(Math.min(count.columns, TURNED_FROM - 1)), false, fontPx)]
-  if (count.columns >= TURNED_FROM) {
-    columnSizes.push(labelBox(String(count.columns), true, fontPx))
+  const lastNumber = own?.loopNumbers ? Math.max(...own.loopNumbers) : count.columns
+  const columnSizes = [labelBox(String(Math.min(lastNumber, TURNED_FROM - 1)), false, fontPx)]
+  if (lastNumber >= TURNED_FROM) {
+    columnSizes.push(labelBox(String(lastNumber), true, fontPx))
   }
   const rowSize = labelBox(String(count.rows), false, fontPx)
   // Every number is centred on the line the dots stand on, so a 1-digit row number is as far from the beads as a
@@ -359,7 +386,7 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
 
   // How far each header reaches: set by the first number held at the room's edge.
   const held = { left: 0, top: 0 }
-  /** The numbers and dots of the side along the top. */
+  /** The numbers and dots of a side that runs across the screen: the top, or under a Looped fringe turned half round. */
   const onTop = new Set<object>()
   /** A number's or dot's place, held at the room's left or top edge where its side runs past it (ticket 1260). */
   const pinned = <T extends { x: number; y: number }>(spot: T, nx: number, ny: number, size: { width: number; height: number }): T => {
@@ -390,7 +417,7 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     bead: GridPosition,
   ) => {
     const column = axis === 'column'
-    const number = fromEnd[axis] ? (column ? count.columns : count.rows) - index : index + 1
+    const number = own?.loopNumbers?.[index] ?? (fromEnd[axis] ? (column ? count.columns : count.rows) - index : index + 1)
     const text = String(number)
     const turned = column && number >= TURNED_FROM
     const band = column ? columnBand : rowSize
@@ -402,7 +429,8 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     const { x, y, nx, ny } = outward(gridX, gridY, normal, bead)
 
     const dotAway = box.outset + gap + dotHalf
-    const top = -ny > Math.abs(nx)
+    // Unlike in `pinned`, a side facing down counts: its numbers run across the screen too, but are held at no edge.
+    const top = Math.abs(ny) > Math.abs(nx)
     const dot = pinned({ x: x + nx * dotAway, y: y + ny * dotAway }, nx, ny, band)
     if (dotSeen(dot)) {
       const mark = { ...dot, fifth: number % 5 === 0, numbered: false, kind: box.kind, axis, index, selection, position, normal: [nx, ny] as [number, number], pitch: column ? columnPitch : rowPitch, half: dotHalf }
@@ -444,10 +472,14 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     const { x, y } = directionOf(normal)
     if (-x > Math.abs(y) || -y > Math.abs(x)) lay()
   }
-  if (own?.numbersColumns !== false) side([0, -1], () => columnsAt(start.row, area.y, [0, -1]))
-  side([-1, 0], () => rowsAt(start.column, left, [-1, 0]))
-  if (own?.numbersColumns !== false) side([0, 1], () => columnsAt(lastRow, bottom, [0, 1]))
-  side([1, 0], () => rowsAt(lastColumn, right, [1, 0]))
+  if (own?.loopNumbers) {
+    columnsAt(start.row, area.y, [0, -1])
+  } else {
+    if (own?.numbersColumns !== false) side([0, -1], () => columnsAt(start.row, area.y, [0, -1]))
+    side([-1, 0], () => rowsAt(start.column, left, [-1, 0]))
+    if (own?.numbersColumns !== false) side([0, 1], () => columnsAt(lastRow, bottom, [0, 1]))
+    side([1, 0], () => rowsAt(lastColumn, right, [1, 0]))
+  }
   const headers: Region[] = []
   if (held.top) headers.push({ x: 0, y: 0, width: viewport.width, height: held.top })
   if (held.left) headers.push({ x: 0, y: 0, width: held.left, height: viewport.height })
@@ -466,7 +498,8 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     onTop.has(label)
       ? label.x - label.width / 2 >= room.left && label.x + label.width / 2 <= room.right
       : label.y - label.height / 2 >= room.top && label.y + label.height / 2 <= room.bottom
-  const labels = (['column', 'row'] as const).flatMap((axis) => rulerNumbers(candidates[axis].filter(({ label }) => shown(label)), stepOf[axis], inView))
+  const numbersOf = own?.loopNumbers ? loopNumbers : rulerNumbers
+  const labels = (['column', 'row'] as const).flatMap((axis) => numbersOf(candidates[axis].filter(({ label }) => shown(label)), stepOf[axis], inView))
   const drawn = new Set(labels.map((label) => `${label.axis}:${label.index}`))
   const marks = beads.filter(shown).map((bead) => ({ ...bead, numbered: drawn.has(`${bead.axis}:${bead.index}`) }))
   return { labels, beads: marks, headers, step: Math.max(columnStep, rowStep) }
@@ -488,6 +521,16 @@ function rulerNumbers(candidates: readonly { number: number; label: RulerLabel }
   return candidates.filter((candidate) => ends.includes(candidate) || (candidate.number % step === 0 && fits(candidate))).map(({ label }) => label)
 }
 
+/** The numbers of a Looped fringe's loops to draw (ticket 1437): `rulerNumbers`' choice, the same at both ends of a loop,
+ * and none whose two ends lie too near to read apart, as the innermost loops' may. */
+function loopNumbers(candidates: readonly { number: number; label: RulerLabel }[], step: number, inView: (label: RulerLabel) => boolean): RulerLabel[] {
+  const apart = candidates.filter((end) => candidates.every((other) => other === end || other.number !== end.number || clearOf(other.label, end.label)))
+  const seen = [...apart.filter(({ label }) => inView(label)), ...apart.filter(({ label }) => !inView(label))]
+  const oneEnd = seen.filter((end, index) => seen.findIndex(({ number }) => number === end.number) === index)
+  const numbers = new Set(rulerNumbers(oneEnd, step, inView).map(({ text }) => text))
+  return apart.map(({ label }) => label).filter(({ text }) => numbers.has(text))
+}
+
 // The rulers of one Canvas view (`surface` must be one); drawing and picking read this one value. A 0 by 0 viewport has
 // no edge to cut at.
 export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontPx, numbers, sheet = 'full', sheetScale, expanded = false, expandedFontPx, pin, pieces: given }: RulerLayoutOptions, ref: FrameRef): RulerLayout {
@@ -501,8 +544,8 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
   const frameScale = expanded ? { ...scale, fontPx: expandedFontPx ?? atFull.fontPx, gap: atFull.gap } : sheetScale !== undefined ? { ...scale, fontPx: fontPx * sheetScale } : scale
   const scaleOf = (kind: RuledBox['kind']) => (kind === 'frame' ? frameScale : scale)
   const reachOf = (kind: RuledBox['kind']) => scaleOf(kind).fontPx * 4 + scale.frameOutset + NEAR_VIEWPORT_PX
-  const parts = partsOf(project, ref)
-  const boxes = [...partBoxes(parts, ref), ...ruledBoxes(project, scale, pieces, ref)].filter((box) => {
+  const { all: parts = [], loops = [] } = partsOf(project, ref) ?? {}
+  const boxes = [...partBoxes(parts, ref), ...loopBoxes(loops, surface, ref, frameBeadScale(project, ref)), ...ruledBoxes(project, scale, pieces, ref)].filter((box) => {
     const shown = shownBox(surface, box)
     const reach = reachOf(box.kind)
     return shown.x + shown.width > -reach && shown.x < viewport.width + reach && shown.y + shown.height > -reach && shown.y < viewport.height + reach
@@ -533,12 +576,17 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
     const held = pin && { ...pin, left: reaches(part.base, 'x') ? pin.left : -Infinity, top: reaches(part.base, 'y') ? pin.top : -Infinity }
     return { weave: part.weave, own, pin: held }
   }
+  // The loops' numbers stand off the Frame's sides, so none is held at an expanded room's edge.
+  const loopPlace = (box: RuledBox, { ends, shown }: RuledLoops) => {
+    const own: OwnGrid = { row: 0, column: 0, rows: 1, columns: ends.length, turns: frame!.quarterTurns ?? 0, centre: ({ column }) => ends[column]!, shown, loopNumbers: ends.map(({ number }) => number) }
+    return { weave: loops.find(({ base }) => base === box.part)!.weave, own, pin: pin && { ...pin, left: -Infinity, top: -Infinity } }
+  }
   const laid = boxes.map((box) => {
     const held = pin ? { pin } : {}
     if (box.kind === 'piece') return { box, ...layBox(box, canvasWeave(project), { origin: { x: 0, y: 0 }, layer: 'canvas' }, surface, viewport, scale) }
     const frameAt = { origin: { x: 0, y: 0 }, layer: ref, size: frameBeadScale(project, ref), stepped: expanded }
     if (box.part !== undefined) {
-      const { weave, own, pin: partPin } = partPlace(box)
+      const { weave, own, pin: partPin } = box.loops ? loopPlace(box, box.loops) : partPlace(box)
       return { box, ...layBox(box, weave, { ...frameAt, own, ...(partPin ? { pin: partPin } : {}) }, surface, viewport, frameScale) }
     }
     const own = turnedOwn && { ...turnedOwn, centre: (cell: GridPosition) => surface.beadToPoint(cell, ref), shown: surface.laidBox(box, box.layer) }
@@ -572,7 +620,7 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
 export function frameNumberBands(project: RuledProject, fontPx: number, ref: FrameRef): { left: number; top: number } {
   const frame = frameById(project, ref)
   if (!frame) return { left: 0, top: 0 }
-  const parts = partsOf(project, ref)
+  const parts = partsOf(project, ref)?.all ?? []
   if (frameShapeOf(frame) && !parts.length) return { left: 0, top: 0 }
   const rows = parts.length ? Math.max(...parts.map(({ span }) => span.rows)) : frame.rows
   const columns = parts.length ? Math.max(...parts.map(({ span, strands }) => (strands ? span.columns : 0))) : frame.columns

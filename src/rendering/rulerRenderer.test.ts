@@ -386,6 +386,44 @@ describe('the current pass\'s mark on a Fringe earring (ticket 1371)', () => {
     }
   })
 
+  describe('on a Looped fringe (ticket 1437)', () => {
+    const looped = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 7, fringeStyle: 'looped', loopDrop: 1 }, centre: { row: 20, column: 30 }, weave: { technique: 'brick' } } }, ref)
+    if (looped.kind !== 'changed') throw new Error(looped.kind)
+    const drawn = (pass: number, glide?: RulerDrawInput['glide'], numbered = true, project = looped.project) => {
+      const at = moveToRow(project, pass, ref)
+      const surface = surfaceView({ space: OPEN_SPACE, technique: 'loom', frame: placedFrame(at, ref)!, rotation: 0, zoom: 1 })
+      const layout = rulerLayout(at, surface, { fontPx: 11, numbers: true }, ref)
+      const recorded = fakeContext()
+      drawRulers(recorded.context, { project: at, surface, layout: numbered ? layout : { ...layout, labels: [] }, pixelRatio: 1, theme: LIGHT_THEME, rowMarks: true, glide }, ref)
+      return { layout, surface, ...recorded, pills: recorded.fills.filter((fill) => fill.style === LIGHT_THEME.marker).map(({ rect }) => rect) }
+    }
+
+    // Its 7 rows, then loop by loop: the second is the 9th pass, its middle strand the 11th.
+    it.each([['upright', looped.project], ['turned', rotateFrame(looped.project, ref)!]])('is on both ends of the current loop, and once on the middle strand, %s', (_name, project) => {
+      const { texts, textStyles, pills } = drawn(8, undefined, true, project)
+      expect(texts.filter((_, i) => textStyles[i] === LIGHT_THEME.canvas)).toEqual(['2', '2'])
+      expect(pills).toHaveLength(2)
+      expect(drawn(10, undefined, true, project).pills).toHaveLength(1)
+    })
+
+    it('is a tick over each end where the loop has no number', () => {
+      const { pills, layout } = drawn(8, undefined, false)
+      const { shown, ends } = layout.boxes.find(({ loops }) => loops)!.loops!
+      expect(pills.map(([x, , width]) => x! + width! / 2)).toEqual([1, 5].map((column) => ends[column]!.x))
+      for (const [, y, , height] of pills) expect(y! + height!).toBeCloseTo(shown.y)
+    })
+
+    it('comes back from the middle strand to both ends of the loop round it', () => {
+      const { layout, pills } = drawn(9, { from: 10, elapsed: ROW_MOTION.glide / 2 })
+      const [left, right] = layout.labels.filter(({ axis, text }) => axis === 'column' && text === '3').map(({ x }) => x).sort((a, b) => a - b)
+      const xs = pills.map(([x, , width]) => x! + width! / 2)
+      // One on its way from the middle strand to its end, the other already at rest on its own.
+      expect(xs).toHaveLength(2)
+      expect(xs.filter((x) => Math.abs(x - left!) < 0.5 || Math.abs(x - right!) < 0.5)).toHaveLength(1)
+      expect(xs.every((x) => x > left! - 0.5 && x < right! + 0.5)).toBe(true)
+    })
+  })
+
   it('is a tick at the strand\'s own first bead where a strand in a Diamond top\'s notch has no number, none across the diamond (ticket 1433)', () => {
     const diamond = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'v', fringeLength: 30 }, centre: { row: 20, column: 30 }, weave: { technique: 'brick' } } }, ref)
     if (diamond.kind !== 'changed') throw new Error(diamond.kind)

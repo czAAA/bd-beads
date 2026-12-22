@@ -27,14 +27,20 @@ function beadsRound(radius: number, depth: number): number {
   return Math.max(1, Math.floor(Math.PI / (2 * Math.atan(depth / 2 / (radius - 0.5))) + ROUNDING))
 }
 
-/** The loops of a fringe: a half circle each, over `drop` straight beads a side. A loop hangs a bead's width outside the
- * one in it and the hair more that clears that one's outer corners; what its half circle has over whole beads is shared
- * out evenly between them, never stretching one. */
+/** How far each loop hangs from the middle line, the innermost first: a bead's width outside the one in it and the hair
+ * more that clears that one's outer corners. */
+export function loopRadii(width: number, depth: number): number[] {
+  const radii = [width % 2 === 1 ? 1 : 0.5]
+  while (radii.length < Math.floor(width / 2)) radii.push(Math.hypot(radii.at(-1)! + 0.5, depth / 2) + 0.5)
+  return radii
+}
+
+/** The loops of a fringe: a half circle each, over `drop` straight beads a side. What a half circle has over whole beads
+ * is shared out evenly between them, never stretching one. */
 export function nestedLoops(width: number, drop: number, depth: number): FringeLoop[] {
   const middle = (width - 1) / 2
   const odd = width % 2 === 1
-  const radii = [odd ? 1 : 0.5]
-  while (radii.length < Math.floor(width / 2)) radii.push(Math.hypot(radii.at(-1)! + 0.5, depth / 2) + 0.5)
+  const radii = loopRadii(width, depth)
   // With no drop the middle strand's one bead reaches into the innermost half circle only so far, so all hang lower.
   const room = 0.5 * Math.tan(Math.PI / beadsRound(radii[0]!, depth) / 4)
   const lead = odd && drop === 0 ? Math.max(0, depth - room) : 0

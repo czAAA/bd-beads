@@ -4,7 +4,7 @@ import { FRAME_ID, frameIdIn } from '../testUtils/frameId'
 import { colorAt } from './canvas'
 import { changeFrame, type FrameChange } from './changeFrame'
 import { createProject } from './createProject'
-import { partsOf } from './customSelection'
+import { partGridOf } from './customSelection'
 import { paintCells } from './drawing'
 import { frameLayoutOf, type FrameSettings } from './frameShape'
 import { withFrameSheet } from './frameSheet'
@@ -42,7 +42,7 @@ const sheetOf = (project: Project) => layerSheet(project, FRAME_ID)
 
 /** The part of one section: an earring's top is 2 × its index, its fringe the next. */
 function part(project: Project, section: number): PartGrid {
-  return partsOf(sheetOf(project))!.of((section + 1) * 10_000)!
+  return partGridOf(sheetOf(project), (section + 1) * 10_000)!
 }
 
 /** A Selection of a part from one of its own cells to another, as a drag marks it out. */
@@ -106,7 +106,7 @@ describe('a Fringe earring\'s part grids (ticket 1370)', () => {
 
   it.each(everyTechnique)('hold a %s diamond top and the strands round it, each point on the part whose bead is nearest (ticket 1433)', (_name, technique, held) => {
     const project = earring(technique, held, { topWidth: 9, topRows: 5, topShape: 'diamond', fringeStyle: 'v', fringeLength: 20, pair: true })
-    const parts = partsOf(sheetOf(project))!
+    const parts = sheetOf(project).geometry.parts!
     for (const section of [0, 1, 2, 3]) {
       const { base, cells } = part(project, section)
       expect(new Set(cells.map(({ cell }) => `${cell.row},${cell.column}`)).size).toBe(cells.length)

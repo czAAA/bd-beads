@@ -10,7 +10,7 @@ import { withCanvasTurned, withTableTurned } from './framePlacement'
 import { frameMet } from './frameSpacing'
 import type { TablePoint } from './table'
 import { turnedCustomFrame } from './changeFrame'
-import { coveredOnLayout, inPart, partBeads, partsOf, turnedOnLayout } from './customSelection'
+import { coveredOnLayout, inPart, partBeads, partGridOf, turnedOnLayout } from './customSelection'
 import type { PartGrid } from './partGrid'
 import { cellKey, pastedCells, selectableOn, selectionFrame, selectionLayer, selectionMask, type PastedStagger, type Selection } from './selection'
 import { turnedBlock } from './pasteTurn'
@@ -226,7 +226,7 @@ export function rotateLayerSelection(project: Project, selection: Selection, mem
  * nearest free position of the panel under it, those on a Seam or Off-shape dropped; the rectangle turns as on a Frame
  * of its Weave. */
 function rotateCustomSelection(project: Project, selection: Selection, sheet: LayerSheet, ref: Layer, memory: TurnMemory): RotatedLayerSelection {
-  const part = partsOf(sheet)?.of(selection.left)
+  const part = partGridOf(sheet, selection.left)
   if (part) return rotatePartSelection(project, selection, sheet, part, ref, memory)
   const { lifted, landed, dropped } = turnedOnLayout(sheet, selection)
   const covered = coveredOnLayout(sheet, landed, lifted)
