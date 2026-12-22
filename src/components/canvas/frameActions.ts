@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import type { ExportOpener } from '../../composables/shell/openPanel'
 import type { FrameEdge } from '../../domain/frame'
 import type { FrameSettings } from '../../domain/frameShape'
@@ -22,7 +23,6 @@ export interface FrameActions {
   rename: (name: string) => void
   saveMakerName: (name: string) => void
   setTechnique: (technique: Technique) => void
-  /** A setting of the Frame's Technique, by its id (ticket 0698). */
   setSetting: (id: string, value: number) => void
   /** Asks first, as Reset progress does. */
   replaceBead: (beadId: string) => void
@@ -32,9 +32,24 @@ export interface FrameActions {
   resize: (columns: number, rows: number) => void
   /** A Custom frame's own settings. */
   setSettings: (change: FrameSettings) => void
-  /** The size fields are gone: held steppers settle into their one Undo step (ticket 0640). */
+  /** The size fields are gone: held steppers settle into their one Undo step. */
   settleSettings: () => void
   moveRow: (delta: number) => void
   resetProgress: () => void
   toggleRowHighlight: () => void
 }
+
+/** The actions for a popover or sheet, which closes before a question comes up (StackingOrder card), for Replace bead?
+ * once the picker that asked has handed its focus back. */
+export const closingBeforeQuestions = (actions: FrameActions, close: () => void): FrameActions => ({
+  ...actions,
+  resetProgress: () => {
+    close()
+    actions.resetProgress()
+  },
+  replaceBead: async (beadId) => {
+    await nextTick()
+    close()
+    actions.replaceBead(beadId)
+  },
+})

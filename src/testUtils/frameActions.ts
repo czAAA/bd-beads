@@ -2,7 +2,6 @@ import type { VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
 import type { FrameActions } from '../components/canvas/frameActions'
 
-/** A Frame's actions as spies: each notes its calls and does nothing. */
 export const spyFrameActions = (): FrameActions => ({
   mirror: vi.fn(),
   rotate: vi.fn(),

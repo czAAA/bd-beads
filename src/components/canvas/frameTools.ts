@@ -7,8 +7,6 @@ import { BAND_ORDER, type BandToolId } from '../../rendering/marginBand'
 import type { FrameActions } from './frameActions'
 import type { FrameToolItem } from './framePopoverTools'
 
-/** What the place that offers a Frame's tools does as they are pressed: the Frame's actions, and its own way to open
- * Export and Margin color. */
 export interface FrameToolPlace {
   mirrorOn: () => boolean
   actions: () => Pick<FrameActions, 'mirror' | 'rotate' | 'toggleEdit' | 'addToShelf' | 'remove'>

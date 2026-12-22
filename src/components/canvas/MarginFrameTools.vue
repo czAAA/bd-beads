@@ -8,7 +8,7 @@ import { useI18n } from '../../i18n/useI18n'
 import MenuButton from '../ui/MenuButton.vue'
 import FramePopover from './FramePopover.vue'
 import type { FrameToolItem } from './framePopoverTools'
-import type { FrameActions } from './frameActions'
+import { closingBeforeQuestions, type FrameActions } from './frameActions'
 
 /** The margin sheet's **···** Frame settings button (MarginSheet card, Several Frames; ticket 1222): always on the sheet, in
  * the band's row or, where the sheet is bare, beside the Move bar (ticket 1164). It opens one popover with everything
@@ -61,20 +61,7 @@ function onTool(item: FrameToolItem) {
   item.run()
 }
 
-/** The popover's actions: a question comes up with the popover gone (StackingOrder card, ticket 1247), Replace bead?'s
- * once the picker that asked has handed its focus back. */
-const popoverActions = computed(() => ({
-  ...props.actions,
-  resetProgress: () => {
-    menu.value?.close()
-    props.actions.resetProgress()
-  },
-  replaceBead: async (beadId: string) => {
-    await nextTick()
-    menu.value?.close()
-    props.actions.replaceBead(beadId)
-  },
-}))
+const popoverActions = computed(() => closingBeforeQuestions(props.actions, () => menu.value?.close()))
 </script>
 
 <template>

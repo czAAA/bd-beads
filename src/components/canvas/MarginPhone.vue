@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { controlAction, controlDeps } from '../../composables/shell/controlRegistry'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { useElementSize } from '../../composables/ui/useElementSize'
@@ -17,7 +17,7 @@ import { handBackExpandFocus } from './expandFocus'
 import { insetsOf } from './insetsOf'
 import type { FrameToolItem } from './framePopoverTools'
 import { useFrameTools } from './frameTools'
-import type { FrameActions } from './frameActions'
+import { closingBeforeQuestions, type FrameActions } from './frameActions'
 
 // The expanded Frame on a phone (MarginSheet card, Expanded on a phone; ticket 1290): the pattern's window, Back to the
 // Canvas and ···, Undo and Redo in its free corners, the Tool pill's place and Row progress along the foot. The facts,
@@ -78,20 +78,7 @@ function onTool(item: FrameToolItem) {
   if (item.id !== 'rotate') closeSheet()
   item.run()
 }
-/** The sheet's actions: a question comes up with the sheet gone (StackingOrder card), Replace bead?'s once the picker
- * that asked has handed its focus back. */
-const sheetActions = computed<FrameActions>(() => ({
-  ...props.actions,
-  resetProgress: () => {
-    closeSheet()
-    props.actions.resetProgress()
-  },
-  replaceBead: async (beadId) => {
-    await nextTick()
-    closeSheet()
-    props.actions.replaceBead(beadId)
-  },
-}))
+const sheetActions = computed(() => closingBeforeQuestions(props.actions, closeSheet))
 
 watch(
   () => props.popoverAsked,
