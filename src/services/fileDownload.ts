@@ -1,6 +1,5 @@
-// Hands a page-built file to the person (ADR 0001). On iPhone/iPad the share sheet is preferred ("Save to Files"; in-
-// app browsers ignore download links); elsewhere, or if sharing fails, a download link. Sharing must start in the
-// click, so nothing awaits before `navigator.share`. A share refused for want of a fresh tap is reported (ticket 523).
+// On iPhone/iPad the share sheet is preferred: in-app browsers ignore download links. Sharing must start in the click,
+// so nothing awaits before `navigator.share`.
 
 const JSON_TYPE = 'application/json'
 
@@ -22,16 +21,11 @@ function downloadViaLink(fileName: string, contents: BlobPart, type: string): vo
   setTimeout(() => URL.revokeObjectURL(url))
 }
 
-/** What came of handing a file over: `'downloaded'` by a link (into the browser's downloads), `'shared'` through the
- * share sheet (where the person chose), `'refused'` when the share sheet needed a fresh tap and got a stale one,
- * `'cancelled'` when the person closed it. The toast says which (ticket 1139). */
+/** `'refused'`: the share sheet needed a fresh tap and got a stale one. */
 export type HandOver = 'downloaded' | 'shared' | 'refused' | 'cancelled'
 
-/** How a file is handed over (ADR 0020); downloadFile is the browser's, and a test supplies its own. */
 export type DownloadFile = (fileName: string, contents: BlobPart, type?: string) => HandOver | Promise<HandOver> | void
 
-// Hands over a file: a Project file by default, or a picture or document built in the page (ticket 73, 74) when the
-// type says so.
 export const downloadFile: DownloadFile = (fileName, contents, type = JSON_TYPE) => {
   if (isIosFamily() && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
     const file = new File([contents], fileName, { type })

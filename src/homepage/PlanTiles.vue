@@ -9,44 +9,36 @@ import FreeList from './FreeList.vue'
 import FreeToUse from './FreeToUse.vue'
 import { freeListRows } from './freeList'
 
-// The plan tiles (ticket 220; Homepage card): "Three ways to use it". No account opens the editor and lists everything
-// free, grown as the page scrolls (0742); Free account leads to sign-in (0391); Pro greyed out, stamped Coming soon.
-// A new visitor off a phone has one plan, so no tiles: Free to use, the whole list beside its way in (ticket 0947).
 const props = defineProps<{
-  /** The free list's height, in the tile's own px, as far as the page has grown it; unset, the whole list. */
+  /** In the tile's own px, as far as the page has grown it; unset, the whole list. */
   freeHeight?: number
-  /** Whether the whole list is out, so its foot no longer fades. */
+  /** So its foot no longer fades. */
   freeOpen?: boolean
-  /** Drawn for a phone: stacked, the phone bar's main button the way in. */
+  /** The phone bar's main button is the way in. */
   phone?: boolean
-  /** No Projects saved: No account alone, its own heading and line, so a first visit doesn't end on Coming soon (ticket
-   * 0871); Free account and Pro come back once the visitor has stayed. */
+  /** No account stands alone, so a first visit doesn't end on Coming soon. */
   isNew?: boolean
 }>()
 const emit = defineEmits<{
   makeFirstProject: []
   openEditor: []
-  /** Create free account: the editor, on the Sign in Subpanel (ticket 0391). */
   createAccount: []
 }>()
 const { t, locale } = useI18n()
-/** The heading: the three plans', or No account's alone. */
 const heading = computed(() => (props.isNew ? t.value.homepage.plans.alone : t.value.homepage.plans).heading)
 const rows = computed(() => freeListRows(t.value, locale.value))
-/** The free list's rows a phone shows before Show all opens the rest in place. */
+/** Before Show all opens the rest in place. */
 const PHONE_ROWS = 6
 const allShown = ref(false)
 const cut = computed(() => props.phone && !allShown.value && rows.value.length > PHONE_ROWS)
 const shownRows = computed(() => (cut.value ? rows.value.slice(0, PHONE_ROWS) : rows.value))
 
-/** Pro, still switched off (ticket 0391): its id, its index among the tiles and the noise its stamp's ink is worn by. */
+/** Still switched off. `frequency` and `seed` are the noise its stamp's ink is worn by. */
 const OFF = [{ id: 'pro', tileIndex: 2, frequency: '0.8 0.65', seed: 11 }] as const
-/** Free account and Pro after No account: neither to a new visitor (ticket 0871). */
 const laterPlansShown = computed(() => !props.isNew)
 const offShown = computed(() => (laterPlansShown.value ? OFF : []))
-/** A new visitor off a phone: Free to use, no tiles (ticket 0947), centred in the room (1060). */
 const alone = computed(() => props.isNew && !props.phone)
-/** The free list's window and its tile, for the page to measure the growth from. */
+/** For the page to measure the growth from. */
 const freeWindow = shallowRef<HTMLElement>()
 const freeTile = shallowRef<HTMLElement>()
 defineExpose({ freeWindow, freeTile })
@@ -56,7 +48,6 @@ defineExpose({ freeWindow, freeTile })
   <section class="plans" :class="{ 'plans--phone': phone, 'plans--alone': alone }" aria-labelledby="homepage-plans" data-testid="homepage-plans">
     <FreeToUse v-if="alone" @make-first-project="emit('makeFirstProject')" />
     <template v-else>
-      <!-- A new visitor's Accounts and Pro line waits in an Info button beside the heading (ticket 0946). -->
       <header class="plans__head" :class="{ 'plans__head--alone': isNew }">
         <h2 id="homepage-plans" class="plans__heading">{{ heading }}</h2>
         <InfoTooltipButton v-if="isNew" :label="t.homepage.plans.alone.info" :body="t.homepage.plans.alone.why" data-testid="plans-info" />
@@ -102,8 +93,6 @@ defineExpose({ freeWindow, freeTile })
             {{ fillBlanks(t.homepage.plans.free.showAll, { count: rows.length }) }}
           </AppButton>
         </article>
-        <!-- Free account (ticket 0391): open, its button the way to sign in, on a phone under the name and price; under it
-             what the account holds, listed as No account's is under "forever free:". -->
         <article v-if="laterPlansShown" class="plan plan--open" data-testid="plan-free-account">
           <span class="plan__strand" aria-hidden="true">
             <span class="plan__bead" /><span class="plan__thread" /><span class="plan__bead" />
@@ -129,8 +118,7 @@ defineExpose({ freeWindow, freeTile })
           <p class="plan__price"><b>{{ t.homepage.plans.tiles[off.tileIndex].price }}</b></p>
           <p class="plan__text">{{ t.homepage.plans.tiles[off.tileIndex].text }}</p>
           <AppButton v-if="!phone" class="plan__button" disabled>{{ t.homepage.plans.tiles[off.tileIndex].button }}</AppButton>
-          <!-- The stamp: a rubber stamp's two borders and its word, the ink worn by noise where the paper didn't take it; on
-               a phone a chip in its place. -->
+          <!-- A rubber stamp's two borders and its word, the ink worn by noise where the paper didn't take it. -->
           <span v-if="phone" class="plan__soon" data-testid="plan-coming-soon">{{ t.homepage.plans.comingSoon }}</span>
           <svg v-else class="plan__stamp" role="img" :aria-label="t.homepage.plans.comingSoon" viewBox="0 0 236 96">
             <filter :id="`coming-soon-ink-${off.id}`" x="-4%" y="-8%" width="108%" height="116%">
@@ -156,15 +144,13 @@ defineExpose({ freeWindow, freeTile })
   flex-direction: column;
 }
 
-/* A new visitor's Free to use fills the section's room and stands in the middle of its height while it fits, at the top
- * once it is taller, as Welcome and the coffee tile do (ticket 1060). */
+/* In the middle of the height while it fits, at the top once it is taller. */
 .plans--alone {
   flex: 1 0 auto;
   justify-content: center;
   justify-content: safe center;
 }
 
-/* The heading on the left and the one reason on the right, wrapping under it where there is no room. */
 .plans__head {
   display: flex;
   flex: none;
@@ -174,7 +160,6 @@ defineExpose({ freeWindow, freeTile })
   gap: var(--space-4) var(--space-16);
 }
 
-/* A new visitor's heading with its Info button right after it. */
 .plans__head--alone {
   align-items: center;
   justify-content: flex-start;
@@ -199,8 +184,8 @@ defineExpose({ freeWindow, freeTile })
   color: var(--muted);
 }
 
-/* Under 860 the tiles scroll sideways, one and a bit in view; from there the three side by side, where the longest
- * names fit. The top padding is the room for "you are here". */
+/* Under 860 the tiles scroll sideways: the three stand side by side only where the longest names fit. The top
+   padding is the room for "you are here". */
 .plans__grid {
   display: grid;
   grid-auto-columns: 84%;
@@ -264,7 +249,6 @@ defineExpose({ freeWindow, freeTile })
   }
 }
 
-/* The hand-written note: decorative, above the tile, only from 860 where there is room for it. */
 .plan__here {
   position: absolute;
   top: 0;
@@ -364,7 +348,6 @@ defineExpose({ freeWindow, freeTile })
   white-space: normal;
 }
 
-/* "forever free:" over the list. */
 .plan__free-head {
   margin: var(--space-6) 0 0;
   font: var(--type-meta-small);
@@ -372,14 +355,13 @@ defineExpose({ freeWindow, freeTile })
   text-transform: lowercase;
 }
 
-/* Free account's list: its head and rows, a step apart as No account's are. */
 .plan__account {
   display: flex;
   flex-direction: column;
   gap: var(--space-10);
 }
 
-/* No window of its own and no scroll bar: the page's scroll sets its height, the rest of the list faded at its foot. */
+/* No window of its own and no scroll bar: the page's scroll sets its height. */
 .plan__free {
   overflow: hidden;
 }
@@ -388,7 +370,6 @@ defineExpose({ freeWindow, freeTile })
   mask-image: linear-gradient(180deg, var(--ink) calc(100% - var(--free-fade)), transparent);
 }
 
-/* Switched off (ticket 0742): a quiet fill, a dashed edge, every word in the subtle grey, the strand grey. */
 .plan--off {
   background: var(--surface);
   border: 1px dashed var(--line-strong);
@@ -405,7 +386,6 @@ defineExpose({ freeWindow, freeTile })
   filter: grayscale(1);
 }
 
-/* The Coming soon stamp, in the accent, each tile at its own tilt. */
 .plan__stamp {
   display: block;
   width: var(--coming-soon-width);
@@ -433,7 +413,6 @@ defineExpose({ freeWindow, freeTile })
   stroke: none;
 }
 
-/* On a phone (ticket 0827): the three stacked, No account first and whole, the room above for "you are here" gone. */
 .plans--phone .plans__grid {
   display: flex;
   flex-direction: column;
@@ -444,7 +423,6 @@ defineExpose({ freeWindow, freeTile })
   scroll-snap-type: none;
 }
 
-/* "you are here" a chip after No account's name, in place of the note. */
 .plan__here-chip {
   display: inline-block;
   margin-left: var(--space-8);
@@ -456,8 +434,6 @@ defineExpose({ freeWindow, freeTile })
   border-radius: var(--radius-full);
 }
 
-/* Free account and Pro a row each: the name, 24px, over the price; Free account's button under them (ticket 0391), Pro's
-   Coming soon chip on the right. */
 .plans--phone :is(.plan--off, .plan--open) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -509,7 +485,7 @@ defineExpose({ freeWindow, freeTile })
   border-radius: var(--radius-full);
 }
 
-/* The narrowest phones have no room for the chip beside the name: it goes under the price. */
+/* No room for the chip beside the name. */
 @container homepage (max-width: 340px) {
   .plans--phone :is(.plan--off, .plan--open) {
     grid-template-columns: minmax(0, 1fr);
@@ -522,7 +498,6 @@ defineExpose({ freeWindow, freeTile })
   }
 }
 
-/* Show all {n}: the rest of the list in place, under a hairline. */
 .plan__show-all {
   justify-content: space-between;
   width: 100%;

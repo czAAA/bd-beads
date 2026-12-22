@@ -2,12 +2,10 @@
 import AppIcon from '../components/ui/AppIcon.vue'
 import type { IconName } from '../components/ui/icons'
 
-// A phone's grouped list (ticket 0827; Homepage card): What's inside's rows and the coffee screen's promises, one panel
-// of rows parted by hairlines, each an icon tile beside its name over its line. Nothing to press but a row's action, from
-// its `action-<id>` slot under its line (the coffee screen's Open source and Say hello, ticket 0880).
+// A row's action comes from its `action-<id>` slot.
 defineProps<{
   rows: readonly { id: string; icon: IconName; name: string; text: string }[]
-  /** Prefix of the test ids: the list is `<testid>`'s, each row `<rowTestid>-<id>`. */
+  /** The list is `<testid>`'s, each row `<rowTestid>-<id>`. */
   testid: string
   rowTestid: string
 }>()
@@ -29,7 +27,6 @@ defineProps<{
 </template>
 
 <style scoped>
-/* On `panel`, a 1px `panel-rule` edge and `radius-lg`, the rows parted by `panel-rule` hairlines. */
 .grouped-list {
   flex: none;
   margin: 0;
@@ -53,7 +50,6 @@ defineProps<{
   border-top: 1px solid var(--panel-rule);
 }
 
-/* The icon tile: 36px, `radius-md` corners, `accent` at 12%, the icon in `accent-strong`. */
 .grouped-list__tile {
   display: grid;
   place-items: center;
@@ -90,8 +86,7 @@ defineProps<{
   color: var(--body);
 }
 
-/* A row's action, 6px under its line, at its own width; on narrow phones under the whole row, so a long one
-   ("Открытый исходный код") keeps to it. */
+/* On narrow phones under the whole row, so a long one ("Открытый исходный код") keeps to it. */
 .grouped-list__action {
   display: flex;
   grid-column: 2;

@@ -1,5 +1,4 @@
-/* High contrast (ticket 160; HighContrastTheme card): 2px full-color lines, white surfaces, no elevation;
-   `:root[data-theme]` outweighs scoped rules. */
+/* `:root[data-theme]` outweighs scoped rules. */
 :root[data-theme='contrast'] :is(
     .app-shell__canvas
   ) {
@@ -7,7 +6,6 @@
   box-shadow: none;
 }
 
-/* The rules between things: full strength, 2px. */
 :root[data-theme='contrast'] .canvas-strip {
   border-bottom: 2px solid var(--line);
 }
@@ -20,8 +18,7 @@
   border-width: 2px;
 }
 
-/* Windows forced-colors: system colors win and edges, focus, selection stay visible; bead colors are kept,
-   decoration steps aside. */
+/* Windows forced-colors: system colors win; bead colors are kept, decoration steps aside. */
 @media (forced-colors: active) {
   html:root :is(
       .project-surface,

@@ -1,7 +1,6 @@
 import type { ConvertStep } from '../composables/import/useConvertSteps'
 import type { PixelData } from '../domain/imageConversion'
 
-/** A picture of a few flat colours (red, blue, yellow), for the Convert image wizard to read. */
 export function flatColorsPicture(): PixelData {
   const width = 16
   const height = 10
@@ -10,18 +9,17 @@ export function flatColorsPicture(): PixelData {
   return { width, height, data }
 }
 
-/** Waits for the picture the wizard was opened with to be read and its colors reduced (off the main thread, ticket
- * 1163): its result line shows and the foot says it is no longer reducing. */
+/** The colors are reduced off the main thread, so its result line and the foot are waited for. */
 export async function pictureSet(root: HTMLElement): Promise<void> {
   const settled = () => root.querySelector('[data-testid="convert-result"]') && !root.querySelector('[data-reducing]')
   for (let tries = 0; tries < 50 && !settled(); tries += 1) await new Promise((done) => setTimeout(done, 20))
 }
 
-/** Goes to one of the converter's steps by its chip in the footer (ticket 1353), once the picture is read. */
+/** Once the picture is read. */
 export async function goToStep(root: HTMLElement, step: ConvertStep): Promise<void> {
   await pictureSet(root)
   root.querySelector<HTMLElement>(`[data-testid="convert-step-${step}"]`)!.click()
-  // The beads are made on the way into step 4 (ticket 1354): let the page say so before asking whether they are.
+  // The beads are made on the way into step 4: let the page say so before asking whether they are.
   await new Promise((done) => setTimeout(done, 20))
   await pictureSet(root)
 }

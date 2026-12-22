@@ -22,45 +22,32 @@ import { browserAccount, type AccountService } from './account'
 import { browserShelfStore, type ShelfStore } from './shelfStore'
 import { browserDeletedStore, type DeletedStore } from './deletedStore'
 
-// Everything reaching outside the page's memory (ADR 0020), as one bundle for the app shell; a test fakes the fields it
-// cares about.
+// Everything reaching outside the page's memory, as one bundle (ADR 0020).
 export interface Services {
   libraryStore: LibraryStore
   downloadFile: DownloadFile
   decodeImage: DecodeImage
-  /** The picture on the clipboard, for Convert image's Paste (spec 0645). */
   readClipboardImage: () => Promise<File | undefined>
   devicePreferences: DevicePreferences
   appUpdates: AppUpdates
-  /** The host's sign-in, which a page opened from the device never meets (ticket 1041). */
+  /** The host's sign-in (Cloudflare Access), not the openbeads account. */
   appSignIn: AppSignIn
   persistentStorage: PersistentStorage
-  /** Sending a Report from the Feedback sheet, and Copy report (ADR 0081). */
   feedback: FeedbackService
-  /** The safe start's "opening Project X" note (ticket 0716). */
   openingNote: OpeningNoteStore
-  /** What the address the editor opened at asks for, read once (ticket 0716). */
+  /** Read once. */
   openingAddress: () => OpeningAddress
-  /** The view the open Project was left at, for a reload in the same tab (ticket 1108). */
   keptView: KeptViewStore
-  /** Where reference images' pictures are kept, and how a picked one is made ready and a kept one read (ADR 0089). */
   pictureStore: PictureStore
   preparePicture: (file: File) => Promise<PreparedPicture>
   drawablePicture: (blob: Blob) => Promise<DrawablePicture>
-  /** Writing a Project file into a picked file, and each Project's Linked file (ADR 0090). */
   fileWriter: FileWriter
   linkedFiles: LinkedFileStore
-  /** Each Project's Beads since last file and last-file time (ticket 0796). */
   sinceFiles: SinceFileStore
-  /** The Activity log: beads changed per day and Project (ticket 1321). */
   activityLog: ActivityLogStore
-  /** Which tab has a Project open first, so the same Project in a second tab keeps the first one's beads (ticket 0834). */
   projectLocks: ProjectLocks
-  /** The openbeads account: who is signed in, Sign in with Google and Sign out (ticket 0078). Not `appSignIn`. */
   account: AccountService
-  /** The Shelf of Motifs kept on this device (spec 1284). */
   shelfStore: ShelfStore
-  /** Recently deleted (ticket 1318). */
   deletedStore: DeletedStore
 }
 

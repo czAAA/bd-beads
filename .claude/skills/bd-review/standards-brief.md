@@ -16,7 +16,8 @@ Two rules bind the smell baseline:
 
 - (a) every violation of a documented standard, naming the rule;
 - (b) any baseline smell, named;
-- (c) for each test the diff adds, whether it is FIRST and worth having (flag overtesting as firmly as missing tests).
+- (c) for each test the diff adds, whether it is FIRST and worth having (flag overtesting as firmly as missing tests);
+- (d) each comment on an added or changed line that "Comment a non-obvious why" (`CODING_STANDARDS.md`, Naming and comments) would drop, with the reason it goes: **hard** when it plainly restates the code or only cites a ticket, else judgement. Never a comment on a line the diff leaves alone.
 
 **Hard:** a documented-standard breach, or an unambiguous bug. **Judgement:** every smell, and anything you are unsure of.
 

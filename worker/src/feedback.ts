@@ -15,15 +15,13 @@ import { countLostScreenshot, takeReport } from './feedbackDay'
 import { rateLimit, sizeCap, turnstile } from './guards'
 import { fetchWithin, logOutsideFailure } from './outside'
 
-/** Not a tuning knob: a valid Report is at most about 7,000 characters (domain/feedbackReport.ts's limits) plus one
- * screenshot of `SCREENSHOT_MAX_BYTES` as base64 (about 410 KB, ticket 1179), so this only keeps a flood's body out of
- * memory. */
+/** Not a tuning knob: a valid Report is about 7,000 characters plus one screenshot as base64 (about 410 KB), so this
+ * only keeps a flood's body out of memory. */
 const FEEDBACK_BODY_CAP_BYTES = 512 * 1024
 
 const EXTENSION = { 'image/jpeg': 'jpg', 'image/webp': 'webp' } as const
 
-/** The screenshot's real type, checked by what they are, never by the type the app declared (ticket 1179): `400` for
- * anything that isn't a JPEG or WebP, `413` past the cap. */
+/** Checked by the bytes, never by the type the app declared. */
 function checkScreenshot(screenshot: ReportScreenshot): ScreenshotType {
   // The base64 string is bounded by the body cap; its decoded size is checked before it is decoded.
   const padding = screenshot.data.endsWith('==') ? 2 : screenshot.data.endsWith('=') ? 1 : 0
@@ -53,8 +51,7 @@ function githubHeaders(env: { GITHUB_TOKEN?: string; WORKER_NAME: string }): Rec
   }
 }
 
-/** Commits the screenshot to `feedback/` in `FEEDBACK_REPO` under a random name (nobody can guess it, two never
- * collide), and returns its link; a failure is logged and the Report is posted without it (ticket 1179). */
+/** A random name nobody can guess. A failure is logged and the Report is posted without the screenshot. */
 async function storeScreenshot(
   env: { GITHUB_TOKEN?: string; FEEDBACK_REPO?: string; WORKER_NAME: string },
   screenshot: { data: string; type: ScreenshotType },
@@ -79,15 +76,13 @@ async function storeScreenshot(
   }
 }
 
-/** `POST /api/feedback` (ADR 0081, spec 0698): a Report becomes one issue in `FEEDBACK_REPO`, built here from its
- * fields, never from a client's title or labels; the dev Worker's are labelled `dev`. Every GitHub failure is `502
- * feedback-failed`, with no retry; past the day's limit (ticket 1051) it is `503 feature-off`, and nothing is posted. */
+/** The issue is built from the Report's fields, never from a client's title or labels (ADR 0081). */
 export const feedbackRoute: Route = {
   method: 'POST',
   path: '/api/feedback',
   feature: 'feedback',
-  // Ticket 1024: the per-address limit first, so a flood from one address never reaches the verifier; the overall one
-  // after Turnstile, so it counts only Reports with a confirmed token and made-up ones can't shut everyone out.
+  // The per-address limit first, so a flood from one address never reaches the verifier; the overall one after
+  // Turnstile, so made-up Reports can't shut everyone out.
   guards: [
     rateLimit({ binding: 'FEEDBACK_RATE', periodSeconds: 60 }),
     turnstile(),
@@ -104,8 +99,8 @@ export const feedbackRoute: Route = {
       console.error('feedback: no GITHUB_TOKEN or FEEDBACK_REPO')
       throw new ApiError('feedback-failed')
     }
-    // Ticket 1051: the day's ceiling, counted only for a Report that passed every guard and is shaped as one. Past it
-    // the answer is a switched-off feature's, so the sheet keeps the text and offers Copy report.
+    // Counted only for a Report that passed every guard and is shaped as one. Past the ceiling the answer is a
+    // switched-off feature's, so the sheet keeps the text and offers Copy report.
     const now = new Date()
     if (!(await takeReport(env, now))) {
       console.error('feedback: past FEEDBACK_DAILY_LIMIT')
@@ -133,7 +128,6 @@ export const feedbackRoute: Route = {
       console.error(`feedback: github ${status}`)
       throw new ApiError('feedback-failed')
     }
-    // Only a Report that carried a screenshot is told whether it was stored (ticket 1430).
     return json(link ? { sent: true, screenshotStored } : { sent: true }, 201)
   },
 }

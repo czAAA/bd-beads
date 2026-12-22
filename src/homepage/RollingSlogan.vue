@@ -3,9 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMediaQuery } from '../composables/ui/useMediaQuery'
 import { SLOGAN_HOLD_MS, SLOGAN_ROLL_MS, SLOGAN_WORDS } from './slogan'
 
-// The Homepage's slogan (tickets 550, 0822, 0925; Homepage card), its brand in the Canvas strip: "open" stays still and
-// the word after it rolls once on arrival, through every word and back to "beads", where it stays. The column holds the
-// words reversed, "beads" on both ends, so one move down shows them all; screen readers hear "openbeads".
+// The words reversed, "beads" on both ends, so one move down shows them all; screen readers hear "openbeads".
 const column = [...SLOGAN_WORDS, SLOGAN_WORDS[0]!].reverse()
 
 const played = ref(false)
@@ -69,7 +67,6 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .slogan {
-  /* In the Canvas strip, in the wordmark's place (ticket 0822): 24px, 22px on a phone. */
   --slogan-size: var(--strip-slogan-size);
   --slogan-line: calc(var(--slogan-size) * 1.25);
 
@@ -77,8 +74,8 @@ onBeforeUnmount(() => {
   justify-content: center;
   white-space: nowrap;
   font: var(--type-tagline);
-  /* At most 8% of the screen's width, so a large browser text size grows it only as far as the strip has room on a
-     phone (ticket 0941): its own size on every screen from 310px wide up. */
+  /* So a large browser text size grows it only as far as the strip has room on a phone: its own size on every screen
+     from 310px wide up. */
   font-size: min(var(--slogan-size), 8vw);
   line-height: var(--slogan-line);
   letter-spacing: var(--tracking-tagline);
@@ -95,7 +92,6 @@ onBeforeUnmount(() => {
   flex: none;
 }
 
-/* One line tall, as wide as the widest word, its top and bottom edges faded. */
 .slogan__slot {
   display: grid;
   flex: none;
@@ -111,7 +107,6 @@ onBeforeUnmount(() => {
   display: block;
 }
 
-/* One pass, easing off "beads" and gliding to rest on it again. */
 .slogan__column--rolling {
   transition: transform var(--slogan-roll) var(--ease-standard);
 }
@@ -121,7 +116,7 @@ onBeforeUnmount(() => {
   height: var(--slogan-line);
 }
 
-/* Every word, unseen, in the column's cell: the slot is as wide as the widest. */
+/* Unseen, so the slot is as wide as the widest word. */
 .slogan__sizer {
   grid-area: 1 / 1;
   display: block;

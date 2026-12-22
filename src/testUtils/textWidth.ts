@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { openSync, type Font } from 'fontkit'
 
-/** How wide a text is set in the app's own fonts (ticket 552): the faces and their unicode ranges are read from
- * `src/styles/fonts.css` and the files from `public/fonts/`, so this cannot drift from what the page loads. No page. */
+/** The faces and their unicode ranges are read from `src/styles/fonts.css` and the files from `public/fonts/`, so
+ * this cannot drift from what the page loads. */
 
 const ROOT = join(import.meta.dirname, '..', '..')
 const FACE = /@font-face\s*{([^}]*)}/g
@@ -52,21 +52,21 @@ function fontOf(face: Face): Font {
   return font
 }
 
-/** The Chinese, Japanese and Korean blocks and the full-width forms: the app bundles no font for them (the system's
- * is used, DESIGN.md §4.4), so each counts as one em, which is what those fonts set them at. */
+/** Chinese, Japanese, Korean and the full-width forms: the app bundles no font for them, so each counts as one em,
+ * which is what the system's fonts set them at. */
 const FULL_WIDTH = [[0x2e80, 0x9fff], [0xac00, 0xd7af], [0xff00, 0xffef], [0x3000, 0x303f]]
 
-/** What any other glyph the fonts lack is counted at, in em: a typical Latin letter's average. */
+/** In em, for a glyph the fonts lack: a typical Latin letter's average. */
 const UNKNOWN_GLYPH_EM = 0.55
 
 export interface TextWidth {
   /** In CSS pixels. */
   width: number
-  /** True when some of the text is set in a font the app does not bundle, so the width is an estimate. */
+  /** Some of the text is set in a font the app does not bundle. */
   estimated: boolean
 }
 
-/** The width of `text` on one line in `family` ('Inter' for the UI) at `size` px and `weight`, kerning included. */
+/** On one line, kerning included. */
 export function textWidth(text: string, { size, weight, family = 'Inter', italic = false }: { size: number; weight: number; family?: string; italic?: boolean }): TextWidth {
   const candidates = loadFaces().filter((face) => face.family === family && face.italic === italic)
   const weights = [...new Set(candidates.map((face) => face.weight))]

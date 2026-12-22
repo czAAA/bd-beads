@@ -13,29 +13,23 @@ import {
 import { liftFlatWeave, renamedBrickBlock, type SavedProject } from '../domain/flatWeave'
 import { projectSummaryOf, type ProjectSummary, type SealedProject } from '../domain/sealedProject'
 
-// What the Project library is stored as, whichever device store holds it (ADR 0009, ADR 0094): the localStorage value's
-// versions and their readers, a Project's stored JSON and what tells two writes of it apart. The stores (libraryStore,
-// indexedLibraryStore) build on it.
-
-/** The localStorage key of the old library, one value holding every Project (ADR 0001). */
+/** The old library: one value holding every Project. */
 export const STORAGE_KEY = 'openbeads:patterns'
 
 // The stored format (ADR 0009): v1 hex cells, v2 compact grids, v3 beads by position, v4 the Frame's beads (0066), v5 the
 // layer list (0664), v6 brick's Drop id (0691), v7 the Frame's place (1185), v8 Palette sections (1225), v9 the Last edited
 // Frame (1220), v10 the centre in mm (1237), v11 one Row progress count (1292). An IndexedDB record holds v11 (ADR 0094).
 export const STORED_VERSION = 11
-/** The first version that stores the layer list, which a Project is kept sealed from (ticket 0716). */
+/** The first version a Project can be kept sealed from. */
 const LAYERED_VERSION = 5
 
-/** Whether a stored version keeps its Projects encoded as the current one does, so they can stay sealed: versions 5 to 11
- * differ only in fields the one decoder reads either way (a Frame's place, ticket 1185; the Palette's sections, 1225; the Last edited Frame, 1220), but for
- * version 5's Brick block, renamed by `currentEncoded`. */
+/** Versions 5 to 11 differ only in fields the one decoder reads either way, but for version 5's Brick block, renamed
+ * by `currentEncoded`. */
 export function keepsEncoded(version: number | undefined): version is number {
   return version !== undefined && version >= LAYERED_VERSION && version <= STORED_VERSION
 }
 
-/** A Project encoded by a stored version that `keepsEncoded`, as the current one encodes it: version 5's Brick block
- * read as brick stitch's Drop (ticket 0691), the beads left encoded. */
+/** Version 5's Brick block is read as brick stitch's Drop, the beads left encoded. */
 export function currentEncoded(version: number, encoded: EncodedProject): EncodedProject {
   return version === LAYERED_VERSION ? { ...encoded, layers: encoded.layers.map(renamedBrickBlock) } : encoded
 }
@@ -46,21 +40,20 @@ export interface StoredLibrary {
   patterns: EncodedProject[]
 }
 
-/** The same envelope as version 4 wrote it, before the Project held its layers. */
+/** Version 4, before the Project held its layers. */
 interface StoredFlatLibrary {
   version: number
   patterns: EncodedFlatProject[]
 }
 
-/** The same envelope as version 2 wrote it: every Project a fixed grid of cells, before the Canvas (ADR 0026). */
+/** Version 2: every Project a fixed grid of cells, before the Canvas. */
 interface StoredGridLibrary {
   version: number
   patterns: EncodedGridProject[]
 }
 
-// Every readable stored format by version: each takes parsed JSON and returns plain Projects. v1 is recognised by being
-// an array; a reader may throw on a wrong shape, which the callers treat like unparseable JSON. v3 is no longer read
-// (ticket 0391): only test devices held it, and its value is kept aside like any other this build can't read.
+// v1 is recognised by being an array; a reader may throw on a wrong shape, which the callers treat like unparseable
+// JSON. v3 is no longer read: only test devices held it, and its value is kept aside.
 export const READERS: Record<number, (parsed: unknown) => StoredProject[]> = {
   1: (parsed) => (parsed as SavedProject[]).map(liftFlatWeave),
   2: (parsed) => (parsed as StoredGridLibrary).patterns.map(decodeGridProject),
@@ -74,8 +67,7 @@ export const READERS: Record<number, (parsed: unknown) => StoredProject[]> = {
   11: (parsed) => (parsed as StoredLibrary).patterns.map(decodeProject),
 }
 
-/** Which stored format a parsed value is in, or undefined when it's neither a version-1 array nor a versioned
- * envelope. */
+/** Undefined when it's neither a version-1 array nor a versioned envelope. */
 export function versionOf(parsed: unknown): number | undefined {
   if (Array.isArray(parsed)) {
     return 1
@@ -84,15 +76,12 @@ export function versionOf(parsed: unknown): number | undefined {
   return typeof version === 'number' ? version : undefined
 }
 
-/** A Project of the library as a tab holds it, decoded or sealed. A held Project carries its stamp: what the store
- * compares to tell whether another tab changed its record. */
 export type HeldProject = Project | SealedProject
 
-/** One Project as storage holds it: held already (opened or written by a tab here), or its stored JSON, not yet decoded. */
+/** Held already, or its stored JSON, not yet decoded. */
 export type StoredRecord = HeldProject | string
 
-/** Each Project's stored JSON, kept for that Project object (ticket 0677, as ADR 0080 keeps answers per bead map): a
- * Project is replaced whole on every change, so a save encodes only those that changed since the last one. */
+/** A Project is replaced whole on every change, so a save encodes only those that changed since the last one. */
 const storedJson = new WeakMap<Project, string>()
 const summaries = new WeakMap<Project, ProjectSummary | undefined>()
 
@@ -107,13 +96,12 @@ export function storedJsonOf(project: Project): string {
   return json
 }
 
-/** Keeps `json` as the stored JSON of a Project decoded from it, so the next save of it is not an encoding. */
+/** So the next save of it is not an encoding. */
 function keepStoredJson(project: Project, json: string): void {
   storedJson.set(project, json)
 }
 
-/** What a list needs to know of a held Project, without decoding: a sealed Project's own, a decoded Project's worked out
- * when it is encoded. */
+/** Without decoding a sealed Project. */
 export function summaryOf(project: HeldProject): ProjectSummary | undefined {
   if ('stored' in project) {
     const { stored: _stored, ...summary } = project
@@ -124,14 +112,13 @@ export function summaryOf(project: HeldProject): ProjectSummary | undefined {
   return summaries.get(project)
 }
 
-/** The stamp of a Project in the localStorage library: its stored JSON. Another tab's write of it is a record with a
- * different one. */
+/** Another tab's write of it is a record with a different stamp. */
 export function stampOf(record: StoredRecord): string {
   if (typeof record === 'string') return record
   return 'stored' in record ? record.stored : storedJsonOf(record)
 }
 
-/** The records of a stored localStorage value, by Project, in stored order. Throws on a value this build can't read. */
+/** Throws on a value this build can't read. */
 export function parseRecords(raw: string): Map<string, StoredRecord> {
   const parsed: unknown = JSON.parse(raw)
   const version = versionOf(parsed)
@@ -148,7 +135,6 @@ export function parseRecords(raw: string): Map<string, StoredRecord> {
   return records
 }
 
-/** A stored record as a tab holds it: sealed when `keepSealed` picks it, otherwise decoded. */
 export function heldFromRecord(record: StoredRecord, keepSealed: (summary: ProjectSummary) => boolean): HeldProject {
   const json = stampOf(record)
   const encoded = JSON.parse(json) as EncodedProject
@@ -160,64 +146,54 @@ export function heldFromRecord(record: StoredRecord, keepSealed: (summary: Proje
   return project
 }
 
-/** A sealed Project decoded, as a whole load would give it, its stored JSON kept as its encoding so the next save
- * doesn't encode it again (ticket 0716). */
+/** Its stored JSON is kept as its encoding, so the next save doesn't encode it again. */
 export function unsealProject(sealed: SealedProject): Project {
   const project = normalizeProject(decodeProject(JSON.parse(sealed.stored) as EncodedProject))
   keepStoredJson(project, sealed.stored)
   return project
 }
 
-/** A Project the tab changed (or made) since its last save, for the store to write. */
 export interface ProjectChange {
   project: HeldProject
-  /** Whether the tab knew a record of it as stored: if that record is gone, another tab removed it, and it isn't written. */
+  /** If the known record is gone, another tab removed it, and it isn't written. */
   knownStored: boolean
 }
 
-/** What a save answers once it has landed. */
 export interface SaveResult {
-  /** The changed Projects not written because another tab removed them: the library drops them too. */
+  /** Not written because another tab removed them: the library drops them too. */
   dropped: readonly string[]
 }
 
-/** What changed in storage since the Projects a tab holds, by each one's stamp. */
 export interface Reread {
-  /** The records whose stamp differs from the held Project's, or that the tab doesn't hold, as the tab holds them. */
+  /** Their stamp differs from the held Project's, or the tab doesn't hold them. */
   changed: HeldProject[]
-  /** The ids held that are no longer stored. */
   gone: string[]
 }
 
-/** Another tab's write: the Projects it names, or undefined when the store can't tell which (reread them all). */
+/** Undefined when the store can't tell which: reread them all. */
 export type OutsideChange = readonly string[] | undefined
 
-/** What the start of the library answers: it opened, or the moved library can't be (ADR 0094). */
+/** `unopened`: the library moved to IndexedDB and can't be reached (ADR 0094). */
 type LibraryStart = 'ready' | 'unopened'
 
-// Where the Project library is kept (ADR 0020, spec 1018); useProjectLibrary persists through it, so tests fake it and a
-// backend can add a store. Forms: the browser's IndexedDB (indexedLibraryStore), its localStorage (libraryStore, for a
-// device that refuses IndexedDB) and, for tests and the Homepage's demo, memory (memoryLibraryStore).
+// Forms: IndexedDB (indexedLibraryStore), localStorage (libraryStore, for a device that refuses IndexedDB) and memory
+// (memoryLibraryStore, for tests and the Homepage's demo).
 export interface LibraryStore {
-  /** Gets the library ready, before anything mounts. */
+  /** Before anything mounts. */
   start: () => Promise<LibraryStart>
-  /** How many Projects are listed, without decoding any: the main address and the Homepage ask it before the start. */
+  /** Decodes none: the main address and the Homepage ask it before the start. */
   count: () => Promise<number | 'unopened'>
-  /** Every stored Project, decoded, once the store has started. */
+  /** Once the store has started. */
   load: () => Project[]
-  /** The library with the Projects `keepSealed` picks left in their stored form (ticket 0716). Synchronous over what
-   * the start loaded. */
+  /** Synchronous over what the start loaded. */
   open: (keepSealed: (summary: ProjectSummary) => boolean) => { projects: Project[]; sealed: SealedProject[] }
-  /** A sealed Project decoded, when it is picked. */
   unseal: (sealed: SealedProject) => Project
-  /** Stores the Projects changed and removes the ids removed, and answers when it has landed; rejects when the device
-   * refuses it. */
+  /** Answers when it has landed; rejects when the device refuses it. */
   save: (changed: readonly ProjectChange[], removed: readonly string[]) => Promise<SaveResult>
-  /** The records that differ from the Projects `held` as the tab last read or wrote them. `ids` narrows it to the
-   * Projects an outside change named. Rejects on a value this build can't read. */
+  /** `ids` narrows it to the Projects an outside change named. Rejects on a value this build can't read. */
   reread: (held: readonly HeldProject[], keepSealed: (summary: ProjectSummary) => boolean, ids?: readonly string[]) => Promise<Reread>
-  /** Hears each time another tab stores; gives back the way to stop. */
+  /** Returns the way to stop. */
   onOutsideChange: (listener: (named: OutsideChange) => void) => () => void
-  /** The page is going: notes, synchronously, each write not yet landed for the next start (ADR 0012). */
+  /** Notes, synchronously, each write not yet landed for the next start (ADR 0012). */
   noteClosing: () => void
 }

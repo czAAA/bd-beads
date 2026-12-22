@@ -5,82 +5,77 @@ import { isFrameLayer, type GridPosition } from '../../domain/grid'
 import type { CanvasContext, ShellFrameContext } from '../../composables/shell/useAppShell'
 import { easeStandard } from '../../rendering/rowMotion'
 
-// The ghost's hand (Homepage card, What's inside, ticket 0797): it presses the demo editor's own controls and draws
-// through the handlers a press on the Canvas reaches, the ghost pointer moving where a beader's hand would. Applied at
+// It presses the demo editor's own controls and draws through the handlers a press on the Canvas reaches. Applied at
 // once (a row pressed further down, reduced motion) it does the same with no ghost and no waits.
 
-/** The tour stopped mid-row: the run that was playing gives up. */
+/** The run that was playing gives up. */
 export class TourStopped extends Error {
   constructor() {
     super('The tour stopped')
   }
 }
 
-/** What the ghost pointer draws: where it is in the editor's box, and the ripples its presses left. */
+/** In the editor's box. */
 export interface GhostState {
   shown: boolean
   x: number
   y: number
-  /** How long its next move takes, in ms. */
+  /** In ms. */
   moveMs: number
   ripples: { id: number; x: number; y: number }[]
-  /** While its click is being dispatched: the press is the ghost's, not the beader's (ticket 0841). */
+  /** While its click is being dispatched: the press is the ghost's, not the beader's. */
   pressing: boolean
 }
 
-/** The ghost pointer's state, at rest and hidden. */
 export function ghostState(): GhostState {
   return reactive({ shown: false, x: 0, y: 0, moveMs: 0, ripples: [], pressing: false })
 }
 
-/** What the hand works on: the demo's box and wiring. */
 export interface HandDeps {
   root: HTMLElement
   shell: ShellFrameContext
   canvas: CanvasContext
   ghost: GhostState
-  /** Applies at once: no ghost, no waits. */
+  /** No ghost, no waits. */
   instant: boolean
   signal: AbortSignal
   /** `--ghost-move` and `--ghost-ripple`, in ms. */
   moveMs: number
   rippleMs: number
-  /** `--ghost-pause`, `--ghost-drag` and `--ghost-drag-hold`, in ms, and `--ghost-room`, in px (ticket 0820). */
+  /** `--ghost-pause`, `--ghost-drag` and `--ghost-drag-hold`, in ms, and `--ghost-room`, in px. */
   pauseMs: number
   dragMs: number
   dragHoldMs: number
   roomPx: number
-  /** `--hold-duration`, in ms: how long a hold on the Canvas takes to open the Radial toolbox (ticket 1114). */
+  /** `--hold-duration`, in ms. */
   holdMs: number
 }
 
-/** A control: by its test id, or found some other way. */
+/** By its test id, or found some other way. */
 export type Target = string | (() => Element | null | undefined)
 
-/** How long the hand looks for a control that its last press is still bringing in. */
+/** For a control its last press is still bringing in. */
 const FIND_MS = 3000
-/** A bead's move along a stroke, quicker than a move between controls. The ghost's pace is twice its first (ticket 0802),
- * as `--ghost-move` is. */
+/** From bead to bead: quicker than a move between controls. */
 const STROKE_MS = 140
 /** How far up from a control its Tooltip's trigger may sit. */
 const TOOLTIP_DEPTH = 4
 /** The quickest hop, and how a hop's time grows with its length, up to `--ghost-move`. */
 const HOP_MS = 280
 const HOP_MS_PER_PX = 4.8
-/** What counts as a panel, popover, menu or dialog: on a control in one the ghost rests `--ghost-pause` before it
- * presses, so the beader sees what is pressed. */
+/** On a control in one the ghost rests `--ghost-pause` before it presses, so the beader sees what is pressed. */
 const PANEL = '.app-panel, .color-popover, .margin-sheet, .convert-page__step, .radial-toolbox, [role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"]'
-/** A scroll that brings a control into view, eased as `--ease-standard`: its time grows with its length, within these. */
+/** Its time grows with its length, within these. */
 const SCROLL_MS = { least: 200, most: 450, perPx: 1.2 }
 /** How many times the hand follows a control that moved under it before it presses, and how far it may be off it. */
 const AIM_TRIES = 4
 const AIM_SLACK_PX = 3
 /** The most frames the hand waits for a control to stop moving. */
 const STEADY_FRAMES = 45
-/** How near a scroller's top a sticky header counts as stuck there, in px. */
+/** In px, for a sticky header to count as stuck. */
 const STUCK_SLACK_PX = 2
 
-/** A hand in the demo; every step throws `TourStopped` once the run is stopped. */
+/** Every step throws `TourStopped` once the run is stopped. */
 export function createHand(deps: HandDeps) {
   const { root, ghost, instant, signal } = deps
   let rippleId = 0
@@ -89,7 +84,7 @@ export function createHand(deps: HandDeps) {
     if (signal.aborted) throw new TourStopped()
   }
 
-  /** Waits, or only lets the editor render when applied at once. */
+  /** Only lets the editor render when applied at once. */
   async function wait(ms: number): Promise<void> {
     alive()
     if (instant || ms <= 0) {
@@ -103,7 +98,6 @@ export function createHand(deps: HandDeps) {
     alive()
   }
 
-  /** A frame, for what the editor draws after a change. */
   async function frame(): Promise<void> {
     alive()
     await nextTick()
@@ -111,8 +105,8 @@ export function createHand(deps: HandDeps) {
     alive()
   }
 
-  /** After a press or a stroke: a frame while the ghost plays, so the beader sees each change; applied at once only the
-   * render, since a control that needs time to appear is waited for where it is looked for (ticket 0802). */
+  /** A frame while the ghost plays, so the beader sees each change; applied at once only the render, since a control
+   * that needs time to appear is waited for where it is looked for. */
   async function settle(): Promise<void> {
     if (!instant) return frame()
     alive()
@@ -120,8 +114,7 @@ export function createHand(deps: HandDeps) {
     alive()
   }
 
-  /** The control, once it is there and enabled: a bar that arms itself a moment after a Selection (ticket 499) is
-   * waited for, as a hand would. */
+  /** Waits until it is there and enabled: a bar arms itself a moment after a Selection. */
   async function find(target: Target): Promise<HTMLElement> {
     const started = performance.now()
     for (;;) {
@@ -133,9 +126,8 @@ export function createHand(deps: HandDeps) {
     }
   }
 
-  /** Lets the clock pass the millisecond the control was found in: Vue drops an event stamped no later than its
-   * listener was attached, so a press on a dialog's button the moment it appeared was lost (ticket 0924). It waits on a
-   * timer: the build drops an empty busy loop, and with it the wait. */
+  /** Vue drops an event stamped no later than its listener was attached, so a press on a dialog's button the moment
+   * it appeared was lost. A timer, because the build drops an empty busy loop, and with it the wait. */
   async function pastTheMillisecond(): Promise<void> {
     const found = Date.now()
     do await new Promise<void>((resolve) => setTimeout(resolve, 1))
@@ -143,11 +135,11 @@ export function createHand(deps: HandDeps) {
     alive()
   }
 
-  /** Moves the ghost to a point on screen: over `--ghost-move`, or a short hop quicker, as a hand would. */
+  /** Over `--ghost-move`, or a short hop quicker, as a hand would. */
   async function moveTo(point: { x: number; y: number }, ms?: number): Promise<void> {
     alive()
     if (instant) return
-    // The ghost's layer is laid out in the demo's own px, which the Homepage's zoom draws larger (ticket 1071).
+    // The ghost's layer is laid out in the demo's own px, which the Homepage's zoom draws larger.
     const { x, y } = ownPoint(root, { clientX: point.x, clientY: point.y })
     const distance = Math.hypot(ghost.x - x, ghost.y - y)
     const moving = ghost.shown && distance > 0.5
@@ -159,13 +151,12 @@ export function createHand(deps: HandDeps) {
     await wait(moving ? ms : 0)
   }
 
-  /** Where an element's middle is on screen. */
   function middleOf(element: Element): { x: number; y: number } {
     const box = element.getBoundingClientRect()
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
   }
 
-  /** The middle of the part of an element that shows: inside every scroller or clip round it, and the demo's box. */
+  /** Inside every scroller or clip round it, and the demo's box. */
   function visibleMiddleOf(element: Element): { x: number; y: number } {
     const box = element.getBoundingClientRect()
     let [left, top, right, bottom] = [box.left, box.top, box.right, box.bottom]
@@ -184,7 +175,7 @@ export function createHand(deps: HandDeps) {
     return right > left && bottom > top ? { x: (left + right) / 2, y: (top + bottom) / 2 } : middleOf(element)
   }
 
-  /** The top of a scroller's room past any sticky header stuck across `top` (one not round `element`). */
+  /** Past any sticky header stuck across `top` (one not round `element`). */
   function belowStuck(scroller: Element, element: Element, top: number): number {
     for (const header of scroller.querySelectorAll('*')) {
       if (header.contains(element) || getComputedStyle(header).position !== 'sticky') continue
@@ -194,7 +185,7 @@ export function createHand(deps: HandDeps) {
     return top
   }
 
-  /** The bottom of a scroller's room above any sticky foot stuck across `bottom` (the converter's Create Project foot). */
+  /** Above any sticky foot stuck across `bottom` (the converter's Create Project foot). */
   function aboveStuck(scroller: Element, element: Element, bottom: number): number {
     for (const foot of scroller.querySelectorAll('*')) {
       if (foot.contains(element) || getComputedStyle(foot).position !== 'sticky') continue
@@ -204,7 +195,7 @@ export function createHand(deps: HandDeps) {
     return bottom
   }
 
-  /** Waits until an element stops moving (a bar or a panel still sliding in), a few frames at most. */
+  /** A bar or a panel may still be sliding in. A few frames at most. */
   async function steady(element: Element): Promise<void> {
     if (instant) return
     let last = ''
@@ -218,16 +209,14 @@ export function createHand(deps: HandDeps) {
     }
   }
 
-  /** Scrolls each scroller in the editor round `element`, innermost first, so all of it shows, `--ghost-room` clear where
-   * there is room, between sticky headers and feet: at the top with `at` or when taller than the room, else nearest. Smoothly while
-   * the ghost plays; never the page, which turns its sections when it scrolls. */
+  /** Innermost scroller first, `--ghost-room` clear where there is room: at the top with `at` or when taller than
+   * the room, else nearest. Never the page, which turns its sections when it scrolls. */
   async function bringIntoView(element: Element, at: 'start' | 'nearest' = 'nearest'): Promise<void> {
     for (let scroller = element.parentElement; scroller && scroller !== root; scroller = scroller.parentElement) {
       if (scroller.scrollHeight > scroller.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) await scrollToShow(scroller, element, at)
     }
   }
 
-  /** One scroller's part of `bringIntoView`. */
   async function scrollToShow(scroller: Element, element: Element, at: 'start' | 'nearest'): Promise<void> {
     // Twice: a sticky header sticks only once the scroll has passed it, and may then cover the control's top.
     for (let pass = 0; pass < 2; pass++) {
@@ -241,7 +230,7 @@ export function createHand(deps: HandDeps) {
       if (at === 'start' || target.height > bottom - top || target.top < top + margin) by = target.top - (top + margin)
       else if (target.bottom > bottom - margin) by = target.bottom - (bottom - margin)
       const from = scroller.scrollTop
-      // Measured on screen, scrolled in the scroller's own px (ticket 1071).
+      // Measured on screen, scrolled in the scroller's own px.
       const to = Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, from + ownLength(scroller, by)))
       if (Math.abs(to - from) < 1) return
       if (instant) {
@@ -259,8 +248,8 @@ export function createHand(deps: HandDeps) {
     }
   }
 
-  /** Brings a control into view and moves the ghost onto the part of it that shows, once it has stopped moving; rests a
-   * moment on one in a panel; follows it if it moved meanwhile, so what is pressed is always under the ghost. */
+  /** Rests a moment on a control in a panel; follows it if it moved meanwhile, so what is pressed is always under
+   * the ghost. */
   async function aimAt(element: Element, at: 'start' | 'nearest' = 'nearest'): Promise<void> {
     await steady(element)
     await bringIntoView(element, at)
@@ -278,7 +267,6 @@ export function createHand(deps: HandDeps) {
     }
   }
 
-  /** A ripple where the ghost pressed. */
   function ripple(): void {
     if (instant) return
     const id = ++rippleId
@@ -289,7 +277,6 @@ export function createHand(deps: HandDeps) {
     }, deps.rippleMs)
   }
 
-  /** Moves to a control and presses it. */
   async function press(target: Target): Promise<HTMLElement> {
     const element = await find(target)
     await aimAt(element)
@@ -305,8 +292,8 @@ export function createHand(deps: HandDeps) {
     return element
   }
 
-  /** Moves to a control and presses it, doing `action` in place of its click: a button that opens the device's file
-   * picker, which only a beader may open, hands the ghost's picture to the same flow the picker would. */
+  /** `action` takes the place of its click: only a beader may open the device's file picker, so the ghost's picture
+   * goes to the same flow the picker would hand it to. */
   async function pressWith(target: Target, action: () => unknown): Promise<void> {
     const element = await find(target)
     await aimAt(element)
@@ -315,7 +302,7 @@ export function createHand(deps: HandDeps) {
     await settle()
   }
 
-  /** Scrolls a scroller by `by` px, as a beader's wheel would, over `ms`. */
+  /** As a beader's wheel would. */
   async function scroll(target: Target, by: number, ms: number): Promise<void> {
     const element = await find(target)
     if (instant) {
@@ -331,8 +318,7 @@ export function createHand(deps: HandDeps) {
     }
   }
 
-  /** Moves to a control, brought into view (at its scroller's top with `at`), and rests on it, its Tooltip shown, for
-   * `ms`. */
+  /** Its Tooltip shows for `ms`. */
   async function hover(target: Target, ms: number, at: 'start' | 'nearest' = 'nearest'): Promise<void> {
     // Applied at once a rest shows nothing, so nothing is waited for.
     if (instant) return alive()
@@ -346,7 +332,7 @@ export function createHand(deps: HandDeps) {
     for (const each of chain) each.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
   }
 
-  /** Where a bead is on screen, once the surface draws. */
+  /** Once the surface draws. */
   async function beadAt(position: GridPosition): Promise<{ x: number; y: number }> {
     for (let tries = 0; ; tries++) {
       const point = deps.canvas.surfaceProbe.value?.beadOnScreen(position)
@@ -355,14 +341,14 @@ export function createHand(deps: HandDeps) {
     }
   }
 
-  /** Moves the ghost over a bead; applied at once there is no ghost, so the bead isn't looked for. */
+  /** Applied at once there is no ghost, so the bead isn't looked for. */
   async function moveToBead(position: GridPosition, ms?: number): Promise<void> {
     alive()
     if (!instant) await moveTo(await beadAt(position), ms)
   }
 
-  /** How a pointer that presses on `first` names the cells of its stroke or drag: a Frame lying over a Canvas position
-   * answers with its own row and column, whichever Canvas position the tour aims at; a Canvas press names Canvas positions. */
+  /** A Frame lying over a Canvas position answers with its own row and column, whichever Canvas position the tour
+   * aims at; a Canvas press names Canvas positions. */
   function namedAs(first: GridPosition): (cell: GridPosition) => GridPosition {
     const project = deps.canvas.activeProject.value
     const layer = project && !first.layer ? layerUnder(project, first) : undefined
@@ -370,8 +356,7 @@ export function createHand(deps: HandDeps) {
     return (cell) => ({ ...(cellUnder(project, layer, cell) ?? cell), layer })
   }
 
-  /** One stroke of the active tool through `cells`, in order: Paint, Fill or Erase as a beader's drag does, `ms` from a
-   * bead to the next. */
+  /** As a beader's drag does, `ms` from a bead to the next. */
   async function stroke(cells: readonly GridPosition[], ms = STROKE_MS): Promise<void> {
     const [first, ...rest] = cells
     if (!first) return
@@ -389,8 +374,7 @@ export function createHand(deps: HandDeps) {
     await settle()
   }
 
-  /** One stroke of the active tool through `cells` with no ghost move and no wait, the ghost resting where it is: what a
-   * row lets appear at once rather than draws (ticket 0949). */
+  /** No ghost move and no wait: what a row lets appear at once rather than draws. */
   function lay(cells: readonly GridPosition[]): void {
     alive()
     const [first, ...rest] = cells
@@ -405,9 +389,8 @@ export function createHand(deps: HandDeps) {
     deps.shell.endStroke()
   }
 
-  /** A drag from one bead to another, as the Select tool's: a Selection, or the Mirror's Area. The ghost rests on the
-   * first bead, then the Selection grows bead by bead behind it, and rests whole a moment, so the beader sees what is
-   * selected. */
+  /** The ghost rests on the first bead, then the Selection grows bead by bead behind it and rests whole a moment, so
+   * the beader sees what is selected. */
   async function drag(from: GridPosition, to: GridPosition): Promise<void> {
     const named = namedAs(from)
     await moveToBead(from)
@@ -432,7 +415,6 @@ export function createHand(deps: HandDeps) {
     await wait(deps.dragHoldMs)
   }
 
-  /** Drags the Frame by its Move bar from one bead to another, as a beader moves it. */
   async function dragFrame(handle: Target, from: GridPosition, to: GridPosition): Promise<void> {
     const bar = await find(handle)
     await aimAt(bar)
@@ -448,9 +430,8 @@ export function createHand(deps: HandDeps) {
     await settle()
   }
 
-  /** Opens the Radial toolbox on a bead, as a beader does (RadialToolbox card, Opening; ticket 1114): by a still hold
-   * with a finger or the Pencil, its hairline drawn round the ghost until the lift (ticket 1268), or by a right click,
-   * at once. Applied at once no ring is shown: the row picks through the handlers its items reach. */
+  /** By a still hold with a finger or the Pencil, its hairline drawn round the ghost until the lift, or by a right
+   * click, at once. Applied at once no ring is shown: the row picks through the handlers its items reach. */
   async function openToolbox(position: GridPosition, by: 'hold' | 'click'): Promise<void> {
     if (instant) return alive()
     const ring = deps.canvas.radialToolbox
@@ -467,7 +448,7 @@ export function createHand(deps: HandDeps) {
     await settle()
   }
 
-  /** Closes the open Radial toolbox by a press in its hole, an Outside press (RadialToolbox card, Picking). */
+  /** By a press in its hole, an Outside press. */
   async function closeToolbox(): Promise<void> {
     if (instant) return alive()
     const ring = deps.canvas.radialToolbox
@@ -478,7 +459,6 @@ export function createHand(deps: HandDeps) {
     await settle()
   }
 
-  /** Hides the ghost. */
   function hide(): void {
     ghost.shown = false
   }
@@ -486,5 +466,4 @@ export function createHand(deps: HandDeps) {
   return { instant, wait, frame, find, moveTo, middleOf, press, pressWith, scroll, hover, beadAt, stroke, lay, drag, dragFrame, openToolbox, closeToolbox, hide, canvas: deps.canvas, root }
 }
 
-/** The ghost's hand in a run of the tour. */
 export type Hand = ReturnType<typeof createHand>

@@ -1,21 +1,17 @@
-// Writing a Project file into a file the person picked (ADR 0090, ticket 0796): the File System Access API, Chromium on
-// desktop. Elsewhere `available` is false and every save hands the file over as before (fileDownload.ts). Never throws.
+// The File System Access API: Chromium on desktop only. Elsewhere `available` is false and every save hands the file
+// over (fileDownload.ts). Never throws.
 
-/** A picked file: the browser's handle, kept on the device as the Project's Linked file. */
 export type PickedFile = FileSystemFileHandle
 
-/** What a pick came to: the file, the person closing the dialog, or the browser refusing to open it. */
+/** `failed`: the browser refused to open the dialog. */
 type PickOutcome = { kind: 'picked'; file: PickedFile } | { kind: 'cancelled' } | { kind: 'failed' }
 
-/** How a Project file is written into a picked file (ADR 0090); the browser's by default, a fake in tests. */
 export interface FileWriter {
-  /** Whether this browser can write into a picked file. */
   available: boolean
-  /** Opens the system Save dialog with `suggestedName`. */
   pick(suggestedName: string): Promise<PickOutcome>
-  /** Whether the file may be written now and is still there, asking the browser's permission in the press if needed. */
+  /** Asks the browser's permission if needed, so call it in the press. */
   ready(file: PickedFile): Promise<boolean>
-  /** Writes the contents whole; false when it failed, the last good file then left in place. */
+  /** On false the last good file is left in place. */
   write(file: PickedFile, contents: BlobPart): Promise<boolean>
 }
 

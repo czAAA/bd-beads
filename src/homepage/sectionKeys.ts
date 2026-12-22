@@ -1,12 +1,9 @@
-// The keys that turn the Homepage (tickets 0784, 0801; Homepage card, the scroll story): the keys a page scrolls by,
-// each a step or a page of a section taller than its room, or a turn once it is at its end.
-
 import type { Way } from './wheelTurn'
 
-/** What a key asks of the Homepage: a step or a page down (1) or up (-1), or the first or last section. */
+/** Down is 1, up -1. */
 export type KeyMove = { way: Way; by: 'step' | 'page' } | { to: 'first' | 'last' }
 
-/** What a key asks of the Homepage, if anything: Space scrolls as Page Down does, and with Shift as Page Up. */
+/** Space scrolls as Page Down does, and with Shift as Page Up. */
 export function keyMove(event: { key: string; shiftKey: boolean }): KeyMove | undefined {
   switch (event.key) {
     case 'ArrowDown':
@@ -28,12 +25,12 @@ export function keyMove(event: { key: string; shiftKey: boolean }): KeyMove | un
   }
 }
 
-/** How far a key scrolls a section taller than its room, in px: an arrow a step, a page most of the room. */
+/** In px, in a section taller than its room. */
 export function keyScroll(by: 'step' | 'page', room: number): number {
   return by === 'step' ? KEY_STEP : Math.max(KEY_STEP, room * PAGE_SHARE)
 }
 
-/** An arrow's step, in px, as a browser scrolls by one. */
+/** In px, as a browser scrolls by one arrow. */
 const KEY_STEP = 40
-/** How much of the room a page is, so a line of the last page stays in sight. */
+/** So a line of the last page stays in sight. */
 const PAGE_SHARE = 0.85

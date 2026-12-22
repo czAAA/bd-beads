@@ -70,53 +70,45 @@ import type { FeedbackService } from '../services/feedback'
 import type { NotesSource } from '../services/notesFile'
 import type { AppUpdates } from '../services/offlineShell'
 
-// The Homepage (ticket 77; Homepage card): one canvas box like the editor's (ticket 540, ADR 0073) mid-page: the Canvas
-// strip (its slogan and the way into the editor, ticket 0822), one section at a time, the Progress bar. Scrolling turns
-// the box to the next section (ticket 0739); it never moves. It only reports which way in was chosen, not where it goes.
+// It only reports which way in was chosen, not where it goes.
 const props = defineProps<{
-  /** How many Projects this device has saved, read without decoding any; none means a new visitor. */
+  /** Read without decoding any Project; none means a new visitor. */
   projectCount: number
-  /** The Projects on this device couldn't be opened (spec 1018): the count is unknown, and Saved Projects says so. */
+  /** The count is unknown, and Saved Projects says so. */
   libraryUnopened?: boolean
-  /** Sending a Report: the Menu's Send feedback works here too (spec 0698), so a beader can say the app won't start. */
+  /** Here too, so a beader can say the app won't start. */
   feedback: FeedbackService
-  /** The library, opened only once its Saved Projects are shown in the Menu (ticket 0716). */
+  /** Called only once Saved Projects are shown in the Menu. */
   openLibrary?: () => Promise<HomepageLibrary>
-  /** The Shelf of Motifs the Projects library shows (spec 1284); one in memory if none is given. */
+  /** In memory if none is given. */
   shelfStore?: ShelfStore
-  /** Recently deleted (ticket 1318): what a delete here moves to; one in memory if none is given. */
+  /** In memory if none is given. */
   deletedStore?: DeletedStore
-  /** The Activity log a library file carries (ticket 1321): an import here merges it; none given, it is dropped. */
+  /** None given, the log an imported library file carries is dropped. */
   activityLogStore?: ActivityLogStore
-  /** Reads What's new's notes file in a language (ticket 1047): the page's own Build's, from the Offline copy too. */
   notes?: NotesSource
-  /** Opened by "Update ready"'s What's new (ticket 1048): at the coffee screen, What's new unfolded and in view. */
+  /** Opened by "Update ready"'s What's new: at the coffee screen, What's new unfolded and in view. */
   atWhatsNew?: boolean
-  /** The Offline copy's update: What's new shows what waits for Reload, with the toast's Reload (ticket 1049). */
   updates?: AppUpdates
-  /** The Menu's Account section (ticket 1113): who is signed in, Sign out and Delete account; a Guest's twin if none. */
+  /** A Guest's twin if none. */
   account?: AccountService
 }>()
 const emit = defineEmits<{
   makeFirstProject: []
-  /** The first Project, made at once and opened on the Project panel's Starter gallery (ticket 0953). */
+  /** Made at once and opened on the Project panel's Starter gallery. */
   startFromStarter: []
   openEditor: []
-  /** Create free account, and the Menu's Sign in: the editor, on the Sign in Subpanel (tickets 0391, 1113). */
+  /** The editor, on the Sign in Subpanel. */
   createAccount: []
-  /** The Menu's New Project: the editor, with Menu on the New Project form (ticket 1113). */
   newProject: []
-  /** The Menu's Convert image: the editor, on the Convert image page (ticket 1113). */
-  /** The editor with no Project open and the Menu on Saved Projects (ticket 0716). */
+  /** The editor with no Project open. */
   openSavedProjects: []
-  /** The editor on the Project picked in the Menu's Saved Projects. */
   openProject: [id: string]
   exportAll: [projects: Project[], sealed: SealedProject[], shelf: Shelf]
-  /** What's inside's Open editor from here (ticket 0879): the editor on a copy of the demo's Project, kept in the library. */
+  /** On a copy of the demo's Project, kept in the library. */
   openDemoCopy: [snapshot: DemoSnapshot]
 }>()
 
-/** What the Homepage's Saved Projects needs of the library (ticket 0716). */
 type HomepageLibrary = Pick<ProjectLibrary, 'projects' | 'sealed' | 'removed' | 'removeProject' | 'removeProjects' | 'restoreRemoved' | 'forgetRemoved' | 'addProjects' | 'entryOf' | 'replaceProject' | 'replaceImported'>
 
 const { t, locale, setLocale } = provideI18n()
@@ -132,14 +124,12 @@ const canvasBackground = useCanvasBackground()
 const feedback = useFeedbackFlow({ feedback: props.feedback, locale: () => locale.value, messages: () => t.value, showToast, dialogs })
 provideBetaFeedback((subject) => feedback.onOpenFeedback('general', { message: `${subject}\n\n` }))
 const zoom = useHomepageZoom()
-// The Menu holds the editor's rows (ticket 1113): the device's settings, the Shortcuts help and
-// the Account section work here; New Project, Convert image and Sign in open the editor on them.
+// The device's settings, the Shortcuts help and the Account section work here; New Project, Convert image and Sign in
+// open the editor on them.
 const preferences = useDevicePreferences()
 const toolsPosition = preferences.get('toolPillPosition')
 const pen = usePenInputMode(preferences)
-/** Whether Menu's Subpanel is Keyboard shortcuts rather than the Projects library (ticket 1159). */
 const shortcutsOpen = ref(false)
-/** Whose Install app steps the Subpanel shows (ticket 1385); none while another Subpanel is its own. */
 const installSteps = ref<'ios' | 'mac'>()
 watch(menuOpen, (open) => {
   if (open) return
@@ -161,45 +151,39 @@ const accountFlow = useAccountFlow({
   dialogs,
 })
 watch(menuOpen, (open) => open && accountFlow.askAgain())
-/** The width from which What's inside has its editor, as in the CSS (481px): a phone has the plain list (ticket 0797). */
+/** As in the CSS (481px): a phone has the plain list. */
 const EDITOR_FROM = 481
 const bodyEl = ref<HTMLElement>()
 const bodySize = useElementSize(bodyEl)
-/** A phone's box (ticket 0827): its own bar in place of the Progress bar, the way in on it, and no zoom. */
 const phone = computed(() => (bodySize.width.value || window.innerWidth) < EDITOR_FROM)
 const zoomPercent = computed(() => (phone.value ? 100 : zoom.percent.value))
-/** A screen past 1440 × 900 grows the box and its sections by this (ticket 1059); the strip and the bar keep their size. */
+/** The strip and the bar keep their size. */
 const screenScale = useHomepageScale()
-/** How much the sections are drawn larger: the beader's zoom, stepped from the grown size Fit is (ticket 1059). */
+/** The beader's zoom, stepped from the grown size Fit is. */
 const contentScale = computed(() => (zoomPercent.value / 100) * screenScale.value)
-/** The content's own width once zoomed: the width its layout is made for (the CSS asks the container the same). */
+/** The content's own width once zoomed: the CSS asks the container the same. */
 const pageWidth = computed(() => (bodySize.width.value || window.innerWidth) / contentScale.value)
-/** The sections laid out for a phone's width: What's inside's and the promises' grouped lists, the plans stacked, and
- * each section's end saying what is next (ticket 0827). */
+/** Laid out for a phone's width, which a large zoom reaches on a desktop too. */
 const narrow = computed(() => pageWidth.value < EDITOR_FROM)
-/** The width from which What's inside's list stands beside its demo, as the CSS's 1000px steps (ticket 0830). */
+/** As the CSS's 1000px steps. */
 const LIST_FROM = 1000
 const wide = computed(() => pageWidth.value >= LIST_FROM)
-/** The drawing area's plain ground: the device's Canvas background, no position marks (the box is a page, not a Canvas). */
+/** No position marks: the box is a page, not a Canvas. */
 const boxStyle = computed(() => {
   const color = canvasBackground.background.value?.color
   return color ? { '--canvas-bg': color } : undefined
 })
 
-/** Whether the library couldn't be opened: the list says so, with Reload. */
 const libraryFailed = ref(props.libraryUnopened === true)
-/** The library, once the Menu's Saved Projects opened it (ticket 0716); until then the count read at the start. */
+/** Until the Menu's Saved Projects opened it, the count read at the start stands in. */
 const library = shallowRef<HomepageLibrary>()
 const count = computed(() => (library.value ? library.value.projects.value.length + library.value.sealed.value.length : props.projectCount))
-/** No Projects saved: Welcome's way in makes the first, and the plans show No account alone (ticket 0871). */
 const isNew = computed(() => count.value === 0 && !libraryFailed.value)
 
-// The sections (tickets 0739, 0744, 0801): one at a time in the box, which never moves; the page itself never scrolls.
-// This list is the one place they are named and ordered: the page draws them and turns between them, the Progress bar
-// its steps.
+// The one place the sections are named and ordered: the page draws them and turns between them, the Progress bar its
+// steps.
 const sections = computed<HomepageSection[]>(() => [
   {
-    // Welcome (tickets 0830, 1157): the way in is its own, the same reports as the strip's; its cuff weaves while shown.
     id: 'welcome',
     heading: welcomeHeading(t.value, locale.value),
     step: t.value.homepage.sections.welcome,
@@ -230,7 +214,6 @@ const sections = computed<HomepageSection[]>(() => [
     title: 'hidden',
     centred: true,
     shows: CoffeeScreen,
-    // Say hello's Send feedback opens the Feedback sheet as the Menu's row does (ticket 0823).
     with: (): Record<string, unknown> => ({
       phone: narrow.value,
       shown: sections.value[section.value]?.id === 'coffee',
@@ -242,11 +225,10 @@ const sections = computed<HomepageSection[]>(() => [
   },
   {
     id: 'plans',
-    // A new visitor's plans are No account alone, under its own heading (ticket 0871).
     heading: isNew.value ? t.value.homepage.plans.alone.heading : t.value.homepage.plans.heading,
     title: 'inside',
     shows: PlanTiles,
-    // A phone's list has no growing and no fade: Show all opens it (ticket 0827).
+    // A phone's list has no growing and no fade: Show all opens it.
     with: () => ({
       phone: narrow.value,
       isNew: isNew.value,
@@ -259,29 +241,26 @@ const sections = computed<HomepageSection[]>(() => [
   },
 ])
 const plansIndex = computed(() => sections.value.findIndex((entry) => entry.id === 'plans'))
-/** On Welcome the way in is the section's own, so the strip's is away (ticket 0830); a phone's strip has none to hide. */
+/** On Welcome the way in is the section's own; a phone's strip has none to hide. */
 const wayInAway = computed(() => !phone.value && sections.value[section.value]?.id === 'welcome')
 const pageEl = ref<HTMLElement>()
 const boxEl = ref<HTMLElement>()
-/** From 19 November to 13 January the Winter charms and their three marks stand in for the two marks (ticket 1102). */
 const winter = winterShown(new Date(), window.location.search, import.meta.env.DEV)
-/** The section shown: the one truth of where the Homepage is, which every way of turning it sets (ticket 0801). */
+/** The one truth of where the Homepage is, which every way of turning sets. */
 const section = ref(props.atWhatsNew ? Math.max(0, sections.value.findIndex((entry) => entry.id === 'coffee')) : 0)
 const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
-/** The section shown, as drawn: what the keys and More below scroll when it is taller than its room. */
+/** What the keys and More below scroll when it is taller than its room. */
 function shownSection() {
   return sectionEls.get(sections.value[section.value]!.id)
 }
 
-/** Back, Next, the steps and every scroll and key: the box turns to the section at once, however far it is. */
 function goTo(index: number) {
   if (index === section.value || index < 0 || index >= sections.value.length) return
   section.value = index
 }
 
-// Wheel, trackpad, swipe and keys turn the box one section at a time; a section taller than its room scrolls inside
-// itself first, the plans' scroll growing the free list.
+// A section taller than its room scrolls inside itself first, the plans' scroll growing the free list.
 const input = useSectionInput({
   section,
   count: () => sections.value.length,
@@ -293,8 +272,7 @@ const input = useSectionInput({
 })
 const nudge = useScrollNudge({ onFirst: () => section.value === 0, reducedMotion })
 
-/** The demo editor in What's inside is only to watch (ticket 0879): a wheel over it is the page's own, never the editor's
- * pan, so a section taller than its room scrolls (and turns) over the editor too. */
+/** The demo editor is only to watch: a wheel over it is the page's own, never the editor's pan. */
 function onWheelFirst(event: WheelEvent) {
   if (!(event.target instanceof Element) || !event.target.closest('.inside-editor')) return
   event.stopPropagation()
@@ -328,7 +306,6 @@ function onKeydown(event: KeyboardEvent) {
   else nudge.acted()
 }
 
-/** Where a section is drawn: the one shown, or the side it slid out to. */
 function sectionState(index: number) {
   return index === section.value ? 'shown' : index < section.value ? 'before' : 'after'
 }
@@ -342,10 +319,9 @@ onMounted(() => {
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
-// The free list (tickets 0742, 0801): scrolling the plans section grows No account's list, the plans scrolling up as it
-// grows, and the section reaches as far as the whole list needs.
+// Scrolling the plans section grows No account's list, and the section reaches as far as the whole list needs.
 const sectionEls = shallowReactive(new Map<string, HTMLElement>())
-/** What each section shows, by its id: the plans' tiles are what the free list is measured in. */
+/** The plans' tiles are what the free list is measured in. */
 const shownIn = shallowReactive(new Map<string, unknown>())
 const plans = computed(() => shownIn.get('plans') as InstanceType<typeof PlanTiles> | undefined)
 const plansSection = computed(() => sectionEls.get('plans'))
@@ -362,16 +338,12 @@ onMounted(() => {
 })
 watch([locale, contentScale, bodySize.width, bodySize.height, () => section.value === plansIndex.value, isNew], remeasureFree)
 
-// More below (tickets 0826, 0870): only while the section shown scrolls further; a press scrolls it on.
 const moreBelow = useMoreBelow({ shown: shownSection })
 
-/** A section's own scroll: the plans' grows the free list. */
 function onSectionScroll(id: string, event: Event) {
   if (id === 'plans') freeGrowth.scrolled((event.target as HTMLElement).scrollTop)
 }
 
-// The Menu's Saved Projects (ticket 0716): the editor's list, its × asking the editor's Delete question first (ticket
-// 0842), a pick opening the editor on it.
 const recentlyDeleted = useRecentlyDeleted({
   store: props.deletedStore ?? memoryDeletedStore(),
   addProjects: (projects) => library.value?.addProjects(projects),
@@ -393,7 +365,7 @@ const deleteProject = useDeleteProjectFlow({
   locale: () => locale.value,
 })
 
-/** The Shelf in the Menu's Projects library (spec 1284): everything but Paste, which opens the editor. */
+/** Everything but Paste, which opens the editor. */
 const shelfFlow = useShelfFlow({
   store: props.shelfStore ?? memoryShelfStore(),
   currentProject: () => undefined,
@@ -406,7 +378,7 @@ const shelfFlow = useShelfFlow({
   dialogs,
 })
 
-/** An import's clashes asked and answered here too (ticket 1308); the Homepage keeps no reference images' pictures. */
+/** The Homepage keeps no reference images' pictures. */
 const importClash = useImportClashFlow({
   held: () => [...(library.value?.projects.value ?? []), ...(library.value?.sealed.value ?? [])],
   replaceImported: (project) => library.value?.replaceImported(project) ?? (() => {}),
@@ -420,7 +392,6 @@ const importClash = useImportClashFlow({
   dialogs,
 })
 
-/** Import file (ticket 1313): the same handler as the app's, its toast saying where things landed. */
 const importFile = useImportFileFlow({
   importProjects: importClash.onImport,
   importShelf: shelfFlow.importShelf,
@@ -447,7 +418,6 @@ const manageProject = useProjectManageFlow({
   dialogs,
 })
 
-/** Whether the Menu's Saved Projects is waiting for the library to arrive. */
 const libraryLoading = ref(false)
 
 async function showSavedProjects() {
@@ -462,24 +432,21 @@ async function showSavedProjects() {
   }
 }
 
-/** Export library, from the Projects library and from Install app's steps (ticket 1385). */
 function exportLibrary() {
   if (library.value) emit('exportAll', library.value.projects.value, library.value.sealed.value, shelfFlow.shelf.value)
 }
 
-/** The phone bar's main button: into the editor as the strip's way in goes, a new visitor making their first Project. */
 function goIn() {
   if (isNew.value) emit('makeFirstProject')
   else emit('openEditor')
 }
-/** What's inside's Open editor from here (ticket 0879): the demo's Project, kept and opened at the demo's bead size on
- * screen, the page's zoom taken in; the plain way in should the demo have none yet. */
+/** At the demo's bead size on screen, the page's zoom taken in; the plain way in should the demo have none yet. */
 function openFromHere(snapshot: DemoSnapshot | undefined) {
   if (!snapshot) return emit('openEditor')
   const scale = contentScale.value
   emit('openDemoCopy', snapshot.view ? { ...snapshot, view: { ...snapshot.view, zoom: snapshot.view.zoom * scale } } : snapshot)
 }
-/** The Menu row's action, whose name the strip's library button shows with the count (tickets 0716, 0822). */
+/** The Menu row's action, so the strip's library button has the same name. */
 const savedProjects = controlAction('saved-projects')
 </script>
 
@@ -496,7 +463,6 @@ const savedProjects = controlAction('saved-projects')
     @pointerdown="nudge.acted"
   >
     <div class="homepage-page__stage" :style="{ '--progress': section / Math.max(1, sections.length - 1), '--homepage-scale': screenScale }">
-      <!-- The two faint X1 marks beside the box, drifting a little as the box turns; in winter the charms and theirs. -->
       <span class="homepage-page__marks">
         <WinterCharms v-if="winter" :box="boxEl" :drawing="bodyEl" :covered="menuOpen || !!dialogs.open.value" :scale="screenScale" />
         <template v-else>
@@ -520,7 +486,7 @@ const savedProjects = controlAction('saved-projects')
             @reset="zoom.reset"
             @report-translation="feedback.onOpenFeedback('translation')"
           >
-            <!-- On a phone the way in is the phone bar's; the strip keeps Projects library, its icon and count (ticket 0827). -->
+            <!-- On a phone the way in is the phone bar's. -->
             <template v-if="phone && !isNew" #library>
               <AppButton
                 variant="box"
@@ -532,7 +498,6 @@ const savedProjects = controlAction('saved-projects')
                 {{ count }}
               </AppButton>
             </template>
-            <!-- The way into the editor beside Menu (ticket 0822): the hero's buttons, moved into the strip. -->
             <template v-else-if="!phone" #way-in>
               <AppButton v-if="isNew" variant="primary" size="sm" data-testid="homepage-make-first" @click="emit('makeFirstProject')">
                 {{ t.homepage.makeFirstProject }}
@@ -541,7 +506,6 @@ const savedProjects = controlAction('saved-projects')
                 <AppButton variant="primary" size="sm" data-testid="homepage-open-editor" @click="emit('openEditor')">
                   {{ t.homepage.openEditor }}
                 </AppButton>
-                <!-- Projects library (ticket 0716): the editor with no Project open and the Menu on its list. -->
                 <AppButton size="sm" :action="savedProjects" data-testid="homepage-saved-projects" @click="emit('openSavedProjects')">
                   <span class="canvas-strip__way-in-name">{{ savedProjects.name(t) }}</span><template v-if="!libraryFailed"> · {{ count }}</template>
                 </AppButton>
@@ -626,7 +590,6 @@ const savedProjects = controlAction('saved-projects')
           :shrink="feedback.shrinkScreenshot"
           @cancel="feedback.onCloseFeedback"
         />
-        <!-- Delete your account? (ticket 0082), asked from the Menu's Account section as in the editor. -->
         <ConfirmModal
           v-if="dialogs.open.value === 'delete-account'"
           data-testid="delete-account-modal"
@@ -666,9 +629,8 @@ const savedProjects = controlAction('saved-projects')
                   v-bind="entry.with?.()"
                   :ref="(shown: unknown) => (shown ? shownIn.set(entry.id, shown) : shownIn.delete(entry.id))"
                 />
-                <!-- On a phone each section but the last ends saying what is next (ticket 0827). -->
                 <NextLine v-if="narrow && index < sections.length - 1" :section="stepName(sections[index + 1]!)" />
-                <!-- The plans section reaches on as far as the free list grows (ticket 0742). -->
+                <!-- The plans section reaches on as far as the free list grows. -->
                 <span
                   v-if="entry.id === 'plans' && !narrow"
                   class="homepage__free-room"
@@ -678,7 +640,7 @@ const savedProjects = controlAction('saved-projects')
               </section>
             </div>
           </main>
-          <!-- At the drawing area's foot, so it rides on whatever bar sits under it (ticket 0826). -->
+          <!-- So it rides on whatever bar sits under it. -->
           <MoreBelow v-if="moreBelow.shows.value" @more="input.more" />
         </div>
         <PhoneBar v-if="phone" :section="section" :sections="sections" @go="goTo">
@@ -693,8 +655,7 @@ const savedProjects = controlAction('saved-projects')
 </template>
 
 <style scoped>
-/* The page (tickets 0739, 0801): the theme's own ground, never scrolling itself; the stage holds the box in its middle,
- * and a section turns in it by every way of scrolling. */
+/* The page never scrolls itself. */
 .homepage-page {
   position: fixed;
   inset: 0;
@@ -714,8 +675,7 @@ const savedProjects = controlAction('saved-projects')
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
-/* Two faint X1 marks outside the box (the drawn layer is gone): `accent`, behind it, drifting as the box turns from the
- * first section (`--progress` 0) to the last (1); cut at the screen's edge. */
+/* `--progress` is 0 at the first section, 1 at the last. */
 .homepage-page__marks {
   position: absolute;
   inset: 0;
@@ -747,8 +707,6 @@ const savedProjects = controlAction('saved-projects')
   transform: translateY(calc(-3.75rem + 10.625rem * var(--progress)));
 }
 
-/* The canvas box (ticket 540, ADR 0073): the Canvas strip on top, one section under it, the Progress bar below, as the
- * editor's box is laid out. */
 .homepage {
   position: relative;
   z-index: 1;
@@ -763,12 +721,11 @@ const savedProjects = controlAction('saved-projects')
   background: var(--box);
 }
 
-/* The box meets the screen's edges, so its strip and bar are square too. */
+/* The box meets the screen's edges. */
 .homepage :deep(:is(.canvas-strip, .progress-bar)) {
   border-radius: 0;
 }
 
-/* The drawing area: the Canvas background, plain. */
 .homepage__body {
   position: relative;
   display: flex;
@@ -777,9 +734,7 @@ const savedProjects = controlAction('saved-projects')
   background-color: var(--canvas-bg, var(--canvas));
 }
 
-/* The zoom scales the content; the layout is made for the width it ends up with, so the text reflows and the page never
- * scrolls sideways. */
-/* The strip sizes itself by the box's width, as the editor's by its shell's (ticket 0797). */
+/* The layout is made for the width it ends up with, so the text reflows and the page never scrolls sideways. */
 .homepage__strip {
   container: shell / inline-size;
 }
@@ -793,8 +748,7 @@ const savedProjects = controlAction('saved-projects')
   min-height: 0;
 }
 
-/* One section at a time in the room left (ticket 0739): the one shown, the ones before slid up and faded, the ones after
- * waiting below; a section taller than the room scrolls inside itself. */
+/* A section taller than the room scrolls inside itself. */
 .homepage__sections {
   position: relative;
   flex: 1 1 0;
@@ -831,14 +785,12 @@ const savedProjects = controlAction('saved-projects')
   }
 }
 
-/* On a phone every section 16 16 24 (ticket 0827). */
 @container homepage (max-width: 480px) {
   .homepage__section {
     padding: var(--space-16) var(--space-16) var(--space-24);
   }
 }
 
-/* What's inside gives its demo the box's whole width (ticket 0825); the phone's plain list keeps the phone's room. */
 @container homepage (min-width: 481px) {
   .homepage__section--inside {
     max-width: none;
@@ -850,7 +802,6 @@ const savedProjects = controlAction('saved-projects')
   transition-delay: 0s;
 }
 
-/* The nudge (ticket 0784): the first section lifts and settles once, the way it starts to turn. */
 .homepage__section--nudge {
   animation: homepage-nudge var(--nudge-length) both;
 }
@@ -888,7 +839,7 @@ const savedProjects = controlAction('saved-projects')
   transform: translateY(var(--section-shift)) scale(var(--section-scale));
 }
 
-/* The room the plans section scrolls on into as the free list grows (tickets 0742, 0801): its own scroll grows the list. */
+/* The plans section scrolls on into it as the free list grows. */
 .homepage__free-room {
   position: absolute;
   top: 0;
@@ -898,7 +849,7 @@ const savedProjects = controlAction('saved-projects')
   visibility: hidden;
 }
 
-/* Centred while it fits; taller than its room it starts at the top, so the whole of it scrolls into view. */
+/* Taller than its room it starts at the top, so the whole of it scrolls into view. */
 .homepage__section--centred {
   justify-content: center;
   justify-content: safe center;
@@ -917,7 +868,6 @@ const savedProjects = controlAction('saved-projects')
   min-height: 0;
 }
 
-/* Reduced motion: the sections swap without sliding. */
 @media (prefers-reduced-motion: reduce) {
   .homepage__section {
     transform: none !important;

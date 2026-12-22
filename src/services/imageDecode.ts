@@ -1,11 +1,9 @@
 import { ImageConversionError, readSize, type DecodeImage } from '../domain/imageConversion'
 import type { ImageSize } from '../domain/imageFraming'
 
-// The browser's part of Convert image: decoding PNG/JPEG/GIF/WebP bytes to pixels. Apart from
-// domain/imageConversion.ts, whose pure functions are unit-tested, because jsdom decodes no images; callers take a
-// `DecodeImage` so a test can pass synthetic pixels.
+// Apart from domain/imageConversion.ts because jsdom decodes no images; callers take a `DecodeImage` so a test can pass
+// synthetic pixels.
 
-/** What both decode paths hand back: something drawable, with the size it decoded to. */
 export interface DecodedSource {
   drawable: CanvasImageSource
   width: number
@@ -13,8 +11,7 @@ export interface DecodedSource {
   release: () => void
 }
 
-// Decodes through an `<img>` for browsers without createImageBitmap; the object URL outlives the load and is always
-// revoked.
+// For browsers without createImageBitmap; the object URL must outlive the load.
 function decodeViaImageElement(file: Blob): Promise<DecodedSource> {
   return new Promise<DecodedSource>((resolve, reject) => {
     const url = URL.createObjectURL(file)
@@ -38,8 +35,7 @@ function decodeViaImageElement(file: Blob): Promise<DecodedSource> {
   })
 }
 
-/** An animated GIF decodes as its first frame on either path; deliberate, since a Project is a still picture. Also what
- * a reference image is read through (ticket 0790). */
+/** An animated GIF decodes as its first frame on either path; deliberate, since a Project is a still picture. */
 export async function decodeSource(file: Blob): Promise<DecodedSource> {
   if (typeof createImageBitmap === 'function') {
     const bitmap = await createImageBitmap(file)
@@ -48,8 +44,8 @@ export async function decodeSource(file: Blob): Promise<DecodedSource> {
   return decodeViaImageElement(file)
 }
 
-/** The pixels of a canvas `size` with the picture drawn over it. A browser without a 2D context can't read pictures at
- * all; one that can't draw or read this canvas is out of memory for it. */
+/** A browser without a 2D context can't read pictures at all; one that can't draw or read this canvas is out of
+ * memory for it. */
 function drawnPixels(drawable: CanvasImageSource, { width, height }: ImageSize): ImageData {
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -65,9 +61,8 @@ function drawnPixels(drawable: CanvasImageSource, { width, height }: ImageSize):
   }
 }
 
-// Reads a chosen picture's pixels, read smaller past the limit (readSize, ticket 0931) and its own size said then. Format
-// and bytes are checked earlier (validateImageFile). Throws only for a picture the browser can't open ('decodeFailed')
-// or the device has no memory to draw even smaller ('tooManyPixels').
+// Read smaller past the limit (readSize). Format and bytes are checked earlier (validateImageFile). Throws only for a
+// picture the browser can't open or the device has no memory to draw even smaller.
 export const decodeImageFile: DecodeImage = async (file) => {
   let source: DecodedSource
   try {

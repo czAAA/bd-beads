@@ -1,8 +1,7 @@
 import type { ProjectLocks } from '../services/projectLocks'
 
-/** Locks shared by every tab a test makes, as the browser's Web Locks are by a device's tabs (ticket 0834): the first
- * claim of a Project holds it, the later ones wait in line and are told when it comes to them. A take-over (ticket
- * 0937) puts the claim at the head of the line and tells the one it passed that it lost the Project. */
+/** As the browser's Web Locks: the first claim of a Project holds it, the later ones wait in line. A take-over puts
+ * the claim at the head of the line and tells the one it passed that it lost the Project. */
 export function sharedProjectLocks(): ProjectLocks {
   const lines = new Map<string, ((held: boolean) => void)[]>()
   return {

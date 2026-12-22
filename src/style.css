@@ -1,11 +1,6 @@
-/* The page base (ADR 0021, ticket 152): puts the design tokens on :root and zeroes the body margin; everything
-   else is in tokens.css, controls.css, contrast.css and scoped styles. */
 :root {
-  /* The root's own type size and line height: nothing in tokens.css sets these (they're the page's base, not a
-     component's), so they still live here. e2e/support/app.ts pins --line-height-base for the visual checks.
-     The size is in percent of the browser's text size, never px, so that setting reaches every `rem` of the chrome
-     (WCAG 1.4.4, ticket 0941): 112.5% is 18px at the default 16px. The canvas, rulers and printed pages draw in px
-     and keep their size; Page zoom stays locked (ADR 0034). */
+  /* In percent of the browser's text size, never px, so that setting reaches every `rem` of the chrome (WCAG 1.4.4):
+     112.5% is 18px at the default 16px. e2e/support/app.ts pins --line-height-base for the visual checks. */
   --font-size-base: 112.5%;
   --line-height-base: 145%;
 
@@ -20,8 +15,7 @@
 
 html,
 body {
-  /* Page zoom is locked (ticket 316, ADR 0034): no double-tap zoom, no pinch zoom (`manipulation` would allow it on
-     iOS), and no overscroll bounce moves the page. */
+  /* Page zoom is locked (ADR 0034): `manipulation` would allow pinch zoom on iOS. */
   touch-action: pan-x pan-y;
   overscroll-behavior: none;
 }
@@ -36,14 +30,12 @@ body {
   margin: 0;
 }
 
-/* Shell chrome that scrolls nothing vertically: a vertical drag must not pan the page off the canvas on a phone;
-   sideways stays allowed. */
+/* A vertical drag on the shell's chrome must not pan the page off the canvas on a phone. */
 .no-page-pan {
   touch-action: pan-x;
 }
 
-/* Chrome text is not selectable (it's a tool, not a document); fields keep selection for typing and copy; Safari
-   needs the -webkit- form. */
+/* Safari needs the -webkit- form. */
 /* `auto` follows the parent, so the root is enough. */
 :root:has(.app-shell) {
   -webkit-user-select: none;
@@ -57,14 +49,13 @@ body {
   user-select: text;
 }
 
-/* The shell scrolls nothing (ticket 141), so the document must not (ticket 320) or a phone drags past the Dock;
-   Homepage scrolls; see ticket 316. */
+/* The shell scrolls nothing, so the document must not, or a phone drags past the Dock. */
 html:has(.app-shell),
 html:has(.app-shell) body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  /* The Dock's own colour, so no band of page background shows below it where the screen is taller than the shell. */
+  /* So no band of page background shows below the Dock where the screen is taller than the shell. */
   background: var(--canvas);
 }
 

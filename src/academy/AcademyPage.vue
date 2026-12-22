@@ -30,25 +30,19 @@ import AcademyIndex from './AcademyIndex.vue'
 import { articleIn, articlesIn } from './articles'
 import { useChosenStage } from './useChosenStage'
 
-// The Academy (ticket 1392; Academy card): the Homepage's Canvas strip over `page-ground` (Menu, whose editor-only rows
-// leave for the editor, Open the editor, Language), then the index (ticket 1394) or an Article. It never leaves itself:
-// it says where to go; the index's chosen stage is kept in its own address.
+// The Menu's editor-only rows leave for the editor. The page never navigates itself: it says where to go.
 const props = defineProps<{
-  /** The Article the address names; none for the index. */
+  /** Empty for the index. */
   slug: string
-  /** How many Projects the device holds, for the Menu's Saved Projects. */
   projectCount: number
-  /** The Projects couldn't be opened (spec 1018): Saved Projects says so in the editor. */
+  /** Saved Projects says so in the editor. */
   libraryUnopened?: boolean
-  /** Sending a Report: the Menu's Send feedback and the Language list's translation report. */
   feedback: FeedbackService
-  /** The Menu's Account section; a Guest's twin if none. */
+  /** A Guest's twin if none. */
   account?: AccountService
 }>()
 const emit = defineEmits<{
-  /** Leaves for another page of the app, at this address. */
   leave: [address: string]
-  /** An Article's live demo's Open editor from here (ticket 1397): the editor on a copy of its Project. */
   openDemoCopy: [project: Project]
 }>()
 
@@ -56,7 +50,6 @@ const { t, locale, setLocale } = provideI18n()
 const shown = computed(() => (props.slug ? articleIn(props.slug, locale.value) : undefined))
 const articles = computed(() => articlesIn(locale.value))
 const stage = useChosenStage()
-// The tab's title, and the description a link preview shows: the Article's own, the Academy's line for the index.
 watchEffect(() => {
   document.title = `${shown.value?.article.title ?? t.value.academy.title} · ${t.value.app.title}`
   let description = document.head.querySelector<HTMLMetaElement>('meta[name="description"]')
@@ -67,7 +60,7 @@ watchEffect(() => {
   }
   description.content = shown.value?.article.lead ?? t.value.academy.line
 })
-/** The editor's address in the address's language, which the language switch changes. */
+/** The language switch changes it. */
 const editor = computed(() => editorUrl(pagesBase()))
 
 const menuOpen = ref(false)
@@ -78,7 +71,7 @@ const feedback = useFeedbackFlow({ feedback: props.feedback, locale: () => local
 const preferences = useDevicePreferences()
 const toolsPosition = preferences.get('toolPillPosition')
 const pen = usePenInputMode(preferences)
-/** Which Subpanel Menu shows: Keyboard shortcuts, or one browser's Install app steps; none for the Menu alone. */
+/** None for the Menu alone. */
 const sub = ref<'shortcuts' | 'ios' | 'mac'>()
 watch(menuOpen, (open) => {
   if (!open) sub.value = undefined
@@ -144,7 +137,7 @@ watch(menuOpen, (open) => open && accountFlow.askAgain())
       />
       <template #sub="{ depth }">
         <ShortcutsHelp v-if="depth === 1 && sub === 'shortcuts'" />
-        <!-- Export library is the editor's Saved Projects' (ticket 1385); the Academy holds no library to export. -->
+        <!-- The Academy holds no library to export: Export library is the editor's. -->
         <InstallSteps
           v-else-if="depth === 1 && sub && sub !== 'shortcuts'"
           :way="sub"
@@ -183,8 +176,6 @@ watch(menuOpen, (open) => open && accountFlow.askAgain())
 </template>
 
 <style scoped>
-/* The Academy card's page: `page-ground` under the strip, one column at most `--academy-width` wide, 32px from the
- * sides; it scrolls as a page. */
 .academy {
   min-height: 100dvh;
   color: var(--ink);
@@ -210,7 +201,6 @@ watch(menuOpen, (open) => open && accountFlow.askAgain())
   padding: var(--space-32);
 }
 
-/* Narrow: the page sits 16px in from the sides, so the index's rows keep their room (Academy card, Sizes). */
 @media (width < 600px) {
   .academy__page {
     padding: var(--space-16);
