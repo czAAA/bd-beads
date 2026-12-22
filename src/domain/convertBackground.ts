@@ -1,13 +1,12 @@
 import { colorDistance, toOklab, type Oklab } from './color'
 import { NO_COLOR } from './imageConversion'
 
-/** How much to take's range (ConvertImage card, step 4; tickets 0787, 1355): how far, in hundredths of an OKLab distance,
- * a bead's color may be from a background family and still be background. 0 takes nothing; `found`, where a photo opens,
- * takes its noise and soft shading round a plain field; 40 reaches well into colors that only look alike. */
+/** In hundredths of an OKLab distance: how far a bead's color may be from a background family and still be
+ * background. `found` takes a photo's noise and soft shading round a plain field; 40 reaches well into colors that
+ * only look alike. */
 export const BACKGROUND_TOLERANCE = { min: 0, max: 40, found: 10 } as const
 
-/** What the background is found in: a block of bead colors, row by row, packed (imageConversion's pixelPackedAt), with
- * NO_COLOR where the picture has none. */
+/** Bead colors row by row, packed (`pixelPackedAt`), with NO_COLOR where the picture has none. */
 export interface BackgroundInput {
   colors: Int32Array
   columns: number
@@ -15,34 +14,31 @@ export interface BackgroundInput {
   tolerance: number
 }
 
-/** One step made with the Background tool (ConvertImage card, Preview pane; ticket 0787): the beads a tap or a drag
- * crossed, as indices into the block, and what it does to the patch under each. `keep` takes a found patch out of the
+/** The beads a tap or a drag crossed, as indices into the block. `keep` takes the found patch under each out of the
  * background; `remove` puts a kept patch in. */
 export interface BackgroundMark {
   kind: 'keep' | 'remove'
   beads: readonly number[]
 }
 
-/** How close two border colors are, in OKLab, to be one family (as beadAreaColor groups a bead's pixels). */
+/** In OKLab, as beadAreaColor groups a bead's pixels. */
 const FAMILY_DISTANCE = 0.07
-/** The smallest share of the border a family must cover to be background: a subject touching the edge in a few beads
- * does not make its own colors background. */
+/** Of the border: a subject touching the edge in a few beads does not make its own colors background. */
 const MIN_FAMILY_SHARE = 0.02
-/** At most this many background families; a border with more colors than this has no plain background to take. */
+/** A border with more colors than this has no plain background to take. */
 const MAX_FAMILIES = 16
-/** A family this many times more present in the picture's middle third than on its border is the subject touching the
- * edge (a close-up), not the background behind it. */
+/** A family this many times more present in the picture's middle third than on its border is the subject touching
+ * the edge (a close-up), not the background. */
 const MIDDLE_WEIGHT = 1.5
-/** A mark's patch reaches this many times the Tolerance from the tapped bead's color: it is held by what it touches and
- * by the beads' state, so it can be wider than the edge fill without eating the subject, and a tap on fur takes a patch. */
+/** A mark's patch reaches this many times the Tolerance: what it touches and the beads' state hold it, so it can be
+ * wider than the edge fill without eating the subject, and a tap on fur takes a patch. */
 const MARK_REACH = 2
 
 type Lab = (packed: number) => Oklab
 
-/** Tolerance as the OKLab distance it stands for: the slider reads in hundredths. */
 const reachOf = (tolerance: number) => tolerance / 100
 
-/** OKLab of each packed color, worked out once: a photo repeats its colors. */
+/** Worked out once: a photo repeats its colors. */
 function oklabLookup(): Lab {
   const known = new Map<number, Oklab>()
   return (packed) => {
@@ -60,7 +56,7 @@ interface Family {
   beads: number
 }
 
-/** The colors round the block's border as families, most beads first, and how many border beads have a color. */
+/** Most beads first. */
 function borderFamilies(colors: Int32Array, columns: number, rows: number, lab: Lab) {
   const counts = new Map<number, number>()
   let withColor = 0
@@ -88,9 +84,8 @@ function borderFamilies(colors: Int32Array, columns: number, rows: number, lab: 
   return { families: families.sort((a, b) => b.beads - a.beads), withColor }
 }
 
-/** The background's families (ticket 0787): the border's, less those too small to be a background and those more in the
- * picture's middle than on its border, which are the subject touching the edge. The middle is counted at the family's
- * own width, as the border was, so the rule does not move with Tolerance. */
+/** The border's, less those too small and those that are the subject touching the edge. The middle is counted at the
+ * family's own width, as the border was, so the rule does not move with Tolerance. */
 function backgroundFamilies({ colors, columns, rows }: BackgroundInput, lab: Lab): Oklab[] {
   const { families, withColor } = borderFamilies(colors, columns, rows, lab)
   const large = families.filter((family) => family.beads >= withColor * MIN_FAMILY_SHARE).slice(0, MAX_FAMILIES)
@@ -112,8 +107,7 @@ function backgroundFamilies({ colors, columns, rows }: BackgroundInput, lab: Lab
     .map((family) => family.color)
 }
 
-/** A fill over the block's four-neighbours from `seeds`, through every bead `through` lets pass, with `reach` told of
- * each bead it takes: the edge fill's and a mark's patch's one bookkeeping. */
+/** Over the four neighbours. `reach` is told of each bead taken. */
 function flood(columns: number, rows: number, seeds: Iterable<number>, through: (index: number) => boolean, reach: (index: number) => void) {
   const visited = new Uint8Array(columns * rows)
   const queue = new Int32Array(columns * rows)
@@ -147,9 +141,8 @@ function* border(columns: number, rows: number) {
   }
 }
 
-/** The background, found from the edges inward (tickets 0780, 0787): the beads within Tolerance (at 0, none) of a border
- * family, as far as they join up with the edge through places with no color; then each mark keeps or removes the patch
- * under it. 1 marks a bead found. */
+/** From the edges inward: the beads within Tolerance (at 0, none) of a border family, as far as they join up with
+ * the edge through places with no color; then each mark. 1 marks a bead found. */
 export function findBackground(input: BackgroundInput, marks: readonly BackgroundMark[] = []): Uint8Array {
   const { colors, columns, rows, tolerance } = input
   const found = new Uint8Array(columns * rows)
@@ -180,8 +173,8 @@ export function findBackground(input: BackgroundInput, marks: readonly Backgroun
   return found
 }
 
-/** A mark's patches (ticket 0787): from each bead it crossed that is in the state it changes, the beads in that state
- * joined to it whose color is within MARK_REACH Tolerances of its own, flipped. A bead the mark flipped is left so. */
+/** From each bead crossed that is in the state the mark changes, the beads in that state joined to it and near its
+ * color are flipped. A bead the mark flipped is left so. */
 function applyMark(found: Uint8Array, { colors, columns, rows, tolerance }: BackgroundInput, mark: BackgroundMark, lab: Lab) {
   const from = mark.kind === 'keep' ? 1 : 0
   const to = mark.kind === 'keep' ? 0 : 1
@@ -203,7 +196,6 @@ function applyMark(found: Uint8Array, { colors, columns, rows, tolerance }: Back
   }
 }
 
-/** A line's neighbouring marked beads, as one piece: where it starts and how many rows and columns it covers. */
 export interface FoundRun {
   row: number
   column: number
@@ -211,9 +203,9 @@ export interface FoundRun {
   columns: number
 }
 
-/** The marked beads as runs (ticket 0785): what the preview fills in one path. A fill per bead is tens of thousands on a
- * large picture, which Safari rasterizes so slowly the page stalls for seconds. `down` runs them down the columns, for a
- * weave whose columns are staggered: only a run along an unshifted line is a plain rectangle (ticket 1355). */
+/** For one path: a fill per bead is tens of thousands on a large picture, which Safari rasterizes so slowly the page
+ * stalls. `down` is for a weave whose columns are staggered: only a run along an unshifted line is a plain
+ * rectangle. */
 export function foundRuns({ found, columns, rows, down = false }: { found: Uint8Array; columns: number; rows: number; down?: boolean }): FoundRun[] {
   const runs: FoundRun[] = []
   const [lines, length, step, next] = down ? [columns, rows, columns, 1] : [rows, columns, 1, columns]
@@ -233,7 +225,6 @@ export function foundRuns({ found, columns, rows, down = false }: { found: Uint8
   return runs
 }
 
-/** How much of the picture's beads the background takes: the count and its whole percent (the band's and the step's). */
 export function backgroundShare(colors: Int32Array, found: Uint8Array): { beads: number; percent: number } {
   let beads = 0
   let all = 0
@@ -245,7 +236,6 @@ export function backgroundShare(colors: Int32Array, found: Uint8Array): { beads:
   return { beads, percent: all === 0 ? 0 : Math.round((beads / all) * 100) }
 }
 
-/** The colors with the background's beads made empty places (2 Remove): what the colors are then counted from. */
 export function withoutBackground(colors: Int32Array, found: Uint8Array): Int32Array {
   return colors.map((color, index) => (found[index] ? NO_COLOR : color))
 }

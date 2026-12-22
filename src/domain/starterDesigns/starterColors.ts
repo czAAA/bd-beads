@@ -2,8 +2,7 @@ import { nearestTarget, type TargetColor } from '../convertColors'
 import type { PaletteCode } from '../palette'
 import type { Role } from './roles'
 
-/** The one palette every Starter draws in (ticket 1336, ADR 0108): four Miyuki Delica 11/0 codes with their catalog
- * hexes. A test checks each hex against the Color catalog.
+/** The one palette every Starter draws in: Miyuki Delica 11/0 codes with their catalog hexes (a test checks each).
  * @internal The Starter tests read the hexes; the app takes them through `delicaColors`. */
 export const STARTER_DELICA_HEX: Readonly<Record<string, string>> = {
   DB310: '#232322',
@@ -12,26 +11,25 @@ export const STARTER_DELICA_HEX: Readonly<Record<string, string>> = {
   DB741: '#e0dfeb',
 }
 
-/** A Starter's palette by role, in Delica codes, as its manifest names it. */
+/** In Delica codes. */
 export type StarterPalette = Partial<Record<Role, string>>
 
-/** A color a Starter's design uses: its hex, and the catalog code it joins the Palette with. */
+/** `code` is what it joins the Palette with. */
 interface StarterColor {
   hex: string
   code?: PaletteCode
 }
 
-/** The colors a design is laid in, by role. */
 export type StarterColors = Partial<Record<Role, StarterColor>>
 
-/** A palette in Delica's own codes, for a Bead on Delica's catalog or on none. */
+/** For a Bead on Delica's catalog or on none. */
 export function delicaColors(palette: StarterPalette): StarterColors {
   return Object.fromEntries(
     Object.entries(palette).map(([role, code]) => [role, { hex: STARTER_DELICA_HEX[code]!, code: { catalog: 'miyuki-delica', code } }]),
   )
 }
 
-/** A palette on another Bead line (ADR 0108): each Delica color becomes the nearest color of that catalog's `targets`. */
+/** On another Bead line each Delica color becomes the nearest color of that catalog's `targets` (ADR 0108). */
 export function matchedColors(palette: StarterPalette, targets: readonly TargetColor[], catalog: string): StarterColors {
   return Object.fromEntries(
     Object.entries(palette).map(([role, code]) => {

@@ -3,57 +3,46 @@ import type { FrameShapeId, FrameSettings, QuarterTurns } from './frameShape'
 import type { Weave } from './weave'
 import { beadsOfLayer, type Layered, frameById } from './layerRecord'
 
-// The painted beads of a Canvas (ADR 0026) by row, then column, then the color's hex. Only painted positions are
-// stored; rows and columns may be negative. Nested plain objects, so an edit copies only the rows it touched and shares
-// the rest (Undo's snapshots and the renderer rely on it, ADR 0019).
+// By row, then column, then the color's hex. Only painted positions are stored; rows and columns may be negative.
+// Nested plain objects, so an edit copies only the rows it touched and shares the rest (Undo's snapshots and the
+// renderer rely on it, ADR 0019).
 export type BeadMap = Record<number, Record<number, string>>
 
-/** A rectangle of whole bead positions (ticket 0617): bead bounds, a Selection's box, Fill's limit, a Piece, and the
- * rectangle a Frame lies on. Not a Frame itself: that is `FrameSheet`, the glossary's Frame. */
+/** Whole bead positions. Not a Frame itself: that is `FrameSheet`. */
 export interface Rect {
-  /** The top row and left column the rectangle covers; it covers `rows` rows and `columns` columns from there. */
   row: number
   column: number
   columns: number
   rows: number
 }
 
-/** The Frame as a Project holds it (ADR 0066): a rectangle laid on the Canvas that owns its own beads. The rectangle is
- * in Canvas positions; `beads` are counted from the Frame's own first row and column, so moving the Frame moves them
- * with it and changes nothing else. */
+/** `beads` are counted from the Frame's own first row and column, so moving the Frame moves them with it and changes
+ * nothing else (ADR 0066). */
 export interface FrameSheet extends Pick<Rect, 'rows' | 'columns'>, Weave {
-  /** The Frame's own beads, counted from its first row and column. Its Weave, a Technique and its settings, is its own
-   * too (ticket 492): the Canvas is woven in another if the weaver likes. */
   beads: BeadMap
-  /** Its Folded beads (ticket 0638): those it gave up when made smaller over a Canvas woven unlike it, beyond its edge
-   * in the same own rows and columns, out of sight until it grows back over them. Absent when there are none. */
+  /** Those it gave up when made smaller, beyond its edge in the same own rows and columns, out of sight until it
+   * grows back over them. */
   folded?: BeadMap
-  /** The Frame's name (ticket 555), shown in the margin's title block (ticket 0719). Absent: unnamed. */
   name?: string
-  /** Its Frame shape (ticket 0591, ADR 0077, ADR 0079), which makes it a Custom frame. Absent on a Frame without one. */
   shape?: FrameShapeId
-  /** A Custom frame's settings (ticket 0592): what its layout is built from. Absent on a Frame without a shape. */
   settings?: FrameSettings
-  /** How many quarter turns clockwise Rotate Frame has given a Custom frame's layout (ticket 0594). Absent: none. */
+  /** Clockwise. Absent: none. */
   quarterTurns?: QuarterTurns
-  /** Only on a Frame made to export a Selection (ticket 1210, `selectionExportProject`): the displayed row and column
-   * the whole chart counts as 1 lie this far before the Frame's own first, so the part's numbers go on from the chart's.
-   * Never saved. */
+  /** Only on a Frame made to export a Selection: the displayed row and column the whole chart counts as 1 lie this
+   * far before the Frame's own first, so the part's numbers go on from the chart's. Never saved. */
   numberFrom?: { across: number; down: number }
 }
 
-/** One bead's color at a position, or null where nothing is painted. */
 export function colorAt(beads: BeadMap, row: number, column: number): string | null {
   return beads[row]?.[column] ?? null
 }
 
-/** A position and what to paint there: a hex, or null to leave it empty. */
+/** Null leaves it empty. */
 export interface BeadChange extends GridPosition {
   color: string | null
 }
 
-// The beads after painting every change, as a new map sharing each untouched row; the same map back when nothing would
-// differ. A row emptied by erasing is dropped, so a map never holds an empty row.
+// The same map back when nothing would differ. A row emptied by erasing is dropped, so a map never holds an empty row.
 export function withColors(beads: BeadMap, changes: Iterable<BeadChange>): BeadMap {
   let next: BeadMap | undefined
   const copiedRows = new Set<number>()
@@ -86,7 +75,7 @@ export function withColors(beads: BeadMap, changes: Iterable<BeadChange>): BeadM
   return next
 }
 
-/** Calls `visit` for every painted bead, row by row and left to right within a row. */
+/** Row by row and left to right within a row. */
 export function forEachBead(beads: BeadMap, visit: (row: number, column: number, color: string) => void): void {
   for (const row of sortedKeys(beads)) {
     const cells = beads[row]!
@@ -96,23 +85,20 @@ export function forEachBead(beads: BeadMap, visit: (row: number, column: number,
   }
 }
 
-/** A row's or a map's keys as numbers, in order (ticket 0677's fast path for keys already in order). */
 export function sortedKeys(record: Record<number, unknown>): number[] {
   const keys = Object.keys(record).map(Number)
-  // Keys from 0 up come out in order already; only a negative row or column puts them out of it (ticket 0677).
+  // Keys from 0 up come out in order already; only a negative row or column puts them out of it.
   for (let at = 1; at < keys.length; at += 1) {
     if (keys[at]! < keys[at - 1]!) return keys.sort((a, b) => a - b)
   }
   return keys
 }
 
-/** Whether at least one bead is painted; stops at the first. */
 export function hasBeads(beads: BeadMap): boolean {
   return Object.values(beads).some((row) => Object.keys(row).length > 0)
 }
 
-/** How many beads are painted.
- * @internal Tests count a map's beads with it; the app has needed no count since the size question went (0640). */
+/** @internal Tests count a map's beads with it. */
 export function beadCount(beads: BeadMap): number {
   let count = 0
   for (const row of Object.values(beads)) {
@@ -121,23 +107,20 @@ export function beadCount(beads: BeadMap): number {
   return count
 }
 
-/** The box of each set of beads asked about, and the last one worked out: an edit's next set shares every row it did
- * not touch, so its box is grown from that one's by the changed rows alone (ADR 0080). */
 const boundsCache = new WeakMap<BeadMap, { box: Rect | undefined }>()
+/** Kept because an edit's next set shares every row it did not touch, so its box is grown from this one's by the
+ * changed rows alone (ADR 0080). */
 let lastBounds: { beads: BeadMap; box: Rect | undefined } | undefined
 
-/** Records the box of a set of beads worked out elsewhere: decoding knows it from the stored runs, so a huge layer is
- * never walked for it on open (ticket 0716), nor on the first edit after (ticket 0731). */
+/** Decoding knows the box from the stored runs, so a huge layer is never walked for it. */
 export function knownBounds(beads: BeadMap, box: Rect | undefined): void {
   boundsCache.set(beads, { box })
   lastBounds = { beads, box }
 }
 
-/** Past this many changed rows a set of beads is measured afresh rather than grown from the last. */
+/** Past this many changed rows a set is measured afresh. */
 const MOST_ROWS_TO_GROW_BOUNDS = 64
 
-/** The smallest rectangle round every painted bead, or undefined for an empty canvas. Worked out once per set of
- * beads. */
 export function beadBounds(beads: BeadMap): Rect | undefined {
   const known = boundsCache.get(beads)
   if (known) {
@@ -151,8 +134,8 @@ export function beadBounds(beads: BeadMap): Rect | undefined {
   return box
 }
 
-/** The box of `now` from that of `was`, reading only the rows the two do not share: a column at an edge that lost a
- * bead is looked up in every row. Undefined when that would not be cheaper than measuring afresh. */
+/** A column at an edge that lost a bead is looked up in every row. Undefined when that would not be cheaper than
+ * measuring afresh. */
 function grownBounds(was: BeadMap, box: Rect | undefined, now: BeadMap): { box: Rect | undefined } | undefined {
   const rows = Object.keys(now)
   if (rows.length === 0) {
@@ -212,21 +195,16 @@ function measuredBounds(beads: BeadMap): Rect | undefined {
   return top === Infinity ? undefined : { row: top, column: left, rows: bottom - top + 1, columns: right - left + 1 }
 }
 
-/** Whether a position lies inside a rectangle (a Frame's, or any other). */
 export function frameContains(frame: Rect, { row, column }: GridPosition): boolean {
   return row >= frame.row && row < frame.row + frame.rows && column >= frame.column && column < frame.column + frame.columns
 }
 
-/** A Frame or a rectangle as `sameFrame` compares it: its size, and where it lies where it says (a rectangle's first row
- * and column, a Frame's centre and angle on the Table). */
 type Placed = Pick<Rect, 'rows' | 'columns'> & Partial<Pick<Rect, 'row' | 'column'>> & { centre?: { x: number; y: number }; angle?: number }
 
-/** Whether two are where they lie on the Table alike, where both say. */
 function sameWhere(a: Placed, b: Placed): boolean {
   return (!a.centre || !b.centre || (a.centre.x === b.centre.x && a.centre.y === b.centre.y)) && (a.angle === undefined || b.angle === undefined || a.angle === b.angle)
 }
 
-/** Whether two Frames or rectangles are the same place and size (either may be absent): an unchanged Frame is no change. */
 export function sameFrame(a: Placed | undefined, b: Placed | undefined): boolean {
   return (
     a === b ||
@@ -234,10 +212,9 @@ export function sameFrame(a: Placed | undefined, b: Placed | undefined): boolean
   )
 }
 
-/** Something with a size in beads: plain dimensions, or a Project (a canvas with or without a Frame). */
 export type Sized = GridDimensions | Layered
 
-/** A Frame's size, or — with no Frame — the size of the box round the beads, or 0 × 0 for an empty canvas. */
+/** With no Frame, the box round the beads, or 0 × 0 for an empty canvas. */
 export function sizeOf(sized: Sized, frame: FrameRef): GridDimensions {
   if ('columns' in sized) {
     return { columns: sized.columns, rows: sized.rows }
@@ -246,13 +223,11 @@ export function sizeOf(sized: Sized, frame: FrameRef): GridDimensions {
   return box ? { columns: box.columns, rows: box.rows } : { columns: 0, rows: 0 }
 }
 
-/** A Frame's size, as the dimensions the grid-shaped helpers (adjacency, fit zoom) take. */
 export function frameDimensions(frame: Pick<Rect, 'rows' | 'columns'>): GridDimensions {
   return { columns: frame.columns, rows: frame.rows }
 }
 
-/** The painted colors inside a Frame as a dense rows × columns array of hex-or-null, top-left first.
- * @internal The test helpers' frame grid (`src/testUtils/frameGrid.ts`) reads the Frame with it. */
+/** @internal The test helpers' frame grid (`src/testUtils/frameGrid.ts`) reads the Frame with it. */
 export function colorsInFrame(beads: BeadMap, frame: Rect): (string | null)[][] {
   return Array.from({ length: frame.rows }, (_row, rowOffset) =>
     Array.from({ length: frame.columns }, (_column, columnOffset) =>
@@ -261,7 +236,6 @@ export function colorsInFrame(beads: BeadMap, frame: Rect): (string | null)[][] 
   )
 }
 
-/** Beads from a dense rows × columns array of hex-or-null whose top-left sits at `origin` (0, 0 by default). */
 export function beadsFromColors(colors: readonly (readonly (string | null)[])[], origin: GridPosition = { row: 0, column: 0 }): BeadMap {
   const beads: BeadMap = {}
   colors.forEach((cells, rowOffset) => {
@@ -276,7 +250,6 @@ export function beadsFromColors(colors: readonly (readonly (string | null)[])[],
   return beads
 }
 
-/** The beads inside a Frame, and only those, as a new map. */
 export function beadsInFrame(beads: BeadMap, frame: Rect): BeadMap {
   const inside: BeadMap = {}
   forEachBead(beads, (row, column, color) => {
@@ -288,8 +261,8 @@ export function beadsInFrame(beads: BeadMap, frame: Rect): BeadMap {
   return inside
 }
 
-/** The beads moved by whole rows and columns, those that land outside `within` (rows × columns from 0, 0) dropped when
- * it is given. The same map back when nothing moves and nothing is dropped. */
+/** Beads that land outside `within` (rows × columns from 0, 0) are dropped. The same map back when nothing moves or
+ * drops. */
 export function shiftedBeads(beads: BeadMap, rows: number, columns: number, within?: GridDimensions): BeadMap {
   if (rows === 0 && columns === 0 && !within) {
     return beads
@@ -306,8 +279,8 @@ export function shiftedBeads(beads: BeadMap, rows: number, columns: number, with
   return shifted
 }
 
-/** The rows one bead map holds in another object than the other, or alone: an edit copies the rows it touches and
- * shares the rest (ADR 0019), so these are the rows it may have changed, found without reading a bead. In no order. */
+/** An edit copies the rows it touches and shares the rest (ADR 0019), so these are found without reading a bead. In
+ * no order. */
 export function changedRows(before: BeadMap, after: BeadMap): number[] {
   if (before === after) return []
   const rows: number[] = []
@@ -322,8 +295,7 @@ export function changedRows(before: BeadMap, after: BeadMap): number[] {
   return rows
 }
 
-/** Every position whose color differs between two bead maps, in row then column order; a row both share is passed
- * over unread. For a Fill's tens of thousands, `forEachChangedPosition` visits them in no order and lists nothing. */
+/** In row then column order. For a Fill's tens of thousands, use `forEachChangedPosition`, which lists nothing. */
 export function changedPositions(before: BeadMap, after: BeadMap): GridPosition[] {
   const changed: GridPosition[] = []
   forEachChangedPosition(before, after, (row, column) => {
@@ -332,8 +304,7 @@ export function changedPositions(before: BeadMap, after: BeadMap): GridPosition[
   return changed.sort((a, b) => a.row - b.row || a.column - b.column)
 }
 
-/** Calls `visit` for every position whose color differs between two bead maps, a changed row's beads together, the
- * rows in no order. */
+/** A changed row's beads together, the rows in no order. */
 export function forEachChangedPosition(before: BeadMap, after: BeadMap, visit: (row: number, column: number) => void): void {
   for (const row of changedRows(before, after)) {
     const [was, now] = [before[row], after[row]]
@@ -348,8 +319,7 @@ export function forEachChangedPosition(before: BeadMap, after: BeadMap, visit: (
   }
 }
 
-/** Whether any position's color differs between two bead maps: stops at the first that does, where a whole-sheet
- * repaint would otherwise be listed to learn that it changed (ticket 0677). */
+/** Stops at the first that does, where a whole-sheet repaint would otherwise be listed. */
 export function anyChangedPosition(before: BeadMap, after: BeadMap): boolean {
   for (const row of changedRows(before, after)) {
     const [was, now] = [before[row], after[row]]

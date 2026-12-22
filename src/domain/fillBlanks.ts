@@ -1,12 +1,12 @@
 const BLANK = /\{(\w+)\}/g
 
-/** A value for a blank: a number is written as it is (`String`), so a count that groups its thousands is passed as the
- * string `groupThousands` makes. */
+/** A number is written as it is, so a count that groups its thousands is passed as the string `groupThousands`
+ * makes. */
 type BlankValues = Readonly<Record<string, string | number>>
 
-/** Fills every `{name}` blank of a translated string (ticket 0614), the one way strings are filled. A blank with no
- * value, or a value with no blank, throws in development and tests (the built app keeps the blank); `optional` holds
- * values a string may leave out, such as a counted word's form that spells its count out ("Added an empty row"). */
+/** A blank with no value, or a value with no blank, throws in development and tests (the built app keeps the blank);
+ * `optional` holds values a string may leave out, such as a counted word's form that spells its count out ("Added an
+ * empty row"). */
 export function fillBlanks(template: string, values: BlankValues, optional: BlankValues = {}): string {
   const unused = new Set(Object.keys(values))
   const filled = template.replace(BLANK, (blank, name: string) => {
@@ -19,8 +19,7 @@ export function fillBlanks(template: string, values: BlankValues, optional: Blan
   return filled
 }
 
-/** A translated string cut at its blanks and filled, so a screen can draw a value (a name, a number) heavier than the
- * words round it (ticket 1353). */
+/** So a screen can draw a value heavier than the words round it. */
 export function blankParts(template: string, values: BlankValues): { text: string; value: boolean }[] {
   // A blank or a value left over fails here as it does anywhere else.
   fillBlanks(template, values)

@@ -1,40 +1,32 @@
 import { isTechnique, type Technique } from './weave'
 
-// An Academy Article (ticket 1392, ADR 0111): one markdown file per language, its facts in a front matter of
-// `key: value` lines, its body a small part of markdown plus three named blocks. This module is the one reader of
-// that file: the Academy's page draws what it returns, and the build's pre-rendered pages (1398) will write it.
+// This module is the one reader of an Article's file, for the Academy's page and for the build's pre-rendered pages.
 
-/** A step from pattern to piece, by its name (also its word in the address): draw, export, weave, finish. */
+/** The names are also the words in the address. */
 export type Stage = 'draw' | 'export' | 'weave' | 'finish'
-/** The stages in their order. */
 export const STAGES: readonly Stage[] = ['draw', 'export', 'weave', 'finish']
-/** The parts of the app an Article of The app is filed under, in the order the index shows them. */
+/** In the order the index shows them. */
 export const APP_AREAS = ['start', 'draw', 'colors', 'frames', 'keep'] as const
 export type AppArea = (typeof APP_AREAS)[number]
 
-/** Where an Article is filed: From pattern to piece by its Stage and Technique (or all of them), or The app by area,
- * with the icon of the feature it explains (an Icons v2 name, ticket 1394) and, where it fits one, its Stage (ticket 1409). */
+/** `icon` is the icon of the feature it explains, by its Icons v2 name. */
 type ArticleCategory = { kind: 'pattern-to-piece'; stage: Stage; technique: Technique | 'all' } | { kind: 'app'; area: AppArea; icon: string; stage?: Stage }
 
-/** What an Article's front matter says of it. */
 interface ArticleFacts {
   title: string
   lead: string
   category: ArticleCategory
-  /** Minutes to read it. */
+  /** Minutes. */
   readTime: number
-  /** Its place in its category's list. */
   order: number
 }
 
-/** A run of text: plain, bold, italic, or a link. */
 export type ArticleText =
   | { kind: 'text' | 'strong' | 'em'; text: string }
   | { kind: 'link'; text: string; href: string }
-  /** `:icon[name]`: an icon of the app's, drawn in the text. Whether `name` is one is checked where the Articles are read. */
+  /** `:icon[name]`. Whether `name` is an icon is checked where the Articles are read. */
   | { kind: 'icon'; name: string }
 
-/** One block of an Article's body. A picture, a drawing and a demo are named in the file; the page draws them. */
 type ArticleBlock =
   | { kind: 'heading'; level: 2 | 3; text: ArticleText[] }
   | { kind: 'paragraph'; text: ArticleText[] }
@@ -43,7 +35,6 @@ type ArticleBlock =
   | { kind: 'drawing'; name: string }
   | { kind: 'demo'; name: string; still?: true }
 
-/** An Article in one language: its facts and its body. */
 export interface Article extends ArticleFacts {
   blocks: ArticleBlock[]
 }
@@ -52,14 +43,13 @@ const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n/
 const HEADING = /^(#{1,6}) (.+)$/
 const BULLET = /^- (.+)$/
 const NUMBERED = /^\d+\. (.+)$/
-/** `::picture[caption](file)`, `::drawing[name]`, `::demo[name]` (`::demo[name]{still}` shows only its end): the named blocks, each on a line of its own. */
+/** `::demo[name]{still}` shows only the demo's end. */
 const PICTURE = /^::picture\[([^\]]+)\]\(([^)\s]+)\)$/
 const NAMED = /^::(drawing|demo)\[([a-z0-9-]+)\](\{still\})?$/
 const INLINE = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)|:icon\[([a-z0-9-]+)\]/g
-/** A link goes to another page of the site or to an https address, never a script. */
+/** Never a script. */
 const SAFE_HREF = /^(https:\/\/|\/|\.\.?\/|#)/
 
-/** `text`'s bold, italic and links, the rest plain. */
 function inlineText(text: string, where: string): ArticleText[] {
   const runs: ArticleText[] = []
   let from = 0
@@ -79,13 +69,11 @@ function inlineText(text: string, where: string): ArticleText[] {
   return runs
 }
 
-/** Every run of text in `article`'s body, in order: its headings, paragraphs and list items.
- * @internal Used by the tests only. */
+/** @internal Used by the tests only. */
 export function runsOf(article: Article): ArticleText[] {
   return article.blocks.flatMap((block) => (block.kind === 'list' ? block.items.flat() : block.kind === 'heading' || block.kind === 'paragraph' ? block.text : []))
 }
 
-/** The front matter's `key: value` lines, by key. */
 function frontMatter(lines: string, where: string): Map<string, string> {
   const facts = new Map<string, string>()
   for (const line of lines.split('\n')) {
@@ -96,7 +84,6 @@ function frontMatter(lines: string, where: string): Map<string, string> {
   return facts
 }
 
-/** The facts an Article's front matter must hold, each checked. */
 function articleFacts(facts: Map<string, string>, where: string): ArticleFacts {
   const text = (key: string) => {
     const value = facts.get(key)
@@ -128,8 +115,7 @@ function articleFacts(facts: Map<string, string>, where: string): ArticleFacts {
   return { title: text('title'), lead: text('lead'), category, readTime: whole('readTime', 1), order: whole('order', 0) }
 }
 
-/** The body's blocks: headings (`##`, `###`), paragraphs, lists, and the named blocks. The title is the front
- * matter's, so a `#` heading is refused, as is any deeper than `###`. */
+/** The title is the front matter's, so a `#` heading is refused, as is any deeper than `###`. */
 function bodyBlocks(body: string, where: string): ArticleBlock[] {
   const blocks: ArticleBlock[] = []
   let paragraph: string[] = []
@@ -173,7 +159,7 @@ function bodyBlocks(body: string, where: string): ArticleBlock[] {
   return blocks
 }
 
-/** An Article read from its markdown file; `where` names the file in what a bad one throws. */
+/** `where` names the file in what a bad one throws. */
 export function parseArticle(source: string, where: string): Article {
   const text = source.replace(/\r\n/g, '\n')
   const front = FRONT_MATTER.exec(text)

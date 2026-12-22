@@ -4,11 +4,10 @@ import { piecesStayWhole, presenceChanges } from './pieceChanges'
 import { numericKey, piecesOf, touching } from './pieces'
 import { touchKey, type Weave } from './weave'
 
-// Piece areas (CONTEXT.md), what the rulers hang from: counted from a set of beads once, then carried from the last set
-// counted by the beads an edit filled and emptied (ticket 0731), so an edit costs the areas it touches, not the layer.
+// Counted from a set of beads once, then carried from the last set by the beads an edit filled and emptied, so an edit
+// costs the areas it touches, not the layer.
 
-/** Whether two rectangles overlap, one lies inside the other, or they touch: a cell of one is in the other's cell
- * ring (side or corner, by the Technique's own neighbour geometry). */
+/** Overlap, lie one inside the other, or touch by side or corner in the Technique's own neighbour geometry. */
 function areasJoin(weave: Weave, a: Rect, b: Rect): boolean {
   const aBottom = a.row + a.rows - 1
   const aRight = a.column + a.columns - 1
@@ -33,13 +32,12 @@ function areasJoin(weave: Weave, a: Rect, b: Rect): boolean {
   return false
 }
 
-/** How far a Piece's area reaches past its own bounds when Pieces are joined: one bead, so Pieces with one empty
- * bead between them join and two empty beads keep them apart (ticket 293). */
+/** So Pieces with one empty bead between them join and two empty beads keep them apart. */
 const JOIN_MARGIN = 1
 
-/** Whether two Pieces' areas join: each, counted with the margin, joins the other. On peyote and brick stitch a column's or
- * row's shift can bring one box's ring onto a bead two empty beads off that the other's misses; asking both keeps those apart
- * and the areas the same whichever Piece is met first (ticket 0731). */
+/** Each, counted with the margin, joins the other. On peyote and brick stitch a shift can bring one box's ring onto
+ * a bead two empty beads off that the other's misses; asking both keeps those apart and the areas the same whichever
+ * Piece is met first. */
 function areasJoinWithMargin(weave: Weave, a: Rect, b: Rect): boolean {
   return areasJoin(weave, withMargin(a), b) && areasJoin(weave, withMargin(b), a)
 }
@@ -48,25 +46,23 @@ function withMargin({ row, column, rows, columns }: Rect): Rect {
   return { row: row - JOIN_MARGIN, column: column - JOIN_MARGIN, rows: rows + 2 * JOIN_MARGIN, columns: columns + 2 * JOIN_MARGIN }
 }
 
-/** Past this many emptied beads an edit's areas are counted afresh: each is looked up among the areas, which a Remove
- * row/column shifting the whole layer would make dearer than the walk. */
+/** Past this many emptied beads an edit's areas are counted afresh: each is looked up among the areas, which a
+ * Remove row/column shifting the whole layer would make dearer than the walk. */
 const MOST_EMPTIED_TO_CARRY = 4_096
 
-/** A set of beads' Piece areas, and which of them hold one Piece alone. */
 interface CountedAreas {
   areas: Rect[]
-  /** An area of one Piece: emptying beads that leave the Piece whole moves only its edges. */
+  /** Areas of one Piece: emptying beads that leave the Piece whole moves only its edges. */
   single: ReadonlySet<Rect>
 }
 
 const areaCache = new WeakMap<BeadMap, Map<number, CountedAreas>>()
-/** The last set of beads whose areas were counted: an edit's next set is counted from it, as `beadBounds` grows its
- * box. */
+/** An edit's next set is counted from it, as `beadBounds` grows its box. */
 let lastAreas: { beads: BeadMap; touch: number; counted: CountedAreas } | undefined
 
-/** Every Piece area (CONTEXT.md): the rectangle round one or more Pieces. A Piece's area plus one bead outside its
- * bounds that overlaps or touches another's joins it, repeated until none do (the margin joins, it isn't drawn).
- * Top to bottom, left to right; kept per set of beads (an Undo finds it), else carried from the last set counted. */
+/** Top to bottom, left to right. An area plus one bead outside its bounds that overlaps or touches another's joins
+ * it, repeated until none do (the margin joins, it isn't drawn). Kept per set of beads (an Undo finds it), else
+ * carried from the last set counted. */
 export function pieceAreasOf(beads: BeadMap, weave: Weave): Rect[] {
   const touch = touchKey(weave)
   const counted = areaCache.get(beads)?.get(touch)
@@ -80,19 +76,18 @@ export function pieceAreasOf(beads: BeadMap, weave: Weave): Rect[] {
   return counted.areas
 }
 
-/** A box that goes into the Piece areas: an area kept from the last count, whose box holds no other area's beads, or a
- * run of touching beads. */
+/** An area kept from the last count, whose box holds no other area's beads, or a run of touching beads. */
 interface Part {
   box: Rect
-  /** On an area kept from the last count: whether it holds one Piece. */
+  /** Only on an area kept from the last count. */
   kept?: { single: boolean }
-  /** On a run of new beads: the beads it touches that were there before. */
+  /** Only on a run of new beads: the beads it touches that were there before. */
   touches?: GridPosition[]
 }
 
-/** The areas of `after` from those of `before`: an area a bead was emptied from is walked again (its Pieces may split
- * or shrink apart) unless it is one Piece that stays whole, the rest stay, and new beads join what they reach. Undefined
- * past MOST_EMPTIED_TO_CARRY, or if an emptied bead lies in no area of `before` (they are not its areas). */
+/** An area a bead was emptied from is walked again (its Pieces may split or shrink apart) unless it is one Piece
+ * that stays whole, the rest stay, and new beads join what they reach. Undefined past MOST_EMPTIED_TO_CARRY, or if
+ * an emptied bead lies in no area of `before`. */
 function carriedAreas(before: BeadMap, counted: CountedAreas, after: BeadMap, weave: Weave): CountedAreas | undefined {
   const { added, removed } = presenceChanges(before, after)
   if (added.length === 0 && removed.length === 0) return counted
@@ -122,8 +117,8 @@ function carriedAreas(before: BeadMap, counted: CountedAreas, after: BeadMap, we
   return joinedAreas(kept, loose, weave)
 }
 
-/** The box of a one-Piece area once `gone` are emptied and the Piece stays whole: an edge that lost a bead moves in to
- * the next line holding one of the beads that `stood`. Undefined if none is left. */
+/** An edge that lost a bead moves in to the next line holding one of the beads that `stood`. Undefined if none is
+ * left. */
 function shrunkArea(area: Rect, gone: GridPosition[], stood: (at: GridPosition) => boolean): Rect | undefined {
   let [top, bottom, left, right] = [area.row, area.row + area.rows - 1, area.column, area.column + area.columns - 1]
   if (!gone.some(({ row, column }) => row === top || row === bottom || column === left || column === right)) return area
@@ -149,8 +144,8 @@ function* cellsOf({ row: top, column: left, rows, columns }: Rect): Generator<Gr
   }
 }
 
-/** Each run of touching positions that `holds`, from those of `starts` it holds, walked only through such positions;
- * with the positions round it that were `before`, when asked. */
+/** From those of `starts` that `holds` takes, walked only through such positions; with the positions round each run
+ * that were `before`, when asked. */
 function runsOf(weave: Weave, starts: Iterable<GridPosition>, holds: (at: GridPosition) => boolean,
   before?: (at: GridPosition) => boolean): Part[] {
   const runs: Part[] = []
@@ -183,15 +178,14 @@ function runsOf(weave: Weave, starts: Iterable<GridPosition>, holds: (at: GridPo
   return runs
 }
 
-/** Parts joined into one area so far; `parts` is dropped once one of them could not tell that the area is one Piece. */
+/** `parts` is dropped once one of them could not tell that the area is one Piece. */
 interface Joined {
   box: Rect
   parts: Part[] | undefined
 }
 
-/** The Piece areas made by joining the `loose` parts into the `kept` ones, which join none of each other: a box that
- * joins another takes the box round both and is tried again. Which joins first doesn't change the outcome, as a bigger
- * box joins all a smaller one did. */
+/** The `kept` ones join none of each other. A box that joins another takes the box round both and is tried again.
+ * Which joins first doesn't change the outcome, as a bigger box joins all a smaller one did. */
 function joinedAreas(kept: Part[], loose: Part[], weave: Weave): CountedAreas {
   const areas: Joined[] = kept.map((part) => ({ box: part.box, parts: [part] }))
   const pending: Joined[] = loose.map((part) => ({ box: part.box, parts: [part] }))
@@ -213,7 +207,6 @@ function joinedAreas(kept: Part[], loose: Part[], weave: Weave): CountedAreas {
   return { areas: areas.map(({ box }) => box).sort((a, b) => a.row - b.row || a.column - b.column), single }
 }
 
-/** Whether a part can be part of telling an area is one Piece: an area of one Piece, or a run of new beads. */
 const joinable = (part: Part) => part.kept?.single || part.touches !== undefined
 
 function joinedPair(a: Joined, b: Joined): Joined {
@@ -226,8 +219,8 @@ function joinedPair(a: Joined, b: Joined): Joined {
   return { box, parts: big }
 }
 
-/** Whether parts joined into one area hold one Piece: a part alone does unless it is a kept area of several, and
- * several do when they are kept areas of one Piece and runs of new beads that link them all by beads they touch. */
+/** A part alone does unless it is a kept area of several, and several do when they are kept areas of one Piece and
+ * runs of new beads that link them all by beads they touch. */
 function onePiece(parts: Part[]): boolean {
   if (parts.length === 1) return parts[0]!.kept?.single ?? true
   const root = parts.map((_, index) => index)

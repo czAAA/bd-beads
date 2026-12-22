@@ -2,11 +2,10 @@ import type { Locale } from './locale'
 
 const formats = new Map<string, Intl.NumberFormat>()
 
-// Chromium ships no Belarusian number data and would write Belarusian as English ("0.5", "1,200"); Belarusian writes
-// numbers as Russian does (comma, no-break space), so Russian stands in where 'be' is missing (ticket 0994).
+// Chromium ships no Belarusian number data and would write Belarusian as English ("0.5", "1,200"); Russian writes
+// numbers the same way, so it stands in.
 const NUMBER_FALLBACK: Partial<Record<Locale, Locale>> = { be: 'ru' }
 
-/** The locales to hand `Intl.NumberFormat` for a language: its own first, then the one that writes numbers the same. */
 function numberLocales(locale: Locale): Locale[] {
   const fallback = NUMBER_FALLBACK[locale]
   return fallback ? [locale, fallback] : [locale]
@@ -29,9 +28,7 @@ function numberFormat(locale: Locale, fractionDigits: number): Intl.NumberFormat
   return found
 }
 
-// A count with thousands grouped the way the language writes them: "1 200" with a no-break space in English (the
-// `writing.md` house rule, kept from before `Intl`), and `Intl`'s own sign elsewhere: no-break space in Russian,
-// Ukrainian, Belarusian and Polish, period in Spanish, comma in Chinese.
+// A no-break space in English (the `writing.md` house rule), `Intl`'s own sign elsewhere.
 export function groupThousands(value: number, locale: Locale = 'en'): string {
   return numberFormat(locale, 0)
     // `+ 0` turns -0 (from truncating -0.5) into 0, so it never prints as "-0".
@@ -40,19 +37,17 @@ export function groupThousands(value: number, locale: Locale = 'en'): string {
     .join('')
 }
 
-// The language's own decimal sign: a comma for Russian, Ukrainian, Belarusian, Spanish and Polish, a period for English
-// and Chinese (`writing.md`, Numbers).
 export function decimalSign(locale: Locale): string {
   return numberFormat(locale, 1).formatToParts(1.5).find((part) => part.type === 'decimal')?.value ?? '.'
 }
 
-/** A size with at most one decimal and no trailing zero, as a file's megabytes are read out: "9,6", "10". */
+/** No trailing zero: "9,6", "10". */
 export function atMostOneDecimal(value: number, locale: Locale = 'en'): string {
   return new Intl.NumberFormat(numberLocales(locale), { maximumFractionDigits: 1 }).format(value)
 }
 
-/** A count of beads in millions for the size gate's warning (ticket 0716): "31" for 31 771 024, "2,5" for 2 512 000 in
- * Russian; cut down, never rounded up, with one decimal under ten million and a trailing zero left out. */
+/** "31" for 31 771 024, "2,5" for 2 512 000 in Russian; cut down, never rounded up, with one decimal under ten
+ * million. */
 export function inMillions(value: number, locale: Locale = 'en'): string {
   const TENTH_OF_A_MILLION = 100_000
   const WHOLE_FROM_TENTHS = 100

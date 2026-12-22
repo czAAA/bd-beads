@@ -6,16 +6,16 @@ const REACH_BACK = [-1, 0] as const
 const REACH_ON = [0, 1] as const
 const REACH_SAME = [0, 0] as const
 
-/** Beads laid on rows (loom, brick stitch; ADR 0078): every other row, or block of `block` rows, sits `shift` across
- * where the rows are shifted, and rows sit a full bead apart. Passes are lines: one each. */
+/** Every other row, or block of `block` rows, sits `shift` across where the rows are shifted, and rows sit a full
+ * bead apart. Passes are lines: one each. */
 export const rowsGeometry: GeometryStrategy<RowsGeometry> = (geometry, cell, start) => {
   const { shifted, shift, passes, block } = geometry
   const rowCycle = shifted ? 2 * block : 1
   const twoPasses = passes === 'twoAfterFirst'
   // A Bead's cell's own rounding, which a press in a bead's corner misses.
   const roundness = cell?.roundness ?? geometry.roundness
-  // The second half of each cycle is shifted, whichever side of the Frame's start it is on (`start`: the line of the cycle
-  // row 0 is, ticket 1403).
+  // The second half of each cycle is shifted, whichever side of the Frame's start it is on (`start`: the line of the
+  // cycle row 0 is).
   const isShiftedRow = (row: number): boolean => rowCycle > 1 && Math.abs(Math.floor(((row + start) * 2) / rowCycle)) % 2 === 1
   const rowOffset = (row: number, cellSize: number): number => (isShiftedRow(row) ? cellSize * shift : 0)
   const center = ({ row, column }: GridPosition, cellWidth: number, cellHeight: number): CellCenter => ({
@@ -100,7 +100,7 @@ export const rowsGeometry: GeometryStrategy<RowsGeometry> = (geometry, cell, sta
       return { x, y }
     },
     center,
-    // Same-row left and right, plus the overlapping cells above and below, so Fill follows real adjacency (ticket 06).
+    // Includes the overlapping cells above and below, so Fill follows real adjacency.
     neighbors: (bounds, { row, column }) => {
       const candidates: GridPosition[] = [
         { row, column: column - 1 },

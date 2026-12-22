@@ -8,30 +8,25 @@ import { MIRROR_OFF, mirrorBarOf, type MirrorBar, type MirrorPlace } from './mir
 import { touch, type CanvasLayer, type Project } from './project'
 import type { SwatchLetters } from './swatchLetters'
 
-// The Undo snapshot (ADR 0036): everything an Edit can change, taken before it and put back by Undo and Redo.
+// Everything an Edit can change, taken before it and put back by Undo and Redo (ADR 0036).
 
-/** One entry on the editing-session undo stack (ADR 0036): a full snapshot of what an Edit can change. All immutable,
- * sharing structure. */
+/** A full snapshot, all immutable, sharing structure. */
 export interface UndoEntry {
-  /** Every layer whole (ADR 0079, ticket 0664): its Weave, Bead, beads, and the Frame's place,
-   * shape, turn, name, Folded beads and Row progress, so Undo undoes any of them with the beads they moved. Its views
-   * (the Project's name, the Canvas's orientation, the Letters switch, each layer's Background) are not put back. */
+  /** Every layer whole, so Undo undoes a change of Weave, Bead or place with the beads it moved. Its views (the
+   * Project's name, the Canvas's orientation, the Letters switch, each layer's Background) are not put back. */
   layers: Project['layers']
-  /** The Palette as it was, so Undo and Redo of adding, removing or moving a swatch restore it (ticket 0525). */
   palette: PaletteIds
-  /** The swatch codes as they were (ticket 0538), restored with the Palette they belong to. */
   paletteCodes?: PaletteCodes
-  /** The Swatch letters as they were (ticket 0573), restored with the Palette they belong to. */
   paletteLetters?: SwatchLetters
-  /** Where the Mirror was (ADR 0082, ticket 0750): making, moving, resizing and closing it are Undo steps, its Mode,
-   * Axes and counts are not, so only its place is put back. */
+  /** Making, moving, resizing and closing the Mirror are Undo steps, its Mode, Axes and counts are not, so only its
+   * place is put back. */
   mirrorPlace?: MirrorPlace | null
-  /** The Mirror's Mode, Axes and counts as they were, on a step whose change took them too (ticket 1027: a bar setting
-   * that grew the Area), so Undo and Redo put the setting back with the size. Absent on every other step. */
+  /** The Mirror's Mode, Axes and counts, on a step whose change took them too (a bar setting that grew the Area), so
+   * Undo and Redo put the setting back with the size. Absent on every other step. */
   mirrorBar?: MirrorBar
 }
 
-/** The Project's state as an undo entry; with `mirrorBar`, the Mirror's bar settings too (a step that changed them). */
+/** `mirrorBar` is for a step that changed the Mirror's bar settings. */
 export function snapshotOf(project: Project, options: { mirrorBar?: boolean } = {}): UndoEntry {
   const { layers, palette, paletteCodes, paletteLetters } = project
   return {
@@ -44,15 +39,15 @@ export function snapshotOf(project: Project, options: { mirrorBar?: boolean } = 
   }
 }
 
-/** The Project with everything an undo entry holds put back (see UndoEntry), keeping its name, the Canvas's
- * orientation, each layer's Letters switch and its Background (ticket 0666) as they are now. */
+/** Keeps the Project's name, the Canvas's orientation, each layer's Letters switch and its Background as they are
+ * now. */
 export function restoreSnapshot(project: Project, entry: UndoEntry): Project {
   const { paletteCodes: _codes, paletteLetters: _letters, ...rest } = project
   const { name, orientation, origin, tableTurn } = canvasOf(project)
   const restored = { ...rest, layers: entry.layers }
   const was = canvasOf(entry)
-  // Each layer put back is the one recorded, the very object, unless a view changed since (ticket 0616).
-  // The Canvas's turn and the Table turn are views: the Canvas put back lies as it does now, the Frames where they were.
+  // Each layer put back is the one recorded, the very object, unless a view changed since. The Canvas's turn and the
+  // Table turn are views: the Canvas put back lies as it does now, the Frames where they were.
   const unturned = orientation === was.orientation && tableTurn === was.tableTurn && (origin?.x ?? 0) === (was.origin?.x ?? 0) && (origin?.y ?? 0) === (was.origin?.y ?? 0)
   const viewed = name === was.name && unturned ? restored : unturned ? withCanvas(restored, { name }) : withCanvasAsNow(restored, { name, orientation, origin, tableTurn })
   const layers: Layer[] = ['canvas', ...framesOf(project).map(frameIdOf)]
@@ -72,21 +67,20 @@ export function restoreSnapshot(project: Project, entry: UndoEntry): Project {
   })
 }
 
-/** The Project put back with its Canvas lying as it does now (its name, orientation, origin and the Table turn), its Frames
- * where the entry had them on the Table. */
+/** Its Frames stay where the entry had them on the Table. */
 function withCanvasAsNow(restored: Project, now: Pick<CanvasLayer, 'name' | 'orientation' | 'origin' | 'tableTurn'>): Project {
   const { origin: _origin, tableTurn: _turn, ...canvas } = canvasOf(restored)
   const { origin, tableTurn, ...view } = now
   return { ...restored, layers: [{ ...canvas, ...view, ...(origin ? { origin } : {}), ...(tableTurn ? { tableTurn } : {}) }, ...restored.layers.slice(1)] as Project['layers'] }
 }
 
-// Estimates of what an Undo step holds (ticket 0677), rounded up from the research's 0.85 MB a whole-sheet 300 × 300
-// repaint: a bead in a row of a bead map, a row besides its beads, and an entry besides its beads (mostly shared).
+// Estimates, rounded up from the 0.85 MB measured for a whole-sheet 300 × 300 repaint: a bead in a row of a bead map, a
+// row besides its beads, and an entry besides its beads (mostly shared).
 const BEAD_BYTES = 16
 const ROW_BYTES = 64
 const ENTRY_BYTES = 256
 
-/** About how many bytes the rows of `beads` hold that `newer` replaced, each row held by reference (ADR 0036). */
+/** About how many bytes the rows of `beads` hold that `newer` replaced, each row held by reference. */
 function unsharedBytes(beads: BeadMap | undefined, newer: BeadMap | undefined): number {
   if (!beads || beads === newer) return 0
   let bytes = 0
@@ -96,8 +90,8 @@ function unsharedBytes(beads: BeadMap | undefined, newer: BeadMap | undefined): 
   return bytes
 }
 
-/** About how many bytes an Undo step holds that the step after it does not share: the bead rows the edit between them
- * replaced, its shown and Folded beads in every layer. A one-bead stroke holds a row, a Fill of the sheet every row. */
+/** About how many bytes the step holds that the one after it does not share: the bead rows the edit replaced, shown
+ * and Folded, in every layer. A one-bead stroke holds a row, a Fill of the sheet every row. */
 function undoStepBytes(older: UndoEntry, newer: UndoEntry): number {
   return older.layers.reduce((bytes, layer, index) => {
     const after = newer.layers[index]
@@ -106,6 +100,6 @@ function undoStepBytes(older: UndoEntry, newer: UndoEntry): number {
   }, ENTRY_BYTES)
 }
 
-/** How much the editing session's Undo steps may hold (tickets 0677, 1271; ADRs 0019, 0036): about 16 MB by the estimate,
- * 11 whole-sheet repaints of a 300 × 300 Frame or some 3,000 one-bead strokes on it. Past it, the oldest steps drop. */
+/** About 16 MB by the estimate: 11 whole-sheet repaints of a 300 × 300 Frame or some 3,000 one-bead strokes on it.
+ * Past it, the oldest steps drop. */
 export const UNDO_CAP: HistoryCap<UndoEntry> = { bytes: 16 * 1024 * 1024, sizeOf: undoStepBytes }

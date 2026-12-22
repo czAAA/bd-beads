@@ -5,13 +5,11 @@ import type { Project } from './project'
 import { boxesMeet, frameBoxesOf, type SheetBox } from './sheets'
 import { withFrameCentre } from './framePlacement'
 
-// Where a new Frame lands when it has no place of its own (spec 1214, ticket 1222): a Starter's, put round the middle of
-// the view. It goes to the nearest place clear of every other Frame's margin, and where none is near, to the right of the
-// last Frame.
+// For a new Frame with no place of its own: a Starter's, put round the middle of the view.
 
-/** `project`, whose Frame `ref` was just put where asked, with that Frame moved to the nearest place on the Table that
- * meets no other Frame (and its margin); to the right of the last Frame where none lies within the reach of the Frames'
- * sizes. The same Project where it is clear already. */
+/** `ref` was just put where asked. It goes to the nearest place that meets no other Frame and its margin, or to the
+ * right of the last Frame where none lies within the reach of the Frames' sizes. The same Project where it is clear
+ * already. */
 export function landedClear(project: Project, ref: FrameRef): Project {
   const placed = frameById(project, ref)
   const own = frameBoxesOf(project, ref)

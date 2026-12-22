@@ -11,24 +11,21 @@ import type { Project } from './project'
 import { describeWeave, type Weave } from './weave'
 import type { OrderStep, RoundSide, RowOrder, SpineRow } from './rowOrder'
 
-/** The Word chart (ticket 0574; CONTEXT.md's Word chart): the written pattern a weaver follows beside the picture, one
- * line per row in the order Row progress counts them. Pure data here; the words and the drawing are the export's. */
+/** Pure data, in the order Row progress counts; the words and the drawing are the export's. */
 
-/** A run of beads of one color in a row; no letter for empty cells. */
+/** No letter for empty cells. */
 export interface WordRun {
   count: number
   letter: string | undefined
 }
 
-/** One side of a round (ticket 0873): the runs of its corner pair's beads, picked up together (none at a corner of one
- * bead), then of its singles. */
+/** The runs of its corner pair's beads, picked up together (none at a corner of one bead), then of its singles. */
 export interface WordSide {
   corner: WordRun[]
   singles: WordRun[]
 }
 
-/** A Kite row (ticket 0874): the runs of its beads before the spine pair, of the pair's two, picked up together, and of
- * those after it. */
+/** Runs before the spine pair, of the pair's two, picked up together, and after it. */
 export interface WordSpine {
   before: WordRun[]
   pair: WordRun[]
@@ -36,49 +33,47 @@ export interface WordSpine {
 }
 
 interface WordRow {
-  /** The row's number: the printed chart's ruler's for its line (ticket 1129), or peyote's count of its passes from 1, its
-   * first row holding rows 1 and 2. */
+  /** The printed chart's ruler's for its line, or peyote's count of its passes from 1, its first row holding rows 1
+   * and 2. */
   number: number
   /** Peyote's first line, `Rows 1&2`. */
   both: boolean
-  /** Which end the row starts from, for peyote, brick stitch and a Kite: L reads left to right, R right to left. */
+  /** For peyote, brick stitch and a Kite: L reads left to right, R right to left. */
   marker?: 'L' | 'R'
-  /** A Custom frame's pass (ticket 0594): the round, row, part's round or join it is. A join lists no runs. */
+  /** A Custom frame's. A join lists no runs. */
   step?: OrderStep
   runs: WordRun[]
-  /** A round's sides, each from its corner pair (ticket 0873), the same beads as `runs` cut where a side starts; none
-   * for a ring, a row, a strand, a loop or a join. */
+  /** The same beads as `runs` cut where a side starts; none for a ring, a row, a strand, a loop or a join. */
   sides?: WordSide[]
-  /** A Kite row's beads round its spine pair (ticket 0874), the same beads as `runs`. */
+  /** The same beads as `runs`. */
   spine?: WordSpine
 }
 
 type Edge = 'top' | 'right' | 'bottom' | 'left'
 
 export interface WordChart {
-  /** Whether rows carry an (L) or (R): the Technique's own, or a Kite's rows back and forth (ticket 0874); the others all
-   * read left to right. */
+  /** Rows carry an (L) or (R): the Technique's own, or a Kite's rows back and forth; the others all read left to
+   * right. */
   marked: boolean
-  /** Where on the picture Row 1 is, as it is displayed (rotation included). */
+  /** Where Row 1 is on the picture as displayed (rotation included). */
   firstEdge: Edge
   /** Where a Technique takes two passes a line (peyote): whether a row takes an even or an odd number of stitches. */
   count?: 'even' | 'odd'
   rows: WordRow[]
-  /** The last row number, so the header can say "1–24". */
+  /** So the header can say "1–24". */
   lastNumber: number
-  /** Whether any cell is empty, so the key names the cross a run writes for it (`×`, ticket 0963). */
+  /** So the key names the cross a run writes for an empty cell (`×`). */
   hasEmpty: boolean
-  /** A Custom frame's start in place of the edge Row 1 is at (ticket 0594): from the `centre`, a Kite's `point`, a Fringe
-   * earring's `base` (ticket 0597), the `widest` row (tickets 1433, 1434) or the `lowestWidest` of several (1435), up and
-   * then down, a base with `loops` under it (1436), or `parts` in making order and then their joins. */
+  /** A Custom frame's, in place of the edge Row 1 is at: `widest` and `lowestWidest` (of several) go up and then
+   * down, `loops` is a base with loops under it, `parts` go in making order and then their joins. */
   start?: 'centre' | 'point' | 'base' | 'widest' | 'lowestWidest' | 'loops' | 'parts'
-  /** A pair of earrings (a Fringe earring made twice): `copy` when the second is an exact copy of the first, so only the
-   * first is written and a note says to make it twice; `two` when they differ, both written, one after the other. */
+  /** `copy`: the second is an exact copy, so only the first is written and a note says to make it twice; `two`: they
+   * differ, both written, one after the other. */
   earrings?: 'copy' | 'two'
 }
 
-// Where the Frame's first row lies on the displayed picture: the grid never turns, only its presentation does
-// (rotation), so a turn moves it around the picture's edges (printPages' acrossReversed and downReversed say the same).
+// The grid never turns, only its presentation does, so a turn moves the first row around the picture's edges
+// (printPages' acrossReversed and downReversed say the same).
 const FIRST_EDGE: Record<Rotation, Edge> = { 0: 'top', 90: 'right', 180: 'bottom', 270: 'left' }
 
 const OPPOSITE: Record<Edge, Edge> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
@@ -86,7 +81,7 @@ const OPPOSITE: Record<Edge, Edge> = { top: 'bottom', bottom: 'top', left: 'righ
 // Whether a row's positions count up from left to right (top to bottom for a row that runs down the picture).
 const ASCENDS: Record<Rotation, boolean> = { 0: true, 90: true, 180: false, 270: false }
 
-/** The Word chart of a Project's Frame, or undefined with no Frame. Row by row asks for it, whatever Letters says (ticket 0916). */
+/** Undefined with no Frame. */
 export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefined {
   const frame = frameById(project, ref)
   const weave = frameWeave(project, ref)
@@ -98,16 +93,16 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   if (order.stepOf) {
     return customWordChart(project, order, ref)
   }
-  // Trimmed as the chart is (ticket 1128): the rows from the first bead to the last, each across the beads' columns only.
+  // Trimmed as the chart is: the rows from the first bead to the last, each across the beads' columns only.
   const box = paintedFrameBox(project, ref)
-  // The Frame's own rows, as the picture shows them: at the Frame's nearest quarter turn on the table (ticket 1185).
+  // As the picture shows them: at the Frame's nearest quarter turn on the table.
   const shown = frameQuarterTurnOf(project, ref)
   const ascends = ASCENDS[shown]
   const beads = beadsOfLayer(project, ref)!
   let hasEmpty = false
 
-  // The passes with beads in the trimmed chart; peyote's first is the one that weaves its whole first line (Rows 1&2), so
-  // where the Frame's own first line is trimmed away the first kept line's two passes become one (ticket 1129).
+  // Peyote's first pass is the one that weaves its whole first line (Rows 1&2), so where the Frame's own first line is
+  // trimmed away the first kept line's two passes become one.
   const kept: { pass: number; positions: GridPosition[] }[] = []
   for (let pass = 0; pass < order.count; pass += 1) {
     const positions = order.positionsOf(pass).filter((position) => inBox(box, position))
@@ -147,31 +142,30 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   }
 }
 
-/** The stitches `columns` columns from `first` take (ticket 1287): the blocks of Drop columns, counted from the Frame's
- * own first, that they touch. A column cycle is two blocks. */
+/** The blocks of Drop columns, counted from the Frame's own first, that they touch. A column cycle is two blocks. */
 function stitchesAcross(weave: Weave, first: number, columns: number): number {
   const { columnCycle, staggerStart } = describeWeave(weave)
   const [drop, from] = [columnCycle / 2, first + staggerStart]
   return Math.floor((from + columns - 1) / drop) - Math.floor(from / drop) + 1
 }
 
-/** The number the printed chart's ruler gives a Frame row (ticket 1129; PrintChartPage card): counted from 1 at the
- * trimmed chart's top (rows across the picture) or left (rows down it), whichever way it is turned. */
+/** Counted from 1 at the trimmed chart's top (rows across the picture) or left (rows down it), whichever way it is
+ * turned. */
 function rulerNumberOf(shown: Rotation, box: Rect | undefined, frame: { rows: number }): (line: number) => number {
   const [first, count] = [box?.row ?? 0, box?.rows ?? frame.rows]
   const edge = FIRST_EDGE[shown]
   return edge === 'top' || edge === 'left' ? (line) => line - first + 1 : (line) => first + count - line
 }
 
-/** A Selection export's row numbers (ticket 1210): the whole chart's, counted from `from`, the displayed row or column
- * its first row lies at, so a part from row 12 prints 12, 13...; a row from the edge the chart counts from. */
+/** For a Selection export: the whole chart's numbers, counted from `from`, the displayed row or column its first row
+ * lies at, so a part from row 12 prints 12, 13... */
 function numberedFrom(shown: Rotation, frame: { rows: number }, from: { across: number; down: number }): (line: number) => number {
   const offset = rotationSwapsAxes(shown) ? from.across : from.down
   const edge = FIRST_EDGE[shown]
   return edge === 'top' || edge === 'left' ? (line) => line - offset + 1 : (line) => frame.rows - line - offset
 }
 
-/** A pass's letters in order as runs of one letter: `undefined` for an empty position. */
+/** `undefined` is an empty position. */
 function runsOf(letters: readonly (string | undefined)[]): WordRun[] {
   const runs: WordRun[] = []
   for (const letter of letters) {
@@ -182,8 +176,7 @@ function runsOf(letters: readonly (string | undefined)[]): WordRun[] {
   return runs
 }
 
-/** A round's letters cut into its sides (ticket 0873), each its corner pair's beads and then its singles, as runs; a
- * corner of one bead is a single. */
+/** Each its corner pair's beads and then its singles; a corner of one bead is a single. */
 function cutIntoSides(letters: readonly (string | undefined)[], sides: readonly RoundSide[]): WordSide[] {
   let at = 0
   return sides.map(({ corner, singles }) => {
@@ -194,19 +187,17 @@ function cutIntoSides(letters: readonly (string | undefined)[], sides: readonly 
   })
 }
 
-/** A Kite row's letters cut round its spine pair (ticket 0874), as runs. */
 function roundThePair(letters: readonly (string | undefined)[], { pair }: SpineRow): WordSpine {
   return { before: runsOf(letters.slice(0, pair)), pair: runsOf(letters.slice(pair, pair + 2)), after: runsOf(letters.slice(pair + 2)) }
 }
 
-/** A Custom frame's Word chart (ticket 0594): one line per pass of its Row order, numbered from 1, each round read round
- * the shape and each Kite row back and forth from the wing it starts at (ticket 0874); a join is a line of its own with
- * no runs. */
+/** One line per pass of its Row order, numbered from 1, each round read round the shape and each Kite row back and
+ * forth from the wing it starts at; a join is a line of its own with no runs. */
 function customWordChart(project: Project, order: RowOrder, ref: FrameRef): WordChart {
   const beads = beadsOfLayer(project, ref)!
   const frame = frameById(project, ref)
   const settings = frame && settingsOf(frame)
-  // A Slanted fringe's second earring is the first's reflection, never a copy, however they are painted (ticket 1432).
+  // A Slanted fringe's second earring is the first's reflection, never a copy, however they are painted.
   const earrings = frame && isPair(frame) ? (settings!.fringeStyle !== 'slanted' && secondIsCopy(beads) ? 'copy' : 'two') : undefined
   let hasEmpty = false
   let parts = false
@@ -244,14 +235,14 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
   }
 }
 
-/** Whether a pair's second earring has every bead of the first, in the color it has, and no other. */
+/** Every bead of the first, in the color it has, and no other. */
 function secondIsCopy(beads: BeadMap): boolean {
   const [first, second] = [new Map<string, string>(), new Map<string, string>()]
   forEachBead(beads, (row, column, hex) => (column >= SECOND_EARRING_COLUMN ? second.set(`${row}:${column - SECOND_EARRING_COLUMN}`, hex) : first.set(`${row}:${column}`, hex)))
   return first.size === second.size && [...first].every(([key, hex]) => second.get(key) === hex)
 }
 
-/** A pass without its part's number: with one earring written out, there is no other part to tell it from. */
+/** With one earring written out, there is no other part to tell it from. */
 function withoutPart(step: OrderStep): OrderStep {
   if (step.kind === 'join' || step.kind === 'strand' || step.kind === 'loop') return step
   const { part: _part, ...rest } = step

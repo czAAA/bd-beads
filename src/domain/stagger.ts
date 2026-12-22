@@ -2,34 +2,34 @@ import type { GridPosition } from './grid'
 import type { CopiedBlock } from './selection'
 import { describeWeave, wholeCycles, type Weave } from './weave'
 
-// A piece keeps its shape wherever it goes (spec 1374): on brick stitch and peyote every other line sits half a bead
-// along, so beads that change lines are re-staggered, each line sliding a bead to keep touching as it did. Always from
-// the beads as copied or lifted, never from a re-staggered result, so going back gives the start.
+// On brick stitch and peyote every other line sits half a bead along, so beads that change lines are re-staggered, each
+// line sliding a bead to keep touching as it did. Always from the beads as copied or lifted, never from a re-staggered
+// result, so going back gives the start.
 
-/** Which lines of a Weave shift (brick stitch's rows, peyote's columns) and how many shift together (the Drop). */
+/** Which lines shift (brick stitch's rows, peyote's columns) and how many shift together (the Drop). */
 export interface Stagger {
   along: 'rows' | 'columns'
   drop: number
 }
 
-/** A copied block's stagger: `start` is the line of the stagger's cycle, in the layer it was taken from, that its first
- * line was on (the layer's own line, plus where the layer's stagger starts, ticket 1403). */
+/** `start` is the line of the stagger's cycle, in the layer the block was taken from, that its first line was on
+ * (the layer's own line, plus where the layer's stagger starts). */
 export interface BlockStagger extends Stagger {
   start: number
 }
 
-/** A Weave's stagger; none for one whose lines stand straight (loom). */
+/** None for a Weave whose lines stand straight (loom). */
 export function staggerOf(weave: Weave): Stagger | undefined {
   const { rowCycle, columnCycle } = describeWeave(weave)
   if (rowCycle > 1) return { along: 'rows', drop: rowCycle / 2 }
   return columnCycle > 1 ? { along: 'columns', drop: columnCycle / 2 } : undefined
 }
 
-/** Where the Weave's stagger starts: the line of its cycle the layer's own first line is (ticket 1403). */
+/** The line of its cycle the layer's own first line is. */
 export const staggerStartOf = (weave: Weave): number => describeWeave(weave).staggerStart
 
-/** How many lines a stitch takes along each axis (ticket 1403): a Drop's N where that axis staggers, else 1. What a Frame's
- * start and its top or left edge go by, so no stitch is split. */
+/** In lines along each axis: a Drop's N where that axis staggers, else 1. What a Frame's start and its top or left
+ * edge go by, so no stitch is split. */
 export function stitchOf(weave: Weave): { rows: number; columns: number } {
   const stagger = staggerOf(weave)
   return { rows: stagger?.along === 'rows' ? stagger.drop : 1, columns: stagger?.along === 'columns' ? stagger.drop : 1 }
@@ -37,29 +37,29 @@ export function stitchOf(weave: Weave): { rows: number; columns: number } {
 
 export const mod = (value: number, by: number): number => ((value % by) + by) % by
 
-/** Whether a line sits half a bead along (1) or not (0). */
+/** 1 for half a bead along. */
 const shiftOf = (line: number, drop: number): number => mod(Math.floor(line / drop), 2)
 
-/** Whether going `lines` along the stagger swaps the shifted lines with the others. */
+/** `lines` is a move along the stagger. */
 const swaps = (lines: number, drop: number): boolean => mod(lines / drop, 2) === 1
 
-/** The move nearest one by `rows` and `columns` that a piece can make with its shape: every line, or with a Drop every
- * Drop-th one, as a shorter step splits the dropped beads. */
+/** The nearest move that keeps a piece's shape: every line, or with a Drop every Drop-th one, as a shorter step
+ * splits the dropped beads. */
 export function wholeShift(weave: Weave, rows: number, columns: number): { rows: number; columns: number } {
   const stagger = staggerOf(weave)
   if (!stagger) return { rows, columns }
   return stagger.along === 'rows' ? { rows: wholeCycles(rows, stagger.drop), columns } : { rows, columns: wholeCycles(columns, stagger.drop) }
 }
 
-/** The move a step of `rows` and `columns` on the keys makes: a bead, or a Drop's worth of lines along the stagger. */
+/** For a step on the keys: a bead, or a Drop's worth of lines along the stagger. */
 export function shiftStep(weave: Weave, rows: number, columns: number): { rows: number; columns: number } {
   const stagger = staggerOf(weave)
   if (!stagger) return { rows, columns }
   return stagger.along === 'rows' ? { rows: rows * stagger.drop, columns } : { rows, columns: columns * stagger.drop }
 }
 
-/** Where each position of a piece goes, moved by a `wholeShift` of `rows` and `columns` from the Selection whose top
- * left is `from`: the line `from` is on moves straight, every other one slides to keep touching it. */
+/** `rows` and `columns` are a `wholeShift`, `from` the Selection's top left: the line it is on moves straight, every
+ * other one slides to keep touching it. */
 export function shiftedPiece(weave: Weave, from: GridPosition, rows: number, columns: number): (cell: GridPosition) => GridPosition {
   const straight = ({ row, column }: GridPosition) => ({ row: row + rows, column: column + columns })
   const stagger = staggerOf(weave)
@@ -80,7 +80,7 @@ export function shiftedPiece(weave: Weave, from: GridPosition, rows: number, col
 // A hover asks for the same re-staggered block at every bead, so each is made once.
 const swapped = new WeakMap<CopiedBlock, CopiedBlock>()
 
-/** The block with its shifted lines swapped for the others, its anchor the same bead; a bead wider across. */
+/** Its shifted lines for the others, its anchor the same bead; a bead wider across. */
 function swappedBlock(block: CopiedBlock, stagger: BlockStagger): CopiedBlock {
   const known = swapped.get(block)
   if (known) return known
@@ -109,8 +109,8 @@ function swappedBlock(block: CopiedBlock, stagger: BlockStagger): CopiedBlock {
   return made
 }
 
-/** A block as it lands on a Weave aimed at `at` (its anchor bead's position), re-staggered for the line it lands on, and
- * where that bead goes: with a Drop, the nearest line the shape can take. As it is where the staggers do not line up. */
+/** `at` is its anchor bead's position. Re-staggered for the line it lands on, and where that bead goes: with a Drop,
+ * the nearest line the shape can take. As it is where the staggers do not line up. */
 export function restaggered(block: CopiedBlock, weave: Weave, at: GridPosition): { block: CopiedBlock; at: GridPosition } {
   const target = staggerOf(weave)
   const from = block.stagger
@@ -123,15 +123,15 @@ export function restaggered(block: CopiedBlock, weave: Weave, at: GridPosition):
   return { block: swaps(lines, from.drop) ? swappedBlock(block, from) : block, at: landing }
 }
 
-/** A block's stagger after a quarter turn clockwise of its `rows` lines: rows turn into columns and back, which runs the
- * lines the other way or shifts them the other way. */
+/** A quarter clockwise turns rows into columns and back, which runs the lines the other way or shifts them the other
+ * way. */
 export function turnedStagger({ along, drop, start }: BlockStagger, rows: number): BlockStagger {
   const turned = along === 'rows' ? drop - start - rows : start + drop
   return { along: along === 'rows' ? 'columns' : 'rows', drop, start: mod(turned, 2 * drop) }
 }
 
-/** A block's beads as they lie from a layer's first row or column, its first line unshifted (with a Drop, as near it as
- * the shape allows), in reading order: what a Motif keeps, so it needs no stagger of its own. */
+/** From a layer's first row or column, the block's first line unshifted (with a Drop, as near it as the shape
+ * allows), in reading order: what a Motif keeps, so it needs no stagger of its own. */
 export function fromFirstLine(block: CopiedBlock, weave: Weave): (GridPosition & { color: string })[] {
   const inColumns = block.stagger?.along === 'columns'
   const [line, across] = inColumns ? (['column', 'row'] as const) : (['row', 'column'] as const)

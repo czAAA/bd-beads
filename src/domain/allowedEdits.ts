@@ -6,23 +6,22 @@ import { frameGeometryOf } from './layers'
 import { keepMarginClear } from './margin'
 import { beadsOfLayer, withLayer, frameById, frameIdOf, framesOf } from './layerRecord'
 
-/** What a drawing command did, minus finished rows (ticket 33), margin paint and beads outside a Custom frame's layout;
- * `before` itself when nothing is left. */
+/** Takes back finished rows, margin paint and beads outside a Custom frame's layout; `before` itself when nothing is
+ * left. */
 export function keepAllowedEdits(before: Project, after: Project): Project {
   const shaped = framesOf(after).reduce((kept, frame) => keepWhereBeadsAre(before, kept, frameIdOf(frame)), after)
   return keepMarginClear(before, keepFinishedRows(before, shaped))
 }
 
-/** What an edit did, with every bead it newly painted where the Frame has no position taken back (outside a Custom
- * frame's layout, ticket 0592). Only the positions the edit changed are looked at (ticket 0674), and none on a Frame
- * without a shape: its geometry is its whole rectangle, which every drawing command keeps to (ticket 0677). */
+/** Looks only at the positions the edit changed, and at none on a Frame without a shape: its geometry is its whole
+ * rectangle, which every drawing command keeps to. */
 function keepWhereBeadsAre(before: Project, after: Project, ref: FrameRef): Project {
   const beads = beadsOfLayer(after, ref)
   if (!beads || !frameById(after, ref)?.shape) {
     return after
   }
   const held = beadsOfLayer(before, ref) ?? {}
-  // The Frame's own beads sit at positions of the Frame itself, its top left being 0, 0; a Custom frame's at its layout's.
+  // The Frame's own beads count from its top left; a Custom frame's from its layout's.
   const own = frameGeometryOf(after, ref)
   const framed: BeadChange[] = []
   forEachChangedPosition(held, beads, (row, column) => {

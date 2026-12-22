@@ -1,19 +1,17 @@
-/** A PDF of whole-page pictures (tickets 74, 572), a page optionally with drawing over its picture (ticket 0585, ADR 0043).
- * The caller draws each picture on a canvas and a chart page's lines and letters as operators (`PdfContent`); this only
- * wraps them in the file format, keeping the export free of a PDF library. */
+/** Only wraps the caller's pictures and drawing operators in the file format, keeping the export free of a PDF
+ * library (ADR 0043). */
 
 export interface PdfPage {
-  /** The page as zlib-compressed scanlines, each led by a PNG filter byte (`packPage`, ticket 1142): RGB, or indexes into
-   * `palette` when the page is packed to 256 colors or fewer. */
+  /** Zlib-compressed scanlines, each led by a PNG filter byte: RGB, or indexes into `palette`. */
   flate: Uint8Array[]
   palette?: Uint8Array
-  /** The picture's size in pixels. */
+  /** In pixels. */
   pixelWidth: number
   pixelHeight: number
-  /** The page's drawing operators (`PdfContent`), zlib-compressed, laid over the picture: its letters are text in the
-   * built-in Helvetica faces. */
+  /** Drawing operators (`PdfContent`), zlib-compressed, laid over the picture: its letters are text in the built-in
+   * Helvetica faces. */
   drawing?: Uint8Array
-  /** Links over the page (ticket 1233): rectangles in points from the page's top left corner, each opening `uri`. */
+  /** Rectangles in points from the page's top left corner. */
   links?: PdfLink[]
 }
 
@@ -27,14 +25,14 @@ interface PdfLink {
 
 const encoder = new TextEncoder()
 
-/** A PDF text string: UTF-16BE with a byte-order mark in hex, so any name survives. */
+/** UTF-16BE with a byte-order mark in hex, so any name survives. */
 function pdfText(value: string): string {
   const units = ['feff', ...Array.from({ length: value.length }, (_, index) => value.charCodeAt(index).toString(16).padStart(4, '0'))]
   return `<${units.join('')}>`
 }
 
-/** A PDF whose pages are the pictures, each laid over a sheet `widthPt` × `heightPt` points (1/72 in) big. It asks
- * viewers to print at 100 % (ticket 0584: a 3 mm bead stays 3 mm) and carries `title` for a tab's name. */
+/** In points (1/72 in). Asks viewers to print at 100 % (a 3 mm bead stays 3 mm) and carries `title` for a tab's
+ * name. */
 export function buildPdf(pages: PdfPage[], widthPt: number, heightPt: number, title = ''): Blob {
   const parts: Uint8Array[] = []
   const offsets: number[] = []
