@@ -17,13 +17,10 @@ import { fillBlanks } from '../../domain/fillBlanks'
 
 const props = defineProps<{
   selectedColorId?: string
-  /** Edit palette (ticket 531): a press on a swatch asks to remove it, and a section can be moved or removed (ticket 1226). */
   editing?: boolean
-  /** The wide colour popover (ticket 0746): swatches of the usual size fill the width. */
   wide?: boolean
-  /** Pick color from canvas is the grid's last tile (ticket 403); the Palette popover holds it beside Add another color instead (ticket 1226). */
   pickTile?: boolean
-  /** Each section's label line (ticket 1226); the Convert image picker's rows have no room for them. */
+  /** The Convert image picker's rows have no room for the sections' label lines. */
   noLabels?: boolean
 }>()
 const emit = defineEmits<{
@@ -32,10 +29,9 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const palette = usePalette()
 const recents = useRecentColors()
-/** Every swatch stays in its slot (ticket 0865): a color that is one of the pill's recent chips is ringed there, not
- * taken out, so the grid never shifts as colors are used. Shift+4…0 are the first slots. */
+/** A color that is one of the pill's recent chips stays in its slot, so the grid never shifts as colors are used. */
 const colors = computed(() => palette.value.colors)
-/** The sections as shown (ADR 0103, ticket 1226), each swatch with its slot across all of them, which Shift+4…0 count. */
+/** Each swatch with its slot across all the sections, which Shift+4…0 count. */
 const sections = computed(() => {
   let slot = 0
   return palette.value.sections.map((section) => ({
@@ -48,26 +44,22 @@ const sectionOfSlot = (slot: number | undefined) => (slot === undefined ? undefi
 const isRecent = (color: PaletteColor) => recents.value.includes(color.hex)
 const closePanel = useClosePopoverOnPick()
 
-// A swatch picked from the Bead's Color catalog is named from it (ticket 0760), so the catalog loads once one is held.
+// A swatch picked from the Bead's Color catalog is named from it, so the catalog loads once one is held.
 const beadColors = useBeadColorsList()
 loadCatalogWhen(beadColors, () => colors.value.some((color) => !!color.code))
 loadCatalogsOf(beadColors, () => colors.value)
 const labelOf = (color: PaletteColor) => colorLabel(t.value, color, catalogOfColor(beadColors, color))
-/** Whether a swatch of a catalog code is made from its family and Finish (ticket 0905); a plain color has no mark. */
 function approximateOf(color: PaletteColor): boolean | undefined {
   if (!color.code) return undefined
   return beadColors?.swatches.value.find((swatch) => swatch.code === color.code)?.approximate
 }
 
-/** The swatches are one Tab stop, the selected swatch (or the first); the arrows move between them (ticket 159). */
 const gridEl = ref<HTMLElement>()
 const roving = useRovingFocus(gridEl, { selector: '.palette-picker__swatch' })
 const removeAdded = useRemoveAddedColor()
 const removeSection = useRemoveSection()
 const moveSection = useMoveSection()
 
-// Swatch letters (ticket 1092): on the swatches while the Palette's Letters is on; in Edit palette on a button under
-// each swatch, a Tab stop of their own with the arrows moving between them.
 const paletteLetters = usePaletteLetters()
 const letterOf = (color: PaletteColor) => paletteLetters?.letters.value[color.hex]
 const lettersShown = computed(() => !!paletteLetters?.shown.value && !props.editing)
@@ -76,7 +68,7 @@ const letterRoving = useRovingFocus(gridEl, { selector: '.swatch-letter__button'
 /** What the last letter typed did to another color: it had the letter, and got this color's in trade. */
 const swapNote = ref<string>()
 watch(lettersEdited, () => (swapNote.value = undefined))
-// The line is about the letters as they stand: any later change of them (an Undo, another letter) takes it away.
+// Any later change of the letters (an Undo, another letter) takes the note away.
 watch(() => paletteLetters?.letters.value, () => (swapNote.value = undefined), { flush: 'sync' })
 
 function changeLetter(color: PaletteColor, letter: string) {
@@ -96,14 +88,11 @@ function isStop(colorId: string, index: number): boolean {
   return selected ? colorId === props.selectedColorId : index === 0
 }
 
-// A swatch asks to be removed (tickets 228, 304, 531, 1226; PaletteSwatches card): by a press in Edit palette, or
-// Delete/Backspace on a focused one, a default one too. The app shell confirms first.
 function remove(colorId: string) {
   removeAdded?.(colorId)
 }
 
-// Rearranging (ticket 398): drag a swatch to another slot of its section, or move it with Alt+Left/Right; a swatch never
-// changes section (ticket 1226). The slots own Shift+4…0 in order, so the swatch landing in the first slot is Shift+4.
+// A swatch never changes section. The slots own Shift+4…0 in order, so the swatch landing in the first slot is Shift+4.
 const moveColor = useMoveColor()
 const drag = useSwatchDrag(
   (from, to) => moveColor?.(from, to),
@@ -114,7 +103,6 @@ const drag = useSwatchDrag(
   },
 )
 
-// A section dragged by its label line in Edit palette (ticket 1226), or moved with Alt+Up/Down on it.
 const sectionDrag = useSwatchDrag(
   (from, to) => moveSection?.(sections.value[from]!.id, to - from),
   (x, y) => {
@@ -147,8 +135,7 @@ async function nudge(slot: number, by: number) {
   gridEl.value?.querySelector<HTMLElement>(`[data-color-id="${colorId}"]`)?.focus()
 }
 
-/** Choosing a swatch is the end of the visit to the colour popover (or a sheet): it closes. In Edit palette a press
- * asks to remove the swatch (ticket 1226). */
+/** Choosing a swatch ends the visit to the colour popover, so it closes. */
 function pick(colorId: string) {
   if (drag.consumeDrag()) return
   if (props.editing) {
@@ -159,7 +146,7 @@ function pick(colorId: string) {
   closePanel()
 }
 
-/** A swatch's name, with its letter while the swatches show them; in Edit palette it is the removal it would ask for. */
+/** In Edit palette it is the removal it would ask for. */
 function swatchLabel(color: PaletteColor, slot: number): string {
   const suffix = approximateOf(color) ? t.value.palette.beadColors.approximateSuffix : ''
   if (props.editing && removeAdded) return fillBlanks(t.value.palette.removeSwatch, { hex: color.hex })
@@ -269,8 +256,6 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
 </template>
 
 <style scoped>
-/* The Palette's sections stand one over another, 12px apart (PaletteSwatches card, ticket 1226); each is a label line over
- * its swatch grid. */
 .palette-picker {
   display: flex;
   flex-direction: column;
@@ -285,7 +270,6 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
   border-radius: var(--radius-sm);
 }
 
-/* A section held in Edit palette lifts; a line shows where it lands among the others. */
 .palette-picker__section--dragging {
   box-shadow: var(--elevation-2);
   opacity: 0.8;
@@ -326,7 +310,6 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
   white-space: nowrap;
 }
 
-/* In Edit palette the whole line is the section's drag handle, and the button on it is the line. */
 .palette-picker__handle {
   flex: 1 1 auto;
   padding: 0;
@@ -346,14 +329,13 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
   flex: none;
 }
 
-/* The swatch grid (PaletteSwatches card): 8 columns, 6px apart, square swatches with an inset edge. */
 .palette-picker__grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: var(--space-6);
 }
 
-/* A slot: its swatch and, in Edit palette, its letter button under it, two targets that never overlap (ticket 1092). */
+/* The swatch and its letter button are two targets that never overlap. */
 .palette-picker__cell {
   display: flex;
   flex-direction: column;
@@ -361,7 +343,7 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
   min-width: 0;
 }
 
-/* Edit palette with letters: the rows stand further apart, so a letter button is not pressed for the swatch under it. */
+/* Further apart, so a letter button is not pressed for the swatch under it. */
 .palette-picker--lettered .palette-picker__grid {
   align-items: start;
   row-gap: var(--space-10);
@@ -371,17 +353,14 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
   grid-column: 1 / -1;
 }
 
-/* Without label lines the sections run on as one grid, as the Palette did before them. */
 .palette-picker--plain {
   gap: var(--space-6);
 }
 
-/* The wide colour popover (PaletteSwatches card): as many swatches of the usual size as fit, in fewer rows. */
 .palette-picker--wide .palette-picker__grid {
   grid-template-columns: repeat(auto-fill, minmax(var(--palette-swatch-min), 1fr));
 }
 
-/* A swatch being dragged to another slot (ticket 398), and the slot it would land in. */
 .palette-picker :deep(.palette-picker__swatch--dragging) {
   opacity: 0.5;
 }
@@ -391,8 +370,7 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
   outline-offset: var(--focus-offset);
 }
 
-/* Pick color from canvas is the grid's last tile (ticket 403): a swatch's size, with a bigger eyedropper. Not a
- * slot: it isn't dragged and has no Shift+key. */
+/* Not a slot: it isn't dragged and has no Shift+key. */
 .palette-picker :deep(.palette-picker__pick),
 .palette-picker :deep(.palette-picker__pick .icon-btn) {
   width: 100%;
@@ -401,8 +379,7 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
   height: auto;
 }
 
-/* Touch (ticket 166): a real 36px minimum swatch instead of controls.css's invisible 44px hit area, which would
- * overlap at 6px apart. */
+/* A real 36px minimum swatch instead of controls.css's invisible 44px hit area, which would overlap at 6px apart. */
 @media (pointer: coarse) {
   /* The 8-column grid would overflow a narrow column at a real 36px minimum, so columns give way to more rows. */
   .palette-picker__grid {

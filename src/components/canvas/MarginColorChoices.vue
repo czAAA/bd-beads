@@ -8,15 +8,12 @@ import AppSwitch from '../ui/AppSwitch.vue'
 import MarginColorPicker from './MarginColorPicker.vue'
 import type { FrameActions } from './frameActions'
 
-// What Margin color offers (MarginSheet card, tickets 0657, 1222, 1260): the margin color's picker, the Frame's
-// Background and the switch that shows or hides the name and size. In its popover and unfolded in the expanded rail.
 const props = defineProps<{
-  /** The Project whose Canvas's Background the margin's Auto follows (ticket 0666). */
+  /** The margin's Auto follows this Project's Canvas's Background. */
   project: Project
-  /** The Frame whose sheet it is: its Background is the second row. */
   frame: FrameId
   actions: Pick<FrameActions, 'setBackground'>
-  /** In the expanded sheet's rail: labels in the rail's style, without the line saying what the margin is. */
+  /** Labels in the rail's style, without the line saying what the margin is. */
   rail?: boolean
 }>()
 const backgrounds = useCanvasBackground(() => props.project)

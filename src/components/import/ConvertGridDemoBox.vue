@@ -18,9 +18,7 @@ import { spaceOf } from '../../rendering/space'
 import { useResolvedTheme } from '../../theme/useResolvedTheme'
 import AppHandle from '../ui/AppHandle.vue'
 
-// A box of Grid's Step info demo (ConvertImage card, Step info, 3C; ticket 1388): the sample strip by the Project renderer,
-// the stage's cell and loupe on a bead, the whole grid as the editor's tiles. `play` runs it once in CSS; `loupe` and
-// `whole` are its two stills, for reduced motion. Decorative.
+// `play` runs it once in CSS; `loupe` and `whole` are its two stills, for reduced motion.
 defineProps<{ look: 'play' | 'loupe' | 'whole' }>()
 
 type Corner = Extract<HandleId, `${'top' | 'bottom'}-${'left' | 'right'}`>
@@ -41,22 +39,22 @@ const cell = beadCell(findBead(FIRST_CONVERT_CHOICES.beadId), weave.technique)
 const bead = cellSizePx(weave.technique, cell)
 const roundness = beadRoundness(weave.technique, cell)
 const described = describeWeave(weave)
-/** The bead the cell settles on, in the strip's own px. */
+/** In the strip's own px. */
 const target = {
   x: GRID_DEMO_BEAD.column * bead.width + described.rowOffset(GRID_DEMO_BEAD.row, bead.width),
   y: GRID_DEMO_BEAD.row * bead.height + described.columnOffset(GRID_DEMO_BEAD.column, bead.height),
 }
 
-/** How much bigger than the bead the cell arrives (3C: "half again too big"), and how far off it, up and left, in beads. */
+/** How much bigger than the bead the cell arrives, and how far off it, up and left, in beads. */
 const ARRIVES_GROWN = 1.5
 const ARRIVES_OFF = { x: 0.3, y: 0.25 }
-/** How far right of the bead the lens stands, a share of the box's width (3C), so its cone runs aside the strip. */
+/** How far right of the bead the lens stands, a share of the box's width, so its cone runs aside the strip. */
 const LENS_ASIDE = 0.3
 
 const px = (name: string, fallback: number) => cssPx(boxEl.value, name) || fallback
 type Rect = { x: number; y: number; width: number; height: number }
 
-/** Where everything stands in the box's px: the strip across it, the bead, the cell's start, the lens under the strip. */
+/** In the box's px. */
 const layout = computed(() => {
   const box = { width: width.value, height: height.value }
   if (box.width === 0 || box.height === 0) return undefined
@@ -75,7 +73,7 @@ const layout = computed(() => {
   const size = Math.max(0, Math.min(box.height - strip.top - strip.height - gap - px('--space-8', 8), px('--step-info-loupe-max', 160)))
   const inner = size - 2 * px('--space-4', 4)
   const centre = { x: Math.min(middle.x + LENS_ASIDE * box.width, box.width - size / 2 - gap), y: strip.top + strip.height + gap + size / 2 }
-  // The bead's longer side the stage's share of the lens.
+  // The bead's longer side fills the stage's share of the lens.
   const zoom = (inner * (px('--convert-loupe-fill', 30) / 100)) / Math.max(goal.width, goal.height)
   const inLens = (rect: Rect): Rect => ({ x: inner / 2 + (rect.x - middle.x) * zoom, y: inner / 2 + (rect.y - middle.y) * zoom, width: rect.width * zoom, height: rect.height * zoom })
   const onBox = { ...goal, y: goal.y + strip.top }
@@ -112,7 +110,7 @@ const boxVars = computed(() => {
 const conePoints = computed(() => layout.value?.cone?.map((point) => `${point.x},${point.y}`).join(' '))
 const cornerAt = (corner: Corner) => ({ left: corner.endsWith('left') ? '0' : '100%', top: corner.startsWith('top') ? '0' : '100%' })
 
-/** A canvas sized to `width` × `height` CSS px at the screen's density, drawn on in CSS px. */
+/** Sized in CSS px at the screen's density, drawn on in CSS px. */
 function fitted(canvas: HTMLCanvasElement, w: number, h: number) {
   const ratio = window.devicePixelRatio || 1
   canvas.width = Math.max(1, Math.round(w * ratio))
@@ -128,7 +126,7 @@ watchPostEffect(() => {
   const { width: w } = at.box
   const h = at.strip.height
   const strip = fitted(stripEl.value, w, h)
-  // The picture of beads, in light whatever the app's theme, as the stage's beads are.
+  // In light whatever the app's theme, as the stage's beads are.
   if (strip.context) renderProject(strip.context, { project, space, region: { x: 0, y: 0, width: w, height: h }, zoom: at.scale, pixelRatio: strip.ratio, theme: LIGHT_THEME, rowMarks: false })
 
   const grid = fitted(gridEl.value, w, h)
@@ -199,7 +197,6 @@ watchPostEffect(() => {
   border-radius: var(--radius-md);
 }
 
-/* The two stills stand side by side, each a box of its own. */
 .grid-demo--loupe,
 .grid-demo--whole {
   aspect-ratio: 4 / 3;
@@ -230,7 +227,6 @@ watchPostEffect(() => {
   opacity: 0;
 }
 
-/* The stage's cell: an `accent-2` outline with its corner brackets. */
 .grid-demo__cell {
   position: absolute;
   top: var(--to-y);
@@ -249,7 +245,6 @@ watchPostEffect(() => {
   transform-origin: var(--bead-x) var(--bead-y);
 }
 
-/* The lens and cone as the stage draws them (ConvertGridLoupe). */
 .grid-demo__cone {
   position: absolute;
   inset: 0;
@@ -294,7 +289,6 @@ watchPostEffect(() => {
   border-radius: var(--radius-full);
 }
 
-/* The full example: the strip in the middle under the whole grid, the loupe gone. */
 .grid-demo--whole .grid-demo__strip {
   transform: translateY(var(--strip-drop));
 }
@@ -307,8 +301,8 @@ watchPostEffect(() => {
   visibility: hidden;
 }
 
-/* Played once, one thing moving at a time (interaction-and-motion.md): the cell arrives, settles on the bead, the
- * loupe shrinks into it, the strip moves to the middle, the whole grid fades in and rests. */
+/* One thing moves at a time: the cell arrives, settles on the bead, the loupe shrinks into it, the strip moves to
+   the middle, the whole grid fades in and rests. */
 .grid-demo--play {
   --settle-at: calc(var(--duration-base) + var(--step-info-pause));
   --loupe-at: calc(var(--settle-at) + var(--step-info-settle) + var(--step-info-look));

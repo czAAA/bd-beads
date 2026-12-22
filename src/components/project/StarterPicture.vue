@@ -8,19 +8,15 @@ import { renderProject } from '../../rendering/projectRenderer'
 import { spaceOf } from '../../rendering/space'
 import { useResolvedTheme } from '../../theme/useResolvedTheme'
 
-// A Starter's picture (tickets 0596, 0597, 1336; StarterGallery card, Pictures): its design at the sizes set,
-// drawn by the Project renderer in its Bead's real cell, turned as its Canvas is (a Ring lies across, ticket 0832) and
-// fitted to its well. On a card a Band stands upright and the Earrings' category shows a pair. Decorative.
 const props = withDefaults(
   defineProps<{
     starter: Starter
-    /** The sizes and colors drawn: the Starter's defaults unless the setup has changed them. */
+    /** The Starter's defaults unless the setup has changed them. */
     choice?: StarterChoice
-    /** The Bead whose shape the beads take: the setup's, or Delica 11/0 on a card. */
     beadId?: string
-    /** The longest side of the drawing in CSS px; the well scales it, and it is drawn at twice that for a crisp edge. */
+    /** The longest side in CSS px; the well scales the drawing, made at twice that for a crisp edge. */
     drawnPx?: number
-    /** A Band drawn standing upright, as its card shows it; a Ring and every other Starter lie as they are. */
+    /** For a Band only: a Ring and every other Starter lie as they are. */
     upright?: boolean
   }>(),
   { choice: undefined, beadId: STARTER_BEAD_ID, drawnPx: 240, upright: false },
@@ -44,7 +40,6 @@ function draw() {
   const turns = strip ? (laidTurnOf(laid, firstFrameId(laid)) / 90 + (props.upright && props.starter.measure === 'band' ? 1 : 0)) % 4 : 0
   const drawn = strip ? withLaidTurn(laid, 0, firstFrameId(laid)) : laid
   const space = spaceOf(drawn, false, firstFrameId(drawn))
-  // The drawing's sides as shown, turned. A pair of earrings is one drawing: the Starter's Frame holds both.
   const width = turns % 2 === 1 ? space.extent.height : space.extent.width
   const height = turns % 2 === 1 ? space.extent.width : space.extent.height
   const zoom = props.drawnPx / Math.max(width, height)
@@ -79,7 +74,6 @@ watch([project, theme, () => props.upright], draw)
 </template>
 
 <style scoped>
-/* Fitted to its well with 7% padding (StarterGallery card). */
 .starter-picture {
   display: block;
   box-sizing: border-box;

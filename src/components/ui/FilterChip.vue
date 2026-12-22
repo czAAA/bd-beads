@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// A filter chip (ticket 1333; FilterChip card): a pill that narrows a list to what it names, pressed while it does. The
-// library's Technique filter, the Activity map's years and its picked day; the caller groups them and sets the press.
+// The caller groups the chips and sets the press.
 defineProps<{
   pressed: boolean
 }>()
@@ -11,7 +10,6 @@ defineProps<{
 </template>
 
 <style scoped>
-/* `meta` in `ink`, padding 2 10, a 1px `line-strong` edge, `radius-full`; pressed `accent-strong` on `elevated`, `accent` edge. */
 .filter-chip {
   box-sizing: border-box;
   padding: var(--space-2) var(--space-10);

@@ -10,14 +10,12 @@ import FramePopover from './FramePopover.vue'
 import type { FrameToolItem } from './framePopoverTools'
 import { closingBeforeQuestions, type FrameActions } from './frameActions'
 
-/** The margin sheet's **···** Frame settings button (MarginSheet card, Several Frames; ticket 1222): always on the sheet, in
- * the band's row or, where the sheet is bare, beside the Move bar (ticket 1164). It opens one popover with everything
- * about the Frame, wherever it stands. `asked` opens it from elsewhere (the Frame stays toast's Open Frame). */
+/** Always on the sheet, in the band's row or, where the sheet is bare, beside the Move bar. `asked` opens the
+ * popover from elsewhere (the Frame stays toast's Open Frame). */
 const props = defineProps<{
   project: Project
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
-  /** The Frame whose sheet this is (ticket 1220): the Export panel hangs from this button when it asked. */
   frame: FrameId
   actions: FrameActions
   asked?: boolean
@@ -27,7 +25,6 @@ const props = defineProps<{
   rowPress?: RowPress
 }>()
 const emit = defineEmits<{
-  /** `asked` was heard: the popover is open. */
   opened: []
   /** The popover is kept at this place through a turn, or is closed. */
   held: [place: Record<string, string> | undefined]
@@ -53,8 +50,7 @@ onMounted(async () => {
   menu.value?.hold(place)
 })
 
-/** A tile closes the popover, then does as the band's button does; Rotate Frame keeps it open where it is (ticket
- * 1257). */
+/** A tile closes the popover first; Rotate Frame keeps it open where it is. */
 function onTool(item: FrameToolItem) {
   if (item.id === 'rotate') emit('held', menu.value?.hold())
   else menu.value?.close()
@@ -93,7 +89,6 @@ const popoverActions = computed(() => closingBeforeQuestions(props.actions, () =
 </template>
 
 <style scoped>
-/* The Frame popover's rows run nearly to its edge, as a menu's do (MarginSheet card, Calmer sheet). */
 :deep(.menu-button__list.menu-button__list--popover) {
   padding: var(--space-4);
 }

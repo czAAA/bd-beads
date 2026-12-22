@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// A two-line row of a panel list (MenuPanel card): a thumbnail, the name over a second line in `muted` (`sub` or its
-// slot), and `actions` shown on hover or focus. `wraps`: a 44px thumbnail, the name on two lines, the line wrapping (0982).
-// One button named by the words it shows (0940), `active` ringing the thumbnail; a `still` row only shows (0790).
 defineProps<{ name: string; sub?: string; active?: boolean; selectTestid?: string; still?: boolean; wraps?: boolean }>()
 const emit = defineEmits<{ select: [] }>()
 </script>
@@ -52,7 +49,6 @@ const emit = defineEmits<{ select: [] }>()
   }
 }
 
-/* The whole row presses; the facts and actions sit over its right end. */
 .panel-list-row__select {
   display: flex;
   flex: 1 1 auto;
@@ -108,7 +104,6 @@ const emit = defineEmits<{ select: [] }>()
   color: var(--muted);
 }
 
-/* A long name on two lines, then the ellipsis, and the second line wrapping (ticket 0982); the row grows round them. */
 .panel-list-row--wraps {
   padding-block: var(--space-4);
 }

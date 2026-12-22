@@ -2,12 +2,10 @@
 import { computed } from 'vue'
 import mark from '../../../docs/design/system/assets/Logos/bd-beads-mark.svg?raw'
 
-// The X1 Cross-weave mark (ticket 138; DESIGN.md §4.5), drawn inline from the design system's file in the current text
-// color. The stroke gets heavier as the mark shrinks so it keeps its weight to the eye: 4.2 at 16px, 3.8 at 22px, 3.6
-// at 32px, 3.2 otherwise. Decorative unless given a `label`.
+// The stroke gets heavier as the mark shrinks so it keeps its weight to the eye.
 const props = withDefaults(defineProps<{ size?: number; label?: string }>(), { size: 22, label: undefined })
 
-/** The mark's own strokes: the file's children, without its outer <svg> and fixed accent stroke. */
+/** The file's children, without its outer <svg> and fixed accent stroke. */
 const body = mark.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim()
 
 const STROKES: Record<number, number> = { 16: 4.2, 22: 3.8, 32: 3.6 }

@@ -11,17 +11,15 @@ import AppTooltip from '../ui/AppTooltip.vue'
 import FilterChip from '../ui/FilterChip.vue'
 import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 
-// The Activity map (ProjectsLibrary card, ticket 1321): the library's drawing as one bead a day, folded to a row of week
-// beads or open as 53 or 54 week columns by 7 weekdays. Every day of the year shown is a bead, the days to come empty
-// (ticket 1327). A log, never a streak: nothing here counts days in a row or asks to come back.
+// A log, never a streak: nothing here counts days in a row or asks to come back.
 const props = defineProps<{
   log: ActivityLog
-  /** Project names by id, for a bead's Tooltip; a Project no longer in the library is left out. */
+  /** By Project id; a Project no longer in the library is left out. */
   names: ReadonlyMap<string, string>
   open: boolean
-  /** The day this device first ran the app: "Last year" starts its month until a year has passed (ticket 1327). */
+  /** The day this device first ran the app: "Last year" starts its month until a year has passed. */
   since?: string
-  /** The picked day ("2026-12-07"), whose Projects the list shows. */
+  /** As "2026-12-07". */
   day?: string
 }>()
 
@@ -56,7 +54,6 @@ function tip(day: string, count: number): string {
   return fillBlanks(pluralForm(locale.value, count, t.value.projects.activityDay), { day: words, projects }, optional)
 }
 
-/** A day pressed again lets go of it. */
 const press = (day: string) => emit('update:day', props.day === day ? undefined : day)
 </script>
 
@@ -126,7 +123,6 @@ const press = (day: string) => emit('update:day', props.day === day ? undefined 
 </template>
 
 <style scoped>
-/* The map's panel (ProjectsLibrary card): `board`, `radius-md`, padding 8 10, the full width of the main column. */
 .activity-map {
   display: flex;
   flex-direction: column;
@@ -161,8 +157,6 @@ const press = (day: string) => emit('update:day', props.day === day ? undefined 
   gap: var(--space-4);
 }
 
-/* A day is a bead, as the `bead` icon draws one: a body with 38% corners, 1px inside a `bead-seam` cell, its hole in the
- * middle in `bead-seam`, lit from the top left and darker toward its edge. A day with nothing is an empty bead. */
 .activity-map__bead {
   --bead-color: var(--bead-empty);
   position: relative;

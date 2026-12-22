@@ -4,23 +4,18 @@ import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { PAGE_SCOPE, useShellScope } from '../../composables/ui/shellScope'
 import { wouldRaiseKeyboard } from '../../composables/ui/touchKeyboard'
 
-// The design system's Modal (tickets 76, 0646; Modal card): a centered dialog over a scrim, 420 or 560px.
-// The parent mounts it with `v-if` and decides what cancelling means; Escape and (unless `backdrop` is `swallow`) a scrim
-// press cancel. Focus stays inside (starts on `data-autofocus`, Tab wraps) and returns to what opened it.
+// The parent mounts it with `v-if` and decides what cancelling means.
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     title: string
     size?: 'confirm' | 'panel' | 'narrow'
     role?: 'dialog' | 'alertdialog'
-    /** The id of the text that describes the dialog, for an alert dialog's message. */
     describedby?: string
     scrimTestid?: string
-    // Where focus starts: the `data-autofocus` control or the first one; or the dialog itself for a panel that is read,
-    // not answered, so its first button's tooltip doesn't pop up.
+    // `dialog` for a panel that is read, not answered, so its first button's tooltip doesn't pop up.
     initialFocus?: 'control' | 'dialog'
-    /** A press on the scrim behind: `close` cancels, `swallow` only eats it (a question that demands an answer, ADR
-     * 0061). */
+    /** `swallow` only eats a press on the scrim: a question that demands an answer (ADR 0061). */
     backdrop?: 'close' | 'swallow'
   }>(),
   { size: 'confirm', role: 'dialog', describedby: undefined, scrimTestid: 'modal-scrim', initialFocus: 'control', backdrop: 'close' },
@@ -31,8 +26,8 @@ const emit = defineEmits<{ cancel: [] }>()
 const titleId = useId()
 const dialogEl = ref<HTMLElement>()
 const scrimEl = ref<HTMLElement>()
-// The page's modal joins the browser's top layer, last in, so above every popup open there, which no z-index reaches
-// (ticket 1247); a boxed shell's stays in its box, and a browser without popovers keeps the z-index.
+// The page's modal joins the browser's top layer, last in, so above every popup open there, which no z-index reaches; a
+// boxed shell's stays in its box, and a browser without popovers keeps the z-index.
 const topLayer = useShellScope() === PAGE_SCOPE && typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
 let opener: HTMLElement | null = null
 
@@ -69,8 +64,7 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-/** Where focus starts: the dialog, or the `data-autofocus` control, else the first one. On a touch device a start on
- * a text entry starts on the dialog, so the keyboard waits for a tap (ticket 516). */
+/** On a touch device a start on a text entry starts on the dialog, so the keyboard waits for a tap. */
 function startControl(): HTMLElement | undefined {
   const start =
     props.initialFocus === 'dialog'
@@ -79,8 +73,8 @@ function startControl(): HTMLElement | undefined {
   return wouldRaiseKeyboard(start) ? dialogEl.value : start
 }
 
-/** Focus that leaves the dialog some other way (a click on the page behind, the panel that opened it giving focus back
- * to its button) is brought back to where it started (tickets 0688, 0939). */
+/** Focus that leaves some other way (a click on the page behind, the panel that opened it giving focus back to its
+ * button) is brought back to where it started. */
 function onFocusIn(event: FocusEvent) {
   const target = event.target as Node | null
   if (dialogEl.value && target && !dialogEl.value.contains(target)) startControl()?.focus({ preventScroll: true })
@@ -134,18 +128,17 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* The scrim sits one step below the modal layer (StackingOrder card). */
 .app-modal-scrim {
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-modal) - 1);
   display: grid;
-  /* Tracks that can shrink, so the dialog's max-width and max-height are the screen and not its own size (tickets 231,
-   * 0654): an auto row grew with a tall dialog and pushed its buttons below a landscape iPad's screen. */
+  /* Tracks that can shrink, so the dialog's max-width and max-height are the screen and not its own size: an auto
+     row grows with a tall dialog and pushes its buttons below a landscape iPad's screen. */
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   place-items: center;
-  /* The browser's own popover box, undone: the scrim covers the screen. */
+  /* The browser's own popover box, undone. */
   width: auto;
   height: auto;
   margin: 0;
@@ -178,7 +171,7 @@ onBeforeUnmount(() => {
   animation: app-modal-arrive var(--duration-base) var(--ease-out);
 }
 
-/* On the narrowest phones the screen's margin gives some of its width back to the dialog (ticket 231). */
+/* On the narrowest phones the screen's margin gives some of its width back to the dialog. */
 @media (max-width: 22.5rem) {
   .app-modal-scrim {
     padding: var(--space-16);
@@ -213,8 +206,8 @@ onBeforeUnmount(() => {
   gap: var(--space-16);
 }
 
-/* A name with no spaces breaks where it has to, so it never runs out of the dialog; the title's lines are balanced
- * (Modal card, ticket 0988). The body's `break-word` leaves its controls' own widths, so a segment never breaks a word. */
+/* A name with no spaces breaks where it has to, so it never runs out of the dialog. The body's `break-word` leaves
+   its controls' own widths, so a segment never breaks a word. */
 .app-modal__title {
   margin: 0;
   font: var(--type-title);
@@ -252,7 +245,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Reduced motion: fade only, no scale (Motion card). */
 @media (prefers-reduced-motion: reduce) {
   .app-modal {
     animation-name: app-modal-fade;

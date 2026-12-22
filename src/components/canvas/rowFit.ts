@@ -1,6 +1,5 @@
-/** A one-line row's width in its own px, its parts side by side, the part matching `flexible` counted at the width
- * `keep` gives its text instead of what it shows now: the margin sheet fits its rows by it (ticket 1258). 0 where
- * nothing is laid out (jsdom). */
+/** In the row's own px, the part matching `flexible` counted at the width `keep` gives its text instead of what it
+ * shows now. 0 where nothing is laid out (jsdom). */
 export function rowWidth(row: HTMLElement | undefined, flexible: string, keep: (text: HTMLElement, chrome: number) => number): number {
   if (!row) return 0
   // Laid out at its natural width while it is read: squeezed into its room, a part's own width says nothing.

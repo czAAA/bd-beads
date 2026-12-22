@@ -8,15 +8,12 @@ import type { Project } from '../../domain/project'
 import MarginColorChoices from './MarginColorChoices.vue'
 import type { FrameActions } from './frameActions'
 
-// The margin sheet's Margin color popover (MarginSheet card, tickets 0657, 1222): the margin color's picker, hung 4px under
-// its button, then the Frame's Background and the switch that shows or hides the title block (the Frame panel had both).
-// Escape or a press outside closes it; picking applies at once and leaves it open.
+// Picking applies at once and leaves it open.
 const props = defineProps<{
-  /** The Margin color button it hangs from: its own press toggles the popover. */
+  /** The button's own press toggles the popover. */
   anchor: HTMLElement | undefined
-  /** The Project whose Canvas's Background the margin's Auto follows (ticket 0666). */
+  /** The margin's Auto follows this Project's Canvas's Background. */
   project: Project
-  /** The Frame whose sheet it is: its Background is the second row. */
   frame: FrameId
   actions: FrameActions
 }>()
@@ -53,7 +50,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-/* The shared popover look: 12px padding, the overlay fill and line, elevation 3 (MarginSheet card). */
 .margin-color-popover {
   --swatch-gap: var(--overlay-fill);
   position: fixed;

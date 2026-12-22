@@ -3,8 +3,8 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppMessage from '../ui/AppMessage.vue'
 
-// The Projects saved on this device couldn't be opened (spec 1018, ADR 0094): a full-page Message (Message card) with its one
-// action, Reload. The old copy is never opened in its place. `list` is the same message inside the Homepage's Saved Projects.
+// The old copy is never opened in its place (ADR 0094). `list` is the same message inside the Homepage's Saved
+// Projects.
 defineProps<{ list?: boolean }>()
 const { t } = useI18n()
 const reload = () => window.location.reload()

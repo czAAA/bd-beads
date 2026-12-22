@@ -5,17 +5,16 @@ import type { FrameSettings } from '../../domain/frameShape'
 import type { Background, Project } from '../../domain/project'
 import type { Technique } from '../../domain/weave'
 
-/** What a Frame's margin does to its Frame, bound to that Frame where the margin views are mounted (CanvasPanel). A part
- * with controls alone picks the ones it uses; one that hands them on takes them all, so a new action never touches it. */
+/** Bound to one Frame where the margin views are mounted (CanvasPanel). A part with controls alone picks the ones it
+ * uses; one that hands them on takes them all, so a new action never touches it. */
 export interface FrameActions {
-  /** The Mirror onto the whole Frame, or off while it is there (ADR 0082). */
+  /** Off while it is already on the whole Frame. */
   mirror: () => void
   rotate: () => void
   toggleEdit: () => void
   addToShelf: () => void
   remove: () => void
   toggleExpand: () => void
-  /** The Export panel, hung from the button it was asked from. */
   openExport: (opener: ExportOpener) => void
   exportPng: (part: Project) => void
   exportPdf: (part: Project) => void
@@ -30,7 +29,6 @@ export interface FrameActions {
   setBackground: (background: Background) => void
   step: (edge: FrameEdge, step: 1 | -1) => void
   resize: (columns: number, rows: number) => void
-  /** A Custom frame's own settings. */
   setSettings: (change: FrameSettings) => void
   /** The size fields are gone: held steppers settle into their one Undo step. */
   settleSettings: () => void
@@ -39,8 +37,8 @@ export interface FrameActions {
   toggleRowHighlight: () => void
 }
 
-/** The actions for a popover or sheet, which closes before a question comes up (StackingOrder card), for Replace bead?
- * once the picker that asked has handed its focus back. */
+/** A popover or sheet closes before a question comes up; for Replace bead? once the picker that asked has handed its
+ * focus back. */
 export const closingBeforeQuestions = (actions: FrameActions, close: () => void): FrameActions => ({
   ...actions,
   resetProgress: () => {

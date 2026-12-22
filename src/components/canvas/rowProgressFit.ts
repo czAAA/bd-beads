@@ -1,19 +1,17 @@
 import { ownLength } from '../../composables/ui/cssZoom'
 
-/** The forms of Row progress's strip, best first (MarginSheet card, Several Frames; tickets 1176, 1223): the whole of it;
- * the counter shortened to "5/30"; the track given up; Back a row's words, then Row done's. Row done and the Reset
- * progress and Show row marks icons are never dropped (tickets 1256, 1337). */
+/** Best first: the whole strip; the counter shortened to "5/30"; the track given up; Back a row's words, then Row
+ * done's. Row done and the Reset progress and Show row marks icons are never dropped. */
 export const STRIP_FITS = ['whole', 'short', 'trackless', 'arrow', 'icons'] as const
 export type StripFit = (typeof STRIP_FITS)[number] | 'long'
 
-/** The forms on a phone's expanded sheet (ticket 1290), whose Back a row is always its arrow: the track goes first, then
- * the counter shortens. Upright the track is a groove along the strip's edge, so it starts without one. */
+/** Back a row is always its arrow here: the track goes first, then the counter shortens. Upright the track is a
+ * groove along the strip's edge, so it starts without one. */
 export const PHONE_STRIP_FITS: Record<'upright' | 'sideways', readonly StripFit[]> = {
   upright: ['long', 'trackless', 'icons'],
   sideways: ['whole', 'long', 'trackless', 'icons'],
 }
 
-/** What each form hands the strip's controls. */
 export const STRIP_FIT_PROPS: Record<StripFit, { drop: 0 | 1 | 2 | 3; shortCount: boolean }> = {
   whole: { drop: 0, shortCount: false },
   long: { drop: 1, shortCount: false },
@@ -23,8 +21,8 @@ export const STRIP_FIT_PROPS: Record<StripFit, { drop: 0 | 1 | 2 | 3; shortCount
   icons: { drop: 3, shortCount: true },
 }
 
-/** The strip's width in the element's own px as laid out, its track counted at its least, as it fills the rest: `scale`
- * is what the sheet draws it at (1 on the cuff). 0 where nothing is laid out. */
+/** In the element's own px, the track counted at its least, as it fills the rest: `scale` is what the sheet draws it
+ * at (1 on the cuff). 0 where nothing is laid out. */
 export function stripWidth(strip: HTMLElement | null | undefined, scale = 1): number {
   if (!strip) return 0
   const style = getComputedStyle(strip)

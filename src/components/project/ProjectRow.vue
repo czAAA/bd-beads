@@ -14,32 +14,26 @@ import EditableLine from './EditableLine.vue'
 import PaperTag from './PaperTag.vue'
 import ProjectThumbnail from './ProjectThumbnail.vue'
 
-// A Project's row on the library page (ticket 1315; ProjectsLibrary card): the paper tag the full width, with the facts
-// that tell Projects apart in columns, and its actions always shown. A sealed Project (ticket 0716) gives no `project`, so
-// it is never decoded: no picture, Weave line, pencil or Duplicate.
+// A sealed Project gives no `project`, so it is never decoded: no picture, Weave line, pencil or Duplicate.
 const props = defineProps<{
   id: string
   name: string
   project?: Project
-  /** "Peyote · Miyuki Delica": the Canvas's Technique and Bead. */
+  /** "Peyote · Miyuki Delica": the Canvas's. */
   weaveLine?: string
   /** "24 × 14 beads", or a sealed Project's bead count. */
   sizeLine: string
-  /** The size as stored on the device, "1.2 MB" (ticket 1319). */
+  /** "1.2 MB", as stored on the device. */
   bytesLine: string
   /** "edited 3 days ago". */
   editedLine: string
-  /** The details Tooltip: dates, Pieces, Frames and maker. */
   tip: string
-  /** The Linked file's name, when the Project has one. */
   linkedFile?: string
-  /** A layer is over the Fill cap (ticket 1317): a quiet `warning` after the name, its Tooltip saying what to do. */
+  /** A layer is over the Fill cap. */
   huge?: boolean
-  /** Open in the editor here, or open here but drawn in another tab: two channels apart from hover (edge and fill, label). */
+  /** Open in the editor here, or open here but drawn in another tab. */
   state?: 'editor' | 'another-tab'
-  /** The delete button's accessible name. */
   removeLabel: string
-  /** Select mode (ticket 1320): a box at the left edge, a press ticks the row, and the row's own actions are away. */
   selecting?: boolean
   ticked?: boolean
 }>()
@@ -166,8 +160,8 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
 </template>
 
 <style scoped>
-/* The lift's shadow is a filter on this wrapper, which follows the tag's cut corner (its clip-path would cut a box-shadow);
-   no colour changes (ProjectsLibrary card). */
+/* The lift's shadow is a filter on this wrapper, which follows the tag's cut corner: its clip-path would cut a
+   box-shadow. */
 .project-row {
   transition:
     transform var(--duration-fast) var(--ease-out),
@@ -193,7 +187,6 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
   gap: var(--space-12);
 }
 
-/* Select mode's box (ProjectsLibrary card): 24px, `accent` with a check once ticked. */
 .project-row__box {
   display: grid;
   flex: none;
@@ -212,7 +205,7 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
   border-color: var(--accent);
 }
 
-/* The open Project's fill: `elevated` tinted with the accent, always shown. Doubled to win over the tag's own fill. */
+/* Doubled to win over the tag's own fill. */
 .project-row--editor .project-row__tag.project-row__tag {
   background: color-mix(in srgb, var(--accent) var(--library-row-tint), var(--elevated));
 }
@@ -335,7 +328,6 @@ const pressLabel = computed(() => [props.name, props.weaveLine, props.sizeLine, 
   color: var(--danger);
 }
 
-/* Narrow pages: a smaller picture, and the facts stack. */
 @media (max-width: 47.99rem) {
   .project-row__well {
     width: var(--library-row-picture-narrow-width);

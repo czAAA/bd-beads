@@ -4,29 +4,25 @@ import { BEAD_CATALOG, beadAfterPick, formFactorName, uniqueBy, type Bead } from
 import { useI18n } from '../../i18n/useI18n'
 import PanelPicker from '../shell/PanelPicker.vue'
 
-// A layer's bead section, in Layer settings (LayerSettings card, tickets 554, 568, 0670, 0724): Brand, Type and Size
-// as three pickers on one row that narrow each other. A pick only asks (`pick`): New Project sets its draft, a
-// layer's panel confirms Replace Bead; until then the pickers keep showing the Bead they were given.
+// A pick only asks: until its host takes it, the pickers keep showing the Bead they were given.
 const props = defineProps<{
-  /** The Bead shown, or nothing for one that is no longer offered. */
+  /** Nothing for one that is no longer offered. */
   bead: Bead | undefined
-  /** What it could switch to: everything offered but its own, with the catalog's Bead of its id when its copy is out of date. */
+  /** Everything offered but its own, with the catalog's Bead of its id when its copy is out of date. */
   candidates: readonly Bead[]
-  /** The Bead shown differs from the catalog's of its id (ticket 534): its size shows "(as saved)" beside the catalog's. */
+  /** The Bead shown differs from the catalog's of its id: its size shows "(as saved)" beside the catalog's. */
   outdated?: boolean
-  /** Each picker under its name, as the Frame popover draws them (ticket 1257). */
   labelled?: boolean
-  /** Why the Bead is not this form's to change (the converter on the Canvas's own, ticket 1354). */
+  /** Why the Bead is not this form's to change (the converter on the Canvas's own). */
   lockedBody?: string
 }>()
 const emit = defineEmits<{ pick: [beadId: string] }>()
 
-/** The size option standing for the Bead's own copy when it is out of date, as the catalog's Bead holds its id. */
+/** Stands for the Bead's own copy when it is out of date, as the catalog's Bead holds its id. */
 const AS_SAVED = 'as-saved'
 
 const { t } = useI18n()
 const own = computed(() => props.bead)
-/** The candidates and the Bead shown, in the catalog's order. */
 const entries = computed(() => {
   const all = own.value && !props.candidates.some((bead) => bead.id === own.value!.id) ? [...props.candidates, own.value] : [...props.candidates]
   const rank = (bead: Bead) => BEAD_CATALOG.findIndex((listed) => listed.id === bead.id) >>> 0
@@ -50,10 +46,9 @@ const sizes = computed(() => {
   const saved = { value: AS_SAVED, label: `${own.value.size} ${t.value.replaceBead.outdatedPostfix}`, shortLabel: own.value.size }
   return [...listed.slice(0, at), saved, ...listed.slice(at)]
 })
-/** The size picker stands on the own copy, which an out-of-date Bead shows as its own option. */
 const sizeShown = computed(() => (props.outdated ? AS_SAVED : (own.value?.id ?? '')))
 
-/** Asks for a Bead other than the one shown; the catalog's Bead of its own id counts as other when the copy is out of date. */
+/** The catalog's Bead of its own id counts as other when the copy is out of date. */
 function ask(bead: Bead | undefined) {
   if (bead && (bead.id !== own.value?.id || props.outdated)) emit('pick', bead.id)
 }
@@ -130,7 +125,7 @@ function pickSize(beadId: string) {
   color: var(--muted);
 }
 
-/* Under 14rem the three pickers stack, so each shows its whole value at a large browser text size (ticket 0941). */
+/* Stacked, so each shows its whole value at a large browser text size. */
 @container (max-width: 14rem) {
   .bead-section__pickers {
     flex-direction: column;

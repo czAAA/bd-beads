@@ -1,5 +1,4 @@
-/** Icons v2 (DESIGN.md §4.5): the design system's SVG files drawn inline; don't redraw one, refresh the files
- * instead (DESIGN.md §6). */
+/** The design system's SVG files drawn inline; don't redraw one, refresh the files instead (DESIGN.md §6). */
 
 /** @internal Its test checks every name against the design system's icon files. */
 export const ICON_NAMES = [
@@ -109,20 +108,17 @@ export const ICON_NAMES = [
 
 export type IconName = (typeof ICON_NAMES)[number]
 
-/** Whether a name made from data (a Form factor's id, ticket 1082; an Academy Article's icon, ticket 1394) is one of the set's icons. */
+/** For a name made from data: a Form factor's id, an Academy Article's icon. */
 export function isIconName(name: string): name is IconName {
   return (ICON_NAMES as readonly string[]).includes(name)
 }
 
-/** The drawing of a Form factor's bead turning (ticket 1082; Icons README), for a button that turns the bead; a Form
- * factor with no drawing keeps the plain `rotate-canvas`. */
+/** A Form factor with no drawing of its bead turning keeps the plain `rotate-canvas`. */
 export function rotateBeadIcon(formFactor: string | undefined): IconName {
   const drawn = `rotate-canvas-${formFactor}`
   return formFactor && isIconName(drawn) ? drawn : 'rotate-canvas'
 }
 
-/** The sizes the design system uses (README, Iconography): 12 the picker chevron, 14 expand, panel marks and saved check, 15 buttons, 16 links, rows,
- * zoom and messages, 17 the Edit row, 18 tool tabs, 22 the BottomToolbar and Dock (ticket 168, 79), 28 the Tool pill's colour tile, where the palette is the swatch (ticket 0829), 40 an Academy article card's picture (ticket 1394). */
 export type IconSize = 12 | 14 | 15 | 16 | 17 | 18 | 20 | 22 | 28 | 34 | 40
 
 const files = import.meta.glob<string>('../../../docs/design/system/assets/Icons/*.svg', {
@@ -131,14 +127,14 @@ const files = import.meta.glob<string>('../../../docs/design/system/assets/Icons
   eager: true,
 })
 
-/** Every icon's drawing: the SVG file's children, without the outer <svg> and its fixed ink stroke. */
+/** The SVG file's children, without the outer <svg> and its fixed ink stroke. */
 export const ICON_BODIES: Readonly<Record<string, string>> = Object.fromEntries(
   Object.entries(files).map(([path, svg]) => [
     /([^/]+)\.svg$/.exec(path)![1],
     svg
       .replace(/^[\s\S]*?<svg[^>]*>/, '')
       .replace(/<\/svg>\s*$/, '')
-      .replace(/<metadata>[\s\S]*?<\/metadata>/, '') // the files' provenance blob is not drawing, and shows up as text
+      .replace(/<metadata>[\s\S]*?<\/metadata>/, '') // The files' provenance blob is not drawing, and shows up as text.
       .trim(),
   ]),
 )

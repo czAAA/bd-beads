@@ -14,58 +14,48 @@ import type { Region } from '../../rendering/surfaceView'
 import { usePressClosed } from '../../composables/shell/usePressClosed'
 import { wouldRaiseKeyboard } from '../../composables/ui/touchKeyboard'
 
-// The shell Menu, Project and the Frame panel open in (spec 0440, tickets 443, 475; MenuPanel card): a dropdown under the
-// button on every device and screen size. Escape or a press outside closes it; focus returns to the button.
-// A `sub` slot is a stack of subpanels (spec 0478, ticket 493): Back arrow, title, pinned `footer`; Back and Escape pop.
+// A `sub` slot is a stack of subpanels: Back and Escape pop one.
 const props = defineProps<{
   title: string
-  /** The strip button this panel hangs from, by test id. */
+  /** By test id. */
   anchor: string
-  /** The Menu: a plain region named by its title, its rows buttons (ticket 0856), focus wrapping inside it; the other
-   * panels and every subpanel are dialogs. */
+  /** The Menu is a plain region, its rows buttons; the other panels and every subpanel are dialogs. */
   menu?: boolean
-  /** Opens without focusing a field, so a tablet's keyboard stays down (the Frame panel's size fields). */
+  /** Opens without focusing a field, so a tablet's keyboard stays down. */
   skipsFields?: boolean
-  /** The dropdown's width, when not `panel-width`. */
   width?: string
-  /** The button edge the dropdown lines up with, `start` when not given. */
   align?: 'start' | 'end'
-  /** A press on the canvas's drawing leaves the panel open, so a Selection it exports can be moved or resized (ticket 1210). */
+  /** A press on the canvas's drawing leaves the panel open, so a Selection it exports can be moved or resized. */
   keepsCanvas?: boolean
-  /** The first subpanel's title; a panel with a `sub` slot gives one. */
   subTitle?: string
-  /** A figure at the right of the subpanel's header (the library's count). */
   subMeta?: string
-  /** The subpanel's own key, as a Kbd chip where the meta sits, where key hints show (Keyboard shortcuts' `?`, 1159). */
+  /** Its key as a chip where the meta sits, where key hints show. */
   subKey?: string
-  /** The dropdown's width while the subpanel shows, when wider than the root's (Keyboard shortcuts, ShortcutsHelp card). */
   subWidth?: string
-  /** Opens already on the subpanel; Escape then closes the panel instead of going back. */
+  /** Escape then closes the panel instead of going back. */
   startInSub?: boolean
-  /** The row, by test id, that Back from a subpanel the panel opened on takes focus to (Keyboard shortcuts' Help row). */
+  /** The row, by test id, that Back from a subpanel the panel opened on takes focus to. */
   subOpener?: string
 }>()
 const emit = defineEmits<{ close: []; placed: [box: Region] }>()
 
 const { t } = useI18n()
-/** One entry per subpanel pushed over the root, with the title it was opened with and the row that opened it (found
- * again by its test id to take focus back from Back). */
+/** With the row that opened it, found again by its test id to take focus back from Back. */
 interface SubLevel {
   title?: string
-  /** Its crumb at the header's right ("starter · shapes", ticket 0596); the panel's `subMeta` when none. */
+  /** The panel's `subMeta` when none. */
   meta?: string
   returnTestId: string | null
 }
 const stack = ref<SubLevel[]>(props.startInSub ? [{ returnTestId: props.subOpener ?? null }] : [])
-/** Whether a subpanel is showing, and whether the panel opened on its first (so Escape there closes rather than goes back). */
 const inSub = computed(() => stack.value.length > 0)
 const depth = computed(() => stack.value.length)
 const openedInSub = props.startInSub ?? false
 const currentTitle = computed(() => stack.value.at(-1)?.title ?? props.subTitle)
 const currentMeta = computed(() => stack.value.at(-1)?.meta ?? props.subMeta)
 const subBodyEl = ref<HTMLElement>()
-/** Where the body is scrolled: the edge where more lies fades, and a thumb in the panel's padding shows how much of it
- * shows and where, since a tablet shows no scrollbar (MenuPanel card). */
+/** A tablet shows no scrollbar, so the edge where more lies fades and a thumb shows how much of the body shows and
+ * where. */
 const bodyScroll = useScrollPosition(subBodyEl, () => 'vertical')
 const bodyCut = computed(() => scrollCut(bodyScroll.value))
 const thumbStyle = computed(() => {
@@ -89,31 +79,29 @@ provide(PANEL_CONTEXT, { close: () => emit('close'), openSub })
 const titleId = useId()
 const panelEl = ref<HTMLElement>()
 const anchorEl = ref<HTMLElement>()
-/** The buttons that open, swap or close a panel themselves, so a press on one is not a press outside. */
+/** Buttons that open, swap or close a panel themselves, so a press on one is not a press outside. */
 const OPENERS = PANEL_OPENERS
 
-/** Where the strip button it hangs from is looked for: its own shell's, not another on the page (ticket 0797). */
+/** The strip button is looked for in the panel's own shell, not another on the page. */
 const scope = useShellScope()
 const findInShell = (selector: string) => (scope.root() ?? document).querySelector<HTMLElement>(selector)
-/** The canvas box's bottom bar (Convert image's steps; the editor's holds only the safe-area inset since ticket 1223):
- * a panel ends above it and a press on it goes through, so the bar works while a panel is open (ticket 0850). */
+/** A panel ends above the bottom bar and a press on it goes through, so the bar works while a panel is open. */
 const BOTTOM_BAR = '[data-bottom-bar]'
-/** The bottom bar of the canvas box the panel's button is in; none where the button is in no canvas box. */
 const ownBar = () => anchorEl.value?.closest('[data-testid="app-canvas"]')?.querySelector(BOTTOM_BAR)
 function barTop(): number | undefined {
   const bar = ownBar()?.getBoundingClientRect()
   return bar && bar.height > 0 ? bar.top : undefined
 }
 const onOwnBar = (target: EventTarget | null) => target instanceof Node && !!ownBar()?.contains(target)
-/** The shell's notice row (a Project that didn't open, a failed save): a press on its buttons acts at once and the panel
- * stays, since the Menu may open on its own while a notice shows (ticket 0985). */
+/** A press on the notice row's buttons acts at once and the panel stays, since the Menu may open on its own while a
+ * notice shows. */
 const NOTICE_ROW = '[data-notice-row]'
 const onNoticeRow = (target: EventTarget | null) => target instanceof Element && target.closest(NOTICE_ROW) !== null
-/** The canvas's drawing, and the Selection bar over it, whose presses move the Selection a panel exports. */
+/** The Selection bar's presses count too: they move the Selection a panel exports. */
 const onCanvas = (target: EventTarget | null) => target instanceof Element && target.closest('[data-testid="project-surface"], [data-testid="context-bar"]') !== null
 const anchored = useAnchoredPosition(anchorEl, panelEl, () => props.align ?? 'start', () => 'below', barTop)
-/** The dropdown is as tall as the room allows below its button (above the bottom bar, else 16px clear of the window's
- * bottom edge) and scrolls inside past that. */
+/** As tall as the room allows below its button (above the bottom bar, else 16px clear of the window's bottom edge),
+ * scrolling inside past that. */
 const placed = anchored.style
 const dropdownStyle = computed(() => ({
   ...placed.value,
@@ -124,7 +112,6 @@ const dropdownStyle = computed(() => ({
   ...(inSub.value && props.subWidth ? { width: props.subWidth } : props.width ? { width: props.width } : {}),
 }))
 
-// Its box on the screen, told once as it first has its place (ticket 0971: the Frame panel moves the Canvas clear of it).
 let told = false
 watch(placed, (style) => {
   if (told || style.opacity === '0') return
@@ -135,8 +122,7 @@ watch(placed, (style) => {
   })
 })
 
-/** The selector of the button a panel hangs from: its test id, and where it stands on one Frame's sheet among several,
- * the Frame after an `@` (ticket 1220). */
+/** On one Frame's sheet among several the anchor is its test id, an `@` and the Frame. */
 function anchorSelector(anchor: string): string {
   const [id, frame] = anchor.split('@')
   return frame ? `[data-testid="${id}"][data-frame="${frame}"]` : `[data-testid="${id}"]`
@@ -151,8 +137,8 @@ watch(() => props.anchor, () => {
   void nextTick(place)
 })
 
-// Escape first ends an edit in progress: a cancellable field (the Project's rename) marks its form
-// `data-handles-escape` and hears a `panel-escape` event; with none, Escape closes the panel.
+// Escape first ends an edit in progress: a cancellable field marks its form `data-handles-escape` and hears
+// `panel-escape`.
 function onEscape() {
   if (depth.value > (openedInSub ? 1 : 0)) return goBack()
   const editing = document.activeElement?.closest('[data-handles-escape]')
@@ -178,15 +164,14 @@ function focusables(): HTMLElement[] {
   return [...(panelEl.value?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])]
 }
 
-/** Focuses the control, or the panel itself where that would raise a touch keyboard: the tap that opened the panel lets
- * the touch focus guard pass (ticket 0688). */
+/** The panel itself where the control would raise a touch keyboard: the tap that opened the panel lets the touch
+ * focus guard pass. */
 function focusUnlessKeyboard(control: HTMLElement | null | undefined) {
   ;(control && !wouldRaiseKeyboard(control) ? control : panelEl.value)?.focus({ preventScroll: true })
 }
 
-/** Focus on opening: the row the panel was opened on (the Export panel's Picture or Printable chart, ticket 0843), or
- * the first control of the section it was (the Frame panel's settings, ticket 0935), scrolled to the body's top where it
- * lies below it; else the subpanel's first field (not its Back arrow), else the panel's first control. */
+/** In order: the row or section the panel was opened on, the subpanel's first field (not its Back arrow), the
+ * panel's first control. */
 function focusEntry() {
   const chosen = panelEl.value?.querySelector<HTMLElement>('[data-panel-entry]:not([aria-disabled="true"])')
   if (chosen) {
@@ -198,7 +183,7 @@ function focusEntry() {
   focusUnlessKeyboard(first ?? focusables()[0])
 }
 
-/** Scrolls the panel's body, and only it, until the entry's top meets the body's, where the entry lies below the fold. */
+/** Scrolls the panel's body, and only it, where the entry lies below the fold. */
 function revealInBody(entry: HTMLElement) {
   const body = subBodyEl.value
   if (!body) return
@@ -206,10 +191,10 @@ function revealInBody(entry: HTMLElement) {
   if (below > 0) body.scrollTop += ownLength(body, entry.getBoundingClientRect().top - body.getBoundingClientRect().top)
 }
 
-/** Arrows, Home and End move through the panel's controls; a field and a choice group keep their own keys. Tab and
- * Shift+Tab wrap in every panel, so focus never leaves the open panel for the controls under it (ADR 0075, ticket 0939). */
+/** A field and a choice group keep their own keys. Tab and Shift+Tab wrap, so focus never leaves the open panel for
+ * the controls under it (ADR 0075). */
 function onKeydown(event: KeyboardEvent) {
-  // A key the content already used (the Frame panel's arrows move the Frame) is not a move through the panel.
+  // A key the content already used is not a move through the panel.
   if (event.defaultPrevented) return
   const target = event.target as HTMLElement
   const list = focusables()
@@ -231,16 +216,16 @@ function onKeydown(event: KeyboardEvent) {
   list[next]?.focus({ preventScroll: true })
 }
 
-/** The dropdown closes when focus leaves it some way other than Tab (a shortcut, a screen reader's move); a press on
- * the bottom bar leaves it open. */
+/** Focus left some way other than Tab (a shortcut, a screen reader's move); a press on the bottom bar leaves the
+ * panel open. */
 function onFocusOut(event: FocusEvent) {
   if (props.menu) return
   const next = event.relatedTarget
   if (next instanceof Element && !panelEl.value?.contains(next) && !next.closest(OPENERS) && !next.closest('[popover]') && !onOwnBar(next)) emit('close')
 }
 
-/** `place` again after the button moved with no scroll or resize (the edit pencil on a zoom); the panel's element and
- * box, for what keeps clear of it. */
+/** `place` is for when the button moved with no scroll or resize; the element and box are for what keeps clear of
+ * the panel. */
 defineExpose({ place, el: panelEl, box: dropdownStyle })
 
 let opener: HTMLElement | null = null
@@ -253,8 +238,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   anchored.stop()
   const target = findInShell(anchorSelector(props.anchor)) ?? opener
-  // A dialog the panel opened (Delete) takes focus itself and gives it back when it closes. Focus moves to
-  // the button before the dialog mounts, so the button is what the dialog gives it back to (ticket 0939).
+  // A dialog the panel opened takes focus itself and gives it back when it closes. Focus moves to the button before the
+  // dialog mounts, so the button is what the dialog gives it back to.
   if (pressClosed.wasPressClosed() || findInShell('.app-modal')) return
   if (target?.isConnected) target.focus({ preventScroll: true })
   else void nextTick(() => target?.isConnected && target.focus({ preventScroll: true }))
@@ -273,8 +258,8 @@ onBeforeUnmount(() => {
     @keydown="onKeydown"
     @focusout="onFocusOut"
   >
-    <!-- Plain boxes, not header and footer: in a dialog those would be a second banner and contentinfo (ticket 0856). -->
-    <!-- The whole row goes back (a mouse and touch convenience); the chevron stays the one keyboard stop, and its click bubbles here. -->
+    <!-- Plain boxes, not header and footer: in a dialog those would be a second banner and contentinfo. -->
+    <!-- The whole row goes back; the chevron stays the one keyboard stop, and its click bubbles here. -->
     <div v-if="inSub" class="app-panel__header" @click="goBack">
       <IconButton icon="chevron-left" variant="plain" :label="t.panels.back" tooltip data-testid="panel-back" />
       <h2 :id="titleId" class="app-panel__heading" data-testid="panel-sub-title">{{ currentTitle }}</h2>
@@ -365,7 +350,6 @@ onBeforeUnmount(() => {
   border-top: 1px solid var(--panel-rule);
 }
 
-/* The body and its scroll thumb: the body scrolls with no scrollbar of its own (a tablet shows none). */
 .app-panel__scroll {
   position: relative;
   display: flex;
@@ -388,7 +372,6 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-/* The edge where more of the body lies fades over `panel-edge-fade`, as the Canvas strip's and the Tool pill's do. */
 .app-panel__body:not([data-cut='none']) {
   mask-image: linear-gradient(to bottom, transparent, var(--ink) var(--fade-start), var(--ink) calc(100% - var(--fade-end)), transparent);
 }
@@ -401,9 +384,7 @@ onBeforeUnmount(() => {
   --fade-end: var(--panel-edge-fade);
 }
 
-/* A slim `line-strong` thumb, centred in the panel's right padding: its share of the body's height is the share that
- * shows, and it runs from the body's top to its foot as the body scrolls. Only a look: the body scrolls under a
- * finger, the wheel or the keys. */
+/* Only a look: the body scrolls under a finger, the wheel or the keys. */
 .app-panel__thumb {
   --thumb-height: max(var(--panel-thumb-min), var(--thumb-size) * 100%);
   position: absolute;
@@ -416,12 +397,11 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-/* The dropdown (MenuPanel card): `panel-width`, under the button, over everything but dialogs; taller than the
- * window, it scrolls inside. */
 .app-panel--dropdown {
   z-index: var(--z-popover);
   width: var(--panel-width);
-  /* Never wider than the screen less the 8px gutter the position keeps (on a phone `panel-width` is wider than the screen, so this cap sets the width). */
+  /* On a phone `panel-width` is wider than the screen, so this cap sets the width: the screen less the 8px gutter
+     the position keeps. */
   max-width: calc(100vw - 2 * var(--frame-panel-gap));
   padding: var(--space-8);
   border-radius: var(--radius-lg);

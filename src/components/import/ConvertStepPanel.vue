@@ -8,9 +8,6 @@ import AppMessage from '../ui/AppMessage.vue'
 import InfoDialogButton from '../ui/InfoDialogButton.vue'
 import ConvertResultLine from './ConvertResultLine.vue'
 
-// The stepped converter's panel (ConvertImage card D1, ticket 1353): the step's head pinned, its settings (the slot)
-// scrolling, the result pinned at the foot. On a phone in portrait it is the folding sheet, its head a bar. The Step info
-// button follows the title (ticket 1388): `info` asks for the step's Step info.
 const props = defineProps<{ sheet: boolean }>()
 const emit = defineEmits<{ info: [] }>()
 
@@ -21,22 +18,20 @@ const { error } = useConvertFileInput(wizard)
 const words = computed(() => t.value.convertImage.wizard.steps)
 const title = computed(() => `${wizard.stepIndex.value + 1} · ${words.value.names[wizard.step.value]}`)
 
-// Every step's sheet starts open.
 const folded = ref(false)
 watch(wizard.step, () => (folded.value = false))
 const hidden = computed(() => props.sheet && folded.value)
 
 const settingsEl = ref<HTMLElement>()
 defineExpose({
-  /** Focus to the step's first control, past the Info buttons, whose Tooltip focus would open: where Grid's Step info,
-   * opened by itself, hands it back (ticket 1388). */
+  /** Past the Info buttons, whose Tooltip focus would open. */
   focusFirstControl: () => settingsEl.value?.querySelector<HTMLElement>('button:not(.icon-btn--info)')?.focus({ preventScroll: true }),
 })
 </script>
 
 <template>
   <div class="convert-panel" :class="{ 'convert-panel--sheet': sheet, 'convert-panel--folded': hidden }" data-testid="convert-panel">
-    <!-- The sheet's bar: the fold button across it, the Step info button over it right after the title. -->
+    <!-- The fold button lies across the bar, the Step info button over it. -->
     <div v-if="sheet" class="convert-panel__bar-row">
       <h2 class="convert-panel__bar-title">
         <button type="button" class="ui-control convert-panel__bar" :aria-expanded="!folded" data-testid="convert-sheet-fold" @click="folded = !folded">
@@ -87,7 +82,6 @@ defineExpose({
   color: var(--ink);
 }
 
-/* The Step info button on the title's line, right after it; it adds no height to the head. */
 .convert-panel__title-line {
   display: flex;
   align-items: center;
@@ -121,7 +115,6 @@ defineExpose({
   scrollbar-width: thin;
 }
 
-/* A step's sections (the slot's), parted by rules inset 20. */
 .convert-panel__scroll :deep(.convert-step__section) {
   display: flex;
   flex: none;
@@ -139,7 +132,7 @@ defineExpose({
   color: var(--muted);
 }
 
-/* The phone's sheet (3C): as tall as its settings, at most its share of the room above the step footer. */
+/* As tall as its settings, at most its share of the room above the step footer. */
 .convert-panel--sheet {
   flex: none;
   max-height: var(--convert-sheet-max);
@@ -148,8 +141,8 @@ defineExpose({
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
-/* The bar's three columns: the title, the Step info button, then the room to the chevron. The fold button spans them
- * all (a subgrid, so its title and chevron keep their columns) and the Step info button lies over it in the second. */
+/* The title, the Step info button, then the room to the chevron. The fold button spans them all (a subgrid, so its
+   title and chevron keep their columns) and the Step info button lies over it in the second. */
 .convert-panel__bar-row {
   display: grid;
   flex: none;

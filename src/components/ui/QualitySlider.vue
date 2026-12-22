@@ -3,30 +3,26 @@ import { computed, ref, useId } from 'vue'
 import AppIcon from './AppIcon.vue'
 import InfoTooltipButton from './InfoTooltipButton.vue'
 
-// A discrete slider of a few named stops (QualitySlider card; ticket 576): a native range input, so touch drag, arrows,
-// Home and End work, with a tappable button under each stop that mirrors it. `foldable` makes the head a fold row,
-// closed every time it mounts (ticket 1121): the slider shows once it is opened.
+// A native range input, so touch drag, arrows, Home and End work, with a tappable button under each stop that mirrors
+// it.
 const props = defineProps<{
-  /** The accessible name and the head line. */
   label: string
   stops: readonly {
     id: string
     word: string
-    /** Read after the word by a screen reader, e.g. its caption. */
+    /** Read after the word by a screen reader. */
     spoken?: string
-    /** The caption under the word ("small file"); with `from` it reads "from → detail" (the stop was reduced for this Frame). */
+    /** With `from` it reads "from → detail": the stop was reduced for this Frame. */
     detail?: string
     from?: string
   }[]
-  /** The info button beside the label: what each stop gives. */
   hint?: { label: string; body: string }
-  /** The info button beside the head while any stop is reduced: its accessible name and Tooltip. */
+  /** Shown while any stop is reduced. */
   reduced?: { label: string; body: string }
-  /** The id of the chosen stop. */
   modelValue: string
-  /** An export is running: the slider keeps its place but takes no input. */
+  /** Keeps its place but takes no input. */
   disabled?: boolean
-  /** The head folds the slider, closed every time it mounts and kept nowhere (ticket 1121). */
+  /** Closed every time it mounts and kept nowhere. */
   foldable?: boolean
 }>()
 
@@ -46,8 +42,7 @@ function pick(next: number): void {
 
 <template>
   <div class="qs" :class="{ 'qs--fold': foldable }" :style="{ '--qs-at': at, '--qs-n': stops.length }" data-testid="quality-slider">
-    <!-- Folding (ticket 1121): the fold button lies under the head, so presses reach it but the Info buttons', as in a
-         PanelSection with an Info button. -->
+    <!-- The fold button lies under the head, so presses reach it but the Info buttons'. -->
     <p class="qs-head" :class="{ 'qs-head--fold': foldable, 'qs-head--closed': !open }">
       <button
         v-if="foldable"
@@ -106,13 +101,11 @@ function pick(next: number): void {
 </template>
 
 <style scoped>
-  /* Type in rem, never px, so the browser's text size reaches it (ticket 0941): calc(12rem / 18) is 12px at the default
-     size, where the root is 18px. --qs-small is the slider's 12/16 small print. */
+  /* In rem, never px, so the browser's text size reaches it: calc(12rem / 18) is 12px at the default size, where the
+     root is 18px. */
   .qs { --qs-small: 400 calc(12rem / 18) / calc(16rem / 18) var(--font-sans); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-8) 0 0; font: var(--qs-small); color: var(--body); }
   .qs-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); margin: 0; font: var(--type-control); color: var(--ink); }
   .qs-chosen { font: var(--qs-small); color: var(--muted); }
-  /* The folding head (ticket 1121): a panel row, its fold button under it; closed, its name and chevron in accent-2,
-     as every folded part of a panel is. */
   .qs--fold { padding: 0; }
   .qs-head--fold { position: relative; align-items: center; min-height: var(--panel-item-height); }
   .qs-head--fold > :not(.qs-fold) { position: relative; pointer-events: none; }

@@ -12,8 +12,7 @@ import RowProgressControls from './RowProgressControls.vue'
 import { PHONE_STRIP_FITS, STRIP_FIT_PROPS, stripWidth, type StripFit } from './rowProgressFit'
 import type { FrameActions } from './frameActions'
 
-// Row progress on a phone's expanded sheet (MarginSheet card, Expanded on a phone; ticket 1290): one line under the Tool
-// pill upright, the rest of the pill's row sideways, giving up its track and then shortening its counter as room runs out.
+// It gives up its track and then shortens its counter as room runs out.
 const props = defineProps<{
   project: Project
   frame: FrameId
@@ -40,7 +39,7 @@ const fitting = useFittingForm<`${'upright' | 'sideways'}:${StripFit}`>({
 /** Where none fits, the strip stays at its least: Back a row and Row done are never dropped. */
 const fit = computed(() => (fitting.value?.split(':')[1] as StripFit | undefined) ?? 'icons')
 
-/** Row progress is one Tab stop, ←/→ along its controls (ADR 0075). */
+/** One Tab stop, ←/→ along its controls (ADR 0075). */
 const roving = useRovingFocus(rootEl, { axis: () => 'horizontal', managesTabIndex: true })
 </script>
 

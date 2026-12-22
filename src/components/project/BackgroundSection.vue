@@ -7,11 +7,9 @@ import { useI18n } from '../../i18n/useI18n'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import BackgroundColorPicker from '../palette/BackgroundColorPicker.vue'
 
-// A layer's Background picker (ADR 0079, tickets 0666, 0670; CanvasBackground and LayerSettings cards), in its Layer
-// settings. Three swatches in each theme and a Custom color, on the Background given; high contrast has one white canvas,
-// so only a line saying so remains. It only asks.
+// High contrast has one white canvas, so only a line saying so remains.
 const props = defineProps<{
-  /** The layer's Background as it shows: its own, or the device's last pick where it has none. */
+  /** The layer's own, or the device's last pick where it has none. */
   background: Background
   layer: Layer
 }>()
@@ -23,15 +21,14 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const backgrounds = useCanvasBackground()
 const background = computed(() => props.background)
-/** The layer's Background as the picker's model stores it (ticket 0683); a pick is asked for, not stored here. The tile
- * keeps the layer's own Custom color, else the last one taken on the device. */
+/** A pick is asked for, not stored here. The tile keeps the layer's own Custom color, else the last one taken on the
+ * device. */
 const picker = useBackgroundSwatches({
   choice: computed(() => (typeof background.value === 'number' ? background.value : 'custom')),
   customColor: computed(() => (typeof background.value === 'string' ? background.value : backgrounds.customColor.value)),
   setChoice: (position) => emit('pick', position),
   setCustomColor: (hex) => emit('pick', hex),
 })
-/** Each layer's section: its radio group's name and its test ids. */
 const ofLayer = computed(() =>
   props.layer === 'canvas'
     ? { label: t.value.canvas.canvasColor.label, section: 'canvas-section', picker: 'canvas-color-picker' }

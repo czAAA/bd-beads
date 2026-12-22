@@ -13,9 +13,7 @@ import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import LoadingState from '../ui/LoadingState.vue'
 import BeadsFinishColors from '../import/BeadsFinishColors.vue'
 
-// The Convert to beads popover (ReferenceImage card, ticket 0883): a non-modal dialog beside the reference image, its
-// top level with the picture bar's, so the picture's place stays in view. Size, Beads from, Finish and Colors (Convert
-// image's own, ticket 1356), All settings and Convert {n} beads; Escape or × closes it and gives focus back to the bar's button.
+// Non-modal, its top level with the picture bar's, so the picture's place stays in view.
 const props = defineProps<{
   picture: ScreenBox
   barTop: number
@@ -31,12 +29,12 @@ const props = defineProps<{
   colors: number
   colorsMax: number
   colorsCapped: boolean
-  /** The bead colors the conversion uses, most beads first. */
+  /** Most beads first. */
   swatches: readonly string[]
   convertLabel: string
   replacedLabel?: string
   ready: boolean
-  /** Whether the colors are being reduced: a loading state shows past a blink, and Convert waits (ticket 1163). */
+  /** The colors are being reduced: a loading state shows past a blink, and Convert waits. */
   reducing?: boolean
 }>()
 
@@ -57,10 +55,9 @@ const titleId = useId()
 const { width, height } = useElementSize(rootEl, { box: 'border-box' })
 const at = computed(() => convertPopoverPlace(props.picture, props.barTop, { width: width.value, height: height.value }, props.viewport))
 
-/** The colors the beads came to, once they are made. */
 const found = computed(() => (props.ready && !props.reducing ? { all: props.swatches.length, used: props.swatches.length } : undefined))
 
-/** Escape, × and a press outside close it; the canvas gives focus back to the bar's Convert to beads button. */
+/** The canvas gives focus back to the bar's Convert to beads button. */
 const close = () => emit('close')
 
 useOverlayLayer({
