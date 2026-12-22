@@ -32,8 +32,8 @@ export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, frin
   const pairX = layout.pair?.x ?? 0
   // From the top alone: a Looped fringe's outermost loop reaches a hair past it.
   const x0 = Math.min(...layout.positions.filter((position) => position.column < SECOND_EARRING_COLUMN && position.row < STRAND_ROW).map((position) => position.x))
-  // The layout is boxed, so y runs down from its top: heights are measured up from the top's lowest row, so a diamond's dots stand
-  // one over its widest row and one under it (ticket 1433).
+  // The layout is boxed, so y runs down from its top: heights are measured up from the top's lowest
+  // row, so a diamond's dots stand one over its widest row and one under it (ticket 1433).
   const baseY = Math.max(...layout.positions.filter((position) => position.row < STRAND_ROW).map((position) => position.y))
   const lowerRows = new Set(layout.positions.flatMap(({ row }) => (row >= LOWER_ROW && row < STRAND_ROW ? [row] : []))).size
   const height = (Math.max(1, topRows) + lowerRows) * layout.beadDepth

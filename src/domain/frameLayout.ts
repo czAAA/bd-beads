@@ -482,8 +482,8 @@ function underTop(beads: readonly LayoutPoint[], strands: readonly StrandPlace[]
 export const DEFAULT_FRINGE_STEP = 2
 
 /** The fringe's row a strand starts on, the top's lower edge over it (ticket 1431), counted from the one under the base
- * row: `base` is how many rows its column ends below that row's level (`fringeBase`). A peyote column's half a row lowers its strand but starts
- * it no row later. */
+ * row (`fringeBase`): `base` is how many rows its column ends below that row. A peyote column's half a row lowers its
+ * strand but starts it no row later. */
 function fringeUpperEdge(base: number): number {
   return Math.floor(base)
 }
@@ -614,7 +614,7 @@ function columnsTop(settings: FringeSettings, top: FringeTop, positions: LayoutP
 
 /** A Fringe earring (tickets 0597, 0814): a top in brick stitch, loom or peyote, its point (cut off by fewer Top rows)
  * over a full-width body, a diamond's lower point (ticket 1433) or an arrowhead's lower rows (ticket 1434); under each
- * bead of its base a strand, or loops joining them two by two (ticket 1436); a Seam between. Every bead but a loop's lies upright. */
+ * bead of its base a strand, or loops joining them two by two (ticket 1436); a Seam between. */
 export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TOP, depth = 1): FrameLayout {
   const { topWidth, topRows, topShape = 'point', lowerRows = 0, fringeStyle, fringeLength, fringeStep = DEFAULT_FRINGE_STEP, loopDrop = 0, pair = false } = settings
   return remembered(`fringe:${topWidth}:${topRows}:${topShape}:${lowerRows}:${fringeStyle}:${fringeLength}:${fringeStep}:${loopDrop}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}:${pair}`, () => {

@@ -15,8 +15,8 @@ import { type Layered, frameById } from './layerRecord'
 export type FrameShapeId = 'triangle' | 'warpedSquare' | 'star' | 'kaleidocycle' | 'kite' | 'fringeEarring'
 
 /** A Custom frame's settings in numbers: Rounds from the centre (Triangle, Warped Square), Part size, the rounds of
- * each part (Star, Kaleidocycle), Rows from its point (Kite), or a Fringe earring's Width, Top rows, Fringe
- * length, under an arrowhead top Lower rows (ticket 1434), in a V or a Slanted fringe its Fringe step, and in a Looped fringe Loop drop in place of the length. */
+ * each part (Star, Kaleidocycle), Rows from its point (Kite), or a Fringe earring's Width, Top rows, an arrowhead's Lower
+ * rows, Fringe length, a V's or a Slanted fringe's Fringe step, and a Looped fringe's Loop drop in place of the length. */
 export type FrameSettingName = 'rounds' | 'partSize' | 'rows' | 'topWidth' | 'topRows' | 'lowerRows' | 'fringeLength' | 'fringeStep' | 'loopDrop'
 
 /** How a Fringe earring's strands hang (ticket 0597): all one length, in a V, as nested loops (ticket 1436), or longer strand by
@@ -201,9 +201,9 @@ function strandsASide(strands: number): number {
   return Math.floor((strands - 1) / 2)
 }
 
-/** A Fringe earring's settings kept together: its top's (ticket 0814), and Fringe length moved with a changed Width or Lower rows, a
- * Fringe step for each strand a V gains or loses on a side (tickets 0816, 1431) or a Slanted fringe at all (1432), less
- * the rows a diamond's middle strand then starts lower (1433), so the shortest strands keep their length. */
+/** A Fringe earring's settings kept together: its top's (ticket 0814), and Fringe length moved with a changed Width or
+ * Lower rows, a Fringe step for each strand a V gains or loses on a side (tickets 0816, 1431) or a Slanted fringe at all
+ * (1432), less the rows a diamond's middle strand then starts lower (1433), so the shortest strands keep their length. */
 function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
   const top = settledFringeTop(read, weave, before)
   // Only a V and a Slanted fringe have a Fringe step (`settingsIn`).
@@ -220,8 +220,7 @@ function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings)
 
 /** A Fringe earring's top kept together (tickets 0814, 1336): a peyote Width odd in blocks of Drop; Top rows at most the
  * point's height, more growing the Width with it; a changed Width keeping a whole point whole, a cut-off one its rows. A
- * diamond is no wider than the most Top rows can point, as its lower half always runs to its own (ticket 1433); an
- * arrowhead keeps three strands under its Lower rows (ticket 1434). */
+ * diamond only as wide as Top rows can point (ticket 1433), an arrowhead's Lower rows leaving three strands (1434). */
 function settledFringeTop(read: ReadSettings, weave: Weave, before?: NumberedSettings): NumberedSettings {
   const top = fringeTopOf(weave)
   const blocks = top.lines === 'columns' ? 2 * top.drop : 1
