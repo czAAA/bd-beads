@@ -32,9 +32,9 @@ describe('the app shell feeds the library counters (ticket 1333)', () => {
   it("sizes every Project of the library, and asks the browser whether it keeps them only once the library page shows", async () => {
     const [moth, rose] = [seedProject(6, 6), seedProject(8, 8)]
     saveProjects([moth, rose])
-    const { canvas } = mountShell()
+    const { canvas, library } = mountShell()
     await flushPromises()
-    const { librarySize } = canvas
+    const { librarySize } = library
     expect([...librarySize.projectBytes.value.keys()].sort()).toEqual([moth.id, rose.id].sort())
     expect(librarySize.total.value).toBe([...librarySize.projectBytes.value.values()].reduce((sum, bytes) => sum + bytes, 0))
     expect(librarySize.persisted.value).toBeUndefined()
@@ -46,10 +46,10 @@ describe('the app shell feeds the library counters (ticket 1333)', () => {
 
   it('counts a bead painted, and its Undo, on the Activity log under the open Project, as on the Save reminder', async () => {
     saveProjects([seedProject(6, 6)])
-    const { canvas, shell } = mountShell()
+    const { canvas, library, shell } = mountShell()
     await flushPromises()
     const id = canvas.activeProject.value!.id
-    const today = () => canvas.activityLog.value[dayKey(Date.now())]?.[id] ?? 0
+    const today = () => library.activity.log.value[dayKey(Date.now())]?.[id] ?? 0
 
     canvas.onCellPrimaryDown(1, 1)
     shell.endStroke()
