@@ -22,12 +22,10 @@ import { techniqueName } from '../../i18n/techniqueName'
 import { useI18n } from '../../i18n/useI18n'
 import type { FrameActions } from './frameActions'
 
-// The Frame settings popover (MarginSheet card, Several Frames and Calmer sheet; tickets 1222, 1257): the head, the
-// band's tools as tiles, then Names, Bead and Technique, Size, Row progress and Beads needed folded. Every tile and
-// field is a second trigger of an existing action, with its name, check, confirmation and reason for being off.
+// Every tile and field is a second trigger of an existing action, with its name, check, confirmation and reason for
+// being off.
 const props = defineProps<{
   project: Project
-  /** The Frame whose popover it is. */
   frame: FrameId
   actions: FrameActions
   items: readonly FrameToolItem[]
@@ -36,14 +34,14 @@ const props = defineProps<{
   rowPress?: RowPress
 }>()
 const emit = defineEmits<{
-  /** A tile was pressed: the host closes or holds the popover, then runs it. */
+  /** The host closes or holds the popover, then runs the tile. */
   tool: [item: FrameToolItem]
 }>()
 
 const { t, locale } = useI18n()
 const held = computed(() => frameById(props.project, props.frame))
 const name = computed(() => (held.value ? frameLabel(t.value, held.value, framesOf(props.project).findIndex((each) => each.id === props.frame)) : ''))
-/** Its Technique and size in the head: "Peyote · 11 × 100", a Custom frame's "Kite · 9 rows". */
+/** "Peyote · 11 × 100", a Custom frame's "Kite · 9 rows". */
 const meta = computed(() => {
   const frame = held.value
   if (!frame) return ''
@@ -53,7 +51,7 @@ const meta = computed(() => {
   return `${techniqueName(t.value, frame.technique)} · ${columns} × ${rows}`
 })
 const beadsProject = computed(() => soloFrame(props.project, props.frame))
-/** The Size row's summary: the size as seen, or a Custom frame's own, then the Estimated size. */
+/** As seen, or a Custom frame's own, then the Estimated size. */
 const sizeSummary = computed(() => {
   if (!held.value) return undefined
   const size = frameSizeWords(t.value, locale.value, props.project, props.frame)
@@ -113,8 +111,8 @@ onBeforeUnmount(() => props.actions.settleSettings())
   color: var(--muted);
 }
 
-/* A folded row: its name keeps its room, and the summary wraps at the end rather than being cut, onto a line of its own
- * where not even its longest word fits beside the name. */
+/* A folded row's name keeps its room, and the summary wraps rather than being cut, onto a line of its own where not
+   even its longest word fits beside the name. */
 .frame-popover :deep(.panel-section__header),
 .frame-popover :deep(.panel-section__row) {
   flex-wrap: wrap;
@@ -149,7 +147,7 @@ onBeforeUnmount(() => props.actions.settleSettings())
   padding: var(--space-4) var(--space-10);
 }
 
-/* A finger's rows and tiles, so no two hit areas overlap. */
+/* So no two hit areas overlap. */
 @media (pointer: coarse) {
   .frame-popover {
     --panel-item-height: var(--touch-target);

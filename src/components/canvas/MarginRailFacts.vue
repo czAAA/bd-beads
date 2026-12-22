@@ -12,8 +12,6 @@ import MarginFrameIdentity from './MarginFrameIdentity.vue'
 import MarginSizeFact from './MarginSizeFact.vue'
 import type { FrameActions } from './frameActions'
 
-// The expanded sheet's left rail (MarginSheet card, Calmer sheet 3; ticket 1260): Back to the Canvas, who the Frame is,
-// its facts as editable chips (the size unfolding its fields in place), Beads needed and Letters. It only asks.
 const props = defineProps<{
   project: Project
   frame: FrameId
@@ -22,7 +20,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const canvas = useCanvasBackground(() => props.project)
-/** Name and size on the margin: off, the rail keeps what weaving counts by, Beads needed and Letters. */
+/** With Name and size on the margin off, the rail keeps what weaving counts by, Beads needed and Letters. */
 const named = computed(() => canvas.margin.titleBlock.value)
 const held = computed(() => frameById(props.project, props.frame))
 const bead = computed(() => beadOfLayer(props.project, props.frame).bead)

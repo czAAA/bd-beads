@@ -3,21 +3,17 @@ import AppButton from '../ui/AppButton.vue'
 import type { ControlActionLike } from '../ui/controlAction'
 import type { IconName } from '../ui/icons'
 
-// The Progress bar's back and forward pair (ProgressBar card, ticket 0788): Back a row and Row done in the editor, Back
-// and Next on the Homepage and Convert image. One component, so the pair is the same size on every page: the quiet 32px
-// `text` button back, the 32px forward (primary; secondary on the Homepage); on a phone a second row, half the bar each.
+// One component, so the back and forward pair is the same size on every page.
 type Move = {
   label: string
-  /** The back button's leading arrow. */
   icon?: IconName
-  /** The forward button's trailing arrow; none where it ends the page in an act (Create Project). */
+  /** None where the button ends the page in an act (Create Project). */
   trailingIcon?: IconName
-  /** The forward button's look: primary unless the page's one primary button is another (the Homepage, ticket 0830). */
+  /** Primary unless the page's one primary button is another (the Homepage). */
   variant?: 'primary' | 'secondary'
   disabled?: boolean
-  /** Why it is off, shown by its Tooltip; an `action` gives its own. */
+  /** An `action` gives its own. */
   disabledBody?: string
-  /** A registry action (ADR 0035): its Tooltip and key chip. */
   action?: ControlActionLike
   testid: string
 }
@@ -66,11 +62,9 @@ const emit = defineEmits<{ back: []; forward: [] }>()
   gap: var(--space-8);
 }
 
-/* Phone widths (tickets 411, 556): the pair can't share a row with the rest in every language at 360px, so it takes a
- * second row, half the bar each, 4px apart with 6px side padding and 2px between icon and label, so the longest labels
- * fit at 320px. Where a label is too long for half (a narrower bar, "Back a column", ticket 1183), each takes a row of its
- * own, the bar's whole width, so no label is cut. A button is wrapped (for its Tooltip) only while it has one, so a
- * lone button is a flex item too. */
+/* The pair can't share a row with the rest in every language at 360px, so it takes a second row, half the bar each;
+   a label too long for half takes a row of its own. A button is wrapped (for its Tooltip) only while it has one, so
+   a lone button is a flex item too. */
 @media (max-width: 30rem) {
   .progress-moves {
     flex: 1 1 100%;

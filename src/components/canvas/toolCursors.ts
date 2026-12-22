@@ -1,9 +1,8 @@
 import { fromHex } from '../../domain/color'
 import type { Tool } from '../../domain/tool'
 
-// The Tool pointers (ticket 542): the design system's cursor files, one per tool, as the CSS `cursor` value. A cursor
-// image cannot read CSS custom properties, so the files' ink and halo are fixed; only the colour bead of Paint and
-// Fill is written in. Hot spots and fallbacks are the ones in the files' README.
+// A cursor image cannot read CSS custom properties, so the files' ink and halo are fixed; only the colour bead of Paint
+// and Fill is written in. Hot spots and fallbacks are the ones in the files' README.
 const files = import.meta.glob<string>('../../../docs/design/system/assets/Cursors/*.svg', {
   query: '?raw',
   import: 'default',
@@ -27,8 +26,7 @@ const POINTERS: Readonly<Record<Tool, Pointer>> = {
 
 const cache = new Map<string, string>()
 
-/** The Tool pointer as a plain image (ticket 546): the same file, colour and hot spot as `toolPointer`, for the app to
- * draw itself where a CSS cursor is not shown (a hovering Pencil). */
+/** For the app to draw itself where a CSS cursor is not shown (a hovering Pencil). */
 export function toolPointerImage(
   tool: Tool,
   options: { color?: string | null; dragging?: boolean } = {},
@@ -47,8 +45,7 @@ export function toolPointerImage(
   return { url, hotSpot }
 }
 
-/** The CSS `cursor` value for a tool: the image, its hot spot and the system's cursor as fallback. Hand shows its
- * closed hand while `dragging`; Paint and Fill carry a bead in `color`, and none when it is absent. */
+/** Hand shows its closed hand while `dragging`; Paint and Fill carry a bead in `color`, and none when it is absent. */
 export function toolPointer(tool: Tool, options: { color?: string | null; dragging?: boolean } = {}): string {
   const { url, hotSpot } = toolPointerImage(tool, options)
   const dragging = tool === 'hand' && options.dragging === true

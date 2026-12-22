@@ -30,44 +30,38 @@ import { arrowMove, placeOnScreen, REFERENCE_TURN_CLEAR_PX, REFERENCE_TURN_OFFSE
 import AppHandle from '../ui/AppHandle.vue'
 import AppIcon from '../ui/AppIcon.vue'
 
-// The reference image's handles (ReferenceImage card, tickets 0790, 0799, 1118, 1340), in screen px, standing on the part
-// that shows: a corner resizes it and the Turn handle turns it, the picture bar moves it. In crop mode the eight
-// accent-2 crop handles pull the crop's edges instead and the Turn handle hides.
+// In screen px, standing on the part of the picture that shows. The picture bar, not a handle, moves the picture.
 const props = defineProps<{
   place: ReferencePlace
-  /** The picture's height over its width. */
+  /** Its height over its width. */
   aspect: number
   limits: WidthLimits
-  /** The part of the picture that shows (ticket 1340); none for the whole picture. */
+  /** None for the whole picture. */
   crop?: ReferenceCrop
-  /** Crop mode is on: the handles pull the crop. */
   cropping: boolean
-  /** The stored picture's size in pixels: what the crop is pulled in. */
+  /** In pixels: what the crop is pulled in. */
   picture: Pick<ReferencePicture, 'width' | 'height'>
-  /** One bead across, in grid px: what an arrow moves a crop edge. */
+  /** In grid px: what an arrow moves a crop edge. */
   bead: number
   opacity: OpacityStep
-  /** The surface's view, which the picture's grid px are drawn through. */
+  /** The picture's grid px are drawn through it. */
   view: ReferenceView & { viewport: { width: number; height: number } }
-  /** While a corner is dragged, the beads the picture covers and their measure (ticket 0883). */
   size?: { beads: string; measure: string }
-  /** The Frame's margin sheet on screen: the Turn handle stands below it where the picture lies under it (ticket 0883). */
+  /** On screen: the Turn handle stands below the Frame's sheet where the picture lies under it. */
   sheet?: ScreenBox
-  /** The picture bar's box on screen: the Turn handle stands on beyond it where it would land under it (ticket 1160). */
+  /** On screen: the Turn handle stands on beyond the picture bar where it would land under it. */
   bar?: ScreenBox
 }>()
 const emit = defineEmits<{
-  /** A drag as it goes, drawn but not saved. */
+  /** Drawn but not saved. */
   preview: [place: ReferencePlace]
-  /** A change to save, and what to announce of it. */
   commit: [place: ReferencePlace, announcement: string]
-  /** A crop drag as it goes, drawn but not saved; none is the whole picture. */
+  /** Drawn but not saved; none is the whole picture. */
   'preview-crop': [crop: ReferenceCrop | undefined]
-  /** A crop to save, and what to announce of it. */
   'commit-crop': [crop: ReferenceCrop | undefined, announcement?: string]
-  /** Escape or a press outside leaves crop mode. */
+  /** From Escape or a press outside. */
   'leave-crop': []
-  /** A handle is pressed or let go: the picture bar hides meanwhile (ticket 0883). */
+  /** The picture bar hides while a handle is pressed. */
   pressing: [on: boolean]
 }>()
 
@@ -75,33 +69,30 @@ const { t } = useI18n()
 const words = computed(() => t.value.referenceImage)
 const rootEl = ref<HTMLElement>()
 
-/** Where the Turn handle stands: below the picture's bottom edge or above its top edge, and how far past it. */
+/** Below the picture's bottom edge or above its top edge, and how far past it. */
 interface TurnStand {
   below: boolean
   reach: number
 }
 
-/** The press under way: what it works, where the pointer is, the place it started from and where the Turn handle stood. */
 const press = ref<{
   kind: 'turn' | ReferenceCorner | CropHandle
   pointer: number
   at: { x: number; y: number }
-  /** Where the press began, in grid px: a crop is pulled by the pointer's travel from it. */
+  /** In grid px: a crop is pulled by the pointer's travel from where the press began. */
   grid: { x: number; y: number }
   from: ReferencePlace
   place: ReferencePlace
-  /** The crop the press began with, and where the drag has pulled it. */
   crop: { from: ReferenceCrop | undefined; now: ReferenceCrop | undefined }
   turn: TurnStand
 }>()
 const shown = computed(() => press.value?.place ?? props.place)
-/** The part that shows, which the handles stand on. */
 const kept = computed(() => visibleOf(shown.value, shown.value.width * props.aspect, props.crop))
 const onScreen = computed(() => placeOnScreen(props.view, kept.value.place, kept.value.height))
 const cropWords = (handle: CropHandle) => controlAction(`crop-${handle}`).name(t.value)
 
-/** The middle of the picture's bottom edge on screen (`below`), or its top edge's, and the way the Turn handle's stem
- * runs on from it. */
+/** From the middle of the picture's bottom edge on screen (`below`) or its top edge's, and the way the Turn handle's
+ * stem runs on from it. */
 function stemFrom(below: boolean) {
   const { centre, height, angle } = onScreen.value
   const turn = radians(angle)
@@ -110,9 +101,8 @@ function stemFrom(below: boolean) {
   return { from: { x: centre.x + (way.x * height) / 2, y: centre.y + (way.y * height) / 2 }, way }
 }
 
-/** Where the Turn handle would stand off the picture's bottom edge (`below`) or its top edge: how far past the edge and
- * the spot on screen. Its offset; below, on beyond the Frame's margin sheet where the handle would land on it (ticket
- * 0883); and on beyond the picture bar where it would land under it, as on a picture turned bottom edge up (ticket 1160). */
+/** How far past the edge and the spot on screen: below, on beyond the Frame's margin sheet where the handle would
+ * land on it; and on beyond the picture bar where it would land under it, as on a picture turned bottom edge up. */
 function standOn(below: boolean) {
   const { from, way } = stemFrom(below)
   const spot = (reach: number) => ({ x: from.x + way.x * reach, y: from.y + way.y * reach })
@@ -126,9 +116,8 @@ function standOn(below: boolean) {
   return { reach, spot: spot(reach) }
 }
 
-/** The Turn handle stands below the picture's bottom edge (ticket 0883), or above its top edge where there is no room
- * below in the canvas box. A press holds it where it stood (ticket 1160): the bar is away meanwhile, and a handle that
- * changed sides under the pointer would turn the picture half round at every move. */
+/** Above the top edge where there is no room below. A press holds it where it stood: the bar is away meanwhile, and
+ * a handle that changed sides under the pointer would turn the picture half round at every move. */
 const turnStand = computed<TurnStand>(() => {
   if (press.value) return press.value.turn
   const { reach, spot } = standOn(true)
@@ -138,7 +127,6 @@ const turnStand = computed<TurnStand>(() => {
 })
 const stemStyle = computed(() => ({ height: `calc(${turnStand.value.reach}px - var(--reference-turn) / 2)` }))
 
-/** The size chip beside the pointer while a corner is dragged (ticket 0883). */
 const sizeChipStyle = computed(() => {
   const at = press.value?.at
   return at && { left: `${at.x + 16}px`, top: `${at.y + 16}px` }
@@ -150,23 +138,22 @@ const pictureStyle = computed(() => {
   return { left: `${centre.x}px`, top: `${centre.y}px`, width: `${width}px`, height: `${height}px`, transform: `translate(-50%, -50%) rotate(${angle}deg)` }
 })
 
-/** The diagonal resize cursor of a corner, as it points on screen once the picture is turned. */
+/** As the corner points on screen once the picture is turned. */
 const HANDLE_DEGREES: Record<HandleId, number> = { 'top-left': 225, top: 270, 'top-right': 315, right: 0, 'bottom-right': 45, bottom: 90, 'bottom-left': 135, left: 180 }
 const CURSORS = ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize']
 const cursorOf = (place: HandleId) => CURSORS[Math.round((((HANDLE_DEGREES[place] + onScreen.value.angle) % 180) + 180) / 45) % 4]
 
-/** A corner's reach on the picture as it is on screen (Handle card). */
 const handleLimit = computed(() => reachLimit(onScreen.value))
 
 const angleText = computed(() => `${Math.round(shown.value.angle)}°`)
 const groupName = computed(() => fillBlanks(words.value.groupName, { opacity: props.opacity, angle: Math.round(props.place.angle) }))
 
-/** A pointer's place on the drawing area, in its own px (ticket 1071). */
+/** In the drawing area's own px. */
 function local(event: PointerEvent): { x: number; y: number } {
   return ownPoint(rootEl.value, event)
 }
 
-/** The least pixels a side the crop keeps: the picture's smallest size, at the scale it lies. */
+/** In the stored picture's pixels, at the scale it lies. */
 const leastCrop = computed(() => leastCropPx(props.limits, shown.value, props.picture))
 
 function begin(event: PointerEvent, kind: 'turn' | ReferenceCorner | CropHandle) {
@@ -222,7 +209,7 @@ function cancel() {
 
 const isCropHandle = (kind: string): kind is CropHandle => (CROP_HANDLES as readonly string[]).includes(kind)
 
-/** A focused crop handle moves its edge one bead the way the arrow points on screen, ten with Shift. */
+/** One bead the way the arrow points on screen, ten with Shift. */
 function onCropKey(event: KeyboardEvent, handle: CropHandle) {
   const by = arrowMove(props.view, props.bead, event)
   if (!by) return
@@ -232,8 +219,7 @@ function onCropKey(event: KeyboardEvent, handle: CropHandle) {
   if (!sameCrop(props.crop, crop)) emit('commit-crop', crop, words.value.cropped)
 }
 
-// Escape leaves crop mode; a press on the picture bar (its Move grip, Crop, Convert to beads) or in Convert to beads'
-// popover goes on to its own control and leaves it on.
+// A press on the picture bar or in Convert to beads' popover goes on to its own control and leaves crop mode on.
 useOverlayLayer({
   isOpen: () => props.cropping,
   root: () => rootEl.value,
@@ -310,7 +296,7 @@ useOverlayLayer({
 </template>
 
 <style scoped>
-/* Over the drawing area; only the picture and its handles take a press. */
+/* Only the picture and its handles take a press. */
 .reference-adjust {
   position: absolute;
   inset: 0;
@@ -321,8 +307,8 @@ useOverlayLayer({
 .reference-adjust__picture {
   position: absolute;
   box-sizing: border-box;
-  /* Only the handles stand on the picture: no outline over the beads, and a press on it is the tool's. The border keeps
-     the handles' place on its edge. */
+  /* No outline over the beads, and a press on the picture is the tool's. The border keeps the handles' place on its
+     edge. */
   border: var(--reference-outline) solid transparent;
   pointer-events: none;
   touch-action: none;
@@ -333,7 +319,6 @@ useOverlayLayer({
   pointer-events: auto;
 }
 
-/* A corner handle: the shared handle (Handle card) in `ink`, on the picture's corner, turned with it. */
 .reference-adjust__corner {
   --handle-color: var(--ink);
 }
@@ -384,12 +369,10 @@ useOverlayLayer({
   left: calc(100% + var(--reference-outline));
 }
 
-/* Crop mode: the crop handles are teal, as in Convert image's crop (ticket 1341). */
 .reference-adjust__crop {
   --handle-color: var(--accent-2);
 }
 
-/* The Turn handle on its dashed stem, below the bottom edge's middle (above the top edge where there is no room). */
 .reference-adjust__turn {
   position: absolute;
   bottom: 100%;
@@ -406,7 +389,6 @@ useOverlayLayer({
   flex-direction: column;
 }
 
-/* The size while a corner is dragged (ticket 0883): the angle chip's look, beads over their measure. */
 .reference-adjust__size {
   position: absolute;
   display: flex;
@@ -460,7 +442,6 @@ useOverlayLayer({
   }
 }
 
-/* The angle while the Turn handle is dragged, in the Tooltip's look. */
 .reference-adjust__angle {
   position: absolute;
   left: calc(100% + var(--space-8));

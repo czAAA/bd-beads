@@ -11,8 +11,6 @@ import PanelSection from '../shell/PanelSection.vue'
 import FramePopoverNameField from './FramePopoverNameField.vue'
 import type { FrameActions } from './frameActions'
 
-// The Frame popover's Names (MarginSheet card, Calmer sheet; ticket 1257): the Frame's name and the maker's name, the
-// title block's two lines as open fields; folded, both on the row.
 const props = defineProps<{ project: Project; frame: FrameId; actions: Pick<FrameActions, 'rename' | 'saveMakerName'> }>()
 
 const { t } = useI18n()

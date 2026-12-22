@@ -19,9 +19,6 @@ import type { FrameToolItem } from './framePopoverTools'
 import { useFrameTools } from './frameTools'
 import { closingBeforeQuestions, type FrameActions } from './frameActions'
 
-// The expanded Frame on a phone (MarginSheet card, Expanded on a phone; ticket 1290): the pattern's window, Back to the
-// Canvas and ···, Undo and Redo in its free corners, the Tool pill's place and Row progress along the foot. The facts,
-// the tools and Beads needed are in the sheet behind ···.
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   project: Project
@@ -31,11 +28,11 @@ const props = defineProps<{
   rowHighlight?: boolean
   rowPress?: RowPress
   mirrorOnFrame?: boolean
-  /** The Frame's settings popover is asked to open (ticket 1222): the sheet holds it. */
+  /** The Frame's settings popover is asked to open: the sheet behind ··· holds it. */
   popoverAsked?: boolean
   canUndo?: boolean
   canRedo?: boolean
-  /** The Tool pill's width as it measured itself: sideways, Row progress takes the rest of its row. */
+  /** As it measured itself: sideways, Row progress takes the rest of its row. */
   pillWidth?: number
 }>()
 
@@ -43,8 +40,8 @@ const emit = defineEmits<{
   undo: []
   redo: []
   'popover-opened': []
-  /** What the corners and the foot take from each side of the drawing area (`chrome`), and the box the Tool pill stands
-   * in (`round`). */
+  /** What the corners and the foot take from each side of the drawing area (`chrome`), and the box the Tool pill
+   * stands in (`round`). */
   measured: [chrome: Insets, round: Insets]
 }>()
 
@@ -73,7 +70,7 @@ const tools = useFrameTools(() => props.project, () => props.frame, {
   openExport: () => props.actions.openExport('margin-frame-tools'),
   openColor: () => (colorOpen.value = true),
 })
-/** As the ··· popover's tiles do: Rotate leaves the sheet, every other tile closes it first. */
+/** Rotate leaves the sheet open, every other tile closes it first. */
 function onTool(item: FrameToolItem) {
   if (item.id !== 'rotate') closeSheet()
   item.run()
@@ -106,7 +103,7 @@ const style = computed(() => {
   const margin = canvas.projectTheme.value.margin
   return { '--margin-fill': margin.fill, '--margin-line': margin.line, '--margin-edge': margin.edge, '--pill-width': `${props.pillWidth ?? 0}px` }
 })
-/** The right corner's buttons: in a column ··· stands first, in a row it ends it. */
+/** In a column ··· stands first, in a row it ends it. */
 const corner = computed(() => (props.layout.bar === 'sides' ? (['more', 'undo', 'redo'] as const) : (['undo', 'redo', 'more'] as const)))
 
 // The press that expanded the Frame took its button with it: the focus goes on to Back to the Canvas, and back.
@@ -143,7 +140,7 @@ onBeforeUnmount(() => {
     </div>
     <div ref="windowEl" class="margin-phone__window" data-testid="margin-rails-window" />
     <div class="margin-phone__foot">
-      <!-- The Tool pill's place: paper, so no bead lies under the pill. Sideways the pill's row is the whole foot. -->
+      <!-- Paper, so no bead lies under the pill. -->
       <div ref="pillRowEl" class="margin-phone__pill" />
       <MarginPhoneProgress
         class="margin-phone__progress"
@@ -172,8 +169,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* The paper runs to the drawing area's edges. Its corners and foot are opaque, so the rows scroll under them; the window
- * between lets every press through to the beads. */
+/* The corners and foot are opaque, so the rows scroll under them; the window between lets every press through to the
+   beads. */
 .margin-phone {
   position: absolute;
   inset: 0;
@@ -197,7 +194,6 @@ onBeforeUnmount(() => {
     'foot foot foot';
 }
 
-/* The row's empty middle is paper too. */
 .margin-phone--row::before {
   content: '';
   grid-area: top;

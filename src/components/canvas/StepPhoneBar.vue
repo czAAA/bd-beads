@@ -2,13 +2,9 @@
 import { computed } from 'vue'
 import IconButton from '../ui/IconButton.vue'
 
-// The phone's bar of steps (tickets 0827, 1410; Homepage card): the step's name, a segment per step and the counter over
-// ↑, the slot (the Homepage's way in) and ↓, as Back and Next. The Homepage's sections and an Academy article's
-// headings both fill it.
 const props = defineProps<{
-  /** The step shown, from 0. */
+  /** From 0. */
   step: number
-  /** In order; each one's `label` names it. */
   steps: readonly { id: string; label: string }[]
   /** The bar's accessible name, and the track's. */
   label: string
@@ -77,7 +73,6 @@ const current = computed(() => props.steps[props.step]?.label ?? '')
 </template>
 
 <style scoped>
-/* At the box's foot: `box`, a hairline on top, two rows 10px apart, clear of the screen's bottom inset. */
 .phone-bar {
   display: flex;
   flex: none;
@@ -131,15 +126,14 @@ const current = computed(() => props.steps[props.step]?.label ?? '')
   color: var(--muted);
 }
 
-/* ↑, the way in and ↓, all 48px tall; the way in takes what the two squares leave. */
 .phone-bar__moves {
   display: grid;
   grid-template-columns: var(--phone-bar-button) minmax(0, 1fr) var(--phone-bar-button);
   gap: var(--space-8);
 }
 
-/* With the browser's text so large that the bar is under 14rem wide (a phone at 200%, ticket 0941), the way in takes
- * the whole first row and ↑ and ↓ share the second. */
+/* With the browser's text so large that the bar is under 14rem wide (a phone at 200%), the way in takes the whole
+   first row. */
 @container (max-width: 14rem) {
   .phone-bar__moves {
     grid-template-columns: 1fr 1fr;
@@ -161,7 +155,6 @@ const current = computed(() => props.steps[props.step]?.label ?? '')
   height: var(--phone-bar-button);
 }
 
-/* At an end the square is only an outline, its arrow faint. */
 .phone-bar__moves :deep(.icon-btn[aria-disabled='true']) {
   color: var(--faint);
   background: none;

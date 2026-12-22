@@ -125,8 +125,7 @@ const { installedApart } = useInstallApp()
 
 const newProjectAction = controlAction('new-project')
 
-/** The editor is the page unless Convert image fills the box (ADR 0085): the editor stays mounted behind it, so leaving
- * lands on the Project as it was. */
+/** The editor stays mounted behind Convert image and the library, so leaving them lands on the Project as it was. */
 const onEditor = computed(() => appPage.page === 'editor')
 
 /** Whenever the empty canvas appears (nothing open, and no page over it), Menu opens on its New Project form. */
@@ -138,8 +137,7 @@ watch(
   { immediate: true },
 )
 
-/** The chosen colour as the pill's colour control shows it: its hex and its name (a Palette colour's own, "Custom"
- * for a one-off). */
+/** A Palette colour's own name, "Custom" for a one-off. */
 const colorHex = computed(() => toolAndColor.selectedColorHex() ?? undefined)
 const palette = usePalette()
 const beadColors = useBeadColorsList()
@@ -151,36 +149,25 @@ const colorLabel = computed(() => {
   return toolAndColor.customColor ? colorName(t.value, undefined) : undefined
 })
 
-/** Where the Tool pill is in the drawing area, so the Selection bar keeps clear of it (ticket 439). */
 const pillRect = ref<PillRect>()
 
-/** Pick color from canvas (ticket 403): the surface shows the eyedropper while it is on. */
 const colorPick = useColorPick()
 const picking = computed(() => colorPick?.picking.value)
 
-/** Where the Radial toolbox goes: the app shell, as the pill's popovers do. */
 const teleportTo = useShellScope().teleportTo
-/** The Tool the Radial toolbox shows pressed: the one lit in the pill, by the pill's own rule. */
 const litTool = computed(() =>
   litPillTool({ activeTool: toolAndColor.activeTool, picking: picking.value, pasteArmed: gesture.pasteProjectionActive, hasClipboard: gesture.hasClipboard(), mirrorMarking: mirror.marking }),
 )
 
-/** The Project as drawn: with the Frame as it looks mid-drag while a gesture is going on, which is committed only on
- * release. */
-/** What the tool in hand and the modes on let the Drawing surface do (ticket 0619): one value, worked out once. */
 const surfaceTools = computed(() =>
   toolCapabilities(toolAndColor.activeTool, { picking: picking.value, spaceHeld: spacePan.spaceHeld, settingFrame: frameFlow.settingFrame, pasteArmed: gesture.pasteProjectionActive, markingArea: mirror.marking }),
 )
 
-/** The strip's Reference image button (ticket 0790): none yet, shown or hidden. */
 const referenceState = computed(() => {
   const image = referenceImage.image
   return image ? (image.shown ? 'shown' : 'hidden') : 'none'
 })
-/** The surface's view, which the picture's handles are laid through. */
 const surfaceView = shallowRef<SurfaceView>()
-/** What the handles and the picture bar work, whenever the picture is drawn on the editor (ticket 0799): the picture as
- * it is saved, its shape and limits, and one bead's width. */
 const handled = computed(() => {
   const image = referenceImage.image
   const limits = referenceImage.limits
@@ -190,21 +177,19 @@ const handled = computed(() => {
   return { image, limits, aspect: image.picture.height / image.picture.width, bead: cellSizePx(weave.technique, weave.cell).width, view: surfaceView.value }
 })
 
-/** The Project as drawn: Convert to beads' preview while its popover is open (ticket 0883), else the Frame mid-drag. */
+/** Convert to beads' preview while its popover is open, else the Frame mid-drag. */
 const shownProject = computed(() => pictureBar.previewProject ?? frameDraftProject.value)
 
 const pictureBarRef = ref<InstanceType<typeof ReferencePictureBar>>()
-/** Convert to beads' popover closed: focus goes back to its button on the bar. */
 function closeConvert() {
   pictureBar.close()
   pictureBarRef.value?.focusConvert()
 }
-/** A handle of the picture is pressed: its bar hides meanwhile (ticket 0883). */
+/** The picture's bar hides while a handle is pressed. */
 const referencePressing = ref(false)
-/** Set Frame around the picture is hovered or focused: its new Frame is previewed. */
 const framePreviewOn = ref(false)
-/** The picture bar's width as it last measured itself: kept while a press hides the bar, so the Turn handle keeps clear
- * of where it comes back (ticket 1160). */
+/** As it last measured itself: kept while a press hides the bar, so the Turn handle keeps clear of where it comes
+ * back. */
 const pictureBarWidth = ref(0)
 const pictureLayout = proxyRefs(usePictureBarLayout({
   project: () => activeProject.value,
@@ -219,18 +204,17 @@ const pictureLayout = proxyRefs(usePictureBarLayout({
   converting: () => pictureBar.converting,
   messages: () => t.value,
 }))
-/** The shown picture's own controls (ticket 0883): Convert to beads' popover and preview stay through a corner drag,
- * which updates them live; the bar hides while a handle is dragged. */
+/** Convert to beads' popover and preview stay through a corner drag, which updates them live; the bar hides while a
+ * handle is dragged. */
 const pictureOnEditor = computed(() => !!handled.value && !!pictureLayout.picture)
 const barShown = computed(() => pictureOnEditor.value && !referencePressing.value)
 watch(barShown, (shown) => shown || (framePreviewOn.value = false))
-/** The size while a corner is dragged: "28×19 beads" over its measure. */
+/** "28×19 beads" over its measure, while a corner is dragged. */
 const referenceSize = computed(() => {
   const size = pictureBar.size
   const words = t.value.referenceImage.bar
   return size && { beads: fillBlanks(words.sizeBeads, { size: size.grid }), measure: fillBlanks(words.sizeMeasure, { measure: size.measure }) }
 })
-/** Set Frame around the picture's and Convert to beads' Tooltip bodies, and why each is off. */
 const barTooltips = computed(() => {
   const words = t.value.referenceImage
   const size = pictureBar.size?.grid ?? ''
@@ -245,7 +229,7 @@ const barTooltips = computed(() => {
   }
 })
 
-/** A Frame's size tooltip while it is set: beads and measured size, "13×13 ≈ 2.1 × 2.1 cm" (Frame card). */
+/** "13×13 ≈ 2.1 × 2.1 cm". */
 function frameTooltipOf(project: Project, ref: FrameId): string {
   const frame = frameById(project, ref)
   if (!frame) return ''
@@ -253,28 +237,26 @@ function frameTooltipOf(project: Project, ref: FrameId): string {
   const estimate = bead ? formatSizeMm(estimatedSizeMm(frame, bead, frame.technique), { mm: t.value.form.unitMm, cm: t.value.form.unitCm }, locale.value) : ''
   return fillBlanks(t.value.frame.sizeTooltip, { ...seenSize(frame), estimate })
 }
-/** Every Frame's, by its id (ticket 1220): the corner being dragged shows its own Frame's. */
 const frameTooltips = computed(() => {
   const project = shownProject.value
   return project ? Object.fromEntries(framesOf(project).map((frame) => [frame.id, frameTooltipOf(project, frameIdOf(frame))])) : {}
 })
 
-/** The Selection's size for the bar's readout: "12×8 ≈ 4.2 × 2.6 cm", the rectangle through the Bead of the layer it
- * is on (tickets 415, 0665). */
+/** "12×8 ≈ 4.2 × 2.6 cm", through the Bead of the layer the Selection is on. */
 const selectionSummary = computed(() => {
   const project = activeProject.value
   const current = gesture.selection
   if (!project || !current) return undefined
   const layer = selectionLayer(current)
   const { bead } = beadOfLayer(project, layer)
-  // Columns and rows as seen: a turned Frame's own lie across (ticket 1279).
+  // Columns and rows as seen: a turned Frame's own lie across.
   const frame = frameById(project, layer)
   const estimate = bead ? formatSizeMm(seenMm(frame, estimatedSizeMm(current, bead, layerWeave(project, layer).technique)), { mm: t.value.form.unitMm, cm: t.value.form.unitCm }, locale.value) : ''
   return fillBlanks(t.value.frame.sizeTooltip, { ...seenSelectionSize(project, current), estimate })
 })
 
-/** The Mirror bar's state while the Mirror is on (ADR 0082): its readout is the Area's size as the Selection bar's,
- * through the Bead of the layer it is on; the whole Frame's the Frame's own, a Custom frame's shape named first. */
+/** Its readout is the Area's size through the Bead of the layer it is on, or the whole Frame's own, a Custom frame's
+ * shape named first. */
 const mirrorBar = computed<MirrorBarState | undefined>(() => {
   const project = activeProject.value
   const setting = mirror.setting
@@ -286,76 +268,63 @@ const mirrorBar = computed<MirrorBarState | undefined>(() => {
     const size = frameTooltipOf(shownProject.value ?? project, mirrored as FrameId)
     return { setting, rect, fit: mirror.fit, shape: mirror.shape, summary: shape ? `${t.value.frame.shapes[shape]} · ${size}` : size }
   }
-  // A Canvas Area is hidden with the Canvas while a Frame is expanded (ticket 1291), its bar too.
+  // A Canvas Area is hidden with the Canvas while a Frame is expanded, its bar too.
   if (canvasView.frameExpanded) return undefined
   const { bead } = beadOfLayer(project, 'canvas')
   const estimate = bead ? formatSizeMm(estimatedSizeMm(rect, bead, layerWeave(project, 'canvas').technique), { mm: t.value.form.unitMm, cm: t.value.form.unitCm }, locale.value) : ''
   return { setting, rect, fit: mirror.fit, summary: fillBlanks(t.value.frame.sizeTooltip, { columns: rect.columns, rows: rect.rows, estimate }) }
 })
 
-/** Where the Selection is on the surface and whether a pointer is down on it: the bar anchors to the one and steps
- * aside for the other (ticket 415). */
 const selectionAnchor = ref<SelectionAnchor>()
-/** Where the Mirror's Area is on the surface: the Mirror bar anchors to it (ADR 0082). */
 const mirrorAnchor = ref<SelectionAnchor>()
-/** Where the Frame and its margin sheet are on the canvas box: the sheet's tools follow them (tickets 473, 0657). */
 const frameAnchor = ref<FrameAnchor>()
-/** Where every Frame and its margin sheet are (ticket 1220): each Frame's sheet follows its own. */
 const frameAnchors = ref<Readonly<Record<string, FrameAnchor>>>({})
-/** The Frames' anchors in the Project's order, each with a sheet of its own (ticket 1220). */
 const sheetAnchors = computed(() => (activeProject.value ? Object.fromEntries(framesOf(activeProject.value).flatMap((frame) => (frameAnchors.value[frame.id] ? [[frame.id, frameAnchors.value[frame.id]]] : []))) : {}) as Record<FrameId, FrameAnchor>)
-/** The sheets drawn: every Frame's, or the expanded one's alone, its rails covering the rest (ticket 1260). */
+/** Every Frame's, or the expanded one's alone, its rails covering the rest. */
 const shownSheets = computed(() => {
   const id = canvasView.expandedFrame
   const anchor = id && sheetAnchors.value[id]
   return id && anchor ? ({ [id]: anchor } as Record<FrameId, FrameAnchor>) : sheetAnchors.value
 })
-/** Where the bars over the drawing are placed: the whole drawing area, or, the Frame expanded, the window its rows are
- * seen in between the rails and over Row progress (ticket 1260). */
+/** Bars are placed in the whole drawing area, or, the Frame expanded, in the window its rows are seen in. */
 function inRows<A extends { box: { left: number; top: number }; viewport: { width: number; height: number } }>(anchor: A | undefined): A | undefined {
   const chrome = canvasView.expandedContent?.chrome
   if (!anchor || !chrome) return anchor
   const { width, height } = anchor.viewport
   return { ...anchor, box: { ...anchor.box, left: anchor.box.left - chrome.left, top: anchor.box.top - chrome.top }, viewport: { width: width - chrome.left - chrome.right, height: height - chrome.top - chrome.bottom } }
 }
-/** The surface, so a press on the Move handle's button is handed to it as a press on the canvas (ticket 455). */
+/** A press on the Move handle's button is handed to the surface as a press on the canvas. */
 const surfaceRef = ref<InstanceType<typeof ProjectSurface>>()
-// The surface tells the shell where it draws a bead (ticket 0797).
 watch(surfaceRef, (shown) => (surfaceProbe.value = shown ?? undefined))
-/** Whether a press outside the open ring is the Canvas's press that opens it, so it moves the ring there (ticket 1147). */
+/** A press outside the open ring may be the Canvas's press that opens it, so it moves the ring there. */
 const surfaceOpensToolbox = (event: PointerEvent) => surfaceRef.value?.opensToolbox(event) ?? false
 const surfacePressing = ref(false)
-/** The wheel over the margin sheet, a bar or the Tool pill zooms and moves the Table as over the beads. */
 const onTableWheel = useTableWheel(() => surfaceRef.value)
 
-/** The Canvas's Background (tickets 252, 0666) as the drawing area's fill; the device's last pick with no Project open. */
+/** The device's last pick with no Project open. */
 const canvasBackground = useCanvasBackground(() => activeProject.value)
 
-/** The drawing area, also tracked here for the layer that carries the Selection bar over it. */
 const drawingEl = ref<HTMLElement>()
 function bindDrawing(el: unknown) {
   canvasView.bindCanvasArea(el)
   drawingEl.value = el instanceof HTMLElement ? el : undefined
 }
 const drawingSize = useElementSize(drawingEl)
-// Nothing in the drawing area scrolls the drawn Canvas away from what sits on it (ticket 1107).
+// Nothing in the drawing area scrolls the drawn Canvas away from what sits on it.
 useDrawingScrollGuard(drawingEl)
-/** A move of the pill while the Frame is expanded: kept until Back to the Canvas, the device's edge left as it is. */
+/** Kept until Back to the Canvas, the device's own edge left as it is. */
 const expandedPillMove = ref<PillPosition>()
 watch(() => canvasView.frameExpanded, (expanded) => expanded || (expandedPillMove.value = undefined))
-/** Where the pill stands as the Frame is expanded: its own edge (ticket 1259), or on a tablet the free axis of the
- * sheet as it lies (ticket 1277). */
+/** Its own edge, or on a tablet the free axis of the sheet as it lies. */
 const expandedPillOwn = computed<PillPosition>(() => {
   if (canvasView.expandedContent?.phone) return 'bottom'
   const layout = canvasView.expandedContent?.tablet
   return layout ? expandedPillPosition(toolPill.toolPillPosition, layout === 'tall') : toolPill.toolPillPosition
 })
-/** How a phone's expanded sheet lies (ticket 1290), none elsewhere: the Canvas strip is hidden meanwhile and the pill
- * is held in the sheet's foot. */
+/** None off a phone: there the Canvas strip is hidden meanwhile and the pill is held in the sheet's foot. */
 const expandedPhone = computed(() => canvasView.expandedContent?.phone)
-/** What draws a Frame's sheet: its margin sheet, or expanded the rails or a phone's view. */
 const sheetPart = (id: unknown) => (canvasView.expandedFrame !== id ? MarginSheet : expandedPhone.value ? MarginPhone : MarginRails)
-/** Every Frame's actions, bound to it once: a new object each render would draw the sheet's parts again with every pan. */
+/** Bound once: a new object each render would draw the sheet's parts again with every pan. */
 const boundActions: Record<FrameId, FrameActions> = {}
 const actionsOf = (frame: FrameId): FrameActions =>
   (boundActions[frame] ??= {
@@ -384,7 +353,6 @@ const actionsOf = (frame: FrameId): FrameActions =>
     resetProgress: () => rowOps.onResetProgress(frame),
     toggleRowHighlight: () => toggleRowHighlight(frame),
   })
-/** Where the pill stands: its own edge, or the expanded sheet's until moved there. */
 const shownPillPosition = computed<PillPosition>({
   get: () => expandedPillMove.value ?? expandedPillOwn.value,
   set: (position) => {
@@ -393,13 +361,12 @@ const shownPillPosition = computed<PillPosition>({
   },
 })
 const insetStyle = (sides: Insets | undefined) => (sides ? { top: `${sides.top}px`, right: `${sides.right}px`, bottom: `${sides.bottom}px`, left: `${sides.left}px` } : undefined)
-/** The expanded rows' window, which the bars are placed in: inside the rails, over Row progress and clear of the Tool
- * pill's place (tickets 1259, 1260). */
+/** Inside the rails, over Row progress and clear of the Tool pill's place. */
 const rowsInsetStyle = computed(() => insetStyle(canvasView.expandedContent?.chrome))
-/** The box the pill docks round while expanded: the rows' window and its own place in it. */
+/** The rows' window and the pill's own place in it. */
 const pillInsetStyle = computed(() => insetStyle(canvasView.expandedContent?.round))
-/** How far in from that box's left and right the expanded Frame and its numbers begin: a pill on a side stands beside
- * a narrow Frame, not out at the rails (ticket 1259). */
+/** How far in from that box's left and right the expanded Frame and its numbers begin: a pill on a side stands
+ * beside a narrow Frame, not out at the rails. */
 const pillFlank = computed(() => {
   const content = canvasView.expandedContent
   const box = frameAnchor.value?.box
@@ -408,8 +375,7 @@ const pillFlank = computed(() => {
   const end = drawingSize.width.value - content.round.right
   return { left: Math.max(0, box.left - left - content.round.left), right: Math.max(0, end - (box.left + box.width + right)) }
 })
-/** The expanded Frame and its numbers on a tablet, which the pill stands against (ticket 1277), in the box it docks
- * round. */
+/** On a tablet, in the box the pill docks round. */
 const pillPattern = computed(() => {
   const content = canvasView.expandedContent
   const anchor = frameAnchor.value
@@ -420,10 +386,10 @@ const pillPattern = computed(() => {
   const frame = turnedAbout(anchor.box, anchor.tilt ?? 0, anchor.viewport)
   return expandedPattern(frame, numbers, content.chrome, content.round, { width: drawingSize.width.value, height: drawingSize.height.value })
 })
-/** The pill as it last measured itself, in the box it docks round. */
+/** As it last measured itself, in the box it docks round. */
 const pillPlaced = ref<PillRect>()
-/** The Tool pill where it now stands: the Selection bar keeps clear of it, and so does a Fit on the Canvas (ticket
- * 0850); an expanded Frame's sheet keeps its place for it itself. */
+/** The Selection bar and a Fit on the Canvas keep clear of it; an expanded Frame's sheet keeps its place for it
+ * itself. */
 function onPillRect(rect: PillRect | undefined) {
   pillPlaced.value = rect
   const round = canvasView.expandedContent?.round
@@ -431,7 +397,7 @@ function onPillRect(rect: PillRect | undefined) {
   const el = drawingEl.value
   if (el && !round) canvasView.onToolPillPlaced(rect, { width: el.clientWidth, height: el.clientHeight }, shownPillPosition.value)
 }
-/** The Tool pill as the bars keep clear of it, in their box's px. */
+/** In the bars' box's px. */
 const barObstacle = computed(() => {
   const rect = pillRect.value
   const chrome = canvasView.expandedContent?.chrome
@@ -444,12 +410,10 @@ const selectionLayerStyle = computed(() => {
   if (!el) return undefined
   return { left: `${el.offsetLeft}px`, top: `${el.offsetTop}px`, width: `${drawingSize.width.value}px`, height: `${drawingSize.height.value}px` }
 })
-/** The open Project has no beads and no Frame, not even an empty one: the CanvasHint line and the first-run welcome show
- * (FirstRunHints card, tickets 0725, 0798). A Frame is already a start on the Pattern. The Homepage's demo has none:
- * nothing shows there that the tour didn't make (ticket 0797). */
+/** No beads and no Frame, as even an empty Frame is a start on the Pattern. Never in the Homepage's demo: nothing
+ * shows there that the tour didn't make. */
 const emptyProject = computed(() => !demo && !!activeProject.value && !frameOf(activeProject.value) && !hasProjectBeads(activeProject.value))
-/** The save ring shows over the editor's drawing area only, at its top-right under Export (SaveReminder card, ticket
- * 1111), and the toasts start under it; never in the Homepage's demo, which saves nothing (ticket 0797). */
+/** Never in the Homepage's demo, which saves nothing. */
 const ringShown = computed(() => !demo && onEditor.value && !!activeProject.value && saveReminder.onCanvas)
 const drawingStyle = computed(() => {
   const color = canvasBackground.background.value?.color
@@ -459,10 +423,6 @@ const drawingStyle = computed(() => {
 </script>
 
 <template>
-  <!--
-    The canvas box (ticket 141): all the width right of the left column and the full height of the main area. The
-    page never scrolls; the Project scrolls inside the box.
-  -->
   <div class="app-shell__canvas-column">
     <div
       class="app-shell__canvas"
@@ -470,10 +430,6 @@ const drawingStyle = computed(() => {
       :class="[{ 'app-shell__canvas--pan': spacePan.spaceHeld, 'app-shell__canvas--panning': spacePan.panning }, expandedPhone && `app-shell__canvas--phone-${expandedPhone.bar}`]"
       data-testid="app-canvas"
     >
-      <!--
-        The canvas box's header strip (ticket 143, ADR 0046, 0073): Menu, the Brand and the canvas controls (Rulers, Undo,
-        Redo, zoom, Fit). The strip never scrolls, zooms or rotates with the Project below it.
-      -->
       <CanvasStrip
         v-show="!expandedPhone"
         class="app-shell__canvas-strip"
@@ -505,10 +461,10 @@ const drawingStyle = computed(() => {
         @report-translation="feedback.onOpenFeedback('translation')"
       />
 
-      <!-- The page's one main landmark (ticket 0856, ScreenReaders card): the box under the strip, the strip being the
-        banner; laid out as if it weren't there. The Homepage's demo is a region in the Homepage's main, so a plain box. -->
+      <!-- The page's one main landmark, laid out as if it weren't there. The Homepage's demo is a region in the
+           Homepage's main, so a plain box. -->
       <component :is="demo ? 'div' : 'main'" class="app-shell__main">
-        <!-- The drawing area: the rest of the box, measured for the fit zoom (it doesn't grow with the Project). -->
+        <!-- Measured for the fit zoom: it doesn't grow with the Project. -->
         <div
           :ref="bindDrawing"
           class="app-shell__drawing"
@@ -519,8 +475,7 @@ const drawingStyle = computed(() => {
           :data-zooms-table="activeProject ? '' : undefined"
           @wheel="onTableWheel"
         >
-          <!-- The save ring (tickets 0796, 1111; SaveReminder card): top-right under Export, after the strip and before
-            the drawing in Tab order. -->
+          <!-- After the strip and before the drawing in Tab order. -->
           <SaveReminder
             v-if="ringShown"
             :beads="sinceFile.current.beads"
@@ -530,12 +485,8 @@ const drawingStyle = computed(() => {
             @hold="saveReminder.hold"
           />
 
-          <!-- How to move the canvas and its shortcuts: top-centre, only while the Project has no beads,
-            not on a phone (CanvasHint card). -->
           <CanvasHint v-if="emptyProject" />
 
-          <!-- Where Projects are kept (tickets 0725, 0798, FirstRunHints card): over an empty Project, gone with
-            the first bead. -->
           <Transition name="first-run-hints">
             <FirstRunHints v-if="emptyProject" :installed-hint="installedApart && holdsOneProject" />
           </Transition>
@@ -607,14 +558,12 @@ const drawingStyle = computed(() => {
                 @open-toolbox="radialToolbox.openAt"
                 @drawn="safeStart.onDrawn"
               />
-              <!-- What Set Frame around the picture and Convert to beads would make, under the picture's handles (ticket 0883). -->
               <ReferencePreviews
                 v-if="pictureOnEditor && (pictureLayout.framePreview || pictureLayout.convertPreview)"
                 :frame="pictureLayout.framePreview"
                 :convert="pictureLayout.convertPreview"
               />
-              <!-- The reference image's handles over the drawing whenever it is shown (tickets 0790, 0799, 1118), outside its
-                image role. -->
+              <!-- Outside the drawing's image role. -->
               <ReferenceAdjust
                 v-if="handled"
                 :place="referenceImage.place ?? handled.image.place"
@@ -642,7 +591,6 @@ const drawingStyle = computed(() => {
                   <ProjectImport compact testid-prefix="phone-bar-" @file="importFile.onFile" />
                 </div>
               </EmptyCanvas>
-              <!-- The picture bar over the shown reference image's top edge, and Convert to beads beside it (ticket 0883). -->
               <ReferencePictureBar
                 v-if="barShown && handled"
                 ref="pictureBarRef"
@@ -707,7 +655,6 @@ const drawingStyle = computed(() => {
 
           </div>
 
-          <!-- The Tool pill (ticket 439, ADR 0046): floats over the drawing, outside the zoom transform. -->
           <ToolPill
             v-if="activeProject"
             v-model:position="shownPillPosition"
@@ -738,8 +685,7 @@ const drawingStyle = computed(() => {
             :beside="pillPattern"
             @rect="onPillRect"
           />
-          <!-- The Radial toolbox (ticket 1064) sits in the app shell as the pill's popovers do (StackingOrder card):
-            over the bars, outside the canvas's zoom, never clipped by the canvas box. -->
+          <!-- In the app shell: over the bars, outside the canvas's zoom, never clipped by the canvas box. -->
           <Teleport v-if="activeProject" defer :to="teleportTo">
             <RadialToolbox
               :open="radialToolbox.open"
@@ -758,12 +704,11 @@ const drawingStyle = computed(() => {
               @redo="radialToolbox.redo"
               @close="radialToolbox.close"
             />
-            <!-- The hairline a hold draws while it is timed (ticket 1065), where the ring's hole will be. -->
             <HoldHairline :at="radialToolbox.holdAt" />
           </Teleport>
         </div>
 
-        <!-- Convert image fills the same cell as the drawing area, which stays laid out beneath it (ADR 0086). -->
+        <!-- Fills the drawing area's cell; the drawing stays laid out beneath it (ADR 0086). -->
         <ConvertImageWizard
           v-if="appPage.page === 'convert-image' && convertImage.session"
           :wizard="convertImage.session"
@@ -774,10 +719,8 @@ const drawingStyle = computed(() => {
           @create="convertImage.onCreate"
         />
 
-        <!-- The Projects library fills it the same way, to the bottom (ticket 1314). -->
         <LibraryPage v-if="appPage.page === 'library'" class="app-shell__page app-shell__page--to-bottom" />
 
-        <!-- Short-lived results (ticket 76, 429): top-right of the canvas box, under the strip, stacking downward. -->
         <ToastRegion
           :toasts="toastFlow.toasts"
           :under-ring="ringShown"
@@ -785,10 +728,7 @@ const drawingStyle = computed(() => {
           @dismiss="toastFlow.dismiss"
         />
 
-        <!--
-          Row progress has no bar along the canvas box's bottom now: each Frame's strip on its margin sheet holds it (ticket
-          1223). What is left is the home indicator's safe-area inset, kept clear under the drawing; Convert image runs over it.
-        -->
+        <!-- Only the home indicator's safe-area inset, kept clear under the drawing. -->
         <div
           class="app-shell__footer"
           :class="{ 'app-shell__footer--behind': (appPage.page === 'convert-image' && convertImage.session) || appPage.page === 'library' }"
@@ -796,20 +736,11 @@ const drawingStyle = computed(() => {
           data-testid="canvas-footer"
         />
 
-        <!--
-          The Selection bar comes last in the page order (ADR 0075: Tab reaches the Progress bar first), so it sits in a
-          layer laid over the drawing area, which keeps the bar's coordinates the drawing area's own. The margin sheet's
-          tools ride in it after the bar: the order of ADR 0075 has no place for them.
-        -->
+        <!-- Last in the page order (ADR 0075: Tab reaches Row progress first), so the bar sits in a layer laid over
+             the drawing area, which keeps its coordinates the drawing area's own. -->
         <div v-if="activeProject" v-show="onEditor" class="app-shell__selection-layer" :style="selectionLayerStyle" data-testid="selection-layer" data-zooms-table @wheel="onTableWheel">
-          <!-- The bars' box: the drawing area's, or, the Frame expanded, the window its rows are seen in (ticket 1260). -->
           <div class="app-shell__bars" :style="rowsInsetStyle">
-          <!--
-            The Selection bar (tickets 168, 415, 0808, 0812; ContextBar card): above a rectangle Selection's Area sheet, its
-            move grip handing a press on to the canvas; above a Piece's shape it floats too, clamped inside the canvas box while
-            it stays beside it (ticket 0779), clear of the Tool pill. It shrinks to its readout in a gesture only while
-            the Mirror's Area isn't the one resized or moved.
-          -->
+          <!-- It shrinks to its readout in a gesture only while the Mirror's Area isn't the one resized or moved. -->
           <ContextBar
             :selection-summary="selectionSummary"
             :selection="gesture.selection"
@@ -839,11 +770,8 @@ const drawingStyle = computed(() => {
             @move-press="(event, area) => surfaceRef?.pressAreaGrip(event, area)"
             @move-key="selectModes.onAreaKey"
           />
-          <!--
-            The Mirror bar (tickets 0750, 0809; ContextBar card): shown whenever the Mirror is on, a Selection or not,
-            above a Canvas Area's sheet or above the whole Frame's. Right after the Selection bar in the page order, so
-            Tab reaches it next (ADR 0075); drawn under the Selection bar where the two meet, as its sheet is.
-          -->
+          <!-- Right after the Selection bar in the page order, so Tab reaches it next (ADR 0075); drawn under the
+               Selection bar where the two meet. -->
           <ContextBar
             :gesturing="surfacePressing"
             :paste-armed="gesture.pasteProjectionActive"
@@ -860,10 +788,7 @@ const drawingStyle = computed(() => {
           />
           </div>
 
-          <!-- The Frame's tools on its margin sheet (ticket 0657, MarginSheet card): Expand the Frame, the Move bar and the
-            tools in its top band, the title block in its bottom-left corner as seen with Row progress under it (ticket
-            1176), following the Frame. -->
-          <!-- Expanded, that Frame's sheet is the rails round its rows (ticket 1260), over every other Frame. -->
+          <!-- Expanded, that Frame's sheet is the rails round its rows, over every other Frame. -->
           <component
             :is="sheetPart(id)"
             v-for="(anchor, id) in shownSheets"
@@ -903,8 +828,6 @@ const drawingStyle = computed(() => {
 </template>
 
 <style scoped>
-/* New Project and the import icons, under the empty canvas's message (they were a bar in the Progress bar's place,
-   ticket 439). */
 .app-shell__empty-actions {
   display: flex;
   flex-wrap: wrap;
@@ -914,12 +837,10 @@ const drawingStyle = computed(() => {
   width: min(100%, var(--tooltip-wide));
 }
 
-/* New Project grows to take the remaining width; the import icons sit at a fixed square size beside it. */
 .app-shell__empty-actions :deep(.app-button) {
   flex: 1 1 0;
 }
 
-/* The canvas box's cell: the rest of the width, the full height. */
 .app-shell__canvas-column {
   display: flex;
   flex-direction: column;
@@ -927,10 +848,8 @@ const drawingStyle = computed(() => {
   min-height: 0;
 }
 
-/* The canvas box (ticket 141, ADR 0085): right of the left column, full body height; three rows: the strip, the page's
- * content, the Progress bar. The editor's drawing area and Convert image share the middle one. The canvas moves under its
- * own view (ADR 0026), so nothing scrolls natively; the strip is a sibling of the scroller, so it never scrolls, zooms or
- * rotates with the Project. */
+/* The canvas moves under its own view (ADR 0026), so nothing scrolls natively; the strip is a sibling of the
+   drawing, so it never scrolls, zooms or rotates with the Project. */
 .app-shell__canvas {
   position: relative;
   display: grid;
@@ -948,8 +867,8 @@ const drawingStyle = computed(() => {
   grid-row: 1;
 }
 
-/* An expanded Frame on a phone has no strip (ticket 1290): the toasts start under its corner buttons and the save ring
- * stands under them. */
+/* An expanded Frame on a phone has no strip: the toasts start under its corner buttons and the save ring stands
+   under them. */
 .app-shell__canvas--phone-row {
   --strip-height: var(--margin-phone-gutter);
 }
@@ -963,7 +882,7 @@ const drawingStyle = computed(() => {
   top: calc(var(--strip-height) + var(--save-ring-inset-top));
 }
 
-/* The toasts end over its foot, so none covers the Tool pill or Row progress. */
+/* So none covers the Tool pill or Row progress. */
 .app-shell__canvas--phone-row :deep(.toast-region),
 .app-shell__canvas--phone-sides :deep(.toast-region) {
   bottom: calc(var(--phone-foot) + var(--bar-bottom-inset, 0px) + var(--space-8));
@@ -974,8 +893,8 @@ const drawingStyle = computed(() => {
   display: contents;
 }
 
-/* The drawing area (ticket 143): the box under the strip, sized for the fit zoom, never the Project's size. Its
- * children are positioned, so they stack in order. Behind Convert image it keeps its size, so the fit zoom holds. */
+/* Never the Project's size. Its children are positioned, so they stack in order. Behind Convert image it keeps its
+   size, so the fit zoom holds. */
 .app-shell__drawing {
   position: relative;
   background: var(--canvas-bg, transparent);
@@ -983,7 +902,7 @@ const drawingStyle = computed(() => {
   grid-row: 2;
   flex-direction: column;
   min-height: 0;
-  /* Clip, not hidden: a hidden box can still be scrolled, which slid the drawing away from its overlays (ticket 1107). */
+  /* Clip, not hidden: a hidden box can still be scrolled, which slides the drawing away from its overlays. */
   overflow: hidden;
   overflow: clip;
 }
@@ -992,21 +911,17 @@ const drawingStyle = computed(() => {
   visibility: hidden;
 }
 
-/* An App page other than the editor takes the drawing area's cell (ADR 0085). */
 .app-shell__page {
   z-index: 1;
   grid-row: 2;
   grid-column: 1;
 }
 
-/* The footer holds only the home indicator's safe-area inset (`--bar-bottom-inset`, ticket 0788): the Frame's strip
- * stands on its sheet, not along the box's bottom (ticket 1223). */
 .app-shell__footer {
   grid-row: 3;
   min-height: var(--bar-bottom-inset, 0px);
 }
 
-/* Convert image takes the footer's row too (ticket 0896), and the editor's waits beneath it. */
 .app-shell__page--to-bottom {
   grid-row: 2 / 4;
 }
@@ -1015,8 +930,8 @@ const drawingStyle = computed(() => {
   visibility: hidden;
 }
 
-/* The Selection bar's layer: the drawing area's box, taking no pointer itself. Its overflow clips like the drawing
- * area's, and never scrolls to show a bar partly out of view with its Area (ticket 0779) when focus lands in it. */
+/* Takes no pointer itself. Its overflow clips like the drawing area's, and never scrolls to show a bar partly out of
+   view when focus lands in it. */
 .app-shell__selection-layer {
   position: absolute;
   overflow: hidden;
@@ -1024,7 +939,7 @@ const drawingStyle = computed(() => {
   pointer-events: none;
 }
 
-/* The bars take the pointer; ContextBar has two roots (the bar and Rotate's copy), so its bar is reached by `:deep`. */
+/* ContextBar has two roots (the bar and Rotate's copy), so its bar is reached by `:deep`. */
 .app-shell__bars > :deep(.context-bar) {
   pointer-events: auto;
 }
@@ -1035,8 +950,7 @@ const drawingStyle = computed(() => {
   inset: 0;
 }
 
-/** Space+drag panning (ticket 95): grab cursor while Space is held, grabbing once the drag starts (BeadHover card);
- * wins over the bead marker. */
+/** Wins over the bead marker. */
 .app-shell__canvas--pan,
 .app-shell__canvas--pan :deep(*) {
   cursor: grab;
@@ -1047,12 +961,8 @@ const drawingStyle = computed(() => {
   cursor: grabbing;
 }
 
-/*
- * The row takes the whole drawing area; the surface inside it fills it, so the Canvas has no box of its own to centre.
- * It is the drawing area's one child in the flow and positions itself (relative, the canvas scroll laid over it): what
- * floats over the drawing (the save ring, the hints, the Tool pill) sets its own `position: absolute`,
- * so a new overlay touches only its own component (ticket 0800).
- */
+/* The drawing area's one child in the flow, positioned itself: what floats over the drawing sets its own `position:
+   absolute`, so a new overlay touches only its own component. */
 .app-shell__canvas-row {
   position: relative;
   flex: 1 1 auto;
@@ -1060,8 +970,8 @@ const drawingStyle = computed(() => {
   min-height: 0;
 }
 
-/* Fills the drawing area: the Canvas's surface is laid over all of it. It stays a scroller for `overscroll-behavior`,
- * which keeps a trackpad swipe from going Back, but never scrolls: `data-no-scroll` puts it back (ticket 1107). */
+/* A scroller for `overscroll-behavior`, which keeps a trackpad swipe from going Back, but it never scrolls:
+   `data-no-scroll` puts it back. */
 .app-shell__canvas-scroll {
   position: absolute;
   inset: 0;
@@ -1071,7 +981,7 @@ const drawingStyle = computed(() => {
   overscroll-behavior: none;
 }
 
-/* When no Project is open the scroll panel stretches to fill the whole row so the dot board covers it edge to edge. */
+/* Stretched, so the dot board covers it edge to edge. */
 .app-shell__canvas-scroll--empty {
   align-self: stretch;
   width: 100%;

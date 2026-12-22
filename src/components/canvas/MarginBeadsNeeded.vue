@@ -8,19 +8,16 @@ import BeadQuantities from '../palette/BeadQuantities.vue'
 import AppSwitch from '../ui/AppSwitch.vue'
 import type { FrameActions } from './frameActions'
 
-// Beads needed with its Letters switch on the expanded sheet (MarginSheet card; tickets 1260, 1277): one part, which
-// stands in the left rail under the facts, and in a tablet's bottom band under a wide Frame.
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: Pick<FrameActions, 'setLetters'>
-  /** Where it stands, else a rail's one column: a tablet's bottom band under a wide Frame (four colors a row), or a
-   * phone's Frame tools sheet (two, ticket 1290). */
+  /** A tablet's bottom band under a wide Frame has four colors a row, a phone's Frame tools sheet two; else a rail's
+   * one column. */
   place?: 'rail' | 'band' | 'phone'
 }>()
 
 const { t } = useI18n()
-/** The Project of this Frame alone: what is counted. */
 const solo = computed(() => soloFrame(props.project, props.frame))
 </script>
 

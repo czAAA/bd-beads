@@ -16,44 +16,39 @@ import FileButton from '../ui/form/FileButton.vue'
 import SegmentedControl from '../ui/form/SegmentedControl.vue'
 import IconButton from '../ui/IconButton.vue'
 
-// The picture bar (ReferenceImage card, tickets 0883, 1009, 1118): a pill over the shown reference image's top edge: the
-// Move grip, Set Frame around the picture, Convert to beads, Picture over the beads, Opacity, Replace and Remove. One
-// `toolbar` Tab stop; the grip's drag and arrows move the picture, its keys resize and turn it, no Undo step.
+// One `toolbar` Tab stop. Moving the picture is no Undo step.
 const props = defineProps<{
   place: ReferencePlace
-  /** The picture's height over its width, and the part of it that shows (ticket 1340): its keys keep that part in place. */
+  /** Its height over its width, and the part that shows: the grip's keys keep that part in place. */
   aspect: number
   crop?: ReferenceCrop
-  /** Crop mode is on: the Crop button is pressed. */
   cropping: boolean
-  /** The picture's box on screen, the bar's height and where it stands (pictureBarPlacement). */
+  /** On screen. */
   picture: ScreenBox
   barHeight: number
   sheet?: ScreenBox
   view: ReferenceView & { viewport: { width: number; height: number } }
-  /** One bead across, in grid px: what an arrow moves the picture. */
+  /** In grid px: what an arrow moves the picture. */
   bead: number
-  /** How narrow and wide the picture may be made: what `+` and `−` stay within. */
+  /** What `+` and `−` stay within. */
   limits: WidthLimits
   opacity: OpacityStep
-  /** Set Frame around the picture's Tooltip body, or why it is off. */
+  /** Its Tooltip body, or why it is off. */
   frameBody: string
   frameOff?: string
-  /** Convert to beads' Tooltip body, or why it is off; pressed while its popover is open. */
+  /** Its Tooltip body, or why it is off; pressed while its popover is open. */
   convertBody: string
   convertOff?: string
   converting: boolean
-  /** The picture lies over the beads, to compare them against it (ticket 1009). */
+  /** To compare the beads against the picture. */
   over: boolean
 }>()
 
 const emit = defineEmits<{
-  /** A drag of the Move grip as it goes, drawn but not saved. */
+  /** Drawn but not saved. */
   preview: [place: ReferencePlace]
   commit: [place: ReferencePlace, announcement: string]
-  /** The Crop button: crop mode on or off. */
   crop: []
-  /** Set Frame around the picture hovered or focused (its preview), and pressed. */
   'frame-preview': [on: boolean]
   frame: []
   convert: []
@@ -61,7 +56,7 @@ const emit = defineEmits<{
   over: [on: boolean]
   replace: [file: File]
   remove: []
-  /** The bar's width once measured: the Turn handle stands clear of the bar's box (ticket 1160). */
+  /** Once measured: the Turn handle stands clear of the bar's box. */
   width: [px: number]
 }>()
 
@@ -71,7 +66,7 @@ const barEl = ref<HTMLElement>()
 const { width } = useElementSize(barEl, { box: 'border-box' })
 watch(width, (px) => px > 0 && emit('width', px))
 const at = computed(() => pictureBarPlace(props.picture, { width: width.value, height: props.barHeight }, props.view.viewport, props.sheet))
-/** Where the bar stands, hidden once it has gone out of view with its picture (ticket 1011). */
+/** Hidden once it has gone out of view with its picture. */
 const placedStyle = computed(() => {
   const size = { width: width.value, height: props.barHeight }
   return { left: `${at.value.left}px`, top: `${at.value.top}px`, ...(barOutOfView(at.value, size, props.view.viewport) ? { visibility: 'hidden' as const } : {}) }
@@ -82,10 +77,10 @@ const roving = useRovingFocus(barEl, { selector: '.picture-bar__item', axis: () 
 
 const opacityOptions = computed(() => OPACITY_STEPS.map((step) => ({ value: String(step) as `${OpacityStep}`, label: fillBlanks(words.value.percent, { count: step }) })))
 
-/** The grip's drag under way: the pointer, where it started on the drawing area and the place it started from. */
+/** Where it started on the drawing area and the place it started from. */
 const press = ref<{ pointer: number; start: { x: number; y: number }; from: ReferencePlace; place: ReferencePlace }>()
 
-/** A pointer's place on the drawing area, in its own px (ticket 1071): the bar's box sits in it. */
+/** In the drawing area's own px: the bar's box sits in it. */
 function local(event: PointerEvent): { x: number; y: number } {
   return ownPoint(barEl.value?.offsetParent, event)
 }
@@ -120,8 +115,8 @@ function cancel() {
   if (pressed) emit('preview', pressed.from)
 }
 
-/** The grip's keys (ticket 1118): an arrow moves the picture a bead the way it points on screen (Shift: ten), `+`/`−`
- * resize it by a tenth, `[`/`]` turn it 15°. */
+/** An arrow moves the picture a bead the way it points on screen (Shift: ten), `+`/`−` resize it by a tenth, `[`/`]`
+ * turn it 15°. */
 function onGripKey(event: KeyboardEvent) {
   const changed = keyedChange(event)
   if (!changed) return
@@ -253,7 +248,6 @@ function onFile(event: Event) {
 </template>
 
 <style scoped>
-/* The Tool pill's look, in screen px over the drawing: `canvas`, a `box-line` edge, `elevation-3`. */
 .picture-bar {
   position: absolute;
   z-index: 2;
@@ -290,7 +284,6 @@ function onFile(event: Event) {
   background: var(--ink);
 }
 
-/* The Move grip: the Frame's Move bar at the bar's size, a 32 × 6 `ink` pill in a 52 × 32 hit area. */
 .picture-bar :deep(.picture-bar__grip) {
   width: var(--picture-bar-grip);
   cursor: grab;

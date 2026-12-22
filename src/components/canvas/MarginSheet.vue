@@ -29,31 +29,25 @@ import { useRotateCopy } from '../../composables/ui/useRotateCopy'
 import { FRAME_TURN_MS } from '../../rendering/frameTurn'
 import type { FrameActions } from './frameActions'
 
-// The margin sheet's controls over the sheet the canvas draws (MarginSheet card, tickets 0657, 0658, 1170, 1258): who
-// the Frame is and its tools in the top band, what weaving reads and Row progress along the bottom. The controls keep
-// their layout as the band grows and shrinks with the zoom and scale with it (ticket 1300); under the floor, bare, the Move bar.
+// Lies over the sheet the canvas draws. The controls keep their layout and scale with the zoom; under the floor, bare,
+// only the Move bar and its two buttons are left.
 const props = defineProps<{
   project: Project
-  /** The Frame whose sheet this is (ticket 1220): every control on it acts on this Frame alone. */
   frame: FrameId
   actions: FrameActions
   anchor: FrameAnchor
-  /** Whether the Frame's handles are on (Edit Frame): the sheet's edge is outlined in the accent meanwhile. */
   editing: boolean
-  /** Whether a pointer is down on the canvas, so the Move bar knows when its drag has ended. */
+  /** So the Move bar knows when its drag has ended. */
   pressing: boolean
   rowHighlight?: boolean
-  /** The last press of Row done or Row not done (ticket 0730): Row done flares the track's spark. */
   rowPress?: RowPress
-  /** Whether the Export panel is open from this sheet's Export button. */
   exportOpen?: boolean
-  /** Where the Selection is, if there is one: its handles win a press where the sheet's controls lie over them. */
+  /** The Selection's handles win a press where the sheet's controls lie over them. */
   selection?: BarBox
-  /** Whether the whole Frame is the Mirror's Area (ADR 0082): its Mirror the whole Frame is pressed, in the accent. */
   mirrorOnFrame?: boolean
-  /** The canvas view is not yet set for its area (ticket 0991): the sheet's place is a stand-in until it is. */
+  /** The canvas view is not yet set for its area: the sheet's place is a stand-in until it is. */
   placing?: boolean
-  /** The Frame's settings popover is asked to open (ticket 1222): the Frame stays toast's Open Frame. */
+  /** From elsewhere: the Frame stays toast's Open Frame. */
   popoverAsked?: boolean
 }>()
 
@@ -69,21 +63,18 @@ const frameTools = useFrameTools(() => props.project, () => own.value, {
   openColor: () => (colorOpen.value = true),
 })
 const toolIds = frameTools.ids
-/** The ··· popover is always there and holds every tool, the band's own among them as second triggers (ticket 1220,
- * MarginSheet card: the Frame popover). */
+/** The ··· popover holds every tool, the band's own among them as second triggers. */
 const menuItems = frameTools.items
 const controls = { expand: controlAction('expand-frame'), ...frameTools.controls }
 
 const frame = computed(() => frameById(props.project, own.value))
 
 const canvas = useCanvasBackground(() => props.project)
-/** A finger: its 44px hit areas stand the band's tools further apart (ticket 0976). */
 const touch = useMediaQuery('(pointer: coarse)')
-// The margin's popups follow their cells as the canvas is panned or zoomed (ticket 0736).
+// The margin's popups follow their cells as the canvas is panned or zoomed.
 const fold = useTitleBlockFold()
-/** Unseen until the canvas view is set and two frames after (ticket 0991): the sheet would show at the view's stand-in
- * first, and the band's chips and the foot then measure themselves and step down to the forms that fit, which can
- * take a frame, so the sheet is first seen where it stays, in the forms it keeps. */
+/** Unseen until the canvas view is set and two frames after: the band's chips and the foot first measure themselves
+ * and step down to the forms that fit, so the sheet is first seen where it stays, in the forms it keeps. */
 const arriving = ref(true)
 watch(
   () => props.placing,
@@ -94,40 +85,37 @@ watch(
   },
   { immediate: true },
 )
-/** The sheet's place, and its lines in the tint that reads on the margin color it is drawn in. */
+/** Its lines are in the tint that reads on the margin color. */
 const sheetStyle = computed(() => {
   const { sheet, tilt, viewport } = props.anchor
-  // A Canvas leaning off its quarter turn (ticket 0672) turns the sheet with it, about the middle the drawing turns on.
+  // A Canvas leaning off its quarter turn turns the sheet with it, about the middle the drawing turns on.
   const leaning = tilt ? { transform: `rotate(${tilt}deg)`, transformOrigin: `${viewport.width / 2 - sheet.left}px ${viewport.height / 2 - sheet.top}px` } : {}
   return { left: `${sheet.left}px`, top: `${sheet.top}px`, width: `${sheet.width}px`, height: `${sheet.height}px`, '--margin-line': canvas.projectTheme.value.margin.line, ...leaning }
 })
 
-/** The sheet's form by its band's height (MarginSheet card, Zoom forms): what the canvas draws it in too. */
+/** What the canvas draws the sheet in too. */
 const form = computed<MarginForm>(() => marginForm(props.anchor.band))
-/** What the band's row and the foot are drawn at (ticket 0698): laid out in the drafting sheet's px and scaled
- * with the beads, so the fitting below measures in those px too. */
+/** The band's row and the foot are laid out in the drafting sheet's px and scaled with the beads, so the fitting
+ * below measures in those px too. */
 const scale = computed(() => marginScale(props.anchor.band))
 
-/** The places of the sheet, in screen px at its scale. */
+/** In screen px at the sheet's scale. */
 const place = computed(() => {
   const { top, side, border } = MARGIN_PX.place
   return { top: top * scale.value, side: side * scale.value, border: border * scale.value }
 })
-/** A part drawn at the scale from its `origin` corner. */
 const scaledFrom = (origin: string) => ({ transform: `scale(${scale.value})`, transformOrigin: origin })
 
-/** The foot's inset from the sheet's bottom-left corner: along its left side and its bottom edge, clear of the inner
- * border. */
+/** From the sheet's bottom-left corner, clear of the inner border. */
 const footInset = computed(() => ({ side: MARGIN_PX.foot.side * scale.value, edge: MARGIN_PX.foot.bottom * scale.value }))
-/** The foot's room on screen, the sheet's width inside its inset; in drafting px, what the facts and Row progress fit
- * into. */
+/** In screen px; in drafting px it is what the facts and Row progress fit into. */
 const footRoom = computed(() => Math.max(0, props.anchor.sheet.width - 2 * footInset.value.side))
 const footRoomAt1 = computed(() => footRoom.value / scale.value)
 
 const foot = ref<InstanceType<typeof MarginFoot>>()
 const footSize = useElementSize(computed(() => foot.value?.$el as HTMLElement | undefined))
-// Always the bottom-left as seen, whatever the Canvas or the Frame is turned (ticket 1170): it never shares the top
-// band with the row.
+// Always the bottom-left as seen, whatever the Canvas or the Frame is turned: it never shares the top band with the
+// row.
 const footStyle = computed(() => ({
   left: `${footInset.value.side}px`,
   bottom: `${footInset.value.edge}px`,
@@ -135,12 +123,10 @@ const footStyle = computed(() => ({
   ...scaledFrom('0 100%'),
 }))
 
-/** The band's room on screen: the sheet's width inside the row's inset. */
+/** In screen px. */
 const bandRoom = computed(() => Math.max(0, props.anchor.sheet.width - 2 * place.value.side))
 const bandLeft = computed(() => place.value.side)
 
-// Which of the Frame's tools stand on the band and which are under the Frame tools button (ticket 1195).
-/** Whether the band holds the Frame's name: Name and size on the margin is on (MarginSheet card). */
 const titleOn = computed(() => canvas.margin.titleBlock.value && !!frame.value)
 const bandFit = computed<BandFit | undefined>(() =>
   form.value === 'bare' ? undefined : bandTools({
@@ -152,15 +138,14 @@ const bandFit = computed<BandFit | undefined>(() =>
   }),
 )
 const onBand = (id: BandToolId) => !!bandFit.value?.onBand.includes(id)
-/** The divider before Remove Frame, with a mouse and another tool before it (as `bandRowWidth` counts it). */
+/** Only with a mouse and another tool before Remove Frame, as `bandRowWidth` counts it. */
 const dividerShown = computed(() => !touch.value && (bandFit.value?.onBand.length ?? 0) > 1)
 const rowTop = computed(() => place.value.top)
-/** The row's height in drafting px; on screen, times the scale. */
+/** In drafting px. */
 const rowHeight = MARGIN_PX.tool
 const bandStyle = computed(() => ({ top: `${rowTop.value}px`, left: `${bandLeft.value}px`, width: `${bandRoom.value / scale.value}px`, height: `${rowHeight}px`, ...scaledFrom('0 0') }))
 
-// Who the Frame is, after Expand (ticket 1258): all of it in the full and expanded rows; folded by hand, the name with
-// the chevron that unfolds, where there is room to.
+// Folded by hand, only the name with the chevron that unfolds, where there is room to.
 const identityForms = computed<readonly IdentityForm[]>(() => {
   if (!bandFit.value?.named) return []
   return fold.folded.value ? ['name', 'alone'] : ['all', 'noMaker', 'noSettings', 'name', 'alone']
@@ -168,8 +153,8 @@ const identityForms = computed<readonly IdentityForm[]>(() => {
 const identityRoom = computed(() => (bandFit.value ? bandNameRoom(bandRoom.value / scale.value, touch.value) : 0))
 const iconSize = MARGIN_PX.icon.full
 
-// The band's row and the foot on the canvas box, for what they give way to: a Selection's handles (ticket 498).
-// The Tool pill needs no such rule: it is drawn over the sheet, so it takes its own presses.
+// On the canvas box, for what gives way to a Selection's handles. The Tool pill needs no such rule: it is drawn over
+// the sheet, so it takes its own presses.
 const bandBox = computed<BarBox>(() => {
   const { sheet } = props.anchor
   return { left: sheet.left + bandLeft.value, top: sheet.top + rowTop.value, width: bandRoom.value, height: rowHeight * scale.value }
@@ -183,13 +168,12 @@ const footBox = computed<BarBox>(() => {
 const yields = (box: BarBox) => !!props.selection && overlapsSelectionHandles(box, props.selection)
 const bandYields = computed(() => yields(bandBox.value))
 
-// Bare, the Move bar stands alone over the middle of the Frame's top edge, above its line, so it takes no press meant
-// for the beads (ticket 0682); so it does where the sheet is too narrow for even the narrowest row, so the Frame can
-// always be moved (ticket 0851).
+// Bare, the Move bar stands above the Frame's top line, so it takes no press meant for the beads; so it does where the
+// sheet is too narrow for even the narrowest row, so the Frame can always be moved.
 const handleShown = computed(() => form.value === 'bare' || !bandFit.value)
 const handleAt = computed(() => ({ left: props.anchor.box.left - props.anchor.sheet.left + props.anchor.box.width / 2, top: props.anchor.box.top - props.anchor.sheet.top }))
 const handleStyle = computed(() => ({ left: `${handleAt.value.left}px`, top: `${handleAt.value.top}px` }))
-/** The Move bar and the Frame tools button beside it (ticket 1164), each 24 high, as one box that gives way. */
+/** With the Frame tools button beside the Move bar, as one box that gives way. */
 const handleWidth = MARGIN_PX.moveWidth + MARGIN_PX.gap + MARGIN_PX.tab
 const handleYields = computed(() => {
   const { sheet } = props.anchor
@@ -197,7 +181,7 @@ const handleYields = computed(() => {
 })
 const footYields = computed(() => footSize.width.value > 0 && yields(footBox.value))
 
-/** Whether the Move bar is being dragged: it turns accent until the canvas press ends. */
+/** Until the canvas press ends. */
 const dragging = ref(false)
 watch(
   () => props.pressing,
@@ -210,23 +194,19 @@ function onMovePress(event: PointerEvent): void {
   emit('move-press', event)
 }
 
-/** The Margin color popover, hung from its button, or from the Frame tools menu where that holds it. */
 const toolsEl = ref<HTMLElement>()
-/** The Frame tools button beside the lone Move bar (ticket 1164). */
 const handleToolsEl = ref<HTMLElement>()
-/** The tools are one Tab stop too, ←/→ along them (ticket 0857). */
 const toolsRoving = useRovingFocus(toolsEl, { selector: '.margin-sheet__tool', axis: () => 'horizontal', managesTabIndex: true })
 const colorOpen = ref(false)
 const colorButton = computed(() =>
   colorOpen.value ? ((toolsEl.value ?? handleToolsEl.value)?.querySelector<HTMLElement>('[data-testid="margin-color"], [data-testid="margin-frame-tools"]') ?? undefined) : undefined,
 )
-// It hangs from its button as a dropdown does (ticket 0698): where the zoom or the width takes that button away (into
-// the Frame tools menu, the row's or the lone Move bar's), it closes rather than float.
+// Where the zoom or the width takes its button away, the popover closes rather than float.
 const colorHangsFrom = computed(() => (!bandFit.value ? 'handle' : onBand('color') ? 'button' : 'menu'))
 watch(colorHangsFrom, () => (colorOpen.value = false))
 
 const sheetEl = ref<HTMLElement>()
-// Back from the expanded rails, the focus returns to Expand the Frame once the sheet is shown (ticket 1260).
+// Back from the expanded rails, the focus returns to Expand the Frame once the sheet is shown.
 watch(
   [arriving, sheetEl],
   ([hidden, sheet]) => {
@@ -235,23 +215,20 @@ watch(
   { flush: 'post' },
 )
 
-/** The Rotate Frame copy that waits where it was pressed (ticket 1016, MarginSheet card). */
 const rotateCopy = useRotateCopy({ handOverMs: FRAME_TURN_MS })
-/** A screen point as a place in the sheet's parent, in its own px (ticket 1071), which the copy keeps however the sheet
- * moves. */
+/** In the px of the sheet's parent, which the copy keeps however the sheet moves. */
 function inParent(x: number, y: number): { left: number; top: number } {
   const at = ownPoint(sheetEl.value, { clientX: x, clientY: y })
   return { left: at.x + props.anchor.sheet.left, top: at.y + props.anchor.sheet.top }
 }
-/** Rotate Frame from the band's button or the popover's tile: a pointer's press on the button leaves the copy over it. */
+/** A pointer's press on the button leaves the copy over it. */
 function rotateFromBand(): void {
   const press = rotateCopy.takePress()
   props.actions.rotate()
-  // The popover's Rotate leaves none: the popover itself stays where it is (ticket 1257).
+  // The popover's Rotate leaves none: the popover itself stays where it is.
   if (!press?.button) return
   rotateCopy.pressed({ ...inParent(press.button.left, press.button.top), scale: scale.value }, press.touch)
 }
-/** A press on the copy turns the Frame again, as the band's own button does. */
 function rotateFromCopy(): void {
   props.actions.rotate()
   rotateCopy.pressedAgain()
@@ -272,10 +249,9 @@ watch(
 )
 watch(frame, (now) => now || rotateCopy.drop())
 
-/** Mirror the whole Frame's name: "Mirror off" while it is on (MarginSheet card). */
 const mirrorName = computed(() => (props.mirrorOnFrame ? t.value.mirror.mirrorOff : undefined))
 
-/** Where the popover is held through a turn: a Frame tools button drawn anew (the band's to the bare one) reopens there. */
+/** Held through a turn: a Frame tools button drawn anew (the band's to the bare one) reopens the popover there. */
 const popoverHeld = ref<Record<string, string>>()
 const popoverBindings = computed(() => ({ project: props.project, asked: props.popoverAsked, held: popoverHeld.value, rowHighlight: props.rowHighlight, rowPress: props.rowPress }))
 </script>
@@ -382,8 +358,7 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
       </div>
     </div>
 
-    <!-- Bare, or too narrow for even the narrowest row, the Move bar stands alone with the Frame tools button beside it, so
-         every Frame tool is a press away at any zoom (ticket 1164). -->
+    <!-- Every Frame tool is a press away at any zoom. -->
     <div
       v-if="handleShown"
       class="margin-sheet__handle"
@@ -400,7 +375,6 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
       <span ref="handleToolsEl" class="margin-sheet__handle-tools"><MarginFrameTools v-bind="popoverBindings" :items="menuItems" :deps="deps" :frame="own" :actions="actions" @opened="emit('popover-opened')" @held="popoverHeld = $event" /></span>
     </div>
 
-    <!-- The foot (tickets 1176, 1258): what weaving reads and Row progress, in the bottom-left corner. -->
     <MarginFoot
       v-if="form !== 'bare'"
       ref="foot"
@@ -416,8 +390,7 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
       :scale="scale"
     />
 
-    <!-- Rotate Frame's copy, lifted off the paper where it was pressed (ticket 1016): no Tab stop and hidden from a
-         screen reader, so Rotate Frame is there once; the band's own button is the keyboard's. -->
+    <!-- Hidden from Tab and screen readers, so Rotate Frame is there once: the band's own button is the keyboard's. -->
     <div
       v-if="rotateCopy.place.value"
       :ref="rotateCopy.copyEl"
@@ -447,9 +420,8 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
 </template>
 
 <style scoped>
-/* Over the sheet the canvas draws, letting every press but the controls' through to the canvas. It is part of the
- * drawing, so it takes no z-index: the Tool pill, its color popover and the Selection bar float over it (StackingOrder
- * card). While Edit Frame is on its edge is outlined 1px dashed in the accent at 55%, 3px outside it (MarginSheet card). */
+/* Lets every press but the controls' through to the canvas. It is part of the drawing, so it takes no z-index: the
+   Tool pill, its color popover and the Selection bar float over it. */
 .margin-sheet {
   position: absolute;
   box-sizing: border-box;
@@ -467,8 +439,6 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   outline-offset: 3px;
 }
 
-/* The top band, 14px in from the sheet's corner: Row
- * progress at the left, the Move bar centred, the tools at the right. */
 .margin-sheet__band {
   position: absolute;
   display: grid;
@@ -484,7 +454,6 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   pointer-events: auto;
 }
 
-/* Over a Selection's handles the controls give way (ticket 498). */
 .margin-sheet__yielding,
 .margin-sheet__band.margin-sheet__yielding > * {
   pointer-events: none;
@@ -512,7 +481,6 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   flex: none;
 }
 
-/* Expand the Frame (ticket 1169): the band's first item, a tool's size and look, a divider after it. */
 .margin-sheet__start :deep(.margin-sheet__expand),
 .margin-sheet__handle-expand :deep(.icon-btn) {
   width: var(--margin-tool);
@@ -537,7 +505,6 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   gap: var(--space-2);
 }
 
-/* 28px icon buttons, no fill, hover `ink` at 10%; Edit Frame on is `ink` with a `canvas` icon (IconButton selected). */
 .margin-sheet__tools :deep(.icon-btn),
 .margin-sheet__handle-tools :deep(.icon-btn) {
   width: var(--margin-tool);
@@ -550,33 +517,29 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-/* Bare, the Frame tools button beside the lone Move bar is 24px with a 14px icon (MarginSheet card, Zoom forms). */
 .margin-sheet__handle-tools :deep(.icon-btn) {
   width: var(--margin-tool-compact);
   height: var(--margin-tool-compact);
 }
 
-/* On a coarse pointer (ticket 0976) Edit Frame and the Frame tools button stand apart by what their 44px hit areas
- * reach past their drawn size, and clear of the Move bar's, so no two overlap. */
+/* On a coarse pointer the buttons stand apart by what their 44px hit areas reach past their drawn size, and clear of
+   the Move bar's, so no two overlap. */
 .margin-sheet__band--touch .margin-sheet__tools {
   gap: calc(var(--touch-target) - var(--margin-tool));
   padding-inline-start: calc((var(--touch-target) - var(--margin-tool)) / 2);
 }
 
-/* Mirror the whole Frame on is the band's own selected look (MarginSheet card): `accent` with its icon `on-accent`, not
- * Edit Frame's `ink`, the Mirror being a setting that stays on. */
+/* `accent`, not Edit Frame's `ink`: the Mirror is a setting that stays on. */
 .margin-sheet__tools :deep(.margin-sheet__mirror--on),
 .margin-sheet__tools :deep(.margin-sheet__mirror--on:hover) {
   color: var(--on-accent);
   background: var(--accent);
 }
 
-/* Its focus ring takes on-accent on that fill (KeyboardFocus card, ticket 0938). */
 .margin-sheet__tools :deep(.icon-btn.margin-sheet__mirror--on:focus-visible) {
   outline-color: var(--focus-ring-on-accent);
 }
 
-/* Remove Frame is `ink` on the paper and `danger` on hover. */
 .margin-sheet__tools :deep(.margin-sheet__remove:hover) {
   color: var(--danger);
 }
@@ -588,14 +551,12 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   background: var(--margin-line);
 }
 
-/* The Move bar is 24 high bare (28 in the band). */
 .margin-sheet__handle :deep(.margin-move) {
   height: var(--margin-tab);
 }
 
-/* Bare, the Move bar is centred along the Frame's top edge, its bottom on the Frame's line (ticket 0682). On a coarse pointer
- * it rises by the part of its 44px hit area below it and 16px more, the reach of a browser's touch adjustment, so a
- * finger on the first row reaches the bead. */
+/* Its bottom on the Frame's line. On a coarse pointer it rises by the part of its 44px hit area below it and 16px
+   more, the reach of a browser's touch adjustment, so a finger on the first row reaches the bead. */
 .margin-sheet__handle {
   position: absolute;
   display: flex;
@@ -608,9 +569,8 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   }
 }
 
-/* Beside it, the Frame tools button (ticket 1164): 24px, out to the Move bar's right so the bar stays centred
- * on the Frame; 4px from it, or on a coarse pointer by what its 44px hit area reaches past its drawn size, so the two
- * hit areas never overlap. */
+/* Out to the Move bar's right so the bar stays centred on the Frame; on a coarse pointer by what its 44px hit area
+   reaches past its drawn size, so the two hit areas never overlap. */
 .margin-sheet__handle-tools {
   position: absolute;
   top: 0;
@@ -627,7 +587,6 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   }
 }
 
-/* Bare, Expand the Frame stands to the Move bar's left as the Frame tools button stands to its right (ticket 1169). */
 .margin-sheet__handle-expand {
   position: absolute;
   top: 0;
@@ -644,8 +603,7 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   }
 }
 
-/* Rotate Frame's copy (MarginSheet card, ticket 1016): the band's button lifted off the paper on an `elevated` pill with
- * `elevation-3`, at the scale the band drew it, its button where the band's was; it fades on leaving. */
+/* At the scale the band drew it, its button where the band's was. */
 .margin-sheet__rotate-copy {
   position: absolute;
   display: flex;
@@ -675,7 +633,6 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-/* The foot (ticket 1176), anchored to the inner border's bottom-left corner as seen; MarginFoot lays it out. */
 .margin-sheet__foot {
   position: absolute;
 }

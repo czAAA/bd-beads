@@ -4,11 +4,9 @@ import { useI18n } from '../../i18n/useI18n'
 import KeyChip from '../ui/KeyChip.vue'
 import { useHelpDevice, useKeyHints } from '../../composables/ui/useKeyHints'
 
-// The one line under the strip while the Project has no beads (CanvasHint card): "scroll or space drag to move · ⌘ scroll
-// to zoom · 5 Hand · R Rulers · right-click for tools" with a keyboard (⌘ reads "Ctrl" off Apple devices); on touch "two
-// fingers to move · pinch to zoom · hold a button for its name · hold the Canvas for tools" (1065); left out on phone.
+// ⌘ reads "Ctrl" off Apple devices.
 const { t } = useI18n()
-/** The key line is made of key chips, so it goes when they do (ticket 438). */
+/** The key line is made of key chips, so it goes when they do. */
 const { shown } = useKeyHints()
 const { device, modKey } = useHelpDevice()
 </script>
@@ -60,7 +58,7 @@ const { device, modKey } = useHelpDevice()
   pointer-events: none;
 }
 
-/* A phone's screen has no room for the line (CanvasHint card); the width is controls.css's phone width. */
+/* A phone's screen has no room for the line; the width is controls.css's phone width. */
 @media (max-width: 30rem) {
   .canvas-hint {
     display: none;
@@ -71,7 +69,6 @@ const { device, modKey } = useHelpDevice()
   margin: 0 var(--space-4);
 }
 
-/* A Kbd chip, 20px here (CanvasHint card): DM Mono on the shared `.hint-chip` box (controls.css). */
 .canvas-hint__key {
   font: var(--type-meta-small);
 }

@@ -2,11 +2,9 @@
 import { controlAction } from '../../composables/shell/controlRegistry'
 import IconButton from '../ui/IconButton.vue'
 
-/** The Move bar: the Frame card's Move handle on the margin sheet (MarginSheet card, tickets 0657, 0682), in the
- * sheet's top band or, where the sheet is bare, alone on the Frame's top edge. Its press goes on to the canvas to drag;
- * arrows move the Frame, Shift+arrows resize. */
+/** Its press goes on to the canvas to drag; arrows move the Frame, Shift+arrows resize. */
 defineProps<{
-  /** Whether it is being dragged: accent until the canvas press ends. */
+  /** Until the canvas press ends. */
   dragging: boolean
 }>()
 
@@ -33,7 +31,6 @@ const move = controlAction('move-frame')
 </template>
 
 <style scoped>
-/* A 40 × 6 `ink` pill in a 56 × 28 hit area (24 high outside the full form, which the sheet sets), `grab`. */
 :deep(.margin-move) {
   width: var(--frame-handle-hit-width);
   height: var(--margin-move-height);

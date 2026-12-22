@@ -8,20 +8,19 @@ import { emptyCanvasLook } from '../../../rendering/emptyCanvasLook'
 import { SETTLE_MS } from '../../../rendering/gestureView'
 import type { SurfaceView } from '../../../rendering/surfaceView'
 
-/** What the empty Canvas look follows: the view the beads' layer draws (the held one while two fingers twist). */
+/** The view the beads' layer draws: the held one while two fingers twist. */
 export interface EmptyCanvasDeps {
   props: { project: Project; zoom: number }
   surface: Ref<SurfaceView>
   /** The drawing area's box, which the pattern reaches half past on every side. */
   size: Ref<Size>
   theme: Ref<ProjectTheme>
-  /** The surface the look is drawn in: its tile is as sharp as the device's pixels it covers under a CSS zoom. */
+  /** Read for its CSS zoom: the tile is as sharp as the device's pixels it covers. */
   root: Ref<HTMLElement | undefined>
 }
 
-/** The empty Canvas under the drawing as CSS variables on the drawing area (ticket 0717): its Position marks at the zoom,
- * scroll and quarter turn the beads are drawn at, so a pan, a pinch or a Project opening never shows a bare patch. The
- * tile's image waits for the zoom to settle; until then the last one is scaled. */
+/** At the zoom, scroll and quarter turn the beads are drawn at, so a pan, a pinch or a Project opening never shows a
+ * bare patch. The tile's image waits for the zoom to settle; until then the last one is scaled. */
 export function useEmptyCanvasLook({ props, surface, size, theme, root }: EmptyCanvasDeps): ComputedRef<Record<string, string> | undefined> {
   const tileZoom = ref(props.zoom)
   let settle: ReturnType<typeof setTimeout> | undefined

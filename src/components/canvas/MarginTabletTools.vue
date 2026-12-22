@@ -10,20 +10,14 @@ import MarginColorPopover from './MarginColorPopover.vue'
 import type { FrameToolItem } from './framePopoverTools'
 import type { FrameActions } from './frameActions'
 
-// The Frame's tools on a tablet's expanded sheet (MarginSheet card, Expanded on an iPad; ticket 1277): the band's icon
-// buttons as one column in the right rail or a row in the top band. Each is a second trigger of its action, with the
-// band's id; Export opens the Export panel under its button, Margin color the popover under its own.
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: FrameActions
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
-  /** One column, in the right rail. */
   column?: boolean
-  /** Whether Edit Frame is on. */
   editing: boolean
-  /** Whether the Export panel is open under this Export button. */
   exportOpen?: boolean
 }>()
 
@@ -106,7 +100,6 @@ function press(item: FrameToolItem) {
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-/* Mirror the whole Frame on is the accent, as on the band. */
 .margin-tablet-tools :deep(.margin-tablet-tools__mirror--on.icon-btn),
 .margin-tablet-tools :deep(.margin-tablet-tools__mirror--on.icon-btn:hover) {
   color: var(--on-accent);
