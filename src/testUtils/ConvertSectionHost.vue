@@ -5,14 +5,13 @@ import type { ColorCatalog } from '../domain/colorCatalog'
 import type { CreateProjectInput } from '../domain/createProject'
 import type { DecodeImage } from '../domain/imageConversion'
 
-// One section of Convert image's panel (ticket 0896) under a wizard with a picture set, for a browser fit test that tries
-// its text and Tooltips on its own: on the page, it stands only on its own step.
+// One section on its own, for a fit test: on the page it stands only on its own step.
 const props = defineProps<{
   body: Component
   start: { draft: CreateProjectInput; file: File }
   decodeImage: DecodeImage
   loadCatalog: (id: string) => Promise<ColorCatalog | undefined>
-  /** Background's body is shown with its tool on, as the bar's button turns it on. */
+  /** As the bar's button turns its tool on. */
   background?: boolean
 }>()
 

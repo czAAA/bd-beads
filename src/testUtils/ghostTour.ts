@@ -8,15 +8,15 @@ import { turnToSection } from './homepageSection'
 import { cssZoomOf } from '../composables/ui/cssZoom'
 import HomePage from '../homepage/HomePage.vue'
 
-// Everything the ghost presses or rests on is seen whole (ticket 0820): the tour played with motion, as a visitor
-// watches it, every press and rest checked against what clips its control, what covers it and where the ghost is. A tour
-// is three minutes of the page's clock and a file's tests run one by one: each size is a file, `.long.` to start first.
+// The tour played with motion, every press and rest checked against what clips its control, what covers it and where
+// the ghost is. A tour is three minutes of the page's clock and a file's tests run one by one: each size is a file,
+// `.long.` to start first.
 
-/** The slack of a measure, in px. */
+/** In px. */
 const SLACK = 1.5
 
-/** The ghost's tip in the screen, from its arrow's place in its layer (the arrow is drawn 4px right of, 2px below, it),
- * in the layer's own px, which the Homepage's zoom draws larger (ticket 1071). */
+/** The arrow is drawn 4px right of and 2px below the tip, in the layer's own px, which the Homepage's zoom draws
+ * larger. */
 function ghostTip(editor: Element): { x: number; y: number } | undefined {
   const arrow = editor.querySelector<SVGElement>('[data-testid="inside-ghost"] .ghost--shown')
   const moved = arrow?.style.transform.match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/)
@@ -27,8 +27,8 @@ function ghostTip(editor: Element): { x: number; y: number } | undefined {
   return { x: box.left + (Number(moved[1]) + 4) * zoom, y: box.top + (Number(moved[2]) + 2) * zoom }
 }
 
-/** Where a scroller's room starts: under the headers stuck at its top (a section's title, a table's head), which cover
- * what scrolls beneath them. One round `element` is no cover. */
+/** Under the headers stuck at its top (a section's title, a table's head), which cover what scrolls beneath them.
+ * One round `element` is no cover. */
 function underStuck(scroller: Element, element: Element, top: number): number {
   let under = top
   for (const each of scroller.querySelectorAll('*')) {
@@ -39,8 +39,8 @@ function underStuck(scroller: Element, element: Element, top: number): number {
   return under
 }
 
-/** The part of the screen an element can show in: inside every ancestor that clips it, under the headers stuck at a
- * scroller's top, and the window; one in the top layer (a menu, a picker) is clipped by none of its ancestors past itself. */
+/** Inside every ancestor that clips it, under the headers stuck at a scroller's top, and the window; one in the top
+ * layer (a menu, a picker) is clipped by none of its ancestors past itself. */
 function roomOf(element: Element): { left: number; top: number; right: number; bottom: number } {
   const room = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight }
   for (let up = element.parentElement; up; up = up.parentElement) {
@@ -55,8 +55,7 @@ function roomOf(element: Element): { left: number; top: number; right: number; b
   return room
 }
 
-/** What shows at a point: the demo is inert all through (ticket 0879), which hit-testing passes over, so it is looked at
- * as a visitor's eye sees it, with its `inert` taken off for the look. */
+/** The demo is inert all through, which hit-testing passes over, so its `inert` is taken off for the look. */
 function shownAt(x: number, y: number): Element | null {
   const sealed = [...document.querySelectorAll('[inert]')]
   for (const each of sealed) each.removeAttribute('inert')
@@ -67,8 +66,8 @@ function shownAt(x: number, y: number): Element | null {
   }
 }
 
-/** What is wrong with what the ghost does to `control` now: nothing when it shows whole, uncovered, under the ghost, the
- * ghost above its menu, and every panel and popover open ends inside the demo's box. */
+/** Nothing when it shows whole, uncovered, under the ghost, the ghost above its menu, and every open panel and
+ * popover ends inside the demo's box. */
 function unseen(editor: Element, control: Element, doing: string): string[] {
   const name = `${doing} ${control.getAttribute('data-testid') ?? control.getAttribute('aria-label') ?? control.className}`
   const box = control.getBoundingClientRect()
@@ -98,7 +97,7 @@ function unseen(editor: Element, control: Element, doing: string): string[] {
   return problems
 }
 
-/** Watches the ghost's presses (a control's `click`) and rests (its `pointerenter`, the first of a rest's wrappers). */
+/** A press is a control's `click`, a rest its `pointerenter`, the first of a rest's wrappers. */
 function watchTheGhost(editor: Element) {
   const problems: string[] = []
   let checked = 0
@@ -129,23 +128,22 @@ function watchTheGhost(editor: Element) {
   }
 }
 
-/** The tour plays with motion: these tests otherwise run under reduced motion, which shows each row's end at once. */
+/** These tests otherwise run under reduced motion, which shows each row's end at once. */
 async function withMotion(on: boolean): Promise<void> {
   await cdp().send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: on ? 'no-preference' : 'reduce' }] })
 }
 
-/** How many times faster the page's clock runs while a tour plays (ticket 1143): at 4 a tour takes about a minute, not
- * over three, and still passed with the CPU slowed 3×. `VITE_TOUR_SPEED` sets another, to measure one before choosing it.
- * The test's own waits and limits are real seconds, untouched. */
+/** At 4 a tour takes about a minute, not over three, and still passed with the CPU slowed 3×. `VITE_TOUR_SPEED` sets
+ * another, to measure one before choosing it. The test's own waits and limits are real seconds, untouched. */
 const TOUR_SPEED = Number(import.meta.env.VITE_TOUR_SPEED) || 4
 
-/** A screen size the tour plays at, in px. */
+/** In px. */
 type TourSize = readonly [width: number, height: number]
 
-/** The sizes only `VITE_GHOST_TOURS=all` plays: a full-HD screen, a short laptop and a tablet. */
+/** Only `VITE_GHOST_TOURS=all` plays them: a full-HD screen, a short laptop and a tablet. */
 export const MORE_TOUR_SIZES: readonly TourSize[] = [[1920, 1080], [1180, 820], [834, 1194]]
 
-/** Plays the whole tour at each size, every press and rest of the ghost checked; none plays unless `when` holds. */
+/** None plays unless `when` holds. */
 export function playWholeTours(sizes: readonly TourSize[], when = true): void {
   let realClock: (() => Promise<void>) | undefined
   afterEach(async () => {
@@ -161,7 +159,7 @@ export function playWholeTours(sizes: readonly TourSize[], when = true): void {
         realClock = await runClockFaster(TOUR_SPEED)
         const mounted = await mountAt(HomePage, { projectCount: 0, feedback: fakeFeedback() }, { locale: 'en', width })
         await page.viewport(width, height)
-        // Welcome comes first (ticket 0830): the tour plays once the page is turned to What's inside, its demo there.
+        // Welcome comes first; the demo is in What's inside.
         await turnToSection(mounted.root, 'inside')
         const editor = mounted.root.querySelector('[data-testid="inside-editor"]')!
         const ghost = watchTheGhost(editor)

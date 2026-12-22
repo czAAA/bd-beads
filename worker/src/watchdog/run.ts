@@ -6,22 +6,20 @@ import { graphqlUsageReader, type UsageReader } from './analytics'
 import { healthchecksHeartbeat, type Heartbeat } from './heartbeat'
 import { checkLevels, type Usage } from './levels'
 
-/** Work done once a day, on the first watchdog run after 00:00 UTC (ticket 323's View link cleanup). */
+/** Run on the first watchdog run after 00:00 UTC. */
 export type DailyHook = (env: Env, now: Date) => Promise<void>
 
-/** What a run reads from and reports to, behind interfaces so the tests can stand in for Cloudflare and
- * Healthchecks. */
+/** Behind interfaces so the tests can stand in for Cloudflare and Healthchecks. */
 export interface WatchdogDeps {
   analytics: UsageReader
   heartbeat: Heartbeat
   daily: DailyHook[]
 }
 
-/** The Cron Trigger's interval in `wrangler.jsonc` (15 minutes); the run in the day's first interval is the daily
- * one, so no state is kept. Change both together: the watchdog test's daily-hook case checks it. */
+/** `wrangler.jsonc`'s Cron Trigger: change both together. The run in the day's first interval is the daily one, so
+ * no state is kept. */
 const CRON_INTERVAL_MS = 15 * 60_000
 
-/** The production dependencies: Cloudflare's GraphQL Analytics and this Worker's Healthchecks.io check. */
 export function watchdogDeps(env: Env, daily: DailyHook[]): WatchdogDeps {
   return { analytics: graphqlUsageReader(env), heartbeat: healthchecksHeartbeat(env.HEALTHCHECK_URL), daily }
 }
@@ -30,9 +28,7 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** One watchdog run (spec 385): usage and D1 sizes against this Worker's warn levels, then a success ping, or a
- * `/fail` ping naming each measure over its level and any failed step. The first run after 00:00 UTC runs the daily
- * hooks. Only warns. */
+/** Only warns. */
 export async function runWatchdog(env: Env, scheduledTime: number, deps: WatchdogDeps): Promise<void> {
   const now = new Date(scheduledTime)
   // Day boundaries are UTC, as Cloudflare's daily limits are.

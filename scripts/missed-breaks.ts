@@ -9,18 +9,17 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { testWorkers, thisMachine } from '../vite.workers.ts'
 
-/** One small break: the source between `start` and `end` replaced with `text`. */
 export interface Break {
   start: number
   end: number
   text: string
-  /** Where it is and what was changed, as the list prints it: `12:7  < → <=  in  if (count < limit) {`. */
+  /** As the list prints it: `12:7  < → <=  in  if (count < limit) {`. */
   label: string
 }
 
 const K = ts.SyntaxKind
 
-/** What an operator becomes: a comparison turned round and its limit moved by one, a sum turned into a difference. */
+/** A comparison's first entry turns it round, its second moves its limit by one. */
 const OPERATORS = new Map<ts.SyntaxKind, string[]>([
   [K.EqualsEqualsEqualsToken, ['!==']],
   [K.ExclamationEqualsEqualsToken, ['===']],
@@ -38,10 +37,9 @@ const OPERATORS = new Map<ts.SyntaxKind, string[]>([
   [K.MinusEqualsToken, ['+=']],
 ])
 
-/** The comparisons, whose first entry above is the comparison turned round. */
 const COMPARISONS = new Set([K.EqualsEqualsEqualsToken, K.ExclamationEqualsEqualsToken, K.LessThanToken, K.LessThanEqualsToken, K.GreaterThanToken, K.GreaterThanEqualsToken])
 
-/** The scripts of a component, everything else blanked, so each place in them stays where it is in the file. */
+/** Everything but the scripts is blanked, not cut, so each place keeps its line and offset in the file. */
 function scriptsOf(component: string): string {
   let kept = ''
   for (const script of component.matchAll(/(<script\b[^>]*>)([\s\S]*?)<\/script>/g)) {
@@ -51,14 +49,12 @@ function scriptsOf(component: string): string {
   return kept
 }
 
-/** Whether `node` is the whole of what an `if`, a `?:` or a loop asks. */
 function isCondition(node: ts.Node): boolean {
   const parent = node.parent
   if (ts.isIfStatement(parent) || ts.isWhileStatement(parent) || ts.isDoStatement(parent)) return parent.expression === node
   return (ts.isConditionalExpression(parent) || ts.isForStatement(parent)) && parent.condition === node
 }
 
-/** Every break tried in a module, in the order of its source: the same source always gives the same breaks. */
 export function breaksIn(path: string, source: string): Break[] {
   const file = ts.createSourceFile(path, extname(path) === '.vue' ? scriptsOf(source) : source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
   const lines = source.split('\n')
@@ -100,7 +96,6 @@ export function breaksIn(path: string, source: string): Break[] {
   return breaks.sort((a, b) => a.start - b.start || a.end - b.end)
 }
 
-/** A copy of the checkout's files as they are now, uncommitted ones included, with its installed packages linked in. */
 function copyCheckout(root: string, copy: string): void {
   const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 2 ** 26 })
   for (const file of files.split('\0')) {
@@ -117,7 +112,7 @@ function copyCheckout(root: string, copy: string): void {
 
 type Outcome = 'passed' | 'failed' | 'endless'
 
-/** The runs going on now: each a process group, so a stopped one takes its workers with it. */
+/** Process groups, so a stopped run takes its workers with it. */
 const running = new Set<number>()
 
 function stop(group: number): void {
@@ -128,7 +123,6 @@ function stop(group: number): void {
   }
 }
 
-/** Runs `command` in `cwd` with one worker, stopped after `limitMs`. */
 function run(cwd: string, command: string[], limitMs = Infinity): Promise<{ outcome: Outcome; output: string }> {
   return new Promise((done, fail) => {
     // SKIP_APP_TESTS leaves the App tests out of `vitest related` alone, so one named by hand has to run without it.
@@ -155,12 +149,10 @@ function run(cwd: string, command: string[], limitMs = Infinity): Promise<{ outc
 }
 
 export interface MissedBreaksRequest {
-  /** The checkout, and the module in it, by its path from there. */
   root: string
   module: string
   /** Test files run on a break the related tests miss, such as an App test, which those leave out. */
   alsoRun?: string[]
-  /** How many breaks are tried at once, each in a copy of its own. */
   workers: number
   /** What a run may take beyond three times the unbroken one before it counts as endless. */
   graceMs?: number
@@ -174,7 +166,6 @@ export interface Report {
   endless: Break[]
 }
 
-/** The breaks in a module that its own tests, then the related ones, then `alsoRun` all let through. */
 export async function missedBreaks({ root, module, alsoRun = [], workers, graceMs = 20_000, log = () => {} }: MissedBreaksRequest): Promise<Report> {
   const scratch = mkdtempSync(join(realpathSync(tmpdir()), 'missed-breaks-'))
   const clear = () => {
@@ -241,7 +232,7 @@ export async function missedBreaks({ root, module, alsoRun = [], workers, graceM
   }
 }
 
-/** The list as printed: the same for two runs that missed the same, so `diff` compares one before a change with one after. */
+/** Two runs that missed the same print the same, so `diff` compares one before a change with one after. */
 export function listed(module: string, { tried, missed }: Report): string {
   return [`${module}: ${tried} breaks tried, ${missed.length} missed`, ...missed.map(({ label }) => `${module}:${label}`)].join('\n')
 }

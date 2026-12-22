@@ -34,12 +34,10 @@ import {
 
 export type { HeldProject, LibraryStore, OutsideChange, ProjectChange } from './libraryFormats'
 
-// Where loadProjects keeps a value it can't read: a save writes the whole library (ADR 0012), so giving up and
-// returning nothing would be one edit from overwriting a real library; a build predating a format can't read newer ones
-// (ADR 0045), so keep the bytes.
+// A save writes the whole library, so returning nothing for a value this build can't read would be one edit from
+// overwriting a real library: keep the bytes.
 const UNREADABLE_KEY = 'openbeads:patterns:unreadable'
 
-/** Sets a stored value this build can't read aside, so a later save can't quietly replace it (see UNREADABLE_KEY). */
 function keepUnreadable(raw: string): void {
   try {
     localStorage.setItem(UNREADABLE_KEY, raw)
@@ -49,13 +47,11 @@ function keepUnreadable(raw: string): void {
   }
 }
 
-/** The library as the editor opens it (ticket 0716): Projects decoded, and those kept sealed in their stored form. */
 interface OpenedLibrary {
   projects: Project[]
   sealed: SealedProject[]
 }
 
-// Reads the whole library in any stored format (READERS). A current-format Project `keepSealed` picks stays stored (0716).
 // Undefined for an unreadable value (bad JSON, wrong shape, newer version).
 function readStored(raw: string, keepSealed: (summary: ProjectSummary) => boolean): OpenedLibrary | undefined {
   try {
@@ -76,13 +72,12 @@ function readStored(raw: string, keepSealed: (summary: ProjectSummary) => boolea
       return { projects: inKnownTechniques(read(parsed)).map(normalizeProject), sealed: [] }
     }
   } catch {
-    // Unparseable, or not the shape the version it claims implies — the same situation either way: unreadable here.
+    // Bad JSON, or not the shape its version claims: unreadable either way.
   }
   return undefined
 }
 
-/** What storage held when this page last read or wrote it, by Project. The raw value it came from makes it a plain
- * memo: a read that finds the same value parses nothing (tickets 0677, 0834). */
+/** The raw value it came from makes it a plain memo: a read that finds the same value parses nothing. */
 interface StoredLibraryView {
   raw: string | null
   records: Map<string, StoredRecord>
@@ -90,7 +85,6 @@ interface StoredLibraryView {
 
 let seen: StoredLibraryView | undefined
 
-/** What storage holds now by Project: what this page saw of that same value, or the value parsed once. */
 function storedNow(): Map<string, StoredRecord> {
   const raw = readKey(localStorage, STORAGE_KEY)
   if (seen?.raw === raw) return seen.records
@@ -99,8 +93,6 @@ function storedNow(): Map<string, StoredRecord> {
   return records
 }
 
-// The library as it opens (see readStored). For an unreadable value (bad JSON, wrong shape, newer version) returns no
-// Projects, after keeping the bytes aside.
 function openStored(keepSealed: (summary: ProjectSummary) => boolean): OpenedLibrary {
   const raw = readKey(localStorage, STORAGE_KEY)
   const opened = raw === null ? { projects: [], sealed: [] } : readStored(raw, keepSealed)
@@ -110,13 +102,12 @@ function openStored(keepSealed: (summary: ProjectSummary) => boolean): OpenedLib
   return library
 }
 
-/** Every stored Project, decoded (see openStored). @internal Tests read back what the app saved with it. */
+/** @internal Tests read back what the app saved with it. */
 export function loadProjects(): Project[] {
   return openStored(() => false).projects
 }
 
-/** How many Projects are stored, read without decoding any (ticket 0716): the main address decides between the
- * Homepage and the editor on it, and the Homepage names it. An unreadable value counts none. */
+/** Decodes none. An unreadable value counts none. */
 function storedProjectCount(): number {
   try {
     const raw = readKey(localStorage, STORAGE_KEY)
@@ -129,22 +120,19 @@ function storedProjectCount(): number {
   }
 }
 
-/** Writes the library from `records` (ADR 0009), each Project from its kept encoding or its stored JSON (tickets 0677,
- * 0716), and remembers it as what storage holds. Throws the browser's QuotaExceededError when it doesn't fit; the
- * caller surfaces it. */
+/** Throws the browser's QuotaExceededError when it doesn't fit; the caller surfaces it. */
 function writeRecords(records: Map<string, StoredRecord>): void {
   const raw = `{"version":${STORED_VERSION},"patterns":[${[...records.values()].map(stampOf).join(',')}]}`
   localStorage.setItem(STORAGE_KEY, raw)
   seen = { raw, records }
 }
 
-/** Replaces the whole stored library with these Projects.
- * @internal Tests seed a library with it before mounting the App. */
+/** @internal Tests seed a library with it before mounting the App. */
 export function saveProjects(projects: Project[], sealed: readonly SealedProject[] = []): void {
   writeRecords(new Map([...projects, ...sealed].map((project) => [project.id, project])))
 }
 
-/** How long to wait for a quiet moment where the browser has no idle callback (Safari). */
+/** Safari has no idle callback. */
 const IDLE_FALLBACK_MS = 200
 
 function whenIdle(work: () => void): void {
@@ -152,8 +140,7 @@ function whenIdle(work: () => void): void {
   else setTimeout(work, IDLE_FALLBACK_MS)
 }
 
-/** Keeps the encoding of each Project of a library just opened, one per idle moment (ticket 0677): otherwise the first
- * save after opening would encode them all. */
+/** One per idle moment: otherwise the first save after opening would encode them all. */
 function encodeWhenIdle(projects: readonly Project[]): void {
   const waiting = [...projects]
   const next = (): void => {
@@ -165,8 +152,8 @@ function encodeWhenIdle(projects: readonly Project[]): void {
   whenIdle(next)
 }
 
-/** The library in this browser's localStorage (ADR 0001), the form of a device that refuses IndexedDB: the whole library is one value, so every write goes inside the
- * save call (the flush on pagehide keeps its guarantee) and only its answer comes later. */
+/** For a device that refuses IndexedDB. The whole library is one value, so every write goes inside the save call
+ * (the flush on pagehide keeps its guarantee) and only its answer comes later. */
 const localStorageLibraryStore: LibraryStore = {
   start: () => Promise.resolve('ready'),
   count: () => Promise.resolve(storedProjectCount()),
@@ -223,8 +210,7 @@ const localStorageLibraryStore: LibraryStore = {
 }
 
 
-/** How long one try at the database has before it counts as not answering; a moved device tries twice, four seconds in all
- * (ADR 0094). */
+/** A moved device tries twice, four seconds in all. */
 const ATTEMPT_MS = 2000
 
 function withinTime<T>(attempt: () => Promise<T>): Promise<T> {
@@ -243,7 +229,6 @@ function withinTime<T>(attempt: () => Promise<T>): Promise<T> {
   })
 }
 
-/** An attempt, and once more if it fails or doesn't answer. */
 async function twice<T>(attempt: () => Promise<T>): Promise<T> {
   try {
     return await withinTime(attempt)
@@ -260,8 +245,6 @@ function deviceMoved(): boolean {
   }
 }
 
-/** Opens the database of a moved device, takes in what an older build saved into the old library, and takes in the closing
- * note, before anything is read. */
 async function openMoved(): Promise<LibraryConnection> {
   const connection = libraryConnection()
   try {
@@ -276,12 +259,10 @@ async function openMoved(): Promise<LibraryConnection> {
   }
 }
 
-/** Where the library is kept on this device, once decided (ADR 0094). */
 type Form = { kind: 'indexed'; store: LibraryStore; connection: LibraryConnection } | { kind: 'local' } | { kind: 'unopened' }
 
-/** Decides it: IndexedDB, or localStorage on a device that never moved and whose browser refuses, or unopened on a device
- * that moved and whose database can't be reached. A device not yet moved is copied first (the old key is only read), and
- * a copy that fails runs this start on localStorage and is tried again at the next. */
+/** localStorage on a device that never moved and whose browser refuses IndexedDB; unopened on one that moved and
+ * can't reach its database. A copy that fails runs this start on localStorage and is tried again at the next. */
 async function decideForm(): Promise<Form> {
   const moved = deviceMoved()
   if (typeof indexedDB === 'undefined') return moved ? { kind: 'unopened' } : { kind: 'local' }
@@ -305,7 +286,7 @@ async function decideForm(): Promise<Form> {
   }
 }
 
-/** What a library that couldn't be opened answers: nothing is read from or written to any library. */
+/** Nothing is read from or written to any library. */
 const unopenedLibraryStore: LibraryStore = {
   start: () => Promise.resolve('unopened'),
   count: () => Promise.resolve('unopened'),
@@ -320,13 +301,12 @@ const unopenedLibraryStore: LibraryStore = {
   noteClosing: () => undefined,
 }
 
-/** The library as this browser keeps it (spec 1018): IndexedDB, or localStorage where it refuses. Until `start` or `count`
- * has decided, it answers as the localStorage form, which the App's tests mount over.
+/** Until `start` or `count` has decided, it answers as the localStorage form, which the App's tests mount over.
  * @internal Tests make a store of their own, so none remembers an earlier test's answer. */
 export function createBrowserLibraryStore(): LibraryStore {
   let deciding: Promise<Form> | undefined
   let current: LibraryStore = localStorageLibraryStore
-  /** Whether this page's start was counted towards the old library's removal: once a page. */
+  /** Counted towards the old library's removal once a page. */
   let oldLibrarySeen = false
   const decide = (): Promise<Form> => (deciding ??= decideForm())
   const unopened = (): 'unopened' => {
@@ -350,7 +330,7 @@ export function createBrowserLibraryStore(): LibraryStore {
       current = decided.store
       if (!oldLibrarySeen) {
         oldLibrarySeen = true
-        // The library opened from IndexedDB: the old one may go (ticket 1023). The start doesn't wait for it.
+        // The old library may go. The start doesn't wait for it.
         void decided.connection
           .get()
           .then((db) => removeOldLibraryOnceSafe(db))

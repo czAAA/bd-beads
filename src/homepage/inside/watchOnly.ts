@@ -1,11 +1,10 @@
-// What's inside's demo is only to watch (Homepage card, ticket 0879): its box is inert, so a beader's press, hover or key
-// does nothing in it, nothing in it takes the focus, and assistive tech meets none of it, but for the page's own Expand.
-// The ghost's hand still works it: its presses are the controls' own clicks, which inert leaves be.
+// Inert, so a beader's press, hover or key does nothing in the demo and assistive tech meets none of it, but for
+// Expand. The ghost's presses are the controls' own clicks, which inert leaves be.
 
 const INERT = 'inert'
 
-/** Makes everything in `root` inert but the element `kept` names and the boxes it lies in, and keeps it so as the box's
- * insides change (a panel the ghost opens, a fresh demo, Expand coming and going); gives back the way to stop. */
+/** Inert but the element `kept` names and the boxes it lies in, kept so as the box's insides change. Gives back the
+ * way to stop. */
 export function watchOnly(root: HTMLElement, kept: string): () => void {
   function seal(): void {
     const keep = root.querySelector(kept)

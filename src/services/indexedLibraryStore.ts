@@ -18,29 +18,23 @@ import {
   type StoredRecord,
 } from './libraryFormats'
 
-// The Project library in IndexedDB, one record per Project (ADR 0094, ADR 0012, spec 1018): the store, the copy of the old
-// localStorage library, its removal and the replay of the closing note. The database is its own, never a version of
-// `openbeads`, which a tab of an older build holds open.
+// One record per Project (ADR 0094). The database is its own, never a version of `openbeads`, which a tab of an older
+// build holds open.
 
 /** @internal Tests read the database under its name. */
 export const LIBRARY_DATABASE = 'openbeads-library'
 const PROJECTS = 'projects'
 const META = 'meta'
 const BY_FORMAT = 'format'
-/** The localStorage flag that says this device keeps its library in IndexedDB. */
 export const MOVED_FLAG = 'openbeads:library-in-indexeddb'
-/** The `meta` row that remembers what the old library held when it was last taken in. */
 const OLD_LIBRARY = 'old-library'
 
-/** What `stored` is in a record: a Project as library version 9 writes it (ticket 1220). A record of another format is
- * left alone. @internal Tests read records with it. */
+/** A record of a format not in READ_FORMATS is left alone. @internal Tests read records with it. */
 export const RECORD_FORMAT = 5
-/** The record formats this build reads, and writes over: version 6's (1) to 8's (3) differ only in fields the one
- * decoder reads either way (a Frame's place, ticket 1185; the Palette's sections, 1225; the Last edited Frame, 1220), so
- * they are read as they are and saved as the current one. */
+/** The older formats differ only in fields the one decoder reads either way, so they are read as they are and saved
+ * as the current one. */
 const READ_FORMATS: readonly number[] = [1, 2, 3, 4, RECORD_FORMAT]
 
-/** A Project's record. */
 interface LibraryRecord {
   id: string
   format: number
@@ -54,9 +48,9 @@ interface OldLibraryMemo {
   key: string
   /** A digest of the whole old value, so an unchanged library is never parsed again. */
   digest: string
-  /** A digest per Project. */
   projects: Record<string, string>
-  /** When the old library was last copied or taken in, and the starts counted since: what its removal waits on. */
+  /** `since` is when the old library was last copied or taken in, `starts` the starts counted since: what its
+   * removal waits on. */
   since?: number
   starts?: number
 }
@@ -67,8 +61,7 @@ const wrap = <T>(request: IDBRequest<T>): Promise<T> =>
     request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'))
   })
 
-/** Reads a record inside a transaction and hands it to `then` from the request's own event, where the transaction is
- * still open to write. */
+/** `then` runs from the request's own event, where the transaction is still open to write. */
 function getRecord(store: IDBObjectStore, id: string, then: (record: LibraryRecord | undefined) => void): void {
   const request = store.get(id) as IDBRequest<LibraryRecord | undefined>
   request.onsuccess = () => then(request.result)
@@ -81,7 +74,7 @@ const finished = (transaction: IDBTransaction): Promise<void> =>
     transaction.onabort = () => reject(transaction.error ?? new Error('IndexedDB transaction aborted'))
   })
 
-/** A short digest of a string (cyrb53): enough to tell two stored values apart cheaply. */
+/** cyrb53: enough to tell two stored values apart cheaply. */
 function digestOf(text: string): string {
   let h1 = 0xdeadbeef
   let h2 = 0x41c6ce57
@@ -110,14 +103,14 @@ function recordOf(id: string, stored: string, summary: ProjectSummary | undefine
 
 const known = (record: LibraryRecord | undefined): record is LibraryRecord => record !== undefined && READ_FORMATS.includes(record.format)
 
-/** The connection to the library database. It closes when the browser asks (a later version of the database is never
- * blocked by an open tab) and opens again when next used. */
+/** Closes when the browser asks, so a later version of the database is never blocked by an open tab, and opens again
+ * when next used. */
 export interface LibraryConnection {
   get: () => Promise<IDBDatabase>
   close: () => void
 }
 
-/** Opens the library database, creating it on first use. Rejects when the browser refuses. */
+/** Rejects when the browser refuses. */
 export function openLibraryDatabase(onClosed: () => void = () => undefined): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     let request: IDBOpenDBRequest
@@ -146,7 +139,6 @@ export function openLibraryDatabase(onClosed: () => void = () => undefined): Pro
   })
 }
 
-/** A connection to the library database that opens on first use and again after the browser closed it. */
 export function libraryConnection(): LibraryConnection {
   let db: IDBDatabase | undefined
   let opening: Promise<IDBDatabase> | undefined
@@ -175,9 +167,8 @@ export function libraryConnection(): LibraryConnection {
 
 // --- The copy -----------------------------------------------------------------------------------------------------------
 
-/** Copies the old localStorage library into the database (ADR 0094): every stored version through its reader, each Project
- * a record, in one transaction, read back and compared; only then is the old library remembered in `meta`. The old key is
- * never written or deleted here; an empty, missing or unreadable library copies nothing. Rejects when the copy fails. */
+/** In one transaction, read back and compared; only then is the old library remembered in `meta`. The old key is
+ * never written or deleted here. An empty, missing or unreadable library copies nothing. */
 export async function copyOldLibrary(db: IDBDatabase): Promise<void> {
   const raw = readKey(localStorage, STORAGE_KEY)
   const entries = new Map<string, { stored: string; summary: ProjectSummary | undefined }>()
@@ -230,9 +221,8 @@ export async function copyOldLibrary(db: IDBDatabase): Promise<void> {
 
 // --- The old library, taken in -----------------------------------------------------------------------------------------
 
-/** Takes in what an older build's tab saved into the old library (ADR 0094): if its digest differs from the remembered one,
- * each Project new or changed there is written when its last save is newer than the record's. Adds and updates only;
- * a missing or unreadable value changes nothing. Answers the ids written. */
+/** Takes in what an older build's tab saved into the old library: a Project is written when its last save is newer
+ * than the record's. Adds and updates only. Answers the ids written. */
 export async function takeInOldLibrary(db: IDBDatabase): Promise<string[]> {
   const raw = readKey(localStorage, STORAGE_KEY)
   if (raw === null) return []
@@ -287,16 +277,13 @@ export async function takeInOldLibrary(db: IDBDatabase): Promise<string[]> {
 
 // --- The old library, removed -------------------------------------------------------------------------------------------
 
-/** How long the old library stays as the backup after it was last copied or taken in (ADR 0094, ticket 1023): this many
- * days and this many starts, both. */
+/** The old library stays as the backup for this many days and this many starts, both. */
 const KEEP_MS = 14 * 24 * 60 * 60 * 1000
 const KEEP_STARTS = 10
 
-/** The wait as it begins: what a copy or a take-in of the old library remembers. */
 const waitFromNow = (): Pick<OldLibraryMemo, 'since' | 'starts'> => ({ since: Date.now(), starts: 0 })
 
-/** Whether the records hold everything an old library value does: this build reads every Project in it, and each one's
- * record is at least as new. A Project with no record was removed here after the move. */
+/** A Project with no record was removed here after the move. */
 async function heldByRecords(db: IDBDatabase, raw: string): Promise<boolean> {
   const summaries: ProjectSummary[] = []
   try {
@@ -322,8 +309,8 @@ async function heldByRecords(db: IDBDatabase, raw: string): Promise<boolean> {
   })
 }
 
-/** Counts this start and, once the old library has waited long enough and the records hold everything in it, deletes it
- * from localStorage, its old-name copy with it (ADR 0094, ticket 1023). The reader stays. Answers whether it was deleted. */
+/** Deletes it once it has waited long enough and the records hold everything in it, its old-name copy with it. The
+ * reader stays. */
 export async function removeOldLibraryOnceSafe(db: IDBDatabase, now = Date.now()): Promise<boolean> {
   const raw = readKey(localStorage, STORAGE_KEY)
   if (raw === null) return false
@@ -354,8 +341,7 @@ export async function removeOldLibraryOnceSafe(db: IDBDatabase, now = Date.now()
 
 // --- The closing note ---------------------------------------------------------------------------------------------------
 
-/** Writes what the closing note holds into the records, each entry unless its record is newer, applies each removal, and
- * clears the note. */
+/** Each entry unless its record is newer. */
 export async function replayClosingNote(db: IDBDatabase): Promise<void> {
   const note = readNote(localStorage)
   const ids = Object.keys(note.projects)
@@ -390,27 +376,22 @@ export async function replayClosingNote(db: IDBDatabase): Promise<void> {
 
 // --- The store ----------------------------------------------------------------------------------------------------------
 
-/** The channel tabs of this build tell each other of their writes on. */
 const CHANNEL = 'openbeads-library'
 
-/** What a save tells the other tabs: the Projects it wrote and the ones it removed. */
 interface LibraryMessage {
   written: string[]
   removed: string[]
 }
 
-/** A write started and not yet landed: what the closing note would hold of it. */
 interface Underway {
   entries: NoteEntries
 }
 
-/** The library in IndexedDB. `load` reads every record before the app mounts; the rest answers over it. */
 export function indexedLibraryStore(connection: LibraryConnection): LibraryStore {
-  /** The stamp of the record each held Project was read or written as. */
   const stamps = new WeakMap<HeldProject, string>()
   let loaded: LibraryRecord[] = []
   const underway = new Set<Underway>()
-  /** What this tab has put in the closing note, to take out when the write lands. */
+  /** To take out when the write lands. */
   const noted = new Map<Underway, NoteEntries>()
   let channel: BroadcastChannel | undefined
   const channelOf = (): BroadcastChannel | undefined => {

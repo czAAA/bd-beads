@@ -1,15 +1,12 @@
-// One list kept on the device as one record in a database of its own beside the Project library (spec 1284, ticket 1318):
-// the Shelf and Recently deleted. A version of `openbeads` would be held back by a tab of an older build. Never throws.
+// A database of its own: a version of `openbeads` would be held back by a tab of an older build. Never throws.
 
 export interface KeptRecord<T> {
-  /** What is kept; none where there is nothing or the device refuses. */
   read(): Promise<T[]>
-  /** Changes the kept list in one step, so two tabs never write over each other, and answers it with whether it was
-   * kept; a refusing device answers `change` of `held`, not kept. */
+  /** In one step, so two tabs never write over each other. A refusing device answers `change` of `held`, not kept. */
   update(change: (kept: readonly T[]) => readonly T[], held: readonly T[]): Promise<{ items: readonly T[]; kept: boolean }>
 }
 
-/** A record of `database`'s object store `store` under `record`, read through `parse` (it makes sense of whatever is there). */
+/** `parse` makes sense of whatever is there. */
 export function keptRecord<T>(database: string, store: string, record: string, parse: (stored: unknown) => T[]): KeptRecord<T> {
   let opening: Promise<IDBDatabase | undefined> | undefined
   const openDatabase = () =>

@@ -3,10 +3,8 @@ import type { Env } from './env'
 import { disabledFeatures } from './features'
 import type { Account } from './sessions'
 
-// Accounts (ticket 0078, ADR 0014): one verified email address each. The first sign-in with an unknown address makes
-// the account, so there is no separate sign-up.
+// The first sign-in with an unknown address makes the account, so there is no separate sign-up.
 
-/** What a Sign-in method proved: the verified address, and Google's own id for the person. */
 export interface GoogleIdentity {
   sub: string
   email: string
@@ -14,9 +12,8 @@ export interface GoogleIdentity {
 
 const FIELDS = 'id, email, plan'
 
-/** The account a Google sign-in reaches; `paused` for an unknown address while the `sign-up` switch is off, `taken` for
- * one whose account holds another Google id (ticket 1429). Google's id finds it first, so a person whose address changed
- * is still the same account, and it then shows the new one. */
+/** `paused`: an unknown address while the `sign-up` switch is off; `taken`: its account holds another Google id.
+ * Google's id is looked up first, so a person whose address changed is still the same account. */
 export async function accountForGoogle(env: Env, identity: GoogleIdentity, now: number): Promise<Account | 'paused' | 'taken'> {
   const email = identity.email.toLowerCase()
   const db = env.CORE
@@ -27,8 +24,8 @@ export async function accountForGoogle(env: Env, identity: GoogleIdentity, now: 
     const moved = await db.prepare(`UPDATE OR IGNORE accounts SET email = ?2 WHERE id = ?1 RETURNING ${FIELDS}`).bind(known.id, email).first<Account>()
     return moved ?? known
   }
-  // The address is the account (ADR 0014): one made by an email link has no Google id and takes this one. One with
-  // another id is not reached by its address, which a company or school may have given to a new person (ticket 1429).
+  // An account made by an email link has no Google id and takes this one. One with another id is not reached by its
+  // address, which a company or school may have given to a new person.
   const byEmail = await db
     .prepare(`UPDATE accounts SET google_sub = ?2 WHERE email = ?1 AND google_sub IS NULL RETURNING ${FIELDS}`)
     .bind(email, identity.sub)
@@ -46,9 +43,8 @@ export async function accountForGoogle(env: Env, identity: GoogleIdentity, now: 
   return made ?? 'taken'
 }
 
-/** Deletes an account and everything kept for it (ticket 0082, ADR 0049): its blobs first, then its sessions, its
- * Settings kept in step and the account in one batch. Each step is safe to repeat, so a retry finishes a deletion that
- * failed halfway, and no blob is ever left without an account. */
+/** The blobs go first, so none is ever left without an account. Each step is safe to repeat, so a retry finishes a
+ * deletion that failed halfway. */
 export async function deleteAccount(env: Env, id: string): Promise<void> {
   await deleteBlobsOf(env, id)
   await env.CORE.batch([

@@ -2,20 +2,17 @@
 import { smoothPath, sketchOutline, wobblyLine, FILL_OFFSET, type Point } from './handDrawn'
 import HandDrawnDelica from './HandDrawnDelica.vue'
 
-// A needle carrying thread past a Delica (ticket 1396; HandDrawn card, Drawings): the first drawing an Article names,
-// `::drawing[needle-through-bead]`. The thread runs through the bead behind it, and 76px of bare thread on, through the
-// needle's eye, which points the way the thread goes. Decoration only: the words beside it carry the meaning.
+// The needle's eye points the way the thread goes. Decoration only: the words beside it carry the meaning.
 const WIDTH = 260
 const HEIGHT = 80
-/** Where the thread runs. */
 const MIDDLE = 40
-/** The bead's box's left, and where its hole ends; the needle's eye is 76px of bare thread past the last end. */
+/** The needle's eye is 76px of bare thread past the last end. */
 const BEAD_LEFT = 18
 const BEAD_END = BEAD_LEFT + 41
 const EYE_AT = BEAD_END + 76
 const NEEDLE_LENGTH = 94
 
-/** The needle's key points, clockwise from its tip: a long thin body and a rounded eye end. */
+/** Clockwise from its tip. */
 const NEEDLE: Point[] = [
   { x: EYE_AT + NEEDLE_LENGTH, y: MIDDLE },
   { x: EYE_AT + 0.7 * NEEDLE_LENGTH, y: MIDDLE - 2.4 },
@@ -31,7 +28,7 @@ const EYE: Point[] = [
   { x: EYE_AT + 0.05 * NEEDLE_LENGTH + 4, y: MIDDLE },
   { x: EYE_AT + 0.05 * NEEDLE_LENGTH, y: MIDDLE + 1.2 },
 ]
-/** The thread through the eye, its short tail falling back along the underside of the needle. */
+/** Its short tail falls back along the underside of the needle. */
 const TAIL: Point[] = [
   { x: EYE_AT + 0.05 * NEEDLE_LENGTH, y: MIDDLE },
   { x: EYE_AT - 0.02 * NEEDLE_LENGTH, y: MIDDLE + 1.5 },
@@ -90,7 +87,7 @@ const strokes = {
   top: 14px;
 }
 
-/* The thread is lavender, 2.5px whatever the drawing's size: never `ink` (HandDrawn card, Thread). */
+/* The same width whatever the drawing's size; never `ink`. */
 .needle-through-bead__thread {
   stroke: var(--drawing-thread);
   stroke-width: var(--drawing-thread-width);

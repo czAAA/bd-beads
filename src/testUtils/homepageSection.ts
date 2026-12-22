@@ -1,9 +1,8 @@
 import { nextTick } from 'vue'
 import { settleForMeasuring } from './textFitInPage'
 
-/** Turns the mounted Homepage to a section by its id, never by its place (ticket 0830 put Welcome first): by its step on
- * the Progress bar, or on a phone by ↓ until it shows. The browser tests run under reduced motion, so it swaps without
- * sliding. What's inside is turned to once its demo editor has come (ticket 0991). Only for `*.browser.test.ts`. */
+/** By its id, never by its place, which changes. The browser tests run under reduced motion, so it swaps without
+ * sliding. Only for `*.browser.test.ts`. */
 export async function turnToSection(root: Element, id: 'welcome' | 'inside' | 'coffee' | 'plans'): Promise<void> {
   const step = root.querySelector<HTMLElement>(`[data-testid="section-step"][data-step="${id}"]`)
   const shown = () => root.querySelector('.homepage__section--shown')?.getAttribute('data-testid') === `homepage-section-${id}`
@@ -19,7 +18,7 @@ export async function turnToSection(root: Element, id: 'welcome' | 'inside' | 'c
   if (id === 'inside') await demoArrived(root)
 }
 
-/** Waits for What's inside's demo editor, which comes after the page (ticket 0991), where it has one. */
+/** What's inside's demo editor loads after the page. */
 export async function demoArrived(root: Element): Promise<void> {
   const started = performance.now()
   while (root.querySelector('[data-testid="inside-editor-waiting"]')) {

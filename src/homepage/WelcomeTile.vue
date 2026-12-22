@@ -10,17 +10,13 @@ import GroupedList from './GroupedList.vue'
 import WelcomeCuff from './WelcomeCuff.vue'
 import { welcomeHeading, welcomeLine, welcomePromises } from './welcomeCopy'
 
-// Welcome (Homepage card, tickets 0830, 1157, 1325), straight on the page: the heading, its line, the way in (two `2xl`
-// buttons), the cuff woven with Row progress as big as the room left gives it, and four promises. On a phone the bar
-// carries the way in, and the promises are a grouped list.
+// On a phone the bar carries the way in.
 const props = defineProps<{
-  /** Drawn for a phone: no button, the promises a grouped list. */
+  /** No button, the promises a grouped list. */
   phone?: boolean
-  /** No Projects saved: the way in is Make your first Project. */
   isNew: boolean
-  /** The Projects saved, which Projects library shows. */
   count: number
-  /** Whether Welcome is the section shown: the cuff weaves by itself only then. */
+  /** The cuff weaves by itself only then. */
   shown?: boolean
 }>()
 const emit = defineEmits<{ makeFirstProject: []; openEditor: []; openSavedProjects: []; startFromStarter: [] }>()
@@ -29,13 +25,12 @@ const { t, locale } = useI18n()
 const heading = computed(() => welcomeHeading(t.value, locale.value))
 const line = computed(() => welcomeLine(t.value, locale.value))
 const promises = computed(() => welcomePromises(t.value))
-/** The Menu row's action, whose name Projects library shows with the count, as the strip's does (ticket 0716). */
+/** The Menu row's action, so Projects library has the same name. */
 const savedProjects = controlAction('saved-projects')
 
 const WAY_IN_SIZES = ['2xl', 'xl'] as const
 
-/** How wide a row's children stand with the gaps between them; centred, an overflow runs off both ends, so the row's
- * own scroll width would count only half of it. */
+/** Centred, an overflow runs off both ends, so the row's own scroll width would count only half of it. */
 function rowWidth(row: HTMLElement | null): number {
   if (!row) return 0
   const children = [...row.children] as HTMLElement[]
@@ -43,8 +38,7 @@ function rowWidth(row: HTMLElement | null): number {
   return children.reduce((width, child) => width + child.offsetWidth, 0) + gap * Math.max(0, children.length - 1)
 }
 
-/** The way in at twice `lg` where both buttons fit on one row, a size down where they don't (a longer language, a
- * narrower screen), and wrapping only where neither fits (ticket 1130). */
+/** A size down where both buttons don't fit on one row, wrapping only where neither size fits. */
 const wayIn = ref<HTMLElement | null>(null)
 const { width: wayInRoom } = useElementSize(wayIn)
 const wayInFit = useFittingForm({
@@ -59,19 +53,16 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
 </script>
 
 <template>
-  <!-- Named by its own heading, as What's inside names its own. -->
   <section class="welcome" :class="{ 'welcome--phone': phone }" aria-labelledby="homepage-welcome" data-testid="homepage-welcome">
     <!-- A sentence, balanced over as many lines as the width asks: `data-wrap-ok` tells the fit check so. -->
-    <!-- The page's one h1 (ticket 0995): the sections under it are h2s. -->
+    <!-- The page's one h1: the sections under it are h2s. -->
     <h1 id="homepage-welcome" class="welcome__heading" data-wrap-ok>{{ heading }}</h1>
     <p class="welcome__line">{{ line }}</p>
-    <!-- The way in, twice the `lg` size: two buttons, so a new visitor's second is Start from a ready design. -->
     <div v-if="!phone" ref="wayIn" class="welcome__way-in" :class="{ 'welcome__way-in--wraps': !wayInFit }">
       <template v-if="isNew">
         <AppButton variant="primary" :size="wayInSize" data-testid="welcome-make-first" @click="emit('makeFirstProject')">
           {{ t.homepage.makeFirstProject }}
         </AppButton>
-        <!-- The first Project, made at once, open on the Project panel's Starter gallery (ticket 0953). -->
         <AppButton :size="wayInSize" icon="frame" data-testid="welcome-start-from-starter" @click="emit('startFromStarter')">
           {{ t.homepage.welcome.startFromStarter }}
         </AppButton>
@@ -86,7 +77,6 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
       </template>
     </div>
     <WelcomeCuff class="welcome__cuff" :shown="shown" />
-    <!-- The promises: an icon, a name and its line each, nothing to press. -->
     <ul v-if="!phone" class="welcome__promises" data-testid="welcome-promises">
       <li v-for="promise in promises" :key="promise.id" class="welcome__promise" :data-testid="`welcome-promise-${promise.id}`">
         <AppIcon class="welcome__promise-icon" :name="promise.icon" :size="18" />
@@ -103,8 +93,6 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
 </template>
 
 <style scoped>
-/* Straight on the page, the box's whole width: the heading, its line and the way in on top, the promises at the foot,
- * and the cuff as big as the room between them gives it. */
 .welcome {
   container: welcome / inline-size;
   display: flex;
@@ -125,15 +113,12 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
   text-wrap: balance;
 }
 
-/* Inter 16 on 24. */
 .welcome__line {
   margin: var(--space-8) 0 0;
   font: 400 1rem/1.5rem var(--font-sans);
   color: var(--body);
 }
 
-/* The two big buttons 16px apart on one row, as wide as they need: a row too wide steps them a size down, and only
-   where neither size fits do they take a row each. */
 .welcome__way-in {
   display: flex;
   gap: var(--space-16);
@@ -154,7 +139,6 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
   margin-top: var(--space-24);
 }
 
-/* The page's width under a hairline: one under another, two by two from 744, four across from 1000, 24px apart. */
 .welcome__promises {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -206,7 +190,7 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
   white-space: nowrap;
 }
 
-/* A phone's section scrolls, so Welcome is only as tall as it is, the cuff its whole width. */
+/* A phone's section scrolls, so Welcome is only as tall as it is. */
 .welcome--phone {
   flex: none;
   padding-top: 0;
@@ -218,7 +202,6 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
   text-align: start;
 }
 
-/* From 744px: the heading 44 on 48, the promises two by two. */
 @container homepage (min-width: 744px) {
   .welcome__heading {
     font-size: var(--welcome-heading-size);
@@ -230,7 +213,6 @@ const wayInSize = computed(() => wayInFit.value ?? 'xl')
   }
 }
 
-/* From 1000px: the promises four across. */
 @container homepage (min-width: 1000px) {
   .welcome__promises {
     grid-template-columns: repeat(4, minmax(0, 1fr));

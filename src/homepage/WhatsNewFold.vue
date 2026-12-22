@@ -14,15 +14,12 @@ import type { NotesSource } from '../services/notesFile'
 import type { AppUpdates } from '../services/offlineShell'
 import { shownDay, whatsNewView } from './whatsNew'
 
-/** The coffee screen's What's new (tickets 0824, 0880, 1047, 1049; Homepage card): closed, its name, the maker's Version
- * and its date; open, what waits for Reload in a dashed box on top, the notes file of the language shown as blocks and
- * release lines (none when it can't be read), then Every change, `CHANGELOG.md`. It starts closed each time it is drawn. */
+/** It starts closed each time it is drawn. */
 const props = defineProps<{
-  /** Reads a language's notes file; none (a test) reads nothing, as a file that can't be read. */
+  /** None (a test) reads nothing, as a file that can't be read. */
   notes?: NotesSource
-  /** Starts open and brought into view once its notes are drawn: "Update ready"'s What's new (ticket 1048). */
+  /** "Update ready"'s What's new: brought into view once its notes are drawn. */
   startOpen?: boolean
-  /** The Offline copy's update, as "Update ready" hears it (ticket 1049): what waits, and the Reload that takes it. */
   updates?: AppUpdates
 }>()
 
@@ -32,14 +29,14 @@ const foldEl = ref<HTMLElement>()
 const notesId = useId()
 const built = computed(() => shownDay(BUILD_DATE, locale.value))
 
-/** The notes file read for a language, null when it couldn't be (read again at the next open); none yet while read. */
+/** Null when it couldn't be read (tried again at the next open); none yet while it is read. */
 const file = shallowRef<{ locale: Locale; notes: NotesFile | null }>()
 watch([open, locale], async ([isOpen, shown]) => {
   if (!isOpen || (file.value?.locale === shown && file.value.notes)) return
   const notes = (await props.notes?.(shown)) ?? null
   if (locale.value === shown) file.value = { locale: shown, notes }
 }, { immediate: true })
-/** What waits, learned in a language through the toast's port, asked again in a language newly shown. */
+/** Asked again in a language newly shown. */
 const waits = shallowRef<{ locale: Locale; waits: WhatWaits }>()
 watch(locale, (shown, _, onCleanup) => {
   const stop = props.updates?.onReady(() => shown, (answer) => (waits.value = { locale: shown, waits: answer }))
@@ -52,10 +49,10 @@ const waiting = computed(() => (waits.value && waits.value.waits !== 'unknown' &
 const view = computed(() =>
   file.value?.notes && file.value.locale === locale.value ? whatsNewView(file.value.notes, waiting.value, locale.value) : null,
 )
-/** The blocks top to bottom, what waits first, so a waiting block is drawn as every other one is. */
+/** What waits comes first, so a waiting block is drawn as every other one is. */
 const items = computed(() => [...(view.value?.waiting ? [{ block: view.value.waiting, waiting: true }] : []), ...(view.value?.items ?? [])])
 
-/** The fold's top at the top of the room it scrolls in, when the fold doesn't fit in what shows of that room. */
+/** Only when the fold doesn't fit in what shows of the room it scrolls in. */
 function bringIntoView(fold: HTMLElement) {
   let room = fold.parentElement
   while (room && !/auto|scroll/.test(getComputedStyle(room).overflowY)) room = room.parentElement
@@ -67,7 +64,7 @@ function bringIntoView(fold: HTMLElement) {
   room.scrollTop += (box.top - shows.top) / scale - parseFloat(getComputedStyle(room).paddingTop || '0')
 }
 
-// Opened by the link, the fold is brought into view once, when its notes have made it as tall as it will be.
+// Once, when its notes have made the fold as tall as it will be.
 let broughtIntoView = false
 watch(
   view,
@@ -126,7 +123,6 @@ watch(
 </template>
 
 <style scoped>
-/* As wide as the band: `panel` fill, a 1px `panel-line` edge, `radius-lg`. */
 .whats-new {
   box-sizing: border-box;
   width: 100%;
@@ -135,7 +131,6 @@ watch(
   border-radius: var(--radius-lg);
 }
 
-/* The whole row is the button: the icon, the name, the Version and its date, and the chevron at the far end. */
 .whats-new__head {
   display: flex;
   align-items: center;
@@ -163,7 +158,7 @@ watch(
   color: var(--accent-strong);
 }
 
-/* The name keeps its line; on the narrowest phones the date goes under the Version rather than the name wrapping. */
+/* On the narrowest phones the date goes under the Version rather than the name wrapping. */
 .whats-new__name {
   flex: none;
 }
@@ -190,7 +185,7 @@ watch(
   transform: rotate(180deg);
 }
 
-/* One grid for the whole fold, so every kind label stands in one column as wide as the widest, each line beside it. */
+/* One grid for the whole fold, so every kind label stands in one column as wide as the widest. */
 .whats-new__body {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -205,7 +200,6 @@ watch(
   row-gap: var(--space-8);
 }
 
-/* A block's heading: the highest Version in it and the day of its newest note. */
 .whats-new__block-head {
   display: flex;
   flex-wrap: wrap;
@@ -251,8 +245,7 @@ watch(
   justify-self: start;
 }
 
-/* What waits for Reload: a box of its own on top, its edge dashed as things not here yet are drawn. It reaches 12px
-   past the fold's column on each side, so its lines start under the blocks' lines. */
+/* It reaches 12px past the fold's column on each side, so its lines start under the blocks' lines. */
 .whats-new__block--waiting {
   margin: 0 calc(-1 * var(--space-12));
   padding: var(--space-10) var(--space-12) var(--space-12);
@@ -273,12 +266,10 @@ watch(
   margin-inline-start: auto;
 }
 
-/* The first row of a kind after another kind: the gap between kinds. */
 .whats-new__note--next-kind {
   margin-top: var(--space-10);
 }
 
-/* A Production release: "Release 2.0.0", its day, then a rule to the far edge, above the blocks it released. */
 .whats-new__release {
   display: flex;
   grid-column: 1 / -1;
@@ -300,8 +291,7 @@ watch(
   background: var(--line-strong);
 }
 
-/* Underlined in `faint` at rest (Homepage card), where a Link elsewhere underlines only on hover; the row's class
-   outweighs the Link's own `text-decoration: none`. */
+/* The row's class outweighs the Link's own `text-decoration: none`. */
 .whats-new .whats-new__history {
   grid-column: 1 / -1;
   justify-self: start;

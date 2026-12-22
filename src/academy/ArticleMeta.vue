@@ -6,8 +6,6 @@ import MatchedText from './MatchedText.vue'
 import { articleChips } from './articleChips'
 import type { ShownArticle } from './articles'
 
-// An Article's meta line (ticket 1394, 1396; Academy card, Article card): its chips and its read time, on a card and
-// in the head of its page.
 /** `terms`: the search's words, marked where they are found. */
 const props = defineProps<{ shown: ShownArticle; terms?: readonly string[] }>()
 const { t, locale } = useI18n()

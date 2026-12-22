@@ -1,26 +1,21 @@
-// The closing note (ADR 0012, spec 1018): one localStorage key shared by the tabs. A write to IndexedDB started as the page
-// hides may not land, a localStorage write always does, so each write not yet landed is noted here, and the next start
-// writes what the note holds before the library loads.
+// A write to IndexedDB started as the page hides may not land, a localStorage write always does: each write not yet
+// landed is noted here, and the next start writes it before the library loads (ADR 0012).
 
 /** @internal Tests read the note under its key. */
 export const CLOSING_NOTE_KEY = 'openbeads:closing-note'
 
-/** A Project whose write had not landed: its stored JSON and its last-save time. */
 export interface NotedProject {
   stored: string
   at: number
 }
 
-/** Everything the note holds: the Projects not yet written and the removals not yet applied. */
 export interface ClosingNote {
   projects: Record<string, NotedProject>
-  /** The ids whose removal had not landed. */
   removed: string[]
 }
 
 type NoteStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
-/** The note as stored; an empty one when there is none or it can't be read. */
 export function readNote(storage: NoteStorage): ClosingNote {
   const empty: ClosingNote = { projects: {}, removed: [] }
   try {
@@ -42,15 +37,13 @@ function writeNote(storage: NoteStorage, note: ClosingNote): void {
   else storage.setItem(CLOSING_NOTE_KEY, JSON.stringify(note))
 }
 
-/** What a tab has under way. */
 export interface NoteEntries {
   projects: Record<string, NotedProject>
   removed: readonly string[]
 }
 
-/** Merges this tab's entries into the note, a Project at a time, so one too large for the note (the browser refuses the
- * write) is left to the write already started and the others are still noted. The newer of two tabs' entries for a
- * Project stays, and a removal wins over a write of the same Project. Synchronous. Answers the entries that made it. */
+/** A Project at a time, so one too large for the note doesn't keep the others out. The newer of two tabs' entries
+ * stays, and a removal wins over a write of the same Project. Answers the entries that made it. */
 export function mergeIntoNote(storage: NoteStorage, entries: NoteEntries): { projects: string[]; removed: string[] } {
   const note = readNote(storage)
   const noted = { projects: [] as string[], removed: [] as string[] }
@@ -81,8 +74,7 @@ export function mergeIntoNote(storage: NoteStorage, entries: NoteEntries): { pro
   return noted
 }
 
-/** Takes this tab's entries out again, once their write has landed: a Project only while the note still holds this tab's
- * entry (another tab may have noted a newer one). */
+/** A Project only while the note still holds this tab's entry: another tab may have noted a newer one. */
 export function takeOutOfNote(storage: NoteStorage, entries: NoteEntries): void {
   try {
     const note = readNote(storage)
@@ -95,7 +87,6 @@ export function takeOutOfNote(storage: NoteStorage, entries: NoteEntries): void 
   }
 }
 
-/** Removes the note, once its entries have been written. */
 export function clearNote(storage: NoteStorage): void {
   try {
     storage.removeItem(CLOSING_NOTE_KEY)

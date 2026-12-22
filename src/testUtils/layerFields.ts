@@ -10,15 +10,12 @@ import type { CanvasLayer, FrameLayer, LayerFields, Project } from '../domain/pr
 import { DEFAULT_BEAD } from '../domain/beads'
 import { DEFAULT_TECHNIQUE } from '../domain/weave'
 
-/** What a test sets on a Project in one go (ticket 0664): the Canvas layer's own fields, the Bead and Letters of
- * every layer, the Frame layer as a sheet (none removes it) and its Row progress, and the Project's own. */
+/** The Bead and Letters go to every layer; `frame` is the sheet (none removes it). */
 export type LayersChange = Partial<Pick<CanvasLayer, 'name' | 'technique' | 'techniqueSettings' | 'beads' | 'orientation'>> &
   Partial<Pick<LayerFields, 'beadId' | 'bead' | 'letters'>> &
   Partial<Pick<FrameLayer, 'rowProgress'>> & { frame?: CanvasSheet | undefined } & Partial<Omit<Project, 'layers'>>
 
-/** The Project with its layers' fields set where given (ticket 0664): the Canvas's own fields (`orientation` carrying
- * the Frame), the Bead and Letters to every layer, `frame` laid as the Frame's sheet (none removes it), `rowProgress` to
- * the Frame. Not stamped. */
+/** `orientation` carries the Frame. Not stamped. */
 export function withLayers(project: Project, change: LayersChange): Project {
   const { name, technique, techniqueSettings, beadId, bead, beads, frame, rowProgress, letters, orientation, ...rest } = change
   let next: Project = { ...project, ...rest }
@@ -32,7 +29,6 @@ export function withLayers(project: Project, change: LayersChange): Project {
   if ('frame' in change) {
     next = withFrameSheet(next, frame && onCanvas(next, frame), { frame: frameIdIn(next) })
   }
-  // The Canvas's turn carries the Frame laid, its rows and all (`withPictureTurned`).
   if (orientation !== undefined) next = withPictureTurned(next, orientation)
   if (rowProgress !== undefined && frameOf(next)) {
     next = withFrameSheet(next, { ...frameOf(next)!, rowProgress }, { frame: frameIdIn(next) })
@@ -47,9 +43,8 @@ export function withLayers(project: Project, change: LayersChange): Project {
   return letters !== undefined ? withLetters(withLetters(next, 'canvas', letters), frameIdIn(next), letters) : next
 }
 
-/** The whole picture turned to `orientation` about the Canvas's origin: the Canvas, and the Frame carried with it, its
- * quarter turn and centre turned as far. Rotate canvas does not carry the Frame
- * (ticket 1188); a test wanting a turned picture builds it so. What is left of a non-quarter angle is the Table turn. */
+/** Turned about the Canvas's origin, the Frame carried with it. Rotate canvas does not carry the Frame; a test
+ * wanting a turned picture builds it so. What is left of a non-quarter angle is the Table turn. */
 export function withPictureTurned(project: Project, orientation: number): Project {
   const [from, to] = [canvasOf(project).orientation, nearestQuarterTurn(orientation)]
   const tableTurn = normalizedOrientation(orientation - to)
@@ -61,8 +56,7 @@ export function withPictureTurned(project: Project, orientation: number): Projec
   return withFrameFields(turned, { angle, centre }, frameIdIn(turned))
 }
 
-/** The Frame layer's sheet alone (ticket 0664): its place, Weave, beads, Folded beads, name, Frame shape, settings and
- * turn, without the layer's id, Bead, Letters and Row progress. What a test that compares a Frame whole expects. */
+/** Without the layer's id, Bead, Letters and Row progress. */
 export function frameSheetOf(project: Pick<Project, 'layers'>): FrameSheet | undefined {
   const frame = frameOf(project)
   if (!frame) return undefined
@@ -70,16 +64,13 @@ export function frameSheetOf(project: Pick<Project, 'layers'>): FrameSheet | und
   return sheet
 }
 
-/** A Project of a bare Canvas (ticket 0664), for a test that hands a reader a bare shape: an upright Canvas of
- * nothing, with no Bead copy, its layers set by `withLayers`. */
+/** An upright Canvas of nothing, for a test that hands a reader a bare shape. */
 export function bareProject(change: LayersChange): Project {
   const canvas: CanvasLayer = { id: 'canvas', name: 'Test', technique: change.technique ?? DEFAULT_TECHNIQUE, beadId: DEFAULT_BEAD.id, beads: {}, orientation: 0 }
   return withLayers({ id: 'test', layers: [canvas], palette: [], createdAt: 0, updatedAt: 0 }, change)
 }
 
-/** A Project's layers read back as one `LayersChange` (ticket 0664), for a test that matches fields by name: the
- * Project's own fields, the Canvas layer's (without its id), the Frame layer's sheet as `frame` and its Row progress
- * (the first row without a Frame). */
+/** For a test that matches fields by name. Row progress is the first row without a Frame. */
 export function layersView(project: Project): LayersChange {
   const { layers: _layers, ...own } = project
   const { id: _id, ...canvas } = canvasOf(project)

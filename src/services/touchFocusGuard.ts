@@ -1,12 +1,10 @@
-// The runtime backstop of ticket 520: on a touch device a phone or tablet's keyboard rises only when the person taps a
-// text field. Lint (no-self-raised-keyboard) closes the doors in our code; this closes a library's or a loophole's.
+// A touch device's keyboard rises only when the person taps a text field. Lint (no-self-raised-keyboard) closes the
+// doors in our code; this closes a library's or a loophole's.
 import { coarsePointer, isTextField } from '../composables/ui/touchKeyboard'
 
-/** How long after a press or key a programmatic focus still counts as the person's doing (a tap that opens a field,
- * then focuses it a tick later). */
+/** A tap can open a field, then focus it a tick later. */
 const GESTURE_WINDOW_MS = 1000
-/** Makes `focus()` on a text field do nothing on a touch device unless a press or key came just before; mouse devices
- * and every other element are untouched. Returns the way to take it off. */
+/** Returns the way to take it off. */
 export function installTouchFocusGuard(win: Window & typeof globalThis = window): () => void {
   const prototype = win.HTMLElement.prototype
   const nativeFocus = prototype.focus

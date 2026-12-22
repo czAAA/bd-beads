@@ -13,12 +13,9 @@ import { academyIndex, stageCounts } from './academyIndex'
 import { findArticles, searchTerms } from './academySearch'
 import type { ShownArticle } from './articles'
 
-// The Academy's index (tickets 1394, 1395, 1409; Academy card, The index and Search): the hero row with its search
-// field, the sticky band holding the stage path (the one filter), then every Article: From pattern to piece by Stage,
-// then The app by area. The chosen Stage and a search both narrow what shows; the path stays during a search.
+// The chosen Stage and a search both narrow what shows; the path stays during a search.
 const props = defineProps<{
   articles: ShownArticle[]
-  /** The stage chosen on the path, if any. */
   chosen?: Stage
 }>()
 const emit = defineEmits<{ choose: [stage: Stage | undefined] }>()
@@ -38,7 +35,7 @@ const appCount = computed(() => total(index.value.areas))
 const shownCount = computed(() => patternCount.value + appCount.value)
 const announcement = computed(() => (searching.value ? count(shownCount.value) : ''))
 
-/** Ends the search and puts the person back in the field. */
+/** Puts the person back in the field. */
 function clear() {
   query.value = ''
   field.value?.focus({ asked: true })
@@ -133,8 +130,6 @@ function clear() {
   flex-direction: column;
 }
 
-/* The filter band: `page-ground` with a 1px `line` edge below, 4px in top and bottom, stuck under the strip so a Stage
- * can be changed from anywhere on the page; above the cards. */
 .academy-index__band {
   position: sticky;
   top: var(--strip-height);
@@ -144,7 +139,6 @@ function clear() {
   border-bottom: 1px solid var(--line);
 }
 
-/* Content starts 32px under the band. */
 .academy-index__content {
   display: flex;
   flex-direction: column;
@@ -152,8 +146,6 @@ function clear() {
   margin-top: var(--space-32);
 }
 
-/* The hero: one row, left-aligned. The title and its line on the left, the search field on the right, 32px away; where
- * the page is narrow the row stays and the field narrows (Academy card, Sizes). */
 .academy-index__hero {
   display: flex;
   align-items: flex-end;
@@ -173,7 +165,7 @@ function clear() {
   margin: 0;
   font: var(--type-serif-heading);
   font-size: var(--welcome-heading-size);
-  line-height: 3rem; /* As the Welcome heading's: 44px on 48. */
+  line-height: 3rem;
   letter-spacing: var(--tracking-serif-heading);
 }
 
@@ -220,7 +212,6 @@ function clear() {
   white-space: nowrap;
 }
 
-/* Nothing found: one quiet line and the way back. */
 .academy-index__empty {
   display: flex;
   flex-direction: column;
@@ -238,7 +229,6 @@ function clear() {
   gap: var(--space-16);
 }
 
-/* A section's head: its name, a 1px `line` rule to the right edge, its count after it. */
 .academy-index__head {
   display: flex;
   align-items: center;
@@ -257,7 +247,6 @@ function clear() {
   font: var(--type-meta);
 }
 
-/* A group's head, one step under the section's: its name, a 1px `line` rule, its count; the grid 8px under it. */
 .academy-index__group {
   display: flex;
   flex-direction: column;
@@ -285,7 +274,6 @@ function clear() {
   font: var(--type-meta-small);
 }
 
-/* Four columns 12px apart; three, then two, where the page is narrower (Academy card, Sizes). */
 .academy-index__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -311,8 +299,6 @@ function clear() {
   }
 }
 
-/* Narrow: the hero row and the band stay as they are, scaled down: smaller gaps, a smaller title, the field narrower,
- * the beads drawn smaller (Academy card, Sizes). */
 @container academy-index (width < 700px) {
   .academy-index__hero {
     gap: var(--space-16);

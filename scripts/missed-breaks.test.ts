@@ -5,7 +5,6 @@ import { dirname, join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { breaksIn, listed, missedBreaks } from './missed-breaks.ts'
 
-/** Each break as `was → became`, without its place. */
 const changes = (source: string, path = 'a.ts') => breaksIn(path, source).map(({ start, end, text }) => `${source.slice(start, end)} → ${text}`)
 
 describe('breaksIn', () => {

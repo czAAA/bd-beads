@@ -6,9 +6,8 @@ import { pagesBase } from '../i18n/addressLocale'
 import { useI18n } from '../i18n/useI18n'
 import { articleHref } from './articles'
 
-// A run of an Article's text (ticket 1392): plain, bold, italic or a link, each from the file's words as text, never
-// as HTML. A link to another Article is written `/academy/<slug>/` in every language and gets the reader's language
-// folder here (ticket 1416); `:icon[name]` draws the app's icon at the size of the text, hidden from screen readers.
+// From the file's words as text, never as HTML. A link to another Article is written `/academy/<slug>/` in every
+// language and gets the reader's language folder here.
 defineProps<{ runs: ArticleText[] }>()
 const { locale } = useI18n()
 </script>
@@ -24,7 +23,7 @@ const { locale } = useI18n()
 </template>
 
 <style scoped>
-/* Sized to the text (1em, over the icon's own rem size) and sitting on its baseline; the space after it in the file is the gap. */
+/* 1em, over the icon's own rem size; the space after it in the file is the gap. */
 .academy-run-icon {
   vertical-align: -0.125em;
 }

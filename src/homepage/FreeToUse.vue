@@ -7,16 +7,13 @@ import { useI18n } from '../i18n/useI18n'
 import FreeList from './FreeList.vue'
 import { freeListGroups } from './freeList'
 
-// Free to use for a new visitor (ticket 0947; Homepage card): with one plan there is no plan tile. The heading and the
-// way in on the left, the whole free list on the right in What's inside's four chapters, every row in view at once, so
-// nothing grows. Both on the list's plain ground (1060), centred in the room. Accounts and Pro wait in the Info button.
+// With one plan there is no plan tile, and every row is in view at once, so nothing grows.
 const emit = defineEmits<{ makeFirstProject: [] }>()
 const { t, locale } = useI18n()
 const plans = computed(() => t.value.homepage.plans)
 const groups = computed(() => freeListGroups(t.value, locale.value))
-/** The chapters in two columns, Draw and Start from something, then Real bead colors and Weave and keep. */
 const columns = computed(() => [groups.value.slice(0, 2), groups.value.slice(2)])
-/** The last chapter, which ends on "More on the way". */
+/** It ends on "More on the way". */
 const lastId = computed(() => groups.value.at(-1)?.id)
 </script>
 
@@ -63,8 +60,7 @@ const lastId = computed(() => groups.value.at(-1)?.id)
 </template>
 
 <style scoped>
-/* Stacked in a tablet's narrow box; from 960 the lead `--free-lead-width` wide beside the list, the two grounds as tall as
- * each other so they read as one piece (ticket 1060). Centred in the room's height while it fits, by the plans section. */
+/* From 960 the two grounds are as tall as each other so they read as one piece. */
 .free-to-use {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -79,8 +75,7 @@ const lastId = computed(() => groups.value.at(-1)?.id)
   }
 }
 
-/* The lead and the list on the same plain ground (ticket 1060): `panel`, a 1px `panel-rule` edge and `radius-lg`, so no
- * line of the section stands on the bead grid. Not a plan tile: no `ink` edge, no strand, no "you are here" (0947). */
+/* So no line of the section stands on the bead grid. */
 .free-to-use__lead,
 .free-to-use__list {
   min-width: 0;
@@ -141,7 +136,6 @@ const lastId = computed(() => groups.value.at(-1)?.id)
   white-space: normal;
 }
 
-/* "forever free:" over the chapters. */
 .free-to-use__list-head {
   margin: 0 0 var(--space-16);
   font: var(--type-meta-small);
@@ -149,7 +143,7 @@ const lastId = computed(() => groups.value.at(-1)?.id)
   text-transform: lowercase;
 }
 
-/* The chapters in two columns from 600, so the list's 17 rows stand in a screen's height. */
+/* Two columns, so the list's 17 rows stand in a screen's height. */
 .free-to-use__columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -175,7 +169,6 @@ const lastId = computed(() => groups.value.at(-1)?.id)
   gap: var(--space-10);
 }
 
-/* A chapter's name as What's inside shows it: its 18px icon in `accent-strong`, the name in `control`, `ink`. */
 .free-to-use__group-name {
   display: flex;
   align-items: center;

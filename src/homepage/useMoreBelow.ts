@@ -1,14 +1,11 @@
 import { readonly, ref, watch } from 'vue'
 import { canScroll } from './useSectionInput'
 
-/** What More below needs of the Homepage: the section shown. */
 export interface MoreBelowDeps {
-  /** The section shown, which may scroll further than its room. */
   shown: () => HTMLElement | undefined
 }
 
-/** More below (tickets 0826, 0870; Homepage card): shows only while the section shown has more to scroll to, on every
- * device. A section that fits whole has no more below; Next says what comes after it. Follows its scroll and size. */
+/** Only while the section shown has more to scroll to. Follows its scroll and size. */
 export function useMoreBelow({ shown }: MoreBelowDeps) {
   const shows = ref(false)
   const measure = () => {

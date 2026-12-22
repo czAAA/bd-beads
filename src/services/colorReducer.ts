@@ -1,11 +1,9 @@
 import { reduceRequested, type ReductionRequest } from '../domain/convertColors'
 import type { ReducedColors } from '../domain/imageColors'
 
-/** Reduces a picture's colors without holding the page (ticket 1163): in a worker where the browser has one, else on the
- * spot (tests, old browsers). Only the latest request is answered: an older one still running is dropped. */
+/** In a worker, so the page isn't held, or on the spot where there is none. Only the latest request is answered. */
 export interface ColorReducer {
   reduce(request: ReductionRequest, done: (reduced: ReducedColors) => void): void
-  /** Drops the request running, if any, and its worker. */
   stop(): void
 }
 

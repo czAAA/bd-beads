@@ -5,15 +5,13 @@ import { numberVar, type Env } from './env'
 import { ApiError } from './errors'
 import { rateLimit, sizeCap } from './guards'
 
-// Devices that opened the app each UTC day (ticket 1209, ADR 0102): counts per day and combination of a ping's four
-// fields in `core`, and nothing else. The handler reads no cookie, address, user agent or `cf` data, and logs none.
+// The handler reads no cookie, address, user agent or `cf` data, and logs none (ADR 0102).
 
 /** Not a tuning knob: the longest valid ping is about 80 bytes, so this only keeps a flood's body out of memory. */
 const OPENED_BODY_CAP_BYTES = 256
 
-/** Takes one place under today's `OPENS_DAILY_LIMIT` and, only if one was free, adds the ping to its combination's
- * row: one batch, so two pings at once can't both take the last place. Past the ceiling nothing is written but the
- * refused ping, once, so the watchdog sees the day it was reached. A ceiling that isn't a number refuses. */
+/** One batch, so two pings at once can't both take the last place. Past the ceiling only the refused ping is
+ * written, once, so the watchdog sees the day it was reached. A ceiling that isn't a number refuses. */
 async function takeOpen(env: Env, ping: OpenPing, now: Date): Promise<boolean> {
   const limit = numberVar(env, 'OPENS_DAILY_LIMIT')
   if (!(limit >= 0)) return false
@@ -34,21 +32,19 @@ async function takeOpen(env: Env, ping: OpenPing, now: Date): Promise<boolean> {
   return opens !== undefined && opens <= limit
 }
 
-/** Seconds from `now` to the next 00:00 UTC, when the day's ceiling starts again. */
+/** 00:00 UTC, when the day's ceiling starts again. */
 function untilMidnight(now: Date): number {
   const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)
   return Math.max(1, Math.ceil((next - now.getTime()) / 1000))
 }
 
-/** Today's total, for the watchdog: the ceiling plus one once a ping was refused. */
+/** The ceiling plus one once a ping was refused. */
 export async function opensToday(env: Env, now: Date): Promise<number> {
   const row = await env.CORE.prepare('SELECT opens FROM open_days WHERE day = ?1').bind(utcDay(now)).first<{ opens: number }>()
   return row?.opens ?? 0
 }
 
-/** `POST /api/opened`: one device opened the app today. `204` with no body; a body not shaped as a ping is `400`
- * before the database is touched; past the day's ceiling, or with none set, a switched-off feature's `503`, waiting
- * until 00:00 UTC. The per-address limit first, then every address together (ticket 1209). */
+/** Past the day's ceiling, or with none set, it answers as a switched-off feature until 00:00 UTC. */
 export const openedRoute: Route = {
   method: 'POST',
   path: '/api/opened',

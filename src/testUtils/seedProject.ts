@@ -6,8 +6,7 @@ import { createProject } from '../domain/createProject'
 import { saveProjects } from '../services/libraryStore'
 import { openNewProject } from './pill'
 
-/** Saves a Loom Project of Toho Cube 1.5mm beads, sized in mm like the New Project form, to start without driving
- * the form. */
+/** In mm, to start without driving the New Project form. */
 export function seedProject(widthMm: number, heightMm: number) {
   const project = createProject({
     technique: 'loom',
@@ -18,7 +17,7 @@ export function seedProject(widthMm: number, heightMm: number) {
   return project
 }
 
-/** Mounts the App on a freshly seeded Project, as if it had been created and then the page reloaded. */
+/** As if it had been created and then the page reloaded. */
 export async function mountWithProject(widthMm: number, heightMm: number, options: Parameters<typeof mount>[1] = {}) {
   seedProject(widthMm, heightMm)
   const wrapper = mount(App, options)
@@ -26,7 +25,6 @@ export async function mountWithProject(widthMm: number, heightMm: number, option
   return wrapper
 }
 
-/** Raises the New Project form if needed, then submits Toho Cube 1.5mm beads. The form states no size (ticket 342). */
 export async function createProjectViaForm(wrapper: ReturnType<typeof mount>, name?: string) {
   await openNewProject(wrapper)
   const sheet = wrapper.get('[data-testid="panel-body"]')

@@ -6,21 +6,18 @@ import { provideAppShell } from '../../composables/shell/useAppShell'
 import type { Project } from '../../domain/project'
 import { memoryServices } from '../../services/memoryServices'
 
-// The editor in What's inside (Homepage card, ticket 0797): the editor's own wiring (ADR 0020) on services of its own in
-// memory, and the shell's own parts drawing on it, so every press in it is real editing of the demo Project. It is
-// AppShell less what belongs to the page: the notice row (nothing here is saved) and the picture drop over the screen.
+// The editor's own wiring on services in memory, so every press in it is real editing. AppShell less what belongs to
+// the page: the notice row (nothing here is saved) and the picture drop over the screen.
 const props = defineProps<{
-  /** The demo's library to start on. */
   projects: Project[]
-  /** Which word its Canvas strip's Expand button reads (ticket 0830); none where the demo has the width already. */
+  /** None where the demo has the width already. */
   expand?: 'expand' | 'collapse'
-  /** An Academy demo: its New Project opens the form (ticket 1418). */
+  /** Its New Project opens the form. */
   form?: boolean
 }>()
 const emit = defineEmits<{
-  /** New Project in its Menu: the demo starts afresh. */
+  /** New Project in its Menu. */
   startAfresh: []
-  /** Expand or Collapse pressed in its Canvas strip. */
   toggleExpand: []
 }>()
 
@@ -29,7 +26,7 @@ const wired = provideAppShell(memoryServices(props.projects), {
 })
 const { announcement, endStroke, endCancelledStroke } = wired.shell
 
-/** The wiring, for the tour to work the demo through the same flows a press reaches. */
+/** For the tour to work the demo through the same flows a press reaches. */
 defineExpose({ wired })
 </script>
 
@@ -45,7 +42,6 @@ defineExpose({ wired })
 </template>
 
 <style scoped>
-/* The demo's shell fills its box, as AppShell fills the screen. */
 .inside-shell {
   position: absolute;
   inset: 0;

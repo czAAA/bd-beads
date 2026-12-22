@@ -1,8 +1,8 @@
 import { onScopeDispose, readonly, ref, type Ref } from 'vue'
 
-/** The stillness on the first section before the nudge plays, in ms. */
+/** Of stillness on the first section, in ms. */
 const NUDGE_WAIT = 1500
-/** The nudge's length, in ms: `--nudge-length`. */
+/** `--nudge-length`, in ms. */
 const NUDGE_LENGTH = 1100
 const STORAGE_KEY = 'openbeads:homepage-scroll-known'
 
@@ -22,20 +22,18 @@ function rememberKnown() {
   }
 }
 
-/** What the nudge needs of the page: whether it is on the first section, and whether motion is reduced. */
 export interface ScrollNudgeDeps {
   onFirst: () => boolean
   reducedMotion: Readonly<Ref<boolean>>
 }
 
-/** The Homepage showing a first-time visitor it scrolls (ticket 0784; Homepage card, the nudge): after a stillness on the
- * first section its section lifts and settles once, and Next's arrow dips. Once per device, and never for a beader who
- * scrolled first; a press or a key first holds it off for the visit. Never under reduced motion. */
+/** Once per device, and never for a beader who scrolled first; a press or a key first holds it off for the visit.
+ * Never under reduced motion. */
 export function useScrollNudge({ onFirst, reducedMotion }: ScrollNudgeDeps): {
   nudging: Readonly<Ref<boolean>>
   /** The page moved, or the beader tried to move it: they know it scrolls. */
   scrolled: () => void
-  /** A press or a key: not a sign they know it scrolls, so not remembered, but the visit is not still. */
+  /** Not a sign they know it scrolls, so not remembered, but the visit is not still. */
   acted: () => void
 } {
   const nudging = ref(false)

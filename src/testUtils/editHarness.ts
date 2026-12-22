@@ -6,8 +6,7 @@ import { useUndoHistory } from '../composables/project/useUndoHistory'
 import { changedBeadCount } from '../domain/beadsSinceFile'
 import type { Layered } from '../domain/layerRecord'
 
-/** A real Edit and Undo history over one in-memory Project, so a flow's test asserts what a person would see.
- * Only the app's own seams are spies. */
+/** Only the app's own seams are spies. */
 export function editHarness(initial: Project | undefined, { readOnly }: { readOnly?: () => boolean } = {}) {
   // A ref, so the computeds of the flow under test follow each Edit like the app's reactive Project.
   const project = shallowRef(initial)
@@ -18,7 +17,7 @@ export function editHarness(initial: Project | undefined, { readOnly }: { readOn
   const flushPendingSave = vi.fn()
   const onRowsHeld = vi.fn()
   const currentProject = () => project.value
-  /** Beads since last file as the shell counts it (ticket 0796), from what Edit, Undo and Redo report. */
+  /** As the shell counts it, from what Edit, Undo and Redo report. */
   const counted = { beads: 0 }
   const countChange = (before: Layered, after: Layered, sign: 1 | -1) => {
     counted.beads += sign * changedBeadCount(before, after)
