@@ -5,9 +5,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import type { ConvertImageWizard } from './useConvertImageWizard'
 
-/** The converter's file inputs, one way in wherever they stand (the drop zone, Replace's menu; ticket 0896): what they
- * accept, whether Take photo is offered (a finger is the main pointer), a picked file handed to the wizard's one
- * validation and decode, and the refused file's message in the app's language. */
+/** One way in wherever the converter's file inputs stand. Take photo is offered where a finger is the main pointer. */
 export function useConvertFileInput(wizard: ConvertImageWizard) {
   const { t, locale } = useI18n()
   return {

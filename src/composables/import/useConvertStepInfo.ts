@@ -3,8 +3,7 @@ import type { ConvertImageWizard } from './useConvertImageWizard'
 import type { ConvertStep } from './useConvertSteps'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** A step's Step info as it is asked (ticket 1388): the step, whether its grid is the Canvas's, and whether it opened by
- * itself (it then offers "Don't show again"). */
+/** Opened by itself, it offers "Don't show again". */
 export interface StepInfoAsked {
   step: ConvertStep
   onCanvas: boolean
@@ -15,15 +14,14 @@ export interface StepInfoAsked {
 export type ConvertStepInfo = ReturnType<typeof useConvertStepInfo>
 
 export interface ConvertStepInfoDeps extends Pick<FlowDeps, 'dialogs'> {
-  /** The converter run showing, if any: each is one run. */
+  /** Each converter run is a session of its own. */
   session: Readonly<Ref<ConvertImageWizard | undefined>>
-  /** "Don't show again" ticked on Grid's Step info, kept on the device: it no longer opens by itself. */
+  /** "Don't show again" ticked on Grid's Step info: it no longer opens by itself. */
   gridStepInfoOff: Ref<boolean>
 }
 
-/** Each converter step's Step info (ticket 1388; ConvertImage card, Step info), opened through the dialog registry: from
- * its Step info button, or Grid's by itself the first time a run enters Grid, straight in with its panel. Never by itself
- * on the Canvas, whose grid is set, nor once "Don't show again" is ticked; Back and Next in a run don't bring it back. */
+/** Grid's opens by itself the first time a run enters Grid, straight in with its panel, but never on the Canvas,
+ * whose grid is set. Back and Next in a run don't bring it back. */
 export function useConvertStepInfo({ dialogs, session, gridStepInfoOff }: ConvertStepInfoDeps) {
   const asked = dialogs.question<StepInfoAsked>('convert-step-info')
   /** The run that has shown Grid's by itself. */
@@ -39,7 +37,6 @@ export function useConvertStepInfo({ dialogs, session, gridStepInfoOff }: Conver
     },
     { flush: 'sync' },
   )
-  // A run that ends takes its Step info with it.
   watch(session, () => (asked.value = undefined), { flush: 'sync' })
 
   return proxyRefs({

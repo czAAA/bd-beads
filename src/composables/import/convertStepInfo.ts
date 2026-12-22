@@ -2,10 +2,9 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import type { Translations } from '../../i18n/translations'
 import type { ConvertStep } from './useConvertSteps'
 
-/** A section of a converter step's panel that explains itself (ticket 1388). */
 export type StepSection = 'picture' | 'beadAndTechnique' | 'size' | 'background' | 'backgroundTool' | 'beadsAndColors' | 'colorByColor'
 
-/** Each step's sections, in the panel's order: Crop's is the same picture section as Picture's. */
+/** Crop's is the same picture section as Picture's. */
 const SECTIONS: Record<ConvertStep, readonly StepSection[]> = {
   picture: ['picture'],
   crop: ['picture'],
@@ -17,7 +16,6 @@ const SECTIONS: Record<ConvertStep, readonly StepSection[]> = {
 
 type Words = Translations['convertImage']['wizard']
 
-/** A section's label, as the panel shows it. */
 export function sectionLabel(words: Words, section: StepSection): string {
   const labels: Record<StepSection, string> = {
     picture: words.pictureLabel,
@@ -31,8 +29,7 @@ export function sectionLabel(words: Words, section: StepSection): string {
   return labels[section]
 }
 
-/** A section's one text (ConvertImage card, Step info): its Step info entry and its Info tooltip button's Tooltip. On the
- * Canvas (`onCanvas`) the grid's bead and size are the Canvas's. */
+/** On the Canvas (`onCanvas`) the grid's bead and size are the Canvas's. */
 export function sectionText(words: Words, section: StepSection, onCanvas: boolean): string {
   const info = words.stepInfo
   const texts: Record<StepSection, string> = {
@@ -47,8 +44,7 @@ export function sectionText(words: Words, section: StepSection, onCanvas: boolea
   return texts[section]
 }
 
-/** A step's Step info: its overview, then one entry per section. Picture's overview names the device's paste key, or on
- * touch none. */
+/** Picture's overview names the device's paste key, or on touch none. */
 export function stepInfoOf(words: Words, step: ConvertStep, how: { onCanvas: boolean; touch: boolean; pasteKey: string }) {
   const info = words.stepInfo
   const overviews: Record<ConvertStep, string> = {
