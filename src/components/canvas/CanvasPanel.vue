@@ -61,7 +61,7 @@ const {
   convertSession,
   convertStepInfo,
   readClipboardImage,
-  onCloseConvertImage,
+  onClosePage,
   onCreateConvertImage,
   openPanel,
   onSelectPanel,
@@ -69,50 +69,10 @@ const {
   openMenuOnForm,
   deletedProjectName,
   onOpenLibrary,
-  libraryView,
-  onSetLibraryView,
-  onCloseLibrary,
-  projects,
-  sealed,
-  shelf,
-  deletedItems,
-  onRestoreDeleted,
-  onDeleteNow,
-  onEmptyDeleted,
-  onSelectProjectFromLibrary,
-  onRequestRemove,
-  onDuplicateProject,
-  projectSort,
-  onSetProjectSort,
-  projectSortReversed,
-  onSetProjectSortReversed,
-  libraryLinkedFiles,
-  deviceMakerName,
-  onSaveDeviceMakerName,
-  librarySize,
-  activityLog,
-  activitySince,
-  activityOpen,
-  onSaveAndDelete,
-  onRenameLibraryProject,
-  onSaveLibraryProjectFile,
-  onSaveProjectsFile,
-  onDeleteProjects,
-  onNewProjectFromLibrary,
-  onConvertImageFromLibrary,
-  onExportLibraryFile,
-  onRequestDeleteAllProjects,
-  onPasteMotif,
-  onRemoveMotif,
-  onSaveMotifFile,
   onSaveFrameMotif,
   onAddFrameToShelf,
-  onSaveShelfFile,
-  onRenameMotif,
-  onMoveMotif,
-  onMakeProjectFromLibrary,
-  onAddMotifAsFrame,
   activeProject,
+  holdsOneProject,
   openElsewhere,
   projectLabel,
   toasts,
@@ -603,7 +563,7 @@ const drawingStyle = computed(() => {
         :zoom-percent="onEditor ? stripZoomPercent : undefined"
         @select-panel="onSelectPanel"
         @toggle-expand="onToggleDemoExpand"
-        @close="page === 'library' ? onCloseLibrary() : onCloseConvertImage()"
+        @close="onClosePage"
         @rotate-canvas="onRotateCanvas"
         @toggle-rulers="toggleRulers"
         @open-shelf="onOpenShelf"
@@ -649,7 +609,7 @@ const drawingStyle = computed(() => {
           <!-- Where Projects are kept (tickets 0725, 0798, FirstRunHints card): over an empty Project, gone with
             the first bead. -->
           <Transition name="first-run-hints">
-            <FirstRunHints v-if="emptyProject" :installed-hint="installedApart && projects.length + sealed.length <= 1" />
+            <FirstRunHints v-if="emptyProject" :installed-hint="installedApart && holdsOneProject" />
           </Transition>
 
           <div class="app-shell__canvas-row">
@@ -882,66 +842,12 @@ const drawingStyle = computed(() => {
           :step-info="convertStepInfo"
           :read-clipboard-image="readClipboardImage"
           class="app-shell__page app-shell__page--to-bottom"
-          @close="onCloseConvertImage"
+          @close="onClosePage"
           @create="onCreateConvertImage"
         />
 
         <!-- The Projects library fills it the same way, to the bottom (ticket 1314). -->
-        <LibraryPage
-          v-if="page === 'library'"
-          :projects="projects"
-          :sealed="sealed"
-          :active-project-id="activeProject?.id"
-          :shelf="shelf"
-          :add-frame="activeProject ? { off: framesFull(activeProject) ? framesFullReason(t, locale) : undefined } : undefined"
-          :deleted="deletedItems"
-          :view="libraryView"
-          :linked-files="libraryLinkedFiles"
-          :sort="projectSort"
-          :sort-reversed="projectSortReversed"
-          :project-bytes="librarySize.projectBytes.value"
-          :motif-bytes="librarySize.motifBytes.value"
-          :library-bytes="librarySize.total.value"
-          :deleted-bytes="librarySize.deletedBytes.value"
-          :persisted="librarySize.persisted.value"
-          :pressed="librarySize.pressed.value"
-          :activity="activityLog"
-          :activity-since="activitySince ?? undefined"
-          :activity-open="activityOpen"
-          :maker-name="deviceMakerName"
-          @save-maker-name="onSaveDeviceMakerName"
-          :drawn-elsewhere-id="openElsewhere ? activeProject?.id : undefined"
-          class="app-shell__page app-shell__page--to-bottom"
-          @update:view="onSetLibraryView"
-          @update:sort="onSetProjectSort"
-          @update:sort-reversed="onSetProjectSortReversed"
-          @update:activity-open="activityOpen = $event"
-          @close="onCloseLibrary"
-          @select="onSelectProjectFromLibrary"
-          @remove="onRequestRemove"
-          @duplicate="onDuplicateProject"
-          @rename="onRenameLibraryProject"
-          @save-project-file="onSaveLibraryProjectFile"
-          @save-projects-file="onSaveProjectsFile"
-          @delete-projects="onDeleteProjects"
-          @new-project="onNewProjectFromLibrary"
-          @convert-image="onConvertImageFromLibrary"
-          @import-file="onImportFile"
-          @export-all="onExportLibraryFile"
-          @delete-all="onRequestDeleteAllProjects"
-          @paste-motif="onPasteMotif"
-          @remove-motif="onRemoveMotif"
-          @save-motif-file="onSaveMotifFile"
-          @make-project="onMakeProjectFromLibrary"
-          @add-motif-frame="onAddMotifAsFrame"
-          @save-shelf="onSaveShelfFile"
-          @rename-motif="onRenameMotif"
-          @move-motif="onMoveMotif"
-          @restore-deleted="onRestoreDeleted"
-          @delete-now="onDeleteNow"
-          @empty-deleted="onEmptyDeleted"
-          @save-and-delete="onSaveAndDelete"
-        />
+        <LibraryPage v-if="page === 'library'" class="app-shell__page app-shell__page--to-bottom" />
 
         <!-- Short-lived results (ticket 76, 429): top-right of the canvas box, under the strip, stacking downward. -->
         <ToastRegion

@@ -71,7 +71,6 @@ import { useRemoveColorFlow } from '../palette/useRemoveColorFlow'
 import { useReplaceBeadFlow } from '../palette/useReplaceBeadFlow'
 import { useRowOps } from '../project/useRowOps'
 import { useRowInView } from '../canvas/useRowInView'
-import type { ProjectSort } from '../../domain/projectSort'
 import { useDuplicateProject } from '../project/useDuplicateProject'
 import { useLinkedFileNames } from '../project/useLinkedFileNames'
 import { SHELF_SECTION_ID, useShelfFlow } from '../project/useShelfFlow'
@@ -1255,11 +1254,12 @@ function wireAppShell(services: Services, options: ShellOptions) {
     announce: (beads) => announce(fillBlanks(t.value.saveReminder.announce, { count: groupThousands(beads, locale.value) })),
   })
 
+  const closePage = () => (appPage.page.value === 'library' ? appPage.leave() : convertImage.onClose())
   if (!demo) {
     usePageZoomLock()
     useViewportGuard()
     // The browser's Back is the converter's Close, and a reload or closing the tab asks while it holds a setup (0861).
-    useBackClosesPage({ page: appPage.page, close: () => (appPage.page.value === 'library' ? appPage.leave() : convertImage.onClose()) })
+    useBackClosesPage({ page: appPage.page, close: closePage })
     const unloadGuard = useUnloadGuard()
     unloadGuard.askWhile(() => appPage.guarded.value)
     // While the last save failed the latest change is only on screen, so a reload or closing the tab asks too (0858).
@@ -1391,11 +1391,11 @@ function wireAppShell(services: Services, options: ShellOptions) {
       /** Opens Convert image with a picture already set: the demo tour's way in, where New Project would empty the demo. */
       onPictureForConvert: convertImage.onPicture,
       readClipboardImage: services.readClipboardImage,
-      onCloseConvertImage: convertImage.onClose,
+      onClosePage: closePage,
       onCreateConvertImage: convertImage.onCreate,
       // The library and the panels the strip opens
-      projects,
       activeProject,
+      holdsOneProject: computed(() => projects.value.length + sealed.value.length <= 1),
       /** Open in another tab (ticket 0937): the Tool pill's tools are off. */
       openElsewhere,
       projectLabel,
@@ -1406,59 +1406,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       deletedProjectName: deleteProject.deletedName,
       onOpenLibrary,
       onImportFile: importFile.onFile,
-      /** The Projects library page (ticket 1314): what it lists, and the actions its rows and rail ask for. */
-      libraryView,
-      onSetLibraryView: (view: LibraryView) => (libraryView.value = view),
-      onCloseLibrary: () => void appPage.leave(),
-      sealed,
-      shelf: shelfFlow.shelf,
-      /** Recently deleted on the library page (ticket 1318). */
-      deletedItems: recentlyDeleted.items,
-      onRestoreDeleted: (id: string) => void recentlyDeleted.restore(id),
-      onDeleteNow: (id: string) => void recentlyDeleted.drop(id),
-      onEmptyDeleted: () => void recentlyDeleted.empty(),
-      onSelectProjectFromLibrary: (id: string) => savedProjectConfirms.onRequestSwitch(id, showEditor),
-      onRequestRemove: deleteProject.onDelete,
-      onDuplicateProject: (id: string) => void duplicateFlow.duplicate(id),
-      libraryLinkedFiles,
-      /** The sizes and storage state of the library page (ticket 1319), and the nudge's Save to file & delete. */
-      librarySize,
-      /** The Activity map of the library page (ticket 1321): the log, the day its "Last year" starts from (1327) and
-       * whether the map is open. */
-      activityLog: activity.log,
-      activitySince: activity.since,
-      activityOpen: services.devicePreferences.get('activityOpen'),
-      onSaveAndDelete: (id: string) => void manageProject.onSaveAndDeleteProject(id),
-      /** The Projects list's order on the library page (ticket 1315), kept on the device. */
-      projectSort: services.devicePreferences.get('projectSort'),
-      /** The library page's maker's name for this device (ticket 1383): saving it also fills the Projects that have none. */
-      deviceMakerName,
-      onSaveDeviceMakerName: defaultMakerName.onSave,
-      onSetProjectSort: (sort: ProjectSort) => (services.devicePreferences.get('projectSort').value = sort),
-      projectSortReversed: services.devicePreferences.get('projectSortReversed'),
-      onSetProjectSortReversed: (reversed: boolean) => (services.devicePreferences.get('projectSortReversed').value = reversed),
-      onRenameLibraryProject: (id: string, name: string) => manageProject.onRenameProject(name, id),
-      onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
-      /** The library page's Select mode (ticket 1320): the chosen Projects in one library file, or all to Recently deleted. */
-      onSaveProjectsFile: (ids: readonly string[]) => void exportFlow.onExportProjectsFile(ids),
-      onDeleteProjects: deleteProject.onDeleteMany,
-      onNewProjectFromLibrary,
-      onConvertImageFromLibrary: () => void afterLeaving(convertImage.open)(),
-      onExportLibraryFile: exportFlow.onExportLibraryFile,
-      onRequestDeleteAllProjects: manageProject.onRequestDeleteAllProjects,
-      onPasteMotif: afterLeaving(onPasteMotif),
-      onRemoveMotif: (id: string) => void shelfFlow.remove(id),
-      onSaveMotifFile: (id: string) => void shelfFlow.saveMotif(id),
       onSaveFrameMotif: (frame?: FrameRef) => void shelfFlow.saveFrame(frame),
       onAddFrameToShelf: (frame?: FrameRef) => void shelfFlow.addFrame(frame),
-      onSaveShelfFile: () => void shelfFlow.saveShelf(),
-      onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
-      onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
-      onAddMotifAsFrame: afterLeaving(onAddMotifAsFrame),
-      onMakeProjectFromLibrary: (id: string) => {
-        shelfFlow.makeProject(id)
-        showEditor()
-      },
       toasts,
       dismissToast,
       /** The save ring (ticket 0796): shown, its label, the count and last file it tells, and Save. */
@@ -1641,6 +1590,38 @@ function wireAppShell(services: Services, options: ShellOptions) {
       expandedContent,
       onToggleFrameExpand,
       onExpandedMeasured,
+    },
+    library: {
+      projects,
+      sealed,
+      activeProject,
+      openElsewhere,
+      appPage,
+      libraryView,
+      libraryLinkedFiles,
+      librarySize,
+      shelfFlow,
+      recentlyDeleted,
+      activity,
+      activityOpen: services.devicePreferences.get('activityOpen'),
+      projectSort: services.devicePreferences.get('projectSort'),
+      projectSortReversed: services.devicePreferences.get('projectSortReversed'),
+      deviceMakerName,
+      defaultMakerName,
+      deleteProject,
+      manageProject,
+      duplicateFlow,
+      exportFlow,
+      importFile,
+      onSelectProject: (id: string) => savedProjectConfirms.onRequestSwitch(id, showEditor),
+      onNewProject: onNewProjectFromLibrary,
+      onConvertImage: afterLeaving(convertImage.open),
+      onPasteMotif: afterLeaving(onPasteMotif),
+      onAddMotifAsFrame: afterLeaving(onAddMotifAsFrame),
+      onMakeProject: (id: string) => {
+        shelfFlow.makeProject(id)
+        showEditor()
+      },
     },
     /** The panels over the canvas box (AppPanels): Menu with New Project and the Projects library, Project, and the
      * Frame panel. Each control only asks; the flows do the work. */
@@ -1873,6 +1854,7 @@ type Wired = ReturnType<typeof wireAppShell>
 export type ShellFrameContext = Wired['shell']
 /** What CanvasPanel draws on. */
 export type CanvasContext = Wired['canvas']
+export type LibraryPageContext = Wired['library']
 /** What AppPanels draws on. */
 export type PanelsContext = Wired['panels']
 /** What AppDialogs draws on. */
@@ -1882,8 +1864,12 @@ export type DialogsContext = Wired['dialogs']
 // draw, and a part can be mounted on its own under the real wiring (testUtils/shellHost).
 const shellKey: InjectionKey<ShellFrameContext> = Symbol('shellFrame')
 const canvasKey: InjectionKey<CanvasContext> = Symbol('canvasContext')
+const libraryKey: InjectionKey<LibraryPageContext> = Symbol('libraryPageContext')
 const panelsKey: InjectionKey<PanelsContext> = Symbol('panelsContext')
 const dialogsKey: InjectionKey<DialogsContext> = Symbol('dialogsContext')
+
+/** @internal The page's tests mount it with a context of their own. */
+export const provideLibraryPage = (context: LibraryPageContext) => provide(libraryKey, context)
 
 /** Wires the app and shares each part's context with the components below the caller; call once, from the root
  * component's setup. */
@@ -1891,6 +1877,7 @@ export function provideAppShell(services: Services = browserServices, options: S
   const wired = wireAppShell(services, options)
   provide(shellKey, wired.shell)
   provide(canvasKey, wired.canvas)
+  provideLibraryPage(wired.library)
   provide(panelsKey, wired.panels)
   provide(dialogsKey, wired.dialogs)
   provide(devicePreferencesKey, services.devicePreferences)
@@ -1910,6 +1897,7 @@ function injected<T>(key: InjectionKey<T>, name: string): T {
 export const useShellFrame = () => injected(shellKey, 'useShellFrame')
 /** CanvasPanel's context. */
 export const useCanvasContext = () => injected(canvasKey, 'useCanvasContext')
+export const useLibraryPage = () => injected(libraryKey, 'useLibraryPage')
 /** AppPanels' context. */
 export const usePanelsContext = () => injected(panelsKey, 'usePanelsContext')
 /** AppDialogs' context. */
