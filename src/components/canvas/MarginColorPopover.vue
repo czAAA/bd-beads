@@ -14,7 +14,6 @@ const props = defineProps<{
   anchor: HTMLElement | undefined
   /** The margin's Auto follows this Project's Canvas's Background. */
   project: Project
-  /** Its Background is the second row. */
   frame: FrameId
   actions: FrameActions
 }>()

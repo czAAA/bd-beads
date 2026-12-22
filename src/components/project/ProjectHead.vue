@@ -53,7 +53,6 @@ const stateText = computed(() =>
       : fillBlanks(t.value.panels.project.notSaved, { reason: t.value.panels.project.saveRefused }),
 )
 
-/** A layer is over the Fill cap. */
 const huge = computed(() => hasHugeLayer(props.project))
 
 const since = computed<SinceFile>(() => props.sinceFile ?? { beads: 0 })

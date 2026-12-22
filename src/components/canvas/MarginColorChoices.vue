@@ -11,7 +11,6 @@ import type { FrameActions } from './frameActions'
 const props = defineProps<{
   /** The margin's Auto follows this Project's Canvas's Background. */
   project: Project
-  /** Its Background is the second row. */
   frame: FrameId
   actions: Pick<FrameActions, 'setBackground'>
   /** Labels in the rail's style, without the line saying what the margin is. */

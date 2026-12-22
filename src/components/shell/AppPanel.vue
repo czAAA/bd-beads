@@ -112,7 +112,6 @@ const dropdownStyle = computed(() => ({
   ...(inSub.value && props.subWidth ? { width: props.subWidth } : props.width ? { width: props.width } : {}),
 }))
 
-// Told once, as the box first has its place.
 let told = false
 watch(placed, (style) => {
   if (told || style.opacity === '0') return

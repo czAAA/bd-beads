@@ -93,7 +93,6 @@ const sheetStyle = computed(() => {
   return { left: `${sheet.left}px`, top: `${sheet.top}px`, width: `${sheet.width}px`, height: `${sheet.height}px`, '--margin-line': canvas.projectTheme.value.margin.line, ...leaning }
 })
 
-/** What the canvas draws the sheet in too. */
 const form = computed<MarginForm>(() => marginForm(props.anchor.band))
 /** The band's row and the foot are laid out in the drafting sheet's px and scaled with the beads, so the fitting
  * below measures in those px too. */
@@ -358,7 +357,6 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
       </div>
     </div>
 
-    <!-- Every Frame tool is a press away at any zoom. -->
     <div
       v-if="handleShown"
       class="margin-sheet__handle"

@@ -54,7 +54,6 @@ function tip(day: string, count: number): string {
   return fillBlanks(pluralForm(locale.value, count, t.value.projects.activityDay), { day: words, projects }, optional)
 }
 
-/** A day pressed again lets go of it. */
 const press = (day: string) => emit('update:day', props.day === day ? undefined : day)
 </script>
 

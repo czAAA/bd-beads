@@ -40,7 +40,6 @@ function draw() {
   const turns = strip ? (laidTurnOf(laid, firstFrameId(laid)) / 90 + (props.upright && props.starter.measure === 'band' ? 1 : 0)) % 4 : 0
   const drawn = strip ? withLaidTurn(laid, 0, firstFrameId(laid)) : laid
   const space = spaceOf(drawn, false, firstFrameId(drawn))
-  // As shown, turned.
   const width = turns % 2 === 1 ? space.extent.height : space.extent.width
   const height = turns % 2 === 1 ? space.extent.width : space.extent.height
   const zoom = props.drawnPx / Math.max(width, height)

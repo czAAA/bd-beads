@@ -30,7 +30,6 @@ function start() {
   void nextTick(() => field.value?.focus({ select: true, asked: true }))
 }
 
-/** Nothing typed, or the letter it had, changes nothing. */
 function commit() {
   if (!editing.value) return
   editing.value = false

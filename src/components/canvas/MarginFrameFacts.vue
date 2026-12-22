@@ -38,9 +38,7 @@ const estimate = computed(() => {
   return `≈ ${formatSizeMm(estimatedSizeMm(layer.value, bead.value, layer.value.technique), units, locale.value)}`
 })
 
-/** Past this many colors the legend reads "+n". */
 const LEGEND_MAX = 8
-/** In the Palette's order. */
 const legend = computed(() => {
   const palette = projectPalette(props.project)
   const slot = (hex: string) => {

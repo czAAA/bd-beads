@@ -112,7 +112,6 @@ export interface SurfaceOverlayDeps {
   touchInput: Ref<boolean>
   hotHandle: Ref<HandleId | undefined>
   hotFrame: Ref<FrameId | undefined>
-  /** Of the Selection, or else of the Mirror's Canvas Area. */
   hotAreaHandle: Ref<HandleId | undefined>
   marginOpacity: Ref<number>
   rowMotion: Ref<RowMotion | undefined>

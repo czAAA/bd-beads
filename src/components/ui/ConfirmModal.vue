@@ -15,7 +15,6 @@ withDefaults(
     confirmLabel?: string
     /** Off for a confirmation that only moves the person along. */
     confirmDanger?: boolean
-    /** In place of `confirmLabel`: each says its own danger. */
     choices?: readonly Choice[]
     /** The first one that can be picked otherwise. */
     defaultChoice?: string

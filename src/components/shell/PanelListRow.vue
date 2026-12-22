@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// One button named by the words it shows; a `still` row only shows.
 defineProps<{ name: string; sub?: string; active?: boolean; selectTestid?: string; still?: boolean; wraps?: boolean }>()
 const emit = defineEmits<{ select: [] }>()
 </script>

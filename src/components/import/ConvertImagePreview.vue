@@ -927,7 +927,6 @@ onBeforeUnmount(() => {
   font-variant-numeric: tabular-nums;
 }
 
-/* Only the background's chip takes a press. */
 .convert-preview__chips {
   position: absolute;
   top: var(--space-14);

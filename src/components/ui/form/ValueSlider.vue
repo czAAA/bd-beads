@@ -11,7 +11,6 @@ const props = defineProps<{
   min: number
   max: number
   value: string
-  /** What a screen reader hears for the value. */
   valuetext: string
   minLabel: string
   maxLabel: string

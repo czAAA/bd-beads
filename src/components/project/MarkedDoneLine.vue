@@ -6,7 +6,6 @@ import { useI18n } from '../../i18n/useI18n'
 defineProps<{
   /** Its button's is this with `-reset`. */
   testid: string
-  /** The size's line where none is given. */
   line?: string
 }>()
 const emit = defineEmits<{ 'reset-progress': [] }>()

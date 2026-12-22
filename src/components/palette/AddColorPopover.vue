@@ -40,7 +40,6 @@ watch(tab, async (now) => {
   customPanel.value?.focus()
 })
 
-/** Starts on the Palette's own Bead each time it opens. */
 beadColors?.resetChooser?.()
 watch(() => beadColors?.chooser?.bead.value?.id, () => void beadColors?.chooser?.load(), { immediate: true })
 onBeforeUnmount(() => {

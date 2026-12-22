@@ -33,7 +33,6 @@ const props = defineProps<{
   /** What `+` and `−` stay within. */
   limits: WidthLimits
   opacity: OpacityStep
-  /** Its Tooltip body, or why it is off. */
   frameBody: string
   frameOff?: string
   /** Its Tooltip body, or why it is off; pressed while its popover is open. */

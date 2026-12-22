@@ -92,7 +92,6 @@ useOverlayLayer({
   close: () => (touched ? take() : emit('cancel')),
   onOutsidePress: take,
   keepsPress: (event) => event.target instanceof Element && event.target.closest(props.swatchSelector ?? PALETTE_SWATCH) !== null,
-  // The Custom button toggles the picker itself.
   isOpener: (target) => target.closest('[data-testid="custom-color-button"]') !== null,
 })
 const focus = () => wheelEl.value?.focus()

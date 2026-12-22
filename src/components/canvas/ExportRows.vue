@@ -40,7 +40,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const projectFile = controlAction('save-project-file')
-/** Needs something drawn. */
 const nothingToFit = computed(() => fitToDrawing(props.project) === undefined)
 const frames = computed(() => framesOf(props.project))
 const chosen = computed(() => (props.frame && frameById(props.project, props.frame) ? props.frame : lastEditedFrameId(props.project)))

@@ -53,7 +53,6 @@ const emit = defineEmits<{ submit: [choice: StarterProjectChoice] }>()
 const { t, locale } = useI18n()
 
 const name = ref('')
-/** Pre-filled from the Starter. */
 const technique = ref<Technique>(props.starter.weave.technique)
 const settings = ref<TechniqueSettings>({ ...props.starter.weave.techniqueSettings })
 const beadId = ref(STARTER_BEAD_ID)
@@ -102,7 +101,6 @@ function sizeWords(size: StarterSize): { label: string; less: string; more: stri
   return { label: words.label, less: words.less, more: words.more, hint: hint ?? '' }
 }
 
-/** With the other sizes as they are. */
 function rangeOf(size: StarterSize): { min: number; max: number } {
   return starterSizeRanges(props.starter, sizes, weave.value)[size.id]!
 }

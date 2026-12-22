@@ -26,7 +26,6 @@ const props = withDefaults(defineProps<{
   activeTool: Tool
   hasClipboard?: boolean
   pasteArmed?: boolean
-  /** Its tile is lit, whatever tool is active. */
   mirrorOn?: boolean
   /** Its tile is lit, and the Select tile it runs under is not. */
   mirrorMarking?: boolean

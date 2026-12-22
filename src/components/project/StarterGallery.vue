@@ -27,7 +27,6 @@ interface Card {
   open: () => void
 }
 
-/** Counted as its picture is drawn. */
 const CARD_BEAD = findBead(STARTER_BEAD_ID) ?? DEFAULT_BEAD
 
 const shown = computed(() => STARTER_CATEGORIES.find((category) => category.id === props.category))

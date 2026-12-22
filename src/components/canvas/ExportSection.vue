@@ -101,7 +101,6 @@ const highPngDpi = computed(() => {
   const dpi = pngDpiFor('high')
   return dpi < PNG_DPI_BY_QUALITY.high ? dpi : undefined
 })
-/** The dpi each stop draws the picture at on this device. */
 const qualityHint = computed(() => ({
   label: t.value.frame.qualityHintLabel,
   body: fillBlanks(t.value.frame.qualityHint, { low: pngDpiFor('low'), medium: pngDpiFor('medium'), high: pngDpiFor('high') }),
@@ -140,7 +139,6 @@ function onRename(name: string) {
 /** Kept on this device: the rail's row and the panel's section are one. */
 const settings = usePanelSection(() => 'export:settings', () => true)
 const makerOpen = ref(false)
-/** Motif waits for a bead drawn in the Frame. */
 const motifEmpty = computed(() => Object.keys(frame.value?.beads ?? {}).length === 0)
 const files = computed(() => !props.rail && props.scope !== 'settings')
 const exportBusy = computed(() => !!props.exporting)

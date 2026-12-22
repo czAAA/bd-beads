@@ -125,7 +125,6 @@ async function openNewProject() {
   context?.openSub()
 }
 
-/** In the editor it is an App page, which closes this panel. */
 function openSavedProjects() {
   emit('saved-projects')
   if (libraryHere.value) context?.openSub()

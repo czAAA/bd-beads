@@ -111,7 +111,6 @@ const deleteAllChoices = computed<Choice[]>(() => [
     @close="convertImage.stepInfo.close"
   />
 
-  <!-- The picture goes, the beads stay. -->
   <ConfirmModal
     v-if="dialogs.open === 'remove-reference-image'"
     data-testid="remove-reference-image-modal"

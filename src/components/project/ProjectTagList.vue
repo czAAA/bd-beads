@@ -19,7 +19,6 @@ import ProjectTag from './ProjectTag.vue'
 
 // A sealed Project is never decoded: its bead count stands in for the size, its Tooltip has both dates.
 const props = defineProps<{
-  /** In order, filtered or not. */
   entries: readonly (Project | SealedProject)[]
   activeProjectId?: string
   /** The library page's full-width rows in place of the tags. */

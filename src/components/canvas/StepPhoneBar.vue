@@ -6,7 +6,6 @@ const props = defineProps<{
   /** From 0. */
   step: number
   steps: readonly { id: string; label: string }[]
-  /** The bar's accessible name, and the track's. */
   label: string
   backLabel: string
   nextLabel: string

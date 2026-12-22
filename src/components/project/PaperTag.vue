@@ -1,6 +1,5 @@
 <script setup lang="ts">
 defineProps<{
-  /** The words the tag shows. */
   label: string
   pressTestid: string
   active?: boolean

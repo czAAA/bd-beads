@@ -363,7 +363,6 @@ const shownPillPosition = computed<PillPosition>({
 const insetStyle = (sides: Insets | undefined) => (sides ? { top: `${sides.top}px`, right: `${sides.right}px`, bottom: `${sides.bottom}px`, left: `${sides.left}px` } : undefined)
 /** Inside the rails, over Row progress and clear of the Tool pill's place. */
 const rowsInsetStyle = computed(() => insetStyle(canvasView.expandedContent?.chrome))
-/** The rows' window and the pill's own place in it. */
 const pillInsetStyle = computed(() => insetStyle(canvasView.expandedContent?.round))
 /** How far in from that box's left and right the expanded Frame and its numbers begin: a pill on a side stands
  * beside a narrow Frame, not out at the rails. */
@@ -413,7 +412,6 @@ const selectionLayerStyle = computed(() => {
 /** No beads and no Frame, as even an empty Frame is a start on the Pattern. Never in the Homepage's demo: nothing
  * shows there that the tour didn't make. */
 const emptyProject = computed(() => !demo && !!activeProject.value && !frameOf(activeProject.value) && !hasProjectBeads(activeProject.value))
-/** Never in the Homepage's demo, which saves nothing. */
 const ringShown = computed(() => !demo && onEditor.value && !!activeProject.value && saveReminder.onCanvas)
 const drawingStyle = computed(() => {
   const color = canvasBackground.background.value?.color
@@ -981,7 +979,6 @@ const drawingStyle = computed(() => {
   overscroll-behavior: none;
 }
 
-/* Stretched, so the dot board covers it edge to edge. */
 .app-shell__canvas-scroll--empty {
   align-self: stretch;
   width: 100%;

@@ -14,7 +14,6 @@ defineProps<{
   families: { family: string; name: string; hex: string; on: boolean; count: number }[]
   finishes: { finish: Finish; name: string; on: boolean; count: number }[]
   anyOn: boolean
-  /** Re-syncs the Tab stops when the piece shows. */
   open: boolean
 }>()
 defineEmits<{ 'toggle-family': [family: string]; 'toggle-finish': [finish: Finish]; clear: [] }>()

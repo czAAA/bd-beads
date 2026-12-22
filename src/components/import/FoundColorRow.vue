@@ -132,7 +132,6 @@ function onBlur(event: FocusEvent) {
 }
 onBeforeUnmount(onRelease)
 
-/** Picking a code remaps to it, and the code joins the grid. */
 const beadColors: BeadColors = {
   available: computed(() => wizard.hasCatalog.value),
   state: wizard.catalogState,

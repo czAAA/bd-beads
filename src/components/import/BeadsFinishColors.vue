@@ -23,7 +23,6 @@ const props = defineProps<{
   /** A catalog's codes are taken in the Bead's size. */
   beadSize: string
   finishOptions: readonly { finish: Finish; on: boolean; count: number }[]
-  /** The codes the source has in the ticked Finishes. */
   codesLeft: number
   finishesShort: boolean
   colors: number

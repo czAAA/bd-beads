@@ -93,7 +93,6 @@ function placeCanvas(canvas: HTMLCanvasElement, box: Region): void {
 export interface LaidFrame {
   ref: FrameRef
   project: Project
-  /** Of its own drawing, not the shared surface. */
   scroll: Scroll
   size: Size
   marks: boolean
@@ -101,7 +100,6 @@ export interface LaidFrame {
   /** The view its own drawing lays it out in, and its rulers there. */
   surface: SurfaceView
   rulers: RulerLayout
-  /** Only while it is the expanded Frame. */
   paper?: ExpandedPaper
   /** Its sheet's box in the Canvas's grid px: what hides the Canvas beads under it. */
   covered: Region
@@ -119,9 +117,7 @@ export interface BeadLayerDeps {
   showFinished: Ref<boolean>
   marksShown: Ref<boolean>
   oncePerFrame: (draw: () => void) => () => void
-  /** Called after each draw of every bead in view. */
   onDrawn?: () => void
-  /** None while it is hidden. */
   reference: Ref<DrawnReference | undefined>
   /** Each drawn over the Canvas in layer order, on its own placement. */
   others?: Ref<readonly LaidFrame[]>
@@ -326,7 +322,6 @@ export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size
   let settleTimer: ReturnType<typeof setTimeout> | undefined
   /** In ms: what a moving view may spend drawing. */
   const lastDraw = { cells: { at: Number.NEGATIVE_INFINITY, ms: 0 }, standIn: { at: Number.NEGATIVE_INFINITY, ms: 0 } }
-  /** Set while the stand-in shows. */
   let standInView: { zoom: number; scroll: Scroll; box: Region } | undefined
 
   function timed(which: keyof typeof lastDraw, draw: () => void): void {

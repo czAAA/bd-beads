@@ -33,7 +33,6 @@ export function useRowMotion(deps: {
   fade: Ref<HTMLCanvasElement | undefined>
   /** What moves the drawing under a copy of it: the view and its size. */
   view: () => unknown
-  /** The Frame whose motion and Pattern done this follows. */
   frame: () => FrameRef
 }) {
   const { props } = deps

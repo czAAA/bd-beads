@@ -33,7 +33,6 @@ const props = defineProps<{
   rulers?: boolean
   /** Rotate canvas is away: a turn means nothing in an expanded Frame. */
   frameExpanded?: boolean
-  /** Left out off the editor. */
   referenceImage?: 'none' | 'shown' | 'hidden'
   /** The save reminder waits in the Project panel: a dot on the Project button. */
   saveNote?: boolean
@@ -57,9 +56,7 @@ const emit = defineEmits<{
   close: []
   'rotate-canvas': []
   'toggle-rulers': []
-  /** With a picture: show or hide it. */
   'toggle-reference-image': []
-  /** With none: the file picked in the picker the button opened. */
   'pick-reference-image': [file: File]
   'open-shelf': []
   undo: []
@@ -240,7 +237,6 @@ function onControlsKeydown(event: KeyboardEvent) {
     <div ref="controlsEl" class="canvas-strip__controls" data-testid="canvas-strip-controls" @keydown="onControlsKeydown" @focusin="controlsRoving.onFocusin">
       <!-- Shown only where the strip lines up from the left (compact fit). -->
       <span v-if="project" class="canvas-strip__section canvas-strip__section--start" aria-hidden="true" />
-      <!-- Never scrolled away, as Export is not. -->
       <div v-if="project" class="canvas-strip__history">
         <IconButton variant="plain" :icon-size="18" :action="actions.undo" :deps="deps" data-testid="strip-undo" @click="emit('undo')" />
         <IconButton variant="plain" :icon-size="18" :action="actions.redo" :deps="deps" data-testid="strip-redo" @click="emit('redo')" />

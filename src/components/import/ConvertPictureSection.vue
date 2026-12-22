@@ -19,7 +19,6 @@ const { accept, touch, onFileChange } = useConvertFileInput(wizard)
 const words = computed(() => t.value.convertImage.wizard)
 
 const replaceEl = ref<HTMLElement>()
-/** Of the file inputs kept beside the menu. */
 const pick = (testid: string) => replaceEl.value?.querySelector<HTMLInputElement>(`input[data-testid="${testid}"]`)?.click()
 
 /** The picture's own size, also when it was read smaller. */

@@ -9,7 +9,6 @@ const props = defineProps<{ row?: boolean; disabled?: boolean }>()
 const emit = defineEmits<{ 'save-motif-file': [] }>()
 
 const { t } = useI18n()
-/** The Motif file, or why there is none yet. */
 const body = computed(() => (props.disabled ? t.value.frame.exportMotifFileEmpty : t.value.frame.exportMotifFileBody))
 </script>
 

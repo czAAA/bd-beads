@@ -81,13 +81,11 @@ const referencePanel = computed(() => ({
   notSaved: referenceImage.notSaved,
 }))
 
-/** None while another Subpanel is Menu's own. */
 const installSteps = ref<'ios' | 'mac'>()
 watch(() => overlays.openPanel, () => (installSteps.value = undefined))
 // `?` opens Keyboard shortcuts over the steps. Only its opening: the steps' own row closes it.
 watch(() => overlays.shortcutsOpen, (open) => open && (installSteps.value = undefined))
 
-/** A card sets its own as it pushes the next level. */
 const chosenCategory = ref<StarterCategoryId>()
 const chosenStarter = ref<StarterId>()
 </script>

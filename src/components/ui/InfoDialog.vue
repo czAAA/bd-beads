@@ -10,7 +10,6 @@ const props = defineProps<{
   title: string
   overview: string
   entries: readonly { label: string; text: string }[]
-  /** The Checkbox's words, when the dialog opened by itself. */
   dontShowAgain?: string
 }>()
 const emit = defineEmits<{ close: [dontShowAgain: boolean] }>()

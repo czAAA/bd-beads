@@ -31,7 +31,6 @@ const emit = defineEmits<{
   addFrame: []
   rename: [name: string]
   step: [by: -1 | 1]
-  /** The list drags the tag. */
   grab: [event: PointerEvent]
 }>()
 

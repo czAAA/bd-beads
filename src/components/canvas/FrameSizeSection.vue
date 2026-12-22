@@ -34,12 +34,10 @@ const { t, locale } = useI18n()
 const deps = computed(() => controlDeps({ activeProject: () => props.project, frame: () => props.frame }))
 const locked = computed(() => rowProgressStarted(props.project, props.frame))
 const frame = computed(() => frameById(props.project, props.frame))
-/** Off while rows are finished. */
 const sizeHeld = computed(() => locked.value)
 /** Sized by its shape's settings in place of Width, Height and the edges. */
 const custom = computed(() => !!frame.value && settingValuesOf(frame.value).length > 0)
 
-/** Lit in its cell. */
 const lastEdge = ref<FrameEdge>()
 
 const cells = FRAME_EDGES.map((edge) => {

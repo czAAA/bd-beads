@@ -103,7 +103,6 @@ const style = computed(() => {
   const margin = canvas.projectTheme.value.margin
   return { '--margin-fill': margin.fill, '--margin-line': margin.line, '--margin-edge': margin.edge, '--pill-width': `${props.pillWidth ?? 0}px` }
 })
-/** In a column ··· stands first, in a row it ends it. */
 const corner = computed(() => (props.layout.bar === 'sides' ? (['more', 'undo', 'redo'] as const) : (['undo', 'redo', 'more'] as const)))
 
 // The press that expanded the Frame took its button with it: the focus goes on to Back to the Canvas, and back.

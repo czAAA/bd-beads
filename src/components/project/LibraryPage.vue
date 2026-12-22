@@ -99,7 +99,6 @@ const orderLabel = computed(() => {
   const orders: Record<ProjectSort, string[]> = { edited: dates, created: dates, name: [p.orderAZ, p.orderZA], size: [p.orderBiggest, p.orderSmallest] }
   return orders[projectSort.value][projectSortReversed.value ? 1 : 0]
 })
-/** A newly picked sort starts forward. */
 function pickSort(sort: ProjectSort) {
   if (sort === projectSort.value) return
   projectSort.value = sort

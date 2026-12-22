@@ -35,7 +35,6 @@ const props = defineProps<{
   verify: (container: HTMLElement) => () => void
   send: (report: Report) => Promise<ReportSent>
   copy: (text: string) => Promise<boolean>
-  /** To the screenshot cap, on this device. */
   shrink: (file: File) => Promise<ScreenshotPick>
 }>()
 const emit = defineEmits<{ cancel: [] }>()

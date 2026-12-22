@@ -12,7 +12,6 @@ type Move = {
   /** Primary unless the page's one primary button is another (the Homepage). */
   variant?: 'primary' | 'secondary'
   disabled?: boolean
-  /** An `action` gives its own. */
   disabledBody?: string
   action?: ControlActionLike
   testid: string

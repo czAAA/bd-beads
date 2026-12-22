@@ -12,7 +12,6 @@ const props = defineProps<{
   /** Why the last try didn't sign the person in, or that it stopped here (the check did not load, Google did not
    * open). */
   refusal?: SignInNotice
-  /** Cloudflare's widget is asking the person something. */
   asks: boolean
   /** Between the press on the Google button and the page leaving for Google, Cloudflare's check included. */
   leaving: boolean
@@ -49,7 +48,6 @@ onBeforeUnmount(() => stopVerifying?.())
         </li>
       </ul>
       <p class="sign-in__nothing">{{ words.keepsNothingElse }}</p>
-      <!-- The policy says the same as this list, at length. -->
       <a class="sign-in__policy" :href="PRIVACY_URL" target="_blank" rel="noopener" data-testid="sign-in-privacy">{{ words.privacy }}</a>
     </section>
     <!-- The check runs unseen; its own widget shows here only when it asks the person something. -->

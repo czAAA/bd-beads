@@ -10,7 +10,6 @@ export type TooltipProps = {
   announce?: boolean
   /** A click or tap opens the tip and keeps it open until the next press anywhere. */
   opensOnClick?: boolean
-  /** No tip while set, and a showing one hides. */
   suppressed?: boolean
   wide?: boolean
 } & (

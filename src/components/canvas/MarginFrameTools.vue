@@ -16,7 +16,6 @@ const props = defineProps<{
   project: Project
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
-  /** The Export panel hangs from this button when it asked. */
   frame: FrameId
   actions: FrameActions
   asked?: boolean

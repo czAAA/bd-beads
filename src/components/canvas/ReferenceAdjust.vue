@@ -59,7 +59,6 @@ const emit = defineEmits<{
   /** Drawn but not saved; none is the whole picture. */
   'preview-crop': [crop: ReferenceCrop | undefined]
   'commit-crop': [crop: ReferenceCrop | undefined, announcement?: string]
-  /** From Escape or a press outside. */
   'leave-crop': []
   /** The picture bar hides while a handle is pressed. */
   pressing: [on: boolean]

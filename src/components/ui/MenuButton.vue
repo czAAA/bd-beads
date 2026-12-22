@@ -25,7 +25,6 @@ const props = withDefaults(
     variant?: ButtonVariant | IconVariant
     size?: 'md' | 'lg'
     align?: 'start' | 'end'
-    /** A small dialog, not a list of items. */
     popover?: boolean
     /** In place of the standard one: the popover then scrolls inside, at most the screen's height less 150px. */
     popoverWidth?: string
@@ -111,7 +110,7 @@ function hold(at?: Record<string, string>) {
   return pinned.value
 }
 
-/** Close rather than keep a stale one. */
+/** Swapping the popover for a sheet or back while open: close rather than keep a stale one. */
 watch(showsSheet, () => close(false))
 
 provide(MENU_CLOSE, () => close())

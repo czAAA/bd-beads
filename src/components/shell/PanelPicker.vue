@@ -42,7 +42,6 @@ const listId = useId()
 const anchored = useAnchoredPosition(buttonEl, listEl, () => 'end')
 
 const chosen = computed(() => props.options.find((option) => option.value === value.value))
-/** Why the button is off, or for a pencil its name. */
 const tooltip = computed(() => {
   if (props.disabled && props.disabledBody) return { name: props.label, disabled: true as const, disabledBody: props.disabledBody, announce: false }
   if (props.body) return { name: props.label, body: props.body, announce: false }

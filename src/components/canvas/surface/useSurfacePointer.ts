@@ -156,7 +156,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   const dragging = ref(false)
   const adjusting = ref(false)
   const framing = ref(false)
-  /** Over one of the Selection's handles. */
   const handleCursor = ref<string>()
   /** Under the pointer, or held by a drag: Edit Frame grows it. */
   const hotHandle = ref<HandleId>()
@@ -538,14 +537,12 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     return !props.selection && props.mirror?.place?.layer === 'canvas' && !moves && !picking && !settingFrame
   })
 
-  /** The Selection, or else the Mirror's Canvas Area. */
   const grabbed = computed<Selection | undefined>(() => {
     if (props.selection || !areaGrab.value || props.mirror?.place?.layer !== 'canvas') return props.selection
     const { row, column, rows, columns } = props.mirror.place.area
     return { top: row, left: column, rows, columns, layer: 'canvas' }
   })
 
-  /** Outside Mirror mode only the Area's handles take a press. */
   const areaHandlesOnly = computed(() => areaGrab.value && !props.tools.marksArea)
 
   // A Selection cleared or an Area closed takes its hot corner with it, so the next one starts plain.
@@ -725,7 +722,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     followHeldDrag(pointInDrawing(event))
   }
 
-  /** The same grab as a press on the handle itself. */
   function pressMoveHandle(event: PointerEvent, frame: FrameId): void {
     if (!frameById(props.project, frame) || event.button !== 0) return
     touchInput.value = event.pointerType === 'touch'

@@ -51,7 +51,6 @@ const meta = computed(() => {
   return `${techniqueName(t.value, frame.technique)} · ${columns} × ${rows}`
 })
 const beadsProject = computed(() => soloFrame(props.project, props.frame))
-/** As seen, or a Custom frame's own, then the Estimated size. */
 const sizeSummary = computed(() => {
   if (!held.value) return undefined
   const size = frameSizeWords(t.value, locale.value, props.project, props.frame)

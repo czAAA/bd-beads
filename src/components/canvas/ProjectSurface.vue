@@ -107,7 +107,6 @@ const props = withDefaults(defineProps<{
   frameTurns?: number
   /** Only the Frame the surface draws as its own plays the turn. */
   frameTurned?: FrameId
-  /** None while it is hidden. */
   reference?: DrawnReference
   /** Absent, no hold is timed. */
   holdOpens?: boolean
@@ -240,11 +239,9 @@ const otherFrames = computed<OtherFrame[]>(() =>
     return { ref, drawing, project: projectAt(drawing.rotation), view: viewAt(drawing.rotation, drawing.scroll, tableView.value.drawn, undefined, ref) }
   }),
 )
-/** In the points of the Frame's own drawing. */
 const frameSurface = computed((): SurfaceView => viewAt(frameDrawn.value.rotation, frameDrawn.value.scroll, tableView.value.drawn))
 /** At the Frame surface's quarter turn, which its margin sheet, rulers and title block are laid out in. */
 const frameProject = computed(() => projectAt(frameDrawn.value.rotation))
-/** In layer order, each as its own drawing sees it. */
 const everyFrame = computed<OtherFrame[]>(() =>
   shownFrames.value.map((frame) => {
     const ref = frameIdOf(frame)
@@ -395,7 +392,7 @@ const primaryLaid = computed(() => canvasLayer.others.value.find((frame) => fram
 /** The screen, or the larger square it fills while the Table is turned; a held drawing's box as it was made, laid
  * where the view shows it, eased there as the twist settles. */
 function surfaceStyle(holding: HeldDrawing | undefined, live: { surface: SurfaceView; tableView: TableTurnView }) {
-  /** Placed where the box lies before it is turned. */
+  /** Where the box lies before it is turned. */
   const box = ({ drawn, offset }: TableTurnView) => ({ left: `${-offset.x}px`, top: `${-offset.y}px`, width: `${drawn.width}px`, height: `${drawn.height}px` })
   if (holding) {
     const { a, b, c, d, e, f } = twistTransform(holding, live)
@@ -496,7 +493,6 @@ function anchorOf(look: FrameLook): FrameAnchor | undefined {
   }
 }
 const frameAnchors = computed(() => Object.fromEntries(frameLooks.value.flatMap((look) => { const anchor = anchorOf(look); return anchor ? [[look.ref, anchor] as const] : [] })))
-/** The one pressing and fitting follow. */
 const frameAnchor = computed(() => frameAnchors.value[primary.value])
 watch(frameAnchor, (anchor) => emit('frame-anchor', anchor), { immediate: true, flush: 'post' })
 watch(frameAnchors, (anchors) => emit('frame-anchors', anchors), { immediate: true, flush: 'post' })
@@ -549,7 +545,6 @@ const frameTurn = useFrameTurn({
   // By value: the Frame's drawing is made anew with the Project (a turn), its size the same.
   view: () => [props.zoom, props.scroll.x, props.scroll.y, layerSize.value.width, layerSize.value.height, props.twist].join(),
 })
-/** While hovered or pressed, and once every pass is done. */
 const showFinished = computed(() => pointer.showFinished.value || rowMotion.finishedRestored.value)
 const reference = toRef(() => props.reference)
 // One surface holds the Canvas and every Frame: once it is drawn, every bead in view is.

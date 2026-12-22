@@ -116,7 +116,6 @@ watch(
   color: var(--muted);
 }
 
-/* The whole groove is seen, however little is done. */
 .frame-progress__track {
   flex: none;
 }
