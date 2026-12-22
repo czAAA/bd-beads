@@ -35,9 +35,6 @@ import LibraryCard from './LibraryCard.vue'
 import ProjectTagList from './ProjectTagList.vue'
 import ShelfList from './ShelfList.vue'
 
-// The Projects library as an App page (ticket 1314, ADRs 0085, 0086; ProjectsLibrary card): a rail with the lists and the
-// library-wide actions, and a main column with the search field and the current list. Its header holds the Technique
-// filter and Sort (ticket 1315), Select (1320); above it the Activity map (1321).
 const {
   projects,
   sealed,
@@ -74,7 +71,6 @@ const convertImage = controlAction('convert-image')
 const exportAll = controlAction('export-all')
 const deleteAll = controlAction('delete-all-projects')
 const selectProjects = controlAction('select-projects')
-/** Select mode's bar (ticket 1320): Save as file, Delete and Done. */
 const selectBar = { save: controlAction('save-chosen-projects'), delete: controlAction('delete-chosen-projects'), done: controlAction('select-done') }
 
 const { rows, query, searching, named, foundMotifs, openWeave } = useLibrarySearch({
@@ -87,7 +83,7 @@ const addFrame = computed(() => activeProject.value && { off: framesFull(activeP
 const count = computed(() => rows.value.length)
 const empty = computed(() => count.value === 0)
 
-/** The Technique chips (ticket 1315): All and each Technique the library holds; a Project not opened (sealed) has none known. */
+/** A Project not opened (sealed) has no Technique known. */
 const techniques = computed(() => techniquesIn(rows.value))
 const picked = ref<Technique>()
 const technique = computed(() => (picked.value && techniques.value.includes(picked.value) ? picked.value : undefined))
@@ -97,7 +93,6 @@ const sortLabels = computed<Record<ProjectSort, string>>(() => ({
   name: t.value.projects.sortName,
   size: t.value.projects.sortSize,
 }))
-/** What the arrow by Sort is called: each sort's order as it is now, forward then turned around (ticket 1349). */
 const orderLabel = computed(() => {
   const p = t.value.projects
   const dates = [p.orderNewest, p.orderOldest]
@@ -110,7 +105,6 @@ function pickSort(sort: ProjectSort) {
   projectSort.value = sort
   projectSortReversed.value = false
 }
-/** The Activity map's picked day (ticket 1321): the list shows only the Projects changed that day. */
 const pickedDay = ref<string>()
 const dayCounts = computed(() => (pickedDay.value ? new Map(projectsOnDay(activity.log, pickedDay.value)) : undefined))
 const projectNames = computed(() => new Map(rows.value.map((entry) => [entry.id, nameOf(entry)])))
@@ -129,7 +123,6 @@ const foundRows = computed(() =>
   ),
 )
 
-/** Select mode (ticket 1320): a box on each row, a press ticks it; only the Projects shown count. */
 const selecting = ref(false)
 const ticked = ref<ReadonlySet<string>>(new Set())
 const chosen = computed(() => foundRows.value.filter((entry) => ticked.value.has(entry.id)).map((entry) => entry.id))
@@ -151,7 +144,7 @@ function deleteChosen() {
 watch([libraryView, empty], ([shown, none]) => (shown !== 'projects' || none) && leaveSelect())
 
 const foundDeleted = computed(() => (searching.value ? recentlyDeleted.items.filter((item) => named(deletedName(item))) : recentlyDeleted.items))
-/** The Shelf goes on under the Projects (ticket 1349): when it holds a Motif the search finds, and not in select mode. */
+/** When it holds a Motif the search finds, and not in select mode. */
 const shelfFollows = computed(() => libraryView.value === 'projects' && !selecting.value && (foundMotifs.value ?? shelfFlow.shelf).length > 0)
 const nothingFound = computed(
   () =>
@@ -161,7 +154,6 @@ const nothingFound = computed(
 
 const size = (bytes: number | undefined) => formatByteSize(bytes ?? 0, locale.value)
 
-/** The nudge's Project offers (ticket 1319): the biggest and the oldest untouched, each with its size and last edit. */
 const offers = computed(() =>
   offeredProjects(rows.value, librarySize.projectBytes, activeProject.value?.id).map((entry) => ({
     id: entry.id,
@@ -421,7 +413,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   background: var(--box);
 }
 
-/* The rail (ProjectsLibrary card): `--library-rail-width` wide, the panel's fill, a 1px edge on its right. */
 .library-page__rail {
   display: flex;
   flex: none;
@@ -496,7 +487,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   }
 }
 
-/* The Library size and where the browser keeps it, over Delete all at the rail's foot (ProjectsLibrary card). */
 .library-page__storage {
   display: flex;
   flex-wrap: wrap;
@@ -540,7 +530,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   color: var(--muted);
 }
 
-/* Library-wide actions at the rail's foot. */
 .library-page__foot {
   display: flex;
   flex-direction: column;
@@ -633,7 +622,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   list-style: none;
 }
 
-/* Select mode's bar (ProjectsLibrary card): pinned at the page's foot over the list. */
 .library-page__bar {
   position: sticky;
   bottom: 0;
@@ -660,7 +648,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   color: var(--danger);
 }
 
-/* The Technique filter: chips (FilterChip) that stand for one Technique at a time. */
 .library-page__chips {
   display: flex;
   flex-wrap: wrap;
@@ -668,7 +655,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   margin-left: var(--space-8);
 }
 
-/* The dashed first row: New Project, the Menu's own action. */
 .library-page__new {
   display: flex;
   align-items: center;
@@ -702,7 +688,6 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   }
 }
 
-/* An empty library: three cards side by side (LibraryCard), each running an action the app already has. */
 .library-page__cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
@@ -717,7 +702,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
   text-align: center;
 }
 
-/* Narrower than an iPad upright (768px keeps the side rail): the rail lies over the list, its lists in a row. */
+/* Narrower than an iPad upright, whose 768px keeps the side rail. */
 @media (max-width: 47.99rem) {
   .library-page {
     flex-direction: column;

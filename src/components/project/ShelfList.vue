@@ -8,17 +8,15 @@ import PanelSection from '../shell/PanelSection.vue'
 import AppNote from '../ui/AppNote.vue'
 import MotifList from './MotifList.vue'
 
-// The Shelf's sections, one a Technique (spec 1284; Shelf card): the open layer's first and open, the others folded, a
-// full one saying so.
+// The open layer's Technique comes first and open, the others folded.
 const props = defineProps<{
-  /** Every Motif on the Shelf. */
   motifs: readonly Motif[]
   /** What a search found, in place of them all. */
   found?: readonly Motif[]
   openWeave?: Weave
-  /** Each Motif's stored size by id (ticket 1319): the library page's tags tell it; the Menu's Shelf gives none. */
+  /** By Motif id; the Menu's Shelf gives none. */
   bytes?: ReadonlyMap<string, number>
-  /** Add as Frame is offered, and why it is off (see MotifTag). */
+  /** Add as Frame is offered; `off` is why it is disabled. */
   addFrame?: { off?: string }
 }>()
 const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; saveFile: [id: string]; makeProject: [id: string]; addFrame: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()

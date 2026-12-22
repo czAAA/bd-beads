@@ -16,22 +16,18 @@ import ProjectTagList from './ProjectTagList.vue'
 import ShelfList from './ShelfList.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 
-// The Projects library, a subpanel of the Menu (ticket 0553; MenuPanel and Shelf cards): Import, Export all, Delete all,
-// a search over both lists, then Projects newest first (145) and the Shelf of Motifs (spec 1284). A sealed Project
-// (0716) is never decoded: its bead count stands in for the size, its Tooltip has both dates.
 const props = withDefaults(
   defineProps<{
     projects: Project[]
-    /** The Projects kept in their stored form (ticket 0716), listed among the rest by last save. */
+    /** Kept in their stored form, never decoded. */
     sealed?: SealedProject[]
     activeProjectId?: string
-    /** Whether it offers Delete all Projects (the editor's library; ticket 0984), under Save all, away from the list. */
+    /** The editor's library alone offers it. */
     deletesAll?: boolean
-    /** The Shelf's Motifs (spec 1284). */
     shelf?: readonly Motif[]
-    /** Opened by the Shelf button (ticket 1293): scrolled to the Shelf. */
+    /** Opened by the Shelf button: scrolled to the Shelf. */
     atShelf?: boolean
-    /** Add as Frame on a Motif's tag: offered while a Project is open, `off` saying why it is disabled. */
+    /** Offered while a Project is open; `off` is why it is disabled. */
     addFrame?: { off?: string }
   }>(),
   { sealed: () => [], activeProjectId: undefined, deletesAll: false, shelf: () => [], atShelf: false },
@@ -40,7 +36,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   select: [id: string]
   remove: [id: string]
-  /** A file picked with Import file, for the app's one handler to read (ticket 1313). */
   importFile: [file: File]
   rename: [id: string, name: string]
   pasteMotif: [id: string]
@@ -158,8 +153,7 @@ watch(
 </template>
 
 <style scoped>
-/* Open Project file is a file label (ProjectImport), dressed as one of the rows around it: the full width, its
- * `.openbeads` at the right edge like the Save row's, its result on a line of its own under it (ticket 0859). */
+/* Open Project file is a file label (ProjectImport), dressed as one of the rows around it. */
 .projects-library__import {
   display: flex;
   flex-wrap: wrap;
@@ -170,7 +164,6 @@ watch(
   flex: 1 0 100%;
 }
 
-/* Its text from the rows' label column; an error's icon in their icon column. */
 .projects-library__import :deep(.project-import__result),
 .projects-library__import :deep(.project-import__error) {
   padding: var(--space-2) var(--space-10) var(--space-4) calc(var(--space-10) + 16px + var(--space-8));

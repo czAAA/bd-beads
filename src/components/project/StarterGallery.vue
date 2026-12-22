@@ -12,16 +12,13 @@ import StarterPicture from './StarterPicture.vue'
 import { customFrameInBeta, customFrameName } from '../../domain/betaFeatures'
 import BetaChip from '../ui/BetaChip.vue'
 
-// The Starter gallery (tickets 0596, 0597; StarterGallery card), a level of the panel's subpanels: step 1 a card per
-// category, or with a `category`, step 2 a card per option of it. Two columns, one Tab stop with a roving tabindex; a
-// card opens the next level under its name, and Back brings focus back to it.
+// Step 1 is a card per category; with a `category`, step 2 is a card per option of it.
 const props = defineProps<{ category?: StarterCategoryId }>()
 const emit = defineEmits<{ 'choose-category': [id: StarterCategoryId]; choose: [id: StarterId] }>()
 
 const { t, locale } = useI18n()
 const panel = inject(PANEL_CONTEXT, undefined)
 
-/** What a card shows: its name, its caption lines and the Starter whose design is its picture. */
 interface Card {
   testid: string
   name: string
@@ -30,12 +27,12 @@ interface Card {
   open: () => void
 }
 
-/** The Bead a card counts with, as its picture is drawn: Delica 11/0 (StarterGallery card). */
+/** Counted as its picture is drawn. */
 const CARD_BEAD = findBead(STARTER_BEAD_ID) ?? DEFAULT_BEAD
 
 const shown = computed(() => STARTER_CATEGORIES.find((category) => category.id === props.category))
 
-/** A Kaleidocycle's card says its Frame is one face of the piece (ticket 0876). */
+/** A Kaleidocycle's Frame is one face of the piece. */
 function faceLines(starter: Starter): string[] {
   const face = pieceFaceOf(starter.shape)
   return face ? [faceOfPieceWords(t.value, face)] : []
@@ -80,7 +77,6 @@ const lead = computed(() => (shown.value ? t.value.starters.categories[shown.val
 const current = ref(0)
 const gridEl = ref<HTMLElement>()
 
-/** The arrows move along a row and between rows of two, Home and End to the first and last card. */
 function onKeydown(event: KeyboardEvent, index: number) {
   const last = cards.value.length - 1
   const moves: Record<string, number> = { ArrowRight: index + 1, ArrowLeft: index - 1, ArrowDown: index + 2, ArrowUp: index - 2, Home: 0, End: last }
@@ -143,7 +139,6 @@ function onKeydown(event: KeyboardEvent, index: number) {
   text-wrap: balance;
 }
 
-/* Two columns at every width (StarterGallery card, Grid); a row's cards take its tallest caption's height. */
 .starter-gallery__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -223,7 +218,6 @@ function onKeydown(event: KeyboardEvent, index: number) {
   outline-offset: calc(-1 * var(--focus-width));
 }
 
-/* High contrast: a 2px edge (its focus ring is already 3px, `focus-width`). */
 :root[data-theme='contrast'] .starter-card {
   border-width: 2px;
 }

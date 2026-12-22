@@ -6,8 +6,8 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppModal from '../ui/AppModal.vue'
 
-// "This file has a Shelf too" (spec 1284; ConfirmDialogs and Shelf cards): asked when an opened file brings a Shelf and
-// this one holds Motifs. Keep mine takes focus first and is what Escape answers.
+// Asked when an opened file brings a Shelf and this one holds Motifs. Keep mine takes focus first and is what Escape
+// answers.
 defineProps<{
   /** How many Motifs the file's Shelf has, and this one. */
   file: number

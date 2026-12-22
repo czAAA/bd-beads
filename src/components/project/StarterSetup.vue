@@ -47,22 +47,17 @@ import { groupThousands } from '../../domain/formatNumber'
 import { customFrameInBeta, customFrameName } from '../../domain/betaFeatures'
 import BetaChip from '../ui/BetaChip.vue'
 
-// A Starter's setup (tickets 0596, 0597, 0671, 0952, 1336; StarterGallery card, Setup): the live picture, one stepper per
-// size, the Estimated size, then Name (New Project only) and the Frame's Layer settings folded under Beads and technique.
-// The design is drawn at whatever size is set, so there is nothing to turn on or off.
 const props = defineProps<{ starter: Starter; project?: Project }>()
 const emit = defineEmits<{ submit: [choice: StarterProjectChoice] }>()
 
 const { t, locale } = useI18n()
 
 const name = ref('')
-/** The Frame's Layer settings (ADR 0079, ticket 0671), pre-filled from the Starter: its Weave and Bead. A New Project
- * takes the device's start Background, as the New Project form does (ticket 0881); the setup has no control for it. */
+/** Pre-filled from the Starter. */
 const technique = ref<Technique>(props.starter.weave.technique)
 const settings = ref<TechniqueSettings>({ ...props.starter.weave.techniqueSettings })
 const beadId = ref(STARTER_BEAD_ID)
 const deviceBackground = useCanvasBackground().start
-/** The chosen Technique with its settings at their values, each within its range. */
 const weave = computed<Weave>(() => {
   const techniqueSettings = weaveSettings({ technique: technique.value, techniqueSettings: settings.value })
   return { technique: technique.value, ...(Object.keys(techniqueSettings).length > 0 ? { techniqueSettings } : {}) }
@@ -73,20 +68,17 @@ const optionName = computed(() => starterName(t.value, props.starter))
 const colors = useStarterColors(toRef(props, 'starter'), beadId)
 const choice = computed<StarterChoice>(() => ({ sizes: { ...sizes }, weave: weave.value, ...(colors.value ? { colors: colors.value } : {}) }))
 
-/** A size set from its stepper, within its range, the others kept with it as the Starter keeps them (a Fringe earring's
- * Top rows and Width, ticket 1336). */
+/** The other sizes are kept with it as the Starter keeps them (a Fringe earring's Top rows and Width). */
 function setSize(size: StarterSize, value: number) {
   if (!Number.isFinite(value)) return
   Object.assign(sizes, sizesWith(props.starter, sizes, size.id, value, weave.value))
   widthKept.value = undefined
 }
 
-/** The Width a Weave change moved (a peyote top keeps a middle column, ticket 0814; `widthNote`), said in a note until a size
- * changes again; none while it kept its own. */
+/** The Width a Weave change moved (a peyote top keeps a middle column), said in a note until a size changes again. */
 const widthKept = ref<number>()
 
-/** The Frame's Technique or a setting of it chosen (ticket 0814): a Custom frame's sizes kept to what its layout takes
- * in it and a Width that has to change said why. */
+/** A Custom frame's sizes are kept to what its layout takes in the new Weave. */
 function setWeave(chosen: Technique, values: TechniqueSettings) {
   technique.value = chosen
   settings.value = values
@@ -95,14 +87,13 @@ function setWeave(chosen: Technique, values: TechniqueSettings) {
   widthKept.value = was !== undefined && sizes.topWidth !== was ? sizes.topWidth : undefined
 }
 
-/** A size's words: a setting of the Starter's Frame shape its words from the Frame panel, a Ring's or Band's its own; its hint
- * beside it. */
+/** A Starter's Frame shape has its words from the Frame panel, a Ring or Band its own. */
 function sizeWords(size: StarterSize): { label: string; less: string; more: string; hint: string } {
   const custom = frameShapeOf(props.starter)?.settings.some((setting) => setting.id === size.id) ?? false
   const words = custom ? t.value.frame.sizeSettings[size.labelKey as FrameSettingName] : t.value.starters.setupSizes[size.labelKey as 'width' | 'ringSize' | 'wrist']
   const { fringeLengthMiddle, fringeStepLower, fringeStepSlanted, ...sizeHints } = t.value.starters.sizeHints
-  // Under a diamond's notch an outer strand may be the longest, and each hangs lower than its neighbour, not longer (ticket 1433).
-  // A Slanted fringe grows from one side to the other, not toward its middle (ticket 1432).
+  // Under a diamond's notch an outer strand may be the longest, and each hangs lower than its neighbour, not longer. A
+  // Slanted fringe grows from one side to the other, not toward its middle.
   const hints: Partial<Record<StarterSizeName, string>> = isDiamond(props.starter.topShape)
     ? { ...sizeHints, fringeLength: fringeLengthMiddle, fringeStep: fringeStepLower }
     : props.starter.fringeStyle === 'slanted' ? { ...sizeHints, fringeStep: fringeStepSlanted } : sizeHints
@@ -111,20 +102,19 @@ function sizeWords(size: StarterSize): { label: string; less: string; more: stri
   return { label: words.label, less: words.less, more: words.more, hint: hint ?? '' }
 }
 
-/** A size's stepper range now, with the others as they are. */
+/** With the other sizes as they are. */
 function rangeOf(size: StarterSize): { min: number; max: number } {
   return starterSizeRanges(props.starter, sizes, weave.value)[size.id]!
 }
 
 const bead = computed(() => findBead(beadId.value))
 
-/** The piece a Kaleidocycle's Frame is one face of (ticket 0876): its estimate gives the face's beads and the piece's,
- * the whole piece's as Beads needed counts it, its joins' 15/0s apart (ticket 0877). */
+/** The piece a Kaleidocycle's Frame is one face of: its estimate gives the face's beads and the piece's, its joins'
+ * 15/0s apart. */
 const face = computed(() => pieceFaceOf(props.starter.shape))
 const faceInfo = computed(() => face.value && faceInfoWords(t.value, face.value))
 
-/** The Estimated size and the lines under it (StarterGallery card, Setup 3): a Shape's or earring's width × height, a
- * Ring's inside and width, a Band's width × length; the bead count, a pair's, and a Ring's or Band's rows. */
+/** A Shape's or earring's width × height, a Ring's inside and width, a Band's width × length. */
 const estimate = computed(() => {
   if (!bead.value) return { value: '', lines: [] as string[] }
   const words = t.value.starters
@@ -150,7 +140,6 @@ const estimate = computed(() => {
   return { value, lines: [count, plural(locale.value, 2 * starterBeadCount(props.starter, choice.value, bead.value), words.forPair)] }
 })
 
-/** The folded Beads and technique row's values (ticket 0952): the Name typed, the Technique and the Bead. */
 const beadsSummary = computed(() => [name.value.trim(), layerSummary(t.value, { technique: technique.value, bead: bead.value })].filter(Boolean).join(' · '))
 
 const pictureName = computed(() => fillBlanks(t.value.starters.pictureWithDesign, { option: optionName.value }))
@@ -202,8 +191,7 @@ function onSubmit() {
       </p>
     </div>
 
-    <!-- Name and the Layer settings, the questions a stranger cannot answer yet, folded under one row that shows their
-         values (ticket 0952). -->
+    <!-- The questions a stranger cannot answer yet, folded under one row that shows their values. -->
     <PanelSection id="starter:beads" :label="t.starters.beadsAndTechnique" :summary="beadsSummary" folded class="starter-setup__fold" data-testid="starter-beads">
       <div class="starter-setup__beads">
         <FormField v-if="!project" :label="t.form.nameLabel" label-for="starter-name-input" :aside="t.form.optional">
@@ -236,7 +224,6 @@ function onSubmit() {
   gap: var(--space-16);
 }
 
-/* The large live picture (StarterGallery card, Setup 1). */
 .starter-setup__option {
   margin: 0;
   font: var(--type-control);
@@ -252,8 +239,7 @@ function onSubmit() {
   border-radius: var(--radius-lg);
 }
 
-/* The folded row's values are never shortened: with no room beside its label they take a line of their own and wrap,
- * as a kept summary does (PanelSection; ticket 0952). */
+/* Never shortened: with no room beside its label the values take a line of their own and wrap. */
 .starter-setup :deep(.starter-setup__fold .panel-section__header) {
   flex-wrap: wrap;
   padding-block: var(--space-4);
@@ -263,7 +249,6 @@ function onSubmit() {
   white-space: normal;
 }
 
-/* Name and the Layer settings inside the folded row (ticket 0952), spaced as the setup is. */
 .starter-setup__beads {
   display: flex;
   flex-direction: column;

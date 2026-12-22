@@ -8,21 +8,19 @@ import IconButton from '../ui/IconButton.vue'
 import EditableLine from './EditableLine.vue'
 import PaperTag from './PaperTag.vue'
 
-// A Motif's tag on the Shelf (spec 1284; Shelf card): Move up, the drag handle and Move down; the picture; the name with
-// its pencil over "{technique} · {bead}" and its size and day; Delete.
 const props = defineProps<{
   motif: Motif
   /** "Peyote · Miyuki Delica". */
   weaveLine: string
   /** "24 × 14 beads · saved Nov 12". */
   line: string
-  /** "12 beads · added Nov 12 · 3.1 KB" (ticket 1319): the last line, where the library page knows the sizes. */
+  /** "12 beads · added Nov 12 · 3.1 KB", where the library page knows the sizes. */
   factsLine?: string
   first: boolean
   last: boolean
   /** No order to change: a filtered list. */
   still?: boolean
-  /** Add as Frame is offered (a Project is open); `off` is why it is disabled, none when it works. */
+  /** Offered while a Project is open; `off` is why it is disabled, none when it works. */
   addFrame?: { off?: string }
 }>()
 const emit = defineEmits<{
@@ -32,16 +30,15 @@ const emit = defineEmits<{
   makeProject: []
   addFrame: []
   rename: [name: string]
-  /** Move up (-1) or down (1). */
   step: [by: -1 | 1]
-  /** The handle pressed: the list drags the tag. */
+  /** The list drags the tag. */
   grab: [event: PointerEvent]
 }>()
 
 const { t } = useI18n()
 const pressLabel = computed(() => [props.motif.name, props.weaveLine, props.line, props.factsLine].filter(Boolean).join(' '))
 
-/** Pixels on the picture's longer side: `--motif-tag-picture` at twice the density. */
+/** In px on the longer side: `--motif-tag-picture` at twice the density. */
 const DRAWN_SIZE = 112
 const canvas = ref<HTMLCanvasElement>()
 function draw() {

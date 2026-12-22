@@ -7,9 +7,7 @@ import { settingValue, type SettingSpec } from '../../domain/settingSpec'
 import { weaveSettingWords } from '../../i18n/settingWords'
 import { useI18n } from '../../i18n/useI18n'
 
-/** One Technique setting's stepper, drawn from its description (ticket 0624, ADR 0078; Stepper card): range, step,
- * words by its label key, an Info button with its help where they have one (ticket 0844). A typed value settles on a
- * step (an even Net size on the odd one below it); `disabled` (Row progress is on) comes with the reason. */
+/** A typed value settles on a step (an even Net size on the odd one below it). */
 const props = defineProps<{ setting: SettingSpec; disabled?: boolean; disabledBody?: string; testid: string }>()
 const value = defineModel<number>({ required: true })
 const settled = computed({ get: () => value.value, set: (next: number) => (value.value = settingValue(props.setting, next)) })
@@ -17,7 +15,7 @@ const settled = computed({ get: () => value.value, set: (next: number) => (value
 const { t } = useI18n()
 const labelId = useId()
 const words = computed(() => weaveSettingWords(t.value, props.setting))
-/** The Tooltip over the stepper: the reason while it is locked; none otherwise, its help being the Info button's. */
+/** Only the reason while the stepper is locked: its help is the Info button's. */
 const tooltip = computed(() =>
   props.disabled && props.disabledBody !== undefined ? { name: words.value.label, disabled: true as const, disabledBody: props.disabledBody } : undefined,
 )
