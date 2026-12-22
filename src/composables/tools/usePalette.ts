@@ -56,7 +56,6 @@ export function useProjectPalette({ currentProject, edit }: ProjectPaletteDeps) 
     return { outcome, colorId }
   }
 
-  /** In one Edit; the paint color stays. */
   function addAll(hexes: readonly string[]) {
     const project = currentProject()
     if (!project) return

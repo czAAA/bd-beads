@@ -18,7 +18,6 @@ export interface RowPress {
   id: number
   frame: FrameRef
   done: boolean
-  /** The pass it left and the one it reached. */
   from: number
   to: number
   patternDone: boolean

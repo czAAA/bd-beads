@@ -102,7 +102,6 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     return true
   }
 
-  /** Returns whether it was expanded. */
   function collapse(): boolean {
     if (!expanded.value) return false
     goBack()

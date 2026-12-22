@@ -33,7 +33,6 @@ const SAME_PLACE_PX = 1
  * under it, it goes `handOverMs` later (the turn seen; 0 where none plays). */
 export function useRotateCopy(options: { handOverMs: number }) {
   const place = ref<RotateCopyPlace>()
-  /** Fading out: its last `fade` ms. */
   const leaving = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
   /** A finger has no hover to leave by. */

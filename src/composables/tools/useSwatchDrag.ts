@@ -9,7 +9,6 @@ const TOUCH_SCROLL_PX = DRAG_THRESHOLD_PX * 2
 
 // `onMove(from, to)` gets slot indexes. The click that ends a drag is swallowed through `consumeDrag()`.
 export function useSwatchDrag(onMove: (from: number, to: number) => void, slotAt: (x: number, y: number) => number | undefined) {
-  /** Undefined outside a drag. */
   const draggingFrom = ref<number>()
   const hoverSlot = ref<number>()
   let pending: { slot: number; x: number; y: number; touch: boolean; id: number } | undefined

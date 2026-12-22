@@ -14,7 +14,6 @@ export interface SavedProjectConfirmsDeps extends Pick<FlowDeps, 'currentProject
   openProject: (id: string) => void
   /** Only a refused last write makes a switch ask first. */
   saveFailed: () => boolean
-  /** False when the device refused it. */
   saveNow: () => Promise<boolean>
   /** Under 1024px the strip shows no Project name: an open then says the name in a toast. */
   nameHidden: () => boolean

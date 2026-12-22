@@ -12,7 +12,6 @@ import type { SheetArea } from './selectionBarPlacement'
 import type { MirrorFlow } from './useMirrorFlow'
 import type { SelectionGesture } from './useSelectionGesture'
 
-/** The panel whose Select a frame armed the framing drag. */
 type FramingFrom = 'frame' | 'export'
 
 const ARROW_STEPS: Readonly<Record<string, readonly [number, number]>> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }
@@ -81,7 +80,6 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
     if (gesture.armPaste()) pasteUnderSelect()
   }
 
-  /** Whether it pasted. */
   function pasteAt(cell: GridPosition | undefined): boolean {
     if (!gesture.pasteAt(cell)) return false
     pasteUnderSelect()
@@ -196,7 +194,6 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
     gesture.clearSelection()
   }
 
-  /** Returns whether there was anything to end. */
   function backOutOfSelect(): boolean {
     const wasFraming = framingFrom.value !== undefined
     endFraming()

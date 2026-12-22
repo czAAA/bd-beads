@@ -100,7 +100,6 @@ export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
     return project && referenceWidthLimits(project, box(project))
   })
 
-  /** A drag's as it goes, else the saved one. */
   const cropNow = computed(() => (draftCrop.value ? draftCrop.value.crop : image.value?.crop))
 
   const drawn = computed<DrawnReference | undefined>(() => {
@@ -113,7 +112,6 @@ export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
     return { image: picture.drawable.image, place, height: referenceHeight({ picture: shown.picture, place }), ...(crop ? { crop } : {}), opacity: shown.opacity, over: over.value }
   })
 
-  /** A drag's place as it goes, else the saved one. */
   const place = computed(() => draft.value ?? image.value?.place)
   const blob = computed(() => (loaded.value?.projectId === deps.currentProject()?.id ? loaded.value?.blob : undefined))
 
@@ -196,7 +194,6 @@ export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
     await opened
   }
 
-  /** A picture shown out of view is brought into it. */
   function toggleShown(): void {
     const project = deps.currentProject()
     if (!project?.referenceImage) return

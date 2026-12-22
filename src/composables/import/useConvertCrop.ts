@@ -2,7 +2,6 @@ import { computed, ref, shallowRef, type ShallowRef } from 'vue'
 import { cropMoved, cropPulled, fullCrop, partFlipped, partTurned, type CropGrip, type CropHandle, type PixelCrop } from '../../domain/convertSize'
 import type { PixelData } from '../../domain/imageConversion'
 
-/** The fewest picture pixels the crop has on a side. */
 const LEAST_CROP_PX = 8
 
 export interface ConvertCropDeps {
@@ -22,7 +21,6 @@ export function useConvertCrop({ image, pixelsPerBead, onCrop }: ConvertCropDeps
   const cut = shallowRef<PixelCrop>()
   const cropping = ref(false)
   const draft = shallowRef<PixelCrop>()
-  /** The part a drag or a key began on. */
   let start: PixelCrop | undefined
 
   function enter() {
@@ -32,7 +30,6 @@ export function useConvertCrop({ image, pixelsPerBead, onCrop }: ConvertCropDeps
     cropping.value = true
   }
 
-  /** An unchanged crop converts nothing. */
   function done() {
     const picture = image.value
     const next = draft.value

@@ -24,7 +24,6 @@ function promptFor(asked: RemoveLineQuestion, t: Translations, locale: Locale): 
   return { title: words.rowTitle, message: asked.shifts ? `${finished} ${words.rowsShift}` : finished }
 }
 
-/** The one the Selection is on, else the first. */
 function lineFrame(project: Project | undefined, selection: Selection | undefined): FrameRef {
   return selection && isFrameLayer(selection.layer) ? selection.layer : firstFrameId(project)
 }

@@ -3,7 +3,6 @@ import { labelStep, SAVE_THRESHOLD, saveThreshold, staleOnOpen, type SinceFile }
 import type { PersistentStorage } from '../../services/persistentStorage'
 
 export interface SaveReminderDeps {
-  /** None with no Project open. */
   project: () => { id: string; createdAt: number } | undefined
   since: () => SinceFile
   persistentStorage: PersistentStorage

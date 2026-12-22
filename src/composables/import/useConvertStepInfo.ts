@@ -14,7 +14,6 @@ export interface StepInfoAsked {
 export type ConvertStepInfo = ReturnType<typeof useConvertStepInfo>
 
 export interface ConvertStepInfoDeps extends Pick<FlowDeps, 'dialogs'> {
-  /** Each converter run is a session of its own. */
   session: Readonly<Ref<ConvertImageWizard | undefined>>
   /** "Don't show again" ticked on Grid's Step info: it no longer opens by itself. */
   gridStepInfoOff: Ref<boolean>

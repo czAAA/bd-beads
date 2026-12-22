@@ -39,7 +39,6 @@ export type SelectionDragKind = 'mark' | 'resize'
 
 /** How a block that came from no Selection (a Motif) lands. */
 export interface PasteRule {
-  /** What Paste mode names it. */
   name: string
   /** What a stamp on that layer waits for, nothing once it may go at once. */
   ready: (project: Project, layer: Layer) => Promise<void> | undefined
@@ -392,7 +391,6 @@ export function useSelectionGesture(
     copyTurns.value = 0
   }
 
-  /** Returns the quarter the copy now lies at. */
   function turnCopy(): BlockTurn {
     copyTurns.value = quarters(copyTurns.value + 1)
     return copyTurns.value

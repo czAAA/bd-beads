@@ -565,7 +565,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   const { announcement, announce } = useA11yAnnouncer()
   const onToggleFrameExpand = (frame: FrameId) => announce(toggleFrameExpand(frame) ? t.value.frame.announceFrameExpanded : t.value.frame.backToCanvas)
-  /** Returns whether the Frame was expanded. */
   function backToCanvas(): boolean {
     const was = collapseFrame()
     if (was) announce(t.value.frame.backToCanvas)
@@ -610,7 +609,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     },
     closePanel: () => void (openPanel.value = null),
   })
-  /** None while the reference image is hidden. */
   function shownPicture() {
     const drawn = referenceImage.drawn.value
     const blob = referenceImage.blob.value
@@ -757,7 +755,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     setLetter,
   })
 
-  /** A view, so no Edit. */
   const backgroundFlow = useBackgroundFlow({ currentProject, replaceProject, remember: backgrounds.remember, start: () => backgrounds.start.value })
 
   useRowInView({ currentProject, bringIntoView, placed: viewPlaced, isAtFit })
@@ -886,7 +883,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     onCreateFirstProject()
     if (openingAddress.starterGallery) overlays.openProjectOnStarters()
   }
-  // From the Homepage Menu's New Project and Convert image.
   if (openingAddress.newProject) overlays.openMenuOnForm()
   else if (openingAddress.convertImage) convertImage.open()
   else if (!activeProject.value && (projects.value.length > 0 || sealed.value.length > 0)) {
@@ -1140,7 +1136,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     dialogs: {
       t,
       ...handFlows({ accountFlow, convertImage, deleteAll, dialogs, feedback, frameFlow, importClash, importSwitch, manageProject, referenceImage, removeColor, removeLine, replaceBead, rowOps, savedProjectConfirms, shelfFlow }),
-      /** Takes the Project over from the other tab. */
       workHere,
       onOpenAnotherProject: () => {
         openElsewhereAsked.value = false

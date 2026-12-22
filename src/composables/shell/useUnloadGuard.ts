@@ -17,7 +17,6 @@ export function useUnloadGuard() {
   window.addEventListener('beforeunload', onBeforeUnload)
   onScopeDispose(() => window.removeEventListener('beforeunload', onBeforeUnload))
 
-  /** Until the returned function is called. */
   function askWhile(reason: UnloadReason): () => void {
     reasons.add(reason)
     return () => reasons.delete(reason)

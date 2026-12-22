@@ -17,7 +17,6 @@ const keyboardSeen = ref(false)
 let watching = false
 let stopWatchingPointer: (() => void) | undefined
 
-/** Returns how to let go of the query. */
 function follow(query: string, target: typeof pointerLikely): () => void {
   const list = window.matchMedia(query)
   const update = () => (target.value = list.matches)

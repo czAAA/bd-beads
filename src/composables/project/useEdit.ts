@@ -30,7 +30,6 @@ export type EditOutcome =
   | { kind: 'refused'; reason: FrameChangeRefusal; met?: FrameRef }
   | { kind: 'applied' }
 
-/** None for a Frame the Project lacks. */
 function techniqueOf(project: Project, layer: Layer): Technique | undefined {
   return layerOf(project, layer)?.weave.technique
 }
@@ -48,7 +47,6 @@ export interface EditDeps extends Pick<FlowDeps, 'currentProject'> {
   countChange?: (before: Layered, after: Layered, sign: 1) => void
   /** Hears a drawing command that rows marked done took beads back from, once an edit or a stroke. */
   onRowsHeld?: (project: Project) => void
-  /** Open in another tab: every Edit is then unchanged. */
   readOnly?: () => boolean
 }
 

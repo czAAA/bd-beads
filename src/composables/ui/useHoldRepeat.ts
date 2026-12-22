@@ -4,7 +4,6 @@ export const HOLD_DELAY_MS = 400
 export const HOLD_START_INTERVAL_MS = 160
 /** The fastest the gap gets. @internal Its test advances the clock by it. */
 export const HOLD_MIN_INTERVAL_MS = 30
-/** Each gap is this fraction of the one before. */
 const HOLD_SPEED_UP = 0.85
 /** How long after a release the browser's own `click` for it is still swallowed. */
 const CLICK_AFTER_RELEASE_MS = 100

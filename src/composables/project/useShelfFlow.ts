@@ -79,7 +79,6 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
   const techniqueName = (technique: Technique) => deps.messages().techniques[technique]!
   const motifName = (number: number) => fillBlanks(deps.messages().projects.motifName, { number })
 
-  /** `technique` is the one whose section is full. */
   function refusal(): { reason: ShelfRefusal; technique?: string } | undefined {
     const project = deps.currentProject()
     const selection = deps.selection()
@@ -213,7 +212,6 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     return true
   }
 
-  /** Named "Frame {name}", without touching the Shelf. */
   function motifOfFrame(chosen?: FrameRef): Motif | undefined {
     const project = deps.currentProject()
     if (!project) return undefined
@@ -222,7 +220,6 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     return frameMotif(project, ref, { id: crypto.randomUUID(), name, addedAt: Date.now() })
   }
 
-  /** Named "Motif N", without touching the Shelf. */
   function motifOfSelection(): Motif | undefined {
     const project = deps.currentProject()
     const selection = deps.selection()

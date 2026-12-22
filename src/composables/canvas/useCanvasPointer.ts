@@ -17,7 +17,6 @@ export interface CanvasPointerDeps extends Pick<FlowDeps, 'currentProject'> {
   selectedColorHex: () => string | null
   pastePreviewCells: (project: Project, hovered: GridPosition) => PreviewCell[]
   pastePreviewStamp: (project: Project, hovered: GridPosition) => PasteStamp | undefined
-  /** The whole region a Fill would change, or none. */
   fillPreviewCells: (project: Project, hovered: GridPosition, color: string) => PreviewCell[]
   beginSelectPress: (row: number, column: number, layer?: Layer) => void
   extendSelection: (row: number, column: number, layer?: Layer) => void
@@ -25,9 +24,7 @@ export interface CanvasPointerDeps extends Pick<FlowDeps, 'currentProject'> {
   beginOrCommitPress: (mode: 'paint' | 'erase', color: string | null, row: number, column: number, layer?: Layer) => void
   /** A null color erases. One call is one stroke step. */
   paintStrokeCells: (cells: GridPosition[], color: string | null) => void
-  /** True when something was pasted. */
   pasteAt: (cell: GridPosition | undefined) => boolean
-  /** True when Pick color is on and took this press. */
   pickColorAt: (row: number, column: number, layer?: Layer) => boolean
   mirror: () => MirrorSetting
   /** Open in another tab: no tool acts, and no preview shows. */
@@ -59,7 +56,6 @@ export function useCanvasPointer(deps: CanvasPointerDeps) {
     if (tool !== 'erase') {
       return cells
     }
-    // The Eraser previews only what it would remove.
     return cells.filter((cell) => beadColorAt(project, cell.row, cell.column, cell.layer) !== null).map((cell) => ({ ...cell, erases: true as const }))
   }
 
@@ -138,7 +134,6 @@ export function useCanvasPointer(deps: CanvasPointerDeps) {
       deps.beginSelectPress(row, column, layer)
       return
     }
-    // Piece never drags.
     if (tool === 'piece') {
       deps.tapPiece(row, column, layer)
       return

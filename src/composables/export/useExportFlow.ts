@@ -33,7 +33,6 @@ export interface ExportFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messa
   activity?: () => ActivityLog
   /** Without it, or where the browser can't write into a picked file, every save hands the file over. */
   fileWriter?: FileWriter
-  /** Needed with `fileWriter`. */
   linkedFiles?: LinkedFileStore
   /** Sealed ones too: a Linked file whose Project is not among them is dropped. */
   libraryIds?: () => readonly string[]

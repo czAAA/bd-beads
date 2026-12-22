@@ -115,7 +115,6 @@ export function useMirrorFlow(deps: MirrorFlowDeps) {
     draft.value = fittedCanvasArea(project, asked.area, asked.from).area
   }
 
-  /** One Undo step, as a drag of the grip is. */
   function moveAreaBy(rows: number, columns: number) {
     const start = areaSelection.value
     if (start) makeFrom(selectionFrame(movedSelection(start, rows, columns)))

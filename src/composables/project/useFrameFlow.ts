@@ -99,7 +99,6 @@ export function useFrameFlow(deps: FrameFlowDeps) {
 
   function settingOn(frame: FrameRef): boolean {
     const project = deps.currentProject()
-    // A Custom frame's handles step its size setting.
     return !!project && !!frameById(project, frame) && frameAllows(project, 'resize', frame) && handlesFor.value.includes(frame as FrameId) && !lockedOn(frame)
   }
   const settingFrames = computed<readonly FrameId[]>(() => framesIn(deps.currentProject()).map(frameIdOf).filter(settingOn))
@@ -144,7 +143,6 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     return fillBlanks(t.frame.announceSet, { width: columns, height: rows })
   }
 
-  /** An id none of the open Project's layers has. */
   const newFrameRef = (): FrameRef => newFrameId(deps.currentProject()!)
 
   /** A Frame with no name goes by the default its place gives it. */
@@ -379,7 +377,6 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     commit(frame, 'around', newFrameRef())
   }
 
-  /** Round the beads no Frame covers. */
   function fit(): void {
     const project = deps.currentProject()
     if (!project) return

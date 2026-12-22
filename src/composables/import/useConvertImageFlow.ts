@@ -17,7 +17,6 @@ import { useConvertStepInfo } from './useConvertStepInfo'
 import type { FlowDeps } from '../shell/flowDeps'
 
 export interface ConvertImageFlowDeps extends Pick<FlowDeps, 'messages' | 'showToast' | 'dialogs'> {
-  /** For a Project made without the form; empty when none is set. */
   makerName?: () => string
   appPage: AppPage
   addProject: (project: Project) => void
@@ -96,7 +95,6 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
   const leaving = dialogs.flag('leave-converter')
   let answer: ((leave: boolean) => void) | undefined
 
-  /** True on Leave, false on Back to converter (and on Escape). */
   function askToLeave(): Promise<boolean> {
     answer?.(false)
     return new Promise((resolve) => {

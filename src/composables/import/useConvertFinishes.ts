@@ -32,7 +32,6 @@ export function useConvertFinishes({ start = [], source, sourceTargets }: Conver
     codesLeft: computed(() => targets.value.length),
     /** None when all are ticked, and none under Exact. */
     applied,
-    /** No more colors than the codes ticked Finishes leave. */
     asked: (colors: number) => (applied.value.length > 0 ? Math.min(colors, targets.value.length) : colors),
     /** Every one ticked, or none, is kept as all. */
     toggle(finish: Finish) {

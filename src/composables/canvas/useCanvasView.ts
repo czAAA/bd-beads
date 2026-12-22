@@ -99,7 +99,6 @@ export interface CanvasViewOptions {
   expandedWhole?: () => boolean
   /** The largest bead pitch on screen the expanded fit goes to, in px; a phone's sheet has one. */
   expandedMostPitch?: () => number | undefined
-  /** The first when none is named. */
   expandedFrame?: () => FrameId | undefined
   /** Hands out the expanded fit's bead pitch on screen, in px: the sheet's numbers grow with it. */
   fitted?: (pitch: number, zoom: number) => void
@@ -127,7 +126,6 @@ export function useCanvasView(
   /** Before the view is set for its measured area, zoom and scroll are stand-ins that nothing laid over the drawing
    * should be put at. */
   const placed = ref(false)
-  /** The view the first measured fit opens at, until it has. */
   let opening = options.opening
   /** The Canvas's orientation while two fingers twist it, before the Project keeps where it settles. */
   const twisting = ref<number>()
@@ -435,7 +433,6 @@ export function useCanvasView(
     if (to) scroll.value = to
   }
 
-  /** At once under reduced motion or when `jump` asks. */
   function glideView(to: ShownView, jump: boolean): void {
     stopGlide()
     const from = { zoom: zoom.value, scroll: scroll.value }
@@ -463,7 +460,6 @@ export function useCanvasView(
     glide = requestAnimationFrame(step)
   }
 
-  /** Follows the fit again if the kept view did. */
   function showView(view: ShownView & { atFit: boolean }): void {
     glideView(view, false)
     isAtFit.value = view.atFit

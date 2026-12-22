@@ -34,13 +34,10 @@ export interface ControlDeps {
   onPickColorKey: (key: number) => void
   hasOpenLayer: () => boolean
   anyDialogOpen: () => boolean
-  /** True if it was on. */
   cancelColorPick: () => boolean
-  /** True if it was on. */
   leaveMirrorMode: () => boolean
   /** Dismisses the paste preview, else clears the Selection; true if either was there. */
   backOutOfSelect: () => boolean
-  /** True if a Frame was expanded. */
   collapseFrame: () => boolean
   onUndo: () => void
   onRedo: () => void
@@ -51,9 +48,7 @@ export interface ControlDeps {
   onCut: () => void
   onAddToShelf: () => void
   shelfRefusal: () => { reason: ShelfRefusal; technique?: string } | undefined
-  /** Enters paste mode under Select, stamping nothing. */
   onPasteMode: () => void
-  /** Enters Mirror mode, or leaves it as Escape does. */
   onMirrorTile: () => void
   onFillSelection: () => void
   onFrameFromSelection: () => void
@@ -69,7 +64,6 @@ export interface ControlDeps {
   selectionInFinishedRows: () => boolean
   /** The Frame mirrors whole (ADR 0082), so the Selection bar's Mirror is held back. */
   selectionOnFrame: () => boolean
-  /** Not a Selection on a Custom frame. */
   selectionExportable: () => boolean
   /** A whole row or column of the Frame or a Piece area is selected. */
   canRemoveSelectedLine: () => boolean
@@ -247,7 +241,6 @@ export const CONTROLS: readonly ControlAction[] = [
     chords: [{ key: 'Escape', shift: 'any', label: 'Esc' }],
     allowWhileTyping: true,
     run: (deps) => {
-      // Escape's order: Pick color and Mirror mode end first.
       if (deps.cancelColorPick()) return
       if (deps.leaveMirrorMode()) return
       if (deps.backOutOfSelect()) return

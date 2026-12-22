@@ -11,9 +11,7 @@ export interface ProjectManageDeps extends Pick<FlowDeps, 'currentProject' | 'di
   /** At once; none of this is an undo step. */
   replaceProject: (project: Project) => void
   removeAllProjects: () => void
-  /** False when no file was handed over. */
   saveAllProjects: () => Promise<boolean>
-  /** False when no file was handed over (the maker cancelled). */
   saveProjectFile: (id: string) => Promise<boolean>
   deleteProject: (id: string) => void
 }

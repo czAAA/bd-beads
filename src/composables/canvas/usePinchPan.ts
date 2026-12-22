@@ -40,7 +40,6 @@ function angle(a: Scroll, b: Scroll): number {
   return (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
 }
 
-/** The short way round: never more than half a turn either way. */
 function shortest(degrees: number): number {
   return degrees > 180 ? degrees - 360 : degrees <= -180 ? degrees + 360 : degrees
 }

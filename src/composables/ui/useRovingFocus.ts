@@ -26,7 +26,6 @@ export function useRovingFocus(container: Ref<HTMLElement | undefined>, options:
     return isStop ? 0 : -1
   }
 
-  /** On the last focused item, or the first when it is gone. */
   function syncStops() {
     const list = items()
     const keep = stop && list.includes(stop) ? stop : list[0]

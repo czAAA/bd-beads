@@ -8,7 +8,6 @@ export interface ImportSwitchFlowDeps extends Pick<FlowDeps, 'currentProject' | 
   /** Under names the library doesn't hold yet; hands back what joined. */
   addProjects: (projects: Project[]) => Project[]
   openProject: (id: string) => void
-  /** False when the device refused it. */
   saveNow: () => Promise<boolean>
 }
 
@@ -26,7 +25,6 @@ export function useImportSwitchFlow(deps: ImportSwitchFlowDeps) {
   /** Whether Save and open, offered when the last save failed, was tried and the device refused it too. */
   const importSaveRefused = ref(false)
 
-  /** The same pick the library makes for an empty library. */
   const pendingImportOpens = computed(() => (pendingImport.value ? mostRecentlyUpdated(pendingImport.value.projects) : undefined))
 
   /** `replaced` ones are already in the library, in the place of the held one of their id. The question is not asked

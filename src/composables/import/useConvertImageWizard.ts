@@ -71,7 +71,6 @@ export interface ConvertImageWizardDeps {
   start: CreateProjectInput
   /** The device's last; none is Bead colors where the Bead has them. */
   startSource?: ColorSource
-  /** The device's last; none is every Finish. */
   startFinishes?: readonly Finish[]
   decodeImage: DecodeImage
   loadCatalog: (id: string) => Promise<ColorCatalog>
@@ -612,7 +611,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     { immediate: true },
   )
 
-  /** Every found color the row joins takes it. */
   function setChoice(pictureHexes: readonly string[], choice: FoundColorChoice | undefined) {
     const next = new Map(choices.value)
     for (const pictureHex of pictureHexes) {
@@ -668,7 +666,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     return marked
   })
 
-  /** Pressing the tool that is on turns it off. */
   function setTool(next: ConvertTool | undefined) {
     tool.value = next === tool.value || !image.value ? undefined : next
   }
@@ -679,7 +676,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   /** Keep if the bead is found and remove if not, which the drag then extends. A new step drops what was undone. */
   function beginMark(index: number) {
     const at = rawRest.value
-    // A place with no color is nothing to keep or remove: no step.
     if (!at || at.sampled[index] === NO_COLOR) return
     decide()
     const kind = restBackground.value?.found[index] ? 'keep' : 'remove'
@@ -748,7 +744,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     return catalogSwatches(catalog.value, catalogSize(catalog.value, bead.value.size), remapPalette.value.colors, brandColors(brandOfColorCatalog(catalog.value.id)))
   })
 
-  /** Counted after the match: the rows not set to empty. */
   const usedColorCount = computed(() => rows.value.filter((row) => row.result).length)
   const emptyColorCount = computed(() => rows.value.filter((row) => !row.result).length)
 
@@ -780,7 +775,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
   }
 
   const draftProject = computed(() => projectAtRest())
-  /** With no empty place counted. */
   const beadCount = computed(() => grid.value.reduce((sum, row) => sum + row.filter((cell) => cell.color !== null).length, 0))
 
   return {
@@ -901,7 +895,6 @@ export function useConvertImageWizard({ start, startSource, startFinishes, decod
     hasCatalog,
     catalogState,
     catalog,
-    /** None while another catalog is loaded. */
     beadCatalog: computed(() => (catalog.value?.id === catalogId.value ? catalog.value : undefined)),
     source,
     /** None for the Bead's own catalog: what the device keeps. */

@@ -6,7 +6,6 @@ import { inScope, PAGE_SCOPE, useShellScope, type ShellScope } from './shellScop
 // layer hears only what happens in its box, the page's layers everything.
 export interface OverlayLayerOptions {
   isOpen: () => boolean
-  /** A press inside it is not outside. */
   root: () => Element | null | undefined
   /** Escape, and by default a press outside. */
   close: () => void

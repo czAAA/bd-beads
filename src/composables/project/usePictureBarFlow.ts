@@ -39,7 +39,6 @@ export interface AllSettingsRequest {
   name: string
   /** Where the picture's kept part lies on the Canvas grid, in beads. */
   lie: CanvasLie
-  /** As fractions of the picture; none for all of it. */
   crop?: ReferenceCrop
   source: ColorSource
   colors: number
@@ -51,9 +50,7 @@ export interface PictureBarFlowDeps extends Pick<FlowDeps, 'currentProject' | 'm
   reducer?: ColorReducer
   edit: EditFn
   onUndo: () => void
-  /** A drag's place as it goes, else the saved one. */
   place: () => ReferencePlace | undefined
-  /** A crop drag's as it goes; none for the whole picture. */
   crop: () => ReferenceCrop | undefined
   picture: () => Blob | undefined
   decodePixels: (blob: Blob) => Promise<PixelData>
@@ -95,7 +92,6 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     const image = project?.referenceImage
     return project && image ? pictureCover(canvasWeave(project), image.place, referenceHeight(image), image.crop) : undefined
   })
-  /** As the picture lies now, a drag's place as it goes. */
   const cover = computed(() => {
     const project = deps.currentProject()
     const place = deps.place()
@@ -104,7 +100,6 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     return dragging.value ? pictureCover(canvasWeave(project), place, referenceHeight({ picture, place }), deps.crop()) : restingCover.value
   })
   const box = computed(() => cover.value?.box)
-  /** Its top and left on a whole stitch. */
   const frameBox = computed(() => {
     const project = deps.currentProject()
     return box.value && project ? wholeStitches(heldWeave(project, 'canvas'), box.value) : undefined
@@ -232,7 +227,6 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     told(changes.length, new Set(changes.map((change) => change.color)).size)
   }
 
-  /** The picture is hidden, and Undo shows it again. */
   function told(beads: number, colorCount: number): void {
     const words = deps.messages().referenceImage.convert
     deps.setShown(false)

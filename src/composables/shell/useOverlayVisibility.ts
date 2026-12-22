@@ -18,7 +18,6 @@ export function useOverlayVisibility(deps: { selectProject: (id: string, opened?
   const exportAboutFrame = ref(false)
   /** Only the panel the strip's button opens also exports the whole Project as a Project file. */
   const exportHoldsProject = computed(() => exportOpener.value === 'strip-export' && exportScope.value === 'frame' && !exportFrame.value && !exportAboutFrame.value)
-  /** None means the Last edited Frame. */
   const exportedFrame = computed(() => exportPick.value ?? exportFrame.value)
   watch(openPanel, (sheet) => {
     if (sheet !== 'export') {
@@ -40,7 +39,6 @@ export function useOverlayVisibility(deps: { selectProject: (id: string, opened?
     else showExport(from, undefined, frame)
   }
 
-  /** Pressed again it closes. */
   function onOpenSelectionExport() {
     if (openPanel.value === 'export' && exportScope.value === 'selection') return void (openPanel.value = null)
     showExport('context-bar-export')
@@ -125,7 +123,6 @@ export function useOverlayVisibility(deps: { selectProject: (id: string, opened?
     shortcutsOpen.value = false
   }, { flush: 'sync' })
 
-  /** Closes only the Menu it opened there. */
   function toggleMenuOnShortcuts() {
     if (openPanel.value === 'menu' && shortcutsOpen.value) return void (openPanel.value = null)
     openPanel.value = 'menu'
