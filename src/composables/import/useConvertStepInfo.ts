@@ -1,4 +1,4 @@
-import { watch, type Ref } from 'vue'
+import { proxyRefs, watch, type Ref } from 'vue'
 import type { ConvertImageWizard } from './useConvertImageWizard'
 import type { ConvertStep } from './useConvertSteps'
 import type { FlowDeps } from '../shell/flowDeps'
@@ -11,12 +11,8 @@ export interface StepInfoAsked {
   auto: boolean
 }
 
-/** The converter page's Step info: what is asked, the Step info button's open, and the close that reads the tick. */
-export interface ConvertStepInfo {
-  asked: Readonly<Ref<StepInfoAsked | undefined>>
-  open: () => void
-  close: (dontShowAgain: boolean) => void
-}
+/** Its refs read without `.value`, as the flow it comes in is handed (`handFlows`). */
+export type ConvertStepInfo = ReturnType<typeof useConvertStepInfo>
 
 export interface ConvertStepInfoDeps extends Pick<FlowDeps, 'dialogs'> {
   /** The converter run showing, if any: each is one run. */
@@ -28,7 +24,7 @@ export interface ConvertStepInfoDeps extends Pick<FlowDeps, 'dialogs'> {
 /** Each converter step's Step info (ticket 1388; ConvertImage card, Step info), opened through the dialog registry: from
  * its Step info button, or Grid's by itself the first time a run enters Grid, straight in with its panel. Never by itself
  * on the Canvas, whose grid is set, nor once "Don't show again" is ticked; Back and Next in a run don't bring it back. */
-export function useConvertStepInfo({ dialogs, session, gridStepInfoOff }: ConvertStepInfoDeps): ConvertStepInfo {
+export function useConvertStepInfo({ dialogs, session, gridStepInfoOff }: ConvertStepInfoDeps) {
   const asked = dialogs.question<StepInfoAsked>('convert-step-info')
   /** The run that has shown Grid's by itself. */
   let shownIn: ConvertImageWizard | undefined
@@ -46,15 +42,15 @@ export function useConvertStepInfo({ dialogs, session, gridStepInfoOff }: Conver
   // A run that ends takes its Step info with it.
   watch(session, () => (asked.value = undefined), { flush: 'sync' })
 
-  return {
+  return proxyRefs({
     asked,
     open() {
       const wizard = session.value
       if (wizard) asked.value = { step: wizard.step.value, onCanvas: wizard.onCanvasGrid.value, auto: false }
     },
-    close(dontShowAgain) {
+    close(dontShowAgain: boolean) {
       if (asked.value?.auto && dontShowAgain) gridStepInfoOff.value = true
       asked.value = undefined
     },
-  }
+  })
 }

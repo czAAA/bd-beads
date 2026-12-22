@@ -280,7 +280,7 @@ describe('LibraryPage (ticket 1314)', () => {
 
     it('goes back to the Projects when the last one has left', async () => {
       mountPage({ deleted: gone, view: 'deleted' })
-      library.recentlyDeleted.items.value = []
+      library.recentlyDeleted.items = []
       await nextTick()
       expect(library.libraryView.value).toBe('projects')
     })

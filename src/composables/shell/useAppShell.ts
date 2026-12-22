@@ -73,7 +73,6 @@ import { useLinkedFileNames } from '../project/useLinkedFileNames'
 import { SHELF_SECTION_ID, useShelfFlow } from '../project/useShelfFlow'
 import { useRecentlyDeleted } from '../project/useRecentlyDeleted'
 import { useLibrarySize } from '../project/useLibrarySize'
-import type { ShelfImport } from '../../domain/shelf'
 import { useSelectionGesture } from '../tools/useSelectionGesture'
 import { useSettledProject } from '../project/useSettledProject'
 import { useSaveOnPageHide } from '../project/useSaveOnPageHide'
@@ -97,6 +96,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import { useAppPage, type LibraryView } from './useAppPage'
 import type { FlowDeps } from './flowDeps'
+import { handFlows } from './handFlows'
 import { useDialogs } from './useDialogs'
 import { useFeedbackFlow } from './useFeedbackFlow'
 import { useAccountFlow } from './useAccountFlow'
@@ -173,7 +173,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
   const messages = () => t.value
 
   /** Short-lived results, shown as toasts in the canvas box (ticket 76). */
-  const { toasts, show: showToast, dismiss: dismissToast } = useToasts()
+  const toastFlow = useToasts()
+  const { toasts, show: showToast, dismiss: dismissToast } = toastFlow
   /** The common deps, made once: a flow that needs several of them is given `...flowDeps`. */
   const flowDeps: FlowDeps = { currentProject, messages, locale: () => locale.value, showToast, dialogs }
 
@@ -238,25 +239,25 @@ function wireAppShell(services: Services, options: ShellOptions) {
   const toggleRulers = () => void (showRulers.value = !showRulers.value)
 
   /** The input mode toggle (tickets 325, 326): offered once a pen has been seen. */
-  const { inputMode, inputModeAvailable, setInputMode, surfaceInputMode, handedness, setHandedness } = usePenInputMode(services.devicePreferences)
+  const penInput = usePenInputMode(services.devicePreferences)
 
   /** Whether touch leads the device. */
   const touch = useMediaQuery('(pointer: coarse)')
 
   /** Canvas sizing, zoom and the strip's size/zoom meta (tickets 27, 57, 197). */
-  const { bindCanvasArea, zoom, scroll, viewPlaced, zoomIn, zoomOut, setZoom, resetZoom, panBy, carryBy, scrollBy, centreOn, bringIntoView, visibleCentre, keptView, canvasOnScreen, isAtFit, stripZoomPercent, orientation: canvasOrientation, twistPhase, turnCanvas, pinchStep, endTwist, onToolPillPlaced, frameExpanded, expandedFrame, expandedContent, toggleFrameExpand, collapseFrame, onExpandedMeasured } =
-    useCanvasFraming({
-      currentProject,
-      keepTwist: (turned) => rotateCanvasFlow.onTwistTable(turned),
-      compact: typeof window === 'undefined' ? undefined : useMediaQuery(UNDER_TABLET_QUERY),
-      phone: typeof window === 'undefined' ? undefined : useMediaQuery(PHONE_QUERY),
-      touch,
-      // The address's view, for the Project it names (What's inside's Open editor from here, ticket 0879); at the plain
-      // address, the view the tab left its Project at, for a reload (ticket 1108).
-      opening: openingAddress.project
-        ? openingAddress.view && { project: openingAddress.project, view: openingAddress.view }
-        : openingAddress.savedProjects || openingAddress.firstProject ? undefined : services.keptView.read(),
-    })
+  const canvasView = useCanvasFraming({
+    currentProject,
+    keepTwist: (turned) => rotateCanvasFlow.onTwistTable(turned),
+    compact: typeof window === 'undefined' ? undefined : useMediaQuery(UNDER_TABLET_QUERY),
+    phone: typeof window === 'undefined' ? undefined : useMediaQuery(PHONE_QUERY),
+    touch,
+    // The address's view, for the Project it names (What's inside's Open editor from here, ticket 0879); at the plain
+    // address, the view the tab left its Project at, for a reload (ticket 1108).
+    opening: openingAddress.project
+      ? openingAddress.view && { project: openingAddress.project, view: openingAddress.view }
+      : openingAddress.savedProjects || openingAddress.firstProject ? undefined : services.keptView.read(),
+  })
+  const { zoom, viewPlaced, zoomIn, zoomOut, resetZoom, panBy, centreOn, bringIntoView, visibleCentre, keptView, canvasOnScreen, isAtFit, turnCanvas, pinchStep, endTwist, frameExpanded, expandedFrame, toggleFrameExpand, collapseFrame } = canvasView
   useKeepViewOnPageHide(
     services.keptView,
     () => {
@@ -295,14 +296,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** Undo/redo history and the commit/step logic around it (ticket 189). Its deps reach for Selection
    * state declared below, through lazy arrows only called at runtime. */
-  const {
-    canUndo,
-    canRedo,
-    record: recordHistory,
-    reset: resetHistory,
-    onUndo: undoStep,
-    onRedo,
-  } = useUndoHistory({
+  const undoHistory = useUndoHistory({
     currentProject,
     // Undo and Redo stop Row done's motion on the Pattern (ticket 0730).
     restore: (snapshot) => {
@@ -312,6 +306,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     settle: () => editing.settle(),
     countChange,
   })
+  const { canUndo, canRedo, record: recordHistory, reset: resetHistory, onUndo: undoStep, onRedo } = undoHistory
 
   /** Every undoable change to the open Project (ADR 0036), and the session resets it runs. Its deps reach for Selection
    * state declared below, through lazy arrows only called at runtime. */
@@ -344,7 +339,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
   )
   const {
     selection,
-    refusals: selectionRefusals,
     extendPress: extendSelection,
     cancelPress: cancelSelectPress,
     leaveSelectTool,
@@ -355,12 +349,10 @@ function wireAppShell(services: Services, options: ShellOptions) {
     fill: fillSelection,
     tapPiece,
     dropAdjust,
-    resume: resumeSelectionDrag,
     pastePreviewCells,
     pastePreviewStamp,
     clearSelection: resetSelection,
     carriedProject,
-    carriedPiece,
     pasteProjectionActive,
     hasClipboard,
     pasted,
@@ -409,23 +401,22 @@ function wireAppShell(services: Services, options: ShellOptions) {
   provideBetaFeedback((subject) => feedback.onOpenFeedback('general', { message: `${subject}\n\n` }))
 
   /** The active tool and which of the two paint colors is chosen (tickets 58, 171, 206). */
-  const {
-    activeTool,
-    selectedColorId,
-    customColor,
-    selectedColorHex,
-    previewColor,
-    onSelectTool: selectTool,
-    onSelectColor,
-    onSelectCustomColor: selectCustomColor,
-    onCustomColorAdded,
-    onStartOn,
-  } = useToolAndColor({
+  const toolAndColor = useToolAndColor({
     leaveSelectTool,
     palette: () => palette.value,
     projectOpen: () => activeProject.value !== undefined,
     paintColor: services.devicePreferences.get('paintColor'),
   })
+  const {
+    activeTool,
+    selectedColorId,
+    selectedColorHex,
+    onSelectTool: selectTool,
+    onSelectColor,
+    onSelectCustomColor: selectCustomColor,
+    onCustomColorAdded,
+    onStartOn,
+  } = toolAndColor
 
   /** Where the Tool pill is docked, what its colour control shows and the recent colours (ticket 439, ADR 0046). */
   const toolPill = useToolPill({
@@ -547,7 +538,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** A Paint-tool drag (ticket 24): the stroke lifecycle and its one undo step and one save (ticket 190). strokeMode
    * is 'paint'/'erase' while a stroke is in progress, else null. */
-  const { strokeMode, fillRefusals, fillPreviewCells, endStroke, endCancelledStroke, cancelStroke, paintStrokeCells, beginOrCommitPress } = usePaintStroke({
+  const paintStroke = usePaintStroke({
     ...flowDeps,
     edit: editing,
     activeTool: () => activeTool.value,
@@ -557,6 +548,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     onScreen: canvasOnScreen,
     colorUsed: onPaintColorUsed,
   })
+  const { strokeMode, fillPreviewCells, endStroke, endCancelledStroke, cancelStroke, paintStrokeCells, beginOrCommitPress } = paintStroke
   /** Drops what a press started that waits for its lift or can be taken back: the stroke, a Fill, a colour pick. */
   const dropPress = () => {
     dropPick()
@@ -571,7 +563,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** The canvas panel's horizontal scroller (ticket 95), which Space+drag scrolls sideways; vertical panning scrolls
    * the window, as nothing traps vertical overflow. */
   const canvasScrollEl = ref<HTMLElement | null>(null)
-  const { spaceHeld, panning: spacePanning } = useSpaceDragPan(panBy)
+  const spacePan = useSpaceDragPan(panBy)
 
   /** A template function ref for the canvas panel's scroller, so the element stays the wiring's own rather than a
    * name the panel has to declare. */
@@ -593,20 +585,10 @@ function wireAppShell(services: Services, options: ShellOptions) {
   })
 
   /** Mouse, touch and pen input on the Project (tickets 22-25, 31, 33, 92, 95, 176, 206). */
-  const {
-    hoveredCell,
-    previewCells,
-    previewStamp,
-    onCellHover,
-    onHoverEnd,
-    pasteAtPointer,
-    onCellPrimaryDown,
-    onCellPrimaryMove,
-    onCellsPrimaryMove,
-  } = useCanvasPointer({
+  const canvasPointer = useCanvasPointer({
     currentProject,
     activeTool: () => activeTool.value,
-    spaceHeld: () => spaceHeld.value,
+    spaceHeld: () => spacePan.spaceHeld.value,
     strokeMode: () => strokeMode.value,
     selectedColorHex,
     pastePreviewCells,
@@ -631,6 +613,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       openElsewhereAsked.value = true
     },
   })
+  const { hoveredCell, pasteAtPointer } = canvasPointer
 
   const { announcement, announce } = useA11yAnnouncer()
   /** Expand the Frame and Back to the Canvas, the margin's button (ticket 1169): each press is announced once. */
@@ -1138,7 +1121,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
         dropPick()
         endCancelledStroke()
       },
-      onSaveProjectFile: exportFlow.onSave,
       /** The notice of a Project that didn't open last time (ticket 0716), with its Remove and Export. */
       missedProject,
       onRemoveMissed: () => missedProject.value && deleteProject.onDelete(missedProject.value.id),
@@ -1146,116 +1128,32 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onDismissMissed: () => {
         safeStart.missed.value = undefined
       },
-      /** A picture dropped or pasted on the app opens Convert image with it set (spec 0645). */
-      onPictureForConvert: convertImage.onPicture,
       /** A file dropped anywhere on the app goes to Import file's one handler (ticket 1313), after the page's leave guard. */
       onImportFile: importFileHere,
-      dialogOpen: dialogs.open,
-      page: appPage.page,
+      ...handFlows({ appPage, convertImage, dialogs, exportFlow }),
     },
     /** The canvas box (CanvasPanel): its strip, the drawing surface, the Tool pill, the Context and Progress bars, the
      * toasts. */
     canvas: {
       t,
       locale,
-      // The App page in the box (ADR 0085): Convert image replaces the drawing area and the Progress bar
-      page: appPage.page,
-      convertSession: convertImage.session,
-      /** The converter's Step info (ticket 1388): the Step info button opens it, and Grid by itself once a run. */
-      convertStepInfo: convertImage.stepInfo,
-      /** Opens Convert image with a picture already set: the demo tour's way in, where New Project would empty the demo. */
-      onPictureForConvert: convertImage.onPicture,
+      ...handFlows({ appPage, backgroundFlow, canvasPointer, canvasView, convertImage, deleteProject, exportFlow, feedback, fitFlow, frameFlow, gesture, importFile, mirror, overlays, paintStroke, penInput, pictureBar, pillTileNames, radialToolbox, referenceImage, removeLine, replaceBead, rotateCanvasFlow, rotateFrameFlow, rowOps, safeStart, saveReminder, selectModes, shelfFlow, sinceFile, spacePan, toastFlow, toolAndColor, toolPill, undoHistory }),
       readClipboardImage: services.readClipboardImage,
       onClosePage: closePage,
-      onCreateConvertImage: convertImage.onCreate,
-      // The library and the panels the strip opens
       activeProject,
       holdsOneProject: computed(() => projects.value.length + sealed.value.length <= 1),
       /** Open in another tab (ticket 0937): the Tool pill's tools are off. */
       openElsewhere,
       projectLabel,
-      openPanel,
-      onSelectPanel: overlays.onSelectPanel,
-      openMenuOnForm: overlays.openMenuOnForm,
-      /** The empty Canvas's message after a delete (ticket 0840): the deleted Project's name, and its Projects library link. */
-      deletedProjectName: deleteProject.deletedName,
       onOpenLibrary,
-      onImportFile: importFile.onFile,
-      onSaveFrameMotif: (frame?: FrameRef) => void shelfFlow.saveFrame(frame),
-      onAddFrameToShelf: (frame?: FrameRef) => void shelfFlow.addFrame(frame),
-      toasts,
-      dismissToast,
-      /** The save ring (ticket 0796): shown, its label, the count and last file it tells, and Save. */
-      saveRing: computed(() => ({ shown: saveReminder.onCanvas.value, labelOpen: saveReminder.labelOpen.value, ...sinceFile.current.value })),
-      onSaveProjectFile: exportFlow.onSave,
-      onHoldSaveRing: saveReminder.hold,
-      /** The ring has moved into the Project panel: the strip's Project shows a dot (ticket 1192). */
-      saveNoteDocked: saveReminder.inPanel,
-      /** The surface drew every bead in view: the safe start's first drawn frame (ticket 0716). */
-      onSurfaceDrawn: safeStart.onDrawn,
-      // The view
-      bindCanvasArea,
       bindCanvasScroll,
-      zoom,
-      scroll,
-      /** Whether the view has had its first fit, so the Frame's sheet is first shown where it stays (ticket 0991). */
-      viewPlaced,
-      /** The Canvas's orientation as shown: live while two fingers twist it (ticket 0672). */
-      canvasOrientation,
-      /** Whether two fingers twist the Canvas, or it eases onto a quarter turn after them (ticket 0709). */
-      twistPhase,
       showRulers,
-      /** Whether a Paint or Eraser stroke is going on, so the surface holds what it counts until it ends (ticket 0674). */
-      stroking: computed(() => strokeMode.value !== null),
       toggleRulers,
       onOpenShelf,
-      /** The reference image (ticket 0790): what the surface draws, the strip button, Adjust and its bar. */
-      referenceImage,
-      /** The reference image's picture bar (ticket 0883): its size, Set Frame around the picture and Convert to beads. */
-      pictureBar,
       /** A Frame's Show row marks switch, saved with the Project, no Undo step. */
       toggleRowHighlight: (frame: FrameId) => replaceProject(withRowMarks(currentProject()!, frame, !rowMarksOn(currentProject()!, frame))),
-      /** The last press of Row done or Row not done, which the Pattern's motion plays from (ticket 0730). */
-      rowPress: rowOps.rowPress,
-      /** How many times Rotate Frame has been pressed, which the Frame is seen turning by (ticket 1016). */
-      frameTurns: rotateFrameFlow.frameTurns,
-      frameTurned: rotateFrameFlow.frameTurned,
-      panBy,
-      carryBy,
-      /** The bead in the middle of the view: what the Homepage's demo opens the editor on (ticket 0879). */
-      visibleCentre,
-      scrollBy,
-      setZoom,
-      zoomIn,
-      zoomOut,
-      resetZoom: fitFlow.onFit,
-      stripZoomPercent,
-      spaceHeld,
-      spacePanning,
-      surfaceInputMode,
-      handedness,
-      onRotateCanvas: rotateCanvasFlow.onRotateCanvas,
-      // Drawing and the Selection
-      canUndo,
-      canRedo,
-      onUndo,
-      onRedo,
-      /** The Language list's Report a translation problem (the strip's). */
-      onOpenFeedback: feedback.onOpenFeedback,
-      activeTool,
-      selectedColorHex,
-      selectedColorId,
-      customColor,
-      previewColor,
-      onSelectTool,
-      onSelectColor,
+      /** Not the tool's own: a Custom color picked joins the Palette. */
       onSelectCustomColor,
-      toolPillPosition: toolPill.toolPillPosition,
-      toolPillPopoverOpen: toolPill.toolPillPopoverOpen,
-      recentsInPill: toolPill.recentsInPill,
-      pickRecent: toolPill.pickRecent,
-      /** The Radial toolbox (ticket 1064): the ring a right click on the Canvas opens round the pointer. */
-      radialToolbox,
       /** A hold that opened the ring drops what its press started (ticket 1065), as a pinch drops its first finger's, and
        * the move of an area held by its inside (ticket 1084). */
       onDropPress: () => {
@@ -1263,131 +1161,34 @@ function wireAppShell(services: Services, options: ShellOptions) {
         dropAdjust()
         mirror.dropArea()
       },
-      // Mirror (ADR 0082, ticket 0750): the Project's one Mirror and its bar, Mirror mode, the three ways to make one
-      mirrorSetting: mirror.setting,
-      mirrorOn: mirror.on,
-      mirrorOnFrame: mirror.onFrameOf,
-      mirrorRect: mirror.rect,
-      mirrorFit: mirror.fit,
-      mirrorShape: mirror.shape,
-      mirrorMarking: mirror.marking,
-      mirrorAdjusting: mirror.adjusting,
-      onMirrorChange: mirror.update,
-      onCloseMirror: mirror.close,
-      onMirrorTile: selectModes.onMirrorTile,
-      onMirrorWholeFrame: selectModes.onMirrorWholeFrame,
-      onMirrorSelection: selectModes.onMirrorSelection,
-      onExportSelection: overlays.onOpenSelectionExport,
-      onPillTileTap: pillTileNames.onPillTileTap,
-      previewCells,
-      previewStamp,
-      onCellPrimaryDown,
-      onCellPrimaryMove,
-      onCellsPrimaryMove,
-      onCellHover,
-      onHoverEnd,
-      selection,
-      selectionRefusals,
-      fillRefusals,
-      onSelectionPress: selectModes.onSelectionPress,
-      onSelectionDrag: selectModes.onSelectionDrag,
-      onAreaKey: selectModes.onAreaKey,
-      onSelectionRelease: selectModes.onSelectionRelease,
-      /** A finger that comes back onto the glass picks up the Select drag that slid off it (ticket 0805). */
-      onSelectionResume: resumeSelectionDrag,
-      pasteProjectionActive,
-      hasClipboard,
-      onCopy: selectModes.onCopy,
-      onCut: selectModes.onCut,
-      onPasteMode: selectModes.onPasteMode,
-      onTurnPaste: selectModes.onTurnPaste,
-      shelfRefusal: shelfFlow.refusal,
-      onAddToShelf: () => void shelfFlow.add(),
       onClearSelection,
       onFillSelection,
       hasPaintColor,
-      onSelectAll: selectModes.onSelectAll,
-      onRotate: selectModes.onRotate,
-      canRemoveSelectedLine: removeLine.canRemoveSelectedLine,
-      onRemoveSelectedLine: removeLine.onRemoveSelectedLine,
-      // The Frame and Row progress
-      onFrameFromSelection: selectModes.onFrameFromSelection,
-      settingFrame: frameFlow.settingFrame,
-      settingFrames: frameFlow.settingFrames,
       // What the canvas shows in place of the open Project: a Piece held by its move grip where the release will leave
       // it (ticket 1013), else the Frame's draft.
       frameDraftProject: computed(() => carriedProject.value ?? frameFlow.draftProject.value),
-      // The Piece held by its move grip, moved as a bitmap over that Project with it lifted out (ticket 1151).
-      carriedPiece,
-      onEditFrame: editFrame,
-      expandedFrame,
       onFrameKey,
-      onRemoveFrame: frameFlow.remove,
-      onFramePress: frameFlow.press,
-      onFrameDrag: frameFlow.drag,
-      onFrameRelease: frameFlow.release,
-      onFrameCancel: frameFlow.cancel,
-      onMoveRow: rowOps.onMoveRow,
-      onResetProgress: rowOps.onResetProgress,
-      // The margin sheet's tools and title block (ticket 0657): the flows the Frame and Project panels ask too
-      onRotateFrame: rotateFrameFlow.onRotateFrame,
-      onRenameFrame: frameFlow.rename,
-      // The Frame settings popover and the Margin color popover's Background (ticket 1222)
-      framePopoverAsked: frameFlow.popoverAsked,
-      onFramePopoverOpened: () => (frameFlow.popoverAsked.value = undefined),
-      onStepFrameEdge: frameFlow.stepEdge,
-      onResizeFrame: frameFlow.resizeTo,
-      onSetFrameSettings: frameFlow.setSettings,
-      onSetFrameBackground: backgroundFlow.setBackground,
       onSettleFrameSettings: editing.settle,
-      onSetFrameTechnique: frameFlow.setTechnique,
-      onSetFrameSetting: (id: string, value: number, frame: FrameId) => frameFlow.setWeaveSetting(frame, id, value),
-      onRequestFrameBead: (beadId: string, frame: FrameId) => replaceBead.onRequestReplaceBead(frame, beadId),
-      onSaveMakerName: exportFlow.onSaveMakerName,
-      /** The expanded Frame's export rows (ticket 1260): the Export panel's own actions, on that Frame. */
-      exporting: exportFlow.exporting,
-      onExportPng: exportFlow.onExportPng,
-      onExportPdf: exportFlow.onExportPdf,
-      // The Frame panel's and the title block's switch is the Frame's own (ticket 1092).
-      onSetLetters: (on: boolean, frame: FrameId) => exportFlow.onSetLetters(on, frame),
-      exportOpener: overlays.exportOpener,
-      exportFrame: overlays.exportFrame,
-      onOpenExport: overlays.onOpenExport,
       /** The Homepage's demo (ticket 0797): its margin sheet's band has no Row not done. */
       demo: !!demo,
       /** The demo's Expand in its Canvas strip (ticket 0830): the word it reads, none in the editor itself. */
       demoExpand: computed(() => demo?.expand?.()),
       onToggleDemoExpand: () => demo?.toggleExpand?.(),
       surfaceProbe,
-      /** Where the Tool pill stands over the drawing area: a Fit leaves its room clear (ticket 0850). */
-      onToolPillPlaced,
-      frameExpanded,
-      expandedContent,
       onToggleFrameExpand,
-      onExpandedMeasured,
     },
     library: {
+      ...handFlows({ activity, appPage, defaultMakerName, deleteProject, duplicateFlow, exportFlow, importFile, librarySize, manageProject, recentlyDeleted, shelfFlow }),
       projects,
       sealed,
       activeProject,
       openElsewhere,
-      appPage,
       libraryView,
       libraryLinkedFiles,
-      librarySize,
-      shelfFlow,
-      recentlyDeleted,
-      activity,
       activityOpen: services.devicePreferences.get('activityOpen'),
       projectSort: services.devicePreferences.get('projectSort'),
       projectSortReversed: services.devicePreferences.get('projectSortReversed'),
       deviceMakerName,
-      defaultMakerName,
-      deleteProject,
-      manageProject,
-      duplicateFlow,
-      exportFlow,
-      importFile,
       onSelectProject: (id: string) => savedProjectConfirms.onRequestSwitch(id, showEditor),
       onNewProject: onNewProjectFromLibrary,
       onConvertImage: afterLeaving(convertImage.open),
@@ -1402,202 +1203,57 @@ function wireAppShell(services: Services, options: ShellOptions) {
      * Frame panel. Each control only asks; the flows do the work. */
     panels: {
       t,
-      openPanel,
-      exportOpener: overlays.exportOpener,
-      menuOpensOnForm: overlays.menuOpensOnForm,
-      phoneSavedProjectsOpen: overlays.phoneSavedProjectsOpen,
+      ...handFlows({ accountFlow, appPage, backgroundFlow, convertImage, deleteAll, deleteProject, exportFlow, feedback, frameFlow, gesture, manageProject, overlays, penInput, referenceImage, replaceBead, selectModes, shelfFlow, sinceFile, toolPill }),
       onSelectProjectFromPhoneDrawer: afterLeaving(overlays.onSelectProjectFromPhoneDrawer),
-      /** The Menu's Account section and its Sign in Subpanel (ticket 0078). */
-      signInOpen: overlays.signInOpen,
-      menuOpensOnList: overlays.menuOpensOnList,
-      /** Menu's Keyboard shortcuts Subpanel (ticket 1159): its Help row pushes it, `?` opens Menu on it. */
-      shortcutsOpen: overlays.shortcutsOpen,
-      account: accountFlow.account,
-      mayOpenSignIn: accountFlow.mayOpenSignIn,
-      accountUnloaded: accountFlow.accountUnloaded,
-      signInRefusal: accountFlow.signInRefusal,
-      signInAsks: accountFlow.signInAsks,
-      signInLeaving: accountFlow.signInLeaving,
-      verifySignIn: accountFlow.verifySignIn,
-      onContinueWithGoogle: accountFlow.onContinueWithGoogle,
-      onSignOut: accountFlow.onSignOut,
-      onRequestDeleteAccount: accountFlow.onRequestDeleteAccount,
-      /** The page the box shows, and the Menu's way to leave it (the Menu knows nothing of which page asks). */
-      page: appPage.page,
-      onLeavePage: appPage.leave,
       /** The Homepage's demo (ticket 0797): its Menu holds only the Projects and Keyboard shortcuts, and New Project
        * empties its Canvas. */
       demo: !!demo,
       /** An Academy demo's New Project opens the form in the Menu's subpanel instead (ticket 1418). */
       demoForm: !!demo?.form,
       onStartDemoAfresh: () => demo?.startAfresh(),
-      onOpenFeedback: feedback.onOpenFeedback,
-      // Menu: the device and the library
-      toolPillPosition: toolPill.toolPillPosition,
-      inputMode,
-      setInputMode,
-      inputModeAvailable,
-      handedness,
-      setHandedness,
       projects,
       sealed,
       activeProjectId,
-      onRequestRemove: deleteProject.onDelete,
-      shelf: shelfFlow.shelf,
       onPasteMotif: afterLeaving(onPasteMotif),
       atShelf,
       onOpenLibrary,
-      onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
-      onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
-      onRemoveMotif: (id: string) => void shelfFlow.remove(id),
-      /** Export Motif file (ticket 1309): the Export panel's Selection or Frame, one Shelf Motif, the Shelf, a library Project. */
+      /** Export Motif file (ticket 1309): the Export panel's Selection or Frame. */
       onSaveExportedMotif: (frame?: FrameRef) => void (overlays.exportScope.value === 'selection' ? shelfFlow.saveSelection() : shelfFlow.saveFrame(frame ?? overlays.exportedFrame.value)),
-      onSaveMotifFile: (id: string) => void shelfFlow.saveMotif(id),
-      onSaveShelfFile: () => void shelfFlow.saveShelf(),
-      onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
-      onMakeProject: (id: string) => shelfFlow.makeProject(id),
       onAddMotifAsFrame: afterLeaving(onAddMotifAsFrame),
       onImportFile: importFileHere,
-      onExportLibraryFile: exportFlow.onExportLibraryFile,
-      onRequestDeleteAllProjects: manageProject.onRequestDeleteAllProjects,
-      // New Project
-      onNewProjectDraft: convertImage.onNewProjectDraft,
       unnamedProjectName,
       deviceMakerName,
       // Each leaves the page first, as the Menu's rows do, should the form show over one (ticket 0861)
       onCreateProject: afterLeaving(onCreateProject),
       onCreateFromStarter: afterLeaving(onCreateFromStarter),
       onOpenConvertImage: afterLeaving(convertImage.open),
-      // Project
       activeProject,
       saveFailed,
       unsaved,
       openElsewhere,
       saveNow,
-      onRenameProject: manageProject.onRenameProject,
       onRequestDelete: onDeleteOpen,
-      onRequestDeleteAll: deleteAll.onRequestDeleteAll,
-      // Each layer's Layer settings (ticket 0670): the Canvas's in Project, the Frame's in the Frame panel
+      /** Not the Frame's flow's own: a Canvas change that leaves the Frame on another Technique says so. */
       onSetTechnique,
-      onSetWeaveSetting: frameFlow.setWeaveSetting,
-      onSetBackground: backgroundFlow.setBackground,
-      referenceImage,
-      onRequestReplaceBead: replaceBead.onRequestReplaceBead,
-      onSaveProjectFile: exportFlow.onSave,
-      onSaveProjectFileAs: exportFlow.onSaveAs,
-      canSaveAs: exportFlow.canSaveAs,
-      /** The open Project's Beads since last file: the Project panel's head says whether its Project file holds them all. */
-      sinceFile: sinceFile.current,
       // The Save row's value (ticket 0859): the Linked file, else the last file saved of the open Project, by any route.
       lastFileName: computed(() => exportFlow.linkedFileName.value ?? sinceFile.current.value.fileName),
-      onSaveMakerName: exportFlow.onSaveMakerName,
-      // The Project panel's Frames section (ticket 1222)
-      projectOpensOnStarters: overlays.projectOpensOnStarters,
-      onRemoveFrame: frameFlow.remove,
-      onBringFrameIntoView: frameFlow.bringIntoView,
-      onFitFrame: frameFlow.fit,
-      onSelectFrame: selectModes.onSelectFrame,
-      onSelectPieceFrame: selectModes.onSelectPieceFrame,
-      onPlaceFrameFromStarter: frameFlow.placeFromStarter,
-      /** Export this Frame (ticket 1222): the Export panel from the strip's button, the Frame picked in its dropdown. */
-      onExportFrame: (frame: FrameId) => {
-        overlays.showExport('strip-export')
-        overlays.exportPick.value = frame
-        overlays.exportAboutFrame.value = true
-      },
-      exporting: exportFlow.exporting,
-      onExportPng: exportFlow.onExportPng,
-      onExportPdf: exportFlow.onExportPdf,
-      // The row the Export panel opens on (ticket 0843)
-      exportChoice: overlays.exportChoice,
-      // What the Export panel exports (ticket 1210): the Frame, or the Selection the bar's Export button names.
-      exportScope: overlays.exportScope,
-      exportHoldsProject: overlays.exportHoldsProject,
-      exportFrame: overlays.exportFrame,
-      /** The Frame the panel's rows are about: the one picked, else its sheet's, else the Last edited (ticket 1222). */
-      exportedFrame: overlays.exportedFrame,
-      onPickExportFrame: (frame: FrameId) => (overlays.exportPick.value = frame),
-      exportSelection: selection,
     },
     /** The dialogs (AppDialogs): which one the registry shows, what each asks about, and its answers. */
     dialogs: {
       t,
-      open: dialogs.open,
+      ...handFlows({ accountFlow, convertImage, deleteAll, dialogs, feedback, frameFlow, importClash, importSwitch, manageProject, referenceImage, removeColor, removeLine, replaceBead, rowOps, savedProjectConfirms, shelfFlow }),
       /** The open Project is open in another tab first (ticket 0834): Work here instead takes it over (ticket 0937), and
        * Open another Project puts the question aside for Saved Projects, the Canvas still read-only. */
-      onWorkHere: workHere,
+      workHere,
       onOpenAnotherProject: () => {
         openElsewhereAsked.value = false
         onOpenLibrary()
       },
       activeProject,
       saveFailed,
-      onConfirmDeleteAll: deleteAll.onConfirmDeleteAll,
-      onCancelDeleteAll: deleteAll.onCancelDeleteAll,
-      onConfirmResetProgress: rowOps.onConfirmResetProgress,
-      onCancelResetProgress: rowOps.onCancelResetProgress,
-      removeFramePrompt: frameFlow.removeFramePrompt,
-      onConfirmRemoveFrame: frameFlow.confirmRemove,
-      onRemoveFrameAndCopy: frameFlow.confirmRemoveAndCopy,
-      onMergeFrame: frameFlow.confirmMerge,
-      onCancelRemoveFrame: frameFlow.cancelRemove,
-      removeLinePrompt: removeLine.removeLinePrompt,
-      onConfirmRemoveLine: removeLine.confirmRemoveLine,
-      onCancelRemoveLine: removeLine.cancelRemoveLine,
-      techniqueChangeName: frameFlow.techniqueChangeName,
-      onConfirmTechniqueChange: frameFlow.confirmTechniqueChange,
-      onCancelTechniqueChange: frameFlow.cancelTechniqueChange,
-      pendingColorRemovalHex: removeColor.pendingColorRemovalHex,
-      removeColorMessage: removeColor.removeColorMessage,
-      onConfirmRemoveAddedColor: removeColor.onConfirmRemoveAddedColor,
-      onCancelRemoveAddedColor: removeColor.onCancelRemoveAddedColor,
-      removeSectionTitle: removeColor.removeSectionTitle,
-      removeSectionMessage: removeColor.removeSectionMessage,
-      onConfirmRemoveSection: removeColor.onConfirmRemoveSection,
-      onCancelRemoveSection: removeColor.onCancelRemoveSection,
-      replaceBeadPendingBead: replaceBead.replaceBeadPendingBead,
-      replaceBeadConfirmMessage: replaceBead.replaceBeadConfirmMessage,
+      /** Not the flow's own: a Bead change that leaves the Frame on another says so. */
       onConfirmReplaceBead,
-      onCancelReplaceBead: replaceBead.onCancelReplaceBead,
-      pendingImport: importSwitch.pendingImport,
-      pendingImportOpens: importSwitch.pendingImportOpens,
-      importSaveRefused: importSwitch.importSaveRefused,
-      onSwitchToImported: importSwitch.onSwitchToImported,
-      onKeepCurrentAfterImport: importSwitch.onKeepCurrentAfterImport,
-      onSaveBeforeImportSwitch: importSwitch.onSaveBeforeImportSwitch,
-      pendingSwitch: savedProjectConfirms.pendingSwitch,
-      switchSaveRefused: savedProjectConfirms.switchSaveRefused,
-      onConfirmSwitch: savedProjectConfirms.onConfirmSwitch,
-      onCancelSwitch: savedProjectConfirms.onCancelSwitch,
-      onSaveBeforeSwitch: savedProjectConfirms.onSaveBeforeSwitch,
-      pendingLargeOpen: savedProjectConfirms.pendingLargeOpen,
-      onConfirmLargeOpen: savedProjectConfirms.onConfirmLargeOpen,
-      onCancelLargeOpen: savedProjectConfirms.onCancelLargeOpen,
-      feedbackRequest: feedback.feedbackRequest,
-      onCloseFeedback: feedback.onCloseFeedback,
-      sendReport: feedback.sendReport,
-      verifyFeedback: feedback.verifyFeedback,
-      copyReport: feedback.copyReport,
-      shrinkScreenshot: feedback.shrinkScreenshot,
-      onConfirmDeleteAllProjects: manageProject.onConfirmDeleteAllProjects,
-      onCancelDeleteAllProjects: manageProject.onCancelDeleteAllProjects,
-      /** Delete account (ticket 0082): "Delete your account?". */
-      onConfirmDeleteAccount: accountFlow.onConfirmDeleteAccount,
-      onCancelDeleteAccount: accountFlow.onCancelDeleteAccount,
-      // Delete all Projects? names how many go, sealed ones too, and saves them all first as the library's row does (ticket 0984)
       deleteAllCount: computed(() => projects.value.length + sealed.value.length),
-      onSaveAndDeleteAllProjects: manageProject.onSaveAndDeleteAllProjects,
-      pendingShelfImport: shelfFlow.pendingImport,
-      pendingImportClash: importClash.pending,
-      onImportClashAnswer: importClash.onAnswer,
-      onImportClashCancel: importClash.onCancel,
-      onShelfImportAnswer: (mode: ShelfImport) => void shelfFlow.onImportAnswer(mode),
-      onConfirmLeaveConverter: convertImage.onConfirmLeave,
-      onConfirmRemoveReferenceImage: referenceImage.confirmRemove,
-      onCancelRemoveReferenceImage: referenceImage.cancelRemove,
-      onCancelLeaveConverter: convertImage.onCancelLeave,
-      /** A converter step's Step info (ticket 1388): what it asks, and its close, which reads the tick. */
-      convertStepInfo: convertImage.stepInfo,
     },
     /** The registry itself, for a test that opens a dialog the way its flow would. */
     dialogRegistry: dialogs,
@@ -1635,8 +1291,8 @@ export type PanelsContext = Wired['panels']
 /** What AppDialogs draws on. */
 export type DialogsContext = Wired['dialogs']
 
-// Each part of the shell injects only its own context (ticket 0618), so no component can reach a handler it doesn't
-// draw, and a part can be mounted on its own under the real wiring (testUtils/shellHost).
+// Each part of the shell injects only its own context (ADR 0020), so no component can reach a flow it doesn't use, and a
+// part can be mounted on its own under the real wiring (testUtils/shellHost).
 const shellKey: InjectionKey<ShellFrameContext> = Symbol('shellFrame')
 const canvasKey: InjectionKey<CanvasContext> = Symbol('canvasContext')
 const libraryKey: InjectionKey<LibraryPageContext> = Symbol('libraryPageContext')

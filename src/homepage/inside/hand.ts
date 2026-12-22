@@ -364,11 +364,11 @@ export function createHand(deps: HandDeps) {
     await moveToBead(first)
     ripple()
     const pressed = named(first)
-    deps.canvas.onCellPrimaryDown(pressed.row, pressed.column, pressed.layer)
+    deps.canvas.canvasPointer.onCellPrimaryDown(pressed.row, pressed.column, pressed.layer)
     for (const cell of rest) {
       await moveToBead(cell, ms)
       const moved = named(cell)
-      deps.canvas.onCellPrimaryMove(moved.row, moved.column, moved.layer)
+      deps.canvas.canvasPointer.onCellPrimaryMove(moved.row, moved.column, moved.layer)
     }
     deps.shell.endStroke()
     await settle()
@@ -381,10 +381,10 @@ export function createHand(deps: HandDeps) {
     if (!first) return
     const named = namedAs(first)
     const pressed = named(first)
-    deps.canvas.onCellPrimaryDown(pressed.row, pressed.column, pressed.layer)
+    deps.canvas.canvasPointer.onCellPrimaryDown(pressed.row, pressed.column, pressed.layer)
     for (const cell of rest) {
       const moved = named(cell)
-      deps.canvas.onCellPrimaryMove(moved.row, moved.column, moved.layer)
+      deps.canvas.canvasPointer.onCellPrimaryMove(moved.row, moved.column, moved.layer)
     }
     deps.shell.endStroke()
   }
@@ -397,17 +397,17 @@ export function createHand(deps: HandDeps) {
     await wait(deps.pauseMs)
     ripple()
     const pressed = named(from)
-    deps.canvas.onCellPrimaryDown(pressed.row, pressed.column, pressed.layer)
+    deps.canvas.canvasPointer.onCellPrimaryDown(pressed.row, pressed.column, pressed.layer)
     if (instant) {
       const moved = named(to)
-      deps.canvas.onCellPrimaryMove(moved.row, moved.column, moved.layer)
+      deps.canvas.canvasPointer.onCellPrimaryMove(moved.row, moved.column, moved.layer)
     } else {
       const steps = Math.max(1, Math.abs(to.row - from.row), Math.abs(to.column - from.column))
       for (let step = 1; step <= steps; step++) {
         const at = { ...to, row: Math.round(from.row + ((to.row - from.row) * step) / steps), column: Math.round(from.column + ((to.column - from.column) * step) / steps) }
         await moveToBead(at, Math.round(deps.dragMs / steps))
         const moved = named(at)
-        deps.canvas.onCellPrimaryMove(moved.row, moved.column, moved.layer)
+        deps.canvas.canvasPointer.onCellPrimaryMove(moved.row, moved.column, moved.layer)
       }
     }
     deps.shell.endStroke()
@@ -420,13 +420,13 @@ export function createHand(deps: HandDeps) {
     await aimAt(bar)
     const start = visibleMiddleOf(bar)
     ripple()
-    deps.canvas.onFramePress({ kind: 'move' }, from)
+    deps.canvas.frameFlow.press({ kind: 'move' }, from)
     if (!instant) {
       const [a, b] = [await beadAt(from), await beadAt(to)]
       await moveTo({ x: start.x + b.x - a.x, y: start.y + b.y - a.y })
     }
-    deps.canvas.onFrameDrag(to)
-    deps.canvas.onFrameRelease()
+    deps.canvas.frameFlow.drag(to)
+    deps.canvas.frameFlow.release()
     await settle()
   }
 
@@ -452,7 +452,7 @@ export function createHand(deps: HandDeps) {
   async function closeToolbox(): Promise<void> {
     if (instant) return alive()
     const ring = deps.canvas.radialToolbox
-    await moveTo(ring.center.value)
+    await moveTo(ring.center)
     await wait(deps.pauseMs)
     ripple()
     ring.close()

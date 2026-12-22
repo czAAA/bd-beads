@@ -20,14 +20,14 @@ const ZIGZAG: readonly (readonly [number, number])[] = Array.from({ length: ZIGZ
 const CLOSE_UP = 2.5
 
 export async function closeUp(hand: Hand): Promise<void> {
-  hand.canvas.setZoom(hand.canvas.zoom.value * CLOSE_UP)
+  hand.canvas.canvasView.setZoom(hand.canvas.canvasView.zoom * CLOSE_UP)
   await hand.frame()
 }
 
 /** At once: what the demo has drawn before its own steps. */
 export async function drawZigzag(hand: Hand): Promise<void> {
   await closeUp(hand)
-  hand.canvas.onSelectTool('paint')
+  hand.canvas.selectModes.onSelectTool('paint')
   await pickColor(hand, 'R')
   hand.lay(beadsOn(ZIGZAG_FRAME, ZIGZAG))
   await hand.frame()
@@ -37,13 +37,13 @@ export async function frameZigzag(hand: Hand): Promise<void> {
   await hand.press('pill-tool-select')
   await hand.drag(...cornersOf(ZIGZAG_FRAME))
   await hand.hover('context-bar-frame', 900)
-  await pressSelectionBar(hand, 'frame', () => hand.canvas.onFrameFromSelection())
+  await pressSelectionBar(hand, 'frame', () => hand.canvas.selectModes.onFrameFromSelection())
 }
 
 /** With no ghost move: for a demo that is about what comes after it. */
 export async function frameZigzagAtOnce(hand: Hand): Promise<void> {
-  hand.canvas.onSelectTool('select')
+  hand.canvas.selectModes.onSelectTool('select')
   hand.lay(cornersOf(ZIGZAG_FRAME))
-  hand.canvas.onFrameFromSelection()
+  hand.canvas.selectModes.onFrameFromSelection()
   await hand.frame()
 }

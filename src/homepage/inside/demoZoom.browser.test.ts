@@ -55,9 +55,9 @@ describe("What's inside drawn larger by the Homepage's zoom (ticket 1071)", () =
       // same zoom however often it is set again.
       const along = Math.abs(last.x - first.x) / (DEMO_CUFF.rows - 1)
       expect((along * (DEMO_CUFF.rows + 2 * DEMO_VIEW_MARGIN)) / area.width).toBeCloseTo(0.9, 2)
-      const fitted = canvas.zoom.value
+      const fitted = canvas.canvasView.zoom
       for (let again = 0; again < 3; again++) await editor.refit()
-      expect(canvas.zoom.value, 'set again, never past the fit').toBeCloseTo(fitted, 4)
+      expect(canvas.canvasView.zoom, 'set again, never past the fit').toBeCloseTo(fitted, 4)
     }, 60000)
 
     it(`lays the Starter's ring where the band was, at ${zoom.toFixed(2)}`, async () => {

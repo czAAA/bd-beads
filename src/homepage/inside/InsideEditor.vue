@@ -115,7 +115,7 @@ async function frameDrawings(): Promise<void> {
     // No cap: the beads' step grows with the zoom, so the fit is the same zoom however often it is set. An area not
     // laid out yet leaves the view as it is.
     const fit = Math.min(wide, tall)
-    if (Number.isFinite(fit) && fit > 0) canvas.setZoom(canvas.zoom.value * fit)
+    if (Number.isFinite(fit) && fit > 0) canvas.canvasView.setZoom(canvas.canvasView.zoom * fit)
   }
   await settle()
   const corner = at(DEMO_CUFF.row, DEMO_CUFF.column)
@@ -123,7 +123,7 @@ async function frameDrawings(): Promise<void> {
   if (!corner || !far) return
   // The Starter's ring is laid round the bead under the view's middle: a little along from the Frames', it is the band's.
   const along = ((far.x - corner.x) / (DEMO_CUFF.rows - 1)) * STARTER_ALONG
-  canvas.panBy((area.left + area.width / 2 - (corner.x + far.x) / 2 - along) / zoom, (area.top + area.height / 2 - (corner.y + far.y) / 2) / zoom)
+  canvas.canvasView.panBy((area.left + area.width / 2 - (corner.x + far.x) / 2 - along) / zoom, (area.top + area.height / 2 - (corner.y + far.y) / 2) / zoom)
 }
 
 async function fresh(): Promise<void> {
@@ -146,8 +146,8 @@ async function snapshot(): Promise<DemoSnapshot | undefined> {
   const canvas = shell.value?.wired.canvas
   const project = canvas?.activeProject.value
   if (!canvas || !project) return undefined
-  const at = canvas.visibleCentre()
-  const view = at && { zoom: canvas.zoom.value, at: { row: at.row, column: at.column } }
+  const at = canvas.canvasView.visibleCentre()
+  const view = at && { zoom: canvas.canvasView.zoom, at: { row: at.row, column: at.column } }
   const picture = project.referenceImage ? (await canvas.referenceImage.picturesOf([project.id])).get(project.id) : undefined
   return { project, ...(picture ? { picture } : {}), ...(view ? { view } : {}) }
 }

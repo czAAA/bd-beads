@@ -207,7 +207,7 @@ describe('Menu', () => {
     const mounted = mountWithLibraryPage()
     const picked = mounted.panels.activeProject.value!.id === 'other' ? moth() : other()
     refuseStorageWrites('openbeads:patterns')
-    mounted.panels.onRenameProject('Current')
+    mounted.panels.manageProject.onRenameProject('Current')
     await openSavedProjects(mounted)
     await click(mounted, `select-project-${picked.id}`)
 
@@ -251,8 +251,8 @@ describe('Project', () => {
     expect(layerOf(saved(), 'canvas')).toMatchObject({ weave: { technique: 'brick', techniqueSettings: { brickDrop: 2 } } })
     expect(layerOf(saved(), frameIdIn(saved()))).toMatchObject({ weave: { technique: 'loom' } })
 
-    mounted.canvas.onUndo()
-    mounted.canvas.onUndo()
+    mounted.canvas.selectModes.onUndo()
+    mounted.canvas.selectModes.onUndo()
     expect(layerOf(saved(), 'canvas')).toMatchObject({ weave: { technique: 'loom' } })
   })
 
@@ -260,7 +260,7 @@ describe('Project', () => {
     const mounted = mountPanels()
     await mounted.openPanel('project')
     await choose(mounted, 'canvas-technique', 'brick')
-    const toast = () => mounted.canvas.toasts.value.find((each) => each.id === 'frame-stays')
+    const toast = () => mounted.canvas.toastFlow.toasts.find((each) => each.id === 'frame-stays')
     expect(toast()).toBeDefined()
     toast()!.action!.run()
     await flushPromises()
@@ -269,7 +269,7 @@ describe('Project', () => {
     await choose(mounted, 'canvas-technique', 'peyote')
     toast()!.secondAction!.run()
     await flushPromises()
-    expect(mounted.canvas.framePopoverAsked.value).toBe(frameIdIn(loadProjects()[0]!))
+    expect(mounted.canvas.frameFlow.popoverAsked).toBe(frameIdIn(loadProjects()[0]!))
   })
 
   it('removes the reference image after a confirmation, saved with no Undo step (ticket 0790)', async () => {
@@ -281,7 +281,7 @@ describe('Project', () => {
     await click(mounted, 'confirm-modal-confirm')
     await flushPromises()
     expect(loadProjects()[0]!.referenceImage).toBeUndefined()
-    expect(mounted.canvas.canUndo.value).toBe(false)
+    expect(mounted.canvas.undoHistory.canUndo).toBe(false)
   })
 
   it('renames from the pencil, and Try again saves what a full storage refused', async () => {
@@ -404,8 +404,8 @@ describe('The Project panel\'s Frames (ticket 1222)', () => {
     const second = frameIdOf(framesOf(loadProjects()[0]!)[1]!)
 
     await listed[1]!.get('[data-testid="project-frame-export"]').trigger('click')
-    expect(mounted.panels.openPanel.value).toBe('export')
-    expect(mounted.panels.exportedFrame.value).toBe(second)
+    expect(mounted.panels.overlays.openPanel).toBe('export')
+    expect(mounted.panels.overlays.exportedFrame).toBe(second)
   })
 
   it('disables every way of making a Frame at the most Frames, saying why', async () => {
@@ -428,7 +428,7 @@ describe('Backgrounds (ticket 0666)', () => {
     await click(mounted, 'background-color-stone')
     expect(backgroundOf(loadProjects()[0], 'canvas')).toBe(2)
 
-    mounted.canvas.onSetFrameBackground(frameIdIn(loadProjects()[0]!), 3)
+    mounted.canvas.backgroundFlow.setBackground(frameIdIn(loadProjects()[0]!), 3)
     expect(backgroundOf(loadProjects()[0], frameIdIn(loadProjects()[0]!))).toBe(3)
     expect(backgroundOf(loadProjects()[0], 'canvas')).toBe(2)
   })
@@ -524,7 +524,7 @@ describe('Account (ticket 0078)', () => {
     await click(mounted, 'menu-sign-in')
     expect(mounted.wrapper.find('[data-testid="sign-in-panel"]').exists()).toBe(false)
     expect(mounted.wrapper.get('[data-testid="menu-sign-in"]').attributes('aria-disabled')).toBeUndefined()
-    expect(mounted.canvas.toasts.value.map((toast) => [toast.text, toast.tone])).toEqual([['Signing in is temporarily unavailable. Try again in 15 min.', 'warning']])
+    expect(mounted.canvas.toastFlow.toasts.map((toast) => [toast.text, toast.tone])).toEqual([['Signing in is temporarily unavailable. Try again in 15 min.', 'warning']])
   })
 
   it('opens the Menu on its Account section back from Google signed in, with no toast, also when the section was folded and the library is empty', async () => {
@@ -532,10 +532,10 @@ describe('Account (ticket 0078)', () => {
     localStorage.setItem('openbeads:panel-sections-closed', 'menu:account')
     const mounted = mountOn(memoryAccount({ returned: 'signed-in', session: ann }))
     await flushPromises()
-    expect(mounted.panels.openPanel.value).toBe('menu')
+    expect(mounted.panels.overlays.openPanel).toBe('menu')
     expect(text(mounted, 'menu-account-email')).toBe('ann@example.com')
     expect(mounted.wrapper.find('[data-testid="create-project"]').exists()).toBe(false)
-    expect(mounted.canvas.toasts.value).toEqual([])
+    expect(mounted.canvas.toastFlow.toasts).toEqual([])
   })
 
   it('opens the Menu on the Sign in Subpanel back from Google refused, with the reason, and forgets it once the Subpanel is left', async () => {
@@ -616,7 +616,7 @@ describe('Account (ticket 0078)', () => {
       await mounted.openPanel('menu')
       expect(document.documentElement.lang).toBe('ru')
       expect(account.state.sent).toEqual([])
-      expect(mounted.canvas.toasts.value).toEqual([])
+      expect(mounted.canvas.toastFlow.toasts).toEqual([])
     })
 
     it('sends a signed-in person’s pick in the Menu at once', async () => {

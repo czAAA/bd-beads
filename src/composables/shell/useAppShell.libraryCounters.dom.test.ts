@@ -35,13 +35,13 @@ describe('the app shell feeds the library counters (ticket 1333)', () => {
     const { canvas, library } = mountShell()
     await flushPromises()
     const { librarySize } = library
-    expect([...librarySize.projectBytes.value.keys()].sort()).toEqual([moth.id, rose.id].sort())
-    expect(librarySize.total.value).toBe([...librarySize.projectBytes.value.values()].reduce((sum, bytes) => sum + bytes, 0))
-    expect(librarySize.persisted.value).toBeUndefined()
+    expect([...librarySize.projectBytes.keys()].sort()).toEqual([moth.id, rose.id].sort())
+    expect(librarySize.total).toBe([...librarySize.projectBytes.values()].reduce((sum, bytes) => sum + bytes, 0))
+    expect(librarySize.persisted).toBeUndefined()
 
     canvas.onOpenLibrary()
     await flushPromises()
-    expect(librarySize.persisted.value).toBe(true)
+    expect(librarySize.persisted).toBe(true)
   })
 
   it('counts a bead painted, and its Undo, on the Activity log under the open Project, as on the Save reminder', async () => {
@@ -49,17 +49,17 @@ describe('the app shell feeds the library counters (ticket 1333)', () => {
     const { canvas, library, shell } = mountShell()
     await flushPromises()
     const id = canvas.activeProject.value!.id
-    const today = () => library.activity.log.value[dayKey(Date.now())]?.[id] ?? 0
+    const today = () => library.activity.log[dayKey(Date.now())]?.[id] ?? 0
 
-    canvas.onCellPrimaryDown(1, 1)
+    canvas.canvasPointer.onCellPrimaryDown(1, 1)
     shell.endStroke()
     await flushPromises()
     expect(today()).toBe(1)
-    expect(canvas.saveRing.value.beads).toBe(1)
+    expect(canvas.sinceFile.current.beads).toBe(1)
 
-    canvas.onUndo()
+    canvas.selectModes.onUndo()
     await flushPromises()
     expect(today()).toBe(0)
-    expect(canvas.saveRing.value.beads).toBe(0)
+    expect(canvas.sinceFile.current.beads).toBe(0)
   })
 })

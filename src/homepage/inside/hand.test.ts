@@ -10,8 +10,7 @@ function playingHand({ dragHoldMs = 0 } = {}) {
   const ended: number[] = []
   const at = (kind: string) => (row: number, column: number) => void calls.push(`${kind} ${row},${column}`)
   const canvas = {
-    onCellPrimaryDown: at('down'),
-    onCellPrimaryMove: at('move'),
+    canvasPointer: { onCellPrimaryDown: at('down'), onCellPrimaryMove: at('move') },
     activeProject: ref(undefined),
     surfaceProbe: ref({ beadOnScreen: ({ row, column }: GridPosition) => ({ x: column * 10, y: row * 10 }) }),
   } as unknown as CanvasContext

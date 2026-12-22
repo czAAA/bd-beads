@@ -24,8 +24,8 @@ describe('useOverlayVisibility', () => {
     expect(overlays.exportHoldsProject.value).toBe(false)
     overlays.onOpenSelectionExport()
     expect(overlays.exportHoldsProject.value).toBe(false)
-    overlays.showExport('strip-export')
-    overlays.exportAboutFrame.value = true
+    overlays.showFrameExport('second' as FrameId)
+    expect(overlays.exportedFrame.value).toBe('second')
     expect(overlays.exportHoldsProject.value).toBe(false)
     overlays.openPanel.value = null
     overlays.showExport('strip-export')

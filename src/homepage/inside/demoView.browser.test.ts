@@ -24,7 +24,7 @@ function viewOf(editor: InstanceType<typeof InsideEditor>, root: Element) {
   const area = root.querySelector('[data-testid="app-drawing-area"]')!.getBoundingClientRect()
   const at = (row: number) => canvas.surfaceProbe.value!.beadOnScreen({ row, column: DEMO_CUFF.column })!
   const along = Math.abs(at(DEMO_CUFF.row + DEMO_CUFF.rows - 1).x - at(DEMO_CUFF.row).x) / (DEMO_CUFF.rows - 1)
-  return { span: (along * (DEMO_CUFF.rows + 2 * DEMO_VIEW_MARGIN)) / area.width, zoom: canvas.zoom.value, canvas }
+  return { span: (along * (DEMO_CUFF.rows + 2 * DEMO_VIEW_MARGIN)) / area.width, zoom: canvas.canvasView.zoom, canvas }
 }
 
 /** The lines the cuff's Margin sheet adds to its Frame's (InsideEditor's own, ticket 0802). */
@@ -40,7 +40,7 @@ describe("What's inside's view fills its demo (ticket 1061)", () => {
       for (let again = 0; again < 5; again++) await editor.refit()
       expect(viewOf(editor, root).zoom, 'set again, never past the fit').toBeCloseTo(fitted.zoom, 4)
       // From a view far smaller than the fit (an editor that started zoomed out), setting it again reaches the fit.
-      fitted.canvas.setZoom(0.1)
+      fitted.canvas.canvasView.setZoom(0.1)
       await editor.refit()
       expect(viewOf(editor, root).zoom).toBeCloseTo(fitted.zoom, 4)
     }, 60000)

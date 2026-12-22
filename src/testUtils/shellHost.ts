@@ -21,7 +21,7 @@ export function mountShellPartsOn(services: Partial<Services>, ...parts: Compone
   })
   const wrapper = mount(Host, { attachTo: document.body })
   async function openPanel(panel: OpenPanel) {
-    wired.panels.openPanel.value = panel
+    wired.panels.overlays.openPanel = panel
     await nextTick()
   }
   return { wrapper, openPanel, ...wired }
