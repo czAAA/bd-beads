@@ -4,6 +4,7 @@ import { findBead } from './beads'
 import { colorAt } from './canvas'
 import { changeFrame, relaidInBead, type FrameChange } from './changeFrame'
 import { createProject } from './createProject'
+import { cellOfBead } from './customSelection'
 import { paintCells } from './drawing'
 import { fillArea } from './fill'
 import { fringeLayout, type FrameLayout, type FringeTop } from './frameLayout'
@@ -12,11 +13,13 @@ import { shapedFrame } from './frameGeometryOf'
 import { withFrameSheet } from './frameSheet'
 import { frameGeometryOf, layerSheet, onLayer } from './layers'
 import { frameOf } from './layerRecord'
-import { counterparts, MIRROR_OFF } from './mirror'
+import { counterparts, MIRROR_OFF, type MirrorSetting } from './mirror'
 import type { Project } from './project'
 import { replaceBead } from './projectBead'
 import { parseProjectsFile, serializeProject } from './projectFile'
+import { rotateFrame, rotateLayerSelection } from './rotate'
 import { frameRowOrder } from './rowProgress'
+import { copyLayerSelection, paintLayerSelection, pasteLostCount, pasteOnLayer, selectionBetween, selectionCells, type Selection } from './selection'
 import { beadCell, type Technique } from './weave'
 
 // A Looped fringe (ticket 1436): nested loops under a Fringe earring's top, the only fringe beads that lie at an angle.
@@ -205,15 +208,138 @@ describe('an earring with a Looped fringe', () => {
     expect([first!.beads[0], first!.beads.at(-1)]).toEqual([{ row: 1000, column: 0 }, { row: 1000, column: 6 }])
   })
 
-  it('has no grid under its loops, and leaves its top\'s as it was', () => {
-    const project = earring()
-    const { parts, place } = layerSheet(project, FRAME_ID).geometry
-    expect(parts!.all.map(({ strands }) => strands)).toEqual([false])
-    const middle = (position: { row: number; column: number }) => {
-      const { box } = place(position)!
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-    }
-    expect([parts!.gridless(middle({ row: 1000, column: 0 })), parts!.gridless(middle({ row: 0, column: 0 }))]).toEqual([true, false])
+  describe('under a Selection (ticket 1437)', () => {
+    const single = { ...settings, topWidth: 10, topRows: 10 } as const
+    const pair = { ...single, pair: true } as const
+    const sheetOf = (project: Project) => layerSheet(project, FRAME_ID)
+    const loopsOn = (project: Project, index = 0) => sheetOf(project).geometry.parts!.loops[index]!
+    /** The names of one earring's loop beads. */
+    const ownNames = (project: Project, index = 0) => loopNames(project).filter((name) => Number(name.split(':')[1]) >= 1000 === (index === 1))
+    const positionsOf = (names: readonly string[]) => names.map((name) => ({ row: Number(name.split(':')[0]), column: Number(name.split(':')[1]) }))
+    const paintNames = (project: Project, names: readonly string[], color = RED) => onLayer(project, FRAME_ID, (sheet) => paintCells(sheet, positionsOf(names), color))
+    const cellAt = (project: Project, name: string) => ({ ...cellOfBead(sheetOf(project), positionsOf([name])[0]!), layer: FRAME_ID })
+    /** The Selection a drag from one bead to another marks out. */
+    const dragged = (project: Project, from: string, to: string): Selection => selectionBetween(cellAt(project, from), cellAt(project, to), FRAME_ID)
+    /** One far past an earring on every side, begun on its loops. */
+    const past = (project: Project, index = 0): Selection => ({ top: -100, left: loopsOn(project, index).base - 100, rows: 300, columns: 300, layer: FRAME_ID })
+    const heldBy = (project: Project, selection: Selection) => selectionCells(sheetOf(project), selection, () => true).map(nameOf)
+    const inMode = (mode: MirrorSetting['mode']): MirrorSetting => ({ ...MIRROR_OFF, mode, axes: { ...MIRROR_OFF.axes, leftRight: true }, place: { layer: 'frame' } })
+
+    it.each([0, 1])('holds only the loops of the earring it began on, %i, however far it goes, turned or not', (index) => {
+      for (const project of [earring(pair), rotateFrame(earring(pair), FRAME_ID)!]) {
+        expect(heldBy(project, past(project, index)).sort()).toEqual(ownNames(project, index).sort())
+      }
+    })
+
+    it('holds the beads whose centres lie in its rectangle on screen', () => {
+      const project = earring(pair)
+      const { place } = sheetOf(project).geometry
+      const middle = (name: string) => {
+        const { box } = place(positionsOf([name])[0]!)!
+        return { y: box.y + box.height / 2 }
+      }
+      // From the outermost loop's left end across to its right one, down two of its beads.
+      const held = heldBy(project, dragged(project, '1000:0', '1001:9'))
+      const deepest = Math.max(...held.map((name) => middle(name).y))
+      expect(held).toEqual(expect.arrayContaining(['1000:0', '1001:0', '1000:9', '1001:9', '1000:4']))
+      expect(held.length).toBeLessThan(ownNames(project).length)
+      for (const name of ownNames(project)) if (middle(name).y < middle('1001:0').y) expect(held).toContain(name)
+      expect(deepest).toBeLessThan(middle('1004:0').y)
+    })
+
+    it('fills and clears the loops it holds, and leaves the top and the other earring', () => {
+      const project = earring(pair)
+      const filled = paintLayerSelection(project, past(project, 1), RED)
+      expect(painted(beadsShown(filled))).toEqual(ownNames(project, 1).sort())
+      expect(painted(beadsShown(paintLayerSelection(filled, past(project, 1), null)))).toEqual([])
+    })
+
+    it.each([[0, 1], [1, 0]])('pastes earring %i\'s loops bead for bead onto earring %i\'s', (from, onto) => {
+      const made = earring(pair)
+      const some = ownNames(made, from).filter((_name, at) => at % 3 !== 1)
+      const project = paintNames(made, some)
+      const block = copyLayerSelection(project, past(project, from))!
+      const first = heldBy(project, past(project, from)).find((name) => some.includes(name))!
+      const moved = (name: string) => nameOf({ ...positionsOf([name])[0]!, column: positionsOf([name])[0]!.column + (onto - from) * 1000 })
+      const at = cellAt(project, moved(first))
+      expect(pasteLostCount(project, block, at)).toEqual({ count: 0, loss: 'shape' })
+      expect(painted(beadsShown(pasteOnLayer(project, block, at)))).toEqual([...some, ...some.map(moved)].sort())
+    })
+
+    it('drops and counts what a Paste puts past the loops, never onto the top or the other earring', () => {
+      const made = earring(pair)
+      const project = paintNames(made, ownNames(made))
+      const block = copyLayerSelection(project, past(project))!
+      // Its first bead aimed at the bottom of the outermost loop: nearly all of it hangs past the shape.
+      const at = cellAt(project, '1012:0')
+      const { count, loss } = pasteLostCount(project, block, at)
+      expect(loss).toBe('shape')
+      expect(count).toBeGreaterThan(0)
+      const cleared = paintLayerSelection(project, past(project), null)
+      const landed = painted(beadsShown(pasteOnLayer(cleared, block, at)))
+      expect(landed).toHaveLength(ownNames(project).length - count)
+      expect(ownNames(project)).toEqual(expect.arrayContaining(landed))
+    })
+
+    it('takes a block of the top\'s beads by where they lie, whatever their Technique and direction', () => {
+      const made = earring(pair)
+      const project = paintNames(made, ['0:3', '0:4', '0:5'])
+      const top = sheetOf(project).geometry.parts!.all[0]!
+      const block = copyLayerSelection(project, { top: top.span.row, left: top.base + top.span.column, rows: top.span.rows, columns: top.span.columns, layer: FRAME_ID })!
+      const at = cellAt(project, '1000:0')
+      expect(pasteLostCount(project, block, at)).toEqual({ count: 0, loss: 'shape' })
+      expect(painted(beadsShown(pasteOnLayer(project, block, at)))).toEqual(['0:3', '0:4', '0:5', '1000:0', '1000:1', '1000:2'])
+    })
+
+    it('turns its beads a quarter on the loops alone, each on the nearest free place', () => {
+      const made = earring(pair)
+      const left = ownNames(made).filter((name) => Number(name.split(':')[1]) < 5)
+      const project = paintNames(paintNames(made, left), ['0:2'])
+      const { box, cellAt: at } = loopsOn(project)
+      const round = selectionBetween(at(box), at({ x: box.x + box.width, y: box.y + box.height }), FRAME_ID)
+      const { project: turned, dropped, selection } = rotateLayerSelection(project, round)
+      expect(sheetOf(turned).geometry.parts!.of(selection.left)).toMatchObject({ base: loopsOn(made).base })
+      const after = painted(beadsShown(turned))
+      expect(after).toContain('0:2')
+      expect(after).toHaveLength(1 + left.length - dropped)
+      // The left half comes to lie at the top: some of it on the loops' other side, some past them.
+      const loops = after.filter((name) => name !== '0:2')
+      expect([loops.length > 0, dropped > 0, loops.some((name) => !left.includes(name))]).toEqual([true, true, true])
+      expect(ownNames(made)).toEqual(expect.arrayContaining(loops))
+    })
+
+    it('pastes under Mirror and Repeat too: on the other side of one earring, and across a pair', () => {
+      const landed = (project: Project, mode: MirrorSetting['mode']) => {
+        const block = copyLayerSelection(paintNames(project, ['1001:1']), dragged(project, '1001:1', '1001:1'))!
+        return painted(beadsShown(pasteOnLayer(project, block, cellAt(project, '1003:0'), inMode(mode))))
+      }
+      expect(landed(earring(single), 'mirror')).toEqual(['1003:0', '1003:9'])
+      expect(landed(earring(pair), 'mirror')).toEqual(['1003:0', '1003:1009'])
+      expect(landed(earring(pair), 'repeat')).toEqual(['1003:0', '1003:1000'])
+    })
+
+    it.each([7, 10])('numbers both ends of each loop at Width %i as Row progress counts it, and a middle strand last', (topWidth) => {
+      const project = earring({ ...pair, topWidth, topRows: topWidth })
+      const order = frameRowOrder(project, frameIdIn(project))
+      for (const { ends, layout } of sheetOf(project).geometry.parts!.loops) {
+        const names = new Set(layout.positions.map(nameOf))
+        for (let pass = 0; pass < order.count; pass += 1) {
+          const [step, beads] = [order.stepOf!(pass)!, order.positionsOf(pass)]
+          if ((step.kind !== 'loop' && step.kind !== 'strand') || !names.has(nameOf(beads[0]!))) continue
+          const joined = step.kind === 'loop' ? step.beads.map((bead) => bead - 1) : [(topWidth - 1) / 2]
+          expect(ends.filter(({ number }) => number === step.number).map(({ column }) => column)).toEqual(joined)
+        }
+        expect(ends.map(({ column }) => column)).toEqual(Array.from({ length: topWidth }, (_unused, at) => at))
+      }
+    })
+  })
+
+  it('lands every counterpart of every bead of a pair in Repeat mode', () => {
+    const project = earring({ ...settings, topWidth: 10, pair: true })
+    const setting = { ...MIRROR_OFF, mode: 'repeat' as const, axes: { ...MIRROR_OFF.axes, leftRight: true }, place: { layer: 'frame' as const } }
+    const first = loopBeads(layoutOf(project)).filter(({ column }) => column < 1000)
+    const { positions, dropped } = counterparts(layerSheet(project, FRAME_ID), setting, first.map(({ row, column }) => ({ row, column })))
+    expect([dropped, positions.map(nameOf).sort()]).toEqual([0, loopNames(project).sort()])
   })
 
   it('lays the second earring as the first\'s reflection under the Mirror', () => {

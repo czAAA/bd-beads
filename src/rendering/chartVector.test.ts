@@ -843,7 +843,20 @@ describe('a Fringe earring\'s printed rulers (ticket 1371)', () => {
     expect(printed(earringOf(true))).toEqual({ 1: 12, 2: 12, 3: 12, 4: 8, 5: 8, 6: 4, 7: 4 })
   })
 
-  it.each([['a straight fringe', undefined], ['a Diamond top', { topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'v', fringeLength: 12 }], ['an Arrowhead top', { topWidth: 9, topRows: 9, lowerRows: 3, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 12 }]] as const)('keep the numbers of %s clear of the beads', (_name, given) => {
+  it('number both ends of each loop of a Looped fringe once, a middle strand last (ticket 1437)', () => {
+    // Rows of the top 1–5 on both its sides; loops 1 and 2 at both ends, the middle strand 3.
+    expect(printed(earringOf(false, { topWidth: 5, topRows: 5, fringeStyle: 'looped' }))).toEqual({ 1: 4, 2: 4, 3: 3, 4: 2, 5: 2 })
+  })
+
+  it('number the loops again on each page their straight sides run on to', () => {
+    const project = earringOf(false, { topWidth: 6, topRows: 6, fringeStyle: 'looped', loopDrop: 100 })
+    const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
+    const ends = (part: (typeof plan.parts)[number]) => rulerTexts(project, plan, [part]).filter(({ align }) => align === 'center').map(({ value }) => value)
+    expect(plan.parts.length).toBeGreaterThan(1)
+    expect(plan.parts.map(ends)).toEqual(plan.parts.map(() => ['1', '2', '3', '3', '2', '1']))
+  })
+
+  it.each([['a straight fringe', undefined], ['a Looped fringe', { topWidth: 9, topRows: 9, fringeStyle: 'looped' }], ['a Diamond top', { topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'v', fringeLength: 12 }], ['an Arrowhead top', { topWidth: 9, topRows: 9, lowerRows: 3, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 12 }]] as const)('keep the numbers of %s clear of the beads', (_name, given) => {
     const project = earringOf(true, given)
     const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
     const part = plan.parts[0]!

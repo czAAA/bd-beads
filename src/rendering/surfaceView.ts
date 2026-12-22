@@ -265,9 +265,6 @@ export interface SurfaceView {
   /** The Frame's cell under a point on a Custom frame, on a bead or not (ticket 0594): what the Select tool marks out
    * there, a rectangle on screen; none off the Frame or on one without a shape. */
   frameCellAt(point: Scroll): (GridPosition & { layer: FrameRef }) | undefined
-  /** Whether a point is over a part of a Custom frame with no rows and columns to select in, a Looped fringe's loops
-   * (ticket 1436): where the Select tool's press is refused. */
-  unselectableAt(point: Scroll): boolean
   /** The bead position nearest a point, gaps and rounded corners included, in a layer's own rows and columns (a Custom
    * frame's: the cells of its rectangle): what dragging a Selection needs. */
   /** `column` of a part's Selection counts in that part's grid (ticket 1370). */
@@ -528,11 +525,10 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const hit = sheetAt(point)
       if (!hit || hit.on.layer.geometry.grid) return undefined
       const { layer: laidOut, laid, ref } = hit.on
-      // A Fringe earring's parts each count in a grid of their own (ticket 1370).
+      // A Fringe earring's parts each count in a grid of their own (ticket 1370), its loops in the rectangle's cells.
       const { parts } = laidOut.geometry
       if (parts) {
         const at = { x: hit.at.x / CELL_SIZE_PX, y: hit.at.y / CELL_SIZE_PX }
-        if (parts.gridless(at)) return undefined
         return { ...parts.at(at).cellAt(at), layer: ref }
       }
       const own = unturned(laidOut, hit.at)
@@ -541,10 +537,6 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const rect = laidOut.geometry.inRows ? hit.on.edge : laid
       const within = { row: Math.min(Math.max(cell.row, 0), rect.rows - 1), column: Math.min(Math.max(cell.column, 0), rect.columns - 1) }
       return { ...within, layer: ref }
-    },
-    unselectableAt: (point) => {
-      const hit = sheetAt(point)
-      return hit?.on.layer.geometry.parts?.gridless({ x: hit.at.x / CELL_SIZE_PX, y: hit.at.y / CELL_SIZE_PX }) ?? false
     },
     pointToBead: (point) => {
       const hit = pointToHit(point)
