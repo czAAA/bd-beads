@@ -5,12 +5,12 @@ import type { GridPosition } from './grid'
 import { layoutPlacement, type LayoutPlacement } from './layerGeometry'
 import { frameLayoutOf } from './frameShape'
 import type { LayerSheet } from './layers'
-import type { PartGrid, PartGrids } from './partGrid'
+import type { LoopPart, PartGrid, PartGrids } from './partGrid'
 import { describeWeave, type Weave } from './weave'
 
-// A Selection over a Custom frame (ticket 0594), the one layer with no rows of its own: a rectangle of the Frame's cells
-// on screen, holding each bead whose centre lies in it. Paste and Rotate put a bead on the nearest free position of the
-// panel under it, dropping one on a Seam or Off-shape. Each function takes the Frame's layer (`layerSheet`).
+// A Selection over a Custom frame (ticket 0594) is a rectangle of its cells on screen, holding each bead whose centre lies
+// in it; Paste and Rotate put a bead on the nearest free position of the panel under it, or drop it. Each function takes
+// the Frame's layer (`layerSheet`). A column that names a Looped fringe's loops keeps it to those (ticket 1437).
 
 /** A bead copied from a Custom frame (or a block's cell, placed as a bead): where its centre lies from the block's
  * anchor bead, in cell widths on screen, and its color. */
@@ -21,10 +21,17 @@ export interface PlacedColor extends LayoutPoint {
 /** A Selection's rectangle of the Frame's cells, counted from its first row and column. */
 type CellRectangle = { top: number; left: number; rows: number; columns: number }
 
-/** The Custom frame's layout as placed in its rectangle. */
-function placementOf(sheet: LayerSheet): LayoutPlacement {
+/** The Custom frame's layout as placed in its rectangle, only `loops`' beads of it where given. */
+function placementOf(sheet: LayerSheet, loops?: LoopPart): LayoutPlacement {
   const frame = { ...sheet.frame!, ...sheet.weave }
-  return layoutPlacement(frameLayoutOf(frame)!, laidSize(frame), sheet.weave)
+  const placement = layoutPlacement(frameLayoutOf(frame)!, laidSize(frame), sheet.weave)
+  return loops ? { ...placement, layout: loops.layout } : placement
+}
+
+/** The loops a Selection's or a cell's column names, none for any other column. */
+function loopsNamed(sheet: LayerSheet, column: number): LoopPart | undefined {
+  const part = partsOf(sheet)?.of(column)
+  return part?.grid === false ? part : undefined
 }
 
 /** A position's centre on screen, in cell widths from the Frame's first position's corner. */
@@ -46,11 +53,17 @@ function regionOf(weave: Weave, selection: CellRectangle) {
   return { left: x, right: x + width, top: y, bottom: y + height }
 }
 
+/** A Selection's rectangle on screen. */
+function selectedRegion(sheet: LayerSheet, selection: CellRectangle) {
+  const loops = loopsNamed(sheet, selection.left)
+  return regionOf(sheet.weave, loops ? inPart(loops, selection) : selection)
+}
+
 /** The beads of a Custom frame whose centres lie in a rectangle of its cells, in reading order on screen (top to bottom,
  * then left to right). Empty positions are included: a Selection fills them too. */
 export function positionsInRectangle(sheet: LayerSheet, selection: CellRectangle): LayoutPosition[] {
-  const placement = placementOf(sheet)
-  const region = regionOf(sheet.weave, selection)
+  const placement = placementOf(sheet, loopsNamed(sheet, selection.left))
+  const region = selectedRegion(sheet, selection)
   return placement.layout.positions
     .filter((position) => {
       const { x, y } = centreOf(placement, position)
@@ -83,8 +96,8 @@ export function cellOfBead(sheet: LayerSheet, position: GridPosition): GridPosit
   const placement = placementOf(sheet)
   const found = layoutPosition(placement.layout, position)
   if (!found) return position
-  const parts = partsOf(sheet)
-  if (parts) return parts.at(centreOf(placement, found)).cellAt(centreOf(placement, found))
+  const part = partsOf(sheet)?.at(centreOf(placement, found))
+  if (part?.grid) return part.cellAt(centreOf(placement, found))
   const weave = sheet.weave
   const holding = cellAt(weave, centreOf(placement, found))
   const near = cellsAround(holding)
@@ -93,7 +106,8 @@ export function cellOfBead(sheet: LayerSheet, position: GridPosition): GridPosit
     return beadUnder(placement.layout, (x - placement.x) / placement.scale, (y - placement.y) / placement.scale) === found
   }
   // The cell holding the centre first, if its own centre is on the bead; else a neighbour whose centre is.
-  return (onBead(holding) ? holding : near.find(onBead)) ?? holding
+  const cell = (onBead(holding) ? holding : near.find(onBead)) ?? holding
+  return part ? { row: cell.row, column: cell.column + part.base } : cell
 }
 
 /** The copied beads of a Custom frame's Selection (Copy keeps each bead's place on screen): their centres from the first
@@ -121,8 +135,15 @@ function fromFirst(beads: readonly PlacedColor[]): PlacedColor[] {
 }
 
 /** The part grids of a Custom frame drawn in parts (ticket 1370), none for any other. */
-export function partsOf(sheet: LayerSheet): PartGrids | undefined {
+function partsOf(sheet: LayerSheet): PartGrids | undefined {
   return sheet.geometry.parts
+}
+
+/** The part with a grid of its own that a Selection's column names: none for a rectangle's, nor for a Looped fringe's loops
+ * (ticket 1437), over which a Selection is by where the beads lie on screen. */
+export function partGridOf(sheet: LayerSheet, column: number): PartGrid | undefined {
+  const part = partsOf(sheet)?.of(column)
+  return part?.grid ? part : undefined
 }
 
 /** A part's painted beads in its own rows and columns. */
@@ -133,8 +154,8 @@ export function partBeads({ beads }: LayerSheet, part: PartGrid): BeadChange[] {
   })
 }
 
-/** A part's Selection rectangle in the part's own rows and columns. */
-export function inPart<S extends CellRectangle>(part: PartGrid, selection: S): S {
+/** A part's Selection rectangle in the rows and columns the part counts in. */
+export function inPart<S extends CellRectangle>(part: PartGrid | LoopPart, selection: S): S {
   return { ...selection, left: selection.left - part.base }
 }
 
@@ -154,13 +175,14 @@ export function partPoints(sheet: LayerSheet, positions: readonly GridPosition[]
 }
 
 /** The part a Paste aimed at a cell lands on, and the cell in the part's own rows and columns: the cell's own part, else
- * the one under the cell's centre. None on a Custom frame with no parts. */
+ * the one under the cell's centre. None on a Custom frame with no parts, or over loops, which have no grid. */
 export function partAim(sheet: LayerSheet, at: GridPosition): { part: PartGrid; cell: GridPosition } | undefined {
   const parts = partsOf(sheet)
   if (!parts) return undefined
   const named = parts.of(at.column)
   const point = named ? undefined : cellCentre(sheet.weave, at)
   const part = named ?? parts.at(point!)
+  if (!part.grid) return undefined
   const cell = point ? part.cellAt(point) : at
   return { part, cell: { row: cell.row, column: cell.column - part.base } }
 }
@@ -190,18 +212,18 @@ function nearestFree(layout: FrameLayout, panel: number, x: number, y: number, t
   return best && { row: best.position.row, column: best.position.column }
 }
 
-/** Where beads on screen land on a Custom frame: each on the position under it, or the nearest free one of that
- * position's panel when an earlier bead took it; one on a Seam or Off-shape, or with no free position near, is dropped.
- * `points` are in cell widths from the Frame's first position's corner. */
-export function landOnLayout(sheet: LayerSheet, points: readonly PlacedColor[]): { landed: BeadChange[]; dropped: number } {
-  const landings = landingsOf(sheet, points)
+/** Where beads on screen (in cell widths from the first position's corner) land on a Custom frame: each on the position
+ * under it, or the nearest free one of its panel; one on a Seam or Off-shape, or with none free near, is dropped.
+ * `column`, the aimed cell's or the Selection's, keeps them to the loops it names. */
+export function landOnLayout(sheet: LayerSheet, points: readonly PlacedColor[], column: number): { landed: BeadChange[]; dropped: number } {
+  const landings = landingsOf(sheet, points, loopsNamed(sheet, column))
   const landed = landings.flatMap((free, index) => (free ? [{ ...free, color: points[index]!.color }] : []))
   return { landed, dropped: points.length - landed.length }
 }
 
 /** The position each point on screen lands on, in order, or none for one that is dropped (see `landOnLayout`). */
-function landingsOf(sheet: LayerSheet, points: readonly LayoutPoint[]): (GridPosition | undefined)[] {
-  const placement = placementOf(sheet)
+function landingsOf(sheet: LayerSheet, points: readonly LayoutPoint[], loops?: LoopPart): (GridPosition | undefined)[] {
+  const placement = placementOf(sheet, loops)
   const { layout } = placement
   const taken = new Set<string>()
   return points.map((point) => {
@@ -230,8 +252,9 @@ export function copiedOntoLayout(sheet: LayerSheet, cells: readonly (GridPositio
  * under the cell's centre (`aimedBead`), so a copy laid on the same shape lands bead for bead; the cell's centre on a
  * Seam or Off-shape. */
 export function aimOf(sheet: LayerSheet, cell: GridPosition): LayoutPoint {
-  const placement = placementOf(sheet)
-  const part = partsOf(sheet)?.of(cell.column)
+  const loops = loopsNamed(sheet, cell.column)
+  const placement = placementOf(sheet, loops)
+  const part = partGridOf(sheet, cell.column)
   if (part) {
     // A part's cell: the centre of its bead, else where the part's grid puts the cell.
     const own = { row: cell.row, column: cell.column - part.base }
@@ -241,7 +264,7 @@ export function aimOf(sheet: LayerSheet, cell: GridPosition): LayoutPoint {
     const [a, b, c, d, e, f] = part.ownToLaid
     return { x: a * x + c * y + e, y: b * x + d * y + f }
   }
-  const aim = cellCentre(sheet.weave, cell)
+  const aim = cellCentre(sheet.weave, loops ? { row: cell.row, column: cell.column - loops.base } : cell)
   const under = beadUnder(placement.layout, (aim.x - placement.x) / placement.scale, (aim.y - placement.y) / placement.scale)
   return under ? centreOf(placement, under) : aim
 }
@@ -250,7 +273,7 @@ export function aimOf(sheet: LayerSheet, cell: GridPosition): LayoutPoint {
  * its beads lands, how many land on a Seam or Off-shape, and every bead it lifts. */
 export function turnedOnLayout(sheet: LayerSheet, selection: CellRectangle): { lifted: BeadChange[]; landed: BeadChange[]; dropped: number } {
   const placement = placementOf(sheet)
-  const region = regionOf(sheet.weave, selection)
+  const region = selectedRegion(sheet, selection)
   const middle = { x: (region.left + region.right) / 2, y: (region.top + region.bottom) / 2 }
   const beads = positionsInRectangle(sheet, selection).flatMap((position) => {
     const color = colorAt(sheet.beads, position.row, position.column)
@@ -261,7 +284,7 @@ export function turnedOnLayout(sheet: LayerSheet, selection: CellRectangle): { l
     const { x, y } = centreOf(placement, position)
     return { x: middle.x - (y - middle.y), y: middle.y + (x - middle.x), color }
   })
-  return { lifted: beads.map(({ position, color }) => ({ row: position.row, column: position.column, color })), ...landOnLayout(sheet, points) }
+  return { lifted: beads.map(({ position, color }) => ({ row: position.row, column: position.column, color })), ...landOnLayout(sheet, points, selection.left) }
 }
 
 /** How many beads of a Custom frame a set of landings replaced: positions that held another color and were not lifted. */

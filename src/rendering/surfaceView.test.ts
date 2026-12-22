@@ -398,18 +398,24 @@ describe('a Frame lying turned on the Canvas (ticket 0667)', () => {
   })
 })
 
-describe('a Looped fringe in the view (ticket 1436)', () => {
+describe('a Looped fringe in the view (tickets 1436, 1437)', () => {
   const settings = { topWidth: 6, topRows: 6, fringeStyle: 'looped' as const, loopDrop: 0 }
   const woven = { technique: 'brick' as const, shape: 'fringeEarring' as const, settings }
 
-  it.each([0, 1])('gives the Select tool its top\'s cells and nothing over its loops, whose beads are still hit, turned %i quarters', (quarterTurns) => {
+  it.each([0, 1])('counts a Selection over its loops in the cells of its rectangle, as on a Triangle, turned %i quarters', (quarterTurns) => {
     const frame = { ...woven, quarterTurns: quarterTurns as 0 | 1, ...customFrameSize('fringeEarring', settings, quarterTurns as 0 | 1, woven) }
     const view = surfaceView({ space: OPEN_SPACE, technique: 'brick', frame, rotation: 0, zoom: 1 })
-    const [top, loop] = [{ row: 0, column: 2 }, { row: 1001, column: 0 }].map((position) => view.beadToPoint(position, FRAME_ID))
-    expect([view.unselectableAt(top!), view.unselectableAt(loop!)]).toEqual([false, true])
-    expect(view.frameCellAt(top!)).toMatchObject({ layer: FRAME_ID })
-    expect(view.frameCellAt(loop!)).toBeUndefined()
-    expect(view.pointToHit(loop!)).toEqual({ row: 1001, column: 0, layer: FRAME_ID })
+    const loop = view.beadToPoint({ row: 1001, column: 0 }, FRAME_ID)
+    const { base } = frameGeometry(frame).parts!.loops[0]!
+    const { row, column } = view.pointToLaidCell(loop, FRAME_ID)
+    const cell = { row, column: column + base }
+    expect(view.frameCellAt(loop)).toEqual({ ...cell, layer: FRAME_ID })
+    expect(view.pointToCell(loop, FRAME_ID, base)).toEqual(cell)
+    expect(view.beadBox({ ...cell, rows: 2, columns: 3 }, FRAME_ID)).toEqual(view.laidBox({ row, column, rows: 2, columns: 3 }, FRAME_ID))
+    // The rectangle's rows run across the screen however the Frame is turned.
+    expect(view.cellTurn(FRAME_ID, base)).toBe(0)
+    const two = view.laidCentre({ row: row + 2, column }, FRAME_ID)
+    expect(view.carriedCell(cell, view.pointToGrid(view.laidCentre({ row, column }, FRAME_ID)), two, FRAME_ID)).toEqual({ row: row + 2, column: cell.column })
   })
 })
 

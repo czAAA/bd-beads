@@ -327,6 +327,8 @@ export function drawPartOverviewRulers(context: CanvasRenderingContext2D, marks:
   for (const mark of marks) {
     const { across, value, at: along } = mark
     if (value !== 1 && value % every !== 0) continue
+    // The innermost loop's two ends lie side by side: a number too wide to stand twice there is left out (ticket 1437).
+    if (mark.only && marks.some((other) => other !== mark && other.only && other.value === value && Math.abs(other.at - along) < context.measureText(String(value)).width)) continue
     const [length, depth] = across ? [at.width, at.height] : [at.height, at.width]
     // A side of the piece's own stands its numbers off the board, any other beside its part.
     for (const { side, sign, outer } of partRulerSides(mark, length, depth, bead)) {

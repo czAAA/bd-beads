@@ -734,7 +734,7 @@ describe('a Fringe earring\'s rulers (ticket 1371)', () => {
     const ref = frameIdIn(subject)
     const frame = frameById(subject, ref)!
     const surface = surfaceView({ space: OPEN_SPACE, technique: 'loom', frame: placedFrame(subject, ref)!, rotation: 0, zoom: look.zoom ?? 1 })
-    return { surface, ref, frame, layout: rulerLayout(subject, surface, { fontPx: 11, numbers: look.numbers ?? true }, ref), parts: frameGeometryOf(subject, ref).parts!.all }
+    return { subject, surface, ref, frame, layout: rulerLayout(subject, surface, { fontPx: 11, numbers: look.numbers ?? true }, ref), parts: frameGeometryOf(subject, ref).parts!.all }
   }
   /** Each ruler as its part, axis and numbers in the order they stand. */
   const rulersOfParts = ({ layout }: ReturnType<typeof viewOf>) => {
@@ -803,6 +803,55 @@ describe('a Fringe earring\'s rulers (ticket 1371)', () => {
       expect(label.y - label.height / 2).toBeGreaterThanOrEqual(top!.y + top!.height - 0.5)
       expect(label.y + label.height / 2).toBeLessThanOrEqual(fringe!.y)
     }
+  })
+
+  describe('over a Looped fringe\'s loops (ticket 1437)', () => {
+    const looped: FrameSettings = { topWidth: 11, topRows: 11, fringeStyle: 'looped', loopDrop: 2, pair: true }
+    /** A loops' ruler: its numbers along the base row. */
+    const along = (view: ReturnType<typeof viewOf>, at: number) => {
+      const { base } = frameGeometryOf(view.subject, view.ref).parts!.loops[at]!
+      return view.layout.labels.filter(({ part }) => part === base).sort((a, b) => a.index - b.index)
+    }
+
+    it('number both ends of each loop from the outside in, a middle strand last, with no row of their own', () => {
+      const view = viewOf(earring('brick', looped))
+      for (const at of [0, 1]) {
+        expect(along(view, at).map(({ text }) => Number(text))).toEqual([1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1])
+        expect(new Set(along(view, at).map(({ axis }) => axis))).toEqual(new Set(['column']))
+      }
+    })
+
+    it.each(['brick', 'peyote', 'loom'] as const)('stand between the %s top and the loops, clear of every bead, however the Frame is turned', (technique) => {
+      let subject = earring(technique, { ...looped, topWidth: 25, topRows: 25 })
+      for (let turn = 0; turn < 4; turn += 1, subject = rotateFrame(subject, frameIdIn(subject))!) {
+        const view = viewOf(subject)
+        const beads = frameGeometryOf(subject, view.ref).positions().map((position) => view.surface.beadToPoint(position, view.ref))
+        // A bead is 20px wide and at most as deep, its outer loops' first ones turned a little.
+        const labels = [0, 1].flatMap((at) => along(view, at))
+        expect(labels).toHaveLength(50)
+        for (const label of labels) {
+          const over = beads.filter(({ x, y }) => Math.abs(x - label.x) < label.width / 2 + 9.5 && Math.abs(y - label.y) < label.height / 2 + 9.5)
+          expect(over, `${technique} ${label.text}, turn ${turn}`).toEqual([])
+        }
+      }
+    })
+
+    it('keep the same numbers at both ends where not every one fits, leaving out two that would touch', () => {
+      for (const zoom of [0.75, 0.6, 0.5, 0.4]) {
+        for (const topWidth of [24, 25, 40]) {
+          const view = viewOf(earring('brick', { ...looped, topWidth, topRows: topWidth }), { zoom })
+          const labels = along(view, 0)
+          const numbers = labels.map(({ text }) => Number(text))
+          expect(numbers).toEqual([...numbers].reverse())
+          expect(numbers[0]).toBe(1)
+          labels.slice(1).forEach((label, at) => expect(label.x - label.width / 2).toBeGreaterThan(labels[at]!.x + labels[at]!.width / 2))
+          // Every loop without a number keeps its dots.
+          const { base } = frameGeometryOf(view.subject, view.ref).parts!.loops[0]!
+          const dots = view.layout.dots.filter(({ part }) => part === base).map(({ index }) => index)
+          expect(dots.map((index) => topWidth - 1 - index).sort()).toEqual([...dots].sort())
+        }
+      }
+    })
   })
 
   it('count from the top-left as seen after Rotate Frame, on the sides then left and top', () => {

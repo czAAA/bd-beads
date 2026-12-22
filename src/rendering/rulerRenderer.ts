@@ -5,6 +5,7 @@ import type { DrawingContext } from './beadLook'
 import type { RulerScale } from './rulerScale'
 import { shownBox, type RuledBox, type RulerDot, type RulerLabel, type RulerLayout } from './rulers'
 import { frameGeometryOf } from '../domain/frameGeometryOf'
+import { layoutPosition } from '../domain/frameLayout'
 import { MARGIN_PX } from './marginSizes'
 import { HANDLE_HOT_DISC_ALPHA, HANDLE_PX } from './handleSizes'
 import type { Region, SurfaceView } from './surfaceView'
@@ -111,11 +112,13 @@ function drawNumber(context: DrawingContext, label: RulerLabel, looks: Looks, cu
 /** The current pass of a Frame with lines, or of a part's ruler, as it lies on screen: which line of the Frame or the
  * part it is, and where its first bead is. None for another Custom frame, nor once every pass is done. */
 interface PassOnScreen {
-  /** The ruler that numbers it: a Frame's rows, or a fringe's strands (ticket 1371), of the whole Frame or of a part. */
+  /** The ruler that numbers it: a Frame's rows, or a fringe's strands (ticket 1371) or loops (ticket 1437), of the whole
+   * Frame or of a part. */
   axis: 'row' | 'column'
   part?: number
   line: number
-  /** Every line the pass weaves, `line` first: a brick stitch Drop of N takes the N rows of a block together. */
+  /** Every line the pass weaves, `line` first: a brick stitch Drop of N takes the N rows of a block together, a loop its two
+   * ends. */
   lines: number[]
   /** Whether the pass runs across the screen: its number is on the left ruler (ticket 1170) and its ticks on the Frame's
    * left and right sides, not its top. */
@@ -131,19 +134,27 @@ function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number |
   const frame = frameById(project, ref)
   const order = frameRowOrder(project, ref)
   if (!frame || pass >= order.count) return undefined
-  const parts = frame.shape ? frameGeometryOf(project, ref).parts?.all : undefined
+  const parts = frame.shape ? frameGeometryOf(project, ref).parts : undefined
   if (parts) {
     // A part's pass is a row of its own grid, or a whole strand (ticket 1371).
     const position = order.positionsOf(pass)[0]
-    for (const part of parts) {
+    const step = order.stepOf?.(pass)
+    for (const part of parts.all) {
       const found = part.cells.find(({ name }) => name.row === position?.row && name.column === position.column)
       const box = layout.boxes.find((ruled) => ruled.part === part.base)
       if (!found || !box) continue
-      const axis = order.stepOf?.(pass)?.kind === 'strand' ? 'column' : 'row'
+      const axis = step?.kind === 'strand' ? 'column' : 'row'
       const across = (axis === 'row') !== (part.turns % 2 === 1)
       // A strand's mark starts where its number stands, in a diamond's notch at the strand's own first bead (ticket 1433).
       const from = axis === 'column' ? part.numbersOver(found.cell.column) : box.row
       return { axis, part: part.base, line: found.cell[axis], lines: [found.cell[axis]], across, first: surface.beadToPoint(found.name, ref), firsts: [surface.beadToPoint(found.name, ref)], box: { ...box, row: from, rows: box.row + box.rows - from } }
+    }
+    for (const { base, layout: own } of parts.loops) {
+      const box = layout.boxes.find((ruled) => ruled.part === base)
+      if (!box?.loops || !position || !layoutPosition(own, position)) continue
+      const { ends, up } = box.loops
+      const firsts = ends.filter(({ number }) => (step?.kind === 'loop' || step?.kind === 'strand') && number === step.number)
+      return { axis: 'column', part: base, line: firsts[0]!.column, lines: firsts.map(({ column }) => column), across: Math.abs(up.x) > Math.abs(up.y), first: firsts[0]!, firsts, box }
     }
     return undefined
   }
@@ -173,11 +184,14 @@ function drawPassTicks(context: DrawingContext, { surface, layout: { frameScale:
   const thick = MARGIN_PX.pass.tick
   // A part has no line: its tick reaches as far out as a Frame's line stands.
   const reach = box.part === undefined ? box.outset + FRAME_LINE_PX / 2 : frameOutset
-  const ticks = firsts.flatMap((first): { x: number; y: number; width: number; height: number }[] =>
-    across
+  const up = box.loops?.up
+  const ticks = firsts.flatMap((first): { x: number; y: number; width: number; height: number }[] => {
+    // A loop's stand at its two ends, between it and the top.
+    if (up) return [across ? { x: first.x - (up.x < 0 ? reach : 0), y: first.y - thick / 2, width: reach, height: thick } : { x: first.x - thick / 2, y: first.y - (up.y < 0 ? reach : 0), width: thick, height: reach }]
+    return across
       ? [{ x: shown.x - reach, y: first.y - thick / 2, width: reach, height: thick }, { x: shown.x + shown.width, y: first.y - thick / 2, width: reach, height: thick }]
-      : [{ x: first.x - thick / 2, y: shown.y - reach, width: thick, height: reach }],
-  )
+      : [{ x: first.x - thick / 2, y: shown.y - reach, width: thick, height: reach }]
+  })
   context.fillStyle = theme.marker
   for (const tick of ticks) {
     context.beginPath()
@@ -249,6 +263,7 @@ function drawGliding(context: DrawingContext, input: RulerDrawInput, motion: { l
   for (const label of layout.labels) {
     if (!fromLabels.includes(label) && !toLabels.includes(label)) drawNumber(context, label, looks, false)
   }
+  const reachedBy = new Set<RulerLabel>()
   for (const from of fromLabels) {
     // The n-th number of the pass left glides to the n-th of the pass reached on the same ruler.
     const rank = fromLabels.filter((label) => sameBand(from, label)).indexOf(from)
@@ -263,6 +278,7 @@ function drawGliding(context: DrawingContext, input: RulerDrawInput, motion: { l
       drawNumber(context, from, looks, false)
       continue
     }
+    reachedBy.add(to)
     const [a, b] = [pillOf(from, pad), pillOf(to, pad)]
     drawPill(context, { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), width: mix(a.width, b.width, t), height: mix(a.height, b.height, t) }, theme)
     faded(context, 1 - t, () => drawNumber(context, from, looks, true))
@@ -270,8 +286,8 @@ function drawGliding(context: DrawingContext, input: RulerDrawInput, motion: { l
     faded(context, 1 - t, () => drawNumber(context, to, looks, false))
     faded(context, t, () => drawNumber(context, to, looks, true))
   }
-  // A number of the pass reached with no number of the one left beside it: at rest on its pill.
-  for (const to of toLabels.filter((label) => !fromLabels.some((from) => sameBand(from, label)))) drawLabel(context, to, looks, pad)
+  // A number of the pass reached that none glides to: at rest on its pill.
+  for (const to of toLabels.filter((label) => !reachedBy.has(label))) drawLabel(context, to, looks, pad)
   // The tick, where a pass has no number drawn: gliding on from the one left where that had a tick too.
   if (!reached) {
     if (fromLabels.length === 0) faded(context, fade, () => drawPassTicks(context, input, left, theme))
@@ -280,7 +296,12 @@ function drawGliding(context: DrawingContext, input: RulerDrawInput, motion: { l
   if (toLabels.length > 0) return
   const glides = fromLabels.length === 0 && reached.across === left.across
   const shift = { x: mix(left.first.x, reached.first.x, t) - reached.first.x, y: mix(left.first.y, reached.first.y, t) - reached.first.y }
-  drawPassTicks(context, input, glides ? { ...reached, firsts: reached.firsts.map((point) => ({ x: point.x + shift.x, y: point.y + shift.y })) } : reached, theme)
+  // A loop's two ends each glide their own way, inward.
+  const gliding = (point: { x: number; y: number }, at: number) => {
+    const from = left.firsts[at]
+    return from ? { x: mix(from.x, point.x, t), y: mix(from.y, point.y, t) } : { x: point.x + shift.x, y: point.y + shift.y }
+  }
+  drawPassTicks(context, input, glides ? { ...reached, firsts: reached.firsts.map(gliding) } : reached, theme)
 }
 
 /** The size tooltip's look (Frame card): `ink` on the canvas, 12px mono, at the Frame's bottom-right corner. */
