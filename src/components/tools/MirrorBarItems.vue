@@ -23,14 +23,11 @@ import AppTooltip from '../ui/AppTooltip.vue'
 import IconButton from '../ui/IconButton.vue'
 import type { IconName } from '../ui/icons'
 
-// The Mirror bar's items (ADR 0082, ticket 0750; ContextBar card, Mirror bar), drawn inside the ContextBar's own bar
-// after its size readout: the Mode, the Axis chips with their Steppers (or a Custom frame's note), Close mirror. Every
-// control carries `context-bar__control`, so the bar's arrows walk them (ADR 0075).
+// Every control carries `context-bar__control`, so the ContextBar's arrows walk them.
 const props = defineProps<{
   setting: MirrorSetting
-  /** What the Area offers (tickets 0775, 1026, 1027): each direction's Axis counts and Radial's Folds, none with the
-   * reason where a chip is off; on a Canvas Area every one some size fits, the Area growing to it. Without it every
-   * count and both Folds are offered. */
+  /** Each direction's Axis counts and Radial's Folds; on a Canvas Area every one some size fits, the Area growing to
+   * it. Without it every count and both Folds are offered. */
   fit?: MirrorFit
   /** A Custom frame's own Axes while the whole Frame is the Mirror: noted, with no chips. */
   shape?: ShapeAxes
@@ -48,8 +45,7 @@ const AXIS_ICONS: Record<MirrorAxis, IconName> = { leftRight: 'axis-left-right',
 const axisName = (axis: MirrorAxis) => t.value.mirror[axis]
 const modeName = (mode: MirrorMode) => t.value.mirror[mode]
 
-/** Why a chip is off (ContextBar card): the Area is one bead across its direction, or peyote's or brick's half-bead
- * shift has no exact image there (ticket 0775); none for one that can be on. */
+/** The Area is one bead across its direction, or peyote's or brick's half-bead shift has no exact image there. */
 const offReason = (axis: MirrorAxis) => {
   const reason = props.fit?.off[axis]
   if (!reason) return undefined
@@ -59,8 +55,8 @@ const offReason = (axis: MirrorAxis) => {
 }
 const isOn = (axis: MirrorAxis) => props.setting.axes[axis] && !offReason(axis)
 
-/** Why Radial's + is off: a quarter turn needs a square Area (ticket 0751), and the Technique's half-bead shift has
- * none at any size, so that reason names the Technique, not the size (tickets 0775, 1094). */
+/** A quarter turn needs a square Area; the Technique's half-bead shift has none at any size, so that reason names
+ * the Technique. */
 const quarterReason = computed(() => {
   const off = props.fit?.quarterOff
   if (!off) return undefined
@@ -68,24 +64,21 @@ const quarterReason = computed(() => {
   return fillBlanks(t.value.mirror.foldMostOnTechnique, { count: MIN_FOLD, mode: modeName(props.setting.mode), technique: techniqueName(t.value, off.shift) })
 })
 
-/** Why a count's + is off (ticket 1027): radial's quarter turn, or on a Canvas Area in Mirror mode a direction where
- * the half-bead shift lines up no more Axes at any size. */
+/** Radial's quarter turn, or a direction where the half-bead shift lines up no more Axes at any size. */
 const moreReason = (axis: MirrorAxis) => (axis === 'radial' ? quarterReason.value : props.fit?.capped?.[axis] ? t.value.mirror.moreAxesShift : undefined)
 
-/** The values a chip's Stepper steps through, ascending: an Axis count the Area offers, or Radial's Fold, 2 or 4. */
 function valuesOf(axis: MirrorAxis): readonly number[] | undefined {
   if (axis === 'radial') return props.fit?.folds ?? [MIN_FOLD, MAX_GRID_FOLD]
   return props.fit?.counts[axis]
 }
 
-/** The Stepper a chip that is on carries: its value as the Mirror uses it, and the values either side of it. */
 function stepperFor(axis: MirrorAxis) {
   const values = valuesOf(axis)
   const names = axis === 'radial'
     ? { fewer: t.value.mirror.fewerFolds, more: t.value.mirror.moreFolds, name: t.value.mirror.fold }
     : { fewer: t.value.mirror.fewerAxes, more: t.value.mirror.moreAxes, name: axis === 'leftRight' ? t.value.mirror.leftRightAxes : t.value.mirror.topBottomAxes }
   const wanted = axis === 'radial' ? props.setting.fold : props.setting.counts[axis]
-  // The count the Mirror uses: what the size fits as it is, on a Canvas Area too (`now`), until a setting grows it.
+  // What the size fits as it is, on a Canvas Area too (`now`), until a setting grows it.
   const used = props.fit?.now ?? props.fit
   const fitted = axis === 'radial' ? (values?.length ? Math.min(wanted, Math.max(...values)) : undefined) : used && nearestFittingCount(used, axis, wanted)
   const value = fitted ?? wanted
@@ -98,8 +91,7 @@ function stepperFor(axis: MirrorAxis) {
 const steppers = computed(() => Object.fromEntries(MIRROR_AXES.map((axis) => [axis, stepperFor(axis)])) as Record<MirrorAxis, ReturnType<typeof stepperFor>>)
 const stepperOf = (axis: MirrorAxis) => steppers.value[axis]
 
-/** A Custom frame's note in place of the chips (ContextBar card): its Radial and side count, or its one straight line,
- * which Repeat cannot use. */
+/** Its Radial and side count, or its one straight line, which Repeat cannot use. */
 const shapeNote = computed(() => {
   const shape = props.shape
   if (!shape) return undefined
@@ -113,8 +105,7 @@ function toggle(axis: MirrorAxis) {
   if (!offReason(axis)) emit('update:setting', withAxisToggled(props.setting, axis))
 }
 function step(axis: MirrorAxis, by: number) {
-  // The next value the Area offers: a Fold steps between 2 and 4 (ticket 0751), a count over the ones no size fits on a
-  // Canvas Area (ticket 1027), or the whole Frame's size does not (ADR 0095, ticket 0775).
+  // A count steps over the ones no size fits (on a Canvas Area) or the whole Frame's size does not.
   const { below, above } = stepperOf(axis)
   const next = by < 0 ? below : above
   if (next === undefined) return
@@ -123,8 +114,8 @@ function step(axis: MirrorAxis, by: number) {
 </script>
 
 <template>
-  <!-- One root, so the bar can hide the items while it shows its size alone; `display: contents` keeps each a flex item
-    of the bar. -->
+  <!-- One root, so the bar can hide the items while it shows its size alone; `display: contents` keeps each a flex
+       item of the bar. -->
   <div class="mirror-bar__items">
     <span class="context-bar__divider" aria-hidden="true" />
     <div class="mirror-bar__mode" role="radiogroup" :aria-label="t.mirror.mode" data-testid="mirror-bar-mode">
@@ -212,9 +203,7 @@ function step(axis: MirrorAxis, by: number) {
   display: contents;
 }
 
-/* The Mode switch (ContextBar card, Mirror bar): two segments in a 1px `canvas` 30% border, the chosen one filled
- * `canvas` with its text `ink` at 600. Hover, press, focus and the filled look are the bar's, shared with the Selection
- * bar's buttons (ContextBar.vue). */
+/* Hover, press, focus and the filled look are shared with the Selection bar's buttons, in ContextBar.vue. */
 .mirror-bar__mode {
   display: inline-flex;
   flex: none;
@@ -237,7 +226,7 @@ function step(axis: MirrorAxis, by: number) {
   border-radius: var(--radius-xs);
 }
 
-/* The end segments run parallel to the switch's corners (ticket 1080): `radius-sm` less its 1px padding and 1px line. */
+/* Parallel to the switch's corners: `radius-sm` less its 1px padding and 1px line. */
 .mirror-bar__segment:first-child {
   border-top-left-radius: calc(var(--radius-sm) - 2px);
   border-bottom-left-radius: calc(var(--radius-sm) - 2px);
@@ -259,8 +248,6 @@ function step(axis: MirrorAxis, by: number) {
   align-items: center;
 }
 
-/* An Axis chip: an icon cell in a 1px `canvas` 30% border; on, the border `canvas` and the cell filled `canvas` with
- * its icon `ink`, its Stepper attached inside the border. */
 .mirror-bar__chip {
   display: inline-flex;
   align-items: center;
@@ -288,8 +275,8 @@ function step(axis: MirrorAxis, by: number) {
   border-radius: var(--radius-xs);
 }
 
-/* What fills a chip's ends runs parallel to its corners (ticket 1080): `radius-sm` less the 1px line. An on chip's
- * cell meets its Stepper, whose last button takes the right-hand end. */
+/* Parallel to the chip's corners: `radius-sm` less the 1px line. An on chip's cell meets its Stepper, whose last
+   button takes the right-hand end. */
 .mirror-bar__chip :deep(.mirror-bar__chip-button) {
   border-top-left-radius: calc(var(--radius-sm) - 1px);
   border-bottom-left-radius: calc(var(--radius-sm) - 1px);
@@ -344,8 +331,7 @@ function step(axis: MirrorAxis, by: number) {
   white-space: nowrap;
 }
 
-/* Mouse and pen (ticket 0962): a segment, an Axis chip's icon cell and a count button each answer at least `hit-min`
- * tall, over the switch's or the chip's own border, and the icon cell is `hit-min` wide, so no target is under 24px. */
+/* Mouse and pen: each target answers at least `hit-min` tall, over the switch's or the chip's own border. */
 @media not (pointer: coarse) {
   .mirror-bar__segment,
   .mirror-bar__step,
@@ -369,9 +355,7 @@ function step(axis: MirrorAxis, by: number) {
   }
 }
 
-/* Touch (ticket 0962): every control answers across `touch-target`, its hit area its own width and `touch-target` tall,
- * so no two lie over each other: a segment at least `touch-target` wide, an Axis chip's icon cell and each count button
- * `touch-target` wide, 4px between the chips. */
+/* Touch: each hit area is its control's own width and `touch-target` tall, so no two lie over each other. */
 @media (pointer: coarse) {
   .mirror-bar__mode,
   .mirror-bar__chip {

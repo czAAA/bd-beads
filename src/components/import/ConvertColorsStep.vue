@@ -5,7 +5,6 @@ import { useI18n } from '../../i18n/useI18n'
 import BeadsFinishColors from './BeadsFinishColors.vue'
 import ConvertSectionHead from './ConvertSectionHead.vue'
 
-// Step 5's panel (ConvertImage card D3, ticket 1356): Beads from, Finish and the number of Colors.
 const { t } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard)

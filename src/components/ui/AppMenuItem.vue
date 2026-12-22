@@ -5,9 +5,8 @@ import AppTooltip from './AppTooltip.vue'
 import type { IconName } from './icons'
 import { MENU_CLOSE } from './menuContext'
 
-// One item of a MenuButton's menu (Menu card): choosing runs `select` and closes the menu. `chosen` marks a set to pick
-// from (ticket 368), `checked` an on/off `menuitemcheckbox` (MarginSheet card), each with a check; `href` makes a link. A
-// disabled item given `name` and `disabledBody` says why (ADR 0035) but stays natively disabled, so the arrows skip it.
+// A disabled item given `name` and `disabledBody` says why (ADR 0035) but stays natively disabled, so the arrows skip
+// it.
 const props = withDefaults(
   defineProps<{ icon?: IconName; disabled?: boolean; href?: string; current?: boolean; chosen?: boolean; checked?: boolean; name?: string; disabledBody?: string }>(),
   { icon: undefined, chosen: undefined, checked: undefined, disabled: false, href: undefined, current: false, name: undefined, disabledBody: undefined },
@@ -111,7 +110,6 @@ function onClick() {
   width: 16px;
 }
 
-/* An on item's check, after its label in `accent-strong` (MarginSheet card). */
 .app-menu-item__check {
   flex: none;
   margin-left: auto;

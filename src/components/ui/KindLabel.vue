@@ -2,8 +2,6 @@
 import type { ReleaseNoteKind } from '../../domain/notesFile'
 import { useI18n } from '../../i18n/useI18n'
 
-/** A Release note's kind, New, Changed or Fixed (ticket 1047, spec 1043; KindLabel card): drawn as the Demo tag, the
- * small meta text in the kind's color on that color at 12%. One component for What's new and "Update ready". */
 defineProps<{ kind: ReleaseNoteKind }>()
 const { t } = useI18n()
 </script>
@@ -13,8 +11,7 @@ const { t } = useI18n()
 </template>
 
 <style scoped>
-/* `meta-small` in the kind's color on that color at `--kind-label-tint`, `radius-full`, padding 2 8, never cut; high
-   contrast draws a 1px edge in the kind's color in place of the fill. */
+/* High contrast draws a 1px edge in the kind's color in place of the fill. */
 .kind-label {
   display: inline-block;
   box-sizing: border-box;

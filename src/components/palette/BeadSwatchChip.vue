@@ -3,16 +3,14 @@ import { computed } from 'vue'
 import { useI18n } from '../../i18n/useI18n'
 import AppTooltip from '../ui/AppTooltip.vue'
 
-// A Bead color's swatch with the mark of whether it is approximate (ConvertImage card DS-2, ticket 0905, decision D-1):
-// approximate has a 1px dashed `field-line` outline 1px outside it, a shape, so it reads without color. A measured
-// swatch is plain and says nothing (ticket 1404), as does a color that is not a bead from a catalog (`approximate` unset).
+// The approximate mark is a shape, a dashed outline, so it reads without color. A color that is not a bead from a
+// catalog leaves `approximate` unset.
 withDefaults(
   defineProps<{
     hex?: string
-    /** Square side in px: 24 in rows and grids, 16 in the picker's head, 12 in the legend. */
+    /** In px. */
     size?: 12 | 16 | 24
     approximate?: boolean
-    /** Whether hover, focus and long-press say what the approximate mark means. */
     tip?: boolean
   }>(),
   { hex: undefined, size: 24, approximate: undefined, tip: true },

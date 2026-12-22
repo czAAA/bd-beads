@@ -17,25 +17,21 @@ import { editedAgo } from '../../i18n/spanWords'
 import ProjectRow from './ProjectRow.vue'
 import ProjectTag from './ProjectTag.vue'
 
-// The Projects' paper tags, one under another (ticket 0553, 1314; Shelf and ProjectsLibrary cards): the list the Menu's
-// library and the library page share. A sealed Project (0716) is never decoded: its bead count stands in for the size,
-// its Tooltip has both dates. On the library page (`rows`, ticket 1315) each is a full-width row with its facts and actions.
+// A sealed Project is never decoded: its bead count stands in for the size, its Tooltip has both dates.
 const props = defineProps<{
-  /** The rows to draw, in order: decoded and sealed Projects (`libraryRows`), filtered or not. */
   entries: readonly (Project | SealedProject)[]
   activeProjectId?: string
-  /** The library page's rows (ticket 1315) in place of the tags. */
+  /** The library page's full-width rows in place of the tags. */
   rows?: boolean
-  /** The Linked file's name by Project id, for a row's badge. */
+  /** By Project id. */
   linkedFiles?: ReadonlyMap<string, string>
-  /** The open Project when another tab is drawing it: its row says so in place of "in editor". */
+  /** The open Project when another tab is drawing it. */
   drawnElsewhereId?: string
-  /** Each Project's stored size by id (ticket 1319), for a row's size. */
+  /** By Project id, as stored. */
   bytes?: ReadonlyMap<string, number>
-  /** Select mode (ticket 1320): the rows show boxes, and `ticked` holds the ids chosen. */
   selecting?: boolean
   ticked?: ReadonlySet<string>
-  /** A day picked on the Activity map (ticket 1321): the beads changed that day by Project id, in place of "edited … ago". */
+  /** Beads changed on a day picked on the Activity map, by Project id, shown in place of "edited … ago". */
   dayCounts?: ReadonlyMap<string, number>
 }>()
 
@@ -49,11 +45,10 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-/** This shell's idle Piece walks (ticket 0797). */
 const piecesWhenIdle = useIdlePieces()
 
-/** A Project's Pieces: counted at once on an ordinary layer; on one too big to walk (ticket 0716) counted in idle time,
- * undefined until then, and never past the size gate. */
+/** Counted at once on an ordinary layer; on one too big to walk counted in idle time, undefined until then, and
+ * never past the size gate. */
 function piecesNow(shown: Project): number | 'counting' | 'too big' {
   // The answers are kept per set of beads, so ask with the beads themselves, never a reactive copy of them.
   const project = toRaw(shown)
@@ -64,7 +59,6 @@ function piecesNow(shown: Project): number | 'counting' | 'too big' {
   return piecesWhenIdle(`saved-projects:${project.id}`, beads, weave)?.length ?? 'counting'
 }
 
-/** What a row's Tooltip says of a Project's Pieces: the count, or what stands for it. */
 const pieceFacts = computed(() =>
   new Map(
     props.entries.flatMap((entry) => {
@@ -77,34 +71,29 @@ const pieceFacts = computed(() =>
   ),
 )
 
-/** A tag's "{technique} · {bead}" of the Project's Canvas. */
 const weaveLine = (project: Project) => weaveBeadLine(t.value, heldWeave(project, 'canvas').technique, beadOfLayer(project, 'canvas').bead)
 
-/** A row's second line: "24 × 14 beads · saved Nov 12", then the maker's name when set. */
+/** "24 × 14 beads · saved Nov 12", then the maker's name when set. */
 function projectLine(project: Project): string {
   const size = shownFrameSize(project, firstFrameId(project))
   return [size && fillBlanks(t.value.projects.rowSize, size), savedOn(project), project.makerName].filter(Boolean).join(' · ')
 }
 
-/** A sealed row's second line: "31 771 464 beads · saved Oct 30". */
+/** "31 771 464 beads · saved Oct 30". */
 function sealedLine(project: SealedProject): string {
   return `${plural(locale.value, project.beads, t.value.projects.beads)} · ${savedOn(project)}`
 }
 
-/** A date in full, "Dec 7, 2026". */
 const date = (at: number) => formatDate(locale.value, 'date', at)
 
-/** A row's last save, short: "saved Oct 30". */
 function savedOn(project: Project | SealedProject): string {
   return fillBlanks(t.value.projects.savedOn, { date: formatDate(locale.value, 'shortDate', lastSaved(project)) })
 }
 
-/** A sealed row's dates in full, for its Tooltip: when it was made and last saved. */
 function sealedDates(project: SealedProject): string {
   return fillBlanks(t.value.projects.sealedDates, { created: date(project.createdAt), saved: date(project.savedAt ?? project.updatedAt) })
 }
 
-/** A row's "{width} × {height} beads", or a sealed Project's bead count. */
 function rowSizeLine(entry: Project | SealedProject): string {
   if (isSealedRow(entry)) return plural(locale.value, entry.beads, t.value.projects.beads)
   const size = shownFrameSize(entry, firstFrameId(entry))
@@ -117,7 +106,7 @@ function editedLine(entry: Project | SealedProject): string {
   return editedAgo(t.value, locale.value, lastSaved(entry))
 }
 
-/** A row's details Tooltip: "Created … · Last edited … · 3 pieces · 1 frame · by Mira"; a sealed Project's dates only. */
+/** "Created … · Last edited … · 3 pieces · 1 frame · by Mira"; a sealed Project's dates only. */
 function rowDetails(entry: Project | SealedProject): string {
   const by = entry.makerName ? fillBlanks(t.value.projects.byMaker, { maker: entry.makerName }) : ''
   if (isSealedRow(entry)) return [sealedDates(entry), by].filter(Boolean).join(' · ')

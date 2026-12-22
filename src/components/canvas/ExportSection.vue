@@ -31,30 +31,24 @@ import { customFrameInBeta } from '../../domain/betaFeatures'
 import { frameShapeOf } from '../../domain/frameShape'
 import { controlAction } from '../../composables/shell/controlRegistry'
 
-// The export rows (tickets 568, 0652, 0916, 1095, 1096, 1121; ExportPanel card): PNG, PDF and Motif (a Motif file) in one
-// row, each saying on hover what it gives, "Saves as" (the PDF's name with its pencil), Export quality folded, Cover page, Black and white, Empty grid (ticket 1127), Large beads, Row by row. One component for the Frame panel's Export
-// section and the Export panel; the slot holds what a panel adds under the switches (the Frame panel's Letters).
 const props = defineProps<{
   project: Project
-  /** A PNG or PDF is being drawn: those two wait, so a second press doesn't start a second one. */
+  /** PNG and PDF wait while one is being drawn, so a second press doesn't start a second one. */
   exporting?: ExportChoice
-  /** The row its panel opens on (ticket 0843), marked as the panel's entry so it takes the focus. */
+  /** Marked as the panel's entry, so it takes the focus. */
   opensOn?: ExportChoice
-  /** Unfolded in the expanded sheet's rail (ticket 1260): plain rows, the file's name read only. */
+  /** Unfolded in the expanded sheet's rail: plain rows, the file's name read only. */
   rail?: boolean
-  /** What it holds (ticket 1343): `strip` the Export panel's, with the Project file beside PNG, PDF and Motif; `frame`
-   * a Frame's or a Selection's, those three alone; `settings` the Project panel's, Name on exports and the settings. */
+  /** `strip` the Export panel's, with the Project file beside PNG, PDF and Motif; `frame` a Frame's or a
+   * Selection's, those three alone; `settings` the Project panel's, Name on exports and the settings. */
   scope?: 'strip' | 'frame' | 'settings'
 }>()
 
 const emit = defineEmits<{
   'export-png': [typedName?: string]
   'export-pdf': [typedName?: string]
-  /** Motif (ticket 1309): the chosen Frame's beads as a Motif file; the Project's own file is the Project panel's. */
   'save-motif-file': []
-  /** The whole Project as a Project file (ticket 1343), the strip's panel alone: the action Ctrl/Cmd+S runs. */
   'export-project-file': []
-  /** Name on exports (ticket 1210): the Project's own maker's name, saved at once. */
   'save-maker-name': [name: string]
 }>()
 
@@ -63,44 +57,38 @@ const QUALITY_WORDS = { low: 'qualityLow', medium: 'qualityMedium', high: 'quali
 const QUALITY_CAPTIONS = { low: 'qualityLowCaption', medium: 'qualityMediumCaption', high: 'qualityHighCaption' } as const
 const { t, locale } = useI18n()
 const frame = computed(() => frameOf(props.project))
-/** Whether the Frame is a Custom frame still in beta: PNG and PDF of one carry the Beta chip (ticket 1198). */
+/** PNG and PDF of a Custom frame still in beta carry the Beta chip. */
 const customFrame = computed(() => !!frame.value && !!frameShapeOf(frame.value) && customFrameInBeta(frame.value.shape))
-/** The Export quality on this device (ticket 576): one choice for the picture and the chart. */
 const quality = useExportQuality()
-/** Cover page, Black and white, Empty grid, Large beads and Row by row on this device (tickets 0916, 1096,
- * 1127): the PDF's pages, its count and its look follow them at once. */
 const { cover, blackAndWhite, emptyGrid, largeBeads, rowByRow, choices } = usePrintChoices()
-/** The print code the estimate is worked out with (ticket 0991): asked for as the rows first show, not with the page. */
+/** Asked for as the rows first show, not with the page. */
 const printCode = shallowRef<PrintCode>()
 loadPrintCode().then(
   (code) => (printCode.value = code),
   // Not arrived (offline before the offline copy had it): the rows show their formats without an estimate.
   () => undefined,
 )
-/** What an export is made of, for its File size estimate (ticket 0588) and the PDF's page count: read once for the
- * buttons; none until the print code is here. */
+/** Read once for the buttons; none until the print code is here. */
 const wordsNow = computed(() => printCode.value?.printText(props.project, t.value, locale.value, new Date(), choices.value, firstFrameId(props.project)))
 const exportFactsNow = computed(() => wordsNow.value && printCode.value?.exportFacts(props.project, wordsNow.value, firstFrameId(props.project)))
-/** Large beads is offered only where it makes the chart's beads bigger (ticket 1125); hidden, it keeps its remembered state. */
+/** Offered only where it makes the chart's beads bigger; hidden, it keeps its remembered state. */
 const largeBeadsShown = computed(() => !!exportFactsNow.value?.largeBeadsActs)
-/** A size as the buttons show it: "≈ 1.4 MB" (up to 0.1 MB, whole MB from 10 MB) or "< 0.1 MB". */
+/** "≈ 1.4 MB" (up to 0.1 MB, whole MB from 10 MB) or "< 0.1 MB". */
 function sizeText(bytes: number): string {
   const megabytes = shownMegabytes(bytes)
   if (megabytes === undefined) return t.value.frame.qualitySizeUnder
   const figure = (megabytes < 10 ? megabytes.toFixed(1) : String(megabytes)).replace('.', decimalSign(locale.value))
   return fillBlanks(t.value.frame.qualitySizeAbout, { size: fillBlanks(t.value.frame.qualitySizeMb, { n: figure }) })
 }
-/** The button's value: its format, size and how many files or pages ("PNG ≈ 1.4 MB · 2 files"), or the extension with no Frame. */
+/** "PNG ≈ 1.4 MB · 2 files", or the extension with no Frame. */
 function exportValue(format: 'PNG' | 'PDF', estimate: SizeEstimate | undefined): string {
   if (!estimate) return `.${format.toLowerCase()}`
   const count = plural(locale.value, estimate.count, format === 'PNG' ? t.value.frame.exportFiles : t.value.frame.exportPages)
   return fillBlanks(t.value.frame.exportSizeValue, { format, size: sizeText(estimate.bytes), count })
 }
-/** A button's accessible name: its file and what it gives ("Picture, PNG ≈ 1.4 MB · 1 file"), the Tooltip's two lines. */
 const spoken = (name: string, value: string) => `${name}, ${value}`
 const pngValue = computed(() => exportValue('PNG', exportFactsNow.value && printCode.value?.estimatePng(exportFactsNow.value, pngDpiFor(quality.value))))
 const pdfValue = computed(() => exportValue('PDF', exportFactsNow.value && printCode.value?.estimatePdf(exportFactsNow.value, pdfPageDpi())))
-/** Each stop's word and its caption in a crafter's words (tickets 571, 0957); the dpi is in the Info note. */
 const qualityStops = computed(() => {
   return EXPORT_QUALITIES.map((id) => {
     const word = t.value.frame[QUALITY_WORDS[id]]
@@ -108,21 +96,19 @@ const qualityStops = computed(() => {
     return { id, word, detail, spoken: `${word}, ${detail}` }
   })
 })
-/** The dpi High draws the PNG at when the device cannot allocate a page that large, else nothing. */
+/** Set when the device cannot allocate a page as large as High asks, else nothing. */
 const highPngDpi = computed(() => {
   const dpi = pngDpiFor('high')
   return dpi < PNG_DPI_BY_QUALITY.high ? dpi : undefined
 })
-/** The Info note: the dpi each stop draws the picture at on this device (ticket 0957). */
 const qualityHint = computed(() => ({
   label: t.value.frame.qualityHintLabel,
   body: fillBlanks(t.value.frame.qualityHint, { low: pngDpiFor('low'), medium: pngDpiFor('medium'), high: pngDpiFor('high') }),
 }))
-/** A name typed for the exports (ticket 1096): the stem the PDF and the PNG are saved under, each
- * with its own extension, with no switch's word added. It lives while the rows are
- * shown, so closing the panel forgets it. */
+/** The stem the PDF and the PNG are saved under, with no switch's word added. It lives while the rows are shown, so
+ * closing the panel forgets it. */
 const typedName = ref<string>()
-/** The name the exports are saved under, without an extension, changing at once with each switch. */
+/** Without an extension, changing at once with each switch. */
 const exportStem = computed(() => typedName.value ?? pdfFileName(props.project, namedChoices(choices.value, wordsNow.value), t.value).replace(/\.pdf$/, ''))
 const fileLine = computed(() => ({
   label: t.value.frame.savesAs,
@@ -134,8 +120,7 @@ const fileLine = computed(() => ({
   fileName: true,
   testid: 'export-file-name',
 }))
-/** The Project's Name on exports (ticket 1210; NameOnExports card): the row under "Saves as", the same name the margin's
- * pencil edits. */
+/** The same name the margin's pencil edits. */
 const makerLine = computed(() => ({
   label: t.value.frame.nameOnExports,
   value: props.project.makerName ?? '',
@@ -151,11 +136,9 @@ const makerLine = computed(() => ({
 function onRename(name: string) {
   typedName.value = name || undefined
 }
-/** The settings fold, kept on this device as the panel's is: the rail's row and the panel's section are one. */
+/** Kept on this device: the rail's row and the panel's section are one. */
 const settings = usePanelSection(() => 'export:settings', () => true)
-/** Name on exports' row in the rail, unfolded to the maker's chip. */
 const makerOpen = ref(false)
-/** Motif waits for a bead drawn in the Frame. */
 const motifEmpty = computed(() => Object.keys(frame.value?.beads ?? {}).length === 0)
 const files = computed(() => !props.rail && props.scope !== 'settings')
 const exportBusy = computed(() => !!props.exporting)
@@ -231,7 +214,7 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
       <EditableLine v-bind="makerLine" @save="emit('save-maker-name', $event)" />
     </div>
   </template>
-  <!-- The settings fold (ticket 1210): folded until opened, then kept on this device; in the rail its row folds it. -->
+  <!-- Folded until opened, then kept on this device; in the rail its row folds it. -->
   <component :is="rail ? 'div' : PanelSection" v-if="!rail || settings.open.value" v-bind="rail ? { class: 'export-section__settings' } : { id: 'export:settings', folded: true, label: t.frame.exportSettings }">
     <div class="export-section__quality">
       <QualitySlider
@@ -255,7 +238,6 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
 </template>
 
 <style scoped>
-/* In the expanded sheet's rail (ticket 1260): rows indented under Export, the settings a step further. */
 .export-section__rows > * {
   --panel-item-indent: calc(var(--space-6) + var(--space-16) + var(--space-8));
 }
@@ -278,7 +260,7 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
   padding-inline-start: var(--space-16);
 }
 
-/* A long word breaks inside its stop, and the chosen one's name goes under the label, in a narrow rail. */
+/* In a narrow rail a long word breaks inside its stop, and the chosen one's name goes under the label. */
 .export-section__settings :deep(.qs-head) {
   flex-wrap: wrap;
 }
@@ -297,7 +279,6 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
   padding-inline: var(--space-4) var(--space-6);
 }
 
-/* PNG, PDF and Motif side by side, a third of the row each (ticket 1121). */
 .export-section__files {
   display: grid;
   grid-template-columns: repeat(3, minmax(min-content, 1fr));
@@ -306,14 +287,11 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
   container-type: inline-size;
 }
 
-/* File joins them in the strip's panel: a quarter each. A word wider than its share (a phone's "Archivo") takes what it needs
-   from the others. */
+/* A word wider than its quarter (a phone's "Archivo") takes what it needs from the others. */
 .export-section__files--four {
   grid-template-columns: repeat(4, minmax(min-content, 1fr));
 }
 
-/* Icon and name sit together in the middle of their button, a Beta chip with them, close enough for a quarter of the row
-   to hold them. */
 .export-section__files :deep(.app-button) {
   gap: var(--space-4);
   justify-content: center;
@@ -324,8 +302,8 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
   margin-inline: 0;
 }
 
-/* A third of a narrow row has no room for the icon, the name and a Beta chip: the buttons that carry the chip drop their
-   icon, so the chip stays inside the button's edge (ticket 1198). */
+/* A third of a narrow row has no room for the icon, the name and a Beta chip: the buttons that carry the chip drop
+   their icon. */
 @container (max-width: 400px) {
   .export-section__files :deep(.app-button:has(> .beta-chip) > .icon) {
     display: none;

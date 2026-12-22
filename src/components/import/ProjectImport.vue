@@ -9,15 +9,11 @@ import LibraryCard from '../project/LibraryCard.vue'
 
 withDefaults(
   defineProps<{
-    // Icons only, each name kept as tooltip and accessible name: the Menu's look and the empty canvas's (ticket 142;
-    // `writing.md`, Fitting longer text).
+    // Icons only, each name kept as tooltip and accessible name.
     compact?: boolean
-    /** A second, simultaneously-mounted instance (the Menu's, alongside the empty canvas's) needs its own
-     * testids. */
+    /** For a second instance mounted at the same time (the Menu's, alongside the empty canvas's). */
     testidPrefix?: string
-    /** Shown at the right of the button (the file type, in a panel's row). */
     value?: string
-    /** A card of the empty library (ticket 1314): the icon over the name and this line. */
     detail?: string
   }>(),
   {
@@ -29,7 +25,6 @@ withDefaults(
 )
 
 const emit = defineEmits<{
-  /** The picked file, for Import file's one handler to read (ticket 1313): its toast says where it landed. */
   file: [file: File]
 }>()
 
@@ -49,12 +44,8 @@ function onImportFile(event: Event): void {
 </script>
 
 <template>
-  <!--
-    Import file's control (tickets 117, 142, 169, 1313): a file picked, handed to its one handler. It is a text button (Button card) that is a label around a visually hidden file input, so the browser's own
-    file picker opens from it, and keyboard focus on the input shows on the label. Icon-only (`compact`) wraps the
-    same label in the design system's own Tooltip instead of a native `title`, so its background matches every other
-    icon control's.
-  -->
+  <!-- A label around a visually hidden file input, so the browser's own file picker opens from it, and keyboard
+       focus on the input shows on the label. -->
   <AppTooltip v-if="compact" :name="importFile.name(t)" :body="importFile.body?.(t)" :announce="false">
     <label class="project-import__button project-import__button--compact" :for="fileInputId">
       <input
@@ -97,7 +88,6 @@ function onImportFile(event: Event): void {
 </template>
 
 <style scoped>
-/* A text button (Button card) on a label: no fill or border, padding 0 6, hover fill with a fine pointer. */
 .project-import__button {
   position: relative;
   display: inline-flex;

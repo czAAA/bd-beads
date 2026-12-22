@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import AppIcon from './AppIcon.vue'
 
-/** A tick a person sets for a choice read later, not acted on at once (Checkbox card, ticket 1388; first use: the Info
- * dialog's "Don't show again"). A setting that acts at once is an AppSwitch. A native checkbox lies under the drawn box,
- * so the label, Space and screen readers work as they always do; the whole row is its target. */
+/** For a choice read later; a setting that acts at once is an AppSwitch. A native checkbox lies under the drawn box,
+ * so the label, Space and screen readers work as they always do. */
 defineProps<{ label: string }>()
 const ticked = defineModel<boolean>({ required: true })
 </script>
 
 <template>
-  <!-- Its words wrap under themselves where the row is narrow (Checkbox card): a phone's footer in Russian. -->
+  <!-- Its words wrap under themselves where the row is narrow: a phone's footer in Russian. -->
   <label class="app-checkbox" data-wrap-ok>
     <input v-model="ticked" type="checkbox" class="app-checkbox__input" />
     <span class="app-checkbox__box" aria-hidden="true"><AppIcon name="check" :size="14" class="app-checkbox__check" /></span>
@@ -81,13 +80,11 @@ const ticked = defineModel<boolean>({ required: true })
   }
 }
 
-/* The ring stands just outside the box, clear of its fill, ticked or not. */
 .app-checkbox__input:focus-visible + .app-checkbox__box {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--space-2);
 }
 
-/* Its words wrap under themselves, never under the box. */
 .app-checkbox__label {
   min-width: 0;
 }

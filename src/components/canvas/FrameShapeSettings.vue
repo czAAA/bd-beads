@@ -7,19 +7,16 @@ import MarkedDoneLine from '../project/MarkedDoneLine.vue'
 import AppStepper from '../ui/form/AppStepper.vue'
 import type { FrameActions } from './frameActions'
 
-// A Custom frame's own settings, in its settings popover where Width and Height would be (tickets 0592, 0593, 0597, 0670,
-// 1222; MarginSheet card): a stepper for each size setting (a Fringe earring's style is chosen on the Earrings page, ticket 1336). Growing adds empty rounds,
-// rows or beads outside, shrinking folds what it leaves out (ticket 0640). It only asks.
+// In place of Width and Height. Growing adds empty rounds, rows or beads outside, shrinking folds what it leaves out.
 const props = defineProps<{
   frame: Pick<FrameSheet, 'shape' | 'settings'>
   actions: Pick<FrameActions, 'setSettings' | 'resetProgress'>
-  /** A Row progress pass is done: they wait. */
+  /** A Row progress pass is done: the settings wait. */
   locked?: boolean
 }>()
 
 const { t } = useI18n()
 
-/** The settings, each its value, its range now and its words. */
 const shapeSettings = computed(() => settingValuesOf(props.frame).map((setting) => ({ ...setting, words: t.value.frame.sizeSettings[setting.name] })))
 </script>
 

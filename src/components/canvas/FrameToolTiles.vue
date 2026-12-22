@@ -6,8 +6,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import type { FrameToolItem } from './framePopoverTools'
 
-// A Frame's tools as tiles, three by two (MarginSheet card, Calmer sheet 2; tickets 1257, 1290): in the ··· popover and
-// in a phone's Frame tools sheet. Each is a second trigger of its action, with its name, check and reason for being off.
+// Each is a second trigger of its action, with its name, check and reason for being off.
 defineProps<{
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
@@ -41,7 +40,6 @@ const roving = useRovingFocus(toolsEl, { selector: '.frame-popover__tile', manag
 </template>
 
 <style scoped>
-/* The tools: tiles three by two, a 20px icon over a short word. */
 .frame-popover__tools {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -81,7 +79,6 @@ const roving = useRovingFocus(toolsEl, { selector: '.frame-popover__tile', manag
   }
 }
 
-/* Mirror the whole Frame on: the band's own selected look, in the accent. */
 .frame-popover__tools :deep(.frame-popover__tile.app-button--selected) {
   color: var(--on-accent);
   background: var(--accent);

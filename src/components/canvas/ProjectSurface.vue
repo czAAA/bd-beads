@@ -49,114 +49,91 @@ import { colorLabel } from '../../i18n/colorLabel'
 import { useI18n } from '../../i18n/useI18n'
 import { PATTERN_DONE_STARS } from '../../rendering/rowMotion'
 
-// The Canvas drawn by the Project renderer (ADR 0018, ADR 0026), the Drawing surface of CONTEXT.md: two screen-sized
-// canvases (beads and dots; overlay: see overlayRenderer), no board; `scroll` and `zoom` decide what shows. Its parts
-// (ticket 0619): the draw scheduler and beads' layer, the overlay, and the pointer and cursor, wired here.
+// Two screen-sized canvases (ADR 0018, ADR 0026): beads and dots, and the overlay; `scroll` and `zoom` decide what
+// shows.
 const props = withDefaults(defineProps<{
   project: Project
-  /** How much the canvas is enlarged by; 1 is a bead 20 px across. */
+  /** 1 is a bead 20 px across. */
   zoom: number
-  /** Where the viewport's top-left corner is, in displayed px from the bead at row 0, column 0 (see the Surface
-   * view). */
+  /** The viewport's top-left corner, in displayed px from the bead at row 0, column 0. */
   scroll: Scroll
-  /** The Canvas's orientation as shown, in degrees: live while two fingers twist it (ticket 0672); the Project's when
-   * left out. */
+  /** In degrees: live while two fingers twist it; the Project's when left out. */
   orientation?: number
-  /** Whether two fingers twist the Canvas, or it eases onto a quarter turn after them (ticket 0709): the drawing is
-   * held as it is and turned whole until it is over. */
+  /** While two fingers twist the Canvas, or it eases onto a quarter turn after them, the drawing is held as it is
+   * and turned whole. */
   twist?: TwistPhase
-  /** What the tool in hand and the modes on let a press, the pointer and the overlay do (ticket 0619,
-   * `toolCapabilities`); absent, no tool is in hand and the bead-shaped marker shows over the beads. */
+  /** Absent, no tool is in hand and the bead-shaped marker shows over the beads. */
   tools?: ToolCapabilities
-  /** Beads to show a hover preview on (ticket 23): the hovered bead, or a whole
-   * copied block under the cursor (ticket 31). */
+  /** The hovered bead, or a whole copied block under the cursor. */
   previewCells?: PreviewCell[]
-  /** A copied block under the cursor on a grid, aimed where Paste would land it (ticket 0675): drawn only where it
-   * shows. */
+  /** A copied block under the cursor on a grid, aimed where Paste would land it: drawn only where it shows. */
   previewStamp?: PasteStamp
-  /** The color to preview, faintly, on beads that carry none of their own; null for a neutral outline when no
-   * Palette color is selected. */
+  /** Drawn faintly, on beads that carry no color of their own; null for a neutral outline when no Palette color is
+   * selected. */
   previewColor?: string | null
-  /** The bead or empty position the open Radial toolbox was pressed on (ticket 1076): it keeps the hover's neutral
-   * outline, so it is clear which bead Pick color from Canvas means once the ring has moved off it. */
+  /** The position the open Radial toolbox was pressed on keeps the hover's outline, so it is clear which bead Pick
+   * color from Canvas means once the ring has moved off it. */
   outlinedCell?: GridPosition
-  /** The rectangle the Select tool has marked out, drawn as a marquee over those beads (ticket 31). */
   selection?: Selection
-  /** A Canvas Piece held by its move grip (ticket 1151): drawn once on a canvas of its own over `project`, which has it
-   * lifted out, and laid where the pointer has brought it. */
+  /** A Canvas Piece held by its move grip: drawn once on a canvas of its own over `project`, which has it lifted
+   * out. */
   carriedPiece?: CarriedPieceMove
-  /** The Project's accessible name: it is one image to a screen reader, summed up (ScreenReaders card). */
+  /** The Project is one image to a screen reader, summed up. */
   label?: string
-  /** Which pointer draws and which one moves the canvas (ticket 325); absent, every pointer draws. */
+  /** Absent, every pointer draws. */
   inputMode?: InputMode
   /** Which hand holds the pen: its marker stands off the tip away from that hand. Right when not given. */
   handedness?: Handedness
-  /** Whether ruler numbers are drawn (the Rulers toggle), and the Pieces' lines with them; the Frame's line is drawn
-   * either way. */
+  /** The Pieces' lines go with the rulers; the Frame's line is drawn either way. */
   showRulers?: boolean
-  /** Whether a Paint or Eraser stroke is going on: the rulers then keep their Pieces until it ends (ticket 0674). */
+  /** While a Paint or Eraser stroke goes on the rulers keep their Pieces. */
   stroking?: boolean
-  /** The size tooltip's text at each Frame's corner while it is being set ("13×13 ≈ 2.1 × 2.1 cm"), by its id. */
+  /** "13×13 ≈ 2.1 × 2.1 cm", by the Frame's id, while it is being set. */
   frameTooltips?: Readonly<Record<string, string>>
-  /** The Frames whose handles are on (Edit Frame, ticket 1220), each its own. */
   settingFrames?: readonly FrameId[]
-  /** The Frame that is expanded (ticket 1220): the one `expanded` is about, which the surface draws as its own Frame
-   * layer; the first when none is. */
+  /** The one `expanded` is about, which the surface draws as its own Frame layer; the first when none is. */
   expandedFrame?: FrameId
-  /** The size beside a hot corner of the Selection and of the Mirror's Canvas Area (ticket 0807), as their bars read. */
   selectionTooltip?: string
   areaTooltip?: string
-  /** How many Selections have been refused off the pointer (a Shift+arrow into the margin, a Piece tap there, ticket
-   * 433): each one shows the not-allowed cue, the margin outline for 1s. */
+  /** Counts the Selections refused off the pointer (a Shift+arrow into the margin, a Piece tap there): each one
+   * shows the margin outline for 1s. */
   selectionRefusals?: number
-  /** The Mirror (ADR 0082): the overlay draws its Area and Axis lines while it is on, and in Mirror mode a Canvas Area's
-   * handles take a press as the Selection's do. */
   mirror?: MirrorSetting
-  /** How many Fill presses Fill reach has refused (ticket 0715): each shows the not-allowed pointer for 1s. */
+  /** Counts the Fill presses Fill reach has refused: each shows the not-allowed pointer for 1s. */
   fillRefusals?: number
-  /** The last press of Row done or Row not done (ticket 0730): the Pattern's motion plays from it, never from the
-   * pointer changing. */
+  /** The Pattern's motion plays from the press, never from the pointer changing. */
   rowPress?: RowPress
-  /** How many times Rotate Frame has been pressed (ticket 1016): each press is seen turning, never an Undo. */
+  /** Counts the presses of Rotate Frame: each is seen turning, never an Undo. */
   frameTurns?: number
-  /** The Frame the last Rotate Frame turned (ticket 1220): only the Frame the surface draws as its own plays the turn. */
+  /** Only the Frame the surface draws as its own plays the turn. */
   frameTurned?: FrameId
-  /** The reference image to draw under the beads (ticket 0790), none while it is hidden. */
   reference?: DrawnReference
-  /** Whether a hold with the drawing pointer opens the Radial toolbox (ticket 1065); absent, no hold is timed. */
+  /** Absent, no hold is timed. */
   holdOpens?: boolean
-  /** How many holds a pinch has ended (ticket 1065): each stops the hold being timed. */
+  /** Counts the holds a pinch has ended: each stops the hold being timed. */
   holdEnds?: number
-  /** Whether the Radial toolbox is open: the press it opens on then moves it here (ticket 1147). */
+  /** The press the toolbox opens on then moves it here. */
   toolboxOpen?: boolean
-  /** What the expanded Frame lies in (MarginSheet card, Expand the Frame; tickets 1169, 1260), none unexpanded: the
-   * paper covers the drawing area, its numbers keep the size the content names, held at the rows' window's edge. */
+  /** None unexpanded. The paper covers the drawing area; the Frame's numbers keep the size the content names, held
+   * at the rows' window's edge. */
   expanded?: ExpandedContent
 }>(), { tools: () => toolCapabilities(undefined) })
 
 const emit = defineEmits<SurfacePointerEvents & {
-  /** The Selection's rectangle in the surface's pixels (ticket 415), or none: where the Selection bar anchors.
-   * Follows pan and zoom. */
+  /** In the surface's pixels, following pan and zoom. */
   'selection-anchor': [anchor: SelectionAnchor | undefined]
-  /** The Mirror's Area in the surface's pixels (ADR 0082), or none while it is off: where the Mirror bar anchors, above
-   * a Canvas Area or above the whole Frame's margin sheet. Follows pan and zoom. */
+  /** In the surface's pixels; none while the Mirror is off. */
   'mirror-anchor': [anchor: SelectionAnchor | undefined]
-  /** The Frame's and its margin sheet's rectangles in the surface's pixels (tickets 417, 473, 0657), or none once the
-   * sheet is out of view: where the sheet's tools and title block sit. */
+  /** In the surface's pixels; none once the sheet is out of view. */
   'frame-anchor': [anchor: FrameAnchor | undefined]
-  /** Every Frame's rectangles as `frame-anchor` tells the one the surface draws as its Frame layer (ticket 1220): each
-   * sheet's tools and title block sit by its own; a Frame out of view has none. */
+  /** As `frame-anchor`, for every Frame; a Frame out of view has none. */
   'frame-anchors': [anchors: Readonly<Record<string, FrameAnchor>>]
-  /** Every bead in view was drawn (ticket 0716's safe start). */
+  /** Every bead in view was drawn. */
   drawn: []
-  /** The view the layers are drawn through, for what stands over the drawing in its px (Adjust, ticket 0790). */
   'surface-view': [view: SurfaceView]
 }>()
 
-/** The colors the beads are drawn in follow the app's theme and each layer's own Background (ticket 0666); a change
- * redraws both layers. */
 const canvasBackground = useCanvasBackground(() => props.project)
-/** This shell's idle Piece walks (ticket 0797). */
 const piecesWhenIdle = useIdlePieces()
 const theme = canvasBackground.projectTheme
 const frameTheme = canvasBackground.frameTheme
@@ -169,9 +146,9 @@ const turnEl = ref<HTMLCanvasElement>()
 const standInEl = ref<HTMLCanvasElement>()
 const carryEl = ref<HTMLCanvasElement>()
 
-/** How big the surface is in its own px, measured: the canvases are exactly this big. */
+/** In the surface's own px: the canvases are exactly this big. */
 const size = ref({ width: 0, height: 0 })
-/** The CSS zoom the surface is drawn at (ticket 1071): the Homepage draws its demo larger; the editor is at 1. */
+/** The Homepage draws its demo larger; the editor is at 1. */
 let drawnZoom = 1
 let resizeObserver: ResizeObserver | undefined
 
@@ -189,25 +166,23 @@ function measure(): void {
   }
 }
 
-// A Table turned off a quarter turn (ticket 0672) is drawn at that quarter turn on a larger square turned the rest
-// about the surface's middle (`tableTurnView`), so its hit test, rulers and handles keep the quarter turn's own mapping.
-// Every layer is drawn on the one shared surface, which turns as one (ticket 1239): layers differ by quarter turns alone.
+// A Table turned off a quarter turn is drawn at that quarter turn on a larger square turned the rest about the
+// surface's middle (`tableTurnView`), so its hit test, rulers and handles keep the quarter turn's own mapping. All
+// layers share the one surface.
 const shownOrientation = computed(() => props.orientation ?? orientationOf(props.project))
-/** The Canvas's drawing: its quarter turn and the scroll it is drawn from. */
 const tableView = computed(() => tableTurnView(size.value, tiltOf(shownOrientation.value)))
 const canvasDrawn = computed(() => canvasDrawing(tableView.value, shownOrientation.value, props.scroll))
 const quarterTurn = computed(() => canvasDrawn.value.rotation)
-/** The Project as a drawing at `rotation` sees it: itself, unless its Canvas is drawn at another quarter turn (a live
- * twist past half way, or the Frame's own surface). */
+/** Itself, unless its Canvas is drawn at another quarter turn (a live twist past half way, or the Frame's own
+ * surface). */
 const projectAt = (rotation: Rotation): Project => (quarterTurnOf(props.project) === rotation ? props.project : withCanvas(props.project, { orientation: rotation }))
-/** The Project as a live twist shows it (spec 1234): the whole Table at the angle shown, every layer turning with it. */
+/** The whole Table at the angle shown, every layer turning with it. */
 const shownProject = computed(() => (props.orientation === undefined ? props.project : withTableTurned(props.project, shownOrientation.value)))
-/** The Project at the quarter turn it is drawn at: itself, unless a live twist has passed half way to another. */
+/** Itself, unless a live twist has passed half way to another quarter turn. */
 const drawnProject = computed(() => projectAt(quarterTurn.value))
-/** Where the drawing's top-left is: the view's scroll, less how far the larger square reaches past the surface. */
+/** The view's scroll, less how far the larger square reaches past the surface. */
 const drawnScroll = computed(() => canvasDrawn.value.scroll)
 const drawnSize = computed(() => tableView.value.drawn)
-/** The props as a view of the drawing sees them: the Project at its quarter turn and the drawing's scroll. */
 function viewProps(view: { project: Project; zoom: number; scroll: Scroll }): typeof props {
   return new Proxy(props, {
     get: (target, key) => (key === 'project' ? view.project : key === 'scroll' ? view.scroll : key === 'zoom' ? view.zoom : Reflect.get(target, key)),
@@ -215,26 +190,22 @@ function viewProps(view: { project: Project; zoom: number; scroll: Scroll }): ty
 }
 const drawnProps = viewProps({ get project() { return drawnProject.value }, get zoom() { return props.zoom }, get scroll() { return drawnScroll.value } })
 
-/** The Frame the Frame surface draws as its own, the others laid onto it (ticket 1219): the expanded one, else the first
- * (ticket 1220), so the expanded sheet and everything laid by the Frame's line follow the Frame expanded. */
+/** The expanded one, else the first, so the expanded sheet and everything laid by the Frame's line follow the Frame
+ * expanded. */
 const primary = computed<FrameId>(() => (props.expandedFrame && frameById(props.project, props.expandedFrame) ? props.expandedFrame : firstFrameId(props.project)))
 
-/** Where the Project's positions live: built once and handed to both layers, so they can't disagree about where a
- * position is. */
+/** Built once and handed to both layers, so they can't disagree about where a position is. */
 const space = computed(() => spaceOf(props.project, true, primary.value))
 
-/** The Canvas's Weave (ADR 0079), with the cell its Bead draws it in. */
 const canvasWeave = computed(() => layerOf(props.project, 'canvas').weave)
 
-/** A view of the drawing at a quarter turn, from a scroll, over a drawing area: the first Frame laid out in it, or
- * `ref`, and the `others` with it (ticket 1219). */
 function viewAt(rotation: Rotation, scroll: Scroll, viewport: Size, frameDrawn?: SurfaceViewInput['frameDrawing'], ref: FrameRef = primary.value, others?: SurfaceViewInput['others']): SurfaceView {
   const weave = canvasWeave.value
   return surfaceView({ space: space.value, technique: weave.technique, techniqueSettings: weave.techniqueSettings, cell: weave.cell, frame: placedFrame(props.project, ref), frameLayer: ref, rotation, zoom: props.zoom, scroll, viewport, frameDrawing: frameDrawn, others })
 }
 
-/** A Frame's drawing (ticket 1187): its sheet drawn at its own quarter turn on the shared square,
- * and pinned where it lies on the Table, so a turn of the Canvas never moves it (ticket 1188). */
+/** At the Frame's own quarter turn on the shared square, pinned where it lies on the Table, so a turn of the Canvas
+ * never moves it. */
 function drawingOf(ref: FrameRef): LayerDrawing {
   const frame = frameById(props.project, ref)
   const canvas = canvasDrawn.value
@@ -250,21 +221,17 @@ function drawingOf(ref: FrameRef): LayerDrawing {
     }),
   })
 }
-/** The primary Frame's drawing: the one the Frame surface is drawn as, the other Frames laid onto it (ticket 1219). */
 const frameDrawn = computed<LayerDrawing>(() => drawingOf(primary.value))
 
-/** One of the Project's other Frames (ticket 1219): its own drawing, the Project as that drawing draws it, and the view
- * it is laid out in there. */
 interface OtherFrame {
   ref: FrameRef
   drawing: LayerDrawing
   project: Project
   view: SurfaceView
 }
-/** The Frames the surface draws and takes presses on, in layer order: all of them, or the expanded one alone, which is
- * then all there is to see (ticket 1291). */
+/** In layer order: all of them, or the expanded one alone, which is then all there is to see. */
 const shownFrames = computed(() => framesOf(props.project).filter((frame) => !props.expanded || frameIdOf(frame) === primary.value))
-/** Every shown Frame but the primary, each drawn as it is on its own drawing, then laid onto the Frame surface's. */
+/** Every shown Frame but the primary, each on its own drawing, then laid onto the Frame surface's. */
 const otherFrames = computed<OtherFrame[]>(() =>
   shownFrames.value.filter((frame) => frameIdOf(frame) !== primary.value).map((frame) => {
     const ref = frameIdOf(frame)
@@ -272,13 +239,9 @@ const otherFrames = computed<OtherFrame[]>(() =>
     return { ref, drawing, project: projectAt(drawing.rotation), view: viewAt(drawing.rotation, drawing.scroll, tableView.value.drawn, undefined, ref) }
   }),
 )
-/** The view the Frame's own drawing is laid out in: its drawing's points. */
 const frameSurface = computed((): SurfaceView => viewAt(frameDrawn.value.rotation, frameDrawn.value.scroll, tableView.value.drawn))
-/** The Project as the Frame's own drawing sees it: at that surface's quarter turn, which its margin sheet, rulers and
- * title block are laid out in (ticket 1188). */
+/** At the Frame surface's quarter turn, which its margin sheet, rulers and title block are laid out in. */
 const frameProject = computed(() => projectAt(frameDrawn.value.rotation))
-/** Every Frame in layer order, each as its own drawing sees it (ticket 1239): all of them are painted into the one shared
- * bitmap over the Canvas. */
 const everyFrame = computed<OtherFrame[]>(() =>
   shownFrames.value.map((frame) => {
     const ref = frameIdOf(frame)
@@ -286,10 +249,9 @@ const everyFrame = computed<OtherFrame[]>(() =>
   }),
 )
 
-/** How far past the drawing area the expanded sheet's paper reaches, so its edge is never seen. */
+/** Past the drawing area, so the paper's edge is never seen. */
 const PAPER_OVERHANG_PX = 24
-/** The expanded Frame's sheet as the canvas draws it (tickets 1169, 1260): the paper over the whole drawing area, in
- * grid px, the rails laid on it by the page. */
+/** In grid px, over the whole drawing area; the page lays the rails on it. */
 const expandedPaper = computed<ExpandedPaper | undefined>(() => {
   if (!props.expanded || !frameById(props.project, primary.value)) return undefined
   const { width, height } = tableView.value.drawn
@@ -299,20 +261,17 @@ const expandedPaper = computed<ExpandedPaper | undefined>(() => {
   return { sheet: { x, y, width: Math.abs(corners[1]!.x - corners[0]!.x), height: Math.abs(corners[1]!.y - corners[0]!.y) }, radius: 0 }
 })
 
-/** The Frame's margin sheet in the Frame drawing's grid px, none without a Frame: the one box the sheet is drawn from,
- * placed by and takes no press on. Expanded, the whole paper. Read by `surface` only while the Frame is drawn apart, as
- * `frameSurface` falls back to `surface` otherwise: read it from there and the two cycle. */
+/** In the Frame drawing's grid px; expanded, the whole paper. */
 const sheetGrid = computed((): Region | undefined => expandedPaper.value?.sheet ?? marginSheetPx(frameProject.value, primary.value)?.sheet)
 
-/** How a bead and a point of the viewport map onto each other: built once, so the pointer and the Frame's handles
- * agree with what is drawn. Its points are the Canvas drawing's; the Frame layer lies in it by its own transform. */
+/** Built once, so the pointer and the Frame's handles agree with what is drawn. Its points are the Canvas drawing's;
+ * the Frame layer lies in it by its own transform. */
 const surface = computed((): SurfaceView => {
   const canvas = canvasDrawn.value
   const frame = frameDrawn.value
-  // Its margin sheet, as its own surface draws it, takes no press whatever lies under it (ticket 1188).
-  // Expanded, that is the paper drawn in its place, not the 4-position one (a Canvas turned apart from the Frame).
+  // The margin sheet takes no press whatever lies under it. Expanded, that is the paper drawn in its place, not the
+  // 4-position sheet.
   const sheet = sheetGrid.value
-  // The other Frames are hit as the first is (ticket 1219), each through its own drawing where it has one.
   const others = otherFrames.value.map(({ ref, drawing, project }) => ({
     frame: placedFrame(props.project, ref)!,
     frameLayer: ref,
@@ -320,26 +279,25 @@ const surface = computed((): SurfaceView => {
   }))
   return viewAt(canvas.rotation, canvas.scroll, tableView.value.drawn, { rotation: frame.rotation, scroll: frame.scroll, sheet }, undefined, others)
 })
-/** The Pieces the rulers hang from: counted once per edit, and held through a stroke, growing only where it paints,
- * until it ends (ticket 0674). */
+/** Counted once per edit, and held through a stroke, growing only where it paints, until it ends. */
 const pieces = computed<RuledPieces>((previous) =>
   ruledPieces(previous, props.project, { numbers: props.showRulers ?? true, stroking: props.stroking ?? false, idleWalk: (beads, weave) => piecesWhenIdle('rulers', beads, weave) }),
 )
 
-/** The numbers' size: 11px, 12px on a phone (Rulers card). */
+/** 11px, 12px on a phone. */
 function rulerFontPx(): number {
   return rulerFontAtFull(window.innerWidth <= 743)
 }
 
-/** The form and scale a Frame's margin sheet takes at this zoom (tickets 0658, 0698): the Frame's numbers hang on it. */
+/** At this zoom: the Frame's numbers hang on the sheet. */
 function sheetLookOf(project: Project, ref: FrameRef) {
   const band = (marginSheetPx(project, ref)?.band ?? 0) * props.zoom
   return band ? { sheet: marginForm(band), sheetScale: marginScale(band) } : {}
 }
 const sheetLook = computed(() => sheetLookOf(frameProject.value, primary.value))
 
-/** The rulers of a view, laid out once: the overlay draws them and a press asks them what it selects, so the two
- * cannot disagree. Another Frame's (ticket 1219) hang on its own sheet, never expanded (the expanded Frame is the primary, ticket 1220). */
+/** Laid out once: the overlay draws the rulers and a press asks them what it selects, so the two cannot disagree.
+ * Another Frame's hang on its own sheet, never expanded (the expanded Frame is the primary). */
 const rulersIn = (view: SurfaceView, project: Project = props.project, ref: FrameRef = primary.value) => {
   const first = ref === primary.value
   const look = first ? sheetLook.value : sheetLookOf(project, ref)
@@ -347,13 +305,12 @@ const rulersIn = (view: SurfaceView, project: Project = props.project, ref: Fram
   return rulerLayout(project, view, { fontPx: rulerFontPx(), numbers: props.showRulers ?? true, ...look, expanded: !!expanded, expandedFontPx: expanded?.fontPx, pin: expanded?.chrome, pieces: pieces.value }, ref)
 }
 const rulers = computed(() => rulersIn(surface.value))
-/** The Frame's rulers lie on its own surface (ticket 1187), laid out in its drawing's view. */
 const frameRulers = computed(() => rulersIn(frameSurface.value, frameProject.value))
 
-/** No other Frames: one list, so a surface without them never sees them change. */
+/** One list, so a surface without other Frames never sees them change. */
 const NO_OTHERS: LaidFrame[] = []
 
-/** A drawing as the shared surface made it: the view it was drawn for, and how it maps to the screen. */
+/** The view a drawing was made for, and how it maps to the screen. */
 interface HeldDrawing {
   project: Project
   zoom: number
@@ -362,14 +319,12 @@ interface HeldDrawing {
   tableView: TableTurnView
   surface: SurfaceView
   rulers: RulerLayout
-  /** Every Frame the surface draws over the Canvas, in layer order (tickets 1219, 1239). */
   others?: LaidFrame[]
 }
-/** The shared surface's live drawing: what it draws now, outside a twist. */
+/** What the shared surface draws outside a twist. */
 const liveCanvas = (): HeldDrawing => ({ project: drawnProject.value, zoom: props.zoom, scroll: drawnScroll.value, size: drawnSize.value, tableView: tableView.value, surface: surface.value, rulers: rulers.value, others: laidFrames() })
-/** Each Frame's rulers, laid out in its own drawing's view. */
 const frameRulersOf = computed(() => new Map(everyFrame.value.map(({ ref, project, view }) => [ref, ref === primary.value ? frameRulers.value : rulersIn(view, project, ref)])))
-/** A Frame's margin sheet in the Canvas's grid px (ticket 1239): the box that hides the Canvas beads under it. */
+/** In the Canvas's grid px: the box that hides the Canvas beads under it. */
 function coveredOf({ ref, project, view }: OtherFrame): Region {
   const sheet = ref === primary.value ? sheetGrid.value : marginSheetPx(project, ref)?.sheet
   if (!sheet) return { x: 0, y: 0, width: 0, height: 0 }
@@ -378,7 +333,7 @@ function coveredOf({ ref, project, view }: OtherFrame): Region {
   const [top, bottom] = [Math.min(corners[0]!.y, corners[1]!.y), Math.max(corners[0]!.y, corners[1]!.y)]
   return { x: left, y: top, width: right - left, height: bottom - top }
 }
-/** The Frames as the shared surface lays them (tickets 1219, 1239): each drawing's points carried onto the Canvas's. */
+/** Each drawing's points carried onto the Canvas's. */
 function laidFrames(): LaidFrame[] {
   if (everyFrame.value.length === 0) return NO_OTHERS
   return everyFrame.value.map((each) => {
@@ -397,10 +352,9 @@ function laidFrames(): LaidFrame[] {
     }
   })
 }
-// While two fingers twist the Table (ticket 0709) the surface keeps the view it last drew, laid where the live view shows
-// its beads by its own transform. It draws afresh when the fingers lift (easing onto a quarter turn first) and, so a
-// long hold is sharp, after a pause with them still.
-/** What the surface draws now. */
+// While two fingers twist the Table the surface keeps the view it last drew, laid by its own transform where the live
+// view shows its beads. It draws afresh when the fingers lift and, so a long hold is sharp, after a pause with them
+// still.
 const live = computed(liveCanvas)
 const held = shallowRef<HeldDrawing>()
 let holdTimer: ReturnType<typeof setTimeout> | undefined
@@ -418,7 +372,7 @@ watch([() => props.orientation, () => props.zoom, () => props.scroll], () => {
   holdTimer = setTimeout(hold, SETTLE_MS)
 })
 onBeforeUnmount(() => clearTimeout(holdTimer))
-/** The surface as its layers draw it: the held drawing's while the Table is twisted, else the live one. */
+/** The held drawing's while the Table is twisted, else the live one. */
 const canvasLayer = (() => {
   const drawing = computed(() => held.value ?? live.value)
   return {
@@ -432,13 +386,12 @@ const canvasLayer = (() => {
 })()
 const layerSize = canvasLayer.size
 const layerSurface = canvasLayer.surface
-/** The primary Frame as the shared surface last drew it: its own drawing's view. */
 const primaryLaid = computed(() => canvasLayer.others.value.find((frame) => frame.ref === primary.value))
 
-/** A surface's box: the screen, or the larger square it fills while the Table is turned, turned about the surface's middle; a held
- * drawing's box as it was made, laid where the view shows it, eased there as the twist settles. */
+/** The screen, or the larger square it fills while the Table is turned; a held drawing's box as it was made, laid
+ * where the view shows it, eased there as the twist settles. */
 function surfaceStyle(holding: HeldDrawing | undefined, live: { surface: SurfaceView; tableView: TableTurnView }) {
-  /** The box a drawing was made on, placed where it lies before it is turned. */
+  /** Where the box lies before it is turned. */
   const box = ({ drawn, offset }: TableTurnView) => ({ left: `${-offset.x}px`, top: `${-offset.y}px`, width: `${drawn.width}px`, height: `${drawn.height}px` })
   if (holding) {
     const { a, b, c, d, e, f } = twistTransform(holding, live)
@@ -454,12 +407,11 @@ function surfaceStyle(holding: HeldDrawing | undefined, live: { surface: Surface
 }
 const drawingStyle = computed(() => surfaceStyle(held.value, { surface: surface.value, tableView: tableView.value }))
 
-/** Where the Selection is on screen, told to the Selection bar (ticket 415). */
 watch(
   [surface, () => props.selection, size],
   () => {
     const selected = props.selection
-    // Nothing hidden by an expanded Frame has a bar (ticket 1291).
+    // Nothing hidden by an expanded Frame has a bar.
     if (!selected || size.value.width === 0 || (props.expanded && selectionLayer(selected) !== primary.value)) {
       emit('selection-anchor', undefined)
       return
@@ -471,9 +423,8 @@ watch(
   { immediate: true, flush: 'post' },
 )
 
-/** One Frame as the surface draws it (ticket 1220): the view its own drawing is laid through, how the Table turns it, the Project
- * as that drawing draws it and its margin sheet in the drawing's grid px. The primary's is the Frame surface's; every
- * other Frame's is its own. */
+/** The view its own drawing is laid through, the Project as that drawing draws it and its margin sheet in the
+ * drawing's grid px. */
 interface FrameLook {
   ref: FrameId
   view: SurfaceView
@@ -485,18 +436,16 @@ const frameLooks = computed<FrameLook[]>(() => [
   ...otherFrames.value.map(({ ref, view, project }) => ({ ref: ref as FrameId, view, project, grid: marginSheetPx(project, ref)?.sheet })),
 ])
 
-/** A Frame's margin sheet in its view's px. */
 function sheetOf(look: FrameLook) {
   return sheetIn(look.view, look.grid)
 }
 
-/** Where the Mirror's Area is on screen, told to the Mirror bar (ContextBar card): a Canvas Area's box, or the whole
- * Frame's margin sheet (its Frame where no sheet is drawn). */
+/** A Canvas Area's box, or the whole Frame's margin sheet (its Frame where no sheet is drawn). */
 watch(
   [surface, frameLooks, () => props.mirror?.place, size],
   () => {
     const place = props.mirror?.place
-    // The whole-Frame Area is the Frame the Mirror names (ticket 1220), as its own surface draws it.
+    // The whole-Frame Area is the Frame the Mirror names, as its own surface draws it.
     const look = place?.layer === 'frame' ? frameLooks.value.find((each) => each.ref === placeFrame(props.project, place)) : undefined
     const frame = look && frameById(props.project, look.ref)
     if (!place || size.value.width === 0 || (props.expanded && place.layer === 'canvas') || (place.layer === 'frame' && !frame)) {
@@ -509,7 +458,7 @@ watch(
   { immediate: true, flush: 'post' },
 )
 
-/** The Frame's margin sheet in a view's px, the drawing's before the Table turn; none without a Frame. */
+/** In the view's px, the drawing's before the Table turn; none without a Frame. */
 function sheetIn(view: SurfaceView, grid: Region | undefined = sheetGrid.value): { x: number; y: number; width: number; height: number } | undefined {
   if (!grid) return undefined
   const corners = [view.gridToPoint(grid.x, grid.y), view.gridToPoint(grid.x + grid.width, grid.y + grid.height)]
@@ -521,19 +470,16 @@ function sheetIn(view: SurfaceView, grid: Region | undefined = sheetGrid.value):
   }
 }
 
-/** Where a Frame and its margin sheet are on screen, none once the sheet is out of view (tickets 417, 473, 0657, 1220):
- * told to the sheet's tools and title block. */
+/** On screen; none once the sheet is out of view. */
 function anchorOf(look: FrameLook): FrameAnchor | undefined {
   const frame = frameById(props.project, look.ref)
   const grid = marginSheetPx(look.project, look.ref)
   const drawnSheet = sheetOf(look)
   if (!frame || !grid || !drawnSheet || size.value.width === 0) return undefined
-  // Scrolled wholly out of view, the sheet has no tools to keep on screen.
   const seen = tableView.value.screenBox(drawnSheet)
   const { width, height } = size.value
   if (seen.x + seen.width <= 0 || seen.y + seen.height <= 0 || seen.x >= width || seen.y >= height) return undefined
-  // The sheet's tools are laid out as the Frame's drawing is, before the Table turn, and turn with it (`tilt`): the margin
-  // sheet's tilt is the Table turn's (ticket 1187).
+  // The sheet's tools are laid out as the Frame's drawing is, before the Table turn, and turn with it (`tilt`).
   const { offset, degrees } = tableView.value
   const unturned = ({ x, y, width, height }: { x: number; y: number; width: number; height: number }) => ({ left: x - offset.x, top: y - offset.y, width, height })
   return {
@@ -545,28 +491,25 @@ function anchorOf(look: FrameLook): FrameAnchor | undefined {
     ...(degrees === 0 ? {} : { tilt: degrees }),
   }
 }
-/** Each Frame's anchor, by its id (ticket 1220): the sheets are the Frames' own. */
 const frameAnchors = computed(() => Object.fromEntries(frameLooks.value.flatMap((look) => { const anchor = anchorOf(look); return anchor ? [[look.ref, anchor] as const] : [] })))
-/** The anchor of the Frame the surface draws as its own: the one pressing and fitting follow. */
 const frameAnchor = computed(() => frameAnchors.value[primary.value])
 watch(frameAnchor, (anchor) => emit('frame-anchor', anchor), { immediate: true, flush: 'post' })
 watch(frameAnchors, (anchors) => emit('frame-anchors', anchors), { immediate: true, flush: 'post' })
 
 
-/** Row marks are drawn unless the Row highlight toggle is off; the project's own Row progress decides the rest. */
 const marksShown = computed(() => rowMarksOn(props.project, primary.value) && rowProgressOn(props.project, primary.value))
 
 const marginCue = useMarginCue(props)
 const pickChipEl = useTemplateRef<HTMLElement>('pickChipBox')
-/** A Frame's own surface, where it is drawn otherwise than the Canvas: its handles are pressed there (tickets 1188,
- * 1220). The Frame surface's is the primary's, none while it is drawn as the Canvas is; every other Frame has its own. */
+/** Where a Frame is drawn otherwise than the Canvas its handles are pressed on its own surface; none for the primary
+ * while it is drawn as the Canvas is. */
 function frameViewOf(frame: FrameId) {
   if (frame === primary.value) return { surface: frameSurface.value, rotation: frameDrawn.value.rotation }
   const other = otherFrames.value.find((each) => each.ref === frame)
   return other && { surface: other.view, rotation: other.drawing.rotation }
 }
-/** Whether a point on screen lies under the expanded sheet (ticket 1259): outside its rows' window, or on the paper
- * under the numbers held at the window's edge, where the beads run on unseen. */
+/** Outside its rows' window, or on the paper under the numbers held at the window's edge, where the beads run on
+ * unseen. */
 function underSheet({ x, y }: { x: number; y: number }): boolean {
   const chrome = props.expanded?.chrome
   if (!chrome) return false
@@ -579,16 +522,15 @@ const { handlers, surfaceClass, cursorStyle, penPointer, pickChip, pressMoveHand
 const { t } = useI18n()
 const beadColors = useBeadColorsList()
 const palette = computed(() => projectPalette(props.project))
-/** The Palette color of the bead under the eyedropper, named by its code and color as the Palette names it. */
 const pickedColor = computed(() => (pickChip.value ? palette.value.byHex(pickChip.value.hex) : undefined))
 loadCatalogWhen(beadColors, () => !!pickedColor.value?.code)
-/** The chip's text: the bead color's code where the Palette holds it with one, else only its hex. */
+/** The bead color's code where the Palette holds it with one, else only its hex. */
 const pickChipText = computed(() => {
   const color = pickedColor.value
   return color?.code ? colorLabel(t.value, color, beadColors?.catalog.value).text : pickChip.value?.hex
 })
 const { oncePerFrame } = useFrameScheduler()
-// The Row motion's fade and Rotate Frame's turn copy the shared surface (ticket 1239).
+// The Row motion's fade and Rotate Frame's turn copy the shared surface.
 const rowMotion = useRowMotion({ props, beads: baseEl, fade: fadeEl, view: () => [props.zoom, props.scroll, layerSize.value, props.twist], frame: () => primary.value })
 const frameTurn = useFrameTurn({
   turns: () => (props.frameTurned && props.frameTurned !== primary.value ? undefined : props.frameTurns),
@@ -602,25 +544,22 @@ const frameTurn = useFrameTurn({
   // By value: the Frame's drawing is made anew with the Project (a turn), its size the same.
   view: () => [props.zoom, props.scroll.x, props.scroll.y, layerSize.value.width, layerSize.value.height, props.twist].join(),
 })
-/** Finished passes show at full color while hovered or pressed, and once every pass is done (ticket 0730). */
 const showFinished = computed(() => pointer.showFinished.value || rowMotion.finishedRestored.value)
 const reference = toRef(() => props.reference)
-// One surface holds the Canvas and every Frame in layer order (ticket 1239): once it is drawn, every bead in view is.
+// One surface holds the Canvas and every Frame: once it is drawn, every bead in view is.
 useBeadLayer({ props: canvasLayer.props, canvas: baseEl, standIn: standInEl, size: layerSize, space, theme, frameTheme, showFinished, marksShown, oncePerFrame, onDrawn: () => emit('drawn'), reference, others: canvasLayer.others })
 useCarryLayer({ props: canvasLayer.props, canvas: carryEl, size: layerSize, space, surface: layerSurface, theme, frameTheme, carried: () => props.carriedPiece, oncePerFrame })
 watch(layerSurface, (view) => emit('surface-view', view), { immediate: true, flush: 'post' })
-/** What both overlays follow from the pointer and the motions. */
 const overlayDeps = {
   space, theme, frameTheme, marksShown, oncePerFrame,
   markerAt: pointer.markerAt, framing: pointer.framing, touchInput: pointer.touchInput, hotHandle: pointer.hotHandle, hotFrame: pointer.hotFrame, hotAreaHandle: pointer.hotAreaHandle, marginOpacity: marginCue.opacity,
   rowMotion: rowMotion.rowMotion, rowMotionOf: rowMotion.rowMotionOf,
-  /** The pointer's marker in a Frame's own drawing (ticket 1220): every layer shares the Table turn. */
+  /** Every layer shares the Table turn. */
   markerIn: (frame: FrameId, marker: { screen: { x: number; y: number } }) => frameLooks.value.some((look) => look.ref === frame) ? tableView.value.toDrawn(marker.screen) : undefined,
 }
 useSurfaceOverlay({ ...overlayDeps, layer: 'canvas', props: canvasLayer.props, canvas: overlayEl, size: layerSize, surface: layerSurface, rulers: canvasLayer.rulers, others: canvasLayer.others })
 
-/** Where Pattern done plays (ticket 0730): the margin sheet, the Frame in it and the beads its stars light, in the
- * drawing's px, as the layers draw it. */
+/** In the drawing's px, as the layers draw it. */
 const patternDoneAt = computed(() => {
   const frame = frameById(props.project, primary.value)
   const view = primaryLaid.value?.surface ?? frameSurface.value
@@ -634,22 +573,21 @@ const patternDoneAt = computed(() => {
   return { id: rowMotion.patternDone.value, sheet, frame: { ...box, x: box.x - sheet.x, y: box.y - sheet.y }, stars }
 })
 
-/** The empty Canvas laid under the drawing, at the view the beads are drawn at (ticket 0717). */
 const emptyCanvasStyle = useEmptyCanvasLook({ props: canvasLayer.props, surface: layerSurface, size: layerSize, theme, root: rootEl })
 
-// Tests read what was drawn from the layout the surface built.
-/** Where a bead's middle is on screen, in client pixels: the Homepage's tour points its ghost there (ticket 0797). */
+/** In client pixels: the Homepage's tour points its ghost there. */
 function beadOnScreen(position: GridPosition): { x: number; y: number } | undefined {
   const box = rootEl.value?.getBoundingClientRect()
   if (!box) return undefined
   const layer = layerAt(props.project, position)
-  // A Frame's bead is read in that Frame's own drawing (ticket 1220).
+  // A Frame's bead is read in that Frame's own drawing.
   const look = isFrameLayer(layer) ? frameLooks.value.find((each) => each.ref === layer) : undefined
   const view = look ? look.view : surface.value
-  // A Canvas position under a Frame is that Frame's cell there, which the Frame's drawing names by its own row and column.
+  // A Canvas position under a Frame is that Frame's cell there, which the Frame's drawing names by its own row and
+  // column.
   const own = isFrameLayer(layer) && !position.layer ? cellUnder(props.project, layer, position) : position
   if (!own) return undefined
-  // Where the bead is by its layer's geometry, which a Frame turned a quarter lays across (spec 1234); a block's box would not.
+  // By its layer's geometry, which a Frame turned a quarter lays across; a block's box would not.
   const shown = tableView.value.toScreen(view.beadToPoint({ row: own.row, column: own.column }, layer))
   const zoom = cssZoomOf(rootEl.value)
   return { x: box.left + shown.x * zoom, y: box.top + shown.y * zoom }
@@ -698,17 +636,16 @@ onBeforeUnmount(() => {
     @wheel="handlers.onWheel"
     @contextmenu.prevent
   >
-    <!-- The one shared surface (spec 1234, ticket 1239): the Canvas and then each Frame with its opaque sheet are painted into
-         one bitmap in layer order, and the Table turn is one rotate of the whole stack. -->
+    <!-- The Canvas and then each Frame with its opaque sheet are painted into one bitmap in layer order, and the
+         Table turn is one rotate of the whole stack. -->
     <div class="project-surface__drawing" :style="[drawingStyle, expandedPaper ? { background: theme.margin.fill } : emptyCanvasStyle]" data-testid="project-surface-canvas-layer">
-      <!-- What a long pan uncovers, in the draft look, till the beads are drawn sharp (ticket 0732). -->
+      <!-- What a long pan uncovers, in the draft look, till the beads are drawn sharp. -->
       <canvas ref="standInEl" class="project-surface__canvas" style="visibility: hidden" data-testid="project-surface-stand-in" aria-hidden="true" />
       <canvas ref="baseEl" class="project-surface__canvas" data-testid="project-surface-cells" />
-      <!-- A Piece carried by its move grip, laid where the pointer has brought it (ticket 1151). -->
       <canvas ref="carryEl" class="project-surface__canvas" style="display: none" data-testid="project-surface-carry" aria-hidden="true" />
-      <!-- The finished passes as they were dimmed, fading out as Pattern done brings them back (ticket 0730). -->
+      <!-- The finished passes as they were dimmed, fading out as Pattern done brings them back. -->
       <canvas v-show="rowMotion.fadeOpacity.value > 0" ref="fadeEl" class="project-surface__canvas" :style="{ opacity: rowMotion.fadeOpacity.value }" aria-hidden="true" />
-      <!-- The Frame as it was, turning a quarter over the Frame drawn turned (ticket 1016). -->
+      <!-- The Frame as it was, turning a quarter over the Frame drawn turned. -->
       <canvas v-show="frameTurn.turning.value" ref="turnEl" class="project-surface__canvas" data-testid="project-surface-turn" aria-hidden="true" />
       <canvas ref="overlayEl" class="project-surface__canvas" data-testid="project-surface-overlay" />
       <PatternDone v-if="patternDoneAt" :key="patternDoneAt.id" :sheet="patternDoneAt.sheet" :frame="patternDoneAt.frame" :stars="patternDoneAt.stars" />
@@ -738,35 +675,30 @@ onBeforeUnmount(() => {
 .project-surface {
   position: absolute;
   inset: 0;
-  /* Clip, not hidden: a hidden box can still be scrolled, which slid the drawing away from its overlays (ticket 1107). */
+  /* Clip, not hidden: a hidden box can still be scrolled, which slides the drawing away from its overlays. */
   overflow: hidden;
   overflow: clip;
-  /* Without this (ticket 60), the browser may treat a touch/pen drag as scroll/pan instead of delivering
-   * pointermove. */
+  /* Without this the browser may treat a touch/pen drag as scroll/pan instead of delivering pointermove. */
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* Over the canvas's beads the OS pointer is hidden: the overlay draws a bead-shaped marker in its place (BeadHover
- * card, ticket 353). */
+/* The OS pointer is hidden: the overlay draws a bead-shaped marker in its place. */
 .project-surface--over-bead {
   cursor: none;
 }
 
-/* Over the Frame's margin with a tool that cannot place beads there (Frame card, ticket 276); it wins over the bead
- * marker. */
+/* Wins over the bead marker. */
 .project-surface--refused {
   cursor: not-allowed;
 }
 
-/* The Hand tool and Space + drag (CanvasHint card): an open hand, closed while the canvas is being moved. */
 .project-surface--moving {
   cursor: grab;
 }
 
-/* The live color under the eyedropper: a small chip a little below and right of the tip, never in the way of the
- * press. */
+/* Right of and below the tip, never in the way of the press. */
 .project-surface__pen-pointer {
   position: absolute;
   pointer-events: none;
@@ -812,15 +744,14 @@ onBeforeUnmount(() => {
   cursor: grabbing;
 }
 
-/* The canvases' box: the surface itself, or, while the Table is turned off a quarter turn, a larger square turned about
- * its middle (ticket 0672). */
+/* The surface itself, or, while the Table is turned off a quarter turn, a larger square turned about its middle. */
 .project-surface__drawing {
   position: absolute;
   inset: 0;
 }
 
-/* The empty Canvas under the drawing (ticket 0717): the Position marks' tile repeated at the view's zoom, scroll and
- * quarter turn, reaching past the box so a twist that moves it still covers the surface. The drawing hides it. */
+/* The empty Canvas's Position marks reach past the box, so a twist that moves it still covers the surface. The
+   drawing hides them. */
 .project-surface__drawing::before {
   position: absolute;
   inset: calc(-1 * var(--empty-reach, 0px));

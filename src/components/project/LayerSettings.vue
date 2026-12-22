@@ -10,29 +10,24 @@ import BeadSection from './BeadSection.vue'
 import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import TechniqueSection from './TechniqueSection.vue'
 
-// Layer settings (ADR 0079, ticket 0670; LayerSettings card): the one section that sets a layer, wherever a layer is
-// set (the New Project form, the Project panel's Canvas section, a Starter's setup). Its Technique and that Technique's
-// settings, its Bead, and its Background (none in the New Project form, ticket 0881). It only asks.
 const props = defineProps<{
   layer: Layer
   technique: Technique
-  /** The Technique settings' values by id; a setting with none shows its default. */
+  /** By id; a setting with none shows its default. */
   techniqueSettings: TechniqueSettings
-  /** The Techniques offered (a Custom frame's shape's); every one when none are given. */
+  /** A Custom frame's shape's; every one when none are given. */
   techniques?: readonly Technique[]
-  /** The Technique without its settings: a Starter's shape that no Drop changes (ticket 0872). */
+  /** For a Starter's shape that no Drop changes. */
   withoutTechniqueSettings?: boolean
-  /** The layer's Bead, or nothing for one that is no longer offered. */
+  /** Nothing for one that is no longer offered. */
   bead: Bead | undefined
-  /** Its Background as it shows: its own, or the device's last pick where it has none. None for the New Project form,
-   * which offers no picker: a Project starts on the device's last pick, set later in the Project panel (ticket 0881). */
+  /** The layer's own, or the device's last pick where it has none. None for the New Project form: a Project starts
+   * on the device's last pick. */
   background?: Background
   /** A Row progress pass is done: what moves positions (its Technique's settings) waits. */
   locked?: boolean
-  /** Technique and Bead each with an Info button saying what they decide: New Project's, for a stranger who has not
-   * met the words (ticket 0951). */
+  /** Technique and Bead each with an Info button: New Project's, for a stranger who has not met the words. */
   explained?: boolean
-  /** The prefix of the Technique controls' test ids. */
   testid: string
 }>()
 const emit = defineEmits<{
@@ -46,7 +41,6 @@ const { t } = useI18n()
 const beadLabelId = useId()
 const backgroundLabelId = useId()
 
-/** What the Bead could switch to, and whether its own copy has gone out of date (ticket 534). */
 const choices = computed(() => beadChoices(props.bead))
 </script>
 
@@ -86,7 +80,6 @@ const choices = computed(() => beadChoices(props.bead))
   gap: var(--space-8);
 }
 
-/* The Technique's steppers line up with its picker. */
 .layer-settings :deep(.setting-stepper) {
   padding: 0 var(--space-10);
 }
@@ -96,7 +89,7 @@ const choices = computed(() => beadChoices(props.bead))
   color: var(--ink);
 }
 
-/* A field's name in `control`, as Technique's and Drop's, so it never reads as the section header (ticket 0992). */
+/* As Technique's and Drop's names, so it never reads as the section header. */
 .layer-settings__heading {
   display: inline-flex;
   align-items: center;

@@ -8,15 +8,10 @@ import AppIcon from '../ui/AppIcon.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 import { actionKey } from '../ui/controlAction'
 
-// The save ring (SaveReminder card, tickets 0796, 1111): at the drawing area's top-right, under Export, once the open
-// Project's Project file is well behind. A press runs Save; its label "Export Project file · n beads since the last file"
-// (before a first file, why to save, ticket 0987) hangs under it a moment, right edges aligned.
 const props = defineProps<{
-  /** The open Project's Beads since last file. */
   beads: number
-  /** When its last Project file was saved on this device; none when it never was. */
+  /** On this device; none when it never was saved. */
   lastFileAt?: number
-  /** The label is open (useSaveReminder). */
   labelOpen: boolean
 }>()
 const emit = defineEmits<{
@@ -29,18 +24,15 @@ const { t, locale } = useI18n()
 const save = controlAction('save-project-file')
 const countId = useId()
 
-/** What the count counts, said in the label itself (ticket 0858), not a bare "+n" read as "n beads not saved". While the
- * Project has never had a file, "since the last file" means nothing: the label says why to save instead (ticket 0987),
- * since on a coarse pointer the Tooltip that says it is a long-press away. */
+/** A bare "+n" reads as "n beads not saved". Before a first file "since the last file" means nothing: the label says
+ * why to save, since on a coarse pointer the Tooltip that says it is a long-press away. */
 const countOrWhy = computed(() =>
   props.lastFileAt === undefined ? t.value.saveReminder.noFileWhy : plural(locale.value, props.beads, t.value.saveReminder.since),
 )
-/** The Tooltip's quiet lines: the count, then the last file. */
 const meta = computed(() => saveReminderMeta(t.value.saveReminder, locale.value, { beads: props.beads, lastFileAt: props.lastFileAt }, Date.now()))
 const countLine = computed(() => meta.value[0])
-/** How wide the label may be: from the ring's right edge to 8px short of the screen's left edge, so it is never cut;
- * measured while it is open, again whenever the window is resized. A count with no room left on the line is left out,
- * so the label is as wide as the words it shows. */
+/** From the ring's right edge to 8px short of the screen's left edge, so the label is never cut; measured while it
+ * is open and whenever the window is resized. A count with no room left on the line is left out. */
 const buttonEl = ref<HTMLElement>()
 const textEl = ref<HTMLElement>()
 const countEl = ref<HTMLElement>()
@@ -85,7 +77,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     align="end"
     :announce="false"
   >
-    <!-- Open, the label's words are the ring's name (ticket 0940); closed, it is Export Project file, the count its description. -->
+    <!-- Open, the label's words are the ring's name; closed, it is Export Project file, the count its description. -->
     <button
       ref="buttonEl"
       type="button"
@@ -113,8 +105,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 </template>
 
 <style scoped>
-/* At the drawing area's top-right, just under Export (ticket 1111): its right edge on Export's, as tall as the strip's
- * buttons, still while the canvas pans, zooms or turns. */
+/* Its right edge on Export's; still while the canvas pans, zooms or turns. */
 .save-ring {
   --ring-size: var(--strip-item-height);
 
@@ -125,7 +116,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   animation: save-ring-in var(--duration-slow) var(--ease-standard);
 }
 
-/* The Tool pill's material, with its shadow: it floats over the drawing. */
 .save-ring__button {
   position: relative;
   display: inline-grid;
@@ -157,9 +147,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   outline-offset: 2px;
 }
 
-/* The label hangs 6px under the ring, right edges aligned, over the drawing area: "Export Project file" then "n beads since
- * the last file". Part of the button, so a press on it saves too. At most as wide as the screen leaves it; a count with
- * no room wraps onto the hidden second line, leaving the words. */
+/* Part of the button, so a press on it saves too. A count with no room wraps onto the hidden second line, leaving
+   the words. */
 .save-ring__label {
   position: absolute;
   top: calc(100% + var(--space-6));

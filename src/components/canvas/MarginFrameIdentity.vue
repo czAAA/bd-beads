@@ -23,21 +23,18 @@ import type { IdentityForm, IdentityPart } from './marginForms'
 import { rowWidth } from './rowFit'
 import type { FrameActions } from './frameActions'
 
-// Who the Frame is, in the margin sheet's top band after Expand (MarginSheet card, Calmer sheet; ticket 1258): its name,
-// Technique, the Technique's settings and the maker as editable chips, and the fold. The name ellipsizes first, then the
-// chips leave from the end. It only asks; the shell's flows do the work.
+// The name ellipsizes first, then the chips leave from the end.
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: Pick<FrameActions, 'rename' | 'setTechnique' | 'setSetting' | 'saveMakerName'>
   /** The forms the sheet's form allows, best first. */
   forms: readonly IdentityForm[]
-  /** The band's room for the chips, in the sheet's drafting px. */
+  /** In the sheet's drafting px. */
   room: number
-  /** The expanded sheet's rail (ticket 1260): these chips alone, whole and wrapping, with no fold. */
+  /** The expanded sheet's rail: these chips alone, whole and wrapping, with no fold. */
   only?: readonly IdentityPart[]
-  /** With `only`: one line, each chip cut with an ellipsis before its pencil leaves, as a tablet's expanded sheet has
-   * them (ticket 1277). */
+  /** With `only`: one line, each chip cut with an ellipsis before its pencil leaves. */
   capped?: boolean
 }>()
 
@@ -50,12 +47,12 @@ const name = computed(() => frameById(props.project, props.frame)?.name)
 const nameLine = computed(() => frameNameLine(t.value, name.value))
 const unfoldName = computed(() => fillBlanks(t.value.frame.margin.showTitleBlockOf, { name: name.value || t.value.frame.nameEmpty }))
 
-/** The Frame's Technique and settings; once a pass is done a Technique change asks first (ticket 1292). */
+/** Once a pass is done a Technique change asks first. */
 const { weave, settings } = useFrameSettings(() => props.project, () => props.frame)
 const technique = computed(() => weave.value.technique)
 const options = computed(() => TECHNIQUES.map((value) => ({ value, label: techniqueName(t.value, value) })))
 
-/** The maker's name, the Project's Name on exports: "by {maker}" round it as the language orders it. */
+/** "by {maker}", in the order of the language. */
 const makerLine = computed(() => {
   const [prefix = '', suffix = ''] = t.value.print.byMaker.split('{maker}')
   return {
@@ -153,7 +150,6 @@ const shows = computed(() => {
   white-space: nowrap;
 }
 
-/* The name alone gives way, ending in an ellipsis; Inter 600 12. */
 .margin-identity__name {
   display: flex;
   flex: 0 1 auto;
@@ -170,7 +166,6 @@ const shows = computed(() => {
   flex: none;
 }
 
-/* In the expanded rail the chips wrap, a long name over several lines. */
 .margin-identity--stacked {
   flex-wrap: wrap;
   white-space: normal;
@@ -190,7 +185,7 @@ const shows = computed(() => {
   font: var(--margin-roomy-name);
 }
 
-/* Capped: one line, the name and "by {maker}" giving way; every pencil stays. */
+/* One line, the name and "by {maker}" giving way; every pencil stays. */
 .margin-identity--capped .margin-identity__name {
   max-width: min(100%, var(--margin-edit-width));
 }
@@ -200,13 +195,11 @@ const shows = computed(() => {
   min-width: 0;
 }
 
-/* The Technique picker as a chip: no row height of its own. */
 .margin-identity :deep(.panel-picker) {
   min-height: 0;
   padding: 0;
 }
 
-/* The fold button: 24px, a 12px icon, no fill, hover `ink` at 10%. */
 .margin-identity__fold :deep(.icon-btn) {
   width: var(--margin-tool-compact);
   height: var(--margin-tool-compact);

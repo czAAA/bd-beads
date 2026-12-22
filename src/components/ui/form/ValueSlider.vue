@@ -3,24 +3,17 @@ import { computed } from 'vue'
 import { clamp } from '../../../domain/clamp'
 import InfoTooltipButton from '../InfoTooltipButton.vue'
 
-// A slider that picks one whole number over a range and writes the value above it (ValueSlider card, ticket 0747):
-// QualitySlider's track and thumb on a native range, so touch drag, arrows, Home and End work, moving through every
-// whole number rather than between stops.
+// A native range, so touch drag, arrows, Home and End work, moving through every whole number rather than between
+// stops.
 const props = defineProps<{
-  /** The accessible name and the head line. */
   label: string
   modelValue: number
   min: number
   max: number
-  /** The head's value. */
   value: string
-  /** What a screen reader hears for the value. */
   valuetext: string
-  /** The ends under the track. */
   minLabel: string
   maxLabel: string
-  /** The info button beside the label (ticket 0817): its accessible name ("What Tolerance does") and Tooltip, for help
-   * read once rather than a line kept under the slider. */
   info?: { label: string; body: string }
   testid?: string
 }>()
@@ -28,7 +21,7 @@ const props = defineProps<{
 const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
 
 const span = computed(() => Math.max(1, props.max - props.min))
-/** Where the value stands along the track, from 0 to 1. */
+/** From 0 to 1 along the track. */
 const at = computed(() => clamp((props.modelValue - props.min) / span.value, 0, 1))
 
 function set(next: number) {
@@ -36,7 +29,7 @@ function set(next: number) {
   if (kept !== props.modelValue) emit('update:modelValue', kept)
 }
 
-/** Page Up and Page Down move a tenth of the range, at least 1 (ValueSlider card). */
+/** A tenth of the range, at least 1. */
 function onKeydown(event: KeyboardEvent) {
   const page = Math.max(1, Math.round(span.value / 10))
   if (event.key === 'PageUp') set(props.modelValue + page)

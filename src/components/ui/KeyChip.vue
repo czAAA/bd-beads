@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { useKeyHints } from '../../composables/ui/useKeyHints'
 
-/** The one place a hotkey chip is drawn (ticket 438): hidden unless a keyboard is likely or the shortcuts switch
- * says so; `always` is for the help that lists keys. `drawn` draws the key, not as text: on a named control (a Tool
- * tile) it is a hint, no part of the name (ticket 0856, ScreenReaders card). */
+/** `always` is for the help that lists keys. `drawn` draws the key, not as text: on a named control it is a hint, no
+ * part of the name. */
 withDefaults(defineProps<{ always?: boolean; drawn?: string }>(), { always: false, drawn: undefined })
 
 const { shown } = useKeyHints()

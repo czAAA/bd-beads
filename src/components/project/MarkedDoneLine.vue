@@ -3,12 +3,9 @@ import AppButton from '../ui/AppButton.vue'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useI18n } from '../../i18n/useI18n'
 
-// The lock's one line (ticket 0848; Frame and LayerSettings cards): under a Frame's size, off while a row is marked
-// done, it says so and offers Reset progress, the same action as the strip's counter list, which asks first.
 defineProps<{
-  /** Its test id; its button's is this with `-reset`. */
+  /** Its button's is this with `-reset`. */
   testid: string
-  /** What is locked, said in full; the size's line where none is given (ticket 1257). */
   line?: string
 }>()
 const emit = defineEmits<{ 'reset-progress': [] }>()

@@ -14,8 +14,7 @@ export interface FrameToolPlace {
   openColor: () => void
 }
 
-/** A Frame's tools, the actions they run and which it offers now: one list for the margin sheet's band, its ··· popover
- * and the expanded sheet's rail (MarginSheet card; tickets 1195, 1220, 1260). */
+/** One list for the margin sheet's band, its ··· popover and the expanded sheet's rail. */
 export function useFrameTools(project: () => Project, frame: () => FrameId, { mirrorOn, actions, openExport, openColor }: FrameToolPlace) {
   const controls = {
     mirror: controlAction('mirror-frame'),
@@ -35,14 +34,13 @@ export function useFrameTools(project: () => Project, frame: () => FrameId, { mi
     color: openColor,
     remove: () => actions().remove(),
   }
-  /** The tools the Frame offers: Mirror the whole Frame and Rotate Frame only where it can be turned. Edit Frame stays
-   * offered on a turned Frame (ticket 1016), and on one with a row done, disabled there saying why (ticket 0975). */
+  /** Mirror the whole Frame and Rotate Frame only where it can be turned. Edit Frame stays offered with a row done,
+   * disabled there saying why. */
   const ids = computed(() => {
     const rotatable = frameAllows(project(), 'rotate', frame())
     const offered: Record<BandToolId, boolean> = { mirror: rotatable, rotate: rotatable, edit: frameAllows(project(), 'resize', frame()), export: true, shelf: true, color: true, remove: true }
     return BAND_ORDER.filter((id) => offered[id])
   })
-  /** Every tool as an item, Mirror the whole Frame checked while on. */
   const items = computed(() => ids.value.map((id): FrameToolItem => ({ id, action: controls[id], run: run[id], ...(id === 'mirror' ? { checked: mirrorOn() } : {}) })))
   return { controls, ids, items }
 }

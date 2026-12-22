@@ -8,22 +8,17 @@ import AppSwitch from '../ui/AppSwitch.vue'
 import IconButton from '../ui/IconButton.vue'
 import ToolColorControls from './ToolColorControls.vue'
 
-// The colour popover's body (ticket 439, ADR 0046; ToolPill card; ticket 0758): the head with the chosen colour, then
-// the Palette with Pick color and Custom color. The Tool pill's popover and Convert image's Change picker both show it,
-// each with its own Palette, Bead colors and way to close.
 const props = withDefaults(
   defineProps<{
     colorHex?: string
     colorName?: string
-    /** Whether the chosen color is a Bead color made from its family and Finish (true), read from a photo (false), or no bead of a catalog (ticket 0905). */
+    /** True for a Bead color made from its family and Finish, false for one read from a photo, absent for no bead of
+     * a catalog. */
     colorApproximate?: boolean
     selectedColorId?: string
     customColor?: string
-    /** The section's label; the Palette's by default. */
     paletteLabel?: string
-    /** Whether the Palette's colors can be edited (the pencil in the head, Remove section). */
     editable?: boolean
-    /** The one Add another color button, in place of the Custom color and Bead colors entries (ticket 1226). */
     addAnother?: boolean
   }>(),
   { colorHex: undefined, colorName: undefined, colorApproximate: undefined, selectedColorId: undefined, customColor: undefined, paletteLabel: undefined, editable: true, addAnother: true },
@@ -35,7 +30,7 @@ const emit = defineEmits<{
   'select-custom-color': [hex: string]
 }>()
 
-/** Edit palette (ticket 531): the host owns the mode, since its Escape ends it before it closes. */
+/** The host owns the mode, since its Escape ends it before it closes. */
 const editing = defineModel<boolean>('editing', { default: false })
 
 const { t } = useI18n()
@@ -43,11 +38,9 @@ const closeAction = controlAction('close')
 const editAction = controlAction('edit-palette')
 const doneAction = controlAction('done-editing-palette')
 const lettersAction = controlAction('palette-letters')
-// The Palette's Letters switch (ticket 1092): the Canvas's own, where the host has a Project to letter.
 const paletteLetters = usePaletteLetters()
 
-// The pencil is there while Edit palette has something to change: a color to remove, or the letters where the host
-// hands them out (ticket 1092). The mode ends when nothing is left to change.
+// The pencil is there while Edit palette has something to change; the mode ends when nothing is left to.
 const palette = usePalette()
 const canEdit = computed(() => props.editable && (palette.value.colors.length > 0 || !!paletteLetters))
 watch(canEdit, (can) => {
@@ -131,8 +124,7 @@ watch(canEdit, (can) => {
   margin-left: auto;
 }
 
-/* Done editing (ticket 1092): the check in the accent on the pressed fill, plainly not the pencil. The class is on the
- * button inside IconButton, so it is reached through `:deep`. */
+/* The class is on the button inside IconButton, so it is reached through `:deep`. */
 .color-popover-body__head :deep(.color-popover-body__edit--done) {
   color: var(--accent);
   background: var(--press-fill);
@@ -171,7 +163,6 @@ watch(canEdit, (can) => {
   color: var(--muted);
 }
 
-/* The Letters switch at the row's end (ticket 1092), its word before it as in the margin's title block. */
 .color-popover-body__letters {
   display: inline-flex;
   gap: var(--space-6);

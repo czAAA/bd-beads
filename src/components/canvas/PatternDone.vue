@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-// Pattern done (ticket 0730; Motion section, Row progress; `.bb-pattern-done-*` in bundle.css): plays once over the Frame
-// after the press of Row done that marks the last pass: a silver firework, a shimmer and twinkling stars, CSS animations
-// from the moment it is shown. It takes no press, is hidden from screen readers, and the surface removes it when over.
+// Plays once, from the moment it is shown, and the surface removes it when over. It takes no press and is hidden from
+// screen readers.
 type Box = { x: number; y: number; width: number; height: number }
 const props = defineProps<{
-  /** The margin sheet, in the drawing's px: it plays inside it. */
+  /** In the drawing's px. */
   sheet: Box
-  /** The Frame, in the sheet's px. */
+  /** In the sheet's px. */
   frame: Box
-  /** The beads the stars light on, in the sheet's px. */
+  /** In the sheet's px. */
   stars: readonly { x: number; y: number }[]
 }>()
 
-/** A ray's length: long and short from the first burst, short and shorter from the side ones. */
+/** Long and short from the first burst, short and shorter from the side ones. */
 type RayKind = 'long' | 'short' | 'shorter'
 interface Ray {
   kind: RayKind
@@ -24,7 +23,7 @@ interface Ray {
   delay: string
 }
 
-/** `count` rays evenly round, from `delay` after the burst's own, every other one 40ms later, in the silvers given. */
+/** Evenly round, from `delay` after the burst's own, every other one 40ms later, in the silvers given. */
 function rays(count: number, kind: RayKind, sparks: readonly number[], delay: number, offset: number): Ray[] {
   return Array.from({ length: count }, (_, index) => ({
     kind,
@@ -34,8 +33,8 @@ function rays(count: number, kind: RayKind, sparks: readonly number[], delay: nu
   }))
 }
 
-/** The three bursts as the approved prototype throws them: at the Frame's centre, then up and to the left and to the
- * right, a third of the Frame's width out (290px at most) and a sixth of its height up. */
+/** At the Frame's centre, then up and to the left and to the right, a third of the Frame's width out (290px at most)
+ * and a sixth of its height up. */
 const bursts = computed(() => {
   const { width, height } = props.frame
   const out = Math.min(width / 3, 290)
@@ -47,7 +46,6 @@ const bursts = computed(() => {
   ]
 })
 
-/** Each star's silver, every third the larger: as the approved prototype lights them. */
 const starLook = (index: number) => ({ spark: [2, 1, 3][index % 3]!, large: index % 3 === 0 })
 const px = (value: number) => `${value}px`
 </script>
@@ -82,8 +80,8 @@ const px = (value: number) => `${value}px`
 </template>
 
 <style scoped>
-/* The sizes, durations and distances below are bundle.css's own `.bb-pattern-done-*` values (Motion section); only
- * what varies by theme or is shared with the canvas is a named value. */
+/* The sizes, durations and distances below are bundle.css's own `.bb-pattern-done-*` values; only what varies by
+   theme or is shared with the canvas is a named value. */
 .pattern-done {
   position: absolute;
   overflow: hidden;
@@ -128,7 +126,6 @@ const px = (value: number) => `${value}px`
   animation: pattern-done-ray 900ms var(--ease-out) both;
 }
 
-/* The ray's round head. */
 .pattern-done__ray > i::after {
   position: absolute;
   top: 50%;
@@ -190,7 +187,6 @@ const px = (value: number) => `${value}px`
   margin: -15px 0 0 -15px;
 }
 
-/* High contrast: no shimmer (Motion section). */
 :root[data-theme='contrast'] .pattern-done__shimmer {
   display: none;
 }

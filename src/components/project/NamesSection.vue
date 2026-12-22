@@ -10,10 +10,8 @@ import TextField from '../ui/form/TextField.vue'
 import EditableLine from './EditableLine.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 
-// The Project's Name and Maker's name for New Project (tickets 182, 554, 568): two open fields. `inline`, in the Project
-// panel, is the Name alone as a pencil line saved at once (the maker's name is the Export panel's, ticket 1210).
+// `inline` is the Name alone as a pencil line saved at once.
 const props = defineProps<{
-  /** What the Name field shows while empty: the chosen Bead, as the form's hint. */
   namePlaceholder?: string
   inline?: boolean
 }>()
@@ -26,8 +24,7 @@ const renameLabel = computed(() => fillBlanks(t.value.panels.project.rename, { n
 
 const nameField = ref<InstanceType<typeof TextField>>()
 
-/** Focuses and selects the Name (ticket 181), to encourage naming; on a touch device it waits for a tap, so the
- * keyboard stays down (ticket 515). */
+/** On a touch device it waits for a tap, so the keyboard stays down. */
 function focusName() {
   if (!props.inline) nameField.value?.focus({ select: true })
 }
@@ -55,7 +52,6 @@ defineExpose({ focusName })
       <template #after><FieldCounter :length="name.length" :max="MAX_PROJECT_NAME" /></template>
     </FormField>
 
-    <!-- This Project's own maker's name (ticket 182), started from this device's (ticket 1383). -->
     <FormField :label="t.form.makerNameLabel" label-for="maker-name-input" :aside="t.form.optional">
       <TextField
         id="maker-name-input"
