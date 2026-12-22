@@ -24,9 +24,8 @@ import { CELL_SIZE_PX, type Size } from '../../rendering/cellSize'
 import { drawingScrollOf, originTurnedAbout, tableScrollOf, tableTurnView } from '../../rendering/tableTurnView'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** One step of a two-finger gesture (ticket 0709), about `anchor`, a point of the viewport the fingers are at: the
- * zoom their spread asks for, how far their middle moved on screen, and how far they turned since the last step. `turn`
- * is left out until the twist engages (the fingers have turned past the threshold); it is 0 on the step it does. */
+/** One step of a two-finger gesture about `anchor`, a point of the viewport. `turn` is left out until the twist
+ * engages (the fingers have turned past the threshold); it is 0 on the step it does. */
 export interface PinchStep {
   zoom?: number
   pan?: Scroll
@@ -34,48 +33,39 @@ export interface PinchStep {
   anchor: Scroll
 }
 
-/** Where a two-finger twist stands (ticket 0709): under the fingers, or easing onto the quarter turn it snaps to after
- * they lifted. The surface holds its drawing and turns it whole while either is set. */
+/** Under the fingers, or easing onto the quarter turn it snaps to after they lifted. The surface holds its drawing
+ * and turns it whole while either is set. */
 export type TwistPhase = 'turning' | 'settling'
 
-/** The rulers' gutter round drawn beads (CanvasStrip and BeadBoard cards). */
 const RULER_GUTTER_PX = 28
 
-/** Room left clear round the drawn beads at the fit level: the ruler gutter and a little air.
- * @internal Its test works out the fit zoom with it. */
+/** The ruler gutter and a little air. @internal Its test works out the fit zoom with it. */
 export const FIT_MARGIN_PX: Size = { width: 64, height: 46 }
 
-/** Room left clear round the Frame's Margin sheet at the fit level: the air alone, as the sheet's band holds the
- * rulers (ticket 0850). */
+/** The air alone, as the sheet's band holds the rulers. */
 const SHEET_FIT_MARGIN_PX: Size = { width: FIT_MARGIN_PX.width - RULER_GUTTER_PX, height: FIT_MARGIN_PX.height - RULER_GUTTER_PX }
 
-/** The largest a Frame's bead is drawn at the fit level, bead to bead (ticket 0964, CanvasStrip card): Fit zooms a
- * small Frame's sheet past 100% until it fills the room or its beads reach this; with no Frame it stops at 100%.
- * @internal Its test works out the fit zoom with it. */
+/** The largest a Frame's bead is drawn at the fit level, bead to bead: Fit zooms a small Frame's sheet past 100% up
+ * to this; with no Frame it stops at 100%. @internal Its test works out the fit zoom with it. */
 export const LARGEST_FIT_BEAD_PX = 48
 
-/** How many times the expanded fit works out its zoom and the room it leaves, the sheet's numbers growing with the bead
- * (ticket 1194). */
+/** The expanded fit is worked out in passes: the sheet's numbers, which take room, grow with the bead. */
 const EXPANDED_FIT_PASSES = 6
-/** How long a wheel or button zoom stays still before it counts as at rest (ticket 1194). */
+/** How long a wheel or button zoom stays still before it counts as at rest. */
 const ZOOM_REST_MS = 150
 /** How far past the expanded fit a zoom in may go, as a share of it. */
 const EXPANDED_ZOOM_IN_SHARE = 2
 /** A button's zoom step beyond the usual ceiling, where `stepZoom` stops. */
 const BUTTON_ZOOM_STEP = 1.25
 
-/** What a view fits to and centres on, a block of the Canvas's positions, and the room left clear round it. */
 interface FitTarget {
   box: Rect
   margin: Size
 }
 
-/** What a view fits to: the Frame with its keep-out margin, its Margin sheet, when there is one (ticket 0850, so the
- * sheet's title block is in view), otherwise the box round every bead, otherwise nothing.
- * @internal Its test works out the fit target with it. */
+/** The Margin sheet of every Frame, so each title block is in view, otherwise the box round every bead, otherwise
+ * nothing. @internal Its test works out the fit target with it. */
 export function fitBox(project: Project): FitTarget | undefined {
-  // The sheet is laid on the Canvas round the Frame: the positions under it (spec 1234). With several Frames, every sheet
-  // is in view (ticket 1220).
   const boxes = coversOf(project).map(({ sheet }) => sheet)
   if (boxes.length > 0) {
     const row = Math.min(...boxes.map((box) => box.row))
@@ -86,8 +76,7 @@ export function fitBox(project: Project): FitTarget | undefined {
   return drawn && { box: drawn, margin: FIT_MARGIN_PX }
 }
 
-/** A move `bringIntoView` made (ticket 0971), so `putBack` can take it back: the scroll it went to, at which zoom, the
- * scroll it goes back to and whether the view follows the fit there. */
+/** A move `bringIntoView` made, for `putBack`: the scroll it went to, at which zoom, and the scroll it goes back to. */
 export interface ViewMove {
   back: Scroll
   to: Scroll
@@ -95,57 +84,48 @@ export interface ViewMove {
   atFit: boolean
 }
 
-/** The least a phone's expanded fit zooms to. */
 const PHONE_MIN_ZOOM = 0.01
 
-/** What the view does beyond looking: keeping the angle a twist settles on (ticket 0672). */
 export interface CanvasViewOptions {
-  /** Saves the angle a two-finger twist turned the Canvas, and with it the whole Table, to as it came to rest (spec 1234). */
   keepTwist?: (orientation: number) => void
-  /** What lies over the drawing area's edges (the Tool pill, ticket 0850): a fit leaves it clear. */
+  /** What lies over the drawing area's edges (the Tool pill): a fit leaves it clear. */
   covered?: () => Insets
-  /** The view a Project opens at in place of its fit, this once: the address's (What's inside's Open editor from here,
-   * ticket 0879) or the one kept for a reload (ticket 1108). The first fit the view makes once measured takes it, if it
-   * is that Project's. */
+  /** Taken by the first fit the view makes once measured, if it is that Project's. */
   opening?: { project: string; view: OpeningView | KeptView }
-  /** While the Frame is expanded (MarginSheet card, Expand the Frame; tickets 1169, 1260): the room its rails, Row
-   * progress and numbers take from each side of the drawing area, past the Frame's beads, at a zoom and the bead pitch it
-   * makes. A fit then fits the Frame's rows into the rest, clear of the Tool pill too (ticket 1176). */
+  /** The room the expanded Frame's rails, Row progress and numbers take from each side of the drawing area, past its
+   * beads, at a zoom and the bead pitch it makes. Undefined while no Frame is expanded. */
   expanded?: () => ((zoom: number, pitch: number) => Insets) | undefined
-  /** Whether the expanded fit is the whole Frame at any size, as a tablet's sheet has it (ticket 1277). */
+  /** Whether the expanded fit is the whole Frame at any size, as a tablet's sheet has it. */
   expandedWhole?: () => boolean
-  /** The largest bead pitch on screen the expanded fit goes to, in px, where it has one (a phone's, ticket 1290). */
+  /** The largest bead pitch on screen the expanded fit goes to, in px; a phone's sheet has one. */
   expandedMostPitch?: () => number | undefined
-  /** The Frame that is expanded (ticket 1220): the one the expanded fit fits; the first when none is named. */
+  /** The first when none is named. */
   expandedFrame?: () => FrameId | undefined
-  /** The expanded fit's bead pitch on screen, in px, once worked out (ticket 1194): the sheet's numbers grow with it. */
+  /** Hands out the expanded fit's bead pitch on screen, in px: the sheet's numbers grow with it. */
   fitted?: (pitch: number, zoom: number) => void
 }
 
-/** A view to show: a zoom and the scroll at it. */
 export interface ShownView {
   zoom: number
   scroll: Scroll
 }
 
-// Where the Canvas is looked at from (ADR 0026): zoom and scroll over an endless field. `fit` shows the Frame (or all
-// drawn) whole until moved by hand; a zoom keeps the point under the pointer (or the middle) fixed. A twist turns it
-// live and the Project keeps where it settles (ticket 0672); a point on screen is turned back by the Table turn first.
+// Where the Canvas is looked at from (ADR 0026): zoom and scroll over an endless field. A twist turns it live and the
+// Project keeps where it settles; a point on screen is turned back by the Table turn first.
 export function useCanvasView(
   currentProject: FlowDeps['currentProject'],
   viewport: Ref<Size>,
   options: CanvasViewOptions = {},
 ) {
   const zoom = ref(1)
-  /** The drawing's scroll: where its quarter turn is looked at from, before the Table turn. */
+  /** Where the drawing's quarter turn is looked at from, before the Table turn. */
   const scroll = ref<Scroll>({ x: 0, y: 0 })
-  /** Where the Canvas's origin lies on the table (spec 1182, ticket 1185), in grid px at zoom 1 along the screen's
-   * axes: a twist swings it round the fingers, so the view's scroll over the table stays. */
+  /** Where the Canvas's origin lies on the table, in grid px at zoom 1 along the screen's axes: a twist swings it
+   * round the fingers, so the view's scroll over the table stays. */
   const canvasOrigin = ref<Scroll>({ x: 0, y: 0 })
-  /** Whether the view still tracks the fit rather than a place the person chose. */
   const isAtFit = ref(true)
-  /** Whether the view has been set for its measured area (ticket 0991): before it, zoom and scroll are stand-ins that
-   * nothing laid over the drawing should be put at. */
+  /** Before the view is set for its measured area, zoom and scroll are stand-ins that nothing laid over the drawing
+   * should be put at. */
   const placed = ref(false)
   /** The view the first measured fit opens at, until it has. */
   let opening = options.opening
@@ -155,33 +135,28 @@ export function useCanvasView(
   let snapTimer: ReturnType<typeof setTimeout> | undefined
   /** The orientation this view just handed the Project, which it already shows: no refit for it. */
   let settledAt: number | undefined
-  /** The frame of the glide `bringIntoView` plays, until it lands or the view is moved some other way, and where to. */
   let glide: number | undefined
   let gliding: Scroll | undefined
   /** Where `glideView` takes the view, while it does: a move by hand finishes the glide at once. */
   let glidingView: ShownView | undefined
-  /** The zoom of the expanded fit as it was last worked out (ticket 1194): what the zoom ceiling is counted from while
-   * expanded. */
+  /** The zoom ceiling is counted from it while expanded. */
   let expandedFitZoom: number | undefined
   let restTimer: ReturnType<typeof setTimeout> | undefined
-  /** Two fingers are still down on an expanded Frame, zooming it: it comes to rest once they lift. */
+  /** Two fingers are still down on an expanded Frame: its zoom comes to rest once they lift. */
   let pinching = false
-  /** The way the expanded Frame's rows run on past its room at its fit (ticket 1260): none while the whole Frame is in
-   * it. */
+  /** The way the expanded Frame's rows run on past its room at its fit: none while the whole Frame is in it. */
   let rowsAxis: 'x' | 'y' | undefined
   /** Where along that way the room's middle looks, 0 to 1 of the Frame, kept through a refit. */
   let lookingAt: number | undefined
 
-  /** The Canvas's orientation as shown: the twist's while one runs, else the Project's. */
   const orientation = computed(() => twisting.value ?? orientationOf(currentProject()) ?? 0)
   /** The screen as the Table turn lays the drawing off its quarter turn. */
   const tableView = computed(() => tableTurnView(viewport.value, tiltOf(orientation.value)))
-  /** The view's scroll over the table (ticket 1185): pan and zoom move it, a turn of the Canvas never does. */
+  /** Pan and zoom move it, a turn of the Canvas never does. */
   const tableScroll = computed(() => tableScrollOf(scroll.value, viewport.value, { orientation: orientation.value, origin: canvasOrigin.value, zoom: zoom.value }))
 
-  /** The drawing's scroll once the Canvas turns `from` one orientation `to` another about `anchor` (a point of the
-   * viewport; its middle when left out): its placement on the table turns about the point under it, the table scroll
-   * staying, so the bead under the anchor stays there. */
+  /** The drawing's scroll once the Canvas turns about `anchor` (a point of the viewport): the table scroll stays, so
+   * the bead under the anchor stays there. */
   function turnedAbout(drawing: Scroll, from: number, to: number, anchor: Scroll = { x: viewport.value.width / 2, y: viewport.value.height / 2 }): Scroll {
     const place = { orientation: from, origin: canvasOrigin.value, zoom: zoom.value }
     const table = tableScrollOf(drawing, viewport.value, place)
@@ -189,15 +164,14 @@ export function useCanvasView(
     return drawingScrollOf(table, viewport.value, { ...place, orientation: to, origin: canvasOrigin.value })
   }
 
-  /** The Canvas as the view stands, or from another scroll or in a part of the viewport; with no Project, an empty one
-   * in the default Technique. */
+  /** With no Project, an empty one in the default Technique. */
   function surfaceOf(project: Project | undefined, at: Scroll = scroll.value, area: Size = viewport.value, atZoom: number = zoom.value, ref: FrameRef = firstFrameId(project), rotation: Rotation = nearestQuarterTurn(orientation.value)): SurfaceView {
     const { technique, techniqueSettings, cell } = project ? layerOf(project, 'canvas').weave : { technique: DEFAULT_TECHNIQUE }
     return surfaceView({ space: OPEN_SPACE, technique, techniqueSettings, cell, frame: project && placedFrame(project, ref), frameLayer: ref, rotation, zoom: atZoom, scroll: at, viewport: area })
   }
 
-  /** The view a Frame's rows are found in (ticket 1243): its own drawing, its centre where the Frame lies on the
-   * Canvas as it stands, as the surface pins it. */
+  /** The view a Frame's rows are found in: its own drawing, its centre where the Frame lies on the Canvas as it
+   * stands, as the surface pins it. */
   function frameViewOf(project: Project, ref: FrameRef): SurfaceView {
     const canvas = surfaceOf(project, scroll.value, viewport.value, zoom.value, ref)
     const own = (at: Scroll) => surfaceOf(project, at, viewport.value, zoom.value, ref, frameRotation(project, ref))
@@ -206,8 +180,8 @@ export function useCanvasView(
     return own({ x: middle.x - centre.x, y: middle.y - centre.y })
   }
 
-  /** The part of the viewport a fit uses (ticket 0850): all of it less what lies over its edges (and `also`, what else
-   * lies over them for this once), while that leaves any; and where its top-left corner is. */
+  /** The part of the viewport a fit uses: all of it less what lies over its edges, while that leaves any; and where
+   * its top-left corner is. */
   function fitRoom(also: Insets = NO_INSETS): { area: Size; corner: Scroll } {
     const pill = options.covered?.() ?? NO_INSETS
     const clear = { top: Math.max(pill.top, also.top), right: Math.max(pill.right, also.right), bottom: Math.max(pill.bottom, also.bottom), left: Math.max(pill.left, also.left) }
@@ -221,32 +195,30 @@ export function useCanvasView(
     return Math.max(Math.hypot(column.x, column.y), Math.hypot(row.x, row.y)) / surface.zoom
   }
 
-  /** The zoom a Frame's fit goes up to (ticket 0964): where its bead's longer step is LARGEST_FIT_BEAD_PX, and never
-   * under 100%, so a Frame of large beads fits as it did. */
+  /** Never under 100%, so a Frame of large beads is not held smaller. */
   function frameFitCeiling(surface: SurfaceView, frame: FrameRef): number {
     const stepAtFull = pitchAtFull(surface, frame)
     // To a whole percent, so the step worked out at another zoom doesn't round the ceiling down a percent.
     return Math.max(1, Math.round((LARGEST_FIT_BEAD_PX / stepAtFull) * 100) / 100)
   }
 
-  /** Keeps a zoom inside the range: the usual one, and while the Frame is expanded as far past its fit as a zoom in may go
-   * (ticket 1194: the fit of a small Frame reaches past 400%). */
+  /** While the Frame is expanded, as far past its fit as a zoom in may go: the fit of a small Frame reaches past
+   * 400%. */
   function limitZoom(value: number): number {
     const ceiling = options.expanded?.() && expandedFitZoom !== undefined ? Math.max(MAX_ZOOM, expandedFitZoom * EXPANDED_ZOOM_IN_SHARE) : MAX_ZOOM
-    // A fit under the usual floor (a phone's, below) stays reachable.
+    // A fit under the usual floor (a phone's) stays reachable.
     const floor = options.expanded?.() && expandedFitZoom !== undefined ? Math.min(MIN_ZOOM, expandedFitZoom) : MIN_ZOOM
     return Math.max(floor, Math.min(ceiling, value))
   }
 
-  /** A button step from the zoom, past the usual ceiling too while expanded. */
   function stepFrom(direction: 1 | -1): number {
     if (direction === 1 && zoom.value >= MAX_ZOOM) return zoom.value * BUTTON_ZOOM_STEP
     if (direction === -1 && zoom.value > MAX_ZOOM) return zoom.value / BUTTON_ZOOM_STEP
     return stepZoom(zoom.value, direction)
   }
 
-  /** A zoom of an expanded Frame came to rest: along a way the Frame fits its room it is centred there, and along one it
-   * runs past, no gap is left at either end. The Frame stays expanded at any zoom. */
+  /** Along a way the expanded Frame fits its room it is centred there; along one it runs past, no gap is left at
+   * either end. */
   function settleExpandedZoom(): void {
     if (pinching) return
     const axes = shownAxes()
@@ -265,8 +237,7 @@ export function useCanvasView(
     return viewport.value.width > 0 && viewport.value.height > 0
   }
 
-  /** The expanded Frame, its footprint on the Canvas and the room round its beads at a zoom: the Tool pill's place is
-   * the sheet's to count (ticket 1259), so what the pill covers on the Canvas is not. */
+  /** What the Tool pill covers on the Canvas is left out: its place is the sheet's to count. */
   function expandedAt(project: Project, sheetRoom: (zoom: number, pitch: number) => Insets) {
     const frame = options.expandedFrame?.() ?? firstFrameId(project)
     const footprint = coversOf(project).find((cover) => cover.ref === frame)?.frame
@@ -276,7 +247,6 @@ export function useCanvasView(
     return { frame, footprint, full, room }
   }
 
-  /** One axis of the expanded Frame on screen, in a view of it at a scroll and zoom. */
   function axisOf(project: Project, footprint: Rect, insets: Insets, way: 'x' | 'y', at: Scroll, atZoom: number): ExpandedAxis {
     const beads = surfaceOf(project, at, viewport.value, atZoom).beadBox(footprint, 'canvas')
     return way === 'x'
@@ -284,7 +254,7 @@ export function useCanvasView(
       : { start: beads.y, length: beads.height, room: { start: insets.top, end: viewport.value.height - insets.bottom } }
   }
 
-  /** Where along the Frame the current pass lies, 0 to 1: the start before a row is done. */
+  /** 0 to 1; the start before a row is done. */
   function passAlong(project: Project, ref: FrameRef, footprint: Rect, way: 'x' | 'y', atZoom: number): number {
     if (!frameById(project, ref) || !rowProgressStarted(project, ref)) return 0
     const surface = surfaceOf(project, scroll.value, viewport.value, atZoom, ref)
@@ -294,14 +264,12 @@ export function useCanvasView(
     return way === 'x' ? (pass.x + pass.width / 2 - beads.x) / beads.width : (pass.y + pass.height / 2 - beads.y) / beads.height
   }
 
-  /** The expanded Frame's fit (tickets 1169, 1260): the whole Frame as large as the room allows, or, where that draws its
-   * beads smaller than they are woven by, at that pitch with its rows running on the longer way. Worked out until it
-   * settles, as the numbers grow with the bead and the Frame's line, which they stand off, moves with the zoom. */
+  /** The whole expanded Frame as large as the room allows, or, where that draws its beads smaller than they are
+   * woven by, at that pitch with its rows running on the longer way. */
   function expandedFit(project: Project, sheetRoom: (zoom: number, pitch: number) => Insets): ShownView | undefined {
     const expanded = expandedAt(project, sheetRoom)
     if (!expanded) return undefined
     const { frame, footprint, full, room } = expanded
-    /** The zoom each axis alone fits the Frame at, in the room a zoom leaves. */
     const zooms = (insets: Insets) => {
       const area = areaInside(viewport.value, insets)
       const surface = (size: Size) => surfaceOf(project, scroll.value, size, zoom.value, frame).zoomToFit(footprint, { width: 0, height: 0 }, 'canvas', Infinity)
@@ -310,7 +278,7 @@ export function useCanvasView(
     const comfort = options.expandedWhole?.() ? 0 : expandedPitch(viewport.value.width) / full
     const wantedAt = (insets: Insets) => {
       const wanted = Math.min(expandedZoom({ ...zooms(insets), comfort }), (options.expandedMostPitch?.() ?? Infinity) / full)
-      // A phone shows the whole Frame however long it is (ticket 1290), past the usual floor.
+      // A phone shows the whole Frame however long it is, past the usual floor.
       const floor = options.expandedMostPitch?.() === undefined ? MIN_ZOOM : PHONE_MIN_ZOOM
       return Number.isFinite(wanted) ? Math.max(floor, Math.floor(wanted * 100) / 100) : 1
     }
@@ -340,8 +308,6 @@ export function useCanvasView(
     return { zoom: at, scroll: to }
   }
 
-  /** Puts the view at the fit: the Frame's sheet or the drawing whole, or the origin in the middle for an empty canvas,
-   * in the room the Tool pill leaves; the expanded Frame in its own room, gliding there when `glide` asks. */
   function fit({ glide = false, afresh = false }: { glide?: boolean; afresh?: boolean } = {}): void {
     stopGlide()
     if (afresh) lookingAt = undefined
@@ -363,8 +329,8 @@ export function useCanvasView(
       zoom.value = clampZoom(1)
       scroll.value = { x: 0, y: 0 }
     } else if (opening?.project === project.id) {
-      // The bead the address names, or the point kept for a reload, in the middle of the whole drawing area, as the
-      // middle of the view is counted.
+      // In the middle of the whole drawing area, not of the room the Tool pill leaves, as the middle of the view is
+      // counted.
       const { view } = opening
       zoom.value = clampZoom(view.zoom)
       scroll.value = 'at' in view ? surfaceOf(project).scrollToCentre({ ...view.at, rows: 1, columns: 1 }, 'canvas') : scrollAround(view.middle)
@@ -375,7 +341,7 @@ export function useCanvasView(
       opening = undefined
       const { area, corner } = fitRoom()
       const surface = surfaceOf(project, scroll.value, area)
-      // Every Frame's sheet is in view, so the one with the largest beads sets how far it may zoom in (ticket 1222).
+      // Every Frame's sheet is in view, so the one with the largest beads sets how far it may zoom in.
       const ceilings = framesOf(project).map((frame) => frameFitCeiling(surface, frameIdOf(frame)))
       const most = ceilings.length > 0 ? Math.min(...ceilings) : 1
       zoom.value = clampZoom(target ? surface.zoomToFit(target.box, target.margin, 'canvas', most) : 1)
@@ -385,28 +351,26 @@ export function useCanvasView(
     isAtFit.value = true
   }
 
-  /** The scroll that puts a point of the drawing (in its pixels at the zoom) in the middle of the drawing area. */
+  /** `middle` is in the drawing's pixels at the zoom. */
   function scrollAround(middle: Scroll): Scroll {
     return { x: middle.x - viewport.value.width / 2, y: middle.y - viewport.value.height / 2 }
   }
 
-  /** The view to open a reload at (ticket 1108): none while it follows the fit, which a reload makes anew for the window
-   * as it is then, or before the area is measured. */
+  /** None while it follows the fit, which a reload makes anew for the window as it is then, or before the area is
+   * measured. */
   function keptView(): KeptView | undefined {
     if (isAtFit.value || !measured()) return undefined
     const at = gliding ?? scroll.value
     return { zoom: zoom.value, middle: { x: at.x + viewport.value.width / 2, y: at.y + viewport.value.height / 2 } }
   }
 
-  /** Moves the canvas under the viewport by a distance on screen by hand (a drag, the Hand tool, a wheel): the content
-   * follows the pointer, so the scroll goes the other way. An expanded Frame scrolls inside its room. */
+  /** By hand (a drag, the Hand tool, a wheel): the content follows the pointer, so the scroll goes the other way. */
   function panBy(dx: number, dy: number): void {
     if (options.expanded?.()) scrollInside({ x: dx, y: dy })
     else carryBy(dx, dy)
   }
 
-  /** Both axes of the expanded Frame as it stands, in the drawing before the Table turn; none while no Frame is
-   * expanded. */
+  /** In the drawing before the Table turn; none while no Frame is expanded. */
   function shownAxes(): { x: ExpandedAxis; y: ExpandedAxis } | undefined {
     const project = currentProject()
     const room = options.expanded?.()
@@ -417,8 +381,8 @@ export function useCanvasView(
     return { x: along('x'), y: along('y') }
   }
 
-  /** Carries the expanded Frame by a distance on screen, no further than its ends reaching its room's: nowhere along a
-   * way it fits whole. Where its rows then are is kept for the next fit to look there again. */
+  /** No further than the Frame's ends reaching its room's: nowhere along a way it fits whole. Where its rows then
+   * are is kept for the next fit. */
   function scrollInside(by: Scroll): void {
     // A glide under way lands first, so the Frame is carried from where it is going.
     landGlide()
@@ -433,8 +397,8 @@ export function useCanvasView(
     lookingAt = ((axis.room.start + axis.room.end) / 2 - (axis.start + carried[rowsAxis])) / axis.length
   }
 
-  /** Moves the canvas by a distance on screen with no bounds, an expanded Frame's room included: the edge scroll a drag
-   * near the edge carries, and `panBy` while no Frame is expanded. */
+  /** With no bounds, an expanded Frame's room included: the edge scroll of a drag, and `panBy` while no Frame is
+   * expanded. */
   function carryBy(dx: number, dy: number): void {
     stopGlide()
     const across = tableView.value.unturned({ x: dx, y: dy })
@@ -442,12 +406,11 @@ export function useCanvasView(
     isAtFit.value = false
   }
 
-  /** Scrolls by a distance in the direction the content moves away from (the wheel's own sign). */
+  /** In the direction the content moves away from (the wheel's own sign). */
   function scrollBy(dx: number, dy: number): void {
     panBy(-dx, -dy)
   }
 
-  /** Brings a block of beads into the middle of the view without changing the zoom. */
   function centreOn(box: Rect): void {
     stopGlide()
     const project = currentProject()
@@ -465,7 +428,6 @@ export function useCanvasView(
     glidingView = undefined
   }
 
-  /** Ends a glide under way where it was going. */
   function landGlide(): void {
     const zooming = glidingView
     const to = zooming?.scroll ?? gliding
@@ -474,8 +436,7 @@ export function useCanvasView(
     if (to) scroll.value = to
   }
 
-  /** Moves the view to a zoom and a scroll together, eased over the base duration, or at once under reduced motion or
-   * when `jump` asks: Expand the Frame and Back to the Canvas (ticket 1169). */
+  /** At once under reduced motion or when `jump` asks. */
   function glideView(to: ShownView, jump: boolean): void {
     stopGlide()
     const from = { zoom: zoom.value, scroll: scroll.value }
@@ -503,14 +464,12 @@ export function useCanvasView(
     glide = requestAnimationFrame(step)
   }
 
-  /** Puts back a view kept before (Back to the Canvas, ticket 1169): gliding there, and following the fit again if it
-   * was. */
+  /** Follows the fit again if the kept view did. */
   function showView(view: ShownView & { atFit: boolean }): void {
     glideView(view, false)
     isAtFit.value = view.atFit
   }
 
-  /** Moves the view to a scroll, eased over the base duration, or at once under reduced motion or when `jump` asks. */
   function glideTo(to: Scroll, jump: boolean): void {
     stopGlide()
     const from = scroll.value
@@ -533,9 +492,9 @@ export function useCanvasView(
     glide = requestAnimationFrame(step)
   }
 
-  /** Pans the shortest way that brings what `locate` finds (in `frame`'s view when named) into the room the Tool pill
-   * and `clear` (the Frame panel, ticket 0971) leave, zoom untouched (ticket 0934), gliding or a jump. In the room, or
-   * out by `slack` px at most, or nothing found: no move, the view still following the fit. Returns it, for `putBack`. */
+  /** Pans the shortest way that brings what `locate` finds (in `frame`'s view when named) into the room the Tool
+   * pill and `clear` leave, zoom untouched. In the room, or out by `slack` px at most, or nothing found: no move,
+   * the view still following the fit. */
   function bringIntoView(locate: (surface: SurfaceView) => Region | undefined, { jump = false, clear = NO_INSETS, slack = 0, frame }: { jump?: boolean; clear?: Insets; slack?: number; frame?: FrameRef } = {}): ViewMove | undefined {
     const project = currentProject()
     const found = project && measured() ? locate(frame ? frameViewOf(project, frame) : surfaceOf(project)) : undefined
@@ -554,20 +513,19 @@ export function useCanvasView(
     return made
   }
 
-  /** The shortest pan on screen that brings a block on screen into the room the Tool pill and `clear` leave. */
   function panInto(shown: Region, clear: Insets = NO_INSETS): Scroll {
     const { area, corner } = fitRoom(clear)
     return shortestPan(shown, { ...corner, ...area })
   }
 
-  /** The scroll after a pan on screen from `from`: the content follows the pan, so the scroll goes the other way. */
+  /** The content follows the pan, so the scroll goes the other way. */
   function scrollAfter(from: Scroll, pan: Scroll): Scroll {
     const across = tableView.value.unturned(pan)
     return { x: from.x - across.x, y: from.y - across.y }
   }
 
-  /** Takes back a move `bringIntoView` made (ticket 0971), the same way it came, while the view is still where it took
-   * it (or on its way there); a view the person has moved or zoomed since stays where they left it. */
+  /** Only while the view is still where the move took it (or on its way there): one the person has moved or zoomed
+   * since stays. */
   function putBack(move: ViewMove): void {
     const there = scroll.value.x === move.to.x && scroll.value.y === move.to.y
     const onTheWay = gliding !== undefined && gliding.x === move.to.x && gliding.y === move.to.y
@@ -576,7 +534,6 @@ export function useCanvasView(
     isAtFit.value = move.atFit
   }
 
-  /** The Canvas position nearest a point of the screen, or nothing until the area is measured. */
   function cellAt(point: Scroll): GridPosition | undefined {
     const project = currentProject()
     if (!project || !measured()) {
@@ -585,13 +542,12 @@ export function useCanvasView(
     return surfaceOf(project).pointToCell(tableView.value.toView(point), 'canvas')
   }
 
-  /** The Canvas position under the middle of the view (ticket 495), or nothing until the area is measured. */
   function visibleCentre(): GridPosition | undefined {
     return cellAt({ x: viewport.value.width / 2, y: viewport.value.height / 2 })
   }
 
-  /** The Canvas positions on screen (Fill reach, ticket 0715): the block the renderer counts as in view of the drawing
-   * as it stands, its larger square while the Table is turned; nothing until the area is measured. */
+  /** The block the renderer counts as in view, its larger square while the Table is turned; nothing until the area
+   * is measured. */
   function canvasOnScreen(): Rect | undefined {
     const project = currentProject()
     if (!project || !measured()) {
@@ -607,9 +563,8 @@ export function useCanvasView(
     return { row: seen.firstRow, column: first, rows: seen.lastRow - seen.firstRow + 1, columns: last - first + 1 }
   }
 
-  /** Two fingers moved (tickets 0672, 0709): the bead under them follows them, their spread zooms about it and, once
-   * the twist has engaged, the Canvas turns about it, in one move of the view. An expanded Frame zooms and scrolls
-   * inside its room, and does not twist. */
+  /** In one move of the view: the bead under the fingers follows them, their spread zooms about it and an engaged
+   * twist turns about it. An expanded Frame zooms and scrolls inside its room, and does not twist. */
   function pinchStep({ zoom: toZoom, pan, turn, anchor }: PinchStep): void {
     const held = !!options.expanded?.()
     if (held) landGlide()
@@ -642,8 +597,8 @@ export function useCanvasView(
     isAtFit.value = false
   }
 
-  /** The fingers lifted (a point of the viewport): the twist comes to rest about them, easing onto a quarter turn
-   * within about 10° of it, and the Project keeps the angle once it has. */
+  /** The twist eases onto a quarter turn within about 10° of it, and the Project keeps the angle once it has come to
+   * rest. */
   function endTwist(anchor?: Scroll): void {
     if (pinching) {
       pinching = false
@@ -672,9 +627,8 @@ export function useCanvasView(
     if (turned) options.keepTwist?.(to)
   }
 
-  /** Rotate canvas's turn (ticket 1188): the Canvas a quarter turn clockwise about the middle of the drawing area, the
-   * view's scroll over the table kept; how far its origin moved on the table, in its bead widths, for the Project to
-   * keep with the new angle. No refit: nothing but the Canvas turns. Fit's turn of the Table back to 0° goes this way too. */
+  /** About the middle of the drawing area, the view's scroll over the table kept. Returns how far the Canvas's
+   * origin moved on the table, in its bead widths, for the Project to keep with the new angle. No refit. */
   function turnCanvas(to: number): Scroll {
     const before = { ...canvasOrigin.value }
     stopGlide()
@@ -699,7 +653,6 @@ export function useCanvasView(
     restSoon(ZOOM_REST_MS)
   }
 
-  /** Shows the new Project, or a Canvas turned otherwise than by the view (Delete all), whole. */
   function refit(): void {
     if (measured()) {
       fit()
@@ -748,8 +701,6 @@ export function useCanvasView(
     zoomPercent: computed(() => Math.round(zoom.value * 100)),
     zoomIn: (anchor?: Scroll) => setZoom(stepFrom(1), anchor),
     zoomOut: (anchor?: Scroll) => setZoom(stepFrom(-1), anchor),
-    /** A zoom the wheel or fingers chose: any level in the usable range rather than a step, about the point under
-     * them. */
     setZoom,
     resetZoom: () => fit(),
     fit,

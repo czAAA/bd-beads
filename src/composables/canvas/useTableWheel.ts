@@ -1,6 +1,6 @@
 import { SCROLLING_OVERFLOW } from '../ui/scrollingOverflow'
 
-/** Whether anything from the target up to the layer scrolls by itself, so a plain wheel there is its own. */
+/** A plain wheel over something that scrolls by itself is its own. */
 function scrollsItself(target: EventTarget | null, layer: EventTarget | null): boolean {
   for (let el = target instanceof Element ? target : null; el && el !== layer; el = el.parentElement) {
     const { overflowX, overflowY } = getComputedStyle(el)
@@ -10,8 +10,8 @@ function scrollsItself(target: EventTarget | null, layer: EventTarget | null): b
   return false
 }
 
-/** The wheel over what floats above the Table (the margin sheet, the bars, the Tool pill): the surface takes it, so it
- * zooms and moves the Table as it does over the beads. The surface's own wheel arrives here already taken. */
+/** The wheel over what floats above the Table (the margin sheet, the bars, the Tool pill) zooms and moves the Table
+ * too. The surface's own wheel arrives here already taken. */
 export function useTableWheel(surface: () => { wheel: (event: WheelEvent) => void } | undefined) {
   return (event: Event) => {
     const wheel = event as WheelEvent

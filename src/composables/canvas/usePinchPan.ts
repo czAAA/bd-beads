@@ -5,24 +5,23 @@ import type { PinchStep } from './useCanvasView'
 
 interface PinchPanDeps {
   zoom: () => number
-  /** Moves the view by one step of the gesture. */
   pinch: (step: PinchStep) => void
   /** Drops the paint stroke the first finger began, with the bead(s) it already painted: that finger was the start
-   * of a pinch, not a stroke. */
+   * of a pinch. */
   cancelStroke: () => void
-  /** Every finger is up: the twist comes to rest, about where the fingers last were (a point of the viewport). */
+  /** Every finger is up. `anchor` is where they last were, a point of the viewport. */
   endTwist: (anchor: Scroll) => void
-  /** Asks for a call on the next screen frame, which the glue twist's catching up runs on (ticket 1227): the page's
-   * `requestAnimationFrame` when left out, and where there is none the twist follows the fingers one for one. */
+  /** The page's `requestAnimationFrame` when left out; where there is none the twist follows the fingers one for
+   * one. */
   nextFrame?: (run: () => void) => void
 }
 
-/** How far the fingers turn since landing before the turn is a twist and not the wobble of a pinch or pan (ticket
- * 0709): about what the popular touch apps ask. */
+/** How far the fingers turn since landing before the turn is a twist and not the wobble of a pinch or pan: about
+ * what the popular touch apps ask. */
 const TWIST_ENGAGE_DEGREES = 10
 
-/** How much of the way to the fingers' angle the shown angle covers on each frame (ticket 1227): the glue of a twist,
- * so the jitter of the fingers doesn't show, and it catches up when they stop. Tuned on an iPad. */
+/** How much of the way to the fingers' angle the shown angle covers on each frame, so their jitter doesn't show and
+ * it catches up when they stop. Tuned on an iPad. */
 const TWIST_GLUE = 0.85
 
 /** A gap this small (degrees) is closed in one frame, which ends the catching up. */
@@ -36,19 +35,18 @@ function distance(a: Scroll, b: Scroll): number {
   return Math.hypot(a.x - b.x, a.y - b.y)
 }
 
-/** The direction from one finger to the other on screen, in degrees clockwise (y runs down). */
+/** On screen, in degrees clockwise (y runs down). */
 function angle(a: Scroll, b: Scroll): number {
   return (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
 }
 
-/** A change of angle the short way round: never more than half a turn either way. */
+/** The short way round: never more than half a turn either way. */
 function shortest(degrees: number): number {
   return degrees > 180 ? degrees - 360 : degrees <= -180 ? degrees + 360 : degrees
 }
 
-// Two fingers pinch-zoom, pan and twist the Project (tickets 79, 0672, 0709); one finger stays a stroke (`touch-action:
-// none`, ticket 60). Listens in the capture phase on the scroller: the second finger takes back the first's stroke and
-// the surface hears nothing until all are up. Zoom follows the spread with no steps; touch only.
+// Listens in the capture phase on the scroller: the second finger takes back the first's stroke and the surface hears
+// nothing until all are up. One finger stays a stroke (`touch-action: none`). Touch only.
 export function usePinchPan(scrollEl: Ref<HTMLElement | null>, deps: PinchPanDeps) {
   const touches = new Map<number, Scroll>()
   let gesturing = false
@@ -56,9 +54,8 @@ export function usePinchPan(scrollEl: Ref<HTMLElement | null>, deps: PinchPanDep
   let startSpread = 0
   let startZoom = 1
   let lastMid: Scroll = { x: 0, y: 0 }
-  /** The angle the fingers last were at. */
   let lastAngle = 0
-  /** How far the fingers have turned that the twist hasn't shown yet: it covers TWIST_GLUE of it each frame (ticket 1227). */
+  /** How far the fingers have turned that the twist hasn't shown yet. */
   let owed = 0
   let chasing = false
   const nextFrame = deps.nextFrame ?? (typeof requestAnimationFrame === 'function' ? (run: () => void) => void requestAnimationFrame(run) : undefined)
@@ -121,8 +118,7 @@ export function usePinchPan(scrollEl: Ref<HTMLElement | null>, deps: PinchPanDep
     const turned = angle(a, b)
     let turn: number | undefined = shortest(turned - lastAngle)
     if (!twisting) {
-      // Until the fingers have clearly turned, the angle is left where they landed; once they have, the twist starts
-      // from the angle they are at, so the Canvas does not jump by the threshold.
+      // Once engaged, the twist starts from the angle the fingers are at, so the Canvas does not jump by the threshold.
       twisting = Math.abs(turn) >= TWIST_ENGAGE_DEGREES
       turn = twisting ? 0 : undefined
     } else if (nextFrame) {
@@ -131,8 +127,6 @@ export function usePinchPan(scrollEl: Ref<HTMLElement | null>, deps: PinchPanDep
       schedule()
     }
     if (twisting) lastAngle = turned
-    // The point between the fingers stays under them as the zoom changes; moving them together moves the canvas with
-    // them.
     deps.pinch({ zoom: startZoom * (distance(a, b) / startSpread), pan: { x: mid.x - lastMid.x, y: mid.y - lastMid.y }, turn, anchor: mid })
     lastMid = mid
   }
