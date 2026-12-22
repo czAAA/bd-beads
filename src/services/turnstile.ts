@@ -1,30 +1,28 @@
-// Cloudflare's Turnstile check, shared by the Feedback sheet and the Sign in Subpanel (ADR 0081, ticket 0078): the
-// script loads the first time either opens, so a person who opens neither makes no outside request.
+// The script loads the first time a check is rendered, so a person who opens no form makes no outside request.
 
-/** The Turnstile widget's public site key, the one `wrangler.jsonc` gives both Workers (step H3); not a secret.
- * @internal Its test checks it against `wrangler.jsonc`. */
+/** Public, not a secret; the one `wrangler.jsonc` gives both Workers. @internal Its test checks it against
+ * `wrangler.jsonc`. */
 export const TURNSTILE_SITE_KEY = '0x4AAAAAAFUZenzE5M2N5bxC'
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-/** How long a request waits for a token before it is said to have failed. */
 const TOKEN_WAIT_MS = 20_000
 
-/** The part of Cloudflare's `window.turnstile` the app uses. */
+/** The part of Cloudflare's API the app uses. */
 interface TurnstileApi {
   render: (container: HTMLElement, options: Record<string, unknown>) => string
   reset: (widgetId: string) => void
   remove: (widgetId: string) => void
 }
 
-/** Why a token was refused because Cloudflare's script never loaded (a content blocker, a private DNS, no route to
- * Cloudflare), told apart from a check that ran and failed (ticket 1230). */
+/** The script never loaded (a content blocker, a private DNS, no route to Cloudflare), told apart from a check that
+ * ran and failed. */
 export class CheckNotLoaded extends Error {
   constructor() {
     super('turnstile unavailable')
   }
 }
 
-/** Turnstile running in an open sheet or Subpanel: `token` hands out one token (each is good for one request), giving up
- * after 20 seconds unless it is `untimed` (the caller keeps its own clock); `dispose` removes the widget when it closes. */
+/** `token` hands out one token (each is good for one request), giving up after 20 seconds unless it is `untimed`:
+ * the caller then keeps its own clock. */
 export interface Verification {
   token: (options?: { untimed?: boolean }) => Promise<string>
   dispose: () => void
@@ -32,7 +30,7 @@ export interface Verification {
 
 let script: Promise<TurnstileApi> | undefined
 
-/** Cloudflare's script, loaded once, the first time a check is rendered; a load that fails is tried again next time. */
+/** A load that fails is tried again next time. */
 function loadTurnstile(): Promise<TurnstileApi> {
   script ??= new Promise<TurnstileApi>((resolve, reject) => {
     const element = document.createElement('script')
@@ -52,22 +50,19 @@ function loadTurnstile(): Promise<TurnstileApi> {
   return script
 }
 
-/** What a form asks of its check besides a token. */
 export interface VerifyOptions {
-  /** Names the form, where its route checks it (sign-in): a token solved for another form is refused. */
+  /** A token solved for another form is refused where the route checks it. */
   action?: string
   /** Told as Cloudflare's widget starts asking the person something, and as it is done. */
   onAsks?: (asking: boolean) => void
 }
 
-/** Renders Turnstile into `container` (invisible; it shows only if Cloudflare asks the person something). One token is
- * asked for at a time. */
+/** Invisible unless Cloudflare asks the person something. One token is asked for at a time. */
 export function verify(container: HTMLElement, { action, onAsks }: VerifyOptions = {}): Verification {
   let widgetId: string | undefined
   let api: TurnstileApi | undefined
   let ready: string | undefined
   let failed = false
-  /** The failure is the script's not loading, not a check that ran. */
   let notLoaded = false
   let waiting: { resolve: (token: string) => void; reject: (error: Error) => void } | undefined
   let disposed = false

@@ -1,23 +1,19 @@
-/** Which tab has a Project open first (ticket 0834): the browser's Web Locks, held by a tab while it has the Project
- * open and let go when it opens another one or closes. A tab that finds the lock taken waits in line for it, or takes
- * it over (ticket 0937), and the tab it was taken from then waits in line for it back. */
+/** Held by a tab while it has the Project open. A tab that finds the lock taken waits in line or takes it over, and
+ * the tab it was taken from then waits in line for it back. */
 export interface ProjectLocks {
-  /** Asks for `id` for this tab. `onHeld` hears whether this tab has it: false while another tab does, true once that
-   * one lets it go or this tab takes it over, false again if another tab takes it over. `onHeld` hears nothing after
-   * `letGo`, which lets the Project go or stops waiting for it. */
+  /** `onHeld` hears false while another tab has it, true once this tab does, false again if another takes it over;
+   * nothing after `letGo`. */
   claim: (id: string, onHeld: (held: boolean) => void) => ProjectClaim
 }
 
-/** One tab's claim of one Project. */
 export interface ProjectClaim {
-  /** Lets the Project go, or stops waiting for it. */
+  /** Or stops waiting for it. */
   letGo: () => void
-  /** Takes the Project from the tab that has it (Work here instead, ticket 0937). A no-op once let go. */
+  /** A no-op once let go. */
   takeOver: () => void
 }
 
-/** Locks for a page that is the only one with its Projects (the Homepage's demo) or a browser without Web Locks: every
- * Project is this tab's, as before ticket 0834. */
+/** For the Homepage's demo or a browser without Web Locks: every Project is this tab's. */
 export const soleProjectLocks: ProjectLocks = {
   claim: (_id, onHeld) => {
     onHeld(true)
@@ -25,10 +21,9 @@ export const soleProjectLocks: ProjectLocks = {
   },
 }
 
-/** The Web Locks of `locks`, one lock per Project, named after its id. @internal Its browser test hands it the page's. */
+/** @internal Its browser test hands it the page's. */
 export function webProjectLocks(locks: LockManager): ProjectLocks {
-  /** Each lock this tab is letting go of, until the browser has it back: a claim of it again waits, not to find it
-   * taken by this very tab. */
+  /** Until the browser has it back: a claim of it again waits, not to find it taken by this very tab. */
   const lettingGo = new Map<string, Promise<unknown>>()
   return {
     claim(id, onHeld) {
@@ -36,7 +31,7 @@ export function webProjectLocks(locks: LockManager): ProjectLocks {
       let waiting: AbortController | undefined
       let released = false
       let letGo: () => void = () => undefined
-      /** Every request this claim made, settled once the browser has let go of all they held. */
+      /** Settled once the browser has let go of all they held. */
       const requests: Promise<unknown>[] = []
       // The lock is held for as long as the promise its callback returns is pending.
       const hold = () => {
@@ -45,8 +40,8 @@ export function webProjectLocks(locks: LockManager): ProjectLocks {
           letGo = resolve
         })
       }
-      /** Asks for the lock and holds it once given. A lock another tab takes over (its request then fails) is waited
-       * for again, so it comes back here once that tab lets it go. */
+      /** A lock another tab takes over (its request then fails) is waited for again, so it comes back here once that
+       * tab lets it go. */
       const request = (options: LockOptions): Promise<unknown> => {
         let given = false
         return locks
@@ -94,5 +89,4 @@ export function webProjectLocks(locks: LockManager): ProjectLocks {
   }
 }
 
-/** This browser's locks, or none to wait for where it has no Web Locks. */
 export const browserProjectLocks: ProjectLocks = typeof navigator !== 'undefined' && navigator.locks ? webProjectLocks(navigator.locks) : soleProjectLocks
