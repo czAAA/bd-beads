@@ -1,27 +1,24 @@
 import type { GridPosition } from './grid'
 
-// The editor's own addresses (ticket 0716): `?open=saved-projects`, `?project=<id>` at `&zoom=&at=<row>,<column>` if
-// given (0879), `?open=first-project` (0866) and `-starter` (0953); from the Homepage's Menu (1113) `?open=new-project`
-// (Menu on the New Project form) and `?open=convert-image`.
+// `?open=saved-projects`, `?project=<id>` at `&zoom=&at=<row>,<column>` if given, `?open=first-project` and `-starter`;
+// from the Homepage's Menu `?open=new-project` and `?open=convert-image`.
 
-/** The view a Project opens at, this once: its zoom and the Canvas position in the middle of the drawing area. */
+/** This once: the Canvas position is the middle of the drawing area. */
 export interface OpeningView {
   zoom: number
   at: GridPosition
 }
 
-/** What the address the editor was opened at asks for. */
 export interface OpeningAddress {
   savedProjects: boolean
   firstProject: boolean
-  /** Menu opens on the New Project form (ticket 1113). */
+  /** Menu opens on the New Project form. */
   newProject?: true
-  /** The Convert image page opens (ticket 1113). */
   convertImage?: true
-  /** The first Project opens on the Frame panel's Starter gallery (ticket 0953). */
+  /** The first Project opens on the Frame panel's Starter gallery. */
   starterGallery?: true
   project?: string
-  /** The view the Project opens at, in place of its fit. */
+  /** In place of the Project's fit. */
   view?: OpeningView
 }
 
@@ -35,7 +32,7 @@ const PROJECT_PARAM = 'project'
 const ZOOM_PARAM = 'zoom'
 const AT_PARAM = 'at'
 
-/** The view the address names, when it names one whole: a zoom above 0 and a whole row and column. */
+/** Only when it names one whole: a zoom above 0 and a whole row and column. */
 function viewOf(params: URLSearchParams): OpeningView | undefined {
   const zoom = Number(params.get(ZOOM_PARAM) ?? Number.NaN)
   const at = (params.get(AT_PARAM) ?? '').split(',').map((part) => (part.trim() === '' ? Number.NaN : Number(part)))
@@ -43,7 +40,7 @@ function viewOf(params: URLSearchParams): OpeningView | undefined {
   return { zoom, at: { row: at[0]!, column: at[1]! } }
 }
 
-/** What a query string (`location.search`) asks for; nothing for any other. */
+/** `search` is `location.search`. */
 export function parseOpeningAddress(search: string): OpeningAddress {
   const params = new URLSearchParams(search)
   const project = params.get(PROJECT_PARAM)
@@ -61,27 +58,25 @@ export function parseOpeningAddress(search: string): OpeningAddress {
   }
 }
 
-/** The editor with no Project open and the Menu on Saved Projects, under the app's base path. */
+/** With no Project open, under the app's base path. */
 export function savedProjectsAddress(base: string): string {
   return `${base}?${OPEN_PARAM}=${SAVED_PROJECTS}`
 }
 
-/** The editor making the first Project at once, with no form (ticket 0866). */
+/** Made at once, with no form. */
 export function firstProjectAddress(base: string): string {
   return `${base}?${OPEN_PARAM}=${FIRST_PROJECT}`
 }
 
-/** The editor making the first Project at once and opening the Frame panel on its Starter gallery (ticket 0953). */
+/** Made at once, the Frame panel on its Starter gallery. */
 export function firstStarterAddress(base: string): string {
   return `${base}?${OPEN_PARAM}=${FIRST_PROJECT_STARTER}`
 }
 
-/** The editor with Menu on the New Project form (ticket 1113). */
 export function newProjectAddress(base: string): string {
   return `${base}?${OPEN_PARAM}=${NEW_PROJECT}`
 }
 
-/** The editor on one Project, at `view` when one is given. */
 export function projectAddress(base: string, id: string, view?: OpeningView): string {
   const address = `${base}?${PROJECT_PARAM}=${encodeURIComponent(id)}`
   return view ? `${address}&${ZOOM_PARAM}=${view.zoom}&${AT_PARAM}=${view.at.row},${view.at.column}` : address

@@ -1,8 +1,8 @@
-// The outline round the beads of one color (ConvertImage card, Color by color's outer rim; ticket 1356): every edge
-// between a marked bead and one that isn't. So a patch joined by sides or only by corners gets one line, a hole its own.
+// Every edge between a marked bead and one that isn't: a patch joined by sides or only by corners gets one line, a hole
+// its own.
 
-/** The Frame's marked beads as the Weave lays them. A "line" is a row, or a column where the columns stagger (`down`),
- * and `shifts` says which lines stand half a bead along. */
+/** A "line" is a row, or a column where the columns stagger (`down`), and `shifts` says which lines stand half a
+ * bead along. */
 export interface PatchBeads {
   /** Row by row, 1 marks a bead. */
   marked: Uint8Array
@@ -12,8 +12,8 @@ export interface PatchBeads {
   shifts: Uint8Array
 }
 
-/** One straight piece of the outline: along the lines it counts half beads, across them whole lines. A `cross` piece
- * runs across the lines at the half bead `at`; the others run along them at the line edge `at`. */
+/** Along the lines it counts half beads, across them whole lines. A `cross` piece runs across the lines at the half
+ * bead `at`; the others run along them at the line edge `at`. */
 export interface OutlinePiece {
   cross: boolean
   at: number
@@ -21,7 +21,7 @@ export interface OutlinePiece {
   to: number
 }
 
-/** One pass over the lines on typed arrays: a hover asks it of up to 1280 × 720 beads. */
+/** One pass on typed arrays: a hover asks it of up to 1280 × 720 beads. */
 export function patchOutline({ marked, columns, rows, down, shifts }: PatchBeads): OutlinePiece[] {
   const [lines, length] = down ? [columns, rows] : [rows, columns]
   const [toNext, toLine] = down ? [columns, 1] : [1, columns]

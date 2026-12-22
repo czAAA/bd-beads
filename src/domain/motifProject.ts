@@ -10,8 +10,7 @@ import { lettersOfPalette, setPalette } from './paletteEdits'
 import type { Project } from './project'
 import { motifBlock, motifSize, type Motif } from './shelf'
 
-/** A Project of one Canvas holding `beads`, in `head`'s Technique, grid settings and Bead, its Palette exactly the colors
- * `used` in their exact hex with their codes. */
+/** Its Palette is exactly the colors `used`, in their exact hex with their codes. */
 function beadsProject(head: Pick<Motif, 'technique' | 'gridSettings' | 'beadId' | 'bead' | 'codes'>, used: Iterable<string>, beads: BeadMap, name: string): Project {
   // A Bead this build's catalog no longer lists is kept as the Motif's own copy.
   const start = createProject({ name, technique: head.technique, techniqueSettings: head.gridSettings, beadId: findBead(head.beadId) ? head.beadId : DEFAULT_BEAD.id })
@@ -28,16 +27,13 @@ function beadsProject(head: Pick<Motif, 'technique' | 'gridSettings' | 'beadId' 
   return { ...rest, palette: [...ids], paletteLetters: lettersOfPalette(ids, undefined), ...(Object.keys(codes).length > 0 ? { paletteCodes: codes } : {}) }
 }
 
-/** A Motif as a Project of its own (ticket 1309): one Canvas, no Frame, in the Motif's Technique, grid settings and Bead;
- * a Palette of exactly the colors it uses, each in its exact hex with its code. Reference images and Row progress are
- * none. Shared by importing a Motif file and the Motif tag's Make Project. */
+/** One Canvas, no Frame; reference images and Row progress are none. */
 export function motifProject(motif: Motif, name: string): Project {
   return beadsProject(motif, motif.cells.map((cell) => cell.color), beadsFromColors(motifBlock(motif).colors), name)
 }
 
-/** A Motif as a new Frame of an open Project (Add as frame on the Motif's tag): the Frame holds its beads, in its Technique,
- * grid settings and Bead, round a Canvas position, or the nearest place clear of every other Frame's margin; its colors
- * join the Palette in their exact hex with their codes. Refused as any new Frame is (spec 1214). */
+/** Round a Canvas position, or the nearest place clear of every other Frame's margin. Its colors join the Palette in
+ * their exact hex with their codes. Refused as any new Frame is. */
 export function placedMotif(project: Project, motif: Motif, centre: GridPosition, ref: FrameRef): FrameChangeResult {
   const { rows, columns } = motifSize(motif)
   const beads = beadsFromColors(motifBlock(motif).colors)

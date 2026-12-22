@@ -1,48 +1,44 @@
 import { channelsOf } from './color'
 import { helveticaWidth, type HelveticaFace } from './helvetica'
 
-/** The drawing operators of one PDF page (ticket 0585, ADR 0043): fills, strokes and Helvetica text, written in points
- * from the page's top left corner (a PDF counts from the bottom left, so `y` is flipped here). */
+/** In points from the page's top left corner (a PDF counts from the bottom left, so `y` is flipped here). */
 
 const number = (value: number) => (Math.round(value * 1000) / 1000).toString()
 
-/** `#rrggbb` as the three 0–1 channels of a PDF color. */
+/** 0–1, as a PDF color takes them. */
 function channels(hex: string): string {
   const { r, g, b } = channelsOf(hex)
   return [r, g, b].map((channel) => number(channel / 255)).join(' ')
 }
 
-/** The share of a bezier arc that approximates a quarter circle. */
+/** Of a bezier arc that approximates a quarter circle. */
 const KAPPA = 0.5522847498
 
 export interface TextStyle {
   face: HelveticaFace
-  /** Font size in points. */
+  /** In points. */
   size: number
   color: string
-  /** Horizontal scale in percent (`Tz`): a two-letter Swatch letter is squeezed to fit its bead. */
+  /** In percent (`Tz`): a two-letter Swatch letter is squeezed to fit its bead. */
   scale?: number
 }
 
-/** How to paint a closed shape: filled, outlined, or both. */
+/** Filled, outlined, or both. */
 export interface Paint {
   fill?: string
   stroke?: string
   lineWidth?: number
 }
 
-/** A page's drawing (ticket 0915): fills, lines, shapes and Helvetica text in points from the page's top left corner. Page 1
- * and the chart pages describe themselves through it; `PdfContent` writes it as PDF operators. */
+/** In points from the page's top left corner. */
 export interface PageDrawing {
   fillRect(x: number, y: number, width: number, height: number, color: string): void
-  /** Straight lines `[x1, y1, x2, y2]`, all in one path. */
+  /** `[x1, y1, x2, y2]` each, all in one path. */
   lines(segments: readonly (readonly [number, number, number, number])[], width: number, color: string): void
-  /** A rounded rectangle (a circle when `radius` is half its side), filled and/or outlined, turned by `angle` (radians,
-   * clockwise on the page) round its centre: a round bead of a Custom frame (ticket 1344). */
+  /** A circle when `radius` is half its side; `angle` is in radians, clockwise on the page, round its centre. */
   roundRect(x: number, y: number, width: number, height: number, radius: number, paint: Paint, angle?: number): void
-  /** A closed polygon through `points` (a turned bead of a Custom frame, ticket 0594), filled and/or outlined. */
   polygon(points: readonly (readonly [number, number])[], paint: Paint): void
-  /** `value` in Helvetica with its baseline at `baseline`, starting at `x` (`align` left), or centred or ending there. */
+  /** `x` is where it starts, or its middle or end by `align`. */
   text(value: string, x: number, baseline: number, style: TextStyle, align?: 'left' | 'center' | 'right'): void
 }
 
@@ -80,15 +76,13 @@ export class PdfContent implements PageDrawing {
     this.operators.push(`${number(x)} ${this.y(y + height)} ${number(width)} ${number(height)} re f`)
   }
 
-  /** Straight lines `[x1, y1, x2, y2]`, all in one path. */
   lines(segments: readonly (readonly [number, number, number, number])[], width: number, color: string): void {
     if (segments.length === 0) return
     this.strokeColor(color, width)
     this.operators.push(segments.map(([x1, y1, x2, y2]) => `${number(x1)} ${this.y(y1)} m ${number(x2)} ${this.y(y2)} l`).join(' '), 'S')
   }
 
-  /** A rounded rectangle (a circle when `radius` is half its side), filled and/or outlined, turned by `angle` round its
-   * centre. A turn moves the curves' control points with the corners, so the shape stays exact. */
+  /** A turn moves the curves' control points with the corners, so the shape stays exact. */
   roundRect(x: number, y: number, width: number, height: number, radius: number, paint: Paint, angle = 0): void {
     const r = Math.min(radius, width / 2, height / 2)
     const k = r * KAPPA
@@ -116,7 +110,6 @@ export class PdfContent implements PageDrawing {
     this.operators.push(`${path} ${paint.fill && paint.stroke ? 'B' : paint.fill ? 'f' : 'S'}`)
   }
 
-  /** A closed polygon through `points` (a turned bead of a Custom frame, ticket 0594), filled and/or outlined. */
   polygon(points: readonly (readonly [number, number])[], paint: Paint): void {
     const path = points.map(([x, y], index) => `${number(x)} ${this.y(y)} ${index === 0 ? 'm' : 'l'}`).join(' ')
     if (paint.fill) this.fillColor(paint.fill)
@@ -124,7 +117,6 @@ export class PdfContent implements PageDrawing {
     this.operators.push(`${path} h ${paint.fill && paint.stroke ? 'B' : paint.fill ? 'f' : 'S'}`)
   }
 
-  /** `value` in Helvetica with its baseline at `baseline`, starting at `x` (`align` left), or centred or ending there. */
   text(value: string, x: number, baseline: number, style: TextStyle, align: 'left' | 'center' | 'right' = 'left'): void {
     const scale = style.scale ?? 100
     const wide = (helveticaWidth(value, style.face, style.size) * scale) / 100
