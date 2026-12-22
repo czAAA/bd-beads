@@ -99,11 +99,11 @@ function setWeave(chosen: Technique, values: TechniqueSettings) {
 function sizeWords(size: StarterSize): { label: string; less: string; more: string; hint: string } {
   const custom = frameShapeOf(props.starter)?.settings.some((setting) => setting.id === size.id) ?? false
   const words = custom ? t.value.frame.sizeSettings[size.labelKey as FrameSettingName] : t.value.starters.setupSizes[size.labelKey as 'width' | 'ringSize' | 'wrist']
-  const hints = t.value.starters.sizeHints as Partial<Record<StarterSizeName, string>>
+  const { fringeLengthMiddle, fringeStepLower, ...sizeHints } = t.value.starters.sizeHints
+  // Under a diamond's notch an outer strand may be the longest, and each hangs lower than its neighbour, not longer (ticket 1433).
+  const hints: Partial<Record<StarterSizeName, string>> = props.starter.topShape ? { ...sizeHints, fringeLength: fringeLengthMiddle, fringeStep: fringeStepLower } : sizeHints
   const us = fillBlanks(t.value.starters.sizeHints.ringSizeUs, { size: usRingSize(sizes.ringSize ?? size.default) })
-  // Under a diamond's notch an outer strand may be the longest (ticket 1433).
-  const own = size.id === 'fringeLength' && props.starter.topShape ? t.value.starters.sizeHints.fringeLengthMiddle : hints[size.id]
-  const hint = size === props.starter.sizes[0] && custom ? t.value.starters.hints[props.starter.shape!] : size.id === 'ringSize' ? us : own
+  const hint = size === props.starter.sizes[0] && custom ? t.value.starters.hints[props.starter.shape!] : size.id === 'ringSize' ? us : hints[size.id]
   return { label: words.label, less: words.less, more: words.more, hint: hint ?? '' }
 }
 

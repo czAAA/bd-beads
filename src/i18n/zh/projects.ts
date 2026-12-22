@@ -146,7 +146,7 @@ export const projects: ProjectsTranslations = {
     pictureWithDesign: '{option}，带图案',
     sizes: { topWidth: { other: '宽 {count}' }, topRows: { other: '顶部 {count} 行' }, fringeLength: { other: '流苏 {count}' }, fringeStep: { other: '级差 {count}' }, loopDrop: { other: '直段 {count}' }, width: { other: '宽 {count}' }, ringSize: { other: 'eu {count}' }, wrist: { other: '手腕 {count} 厘米' }, rounds: { other: '{count} 圈' }, partSize: { other: '部件大小 {count}' }, rows: { other: '{count} 行' } },
     hints: { fringeEarring: '最宽一行的珠子数', triangle: '从中心起', warpedSquare: '从中心起', kite: '从尖端起', star: '每个方块的圈数', kaleidocycle: '每个三角形的圈数' },
-    sizeHints: { topRows: '向上收窄', fringeLength: '最长一条的珠子数', fringeLengthMiddle: '中间一条的珠子数', fringeStep: '越靠中间越长的珠子数', loopDrop: '弯曲前直垂的珠子数', width: '珠子数', ringSizeUs: '≈ US {size}', wrist: '厘米，贴紧测量' },
+    sizeHints: { topRows: '向上收窄', fringeLength: '最长一条的珠子数', fringeLengthMiddle: '中间一条的珠子数', fringeStep: '越靠中间越长的珠子数', fringeStepLower: '越靠中间越低的珠子数', loopDrop: '弯曲前直垂的珠子数', width: '珠子数', ringSizeUs: '≈ US {size}', wrist: '厘米，贴紧测量' },
     setupSizes: { width: { label: '宽度', less: '窄一颗珠子', more: '宽一颗珠子' }, ringSize: { label: '戒指尺寸', less: '小一个尺码', more: '大一个尺码' }, wrist: { label: '手腕', less: '少一厘米', more: '多一厘米' } },
     options: { straightFringe: '直流苏', vFringe: 'V 形流苏', longV: '长 V 形', loopedFringe: '环形流苏', diamondTop: '菱形顶部', ringStripes: '条纹', ringChevrons: '人字纹', ringDiamonds: '菱形', ringPlaid: '格纹', bandStripes: '条纹', bandChevrons: '人字纹', bandDiamonds: '菱形', bandPlaid: '格纹' },
     beadsEach: { other: '每只 {count} 颗' },
