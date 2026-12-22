@@ -6,15 +6,15 @@ import { orderStepLabel } from './orderStep'
 import type { Translations } from './translations'
 
 /** A Custom frame's pass in words in place of "Row 3 of 20" (ticket 0594): "Round 3" and "of 9", or where its passes
- * are of several sorts, parts, joins or a Fringe earring's strands, "Part 2, round 3" and "· 8 of 20". `shown` is the
+ * are of several sorts, parts, joins or a Fringe earring's strands or loops, "Part 2, round 3" and "· 8 of 20". `shown` is the
  * pass from 1, on the Frame given (ticket 1218). None for a Frame without a Frame shape. */
 function customPassWords(words: Translations['rowProgress'], project: Layered, shown: number, frame: FrameRef): { label: string; of: string } | undefined {
   const order = frameRowOrder(project, frame)
   const step = order.stepOf?.(shown - 1)
   if (!step) return undefined
-  // The last pass is a join or a strand wherever the passes are not all rounds or rows of one part.
+  // The last pass is a join, a strand or a loop wherever the passes are not all rounds or rows of one part.
   const last = order.stepOf!(order.count - 1)!
-  const single = last.kind !== 'join' && last.kind !== 'strand' && last.part === undefined
+  const single = last.kind !== 'join' && last.kind !== 'strand' && last.kind !== 'loop' && last.part === undefined
   const total = order.count
   const of = single ? fillBlanks(words.ofSteps, { total }) : fillBlanks(words.stepOfSteps, { current: shown, total })
   return { label: orderStepLabel(words, step), of }

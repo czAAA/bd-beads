@@ -128,6 +128,8 @@ export const colors: ColorsTranslations = {
       '画布的珠子从 {old} 换成 {new}。画布的比例看起来会不同，但你的设计和珠子数量完全不变。你可以撤销这一操作。',
     frameMessage:
       '边框的珠子从 {old} 换成 {new}，边框的尺寸约为 {newSize}，而不是 {oldSize}。它的比例看起来会不同，但你的设计和珠子数量完全不变。你可以撤销这一操作。',
+    frameLoopsMessage:
+      '边框的珠子从 {old} 换成 {new}，边框的尺寸约为 {newSize}，而不是 {oldSize}。每个环能放下多少珠子就有多少，所以每个环的珠子数可能会变；放不下的珠子会隐藏，不会丢失。你可以撤销这一操作。',
     confirmButton: '替换珠子',
     outdatedPostfix: '(已保存的)',
     cancelButton: '取消',

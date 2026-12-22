@@ -138,6 +138,8 @@ export const colors: ColorsTranslations = {
       'La cuenta del lienzo pasa de {old} a {new}. Las proporciones del lienzo se verán distintas, pero tu diseño y su recuento de cuentas se quedan exactamente igual. Puedes deshacerlo.',
     frameMessage:
       'La cuenta del marco pasa de {old} a {new}, así que el marco medirá unos {newSize} en lugar de {oldSize}. Sus proporciones se verán distintas, pero tu diseño y su recuento de cuentas se quedan exactamente igual. Puedes deshacerlo.',
+    frameLoopsMessage:
+      'La cuenta del marco pasa de {old} a {new}, así que el marco medirá unos {newSize} en lugar de {oldSize}. Cada bucle lleva las cuentas que caben en él, así que su número puede cambiar; las que ya no caben se ocultan, no se pierden. Puedes deshacerlo.',
     confirmButton: 'Reemplazar cuenta',
     outdatedPostfix: '(como se guardó)',
     cancelButton: 'Cancelar',

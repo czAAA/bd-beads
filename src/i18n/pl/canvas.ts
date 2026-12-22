@@ -51,6 +51,7 @@ export const canvas: CanvasTranslations = {
     stepRound: 'Okrążenie {number}',
     stepRow: 'Rząd {number}',
     stepStrand: 'Nitka {number}',
+    stepLoop: 'Pętla {number}, koraliki podstawy {from} i {to}',
     stepPartRound: 'Część {part}, okrążenie {number}',
     stepZip: 'Zszyj {parts}',
     stepTetra: 'Pasek i czworościan {parts}',

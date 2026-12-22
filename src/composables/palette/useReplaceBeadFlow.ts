@@ -1,8 +1,9 @@
 import { computed } from 'vue'
 import { beadPitchMm, findBead, type Bead } from '../../domain/beads'
-import type { Layer } from '../../domain/grid'
+import { isFrameLayer, type Layer } from '../../domain/grid'
 import { relaidInBead } from '../../domain/changeFrame'
-import { beadOfLayer, frameOf, firstFrameId } from '../../domain/layerRecord'
+import { fringeStyleOf } from '../../domain/frameShape'
+import { beadOfLayer, frameById } from '../../domain/layerRecord'
 import { replaceBead } from '../../domain/projectBead'
 import type { Project } from '../../domain/project'
 import { estimatedSizeMm, formatSizeInMm } from '../../domain/projectSize'
@@ -36,12 +37,13 @@ export function useReplaceBeadFlow(deps: ReplaceBeadFlowDeps) {
   })
 
   /** The modal's message (tickets 48, 0687; ADR 0007): the layer, its Bead's size in mm before and after, that it looks
-   * different but the design and bead count stay, and for the Frame its Estimated size with the new Bead and the old. */
+   * different but the design and bead count stay, and for the Frame its Estimated size with the new Bead and the old. A
+   * Looped fringe's loops take as many of the new Bead as fit (ticket 1436), and it says so. */
   const confirmMessage = computed(() => {
     const project = deps.currentProject()
     const bead = pendingBead.value
     const layer = pending.value?.layer
-    const frame = project && frameOf(project)
+    const frame = project && layer && isFrameLayer(layer) ? frameById(project, layer) : undefined
     const own = project && layer && (layer === 'canvas' || frame) ? beadOfLayer(project, layer).bead : undefined
     if (!bead || !layer || !own) {
       return ''
@@ -55,7 +57,7 @@ export function useReplaceBeadFlow(deps: ReplaceBeadFlowDeps) {
     if (layer === 'canvas' || !frame) {
       return fillBlanks(t.replaceBead.canvasMessage, sizes)
     }
-    return fillBlanks(t.replaceBead.frameMessage, {
+    return fillBlanks(fringeStyleOf(frame) === 'looped' ? t.replaceBead.frameLoopsMessage : t.replaceBead.frameMessage, {
       ...sizes,
       newSize: mm(estimatedSizeMm(frame, bead, frame.technique)),
       oldSize: mm(estimatedSizeMm(frame, own, frame.technique)),
@@ -81,7 +83,10 @@ export function useReplaceBeadFlow(deps: ReplaceBeadFlowDeps) {
     const chosen = pending.value?.layer
     pending.value = undefined
     if (!bead || !chosen) return
-    deps.edit('exempt', (project) => relaidInBead(project, replaceBead(project, bead, chosen), firstFrameId(project)))
+    deps.edit('exempt', (project) => {
+      const replaced = replaceBead(project, bead, chosen)
+      return isFrameLayer(chosen) ? relaidInBead(project, replaced, chosen) : replaced
+    })
   }
 
   return {

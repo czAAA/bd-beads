@@ -100,6 +100,14 @@ describe('useReplaceBeadFlow', () => {
     expect(harness.history.canUndo.value).toBe(false)
   })
 
+  it('says a Looped fringe\'s loops may take another number of beads, not that the count stays (ticket 1436)', () => {
+    const made = changeFrame(withLayers(base, { frame: undefined }), { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 7, fringeStyle: 'looped' }, centre: { row: 20, column: 20 }, weave: { technique: 'brick' } } }, frameIdIn(base))
+    const { replaceBeadConfirmMessage, onRequestReplaceBead } = setup((made as { project: Project }).project)
+    onRequestReplaceBead(FRAME_ID, 'toho/round/11-0')
+    expect(replaceBeadConfirmMessage.value).toContain('A loop holds as many beads as fit it, so the number in each may change')
+    expect(replaceBeadConfirmMessage.value).not.toContain('exactly the same')
+  })
+
   it('confirming with nothing pending does nothing', () => {
     const { harness, onConfirmReplaceBead } = setup()
     onConfirmReplaceBead()

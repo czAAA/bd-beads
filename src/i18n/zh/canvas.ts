@@ -51,6 +51,7 @@ export const canvas: CanvasTranslations = {
     stepRound: '第 {number} 圈',
     stepRow: '第 {number} 行',
     stepStrand: '第 {number} 条流苏',
+    stepLoop: '第 {number} 个环，底排第 {from} 和第 {to} 颗',
     stepPartRound: '第 {part} 部件 · 第 {number} 圈',
     stepZip: '拼接 {parts}',
     stepTetra: '条带与四面体 {parts}',

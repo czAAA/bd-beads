@@ -136,6 +136,7 @@ export const frame: FrameTranslations = {
       topRows: { label: 'Top rows', less: 'One row fewer', more: 'One row more', summary: { one: '{count} top row', other: '{count} top rows' }, announce: 'Top rows: {count}' },
       fringeLength: { label: 'Fringe length', less: 'One bead shorter', more: 'One bead longer', summary: { one: 'fringe {count}', other: 'fringe {count}' }, announce: 'Fringe length: {count}' },
       fringeStep: { label: 'Fringe step', less: 'One bead flatter', more: 'One bead steeper', summary: { one: 'step {count}', other: 'step {count}' }, announce: 'Fringe step: {count}' },
+      loopDrop: { label: 'Loop drop', less: 'One bead shorter', more: 'One bead longer', summary: { one: 'loop drop {count}', other: 'loop drop {count}' }, announce: 'Loop drop: {count}' },
       rounds: {
         label: 'Rounds',
         less: 'One round fewer',

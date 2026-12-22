@@ -62,10 +62,11 @@ export interface CanvasTranslations {
     nextButton: string
     /** The progress track's accessible name. */
     finishedLabel: string
-    /** A Custom frame's pass (ticket 0594): a round, a row, a part's round, a strand (ticket 0597) or a join, `{parts}`
-     * as `1–2`. */
+    /** A Custom frame's pass (ticket 0594): a round, a row, a part's round, a strand (ticket 0597), a Looped fringe's loop with
+     * the two base beads it joins, `{from}` and `{to}` (ticket 1436), or a join, `{parts}` as `1–2`. */
     stepRound: string
     stepStrand: string
+    stepLoop: string
     stepRow: string
     stepPartRound: string
     stepZip: string

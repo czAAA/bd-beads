@@ -277,6 +277,17 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     expect(wrapper.emitted('set-settings')).toEqual([[{ fringeLength: 13 }], [{ fringeStep: 3 }]])
   })
 
+  it('offers a Looped fringe\'s Loop drop in place of Fringe length, from 0 (ticket 1436)', async () => {
+    const result = changeFrame(framed(), { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 7, fringeStyle: 'looped' }, centre: { row: 10, column: 10 } } }, frameIdIn(framed()))
+    if (result.kind !== 'changed') throw new Error('expected an earring')
+    const wrapper = mountBar(result.project)
+    expect(['topWidth', 'topRows', 'loopDrop'].map((name) => wrapper.get(`[data-testid="frame-setting-${name}-value"]`).text())).toEqual(['7', '7', '0'])
+    expect(wrapper.find('[data-testid="frame-setting-fringeLength"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="frame-setting-loopDrop-less"]').attributes('disabled')).toBeDefined()
+    await wrapper.get('[data-testid="frame-setting-loopDrop-more"]').trigger('click')
+    expect(wrapper.emitted('set-settings')).toEqual([[{ loopDrop: 1 }]])
+  })
+
   it('shows Rounds in place of Width and Height', async () => {
     const wrapper = mountBar(triangle(4))
     expect(wrapper.find('[data-testid="frame-size-width"]').exists()).toBe(false)

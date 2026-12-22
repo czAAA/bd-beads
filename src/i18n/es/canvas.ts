@@ -51,6 +51,7 @@ export const canvas: CanvasTranslations = {
     stepRound: 'Vuelta {number}',
     stepRow: 'Fila {number}',
     stepStrand: 'Fleco {number}',
+    stepLoop: 'Bucle {number}, cuentas base {from} y {to}',
     stepPartRound: 'Parte {part}, vuelta {number}',
     stepZip: 'Unir {parts}',
     stepTetra: 'Tira y tetraedro {parts}',

@@ -59,6 +59,9 @@ export interface PartGrids {
   of(column: number): PartGrid | undefined
   /** The part a point of the rectangle lies on, or the nearest. */
   at(point: LayoutPoint): PartGrid
+  /** Whether a point of the rectangle is over a part with no rows and columns to count in, or nearest to it: a Looped
+   * fringe's loops (ticket 1436), where no Selection begins. */
+  gridless(point: LayoutPoint): boolean
 }
 
 /** How a layout lies in its Frame's rectangle. */
@@ -103,8 +106,13 @@ function fitted(weave: Weave, centres: readonly LayoutPoint[], depth: number) {
   return best!
 }
 
+/** How far a point lies from a box. */
+function distanceTo({ x, y }: LayoutPoint, box: { left: number; top: number; right: number; bottom: number }): number {
+  return Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom))
+}
+
 /** The part grids of a layout whose panels are in sections, none for any other: `layout` as it lies, turned `turns`
- * quarters, placed in its Frame's rectangle. */
+ * quarters, placed in its Frame's rectangle. A Looped fringe's loops curve, so they have none (ticket 1436). */
 export function partGrids(layout: FrameLayout, weave: Weave, turns: number, placed: Placed): PartGrids | undefined {
   const sections = new Map<number, LayoutPosition[]>()
   for (const position of layout.positions) {
@@ -115,6 +123,13 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
     else sections.set(section, [position])
   }
   if (sections.size === 0) return undefined
+  const looped = new Set(layout.panels.flatMap(({ section, loop }) => (loop ? [section] : [])))
+  const loops = [...sections].flatMap(([section, positions]) => {
+    if (!looped.has(section)) return []
+    const [xs, ys] = [positions.map(({ x }) => placed.x + x * placed.scale), positions.map(({ y }) => placed.y + y * placed.scale)]
+    const reach = (Math.max(1, layout.beadDepth) / 2) * placed.scale
+    return [{ left: Math.min(...xs) - reach, top: Math.min(...ys) - reach, right: Math.max(...xs) + reach, bottom: Math.max(...ys) + reach }]
+  })
 
   const depth = layout.beadDepth
   const quarter = ((turns % 4) + 4) % 4
@@ -124,7 +139,7 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
   const rectToUpright = inverted(uprightToRect)
   const cell = { aspect: depth, roundness: weave.cell?.roundness ?? describeWeave(weave).roundness }
 
-  const grids = [...sections].map(([section, positions]) => {
+  const grids = [...sections].filter(([section]) => !looped.has(section)).map(([section, positions]) => {
     const strands = !!layout.panels[positions[0]!.panel]!.strand
     const centres = positions.map((position) => applied(rectToUpright, { x: placed.x + position.x * placed.scale, y: placed.y + position.y * placed.scale }))
     // A fringe is a plain grid; under a peyote top its strands hang stepped, so on the top's own where that fits better.
@@ -163,16 +178,17 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
         return { row: found.row, column: found.column + base }
       },
       distance: (point) => {
-        const { x, y } = applied(rectToUpright, point)
-        return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom))
+        return distanceTo(applied(rectToUpright, point), { left, top, right, bottom })
       },
     }
     return part
   })
 
+  const at = (point: LayoutPoint) => grids.reduce((best, part) => (part.distance(point) < best.distance(point) ? part : best))
   return {
     all: grids,
     of: (column) => grids.find((part) => Math.abs(column - part.base) < PART_STRIDE / 2),
-    at: (point) => grids.reduce((best, part) => (part.distance(point) < best.distance(point) ? part : best)),
+    at,
+    gridless: (point) => loops.length > 0 && Math.min(...loops.map((box) => distanceTo(point, box))) < at(point).distance(point),
   }
 }

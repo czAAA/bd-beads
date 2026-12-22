@@ -329,6 +329,11 @@ function customSheet(project: Project, shape: FrameShapeId, settings: FrameSetti
   return { centre: { ...centre }, rows, columns, beads: {}, ...weave, shape, settings: read, ...(quarterTurns ? { quarterTurns } : {}) }
 }
 
+/** Where a Custom frame's beads lie in its layer's Bead, which says how many a Looped fringe's loop holds (ticket 1436). */
+function customGeometry(project: Project, sheet: FrameSheet, ref: FrameRef): LayerGeometry {
+  return frameGeometry({ ...sheet, cell: frameWeave(project, ref).cell })
+}
+
 /** A new Custom frame: its Frame shape, its size or all its settings, the Canvas position it goes round, any beads, its
  * Weave, a Starter's (ticket 0671), or else the first Technique its shape supports, and the quarters it lies turned at
  * (a Starter's shape standing as charted on a turned Canvas, ticket 0872). */
@@ -341,7 +346,7 @@ function placedCustomFrame(project: Project, placement: CustomPlacement, ref: Fr
   const turns = (placement.quarterTurns ?? quarterTurnOf(project) / 90) as QuarterTurns
   const settings = 'settings' in placement ? placement.settings : { [sizeSettingOf({ shape })!.id]: placement.size }
   const sheet = customSheet(project, shape, settings, tablePointOf(project, centre), turns || undefined, weave, ref)
-  return touchFrameSheet(project, { ...sheet, angle: 90 * turns, beads: beadsOn(beads, frameGeometry(sheet)), rowProgress: 0 }, { anew: true, frame: ref })
+  return touchFrameSheet(project, { ...sheet, angle: 90 * turns, beads: beadsOn(beads, customGeometry(project, sheet, ref)), rowProgress: 0 }, { anew: true, frame: ref })
 }
 
 /** A Custom frame laid out again from new settings round its own centre, as it lay in `before` (the Project itself, or
@@ -350,7 +355,7 @@ function placedCustomFrame(project: Project, placement: CustomPlacement, ref: Fr
 function resettled<T extends FrameSheet & { centre: TablePoint }>(project: Project, frame: T, settings: FrameSettings, quarterTurns: QuarterTurns | undefined, _before: Project, ref: FrameRef): Omit<T, 'quarterTurns' | 'folded'> & FrameSheet {
   const sheet = customSheet(project, frame.shape!, settings, frame.centre, quarterTurns, heldWeave(project, ref), ref)
   const { quarterTurns: _turned, folded: _folded, ...rest } = frame
-  const geometry = frameGeometry(sheet)
+  const geometry = customGeometry(project, sheet, ref)
   return { ...rest, ...sheet, ...refoldSheet(frame, (position) => geometry.hasPosition(position)) }
 }
 
@@ -376,12 +381,14 @@ function keptEdges<T extends FrameSheet & { centre: TablePoint }>(project: Proje
 
 /** A Custom frame laid out again in the Bead its layer now has in `after`, `before` with a Bead replaced (ticket 0723):
  * a round shape packs by its Bead, so its rectangle follows round its own centre, as a size change's does, every bead
- * keeping its name and colour. `after` itself without a Frame shape, or where its rectangle is as it was. */
+ * keeping its name and colour; a Looped fringe's loops hold as many as fit, the rest folding (ticket 1436). `after` itself
+ * without a Frame shape, or where the Bead is as deep and the rectangle as big as they were. */
 export function relaidInBead(before: Project, after: Project, ref: FrameRef): Project {
   const frame = frameById(after, ref)
   if (!frame || !frameShapeOf(frame)) return after
   const sheet = resettled(after, frame, frame.settings ?? {}, frame.quarterTurns, before, ref)
-  return sameFrame(frame, sheet) ? after : withFrameSheet(after, sheet, { frame: ref })
+  const depth = (project: Project) => frameWeave(project, ref).cell?.aspect
+  return depth(before) === depth(after) && sameFrame(frame, sheet) ? after : withFrameSheet(after, sheet, { frame: ref })
 }
 
 /** Rotate Frame on a Custom frame (ticket 0594): its layout a quarter turn further clockwise round its own centre, its

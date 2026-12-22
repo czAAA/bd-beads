@@ -142,6 +142,8 @@ export interface ColorsTranslations {
     // The Frame's Bead (ticket 0687): `{old}`/`{new}` as for the Canvas, then `{newSize}`/`{oldSize}` the Frame's
     // Estimated size in mm with the new Bead and the old.
     frameMessage: string
+    // The same for a Frame with a Looped fringe (ticket 1436), whose loops hold as many of the new Bead as fit.
+    frameLoopsMessage: string
     confirmButton: string
     /** After the Project's own Bead when the catalog's Bead of the same id has changed (ticket 534). */
     outdatedPostfix: string

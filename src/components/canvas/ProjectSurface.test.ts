@@ -25,6 +25,7 @@ import { toolCapabilities, type ToolCapabilities } from '../../domain/tool'
 import type { FrameAnchor } from '../../composables/tools/selectionBarPlacement'
 import { canvasOf, firstFrameId, frameOf, heldWeave, quarterTurnOf, withLayer, withRowMarks } from '../../domain/layerRecord'
 import { withFrameSheet } from '../../domain/frameSheet'
+import { frameWeave } from '../../domain/layerWeave'
 import { canvasRectCentre, coversOf } from '../../domain/sheets'
 import { findBead } from '../../domain/beads'
 import { scaledBead } from '../../testUtils/squareBead'
@@ -1587,6 +1588,28 @@ describe('ProjectSurface', () => {
         } finally {
           vi.useRealTimers()
         }
+      })
+
+      it('refuses the Select tool\'s press on a Looped fringe\'s loops, and takes one on its top (ticket 1436)', async () => {
+        const open = withFrameSheet(projectOf(60, 60, {}, 'brick'), undefined, { frame: FRAME_ID })
+        const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 6, topRows: 6, fringeStyle: 'looped' }, centre: { row: 15, column: 12 } } }, FRAME_ID)
+        if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
+        const { wrapper } = await mountSurface(placed.project, 1, { x: 0, y: 0 }, { tools: can({ tool: 'select', selects: true, selectsAnywhere: true }) })
+        const surface = wrapper.find('[data-testid="project-surface"]')
+        const view = surfaceView({ space: OPEN_SPACE, technique: 'brick', frame: { ...frameOf(placed.project)!, ...frameWeave(placed.project, FRAME_ID) }, rotation: 0, zoom: 1, scroll: { x: 0, y: 0 } })
+        const press = async (row: number, column: number) => {
+          const { x, y } = view.beadToPoint({ row, column }, FRAME_ID)!
+          await surface.trigger('pointermove', { clientX: x, clientY: y })
+          const refused = surface.classes().includes('project-surface--refused')
+          await surface.trigger('pointerdown', { clientX: x, clientY: y, button: 0, buttons: 1 })
+          await surface.trigger('pointerup')
+          return refused
+        }
+
+        expect(await press(1001, 0)).toBe(true)
+        expect(wrapper.emitted('cell-primary-down')).toBeUndefined()
+        expect(await press(1, 2)).toBe(false)
+        expect(wrapper.emitted('cell-primary-down')).toHaveLength(1)
       })
 
       it('takes no press on the expanded Frame\'s paper, which hides the Canvas round it (tickets 1194, 1260)', async () => {

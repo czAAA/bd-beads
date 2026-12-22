@@ -91,6 +91,7 @@ export interface PrintTranslations {
       firstCentre: string
       firstPoint: string
       firstBase: string
+      firstBaseLoops: string
       partsThenJoins: string
       /** A Kaleidocycle's note (ticket 0876): the chart is one face, and each other face is a Frame of its own. */
       faceNote: string

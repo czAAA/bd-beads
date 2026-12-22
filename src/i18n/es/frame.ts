@@ -136,6 +136,7 @@ export const frame: FrameTranslations = {
       topRows: { label: 'Filas superiores', less: 'Una fila menos', more: 'Una fila más', summary: { one: '{count} fila superior', many: '{count} de filas superiores', other: '{count} filas superiores' }, announce: 'Filas superiores: {count}' },
       fringeLength: { label: 'Largo del fleco', less: 'Una cuenta más corto', more: 'Una cuenta más largo', summary: { one: 'fleco {count}', many: 'fleco {count}', other: 'fleco {count}' }, announce: 'Largo del fleco: {count}' },
       fringeStep: { label: 'Escalón del fleco', less: 'Una cuenta menos de desnivel', more: 'Una cuenta más de desnivel', summary: { one: 'escalón {count}', many: 'escalón {count}', other: 'escalón {count}' }, announce: 'Escalón del fleco: {count}' },
+      loopDrop: { label: 'Caída del bucle', less: 'Una cuenta más corto', more: 'Una cuenta más largo', summary: { one: 'caída {count}', many: 'caída {count}', other: 'caída {count}' }, announce: 'Caída del bucle: {count}' },
       rounds: {
         label: 'Vueltas',
         less: 'Una vuelta menos',

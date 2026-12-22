@@ -1,4 +1,5 @@
 import type { GridPosition } from './grid'
+import { nestedLoops } from './loopedFringe'
 
 // A Custom frame's layout (ADR 0077, spec 0590): its panels and its bead positions, each with a centre and an angle, in
 // bead widths from the bounding rectangle's top left. A position is named by its round (row, from the centre) and its
@@ -23,6 +24,9 @@ interface LayoutPanel {
   order: number
   /** A Fringe earring's strand (ticket 0597): strung top to bottom in one pass, not in rows. */
   strand?: true
+  /** The two base beads a Looped fringe's loop joins (ticket 1436), by their places in the base row: a strand whose
+   * `positions` run in stringing order, from the first bead round to the second. */
+  loop?: readonly [number, number]
   /** The section of the piece it lies in, where one is drawn on apart from the rest: a Fringe earring's top, and its
    * fringe. A Fill keeps to its section, never spreading into another however their beads touch; none, one section. */
   section?: number
@@ -399,14 +403,17 @@ export function kiteLayout(rows: number, depth: number): FrameLayout {
  * earring about the middle of its top. */
 const MIRRORED_ACROSS: LayoutSymmetry = { fold: 1, line: 0 }
 
-/** A Fringe earring's settings (ticket 0597): its Width, its top's rows, and its strands' style, length and step. */
+/** A Fringe earring's settings (ticket 0597): its Width, its top's rows, and its strands' style and that style's sizes. */
 export interface FringeSettings {
   topWidth: number
   topRows: number
-  fringeStyle: 'straight' | 'v'
-  fringeLength: number
+  fringeStyle: 'straight' | 'v' | 'looped'
+  /** A straight or V fringe's longest strand; a Looped one has none. */
+  fringeLength?: number
   /** A V's slope (ticket 1431): how many beads longer a strand is than its neighbour out from the middle. */
   fringeStep?: number
+  /** A Looped fringe's straight beads on each side of a loop before it curves (ticket 1436). */
+  loopDrop?: number
   /** Two earrings side by side, the second named from this column on (a pair); one where left out. */
   pair?: boolean
 }
@@ -449,7 +456,7 @@ function fringeUpperEdge(base: number): number {
 
 /** The row a strand ends before, the fringe's bottom edge (StarterGallery card): level at the Fringe length straight; in a
  * V the Fringe length under the middle one or pair, a Fringe step higher a strand out from it. */
-function fringeBottomEdge({ topWidth, fringeStyle, fringeLength, fringeStep = DEFAULT_FRINGE_STEP }: FringeSettings, strand: number): number {
+function fringeBottomEdge({ topWidth, fringeStyle, fringeLength = 0, fringeStep = DEFAULT_FRINGE_STEP }: FringeSettings, strand: number): number {
   if (fringeStyle === 'straight') return fringeLength
   return fringeLength - fringeStep * Math.floor(Math.abs(strand - (topWidth - 1) / 2))
 }
@@ -524,11 +531,11 @@ function columnsTop({ topWidth, topRows }: FringeSettings, top: FringeTop, posit
 }
 
 /** A Fringe earring (tickets 0597, 0814): its top in brick stitch, loom or peyote, a strand hanging under each column of
- * its base, a Seam between. The top is a point tapering from the Width (cut off by fewer Top rows), over a full-width
- * body of the rest. Every bead lies upright. */
+ * its base or loops joining them two by two (ticket 1436), a Seam between. The top is a point tapering from the Width
+ * (cut off by fewer Top rows), over a full-width body of the rest. Every bead but a loop's lies upright. */
 export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TOP, depth = 1): FrameLayout {
-  const { topWidth, topRows, fringeStyle, fringeLength, fringeStep = DEFAULT_FRINGE_STEP, pair = false } = settings
-  return remembered(`fringe:${topWidth}:${topRows}:${fringeStyle}:${fringeLength}:${fringeStep}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}:${pair}`, () => {
+  const { topWidth, topRows, fringeStyle, fringeLength, fringeStep = DEFAULT_FRINGE_STEP, loopDrop = 0, pair = false } = settings
+  return remembered(`fringe:${topWidth}:${topRows}:${fringeStyle}:${fringeLength}:${fringeStep}:${loopDrop}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}:${pair}`, () => {
     const gap = fringeGap(top, depth)
     const under = depth / 2 + SEAM_UNDER_BASE
     const shift = topWidth + EARRING_GAP
@@ -545,7 +552,14 @@ export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TO
       const topPanel = panels.length
       panels.push({ part: topPanel, order: topPanel, section: 2 * index })
       for (let at = first; at < positions.length; at += 1) positions[at] = { ...positions[at]!, panel: topPanel }
-      for (let strand = 0; strand < topWidth; strand += 1) {
+      // Loops hang level, under the lower columns of a peyote top, so they lie round one centre.
+      const level = Math.max(...bases) * depth + depth / 2 + gap
+      for (const { from, to, beads } of fringeStyle === 'looped' ? nestedLoops(topWidth, loopDrop, depth) : []) {
+        const panel = panels.length
+        panels.push({ part: panel, order: panel, strand: true, section: 2 * index + 1, ...(from < to ? { loop: [from, to] as const } : {}) })
+        for (const { row, y, ...bead } of beads) positions.push({ ...bead, row: STRAND_ROW + row, panel, y: level + y })
+      }
+      for (let strand = 0; strand < (fringeStyle === 'looped' ? 0 : topWidth); strand += 1) {
         const panel = panels.length
         panels.push({ part: panel, order: panel, strand: true, section: 2 * index + 1 })
         const { start, end } = strandEnds(settings, bases[strand]!, strand)

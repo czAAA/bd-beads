@@ -221,6 +221,21 @@ describe('Word chart of a Custom frame (ticket 0594)', () => {
     ])
   })
 
+  it('lists a Looped fringe\'s loops after its top, the outermost first, each with the two base beads it joins (ticket 1436)', () => {
+    const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 5, topRows: 3, fringeStyle: 'looped' }, centre: { row: 20, column: 20 } } }, FRAME_ID)
+    if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
+    // The left half of every loop painted: read first, from the left base bead down.
+    const left = placed.project
+    const project = withLayers(onLayer(left, FRAME_ID, (view) => paintCells(view, view.geometry.positions().filter(({ row, column }) => row >= 1000 && column < 2), HEX.A)), { letters: true, paletteLetters: { [HEX.A]: 'A' } })
+    expect(wordChartOf(project, FRAME_ID)!.start).toBe('loops')
+    expect(words(project).slice(3)).toEqual([
+      '4 {"kind":"loop","number":1,"beads":[1,5]}: 3A,2*',
+      '5 {"kind":"loop","number":2,"beads":[2,4]}: 1A,1*',
+      '6 {"kind":"strand","number":3}: 1*',
+    ])
+  })
+
   it('lists a Star part by part and then its joins, each join a line with no runs', () => {
     const chart = wordChartOf(shaped('star', 2, () => false), frameIdIn(shaped('star', 2, () => false)))!
     expect(chart.start).toBe('parts')

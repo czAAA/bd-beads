@@ -309,6 +309,7 @@ const CASES: FitCase[] = [
   ['StarterGallery (Rings)', StarterGallery, { category: 'rings' }],
   ['StarterGallery (Bands)', StarterGallery, { category: 'bands' }],
   ['StarterSetup (V fringe)', StarterSetup, { starter: starterById('vFringe') }],
+  ['StarterSetup (Looped fringe)', StarterSetup, { starter: starterById('loopedFringe') }],
   ['StarterSetup (Ring)', StarterSetup, { starter: starterById('ringDiamonds'), project: framed }],
   ['StarterSetup (Band)', StarterSetup, { starter: starterById('bandPlaid') }],
   ['BeadColorList', BeadColorList, { colors: beadColors('ready') }],

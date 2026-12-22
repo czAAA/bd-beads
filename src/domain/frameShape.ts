@@ -16,14 +16,14 @@ export type FrameShapeId = 'triangle' | 'warpedSquare' | 'star' | 'kaleidocycle'
 
 /** A Custom frame's settings in numbers: Rounds from the centre (Triangle, Warped Square), Part size, the rounds of
  * each part (Star, Kaleidocycle), Rows from its point (Kite), or a Fringe earring's Width, Top rows, Fringe
- * length and, in a V, Fringe step. */
-export type FrameSettingName = 'rounds' | 'partSize' | 'rows' | 'topWidth' | 'topRows' | 'fringeLength' | 'fringeStep'
+ * length, in a V its Fringe step, and in a Looped fringe Loop drop in place of the length. */
+export type FrameSettingName = 'rounds' | 'partSize' | 'rows' | 'topWidth' | 'topRows' | 'fringeLength' | 'fringeStep' | 'loopDrop'
 
-/** How a Fringe earring's strands hang (ticket 0597): all one length, or in a V; looped comes later. */
+/** How a Fringe earring's strands hang (ticket 0597): all one length, in a V, or as nested loops (ticket 1436). */
 export type FringeStyle = FringeSettings['fringeStyle']
 
 /** The Fringe styles, in the order they are offered. */
-const FRINGE_STYLES: readonly FringeStyle[] = ['straight', 'v']
+const FRINGE_STYLES: readonly FringeStyle[] = ['straight', 'v', 'looped']
 
 /** A Custom frame's settings as the Frame holds them: what its panel builder lays it out from. */
 export type FrameSettings = Partial<Record<FrameSettingName, number>> & { fringeStyle?: FringeStyle; pair?: true }
@@ -86,9 +86,9 @@ export interface FrameShape extends FrameRules {
   styles?: readonly FringeStyle[]
   /** Whether it may be made as a pair, two of it side by side (`settings.pair`): a Fringe earring. */
   pairs?: true
-  /** The setting each side's resize handle drives (ticket 0814), the side of the shape as it stands upright; without
-   * them every handle steps its first setting. */
-  sides?: Readonly<Record<FrameEdge, FrameSettingName>>
+  /** The setting each side's resize handle drives (ticket 0814) with the settings it has, the side of the shape as it
+   * stands upright; without them every handle steps its first setting. */
+  sides?(settings: FrameSettings): Readonly<Record<FrameEdge, FrameSettingName>>
   /** Its numbered settings, each already within its range, kept to the values its layout takes together, a changed one
    * moved on the way it was changed from `before` (a Fringe earring's top, ticket 0814, and V fringe, ticket 0816);
    * without it every value in range is one. */
@@ -132,9 +132,12 @@ const KITE_ROWS: FrameSetting = { id: 'rows', labelKey: 'rows', min: 4, max: 243
 const TOP_WIDTH: FrameSetting = { id: 'topWidth', labelKey: 'topWidth', min: 3, max: 75, step: 1, default: 7, lossOnChange: true }
 /** As many as its point needs, and no more: the top is always a point (ticket 0814). */
 const TOP_ROWS: FrameSetting = { id: 'topRows', labelKey: 'topRows', min: 3, max: 75, step: 1, default: 6, lossOnChange: true }
-const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 4, max: 200, step: 1, default: 12, lossOnChange: true }
+const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 4, max: 200, step: 1, default: 12, lossOnChange: true, styles: ['straight', 'v'] }
 /** How many beads longer a V's strand is than its neighbour out from the middle (ticket 1431). */
 const FRINGE_STEP: FrameSetting = { id: 'fringeStep', labelKey: 'fringeStep', min: 1, max: 6, step: 1, default: DEFAULT_FRINGE_STEP, lossOnChange: true, styles: ['v'] }
+/** How many beads of a loop hang straight on each side before it curves (ticket 1436); its most keeps the widest pair
+ * under 30,000 beads. */
+const LOOP_DROP: FrameSetting = { id: 'loopDrop', labelKey: 'loopDrop', min: 0, max: 100, step: 1, default: 0, lossOnChange: true, styles: ['looped'] }
 
 /** What a Custom frame offers (ADR 0079, ticket 0669): every Frame action, each done through its shape, but Remove
  * row/column, which needs plain rows. */
@@ -227,10 +230,10 @@ const FRAME_SHAPES: Readonly<Record<FrameShapeId, FrameShape>> = {
   kite: frameShape('kite', 'row', { techniques: ['peyote'], settings: [KITE_ROWS], layout: ({ rows }, depth) => kiteLayout(rows!, depth) }),
   fringeEarring: frameShape('fringeEarring', 'row', {
     techniques: ['brick', 'peyote', 'loom'],
-    settings: [TOP_WIDTH, TOP_ROWS, FRINGE_LENGTH, FRINGE_STEP],
+    settings: [TOP_WIDTH, TOP_ROWS, FRINGE_LENGTH, FRINGE_STEP, LOOP_DROP],
     styles: FRINGE_STYLES,
     pairs: true,
-    sides: { left: 'topWidth', right: 'topWidth', top: 'topRows', bottom: 'fringeLength' },
+    sides: ({ fringeStyle }) => ({ left: 'topWidth', right: 'topWidth', top: 'topRows', bottom: fringeStyle === 'looped' ? 'loopDrop' : 'fringeLength' }),
     settle: settledFringe,
     renamed: (before, after, weave, side) => fringeRenamed(before as FringeSettings, after as FringeSettings, fringeTopOf(weave), side),
     layout: (settings, depth, weave) => fringeLayout(settings as FringeSettings, fringeTopOf(weave), depth),
@@ -357,7 +360,7 @@ export function changedSetting(change: FrameSettings): FrameSettingName {
 
 /** A Fringe earring's Fringe style as it keeps it, straight where none or an unknown one is stored; none for a Frame
  * whose shape has no styles. */
-function fringeStyleOf(frame: Pick<FrameSheet, 'shape' | 'settings'>): FringeStyle | undefined {
+export function fringeStyleOf(frame: Pick<FrameSheet, 'shape' | 'settings'>): FringeStyle | undefined {
   const styles = frameShapeOf(frame)?.styles
   if (!styles) return undefined
   return styles.find((style) => style === frame.settings?.fringeStyle) ?? styles[0]
@@ -466,10 +469,13 @@ function nearestStep(frame: Laid & Pick<FrameSheet, 'technique'>, settings: Fram
   const miss = (each: FrameSettings) => Math.abs(customFrameSize(frame.shape!, each, frame.quarterTurns, frame, frame.cell)[along] - asked[along])
   let best = settings
   for (const by of [1, -1]) {
+    let at = best
     for (;;) {
-      const next = changedSettings({ ...frame, settings: best }, { [name]: best[name]! + by })
-      if (sameSettings(next, best) || (held && next[held] !== best[held]) || miss(next) >= miss(best)) break
-      best = next
+      const next = changedSettings({ ...frame, settings: at }, { [name]: at[name]! + by })
+      if (sameSettings(next, at) || (held && next[held] !== best[held]) || miss(next) > miss(best)) break
+      // A step may leave the rectangle as it was (an odd Looped fringe's first Loop drop, ticket 1436): the next may not.
+      if (miss(next) < miss(best)) best = next
+      at = next
     }
   }
   return best
@@ -479,7 +485,7 @@ function nearestStep(frame: Laid & Pick<FrameSheet, 'technique'>, settings: Fram
  * shape. Its size setting steps, or where its sides drive their own (ticket 0814), the setting of the side of the shape
  * each of the `edges` a handle moved shows. */
 export function sizedSettings(frame: Laid & Pick<FrameSheet, 'rows' | 'columns' | 'technique'>, asked: GridDimensions, fit: SizeFit, edges?: readonly FrameEdge[]): FrameSettings | undefined {
-  const sides = frameShapeOf(frame)?.sides
+  const sides = frameShapeOf(frame)?.sides?.(settingsOf(frame)!)
   if (fit === 'nearest' && sides && edges) {
     const along = (edge: FrameEdge) => (edge === 'top' || edge === 'bottom' ? 'rows' : 'columns')
     const driven = (edge: FrameEdge) => sides[shapeSide(edge, frame.quarterTurns)]

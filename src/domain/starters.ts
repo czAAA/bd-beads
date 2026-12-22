@@ -13,7 +13,7 @@ import type { Background, Project } from './project'
 import { estimatedSizeMm } from './projectSize'
 import { addUsedColor, type PaletteCodes, type PaletteIds } from './palette'
 import { setPalette } from './paletteEdits'
-import { foxEarring } from './starterDesigns/foxEarring'
+import { foxEarring, type FoxSettings } from './starterDesigns/foxEarring'
 import { ombreShape } from './starterDesigns/ombreShape'
 import type { Role, RoleBead } from './starterDesigns/roles'
 import { delicaColors, type StarterColors, type StarterPalette } from './starterDesigns/starterColors'
@@ -295,7 +295,7 @@ function designRoles(starter: Starter, choice: StarterChoice, bead: Bead): RoleB
   }
   const settings = customSettings(starter, choice)
   const layout = frameLayoutOf({ shape: starter.shape, settings, ...weave })!
-  if (starter.pattern === 'fox') return foxEarring(layout, { topWidth: sizeIn(starter, choice.sizes, 'topWidth'), topRows: sizeIn(starter, choice.sizes, 'topRows'), fringeLength: sizeIn(starter, choice.sizes, 'fringeLength') })
+  if (starter.pattern === 'fox') return foxEarring(layout, settings as FoxSettings)
   return ombreShape(layout, starter.pattern === 'ombreTurning')
 }
 
