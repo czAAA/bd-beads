@@ -7,25 +7,22 @@ import { PAGE_SCOPE, scopeRoom, useShellScope } from '../ui/shellScope'
 /** Less than this much taller than its room is a rounding of the layout, not content to cut. */
 const ROUNDING_PX = 0.5
 
-/** What a popover beside the Tool pill is placed against: the tile that opened it, the pill, and the pill's edge. */
 export interface PillPopoverAnchor {
   tile: HTMLElement | undefined
   pill: HTMLElement | undefined
   position: PillPosition
 }
 
-/** Places a popover beside the Tool pill (ToolPill card; tickets 439, 0703): toward the canvas, centred on its tile,
- * clamped inside the screen; again when the window or its own size changes. The style for the popover's root, hidden
- * until placed. A control inside that asked to keep its place (`PlaceKeeper`, ticket 1092) stays put on the screen. */
+/** Toward the canvas, centred on its tile, clamped inside the screen; hidden until placed. A control inside that
+ * asked to keep its place (`PlaceKeeper`) stays put on the screen. */
 export function usePillPopoverPlacement(root: Ref<HTMLElement | undefined>, anchor: () => PillPopoverAnchor): Ref<Record<string, string>> {
   const style = ref<Record<string, string>>({ visibility: 'hidden' })
   const scope = useShellScope()
-  /** The control that keeps its place, and where it was in the room when it asked, in the popover's own px. */
+  /** Where the kept control was in the room when it asked, in the popover's own px. */
   let kept: { control: HTMLElement; left: number; top: number } | undefined
   const shift = ref(0)
   const roomAbove = ref(true)
 
-  /** The room the popover is placed in, and how its own px stand to the screen's. */
   function measure(el: HTMLElement) {
     const room = scopeRoom(scope)
     return { room, zoom: cssZoomOf(el) }
@@ -55,9 +52,8 @@ export function usePillPopoverPlacement(root: Ref<HTMLElement | undefined>, anch
     if (!el || !tileBox || !pillBox) return
     const css = getComputedStyle(document.documentElement)
     const px = (name: string) => parseFloat(css.getPropertyValue(name)) * (css.getPropertyValue(name).endsWith('rem') ? parseFloat(css.fontSize) : 1)
-    // In a boxed shell (ticket 0797) the box is the screen, and the popover, teleported into it, is placed from its corner;
-    // it is never taller than the box and scrolls inside itself past that, as it does past the screen (ticket 0820).
-    // Measured on screen, placed in the popover's own px, which CSS zoom draws larger (ticket 1071).
+    // In a boxed shell the box is the screen, and the popover, teleported into it, is placed from its corner. Measured
+    // on screen, placed in the popover's own px, which CSS zoom draws larger.
     const { room, zoom } = measure(el)
     const roomSize = { width: (room.right - room.left) / zoom, height: (room.bottom - room.top) / zoom }
     const edge = px('--float-edge')
@@ -92,9 +88,9 @@ export function usePillPopoverPlacement(root: Ref<HTMLElement | undefined>, anch
         el.style.maxHeight = maxHeight
         el.scrollTop = hidden
       }
-      // Sideways the popover stays too where it runs along the pill; what the screen or the pill's side leaves over,
-      // the control makes up by sitting further right in its row.
-      // Its own place in the row: where it is, less the margin it has now (read from it, as `shift` may not be drawn yet).
+      // Sideways the popover stays too where it runs along the pill; what is left over the control makes up by sitting
+      // further right in its row. Its own place: where it is, less the margin it has now (`shift` may not be drawn
+      // yet).
       const within = (box.left - own.left) / zoom - (parseFloat(getComputedStyle(kept.control).marginLeft) || 0)
       if (position === 'top' || position === 'bottom') left = Math.max(edge, Math.min(kept.left - within, roomSize.width - el.offsetWidth - edge))
       shift.value = Math.max(0, kept.left - (left + within))
@@ -104,8 +100,8 @@ export function usePillPopoverPlacement(root: Ref<HTMLElement | undefined>, anch
       roomAbove.value = top - edge >= roomSize.height - edge - (top + el.offsetHeight)
     }
     style.value = { left: `${left}px`, top: `${top}px`, ...(maxHeight ? { maxHeight } : {}) }
-    // Cut to a height, the popover keeps its size while what is inside it goes on growing (the Bead colors list as its
-    // rows come in): its parts are watched too, so it is placed again once they have grown.
+    // Cut to a height, the popover keeps its size while what is inside it goes on growing, so its parts are watched
+    // too.
     for (const part of el.children) resizeObserver?.observe(part)
   }
 
@@ -123,11 +119,11 @@ export function usePillPopoverPlacement(root: Ref<HTMLElement | undefined>, anch
     await nextTick()
     place()
     window.addEventListener('resize', onWindowResize)
-    // What opens inside the popover grows it (the Custom color picker, a Stepper row): place it again so it stays whole on screen.
+    // What opens inside the popover grows it: place it again so it stays whole on screen.
     resizeObserver = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(place)
     if (root.value) resizeObserver?.observe(root.value)
     // A popover cut to the screen keeps its size while what is inside grows (the Bead colors arriving after their list
-    // opened, which scroll inside it), so content coming or going places it again too.
+    // opened), so content coming or going places it again too.
     contentObserver = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(place)
     if (root.value) contentObserver?.observe(root.value, { childList: true, subtree: true })
   })

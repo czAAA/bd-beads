@@ -1,17 +1,14 @@
 import { onBeforeUnmount, ref } from 'vue'
 
-/** How far a mouse or pen moves before a press on a swatch becomes a drag; a touch holds this long instead, so a
- * swipe still scrolls the sheet. */
+/** How far a mouse or pen moves before a press on a swatch becomes a drag; a touch is held instead, so a swipe still
+ * scrolls the sheet. */
 const DRAG_THRESHOLD_PX = 5
 const TOUCH_HOLD_MS = 300
 /** A touch that moves this far before the hold ended is a scroll. */
 const TOUCH_SCROLL_PX = DRAG_THRESHOLD_PX * 2
 
-// Dragging a Palette swatch to another slot (ticket 398). A press becomes a drag once the pointer moves a few pixels
-// (touch: once held a moment); the swatch under the pointer on release is the target. `onMove(from, to)` gets slot
-// indexes. The click that ends a drag is swallowed through `consumeDrag()`.
+// `onMove(from, to)` gets slot indexes. The click that ends a drag is swallowed through `consumeDrag()`.
 export function useSwatchDrag(onMove: (from: number, to: number) => void, slotAt: (x: number, y: number) => number | undefined) {
-  /** The slot being dragged, and the slot it would land in right now; undefined outside a drag. */
   const draggingFrom = ref<number>()
   const hoverSlot = ref<number>()
   let pending: { slot: number; x: number; y: number; touch: boolean; id: number } | undefined
@@ -59,7 +56,6 @@ export function useSwatchDrag(onMove: (from: number, to: number) => void, slotAt
     if (from !== undefined && to !== undefined && to !== from) onMove(from, to)
   }
 
-  /** `@pointerdown` on a swatch. */
   function onPointerDown(event: PointerEvent, slot: number) {
     if (event.button !== 0) return
     stop()

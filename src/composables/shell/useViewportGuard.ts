@@ -4,10 +4,11 @@ import { isTypingInFormField } from './useKeyboardShortcuts'
 /** A visual viewport scale this close to 1 is no page zoom (Safari's own rounding). */
 const PAGE_ZOOM_TOLERANCE = 1.01
 
-/** How long iOS takes to give the keyboard's room back after a field loses focus; a check made sooner finds the view still moved. */
+/** How long iOS takes to give the keyboard's room back after a field loses focus; a check made sooner finds the view
+ * still moved. */
 const KEYBOARD_CLOSE_MS = 350
 
-/** Whether the page or the visual viewport has been moved off the screen's origin, with no page zoom to explain it. */
+/** With no page zoom to explain it. */
 function isMovedOff(): boolean {
   const viewport = window.visualViewport
   // Absent (undefined, not null) in older browsers and in jsdom, so test for it rather than against null.
@@ -15,9 +16,8 @@ function isMovedOff(): boolean {
   return window.scrollX !== 0 || window.scrollY !== 0 || panned
 }
 
-/** Keeps the view at the origin beside the Page zoom lock (ADR 0034): Safari can move it (focus, keyboard, gesture)
- * with nothing to scroll back, so when no field is being typed in it is put back; a page zoom is left alone.
- */
+/** Safari can move the view (focus, keyboard, gesture) with nothing to scroll back, so when no field is being typed
+ * in it is put back; a page zoom is left alone. */
 export function useViewportGuard() {
   let settleTimer: ReturnType<typeof setTimeout> | undefined
   let keyboardTimer: ReturnType<typeof setTimeout> | undefined

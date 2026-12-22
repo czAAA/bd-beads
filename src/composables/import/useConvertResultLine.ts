@@ -10,18 +10,17 @@ import { useI18n } from '../../i18n/useI18n'
 /** How long a result rests before a screen reader hears it, so not every step of a slider's move is said. */
 const ANNOUNCE_AFTER_MS = 600
 
-/** The panel's pinned result line (ConvertImage card D1, ticket 1353): the picture's file and size before the beads, the
- * grid and its size on step 3, the grid and its colors from step 4, with the beads needed on the last step, and what a screen reader hears of it. */
+/** The picture's file and size before the beads, the grid and its size on step 3, the grid and its colors from step
+ * 4, the beads needed on the last step. */
 export function useConvertResultLine() {
   const { t, locale } = useI18n()
   const wizard = useConvertImageWizardState()
   const words = computed(() => t.value.convertImage.wizard)
-  /** A picture is read and none is being read. */
   const ready = computed(() => wizard.hasPicture.value && !wizard.reading.value)
 
   const parts = computed(() => {
     if (!ready.value) return undefined
-    // Step 3 says the grid and its size: beads × the Bead as laid, a stagger's half bead not added (ticket 1354).
+    // A stagger's half bead is not added to the size.
     if (wizard.step.value === 'grid') {
       const { columns: w, rows: h } = wizard.dimensions.value
       const { width, height } = wizard.sizeCm.value
@@ -36,7 +35,6 @@ export function useConvertResultLine() {
     return blankParts(words.value.steps.beadsLine, { grid: `${columns}×${rows}`, colors })
   })
 
-  /** The beads the Project will hold and, where the Bead has a weight, about how much they weigh (BeadsNeeded card). */
   const beadsNeeded = computed(() => {
     if (!ready.value || wizard.step.value !== 'colorByColor') return undefined
     const count = groupThousands(wizard.beadCount.value, locale.value)

@@ -1,21 +1,19 @@
 import { computed, onBeforeUnmount, reactive, watch, type ComputedRef } from 'vue'
 
-/** What the fitting needs: the forms to try, best first; the room each has (most have the same); how wide the one
- * shown is; the elements whose size changes that width; and the labels the forms read. */
+/** `forms` are best first; `observed` are the elements whose size changes the width of the form shown. */
 export interface FittingFormDeps<F extends string> {
   forms: () => readonly F[]
   room: (form: F) => number
-  /** The width of the form shown now, read from the page; 0 where nothing is laid out (jsdom). */
+  /** 0 where nothing is laid out (jsdom). */
   measure: () => number
   observed: () => readonly (Element | null | undefined)[]
   /** What the forms' labels say, as one key: when it changes (a counter, a language), every width learnt is
-   * forgotten and the best form is measured again (ticket 0851). */
+   * forgotten. */
   labels: () => string
 }
 
-/** The first of the forms whose width fits its room (ticket 0658): the margin sheet's band row and title block step down
- * a form where the sheet is too narrow for them. Each form's width is learnt as it is shown, so a form not yet seen is
- * tried; none fitting gives none. A change of label forgets every width learnt (ticket 0851). */
+/** The first of the forms whose width fits its room. Each form's width is learnt as it is shown, so a form not yet
+ * seen is tried; none fitting gives none. */
 export function useFittingForm<F extends string>({ forms, room, measure, observed, labels }: FittingFormDeps<F>): ComputedRef<F | undefined> {
   const widths = reactive(new Map<F, number>()) as Map<F, number>
   const shown = computed(() => forms().find((form) => !((widths.get(form) ?? 0) > room(form))))

@@ -7,8 +7,8 @@ import { describeWeave, weaveSettings } from '../../domain/weave'
 import { weaveSettingWords } from '../../i18n/settingWords'
 import { useI18n } from '../../i18n/useI18n'
 
-/** A Frame's weave and the settings its Technique describes (ticket 0698), never named per Technique: each with its value
- * and, locked once a pass is done as a Drop moves the passes, its reason. For the margin sheet and the Frame popover. */
+/** The settings the Frame's Technique describes, never named per Technique. All are locked once a pass is done, as a
+ * Drop moves the passes. */
 export function useFrameSettings(project: () => Project, frame: () => FrameId) {
   const { t } = useI18n()
   const weave = computed(() => frameWeave(project(), frame()))

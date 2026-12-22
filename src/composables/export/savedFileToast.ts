@@ -3,16 +3,14 @@ import type { Translations } from '../../i18n/translations'
 import type { HandOver } from '../../services/fileDownload'
 import type { ShowToast } from '../ui/useToasts'
 
-/** The id every saved-file toast shows under, so a new save replaces the last one's toast. */
+/** One id for all, so a new save replaces the last one's toast. */
 const SAVED_FILE_TOAST = 'saved-file'
 
-/** How a file reached the device, which the toast says since the page never learns the folder (ticket 1139): by a
- * download link, through the share sheet, or written into a picked or Linked file. */
+/** How a file reached the device, which the toast says since the page never learns the folder. */
 export type SavedRoute = Extract<HandOver, 'downloaded' | 'shared'> | 'written'
 
-/** The one toast every file that reaches the device shows (ticket 0859), naming it and where it went by its route
- * ("Saved to Downloads: sunflower.png", ticket 1139). One maker, so no save words its own. A share refused for want of a
- * fresh tap names the file with Save as its action, and says where once that tap lands. */
+/** One maker, so no save words its own. A share refused for want of a fresh tap names the file with Save as its
+ * action, and says where once that tap lands. */
 export function savedFileToast(show: ShowToast, messages: () => Translations) {
   function saved(fileName: string, route: SavedRoute) {
     show(SAVED_FILE_TOAST, fillBlanks(messages().saveBox.savedFile[route], { file: fileName }), 'success')

@@ -6,9 +6,9 @@ export interface SignInPromptDeps extends Pick<FlowDeps, 'messages' | 'showToast
   signIn: AppSignIn
 }
 
-/** The host's sign-in has run out under an app opened from the device, where its sign-in page is never met (ticket
- * 1041, ADR 0045): a toast that stays offers Renew access ("Sign in" is the openbeads account's alone, ticket 0078).
- * Without it the check for a newer version and Send feedback fail with nothing saying why. */
+/** An app opened from the device never meets the host's sign-in page (ADR 0045), so without this toast the check for
+ * a newer version and Send feedback fail with nothing saying why. It says Renew access: "Sign in" is the openbeads
+ * account's alone. */
 export function useSignInPrompt({ signIn, messages, showToast }: SignInPromptDeps) {
   const stopListening = signIn.onRunOut(() => {
     const t = messages()

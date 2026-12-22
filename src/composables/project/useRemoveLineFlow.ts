@@ -10,14 +10,11 @@ import type { Locale, Translations } from '../../i18n/translations'
 import type { EditFn } from './useEdit'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What Remove line needs from the app shell: the open Project, Edit, the Selection, the dialog registry and the words
- * its question is put in. */
 export interface RemoveLineFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'locale' | 'dialogs'> {
   edit: EditFn
   selection: () => Selection | undefined
 }
 
-/** The Remove line dialog's title and message for the domain's question. */
 function promptFor(asked: RemoveLineQuestion, t: Translations, locale: Locale): { title: string; message: string } {
   const words = t.removeLine
   if (asked.kind === 'across-rows') {
@@ -27,22 +24,19 @@ function promptFor(asked: RemoveLineQuestion, t: Translations, locale: Locale): 
   return { title: words.rowTitle, message: asked.shifts ? `${finished} ${words.rowsShift}` : finished }
 }
 
-/** The Frame a Remove line acts on (ticket 1218): the one the Selection is on, else the first. */
 function lineFrame(project: Project | undefined, selection: Selection | undefined): FrameRef {
   return selection && isFrameLayer(selection.layer) ? selection.layer : firstFrameId(project)
 }
 
-// "Remove line" (tickets 123, 199, 0647; ADRs 0020, 0026, 0055): takes the selected row or column out of the Frame the
-// Selection is on as one Edit, resetting Selection. Where it touches finished rows the domain has a question, asked
-// first. Deps are lazy.
+// One Edit, resetting Selection. Where the line touches finished rows the domain has a question, asked first. Deps are
+// lazy.
 export function useRemoveLineFlow(deps: RemoveLineFlowDeps) {
-  /** Whether Remove line applies right now: the Tools group's own enabled state. */
   const canRemoveSelectedLine = computed(() => {
     const project = deps.currentProject()
     return !!project && !removeLineRefusal(project, deps.selection(), lineFrame(project, deps.selection()))
   })
 
-  /** The question the Remove line dialog shows; the line it asks about waits in `pending`. */
+  /** The line it asks about waits in `pending`. */
   const question = deps.dialogs.question<RemoveLineQuestion>('remove-line')
   let pending: Selection | undefined
 
@@ -50,7 +44,6 @@ export function useRemoveLineFlow(deps: RemoveLineFlowDeps) {
     deps.edit('frame', (project) => removeSelectedLine(project, selection, lineFrame(project, selection)))
   }
 
-  /** Remove line: at once, or after the question where the line touches finished rows (ticket 0647). */
   function onRemoveSelectedLine() {
     const selection = deps.selection()
     const project = deps.currentProject()
@@ -63,7 +56,7 @@ export function useRemoveLineFlow(deps: RemoveLineFlowDeps) {
     remove(selection)
   }
 
-  /** The question answered Yes: the line goes, and with it any finished passes it held, as one Undo step. */
+  /** Any finished passes the line held go with it, as one Undo step. */
   function confirmRemoveLine() {
     const selection = pending
     pending = undefined
@@ -71,13 +64,11 @@ export function useRemoveLineFlow(deps: RemoveLineFlowDeps) {
     remove(selection)
   }
 
-  /** The question answered No: nothing changes. */
   function cancelRemoveLine() {
     pending = undefined
     question.value = undefined
   }
 
-  /** What the Remove line dialog says while it is asked. */
   const removeLinePrompt = computed(() => question.value && promptFor(question.value, deps.messages(), deps.locale()))
 
   return { canRemoveSelectedLine, onRemoveSelectedLine, removeLinePrompt, confirmRemoveLine, cancelRemoveLine }

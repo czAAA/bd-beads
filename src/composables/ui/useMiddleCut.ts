@@ -3,14 +3,12 @@ import { middleCut } from '../../domain/middleCut'
 import { useElementSize } from './useElementSize'
 
 export interface MiddleCut {
-  /** The text as it shows: whole, or cut in the middle. */
   shown: Readonly<Ref<string>>
-  /** Whether it is cut, so the whole text goes in a Tooltip. */
   cut: Readonly<Ref<boolean>>
 }
 
-/** `text()` on one line of `line`, in its font: cut in the middle when the line is too short for it (ticket 0929), and
- * measured again when the line changes width or the fonts load. Whole where nothing can measure it (a test DOM). */
+/** Measured in the line's font, again when it changes width or the fonts load. Whole where nothing can measure it (a
+ * test DOM). */
 export function useMiddleCut(line: Ref<HTMLElement | undefined>, text: () => string): MiddleCut {
   const { width } = useElementSize(line)
   let measuring: CanvasRenderingContext2D | null | undefined

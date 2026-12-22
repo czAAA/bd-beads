@@ -1,9 +1,8 @@
 import { nextTick, reactive, watch, type Ref } from 'vue'
 import { useElementSize } from './useElementSize'
 
-/** Which labels in `box` are left out because their word has no room beside the rest of its row (ticket 0864): each
- * label is marked `data-fit-label="<key>"`, and a left-out one stays laid out, hidden, so its row keeps its icon, the word
- * moves to the icon's Tooltip and the room is measured again whenever the box changes size or `words` change. */
+/** Each label is marked `data-fit-label="<key>"`. A left-out one stays laid out, hidden, so its row keeps its icon
+ * and the room can be measured again whenever the box changes size or `words` change. */
 export function useLabelsThatFit(box: Ref<HTMLElement | undefined>, words: () => unknown): Readonly<Record<string, boolean>> {
   const cut = reactive<Record<string, boolean>>({})
   const { width } = useElementSize(box)

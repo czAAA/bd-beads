@@ -1,6 +1,5 @@
-// Eats the click that follows a press an overlay swallowed (sheet or popover closing on an outside press). It outlives
-// the overlay (which unmounts before the click lands) and drops away at the next press, so a press that never clicks
-// leaves nothing behind.
+// Eats the click that follows a press an overlay swallowed. It outlives the overlay (which unmounts before the click
+// lands) and drops away at the next press, so a press that never clicks leaves nothing behind.
 export function swallowNextClick(): void {
   const stop = (event: Event) => {
     event.stopPropagation()

@@ -1,14 +1,12 @@
 import { onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
 
-/** What the editor's strip gives up for its tools to all show, in the order it does (CanvasStrip card, Room): the Menu
- * word, the wordmark, the Language code, Buy me a coffee; then the Project's name with the centred layout (`compact`);
- * then the logo; last the buttons' own width (`tight`). */
+/** What the editor's strip gives up for its tools to all show, in the order it does; `compact` is the Project's name
+ * with the centred layout, `tight` the buttons' own width. */
 const STRIP_FIT_STEPS = ['menu-word', 'wordmark', 'language-code', 'coffee', 'compact', 'logo', 'tight'] as const
 
 /** A pixel of rounding is not a lack of room. */
 const SLACK = 1
 
-/** Takes the steps one at a time until `fits` says so, or none is left. */
 function fitStrip(apply: (taken: string) => void, fits: () => boolean): void {
   for (let count = 0; count <= STRIP_FIT_STEPS.length; count++) {
     apply(STRIP_FIT_STEPS.slice(0, count).join(' '))
@@ -16,16 +14,15 @@ function fitStrip(apply: (taken: string) => void, fits: () => boolean): void {
   }
 }
 
-/** Whether all of the strip is inside it and its tools need no scrolling. True where nothing is laid out (jsdom). */
+/** True where nothing is laid out (jsdom). */
 function allShown(strip: HTMLElement, row: HTMLElement, last: HTMLElement): boolean {
   if (!strip.clientWidth) return true
   const end = strip.clientWidth - parseFloat(getComputedStyle(strip).paddingRight)
   return row.scrollWidth <= row.clientWidth + SLACK && last.offsetLeft + last.offsetWidth <= end + SLACK
 }
 
-/** Keeps the strip's `data-fit` at the fewest steps that show all its tools, while `enabled`. It is set on the element,
- * not through the template, so a step can be tried and measured within one frame. Measured again when the strip's size
- * changes, when the fonts arrive and when `content` (what changes the words' widths) does. */
+/** Set on the element, not through the template, so a step can be tried and measured within one frame. `content` is
+ * what changes the words' widths. */
 export function useStripFit(
   { strip, row, last }: { strip: Ref<HTMLElement | undefined>; row: Ref<HTMLElement | undefined>; last: Ref<HTMLElement | undefined> },
   { enabled, content }: { enabled: () => boolean; content: () => unknown },

@@ -28,60 +28,47 @@ import { useConvertFinishes } from '../import/useConvertFinishes'
 import type { EditFn } from './useEdit'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** The fewest positions a side Convert to beads takes (ReferenceImage card); the most is the Large Schema limit, past
- * which Convert image is the way. */
+/** The fewest positions a side Convert to beads takes; the most is the Large Schema limit, past which Convert image
+ * is the way. */
 const MIN_SIDE = 4
 
-/** Why Convert to beads is off: the picture covers too few positions a side, or too many. */
 export type ConvertOff = 'too-small' | 'too-big'
 
-/** What All settings hands Convert image (ConvertImage card, From the reference image): the picture, the size it
- * covers and where, the Canvas's Bead and Weave, Exact or the catalog chosen and the color count. The picture is always
- * hidden after (ticket 1339). */
 export interface AllSettingsRequest {
   picture: Blob
   name: string
-  /** Where the picture's kept part lies on the Canvas grid, in beads (ticket 1354). */
+  /** Where the picture's kept part lies on the Canvas grid, in beads. */
   lie: CanvasLie
-  /** The kept part, as fractions of the picture; none for all of it. */
   crop?: ReferenceCrop
   source: ColorSource
   colors: number
   finishes: Finish[]
 }
 
-/** What the picture bar needs from the app shell: the open Project and its Edit and Undo, the picture as it lies now
- * (a drag's place as it goes) with its bytes, how pixels and catalogs are read, the picture's shown switch, the Frame
- * flow's Set Frame around and Convert image's All settings. */
 export interface PictureBarFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'locale' | 'showToast'> {
-  /** What reduces the picture's colors (ticket 1163); the tests count its requests. */
+  /** The tests count its requests. */
   reducer?: ColorReducer
   edit: EditFn
   onUndo: () => void
-  /** The reference image's place now: a drag's as it goes, else the saved one. */
   place: () => ReferencePlace | undefined
-  /** The part of the picture that shows now, a crop drag's as it goes (ticket 1340); none for the whole picture. */
   crop: () => ReferenceCrop | undefined
-  /** The open Project's picture, its stored bytes. */
   picture: () => Blob | undefined
   decodePixels: (blob: Blob) => Promise<PixelData>
   loadCatalog: (id: string) => Promise<ColorCatalog>
   setShown: (shown: boolean) => void
-  /** The reference image's place saved (a view, no Undo step): Add to Canvas at another Width resizes it. */
+  /** A view, no Undo step: Add to Canvas at another Width resizes the picture. */
   setPlace: (place: ReferencePlace) => void
   setFrameAround: (frame: Rect) => void
   openAllSettings: (request: AllSettingsRequest) => void
   announce: (text: string) => void
 }
 
-/** The picture bar's two actions on the reference image (ReferenceImage card, ticket 0883): the size it covers, Set
- * Frame around the picture, and Convert to beads with its popover, live preview, one Undo step and toast. */
 export function usePictureBarFlow(deps: PictureBarFlowDeps) {
-  /** The Convert to beads popover is open: the picture is drawn as the beads it will make. */
+  /** The picture is drawn as the beads it will make. */
   const converting = ref(false)
-  /** The colors the beads are made from (ticket 1339): the picture's own at every opening, else a Color catalog. */
+  /** The picture's own at every opening, else a Color catalog. */
   const source = ref<ColorSource>('exact')
-  /** The Colors stepper's choice, kept from one opening to the next; none is 12, or every color where that is fewer. */
+  /** Kept from one opening to the next; none is 12, or every color where that is fewer. */
   const chosenColors = ref<number>()
   const { catalogs, readAll } = useColorCatalogs(deps.loadCatalog)
   const pixels = shallowRef<{ blob: Blob; data: PixelData }>()
@@ -98,15 +85,13 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     const now = deps.place()
     return !!saved && !!now && (!samePlace(saved.place, now) || !sameCrop(saved.crop, deps.crop()))
   })
-  /** The positions the picture's kept part covers where it rests, at its saved place: what Convert to beads makes its beads from.
-   * Not a drag's place as it goes: making the beads again takes far longer than a frame of the drag, so every move
-   * held the app (ticket 1160). */
+  /** At the picture's saved place, not a drag's as it goes: making the beads again takes far longer than a frame of
+   * the drag. */
   const restingCover = computed(() => {
     const project = deps.currentProject()
     const image = project?.referenceImage
     return project && image ? pictureCover(canvasWeave(project), image.place, referenceHeight(image), image.crop) : undefined
   })
-  /** The positions the picture covers as it lies now, a drag's place as it goes, and the box round them. */
   const cover = computed(() => {
     const project = deps.currentProject()
     const place = deps.place()
@@ -115,13 +100,12 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     return dragging.value ? pictureCover(canvasWeave(project), place, referenceHeight({ picture, place }), deps.crop()) : restingCover.value
   })
   const box = computed(() => cover.value?.box)
-  /** The Frame Set Frame around the picture makes: the box, its top and left on a whole stitch. */
   const frameBox = computed(() => {
     const project = deps.currentProject()
     return box.value && project ? wholeStitches(heldWeave(project, 'canvas'), box.value) : undefined
   })
 
-  /** The size in words: "26×18" and its measure through the Canvas's Bead. */
+  /** "26×18" and its measure through the Canvas's Bead. */
   const size = computed(() => {
     const at = box.value
     if (!at) return undefined
@@ -131,14 +115,12 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     return { grid: `${at.columns}×${at.rows}`, measure }
   })
 
-  /** Why a picture covering this box can't be converted, if it can't. */
   function offFor(at: Rect | undefined): ConvertOff | undefined {
     if (!at || at.columns < MIN_SIDE || at.rows < MIN_SIDE) return 'too-small'
     return at.columns > LARGE_SCHEMA_BEADS || at.rows > LARGE_SCHEMA_BEADS ? 'too-big' : undefined
   }
   const convertOff = computed(() => offFor(box.value))
 
-  /** The catalog the colors come from, once loaded. */
   const catalog = computed(() => (source.value === 'exact' ? undefined : catalogs.value.get(source.value)))
   const catalogCodes = computed(() => (catalog.value ? catalogTargets(catalog.value, bead.value.size) : []))
   // Under the picture's own colors the Finish list counts the Bead's catalog, else the first, and changes nothing.
@@ -150,10 +132,10 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   const finishes = useConvertFinishes({ source, sourceTargets: finishTargets })
   const targets = computed(() => {
     if (source.value === 'exact') return undefined
-    // Until its catalog has loaded, or if it won't, the Bead's default colors stand in, as Convert image does.
+    // Until its catalog has loaded, or if it won't, the Bead's default colors stand in.
     return catalogCodes.value.length > 0 ? finishes.targets.value : builtInTargets(defaultPalette(bead.value.id))
   })
-  /** The catalog the targets are codes of: none while the Bead's default colors stand in, or under Exact. */
+  /** None while the Bead's default colors stand in, or under Exact. */
   const codesOf = computed(() => (catalogCodes.value.length > 0 ? catalog.value?.id : undefined))
 
   const sampled = computed(() => {
@@ -164,15 +146,13 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     return sampledColors(read.data, at.positions)
   })
   const colorsSampled = computed(() => (sampled.value ? sampledColorCount(sampled.value) : 1))
-  /** Every color the picture's beads sample, at most 256: the Colors stepper's most. */
   const colorsMax = computed(() => Math.max(1, Math.min(MAX_IMAGE_COLORS, colorsSampled.value)))
-  /** Whether the picture has more colors than that, so the Info says so. */
   const colorsCapped = computed(() => colorsSampled.value > MAX_IMAGE_COLORS)
   const colors = computed(() => Math.min(colorsMax.value, chosenColors.value ?? DEFAULT_MAX_IMAGE_COLORS))
   /** Fewer codes left in the ticked Finishes than colors asked: as many colors come out as there are codes. */
   const finishesShort = computed(() => finishes.asked(colors.value) < colors.value)
   const counted = computed(() => sampled.value && sampledCounts(sampled.value))
-  // The reduction runs off the main thread (ticket 1163); the conversion before it stays until the new one is made.
+  // Off the main thread; the conversion before it stays until the new one is made.
   const { reduced, reducing } = useColorReduction(() => conversionRequest(counted.value?.counts ?? new Map(), finishes.asked(colors.value), targets.value), deps.reducer)
   const finished = shallowRef<ReferenceConversion>()
   watch(
@@ -184,8 +164,8 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
   )
   const conversion = computed(() => (sampled.value ? finished.value : undefined))
 
-  /** The open Project as Convert would leave it, beads the rows marked done or the margin hold left out: the preview.
-   * None while the picture is dragged: it shows as itself until it is let go and its beads are made again. */
+  /** The open Project as Convert would leave it, without the beads the rows marked done or the margin hold back.
+   * None while the picture is dragged: it shows as itself until its beads are made again. */
   const previewProject = computed(() => {
     const project = deps.currentProject()
     const made = conversion.value
@@ -204,8 +184,7 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     if (deps.picture() === blob) pixels.value = { blob, data }
   }
 
-  /** Convert to beads pressed: the popover opens on the picture's own colors and the colors count chosen last (ticket
-   * 1339); off while the picture is too small or big. */
+  /** On the picture's own colors and the colors count chosen last. */
   function open(): void {
     if (convertOff.value || converting.value) return
     source.value = 'exact'
@@ -226,8 +205,8 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     chosenColors.value = Math.max(1, Math.min(colorsMax.value, Math.round(count)))
   }
 
-  /** Convert {n} beads: the beads laid where the picture lies as one Undo step, the picture hidden when asked (a view
-   * change, no step), and a toast whose Undo takes the beads back and shows the picture again. */
+  /** One Undo step; hiding the picture is a view change, no step. The toast's Undo takes the beads back and shows
+   * the picture again. */
   function convert(): void {
     const made = conversion.value
     if (!made || reducing.value || convertOff.value) return
@@ -237,20 +216,17 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     told(made.changes.length, made.colors.length)
   }
 
-  /** Convert image's Add to Canvas (ticket 0883): its beads laid where the picture lay when All settings was pressed, as
-   * Convert does with the codes its colors carry, one Undo step, the same toast. */
+  /** Where the picture lay when All settings was pressed; one Undo step. */
   function addGrid(grid: Grid, laid: { corner: GridPosition; scale: number }, codes: PaletteCodes): void {
     const changes = gridChanges(grid, laid.corner)
     const outcome = deps.edit('drawing', (project) => withConvertedBeads(project, changes, codes))
     if (outcome.kind !== 'applied') return
-    // At another Width the picture is that much bigger or smaller on the Canvas, about its top-left corner (ticket 1354).
+    // At another Width the picture is that much bigger or smaller on the Canvas, about its top-left corner.
     const image = deps.currentProject()?.referenceImage
     if (image && Math.abs(laid.scale - 1) > 1e-6) deps.setPlace(placeResized(image, laid.scale))
     told(changes.length, new Set(changes.map((change) => change.color)).size)
   }
 
-  /** What a conversion says once it is on the Canvas, from here or from Convert image's Add to Canvas: the picture is
-   * hidden (ticket 1339), and Undo shows it again. */
   function told(beads: number, colorCount: number): void {
     const words = deps.messages().referenceImage.convert
     deps.setShown(false)
@@ -265,7 +241,6 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     })
   }
 
-  /** All settings: the popover goes and Convert image opens with this picture, size, match and color count. */
   function allSettings(): void {
     const blob = deps.picture()
     const at = box.value
@@ -284,7 +259,6 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     deps.openAllSettings(request)
   }
 
-  /** Set Frame around the picture: the Frame round the positions the picture covers (the Frame flow's Add or Replace). */
   function frameAround(): void {
     if (frameBox.value) deps.setFrameAround(frameBox.value)
   }
@@ -297,7 +271,6 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     },
   )
 
-  /** The words a count of beads takes in the popover. */
   const convertLabel = computed(() => plural(deps.locale(), conversion.value?.changes.length ?? 0, deps.messages().referenceImage.convert.button))
   const replacedLabel = computed(() => (replaced.value > 0 ? plural(deps.locale(), replaced.value, deps.messages().referenceImage.convert.replaces) : undefined))
   return {
@@ -319,7 +292,6 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     colorsMax,
     colorsCapped,
     conversion,
-    /** Whether the colors are being reduced (ticket 1163): the popover shows a loading state, Convert waits. */
     reducing,
     previewProject,
     replaced,

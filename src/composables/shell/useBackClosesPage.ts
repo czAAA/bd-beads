@@ -1,15 +1,13 @@
 import { onScopeDispose, watch, type Ref } from 'vue'
 import type { AppPageId } from './useAppPage'
 
-/** What the hook needs: the App page showing, and that page's Close, which may ask first. */
 export interface BackClosesPageDeps {
   page: Ref<AppPageId>
   close: () => unknown
 }
 
-/** The browser's Back on an App page other than the editor is that page's Close (ticket 0861): opening the page puts
- * one entry on the tab's history, so Back stays in the app and closes the page, which may ask the person first; staying
- * keeps the entry. A page that goes any other way (Close, Create, a Menu action) takes its entry off again. */
+/** Opening a page puts one entry on the tab's history, so the browser's Back stays in the app and closes the page,
+ * which may ask the person first; staying keeps the entry. A page that goes any other way takes its entry off again. */
 export function useBackClosesPage(deps: BackClosesPageDeps) {
   /** Whether the page's entry is on the history now. */
   let pushed = false
@@ -42,8 +40,7 @@ export function useBackClosesPage(deps: BackClosesPageDeps) {
       return
     }
     if (!pushed) return
-    // The browser took the page's entry off: put it back at once, so a second Back while the page asks is Close again,
-    // and Close; a page that goes takes it off as any other leave does.
+    // The browser took the page's entry off: put it back at once, so a second Back while the page asks is Close again.
     push()
     deps.close()
   }

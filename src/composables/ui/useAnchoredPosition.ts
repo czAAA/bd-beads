@@ -3,17 +3,17 @@ import { onBeforeUnmount, ref, type Ref } from 'vue'
 import { cssZoomOf } from './cssZoom'
 import { PAGE_SCOPE, scopeRoom, useShellScope } from './shellScope'
 
-/** `fixed` at a place; `right: auto` so a popup's own CSS `right` (an end-aligned Menu) doesn't stretch it. */
+/** `right: auto` so a popup's own CSS `right` (an end-aligned Menu) doesn't stretch it. */
 const fixedAt = (top: number, left: number) => ({ position: 'fixed', top: `${top}px`, left: `${left}px`, right: 'auto' })
 
-/** Clear until it has its place (not `visibility: hidden`, which can't take focus), so no frame shows it at the window's corner (ticket 0804). */
+/** Clear, not `visibility: hidden`, which can't take focus; so no frame shows it at the window's corner. */
 const unplaced = { ...fixedAt(0, 0), opacity: '0' }
 
-/** Whether this browser has popovers (a test DOM may not). */
+/** A test DOM may have no popovers. */
 const topLayer = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
 
-/** Puts a popup marked `popover` in the top layer, as the Tooltip's bubble is, where no ancestor's `transform` (the
- * margin sheet's scale, ticket 0698) shrinks it or moves it; a browser without popovers keeps it where it is. */
+/** In the top layer no ancestor's `transform` (the margin sheet's scale) shrinks or moves the popup; a browser
+ * without popovers keeps it where it is. */
 function raise(popup: HTMLElement): void {
   if (!topLayer || !popup.hasAttribute('popover') || popup.matches(':popover-open')) return
   try {
@@ -23,20 +23,18 @@ function raise(popup: HTMLElement): void {
   }
 }
 
-// Places a popup 4px under its button (Menu card) with Floating UI, `fixed` from its first render so it never pushes the
-// button aside in its row (ticket 0681), since the left column scrolls and would clip it. Opens on the other side when no
-// room on its own, stays inside the window (or a boxed shell's box, ticket 0797), follows the button while it moves.
+// `fixed` from its first render, so the popup never pushes the button aside in its row and a scrolling column doesn't
+// clip it.
 export function useAnchoredPosition(
   anchor: Ref<HTMLElement | undefined>,
   popup: Ref<HTMLElement | undefined>,
   align: () => 'start' | 'end',
   side: () => 'below' | 'above' = () => 'below',
-  /** How far down the screen the popup may reach, when it gives a place (the bottom bar's top, ticket 0850). */
+  /** How far down the screen the popup may reach, when it gives a place (the bottom bar's top). */
   floor: () => number | undefined = () => undefined,
 ) {
   const style = ref<Record<string, string>>(unplaced)
-  /** How tall the popup may be below its top, inside a boxed shell's box (ticket 0797) or above the floor; none on the
-   * page with no floor. */
+  /** Below the popup's top, inside a boxed shell's box or above the floor; none on the page with no floor. */
   const roomBelow = ref<number>()
   const scope = useShellScope()
   const GAP = 4
@@ -51,9 +49,8 @@ export function useAnchoredPosition(
     if (!button || !list) return
     raise(list)
     const room = scopeRoom(scope)
-    // Floating UI measures on screen; the popup is placed in its own px, which CSS zoom draws larger (ticket 1071).
+    // Floating UI measures on screen; the popup is placed in its own px, which CSS zoom draws larger.
     const zoom = cssZoomOf(list)
-    // At least as wide as the button it hangs from.
     const minWidth = `${button.getBoundingClientRect().width / zoom}px`
     if (list.style.minWidth !== minWidth) list.style.minWidth = minWidth
     const placement: Placement = `${side() === 'above' ? 'top' : 'bottom'}-${align() === 'end' ? 'end' : 'start'}`
@@ -83,7 +80,7 @@ export function useAnchoredPosition(
     const list = popup.value
     if (!button || !list) return
     style.value = unplaced
-    // Also follows a button a canvas pan or zoom moves without a `scroll` (ticket 0698): it watches the button's box.
+    // Also follows a button a canvas pan or zoom moves without a `scroll`.
     stopUpdating = autoUpdate(button, list, () => void place())
   }
 
@@ -93,6 +90,5 @@ export function useAnchoredPosition(
   }
 
   onBeforeUnmount(stop)
-  /** `place` again where the button moves, when not following. */
   return { style, roomBelow, follow, stop, place: () => void place() }
 }

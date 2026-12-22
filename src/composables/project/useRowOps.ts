@@ -6,49 +6,39 @@ import type { Project } from '../../domain/project'
 import { rowProgressAnnouncement } from '../../i18n/rowProgressWords'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What the row-level operations need from the app shell: the open Project and its write path. */
 export interface RowOpsDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast' | 'dialogs'> {
   replaceProject: (project: Project) => void
-  /** The announcer: each move of the row pointer is said in the counter's words (ticket 0934). */
   announce?: (text: string) => void
 }
 
-/** A press of Row done or Row not done that moved the pointer (ticket 0730): what the Pattern's motion plays from.
- * Opening a Project, Undo, Redo and Reset progress move the pointer too, and play nothing. */
+/** What the Pattern's motion plays from. Opening a Project, Undo, Redo and Reset progress move the pointer too, and
+ * play nothing. */
 export interface RowPress {
   /** Tells this press from the one before. */
   id: number
-  /** The Frame whose pointer it moved (ticket 1220): the glints play on that Frame's beads. */
   frame: FrameRef
-  /** Row done, or Row not done. */
   done: boolean
-  /** The pass it left and the one it reached. */
   from: number
   to: number
-  /** Whether it marked the last pass: Pattern done plays once. */
   patternDone: boolean
 }
 
-/** The Row progress controls (tickets 32, 171, 201; ADR 0020): not grid edits, so no undo step and no dependency on
- * history. Deps are lazy. */
+/** Not grid edits, so no undo step and no dependency on history. Deps are lazy. */
 export function useRowOps(deps: RowOpsDeps) {
-  /** The last press, until something stops its motion (ticket 0730). */
   const rowPress: ShallowRef<RowPress | undefined> = shallowRef()
   let presses = 0
 
-  /** Stops the Pattern's motion at once: Reset progress, Undo or Redo (ticket 0730). */
   function stopRowMotion() {
     rowPress.value = undefined
   }
   // Remove Frame and leaving the Project stop it too, however they come about.
   watch([() => deps.currentProject()?.id, () => frameOf(deps.currentProject()) !== undefined], stopRowMotion)
 
-  /** The Frame a Row progress control acts on (ticket 1218): the one whose strip it is on, else the Last edited Frame
-   * (ticket 1222), which the Progress bar and the keys are of. */
+  /** The one whose strip the control is on, else the Last edited Frame, which the Progress bar and the keys are of. */
   const named = (given: FrameRef | undefined): FrameRef => given ?? lastEditedFrameId(deps.currentProject())
 
-  /** Points the row pointer at a pass: a press of Row done or Row not done (`pressed`), or the Homepage cuff's jump. The row it
-   * reaches is said aloud (ticket 0934); the view stays where it is (ticket 1249). */
+  /** `pressed` for Row done or Row not done, not the Homepage cuff's jump. The row reached is said aloud; the view
+   * stays where it is. */
   function moveTo(pass: (from: number) => number, pressed: boolean, frame: FrameRef) {
     const project = deps.currentProject()
     if (!project) return
@@ -63,25 +53,20 @@ export function useRowOps(deps: RowOpsDeps) {
     deps.announce?.(rowProgressAnnouncement(deps.messages().rowProgress, moved, frame))
   }
 
-  /** Steps the row pointer forward as a row is finished, or back to revisit an earlier one. */
   function onMoveRow(delta: number, frame?: FrameRef) {
     moveTo((from) => from + delta, true, named(frame))
   }
 
-  /** The pointer straight to a pass, zero-based, playing nothing: the Homepage cuff's loop going back to the start. Not
-   * an undo step, as Row done isn't. */
+  /** Zero-based, playing nothing: the Homepage cuff's loop going back to the start. */
   function jumpToRow(pass: number, frame?: FrameRef) {
     moveTo(() => pass, false, named(frame))
   }
 
-  /** Whether the Reset progress question is open (ticket 455): clearing every finished row is not an undo step, so
-   * it asks first. */
+  /** Clearing every finished row is not an undo step, so it asks first. */
   const resetProgressConfirmOpen = deps.dialogs.flag('reset-progress')
 
-  /** The Frame the Reset progress question waiting is about. */
   let resetting: FrameRef | undefined
 
-  /** Asks whether to reset a Frame's progress; nothing to ask about until a row is done. */
   function onResetProgress(given?: FrameRef) {
     const project = deps.currentProject()
     const frame = named(given)
@@ -90,13 +75,11 @@ export function useRowOps(deps: RowOpsDeps) {
     resetProgressConfirmOpen.value = true
   }
 
-  /** The Reset progress question answered No: nothing changes. */
   function onCancelResetProgress() {
     resetProgressConfirmOpen.value = false
     resetting = undefined
   }
 
-  /** Reset progress after the question: the pointer goes back to the first row. */
   function onConfirmResetProgress() {
     resetProgressConfirmOpen.value = false
     const project = deps.currentProject()
@@ -106,7 +89,7 @@ export function useRowOps(deps: RowOpsDeps) {
     if (project) deps.replaceProject(resetRowProgress(project, frame))
   }
 
-  /** Says why a drawing did not land: rows marked done took it back (ticket 0848). One toast, replaced, not stacked. */
+  /** One toast, replaced, not stacked. */
   function tellMarkedDone() {
     deps.showToast('marked-done', deps.messages().rowProgress.markedDoneToast, 'info')
   }

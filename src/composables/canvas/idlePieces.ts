@@ -3,15 +3,13 @@ import type { BeadMap } from '../../domain/canvas'
 import { piecesInSteps, type Piece } from '../../domain/pieces'
 import { touchKey, type Weave } from '../../domain/weave'
 
-// The Pieces of a layer too big to walk on open or in a press (ticket 0716), walked a step at a time in idle moments:
-// the Saved Projects list's count and the rulers' Piece boxes come in once a walk is done. Each shell has its own walks,
-// so the Homepage's demo and an editor never take each other's askers (ticket 0797).
+// Pieces of a layer too big to walk on open or in a press, walked a step at a time in idle moments. Each shell has its
+// own walks, so the Homepage's demo and an editor never take each other's askers.
 
 /** The most one idle moment walks for, whatever the browser offers, so a press right after never waits on a walk. */
 const SLICE_MS = 8
 const FALLBACK_DELAY_MS = 50
-/** How long the asking must have stopped (an edit asks again with its new beads) before a walk starts: edits in a row
- * walk nothing until the person pauses. */
+/** How long the asking must have stopped before a walk starts: edits in a row walk nothing until the person pauses. */
 const QUIET_MS = 1000
 
 interface Walk {
@@ -32,14 +30,12 @@ function whenIdle(work: (timeLeft: () => number) => void): void {
   }
 }
 
-/** One shell's walks. */
 function createIdlePieces() {
-  /** Bumped when a walk is done, so a computed that asked re-runs. */
   const finished = ref(0)
 
   /** What each set of beads walked to, with the touch key it was walked for. */
   const walked = new WeakMap<BeadMap, { touch: number; result: Piece[] }>()
-  /** The walk each asker is waiting for; a later ask of the same asker replaces it (an edit made new beads). */
+  /** A later ask of the same asker replaces its walk: an edit made new beads. */
   const waiting = new Map<string, Walk>()
   let scheduled = false
   let quietUntil = 0
@@ -95,17 +91,15 @@ function createIdlePieces() {
 type PiecesWhenIdle = ReturnType<typeof createIdlePieces>
 
 const idlePiecesKey: InjectionKey<PiecesWhenIdle> = Symbol('idlePieces')
-/** The walks outside any shell: the Homepage's own Saved Projects list, a component mounted on its own in a test. */
+/** Outside any shell: the Homepage's own Saved Projects list, a component mounted on its own in a test. */
 const pageWalks = createIdlePieces()
 
-/** Gives the shell below the caller walks of its own (ticket 0797). */
 export function provideIdlePieces(): void {
   provide(idlePiecesKey, createIdlePieces())
 }
 
-/** The Pieces of `beads` once walked; undefined until then, a walk started
- * in idle time for `asker` (one walk at a time per asker). Read in a computed, it re-runs once the walk is done. Call
- * from a component's setup, which picks its shell's walks. */
+/** Undefined until walked, one walk at a time per `asker`. Read in a computed, it re-runs once the walk is done.
+ * Call from a component's setup, which picks its shell's walks. */
 export function useIdlePieces(): PiecesWhenIdle {
   return (hasInjectionContext() ? inject(idlePiecesKey, undefined) : undefined) ?? pageWalks
 }

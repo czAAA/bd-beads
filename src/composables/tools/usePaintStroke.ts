@@ -11,34 +11,29 @@ import type { Edit } from '../project/useEdit'
 import { sameFrame, type Rect } from '../../domain/canvas'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What a stroke needs from the app shell: the open Project, Edit and its stroke calls and the active Tool. */
 export interface PaintStrokeDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast'> {
   edit: Pick<Edit, 'edit' | 'beginStroke' | 'strokeStep' | 'endStroke' | 'cancelStroke'>
   activeTool: () => Tool
   /** A Select press ends on the same mouseup as a stroke does. */
   endSelectPress: () => void
-  /** The first finger of a pinch was never a Select press either: it is forgotten, not taken for a tap (ticket 0868). */
+  /** The first finger of a pinch was never a Select press either: it is forgotten, not taken for a tap. */
   cancelSelectPress: () => void
-  /** The Mirror setting (ticket 0703): a stroke lands at its counterparts too; a Fill does not (ticket 1025), though on
-   * the Canvas its Area's edge is the flood's border. */
+  /** A Fill is not mirrored, though on the Canvas the Mirror Area's edge is the flood's border. */
   mirror: () => MirrorSetting
-  /** The Canvas positions on screen at a Fill (Fill reach, ticket 0715); nothing until the view is measured. */
+  /** Bounds a Fill; nothing until the view is measured. */
   onScreen: () => Rect | undefined
-  /** A Custom color about to fill joins the Palette on its first use (ticket 227), at the lift (ticket 1075). */
+  /** At the Fill's lift. */
   colorUsed: (hex: string) => void
 }
 
-// The Paint-tool drag (tickets 24, 55; ADR 0020, 0036): begin a stroke, paint cells as the pointer moves, end it as one
-// undo step and one save. Edit holds the baseline and guards; cells touched in between update the live Project
-// directly, save deferred. Deps are read lazily.
+// Cells touched during a stroke update the live Project directly, its save deferred to the end. Deps are read lazily.
 export function usePaintStroke(deps: PaintStrokeDeps) {
-  /** 'paint'/'erase' while a stroke is in progress, else null. */
   const strokeMode = ref<'paint' | 'erase' | null>(null)
-  /** The layer the stroke began on, which it stays on however far the pointer goes (ADR 0066). */
+  /** The stroke stays on the layer it began on, however far the pointer goes (ADR 0066). */
   let strokeLayer: Layer = 'canvas'
-  /** How many Fill presses Fill reach has refused (ticket 0715): the canvas shows the not-allowed cue each time it grows. */
+  /** Counts the Fill presses refused: the canvas shows the not-allowed cue each time it grows. */
   const fillRefusals = ref(0)
-  /** The Fill a press began, waiting for its lift (ticket 1075, ADR 0098): the position and layer that were pressed. */
+  /** Waits for the press's lift (ADR 0098). */
   let pendingFill: FillPress | undefined
 
   function beginStroke(mode: 'paint' | 'erase', layer: Layer) {
@@ -47,28 +42,27 @@ export function usePaintStroke(deps: PaintStrokeDeps) {
     deps.edit.beginStroke()
   }
 
-  // Ends a stroke or Select press, bound to mouseup/pointerup on the whole app shell (ticket 24) since a drag can end
-  // anywhere, and to pointercancel (ticket 60) so an OS-interrupted touch/pen stroke doesn't leave strokeMode stuck.
+  // Bound to mouseup/pointerup on the whole app shell since a drag can end anywhere, and to pointercancel so an
+  // OS-interrupted touch/pen stroke doesn't leave strokeMode stuck.
   function endStroke() {
     deps.endSelectPress()
 
     strokeMode.value = null
 
-    // The stroke's one Undo step and one write: every cell it painted deferred its save (see paintStrokeCell). A no-op
-    // when the mouseup wasn't ending a stroke at all.
+    // A no-op when the mouseup wasn't ending a stroke at all.
     deps.edit.endStroke()
 
     commitFill()
   }
 
-  /** A cancelled pointer ends its stroke as a lift does, but a Fill waiting for its lift is dropped, not made. */
+  /** A cancelled pointer ends its stroke as a lift does, but a Fill waiting for its lift is dropped. */
   function endCancelledStroke() {
     pendingFill = undefined
     endStroke()
   }
 
-  /** Drops the stroke in progress with what it painted, and a Fill still waiting for its lift: the first finger of a
-   * pinch was never a stroke (usePinchPan), nor is a press a hold takes over (ticket 1065). */
+  /** The first finger of a pinch was never a stroke, nor is a press a hold takes over: what it painted is dropped,
+   * and a Fill still waiting. */
   function cancelStroke() {
     pendingFill = undefined
     deps.cancelSelectPress()
@@ -76,15 +70,13 @@ export function usePaintStroke(deps: PaintStrokeDeps) {
     deps.edit.cancelStroke()
   }
 
-  // Paints (or, with a null color, erases) one cell of a stroke, skipping
-  // woven rows (ticket 33). The one caller that defers its save (ticket 55): a stroke touches hundreds of cells a
-  // second. The cell lands in the library at once; endStroke makes the stroke one write.
+  // Defers its save: a stroke touches hundreds of cells a second.
   function paintStrokeCell(row: number, column: number, color: string | null, layer?: Layer) {
     paintStrokeCells([layer ? { row, column, layer } : { row, column }], color)
   }
 
-  /** Paints the beads a stroke crossed in one pointer move as one stroke step (ticket 0674): each bead is kept or
-   * refused by the rules as if it came alone, and the lot lands in the library, and on screen, once. */
+  /** Each bead is kept or refused by the rules as if it came alone, and the lot lands in the library, and on screen,
+   * once. */
   function paintStrokeCells(cells: GridPosition[], color: string | null) {
     // The pointer is over the other layer, where this one's positions are not (ADR 0066): nothing lands.
     const landing = cells.filter((cell) => (cell.layer ?? 'canvas') === strokeLayer)
@@ -100,16 +92,15 @@ export function usePaintStroke(deps: PaintStrokeDeps) {
     )
   }
 
-  /** How a Canvas command treats the Frame's footprint while the Mirror is on the Canvas (spec 0702's Edges): a
-   * counterpart lands there, hidden; the command's own sources, and everything otherwise, the Frame keeps untouched. */
+  /** While the Mirror is on the Canvas, a counterpart lands under the Frame's footprint, hidden; the command's own
+   * sources, and everything otherwise, the Frame keeps untouched. */
   function counterpartsThrough(sources: () => readonly GridPosition[]): OnLayerOptions {
     if (!canvasMirrors(deps.mirror())) return {}
     return { underFrame: (position) => !sources().some((source) => source.row === position.row && source.column === position.column) }
   }
 
-  /** Paint starts a stroke at the press. Fill (ticket 25, on either button) only notes the pressed position: it lands
-   * when the press lifts, wherever the pointer is by then (ticket 1075, ADR 0098), so a press that is dropped leaves
-   * nothing behind. */
+  /** A Fill lands when the press lifts, wherever the pointer is by then (ADR 0098), so a press that is dropped
+   * leaves nothing behind. */
   function beginOrCommitPress(mode: 'paint' | 'erase', color: string | null, row: number, column: number, named?: Layer) {
     const project = deps.currentProject()
     if (!project) {
@@ -126,8 +117,7 @@ export function usePaintStroke(deps: PaintStrokeDeps) {
     paintStrokeCell(row, column, color, layer)
   }
 
-  /** Makes the Fill a press waited on, at the lift (ticket 1075), as one Undo step. Not mirrored (ticket 1025): the
-   * flood lands where it was pressed. */
+  /** Not mirrored: the flood lands where it was pressed. */
   function commitFill() {
     const pending = pendingFill
     pendingFill = undefined
@@ -154,11 +144,10 @@ export function usePaintStroke(deps: PaintStrokeDeps) {
     return { mirror: deps.mirror(), onScreen: deps.onScreen() }
   }
 
-  /** The last Fill preview made, and what it was made from: a hover anywhere in its region floods nothing again. */
+  /** Kept with what it was made from: a hover anywhere in the last preview's region floods nothing again. */
   let lastPreview: { project: Project; color: string; layer: Layer; reach: FillPressReach; region: Project; cells: PreviewCell[] } | undefined
 
-  /** The beads a Fill pressed at `hovered` in `color` would change (ticket 1153): what the hover preview shows, by the
-   * press's own command and rules. */
+  /** By the press's own command and rules, so the hover preview shows what the press would do. */
   function fillPreviewCells(project: Project, hovered: GridPosition, color: string): PreviewCell[] {
     const layer = layerAt(project, hovered)
     const reach = fillReach()
@@ -174,7 +163,6 @@ export function usePaintStroke(deps: PaintStrokeDeps) {
   return { strokeMode, fillRefusals, fillPreviewCells, beginStroke, endStroke, endCancelledStroke, cancelStroke, paintStrokeCell, paintStrokeCells, beginOrCommitPress }
 }
 
-/** Whether two Fill reaches bound a flood alike: the same Mirror and the same screen. */
 function sameReach(a: FillPressReach, b: FillPressReach): boolean {
   return a.mirror === b.mirror && sameFrame(a.onScreen, b.onScreen)
 }

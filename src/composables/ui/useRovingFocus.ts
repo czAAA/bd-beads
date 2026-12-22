@@ -1,20 +1,17 @@
 import { onMounted, onUpdated, type Ref } from 'vue'
 
-/** Which arrows step through a group: the pair along its axis, or both pairs for a grid-like group. */
 type RovingAxis = 'horizontal' | 'vertical' | 'both'
 
 interface RovingOptions {
   selector?: string
   /** Read on every key, so a group that changes its axis (the Tool pill docking to another edge) follows. */
   axis?: () => RovingAxis
-  /** The group sets its own tabindex: the last focused item (else the first) is the Tab stop, the rest -1. Without it
-   * the owner binds `tabIndexFor` itself. */
+  /** The last focused item (else the first) is the Tab stop. Without it the owner binds `tabIndexFor` itself. */
   managesTabIndex?: boolean
 }
 
-// One Tab stop for a group of buttons, arrow keys moving between them (ticket 159, ADR 0075; `accessibility.md`,
-// Keyboard): the chosen or first button is the Tab stop, the rest tabindex -1. The arrows of the group's axis, Home and
-// End only move focus, stopping at the ends; the other axis does nothing. Space or Enter presses as usual.
+// One Tab stop for a group of buttons (ADR 0075). The arrows of the group's axis, Home and End only move focus,
+// stopping at the ends; the other axis does nothing.
 export function useRovingFocus(container: Ref<HTMLElement | undefined>, options: RovingOptions = {}) {
   const { selector = 'button', axis = () => 'both', managesTabIndex = false } = options
   let stop: HTMLElement | undefined
@@ -25,12 +22,10 @@ export function useRovingFocus(container: Ref<HTMLElement | undefined>, options:
     )
   }
 
-  /** tabindex for an item: 0 for the one Tab reaches, -1 for the rest. */
   function tabIndexFor(isStop: boolean): 0 | -1 {
     return isStop ? 0 : -1
   }
 
-  /** Puts the Tab stop on the last focused item, or the first when it is gone (`managesTabIndex` groups). */
   function syncStops() {
     const list = items()
     const keep = stop && list.includes(stop) ? stop : list[0]

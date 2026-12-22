@@ -4,14 +4,12 @@ import { plural } from '../../i18n/plural'
 import type { FlowDeps } from '../shell/flowDeps'
 
 export interface DefaultMakerNameDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast'> {
-  /** This device's maker's name, kept by the device preferences. */
   makerName: Ref<string>
-  /** Writes a name into the Projects that have none, saying how many took it. */
+  /** Into the Projects that have none, saying how many took it. */
   fillMakerName: (name: string) => number
 }
 
-/** This device's maker's name, set on the library page (ticket 1383): new Projects start with it, and saving it writes
- * it into the Projects that have none. Clearing it takes it off no Project. */
+/** Clearing it takes it off no Project. */
 export function useDefaultMakerName(deps: DefaultMakerNameDeps) {
   function onSave(raw: string): void {
     const name = normalizeMakerName(raw)
