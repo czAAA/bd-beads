@@ -10,28 +10,21 @@ import type { EditFn } from '../project/useEdit'
 import { fillBlanks } from '../../domain/fillBlanks'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What Replace Bead needs from the app shell: the open Project, Edit, and the app's language. */
 export interface ReplaceBeadFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'locale' | 'dialogs'> {
   edit: EditFn
 }
 
-/** Replace Bead and its confirmation modal (tickets 48, 113, 205, 0665, 0670, 0687; ADR 0007, 0020, 0079): a layer's
- * Bead, picked in that layer's Layer settings, so it never asks which layer. Deps are read lazily. */
+/** Picked in a layer's own Layer settings, so it never asks which layer. Deps are read lazily. */
 export function useReplaceBeadFlow(deps: ReplaceBeadFlowDeps) {
-  /** The layer and the Bead id picked in its Layer settings, awaiting confirmation (ticket 48); undefined when its modal
-   * is closed. */
   const pending = deps.dialogs.question<{ layer: Layer; beadId: string }>('replace-bead')
 
-  /** The Bead behind the pending id, resolved from the catalog — also doubles as "is the Replace bead modal open"
-   * (ticket 48), since a pending id always names a real catalog Bead. */
   const pendingBead = computed(() => {
     const id = pending.value?.beadId
     return id ? findBead(id) : undefined
   })
 
-  /** The modal's message (tickets 48, 0687; ADR 0007): the layer, its Bead's size in mm before and after, that it looks
-   * different but the design and bead count stay, and for the Frame its Estimated size with the new Bead and the old. A
-   * Looped fringe's loops take as many of the new Bead as fit (ticket 1436), and it says so. */
+  /** Says that the design and bead count stay. A Looped fringe's loops take as many of the new Bead as fit, and it
+   * says so. */
   const confirmMessage = computed(() => {
     const project = deps.currentProject()
     const bead = pendingBead.value
@@ -57,8 +50,6 @@ export function useReplaceBeadFlow(deps: ReplaceBeadFlowDeps) {
     })
   })
 
-  /** Opens the confirmation modal (ticket 48) for a Bead id picked in a layer's Layer settings; does nothing with no
-   * Project open. */
   function onRequestReplaceBead(layer: Layer, beadId: string) {
     if (deps.currentProject()) {
       pending.value = { layer, beadId }
@@ -69,8 +60,8 @@ export function useReplaceBeadFlow(deps: ReplaceBeadFlowDeps) {
     pending.value = undefined
   }
 
-  /** Confirms Replace Bead (ticket 48, ADR 0007): the chosen layer's Bead, one undo step, exempt as it draws nothing; a
-   * Custom frame's rectangle follows its new layout in it (ticket 0723). The Palette and its codes stay (ADR 0103). */
+  /** One undo step, exempt from the lock as it draws nothing; a Custom frame's rectangle follows its new layout in
+   * it. The Palette and its codes stay (ADR 0103). */
   function onConfirmReplaceBead() {
     const bead = pendingBead.value
     const chosen = pending.value?.layer

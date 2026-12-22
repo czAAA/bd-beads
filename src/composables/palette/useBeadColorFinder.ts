@@ -8,14 +8,14 @@ import { colorName } from '../../i18n/colorName'
 import { formatList } from '../../i18n/listFormat'
 import { useI18n } from '../../i18n/useI18n'
 
-/** The rows shown at most, the rest counted ("first 60 shown", BeadColors card). */
+/** The rows shown at most, the rest counted. */
 export const SHOWN = 60
 
-/** What finding reads of a row: its code, and its family and Finish when the catalog knows them. */
+/** Family and Finish are there when the catalog knows them. */
 type Findable = { code: string; family?: string; finish?: Finish }
 
-/** What the finder reads: the rows to find in, the Bead whose shop codes a search reads, its loaded Color catalog (for a
- * code in other sizes) and the Finishes the filter opens with. */
+/** `bead` is the one whose shop codes a search reads, `catalog` is for a code in other sizes, `startFinishes` is
+ * what the filter opens with. */
 export interface BeadColorFinderDeps<T extends Findable> {
   swatches: Ref<readonly T[]>
   bead: Ref<Pick<Bead, 'id' | 'brand' | 'formFactor' | 'size'> | undefined>
@@ -23,9 +23,6 @@ export interface BeadColorFinderDeps<T extends Findable> {
   startFinishes?: readonly Finish[]
 }
 
-/** The Bead colors list's search and Color and Finish filters (BeadColors card, tickets 0713, 0746): the text
- * typed, the values on, the rows they leave and the empty sentence. The filters reset when another Bead's catalog
- * comes, and with the list. */
 export function useBeadColorFinder<T extends Findable>({ swatches, bead, catalog, startFinishes = [] }: BeadColorFinderDeps<T>) {
   const { t, locale } = useI18n()
   const words = computed(() => t.value.palette.beadColors)
@@ -35,7 +32,6 @@ export function useBeadColorFinder<T extends Findable>({ swatches, bead, catalog
   // Replace Bead gives the list another catalog, whose families and Finishes are its own.
   watch(() => bead.value?.id, () => (filter.value = { families: [], finishes: [] }))
 
-  /** A family's name in words: the Palette's name for the built-in color it is. */
   const familyName = (family: string) => colorName(t.value, { id: familyColorId(family), hex: '' })
 
   const searched = computed(() => searchBeadColors(swatches.value, query.value, bead.value, familyName))
@@ -43,7 +39,6 @@ export function useBeadColorFinder<T extends Findable>({ swatches, bead, catalog
   const shown = computed(() => matches.value.slice(0, SHOWN))
   const counts = computed(() => beadColorFilterCounts(searched.value, filter.value))
 
-  /** The Brand's families that have a code in the Bead's size, in the Brand's order, each as its swatch. */
   const families = computed(() => {
     const present = new Map(swatches.value.flatMap((entry) => (entry.family ? [[familyColorId(entry.family), entry.family] as const] : [])))
     return brandColors(bead.value?.brand.id).flatMap((color) => {
@@ -51,7 +46,6 @@ export function useBeadColorFinder<T extends Findable>({ swatches, bead, catalog
       return family ? [{ family, name: familyName(family), hex: color.hex, on: filter.value.families.includes(family), count: counts.value.families.get(family) ?? 0 }] : []
     })
   })
-  /** The Finishes that have a code in the Bead's size, in the shared order. */
   const finishes = computed(() => {
     const present = new Set(swatches.value.map((entry) => entry.finish))
     return FINISHES.filter((finish) => present.has(finish)).map((finish) => ({ finish, name: words.value.finishes[finish], on: filter.value.finishes.includes(finish), count: counts.value.finishes.get(finish) ?? 0 }))
@@ -63,7 +57,6 @@ export function useBeadColorFinder<T extends Findable>({ swatches, bead, catalog
   const filtersOnCount = computed(() => filter.value.families.length + filter.value.finishes.length)
   const filtersOn = computed(() => filtersOnCount.value > 0)
 
-  /** What is on, as the empty sentence names it: the Finishes in lowercase, then the families, each row as one phrase. */
   const filterWords = computed(() => {
     const list = (items: string[]) => (items.length ? [formatList(locale.value, items, 'disjunction')] : [])
     return [
@@ -72,7 +65,7 @@ export function useBeadColorFinder<T extends Findable>({ swatches, bead, catalog
     ].join(' ')
   })
 
-  /** The empty state's one sentence: the code's other sizes, else what is on and typed. */
+  /** The code's other sizes, else what is on and typed. */
   const emptyText = computed(() => {
     const typed = query.value.trim()
     const elsewhere = typed && catalog?.value && bead.value ? codeInOtherSizes(catalog.value, typed, bead.value) : undefined
@@ -85,14 +78,13 @@ export function useBeadColorFinder<T extends Findable>({ swatches, bead, catalog
   return {
     query,
     familyName,
-    /** Every row the search and the filters leave; `shown` is the first SHOWN of them. */
     matches,
     shown,
     families,
     finishes,
     filtersOnCount,
     filtersOn,
-    /** The Filters disclosure of the narrow layout; it starts closed each time the list opens. */
+    /** Starts closed each time the list opens. */
     filtersOpen: ref(false),
     emptyText,
     toggleFamily: (family: string) => (filter.value = { ...filter.value, families: toggled(filter.value.families, family) }),
