@@ -35,7 +35,7 @@ import LoadingState from '../ui/LoadingState.vue'
 const props = withDefaults(defineProps<{ layout?: ConvertLayout }>(), { layout: 'desktop' })
 const emit = defineEmits<{ paste: [] }>()
 const docked = computed(() => props.layout !== 'desktop')
-/** Only a Tablet's bar has room for words when narrow; under 600 wide the tools are icons. */
+/** When narrow, only a Tablet's bar has room for words. */
 const toolWords = computed(() => !narrow.value || props.layout === 'tablet')
 
 const { t, locale } = useI18n()
@@ -80,8 +80,8 @@ function place(half: Half, part: 'viewport' | 'box' | 'canvas', element: unknown
 }
 const { width: viewportWidth, height: viewportHeight } = useElementSize(viewportEl)
 
-/** Room kept round the beads at Fit, in px, so the bar never covers them; these where no design value loads. */
 const coarse = useMediaQuery('(pointer: coarse)')
+/** Room kept round the beads at Fit, in px, so the bar never covers them; these where no design value loads. */
 const ROOM = computed(() => {
   const style = paneEl.value && typeof getComputedStyle === 'function' ? getComputedStyle(paneEl.value) : undefined
   const px = (name: string, fallback: number) => {
