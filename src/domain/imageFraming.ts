@@ -1,4 +1,4 @@
-/** A picture's own pixel dimensions, all the sizing math needs of it. */
+/** In pixels. */
 export interface ImageSize {
   width: number
   height: number
