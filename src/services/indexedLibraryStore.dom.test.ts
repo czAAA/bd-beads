@@ -4,6 +4,7 @@ import { createProject } from '../domain/createProject'
 import { lastSaved } from '../domain/projectLibrary'
 import type { Project } from '../domain/project'
 import { withLayers } from '../testUtils/layerFields'
+import { refuseStorageWrites } from '../testUtils/storageWrites'
 import { canvasOf } from '../domain/layerRecord'
 import { encodeProject } from '../domain/projectEncoding'
 import { BEAD_CATALOG } from '../domain/beads'
@@ -92,7 +93,6 @@ const putRow = (storeName: 'projects' | 'meta', row: object) =>
 
 const putRecord = (record: object) => putRow('projects', record)
 
-/** A record a newer build wrote. */
 const newerRecord = (id: string) => ({ id, format: RECORD_FORMAT + 1, stored: '{"future":true}', stamp: 'x', summary: null })
 
 /** The old library with the Project `id` damaged: its Technique is known, its beads are gone. */
@@ -109,6 +109,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -445,15 +446,11 @@ describe('the copy of the old library', () => {
 
   it('does not bring back a Project removed between a copy that failed at its end and the next start', async () => {
     saveProjects([makeProject('Fox'), makeProject('Owl')])
-    const write = Storage.prototype.setItem
-    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string) {
-      if (key === MOVED_FLAG) throw new DOMException('full', 'QuotaExceededError')
-      write.call(this, key, value)
-    })
+    const refused = refuseStorageWrites(MOVED_FLAG)
     const first = await startTab()
     expect(names(await records())).toEqual(['project-Fox', 'project-Owl'])
     await first.store.save([], ['project-Owl'])
-    set.mockRestore()
+    refused.mockRestore()
 
     const second = await startTab()
 
@@ -868,7 +865,6 @@ describe('tabs of the same build', () => {
     expect(names(await records())).toEqual(['project-Fox'])
     expect(heard).toHaveBeenCalledWith(undefined)
     stop()
-    vi.unstubAllGlobals()
   })
 })
 
@@ -887,7 +883,6 @@ describe('a device that would not open or never moved', () => {
     expect(names(loadProjects())).toEqual(['project-Fox', 'project-Owl'])
     expect(localStorage.getItem(MOVED_FLAG)).toBeNull()
     expect(stored).not.toBeNull()
-    vi.unstubAllGlobals()
   })
 
   it('keeps the library in localStorage, without waiting, where the browser refuses to open the database', async () => {
@@ -945,7 +940,6 @@ describe('a device that would not open or never moved', () => {
     vi.stubGlobal('indexedDB', undefined)
 
     expect(await createBrowserLibraryStore().count()).toBe('unopened')
-    vi.unstubAllGlobals()
   })
 })
 
