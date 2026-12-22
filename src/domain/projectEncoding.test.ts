@@ -160,9 +160,9 @@ describe('encodeProject / decodeProject', () => {
 
     const decoded = decodeProject(JSON.parse(JSON.stringify(encodeProject(project))))
 
-    // Beside it, the marks normalizeProject reads: the list its Background positions are in (ticket 1000), that each
-    // layer's Letters switch is its own (ticket 1092), that Row progress counts by Drop (ticket 1438), the Frame's centre in mm as `centreMm`, its quarter turn read from
-    // its angle (ticket 1237), and the Palette in its sections, each code beside it by hex (ADR 0103).
+    // Beside it, the marks normalizeProject reads: its Background list (ticket 1000), each layer's own Letters (1092), Row
+    // progress by Drop (1438), the Frame's centre as `centreMm` with its quarter turn read from its angle (1237), and the
+    // Palette in its sections, each code beside it by hex (ADR 0103).
     const [canvas, { centre, quarterTurns: _turns, ...frame }] = project.layers as [CanvasLayer, FrameLayer]
     const { palette: _palette, paletteCodes: _codes, ...rest } = project
     const codes = Object.fromEntries(Object.entries(project.paletteCodes!).map(([hex, { code }]) => [hex, code]))
