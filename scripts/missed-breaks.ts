@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
+import { parse } from 'vue/compiler-sfc'
 import { testWorkers, thisMachine } from '../vite.workers.ts'
 
 export interface Break {
@@ -41,11 +42,10 @@ const COMPARISONS = new Set([K.EqualsEqualsEqualsToken, K.ExclamationEqualsEqual
 
 /** Everything but the scripts is blanked, not cut, so each place keeps its line and offset in the file. */
 function scriptsOf(component: string): string {
+  const { script, scriptSetup } = parse(component, { sourceMap: false }).descriptor
+  const blocks = [script, scriptSetup].filter((block) => block !== null).sort((a, b) => a.loc.start.offset - b.loc.start.offset)
   let kept = ''
-  for (const script of component.matchAll(/(<script\b[^>]*>)([\s\S]*?)<\/script>/g)) {
-    const from = script.index + script[1]!.length
-    kept += component.slice(kept.length, from).replace(/\S/g, ' ') + script[2]
-  }
+  for (const { content, loc } of blocks) kept += component.slice(kept.length, loc.start.offset).replace(/\S/g, ' ') + content
   return kept
 }
 
