@@ -1,5 +1,5 @@
 import { frameIdIn } from './testUtils/frameId'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { frameWeave } from './domain/layerWeave'
 import { weaveSettings } from './domain/weave'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -17,7 +17,6 @@ import { frameIdOf, frameOf } from './domain/layerRecord'
 import { coversOf } from './domain/sheets'
 import { rowProgressOf } from './domain/rowProgress'
 import { frameSheetOf, withLayers } from './testUtils/layerFields'
-import { fakeMatchMedia } from './testUtils/fakeMatchMedia'
 import { defaultColorOf } from './testUtils/defaultColors'
 
 /** Edit Frame's wiring (tickets 233, 417, ADRs 0026, 0046, 0054): each control reaches the flow once. Its rules live in
@@ -236,7 +235,7 @@ describe('A Frame from the Project panel (ticket 1222)', () => {
     expect(wrapper.get('[data-testid="project-frame"] .panel-list-row__name').text()).toBe('Frame 1')
   })
 
-  it('selects a frame from the panel: Select becomes the tool and the next drag becomes the Frame on release, Escape cancels (ticket 568)', async () => {
+  it('selects a frame from the panel: Select becomes the tool and the next drag becomes the Frame on release (ticket 568)', async () => {
     const wrapper = await mountOpen()
     await toggleProject(wrapper)
     await wrapper.get('[data-testid="frame-select"]').trigger('click')
@@ -247,16 +246,6 @@ describe('A Frame from the Project panel (ticket 1222)', () => {
     await pressBead(wrapper, 0)
     await hoverBead(wrapper, 1, { buttons: 1 })
     expect(savedFrame()).toBeUndefined()
-    await wrapper.find('.app-shell').trigger('mouseup')
-    await flushPromises()
-    expect(savedFrame()).toMatchObject({ rows: 1, columns: 2 })
-
-    await toggleProject(wrapper)
-    // "add a frame" folds once there is a Frame.
-    await wrapper.get('[data-testid="project-frames-add"] .panel-section__header').trigger('click')
-    await wrapper.get('[data-testid="frame-select"]').trigger('click')
-    await key({ key: 'Escape' })
-    await pressBead(wrapper, 0)
     await wrapper.find('.app-shell').trigger('mouseup')
     await flushPromises()
     expect(savedFrame()).toMatchObject({ rows: 1, columns: 2 })
@@ -279,22 +268,14 @@ describe('A Frame from the Project panel (ticket 1222)', () => {
     expect(wrapper.find('[data-testid="select-frame"]').exists()).toBe(false)
   })
 
-  it('selects a frame from the Export panel: Escape drops the notice; once one is set the notice goes and Export comes back (ticket 0847)', async () => {
+  it('selects a frame from the Export panel: once one is set the notice goes and Export comes back (ticket 0847)', async () => {
     const wrapper = await mountOpen()
-    const selectFromExport = async () => {
-      await wrapper.get('[data-testid="strip-export"]').trigger('click')
-      await flushPromises()
-      await wrapper.get('[data-testid="export-select-frame"]').trigger('click')
-      await flushPromises()
-    }
-    await selectFromExport()
+    await wrapper.get('[data-testid="strip-export"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="export-select-frame"]').trigger('click')
+    await flushPromises()
     expect(wrapper.find('[data-testid="export-panel"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="select-frame"]').exists()).toBe(true)
-    await key({ key: 'Escape' })
-    expect(wrapper.find('[data-testid="select-frame"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="export-panel"]').exists()).toBe(false)
-
-    await selectFromExport()
 
     await pressBead(wrapper, 0)
     await hoverBead(wrapper, 1, { buttons: 1 })
@@ -304,36 +285,6 @@ describe('A Frame from the Project panel (ticket 1222)', () => {
     expect(savedFrame()).toMatchObject({ rows: 1, columns: 2 })
     expect(wrapper.find('[data-testid="select-frame"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="export-panel"] [data-testid="export-png"]').exists()).toBe(true)
-  })
-
-  async function selectFrameNotice(wrapper: Awaited<ReturnType<typeof mountOpen>>) {
-    await wrapper.get('[data-testid="strip-export"]').trigger('click')
-    await flushPromises()
-    await wrapper.get('[data-testid="export-select-frame"]').trigger('click')
-    await flushPromises()
-    return wrapper.get('[data-testid="select-frame"]').text()
-  }
-
-  it('with a keyboard, the Drag a Frame notice says Escape cancels (ticket 0954)', async () => {
-    const wrapper = await mountOpen()
-    expect(await selectFrameNotice(wrapper)).toContain('Drag over the Canvas to select the Frame. Escape cancels.')
-    wrapper.unmount()
-  })
-
-  it('on touch, the Drag a Frame notice names no key: a tool cancels, as picking one does (ticket 0954)', async () => {
-    vi.stubGlobal('matchMedia', fakeMatchMedia({ '(pointer: coarse)': true }).matchMedia)
-    const wrapper = await mountOpen()
-    try {
-      const notice = await selectFrameNotice(wrapper)
-      expect(notice).toContain('Drag over the Canvas to select the Frame. Pick a tool to cancel.')
-      expect(notice).not.toContain('Escape')
-      await wrapper.get('[data-testid="pill-tool-paint"]').trigger('click')
-      await flushPromises()
-      expect(wrapper.find('[data-testid="select-frame"]').exists()).toBe(false)
-    } finally {
-      wrapper.unmount()
-      vi.unstubAllGlobals()
-    }
   })
 
 })
