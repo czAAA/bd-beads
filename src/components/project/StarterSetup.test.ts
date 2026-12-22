@@ -154,6 +154,13 @@ describe('the Starter setup', () => {
     expect(mountSetup('straightFringe').find('[data-testid="starter-size-fringeStep"]').exists()).toBe(false)
   })
 
+  it('sets a Looped fringe\'s Loop drop from 0 in place of a Fringe length (ticket 1436)', async () => {
+    const wrapper = mountSetup('loopedFringe')
+    expect(['topWidth', 'topRows', 'loopDrop'].map((name) => text(wrapper, `starter-size-value-${name}`))).toEqual(['10', '10', '0'])
+    expect(text(wrapper, 'starter-size-label-loopDrop')).toContain('beads straight before the curve')
+    expect(wrapper.find('[data-testid="starter-size-fringeLength"]').exists()).toBe(false)
+  })
+
   it('links an earring\'s Top rows and Width: + at its point grows the Width, Width keeps a whole point whole (tickets 0814, 1336)', async () => {
     const wrapper = mountSetup('straightFringe')
     expect(wrapper.get('[data-testid="starter-size-increase-topRows"]').attributes('disabled')).toBeUndefined()

@@ -45,11 +45,12 @@ export interface SpineRow {
 }
 
 /** A pass of a Custom frame's Row order (ticket 0594), numbered from 1 as a pattern counts: a round from the centre or a
- * row from the point, of one part of several, a Fringe earring's strand from the first (ticket 0597), or a join between
- * parts. */
+ * row from the point, of one part of several, a Fringe earring's strand from the first (ticket 0597), a Looped fringe's
+ * loop from the outermost with the two base beads it joins (ticket 1436), or a join between parts. */
 export type OrderStep =
   | { kind: 'round' | 'row'; number: number; part?: number }
   | { kind: 'strand'; number: number }
+  | { kind: 'loop'; number: number; beads: readonly [number, number] }
   | { kind: 'join'; step: LayoutJoin['step']; parts: readonly number[] }
 
 /** A line's index counted from the Frame's far end when it is woven from there, so every pass rule keeps working on
@@ -162,8 +163,8 @@ function facingEdge(last: readonly LayoutPosition[], other: readonly LayoutPosit
 }
 
 /** The passes of a Custom frame (spec 0590, ADR 0077): each part round by round from its corner pair (ticket 0873), rows
- * from a Kite's point back and forth (ticket 0874) or a Fringe earring's base left to right, a strand from the top down;
- * then its joins, each ringing the edges it puts together. */
+ * from a Kite's point back and forth (ticket 0874) or a Fringe earring's base left to right, a strand from the top down,
+ * a loop from its left base bead round to its right one; then its joins, each ringing the edges it puts together. */
 function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[] {
   const parts = [...new Set(layout.panels.map(({ part }) => part))].sort((a, b) => layout.panels.find((panel) => panel.part === a)!.order - layout.panels.find((panel) => panel.part === b)!.order)
   const strandOf = (part: number) => layout.panels.find((panel) => panel.part === part)!.strand === true
@@ -185,6 +186,11 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
     if (!strandOf(part)) strands = 0
     if (strandOf(part)) {
       strands += 1
+      const { loop } = layout.panels.find((panel) => panel.part === part)!
+      if (loop) {
+        passes.push({ step: { kind: 'loop', number: strands, beads: [loop[0] + 1, loop[1] + 1] }, positions: beads.map(({ row, column }) => ({ row, column })) })
+        continue
+      }
       // By name, from the top down, so a strand turned by Rotate Frame is still strung from the top.
       passes.push({ step: { kind: 'strand', number: strands }, positions: [...beads].sort((a, b) => a.row - b.row).map(({ row, column }) => ({ row, column })) })
       continue

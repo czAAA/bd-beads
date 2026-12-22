@@ -1589,6 +1589,29 @@ describe('ProjectSurface', () => {
         }
       })
 
+      it('refuses the Select tool\'s press on a Looped fringe\'s loops, and takes one on its top (ticket 1436)', async () => {
+        const open = withFrameSheet(projectOf(60, 60, {}, 'brick'), undefined, { frame: FRAME_ID })
+        const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 6, topRows: 6, fringeStyle: 'looped' }, centre: { row: 15, column: 12 } } }, FRAME_ID)
+        if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
+        const { wrapper } = await mountSurface(placed.project, 1, { x: 0, y: 0 }, { tools: can({ tool: 'select', selects: true, selectsAnywhere: true }) })
+        const surface = wrapper.find('[data-testid="project-surface"]')
+        // Down its middle line: a bead's middle in from its rectangle's bottom edge, on the outermost loop, and from its top.
+        const { box } = (wrapper.emitted('frame-anchor')!.at(-1) as [{ box: { left: number; top: number; width: number; height: number } }])[0]
+        const press = async (y: number) => {
+          const x = box.left + box.width / 2
+          await surface.trigger('pointermove', { clientX: x, clientY: y })
+          const refused = surface.classes().includes('project-surface--refused')
+          await surface.trigger('pointerdown', { clientX: x, clientY: y, button: 0, buttons: 1 })
+          await surface.trigger('pointerup')
+          return refused
+        }
+
+        expect(await press(box.top + box.height - 17)).toBe(true)
+        expect(wrapper.emitted('cell-primary-down')).toBeUndefined()
+        expect(await press(box.top + 40)).toBe(false)
+        expect(wrapper.emitted('cell-primary-down')).toHaveLength(1)
+      })
+
       it('takes no press on the expanded Frame\'s paper, which hides the Canvas round it (tickets 1194, 1260)', async () => {
         const project = framed()
         const none = { top: 0, right: 0, bottom: 0, left: 0 }

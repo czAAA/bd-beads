@@ -10,6 +10,7 @@ The confirmation asked from a layer's panel (ConfirmDialogs card): the layer, it
 |---|---|
 | The Canvas's Bead changes from {old} to {new}. The Canvas will look different in proportion, but your design and its bead count stay exactly the same. You can undo this. | Бисер холста меняется с {old} на {new}. Пропорции холста будут выглядеть иначе, но рисунок и число бисеринок останутся точно такими же. Это действие можно отменить. |
 | The Frame's Bead changes from {old} to {new}, so the Frame will be about {newSize} instead of {oldSize}. It will look different in proportion, but your design and its bead count stay exactly the same. You can undo this. | Бисер рамки меняется с {old} на {new}, поэтому рамка будет примерно {newSize} вместо {oldSize}. Её пропорции будут выглядеть иначе, но рисунок и число бисеринок останутся точно такими же. Это действие можно отменить. |
+| The Frame's Bead changes from {old} to {new}, so the Frame will be about {newSize} instead of {oldSize}. A loop holds as many beads as fit it, so the number in each may change; beads that no longer fit are hidden, not lost. You can undo this. | Бисер рамки меняется с {old} на {new}, поэтому рамка будет примерно {newSize} вместо {oldSize}. В петле столько бисеринок, сколько в ней помещается, поэтому их число может измениться; те, что не помещаются, скрываются, но не пропадают. Это действие можно отменить. |
 
 ## Bead colors filters (ticket 0713)
 

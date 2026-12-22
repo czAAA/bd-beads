@@ -141,6 +141,8 @@ export const colors: ColorsTranslations = {
       'Koralik płótna zmienia się z {old} na {new}. Proporcje płótna będą wyglądać inaczej, ale twój schemat i liczba koralików pozostają dokładnie takie same. Możesz to cofnąć.',
     frameMessage:
       'Koralik ramki zmienia się z {old} na {new}, więc ramka będzie miała około {newSize} zamiast {oldSize}. Jej proporcje będą wyglądać inaczej, ale twój schemat i liczba koralików pozostają dokładnie takie same. Możesz to cofnąć.',
+    frameLoopsMessage:
+      'Koralik ramki zmienia się z {old} na {new}, więc ramka będzie miała około {newSize} zamiast {oldSize}. W pętli jest tyle koralików, ile się w niej mieści, więc ich liczba może się zmienić; te, które się nie mieszczą, są ukryte, ale nie znikają. Możesz to cofnąć.',
     confirmButton: 'Zamień koralik',
     outdatedPostfix: '(jak zapisano)',
     cancelButton: 'Anuluj',

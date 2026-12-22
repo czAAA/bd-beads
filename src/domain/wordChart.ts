@@ -47,7 +47,7 @@ interface WordRow {
   step?: OrderStep
   runs: WordRun[]
   /** A round's sides, each from its corner pair (ticket 0873), the same beads as `runs` cut where a side starts; none
-   * for a ring, a row, a strand or a join. */
+   * for a ring, a row, a strand, a loop or a join. */
   sides?: WordSide[]
   /** A Kite row's beads round its spine pair (ticket 0874), the same beads as `runs`. */
   spine?: WordSpine
@@ -70,8 +70,8 @@ export interface WordChart {
   hasEmpty: boolean
   /** A Custom frame's start in place of the edge Row 1 is at (ticket 0594): rounds from the centre, rows from a Kite's
    * point, a Fringe earring's top from its base and then its strands (ticket 0597), or parts in making order and then
-   * their joins. */
-  start?: 'centre' | 'point' | 'base' | 'parts'
+   * their joins; `loops` where a Looped fringe's loops follow the base in place of strands (ticket 1436). */
+  start?: 'centre' | 'point' | 'base' | 'loops' | 'parts'
   /** A pair of earrings (a Fringe earring made twice): `copy` when the second is an exact copy of the first, so only the
    * first is written and a note says to make it twice; `two` when they differ, both written, one after the other. */
   earrings?: 'copy' | 'two'
@@ -209,13 +209,15 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
   let hasEmpty = false
   let parts = false
   let strands = false
+  let loops = false
   const rows: WordRow[] = []
   for (let pass = 0; pass < order.count; pass += 1) {
     // The second earring of an exact copy is not written out again.
     if (earrings === 'copy' && order.positionsOf(pass).some(({ column }) => column >= SECOND_EARRING_COLUMN)) continue
     const step = earrings === 'copy' ? withoutPart(order.stepOf!(pass)!) : order.stepOf!(pass)!
-    parts ||= step.kind === 'join' || (step.kind !== 'strand' && step.part !== undefined)
+    parts ||= step.kind === 'join' || (step.kind !== 'strand' && step.kind !== 'loop' && step.part !== undefined)
     strands ||= step.kind === 'strand'
+    loops ||= step.kind === 'loop'
     const letters = step.kind === 'join'
       ? []
       : (order.wordsOf?.(pass) ?? order.positionsOf(pass)).map(({ row, column }) => {
@@ -235,7 +237,7 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
     rows,
     lastNumber: rows.length,
     hasEmpty,
-    start: parts && !earrings ? 'parts' : strands ? 'base' : first?.kind === 'row' ? 'point' : 'centre',
+    start: parts && !earrings ? 'parts' : loops ? 'loops' : strands ? 'base' : first?.kind === 'row' ? 'point' : 'centre',
     ...(earrings ? { earrings } : {}),
   }
 }
@@ -249,7 +251,7 @@ function secondIsCopy(beads: BeadMap): boolean {
 
 /** A pass without its part's number: with one earring written out, there is no other part to tell it from. */
 function withoutPart(step: OrderStep): OrderStep {
-  if (step.kind === 'join' || step.kind === 'strand') return step
+  if (step.kind === 'join' || step.kind === 'strand' || step.kind === 'loop') return step
   const { part: _part, ...rest } = step
   return rest
 }

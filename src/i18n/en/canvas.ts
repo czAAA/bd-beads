@@ -51,6 +51,7 @@ export const canvas: CanvasTranslations = {
     stepRound: 'Round {number}',
     stepRow: 'Row {number}',
     stepStrand: 'Strand {number}',
+    stepLoop: 'Loop {number}, base beads {from} and {to}',
     stepPartRound: 'Part {part}, round {number}',
     stepZip: 'Zip {parts}',
     stepTetra: 'Strip and Tetra {parts}',

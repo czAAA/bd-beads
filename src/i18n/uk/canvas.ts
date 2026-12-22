@@ -51,6 +51,7 @@ export const canvas: CanvasTranslations = {
     stepRound: 'Коло {number}',
     stepRow: 'Ряд {number}',
     stepStrand: 'Нитка {number}',
+    stepLoop: 'Петля {number}, бісерини основи {from} і {to}',
     stepPartRound: 'Частина {part}, коло {number}',
     stepZip: 'Зшити {parts}',
     stepTetra: 'Смуга й тетраедр {parts}',

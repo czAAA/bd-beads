@@ -136,6 +136,7 @@ export const frame: FrameTranslations = {
       topRows: { label: '顶部行数', less: '少一行', more: '多一行', summary: { other: '顶部 {count} 行' }, announce: '顶部行数：{count}' },
       fringeLength: { label: '流苏长度', less: '短一颗', more: '长一颗', summary: { other: '流苏 {count}' }, announce: '流苏长度：{count}' },
       fringeStep: { label: '流苏级差', less: '坡度缓一颗', more: '坡度陡一颗', summary: { other: '级差 {count}' }, announce: '流苏级差：{count}' },
+      loopDrop: { label: '环垂直段', less: '短一颗', more: '长一颗', summary: { other: '直段 {count}' }, announce: '环垂直段：{count}' },
       rounds: {
         label: '圈数',
         less: '少一圈',

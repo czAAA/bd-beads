@@ -295,7 +295,7 @@ function designRoles(starter: Starter, choice: StarterChoice, bead: Bead): RoleB
   }
   const settings = customSettings(starter, choice)
   const layout = frameLayoutOf({ shape: starter.shape, settings, ...weave })!
-  if (starter.pattern === 'fox') return foxEarring(layout, { topWidth: sizeIn(starter, choice.sizes, 'topWidth'), topRows: sizeIn(starter, choice.sizes, 'topRows'), fringeLength: sizeIn(starter, choice.sizes, 'fringeLength') })
+  if (starter.pattern === 'fox') return foxEarring(layout, { topWidth: sizeIn(starter, choice.sizes, 'topWidth'), topRows: sizeIn(starter, choice.sizes, 'topRows'), fringeLength: settings.fringeLength })
   return ombreShape(layout, starter.pattern === 'ombreTurning')
 }
 

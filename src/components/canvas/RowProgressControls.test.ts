@@ -189,6 +189,9 @@ describe('the strip\'s icons (MarginSheet card; tickets 455, 1256, 1337)', () =>
     const earring = changeFrame(makeProject(), { custom: { shape: 'fringeEarring', settings, centre: { row: 10, column: 10 } } }, frameIdIn(makeProject()))
     if (earring.kind !== 'changed') throw new Error('expected a Fringe earring')
     expect(spoken(at(earring.project, 6))).toContain('Нить 3')
+    const looped = changeFrame(makeProject(), { custom: { shape: 'fringeEarring', settings: { topWidth: 5, topRows: 4, fringeStyle: 'looped' }, centre: { row: 10, column: 10 } } }, frameIdIn(makeProject()))
+    if (looped.kind !== 'changed') throw new Error('expected a Fringe earring')
+    expect(spoken(at(looped.project, 5))).toContain('Петля 2, бисеринки основы 2 и 4')
   })
 })
 

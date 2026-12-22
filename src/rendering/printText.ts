@@ -118,7 +118,7 @@ export function headerMaker(maker: string): string {
 const FIRST_ROW_KEY = { top: 'firstTop', right: 'firstRight', bottom: 'firstBottom', left: 'firstLeft' } as const
 
 /** Where a Custom frame's Word chart starts, as its note (ticket 0594). */
-const START_KEY = { centre: 'firstCentre', point: 'firstPoint', base: 'firstBase', parts: 'partsThenJoins' } as const
+const START_KEY = { centre: 'firstCentre', point: 'firstPoint', base: 'firstBase', loops: 'firstBaseLoops', parts: 'partsThenJoins' } as const
 
 /** Where the Word chart's line on runs draws a bead (ticket 1096): an outlined swatch with the letter C. */
 export const RUN_NOTE_BEAD = '\ufffc'

@@ -1,0 +1,15 @@
+{
+  "id": "loopedFringe",
+  "shape": "fringeEarring",
+  "weave": {"technique": "brick"},
+  "measure": "frame",
+  "pair": true,
+  "fringeStyle": "looped",
+  "pattern": "fox",
+  "palette": {"ground": "DB310", "body": "DB1221", "accent": "DB233", "tip": "DB741"},
+  "sizes": [
+    {"id": "topWidth", "default": 10},
+    {"id": "topRows", "caption": false, "default": 10},
+    {"id": "loopDrop", "caption": false}
+  ]
+}

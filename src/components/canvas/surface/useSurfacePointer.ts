@@ -361,11 +361,17 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     }
   })
 
+  /** Whether the Select tool has nothing to mark out at a point of the drawing: a Looped fringe's loops (ticket 1436). */
+  function unselectable(point: { x: number; y: number }): boolean {
+    return !!props.tools.selectsAnywhere && surface.value.unselectableAt(point)
+  }
+
   function beadUnder(event: Pick<PointerEvent, 'clientX' | 'clientY'>): GridPosition | undefined {
     if (!rootEl.value || underSheet(pointOnScreen(event))) {
       return undefined
     }
     const point = pointInDrawing(event)
+    if (unselectable(point)) return undefined
     // The Select tool marks out a rectangle of a Custom frame's cells on screen, between its beads too (ticket 0594).
     return (props.tools.selectsAnywhere ? surface.value.frameCellAt(point) : undefined) ?? surface.value.pointToHit(point)
   }
@@ -922,7 +928,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     // A ruler number is display-only (ticket 447): the press goes to the active tool at that spot.
     const bead = beadUnder(event)
     overBead.value = bead !== undefined
-    const offShape = !bead && (surface.value.offShapeAt(pointInDrawing(event)) || onRefusingSheet(pointInDrawing(event)))
+    const offShape = !bead && (surface.value.offShapeAt(pointInDrawing(event)) || unselectable(pointInDrawing(event)) || onRefusingSheet(pointInDrawing(event)))
     overRefusedMargin.value = refusesMargin(bead) || offShape
     // A Custom frame's Seams and Off-shape hold no bead (ticket 0592): a press there is refused, as on the margin, and
     // so is one on the margin sheet of a Frame off the Canvas's grid (ticket 1188).
@@ -1045,7 +1051,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     }
 
     overBead.value = bead !== undefined
-    overRefusedMargin.value = refusesMargin(bead) || (!bead && (surface.value.offShapeAt(pointInDrawing(event)) || onRefusingSheet(pointInDrawing(event))))
+    overRefusedMargin.value = refusesMargin(bead) || (!bead && (surface.value.offShapeAt(pointInDrawing(event)) || (!selectDrag && unselectable(pointInDrawing(event))) || onRefusingSheet(pointInDrawing(event))))
     placeMarker()
     placePickChip(event, bead)
     if (selectDrag && event.buttons & 1) {

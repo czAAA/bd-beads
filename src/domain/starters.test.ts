@@ -6,7 +6,7 @@ import { changeFrame, turnedCustomFrame, type FrameChangeResult } from './change
 import { FRAME_SHAPE_IDS, frameShapeOf, frameLayoutOf, settingsOf, settingValuesOf, techniquesOf, type FrameSettings } from './frameShape'
 import { createProject } from './createProject'
 import { weaveOf } from './layerWeave'
-import { TECHNIQUES } from './weave'
+import { beadCell, TECHNIQUES, withCell } from './weave'
 import {
   designSizes,
   placedStarter,
@@ -45,7 +45,7 @@ describe('the Starter registry', () => {
       ['bands', 'bandDiamonds'],
     ])
     expect(STARTER_CATEGORIES[0]!.starters.map((starter) => starter.id)).toEqual(['triangle', 'warpedSquare', 'kite', 'star', 'kaleidocycle'])
-    expect(STARTER_CATEGORIES[1]!.starters.map((starter) => starter.id)).toEqual(['straightFringe', 'vFringe', 'longV'])
+    expect(STARTER_CATEGORIES[1]!.starters.map((starter) => starter.id)).toEqual(['straightFringe', 'vFringe', 'longV', 'loopedFringe'])
     expect(STARTER_CATEGORIES[2]!.starters.map((starter) => starter.id)).toEqual(['ringStripes', 'ringChevrons', 'ringDiamonds', 'ringPlaid'])
     expect(STARTER_CATEGORIES[3]!.starters.map((starter) => starter.id)).toEqual(['bandStripes', 'bandChevrons', 'bandDiamonds', 'bandPlaid'])
   })
@@ -81,7 +81,7 @@ describe('the Starter registry', () => {
     it(`lays the ${starter.id} pattern on every position of its Frame, in its four Delica colors and nowhere beyond it`, () => {
       const project = starterProject(starter, { name: 'Piece', beadId, ...asDesigned(starter.id) })
       const beads = frameOf(project)!.beads
-      const layout = frameLayoutOf({ shape: starter.shape, settings: { ...designSizes(starter), ...(starter.fringeStyle ? { fringeStyle: starter.fringeStyle } : {}), ...(starter.pair ? { pair: true } : {}) } as FrameSettings, ...starter.weave })
+      const layout = frameLayoutOf({ shape: starter.shape, settings: { ...designSizes(starter), ...(starter.fringeStyle ? { fringeStyle: starter.fringeStyle } : {}), ...(starter.pair ? { pair: true } : {}) } as FrameSettings, ...withCell(starter.weave, beadCell(delica, starter.weave.technique)) })
       const { rows, columns } = starterFrameSize(starter, { sizes: designSizes(starter) }, delica)
       const positions = layout ? layout.positions : Array.from({ length: rows * columns }, (_unused, index) => ({ row: Math.floor(index / columns), column: index % columns }))
       expect(beadCount(beads)).toBe(positions.length)
@@ -260,6 +260,17 @@ describe('an Earring Starter (ticket 0597)', () => {
     expect(starterBeadCount(starterById('longV'), asDesigned('longV'), delica)).toBe(126 + 408)
     expect(starterSizeRanges(starterById('longV'), {}).fringeStep).toEqual({ min: 1, max: 6 })
     expect(sizesWith(starterById('longV'), designSizes(starterById('longV')), 'topWidth', 13)).toMatchObject({ topWidth: 13, fringeLength: 52, fringeStep: 4 })
+  })
+
+  it('hangs a Looped fringe\'s loops with no straight beads, its sizes Width, Top rows and Loop drop (ticket 1436)', () => {
+    const looped = starterById('loopedFringe')
+    const made = frameOf(starterProject(looped, { name: 'Drop', beadId, ...asDesigned('loopedFringe') }))!
+    expect(made.settings).toEqual({ topWidth: 10, topRows: 10, fringeStyle: 'looped', loopDrop: 0, pair: true })
+    expect(starterSizeRanges(looped, {}).loopDrop).toEqual({ min: 0, max: 100 })
+    expect(sizesWith(looped, designSizes(looped), 'topWidth', 12)).toEqual({ topWidth: 12, topRows: 12, loopDrop: 0 })
+    const each = starterBeadCount(looped, asDesigned('loopedFringe'), delica)
+    expect(starterBeadCount(looped, { sizes: { loopDrop: 2 } }, delica)).toBe(each + 5 * 2 * 2)
+    expect(beadCount(made.beads)).toBe(2 * each)
   })
 
   it('draws the same earring at another length, in the Fringe style its Starter has', () => {

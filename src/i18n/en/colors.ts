@@ -129,6 +129,8 @@ export const colors: ColorsTranslations = {
       'The Canvas\'s Bead changes from {old} to {new}. The Canvas will look different in proportion, but your design and its bead count stay exactly the same. You can undo this.',
     frameMessage:
       'The Frame\'s Bead changes from {old} to {new}, so the Frame will be about {newSize} instead of {oldSize}. It will look different in proportion, but your design and its bead count stay exactly the same. You can undo this.',
+    frameLoopsMessage:
+      'The Frame\'s Bead changes from {old} to {new}, so the Frame will be about {newSize} instead of {oldSize}. A loop holds as many beads as fit it, so the number in each may change; beads that no longer fit are hidden, not lost. You can undo this.',
     confirmButton: 'Replace bead',
     outdatedPostfix: '(as saved)',
     cancelButton: 'Cancel',

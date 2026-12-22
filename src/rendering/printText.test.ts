@@ -214,6 +214,15 @@ describe('printText Word chart (ticket 0574)', () => {
     expect(asLine(chart.rows[3]!.runs)).toBe('Strand 1: 4×')
   })
 
+  it('names a Looped fringe\'s loops by the base beads they join, and says how they are read (ticket 1436)', () => {
+    const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 4, topRows: 3, fringeStyle: 'looped' }, centre: { row: 20, column: 20 } } }, FRAME_ID)
+    if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
+    const chart = printText(letters(placed.project), en, 'en', at, ROW_BY_ROW, FRAME_ID).wordChart!
+    expect(chart.notes).toEqual([en.print.wordChart.firstBaseLoops, runNote])
+    expect(asLine(chart.rows[3]!.runs)).toMatch(/^Loop 1, base beads 1 and 4: \d×$/)
+  })
+
   it('writes a Kite\'s rows back and forth, each marked with its end, its middle pair in brackets (ticket 0874)', () => {
     const open = withFrameSheet(createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: frameIdIn(createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 4, unit: 'beads' } })) })
     const placed = changeFrame(open, { custom: { shape: 'kite', size: 5, centre: { row: 20, column: 20 } } }, frameIdIn(open))

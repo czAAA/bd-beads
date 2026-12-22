@@ -66,6 +66,7 @@ export const print: PrintTranslations = {
       firstCentre: '第 1 圈在中心，每圈绕形状一周。',
       firstPoint: '第 1 行是尖端的一对珠，各行来回往返。',
       firstBase: '第 1 行是顶部的底排，每行从左往右读；然后从左起逐条流苏，从上往下读。',
+      firstBaseLoops: '第 1 行是顶部的底排，每行从左往右读；然后从最外面的环起逐个往里，每个环从左边的底排珠子绕到右边的底排珠子。底排珠子从左数起。',
       partsThenJoins: '各部件按组装顺序从中心逐圈编织，最后进行拼接。',
       faceNote: '此图样只是一面：万花筒环 {total} 个三角形中的 {parts} 个。其他每一面请各建一个边框。',
       pairNote: '(2A) 是转角对：两颗珠一起穿上。| 表示一条边到此结束。',

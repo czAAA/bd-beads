@@ -5,10 +5,11 @@ import { ramp, type Role, type RoleBead } from './roles'
 const STRAND_ROW = 1000
 
 /** What the Fox rule reads of a Fringe earring's settings. */
-export interface FoxSettings {
+interface FoxSettings {
   topWidth: number
   topRows: number
-  fringeLength: number
+  /** A straight or V fringe's longest strand; a Looped fringe has none. */
+  fringeLength?: number
 }
 
 /** The two dots on the top's middle line: where each sits up the top (a fraction of its height) and how wide it grows
@@ -19,13 +20,17 @@ function dotsFor(width: number) {
     : { amber: { at: 0.64, scale: 0.95 }, brown: { at: 0.3, scale: 0.6 } }
 }
 
+/** The ombré's stops across a Looped fringe's loops, the innermost first. */
+const LOOP_STOPS = [[0, 'ground'], [0.2, 'ground'], [0.4, 'body'], [0.55, 'body'], [0.75, 'accent'], [0.85, 'accent'], [1, 'tip']] as const
+
 /** The Fox Fringe earring (ticket 1336): a dark top with two round dots on its middle line, its dark carried down the
- * strands as a point, then an ombré along each strand's own length, so a V's bands follow the V. Mirror-symmetric, read
- * from bead centres, so brick, loom and peyote tops and both earrings of a pair work. */
-export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, fringeLength }: FoxSettings): RoleBead[] {
+ * strands as a point, then an ombré along each strand's own length, so a V's bands follow the V, or loop by
+ * loop from the innermost out (ticket 1436). Mirror-symmetric, read from bead centres, so every top and both earrings work. */
+export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, fringeLength = 0 }: FoxSettings): RoleBead[] {
   const mid = (width - 1) / 2
   const pairX = layout.pair?.x ?? 0
-  const x0 = Math.min(...layout.positions.filter((position) => position.column < SECOND_EARRING_COLUMN).map((position) => position.x))
+  // From the top alone: a Looped fringe's outermost loop reaches a hair past it.
+  const x0 = Math.min(...layout.positions.filter((position) => position.column < SECOND_EARRING_COLUMN && position.row < STRAND_ROW).map((position) => position.x))
   // The layout is boxed, so y runs down from its top: heights are measured up from the base row's.
   const baseY = Math.max(...layout.positions.filter((position) => position.row < STRAND_ROW).map((position) => position.y))
   const height = Math.max(1, topRows) * layout.beadDepth
@@ -38,7 +43,10 @@ export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, frin
     const radius = Math.max(0.55, scale * (width / 2) * (1 - centre / height))
     return Math.hypot(dx, h - centre) <= radius + 0.05
   }
+  const looped = layout.panels.some(({ loop }) => loop)
   const reach = Math.max(1, Math.round(0.42 * fringeLength))
+  // A Looped fringe's rings on one side, its odd Width's middle strand the innermost.
+  const rings = Math.ceil(width / 2)
   return layout.positions.map(({ row, column, x, y }): RoleBead => {
     const second = column >= SECOND_EARRING_COLUMN
     const dx = (second ? x - pairX : x) - x0 - mid
@@ -47,6 +55,10 @@ export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, frin
       return { row, column, role }
     }
     const strand = column % SECOND_EARRING_COLUMN
+    if (looped) {
+      const out = Math.floor(Math.abs(strand - mid))
+      return { row, column, role: ramp(LOOP_STOPS, rings === 1 ? 1 : out / (rings - 1), out, row - STRAND_ROW) }
+    }
     const { first, last } = ends.get(column)!
     const k = row - first
     const half = Math.max(0, (width / 2 - 1) * 0.75) * (1 - k / reach)

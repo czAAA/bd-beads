@@ -136,6 +136,7 @@ export const frame: FrameTranslations = {
       topRows: { label: 'Ряди верху', less: 'На один ряд менше', more: 'На один ряд більше', summary: { one: '{count} ряд верху', few: '{count} ряди верху', many: '{count} рядів верху', other: '{count} ряду верху' }, announce: 'Рядів верху: {count}' },
       fringeLength: { label: 'Довжина бахроми', less: 'На бісерину коротше', more: 'На бісерину довше', summary: { one: 'бахрома {count}', few: 'бахрома {count}', many: 'бахрома {count}', other: 'бахрома {count}' }, announce: 'Довжина бахроми: {count}' },
       fringeStep: { label: 'Крок бахроми', less: 'На бісерину пологіше', more: 'На бісерину крутіше', summary: { one: 'крок {count}', few: 'крок {count}', many: 'крок {count}', other: 'крок {count}' }, announce: 'Крок бахроми: {count}' },
+      loopDrop: { label: 'Спуск петель', less: 'На бісерину коротше', more: 'На бісерину довше', summary: { one: 'спуск петель {count}', few: 'спуск петель {count}', many: 'спуск петель {count}', other: 'спуск петель {count}' }, announce: 'Спуск петель: {count}' },
       rounds: {
         label: 'Кола',
         less: 'На одне коло менше',
