@@ -84,16 +84,22 @@ export function partRulerMarks(project: Layered, region: Region, zoom: number, r
   const [a, b, c, d, e, f] = gridToRegion(projectExtentPx(weave.technique, columns, rows, weave.cell), region, zoom, laidTurnOf(project, ref))
   // A point of the Layer geometry, in bead widths, on the page.
   const onPage = ({ x, y }: LayoutPoint): LayoutPoint => ({ x: (a * x + c * y) * CELL_SIZE_PX + e, y: (b * x + d * y) * CELL_SIZE_PX + f })
-  return parts.flatMap(({ span, strands, box, centre, turns }) => {
+  return parts.flatMap(({ span, strands, box, centre, turns, numberedRows, numbersOver }) => {
     const [from, to] = [onPage(box), onPage({ x: box.x + box.width, y: box.y + box.height })]
-    const ruler = (count: number, across: boolean, cellAt: (index: number) => GridPosition): PartRulerMark[] =>
-      Array.from({ length: count }, (_, index) => onPage(centre(cellAt(index)))[across ? 'x' : 'y'])
-        .sort((p, q) => p - q)
-        .map((at, index) => ({ across, value: index + 1, at, near: across ? Math.min(from.y, to.y) : Math.min(from.x, to.x), far: across ? Math.max(from.y, to.y) : Math.max(from.x, to.x) }))
+    const lines = (count: number, across: boolean, cellAt: (index: number) => GridPosition) =>
+      Array.from({ length: count }, (_, index) => ({ cell: cellAt(index), at: onPage(centre(cellAt(index)))[across ? 'x' : 'y'] }))
+        .sort((p, q) => p.at - q.at)
+        .map(({ cell, at }, index) => ({ cell, mark: { across, value: index + 1, at, near: across ? Math.min(from.y, to.y) : Math.min(from.x, to.x), far: across ? Math.max(from.y, to.y) : Math.max(from.x, to.x) } }))
+    /** A strand's number, off its own first bead where it hangs in a diamond's notch (ticket 1433). */
+    const hung = ({ cell, mark }: { cell: GridPosition; mark: PartRulerMark }): PartRulerMark => {
+      if (cell.row === span.row) return mark
+      const [first, next] = [cell, { ...cell, row: cell.row + 1 }].map((each) => onPage(centre(each))[mark.across ? 'y' : 'x'])
+      return { ...mark, [next! > first! ? 'near' : 'far']: first! - (next! - first!) / 2 }
+    }
     const turned = turns % 2 === 1
     return [
-      ...ruler(span.rows, turned, (index) => ({ row: span.row + index, column: span.column })),
-      ...(strands ? ruler(span.columns, !turned, (index) => ({ row: span.row, column: span.column + index })) : []),
+      ...lines(span.rows, turned, (index) => ({ row: span.row + index, column: span.column })).filter(({ cell }) => cell.row < span.row + numberedRows).map(({ mark }) => mark),
+      ...(strands ? lines(span.columns, !turned, (index) => ({ row: numbersOver(span.column + index), column: span.column + index })).map(hung) : []),
     ]
   })
 }

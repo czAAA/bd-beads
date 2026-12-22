@@ -1,6 +1,6 @@
 import { findBead, type Bead } from './beads'
 import type { FrameSheet } from './canvas'
-import { DEFAULT_FRINGE_STEP, fringeLayout, fringePointRows, fringeRenamed, type FringeTop, kaleidocycleLayout, kiteLayout, roundsLayout, starLayout, turnedLayout, type FrameLayout, type FringeSettings } from './frameLayout'
+import { DEFAULT_FRINGE_STEP, fringeLayout, fringePointRows, fringeRenamed, rowsUnder, type FringeTop, kaleidocycleLayout, kiteLayout, roundsLayout, starLayout, turnedLayout, type FrameLayout, type FringeSettings } from './frameLayout'
 import type { FrameEdge } from './frame'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
 import { gridGeometry, layoutGeometry, turnedGridGeometry, type LayerGeometry } from './layerGeometry'
@@ -25,8 +25,15 @@ export type FringeStyle = FringeSettings['fringeStyle']
 /** The Fringe styles, in the order they are offered. */
 const FRINGE_STYLES: readonly FringeStyle[] = ['straight', 'v', 'looped']
 
-/** A Custom frame's settings as the Frame holds them: what its panel builder lays it out from. */
-export type FrameSettings = Partial<Record<FrameSettingName, number>> & { fringeStyle?: FringeStyle; pair?: true }
+/** A Fringe earring's top shape (ticket 1433): a point, or a diamond. */
+export type TopShape = NonNullable<FringeSettings['topShape']>
+
+/** The top shapes; the first is the one a file without one has. */
+const TOP_SHAPES: readonly TopShape[] = ['point', 'diamond']
+
+/** A Custom frame's settings as the Frame holds them: what its panel builder lays it out from. A top shape is held only
+ * where it is no point. */
+export type FrameSettings = Partial<Record<FrameSettingName, number>> & { fringeStyle?: FringeStyle; topShape?: TopShape; pair?: true }
 
 /** One setting of a Frame shape, in the shape a Technique's has (ticket 0624): its words are under its id in
  * `frame.sizeSettings`, and a smaller one asks before it drops beads. */
@@ -84,6 +91,8 @@ export interface FrameShape extends FrameRules {
   techniques: readonly [Technique, ...Technique[]]
   settings: readonly [FrameSetting, ...FrameSetting[]]
   styles?: readonly FringeStyle[]
+  /** The shapes its top may have (ticket 1433): a Fringe earring's. */
+  topShapes?: readonly TopShape[]
   /** Whether it may be made as a pair, two of it side by side (`settings.pair`): a Fringe earring. */
   pairs?: true
   /** The setting each side's resize handle drives (ticket 0814) with the settings it has, the side of the shape as it
@@ -92,7 +101,7 @@ export interface FrameShape extends FrameRules {
   /** Its numbered settings, each already within its range, kept to the values its layout takes together, a changed one
    * moved on the way it was changed from `before` (a Fringe earring's top, ticket 0814, and V fringe, ticket 0816);
    * without it every value in range is one. */
-  settle?(read: NumberedSettings, weave: Weave, before?: FrameSettings): NumberedSettings
+  settle?(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings
   /** Where a bead goes as a resize handle on one side of the shape, or on both its left and right (`middle`), moves its settings from `before` to `after`, so it
    * stays where it lay on the Canvas: a Fringe earring's columns are named from the left, its top's rows from the base.
    * Without it every bead keeps its name. */
@@ -145,7 +154,7 @@ const CUSTOM_ALLOWS: ReadonlySet<FrameAction> = new Set(['resize', 'from-selecti
 
 /** A Frame shape's own: the Techniques it supports, its settings and styles, what its handles drive, how its settings
  * keep together, and its panel builder. */
-type ShapeOwn = Pick<FrameShape, 'techniques' | 'settings' | 'styles' | 'pairs' | 'sides' | 'settle' | 'renamed' | 'layout'> & Partial<Pick<FrameShape, 'followsWeave'>>
+type ShapeOwn = Pick<FrameShape, 'techniques' | 'settings' | 'styles' | 'topShapes' | 'pairs' | 'sides' | 'settle' | 'renamed' | 'layout'> & Partial<Pick<FrameShape, 'followsWeave'>>
 
 /** A Frame shape (ADR 0078): its panel builder and settings, and its Row order's passes worked in rounds from the centre
  * or rows from a point (ticket 0594). Its beads are where its layout puts them, laid in its rectangle. */
@@ -187,25 +196,27 @@ function strandsASide(width: number): number {
 }
 
 /** A Fringe earring's settings kept together: its top's (ticket 0814), and a V fringe's length moved with a changed Width,
- * a Fringe step for each strand the V gains or loses on a side, so its outer strands keep their length and the V reaches
- * the edges (tickets 0816, 1431). */
-function settledFringe(read: NumberedSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
+ * a Fringe step for each strand the V gains or loses on a side, less the rows a diamond's middle strand then starts
+ * lower (ticket 1433), so its outer strands keep their length and the V reaches the edges (tickets 0816, 1431). */
+function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
   const top = settledFringeTop(read, weave, before)
   // Only a V has a Fringe step (`settingsIn`).
   const step = read.fringeStep
   if (!step || !before || before.topWidth === top.topWidth) return top
-  const length = read.fringeLength! + step * (strandsASide(top.topWidth!) - strandsASide(before.topWidth!))
+  const longer = (topWidth: number) => step * strandsASide(topWidth) - rowsUnder({ topWidth, topShape: read.topShape }, fringeTopOf(weave), strandsASide(topWidth))
+  const length = read.fringeLength! + longer(top.topWidth!) - longer(before.topWidth!)
   return { ...top, fringeLength: Math.min(FRINGE_LENGTH.max, Math.max(FRINGE_LENGTH.min, length)) }
 }
 
-/** A Fringe earring's top kept together (tickets 0814, 1336): a peyote Width odd in blocks of Drop, Top rows at most the
- * point's height, but Top rows moved up from there grow the Width a stitch and the point with it. A changed Width keeps
- * a whole point whole, a cut-off one its rows. */
-function settledFringeTop(read: NumberedSettings, weave: Weave, before?: NumberedSettings): NumberedSettings {
+/** A Fringe earring's top kept together (tickets 0814, 1336): a peyote Width odd in blocks of Drop; Top rows at most the
+ * point's height, more growing the Width with it; a changed Width keeping a whole point whole, a cut-off one its rows. A
+ * diamond is no wider than the most Top rows can point, as its lower half always runs to its own (ticket 1433). */
+function settledFringeTop(read: ReadSettings, weave: Weave, before?: NumberedSettings): NumberedSettings {
   const top = fringeTopOf(weave)
   const blocks = top.lines === 'columns' ? 2 * top.drop : 1
   const firstWidth = top.lines === 'columns' ? top.drop * (2 * Math.ceil((TOP_WIDTH.min / top.drop - 1) / 2) + 1) : TOP_WIDTH.min
-  const lastWidth = onGrid(TOP_WIDTH.max, firstWidth, blocks, firstWidth, TOP_WIDTH.max)
+  const widest = read.topShape === 'diamond' && top.lines === 'shiftedRows' ? Math.floor(TOP_ROWS.max / top.drop) : TOP_WIDTH.max
+  const lastWidth = onGrid(widest, firstWidth, blocks, firstWidth, TOP_WIDTH.max)
   let width = onGrid(read.topWidth!, firstWidth, blocks, firstWidth, lastWidth, before?.topWidth)
   const widthChanged = before !== undefined && before.topWidth !== width
   const wasWhole = before !== undefined && before.topRows! >= fringePointRows(before.topWidth!, top)
@@ -232,6 +243,7 @@ const FRAME_SHAPES: Readonly<Record<FrameShapeId, FrameShape>> = {
     techniques: ['brick', 'peyote', 'loom'],
     settings: [TOP_WIDTH, TOP_ROWS, FRINGE_LENGTH, FRINGE_STEP, LOOP_DROP],
     styles: FRINGE_STYLES,
+    topShapes: TOP_SHAPES,
     pairs: true,
     sides: ({ fringeStyle }) => ({ left: 'topWidth', right: 'topWidth', top: 'topRows', bottom: fringeStyle === 'looped' ? 'loopDrop' : 'fringeLength' }),
     settle: settledFringe,
@@ -295,20 +307,28 @@ export function sizeSettingOf(frame: Pick<FrameSheet, 'shape'>): Readonly<FrameS
 /** A Custom frame's numbered settings by name. */
 type NumberedSettings = Partial<Record<FrameSettingName, number>>
 
+/** Those settings as read from a Frame, with the shape of the top they size. */
+type ReadSettings = NumberedSettings & Pick<FrameSettings, 'topShape'>
+
 /** A shape's numbered settings in the Fringe style a Frame has, all of them where the shape has no styles. */
 function settingsIn(shape: FrameShape, settings: FrameSettings | undefined): readonly FrameSetting[] {
   const style = fringeStyleOf({ shape: shape.id, settings })
   return shape.settings.filter(({ styles }) => !styles || (style && styles.includes(style)))
 }
 
-/** Each of a shape's numbered settings read within its range, its default where missing or no number. */
-function readWithin(shape: FrameShape, settings: FrameSettings | undefined): NumberedSettings {
-  return Object.fromEntries(
-    settingsIn(shape, settings).map((setting) => {
-      const stored = settings?.[setting.id]
-      return [setting.id, typeof stored === 'number' && Number.isFinite(stored) ? Math.min(setting.max, Math.max(setting.min, Math.round(stored))) : setting.default]
-    }),
-  )
+/** The shape of a Fringe earring's top where it is no point: none for a point, an unknown one or another Frame shape. */
+function topShapeIn(shape: FrameShape, settings: FrameSettings | undefined): Pick<FrameSettings, 'topShape'> {
+  const topShape = shape.topShapes?.slice(1).find((each) => each === settings?.topShape)
+  return topShape ? { topShape } : {}
+}
+
+/** Each of a shape's numbered settings read within its range, its default where missing or no number, and its top shape. */
+function readWithin(shape: FrameShape, settings: FrameSettings | undefined): ReadSettings {
+  const numbers = settingsIn(shape, settings).map((setting) => {
+    const stored = settings?.[setting.id]
+    return [setting.id, typeof stored === 'number' && Number.isFinite(stored) ? Math.min(setting.max, Math.max(setting.min, Math.round(stored))) : setting.default]
+  })
+  return { ...Object.fromEntries(numbers), ...topShapeIn(shape, settings) }
 }
 
 /** The Weave a Custom frame of a shape is laid out in: its own, or its shape's first Technique. */
@@ -317,7 +337,7 @@ function wovenIn(shape: FrameShape, { technique, techniqueSettings }: Woven): We
 }
 
 /** A shape's numbered settings kept together as its `settle` keeps them in a Weave. */
-function settled(shape: FrameShape, read: NumberedSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
+function settled(shape: FrameShape, read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
   return shape.settle ? shape.settle(read, weave, before) : read
 }
 
@@ -369,10 +389,11 @@ export function fringeStyleOf(frame: Pick<FrameSheet, 'shape' | 'settings'>): Fr
 /** A Custom frame's settings as it keeps them: each of its shape's read within its range, and nothing else; none for a
  * Frame without a shape. */
 export function settingsOf(frame: Pick<FrameSheet, 'shape' | 'settings'> & Woven): FrameSettings | undefined {
-  if (!frameShapeOf(frame)) return undefined
+  const shape = frameShapeOf(frame)
+  if (!shape) return undefined
   const style = fringeStyleOf(frame)
-  const pair = frameShapeOf(frame)?.pairs && frame.settings?.pair === true
-  return { ...Object.fromEntries(settingValuesOf(frame).map(({ name, value }) => [name, value])), ...(style ? { fringeStyle: style } : {}), ...(pair ? { pair: true as const } : {}) }
+  const pair = shape.pairs && frame.settings?.pair === true
+  return { ...Object.fromEntries(settingValuesOf(frame).map(({ name, value }) => [name, value])), ...(style ? { fringeStyle: style } : {}), ...topShapeIn(shape, frame.settings), ...(pair ? { pair: true as const } : {}) }
 }
 
 /** Whether a Custom frame is a pair of earrings, two side by side. */

@@ -1,4 +1,4 @@
-import { SECOND_EARRING_COLUMN, type FrameLayout } from '../frameLayout'
+import { LOWER_ROW, SECOND_EARRING_COLUMN, type FrameLayout } from '../frameLayout'
 import { ramp, type Role, type RoleBead } from './roles'
 
 /** The strand beads are named from this row down (`fringeLayout`). */
@@ -31,9 +31,11 @@ export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, frin
   const pairX = layout.pair?.x ?? 0
   // From the top alone: a Looped fringe's outermost loop reaches a hair past it.
   const x0 = Math.min(...layout.positions.filter((position) => position.column < SECOND_EARRING_COLUMN && position.row < STRAND_ROW).map((position) => position.x))
-  // The layout is boxed, so y runs down from its top: heights are measured up from the base row's.
+  // The layout is boxed, so y runs down from its top: heights are measured up from the base row's, or a diamond's lowest
+  // (ticket 1433), whose dots so stand one over its widest row and one under it.
   const baseY = Math.max(...layout.positions.filter((position) => position.row < STRAND_ROW).map((position) => position.y))
-  const height = Math.max(1, topRows) * layout.beadDepth
+  const lowerRows = new Set(layout.positions.flatMap(({ row }) => (row >= LOWER_ROW && row < STRAND_ROW ? [row] : []))).size
+  const height = (Math.max(1, topRows) + lowerRows) * layout.beadDepth
   // Each strand between the fringe's two edges (`fringeLayout`), from its first bead's row to its last one's.
   const ends = new Map<number, { first: number; last: number }>()
   for (const { row, column } of layout.positions) if (row >= STRAND_ROW) ends.set(column, { first: ends.get(column)?.first ?? row, last: row })

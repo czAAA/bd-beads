@@ -2,7 +2,7 @@ import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { changeFrame } from '../domain/changeFrame'
 import { rotateFrame } from '../domain/rotate'
-import { FRAME_SHAPE_IDS, type FrameShapeId, frameLayoutOf } from '../domain/frameShape'
+import { FRAME_SHAPE_IDS, type FrameSettings, type FrameShapeId, frameLayoutOf } from '../domain/frameShape'
 import { onLayer } from '../domain/layers'
 import { createProject } from '../domain/createProject'
 import { paintCells } from '../domain/drawing'
@@ -816,10 +816,10 @@ describe('a turned Schema prints every bead in its place (ticket 1122)', () => {
 })
 
 describe('a Fringe earring\'s printed rulers (ticket 1371)', () => {
-  function earringOf(pair = false) {
+  function earringOf(pair = false, given: FrameSettings = { topWidth: 5, topRows: 3, fringeStyle: 'straight', fringeLength: 7 }) {
     const made = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })
     const open = withFrameSheet(made, undefined, { frame: frameIdIn(made) })
-    const settings = { topWidth: 5, topRows: 3, fringeStyle: 'straight', fringeLength: 7, ...(pair ? { pair: true as const } : {}) } as const
+    const settings = { ...given, ...(pair ? { pair: true as const } : {}) }
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings, centre: { row: 40, column: 40 }, weave: { technique: 'brick' } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error(placed.kind)
     const painted = onLayer(placed.project, FRAME_ID, (view) => paintCells(view, [...frameLayoutOf(frameOf(placed.project)!)!.positions], DARK))
@@ -843,8 +843,8 @@ describe('a Fringe earring\'s printed rulers (ticket 1371)', () => {
     expect(printed(earringOf(true))).toEqual({ 1: 12, 2: 12, 3: 12, 4: 8, 5: 8, 6: 4, 7: 4 })
   })
 
-  it('keep its numbers clear of the beads', () => {
-    const project = earringOf(true)
+  it.each([['a straight fringe', undefined], ['a Diamond top', { topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'v', fringeLength: 12 }]] as const)('keep the numbers of %s clear of the beads', (_name, given) => {
+    const project = earringOf(true, given)
     const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
     const part = plan.parts[0]!
     const { beads } = customChart(project, part.region, plan.zoom, plan.frame)!

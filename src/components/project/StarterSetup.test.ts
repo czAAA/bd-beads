@@ -146,12 +146,20 @@ describe('the Starter setup', () => {
   it('sets an earring\'s top and fringe, its Fringe style not among them (ticket 1336)', () => {
     const wrapper = mountSetup('vFringe')
     expect(['topWidth', 'topRows', 'fringeLength', 'fringeStep'].map((name) => text(wrapper, `starter-size-value-${name}`))).toEqual(['7', '7', '12', '2'])
-    expect(text(wrapper, 'starter-size-label-topWidth')).toContain('beads in the base row')
+    expect(text(wrapper, 'starter-size-label-topWidth')).toContain('beads in the widest row')
     const order = wrapper.findAll('[data-testid^="starter-size-label-"]').map((each) => each.attributes('data-testid'))
     expect(order).toEqual(['starter-size-label-topWidth', 'starter-size-label-topRows', 'starter-size-label-fringeLength', 'starter-size-label-fringeStep'])
     expect(text(wrapper, 'starter-size-label-fringeStep')).toContain('beads longer toward the middle')
     // A straight fringe has no V to slope (ticket 1431).
     expect(mountSetup('straightFringe').find('[data-testid="starter-size-fringeStep"]').exists()).toBe(false)
+  })
+
+  it('names a Diamond top\'s Fringe length by its middle strand, and says why a high Drop narrows it (ticket 1433)', async () => {
+    const wrapper = mountSetup('diamondTop')
+    expect(text(wrapper, 'starter-size-label-fringeLength')).toContain('beads, middle strand')
+    expect(text(mountSetup('vFringe'), 'starter-size-label-fringeLength')).toContain('beads, longest strand')
+    for (let drop = 1; drop < 9; drop += 1) await press(wrapper, 'starter-brick-drop-more')
+    expect(text(wrapper, 'starter-width-note')).toBe('Width is now 8: the widest a diamond top goes at this Drop, so that its rows stay whole.')
   })
 
   it('sets a Looped fringe\'s Loop drop from 0 in place of a Fringe length (ticket 1436)', async () => {

@@ -934,6 +934,14 @@ describe('useFrameFlow with a Custom frame (ticket 0592)', () => {
     expect(deps.showToast).toHaveBeenCalledWith('frame-odd-width', expect.stringContaining('Width is now 5'), 'info')
   })
 
+  it('says why a Diamond top\'s Width moved when its Drop was raised (ticket 1433)', () => {
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 45, topRows: 45, topShape: 'diamond', fringeStyle: 'v', fringeLength: 20 }, centre: { row: 20, column: 30 } } }, frameIdIn(open))
+    if (placed.kind !== 'changed') throw new Error(placed.kind)
+    const { deps, setWeaveSetting } = setup(placed.project)
+    setWeaveSetting(frameIdIn(placed.project), 'brickDrop', 2)
+    expect(deps.showToast).toHaveBeenCalledWith('frame-odd-width', expect.stringContaining('Width is now 37: the widest a diamond top'), 'info')
+  })
+
   it('announces the setting a Fringe earring\'s handle drove: its bottom handle Fringe length (ticket 0814)', () => {
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 6, fringeStyle: 'straight', fringeLength: 12 }, centre: { row: 20, column: 30 } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error(placed.kind)

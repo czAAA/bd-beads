@@ -403,10 +403,14 @@ export function kiteLayout(rows: number, depth: number): FrameLayout {
  * earring about the middle of its top. */
 const MIRRORED_ACROSS: LayoutSymmetry = { fold: 1, line: 0 }
 
-/** A Fringe earring's settings (ticket 0597): its Width, its top's rows, and its strands' style and that style's sizes. */
+/** A Fringe earring's settings (ticket 0597): its Width, its top's rows and shape, and its strands' style and that
+ * style's sizes. */
 export interface FringeSettings {
   topWidth: number
   topRows: number
+  /** The top's shape (ticket 1433): a point over a level base, or a diamond, which narrows again under its widest row;
+   * a point where left out. */
+  topShape?: 'point' | 'diamond'
   fringeStyle: 'straight' | 'v' | 'looped'
   /** A straight or V fringe's longest strand; a Looped one has none. */
   fringeLength?: number
@@ -434,15 +438,33 @@ const EARRING_GAP = 3
  * as the body grows under it. */
 const BODY_ROW = -1000
 
-/** The drawn space between a top's base and its strands, edge to edge, in bead widths: a bead, which holds the fringe's
- * strand ruler (ticket 1371), and under a peyote top half a row more, as its columns end at two heights and the ruler
- * runs level over them. */
-function fringeGap(top: FringeTop, depth: number): number {
-  return top.lines === 'columns' ? 1 + depth / 2 : 1
-}
+/** A lower row's name (ticket 1433): its place from the one under the widest row down, from this row on. Past the
+ * point's, so Row order's lines go up from the widest row and then down from it, and neither half renames the other. */
+export const LOWER_ROW = 500
 
-/** Where the Seam lies in that space, this far under the base row: clear of the strand ruler under it. */
+/** Where the Seam lies in the space between a top and its strands, this far under the top's lower edge: clear of the
+ * strand ruler under it. */
 const SEAM_UNDER_BASE = 0.15
+
+/** The room under the Seam for a strand's number, over its first bead (ticket 1371), in bead widths, and how far a
+ * two-digit one reaches either side of its strand's middle. */
+const NUMBER_ROOM = 0.85
+const NUMBER_REACH = 0.35
+
+/** The space between a top and its strands on an earring's left half (tickets 1371, 1433), from the top's beads and
+ * the rows each column ends below its base row: the Seam's height at x, clear of every bead, sloping as the lower edge
+ * does, and how far under its column a strand starts, the same for each, so every number has its room under the Seam. */
+function underTop(beads: readonly LayoutPoint[], bases: readonly number[], depth: number): { seam(x: number): number; gap: number } {
+  const middle = (bases.length - 1) / 2
+  // The rows from the outer strand to the first of the deepest ones, a peyote column's half a row aside: 0 when level.
+  const deepest = Math.floor(bases[Math.floor(middle)]!)
+  const slope = deepest ? (deepest * depth) / bases.findIndex((base) => Math.floor(base) === deepest) : 0
+  const edge = Math.max(...beads.filter(({ x }) => x <= middle).map(({ x, y }) => y - slope * x)) + depth / 2
+  const seam = (x: number) => edge + slope * (Math.min(x, middle) + 0.5) + SEAM_UNDER_BASE
+  // A steep Seam (a high Drop) must clear the strand's inner corner too.
+  const start = (strand: number) => (slope ? Math.max(seam(strand + NUMBER_REACH) + NUMBER_ROOM, seam(strand + 0.5) + SEAM_UNDER_BASE) : seam(strand) + NUMBER_ROOM)
+  return { seam, gap: Math.max(...bases.slice(0, Math.ceil(bases.length / 2)).map((base, strand) => start(strand) - base * depth - depth / 2)) }
+}
 
 /** A V's Fringe step where none is set or saved: every V's before it was a size (ticket 1431). */
 export const DEFAULT_FRINGE_STEP = 2
@@ -454,17 +476,18 @@ function fringeUpperEdge(base: number): number {
   return Math.floor(base)
 }
 
-/** The row a strand ends before, the fringe's bottom edge (StarterGallery card): level at the Fringe length straight; in a
- * V the Fringe length under the middle one or pair, a Fringe step higher a strand out from it. */
-function fringeBottomEdge({ topWidth, fringeStyle, fringeLength = 0, fringeStep = DEFAULT_FRINGE_STEP }: FringeSettings, strand: number): number {
-  if (fringeStyle === 'straight') return fringeLength
-  return fringeLength - fringeStep * Math.floor(Math.abs(strand - (topWidth - 1) / 2))
+/** The row a strand ends before, the fringe's bottom edge (StarterGallery card), for the middle strand or pair the Fringe
+ * length under the row it starts on, `from`: level there straight, in a V a Fringe step higher a strand out from it. */
+function fringeBottomEdge({ topWidth, fringeStyle, fringeLength = 0, fringeStep = DEFAULT_FRINGE_STEP }: FringeSettings, from: number, strand: number): number {
+  if (fringeStyle === 'straight') return from + fringeLength
+  return from + fringeLength - fringeStep * Math.floor(Math.abs(strand - (topWidth - 1) / 2))
 }
 
 /** The row a strand starts on and the one it ends before, its length what lies between: never less than one bead. */
-function strandEnds(settings: FringeSettings, base: number, strand: number): { start: number; end: number } {
-  const start = fringeUpperEdge(base)
-  return { start, end: Math.max(start + 1, fringeBottomEdge(settings, strand)) }
+function strandEnds(settings: FringeSettings, bases: readonly number[], strand: number): { start: number; end: number } {
+  const start = fringeUpperEdge(bases[strand]!)
+  const from = fringeUpperEdge(bases[Math.floor((bases.length - 1) / 2)]!)
+  return { start, end: Math.max(start + 1, fringeBottomEdge(settings, from, strand)) }
 }
 
 /** How a Fringe earring's top is woven (ticket 0814), read from its Technique's geometry, never its name: rows that
@@ -485,6 +508,11 @@ function peyoteBlocks(topWidth: number, drop: number): { blocks: number; middle:
   return { blocks, middle: (blocks - 1) / 2 }
 }
 
+/** How many blocks of Drop a peyote top's column lies out from its middle one. */
+function blockOut(topWidth: number, drop: number, column: number): number {
+  return Math.abs(Math.floor(column / drop) - peyoteBlocks(topWidth, drop).middle)
+}
+
 /** The rows a Fringe earring's point takes to taper from its Width (ticket 0814): brick stitch a stitch a row block, to
  * one bead (ticket 1336; an older file's W−1 rows read as the point cut one row short, the same pair on top); loom a bead off each side a row, to one or two; peyote its middle column's, a stitch less a block outwards, to
  * one. Top rows beyond them are its body. */
@@ -494,10 +522,26 @@ export function fringePointRows(topWidth: number, top: FringeTop = BRICK_TOP): n
   return peyoteBlocks(topWidth, top.drop).middle + 1
 }
 
-/** A row-woven top (ticket 0814): its body's rows from the base up, brick stitch's alternating the Width and a bead fewer
- * half a bead in a block of Drop rows at a time, loom's all the Width; then its point, a stitch shorter on each side a
- * block or loom row. Returns how many rows each column ends below the base row: none. */
-function rowsTop({ topWidth, topRows }: FringeSettings, top: FringeTop, positions: LayoutPosition[], depth: number): number[] {
+/** How many rows a top narrows by under its widest row in one of its columns (ticket 1433), down to the column's own
+ * lowest bead: none in a point. In a diamond a brick column's beads lie on every other block of Drop rows, so it goes
+ * two blocks deeper a column toward the middle; loom goes a row, peyote a row a block. */
+export function rowsUnder({ topWidth, topShape }: Pick<FringeSettings, 'topWidth' | 'topShape'>, top: FringeTop, column: number): number {
+  if (topShape !== 'diamond') return 0
+  if (top.lines === 'columns') return peyoteBlocks(topWidth, top.drop).middle - blockOut(topWidth, top.drop, column)
+  const inward = Math.min(column, topWidth - 1 - column)
+  return top.lines === 'shiftedRows' ? 2 * top.drop * inward : inward
+}
+
+/** A row-woven top's row a number of steps in from its widest: how many beads, and how far in its first lies. */
+function rowIn(topWidth: number, top: FringeTop, step: number): { beads: number; x: number } {
+  return top.lines === 'shiftedRows' ? { beads: topWidth - step, x: step / 2 } : { beads: topWidth - 2 * step, x: step }
+}
+
+/** A row-woven top (ticket 0814): its body from the base up, brick stitch's blocks of Drop rows a bead fewer every other
+ * one; its point, a stitch shorter on each side a block or loom row; a diamond's lower rows, its point upside down
+ * (ticket 1433). Returns how many rows each column ends below the base row. */
+function rowsTop(settings: FringeSettings, top: FringeTop, positions: LayoutPosition[], depth: number): number[] {
+  const { topWidth, topRows, topShape } = settings
   const point = fringePointRows(topWidth, top)
   const body = Math.max(0, topRows - point)
   const shifted = top.lines === 'shiftedRows'
@@ -506,49 +550,55 @@ function rowsTop({ topWidth, topRows }: FringeSettings, top: FringeTop, position
     for (let column = 0; column < topWidth - inset; column += 1) positions.push({ row: BODY_ROW + line, column, panel: 0, angle: 0, x: inset / 2 + column, y: -line * depth })
   }
   for (let row = 0; row < Math.min(topRows, point); row += 1) {
-    const step = shifted ? Math.floor(row / top.drop) : row
-    const beads = shifted ? topWidth - step : topWidth - 2 * step
-    for (let column = 0; column < beads; column += 1) positions.push({ row, column, panel: 0, angle: 0, x: (shifted ? step / 2 : step) + column, y: -(body + row) * depth })
+    const { beads, x } = rowIn(topWidth, top, Math.floor(row / top.drop))
+    for (let column = 0; column < beads; column += 1) positions.push({ row, column, panel: 0, angle: 0, x: x + column, y: -(body + row) * depth })
   }
-  return Array.from({ length: topWidth }, () => 0)
+  for (let line = 0; line < (topShape === 'diamond' ? point - top.drop : 0); line += 1) {
+    const { beads, x } = rowIn(topWidth, top, Math.floor(line / top.drop) + 1)
+    for (let column = 0; column < beads; column += 1) positions.push({ row: LOWER_ROW + line, column, panel: 0, angle: 0, x: x + column, y: (line + 1) * depth })
+  }
+  return Array.from({ length: topWidth }, (_unused, column) => rowsUnder(settings, top, column))
 }
 
-/** A peyote top (ticket 0814): its columns, every other block of Drop half a bead lower out from the middle one, each a
- * stitch shorter a block outwards; a column's beads named from its base up, the body's first, then the point's. Returns
- * how many rows each column ends below the base row, half a one or none, for its strand. */
-function columnsTop({ topWidth, topRows }: FringeSettings, top: FringeTop, positions: LayoutPosition[], depth: number): number[] {
+/** A peyote top (ticket 0814): columns a stitch shorter a block of Drop outwards, every other block half a bead lower,
+ * each named from its base up, body then point, then a diamond's lower beads from the base down (ticket 1433). Returns
+ * how many rows each column ends below the base row, a lower column's half a one more, for its strand. */
+function columnsTop(settings: FringeSettings, top: FringeTop, positions: LayoutPosition[], depth: number): number[] {
+  const { topWidth, topRows } = settings
   const point = fringePointRows(topWidth, top)
   const body = Math.max(0, topRows - point)
-  const { middle } = peyoteBlocks(topWidth, top.drop)
   return Array.from({ length: topWidth }, (_unused, column) => {
-    const out = Math.abs(Math.floor(column / top.drop) - middle)
+    const out = blockOut(topWidth, top.drop, column)
+    const under = rowsUnder(settings, top, column)
     const below = (out % 2) / 2
     const base = below * depth
     for (let line = 0; line < body; line += 1) positions.push({ row: BODY_ROW + line, column, panel: 0, angle: 0, x: column, y: base - line * depth })
     for (let row = 0; row < Math.min(topRows, point - out); row += 1) positions.push({ row, column, panel: 0, angle: 0, x: column, y: base - (body + row) * depth })
-    return below
+    for (let line = 0; line < under; line += 1) positions.push({ row: LOWER_ROW + line, column, panel: 0, angle: 0, x: column, y: base + (line + 1) * depth })
+    return under + below
   })
 }
 
-/** A Fringe earring (tickets 0597, 0814): its top in brick stitch, loom or peyote, a strand hanging under each column of
- * its base or loops joining them two by two (ticket 1436), a Seam between. The top is a point tapering from the Width
- * (cut off by fewer Top rows), over a full-width body of the rest. Every bead but a loop's lies upright. */
+/** A Fringe earring (tickets 0597, 0814): a top in brick stitch, loom or peyote, its point (cut off by fewer Top rows)
+ * over a full-width body or a diamond's lower point (ticket 1433); under each column a strand, or loops joining them two
+ * by two (ticket 1436); a Seam between. Every bead but a loop's lies upright. */
 export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TOP, depth = 1): FrameLayout {
-  const { topWidth, topRows, fringeStyle, fringeLength, fringeStep = DEFAULT_FRINGE_STEP, loopDrop = 0, pair = false } = settings
-  return remembered(`fringe:${topWidth}:${topRows}:${fringeStyle}:${fringeLength}:${fringeStep}:${loopDrop}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}:${pair}`, () => {
-    const gap = fringeGap(top, depth)
-    const under = depth / 2 + SEAM_UNDER_BASE
+  const { topWidth, topRows, topShape = 'point', fringeStyle, fringeLength, fringeStep = DEFAULT_FRINGE_STEP, loopDrop = 0, pair = false } = settings
+  return remembered(`fringe:${topWidth}:${topRows}:${topShape}:${fringeStyle}:${fringeLength}:${fringeStep}:${loopDrop}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}:${pair}`, () => {
     const shift = topWidth + EARRING_GAP
     const positions: LayoutPosition[] = []
     const panels: LayoutPanel[] = []
     const seams: (readonly [LayoutPoint, LayoutPoint])[] = []
     const lower: number[] = []
+    let gap = 0
     // One earring: its top (panel 0 of its own) and a strand under each column, then its Seams. Each earring is two
     // sections, its top's numbered 2 × its index and its fringe's the next.
     const earring = (index: number) => {
       const [dx, columns] = [index * shift, index * SECOND_EARRING_COLUMN]
       const first = positions.length
       const bases = top.lines === 'columns' ? columnsTop(settings, top, positions, depth) : rowsTop(settings, top, positions, depth)
+      const under = underTop(positions.slice(first), bases, depth)
+      gap = under.gap
       const topPanel = panels.length
       panels.push({ part: topPanel, order: topPanel, section: 2 * index })
       for (let at = first; at < positions.length; at += 1) positions[at] = { ...positions[at]!, panel: topPanel }
@@ -562,15 +612,17 @@ export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TO
       for (let strand = 0; strand < (fringeStyle === 'looped' ? 0 : topWidth); strand += 1) {
         const panel = panels.length
         panels.push({ part: panel, order: panel, strand: true, section: 2 * index + 1 })
-        const { start, end } = strandEnds(settings, bases[strand]!, strand)
+        const { start, end } = strandEnds(settings, bases, strand)
         const lowered = (bases[strand]! - start) * depth
         for (let row = start; row < end; row += 1) positions.push({ row: STRAND_ROW + row, column: strand, panel, angle: 0, x: strand, y: lowered + depth + gap + row * depth })
       }
       for (let at = first; at < positions.length; at += 1) positions[at] = { ...positions[at]!, column: positions[at]!.column + columns, x: positions[at]!.x + dx }
-      // One level line, under a peyote top's lower columns where its columns end at two heights.
-      const seam = Math.max(...bases) * depth + under
-      seams.push([{ x: dx - 0.5, y: seam }, { x: dx + topWidth - 0.5, y: seam }])
-      lower.push(...bases.flatMap((base, column) => (base > 0 ? [column + columns] : [])))
+      // One level line, under a peyote top's lower columns where its columns end at two heights; down a diamond's two
+      // lower edges, a line each (ticket 1433).
+      const [side, tip] = [under.seam(-0.5), { x: dx + (topWidth - 1) / 2, y: under.seam(topWidth) }]
+      const [left, right] = [{ x: dx - 0.5, y: side }, { x: dx + topWidth - 0.5, y: side }]
+      seams.push(...(tip.y === side ? [[left, right] as const] : [[left, tip] as const, [right, tip] as const]))
+      lower.push(...bases.flatMap((base, column) => (base % 1 > 0 ? [column + columns] : [])))
     }
     earring(0)
     if (pair) earring(1)
@@ -605,7 +657,8 @@ export function fringeRenamed(before: FringeSettings, after: FringeSettings, top
   const body = (settings: FringeSettings) => Math.max(0, settings.topRows - fringePointRows(settings.topWidth, top))
   const [was, now] = [body(before), body(after)]
   return ({ row, column }) => {
-    if (row >= STRAND_ROW) return { row, column }
+    // A diamond's lower rows are counted from the base down, so they stay as the strands do.
+    if (row >= LOWER_ROW) return { row, column }
     const up = row < 0 ? row - BODY_ROW : was + row
     const named = up < now ? BODY_ROW + up : up - now
     return { row: named, column: column + Math.round(fringeRowInset(row, top) - fringeRowInset(named, top)) }

@@ -763,9 +763,39 @@ describe('a Fringe earring\'s rulers (ticket 1371)', () => {
     }
   })
 
+  describe('round a Diamond top (ticket 1433)', () => {
+    const diamond: FrameSettings = { topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'v', fringeLength: 30, fringeStep: 2, pair: true }
+
+    it.each(['brick', 'peyote', 'loom'] as const)('stand each %s strand\'s number over its own first bead, clear of every bead, however the Frame is turned', (technique) => {
+      let subject = earring(technique, diamond)
+      for (let turn = 0; turn < 4; turn += 1, subject = rotateFrame(subject, frameIdIn(subject))!) {
+        const view = viewOf(subject)
+        const boxes = view.parts.flatMap((part) => part.cells.map(({ cell }) => view.surface.beadBox({ row: cell.row, column: part.base + cell.column, rows: 1, columns: 1 }, view.ref)))
+        for (const label of view.layout.labels) {
+          const over = boxes.filter((box) => Math.abs(box.x + box.width / 2 - label.x) < (box.width + label.width) / 2 - 0.5 && Math.abs(box.y + box.height / 2 - label.y) < (box.height + label.height) / 2 - 0.5)
+          expect(over, `${label.axis} ${label.text}, turn ${turn}`).toEqual([])
+        }
+        const strands = view.layout.labels.filter(({ axis, part }) => axis === 'column' && part === view.parts[1]!.base)
+        expect(strands.map(({ text }) => Number(text)).sort((a, b) => a - b)).toEqual(upTo(9))
+      }
+    })
+
+    it('number the top\'s rows as far as the strands begin beside it, then the fringe\'s own, never two in one place', () => {
+      const view = viewOf(earring('brick', diamond))
+      const rows = (part: number) => view.layout.labels.filter((label) => label.axis === 'row' && label.part === view.parts[part]!.base).sort((a, b) => a.y - b.y)
+      const [top, fringe] = [rows(0), rows(1)]
+      expect(fringe.map(({ text }) => Number(text))).toEqual(upTo(38))
+      expect(top.map(({ text }) => Number(text))).toEqual(upTo(top.length))
+      // Down to the widest row at least, and short of its 17.
+      expect(top.length).toBeGreaterThanOrEqual(9)
+      expect(top.length).toBeLessThan(17)
+      expect(fringe[0]!.y - top.at(-1)!.y).toBeGreaterThan(fringe[0]!.height)
+    })
+  })
+
   it.each(['brick', 'peyote', 'loom'] as const)('stand the %s earring\'s strand numbers between the top and the fringe, clear of both', (technique) => {
     const view = viewOf(earring(technique))
-    const beads = view.parts.map((part) => part.cells.map(({ name }) => view.surface.beadBox({ row: name.row, column: name.column, rows: 1, columns: 1 }, view.ref)))
+    const beads = view.parts.map((part) => part.cells.map(({ cell }) => view.surface.beadBox({ row: cell.row, column: part.base + cell.column, rows: 1, columns: 1 }, view.ref)))
     expect(beads).toHaveLength(2)
     const strands = view.layout.labels.filter((label) => label.axis === 'column')
     const [top, fringe] = view.parts.map((part) => view.surface.beadBox({ ...part.span, column: part.span.column + part.base }, view.ref))

@@ -66,6 +66,7 @@ export const print: PrintTranslations = {
       firstCentre: 'La vuelta 1 está en el centro; cada vuelta rodea la forma.',
       firstPoint: 'La fila 1 es el par de la punta; las filas van de ida y vuelta.',
       firstBase: 'La fila 1 es la base de la parte superior; cada fila se lee de izquierda a derecha, y luego cada fleco desde la izquierda, de arriba abajo.',
+      firstWidest: 'La fila 1 es la más ancha de la parte superior; desde ella las filas suben hasta la punta y luego bajan hasta la punta inferior, cada una de izquierda a derecha; después cada fleco desde la izquierda, de arriba abajo.',
       firstBaseLoops: 'La fila 1 es la base de la parte superior; cada fila se lee de izquierda a derecha, y luego cada bucle, del exterior al interior, desde su cuenta base izquierda hasta la derecha. Las cuentas base se cuentan desde la izquierda.',
       partsThenJoins: 'Cada parte se teje vuelta a vuelta desde su centro, en orden de montaje, y después las uniones.',
       faceNote: 'Este esquema es una cara: {parts} de los {total} triángulos del caleidociclo. Haz un marco para cada una de las otras caras.',

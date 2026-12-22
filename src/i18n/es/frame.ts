@@ -132,7 +132,7 @@ export const frame: FrameTranslations = {
     announceNothingToFit: 'Aún no hay nada dibujado a lo que ajustar el marco',
     shapes: { fringeEarring: 'Pendiente de flecos', triangle: 'Triángulo', warpedSquare: 'Cuadrado curvado', star: 'Estrella', kaleidocycle: 'Caleidociclo', kite: 'Cometa' },
     sizeSettings: {
-      topWidth: { label: 'Ancho', less: 'Una cuenta menos en la fila base', more: 'Una cuenta más en la fila base', summary: { one: '{count} de ancho', many: '{count} de ancho', other: '{count} de ancho' }, announce: 'Ancho: {count}' },
+      topWidth: { label: 'Ancho', less: 'Una cuenta menos en la fila más ancha', more: 'Una cuenta más en la fila más ancha', summary: { one: '{count} de ancho', many: '{count} de ancho', other: '{count} de ancho' }, announce: 'Ancho: {count}' },
       topRows: { label: 'Filas superiores', less: 'Una fila menos', more: 'Una fila más', summary: { one: '{count} fila superior', many: '{count} de filas superiores', other: '{count} filas superiores' }, announce: 'Filas superiores: {count}' },
       fringeLength: { label: 'Largo del fleco', less: 'Una cuenta más corto', more: 'Una cuenta más largo', summary: { one: 'fleco {count}', many: 'fleco {count}', other: 'fleco {count}' }, announce: 'Largo del fleco: {count}' },
       fringeStep: { label: 'Escalón del fleco', less: 'Una cuenta menos de desnivel', more: 'Una cuenta más de desnivel', summary: { one: 'escalón {count}', many: 'escalón {count}', other: 'escalón {count}' }, announce: 'Escalón del fleco: {count}' },
@@ -160,6 +160,7 @@ export const frame: FrameTranslations = {
       },
     },
     oddWidthNote: 'El ancho ahora es {count}: una parte superior en peyote necesita una columna central, así que su ancho es un número impar de columnas, o de bloques con más de 1-drop.',
+    diamondWidthNote: 'El ancho ahora es {count}: es lo más ancho que llega un rombo con este drop sin perder filas.',
     announceCustom: 'Marco «{shape}», {size}',
     announceMotifFrame: '{name} añadido como marco',
     announceTechnique: 'Técnica cambiada a {technique}',

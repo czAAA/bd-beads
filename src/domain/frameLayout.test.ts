@@ -720,6 +720,69 @@ describe('a Fringe earring (ticket 0597)', () => {
     })
   })
 
+  describe('with a diamond top (ticket 1433)', () => {
+    const tops: [string, FringeTop, number][] = [
+      ['brick', { lines: 'shiftedRows', drop: 1, twoPasses: false }, 1.3 / 1.6],
+      ['2-drop brick', { lines: 'shiftedRows', drop: 2, twoPasses: false }, 1.3 / 1.6],
+      ['20-drop brick', { lines: 'shiftedRows', drop: 20, twoPasses: false }, 1.3 / 1.6],
+      ['peyote', { lines: 'columns', drop: 1, twoPasses: true }, DELICA],
+      ['3-drop peyote', { lines: 'columns', drop: 3, twoPasses: true }, DELICA],
+      ['loom', { lines: 'rows', drop: 1, twoPasses: false }, DELICA],
+    ]
+    const widthsOf = ({ lines, drop }: FringeTop) => (lines === 'columns' ? [3 * drop, 5 * drop, 7 * drop] : drop === 20 ? [3] : [3, 8, 9])
+    const cases = tops.flatMap(([name, woven, depth]) => widthsOf(woven).map((width) => [name, width, woven, depth] as const))
+    const diamond = (topWidth: number, woven?: FringeTop, depth = 1, given = {}) => fringeLayout({ topWidth, topRows: 75, topShape: 'diamond', fringeStyle: 'v', fringeLength: 57, ...given }, woven, depth)
+    const strandsOf = (layout: FrameLayout) => layout.panels.flatMap((panel, index) => (panel.strand ? [layout.positions.filter((position) => position.panel === index)] : []))
+
+    it('narrows to a point again under its widest row, Top rows cutting the upper point alone', () => {
+      const lines = (layout: FrameLayout) => {
+        const ys = [...new Set(top(layout).map(({ y }) => y))].sort((a, b) => a - b)
+        return ys.map((y) => top(layout).filter((bead) => bead.y === y).length)
+      }
+      const [brick, loom, peyote] = [tops[0]![1], tops[5]![1], tops[3]![1]]
+      const whole = (topWidth: number, topRows: number, woven: FringeTop) => fringeLayout({ topWidth, topRows, topShape: 'diamond', fringeStyle: 'v', fringeLength: 9 }, woven)
+      expect(lines(whole(5, 5, brick))).toEqual([1, 2, 3, 4, 5, 4, 3, 2, 1])
+      expect(lines(whole(5, 3, brick))).toEqual([3, 4, 5, 4, 3, 2, 1])
+      expect(lines(whole(3, 6, tops[1]![1]))).toEqual([1, 1, 2, 2, 3, 3, 2, 2, 1, 1])
+      expect(lines(whole(6, 3, loom))).toEqual([2, 4, 6, 4, 2])
+      const columns = whole(7, 4, peyote)
+      expect([0, 1, 2, 3, 4, 5, 6].map((column) => top(columns).filter((bead) => bead.column === column).length)).toEqual([1, 3, 5, 7, 5, 3, 1])
+    })
+
+    it('starts each strand under the lowest bead of its column, two beads lower a strand toward the middle in 1-drop brick stitch, all as long at step 2', () => {
+      const strands = strandsOf(diamond(9))
+      expect(strands.map((beads) => beads[0]!.row - 1000)).toEqual([0, 2, 4, 6, 8, 6, 4, 2, 0])
+      expect(strands.map((beads) => beads.length)).toEqual(Array.from({ length: 9 }, () => 57))
+      expect(strandsOf(diamond(9, undefined, 1, { fringeStep: 1 })).map((beads) => beads.length)).toEqual([61, 60, 59, 58, 57, 58, 59, 60, 61])
+      expect(strandsOf(diamond(6, tops[5]![1])).map((beads) => beads[0]!.row - 1000)).toEqual([0, 1, 2, 2, 1, 0])
+    })
+
+    it.each(cases)('leaves an even space down a %s diamond %i wide, no bead over another, the Seam clear down it and a number\'s room over each strand', (_name, width, woven, depth) => {
+      const layout = diamond(width, woven, depth, { fringeLength: 6 })
+      sharesNothing(layout)
+      liesInside(layout)
+      expect(crossingSeams(layout)).toEqual([])
+      expect(layout.seams).toHaveLength(2)
+      const spaces = strandsOf(layout).map(([first]) => first!.y - Math.max(...top(layout).filter(({ x }) => Math.abs(x - first!.x) < 1e-9).map(({ y }) => y)))
+      for (const space of spaces) expect(space).toBeCloseTo(spaces[0]!, 9)
+      // The number over a strand: 0.7 by 0.7 of a bead, off its first bead by a hair, under the Seam and clear of the top.
+      for (const [first] of strandsOf(layout)) {
+        const number = outlineOf({ ...first!, y: first!.y - depth / 2 - 0.45 }, 0.7).map(({ x, y }) => ({ x: first!.x + (x - first!.x) * 0.65, y }))
+        expect(top(layout).filter((bead) => overlap(outlineOf(bead, depth), number))).toEqual([])
+        expect(layout.seams.some((seam) => overlap(number, seam))).toBe(false)
+      }
+      const at = (x: number, y: number) => `${(x - layout.centre.x).toFixed(3)}:${y.toFixed(3)}`
+      const places = new Set(layout.positions.map(({ x, y }) => at(x, y)))
+      expect(layout.positions.filter(({ x, y }) => !places.has(at(2 * layout.centre.x - x, y)))).toEqual([])
+    })
+
+    it('lays the strands\' beads in level rows, named by them', () => {
+      const layout = diamond(9)
+      const levels = new Map<number, number>()
+      for (const { row, y } of strandsOf(layout).flat()) expect(levels.get(row) ?? levels.set(row, y).get(row)).toBeCloseTo(y, 9)
+    })
+  })
+
   it('keeps a bead\'s name when the top or the strands change size', () => {
     const name = ({ row, column }: { row: number; column: number }) => `${row}:${column}`
     const small = new Set(earring('straight', 8, 5, 12).positions.map(name))

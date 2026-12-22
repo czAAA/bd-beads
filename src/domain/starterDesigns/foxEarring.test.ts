@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fringeLayout, type FringeTop } from '../frameLayout'
+import { fringeLayout, fringePointRows, type FringeTop } from '../frameLayout'
 import { foxEarring } from './foxEarring'
 import type { Role } from './roles'
 
@@ -100,6 +100,31 @@ describe('Fox on a Looped fringe (ticket 1436)', () => {
     expect(layout.positions.filter(({ x, y }, index) => drawn.get(at(2 * layout.centre.x - x, y)) !== roles[index]!.role)).toEqual([])
     const strands = layout.panels.flatMap(({ strand }, panel) => (strand ? [new Set(roles.filter((_role, index) => layout.positions[index]!.panel === panel).map(({ role }) => role))] : []))
     expect([strands[0], strands.at(-1)]).toEqual([new Set(['tip']), new Set(['ground'])])
+  })
+})
+
+describe('Fox on a Diamond top (ticket 1433)', () => {
+  const tops = [['brick', BRICK, 1.3 / 1.6, 75], ['peyote', PEYOTE, DELICA, 75], ['loom', LOOM, DELICA, 75], ['2-drop brick', { ...BRICK, drop: 2 }, 1.3 / 1.6, 37]] as const
+  const sizes = [['smallest', 3, 4], ['default', 9, 57], ['largest', undefined, 200]] as const
+
+  it.each(tops.flatMap(([topName, top, depth, widest]) => sizes.map(([size, width, fringeLength]) => [size, topName, width ?? widest, fringeLength, top, depth] as const)))('fills the %s on a %s top, the same on both sides, a dark row between its two dots\' sides and the tip ending every strand', (_size, _name, topWidth, fringeLength, top, depth) => {
+    const topRows = Math.min(75, fringePointRows(topWidth, top))
+    const layout = fringeLayout({ topWidth, topRows, topShape: 'diamond', fringeStyle: 'v', fringeLength }, top, depth)
+    const roles = foxEarring(layout, { topWidth, topRows, fringeLength })
+    const at = (x: number, y: number) => `${x.toFixed(3)}:${y.toFixed(3)}`
+    const drawn = new Map(layout.positions.map(({ x, y }, index) => [at(x, y), roles[index]!.role]))
+    expect(layout.positions.filter(({ x, y }, index) => drawn.get(at(2 * layout.centre.x - x, y)) !== roles[index]!.role)).toEqual([])
+    const last = new Map(roles.filter(({ row }) => row >= 1000).map(({ column, role }) => [column, role]))
+    expect(new Set(last.values())).toEqual(new Set(['tip']))
+    if (topWidth < 9) return
+    // The amber dot lies over the widest row and the brown one mostly under it.
+    const base = layout.positions.find(({ row }) => row === 0)!.y
+    const middle = (role: Role) => {
+      const ys = layout.positions.flatMap(({ row, y }, index) => (row < 1000 && roles[index]!.role === role ? [y] : []))
+      return ys.reduce((sum, y) => sum + y, 0) / ys.length
+    }
+    expect(middle('accent')).toBeLessThan(base)
+    expect(middle('body')).toBeGreaterThan(base)
   })
 })
 

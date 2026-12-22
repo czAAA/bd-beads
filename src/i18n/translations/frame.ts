@@ -158,6 +158,8 @@ export interface FrameTranslations {
     sizeSettings: Record<FrameSettingName, { label: string; less: string; more: string; summary: PluralForms; announce: string }>
     /** Why a Fringe earring's Width moved when its top was switched to peyote (ticket 0814); {count} is the new Width. */
     oddWidthNote: string
+    /** Why a Diamond top's Width moved when its Drop was raised (ticket 1433); {count} is the new Width. */
+    diamondWidthNote: string
     /** `{shape}` is the Frame shape's name, `{size}` its size setting's summary. */
     announceCustom: string
     announceMotifFrame: string

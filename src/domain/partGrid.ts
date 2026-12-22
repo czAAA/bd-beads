@@ -38,6 +38,12 @@ export interface PartGrid {
   strands: boolean
   /** The rows and columns of its own that hold its beads (ticket 1371). */
   span: { row: number; column: number; rows: number; columns: number }
+  /** How many of its rows, from its first, have their numbers beside them: a diamond's lower rows have the strands there,
+   * whose own numbers stand in that line (ticket 1433). */
+  numberedRows: number
+  /** The row the numbers over one of its columns (its own) stand over: its first, or in the notch under a diamond, where
+   * a strand starts a row or more lower, that strand's own (ticket 1433). */
+  numbersOver(column: number): number
   /** The box its beads cover in the Frame's rectangle, in cell widths (ticket 1371). */
   box: { x: number; y: number; width: number; height: number }
   /** Where the middle of one of its cells (its own column) lies in the rectangle, in cell widths (ticket 1371). */
@@ -48,8 +54,10 @@ export interface PartGrid {
   cells: readonly { name: GridPosition; cell: GridPosition }[]
   /** The cell of the part under a point of the rectangle, in cell widths, as a Selection names it. */
   cellAt(point: LayoutPoint): GridPosition
-  /** How far a point of the rectangle lies from the part's beads. */
+  /** How far a point of the rectangle lies from the box round the part's beads. */
   distance(point: LayoutPoint): number
+  /** How far it lies from the middle of its nearest bead. */
+  toBead(point: LayoutPoint): number
 }
 
 export interface PartGrids {
@@ -57,7 +65,8 @@ export interface PartGrids {
   all: readonly PartGrid[]
   /** The part a Selection's column is of, none for a column of the rectangle. */
   of(column: number): PartGrid | undefined
-  /** The part a point of the rectangle lies on, or the nearest. */
+  /** The part a point of the rectangle lies on, or the nearest: where two parts' boxes both hold it, as a diamond's and
+   * its fringe's do, the one with the nearest bead (ticket 1433). */
   at(point: LayoutPoint): PartGrid
   /** Whether a point of the rectangle is over a part with no rows and columns to count in, or nearest to it: a Looped
    * fringe's loops (ticket 1436), where no Selection begins. */
@@ -139,9 +148,10 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
   const rectToUpright = inverted(uprightToRect)
   const cell = { aspect: depth, roundness: weave.cell?.roundness ?? describeWeave(weave).roundness }
 
+  const centresOf = (positions: readonly LayoutPosition[]) => positions.map((position) => applied(rectToUpright, { x: placed.x + position.x * placed.scale, y: placed.y + position.y * placed.scale }))
   const grids = [...sections].filter(([section]) => !looped.has(section)).map(([section, positions]) => {
     const strands = !!layout.panels[positions[0]!.panel]!.strand
-    const centres = positions.map((position) => applied(rectToUpright, { x: placed.x + position.x * placed.scale, y: placed.y + position.y * placed.scale }))
+    const centres = centresOf(positions)
     // A fringe is a plain grid; under a peyote top its strands hang stepped, so on the top's own where that fits better.
     const own: Weave = { technique: weave.technique, techniqueSettings: weave.techniqueSettings, cell }
     const weaves: Weave[] = strands ? [{ technique: STRAND_TECHNIQUE, cell }, own] : [own]
@@ -158,6 +168,14 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
     const description = describeWeave(gridWeave)
     const [rows, columns] = [cells.map((each) => each.cell.row), cells.map((each) => each.cell.column)]
     const span = { row: Math.min(...rows), column: Math.min(...columns), rows: Math.max(...rows) - Math.min(...rows) + 1, columns: Math.max(...columns) - Math.min(...columns) + 1 }
+    // A top's fringe is the section after it: the strands hang beside every row under their own first.
+    const fringe = strands || looped.has(section + 1) ? undefined : sections.get(section + 1)
+    const fringeTop = fringe ? Math.min(...centresOf(fringe).map(({ y }) => y)) - depth / 2 : Infinity
+    const numberedRows = Math.max(...cells.flatMap(({ cell }, index) => (centres[index]!.y < fringeTop ? [cell.row - span.row + 1] : [])))
+    const starts = new Map<number, number>()
+    cells.forEach(({ cell }, index) => {
+      if (strands && cell.row < (starts.get(cell.column) ?? Infinity)) starts.set(cell.column, centres[index]!.y - depth / 2 - top >= depth - EPSILON ? cell.row : span.row)
+    })
     const [from, to] = [applied(uprightToRect, { x: left, y: top }), applied(uprightToRect, { x: right, y: bottom })]
     const box = { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), width: Math.abs(to.x - from.x), height: Math.abs(to.y - from.y) }
     const part: PartGrid = {
@@ -168,6 +186,8 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
       base,
       strands,
       span,
+      numberedRows,
+      numbersOver: (column) => starts.get(column) ?? span.row,
       box,
       centre: (cell) => applied(ownToLaid, description.center(cell, 1, depth)),
       cells,
@@ -180,11 +200,19 @@ export function partGrids(layout: FrameLayout, weave: Weave, turns: number, plac
       distance: (point) => {
         return distanceTo(applied(rectToUpright, point), { left, top, right, bottom })
       },
+      toBead: (point) => {
+        const { x, y } = applied(rectToUpright, point)
+        return Math.min(...centres.map((centre) => Math.hypot(centre.x - x, centre.y - y)))
+      },
     }
     return part
   })
 
-  const at = (point: LayoutPoint) => grids.reduce((best, part) => (part.distance(point) < best.distance(point) ? part : best))
+  const at = (point: LayoutPoint) => {
+    const least = Math.min(...grids.map((part) => part.distance(point)))
+    const near = grids.filter((part) => part.distance(point) === least)
+    return near.length === 1 ? near[0]! : near.reduce((best, part) => (part.toBead(point) < best.toBead(point) ? part : best))
+  }
   return {
     all: grids,
     of: (column) => grids.find((part) => Math.abs(column - part.base) < PART_STRIDE / 2),
