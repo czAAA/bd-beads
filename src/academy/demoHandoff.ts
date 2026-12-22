@@ -9,9 +9,7 @@ import { browserLibraryStore } from '../services/libraryStore'
 import { browserOpeningNote } from '../services/openingNote'
 import { browserPictureStore } from '../services/pictureStore'
 
-/** A live demo's Open editor from here (ticket 1397), by What's inside's path (Homepage card, ticket 0879): a copy of
- * the demo's Project kept in the beader's library, and the editor opened on it. Where the library couldn't be opened,
- * the editor's own address says so, with Reload. */
+/** Where the library couldn't be opened, the editor's own address says so, with Reload. */
 export async function openDemoCopy(project: Project): Promise<void> {
   const editor = editorUrl(pagesBase())
   if ((await browserLibraryStore.start()) === 'unopened') {

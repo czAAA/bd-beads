@@ -4,14 +4,13 @@ import { MB, numberVar } from './env'
 import { ApiError } from './errors'
 import { fetchWithin, logOutsideFailure } from './outside'
 
-/** The header the app sends its Turnstile token in; a JSON or binary body has no room for it. */
+/** A header, because a JSON or binary body has no room for it. */
 const TURNSTILE_HEADER = 'X-Turnstile-Token'
 
 const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
-/** Refuses `403 turnstile-failed` unless the request carries a Turnstile token Cloudflare confirms (spec 385: sign-up,
- * sign-in, View link, never sync: a token is single-use), made on a page of the host the request came to (ticket 1024)
- * and, where the route names an `action`, for that form's widget (ticket 0078). No verifier or no secret refuses too. */
+/** Never on sync: a token is single-use. The token must be made on a page of the host the request came to and, where
+ * the route names an `action`, by that form's widget. No verifier or no secret refuses too. */
 export function turnstile(action?: string): Guard {
   return async (rc) => {
     const { request, env, url } = rc
@@ -33,9 +32,8 @@ export function turnstile(action?: string): Guard {
   }
 }
 
-/** Refuses `413 too-large` (and the cap) a body over `cap` bytes: at once by declared length, else as the streamed
- * bytes pass it (`readBody` and the stores, body.ts). `cap` may depend on the request (the owner's plan). A cap that
- * isn't a number (a dashboard variable missing or mistyped) takes nothing: the safe reading. */
+/** At once by declared length, else as the streamed bytes pass it (body.ts). A cap that isn't a number (a dashboard
+ * variable missing or mistyped) takes nothing: the safe reading. */
 export function sizeCap(cap: (rc: RequestContext) => number): Guard {
   return (rc) => {
     const set = cap(rc)
@@ -46,9 +44,8 @@ export function sizeCap(cap: (rc: RequestContext) => number): Guard {
   }
 }
 
-/** Refuses `507 storage-full` uploads to the blobs database past `BLOBS_STORAGE_LIMIT_MB`, under D1's size limit, so
- * deletes and View-link keepalive writes still fit (spec 385). Only on routes that add to that database; R2 has no
- * such limit. */
+/** Under D1's size limit, so deletes and View-link keepalive writes still fit. Only for routes that add to that
+ * database; R2 has no such limit. */
 export function blobStorageLimit(): Guard {
   return async ({ env }) => {
     const limit = numberVar(env, 'BLOBS_STORAGE_LIMIT_MB') * MB
@@ -58,23 +55,19 @@ export function blobStorageLimit(): Guard {
   }
 }
 
-/** The caller's address, as Cloudflare saw it; the per-IP key. */
+/** As Cloudflare saw it. */
 function byIp(rc: RequestContext): string | null {
   return rc.request.headers.get('CF-Connecting-IP')
 }
 
-/** One of the Worker's Rate Limiting bindings, declared under `ratelimits` in `wrangler.jsonc` by the feature
- * ticket. */
+/** Declared under `ratelimits` in `wrangler.jsonc`. */
 export interface RateLimitRule {
-  /** The binding's name in `wrangler.jsonc`. */
   binding: string
-  /** The binding's period, 10 or 60 seconds, sent back as `Retry-After`. */
+  /** The binding's period, sent back as `Retry-After`. */
   periodSeconds: 10 | 60
 }
 
-/** Refuses `429 rate-limited` (and `Retry-After`) past `rule`'s binding, counted at the edge with no D1 write. `key`
- * is the address by default, or an account id; a keyless request shares one bucket. With no binding (step A2)
- * every request passes and per-IP limits wait for the domain's WAF rule (spec 385, ticket 391). */
+/** Counted at the edge with no D1 write. A keyless request shares one bucket. With no binding every request passes. */
 export function rateLimit(rule: RateLimitRule, key: (rc: RequestContext) => string | null = byIp): Guard {
   return async (rc) => {
     const binding = (rc.env as unknown as Record<string, RateLimit | undefined>)[rule.binding]

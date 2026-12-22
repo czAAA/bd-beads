@@ -10,10 +10,9 @@ import type { IconName } from '../components/ui/icons'
 import { STARTER_CATEGORY_IDS, catalogCounts, starterCount } from './appCounts'
 import { insideChapters } from './inside/insideCopy'
 
-// The free list (tickets 0742, 0947; Homepage card, the free list): the app's real features in the order of the design
-// system's list, or in What's inside's chapters. Its counts and names are read from the app, so a new Technique, catalog or Starter shows up.
+// Its counts and names are read from the app, so a new Technique, catalog or Starter shows up.
 
-/** The rows in order, by their key in `homepage.plans.free.rows`. */
+/** In order, by their key in `homepage.plans.free.rows`. */
 const ROWS = [
   'browser',
   'canvas',
@@ -35,7 +34,7 @@ const ROWS = [
 ] as const
 type FreeRowId = (typeof ROWS)[number]
 
-/** The rows by the chapter of What's inside they belong to, for a new visitor's list (ticket 0947). */
+/** By the chapter of What's inside they belong to. */
 const GROUPS: Record<InsideChapterId, readonly FreeRowId[]> = {
   draw: ['canvas', 'techniques', 'editor', 'mirror', 'frame', 'schemas'],
   startFrom: ['picture', 'starters'],
@@ -43,7 +42,7 @@ const GROUPS: Record<InsideChapterId, readonly FreeRowId[]> = {
   weaveKeep: ['rowProgress', 'pdf', 'png', 'wordChart', 'projects', 'file', 'browser'],
 }
 
-/** One chapter of the free list: its icon and name, What's inside's, and its rows. */
+/** The icon and name are What's inside's. */
 export interface FreeListGroup {
   id: InsideChapterId
   icon: IconName
@@ -51,19 +50,18 @@ export interface FreeListGroup {
   rows: string[]
 }
 
-/** The free list's rows in a language, "More on the way" left to the tile, which draws it apart. */
+/** "More on the way" is left to the tile, which draws it apart. */
 export function freeListRows(t: Translations, locale: Locale): string[] {
   const rows = freeRowsById(t, locale)
   return ROWS.map((id) => rows[id])
 }
 
-/** The free list in What's inside's four chapters, in their order (ticket 0947), every row in one of them. */
+/** Every row is in one of the chapters. */
 export function freeListGroups(t: Translations, locale: Locale): FreeListGroup[] {
   const rows = freeRowsById(t, locale)
   return insideChapters(t, locale).map(({ id, icon, name }) => ({ id, icon, name, rows: GROUPS[id].map((row) => rows[row]) }))
 }
 
-/** Every row in a language, by its key. */
 function freeRowsById(t: Translations, locale: Locale): Record<FreeRowId, string> {
   const { rows } = t.homepage.plans.free
   const lower = (words: string[]) => words.map((word) => word.toLocaleLowerCase(locale))

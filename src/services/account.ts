@@ -3,72 +3,55 @@ import { changedSince, parseAccountSettings, parseSettingsChanges, type AccountS
 import { NoAnswerInTime, offline, retryAfterSeconds, withinLimit } from './backendAnswer'
 import { verify, type Verification } from './turnstile'
 
-// The openbeads account, as the app meets the backend (ticket 0078): who is signed in, starting a sign-in with Google,
-// and Sign out. Not `appSignIn`, which is the host's own sign-in (Cloudflare Access, ticket 1041). Every call answers
-// with a result and none throws; a Guest's device calls nothing until the person presses Sign in.
+// Not `appSignIn`, which is the host's own sign-in (Cloudflare Access). Every call answers with a result and none
+// throws; a Guest's device calls nothing until the person presses Sign in.
 
-/** The key the signed-in account's email and plan are remembered under, so the Menu shows them with no answer. */
 const REMEMBERED_KEY = 'openbeads:account'
-/** The key the changed settings not yet sent are kept under, with the email of the account they wait for. */
+/** Kept with the email of the account they wait for. */
 const WAITING_KEY = 'openbeads:settings-waiting'
-/** The action the Subpanel's Turnstile widget names; the Worker's `start` refuses a token solved for another. */
+/** The Worker's `start` refuses a token solved for another action. */
 const TURNSTILE_ACTION = 'sign-in'
-/** The wait when the backend gave none: it couldn't be reached, or answered something unexpected. */
 const DEFAULT_RETRY_SECONDS = 60
-/** Google's sign-in address, the only one a sign-in may leave the app for. */
 const GOOGLE = 'https://accounts.google.com/'
 
-/** What the backend says of this device's session: `no-answer` when it couldn't be asked (offline, down, limited).
- * `settings` are the account's Settings kept in step (ticket 1086); none while their switch is off. */
+/** `no-answer`: it couldn't be asked (offline, down, limited). `settings` is none while their switch is off. */
 type AccountAnswer = { state: 'signed-in'; account: Account; settings?: AccountSettings } | { state: 'signed-out' } | { state: 'no-answer' }
 
-/** How sending changed settings went: `kept` with what the account now holds, which may be another device's later
- * change; `no-answer` when they couldn't be sent, and wait. */
+/** `kept` holds what the account now has, which may be another device's later change. */
 type SettingsAnswer = { state: 'kept'; settings: AccountSettings } | { state: 'signed-out' } | { state: 'no-answer' }
 
-/** Why signing in can't be done now: no internet, or the backend can't be reached, limits or is switched off. */
 export type SignInUnavailable = { ok: false; reason: 'offline' } | { ok: false; reason: 'unavailable'; retryAfterSeconds: number }
-/** Whether a sign-in can be started. */
 type SignInAvailability = { ok: true } | SignInUnavailable
-/** How starting a sign-in went: on `ok` the page is leaving for Google; `failed` is a check that didn't pass. */
+/** On `ok` the page is leaving for Google; `failed` is a check that didn't pass. */
 type SignInStart = SignInAvailability | { ok: false; reason: 'failed' }
-/** How Delete account went (ticket 0082): on `ok` the account is gone; `signed-out` is a session that had already
- * ended, so nothing was deleted and the person signs in again to delete it; `unconfirmed` is no answer in time (ticket
- * 1228): it may or may not be deleted, and the device stays signed in until the next check of who is signed in. */
+/** `signed-out`: the session had already ended, so nothing was deleted. `unconfirmed`: no answer in time, so it may
+ * or may not be deleted, and the device stays signed in until the next check. */
 type AccountDeletion = { ok: true } | SignInUnavailable | { ok: false; reason: 'signed-out' } | { ok: false; reason: 'unconfirmed' }
 
-/** What the account flow needs from outside the page; `memoryAccount` is its twin for tests and the demo. */
 export interface AccountService {
-  /** The account this device remembers being signed in to, with no request made. */
+  /** Makes no request. */
   remembered: () => Account | undefined
-  /** Asks the backend who is signed in, and remembers or forgets by its answer. Only for a device that remembers an
-   * account or has just come back from Google: a Guest's never asks. */
+  /** Only for a device that remembers an account or has just come back from Google: a Guest's never asks. */
   check: () => Promise<AccountAnswer>
-  /** Whether a sign-in can be started now, asked by a press on the Menu's Sign in. */
   canSignIn: () => Promise<SignInAvailability>
-  /** Cloudflare's check, rendered in the open Subpanel; `onAsks` hears when it asks the person something. */
+  /** `onAsks` hears when Cloudflare asks the person something. */
   verify: (container: HTMLElement, onAsks: (asking: boolean) => void) => Verification
-  /** Asks the backend for Google's address with a Turnstile token and sends the page there. */
   startSignIn: (token: string) => Promise<SignInStart>
-  /** Ends this device's session and forgets the account, also when the backend can't be reached. */
+  /** Forgets the account also when the backend can't be reached. */
   signOut: () => Promise<void>
-  /** Deletes the signed-in account and all the backend keeps for it; the device forgets it once that is done. */
   deleteAccount: () => Promise<AccountDeletion>
-  /** What the address marks (how a sign-in ended, or the Homepage asking for Sign in), read once and taken off it. */
+  /** Read once and taken off the address. */
   takeReturn: () => AccountMark | undefined
-  /** Whether the tab is in view now. */
   inView: () => boolean
-  /** Calls `listener` each time the tab comes back into view; returns the way to stop. */
+  /** Returns the way to stop. */
   onBackInView: (listener: () => void) => () => void
-  /** A setting kept in step was changed on this device: on a signed-in one it waits to be sent, with the time of the
-   * change. A Guest's device keeps nothing. */
+  /** A Guest's device keeps nothing. */
   settingChanged: <N extends KeptSettingName>(name: N, value: KeptValue<N>) => void
-  /** The changed settings waiting to be sent for the remembered account; none for a Guest or another account's. */
+  /** None for a Guest, or when they wait for another account. */
   waitingSettings: () => KeptSettings
-  /** Sends changed settings. Once kept, those of them still waiting unchanged wait no more. Nothing is asked with no
-   * internet or before a `Retry-After` has passed. */
+  /** Nothing is asked with no internet or before a `Retry-After` has passed. */
   sendSettings: (changes: KeptSettings) => Promise<SettingsAnswer>
-  /** Calls `listener` each time the device is online again; returns the way to stop. */
+  /** Returns the way to stop. */
   onOnline: (listener: () => void) => () => void
 }
 
@@ -85,7 +68,7 @@ function remember(account: Account | undefined) {
     if (account) localStorage.setItem(REMEMBERED_KEY, JSON.stringify(account))
     else {
       localStorage.removeItem(REMEMBERED_KEY)
-      // What waited to be sent goes with the account, so it never reaches another one signed in here (ticket 1086).
+      // What waited to be sent goes with the account, so it never reaches another one signed in here.
       localStorage.removeItem(WAITING_KEY)
     }
   } catch {
@@ -118,29 +101,24 @@ function settingChanged<N extends KeptSettingName>(name: N, value: KeptValue<N>)
   if (remembered()) keepWaiting({ ...waitingSettings(), [name]: { value, changedAt: Date.now() } })
 }
 
-/** The times before which the backend is not asked again, by what is asked: its own `Retry-After`. */
 const askAgainAt = { account: 0, signIn: 0, settings: 0 }
 
-/** The wait an answer asks for, when it is one that says "not now": `429`, or `503`. */
 function notNowFor(response: Response): number | undefined {
   if (response.status !== 429 && response.status !== 503) return undefined
   return retryAfterSeconds(response) ?? DEFAULT_RETRY_SECONDS
 }
 
-/** Signing in is unavailable for `seconds` from now: nothing asks before that has passed. */
 function unavailableFor(seconds: number): SignInUnavailable {
   askAgainAt.signIn = Date.now() + seconds * 1000
   return { ok: false, reason: 'unavailable', retryAfterSeconds: seconds }
 }
 
-/** What stands in the way of asking about a sign-in at all: no internet, or a wait that hasn't passed. */
 function standsInTheWay(): SignInUnavailable | undefined {
   if (offline()) return { ok: false, reason: 'offline' }
   const left = Math.ceil((askAgainAt.signIn - Date.now()) / 1000)
   return left > 0 ? { ok: false, reason: 'unavailable', retryAfterSeconds: left } : undefined
 }
 
-/** A request that failed with no answer: offline when the browser says so, else the backend can't be reached. */
 const noAnswer = (): SignInUnavailable => (offline() ? { ok: false, reason: 'offline' } : unavailableFor(DEFAULT_RETRY_SECONDS))
 
 async function check(): Promise<AccountAnswer> {
@@ -283,12 +261,11 @@ function takeReturn(): AccountMark | undefined {
   return back
 }
 
-/** Whether the tab is in view now. */
 function inView(): boolean {
   return document.visibilityState === 'visible'
 }
 
-/** The tab shown again, or the page brought back whole by the browser's Back (from Google's page, say). */
+/** `pageshow`: the page brought back whole by the browser's Back (from Google's page, say). */
 function onBackInView(listener: () => void): () => void {
   const onChange = () => {
     if (document.visibilityState === 'visible') listener()

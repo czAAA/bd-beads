@@ -2,11 +2,8 @@
 import { computed } from 'vue'
 import { matchRuns } from './academySearch'
 
-// `text` with the words of a search marked where they are found (ticket 1395; Academy card, Search): `accent-strong`,
-// underlined with the link underline tokens.
 const props = defineProps<{ text: string; terms?: readonly string[] }>()
 
-/** The text's parts in order, each marked or not. */
 const parts = computed(() => {
   const out: { text: string; marked: boolean }[] = []
   let at = 0

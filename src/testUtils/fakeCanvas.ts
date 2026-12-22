@@ -1,13 +1,12 @@
 import { vi } from 'vitest'
 import type { BeadDrawer, BeadShape, DrawingContext } from '../rendering/beadLook'
 
-/** A fake 2D context on every canvas (jsdom has none), plus a bead drawer to pass as `drawBead`: tests assert which
- * beads were drawn. Each render starts with the renderer clearing the surface, which tells one render from the next. */
+/** jsdom has no 2D context. Each render starts with the renderer clearing the surface, which tells one render from
+ * the next. */
 export function installFakeCanvas(): {
   drawBead: BeadDrawer
-  /** The beads of the most recent render, in the order they were drawn. */
+  /** Of the most recent render, in the order they were drawn. */
   latest: () => BeadShape[]
-  /** How many times the surface has been drawn. */
   renders: () => number
 } {
   const renders: BeadShape[][] = []

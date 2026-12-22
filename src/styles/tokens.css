@@ -1,5 +1,5 @@
-/* Design tokens (docs/design/system/tokens.json); tokens.test.ts keeps this equal to it, so refresh both
-   (DESIGN.md §6). Non-tokens: design-values.css. */
+/* tokens.test.ts keeps this equal to docs/design/system/tokens.json, so refresh both (DESIGN.md §6). Non-tokens:
+   design-values.css. */
 
 :root,
 :root[data-theme="light"] {
@@ -57,13 +57,13 @@
   --canvas-bg-1: #fafafa;
   --canvas-bg-2: #e6e3de;
   --canvas-bg-3: #cdcac4;
-  --frame-off-shape: #a5a19b; /* A Frame's Off-shape on screen (ticket 1196): where it holds no bead position, darker than every Frame background in its theme. Exports leave it white. */
+  --frame-off-shape: #a5a19b; /* Darker than every Frame background in its theme. Exports leave it white. */
   --bead-rim: rgba(20,20,19,.12);
   --bead-seam: #121113;
-  --drawing-bead: #54a5a9; /* An Academy Drawing's base bead: Sea glass, Delica DB1576. A bead's own color, the same in every theme. */
-  --drawing-bead-this: #d66746; /* An Academy Drawing's "this one" bead and its ring: Delica DB1411. The same in every theme. */
-  --drawing-bead-second: #d5ab7a; /* An Academy Drawing's second pattern color: Delica DB1131. The same in every theme. */
-  --drawing-thread: #7f5ee0; /* An Academy Drawing's thread, 2.5px: lavender, never ink or a bead color; at least 4.5:1 on canvas in every theme. */
+  --drawing-bead: #54a5a9; /* Delica DB1576: a bead's own color, the same in every theme. */
+  --drawing-bead-this: #d66746; /* Delica DB1411, the same in every theme. */
+  --drawing-bead-second: #d5ab7a; /* Delica DB1131, the same in every theme. */
+  --drawing-thread: #7f5ee0; /* Never ink or a bead color; at least 4.5:1 on canvas in every theme. */
   --bead-empty: #d8d2cc;
   --position-mark: #d8d2cc;
   --bead-outline: #1f1f1f;
@@ -130,7 +130,7 @@
   --canvas-bg-1: #202020;
   --canvas-bg-2: #0e0e0e;
   --canvas-bg-3: #3b3e43;
-  --frame-off-shape: #050505; /* A Frame's Off-shape on screen (ticket 1196): where it holds no bead position, darker than every Frame background in its theme. Exports leave it white. */
+  --frame-off-shape: #050505;
   --bead-rim: rgba(255,255,255,.16);
   --bead-seam: #121113;
   --drawing-bead: #54a5a9;
@@ -203,7 +203,7 @@
   --canvas-bg-1: #ffffff;
   --canvas-bg-2: #ffffff;
   --canvas-bg-3: #ffffff;
-  --frame-off-shape: #9a9a9a; /* A Frame's Off-shape on screen (ticket 1196): where it holds no bead position, darker than every Frame background in its theme. Exports leave it white. */
+  --frame-off-shape: #9a9a9a;
   --bead-rim: rgba(0,0,0,.35);
   --bead-seam: #121113;
   --drawing-bead: #54a5a9;
@@ -225,7 +225,6 @@
   --font-sans: 'Inter', system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --font-mono: 'DM Mono', 'JetBrains Mono', ui-monospace, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace;
   --font-serif: 'Instrument Serif', 'Source Serif 4', Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
-  /* Type roles: font shorthand, plus letter-spacing where the role has one */
   --type-brand: italic 400 1.5rem/1 var(--font-serif);
   --tracking-brand: -0.3px;
   --type-title: 600 1rem/1.5rem var(--font-sans);
@@ -241,8 +240,7 @@
   --type-ruler: 400 0.6875rem var(--font-mono);
   --type-word: italic 400 15rem/1 var(--font-serif);
   --tracking-word: -4px;
-  /* Homepage only: the slogan, its section headings and handwritten notes. The slogan, in the Canvas strip, is set at
-     --strip-slogan-size (ticket 0822). */
+  /* Homepage only. The slogan in the Canvas strip is set at --strip-slogan-size. */
   --type-tagline: italic 400 2.5rem/2.5rem var(--font-serif);
   --tracking-tagline: -0.6px;
   --type-note: italic 400 1.0625rem/1 var(--font-serif);
@@ -267,7 +265,7 @@
   --radius-xl: 1.5rem;
   --radius-board: 2rem;
   --radius-full: 9999px;
-  /* Layout. Media queries can't read custom properties: breakpoints are mirrored as literal px there. */
+  /* Media queries can't read custom properties: breakpoints are mirrored as literal px there. */
   --bp-tablet: 744px;
   --bp-tablet-lg: 1024px;
   --bp-laptop: 1280px;

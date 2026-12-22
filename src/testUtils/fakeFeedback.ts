@@ -3,8 +3,7 @@ import type { ReportSent } from '../domain/feedbackReport'
 import type { ScreenshotPick } from '../domain/shrinkScreenshot'
 import type { FeedbackService } from '../services/feedback'
 
-/** A Feedback service that sends nothing (ticket 0700): `send` answers `outcome`, `copy` succeeds, and Turnstile is a
- * token at once; each is a spy. */
+/** Sends nothing; Turnstile is a token at once. Each is a spy. */
 export function fakeFeedback(outcome: ReportSent = { sent: true }) {
   const dispose = vi.fn()
   const service = {

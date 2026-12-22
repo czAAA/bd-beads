@@ -8,9 +8,7 @@ import type { ColorCatalog } from '../domain/colorCatalog'
 import type { CreateProjectInput } from '../domain/createProject'
 import type { DecodeImage } from '../domain/imageConversion'
 
-// Convert image as the canvas box shows it (tickets 0756, 0896): the page in a box as tall as the screen, for a browser
-// test that mounts it on its own. The wizard is made here as the flow's session makes it; Grid's Step info opens by itself
-// only when `gridStepInfo` is set (ticket 1388).
+// In a box as tall as the screen, as the canvas box shows it. The wizard is made here as the flow's session makes it.
 const props = defineProps<{
   gridStepInfo?: boolean
   start: { draft: CreateProjectInput; file?: File }

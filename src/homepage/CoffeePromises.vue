@@ -5,8 +5,7 @@ import { useI18n } from '../i18n/useI18n'
 import CoffeeAction from './CoffeeAction.vue'
 import { coffeeActs, coffeePromises } from './coffeeCopy'
 
-// Under the coffee screen's band (tickets 0880, 0948, 1175, 1295; Homepage card): the seven promises by name, then
-// Open source and Say hello as an icon and its button. Each line is for screen readers, and the buttons' Tooltips.
+// Each line is for screen readers, and the buttons' Tooltips.
 const emit = defineEmits<{ feedback: [] }>()
 
 const { t } = useI18n()
@@ -40,7 +39,6 @@ const acts = computed(() => coffeeActs(t.value))
 </template>
 
 <style scoped>
-/* The promises, then 16px under them the two that act. */
 .coffee-promises {
   display: flex;
   flex-direction: column;
@@ -48,7 +46,6 @@ const acts = computed(() => coffeeActs(t.value))
   gap: var(--space-16);
 }
 
-/* Four over three (ticket 1175), each row centred, the three under the four like brick stitch, 12px between the rows. */
 .coffee-promises__list {
   display: flex;
   flex-direction: column;
@@ -57,9 +54,7 @@ const acts = computed(() => coffeeActs(t.value))
   max-width: 100%;
 }
 
-/* One row: a name wraps between its words where the row is short of room, 24px between the promises, 32px from 744.
-   Under 640 two to a row, each half the width, the odd one out centred, so the longest word of every language keeps
-   to its half. */
+/* Under 640 two to a row, each half the width, so the longest word of every language keeps to its half. */
 .coffee-promises__row {
   display: flex;
   justify-content: center;
@@ -75,7 +70,6 @@ const acts = computed(() => coffeeActs(t.value))
   min-width: auto;
 }
 
-/* One row, centred, 32px apart, one under the other where there is no room. */
 .coffee-promises__acts {
   display: flex;
   flex-wrap: wrap;
@@ -104,7 +98,6 @@ const acts = computed(() => coffeeActs(t.value))
   }
 }
 
-/* The Welcome's promise: the icon, 10px on its name. */
 .coffee-promise {
   position: relative;
   display: flex;

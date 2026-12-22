@@ -1,45 +1,41 @@
-// Installing the app from the Menu (ticket 1385; glossary: Installed app). A Chromium browser hands the page its
-// install dialog as `beforeinstallprompt`, held here until the row is pressed; iPhone, iPad and Safari on a Mac can't be
-// asked, so the app shows their steps; anywhere else there is no way in.
+// A Chromium browser hands the page its install dialog as `beforeinstallprompt`, held here until the row is pressed;
+// iPhone, iPad and Safari on a Mac can't be asked, so the app shows their steps.
 
-/** How this browser installs the app: its own dialog, the steps of iPhone and iPad or of a Mac's Safari, or not. */
 export type InstallWay = 'prompt' | 'ios' | 'mac' | 'none'
 
-/** What Chromium's `beforeinstallprompt` carries; not in the DOM types. */
+/** Not in the DOM types. */
 interface InstallPromptEvent extends Event {
   prompt(): Promise<unknown>
 }
 
-/** The part of the window read here, which a test stands in for. */
 export type InstallWindow = Pick<Window, 'addEventListener' | 'matchMedia'> & {
   navigator: Pick<Navigator, 'userAgent' | 'vendor' | 'maxTouchPoints'> & { standalone?: boolean }
 }
 
-/** Safari on a Mac has Add to Dock from this version. */
+/** Add to Dock came with this Safari. */
 const MAC_DOCK_SINCE = 17
 
-/** Whether the app runs installed, in its own window: `navigator.standalone` is iOS's own word for it. */
+/** `navigator.standalone` is iOS's own word for it. */
 export function runsInstalled(win: InstallWindow): boolean {
   return win.navigator.standalone === true || (typeof win.matchMedia === 'function' && win.matchMedia('(display-mode: standalone)').matches)
 }
 
-/** iPhone or iPad, where every browser is WebKit; an iPad may call itself a Mac, but a Mac has no touch. */
+/** Every browser there is WebKit; an iPad may call itself a Mac, but a Mac has no touch. */
 function onIos({ userAgent, maxTouchPoints }: InstallWindow['navigator']): boolean {
   return /iPad|iPhone|iPod/.test(userAgent) || (userAgent.includes('Macintosh') && maxTouchPoints > 1)
 }
 
-/** WebKit on a Mac: Safari, or an app added to the Dock from it. Chrome and Firefox name another vendor. */
+/** Safari, or an app added to the Dock from it. Chrome and Firefox name another vendor. */
 function onMacWebKit({ userAgent, vendor }: InstallWindow['navigator']): boolean {
   return vendor.startsWith('Apple') && userAgent.includes('Macintosh')
 }
 
 export interface InstallApp {
   way(): InstallWay
-  /** Installed where the app keeps its storage apart from the browser's: iPhone, iPad, Safari on a Mac. */
+  /** Installed where the app's storage is apart from the browser's: iPhone, iPad, Safari on a Mac. */
   installedApart(): boolean
-  /** Opens the browser's install dialog; nothing where it holds none. */
   prompt(): void
-  /** Calls `changed` whenever `way` may answer otherwise; returns the way to stop. */
+  /** Returns the way to stop. */
   subscribe(changed: () => void): () => void
 }
 
@@ -87,7 +83,7 @@ export function createInstallApp(win: InstallWindow): InstallApp {
 
 let shared: InstallApp | undefined
 
-/** This page's install service. Each page's start calls it at once, as the browser may send its event early. */
+/** Each page's start calls it at once, as the browser may send its event early. */
 export function browserInstallApp(): InstallApp {
   return (shared ??= createInstallApp(window))
 }

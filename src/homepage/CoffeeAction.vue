@@ -3,7 +3,6 @@ import AppButton from '../components/ui/AppButton.vue'
 import { SOURCE_URL } from '../data/sourceLink'
 import { useI18n } from '../i18n/useI18n'
 
-/** What Open source and Say hello do (tickets 0880, 0948): open the source in a new tab, or ask the page for the Feedback sheet. */
 defineProps<{ of: 'openSource' | 'sayHello'; tooltip?: string }>()
 const emit = defineEmits<{ feedback: [] }>()
 const { t } = useI18n()

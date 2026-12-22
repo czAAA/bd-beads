@@ -1,163 +1,163 @@
 /* Values DESIGN.md defines that aren't tokens (§4.6), kept apart from tokens.css, which tokens.test.ts holds equal
-   to tokens.json. */
+   to tokens.json. What each is for is in its card. */
 
 :root {
-  --slider-thumb-scale: 1.15; /* QualitySlider card: the thumb while it is dragged. */
-  --print-letter-balance: 0.1791; /* PrintChartPage card: a bead whose luminance is above it gets an ink letter, else white (markOn). */
-  --print-letter-squeeze: 72%; /* PrintChartPage card: horizontal scale of a two-letter Swatch letter (PDF Tz); a letter still wider than 90% of its cell is set in a smaller size. */
-  --starter-hover-scale: 1.04; /* StarterGallery card: a card's picture under the pointer. */
-  --starter-press-scale: 0.97; /* StarterGallery card: a card's picture while pressed. */
-  --starter-picture-height: 280px; /* StarterGallery card: the setup's large live picture. */
-  --note-dot-size: 6px; /* Strip: the accent dot on Project's icon, top-right, while the save reminder waits in its panel. */
-  --note-dot-icon: calc(15rem / 16); /* Strip: the Project icon's 15px box (in rem, as AppIcon draws it) the dot sits on the corner of. */
-  --convert-tools-lift: 18px; /* ConvertImage card (ticket 0780): how far the preview's floating bar stands above its bottom edge. */
-  --convert-column-width: 344px; /* ConvertImage card (D1, ticket 1353): the stepped converter's panel at the right of the picture. */
-  --convert-column-width-narrow: 328px; /* ConvertImage card (ticket 0895): the panel while the page is under 1200px wide (the iPad in landscape). */
-  --convert-step-foot-height: 56px; /* StepFooter card (tickets 1350, 1353): the stepped converter's footer of steps, at least. */
-  --convert-step-link: 2px; /* StepFooter card (ticket 1350): the line joining two steps' circles, filled `accent-2` up to the current step. */
-  --convert-sheet-max: 60%; /* ConvertImage card (ticket 1350, D1): the phone sheet open, at most, of the room between the strip and the step footer. */
-  --convert-loupe-size: 264px; /* ConvertImage card (tickets 1357, 1380): the Grid step's loupe, its canvas ring included, in the stage's margin beside the picture for the whole one-bead phase; held to 40% of the stage's short side. */
-  --convert-loupe-fill: 30%; /* ConvertImage card (tickets 1357, 1380): the one bead's longer side as seen, of the lens's inside; it sets the loupe's zoom. */
-  --convert-loupe-zoom-min: 2; /* ConvertImage card (ticket 1357): the loupe's zoom at least, times the stage's scale. */
-  --convert-loupe-zoom-max: 8; /* ConvertImage card (ticket 1357): the loupe's zoom at most, times the stage's scale. */
-  --convert-loupe-cone-alpha: 9%; /* ConvertImage card (ticket 1357): the cone from the one bead to the lens, `ink` at this strength. */
-  --convert-loupe-grip-width: 40px; /* ConvertImage card (ticket 1357): the lens's grip on its rim; 56 on a coarse pointer. */
-  --convert-loupe-grip-height: 20px; /* ConvertImage card (ticket 1357): the grip's height; `touch-target` on a coarse pointer. */
-  --convert-loupe-button: 32px; /* ConvertImage card (ticket 1357): Turn the grid 90° on the lens's rim, round; `touch-target` on a coarse pointer. */
-  --convert-grid-cell-line: 2px; /* ConvertImage card (ticket 1351, D2): the one bead's `accent-2` outline on the picture. */
-  --convert-grid-gap-alpha: 90%; /* ConvertImage card (ticket 1351, D2): the tiles' 1px gap over the picture, `ink` at this strength. */
-  --convert-grid-edge: 1.5px; /* ConvertImage card (ticket 1351, D2): the `canvas` edge each side of a gap over the picture, so it reads on pale and dark parts. */
-  --convert-grid-edge-alpha: 70%; /* ConvertImage card (ticket 1351, D2): that edge's strength. */
-  --convert-found-fresh: 75%; /* ConvertImage card (ticket 1352, D3): while How much to take moves, the beads the drag has just added to the found area, `accent-2` at this strength; approved 2026-12-11. */
-  --convert-hover-rim: 2px; /* ConvertImage card (ticket 1352, D3): Color by color's `accent-2` line round each patch of the hovered color (side or corner neighbours one patch). */
-  --convert-fit-top: 72px; /* ConvertImage card (ticket 0895): room above the beads when the preview is at Fit. */
-  --convert-fit-side: 40px; /* ConvertImage card (ticket 0895): room at each side of the beads at Fit. */
-  --convert-fit-bottom: 90px; /* ConvertImage card (ticket 0895): room under the beads at Fit, so the floating bar never covers them. */
-  --convert-fit-bottom-touch: 96px; /* ConvertImage card (ticket 0895): the same on a coarse pointer, whose bar is taller. */
-  --convert-message-width: 440px; /* ConvertImage card (ticket 0896): a refused file's Message in the drop zone at its widest. */
-  --convert-finish-list-width: 232px; /* ConvertImage card (ticket 0899): the Finish list under the Finish button. */
-  --convert-source-list-width: 288px; /* ConvertImage card (D3, ticket 1356): the most Beads from's list takes across; a longer name wraps. */
-  --convert-finish-value-width: 10rem; /* ConvertImage card (D3, ticket 1356): the most of the ticked Finishes' names on the Finish button, cut with an ellipsis past it. */
-  --convert-crop-line: 1.5px; /* ConvertImage card (DS-1, ticket 0898): the ink line round a crop on the picture. */
-  --convert-crop-halo: 4px; /* ConvertImage card (ticket 0898): the canvas halo round the crop's line. */
-  --convert-crop-halo-color: color-mix(in srgb, var(--canvas) 75%, transparent); /* ConvertImage card (ticket 0898): the halo's canvas at 75%. */
-  --convert-kept-chip-height: 36px; /* ConvertImage card (ticket 0898): the Keep all chip on the Crop step. */
-  --convert-kept-chip-height-touch: 40px; /* ConvertImage card (tickets 0898, 1341): the same chip on a coarse pointer. */
-  --convert-keep-all-height: 28px; /* ConvertImage card (ticket 0898): Keep all inside its chip. */
-  --bead-swatch: 24px; /* ConvertImage card (tickets 0902, 0905): a Bead color's swatch in a row, the Palette grid and Color by color. */
-  --bead-swatch-sm: 16px; /* ConvertImage card (ticket 0905): the swatch in the Change picker's head. */
-  --bead-swatch-xs: 12px; /* ConvertImage card (ticket 0905): the swatch in the count line's legend. */
-  --convert-compare-side: 24px; /* ConvertImage card (ticket 0900): room at each side of the picture and the beads in each half of Compare. */
-  --convert-chip-height: 30px; /* ConvertImage card (ticket 0900): a chip over the preview ("picture", "beads", "picture · let go to see the beads"). */
-  --convert-chip-height-touch: 32px; /* ConvertImage card (ticket 0900): the same chip on a coarse pointer. */
-  --convert-narrow-tool-width: 40px; /* ConvertImage card (ticket 0909): Background and Make empty, icon only, on the bar under 1024 px. */
-  --convert-fit-phone: 16px; /* ConvertImage card (ticket 0910): room above and at each side of the beads at Fit on a phone. */
-  --convert-fit-bottom-phone: 64px; /* ConvertImage card (ticket 0910): room under the beads at Fit on a phone, the bar's 44 and 10 either side. */
-  --convert-fit-tablet: 24px; /* ConvertImage card (ticket 0910): the same above and at the sides on a portrait tablet. */
-  --convert-fit-bottom-tablet: 76px; /* ConvertImage card (ticket 0910): room under the beads at Fit on a portrait tablet. */
-  --convert-tools-lift-phone: 10px; /* ConvertImage card (ticket 0910): how far the bar on the beads stands above the preview's bottom on a phone. */
-  --privacy-measure: 640px; /* SignIn card (ticket 0082): the privacy policy page's column, a comfortable line to read. */
-  --academy-width: 1120px; /* Academy card (ticket 1392): the page's one column, centred, 32px in from the sides. */
-  --academy-search-height: 52px; /* Academy card (ticket 1394): the index's search field, `field` look, taller than a form's. */
-  --academy-search-width: 560px; /* Academy card (ticket 1394): the search field at its widest. */
-  --academy-card-picture: 72px; /* Academy card (ticket 1394): an Article card's picture on `board`. */
-  --academy-chip-height: 22px; /* Academy card (ticket 1394): an Article card's stage, technique and area chips. */
-  --academy-article-width: 680px; /* Academy card (ticket 1396): the article's column at its widest. */
-  --academy-tile-height: 64px; /* Academy card (ticket 1396): the Back and Next tiles at least this tall. */
-  --academy-prose-width: 64ch; /* Academy card (ticket 1396): a paragraph at its widest. */
-  --academy-demo-step: 120ms; /* Academy card (ticket 1397): how long a live demo waits before it fills its next bead. */
-  --hand-drawn-outline: 1.6px; /* HandDrawn card (ticket 1394): the outline's pen, whatever the drawing's size. */
-  --hand-drawn-inner: 1.1px; /* HandDrawn card (ticket 1394): the inner lines that describe form. */
-  --hand-drawn-inner-opacity: 0.85; /* HandDrawn card (ticket 1394): those inner lines' ink. */
-  --hand-drawn-hatching: 1px; /* HandDrawn card (ticket 1394): the shadow side's hatching. */
-  --hand-drawn-gloss: 1.5px; /* HandDrawn card (ticket 1394): the one gloss stroke near the top. */
-  --hand-drawn-thread: 1.3px; /* HandDrawn card (ticket 1394): the stage path's connecting line. A Drawing's thread is --drawing-thread-width. */
-  --drawing-thread-width: 2.5px; /* HandDrawn card, Drawings (ticket 1422): a Drawing's thread, whatever its size. */
-  --drawing-ring-width: 1.8px; /* HandDrawn card, Drawings (ticket 1422): the ring round a Drawing's "this one" bead. */
-  --drawing-marks-width: 1.5px; /* HandDrawn card, Drawings (ticket 1422): the three marks above a "this one" bead. */
-  --drawing-needle-gap: 76px; /* HandDrawn card, Drawings (ticket 1422): bare thread between a Drawing's last bead and the needle's eye. */
-  --drawing-bead-pitch: 46px; /* HandDrawn card, Drawings (ticket 1422): beads on a row, centre to centre: the 38px bead and an 8px gap. */
-  --step-bar-height: 64px; /* ProgressBar card (tickets 0778, 0780): the Homepage's Progress bar of named steps, the names under the track. */
-  --step-bar-gap: 28px; /* ProgressBar card (ticket 0780): between a bar of steps' counter, track and buttons. */
-  --step-names-inset: 52px; /* ProgressBar card (ticket 0778): how far a bar of steps' first and last dots stand in from the track's ends, so their names stay inside it. */
-  --accent-2-ring: inset 0 0 0 1px var(--accent-2); /* Button card (ticket 1121): the accent-2 button's edge doubled on hover and press, so its soft fill keeps its label's contrast. */
-  --convert-crop-dim: color-mix(in srgb, var(--canvas) 60%, transparent); /* ConvertImage card (ticket 1341): the picture outside the crop, faded. */
-  --handle-arm: 14px; /* Handle card: a corner bracket's arms along the line. */
-  --handle-line: 3px; /* Handle card: a bracket's thickness. */
-  --handle-offset: 3px; /* Handle card: how far outside the line a bracket and a bar stand. */
-  --handle-hot-arm: 18px; /* Handle card: the arms of the corner under the pointer or being dragged. */
-  --handle-hot-line: 4px; /* Handle card: the hot corner's thickness. */
-  --handle-hot-disc: 16px; /* Handle card: the radius of the disc under the hot corner. */
-  --handle-hot-disc-alpha: 0.18; /* Handle card: how strongly the disc is filled with the handle's colour. */
-  --handle-bar-length: 12px; /* Handle card: an edge's bar, along the line. */
-  --handle-bar-thickness: 4px; /* Handle card: an edge's bar, across the line. */
-  --handle-reach: 14px; /* Handle card: how far from its centre a mouse or pen grabs a handle. */
-  --handle-reach-touch: 22px; /* Handle card: the same for a finger, half the 44px touch-target. */
-  --found-swatch: 20px; /* FoundColorRow card: the picture and matched color swatches. */
-  --found-columns: 64px minmax(0, 1fr) 56px 56px 56px; /* FoundColorRow card: the found-colors table's columns, in its heading row and every row. */
-  --found-columns-sheet: 54px minmax(0, 1fr) 44px 32px 32px; /* ConvertImage card (DS-4, ticket 0919): the columns in a docked layout's sheet: the picture's swatch and the arrow, the bead, the beads, Change, Empty. */
-  --found-columns-narrow: 20px minmax(0, 1fr) 56px 1.875rem 1.875rem; /* FoundColorRow card (ticket 0782): the columns while the table is under 360px wide: the picture's swatch alone (the arrow is the heading's), then Becomes, Beads, and Change and Empty as wide as their buttons. */
-  --filter-swatch: 24px; /* BeadColors card: a family swatch in the Color filter. */
-  --filter-chip-height: 28px; /* BeadColors card: a line of the Finish filter list. */
-  --filter-check: 14px; /* BeadColors card: a Finish line's check box. */
-  --bead-filter-column: 200px; /* BeadColors card: the filter column beside the rows while the list is wide. */
-  --bead-list-height: 16rem; /* BeadColors card: the rows' tallest before they scroll while the list is narrow. */
-  --filter-badge: 18px; /* BeadColors card: the count badge on the narrow layout's Filters button. */
-  --bead-list-height-wide: 24rem; /* BeadColors card: the rows' tallest before they scroll while the list is wide. */
-  --palette-swatch-min: 27px; /* PaletteSwatches card: the narrowest swatch in the wide colour popover. */
-  --palette-popover-width: 23rem; /* PaletteSwatches card (ticket 1224, approved 2026-11-24): the colour popover once a code was named with its catalog in its head (shorter since ticket 1261). */
-  --add-color-popover-width: 35.5rem; /* PaletteSwatches card (ticket 1224, approved 2026-11-24): the Add another color popover beside the Palette. */
-  --feedback-message-height: 7.5rem; /* FeedbackSheet card: the Message field's starting height, about five lines. */
-  --feedback-note-height: 4.5rem; /* FeedbackSheet card: the Note field's starting height, about three lines. */
-  --feedback-screenshot-preview: 3.5rem; /* FeedbackSheet card (ticket 1180): the attached screenshot's thumbnail, square. */
-  --panel-item-secondary-height: 22px; /* MenuPanel card: a secondary link under a row (Report a translation problem). */
-  --library-thumbnail-size: 44px; /* MenuPanel card (ticket 0982): a Projects library row's thumbnail, the SavedProjects card's circle size. */
-  --paper-tag-cut: 20px; /* Shelf card: a paper tag's cut top-right corner. */
-  --paper-tag-hole: 8px; /* Shelf card: a paper tag's hole. */
-  --paper-tag-hole-inset: 18px; /* Shelf card: the hole's centre, in from the tag's top and right. */
-  --project-tag-min-height: 6.5rem; /* Shelf card: a Project tag's least height. */
-  --project-tag-picture-width: 6.5rem; /* Shelf card: a Project tag's picture well. */
-  --project-tag-picture-height: 5.5rem; /* Shelf card: the well's height. */
-  --motif-tag-min-height: 4.5rem; /* Shelf card: a Motif tag's least height. */
-  --motif-tag-picture: 3.5rem; /* Shelf card: a Motif tag's picture, square. */
-  --motif-tag-move-height: 1.375rem; /* Shelf card: each of Move up, the drag handle and Move down. */
-  --library-rail-width: 260px; /* ProjectsLibrary card: the library page's left rail. */
-  --library-list-height: 36px; /* ProjectsLibrary card: a rail row. */
-  --library-new-height: 56px; /* ProjectsLibrary card: the dashed New Project row. */
-  --library-dot-size: 32px; /* ProjectsLibrary card: the accent dot of New Project and an empty library's cards. */
-  --library-list-edge: 3px; /* ProjectsLibrary card: the current rail row's accent edge. */
-  --library-row-min-height: 84px; /* ProjectsLibrary card: a Project row's least height. */
-  --library-row-picture-width: 96px; /* ProjectsLibrary card: a Project row's picture well. */
-  --library-row-picture-height: 72px; /* ProjectsLibrary card: the well's height. */
-  --library-row-main-width: 12rem; /* ProjectsLibrary card: a Project row's name column, its widest wish before the facts wrap under it (ticket 1315). */
-  --library-row-size-width: 7rem; /* ProjectsLibrary card: a Project row's size-in-beads column (ticket 1315). */
-  --library-row-bytes-width: 5rem; /* ProjectsLibrary card: a Project row's stored-size column, right-aligned (ticket 1319). */
-  --library-row-picture-narrow-width: 58px; /* ProjectsLibrary card: the picture well under 768px (ticket 1315). */
-  --library-row-picture-narrow-height: 43px; /* ProjectsLibrary card: its height there. */
-  --library-row-lift: -2px; /* ProjectsLibrary card: a Project row's hover lift (ticket 1315). */
-  --library-row-tint: 9%; /* ProjectsLibrary card: the accent's share in the open Project row's fill (ticket 1315). */
-  --activity-bead-1: color-mix(in srgb, var(--accent-2) 35%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's quietest day. */
-  --activity-bead-2: color-mix(in srgb, var(--accent-2) 60%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's second step. */
-  --activity-bead-3: color-mix(in srgb, var(--accent-2) 82%, var(--bead-empty)); /* ProjectsLibrary card: the Activity map's third step. */
-  --activity-bead-radius: 38%; /* ProjectsLibrary card: a day's bead body, as the `bead` icon draws it. */
-  --activity-bead-4: var(--accent-2); /* ProjectsLibrary card: the Activity map's busiest days. */
-  --panel-edge-fade: 1.5rem; /* MenuPanel card: the fade on each edge of a panel's body where more of it scrolls, 24px. */
-  --panel-thumb-width: 3px; /* MenuPanel card: the scroll thumb in the panel's right padding, in line-strong. */
-  --panel-thumb-min: 1.5rem; /* MenuPanel card: the scroll thumb is never shorter than 24px. */
-  /* ConvertImage card (ticket 0997): the converter page's own layers, named once, lowest first. They stack inside the page, under the app's --z-* layers. */
-  --convert-layer-pinned: 1; /* A sticky row over what scrolls under it: the Color by color list's header. */
-  --convert-layer-handle: 2; /* The crop's handles and the ring over the clipped picture; a corner one above. */
-  --convert-layer-tools: 3; /* The preview's floating bar and the chips over its halves. */
+  --slider-thumb-scale: 1.15;
+  --print-letter-balance: 0.1791; /* A bead whose luminance is above it gets an ink letter, else white (markOn). */
+  --print-letter-squeeze: 72%; /* Horizontal scale of a two-letter Swatch letter (PDF Tz); a letter still wider than 90% of its cell is set in a smaller size. */
+  --starter-hover-scale: 1.04;
+  --starter-press-scale: 0.97;
+  --starter-picture-height: 280px;
+  --note-dot-size: 6px;
+  --note-dot-icon: calc(15rem / 16); /* 15px, as AppIcon draws it. */
+  --convert-tools-lift: 18px;
+  --convert-column-width: 344px;
+  --convert-column-width-narrow: 328px;
+  --convert-step-foot-height: 56px;
+  --convert-step-link: 2px;
+  --convert-sheet-max: 60%;
+  --convert-loupe-size: 264px;
+  --convert-loupe-fill: 30%; /* Of the lens's inside, the one bead's longer side; it sets the loupe's zoom. */
+  --convert-loupe-zoom-min: 2; /* Times the stage's scale. */
+  --convert-loupe-zoom-max: 8; /* Times the stage's scale. */
+  --convert-loupe-cone-alpha: 9%;
+  --convert-loupe-grip-width: 40px;
+  --convert-loupe-grip-height: 20px;
+  --convert-loupe-button: 32px;
+  --convert-grid-cell-line: 2px;
+  --convert-grid-gap-alpha: 90%;
+  --convert-grid-edge: 1.5px; /* Each side of a gap over the picture, so the gap reads on pale and dark parts. */
+  --convert-grid-edge-alpha: 70%;
+  --convert-found-fresh: 75%;
+  --convert-hover-rim: 2px;
+  --convert-fit-top: 72px;
+  --convert-fit-side: 40px;
+  --convert-fit-bottom: 90px; /* Room for the floating bar, so it never covers the beads. */
+  --convert-fit-bottom-touch: 96px;
+  --convert-message-width: 440px;
+  --convert-finish-list-width: 232px;
+  --convert-source-list-width: 288px;
+  --convert-finish-value-width: 10rem;
+  --convert-crop-line: 1.5px;
+  --convert-crop-halo: 4px;
+  --convert-crop-halo-color: color-mix(in srgb, var(--canvas) 75%, transparent);
+  --convert-kept-chip-height: 36px;
+  --convert-kept-chip-height-touch: 40px;
+  --convert-keep-all-height: 28px;
+  --bead-swatch: 24px;
+  --bead-swatch-sm: 16px;
+  --bead-swatch-xs: 12px;
+  --convert-compare-side: 24px;
+  --convert-chip-height: 30px;
+  --convert-chip-height-touch: 32px;
+  --convert-narrow-tool-width: 40px;
+  --convert-fit-phone: 16px;
+  --convert-fit-bottom-phone: 64px; /* The bar's 44 and 10 either side. */
+  --convert-fit-tablet: 24px;
+  --convert-fit-bottom-tablet: 76px;
+  --convert-tools-lift-phone: 10px;
+  --privacy-measure: 640px;
+  --academy-width: 1120px;
+  --academy-search-height: 52px;
+  --academy-search-width: 560px;
+  --academy-card-picture: 72px;
+  --academy-chip-height: 22px;
+  --academy-article-width: 680px;
+  --academy-tile-height: 64px;
+  --academy-prose-width: 64ch;
+  --academy-demo-step: 120ms;
+  --hand-drawn-outline: 1.6px;
+  --hand-drawn-inner: 1.1px;
+  --hand-drawn-inner-opacity: 0.85;
+  --hand-drawn-hatching: 1px;
+  --hand-drawn-gloss: 1.5px;
+  --hand-drawn-thread: 1.3px;
+  --drawing-thread-width: 2.5px;
+  --drawing-ring-width: 1.8px;
+  --drawing-marks-width: 1.5px;
+  --drawing-needle-gap: 76px;
+  --drawing-bead-pitch: 46px;
+  --step-bar-height: 64px;
+  --step-bar-gap: 28px;
+  --step-names-inset: 52px; /* So the first and last dots' names stay inside the track. */
+  --accent-2-ring: inset 0 0 0 1px var(--accent-2); /* Doubles the edge, so the soft fill keeps its label's contrast. */
+  --convert-crop-dim: color-mix(in srgb, var(--canvas) 60%, transparent);
+  --handle-arm: 14px;
+  --handle-line: 3px;
+  --handle-offset: 3px;
+  --handle-hot-arm: 18px;
+  --handle-hot-line: 4px;
+  --handle-hot-disc: 16px;
+  --handle-hot-disc-alpha: 0.18;
+  --handle-bar-length: 12px;
+  --handle-bar-thickness: 4px;
+  --handle-reach: 14px;
+  --handle-reach-touch: 22px; /* Half the 44px touch-target. */
+  --found-swatch: 20px;
+  --found-columns: 64px minmax(0, 1fr) 56px 56px 56px;
+  --found-columns-sheet: 54px minmax(0, 1fr) 44px 32px 32px; /* The picture's swatch and the arrow, the bead, the beads, Change, Empty. */
+  --found-columns-narrow: 20px minmax(0, 1fr) 56px 1.875rem 1.875rem; /* Under 360px wide: the picture's swatch alone (the arrow is the heading's), then Becomes, Beads, Change and Empty. */
+  --filter-swatch: 24px;
+  --filter-chip-height: 28px;
+  --filter-check: 14px;
+  --bead-filter-column: 200px;
+  --bead-list-height: 16rem;
+  --filter-badge: 18px;
+  --bead-list-height-wide: 24rem;
+  --palette-swatch-min: 27px;
+  --palette-popover-width: 23rem;
+  --add-color-popover-width: 35.5rem;
+  --feedback-message-height: 7.5rem;
+  --feedback-note-height: 4.5rem;
+  --feedback-screenshot-preview: 3.5rem;
+  --panel-item-secondary-height: 22px;
+  --library-thumbnail-size: 44px;
+  --paper-tag-cut: 20px;
+  --paper-tag-hole: 8px;
+  --paper-tag-hole-inset: 18px;
+  --project-tag-min-height: 6.5rem;
+  --project-tag-picture-width: 6.5rem;
+  --project-tag-picture-height: 5.5rem;
+  --motif-tag-min-height: 4.5rem;
+  --motif-tag-picture: 3.5rem;
+  --motif-tag-move-height: 1.375rem;
+  --library-rail-width: 260px;
+  --library-list-height: 36px;
+  --library-new-height: 56px;
+  --library-dot-size: 32px;
+  --library-list-edge: 3px;
+  --library-row-min-height: 84px;
+  --library-row-picture-width: 96px;
+  --library-row-picture-height: 72px;
+  --library-row-main-width: 12rem;
+  --library-row-size-width: 7rem;
+  --library-row-bytes-width: 5rem;
+  --library-row-picture-narrow-width: 58px;
+  --library-row-picture-narrow-height: 43px;
+  --library-row-lift: -2px;
+  --library-row-tint: 9%;
+  --activity-bead-1: color-mix(in srgb, var(--accent-2) 35%, var(--bead-empty));
+  --activity-bead-2: color-mix(in srgb, var(--accent-2) 60%, var(--bead-empty));
+  --activity-bead-3: color-mix(in srgb, var(--accent-2) 82%, var(--bead-empty));
+  --activity-bead-radius: 38%;
+  --activity-bead-4: var(--accent-2);
+  --panel-edge-fade: 1.5rem;
+  --panel-thumb-width: 3px;
+  --panel-thumb-min: 1.5rem;
+  /* The converter page's own layers, lowest first. They stack inside the page, under the app's --z-* layers. */
+  --convert-layer-pinned: 1; /* A sticky row over what scrolls under it. */
+  --convert-layer-handle: 2; /* Over the clipped picture; a corner one above. */
+  --convert-layer-tools: 3;
   --convert-layer-chip: 4; /* Over the bar: the Keep all chip, the loading line, the pressed disc. */
-  --convert-layer-dropping: 5; /* A picture dragged over the page: the drop look over all of it. */
-  --picture-drop-width: 400px; /* ConvertImage card: the card a picture dragged over the app shows. */
-  --picture-drop-height: 220px; /* ConvertImage card: its height. */
-  --focus-ring-lit: var(--surface); /* KeyboardFocus card (ticket 0857): the ring on a lit (ink-filled) control, the surface color, so it shows against the fill. */
-  --focus-offset-lit: calc(var(--focus-offset) - var(--focus-width)); /* KeyboardFocus card (ticket 0857): that ring inside the control's ink edge, which stays. */
-  --focus-ring-on-accent: var(--on-accent); /* KeyboardFocus card (ticket 0938): the ring on an accent fill (a primary button, an on switch), the fill's own label color. */
-  --focus-ring-on-danger: var(--on-danger); /* KeyboardFocus card (ticket 0938): the ring on the danger button, its label color. */
-  --focus-ring-band: var(--surface); /* KeyboardFocus card (ticket 0938): on a swatch, whose fill is any color, the band inside the ring, so one of the two shows. */
-  --google-mark-size: 1.125rem; /* SignIn card (ticket 0078): Google's "G" on the Google button, 18px. */
+  --convert-layer-dropping: 5; /* The drop look over all of the page. */
+  --picture-drop-width: 400px;
+  --picture-drop-height: 220px;
+  --focus-ring-lit: var(--surface); /* On a lit (ink-filled) control, so the ring shows against the fill. */
+  --focus-offset-lit: calc(var(--focus-offset) - var(--focus-width)); /* Inside the control's ink edge, which stays. */
+  --focus-ring-on-accent: var(--on-accent);
+  --focus-ring-on-danger: var(--on-danger);
+  --focus-ring-band: var(--surface); /* On a swatch, whose fill is any color, a band inside the ring, so one of the two shows. */
+  --google-mark-size: 1.125rem;
 }
 
 :root,
@@ -175,16 +175,16 @@
   --focus-offset: -2px;
   --tooltip-fill: var(--elevated);
   --tooltip-muted: var(--muted);
-  --row-glint: #ffffff; /* BeadBoard card: the wash on a finished bead. */
-  --spark-core: #ffffff; /* ProgressBar card: the spark's dot. */
-  --spark-glow: rgba(250, 82, 15, .6); /* ProgressBar card: its halo, the light track's orange. */
-  --pattern-done-spark-1: #5f6670; /* Motion section: Pattern done's firework and stars, pewter in light. */
+  --row-glint: #ffffff;
+  --spark-core: #ffffff;
+  --spark-glow: rgba(250, 82, 15, .6);
+  --pattern-done-spark-1: #5f6670;
   --pattern-done-spark-2: #7d858f;
   --pattern-done-spark-3: #9aa1aa;
   --pattern-done-spark-4: #c3c8ce;
-  --pattern-done-glow: rgba(95, 102, 112, .35); /* Motion section: the halo round a ray or star. */
-  --pattern-done-shimmer-fill: rgba(255, 255, 255, .6); /* Motion section: the shimmer's band. */
-  --elevation-float-filter: drop-shadow(0 0.75px 2px rgba(0,0,0,.16)) drop-shadow(0 3px 9px rgba(0,0,0,.2)); /* RadialToolbox card (ticket 1063): `elevation-float` as a filter, for a shape that is not a box (the ring). */
+  --pattern-done-glow: rgba(95, 102, 112, .35);
+  --pattern-done-shimmer-fill: rgba(255, 255, 255, .6);
+  --elevation-float-filter: drop-shadow(0 0.75px 2px rgba(0,0,0,.16)) drop-shadow(0 3px 9px rgba(0,0,0,.2)); /* `elevation-float` as a filter, for a shape that is not a box (the ring). */
 }
 
 :root[data-theme="dark"] {
@@ -202,8 +202,8 @@
   --tooltip-muted: var(--body);
   --row-glint: #ffffff;
   --spark-core: #ffffff;
-  --spark-glow: rgba(250, 255, 105, .7); /* ProgressBar card: the spark's halo, the dark track's yellow. */
-  --pattern-done-spark-1: #ffffff; /* Motion section: Pattern done's firework and stars, silver in dark. */
+  --spark-glow: rgba(250, 255, 105, .7);
+  --pattern-done-spark-1: #ffffff;
   --pattern-done-spark-2: #e9ecef;
   --pattern-done-spark-3: #c0c5cc;
   --pattern-done-spark-4: #a3a9b1;
@@ -227,9 +227,9 @@
   --tooltip-muted: var(--muted);
   --underline-width: 3px;
   --row-glint: #ffffff;
-  --spark-core: var(--ink); /* ProgressBar card: a solid dot, no halo, in high contrast. */
+  --spark-core: var(--ink); /* No halo in high contrast. */
   --spark-glow: transparent;
-  --pattern-done-spark-1: var(--ink); /* Motion section: Pattern done in ink, no halos and no shimmer. */
+  --pattern-done-spark-1: var(--ink); /* No halos and no shimmer in high contrast. */
   --pattern-done-spark-2: var(--ink);
   --pattern-done-spark-3: var(--ink);
   --pattern-done-spark-4: var(--ink);
@@ -238,8 +238,7 @@
   --elevation-float-filter: none;
 }
 
-/* KindLabel card (ticket 1047): a Release note's kind label is the kind's color at 12% behind its text, as the Demo
-   tag; high contrast has no fill and a 1px edge in the kind's color instead */
+/* High contrast has no fill and a 1px edge in the kind's color instead. */
 :root,
 :root[data-theme="light"],
 :root[data-theme="dark"] {
@@ -251,8 +250,7 @@
   --kind-label-edge: 1px;
 }
 
-/* Homepage card, What's new (ticket 1049): the edge of the chip "Arrives with Reload", the accent at 45%; high
-   contrast draws it solid in `accent-strong` */
+/* High contrast draws it solid. */
 :root,
 :root[data-theme="light"],
 :root[data-theme="dark"] {
@@ -262,8 +260,7 @@
   --whats-new-arrives-edge: var(--accent-strong);
 }
 
-/* Selection bar (ContextBar card): the danger icon, lifted so it reads on the ink bar (on the dark theme the bar
-   is light, so danger darkened: 4.7:1 on it) */
+/* Lifted so it reads on the ink bar; on the dark theme the bar is light, so danger is darkened: 4.7:1 on it. */
 :root,
 :root[data-theme="light"],
 :root[data-theme="contrast"] {
@@ -273,7 +270,6 @@
   --selbar-danger: color-mix(in srgb, var(--danger) 75%, #000);
 }
 
-/* Message card: the danger tone, edge and icon alike: red in light and high contrast, gold (accent-strong) in dark */
 :root,
 :root[data-theme="light"],
 :root[data-theme="contrast"] {
@@ -283,7 +279,6 @@
   --message-danger: var(--accent-strong);
 }
 
-/* Message card: the toast's own line color, its border's, which also parts "Update ready"'s open list from its actions (ticket 1091) */
 :root,
 :root[data-theme="light"] {
   --message-line: var(--panel-line);
@@ -294,38 +289,38 @@
 }
 
 :root {
-  /* Control geometry (Button, IconButton, Swatch, Tooltip cards): fixed sizes the spacing scale does not cover */
+  /* Fixed sizes the spacing scale does not cover. */
   --border-emphasis: 2px;
   --hit-min: 24px;
   --selbar-height: 28px;
   --selbar-height-touch: 36px;
   --selbar-divider-margin: 3px;
-  --pill-fade: 1.5rem; /* ToolPill card: the fade on the end where the pill's scrolling tools are cut on a phone, 24px (ticket 0837). */
-  --pill-tile-outline: 1.5px; /* ToolPill card (ticket 0926): the inset `ink` outline round a pressed tile; 2px in high contrast. */
-  --pill-tile-pressed-edge: inset 0 0 0 var(--pill-tile-outline) var(--ink); /* ToolPill card (ticket 0926): that outline, drawn inside the tile's edge. */
-  --pill-room: calc(var(--pill-thickness) + 2px + 2 * var(--pill-gap)); /* ToolPill card (ticket 1259): what the pill takes from a side of an expanded Frame, its line and the gap on both its sides. */
-  --pill-tile-focus-offset: 1px; /* ToolPill card (ticket 0926): a pressed tile's focus ring, just outside its outline. */
-  --key-notch-ring: 0 0 0 var(--space-2) var(--elevated); /* ToolPill card (ticket 1093): the ring of the pill's fill round a tile's hotkey digit; with its 10px box, a notch 14px across. */
-  --key-notch-layer: 1; /* ToolPill card (ticket 1093): the notch lies above its tile's focus ring, which stops short of the digit too. */
-  --radial-swatch: 1.5rem; /* RadialToolbox card (ticket 1063): a recent colour's round swatch on the ring, 24px; the pill's is 18px. */
-  --mirror-bar-control: 24px; /* ContextBar card, Mirror bar: the Mode switch, an Axis chip and a count button, on mouse and pen. */
-  --mirror-bar-control-touch: 30px; /* ContextBar card, Mirror bar: the same on touch, in the 36px bar. */
-  --mirror-axis-width: 1.25px; /* ContextBar card, Mirror bar: an Axis line on the overlay. */
-  --mirror-axis-dash: 5 4; /* ContextBar card, Mirror bar: the Axis line's dash. */
-  --mirror-axis-soft: 0.45; /* ContextBar card, Mirror bar: the Radial mirror lines after the first. */
-  --area-band: 10px; /* ContextBar card, Area sheet: the band on every side of a Selection or the Mirror's Canvas Area, its bar above it (ticket 0812). */
-  --area-band-fill: 0.16; /* ContextBar card, Area sheet: the band's fill, the area's colour at this opacity. */
-  --area-band-edge: 0.55; /* ContextBar card, Area sheet: the band's 1px outer edge, the area's colour at this opacity. */
-  --area-bar-gap: 14px; /* ContextBar card, Area sheet: how far the area's bar stands off its sheet, a mouse's reach of its handles (ticket 0833). */
-  --area-cut: 0.45; /* ContextBar card, Area sheet: a half position the area's edge cuts, canvas at this opacity over it, then the band's fill. */
-  --area-move-grip: 18px; /* ContextBar card, Area sheet: the area bar's move grip, an 18 x 4 pill in a 28px cell. */
+  --pill-fade: 1.5rem;
+  --pill-tile-outline: 1.5px;
+  --pill-tile-pressed-edge: inset 0 0 0 var(--pill-tile-outline) var(--ink);
+  --pill-room: calc(var(--pill-thickness) + 2px + 2 * var(--pill-gap)); /* What the pill takes from a side of an expanded Frame: its line and the gap on both its sides. */
+  --pill-tile-focus-offset: 1px;
+  --key-notch-ring: 0 0 0 var(--space-2) var(--elevated); /* With its 10px box, a notch 14px across. */
+  --key-notch-layer: 1; /* Above its tile's focus ring, which stops short of the digit too. */
+  --radial-swatch: 1.5rem;
+  --mirror-bar-control: 24px;
+  --mirror-bar-control-touch: 30px;
+  --mirror-axis-width: 1.25px;
+  --mirror-axis-dash: 5 4;
+  --mirror-axis-soft: 0.45;
+  --area-band: 10px;
+  --area-band-fill: 0.16;
+  --area-band-edge: 0.55;
+  --area-bar-gap: 14px; /* A mouse's reach of the area's handles. */
+  --area-cut: 0.45; /* `canvas` at this opacity over a half position the area's edge cuts, then the band's fill. */
+  --area-move-grip: 18px;
   --color-wheel-size: 200px;
   --color-slider-height: 20px;
   --color-thumb-size: 18px;
   --swatch-edit-remove-size: 16px;
   --swatch-edit-remove-stroke: 2.5;
   --swatch-faded-opacity: 0.35;
-  --swatch-letter-height: 28px; /* PaletteSwatches card (ticket 1092): the letter button under a swatch in Edit palette; the touch chip size on touch. */
+  --swatch-letter-height: 28px;
   --swatch-mark-halo: 1px;
   --swatch-mark-dark: #000000;
   --swatch-mark-light: #ffffff;
@@ -335,15 +330,15 @@
   --tool-key-right: 0.9375rem;
   --tooltip-max-width: 15rem;
   --tooltip-line: 1rem;
-  --tooltip-max-width-wide: 20rem; /* Button card, Info button (ticket 1388): a section's Info tooltip button wraps here. */
-  --checkbox-size: 1.125rem; /* Checkbox card (ticket 1388): the box, square. */
-  --checkbox-line: 1.5px; /* Checkbox card (ticket 1388): the box's edge. */
-  --step-info-pause: 300ms; /* ConvertImage card, Step info (ticket 1388): Grid's demo holds once the cell has faded in. */
-  --step-info-settle: 800ms; /* ConvertImage card, Step info (ticket 1388): the cell moves onto the bead and its corners settle, on --ease-out. */
-  --step-info-look: 600ms; /* ConvertImage card, Step info (ticket 1388): the hold on the settled cell before the loupe goes. */
-  --step-info-beat: 150ms; /* ConvertImage card, Step info (ticket 1388): the hold once the strip is in the middle. */
-  --step-info-grid-in: 600ms; /* ConvertImage card, Step info (ticket 1388): the whole grid fades in, on --ease-standard. */
-  --step-info-loupe-max: 160px; /* ConvertImage card, Step info (ticket 1388): the demo's loupe at most, as big as the room under the strip allows. */
+  --tooltip-max-width-wide: 20rem;
+  --checkbox-size: 1.125rem;
+  --checkbox-line: 1.5px;
+  --step-info-pause: 300ms;
+  --step-info-settle: 800ms; /* On --ease-out. */
+  --step-info-look: 600ms;
+  --step-info-beat: 150ms;
+  --step-info-grid-in: 600ms; /* On --ease-standard. */
+  --step-info-loupe-max: 160px; /* At most: as big as the room under the strip allows. */
   --link-underline-offset: 3px;
   --link-underline-thickness: 2px;
   --frame-panel-gap: 8px;
@@ -351,60 +346,58 @@
   --frame-handle-thickness: 6px;
   --frame-handle-hit-width: 56px;
   --frame-control-offset: 48px;
-  --reference-outline: 1.5px; /* ReferenceImage card: the Turn handle's and its stem's lines, and the picture's edge the handles stand on. */
-  --reference-turn: 28px; /* ReferenceImage card: the Turn handle's circle, a 12px turning arrow inside (AppIcon's 12 size). */
-  --picture-bar-height: 40px; /* ReferenceImage card (ticket 0883): the picture bar, the Tool pill's look; 52 on a coarse pointer. */
-  --picture-bar-button: 32px; /* ReferenceImage card: the bar's round icon buttons and the Move grip's height; 44 on a coarse pointer. */
-  --picture-bar-grip: 52px; /* ReferenceImage card: the Move grip's hit width, its 32 × 6 pill inside. */
-  --picture-bar-grip-line: 32px; /* ReferenceImage card: the Move grip's `ink` pill, 6px thick (the Frame's handle thickness). */
-  --convert-popover-width: 360px; /* ReferenceImage card: the Convert to beads popover beside the picture. */
-  --convert-swatch: 18px; /* ReferenceImage card: a color's swatch in the popover, four rows shown before it scrolls. */
-  --convert-popover-layer: 3; /* ReferenceImage card (ticket 0997): the Convert to beads popover over the picture and its bar. */
-  --picture-bar-divider: 18px; /* ReferenceImage card: the bar's 1px `line` dividers. */
-  --frame-preview-line: 2px; /* ReferenceImage card: Set Frame around the picture's preview of the Frame's line. */
-  /* The MarginSheet card's px the canvas and the sheet's script use too: `MARGIN_PX` (src/rendering/marginSizes.ts) holds
-   * them, and marginSizes.test.ts fails if these drift from it (ticket 0683). */
-  --margin-border-inset: 10px; /* MarginSheet card: the inner border's inset from the sheet's edge. */
-  --margin-sheet-radius: 12px; /* MarginSheet card: the sheet's outer corners, as the canvas draws them. */
-  --margin-border-radius: 6px; /* MarginSheet card: the inner border's corners, as the canvas draws them. */
-  --piece-line-radius: 6px; /* BeadBoard card: a Piece's rectangle's corners as the canvas draws them, traced by the Frame previews. */
-  --margin-tool: 28px; /* MarginSheet card: a tool button in the margin's top band (24px compact; 44px hit on a coarse pointer). */
-  --margin-tool-compact: 24px; /* MarginSheet card: a tool button, and the bare form's Move bar and Frame tools button. */
-  --margin-band-full: 80px; /* MarginSheet card: the band height, in screen pixels, from which the margin shows its full form. */
-  --margin-done-compact: 24px; /* MarginSheet card: Row done's height. */
-  --margin-tab: 24px; /* MarginSheet card: the bare form's Move bar. */
-  --margin-band-inset: 14px; /* MarginSheet card: the top band's tools in from the sheet's top-left corner. */
-  --margin-move-height: 28px; /* MarginSheet card: the Move bar's hit area on the paper (56 wide, like the gutter handle's). */
-  --margin-strip: 26px; /* MarginSheet card: Row progress's strip in the sheet's foot (ticket 1176). */
-  --margin-track: 64px; /* MarginSheet card: the Row progress track on the paper. */
-  --margin-track-height: 8px; /* MarginSheet card: the Row progress groove's height on the paper (ticket 1256). */
-  --frame-popover-width: 25rem; /* MarginSheet card: the ··· Frame popover (approved 2026-11-24, ticket 1221; built by 1222; 25rem since ticket 1257). */
-  --frame-popover-tile: calc(var(--panel-row) * 2); /* MarginSheet card, Calmer sheet: a Frame popover tool tile's least height (ticket 1257). */
-  --margin-pencil: 18px; /* MarginSheet card: a popover field's and a name field's small button (a 12px icon). */
-  --bead-chip-disc: 24px; /* BeadsNeeded card, Chips instead of names: a chip's swatch with its letter. */
-  --bead-chip-letter: 600 0.75rem/1 var(--font-sans); /* BeadsNeeded card: the Swatch letter in a chip's swatch (Inter 600 12). */
-  --margin-legend-disc: 14px; /* MarginSheet card: one legend disc holding its Swatch letter. */
-  --margin-edit-width: 260px; /* MarginSheet card: the sheet's name editor, floated over it, and the widest its name chip gets (ticket 0657). */
-  --margin-title-name: 600 0.75rem/1rem var(--font-sans); /* MarginSheet card: the Frame's name on its chip in the band (Inter 600 12). */
-  --margin-legend-letter: 600 0.5rem/1 var(--font-sans); /* MarginSheet card: a Swatch letter in a legend disc (Inter 600 8). */
-  --margin-roomy-name: 600 0.875rem/1.25rem var(--font-sans); /* MarginSheet card: the Frame's name at the head of the Frame popover (Inter 600 14). */
-  --margin-bead-popover: 17rem; /* MarginSheet card: the Bead chip's popover, holding the three pickers on one row. */
-  --margin-expanded-inset: 6px; /* MarginSheet card, Expand the Frame: the room round the Frame's line where no numbers stand. */
-  --margin-expanded-inset-compact: 4px; /* MarginSheet card, Expand the Frame: the same under bp-tablet. */
-  --margin-rail: 300px; /* MarginSheet card, Calmer sheet 3: the expanded sheet's rails, its facts' and its tools'. */
-  --margin-rail-tablet: 188px; /* MarginSheet card, Expanded on an iPad: a tall Frame's left rail, its facts' and Beads needed's. */
-  --margin-rail-compact: 232px; /* MarginSheet card, Calmer sheet 3: the rails in a window up to 1500px wide. */
-  --margin-phone-gutter: 44px; /* MarginSheet card, Expanded on a phone: the row or side columns its corner buttons stand in. */
-  --margin-phone-sheet: 360px; /* MarginSheet card, Expanded on a phone: the Frame tools sheet's width on its side. */
-  --margin-phone-clear: 53px; /* MarginSheet card, Expanded on a phone: the least of the screen the upright Frame tools sheet leaves over it. */
-  --margin-phone-track: 4px; /* MarginSheet card, Expanded on a phone: the Row progress groove along the strip's top edge, upright. */
-  /* FirstRunHints card (tickets 0795, 0798, 0920): the welcome over an empty Project. */
-  --hint-storage-lead: 500 1rem/1.5 var(--font-sans); /* FirstRunHints card: the welcome's lead line, the next step, 16px, body (tickets 0795, 0920). */
-  --hint-storage: 400 0.875rem/1.6 var(--font-sans); /* FirstRunHints card: the welcome's quiet line on where Projects are kept, 14px, muted (ticket 0920). */
-  --save-ring-label-time: 4s; /* SaveReminder card: how long the label stays open at the threshold. */
-  --save-ring-inset-top: 8px; /* SaveReminder card: the ring sits this far under the Canvas strip (ticket 1111). */
-  --save-ring-inset-right: 12px; /* SaveReminder card: in from the drawing area's right edge, so its right edge is on Export's (ticket 1111). */
-  /* Motion (interaction-and-motion.md) */
+  --reference-outline: 1.5px;
+  --reference-turn: 28px;
+  --picture-bar-height: 40px;
+  --picture-bar-button: 32px;
+  --picture-bar-grip: 52px;
+  --picture-bar-grip-line: 32px;
+  --convert-popover-width: 360px;
+  --convert-swatch: 18px;
+  --convert-popover-layer: 3;
+  --picture-bar-divider: 18px;
+  --frame-preview-line: 2px;
+  /* `MARGIN_PX` (src/rendering/marginSizes.ts) holds the px the canvas and the sheet's script use too, and
+     marginSizes.test.ts fails if these drift from it. */
+  --margin-border-inset: 10px;
+  --margin-sheet-radius: 12px; /* As the canvas draws them, down to `--piece-line-radius`. */
+  --margin-border-radius: 6px;
+  --piece-line-radius: 6px;
+  --margin-tool: 28px;
+  --margin-tool-compact: 24px;
+  --margin-band-full: 80px; /* In screen pixels: from this band height the margin shows its full form. */
+  --margin-done-compact: 24px;
+  --margin-tab: 24px;
+  --margin-band-inset: 14px;
+  --margin-move-height: 28px;
+  --margin-strip: 26px;
+  --margin-track: 64px;
+  --margin-track-height: 8px;
+  --frame-popover-width: 25rem;
+  --frame-popover-tile: calc(var(--panel-row) * 2);
+  --margin-pencil: 18px;
+  --bead-chip-disc: 24px;
+  --bead-chip-letter: 600 0.75rem/1 var(--font-sans);
+  --margin-legend-disc: 14px;
+  --margin-edit-width: 260px;
+  --margin-title-name: 600 0.75rem/1rem var(--font-sans);
+  --margin-legend-letter: 600 0.5rem/1 var(--font-sans);
+  --margin-roomy-name: 600 0.875rem/1.25rem var(--font-sans);
+  --margin-bead-popover: 17rem;
+  --margin-expanded-inset: 6px;
+  --margin-expanded-inset-compact: 4px;
+  --margin-rail: 300px;
+  --margin-rail-tablet: 188px;
+  --margin-rail-compact: 232px;
+  --margin-phone-gutter: 44px;
+  --margin-phone-sheet: 360px;
+  --margin-phone-clear: 53px;
+  --margin-phone-track: 4px;
+  --hint-storage-lead: 500 1rem/1.5 var(--font-sans);
+  --hint-storage: 400 0.875rem/1.6 var(--font-sans);
+  --save-ring-label-time: 4s;
+  --save-ring-inset-top: 8px; /* Under the Canvas strip. */
+  --save-ring-inset-right: 12px; /* From the drawing area's right edge, so the ring's right edge is on Export's. */
   --duration-instant: 80ms;
   --duration-fast: 120ms;
   --duration-base: 200ms;
@@ -412,123 +405,109 @@
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-in: cubic-bezier(.4, 0, 1, 1);
   --ease-standard: cubic-bezier(.2, 0, 0, 1);
-  --hold-duration: 450ms; /* RadialToolbox card (ticket 1063): how long a hold on the Canvas is before the ring opens (a control's Tooltip has its own long-press, 500ms). */
-  --hold-quiet: 300ms; /* RadialToolbox card (ticket 1063): how long a hold on the Canvas shows nothing, past the bead a Pencil paints at contact, so a tap never shows the hairline. */
-  --radial-out: 150ms; /* RadialToolbox card (ticket 1064): the ring fades out, on --ease-in; --duration-fast under reduced motion. */
-  /* Homepage card: the slogan holds "openbeads" on arrival, then rolls once through its words back to it (ticket 0925) */
+  --hold-duration: 450ms; /* A control's Tooltip has its own long-press, 500ms. */
+  --hold-quiet: 300ms; /* Shows nothing for this long, so a tap never shows the hairline. */
+  --radial-out: 150ms; /* On --ease-in; --duration-fast under reduced motion. */
   --slogan-hold: 1200ms;
   --slogan-roll: 3600ms;
-  /* Homepage card, scroll story (ticket 0739) */
-  --homepage-box-width: 84rem; /* The canvas box's widest, 1512px at the default 18px root; a narrower screen gives it its whole width. */
-  --homepage-scale: 1; /* Past 1440 × 900 the page sets it (ticket 1059): the box and its sections grow, up to 4/3. */
-  --section-turn: 600ms; /* A section slides and fades out as the next rises in. */
-  --homepage-opening: 450ms; /* Leaving for the editor, the box grows into the editor's canvas box (ticket 0776). */
-  --section-shift: 3.5rem; /* How far a section slides as it turns, 56px. */
-  --section-scale: 0.985; /* A section shrinks this little as it turns. */
-  --homepage-mark-large: 26.25rem; /* The faint X1 mark beside the box, 420px, at 7%. */
-  --homepage-mark-small: 7.5rem; /* The smaller X1 mark, 120px, at 16%. */
-  --winter-charm-bead: 0.3125rem; /* A Winter charm's bead, 5px at the 1440 size, times --homepage-scale and the charm's own size (ticket 1100). */
-  --winter-charm-clear: 1rem; /* The least room, 16px, between a Winter charm and the box or the screen's edge. */
-  --winter-charm-room: 7.5rem; /* The least black beside the box, 120px, that holds Winter charms; under it there are none. */
-  --winter-charm-drift: 1rem; /* How far each side's Winter charms and marks drift up or down, 16px, as the box turns (ticket 1102). */
-  --winter-charm-edge-clear: 0.375rem; /* The least room, 6px, between a small Winter charm and the screen's edge, the Canvas strip or the Progress bar (ticket 1109). */
-  --winter-charm-reach: 0.625rem; /* How far a small Winter charm may lie over the box's edge, 10px on a phone; 38px from 744 (below), where the box reaches the screen's edge (ticket 1296). */
-  --winter-charm-least-bead: 0.125rem; /* The least bead, 2px, a small Winter charm is drawn at; one that would be smaller is left out. */
-  /* Homepage card, What's inside (ticket 0797). */
-  --inside-main-least-height: 15rem; /* The demo editor's least height, 240px: on a shorter screen the section scrolls inside itself, so the editor is seen whole before the page turns (tickets 0802, 0825). */
-  --inside-frame-edge: color-mix(in srgb, var(--ink) 22%, transparent); /* The demo editor's 1px edge (ticket 0825). */
-  --inside-frame-shadow: 0 0 0 5px color-mix(in srgb, var(--page-ground) 55%, transparent), 0 18px 48px rgb(0 0 0 / 50%); /* Round the demo editor: a ring of the page's ground and a deep shadow, a window onto the editor, not the page's canvas (ticket 0825). */
-  --ghost-move: 840ms; /* The tour's ghost pointer moving to its next press (ticket 0802: twice its first pace). */
-  --ghost-ripple: 840ms; /* The ripple a ghost press leaves, growing and fading (ticket 0802: 1.2 times its first). */
-  --ghost-fill: #ffffff; /* The ghost pointer, the system arrow in white, and its ripple. */
-  --ghost-edge: #1a1a1a; /* The ghost pointer's 1.5px edge. */
-  --ghost-room: 1.5rem; /* What the ghost keeps clear round a control it scrolls into view, 24px (ticket 0819). */
-  --ghost-pause: 300ms; /* The ghost's rest on a control in a panel before it presses, and on a drag's first bead (ticket 0819). */
-  --ghost-drag: 1400ms; /* A Selection growing bead by bead behind the ghost (ticket 0819). */
-  --ghost-drag-hold: 1200ms; /* The whole Selection shown before the ghost moves on (ticket 0819). */
-  --strip-slogan-size: 1.5rem; /* The rolling slogan in the Homepage's Canvas strip, 24px (ticket 0819). */
-  --strip-slogan-size-phone: 1.375rem; /* The same on a phone, 22px. */
-  --type-inside-name: 600 0.875rem/1.25rem var(--font-sans); /* What's new's name on the coffee screen, Inter 600 14 (tickets 0823, 0880). */
-  --type-promise: 500 0.8125rem/1.125rem var(--font-sans); /* A coffee screen promise's name, Inter 500 13/18 (tickets 0823, 0880, 0948). */
-  --type-inside-line: 400 0.8125rem/1.125rem var(--font-sans); /* The playing row's line, Inter 13/18. */
-  /* Homepage card, What's inside, a demo (ticket 0841). */
-  /* Homepage card, Welcome first (ticket 0830). */
-  --inside-list-width: 16rem; /* What's inside's list beside the demo from 1000px, 256px. */
-  --inside-row-height: 2rem; /* A chapter's row in that list, 32px. */
-  --welcome-heading-size: 2.75rem; /* The Welcome heading, serif-heading at 44px on 48. */
-  --welcome-piece-least-width: 20rem; /* The narrowest a short screen makes the Welcome cuff, 320px (the finished piece until ticket 1157). */
-  --welcome-cuff-step: 1.4s; /* How long the cuff shows each pass before it weaves the next by itself (ticket 1157). */
-  --welcome-cuff-passes: 24; /* How many passes the cuff marks done before it starts again (ticket 1157). */
-  --welcome-cuff-hold: 2.8s; /* How long it rests on the last of them first (ticket 1157). */
-  /* Homepage card, the nudge (ticket 0784). */
-  --nudge-lift: 0.75rem; /* How far the first section lifts to show the page scrolls, 12px. */
-  --nudge-fade: 0.82; /* The first section's opacity at the top of its lift. */
-  --nudge-dip: 0.25rem; /* How far Next's arrow dips with it, 4px. */
-  --nudge-length: 1100ms; /* The lift and settle, once. */
-  /* Homepage card, More below (ticket 0826). */
-  --more-below-shadow: 0 4px 14px rgb(0 0 0 / 35%); /* The pill's soft shadow, lifting it off the bar it rides on. */
-  --more-below-overhang: 35%; /* How much of the pill sits below the bar's top edge. */
-  --more-below-fade: 2.5rem; /* The fade of the canvas above it, the section scrolling on, 40px. */
-  --more-below-fade-to: 92%; /* How much of the canvas the fade reaches at the bar. */
-  /* Homepage card, the phone (ticket 0827). */
-  --phone-bar-button: 3rem; /* The phone bar's ↑, ↓ and main button, 48px. */
-  --phone-bar-segment: 3px; /* A section's segment on the phone bar. */
-  --phone-library: 2.25rem; /* The phone strip's Projects library button, 36px tall. */
-  --grouped-tile: 2.25rem; /* A phone's grouped list row's icon tile, 36px. */
-  --homepage-tile-inset: 1.125rem; /* A coffee screen row's side padding, 18px: What's new's (ticket 0880). */
-  --type-grouped-name: 600 0.9375rem/1.25rem var(--font-sans); /* A grouped list row's name, Inter 600 15/20. */
-  /* Homepage card, plan tiles (tickets 0740, 0742). */
-  --free-start-rows: 4; /* The fewest free list rows shown before the page is scrolled; as many as fit (ticket 1060). */
-  --free-growth: 2.5; /* The tile grows this many times as fast as the page scrolls, until it reaches the screen's foot. */
-  --free-fade: 1.75rem; /* The free list's faded foot while rows are still hidden, 28px. */
-  --free-lead-width: 20rem; /* A new visitor's Free to use: the heading and the way in beside the free list, 320px (ticket 0947). */
-  --coming-soon-width: 14.75rem; /* The Coming soon stamp on Free account and Pro, 236px. */
-  --coming-soon-tilt: -8deg; /* The stamp's tilt; Pro's is -5deg, so the two don't look pasted. */
-  --plan-why-size: 0.8125rem; /* The reason beside the heading, body at 13px on 18. */
+  --homepage-box-width: 84rem; /* 1512px at the default 18px root; a narrower screen gives it its whole width. */
+  --homepage-scale: 1; /* Past 1440 × 900 the page sets it, up to 4/3. */
+  --section-turn: 600ms;
+  --homepage-opening: 450ms;
+  --section-shift: 3.5rem;
+  --section-scale: 0.985;
+  --homepage-mark-large: 26.25rem;
+  --homepage-mark-small: 7.5rem;
+  --winter-charm-bead: 0.3125rem; /* At the 1440 size, times --homepage-scale and the charm's own size. */
+  --winter-charm-clear: 1rem;
+  --winter-charm-room: 7.5rem; /* Beside the box; under it there are no charms. */
+  --winter-charm-drift: 1rem;
+  --winter-charm-edge-clear: 0.375rem;
+  --winter-charm-reach: 0.625rem; /* Over the box's edge; more from 744 (below), where the box reaches the screen's edge. */
+  --winter-charm-least-bead: 0.125rem; /* A charm whose bead would be smaller is left out. */
+  --inside-main-least-height: 15rem; /* On a shorter screen the section scrolls inside itself, so the editor is seen whole before the page turns. */
+  --inside-frame-edge: color-mix(in srgb, var(--ink) 22%, transparent);
+  --inside-frame-shadow: 0 0 0 5px color-mix(in srgb, var(--page-ground) 55%, transparent), 0 18px 48px rgb(0 0 0 / 50%); /* A window onto the editor, not the page's canvas. */
+  --ghost-move: 840ms;
+  --ghost-ripple: 840ms;
+  --ghost-fill: #ffffff;
+  --ghost-edge: #1a1a1a;
+  --ghost-room: 1.5rem; /* Round a control the ghost scrolls into view. */
+  --ghost-pause: 300ms; /* On a control in a panel before it presses, and on a drag's first bead. */
+  --ghost-drag: 1400ms;
+  --ghost-drag-hold: 1200ms;
+  --strip-slogan-size: 1.5rem;
+  --strip-slogan-size-phone: 1.375rem;
+  --type-inside-name: 600 0.875rem/1.25rem var(--font-sans);
+  --type-promise: 500 0.8125rem/1.125rem var(--font-sans);
+  --type-inside-line: 400 0.8125rem/1.125rem var(--font-sans);
+  --inside-list-width: 16rem;
+  --inside-row-height: 2rem;
+  --welcome-heading-size: 2.75rem;
+  --welcome-piece-least-width: 20rem; /* What a short screen narrows the cuff to. */
+  --welcome-cuff-step: 1.4s; /* How long each pass shows before the next is woven by itself. */
+  --welcome-cuff-passes: 24;
+  --welcome-cuff-hold: 2.8s; /* On the last pass, before it starts again. */
+  --nudge-lift: 0.75rem;
+  --nudge-fade: 0.82;
+  --nudge-dip: 0.25rem;
+  --nudge-length: 1100ms;
+  --more-below-shadow: 0 4px 14px rgb(0 0 0 / 35%);
+  --more-below-overhang: 35%;
+  --more-below-fade: 2.5rem;
+  --more-below-fade-to: 92%;
+  --phone-bar-button: 3rem;
+  --phone-bar-segment: 3px;
+  --phone-library: 2.25rem;
+  --grouped-tile: 2.25rem;
+  --homepage-tile-inset: 1.125rem;
+  --type-grouped-name: 600 0.9375rem/1.25rem var(--font-sans);
+  --free-start-rows: 4; /* The fewest rows shown before the page is scrolled; as many as fit. */
+  --free-growth: 2.5; /* Times as fast as the page scrolls, until the tile reaches the screen's foot. */
+  --free-fade: 1.75rem;
+  --free-lead-width: 20rem;
+  --coming-soon-width: 14.75rem;
+  --coming-soon-tilt: -8deg; /* Pro's is -5deg, so the two don't look pasted. */
+  --plan-why-size: 0.8125rem;
   --plan-why-line: 1.125rem;
-  --plan-name-size: 1.875rem; /* A tile's name, serif-heading at 30px on 32. */
+  --plan-name-size: 1.875rem;
   --plan-name-line: 2rem;
-  --plan-name-size-phone: 1.5rem; /* Free account's and Pro's name in their row on a phone, 24px on 28. */
+  --plan-name-size-phone: 1.5rem;
   --plan-name-line-phone: 1.75rem;
-  --plan-price-size: 1rem; /* The price, body 600 at 16px on 24. */
+  --plan-price-size: 1rem;
   --plan-price-line: 1.5rem;
-  /* Homepage card, the coffee band (ticket 0997). */
-  --coffee-steam: 2.4s; /* One bead of steam rising and fading; the three start a third of it apart, on --ease-out. */
-  /* Homepage card, the Progress bar's steps (ticket 0743) */
-  --step-dot: 0.5rem; /* A step's dot on the track, passed or ahead, 8px. */
-  --step-dot-current: 0.875rem; /* The current step's ring, 14px. */
-  --step-ring: 3px; /* The current step's ring line, in accent-strong. */
-  --step-name-max: 5.75rem; /* A step's name on a phone wraps at 92px. */
-  /* CanvasStrip card, the phone strip (ticket 0843). */
-  --strip-divider-height: 1.125rem; /* The strip's 1px divider between Undo · Redo, the scrolling tools and Export, 18px. */
-  --strip-fade: 1.5rem; /* The fade on the edge where the strip's scrolling controls are cut, 24px. */
-  --strip-project-name-max: 12rem; /* CanvasStrip card (ticket 0858): the Project button's name is cut at 192px. */
-  /* Rotate Frame motion (ticket 1016; interaction-and-motion.md, Rotate Frame; MarginSheet card) */
-  --frame-turn-duration: 150ms; /* The Frame is seen turning a quarter about its middle, on --ease-standard. */
-  --rotate-copy-wait: 200ms; /* MarginSheet and ContextBar cards: the Rotate copy stays this long after the pointer leaves it... */
-  --rotate-copy-fade: 150ms; /* ...then fades out on --ease-in. */
-  --rotate-copy-tap-hold: 1600ms; /* MarginSheet and ContextBar cards: on touch, the copy leaves this long after the last tap. */
-  /* Row progress motion (ticket 0729; interaction-and-motion.md, Row progress) */
-  --row-glint-duration: 380ms; /* BeadBoard card: each bead of the finished pass washes in --row-glint and back. */
-  --row-glint-step: 24ms; /* BeadBoard card: the gap between one bead's glint and the next, in weaving order. */
-  --row-glint-span: 480ms; /* BeadBoard card: the whole pass starts glinting within this; the step shrinks to fit. */
-  --row-glint-peak: 0.55; /* BeadBoard card: the glint's strongest wash. */
-  --row-dim-delay: 520ms; /* BeadBoard card: the finished pass takes the finished look after its glint. */
-  --spark-size: 10px; /* ProgressBar card: the spark's dot. */
-  --spark-size-compact: 8px; /* MarginSheet card: the spark's dot on the 64px track. */
-  --spark-tail: 70px; /* ProgressBar card: the spark's tail back along the fill. */
-  --spark-tail-compact: 24px; /* MarginSheet card: the spark's tail on the 64px track. */
-  --spark-flare: 2.2; /* ProgressBar card: the dot's size at the height of its flare on Row done. */
-  --spark-flare-duration: 520ms; /* ProgressBar card: the flare, out and back. */
-  --pattern-done-delay: 450ms; /* Motion section: from the press that marks the last pass to Pattern done. */
-  --pattern-done-burst-2: 420ms; /* Motion section: the second burst, up and to the left. */
-  --pattern-done-burst-3: 760ms; /* Motion section: the third burst, up and to the right. */
-  --pattern-done-shimmer-delay: 250ms; /* Motion section: the shimmer and the return to full color start. */
-  --pattern-done-shimmer: 1000ms; /* Motion section: the band's sweep across the Frame. */
-  --pattern-done-restore: 500ms; /* Motion section: the finished passes fade back to full color. */
-  --pattern-done-stars-delay: 1100ms; /* Motion section: the first star. */
-  --pattern-done-star-step: 90ms; /* Motion section: the gap between stars. */
-  --pattern-done-star: 900ms; /* Motion section: each star grows, turns and fades. */
+  --coffee-steam: 2.4s; /* One bead's rise; the three start a third of it apart, on --ease-out. */
+  --step-dot: 0.5rem;
+  --step-dot-current: 0.875rem;
+  --step-ring: 3px;
+  --step-name-max: 5.75rem;
+  --strip-divider-height: 1.125rem;
+  --strip-fade: 1.5rem;
+  --strip-project-name-max: 12rem;
+  --frame-turn-duration: 150ms; /* On --ease-standard. */
+  --rotate-copy-wait: 200ms; /* After the pointer leaves it; then the copy fades out on --ease-in. */
+  --rotate-copy-fade: 150ms;
+  --rotate-copy-tap-hold: 1600ms; /* After the last tap on touch. */
+  --row-glint-duration: 380ms;
+  --row-glint-step: 24ms; /* Between one bead's glint and the next, in weaving order. */
+  --row-glint-span: 480ms; /* The whole pass starts glinting within this; the step shrinks to fit. */
+  --row-glint-peak: 0.55;
+  --row-dim-delay: 520ms; /* Lets the glint play before the finished look. */
+  --spark-size: 10px;
+  --spark-size-compact: 8px;
+  --spark-tail: 70px;
+  --spark-tail-compact: 24px;
+  --spark-flare: 2.2;
+  --spark-flare-duration: 520ms;
+  --pattern-done-delay: 450ms;
+  --pattern-done-burst-2: 420ms;
+  --pattern-done-burst-3: 760ms;
+  --pattern-done-shimmer-delay: 250ms;
+  --pattern-done-shimmer: 1000ms;
+  --pattern-done-restore: 500ms;
+  --pattern-done-stars-delay: 1100ms;
+  --pattern-done-star-step: 90ms;
+  --pattern-done-star: 900ms;
 }
 
 @media (min-width: 744px) { :root { --winter-charm-reach: 2.125rem; } }

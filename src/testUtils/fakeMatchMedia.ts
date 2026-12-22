@@ -1,5 +1,4 @@
-/** A window.matchMedia stand-in whose answers a test can change, firing 'change' like a resize or an OS setting
- * would. */
+/** A change of an answer fires 'change' like a resize or an OS setting would. */
 export function fakeMatchMedia(initial: Record<string, boolean> = {}) {
   const state = new Map<string, boolean>(Object.entries(initial))
   const listeners = new Map<string, Set<() => void>>()

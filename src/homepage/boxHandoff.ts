@@ -1,21 +1,18 @@
-// Leaving the Homepage, its canvas box grows into the editor's (ticket 0776, ADR 0088). Its content leaves first; the
-// box, its Canvas strip and its canvas marks are handed over for the editor's index.html to draw before its code runs,
-// so nothing on screen is ever empty (ticket 0783); once the app mounts, the box grows into the editor's own.
+// The Homepage's content leaves first; its box is handed over for the editor's index.html to draw before its code runs,
+// so nothing on screen is ever empty; once the app mounts, the box grows into the editor's own (ADR 0088).
 
-/** What the Homepage left for the editor's arrival script, which reads it once.
- * @internal Exported for the test that runs that script, which holds the two keys in step. */
+/** @internal Exported for the test that runs the arrival script, which holds the two keys in step. */
 export const BOX_HANDOFF_KEY = 'openbeads:homepage-box'
 
-/** The Homepage's canvas box as the editor's first paint redraws it: its place, its Canvas strip's own markup (the
- * strip's styles are in the stylesheet the editor loads before it paints), and the marks its content stood on.
- * @internal Exported for the test of the arrival script, which hands one over. */
+/** The strip is its own markup: its styles are in the stylesheet the editor loads before it paints. @internal
+ * Exported for the test of the arrival script, which hands one over. */
 export interface BoxHandoff {
   x: number
   y: number
   width: number
   height: number
   strip: string
-  /** The drawing area's top and height inside the box: the marks stop where the Progress bar begins. */
+  /** The marks stop where the Progress bar begins. */
   bodyY: number
   bodyHeight: number
   marks: string
@@ -23,16 +20,16 @@ export interface BoxHandoff {
   bg: string
 }
 
-/** Opts this page's navigation into a View Transition; only this one, so no other navigation animates. */
+/** Only this navigation, so no other one animates. */
 const OPT_IN = '@view-transition { navigation: auto; }'
 
-/** How long after the content's fade (`--duration-base`) the navigation follows anyway, should no transitionend come. */
+/** How long after the content's fade the navigation follows anyway, should no transitionend come. */
 const LEAVE_GRACE_MS = 100
-/** The fade's length where the token can't be read (a test page). */
+/** Where the token can't be read (a test page). */
 const LEAVE_FALLBACK_MS = 200
 const MS_PER_S = 1000
 
-/** The box's place, its strip and its marks; nothing where the box lacks either part, so the navigation stays plain. */
+/** Nothing where the box lacks the strip or the marks, so the navigation stays plain. */
 function handoffOf(box: Element): BoxHandoff | undefined {
   const strip = box.querySelector('.canvas-strip')
   const body = box.querySelector('.homepage__body')
@@ -54,7 +51,7 @@ function handoffOf(box: Element): BoxHandoff | undefined {
   }
 }
 
-/** A CSS time in ms, written in `ms` or in `s`: the build's minifier writes `200ms` as `.2s` (ticket 0792). */
+/** The build's minifier writes `200ms` as `.2s`. */
 function timeMs(value: string): number {
   const time = value.trim()
   if (time.endsWith('ms')) return parseFloat(time)
@@ -62,8 +59,8 @@ function timeMs(value: string): number {
   return parseFloat(time)
 }
 
-/** Resolves once the content's own fade has ended (a button's transition ends sooner and bubbles up too), or after the
- * fade's length plus a grace, should the browser fire no transitionend. */
+/** A button's transition ends sooner and bubbles up too. Resolves after a grace should the browser fire no
+ * transitionend. */
 function contentLeft(page: Element | null): Promise<void> {
   return new Promise((left) => {
     const fadeMs = timeMs(getComputedStyle(document.documentElement).getPropertyValue('--duration-base')) || LEAVE_FALLBACK_MS
@@ -80,13 +77,11 @@ function contentLeft(page: Element | null): Promise<void> {
   })
 }
 
-/** The leave under way (while the root says so), so a second press during the fade joins it instead of handing over
- * twice. */
+/** So a second press during the fade joins the leave under way instead of handing over twice. */
 let leaving: Promise<void> | undefined
 
-/** The Homepage, about to leave for the editor: hands its canvas box over, lets its content leave (the strip and the
- * marks stay) and resolves once it has, so the navigation can follow. Resolves at once, with nothing handed over, where
- * the browser has no View Transitions or the beader asks for reduced motion: a plain navigation. */
+/** Resolves once the content has left, so the navigation can follow; at once, with nothing handed over, where the
+ * browser has no View Transitions or the beader asks for reduced motion. */
 export function leaveWithBox(box: Element | null | undefined): Promise<void> {
   if (leaving && document.documentElement.dataset.handoff === 'leaving') return leaving
   if (!box || !('startViewTransition' in document) || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve()
@@ -119,8 +114,7 @@ export function leaveWithBox(box: Element | null | undefined): Promise<void> {
   return leaving
 }
 
-/** The editor, just mounted after arriving from the Homepage: once the browser's step across the page load has ended,
- * grows the handed-over box into the editor's canvas box, the editor's other parts fading in around it. */
+/** Once the browser's step across the page load has ended. */
 export async function growIntoEditor(): Promise<void> {
   const root = document.documentElement
   if (root.dataset.handoff !== 'arriving') return

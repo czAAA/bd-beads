@@ -1,18 +1,15 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 
-/** What the hover text check reads from the source (ticket 264): where Tooltips are made, plus the guards keeping
- * hover text shared. */
-
 const SRC = join(import.meta.dirname, '..')
 
 export interface SourceFile {
-  /** Path from src/, e.g. components/ui/ProgressBar.vue. */
+  /** From src/, e.g. components/ui/ProgressBar.vue. */
   path: string
-  /** The component's name as Vue reports it (the file's name). */
+  /** As Vue reports it (the file's name). */
   name: string
   template: string
-  /** The components it draws through `<component :is>`: every one its script imports (the Homepage's sections, ticket 0744). */
+  /** Through `<component :is>`: every component its script imports. */
   drawsByName?: string[]
 }
 
@@ -20,7 +17,7 @@ function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]))
 }
 
-/** Every component's template, without its script and style. */
+/** Without its script and style. */
 export function sourceFiles(): SourceFile[] {
   return walk(SRC)
     .filter((file) => file.endsWith('.vue'))
@@ -50,14 +47,13 @@ export function tags(template: string): Tag[] {
   })
 }
 
-/** Components that are only a Tooltip around a button, so that using one is making a Tooltip. */
+/** Only a Tooltip around a button, so that using one is making a Tooltip. */
 export const TOOLTIP_MAKERS = ['AppTooltip', 'IconButton']
 
-/** Components that hand their attributes (a `title`) on to the native element inside. */
+/** They hand their attributes (a `title`) on to the native element inside. */
 const PASS_THROUGH = ['AppButton', 'IconButton']
 
-/** Every place a native `title` is used, which the browser shows as hover text that nothing can clip, measure or
- * style. */
+/** The browser shows a native `title` as hover text that nothing can clip, measure or style. */
 export function nativeTitles(): { file: string; what: string }[] {
   const found: { file: string; what: string }[] = []
   for (const file of sourceFiles()) {
@@ -72,13 +68,13 @@ export function nativeTitles(): { file: string; what: string }[] {
   return found
 }
 
-/** The hand-made hover texts, which open by click or focus rather than by hover (ticket 229 measures them too). */
+/** They open by click or focus rather than by hover. */
 export interface InfoPopover {
   file: string
   testid: string
 }
 
-/** Hand-made tooltips in templates: a `role="tooltip"` or a tooltip class outside the shared Tooltip. */
+/** A `role="tooltip"` or a tooltip class outside the shared Tooltip. */
 export function handMadeTooltips(): { file: string; testid: string }[] {
   const found: { file: string; testid: string }[] = []
   for (const file of sourceFiles()) {
@@ -91,15 +87,14 @@ export function handMadeTooltips(): { file: string; testid: string }[] {
   return found
 }
 
-/** The components that make Tooltips: the files whose templates use the shared Tooltip or a button that has one. */
 export function tooltipMakers(): string[] {
   return sourceFiles()
     .filter((file) => tags(file.template).some((tag) => TOOLTIP_MAKERS.includes(tag.name)))
     .map((file) => file.name)
 }
 
-/** The components the browser fit tests reach: those a `*.browser.test.ts` imports (it mounts them), and every
- * component used in the template of one already reached (it is on the page whenever that one is). */
+/** Those a `*.browser.test.ts` imports (it mounts them), and every component used in the template of one already
+ * reached. */
 export function exercisedComponents(): Set<string> {
   const files = sourceFiles()
   const byName = new Map(files.map((file) => [file.name, file]))
@@ -122,12 +117,11 @@ export function exercisedComponents(): Set<string> {
   return reached
 }
 
-/** The components whose template shows a translated text: the ones a text fit test is for. */
 export function componentsWithText(): SourceFile[] {
   return sourceFiles().filter((file) => /\bt\.[a-zA-Z]/.test(file.template))
 }
 
-/** The source files (not tests) that read a top-level group of the translations, `t.<group>` or `.<group>.`. */
+/** `t.<group>` or `.<group>.`, tests left out. */
 export function filesReadingTranslations(group: string): SourceFile[] {
   const pattern = new RegExp(`(?:\\bt\\b|\\bt\\.value)\\.${group}\\b|\\.${group}\\.`)
   return walk(SRC)

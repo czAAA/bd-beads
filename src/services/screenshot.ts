@@ -1,10 +1,9 @@
 import { SCREENSHOT_MAX_BYTES, type ScreenshotType } from '../domain/feedbackReport'
 import { SCREENSHOT_STEPS, shrinkToFit, type ScreenshotPick } from '../domain/shrinkScreenshot'
 
-// Making a picked picture small enough to send with a Report (ticket 1180): decoded upright, drawn on a canvas and
-// re-encoded, which drops every hidden tag (location, camera). The steps are domain/shrinkScreenshot.ts's.
+// Re-encoding drops every hidden tag (location, camera).
 
-/** The picture upright: a phone photo's rotation is applied, whichever way the browser's own default goes. */
+/** Upright: a phone photo's rotation is applied, whichever way the browser's own default goes. */
 async function decode(file: File): Promise<ImageBitmap | null> {
   for (const options of [{ imageOrientation: 'from-image' as const }, undefined]) {
     try {
@@ -20,7 +19,7 @@ function toBlob(canvas: HTMLCanvasElement, type: ScreenshotType, quality: number
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality))
 }
 
-/** WebP where this browser can encode it (Safari answers a PNG for a type it can't), else JPEG. */
+/** Safari answers a PNG for a type it can't encode. */
 async function encodingType(): Promise<ScreenshotType> {
   const probe = document.createElement('canvas')
   probe.width = probe.height = 1
@@ -34,7 +33,6 @@ async function base64(blob: Blob): Promise<string> {
   return btoa(text)
 }
 
-/** The picture as a Report's screenshot at most `SCREENSHOT_MAX_BYTES`, or why it can't be one. */
 export async function shrinkScreenshot(file: File): Promise<ScreenshotPick> {
   const bitmap = await decode(file)
   if (!bitmap) return { ok: false, reason: 'unreadable' }

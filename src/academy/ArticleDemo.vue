@@ -19,19 +19,15 @@ import { demoKind, demoRun } from './demos'
 import { demoView } from './demoView'
 import { useDemoPlayback } from './useDemoPlayback'
 
-// An Article's demo (tickets 1397, 1417, 1424; Academy card, Demo): a body that
-// is a Project filling in (a `.openbeads` file) or the homepage demo's editor run by the ghost hand (a `.demo.ts` file),
-// on the homepage demo's own tour, with one bar under it: Pause and Open editor from here. `still` shows only the end. Only to watch: nothing reaches the library or Undo.
+// Only to watch: nothing reaches the library or Undo.
 const props = defineProps<{
-  /** The Article's slug, whose folder holds the demo's Project file. */
   slug: string
-  /** The demo's name: its file is `<name>.openbeads` or `<name>.demo.ts`. */
+  /** Its file is `<name>.openbeads` or `<name>.demo.ts`. */
   name: string
-  /** Shows only its end: no Pause or Play. */
+  /** No Pause or Play. */
   still?: boolean
 }>()
 const emit = defineEmits<{
-  /** Open editor from here: the editor on a copy of the demo's Project. */
   open: [project: Project]
 }>()
 
@@ -39,10 +35,10 @@ const { t } = useI18n()
 const rootEl = ref<HTMLElement>()
 const canvasEl = ref<HTMLCanvasElement>()
 
-/** What its file beside the Article plays: a run, or else a Project (a demo with no file shows an empty figure, which its test fails). */
+/** A demo with no file shows an empty figure, which its test fails. */
 const kind = computed(() => (demoKind(props.slug, props.name) === 'run' ? 'run' : 'canvas'))
 
-/** The demo's Project as its file holds it; none until it is read. */
+/** None until its file is read. */
 const source = shallowRef<Project>()
 onMounted(() => {
   if (kind.value !== 'canvas') return
@@ -52,11 +48,11 @@ onMounted(() => {
     () => undefined,
   )
 })
-/** The Project laid as every preview lays it (ticket 1186). */
+/** As every preview lays it. */
 const project = computed(() => source.value && withLaidTurn(source.value, undefined, firstFrameId(source.value)))
 const order = computed(() => (project.value ? fillOrder(project.value) : []))
 
-/** Whether any of it is on screen: it plays only then. */
+/** It plays only while any of it is on screen. */
 const onScreen = ref(false)
 let observer: IntersectionObserver | undefined
 onMounted(() => {
@@ -70,29 +66,26 @@ onMounted(() => {
 onBeforeUnmount(() => observer?.disconnect())
 
 const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-/** The design value `--academy-demo-step` in ms. */
+/** In ms. */
 function stepMs(): number {
   const value = rootEl.value ? getComputedStyle(rootEl.value).getPropertyValue('--academy-demo-step').trim() : ''
   const amount = Number.parseFloat(value)
   return Number.isNaN(amount) ? STEP_FALLBACK_MS : value.endsWith('ms') ? amount : amount * 1000
 }
-/** The step where the page has no style sheet (a component test). */
+/** Where the page has no style sheet (a component test). */
 const STEP_FALLBACK_MS = 120
-/** Only its end is shown: asked for, or with reduced motion. */
 const endOnly = computed(() => props.still || reducedMotion.value)
 const playback = useDemoPlayback({ total: () => order.value.length, stepMs, onScreen: () => onScreen.value, reducedMotion: () => endOnly.value })
 
-/** The Project as the demo shows it now: its first beads filled. */
 const shownProject = computed(() => project.value && filledTo(project.value, order.value, playback.filled.value))
 const background = useCanvasBackground(() => shownProject.value)
 
-/** The most a demo's Frame is enlarged: a small Frame stands in the middle at this zoom rather than fill the width. */
+/** A small Frame stands in the middle at this zoom rather than fill the width. */
 const MOST_ZOOM = 2
-/** The room the column gives it: the figure itself is as wide as its Frame, so its width is not measured. */
+/** The column's, because the figure itself is as wide as its Frame. */
 const { width: columnWidth } = useElementSize(rootEl)
-/** How much of its Margin sheet the Frame keeps round it, in screen px (Academy card, Bar under). */
+/** How much of its Margin sheet the Frame keeps round it, in screen px. */
 const KEEP_PX = 8
-/** The sheet at zoom 1. */
 const unit = computed(() => project.value && demoView(project.value, 1).region)
 const zoom = computed(() => (unit.value && columnWidth.value ? Math.min(MOST_ZOOM, columnWidth.value / unit.value.width) : 1))
 const view = computed(() => project.value && demoView(project.value, zoom.value, KEEP_PX))
@@ -112,8 +105,7 @@ function draw(): void {
 }
 watch([shownProject, view, background.projectTheme, background.frameTheme], draw, { flush: 'post' })
 
-// A run of the editor: the homepage demo's editor and the Article's script load only here, then the homepage demo's tour
-// plays it as its one row: fresh, the hand's steps, a rest, again; with its end only (`endOnly`) applied at once.
+// The homepage demo's editor and the Article's script load only for a run, which its tour plays as its one row.
 const editor = shallowRef<InstanceType<typeof InsideEditor>>()
 const editorView = shallowRef<Component>()
 const script = shallowRef<(hand: Hand) => Promise<void>>()
@@ -139,7 +131,7 @@ const tour = useInsideTour({
 })
 tour.follow(() => kind.value === 'run' && onScreen.value && !!editor.value && !!script.value)
 
-/** Whether Pause shows Play: it is paused (a run), or it has ended (a fill). */
+/** Paused (a run), or ended (a fill). */
 const stopped = computed(() => (kind.value === 'run' ? tour.paused.value : playback.paused.value || playback.ended.value))
 function toggle(): void {
   if (kind.value !== 'run') playback.toggle()
@@ -147,8 +139,7 @@ function toggle(): void {
   else tour.pause()
 }
 
-/** Open editor from here: the Project as its file holds it, every bead, whatever the demo shows; for a run, the Project
- * on its editor as it is at the press. */
+/** Every bead of its file, whatever the demo shows; for a run, the Project as it is at the press. */
 async function openFromHere(): Promise<void> {
   if (kind.value === 'run') {
     const taken = await editor.value?.snapshot()
@@ -167,8 +158,8 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
       <div v-else class="article-demo__body" inert :data-filled="playback.filled.value" data-testid="academy-demo-body">
         <canvas ref="canvasEl" aria-hidden="true" />
       </div>
-      <!-- One bar as wide as the Frame. With reduced motion or {still} the demo shows its end and never plays, so it has
-           nothing to pause. Each word keeps the width of the other, which its `data-other` holds. -->
+      <!-- With reduced motion or {still} there is nothing to pause. Each word keeps the width of the other, which
+           its `data-other` holds. -->
       <div class="article-demo__bar" data-testid="academy-demo-bar">
         <AppButton v-if="!endOnly" variant="text" size="sm" data-testid="academy-demo-pause" @click="toggle">
           <span class="article-demo__word" :data-other="stopped ? t.academy.pause : t.academy.play">{{ stopped ? t.academy.play : t.academy.pause }}</span>
@@ -180,9 +171,6 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
 </template>
 
 <style scoped>
-/* The Academy card's Demo, Bar under: no card; the figure is as wide as its Frame (the editor's screen of a run, the
- * column's width) and centered; the Frame cropped to 8px of its Margin sheet with `radius-sm`; one bar of quiet text
- * buttons right under it, Pause on the left, Open editor from here on the right. */
 .article-demo {
   display: flex;
   justify-content: center;
@@ -211,7 +199,6 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
 }
 
 .article-demo__bar :deep(.app-button--text) {
-  /* The Academy card's Bar under: quiet text buttons, `muted`, 8px in; `surface` and `ink` on hover. */
   padding: 0 var(--space-8);
   color: var(--muted);
 }

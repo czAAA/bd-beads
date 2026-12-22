@@ -1,9 +1,8 @@
 import type { Env } from '../env'
 import type { Usage } from './levels'
 
-/** Where the watchdog gets today's counts (spec 385, "How it reads usage"). */
 export interface UsageReader {
-  /** Usage from `since` to `until`; throws when it can't be read at all. */
+  /** Throws when it can't be read at all. */
   read(since: Date, until: Date): Promise<Usage>
 }
 
@@ -23,27 +22,25 @@ interface AnalyticsResponse {
   errors?: Array<{ message?: string }> | null
 }
 
-/** A GraphQL input object written inline: the values are JSON strings and lists, which GraphQL reads the same way. */
+/** The values are JSON strings and lists, which GraphQL reads the same way. */
 function graphqlFilter(fields: Record<string, string | string[]>): string {
   return `{ ${Object.entries(fields).map(([name, value]) => `${name}: ${JSON.stringify(value)}`).join(', ')} }`
 }
 
-/** A time window as the adaptive datasets filter by it. */
 function timeWindow(since: Date, until: Date): Record<string, string> {
   return { datetime_geq: since.toISOString(), datetime_leq: until.toISOString() }
 }
 
 const DAY_MS = 86_400_000
 
-/** A variable the reader can't work without; a missing one fails the read, which the watchdog reports. */
+/** A missing one fails the read, which the watchdog reports. */
 function requireVar(value: string | undefined, name: string): string {
   if (!value) throw new Error(`${name} is not set`)
   return value
 }
 
-/** Cloudflare's GraphQL Analytics API, read-only token (spec 385). Production counts account-wide requests, D1 rows
- * written and R2 storage, dev's included; dev counts only its own. GraphQL counts a little more than Cloudflare
- * bills, so it warns early. Verified on the account (ticket 71 step A2, `docs/operations.md`): 32 days. */
+/** Production counts account-wide requests, D1 rows written and R2 storage, dev's included; dev counts only its own.
+ * GraphQL counts a little more than Cloudflare bills, so it warns early. */
 export function graphqlUsageReader(env: Env): UsageReader {
   return {
     async read(since, until) {

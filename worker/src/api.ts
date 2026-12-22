@@ -3,34 +3,31 @@ import type { Env } from './env'
 import { ApiError, json } from './errors'
 import { disabledFeatures, FEATURE_OFF_RETRY_SECONDS, type FeatureName } from './features'
 
-/** What a guard and a handler know about the request they're serving. */
 export interface RequestContext {
   request: Request
   env: Env
   url: URL
-  /** The `:name` segments of the route's path. */
   params: Record<string, string>
-  /** Set by the size-cap guard: the body is refused as it passes this many bytes (body.ts). */
+  /** Set by the size-cap guard, in bytes. */
   bodyCap?: number
 }
 
-/** A guard refuses by throwing an `ApiError`; one that passes returns. Guards run in order, before the handler. */
+/** Refuses by throwing an `ApiError`. Guards run in order, before the handler. */
 export type Guard = (rc: RequestContext) => void | Promise<void>
 
-/** One endpoint: a method and path, the kill switch it belongs to, its guards in order, and its handler. */
 export interface Route {
   method: 'GET' | 'POST' | 'PUT' | 'DELETE'
-  /** Exact path under /api, with `:name` segments for parameters. */
+  /** Under /api, with `:name` segments for parameters. */
   path: string
-  /** The kill switch this route belongs to; `api` always applies, so a route names only its own feature. */
+  /** The `api` switch always applies, so a route names only its own feature. */
   feature?: FeatureName
   guards?: Guard[]
   handler(rc: RequestContext): Response | Promise<Response>
-  /** How a refusal is answered when not as JSON: a page load (Google's way back, ticket 0078) returns to the app. */
+  /** For a page load (Google's way back), which returns to the app instead of answering JSON. */
   refuse?(error: ApiError, request: Request, env: Env): Response
 }
 
-/** Methods that change nothing, so they skip the Origin check. */
+/** They change nothing, so they skip the Origin check. */
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
 function match(route: Route, method: string, pathname: string): Record<string, string> | null {
@@ -52,8 +49,8 @@ function match(route: Route, method: string, pathname: string): Record<string, s
   return params
 }
 
-/** A path segment decoded, or null for a broken percent-escape (`%E0%A4%A`): such a path names no route, so it is
- * answered `not-found` and never a crash the watchdog would count (ticket 1024). */
+/** Null for a broken percent-escape (`%E0%A4%A`): it is answered `not-found`, never a crash the watchdog would
+ * count. */
 function decoded(segment: string): string | null {
   try {
     return decodeURIComponent(segment)
@@ -62,9 +59,8 @@ function decoded(segment: string): string | null {
   }
 }
 
-/** Everything under /api in spec 385's order: Origin check on changing requests (CSRF), kill switches, route,
- * guards, handler. Health skips the kill switches, so a switched-off feature never looks like a dead Worker. Only
- * `ApiError`s become refusals; anything else is rethrown as the crash it is. */
+/** Health skips the kill switches, so a switched-off feature never looks like a dead Worker. Only `ApiError`s become
+ * refusals; anything else is rethrown as the crash it is. */
 export async function handleApi(request: Request, env: Env, routes: Route[]): Promise<Response> {
   const url = new URL(request.url)
   let route: Route | undefined
@@ -91,9 +87,8 @@ export async function handleApi(request: Request, env: Env, routes: Route[]): Pr
   }
 }
 
-/** `GET /api/health`: name and version after one read of each database, so "up" means "can reach its storage".
- * Behind Access on both Workers, before the release and after it, with no bypass: CI reaches it with a service token
- * (tickets 395, 391). */
+/** Reads each database once, so "up" means "can reach its storage". Behind Access on both Workers with no bypass: CI
+ * reaches it with a service token. */
 export const healthRoute: Route = {
   method: 'GET',
   path: '/api/health',

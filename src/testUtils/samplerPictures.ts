@@ -3,13 +3,10 @@ import { useConvertImageWizard, type ConvertImageWizard } from '../composables/i
 import { channelsOf, colorDistance, toOklab, type Rgb } from '../domain/color'
 import type { PixelData } from '../domain/imageConversion'
 
-// The sampler's reference suite's pictures (ticket 0888, spec 0761): synthetic only, as the code repo is public, each
-// made to be converted through the Convert image wizard and checked for what the maker would see. Shared so a later
-// ticket that tells photos from flat art (0889) tunes on the same pictures.
+// Synthetic only, as the code repo is public.
 
 export type Rgba = readonly [number, number, number, number?]
 
-/** A picture drawn by a function of each pixel's place. */
 export function drawPicture(width: number, height: number, at: (x: number, y: number) => Rgba): PixelData {
   const data = new Uint8ClampedArray(width * height * 4)
   for (let y = 0; y < height; y += 1) {
@@ -21,7 +18,7 @@ export function drawPicture(width: number, height: number, at: (x: number, y: nu
   return { width, height, data }
 }
 
-/** The same random numbers every run, so a picture with noise is one picture. */
+/** So a picture with noise is one picture. */
 export function seeded(seed: number): () => number {
   let state = seed
   return () => {
@@ -30,7 +27,7 @@ export function seeded(seed: number): () => number {
   }
 }
 
-/** Five colors that are each far from the others: pixel art's palette. */
+/** Each far from the others. */
 export const PIXEL_ART_PALETTE: readonly Rgb[] = [
   { r: 255, g: 255, b: 255 },
   { r: 20, g: 20, b: 20 },
@@ -39,16 +36,16 @@ export const PIXEL_ART_PALETTE: readonly Rgb[] = [
   { r: 250, g: 210, b: 50 },
 ]
 
-/** A sprite with one-cell lines, single cells and every color next to every other, as indexes into PIXEL_ART_PALETTE. */
+/** One-cell lines, single cells and every color next to every other, as indexes into PIXEL_ART_PALETTE. */
 export const PIXEL_ART: readonly (readonly number[])[] = ['00111100', '01222210', '12322321', '12222221', '12422421', '12244221', '01222210', '00111100'].map(
   (line) => [...line].map(Number),
 )
 
-/** How a pixel art is enlarged to a size that is no whole number of pixels a cell: the cell a pixel's left edge falls in
- * (`floor`), or the one its middle falls in (`round`, as most image editors' nearest neighbour). */
+/** For a size that is no whole number of pixels a cell: the cell a pixel's left edge falls in (`floor`), or its
+ * middle (`round`, as most image editors' nearest neighbour). */
 export type Enlargement = 'floor' | 'round'
 
-/** Pixel art enlarged by nearest neighbour to `size` × `size` pixels, its cells `size / cells` pixels each. */
+/** Its cells are `size / cells` pixels each. */
 export function pixelArtPicture(size: number, enlargement: Enlargement = 'round', art = PIXEL_ART, palette = PIXEL_ART_PALETTE): PixelData {
   const cells = art.length
   const cellOf = (at: number) => Math.min(cells - 1, Math.floor(((enlargement === 'round' ? at + 0.5 : at) * cells) / size))
@@ -58,7 +55,7 @@ export function pixelArtPicture(size: number, enlargement: Enlargement = 'round'
   })
 }
 
-/** How much of the pixel at (x, y) a shape covers, by 4 × 4 points across it: what anti-aliasing draws. */
+/** By 4 × 4 points across the pixel: what anti-aliasing draws. */
 function coverage(x: number, y: number, inside: (px: number, py: number) => boolean): number {
   let hits = 0
   for (let sy = 0; sy < 4; sy += 1) {
@@ -67,7 +64,7 @@ function coverage(x: number, y: number, inside: (px: number, py: number) => bool
   return hits / 16
 }
 
-/** A shape's color laid over a ground's, by how much of the pixel it covers. */
+/** By how much of the pixel it covers. */
 const over = (ink: Rgb, ground: Rgb, share: number): Rgba => [
   ink.r * share + ground.r * (1 - share),
   ink.g * share + ground.g * (1 - share),
@@ -77,8 +74,7 @@ const over = (ink: Rgb, ground: Rgb, share: number): Rgba => [
 const RING_INK: Rgb = { r: 15, g: 15, b: 15 }
 const RING_GROUND: Rgb = { r: 255, g: 255, b: 255 }
 
-/** Line art: a dark circle `thickness` px wide on white, `size` px square, the circle's middle at radius `size / 3`;
- * crisp (each pixel by its middle) or anti-aliased (each pixel by how much of it the line covers). */
+/** On white, the circle's middle at radius `size / 3`. */
 export function ringPicture({ size = 120, thickness = 3, antialiased = false }: { size?: number; thickness?: number; antialiased?: boolean } = {}): PixelData {
   const middle = size / 2
   const radius = size / 3
@@ -90,15 +86,13 @@ export function ringPicture({ size = 120, thickness = 3, antialiased = false }: 
 
 const STROKE_INK: Rgb = { r: 20, g: 30, b: 90 }
 const STROKE_FIELD: Rgb = { r: 240, g: 140, b: 40 }
-/** The stroke's ends and its corner, in picture pixels of strokePicture. */
 const STROKE_POINTS = [
   [20, 80],
   [60, 20],
   [130, 70],
 ] as const
 
-/** A logo: a navy stroke 2 px wide on an orange field, 150 × 100 px, a steep line then a shallow one through
- * STROKE_POINTS; crisp or anti-aliased. */
+/** A stroke 2 px wide, a steep line then a shallow one. */
 export function strokePicture({ antialiased = false }: { antialiased?: boolean } = {}): PixelData {
   const fromStroke = (x: number, y: number) =>
     Math.min(
@@ -120,13 +114,11 @@ export const PHOTO_DISC: Rgb = { r: 180, g: 40, b: 60 }
 export const PHOTO_BOX: Rgb = { r: 40, g: 90, b: 160 }
 export const PHOTO_SIZE = 240
 
-/** Which flat region of the generated photo a pixel is in. */
 export function photoRegionAt(x: number, y: number): Rgb {
   return Math.hypot(x - 80, y - 90) <= 50 ? PHOTO_DISC : x >= 140 && x < 220 && y >= 120 && y < 210 ? PHOTO_BOX : PHOTO_BACKGROUND
 }
 
-/** A generated "photo", PHOTO_SIZE px square: three flat regions (photoRegionAt) with noise on every pixel, and shine
- * and shadow in small 2 px spots over 6% of it. */
+/** Three flat regions with noise on every pixel, and shine and shadow in small 2 px spots over 6% of it. */
 export function photoPicture(seed = 888): PixelData {
   const random = seeded(seed)
   const half = PHOTO_SIZE / 2
@@ -144,13 +136,12 @@ export function photoPicture(seed = 888): PixelData {
   })
 }
 
-/** Transparent on the left half, red on the right with a few see-through pixels scattered in it, 40 px square. */
+/** A few see-through pixels are scattered in the red. */
 export function transparentPicture(): PixelData {
   return drawPicture(40, 40, (x, y) => (x < 20 ? [0, 0, 0, 0] : (x * 7 + y * 3) % 11 === 0 ? [0, 0, 0, 0] : [220, 30, 40]))
 }
 
-/** A picture opened in Convert image on a loom with a square Bead, at a Width in beads, its colors kept Exact, as a
- * person sets them. */
+/** On a loom with a square Bead, its colors kept Exact. */
 export async function convertAt(picture: PixelData, width: number): Promise<ConvertImageWizard> {
   const wizard = effectScope().run(() =>
     useConvertImageWizard({
@@ -169,14 +160,14 @@ export async function convertAt(picture: PixelData, width: number): Promise<Conv
 
 type BeadGrid = readonly (readonly (string | undefined)[])[]
 
-/** The beads the preview shows, row by row: each its color, or undefined for no bead. */
+/** Undefined for no bead. */
 export function previewBeads(wizard: ConvertImageWizard): (string | undefined)[][] {
   const { columns, rows } = wizard.previewGrid.value!
   return Array.from({ length: rows }, (_row, row) => wizard.beadColors.value.slice(row * columns, (row + 1) * columns))
 }
 
-/** The same beads with each one's centre pixel, as a moving handle shows them, matched to the colors found at rest: what
- * the sampler is compared with. The wizard is left at rest again. */
+/** As a moving handle shows them, matched to the colors found at rest: what the sampler is compared with. The wizard
+ * is left at rest again. */
 export function centrePixelBeads(wizard: ConvertImageWizard): (string | undefined)[][] {
   const { width, height } = wizard.image.value!
   wizard.beginMove()
@@ -187,10 +178,10 @@ export function centrePixelBeads(wizard: ConvertImageWizard): (string | undefine
   return centre
 }
 
-/** How different a bead's color looks from a color, in OKLab. */
+/** In OKLab. */
 export const distanceTo = (hex: string, rgb: Rgb) => colorDistance(toOklab(channelsOf(hex)), toOklab(rgb))
 
-/** The beads with no side neighbour of their own color: the speckle a photo's conversion has. */
+/** No side neighbour of their own color: the speckle a photo's conversion has. */
 export function loneBeads(grid: BeadGrid): number {
   let lone = 0
   grid.forEach((line, row) =>
@@ -202,8 +193,8 @@ export function loneBeads(grid: BeadGrid): number {
   return lone
 }
 
-/** A generated "photo" like photoPicture, at any size: its three regions stretched to `width` × `height` px, with the
- * same noise and shine and shadow on single pixels, so photos of different pixel widths show one scene (ticket 0889). */
+/** photoPicture's regions stretched to the size, with shine and shadow on single pixels, so photos of different
+ * pixel widths show one scene. */
 export function photoPictureSized(width: number, height: number, seed = 889): PixelData {
   const random = seeded(seed)
   return drawPicture(width, height, (x, y) => {
@@ -216,14 +207,14 @@ export function photoPictureSized(width: number, height: number, seed = 889): Pi
   })
 }
 
-/** The JPEG standard's quantization tables for brightness and color, at quality 50. */
+/** The JPEG standard's, at quality 50. */
 const JPEG_LUMA = [16, 11, 10, 16, 24, 40, 51, 61, 12, 12, 14, 19, 26, 58, 60, 55, 14, 13, 16, 24, 40, 57, 69, 56, 14, 17, 22, 29, 51, 87, 80, 62, 18, 22,
   37, 56, 68, 109, 103, 77, 24, 35, 55, 64, 81, 104, 113, 92, 49, 64, 78, 87, 103, 121, 120, 101, 72, 92, 95, 98, 112, 100, 103, 99]
 const JPEG_CHROMA = [17, 18, 24, 47, 99, 99, 99, 99, 18, 21, 26, 66, 99, 99, 99, 99, 24, 26, 56, 99, 99, 99, 99, 99, 47, 66, 99, 99, 99, 99, 99, 99,
   ...Array<number>(32).fill(99)]
 
-/** A picture as a JPEG saver leaves it (ticket 0889): brightness and color split, color halved each way, each 8 × 8
- * block's frequencies rounded to the standard tables at `quality` (1 to 100), so flat areas ring and edges smear. */
+/** Brightness and color split, color halved each way, each 8 × 8 block's frequencies rounded to the standard tables,
+ * so flat areas ring and edges smear. */
 export function jpegLike(picture: PixelData, quality = 75): PixelData {
   const { width, height } = picture
   const scale = quality < 50 ? 5000 / quality : 200 - quality * 2
@@ -235,7 +226,7 @@ export function jpegLike(picture: PixelData, quality = 75): PixelData {
     for (let x = 0; x < width; x += 1) {
       const [r, g, b] = [0, 1, 2].map((channel) => picture.data[at(x, y) + channel]!)
       planes[0]![y * width + x] = 0.299 * r! + 0.587 * g! + 0.114 * b!
-      // Color is kept for each 2 × 2 pixels only, as most savers do.
+      // As most savers do.
       const [cx, cy] = [x - (x % 2), y - (y % 2)]
       const mean = (channel: number) => [at(cx, cy), at(cx + 1, cy), at(cx, cy + 1), at(cx + 1, cy + 1)].reduce((sum, i) => sum + picture.data[i + channel]!, 0) / 4
       const [mr, mg, mb] = [mean(0), mean(1), mean(2)]

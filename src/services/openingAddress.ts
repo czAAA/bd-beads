@@ -1,7 +1,7 @@
 import { parseOpeningAddress, type OpeningAddress } from '../domain/openingAddress'
 
-/** Reads what the address the editor opened at asks for (ticket 0716), then puts the plain address back, so a reload
- * after the person has moved on opens as usual; a bookmark still asks again. */
+/** Puts the plain address back, so a reload after the person has moved on opens as usual; a bookmark still asks
+ * again. */
 export function takeOpeningAddress(): OpeningAddress {
   const address = parseOpeningAddress(location.search)
   if (address.savedProjects || address.firstProject || address.project || address.newProject || address.convertImage) {

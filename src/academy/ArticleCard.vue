@@ -9,9 +9,7 @@ import MatchedText from './MatchedText.vue'
 import { academyUrl } from './academyRoute'
 import { articleIcon, type ShownArticle } from './articles'
 
-// An Article's card on the Academy's index (ticket 1394; Academy card, Article card): its picture, its title, and a
-// meta line of chips and its read time. A press opens the Article.
-// The Article's address keeps the Stage chosen on the path, so its Academy pill leads back to it (ticket 1396).
+// The Article's address keeps the Stage chosen on the path, so its Academy pill leads back to it.
 const props = defineProps<{ shown: ShownArticle; stage?: Stage; terms?: readonly string[] }>()
 
 const category = computed(() => props.shown.article.category)
@@ -30,8 +28,6 @@ const icon = computed(() => articleIcon(props.shown.article))
 </template>
 
 <style scoped>
-/* The Academy card's Article card: `elevated`, a 1px `line-strong` edge, `radius-lg`, 8px in; hover lifts it 2px with
- * `elevation-float`, as the library's rows do, and never changes a colour. */
 .article-card {
   display: flex;
   flex-direction: column;

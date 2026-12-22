@@ -1,7 +1,6 @@
 import type { PictureStore } from '../services/pictureStore'
 
-/** A picture store in memory (ticket 0790), for a test of what the app keeps; `refuses` makes it a device that won't
- * keep any, as a private window can. */
+/** `refuses` makes it a device that won't keep any, as a private window can. */
 export function memoryPictureStore({ refuses = false }: { refuses?: boolean } = {}): PictureStore & { kept: Map<string, Blob> } {
   const kept = new Map<string, Blob>()
   return {

@@ -6,12 +6,10 @@ import { build } from 'esbuild'
 import { Miniflare, type Request as MiniflareRequest } from 'miniflare'
 import { unstable_readConfig, unstable_splitSqlQuery } from 'wrangler'
 
-/** Runs the Worker in workerd via Miniflare 4 with local D1 and R2, configured from the repo's `wrangler.jsonc`.
- * Miniflare is used directly: `@cloudflare/vitest-pool-workers` supports Vitest 4 only (docs/testing/worker.md). Tests drive
- * it black-box over HTTP and `scheduled()`, seeing outbound calls in `outbound`, answered by `reply`. */
+/** Miniflare is used directly: `@cloudflare/vitest-pool-workers` supports Vitest 4 only (docs/testing/worker.md). */
 const root = resolve(import.meta.dirname, '../..')
 
-/** A call the Worker made to the outside (Turnstile, GraphQL Analytics, Healthchecks), as the harness caught it. */
+/** Turnstile, GraphQL Analytics or Healthchecks. */
 export interface Outbound {
   url: string
   method: string
@@ -20,20 +18,19 @@ export interface Outbound {
 }
 
 export interface StartOptions {
-  /** Which environment of `wrangler.jsonc` to run (default dev). */
+  /** Default dev. */
   env?: 'dev' | 'production'
-  /** `worker` is the deployed module; `fixture` adds the tests' own routes and daily hook. */
+  /** `fixture` adds the tests' own routes and daily hook to the deployed module. */
   entry?: 'worker' | 'fixture'
-  /** Variables and secrets, as the dashboard would set them, over the config's own and `TEST_LEVELS`; `undefined`
-   * leaves one unset. */
+  /** Over the config's own and `TEST_LEVELS`; `undefined` leaves one unset. */
   vars?: Record<string, string | number | undefined>
-  /** Answers the Worker's outbound calls; each is recorded in `outbound` first. Default: `{}`. */
+  /** Each call is recorded in `outbound` first. Default: `{}`. */
   reply?: (call: Outbound) => Response | Promise<Response>
-  /** Rate Limiting bindings besides the environment's own `ratelimits`, which they replace by name. */
+  /** Besides the environment's own, which they replace by name. */
   ratelimits?: Record<string, { limit: number; period: 10 | 60 }>
   /** Binds this database to something that isn't one, so every query on it throws. */
   brokenDatabase?: 'CORE' | 'BLOBS_DB'
-  /** Keeps dev's Access check (ticket 395) on; off by default, so the other tests need no Access token. */
+  /** Keeps dev's Access check on; off by default, so the other tests need no Access token. */
   access?: boolean
 }
 
@@ -41,22 +38,20 @@ type D1 = Awaited<ReturnType<Miniflare['getD1Database']>>
 type R2 = Awaited<ReturnType<Miniflare['getR2Bucket']>>
 
 export interface RunningWorker {
-  /** A request to the Worker's origin (`http://localhost`), or to a full URL such as another hostname of it, routed
-   * as the platform would: assets or the Worker. */
+  /** Also takes a full URL, such as another hostname of the Worker. Routed as the platform would: assets or the
+   * Worker. */
   fetch(path: string, init?: RequestInit): Promise<Response>
-  /** Fires the Cron Trigger as if at `time`; says how the run ended ('ok' or 'exception'). */
+  /** As if at `time`; says how the run ended ('ok' or 'exception'). */
   scheduled(time: Date): Promise<string>
   blobsDb: D1
   coreDb: D1
   r2: R2
   outbound: Outbound[]
-  /** What the Worker wrote to its console, line by line, as the dashboard's logs would show it. */
   logs: string[]
   dispose(): Promise<void>
 }
 
-/** The limits and warn levels both Workers get in the tests, as the dashboard sets them in each deploy (they are not in
- * `wrangler.jsonc`). Made-up values, the same for both: a test that needs another passes it in `vars`. */
+/** Set in the dashboard, not in `wrangler.jsonc`, so made up here: a test that needs another passes it in `vars`. */
 const TEST_LEVELS: Record<string, number> = {
   FEEDBACK_DAILY_LIMIT: 30,
   OPENS_DAILY_LIMIT: 50,
@@ -71,11 +66,10 @@ const TEST_LEVELS: Record<string, number> = {
   WARN_WORKER_ERRORS: 10,
 }
 
-/** The Worker's origin in the tests; a changing request must name it in `Origin`. */
+/** A changing request must name it in `Origin`. */
 export const ORIGIN = 'http://localhost'
 
-/** The parts of one environment of `wrangler.jsonc` the harness reads (Wrangler's own type for it is too loose
- * here). */
+/** Wrangler's own type for it is too loose here. */
 interface WranglerEnvironment {
   compatibility_date?: string
   compatibility_flags: string[]
@@ -107,7 +101,7 @@ function bundle(entry: 'worker' | 'fixture'): Promise<string> {
   return built
 }
 
-/** Applies a database's migrations in order, as `wrangler d1 migrations apply` does. */
+/** As `wrangler d1 migrations apply` does. */
 async function migrate(db: D1, dir: string): Promise<void> {
   for (const file of readdirSync(join(root, dir)).filter((name) => name.endsWith('.sql')).sort()) {
     for (const statement of unstable_splitSqlQuery(readFileSync(join(root, dir, file), 'utf8'))) {
@@ -116,7 +110,7 @@ async function migrate(db: D1, dir: string): Promise<void> {
   }
 }
 
-/** Starts the Worker with fresh, migrated databases and an empty bucket. Call `dispose` when done. */
+/** Call `dispose` when done. */
 export async function startWorker(options: StartOptions = {}): Promise<RunningWorker> {
   const config: WranglerEnvironment = unstable_readConfig({ config: join(root, 'wrangler.jsonc'), env: options.env ?? 'dev' })
   const { ACCESS_AUD, ...vars } = config.vars

@@ -1,34 +1,29 @@
-// The HandDrawn style (ticket 1394; HandDrawn card, The recipe): its strokes as SVG path data, each wobble from a fixed
-// seed, so a drawing is drawn the same each time. Each drawing (HandDrawnDelica, the stage path's
-// thread) lays out its subject from them; stroke widths and colors are in its CSS.
+// Each wobble comes from a fixed seed, so a drawing is drawn the same each time.
 
 export interface Point {
   x: number
   y: number
 }
 
-/** How far the marker fill sits off the ink, as marker laid under a pen line. */
+/** As marker laid under a pen line. */
 export const FILL_OFFSET: Point = { x: 1.4, y: 1.2 }
 
-/** A Delica 11/0 seen from the side, about 1.6 × 1.3 mm: drawn 38 × 46px in this box, with room for the pen. */
+/** A Delica 11/0 seen from the side, drawn 38 × 46px in this box, with room for the pen. */
 export const DELICA_BOX = { width: 44, height: 52, inset: 3 }
 
-/** How far a connecting line's loose tails run past the first and the last subject. */
 export const THREAD_TAIL = 16
 
-/** How far each key point of an outline is nudged, at most. */
+/** At most. */
 const NUDGE = 0.6
-/** How far short of its start an outline stops. */
 const OUTLINE_GAP = 3.5
-/** How far an overshoot runs past the shape: from this, plus up to `OVERSHOOT_SPREAD`. */
+/** From this, plus up to `OVERSHOOT_SPREAD`. */
 const OVERSHOOT = 4
 const OVERSHOOT_SPREAD = 1
-/** Hatching: 4 strokes about this far apart, leaning this far from vertical. */
 const HATCH_COUNT = 4
 const HATCH_GAP = 5
 const HATCH_LEAN = Math.tan((20 * Math.PI) / 180)
 
-/** A pen's wavering: numbers in [0, 1), the same run for the same seed (mulberry32). */
+/** Numbers in [0, 1), the same run for the same seed (mulberry32). */
 function seededRandom(seed: number): () => number {
   let state = seed >>> 0
   return () => {
@@ -40,13 +35,13 @@ function seededRandom(seed: number): () => number {
   }
 }
 
-/** A number in [-1, 1) from `random`. */
+/** In [-1, 1). */
 const signed = (random: () => number) => random() * 2 - 1
 
 const round = (value: number) => Math.round(value * 100) / 100
 const at = ({ x, y }: Point) => `${round(x)} ${round(y)}`
 
-/** A smooth curve through `points` (Catmull-Rom as cubic Béziers); `closed` joins the last back to the first. */
+/** Catmull-Rom as cubic Béziers. */
 export function smoothPath(points: readonly Point[], closed = false): string {
   const count = points.length
   const point = (index: number) => (closed ? points[(index + count) % count]! : points[Math.min(Math.max(index, 0), count - 1)]!)
@@ -61,8 +56,7 @@ export function smoothPath(points: readonly Point[], closed = false): string {
   return closed ? `${path}Z` : path
 }
 
-/** A shape's outline as a quick pen draws it: through `shape`'s key points (in order round it), each nudged, smoothed,
- * and stopping `OUTLINE_GAP` short of where it began, open. */
+/** `shape`'s points are in order round it. The outline stops `OUTLINE_GAP` short of where it began, open. */
 export function sketchOutline(shape: readonly Point[], seed: number): string {
   const random = seededRandom(seed)
   const nudged = shape.map(({ x, y }) => ({ x: x + signed(random) * NUDGE, y: y + signed(random) * NUDGE }))
@@ -72,8 +66,7 @@ export function sketchOutline(shape: readonly Point[], seed: number): string {
   return smoothPath([...nudged, { x: last.x + (start.x - last.x) * short, y: last.y + (start.y - last.y) * short }])
 }
 
-/** Strokes that run past the shape at a corner, as a quick pen's do: two or three of `edges`, each a straight edge
- * from its first point towards the corner at its second, carried on past it. */
+/** Each edge runs towards the corner at its second point, carried on past it. */
 export function overshoots(edges: readonly (readonly [Point, Point])[], seed: number): string[] {
   const random = seededRandom(seed)
   const order = edges.map((edge) => ({ edge, key: random() })).sort((a, b) => a.key - b.key)
@@ -86,8 +79,7 @@ export function overshoots(edges: readonly (readonly [Point, Point])[], seed: nu
   })
 }
 
-/** The shadow side's hatching: 4 short strokes about `HATCH_GAP` apart, centred on `centre` across, each leaning
- * about 20° from vertical and a little different in place and length, between `top` and `bottom`. */
+/** Each leans about 20° from vertical, a little different in place and length. */
 export function hatching(centre: number, top: number, bottom: number, seed: number): string {
   const random = seededRandom(seed)
   const first = centre - ((HATCH_COUNT - 1) * HATCH_GAP) / 2
@@ -101,7 +93,7 @@ export function hatching(centre: number, top: number, bottom: number, seed: numb
   return path
 }
 
-/** A line that wavers as a hand's does: through `points`, each nudged by up to `amplitude` either way, smoothed. */
+/** By up to `amplitude` either way. */
 export function wobblyLine(points: readonly Point[], seed: number, amplitude = NUDGE): string {
   const random = seededRandom(seed)
   return smoothPath(points.map(({ x, y }) => ({ x: x + signed(random) * amplitude, y: y + signed(random) * amplitude })))

@@ -3,12 +3,10 @@ import AppButton from '../components/ui/AppButton.vue'
 import { COFFEE_URL } from '../data/coffeeLink'
 import { useI18n } from '../i18n/useI18n'
 
-// The coffee screen's band (tickets 219, 0823, 0880; Homepage card): a decorative beaded cup, who made the app, a few
-// lines and Buy me a coffee (a new tab, ticket 560; inert while empty), then past a hairline the slot's promises. Only the
-// cup and the button take a click (ticket 0813). No donation-service name, logo or colours.
+// Buy me a coffee is inert while its link is empty. No donation-service name, logo or colours.
 const { t } = useI18n()
 
-/** The cup, one letter a bead: `A` a body bead in the accent, `S` a saucer bead in the ink. */
+/** One letter a bead: `A` a body bead in the accent, `S` a saucer bead in the ink. */
 const CUP = ['.AAAAA..', '.AAAAAAA', '.AAAAA.A', '.AAAAAA.', '..AAA...', 'SSSSSSS.']
 const BEAD = 7
 const STEP = BEAD + 1
@@ -16,7 +14,7 @@ const CUP_TOP = 3 * STEP
 const cupBeads = CUP.flatMap((row, r) =>
   [...row].flatMap((letter, c) => (letter === '.' ? [] : [{ x: c * STEP, y: CUP_TOP + r * STEP, saucer: letter === 'S' }])),
 )
-/** The steam beads' places, in beads from the cup's top-left. */
+/** In beads from the cup's top-left. */
 const steam = [
   { x: 2 * STEP, y: 1.5 * STEP },
   { x: 3 * STEP, y: 0.3 * STEP },
@@ -28,7 +26,7 @@ const steam = [
   <div class="coffee" data-testid="homepage-coffee-band">
     <div class="coffee__story">
       <div class="coffee__lead">
-        <!-- A pointer shortcut to the Coffee link (ticket 0813): keyboards and screen readers meet the button only. -->
+        <!-- Keyboards and screen readers meet the button only. -->
         <component
           :is="COFFEE_URL ? 'a' : 'div'"
           class="coffee__cup"
@@ -74,10 +72,7 @@ const steam = [
 </template>
 
 <style scoped>
-/* The band (ticket 0823): from 1000px the cup and title on the left, the text and its button on the right; one column,
- * centred, below. The promises run under a hairline across both. */
 .coffee {
-  /* The cup, 64px (ticket 0819). */
   --coffee-cup-width: 4rem;
 
   display: flex;
@@ -115,7 +110,6 @@ const steam = [
   min-width: 0;
 }
 
-/* On a phone the cup stands over the title, and Buy me a coffee takes the band's width, 44px tall. */
 @container homepage (max-width: 480px) {
   .coffee {
     --coffee-cup-width: 4.5rem;
@@ -156,7 +150,6 @@ const steam = [
   }
 }
 
-/* The cup's link (ticket 0813): on hover a soft accent halo behind the cup, and the cup grows a little. */
 .coffee__cup {
   flex: none;
   display: block;
@@ -234,7 +227,7 @@ a.coffee__cup:hover .coffee-cup {
   min-width: 0;
   margin: 0;
   font: var(--type-serif-heading);
-  /* 40px, easing down on the narrowest phones so the title keeps to its lines (ticket 246). */
+  /* Eases down on the narrowest phones so the title keeps to its lines. */
   font-size: clamp(1.625rem, 8cqw, 2.5rem);
   line-height: 1.05;
   letter-spacing: var(--tracking-serif-heading);
@@ -250,7 +243,6 @@ a.coffee__cup:hover .coffee-cup {
   text-wrap: pretty;
 }
 
-/* What stands under the story, past a 1px `panel-rule` hairline. */
 .coffee__under {
   margin: var(--space-20) 0 0;
   padding: var(--space-14) 0 0;

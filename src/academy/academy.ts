@@ -20,9 +20,8 @@ import AcademyPage from './AcademyPage.vue'
 import { academySlugOf } from './academyRoute'
 import { articleIn } from './articles'
 
-// The Academy's pages (ticket 1392, ADR 0111): the index and each Article, built pages beside the Homepage and the
-// editor. Where the Academy is not on (openbeads.com until it launches) or the address names no Article, the page is
-// the not-found page, as the host's own for an address with none.
+// Where the Academy is not on, or the address names no Article, the page is the not-found page, as the host's own for
+// an address with none (ADR 0111).
 followDeviceTheme(window, document.documentElement, currentThemePick)
 followAddressLocale(browserDevicePreferences.get('locale'))
 keepPreviewsAsked()
@@ -45,7 +44,7 @@ void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), foun
         feedback: browserFeedback,
         account: browserAccount,
         onLeave: (address: string) => location.assign(address),
-        // A live demo's Open editor from here (ticket 1397), loaded with the demo.
+        // Loaded with the demo.
         onOpenDemoCopy: async (project: Project) => (await import('./demoHandoff')).openDemoCopy(project),
       }),
   }).mount('#app')

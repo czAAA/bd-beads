@@ -16,12 +16,11 @@ import { memoryAccount } from './memoryAccount'
 import { memoryShelfStore } from './shelfStore'
 import { memoryDeletedStore } from './deletedStore'
 
-/** The page's own choices the demo shows live and never changes: it has no Language or Theme of its own. */
+/** The demo shows the page's and never changes them. */
 const LIVE: readonly PreferenceName[] = ['locale', 'theme']
-/** The device's ways of drawing, which the demo starts with but keeps to itself. */
+/** The demo starts with the device's but keeps changes to itself. */
 const SEEDED: readonly PreferenceName[] = ['inputMode', 'handedness', 'penSeen']
 
-/** A storage that is a map in memory. */
 function memoryStorage(seed: ReadonlyMap<string, string> = new Map()): PreferenceStorage {
   const kept = new Map(seed)
   return {
@@ -31,8 +30,6 @@ function memoryStorage(seed: ReadonlyMap<string, string> = new Map()): Preferenc
   }
 }
 
-/** Preferences that are the demo's own, in memory, but the page's language and theme, and its ways of drawing to start
- * with. */
 function memoryPreferences(page: DevicePreferences, pageStorage: () => PreferenceStorage | undefined, start: Partial<Record<PreferenceName, string>>): DevicePreferences {
   const seed = new Map<string, string>()
   for (const [name, raw] of Object.entries(start)) if (raw !== undefined) seed.set(PREFERENCES[name as PreferenceName].key, raw)
@@ -52,7 +49,6 @@ function memoryPreferences(page: DevicePreferences, pageStorage: () => Preferenc
   }
 }
 
-/** Values kept per Project in memory: reference images' pictures, Linked files. */
 function memoryKeyed<T>(): ProjectKeyedStore<T> {
   const kept = new Map<string, T>()
   return {
@@ -68,31 +64,25 @@ function memoryKeyed<T>(): ProjectKeyedStore<T> {
   }
 }
 
-/** The Activity log (ticket 1321), in memory. */
 function memoryActivityLog() {
   let kept: ActivityLog = {}
   return { read: () => kept, write: (log: ActivityLog) => void (kept = log) }
 }
 
-/** How far each Project is behind its file, in memory. */
 function memorySinceFiles() {
   let kept: SinceFiles = {}
   return { read: () => kept, write: (records: SinceFiles) => void (kept = records) }
 }
 
-/** Where the demo's preferences come from. */
 interface MemoryServicesOptions {
-  /** The page's own preferences, whose language and theme the demo shows. */
   page?: DevicePreferences
-  /** The page's storage, which the demo's ways of drawing start from. */
   pageStorage?: () => PreferenceStorage | undefined
-  /** Preferences the demo starts with, as they are stored. */
+  /** As they are stored. */
   start?: Partial<Record<PreferenceName, string>>
 }
 
-/** The services of the Homepage's demo editor (ticket 0797): its library, pictures and preferences live in memory only,
- * so nothing done in it is saved or reaches the beader's Projects, preferences, pictures or Linked files. A file it
- * exports or saves is a real file of it, and a picture it converts or lays under the beads is read as the editor does. */
+/** The library, pictures and preferences live in memory only, so nothing done in the demo reaches the beader's own.
+ * A file it exports or saves is a real file. */
 export function memoryServices(projects: readonly Project[], options: MemoryServicesOptions = {}): Services {
   const { page = browserDevicePreferences, pageStorage = () => localStorage, start = {} } = options
   return {
