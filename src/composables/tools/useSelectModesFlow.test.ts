@@ -78,7 +78,7 @@ describe('Mirror mode', () => {
     expect(tool.value).toBe(before)
   })
 
-  it('stays on after a click, and after a drag out and back to its bead', () => {
+  it('stays on after a click, and after a drag out and back to its bead: an Area is two beads or more', () => {
     const { flow, mirror, gesture, drag } = setup()
     flow.onMirrorTile()
     drag(from, from)
@@ -89,6 +89,9 @@ describe('Mirror mode', () => {
     expect(mirror.on.value).toBe(false)
     expect(gesture.selection.value).toBeUndefined()
     expect(mirror.marking.value).toBe(true)
+
+    drag(from, { row: 10, column: 11 })
+    expect(mirror.rect.value).toEqual({ ...from, rows: 1, columns: 2 })
   })
 
   it('puts the Selection and paste mode away, its drag leaving the copy to paste later', () => {
@@ -144,11 +147,12 @@ describe('Mirror mode', () => {
     expect(tool.value).toBe('erase')
 
     flow.onMirrorWholeFrame(frame)
+    expect(mirror.marking.value).toBe(true)
     flow.onMirrorWholeFrame(frame)
     expect(mirror.on.value).toBe(false)
   })
 
-  it('is not needed for the Selection\'s own Mirror, which clears the Selection', () => {
+  it('stays off when the Selection bar makes the Selection the Area, the Selection gone', () => {
     const { flow, mirror, gesture, select } = setup()
     flow.onMirrorSelection()
     expect(mirror.on.value).toBe(false)
@@ -393,6 +397,7 @@ describe('An area\'s handles, inside and move grip', () => {
     flow.onMirrorTile()
     move(flow, from)
     expect(mirror.rect.value).toEqual({ ...dragged, row: 11 })
+    expect(mirror.holding()).toBe(false)
 
     select()
     move(flow, from, 'mirror')

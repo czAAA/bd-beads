@@ -15,7 +15,6 @@ import type { SelectionGesture } from './useSelectionGesture'
 /** The panel whose Select a frame armed the framing drag. */
 type FramingFrom = 'frame' | 'export'
 
-/** The rows and columns an arrow moves an area by. */
 const ARROW_STEPS: Readonly<Record<string, readonly [number, number]>> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }
 
 export interface SelectModesDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast'> {
@@ -41,7 +40,6 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
   const { gesture, mirror, activeTool, touch, selectTool } = deps
   const { selection } = gesture
 
-  /** Set while the next Selection becomes the Frame. */
   const framingFrom = ref<FramingFrom>()
   let toolBeforeMirror: Tool = 'paint'
 
@@ -139,7 +137,6 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
     gesture.beginPress(row, column, layer, mirror.marking.value)
   }
 
-  /** The end of a Select press: what the finished Selection becomes. */
   function endPress() {
     gesture.endPress()
     if (!mirror.marking.value || !selection.value) {
