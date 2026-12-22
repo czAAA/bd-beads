@@ -49,7 +49,6 @@ export function ruledPieces(previous: RuledPieces | undefined, project: RuledPro
   return { beads, touch: previous.touch, areas, ...(previous.uncounted ? { uncounted: true as const } : {}) }
 }
 
-/** None where no bead shows. */
 function boxRound(beads: BeadMap): Rect[] {
   const bounds = beadBounds(beads)
   return bounds ? [bounds] : []

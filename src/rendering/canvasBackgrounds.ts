@@ -53,7 +53,6 @@ export function pickOf(background: Background): BackgroundPick {
 
 const FIRST_BACKGROUND = 1
 
-/** Custom with no color is the first position. */
 export function backgroundOfPick({ choice, customColor }: BackgroundPick): Background {
   return choice === 'custom' ? (customColor ?? FIRST_BACKGROUND) : choice
 }

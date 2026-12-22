@@ -27,7 +27,6 @@ const dotShare = (zoom: number) => interpolateByZoom(zoom, 1, 1, 2.5)
 
 /** At one zoom, in viewport px. */
 export interface RulerScale {
-  /** The numbers' size. */
   fontPx: number
   frameOutset: number
   pieceOutset: number
@@ -50,7 +49,6 @@ const EXPANDED_NUMBER_SHARE = 0.4
 const EXPANDED_NUMBER_LEAST_PX = 12
 const EXPANDED_NUMBER_MOST_PX = 28
 
-/** `pitch` is in px on screen. */
 export function expandedNumberPx(pitch: number): number {
   return Math.min(EXPANDED_NUMBER_MOST_PX, Math.max(EXPANDED_NUMBER_LEAST_PX, Math.round(pitch * EXPANDED_NUMBER_SHARE)))
 }

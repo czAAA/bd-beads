@@ -24,7 +24,6 @@ const FRAME_LINE_PX = 1.5
 
 export interface RulerDrawInput {
   project: DrawnProject
-  /** The view the layout was made for. */
   surface: SurfaceView
   /** With its numbers off, the Pieces' rectangles go too, but the Frame's line is drawn either way. */
   layout: RulerLayout
@@ -58,7 +57,6 @@ function drawDot(context: DrawingContext, dot: RulerDot, scale: RulerScale, them
   context.fill()
 }
 
-/** Fully rounded, centred at `x`, `y`. */
 function drawPill(context: DrawingContext, { x, y, width, height }: { x: number; y: number; width: number; height: number }, theme: ProjectTheme): void {
   context.fillStyle = theme.marker
   context.beginPath()
@@ -84,7 +82,6 @@ function drawLabel(context: DrawingContext, label: RulerLabel, looks: Looks, pad
   drawNumber(context, label, looks, pad !== false)
 }
 
-/** Bold in `canvas` where it is on the pill. */
 function drawNumber(context: DrawingContext, label: RulerLabel, looks: Looks, current: boolean): void {
   const { theme, scale: { fontPx } } = looks[label.kind]
   const weight = current || label.fifth ? 700 : 400
@@ -197,7 +194,6 @@ function drawPassTicks(context: DrawingContext, { surface, layout: { frameScale:
 /** In the viewport's own px over whatever is drawn. */
 export function drawRulers(context: DrawingContext, input: RulerDrawInput, ref: FrameRef): void {
   const { project, surface, layout, pixelRatio, rowMarks = rowProgressOn(project, ref) } = input
-  // The Frame's rulers sit on its margin sheet, a Piece's on the Canvas.
   const looks = looksOf(input, ref)
   const { theme } = looks.piece
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
@@ -211,7 +207,6 @@ export function drawRulers(context: DrawingContext, input: RulerDrawInput, ref: 
   for (const dot of layout.dots) {
     drawDot(context, dot, looks[dot.kind].scale, looks[dot.kind].theme)
   }
-  // On its number, or by a tick where it has none.
   const marked = rowMarks && layout.passMark
   const pass = marked ? passOnScreen(input, undefined, ref) : undefined
   const pad = MARGIN_PX.pass.pillPad * layout.sheetScale
@@ -298,7 +293,6 @@ function drawGliding(context: DrawingContext, input: RulerDrawInput, motion: { l
   drawPassTicks(context, input, glides ? { ...reached, firsts: reached.firsts.map(gliding) } : reached, theme)
 }
 
-/** `ink` on the canvas, 12px mono. */
 const TOOLTIP_PAD_X = 8
 const TOOLTIP_HEIGHT = 24
 const TOOLTIP_GAP = 10
@@ -320,7 +314,6 @@ function inward(id: HandleId): { x: number; y: number } {
   return { x: id.includes('left') ? 1 : id.includes('right') ? -1 : 0, y: id.startsWith('top') ? 1 : id.startsWith('bottom') ? -1 : 0 }
 }
 
-/** A bracket round a corner, a bar along an edge's middle; `hot`, grown on its disc. */
 function drawHotHandle(context: DrawingContext, handle: Handle, hot: boolean, color: string): void {
   const into = inward(handle.id)
   context.fillStyle = color

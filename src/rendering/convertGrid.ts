@@ -49,7 +49,6 @@ function pattern(context: CanvasRenderingContext2D, { cell, offset, pixelRatio, 
   return made
 }
 
-/** Margin beads are filled; those on the picture draw only their gap. */
 export function drawConvertGrid(context: CanvasRenderingContext2D, drawing: ConvertGridDrawing): void {
   const blocks = Math.min(drawing.cell.width, drawing.cell.height) < LEAST_BEAD_PX ? BLOCK : 1
   const cell = { width: drawing.cell.width * blocks, height: drawing.cell.height * blocks }

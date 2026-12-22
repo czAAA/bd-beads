@@ -40,7 +40,7 @@ export type PrintedRunPart = { text: string } | { count: number; letter?: string
 /** Never wrapped apart: a run, a corner pair in its brackets, or a side's last run with the bar after it. */
 export type PrintedRunUnit = readonly PrintedRunPart[]
 
-/** `number` is `3` or `1&2`. */
+/** `label` is `3` or `1&2`. */
 export interface PrintedWordRow {
   label: string
   first: number
@@ -103,7 +103,6 @@ export interface PrintText {
   labels: Translations['print']
 }
 
-/** Cut with an ellipsis past 32 characters. */
 export function headerMaker(maker: string): string {
   return maker.length > 32 ? `${maker.slice(0, 31).trimEnd()}…` : maker
 }

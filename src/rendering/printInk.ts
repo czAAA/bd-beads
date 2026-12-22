@@ -52,7 +52,6 @@ const ONE_INK_COLORS: PrintColors = {
   board: PRINT_COLORS.paper,
 }
 
-/** `share` of full black, as a fill. */
 function toneHex(share: number): string {
   const level = Math.round(255 * (1 - share))
   return toHex({ r: level, g: level, b: level })

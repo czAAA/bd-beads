@@ -30,11 +30,10 @@ import { beadsOfLayer, firstFrameId, quarterTurnOf, frameById } from '../domain/
 import { isMirrorOn, mirrorLines, shapeOwnAxes, type MirrorSetting } from '../domain/mirror'
 import type { LayoutPoint, LayoutSymmetry } from '../domain/frameLayout'
 
-// Everything that comes and goes with the pointer or a tool, drawn over the cells so it changes without redrawing them.
-// Coordinates are the base layer's: a Project's own px through the same transform, so an overlay lands on its bead at
-// every zoom.
+// The overlay: everything that comes and goes with the pointer or a tool, drawn over the cells so it changes without
+// redrawing them. Coordinates are the base layer's: a Project's own px through the same transform, so an overlay lands
+// on its bead at every zoom.
 
-/** The ring round a bead in the current pass. */
 const MARKER_RING_PX = 2
 
 /** The `canvas` line directly inside the ring. */
@@ -88,7 +87,7 @@ export interface OverlayInput {
   zoom: number
   pixelRatio?: number
   theme?: ProjectTheme
-  /** As for renderProject; the Canvas's `theme` without one. */
+  /** Without one, the Canvas's `theme`. */
   frameTheme?: ProjectTheme
   preview?: HoverPreview
   /** Stands for the pointer, with the OS pointer hidden. */
@@ -176,12 +175,10 @@ function inPlace(context: DrawingContext, bead: PassCell, draw: () => void): voi
   context.restore()
 }
 
-/** The flat look's in the draft look. */
 function shapesOf(theme: ProjectTheme, deviceScale: number): ProjectTheme {
   return drawsDraft(deviceScale) ? flatLook(theme) : theme
 }
 
-/** The current pass's with no `at`. */
 function beadsInPass(project: DrawnProject, space: Space, geometry: LayerGeometry, at: number | undefined, ref: FrameRef, view?: VisiblePositions): PassCell[] {
   return passCells(project, space, geometry, [at ?? rowProgressOf(project, ref)], ref, view)
 }
@@ -255,7 +252,6 @@ function drawGlint(context: DrawingContext, beads: readonly PassBead[], weave: W
   context.restore()
 }
 
-/** `inset` is how far inside the cell's edge it starts. */
 interface RingLine {
   color: string
   width: number
@@ -360,7 +356,6 @@ function drawPreviewBead(context: DrawingContext, bead: BeadRect, color: string 
   else if (!color) outlineBead(context, bead, theme.outline, PREVIEW_OUTLINE_PX)
 }
 
-/** A bead the Eraser would remove shows its empty position's color (`emptied`). */
 function previewColorOf(cell: PreviewCell, preview: HoverPreview, emptied: string | undefined): string | null {
   return cell.erases && emptied ? emptied : (cell.color ?? preview.color)
 }
@@ -514,7 +509,7 @@ function drawPointer(context: DrawingContext, technique: Technique, cell: BeadCe
 /** In the Frame's own rows and columns, turned with a turned grid as its beads are. */
 function drawFrameSelection(context: DrawingContext, frame: Pick<FrameSheet, 'rows' | 'columns'>, geometry: LayerGeometry, weave: Weave, space: Space, selection: Selection, color: string, view: () => VisiblePositions, origin: GridPosition, theme: ProjectTheme): void {
   context.save()
-  // A Fringe earring's part has a grid of its own, placed in the Frame's rectangle (ticket 1370).
+  // A Fringe earring's part has a grid of its own, placed in the Frame's rectangle.
   const part = geometry.parts?.of(selection.left)
   if (part) {
     context.transform(...ownToLaidPx(part)!)
@@ -929,7 +924,6 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   const frameSpace = frame ? spaceOf(project, false, ref) : undefined
   const geometry = frame || !space.open ? geometryDrawnAlone(project, ref) : undefined
 
-  // All of them when the Canvas is the only layer, else those not on the Frame.
   const offFrame = <T extends GridPosition>(cells: readonly T[]): T[] => cells.filter((cell) => !onFrame(frame, geometry, cell))
   const ownLayer: Layer = space.open ? (selection ? selectionLayerOf(selection) : 'canvas') : ref
   const canvasSelection = selection && ownLayer === 'canvas' ? selection : undefined
@@ -940,7 +934,6 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
 
   const marginBox = space.open && ofFrame && marginOutline > 0 ? marginSheetPx(project, ref, margin)?.sheet : undefined
   if (marginBox) drawMarginOutline(context, marginBox, zoom, marginOutline, theme)
-  // A Canvas rectangle with its Axes and its handles after, or the whole Frame's Axes.
   const canvasArea = mirror?.place?.layer === 'canvas' ? mirror.place.area : undefined
   const wholeFrame = mirror?.place?.layer === 'frame' ? mirror : undefined
   const inCanvasArea: InArea = canvasArea ? (cell) => frameContains(canvasArea, cell) : NOWHERE
@@ -959,7 +952,6 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
     }
   }
 
-  // The Frame's layer, or the Project drawn alone.
   const sheetSpace = space.open ? frameSpace : space
   if (ofFrame && sheetSpace && (frame || !space.open)) {
     const sheetWeave = frameWeave(project, ref)
@@ -1058,7 +1050,6 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   if (pointer && (isFrameLayer(pointer.layer) ? ofFrame : ofCanvas || !space.open)) {
     const on: FrameRef = isFrameLayer(pointer.layer) && frameById(project, pointer.layer) ? pointer.layer : ref
     const pointerWeave = isFrameLayer(pointer.layer) ? frameWeave(project, on) : canvasWeaveOf
-    // On the Canvas, a Frame's bead is its Bead's size.
     const scaled = isFrameLayer(pointer.layer) && space.open ? frameScale(project, on) : 1
     drawPointer(context, pointerWeave.technique, pointerWeave.cell, zoom * scaled, pixelRatio, pointer, shapesOf(theme, zoom * scaled * pixelRatio))
   }

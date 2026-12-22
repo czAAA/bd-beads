@@ -60,7 +60,6 @@ function outline(add: Rect, beads: PatchBeads, { place, pixelRatio, rim }: Patch
   const lead = Math.floor(width / 2)
   const px = (value: number) => Math.round(value * pixelRatio)
   for (const { cross, at, from, to } of patchOutline(beads)) {
-    // Along the lines is x, or y where the lines are columns.
     const along = down ? place.y : place.x
     const over = down ? place.x : place.y
     const start = cross ? px(along + at * half) - lead : px(along + from * half) - lead

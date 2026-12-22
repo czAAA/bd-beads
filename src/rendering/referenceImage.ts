@@ -89,7 +89,6 @@ export interface ReferenceView {
   gridToPoint(x: number, y: number): ScreenPoint
 }
 
-/** The inverse of the view's `gridToPoint`, which turns and zooms. */
 export function screenToGrid(view: ReferenceView, point: ScreenPoint): ScreenPoint {
   const origin = view.gridToPoint(0, 0)
   const along = view.gridToPoint(1, 0)

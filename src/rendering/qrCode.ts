@@ -28,7 +28,6 @@ function multiply(a: number, b: number): number {
   return a === 0 || b === 0 ? 0 : EXP[LOG[a]! + LOG[b]!]!
 }
 
-/** Reed-Solomon. */
 function checkWords(data: readonly number[]): number[] {
   let generator = [1]
   for (let power = 0; power < ECC_WORDS; power += 1) {
@@ -128,17 +127,14 @@ function frame(): { modules: boolean[][]; fixed: boolean[][] } {
   return { modules, fixed }
 }
 
-/** The format bits written round the finders, both copies. */
 function writeFormat(modules: boolean[][], mask: number): void {
   const bits = formatBits(mask)
   const bit = (index: number) => ((bits >> index) & 1) === 1
   for (let index = 0; index < 15; index += 1) {
-    // First copy: round the top-left finder.
     if (index < 6) modules[index]![8] = bit(index)
     else if (index < 8) modules[index + 1]![8] = bit(index)
     else if (index === 8) modules[8]![7] = bit(index)
     else modules[8]![14 - index] = bit(index)
-    // Second copy: under the bottom-left and right of the top-right finder.
     if (index < 8) modules[8]![SIZE - 1 - index] = bit(index)
     else modules[SIZE - 15 + index]![8] = bit(index)
   }

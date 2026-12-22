@@ -74,7 +74,6 @@ export function boxesOf(weave: Weave): BoxOf {
   return (row, column) => description.box({ row, column }, size.width, size.height)
 }
 
-/** `by` px rounder as the bead's box grows `by` px on every side. */
 export function cornerOf(weave: Weave, by: number): number {
   return beadRoundness(weave.technique, weave.cell) * CELL_SIZE_PX + by
 }
@@ -91,7 +90,6 @@ export function turnedCornerOf(bead: PassCell, theme: ProjectTheme): number {
   return bodyCorner(bead.turned!.radius, bead.width, bead.height, theme)
 }
 
-/** Its corner `by` px rounder where it carries its own. */
 export function raisedBy<Cell extends PassCell>(bead: Cell, by: number): Cell {
   if (by === 0) return bead
   const turned = bead.turned && { ...bead.turned, radius: bead.turned.radius + by }

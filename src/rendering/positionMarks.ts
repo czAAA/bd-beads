@@ -27,7 +27,6 @@ export interface MarkTileInput extends TouchingShapes {
 interface Tile {
   /** In grid px. */
   size: { width: number; height: number }
-  /** In the order they are drawn. */
   beads: Region[]
 }
 

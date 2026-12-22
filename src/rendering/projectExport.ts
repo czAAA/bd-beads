@@ -80,7 +80,6 @@ export async function exportProjectPdf(shown: Project, words: PrintText, dpi = P
     canvas.height = 0
   }
 
-  // A picture, always in color.
   if (words.cover) {
     const cover = drawCoverPage(project, words, plan.page, 1, plan.pageCount, scale, true)
     await add(cover.canvas, cover.drawing, cover.links)

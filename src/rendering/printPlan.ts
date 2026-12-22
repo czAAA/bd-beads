@@ -7,7 +7,7 @@ import { displayedExtentPx, beadStepPx, type Region } from './surfaceView'
 import { laidTurnOf } from '../domain/framePlacement'
 import { type Layered } from '../domain/layerRecord'
 
-// Page px at 150 dpi. The bead is the largest the sheets allow and the same on every chart page.
+// Every px of the plan is at this dpi.
 
 export const PRINT_DPI = 150
 export function mm(value: number): number {
@@ -99,7 +99,6 @@ export interface TrimmedArea {
 
 export interface PrintPlan {
   frame: FrameRef
-  /** Always A4 portrait. */
   page: PageSize
   /** Its parts cut these, and nothing outside them. */
   trim: TrimmedArea
@@ -234,7 +233,6 @@ type Block = Omit<PrintPart, 'page' | 'place'>
 
 function blocksOf(project: Shape, cut: Cut, ref: FrameRef): Block[] {
   const grid = displayedGrid(project, ref)
-  // With its Bead's cell, as the Project renderer lays the beads.
   const drawn = frameWeave(project, ref)
   const blocks: Block[] = []
   // No overlap on the first part's outer edges, where the printed chart starts.
@@ -295,7 +293,7 @@ function largestWhere(holds: (zoom: number) => boolean, low: number, high: numbe
   return yes
 }
 
-/** `pages` counts page 1. */
+/** `sheets` counts page 1. */
 interface Choice {
   cut: Cut
   zoom: number
@@ -303,7 +301,7 @@ interface Choice {
   sheets: number
 }
 
-/** `trim` left out is the whole Schema; no room for page 1's chart is a chart page's. */
+/** Left out, `pageOne` (the room page 1 leaves its chart) is a chart page's, and `trim` the whole Schema. */
 export interface PlanOptions {
   frame: FrameRef
   page?: PageSize
@@ -345,7 +343,6 @@ export function planPrint(project: Shape, options: PlanOptions): PrintPlan {
   const cutInto = (across: number, down: number): Cut => ({ across: cutSide(trim.firstAcross, printed.across, across), down: cutSide(trim.firstDown, printed.down, down) })
   const choices: Choice[] = []
 
-  // The whole Schema on page 1, down to the stretch.
   const whole = cutInto(1, 1)
   const wholeZoom = Math.min(zoomOf(PRINT_BEAD_MAX_MM), largestZoom(blocksOf(project, whole, frame), first))
   if (wholeZoom >= zoomOf(stretch)) choices.push({ cut: whole, zoom: wholeZoom, onPageOne: true, sheets: 1 })

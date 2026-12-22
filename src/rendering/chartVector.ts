@@ -313,7 +313,7 @@ function drawPart(content: PageDrawing, project: Project, plan: PrintPlan, part:
     return emptyCross(chart.x + x + width / 2, chart.y + y + height / 2, Math.min(width, height))
   }), LINE_CELL, colors.faint)
 
-  // Over the lines, whether the Letters toggle is on or not.
+  // Over the lines, whatever the Letters toggle says.
   for (const bead of beads) {
     if (bead.color === null) continue
     const { x, y, width, height } = round ? bead.box : bead.cell
@@ -336,7 +336,6 @@ function drawPart(content: PageDrawing, project: Project, plan: PrintPlan, part:
   drawRulerNumbers(content, rim, columns, rows, rulerPt, colors)
 }
 
-/** `middle` is in px. */
 interface RulerNumber {
   value: number
   at: number

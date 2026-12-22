@@ -18,7 +18,7 @@ export const TABLE_COLUMN_GAP = mm(8)
 
 type OverviewWords = Pick<PrintText, 'frame' | 'name' | 'maker' | 'colors'>
 
-/** `head` is over the first row; `note` is the Total and grams note that end the table. */
+/** `head` is over the first row; `end` is the Total and grams note. */
 export interface TableRows {
   head: number
   row: number
@@ -31,9 +31,7 @@ export interface ColorsSlice {
   rowHeight: number
   /** One color to a row as wide as the page, or two columns that read down. */
   columns: 1 | 2
-  /** In each column. */
   rows: number
-  /** Whether the Total line and the grams note end this page. */
   total: boolean
 }
 

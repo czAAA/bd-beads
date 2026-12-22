@@ -207,7 +207,6 @@ export function blockAround(beads: readonly GridPosition[]): Rect | undefined {
   return { row: firstRow, column: firstColumn, rows: lastRow - firstRow + 1, columns: lastColumn - firstColumn + 1 }
 }
 
-/** `color` is a hex. */
 export type DraftPainter = (put: (row: number, column: number, color: string) => void) => void
 
 export interface DraftImageOf {

@@ -246,7 +246,7 @@ export interface SurfaceView {
   frameCellAt(point: Scroll): (GridPosition & { layer: FrameRef }) | undefined
   /** Gaps and rounded corners included, in a layer's own rows and columns (a Custom frame's: the cells of its
    * rectangle). */
-  /** `column` of a part's Selection counts in that part's grid (ticket 1370). */
+  /** A part's Selection counts `column` in that part's grid. */
   pointToCell(point: Scroll, layer?: ViewLayer, column?: number): GridPosition
   /** Of the rectangle a layer lies in (see `laidBox`). */
   pointToLaidCell(point: Scroll, layer?: ViewLayer): GridPosition
@@ -345,7 +345,7 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
     return {
       ref,
       layer,
-      // The rectangle the Frame lies in, turned with it (ticket 0667).
+      // The rectangle the Frame lies in, turned with it.
       laid: laidRect({ ...unwoven(placed), ...sheetWeave }),
       edge: { row: 0, column: 0, rows: placed.rows, columns: placed.columns },
       rotation: drawing?.rotation,

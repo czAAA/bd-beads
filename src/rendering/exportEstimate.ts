@@ -148,7 +148,7 @@ function coverBytes(facts: ExportFacts, dpi: number, zoom: number): number {
 /** Packed to 256 colors, a page of words weighs about half its 300 dpi full-color figures below, and a page of beads
  * packed with row filters about four fifths of its figures (measured 2026-11-21). */
 const WORDS_PACKED = 0.5
-/** Past this many Project colors a page's 256 no longer hold them and the smoothing shades: it stays full color. */
+/** At this many Project colors a page's 256 no longer hold them and the smoothing shades: it stays full color. */
 const WORDS_FULL_COLOR_AT = 90
 const BEADS_PACKED = 0.8
 

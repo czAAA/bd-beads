@@ -114,7 +114,7 @@ export interface RenderInput {
   /** Its box in grid px, drawn at scale 1 with no inner border in place of the margin sheet. The keep-out margin is
    * unchanged. */
   expandedPaper?: ExpandedPaper
-  /** While a Frame is expanded: the Canvas's surface is bare paper. */
+  /** While a Frame is expanded: nothing of the Canvas is drawn, only bare paper. */
   canvasHidden?: boolean
   // Never has to know about rows, zoom, rotation or what is on screen.
   drawBead?: BeadDrawer
@@ -501,7 +501,6 @@ function drawUprightBeads(context: DrawingContext, draw: LayerDraw, origin: { x:
   const { project, zoom, pixelRatio, look, drawBead, letters } = draw
   const weave = frameWeave(project, ref)
   const cornerRadius = beadRoundness(weave.technique, weave.cell) * CELL_SIZE_PX
-  // An empty position is a tonal tile where they are drawn (ticket 1001).
   const mark = markLookOf(look, draw.tiles)
   for (const { position: own, place } of beads) {
     const box = inGridPx(place.box)
@@ -621,7 +620,6 @@ function drawStaggerEnds(
   }
 }
 
-/** Lit in the current row, faded in a finished one unless finished rows are shown. */
 function progressLook({ rowMarks, showFinished, passes, lit }: LayerDraw, own: GridPosition, painted: string | null): { shown: string | null; dimmed: boolean } {
   if (!rowMarks) return { shown: painted, dimmed: false }
   const pass = passes(own.row, own.column)
@@ -873,7 +871,7 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
       }
       const frameDrawn: LayerDraw = { ...draw, look: frameLook }
       if (under && markLookOf(frameLook, tiles).tiles) {
-        // Its tonal tiles, the reference image over them, then its painted beads.
+        // The reference image lies over the tiles and under the painted beads.
         frameDraw({ ...frameDrawn, drawBead: () => {}, letters: undefined })
         drawReferenceCut(context, under, [frameBox], 'inside')
         frameDraw({ ...frameDrawn, drawBead: paintedOnly(draw.drawBead), tiles: false, seeThrough: undefined })
@@ -898,7 +896,6 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
 
 const NOTHING: Region = { x: 0, y: 0, width: 0, height: 0 }
 
-/** Empty where they don't. */
 function overlapOf(a: Region, b: Region): Region {
   const [left, top] = [Math.max(a.x, b.x), Math.max(a.y, b.y)]
   const [right, bottom] = [Math.min(a.x + a.width, b.x + b.width), Math.min(a.y + a.height, b.y + b.height)]

@@ -88,12 +88,11 @@ export interface ProjectTheme {
   rimOnBlack: string
   /** `bead-empty`: tinted, so "nothing painted here yet" doesn't read as a blank board. */
   emptyBead: string
-  /** The current-row outline (`marker`). */
   marker: string
   /** The 1px line directly inside the current-row outline (`canvas`): with `marker` beside it, one of the two reads
    * on a bead of any color. */
   markerCase: string
-  /** `mirror`: everything drawn of the Mirror's Area, so it is never taken for a Selection. */
+  /** `mirror`: apart from the Selection's `marker`, so the Mirror's Area is never taken for a Selection. */
   mirror: string
   accent: string
   /** `bead-outline`: a hover preview that has no color to show. */
@@ -213,7 +212,6 @@ export interface BeadShape {
   x: number
   y: number
   size: number
-  /** Where the bead isn't `size` square. */
   width?: number
   height?: number
   cornerRadius: number
@@ -567,7 +565,6 @@ function spriteFor(bead: BeadShape, ink: BeadInk, draw: (context: DrawingContext
   return image
 }
 
-/** For a bead too small to show its rim (the draft look). */
 export function beadFill(color: string | null, dimmed: boolean, theme: ProjectTheme): string {
   return inkOf({ color, dimmed, theme }).fill
 }

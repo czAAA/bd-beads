@@ -12,7 +12,6 @@ import type { Project } from '../domain/project'
 
 type Counted = Layered & Pick<Project, 'paletteLetters'>
 
-/** Counted from 0. */
 function displayedAt(rotation: Rotation, columns: number, rows: number, column: number, row: number): [number, number] {
   switch (rotation) {
     case 90:

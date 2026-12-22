@@ -121,7 +121,6 @@ export function blankPage(page: PageSize, scale: number): { canvas: HTMLCanvasEl
 }
 
 export interface Board {
-  /** Where the beads' own top-left corner lands on the page. */
   x: number
   y: number
   width: number
