@@ -8,9 +8,9 @@ import { selectionLayer, type Selection } from '../domain/selection'
 import { trimmedArea } from './chartPageKey'
 import { displayedCellOf } from './printPages'
 
-/** The Project to export for a Selection (ticket 1210; ExportPanel card): `selectionExportProject`'s part, and for a part
- * of the Frame its numbers going on from the whole chart's, so rows 12-20 print 12...20 as the full chart's do. A part of
- * the Canvas counts from 1 at its top left as seen, having no chart to match. None where a Selection can't be exported. */
+/** A part of the Frame keeps the whole chart's numbers, so rows 12-20 print 12...20 as the full chart's do. A part
+ * of the Canvas counts from 1 at its top left as seen, having no chart to match. None where a Selection can't be
+ * exported. */
 export function selectionPart(project: Project, selection: Selection, partName: string): Project | undefined {
   const part = selectionExportProject(project, selection, partName)
   const layer = selectionLayer(selection)

@@ -1,9 +1,8 @@
 import { patchOutline, type PatchBeads } from '../domain/patchOutline'
 
-// Color by color's hover on the beads (ConvertImage card, 3H · Outer rim; ticket 1356): the color's beads filled as no
-// color, one line round each patch. Drawn on its own canvas, so a hover never redraws the beads under it.
+// Drawn on its own canvas, so a hover never redraws the beads under it.
 
-/** Where the Frame's beads lie, in the canvas's CSS px: its first line's start, and a bead's size. */
+/** In the canvas's CSS px: the first line's start, and a bead's size. */
 interface PatchPlace {
   x: number
   y: number
@@ -13,20 +12,19 @@ interface PatchPlace {
 export interface PatchLook {
   place: PatchPlace
   pixelRatio: number
-  /** The line's width in CSS px and its color. */
+  /** In CSS px. */
   rim: number
   rimColor: string
-  /** What the beads inside are filled with, and how far each tile stands in from its cell; none in the draft look, whose
-   * beads leave no gap. */
+  /** `gap` is how far each tile stands in from its cell; none in the draft look, whose beads leave no gap. */
   fill: string
   gap?: number
-  /** What shows in the gaps, over the colored beads under them. */
+  /** Shows in the gaps, over the colored beads under them. */
   board: string
 }
 
 type Rect = (x: number, y: number, width: number, height: number) => void
 
-/** The marked beads as tiles, each `gap` apart; with no gap, a rect per run along a line. */
+/** With no gap, a rect per run along a line. */
 function tiles(add: Rect, { marked, columns, rows, down, shifts }: PatchBeads, { place, pixelRatio, gap }: PatchLook): void {
   const [lines, length] = down ? [columns, rows] : [rows, columns]
   const step = down ? place.cell.height : place.cell.width
@@ -53,7 +51,7 @@ function tiles(add: Rect, { marked, columns, rows, down, shifts }: PatchBeads, {
   }
 }
 
-/** The outline's pieces as filled bars `rim` wide, centred on the beads' edges and closing their corners. */
+/** Centred on the beads' edges and closing their corners. */
 function outline(add: Rect, beads: PatchBeads, { place, pixelRatio, rim }: PatchLook): void {
   const { down } = beads
   const half = (down ? place.cell.height : place.cell.width) / 2
@@ -62,7 +60,6 @@ function outline(add: Rect, beads: PatchBeads, { place, pixelRatio, rim }: Patch
   const lead = Math.floor(width / 2)
   const px = (value: number) => Math.round(value * pixelRatio)
   for (const { cross, at, from, to } of patchOutline(beads)) {
-    // Along the lines is x, or y where the lines are columns.
     const along = down ? place.y : place.x
     const over = down ? place.x : place.y
     const start = cross ? px(along + at * half) - lead : px(along + from * half) - lead

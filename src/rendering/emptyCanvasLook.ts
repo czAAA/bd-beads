@@ -5,24 +5,21 @@ import { positionMarkImage, type MarkTileInput, type QuarterTurn } from './posit
 import type { Scroll, SurfaceView } from './surfaceView'
 import { gapColorOf, markLookAt } from './tonalTiles'
 
-// The empty Canvas under the editor's drawing (ticket 0717): the Position marks' tile as a repeating CSS background on
-// the drawing area, so whatever a moved bitmap uncovers during a pan or pinch, or before the first draw, already looks
-// like empty Canvas. The drawing covers it wherever it lies (`opaque` in the Project renderer).
+// A repeating CSS background on the drawing area, so whatever a moved bitmap uncovers during a pan or pinch, or before
+// the first draw, already looks like empty Canvas. The drawing covers it wherever it lies (`opaque` in the Project
+// renderer).
 
-/** How the Canvas's Weave and Bead cell draw a Position mark. */
 type MarkWeave = Pick<MarkTileInput, 'technique' | 'techniqueSettings' | 'cell'>
 
-/** Where the Position marks' tile repeats on the drawing area: turned by the view's quarter turn, its corner `at` and
- * its `size` in the drawing area's px. */
+/** Turned by the view's quarter turn; `at` is the tile's corner. In the drawing area's px. */
 interface EmptyCanvasPlacement {
   turn: QuarterTurn
   at: Scroll
   size: { width: number; height: number }
 }
 
-/** Where the tile of a Weave's Position marks repeats for a view, the same grid px the renderer fills them in from its
- * grid origin (ticket 0717).
- * @internal Its test checks the placement against the grid on its own. */
+/** The same grid px the renderer fills the marks in from its grid origin. @internal Its test checks the placement
+ * against the grid on its own. */
 export function emptyCanvasPlacement(weave: MarkWeave, surface: Pick<SurfaceView, 'gridToPoint'>, zoom: number): EmptyCanvasPlacement {
   const cell = cellSizePx(weave.technique, weave.cell)
   const tile = describeWeave(weave).tile(cell.width, cell.height).size
@@ -39,21 +36,19 @@ export function emptyCanvasPlacement(weave: MarkWeave, surface: Pick<SurfaceView
   }
 }
 
-/** What the empty Canvas look is drawn from: the Canvas's Weave, the theme its Position marks are drawn in and the view. */
 export interface EmptyCanvasInput {
   weave: MarkWeave
   theme: ProjectTheme
   surface: Pick<SurfaceView, 'gridToPoint'>
   zoom: number
-  /** The zoom the tile's image is made at: the last settled one, so a pinch scales one image instead of making many. */
+  /** The last settled zoom, so a pinch scales one image instead of making many. */
   tileZoom: number
   pixelRatio: number
-  /** How far the pattern reaches past the drawing area's box on every side, in px, for a box moved by a twist. */
+  /** In px past the drawing area's box on every side, for a box moved by a twist. */
   reach: number
 }
 
-/** The empty Canvas look as the CSS variables the drawing area's pattern reads (ticket 0717), or undefined where there
- * is no canvas to make the tile on. */
+/** As CSS variables; undefined where there is no canvas to make the tile on. */
 export function emptyCanvasLook({ weave, theme, surface, zoom, tileZoom, pixelRatio, reach }: EmptyCanvasInput): Record<string, string> | undefined {
   if (zoom <= 0 || tileZoom <= 0) return undefined
   const { turn, at, size } = emptyCanvasPlacement(weave, surface, zoom)

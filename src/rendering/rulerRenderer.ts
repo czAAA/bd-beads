@@ -15,10 +15,8 @@ import { areaHandles, frameHandles, outsetBox, type Handle, type HandleId, type 
 import { frameById } from '../domain/layerRecord'
 import { ROW_MOTION, easeIn, easeStandard } from './rowMotion'
 
-/** The mono stack every number and label on the canvas is set in. */
 const MONO_FONT = '"DM Mono", "JetBrains Mono", ui-monospace, monospace'
 
-/** The corner radius of a piece's rectangle and of the Frame's line (BeadBoard and Frame cards). */
 const PIECE_RADIUS_PX = 6
 const FRAME_RADIUS_PX = 7
 const PIECE_LINE_PX = 1
@@ -26,20 +24,19 @@ const FRAME_LINE_PX = 1.5
 
 export interface RulerDrawInput {
   project: DrawnProject
-  /** The view the layout was made for, to place the boxes' lines. */
   surface: SurfaceView
-  /** What to draw; with its numbers off, the Pieces' rectangles go too, but the Frame's line is drawn either way. */
+  /** With its numbers off, the Pieces' rectangles go too, but the Frame's line is drawn either way. */
   layout: RulerLayout
   pixelRatio: number
   theme: ProjectTheme
-  /** Whether the current pass is marked, on its number or by a tick. Defaults to `rowProgressOn(project, ref)` (tickets 434, 0685). */
+  /** Defaults to `rowProgressOn(project, ref)`. */
   rowMarks?: boolean
-  /** Row done or Row not done just pressed (ticket 0730): the pass the marker left and the ms since, so the pill and the
-   * tick glide on from it, or fade out once every pass is done. */
+  /** The pass the marker left and the ms since the press, so the pill and the tick glide on from it, or fade out
+   * once every pass is done. */
   glide?: { from: number; elapsed: number }
 }
 
-/** The box's line: a rounded rectangle just outside its outermost beads. */
+/** Just outside the box's outermost beads. */
 function strokeBoxLine(context: DrawingContext, box: RuledBox, surface: SurfaceView, theme: ProjectTheme): void {
   const shown = surface.laidBox(box, box.layer)
   const outset = box.outset
@@ -52,7 +49,7 @@ function strokeBoxLine(context: DrawingContext, box: RuledBox, surface: SurfaceV
   context.stroke()
 }
 
-/** One Ruler dot: the number's colours, every 5th bolder; its radius follows the zoom (ticket 377). */
+/** Every 5th bolder; its radius follows the zoom. */
 function drawDot(context: DrawingContext, dot: RulerDot, scale: RulerScale, theme: ProjectTheme): void {
   context.fillStyle = dot.fifth ? theme.rulerStrong : theme.ruler
   context.beginPath()
@@ -60,7 +57,6 @@ function drawDot(context: DrawingContext, dot: RulerDot, scale: RulerScale, them
   context.fill()
 }
 
-/** The current pass's `marker` pill (ticket 0685): fully rounded round a box centred at `x`, `y`. */
 function drawPill(context: DrawingContext, { x, y, width, height }: { x: number; y: number; width: number; height: number }, theme: ProjectTheme): void {
   context.fillStyle = theme.marker
   context.beginPath()
@@ -68,11 +64,9 @@ function drawPill(context: DrawingContext, { x, y, width, height }: { x: number;
   context.fill()
 }
 
-/** A ruler number's box grown by `pad` all round: the pill it sits on. */
 const pillOf = (label: RulerLabel, pad: number) => ({ x: label.x, y: label.y, width: label.width + pad * 2, height: label.height + pad * 2 })
 
-/** How the numbers and dots of the Frame and of the Piece areas look in one view (ticket 1012): the Frame's stand on its
- * margin sheet, in its colors and at its scale, a Piece's on the Canvas. */
+/** The Frame's stand on its margin sheet, in its colors and at its scale, a Piece's on the Canvas. */
 type Looks = Record<RulerLabel['kind'], { theme: ProjectTheme; scale: RulerScale }>
 
 function looksOf({ project, layout, theme }: Pick<RulerDrawInput, 'project' | 'layout' | 'theme'>, ref: FrameRef): Looks {
@@ -82,14 +76,12 @@ function looksOf({ project, layout, theme }: Pick<RulerDrawInput, 'project' | 'l
   }
 }
 
-/** One ruler number, in the style its role asks for (Rulers card); the current pass's on its `marker` pill, `pad` round
- * the number (ticket 0685), or `false` for any other. */
+/** `pad` is round the current pass's number, on its pill; `false` for any other. */
 function drawLabel(context: DrawingContext, label: RulerLabel, looks: Looks, pad: number | false): void {
   if (pad !== false) drawPill(context, pillOf(label, pad), looks[label.kind].theme)
   drawNumber(context, label, looks, pad !== false)
 }
 
-/** A ruler number's text alone: bold in `canvas` where it is on the pill. */
 function drawNumber(context: DrawingContext, label: RulerLabel, looks: Looks, current: boolean): void {
   const { theme, scale: { fontPx } } = looks[label.kind]
   const weight = current || label.fifth ? 700 : 400
@@ -109,22 +101,18 @@ function drawNumber(context: DrawingContext, label: RulerLabel, looks: Looks, cu
   }
 }
 
-/** The current pass of a Frame with lines, or of a part's ruler, as it lies on screen: which line of the Frame or the
- * part it is, and where its first bead is. None for another Custom frame, nor once every pass is done. */
+/** None for a Custom frame not drawn in parts, nor once every pass is done. */
 interface PassOnScreen {
-  /** The ruler that numbers it: a Frame's rows, or a fringe's strands (ticket 1371) or loops (ticket 1437), of the whole
-   * Frame or of a part. */
+  /** The ruler that numbers it: a Frame's rows, or a fringe's strands or loops. */
   axis: 'row' | 'column'
   part?: number
   line: number
-  /** Every line the pass weaves, `line` first: a brick stitch Drop of N takes the N rows of a block together, on a Frame's
-   * rows and on a part's (ticket 1438), a loop its two ends. */
+  /** `line` first: a brick stitch Drop of N takes the N rows of a block together, a loop its two ends. */
   lines: number[]
-  /** Whether the pass runs across the screen: its number is on the left ruler (ticket 1170) and its ticks on the Frame's
-   * left and right sides, not its top. */
+  /** Its number is on the left ruler and its ticks on the Frame's left and right sides, not its top. */
   across: boolean
   first: { x: number; y: number }
-  /** Where the first bead of each of `lines` is, `first` first. */
+  /** Of each of `lines`, `first` first. */
   firsts: { x: number; y: number }[]
   box: RuledBox
 }
@@ -136,8 +124,8 @@ function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number |
   if (!frame || pass >= order.count) return undefined
   const parts = frame.shape ? frameGeometryOf(project, ref).parts : undefined
   if (parts) {
-    // A part's pass is a row of its own grid, a brick stitch top's block of Drop rows (ticket 1438), or a whole strand
-    // (ticket 1371): marked at the first bead of each row, a strand at its first alone.
+    // A part's pass is a row of its own grid, a brick stitch top's block of Drop rows, or a whole strand: marked at the
+    // first bead of each row, a strand at its first alone.
     const step = order.stepOf?.(pass)
     const positions = order.positionsOf(pass)
     const position = positions[0]
@@ -148,7 +136,7 @@ function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number |
       if (!found[0] || !box) continue
       const axis = step?.kind === 'strand' ? 'column' : 'row'
       const across = (axis === 'row') !== (part.turns % 2 === 1)
-      // A strand's mark starts where its number stands, in a diamond's notch at the strand's own first bead (ticket 1433).
+      // A strand's mark starts where its number stands, in a diamond's notch at the strand's own first bead.
       const from = axis === 'column' ? part.numbersOver(found[0].cell.column) : box.row
       const firsts = found.map(({ name }) => surface.beadToPoint(name, ref))
       return { axis, part: part.base, line: found[0].cell[axis], lines: found.map(({ cell }) => cell[axis]), across, first: firsts[0]!, firsts, box: { ...box, row: from, rows: box.row + box.rows - from } }
@@ -169,20 +157,19 @@ function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number |
   const firsts = lines.map((row) => surface.beadToPoint({ row, column: 0 }, ref))
   const first = firsts[0]!
   const along = surface.beadStep(ref).column
-  // A Frame lying a quarter round runs its own rows the other way on screen (ticket 0667).
+  // A Frame lying a quarter round runs its own rows the other way on screen.
   const across = Math.abs(along.x) >= Math.abs(along.y) !== ((frame.quarterTurns ?? 0) % 2 === 1)
   return { axis: 'row', line, lines, across, first, firsts, box }
 }
 
-/** Whether a ruler number is the current pass's own: only the Frame's can be, never a Piece's on the same Canvas line
- * (ticket 1115). */
+/** Only the Frame's can be, never a Piece's on the same Canvas line. */
 function numbersPass(label: RulerLabel, pass: PassOnScreen, project: DrawnProject, ref: FrameRef): boolean {
   if (label.kind !== 'frame' || !frameById(project, ref)) return false
   return label.axis === pass.axis && label.part === pass.part && pass.lines.includes(label.position)
 }
 
-// Where the current pass has no number drawn (Rulers off, a turned Frame, a Ruler step
-// past it), a `marker` tick from the Frame's line in to the beads (ticket 0685): inside the line, so never under a tool.
+// Where the current pass has no number drawn (Rulers off, a turned Frame, a Ruler step past it), from the Frame's line
+// in to the beads: inside the line, so never under a tool.
 function drawPassTicks(context: DrawingContext, { surface, layout: { frameScale: { frameOutset } } }: RulerDrawInput, { across, firsts, box }: Pick<PassOnScreen, 'across' | 'firsts' | 'box'>, theme: ProjectTheme): void {
   const shown = shownBox(surface, box)
   const thick = MARGIN_PX.pass.tick
@@ -204,10 +191,9 @@ function drawPassTicks(context: DrawingContext, { surface, layout: { frameScale:
   }
 }
 
-/** Draws the lines and the Ruler layout's numbers and dots, in the viewport's own px over whatever is drawn. */
+/** In the viewport's own px over whatever is drawn. */
 export function drawRulers(context: DrawingContext, input: RulerDrawInput, ref: FrameRef): void {
   const { project, surface, layout, pixelRatio, rowMarks = rowProgressOn(project, ref) } = input
-  // The Frame's rulers sit on its margin sheet (ticket 0656), a Piece's on the Canvas (ticket 1012).
   const looks = looksOf(input, ref)
   const { theme } = looks.piece
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
@@ -215,13 +201,12 @@ export function drawRulers(context: DrawingContext, input: RulerDrawInput, ref: 
   for (const box of layout.boxes) {
     if (box.outlined !== false) strokeBoxLine(context, box, surface, theme)
   }
-  // The paper under numbers held at the expanded room's edge (ticket 1260): the beads run on beneath it.
+  // The paper under numbers held at the expanded room's edge: the beads run on beneath it.
   context.fillStyle = theme.margin.fill
   for (const header of layout.headers) context.fillRect(header.x, header.y, header.width, header.height)
   for (const dot of layout.dots) {
     drawDot(context, dot, looks[dot.kind].scale, looks[dot.kind].theme)
   }
-  // The current pass is marked on its number, or by a tick where it has none (MarginSheet card, ticket 0685).
   const marked = rowMarks && layout.passMark
   const pass = marked ? passOnScreen(input, undefined, ref) : undefined
   const pad = MARGIN_PX.pass.pillPad * layout.sheetScale
@@ -240,7 +225,7 @@ export function drawRulers(context: DrawingContext, input: RulerDrawInput, ref: 
   if (pass && !numbered) drawPassTicks(context, input, pass, theme)
 }
 
-/** Draws `draw` at an opacity, as the canvas's motion does: opacity and position only (ADR 0018). */
+/** The canvas's motion is opacity and position only (ADR 0018). */
 function faded(context: DrawingContext, alpha: number, draw: () => void): void {
   if (alpha <= 0) return
   context.save()
@@ -251,9 +236,9 @@ function faded(context: DrawingContext, alpha: number, draw: () => void): void {
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
-// Row done's marker (ticket 0730, Rulers card): the pill glides from the number of the pass it left to the next one's
-// on the ruler that numbers both (ticket 1170), the two numbers crossfading, and the tick glides along the Frame's line. Once every
-// pass is done there is no next one: the pill and the tick fade out where they were.
+// The pill glides from the number of the pass it left to the next one's on the ruler that numbers both, the two numbers
+// crossfading, and the tick glides along the Frame's line. Once every pass is done there is no next one: both fade out
+// where they were.
 function drawGliding(context: DrawingContext, input: RulerDrawInput, motion: { left: PassOnScreen; reached?: PassOnScreen; elapsed: number }, looks: Looks, pad: number, ref: FrameRef): void {
   const { project, layout } = input
   const { theme } = looks.frame
@@ -308,13 +293,10 @@ function drawGliding(context: DrawingContext, input: RulerDrawInput, motion: { l
   drawPassTicks(context, input, glides ? { ...reached, firsts: reached.firsts.map(gliding) } : reached, theme)
 }
 
-/** The size tooltip's look (Frame card): `ink` on the canvas, 12px mono, at the Frame's bottom-right corner. */
 const TOOLTIP_PAD_X = 8
 const TOOLTIP_HEIGHT = 24
 const TOOLTIP_GAP = 10
 
-// The handle (Handle card, ticket 0867), in screen px: a bracket at each corner of the line, a bar at each edge's
-// middle, and the corner under the pointer grown on a faint disc.
 const BRACKET_ARM_PX = HANDLE_PX.bracket.arm
 const BRACKET_LINE_PX = HANDLE_PX.bracket.line
 const HOT_ARM_PX = HANDLE_PX.hot.arm
@@ -322,17 +304,16 @@ const HOT_LINE_PX = HANDLE_PX.hot.line
 const HOT_DISC_RADIUS_PX = HANDLE_PX.hot.disc
 const HOT_DISC_ALPHA = HANDLE_HOT_DISC_ALPHA
 const BRACKET_RADIUS_PX = HANDLE_PX.bracket.radius
-/** How far outside the line a bracket's stroke starts. */
+/** Outside the line, to where a bracket's stroke starts. */
 const BRACKET_OFFSET_PX = HANDLE_PX.bracket.offset
 const EDGE_BAR_LENGTH_PX = HANDLE_PX.bar.length
 const EDGE_BAR_THICKNESS_PX = HANDLE_PX.bar.thickness
 
-/** Which way a handle's corner opens, toward the Frame's inside: +1 or -1 on each axis, 0 along an edge. */
+/** Toward the Frame's inside: +1 or -1 on each axis, 0 along an edge. */
 function inward(id: HandleId): { x: number; y: number } {
   return { x: id.includes('left') ? 1 : id.includes('right') ? -1 : 0, y: id.startsWith('top') ? 1 : id.startsWith('bottom') ? -1 : 0 }
 }
 
-/** One handle: a bracket round a corner, a bar along an edge's middle, in `color`; `hot`, grown on its disc. */
 function drawHotHandle(context: DrawingContext, handle: Handle, hot: boolean, color: string): void {
   const into = inward(handle.id)
   context.fillStyle = color
@@ -371,21 +352,17 @@ function drawHotHandle(context: DrawingContext, handle: Handle, hot: boolean, co
   context.stroke()
 }
 
-/** What the Frame carries while being set (Frame and MarginSheet cards): its hot corners on its line in `accent`, and
- * the size Tooltip. */
 export function drawFrameEditing(context: DrawingContext, input: { frame: Rect | FrameSheet; surface: SurfaceView; pixelRatio: number; theme: ProjectTheme; touch: boolean; tooltip: string; hot?: HandleId }): void {
   const box = input.surface.frameBox(input.frame)
   drawHotCorners(context, { ...input, box, handles: frameHandles(box, input.touch), color: input.theme.accent })
 }
 
-/** A rectangle Selection's or a Canvas Area's handles (ContextBar card, Area sheet, tickets 0807, 0808): the Frame's
- * hot corners on its sheet's outer edge, in the area's own colour, with its size Tooltip beside the hot corner. */
 export function drawAreaCorners(context: DrawingContext, input: { box: Region; outset: Outset; surface: SurfaceView; pixelRatio: number; theme: ProjectTheme; color: string; touch: boolean; tooltip: string; hot?: HandleId }): void {
   drawHotCorners(context, { ...input, box: outsetBox(input.box, input.outset), handles: areaHandles(input.box, input.touch, input.outset) })
 }
 
-// Hot corners (MarginSheet card) in viewport px over all else, and the size Tooltip beside the corner under the
-// pointer, else under the box's bottom-right corner.
+// In viewport px over all else, the size Tooltip beside the corner under the pointer, else under the box's bottom-right
+// corner.
 function drawHotCorners(context: DrawingContext, input: { box: Region; handles: readonly Handle[]; surface: SurfaceView; pixelRatio: number; theme: ProjectTheme; color: string; tooltip: string; hot?: HandleId }): void {
   const { box, handles, surface, pixelRatio, theme, color, tooltip, hot } = input
   const { viewport } = surface

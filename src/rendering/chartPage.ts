@@ -8,18 +8,14 @@ import type { Project } from '../domain/project'
 import { PdfContent } from '../domain/pdfContent'
 import { fillBlanks } from '../domain/fillBlanks'
 
-// A chart page for the PDF (ticket 0585; PrintChartPage card): the translated text as one picture and everything else as
-// PDF drawing laid over it (ADR 0043). The picture is the paper, so empty positions are plain paper (under their small
-// cross with Empty grid on, ticket 1127).
+// The translated text is one picture and everything else PDF drawing laid over it (ADR 0043). The picture is the paper,
+// so empty positions are plain paper.
 
 
-/** A, B ... Z, AA: the order the key's letters run in. */
 function byLetter(a: string, b: string): number {
   return a.length - b.length || (a < b ? -1 : 1)
 }
 
-/** Where the chart goes on from a sheet: the pages to the right of and below its parts, else the next sheet, else
- * "Last part". */
 function continuationText(labels: PrintText['labels'], plan: PrintPlan, parts: PrintPart[]): string {
   const here = parts[0]!.page
   const pages = (pick: (next: ReturnType<typeof continuation>) => number | undefined) =>
@@ -32,9 +28,8 @@ function continuationText(labels: PrintText['labels'], plan: PrintPlan, parts: P
   return here < Math.max(...plan.parts.map((part) => part.page)) ? fillBlanks(labels.continuesOn, { next: here + 1 }) : labels.lastPart
 }
 
-/** The mini map's rectangles in px from its top left corner: every part of the printed chart (trimmed, ticket 1128) to
- * scale in a 9.4 mm square, 0.4 mm apart, the parts on this sheet marked.
- * @internal Its test checks the mini map on its own. */
+/** In px from the mini map's top left corner: every part to scale in a 9.4 mm square, 0.4 mm apart. @internal Its
+ * test checks the mini map on its own. */
 export function miniMapRects(plan: PrintPlan, page: number): { x: number; y: number; width: number; height: number; here: boolean }[] {
   const { trim } = plan
   const across = trim.lastAcross - trim.firstAcross + 1
@@ -55,11 +50,10 @@ export function miniMapRects(plan: PrintPlan, page: number): { x: number; y: num
 
 export interface ChartPage {
   canvas: HTMLCanvasElement
-  /** The page's PDF drawing operators, in points. */
+  /** PDF operators, in points. */
   drawing: string
 }
 
-/** A chart page: its parts (a sheet shared by small parts has several), header, "Colors on this page" and footer. */
 export function drawChartPage(project: Project, words: PrintText, plan: PrintPlan, parts: PrintPart[], scale = 1): ChartPage {
   const { page } = plan
   const { canvas, context } = blankPage(page, scale)
@@ -72,7 +66,6 @@ export function drawChartPage(project: Project, words: PrintText, plan: PrintPla
   const pads = drawChartParts(content, project, plan, parts, letters, undefined, chartLookOf(words), ink)
   const right = page.width - PRINT_MARGIN
 
-  // Header: the page number, then the mini map to its left, then the technique word and name, and the part line under them.
   const total = text(context, `/ ${plan.pageCount}`, right, mm(18.6), font('400', 8, MONO), colors.muted, 'right')
   const number = text(context, String(here.page), right - total - mm(0.8), mm(18.6), font('600', 18, SANS), colors.ink, 'right')
   const mapRight = right - total - mm(0.8) - number - mm(3)
@@ -87,12 +80,11 @@ export function drawChartPage(project: Project, words: PrintText, plan: PrintPla
   const line = parts.length === 1 ? [partLabel(plan.trim, labels, here), by].filter(Boolean).join(' · ') : by
   if (line) text(context, line, PRINT_MARGIN, mm(21.4), font('400', 7.5, MONO), colors.muted, 'left', room)
 
-  // A sheet shared by several parts labels each above its pad.
   if (parts.length > 1) {
     parts.forEach((part, index) => text(context, partLabel(plan.trim, labels, part), pads[index]!.x, pads[index]!.y - mm(2), font('400', 7.5, MONO), colors.muted))
   }
 
-  // Colors on this page: swatches are drawing, the names are text.
+  // Swatches are drawing, the names are text.
   const bottom = Math.max(...pads.map((pad) => pad.y + pad.height))
   text(context, labels.keyOnPage, PRINT_MARGIN, bottom + mm(6.3), font('600', 7, SANS), colors.ink)
   const named = new Map(words.colors.map((color) => [color.hex, color.name]))
@@ -112,7 +104,6 @@ export function drawChartPage(project: Project, words: PrintText, plan: PrintPla
     text(context, '…', x, y + mm(2.32), font('400', 7, SANS), colors.muted)
   }
 
-  // Footer: the mark, the brand and the date, and where the chart goes on.
   drawMark(context, PRINT_MARGIN, mm(282.3), mm(3.6), colors.ink)
   const brand = text(context, 'openbeads', PRINT_MARGIN + mm(4.8), mm(285.4), font('600', 7.5, SANS), colors.ink)
   text(context, words.exportedAt, PRINT_MARGIN + mm(4.8) + brand + mm(2), mm(285.4), font('400', 7.5, MONO), colors.muted)
