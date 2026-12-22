@@ -9,10 +9,7 @@ import { useMediaQuery } from '../ui/useMediaQuery'
 import { UNDER_TABLET_QUERY } from '../../rendering/rulerScale'
 import type { Layer } from '../../domain/layers'
 import { selectionExportable } from '../../domain/selectionExport'
-import { selectionFrame, selectionHasBeads, selectionHoldsAllBeads, selectionLayer } from '../../domain/selection'
-import type { FramePress } from '../../rendering/frameHandles'
-import type { SheetArea } from '../tools/selectionBarPlacement'
-import type { Tool } from '../../domain/tool'
+import { selectionHasBeads, selectionHoldsAllBeads, selectionLayer } from '../../domain/selection'
 import { useAppShortcutTable } from './useAppShortcutTable'
 import { usePageZoomLock } from './usePageZoomLock'
 import { useBackClosesPage } from './useBackClosesPage'
@@ -41,7 +38,7 @@ import { provideTitleBlockFold } from '../canvas/useTitleBlockFold'
 import { provideIdlePieces } from '../canvas/idlePieces'
 import { useBackgroundFlow } from '../project/useBackgroundFlow'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import { canvasOf, frameOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn, withRowMarks, withStartBackground, type Layered } from '../../domain/layerRecord'
+import { canvasOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn, withRowMarks, withStartBackground, type Layered } from '../../domain/layerRecord'
 import { canvasWeave } from '../../domain/layerWeave'
 import { useExportFlow } from '../export/useExportFlow'
 import { useImportClashFlow } from '../import/useImportClashFlow'
@@ -91,6 +88,7 @@ import { provideAddAllColors, provideColorNudge, provideColorPick, provideMoveCo
 import { useToolAndColor } from '../tools/useToolAndColor'
 import { useToolPill } from '../tools/useToolPill'
 import { useMirrorFlow } from '../tools/useMirrorFlow'
+import { useSelectModesFlow } from '../tools/useSelectModesFlow'
 import { useUndoHistory } from '../project/useUndoHistory'
 import { useBeadsSinceFile } from '../project/useBeadsSinceFile'
 import { useActivityLog } from '../project/useActivityLog'
@@ -105,18 +103,12 @@ import { useAccountFlow } from './useAccountFlow'
 import { REFERENCE_SECTION_ID, useReferenceImageFlow } from '../project/useReferenceImageFlow'
 import { usePictureBarFlow } from '../project/usePictureBarFlow'
 
-/** The panel whose Select a frame armed the framing drag (ticket 0847): Export comes back once the Frame is set. */
-type FramingFrom = 'frame' | 'export'
-
 /** A touch device whose window is under 600px on its shorter side, either way up (MarginSheet card, Expanded on a
  * phone; ticket 1290). */
 const PHONE_QUERY = '(pointer: coarse) and (max-width: 599.98px), (pointer: coarse) and (max-height: 599.98px)'
 
 /** The shell width from which the strip shows the Project's name, as its CSS asks (CanvasStrip card, ticket 0986). */
 const STRIP_NAME_FROM = 1024
-/** The rows and columns an arrow moves an area by (ticket 0808). */
-const ARROW_STEPS: Readonly<Record<string, readonly [number, number]>> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }
-
 // The app's composition root (ADR 0020): wires every composable together and hands each part of the shell its own
 // context (ticket 0618); nothing here decides anything. Deps are lazy arrows so composables can reference each other.
 // Call once from the root setup (see provideAppShell).
@@ -344,49 +336,35 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** The Select tool's whole gesture (ticket 63): the Selection, the in-session clipboard, the in-progress press and
    * the Select-tool paste preview. Only ever called into while Select is the active tool, or from a command that
    * isn't tied to a tool. */
-  const {
-    selection,
-    refusals: selectionRefusals,
-    beginPress: beginSelectPress,
-    extendPress: extendSelection,
-    endPress: endSelectPress,
-    lastMarked,
-    cancelPress: cancelSelectPress,
-    cancel: backOutOfSelect,
-    leaveSelectTool,
-    copy: copySelected,
-    pasteAt: pasteAtGesture,
-    deleteSelection: onEmptySelection,
-    cut: cutSelected,
-    copyBlock,
-    armRuled,
-    ruledName,
-    armPaste,
-    turnCopy,
-    dismissPaste: leavePasteMode,
-    fill: fillSelection,
-    tapPiece,
-    selectAll: selectAllBeads,
-    beginAdjust,
-    dragAdjust,
-    endAdjust,
-    dropAdjust,
-    resume: resumeSelectionDrag,
-    pastePreviewCells,
-    pastePreviewStamp,
-    clearSelection: resetSelection,
-    moveSelectionBy,
-    carriedProject,
-    carriedPiece,
-    pasteProjectionActive,
-    hasClipboard,
-    pasted,
-  } = useSelectionGesture(
+  const gesture = useSelectionGesture(
     currentProject,
     edit,
     (count, loss) => showToast('paste-clipped', loss === 'kind' ? t.value.tools.pasteKindMessage : plural(locale.value, count, loss === 'shape' ? t.value.tools.droppedOnShapeMessage : t.value.tools.pasteClippedMessage), 'info'),
     () => mirror.setting.value,
   )
+  const {
+    selection,
+    refusals: selectionRefusals,
+    extendPress: extendSelection,
+    cancelPress: cancelSelectPress,
+    leaveSelectTool,
+    deleteSelection: onEmptySelection,
+    copyBlock,
+    armRuled,
+    ruledName,
+    fill: fillSelection,
+    tapPiece,
+    dropAdjust,
+    resume: resumeSelectionDrag,
+    pastePreviewCells,
+    pastePreviewStamp,
+    clearSelection: resetSelection,
+    carriedProject,
+    carriedPiece,
+    pasteProjectionActive,
+    hasClipboard,
+    pasted,
+  } = gesture
 
   /** The Shelf of Motifs (spec 1284): kept on the device, outside every Project and its Undo. */
   const shelfFlow = useShelfFlow({
@@ -402,24 +380,16 @@ function wireAppShell(services: Services, options: ShellOptions) {
     saveMotifs: (motifs, fileName) => exportFlow.onSaveMotifFile(motifs, fileName),
   })
 
-  /** A Motif's tag pressed: Paste mode under Select, as after Copy, with the panel closed and out of Mirror mode. */
   function onPasteMotif(id: string) {
     if (!shelfFlow.paste(id)) return
-    mirror.marking.value = false
     openPanel.value = null
-    selectTool('select')
+    selectModes.pasteUnderSelect()
   }
 
   /** Add as Frame on a Motif's tag: the Motif as a new Frame of the open Project, the library page, if up, going. */
   function onAddMotifAsFrame(id: string) {
     const motif = shelfFlow.shelf.value.find((each) => each.id === id)
     if (motif && frameFlow.placeMotif(motif)) showEditor()
-  }
-
-  /** Undo, which on touch also leaves paste mode: touch has no Escape (ticket 437, ADR 0016). */
-  function onUndo() {
-    if (touch.value) leavePasteMode()
-    undoStep()
   }
 
   /** A Selection (or hover) that no longer fits after a step or a size change changed the grid. */
@@ -469,27 +439,23 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** Whether Pick color from canvas is on (ticket 398); see pickColorAt. */
   const pickingColor = ref(false)
 
-  /** Whether the next Selection becomes the Frame (ticket 568), and which panel's Select a frame armed it: ended by the
-   * Selection being made, Escape or another tool. Armed from Export, Export opens again once it is set (ticket 0847). */
-  const selectingFrame = ref<FramingFrom>()
-
-  /** The framing drag is over, made or cancelled: its notice about dragging goes with it (ticket 0847). */
-  function endFraming() {
-    if (selectingFrame.value) dismissToast('select-frame')
-    selectingFrame.value = undefined
-  }
-
-  // Choosing a tool. Leaving Select drops the Selection, the Eraser included; its beads stay. Any tool leaves Mirror mode,
-  // the Mirror staying on (ADR 0082).
-  function onSelectTool(tool: Tool) {
-    pickingColor.value = false
-    endFraming()
-    mirror.marking.value = false
-    // Another tool leaves paste mode (Piece included, which leaveSelectTool spares); a second tap on Select does on
-    // touch.
-    if (tool !== 'select' || (touch.value && activeTool.value === 'select')) leavePasteMode()
-    selectTool(tool)
-  }
+  /** What happens between the Select tool's modes: Mirror mode, framing and paste mode. */
+  const selectModes = useSelectModesFlow({
+    ...flowDeps,
+    dismissToast,
+    announce: (message) => announce(message),
+    touch,
+    gesture,
+    mirror,
+    activeTool,
+    selectTool,
+    endColorPick: () => void (pickingColor.value = false),
+    undo: undoStep,
+    rotateSelection: () => rotateFlow.onRotate(),
+    setFrame: (frame) => frameFlow.setTo(frame),
+    openExport: () => overlays.showExport('strip-export'),
+  })
+  const { onSelectTool, onUndo } = selectModes
 
   /** Clear selection (Del, ticket 415): one Undo step. A Selection of every placed bead (Select all) is Delete all
    * instead, via its confirmation, so no finished row remains. */
@@ -512,200 +478,10 @@ function wireAppShell(services: Services, options: ShellOptions) {
     if (color) fillSelection(color)
   }
 
-  /** Frame from a Selection (ticket 415): the Frame becomes the Selection's rectangle. */
-  function onFrameFromSelection() {
-    if (selection.value) frameFlow.setTo(selectionFrame(selection.value))
-  }
-
-  /** Select a frame (ticket 568): Select is the tool, and the Selection the next drag makes is framed on release. From
-   * the Export panel, the panel comes back once the Frame is set (ticket 0847). On touch the notice names no Escape key:
-   * picking a tool cancels there (ticket 0954). */
-  function onSelectFrame(from: FramingFrom = 'frame') {
-    onSelectTool('select')
-    selectingFrame.value = from
-    showToast('select-frame', touch.value ? t.value.frame.selectFrameTouchHint : t.value.frame.selectFrameHint, 'info')
-  }
-
-  /** Select a Piece to make a Frame: Piece is the tool, and the Piece the next tap selects is framed at once, as the
-   * drag of Select a frame does. Same notices and Escape as that. */
-  function onSelectPieceFrame(from: FramingFrom = 'frame') {
-    onSelectTool('piece')
-    selectingFrame.value = from
-    showToast('select-frame', touch.value ? t.value.frame.selectPieceFrameTouchHint : t.value.frame.selectPieceFrameHint, 'info')
-  }
-
-  /** The end of a Select press: when the drag was made to set the Frame, the Frame is set to it; in Mirror mode its
-   * rectangle is the Mirror's Area at once (ADR 0082), the Selection gone and the tool before Mirror mode back (ticket
-   * 0845); a click that dragged nothing makes none. */
-  function endSelectPressFraming() {
-    endSelectPress()
-    if (mirror.marking.value && selection.value) {
-      const marked = lastMarked()
-      const area = marked?.asked ?? selectionFrame(selection.value)
-      resetSelection()
-      // A drag out and back to its bead asks one bead, which makes no Area, however big it would stick.
-      if (area.rows * area.columns > 1) {
-        mirror.makeFrom(area, marked?.from)
-        onSelectTool(toolBeforeMirror)
-      }
-      return
-    }
-    finishFraming()
-  }
-
-  /** Frames the Selection just made when it was made to set the Frame, the Selection gone after. */
-  function finishFraming() {
-    const from = selectingFrame.value
-    if (!from || !selection.value) return
-    endFraming()
-    onFrameFromSelection()
-    resetSelection()
-    if (from === 'export' && frameOf(currentProject())) overlays.showExport('strip-export')
-  }
-
-  // A tap of the Piece tool made the Selection: framing it needs no drag to end.
-  watch(selection, () => {
-    if (activeTool.value === 'piece') finishFraming()
-  })
-
   // An expanded Frame is all there is (ticket 1291): a Selection off it is let go, so nothing unseen is acted on.
   watch([expandedFrame, selection], () => {
     if (expandedFrame.value && selection.value && selectionLayer(selection.value) !== expandedFrame.value) clearSelectionAndHover()
   })
-
-  // Mirror mode runs under Select: whatever takes the tool elsewhere (a colour picked into Paint too) ends it.
-  watch(activeTool, (tool) => {
-    if (tool !== 'select') mirror.marking.value = false
-  })
-
-  /** The tool lit before Mirror mode, handed back once its drag has made the Area (ticket 0845). */
-  let toolBeforeMirror: Tool = 'paint'
-
-  /** Mirror mode (ADR 0082, ToolPill card): the Select tool's drag makes the Mirror's Area, the Selection and paste mode
-   * put away first. */
-  function enterMirrorMode() {
-    if (!mirror.marking.value) toolBeforeMirror = activeTool.value
-    onSelectTool('select')
-    leavePasteMode()
-    resetSelection()
-    mirror.marking.value = true
-  }
-
-  /** The Mirror tile or its key: Mirror mode on, or, while on, off for Paint as Escape does. */
-  function onMirrorTile() {
-    if (mirror.marking.value) onSelectTool('paint')
-    else enterMirrorMode()
-  }
-
-  /** Escape in Mirror mode falls to Paint, the Mirror kept; whether it was on. */
-  function leaveMirrorMode(): boolean {
-    if (!mirror.marking.value) return false
-    onSelectTool('paint')
-    return true
-  }
-
-  /** The margin's Mirror the whole Frame (MarginSheet card): the whole Frame becomes the Mirror and Mirror mode is on;
-   * pressed while it is there, the Mirror is closed. */
-  function onMirrorWholeFrame(frame: FrameId) {
-    if (mirror.onFrameOf(frame)) {
-      mirror.close()
-      return
-    }
-    mirror.placeWholeFrame(frame)
-    enterMirrorMode()
-  }
-
-  /** The Selection bar's Mirror (ADR 0082): the Selection's rectangle, a shape's bounding one, becomes the Mirror. */
-  function onMirrorSelection() {
-    if (!selection.value) return
-    mirror.makeFrom(selectionFrame(selection.value))
-    resetSelection()
-  }
-
-  /** Escape under Select: ends the framing drag too, which counts as the key being used. */
-  function backOutOfSelectOrFraming(): boolean {
-    const was = selectingFrame.value !== undefined
-    endFraming()
-    return backOutOfSelect() || was
-  }
-
-  /** Copy (ticket 437, ADR 0016): keeps the drawn beads, clears the Selection and arms paste mode under Select; with
-   * no drawn bead the bar's button is disabled and the shortcut does nothing (ticket 499). */
-  function onCopy() {
-    if (copySelected()) selectTool('select')
-  }
-
-  /** Cut (tickets 415, 447): copies and empties the Selection, then, as Copy does, arms paste mode under Select. */
-  function onCut() {
-    if (cutSelected()) selectTool('select')
-  }
-
-  /** The Paste tool and the Selection bar's Paste button (ticket 447): paste mode under Select, nothing stamped; it
-   * leaves Mirror mode. */
-  function onPasteMode() {
-    if (!armPaste()) return
-    mirror.marking.value = false
-    selectTool('select')
-  }
-
-  /** Turns the copy in paste mode (ticket 1376). Said aloud, and on touch in a toast too: with no hover there is no
-   * preview to show it until the tap. */
-  function onTurnPaste() {
-    if (!pasteProjectionActive.value) return
-    const message = fillBlanks(t.value.tools.pasteTurnedMessage, { angle: turnCopy() * 90 })
-    if (touch.value) showToast('paste-turned', message, 'info')
-    else announce(message)
-  }
-
-  /** `Shift+R` and Rotate: in paste mode there is no Selection, and they turn the copy. */
-  function onRotate() {
-    if (pasteProjectionActive.value) onTurnPaste()
-    else rotateFlow.onRotate()
-  }
-
-  /** Ctrl/Cmd+V (ticket 92) pastes at the pointer and, like Copy, leaves paste mode on under Select (ADR 0016), out of
-   * Mirror mode. */
-  function pasteAtCell(cell: GridPosition | undefined): boolean {
-    if (!pasteAtGesture(cell)) return false
-    mirror.marking.value = false
-    selectTool('select')
-    return true
-  }
-
-  /** Select all (ticket 414): selects the rectangle round every bead and makes Select the active tool, so the
-   * Selection can be copied, cut or resized at once. Nothing on an empty canvas. */
-  function onSelectAll() {
-    if (!selectAllBeads()) return
-    // Select and Piece share a Selection, so switching to Select keeps the one just made.
-    onSelectTool('select')
-  }
-
-  /** The Selection's handles or inside were pressed (ticket 414): the active tool decides what a tap inside does. With
-   * no Selection in Mirror mode they are the Mirror's Area's (ADR 0082), resized and moved the same way. An area's bar's
-   * move grip names its area (ticket 0808) and moves it whatever the tool, with no tap. */
-  function onSelectionPress(target: FramePress, cell: GridPosition, area?: SheetArea) {
-    if (area === 'mirror' || (!area && !selection.value && mirror.marking.value)) mirror.pressArea(target, cell)
-    else beginAdjust(target, cell, area ? undefined : activeTool.value === 'piece' ? 'piece' : 'select')
-  }
-
-  function onSelectionDrag(cell: GridPosition) {
-    if (mirror.holding()) mirror.dragArea(cell)
-    else dragAdjust(cell)
-  }
-
-  /** An arrow on an area's bar's move grip (ticket 0808): its area moves a bead that way, and the page doesn't scroll. */
-  function onAreaKey(event: KeyboardEvent, area: SheetArea) {
-    const step = ARROW_STEPS[event.key]
-    if (!step) return
-    event.preventDefault()
-    if (area === 'mirror') mirror.moveAreaBy(...step)
-    else moveSelectionBy(...step)
-  }
-
-  function onSelectionRelease() {
-    mirror.releaseArea()
-    endAdjust()
-  }
 
   /** Removing added colors from the Palette, one or all, each after a confirmation (tickets 228, 304, 0532). */
   const removeColor = useRemoveColorFlow({ ...flowDeps, palette, removeAdded, removeSection, paintedBeads, selectedColorId, onSelectColor })
@@ -775,7 +551,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     ...flowDeps,
     edit: editing,
     activeTool: () => activeTool.value,
-    endSelectPress: endSelectPressFraming,
+    endSelectPress: selectModes.endPress,
     cancelSelectPress,
     mirror: () => mirror.setting.value,
     onScreen: canvasOnScreen,
@@ -836,8 +612,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     pastePreviewCells,
     pastePreviewStamp,
     fillPreviewCells,
-    // In Mirror mode the same press marks out the Mirror's Area, refused on the Frame and leaving the clipboard alone.
-    beginSelectPress: (row, column, layer) => beginSelectPress(row, column, layer, mirror.marking.value),
+    beginSelectPress: selectModes.beginPress,
     extendSelection,
     tapPiece,
     beginOrCommitPress: (mode, color, row, column, layer) => {
@@ -848,7 +623,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     },
     paintStrokeCells,
     mirror: () => mirror.setting.value,
-    pasteAt: pasteAtCell,
+    pasteAt: selectModes.pasteAt,
     pickColorAt: pressPick,
     // Open in another tab (ticket 0937): the Canvas is read-only, and a press asks again whether to work here.
     readOnly: () => openElsewhere.value,
@@ -1281,29 +1056,29 @@ function wireAppShell(services: Services, options: ShellOptions) {
       pickingColor.value = false
       return was
     },
-    leaveMirrorMode,
+    leaveMirrorMode: selectModes.leaveMirrorMode,
     hasOpenLayer: () => hasOpenLayer(scope),
     anyDialogOpen: () => dialogs.open.value !== undefined,
-    backOutOfSelect: backOutOfSelectOrFraming,
+    backOutOfSelect: selectModes.backOutOfSelect,
     collapseFrame: backToCanvas,
     onUndo,
     onRedo,
     onSelectTool,
-    onSelectAll,
+    onSelectAll: selectModes.onSelectAll,
     onSelectColor,
     onClearSelection,
-    onCut,
-    onPasteMode,
-    onMirrorTile,
+    onCut: selectModes.onCut,
+    onPasteMode: selectModes.onPasteMode,
+    onMirrorTile: selectModes.onMirrorTile,
     onFillSelection,
-    onFrameFromSelection,
+    onFrameFromSelection: selectModes.onFrameFromSelection,
     onToggleRulers: toggleRulers,
     onToggleReferenceImage: referenceImage.toggleShown,
     onOpenShelf,
     onEditFrame: editFrame,
-    onCopy,
+    onCopy: selectModes.onCopy,
     pasteAtPointer,
-    onRotate,
+    onRotate: selectModes.onRotate,
     selectionInFinishedRows: () => rotateFlow.heldBack.value,
     selectionOnFrame: () => !!selection.value && !!currentProject() && isFrameLayer(selectionLayer(selection.value)),
     selectionExportable: () => !!selection.value && !!currentProject() && selectionExportable(currentProject()!, selection.value),
@@ -1499,9 +1274,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
       mirrorAdjusting: mirror.adjusting,
       onMirrorChange: mirror.update,
       onCloseMirror: mirror.close,
-      onMirrorTile,
-      onMirrorWholeFrame,
-      onMirrorSelection,
+      onMirrorTile: selectModes.onMirrorTile,
+      onMirrorWholeFrame: selectModes.onMirrorWholeFrame,
+      onMirrorSelection: selectModes.onMirrorSelection,
       onExportSelection: overlays.onOpenSelectionExport,
       onPillTileTap: pillTileNames.onPillTileTap,
       previewCells,
@@ -1514,29 +1289,29 @@ function wireAppShell(services: Services, options: ShellOptions) {
       selection,
       selectionRefusals,
       fillRefusals,
-      onSelectionPress,
-      onSelectionDrag,
-      onAreaKey,
-      onSelectionRelease,
+      onSelectionPress: selectModes.onSelectionPress,
+      onSelectionDrag: selectModes.onSelectionDrag,
+      onAreaKey: selectModes.onAreaKey,
+      onSelectionRelease: selectModes.onSelectionRelease,
       /** A finger that comes back onto the glass picks up the Select drag that slid off it (ticket 0805). */
       onSelectionResume: resumeSelectionDrag,
       pasteProjectionActive,
       hasClipboard,
-      onCopy,
-      onCut,
-      onPasteMode,
-      onTurnPaste,
+      onCopy: selectModes.onCopy,
+      onCut: selectModes.onCut,
+      onPasteMode: selectModes.onPasteMode,
+      onTurnPaste: selectModes.onTurnPaste,
       shelfRefusal: shelfFlow.refusal,
       onAddToShelf: () => void shelfFlow.add(),
       onClearSelection,
       onFillSelection,
       hasPaintColor,
-      onSelectAll,
-      onRotate,
+      onSelectAll: selectModes.onSelectAll,
+      onRotate: selectModes.onRotate,
       canRemoveSelectedLine: removeLine.canRemoveSelectedLine,
       onRemoveSelectedLine: removeLine.onRemoveSelectedLine,
       // The Frame and Row progress
-      onFrameFromSelection,
+      onFrameFromSelection: selectModes.onFrameFromSelection,
       settingFrame: frameFlow.settingFrame,
       settingFrames: frameFlow.settingFrames,
       // What the canvas shows in place of the open Project: a Piece held by its move grip where the release will leave
@@ -1721,8 +1496,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onRemoveFrame: frameFlow.remove,
       onBringFrameIntoView: frameFlow.bringIntoView,
       onFitFrame: frameFlow.fit,
-      onSelectFrame,
-      onSelectPieceFrame,
+      onSelectFrame: selectModes.onSelectFrame,
+      onSelectPieceFrame: selectModes.onSelectPieceFrame,
       onPlaceFrameFromStarter: frameFlow.placeFromStarter,
       /** Export this Frame (ticket 1222): the Export panel from the strip's button, the Frame picked in its dropdown. */
       onExportFrame: (frame: FrameId) => {

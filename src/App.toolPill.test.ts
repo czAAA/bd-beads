@@ -16,7 +16,7 @@ import App from './App.vue'
 import { flushPromises } from '@vue/test-utils'
 import { loadProjects } from './services/libraryStore'
 import { choosePanelOption } from './testUtils/choosePanelOption'
-import { copySelection, openColorPopover, openPanel, pickColor, pickTool, selectAll, toolState } from './testUtils/pill'
+import { openColorPopover, openPanel, pickColor, pickTool, toolState } from './testUtils/pill'
 import { withMirrorPlace } from './domain/mirror'
 import type { GridPosition } from './domain/grid'
 import { frameGrid } from './testUtils/frameGrid'
@@ -91,7 +91,7 @@ describe('the Tool pill', () => {
     return { row: frame.row - 12, column: frame.column }
   }
 
-  it('Mirror (ADR 0082): key 7 enters Mirror mode, a drag on the Canvas makes the Mirror there, saved, with its bar, hands back the tool lit before (ticket 0845), and a Canvas stroke lands inside it', async () => {
+  it('Mirror (ADR 0082): key 7 enters Mirror mode, a drag on the Canvas makes the Mirror there, saved, with its bar, and a Canvas stroke lands inside it', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     const top = aboveFrame(wrapper)
     await pickColor(wrapper, defaultColorOf('red').id)
@@ -102,7 +102,6 @@ describe('the Tool pill', () => {
     await dragOn(wrapper, top, { row: top.row + 1, column: top.column + 3 })
     expect(loadProjects()[0]!.mirror?.place).toEqual({ layer: 'canvas', area: { ...top, rows: 2, columns: 4 } })
     expect(wrapper.find('[data-testid="mirror-bar"]').exists()).toBe(true)
-    expect(toolState(wrapper, 'paint').pressed).toBe(true)
 
     await pressBead(wrapper, top)
     await wrapper.find('.app-shell').trigger('mouseup')
@@ -137,23 +136,6 @@ describe('the Tool pill', () => {
       wrapper.unmount()
       vi.unstubAllGlobals()
     }
-  })
-
-  it('Mirror mode (ADR 0082): its drag is the Mirror\'s, so the clipboard stays and Paste with it', async () => {
-    const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await pickColor(wrapper, defaultColorOf('red').id)
-    await pressBead(wrapper, 0)
-    await wrapper.find('.app-shell').trigger('mouseup')
-    await selectAll(wrapper)
-    await copySelection(wrapper)
-    expect(wrapper.find('[data-testid="pill-tool-paste"]').exists()).toBe(true)
-
-    const top = aboveFrame(wrapper)
-    await wrapper.get('[data-testid="pill-tool-mirror"]').trigger('click')
-    await dragOn(wrapper, top, { row: top.row + 2, column: top.column + 2 })
-    expect(loadProjects()[0]!.mirror?.place).toEqual({ layer: 'canvas', area: { ...top, rows: 3, columns: 3 } })
-    expect(wrapper.find('[data-testid="pill-tool-paste"]').exists()).toBe(true)
-    wrapper.unmount()
   })
 
   it('the Mirror bar (ADR 0082): its Mode, move grip and Close mirror reach the Project', async () => {

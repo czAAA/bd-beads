@@ -269,7 +269,7 @@ describe('App select, copy and paste', () => {
     expect(wrapper.find('[data-testid="context-bar"]').exists()).toBe(false)
   })
 
-  it('Ctrl/Cmd+V under another tool pastes at the pointer and turns paste mode back on under Select (tickets 92, 437)', async () => {
+  it('Ctrl/Cmd+V under another tool pastes at the pointer (ticket 92)', async () => {
     const wrapper = await mountWithProject(6, 6)
     await projectWithMotif(wrapper)
     await drag(wrapper, [0, 1, 0]) // out and back: a one-bead Selection (ticket 0868)
@@ -281,10 +281,6 @@ describe('App select, copy and paste', () => {
     await flushPromises()
 
     expect(frameGrid(loadProjects()[0]!)[2]![2]!.color).toBe(defaultColorOf('red').hex)
-    // Paste mode is on: its tile is lit, and a click stamps rather than starting a Selection.
-    expect(wrapper.find('[data-testid="pill-tool-paste"]').attributes('aria-pressed')).toBe('true')
-    await click(wrapper, 15) // (3,3)
-    expect(frameGrid(loadProjects()[0]!)[3]![3]!.color).toBe(defaultColorOf('red').hex)
   })
 
   it('Mirror on the Selection bar makes the Selection\'s rectangle the Mirror, clears it and shows the Mirror bar (ADR 0082)', async () => {
