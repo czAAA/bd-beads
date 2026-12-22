@@ -1,3 +1,5 @@
+import type { ImageRejection } from '../../domain/imageConversion'
+import type { ReferenceCorner } from '../../domain/referenceImage'
 import type { Translated } from '../translated'
 
 export const reference = {
@@ -32,7 +34,7 @@ export const reference = {
       tooLarge: 'over {maxSizeMb} MB',
       tooManyPixels: 'too big for this device to open',
       decodeFailed: 'it couldn\'t be read',
-    },
+    } satisfies Record<ImageRejection, string>,
     preparing: 'Preparing the picture…',
     /** For screen readers. */
     groupName: 'Reference image, {opacity}%, turned {angle}°',
@@ -41,7 +43,7 @@ export const reference = {
       'top-right': 'Resize from the top-right corner',
       'bottom-right': 'Resize from the bottom-right corner',
       'bottom-left': 'Resize from the bottom-left corner',
-    },
+    } satisfies Record<ReferenceCorner, string>,
     turn: 'Turn',
     turned: 'Turned {angle}°',
     moved: 'Moved',

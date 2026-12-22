@@ -1,3 +1,4 @@
+import type { Finish } from '../../domain/colorCatalog'
 import type { Translated } from '../translated'
 
 const colorNames: Record<string, string> = {
@@ -84,6 +85,7 @@ export const colors = {
     removeAllConfirmButton: 'Remove all',
     /** {code} is the maker's code, {query} the search text, {filters} the names of the filters that are on. */
     beadColors: {
+      /** {bead} is the Bead's label. */
       open: 'Add {bead} colors',
       info: 'About these colors',
       codeCount: 'codes: {count}',
@@ -133,7 +135,7 @@ export const colors = {
         rainbow: 'Rainbow',
         metallic: 'Metallic',
         plated: 'Plated',
-      },
+      } satisfies Record<Finish, string>,
     },
   },
   replaceBead: {

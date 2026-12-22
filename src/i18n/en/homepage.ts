@@ -1,3 +1,4 @@
+import type { ReleaseNoteKind } from '../../domain/notesFile'
 import type { Translated } from '../translated'
 
 export const homepage = {
@@ -116,7 +117,7 @@ export const homepage = {
     notFound: "There's no page at this address.",
     notFoundHomepage: 'Go to the Homepage',
   },
-  releaseNoteKinds: { new: 'New', changed: 'Changed', fixed: 'Fixed' },
+  releaseNoteKinds: { new: 'New', changed: 'Changed', fixed: 'Fixed' } satisfies Record<ReleaseNoteKind, string>,
 }
 
 export type HomepageTranslations = Translated<typeof homepage>

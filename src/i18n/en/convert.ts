@@ -1,5 +1,7 @@
 import type { ConvertStep } from '../../composables/import/useConvertSteps'
 import type { CropHandle } from '../../domain/convertSize'
+import type { ImageRejection } from '../../domain/imageConversion'
+import type { ReferenceCorner } from '../../domain/referenceImage'
 import type { Translated } from '../translated'
 
 export const convert = {
@@ -50,6 +52,7 @@ export const convert = {
       grid: {
         size: 'size',
         gridWidth: 'Grid width',
+        /** {n} is in picture pixels, as are {w} and {h} in `pillFree`. */
         pill: 'grid width · {n} px',
         gridWidthValue: 'Grid width in picture pixels',
         smaller: 'Narrower grid',
@@ -76,14 +79,16 @@ export const convert = {
         showWhole: 'Show the whole grid',
         backToOne: 'Back to one bead',
         turn: 'Turn the grid 90°',
+        /** Why a size can't go further: {long}, {short} and {n} count beads, down to `leastAcross`. */
         mostBeads: 'The most is {long} × {short} beads.',
         leastShort: 'The least is {n} bead on the short side.',
         mostAcross: 'The most is {n} beads across.',
         leastAcross: 'The least is {n} bead across.',
+        /** {w} and {h} count beads, {a} and {b} are the same sides in cm. */
         result: '{w} × {h} beads · {a} × {b} cm',
         locked: 'The Canvas\'s bead and technique: the beads go where the picture lies on the Canvas.',
         moveLoupe: 'Move the loupe',
-        corners: { 'top-left': 'Bead: top-left corner', 'top-right': 'Bead: top-right corner', 'bottom-right': 'Bead: bottom-right corner', 'bottom-left': 'Bead: bottom-left corner' },
+        corners: { 'top-left': 'Bead: top-left corner', 'top-right': 'Bead: top-right corner', 'bottom-right': 'Bead: bottom-right corner', 'bottom-left': 'Bead: bottom-left corner' } satisfies Record<ReferenceCorner, string>,
       },
       /** An overview per step, then one text per section, which is also that section's Info Tooltip. */
       stepInfo: {
@@ -240,7 +245,7 @@ export const convert = {
       tooLarge: 'That file is too big: at most {maxSizeMb} MB. Save it as JPEG and try again.',
       tooManyPixels: 'That picture is too big for this device to open. Make it smaller in a photo app and try again.',
       decodeFailed: 'That picture couldn\'t be read. Open it in a photo app, save it as PNG or JPEG and try again.',
-    },
+    } satisfies Record<ImageRejection, string>,
     createdToast: 'Project “{name}” made from your picture. It is kept in this browser.',
   },
 }

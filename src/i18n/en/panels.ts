@@ -1,6 +1,5 @@
 import type { Translated } from '../translated'
 
-/** A Technique setting's words. */
 export interface SettingWords {
   label: string
   less: string
