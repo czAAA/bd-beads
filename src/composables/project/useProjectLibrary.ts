@@ -68,7 +68,6 @@ export interface ProjectLibrary {
   workHere: () => void
 }
 
-/** `wasOpen` or not, decoded or sealed. */
 interface RemovedProject {
   project: HeldProject
   wasOpen: boolean
