@@ -8,22 +8,19 @@ import type { FlowDeps } from '../shell/flowDeps'
 
 export interface RotateSelectionFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'locale' | 'showToast'> {
   edit: EditFn
-  /** The Select tool's Selection: Rotate turns it, and the turned rectangle takes its place. */
   selection: Ref<Selection | undefined>
-  /** What the last Paste left for a quarter turn to line up with (spec 1374). */
+  /** What the last Paste left for a quarter turn to line up with. */
   pasted?: () => PastedStagger | undefined
   announce: (message: string) => void
   onUndo: () => void
 }
 
-// Rotate (CONTEXT.md, ADR 0052): a quarter turn of the Selection's beads about its centre as one drawing Edit, held back
-// where the Selection reaches into finished rows and trimmed where it lands on them (ticket 0647). The turned rectangle
-// becomes the Selection; a Message says when it covered beads, with Undo, or how many a Custom frame dropped (0594).
+// One drawing Edit about the Selection's centre (ADR 0052), held back where the Selection reaches into finished rows
+// and trimmed where it lands on them.
 export function useRotateSelectionFlow(deps: RotateSelectionFlowDeps) {
-  /** The turns running on one Selection, worked out from its beads as first selected (spec 1374). */
+  /** The turns running on one Selection, worked out from its beads as first selected. */
   let run: TurnRun | undefined
 
-  /** Whether the Selection reaches into finished rows, so Rotate shows disabled and saying why. */
   const heldBack = computed(() => {
     const selection = deps.selection.value
     const project = deps.currentProject()

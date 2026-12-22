@@ -8,20 +8,17 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { frameLabel } from '../../i18n/frameLabel'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What Rotate Frame needs from the app shell: the Edit path, the open Project, the announcer and its words. */
 export interface RotateFrameFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast'> {
   edit: EditFn
   announce: (message: string) => void
 }
 
-/** Rotate Frame (tickets 471, 0647, 0667, 1016, 1292, ADR 0052, 0079): the Frame a quarter turn on at once, one Edit,
- * its Row progress as it is. Each turn is counted before its Edit, so the surface shows it turning. */
+/** One Edit, its Row progress as it is. Each turn is counted before its Edit, so the surface shows it turning. */
 export function useRotateFrameFlow(deps: RotateFrameFlowDeps) {
-  /** How many times Rotate Frame has turned the Frame: what the Frame is seen turning by, never an Undo. */
+  /** What the Frame is seen turning by, never an Undo. */
   const frameTurns = ref(0)
-  /** The Frame the last press turned (ticket 1220): only that Frame is seen turning. */
+  /** Only the Frame the last press turned is seen turning. */
   const frameTurned = ref<FrameRef>()
-  /** A refused turn says which Frame it would meet (spec 1234): the same Message a move or resize into a margin gets. */
   function tellMet(project: Project, frame: FrameRef): void {
     const met = frameMetOnTurn(project, frame)
     if (!met) return
@@ -31,8 +28,7 @@ export function useRotateFrameFlow(deps: RotateFrameFlowDeps) {
     deps.showToast('frame-meets', fillBlanks(t.frame.meetsFrame, { name: at < 0 ? '' : frameLabel(t, frames[at]!, at) }), 'warning')
   }
 
-  /** Rotate Frame on the Frame named (ticket 1218), the first where none is named (the Frame panel's). Nothing
-   * turns where the turn would bring it into another Frame's margin. */
+  /** The first Frame where none is named. Nothing turns where the turn would bring it into another Frame's margin. */
   function onRotateFrame(given?: FrameRef): void {
     const project = deps.currentProject()
     const frame = given ?? firstFrameId(project)

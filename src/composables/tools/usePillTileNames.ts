@@ -5,15 +5,13 @@ import type { DevicePreferences } from '../../services/devicePreferences'
 import { pillTileAction } from '../shell/controlRegistry'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What a first tap's name needs: whether the pointer is a finger, the toasts, and where the named tiles are kept. */
 export interface PillTileNamesDeps extends Pick<FlowDeps, 'messages' | 'showToast'> {
-  /** A coarse pointer: a finger has no hover to show a Tooltip. */
+  /** A finger has no hover to show a Tooltip. */
   touch: Readonly<Ref<boolean>>
   preferences: DevicePreferences
 }
 
-/** On touch the first tap on each Tool pill tile says its Tooltip's name and line in a toast, as the Mirror tile's
- * armed toast does (ticket 0927): once per tile on this device, and never with a mouse. The tap still does its job. */
+/** Once per tile on this device, and never with a mouse. The tap still does its job. */
 export function usePillTileNames(deps: PillTileNamesDeps) {
   const named = deps.preferences.get('pillTilesNamed')
 

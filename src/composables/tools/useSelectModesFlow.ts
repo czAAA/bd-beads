@@ -29,13 +29,13 @@ export interface SelectModesDeps extends Pick<FlowDeps, 'currentProject' | 'mess
   endColorPick: () => void
   undo: () => void
   rotateSelection: () => void
-  /** Makes a Frame of the rectangle; it may be refused. */
+  /** May be refused. */
   setFrame: (frame: Rect) => void
   openExport: () => void
 }
 
-/** What happens between the Select tool's modes: marking out a Selection, Mirror mode (ADR 0082), framing (the next
- * Selection becomes a Frame) and paste mode (ADR 0016). */
+/** The modes: marking out a Selection, Mirror mode (ADR 0082), framing (the next Selection becomes a Frame) and
+ * paste mode (ADR 0016). */
 export function useSelectModesFlow(deps: SelectModesDeps) {
   const { gesture, mirror, activeTool, touch, selectTool } = deps
   const { selection } = gesture
@@ -57,7 +57,7 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
     selectTool(tool)
   }
 
-  /** Paste mode has been armed: it runs under Select, out of Mirror mode. */
+  /** Paste mode runs under Select, out of Mirror mode. */
   function pasteUnderSelect() {
     mirror.marking.value = false
     selectTool('select')
@@ -170,7 +170,7 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
     mirror.marking.value = true
   }
 
-  /** Escape in Mirror mode falls to Paint, the Mirror kept; whether it was on. */
+  /** Falls to Paint, the Mirror kept. Returns whether Mirror mode was on. */
   function leaveMirrorMode(): boolean {
     if (!mirror.marking.value) return false
     onSelectTool('paint')
@@ -196,15 +196,15 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
     gesture.clearSelection()
   }
 
-  /** Escape under Select; whether there was anything to end. */
+  /** Returns whether there was anything to end. */
   function backOutOfSelect(): boolean {
     const wasFraming = framingFrom.value !== undefined
     endFraming()
     return gesture.cancel() || wasFraming
   }
 
-  /** A press on an area's handles or inside: the Selection's, or with none in Mirror mode the Mirror's. A bar's move grip
-   * names its `area`, and moves it whatever the tool, with no tap. */
+  /** The Selection's, or with none in Mirror mode the Mirror's. A bar's move grip names its `area`, and moves it
+   * whatever the tool, with no tap. */
   function onSelectionPress(target: FramePress, cell: GridPosition, area?: SheetArea) {
     if (area === 'mirror' || (!area && !selection.value && mirror.marking.value)) mirror.pressArea(target, cell)
     else gesture.beginAdjust(target, cell, area ? undefined : activeTool.value === 'piece' ? 'piece' : 'select')
@@ -220,7 +220,7 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
     gesture.endAdjust()
   }
 
-  /** An arrow on an area's bar's move grip; the page doesn't scroll for it. */
+  /** The page doesn't scroll for the arrow. */
   function onAreaKey(event: KeyboardEvent, area: SheetArea) {
     const step = ARROW_STEPS[event.key]
     if (!step) return

@@ -13,37 +13,30 @@ import type { ReferenceCrop, ReferencePlace } from '../../domain/referenceImage'
 import { pressOnPicture } from '../../rendering/referenceCover'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** The Reference image as Pick color reads it: its stored bytes, where it lies and how tall it is drawn. */
 interface PickedPicture {
   blob: Blob
   place: ReferencePlace
-  /** The part of it that shows (ticket 1340): no color is taken from the rest. */
+  /** No color is taken from outside the part that shows. */
   crop?: ReferenceCrop
   height: number
 }
 
-/** What Pick color from Canvas needs from the shell. */
 export interface PickColorDeps extends Pick<FlowDeps, 'currentProject'> {
-  /** Whether Pick color from Canvas is armed: the next press on a bead takes its colour. */
   picking: Ref<boolean>
-  /** Chooses a colour as the paint colour; it joins the Palette, with its code when it has one, and the recent colours
-   * (tickets 398, 1119). */
+  /** The colour also joins the Palette and the recent colours. */
   onSelectCustomColor: (hex: string, code?: PaletteCode) => void
-  /** The Reference image while it is shown, else none (ticket 1119). Without it only beads are picked from. */
+  /** None while hidden. Without it only beads are picked from. */
   picture?: () => PickedPicture | undefined
   decodePixels?: (blob: Blob) => Promise<PixelData>
-  /** The Bead colors list's catalog of the Palette's Bead (ADR 0079), fetched on `load`. */
   beadColors?: { load: () => Promise<void>; catalog: Readonly<Ref<ColorCatalog | undefined>>; bead: Readonly<Ref<Bead | undefined>> }
 }
 
-/** Pick color from Canvas (ticket 398): the press that takes a bead's colour at its lift while the pick is armed (ticket
- * 1268). The Palette's button and the Radial toolbox arm it (ticket 1089). Where there is no bead, the shown Reference image's colour there,
- * matched to the nearest code of the Palette's Bead (ticket 1119). */
+/** A bead's colour is taken at the press's lift. Where there is no bead, the shown Reference image's colour there,
+ * matched to the nearest code of the Palette's Bead. */
 export function usePickColor(deps: PickColorDeps) {
   let reading: { blob: Blob; pixels: Promise<PixelData | undefined> } | undefined
 
-  /** Chooses the colour of the bead you see at a Canvas position, on the Canvas or in the Frame. An empty position
-   * changes nothing. Returns whether a colour was taken. */
+  /** The bead you see, on the Canvas or in the Frame. Returns whether a colour was taken. */
   function takeColorAt(row: number, column: number, layer?: Layer): boolean {
     const project = deps.currentProject()
     const hex = project ? beadColorAt(project, row, column, layer) : null
@@ -52,38 +45,36 @@ export function usePickColor(deps: PickColorDeps) {
     return true
   }
 
-  /** The armed press's pick: takes the bead's colour and ends the pick; on an empty position, the picture's under it
-   * once it is read. Nothing there keeps it armed. */
+  /** On an empty position, takes the picture's colour under it once it is read. Nothing there keeps the pick armed. */
   function pickColorAt(row: number, column: number, layer?: Layer): void {
     if (!deps.picking.value) return
     if (takeColorAt(row, column, layer)) deps.picking.value = false
     else void takePictureColorAt(row, column, layer)
   }
 
-  /** The armed press, noted until it lifts (ticket 1268): a press the Radial toolbox takes picks nothing, as a Fill. */
+  /** Noted until it lifts: a press the Radial toolbox takes picks nothing. */
   let pressed: { row: number; column: number; layer?: Layer } | undefined
 
-  /** A press while armed is noted for its lift; returns whether it was consumed, which is whenever the pick is armed. */
+  /** Returns whether the press was consumed, which is whenever the pick is armed. */
   function pressPick(row: number, column: number, layer?: Layer): boolean {
     if (!deps.picking.value) return false
     pressed = { row, column, layer }
     return true
   }
 
-  /** The noted press lifted: it takes the colour where it was pressed. */
   function liftPick(): void {
     const at = pressed
     pressed = undefined
     if (at) pickColorAt(at.row, at.column, at.layer)
   }
 
-  /** The noted press was dropped (a pinch, the ring, a cancelled pointer): nothing is taken and the pick stays armed. */
+  /** A pinch, the ring or a cancelled pointer: nothing is taken and the pick stays armed. */
   function dropPick(): void {
     pressed = undefined
   }
 
-  /** The picture's colour at the centre of the bead pressed, read from its bytes so its opacity never changes it, as the
-   * nearest bead colour; never the picture's own colour (ticket 1119). */
+  /** At the centre of the bead pressed, read from the picture's bytes so its opacity never changes it, as the
+   * nearest bead colour. */
   async function takePictureColorAt(row: number, column: number, layer?: Layer): Promise<void> {
     const project = deps.currentProject()
     const shown = deps.picture?.()
@@ -99,7 +90,7 @@ export function usePickColor(deps: PickColorDeps) {
     deps.picking.value = false
   }
 
-  /** The picture's pixels, decoded once per picture; one that fails to decode is tried again on the next press. */
+  /** Decoded once per picture; one that fails to decode is tried again on the next press. */
   function pixelsOf(blob: Blob): Promise<PixelData | undefined> {
     if (!deps.decodePixels) return Promise.resolve(undefined)
     if (reading?.blob === blob) return reading.pixels
@@ -114,9 +105,8 @@ export function usePickColor(deps: PickColorDeps) {
     return read.pixels
   }
 
-  /** The codes of the Palette's Bead in its size, discontinued ones left out, as Convert matches to; its default colors
-   * where it has no catalog or it can't be fetched. One Bead throughout: the catalog's and the default colors' are the
-   * Bead the code is named in (ticket 1226). */
+  /** Discontinued codes left out, as Convert matches to; the Bead's default colors where it has no catalog or it
+   * can't be fetched. */
   async function targetsFor(project: Project): Promise<readonly TargetColor[]> {
     await deps.beadColors?.load()
     const catalog = deps.beadColors?.catalog.value

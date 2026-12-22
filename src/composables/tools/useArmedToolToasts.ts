@@ -3,25 +3,21 @@ import type { Translations } from '../../i18n/translations'
 import { fillBlanks } from '../../domain/fillBlanks'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What the armed-mode toasts need: whether the pointer is a finger, the toasts, and the three modes that wait for a
- * tap on the Canvas. */
 export interface ArmedToolToastsDeps extends Pick<FlowDeps, 'messages' | 'showToast'> {
-  /** A coarse pointer: a finger has no cursor to show the mode. */
+  /** A finger has no cursor to show the mode. */
   touch: Readonly<Ref<boolean>>
   dismissToast: (id: string) => void
   mirrorMarking: () => boolean
-  /** Whether the Mirror has its Area: Mirror mode entered then has nothing to mark first. */
+  /** With an Area, Mirror mode has nothing to mark first. */
   mirrorOn: () => boolean
   picking: () => boolean
-  /** Whether the reference image is shown: Pick color then takes its color too (ticket 1119). */
+  /** Pick color then takes the reference image's color too. */
   pictureShown?: () => boolean
   pasteArmed: () => boolean
-  /** The Motif Paste mode is armed with, if it is one (spec 1284): its toast names it. */
+  /** The Motif Paste mode is armed with, if it is one. */
   pasteName?: () => string | undefined
 }
 
-/** On touch, a mode that waits for a tap on the Canvas says what to do next, as a mouse's cursor does (ticket 0845):
- * Mirror mode with no Area yet, paste mode, and Pick color from canvas. Each toast goes when its mode ends. */
 export function useArmedToolToasts(deps: ArmedToolToastsDeps) {
   const modes = [
     { id: 'mirror-armed', armed: () => deps.mirrorMarking() && !deps.mirrorOn(), text: (t: Translations) => t.tools.mirrorArmedHint },
