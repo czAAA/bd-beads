@@ -1,6 +1,6 @@
-import type { PrintTranslations } from '../translations/print'
+import type { Translated } from '../translated'
 
-export const print: PrintTranslations = {
+export const print = {
   quantities: {
     heading: 'Beads needed',
     noProjectMessage: 'Open a Project to see how many beads it needs',
@@ -9,28 +9,31 @@ export const print: PrintTranslations = {
     totalLabel: 'Total',
     showAll: 'Show all colors ({count})',
     showFewer: 'Show fewer',
+    /** {grams} is the average weight of one bead. */
     weightInfo:
       "This is bead count × about {grams} g per bead. The average is from the maker's beads per kilogram, or from seller listings where the maker gives none. Real beads vary by color and finish.",
     weightInfoLabel: 'How the weight is worked out',
+    /** {count} is the whole piece's total, {small} its 15/0 beads. */
     pieceTotal: 'These counts are one face of {faces}. Whole piece: {count} · 15/0: {small}',
     pieceLines: { triangles: 'Triangles', edgeBeads: 'Edge Beads', hingeBeads: 'Hinge Beads', tips: 'Triangle Tips', hingePins: 'Hinge Pins' },
     frontBackNote: 'These counts are the whole star, front and back.',
     paletteNote: 'Palette colors, not bead codes',
     paletteInfo:
       "Colors without a code are the Palette's own, picked on screen rather than from the Bead's color catalog, so no bead is named for them. A color picked from the color catalog shows its code here.",
+    /** `weightInfoLabel` once the note explains more than the weight. */
     infoLabel: 'About these counts',
   },
   print: {
+    /** As "60×80 · TOHO Cube 1.5mm · ≈ 9 × 12 cm". */
     metaLine: '{size} · {bead} · ≈ {estimate}',
     metaLineNoEstimate: '{size} · {bead}',
+    /** On page 1, when the chart is split over pages. */
     readParts: 'Lines: the chart parts, each on its own page with every row and column numbered.',
-    /** The Beads needed line that stands in for the table when it does not fit (ticket 0580). */
     beadsNeededSee: 'Beads needed: {summary} · see page {page}',
     columnColor: 'Color',
     columnCode: 'Code',
     columnBeads: 'Beads',
     columnGrams: 'Grams',
-    /** A part's pill on page 1: "part A · page 2", and the short form for a narrow part. */
     partPage: 'part {part} · page {page}',
     partPageShort: '{part} · p {page}',
     beadsNeeded: 'Beads needed',
@@ -41,19 +44,24 @@ export const print: PrintTranslations = {
     spares: 'Buy about 10% more for spares.',
     noColors: 'Nothing painted yet',
     byMaker: 'by {maker}',
+    /** Before the address, which isn't translated; `coverTag` goes under it. */
     madeWith: 'Made with',
     coverTag: 'Free bead pattern maker.',
     partArea: 'Part {part} · columns {columns} · rows {rows}',
     continuesBoth: 'Continues right on page {right}, below on page {below} →',
     continuesRight: 'Continues right on page {right} →',
     continuesBelow: 'Continues below on page {below} →',
+    /** When the parts continue on the next sheet, not to the right or below. */
     continuesOn: 'Continues on page {next} →',
     lastPart: 'Last part',
     keyOnPage: 'Colors on this page',
+    /** Words only: letters and numbers are not translated. */
     wordChart: {
       title: 'Row by row',
+      /** The key's item for an empty position, next to `*`. */
       empty: 'empty',
       nextRows: 'Rows {rows} on page {page} →',
+      /** {row} is 1 unless the rows are worked from the bottom or the right. */
       firstTop: 'Row {row} is at the top of the picture.',
       firstRight: 'Row {row} is at the right of the picture.',
       firstBottom: 'Row {row} is at the bottom of the picture.',
@@ -78,3 +86,5 @@ export const print: PrintTranslations = {
     },
   },
 }
+
+export type PrintTranslations = Translated<typeof print>

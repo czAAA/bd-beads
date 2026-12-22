@@ -1,6 +1,6 @@
 # Reference copy
 
-The copy approved for the Reference area's strings (`referenceImage`: `src/i18n/translations/reference.ts` and each language's `reference.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+The copy approved for the Reference area's strings (`referenceImage`: `src/i18n/en/reference.ts` and the same file of each language), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## Reference image copy (ticket 0790)
 

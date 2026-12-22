@@ -1,4 +1,4 @@
-import type { PrintTranslations } from '../translations/print'
+import type { PrintTranslations } from '../en/print'
 
 export const print: PrintTranslations = {
   quantities: {
@@ -24,13 +24,11 @@ export const print: PrintTranslations = {
     metaLine: '{size} · {bead} · ≈ {estimate}',
     metaLineNoEstimate: '{size} · {bead}',
     readParts: 'Лініі: часткі схемы, кожная на сваёй старонцы; усе рады і слупкі пранумараваны.',
-    /** The Beads needed line that stands in for the table when it does not fit (ticket 0580). */
     beadsNeededSee: 'Патрэбна бісеру: {summary} · гл. старонку {page}',
     columnColor: 'Колер',
     columnCode: 'Код',
     columnBeads: 'Бісерын',
     columnGrams: 'Грамы',
-    /** A part's pill on page 1: "part A · page 2", and the short form for a narrow part. */
     partPage: 'частка {part} · стар. {page}',
     partPageShort: '{part} · с. {page}',
     beadsNeeded: 'Патрэбна бісеру',

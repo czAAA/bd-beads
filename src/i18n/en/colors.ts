@@ -1,29 +1,31 @@
-import type { ColorsTranslations } from '../translations/colors'
+import type { Translated } from '../translated'
 
-export const colors: ColorsTranslations = {
-  colorNames: {
-    black: 'Black',
-    white: 'White',
-    red: 'Red',
-    orange: 'Orange',
-    yellow: 'Yellow',
-    green: 'Green',
-    teal: 'Teal',
-    blue: 'Blue',
-    purple: 'Purple',
-    pink: 'Pink',
-    brown: 'Brown',
-    grey: 'Gray',
-    beige: 'Beige',
-    gold: 'Gold',
-    silver: 'Silver',
-    crystal: 'Crystal',
-    iridescent: 'Iridescent',
-    lime: 'Lime',
-    aqua: 'Aqua',
-    navy: 'Navy',
-    copper: 'Copper',
-  },
+const colorNames: Record<string, string> = {
+  black: 'Black',
+  white: 'White',
+  red: 'Red',
+  orange: 'Orange',
+  yellow: 'Yellow',
+  green: 'Green',
+  teal: 'Teal',
+  blue: 'Blue',
+  purple: 'Purple',
+  pink: 'Pink',
+  brown: 'Brown',
+  grey: 'Gray',
+  beige: 'Beige',
+  gold: 'Gold',
+  silver: 'Silver',
+  crystal: 'Crystal',
+  iridescent: 'Iridescent',
+  lime: 'Lime',
+  aqua: 'Aqua',
+  navy: 'Navy',
+  copper: 'Copper',
+}
+
+export const colors = {
+  colorNames,
   palette: {
     pickerLabel: 'Palette colors',
     colorLabel: 'Color',
@@ -31,6 +33,7 @@ export const colors: ColorsTranslations = {
     redoButton: 'Redo',
     rotateButton: 'Rotate',
     customColorLabel: 'Custom color',
+    /** {finish} and {family} in the language's order. */
     catalogColorName: '{finish} {family}',
     customColors: 'Custom colors',
     addAnotherColor: 'Add another color',
@@ -38,6 +41,7 @@ export const colors: ColorsTranslations = {
     addTabCustom: 'Custom color',
     basicColors: 'Basic colors',
     addAllColors: 'Add all',
+    /** {section} is the catalog's own name. */
     codeInCatalog: '{section} code {code}',
     nudgeCoded: "Already in {section} as code {code}, so it's added a shade apart.",
     nudgeCustom: "Already in Custom colors, so it's added a shade apart.",
@@ -46,6 +50,7 @@ export const colors: ColorsTranslations = {
     removeSectionTitle: 'Remove the {section} colors?',
     removedSection: '{section} colors removed from the Palette.',
     wheelLabel: 'Hue and saturation',
+    /** {hue} is in degrees. */
     wheelValue: 'hue {hue}°, saturation {saturation}%',
     brightnessLabel: 'Brightness',
     hexLabel: 'Hex color',
@@ -64,7 +69,9 @@ export const colors: ColorsTranslations = {
     letterSwapped: '{name} is now {letter}. {other} had it and is now {otherLetter}.',
     removeConfirmTitle: 'Remove color?',
     removeConfirmMessage: '{hex} will leave the Palette.',
+    /** After `removeConfirmMessage`, when beads are painted in the color. */
     removeConfirmBeads: { one: 'The {count} bead painted in it goes too.', other: 'The {count} beads painted in it go too.' },
+    /** After `removeAllConfirmMessage`, when beads are painted in the colors. */
     removeAllConfirmBeads: { one: 'The {count} bead painted in them goes too.', other: 'The {count} beads painted in them go too.' },
     removeConfirmButton: 'Remove',
     removeCancelButton: 'Cancel',
@@ -75,13 +82,16 @@ export const colors: ColorsTranslations = {
       other: '{count} colors will leave the Palette.',
     },
     removeAllConfirmButton: 'Remove all',
+    /** {code} is the maker's code, {query} the search text, {filters} the names of the filters that are on. */
     beadColors: {
       open: 'Add {bead} colors',
       info: 'About these colors',
       codeCount: 'codes: {count}',
+      /** After `codeCount`, when not every code is shown. */
       firstShown: 'first {count} shown',
       approximateName: 'Approximate color',
       approximateBody: 'Made from the color family and the Finish. The real bead may look different.',
+      /** After a color's name. */
       approximateSuffix: ', approximate color',
       filters: 'Filters',
       filtersOn: 'Filters, {count} on',
@@ -93,7 +103,9 @@ export const colors: ColorsTranslations = {
       inPalette: 'In the Palette',
       discontinued: 'Discontinued',
       rowName: '{code}, {family}, {finish}',
+      /** {name} is `rowName`, {note} `discontinued`. */
       rowNote: '{name}, {note}',
+      /** {name} is `rowName`, down to `heldLabel`. */
       add: '{name}, add to the Palette',
       remove: '{name}, remove from the Palette',
       heldLabel: '{name}, in the Palette',
@@ -101,11 +113,13 @@ export const colors: ColorsTranslations = {
       noMatch: 'No code matches {query}.',
       noMatchFiltered: 'No {filters} codes match {query}.',
       noneFiltered: 'No {filters} codes.',
+      /** {sizes} is the code's sizes, {size} the Bead's. */
       otherSizes: '{code} exists in {sizes}, not in {size}.',
       colorFilter: 'Color',
       finishFilter: 'Finish',
       clearFilters: 'Clear filters',
       reportColor: 'Wrong or missing color?',
+      /** {name} is a filter's. */
       valueCount: '{name}, {count}',
       loading: 'Loading the colors…',
       failed: 'The colors could not be loaded.',
@@ -125,14 +139,20 @@ export const colors: ColorsTranslations = {
   replaceBead: {
     selectLabel: 'Replace bead',
     confirmTitle: 'Replace bead?',
+    /** {old} and {new} are the Bead's size in mm. */
     canvasMessage:
       'The Canvas\'s Bead changes from {old} to {new}. The Canvas will look different in proportion, but your design and its bead count stay exactly the same. You can undo this.',
+    /** {oldSize} and {newSize} are the Frame's Estimated size in mm. */
     frameMessage:
       'The Frame\'s Bead changes from {old} to {new}, so the Frame will be about {newSize} instead of {oldSize}. It will look different in proportion, but your design and its bead count stay exactly the same. You can undo this.',
+    /** For a Frame with a Looped fringe. */
     frameLoopsMessage:
       'The Frame\'s Bead changes from {old} to {new}, so the Frame will be about {newSize} instead of {oldSize}. A loop holds as many beads as fit it, so the number in each may change; beads that no longer fit are hidden, not lost. You can undo this.',
     confirmButton: 'Replace bead',
+    /** After the Project's own Bead when the catalog's Bead of the same id has changed. */
     outdatedPostfix: '(as saved)',
     cancelButton: 'Cancel',
   },
 }
+
+export type ColorsTranslations = Translated<typeof colors>

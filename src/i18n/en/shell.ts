@@ -1,14 +1,16 @@
-import type { ShellTranslations } from '../translations/shell'
+import type { Translated } from '../translated'
 
-export const shell: ShellTranslations = {
+export const shell = {
   app: {
     title: 'openbeads',
   },
   form: {
+    /** A split button's arrow: opens its other answers. */
     moreOptions: 'More options',
     nameLabel: 'Name',
     beadLabel: 'Bead',
     beadPicker: {
+      /** What the form's Bead Info button says. */
       hint: 'Sets size, weight and colors.',
       change: 'Change',
       close: 'Close',
@@ -30,20 +32,26 @@ export const shell: ShellTranslations = {
     unitCm: 'cm',
     makerNameLabel: "Maker's name",
     submit: 'Create Project',
+    /** Beside an optional field's label. */
     optional: 'optional',
     enterWidth: 'Enter a width.',
     enterHeight: 'Enter a height.',
     enterWholeBeads: 'Enter a whole number of beads.',
+    /** Between Create Project and Convert image. */
     or: 'or',
     pickStarter: 'Pick a starter',
+    /** The Estimated size when the unit is mm. */
     estimateBeads: '≈ {columns}×{rows} beads',
+    /** What a Project left unnamed is called. It ends in its number, as the other free names do. */
     unnamedProject: 'Project {number}',
     techniqueInfo: 'How the beads sit: in a grid on a loom, or offset rows in peyote and brick stitch.',
     techniqueInfoLabel: 'What Technique does',
     beadInfoLabel: 'What Bead does',
   },
+  /** For screen readers. */
   a11y: {
     toolsLandmark: 'Tools',
+    /** {colors} is `colorsCount`; `progressDone` follows while Row progress is on. */
     projectLabel: '{name}, {columns} by {rows} beads, {colors}',
     canvasLabel: '{name}, Canvas with no Frame, {colors}',
     colorsCount: { one: '{count} color', other: '{count} colors' },
@@ -68,9 +76,12 @@ export const shell: ShellTranslations = {
     canvasPlaceholder: 'No Project open yet',
     updateReady: 'Update ready',
     updateReload: 'Reload',
+    /** {count} is how many notes "Update ready" leaves out; it has no plural forms. */
     updateMore: "{count} more in What's new",
+    /** The dev site's host sign-in. Never "Sign in": that is the openbeads account's alone. */
     accessRunOut: 'Your access to this dev site has run out.',
     renewAccess: 'Renew access',
+    /** After `canvasPlaceholderHint`; `canvasPlaceholderPanTouch` on touch. */
     canvasPlaceholderPan: 'Drag the Canvas around while holding Space.',
     canvasDeleted: '“{name}” was deleted.',
     canvasDeletedHint: 'Open another from the Projects library, or make a new one.',
@@ -86,6 +97,7 @@ export const shell: ShellTranslations = {
     libraryUnopened: "The Projects on this device couldn't be opened. Reload to try again.",
     reload: 'Reload',
     workHere: 'Work here instead',
+    /** The Project panel's save state. */
     notSavedHere: 'Open in another tab: not saved here',
     toolsOff: 'Off while this Project is open in another tab. Work here instead to draw.',
   },
@@ -107,10 +119,12 @@ export const shell: ShellTranslations = {
     didNotOpen: '“{name}” didn\'t open last time.',
     removeButton: 'Remove',
     largeTitle: 'Open “{name}”?',
+    /** {count} is in millions. */
     largeMessage: '{count} million beads. Opening may be slow or fail.',
     openAnyway: 'Open anyway',
     cancelButton: 'Cancel',
   },
+  /** What an empty field says goes in it: a placeholder, never a value. */
   fields: {
     projectName: 'Project name',
     frameName: 'Frame name',
@@ -121,6 +135,9 @@ export const shell: ShellTranslations = {
     feedbackLooksLike: 'A color name or a hex',
     feedbackNote: 'Anything else',
     feedbackEmail: 'Your email',
+    /** Under a name edited in place. */
     tooLong: 'Use {max} characters or fewer.',
   },
 }
+
+export type ShellTranslations = Translated<typeof shell>

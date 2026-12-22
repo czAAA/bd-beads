@@ -1,6 +1,6 @@
-import type { AccountTranslations } from '../translations/account'
+import type { Translated } from '../translated'
 
-export const account: AccountTranslations = {
+export const account = {
   feedback: {
     titleGeneral: 'Send feedback',
     titleTranslation: 'Report a translation problem',
@@ -22,6 +22,7 @@ export const account: AccountTranslations = {
     looksLikeHint: 'In words or as a hex, such as dark teal or #1d5c63.',
     email: 'Email',
     emailHint: 'Only to ask you about this report.',
+    /** `emailHint` when the field starts as the signed-in account's email. */
     emailHintAccount: 'From your account. Only to ask you about this report.',
     messageRequired: 'Write a message.',
     shownRequired: 'Enter the text as it shows.',
@@ -70,17 +71,21 @@ export const account: AccountTranslations = {
     popover: 'Beta. This works and is ready to use, but we are still testing and improving it. Your use and feedback help: tell us what you find.',
     send: 'Send feedback',
   },
+  /** The words are Sign in and Sign out, the plans Free account and Pro. */
   account: {
     section: 'Account',
     signIn: 'Sign in',
     signOut: 'Sign out',
+    /** Under Sign in. */
     guestNote: 'Everything works without an account.',
+    /** Back from Google, until the account is known. */
     signingIn: 'Signing you in…',
     loadFailed: 'You are signed in, but your account could not be loaded yet. We will try again.',
     planFree: 'Free account',
     planPro: 'Pro',
     settingsLine: 'Your settings are the same on all your devices.',
     settingsInfoLabel: 'Which settings are the same on all your devices',
+    /** A setting added later changes this list, never `settingsLine`. */
     settingsInfo: 'Language and theme. Every other setting stays on this device.',
     purpose: 'Sign in to have the same language and theme on all your devices. Your Projects stay on this device.',
     keepsHeading: 'What openbeads keeps',
@@ -90,12 +95,15 @@ export const account: AccountTranslations = {
     continueWithGoogle: 'Continue with Google',
     openingGoogle: 'Opening Google…',
     firstTime: 'The first time you sign in, your free account is made.',
+    /** Above Cloudflare's widget, when it asks the person something. */
     oneMoreCheck: 'One more check before you sign in.',
+    /** Back from Google: the person said no there, something failed, new accounts are paused. */
     cancelled: 'You are not signed in: the sign-in was cancelled at Google.',
     failed: 'Signing in did not work. Try again.',
     paused: 'New accounts are paused. Try again later.',
     checkNotLoaded: 'The sign-in check could not load. A content blocker may be stopping it.',
     googleDidNotOpen: 'Google did not open. Try again.',
+    /** {time} is `waitSeconds` or `waitMinutes`. */
     unavailable: 'Signing in is temporarily unavailable. Try again in {time}.',
     waitSeconds: '{count} s',
     waitMinutes: '{count} min',
@@ -106,12 +114,18 @@ export const account: AccountTranslations = {
     deleteMessage: 'Your email address and your settings are deleted from openbeads, and every device is signed out. Your Projects stay on this device.',
     deleteConfirm: 'Delete account',
     deleted: 'Your account is deleted. Your Projects are still here.',
+    /** The session had already ended, so nothing was deleted. */
     deleteSignedOut: 'You were already signed out. Sign in again to delete your account.',
+    /** {time} is `waitSeconds` or `waitMinutes`. */
     deleteUnavailable: 'Deleting the account is temporarily unavailable. Try again in {time}.',
     deleteOffline: 'You are offline. Delete the account once you are back online.',
+    /** No answer came in time: the account may or may not be deleted. */
     deleteUnconfirmed: 'Could not confirm that the account is deleted. Check again in a moment.',
   },
   privacy: {
+    /** Above the English policy in the other languages, never shown in English. */
     englishOnly: 'This policy is in English.',
   },
 }
+
+export type AccountTranslations = Translated<typeof account>

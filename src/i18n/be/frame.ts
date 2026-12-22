@@ -1,4 +1,4 @@
-import type { FrameTranslations } from '../translations/frame'
+import type { FrameTranslations } from '../en/frame'
 
 export const frame: FrameTranslations = {
   frame: {
