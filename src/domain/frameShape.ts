@@ -16,14 +16,15 @@ export type FrameShapeId = 'triangle' | 'warpedSquare' | 'star' | 'kaleidocycle'
 
 /** A Custom frame's settings in numbers: Rounds from the centre (Triangle, Warped Square), Part size, the rounds of
  * each part (Star, Kaleidocycle), Rows from its point (Kite), or a Fringe earring's Width, Top rows, Fringe
- * length, in a V its Fringe step, and in a Looped fringe Loop drop in place of the length. */
+ * length, in a V or a Slanted fringe its Fringe step, and in a Looped fringe Loop drop in place of the length. */
 export type FrameSettingName = 'rounds' | 'partSize' | 'rows' | 'topWidth' | 'topRows' | 'fringeLength' | 'fringeStep' | 'loopDrop'
 
-/** How a Fringe earring's strands hang (ticket 0597): all one length, in a V, or as nested loops (ticket 1436). */
+/** How a Fringe earring's strands hang (ticket 0597): all one length, in a V, as nested loops (ticket 1436), or longer strand by
+ * strand from one side to the other (ticket 1432). */
 export type FringeStyle = FringeSettings['fringeStyle']
 
 /** The Fringe styles, in the order they are offered. */
-const FRINGE_STYLES: readonly FringeStyle[] = ['straight', 'v', 'looped']
+const FRINGE_STYLES: readonly FringeStyle[] = ['straight', 'v', 'looped', 'slanted']
 
 /** A Fringe earring's top shape (ticket 1433): a point, or a diamond. */
 export type TopShape = NonNullable<FringeSettings['topShape']>
@@ -141,9 +142,10 @@ const KITE_ROWS: FrameSetting = { id: 'rows', labelKey: 'rows', min: 4, max: 243
 const TOP_WIDTH: FrameSetting = { id: 'topWidth', labelKey: 'topWidth', min: 3, max: 75, step: 1, default: 7, lossOnChange: true }
 /** As many as its point needs, and no more: the top is always a point (ticket 0814). */
 const TOP_ROWS: FrameSetting = { id: 'topRows', labelKey: 'topRows', min: 3, max: 75, step: 1, default: 6, lossOnChange: true }
-const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 4, max: 200, step: 1, default: 12, lossOnChange: true, styles: ['straight', 'v'] }
-/** How many beads longer a V's strand is than its neighbour out from the middle (ticket 1431). */
-const FRINGE_STEP: FrameSetting = { id: 'fringeStep', labelKey: 'fringeStep', min: 1, max: 6, step: 1, default: DEFAULT_FRINGE_STEP, lossOnChange: true, styles: ['v'] }
+const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 4, max: 200, step: 1, default: 12, lossOnChange: true, styles: ['straight', 'v', 'slanted'] }
+/** How many beads longer a strand is than its neighbour: a V's out from the middle (ticket 1431), a Slanted fringe's
+ * toward the short side (ticket 1432). */
+const FRINGE_STEP: FrameSetting = { id: 'fringeStep', labelKey: 'fringeStep', min: 1, max: 6, step: 1, default: DEFAULT_FRINGE_STEP, lossOnChange: true, styles: ['v', 'slanted'] }
 /** How many beads of a loop hang straight on each side before it curves (ticket 1436); its most keeps the widest pair
  * under 30,000 beads. */
 const LOOP_DROP: FrameSetting = { id: 'loopDrop', labelKey: 'loopDrop', min: 0, max: 100, step: 1, default: 0, lossOnChange: true, styles: ['looped'] }
@@ -195,15 +197,16 @@ function strandsASide(width: number): number {
   return Math.floor((width - 1) / 2)
 }
 
-/** A Fringe earring's settings kept together: its top's (ticket 0814), and a V fringe's length moved with a changed Width,
- * a Fringe step for each strand the V gains or loses on a side, less the rows a diamond's middle strand then starts
- * lower (ticket 1433), so its outer strands keep their length and the V reaches the edges (tickets 0816, 1431). */
+/** A Fringe earring's settings kept together: its top's (ticket 0814), and Fringe length moved with a changed Width, a
+ * Fringe step for each strand a V gains or loses on a side (tickets 0816, 1431) or a Slanted fringe at all (1432), less
+ * the rows a diamond's middle strand then starts lower (1433), so the shortest strands keep their length. */
 function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
   const top = settledFringeTop(read, weave, before)
-  // Only a V has a Fringe step (`settingsIn`).
+  // Only a V and a Slanted fringe have a Fringe step (`settingsIn`).
   const step = read.fringeStep
   if (!step || !before || before.topWidth === top.topWidth) return top
-  const longer = (topWidth: number) => step * strandsASide(topWidth) - rowsUnder({ topWidth, topShape: read.topShape }, fringeTopOf(weave), strandsASide(topWidth))
+  const steps = (topWidth: number) => (read.fringeStyle === 'slanted' ? topWidth - 1 : strandsASide(topWidth))
+  const longer = (topWidth: number) => step * steps(topWidth) - rowsUnder({ topWidth, topShape: read.topShape }, fringeTopOf(weave), strandsASide(topWidth))
   const length = read.fringeLength! + longer(top.topWidth!) - longer(before.topWidth!)
   return { ...top, fringeLength: Math.min(FRINGE_LENGTH.max, Math.max(FRINGE_LENGTH.min, length)) }
 }
@@ -307,8 +310,8 @@ export function sizeSettingOf(frame: Pick<FrameSheet, 'shape'>): Readonly<FrameS
 /** A Custom frame's numbered settings by name. */
 type NumberedSettings = Partial<Record<FrameSettingName, number>>
 
-/** Those settings as read from a Frame, with the shape of the top they size. */
-type ReadSettings = NumberedSettings & Pick<FrameSettings, 'topShape'>
+/** Those settings as read from a Frame, with the shape of the top and the Fringe style they size. */
+type ReadSettings = NumberedSettings & Pick<FrameSettings, 'topShape' | 'fringeStyle'>
 
 /** A shape's numbered settings in the Fringe style a Frame has, all of them where the shape has no styles. */
 function settingsIn(shape: FrameShape, settings: FrameSettings | undefined): readonly FrameSetting[] {
@@ -322,13 +325,15 @@ function topShapeIn(shape: FrameShape, settings: FrameSettings | undefined): Pic
   return topShape ? { topShape } : {}
 }
 
-/** Each of a shape's numbered settings read within its range, its default where missing or no number, and its top shape. */
+/** Each of a shape's numbered settings read within its range, its default where missing or no number, its Fringe
+ * style and its top shape. */
 function readWithin(shape: FrameShape, settings: FrameSettings | undefined): ReadSettings {
   const numbers = settingsIn(shape, settings).map((setting) => {
     const stored = settings?.[setting.id]
     return [setting.id, typeof stored === 'number' && Number.isFinite(stored) ? Math.min(setting.max, Math.max(setting.min, Math.round(stored))) : setting.default]
   })
-  return { ...Object.fromEntries(numbers), ...topShapeIn(shape, settings) }
+  const fringeStyle = fringeStyleOf({ shape: shape.id, settings })
+  return { ...Object.fromEntries(numbers), ...(fringeStyle ? { fringeStyle } : {}), ...topShapeIn(shape, settings) }
 }
 
 /** The Weave a Custom frame of a shape is laid out in: its own, or its shape's first Technique. */

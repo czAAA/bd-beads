@@ -205,7 +205,8 @@ function roundThePair(letters: readonly (string | undefined)[], { pair }: SpineR
 function customWordChart(project: Project, order: RowOrder, ref: FrameRef): WordChart {
   const beads = beadsOfLayer(project, ref)!
   const frame = frameById(project, ref)
-  const earrings = frame && isPair(frame) ? (secondIsCopy(beads) ? 'copy' : 'two') : undefined
+  // A Slanted fringe's second earring is the first's reflection, never a copy, however they are painted (ticket 1432).
+  const earrings = frame && isPair(frame) ? (settingsOf(frame)!.fringeStyle !== 'slanted' && secondIsCopy(beads) ? 'copy' : 'two') : undefined
   let hasEmpty = false
   let parts = false
   let strands = false

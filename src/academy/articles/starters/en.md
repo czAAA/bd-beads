@@ -14,7 +14,7 @@ order: 2
 A Starter is a design for one Frame, drawn at the size you set. It comes in four groups:
 
 - **Shapes**: triangle, warped square, kite, star and kaleidocycle, woven in panels joined at seams. Each carries a **Beta** mark.
-- **Earrings**: a brick stitch top with a strand under each bead of the base row, with a straight fringe, a V fringe or a **Long V**, whose fringe falls to a steep point. In a **Looped fringe** the strands are nested loops, each joining two beads of the base row. A **Diamond top** narrows to a point again under its widest row, and the strands hang from its two lower edges.
+- **Earrings**: a brick stitch top with a strand under each bead of the base row, with a straight fringe, a V fringe or a **Long V**, whose fringe falls to a steep point. In a **Looped fringe** the strands are nested loops, each joining two beads of the base row. A **Diamond top** narrows to a point again under its widest row, and the strands hang from its two lower edges. A **Slanted fringe** grows longer strand by strand from one side to the other, and the second earring is its mirror image.
 - **Rings**: stripes, chevrons, diamonds or plaid.
 - **Bands**: the same four designs, as a strip for the wrist.
 

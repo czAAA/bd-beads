@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { frameIdIn } from '../testUtils/frameId'
 import { withLayers } from '../testUtils/layerFields'
+import { changeFrame } from './changeFrame'
 import { fringeLayout, SECOND_EARRING_COLUMN } from './frameLayout'
 import { frameLayoutOf, isPair, settingsOf } from './frameShape'
 import { shapedFrame } from './frameGeometryOf'
@@ -10,6 +11,7 @@ import { counterparts, MIRROR_OFF, type MirrorSetting } from './mirror'
 import { designSizes, starterBeadCount, starterById, starterProject } from './starters'
 import { findBead } from './beads'
 import { frameRowOrder } from './rowProgress'
+import type { Technique } from './weave'
 import { wordChartOf } from './wordChart'
 
 // A pair of earrings: one Fringe earring Frame with two earrings side by side; Mirror lays the second as the first's
@@ -96,6 +98,56 @@ describe('a pair of earrings', () => {
       for (const mode of ['mirror', 'repeat'] as const) {
         for (const { row, column } of frameLayoutOf(frameOf(pair)!)!.positions) expect(counterparts(sheet, inMode(mode), [{ row, column }]).dropped).toBe(0)
       }
+    })
+  })
+
+  describe('with a Slanted fringe, the second earring the first\'s reflection (ticket 1432)', () => {
+    const settings = { topWidth: 4, topRows: 4, fringeStyle: 'slanted', fringeLength: 12, fringeStep: 3 } as const
+    const slanted = (technique: Technique = 'brick', pair = true) => {
+      const open = pairProject()
+      const made = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { ...settings, topWidth: technique === 'peyote' ? 5 : 4, ...(pair ? { pair } : {}) }, centre: { row: 20, column: 20 }, weave: { technique } } }, frameIdIn(open))
+      if (made.kind !== 'changed') throw new Error(made.kind)
+      return made.project
+    }
+    const landed = (project: ReturnType<typeof slanted>, mode: MirrorSetting['mode'], row: number, column: number) => {
+      const { positions, dropped } = counterparts(layerSheet(project, frameIdIn(project)), inMode(mode), [{ row, column }])
+      return { on: positions.slice(1).map((each) => [each.row, each.column]), dropped }
+    }
+
+    it.each(['brick', 'peyote', 'loom'] as const)('is exact under Mirror mode across a %s pair', (technique) => {
+      const project = slanted(technique)
+      const positions = frameLayoutOf(shapedFrame(project, frameIdIn(project)))!.positions
+      expect(positions.filter(({ row, column }) => {
+        const { on, dropped } = landed(project, 'mirror', row, column)
+        return dropped > 0 || on.length !== 1 || (on[0]![1]! >= SECOND_EARRING_COLUMN) === (column >= SECOND_EARRING_COLUMN)
+      })).toEqual([])
+      expect(landed(slanted(), 'mirror', 1011, 3)).toEqual({ on: [[1011, second(0)]], dropped: 0 })
+    })
+
+    it('takes the first\'s beads strand by strand in Repeat mode, dropping those past the end of a shorter strand', () => {
+      // The strands hold 3, 6, 9, 12 beads and 12, 9, 6, 3.
+      expect(landed(slanted(), 'repeat', 1005, 2)).toEqual({ on: [[1005, second(2)]], dropped: 0 })
+      expect(landed(slanted(), 'repeat', 1006, 2)).toEqual({ on: [], dropped: 1 })
+      expect(landed(slanted(), 'repeat', 1002, second(0))).toEqual({ on: [[1002, 0]], dropped: 0 })
+      expect(landed(slanted(), 'repeat', 1003, second(0))).toEqual({ on: [], dropped: 1 })
+    })
+
+    it('skips a mirrored bead with no position under Mirror inside one earring', () => {
+      expect(landed(slanted('brick', false), 'mirror', 1002, 3)).toEqual({ on: [[1002, 0]], dropped: 0 })
+      expect(landed(slanted('brick', false), 'mirror', 1003, 3)).toEqual({ on: [], dropped: 1 })
+    })
+
+    it.each(['brick', 'peyote', 'loom'] as const)('writes out both %s earrings in the Word chart, each bead once, though painted alike or not at all', (technique) => {
+      const project = slanted(technique)
+      const alike = withLayers(project, { frame: { ...frameOf(project)!, beads: { 0: { 0: '#ff0000', [second(0)]: '#ff0000' } } }, letters: true, paletteLetters: { '#ff0000': 'A' } })
+      for (const each of [project, alike]) {
+        const chart = wordChartOf(each, frameIdIn(each))!
+        expect(chart).toMatchObject({ start: 'base', earrings: 'two' })
+        const counted = chart.rows.flatMap(({ runs }) => runs).reduce((sum, { count }) => sum + count, 0)
+        expect(counted).toBe(frameLayoutOf(shapedFrame(each, frameIdIn(each)))!.positions.length)
+      }
+      const strands = wordChartOf(project, frameIdIn(project))!.rows.filter(({ step }) => step?.kind === 'strand').map(({ runs }) => runs[0]!.count)
+      expect(strands).toEqual(technique === 'peyote' ? [1, 3, 6, 9, 12, 12, 9, 6, 3, 1] : [3, 6, 9, 12, 12, 9, 6, 3])
     })
   })
 

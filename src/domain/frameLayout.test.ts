@@ -563,6 +563,21 @@ describe('a Fringe earring (ticket 0597)', () => {
     expect(strandLengths(longV)).toEqual([28, 32, 36, 40, 44, 48, 44, 40, 36, 32, 28])
   })
 
+  it('grows a Slanted fringe a Fringe step a strand to its last, a pair\'s second earring the first\'s reflection (ticket 1432)', () => {
+    const slanted = (given = {}, woven?: FringeTop) => fringeLayout({ topWidth: 5, topRows: 5, fringeStyle: 'slanted', fringeLength: 20, fringeStep: 3, ...given }, woven)
+    expect(strandLengths(slanted())).toEqual([8, 11, 14, 17, 20])
+    expect(strandLengths(slanted({ pair: true }))).toEqual([8, 11, 14, 17, 20, 20, 17, 14, 11, 8])
+    // A short fringe keeps a bead on every strand.
+    expect(strandLengths(slanted({ fringeLength: 4 }))).toEqual([1, 1, 1, 1, 4])
+    const tops: FringeTop[] = [{ lines: 'shiftedRows', drop: 2, twoPasses: false }, { lines: 'rows', drop: 1, twoPasses: false }, { lines: 'columns', drop: 1, twoPasses: true }]
+    for (const woven of [undefined, ...tops]) {
+      const { positions, centre } = slanted({ pair: true }, woven)
+      const at = (x: number, y: number) => `${x.toFixed(6)}:${y.toFixed(6)}`
+      const places = new Set(positions.map(({ x, y }) => at(x, y)))
+      expect(positions.filter(({ x, y }) => !places.has(at(2 * centre.x - x, y)))).toEqual([])
+    }
+  })
+
   it('is one part with its strands, the top and the strands each a section, a Seam between, and no joins', () => {
     // A bead a row shallower than wide leaves the gap the Seam lies in.
     const layout = fringeLayout({ topWidth: 8, topRows: 5, fringeStyle: 'straight', fringeLength: 12 }, undefined, 0.8)

@@ -667,7 +667,62 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     })
   })
 
-  it('has a Fringe step of 1 to 6 in a V alone, 2 where none is saved (ticket 1431)', () => {
+  describe('with a Slanted fringe (ticket 1432)', () => {
+    const slanted = { topWidth: 10, topRows: 10, fringeStyle: 'slanted', fringeLength: 95, fringeStep: 3, pair: true } as const satisfies FrameSettings
+    const painted = (project: Project) => paintFrame(project, [...frameGeometryOf(project, frameIdIn(project)).positions()], RED)
+    const lengths = (project: Project) => {
+      const strands = new Map<number, number>()
+      for (const { row, column } of frameLayoutOf(frameOf(project)!)!.positions) if (row >= 1000) strands.set(column, (strands.get(column) ?? 0) + 1)
+      return [...strands.values()]
+    }
+    /** Every painted bead of one earring, measured from its own strand on the side a drag of `edge` leaves put. */
+    const placesOn = (project: Project, earringAt: number, edge: 'left' | 'right') => {
+      const geometry = frameGeometryOf(project, frameIdIn(project))
+      const kept = geometry.place({ row: 1000, column: 1000 * earringAt + (edge === 'left' ? frameOf(project)!.settings!.topWidth! - 1 : 0) })!.box
+      const places: string[] = []
+      forEachBead(frameOf(project)!.beads, (row, column) => {
+        if (Math.floor(column / 1000) !== earringAt) return
+        const { box } = geometry.place({ row, column })!
+        places.push(`${(box.x - kept.x).toFixed(2)}:${(box.y - kept.y).toFixed(2)}`)
+      })
+      return places.sort()
+    }
+    const dragged = (project: Project, edge: 'left' | 'right', by: number) => {
+      const frame = ownRect(project)
+      return edge === 'left' ? { ...frame, column: -by, columns: frame.columns + by } : { ...frame, columns: frame.columns + by }
+    }
+
+    it('moves Fringe length a Fringe step for each strand gained or lost, so the shortest keeps its length, within its range', () => {
+      const project = earring(slanted)
+      expect(Math.min(...lengths(project))).toBe(68)
+      for (const topWidth of [3, 9, 11, 20]) {
+        const changedTo = changed(project, { settings: { topWidth } })
+        expect(frameOf(changedTo)!.settings).toMatchObject({ topWidth, topRows: topWidth, fringeLength: 95 + 3 * (topWidth - 10) })
+        expect(Math.min(...lengths(changedTo))).toBe(68)
+      }
+      expect(frameOf(changed(project, { settings: { topWidth: 75 } }))!.settings!.fringeLength).toBe(200)
+    })
+
+    it.each(['left', 'right'] as const)('gains and loses strands on the side its %s handle drags, on both earrings, every other bead staying where it lay', (edge) => {
+      const project = painted(earring(slanted))
+      const wider = changed(project, { set: dragged(project, edge, 4) })
+      const narrower = changed(project, { set: dragged(project, edge, -4) })
+      expect([frameOf(wider), frameOf(narrower)].map((frame) => frame!.settings)).toEqual([{ ...slanted, topWidth: 12, topRows: 12, fringeLength: 101 }, { ...slanted, topWidth: 8, topRows: 8, fringeLength: 89 }])
+      for (const each of [0, 1]) {
+        expect(placesOn(wider, each, edge)).toEqual(placesOn(project, each, edge))
+        expect(placesOn(project, each, edge)).toEqual(expect.arrayContaining(placesOn(narrower, each, edge)))
+      }
+      expect(frameOf(changed(narrower, { set: dragged(narrower, edge, 4) }))!.beads).toEqual(frameOf(project)!.beads)
+    })
+
+    it('is saved with its style, every bead where it was', () => {
+      const project = paintFrame(earring(slanted), [base, { row: 1094, column: 9 }, { row: 1094, column: 1000 }], RED)
+      expect(beadCount(frameOf(project)!.beads)).toBe(3)
+      expect(frameOf(parseProjectsFile(serializeProject(project)).projects![0]!)).toEqual(frameOf(project))
+    })
+  })
+
+  it('has a Fringe step of 1 to 6 in a V, none in a straight fringe, 2 where none is saved (ticket 1431)', () => {
     const names = (project: Project) => settingValuesOf(frameOf(project)!).map(({ name }) => name)
     const v = earring({ ...settings, fringeStyle: 'v' })
     expect(names(earring({ ...settings, fringeStep: 4 }))).toEqual(['topWidth', 'topRows', 'fringeLength'])

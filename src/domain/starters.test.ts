@@ -45,7 +45,7 @@ describe('the Starter registry', () => {
       ['bands', 'bandDiamonds'],
     ])
     expect(STARTER_CATEGORIES[0]!.starters.map((starter) => starter.id)).toEqual(['triangle', 'warpedSquare', 'kite', 'star', 'kaleidocycle'])
-    expect(STARTER_CATEGORIES[1]!.starters.map((starter) => starter.id)).toEqual(['straightFringe', 'vFringe', 'longV', 'loopedFringe', 'diamondTop'])
+    expect(STARTER_CATEGORIES[1]!.starters.map((starter) => starter.id)).toEqual(['straightFringe', 'vFringe', 'longV', 'loopedFringe', 'diamondTop', 'slantedFringe'])
     expect(STARTER_CATEGORIES[2]!.starters.map((starter) => starter.id)).toEqual(['ringStripes', 'ringChevrons', 'ringDiamonds', 'ringPlaid'])
     expect(STARTER_CATEGORIES[3]!.starters.map((starter) => starter.id)).toEqual(['bandStripes', 'bandChevrons', 'bandDiamonds', 'bandPlaid'])
   })
@@ -268,6 +268,15 @@ describe('an Earring Starter (ticket 0597)', () => {
     expect(made).toMatchObject({ technique: 'brick', settings: { topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'v', fringeLength: 57, fringeStep: 2, pair: true } })
     expect(starterBeadCount(starter, asDesigned('diamondTop'), delica)).toBe(81 + 9 * 57)
     expect(sizesWith(starter, designSizes(starter), 'topWidth', 12)).toEqual({ topWidth: 12, topRows: 12, fringeLength: 57, fringeStep: 2 })
+  })
+
+  it('makes a Slanted fringe a whole point over strands from 68 to 95 beads, the shortest kept at any Width (ticket 1432)', () => {
+    const starter = starterById('slantedFringe')
+    const made = frameOf(starterProject(starter, { name: 'Drop', beadId, ...asDesigned('slantedFringe') }))!
+    expect(made).toMatchObject({ technique: 'brick', settings: { topWidth: 10, topRows: 10, fringeStyle: 'slanted', fringeLength: 95, fringeStep: 3, pair: true } })
+    expect(starterBeadCount(starter, asDesigned('slantedFringe'), delica)).toBe(55 + 5 * (68 + 95))
+    expect(beadCount(made.beads)).toBe(2 * (55 + 5 * (68 + 95)))
+    expect(sizesWith(starter, designSizes(starter), 'topWidth', 12)).toEqual({ topWidth: 12, topRows: 12, fringeLength: 101, fringeStep: 3 })
   })
 
   it('hangs a Looped fringe\'s loops with no straight beads, its sizes Width, Top rows and Loop drop (ticket 1436)', () => {
