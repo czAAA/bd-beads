@@ -799,6 +799,12 @@ describe('Add as Frame from a Motif on the Shelf', () => {
     expect(deps.announce).toHaveBeenCalledWith('Rose added as a Frame')
   })
 
+  it('gives the Frame its default name (ticket 1450)', () => {
+    const { deps, placeMotif } = setup(sized)
+    placeMotif(motif)
+    expect(framesOf(deps.harness.project)[1]!.name).toBe('Frame 2')
+  })
+
   it('adds nothing at the most Frames', () => {
     let full: Project = sized
     for (let made = 1; made < MAX_FRAMES; made += 1) full = withFrameSheet(full, { rows: 3, columns: 4, beads: {}, technique: 'loom' }, { frame: frameIdOf({ id: `more-${made}` }) })
@@ -940,6 +946,22 @@ describe('useFrameFlow with a Custom frame (ticket 0592)', () => {
     const { deps, setWeaveSetting } = setup(placed.project)
     setWeaveSetting(frameIdIn(placed.project), 'brickDrop', 2)
     expect(deps.showToast).toHaveBeenCalledWith('frame-odd-width', expect.stringContaining('Width is now 37: the widest a diamond top'), 'info')
+  })
+
+  it('says nothing of the Width when a Fringe earring\'s top keeps it in another Weave (ticket 1450)', () => {
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 5, topRows: 4, fringeStyle: 'straight', fringeLength: 9 }, centre: { row: 20, column: 30 } } }, frameIdIn(open))
+    if (placed.kind !== 'changed') throw new Error(placed.kind)
+    const { deps, setTechnique } = setup(placed.project)
+    setTechnique('peyote')
+    expect(frameOf(deps.harness.project)).toMatchObject({ technique: 'peyote', settings: { topWidth: 5 } })
+    expect(deps.showToast).not.toHaveBeenCalled()
+  })
+
+  it('says nothing of a Width for a Frame that is no Fringe earring (ticket 1450)', () => {
+    const { deps, setTechnique } = setup()
+    setTechnique('peyote')
+    expect(frameOf(deps.harness.project)!.technique).toBe('peyote')
+    expect(deps.showToast).not.toHaveBeenCalled()
   })
 
   it('announces the setting a Fringe earring\'s handle drove: its bottom handle Fringe length (ticket 0814)', () => {
