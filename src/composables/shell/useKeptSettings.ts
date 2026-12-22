@@ -2,21 +2,19 @@ import { onScopeDispose, watch } from 'vue'
 import { changedSince, KEPT_SETTING_NAMES, settingsStep, type AccountSettings, type DeviceSettings, type KeptSettingName, type KeptSettings, type KeptValue } from '../../domain/keptSettings'
 import type { AccountService } from '../../services/account'
 
-/** The device's settings kept in step, each read as it shows now and set the way the Menu sets it. */
+/** Each read as it shows now and set the way the Menu sets it. */
 export type DeviceSettingControls = { [N in KeptSettingName]: { value: () => KeptValue<N>; set: (value: KeptValue<N>) => void } }
 
-/** What keeping the settings in step needs from the account flow. */
 export interface KeptSettingsDeps {
   account: Pick<AccountService, 'settingChanged' | 'waitingSettings' | 'sendSettings' | 'onOnline'>
   device: DeviceSettingControls
-  /** Whether someone is signed in on this device; a Guest's settings stay on the device. */
+  /** A Guest's settings stay on the device. */
   signedIn: () => boolean
   /** Sending found the session ended: the device is a Guest's again. */
   onSignedOut: () => void
 }
 
-/** Calls `changed` at once for every change of the settings whose value is given here, however it was made: the
- * Menu, or anything else that sets one. */
+/** At once, for every change of the settings whose value is given here, however it was made. */
 function onSettingChange(
   values: { [N in KeptSettingName]?: () => KeptValue<N> },
   changed: <N extends KeptSettingName>(name: N, value: KeptValue<N>) => void,
@@ -28,9 +26,8 @@ function onSettingChange(
   KEPT_SETTING_NAMES.forEach(watchOne)
 }
 
-/** The Settings kept in step (ticket 1086, ADR 0014): a signed-in person's language and theme are the
- * same on all their devices. A change here is sent at once, or waits quietly until it can be; the account's settings
- * are taken through the Menu's own setters. No toast, no banner. */
+/** A change here is sent at once, or waits quietly until it can be; the account's settings are taken through the
+ * Menu's own setters. No toast, no banner (ADR 0014). */
 export function useKeptSettings(deps: KeptSettingsDeps) {
   /** The account's values on their way to the device: such a change is the account's, not the person's. */
   let arriving: Partial<DeviceSettings> = {}
@@ -40,8 +37,8 @@ export function useKeptSettings(deps: KeptSettingsDeps) {
 
   const shown = (): DeviceSettings => ({ language: deps.device.language.value(), theme: deps.device.theme.value() })
 
-  /** Puts the account's `values` on the device. They are all that is on its way now: one expected earlier that never
-   * came (a language that couldn't be fetched) is expected no more. */
+  /** `values` are all that is on its way now: one expected earlier that never came (a language that couldn't be
+   * fetched) is expected no more. */
   function take(values: Partial<DeviceSettings>) {
     arriving = { ...values }
     const takeOne = <N extends KeptSettingName>(name: N) => {
@@ -51,7 +48,7 @@ export function useKeptSettings(deps: KeptSettingsDeps) {
     KEPT_SETTING_NAMES.forEach(takeOne)
   }
 
-  /** Sends what waits, and `upload` with it. One send at a time: a change made meanwhile goes with the next. */
+  /** One send at a time: a change made meanwhile goes with the next. */
   async function send(upload: KeptSettings = {}): Promise<void> {
     if (sending || !deps.signedIn()) return
     const changes: KeptSettings = { ...upload, ...deps.account.waitingSettings() }
@@ -80,9 +77,9 @@ export function useKeptSettings(deps: KeptSettingsDeps) {
   onScopeDispose(deps.account.onOnline(() => void send()))
 
   return {
-    /** Sends what waits, if anything does: for when the tab is back and the account gave no answer of its own. */
+    /** For when the tab is back and the account gave no answer of its own. */
     sendWaiting: () => void send(),
-    /** Called as the account is asked who is signed in. Gives what takes the answer's settings: the account's win,
+    /** Called as the account is asked who is signed in; returns what takes the answer's settings. The account's win,
      * but for a change waiting here, and a setting the account lacks is sent from the device. An answer that may be
      * older than a change sent meanwhile is left alone. */
     asking(): (settings: AccountSettings | undefined) => void {
