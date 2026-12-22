@@ -446,6 +446,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     const diamondCases: typeof handleCases = [
       ['a diamond top', () => earring({ ...starter, topShape: 'diamond', fringeStyle: 'v', fringeLength: 24 }), 'top'],
       ['a 2-drop diamond top', () => changed(earring({ ...starter, topShape: 'diamond', fringeStyle: 'v', fringeLength: 40, fringeStep: 3 }), { techniqueSettings: { brickDrop: 2 } }), 'top'],
+      ['a Long diamond', () => earring({ topWidth: 7, topRows: 7, bodyRows: 6, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 30, tailLength: 8 }), 'top'],
     ]
 
     it.each(['left', 'right', 'top', 'bottom'] as const)('grows on the side its %s handle drags, every bead staying where it lay on the Canvas', (edge) => {
@@ -480,6 +481,14 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
         expect(frameOf(back)!.settings, `${name}, ${edge}`).toEqual(frameOf(project)!.settings)
         expect(frameOf(back)!.beads, `${name}, ${edge}`).toEqual(frameOf(project)!.beads)
       }
+    })
+
+    it('grows a Long diamond taller by its body from the top handle, both points kept whole and every bead staying where it lay (ticket 1435)', () => {
+      const project = paintedAll(earring({ topWidth: 7, topRows: 7, bodyRows: 4, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 30, tailLength: 8 }))
+      const grown = changed(project, { set: dragged(project, 'top', 2) })
+      expect(frameOf(grown)!.settings).toMatchObject({ topWidth: 7, topRows: 7, bodyRows: 6 })
+      expect(fromKeptEdge(grown, 'top')).toEqual(fromKeptEdge(project, 'top'))
+      expect(frameOf(changed(project, { set: dragged(project, 'top', -8) }))!.settings).toMatchObject({ topRows: 7, bodyRows: 0 })
     })
 
     it('grows on both sides a corner handle drags, every bead staying where it lay on the Canvas', () => {
@@ -670,6 +679,79 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
 
     it('is saved with its shape, every bead where it was', () => {
       const project = paintFrame(earring(diamond), [{ row: 507, column: 0 }, { row: 1008, column: 4 }, base], RED)
+      expect(frameOf(parseProjectsFile(serializeProject(project)).projects![0]!)).toEqual(frameOf(project))
+    })
+  })
+
+  describe('with a Long diamond top (ticket 1435)', () => {
+    const long = { topWidth: 15, topRows: 15, bodyRows: 14, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 70, tailLength: 28, pair: true } as const satisfies FrameSettings
+    const settingsIn = (project: Project) => frameOf(project)!.settings!
+    /** An earring's top woven in a Technique, made in brick stitch. */
+    const wovenIn = (technique: 'brick' | 'loom' | 'peyote', project: Project) => (technique === 'brick' ? project : changed(project, { technique }))
+    const rangeOf = (project: Project, id: string) => {
+      const { min, max } = settingValuesOf(frameOf(project)!).find(({ name }) => name === id)!
+      return [min, max]
+    }
+
+    it('has Body rows and Tail length of its own, no other top or fringe any', () => {
+      expect(settingValuesOf(frameOf(earring(long))!).map(({ name }) => name)).toEqual(['topWidth', 'topRows', 'bodyRows', 'fringeLength', 'tailLength'])
+      const other = earring({ ...long, topShape: 'diamond', fringeStyle: 'v' })
+      expect(settingValuesOf(frameOf(other)!).map(({ name }) => name)).toEqual(['topWidth', 'topRows', 'fringeLength', 'fringeStep'])
+      expect(Object.keys(settingsIn(other))).not.toContain('bodyRows')
+    })
+
+    it('steps Body rows two at a time in brick stitch, by its Drop, so both points meet them, and one at a time elsewhere', () => {
+      const project = earring(long)
+      expect([1, -1].map((by) => settingsIn(changed(project, { settings: { bodyRows: 14 + by } })).bodyRows)).toEqual([16, 12])
+      expect(rangeOf(project, 'bodyRows')).toEqual([0, 60])
+      const twoDrop = changed(project, { techniqueSettings: { brickDrop: 2 } })
+      expect([settingsIn(twoDrop).bodyRows, settingsIn(changed(twoDrop, { settings: { bodyRows: 13 } })).bodyRows]).toEqual([12, 16])
+      for (const technique of ['loom', 'peyote'] as const) expect(settingsIn(changed(changed(project, { technique }), { settings: { bodyRows: 15 } })).bodyRows, technique).toBe(15)
+    })
+
+    it('leaves Top rows to its point, and a point top without a body', () => {
+      expect(settingsIn(changed(earring(long), { settings: { topRows: 16 } }))).toMatchObject({ topWidth: 16, topRows: 16, bodyRows: 14 })
+      expect(settingsIn(earring({ ...settings, bodyRows: 14 }))).toEqual(settings)
+    })
+
+    it('hangs its tail no lower than leaves every strand beside it a bead', () => {
+      const project = earring(long)
+      const beside = (each: Project) => frameLayoutOf(frameOf(each)!)!.positions.filter(({ row, column }) => row >= 1000 && column === 0).length
+      expect(rangeOf(project, 'tailLength')).toEqual([1, 71])
+      expect(beside(changed(project, { settings: { tailLength: 200 } }))).toBe(1)
+      expect(settingsIn(changed(project, { settings: { fringeLength: 20 } }))).toMatchObject({ fringeLength: 20, tailLength: 21 })
+      // A shorter fringe than any tail fits stays long enough for one, however wide.
+      for (const technique of ['brick', 'loom', 'peyote'] as const) {
+        for (const topWidth of [3, 15, 75]) {
+          const short = wovenIn(technique, earring({ ...long, topWidth, topRows: 75, fringeLength: 4, pair: undefined }))
+          const { panels, positions } = frameLayoutOf(frameOf(short)!)!
+          const ends = panels.flatMap(({ strand }, panel) => (strand ? [positions.filter((each) => each.panel === panel).at(-1)!.row] : []))
+          expect(settingsIn(short).tailLength, `${technique}, ${topWidth} wide`).toBeGreaterThanOrEqual(1)
+          // A strand a side at least ends higher than the tail, none of them at the same bead.
+          expect(new Set(ends.slice(0, Math.ceil(ends.length / 2))).size, `${technique}, ${topWidth} wide`).toBe(Math.ceil(ends.length / 2))
+        }
+      }
+    })
+
+    it('stays whole as Width changes, its body and tail kept and the outer strands their length', () => {
+      const outer = (project: Project) => frameLayoutOf(frameOf(project)!)!.positions.filter(({ row, column }) => row >= 1000 && column === 0).length
+      for (const technique of ['brick', 'loom', 'peyote'] as const) {
+        const project = wovenIn(technique, earring(long))
+        const wider = changed(project, { settings: { topWidth: 21 } })
+        expect(settingsIn(wider), technique).toMatchObject({ topWidth: 21, bodyRows: 14, tailLength: 28 })
+        expect(outer(wider), technique).toBe(outer(project))
+      }
+    })
+
+    it('keeps each bead in its part as Body rows step', () => {
+      const project = paintFrame(earring(long), [{ row: 14, column: 0 }, { row: 513, column: 0 }, { row: 1014, column: 7 }], RED)
+      expect(beadCount(frameOf(project)!.beads)).toBe(3)
+      for (const bodyRows of [0, 20]) expect(frameOf(changed(project, { settings: { bodyRows } }))!.beads, `${bodyRows} rows`).toEqual(frameOf(project)!.beads)
+    })
+
+    it('is saved with its shape, every bead where it was', () => {
+      const project = paintFrame(earring(long), [{ row: -1000, column: 0 }, { row: -987, column: 13 }, { row: 513, column: 0 }, { row: 1083, column: 7 }], RED)
+      expect(beadCount(frameOf(project)!.beads)).toBe(4)
       expect(frameOf(parseProjectsFile(serializeProject(project)).projects![0]!)).toEqual(frameOf(project))
     })
   })

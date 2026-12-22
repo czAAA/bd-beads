@@ -167,6 +167,16 @@ describe('the Starter setup', () => {
     expect(text(wrapper, 'starter-size-label-fringeStep')).toContain('beads longer, strand by strand')
   })
 
+  it('says what a Long diamond\'s Body rows and Tail length count, and offers no other top any (ticket 1435)', async () => {
+    const wrapper = mountSetup('longDiamond')
+    expect(text(wrapper, 'starter-size-label-bodyRows')).toContain('full width, between the points')
+    expect(text(wrapper, 'starter-size-label-tailLength')).toContain('beads past the strands beside it')
+    expect(text(wrapper, 'starter-size-label-fringeLength')).toContain('beads, middle strand')
+    await press(wrapper, 'starter-size-increase-bodyRows')
+    expect(text(wrapper, 'starter-size-value-bodyRows')).toContain('16')
+    expect(mountSetup('diamondTop').find('[data-testid="starter-size-value-bodyRows"]').exists()).toBe(false)
+  })
+
   it('says an Arrowhead top\'s Lower rows narrow downward, its fringe worded as any V\'s, and offers no other top any (ticket 1434)', () => {
     const wrapper = mountSetup('arrowheadTop')
     expect(text(wrapper, 'starter-size-label-lowerRows')).toContain('narrowing downward')

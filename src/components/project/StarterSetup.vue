@@ -2,6 +2,7 @@
 import { computed, reactive, ref, toRef } from 'vue'
 import { findBead } from '../../domain/beads'
 import { NO_FRAME } from '../../domain/layerRecord'
+import { isDiamond } from '../../domain/frameLayout'
 import { followsWeave, frameShapeOf, techniquesOf, type FrameSettingName } from '../../domain/frameShape'
 import type { Project } from '../../domain/project'
 import { pieceFaceOf, wholePieceOf } from '../../domain/pieceFaces'
@@ -102,7 +103,7 @@ function sizeWords(size: StarterSize): { label: string; less: string; more: stri
   const { fringeLengthMiddle, fringeStepLower, fringeStepSlanted, ...sizeHints } = t.value.starters.sizeHints
   // Under a diamond's notch an outer strand may be the longest, and each hangs lower than its neighbour, not longer (ticket 1433).
   // A Slanted fringe grows from one side to the other, not toward its middle (ticket 1432).
-  const hints: Partial<Record<StarterSizeName, string>> = props.starter.topShape === 'diamond'
+  const hints: Partial<Record<StarterSizeName, string>> = isDiamond(props.starter.topShape)
     ? { ...sizeHints, fringeLength: fringeLengthMiddle, fringeStep: fringeStepLower }
     : props.starter.fringeStyle === 'slanted' ? { ...sizeHints, fringeStep: fringeStepSlanted } : sizeHints
   const us = fillBlanks(t.value.starters.sizeHints.ringSizeUs, { size: usRingSize(sizes.ringSize ?? size.default) })

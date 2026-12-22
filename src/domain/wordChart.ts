@@ -70,8 +70,9 @@ export interface WordChart {
   hasEmpty: boolean
   /** A Custom frame's start in place of the edge Row 1 is at (ticket 0594): rounds from the centre, rows from a Kite's
    * point, a Fringe earring's top from its base and then its strands (ticket 0597), or parts in making order and then
-   * their joins; `widest` where a Diamond or Arrowhead top's rows go up and then down from its widest (tickets 1433, 1434), `loops` where a Looped fringe's loops follow the base in place of strands (ticket 1436). */
-  start?: 'centre' | 'point' | 'base' | 'widest' | 'loops' | 'parts'
+   * their joins; `widest` where a Diamond or Arrowhead top's rows go up and then down from its widest (tickets 1433, 1434),
+   * `lowestWidest` where a Long diamond's Body rows make several as wide and they start at the lowest (ticket 1435), `loops` where a Looped fringe's loops follow the base in place of strands (ticket 1436). */
+  start?: 'centre' | 'point' | 'base' | 'widest' | 'lowestWidest' | 'loops' | 'parts'
   /** A pair of earrings (a Fringe earring made twice): `copy` when the second is an exact copy of the first, so only the
    * first is written and a note says to make it twice; `two` when they differ, both written, one after the other. */
   earrings?: 'copy' | 'two'
@@ -205,8 +206,9 @@ function roundThePair(letters: readonly (string | undefined)[], { pair }: SpineR
 function customWordChart(project: Project, order: RowOrder, ref: FrameRef): WordChart {
   const beads = beadsOfLayer(project, ref)!
   const frame = frameById(project, ref)
+  const settings = frame && settingsOf(frame)
   // A Slanted fringe's second earring is the first's reflection, never a copy, however they are painted (ticket 1432).
-  const earrings = frame && isPair(frame) ? (settingsOf(frame)!.fringeStyle !== 'slanted' && secondIsCopy(beads) ? 'copy' : 'two') : undefined
+  const earrings = frame && isPair(frame) ? (settings!.fringeStyle !== 'slanted' && secondIsCopy(beads) ? 'copy' : 'two') : undefined
   let hasEmpty = false
   let parts = false
   let strands = false
@@ -238,7 +240,7 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
     rows,
     lastNumber: rows.length,
     hasEmpty,
-    start: parts && !earrings ? 'parts' : loops ? 'loops' : strands ? (frame && settingsOf(frame)?.topShape ? 'widest' : 'base') : first?.kind === 'row' ? 'point' : 'centre',
+    start: parts && !earrings ? 'parts' : loops ? 'loops' : strands ? (!settings?.topShape ? 'base' : settings.bodyRows ? 'lowestWidest' : 'widest') : first?.kind === 'row' ? 'point' : 'centre',
     ...(earrings ? { earrings } : {}),
   }
 }

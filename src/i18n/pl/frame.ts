@@ -135,8 +135,10 @@ export const frame: FrameTranslations = {
       topWidth: { label: 'Szerokość', less: 'O koralik mniej w najszerszym rzędzie', more: 'O koralik więcej w najszerszym rzędzie', summary: { one: 'szerokość {count}', few: 'szerokość {count}', many: 'szerokość {count}', other: 'szerokość {count}' }, announce: 'Szerokość: {count}' },
       topRows: { label: 'Rzędy góry', less: 'O jeden rząd mniej', more: 'O jeden rząd więcej', summary: { one: '{count} rząd góry', few: '{count} rzędy góry', many: '{count} rzędów góry', other: '{count} rzędu góry' }, announce: 'Rzędy góry: {count}' },
       lowerRows: { label: 'Dolne rzędy', less: 'O jeden rząd mniej', more: 'O jeden rząd więcej', summary: { one: '{count} dolny rząd', few: '{count} dolne rzędy', many: '{count} dolnych rzędów', other: '{count} dolnego rzędu' }, announce: 'Dolne rzędy: {count}' },
+      bodyRows: { label: 'Środkowe rzędy', less: 'Mniej rzędów', more: 'Więcej rzędów', summary: { one: '{count} środkowy rząd', few: '{count} środkowe rzędy', many: '{count} środkowych rzędów', other: '{count} środkowego rzędu' }, announce: 'Środkowe rzędy: {count}' },
       fringeLength: { label: 'Długość frędzli', less: 'O koralik krócej', more: 'O koralik dłużej', summary: { one: 'frędzle {count}', few: 'frędzle {count}', many: 'frędzle {count}', other: 'frędzle {count}' }, announce: 'Długość frędzli: {count}' },
       fringeStep: { label: 'Skok frędzli', less: 'O koralik łagodniej', more: 'O koralik bardziej stromo', summary: { one: 'skok {count}', few: 'skok {count}', many: 'skok {count}', other: 'skok {count}' }, announce: 'Skok frędzli: {count}' },
+      tailLength: { label: 'Długość ogona', less: 'O koralik krócej', more: 'O koralik dłużej', summary: { one: 'ogon {count}', few: 'ogon {count}', many: 'ogon {count}', other: 'ogon {count}' }, announce: 'Długość ogona: {count}' },
       loopDrop: { label: 'Opad pętli', less: 'O koralik krócej', more: 'O koralik dłużej', summary: { one: 'opad pętli {count}', few: 'opad pętli {count}', many: 'opad pętli {count}', other: 'opad pętli {count}' }, announce: 'Opad pętli: {count}' },
       rounds: {
         label: 'Okrążenia',

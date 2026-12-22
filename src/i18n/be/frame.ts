@@ -135,8 +135,10 @@ export const frame: FrameTranslations = {
       topWidth: { label: 'Шырыня', less: 'На бісерынку менш у самым шырокім радзе', more: 'На бісерынку больш у самым шырокім радзе', summary: { one: 'шырыня {count}', few: 'шырыня {count}', many: 'шырыня {count}', other: 'шырыня {count}' }, announce: 'Шырыня: {count}' },
       topRows: { label: 'Рады верху', less: 'На адзін рад менш', more: 'На адзін рад больш', summary: { one: '{count} рад верху', few: '{count} рады верху', many: '{count} радоў верху', other: '{count} рада верху' }, announce: 'Радоў верху: {count}' },
       lowerRows: { label: 'Ніжнія рады', less: 'На адзін рад менш', more: 'На адзін рад больш', summary: { one: '{count} ніжні рад', few: '{count} ніжнія рады', many: '{count} ніжніх радоў', other: '{count} ніжняга рада' }, announce: 'Ніжніх радоў: {count}' },
+      bodyRows: { label: 'Сярэднія рады', less: 'Менш радоў', more: 'Больш радоў', summary: { one: '{count} сярэдні рад', few: '{count} сярэднія рады', many: '{count} сярэдніх радоў', other: '{count} сярэдняга рада' }, announce: 'Сярэдніх радоў: {count}' },
       fringeLength: { label: 'Даўжыня махраў', less: 'На бісерынку карацей', more: 'На бісерынку даўжэй', summary: { one: 'махры {count}', few: 'махры {count}', many: 'махры {count}', other: 'махры {count}' }, announce: 'Даўжыня махраў: {count}' },
       fringeStep: { label: 'Крок махраў', less: 'На бісерынку палажэй', more: 'На бісерынку стрымчэй', summary: { one: 'крок {count}', few: 'крок {count}', many: 'крок {count}', other: 'крок {count}' }, announce: 'Крок махраў: {count}' },
+      tailLength: { label: 'Даўжыня хваста', less: 'На бісерынку карацей', more: 'На бісерынку даўжэй', summary: { one: 'хвост {count}', few: 'хвост {count}', many: 'хвост {count}', other: 'хвост {count}' }, announce: 'Даўжыня хваста: {count}' },
       loopDrop: { label: 'Спуск петляў', less: 'На бісерынку карацей', more: 'На бісерынку даўжэй', summary: { one: 'спуск петляў {count}', few: 'спуск петляў {count}', many: 'спуск петляў {count}', other: 'спуск петляў {count}' }, announce: 'Спуск петляў: {count}' },
       rounds: {
         label: 'Кругі',

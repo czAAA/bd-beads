@@ -135,8 +135,10 @@ export const frame: FrameTranslations = {
       topWidth: { label: 'Ширина', less: 'На бисеринку меньше в самом широком ряду', more: 'На бисеринку больше в самом широком ряду', summary: { one: 'ширина {count}', few: 'ширина {count}', many: 'ширина {count}', other: 'ширина {count}' }, announce: 'Ширина: {count}' },
       topRows: { label: 'Ряды верха', less: 'На один ряд меньше', more: 'На один ряд больше', summary: { one: '{count} ряд верха', few: '{count} ряда верха', many: '{count} рядов верха', other: '{count} ряда верха' }, announce: 'Рядов верха: {count}' },
       lowerRows: { label: 'Нижние ряды', less: 'На один ряд меньше', more: 'На один ряд больше', summary: { one: '{count} нижний ряд', few: '{count} нижних ряда', many: '{count} нижних рядов', other: '{count} нижнего ряда' }, announce: 'Нижних рядов: {count}' },
+      bodyRows: { label: 'Средние ряды', less: 'Меньше рядов', more: 'Больше рядов', summary: { one: '{count} средний ряд', few: '{count} средних ряда', many: '{count} средних рядов', other: '{count} среднего ряда' }, announce: 'Средних рядов: {count}' },
       fringeLength: { label: 'Длина бахромы', less: 'На бисеринку короче', more: 'На бисеринку длиннее', summary: { one: 'бахрома {count}', few: 'бахрома {count}', many: 'бахрома {count}', other: 'бахрома {count}' }, announce: 'Длина бахромы: {count}' },
       fringeStep: { label: 'Шаг бахромы', less: 'На бисеринку положе', more: 'На бисеринку круче', summary: { one: 'шаг {count}', few: 'шаг {count}', many: 'шаг {count}', other: 'шаг {count}' }, announce: 'Шаг бахромы: {count}' },
+      tailLength: { label: 'Длина хвоста', less: 'На бисеринку короче', more: 'На бисеринку длиннее', summary: { one: 'хвост {count}', few: 'хвост {count}', many: 'хвост {count}', other: 'хвост {count}' }, announce: 'Длина хвоста: {count}' },
       loopDrop: { label: 'Спуск петель', less: 'На бисеринку короче', more: 'На бисеринку длиннее', summary: { one: 'спуск петель {count}', few: 'спуск петель {count}', many: 'спуск петель {count}', other: 'спуск петель {count}' }, announce: 'Спуск петель: {count}' },
       rounds: {
         label: 'Круги',

@@ -1,0 +1,18 @@
+{
+  "id": "longDiamond",
+  "shape": "fringeEarring",
+  "weave": {"technique": "brick"},
+  "measure": "frame",
+  "pair": true,
+  "fringeStyle": "tail",
+  "topShape": "longDiamond",
+  "pattern": "fox",
+  "palette": {"ground": "DB310", "body": "DB1221", "accent": "DB233", "tip": "DB741"},
+  "sizes": [
+    {"id": "topWidth", "default": 15},
+    {"id": "topRows", "caption": false, "default": 15},
+    {"id": "bodyRows", "caption": false},
+    {"id": "fringeLength", "default": 70},
+    {"id": "tailLength", "caption": false}
+  ]
+}

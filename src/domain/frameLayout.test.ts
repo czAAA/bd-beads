@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import chart from './fixtures/warpedSquareChart.json'
-import { fringeLayout, kaleidocycleLayout, type FringeTop, kiteLayout, layoutNeighbors, layoutPositionAt, roundsLayout, starLayout, type FrameLayout, type LayoutPoint, type LayoutPosition } from './frameLayout'
+import { fringeLayout, fringePointRows, kaleidocycleLayout, type FringeTop, kiteLayout, layoutNeighbors, layoutPositionAt, roundsLayout, starLayout, type FrameLayout, type LayoutPoint, type LayoutPosition } from './frameLayout'
 
 /** A Delica 11/0's depth across the thread over its pitch along it (1.6 mm over 1.3 mm). */
 const DELICA = 1.6 / 1.3
@@ -732,6 +732,64 @@ describe('a Fringe earring (ticket 0597)', () => {
       expect(strandTop(tall).y - pointBase(tall).y).toBeCloseTo(strandTop(point).y - pointBase(point).y + 2)
       // A taller body keeps the rows of the shorter one.
       expect([...names(tall)].every((key) => names(earring('straight', 6, 6 + 4)).has(key))).toBe(true)
+    })
+  })
+
+  describe('with a Long diamond top and its tail (ticket 1435)', () => {
+    const [BRICK, TWO_DROP]: FringeTop[] = [1, 2].map((drop) => ({ lines: 'shiftedRows', drop, twoPasses: false }))
+    const [PEYOTE, THREE_DROP]: FringeTop[] = [1, 3].map((drop) => ({ lines: 'columns', drop, twoPasses: true }))
+    const LOOM: FringeTop = { lines: 'rows', drop: 1, twoPasses: false }
+    const long = (topWidth: number, bodyRows: number, woven: FringeTop = BRICK!, depth = 1, given = {}) =>
+      fringeLayout({ topWidth, topRows: fringePointRows(topWidth, woven), bodyRows, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 40, tailLength: 10, ...given }, woven, depth)
+    const strandsOf = (layout: FrameLayout) => layout.panels.flatMap((panel, index) => (panel.strand ? [layout.positions.filter((position) => position.panel === index)] : []))
+
+    it('draws a diamond out by its Body rows, as wide as its widest row between two whole points', () => {
+      const lines = (layout: FrameLayout) => {
+        const ys = [...new Set(top(layout).map(({ y }) => y))].sort((a, b) => a - b)
+        return ys.map((y) => top(layout).filter((bead) => bead.y === y).length)
+      }
+      expect(lines(long(5, 4))).toEqual([1, 2, 3, 4, 5, 4, 5, 4, 5, 4, 3, 2, 1])
+      expect(lines(long(3, 4, TWO_DROP))).toEqual([1, 1, 2, 2, 3, 3, 2, 2, 3, 3, 2, 2, 1, 1])
+      expect(lines(long(5, 3, LOOM))).toEqual([1, 3, 5, 5, 5, 5, 3, 1])
+      const columns = long(7, 3, PEYOTE)
+      expect([0, 1, 2, 3, 4, 5, 6].map((column) => top(columns).filter((bead) => bead.column === column).length)).toEqual([4, 6, 8, 10, 8, 6, 4])
+      const plain = fringeLayout({ topWidth: 9, topRows: 9, topShape: 'diamond', fringeStyle: 'tail', fringeLength: 40, tailLength: 10 })
+      expect(long(9, 0).positions).toEqual(plain.positions)
+    })
+
+    it('keeps every point and strand bead\'s name as Body rows change, the body\'s counted from its lowest', () => {
+      const names = (layout: FrameLayout) => layout.positions.map(({ row, column }) => `${row}:${column}`)
+      const [short, tall] = [names(long(9, 4)), names(long(9, 8))]
+      expect(tall).toEqual(expect.arrayContaining(short))
+      expect(tall.filter((name) => !short.includes(name)).every((name) => Number(name.split(':')[0]) >= -996 && Number(name.split(':')[0]) < 0)).toBe(true)
+    })
+
+    it('ends its outer strands early round a tail about half as wide, in the middle at every Width and a strand at least', () => {
+      const ends = (width: number) => strandsOf(long(width, 0, LOOM, 1, { fringeLength: 200, tailLength: 50 })).map((beads) => beads.at(-1)!.row)
+      expect([3, 4, 5, 6, 7, 8, 15, 16, 17, 75].map((width) => {
+        const rows = ends(width)
+        return rows.filter((row) => row > Math.max(...rows) - 50 - width && row >= Math.max(rows[0]!, rows.at(-1)!) + 50).length
+      })).toEqual([1, 2, 3, 2, 3, 4, 7, 8, 9, 37])
+      for (let width = 3; width <= 75; width += 1) expect(ends(width), `${width} wide`).toEqual(ends(width).reverse())
+    })
+
+    it('steps its ends down two beads a strand to the tail, the tail its Tail length past the strands beside it and ending in a V', () => {
+      const ends = strandsOf(long(15, 14, BRICK, 1, { fringeLength: 70, tailLength: 28 })).map((beads) => beads.at(-1)!.row - 1083)
+      expect(ends).toEqual([-40, -38, -36, -34, -6, -4, -2, 0, -2, -4, -6, -34, -36, -38, -40])
+      expect(strandLengths(long(15, 14, BRICK, 1, { fringeLength: 70, tailLength: 28 }))[7]).toBe(70)
+    })
+
+    it.each([['brick', BRICK!, [3, 8, 15], 6], ['2-drop brick', TWO_DROP!, [3, 8, 15], 8], ['peyote', PEYOTE!, [3, 9, 15], 5], ['3-drop peyote', THREE_DROP!, [9, 15, 21], 5], ['loom', LOOM, [3, 8, 15], 5]] as const)('lies clear under a %s top: no bead over another, the Seam down the lower point clear of every bead, the same on both sides', (_name, woven, widths, bodyRows) => {
+      const depth = woven.lines === 'shiftedRows' ? 1.3 / 1.6 : DELICA
+      for (const width of widths) {
+        const layout = long(width, bodyRows - (woven.lines === 'shiftedRows' ? bodyRows % (2 * woven.drop) : 0), woven, depth, { fringeLength: 30, pair: true })
+        sharesNothing(layout)
+        liesInside(layout)
+        expect(crossingSeams(layout)).toEqual([])
+        expect(layout.seams).toHaveLength(4)
+        const places = new Set(layout.positions.map(({ x, y }) => `${(x - layout.centre.x).toFixed(3)}:${y.toFixed(3)}`))
+        expect(layout.positions.filter(({ x, y }) => !places.has(`${(layout.centre.x - x).toFixed(3)}:${y.toFixed(3)}`))).toEqual([])
+      }
     })
   })
 

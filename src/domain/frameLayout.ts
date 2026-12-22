@@ -409,16 +409,21 @@ export interface FringeSettings {
   topWidth: number
   topRows: number
   /** The top's shape (ticket 1433): a point over a level base, a diamond, which narrows to a point again under its widest
-   * row, or an arrowhead (ticket 1434), which narrows there for Lower rows to a level base; a point where left out. */
-  topShape?: 'point' | 'diamond' | 'arrowhead'
+   * row, an arrowhead (ticket 1434), which narrows there for Lower rows to a level base, or a Long diamond (ticket 1435),
+   * a diamond with Body rows between its two points; a point where left out. */
+  topShape?: 'point' | 'diamond' | 'arrowhead' | 'longDiamond'
   /** An arrowhead's rows under its widest one. */
   lowerRows?: number
-  fringeStyle: 'straight' | 'v' | 'looped' | 'slanted'
+  /** A Long diamond's full-width rows between its points. */
+  bodyRows?: number
+  fringeStyle: 'straight' | 'v' | 'looped' | 'slanted' | 'tail'
   /** The longest strand of any fringe but a Looped one, which has none. */
   fringeLength?: number
   /** A V's slope (ticket 1431): how many beads longer a strand is than its neighbour out from the middle; a Slanted
    * fringe's (ticket 1432): than its neighbour toward the short side. */
   fringeStep?: number
+  /** How many beads lower a tail's outermost strands end than the strands beside it (ticket 1435). */
+  tailLength?: number
   /** A Looped fringe's straight beads on each side of a loop before it curves (ticket 1436). */
   loopDrop?: number
   /** Two earrings side by side, the second named from this column on (a pair); one where left out. */
@@ -488,13 +493,31 @@ function fringeUpperEdge(base: number): number {
   return Math.floor(base)
 }
 
+/** How many of a tail fringe's strands on each side end early (ticket 1435): about a quarter of them, so the tail
+ * between is about half as wide as the fringe, in its middle at every Width, and at least a strand. */
+function strandsBesideTail(strands: number): number {
+  return Math.round(strands / 4)
+}
+
 /** The row a strand ends before, the fringe's bottom edge (StarterGallery card), for the middle strand or pair the Fringe
- * length under the row it starts on, `from`: level there straight, in a V a Fringe step higher a strand out from it. A
- * Slanted fringe (ticket 1432) is that deep at its last strand, a Fringe step higher each strand before it. */
-function fringeBottomEdge({ fringeStyle, fringeLength = 0, fringeStep = DEFAULT_FRINGE_STEP }: FringeSettings, from: number, strand: number, last: number): number {
+ * length under the row it starts on, `from`: level there straight, in a V a Fringe step higher a strand out from it, the
+ * strands beside a tail the Tail length higher than its own (ticket 1435). A Slanted fringe (ticket 1432) is that deep
+ * at its last strand, a Fringe step higher each strand before it. */
+function fringeBottomEdge({ fringeStyle, fringeLength = 0, fringeStep = DEFAULT_FRINGE_STEP, tailLength = fringeStep }: FringeSettings, from: number, strand: number, last: number): number {
   if (fringeStyle === 'straight') return from + fringeLength
   if (fringeStyle === 'slanted') return from + fringeLength - fringeStep * (last - strand)
-  return from + fringeLength - fringeStep * Math.floor(Math.abs(strand - last / 2))
+  const v = from + fringeLength - fringeStep * Math.floor(Math.abs(strand - last / 2))
+  const beside = fringeStyle === 'tail' && Math.min(strand, last - strand) < strandsBesideTail(last + 1)
+  return beside ? v + fringeStep - tailLength : v
+}
+
+/** The most a tail may hang past the strands beside it (ticket 1435) for the Fringe length to leave each of them a bead;
+ * under 1 where it is too short for any tail. */
+export function tailRoom(settings: FringeSettings, top: FringeTop): number {
+  const { strands } = fringeBase(settings, top)
+  const from = rowsUnder(settings, top, Math.floor((strands - 1) / 2))
+  const beside = Array.from({ length: strandsBesideTail(strands) }, (_unused, strand) => fringeBottomEdge({ ...settings, tailLength: 0 }, from, strand, strands - 1) - rowsUnder(settings, top, strand))
+  return Math.min(...beside) - 1
 }
 
 /** The row a strand starts on and the one it ends before, its length what lies between: never less than one bead. */
@@ -529,11 +552,22 @@ function blockOut(topWidth: number, drop: number, column: number): number {
 
 /** The rows a Fringe earring's point takes to taper from its Width (ticket 0814): brick stitch a stitch a row block, to
  * one bead (ticket 1336; an older file's W−1 rows read as the point cut one row short, the same pair on top); loom a bead off each side a row, to one or two; peyote its middle column's, a stitch less a block outwards, to
- * one. Top rows beyond them are its body. */
+ * one. */
 export function fringePointRows(topWidth: number, top: FringeTop = BRICK_TOP): number {
   if (top.lines === 'shiftedRows') return topWidth * top.drop
   if (top.lines === 'rows') return Math.ceil(topWidth / 2)
   return peyoteBlocks(topWidth, top.drop).middle + 1
+}
+
+/** The full-width rows under a top's point (ticket 0814): a Long diamond's Body rows (ticket 1435), or a point's Top rows
+ * beyond what it tapers by, which only a layout asked for directly has. */
+function fringeBodyRows({ topWidth, topRows, bodyRows = 0 }: FringeSettings, top: FringeTop): number {
+  return bodyRows + Math.max(0, topRows - fringePointRows(topWidth, top))
+}
+
+/** Whether a top narrows to a point again under its widest row: a diamond, a Long one too (ticket 1435). */
+export function isDiamond(topShape: FringeSettings['topShape']): boolean {
+  return topShape === 'diamond' || topShape === 'longDiamond'
 }
 
 /** What of a Fringe earring's settings shapes its top's lower edge. */
@@ -552,7 +586,7 @@ export function fringeBase({ topWidth, topShape, lowerRows = 0 }: LowerEdge, top
  * only a diamond's do. There a brick column's beads lie on every other block of Drop rows, so it goes two blocks deeper a
  * column toward the middle; loom goes a row, peyote a row a block. */
 export function rowsUnder({ topWidth, topShape }: LowerEdge, top: FringeTop, column: number): number {
-  if (topShape !== 'diamond') return 0
+  if (!isDiamond(topShape)) return 0
   if (top.lines === 'columns') return peyoteBlocks(topWidth, top.drop).middle - blockOut(topWidth, top.drop, column)
   const inward = Math.min(column, topWidth - 1 - column)
   return top.lines === 'shiftedRows' ? 2 * top.drop * inward : inward
@@ -575,7 +609,7 @@ function rowIn(topWidth: number, top: FringeTop, step: number): { beads: number;
 function rowsTop(settings: FringeSettings, top: FringeTop, positions: LayoutPosition[], depth: number): StrandPlace[] {
   const { topWidth, topRows, topShape } = settings
   const point = fringePointRows(topWidth, top)
-  const body = Math.max(0, topRows - point)
+  const body = fringeBodyRows(settings, top)
   const shifted = top.lines === 'shiftedRows'
   for (let line = 0; line < body; line += 1) {
     const inset = shifted ? Math.floor(line / top.drop) % 2 : 0
@@ -585,7 +619,7 @@ function rowsTop(settings: FringeSettings, top: FringeTop, positions: LayoutPosi
     const { beads, x } = rowIn(topWidth, top, Math.floor(row / top.drop))
     for (let column = 0; column < beads; column += 1) positions.push({ row, column, panel: 0, angle: 0, x: x + column, y: -(body + row) * depth })
   }
-  for (let line = 0; line < (topShape === 'diamond' ? point - top.drop : fringeBase(settings, top).level); line += 1) {
+  for (let line = 0; line < (isDiamond(topShape) ? point - top.drop : fringeBase(settings, top).level); line += 1) {
     const { beads, x } = rowIn(topWidth, top, Math.floor(line / top.drop) + 1)
     for (let column = 0; column < beads; column += 1) positions.push({ row: LOWER_ROW + line, column, panel: 0, angle: 0, x: x + column, y: (line + 1) * depth })
   }
@@ -599,7 +633,7 @@ function columnsTop(settings: FringeSettings, top: FringeTop, positions: LayoutP
   const { topWidth, topRows, topShape } = settings
   const { level } = fringeBase(settings, top)
   const point = fringePointRows(topWidth, top)
-  const body = Math.max(0, topRows - point)
+  const body = fringeBodyRows(settings, top)
   const below = (column: number) => (blockOut(topWidth, top.drop, column) % 2) / 2
   for (let column = 0; column < topWidth; column += 1) {
     const out = blockOut(topWidth, top.drop, column)
@@ -616,8 +650,8 @@ function columnsTop(settings: FringeSettings, top: FringeTop, positions: LayoutP
  * over a full-width body, a diamond's lower point (ticket 1433) or an arrowhead's lower rows (ticket 1434); under each
  * bead of its base a strand, or loops joining them two by two (ticket 1436); a Seam between. */
 export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TOP, depth = 1): FrameLayout {
-  const { topWidth, topRows, topShape = 'point', lowerRows = 0, fringeStyle, fringeLength, fringeStep = DEFAULT_FRINGE_STEP, loopDrop = 0, pair = false } = settings
-  return remembered(`fringe:${topWidth}:${topRows}:${topShape}:${lowerRows}:${fringeStyle}:${fringeLength}:${fringeStep}:${loopDrop}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}:${pair}`, () => {
+  const { topWidth, topRows, topShape = 'point', lowerRows = 0, bodyRows = 0, fringeStyle, fringeLength, fringeStep = DEFAULT_FRINGE_STEP, tailLength, loopDrop = 0, pair = false } = settings
+  return remembered(`fringe:${topWidth}:${topRows}:${topShape}:${lowerRows}:${bodyRows}:${fringeStyle}:${fringeLength}:${fringeStep}:${tailLength}:${loopDrop}:${top.lines}:${top.drop}:${top.twoPasses}:${depth}:${pair}`, () => {
     const shift = topWidth + EARRING_GAP
     const positions: LayoutPosition[] = []
     const panels: LayoutPanel[] = []
@@ -693,8 +727,7 @@ export function fringeRenamed(before: FringeSettings, after: FringeSettings, top
   const by = side === 'middle' ? Math.trunc(wider / 2) : top.lines === 'columns' && (side === 'left' || side === 'right') ? wider / 2 : side === 'left' ? wider : 0
   if (by) return ({ row, column }) => ({ row, column: column + by })
   if (side !== 'top') return (position) => position
-  const body = (settings: FringeSettings) => Math.max(0, settings.topRows - fringePointRows(settings.topWidth, top))
-  const [was, now] = [body(before), body(after)]
+  const [was, now] = [fringeBodyRows(before, top), fringeBodyRows(after, top)]
   return ({ row, column }) => {
     // A diamond's or an arrowhead's lower rows are counted from the widest row down, so they stay as the strands do.
     if (row >= LOWER_ROW) return { row, column }

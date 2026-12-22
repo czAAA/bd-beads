@@ -1,4 +1,4 @@
-import { LOWER_ROW, SECOND_EARRING_COLUMN, type FrameLayout, type FringeSettings } from '../frameLayout'
+import { SECOND_EARRING_COLUMN, type FrameLayout, type FringeSettings } from '../frameLayout'
 import { ramp, type Role, type RoleBead } from './roles'
 
 /** The strand beads are named from this row down (`fringeLayout`). */
@@ -7,7 +7,6 @@ const STRAND_ROW = 1000
 /** What the Fox rule reads of a Fringe earring's settings. */
 interface FoxSettings {
   topWidth: number
-  topRows: number
   /** The longest strand of any fringe but a Looped one, which has none. */
   fringeLength?: number
   fringeStyle?: FringeSettings['fringeStyle']
@@ -27,7 +26,7 @@ const LOOP_STOPS = [[0, 'ground'], [0.2, 'ground'], [0.4, 'body'], [0.55, 'body'
 /** The Fox Fringe earring (ticket 1336): a dark top with two round dots on its middle line, its dark carried down the
  * strands as a point, then an ombré along each strand's own length, so a V's bands follow the V, or loop by
  * loop from the innermost out (ticket 1436). Mirror-symmetric, read from bead centres, so every top and both earrings work. */
-export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, fringeLength = 0, fringeStyle }: FoxSettings): RoleBead[] {
+export function foxEarring(layout: FrameLayout, { topWidth: width, fringeLength = 0, fringeStyle }: FoxSettings): RoleBead[] {
   const mid = (width - 1) / 2
   const pairX = layout.pair?.x ?? 0
   // From the top alone: a Looped fringe's outermost loop reaches a hair past it.
@@ -35,8 +34,8 @@ export function foxEarring(layout: FrameLayout, { topWidth: width, topRows, frin
   // The layout is boxed, so y runs down from its top: heights are measured up from the top's lowest
   // row, so a diamond's dots stand one over its widest row and one under it (ticket 1433).
   const baseY = Math.max(...layout.positions.filter((position) => position.row < STRAND_ROW).map((position) => position.y))
-  const lowerRows = new Set(layout.positions.flatMap(({ row }) => (row >= LOWER_ROW && row < STRAND_ROW ? [row] : []))).size
-  const height = (Math.max(1, topRows) + lowerRows) * layout.beadDepth
+  const topRows = new Set(layout.positions.flatMap(({ row }) => (row < STRAND_ROW ? [row] : []))).size
+  const height = topRows * layout.beadDepth
   // Each strand between the fringe's two edges (`fringeLayout`), from its first bead's row to its last one's.
   const ends = new Map<number, { first: number; last: number }>()
   for (const { row, column } of layout.positions) if (row >= STRAND_ROW) ends.set(column, { first: ends.get(column)?.first ?? row, last: row })

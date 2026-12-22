@@ -1,6 +1,6 @@
 import { findBead, type Bead } from './beads'
 import type { FrameSheet } from './canvas'
-import { DEFAULT_FRINGE_STEP, fringeBase, fringeLayout, fringePointRows, fringeRenamed, rowsUnder, type FringeTop, kaleidocycleLayout, kiteLayout, roundsLayout, starLayout, turnedLayout, type FrameLayout, type FringeSettings } from './frameLayout'
+import { DEFAULT_FRINGE_STEP, fringeBase, fringeLayout, fringePointRows, fringeRenamed, isDiamond, rowsUnder, tailRoom, type FringeTop, kaleidocycleLayout, kiteLayout, roundsLayout, starLayout, turnedLayout, type FrameLayout, type FringeSettings } from './frameLayout'
 import type { FrameEdge } from './frame'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
 import { gridGeometry, layoutGeometry, turnedGridGeometry, type LayerGeometry } from './layerGeometry'
@@ -16,21 +16,22 @@ export type FrameShapeId = 'triangle' | 'warpedSquare' | 'star' | 'kaleidocycle'
 
 /** A Custom frame's settings in numbers: Rounds from the centre (Triangle, Warped Square), Part size, the rounds of
  * each part (Star, Kaleidocycle), Rows from its point (Kite), or a Fringe earring's Width, Top rows, an arrowhead's Lower
- * rows, Fringe length, a V's or a Slanted fringe's Fringe step, and a Looped fringe's Loop drop in place of the length. */
-export type FrameSettingName = 'rounds' | 'partSize' | 'rows' | 'topWidth' | 'topRows' | 'lowerRows' | 'fringeLength' | 'fringeStep' | 'loopDrop'
+ * rows, a Long diamond's Body rows, Fringe length, a V's or a Slanted fringe's Fringe step, a tail's Tail length, and a
+ * Looped fringe's Loop drop in place of the length. */
+export type FrameSettingName = 'rounds' | 'partSize' | 'rows' | 'topWidth' | 'topRows' | 'lowerRows' | 'bodyRows' | 'fringeLength' | 'fringeStep' | 'tailLength' | 'loopDrop'
 
-/** How a Fringe earring's strands hang (ticket 0597): all one length, in a V, as nested loops (ticket 1436), or longer strand by
- * strand from one side to the other (ticket 1432). */
+/** How a Fringe earring's strands hang (ticket 0597): all one length, in a V, as nested loops (ticket 1436), longer strand by
+ * strand from one side to the other (ticket 1432), or stepping in to a narrow tail (ticket 1435). */
 export type FringeStyle = FringeSettings['fringeStyle']
 
 /** The Fringe styles, in the order they are offered. */
-const FRINGE_STYLES: readonly FringeStyle[] = ['straight', 'v', 'looped', 'slanted']
+const FRINGE_STYLES: readonly FringeStyle[] = ['straight', 'v', 'looped', 'slanted', 'tail']
 
-/** A Fringe earring's top shape (ticket 1433): a point, a diamond, or an arrowhead (ticket 1434). */
+/** A Fringe earring's top shape (ticket 1433): a point, a diamond, an arrowhead (ticket 1434), or a Long diamond (ticket 1435). */
 export type TopShape = NonNullable<FringeSettings['topShape']>
 
 /** The top shapes; the first is the one a file without one has. */
-const TOP_SHAPES: readonly TopShape[] = ['point', 'diamond', 'arrowhead']
+const TOP_SHAPES: readonly TopShape[] = ['point', 'diamond', 'arrowhead', 'longDiamond']
 
 /** A Custom frame's settings as the Frame holds them: what its panel builder lays it out from. A top shape is held only
  * where it is no point. */
@@ -146,10 +147,14 @@ const TOP_WIDTH: FrameSetting = { id: 'topWidth', labelKey: 'topWidth', min: 3, 
 const TOP_ROWS: FrameSetting = { id: 'topRows', labelKey: 'topRows', min: 3, max: 75, step: 1, default: 6, lossOnChange: true }
 /** An arrowhead top's rows under its widest one (ticket 1434), to where three strands are left. */
 const LOWER_ROWS: FrameSetting = { id: 'lowerRows', labelKey: 'lowerRows', min: 1, max: 75, step: 1, default: 4, lossOnChange: true, topShapes: ['arrowhead'] }
-const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 4, max: 200, step: 1, default: 12, lossOnChange: true, styles: ['straight', 'v', 'slanted'] }
+/** A Long diamond's full-width rows between its points (ticket 1435); none makes it a plain diamond. */
+const BODY_ROWS: FrameSetting = { id: 'bodyRows', labelKey: 'bodyRows', min: 0, max: 60, step: 1, default: 14, lossOnChange: true, topShapes: ['longDiamond'] }
+const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 4, max: 200, step: 1, default: 12, lossOnChange: true, styles: ['straight', 'v', 'slanted', 'tail'] }
 /** How many beads longer a strand is than its neighbour: a V's out from the middle (ticket 1431), a Slanted fringe's
  * toward the short side (ticket 1432). */
 const FRINGE_STEP: FrameSetting = { id: 'fringeStep', labelKey: 'fringeStep', min: 1, max: 6, step: 1, default: DEFAULT_FRINGE_STEP, lossOnChange: true, styles: ['v', 'slanted'] }
+/** How many beads lower a tail hangs than the strands beside it (ticket 1435), as far as Fringe length leaves each a bead. */
+const TAIL_LENGTH: FrameSetting = { id: 'tailLength', labelKey: 'tailLength', min: 1, max: 200, step: 1, default: 28, lossOnChange: true, styles: ['tail'] }
 /** How many beads of a loop hang straight on each side before it curves (ticket 1436); its most keeps the widest pair
  * under 30,000 beads. */
 const LOOP_DROP: FrameSetting = { id: 'loopDrop', labelKey: 'loopDrop', min: 0, max: 100, step: 1, default: 0, lossOnChange: true, styles: ['looped'] }
@@ -203,11 +208,21 @@ function strandsASide(strands: number): number {
 
 /** A Fringe earring's settings kept together: its top's (ticket 0814), and Fringe length moved with a changed Width or
  * Lower rows, a Fringe step for each strand a V gains or loses on a side (tickets 0816, 1431) or a Slanted fringe at all
- * (1432), less the rows a diamond's middle strand then starts lower (1433), so the shortest strands keep their length. */
+ * (1432), less the rows a diamond's middle strand then starts lower (1433), so the shortest strands keep their length. A tail
+ * hangs no lower than leaves each strand beside it a bead, a Fringe length too short for that made longer (1435). */
 function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
+  const kept = settledLength(read, weave, before)
+  if (read.fringeStyle !== 'tail') return kept
+  const room = tailRoom({ ...read, ...kept } as FringeSettings, fringeTopOf(weave))
+  const short = Math.max(0, TAIL_LENGTH.min - room)
+  return { ...kept, fringeLength: kept.fringeLength! + short, tailLength: Math.min(kept.tailLength!, room + short) }
+}
+
+/** A Fringe earring's top kept together, and its Fringe length moved with it. */
+function settledLength(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
   const top = settledFringeTop(read, weave, before)
-  // Only a V and a Slanted fringe have a Fringe step (`settingsIn`).
-  const step = read.fringeStep
+  // Only a V and a Slanted fringe have a Fringe step (`settingsIn`); a tail's strands step as a V's do by default.
+  const step = read.fringeStyle === 'tail' ? DEFAULT_FRINGE_STEP : read.fringeStep
   if (!step || !before || (before.topWidth === top.topWidth && before.lowerRows === top.lowerRows)) return top
   const longer = ({ topWidth, lowerRows }: NumberedSettings) => {
     const [edge, woven] = [{ topWidth: topWidth!, topShape: read.topShape, lowerRows }, fringeTopOf(weave)]
@@ -220,7 +235,8 @@ function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings)
 
 /** A Fringe earring's top kept together (tickets 0814, 1336): a peyote Width odd in blocks of Drop; Top rows at most the
  * point's height, more growing the Width with it; a changed Width keeping a whole point whole, a cut-off one its rows. A
- * diamond only as wide as Top rows can point (ticket 1433), an arrowhead's Lower rows leaving three strands (1434). */
+ * diamond only as wide as Top rows can point (ticket 1433), an arrowhead's Lower rows leaving three strands (1434), a
+ * Long diamond's Body rows whole pairs of a brick stitch's blocks, so its points meet them (1435). */
 function settledFringeTop(read: ReadSettings, weave: Weave, before?: NumberedSettings): NumberedSettings {
   const top = fringeTopOf(weave)
   const blocks = top.lines === 'columns' ? 2 * top.drop : 1
@@ -228,7 +244,7 @@ function settledFringeTop(read: ReadSettings, weave: Weave, before?: NumberedSet
   // An arrowhead's narrowest is a bead or a peyote block a side wider: room for one lower row in every Technique.
   const shoulders = arrowhead ? 2 * (top.lines === 'columns' ? top.drop : 1) : 0
   const firstWidth = shoulders + (top.lines === 'columns' ? top.drop * (2 * Math.ceil((TOP_WIDTH.min / top.drop - 1) / 2) + 1) : TOP_WIDTH.min)
-  const widest = read.topShape === 'diamond' && top.lines === 'shiftedRows' ? Math.floor(TOP_ROWS.max / top.drop) : TOP_WIDTH.max
+  const widest = isDiamond(read.topShape) && top.lines === 'shiftedRows' ? Math.floor(TOP_ROWS.max / top.drop) : TOP_WIDTH.max
   const lastWidth = onGrid(widest, firstWidth, blocks, firstWidth, TOP_WIDTH.max)
   let width = onGrid(read.topWidth!, firstWidth, blocks, firstWidth, lastWidth, before?.topWidth)
   const widthChanged = before !== undefined && before.topWidth !== width
@@ -238,7 +254,9 @@ function settledFringeTop(read: ReadSettings, weave: Weave, before?: NumberedSet
   }
   const point = fringePointRows(width, top)
   const rows = widthChanged && wasWhole ? point : Math.min(read.topRows!, point)
-  const kept = { ...read, topWidth: width, topRows: Math.min(rows, TOP_ROWS.max) }
+  const pairs = top.lines === 'shiftedRows' ? 2 * top.drop : 1
+  const body = read.bodyRows === undefined ? {} : { bodyRows: onGrid(read.bodyRows, 0, pairs, 0, Math.floor(BODY_ROWS.max / pairs) * pairs, before?.bodyRows) }
+  const kept = { ...read, topWidth: width, topRows: Math.min(rows, TOP_ROWS.max), ...body }
   if (!arrowhead) return kept
   let lowerRows = read.lowerRows!
   while (fringeBase({ topWidth: width, topShape: 'arrowhead', lowerRows }, top).strands < TOP_WIDTH.min) lowerRows -= 1
@@ -258,11 +276,12 @@ const FRAME_SHAPES: Readonly<Record<FrameShapeId, FrameShape>> = {
   kite: frameShape('kite', 'row', { techniques: ['peyote'], settings: [KITE_ROWS], layout: ({ rows }, depth) => kiteLayout(rows!, depth) }),
   fringeEarring: frameShape('fringeEarring', 'row', {
     techniques: ['brick', 'peyote', 'loom'],
-    settings: [TOP_WIDTH, TOP_ROWS, LOWER_ROWS, FRINGE_LENGTH, FRINGE_STEP, LOOP_DROP],
+    settings: [TOP_WIDTH, TOP_ROWS, LOWER_ROWS, BODY_ROWS, FRINGE_LENGTH, FRINGE_STEP, TAIL_LENGTH, LOOP_DROP],
     styles: FRINGE_STYLES,
     topShapes: TOP_SHAPES,
     pairs: true,
-    sides: ({ fringeStyle }) => ({ left: 'topWidth', right: 'topWidth', top: 'topRows', bottom: fringeStyle === 'looped' ? 'loopDrop' : 'fringeLength' }),
+    // A Long diamond grows taller by its body, its points kept whole (ticket 1435).
+    sides: ({ fringeStyle, topShape }) => ({ left: 'topWidth', right: 'topWidth', top: topShape === 'longDiamond' ? 'bodyRows' : 'topRows', bottom: fringeStyle === 'looped' ? 'loopDrop' : 'fringeLength' }),
     settle: settledFringe,
     renamed: (before, after, weave, side) => fringeRenamed(before as FringeSettings, after as FringeSettings, fringeTopOf(weave), side),
     layout: (settings, depth, weave) => fringeLayout(settings as FringeSettings, fringeTopOf(weave), depth),

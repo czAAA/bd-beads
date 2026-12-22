@@ -12,7 +12,7 @@ const PEYOTE: FringeTop = { lines: 'columns', drop: 1, twoPasses: true }
 function fox(topWidth: number, fringeStyle: 'straight' | 'v' = 'straight', top: FringeTop = BRICK, topRows = topWidth, pair = false) {
   const fringeLength = 2 * topWidth + 2
   const layout = fringeLayout({ topWidth, topRows, fringeStyle, fringeLength, pair }, top, DELICA)
-  const roles = foxEarring(layout, { topWidth, topRows, fringeLength })
+  const roles = foxEarring(layout, { topWidth, fringeLength })
   // The layout is boxed: x runs from its left edge and y down from its top, so measure from the first column and the base row.
   const x0 = Math.min(...layout.positions.filter((p) => p.row >= 1000).map((p) => p.x))
   const base = Math.max(...layout.positions.filter((p) => p.row < 1000).map((p) => p.y))
@@ -159,7 +159,7 @@ describe('Fox on a Diamond top (ticket 1433)', () => {
   it.each(tops.flatMap(([topName, top, depth, widest]) => sizes.map(([size, width, fringeLength]) => [size, topName, width ?? widest, fringeLength, top, depth] as const)))('fills the %s on a %s top, the same on both sides, a dark row between its two dots\' sides and the tip ending every strand', (_size, _name, topWidth, fringeLength, top, depth) => {
     const topRows = Math.min(75, fringePointRows(topWidth, top))
     const layout = fringeLayout({ topWidth, topRows, topShape: 'diamond', fringeStyle: 'v', fringeLength }, top, depth)
-    const roles = foxEarring(layout, { topWidth, topRows, fringeLength })
+    const roles = foxEarring(layout, { topWidth, fringeLength })
     const at = (x: number, y: number) => `${x.toFixed(3)}:${y.toFixed(3)}`
     const drawn = new Map(layout.positions.map(({ x, y }, index) => [at(x, y), roles[index]!.role]))
     expect(layout.positions.filter(({ x, y }, index) => drawn.get(at(2 * layout.centre.x - x, y)) !== roles[index]!.role)).toEqual([])
@@ -174,6 +174,24 @@ describe('Fox on a Diamond top (ticket 1433)', () => {
     }
     expect(middle('accent')).toBeLessThan(base)
     expect(middle('body')).toBeGreaterThan(base)
+  })
+})
+
+describe('Fox on a Long diamond (ticket 1435)', () => {
+  const tops = [['brick', BRICK, 1.3 / 1.6, 75], ['peyote', PEYOTE, DELICA, 75], ['loom', LOOM, DELICA, 75], ['2-drop brick', { ...BRICK, drop: 2 }, 1.3 / 1.6, 37]] as const
+  const sizes = [['smallest', 3, 0, 4, 1], ['default', 15, 14, 70, 28], ['largest', undefined, 60, 200, 100]] as const
+
+  it.each(tops.flatMap(([topName, top, depth, widest]) => sizes.map(([size, width, bodyRows, fringeLength, tailLength]) => [size, topName, width ?? widest, bodyRows - (bodyRows % (2 * top.drop)), fringeLength, tailLength, top, depth] as const)))('fills the %s on a %s top, the same on both sides, both dots on the top and the tip ending every strand', (_size, _name, topWidth, bodyRows, fringeLength, tailLength, top, depth) => {
+    const given = { topWidth, topRows: Math.min(75, fringePointRows(topWidth, top)), bodyRows, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength, tailLength } as const
+    const layout = fringeLayout(given, top, depth)
+    const roles = foxEarring(layout, given)
+    const at = (x: number, y: number) => `${x.toFixed(3)}:${y.toFixed(3)}`
+    const drawn = new Map(layout.positions.map(({ x, y }, index) => [at(x, y), roles[index]!.role]))
+    expect(layout.positions.filter(({ x, y }, index) => drawn.get(at(2 * layout.centre.x - x, y)) !== roles[index]!.role)).toEqual([])
+    const last = new Map(roles.filter(({ row }) => row >= 1000).map(({ column, role }) => [column, role]))
+    expect(new Set(last.values())).toEqual(new Set(['tip']))
+    if (topWidth < 9) return
+    expect(new Set(roles.filter(({ row }) => row < 1000).map(({ role }) => role))).toEqual(new Set(['ground', 'body', 'accent']))
   })
 })
 
