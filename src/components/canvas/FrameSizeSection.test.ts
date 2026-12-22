@@ -288,6 +288,15 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     expect(wrapper.emitted('set-settings')).toEqual([[{ loopDrop: 1 }]])
   })
 
+  it('steps an Arrowhead top\'s Lower rows (ticket 1434)', async () => {
+    const result = changeFrame(framed(), { custom: { shape: 'fringeEarring', settings: { topWidth: 9, topRows: 9, lowerRows: 4, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 24 }, centre: { row: 10, column: 10 } } }, frameIdIn(framed()))
+    if (result.kind !== 'changed') throw new Error('expected an earring')
+    const wrapper = mountBar(result.project)
+    expect(wrapper.get('[data-testid="frame-setting-lowerRows"]').text()).toContain('Lower rows')
+    await wrapper.get('[data-testid="frame-setting-lowerRows-more"]').trigger('click')
+    expect(wrapper.emitted('set-settings')).toEqual([[{ lowerRows: 5 }]])
+  })
+
   it('shows Rounds in place of Width and Height', async () => {
     const wrapper = mountBar(triangle(4))
     expect(wrapper.find('[data-testid="frame-size-width"]').exists()).toBe(false)

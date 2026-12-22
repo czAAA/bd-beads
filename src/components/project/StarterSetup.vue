@@ -102,7 +102,7 @@ function sizeWords(size: StarterSize): { label: string; less: string; more: stri
   const { fringeLengthMiddle, fringeStepLower, fringeStepSlanted, ...sizeHints } = t.value.starters.sizeHints
   // Under a diamond's notch an outer strand may be the longest, and each hangs lower than its neighbour, not longer (ticket 1433).
   // A Slanted fringe grows from one side to the other, not toward its middle (ticket 1432).
-  const hints: Partial<Record<StarterSizeName, string>> = props.starter.topShape
+  const hints: Partial<Record<StarterSizeName, string>> = props.starter.topShape === 'diamond'
     ? { ...sizeHints, fringeLength: fringeLengthMiddle, fringeStep: fringeStepLower }
     : props.starter.fringeStyle === 'slanted' ? { ...sizeHints, fringeStep: fringeStepSlanted } : sizeHints
   const us = fillBlanks(t.value.starters.sizeHints.ringSizeUs, { size: usRingSize(sizes.ringSize ?? size.default) })

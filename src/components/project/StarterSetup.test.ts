@@ -167,6 +167,14 @@ describe('the Starter setup', () => {
     expect(text(wrapper, 'starter-size-label-fringeStep')).toContain('beads longer, strand by strand')
   })
 
+  it('says an Arrowhead top\'s Lower rows narrow downward, its fringe worded as any V\'s, and offers no other top any (ticket 1434)', () => {
+    const wrapper = mountSetup('arrowheadTop')
+    expect(text(wrapper, 'starter-size-label-lowerRows')).toContain('narrowing downward')
+    expect(text(wrapper, 'starter-size-label-fringeLength')).toContain('beads, longest strand')
+    expect(text(wrapper, 'starter-size-label-fringeStep')).toContain('beads longer toward the middle')
+    expect(mountSetup('diamondTop').find('[data-testid="starter-size-value-lowerRows"]').exists()).toBe(false)
+  })
+
   it('says why a Diamond top narrows on a high Drop (ticket 1433)', async () => {
     const wrapper = mountSetup('diamondTop')
     for (let drop = 1; drop < 9; drop += 1) await press(wrapper, 'starter-brick-drop-more')

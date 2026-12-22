@@ -117,6 +117,21 @@ describe('a Fringe earring\'s part grids (ticket 1370)', () => {
     }
   })
 
+  it.each(everyTechnique)('hold a %s arrowhead top and the strands under its base, a row and column a bead (ticket 1434)', (_name, technique, held) => {
+    for (const lowerRows of [1, 2]) {
+      const project = earring(technique, held, { topWidth: 15, topRows: 5, lowerRows, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 20, pair: true })
+      const parts = sheetOf(project).geometry.parts!
+      for (const section of [0, 1, 2, 3]) {
+        const { base, cells } = part(project, section)
+        expect(new Set(cells.map(({ cell }) => `${cell.row},${cell.column}`)).size).toBe(cells.length)
+        expect(cells.filter(({ name }) => {
+          const { box } = sheetOf(project).geometry.place(name)!
+          return parts.at({ x: box.x + box.width / 2, y: box.y + box.height / 2 }).base !== base
+        })).toEqual([])
+      }
+    }
+  })
+
   it.each(everyTechnique)('paste a block of an outer strand of a %s diamond onto the middle ones, row for row (ticket 1433)', (_name, technique, held) => {
     const made = earring(technique, held, { topWidth: 9, topRows: 5, topShape: 'diamond', fringeStyle: 'v', fringeLength: 40 })
     const row = Math.min(...part(made, 1).cells.filter(({ cell }) => cell.column === 4).map(({ cell }) => cell.row))

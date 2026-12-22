@@ -312,6 +312,7 @@ const CASES: FitCase[] = [
   ['StarterSetup (Looped fringe)', StarterSetup, { starter: starterById('loopedFringe') }],
   ['StarterSetup (Diamond top)', StarterSetup, { starter: starterById('diamondTop') }],
   ['StarterSetup (Slanted fringe)', StarterSetup, { starter: starterById('slantedFringe') }],
+  ['StarterSetup (Arrowhead top)', StarterSetup, { starter: starterById('arrowheadTop') }],
   ['StarterSetup (Ring)', StarterSetup, { starter: starterById('ringDiamonds'), project: framed }],
   ['StarterSetup (Band)', StarterSetup, { starter: starterById('bandPlaid') }],
   ['BeadColorList', BeadColorList, { colors: beadColors('ready') }],

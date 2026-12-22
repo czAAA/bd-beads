@@ -1,0 +1,18 @@
+{
+  "id": "arrowheadTop",
+  "shape": "fringeEarring",
+  "weave": {"technique": "brick"},
+  "measure": "frame",
+  "pair": true,
+  "fringeStyle": "v",
+  "topShape": "arrowhead",
+  "pattern": "fox",
+  "palette": {"ground": "DB310", "body": "DB1221", "accent": "DB233", "tip": "DB741"},
+  "sizes": [
+    {"id": "topWidth", "default": 17},
+    {"id": "topRows", "caption": false, "default": 17},
+    {"id": "lowerRows", "caption": false},
+    {"id": "fringeLength", "default": 66},
+    {"id": "fringeStep", "caption": false, "default": 3}
+  ]
+}

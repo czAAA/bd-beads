@@ -735,6 +735,66 @@ describe('a Fringe earring (ticket 0597)', () => {
     })
   })
 
+  describe('with an arrowhead top (ticket 1434)', () => {
+    const [BRICK, TWO_DROP]: FringeTop[] = [1, 2].map((drop) => ({ lines: 'shiftedRows', drop, twoPasses: false }))
+    const [PEYOTE, THREE_DROP]: FringeTop[] = [1, 3].map((drop) => ({ lines: 'columns', drop, twoPasses: true }))
+    const LOOM: FringeTop = { lines: 'rows', drop: 1, twoPasses: false }
+    const arrowhead = (topWidth: number, lowerRows: number, woven: FringeTop = BRICK!, depth = 1, given = {}) =>
+      fringeLayout({ topWidth, topRows: 75, lowerRows, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 40, fringeStep: 2, ...given }, woven, depth)
+    const strandsOf = (layout: FrameLayout) => layout.panels.flatMap((panel, index) => (panel.strand ? [layout.positions.filter((position) => position.panel === index)] : []))
+
+    it('narrows for its Lower rows under its widest one to a level base, a strand under each bead of it and none under the shoulders', () => {
+      const lines = (layout: FrameLayout) => {
+        const ys = [...new Set(top(layout).map(({ y }) => y))].sort((a, b) => a - b)
+        return ys.map((y) => top(layout).filter((bead) => bead.y === y).length)
+      }
+      const cut = { topRows: 3 }
+      expect(lines(arrowhead(9, 3, BRICK, 1, cut))).toEqual([7, 8, 9, 8, 7, 6])
+      expect(lines(arrowhead(9, 3, TWO_DROP, 1, cut))).toEqual([8, 9, 9, 8, 8, 7])
+      expect(lines(arrowhead(9, 2, LOOM, 1, cut))).toEqual([5, 7, 9, 7, 5])
+      expect([[9, 3, BRICK], [9, 3, TWO_DROP], [9, 2, LOOM], [9, 2, PEYOTE], [15, 1, THREE_DROP]].map(([width, rows, woven]) => strandsOf(arrowhead(width as number, rows as number, woven as FringeTop)).length)).toEqual([6, 7, 5, 5, 9])
+      // The columns of a peyote top: the outer two of each side end above the base.
+      const columns = arrowhead(9, 2, PEYOTE, 1, { topRows: 1 })
+      expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map((column) => top(columns).filter((bead) => bead.column === column).length)).toEqual([1, 2, 3, 3, 3, 3, 3, 2, 1])
+      expect(strandsOf(columns).map(([first]) => first!.column)).toEqual([2, 3, 4, 5, 6])
+    })
+
+    it('makes a V of the strands left, their beads named from the base down whatever the Lower rows', () => {
+      expect(strandLengths(arrowhead(17, 4, BRICK, 1, { fringeLength: 66, fringeStep: 3 }))).toEqual([48, 51, 54, 57, 60, 63, 66, 63, 60, 57, 54, 51, 48])
+      for (const rows of [1, 2, 6]) expect(new Set(strandsOf(arrowhead(9, rows)).map(([first]) => first!.row)), `${rows} rows`).toEqual(new Set([1000]))
+      expect([1, 2, 3, 4].map((rows) => strandsOf(arrowhead(9, rows)).map(([first]) => first!.column))).toEqual([[0, 1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6], [2, 3, 4, 5, 6]])
+    })
+
+    it('hangs loops from its base in a Looped fringe, each joining two of its beads', () => {
+      const looped = arrowhead(9, 3, BRICK, 1, { fringeStyle: 'looped', loopDrop: 2 })
+      const base = top(looped).filter(({ row }) => row === 502).map(({ x }) => x)
+      const outer = strandsOf(looped)[0]!
+      expect(looped.panels.filter(({ strand }) => strand)).toHaveLength(3)
+      expect(outer[0]!.x).toBeLessThanOrEqual(base[0]!)
+      expect((outer[0]!.x + outer.at(-1)!.x) / 2).toBeCloseTo((base[0]! + base.at(-1)!) / 2)
+      sharesNothing(looped)
+    })
+
+    it.each([['brick', BRICK!, 9, [1, 2, 6]], ['2-drop brick', TWO_DROP!, 9, [1, 3, 12]], ['peyote', PEYOTE!, 9, [1, 2, 3]], ['3-drop peyote', THREE_DROP!, 15, [1, 2]], ['loom', LOOM, 9, [1, 2, 3]]] as const)('lies clear under a %s top: no bead over another, one level Seam as wide as the base, the shoulders of a pair a gap apart', (_name, woven, width, rows) => {
+      const depth = woven.lines === 'shiftedRows' ? 1.3 / 1.6 : DELICA
+      for (const lowerRows of rows) {
+        const layout = arrowhead(width, lowerRows, woven, depth, { fringeLength: 6, pair: true })
+        sharesNothing(layout)
+        liesInside(layout)
+        expect(crossingSeams(layout)).toEqual([])
+        expect(layout.seams).toHaveLength(2)
+        const strands = strandsOf(layout).slice(0, strandsOf(layout).length / 2)
+        const [[from, to]] = layout.seams as unknown as [[{ x: number; y: number }, { x: number; y: number }]]
+        expect(from.y).toBe(to.y)
+        expect([from.x, to.x]).toEqual([expect.closeTo(strands[0]![0]!.x - 0.5), expect.closeTo(strands.at(-1)![0]!.x + 0.5)])
+        const across = layout.positions.filter(({ row }) => row === 0).map(({ x }) => x).sort((a, b) => a - b)
+        expect(across[width]! - across[width - 1]!).toBeCloseTo(1 + 3)
+        const places = new Set(layout.positions.map(({ x, y }) => `${(x - layout.centre.x).toFixed(3)}:${y.toFixed(3)}`))
+        expect(layout.positions.filter(({ x, y }) => !places.has(`${(layout.centre.x - x).toFixed(3)}:${y.toFixed(3)}`))).toEqual([])
+      }
+    })
+  })
+
   describe('with a diamond top (ticket 1433)', () => {
     const tops: [string, FringeTop, number][] = [
       ['brick', { lines: 'shiftedRows', drop: 1, twoPasses: false }, 1.3 / 1.6],

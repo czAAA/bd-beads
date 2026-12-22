@@ -793,6 +793,21 @@ describe('a Fringe earring\'s rulers (ticket 1371)', () => {
     })
   })
 
+  it.each(['brick', 'peyote', 'loom'] as const)('number every row of a %s Arrowhead top and its strands under the base, clear of every bead, however the Frame is turned (ticket 1434)', (technique) => {
+    let subject = earring(technique, { topWidth: 9, topRows: 5, lowerRows: 2, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 20, pair: true })
+    for (let turn = 0; turn < 4; turn += 1, subject = rotateFrame(subject, frameIdIn(subject))!) {
+      const view = viewOf(subject)
+      const boxes = view.parts.flatMap((part) => part.cells.map(({ cell }) => view.surface.beadBox({ row: cell.row, column: part.base + cell.column, rows: 1, columns: 1 }, view.ref)))
+      for (const label of view.layout.labels) {
+        const over = boxes.filter((box) => Math.abs(box.x + box.width / 2 - label.x) < (box.width + label.width) / 2 - 0.5 && Math.abs(box.y + box.height / 2 - label.y) < (box.height + label.height) / 2 - 0.5)
+        expect(over, `${label.axis} ${label.text}, turn ${turn}`).toEqual([])
+      }
+      const numbers = (part: number) => view.layout.labels.filter((label) => label.part === view.parts[part]!.base && label.text !== '').map(({ axis, text }) => `${axis} ${text}`)
+      expect(numbers(0).filter((label) => label.startsWith('row')).sort()).toEqual(upTo(7).map((row) => `row ${row}`).sort())
+      expect(numbers(1).filter((label) => label.startsWith('column')).sort()).toEqual(upTo(technique === 'brick' ? 7 : 5).map((strand) => `column ${strand}`).sort())
+    }
+  })
+
   it.each(['brick', 'peyote', 'loom'] as const)('stand the %s earring\'s strand numbers between the top and the fringe, clear of both', (technique) => {
     const view = viewOf(earring(technique))
     const beads = view.parts.map((part) => part.cells.map(({ cell }) => view.surface.beadBox({ row: cell.row, column: part.base + cell.column, rows: 1, columns: 1 }, view.ref)))

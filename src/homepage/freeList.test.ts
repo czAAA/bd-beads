@@ -27,14 +27,14 @@ describe('the free list (ticket 0742)', () => {
   })
 
   it('reads how many Starters there are and their categories', () => {
-    expect(freeListRows(en, 'en')[16]).toBe('19 Starters for shapes, earrings, rings, and bands')
+    expect(freeListRows(en, 'en')[16]).toBe('20 Starters for shapes, earrings, rings, and bands')
   })
 
   it('says it in Russian, the counted words in their forms', () => {
     const rows = freeListRows(ru, 'ru')
     expect(rows[2]).toBe('3 техники: ткачество, мозаичное плетение и кирпичное плетение')
     expect(rows[12]).toBe(`Цвета TOHO и Miyuki уже внутри, ${groupThousands(CODES, 'ru')} штук`)
-    expect(rows[16]).toBe('19 шаблонов: фигуры, серьги, кольца и браслеты')
+    expect(rows[16]).toBe('20 шаблонов: фигуры, серьги, кольца и браслеты')
   })
 })
 
@@ -56,7 +56,7 @@ describe('the free list in the four chapters (ticket 0947)', () => {
   it('puts each row in the chapter it is shown in', () => {
     const [draw, startFrom, beadColors, weaveKeep] = freeListGroups(en, 'en')
     expect(draw!.rows[0]).toBe('An open Canvas: draw anywhere, it has no edges')
-    expect(startFrom!.rows).toEqual(['Turn a picture into beads', '19 Starters for shapes, earrings, rings, and bands'])
+    expect(startFrom!.rows).toEqual(['Turn a picture into beads', '20 Starters for shapes, earrings, rings, and bands'])
     expect(beadColors!.rows[0]).toBe(`TOHO and Miyuki colors built in, ${groupThousands(CODES, 'en')} of them`)
     expect(weaveKeep!.rows[0]).toBe('Row progress: mark rows done as you weave')
   })
