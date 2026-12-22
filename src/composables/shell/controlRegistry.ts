@@ -1,7 +1,8 @@
 import { ALT_KEY, ARROWS, MOD_KEY, type Chord } from '../../domain/chord'
 import type { IconName } from '../../components/ui/icons'
 import { CROP_HANDLES } from '../../domain/convertSize'
-import { FRAME_EDGES, frameWithEdgeStep, type FrameEdge } from '../../domain/frame'
+import { edgeStep } from '../../domain/changeFrame'
+import { FRAME_EDGES, type FrameEdge } from '../../domain/frame'
 import { PALETTE_SHORTCUTS } from '../../domain/palette'
 import { hasCanvasBeads, hasProjectBeads } from '../../domain/layerBeads'
 import { rowProgressOn, rowProgressStarted } from '../../domain/rowProgress'
@@ -10,12 +11,10 @@ import type { ShelfRefusal } from '../../domain/shelf'
 import type { Project } from '../../domain/project'
 import type { Tool } from '../../domain/tool'
 import type { Translations } from '../../i18n/translations'
-import { frameById, frameOf, lastEditedFrameId } from '../../domain/layerRecord'
+import { frameOf, lastEditedFrameId } from '../../domain/layerRecord'
 import { framesFull } from '../../domain/frameLimit'
 import { framesFullReason } from '../../i18n/framesFullReason'
-import { ownEdge } from '../../domain/frameOrientation'
 import type { FrameRef } from '../../domain/grid'
-import { frameWeave } from '../../domain/layerWeave'
 import { pillTileKey, type PillTile } from '../../domain/toolPill'
 
 /** State is read lazily. */
@@ -171,7 +170,6 @@ const fitsDrawing: Disableable = {
   disabledBody: (t: Translations, deps: ControlDeps) => (addsFrame.enabled!(deps) ? t.tooltips.noBeadsToFit : addsFrame.disabledBody!(t, deps)),
 }
 
-/** `out` or `in` a bead. Moving in stops at four beads. */
 const frameEdgeAction = (edge: FrameEdge, direction: 'out' | 'in'): ControlAction => ({
   id: `frame-edge-${edge}-${direction}`,
   name: (t) => t.frame[direction === 'out' ? 'edgeOut' : 'edgeIn'][edge],
@@ -179,11 +177,9 @@ const frameEdgeAction = (edge: FrameEdge, direction: 'out' | 'in'): ControlActio
   enabled: (deps) => {
     const project = deps.activeProject()
     const ref = project && frameOfDeps(deps, project)
-    const held = ref ? frameById(project, ref) : undefined
-    if (!project || !ref || !held || frameLocked(deps)) return false
-    return direction === 'out' || frameWithEdgeStep(frameWeave(project, ref), held, ownEdge(held, edge), -1) !== held
+    return !!ref && !frameLocked(deps) && !!edgeStep(project, ref, edge, direction === 'out' ? 1 : -1)
   },
-  disabledBody: (t, deps) => (frameLocked(deps) ? t.tooltips.frameSizeLocked : t.tooltips.frameEdgeInDisabled),
+  disabledBody: (t, deps) => (frameLocked(deps) ? t.tooltips.frameSizeLocked : t.tooltips[direction === 'out' ? 'frameEdgeOutDisabled' : 'frameEdgeInDisabled']),
   group: 'canvas',
   chords: [],
 })

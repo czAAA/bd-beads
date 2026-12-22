@@ -161,6 +161,7 @@ export const tools = {
     frameEdgeOut: 'Grow the Frame by one bead on this side.',
     frameEdgeIn: 'Shrink the Frame by one bead on this side.',
     frameEdgeInDisabled: 'The Frame can’t get any smaller on this side.',
+    frameEdgeOutDisabled: 'The Frame can’t get any wider on this side.',
     removeFrame: 'Remove the Frame and its beads, or copy them first.',
     noFrameToRemove: 'There is no Frame to remove.',
     frameFromStarter: 'Make a Frame from a Starter in the middle of the view.',

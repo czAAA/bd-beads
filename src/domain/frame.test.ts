@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { withColors, sameFrame } from './canvas'
-import { frameAboutCentre, fitToDrawing, frameWithEdges, frameResizedAround, frameWithEdgeStep, frameWithSize, weaveStartedAt, wholeStitches } from './frame'
+import { frameAboutCentre, fitToDrawing, frameWithEdges, frameResizedAround, frameWithEdgeStep, weaveStartedAt, wholeStitches } from './frame'
 import { rowOffset, type Weave } from './weave'
 import { bareProject } from '../testUtils/layerFields'
 
@@ -87,13 +87,6 @@ describe('frameAboutCentre', () => {
   it('stops while the Frame still holds a bead each way', () => {
     expect(frameAboutCentre({ technique: 'loom' }, frame, frameWithEdges({ technique: 'loom' }, frame, corner, { row: -20, column: -20 }))).toEqual({ row: 4, column: 3, rows: 2, columns: 2 })
     expect(frameAboutCentre({ technique: 'brick' }, frame, frameWithEdges({ technique: 'brick' }, frame, corner, { row: -20, column: -20 }))).toEqual({ row: 4, column: 3, rows: 2, columns: 2 })
-  })
-})
-
-describe('frameWithSize', () => {
-  it('changes the size from the top-left corner and never below one bead', () => {
-    expect(frameWithSize(10, 2)).toEqual({ row: 0, column: 0, rows: 2, columns: 10 })
-    expect(frameWithSize(0, -3)).toEqual({ row: 0, column: 0, rows: 1, columns: 1 })
   })
 })
 

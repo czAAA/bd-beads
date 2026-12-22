@@ -142,6 +142,7 @@ export const tools: ToolsTranslations = {
     frameEdgeOut: '在这一侧把边框扩大一颗珠子。',
     frameEdgeIn: '在这一侧把边框缩小一颗珠子。',
     frameEdgeInDisabled: '这一侧的边框已无法再缩小。',
+    frameEdgeOutDisabled: '这一侧的边框已无法再加宽。',
     removeFrame: '移除边框和其中的珠子，或先复制它们。',
     noFrameToRemove: '没有可移除的边框。',
     frameFromStarter: '在当前视野中央用起始方案新建边框。',

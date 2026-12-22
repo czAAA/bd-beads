@@ -7,7 +7,7 @@ import { HOLD_DELAY_MS } from '../../composables/ui/useHoldRepeat'
 import { createProject } from '../../domain/createProject'
 import { moveToRow } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
-import type { FrameShapeId } from '../../domain/frameShape'
+import type { FrameSettings, FrameShapeId } from '../../domain/frameShape'
 import { changeFrame } from '../../domain/changeFrame'
 import { en } from '../../i18n/en'
 import { withLayers } from '../../testUtils/layerFields'
@@ -276,6 +276,24 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     await wrapper.get('[data-testid="frame-setting-fringeLength-more"]').trigger('click')
     await wrapper.get('[data-testid="frame-setting-fringeStep-more"]').trigger('click')
     expect(actionCalls(wrapper, 'setSettings')).toEqual([[{ fringeLength: 13 }], [{ fringeStep: 3 }]])
+  })
+
+  it('steps an earring\'s Left and Right edges as they lie on screen, dead at the widest, and no other shape\'s (ticket 1460)', async () => {
+    const custom = (project: Project, given: FrameSettings, shape: FrameShapeId = 'fringeEarring') => {
+      const result = changeFrame(project, { custom: { shape, settings: given, centre: { row: 10, column: 10 } } }, frameIdIn(project))
+      if (result.kind !== 'changed') throw new Error('expected a Custom frame')
+      return result.project
+    }
+    const edgesOf = (wrapper: ReturnType<typeof mountBar>) => wrapper.findAll('.frame-size__cell').map((cell) => cell.attributes('data-testid')!.split('-').at(-1))
+    const earring = custom(framed(), { topWidth: 7, topRows: 7, fringeStyle: 'straight', fringeLength: 12 })
+    const wrapper = mountBar(earring)
+    expect(edgesOf(wrapper)).toEqual(['left', 'right'])
+    await wrapper.get('[data-testid="frame-edge-left-in"]').trigger('click')
+    expect(actionCalls(wrapper, 'step')).toEqual([['left', -1]])
+    expect(edgesOf(mountBar(rotateFrame(earring, frameIdIn(earring))!))).toEqual(['top', 'bottom'])
+    const widest = mountBar(custom(framed(), { topWidth: 75, topRows: 7, fringeStyle: 'straight', fringeLength: 12 }))
+    expect(['out', 'in'].map((way) => widest.get(`[data-testid="frame-edge-right-${way}"]`).attributes('aria-disabled'))).toEqual(['true', undefined])
+    expect(edgesOf(mountBar(custom(framed(), { rounds: 8 }, 'triangle')))).toEqual([])
   })
 
   it('offers a Looped fringe\'s Loop drop in place of Fringe length, from 0 (ticket 1436)', async () => {

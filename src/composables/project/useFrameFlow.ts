@@ -5,14 +5,12 @@ import {
   fitToDrawing,
   frameResizedAround,
   frameWithEdges,
-  frameWithEdgeStep,
-  frameWithSize,
   wholeStitches,
   type FrameEdge,
 } from '../../domain/frame'
 import { isFrameLayer, type FrameId, type FrameRef, type GridPosition, type Layer } from '../../domain/grid'
 import { describeWeave, weaveSettings, type Technique, type TechniqueSettings } from '../../domain/weave'
-import { changeCanvasWeave, changeFrame, frameChangeRefusal, framedAround } from '../../domain/changeFrame'
+import { changeCanvasWeave, changeFrame, edgeStep, frameChangeRefusal, framedAround, type FrameChange } from '../../domain/changeFrame'
 import { changedSetting, frameAllows, frameShapeOf, settingValuesOf, settingsOf, sizeSettingOf, turnedGrid, type FrameSettings } from '../../domain/frameShape'
 import { placedMotif } from '../../domain/motifProject'
 import type { Motif } from '../../domain/shelf'
@@ -27,7 +25,7 @@ import { frameWeave, layerWeave, sameWeave } from '../../domain/layerWeave'
 import { frameKeyStep } from '../../domain/framePlacement'
 import { coversOf, tablePointOf } from '../../domain/sheets'
 import type { TablePoint } from '../../domain/table'
-import { laidFrame, ownEdge, ownSize, seenSize, turnedWithEdges } from '../../domain/frameOrientation'
+import { laidFrame, ownSize, seenSize, turnedWithEdges } from '../../domain/frameOrientation'
 import { rowProgressStarted } from '../../domain/rowProgress'
 import { switchedWeave } from '../../domain/weaveSwitch'
 import type { Project } from '../../domain/project'
@@ -166,14 +164,15 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     deps.showToast('frame-meets', fillBlanks(t.frame.meetsFrame, { name: at < 0 ? '' : frameLabel(t, frames[at]!, at) }), 'warning')
   }
 
-  /** One Undo step: a Frame resized (`set`), made new round beads (`make`, `around`) or removed. A new Frame gives
-   * its own reference as `given`. */
-  function commit(frame: Rect | undefined, how: 'set' | 'make' | 'around', given: FrameRef): boolean {
+  /** One Undo step: a Frame resized, made new round beads (`make`, `around`) or removed. A new Frame gives its own
+   * reference as `given`. */
+  function commit(change: FrameChange | { around: Rect }, given: FrameRef): boolean {
     const before = deps.currentProject()
-    if (frame && how !== 'set' && !frameById(before, given) && framesFull(before)) return false
+    const isNew = 'make' in change || 'around' in change
+    if (isNew && !frameById(before, given) && framesFull(before)) return false
     const outcome = deps.edit('frame', (project) => {
-      const made = frame && how === 'around' ? framedAround(project, frame, given) : changeFrame(project, frame ? (how === 'make' ? { make: frame } : { set: frame }) : { remove: true }, given)
-      return made.kind === 'changed' && frame && how !== 'set' ? { ...made, project: withDefaultName(made.project, given) } : made
+      const made = 'around' in change ? framedAround(project, change.around, given) : changeFrame(project, change, given)
+      return made.kind === 'changed' && isNew ? { ...made, project: withDefaultName(made.project, given) } : made
     })
     if (outcome.kind === 'refused') {
       tellRefusal(outcome)
@@ -181,7 +180,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     }
     if (outcome.kind !== 'applied') return outcome.kind === 'unchanged'
     const left = frameById(deps.currentProject(), given)
-    deps.announce(frame && left ? describe(left, frameById(before, given)) : deps.messages().frame.announceRemoved)
+    deps.announce(left ? describe(left, frameById(before, given)) : deps.messages().frame.announceRemoved)
     return true
   }
 
@@ -322,7 +321,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     draft.value = undefined
     if (!result || !dragged || !ref) return
     if (wasMove) moveBy(moved, ref)
-    else commit(result.frame!, 'set', ref)
+    else commit({ set: result.frame! }, ref)
   }
 
   /** A second finger arrived, so the drag was a pinch. */
@@ -337,15 +336,11 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (outcome.kind === 'applied') deps.announce(deps.messages().frame.announceMoved)
   }
 
-  /** One edge as seen a bead out (1) or in (-1); a step that would empty the Frame is none. On a turned Frame it is
-   * the own edge lying there that steps. */
   function stepEdge(edge: FrameEdge, step: 1 | -1, frame?: FrameRef): void {
     const project = deps.currentProject()
     const ref = named(frame)
-    const held = frameById(project, ref)
-    if (!project || !held || lockedOn(ref)) return
-    const next = frameWithEdgeStep(frameWeave(project, ref), held, ownEdge(held, edge), step)
-    if ('row' in next) commit(next, 'set', ref)
+    const change = project && !lockedOn(ref) && edgeStep(project, ref, edge, step)
+    if (change) commit(change, ref)
   }
 
   /** Both sides grow or shrink evenly. Width and Height are as seen, a turned Frame's own swapped. */
@@ -356,7 +351,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (!project || !held || lockedOn(ref)) return
     const own = ownSize(held, { columns, rows })
     const next = frameResizedAround(frameWeave(project, ref), held, own.columns, own.rows)
-    if (!sameFrame(next, held)) commit(next, 'set', ref)
+    if (!sameFrame(next, held)) commit({ set: next }, ref)
   }
 
   /** Empty gives "Frame N" back, N the lowest number no other Frame uses. */
@@ -369,12 +364,12 @@ export function useFrameFlow(deps: FrameFlowDeps) {
   // a Drop), the Frame holding which line of the stagger that is.
   function setTo(frame: Rect): void {
     const project = deps.currentProject()
-    commit(project ? wholeStitches(heldWeave(project, 'canvas'), frame) : frame, 'make', newFrameRef())
+    commit({ make: project ? wholeStitches(heldWeave(project, 'canvas'), frame) : frame }, newFrameRef())
   }
 
   /** `frame`'s top and left are already on a whole stitch (domain's framedAround). */
   function setAround(frame: Rect): void {
-    commit(frame, 'around', newFrameRef())
+    commit({ around: frame }, newFrameRef())
   }
 
   function fit(): void {
@@ -382,7 +377,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (!project) return
     const ref = newFrameRef()
     const frame = fitToDrawing(project)
-    if (frame) commit(frame, 'make', ref)
+    if (frame) commit({ make: frame }, ref)
     else deps.announce(deps.messages().frame.announceNothingToFit)
   }
 
@@ -412,7 +407,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
   /** The Frame goes with all its beads, Folded ones too, and its passes. Nothing lands on the Canvas. */
   function confirmRemove(): void {
     removeConfirmOpen.value = false
-    commit(undefined, 'set', removing.value ?? firstFrameId(deps.currentProject()))
+    commit({ remove: true }, removing.value ?? firstFrameId(deps.currentProject()))
   }
 
   /** The Frame goes and its beads stay on the Canvas where they lay, one Undo step. */
@@ -431,7 +426,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (!project || !frame) return
     const { row: top, column: left, rows, columns } = frameSelectionArea(project, ref)!
     const block = copyLayerSelection(project, { top, left, rows, columns, layer: frameIdOf(frame) })
-    if (commit(undefined, 'set', ref) && block) deps.copyToClipboard?.(block)
+    if (commit({ remove: true }, ref) && block) deps.copyToClipboard?.(block)
   }
 
   /** Round the middle of the view or the nearest place clear of every other Frame's margin; one Undo step. */
@@ -489,10 +484,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     const frame = frameById(deps.currentProject(), ref)
     if (!step || !frame) return false
     if (event.shiftKey) {
-      // A turned Frame grows from its bottom-right as seen: the own edges lying there.
-      if (settingOn(ref) && turnedGrid(frame)) {
-        stepEdge(step[0] ? 'bottom' : 'right', (step[0] || step[1]) as 1 | -1, ref)
-      } else if (settingOn(ref)) commit(frameWithSize(frame.columns + step[1], frame.rows + step[0]), 'set', ref)
+      if (settingOn(ref)) stepEdge(step[0] ? 'bottom' : 'right', (step[0] || step[1]) as 1 | -1, ref)
     } else {
       moveBy(frameKeyStep(deps.currentProject()!, ref, step), ref)
     }

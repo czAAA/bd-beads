@@ -83,8 +83,9 @@ export interface FrameShape extends FrameRules {
    * first setting. */
   sides?(settings: FrameSettings): Readonly<Record<FrameEdge, FrameSettingName>>
   /** Its numbered settings, each already within its range, kept to the values its layout takes together, a changed
-   * one moved on the way it was changed from `before`; without it every value in range is one. */
-  settle?(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings
+   * one moved on the way it was changed from `before`; without it every value in range is one. `alone`: no other
+   * side makes up for the change, so the height stays as it is where the shape can. */
+  settle?(read: ReadSettings, weave: Weave, before?: FrameSettings, alone?: boolean): NumberedSettings
   /** Where a bead goes as a resize handle on `side` (`middle`: both left and right) moves the settings, so it stays
    * where it lay: a Fringe earring's columns are named from the left, its top's rows from the base. Without it every
    * bead keeps its name. */
@@ -176,8 +177,8 @@ function strandsASide(strands: number): number {
 
 /** A tail is no lower than leaves each strand beside it a bead; a Fringe length too short for any tail is made
  * longer. */
-function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
-  const kept = settledLength(read, weave, before)
+function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings, alone?: boolean): NumberedSettings {
+  const kept = settledLength(read, weave, before, alone)
   if (read.fringeStyle !== 'tail') return kept
   const room = tailRoom({ ...read, ...kept } as FringeSettings, fringeTopOf(weave))
   const short = Math.max(0, TAIL_LENGTH.min - room)
@@ -186,25 +187,25 @@ function settledFringe(read: ReadSettings, weave: Weave, before?: FrameSettings)
 
 /** Fringe length moves with a changed Width or Lower rows, a Fringe step for each strand a V gains or loses on a
  * side or a Slanted fringe at all, less the rows a diamond's middle strand then starts lower, so the shortest
- * strands keep their length. */
-function settledLength(read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
-  const top = settledFringeTop(read, weave, before)
+ * strands keep their length; `alone`, the longest does and the fringe ends where it did. */
+function settledLength(read: ReadSettings, weave: Weave, before?: FrameSettings, alone?: boolean): NumberedSettings {
+  const top = settledFringeTop(read, weave, before, alone)
+  if (read.fringeLength === undefined || !before || (before.topWidth === top.topWidth && before.lowerRows === top.lowerRows)) return top
   // Only a V and a Slanted fringe have a Fringe step (`settingsIn`); a tail's strands step as a V's do by default.
-  const step = read.fringeStyle === 'tail' ? DEFAULT_FRINGE_STEP : read.fringeStep
-  if (!step || !before || (before.topWidth === top.topWidth && before.lowerRows === top.lowerRows)) return top
+  const step = alone ? 0 : read.fringeStyle === 'tail' ? DEFAULT_FRINGE_STEP : (read.fringeStep ?? 0)
   const longer = ({ topWidth, lowerRows }: NumberedSettings) => {
     const [edge, woven] = [{ topWidth: topWidth!, topShape: read.topShape, lowerRows }, fringeTopOf(weave)]
     const { strands } = fringeBase(edge, woven)
     return step * (read.fringeStyle === 'slanted' ? strands - 1 : strandsASide(strands)) - rowsUnder(edge, woven, strandsASide(strands))
   }
-  const length = read.fringeLength! + longer(top) - longer(before)
+  const length = read.fringeLength + longer(top) - longer(before)
   return { ...top, fringeLength: Math.min(FRINGE_LENGTH.max, Math.max(FRINGE_LENGTH.min, length)) }
 }
 
 /** A peyote Width is odd in blocks of Drop; Top rows at most the point's height, more growing the Width; a changed
- * Width keeps a whole point whole, a cut-off one its rows. A diamond is as wide as Top rows can point, Lower rows
- * leave three strands, Body rows come in blocks that fit. */
-function settledFringeTop(read: ReadSettings, weave: Weave, before?: NumberedSettings): NumberedSettings {
+ * Width keeps a whole point whole unless it moves `alone`, a cut-off one its rows. A diamond is as wide as Top rows
+ * can point, Lower rows leave three strands, Body rows come in blocks that fit. */
+function settledFringeTop(read: ReadSettings, weave: Weave, before?: NumberedSettings, alone?: boolean): NumberedSettings {
   const top = fringeTopOf(weave)
   const blocks = top.lines === 'columns' ? 2 * top.drop : 1
   const arrowhead = read.topShape === 'arrowhead'
@@ -220,7 +221,7 @@ function settledFringeTop(read: ReadSettings, weave: Weave, before?: NumberedSet
     while (width < lastWidth && fringePointRows(width, top) < read.topRows!) width = Math.min(lastWidth, width + blocks)
   }
   const point = fringePointRows(width, top)
-  const rows = widthChanged && wasWhole ? point : Math.min(read.topRows!, point)
+  const rows = widthChanged && wasWhole && !alone ? point : Math.min(read.topRows!, point)
   const pairs = top.lines === 'shiftedRows' ? 2 * top.drop : 1
   const body = read.bodyRows === undefined ? {} : { bodyRows: onGrid(read.bodyRows, 0, pairs, 0, Math.floor(BODY_ROWS.max / pairs) * pairs, before?.bodyRows) }
   const kept = { ...read, topWidth: width, topRows: Math.min(rows, TOP_ROWS.max), ...body }
@@ -332,8 +333,8 @@ function wovenIn(shape: FrameShape, { technique, techniqueSettings }: Woven): We
   return { technique: technique ?? shape.techniques[0], ...(techniqueSettings ? { techniqueSettings } : {}) }
 }
 
-function settled(shape: FrameShape, read: ReadSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
-  return shape.settle ? shape.settle(read, weave, before) : read
+function settled(shape: FrameShape, read: ReadSettings, weave: Weave, before?: FrameSettings, alone?: boolean): NumberedSettings {
+  return shape.settle ? shape.settle(read, weave, before, alone) : read
 }
 
 /** `min` and `max` are the range it may take now. */
@@ -358,11 +359,11 @@ export function settingValuesOf(frame: Pick<FrameSheet, 'shape' | 'settings'> & 
 }
 
 /** Kept together the way the change moved them: a Fringe earring's Top rows stop at its point, a Width keeps a whole
- * point whole. */
-export function changedSettings(frame: Pick<FrameSheet, 'shape' | 'settings'> & Woven, asked: FrameSettings): FrameSettings {
+ * point whole, or `alone` leaves the height as it is. */
+export function changedSettings(frame: Pick<FrameSheet, 'shape' | 'settings'> & Woven, asked: FrameSettings, alone?: boolean): FrameSettings {
   const shape = frameShapeOf(frame)!
   const before = settingsOf(frame)!
-  const values = settled(shape, readWithin(shape, { ...before, ...asked }), wovenIn(shape, frame), before)
+  const values = settled(shape, readWithin(shape, { ...before, ...asked }), wovenIn(shape, frame), before, alone)
   return settingsOf({ ...frame, settings: { ...before, ...asked, ...values } })!
 }
 
@@ -455,29 +456,30 @@ export function shapeSide(edge: FrameEdge, quarterTurns = 0): FrameEdge {
   return AROUND[(AROUND.indexOf(edge) - quarterTurns + AROUND.length) % AROUND.length]!
 }
 
+export const isAcross = (side: FrameEdge): boolean => side === 'left' || side === 'right'
+
 /** Named again for each side the dragged `edges` show, so every bead stays where it lay and beads come or go on the
  * dragged sides alone. */
 export function resizedName(frame: Pick<FrameSheet, 'shape' | 'settings' | 'quarterTurns'>, after: FrameSettings, weave: Weave, edges: readonly FrameEdge[]): (position: GridPosition) => GridPosition {
   const renamed = frameShapeOf(frame)?.renamed
-  if (!renamed) return (position) => position
+  if (!renamed || !edges.length) return (position) => position
   const [before, now] = [settingsOf({ ...frame, ...weave })!, settingsOf({ ...frame, settings: after, ...weave })!]
   const sides = edges.map((edge) => shapeSide(edge, frame.quarterTurns))
-  // Left and right together (Alt) share the Width's change, one move for the two.
-  const across = sides.includes('left') && sides.includes('right')
-  const moves = (across ? [...sides.filter((side) => side !== 'left' && side !== 'right'), 'middle' as const] : sides).map((side) => renamed(before, now, weave, side))
+  // Left and right together (Alt), or neither (a top grown past its point), share the Width's change, one move for the two.
+  const evenly = sides.includes('left') === sides.includes('right')
+  const moves = (evenly ? [...sides.filter((side) => !isAcross(side)), 'middle' as const] : sides).map((side) => renamed(before, now, weave, side))
   return (position) => moves.reduce((at, move) => move(at), position)
 }
 
-/** Stepped a change at a time to where its rectangle comes nearest the asked one along rows or columns, never moving
- * `held` with it. */
-function nearestStep(frame: Laid & Pick<FrameSheet, 'technique'>, settings: FrameSettings, name: FrameSettingName, along: keyof GridDimensions, asked: GridDimensions, held?: FrameSettingName): FrameSettings {
+/** `stepped` on, out then in, to where its rectangle comes nearest the asked one along rows or columns. */
+function nearestStep(frame: Laid & Pick<FrameSheet, 'technique'>, settings: FrameSettings, along: keyof GridDimensions, asked: GridDimensions, stepped: (at: FrameSettings, by: 1 | -1) => FrameSettings): FrameSettings {
   const miss = (each: FrameSettings) => Math.abs(customFrameSize(frame.shape!, each, frame.quarterTurns, frame, frame.cell)[along] - asked[along])
   let best = settings
-  for (const by of [1, -1]) {
+  for (const by of [1, -1] as const) {
     let at = best
     for (;;) {
-      const next = changedSettings({ ...frame, settings: at }, { [name]: at[name]! + by })
-      if (sameSettings(next, at) || (held && next[held] !== best[held]) || miss(next) > miss(best)) break
+      const next = stepped(at, by)
+      if (sameSettings(next, at) || miss(next) > miss(best)) break
       // A step may leave the rectangle as it was (an odd Looped fringe's first Loop drop): the next may not.
       if (miss(next) < miss(best)) best = next
       at = next
@@ -491,17 +493,22 @@ function nearestStep(frame: Laid & Pick<FrameSheet, 'technique'>, settings: Fram
 export function sizedSettings(frame: Laid & Pick<FrameSheet, 'rows' | 'columns' | 'technique'>, asked: GridDimensions, fit: SizeFit, edges?: readonly FrameEdge[]): FrameSettings | undefined {
   const sides = frameShapeOf(frame)?.sides?.(settingsOf(frame)!)
   if (fit === 'nearest' && sides && edges) {
-    const along = (edge: FrameEdge) => (edge === 'top' || edge === 'bottom' ? 'rows' : 'columns')
+    const along = (edge: FrameEdge) => (isAcross(edge) ? 'columns' : 'rows')
     const driven = (edge: FrameEdge) => sides[shapeSide(edge, frame.quarterTurns)]
-    // About its centre the Width goes first, as it moves the point's height, and the rows then leave it be.
-    const aboutCentre = (edges.includes('top') && edges.includes('bottom')) || (edges.includes('left') && edges.includes('right'))
-    const widthFirst = aboutCentre ? [...edges].sort((a, b) => Number(driven(b) === sides.left) - Number(driven(a) === sides.left)) : edges
+    // The Width goes first, as it moves the point's height, and the rows then leave it be. With the bottom moving too
+    // a whole point stays whole, the fringe taking up the rest.
+    const alone = !edges.some((edge) => shapeSide(edge, frame.quarterTurns) === 'bottom')
+    const widthFirst = [...edges].sort((a, b) => Number(driven(b) === sides.left) - Number(driven(a) === sides.left))
     return widthFirst.reduce((settings, edge) => {
       // Opposite edges with a setting each (a Fringe earring's top and bottom) go half the way each.
       const across = edge === 'top' ? 'bottom' : edge === 'left' ? 'right' : undefined
       const half = across && edges.includes(across) && driven(across) !== driven(edge)
       const target = half ? { ...asked, [along(edge)]: (frame[along(edge)] + asked[along(edge)]) / 2 } : asked
-      return nearestStep(frame, settings, driven(edge), along(edge), target, aboutCentre && driven(edge) !== sides.left ? sides.left : undefined)
+      const held = edges.length > 1 && driven(edge) !== sides.left
+      return nearestStep(frame, settings, along(edge), target, (at, by) => {
+        const next = changedSettings({ ...frame, settings: at }, { [driven(edge)]: at[driven(edge)]! + by }, alone)
+        return held && next[sides.left] !== at[sides.left] ? at : next
+      })
     }, settingsOf(frame)!)
   }
   const setting = sizeSettingOf(frame)

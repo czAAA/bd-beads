@@ -3,7 +3,7 @@ import { refitSheet, type SheetBeads } from './folding'
 import type { GridPosition, FrameRef } from './grid'
 import { mod, staggerOf, stitchOf } from './stagger'
 import type { Weave } from './weave'
-import { shapeSide } from './frameShape'
+import { frameShapeOf, isAcross, shapeSide } from './frameShape'
 import { heldWeave, type Layered, frameById } from './layerRecord'
 import { shownBeads } from './layers'
 import { canvasRectCentre, extentMmOf } from './sheets'
@@ -19,6 +19,13 @@ export type FrameEdge = 'top' | 'bottom' | 'left' | 'right'
 
 /** In the order Edit Frame's controls list them. */
 export const FRAME_EDGES: readonly FrameEdge[] = ['top', 'bottom', 'left', 'right']
+
+/** The edges as seen that step one by one: all of a Frame's; of a Custom frame the two ends of its Width, its other
+ * sides having a setting each. */
+export function steppedEdges(frame: Pick<FrameSheet, 'shape' | 'quarterTurns'>): readonly FrameEdge[] {
+  const shape = frameShapeOf(frame)
+  return shape ? FRAME_EDGES.filter((edge) => shape.sides && isAcross(shapeSide(edge, frame.quarterTurns))) : FRAME_EDGES
+}
 
 /** So the beads it holds keep their stagger. */
 export function weaveStartedAt(weave: Weave, row: number, column: number): Weave {
@@ -65,11 +72,6 @@ export function frameAboutCentre(weave: Weave, frame: Pick<Rect, 'rows' | 'colum
   const down = side(frame.rows, dragged.rows - frame.rows, stitch.rows)
   const across = side(frame.columns, dragged.columns - frame.columns, stitch.columns)
   return { row: -down || 0, column: -across || 0, rows: frame.rows + 2 * down, columns: frame.columns + 2 * across }
-}
-
-/** The top-left corner stays where it is; never smaller than one bead each way. */
-export function frameWithSize(columns: number, rows: number): Rect {
-  return { row: 0, column: 0, columns: Math.max(1, Math.round(columns)), rows: Math.max(1, Math.round(rows)) }
 }
 
 /** When stepped or typed. */
