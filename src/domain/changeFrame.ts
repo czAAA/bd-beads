@@ -46,93 +46,75 @@ import { frameMet, stoppedMoveAt, stoppedShort } from './frameSpacing'
 import type { FrameLayer, Project } from './project'
 import type { AreaLine } from './removeLine'
 
-// The one operation behind every change of the Frame (ticket 361): make a Frame, resize, move, Fit to drawing, Remove
-// Frame and Remove row/column. It owns the rules: Row progress's lock (Remove Frame passes it, clearing the passes;
-// moving, naming and Remove row/column keep them), Row progress following the Frame.
+// Row progress's lock lives here: a Frame with a pass done refuses a change, but Remove Frame clears the passes, and
+// moving, naming and Remove row/column keep them.
 export type FrameChange =
-  /** Resize the Frame (handles, steppers, typed size), its beads keeping their place: what it gives up folds and shows again
-   * on growing back, whatever the Weaves; nothing is taken from the Canvas (tickets 0638, 1215). The rectangle is in the
-   * Frame's own rows and columns, its first row and column how far its own first moved; a Custom frame steps its size instead (0669). */
+  /** The beads keep their place: what it gives up folds and shows again on growing back. The rectangle is in the
+   * Frame's own rows and columns, its first row and column how far its own first moved; a Custom frame steps its
+   * size instead. */
   | { set: Rect }
-  /** Frame from Selection, Fit to drawing and Set Frame around the picture (ADR 0066, ticket 1215): the Frame becomes this
-   * rectangle of Canvas positions holding a copy of the beads you see in it, lying where they lie (spec 1234), the Canvas
-   * keeping every bead, any Frame there replaced. A Custom frame becomes its shape round the rectangle instead (ticket 0669). */
+  /** A rectangle of Canvas positions, any Frame there replaced. The Frame gets a copy of the beads you see in it,
+   * the Canvas keeping every bead. A Custom frame becomes its shape round the rectangle instead. */
   | { make: Rect }
-  /** Remove the Frame with all its beads, Folded ones too, and its Row progress; nothing lands on the Canvas (ticket 1215). */
+  /** Folded beads and Row progress go too; nothing lands on the Canvas. */
   | { remove: true }
-  /** Remove Frame, its beads staying on the Canvas (ticket 1283). */
+  /** As Remove Frame, its beads staying on the Canvas. */
   | { merge: true }
-  /** One whole row or column of the Frame, counted from its first; allowed after Row progress has started, a finished
-   * row taking its passes with it (ticket 0647). */
+  /** Counted from its first; allowed after Row progress has started, a finished row taking its passes with it. */
   | { removeLine: AreaLine }
-  /** Move the Frame with its beads by a distance on the Table, in mm, exactly as far as asked, stopping short of another
-   * Frame's margin (ticket 452, ADR 0054, spec 1234); allowed after Row progress has started, which then travels with the
-   * Frame. */
+  /** On the Table, in mm, stopping short of another Frame's margin; allowed after Row progress has started, which
+   * then travels with the Frame. */
   | { move: TablePoint }
-  /** Change the Frame's Technique or its settings (tickets 351, 477, 492, 507, 0625): the geometry changes and every
-   * bead keeps its row and column, a Technique taking its settings (a Drop) with it. Another Technique starts Row progress
-   * over, so the flow asks first once a pass is done (ticket 1292). */
+  /** Every bead keeps its row and column. Another Technique starts Row progress over, so the flow asks first once a
+   * pass is done. */
   | WeaveChange
-  /** Put a new Frame in its own weave in place of any Frame there (ticket 495): the old Frame's beads and passes go,
-   * the Canvas under the new one is hidden, not changed. Empty, or holding a Starter's design (ticket 0633), and turned
-   * where a Starter's strip lies across the Canvas's own lines (ticket 0832). */
+  /** Replaces any Frame there with its beads and passes; the Canvas under the new one is hidden, not changed. */
   | { place: FramePlacement }
-  /** Name the Frame (ticket 555), or clear its name with an empty one; allowed after Row progress has started, as it
-   * touches no bead and no pass. */
+  /** An empty name clears it; allowed after Row progress has started, as it touches no bead and no pass. */
   | { name: string }
-  /** Put a new Custom frame of a Frame shape and size (its Rounds, Part size or Rows) round a Canvas position (tickets
-   * 0592, 0593), in place of any Frame there, as `place` does: empty, or holding a Starter's design (ticket 0596). A
-   * shape of several settings takes them all (ticket 0597); those not given are its defaults. */
+  /** Round a Canvas position, in place of any Frame there. Settings not given are the shape's defaults. */
   | { custom: CustomPlacement }
-  /** Change a Custom frame's settings (ticket 0592): its layout is built again round the same centre, and every bead
-   * whose position is still in it stays; growing adds empty rounds or rows outside. */
+  /** Built again round the same centre; every bead whose position is still in the layout stays. */
   | { settings: FrameSettings }
 
-/** A new Frame without a shape to put in place: its own rows and columns and the Canvas position it lies round, its
- * Weave, the beads it holds, and the quarters it lies turned at (as Rotate Frame turns one). */
+/** `quarterTurns`: as Rotate Frame turns one. */
 interface FramePlacement {
   frame: Pick<Rect, 'rows' | 'columns'>
   centre: GridPosition
   weave: Weave
   beads?: BeadMap
-  /** Its quarter turn on the Table; left out, it lies as the Canvas does. */
+  /** Left out, it lies as the Canvas does. */
   quarterTurns?: QuarterTurns
 }
 
-/** Why a change did not happen. */
 export type FrameChangeRefusal =
-  /** Row progress is on and a pass is done: the passes belong to the Frame, which any change would alter (ADR 0026,
-   * ticket 411). */
+  /** Row progress is on and a pass is done: the passes belong to the Frame, which any change would alter (ADR 0026). */
   | 'locked'
-  /** Remove line needs a Frame to act on. */
   | 'no-frame'
-  /** Remove line's row or column is not one of the Frame's. */
   | 'no-line'
-  /** The Frame has only the one row or column asked for, and a Frame is never empty. */
+  /** A Frame is never empty. */
   | 'only-line'
-  /** The Frame does not offer it (ADR 0079): a Custom frame has no plain rows to remove and is woven only in its shape's
-   * Techniques, and a Frame without a Frame shape has no settings. */
+  /** A Custom frame has no plain rows to remove and is woven only in its shape's Techniques; a Frame without a Frame
+   * shape has no settings. */
   | 'not-offered'
-  /** The change would bring the Frame, with its margin, into another Frame's margin (spec 1214, ticket 1222): `met` names
-   * that Frame. A move or resize stops short of it instead. */
+  /** `met` names the Frame whose margin it would come into. A move or resize stops short of it instead. */
   | 'meets-frame'
 
 export type FrameChangeResult =
   | { kind: 'refused'; reason: FrameChangeRefusal; met?: FrameRef }
-  /** Nothing differs; `project` is the same instance that came in. */
+  /** `project` is the same instance that came in. */
   | { kind: 'unchanged'; project: Project }
   | { kind: 'changed'; project: Project }
 
-/** Whether the change throws away finished passes: only Remove Frame or Merge into Canvas once a pass is done, as the
- * passes go with the Frame (tickets 434, 1326, ADR 0055). The one place that rule lives.
- * @internal Its test checks the rule on its own. */
+/** Only Remove Frame or Merge into Canvas once a pass is done, as the passes go with the Frame (ADR 0055). @internal
+ * Its test checks the rule on its own. */
 export function frameChangeDiscardsProgress(project: Project, change: FrameChange, ref: FrameRef): boolean {
   return ('remove' in change || 'merge' in change) && rowProgressStarted(project, ref)
 }
 
-/** Why the change would be refused on this Project, or undefined when it would be allowed. Cheap: it builds nothing. */
+/** Cheap: it builds nothing. */
 export function frameChangeRefusal(project: Project, change: FrameChange, ref: FrameRef): FrameChangeRefusal | undefined {
-  // Remove Frame is how the weaver lets go of finished passes: it clears them with the Frame (ticket 426, ADR 0055).
+  // Remove Frame is how the weaver lets go of finished passes (ADR 0055).
   const frame = frameById(project, ref)
   if (rowProgressStarted(project, ref) && !frameChangeDiscardsProgress(project, change, ref) && !('move' in change) && !('name' in change) && !('removeLine' in change) && !changesTechnique(frame, change)) {
     return 'locked'
@@ -162,15 +144,13 @@ export function frameChangeRefusal(project: Project, change: FrameChange, ref: F
   return undefined
 }
 
-/** Whether the change weaves the Frame in another Technique, which starts its progress over rather than waiting for it
- * (ticket 1292). Its own settings alone (a Drop) still wait. */
+/** It starts the progress over rather than waiting for it. Its own settings alone (a Drop) still wait. */
 function changesTechnique(frame: FrameSheet | undefined, change: FrameChange): boolean {
   return !!frame && 'technique' in change && change.technique !== frame.technique
 }
 
-/** The Project with a Frame changed (the one named, ticket 1216), or why not; no color changes (ADR 0103). A move or
- * resize that would bring it into another Frame's margin stops at the last place allowed, any other change that would
- * is refused, naming that Frame (spec 1214, tickets 1218, 1222). */
+/** A move or resize into another Frame's margin stops at the last place allowed; any other change that would is
+ * refused, naming that Frame. */
 export function changeFrame(project: Project, change: FrameChange, ref: FrameRef): FrameChangeResult {
   const result = frameChanged(project, change, ref)
   // A move is always held at the first sheet on its way, so a long one cannot jump clean over another Frame.
@@ -181,14 +161,13 @@ export function changeFrame(project: Project, change: FrameChange, ref: FrameRef
   return stopped === project ? { kind: 'unchanged', project } : { kind: 'changed', project: stopped }
 }
 
-/** Whether a move is held short of what was asked. */
 function stoppedShorterThan(project: Project, ref: FrameRef, move: TablePoint): boolean {
   const stopped = stoppedMoveAt(project, ref, move)
   return stopped.x !== move.x || stopped.y !== move.y
 }
 
-/** A move or resize (`set`) of the Frame stopped at the last place allowed: a move at the first place along its way that
- * meets no Frame, a resize one whole bead at a time; none for any other change, which is taken whole or not at all. */
+/** A move stops at the first place along its way that meets no Frame, a resize goes one whole bead at a time; none
+ * for any other change, which is taken whole or not at all. */
 function stoppedChange(project: Project, change: FrameChange, ref: FrameRef): Project | undefined {
   const along = (k: number, steps: number) => (value: number) => Math.round((value * k) / steps)
   const changedTo = (asked: FrameChange) => {
@@ -210,7 +189,7 @@ function stoppedChange(project: Project, change: FrameChange, ref: FrameRef): Pr
   })
 }
 
-/** `changeFrame` with no regard to the other Frames: for a new Frame that is then moved clear of them (`landedClear`). */
+/** With no regard to the other Frames: for a new Frame that is then moved clear of them (`landedClear`). */
 export function frameChanged(project: Project, change: FrameChange, ref: FrameRef): FrameChangeResult {
   const reason = frameChangeRefusal(project, change, ref)
   if (reason) {
@@ -221,7 +200,7 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
     const frame = frameById(project, ref)!
     const { axis } = change.removeLine
     const smaller = { ...frame, rows: axis === 'row' ? frame.rows - 1 : frame.rows, columns: axis === 'column' ? frame.columns - 1 : frame.columns }
-    // The line runs on through the Folded beads beyond the Frame's edge, so they shift with the rest (ticket 0638).
+    // The line runs on through the Folded beads beyond the Frame's edge, so they shift with the rest.
     const { folded: _folded, ...kept } = frame
     const carried = withEachBead(frame, (position) => shiftedAcrossLine(change.removeLine, position))
     const rowProgress = progressWithoutLine(project, change.removeLine, ref)
@@ -233,7 +212,7 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
     if (change.move.x === 0 && change.move.y === 0) {
       return { kind: 'unchanged', project }
     }
-    // The Frame carries its beads and the passes; the Canvas under the destination stays as it is, hidden (ADR 0066).
+    // The Canvas under the destination stays as it is, hidden (ADR 0066).
     const centre = { x: frame.centre.x + change.move.x, y: frame.centre.y + change.move.y }
     return { kind: 'changed', project: touchFrameSheet(project, { ...frame, centre }, { frame: ref }) }
   }
@@ -254,7 +233,7 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
     return { kind: 'changed', project: placedCustomFrame(project, change.custom, ref) }
   }
 
-  // A Custom frame's resize handles step its size setting (ADR 0079), or each the setting of its own side (ticket 0814).
+  // A Custom frame's resize handles step its size setting, or each the setting of its own side (ADR 0079).
   const current = frameById(project, ref)
   const edges = 'set' in change && current ? movedEdges(current, change.set) : undefined
   const sized = 'set' in change && current ? sizedSettings({ ...current, cell: frameWeave(project, ref).cell }, change.set, 'nearest', edges) : undefined
@@ -287,8 +266,8 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
   if ('technique' in change || 'techniqueSettings' in change) {
     const rewoven = withWeave(project, ref, change)
     if (rewoven === project) return { kind: 'unchanged', project }
-    // A Custom frame's layout follows its Weave (a Fringe earring's top, ticket 0814): laid out again round its centre,
-    // each bead keeping its row and column, those with no place in it folded until a layout has one again.
+    // A Custom frame's layout follows its Weave (a Fringe earring's top): beads with no place in it fold until a layout
+    // has one again.
     const woven = frameById(rewoven, ref)!
     const laid = frameShapeOf(woven) ? withFrameSheet(rewoven, resettled(rewoven, woven, woven.settings ?? {}, woven.quarterTurns, project, ref), { frame: ref }) : rewoven
     return { kind: 'changed', project: changesTechnique(frameById(project, ref), change) ? withFrameFields(laid, { rowProgress: 0 }, ref) : laid }
@@ -307,8 +286,6 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
   return { kind: 'changed', project: withFrameResized(project, change.set, ref) }
 }
 
-/** Whether the Frame refuses this change: what it does not offer (Remove row/column on a Custom frame), a Technique
- * its shape does not support, settings for a Frame without a Frame shape. */
 function frameRefuses(project: Project, frame: FrameSheet, change: FrameChange, ref: FrameRef): boolean {
   if ('settings' in change) return !frameShapeOf(frame)
   return (
@@ -320,8 +297,7 @@ function frameRefuses(project: Project, frame: FrameSheet, change: FrameChange, 
   )
 }
 
-/** A Custom frame built from its Frame shape and settings round a point of the Table: its bounding rectangle in its own
- * Technique and its layer's Bead (by default the Bead a Frame of the Project is made in, ticket 0723), centred there. */
+/** `centre` is a point of the Table. */
 function customSheet(project: Project, shape: FrameShapeId, settings: FrameSettings, centre: TablePoint, quarterTurns: QuarterTurns | undefined, woven: Weave | undefined, ref: FrameRef, cell: BeadCell | undefined = frameWeave(project, ref).cell): FrameSheet & { centre: TablePoint } {
   const weave = weaveOf(woven ?? { technique: frameShapeOf({ shape })!.techniques[0] })
   const read = settingsOf({ shape, settings, ...weave })!
@@ -329,18 +305,15 @@ function customSheet(project: Project, shape: FrameShapeId, settings: FrameSetti
   return { centre: { ...centre }, rows, columns, beads: {}, ...weave, shape, settings: read, ...(quarterTurns ? { quarterTurns } : {}) }
 }
 
-/** Where a Custom frame's beads lie in its layer's Bead, which says how many a Looped fringe's loop holds (ticket 1436). */
+/** The layer's Bead says how many a Looped fringe's loop holds. */
 function customGeometry(project: Project, sheet: FrameSheet, ref: FrameRef): LayerGeometry {
   return frameGeometry({ ...sheet, cell: frameWeave(project, ref).cell })
 }
 
-/** A new Custom frame: its Frame shape, its size or all its settings, the Canvas position it goes round, any beads, its
- * Weave, a Starter's (ticket 0671), or else the first Technique its shape supports, and the quarters it lies turned at
- * (a Starter's shape standing as charted on a turned Canvas, ticket 0872). */
+/** Left out, the Weave is the first Technique the shape supports. */
 type CustomPlacement = { shape: FrameShapeId; centre: GridPosition; beads?: BeadMap; weave?: Weave; quarterTurns?: QuarterTurns } & ({ size: number } | { settings: FrameSettings })
 
-/** The Project with a new Custom frame in place of any Frame there (ticket 0592), holding the beads given that its
- * layout has a position for: Row progress starts at the first pass, along its rows, and the Canvas keeps every bead. */
+/** The Canvas keeps every bead. */
 function placedCustomFrame(project: Project, placement: CustomPlacement, ref: FrameRef): Project {
   const { shape, centre, beads = {}, weave } = placement
   const turns = (placement.quarterTurns ?? quarterTurnOf(project) / 90) as QuarterTurns
@@ -349,9 +322,8 @@ function placedCustomFrame(project: Project, placement: CustomPlacement, ref: Fr
   return touchFrameSheet(project, { ...sheet, angle: 90 * turns, beads: beadsOn(beads, customGeometry(project, sheet, ref)), rowProgress: 0 }, { anew: true, frame: ref })
 }
 
-/** A Custom frame laid out again from new settings round its own centre, as it lay in `before` (the Project itself, or
- * the one before its Bead changed): each bead whose position is still in the layout shows, the rest fold, kept by their
- * position's name, until a layout has it again (ticket 0640). */
+/** `before` is the Project the Frame's place is read from (the one before its Bead changed). Beads with no position
+ * in the layout fold, kept by their position's name, until a layout has it again. */
 function resettled<T extends FrameSheet & { centre: TablePoint }>(project: Project, frame: T, settings: FrameSettings, quarterTurns: QuarterTurns | undefined, _before: Project, ref: FrameRef): Omit<T, 'quarterTurns' | 'folded'> & FrameSheet {
   const sheet = customSheet(project, frame.shape!, settings, frame.centre, quarterTurns, heldWeave(project, ref), ref)
   const { quarterTurns: _turned, folded: _folded, ...rest } = frame
@@ -359,16 +331,14 @@ function resettled<T extends FrameSheet & { centre: TablePoint }>(project: Proje
   return { ...rest, ...sheet, ...refoldSheet(frame, (position) => geometry.hasPosition(position)) }
 }
 
-/** The edges of a Frame's rectangle a resize handle moved to make `asked`, in its own rows and columns: all four where it
- * grew about its centre (Alt, ticket 1347). */
+/** All four where it grew about its centre (Alt). */
 function movedEdges(frame: Pick<Rect, 'rows' | 'columns'>, asked: Rect): FrameEdge[] {
   const moved: Record<FrameEdge, boolean> = { top: asked.row !== 0, bottom: asked.row + asked.rows !== frame.rows, left: asked.column !== 0, right: asked.column + asked.columns !== frame.columns }
   return FRAME_EDGES.filter((edge) => moved[edge])
 }
 
-/** A Custom frame laid out again by its resize handles (ticket 0814): on each side of its rectangle a handle moved, only
- * the moved edge goes, the one across from it staying where it was on the Table; along the other, or where both went, its
- * centre stays. */
+/** On each side a handle moved only that edge goes, the one across staying where it was on the Table; along the
+ * other, or where both went, its centre stays. */
 function keptEdges<T extends FrameSheet & { centre: TablePoint }>(project: Project, before: FrameSheet & { centre: TablePoint }, sheet: T, edges: readonly FrameEdge[], ref: FrameRef): T {
   const [was, now] = [extentMmOf(project, ref, before), extentMmOf(project, ref, sheet)]
   const kept = (centre: number, from: number, to: number, first: boolean, last: boolean) => (first === last ? centre : first ? centre + from / 2 - to / 2 : centre - from / 2 + to / 2)
@@ -379,9 +349,8 @@ function keptEdges<T extends FrameSheet & { centre: TablePoint }>(project: Proje
   return { ...sheet, centre: { x, y } }
 }
 
-/** A Custom frame laid out again in the Bead its layer now has in `after`, `before` with a Bead replaced (ticket 0723):
- * a round shape packs by its Bead, so its rectangle follows round its own centre, every bead keeping its name and colour,
- * those a Looped fringe has no room for folding (ticket 1436). `after` itself without a Frame shape, or where it lies as before. */
+/** A round shape packs by its Bead, so its rectangle follows round its own centre, every bead keeping its name and
+ * color. `after` itself without a Frame shape, or where it lies as before. */
 export function relaidInBead(before: Project, after: Project, ref: FrameRef): Project {
   const frame = frameById(after, ref)
   if (!frame || !frameShapeOf(frame)) return after
@@ -390,8 +359,7 @@ export function relaidInBead(before: Project, after: Project, ref: FrameRef): Pr
   return depth(before) === depth(after) && sameFrame(frame, sheet) ? after : withFrameSheet(after, sheet, { frame: ref })
 }
 
-/** Rotate Frame on a Custom frame (ticket 0594): its layout a quarter turn further clockwise round its own centre, its
- * rectangle's sides swapped; every bead keeps its name, so it turns with its panel. None for a Frame without a Frame shape. */
+/** Every bead keeps its name, so it turns with its panel. None for a Frame without a Frame shape. */
 export function turnedCustomFrame(project: Project, ref: FrameRef): Project | undefined {
   const frame = frameById(project, ref)
   if (!frame || !frameShapeOf(frame)) return undefined
@@ -399,7 +367,6 @@ export function turnedCustomFrame(project: Project, ref: FrameRef): Project | un
   return touchFrameSheet(project, resettled(project, frame, frame.settings ?? {}, turns === 0 ? undefined : (turns as QuarterTurns), project, ref), { frame: ref })
 }
 
-/** The beads of a map that have a position in a Frame's geometry (a Custom frame's layout, or its rectangle). */
 function beadsOn(beads: BeadMap, geometry: LayerGeometry): BeadMap {
   const gone: BeadChange[] = []
   forEachBead(beads, (row, column) => {
@@ -408,9 +375,8 @@ function beadsOn(beads: BeadMap, geometry: LayerGeometry): BeadMap {
   return withColors(beads, gone)
 }
 
-/** The Project with a Frame at `rectangle` holding a copy of the beads you see inside it (ADR 0066, ticket 1215). The
- * Canvas keeps every bead, hidden under the Frame. A Frame there before is replaced but for its id, Letters switch, Row
- * progress and Bead (`inCanvasBead`: the Canvas's, for a Frame in a Bead of another size, ticket 0665). */
+/** The Canvas keeps every bead, hidden under the Frame. A Frame there before keeps its id, Letters switch, Row
+ * progress and Bead (`inCanvasBead`: the Canvas's, for a Frame in a Bead of another size). */
 function madeFrame(project: Project, rectangle: Rect, inCanvasBead = false, ref: FrameRef): Project {
   const previous = frameById(project, ref)
   const copied = beadsInFrame(shownBeads(project), rectangle)
@@ -418,8 +384,8 @@ function madeFrame(project: Project, rectangle: Rect, inCanvasBead = false, ref:
   return withLayer(framed, ref, { beads: shiftedBeads(copied, -rectangle.row, -rectangle.column), ...(previous?.name ? { name: previous.name } : {}) })
 }
 
-/** A Frame made anew in place of `previous` as the same layer (ADR 0079): its id, Bead, Letters switch and Row progress,
- * the count kept inside it; the Bead it was made in where `inCanvasBead`. */
+/** Its id, Bead, Letters switch and Row progress, the count kept inside it; the Bead it was made in where
+ * `inCanvasBead`. */
 function keptLayer(project: Project, previous: FrameLayer | undefined, inCanvasBead: boolean, ref: FrameRef): Project {
   const made = frameById(project, ref)
   if (!previous || !made) return project
@@ -428,8 +394,7 @@ function keptLayer(project: Project, previous: FrameLayer | undefined, inCanvasB
   return withFrameSheet(project, { ...made, ...frameIdentity(previous), ...ownBead, rowProgress: clampProgress(previous.rowProgress, made) }, { frame: ref })
 }
 
-/** The Project with a new empty Frame at `place.frame`, woven as `place.weave`, instead of the one it had (ticket 495):
- * Row progress starts at the first pass, and the Canvas keeps every bead. */
+/** The Canvas keeps every bead. */
 function placedFrame(project: Project, place: FramePlacement, ref: FrameRef): Project {
   const { rows, columns } = place.frame
   const turns = place.quarterTurns ?? quarterTurnOf(project) / 90
@@ -438,9 +403,8 @@ function placedFrame(project: Project, place: FramePlacement, ref: FrameRef): Pr
   return touchFrameSheet(project, { ...frame, rowProgress: 0 }, { anew: true, frame: ref })
 }
 
-/** The Project with its Custom frame become its shape round `rectangle` (ADR 0079, ticket 0669), the smallest that
- * covers it, turned and woven as it was: the beads you see in the rectangle are copied onto its layout, each as a Paste
- * lands it, and the Canvas keeps all of them (ticket 1215). It stays the same layer. */
+/** The smallest of its shape that covers `rectangle`, turned and woven as it was. The beads you see there are copied
+ * onto its layout, each as a Paste lands it. It stays the same layer. */
 function madeCustomFrame(project: Project, rectangle: Rect, ref: FrameRef): Project {
   const frame = frameById(project, ref)!
   const { cell } = frameWeave(project, ref)
@@ -454,7 +418,7 @@ function madeCustomFrame(project: Project, rectangle: Rect, ref: FrameRef): Proj
   return frame.name === undefined ? made : withFrameSheet(made, { ...frameById(made, ref)!, name: frame.name }, { frame: ref })
 }
 
-/** The fewest rows and columns of a Weave that reach as far on the Table as a rectangle of the Canvas's positions. */
+/** On the Table. */
 function coveringSize(project: Project, weave: Weave, rectangle: Rect, ref: FrameRef): { rows: number; columns: number } {
   const wanted = canvasRectExtent(project, rectangle)
   const reach = (rows: number, columns: number) => extentMmOf(project, ref, { ...weave, rows, columns })
@@ -465,8 +429,7 @@ function coveringSize(project: Project, weave: Weave, rectangle: Rect, ref: Fram
   return { rows, columns }
 }
 
-/** Where a position goes when one line of `area` is taken out and the area's later beads shift up or left; undefined
- * for a position on the removed line. */
+/** Undefined for a position on the removed line. */
 function shiftedByLine(area: Rect, line: AreaLine, position: GridPosition): GridPosition | undefined {
   if (!frameContains(area, position)) {
     return position
@@ -484,8 +447,7 @@ function shiftedByLine(area: Rect, line: AreaLine, position: GridPosition): Grid
   return position
 }
 
-/** Where a position of a sheet goes when one of its whole lines is taken out, the line running on beyond its edge: past
- * the line it shifts up or left, on it it goes (undefined). */
+/** The line runs on beyond the sheet's edge, so Folded beads shift too. */
 function shiftedAcrossLine(line: AreaLine, position: GridPosition): GridPosition | undefined {
   const along = line.axis === 'row' ? position.row : position.column
   if (along === line.index) return undefined
@@ -493,8 +455,6 @@ function shiftedAcrossLine(line: AreaLine, position: GridPosition): GridPosition
   return line.axis === 'row' ? { row: position.row - 1, column: position.column } : { row: position.row, column: position.column - 1 }
 }
 
-/** The Project's beads with one line of `area` taken out and the area's later beads shifted up or left to close the
- * gap. */
 export function beadsWithoutLine(beads: BeadMap, area: Rect, line: AreaLine): BeadMap {
   const result: BeadMap = {}
   forEachBead(beads, (row, column, color) => {
@@ -508,15 +468,12 @@ export function beadsWithoutLine(beads: BeadMap, area: Rect, line: AreaLine): Be
   return result
 }
 
-/** The Canvas woven in another Technique or with other settings (tickets 351, 477, 492, 507, 0625): its beads keep
- * their row and column where the Weave has a position there. Row progress belongs to the Frame, so this is allowed
- * at any time. A Weave that lays positions out as before gives the same Project back. */
+/** Row progress belongs to the Frame, so this is allowed at any time. */
 export function changeCanvasWeave(project: Project, change: WeaveChange): Project {
   return withWeave(project, 'canvas', change)
 }
 
-/** Set Frame around the picture (ticket 0883): the Frame made round `frame` as Frame from Selection makes it; a Custom
- * frame is first taken off as Remove Frame takes it, its beads with it (ticket 1215), so the new one is rectangular. */
+/** A Custom frame is first taken off with its beads, so the new one is rectangular. */
 export function framedAround(project: Project, frame: Rect, ref: FrameRef): FrameChangeResult {
   if (!frameById(project, ref)?.shape) return changeFrame(project, { make: frame }, ref)
   const refused = frameChangeRefusal(project, { make: frame }, ref)

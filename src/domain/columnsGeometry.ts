@@ -6,17 +6,16 @@ const REACH_BACK = [-1, 0] as const
 const REACH_ON = [0, 1] as const
 const REACH_SAME = [0, 0] as const
 
-/** Beads laid on columns (peyote, ticket 0734): every other column, or block of `block` columns, sits `shift` of a
- * bead down, and columns and rows sit a full bead apart, so nothing nests. The thread runs along a row, where passes
- * are lines: the first in one pass, every later one in two (the level columns' beads, then the shifted ones'). */
+/** Every other column, or block of `block` columns, sits `shift` of a bead down, and nothing nests. The thread runs
+ * along a row: the first row in one pass, every later one in two (the level columns' beads, then the shifted ones'). */
 export const columnsGeometry: GeometryStrategy<ColumnsGeometry> = (geometry, cell, start) => {
   const { shift, passes, block } = geometry
   const columnCycle = 2 * block
   const twoPasses = passes === 'twoAfterFirst'
   // A Bead's cell's own rounding, which a press in a bead's corner misses.
   const roundness = cell?.roundness ?? geometry.roundness
-  // The second half of each cycle is shifted, whichever side of the Frame's start it is on (`start`: the line of the cycle
-  // column 0 is, ticket 1403).
+  // The second half of each cycle is shifted, whichever side of the Frame's start it is on (`start`: the line of the
+  // cycle column 0 is).
   const isShiftedColumn = (column: number): boolean => Math.abs(Math.floor(((column + start) * 2) / columnCycle)) % 2 === 1
   const columnOffset = (column: number, cellHeight: number): number => (isShiftedColumn(column) ? cellHeight * shift : 0)
   const center = ({ row, column }: GridPosition, cellWidth: number, cellHeight: number): CellCenter => ({
@@ -103,7 +102,7 @@ export const columnsGeometry: GeometryStrategy<ColumnsGeometry> = (geometry, cel
       return { x, y }
     },
     center,
-    // Same-column above and below, plus the overlapping cells of the columns beside, so Fill follows real adjacency.
+    // Includes the overlapping cells of the columns beside, so Fill follows real adjacency.
     neighbors: (bounds, { row, column }) => {
       const candidates: GridPosition[] = [
         { row: row - 1, column },
@@ -117,7 +116,6 @@ export const columnsGeometry: GeometryStrategy<ColumnsGeometry> = (geometry, cel
     },
     spans: { along: 'column', reach },
     twoPasses,
-    // Along a row the shifted columns' beads hang half a bead lower.
     passes: linePasses(twoPasses, isShiftedColumn),
     turned: ({ row, column }, blockSize) => ({ row: column, column: blockSize.rows - 1 - row }),
   }

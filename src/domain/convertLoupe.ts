@@ -1,4 +1,3 @@
-// Where the Grid step's loupe opens beside the picture, and what it draws toward the bead (ConvertImage card, tickets 1360, 1380).
 // Everything is in the picture box's px but the zoom, a multiple of the stage's scale.
 import { clamp } from './clamp'
 
@@ -11,21 +10,20 @@ interface Rectangle extends Point {
   height: number
 }
 
-/** The bead's longer side takes `fill` of the lens's inside, the zoom held between `min` and `max`. */
+/** The bead's longer side takes `fill` of the lens's inside. */
 export function loupeZoom(bead: { width: number; height: number }, lens: { inner: number; fill: number; min: number; max: number }): number {
   return clamp((lens.fill * lens.inner) / Math.max(bead.width, bead.height), lens.min, lens.max)
 }
 
-/** The most of the stage's short side the lens takes, on a small screen (ticket 1380). */
+/** Of the stage's short side, on a small screen. */
 const MOST_OF_STAGE = 0.4
 
-/** The lens's side: `size` px, held to about 40% of the stage's short side on a small screen (ticket 1380). */
 export function loupeSize(size: number, stage: { width: number; height: number }): number {
   return Math.min(size, Math.round(MOST_OF_STAGE * Math.min(stage.width, stage.height)))
 }
 
-/** Where the lens opens, once (ticket 1380): in the stage's margin beside the picture, the wider side, centred in it;
- * where neither side holds it with `margin` round it, in the stage corner farthest from the bead, `margin` in. */
+/** In the wider margin beside the picture, centred in it; where neither side holds it with `margin` round it, in the
+ * stage corner farthest from the bead. */
 export function loupeHome(bead: Rectangle, picture: Rectangle, stage: Rectangle, lens: { size: number; margin: number }): Point {
   const half = lens.size / 2
   const left = picture.x - stage.x
@@ -42,8 +40,8 @@ export function loupeHome(bead: Rectangle, picture: Rectangle, stage: Rectangle,
   }
 }
 
-/** The wedge from the bead's outline to the lens: the tangent point, the bead's corners facing the lens, the other
- * tangent point. None while the lens reaches the bead's middle. */
+/** From the bead's outline to the lens: the tangent point, the bead's corners facing the lens, the other tangent
+ * point. None while the lens reaches the bead's middle. */
 export function loupeCone(centre: Point, radius: number, bead: Rectangle): Point[] | undefined {
   const middle = { x: bead.x + bead.width / 2, y: bead.y + bead.height / 2 }
   const length = Math.hypot(middle.x - centre.x, middle.y - centre.y)
@@ -75,7 +73,7 @@ export function loupeCone(centre: Point, radius: number, bead: Rectangle): Point
   return [tangent(one, 1), one, ...between, other, tangent(other, -1)]
 }
 
-/** A point on a circle of `radius` standing in its own box, `degrees` clockwise from 12 o'clock. */
+/** In its own box, `degrees` clockwise from 12 o'clock. */
 export function onRim(radius: number, degrees: number): Point {
   const angle = (degrees * Math.PI) / 180
   return { x: radius + radius * Math.sin(angle), y: radius - radius * Math.cos(angle) }

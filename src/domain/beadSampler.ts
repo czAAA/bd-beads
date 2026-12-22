@@ -1,20 +1,19 @@
 import { clamp } from './clamp'
 import { toOklab } from './color'
 
-/** A bead's color from the picture pixels its area covers (ticket 0888, spec 0761, ADR 0010): the color most of the
- * area has. The pixels are grouped into families of similar colors in OKLab; the bead is the largest family's mean, or
- * no bead where most pixels are transparent. */
+/** The color most of a bead's area has (ADR 0010): its pixels are grouped into families of similar colors in OKLab
+ * and the bead is the largest family's mean, or none where most pixels are transparent. */
 
-/** How close two colors must be, in OKLab, to be one family: wide enough that a photo's noise is one family, narrow
- * enough that a shine or a shadow is its own. Tuned against the reference suite. */
+/** In OKLab: wide enough that a photo's noise is one family, narrow enough that a shine or a shadow is its own.
+ * Tuned against the reference suite. */
 const FAMILY_DISTANCE = 0.07
-/** At most this many pixels are looked at along each side of a bead: a larger area is read every few pixels. */
+/** Pixels along each side of a bead: a larger area is read every few pixels. */
 const MAX_SIDE = 8
-/** How far a bead's edge may miss a pixel's edge and still be on it: a centre worked out in floating point. */
+/** Slack for a centre worked out in floating point. */
 const ON_EDGE = 1e-6
 
-/** OKLab of every color at 5 bits a channel, built once: a photo has too many colors to convert each exactly, and the
- * families are far wider than the rounding. */
+/** At 5 bits a channel, built once: a photo has too many colors to convert each exactly, and the families are far
+ * wider than the rounding. */
 let oklabTable: Float32Array | undefined
 function oklabOf(): Float32Array {
   if (oklabTable) return oklabTable
@@ -32,12 +31,10 @@ function oklabOf(): Float32Array {
   return table
 }
 
-/** A packed color's place among the colors at 5 bits a channel. */
 const binOf = (packed: number) => (((packed >> 19) & 31) << 10) | (((packed >> 11) & 31) << 5) | ((packed >> 3) & 31)
 
-/** One side of a bead's area, from a pixel up to, not including, another: the whole pixels inside a bead `size` pixels
- * long round `centre`. A pixel only partly inside is left out, as with pixel art enlarged by a fraction it may be the
- * next cell's, so the cell's own pixels decide it, exactly. A bead too short for a whole pixel is its centre pixel's. */
+/** Whole pixels only, the second end not included: with pixel art enlarged by a fraction a partly covered pixel may
+ * be the next cell's. A bead too short for a whole pixel takes its centre pixel. */
 function spanAlong(centre: number, size: number, length: number): [number, number] {
   const from = Math.max(0, Math.ceil(centre - size / 2 - ON_EDGE))
   const to = Math.min(length, Math.floor(centre + size / 2 + ON_EDGE))
@@ -46,9 +43,8 @@ function spanAlong(centre: number, size: number, length: number): [number, numbe
   return [pixel, pixel + 1]
 }
 
-/** A reader of bead colors (see the module comment) over a picture's pixels, each packed 0xRRGGBB or `empty` (too
- * transparent), for beads `pixelsPerBead` across; each call is one bead at its true centre in picture pixels. Its
- * working space is made once for a whole lattice, since a Schema has tens of thousands of beads. */
+/** `pixels` are packed 0xRRGGBB, or `empty` where too transparent. The working space is made once for a whole
+ * lattice, since a Schema has tens of thousands of beads. */
 export function beadSampler(
   picture: { width: number; height: number },
   pixelsPerBead: { x: number; y: number },
@@ -56,17 +52,15 @@ export function beadSampler(
   empty: number,
 ): (centreX: number, centreY: number) => number {
   const lab = oklabOf()
-  // The bead's pixels counted and summed by color at 5 bits a channel, so families are formed from a few dozen colors,
-  // not every pixel; emptied after each bead, the colors it holds listed.
+  // By color at 5 bits a channel, so families are formed from a few dozen colors, not every pixel.
   const binCount = new Int32Array(32 * 32 * 32)
   const binSums = new Int32Array(32 * 32 * 32 * 3)
   const bins = new Int32Array(MAX_SIDE * MAX_SIDE)
-  // Each family's pixels, their summed channels and their mean in OKLab; a bead has no more families than pixels read.
+  // A bead has no more families than pixels read.
   const count = new Int32Array(MAX_SIDE * MAX_SIDE)
   const sums = new Int32Array(MAX_SIDE * MAX_SIDE * 3)
   const centroid = new Float64Array(MAX_SIDE * MAX_SIDE * 3)
 
-  /** Whether a color (its place in the OKLab table) is within FAMILY_DISTANCE of a family's centroid. */
   function near(at: number, family: number): boolean {
     const dl = lab[at]! - centroid[family * 3]!
     const da = lab[at + 1]! - centroid[family * 3 + 1]!
@@ -98,7 +92,7 @@ export function beadSampler(
         binSums[bin * 3 + 2]! += packed & 0xff
       }
     }
-    // Commonest first, so the families start where most of the bead is; each color joins the first family it is near.
+    // Commonest first, so the families start where most of the bead is.
     for (let at = 1; at < distinct; at += 1) {
       const bin = bins[at]!
       let to = at
