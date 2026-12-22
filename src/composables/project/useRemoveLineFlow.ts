@@ -7,19 +7,14 @@ import type { Selection } from '../../domain/selection'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { plural } from '../../i18n/plural'
 import type { Locale, Translations } from '../../i18n/translations'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
 import type { EditFn } from './useEdit'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What Remove line needs from the app shell: the open Project, Edit, the Selection, the dialog registry and the words
  * its question is put in. */
-export interface RemoveLineFlowDeps {
-  currentProject: () => Project | undefined
+export interface RemoveLineFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'locale' | 'dialogs'> {
   edit: EditFn
   selection: () => Selection | undefined
-  dialogs?: Dialogs
-  messages: () => Translations
-  /** The language a counted question is worded in. */
-  locale: () => Locale
 }
 
 /** The Remove line dialog's title and message for the domain's question. */
@@ -48,7 +43,7 @@ export function useRemoveLineFlow(deps: RemoveLineFlowDeps) {
   })
 
   /** The question the Remove line dialog shows; the line it asks about waits in `pending`. */
-  const question = (deps.dialogs ?? useDialogs()).question<RemoveLineQuestion>('remove-line')
+  const question = deps.dialogs.question<RemoveLineQuestion>('remove-line')
   let pending: Selection | undefined
 
   function remove(selection: Selection | undefined) {

@@ -5,21 +5,14 @@ import { relaidInBead } from '../../domain/changeFrame'
 import { fringeStyleOf } from '../../domain/frameShape'
 import { beadOfLayer, frameById } from '../../domain/layerRecord'
 import { replaceBead } from '../../domain/projectBead'
-import type { Project } from '../../domain/project'
 import { estimatedSizeMm, formatSizeInMm } from '../../domain/projectSize'
-import type { Locale, Translations } from '../../i18n/translations'
 import type { EditFn } from '../project/useEdit'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What Replace Bead needs from the app shell: the open Project, Edit, and the app's language. */
-export interface ReplaceBeadFlowDeps {
-  currentProject: () => Project | undefined
+export interface ReplaceBeadFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'locale' | 'dialogs'> {
   edit: EditFn
-  messages: () => Translations
-  locale: () => Locale
-  /** The dialog registry its questions open through (ticket 0618); its own when none is given. */
-  dialogs?: Dialogs
 }
 
 /** Replace Bead and its confirmation modal (tickets 48, 113, 205, 0665, 0670, 0687; ADR 0007, 0020, 0079): a layer's
@@ -27,7 +20,7 @@ export interface ReplaceBeadFlowDeps {
 export function useReplaceBeadFlow(deps: ReplaceBeadFlowDeps) {
   /** The layer and the Bead id picked in its Layer settings, awaiting confirmation (ticket 48); undefined when its modal
    * is closed. */
-  const pending = (deps.dialogs ?? useDialogs()).question<{ layer: Layer; beadId: string }>('replace-bead')
+  const pending = deps.dialogs.question<{ layer: Layer; beadId: string }>('replace-bead')
 
   /** The Bead behind the pending id, resolved from the catalog — also doubles as "is the Replace bead modal open"
    * (ticket 48), since a pending id always names a real catalog Bead. */

@@ -11,6 +11,7 @@ import type { Project } from '../../domain/project'
 import { pictureColorAt } from '../../domain/referenceConvert'
 import type { ReferenceCrop, ReferencePlace } from '../../domain/referenceImage'
 import { pressOnPicture } from '../../rendering/referenceCover'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** The Reference image as Pick color reads it: its stored bytes, where it lies and how tall it is drawn. */
 interface PickedPicture {
@@ -22,10 +23,9 @@ interface PickedPicture {
 }
 
 /** What Pick color from Canvas needs from the shell. */
-export interface PickColorDeps {
+export interface PickColorDeps extends Pick<FlowDeps, 'currentProject'> {
   /** Whether Pick color from Canvas is armed: the next press on a bead takes its colour. */
   picking: Ref<boolean>
-  currentProject: () => Project | null | undefined
   /** Chooses a colour as the paint colour; it joins the Palette, with its code when it has one, and the recent colours
    * (tickets 398, 1119). */
   onSelectCustomColor: (hex: string, code?: PaletteCode) => void

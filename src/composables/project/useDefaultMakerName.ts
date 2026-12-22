@@ -1,17 +1,13 @@
 import type { Ref } from 'vue'
 import { normalizeMakerName } from '../../domain/makerName'
-import type { Locale, Translations } from '../../i18n/translations'
 import { plural } from '../../i18n/plural'
-import type { useToasts } from '../ui/useToasts'
+import type { FlowDeps } from '../shell/flowDeps'
 
-export interface DefaultMakerNameDeps {
+export interface DefaultMakerNameDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast'> {
   /** This device's maker's name, kept by the device preferences. */
   makerName: Ref<string>
   /** Writes a name into the Projects that have none, saying how many took it. */
   fillMakerName: (name: string) => number
-  showToast: ReturnType<typeof useToasts>['show']
-  messages: () => Translations
-  locale: () => Locale
 }
 
 /** This device's maker's name, set on the library page (ticket 1383): new Projects start with it, and saving it writes

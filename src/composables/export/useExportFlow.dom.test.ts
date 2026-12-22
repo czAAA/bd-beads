@@ -56,6 +56,7 @@ function setup(options: { open?: boolean; project?: Project } = {}) {
     },
     messages: () => en,
     locale: () => 'en' as const,
+    showToast: vi.fn(),
     downloadFile,
   }
   return useExportFlow(deps)
@@ -69,6 +70,7 @@ describe('useExportFlow with no Frame (ticket 233)', () => {
       projects: () => [open],
       messages: () => en,
       locale: () => 'en' as const,
+      showToast: vi.fn(),
       replaceProject: () => {},
       downloadFile,
     })
@@ -108,7 +110,7 @@ describe('useExportFlow with a name typed in the Export panel (ticket 1096)', ()
 describe('useExportFlow Letters (tickets 0573, 1092)', () => {
   it('turns each layer\'s Letters on and off on its own, saved with the open Project', () => {
     const replaced: Project[] = []
-    const flow = useExportFlow({ currentProject: () => replaced.at(-1) ?? project, projects: () => [project], messages: () => en, locale: () => 'en' as const, replaceProject: (next) => replaced.push(next), downloadFile })
+    const flow = useExportFlow({ currentProject: () => replaced.at(-1) ?? project, projects: () => [project], messages: () => en, showToast: vi.fn(), locale: () => 'en' as const, replaceProject: (next) => replaced.push(next), downloadFile })
     flow.onSetLetters(true, 'canvas')
     expect(canvasOf(replaced.at(-1)!).letters).toBe(true)
     flow.onSetLetters(false, 'canvas')
@@ -178,7 +180,7 @@ describe('useExportFlow', () => {
       const third = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Fern', size: { width: 3, height: 3, unit: 'beads' } })
       const kept = { ...projectSummaryOf(encodeProject(third))!, stored: JSON.stringify(encodeProject(third)) }
       const shelf = [{ id: 'm', name: 'Rose', technique: 'loom' as const, gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#e63746' }], codes: {}, addedAt: 1 }]
-      const flow = useExportFlow({ currentProject: () => project, projects: () => [project, other], sealed: () => [kept], shelf: () => shelf, messages: () => en, locale: () => 'en', replaceProject: () => {}, downloadFile })
+      const flow = useExportFlow({ currentProject: () => project, projects: () => [project, other], sealed: () => [kept], shelf: () => shelf, messages: () => en, showToast: vi.fn(), locale: () => 'en', replaceProject: () => {}, downloadFile })
 
       await flow.onExportProjectsFile([other.id, third.id])
 
@@ -192,7 +194,7 @@ describe('useExportFlow', () => {
     it('carries the Activity log in a library file, and only the chosen Projects\' days in a file of some (ticket 1321)', async () => {
       const other = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Owl', size: { width: 3, height: 3, unit: 'beads' } })
       const activity = { '2026-12-07': { [project.id]: 4, [other.id]: 2 } }
-      const flow = useExportFlow({ currentProject: () => project, projects: () => [project, other], activity: () => activity, messages: () => en, locale: () => 'en', replaceProject: () => {}, downloadFile })
+      const flow = useExportFlow({ currentProject: () => project, projects: () => [project, other], activity: () => activity, messages: () => en, showToast: vi.fn(), locale: () => 'en', replaceProject: () => {}, downloadFile })
 
       await flow.onExportLibraryFile()
       await flow.onExportProjectsFile([other.id])
@@ -209,7 +211,7 @@ describe('useExportFlow', () => {
 
     it('hands over a sealed Project, and the library with it, read back from its stored form (ticket 0716)', async () => {
       const kept = { ...projectSummaryOf(encodeProject(project))!, stored: JSON.stringify(encodeProject(project)) }
-      const flow = useExportFlow({ currentProject: () => undefined, projects: () => [], sealed: () => [kept], messages: () => en, locale: () => 'en', replaceProject: () => {}, downloadFile })
+      const flow = useExportFlow({ currentProject: () => undefined, projects: () => [], sealed: () => [kept], messages: () => en, showToast: vi.fn(), locale: () => 'en', replaceProject: () => {}, downloadFile })
 
       await flow.onExportSealed(kept)
       await flow.onExportLibraryFile()
@@ -228,7 +230,7 @@ describe('useExportFlow', () => {
     it('saves the Project file of any Project of the library, open or not, a sealed one from its stored form (ticket 0842)', async () => {
       const other = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Owl', size: { width: 3, height: 3, unit: 'beads' } })
       const kept = { ...projectSummaryOf(encodeProject(other))!, id: 'kept', name: 'Kept', stored: JSON.stringify(encodeProject(other)) }
-      const flow = useExportFlow({ currentProject: () => project, projects: () => [project, other], sealed: () => [kept], messages: () => en, locale: () => 'en', replaceProject: () => {}, downloadFile })
+      const flow = useExportFlow({ currentProject: () => project, projects: () => [project, other], sealed: () => [kept], messages: () => en, showToast: vi.fn(), locale: () => 'en', replaceProject: () => {}, downloadFile })
 
       expect(await flow.onSaveFileOf(other.id)).toBe(true)
       await flow.onSaveFileOf('kept')
@@ -624,7 +626,7 @@ describe('useExportFlow Linked files kept (ADR 0090)', () => {
   it('drops the links of no Project at start, and a Project\'s link when it leaves the library', async () => {
     const ids = ref(['a', 'b'])
     const linkedFiles = { get: vi.fn(async () => undefined), put: vi.fn(), remove: vi.fn(async () => {}), keepOnly: vi.fn(async () => {}) }
-    useExportFlow({ currentProject: () => undefined, projects: () => [], messages: () => en, locale: () => 'en', replaceProject: () => {}, linkedFiles, libraryIds: () => ids.value })
+    useExportFlow({ currentProject: () => undefined, projects: () => [], messages: () => en, showToast: vi.fn(), locale: () => 'en', replaceProject: () => {}, linkedFiles, libraryIds: () => ids.value })
 
     expect(linkedFiles.keepOnly).toHaveBeenCalledWith(new Set(['a', 'b']))
     ids.value = ['b']

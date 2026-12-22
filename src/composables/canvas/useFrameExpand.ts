@@ -11,10 +11,10 @@ import { MARGIN_PX } from '../../rendering/marginSizes'
 import { cellSizePx } from '../../rendering/cellSize'
 import { canvasWeave } from '../../domain/layerWeave'
 import type { ShownView } from './useCanvasView'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What Expand the Frame works the view through (`useCanvasView`). */
-export interface FrameExpandDeps {
-  currentProject: () => Project | undefined
+export interface FrameExpandDeps extends Pick<FlowDeps, 'currentProject'> {
   viewport: Ref<Size>
   zoom: Ref<number>
   scroll: Ref<{ x: number; y: number }>

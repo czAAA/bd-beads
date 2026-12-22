@@ -8,6 +8,7 @@ import { en } from '../../i18n/en'
 import { editHarness } from '../../testUtils/editHarness'
 import { useProjectPalette } from '../tools/usePalette'
 import { useRemoveColorFlow } from './useRemoveColorFlow'
+import { useDialogs } from '../shell/useDialogs'
 
 const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 3, unit: 'beads' } })
 const A = addedColorId('#123456')
@@ -31,6 +32,7 @@ function setup(ids: string[] = [...[...base.palette], A, B], selected?: string, 
     showToast: vi.fn(),
     messages: () => en,
     locale: () => 'en' as const,
+    dialogs: useDialogs(),
   }
   /** Presses the Undo in the last toast shown. */
   const undoInToast = () => deps.showToast.mock.lastCall![3].run()

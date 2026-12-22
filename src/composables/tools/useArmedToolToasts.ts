@@ -1,16 +1,14 @@
 import { watch, type Ref } from 'vue'
 import type { Translations } from '../../i18n/translations'
-import type { MessageTone } from '../ui/useToasts'
 import { fillBlanks } from '../../domain/fillBlanks'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the armed-mode toasts need: whether the pointer is a finger, the toasts, and the three modes that wait for a
  * tap on the Canvas. */
-export interface ArmedToolToastsDeps {
+export interface ArmedToolToastsDeps extends Pick<FlowDeps, 'messages' | 'showToast'> {
   /** A coarse pointer: a finger has no cursor to show the mode. */
   touch: Readonly<Ref<boolean>>
-  showToast: (id: string, text: string, tone?: MessageTone) => void
   dismissToast: (id: string) => void
-  messages: () => Translations
   mirrorMarking: () => boolean
   /** Whether the Mirror has its Area: Mirror mode entered then has nothing to mark first. */
   mirrorOn: () => boolean

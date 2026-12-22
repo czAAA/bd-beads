@@ -1,14 +1,13 @@
 import { computed, ref, watch } from 'vue'
 import type { GridPosition } from '../../domain/grid'
-import type { Project } from '../../domain/project'
 import { RADIAL_ROOM, radialCenterOnScreen, type RadialScreen } from '../../domain/radialToolbox'
 import type { Tool } from '../../domain/tool'
 import { cssZoomOf } from '../ui/cssZoom'
 import { scopeRoom, type ShellScope } from '../ui/shellScope'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the Radial toolbox needs from the shell (ticket 1064): the handlers its items' own controls call. */
-export interface RadialToolboxDeps {
-  currentProject: () => Project | null | undefined
+export interface RadialToolboxDeps extends Pick<FlowDeps, 'currentProject'> {
   /** Whether the Canvas takes no press (open in another tab, ticket 0937): the ring does not open then. */
   readOnly: () => boolean
   canUndo: () => boolean

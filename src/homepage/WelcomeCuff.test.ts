@@ -13,6 +13,7 @@ import { recordingContext } from '../testUtils/recordingContext'
 import { cuffView } from './cuffView'
 import { wovenCuff } from './inside/demoProjects'
 import WelcomeCuff from './WelcomeCuff.vue'
+import { useDialogs } from '../composables/shell/useDialogs'
 
 /** Every Project the renderer was given to draw, the editor's and the cuff's alike. */
 const drawn = vi.hoisted(() => ({ projects: [] as unknown[] }))
@@ -73,7 +74,7 @@ describe('WelcomeCuff (ticket 1157)', () => {
     // The editor: the same Project, Row done pressed as many times through its own Row progress controls' flow.
     const scope = effectScope()
     const editing = shallowRef(wovenCuff())
-    const rows = scope.run(() => useRowOps({ currentProject: () => editing.value, replaceProject: (next) => (editing.value = next), showToast: () => {}, messages: () => en }))!
+    const rows = scope.run(() => useRowOps({ currentProject: () => editing.value, replaceProject: (next) => (editing.value = next), showToast: () => {}, messages: () => en, dialogs: useDialogs() }))!
     for (let press = 0; press < PRESSES; press++) rows.onMoveRow(1)
     const bar = mount(RowProgressControls, { props: { project: editing.value, frame: frameIdIn(editing.value), testid: 'strip' } })
     expect(counterOf(cuff, 'welcome-cuff')).toBe(counterOf(bar, 'strip'))

@@ -1,6 +1,5 @@
 import { computed, ref, type Ref } from 'vue'
 import { cssZoomOf } from '../ui/cssZoom'
-import type { Project } from '../../domain/project'
 import { NO_INSETS, pillInsets, type Insets, type PillPosition, type PillRect } from '../../domain/toolPill'
 import type { Size } from '../../rendering/cellSize'
 import type { Region } from '../../rendering/surfaceView'
@@ -8,10 +7,10 @@ import { MARGIN_PX } from '../../rendering/marginSizes'
 import { useElementSize } from '../ui/useElementSize'
 import { useCanvasView, type CanvasViewOptions } from './useCanvasView'
 import { useFrameExpand } from './useFrameExpand'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the canvas view needs from the app shell: the open Project. */
-export interface CanvasFramingDeps {
-  currentProject: () => Project | undefined
+export interface CanvasFramingDeps extends Pick<FlowDeps, 'currentProject'> {
   /** Saves the Canvas's orientation a two-finger twist settled on (ticket 0672). */
   keepTwist?: CanvasViewOptions['keepTwist']
   /** The view a Project opens at this once, in place of its fit: the address's (ticket 0879) or a reload's (1108). */

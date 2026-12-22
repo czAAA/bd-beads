@@ -12,10 +12,10 @@ import {
 import { snapshotOf, UNDO_CAP, type UndoEntry } from '../../domain/undoSnapshot'
 import type { Project } from '../../domain/project'
 import type { Layered } from '../../domain/layerRecord'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the history needs from the app shell: the open Project and Edit's way of putting a snapshot back. */
-export interface UndoHistoryDeps {
-  currentProject: () => Project | undefined
+export interface UndoHistoryDeps extends Pick<FlowDeps, 'currentProject'> {
   /** Edit's restore: writes the snapshot back and runs the session resets, without Edit's guards (ADR 0036). */
   restore: (snapshot: UndoEntry) => void
   /** Edit's settle: a held Frame change (ticket 0640) takes its step before Undo or Redo reads the stack. */

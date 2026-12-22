@@ -9,12 +9,10 @@ import type { Project } from '../../domain/project'
 import type { Tool } from '../../domain/tool'
 import type { Edit } from '../project/useEdit'
 import { sameFrame, type Rect } from '../../domain/canvas'
-import type { Translations } from '../../i18n/translations'
-import type { MessageTone } from '../ui/useToasts'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What a stroke needs from the app shell: the open Project, Edit and its stroke calls and the active Tool. */
-export interface PaintStrokeDeps {
-  currentProject: () => Project | undefined
+export interface PaintStrokeDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast'> {
   edit: Pick<Edit, 'edit' | 'beginStroke' | 'strokeStep' | 'endStroke' | 'cancelStroke'>
   activeTool: () => Tool
   /** A Select press ends on the same mouseup as a stroke does. */
@@ -28,8 +26,6 @@ export interface PaintStrokeDeps {
   onScreen: () => Rect | undefined
   /** A Custom color about to fill joins the Palette on its first use (ticket 227), at the lift (ticket 1075). */
   colorUsed: (hex: string) => void
-  showToast: (id: string, text: string, tone?: MessageTone) => void
-  messages: () => Translations
 }
 
 // The Paint-tool drag (tickets 24, 55; ADR 0020, 0036): begin a stroke, paint cells as the pointer moves, end it as one

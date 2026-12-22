@@ -13,21 +13,20 @@ import { beadOfLayer, canvasOf, heldWeave } from '../../domain/layerRecord'
 import { canvasWeave } from '../../domain/layerWeave'
 import { defaultPalette, type PaletteCodes } from '../../domain/palette'
 import type { GridPosition } from '../../domain/grid'
-import type { Grid, Project } from '../../domain/project'
+import type { Grid } from '../../domain/project'
 import { estimatedSizeMm, formatSizeMm } from '../../domain/projectSize'
 import { beadsReplaced, conversionRequest, convertReduced, sampledCounts, gridChanges, sampledColorCount, sampledColors, withConvertedBeads, type ReferenceConversion } from '../../domain/referenceConvert'
 import { placeResized, referenceHeight, sameCrop, samePlace, visibleOf, type ReferenceCrop, type ReferencePlace } from '../../domain/referenceImage'
 import { keepAllowedEdits } from '../../domain/allowedEdits'
 import { plural, pluralForm } from '../../i18n/plural'
-import type { Locale, Translations } from '../../i18n/translations'
 import { pictureCover } from '../../rendering/referenceCover'
 import { beadStepPx } from '../../rendering/surfaceView'
-import type { MessageTone, Toast } from '../ui/useToasts'
 import type { ColorReducer } from '../../services/colorReducer'
 import { useColorCatalogs } from '../import/useColorCatalogs'
 import { useColorReduction } from '../import/useColorReduction'
 import { useConvertFinishes } from '../import/useConvertFinishes'
 import type { EditFn } from './useEdit'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** The fewest positions a side Convert to beads takes (ReferenceImage card); the most is the Large Schema limit, past
  * which Convert image is the way. */
@@ -54,10 +53,9 @@ export interface AllSettingsRequest {
 /** What the picture bar needs from the app shell: the open Project and its Edit and Undo, the picture as it lies now
  * (a drag's place as it goes) with its bytes, how pixels and catalogs are read, the picture's shown switch, the Frame
  * flow's Set Frame around and Convert image's All settings. */
-export interface PictureBarFlowDeps {
+export interface PictureBarFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'locale' | 'showToast'> {
   /** What reduces the picture's colors (ticket 1163); the tests count its requests. */
   reducer?: ColorReducer
-  currentProject: () => Project | undefined
   edit: EditFn
   onUndo: () => void
   /** The reference image's place now: a drag's as it goes, else the saved one. */
@@ -73,10 +71,7 @@ export interface PictureBarFlowDeps {
   setPlace: (place: ReferencePlace) => void
   setFrameAround: (frame: Rect) => void
   openAllSettings: (request: AllSettingsRequest) => void
-  showToast: (id: string, text: string, tone?: MessageTone, action?: Toast['action']) => void
   announce: (text: string) => void
-  messages: () => Translations
-  locale: () => Locale
 }
 
 /** The picture bar's two actions on the reference image (ReferenceImage card, ticket 0883): the size it covers, Set

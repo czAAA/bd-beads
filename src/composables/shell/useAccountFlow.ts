@@ -1,19 +1,15 @@
 import { onScopeDispose, ref, watch, type Ref } from 'vue'
 import { waitOf, type Account, type SignInNotice } from '../../domain/account'
 import { fillBlanks } from '../../domain/fillBlanks'
-import type { Translations } from '../../i18n/translations'
 import type { AccountService, SignInUnavailable } from '../../services/account'
 import { CheckNotLoaded, type Verification } from '../../services/turnstile'
 import { loadingDelayMs } from '../ui/loadingDelay'
-import type { MessageTone } from '../ui/useToasts'
-import { useDialogs, type Dialogs } from './useDialogs'
 import { useKeptSettings, type DeviceSettingControls } from './useKeptSettings'
+import type { FlowDeps } from './flowDeps'
 
 /** What signing in needs from the app shell. */
-export interface AccountFlowDeps {
+export interface AccountFlowDeps extends Pick<FlowDeps, 'messages' | 'showToast' | 'dialogs'> {
   account: AccountService
-  messages: () => Translations
-  showToast: (id: string, text: string, tone?: MessageTone, action?: undefined, options?: { persistent?: boolean }) => void
   dismissToast: (id: string) => void
   /** Opens the Menu on its Account section, or straight on the Sign in Subpanel. */
   openMenu: (on: 'account' | 'sign-in') => void
@@ -22,8 +18,6 @@ export interface AccountFlowDeps {
   /** The device's language and theme, which a signed-in person finds the same on all their devices
    * (ticket 1086): each as it shows now, and set the way the Menu sets it. */
   settings: DeviceSettingControls
-  /** The shell's dialog registry, which shows "Delete your account?"; a test's flow makes its own. */
-  dialogs?: Dialogs
 }
 
 /** The Account section's id among the Menu's folding sections. */
@@ -276,7 +270,7 @@ export function useAccountFlow(deps: AccountFlowDeps) {
   }
 
   /** "Delete your account?" (ticket 0082; ConfirmDialogs card): asked before anything is deleted. */
-  const deleting = (deps.dialogs ?? useDialogs()).flag('delete-account')
+  const deleting = deps.dialogs.flag('delete-account')
   /** Between the confirm and the backend's answer, so a second press asks the backend nothing. */
   const deletingNow = ref(false)
 

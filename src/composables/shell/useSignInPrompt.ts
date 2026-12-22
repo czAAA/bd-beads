@@ -1,12 +1,9 @@
 import { onScopeDispose } from 'vue'
-import type { Translations } from '../../i18n/translations'
 import type { AppSignIn } from '../../services/offlineShell'
-import type { useToasts } from '../ui/useToasts'
+import type { FlowDeps } from './flowDeps'
 
-export interface SignInPromptDeps {
+export interface SignInPromptDeps extends Pick<FlowDeps, 'messages' | 'showToast'> {
   signIn: AppSignIn
-  messages: () => Translations
-  showToast: ReturnType<typeof useToasts>['show']
 }
 
 /** The host's sign-in has run out under an app opened from the device, where its sign-in page is never met (ticket

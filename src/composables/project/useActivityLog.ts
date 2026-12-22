@@ -2,12 +2,11 @@ import { readonly, shallowRef, type Ref } from 'vue'
 import { changedBeadCount } from '../../domain/beadsSinceFile'
 import { countedActivity, dayKey, mergedActivity, type ActivityLog } from '../../domain/activityLog'
 import type { Layered } from '../../domain/layerRecord'
-import type { Project } from '../../domain/project'
 import type { ActivityLogStore } from '../../services/activityLogStore'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the log needs from the app shell: the open Project, where the log is kept and the clock. */
-export interface ActivityLogDeps {
-  currentProject: () => Project | undefined
+export interface ActivityLogDeps extends Pick<FlowDeps, 'currentProject'> {
   store: ActivityLogStore
   /** The local day this device first ran the app (ticket 1327), kept on the device; null until written here. */
   since?: Ref<string | null>

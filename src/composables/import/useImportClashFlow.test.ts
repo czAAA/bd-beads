@@ -5,6 +5,7 @@ import type { Project } from '../../domain/project'
 import { withProjectName } from '../../domain/projectName'
 import { en } from '../../i18n/en'
 import { useImportClashFlow } from './useImportClashFlow'
+import { useDialogs } from '../shell/useDialogs'
 
 const make = (name: string, updatedAt = 1000): Project => ({
   ...createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name, size: { width: 3, height: 3, unit: 'beads' } }),
@@ -20,6 +21,7 @@ function setup(held: Project[]) {
     commit: vi.fn(),
     showToast: vi.fn(),
     messages: () => en,
+    dialogs: useDialogs(),
     newId: () => 'copy-id',
   }
   return { deps, undo, ...useImportClashFlow(deps) }

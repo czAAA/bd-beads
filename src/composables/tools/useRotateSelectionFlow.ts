@@ -1,26 +1,19 @@
 import { computed, type Ref } from 'vue'
 import { rotateLayerSelection, type TurnRun } from '../../domain/rotate'
 import { beadsOfLayer } from '../../domain/layerRecord'
-import type { Project } from '../../domain/project'
 import { selectionInFinishedRows, selectionLayer, type PastedStagger, type Selection } from '../../domain/selection'
 import { plural } from '../../i18n/plural'
-import type { Locale, Translations } from '../../i18n/translations'
-import type { MessageTone, Toast } from '../ui/useToasts'
 import type { EditFn } from '../project/useEdit'
+import type { FlowDeps } from '../shell/flowDeps'
 
-export interface RotateSelectionFlowDeps {
+export interface RotateSelectionFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'locale' | 'showToast'> {
   edit: EditFn
-  currentProject: () => Project | undefined
   /** The Select tool's Selection: Rotate turns it, and the turned rectangle takes its place. */
   selection: Ref<Selection | undefined>
   /** What the last Paste left for a quarter turn to line up with (spec 1374). */
   pasted?: () => PastedStagger | undefined
   announce: (message: string) => void
-  showToast: (id: string, text: string, tone?: MessageTone, action?: Toast['action']) => void
   onUndo: () => void
-  messages: () => Translations
-  /** The language a counted Message is worded in. */
-  locale: () => Locale
 }
 
 // Rotate (CONTEXT.md, ADR 0052): a quarter turn of the Selection's beads about its centre as one drawing Edit, held back

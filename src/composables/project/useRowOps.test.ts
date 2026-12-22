@@ -10,6 +10,7 @@ import { withLayers } from '../../testUtils/layerFields'
 import { frameOf } from '../../domain/layerRecord'
 import { editHarness } from '../../testUtils/editHarness'
 import { frameGrid, withFrameGrid } from '../../testUtils/frameGrid'
+import { useDialogs } from '../shell/useDialogs'
 
 const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 5, unit: 'beads' } })
 const tracking = base
@@ -20,6 +21,7 @@ function setup(project: Project | null = base) {
     replaceProject: vi.fn(),
     showToast: vi.fn(),
     messages: () => en,
+    dialogs: useDialogs(),
   }
   return { deps, ...useRowOps(deps) }
 }
@@ -38,7 +40,7 @@ describe('useRowOps', () => {
   it('says the row it reaches in the counter\'s words, once per move (ticket 0934)', () => {
     const framed = withLayers(base, { frame: { technique: 'loom' as const, row: 0, column: 0, rows: 10, columns: 3, beads: {} } })
     const announce = vi.fn()
-    const at = (row: number) => useRowOps({ currentProject: () => moveToRow(framed, row, frameIdIn(framed)), replaceProject: vi.fn(), showToast: vi.fn(), messages: () => en, announce })
+    const at = (row: number) => useRowOps({ currentProject: () => moveToRow(framed, row, frameIdIn(framed)), replaceProject: vi.fn(), showToast: vi.fn(), messages: () => en, dialogs: useDialogs(), announce })
 
     at(5).onMoveRow(1)
     expect(announce).toHaveBeenLastCalledWith('Row 7 of 10')
@@ -93,7 +95,7 @@ describe('useRowOps', () => {
     const harness = editHarness(framed)
     const painted = (project: Project) => withFrameGrid(project, frameGrid(project).map((row) => row.map((cell) => ({ ...cell, color: '#ff0000' }))))
     harness.edit('drawing', painted)
-    const rows = useRowOps({ currentProject: harness.currentProject, replaceProject: harness.replaceProject, showToast: vi.fn(), messages: () => en })
+    const rows = useRowOps({ currentProject: harness.currentProject, replaceProject: harness.replaceProject, showToast: vi.fn(), messages: () => en, dialogs: useDialogs() })
     rows.onMoveRow(1)
     rows.onMoveRow(1)
     rows.onResetProgress()
@@ -111,7 +113,7 @@ describe('useRowOps', () => {
     function working(row = 0) {
       const framed = withLayers(base, { frame: { technique: 'loom' as const, row: 0, column: 0, rows: 3, columns: 3, beads: {} } })
       const open = shallowRef<Project | undefined>(moveToRow(framed, row, frameIdIn(framed)))
-      const ops = useRowOps({ currentProject: () => open.value, replaceProject: (next) => (open.value = next), showToast: vi.fn(), messages: () => en })
+      const ops = useRowOps({ currentProject: () => open.value, replaceProject: (next) => (open.value = next), showToast: vi.fn(), messages: () => en, dialogs: useDialogs() })
       return { open, ...ops }
     }
 

@@ -2,19 +2,16 @@ import { computed, ref } from 'vue'
 import { mostRecentlyUpdated } from '../../domain/projectLibrary'
 import { projectNameOf } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What importing needs from the app shell: the library's add and open, and its manual save. */
-export interface ImportSwitchFlowDeps {
-  currentProject: () => Project | undefined
+export interface ImportSwitchFlowDeps extends Pick<FlowDeps, 'currentProject' | 'dialogs'> {
   /** Adds the Projects to the library under names it doesn't hold yet and hands back what joined (ticket 0860). */
   addProjects: (projects: Project[]) => Project[]
   /** Opens a Project by id, the same switch the library list makes. */
   openProject: (id: string) => void
   /** Writes the library now; false when the device refused it. */
   saveNow: () => Promise<boolean>
-  /** The dialog registry its questions open through (ticket 0618); its own when none is given. */
-  dialogs?: Dialogs
 }
 
 /** An import that joined the library while a Project was open, until the person says whether to open it. */
@@ -29,7 +26,7 @@ export interface JoinedImport {
  * import joins the library at once, so the question only asks where to be. Touches no history. Deps are lazy. */
 export function useImportSwitchFlow(deps: ImportSwitchFlowDeps) {
   /** What joined, while the question is open; the registry holds it shallowly, like the library (ticket 0616). */
-  const pendingImport = (deps.dialogs ?? useDialogs()).question<JoinedImport>('import-switch')
+  const pendingImport = deps.dialogs.question<JoinedImport>('import-switch')
 
   /** Whether Save and open, offered when the last save failed, was tried and the device refused it too. */
   const importSaveRefused = ref(false)

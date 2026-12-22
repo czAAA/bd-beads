@@ -22,12 +22,11 @@ import type { Region, SurfaceView } from '../../rendering/surfaceView'
 import type { PictureStore } from '../../services/pictureStore'
 import type { DrawablePicture, PreparedPicture } from '../../services/referencePicture'
 import { pictureBounds } from '../canvas/pictureBarPlacement'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the reference image needs from the app shell: the open Project and its write path, the library's ids, where
  * pictures are kept and how they are made and read, and the panels it puts away or opens. */
-export interface ReferenceImageFlowDeps {
-  currentProject: () => Project | undefined
+export interface ReferenceImageFlowDeps extends Pick<FlowDeps, 'currentProject' | 'dialogs'> {
   replaceProject: (project: Project) => void
   /** Every Project id the library holds, sealed ones too: a picture of none of them is dropped. */
   libraryIds: () => readonly string[]
@@ -47,8 +46,6 @@ export interface ReferenceImageFlowDeps {
   openProjectPanel: () => void
   /** Puts the open panel away, as a new picture lands, so it shows (ticket 1118). */
   closePanel: () => void
-  /** The dialog registry Remove image asks through (ticket 0618); its own when none is given. */
-  dialogs?: Dialogs
 }
 
 /** The Project panel's reference image section, by its fold id (usePanelSection). */
@@ -68,7 +65,7 @@ interface LoadedPicture {
  * hidden, its opacity and place. A view like Background: saved through `replaceProject`, never an Undo step nor held by
  * Row progress; a device that won't keep the picture shows it for the session. */
 export function useReferenceImageFlow(deps: ReferenceImageFlowDeps) {
-  const dialogs = deps.dialogs ?? useDialogs()
+  const dialogs = deps.dialogs
   const removing = dialogs.flag('remove-reference-image')
   const image = computed(() => deps.currentProject()?.referenceImage)
   /** A picked file is being read and made smaller. */

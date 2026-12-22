@@ -1,17 +1,12 @@
 import { onScopeDispose } from 'vue'
-import type { Locale } from '../../domain/locale'
 import { updateSummary } from '../../domain/waitingBuild'
 import { whatsNewUrl } from '../../homepage/homepageRoute'
 import { pagesBase } from '../../i18n/addressLocale'
-import type { Translations } from '../../i18n/translations'
 import type { AppUpdates } from '../../services/offlineShell'
-import type { useToasts } from '../ui/useToasts'
+import type { FlowDeps } from './flowDeps'
 
-export interface UpdatePromptDeps {
+export interface UpdatePromptDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast'> {
   updates: AppUpdates
-  messages: () => Translations
-  locale: () => Locale
-  showToast: ReturnType<typeof useToasts>['show']
 }
 
 // "Update ready" (ticket 69, ADR 0045): once a newer version has downloaded behind the open page, a quiet toast names

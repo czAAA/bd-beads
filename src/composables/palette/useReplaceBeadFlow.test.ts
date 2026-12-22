@@ -11,6 +11,7 @@ import { editHarness } from '../../testUtils/editHarness'
 import { useReplaceBeadFlow } from './useReplaceBeadFlow'
 import { canvasOf, frameOf } from '../../domain/layerRecord'
 import { withLayers } from '../../testUtils/layerFields'
+import { useDialogs } from '../shell/useDialogs'
 
 const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 3, unit: 'beads' } })
 const other = BEAD_CATALOG.find((bead) => bead.id !== canvasOf(base).beadId)!
@@ -22,6 +23,7 @@ function setup(project: Project | null = base) {
     edit: harness.edit,
     messages: () => en,
     locale: () => 'en' as const,
+    dialogs: useDialogs(),
   }
   return { deps, harness, ...useReplaceBeadFlow(deps) }
 }

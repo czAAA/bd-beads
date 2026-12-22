@@ -4,24 +4,18 @@ import type { FrameEdge } from '../../domain/frame'
 import type { FrameId, GridPosition } from '../../domain/grid'
 import { fittedCanvasArea, isMirrorOn, MIRROR_OFF, mirrorFitOf, mirrorGrowthOf, mirrorSettingOf, placeFrame, placeRect, shapeAxesOf, withMirror, withMirrorPlace, type FitAnchor, type MirrorPlace, type MirrorSetting } from '../../domain/mirror'
 import type { Project } from '../../domain/project'
-import type { Locale, Translations } from '../../i18n/translations'
 import { movedSelection, selectionFrame, selectionWithEdges, type Selection } from '../../domain/selection'
 import type { FramePress } from '../../rendering/frameHandles'
 import type { EditFn } from '../project/useEdit'
-import type { MessageTone } from '../ui/useToasts'
 import { mirrorGrownMessage } from './mirrorGrownMessage'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What Mirror needs from the app shell: the open Project and its two write paths. A bar setting is not an Undo step,
  * so it goes to `replaceProject` as Letters does (ADR 0036's "outside Edit"); making, moving, resizing and closing the
  * Mirror are, through `edit`, and so is a bar setting that grows the Canvas Area (ticket 1027), which a Message tells. */
-export interface MirrorFlowDeps {
-  currentProject: () => Project | undefined
+export interface MirrorFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'locale' | 'showToast'> {
   replaceProject: (project: Project) => void
   edit: EditFn
-  showToast: (id: string, text: string, tone?: MessageTone) => void
-  messages: () => Translations
-  /** The language the grown Area's Message counts in. */
-  locale: () => Locale
 }
 
 /** The Mirror's state (ADR 0082, ticket 0750): the one Mirror of the Project and its place, Mirror mode (the tile's pick,

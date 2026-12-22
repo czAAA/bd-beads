@@ -5,6 +5,7 @@ import type { Project } from '../domain/project'
 import { useRowOps, type RowPress } from '../composables/project/useRowOps'
 import type { Translations } from '../i18n/translations'
 import { wovenCuff } from './inside/demoProjects'
+import { useDialogs } from '../composables/shell/useDialogs'
 
 /** Under reduced motion the cuff doesn't weave by itself. */
 const STILL_PASSES = 6
@@ -30,6 +31,8 @@ export function useWovenCuff(deps: WovenCuffDeps): { project: ShallowRef<Project
     replaceProject: (next) => (project.value = next),
     showToast: () => undefined,
     messages: deps.messages,
+    // Its rows are only stepped: the one question Row progress asks, Reset, is never asked here.
+    dialogs: useDialogs(),
     announce: (text) => {
       if (pressing) deps.announce(text)
     },

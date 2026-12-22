@@ -6,18 +6,13 @@ import { laidTurnOf } from '../../domain/framePlacement'
 import { frameOf, projectNameOf, lastEditedFrameId } from '../../domain/layerRecord'
 import { resolveProjectBead } from '../../domain/projectBead'
 import { rowProgressOn, rowProgressPosition } from '../../domain/rowProgress'
-import type { Project } from '../../domain/project'
 import { shownDimensions } from '../../domain/projectExtent'
 import { plural } from '../../i18n/plural'
-import type { Locale, Translations } from '../../i18n/translations'
 import { fillBlanks } from '../../domain/fillBlanks'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What naming the open Project needs from the app shell: the Project and the app's language. */
-export interface ProjectLabelsDeps {
-  currentProject: () => Project | undefined
-  messages: () => Translations
-  locale: () => Locale
-}
+export type ProjectLabelsDeps = Pick<FlowDeps, 'currentProject' | 'messages' | 'locale'>
 
 /** The words that name the open Project (tickets 37, 159, 206; ADR 0020): its Bead for the header, and its
  * accessible name. Deps are read lazily. */
