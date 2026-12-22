@@ -77,6 +77,7 @@ const {
   onSelectCustomColor,
   locale,
   onFrameKey,
+  onSettleFrameSettings,
   frameDraftProject,
   demo,
   demoExpand,
@@ -115,7 +116,6 @@ const {
   removeLine,
   frameFlow,
   backgroundFlow,
-  editing,
   penInput,
   replaceBead,
 } = useCanvasContext()
@@ -864,7 +864,7 @@ const drawingStyle = computed(() => {
             @resize="(columns, rows) => frameFlow.resizeTo(columns, rows, id)"
             @set-settings="frameFlow.setSettings($event, id)"
             @set-background="backgroundFlow.setBackground(id, $event)"
-            @settle-settings="editing.settle"
+            @settle-settings="onSettleFrameSettings"
             @popover-opened="frameFlow.popoverAsked = undefined"
             @toggle-expand="onToggleFrameExpand(id)"
             @measured="canvasView.onExpandedMeasured"

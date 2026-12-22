@@ -71,7 +71,6 @@ export function useOverlayVisibility(deps: { selectProject: (id: string, opened?
     openPanel.value = 'export'
   }
 
-  /** Export this Frame (ticket 1222): the panel hung from the strip's button, the Frame picked in its dropdown. */
   function showFrameExport(frame: FrameId) {
     showExport('strip-export')
     exportPick.value = frame

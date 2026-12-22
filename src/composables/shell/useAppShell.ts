@@ -1137,7 +1137,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     canvas: {
       t,
       locale,
-      ...handFlows({ appPage, backgroundFlow, canvasPointer, canvasView, convertImage, deleteProject, editing, exportFlow, feedback, fitFlow, frameFlow, gesture, importFile, mirror, overlays, paintStroke, penInput, pictureBar, pillTileNames, radialToolbox, referenceImage, removeLine, replaceBead, rotateCanvasFlow, rotateFrameFlow, rowOps, safeStart, saveReminder, selectModes, shelfFlow, sinceFile, spacePan, toastFlow, toolAndColor, toolPill, undoHistory }),
+      ...handFlows({ appPage, backgroundFlow, canvasPointer, canvasView, convertImage, deleteProject, exportFlow, feedback, fitFlow, frameFlow, gesture, importFile, mirror, overlays, paintStroke, penInput, pictureBar, pillTileNames, radialToolbox, referenceImage, removeLine, replaceBead, rotateCanvasFlow, rotateFrameFlow, rowOps, safeStart, saveReminder, selectModes, shelfFlow, sinceFile, spacePan, toastFlow, toolAndColor, toolPill, undoHistory }),
       readClipboardImage: services.readClipboardImage,
       onClosePage: closePage,
       activeProject,
@@ -1168,6 +1168,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       // it (ticket 1013), else the Frame's draft.
       frameDraftProject: computed(() => carriedProject.value ?? frameFlow.draftProject.value),
       onFrameKey,
+      onSettleFrameSettings: editing.settle,
       /** The Homepage's demo (ticket 0797): its margin sheet's band has no Row not done. */
       demo: !!demo,
       /** The demo's Expand in its Canvas strip (ticket 0830): the word it reads, none in the editor itself. */
@@ -1252,7 +1253,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       saveFailed,
       /** Not the flow's own: a Bead change that leaves the Frame on another says so. */
       onConfirmReplaceBead,
-      // Delete all Projects? names how many go, sealed ones too (ticket 0984)
       deleteAllCount: computed(() => projects.value.length + sealed.value.length),
     },
     /** The registry itself, for a test that opens a dialog the way its flow would. */
