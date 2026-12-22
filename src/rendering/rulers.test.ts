@@ -793,6 +793,22 @@ describe('a Fringe earring\'s rulers (ticket 1371)', () => {
     })
   })
 
+  it.each(['brick', 'peyote', 'loom'] as const)('number a %s Long diamond\'s body and each strand of its tail, clear of every bead, however the Frame is turned (ticket 1435)', (technique) => {
+    let subject = earring(technique, { topWidth: 9, topRows: 5, bodyRows: 6, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 24, tailLength: 8, pair: true })
+    for (let turn = 0; turn < 4; turn += 1, subject = rotateFrame(subject, frameIdIn(subject))!) {
+      const view = viewOf(subject)
+      const boxes = view.parts.flatMap((part) => part.cells.map(({ cell }) => view.surface.beadBox({ row: cell.row, column: part.base + cell.column, rows: 1, columns: 1 }, view.ref)))
+      for (const label of view.layout.labels) {
+        const over = boxes.filter((box) => Math.abs(box.x + box.width / 2 - label.x) < (box.width + label.width) / 2 - 0.5 && Math.abs(box.y + box.height / 2 - label.y) < (box.height + label.height) / 2 - 0.5)
+        expect(over, `${label.axis} ${label.text}, turn ${turn}`).toEqual([])
+      }
+      const numbers = (part: number, axis: string) => view.layout.labels.filter((label) => label.part === view.parts[part]!.base && label.axis === axis && label.text !== '').map(({ text }) => Number(text)).sort((a, b) => a - b)
+      // Upright, down past the body; its lower point has the strands beside it.
+      if (turn === 0) expect(numbers(0, 'row').slice(0, 11)).toEqual(upTo(11))
+      expect(numbers(1, 'column')).toEqual(upTo(9))
+    }
+  })
+
   it.each(['brick', 'peyote', 'loom'] as const)('number every row of a %s Arrowhead top and its strands under the base, clear of every bead, however the Frame is turned (ticket 1434)', (technique) => {
     let subject = earring(technique, { topWidth: 9, topRows: 5, lowerRows: 2, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 20, pair: true })
     for (let turn = 0; turn < 4; turn += 1, subject = rotateFrame(subject, frameIdIn(subject))!) {

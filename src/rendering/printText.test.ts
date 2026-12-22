@@ -214,6 +214,15 @@ describe('printText Word chart (ticket 0574)', () => {
     expect(asLine(chart.rows[3]!.runs)).toBe('Strand 1: 4×')
   })
 
+  it('says a Long diamond\'s rows go up from the lowest of its widest and then down (ticket 1435)', () => {
+    const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 3, bodyRows: 2, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 4, tailLength: 1 }, centre: { row: 20, column: 20 } } }, FRAME_ID)
+    if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
+    const chart = printText(letters(placed.project), en, 'en', at, ROW_BY_ROW, FRAME_ID).wordChart!
+    expect(chart.notes).toEqual([en.print.wordChart.firstLowestWidest, runNote])
+    expect(chart.rows.map(({ runs }) => asLine(runs))).toEqual(['Row 1: 3×', 'Row 2: 2×', 'Row 3: 3×', 'Row 4: 2×', 'Row 5: 1×', 'Row 6: 2×', 'Row 7: 1×', 'Strand 1: 5×', 'Strand 2: 4×', 'Strand 3: 5×'])
+  })
+
   it('says a Diamond top\'s rows go up from its widest and then down (ticket 1433)', () => {
     const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 3, topShape: 'diamond', fringeStyle: 'v', fringeLength: 4 }, centre: { row: 20, column: 20 } } }, FRAME_ID)

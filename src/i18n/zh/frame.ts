@@ -135,8 +135,10 @@ export const frame: FrameTranslations = {
       topWidth: { label: '宽度', less: '最宽一行少一颗', more: '最宽一行多一颗', summary: { other: '宽 {count}' }, announce: '宽度：{count}' },
       topRows: { label: '顶部行数', less: '少一行', more: '多一行', summary: { other: '顶部 {count} 行' }, announce: '顶部行数：{count}' },
       lowerRows: { label: '下部行数', less: '少一行', more: '多一行', summary: { other: '下部 {count} 行' }, announce: '下部行数：{count}' },
+      bodyRows: { label: '中部行数', less: '减少行数', more: '增加行数', summary: { other: '中部 {count} 行' }, announce: '中部行数：{count}' },
       fringeLength: { label: '流苏长度', less: '短一颗', more: '长一颗', summary: { other: '流苏 {count}' }, announce: '流苏长度：{count}' },
       fringeStep: { label: '流苏级差', less: '坡度缓一颗', more: '坡度陡一颗', summary: { other: '级差 {count}' }, announce: '流苏级差：{count}' },
+      tailLength: { label: '尾部长度', less: '短一颗', more: '长一颗', summary: { other: '尾部 {count}' }, announce: '尾部长度：{count}' },
       loopDrop: { label: '环垂直段', less: '短一颗', more: '长一颗', summary: { other: '直段 {count}' }, announce: '环垂直段：{count}' },
       rounds: {
         label: '圈数',

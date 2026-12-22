@@ -135,8 +135,10 @@ export const frame: FrameTranslations = {
       topWidth: { label: 'Ancho', less: 'Una cuenta menos en la fila más ancha', more: 'Una cuenta más en la fila más ancha', summary: { one: '{count} de ancho', many: '{count} de ancho', other: '{count} de ancho' }, announce: 'Ancho: {count}' },
       topRows: { label: 'Filas superiores', less: 'Una fila menos', more: 'Una fila más', summary: { one: '{count} fila superior', many: '{count} de filas superiores', other: '{count} filas superiores' }, announce: 'Filas superiores: {count}' },
       lowerRows: { label: 'Filas inferiores', less: 'Una fila menos', more: 'Una fila más', summary: { one: '{count} fila inferior', many: '{count} de filas inferiores', other: '{count} filas inferiores' }, announce: 'Filas inferiores: {count}' },
+      bodyRows: { label: 'Filas centrales', less: 'Menos filas', more: 'Más filas', summary: { one: '{count} fila central', many: '{count} de filas centrales', other: '{count} filas centrales' }, announce: 'Filas centrales: {count}' },
       fringeLength: { label: 'Largo del fleco', less: 'Una cuenta más corto', more: 'Una cuenta más largo', summary: { one: 'fleco {count}', many: 'fleco {count}', other: 'fleco {count}' }, announce: 'Largo del fleco: {count}' },
       fringeStep: { label: 'Escalón del fleco', less: 'Una cuenta menos de desnivel', more: 'Una cuenta más de desnivel', summary: { one: 'escalón {count}', many: 'escalón {count}', other: 'escalón {count}' }, announce: 'Escalón del fleco: {count}' },
+      tailLength: { label: 'Largo de la cola', less: 'Una cuenta más corto', more: 'Una cuenta más largo', summary: { one: 'cola {count}', many: 'cola {count}', other: 'cola {count}' }, announce: 'Largo de la cola: {count}' },
       loopDrop: { label: 'Caída del bucle', less: 'Una cuenta más corto', more: 'Una cuenta más largo', summary: { one: 'caída {count}', many: 'caída {count}', other: 'caída {count}' }, announce: 'Caída del bucle: {count}' },
       rounds: {
         label: 'Vueltas',

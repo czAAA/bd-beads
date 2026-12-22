@@ -45,7 +45,7 @@ describe('the Starter registry', () => {
       ['bands', 'bandDiamonds'],
     ])
     expect(STARTER_CATEGORIES[0]!.starters.map((starter) => starter.id)).toEqual(['triangle', 'warpedSquare', 'kite', 'star', 'kaleidocycle'])
-    expect(STARTER_CATEGORIES[1]!.starters.map((starter) => starter.id)).toEqual(['straightFringe', 'vFringe', 'longV', 'loopedFringe', 'diamondTop', 'slantedFringe', 'arrowheadTop'])
+    expect(STARTER_CATEGORIES[1]!.starters.map((starter) => starter.id)).toEqual(['straightFringe', 'vFringe', 'longV', 'loopedFringe', 'diamondTop', 'slantedFringe', 'arrowheadTop', 'longDiamond'])
     expect(STARTER_CATEGORIES[2]!.starters.map((starter) => starter.id)).toEqual(['ringStripes', 'ringChevrons', 'ringDiamonds', 'ringPlaid'])
     expect(STARTER_CATEGORIES[3]!.starters.map((starter) => starter.id)).toEqual(['bandStripes', 'bandChevrons', 'bandDiamonds', 'bandPlaid'])
   })
@@ -277,6 +277,18 @@ describe('an Earring Starter (ticket 0597)', () => {
     expect(starterBeadCount(starter, asDesigned('slantedFringe'), delica)).toBe(55 + 5 * (68 + 95))
     expect(beadCount(made.beads)).toBe(2 * (55 + 5 * (68 + 95)))
     expect(sizesWith(starter, designSizes(starter), 'topWidth', 12)).toEqual({ topWidth: 12, topRows: 12, fringeLength: 101, fringeStep: 3 })
+  })
+
+  it('makes a Long diamond fourteen rows between its points, over a tail of seven strands (ticket 1435)', () => {
+    const starter = starterById('longDiamond')
+    const made = frameOf(starterProject(starter, { name: 'Drop', beadId, ...asDesigned('longDiamond') }))!
+    expect(made).toMatchObject({ technique: 'brick', settings: { topWidth: 15, topRows: 15, bodyRows: 14, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 70, tailLength: 28, pair: true } })
+    // Two points round the widest row, seven pairs of body rows, a tail of 7 strands of 70 and 4 of 44 on each side.
+    const each = 225 + 7 * 29 + 7 * 70 + 8 * 44
+    expect(starterBeadCount(starter, asDesigned('longDiamond'), delica)).toBe(each)
+    expect(beadCount(made.beads)).toBe(2 * each)
+    expect(sizesWith(starter, designSizes(starter), 'topWidth', 16)).toEqual({ topWidth: 16, topRows: 16, bodyRows: 14, fringeLength: 70, tailLength: 28 })
+    expect(starterSizeRanges(starter, {})).toMatchObject({ bodyRows: { min: 0, max: 60 }, tailLength: { min: 1, max: 71 } })
   })
 
   it('makes an Arrowhead top four rows past its widest, over a V of 13 strands (ticket 1434)', () => {

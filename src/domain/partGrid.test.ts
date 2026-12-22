@@ -117,6 +117,19 @@ describe('a Fringe earring\'s part grids (ticket 1370)', () => {
     }
   })
 
+  it.each(everyTechnique)('hold a %s Long diamond and its tail, a row and column a bead (ticket 1435)', (_name, technique, held) => {
+    const project = earring(technique, held, { topWidth: 15, topRows: 5, bodyRows: 8, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 30, tailLength: 8, pair: true })
+    const parts = sheetOf(project).geometry.parts!
+    for (const section of [0, 1, 2, 3]) {
+      const { base, cells } = part(project, section)
+      expect(new Set(cells.map(({ cell }) => `${cell.row},${cell.column}`)).size).toBe(cells.length)
+      expect(cells.filter(({ name }) => {
+        const { box } = sheetOf(project).geometry.place(name)!
+        return parts.at({ x: box.x + box.width / 2, y: box.y + box.height / 2 }).base !== base
+      })).toEqual([])
+    }
+  })
+
   it.each(everyTechnique)('hold a %s arrowhead top and the strands under its base, a row and column a bead (ticket 1434)', (_name, technique, held) => {
     for (const lowerRows of [1, 2]) {
       const project = earring(technique, held, { topWidth: 15, topRows: 5, lowerRows, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 20, pair: true })

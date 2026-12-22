@@ -288,6 +288,14 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     expect(wrapper.emitted('set-settings')).toEqual([[{ loopDrop: 1 }]])
   })
 
+  it('steps a Long diamond\'s Body rows and Tail length (ticket 1435)', async () => {
+    const result = changeFrame(framed(), { custom: { shape: 'fringeEarring', settings: { topWidth: 9, topRows: 9, bodyRows: 4, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 24, tailLength: 8 }, centre: { row: 10, column: 10 } } }, frameIdIn(framed()))
+    if (result.kind !== 'changed') throw new Error('expected an earring')
+    const wrapper = mountBar(result.project)
+    for (const name of ['bodyRows', 'tailLength']) await wrapper.get(`[data-testid="frame-setting-${name}-more"]`).trigger('click')
+    expect(wrapper.emitted('set-settings')).toEqual([[{ bodyRows: 5 }], [{ tailLength: 9 }]])
+  })
+
   it('steps an Arrowhead top\'s Lower rows (ticket 1434)', async () => {
     const result = changeFrame(framed(), { custom: { shape: 'fringeEarring', settings: { topWidth: 9, topRows: 9, lowerRows: 4, topShape: 'arrowhead', fringeStyle: 'v', fringeLength: 24 }, centre: { row: 10, column: 10 } } }, frameIdIn(framed()))
     if (result.kind !== 'changed') throw new Error('expected an earring')
