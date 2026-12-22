@@ -1,4 +1,4 @@
-import type { ShellTranslations } from '../translations/shell'
+import type { ShellTranslations } from '../en/shell'
 
 export const shell: ShellTranslations = {
   app: {

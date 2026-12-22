@@ -1,4 +1,4 @@
-import type { ToolsTranslations } from '../translations/tools'
+import type { ToolsTranslations } from '../en/tools'
 
 export const tools: ToolsTranslations = {
   toolPill: {

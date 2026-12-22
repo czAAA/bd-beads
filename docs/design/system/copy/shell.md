@@ -1,6 +1,6 @@
 # Shell copy
 
-The copy approved for the Shell area's strings (`app`, `form`, `fields`, `size`, `header`, `theme`, `languageSwitcher`, `shell`, `storage`, `opening`, `a11y`: `src/i18n/translations/shell.ts` and each language's `shell.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+The copy approved for the Shell area's strings (`app`, `form`, `fields`, `size`, `header`, `theme`, `languageSwitcher`, `shell`, `storage`, `opening`, `a11y`: `src/i18n/en/shell.ts` and the same file of each language), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## A Project that won't open copy (ticket 0716)
 

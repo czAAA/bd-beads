@@ -1,4 +1,4 @@
-import type { AccountTranslations } from '../translations/account'
+import type { AccountTranslations } from '../en/account'
 
 export const account: AccountTranslations = {
   feedback: {

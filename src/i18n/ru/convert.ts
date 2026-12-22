@@ -1,4 +1,4 @@
-import type { ConvertTranslations } from '../translations/convert'
+import type { ConvertTranslations } from '../en/convert'
 
 export const convert: ConvertTranslations = {
   convertImage: {

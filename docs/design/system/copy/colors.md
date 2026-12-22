@@ -1,6 +1,6 @@
 # Colors copy
 
-The copy approved for the Colors area's strings (`colorNames`, `palette`, `replaceBead`: `src/i18n/translations/colors.ts` and each language's `colors.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+The copy approved for the Colors area's strings (`colorNames`, `palette`, `replaceBead`: `src/i18n/en/colors.ts` and the same file of each language), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## Replace bead? per layer (ticket 0687)
 

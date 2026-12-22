@@ -1,6 +1,9 @@
-import type { FrameTranslations } from '../translations/frame'
+import type { FrameShapeId, FrameSettingName } from '../../domain/frameShape'
+import type { BandToolId } from '../../rendering/marginBand'
+import type { Translated } from '../translated'
 
-export const frame: FrameTranslations = {
+export const frame = {
+  /** The action is "Set Frame"; "Frame" alone names the thing. */
   frame: {
     title: 'Frame',
     titleLabel: 'Frame',
@@ -54,11 +57,14 @@ export const frame: FrameTranslations = {
     rowByRowLabel: 'Row by row',
     rowByRowInfoLabel: 'What Row by row does',
     rowByRowLine: 'Adds pages that write out each row as counts of letters, with a box to tick as you finish it.',
+    /** Before the PDF's file name. */
     savesAs: 'Saves as',
     exportSettings: 'Export settings',
     nameOnExports: 'Name on exports',
     exportingSelection: 'Exporting the Selection · {columns}×{rows}',
+    /** In a Selection export's file name, in the Frame's place. */
     partFileName: 'part',
+    /** Added to the PDF's file name after an underscore, one per switch that is on. */
     fileWordCover: 'cover',
     fileWordBlackAndWhite: 'black-and-white',
     fileWordEmptyGrid: 'empty-grid',
@@ -83,7 +89,7 @@ export const frame: FrameTranslations = {
       frameTools: 'Frame tools',
       names: 'Names',
       beadAndTechnique: 'Bead and Technique',
-      tiles: { mirror: 'Mirror', rotate: 'Rotate', edit: 'Edit', export: 'Export', shelf: 'Shelf', color: 'Color', remove: 'Remove' },
+      tiles: { mirror: 'Mirror', rotate: 'Rotate', edit: 'Edit', export: 'Export', shelf: 'Shelf', color: 'Color', remove: 'Remove' } satisfies Record<BandToolId, string>,
     },
     qualityHintLabel: 'What each quality gives',
     qualityHint: 'Quality is for the picture only. Low draws the picture at {low} DPI: a small file, and one a phone can always make. Medium is {medium} DPI, for print. High is {high} DPI, the sharpest. The printable chart is drawn in lines and stays sharp at any zoom.',
@@ -94,6 +100,7 @@ export const frame: FrameTranslations = {
     edgeOut: { top: 'Top edge: add one row', bottom: 'Bottom edge: add one row', left: 'Left edge: add one column', right: 'Right edge: add one column' },
     edgeIn: { top: 'Top edge: remove one row', bottom: 'Bottom edge: remove one row', left: 'Left edge: remove one column', right: 'Right edge: remove one column' },
     edgeName: { top: 'Top', bottom: 'Bottom', left: 'Left', right: 'Right' },
+    /** After the Width and Height fields. */
     sizeUnit: 'beads',
     widthLabel: 'Width',
     heightLabel: 'Height',
@@ -101,11 +108,13 @@ export const frame: FrameTranslations = {
     removeFrame: 'Remove Frame',
     removeConfirmTitle: 'Remove Frame?',
     removeConfirmMessage: 'The Frame goes with all its beads, those out of sight too. Remove and copy keeps them on the clipboard. This can be undone.',
+    /** `removeConfirmMessage` once rows are marked done. */
     removeConfirmMessageDone: 'The Frame goes with all its beads and the rows marked done. Remove and copy keeps the beads on the clipboard. This can be undone.',
     removeConfirmButton: 'Remove Frame',
     removeAndCopyButton: 'Remove and copy',
     mergeButton: 'Merge into Canvas',
     announceMerged: 'Frame merged into the Canvas',
+    /** The Info button while the Frame can't be merged; it says one of the two below. */
     mergeBlockedLabel: 'How to merge into the Canvas',
     mergeBlockedWeave: 'The Frame and the Canvas need the same Technique, with the same settings, and must be turned the same way. Change one to match, then remove the Frame again.',
     mergeBlockedShape: 'A shaped Frame can\'t be merged: its beads don\'t follow the Canvas\'s rows.',
@@ -113,6 +122,7 @@ export const frame: FrameTranslations = {
     addFromStarter: 'Add Frame from Starter',
     addFrameButton: 'Add Frame',
     defaultName: 'Frame {n}',
+    /** {name} is the Frame in the way. */
     meetsFrame: 'Too close to {name}. Frames and their margins can’t meet.',
     framesHeading: 'frames',
     addFrameHeading: 'add a frame',
@@ -130,7 +140,7 @@ export const frame: FrameTranslations = {
     announceRemoved: 'Frame removed',
     announceMoved: 'Frame moved with its beads',
     announceNothingToFit: 'Nothing drawn yet to fit the Frame to',
-    shapes: { fringeEarring: 'Fringe earring', triangle: 'Triangle', warpedSquare: 'Warped Square', star: 'Star', kaleidocycle: 'Kaleidocycle', kite: 'Kite' },
+    shapes: { fringeEarring: 'Fringe earring', triangle: 'Triangle', warpedSquare: 'Warped Square', star: 'Star', kaleidocycle: 'Kaleidocycle', kite: 'Kite' } satisfies Record<FrameShapeId, string>,
     sizeSettings: {
       topWidth: { label: 'Width', less: 'One bead fewer in the widest row', more: 'One bead more in the widest row', summary: { one: '{count} wide', other: '{count} wide' }, announce: 'Width: {count}' },
       topRows: { label: 'Top rows', less: 'One row fewer', more: 'One row more', summary: { one: '{count} top row', other: '{count} top rows' }, announce: 'Top rows: {count}' },
@@ -161,9 +171,10 @@ export const frame: FrameTranslations = {
         summary: { one: '{count} row', other: '{count} rows' },
         announce: 'Rows: {count}',
       },
-    },
+    } satisfies Record<FrameSettingName, unknown>,
     oddWidthNote: 'Width is now {count}: a peyote top needs a middle column, so its Width is an odd number of columns, or of blocks on more than 1-drop.',
     diamondWidthNote: 'Width is now {count}: the widest a diamond top goes at this Drop, so that its rows stay whole.',
+    /** {shape} is one of `shapes`, {size} its size setting's `summary`. */
     announceCustom: '{shape} Frame set, {size}',
     announceMotifFrame: '{name} added as a Frame',
     announceTechnique: 'Technique changed to {technique}',
@@ -178,8 +189,11 @@ export const frame: FrameTranslations = {
     qualityLowCaption: 'small file',
     qualityMediumCaption: 'for print',
     qualityHighCaption: 'sharpest',
+    /** `selectFrameHint` on touch, which has no Escape key. */
     selectFrameTouchHint: 'Drag over the Canvas to select the Frame. Pick a tool to cancel.',
     widthRange: 'Width is {min} to {max} beads',
     heightRange: 'Height is {min} to {max} beads',
   },
 }
+
+export type FrameTranslations = Translated<typeof frame>

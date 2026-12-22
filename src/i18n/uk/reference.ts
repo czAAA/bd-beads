@@ -1,4 +1,4 @@
-import type { ReferenceTranslations } from '../translations/reference'
+import type { ReferenceTranslations } from '../en/reference'
 
 export const reference: ReferenceTranslations = {
   referenceImage: {

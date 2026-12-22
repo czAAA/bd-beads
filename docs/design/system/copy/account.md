@@ -1,6 +1,6 @@
 # Account copy
 
-The copy approved for the Account area's strings (`account`, `privacy`, `feedback`: `src/i18n/translations/account.ts` and each language's `account.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+The copy approved for the Account area's strings (`account`, `privacy`, `feedback`: `src/i18n/en/account.ts` and the same file of each language), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## Feedback sheet copy (ticket 0700)
 

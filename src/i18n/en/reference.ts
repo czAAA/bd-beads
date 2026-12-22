@@ -1,12 +1,15 @@
-import type { ReferenceTranslations } from '../translations/reference'
+import type { ImageRejection } from '../../domain/imageConversion'
+import type { ReferenceCorner } from '../../domain/referenceImage'
+import type { Translated } from '../translated'
 
-export const reference: ReferenceTranslations = {
+export const reference = {
   referenceImage: {
     name: 'Reference image',
     addTooltip: 'Add a reference image.',
     showTooltip: 'Show reference image.',
     hideTooltip: 'Hide reference image.',
     section: 'reference image',
+    /** {state} is `shown` or `hidden`. */
     summary: '{opacity}% · {state}',
     shown: 'shown',
     hidden: 'hidden',
@@ -23,6 +26,7 @@ export const reference: ReferenceTranslations = {
     removeButton: 'Remove',
     cancelButton: 'Cancel',
     refused: 'This file can\'t be used: {reason}',
+    /** Each follows the colon of `refused`. */
     reasons: {
       heic: 'browsers can\'t read HEIC pictures',
       svg: 'SVG pictures can\'t be used',
@@ -30,15 +34,16 @@ export const reference: ReferenceTranslations = {
       tooLarge: 'over {maxSizeMb} MB',
       tooManyPixels: 'too big for this device to open',
       decodeFailed: 'it couldn\'t be read',
-    },
+    } satisfies Record<ImageRejection, string>,
     preparing: 'Preparing the picture…',
+    /** For screen readers. */
     groupName: 'Reference image, {opacity}%, turned {angle}°',
     corners: {
       'top-left': 'Resize from the top-left corner',
       'top-right': 'Resize from the top-right corner',
       'bottom-right': 'Resize from the bottom-right corner',
       'bottom-left': 'Resize from the bottom-left corner',
-    },
+    } satisfies Record<ReferenceCorner, string>,
     turn: 'Turn',
     turned: 'Turned {angle}°',
     moved: 'Moved',
@@ -54,6 +59,7 @@ export const reference: ReferenceTranslations = {
       over: { name: 'Picture over the beads', body: 'Lays the picture over your beads at its opacity, to compare them. Press again to put it back under.' },
       replace: 'Replace',
       remove: 'Remove',
+      /** {size} is as "40×30". */
       sizeBeads: '{size} beads',
       sizeMeasure: '≈ {measure} · shape kept',
     },
@@ -73,6 +79,7 @@ export const reference: ReferenceTranslations = {
       button: { one: 'Convert {count} bead', other: 'Convert {count} beads' },
       replaces: { one: 'Replaces {count} bead already there.', other: 'Replaces {count} beads already there.' },
       preview: 'preview',
+      /** The form is chosen by {colors}, not {n}. */
       made: { one: '{n} beads made from the picture, {colors} color.', other: '{n} beads made from the picture, {colors} colors.' },
       hidden: 'The picture is hidden: show it from the Canvas strip.',
       tooSmall: 'The picture is too small to bead. Make it bigger first.',
@@ -80,3 +87,5 @@ export const reference: ReferenceTranslations = {
     },
   },
 }
+
+export type ReferenceTranslations = Translated<typeof reference>

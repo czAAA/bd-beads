@@ -1,6 +1,6 @@
 # Tools copy
 
-The copy approved for the Tools area's strings (`toolPill`, `mirror`, `tools`, `toolbox`, `contextBar`, `inputMode`, `shortcutsHelp`, `tooltips`: `src/i18n/translations/tools.ts` and each language's `tools.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+The copy approved for the Tools area's strings (`toolPill`, `mirror`, `tools`, `toolbox`, `contextBar`, `inputMode`, `shortcutsHelp`, `tooltips`: `src/i18n/en/tools.ts` and the same file of each language), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## Fill reach copy (ticket 0715)
 

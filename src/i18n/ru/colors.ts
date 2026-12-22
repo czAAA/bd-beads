@@ -1,4 +1,4 @@
-import type { ColorsTranslations } from '../translations/colors'
+import type { ColorsTranslations } from '../en/colors'
 
 export const colors: ColorsTranslations = {
   colorNames: {

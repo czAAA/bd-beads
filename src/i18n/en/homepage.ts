@@ -1,17 +1,24 @@
-import type { HomepageTranslations } from '../translations/homepage'
+import type { ReleaseNoteKind } from '../../domain/notesFile'
+import type { Translated } from '../translated'
 
-export const homepage: HomepageTranslations = {
+export const homepage = {
   homepage: {
+    /** Before " · openbeads" in a search result, in the words people search with. */
     pageTitle: 'Free bead pattern maker: loom, peyote, brick stitch',
+    /** For search engines, never drawn. */
     description: 'Free bead pattern maker for loom, peyote and brick stitch. Turn a photo into a bead pattern, count every bead color, mark rows done as you weave. No account.',
     makeFirstProject: 'Make your first Project',
     openEditor: 'Open the editor',
     whatsInside: "What's inside",
     welcome: {
+      /** {count} is one of `countWords`. */
       heading: { one: 'A free bead pattern editor that works in {count} technique', other: 'A free bead pattern editor that works in {count} techniques' },
+      /** From one up, in the case `heading` asks for. */
       countWords: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'],
+      /** {techniques} lists the Techniques' names. */
       line: '{techniques}.',
       startFromStarter: 'Start from a ready design',
+      /** The picture's name for screen readers; {counter} is the counter's words. */
       cuff: 'Peacock feather cuff in peyote, being woven: {counter}',
       promises: {
         free: { name: 'Everything here is free', text: 'No account, no trial. Your work stays in this browser.' },
@@ -21,6 +28,7 @@ export const homepage: HomepageTranslations = {
       },
     },
     inside: {
+      /** {max} is the most colors Convert image makes, {brands} the Color catalogs' names. */
       rows: {
         canvas: { name: 'Canvas and Frame', text: 'Draw anywhere: the Canvas has no edges. A Frame sets the size, the exports and the bead count.' },
         techniques: { name: 'Techniques', text: 'Loom, peyote and brick stitch, each drawn the way its beads sit.' },
@@ -57,10 +65,13 @@ export const homepage: HomepageTranslations = {
       free: { name: 'Free forever', text: 'All you need is free, and nothing is paid for now. Professional extras will come later.' },
       tablets: { name: 'For tablets and pens', text: 'Pen mode, pen hover and big buttons for your finger. On iPad, Android and Windows.' },
       mouse: { name: 'For computers and phones', text: 'With a mouse, right-click for tools and colors where you draw. The wheel scrolls, and with Ctrl or ⌘ it zooms. On a phone, hold the Canvas for them and pinch to zoom.' },
+      /** The blanks are the app's own names for its Menu, Help and Keyboard shortcuts. */
       shortcuts: { name: 'Keyboard shortcuts', text: 'Every edit has its own key. Find them all in {menu} → {help} → {shortcuts}.' },
     },
     openSource: { name: 'Open source', text: 'All of openbeads is public under the AGPL-3.0 licence. Read the code, report a bug or suggest a change.' },
+    /** The blanks are the app's own names for its Menu and Send feedback. */
     sayHello: { name: 'Say hello', text: "A bug, an idea, a pattern you made: send it to the family. It's also in {menu} → {feedback}." },
+    /** `arrives` is the chip of a release that waits for Reload. */
     whatsNew: { name: "What's new", history: 'Every change', release: 'Release {version}', arrives: 'Arrives with Reload' },
     plans: {
       heading: 'Three ways to use it',
@@ -68,12 +79,14 @@ export const homepage: HomepageTranslations = {
       youAreHere: 'you are here',
       tiles: [
         { name: 'No account', price: 'Free', meta: 'no sign-up', text: 'Draw, count and weave on this device. Nothing to sign up for.', button: 'Open the editor' },
-        { name: 'Free account', price: 'Free', rows: ['Everything in No account', 'Plus your settings, the same on all your devices'], button: 'Create free account' },
+        { name: 'Free account', price: 'Free', rows: ['Everything in No account', 'Plus your settings, the same on all your devices'] satisfies [string, string], button: 'Create free account' },
         { name: 'Pro', price: 'Price later', text: 'Same as Free account, plus more', button: 'Coming later' },
-      ],
+      ] satisfies [unknown, unknown, unknown],
+      /** The stamp on Pro, in capitals there. */
       comingSoon: 'Coming soon',
       free: {
         heading: 'forever free:',
+        /** {names} is the Techniques', {brands} and {codes} the Color catalogs', {categories} the Starters'. */
         rows: {
           browser: 'Runs in your browser, and your work stays on your device',
           canvas: 'An open Canvas: draw anywhere, it has no edges',
@@ -96,11 +109,17 @@ export const homepage: HomepageTranslations = {
         more: 'More on the way',
         showAll: 'Show all {count}',
       },
+      /** For a new visitor: `why` is the Tooltip of the Info button named `info`. */
       alone: { heading: 'Free to use', why: 'An account keeps your settings the same on all your devices; Pro comes later. Everything works without an account.', info: 'About accounts and Pro' },
     },
+    /** As "Projects library, 28". */
     library: '{library}, {count}',
     notFound: "There's no page at this address.",
     notFoundHomepage: 'Go to the Homepage',
   },
-  releaseNoteKinds: { new: 'New', changed: 'Changed', fixed: 'Fixed' },
+  releaseNoteKinds: { new: 'New', changed: 'Changed', fixed: 'Fixed' } satisfies Record<ReleaseNoteKind, string>,
 }
+
+export type HomepageTranslations = Translated<typeof homepage>
+export type InsideRowId = keyof typeof homepage.homepage.inside.rows
+export type InsideChapterId = keyof typeof homepage.homepage.inside.chapters
