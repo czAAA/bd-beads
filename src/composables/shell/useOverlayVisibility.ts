@@ -71,6 +71,13 @@ export function useOverlayVisibility(deps: { selectProject: (id: string, opened?
     openPanel.value = 'export'
   }
 
+  /** Export this Frame (ticket 1222): the panel hung from the strip's button, the Frame picked in its dropdown. */
+  function showFrameExport(frame: FrameId) {
+    showExport('strip-export')
+    exportPick.value = frame
+    exportAboutFrame.value = true
+  }
+
   /** Whether the Project panel opens on its Starter gallery (ticket 0953, 1222): Start from a ready design's first Project,
    * as its Frame from starter row opens it. Clears once the panel is gone or swapped. */
   const projectOpensOnStarters = ref(false)
@@ -159,12 +166,12 @@ export function useOverlayVisibility(deps: { selectProject: (id: string, opened?
     exportOpener,
     onOpenExport,
     showExport,
+    showFrameExport,
     exportChoice,
     exportScope,
     exportFrame,
     exportPick,
     exportedFrame,
-    exportAboutFrame,
     exportHoldsProject,
     projectOpensOnStarters,
     openProjectOnStarters,

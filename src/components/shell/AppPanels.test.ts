@@ -207,7 +207,7 @@ describe('Menu', () => {
     const mounted = mountWithLibraryPage()
     const picked = mounted.panels.activeProject.value!.id === 'other' ? moth() : other()
     refuseStorageWrites('openbeads:patterns')
-    mounted.panels.onRenameProject('Current')
+    mounted.panels.manageProject.onRenameProject('Current')
     await openSavedProjects(mounted)
     await click(mounted, `select-project-${picked.id}`)
 
@@ -404,8 +404,8 @@ describe('The Project panel\'s Frames (ticket 1222)', () => {
     const second = frameIdOf(framesOf(loadProjects()[0]!)[1]!)
 
     await listed[1]!.get('[data-testid="project-frame-export"]').trigger('click')
-    expect(mounted.panels.openPanel.value).toBe('export')
-    expect(mounted.panels.exportedFrame.value).toBe(second)
+    expect(mounted.panels.overlays.openPanel).toBe('export')
+    expect(mounted.panels.overlays.exportedFrame).toBe(second)
   })
 
   it('disables every way of making a Frame at the most Frames, saying why', async () => {
@@ -532,7 +532,7 @@ describe('Account (ticket 0078)', () => {
     localStorage.setItem('openbeads:panel-sections-closed', 'menu:account')
     const mounted = mountOn(memoryAccount({ returned: 'signed-in', session: ann }))
     await flushPromises()
-    expect(mounted.panels.openPanel.value).toBe('menu')
+    expect(mounted.panels.overlays.openPanel).toBe('menu')
     expect(text(mounted, 'menu-account-email')).toBe('ann@example.com')
     expect(mounted.wrapper.find('[data-testid="create-project"]').exists()).toBe(false)
     expect(mounted.canvas.toasts.value).toEqual([])

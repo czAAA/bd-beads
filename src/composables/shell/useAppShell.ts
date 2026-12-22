@@ -238,7 +238,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   const toggleRulers = () => void (showRulers.value = !showRulers.value)
 
   /** The input mode toggle (tickets 325, 326): offered once a pen has been seen. */
-  const { inputMode, inputModeAvailable, setInputMode, surfaceInputMode, handedness, setHandedness } = usePenInputMode(services.devicePreferences)
+  const penInput = usePenInputMode(services.devicePreferences)
 
   /** Whether touch leads the device. */
   const touch = useMediaQuery('(pointer: coarse)')
@@ -1228,8 +1228,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       stripZoomPercent,
       spaceHeld,
       spacePanning,
-      surfaceInputMode,
-      handedness,
+      surfaceInputMode: penInput.surfaceInputMode,
+      handedness: penInput.handedness,
       onRotateCanvas: rotateCanvasFlow.onRotateCanvas,
       // Drawing and the Selection
       canUndo,
@@ -1388,122 +1388,40 @@ function wireAppShell(services: Services, options: ShellOptions) {
      * Frame panel. Each control only asks; the flows do the work. */
     panels: {
       t,
-      openPanel,
-      exportOpener: overlays.exportOpener,
-      menuOpensOnForm: overlays.menuOpensOnForm,
-      phoneSavedProjectsOpen: overlays.phoneSavedProjectsOpen,
+      ...handFlows({ accountFlow, appPage, backgroundFlow, convertImage, deleteAll, deleteProject, exportFlow, feedback, frameFlow, gesture, manageProject, overlays, penInput, referenceImage, replaceBead, selectModes, shelfFlow, sinceFile, toolPill }),
       onSelectProjectFromPhoneDrawer: afterLeaving(overlays.onSelectProjectFromPhoneDrawer),
-      /** The Menu's Account section and its Sign in Subpanel (ticket 0078). */
-      signInOpen: overlays.signInOpen,
-      menuOpensOnList: overlays.menuOpensOnList,
-      /** Menu's Keyboard shortcuts Subpanel (ticket 1159): its Help row pushes it, `?` opens Menu on it. */
-      shortcutsOpen: overlays.shortcutsOpen,
-      account: accountFlow.account,
-      mayOpenSignIn: accountFlow.mayOpenSignIn,
-      accountUnloaded: accountFlow.accountUnloaded,
-      signInRefusal: accountFlow.signInRefusal,
-      signInAsks: accountFlow.signInAsks,
-      signInLeaving: accountFlow.signInLeaving,
-      verifySignIn: accountFlow.verifySignIn,
-      onContinueWithGoogle: accountFlow.onContinueWithGoogle,
-      onSignOut: accountFlow.onSignOut,
-      onRequestDeleteAccount: accountFlow.onRequestDeleteAccount,
-      /** The page the box shows, and the Menu's way to leave it (the Menu knows nothing of which page asks). */
-      page: appPage.page,
-      onLeavePage: appPage.leave,
       /** The Homepage's demo (ticket 0797): its Menu holds only the Projects and Keyboard shortcuts, and New Project
        * empties its Canvas. */
       demo: !!demo,
       /** An Academy demo's New Project opens the form in the Menu's subpanel instead (ticket 1418). */
       demoForm: !!demo?.form,
       onStartDemoAfresh: () => demo?.startAfresh(),
-      onOpenFeedback: feedback.onOpenFeedback,
-      // Menu: the device and the library
-      toolPillPosition: toolPill.toolPillPosition,
-      inputMode,
-      setInputMode,
-      inputModeAvailable,
-      handedness,
-      setHandedness,
       projects,
       sealed,
       activeProjectId,
-      onRequestRemove: deleteProject.onDelete,
-      shelf: shelfFlow.shelf,
       onPasteMotif: afterLeaving(onPasteMotif),
       atShelf,
       onOpenLibrary,
-      onRenameMotif: (id: string, name: string) => void shelfFlow.rename(id, name),
-      onMoveMotif: (id: string, to: number) => void shelfFlow.move(id, to),
-      onRemoveMotif: (id: string) => void shelfFlow.remove(id),
-      /** Export Motif file (ticket 1309): the Export panel's Selection or Frame, one Shelf Motif, the Shelf, a library Project. */
+      /** Export Motif file (ticket 1309): the Export panel's Selection or Frame. */
       onSaveExportedMotif: (frame?: FrameRef) => void (overlays.exportScope.value === 'selection' ? shelfFlow.saveSelection() : shelfFlow.saveFrame(frame ?? overlays.exportedFrame.value)),
-      onSaveMotifFile: (id: string) => void shelfFlow.saveMotif(id),
-      onSaveShelfFile: () => void shelfFlow.saveShelf(),
-      onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
-      onMakeProject: (id: string) => shelfFlow.makeProject(id),
       onAddMotifAsFrame: afterLeaving(onAddMotifAsFrame),
       onImportFile: importFileHere,
-      onExportLibraryFile: exportFlow.onExportLibraryFile,
-      onRequestDeleteAllProjects: manageProject.onRequestDeleteAllProjects,
-      // New Project
-      onNewProjectDraft: convertImage.onNewProjectDraft,
       unnamedProjectName,
       deviceMakerName,
       // Each leaves the page first, as the Menu's rows do, should the form show over one (ticket 0861)
       onCreateProject: afterLeaving(onCreateProject),
       onCreateFromStarter: afterLeaving(onCreateFromStarter),
       onOpenConvertImage: afterLeaving(convertImage.open),
-      // Project
       activeProject,
       saveFailed,
       unsaved,
       openElsewhere,
       saveNow,
-      onRenameProject: manageProject.onRenameProject,
       onRequestDelete: onDeleteOpen,
-      onRequestDeleteAll: deleteAll.onRequestDeleteAll,
-      // Each layer's Layer settings (ticket 0670): the Canvas's in Project, the Frame's in the Frame panel
+      /** Not the Frame's flow's own: a Canvas change that leaves the Frame on another Technique says so. */
       onSetTechnique,
-      onSetWeaveSetting: frameFlow.setWeaveSetting,
-      onSetBackground: backgroundFlow.setBackground,
-      referenceImage,
-      onRequestReplaceBead: replaceBead.onRequestReplaceBead,
-      onSaveProjectFile: exportFlow.onSave,
-      onSaveProjectFileAs: exportFlow.onSaveAs,
-      canSaveAs: exportFlow.canSaveAs,
-      /** The open Project's Beads since last file: the Project panel's head says whether its Project file holds them all. */
-      sinceFile: sinceFile.current,
       // The Save row's value (ticket 0859): the Linked file, else the last file saved of the open Project, by any route.
       lastFileName: computed(() => exportFlow.linkedFileName.value ?? sinceFile.current.value.fileName),
-      onSaveMakerName: exportFlow.onSaveMakerName,
-      // The Project panel's Frames section (ticket 1222)
-      projectOpensOnStarters: overlays.projectOpensOnStarters,
-      onRemoveFrame: frameFlow.remove,
-      onBringFrameIntoView: frameFlow.bringIntoView,
-      onFitFrame: frameFlow.fit,
-      onSelectFrame: selectModes.onSelectFrame,
-      onSelectPieceFrame: selectModes.onSelectPieceFrame,
-      onPlaceFrameFromStarter: frameFlow.placeFromStarter,
-      /** Export this Frame (ticket 1222): the Export panel from the strip's button, the Frame picked in its dropdown. */
-      onExportFrame: (frame: FrameId) => {
-        overlays.showExport('strip-export')
-        overlays.exportPick.value = frame
-        overlays.exportAboutFrame.value = true
-      },
-      exporting: exportFlow.exporting,
-      onExportPng: exportFlow.onExportPng,
-      onExportPdf: exportFlow.onExportPdf,
-      // The row the Export panel opens on (ticket 0843)
-      exportChoice: overlays.exportChoice,
-      // What the Export panel exports (ticket 1210): the Frame, or the Selection the bar's Export button names.
-      exportScope: overlays.exportScope,
-      exportHoldsProject: overlays.exportHoldsProject,
-      exportFrame: overlays.exportFrame,
-      /** The Frame the panel's rows are about: the one picked, else its sheet's, else the Last edited (ticket 1222). */
-      exportedFrame: overlays.exportedFrame,
-      onPickExportFrame: (frame: FrameId) => (overlays.exportPick.value = frame),
-      exportSelection: selection,
     },
     /** The dialogs (AppDialogs): which one the registry shows, what each asks about, and its answers. */
     dialogs: {

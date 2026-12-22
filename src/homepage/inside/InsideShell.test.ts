@@ -109,10 +109,10 @@ describe("What's inside's demo editor (ticket 0797)", () => {
     const { wrapper, wired } = demo()
     const outside = document.body.appendChild(document.createElement('button'))
     outside.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }))
-    expect(wired.panels.openPanel.value).toBeNull()
+    expect(wired.panels.overlays.openPanel).toBeNull()
 
     wrapper.get('[data-testid="strip-menu"]').element.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }))
-    expect([wired.panels.openPanel.value, wired.panels.shortcutsOpen.value]).toEqual(['menu', true])
+    expect([wired.panels.overlays.openPanel, wired.panels.overlays.shortcutsOpen]).toEqual(['menu', true])
   })
 
   /** The demo editor with the ghost's hand, applying at once. */
