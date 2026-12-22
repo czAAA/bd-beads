@@ -41,6 +41,13 @@ describe('PalettePicker', () => {
     expect(other.attributes('aria-pressed')).toBe('false')
   })
 
+  it('makes the selected swatch its only Tab stop (ticket 159)', () => {
+    const color = BUILT_IN_COLORS[3]!
+    const wrapper = mount(PalettePicker, { props: { selectedColorId: color.id } })
+    const stops = wrapper.findAll('[data-testid="palette-swatch"]').filter((swatch) => swatch.attributes('tabindex') === '0')
+    expect(stops.map((stop) => stop.attributes('data-color-id'))).toEqual([color.id])
+  })
+
   it('names each swatch "Цвет N, {name}" for screen readers (accessibility.md, ticket 165; mounted standalone falls back to Russian)', () => {
     const wrapper = mount(PalettePicker)
 

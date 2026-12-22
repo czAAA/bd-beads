@@ -120,6 +120,13 @@ const FRAME_CUTS = 0
 const marksOff = (project: Project) => withRowMarks(project, firstFrameId(project), false)
 
 describe('ProjectSurface', () => {
+  it('is an image named by the label it is given, and no keyboard stop (ticket 159, ADR 0099)', async () => {
+    const { wrapper } = await mountSurface(projectOf(6, 4), 1, { x: 0, y: 0 }, { label: 'Scarf, 6 by 4 beads' })
+    const surface = wrapper.get('[data-testid="project-surface"]')
+    expect([surface.attributes('role'), surface.attributes('aria-label')]).toEqual(['img', 'Scarf, 6 by 4 beads'])
+    expect(surface.attributes('tabindex')).toBeUndefined()
+  })
+
   it('redraws each layer once per animation frame, with the last zoom and scroll, however many changes come first', async () => {
     const frames: (() => void)[] = []
     vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback))

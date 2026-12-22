@@ -468,6 +468,18 @@ describe('The Export panel', () => {
     await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(expect.stringMatching(/\.openbeads$/), expect.any(Uint8Array), 'application/json'))
   })
 
+  it('sets the maker name on the Project from Name on exports, and shows it (tickets 443, 554)', async () => {
+    const mounted = mountPanels()
+    await mounted.openPanel('export')
+    await click(mounted, 'export-maker-name-add')
+    await mounted.wrapper.get('[data-testid="export-maker-name-input"]').setValue('Maria Kovaleva')
+    await mounted.wrapper.get('[data-testid="export-maker-name-form"]').trigger('submit')
+    await flushPromises()
+
+    expect(loadProjects()[0]!.makerName).toBe('Maria Kovaleva')
+    expect(text(mounted, 'export-maker-name')).toBe('Maria Kovaleva')
+  })
+
   it('is not opened by the Project panel\'s Export row, which unfolds the rows in Project and saves nothing (ticket 1058)', async () => {
     vi.mocked(downloadFile).mockClear()
     const mounted = mountPanels()

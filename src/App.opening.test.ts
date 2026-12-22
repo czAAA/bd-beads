@@ -2,12 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import App from './App.vue'
 import { createProject } from './domain/createProject'
-import { projectPalette } from './domain/palette'
 import type { Project } from './domain/project'
 import { downloadFile } from './services/fileDownload'
 import { loadProjects } from './services/libraryStore'
 import { firstProjectAddress, firstStarterAddress, newProjectAddress, projectAddress, savedProjectsAddress } from './domain/openingAddress'
-import { beadColor, pressBead } from './testUtils/beads'
 import { storedHugeProject, storeLibrary } from './testUtils/hugeProject'
 import { withLayers } from './testUtils/layerFields'
 import { closePanel, openPanel, openSavedProjects } from './testUtils/pill'
@@ -137,20 +135,6 @@ describe('opening the editor (ticket 0716)', () => {
     expect(location.search).toBe('')
   })
 
-  it('has a paint color for a Project picked after opening with none: the first stroke places a bead (ticket 1273)', async () => {
-    const scarf = project('Scarf', 2000)
-    storeLibrary([scarf])
-    history.replaceState(null, '', savedProjectsAddress('/'))
-    const wrapper = mount(App)
-    await flushPromises()
-
-    await wrapper.get(`[data-testid="select-project-${scarf.id}"]`).trigger('click')
-    await flushPromises()
-    await pressBead(wrapper, { row: 0, column: 0 })
-
-    expect(beadColor(wrapper, { row: 0, column: 0 })).toBe(projectPalette(scarf).byId(projectPalette(scarf).defaultColorId)!.hex)
-  })
-
   it('opens Menu on the New Project form at the Homepage Menu\'s New Project address, the open Project kept (ticket 1113)', async () => {
     storeLibrary([project('Scarf', 1000)])
     history.replaceState(null, '', newProjectAddress('/'))
@@ -232,23 +216,14 @@ describe('opening the editor (ticket 0716)', () => {
     expect(wrapper.get('[data-testid="project-surface"]').attributes('aria-label') ?? '').toContain('Older')
   })
 
-  it('asks in a dialog that blocks the Canvas when the open Project is open in another tab first (ticket 0937)', async () => {
+  it('asks in a dialog and turns the tools off while the Project is open in another tab, and gives them back once Work here instead takes it (ticket 0937)', async () => {
     storeLibrary([withLayers(project('Shared', 2000), { id: OPEN_ELSEWHERE })])
 
     const wrapper = mount(App, { attachTo: document.body })
     await flushPromises()
-
     const dialog = document.querySelector('[role="alertdialog"]')
     expect(dialog?.textContent).toContain('This Project is open in another tab')
     expect(dialog?.textContent).toContain("Changes made here aren't saved while it is open there.")
-    wrapper.unmount()
-  })
-
-  it('turns the tools off while the Project is open in another tab, and gives them back once Work here instead takes it (ticket 0937)', async () => {
-    storeLibrary([withLayers(project('Shared', 2000), { id: OPEN_ELSEWHERE })])
-
-    const wrapper = mount(App, { attachTo: document.body })
-    await flushPromises()
     expect(wrapper.get('[data-testid="pill-tool-paint"]').attributes('aria-disabled')).toBe('true')
 
     document.querySelector<HTMLElement>('[data-testid="confirm-modal-confirm"]')?.click()

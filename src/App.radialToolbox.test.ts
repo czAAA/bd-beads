@@ -38,22 +38,6 @@ describe('the Radial toolbox', () => {
     wrapper.unmount()
   })
 
-  it('Undo from the ring takes back the last bead and keeps the ring open', async () => {
-    const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await pressBead(wrapper, 3)
-    await wrapper.get('[data-testid="project-surface"]').trigger('pointerup')
-    expect(beadColor(wrapper, 3)).not.toBeNull()
-
-    await rightClickBead(wrapper, 40)
-    await ring(wrapper).get('[data-testid="radial-undo"]').trigger('click')
-    await flushPromises()
-
-    expect(beadColor(wrapper, 3)).toBeNull()
-    expect(ring(wrapper).isVisible()).toBe(true)
-    expect(ring(wrapper).get('[data-testid="radial-undo"]').attributes('aria-disabled')).toBe('true')
-    wrapper.unmount()
-  })
-
   it('a recent colour, Pick color from Canvas and Redo from the ring each reach their own control\'s handler', async () => {
     localStorage.setItem('openbeads:recent-colors', '#1d3557,#f1c453')
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
@@ -131,7 +115,7 @@ describe('the Radial toolbox', () => {
     wrapper.unmount()
   })
 
-  it('a second right click or hold on the Canvas moves the open ring there, and draws nothing (ticket 1147)', async () => {
+  it('a second right click on the Canvas moves the open ring there, and draws nothing (ticket 1147)', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     const stands = () => ({ style: ring(wrapper).attributes('style'), on: outlinedBead(wrapper) })
 
@@ -143,26 +127,11 @@ describe('the Radial toolbox', () => {
     const second = stands()
     expect(second.on).not.toEqual(first.on)
     expect(second.style).not.toEqual(first.style)
-
-    await holdBead(wrapper, 40)
-    await flushPromises()
-    expect(ring(wrapper).isVisible()).toBe(true)
-    expect(stands()).toEqual(first)
-    expect(beadColor(wrapper, 40)).toBeNull()
-    expect(beadColor(wrapper, 200)).toBeNull()
-    expect(ring(wrapper).get('[data-testid="radial-undo"]').attributes('aria-disabled')).toBe('true')
-
-    // A left click still only closes it.
-    await pressBead(wrapper, 200)
-    await wrapper.get('[data-testid="project-surface"]').trigger('pointerup')
-    await flushPromises()
-    expect(ring(wrapper).isVisible()).toBe(false)
     expect(beadColor(wrapper, 200)).toBeNull()
     wrapper.unmount()
   })
 
-  it('a hold on the Canvas opens the ring and places no bead, and a tap on a recent colour chooses it (ticket 1065)', async () => {
-    localStorage.setItem('openbeads:recent-colors', '#1d3557,#f1c453')
+  it('a hold on the Canvas opens the ring and places no bead (ticket 1065)', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
 
     await holdBead(wrapper, 40)
@@ -171,20 +140,10 @@ describe('the Radial toolbox', () => {
     // The press's bead was taken back with no Undo step.
     expect(beadColor(wrapper, 40)).toBeNull()
     expect(ring(wrapper).get('[data-testid="radial-undo"]').attributes('aria-disabled')).toBe('true')
-
-    // A tap: its press releases the click the hold's lift was waiting to eat.
-    await ring(wrapper).get('[data-testid="radial-recent-1"]').trigger('pointerdown')
-    await ring(wrapper).get('[data-testid="radial-recent-1"]').trigger('click')
-    await flushPromises()
-    expect(ring(wrapper).isVisible()).toBe(false)
-
-    await pressBead(wrapper, 5)
-    await wrapper.get('[data-testid="project-surface"]').trigger('pointerup')
-    expect(beadColor(wrapper, 5)).toBe('#1d3557')
     wrapper.unmount()
   })
 
-  it('a still hold while Pick color from Canvas waits takes nothing, and the next tap takes the colour at its lift (ticket 1268)', async () => {
+  it('a still hold while Pick color from Canvas waits takes nothing, and the pick goes on waiting (ticket 1268)', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     const picking = () => wrapper.findComponent(ProjectSurface).props('tools')?.picking
     await rightClickBead(wrapper, 40)

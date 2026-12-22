@@ -1,7 +1,5 @@
 import type { mount } from '@vue/test-utils'
-import type { Locale } from '../domain/locale'
 import type { Tool } from '../domain/tool'
-import { chooseLanguage } from './chooseLanguage'
 
 type Wrapper = ReturnType<typeof mount>
 
@@ -88,10 +86,6 @@ export async function rotate(wrapper: Wrapper): Promise<void> {
 export async function deleteAll(wrapper: Wrapper): Promise<void> {
   if (!wrapper.find('[data-testid="project-clear"]').exists()) await openPanel(wrapper, 'strip-project')
   await wrapper.get('[data-testid="project-clear"]').trigger('click')
-}
-
-export async function chooseAppLanguage(wrapper: Wrapper, locale: Locale): Promise<void> {
-  await chooseLanguage(wrapper, locale)
 }
 
 /** Unless it is already up. */

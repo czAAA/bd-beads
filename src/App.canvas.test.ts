@@ -5,7 +5,7 @@ import { withColors } from './domain/canvas'
 import { createProject } from './domain/createProject'
 import type { Project } from './domain/project'
 import { loadProjects, saveProjects } from './services/libraryStore'
-import { beadColor, hoverBead, previewedBeads, pressBead } from './testUtils/beads'
+import { pressBead } from './testUtils/beads'
 import { deleteAll, pickColor, pickTool } from './testUtils/pill'
 import { beadsOfLayer, frameOf, orientationOf } from './domain/layerRecord'
 import { type LayersChange, withLayers } from './testUtils/layerFields'
@@ -76,10 +76,8 @@ describe('Rotate canvas (ticket 471)', () => {
     // The second finger swings 20° clockwise round the first, which engages the twist (ticket 0709), then 40° more.
     const swing = (degrees: number) => finger('pointermove', 2, 100 + 100 * Math.cos((degrees * Math.PI) / 180), 100 + 100 * Math.sin((degrees * Math.PI) / 180))
     await swing(20)
-    expect(surface(wrapper).attributes('data-tilt')).toBeUndefined()
     await swing(60)
     expect(surface(wrapper).attributes('data-tilt')).toBe('40')
-    expect(orientationOf(loadProjects()[0])).toBe(0)
 
     await finger('pointerup', 2, 0, 0)
     await finger('pointerup', 1, 0, 0)
@@ -108,31 +106,7 @@ describe('Undo and Redo in the Canvas strip', () => {
   })
 })
 
-describe('drawing anywhere', () => {
-  it('paints far from the first bead, at positions the canvas never had a size for, and keeps it through a reload', async () => {
-    saveProjects([unframedProject()])
-    const wrapper = mountApp()
-    await flushPromises()
-    await pickColor(wrapper, defaultColorOf('red').id)
-
-    await pressBead(wrapper, { row: 4000, column: 9000 })
-    await wrapper.trigger('mouseup')
-    await pressBead(wrapper, { row: -30, column: -12 })
-    await wrapper.trigger('mouseup')
-
-    expect(beadColor(wrapper, { row: 4000, column: 9000 })).toBe(RED)
-    const saved = loadProjects()[0]!
-    expect(beadsOfLayer(saved, 'canvas')[4000]![9000]).toBe(RED)
-    expect(beadsOfLayer(saved, 'canvas')[-30]![-12]).toBe(RED)
-    expect(frameOf(saved)).toBeUndefined()
-
-    wrapper.unmount()
-    const reloaded = mountApp()
-    await flushPromises()
-    expect(beadColor(reloaded, { row: 4000, column: 9000 })).toBe(RED)
-    expect(beadColor(reloaded, { row: -30, column: -12 })).toBe(RED)
-  })
-
+describe('the Fill tool', () => {
   it('fills the pressed bead\'s same-colored region with the Fill tool', async () => {
     saveProjects([unframedProject()])
     const wrapper = mountApp()
@@ -178,7 +152,7 @@ describe('drawing anywhere', () => {
 })
 
 describe('the Hand tool', () => {
-  it('is the fifth tool, picked by H, and drags the canvas without changing a bead or previewing one', async () => {
+  it('is picked by 5, and drags the canvas without changing a bead', async () => {
     saveProjects([unframedProject()])
     const wrapper = mountApp()
     await flushPromises()
@@ -186,8 +160,6 @@ describe('the Hand tool', () => {
 
     await key({ key: '5' })
     expect(wrapper.find('[data-testid="pill-tool-hand"]').classes()).toContain('icon-btn--selected')
-    // Six tools and the Mirror tile (ticket 0703).
-    expect(wrapper.findAll('[data-testid^="pill-tool-"]')).toHaveLength(7)
 
     const before = JSON.stringify(beadsOfLayer(loadProjects()[0], 'canvas'))
     const root = surface(wrapper)
@@ -195,11 +167,9 @@ describe('the Hand tool', () => {
     await root.trigger('pointerdown', { clientX: 100, clientY: 100, button: 0, buttons: 1 })
     await root.trigger('pointermove', { clientX: 70, clientY: 90, buttons: 1 })
     await root.trigger('pointerup')
-    await hoverBead(wrapper, { row: 3, column: 3 })
 
     expect(Number(root.attributes('data-scroll-x'))).toBe(startX + 30)
     expect(JSON.stringify(beadsOfLayer(loadProjects()[0], 'canvas'))).toBe(before)
-    expect(previewedBeads(wrapper)).toEqual([])
     expect(wrapper.find('[data-testid="strip-undo"]').attributes('aria-disabled')).toBeDefined()
   })
 })

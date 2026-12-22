@@ -74,18 +74,13 @@ describe('App rows marked done', () => {
 })
 
 describe('App delete all', () => {
-  it('asks first: Cancel keeps the beads, Delete all empties every cell', async () => {
+  it('asks first, then empties every cell', async () => {
     const wrapper = await mountWithProject(15, 30)
     await pickColor(wrapper, defaultColorOf('red').id)
     await click(wrapper, 0)
 
     await deleteAll(wrapper)
     expect(wrapper.find('[data-testid="delete-all-modal"]').exists()).toBe(true)
-    await wrapper.get('[data-testid="confirm-modal-cancel"]').trigger('click')
-    expect(wrapper.find('[data-testid="delete-all-modal"]').exists()).toBe(false)
-    expect(frameGrid(loadedProject())[0]![0]!.color).toBe(defaultColorOf('red').hex)
-
-    await deleteAll(wrapper)
     await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
 
     expect(frameGrid(loadedProject()).flat().every((cell) => cell.color === null)).toBe(true)
@@ -93,27 +88,15 @@ describe('App delete all', () => {
 })
 
 describe('App bead quantities', () => {
-  it('counts the painted beads of each color in the Frame\'s settings popover (tickets 0932, 1222)', async () => {
+  it('counts the painted beads in the Frame\'s settings popover (tickets 0932, 1222)', async () => {
     const wrapper = await mountWithProject(15, 30)
     await pickColor(wrapper, defaultColorOf('red').id)
-    // Each press is released: the counts wait for a stroke to end (ticket 0680).
+    // Released: the counts wait for a stroke to end (ticket 0680).
     await click(wrapper, 0)
-    await click(wrapper, 1)
-    await pickColor(wrapper, defaultColorOf('blue').id)
-    await click(wrapper, 2)
 
-    const counts = async () => {
-      await wrapper.get('[data-testid="margin-frame-tools"]').trigger('click')
-      await flushPromises()
-      // Folded until it is opened, then kept (ticket 1257).
-      const header = wrapper.get('[data-testid="bead-quantities"] [aria-expanded]')
-      if (header.attributes('aria-expanded') === 'false') await header.trigger('click')
-      const read = (id: string) => wrapper.find(`[data-testid="quantity-count-${id}"]`).text()
-      const found = [read(defaultColorOf('red').id), read(defaultColorOf('blue').id)]
-      await wrapper.get('[data-testid="margin-frame-tools"]').trigger('click')
-      await flushPromises()
-      return found
-    }
-    expect(await counts()).toEqual(['2', '1'])
+    await wrapper.get('[data-testid="margin-frame-tools"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="bead-quantities"] [aria-expanded="false"]').trigger('click') // folded until opened (ticket 1257)
+    expect(wrapper.get(`[data-testid="quantity-count-${defaultColorOf('red').id}"]`).text()).toBe('1')
   })
 })

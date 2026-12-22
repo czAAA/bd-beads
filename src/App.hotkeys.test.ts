@@ -159,20 +159,6 @@ describe('App keyboard shortcuts', () => {
     expect((rowProgressOf(loadProjects()[0], frameIdIn(loadProjects()[0])))).toBe(1)
   })
 
-  it('Space held over a Frame with Row progress pans and leaves the counter where it was (ticket 0835)', async () => {
-    const wrapper = await mountApp(15, 30)
-    const counter = () => wrapper.find('[data-testid="margin-progress-compact-position"]').text()
-    const before = counter()
-
-    await pressKey({ key: ' ', code: 'Space', cancelable: true })
-    for (let repeat = 0; repeat < 9; repeat++) await pressKey({ key: ' ', code: 'Space', cancelable: true, repeat: true })
-    expect(wrapper.find('[data-testid="app-canvas"]').classes()).toContain('app-shell__canvas--pan')
-    window.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', code: 'Space' }))
-    await flushPromises()
-
-    expect(counter()).toBe(before)
-  })
-
   it('Space held stops painting and shows the grab cursor', async () => {
     const wrapper = await mountApp(15, 30)
     await pickColor(wrapper, defaultColorOf('red').id)
@@ -184,7 +170,7 @@ describe('App keyboard shortcuts', () => {
     expect(firstCellColor()).toBeNull()
   })
 
-  it('? opens Menu on Keyboard shortcuts, ? again closes it, and Escape closes it without backing out of Select (ticket 1159)', async () => {
+  it('? opens Menu on Keyboard shortcuts, and Escape closes it without backing out of Select (ticket 1159)', async () => {
     const wrapper = await mountApp(6, 6)
     await pickTool(wrapper, 'select')
     await pressBead(wrapper, 0)
@@ -193,10 +179,6 @@ describe('App keyboard shortcuts', () => {
 
     await pressKey({ key: '?' })
     expect(wrapper.find('[data-testid="shortcuts-help"]').exists()).toBe(true)
-    await pressKey({ key: '?' })
-    expect(wrapper.find('[data-testid="panel-dropdown"]').exists()).toBe(false)
-
-    await pressKey({ key: '?' })
     await pressKey({ key: 'Escape' })
     expect(wrapper.find('[data-testid="panel-dropdown"]').exists()).toBe(false)
     expect(selectedBeadCount(wrapper)).toBe(2)

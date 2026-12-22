@@ -257,6 +257,19 @@ describe('a press outside', () => {
     expect(closeBottom).not.toHaveBeenCalled()
   })
 
+  it.each(['mouse', 'touch', 'pen'])('closes on a %s press on the Canvas, which never reaches it', (pointerType) => {
+    const outside = surface()
+    const drawn = vi.fn()
+    outside.addEventListener('pointerdown', drawn)
+    const close = vi.fn()
+    mount(panel({ close }), { attachTo: document.body })
+
+    pressOn(outside, { pointerType, isPrimary: true })
+
+    expect(close).toHaveBeenCalledTimes(1)
+    expect(drawn).not.toHaveBeenCalled()
+  })
+
   it("ignores a pinch's second finger", () => {
     const close = vi.fn()
     mount(panel({ close }), { attachTo: document.body })

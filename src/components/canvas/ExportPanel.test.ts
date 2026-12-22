@@ -206,6 +206,12 @@ describe('ExportPanel (ticket 0652)', () => {
     await wrapper.get('[data-testid="export-maker-name-form"]').trigger('submit')
     expect(wrapper.emitted('save-maker-name')).toEqual([['Bo']])
   })
+  it('invites a maker name while there is none, with room for 40 characters (tickets 443, 554)', async () => {
+    const wrapper = await mountPanel(framed())
+    expect(wrapper.get('[data-testid="export-maker-name-add"]').text()).toBe(en.saveBox.yourName)
+    await wrapper.get('[data-testid="export-maker-name-add"]').trigger('click')
+    expect(wrapper.get('[data-testid="export-maker-name-input"]').attributes('maxlength')).toBe('40')
+  })
 
   it('says to set a frame with none, offers Fit first with the Frame icon, then Drag a Frame, and shows no export rows (ticket 0944)', async () => {
     const wrapper = await mountPanel(drawn())
