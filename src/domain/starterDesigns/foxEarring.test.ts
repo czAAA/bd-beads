@@ -61,6 +61,27 @@ describe.each([5, 7, 9, 13])('Fox at %i wide', (width) => {
   })
 })
 
+describe('Fox on a Long V (ticket 1431)', () => {
+  const twoDrop = (top: FringeTop): FringeTop => (top.lines === 'rows' ? top : { ...top, drop: 2 })
+  const tops = [['brick', BRICK], ['2-drop brick', twoDrop(BRICK)], ['peyote', PEYOTE], ['loom', LOOM]] as const
+  const sizes = [
+    ['smallest', { topWidth: 3, topRows: 3, fringeLength: 4, fringeStep: 6 }],
+    ['default', { topWidth: 11, topRows: 18, fringeLength: 48, fringeStep: 4 }],
+    ['largest', { topWidth: 75, topRows: 75, fringeLength: 200, fringeStep: 6 }],
+  ] as const
+
+  it.each(tops.flatMap(([topName, top]) => sizes.map(([size, settings]) => [size, topName, settings, top] as const)))('fills the %s in a %s top, the same on both sides, each strand of two beads or more ending in the tip', (_size, _name, settings, top) => {
+    const layout = fringeLayout({ ...settings, fringeStyle: 'v' }, top, DELICA)
+    const roles = foxEarring(layout, settings)
+    expect(roles).toHaveLength(layout.positions.length)
+    const at = (x: number, y: number) => `${x.toFixed(3)}:${y.toFixed(3)}`
+    const drawn = new Map(layout.positions.map(({ x, y }, index) => [at(x, y), roles[index]!.role]))
+    expect(layout.positions.filter(({ x, y }, index) => drawn.get(at(2 * layout.centre.x - x, y)) !== roles[index]!.role)).toEqual([])
+    const last = new Map(roles.filter(({ row }) => row > 1000).map(({ column, role }) => [column, role]))
+    expect(new Set(last.values())).toEqual(new Set(['tip']))
+  })
+})
+
 describe('Fox strands', () => {
   it('carries the dark down the middle as a point and ends every strand in the crystal tip', () => {
     const { at } = fox(9)

@@ -60,10 +60,11 @@ describe('a pair of earrings', () => {
       expect(counterparts(sheetOf(), inMode('repeat'), [{ row: 1000, column: second(2) }]).positions.map(({ column }) => column)).toEqual([second(2), 2])
     })
 
-    it('lands every counterpart of every bead, in both modes', () => {
-      const layout = frameLayoutOf(frameOf(project)!)!
+    it.each(['vFringe', 'longV'])('lands every counterpart of every bead of a %s, in both modes', (id) => {
+      const pair = starterProject(starterById(id), { name: 'Drop', beadId, ...asDesigned(id) })
+      const sheet = layerSheet(pair, frameIdIn(pair))
       for (const mode of ['mirror', 'repeat'] as const) {
-        for (const { row, column } of layout.positions) expect(counterparts(sheetOf(), inMode(mode), [{ row, column }]).dropped).toBe(0)
+        for (const { row, column } of frameLayoutOf(frameOf(pair)!)!.positions) expect(counterparts(sheet, inMode(mode), [{ row, column }]).dropped).toBe(0)
       }
     })
   })

@@ -26,9 +26,9 @@ The copy of the two-step Starter gallery (StarterGallery card). Option and categ
 | --- | --- |
 | Starter · Each Starter is a design for one Frame, drawn at the size you set. | Шаблон · Шаблон даёт дизайн для одной рамки в том размере, который вы зададите. |
 | Shapes · Earrings · Rings · Bands | Фигуры · Серьги · Кольца · Браслеты |
-| {n} shapes · {n} fringe styles · {n} motifs | фигур: {n} · видов бахромы: {n} · узоров: {n} |
+| {n} shapes · {n} earrings · {n} motifs | фигур: {n} · серёг: {n} · узоров: {n} |
 | Triangle · Warped Square · Kite · Star · Kaleidocycle | Треугольник · Изогнутый квадрат · Воздушный змей · Звезда · Калейдоцикл |
-| Straight fringe · V fringe | Прямая бахрома · V-образная бахрома |
+| Straight fringe · V fringe · Long V | Прямая бахрома · V-образная бахрома · Длинная V |
 | Stripes · Chevrons · Diamonds · Plaid | Полосы · Шевроны · Ромбы · Клетка |
 | Every Shape is woven in panels joined at seams. The design follows the size you set. | Каждая фигура сплетена из частей, соединённых швами. Дизайн подстраивается под заданный размер. |
 | A brick-stitch top with a strand under each base bead. The design follows the size you set. | Верх кирпичным плетением и нить бахромы под каждой бисеринкой нижнего ряда. Дизайн подстраивается под заданный размер. |
@@ -36,8 +36,8 @@ The copy of the two-step Starter gallery (StarterGallery card). Option and categ
 | {n} rounds · {n} rows · part size {n} · {w} wide · eu {size} · wrist {n} cm | кругов: {n} · рядов: {n} · размер части {n} · ширина {w} · eu {size} · запястье {n} см |
 | {n} beads · ≈ {n} beads · {n} beads each · {n} for the pair | {n} бисеринок · ≈ {n} бисеринок · {n} на серьгу · {n} на пару |
 | ≈ US {size} | ≈ US {size} |
-| Rounds · Rows · Part size · Width · Top rows · Fringe length · Ring size · Wrist | Круги · Ряды · Размер части · Ширина · Ряды верха · Вид бахромы · Длина бахромы · Размер кольца · Запястье |
-| from the centre · from the point · beads per arm · rounds a triangle · beads in the base row · one bead fewer each · beads, longest strand · cm, measured snug · mm round the finger | от центра · от острия · бисеринок на луч · кругов в треугольнике · бисеринок в нижнем ряду · каждый на бисеринку короче · бисеринок в самой длинной нити · см, обхват вплотную · мм по кругу пальца · размер us |
+| Rounds · Rows · Part size · Width · Top rows · Fringe length · Fringe step · Ring size · Wrist | Круги · Ряды · Размер части · Ширина · Ряды верха · Вид бахромы · Длина бахромы · Шаг бахромы · Размер кольца · Запястье |
+| from the centre · from the point · beads per arm · rounds a triangle · beads in the base row · narrowing upward · beads, longest strand · beads longer toward the middle · cm, measured snug · mm round the finger | от центра · от острия · бисеринок на луч · кругов в треугольнике · бисеринок в нижнем ряду · сужаются кверху · бисеринок в самой длинной нити · на столько бисеринок длиннее к середине · см, обхват вплотную · мм по кругу пальца · размер us |
 | ø {d} mm inside · {w} mm wide · {n} rows round · 1.5 cm left for the clasp | ø {d} мм внутри · ширина {w} мм · рядов по кругу: {n} · 1,5 см на застёжку |
 | Create Project · Add Frame · Replace Frame | Создать проект · Добавить рамку · Заменить рамку |
 | Back to Starter · Back to {category} | Назад к шаблонам · Назад: {category} |

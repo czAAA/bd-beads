@@ -135,6 +135,7 @@ export const frame: FrameTranslations = {
       topWidth: { label: 'Шырыня', less: 'На бісерынку менш у ніжнім радзе', more: 'На бісерынку больш у ніжнім радзе', summary: { one: 'шырыня {count}', few: 'шырыня {count}', many: 'шырыня {count}', other: 'шырыня {count}' }, announce: 'Шырыня: {count}' },
       topRows: { label: 'Рады верху', less: 'На адзін рад менш', more: 'На адзін рад больш', summary: { one: '{count} рад верху', few: '{count} рады верху', many: '{count} радоў верху', other: '{count} рада верху' }, announce: 'Радоў верху: {count}' },
       fringeLength: { label: 'Даўжыня махраў', less: 'На бісерынку карацей', more: 'На бісерынку даўжэй', summary: { one: 'махры {count}', few: 'махры {count}', many: 'махры {count}', other: 'махры {count}' }, announce: 'Даўжыня махраў: {count}' },
+      fringeStep: { label: 'Крок махраў', less: 'На бісерынку палажэй', more: 'На бісерынку стрымчэй', summary: { one: 'крок {count}', few: 'крок {count}', many: 'крок {count}', other: 'крок {count}' }, announce: 'Крок махраў: {count}' },
       rounds: {
         label: 'Кругі',
         less: 'На адзін круг менш',

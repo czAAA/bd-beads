@@ -516,7 +516,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(edges(longer).top).toBe(edges(project).top)
       // A V's tip moves the same way.
       const v = earring({ ...settings, fringeStyle: 'v' })
-      expect(frameOf(changed(v, { set: dragged(v, 'bottom', 3) }))!.settings).toEqual({ ...settings, fringeStyle: 'v', fringeLength: 12 })
+      expect(frameOf(changed(v, { set: dragged(v, 'bottom', 3) }))!.settings).toEqual({ ...settings, fringeStyle: 'v', fringeLength: 12, fringeStep: 2 })
     })
 
     it('moves a V fringe\'s length with its Width, two beads a strand gained on a side, so the outer strands keep their length (ticket 0816)', () => {
@@ -533,6 +533,17 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(frameOf(changed(v, { settings: { topWidth: 3 } }))!.settings).toMatchObject({ topWidth: 3, fringeLength: 8 })
       const long = changed(v, { settings: { fringeLength: 199 } })
       expect(frameOf(changed(long, { settings: { topWidth: 11 } }))!.settings).toMatchObject({ topWidth: 11, fringeLength: 200 })
+    })
+
+    it('keeps a V\'s outer strands\' length at any Fringe step as Width changes, Fringe length staying in its range (ticket 1431)', () => {
+      const outer = (project: Project) => frameLayoutOf(frameOf(project)!)!.positions.filter(({ row, column }) => row >= 1000 && column === 0).length
+      for (const fringeStep of [1, 4, 6]) {
+        const v = earring({ ...settings, topWidth: 7, fringeStyle: 'v', fringeLength: 40, fringeStep })
+        for (const topWidth of [5, 9, 11]) expect(outer(changed(v, { settings: { topWidth } })), `${topWidth} at ${fringeStep}`).toBe(outer(v))
+      }
+      const steep = earring({ ...settings, topWidth: 7, fringeStyle: 'v', fringeLength: 12, fringeStep: 6 })
+      expect(frameOf(changed(steep, { settings: { topWidth: 3 } }))!.settings!.fringeLength).toBe(4)
+      expect(frameOf(changed(steep, { settings: { topWidth: 75 } }))!.settings!.fringeLength).toBe(200)
     })
 
     it('keeps a straight fringe\'s length as Width changes, and a V\'s as another setting does (ticket 0816)', () => {
@@ -594,6 +605,31 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(colorAt(frameOf(short)!.folded!, topBead.row, topBead.column)).toBe(RED)
       expect(frameOf(changed(short, { settings: { topRows: 6 } }))!.beads).toEqual(frameOf(painted)!.beads)
     })
+  })
+
+  it('has a Fringe step of 1 to 6 in a V alone, 2 where none is saved (ticket 1431)', () => {
+    const names = (project: Project) => settingValuesOf(frameOf(project)!).map(({ name }) => name)
+    const v = earring({ ...settings, fringeStyle: 'v' })
+    expect(names(earring({ ...settings, fringeStep: 4 }))).toEqual(['topWidth', 'topRows', 'fringeLength'])
+    expect(frameOf(earring({ ...settings, fringeStep: 4 }))!.settings).toEqual(settings)
+    expect(settingValuesOf(frameOf(v)!).at(-1)).toEqual({ name: 'fringeStep', value: 2, min: 1, max: 6 })
+  })
+
+  it('folds what a steeper Fringe step takes off the outer strands until it is back, the longest strand as it was (ticket 1431)', () => {
+    const v = earring({ ...settings, topWidth: 7, fringeStyle: 'v', fringeLength: 12 })
+    const painted = paintFrame(v, [base, { row: 1005, column: 0 }, { row: 1011, column: 3 }], RED)
+    const steep = changed(painted, { settings: { fringeStep: 3 } })
+    expect(frameOf(steep)!.settings).toMatchObject({ topWidth: 7, fringeLength: 12, fringeStep: 3 })
+    expect(frameOf(steep)!.beads).toEqual({ [base.row]: { [base.column]: RED }, 1011: { 3: RED } })
+    expect(frameOf(changed(steep, { settings: { fringeStep: 2 } }))!.beads).toEqual(frameOf(painted)!.beads)
+  })
+
+  it('opens a V saved before Fringe step with every bead where it was (ticket 1431)', () => {
+    const project = paintFrame(earring({ ...settings, fringeStyle: 'v' }), [base, { row: 1004, column: 0 }, { row: 1008, column: 2 }], RED)
+    const saved = serializeProject(project)
+    const before = saved.replace(/,\s*"fringeStep":\s*2/, '')
+    expect(before).not.toBe(saved)
+    expect(parseProjectsFile(before).projects).toEqual(parseProjectsFile(saved).projects)
   })
 
   it('paints its top and its strands, and nothing on the Seam between them', () => {

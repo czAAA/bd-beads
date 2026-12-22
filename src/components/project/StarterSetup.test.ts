@@ -145,10 +145,13 @@ describe('the Starter setup', () => {
 
   it('sets an earring\'s top and fringe, its Fringe style not among them (ticket 1336)', () => {
     const wrapper = mountSetup('vFringe')
-    expect(['topWidth', 'topRows', 'fringeLength'].map((name) => text(wrapper, `starter-size-value-${name}`))).toEqual(['7', '7', '12'])
+    expect(['topWidth', 'topRows', 'fringeLength', 'fringeStep'].map((name) => text(wrapper, `starter-size-value-${name}`))).toEqual(['7', '7', '12', '2'])
     expect(text(wrapper, 'starter-size-label-topWidth')).toContain('beads in the base row')
     const order = wrapper.findAll('[data-testid^="starter-size-label-"]').map((each) => each.attributes('data-testid'))
-    expect(order).toEqual(['starter-size-label-topWidth', 'starter-size-label-topRows', 'starter-size-label-fringeLength'])
+    expect(order).toEqual(['starter-size-label-topWidth', 'starter-size-label-topRows', 'starter-size-label-fringeLength', 'starter-size-label-fringeStep'])
+    expect(text(wrapper, 'starter-size-label-fringeStep')).toContain('beads longer toward the middle')
+    // A straight fringe has no V to slope (ticket 1431).
+    expect(mountSetup('straightFringe').find('[data-testid="starter-size-fringeStep"]').exists()).toBe(false)
   })
 
   it('links an earring\'s Top rows and Width: + at its point grows the Width, Width keeps a whole point whole (tickets 0814, 1336)', async () => {

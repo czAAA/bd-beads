@@ -1,6 +1,6 @@
 import { findBead, type Bead } from './beads'
 import type { FrameSheet } from './canvas'
-import { fringeLayout, fringePointRows, fringeRenamed, type FringeTop, kaleidocycleLayout, kiteLayout, roundsLayout, starLayout, turnedLayout, type FrameLayout, type FringeSettings } from './frameLayout'
+import { DEFAULT_FRINGE_STEP, fringeLayout, fringePointRows, fringeRenamed, type FringeTop, kaleidocycleLayout, kiteLayout, roundsLayout, starLayout, turnedLayout, type FrameLayout, type FringeSettings } from './frameLayout'
 import type { FrameEdge } from './frame'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
 import { gridGeometry, layoutGeometry, turnedGridGeometry, type LayerGeometry } from './layerGeometry'
@@ -15,9 +15,9 @@ import { type Layered, frameById } from './layerRecord'
 export type FrameShapeId = 'triangle' | 'warpedSquare' | 'star' | 'kaleidocycle' | 'kite' | 'fringeEarring'
 
 /** A Custom frame's settings in numbers: Rounds from the centre (Triangle, Warped Square), Part size, the rounds of
- * each part (Star, Kaleidocycle), Rows from its point (Kite), or a Fringe earring's Width, Top rows and Fringe
- * length. */
-export type FrameSettingName = 'rounds' | 'partSize' | 'rows' | 'topWidth' | 'topRows' | 'fringeLength'
+ * each part (Star, Kaleidocycle), Rows from its point (Kite), or a Fringe earring's Width, Top rows, Fringe
+ * length and, in a V, Fringe step. */
+export type FrameSettingName = 'rounds' | 'partSize' | 'rows' | 'topWidth' | 'topRows' | 'fringeLength' | 'fringeStep'
 
 /** How a Fringe earring's strands hang (ticket 0597): all one length, or in a V; looped comes later. */
 export type FringeStyle = FringeSettings['fringeStyle']
@@ -30,7 +30,10 @@ export type FrameSettings = Partial<Record<FrameSettingName, number>> & { fringe
 
 /** One setting of a Frame shape, in the shape a Technique's has (ticket 0624): its words are under its id in
  * `frame.sizeSettings`, and a smaller one asks before it drops beads. */
-type FrameSetting = SettingSpec<FrameSettingName>
+type FrameSetting = SettingSpec<FrameSettingName> & {
+  /** The Fringe styles it is a setting of (ticket 1431); left out, of every one. */
+  styles?: readonly FringeStyle[]
+}
 
 /** How many quarter turns clockwise a Frame lies at on the Canvas (Rotate Frame, tickets 0594, 0667, ADR 0079): a Custom
  * frame's layout, or a Frame's own grid, turned. One setting for both. */
@@ -130,6 +133,8 @@ const TOP_WIDTH: FrameSetting = { id: 'topWidth', labelKey: 'topWidth', min: 3, 
 /** As many as its point needs, and no more: the top is always a point (ticket 0814). */
 const TOP_ROWS: FrameSetting = { id: 'topRows', labelKey: 'topRows', min: 3, max: 75, step: 1, default: 6, lossOnChange: true }
 const FRINGE_LENGTH: FrameSetting = { id: 'fringeLength', labelKey: 'fringeLength', min: 4, max: 200, step: 1, default: 12, lossOnChange: true }
+/** How many beads longer a V's strand is than its neighbour out from the middle (ticket 1431). */
+const FRINGE_STEP: FrameSetting = { id: 'fringeStep', labelKey: 'fringeStep', min: 1, max: 6, step: 1, default: DEFAULT_FRINGE_STEP, lossOnChange: true, styles: ['v'] }
 
 /** What a Custom frame offers (ADR 0079, ticket 0669): every Frame action, each done through its shape, but Remove
  * row/column, which needs plain rows. */
@@ -173,18 +178,18 @@ function onGrid(value: number, first: number, step: number, low: number, high: n
   return Math.min(high, Math.max(low, at))
 }
 
-/** How many strands a V fringe of a Width has on each side of its middle, each two beads shorter (ticket 0816). */
+/** How many strands a V fringe of a Width has on each side of its middle, each a Fringe step shorter (ticket 0816). */
 function strandsASide(width: number): number {
   return Math.floor((width - 1) / 2)
 }
 
 /** A Fringe earring's settings kept together: its top's (ticket 0814), and a V fringe's length moved with a changed Width,
- * two beads for each strand the V gains or loses on a side, so its outer strands keep their length and the V reaches the
- * edges (ticket 0816). */
+ * a Fringe step for each strand the V gains or loses on a side, so its outer strands keep their length and the V reaches
+ * the edges (tickets 0816, 1431). */
 function settledFringe(read: NumberedSettings, weave: Weave, before?: FrameSettings): NumberedSettings {
   const top = settledFringeTop(read, weave, before)
   if (before?.fringeStyle !== 'v' || before.topWidth === top.topWidth) return top
-  const length = read.fringeLength! + 2 * (strandsASide(top.topWidth!) - strandsASide(before.topWidth!))
+  const length = read.fringeLength! + read.fringeStep! * (strandsASide(top.topWidth!) - strandsASide(before.topWidth!))
   return { ...top, fringeLength: Math.min(FRINGE_LENGTH.max, Math.max(FRINGE_LENGTH.min, length)) }
 }
 
@@ -220,7 +225,7 @@ const FRAME_SHAPES: Readonly<Record<FrameShapeId, FrameShape>> = {
   kite: frameShape('kite', 'row', { techniques: ['peyote'], settings: [KITE_ROWS], layout: ({ rows }, depth) => kiteLayout(rows!, depth) }),
   fringeEarring: frameShape('fringeEarring', 'row', {
     techniques: ['brick', 'peyote', 'loom'],
-    settings: [TOP_WIDTH, TOP_ROWS, FRINGE_LENGTH],
+    settings: [TOP_WIDTH, TOP_ROWS, FRINGE_LENGTH, FRINGE_STEP],
     styles: FRINGE_STYLES,
     pairs: true,
     sides: { left: 'topWidth', right: 'topWidth', top: 'topRows', bottom: 'fringeLength' },
@@ -285,10 +290,16 @@ export function sizeSettingOf(frame: Pick<FrameSheet, 'shape'>): Readonly<FrameS
 /** A Custom frame's numbered settings by name. */
 type NumberedSettings = Partial<Record<FrameSettingName, number>>
 
+/** A shape's numbered settings in the Fringe style a Frame has, all of them where the shape has no styles. */
+function settingsIn(shape: FrameShape, settings: FrameSettings | undefined): readonly FrameSetting[] {
+  const style = fringeStyleOf({ shape: shape.id, settings })
+  return shape.settings.filter(({ styles }) => !styles || (style && styles.includes(style)))
+}
+
 /** Each of a shape's numbered settings read within its range, its default where missing or no number. */
 function readWithin(shape: FrameShape, settings: FrameSettings | undefined): NumberedSettings {
   return Object.fromEntries(
-    shape.settings.map((setting) => {
+    settingsIn(shape, settings).map((setting) => {
       const stored = settings?.[setting.id]
       return [setting.id, typeof stored === 'number' && Number.isFinite(stored) ? Math.min(setting.max, Math.max(setting.min, Math.round(stored))) : setting.default]
     }),
@@ -324,7 +335,7 @@ export function settingValuesOf(frame: Pick<FrameSheet, 'shape' | 'settings'> & 
   const values = settled(shape, read, weave)
   const now = { ...frame.settings, ...values }
   const kept = (setting: FrameSetting, value: number) => settled(shape, { ...read, [setting.id]: value }, weave, now)[setting.id]!
-  return shape.settings.map((setting) => ({ name: setting.id, value: values[setting.id]!, min: kept(setting, setting.min), max: kept(setting, setting.max) }))
+  return settingsIn(shape, frame.settings).map((setting) => ({ name: setting.id, value: values[setting.id]!, min: kept(setting, setting.min), max: kept(setting, setting.max) }))
 }
 
 /** A Custom frame's settings changed (ticket 0814): those asked over its own, each within its range, kept together the

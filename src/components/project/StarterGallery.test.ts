@@ -46,13 +46,14 @@ describe('the Starter gallery, step 1', () => {
 describe('the Starter gallery\'s four categories (ticket 0597)', () => {
   it('shows Shapes, Earrings, Rings and Bands, each with its count of options', () => {
     const { wrapper } = mountGallery()
-    expect(wrapper.findAll('.starter-card').map(shown)).toEqual(['Shapes 5 shapes', 'Earrings 2 fringe styles', 'Rings 4 motifs', 'Bands 4 motifs'])
+    expect(wrapper.findAll('.starter-card').map(shown)).toEqual(['Shapes 5 shapes', 'Earrings 3 earrings', 'Rings 4 motifs', 'Bands 4 motifs'])
   })
 
   it('names each Earring, Ring and Band, the sizes its design is made for and its bead count', () => {
     const earrings = mountGallery({ category: 'earrings' }).wrapper
     expect(earrings.get('[data-testid="starter-lead"]').text()).toBe(en.starters.categories.earrings.lead)
     expect(shown(earrings.get('[data-testid="starter-card-vFringe"]'))).toBe('V fringe 7 wide · fringe 12 88 beads each')
+    expect(shown(earrings.get('[data-testid="starter-card-longV"]'))).toBe('Long V 11 wide · fringe 48 534 beads each')
     const rings = mountGallery({ category: 'rings' }).wrapper
     expect(rings.findAll('.starter-card').map((card) => card.attributes('data-testid'))).toEqual(['starter-card-ringStripes', 'starter-card-ringChevrons', 'starter-card-ringDiamonds', 'starter-card-ringPlaid'])
     expect(shown(rings.get('[data-testid="starter-card-ringPlaid"]'))).toBe('Plaid 7 wide · eu 54 ≈ 252 beads')

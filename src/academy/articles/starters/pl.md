@@ -14,7 +14,7 @@ order: 2
 Starter to wzór dla jednej ramki, narysowany w rozmiarze, który ustawisz. Są cztery grupy:
 
 - **Kształty**: trójkąt, skręcony kwadrat, latawiec, gwiazda i kaleidocykl, plecione w panelach połączonych szwami. Każdy ma znaczek **Beta**.
-- **Kolczyki**: góra ściegiem ceglastym i nitka pod każdym koralikiem rzędu podstawy, z frędzlami prostymi lub w kształcie V.
+- **Kolczyki**: góra ściegiem ceglastym i nitka pod każdym koralikiem rzędu podstawy, z frędzlami prostymi, w kształcie V albo jako „Długie V”, które schodzi w stromy szpic.
 - **Pierścionki**: paski, jodełka, romby albo krata.
 - **Bransoletki**: te same cztery wzory, jako pasek na nadgarstek.
 
@@ -24,7 +24,7 @@ Kolory to prawdziwe kolory koralików, więc to, co widzisz, można kupić.
 
 1. Otwórz „Nowy projekt” w „Menu” i naciśnij „Wybierz starter”.
 2. Wybierz grupę, a w niej wzór.
-3. Ustaw rozmiary przyciskami − i +. Bransoletka pyta o „Szerokość” w koralikach i „Nadgarstek” w centymetrach, pierścionek o „Szerokość” i „Rozmiar pierścionka”, kolczyki o „Szerokość”, „Rzędy góry” i „Długość frędzli”. Rysunek przerysowuje się na bieżąco.
+3. Ustaw rozmiary przyciskami − i +. Bransoletka pyta o „Szerokość” w koralikach i „Nadgarstek” w centymetrach, pierścionek o „Szerokość” i „Rozmiar pierścionka”, kolczyki o „Szerokość”, „Rzędy góry” i „Długość frędzli”, a przy V także o „Skok frędzli”: o ile koralików każda nitka jest dłuższa od sąsiedniej bliżej środka. Rysunek przerysowuje się na bieżąco.
 4. Spójrz na „Szacunkowy rozmiar”: rozmiar, liczbę koralików i, przy bransoletce, ile długości zostaje na zapięcie.
 5. Naciśnij „Utwórz projekt”.
 
