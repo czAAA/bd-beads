@@ -44,22 +44,18 @@ import type { FlowDeps } from '../shell/flowDeps'
 
 export interface FrameFlowDeps extends FlowDeps {
   edit: EditFn
-  /** Edit's held Frame change and its settle (ticket 0640): a Custom frame's steppers show each press at once and
-   * commit once, when the Frame popover closes. */
+  /** A Custom frame's steppers show each press at once and commit once, when the Frame popover closes. */
   hold: Edit['hold']
   settle: Edit['settle']
   announce: (message: string) => void
-  /** Brings a block of beads into the middle of the view. */
   centreOn: (frame: Rect) => void
-  /** The Canvas position under the middle of the view, or nothing until the area is measured. */
+  /** Nothing until the area is measured. */
   visibleCentre: () => GridPosition | undefined
-  /** Puts a block of beads on the clipboard and starts Paste mode, as Cut does (ticket 1215): what Remove and copy ends
-   * with. */
   copyToClipboard?: (block: CopiedBlock) => void
 }
 
-/** How far a press on a resize handle is from the beads its edges stand on (ticket 0977): the drag keeps this distance,
- * so the press alone changes nothing and a drag of some beads moves the edges by that many, however near the corner. */
+/** The drag keeps the press's distance from the beads the edges stand on, so the press alone changes nothing and a
+ * drag of some beads moves the edges by that many, however near the corner. */
 function gripOf(frame: Rect, edges: readonly FrameEdge[], press: GridPosition): GridPosition {
   const row = edges.includes('top') ? frame.row : frame.row + frame.rows - 1
   const column = edges.includes('left') ? frame.column : frame.column + frame.columns - 1
@@ -69,29 +65,24 @@ function gripOf(frame: Rect, edges: readonly FrameEdge[], press: GridPosition): 
   }
 }
 
-/** A Frame drag held open (ticket 1220): which Frame it moves or resizes, whatever other Frames are being set. */
 type Gesture =
   | { kind: 'move'; frame: FrameId; origin: TablePoint }
   | { kind: 'resize'; frame: FrameId; edges: FrameEdge[]; start: FrameSheet; grip: GridPosition; fromCentre?: boolean }
 
-/** The Frames a Project holds, none while no Project is open. */
 const framesIn = (project: Project | undefined) => (project ? framesOf(project) : [])
 
-// Editing the Frames (CONTEXT.md, ADRs 0026, 0046, 0054, 0066): the edit pencil shows a Frame's handles, off once Row
-// progress has started (ticket 411), though the Move handle still carries the Frame with its beads. Each resize is one
-// announced Undo step that touches no bead. A Project holds up to MAX_FRAMES Frames; every way of making one adds.
+// Each resize is one announced Undo step that touches no bead. The edit pencil's handles are off once Row progress has
+// started, though the Move handle still carries the Frame with its beads. Every way of making a Frame adds one, up to
+// MAX_FRAMES.
 export function useFrameFlow(deps: FrameFlowDeps) {
   const dialogs = deps.dialogs
-  /** The Frames whose edit pencil is on (ticket 510): their handles show; none until the weaver turns one on. Each Frame
-   * has its own (ticket 1220), so turning one on or off leaves the others as they were. Never saved. */
+  /** The Frames whose edit pencil is on, each its own. Never saved. */
   const handlesFor = ref<readonly FrameId[]>([])
-  /** The Frame as it looks mid-drag, before it is committed, and which Frame it is; `move` is how far a Move drag has
-   * carried it with its beads. */
+  /** Mid-drag, before it is committed; `move` is how far a Move drag has carried the Frame with its beads. */
   const draft = ref<{ ref: FrameId; frame?: Rect; move?: TablePoint } | undefined>()
-  /** The Frame the Remove frame question is asked about (ticket 1220). */
   const removing = ref<FrameId>()
   let gesture: Gesture | undefined
-  /** How far the Move handle has been dragged on the Table, in mm: exactly as far as the pointer went. */
+  /** On the Table, in mm: exactly as far as the pointer went. */
   let moved: TablePoint = { x: 0, y: 0 }
   /** Whether the pointer has moved since the press: a click that drew nothing is not a Frame. */
   let dragged = false
@@ -106,15 +97,12 @@ export function useFrameFlow(deps: FrameFlowDeps) {
 
   const locked = computed(() => lockedOn(firstFrameId(deps.currentProject())))
 
-  /** Whether a Frame's handles and steppers are on: its toggle on, and no pass done on it. */
   function settingOn(frame: FrameRef): boolean {
     const project = deps.currentProject()
-    // A Custom frame's handles step its size setting (ticket 0669).
+    // A Custom frame's handles step its size setting.
     return !!project && !!frameById(project, frame) && frameAllows(project, 'resize', frame) && handlesFor.value.includes(frame as FrameId) && !lockedOn(frame)
   }
-  /** The Frames being set (ticket 1220): each its own, so two can be at once. */
   const settingFrames = computed<readonly FrameId[]>(() => framesIn(deps.currentProject()).map(frameIdOf).filter(settingOn))
-  /** Whether any Frame's handles and steppers are on. */
   const settingFrame = computed(() => settingFrames.value.length > 0)
 
   // The handles go off when a Project opens or when their Frame goes; a Frame made or a lock changing only drops a drag
@@ -129,29 +117,25 @@ export function useFrameFlow(deps: FrameFlowDeps) {
   )
   watch([() => deps.currentProject()?.id, () => !!frameOf(deps.currentProject()), locked], cancel, { flush: 'sync' })
 
-  /** The edit pencil of a Frame's sheet (ticket 1220): shows or hides that Frame's handles, the others' as they were;
-   * nothing happens without it. */
   function toggleHandles(frame: FrameRef = firstFrameId(deps.currentProject())): void {
     if (!frameById(deps.currentProject(), frame)) return
     const on = handlesFor.value.includes(frame as FrameId)
     handlesFor.value = on ? handlesFor.value.filter((each) => each !== frame) : [...handlesFor.value, frame as FrameId]
   }
 
-  /** The Frame whose settings popover is asked to open (ticket 1222), as the Frame stays toast's Open Frame does: its
-   * sheet's ··· button opens it and says so. */
+  /** Set to ask a Frame's settings popover to open: its sheet's ··· button opens it and says so. */
   const popoverAsked = ref<FrameId>()
 
-  /** Opens a Frame's settings popover, the Frame brought into view first. */
   function openSettings(frame: FrameRef = firstFrameId(deps.currentProject())): void {
     if (!frameById(deps.currentProject(), frame)) return
     bringIntoView(frame)
     popoverAsked.value = frame as FrameId
   }
 
-  /** What a resize left, said as the Frame is sized: its width and height, or a Custom frame's size setting. */
+  /** Its width and height, or a Custom frame's size setting. */
   function describe(frame: FrameSheet, before: FrameSheet | undefined): string {
     const t = deps.messages()
-    // The setting a handle changed, a side's own (ticket 0814), or else the size setting.
+    // The setting a handle changed, a side's own, or else the size setting.
     const was = before && settingValuesOf(before)
     const values = settingValuesOf(frame)
     const id = values.find(({ name, value }) => was?.find((each) => each.name === name)?.value !== value)?.name ?? sizeSettingOf(frame)?.id
@@ -161,15 +145,14 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     return fillBlanks(t.frame.announceSet, { width: columns, height: rows })
   }
 
-  /** A new Frame's reference (ticket 1222): an id none of the open Project's layers has. */
+  /** An id none of the open Project's layers has. */
   const newFrameRef = (): FrameRef => newFrameId(deps.currentProject()!)
 
-  /** The names the other Frames go by, a Frame with none by the default its place gives it (spec 1214). */
+  /** A Frame with no name goes by the default its place gives it. */
   const namesTaken = (project: Project, ref: FrameRef): string[] =>
     framesIn(project).flatMap((each, at) => (each.id === ref ? [] : [frameLabel(deps.messages(), each, at)]))
 
-  /** The Project with the Frame `ref` named as a Frame is when it has none (spec 1214): "Frame N", N the lowest number free,
-   * and left as it is where the Piece it was made from named it. */
+  /** "Frame N", N the lowest number free; left as it is where the Piece it was made from named it. */
   function withDefaultName(project: Project, ref: FrameRef): Project {
     const frame = frameById(project, ref)
     if (!frame || frame.name) return project
@@ -177,8 +160,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     return named.kind === 'changed' ? named.project : project
   }
 
-  /** What a Frame change that was refused tells (spec 1214, ticket 1222): a change that would bring the Frame into another
-   * Frame's margin says which Frame is in the way. */
+  /** Says which Frame is in the way. */
   function tellRefusal(outcome: EditOutcome): void {
     if (outcome.kind !== 'refused' || outcome.reason !== 'meets-frame' || !outcome.met) return
     const t = deps.messages()
@@ -187,8 +169,8 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     deps.showToast('frame-meets', fillBlanks(t.frame.meetsFrame, { name: at < 0 ? '' : frameLabel(t, frames[at]!, at) }), 'warning')
   }
 
-  /** Commits a Frame resized (`set`), made new round beads (`make`, `around`) or removed, as one undo step. It acts on
-   * the Frame `given` (ticket 1218): a new one's own reference, named at once, refused naming the Frame in the way (1222). */
+  /** One Undo step: a Frame resized (`set`), made new round beads (`make`, `around`) or removed. A new Frame gives
+   * its own reference as `given`. */
   function commit(frame: Rect | undefined, how: 'set' | 'make' | 'around', given: FrameRef): boolean {
     const before = deps.currentProject()
     if (frame && how !== 'set' && !frameById(before, given) && framesFull(before)) return false
@@ -206,12 +188,12 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     return true
   }
 
-  /** The Frame a change names (ticket 1218): the one given, else the first (what the keys use, ticket 1222). */
+  /** The first when none is given: what the keys use. */
   function named(given: FrameRef | undefined): FrameRef {
     return given ?? firstFrameId(deps.currentProject())
   }
 
-  /** Whether the Frame named holds still: a pass is done on it. */
+  /** A pass is done on it. */
   function lockedOn(frame: FrameRef): boolean {
     const project = deps.currentProject()
     return !!project && rowProgressStarted(project, frame)
@@ -223,7 +205,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     const before = layerWeave(project, layer)
     const width = frameById(project, layer)?.settings?.topWidth
     const change = { technique, techniqueSettings: values }
-    // A Canvas Mirror Area the new Weave does not fit grows in the same Undo step (ticket 1029); the Message says so.
+    // A Canvas Mirror Area the new Weave does not fit grows in the same Undo step.
     let growth: MirrorGrowth | undefined
     const rewoven = (current: Project) => {
       const fitted = withFittedArea(changeCanvasWeave(current, change))
@@ -236,7 +218,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (outcome.kind !== 'applied') return
     const t = deps.messages()
     if (growth) deps.showToast('mirror-grown', mirrorGrownMessage(t, deps.locale(), mirrorSettingOf(deps.currentProject()!), growth), 'info')
-    // A Fringe earring's Width may move with its top's Weave (tickets 0814, 1433).
+    // A Fringe earring's Width may move with its top's Weave.
     const kept = isFrameLayer(layer) ? frameById(deps.currentProject(), layer)?.settings?.topWidth : undefined
     if (kept !== undefined && kept !== width) deps.showToast('frame-odd-width', widthNote(t.frame, change, kept), 'info')
     if (technique !== before.technique) {
@@ -247,32 +229,29 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (changed) deps.announce(fillBlanks(weaveSettingWords(t, changed).changed, { count: values[changed.id] ?? changed.default }))
   }
 
-  /** The Technique change waiting on its question: with a pass done it starts Row progress over (ticket 1292). */
+  /** With a pass done, a Technique change starts Row progress over. */
   const techniqueQuestion = dialogs.question<{ layer: FrameRef; technique: Technique; values: TechniqueSettings }>('technique-change')
 
-  /** The question answered yes: the Frame is woven in the new Technique, its Row progress reset, one Undo step. */
   function confirmTechniqueChange(): void {
     const pending = techniqueQuestion.value
     techniqueQuestion.value = undefined
     if (pending) applySwitch(pending.layer, pending.technique, pending.values)
   }
 
-  /** The question answered Cancel: the Frame keeps its Technique and its rows. */
   function cancelTechniqueChange(): void {
     techniqueQuestion.value = undefined
   }
 
-  /** The new Technique's name while the Technique change dialog asks. */
   const techniqueChangeName = computed(() => techniqueQuestion.value && techniqueName(deps.messages(), techniqueQuestion.value.technique))
 
-  /** Changes a layer's Technique or one of its settings (tickets 507, 0626, ADR 0038): at once, as every bead keeps its
-   * row and column; the Frame's Technique asks first once a pass is done (ticket 1184). */
+  /** At once, as every bead keeps its row and column (ADR 0038); the Frame's Technique asks first once a pass is
+   * done. */
   function changeWeave(layer: Layer, change: { technique: Technique } | { setting: string; value: number }): void {
     const project = deps.currentProject()
     if (!project || (isFrameLayer(layer) && !frameById(project, layer))) return
     const current = layerWeave(project, layer)
     const technique = 'technique' in change ? change.technique : current.technique
-    // The layer's values for the Technique's settings, one kept from before it was woven in another (a Drop) too.
+    // One kept from before the layer was woven in another Technique (a Drop) too.
     const held = weaveSettings({ ...current, technique })
     const values = 'setting' in change ? weaveSettings({ technique, techniqueSettings: { ...held, [change.setting]: change.value } }) : held
     if (sameWeave(current, switchedWeave(current, technique, values))) return
@@ -284,25 +263,20 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     applySwitch(layer, technique, values)
   }
 
-  /** Weaves a Frame of the open Project in another Technique (tickets 351, 507, 1218): one Undo step, asking first once
-   * a pass is done (ticket 1184). */
   function setTechnique(technique: Technique, frame?: FrameRef): void {
     changeWeave(named(frame), { technique })
   }
 
-  /** Weaves a layer in another Technique from its Layer settings (tickets 492, 507, 0670): the Canvas's any time, since
-   * Row progress belongs to the Frame, the Frame's asking first once a pass is done (ticket 1184); one Undo step. */
+  /** The Canvas's any time, since Row progress belongs to the Frame. */
   function setLayerTechnique(layer: Layer, technique: Technique): void {
     changeWeave(layer, { technique })
   }
 
-  /** Sets any setting of a layer's Technique (ticket 0626, ADR 0078), a Drop today: one Undo step. */
   function setWeaveSetting(layer: Layer, id: string, value: number): void {
     changeWeave(layer, { setting: id, value })
   }
 
-  /** A press on a Frame's chrome (ticket 1220): its Move bar or a handle of its own, whichever other Frames are being
-   * set. */
+  /** Whichever other Frames are being set. */
   function press(target: FramePress, cell: GridPosition, ref: FrameId = firstFrameId(deps.currentProject()), at?: TablePoint): void {
     const project = deps.currentProject()
     const frame = frameById(project, ref)
@@ -315,7 +289,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     else if (target.kind === 'handle' && settingOn(ref)) gesture = { kind: 'resize', frame: ref, edges: target.edges, start: frame, grip: gripOf(laidFrame(project!, ref)!, target.edges, cell) }
   }
 
-  /** `altHeld` on a corner grows the Frame as far on the sides across too (ticket 1347). */
+  /** `altHeld` on a corner grows the Frame as far on the sides across too. */
   function drag(cell: GridPosition, at?: TablePoint, altHeld?: boolean): void {
     const project = deps.currentProject()
     if (!project || !gesture) return
@@ -324,8 +298,8 @@ export function useFrameFlow(deps: FrameFlowDeps) {
       const { grip, start, edges, frame: ref } = gesture
       // Mid-drag the surface measures on the draft, whose top and left may have moved: read back on the Frame as pressed.
       const [pressed, shown] = [laidFrame(project, ref)!, laidFrame(draftProject.value!, ref)!]
-      // Of what the shown Frame grew, its top or left took all, or half where it grew about its centre, as a round shape
-      // and a Kite always do.
+      // Of what the shown Frame grew, its top or left took all, or half where it grew about its centre, as a round
+      // shape and a Kite always do.
       const shape = frameShapeOf(start)
       const centred = gesture.fromCentre || (!!shape && !shape.sides)
       const moved = (edge: FrameEdge, grown: number) => Math.round(grown * (centred ? 0.5 : edges.includes(edge) ? 1 : 0))
@@ -355,21 +329,20 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     else commit(result.frame!, 'set', ref)
   }
 
-  /** Lets go of a drag without committing it: a second finger arrived, so it was a pinch. */
+  /** A second finger arrived, so the drag was a pinch. */
   function cancel(): void {
     gesture = undefined
     draft.value = undefined
   }
 
-  /** The Move handle's change (ticket 452): the Frame and its beads by a distance on the Table, in mm, one announced Undo
-   * step. */
+  /** On the Table, in mm; one announced Undo step. */
   function moveBy(by: TablePoint, frame: FrameRef = firstFrameId(deps.currentProject())): void {
     const outcome = deps.edit('frame', (project) => changeFrame(project, { move: by }, frame))
     if (outcome.kind === 'applied') deps.announce(deps.messages().frame.announceMoved)
   }
 
-  /** An edge stepper's press (ticket 417): one edge as seen a bead out (1) or in (-1), one Undo step; a step that would
-   * empty the Frame is none. On a turned Frame it is the own edge lying there that steps (ticket 1016). */
+  /** One edge as seen a bead out (1) or in (-1); a step that would empty the Frame is none. On a turned Frame it is
+   * the own edge lying there that steps. */
   function stepEdge(edge: FrameEdge, step: 1 | -1, frame?: FrameRef): void {
     const project = deps.currentProject()
     const ref = named(frame)
@@ -379,8 +352,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if ('row' in next) commit(next, 'set', ref)
   }
 
-  /** The size typed into the Frame panel (ticket 473): both sides grow or shrink evenly about the Frame, one Undo step.
-   * Width and Height are as seen, a turned Frame's own swapped (ticket 1016). */
+  /** Both sides grow or shrink evenly. Width and Height are as seen, a turned Frame's own swapped. */
   function resizeTo(columns: number, rows: number, frame?: FrameRef): void {
     const project = deps.currentProject()
     const ref = named(frame)
@@ -391,28 +363,25 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (!sameFrame(next, held)) commit(next, 'set', ref)
   }
 
-  /** A Frame's name, typed on its sheet (ticket 555): one Undo step; empty gives "Frame N" back, N the lowest number no
-   * other Frame uses (spec 1214). */
+  /** Empty gives "Frame N" back, N the lowest number no other Frame uses. */
   function rename(name: string, frame?: FrameRef): void {
     const ref = named(frame)
     deps.edit('frame', (project) => changeFrame(project, { name: name || nextFrameName(deps.messages().frame.defaultName, namesTaken(project, ref)) }, ref))
   }
 
-  // Frame from a Selection (tickets 415, 452, 1222): a new Frame holding a copy of the beads in its rectangle, one Undo
-  // step, refused naming the Frame it would meet. The rectangle starts on the row or column picked (a whole stitch, with a
-  // Drop), the Frame holding which line of the stagger that is (ticket 1403).
+  // Holds a copy of the beads in its rectangle. The rectangle starts on the row or column picked (a whole stitch, with
+  // a Drop), the Frame holding which line of the stagger that is.
   function setTo(frame: Rect): void {
     const project = deps.currentProject()
     commit(project ? wholeStitches(heldWeave(project, 'canvas'), frame) : frame, 'make', newFrameRef())
   }
 
-  /** Set Frame around the picture (ticket 0883): the Frame becomes the rectangle round the reference image's beads,
-   * its top and left already on a whole stitch (domain's framedAround: a Custom frame becomes rectangular). One Undo step. */
+  /** `frame`'s top and left are already on a whole stitch (domain's framedAround). */
   function setAround(frame: Rect): void {
     commit(frame, 'around', newFrameRef())
   }
 
-  /** Fit a Frame to the drawing (ticket 1222): a new Frame round the beads no Frame covers. */
+  /** Round the beads no Frame covers. */
   function fit(): void {
     const project = deps.currentProject()
     if (!project) return
@@ -422,11 +391,8 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     else deps.announce(deps.messages().frame.announceNothingToFit)
   }
 
-  /** Whether the Remove frame confirmation is open: always asked; any done passes go with the Frame
-   * (tickets 426, 455). */
   const removeConfirmOpen = dialogs.flag('remove-frame')
 
-  /** Remove Frame: asks first, a Custom frame as any Frame (ticket 0669), of the Frame whose sheet or panel asked. */
   function remove(frame: FrameRef = firstFrameId(deps.currentProject())): void {
     const project = deps.currentProject()
     if (!project || !layerOf(project, frame)) return
@@ -434,13 +400,10 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     removeConfirmOpen.value = true
   }
 
-  /** The Remove frame question answered No: nothing changes. */
   function cancelRemove(): void {
     removeConfirmOpen.value = false
   }
 
-  /** What the Remove frame question says (ticket 1215): the beads go with the Frame, and Row progress too once a pass is
-   * done. */
   const removeFramePrompt = computed(() => {
     const project = deps.currentProject()
     const words = deps.messages().frame
@@ -451,22 +414,20 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     }
   })
 
-  /** Remove frame after the question: the Frame goes with all its beads, Folded ones too, and its passes; one Undo step
-   * brings it all back. Nothing lands on the Canvas (ticket 1215). */
+  /** The Frame goes with all its beads, Folded ones too, and its passes. Nothing lands on the Canvas. */
   function confirmRemove(): void {
     removeConfirmOpen.value = false
     commit(undefined, 'set', removing.value ?? firstFrameId(deps.currentProject()))
   }
 
-  /** Merge into Canvas (ticket 1283): the Frame goes and its beads stay on the Canvas where they lay, one Undo step. */
+  /** The Frame goes and its beads stay on the Canvas where they lay, one Undo step. */
   function confirmMerge(): void {
     removeConfirmOpen.value = false
     const outcome = deps.edit('frame', (project) => changeFrame(project, { merge: true }, removing.value ?? firstFrameId(project)))
     if (outcome.kind === 'applied') deps.announce(deps.messages().frame.announceMerged)
   }
 
-  /** Remove and copy (ticket 1215): the same, and the Frame's beads are put on the clipboard with Paste mode started, as
-   * after Cut. */
+  /** The beads go with the Frame, onto the clipboard with Paste mode started, as after Cut. */
   function confirmRemoveAndCopy(): void {
     removeConfirmOpen.value = false
     const project = deps.currentProject()
@@ -478,9 +439,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (commit(undefined, 'set', ref) && block) deps.copyToClipboard?.(block)
   }
 
-  /** Add Frame from Starter (tickets 495, 0596, 0671, 1222): the Starter's Frame as a new Frame in the setup's Layer
-   * settings, pre-filled with its design or empty, round the middle of the view or the nearest place clear of every other
-   * Frame's margin; one Undo step. */
+  /** Round the middle of the view or the nearest place clear of every other Frame's margin; one Undo step. */
   function placeFromStarter(starter: Starter, choice: StarterChoice & Partial<StarterLayerSettings>): void {
     const before = deps.currentProject()
     if (!before || framesFull(before)) return
@@ -496,8 +455,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     else tellRefusal(outcome)
   }
 
-  /** Add as Frame (Motif tag on the Shelf): the Motif as a new Frame round the middle of the view, its beads, Technique
-   * and Bead its own; one Undo step. Whether it was added. */
+  /** Round the middle of the view; one Undo step. Returns whether it was added. */
   function placeMotif(motif: Motif): boolean {
     const before = deps.currentProject()
     if (!before || framesFull(before)) return false
@@ -512,9 +470,8 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     return outcome.kind === 'applied'
   }
 
-  /** A Custom frame's setting from its settings popover (tickets 0592, 0593, 0597, 0640): a stepper's press shows at once
-   * and is held, all of them one Undo step once the popover closes. Nothing is
-   * asked, as what a smaller setting leaves out folds until it grows again (ADR 0066). Held still once a pass is done. */
+  /** A stepper's press shows at once and is held, all of them one Undo step once the popover closes. Nothing is
+   * asked, as what a smaller setting leaves out folds until it grows again (ADR 0066). */
   function setSettings(change: FrameSettings, given?: FrameRef): void {
     const ref = named(given)
     const frame = frameById(deps.currentProject(), ref)
@@ -529,8 +486,8 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     deps.announce(fillBlanks(t.frame.sizeSettings[name].announce, { count: String(value) }))
   }
 
-  /** A key on a focused Frame handle (ticket 452): arrows move the Frame with its beads, Shift + arrows resize it
-   * from its bottom-right. Whether the key was used. */
+  /** Arrows move the Frame with its beads, Shift + arrows resize it from its bottom-right. Returns whether the key
+   * was used. */
   function onKey(event: KeyboardEvent, ref: FrameRef = firstFrameId(deps.currentProject())): boolean {
     const steps: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }
     const step = steps[event.key]
@@ -557,8 +514,8 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     setAround,
     settingFrame,
     settingFrames,
-    /** The Project as the canvas draws it while a drag has not committed: a Move drag shows the beads travelling
-     * too, exactly as the release will leave them. */
+    /** While a drag has not committed; a Move drag shows the beads travelling too, exactly as the release will leave
+     * them. */
     draftProject,
     frameLocked: locked,
     handlesFor,

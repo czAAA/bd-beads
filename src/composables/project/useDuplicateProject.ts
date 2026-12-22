@@ -4,19 +4,16 @@ import type { Project } from '../../domain/project'
 import { duplicateProject } from '../../domain/projectName'
 import type { FlowDeps } from '../shell/flowDeps'
 
-/** What it needs from the app shell: the library's Projects and add, the reference image's picture, and the Messages. */
 export interface DuplicateProjectDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast'> {
   find: (id: string) => Project | undefined
-  /** Adds Projects to the library under names it doesn't hold yet, handing back what joined; none opens. */
+  /** Under names the library doesn't hold yet, handing back what joined; none opens. */
   addProjects: (projects: Project[]) => Project[]
-  /** A Project's reference image picture, if it has one kept. */
   pictureOf: (id: string) => Promise<Blob | undefined>
   keepPicture: (id: string, blob: Blob) => Promise<void>
   openProject: (id: string) => void
 }
 
-/** Duplicate on the library page (ticket 1315, control `duplicate-project`): a copy of the Project joins the library under
- * the next free name, with its reference image's picture; it opens nothing, and a toast names it with an Open. */
+/** Under the next free name, with its reference image's picture. It opens nothing: a toast offers Open. */
 export function useDuplicateProject(deps: DuplicateProjectDeps) {
   async function duplicate(id: string): Promise<void> {
     const project = deps.find(id)
