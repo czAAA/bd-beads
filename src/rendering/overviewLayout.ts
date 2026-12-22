@@ -69,8 +69,8 @@ export function colorsHeight(count: number, table: TableRows, total: boolean, co
   return table.head + (count === 0 ? TABLE_EMPTY : Math.ceil(count / columns) * table.row) + (total ? table.end : 0)
 }
 
-/** Only when it still fits above `bottom`: the room was worked out from the table in two columns, so the chart is
- * never smaller for it. */
+/** Only a slice with every color and the Total, and only where it still fits above `bottom`: the room was worked out
+ * from the table in two columns, so the chart is never smaller for it. */
 export function oneToARow<Slice extends ColorsSlice & { y: number }>(slice: Slice, table: TableRows, bottom: number, slop: number): Slice {
   const fits = slice.from === 0 && slice.total && slice.y + colorsHeight(slice.count, table, true, 1) <= bottom + slop
   return fits ? { ...slice, columns: 1, rows: slice.count } : slice

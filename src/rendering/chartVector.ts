@@ -35,7 +35,7 @@ const PAD_RADIUS = mmPt(2)
 const OVERLAP_LINE = mmPt(0.5)
 /** `print-letter`, in points: the most a ruler number takes, and the Swatch letter on a 3 mm bead. */
 const LETTER_PT = 6.5
-/** Whatever the chart's bead. */
+/** The key's swatch is drawn like a 3 mm bead whatever the chart's bead. */
 const KEY_SWATCH_MM = 3
 /** From the chart to a column number's baseline (its cap top at the bottom), and to a row number's side. */
 const COLUMN_NUMBER_GAP_MM = 1.5
@@ -176,8 +176,8 @@ function padOf(part: PrintPart, shared: boolean, area: { x: number; y: number })
 /** Of its cell's width, so a two-letter one stays inside it. */
 const LETTER_ROOM = 0.9
 
-/** `size` in pt, or smaller where the letter would be wider than the box; its baseline is half the cap height below
- * the middle. */
+/** At `largest` pt, or smaller where the letter would be wider than the box; its baseline is half the cap height
+ * below the middle. */
 function letterAt(content: PageDrawing, letter: string, box: Box, color: string, largest: number, face: 'bold' | 'regular' = 'bold'): void {
   const squeeze = letter.length > 1 ? LETTER_SQUEEZE : 100
   const wide = (helveticaWidth(letter, face, largest) * squeeze) / 100

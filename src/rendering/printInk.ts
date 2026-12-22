@@ -4,7 +4,7 @@ import { PRINT_THEME, type ProjectTheme } from './beadLook'
 import { PRINT_COLORS } from './printColors'
 import type { PrintText } from './printText'
 
-// For every printed page after the Cover page, which is always in color.
+// Black and white changes only the pages after the Cover page, which is always drawn in COLOR_INK.
 
 type PrintColors = { readonly [Role in keyof typeof PRINT_COLORS]: string }
 

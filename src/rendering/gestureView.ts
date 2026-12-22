@@ -73,7 +73,7 @@ export function gestureTransform(from: View, to: View, box: { x: number; y: numb
   return { scale, x: (from.scroll.x + box.x) * scale - to.scroll.x - box.x, y: (from.scroll.y + box.y) * scale - to.scroll.y - box.y }
 }
 
-/** Where the moved bitmap doesn't, a pan or pinch has uncovered beads it never drew. */
+/** False once a pan or pinch has uncovered beads the bitmap never drew. */
 export function coversArea(box: Region, move: { scale: number; x: number; y: number }, size: Size): boolean {
   const [left, top] = [box.x + move.x, box.y + move.y]
   return left <= 0 && top <= 0 && left + box.width * move.scale >= size.width && top + box.height * move.scale >= size.height

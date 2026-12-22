@@ -39,7 +39,6 @@ export interface RulerScale {
 /** Under bp-tablet (744px): a phone's screen. */
 export const UNDER_TABLET_QUERY = '(max-width: 743px)'
 
-/** At zoom 1. */
 export function rulerFontAtFull(underTablet: boolean): number {
   return underTablet ? 12 : 11
 }

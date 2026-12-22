@@ -12,7 +12,6 @@ export const MARGIN_PX = {
   /** From the sheet's sides and bottom edge: clear inside the border. */
   foot: { side: 14, bottom: 12 },
   sheetRadius: 12,
-  /** The inner border's. */
   borderRadius: 6,
   /** The Frame's name at its least, cut with an ellipsis, and what stands between it and Expand the Frame. */
   nameLeast: 80,

@@ -245,8 +245,7 @@ export interface SurfaceView {
    * without a shape. */
   frameCellAt(point: Scroll): (GridPosition & { layer: FrameRef }) | undefined
   /** Gaps and rounded corners included, in a layer's own rows and columns (a Custom frame's: the cells of its
-   * rectangle). */
-  /** A part's Selection counts `column` in that part's grid. */
+   * rectangle). A part's Selection counts `column` in that part's grid. */
   pointToCell(point: Scroll, layer?: ViewLayer, column?: number): GridPosition
   /** Of the rectangle a layer lies in (see `laidBox`). */
   pointToLaidCell(point: Scroll, layer?: ViewLayer): GridPosition

@@ -1,8 +1,8 @@
 import type { LayoutPoint } from '../domain/frameLayout'
 import type { Box } from '../domain/weaveGeometry'
 
-// Draws an area's outline in time that grows with its edge, never with the boxes in it. A loop runs clockwise on screen
-// round the area and the other way round a hole.
+// What a canvas clips to or casts a shadow from, in time that grows with the area's edge, never with the boxes in it. A
+// loop runs clockwise on screen round the area and the other way round a hole.
 
 export type Loop = LayoutPoint[]
 

@@ -261,7 +261,7 @@ export function greyscale(color: string): string {
   return `rgb(${grey}, ${grey}, ${grey})`
 }
 
-/** None: the current row's beads keep their own color. */
+/** The current row's beads keep their own color. */
 export const CURRENT_ROW_BRIGHTNESS = 0
 
 /** `amount` from 0 to 1. A color it cannot read comes back as it was. */

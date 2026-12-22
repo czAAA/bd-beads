@@ -28,8 +28,8 @@ function continuationText(labels: PrintText['labels'], plan: PrintPlan, parts: P
   return here < Math.max(...plan.parts.map((part) => part.page)) ? fillBlanks(labels.continuesOn, { next: here + 1 }) : labels.lastPart
 }
 
-/** In px from its top left corner: every part to scale in a 9.4 mm square, 0.4 mm apart. @internal Its test checks
- * the mini map on its own. */
+/** In px from the mini map's top left corner: every part to scale in a 9.4 mm square, 0.4 mm apart. @internal Its
+ * test checks the mini map on its own. */
 export function miniMapRects(plan: PrintPlan, page: number): { x: number; y: number; width: number; height: number; here: boolean }[] {
   const { trim } = plan
   const across = trim.lastAcross - trim.firstAcross + 1
