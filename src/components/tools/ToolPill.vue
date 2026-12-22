@@ -19,64 +19,52 @@ import ColorPopover from './ColorPopover.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { useShellScope } from '../../composables/ui/shellScope'
 
-/** Where this shell's popovers go: the app shell, or the Homepage demo's own box (ticket 0797). */
 const teleportTo = useShellScope().teleportTo
 
-// The Tool pill (ticket 439, ADR 0046; ToolPill card): grip, six tool tiles, the Mirror tile (ADR 0082), the Paste tile,
-// a divider, the colour control, each keyed by its place (ADR 0084), docked to an edge; on a phone the tiles between
-// Paint and the colour control scroll (ticket 0837). Outside the canvas's zoom transform (ADR 0034).
+// Outside the canvas's zoom transform (ADR 0034). On a phone the tiles between Paint and the colour control scroll.
 const props = withDefaults(defineProps<{
   activeTool: Tool
-  /** Whether the clipboard holds something: the Paste tile follows Hand then (ticket 447). */
   hasClipboard?: boolean
-  /** Whether paste mode is on: the Paste tile then shows as the active tool, with Turn the copy after it. */
   pasteArmed?: boolean
-  /** Whether the Mirror is on (ADR 0082): its tile is lit, whatever tool is active. */
+  /** Its tile is lit, whatever tool is active. */
   mirrorOn?: boolean
-  /** Whether Mirror mode is on: its tile is lit, and the Select tile it runs under is not. */
+  /** Its tile is lit, and the Select tile it runs under is not. */
   mirrorMarking?: boolean
-  /** Whether Pick color from canvas waits for a bead: no tool tile is lit then (ticket 0845). */
+  /** No tool tile is lit while Pick color from canvas waits for a bead. */
   picking?: boolean
   position: PillPosition
-  /** How far in from the drawing area's left and right an expanded Frame begins (ticket 1259): a pill on a side, and
-   * its place while dragged, stand beside the Frame there, never further in than that. None on the Canvas. */
+  /** How far in from the drawing area's left and right an expanded Frame begins: a pill on a side stands beside the
+   * Frame there, never further in than that. None on the Canvas. */
   flank?: { left: number; right: number }
-  /** The expanded Frame and its numbers on a tablet, in the layer's px (ticket 1277): the pill stands against it,
-   * centred on the side it is on. Its places while dragged stay as `flank` has them. */
+  /** The expanded Frame and its numbers on a tablet, in the layer's px: the pill stands against it. Its places while
+   * dragged stay as `flank` has them. */
   beside?: PillRect
-  /** The chosen colour's hex and name; none while no colour is chosen. */
   colorHex?: string
   colorName?: string
-  /** The colours used before the chosen one, newest first: what the pill shows beside it. */
+  /** Newest first, the chosen one left out. */
   recentsInPill: readonly string[]
-  /** The colours the popover offers back. */
   popoverOpen: boolean
   selectedColorId?: string
   customColor?: string
-  /** A phone's expanded Frame (ticket 1290): the pill fills its place, centred upright or at its start sideways, and
-   * is not moved. */
+  /** A phone's expanded Frame: the pill fills its place and is not moved. */
   pinned?: 'center' | 'start'
-  /** Why every tile is off, while the Canvas is read-only (open in another tab, ticket 0937); none while it draws. */
+  /** Why every tile is off while the Canvas is read-only; none while it draws. */
   offBody?: string
 }>(), { mirrorOn: false, mirrorMarking: false, pinned: undefined })
 
 const emit = defineEmits<{
   'select-tool': [tool: Tool]
-  /** The Paste tile was pressed: enter paste mode, stamp nothing (ticket 447). */
   'paste-mode': []
-  /** Turn the copy was pressed, in paste mode (ticket 1376). */
   'turn-paste': []
   'update:position': [position: PillPosition]
   'update:popoverOpen': [open: boolean]
-  /** The Mirror tile was pressed: Mirror mode on, or off as Escape does (ADR 0082). */
   'mirror-tile': []
-  /** A tile was tapped or clicked, not keyed, before its own event (ticket 0927): on touch its first tap says its name. */
+  /** A tile was tapped or clicked, not keyed, before its own event: on touch its first tap says its name. */
   'tile-tap': [tile: PillTile]
   'pick-recent': [hex: string]
   'select-color': [colorId: string]
   'select-custom-color': [hex: string]
-  /** Where the pill is in the drawing area's pixels (undefined when it cannot be measured): the Selection bar keeps
-   * clear of it. */
+  /** In the drawing area's pixels; undefined when it cannot be measured. */
   rect: [rect: PillRect | undefined]
 }>()
 
@@ -85,27 +73,20 @@ const { t } = useI18n()
 const layerEl = ref<HTMLElement>()
 const pillEl = ref<HTMLElement>()
 const gripEl = ref<HTMLElement>()
-/** The tiles between Paint and the divider: the part that scrolls when the pill is longer than its edge. */
 const toolsEl = ref<HTMLElement>()
 const colorTileEl = ref<HTMLElement>()
 
 const vertical = computed(() => isVerticalPill(props.position))
 const tiles = PILL_TOOLS.map((tool) => ({ tool, action: controlAction(`tool-${tool}`), key: pillTileKey(tool) }))
-/** Paint stays whole at the pill's start; the other tools scroll (ticket 0837). */
 const pinnedTile = tiles.find((tile) => tile.tool === 'paint')!
 const scrollingTiles = tiles.filter((tile) => tile !== pinnedTile)
-/** A tile's Tooltip opens toward the canvas: beside a vertical pill, else above it (below one docked at the top). */
 const tooltipPlacement = computed(() => ({ placement: vertical.value ? undefined : props.position === 'top' ? ('bottom' as const) : ('top' as const) }))
 const pasteAction = controlAction('tool-paste')
 const turnPasteAction = controlAction('turn-paste')
 const mirrorAction = controlAction('mirror')
-/** The Mirror tile is lit while the Mirror is on and through its pick (ToolPill card). */
 const mirrorLit = computed(() => props.mirrorOn || props.mirrorMarking)
-/** Whether a Tool's tile is the lit one, by the rule the Radial toolbox shares (`litPillTool`). */
 const isActive = (tool: Tool) => litPillTool(props) === tool
-/** Every tile off, saying why, while the Canvas is read-only (ticket 0937). */
 const off = computed(() => (props.offBody === undefined ? {} : { disabled: true, disabledBody: props.offBody }))
-/** A Tool tile's button, pinned or scrolling alike. */
 const toolTile = (tile: (typeof tiles)[number]) => ({
   ...off.value,
   class: 'tool-pill__stop',
@@ -122,16 +103,13 @@ const toolTile = (tile: (typeof tiles)[number]) => ({
 const colorAction = controlAction('pill-colors')
 const colorLabel = computed(() => fillBlanks(t.value.toolPill.color, { name: props.colorName ?? '' }))
 
-/** The grip, the tool tiles and the colour control are one Tab stop (the active tool); the arrows of the pill's axis move
- * along them, the other axis does nothing (ADR 0075). */
 const roving = useRovingFocus(pillEl, { selector: '.tool-pill__grip, .tool-pill__stop', axis: () => (vertical.value ? 'vertical' : 'horizontal') })
 
-/** The button of an IconButton, for a popover to be placed against. */
 const buttonOf = (component: unknown) => (component as { $el?: HTMLElement } | null)?.$el?.querySelector('button') ?? undefined
 
 const zonesEl = ref<HTMLElement>()
-/** The box the four places stand round, on screen: the layer's, drawn in on a side to the place standing beside a
- * narrow expanded Frame (ticket 1259), so the pill snaps to the place it is dragged to. */
+/** On screen: the layer's box, drawn in on a side to the place beside a narrow expanded Frame, so the pill snaps to
+ * the place it is dragged to. */
 function placesBox(layer: DOMRect): PillRect {
   const [left, right, top] = ['left', 'right', 'top'].map((edge) => zonesEl.value?.querySelector(`.tool-pill-zone--${edge}`)?.getBoundingClientRect())
   if (!left?.width || !right?.width || !top) return layer
@@ -146,16 +124,14 @@ const drag = useToolPillDrag(pillEl, layerEl, gripEl, {
   onDrop: (position) => emit('update:position', position),
 })
 
-/** Which ends of the scrolling tools are cut, so that end fades (ticket 0837). */
 const toolsCut = useScrollCut(toolsEl, () => (vertical.value ? 'vertical' : 'horizontal'))
 
 
-/** A tile's press by a finger, pen or mouse: a key's click has no `detail`, and the keyboard has the Tooltip on focus. */
+/** A key's click has no `detail`, and the keyboard has the Tooltip on focus. */
 function tapped(event: MouseEvent, tile: PillTile) {
   if (event.detail !== 0) emit('tile-tap', tile)
 }
 
-/** The grip's arrow keys send the pill to that edge. */
 function onGripKeydown(event: KeyboardEvent) {
   const next = pillPositionForKey(event.key)
   if (!next || props.pinned) return
@@ -164,7 +140,7 @@ function onGripKeydown(event: KeyboardEvent) {
   emit('update:position', next)
 }
 
-/** Whether the colour popover was opened from the keyboard (a click with no pointer detail): focus goes into it. */
+/** From a click with no pointer detail: focus then goes into the popover. */
 const colorByKey = ref(false)
 
 function toggleColor(event: MouseEvent) {
@@ -172,8 +148,7 @@ function toggleColor(event: MouseEvent) {
   emit('update:popoverOpen', !props.popoverOpen)
 }
 
-/** The pill's rectangle in the layer's own pixels (the drawing area's, ticket 1071: not the screen's, which the Homepage's
- * zoom enlarges), for the Selection bar to keep clear of. */
+/** In the layer's own pixels, not the screen's, which the Homepage's zoom enlarges. */
 function measure(): PillRect | undefined {
   const pill = pillEl.value?.getBoundingClientRect()
   const layer = layerEl.value
@@ -182,16 +157,14 @@ function measure(): PillRect | undefined {
   return { left: corner.x, top: corner.y, width: ownLength(layer, pill.width), height: ownLength(layer, pill.height) }
 }
 
-// The pill shows the recents only while the whole pill fits along its edge (ticket 439), else the one swatch
-// rather than scroll. Fit is probed by drawing the recents and measuring whether the tools' tiles still fit their row,
-// before the browser paints.
+// Shown only while the whole pill fits along its edge. Probed by drawing the recents and measuring, before the browser
+// paints.
 const recentsRoom = ref(true)
 const probing = ref(false)
 const showRecents = computed(() => recentsRoom.value || probing.value)
 let latestProbe = 0
-/** Whether the tools' tiles, first tile's start to last tile's end, fit their row: not the scroll length, which the
- * last tile's invisible touch pad (`.ui-control::before` on a coarse pointer) grows by a few pixels, so an iPad never
- * showed the recents (ticket 0958). One pixel of slack for sub-pixel rounding. */
+/** Not the scroll length, which the last tile's invisible touch pad (`.ui-control::before` on a coarse pointer)
+ * grows by a few pixels. One pixel of slack for sub-pixel rounding. */
 function tilesFit(tools: HTMLElement, isVertical: boolean): boolean {
   const tiles = tools.querySelectorAll('.ui-control')
   const first = tiles[0]?.getBoundingClientRect()
@@ -204,15 +177,13 @@ async function probeRoom() {
   const probe = ++latestProbe
   probing.value = true
   await nextTick()
-  if (probe !== latestProbe) return // a newer probe owns the measuring now
-  // The tools give way first when the pill is longer than its edge.
+  if (probe !== latestProbe) return
   const tools = toolsEl.value
   if (tools && tools.clientWidth > 0) recentsRoom.value = tilesFit(tools, vertical.value)
   probing.value = false
 }
 const pillSize = useElementSize(pillEl, { box: 'border-box' })
 const layerSize = useElementSize(layerEl)
-/** Where the pill is put by hand: under the pointer while dragged, or against the expanded Frame. */
 const pillStyle = computed(() => {
   if (drag.dragging.value) return { left: `${drag.corner.value.left}px`, top: `${drag.corner.value.top}px` }
   if (!props.beside || !pillSize.width.value) return undefined
@@ -220,14 +191,12 @@ const pillStyle = computed(() => {
   const { left, top } = pillBeside(props.position, props.beside, { width: pillSize.width.value, height: pillSize.height.value }, { width: layerSize.width.value, height: layerSize.height.value }, pillGap, pillEdge)
   return { left: `${left}px`, top: `${top}px`, right: 'auto', bottom: 'auto', transform: 'none' }
 })
-// Everything that changes the pill's length or its edge's: the layer, the edge, the recents it holds, whether
-// a chosen colour exists, and a drag ending.
 watch(
   [layerSize.width, layerSize.height, () => props.position, () => props.recentsInPill.length, () => props.hasClipboard, () => props.pasteArmed, () => props.colorHex === undefined, drag.dragging],
   () => void probeRoom(),
   { immediate: true, flush: 'post' },
 )
-// Not while dragged: the lifted pill is nowhere yet, and a Fit would count all under it as covered (ticket 0850).
+// Not while dragged: the lifted pill is nowhere yet, and a Fit would count all under it as covered.
 watch(
   [pillSize.width, pillSize.height, layerSize.width, layerSize.height, () => props.position, () => props.flank?.left, () => props.flank?.right, () => pillStyle.value?.left, () => pillStyle.value?.top, drag.dragging],
   () =>
@@ -393,9 +362,8 @@ watch(
 
     </div>
 
-    <!-- The popovers sit in the app shell, not in the canvas box (ToolPill card): the box clips what it holds and stacks
-      it under its bars, so an iPad held sideways hid the Custom color picker under the Progress bar (ticket 0726). In
-      the shell they stack by StackingOrder: over the bars, under a dialog opened from them. -->
+    <!-- In the app shell, not the canvas box, which clips what it holds and stacks it under its bars: an iPad held
+         sideways would hide the Custom color picker under the Progress bar. -->
     <Teleport defer :to="teleportTo">
       <ColorPopover
         v-if="popoverOpen"
@@ -416,14 +384,13 @@ watch(
 </template>
 
 <style scoped>
-/* The layer is the drawing area, transparent to pointers; only the pill takes them. 48px (`pill-thickness`) = 40px
- * tiles in 4px padding, 2px apart. */
+/* Transparent to pointers; only the pill takes them. */
 .tool-pill-layer {
   --pill-tile: calc(var(--pill-thickness) - 2 * var(--space-4));
   --pill-pad: var(--space-4);
   --pill-between: var(--space-2);
   --pill-icon: calc(var(--space-20) + var(--space-2));
-  /* Where a pill on a side stands: at the layer's edge, or its room short of where an expanded Frame begins. */
+  /* At the layer's edge, or its room short of where an expanded Frame begins. */
   --pill-off-left: max(0px, var(--pill-flank-left, 0px) - var(--pill-room));
   --pill-off-right: max(0px, var(--pill-flank-right, 0px) - var(--pill-room));
   position: absolute;
@@ -439,7 +406,7 @@ watch(
   gap: var(--pill-between);
   box-sizing: border-box;
   padding: var(--pill-pad);
-  /* A pill longer than its edge scrolls its tools between Paint and the colour control (ticket 0837), not itself. */
+  /* A pill longer than its edge scrolls its tools, not itself. */
   overflow: hidden;
   pointer-events: auto;
   touch-action: pan-x;
@@ -459,7 +426,7 @@ watch(
   gap: var(--pill-between);
   min-width: 0;
   min-height: 0;
-  /* Across the pill it reaches the pill's padding, so a tile's touch target is not cut by its scrolling. */
+  /* Reaches the pill's padding, so a tile's touch target is not cut by its scrolling. */
   margin-block: calc(-1 * var(--pill-pad));
   padding-block: var(--pill-pad);
   overflow: auto hidden;
@@ -472,7 +439,7 @@ watch(
   display: none;
 }
 
-/* The end where tiles are cut fades over `pill-fade`, so a phone shows the tools go on and a swipe scrolls them. */
+/* Fades where tiles are cut, so a phone shows the tools go on. */
 .tool-pill__tools--cut-start {
   --fade-start: var(--pill-fade);
 }
@@ -498,8 +465,7 @@ watch(
 .tool-pill--bottom,
 .tool-pill--top {
   left: 50%;
-  /* As long as its content, up to the edge gaps: a box placed at `left: 50%` would otherwise be sized to half its
-   * layer (ticket 461). */
+  /* A box placed at `left: 50%` would otherwise be sized to half its layer. */
   width: max-content;
   max-width: calc(100% - 2 * var(--pill-gap));
   transform: translateX(-50%);
@@ -530,7 +496,7 @@ watch(
   right: calc(var(--pill-off-right) + var(--pill-gap));
 }
 
-/* In a phone's expanded foot (ticket 1290): the layer is the pill's own row, its grip still. */
+/* In a phone's expanded foot the layer is the pill's own row, its grip still. */
 .tool-pill--pinned-center {
   bottom: 0;
   max-width: 100%;
@@ -549,7 +515,6 @@ watch(
   cursor: default;
 }
 
-/* Lifted: it follows the pointer from its own top-left corner, with a deeper shadow, taking no fixed edge. */
 .tool-pill--lifted {
   top: auto;
   right: auto;
@@ -563,7 +528,6 @@ watch(
   box-shadow: var(--elevation-3);
 }
 
-/* The grip: 18 x 40px (40 x 18px vertical) with a 4 x 22px bar; the cursor is `grab` here. */
 .tool-pill__grip {
   display: flex;
   flex: none;
@@ -605,7 +569,6 @@ watch(
   outline-offset: var(--focus-offset);
 }
 
-/* A divider: 1px, 24px long, 4px margin, across the pill's length. */
 .tool-pill__divider {
   flex: none;
   width: 1px;
@@ -620,9 +583,8 @@ watch(
   margin: var(--space-4) 0;
 }
 
-/* The chosen colour (ticket 0829): the `palette` icon at 28px is the swatch. Its body (the file's first path) is
- * filled with the colour and outlined in `ink` at the neighbours' weight (a 22px icon's 1.75, so 1.4 at 28px); its
- * dabs (the last path) take the mark that reads on the colour. With no colour it is an empty icon in the tile's ink. */
+/* The `palette` icon's body is its file's first path, its dabs the last. 1.4 at 28px draws as heavy as the
+   neighbours' 1.75 at 22px. */
 .tool-pill__swatch :deep(path:first-child) {
   fill: var(--pill-swatch, none);
   stroke-width: 1.4;
@@ -641,7 +603,6 @@ watch(
   stroke: var(--swatch-mark-light);
 }
 
-/* Recents: 18px swatches on tiles 30px long and 40px across (30px tall when vertical). */
 .tool-pill__recent {
   display: flex;
   flex: none;
@@ -668,7 +629,7 @@ watch(
   width: calc(var(--space-16) + var(--space-2));
   height: calc(var(--space-16) + var(--space-2));
   border-radius: var(--radius-full);
-  /* The `field-line` ring of a recent color, as in the Palette grid (ticket 0865): Black shows on the dark pill. */
+  /* So Black shows on the dark pill. */
   box-shadow: inset 0 0 0 1px var(--field-line);
 }
 
@@ -688,15 +649,13 @@ watch(
   outline-offset: var(--focus-offset);
 }
 
-/* The tile at the pill's far end runs parallel to its round end (ticket 1080): the end's radius less the padding and
- * line is half the tile, so the tile is round. The grip at the near end is already as round as its 18px allow. */
+/* The end's radius less the padding and line is half the tile, so the tile is round. The grip at the near end is
+   already as round as its 18px allow. */
 .tool-pill > :deep(:last-child > :is(.tool-pill__stop, .tool-pill__recent)) {
   border-radius: var(--radius-full);
 }
 
-/* The four drop zones inside the drawing area while dragging and while the grip is hovered (ticket 1145): a two-toned
- * edge, `muted` dashes over a solid `elevated` line, so one of the two stands out on any Background or picture; the
- * nearest edge's dashes in the accent with a 14% wash. */
+/* Two-toned, dashes over a solid line, so one of the two stands out on any Background or picture. */
 .tool-pill-zones {
   position: absolute;
   inset: 0;

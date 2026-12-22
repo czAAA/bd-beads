@@ -11,37 +11,28 @@ import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 import IconButton from '../ui/IconButton.vue'
 
-// The Radial toolbox (tickets 1063, 1064; ADR 0098; RadialToolbox card): a ring of eleven actions round the pointer, each
-// its existing control's name, icon and event. Drawn in the app shell, outside the canvas's zoom (ADR 0034); an overlay
-// like the others (ADR 0061), its hole outside it.
+// Drawn in the app shell, outside the canvas's zoom (ADR 0034); its hole counts as outside the overlay.
 const props = defineProps<{
   open: boolean
-  /** The ring's centre on screen, in client px. */
+  /** In client px. */
   center: { x: number; y: number }
-  /** The Tool whose tile is pressed, by the Tool pill's own rule; none while none is lit there. */
   activeTool?: Tool
   canUndo: boolean
   canRedo: boolean
-  /** The recent colours the Tool pill shows, in its order; a missing one keeps its place and is off. */
+  /** In the Tool pill's order; a missing one keeps its place and is off. */
   recents: readonly string[]
-  /** Whether Pick color from Canvas is armed, waiting for a bead: its item is pressed then, as its button in the
-   * Palette is (ticket 1089). */
   picking?: boolean
-  /** Whether a press outside is the one that opens the ring where it lands, a right click or a hold on the Canvas (ticket
-   * 1147): it goes through with the ring still open, and the Canvas closes it and opens it again there. */
+  /** A press that opens the ring where it lands (a right click or a hold on the Canvas) goes through with the ring
+   * still open, and the Canvas closes it and opens it again there. */
   movesOn?: (event: PointerEvent) => boolean
 }>()
 
 const emit = defineEmits<{
-  /** What the Tool pill emits for a tool tile and a recent colour. */
   'select-tool': [tool: Tool]
   'pick-recent': [hex: string]
-  /** What the Palette's Pick color from Canvas button does: arms the pick, or ends an armed one. */
   'pick-color': []
-  /** What the Canvas strip's Undo and Redo do. */
   undo: []
   redo: []
-  /** What the Canvas strip's Shelf button does (ticket 1293). */
   shelf: []
   /** Escape or a press outside, the hole included, but for the one `movesOn` says. */
   close: []
@@ -51,8 +42,6 @@ const { t } = useI18n()
 
 const rootEl = ref<HTMLElement>()
 
-/** The items as they are drawn: each with its control's name and icon, whether it is off, and what its name says
- * after it (a colour's hex). */
 const items = computed(() =>
   RADIAL_PLACES.map((place) => {
     if ('recent' in place) {
@@ -67,12 +56,10 @@ const items = computed(() =>
   }),
 )
 
-/** The band, its two rims and the dividers are drawn in the design system's px, about the ring's centre. */
 const viewBox = `${-RADIAL_REACH} ${-RADIAL_REACH} ${2 * RADIAL_REACH} ${2 * RADIAL_REACH}`
-/** A divider is half the band long, centred on the tiles' radius: the pill's divider turned. */
 const dividerEnds = { from: -(RADIAL_RING.radius - RADIAL_RING.band / 4), to: -(RADIAL_RING.radius + RADIAL_RING.band / 4) }
 
-/** An item's hit area: its slice of the band, cut out of a pad the ring's size, in percent of that pad. */
+/** Its slice of the band, cut out of a pad the ring's size, in percent of that pad. */
 function sliceShape(id: RadialItemId): string {
   const half = 50
   const points = radialSliceOutline(id, (half * RADIAL_HOLE) / RADIAL_REACH, half)
@@ -80,21 +67,19 @@ function sliceShape(id: RadialItemId): string {
 }
 const sliceShapes = Object.fromEntries(RADIAL_PLACES.map((place) => [place.id, sliceShape(place.id)])) as Record<RadialItemId, string>
 
-/** The ring is placed in its shell's room: the window, or the box of a shell that lives in one (ticket 1114). */
 const scope = useShellScope()
 const placeStyle = computed(() => {
   const at = fixedPointIn(scope, props.center)
   return { left: `${at.x}px`, top: `${at.y}px` }
 })
 
-/** The item a mouse or a hovering pen is over, by the ring's rule; a finger has no hover. */
+/** Mouse or hovering pen only: a finger has no hover. */
 const hovered = ref<RadialItemId>()
-/** The item whose name shows: the hovered one. */
 const named = computed(() => items.value.find((item) => item.place.id === hovered.value))
 
 const nameEl = ref<HTMLElement>()
-/** How far the name stands from over the ring's centre, in the ring's own px: the least that keeps it `float-edge`
- * inside its shell's room at each side, however long its language makes it (ticket 1076). */
+/** In the ring's own px: the least that keeps the name `float-edge` inside its shell's room at each side, however
+ * long its language makes it. */
 const nameShift = ref(0)
 function placeName() {
   const root = rootEl.value
@@ -110,12 +95,12 @@ onMounted(placeName)
 
 function onPointerMove(event: PointerEvent) {
   if (event.pointerType === 'touch') return
-  // The hole on screen: the ring's own share of its measured box.
+  // On screen: the ring's own share of its measured box.
   const hole = ((rootEl.value?.getBoundingClientRect().width ?? 0) / 2) * (RADIAL_HOLE / RADIAL_REACH)
   hovered.value = radialItemAt({ x: event.clientX - props.center.x, y: event.clientY - props.center.y }, hole)
 }
 
-/** The item just picked: it stays pressed while the ring leaves, the one thing that confirms the pick. */
+/** Stays pressed while the ring leaves, the one thing that confirms the pick. */
 const picked = ref<RadialItemId>()
 
 watch(() => props.open, (open) => {
@@ -124,8 +109,6 @@ watch(() => props.open, (open) => {
   picked.value = undefined
 })
 
-/** A click or a tap on an item, or a screen reader's press of its button: its own control's event. An item that is
- * off does nothing. */
 async function onClick(event: MouseEvent) {
   const id = (event.target as Element | null)?.closest<HTMLElement>('[data-radial-item]')?.dataset.radialItem
   const item = items.value.find((each) => each.place.id === id)
@@ -148,7 +131,7 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
 
 <template>
   <Transition name="radial-toolbox">
-    <!-- A press on the ring must not take focus from where it was (RadialToolbox card), and the browser's menu stays shut. -->
+    <!-- A press on the ring must not take focus from where it was, and the browser's menu stays shut. -->
     <div
       v-show="open"
       ref="rootEl"
@@ -218,8 +201,7 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
 </template>
 
 <style scoped>
-/* The ring's box is its outer edge, centred on the pressed point; only its band takes the pointer, so the Canvas shows
- * and is pressed through the hole. 216px across round a 120px hole (RadialToolbox card). */
+/* Only the band takes the pointer, so the Canvas shows and is pressed through the hole. */
 .radial-toolbox {
   --pill-tile: calc(var(--pill-thickness) - 2 * var(--space-4));
   --radial-reach: calc(var(--radial-radius) + var(--pill-thickness) / 2);
@@ -231,7 +213,7 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
   pointer-events: none;
 }
 
-/* The band is one shape with a hole in the Tool pill's material, so its shadow is a filter, not a box's. */
+/* One shape with a hole, so its shadow is a filter, not a box's. */
 .radial-toolbox__band {
   position: absolute;
   inset: 0;
@@ -262,7 +244,6 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
   stroke: var(--line-strong);
 }
 
-/* A tile stands upright with its centre on the tiles' radius, at its item's angle clockwise from straight up. */
 .radial-toolbox__place {
   position: absolute;
   top: 50%;
@@ -276,8 +257,7 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
   pointer-events: auto;
 }
 
-/* An item's hit area is its slice (ticket 0962): a pad the ring's size, back on the ring's centre, cut to the slice.
- * It replaces the square touch pad, which would reach into the neighbours' slices. */
+/* Cut to the item's slice. It replaces the square touch pad, which would reach into the neighbours' slices. */
 .radial-toolbox__slice {
   position: absolute;
   top: 50%;
@@ -291,7 +271,6 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
   content: none;
 }
 
-/* A recent colour: a round swatch on a tile the tools' size; a colour is round and a tool is a tile. */
 .radial-toolbox__recent {
   position: relative;
   display: flex;
@@ -320,20 +299,17 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
   box-shadow: inset 0 0 0 1px var(--field-line);
 }
 
-/* A recent colour that does not exist yet keeps its place as a dashed ring. */
 .radial-toolbox__swatch--missing {
   border: 1px dashed var(--line-strong);
   box-shadow: none;
 }
 
-/* Under a mouse: the tile's hover look. The active tool keeps its pressed look, as in the pill. */
 .radial-toolbox__place--under :deep(.icon-btn:not(.icon-btn--selected)),
 .radial-toolbox__place--under .radial-toolbox__recent {
   color: var(--ink);
   background: var(--hover-fill);
 }
 
-/* At a press, and on the picked tile while the ring leaves: one step stronger. */
 .radial-toolbox__recent:active:not([aria-disabled='true']),
 .radial-toolbox-leave-active .radial-toolbox__place--picked :deep(.icon-btn),
 .radial-toolbox-leave-active .radial-toolbox__place--picked .radial-toolbox__recent {
@@ -341,8 +317,6 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
   background: var(--press-fill);
 }
 
-/* The name of the item under the pointer: the Tooltip's bubble, centred over the ring, or as near that as keeps it
- * `float-edge` inside the screen (ticket 1076). */
 .radial-toolbox__name {
   position: absolute;
   bottom: calc(100% + var(--space-8));
@@ -374,7 +348,6 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
   color: var(--tooltip-muted);
 }
 
-/* In: the colour popover's pop. Out: a fade, the ring taking no more presses. */
 .radial-toolbox-enter-active {
   transition:
     opacity var(--duration-base) var(--ease-out),

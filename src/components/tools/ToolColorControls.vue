@@ -16,16 +16,11 @@ import AppButton from '../ui/AppButton.vue'
 import { useI18n } from '../../i18n/useI18n'
 import { useShellScope } from '../../composables/ui/shellScope'
 
-// The Colors group's controls (ticket 384): the Palette (Pick color from canvas, ticket 398, is its last tile) and
-// Custom color, in one place so the Color sheet and any other host show the same controls.
 const props = defineProps<{
   selectedColorId?: string
-  /** The last Custom color chosen (CONTEXT.md), kept on its slot even once a Palette swatch deselects it. */
+  /** Kept on its slot even once a Palette swatch deselects it. */
   customColor?: string
-  /** Edit palette (ticket 531). */
   editing?: boolean
-  /** The one Add another color button, its popover beside this one, in place of the Custom color and Bead colors entries
-   * (ticket 1226); the Convert image picker keeps the two entries. */
   addAnother?: boolean
 }>()
 
@@ -34,20 +29,17 @@ const emit = defineEmits<{
   'select-custom-color': [hex: string]
 }>()
 
-/** Custom color is the active paint color exactly when no Palette swatch is (App.vue keeps the two mutually exclusive). */
 const customColorSelected = computed(() => !props.selectedColorId && !!props.customColor)
 
-// The Custom color picker expands under the grid (ticket 449) and does not close on use. Taking its color (press
-// outside, Escape, Enter) hands it up once and closes the sheet holding this control; picking a Palette swatch instead
-// closes the picker with nothing taken. Its + (ticket 0690) hands a color up at once and keeps the picker open.
+// Taking the picker's color (press outside, Escape, Enter) closes the sheet holding this control; picking a Palette
+// swatch closes only the picker, with nothing taken.
 const { t } = useI18n()
 const palette = usePalette()
 const addOpen = ref(false)
-/** The popover has no room beside the Palette's: it then lives in the Palette popover's own flow. */
+/** No room beside the Palette's popover: it then lives in that popover's own flow. */
 const addStacked = ref(false)
 const addButton = ref<InstanceType<typeof AppButton>>()
 const shell = useShellScope()
-/** Where the Palette popover is, which the Add another color popover stands beside; teleported out of it. */
 const paletteEl = computed(() => (addOpen.value ? ((addButton.value?.$el as HTMLElement | undefined)?.closest('[data-beside-anchor]') ?? null) : null))
 const shellFound = computed(() => addOpen.value && document.querySelector(shell.teleportTo) !== null)
 watch(() => props.editing, (editing) => editing && (addOpen.value = false))
@@ -59,13 +51,11 @@ async function closeAdd() {
   ;(addButton.value?.$el as HTMLElement | undefined)?.focus()
 }
 
-// The Bead's own colors (ticket 0537) open between the grid and their button, which keeps its place on the screen
-// (ticket 1092): pressed again where it is, it closes them. Only a Bead with a Color catalog offers them.
 const beadColors = useBeadColorsList()
 const placeKeeper = usePlaceKeeper()
 const catalogEntry = ref<InstanceType<typeof BeadColorsEntry>>()
-/** The list opens on the side of its button where the popover has room to grow: above it, or under it beside a pill at
- * the top; under it too in a host that places nothing (the Convert image wizard's row). Settled when it opens. */
+/** On the side of its button where the popover has room to grow; under it in a host that places nothing (the Convert
+ * image wizard's row). Settled when it opens. */
 const openedAbove = ref(false)
 const listAbove = computed(() => (catalogOpen.value ? openedAbove.value : !!placeKeeper?.roomAbove.value))
 const catalogOpen = ref(false)
@@ -132,7 +122,7 @@ async function cancel() {
       </AppButton>
       <PickColorButton class="tool-color-controls__pick" :disabled="editing" />
     </div>
-    <!-- In the shell with the other popovers, so nothing of the Palette popover's clips it (the pill's does the same). -->
+    <!-- In the shell with the other popovers, so nothing of the Palette popover's clips it. -->
     <Teleport v-if="addOpen" :to="shell.teleportTo" :disabled="addStacked || !shellFound">
       <AddColorPopover :anchor="paletteEl" @stacked="addStacked = $event" @close="closeAdd" @add-custom="emit('select-custom-color', $event)" />
     </Teleport>
@@ -174,7 +164,6 @@ async function cancel() {
   margin-top: var(--space-12);
 }
 
-/* Add another color fills the row; Pick color from canvas is a square of the same height beside it (PaletteSwatches card). */
 .tool-color-controls__add {
   display: flex;
   gap: var(--space-6);
