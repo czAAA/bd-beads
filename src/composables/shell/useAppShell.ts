@@ -183,7 +183,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** Short-lived results, shown as toasts in the canvas box (ticket 76). */
   const { toasts, show: showToast, dismiss: dismissToast } = useToasts()
-  /** What every flow shares, made once: a flow is given `...flowDeps` and what else it needs. */
+  /** The common deps, made once: a flow that needs several of them is given `...flowDeps`. */
   const flowDeps: FlowDeps = { currentProject, messages, locale: () => locale.value, showToast, dialogs }
 
   /** The tab names the open Project at every width (ticket 0986); the demo's box leaves the page's title alone. */
