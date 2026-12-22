@@ -7,44 +7,41 @@ import { displayedExtentPx, beadStepPx, type Region } from './surfaceView'
 import { laidTurnOf } from '../domain/framePlacement'
 import { type Layered } from '../domain/layerRecord'
 
-// PDF page layout (tickets 162, 185, 578, 0584, 0913, 0914): the chart whole on page 1 when it fits there, else page 1 is the
-// overview and equal parts follow, at the largest bead the sheets allow and the same on every chart page; page px at 150 dpi.
+// Page px at 150 dpi. The bead is the largest the sheets allow and the same on every chart page.
 
 export const PRINT_DPI = 150
-/** Millimetres as page px. */
 export function mm(value: number): number {
   return (value * PRINT_DPI) / 25.4
 }
 
-/** The chart's bead (ticket 0913, PrintChartPage card): at least `print-bead-min`, or `print-bead-stretch` only to keep the
- * whole Schema on one sheet, and at most `print-bead-max`; a PDF of several chart pages keeps its bead to 3 mm. */
+/** At least `print-bead-min`, or `print-bead-stretch` only to keep the whole Schema on one sheet, and at most
+ * `print-bead-max`; a PDF of several chart pages keeps its bead to 3 mm. */
 export const PRINT_BEAD_MIN_MM = 1.8
 /** @internal The token test holds it to `print-bead-stretch`. */
 export const PRINT_BEAD_STRETCH_MM = 1.6
 /** @internal The token test holds it to `print-bead-max`. */
 export const PRINT_BEAD_MAX_MM = 9
 const PART_BEAD_MAX_MM = 3
-/** The smallest bead with Large beads on (ticket 0916, `print-bead-large`): the chart size before ticket 0913. */
+/** `print-bead-large`: the smallest bead with Large beads on. */
 export const PRINT_BEAD_LARGE_MM = 3
 /** Two-letter Swatch letters (more than 26 colors) do not read on a smaller bead. */
 export const PRINT_BEAD_TWO_LETTER_MM = 2.2
 export const PRINT_MARGIN = mm(10)
 export const PRINT_HEADER = mm(12)
-/** The gap between the header and the first pad. */
+/** Between the header and the first pad. */
 export const PRINT_HEADER_GAP = mm(3)
 const PRINT_FOOTER = mm(6)
-/** The gap between the last pad and the footer's band, and the key's height: 6.5 mm and 4.5 mm a row of colors
- * (PrintChartPage card). */
+/** Between the last pad and the footer's band, and the key's height: 6.5 mm and 4.5 mm a row of colors. */
 const PRINT_KEY_GAP = mm(3)
 function printKeyHeight(rows: number): number {
   return mm(6.5 + 4.5 * rows)
 }
-/** The rulers' band on each side of a chart; the overview's board also stands `PRINT_BOARD_PAD` in from its rulers, a chart
- * page's pad does not. */
+/** On each side of a chart; the overview's board also stands `PRINT_BOARD_PAD` in from its rulers, a chart page's
+ * pad does not. */
 export const PRINT_RULER = mm(5)
 export const PRINT_BOARD_PAD = mm(2.5)
-/** Room for a part's own "part B · columns 101–130 · rows 1–100" label above its pad when parts share a sheet
- * (PrintStrips card); `PRINT_PART_GAP` is the gap between pads. */
+/** For a part's own "part B · columns 101–130 · rows 1–100" above its pad when parts share a sheet; `PRINT_PART_GAP`
+ * is the gap between pads. */
 export const PRINT_PART_LABEL = mm(5)
 const PRINT_PART_GAP = mm(6)
 
@@ -53,11 +50,11 @@ export interface PageSize {
   height: number
 }
 
-/** A4 portrait at 150 dpi: every page of the PDF. */
+/** At 150 dpi: every page of the PDF. */
 export const A4_PORTRAIT: PageSize = { width: 1240, height: 1754 }
 
-/** What a chart page leaves for its pads: inside the margins, header, color key of `keyRows` rows and footer.
- * @internal Its test checks what a chart page leaves on its own. */
+/** Inside the margins, header, color key of `keyRows` rows and footer. @internal Its test checks what a chart page
+ * leaves on its own. */
 export function chartArea(page: PageSize, keyRows = 1): PageSize {
   return {
     width: page.width - PRINT_MARGIN * 2,
@@ -66,15 +63,14 @@ export function chartArea(page: PageSize, keyRows = 1): PageSize {
 }
 
 export interface PrintPart {
-  /** The page it prints on: 1 when the chart is whole on page 1 (ticket 0914), else a chart page after page 1 and its list
-   * pages; small parts share one. */
+  /** 1 when the chart is whole on page 1, else a chart page after page 1 and its list pages; small parts share one. */
   page: number
-  /** Which part across and down, from 0. */
+  /** From 0. */
   across: number
   down: number
-  /** Its name in reading order: A, B, C ... Z, AA. */
+  /** In reading order: A, B, C ... Z, AA. */
   letter: string
-  /** The displayed beads it holds, across and down, from 0 (a turned Project's rows run across). */
+  /** From 0, across and down as displayed (a turned Project's rows run across). */
   firstAcross: number
   lastAcross: number
   firstDown: number
@@ -82,32 +78,30 @@ export interface PrintPart {
   /** The beads of the part before it that it repeats at its left and its top (0 on the first part's outer edges). */
   overlapAcross: number
   overlapDown: number
-  /** Where it sits in the whole displayed chart at the plan's zoom, in px, its overlap included. */
+  /** In the whole displayed chart at the plan's zoom, in px, its overlap included. */
   region: Region
-  /** Its pad (rulers and beads) and, where the sheet is shared, the label above it, as one box from the top left of the
-   * page's chart area (page 1's when it is on page 1), in px. */
+  /** Its pad (rulers and beads) and, where the sheet is shared, the label above it, in px from the top left of the
+   * page's chart area. */
   place: Region
 }
 
-/** The rows and columns of the displayed chart a PDF prints, across and down from 0: from the first bead to the last
- * (ticket 1128; PrintChartPage card), or the whole Schema when it has no beads. Parts and rulers keep the whole Schema's
- * places, so its first row and column are its offset into the Schema. */
+/** Across and down from 0, from the first bead to the last. Parts and rulers keep the whole Schema's places, so its
+ * first row and column are its offset into the Schema. */
 export interface TrimmedArea {
   firstAcross: number
   lastAcross: number
   firstDown: number
   lastDown: number
-  /** The displayed index the part's numbers count from, when a Selection's export goes on from a whole chart's (ticket
-   * 1210); absent: `firstAcross` and `firstDown`, counting from 1 at the trimmed chart. */
+  /** The displayed index the part's numbers count from, when a Selection's export goes on from a whole chart's;
+   * absent: `firstAcross` and `firstDown`, counting from 1 at the trimmed chart. */
   numberFrom?: { across: number; down: number }
 }
 
 export interface PrintPlan {
-  /** The Frame it prints (ticket 1217). */
   frame: FrameRef
-  /** Always A4 portrait (printed-output.md, Wide and long Schemas). */
+  /** Always A4 portrait. */
   page: PageSize
-  /** The rows and columns it prints (ticket 1128): its parts cut these, and nothing outside them. */
+  /** Its parts cut these, and nothing outside them. */
   trim: TrimmedArea
   /** One bead is CELL_SIZE_PX × zoom px on every chart page, `beadMm` millimetres. */
   zoom: number
@@ -115,19 +109,17 @@ export interface PrintPlan {
   partsAcross: number
   partsDown: number
   parts: PrintPart[]
-  /** Every page of the PDF but the Word chart's: the Cover page when there is one (ticket 1096), page 1, its list pages
-   * and the chart pages (ticket 0914). */
+  /** Every page of the PDF but the Word chart's. */
   pageCount: number
-  /** Page 1's own number: 2 when the Cover page opens the PDF (ticket 1096; PrintCover card), else 1. */
+  /** 2 when the Cover page opens the PDF, else 1. */
   pageOneNumber: number
-  /** How many rows of colors the key under the pads has room for, the same on every chart page. */
+  /** In rows of colors, the same on every chart page. */
   keyRows: number
 }
 
 type Shape = Layered
 
-// Beads across and down as the Project shows (turned, its rows run across at a quarter turn), and one bead's step each
-// way at zoom 1.
+// As the Project shows (turned, its rows run across at a quarter turn); the steps are at zoom 1.
 export function displayedGrid(project: Shape, ref: FrameRef) {
   const rotation = laidTurnOf(project, ref)
   const weave = frameWeave(project, ref)
@@ -139,39 +131,37 @@ export function displayedGrid(project: Shape, ref: FrameRef) {
     : { across: columns, down: rows, stepAcross: step.across, stepDown: step.down, beadAcross: cell.width, beadDown: cell.height }
 }
 
-/** The displayed size of a block of beads `across` × `down`, at zoom 1. */
+/** At zoom 1. */
 function blockExtent(weave: Weave, rotation: Rotation, across: number, down: number): PageSize {
   const { columns, rows } = rotationSwapsAxes(rotation) ? { columns: down, rows: across } : { columns: across, rows: down }
   return displayedExtentPx(weave.technique, columns, rows, 1, rotation, weave.cell)
 }
 
-/** The whole displayed chart: what a Schema with no beads prints (ticket 1128). */
+/** What a Schema with no beads prints. */
 export function wholeArea(project: Shape, ref: FrameRef): TrimmedArea {
   const grid = displayedGrid(project, ref)
   return { firstAcross: 0, lastAcross: grid.across - 1, firstDown: 0, lastDown: grid.down - 1 }
 }
 
-/** Where an area lies in the whole displayed chart at zoom 1, as the Project renderer lays its beads: what the overview,
- * the Cover page and the PNG draw of a trimmed Schema (ticket 1128). */
+/** At zoom 1, as the Project renderer lays the beads. */
 export function areaRegion(project: Shape, area: TrimmedArea, ref: FrameRef): Region {
   const grid = displayedGrid(project, ref)
   const extent = blockExtent(frameWeave(project, ref), laidTurnOf(project, ref), area.lastAcross - area.firstAcross + 1, area.lastDown - area.firstDown + 1)
   return { x: area.firstAcross * grid.stepAcross, y: area.firstDown * grid.stepDown, ...extent }
 }
 
-/** Columns or rows of the part before it that a part repeats, shaded, so the sheets line up (`print-part-overlap`).
- * @internal Its test holds the overlap to the token. */
+/** `print-part-overlap`: columns or rows of the part before it that a part repeats, so the sheets line up. @internal
+ * Its test holds the overlap to the token. */
 export const PRINT_PART_OVERLAP = 2
 
-/** A, B ... Z, AA, AB ...: a part's name from its place in reading order.
- * @internal Its test checks the naming past Z. */
+/** A, B ... Z, AA, AB ... @internal Its test checks the naming past Z. */
 export function partLetter(index: number): string {
   let name = ''
   for (let rest = index; rest >= 0; rest = Math.floor(rest / 26) - 1) name = String.fromCharCode(65 + (rest % 26)) + name
   return name
 }
 
-/** Slack for the rounding of a board that exactly fills a sheet. */
+/** For the rounding of a board that exactly fills a sheet. */
 const FIT_SLOP = 1
 
 interface Shelf {
@@ -180,9 +170,9 @@ interface Shelf {
   used: number
 }
 
-/** Puts boxes on sheets: left to right along a shelf, a new shelf below, a new sheet when none has room (first fit, so
- * a small part fills a gap on an earlier sheet). A sheet's last shelf grows for a taller box where the sheet has room,
- * so a strip that repeats rows of the one before still stands beside it. A box too big for an empty sheet still gets one. */
+/** First fit, so a small part fills a gap on an earlier sheet. A sheet's last shelf grows for a taller box where the
+ * sheet has room, so a strip that repeats rows of the one before still stands beside it. A box too big for an empty
+ * sheet still gets one. */
 function packSheets(sizes: PageSize[], area: PageSize): { sheet: number; x: number; y: number }[] {
   const sheets: Shelf[][] = []
   return sizes.map((size) => {
@@ -213,24 +203,23 @@ interface Span {
   last: number
 }
 
-/** How the chart is cut: the beads each part owns along each side. */
+/** The beads each part owns along each side. */
 interface Cut {
   across: Span[]
   down: Span[]
 }
 
-/** `count` parts of a side of `total` beads from bead `from`, as equal as whole beads allow: a 150 side is "75 + 75", never
- * "100 + 50" (ticket 0913). Each part but the first also repeats `print-part-overlap` beads of the one before. */
+/** As equal as whole beads allow: a 150 side is "75 + 75", never "100 + 50". Each part but the first also repeats
+ * PRINT_PART_OVERLAP beads of the one before. */
 function cutSide(from: number, total: number, count: number): Span[] {
   return Array.from({ length: count }, (_, index) => ({ first: from + Math.round((total * index) / count), last: from + Math.round((total * (index + 1)) / count) - 1 }))
 }
 
-/** Where a cut prefers to fall: on a ruler's ten, the heavy line. */
+/** A cut prefers to fall on a ruler's ten. */
 const CUT_STEP = 10
 
-/** The same cuts moved to the nearest multiple of `CUT_STEP` as the rulers count, from the first part's first bead (ticket
- * 1129: a part starts at 11, 21… 61), or none when they are there already or a part would be left under half the size of
- * another. */
+/** As the rulers count, from the first part's first bead (a part starts at 11, 21… 61). None when the cuts are there
+ * already or a part would be left under half the size of another. */
 function snappedSide(sides: Span[]): Span[] | undefined {
   const from = sides[0]!.first
   const edges = [from, ...sides.slice(1).map((side) => from + Math.round((side.first - from) / CUT_STEP) * CUT_STEP), sides.at(-1)!.last + 1]
@@ -240,12 +229,12 @@ function snappedSide(sides: Span[]): Span[] | undefined {
   return sides.map((_, index) => ({ first: edges[index]!, last: edges[index + 1]! - 1 }))
 }
 
-/** A part as cut, with where it sits in the whole chart at zoom 1, its overlap included. */
+/** As cut: `region` is in the whole chart at zoom 1, its overlap included. */
 type Block = Omit<PrintPart, 'page' | 'place'>
 
 function blocksOf(project: Shape, cut: Cut, ref: FrameRef): Block[] {
   const grid = displayedGrid(project, ref)
-  // Measured in the Weave the chart is drawn in, with its Bead's cell, as the Project renderer lays the beads (ticket 1122).
+  // With its Bead's cell, as the Project renderer lays the beads.
   const drawn = frameWeave(project, ref)
   const blocks: Block[] = []
   // No overlap on the first part's outer edges, where the printed chart starts.
@@ -262,20 +251,19 @@ function blocksOf(project: Shape, cut: Cut, ref: FrameRef): Block[] {
   return blocks
 }
 
-/** A block's region at `zoom`, whole px across and down. */
+/** Whole px across and down. */
 function regionAt(block: Block, zoom: number): Region {
   const { x, y, width, height } = block.region
   return { x: x * zoom, y: y * zoom, width: Math.ceil(width * zoom), height: Math.ceil(height * zoom) }
 }
 
-/** The largest zoom at which every block, with its rulers, fits a chart area on its own. */
 function largestZoom(blocks: Block[], area: PageSize): number {
   const room = { width: area.width - PRINT_RULER * 2, height: area.height - PRINT_RULER * 2 }
   return Math.min(...blocks.map(({ region }) => Math.min(room.width / region.width, room.height / region.height)))
 }
 
-/** Each block's box on a sheet at `zoom`: its pad and room for the label a shared sheet puts above it; a pad as tall as
- * the sheet has none to spare and is alone on it. */
+/** A pad and room for the label a shared sheet puts above it; a pad as tall as the sheet has none to spare and is
+ * alone on it. */
 function boxesAt(blocks: Block[], zoom: number, area: PageSize): PageSize[] {
   return blocks.map((block) => {
     const { width, height } = regionAt(block, zoom)
@@ -283,7 +271,6 @@ function boxesAt(blocks: Block[], zoom: number, area: PageSize): PageSize[] {
   })
 }
 
-/** How many sheets packed boxes take. */
 function sheetCount(placed: { sheet: number }[]): number {
   return placed.reduce((most, { sheet }) => Math.max(most, sheet + 1), 0)
 }
@@ -292,10 +279,10 @@ function sheetsAt(blocks: Block[], zoom: number, area: PageSize): number {
   return sheetCount(packSheets(boxesAt(blocks, zoom, area), area))
 }
 
-/** Halvings of the search for the largest bead: far finer than a print can show. */
+/** Far finer than a print can show. */
 const SEARCH_STEPS = 16
 
-/** The largest zoom in `low`–`high` that `holds`, or none when not even `low` does. */
+/** None when not even `low` holds. */
 function largestWhere(holds: (zoom: number) => boolean, low: number, high: number): number | undefined {
   if (!holds(low)) return undefined
   if (holds(high)) return high
@@ -308,7 +295,7 @@ function largestWhere(holds: (zoom: number) => boolean, low: number, high: numbe
   return yes
 }
 
-/** One way to print the chart: its cut, its bead, whether it is page 1's own chart, and the pages it takes (page 1 counted). */
+/** `pages` counts page 1. */
 interface Choice {
   cut: Cut
   zoom: number
@@ -316,11 +303,8 @@ interface Choice {
   sheets: number
 }
 
-/** How a PDF is planned: its page, the list pages Beads needed continues on after page 1, the rows of the chart pages'
- * key, the smallest bead, the room page 1 leaves its chart (ticket 0914; none: a chart page's), and the rows and columns
- * it prints (ticket 1128; none: the whole Schema). */
+/** `trim` left out is the whole Schema; no room for page 1's chart is a chart page's. */
 export interface PlanOptions {
-  /** The Frame it prints (ticket 1217). */
   frame: FrameRef
   page?: PageSize
   listPages?: number
@@ -330,13 +314,12 @@ export interface PlanOptions {
   trim?: TrimmedArea
 }
 
-/** Whether the plan puts the whole chart on page 1, so the PDF needs no chart pages (ticket 0914). */
 export function chartOnPageOne(plan: PrintPlan): boolean {
   return plan.parts.every((part) => part.page === plan.pageOneNumber)
 }
 
-/** The plan with the Cover page before page 1 (ticket 1096; PrintCover card): it counts as a page, so every page number
- * after it, and every page a page points at, moves on by one. The chart is planned as it was. */
+/** The Cover page counts as a page, so every page number after it, and every page a page points at, moves on by one.
+ * The chart is planned as it was. */
 export function afterCoverPage(plan: PrintPlan): PrintPlan {
   return { ...plan, pageOneNumber: plan.pageOneNumber + 1, pageCount: plan.pageCount + 1, parts: plan.parts.map((part) => ({ ...part, page: part.page + 1 })) }
 }
@@ -344,12 +327,11 @@ export function afterCoverPage(plan: PrintPlan): PrintPlan {
 /** The most strips a long narrow Schema is folded into, and the further part counts tried past the fewest that fit. */
 const MOST_STRIPS = 16
 const MORE_PARTS = 3
-/** A bead gain too small to see on paper: a plan of more parts must beat a plan of fewer by more than this. */
+/** Too small to see on paper: a plan of more parts must beat a plan of fewer by more than this. */
 const BEAD_GAIN_MM = 0.05
 
-/** How the chart, trimmed to `trim` (ticket 1128), is printed (tickets 0913, 0914; printed-output.md, Chart pages): whole on
- * page 1 at `print-bead-stretch` or more, or in strips there, else page 1 is the overview and equal parts follow on the fewest
- * sheets that keep the bead at `floorMm` or more, at the largest bead they allow; cuts on a 10 where the parts still fit. */
+/** Whole on page 1 at `print-bead-stretch` or more, or in strips there, else equal parts on the fewest sheets that
+ * keep the bead at `floorMm` or more, at the largest bead they allow; cuts on a 10 where the parts still fit. */
 export function planPrint(project: Shape, options: PlanOptions): PrintPlan {
   const { frame, page = A4_PORTRAIT, listPages = 0, keyRows = 1, floorMm = PRINT_BEAD_MIN_MM, trim = wholeArea(project, frame) } = options
   const printed = { across: trim.lastAcross - trim.firstAcross + 1, down: trim.lastDown - trim.firstDown + 1 }
@@ -380,7 +362,7 @@ export function planPrint(project: Shape, options: PlanOptions): PrintPlan {
     }
   }
 
-  // Equal parts on chart pages after page 1, each at the largest bead a sheet allows up to a part page's; small parts share one.
+  // Each at the largest bead a sheet allows up to a part page's; small parts share one.
   const partCap = zoomOf(Math.max(PART_BEAD_MAX_MM, floorMm))
   const fewest = (total: number, fits: (count: number) => boolean) => {
     let count = 1
@@ -422,7 +404,7 @@ export function planPrint(project: Shape, options: PlanOptions): PrintPlan {
   const sizes = boxesAt(blocks, zoom, room)
   const placed = packSheets(sizes, room)
   const sheets = sheetCount(placed)
-  // A Schema whole on one sheet is centred across it (a small one at the largest bead); parts keep the left margin.
+  // A Schema whole on one sheet is centred across it; parts keep the left margin.
   const centred = blocks.length === 1
   const parts = blocks.map((block, index) => {
     const { sheet, x, y } = placed[index]!
@@ -434,7 +416,6 @@ export function planPrint(project: Shape, options: PlanOptions): PrintPlan {
   return { frame, page, trim, zoom, beadMm: (zoom * CELL_SIZE_PX) / mm(1), partsAcross: cut.across.length, partsDown: cut.down.length, parts, pageCount, pageOneNumber: 1, keyRows }
 }
 
-/** Where the chart goes on from a part: the page to its right and the page below, if there are any. */
 export function continuation(plan: PrintPlan, part: PrintPart): { right?: number; below?: number } {
   const at = (across: number, down: number) => plan.parts.find((other) => other.across === across && other.down === down)?.page
   return { right: at(part.across + 1, part.down), below: at(part.across, part.down + 1) }

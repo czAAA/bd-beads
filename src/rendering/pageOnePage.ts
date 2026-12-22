@@ -13,27 +13,20 @@ import { PdfContent } from '../domain/pdfContent'
 import type { Project } from '../domain/project'
 import type { SwatchLetters } from '../domain/swatchLetters'
 
-// Page 1 of the PDF and the list pages after it (ticket 0914; PrintPage1 card): the title block, the whole piece (the
-// working chart as PDF drawing, ADR 0043, or the overview of its parts), one Beads needed table and the footer.
-
 const RULE = pt(0.75)
-/** A row's swatch, drawn like a bead with its Swatch letter on it. */
 const SWATCH = mm(3.6)
-/** Within a column of Beads needed, from its right edge: grams end at the edge, beads at this, the code starts at the
- * last, the color name has the rest. */
+/** From a column's right edge: grams end at the edge, beads at this, the code starts at the last, the color name has
+ * the rest. */
 const BEADS_RIGHT = mm(12)
 const CODE_LEFT = BEADS_RIGHT + mm(22)
 const CODE_ROOM = mm(12)
 const NAME_LEFT = mm(5.5)
-/** The room each column head has, the code's and the beads' shared between them.
- * @internal Its test checks every language's column heads against it. */
+/** The code's and the beads' heads share theirs. @internal Its test checks every language's column heads against it. */
 export const NEEDED_ROOM = { grams: BEADS_RIGHT - mm(1), codeAndBeads: CODE_LEFT - BEADS_RIGHT - mm(1) }
 
-/** Ruler numbers on the overview every 10 instead of every 5 when 5 beads are narrower than this. */
+/** When 5 beads are narrower than this, the overview's ruler numbers stand every 10. */
 const MIN_FIVE_STEP = mm(5.5)
 
-/** The Frame's name (else the Project's) as the title, "by {maker}" under it and one line of technique, bead, grid and
- * size; the title and the maker are left out when empty. */
 function drawTitleBlock(context: CanvasRenderingContext2D, page: PageSize, words: PrintText, ink: PrintInk): void {
   const { colors } = ink
   const width = page.width - PRINT_MARGIN * 2
@@ -50,9 +43,7 @@ function drawTitleBlock(context: CanvasRenderingContext2D, page: PageSize, words
   text(context, [words.techniqueWord, words.metaLine].join(' · '), PRINT_MARGIN, y + pt(6), font('400', 7.5, MONO), colors.muted, 'left', width)
 }
 
-/** The overview (ticket 0914): the piece trimmed to `trim` (ticket 1128) on its board, no letters, rulers every 5 (10 when
- * the beads are small), an empty position bare board, under its cross with `emptyGrid` (ticket 1127), in `ink`, and the
- * lines where the chart parts meet with their page pills. */
+/** An empty position is bare board, under its cross with `emptyGrid`; no letters. */
 function drawOverview(context: CanvasRenderingContext2D, project: Project, overview: NonNullable<PageOneLayout['overview']>, trim: TrimmedArea, plan: PrintPlan, labels: PrintText['labels'], emptyGrid: boolean, ink: PrintInk): void {
   const board = { ...overview.board, ...overview.extent }
   const ref = plan.frame
@@ -60,15 +51,14 @@ function drawOverview(context: CanvasRenderingContext2D, project: Project, overv
   drawBoard(context, project, { x: piece.x * overview.zoom, y: piece.y * overview.zoom, width: piece.width * overview.zoom, height: piece.height * overview.zoom }, overview.zoom, board, emptyGrid, ink, ref)
   const grid = displayedGrid(project, ref)
   const every = grid.stepAcross * overview.zoom * 5 >= MIN_FIVE_STEP ? 5 : 10
-  // A Custom frame's beads keep no rows and columns to number (ticket 0594), but a Fringe earring's parts (ticket 1371).
+  // A Custom frame's beads keep no rows and columns to number, but a Fringe earring's parts do.
   const marks = partRulerMarks(project, { x: piece.x * overview.zoom, y: piece.y * overview.zoom, width: overview.extent.width, height: overview.extent.height }, overview.zoom, ref)
   if (marks) drawPartOverviewRulers(context, marks, board, grid.stepAcross * overview.zoom, ink, every)
   if (geometryDrawnAlone(project, ref).grid) drawRulers(context, project, overview.zoom, board, { first: trim.firstAcross, last: trim.lastAcross, ...(trim.numberFrom ? { from: trim.numberFrom.across } : {}) }, { first: trim.firstDown, last: trim.lastDown, ...(trim.numberFrom ? { from: trim.numberFrom.down } : {}) }, ink, ref, every)
   if (plan.parts.length > 1) drawParts(context, project, plan, labels, overview.zoom, board, ink)
 }
 
-/** The footer of the Cover page, page 1 and the list pages: the mark, the brand and the date and time on the left, the page
- * number on the right ("1 / 3"). The Cover page's is always in color. */
+/** The Cover page's is always in color. */
 function drawFooter(context: CanvasRenderingContext2D, page: PageSize, words: PrintText, pageNumber: number, pageCount: number, ink: PrintInk = COLOR_INK): void {
   const { colors } = ink
   const baseline = page.height - PRINT_MARGIN - mm(1)
@@ -78,7 +68,6 @@ function drawFooter(context: CanvasRenderingContext2D, page: PageSize, words: Pr
   text(context, `${pageNumber} / ${pageCount}`, page.width - PRINT_MARGIN, baseline, font('400', 7.5, MONO), colors.muted, 'right')
 }
 
-/** A rule across the table. */
 function rule(context: CanvasRenderingContext2D, x: number, y: number, width: number, color: string, lineWidth: number): void {
   context.strokeStyle = color
   context.lineWidth = lineWidth
@@ -88,17 +77,15 @@ function rule(context: CanvasRenderingContext2D, x: number, y: number, width: nu
   context.stroke()
 }
 
-/** Page 1's key item for an empty position (ticket 0963), at the right end of Beads needed's heading: the chart's cross on
- * an empty swatch, then "empty", as the Row by row key ends. */
+/** The chart's cross on an empty swatch, then "empty", as the Row by row key ends. */
 function drawEmptyItem(context: CanvasRenderingContext2D, empty: string, right: number, top: number, ink: PrintInk): void {
   const named = text(context, empty, right, top + mm(3.5), font('400', 7.5, SANS), ink.colors.ink, 'right')
   const size = mm(3)
   drawEmptySwatch(context, right - named - mm(1.6) - size, top + mm(3.5) - pt(2.8) - size / 2, size, pt(0.5), ink)
 }
 
-/** Beads needed, printed once (ticket 0914): `slice` one to a row across the page or in two columns (ticket 1096), each a
- * swatch, name, code, beads, grams; then the Total and the grams note. The heading names the Bead and, with `empty`, the
- * chart's cross; an unknown Bead has no name, no grams and no note. */
+/** The heading names the Bead and, with `empty`, the chart's cross; an unknown Bead has no name, no grams and no
+ * note. */
 function drawNeeded(context: CanvasRenderingContext2D, page: PageSize, words: PrintText, letters: SwatchLetters, slice: ColorsSlice, top: number, ink: PrintInk, empty?: string): void {
   const { labels } = words
   const { colors } = ink
@@ -171,8 +158,7 @@ function drawNeeded(context: CanvasRenderingContext2D, page: PageSize, words: Pr
   }
 }
 
-/** Page 1 (ticket 0914): the title block, the chart whole (strips each under their label) or the overview with the parts
- * marked, Beads needed and the footer. The chart is drawing in points laid over the picture (ADR 0043). */
+/** The chart is drawing in points laid over the picture (ADR 0043). */
 export function drawPageOne(project: Project, words: PrintText, layout: PageOneLayout, plan: PrintPlan, scale = 1): { canvas: HTMLCanvasElement; drawing?: string } {
   const { page } = plan
   const { canvas, context } = blankPage(page, scale)
@@ -195,8 +181,7 @@ export function drawPageOne(project: Project, words: PrintText, layout: PageOneL
   return { canvas, ...(drawing === undefined ? {} : { drawing }) }
 }
 
-/** A list page (`index` from 0 in `layout.lists`, the page after page 1 and the list pages before it): Beads needed carried
- * on, under the Project's name. */
+/** `index` counts from 0 in `layout.lists`. */
 export function drawNeededListPage(project: Project, words: PrintText, layout: PageOneLayout, index: number, plan: PrintPlan, scale = 1): HTMLCanvasElement {
   const { page } = plan
   const { canvas, context } = blankPage(page, scale)

@@ -1,19 +1,15 @@
 import { MARGIN_PX } from './marginSizes'
 
-// Which of the Frame's tools stand on the margin sheet's band and which go under the Frame tools button (MarginSheet
-// card, Zoom forms, ticket 1195): one rule by the band's width, at every zoom and for every pointer.
+// One rule by the band's width, at every zoom and for every pointer.
 
-/** A Frame tool of the band, by its id. */
 export type BandToolId = 'mirror' | 'rotate' | 'edit' | 'export' | 'shelf' | 'color' | 'remove'
 
-/** The band's tools in the order they stand on it, left to right. */
 export const BAND_ORDER: readonly BandToolId[] = ['mirror', 'rotate', 'edit', 'export', 'shelf', 'color', 'remove']
 
-/** The order the tools leave the band for the menu where the width runs out: the least used first, Edit Frame last. */
+/** The order the tools leave the band for the menu: the least used first. */
 const OVERFLOW_ORDER: readonly BandToolId[] = ['remove', 'shelf', 'export', 'color', 'mirror', 'rotate', 'edit']
 
-/** What a fit puts where: the tools on the band in their order, and the tools in the menu; `named` where the row holds
- * the Frame's name after Expand. */
+/** `named` where the row holds the Frame's name after Expand. */
 export interface BandFit {
   onBand: readonly BandToolId[]
   overflow: readonly BandToolId[]
@@ -21,14 +17,13 @@ export interface BandFit {
 }
 
 export interface BandToolsDeps {
-  /** The tools the Frame offers now (Mirror and Rotate only where the Frame can be turned, and so on), in any order. */
   tools: readonly BandToolId[]
-  /** The band's room, in the sheet's drafting px (on screen over the scale). */
+  /** In the sheet's drafting px (on screen over the scale). */
   room: number
   /** A coarse pointer: 44px hit areas, so the tools stand further apart. */
   touch: boolean
-  /** The Frame's name is to stand after Expand (ticket 1258): it counts at its least, so it is cut before a tool leaves
-   * and a narrow band sends tools under the menu sooner. */
+  /** The Frame's name counts at its least, so it is cut before a tool leaves and a narrow band sends tools under the
+   * menu sooner. */
   name?: boolean
   /** Folded by hand, the chevron that unfolds stands beside the name, with its room kept. */
   unfold?: boolean
@@ -36,14 +31,13 @@ export interface BandToolsDeps {
 
 const TOUCH_TARGET = 44
 const TOOL_GAP = 2
-/** The divider before Remove Frame: 1px with 2px each side. */
+/** Before Remove Frame: 1px with 2px each side. */
 const DIVIDER = 1 + 2 * TOOL_GAP
-/** Between Expand the Frame and the name: further apart for a finger, clear of Expand's hit area. */
+/** Further apart for a finger, clear of Expand's hit area. */
 const nameGap = (touch: boolean) => (touch ? MARGIN_PX.nameGap.touch : MARGIN_PX.nameGap.mouse)
 /** What a finger's hit area of the 24px fold button reaches past the chips, towards the Move bar. */
 const nameClear = (touch: boolean) => (touch ? (TOUCH_TARGET - MARGIN_PX.tab) / 2 : 0)
 
-/** The width of the tools' end of the row with `shown` tools and, where some are left, the menu button. */
 function toolsWidth(shown: readonly BandToolId[], menu: boolean, touch: boolean): number {
   const size = MARGIN_PX.tool
   const items = shown.length + (menu ? 1 : 0)
@@ -54,27 +48,23 @@ function toolsWidth(shown: readonly BandToolId[], menu: boolean, touch: boolean)
   return items * size + (items - 1) * gap + divider + (touch ? (TOUCH_TARGET - size) / 2 : 0)
 }
 
-/** What stands after Expand at its least: the name, and the unfold chevron where it is there. */
 const leadWidth = (touch: boolean, unfold: boolean) => nameGap(touch) + MARGIN_PX.nameLeast + (unfold ? MARGIN_PX.gap + MARGIN_PX.tab : 0) + nameClear(touch)
 
-/** The band row's width in drafting px with `shown` tools: the Move bar centred, with room on each side for the wider
- * of Expand the Frame (with the name at its least) and the tools.
- * @internal Its test works out the room a fit needs with it. */
+/** In drafting px: the Move bar is centred, with room on each side for the wider of Expand the Frame (with the name
+ * at its least) and the tools. @internal Its test works out the room a fit needs with it. */
 export function bandRowWidth(shown: readonly BandToolId[], menu: boolean, touch: boolean, name = false, unfold = false): number {
   const start = MARGIN_PX.tool + (name ? leadWidth(touch, unfold) : 0)
   const end = toolsWidth(shown, menu, touch)
   return MARGIN_PX.moveWidth + 2 * Math.max(start, end) + 2 * MARGIN_PX.gap
 }
 
-/** The room a fitted band of `room` drafting px leaves the name and the chips after it: their side of the centred Move
- * bar less Expand the Frame. */
+/** In drafting px: their side of the centred Move bar less Expand the Frame. */
 export function bandNameRoom(room: number, touch: boolean): number {
   const around = nameGap(touch) + nameClear(touch)
   return (room - MARGIN_PX.moveWidth - 2 * MARGIN_PX.gap) / 2 - MARGIN_PX.tool - around
 }
 
-/** Every tool where the row holds them; else as many as fit, the rest under the menu button in `OVERFLOW_ORDER`. A band
- * too narrow for the name at all is fitted without it. None where not even the menu button alone fits. */
+/** A band too narrow for the name at all is fitted without it. None where not even the menu button alone fits. */
 export function bandTools(deps: BandToolsDeps): BandFit | undefined {
   const named = deps.name ? fitTools(deps, true) : undefined
   return named ? { ...named, named: true } : fitTools(deps, false)
@@ -82,7 +72,7 @@ export function bandTools(deps: BandToolsDeps): BandFit | undefined {
 
 function fitTools({ tools, room, touch, unfold }: BandToolsDeps, name: boolean): BandFit | undefined {
   const all = BAND_ORDER.filter((id) => tools.includes(id))
-  // The Frame tools button is always there (ticket 1220), so every fit counts it.
+  // The Frame tools button is always there, so every fit counts it.
   const fits = (shown: readonly BandToolId[]) => bandRowWidth(shown, true, touch, name, unfold) <= room
   if (fits(all)) return { onBand: all, overflow: [] }
   const leaving = OVERFLOW_ORDER.filter((id) => all.includes(id))

@@ -24,9 +24,8 @@ import { fillBlanks } from '../domain/fillBlanks'
 import { laidTurnOf } from '../domain/framePlacement'
 import { type Layered } from '../domain/layerRecord'
 
-// Drawing the printed pages (ticket 162; printed-output.md, PrintChartPage card; page 1 is pageOnePage.ts). The chart first,
-// the rest is small in the margins. Nothing is drawn behind or over the chart: the sheets are open to share. Paper is
-// 150 dpi; beads are drawn by the Project renderer in the light print theme.
+// Nothing is drawn behind or over the chart: the sheets are open to share. Paper is 150 dpi; beads are drawn by the
+// Project renderer in the light print theme.
 
 // The canvas can't read CSS variables, so these three stacks repeat `docs/design/system/tokens.json` (type.families):
 // change them together.
@@ -34,13 +33,12 @@ export const SANS = "Inter, system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto S
 export const MONO = '"DM Mono", "JetBrains Mono", ui-monospace, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", monospace'
 export const SERIF = '"Instrument Serif", "Source Serif 4", Georgia, "Songti SC", "Noto Serif CJK SC", serif'
 
-/** Points on the page, as px at 150 dpi: nothing prints under 6.5 pt. */
+/** Points as px at 150 dpi: nothing prints under 6.5 pt. */
 export const pt = (value: number) => (value * 150) / 72
 
 export const font = (weight: string, size: number, family: string) => `${weight} ${pt(size)}px ${family}`
 
-/** The type the pages use, loaded before anything is drawn (with the Cyrillic and Latin Extended subsets, for a
- * Russian or Polish export). */
+/** Loaded before anything is drawn, with the Cyrillic and Latin Extended subsets for a Russian or Polish export. */
 export async function loadPrintFonts(): Promise<void> {
   const fonts = typeof document === 'undefined' ? undefined : document.fonts
   if (!fonts) return
@@ -52,9 +50,7 @@ export async function loadPrintFonts(): Promise<void> {
   )
 }
 
-// ---- The X1 mark ---------------------------------------------------------------------------------------------------
-
-/** The mark's own strokes, from the design system's file (48 × 48). */
+/** From the design system's file (48 × 48). */
 const MARK_PARTS = [
   ...[...markSvg.matchAll(/<path d="([^"]+)"/g)].map((match) => ({ path: match[1]! })),
   ...[...markSvg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map((match) => ({
@@ -83,8 +79,6 @@ export function drawMark(context: CanvasRenderingContext2D, x: number, y: number
   context.restore()
 }
 
-// ---- Shared pieces -------------------------------------------------------------------------------------------------
-
 export function text(context: CanvasRenderingContext2D, value: string, x: number, y: number, style: string, color: string, align: CanvasTextAlign = 'left', maxWidth?: number): number {
   context.font = style
   context.fillStyle = color
@@ -94,7 +88,7 @@ export function text(context: CanvasRenderingContext2D, value: string, x: number
   return context.measureText(value).width
 }
 
-/** Words wrapped to `width`, one line per entry. */
+/** One line per entry. */
 export function wrap(context: CanvasRenderingContext2D, value: string, style: string, width: number): string[] {
   context.font = style
   const lines: string[] = []
@@ -112,8 +106,8 @@ export function wrap(context: CanvasRenderingContext2D, value: string, style: st
   return lines
 }
 
-/** A page canvas `scale` times the layout's px (the layout is at PRINT_DPI; a PDF at a higher quality draws the same page
- * larger, ticket 572): the context is scaled, so everything is drawn in layout px. */
+/** The context is scaled, so everything is drawn in layout px (PRINT_DPI); a PDF at a higher quality draws the same
+ * page larger. */
 export function blankPage(page: PageSize, scale: number): { canvas: HTMLCanvasElement; context: CanvasRenderingContext2D } {
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(page.width * scale)
@@ -134,22 +128,20 @@ export interface Board {
   height: number
 }
 
-/** How much of an empty position's bead its cross spans, on the overview and on a chart.
- * @internal Tests measure the chart's cross against it. */
+/** Of an empty position's bead, on the overview and on a chart. @internal Tests measure the chart's cross against
+ * it. */
 export const EMPTY_CROSS_SHARE = 0.4
-/** The cross's line (`print-line-cell`). */
+/** `print-line-cell`. */
 const CROSS_LINE = mm(0.1)
 
-/** The two diagonals, [x1, y1, x2, y2], of the cross an empty position carries: centred at `x`, `y`,
- * `EMPTY_CROSS_SHARE` of the bead's `size` across, in whatever unit those are given. */
+/** The two diagonals, [x1, y1, x2, y2], centred at `x`, `y`, in whatever unit those and `size` are given. */
 export function emptyCrossArms(x: number, y: number, size: number): [number, number, number, number][] {
   const arm = (size * EMPTY_CROSS_SHARE) / 2
   return [[x - arm, y - arm, x + arm, y + arm], [x + arm, y - arm, x - arm, y + arm]]
 }
 
-/** A bead drawn as the flat look draws it (in one ink, its color's grey), except an empty position: the bare board, or
- * with `crosses` (Empty grid, ticket 1127) a small `faint` cross on it (tickets 0719, 0818), the mark a chart reader knows
- * as "no bead here", never taken for a pale bead. `lineWidth` is in the bead's own px. */
+/** The bare board, or with `crosses` a small `faint` cross: the mark a chart reader knows as "no bead here", never
+ * taken for a pale bead. `lineWidth` is in the bead's own px. */
 function crossWhereEmpty(lineWidth: number, crosses: boolean, ink: PrintInk): BeadDrawer {
   return (context, bead) => {
     if (bead.color !== null) return drawFlatBead(context, { ...bead, color: ink.overview(bead.color) })
@@ -168,8 +160,7 @@ function crossWhereEmpty(lineWidth: number, crosses: boolean, ink: PrintInk): Be
   }
 }
 
-/** A key's "empty" swatch (ticket 0963): a bead's swatch with no fill, its `line-strong` edge `edge` wide, carrying the
- * small `faint` cross an empty position carries on the chart, so the key shows the very sign it names. */
+/** Carries the very cross an empty position carries on the chart. `edge` is the width of its line. */
 export function drawEmptySwatch(context: CanvasRenderingContext2D, x: number, y: number, size: number, edge: number, ink: PrintInk): void {
   context.beginPath()
   context.roundRect(x, y, size, size, size * 0.28)
@@ -187,9 +178,7 @@ export function drawEmptySwatch(context: CanvasRenderingContext2D, x: number, y:
   context.stroke()
 }
 
-/** The pale rounded board and the beads of `region` on it, without letters: page 1's overview (ticket 0914). An empty
- * position is the bare board, under a faint cross with `emptyGrid` (tickets 0587, 0719, 0818, 1127). In one ink the board
- * is paper in a hairline. */
+/** No letters. In one ink the board is paper in a hairline. */
 export function drawBoard(context: CanvasRenderingContext2D, project: Project, region: { x: number; y: number; width: number; height: number }, zoom: number, at: Board, emptyGrid: boolean, ink: PrintInk, ref: FrameRef): void {
   context.beginPath()
   context.roundRect(at.x - PRINT_BOARD_PAD, at.y - PRINT_BOARD_PAD, at.width + PRINT_BOARD_PAD * 2, at.height + PRINT_BOARD_PAD * 2, mm(4))
@@ -219,26 +208,26 @@ export function drawBoard(context: CanvasRenderingContext2D, project: Project, r
 export interface Span {
   first: number
   last: number
-  /** The index counted as 1, when not `first` (a Selection's export goes on from a whole chart's numbers, ticket 1210). */
+  /** The index counted as 1, when not `first` (a Selection's export goes on from a whole chart's numbers). */
   from?: number
 }
 
 type RulerShape = Layered
 
-/** The number paper gives a displayed column (ticket 1129; PrintChartPage card, Rulers): counted from 1 at the trimmed
- * chart's left, whichever way the Schema is turned, so a part from column 61 counts on 61, 62…. The editor keeps its own. */
+/** Counted from 1 at the trimmed chart's left, whichever way the Schema is turned, so a part from column 61 counts
+ * on 61, 62…. The editor keeps its own. */
 export function acrossNumber(trim: TrimmedArea, index: number): number {
   return index - (trim.numberFrom?.across ?? trim.firstAcross) + 1
 }
 
-/** The same for a displayed row, counted from 1 at the trimmed chart's top. */
+/** Counted from 1 at the trimmed chart's top. */
 export function downNumber(trim: TrimmedArea, index: number): number {
   return index - (trim.numberFrom?.down ?? trim.firstDown) + 1
 }
 
-/** Where a position stands in the displayed chart, across and down from 0: each quarter turn swaps columns and rows and
- * reverses one axis (composing gridToRegion's per-turn mapping), across at 90° and 180°, down at 180° and 270°, so a
- * bead and the ruler number over it agree at every turn (ticket 1122). */
+/** Counted from 0: each quarter turn swaps columns and rows and reverses one axis (composing gridToRegion's per-turn
+ * mapping), across at 90° and 180°, down at 180° and 270°, so a bead and the ruler number over it agree at every
+ * turn. */
 export function displayedCellOf(project: RulerShape, { row, column }: GridPosition, ref: FrameRef): { across: number; down: number } {
   const rotation = laidTurnOf(project, ref)
   const { columns, rows } = projectDimensions(project, ref)
@@ -250,21 +239,19 @@ export function displayedCellOf(project: RulerShape, { row, column }: GridPositi
 
 /** `print-ruler-fit`: the most of its room the widest ruler number on a page takes, so neighbours keep a gap. */
 export const RULER_FIT = 0.8
-/** DM Mono's digits' height (its cap height), as a share of its size: what the overview's row numbers must fit between
- * two numbers. */
+/** DM Mono's cap height, as a share of its size: what the overview's row numbers must fit between two numbers. */
 const MONO_DIGIT_HEIGHT = 0.7
-/** The overview's numbers' largest size, `print-letter`, in points. */
+/** `print-letter`, in points: the largest size. */
 const OVERVIEW_NUMBER_PT = 6.5
 
-// Page 1's overview rulers (PrintPage1 card), counted as the chart's are from 1 at `across.first` and `down.first` (ticket
-// 1129): the first and every `every`th number (5, or 10 on small beads), regular `muted` in one size, 6.5 pt or less where
-// the widest misses `print-ruler-fit` of the room between two numbers, and a hairline every 10.
+// Counted as the chart's are, from 1 at `across.first` and `down.first`: the first and every `every`th number, in one
+// size, smaller where the widest misses RULER_FIT of the room between two numbers.
 export function drawRulers(context: CanvasRenderingContext2D, project: Project, zoom: number, at: Board, across: Span, down: Span, ink: PrintInk, ref: FrameRef, every: 5 | 10 = 10): void {
   const grid = displayedGrid(project, ref)
   const gap = PRINT_BOARD_PAD + PRINT_RULER / 2
   const numberOf = (span: Span, index: number) => index - (span.from ?? span.first) + 1
   const shown = (value: number) => value === 1 || value % every === 0
-  // The widest number across, measured at the largest size: the size shrinks with it where it would not fit.
+  // Measured at the largest size: the size shrinks with it where it would not fit.
   const widest = (span: Span) => {
     const count = numberOf(span, span.last)
     return count - (count % every) || 1
@@ -294,7 +281,7 @@ export function drawRulers(context: CanvasRenderingContext2D, project: Project, 
     label(numberOf(down, index), at.x + at.width + gap, y)
   }
 
-  // A hairline every 10 beads, in the gap between the 10th and the 11th: faded on the color pages, solid in one ink.
+  // Every 10 beads, in the gap between the 10th and the 11th: faded on the color pages, solid in one ink.
   context.strokeStyle = ink.colors.ink
   context.globalAlpha = ink.oneInk ? 1 : 0.45
   context.lineWidth = pt(0.5)
@@ -315,8 +302,8 @@ export function drawRulers(context: CanvasRenderingContext2D, project: Project, 
   context.restore()
 }
 
-/** Page 1's overview rulers round each part of a Fringe earring (ticket 1371), counted and thinned as `drawRulers`
- * counts a plain Frame's; no hairlines. `bead` is one bead on the overview, in px: what the space between parts holds. */
+/** Round each part of a Fringe earring, with no hairlines. `bead` is one bead on the overview, in px: what the space
+ * between parts holds. */
 export function drawPartOverviewRulers(context: CanvasRenderingContext2D, marks: readonly PartRulerMark[], at: Board, bead: number, ink: PrintInk, every: 5 | 10): void {
   const gap = PRINT_BOARD_PAD + PRINT_RULER / 2
   context.save()
@@ -327,7 +314,7 @@ export function drawPartOverviewRulers(context: CanvasRenderingContext2D, marks:
   for (const mark of marks) {
     const { across, value, at: along } = mark
     if (value !== 1 && value % every !== 0) continue
-    // The innermost loop's two ends lie side by side: a number too wide to stand twice there is left out (ticket 1437).
+    // The innermost loop's two ends lie side by side: a number too wide to stand twice there is left out.
     if (mark.only && marks.some((other) => other !== mark && other.only && other.value === value && Math.abs(other.at - along) < context.measureText(String(value)).width)) continue
     const [length, depth] = across ? [at.width, at.height] : [at.height, at.width]
     // A side of the piece's own stands its numbers off the board, any other beside its part.
@@ -339,7 +326,7 @@ export function drawPartOverviewRulers(context: CanvasRenderingContext2D, marks:
   context.restore()
 }
 
-/** A white pill with an accent border holding `value`, its top left at (x, y); returns its width. */
+/** `x` and `y` are its top left; returns its width. */
 function pill(context: CanvasRenderingContext2D, value: string, x: number, y: number, color: string, ink: PrintInk, align: 'left' | 'center' | 'right' = 'left'): number {
   context.font = font('700', 6.5, MONO)
   const width = context.measureText(value).width + mm(2.4)
@@ -355,11 +342,9 @@ function pill(context: CanvasRenderingContext2D, value: string, x: number, y: nu
   return width
 }
 
-/** The chart parts on page 1 (PrintPage1 card): solid accent lines with a white keyline through the board and its
- * rulers, "101 →" and "101 ↓" where each cut is, and a pill on each part saying which page it prints on. */
 export function drawParts(context: CanvasRenderingContext2D, project: Project, plan: PrintPlan, labels: PrintText['labels'], zoom: number, board: Board, ink: PrintInk): void {
   const grid = displayedGrid(project, plan.frame)
-  // The board begins where the plan's trimmed chart does (ticket 1128).
+  // The board begins where the plan's trimmed chart does.
   const { trim } = plan
   const across = [...new Set(plan.parts.map((part) => part.firstAcross).filter((first) => first !== trim.firstAcross))]
   const down = [...new Set(plan.parts.map((part) => part.firstDown).filter((first) => first !== trim.firstDown))]
@@ -401,8 +386,8 @@ export function drawParts(context: CanvasRenderingContext2D, project: Project, p
   }
 }
 
-/** "Part B · columns 101–130 · rows 1–100": the part's own columns and rows (its overlap left out) as the rulers number
- * them (ticket 1129), columns across and rows down whichever way the Schema is turned. */
+/** "Part B · columns 101–130 · rows 1–100": the overlap left out, columns across and rows down whichever way the
+ * Schema is turned. */
 export function partLabel(trim: TrimmedArea, labels: PrintText['labels'], part: PrintPart): string {
   const columns = `${acrossNumber(trim, part.firstAcross)}–${acrossNumber(trim, part.lastAcross)}`
   const rows = `${downNumber(trim, part.firstDown)}–${downNumber(trim, part.lastDown)}`

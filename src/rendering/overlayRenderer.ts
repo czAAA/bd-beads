@@ -30,127 +30,102 @@ import { beadsOfLayer, firstFrameId, quarterTurnOf, frameById } from '../domain/
 import { isMirrorOn, mirrorLines, shapeOwnAxes, type MirrorSetting } from '../domain/mirror'
 import type { LayoutPoint, LayoutSymmetry } from '../domain/frameLayout'
 
-// The overlay layer of a Drawing surface (CONTEXT.md, ADR 0018): everything that comes and goes with the pointer or a
-// tool, drawn over the cells so it changes without redrawing them. Coordinates are the base layer's (see
-// projectRenderer): a Project's own px through the same transform, so an overlay lands on its bead at every zoom.
+// Everything that comes and goes with the pointer or a tool, drawn over the cells so it changes without redrawing them.
+// Coordinates are the base layer's: a Project's own px through the same transform, so an overlay lands on its bead at
+// every zoom.
 
-/** The Row progress marker's thickness: the ring round a bead in the current pass (tickets 375, 376, BeadBoard
- * card). */
+/** The ring round a bead in the current pass. */
 const MARKER_RING_PX = 2
 
-/** The case line's thickness: the `canvas` line directly inside the ring (ticket 1031, BeadBoard card). */
+/** The `canvas` line directly inside the ring. */
 const MARKER_CASE_PX = 1
 
-/** What a hover preview shows a bead in (BeadHover card): the chosen color at 60%, over whatever the bead holds. */
+/** Over whatever the bead holds. */
 const PREVIEW_OPACITY = 0.6
 
-/** How thick the hover preview's outline is when there is no color to show (BeadHover card): the pointer's marker
- * shares it. */
+/** Where there is no color to show; the pointer's marker shares it. */
 const PREVIEW_OUTLINE_PX = 2
 
-/** How thick the hover preview's `mirror` outline is on a bead inside the Mirror's Area (ContextBar card's Mirror bar,
- * ticket 0806): round every counterpart, over its color or alone. */
+/** Round every counterpart inside the Mirror's Area, over its color or alone. */
 const MIRROR_PREVIEW_OUTLINE_PX = 1.5
 
-/** Which of a layer's preview beads lie inside the Mirror's Area, and so take its `mirror` outline (ticket 0806). */
 type InArea = (cell: GridPosition) => boolean
 const NOWHERE: InArea = () => false
 const ALL_IN_AREA: InArea = () => true
 
-/** The hover preview (ticket 23): where paint would land, or a pasted block under the cursor. */
 interface HoverPreview {
-  /** The beads it is on: the hovered one, or every bead of a block about to be pasted on a Custom frame. */
+  /** The hovered bead, or every bead of a block about to be pasted on a Custom frame. */
   cells: readonly PreviewCell[]
-  /** A block about to be pasted on a grid (ticket 0675): read only where the view reaches, so a big one costs what is on
-   * screen. */
+  /** A block about to be pasted on a grid: read only where the view reaches, so a big one costs what is on screen. */
   stamp?: PasteStamp
-  /** The color to show on beads that carry none of their own; none for a neutral outline (no color selected). */
+  /** For beads that carry no color of their own; none for a neutral outline (no color selected). */
   color: string | null
 }
 
-/** How much of a bead as drawn the pointer's marker is (ticket 353, BeadHover card). */
+/** A share of the bead as drawn. */
 const POINTER_SCALE = 0.9
 
-/** How much smaller than that the marker is drawn, in px on the screen at any zoom, so it reads as the bead's own
- * size inside the hover preview. */
+/** In px on the screen at any zoom, off POINTER_SCALE's size, so the marker reads as the bead's own size inside the
+ * hover preview. */
 const POINTER_TRIM_PX = 1
 
-/** The bead-shaped pointer over the board (ticket 353): where the pointer is, in the surface's own px, and the color
- * it shows. */
+/** `x` and `y` are in the surface's own px. */
 interface BeadPointer {
   x: number
   y: number
-  /** The layer the pointer is over (ticket 492): the marker is shaped like that layer's beads. The Canvas's when none. */
+  /** The marker is shaped like this layer's beads. The Canvas's when none. */
   layer?: Layer
-  /** The chosen color, shown at 60%; none for the dark outline. */
+  /** None for the dark outline. */
   color: string | null
 }
 
 export interface OverlayInput {
-  /** Whether Row progress is drawn (the current pass lifted, its row number bold). Defaults to
-   * `rowProgressOn(project, ref)` (ticket 434). */
+  /** Defaults to `rowProgressOn(project, ref)`. */
   rowMarks?: boolean
-  /** The Project whose overlay this is: its Row progress decides the marker. */
   project: DrawnProject
-  /** The part of the displayed Project the surface shows, as for renderProject. */
+  /** As for renderProject. */
   region: Region
   zoom: number
   pixelRatio?: number
   theme?: ProjectTheme
-  /** The theme the Frame's own Background draws it in, as for renderProject; the Canvas's `theme` without one. */
+  /** As for renderProject; the Canvas's `theme` without one. */
   frameTheme?: ProjectTheme
-  /** The hover preview to draw over the beads. */
   preview?: HoverPreview
-  /** The marker that stands for the pointer over the beads (ticket 353), with the OS pointer hidden. */
+  /** Stands for the pointer, with the OS pointer hidden. */
   pointer?: BeadPointer
-  /** The rectangle the Select, Piece or Select all marked out (tickets 31, 414): drawn as its outer border. */
   selection?: Selection
-  /** Whether the Selection is Mirror mode's rubber band (ADR 0082, ticket 0806): drawn in `mirror`, as the Area it makes,
-   * not `marker`. */
+  /** Mirror mode's rubber band: drawn in `mirror`, as the Area it makes, not `marker`. */
   marksArea?: boolean
-  /** Where the Selection's eight hot corners stand (tickets 414, 0807): the view the box is measured in, `touch` for the
-   * four corners alone, `hot` the one under the pointer or dragged, grown with the size `tooltip` beside it. Without it
-   * the Selection has no handles. */
+  /** Without it the Selection has no handles. */
   selectionHandles?: AreaHandles
-  // Where positions live, from `spaceOf`, as the base layer was drawn. On the Canvas (ADR 0026) any position can carry
-  // a preview or Selection; in Frame-only space (default) the Project is the Frame alone, drawn from its first
-  // bead.
+  // As the base layer was drawn. On the Canvas any position can carry a preview or Selection; in Frame-only space
+  // (default) the Project is the Frame alone, drawn from its first bead.
   space?: Space
-  /** The rulers and their lines (Canvas only): the Frame's line or each piece's rectangle; `surface` is the view the
-   * layout was made for. */
+  /** Canvas only. `surface` is the view the layout was made for. */
   rulers?: { layout: RulerLayout; surface: SurfaceView }
-  /** While the Frame is being set (Canvas only): its handles and the size tooltip's text. `touch` gives four larger
-   * corner handles; `hot` is the one under the pointer or being dragged, drawn grown (ticket 0657). */
+  /** Canvas only, while the Frame is being set. `touch` gives four larger corner handles; `hot` is the one under the
+   * pointer or being dragged. */
   frameEditing?: { touch: boolean; tooltip: string; hot?: HandleId }
-  /** How visible the Frame's margin outline is, 0 to 1 (ticket 276): it fades in while the Frame is set, moved or
-   * resized, and after a refused press. */
+  /** From 0 to 1: it fades in while the Frame is set, moved or resized, and after a refused press. */
   marginOutline?: number
-  /** How many positions wide the margin outline stands out from the Frame (ticket 459): wider when zoomed out.
-   * Defaults to `MARGIN`. */
+  /** In positions out from the Frame: wider when zoomed out. Defaults to `MARGIN`. */
   margin?: number
-  /** The Swatch letters by hex when Letters is on (ticket 0573): the current row's lifted beads carry theirs, as the
-   * base layer's do. */
+  /** By hex, when Letters is on: the current row's lifted beads carry theirs, as the base layer's do. */
   letters?: Readonly<Record<string, string>>
-  /** The Mirror while it is on (ADR 0082, ContextBar card's Mirror bar): its Area and the Axis lines inside it, with
-   * every tool, whatever the Rulers toggle says. Never given by an export. */
+  /** Drawn with every tool, whatever the Rulers toggle says. Never given by an export. */
   mirror?: MirrorSetting
-  /** How a Canvas Area's eight hot corners are drawn (ticket 0807), as the Selection's. */
   mirrorArea?: AreaHandles
-  /** The Area sheet's band round a rectangle Selection and the Mirror's Canvas Area (ContextBar card, ticket 0808), and
-   * the view their boxes are measured in; their hot corners stand on its edge. Never given by an export. */
+  /** `surface` is the view the areas' boxes are measured in; their hot corners stand on the band's edge. Never given
+   * by an export. */
   areaSheet?: { surface: SurfaceView; outset: Outset }
-  /** Row done's motion (ticket 0730), each with the ms since its press: the passes just finished, glinting and held at
-   * full color for the dim delay, and the pass the marker left, its ruler pill gliding on. Never given by an export. */
+  /** Never given by an export. */
   rowMotion?: RowMotion
-  /** Draw over what the overlay already holds, clearing nothing (ticket 1219): one of several Frames on one surface. */
+  /** Clears nothing first: one of several Frames on one surface. */
   over?: boolean
-  /** Draw one layer's items alone (ticket 1187), for the editor's two stacked surfaces: the Canvas's (its Selection,
-   * previews, Area and Pieces' rulers) or the Frame's (its Row progress, glints, margin outline, rulers and handles).
-   * Absent, both. On the Canvas only. */
+  /** Draws one layer's items alone, for the editor's two stacked surfaces. Absent, both. On the Canvas only. */
   layer?: ViewLayer
 }
 
-/** How an area's hot corners are drawn (ContextBar card, Area sheet, ticket 0807). */
 interface AreaHandles {
   surface: SurfaceView
   touch: boolean
@@ -158,13 +133,12 @@ interface AreaHandles {
   tooltip?: string
 }
 
-/** The Area sheet's look (ContextBar card): `--area-band-fill`, `--area-band-edge`, and `radius-sm` corners. */
+/** `--area-band-fill`, `--area-band-edge`, and `radius-sm` corners. */
 const AREA_BAND_FILL = 0.16
 const AREA_BAND_EDGE = 0.55
 const AREA_BAND_RADIUS_PX = 8
 
-/** An Area sheet (ContextBar card, ticket 0808): the band round an area's box on screen in its colour, its outer edge a
- * 1px line; nothing on it, its bar sits above it (ticket 0812). In viewport px, the same at every zoom. */
+/** In viewport px, the same at every zoom. */
 function drawAreaSheet(context: DrawingContext, box: Region, outset: Outset, color: string, pixelRatio: number): void {
   const sheet = outsetBox(box, outset)
   context.save()
@@ -185,13 +159,11 @@ function drawAreaSheet(context: DrawingContext, box: Region, outset: Outset, col
   context.restore()
 }
 
-/** Row done's motion on the Pattern as the overlay draws it (ticket 0730). */
 export interface RowMotion {
   glints: readonly { pass: number; elapsed: number }[]
   glide?: { from: number; elapsed: number }
 }
 
-/** Draws a pass bead where it lies: in place, or on a Custom frame turned about its centre. */
 function inPlace(context: DrawingContext, bead: PassCell, draw: () => void): void {
   if (!bead.turned) {
     draw()
@@ -204,35 +176,33 @@ function inPlace(context: DrawingContext, bead: PassCell, draw: () => void): voi
   context.restore()
 }
 
-/** The theme whose bead shapes a layer drawn at `deviceScale` shows: the flat one's in the draft look. */
+/** The flat look's in the draft look. */
 function shapesOf(theme: ProjectTheme, deviceScale: number): ProjectTheme {
   return drawsDraft(deviceScale) ? flatLook(theme) : theme
 }
 
-/** One pass's positions, the current one's with none named. */
+/** The current pass's with no `at`. */
 function beadsInPass(project: DrawnProject, space: Space, geometry: LayerGeometry, at: number | undefined, ref: FrameRef, view?: VisiblePositions): PassCell[] {
   return passCells(project, space, geometry, [at ?? rowProgressOf(project, ref)], ref, view)
 }
 
-// The beads of the current pass lifted above their neighbours (ticket 375): drawn again over the cells so on peyote and
-// brick stitch, where a neighbour sits in the gaps between corners, their corners aren't covered.
-/** A pass bead's size as a bead drawer takes it: its own box turned, else a square of `side` unless its cell is not
- * square (a Bead's cell, ADR 0068, ticket 0724). */
+// Drawn again over the cells: on peyote and brick stitch a neighbour sits in the gaps between corners and would cover
+// them.
+/** Its own box turned, else a square of `side` unless its cell is not square. */
 function sizeOf(bead: PassCell, side: number): { size: number; width?: number; height?: number } {
   if (bead.turned) return { size: bead.width, width: bead.width, height: bead.height }
   return bead.width === side && bead.height === side ? { size: side } : { size: side, width: bead.width, height: bead.height }
 }
 
-/** How an empty position of the raised pass is drawn, as the layer under it draws it: its tonal tile, or the empty
- * bead (ticket 1251). */
+/** As the layer under it draws it. */
 function drawRaisedEmpty(context: DrawingContext, box: PassCell, cornerRadius: number, deviceScale: number, theme: ProjectTheme, tiles: boolean): void {
   const mark = markLookOf(theme, tiles)
   if (mark.tiles) drawTile(context, { x: box.x, y: box.y, width: box.width, height: box.height, cornerRadius }, mark.color, theme, deviceScale)
   else drawFlatBead(context, { x: box.x, y: box.y, ...sizeOf(box, box.width), cornerRadius, color: null, dimmed: false, deviceScale, theme })
 }
 
-// A pass just finished is drawn the same way, unbrightened and at its own size, while its glint shows it at full color
-// (ticket 0730). The current pass is raised `raise` px on every side (ticket 1032); its Letter keeps the bead's size.
+// A pass just finished is drawn unbrightened and at its own size, while its glint shows it at full color. The current
+// pass is raised `raise` px on every side; its Letter keeps the bead's size.
 function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], weave: Weave, zoom: number, pixelRatio: number, theme: ProjectTheme, letters?: Readonly<Record<string, string>>, lift = CURRENT_ROW_BRIGHTNESS, raise = 0, tiles = false): void {
   const cornerRadius = cornerOf(weave, raise)
   const look = drawsDraft(zoom * pixelRatio) ? flatLook(theme) : theme
@@ -254,8 +224,7 @@ function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], we
   }
 }
 
-// The current pass's shadow (tickets 1032, 1271): the raised beads' bodies as one shape, a row's (or column's) touching
-// beads joined, filled once and moved down (`dropShadow`).
+// One shape, a row's (or column's) touching beads joined, filled once and moved down (`dropShadow`).
 function drawRaisedShadow(context: DrawingContext, beads: readonly PassCell[], weave: Weave, deviceScale: number, theme: ProjectTheme): void {
   if (!beads.length || !showsShadow(deviceScale, theme)) return
   const grown = casterGrowth(weave, theme)
@@ -270,8 +239,7 @@ function drawRaisedShadow(context: DrawingContext, beads: readonly PassCell[], w
   })
 }
 
-/** The glint (ticket 0730, BeadBoard card): each bead of a pass just finished washed in white, one after another in
- * the order its beads are woven, `elapsed` ms after the press; opacity only. */
+/** One bead after another in the order they are woven, `elapsed` ms after the press; opacity only. */
 function drawGlint(context: DrawingContext, beads: readonly PassBead[], weave: Weave, elapsed: number, theme: ProjectTheme): void {
   const corner = drawnCornerOf(weave, 0, theme)
   context.save()
@@ -287,15 +255,14 @@ function drawGlint(context: DrawingContext, beads: readonly PassBead[], weave: W
   context.restore()
 }
 
-/** One line of the ring: its color and thickness, and how far inside the cell's edge it starts. */
+/** `inset` is how far inside the cell's edge it starts. */
 interface RingLine {
   color: string
   width: number
   inset: number
 }
 
-/** A ring's lines (BeadBoard card, Current row): `marker`, its outer edge on the cell's edge, and directly inside it the
- * case line in `canvas` (ticket 1031), so one of the two reads on a bead of any color. */
+/** `marker` on the cell's edge and `canvas` directly inside it, so one of the two reads on a bead of any color. */
 function ringLines(theme: ProjectTheme): readonly RingLine[] {
   return [
     { color: theme.marker, width: MARKER_RING_PX, inset: 0 },
@@ -303,15 +270,13 @@ function ringLines(theme: ProjectTheme): readonly RingLine[] {
   ]
 }
 
-/** One line of a ring round a bead's box, centred on its own thickness and following the bead's corner `radius`. */
 function ringPath(context: DrawingContext, bead: PassCell, line: RingLine, radius: number): void {
   const centre = line.inset + line.width / 2
   boxPath(context, { ...bead, x: bead.x + centre, y: bead.y + centre, width: bead.width - 2 * centre, height: bead.height - 2 * centre }, Math.max(0, radius - centre))
 }
 
-// The Row progress marker (tickets 352, 375, 376, 1031, 1032): a ring round each raised bead in the current pass,
-// MARKER_RING_PX of `marker` on its edge and MARKER_CASE_PX of `canvas` inside it. Touching beads' `marker` lines fall
-// on the same px; no line joins them otherwise: each line is one path and one stroke.
+// Touching beads' `marker` lines fall on the same px; no line joins them otherwise: each line is one path and one
+// stroke.
 function drawBeadRings(context: DrawingContext, inPass: readonly PassCell[], weave: Weave, theme: ProjectTheme): void {
   const corner = drawnCornerOf(weave, RAISE_PX, theme)
   const lines = ringLines(theme)
@@ -326,7 +291,7 @@ function drawBeadRings(context: DrawingContext, inPass: readonly PassCell[], wea
       context.stroke()
     }
   }
-  // A Custom frame's beads each lie at their panel's angle (ticket 0594): a ring apiece, turned with it.
+  // A Custom frame's beads each lie at their panel's angle: a ring apiece, turned with it.
   for (const bead of beads.filter(({ turned }) => turned)) {
     for (const line of lines) {
       context.strokeStyle = line.color
@@ -350,8 +315,8 @@ function roundedRect(context: DrawingContext, x: number, y: number, width: numbe
   context.arcTo(x, y, x + width, y, radius)
 }
 
-// A box's rounded rectangle added to the path, turned in its points: the transform never changes while a path is being
-// built, which WebKit pays for by the square of its shapes (ticket 1265). It starts mid side, so it needs no closing.
+// Turned in its points: the transform never changes while a path is being built, which WebKit pays for by the square of
+// its shapes. It starts mid side, so it needs no closing.
 function boxPath(context: DrawingContext, { x, y, width, height, turned }: PathBox, radius: number): void {
   if (!turned) {
     roundedRect(context, x, y, width, height, radius)
@@ -366,8 +331,6 @@ function boxPath(context: DrawingContext, { x, y, width, height, turned }: PathB
   context.lineTo(...start)
 }
 
-// The hover preview on each bead it names, inside the rim: its color at a faint opacity over what the bead holds (a
-// pasted block in each bead's own colors), or with no color a 2px dark-ink outline. A color fills the bead's own shape.
 function drawPreview(context: DrawingContext, weave: Weave, space: Space, cells: readonly PreviewCell[], preview: HoverPreview, theme: ProjectTheme, inArea: InArea, emptied?: string): void {
   const { technique } = weave
   const corner = beadRoundness(technique, weave.cell) * CELL_SIZE_PX
@@ -382,43 +345,39 @@ function drawPreview(context: DrawingContext, weave: Weave, space: Space, cells:
   }
 }
 
-/** The part of a bead's box the hover preview covers, the bead's own shape: the whole box of a touching round bead,
- * else a gap in from it. */
+/** The whole box of a touching round bead, else a gap in from it. */
 function previewRect(box: { x: number; y: number; width: number; height: number }, cornerRadius: number, theme: ProjectTheme): BeadRect {
   if (drawsTouching(cornerRadius, box.width, theme)) return { ...box, radius: bodyCorner(cornerRadius, box.width, box.height, theme) }
   const inset = BEAD_GAP_PX / 2
   return { x: box.x + inset, y: box.y + inset, width: box.width - BEAD_GAP_PX, height: box.height - BEAD_GAP_PX, radius: Math.max(0, cornerRadius - inset) }
 }
 
-/** One bead of the hover preview: its color faintly, or the neutral outline with none; inside the Mirror's Area a
- * `mirror` outline round it either way (ticket 0806), so the counterparts read as the Mirror's. A bead the Eraser
- * would remove (ticket 1014) comes with its empty position's color, so it fades toward it. */
+/** Inside the Mirror's Area a `mirror` outline goes round it either way, so the counterparts read as the Mirror's. A
+ * bead the Eraser would remove comes with its empty position's color, so it fades toward it. */
 function drawPreviewBead(context: DrawingContext, bead: BeadRect, color: string | null, theme: ProjectTheme, inArea: boolean): void {
   if (color) fillFaintly(context, { ...bead, radius: Math.max(0, bead.radius) }, color)
   if (inArea) outlineBead(context, bead, theme.mirror, MIRROR_PREVIEW_OUTLINE_PX)
   else if (!color) outlineBead(context, bead, theme.outline, PREVIEW_OUTLINE_PX)
 }
 
-/** The color one bead of the hover preview shows: a bead the Eraser would remove its empty position's (`emptied`,
- * ticket 1014), else its own or the preview's. */
+/** A bead the Eraser would remove shows its empty position's color (`emptied`). */
 function previewColorOf(cell: PreviewCell, preview: HoverPreview, emptied: string | undefined): string | null {
   return cell.erases && emptied ? emptied : (cell.color ?? preview.color)
 }
 
-/** What a position shows once its bead is gone (ticket 1014): its tonal tile, or where none is drawn (a theme without
- * them, the draft look) the Canvas itself and, in the Frame, the empty bead. */
+/** Its tonal tile, or where none is drawn (a theme without them, the draft look) the Canvas itself and, in the
+ * Frame, the empty bead. */
 function emptiedColorOf(theme: ProjectTheme, layer: Layer, deviceScale: number): string {
   const mark = markLookAt(theme, deviceScale)
   return mark.tiles ? mark.color : isFrameLayer(layer) ? theme.emptyBead : theme.canvas
 }
 
-/** How small a bead is on the screen, in device px, below which a pasted block's preview is drawn in the draft look
- * (ticket 0675): there its gap and rounding are about a pixel, and the whole block is in view, a fill a bead. */
+/** In device px a bead: under it the gap and rounding are about a pixel, and the whole block is in view, a fill a
+ * bead. */
 const DRAFT_PREVIEW_BEAD_PX = 10
 
-/** The hover preview's beads on a layer laid on a grid, those the view reaches (a Fill's region can be far bigger than
- * the screen, ticket 1153). Zoomed out, many beads outside the Mirror's Area draw as one draft image, as a pasted
- * block does; a bead and its Mirror counterparts keep their outlines. */
+/** Only those the view reaches: a Fill's region can be far bigger than the screen. Zoomed out, many beads outside
+ * the Mirror's Area draw as one draft image; a bead and its Mirror counterparts keep their outlines. */
 function drawPreviewInView(context: DrawingContext, weave: Weave, space: Space, cells: readonly PreviewCell[], preview: HoverPreview, theme: ProjectTheme, deviceScale: number, inArea: InArea, view: () => VisiblePositions, emptied?: string): void {
   const { shown, draft } = cells.length > 1 ? culledOnce(cells, view(), () => {
     const kept = inView(cells, view())
@@ -433,15 +392,15 @@ function drawPreviewInView(context: DrawingContext, weave: Weave, space: Space, 
   context.globalAlpha = 1
 }
 
-/** Each layer's share of a preview's beads, kept for the list and the Project it was worked out for: a Fill's region
- * comes unchanged while the pointer moves inside it (ticket 1153), so it is not split again at every redraw. */
+/** Kept for the list and the Project it was worked out for: a Fill's region comes unchanged while the pointer moves
+ * inside it, so it is not split again at every redraw. */
 const splitPreviews = new WeakMap<readonly PreviewCell[], Map<Layer, { project: DrawnProject; open: boolean; cells: PreviewCell[] }>>()
 
 function splitOnce(cells: readonly PreviewCell[], project: DrawnProject, space: Space, layer: Layer, split: (cells: readonly PreviewCell[]) => PreviewCell[]): PreviewCell[] {
   if (cells.length <= 1) return split(cells)
   let layers = splitPreviews.get(cells)
   if (!layers) splitPreviews.set(cells, (layers = new Map()))
-  // Each layer keeps its own share, each Frame drawn from its own Project (ticket 1219).
+  // Each layer keeps its own share, each Frame drawn from its own Project.
   const known = layers.get(layer)
   if (known && known.project === project && known.open === space.open) return known.cells
   const share = split(cells)
@@ -449,8 +408,8 @@ function splitOnce(cells: readonly PreviewCell[], project: DrawnProject, space: 
   return share
 }
 
-/** What a preview's list shows in a view, kept for the list (a Fill's region, unchanged while the pointer moves inside
- * it, ticket 1153) until the view or the look moves on. */
+/** Kept for the list (a Fill's region, unchanged while the pointer moves inside it) until the view or the look moves
+ * on. */
 const culledPreviews = new WeakMap<readonly PreviewCell[], { key: string; culled: Culled }>()
 interface Culled {
   shown: readonly PreviewCell[]
@@ -467,7 +426,6 @@ function culledOnce(cells: readonly PreviewCell[], view: VisiblePositions, cull:
   return culled
 }
 
-/** The positions of `cells` a view holds. */
 function inView<T extends GridPosition>(cells: readonly T[], { firstRow, lastRow, columnsOf }: VisiblePositions): T[] {
   return cells.filter(({ row, column }) => {
     if (row < firstRow || row > lastRow) return false
@@ -476,7 +434,7 @@ function inView<T extends GridPosition>(cells: readonly T[], { firstRow, lastRow
   })
 }
 
-/** The preview's beads each in the color it shows, for the draft image; none when one shows no color (an outline). */
+/** None when a bead shows no color (an outline). */
 function draftCells(cells: readonly PreviewCell[], preview: HoverPreview, emptied: string | undefined): PastedCell[] | undefined {
   const drafted: PastedCell[] = []
   for (const cell of cells) {
@@ -487,8 +445,7 @@ function draftCells(cells: readonly PreviewCell[], preview: HoverPreview, emptie
   return drafted
 }
 
-/** A pasted block's preview on a layer laid on a grid: as beads, or zoomed out as one draft image at the preview's
- * opacity. */
+/** Zoomed out, one draft image at the preview's opacity. */
 function drawStampPreview(context: DrawingContext, weave: Weave, space: Space, cells: readonly PastedCell[], preview: HoverPreview, theme: ProjectTheme, deviceScale: number, inArea: InArea): void {
   if (CELL_SIZE_PX * deviceScale >= DRAFT_PREVIEW_BEAD_PX) {
     drawPreview(context, weave, space, cells, preview, theme, inArea)
@@ -499,8 +456,7 @@ function drawStampPreview(context: DrawingContext, weave: Weave, space: Space, c
   context.globalAlpha = 1
 }
 
-/** The hover preview on beads that lie at their panels' angles (ticket 0592): the same look, each bead turned to its
- * angle at the place the Layer geometry gives it. */
+/** For beads that lie at their panels' angles. */
 function drawTurnedPreview(context: DrawingContext, geometry: LayerGeometry, roundness: number, cells: readonly PreviewCell[], preview: HoverPreview, theme: ProjectTheme, inArea: InArea, emptied?: string): void {
   for (const cell of cells) {
     const place = geometry.place(cell)
@@ -514,12 +470,10 @@ function drawTurnedPreview(context: DrawingContext, geometry: LayerGeometry, rou
   }
 }
 
-/** A bead as drawn: where it sits and how big, with its corner radius. */
 interface BeadRect extends PathBox {
   radius: number
 }
 
-/** A bead-sized square (or rounded square, with a radius) in a color at the hover preview's faint opacity. */
 function fillFaintly(context: DrawingContext, bead: BeadRect, color: string): void {
   context.globalAlpha = PREVIEW_OPACITY
   context.fillStyle = color
@@ -533,8 +487,6 @@ function fillFaintly(context: DrawingContext, bead: BeadRect, color: string): vo
   context.globalAlpha = 1
 }
 
-/** A ring `inset` thick inside the bead's rounded corners: the hover preview's neutral look in the dark ink, or its
- * `mirror` outline inside the Mirror's Area. */
 function outlineBead(context: DrawingContext, bead: BeadRect, color: string, inset: number): void {
   const { x, y, width, height, radius } = bead
   context.fillStyle = color
@@ -544,9 +496,7 @@ function outlineBead(context: DrawingContext, bead: BeadRect, color: string, ins
   context.fill('evenodd')
 }
 
-// The pointer's marker (ticket 353): a bead 90% of the drawn size, centred on the pointer and looking like the hover
-// preview. In the surface's px, so it follows zoom but not rotation; a pen has no CSS cursor, so one marker serves
-// both.
+// In the surface's px, so it follows zoom but not rotation; a pen has no CSS cursor, so one marker serves both.
 function drawPointer(context: DrawingContext, technique: Technique, cell: BeadCell | undefined, zoom: number, pixelRatio: number, pointer: BeadPointer, theme: ProjectTheme): void {
   const size = Math.max(0, CELL_SIZE_PX * zoom * POINTER_SCALE - POINTER_TRIM_PX)
   const x = pointer.x - size / 2
@@ -561,8 +511,7 @@ function drawPointer(context: DrawingContext, technique: Technique, cell: BeadCe
   }
 }
 
-/** A Frame's Selection: its rectangle of the Frame's own rows and columns, turned with a turned grid as its beads are
- * (ticket 1279). */
+/** In the Frame's own rows and columns, turned with a turned grid as its beads are. */
 function drawFrameSelection(context: DrawingContext, frame: Pick<FrameSheet, 'rows' | 'columns'>, geometry: LayerGeometry, weave: Weave, space: Space, selection: Selection, color: string, view: () => VisiblePositions, origin: GridPosition, theme: ProjectTheme): void {
   context.save()
   // A Fringe earring's part has a grid of its own, placed in the Frame's rectangle (ticket 1370).
@@ -581,12 +530,11 @@ function drawFrameSelection(context: DrawingContext, frame: Pick<FrameSheet, 'ro
   context.restore()
 }
 
-/** How thick, in the Project's own px, the Selection's border is, inside the edge of the rectangle. */
+/** In the Project's own px, inside the edge of the rectangle. */
 const OUTLINE_PX = 2
 
-// The Selection (ticket 414): the rectangle's outer border in its area's colour (`marker`, or `mirror` for the Mirror's
-// Area and its rubber band, ticket 0806), no wash. One rectangle round the beads, so on peyote and brick stitch
-// (alternate rows half a bead over) it spans the furthest any row reaches. Handles are drawn later in the viewport's px.
+// One rectangle round the beads, so on peyote and brick stitch (alternate rows half a bead over) it spans the furthest
+// any row reaches. Handles are drawn later in the viewport's px.
 function drawSelection(context: DrawingContext, weave: Weave, space: Space, selection: Selection, color: string, view: () => VisiblePositions, origin: GridPosition, theme: ProjectTheme): void {
   if (selection.cells) {
     drawShapeOutline(context, weave, selection.cells, view(), origin, color)
@@ -608,9 +556,8 @@ function drawSelection(context: DrawingContext, weave: Weave, space: Space, sele
   context.fillRect(x + width - OUTLINE_PX, y, OUTLINE_PX, height)
 }
 
-// On brick and peyote the outline runs round the whole beads the area holds, stepping in and out with the lines, so
-// the dimmed half positions its edge cuts (`drawCutHalves`) lie plainly outside it (ContextBar card, Area sheet,
-// mockup C). In the fill style the caller set. Only the lines in view.
+// On brick and peyote the outline runs round the whole beads the area holds, so the dimmed half positions its edge cuts
+// (`drawCutHalves`) lie plainly outside it. In the fill style the caller set. Only the lines in view.
 function drawStaircase(context: DrawingContext, weave: Weave, lines: { top: number; left: number; bottom: number; right: number }, view: VisiblePositions): void {
   const description = describeWeave(weave)
   const cell = cellSizePx(weave.technique, weave.cell)
@@ -653,15 +600,15 @@ function drawStaircase(context: DrawingContext, weave: Weave, lines: { top: numb
   }
 }
 
-/** No band round an area: an export's, or a test's that gives none. */
+/** For an export, or a test that gives no band. */
 const NO_OUTSET: Outset = { top: 0, right: 0, bottom: 0, left: 0 }
 
-/** How much of the canvas covers a half position an area's edge cuts: `--area-cut` (ContextBar card, Area sheet). */
+/** `--area-cut`: how much of the canvas covers a half position an area's edge cuts. */
 const AREA_CUT_OPACITY = 0.45
 
 // Where the half-bead shift leaves a position half inside the rectangle (brick's rows, peyote's columns), that half is
-// covered with `canvas` (ticket 0807), Select, Fill, Paste and Mirror skipping it, then the area's colour at the band's
-// fill, so it reads as outside the area, a Selection's and a Mirror's Area alike (ticket 1149). Only the lines in view.
+// covered with `canvas`, then the area's colour at the band's fill: Select, Fill, Paste and Mirror skip it. Only the
+// lines in view.
 function drawCutHalves(context: DrawingContext, weave: Weave, lines: { top: number; left: number; bottom: number; right: number }, box: Region, view: VisiblePositions, theme: ProjectTheme, color: string): void {
   const description = describeWeave(weave)
   if (!description.shifted) return
@@ -698,15 +645,14 @@ function drawCutHalves(context: DrawingContext, weave: Weave, lines: { top: numb
   context.restore()
 }
 
-/** The eight positions round a bead, as steps down and across: a bit each, in this order, in a bead's `around`. */
+/** Steps down and across: a bit each, in this order, in a bead's `around`. */
 const AROUND = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]] as const
 const ALL_AROUND = (1 << AROUND.length) - 1
 
-/** A shape's outline by row: each bead with a position round it the shape doesn't hold, and which ones it does. */
+/** By row: each bead with a position round it the shape doesn't hold, and which ones it does. */
 type Outline = Map<number, { column: number; around: number }[]>
 
-// A Selection's shape never changes in place, so its outline is worked out once per shape and only drawn after that
-// (ticket 0675).
+// A Selection's shape never changes in place, so its outline is worked out once per shape.
 const outlines = new WeakMap<readonly GridPosition[], Outline>()
 
 function outlineOf(cells: readonly GridPosition[]): Outline {
@@ -730,15 +676,14 @@ function outlineOf(cells: readonly GridPosition[]): Outline {
   return outline
 }
 
-/** A bead's box on screen, in grid px. */
+/** In grid px. */
 type BeadBox = ReturnType<BoxOf>
 
-/** How close two edges lie to count as one, in grid px: boxes are whole fractions of a bead, never this near by chance. */
+/** In grid px: two edges this close are one. Boxes are whole fractions of a bead, never this near by chance. */
 const TOUCH_PX = 0.01
-/** How far off a line's end the shape is probed for the way its outline turns there, in grid px. */
+/** In grid px, off a line's end: where the shape is probed for the way its outline turns there. */
 const PROBE_PX = 0.5
 
-/** The stretches of `from`..`to` that none of `covers` lies over. */
 function uncovered(from: number, to: number, covers: readonly (readonly [number, number])[]): [number, number][] {
   const left: [number, number][] = []
   let at = from
@@ -750,16 +695,15 @@ function uncovered(from: number, to: number, covers: readonly (readonly [number,
   return left
 }
 
-// One bead's share of a shape's outline (ticket 1013): of each side, the stretches no bead of the shape (`beads`: its
-// own box and its neighbours') lies against, so on peyote and brick stitch a side half against a neighbour is drawn
-// half. The line lies inside the bead; where the outline turns into the shape, the line across runs on to close the corner.
+// Of each side, the stretches no bead of the shape (`beads`: its own box and its neighbours') lies against, so on
+// peyote and brick stitch a side half against a neighbour is drawn half. The line lies inside the bead; where the
+// outline turns into the shape, the line across runs on to close the corner.
 function drawBeadOutline(context: DrawingContext, own: BeadBox, beads: readonly BeadBox[]): void {
   const t = OUTLINE_PX
   const inShape = (x: number, y: number) => beads.some((bead) => x > bead.x && x < bead.x + bead.width && y > bead.y && y < bead.y + bead.height)
   const right = own.x + own.width
   const bottom = own.y + own.height
-  /** The free stretches of one of its sides, `from`..`to` along it: clear of each neighbour that `lies` against that
-   * side, over the `span` it lies there. */
+  /** Clear of each neighbour that `lies` against that side, over the `span` it lies there. */
   const free = (from: number, to: number, lies: (bead: BeadBox) => boolean, span: (bead: BeadBox) => readonly [number, number]) => {
     const against = beads.filter((bead) => bead !== own && lies(bead)).map(span)
     return uncovered(from, to, against.filter(([start, end]) => Math.min(to, end) - Math.max(from, start) > TOUCH_PX))
@@ -767,7 +711,8 @@ function drawBeadOutline(context: DrawingContext, own: BeadBox, beads: readonly 
   const meets = (edge: number, at: number) => Math.abs(edge - at) < TOUCH_PX
   const wide = (bead: BeadBox) => [bead.x, bead.x + bead.width] as const
   const tall = (bead: BeadBox) => [bead.y, bead.y + bead.height] as const
-  /** How far a line across runs on past its end at `x`: its thickness where the shape lies on both sides of it there. */
+  /** How far a line across runs on past its end at `x`: its thickness where the shape lies on both sides of it
+   * there. */
   const reach = (x: number, y: number, way: number) => (inShape(x + way * PROBE_PX, y - PROBE_PX) && inShape(x + way * PROBE_PX, y + PROBE_PX) ? t : 0)
 
   for (const [from, to] of free(own.x, right, (bead) => meets(bead.y + bead.height, own.y), wide)) {
@@ -782,9 +727,8 @@ function drawBeadOutline(context: DrawingContext, own: BeadBox, beads: readonly 
   for (const [from, to] of free(own.y, bottom, (bead) => meets(bead.x, right), tall)) context.fillRect(right - t, from, t, to - from)
 }
 
-// A shaped Selection (ticket 547): each stretch of a bead's side that no other bead of the shape lies against is part of
-// the outline, so it runs round the outside and round each hole, whole on every Weave (ticket 1013). Only the part in
-// view is drawn (ticket 0675); `origin` is the layer's first position on the Canvas, the cells being Canvas positions.
+// The outline runs round the outside and round each hole. Only the part in view is drawn; `origin` is the layer's first
+// position on the Canvas, the cells being Canvas positions.
 function drawShapeOutline(context: DrawingContext, weave: Weave, cells: readonly GridPosition[], view: VisiblePositions, origin: GridPosition, color: string): void {
   const boxOf = boxesOf(weave)
   context.fillStyle = color
@@ -805,11 +749,11 @@ function drawShapeOutline(context: DrawingContext, weave: Weave, cells: readonly
   }
 }
 
-/** Every position, for a layer whose view can't be culled by rows and columns (a Custom frame's). */
+/** For a layer whose view can't be culled by rows and columns (a Custom frame's). */
 const EVERYWHERE: VisiblePositions = { firstRow: -Infinity, lastRow: Infinity, columnsOf: () => ({ first: -Infinity, last: Infinity }) }
 
-/** The cells of a paste stamp in view on one layer (ticket 0675), in that layer's own positions: read only where the view
- * reaches, so a big block costs what is on screen. `keeps`, where some cells are another layer's, takes them as they are. */
+/** In that layer's own positions, read only where the view reaches, so a big block costs what is on screen. `keeps`,
+ * where some cells are another layer's, takes them as they are. */
 function stampInView(stamp: PasteStamp, view: VisiblePositions, keeps?: (cell: GridPosition) => boolean): PastedCell[] {
   const cells: PastedCell[] = []
   const { top, left } = stamp
@@ -824,12 +768,10 @@ function stampInView(stamp: PasteStamp, view: VisiblePositions, keeps?: (cell: G
   return cells
 }
 
-/** The Frame margin's outline (ticket 276, Frame card): 1px dashed `line-strong` round its outer edge, radius 12,
- * faded by `opacity`. Drawn in grid space, so its widths are divided by the zoom to stay screen px. */
+/** Drawn in grid space, so its widths are divided by the zoom to stay screen px. */
 const MARGIN_OUTLINE_DASH_PX = [4, 3]
 const MARGIN_OUTLINE_RADIUS_PX = 12
 
-/** Strokes the box of a Frame's margin sheet in its own drawing (tickets 372, 1264), as the sheet itself is drawn. */
 function drawMarginOutline(context: DrawingContext, { x, y, width, height }: Region, zoom: number, opacity: number, theme: ProjectTheme): void {
   context.save()
   context.globalAlpha = opacity
@@ -842,20 +784,17 @@ function drawMarginOutline(context: DrawingContext, { x, y, width, height }: Reg
   context.restore()
 }
 
-/** An Axis line (ContextBar card's Mirror bar, `--mirror-axis-width` and `--mirror-axis-dash`): 1.25px `mirror`, dash 5 4, in
- * screen px at any zoom. */
+/** `--mirror-axis-width` and `--mirror-axis-dash`, in screen px at any zoom. */
 const MIRROR_AXIS_WIDTH_PX = 1.25
 const MIRROR_AXIS_DASH_PX = [5, 4]
 
-/** Radial's centre ring (ContextBar card's Mirror bar): `radius-sm`, 8px, 2px `mirror`; the mirror lines after the first at
- * `--mirror-axis-soft`. */
+/** `radius-sm`; the mirror lines after the first are at `--mirror-axis-soft`. */
 const MIRROR_RING_RADIUS_PX = 8
 const MIRROR_RING_WIDTH_PX = 2
 const MIRROR_AXIS_SOFT = 0.45
 
-/** Draws Radial about its centre (ticket 0705, ContextBar card's Mirror bar), clipped to a box (the Area's): in
- * Mirror mode the Fold's mirror lines through the centre, 180° over the Fold apart, the first full and the others soft;
- * in Repeat mode the Fold's rays, 360° apart; the first straight up or `startAngle` clockwise of it (0706); the ring. */
+/** In Mirror mode the Fold's mirror lines are 180° over the Fold apart, the first full and the others soft; in
+ * Repeat mode its rays are 360° over it apart. The first is straight up or `startAngle` clockwise of it. */
 function drawRadial(context: DrawingContext, centre: { x: number; y: number }, setting: MirrorSetting, box: Region, zoom: number, theme: ProjectTheme, startAngle = 0): void {
   const mirror = setting.mode === 'mirror'
   const step = (mirror ? Math.PI : 2 * Math.PI) / setting.fold
@@ -892,15 +831,12 @@ function drawRadial(context: DrawingContext, centre: { x: number; y: number }, s
   context.restore()
 }
 
-/** A Canvas Area as the Selection is drawn (ADR 0082), in its own colour (ticket 0806): the `mirror` rectangle round its
- * cells. */
 function drawAreaRect(context: DrawingContext, weave: Weave, space: Space, rect: Rect, color: string, view: () => VisiblePositions, origin: GridPosition, theme: ProjectTheme): void {
   drawSelection(context, weave, space, { top: rect.row, left: rect.column, rows: rect.rows, columns: rect.columns }, color, view, origin, theme)
 }
 
-/** Draws Mirror's Axis lines across its grid Area (spec 0702), or Radial's ring and lines (ticket 0705), where the Mirror
- * maps by (`mirrorLines`, ticket 0775): in beads from its unshifted lines' corner, so the half bead a shift adds to the
- * box moves none; one the Area does not offer is not drawn. In the layer's own px; widths are divided by the zoom. */
+/** In beads from the Area's unshifted lines' corner, so the half bead a shift adds to the box moves none; one the
+ * Area does not offer is not drawn. In the layer's own px; widths are divided by the zoom. */
 function drawMirrorAxes(context: DrawingContext, weave: Weave, frame: Rect, setting: MirrorSetting, zoom: number, theme: ProjectTheme): void {
   if (!isMirrorOn(setting)) return
   const box = gridBox(weave, frame)
@@ -931,9 +867,8 @@ function drawMirrorAxes(context: DrawingContext, weave: Weave, frame: Rect, sett
   context.restore()
 }
 
-/** Draws Mirror's lines on a Custom frame (ticket 0706, ContextBar card's Mirror bar) in the Frame's own px, its own
- * Axes (ADR 0082): on a round shape Radial's ring and lines about the layout's centre, the side count as the Fold, the
- * first along the first Seam; else, in Mirror mode, its straight line through the layout's centre across the rectangle. */
+/** In the Frame's own px. A round shape has Radial's ring and lines about the layout's centre, the side count as the
+ * Fold, the first along the first Seam; any other, in Mirror mode, its straight line through the layout's centre. */
 function drawLayoutAxes(context: DrawingContext, symmetry: LayoutSymmetry & { centre: LayoutPoint }, box: Region, setting: MirrorSetting, zoom: number, theme: ProjectTheme): void {
   if (!isMirrorOn(setting)) return
   const { leftRight, topBottom, radial } = shapeOwnAxes(symmetry)
@@ -960,19 +895,17 @@ function drawLayoutAxes(context: DrawingContext, symmetry: LayoutSymmetry & { ce
   context.restore()
 }
 
-/** Whether a position is on the Frame (ticket 492): the layer it names, by its own row and column; a Canvas position never
- * is (spec 1234). Given `ref`, on that Frame only; else on any, which the Canvas leaves (ticket 1219). */
+/** By the position's own layer: a Canvas position never is. Given `ref`, on that Frame only; else on any. */
 function onFrame(frame: FrameSheet | undefined, geometry: LayerGeometry | undefined, position: GridPosition, ref?: FrameRef): boolean {
   if (frame === undefined || !position.layer) return false
-  // A Custom frame's positions are named by round and place, which its rectangle does not bound (ticket 0592).
+  // A Custom frame's positions are named by round and place, which its rectangle does not bound.
   return isFrameLayer(position.layer) && (ref === undefined || position.layer === ref) && (!geometry?.grid || frameContains({ row: 0, column: 0, rows: frame.rows, columns: frame.columns }, position))
 }
 
-/** Draws the overlay for the part of the Project in the region, clearing what was there first. Transparent wherever
- * nothing is drawn. On the Canvas it goes a layer at a time (ticket 492): the Canvas's in its Weave, then the Frame's
+/** Clears what was there first. On the Canvas it goes a layer at a time: the Canvas's in its Weave, then the Frame's
  * in its own from its first position's corner, its items counted from its first position. */
 export function renderOverlay(context: DrawingContext, input: OverlayInput): void {
-  // The Frame drawn: the one this surface is, else the first (ticket 1216).
+  // The one this surface is, else the first.
   const ref: FrameRef = isFrameLayer(input.layer) ? input.layer : firstFrameId(input.project)
   const { project, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, frameTheme = theme, space = spaceOf(input.project, false, ref), preview, selection, marksArea = false, rulers, frameEditing, selectionHandles, marginOutline = 0, margin = MARGIN, pointer, rowMarks, letters, mirror, mirrorArea, areaSheet, rowMotion, layer } = input
 
@@ -990,14 +923,13 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   context.imageSmoothingEnabled = false
 
   const frame = space.open ? frameById(project, ref) : undefined
-  // Which layers' items this draws: on the Canvas, one of them where asked (ticket 1187).
   const ofCanvas = space.open && !isFrameLayer(layer)
   const ofFrame = !space.open || layer !== 'canvas'
   const canvasWeaveOf = canvasWeave(project)
   const frameSpace = frame ? spaceOf(project, false, ref) : undefined
   const geometry = frame || !space.open ? geometryDrawnAlone(project, ref) : undefined
 
-  // The Canvas's items: all of them when it is the only layer, else those not on the Frame.
+  // All of them when the Canvas is the only layer, else those not on the Frame.
   const offFrame = <T extends GridPosition>(cells: readonly T[]): T[] => cells.filter((cell) => !onFrame(frame, geometry, cell))
   const ownLayer: Layer = space.open ? (selection ? selectionLayerOf(selection) : 'canvas') : ref
   const canvasSelection = selection && ownLayer === 'canvas' ? selection : undefined
@@ -1008,18 +940,15 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
 
   const marginBox = space.open && ofFrame && marginOutline > 0 ? marginSheetPx(project, ref, margin)?.sheet : undefined
   if (marginBox) drawMarginOutline(context, marginBox, zoom, marginOutline, theme)
-  // The Mirror's Area (ADR 0082), drawn while it is on: a Canvas rectangle with its Axes and its handles after, or the
-  // whole Frame's Axes.
+  // A Canvas rectangle with its Axes and its handles after, or the whole Frame's Axes.
   const canvasArea = mirror?.place?.layer === 'canvas' ? mirror.place.area : undefined
   const wholeFrame = mirror?.place?.layer === 'frame' ? mirror : undefined
-  // The hover preview's beads inside the Area, outlined in `mirror` (ticket 0806): a Canvas Area's, or all the Frame's.
   const inCanvasArea: InArea = canvasArea ? (cell) => frameContains(canvasArea, cell) : NOWHERE
   const selectionColor = marksArea ? theme.mirror : theme.marker
-  /** Whether an item on `on` is this drawing's to draw. */
   const ownsLayer = (on: ViewLayer) => (isFrameLayer(on) ? ofFrame && on === ref : ofCanvas || !space.open)
 
-  // From the bottom up, in the order the DOM grid stacked them: a bead faded, the Selection on it, the hover preview
-  // over that, and the marker lifted above its row.
+  // From the bottom up: a bead faded, the Selection on it, the hover preview over that, and the marker lifted above its
+  // row.
   if (ofCanvas) {
     if (canvasSelection) drawSelection(context, canvasWeaveOf, space, canvasSelection, selectionColor, canvasView, { row: 0, column: 0 }, theme)
     if (preview && canvasCells.length) drawPreviewInView(context, canvasWeaveOf, space, canvasCells, preview, shapesOf(theme, zoom * pixelRatio), zoom * pixelRatio, inCanvasArea, canvasView, emptiedColorOf(theme, 'canvas', zoom * pixelRatio))
@@ -1035,7 +964,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   if (ofFrame && sheetSpace && (frame || !space.open)) {
     const sheetWeave = frameWeave(project, ref)
     const origin = { x: 0, y: 0 }
-    // The Frame's own px are its Bead's size over the Canvas's (ticket 0665); drawn alone, they are the space's.
+    // The Frame's own px are its Bead's size over the Canvas's; drawn alone, they are the space's.
     const scale = frame ? frameScale(project, ref) : 1
     const onSheet = <T extends GridPosition>(cells: readonly T[]): T[] => (frame ? cells.filter((cell) => onFrame(frame, geometry, cell, ref)) : [...cells])
     // A shape keeps its positions, counted from the layer's first, so its outline is worked out only once.
@@ -1059,13 +988,12 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       drawGlint(context, finished, sheetWeave, elapsed, shapesOf(theme, zoom * scale * pixelRatio))
     }
     if (showRows) {
-      // The pass raised over its neighbours on its one shadow (ticket 1032); its rings come after the Selection.
+      // Its rings come after the Selection.
       drawRaisedShadow(context, inPass, sheetWeave, zoom * scale * pixelRatio, theme)
       drawLiftedBeads(context, inPass, sheetWeave, zoom * scale, pixelRatio, space.open ? canvasLook(frameTheme) : frameTheme, letters, CURRENT_ROW_BRIGHTNESS, RAISE_PX, space.open && !drawsDraft(zoom * scale * pixelRatio))
     }
     if (sheetSelection) drawFrameSelection(context, frameById(project, ref) ?? sheetSpace, geometry!, sheetWeave, sheetSpace, sheetSelection, selectionColor, sheetView, layerOrigin, theme)
-    // The whole-Frame Mirror, in the Frame's own positions from its first, drawn alone too: the Axes across a Frame on a
-    // grid; a Custom frame's through its layout's centre (ticket 0706).
+    // In the Frame's own positions from its first, drawn alone too.
     const mirrored = wholeFrame && geometry!.grid ? frameById(project, ref) : undefined
     if (mirrored) drawMirrorAxes(context, sheetWeave, { row: 0, column: 0, rows: mirrored.rows, columns: mirrored.columns }, wholeFrame!, zoom * scale, theme)
     const symmetry = wholeFrame && !geometry!.grid ? geometry!.symmetry?.() : undefined
@@ -1087,8 +1015,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
     context.restore()
   }
 
-  // The Area sheets, the Mirror's first so a Selection's lies over it where the two meet (ContextBar card), under the
-  // rulers and the hot corners.
+  // The Mirror's first so a Selection's lies over it where the two meet; under the rulers and the hot corners.
   const outset = areaSheet?.outset ?? NO_OUTSET
   const selectionBox = selection && space.open && !selection.cells && areaSheet && ownsLayer(ownLayer) ? areaSheet.surface.beadBox(selectionFrame(selection), ownLayer) : undefined
   if (areaSheet && ofCanvas && canvasArea) drawAreaSheet(context, areaSheet.surface.beadBox(canvasArea, 'canvas'), outset, theme.mirror, pixelRatio)
@@ -1114,12 +1041,12 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       theme,
       touch: frameEditing.touch,
       hot: frameEditing.hot,
-      // The Frame's size shows with the Rulers off too: its rulers are always on (ticket 1012).
+      // Shows with the Rulers off too: the Frame's rulers are always on.
       tooltip: frameEditing.tooltip,
     })
   }
-  // The Area's corners first, so a Selection's lie over them where the two meet (ContextBar card, Mirror bar placement).
-  // An Area's or a Selection's size is a number too: the Rulers toggle hides its Tooltip with the rest.
+  // The Area's corners first, so a Selection's lie over them where the two meet. An Area's or a Selection's size is a
+  // number too: the Rulers toggle hides its Tooltip with the rest.
   const sized = (handles: AreaHandles) => (rulers?.layout.numbers === false ? '' : (handles.tooltip ?? ''))
   if (mirrorArea && ofCanvas && canvasArea) {
     drawAreaCorners(context, { ...mirrorArea, box: mirrorArea.surface.beadBox(canvasArea, 'canvas'), outset, pixelRatio, theme, color: theme.mirror, tooltip: sized(mirrorArea) })
@@ -1131,7 +1058,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   if (pointer && (isFrameLayer(pointer.layer) ? ofFrame : ofCanvas || !space.open)) {
     const on: FrameRef = isFrameLayer(pointer.layer) && frameById(project, pointer.layer) ? pointer.layer : ref
     const pointerWeave = isFrameLayer(pointer.layer) ? frameWeave(project, on) : canvasWeaveOf
-    // On the Canvas, a Frame's bead is its Bead's size (ticket 0665).
+    // On the Canvas, a Frame's bead is its Bead's size.
     const scaled = isFrameLayer(pointer.layer) && space.open ? frameScale(project, on) : 1
     drawPointer(context, pointerWeave.technique, pointerWeave.cell, zoom * scaled, pixelRatio, pointer, shapesOf(theme, zoom * scaled * pixelRatio))
   }

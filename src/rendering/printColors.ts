@@ -1,6 +1,7 @@
 import { PRINT_THEME } from './beadLook'
 
-/** The light theme's values the paper uses (tokens.json; kept equal by printPages.test.ts). A canvas can't read CSS. */
+/** The light theme's values, copied since a canvas can't read CSS; printPages.test.ts keeps them equal to
+ * tokens.json. */
 export const PRINT_COLORS = {
   paper: '#ffffff',
   ink: '#1f1f1f',

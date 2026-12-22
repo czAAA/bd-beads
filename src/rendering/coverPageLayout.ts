@@ -4,15 +4,11 @@ import { isPair } from '../domain/frameShape'
 import { trimmedArea } from './chartPageKey'
 import { A4_PORTRAIT, areaRegion, mm, PRINT_MARGIN, wholeArea, type PageSize } from './printPlan'
 
-// Where the Cover page's board and piece sit (ticket 1096; PrintCover card), worked out without a canvas: the board as wide
-// as the page inside its margins, the framed Schema trimmed to its beads (ticket 1128) and scaled to fill it inside its pad,
-// with no smallest and no largest bead. Page px at 150 dpi, like the rest of the print layout.
+// Worked out without a canvas, in page px at 150 dpi, like the rest of the print layout.
 
-/** The board's height (`print-cover-board`).
- * @internal The token test holds it to the token. */
+/** `print-cover-board`. @internal The token test holds it to the token. */
 export const COVER_BOARD = mm(186)
-/** The board's pad round the piece on every side (`print-cover-pad`).
- * @internal The token test holds it to the token. */
+/** `print-cover-pad`. @internal The token test holds it to the token. */
 export const COVER_PAD = mm(8)
 
 interface Box {
@@ -23,30 +19,26 @@ interface Box {
 }
 
 export interface CoverPageLayout {
-  /** The pale board under the piece. */
   board: Box
-  /** The piece's zoom, and where its beads' own top-left corner lands and how far they reach. */
+  /** `piece` is where the beads' own top-left corner lands and how far they reach. */
   zoom: number
   piece: Box
-  /** Where the trimmed piece starts in the whole displayed Schema, at zoom 1 (ticket 1128). */
+  /** In the whole displayed Schema, at zoom 1. */
   start: { x: number; y: number }
-  /** A pair of earrings drawn as two pieces, the second stepped off the first's line, each with its own start; none for
-   * any other piece. */
+  /** A pair of earrings drawn as two pieces, the second stepped off the first's line; none for any other piece. */
   halves?: { box: Box; start: { x: number; y: number } }[]
 }
 
-/** How far a pair's second earring steps off the first's line, as a share of the piece's extent across the pair: a
- * staggered hang, as a product shot lays two earrings. */
+/** As a share of the piece's extent across the pair: a staggered hang, as a product shot lays two earrings. */
 const PAIR_STEP = 0.1
 
-/** The Cover page's board from `top` down (under the title block and the tech line, ticket 1141), at least `print-cover-board`
- * tall and `boardHeight` when the footer leaves more room, and the piece on it: trimmed to its beads, turned as its Canvas is, as large as the board allows inside its pad, centred. */
+/** The board is at least `print-cover-board` tall, and `boardHeight` when the footer leaves more room. */
 export function coverPageLayout(project: Layered, ref: FrameRef, page: PageSize = A4_PORTRAIT, top = PRINT_MARGIN, boardHeight = COVER_BOARD): CoverPageLayout {
   const board = { x: PRINT_MARGIN, y: top, width: page.width - PRINT_MARGIN * 2, height: Math.max(COVER_BOARD, boardHeight) }
   const trimmed = areaRegion(project, trimmedArea(project, ref), ref)
   const frame = frameById(project, ref)
   const paired = !!frame && isPair(frame)
-  // A pair lies side by side across the page, or one over the other once turned a quarter; the second steps off the line.
+  // A pair lies side by side across the page, or one over the other once turned a quarter.
   const across = !paired || (frame.quarterTurns ?? 0) % 2 === 0
   const [stepX, stepY] = paired ? (across ? [0, PAIR_STEP] : [PAIR_STEP, 0]) : [0, 0]
   const zoom = Math.min((board.width - COVER_PAD * 2) / (trimmed.width * (1 + stepX)), (board.height - COVER_PAD * 2) / (trimmed.height * (1 + stepY)))

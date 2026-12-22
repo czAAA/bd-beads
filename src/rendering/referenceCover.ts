@@ -8,29 +8,27 @@ import { describeWeave, type Weave } from '../domain/weave'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { beadStepPx, positionBoxPx, type Region } from './surfaceView'
 
-// What the reference image covers on the Canvas (ReferenceImage card, ticket 0883): the size the chip shows, the Frame
-// Set Frame around the picture makes and the beads Convert to beads lays all start from the same positions.
+// The size the chip shows, the Frame Set Frame around the picture makes and the beads Convert to beads lays all start
+// from the same positions.
 
-/** A Canvas position whose centre lies on the picture, and where: fractions of the whole picture's width and height from
- * its own top-left. */
+/** `u` and `v` are where its centre lies on the picture: fractions of the whole picture's width and height from its
+ * own top-left. */
 interface CoveredPosition extends GridPosition {
   u: number
   v: number
 }
 
-/** The positions a picture covers and the box round them, whose columns × rows is its size in beads. `listed` is false
- * for a picture too big to convert, whose box is worked out from its corners alone. */
+/** `listed` is false for a picture too big to convert, whose box is worked out from its corners alone. */
 export interface PictureCover {
   positions: CoveredPosition[]
   box: Rect | undefined
   listed: boolean
 }
 
-/** Past this many positions a side the positions aren't listed: far over what Convert to beads takes (300). */
+/** Positions a side: far over what Convert to beads takes (300). */
 const LIST_LIMIT = 600
 
-/** Every Canvas position whose centre lies on the picture's kept part (ticket 1340), a turned one as it lies
- * (ReferenceImage card). */
+/** Every position whose centre lies on the picture's kept part, a turned one as it lies. */
 export function pictureCover(weave: Weave, wholePlace: ReferencePlace, wholeHeight: number, crop?: ReferenceCrop): PictureCover {
   const { place, height } = visibleOf(wholePlace, wholeHeight, crop)
   const description = describeWeave(weave)
@@ -63,9 +61,8 @@ export function pictureCover(weave: Weave, wholePlace: ReferencePlace, wholeHeig
   return { positions, box, listed: true }
 }
 
-/** Where the centre of the bead pressed at a position lies on the picture, on the layer the press landed on (a
- * Frame's bead where the Frame draws it, through its Bead's size and shape): what Pick color reads (ticket 1119). None
- * off the picture. */
+/** On the layer the press landed on: a Frame's bead where the Frame draws it, through its Bead's size and shape.
+ * None off the picture. */
 export function pressOnPicture(project: Layered, position: GridPosition, layer: Layer | undefined, place: ReferencePlace, height: number, crop?: ReferenceCrop): { u: number; v: number } | undefined {
   // A position names its layer (a Frame's by its own row and column); one that names none is the Canvas's.
   const on = layer ?? 'canvas'

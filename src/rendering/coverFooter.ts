@@ -6,11 +6,7 @@ import { mm, PRINT_MARGIN, type PageSize } from './printPlan'
 import type { PrintText } from './printText'
 import { qrMatrix } from './qrCode'
 
-// The Cover page's footer (ticket 1233; PrintCover card, "The address"): on the left the X1 mark with "Made with
-// openbeads.com", the tag and the date and time; on the right the QR code, its top level with "Made with",
-// and the page number beside it on the date's line.
-
-/** The address printed beside the mark and what the QR code says: never translated. */
+/** Never translated. */
 const COVER_ADDRESS = 'openbeads.com'
 /** @internal The Cover page's test reads the code back. */
 export const COVER_URL = `https://${COVER_ADDRESS}`
@@ -21,7 +17,7 @@ const QR_MODULES = 25
 const NUMBER_GAP = mm(4)
 const MARK_GAP = mm(2.5)
 
-/** A rectangle on the page in layout px, a link's area. */
+/** In layout px. */
 export interface PageLink {
   x: number
   y: number
@@ -30,8 +26,8 @@ export interface PageLink {
   uri: string
 }
 
-/** Where the footer's parts sit, in layout px: the bottom is the same line Page 1's footer stands on.
- * @internal The Cover page's test holds the board and its caption above `top`. */
+/** In layout px: the bottom is the same line Page 1's footer stands on. @internal The Cover page's test holds the
+ * board and its caption above `top`. */
 export function coverFooterBox(page: PageSize) {
   const bottom = page.height - PRINT_MARGIN
   const numberBaseline = bottom - mm(1)
@@ -44,7 +40,7 @@ export function coverFooterBox(page: PageSize) {
     markTop,
     brandBaseline: markTop + mm(3.65),
     qr: { x: page.width - PRINT_MARGIN - QR, y: markTop, size: QR },
-    /** The footer's highest point: the board and its caption close above it. */
+    /** The board and its caption close above it. */
     top: markTop,
   }
 }
@@ -57,14 +53,12 @@ const FINDERS: readonly (readonly [number, number])[] = [
   [QR_MODULES - FINDER, 0],
 ]
 const inFinder = (row: number, column: number) => FINDERS.some(([r, c]) => row >= r && row < r + FINDER && column >= c && column < c + FINDER)
-/** How round a data module is, as a share of its side: soft like a bead, still square enough to scan. */
+/** As a share of its side: soft like a bead, still square enough to scan. */
 const DOT_ROUND = 0.32
-/** The corner square's outer frame, its paper ring and its inner bead: corner radii in modules. */
+/** The outer frame, its paper ring and its inner bead, in modules. */
 const EYE_RADII = [2, 1.2, 1] as const
 
-/** The QR code of the address, made of the app's own shapes (ticket 1233 follow-up): data modules as small rounded beads in
- * ink, the three corner squares as rounded frames around a bead in the accent. Vector in `pdf` (points) when there is one,
- * else drawn on the page's canvas. */
+/** Vector in `pdf` (points) when there is one, else drawn on the page's canvas. */
 function drawQr(context: CanvasRenderingContext2D, box: { x: number; y: number; size: number }, pdf?: PdfContent): void {
   const matrix = qrMatrix(COVER_URL)
   const module = box.size / matrix.length
@@ -91,8 +85,7 @@ function drawQr(context: CanvasRenderingContext2D, box: { x: number; y: number; 
   }
 }
 
-/** The footer, always in color (the Cover page is). With a `pdf` the QR code is drawing in points over the picture; the
- * links to lay over the address and the code come back in layout px. */
+/** Always in color, as the Cover page is. Returns the links to lay over the address and the code, in layout px. */
 export function drawCoverFooter(context: CanvasRenderingContext2D, page: PageSize, words: PrintText, pageNumber: number, pageCount: number, pdf?: PdfContent): PageLink[] {
   const { labels } = words
   const box = coverFooterBox(page)

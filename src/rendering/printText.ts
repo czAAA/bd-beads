@@ -23,7 +23,6 @@ import { pieceFaceOf } from '../domain/pieceFaces'
 import { largeBeadsActs } from './pageOneLayout'
 import { printTones } from '../domain/printTones'
 
-/** One color of Beads needed on paper: its swatch, name, beads and grams. */
 interface PrintedColor {
   hex: string
   name: string
@@ -31,18 +30,17 @@ interface PrintedColor {
   grams?: string
   /** The catalog code, which page 1's Beads needed prints in its own column (it is also in `name`). */
   code?: string
-  /** The color's Swatch letter (ticket 0573), printed on its swatch: every printed chart is lettered (ticket 0914). */
+  /** Every printed chart is lettered. */
   letter?: string
 }
 
-/** A piece of a written row (ticket 1096; PrintWordChart card): words, or a run, its count printed with its bead's swatch
- * (the Swatch letter's), an empty position's swatch when it has no letter. */
+/** Words, or a run: its count printed with its bead's swatch, an empty position's when it has no letter. */
 export type PrintedRunPart = { text: string } | { count: number; letter?: string }
 
-/** The parts a row never wraps apart: a run, a corner pair in its brackets, or a side's last run with the bar after it. */
+/** Never wrapped apart: a run, a corner pair in its brackets, or a side's last run with the bar after it. */
 export type PrintedRunUnit = readonly PrintedRunPart[]
 
-/** One line of the Word chart: its number (`3`, `1&2`) and the rows it holds, the end it starts from and its runs. */
+/** `number` is `3` or `1&2`. */
 export interface PrintedWordRow {
   label: string
   first: number
@@ -51,42 +49,39 @@ export interface PrintedWordRow {
   runs: PrintedRunUnit[]
 }
 
-/** The Word chart as words (ticket 0574), only with Row by row on (ticket 0916). */
+/** Only with Row by row on. */
 interface PrintedWordChart {
   title: string
-  /** The key's last item, "empty", when the Schema has empty positions. */
+  /** The key's last item, when the Schema has empty positions. */
   empty?: string
-  /** The lines on reading the rows: which row is first, even or odd count, (L) and (R), a run. */
   notes: string[]
   rows: PrintedWordRow[]
 }
 
-/** The Export panel's print choices (tickets 0916, 1096), kept on the device: Cover page (on at first) opens the PDF on it,
- * Black and white draws the pages after it in one ink, Large beads keeps every chart bead at 3 mm or more, Row by row adds
- * the Word chart's pages. */
+/** Kept on the device. Cover page (on at first) opens the PDF on it, Black and white draws the pages after it in one
+ * ink, Large beads keeps every chart bead at 3 mm or more, Row by row adds the Word chart's pages. */
 export interface PrintChoices {
   cover?: boolean
   blackAndWhite?: boolean
-  /** Empty grid (ticket 1127, off at first): each empty position its outline and cross, else bare paper. */
+  /** Off at first: an empty position is bare paper. */
   emptyGrid?: boolean
   largeBeads?: boolean
   rowByRow?: boolean
 }
 
-// Everything the PDF and PNG print, worked out as words before drawing (tickets 162, 164); maker's name omitted when
-// empty. It carries the print choices too, so the page count, the File size estimate and the export read one plan.
+// Worked out as words before drawing. It carries the print choices too, so the page count, the File size estimate and
+// the export read one plan.
 export interface PrintText {
-  /** The Frame it prints (ticket 1217). */
   frame: FrameRef
   locale: Locale
-  /** The title: the Frame's name, else the Project's (ticket 0720). */
+  /** The Frame's name, else the Project's. */
   name: string
   techniqueWord: string
   maker: string
   /** "Sep 26, 2026 · 14:32" */
   exportedAt: string
   metaLine: string
-  /** "Miyuki Delica 11/0", after Beads needed's heading (ticket 1096); none for an unknown Bead. */
+  /** "Miyuki Delica 11/0"; none for an unknown Bead. */
   beadName?: string
   colors: PrintedColor[]
   /** "22 colors" */
@@ -95,46 +90,43 @@ export interface PrintText {
   totalBeads: string
   totalGrams?: string
   gramsNote?: string
-  /** Page 1's key's last item, "empty", when the Schema has empty positions (ticket 0963): the chart's cross named. */
+  /** The last item of page 1's key, when the Schema has empty positions: the chart's cross named. */
   empty?: string
   wordChart?: PrintedWordChart
-  /** Large beads (ticket 0916): page 1's layout plans no bead under 3 mm. Only where it acts (ticket 1125): a piece that
-   * prints at 3 mm or more without it never carries it. */
+  /** Only where it acts: a piece that prints at 3 mm or more without it never carries it. */
   largeBeads?: boolean
-  /** Cover page (ticket 1096): the PDF opens on the Cover page, and page 1 is its second page. */
+  /** The PDF opens on the Cover page, and page 1 is its second page. */
   cover?: boolean
-  /** Black and white (ticket 1096): each color's tone as a share of black, the pages after the cover in one ink. */
+  /** Each color's tone as a share of black, by hex, with Black and white on. */
   tones?: Readonly<Record<string, number>>
-  /** Empty grid (ticket 1127): how the charts draw empty positions. */
   emptyGrid?: boolean
   labels: Translations['print']
 }
 
-/** The maker's name in a header: cut with an ellipsis past 32 characters (printed-output.md, The maker's name). */
+/** Cut with an ellipsis past 32 characters. */
 export function headerMaker(maker: string): string {
   return maker.length > 32 ? `${maker.slice(0, 31).trimEnd()}…` : maker
 }
 
 const FIRST_ROW_KEY = { top: 'firstTop', right: 'firstRight', bottom: 'firstBottom', left: 'firstLeft' } as const
 
-/** Where a Custom frame's Word chart starts, as its note (ticket 0594). */
 const START_KEY = { centre: 'firstCentre', point: 'firstPoint', base: 'firstBase', widest: 'firstWidest', lowestWidest: 'firstLowestWidest', loops: 'firstBaseLoops', parts: 'partsThenJoins' } as const
 
-/** Where the Word chart's line on runs draws a bead (ticket 1096): an outlined swatch with the letter C. */
+/** Where the Word chart's line on runs draws a bead: an outlined swatch with the letter C. */
 export const RUN_NOTE_BEAD = '\ufffc'
 
-/** Each run on its own: its count and its bead, `2 ▢` (ticket 1096; it was `2C, 1A, 3×`, ticket 0574). */
+/** `2 ▢`: the count and its bead. */
 function runUnits(runs: readonly WordRun[]): PrintedRunUnit[] {
   return runs.map((run) => [{ count: run.count, ...(run.letter ? { letter: run.letter } : {}) }])
 }
 
-/** A pair's beads in brackets, `(2 ▢)` or `(1 ▢ 1 ▢)` (ticket 0873), kept together; none for no pair. */
+/** `(2 ▢)` or `(1 ▢ 1 ▢)`, kept together; none for no pair. */
 function pairUnits(runs: readonly WordRun[]): PrintedRunUnit[] {
   return runs.length > 0 ? [[{ text: '(' }, ...runUnits(runs).flat(), { text: ')' }]] : []
 }
 
-/** A round side by side (ticket 0873): each side its corner pair in brackets, then its singles' runs, the sides apart at
- * a `|` kept with the side it ends. */
+/** Each side its corner pair in brackets, then its singles' runs, the sides apart at a `|` kept with the side it
+ * ends. */
 function sidesUnits(sides: readonly WordSide[]): PrintedRunUnit[] {
   return sides.flatMap(({ corner, singles }, index) => {
     const units = [...pairUnits(corner), ...runUnits(singles)]
@@ -143,22 +135,20 @@ function sidesUnits(sides: readonly WordSide[]): PrintedRunUnit[] {
   })
 }
 
-/** A Kite row (ticket 0874): its runs up to the middle pair, the pair in brackets as a corner pair is, then the rest. */
+/** A Kite row: its runs up to the middle pair, the pair in brackets as a corner pair is, then the rest. */
 function spineUnits({ before, pair, after }: WordSpine): PrintedRunUnit[] {
   return [...runUnits(before), ...pairUnits(pair), ...runUnits(after)]
 }
 
-/** A line's runs, led by a Custom frame's pass in words ("Round 3:"), or the pass alone where it lists no beads (a join). */
+/** Led by a Custom frame's pass in words ("Round 3:"), or the pass alone where it lists no beads (a join). */
 function rowUnits(step: string | undefined, runs: PrintedRunUnit[]): PrintedRunUnit[] {
   if (!step) return runs
   return runs.length > 0 ? [[{ text: `${step}:` }], ...runs] : [[{ text: step }]]
 }
 
-/** The Word chart's words in the app's language; letters and numbers stay as they are. A Custom frame's line names its
- * round, row, part or join before its runs (ticket 0594). */
+/** Letters and numbers stay as they are. A Custom frame's line names its round, row, part or join before its runs. */
 function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], steps: Translations['rowProgress']): PrintedWordChart {
-  // Where the first row is, by its number: the ruler's, so a Schema worked from the bottom or the right starts at its
-  // last row (ticket 1129).
+  // By the ruler's number, so a Schema worked from the bottom or the right starts at its last row.
   const notes = [chart.start ? t[START_KEY[chart.start]] : fillBlanks(t[FIRST_ROW_KEY[chart.firstEdge]], { row: chart.rows[0]?.number ?? 1 })]
   if (!chart.marked && !chart.start) notes.push(t.loomRead)
   if (chart.count) notes.push(chart.count === 'even' ? t.evenCount : t.oddCount)
@@ -181,7 +171,7 @@ function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], 
   }
 }
 
-/** A Kaleidocycle's Word chart says, after where it starts, that it is one face of the piece (ticket 0876). */
+/** A Kaleidocycle's Word chart is one face of the piece. */
 function withFaceNote(chart: PrintedWordChart, project: Project, t: Translations['print']['wordChart'], ref: FrameRef): PrintedWordChart {
   const face = pieceFaceOf(frameById(project, ref)?.shape)
   if (!face) return chart
@@ -189,14 +179,13 @@ function withFaceNote(chart: PrintedWordChart, project: Project, t: Translations
   return { ...chart, notes: [...chart.notes.slice(0, 1), note, ...chart.notes.slice(1)] }
 }
 
-/** The words an export prints; the maker's name is the Project's own, and empty prints none (ADR 0060). The Word chart
- * follows Row by row, never Letters (ticket 0916). */
+/** An empty maker's name prints none (ADR 0060). The Word chart follows Row by row, never Letters. */
 export function printText(shown: Project, t: Translations, locale: Locale, at: Date, choices: PrintChoices = {}, ref: FrameRef): PrintText {
-  // Named by the Frame's own turn alone, as the export draws it (ticket 1186).
+  // Named by the Frame's own turn alone, as the export draws it.
   const project = withLaidTurn(shown, undefined, ref)
   const bead = resolveProjectBead(project)
   const maker = (project.makerName ?? '').trim()
-  // The tech line gives the trimmed size (ticket 1128): the box round the Frame's beads, measured as a Frame of that size.
+  // The tech line gives the trimmed size: the box round the Frame's beads, measured as a Frame of that size.
   const box = paintedFrameBox(project, ref)
   const measured = box ? withFrameSheet(project, { ...frameById(project, ref)!, columns: box.columns, rows: box.rows }, { frame: ref }) : project
   const { columns, rows } = shownDimensions(measured, ref)
@@ -244,7 +233,7 @@ export function printText(shown: Project, t: Translations, locale: Locale, at: D
       perGram && bead
         ? `${fillBlanks(t.print.gramsNote, { count: groupThousands(perGram, locale), bead: `${formFactorName(bead.formFactor)} ${bead.size}` })} ${t.print.spares}`
         : undefined,
-    // The key names the cross only while the chart draws it: Empty grid on (ticket 1140).
+    // The key names the cross only while the chart draws it.
     ...(choices.emptyGrid && hasEmptyPositions(project, ref) ? { empty: t.print.wordChart.empty } : {}),
     wordChart: wordChart && withFaceNote(wordChartText(wordChart, t.print.wordChart, t.rowProgress), project, t.print.wordChart, ref),
     ...(choices.cover ? { cover: true } : {}),
@@ -252,6 +241,6 @@ export function printText(shown: Project, t: Translations, locale: Locale, at: D
     ...(choices.emptyGrid ? { emptyGrid: true } : {}),
     labels: t.print,
   }
-  // Large beads only where it makes the beads bigger (ticket 1125): a remembered "on" does nothing on a small piece.
+  // Only where it makes the beads bigger: a remembered "on" does nothing on a small piece.
   return choices.largeBeads && largeBeadsActs(project, text) ? { ...text, largeBeads: true } : text
 }

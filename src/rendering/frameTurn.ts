@@ -1,15 +1,13 @@
 import type { Box } from '../domain/weaveGeometry'
 
-// Rotate Frame seen turning (ticket 1016; interaction-and-motion.md, Rotate Frame): the Frame as it was drawn turns a
-// quarter clockwise about its middle over the Frame drawn turned, which shows once it has. Its CSS twin in
+// The Frame as it was drawn turns over the Frame drawn turned, which shows once it has. Its CSS twin in
 // design-values.css is held to this by frameTurn.test.ts.
 
-/** How long the Frame is seen turning, in ms (`--frame-turn-duration`, on `--ease-standard`). */
+/** `--frame-turn-duration`, on `--ease-standard`. */
 export const FRAME_TURN_MS = 150
 
-/** What one frame of the turn is drawn from: a copy of the beads' canvas as it was before the press, the Frame's box in
- * it and the box it lies in now, the paper under the Frame, how far the turn has gone (0 to 1, eased), and where the
- * canvas lies in the drawing area and at what density. */
+/** `image` is a copy of the beads' canvas as it was before the press, `from` the Frame's box in it, `to` the box it
+ * lies in now; `progress` runs from 0 to 1, eased. */
 export interface FrameTurnFrame {
   image: CanvasImageSource
   from: Box
@@ -22,9 +20,8 @@ export interface FrameTurnFrame {
   bitmap: { width: number; height: number }
 }
 
-/** Draws one frame of the turn on a canvas laid as the beads' canvas is: the box the Frame lies in now covered with its
- * paper, so the Frame drawn turned is not seen twice, and the Frame as it was turned `progress` of a quarter about its
- * middle, which slides to the middle it has now. */
+/** The box the Frame lies in now is covered with its paper first, so the Frame drawn turned is not seen twice; the
+ * turning one's middle slides to the middle it has now. */
 export function drawFrameTurn(context: CanvasRenderingContext2D, { image, from, to, paper, progress, origin, ratio, bitmap }: FrameTurnFrame): void {
   context.setTransform(1, 0, 0, 1, 0, 0)
   context.clearRect(0, 0, bitmap.width, bitmap.height)

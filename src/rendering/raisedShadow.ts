@@ -13,18 +13,16 @@ import type { DrawnProject } from './projectRenderer'
 import { geometryDrawnAlone, type Space } from './space'
 import { joinedTouching } from './touchingCells'
 
-// The shadows raised beads lie on (BeadBoard card): a hard one under the current pass, drawn by the overlay (tickets 1032,
-// 1271), and a blurred one round and below the rows marked done, drawn with the Frame's beads (tickets 1251, 1266).
+// A hard shadow under the current pass, drawn by the overlay, and a blurred one round and below the rows marked done,
+// drawn with the Frame's beads.
 
-/** The shadow under raised beads (tickets 1032, 1271, BeadBoard card): the done rows' blur (a CSS `blur()`), the fall in
- * px at 100% zoom, on the screen whatever the turn, and its black's opacity in each look. */
+/** `blur` is the done rows' (a CSS `blur()`); `down` is in px at 100% zoom, on the screen whatever the turn. */
 const RAISED_SHADOW = { blur: 5, down: 2, opacity: { dark: 0.72, light: 0.24 } } as const
 
 /** Further than any Frame reaches in its own px: the outer edge of the cut round the done rows' shadow. */
 const OUTSIDE_PX = 1e7
 
-/** Whether a layer drawn at `deviceScale` casts shadows: light and dark on screen only, told by the full look's own-color
- * rim, and not the draft look. */
+/** Light and dark on screen only, told by the full look's own-color rim, and not the draft look. */
 export function showsShadow(deviceScale: number, theme: ProjectTheme): boolean {
   return !!theme.ownColorRim && !drawsDraft(deviceScale)
 }
@@ -33,8 +31,7 @@ function shadowColorOf(theme: ProjectTheme): string {
   return `rgba(0, 0, 0, ${RAISED_SHADOW.opacity[lookSideOf(theme.canvas)]})`
 }
 
-/** The current pass's hard shadow (ticket 1271): the shapes `trace` adds to the path, filled once in see-through black,
- * moved down the screen by the fall whatever the layer's turn. No blur, so nothing for Safari to be slow over. */
+/** Moved down the screen whatever the layer's turn. No blur, so nothing for Safari to be slow over. */
 export function dropShadow(context: DrawingContext, deviceScale: number, theme: ProjectTheme, trace: () => void): void {
   const { a = 1, b = 0, c = 0, d = 1, e = 0, f = 0 } = context.getTransform()
   context.save()
@@ -43,14 +40,13 @@ export function dropShadow(context: DrawingContext, deviceScale: number, theme: 
   trace()
   context.fillStyle = shadowColorOf(theme)
   context.fill()
-  // Emptied: WebKit moves the current path again at every later change of transform (ticket 1265).
+  // Emptied: WebKit moves the current path again at every later change of transform.
   context.beginPath()
   context.restore()
 }
 
-/** Casts the one blurred shadow of the shapes `trace` adds to the path, moved by what it is given. They lie left of the device's
- * pixels, past the rightmost of `corners`, and the shadow is cast back, so only the shadow shows (Safari took seconds
- * over a blurred path of many shapes: ticket 1030). */
+/** The shapes `trace` adds lie left of the device's pixels, past the rightmost of `corners`, and the shadow is cast
+ * back, so only the shadow shows (Safari took seconds over a blurred path of many shapes). */
 function castShadow(context: DrawingContext, corners: readonly LayoutPoint[], deviceScale: number, theme: ProjectTheme, trace: (dx: number, dy: number) => void): void {
   const m = context.getTransform()
   const { a = 1, b = 0, c = 0, d = 1, e = 0 } = m
@@ -69,12 +65,11 @@ function castShadow(context: DrawingContext, corners: readonly LayoutPoint[], de
   context.shadowOffsetX = aside
   context.shadowOffsetY = RAISED_SHADOW.down * deviceScale
   context.fill()
-  // Emptied: WebKit moves the current path again at every later change of transform (ticket 1265).
+  // Emptied: WebKit moves the current path again at every later change of transform.
   context.beginPath()
   context.restore()
 }
 
-/** Adds loops to the path as straight edges, moved by (dx, dy). */
 function traceLoops(context: DrawingContext, loops: readonly Loop[], dx = 0, dy = 0): void {
   for (const loop of loops) {
     loop.forEach(({ x, y }, at) => context[at === 0 ? 'moveTo' : 'lineTo'](x + dx, y + dy))
@@ -82,18 +77,16 @@ function traceLoops(context: DrawingContext, loops: readonly Loop[], dx = 0, dy 
   }
 }
 
-/** The area of the passes marked done: the outline round it on a grid, upright or turned; on a Custom frame, whose beads
- * lie at their panels' angles and have no simple outline, its beads one by one. */
+/** The outline round it on a grid, upright or turned; a Custom frame's beads lie at their panels' angles and have no
+ * simple outline, so its beads one by one. */
 interface DoneArea {
   outline: Loop[]
   beads: TurnedCell[]
 }
 
-/** A pass position lying at its own angle. */
 type TurnedCell = PassCell & { turned: Turn }
 
-/** Each Frame's done area, kept while its sheet, place and pointer stay: a pan draws the Frame again and must not walk
- * its done beads (ticket 1251). */
+/** Kept while a Frame's sheet, place and pointer stay: a pan draws the Frame again and must not walk its done beads. */
 const doneAreas = new Map<FrameRef, { key: string; area: DoneArea }>()
 
 function doneAreaOf(project: DrawnProject, space: Space, ref: FrameRef): DoneArea | undefined {
@@ -112,14 +105,13 @@ function doneAreaOf(project: DrawnProject, space: Space, ref: FrameRef): DoneAre
   return area
 }
 
-/** A turned bead's box, `by` px larger on every side, as a loop with its corners cut for the bead drawn there, turned in
- * its points. */
+/** `by` px larger on every side, its corners cut for the bead drawn there, turned in its points. */
 function beadLoop(bead: TurnedCell, by: number, theme: ProjectTheme): Loop {
   const grown = raisedBy(bead, by)
   return inLayer(grown.turned, cutCorners(boxLoop(grown), turnedCornerOf(grown, theme)))
 }
 
-/** The done area's straight-edged loops `by` px larger than its beads' boxes, each corner cut for the one drawn there. */
+/** `by` px larger than its beads' boxes, each corner cut for the one drawn there. */
 function loopsOf({ outline, beads }: DoneArea, by: number, weave: Weave, theme: ProjectTheme): Loop[] {
   const corner = drawnCornerOf(weave, by, theme)
   return [
@@ -128,9 +120,8 @@ function loopsOf({ outline, beads }: DoneArea, by: number, weave: Weave, theme: 
   ]
 }
 
-/** The shadow under the rows marked done (ticket 1251), drawn over the Frame's beads, whose px are `scale` of the
- * context's: cast from the done area's outline and cut to outside it, so it lies round and below the area and the faded
- * beads show as they are. Straight edges alone, so its cost grows with the area's edge (ADR 0104). */
+/** Drawn over the Frame's beads, whose px are `scale` of the context's: cut to outside the done area's outline, so
+ * the faded beads show as they are. Straight edges alone, so its cost grows with the area's edge (ADR 0104). */
 export function drawDoneShadow(context: DrawingContext, project: DrawnProject, space: Space, ref: FrameRef, deviceScale: number, theme: ProjectTheme, scale = 1): void {
   if (!showsShadow(deviceScale, theme)) return
   const area = doneAreaOf(project, space, ref)

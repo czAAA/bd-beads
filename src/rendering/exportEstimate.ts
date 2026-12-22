@@ -10,52 +10,47 @@ import { pdfPageCount } from './wordChartPages'
 import { withLaidTurn } from '../domain/framePlacement'
 import { beadsOfLayer, frameById } from '../domain/layerRecord'
 
-// The File size estimate (tickets 0588, 0914, 0915, 1096, ADR 0076): each page by its kind and content, every figure lifted to sit at or
-// above 65 real Projects measured on 2026-10-27 (8 to 237 beads a side, 1 to 300 colors, three Techniques), so never below
-// the file. Content it cannot see (noise, one bead on a big empty board) can leave a file well under it.
+// Every figure is lifted to sit at or above 65 real Projects measured on 2026-10-27 (8 to 237 beads a side, 1 to 300
+// colors, three Techniques). Content it cannot see (noise, one bead on a big empty board) can leave a file well under
+// it.
 
-/** What an export is made of, read once from the Project and its words: the estimates of each format and dpi come from it. */
 export interface ExportFacts {
-  /** Colors in Beads needed. */
+  /** In Beads needed. */
   colors: number
-  /** The printed chart's cells (trimmed to the beads, ticket 1128) and the beads on it, and where a bead's color differs
-   * from the next below or to the right. */
+  /** The trimmed chart's cells, the beads on it, and where a bead's color differs from the next below or to the
+   * right. */
   cells: number
   filled: number
   edges: number
-  /** The empty positions that carry a cross (and a square chart's cell line): all of them with Empty grid on, else none
-   * (ticket 1127). */
+  /** All the empty positions with Empty grid on, else none. */
   crosses: number
-  /** Page 1 (ticket 0914): the colors its Beads needed lists, and the overview's zoom when the chart is cut into parts; the
-   * list pages after it, with the colors on each. */
+  /** Page 1's Beads needed colors, the overview's zoom when the chart is cut into parts, and the colors on each list
+   * page after it. */
   pageOneColors: number
   overviewZoom?: number
   lists: number[]
-  /** The Cover page's zoom, the picture's whatever the switch says, and whether the PDF opens on it (ticket 1096). */
+  /** The zoom is the picture's whatever the switch says; the PDF opens on the Cover page only with it on. */
   coverZoom: number
   pdfCover: boolean
   /** The chart pages after page 1, and the area of every part of the chart, on page 1 or on them, in grid units. */
   sheets: number
   partArea: number
-  /** The Word chart: its pages, rows and characters in the rows (0 without Row by row, ticket 0916). */
+  /** 0 without Row by row. */
   wordPages: number
   wordRows: number
   wordChars: number
-  /** The PDF's pages, all of the above (pdfPageCount): the Printable chart row's count. */
   pdfPages: number
-  /** Whether Large beads changes this export (ticket 1125), so the Export rows offer it: on, the words carry it only
-   * where it acts; off, the plan prints a bead under 3 mm. */
+  /** On, the words carry Large beads only where it acts; off, the plan prints a bead under 3 mm. */
   largeBeadsActs: boolean
 }
 
-/** One export's size: its bytes and how many files (PNG, always one) or pages (PDF) it comes to. */
+/** `count` is files (PNG, always one) or pages (PDF). */
 export interface SizeEstimate {
   bytes: number
   count: number
 }
 
-/** How many beads there are, and where a bead's color differs from its right-hand or lower neighbor (an empty position
- * counts as a color). The cost of a page of beads follows these, not the Frame's size. */
+/** An empty position counts as a color. The cost of a page of beads follows these, not the Frame's size. */
 function beadsOf(frame: Pick<Rect, 'rows' | 'columns'>, beads: BeadMap): { filled: number; edges: number } {
   const at = new Map<number, string>()
   forEachBead(beads, (row, column, hex) => at.set(row * frame.columns + column, hex))
@@ -68,22 +63,19 @@ function beadsOf(frame: Pick<Rect, 'rows' | 'columns'>, beads: BeadMap): { fille
   return { filled: at.size, edges }
 }
 
-/** How many cells an area of the displayed chart holds. */
 function cellsIn(area: TrimmedArea): number {
   return (area.lastAcross - area.firstAcross + 1) * (area.lastDown - area.firstDown + 1)
 }
 
-/** What a run's swatch weighs on a Word chart page, in characters of its text (ticket 1096). */
+/** What a run's swatch weighs on a Word chart page, in characters of its text. */
 const SWATCH_CHARACTERS = 8
 
-/** A Word chart row's characters: its words and counts, each swatch as `SWATCH_CHARACTERS`. */
 function rowCharacters(row: PrintedWordRow): number {
   const characters = (part: PrintedWordRow['runs'][number][number]) => ('text' in part ? part.text.length : String(part.count).length + SWATCH_CHARACTERS)
   return row.runs.flat().reduce((sum, part) => sum + characters(part), 0)
 }
 
-/** The facts of an export of this Project in these words, or nothing without a Frame; by the Frame's own turn alone, as
- * the export draws it (`withLaidTurn`, ticket 1186). */
+/** By the Frame's own turn alone, as the export draws it (`withLaidTurn`). */
 export function exportFacts(shown: Project, words: PrintText, ref: FrameRef): ExportFacts | undefined {
   const project = withLaidTurn(shown, undefined, ref)
   const frame = frameById(project, ref)
@@ -114,28 +106,27 @@ export function exportFacts(shown: Project, words: PrintText, ref: FrameRef): Ex
   }
 }
 
-/** The figures at the dpi, read between the three the exports are drawn at. */
+/** Read between the three dpi the exports are drawn at. */
 function atDpi(figures: Readonly<Record<150 | 300 | 450, readonly number[]>>, dpi: number): number[] {
   const [low, high] = dpi <= 300 ? ([150, 300] as const) : ([300, 450] as const)
   const t = Math.min(1, Math.max(0, (dpi - low) / (high - low)))
   return figures[low].map((value, index) => value + (figures[high][index]! - value) * t)
 }
 
-/** How much taller the Cover's board usually is than `print-cover-board`: it takes the room a short title block leaves (ticket 1233 follow-up). */
+/** Over `print-cover-board`: the board takes the room a short title block leaves. */
 const COVER_BOARD_GROWTH = mm(10)
 
-/** The overview's bytes at a dpi (page 1 of a piece cut into parts; measured on the Cover page it began as, 2026-10-30): a
- * constant, the colors it lists, the board's cells, the beads and their edges, and the crosses on empty positions (ticket
- * 0719), the last four each by the bead's size on the page. */
+/** Measured 2026-10-30: a constant, the colors it lists, the board's cells, the beads and their edges, and the
+ * crosses on empty positions, the last four each by the bead's size on the page. */
 const OVERVIEW_BYTES = {
   150: [22_755, 5_637, 31.54, 59.12, 66.82, 130],
   300: [83_519, 9_703, 38.82, 116.38, 132.67, 340],
   450: [155_841, 23_447, 45.09, 140.36, 143.94, 540],
 } as const
 
-/** The Cover page's bytes, PDF and picture (tickets 1096, 1141; constants raised in 1233 for the footer's QR code and text, and again for its rounded QR and the taller board; 15 pieces measured 2026-11-20 at each dpi, 5 × 5 to 250 × 250,
- * 1 to 90 colors): a constant, then by the bead's size in device px: the beads, their area, the color edges, the edges again
- * by the bead's size up to `COVER_SHORT_EDGE_MM`, and the area by the colors (up to 100). */
+/** 15 pieces measured 2026-11-20 at each dpi, 5 × 5 to 250 × 250, 1 to 90 colors: a constant, then by the bead's
+ * size in device px: the beads, their area, the color edges, the edges again by the bead's size up to
+ * `COVER_SHORT_EDGE_MM`, and the area by the colors (up to 100). */
 const COVER_PAGE_BYTES = {
   150: [155_000, 0, 0.0794, 0, 0.292, 2.02],
   300: [350_000, 0.63, 0, 0.898, 0.225, 0.462],
@@ -154,14 +145,14 @@ function coverBytes(facts: ExportFacts, dpi: number, zoom: number): number {
   return full * BEADS_PACKED
 }
 
-/** A page of words packed to 256 colors weighs about half its 300 dpi full-color figures below, and a page of beads packed
- * with row filters about four fifths of its figures (ticket 1142, measured 2026-11-21). */
+/** Packed to 256 colors, a page of words weighs about half its 300 dpi full-color figures below, and a page of beads
+ * packed with row filters about four fifths of its figures (measured 2026-11-21). */
 const WORDS_PACKED = 0.5
-/** With this many Project colors on a page, its 256 colors no longer hold them and the smoothing shades: it stays full color. */
+/** Past this many Project colors a page's 256 no longer hold them and the smoothing shades: it stays full color. */
 const WORDS_FULL_COLOR_AT = 90
 const BEADS_PACKED = 0.8
 
-/** What a page of text costs at a dpi, against 300 (the figures below). */
+/** Against 300 dpi, the figures below. */
 const TEXT_AT_DPI = { 150: [0.46], 300: [1], 450: [1.74] } as const
 
 function textAtDpi(dpi: number, colors = 0): number {
@@ -172,33 +163,32 @@ function textAtDpi(dpi: number, colors = 0): number {
 /** At 300 dpi: a list page of Beads needed. */
 const LIST_BASE = 60_000
 const LIST_PER_COLOR = 4_400
-/** The PDF's page 1 as a chart (at 300 dpi): the picture of its text, and each color of its Beads needed table. */
+/** At 300 dpi: the picture of page 1's text when it holds the chart, and each color of its Beads needed table. */
 const PAGE_ONE_BASE = 110_000
 const PAGE_ONE_PER_COLOR = 4_400
-/** A chart page's picture of its text (at 300 dpi), and its drawing: a constant, the beads and the grid's area. */
+/** At 300 dpi: the picture of a chart page's text, and its drawing: a constant, the beads and the grid's area. */
 const CHART_PICTURE = 92_400
 const CHART_DRAWING = 4_400
 const CHART_PER_BEAD = 11.2
 const CHART_PER_AREA = 6.6
-/** A Word chart page at 300 dpi: a constant, its key by the colors, then the rows and the characters in them. */
+/** At 300 dpi: a constant, the key by the colors, then the rows and the characters in them. */
 const WORD_PAGE = 73_700
 const WORD_PAGE_PER_COLOR = 2_600
 const WORD_COLORS = 300
 const WORD_PER_ROW = 4_460
 const WORD_PER_CHARACTER = 113
-/** What a PNG's header and end, and a PDF's page object and stream headers, add to a page. */
+/** A PNG's header and end; a PDF's page object and stream headers. */
 const PNG_OVERHEAD = 200
 const PDF_PAGE_OVERHEAD = 2_000
 
-/** The overview's bytes at a dpi, with its board at `zoom`; an empty position carries its cross with Empty grid on
- * (tickets 0719, 0818, 1127). */
+/** An empty position carries its cross only with Empty grid on. */
 function overviewBytes(facts: ExportFacts, dpi: number, zoom: number): number {
   const [base, perColor, perCell, perBead, perEdge, perCross] = atDpi(OVERVIEW_BYTES, dpi) as [number, number, number, number, number, number]
   const board = (perCell * facts.cells + perBead * facts.filled + perEdge * facts.edges + perCross * facts.crosses) * zoom
   return (base + perColor * facts.pageOneColors + board) * BEADS_PACKED + PAGE_ONE_PER_COLOR * textAtDpi(dpi, facts.pageOneColors) * facts.pageOneColors
 }
 
-/** Page 1's picture at a dpi: the overview, or the text round the chart (the chart itself is drawing). */
+/** The overview, or the text round the chart: the chart itself is drawing. */
 function pageOneBytes(facts: ExportFacts, dpi: number): number {
   if (facts.overviewZoom !== undefined) return overviewBytes(facts, dpi, facts.overviewZoom)
   return (PAGE_ONE_BASE + PAGE_ONE_PER_COLOR * facts.pageOneColors) * textAtDpi(dpi, facts.pageOneColors)
@@ -208,14 +198,12 @@ function listBytes(lists: number[], dpi: number): number {
   return lists.reduce((sum, colors) => sum + (LIST_BASE + LIST_PER_COLOR * colors) * textAtDpi(dpi, colors), 0)
 }
 
-/** The PNG: the Cover page as one picture drawn at `dpi` (ticket 1096). */
 export function estimatePng(facts: ExportFacts, dpi: number): SizeEstimate {
   return { bytes: Math.ceil(coverBytes(facts, dpi, facts.coverZoom) + PNG_OVERHEAD), count: 1 }
 }
 
-/** The PDF: the Cover page as a picture (ticket 1096), page 1 (the chart as drawing over a picture of its text, or the
- * overview as a picture), its list pages and the Word chart as pictures drawn at `dpi`, and its chart pages vector over a
- * picture of their text (ticket 0914). */
+/** The Cover page, page 1's text or overview, the list pages and the Word chart are pictures at `dpi`; the chart
+ * pages are vector over a picture of their text. */
 export function estimatePdf(facts: ExportFacts, dpi: number): SizeEstimate {
   const text = textAtDpi(dpi, facts.colors)
   const count = facts.pdfPages

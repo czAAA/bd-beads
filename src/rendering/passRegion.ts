@@ -3,8 +3,7 @@ import { type Layered, frameById } from '../domain/layerRecord'
 import { frameRowOrder, rowProgressPosition } from '../domain/rowProgress'
 import type { Region, SurfaceView } from './surfaceView'
 
-/** Where the current pass lies in the view, with a row of context either side (ticket 0934): what
- * a row move and Show row bring into view. Past the last pass it is the last, as the counter shows; read from the beads'
+/** With a row of context either side. Past the last pass it is the last, as the counter shows; read from the beads'
  * middles, so a Custom frame's round is found where its layout puts it. None without a Frame. */
 export function currentPassRegion(project: Layered, surface: SurfaceView, ref: FrameRef): Region | undefined {
   const frame = frameById(project, ref)

@@ -47,12 +47,10 @@ import { beadsOfLayer, firstFrameId, type Layered, quarterTurnOf, frameById } fr
 import { drawReference, EMPTY_BEAD_OPACITY, type DrawnReference } from './referenceImage'
 import { blockAround, drawDraftBlock, drawsDraft, keptDraft, layDraft, type DraftImageOf, type DraftPainter } from './draftRenderer'
 
-// The Project renderer (CONTEXT.md, ADR 0018): the one place that draws a Project's cells for any Technique. Grid space
-// is px at zoom 1; the region asked for is in displayed space (zoomed, rotated, ticket 171), so cost follows what is in
-// view. A `Space` (space.ts, ADR 0026) says whether it draws the Frame alone from the origin or on the Canvas.
+// Grid space is px at zoom 1; the region asked for is in displayed space (zoomed, rotated), so cost follows what is in
+// view. A `Space` says whether it draws the Frame alone from the origin or on the Canvas.
 
-/** The rows and columns of beads touching a stretch of grid space; a layer's row 0 is an unshifted one.
- * @internal Tests check which beads a view draws on its own. */
+/** A layer's row 0 is an unshifted one. @internal Tests check which beads a view draws on its own. */
 export function visibleBeads(
   weave: Weave,
   columns: number,
@@ -70,97 +68,88 @@ export function visibleBeads(
   }
 }
 
-// The beads touching a stretch of grid space on a Canvas (ADR 0026): as visibleBeads, but unbounded, so indices may be
-// negative.
+// Unbounded, so indices may be negative.
 function visibleBeadsOpen(weave: Weave, area: { left: number; right: number; top: number; bottom: number }): VisiblePositions {
   const cell = cellSizePx(weave.technique, weave.cell)
   return describeWeave(weave).visible(area, cell.width, cell.height)
 }
 
-/** The beads in view of a space: with no edge on the Canvas, and within the Project otherwise. `origin` is where the
- * layer's first position sits in the space's grid px (a Frame laid over the Canvas, ticket 492), and `scale` how many
- * grid px one of its own is (its Bead's size, ticket 0665). The overlay culls by it too (ticket 0675). */
+/** `origin` is where the layer's first position sits in the space's grid px (a Frame laid over the Canvas), and
+ * `scale` how many grid px one of its own is (its Bead's size). The overlay culls by it too. */
 export function visibleBeadsInSpace(weave: Weave, space: Space, region: Region, zoom: number, rotation: Rotation, origin: { x: number; y: number } = { x: 0, y: 0 }, scale = 1): VisiblePositions {
   const seen = regionInGridSpace(space.extent, region, zoom, rotation)
   const area = { left: (seen.left - origin.x) / scale, right: (seen.right - origin.x) / scale, top: (seen.top - origin.y) / scale, bottom: (seen.bottom - origin.y) / scale }
   return space.open ? visibleBeadsOpen(weave, area) : visibleBeads(weave, space.columns, space.rows, area)
 }
 
-/** The parts of a Project the renderer reads. */
 export type DrawnProject = Layered
 
 export interface RenderInput {
-  // The Project to draw: its beads, Frame, Technique, rotation and Row progress (finished rows are drawn faded).
-  // Anything shaped like one will do: the Convert image preview draws a block of beads that is not a saved Project.
+  // Anything shaped like a Project will do: the Convert image preview draws a block of beads that is not a saved
+  // Project.
   project: DrawnProject
-  /** Where its positions live, from `spaceOf`: handed to the overlay as well, so both agree where a position is. */
+  /** From `spaceOf`: handed to the overlay as well, so both agree where a position is. */
   space: Space
-  // The part of the displayed Project to draw, in displayed px: from its top-left corner in Frame-only space, how far
-  // the canvas has been moved on the Canvas. The surface is this big.
+  // In displayed px: from its top-left corner in Frame-only space, how far the canvas has been moved on the Canvas. The
+  // surface is this big.
   region: Region
-  /** How much the Project is enlarged by; 1 is a bead 20px across. */
+  /** 1 is a bead 20px across. */
   zoom: number
-  /** Device pixels per CSS pixel of the surface, so beads stay crisp on a high-density screen. Defaults to 1. */
+  /** Device pixels per CSS pixel of the surface. Defaults to 1. */
   pixelRatio?: number
   theme?: ProjectTheme
-  /** The look the Frame is drawn in, on its own Background (ticket 0666); defaults to `theme`, as an export's does. */
+  /** On the Frame's own Background; defaults to `theme`, as an export's does. */
   frameTheme?: ProjectTheme
-  // Draw finished rows at their normal color (ticket 352): while the pointer hovers a finished row, or after a tap on a
-  // finished row. Off, they are dimmed.
+  // Draws finished rows at their normal color: while the pointer hovers one, or after a tap on one. Off, they are
+  // dimmed.
   showFinished?: boolean
-  // Whether Row progress is drawn: finished rows faded, the current one raised. Defaults to `rowProgressOn(project, ref)`;
-  // an export, a chart that shows every bead as it is, passes false (ticket 434).
+  // Finished rows faded, the current one raised. Defaults to `rowProgressOn(project, ref)`; an export, a chart that
+  // shows every bead as it is, passes false.
   rowMarks?: boolean
   // Redraw only these rows: their whole band is cleared and redrawn, so edits do not pile up anti-aliasing on rounded
   // beads.
   rows?: { first: number; last: number }
-  // How many positions wide the keep-out margin is drawn (ticket 459): the surface widens it when zoomed out. Defaults
-  // to `MARGIN`.
+  // In positions: the surface widens it when zoomed out. Defaults to `MARGIN`.
   margin?: number
-  /** The expanded Frame's paper (MarginSheet card, Expand the Frame; tickets 1169, 1260): its box in grid px, drawn at
-   * scale 1 with no inner border in place of the 4-position sheet. The keep-out margin is unchanged. */
+  /** Its box in grid px, drawn at scale 1 with no inner border in place of the margin sheet. The keep-out margin is
+   * unchanged. */
   expandedPaper?: ExpandedPaper
-  /** A Frame is expanded (ticket 1291): the Canvas's surface is bare paper, nothing of the Canvas drawn on it. */
+  /** While a Frame is expanded: the Canvas's surface is bare paper. */
   canvasHidden?: boolean
-  // How one bead is drawn. Defaults to today's look; a richer one is handed in here, and never has to know about rows,
-  // zoom, rotation or what is on screen.
+  // Never has to know about rows, zoom, rotation or what is on screen.
   drawBead?: BeadDrawer
-  /** The Swatch letter of each color by hex (ticket 0573): given, the Frame's beads carry their letter. Absent, none. */
+  /** By hex. Absent, the Frame's beads carry none. */
   letters?: Readonly<Record<string, string>>
-  /** The same for the Canvas's own beads (ticket 1092), by its own Letters switch; none in the draft look. */
+  /** For the Canvas's own beads, by its own Letters switch; none in the draft look. */
   canvasLetters?: Readonly<Record<string, string>>
-  // Draw each layer as one draft image where its beads are too small to show their look (ticket 0676): the editor's
-  // surface. An export or a picture keeps every bead's look at any size.
+  // Each layer is one draft image where its beads are too small to show their look: the editor's surface. An export or
+  // a picture keeps every bead's look at any size.
   draftWhenSmall?: boolean
-  /** Fill an open Canvas in its Background before drawing, so the drawing hides the empty-canvas look the editor's
-   * surface lays under it (ticket 0717). Elsewhere the Canvas stays clear. */
+  /** Fills an open Canvas in its Background before drawing, so the drawing hides the empty-canvas look the editor's
+   * surface lays under it. Elsewhere the Canvas stays clear. */
   opaque?: boolean
-  /** Draw the empty Canvas's Position marks (the default). The stand-in a pan shows leaves them to the empty-canvas
-   * look under it, which draws them sharp (ticket 0732). */
+  /** On by default. The stand-in a pan shows leaves them to the empty-canvas look under it, which draws them sharp. */
   positionMarks?: boolean
-  /** The reference image (ticket 0790): drawn over every layer's Background and tonal tiles and under every bead
-   * (ticket 1008); where outlines are drawn instead (high contrast, the draft look) they lie over it and the Frame's
-   * empty beads are see-through. Only the editor's surface hands one in, so no export, thumbnail or example prints it. */
+  /** Over every layer's Background and tonal tiles and under every bead; where outlines are drawn instead (high
+   * contrast, the draft look) they lie over it and the Frame's empty beads are see-through. Only the editor's
+   * surface hands one in, so no export, thumbnail or example prints it. */
   reference?: DrawnReference
-  /** Draw a Frame's part over what its surface already holds, clearing only round its sheet (ticket 1219): one of
-   * several Frames on one surface, drawn after the first or again on its own. Only with a Frame `layer`, no band. */
+  /** Draws a Frame's part over what its surface already holds, clearing only round its sheet: one of several Frames
+   * on one surface. Only with a Frame `layer`, no band. */
   alone?: boolean
-  /** Redraw only this rectangle of the surface, in its device px (ticket 1239): it is cleared and every part of the layer
-   * is drawn into it alone, whatever the layer's own band, so a rectangle of the shared bitmap is redrawn with every layer
-   * under it. */
+  /** In the surface's device px: it is cleared and every part of the layer is drawn into it alone, whatever the
+   * layer's own band, so a rectangle of the shared bitmap is redrawn with every layer under it. */
   within?: Region
-  /** The boxes in grid px the Frames' opaque sheets cover on the Canvas (ticket 1239): a Canvas bead lying wholly inside
-   * one is not drawn, as nothing shows it. Only the Canvas's own part, in the full look. */
+  /** The boxes in grid px the Frames' opaque sheets cover: a Canvas bead lying wholly inside one is not drawn, as
+   * nothing shows it. Only the Canvas's own part, in the full look. */
   covered?: readonly Region[]
-  /** Draw one layer of the open Canvas alone (ticket 1187), for the editor's two stacked surfaces: the Canvas's part
-   * (its Background, marks and beads, the Frame left out), or the Frame's (its margin sheet, ground and beads, clear
-   * round them). Absent, both, as an export draws them. */
+  /** Draws one layer of the open Canvas alone, for the editor's two stacked surfaces: the Canvas's part, the Frame
+   * left out, or the Frame's, clear round it. Absent, both, as an export draws them. */
   layer?: ViewLayer
 }
 
-/** The box the Frame draws in its own drawing, in grid px from its first position's corner: what it lies in as it is laid
- * (ticket 0667), with a margin of `margin` of its own bead positions round it (ticket 501). Its Bead's size over the
- * Canvas's makes its px larger or smaller (ticket 0665). */
+/** In grid px from the Frame's first position's corner, as it is laid, with `margin` of its own bead positions round
+ * it. Its Bead's size over the Canvas's makes its px larger or smaller. */
 function frameFootprintPx(project: DrawnProject, margin = 0, ref: FrameRef): Region | undefined {
   const laid = laidFrame(project, ref)
   if (!laid) return undefined
@@ -174,8 +163,8 @@ function frameFootprintPx(project: DrawnProject, margin = 0, ref: FrameRef): Reg
   return { x: -across, y: -down, width: extent.width * scale + 2 * across, height: extent.height * scale + 2 * down }
 }
 
-// The Canvas's Position marks (CONTEXT.md): one pattern fill over the view, the Frames' opaque sheets lying over it. Each
-// Frame's box has its own (drawFrameGround).
+// One pattern fill over the view, the Frames' opaque sheets lying over it. Each Frame's box has its own
+// (drawFrameGround).
 function drawPositionMarks(
   context: DrawingContext,
   { project, area, zoom, pixelRatio, theme, tiles }: { project: DrawnProject; area: { left: number; right: number; top: number; bottom: number }; zoom: number; pixelRatio: number; theme: ProjectTheme; tiles: boolean },
@@ -193,7 +182,7 @@ function drawPositionMarks(
   context.imageSmoothingEnabled = false
 }
 
-/** Fills a rectangle cut to the view, in the fill in force; nothing where it is empty. */
+/** In the fill in force; nothing where the area is empty. */
 function stripIn(context: DrawingContext, area: { left: number; right: number; top: number; bottom: number }) {
   return (left: number, top: number, right: number, bottom: number) => {
     const [x0, y0, x1, y1] = [Math.max(left, area.left), Math.max(top, area.top), Math.min(right, area.right), Math.min(bottom, area.bottom)]
@@ -203,30 +192,28 @@ function stripIn(context: DrawingContext, area: { left: number; right: number; t
   }
 }
 
-/** The Frame's box on the Canvas in grid px, half a gap past its outer beads: left, top, right, bottom. */
+/** In grid px, half a gap past the Frame's outer beads: left, top, right, bottom. */
 function frameGroundBox(project: DrawnProject, ref: FrameRef): readonly [number, number, number, number] {
   const footprint = frameFootprintPx(project, 0, ref)!
   const edge = BEAD_GAP_PX / 2
   return [footprint.x - edge, footprint.y - edge, footprint.x + footprint.width + edge, footprint.y + footprint.height + edge]
 }
 
-/** The box of the Frame's margin sheet in grid px: left, top, right, bottom. What the Frame's own surface covers
- * (ticket 1187). */
+/** In grid px: left, top, right, bottom. */
 function sheetBoxOf(project: DrawnProject, ref: FrameRef, margin: number, slim?: ExpandedPaper): readonly [number, number, number, number] {
   const sheet = slim?.sheet ?? marginSheetPx(project, ref, margin)!.sheet
   return [sheet.x, sheet.y, sheet.x + sheet.width, sheet.y + sheet.height]
 }
 
-/** The margin sheets a layer's surface lays the reference image round (ticket 1219): a Frame's own, none on the Canvas's, which
- * has no Frame's px. */
+/** For the reference image to be laid round: a Frame's own, none on the Canvas's, which has no Frame's px. */
 function sheetBoxesOf(project: DrawnProject, layer: ViewLayer, margin: number, slim?: ExpandedPaper): (readonly [number, number, number, number])[] {
   return isFrameLayer(layer) && frameById(project, layer) ? [sheetBoxOf(project, layer, margin, slim)] : []
 }
 
-/** Far enough past any Canvas, in grid px, for the clip round the Frame's box to hold the whole picture. */
+/** In grid px, far enough past any Canvas for the clip round the Frame's box to hold the whole picture. */
 const HUGE_PX = 1e7
 
-/** Draws the reference image cut to boxes, `inside` them or `outside` them, so the Canvas and each Frame lay it once. */
+/** Cut to the boxes, so the Canvas and each Frame lay the picture once. */
 function drawReferenceCut(context: DrawingContext, reference: DrawnReference, boxes: readonly (readonly [number, number, number, number])[], where: 'inside' | 'outside'): void {
   if (boxes.length === 0) {
     if (where === 'outside') drawReference(context, reference)
@@ -241,9 +228,8 @@ function drawReferenceCut(context: DrawingContext, reference: DrawnReference, bo
   context.restore()
 }
 
-/** The Frame's box on the Canvas (tickets 458, 0666), `box` from frameGroundBox: always covered in the Frame's own
- * Background (its gap under tonal tiles), so no Canvas mark shows between the Frame's (ticket 1262), then marked round
- * its positions in the Frame's look. Tonal tiles are the Frame's own, drawn with its beads (ticket 1001). */
+/** `box` is from frameGroundBox: always covered in the Frame's own Background (its gap under tonal tiles), so no
+ * Canvas mark shows between the Frame's. Tonal tiles are drawn with the Frame's beads. */
 function drawFrameGround(
   context: DrawingContext,
   { project, box, area, zoom, pixelRatio, frameLook, marginFill, reference, tiles }: { project: DrawnProject; box: readonly [number, number, number, number]; area: { left: number; right: number; top: number; bottom: number }; zoom: number; pixelRatio: number; frameLook: ProjectTheme; marginFill: string; reference?: DrawnReference; tiles: boolean },
@@ -253,10 +239,10 @@ function drawFrameGround(
   const mark = markLookOf(frameLook, tiles)
   context.fillStyle = mark.tiles ? gapColorOf(frameLook.canvas) : frameLook.canvas
   strip(...box)
-  // The reference image lies over the Frame's own Background too (ticket 0790), cut to its box; over its tonal tiles
-  // when it has them, so the Frame draws it after them (ticket 1008).
+  // Over the Frame's own Background too, cut to its box; over its tonal tiles when it has them, so the Frame draws it
+  // after them.
   if (reference && !mark.tiles) drawReferenceCut(context, reference, [box], 'inside')
-  // A Custom frame's Off-shape and Seams hold no position, so its box has no marks (ticket 0592).
+  // A Custom frame's Off-shape and Seams hold no position, so its box has no marks.
   const pattern = !mark.tiles && geometryDrawnAlone(project, ref).grid && positionMarkPattern(context, { ...canvasWeave(project), deviceScale: zoom * pixelRatio, pixelRatio, ...mark })
   if (pattern) {
     context.fillStyle = pattern
@@ -267,9 +253,8 @@ function drawFrameGround(
   drawOffShape(context, { project, box, area, color: frameLook.offShape, staggerColor: marginFill, skip: frameLook.offShape === frameLook.canvas }, ref)
 }
 
-/** The part of the Frame's box with no bead position, over its Background and marks (ticket 1196): a Custom frame's
- * outside its shape in the Off-shape color, a staggered half bead in the margin's, `staggerColor` (ticket 1420). The box
- * with every position's cell cut out of it, so whatever lays the positions out decides. */
+/** A Custom frame's outside its shape in the Off-shape color, a staggered half bead in the margin's, `staggerColor`.
+ * The box with every position's cell cut out of it, so whatever lays the positions out decides. */
 function drawOffShape(context: DrawingContext, { project, box, area, color, staggerColor, skip }: { project: DrawnProject; box: readonly [number, number, number, number]; area: { left: number; right: number; top: number; bottom: number }; color: string; staggerColor: string; skip: boolean }, ref: FrameRef): void {
   const frame = frameById(project, ref)
   if (skip || !frame) return
@@ -309,8 +294,8 @@ function drawOffShape(context: DrawingContext, { project, box, area, color, stag
   context.beginPath()
 }
 
-// The band of the surface, in device pixels, that a cut across the grid takes, in grid px: rows `top` to `bottom`,
-// across the whole Project the other way, or the viewport on the Canvas.
+// In device pixels, from a cut in grid px: rows `top` to `bottom`, across the whole Project the other way, or the
+// viewport on the Canvas.
 function bandOnSurface(
   space: Space,
   region: Region,
@@ -338,25 +323,23 @@ function bandOnSurface(
   return { x: first, y: upper, width: Math.max(0, last - first), height: Math.max(0, lower - upper) }
 }
 
-/** A box of the Canvas's grid px as it lies on the surface, in its device px (ticket 1239). */
+/** From the Canvas's grid px to the surface's device px. */
 export function canvasBoxOnSurface({ project, space, region, zoom, pixelRatio = 1 }: Pick<RenderInput, 'project' | 'space' | 'region' | 'zoom' | 'pixelRatio'>, box: Region): Region {
   return onSurface([box.x, box.y, box.x + box.width, box.y + box.height], space.extent, region, zoom, quarterTurnOf(project), pixelRatio)
 }
 
-/** The rectangle of the surface, in its device px, that rows `first` to `last` of the Canvas take (ticket 1239): what a
- * change on the Canvas redraws, and every layer over it with it. */
+/** In the surface's device px: what a change on the Canvas redraws, and every layer over it with it. */
 export function canvasRowsOnSurface({ project, space, region, zoom, pixelRatio = 1 }: Pick<RenderInput, 'project' | 'space' | 'region' | 'zoom' | 'pixelRatio'>, rows: { first: number; last: number }): Region {
   return bandOnSurface(space, region, zoom, quarterTurnOf(project), pixelRatio, rowsCut(canvasWeave(project), rows))
 }
 
-/** The rows `first` to `last` across the grid, in grid px: down to the shift a staggered column hangs below the last
- * row (ticket 0777). */
+/** In grid px, down to the shift a staggered column hangs below the last row. */
 function rowsCut(weave: Weave, rows: { first: number; last: number }): { top: number; bottom: number } {
   const band = gridBox(weave, { row: rows.first, column: 0, rows: rows.last - rows.first + 1, columns: 1 })
   return { top: band.y, bottom: band.y + band.height }
 }
 
-/** Adds a rectangle to the current path as lines, not `rect`, which a band's clip is told by. */
+/** As lines, not `rect`, which a band's clip is told by. */
 function boxPath(context: DrawingContext, x: number, y: number, width: number, height: number): void {
   context.moveTo(x, y)
   context.lineTo(x + width, y)
@@ -365,7 +348,6 @@ function boxPath(context: DrawingContext, x: number, y: number, width: number, h
   context.closePath()
 }
 
-/** What drawing a layer's beads needs besides the context: how the whole draw was asked for. */
 interface LayerDraw {
   project: DrawnProject
   region: Region
@@ -375,38 +357,37 @@ interface LayerDraw {
   drawBead: BeadDrawer
   rowMarks: boolean
   showFinished: boolean
-  /** The viewport in grid px, as the base layer sees it. */
+  /** The viewport in grid px. */
   area: { left: number; right: number; top: number; bottom: number }
   rows: { first: number; last: number } | undefined
   margin: number
   letters: Readonly<Record<string, string>> | undefined
   canvasLetters: Readonly<Record<string, string>> | undefined
-  /** Whether the layers are drawn in the draft look, a pixel a bead. */
+  /** A pixel a bead. */
   draft: boolean
-  /** Where a Frame bead at a Canvas row and column is in Row progress, its Row order worked out once for the draw
-   * (ticket 0676). */
+  /** By a Canvas row and column, the Frame's Row order worked out once for the draw. */
   passes: (row: number, column: number) => 'finished' | 'current' | undefined
-  /** A current row's color, lifted once per color for the draw. */
+  /** Lifted once per color for the draw. */
   lit: (color: string) => string
-  /** How opaque an empty Frame bead's fill is over the reference image (ticket 0790); undefined with none shown. */
+  /** How opaque an empty Frame bead's fill is over the reference image; undefined with none shown. */
   seeThrough: number | undefined
-  /** Whether empty positions may be tonal tiles (ticket 1001): on the open Canvas in the full look, a reference image
-   * shown or not (it lies over them, ticket 1008). Elsewhere they keep the outline and the empty bead. */
+  /** On the open Canvas in the full look, a reference image shown or not (it lies over them). Elsewhere empty
+   * positions keep the outline and the empty bead. */
   tiles: boolean
-  /** Sheets in grid px that hide the Canvas beads wholly under them (ticket 1239). */
+  /** Sheets in grid px that hide the Canvas beads wholly under them. */
   covered: readonly Region[]
 }
 
-/** The Frame's cells, bead or empty bead, where its Layer geometry places them, from the context's origin (ticket 492).
- * `origin` is where its first position sits in grid px. `space` is the Frame on its own: its positions counted from 0,
- * and `toAbsolute` the address of its first. */
+/** From the context's origin. `origin` is where the Frame's first position sits in grid px. `space` is the Frame on
+ * its own: its positions counted from 0, and `toAbsolute` the address of its first. */
 function drawFrameLayer(context: DrawingContext, draw: LayerDraw, space: Space, origin: { x: number; y: number }, ref: FrameRef): void {
   const { project, area, rows: band } = draw
   const geometry = geometryDrawnAlone(project, ref)
-  // The color at a position: the Frame's own beads, which a Custom frame names by round and place, beyond its rectangle.
+  // The Frame's own beads, which a Custom frame names by round and place, beyond its rectangle.
   const framed = beadsOfLayer(project, ref)
   const seen = { x: (area.left - origin.x) / CELL_SIZE_PX, y: (area.top - origin.y) / CELL_SIZE_PX, width: (area.right - area.left) / CELL_SIZE_PX, height: (area.bottom - area.top) / CELL_SIZE_PX }
-  // A band of rows is redrawn with the rows either side, into which a shifted column's beads hang; beads that keep no rows are all drawn.
+  // A band of rows is redrawn with the rows either side, into which a shifted column's beads hang; beads that keep no
+  // rows are all drawn.
   const inView = () => geometry.positionsIn(seen, band && { first: band.first - 1, last: band.last + 1 })
   const colorAtOwn = (row: number, column: number) => (framed ? colorAt(framed, row, column) : beadInSpace(project, space, row, column, ref))
   const colorOf = ({ row, column }: GridPosition) => colorAtOwn(row, column)
@@ -416,14 +397,13 @@ function drawFrameLayer(context: DrawingContext, draw: LayerDraw, space: Space, 
   else drawTurnedBeads(context, draw, origin, placed(), colorOf, geometry, ref)
 }
 
-/** The Frame's beads in the draft look (ticket 0676): a pixel a bead in its Row progress color, empty ones as an empty
- * bead, no letters. A whole draw keeps the whole Frame's image, which a pan or zoom then lays down again. */
+/** No letters. A whole draw keeps the whole Frame's image, which a pan or zoom then lays down again. */
 function drawDraftFrame(context: DrawingContext, draw: LayerDraw, origin: { x: number; y: number }, geometry: LayerGeometry, inView: () => GridPosition[], colorAtOwn: (row: number, column: number) => string | null, ref: FrameRef): void {
   const { project, look, rowMarks, showFinished, rows: band } = draw
   const weave = frameWeave(project, ref)
-  // What progressLook says of a bead, with a color's fill mixed once for the draw, not once a bead: a whole Frame's
-  // draft paints every bead (ticket 0677). `each` visits the positions to paint.
-  // Over a reference image the empty beads are a second image laid at their opacity (ticket 0790): `only` picks them.
+  // A color's fill is mixed once for the draw, not once a bead: a whole Frame's draft paints every bead. `each` visits
+  // the positions to paint. Over a reference image the empty beads are a second image laid at their opacity: `only`
+  // picks them.
   const paintOf = (each: (visit: (row: number, column: number) => void) => void, only?: 'painted' | 'empty'): DraftPainter => (put) => {
     const { passes, lit } = draw
     const fills = { plain: new Map<string | null, string>(), dimmed: new Map<string | null, string>() }
@@ -481,19 +461,18 @@ function drawDraftFrame(context: DrawingContext, draw: LayerDraw, origin: { x: n
   }
 }
 
-/** Each layer's last whole draft image and what it was drawn from (ticket 0676), each Frame's its own (ticket 1219):
- * while only the view moves, or another layer is painted, it is laid down again instead of every bead being read.
- * Undefined for one too big to keep. The most recently drawn first out of `KEPT_DRAFTS`. */
+/** Each layer's last whole draft image and what it was drawn from: while only the view moves, or another layer is
+ * painted, it is laid down again instead of every bead being read. Undefined for one too big to keep. The most
+ * recently drawn first out of `KEPT_DRAFTS`. */
 const keptDrafts = new Map<KeptLayer, { from: readonly unknown[]; draft: DraftImageOf | undefined }>()
 
-/** How many draft images are kept: the Canvas's, and each Frame's with its empty beads apart. */
+/** The Canvas's, and each Frame's with its empty beads apart. */
 const KEPT_DRAFTS = 1 + MAX_FRAMES * 2
 
-/** What a kept draft image is of: the Canvas, a Frame, or a Frame's empty beads laid over a reference image (ticket
- * 0790), by the Frame's id. */
+/** The Canvas, a Frame, or a Frame's empty beads laid over a reference image, by the Frame's id. */
 type KeptLayer = 'canvas' | `frame:${string}` | `frameEmpty:${string}`
 
-/** The layer's kept draft image when it was drawn from the same `from`, else the one `make` paints, kept in its place. */
+/** Kept while it was drawn from the same `from`, else `make` paints another in its place. */
 function keptLayerDraft(layer: KeptLayer, from: readonly unknown[], make: () => DraftImageOf | undefined): DraftImageOf | undefined {
   const last = keptDrafts.get(layer)
   if (last && last.from.length === from.length && last.from.every((value, at) => value === from[at])) return last.draft
@@ -504,21 +483,20 @@ function keptLayerDraft(layer: KeptLayer, from: readonly unknown[], make: () => 
   return draft
 }
 
-/** What a Frame's draft is drawn from besides its beads, as one value (ticket 1219): its layer record less its beads and
- * where it lies, which its drawing does not hold. Painting another layer, or moving the Frame, leaves it as it was. */
+/** The Frame's layer record less its beads and where it lies, which its drawing does not hold. Painting another
+ * layer, or moving the Frame, leaves it as it was. */
 function frameDraftKey(project: DrawnProject, ref: FrameRef): string {
   const { beads: _beads, centre: _centre, ...sheet } = frameById(project, ref) ?? {}
   return JSON.stringify(sheet)
 }
 
-/** A bead of a Layer and where its geometry places it, in bead widths. */
+/** `place` is in bead widths. */
 interface PlacedBead {
   position: GridPosition
   place: BeadPlace
 }
 
-/** Beads standing upright in rows and columns, each in its box: the current row's lit (ticket 352), an empty cell left
- * as it is (ticket 411). */
+/** An empty cell of the current row is left as it is, unlit. */
 function drawUprightBeads(context: DrawingContext, draw: LayerDraw, origin: { x: number; y: number }, beads: readonly PlacedBead[], colorOf: (position: GridPosition) => string | null, ref: FrameRef): void {
   const { project, zoom, pixelRatio, look, drawBead, letters } = draw
   const weave = frameWeave(project, ref)
@@ -541,9 +519,8 @@ function drawUprightBeads(context: DrawingContext, draw: LayerDraw, origin: { x:
   }
 }
 
-/** Beads that lie at their panels' angles (ADR 0077, ticket 0592): each at its centre, turned, and the Layer's Seams as
- * thin lines; round the shape the Canvas's colour, no position marks. Finished rounds fade and the current one is lit as
- * a Frame's rows are (ticket 0594). */
+/** Each bead at its centre, turned, and the Layer's Seams as thin lines; round the shape the Canvas's colour, no
+ * position marks. */
 function drawTurnedBeads(context: DrawingContext, draw: LayerDraw, origin: { x: number; y: number }, beads: readonly PlacedBead[], colorOf: (position: GridPosition) => string | null, geometry: LayerGeometry, ref: FrameRef): void {
   const { project, zoom, pixelRatio, look, drawBead, letters } = draw
   const weave = frameWeave(project, ref)
@@ -553,8 +530,8 @@ function drawTurnedBeads(context: DrawingContext, draw: LayerDraw, origin: { x: 
   // The beads are turned, so their bitmaps are smoothed as they are laid down.
   context.imageSmoothingEnabled = true
   // Beads at one angle (all of a turned grid's) are drawn under one rotation about the origin, each moved to where that
-  // rotation puts it on its place: a save, a translate and a rotate for every bead cost most of a redraw (ticket 1239).
-  // A layout of many angles keeps its bead by bead turn, its order as it was.
+  // rotation puts it on its place: a save, a translate and a rotate for every bead cost most of a redraw. A layout of
+  // many angles keeps its bead by bead turn.
   const angles = new Set(beads.map(({ place }) => place.angle))
   const together = angles.size <= 4
   const drawOne = ({ position, place }: PlacedBead, at: { x: number; y: number }): void => {
@@ -605,16 +582,15 @@ function drawTurnedBeads(context: DrawingContext, draw: LayerDraw, origin: { x: 
     context.moveTo(from.x * CELL_SIZE_PX, from.y * CELL_SIZE_PX)
     context.lineTo(to.x * CELL_SIZE_PX, to.y * CELL_SIZE_PX)
   }
-  // Off-shape's own color on screen; an export has none and keeps its line (ticket 1196).
+  // Off-shape's own color on screen; an export has none and keeps its line.
   context.strokeStyle = look.offShape === look.canvas ? look.pieceLine : look.offShape
   context.lineWidth = SEAM_WIDTH_PX
   context.stroke()
   context.restore()
 }
 
-/** A staggered grid's half-bead gaps, in the margin's color as if part of the keep-out margin (ticket 1420): the half
- * bead at each end of a row (brick stitch) or column (peyote), one strip a line, so a big Frame costs its lines and not
- * its positions (ticket 1196). */
+/** In the margin's color as if part of the keep-out margin: the half bead at each end of a row (brick stitch) or
+ * column (peyote), one strip a line, so a big Frame costs its lines and not its positions. */
 function drawStaggerEnds(
   context: DrawingContext,
   { geometry, frame, area, color, box, at, aspect, seen, staggers }: { geometry: LayerGeometry; frame: { rows: number; columns: number }; area: { left: number; right: number; top: number; bottom: number }; color: string; box: readonly [number, number, number, number]; at: (x: number, y: number) => readonly [number, number]; aspect: number; seen: { x: number; y: number; width: number; height: number }; staggers: 'rows' | 'columns' },
@@ -645,19 +621,17 @@ function drawStaggerEnds(
   }
 }
 
-/** How Row progress shows a Frame bead (tickets 352, 434): its color lit in the current row, faded in a finished one
- * unless finished rows are shown. */
+/** Lit in the current row, faded in a finished one unless finished rows are shown. */
 function progressLook({ rowMarks, showFinished, passes, lit }: LayerDraw, own: GridPosition, painted: string | null): { shown: string | null; dimmed: boolean } {
   if (!rowMarks) return { shown: painted, dimmed: false }
   const pass = passes(own.row, own.column)
   return { shown: painted !== null && pass === 'current' ? lit(painted) : painted, dimmed: !showFinished && pass === 'finished' }
 }
 
-/** A Seam's width in grid px: a hairline at 100%. */
+/** In grid px: a hairline at 100%. */
 const SEAM_WIDTH_PX = 1
 
-/** The Canvas's beads, bead by bead or as one draft image. What every bead shares (its Weave's description, cell, corners, the margins) is worked out once
- * (ticket 0676). */
+/** What every bead shares (its Weave's description, cell, corners, the margins) is worked out once. */
 function drawCanvasLayer(context: DrawingContext, draw: LayerDraw, space: Space): void {
   const { project, region, zoom, pixelRatio, look, drawBead, rows: band, canvasLetters } = draw
   const rotation = quarterTurnOf(project)
@@ -673,7 +647,7 @@ function drawCanvasLayer(context: DrawingContext, draw: LayerDraw, space: Space)
 
   // Only the stored rows in view, and only their stored columns: the cost follows the beads, not the canvas.
   const rowsInView = Object.keys(beads).map(Number).filter((row) => row >= firstRow && row <= lastRow).sort((a, b) => a - b)
-  // The beads of a row in view; a row's beads never overlap, so in any order.
+  // A row's beads never overlap, so in any order.
   const eachInView = (row: number, first: number, last: number, take: (column: number, color: string) => void) => {
     const stored = beads[row]!
     for (const key in stored) {
@@ -703,7 +677,7 @@ function drawCanvasLayer(context: DrawingContext, draw: LayerDraw, space: Space)
       const { first, last } = visible.columnsOf(row)
       eachInView(row, first, last, (column, color) => {
         const { x, y } = description.box({ row, column }, cell.width, cell.height)
-        // Under a Frame's opaque sheet nothing of it shows: not drawn (spec 1234, Drawing).
+        // Under a Frame's opaque sheet nothing of it shows.
         if (draw.covered.some((sheet) => x >= sheet.x && y >= sheet.y && x + cell.width <= sheet.x + sheet.width && y + cell.height <= sheet.y + sheet.height)) return
         drawBead(context, { x, y, size: CELL_SIZE_PX, ...sized, cornerRadius, color, dimmed: false, deviceScale, theme: look })
         const letter = canvasLetters?.[color]
@@ -713,8 +687,7 @@ function drawCanvasLayer(context: DrawingContext, draw: LayerDraw, space: Space)
   }
 }
 
-/** The rectangle of Canvas positions a draft image of the rows in view holds: the columns in view on any of them, cut
- * to the box round the stored beads. Undefined where none is in view. */
+/** The columns in view on any of the rows, cut to the box round the stored beads. Undefined where none is in view. */
 function draftBlock(beads: BeadMap, visible: VisiblePositions, rowsInView: readonly number[]): Rect | undefined {
   const bounds = beadBounds(beads)
   if (!bounds || rowsInView.length === 0) return undefined
@@ -730,8 +703,7 @@ function draftBlock(beads: BeadMap, visible: VisiblePositions, rowsInView: reado
   return last < first ? undefined : { row: top, column: first, rows: rowsInView.at(-1)! - top + 1, columns: last - first + 1 }
 }
 
-/** The margin's sheet in grid px (MarginSheet card, tickets 0656, 0657): its box, the Frame's footprint it holds, and
- * its band, the narrowest of its four sides. What the sheet is drawn from and what its tools on the page are placed by. */
+/** In grid px. `footprint` is the Frame's, which the sheet holds; `band` is the narrowest of its four sides. */
 export function marginSheetPx(project: DrawnProject, ref: FrameRef, margin = MARGIN): { sheet: Region; footprint: Region; band: number } | undefined {
   const sheet = frameFootprintPx(project, margin, ref)
   const footprint = frameFootprintPx(project, 0, ref)
@@ -741,15 +713,13 @@ export function marginSheetPx(project: DrawnProject, ref: FrameRef, margin = MAR
   return { sheet, footprint, band: Math.round(narrowest * 1e6) / 1e6 }
 }
 
-/** The expanded Frame's sheet as drawn (tickets 1169, 1260): its box in grid px, square-cornered, as the page rounds
- * what is seen of it. */
+/** Its box in grid px, square-cornered, as the page rounds what is seen of it. */
 export interface ExpandedPaper {
   sheet: Region
 }
 
-/** The keep-out margin as drafting paper (MarginSheet card, ticket 0656): its band in the margin color, the Frame's
- * footprint left out, a hairline edge and an inner border; none bare (tickets 0682, 1164). In grid space: its `MARGIN_PX`
- * at the sheet's scale (ticket 0698), over the zoom; the border's inset snaps to whole device px (ticket 1300). */
+/** The Frame's footprint is left out; nothing is drawn bare. In grid space: its `MARGIN_PX` at the sheet's scale,
+ * over the zoom; the border's inset snaps to whole device px. */
 function drawMarginSheet(context: DrawingContext, project: DrawnProject, ref: FrameRef, margin: number, zoom: number, pixelRatio: number, look: MarginLook, slim?: ExpandedPaper): void {
   const kept = marginSheetPx(project, ref, margin)!
   const { footprint } = kept
@@ -789,8 +759,8 @@ function drawMarginSheet(context: DrawingContext, project: DrawnProject, ref: Fr
 
 const canvasLooks = new WeakMap<ProjectTheme, ProjectTheme>()
 
-/** A theme as the Canvas draws in it: a finished row fades toward the drawing area, not a board. One object per theme,
- * so the colors kept per theme last from draw to draw. */
+/** A finished row fades toward the drawing area, not a board. One object per theme, so the colors kept per theme
+ * last from draw to draw. */
 export function canvasLook(theme: ProjectTheme): ProjectTheme {
   let look = canvasLooks.get(theme)
   if (!look) {
@@ -800,18 +770,16 @@ export function canvasLook(theme: ProjectTheme): ProjectTheme {
   return look
 }
 
-// Draws the part of the Project in the region, clearing it first. Differs by space only in the background (Frame-only
-// fills it, the Canvas stays transparent and fades finished rows) and in what is drawn: the Canvas's beads with the
-// Frame laid over them in its own Weave, or the Frame alone.
+// Differs by space only in the background (Frame-only fills it, the Canvas stays transparent and fades finished rows)
+// and in what is drawn: the Canvas's beads with the Frame laid over them in its own Weave, or the Frame alone.
 export function renderProject(context: DrawingContext, input: RenderInput): void {
-  // The Frame drawn: the one this surface is, else the Project's first (ticket 1216).
+  // The one this surface is, else the Project's first.
   const ref: FrameRef = isFrameLayer(input.layer) ? input.layer : firstFrameId(input.project)
   const { project, space, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, drawBead = drawFlatBead, rows, showFinished = false, rowMarks = rowProgressOn(input.project, ref), margin = MARGIN, letters, canvasLetters, draftWhenSmall = false, opaque = false, positionMarks = true, reference, layer } = input
   const frameTheme = input.frameTheme ?? theme
   const frame = frameById(project, ref)
   const rotation = quarterTurnOf(project)
   const { extent } = space
-  // A finished row fades toward what is behind it, which on the Canvas is the drawing area, not a board.
   const look = space.open ? canvasLook(theme) : theme
   const frameLook = space.open ? canvasLook(frameTheme) : frameTheme
   // A band of rows is the Canvas's, or a Frame drawn alone's: a Frame on the open Canvas draws all again.
@@ -825,8 +793,8 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
   // it.
   context.setTransform(1, 0, 0, 1, 0, 0)
   const cut = band ? bandOnSurface(space, region, zoom, rotation, pixelRatio, rowsCut(bandWeave, band)) : undefined
-  // A Frame's own surface holds every Frame (ticket 1219): a band of one, or one drawn alone, is cut to its sheet, so
-  // the others stay as they were drawn.
+  // A Frame's own surface holds every Frame: a band of one, or one drawn alone, is cut to its sheet, so the others stay
+  // as they were drawn.
   const sheetCut = isFrameLayer(layer) && space.open && frame ? onSurface(sheetBoxOf(project, ref, margin, input.expandedPaper), extent, region, zoom, rotation, pixelRatio) : undefined
   const wanted = input.alone ? (sheetCut ?? NOTHING) : cut ? (sheetCut ? overlapOf(cut, sheetCut) : cut) : { x: 0, y: 0, width: region.width * pixelRatio, height: region.height * pixelRatio }
   const cleared = input.within ? overlapOf(wanted, input.within) : wanted
@@ -839,7 +807,7 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
   }
   context.clearRect(cleared.x, cleared.y, cleared.width, cleared.height)
   const hidden = !!input.canvasHidden && !isFrameLayer(layer)
-  // The Frame's own surface is clear round its sheet: the Canvas's shows through (ticket 1187).
+  // The Frame's own surface is clear round its sheet: the Canvas's shows through.
   if (!space.open || (opaque && !isFrameLayer(layer))) {
     context.fillStyle = hidden ? theme.margin.fill : space.open ? theme.canvas : frameTheme.background
     context.fillRect(cleared.x, cleared.y, cleared.width, cleared.height)
@@ -870,15 +838,14 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
   const draw: LayerDraw = { project, region, zoom, pixelRatio, look, drawBead, rowMarks, showFinished, area, rows: band, margin, letters, canvasLetters, draft, passes: rowPassesOf(project, ref), lit, seeThrough, tiles, covered: input.covered ?? [] }
 
   if (space.open) {
-    // The reference image over the Canvas's Background and under every bead (ticket 0790): over its tonal tiles, so
-    // showing it leaves the grid as it is (ticket 1008), under the outlines drawn instead. The Frame lays its own.
+    // Over the Canvas's Background and under every bead: over its tonal tiles, so showing it leaves the grid as it is,
+    // under the outlines drawn instead. The Frame lays its own.
     const overTiles = positionMarks && markLookOf(theme, tiles).tiles
     const frameBox = frame ? frameGroundBox(project, ref) : undefined
-    // The Canvas's own part: what its surface draws (ticket 1187), the Frame's laid over it on its own.
     if (!isFrameLayer(layer)) {
       if (under && !overTiles) drawReferenceCut(context, under, [], 'outside')
       if (positionMarks && tiles && theme.tonalTiles) {
-        // The calm gap between tonal tiles, laid flat under them over the whole surface (ticket 1001).
+        // The calm gap between tonal tiles, laid flat under them over the whole surface.
         context.fillStyle = gapColorOf(theme.canvas)
         context.fillRect(area.left, area.top, area.right - area.left, area.bottom - area.top)
       }
@@ -891,8 +858,7 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
       drawFrameGround(context, { project, box: frameBox, area, zoom, pixelRatio, frameLook: frameTheme, marginFill: theme.margin.fill, reference: under, tiles }, ref)
       const origin = { x: 0, y: 0 }
       const sheet = spaceOf(project, false, ref)
-      // The Frame is drawn in its own px, its Bead's size over the Canvas's (ticket 0665), from its first position's
-      // corner.
+      // The Frame is drawn in its own px, its Bead's size over the Canvas's, from its first position's corner.
       const scale = frameScale(project, ref)
       const frameDraw = (part: LayerDraw) => {
         if (scale === 1) {
@@ -907,22 +873,22 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
       }
       const frameDrawn: LayerDraw = { ...draw, look: frameLook }
       if (under && markLookOf(frameLook, tiles).tiles) {
-        // Its tonal tiles, the reference image over them, then its painted beads (ticket 1008).
+        // Its tonal tiles, the reference image over them, then its painted beads.
         frameDraw({ ...frameDrawn, drawBead: () => {}, letters: undefined })
         drawReferenceCut(context, under, [frameBox], 'inside')
         frameDraw({ ...frameDrawn, drawBead: paintedOnly(draw.drawBead), tiles: false, seeThrough: undefined })
       } else {
         frameDraw(frameDrawn)
       }
-      // Over all its beads, once, in the Frame's own px (ticket 1266).
+      // Over all its beads, once, in the Frame's own px.
       if (rowMarks) drawDoneShadow(context, project, sheet, ref, zoom * scale * pixelRatio, theme, scale)
     }
   } else if (space.hasFrame) {
     drawFrameLayer(context, { ...draw, look: frameLook }, space, { x: 0, y: 0 }, ref)
     if (rowMarks) drawDoneShadow(context, project, space, ref, zoom * pixelRatio, theme)
   }
-  // Laid over the beads it is drawn last, over the Frame too, the beads under it looking as they do under it (ticket 1009).
-  // Drawn one layer at a time, each lays it on its own part: the Frame on its sheet's box, the Canvas round it.
+  // Laid over the beads it is drawn last, over the Frame too. Drawn one layer at a time, each lays it on its own part:
+  // the Frame on its sheet's box, the Canvas round it.
   if (drawn?.over) drawReferenceCut(context, drawn, layer ? sheetBoxesOf(project, layer, margin, input.expandedPaper) : [], isFrameLayer(layer) ? 'inside' : 'outside')
 
   if (clipped) {
@@ -930,18 +896,17 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
   }
 }
 
-/** An empty box. */
 const NOTHING: Region = { x: 0, y: 0, width: 0, height: 0 }
 
-/** Where two boxes overlap; empty where they don't. */
+/** Empty where they don't. */
 function overlapOf(a: Region, b: Region): Region {
   const [left, top] = [Math.max(a.x, b.x), Math.max(a.y, b.y)]
   const [right, bottom] = [Math.min(a.x + a.width, b.x + b.width), Math.min(a.y + a.height, b.y + b.height)]
   return right > left && bottom > top ? { x: left, y: top, width: right - left, height: bottom - top } : NOTHING
 }
 
-/** A box in grid px as it lies on the surface, in its device px: whole pixels round it and one more each side, so a
- * clear of it takes its anti-aliased edge too. */
+/** From grid px to the surface's device px: whole pixels round the box and one more each side, so a clear of it
+ * takes its anti-aliased edge too. */
 function onSurface([left, top, right, bottom]: readonly [number, number, number, number], extent: Extent, region: Region, zoom: number, rotation: Rotation, pixelRatio: number): Region {
   const [a, b, c, d, e, f] = gridToRegion(extent, region, zoom, rotation)
   const corners = [[left, top], [right, bottom]].map(([x, y]) => [(a * x! + c * y! + e) * pixelRatio, (b * x! + d * y! + f) * pixelRatio] as const)

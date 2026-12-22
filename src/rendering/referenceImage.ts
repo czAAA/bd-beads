@@ -9,34 +9,29 @@ import type { DrawingContext } from './beadLook'
 import { cellSizePx } from './cellSize'
 import { gridBox } from './surfaceView'
 
-// The reference image on the Canvas (ReferenceImage card, ticket 0790): where the renderer draws it and how big it may
-// be. Only the editor's surface hands one in; an export, a thumbnail or a Homepage example never does, so none prints.
+// Only the editor's surface hands one in; an export, a thumbnail or a Homepage example never does, so none prints.
 
-/** The picture as the renderer draws it: decoded, in its place, at its opacity step. */
 export interface DrawnReference {
   image: CanvasImageSource
   place: ReferencePlace
-  /** Its drawn height in grid px, its width in its own shape. */
+  /** In grid px. */
   height: number
-  /** The part of it that shows (ticket 1340); the whole picture where none. */
+  /** The part of it that shows; the whole picture where none. */
   crop?: ReferenceCrop
   opacity: OpacityStep
-  /** Drawn over every bead and the Frame, to compare them against it (ticket 1009), not under them. */
+  /** Over every bead and the Frame, to compare them against it, not under them. */
   over?: boolean
 }
 
-/** How opaque an empty bead's fill is drawn over the picture at each opacity step (ReferenceImage card): less as the
- * picture shows more, the rim always kept. */
+/** Less as the picture shows more, the rim always kept. */
 export const EMPTY_BEAD_OPACITY: Readonly<Record<OpacityStep, number>> = { 25: 0.5, 50: 0.37, 75: 0.25, 100: 0.12 }
 
-/** The pixel size a drawable image decodes to. */
 function sizeOf(image: CanvasImageSource): { width: number; height: number } {
   const element = image as { naturalWidth?: number; naturalHeight?: number; width: number; height: number }
   return { width: element.naturalWidth ?? element.width, height: element.naturalHeight ?? element.height }
 }
 
-/** Draws the picture through the context's grid transform: its kept part (ticket 1340) at its centre, turned by the
- * picture's own angle, at its opacity. */
+/** Through the context's grid transform: its kept part at its centre, turned by the picture's own angle. */
 export function drawReference(context: DrawingContext, { image, place, height, crop, opacity }: DrawnReference): void {
   const kept = visibleOf(place, height, crop)
   context.save()
@@ -55,11 +50,11 @@ export function drawReference(context: DrawingContext, { image, place, height, c
   context.restore()
 }
 
-/** How many positions square the Canvas's box is with no beads, no Frame and no view to go by. */
+/** With no beads, no Frame and no view to go by. */
 const EMPTY_BOX_POSITIONS = 30
 
-/** The Canvas's box in grid px (ReferenceImage card): the box round its beads and its Frame's, which a new picture is
- * fitted inside; for an empty Canvas without a Frame, the positions `inView`, or a 30-bead square at its first. */
+/** In grid px: round its beads and its Frame's; for an empty Canvas without a Frame, the positions `inView`, or a
+ * 30-bead square at its first. */
 export function referenceBoxPx(project: Layered, inView: Rect | undefined, ref: FrameRef): ReferenceBox {
   const weave = canvasWeave(project)
   const boxes = [beadBounds(beadsOfLayer(project, 'canvas')), coversOf(project).find((cover) => cover.ref === ref)?.frame].flatMap((rect) => (rect ? [gridBox(weave, rect)] : []))
@@ -71,32 +66,30 @@ export function referenceBoxPx(project: Layered, inView: Rect | undefined, ref: 
   return { x: left, y: top, width: right - left, height: bottom - top }
 }
 
-/** How small and large the picture may be made (ReferenceImage card): no narrower than 4 beads, no wider than ten times
- * the Canvas's box. */
+/** No narrower than 4 beads, no wider than ten times the Canvas's box. */
 export function referenceWidthLimits(project: Layered, box: ReferenceBox): WidthLimits {
   const weave = canvasWeave(project)
   const min = 4 * cellSizePx(weave.technique, weave.cell).width
   return { min, max: Math.max(min, 10 * Math.max(box.width, box.height)) }
 }
 
-/** How far the Turn handle stands off the picture's edge in Adjust, in screen px: `--frame-control-offset`. */
+/** `--frame-control-offset`: off the picture's edge in Adjust, in screen px. */
 export const REFERENCE_TURN_OFFSET_PX = 48
-/** How far the Turn handle's centre keeps off the picture bar, in screen px (ticket 1160): half its 28px circle
- * (`--reference-turn`) and 8px of air. */
+/** From the Turn handle's centre to the picture bar, in screen px: half its 28px circle (`--reference-turn`) and 8px
+ * of air. */
 export const REFERENCE_TURN_CLEAR_PX = 22
 
-/** A point of the drawing area, in its px. */
+/** In the drawing area's px. */
 interface ScreenPoint {
   x: number
   y: number
 }
 
-/** What Adjust reads of the surface's view: where a grid point is on screen. */
 export interface ReferenceView {
   gridToPoint(x: number, y: number): ScreenPoint
 }
 
-/** The grid point under a point of the drawing area: the inverse of the view's `gridToPoint`, which turns and zooms. */
+/** The inverse of the view's `gridToPoint`, which turns and zooms. */
 export function screenToGrid(view: ReferenceView, point: ScreenPoint): ScreenPoint {
   const origin = view.gridToPoint(0, 0)
   const along = view.gridToPoint(1, 0)
@@ -107,8 +100,7 @@ export function screenToGrid(view: ReferenceView, point: ScreenPoint): ScreenPoi
   return { x: (px * dy - py * dx) / det, y: (ax * py - ay * px) / det }
 }
 
-/** How the picture lies on screen, for its handles: its centre, its size and its angle there in degrees (its own turn and the
- * Canvas's). */
+/** `angle` is in degrees: the picture's own turn and the Canvas's. */
 export function placeOnScreen(view: ReferenceView, place: ReferencePlace, height: number): { centre: ScreenPoint; width: number; height: number; angle: number } {
   const centre = view.gridToPoint(place.x, place.y)
   const turn = radians(place.angle)
@@ -117,8 +109,7 @@ export function placeOnScreen(view: ReferenceView, place: ReferencePlace, height
   return { centre, width, height: (width * height) / place.width, angle: (Math.atan2(across.y - centre.y, across.x - centre.x) * 180) / Math.PI }
 }
 
-/** How far an arrow key moves the picture, in grid px: one bead the way it points on screen, ten with Shift (Adjust and
- * the picture bar's Move grip, tickets 0790, 0883); none for another key. */
+/** In grid px: one bead the way the arrow points on screen, ten with Shift; none for another key. */
 export function arrowMove(view: ReferenceView, bead: number, event: Pick<KeyboardEvent, 'key' | 'shiftKey'>): ScreenPoint | undefined {
   const step = ARROW_STEPS[event.key]
   if (!step) return undefined
