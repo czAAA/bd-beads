@@ -28,6 +28,7 @@ import { moveToRow } from '../domain/rowProgress'
 import { withLayers } from '../testUtils/layerFields'
 import { frameOf } from '../domain/layerRecord'
 import { withFrameSheet } from '../domain/frameSheet'
+import { spyFrameActions } from '../testUtils/frameActions'
 
 // The strip, the Project and Menu panels, the dialogs and the forms, in every language at the layout's width edges
 // (ticket 552).
@@ -72,7 +73,7 @@ const unfoldProjectExport = async (root: HTMLElement): Promise<void> => {
 /** The expanded Frame's rails (ticket 1260) over a drawing area of a tablet's height. */
 const rails = (project: Project, tablet?: 'tall' | 'wide'): Component =>
   defineComponent({
-    setup: () => () => h('div', { style: { position: 'relative', height: '900px' } }, [h(MarginRails, { project, frame: frameIdIn(project), editing: false, tablet })]),
+    setup: () => () => h('div', { style: { position: 'relative', height: '900px' } }, [h(MarginRails, { project, frame: frameIdIn(project), actions: spyFrameActions(), editing: false, tablet })]),
   })
 /** Every row of the rails unfolded: Export with its settings and Name on exports, Margin color and the size's fields. */
 const unfoldRails = async (root: HTMLElement): Promise<void> => {
@@ -112,7 +113,7 @@ function popoverOf(shown: Project, extra: Record<string, unknown> = {}): [Compon
     { id: 'remove', action: controlAction('remove-frame'), run: () => {} },
   ]
   const deps = controlDeps({ activeProject: () => shown, frame: () => frame })
-  return [inPanel(FramePopover, { project: shown, frame, items, deps, ...extra }, framePopover), {}]
+  return [inPanel(FramePopover, { project: shown, frame, actions: spyFrameActions(), items, deps, ...extra }, framePopover), {}]
 }
 /** Two Frames in the Project panel, "frames" unfolded (it folds once there are two). */
 const twoFramed = twoFrames()

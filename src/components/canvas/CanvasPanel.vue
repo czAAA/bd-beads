@@ -16,6 +16,7 @@ import ToolPill from '../tools/ToolPill.vue'
 import MarginPhone from './MarginPhone.vue'
 import MarginRails from './MarginRails.vue'
 import MarginSheet from './MarginSheet.vue'
+import type { FrameActions } from './frameActions'
 import EmptyCanvas from './EmptyCanvas.vue'
 import ProjectSurface from './ProjectSurface.vue'
 import ReferenceAdjust from './ReferenceAdjust.vue'
@@ -354,6 +355,35 @@ const expandedPillOwn = computed<PillPosition>(() => {
 const expandedPhone = computed(() => canvasView.expandedContent?.phone)
 /** What draws a Frame's sheet: its margin sheet, or expanded the rails or a phone's view. */
 const sheetPart = (id: unknown) => (canvasView.expandedFrame !== id ? MarginSheet : expandedPhone.value ? MarginPhone : MarginRails)
+/** Every Frame's actions, bound to it once: a new object each render would draw the sheet's parts again with every pan. */
+const boundActions: Record<FrameId, FrameActions> = {}
+const actionsOf = (frame: FrameId): FrameActions =>
+  (boundActions[frame] ??= {
+    mirror: () => selectModes.onMirrorWholeFrame(frame),
+    rotate: () => rotateFrameFlow.onRotateFrame(frame),
+    toggleEdit: () => frameFlow.toggleHandles(frame),
+    addToShelf: () => shelfFlow.addFrame(frame),
+    remove: () => frameFlow.remove(frame),
+    toggleExpand: () => onToggleFrameExpand(frame),
+    openExport: (opener) => overlays.onOpenExport(opener, frame),
+    exportPng: (part) => exportFlow.onExportPng(undefined, part),
+    exportPdf: (part) => exportFlow.onExportPdf(undefined, part),
+    saveMotifFile: () => shelfFlow.saveFrame(frame),
+    rename: (name) => frameFlow.rename(name, frame),
+    saveMakerName: exportFlow.onSaveMakerName,
+    setTechnique: (technique) => frameFlow.setTechnique(technique, frame),
+    setSetting: (id, value) => frameFlow.setWeaveSetting(frame, id, value),
+    replaceBead: (beadId) => replaceBead.onRequestReplaceBead(frame, beadId),
+    setLetters: (on) => exportFlow.onSetLetters(on, frame),
+    setBackground: (background) => backgroundFlow.setBackground(frame, background),
+    step: (edge, step) => frameFlow.stepEdge(edge, step, frame),
+    resize: (columns, rows) => frameFlow.resizeTo(columns, rows, frame),
+    setSettings: (change) => frameFlow.setSettings(change, frame),
+    settleSettings: onSettleFrameSettings,
+    moveRow: (delta) => rowOps.onMoveRow(delta, frame),
+    resetProgress: () => rowOps.onResetProgress(frame),
+    toggleRowHighlight: () => toggleRowHighlight(frame),
+  })
 /** Where the pill stands: its own edge, or the expanded sheet's until moved there. */
 const shownPillPosition = computed<PillPosition>({
   get: () => expandedPillMove.value ?? expandedPillOwn.value,
@@ -840,6 +870,7 @@ const drawingStyle = computed(() => {
             :key="id"
             :project="activeProject"
             :frame="id"
+            :actions="actionsOf(id)"
             :anchor="anchor"
             :editing="frameFlow.settingFrames.includes(id)"
             :pressing="surfacePressing"
@@ -860,34 +891,10 @@ const drawingStyle = computed(() => {
             :can-redo="canvasView.expandedFrame === id && expandedPhone ? undoHistory.canRedo : undefined"
             @undo="selectModes.onUndo"
             @redo="undoHistory.onRedo"
-            @step="(edge, step) => frameFlow.stepEdge(edge, step, id)"
-            @resize="(columns, rows) => frameFlow.resizeTo(columns, rows, id)"
-            @set-settings="frameFlow.setSettings($event, id)"
-            @set-background="backgroundFlow.setBackground(id, $event)"
-            @settle-settings="onSettleFrameSettings"
             @popover-opened="frameFlow.popoverAsked = undefined"
-            @toggle-expand="onToggleFrameExpand(id)"
             @measured="canvasView.onExpandedMeasured"
-            @export-png="exportFlow.onExportPng"
-            @export-pdf="exportFlow.onExportPdf"
-            @save-motif-file="shelfFlow.saveFrame(id)"
-            @mirror="selectModes.onMirrorWholeFrame(id)"
-            @rotate="rotateFrameFlow.onRotateFrame(id)"
-            @toggle-edit="frameFlow.toggleHandles(id)"
-            @export="overlays.onOpenExport($event, id)"
-            @add-to-shelf="shelfFlow.addFrame(id)"
-            @remove="frameFlow.remove(id)"
             @move-press="surfaceRef?.pressMoveHandle($event, id)"
             @key="onFrameKey($event, id)"
-            @move-row="rowOps.onMoveRow($event, id)"
-            @reset-progress="rowOps.onResetProgress(id)"
-            @toggle-row-highlight="toggleRowHighlight(id)"
-            @rename="frameFlow.rename($event, id)"
-            @set-technique="frameFlow.setTechnique($event, id)"
-            @set-setting="(setting: string, value: number) => frameFlow.setWeaveSetting(id, setting, value)"
-            @save-maker-name="exportFlow.onSaveMakerName"
-            @replace-bead="replaceBead.onRequestReplaceBead(id, $event)"
-            @set-letters="exportFlow.onSetLetters($event, id)"
           />
         </div>
       </component>

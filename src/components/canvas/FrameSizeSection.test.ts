@@ -11,6 +11,7 @@ import type { FrameShapeId } from '../../domain/frameShape'
 import { changeFrame } from '../../domain/changeFrame'
 import { en } from '../../i18n/en'
 import { withLayers } from '../../testUtils/layerFields'
+import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
 
 beforeEach(() => {
   localStorage.clear()
@@ -28,7 +29,7 @@ function framed(frame: { row: number; column: number; rows: number; columns: num
 }
 
 function mountBar(project = framed()) {
-  return mount(FrameSizeSection, { props: { project, frame: frameIdIn(project) }, attachTo: document.body })
+  return mount(FrameSizeSection, { props: { project, frame: frameIdIn(project), actions: spyFrameActions() }, attachTo: document.body })
 }
 
 describe('FrameSizeSection (tickets 473, 1222)', () => {
@@ -50,11 +51,11 @@ describe('FrameSizeSection (tickets 473, 1222)', () => {
     expect((height.element as HTMLInputElement).value).toBe('')
     expect(height.attributes('placeholder')).toBe('6')
     await width.trigger('keydown', { key: 'Enter' })
-    expect(wrapper.emitted('resize')).toEqual([[20, 6]])
+    expect(actionCalls(wrapper, 'resize')).toEqual([[20, 6]])
     expect((width.element as HTMLInputElement).value).toBe('5')
     await height.setValue('12')
     await height.trigger('keydown', { key: 'Enter' })
-    expect(wrapper.emitted('resize')).toEqual([[20, 6], [5, 12]])
+    expect(actionCalls(wrapper, 'resize')).toEqual([[20, 6], [5, 12]])
   })
 
   it('drops a fraction and shows the range under a refused field, which goes with its next valid entry (ticket 0978)', async () => {
@@ -133,13 +134,13 @@ describe('FrameSizeSection (tickets 473, 1222)', () => {
     const height = wrapper.get('[data-testid="frame-size-height"]')
     await width.setValue('9')
     await width.trigger('focusout', { relatedTarget: height.element })
-    expect(wrapper.emitted('resize')).toBeUndefined()
+    expect(actionCalls(wrapper, 'resize')).toEqual([])
     await height.setValue('6')
     await height.trigger('focusout')
-    expect(wrapper.emitted('resize')).toEqual([[9, 6]])
+    expect(actionCalls(wrapper, 'resize')).toEqual([[9, 6]])
     await width.setValue('5')
     await width.trigger('focusout')
-    expect(wrapper.emitted('resize')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'resize')).toHaveLength(1)
   })
 
   it('puts the size back on Escape, which its popover hands it before it closes', async () => {
@@ -170,7 +171,7 @@ describe('FrameSizeSection (tickets 473, 1222)', () => {
     const wrapper = mountBar()
     await wrapper.get('[data-testid="frame-edge-left-out"]').trigger('click')
     await wrapper.get('[data-testid="frame-edge-top-in"]').trigger('click')
-    expect(wrapper.emitted('step')).toEqual([['left', 1], ['top', -1]])
+    expect(actionCalls(wrapper, 'step')).toEqual([['left', 1], ['top', -1]])
     expect(wrapper.get('[data-testid="frame-size-cell-top"] .frame-size__glyph').classes()).toContain('frame-size__glyph--last')
     expect(wrapper.get('[data-testid="frame-size-cell-left"] .frame-size__glyph').classes()).not.toContain('frame-size__glyph--last')
   })
@@ -182,7 +183,7 @@ describe('FrameSizeSection (tickets 473, 1222)', () => {
     expect(wrapper.get('[data-testid="frame-edge-bottom-out"]').attributes('aria-disabled')).toBeUndefined()
     expect(wrapper.get('[data-testid="frame-edge-left-in"]').attributes('aria-disabled')).toBeUndefined()
     await shrink.trigger('click')
-    expect(wrapper.emitted('step')).toBeUndefined()
+    expect(actionCalls(wrapper, 'step')).toEqual([])
   })
 
   it('repeats a held press until it is let go', async () => {
@@ -190,13 +191,13 @@ describe('FrameSizeSection (tickets 473, 1222)', () => {
     const wrapper = mountBar()
     const grow = wrapper.get('[data-testid="frame-edge-right-out"]')
     await grow.trigger('pointerdown', { button: 0, pointerId: 1 })
-    expect(wrapper.emitted('step')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'step')).toHaveLength(1)
     vi.advanceTimersByTime(HOLD_DELAY_MS + 400)
-    expect(wrapper.emitted('step')!.length).toBeGreaterThan(2)
+    expect(actionCalls(wrapper, 'step').length).toBeGreaterThan(2)
     await grow.trigger('pointerup', { pointerId: 1 })
-    const count = wrapper.emitted('step')!.length
+    const count = actionCalls(wrapper, 'step').length
     vi.advanceTimersByTime(1000)
-    expect(wrapper.emitted('step')).toHaveLength(count)
+    expect(actionCalls(wrapper, 'step')).toHaveLength(count)
   })
 
   it('turns the fields off, hides the edges and says why once a pass is done (ticket 0647)', () => {
@@ -211,7 +212,7 @@ describe('FrameSizeSection (tickets 473, 1222)', () => {
     const reset = wrapper.get('[data-testid="frame-size-locked-reset"]')
     expect(reset.text()).toBe(en.rowProgress.resetButton)
     await reset.trigger('click')
-    expect(wrapper.emitted('reset-progress')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'resetProgress')).toHaveLength(1)
   })
 
   it('shows a turned Frame\'s size as seen and resizes it as seen (tickets 0667, 1016)', async () => {
@@ -222,9 +223,9 @@ describe('FrameSizeSection (tickets 473, 1222)', () => {
     expect(width.attributes('disabled')).toBeUndefined()
     await width.setValue('8')
     await width.trigger('keydown', { key: 'Enter' })
-    expect(wrapper.emitted('resize')).toEqual([[8, 5]])
+    expect(actionCalls(wrapper, 'resize')).toEqual([[8, 5]])
     await wrapper.get('[data-testid="frame-edge-top-out"]').trigger('click')
-    expect(wrapper.emitted('step')).toEqual([['top', 1]])
+    expect(actionCalls(wrapper, 'step')).toEqual([['top', 1]])
   })
 
   it('shows the Estimated size with its Tooltip (ticket 555)', () => {
@@ -274,7 +275,7 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     expect(wrapper.find('[data-testid="frame-fringe-style"]').exists()).toBe(false)
     await wrapper.get('[data-testid="frame-setting-fringeLength-more"]').trigger('click')
     await wrapper.get('[data-testid="frame-setting-fringeStep-more"]').trigger('click')
-    expect(wrapper.emitted('set-settings')).toEqual([[{ fringeLength: 13 }], [{ fringeStep: 3 }]])
+    expect(actionCalls(wrapper, 'setSettings')).toEqual([[{ fringeLength: 13 }], [{ fringeStep: 3 }]])
   })
 
   it('offers a Looped fringe\'s Loop drop in place of Fringe length, from 0 (ticket 1436)', async () => {
@@ -285,7 +286,7 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     expect(wrapper.find('[data-testid="frame-setting-fringeLength"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="frame-setting-loopDrop-less"]').attributes('disabled')).toBeDefined()
     await wrapper.get('[data-testid="frame-setting-loopDrop-more"]').trigger('click')
-    expect(wrapper.emitted('set-settings')).toEqual([[{ loopDrop: 1 }]])
+    expect(actionCalls(wrapper, 'setSettings')).toEqual([[{ loopDrop: 1 }]])
   })
 
   it('steps a Long diamond\'s Body rows and Tail length (ticket 1435)', async () => {
@@ -293,7 +294,7 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     if (result.kind !== 'changed') throw new Error('expected an earring')
     const wrapper = mountBar(result.project)
     for (const name of ['bodyRows', 'tailLength']) await wrapper.get(`[data-testid="frame-setting-${name}-more"]`).trigger('click')
-    expect(wrapper.emitted('set-settings')).toEqual([[{ bodyRows: 5 }], [{ tailLength: 9 }]])
+    expect(actionCalls(wrapper, 'setSettings')).toEqual([[{ bodyRows: 5 }], [{ tailLength: 9 }]])
   })
 
   it('steps an Arrowhead top\'s Lower rows (ticket 1434)', async () => {
@@ -302,7 +303,7 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     const wrapper = mountBar(result.project)
     expect(wrapper.get('[data-testid="frame-setting-lowerRows"]').text()).toContain('Lower rows')
     await wrapper.get('[data-testid="frame-setting-lowerRows-more"]').trigger('click')
-    expect(wrapper.emitted('set-settings')).toEqual([[{ lowerRows: 5 }]])
+    expect(actionCalls(wrapper, 'setSettings')).toEqual([[{ lowerRows: 5 }]])
   })
 
   it('shows Rounds in place of Width and Height', async () => {
@@ -310,6 +311,6 @@ describe('FrameSizeSection with a Custom frame (ticket 0592)', () => {
     expect(wrapper.find('[data-testid="frame-size-width"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="frame-setting-rounds-value"]').text()).toBe('4')
     await wrapper.get('[data-testid="frame-setting-rounds-more"]').trigger('click')
-    expect(wrapper.emitted('set-settings')).toEqual([[{ rounds: 5 }]])
+    expect(actionCalls(wrapper, 'setSettings')).toEqual([[{ rounds: 5 }]])
   })
 })

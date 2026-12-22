@@ -2,12 +2,13 @@
 import { computed, ref } from 'vue'
 import type { controlDeps } from '../../composables/shell/controlRegistry'
 import type { FrameId } from '../../domain/grid'
-import type { Background, Project } from '../../domain/project'
+import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
 import { MARGIN_PX } from '../../rendering/marginSizes'
 import IconButton from '../ui/IconButton.vue'
 import MarginColorPopover from './MarginColorPopover.vue'
 import type { FrameToolItem } from './framePopoverTools'
+import type { FrameActions } from './frameActions'
 
 // The Frame's tools on a tablet's expanded sheet (MarginSheet card, Expanded on an iPad; ticket 1277): the band's icon
 // buttons as one column in the right rail or a row in the top band. Each is a second trigger of its action, with the
@@ -15,6 +16,7 @@ import type { FrameToolItem } from './framePopoverTools'
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: FrameActions
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
   /** One column, in the right rail. */
@@ -23,11 +25,6 @@ const props = defineProps<{
   editing: boolean
   /** Whether the Export panel is open under this Export button. */
   exportOpen?: boolean
-}>()
-
-const emit = defineEmits<{
-  export: []
-  'set-background': [background: Background]
 }>()
 
 const { t } = useI18n()
@@ -50,7 +47,7 @@ const buttons = computed(() =>
 )
 
 function press(item: FrameToolItem) {
-  if (item.id === 'export') return emit('export')
+  if (item.id === 'export') return props.actions.openExport('margin-export')
   if (item.id === 'color') return void (colorOpen.value = !colorOpen.value)
   item.run()
 }
@@ -77,7 +74,7 @@ function press(item: FrameToolItem) {
         @click="press(button.item)"
       />
     </template>
-    <MarginColorPopover v-if="colorOpen && colorButton" :project="project" :frame="frame" :anchor="colorButton" @set-background="emit('set-background', $event)" @close="colorOpen = false" />
+    <MarginColorPopover v-if="colorOpen && colorButton" :project="project" :frame="frame" :actions="actions" :anchor="colorButton" @close="colorOpen = false" />
   </div>
 </template>
 

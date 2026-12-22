@@ -18,6 +18,7 @@ import MarginSheet from './MarginSheet.vue'
 import { withLayers } from '../../testUtils/layerFields'
 import { browserDevicePreferences } from '../../services/devicePreferences'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
+import { spyFrameActions } from '../../testUtils/frameActions'
 
 // The margin sheet scales with its band, and under its floor, 0.3, goes bare (tickets 0658, 0698, 1300): at each zoom,
 // and on a narrow Frame, nothing of the Frame stands outside its sheet, over its beads, or over another control.
@@ -57,7 +58,7 @@ makerName: 'Ada',
 }
 
 /** The Project and the id of its one Frame, as the sheet takes them. */
-const ownProject = (project: Project) => ({ project, frame: frameIdIn(project) })
+const ownProject = (project: Project) => ({ project, frame: frameIdIn(project), actions: spyFrameActions() })
 
 const Host = defineComponent({
   setup() {

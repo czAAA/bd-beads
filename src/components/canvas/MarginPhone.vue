@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { controlAction, controlDeps } from '../../composables/shell/controlRegistry'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { useElementSize } from '../../composables/ui/useElementSize'
-import type { FrameEdge } from '../../domain/frame'
-import type { FrameSettings } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
-import type { Background, Project } from '../../domain/project'
+import type { Project } from '../../domain/project'
 import type { Insets } from '../../domain/toolPill'
-import type { Technique } from '../../domain/weave'
 import { useI18n } from '../../i18n/useI18n'
 import type { PhoneLayout } from '../../rendering/expandedSheet'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
@@ -20,6 +17,7 @@ import { handBackExpandFocus } from './expandFocus'
 import { insetsOf } from './insetsOf'
 import type { FrameToolItem } from './framePopoverTools'
 import { useFrameTools } from './frameTools'
+import { closingBeforeQuestions, type FrameActions } from './frameActions'
 
 // The expanded Frame on a phone (MarginSheet card, Expanded on a phone; ticket 1290): the pattern's window, Back to the
 // Canvas and ···, Undo and Redo in its free corners, the Tool pill's place and Row progress along the foot. The facts,
@@ -28,6 +26,7 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: FrameActions
   layout: PhoneLayout
   rowHighlight?: boolean
   rowPress?: RowPress
@@ -41,30 +40,9 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  mirror: []
-  rotate: []
-  'toggle-edit': []
-  remove: []
-  'add-to-shelf': []
-  'toggle-expand': []
   undo: []
   redo: []
-  'move-row': [delta: number]
-  'reset-progress': []
-  'toggle-row-highlight': []
-  rename: [name: string]
-  'set-technique': [technique: Technique]
-  'set-setting': [id: string, value: number]
-  'save-maker-name': [name: string]
-  'replace-bead': [beadId: string]
-  'set-letters': [on: boolean]
-  step: [edge: FrameEdge, step: 1 | -1]
-  resize: [columns: number, rows: number]
-  'set-settings': [change: FrameSettings]
-  'set-background': [background: Background]
-  'settle-settings': []
   'popover-opened': []
-  export: [opener: 'margin-frame-tools']
   /** What the corners and the foot take from each side of the drawing area (`chrome`), and the box the Tool pill stands
    * in (`round`). */
   measured: [chrome: Insets, round: Insets]
@@ -91,32 +69,16 @@ function closeSheet() {
 
 const tools = useFrameTools(() => props.project, () => props.frame, {
   mirrorOn: () => !!props.mirrorOnFrame,
-  run: {
-    mirror: () => emit('mirror'),
-    rotate: () => emit('rotate'),
-    edit: () => emit('toggle-edit'),
-    export: () => emit('export', 'margin-frame-tools'),
-    color: () => (colorOpen.value = true),
-    shelf: () => emit('add-to-shelf'),
-    remove: () => emit('remove'),
-  },
+  actions: () => props.actions,
+  openExport: () => props.actions.openExport('margin-frame-tools'),
+  openColor: () => (colorOpen.value = true),
 })
 /** As the ··· popover's tiles do: Rotate leaves the sheet, every other tile closes it first. */
 function onTool(item: FrameToolItem) {
   if (item.id !== 'rotate') closeSheet()
   item.run()
 }
-/** The question comes up with the sheet gone (StackingOrder card). */
-function onResetProgress() {
-  closeSheet()
-  emit('reset-progress')
-}
-/** So does Replace bead?, once the picker that asked has handed its focus back. */
-async function onReplaceBead(beadId: string) {
-  await nextTick()
-  closeSheet()
-  emit('replace-bead', beadId)
-}
+const sheetActions = computed(() => closingBeforeQuestions(props.actions, closeSheet))
 
 watch(
   () => props.popoverAsked,
@@ -159,7 +121,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="rootEl" class="margin-phone" :class="[`margin-phone--${layout.sideways ? 'sideways' : 'upright'}`, `margin-phone--${layout.bar}`]" :style="style" :data-frame="frame" data-testid="margin-phone">
     <div class="margin-phone__back">
-      <IconButton variant="plain" icon="collapse-frame" :label="t.frame.backToCanvas" tooltip data-testid="margin-expand-frame" @click="emit('toggle-expand')" />
+      <IconButton variant="plain" icon="collapse-frame" :label="t.frame.backToCanvas" tooltip data-testid="margin-expand-frame" @click="actions.toggleExpand()" />
     </div>
     <div class="margin-phone__buttons">
       <template v-for="button in corner" :key="button">
@@ -187,37 +149,25 @@ onBeforeUnmount(() => {
         class="margin-phone__progress"
         :project="project"
         :frame="frame"
+        :actions="actions"
         :row-highlight="rowHighlight"
         :row-press="rowPress"
         :sideways="layout.sideways"
-        @move-row="emit('move-row', $event)"
-        @reset-progress="emit('reset-progress')"
-        @toggle-row-highlight="emit('toggle-row-highlight')"
       />
     </div>
     <MarginPhoneSheet
       v-if="sheetOpen"
       :project="project"
       :frame="frame"
+      :actions="sheetActions"
       :items="tools.items.value"
       :deps="deps"
       :sideways="layout.sideways"
       :opener="moreButton"
       @close="closeSheet"
       @tool="onTool"
-      @rename="emit('rename', $event)"
-      @set-technique="emit('set-technique', $event)"
-      @set-setting="(id, value) => emit('set-setting', id, value)"
-      @save-maker-name="emit('save-maker-name', $event)"
-      @replace-bead="onReplaceBead"
-      @set-letters="emit('set-letters', $event)"
-      @step="(edge, step) => emit('step', edge, step)"
-      @resize="(columns, rows) => emit('resize', columns, rows)"
-      @set-settings="emit('set-settings', $event)"
-      @reset-progress="onResetProgress"
-      @settle-settings="emit('settle-settings')"
     />
-    <MarginColorPopover v-if="colorOpen" :project="project" :frame="frame" :anchor="moreButton()" @set-background="emit('set-background', $event)" @close="colorOpen = false" />
+    <MarginColorPopover v-if="colorOpen" :project="project" :frame="frame" :actions="actions" :anchor="moreButton()" @close="colorOpen = false" />
   </div>
 </template>
 

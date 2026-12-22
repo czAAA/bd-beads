@@ -8,6 +8,7 @@ import { expectTouchScreen } from '../../testUtils/hitAreas'
 import { frameIdIn } from '../../testUtils/frameId'
 import { withLayers } from '../../testUtils/layerFields'
 import FrameSizeSection from './FrameSizeSection.vue'
+import { spyFrameActions } from '../../testUtils/frameActions'
 
 const project = withLayers(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 12, height: 12, unit: 'beads' } }), {
   frame: { row: 2, column: 3, rows: 6, columns: 5, technique: 'loom' as const, beads: {} },
@@ -21,7 +22,7 @@ describe('FrameSizeSection edge steppers on a coarse pointer (ticket 0933)', () 
   it('takes a tap at the centre and both quarters of each half, and at the top and bottom of its row, as that half’s step, for all four edges', async () => {
     expectTouchScreen()
     const steps: [string, number][] = []
-    const wide = defineComponent({ setup: () => () => h('div', { style: { width: '360px', '--panel-item-height': 'var(--panel-row-touch)' } }, [h(FrameSizeSection, { project, frame: frameIdIn(project), onStep: (edge: string, by: number) => steps.push([edge, by]) })]) })
+    const wide = defineComponent({ setup: () => () => h('div', { style: { width: '360px', '--panel-item-height': 'var(--panel-row-touch)' } }, [h(FrameSizeSection, { project, frame: frameIdIn(project), actions: { ...spyFrameActions(), step: (edge, by) => steps.push([edge, by]) } })]) })
     const { root } = await mountAt(wide, {}, { locale: 'en', width: 390 })
     const page = getComputedStyle(document.documentElement)
     const touchTarget = parseFloat(page.getPropertyValue('--touch-target')) * parseFloat(page.fontSize)

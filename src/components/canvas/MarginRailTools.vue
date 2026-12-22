@@ -3,13 +3,14 @@ import { computed, ref } from 'vue'
 import type { controlDeps } from '../../composables/shell/controlRegistry'
 import { soloFrame } from '../../domain/layerRecord'
 import type { FrameId } from '../../domain/grid'
-import type { Background, Project } from '../../domain/project'
+import type { Project } from '../../domain/project'
 import type { ExportChoice } from '../../composables/shell/openPanel'
 import { useI18n } from '../../i18n/useI18n'
 import PanelItem from '../shell/PanelItem.vue'
 import ExportSection from './ExportSection.vue'
 import MarginColorChoices from './MarginColorChoices.vue'
 import type { FrameToolItem } from './framePopoverTools'
+import type { FrameActions } from './frameActions'
 
 // The expanded sheet's right rail (MarginSheet card, Calmer sheet 3; ticket 1260): the Frame's tools with their words,
 // Export and Margin color unfolding downward under their rows, never a popover. Each row is a second trigger of an
@@ -17,20 +18,13 @@ import type { FrameToolItem } from './framePopoverTools'
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: FrameActions
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
   /** Whether Edit Frame is on: its row is pressed. */
   editing: boolean
   /** A PNG or PDF is being drawn. */
   exporting?: ExportChoice
-}>()
-
-const emit = defineEmits<{
-  'export-png': [typedName: undefined, part: Project]
-  'export-pdf': [typedName: undefined, part: Project]
-  'save-motif-file': []
-  'save-maker-name': [name: string]
-  'set-background': [background: Background]
 }>()
 
 const { t } = useI18n()
@@ -83,12 +77,12 @@ function press(item: FrameToolItem, folds: boolean) {
             rail
             :project="solo"
             :exporting="exporting"
-            @export-png="emit('export-png', undefined, solo)"
-            @export-pdf="emit('export-pdf', undefined, solo)"
-            @save-motif-file="emit('save-motif-file')"
-            @save-maker-name="emit('save-maker-name', $event)"
+            @export-png="actions.exportPng(solo)"
+            @export-pdf="actions.exportPdf(solo)"
+            @save-motif-file="actions.saveMotifFile()"
+            @save-maker-name="actions.saveMakerName"
           />
-          <MarginColorChoices v-if="row.item.id === 'color' && unfolded.has('color')" class="margin-rail-tools__color" rail :project="project" :frame="frame" @set-background="emit('set-background', $event)" />
+          <MarginColorChoices v-if="row.item.id === 'color' && unfolded.has('color')" class="margin-rail-tools__color" rail :project="project" :frame="frame" :actions="actions" />
         </div>
       </template>
     </div>

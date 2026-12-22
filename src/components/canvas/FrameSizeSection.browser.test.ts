@@ -9,6 +9,7 @@ import { settleForMeasuring } from '../../testUtils/textFitInPage'
 import { frameIdIn } from '../../testUtils/frameId'
 import { withLayers } from '../../testUtils/layerFields'
 import FrameSizeSection from './FrameSizeSection.vue'
+import { spyFrameActions } from '../../testUtils/frameActions'
 
 // An edge whose name has no room in its cell keeps its glyph, and the name moves to the glyph's Tooltip, opened by a tap
 // as by hover; given room again the name comes back (ticket 0864).
@@ -18,7 +19,7 @@ const project = withLayers(createProject({ technique: 'loom', beadId: 'toho-cube
 const EDGES = ['top', 'bottom', 'left', 'right'] as const
 
 /** The Frame panel in a box of the given width, which the test changes. */
-const inBox = defineComponent({ setup: () => () => h('div', { class: 'box', style: { width: '90px' } }, [h(FrameSizeSection, { project, frame: frameIdIn(project) })]) })
+const inBox = defineComponent({ setup: () => () => h('div', { class: 'box', style: { width: '90px' } }, [h(FrameSizeSection, { project, frame: frameIdIn(project), actions: spyFrameActions() })]) })
 
 const nameOf = (root: HTMLElement, edge: (typeof EDGES)[number]) => root.querySelector<HTMLElement>(`[data-testid="frame-size-cell-${edge}"] [data-fit-label]`)!
 const glyphOf = (root: HTMLElement, edge: (typeof EDGES)[number]) => root.querySelector<HTMLElement>(`[data-testid="frame-edge-${edge}-glyph"]`)!
@@ -66,7 +67,7 @@ describe('FrameSizeSection edge steppers', () => {
 describe('FrameSizeSection size fields typed (ticket 0978)', () => {
   it('takes "12.5" as 12 and "5000" as 500, saying the range, which goes with the next valid entry', async () => {
     const sizes: [number, number][] = []
-    const panel = defineComponent({ setup: () => () => h('div', { style: { width: '360px' } }, [h(FrameSizeSection, { project, frame: frameIdIn(project), onResize: (columns: number, rows: number) => sizes.push([columns, rows]) })]) })
+    const panel = defineComponent({ setup: () => () => h('div', { style: { width: '360px' } }, [h(FrameSizeSection, { project, frame: frameIdIn(project), actions: { ...spyFrameActions(), resize: (columns, rows) => sizes.push([columns, rows]) } })]) })
     const { root } = await mountAt(panel, {}, { locale: 'en', width: 390 })
     const width = root.querySelector<HTMLInputElement>('[data-testid="frame-size-width"]')!
     const range = () => root.querySelector('[data-testid="frame-width-range"]')

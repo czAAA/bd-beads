@@ -8,6 +8,7 @@ import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { frameIdIn } from '../../testUtils/frameId'
 import { withLayers } from '../../testUtils/layerFields'
 import { paintAt } from '../../testUtils/layers'
+import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
 
 beforeEach(() => {
   localStorage.clear()
@@ -28,7 +29,7 @@ function framed(): Project {
 
 function mountPhone(props: Partial<InstanceType<typeof MarginPhone>['$props']> = {}) {
   const project = framed()
-  const wrapper = mount(MarginPhone, { props: { project, frame: frameIdIn(project), layout: { sideways: false, bar: 'sides' }, ...props }, attachTo: document.body })
+  const wrapper = mount(MarginPhone, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), layout: { sideways: false, bar: 'sides' }, ...props }, attachTo: document.body })
   mounted.push(wrapper)
   return wrapper
 }
@@ -53,7 +54,7 @@ describe('the expanded Frame on a phone (MarginSheet card, Expanded on a phone; 
     await press('margin-expand-frame')
     await press('margin-phone-undo')
     await press('margin-phone-redo')
-    expect(wrapper.emitted('toggle-expand')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'toggleExpand')).toHaveLength(1)
     expect(wrapper.emitted('undo')).toHaveLength(1)
     expect(wrapper.emitted('redo')).toBeUndefined()
   })
@@ -93,7 +94,7 @@ describe('the expanded Frame on a phone (MarginSheet card, Expanded on a phone; 
     expect(wrapper.emitted('popover-opened')).toHaveLength(1)
     expect(inPage('margin-phone-sheet')).not.toBeNull()
     await press('margin-frame-tools-remove')
-    expect(wrapper.emitted('remove')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'remove')).toHaveLength(1)
     expect(inPage('margin-phone-sheet')).toBeNull()
   })
 
@@ -101,10 +102,10 @@ describe('the expanded Frame on a phone (MarginSheet card, Expanded on a phone; 
     const wrapper = mountPhone()
     await press('margin-frame-tools')
     await press('margin-frame-tools-rotate')
-    expect(wrapper.emitted('rotate')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'rotate')).toHaveLength(1)
     expect(inPage('margin-phone-sheet')).not.toBeNull()
     await press('margin-frame-tools-export')
-    expect(wrapper.emitted('export')).toEqual([['margin-frame-tools']])
+    expect(actionCalls(wrapper, 'openExport')).toEqual([['margin-frame-tools']])
     expect(inPage('margin-phone-sheet')).toBeNull()
   })
 })

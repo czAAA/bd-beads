@@ -3,12 +3,9 @@ import { computed, onMounted, ref } from 'vue'
 import type { controlDeps } from '../../composables/shell/controlRegistry'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { useShellScope } from '../../composables/ui/shellScope'
-import type { FrameEdge } from '../../domain/frame'
-import type { FrameSettings } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import { beadOfLayer, frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import type { Technique } from '../../domain/weave'
 import { useI18n } from '../../i18n/useI18n'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import IconButton from '../ui/IconButton.vue'
@@ -18,12 +15,14 @@ import MarginBeadsNeeded from './MarginBeadsNeeded.vue'
 import MarginFrameIdentity from './MarginFrameIdentity.vue'
 import MarginSizeFact from './MarginSizeFact.vue'
 import type { FrameToolItem } from './framePopoverTools'
+import type { FrameActions } from './frameActions'
 
 // The Frame tools sheet of a phone's expanded view (MarginSheet card, Expanded on a phone; ticket 1290): the facts, the
 // six tools as tiles and Beads needed, from the bottom upright and from the right sideways. It only asks.
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: FrameActions
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
   sideways: boolean
@@ -31,21 +30,7 @@ const props = defineProps<{
   opener: () => HTMLElement | undefined
 }>()
 
-const emit = defineEmits<{
-  close: []
-  tool: [item: FrameToolItem]
-  rename: [name: string]
-  'set-technique': [technique: Technique]
-  'set-setting': [id: string, value: number]
-  'save-maker-name': [name: string]
-  'replace-bead': [beadId: string]
-  'set-letters': [on: boolean]
-  step: [edge: FrameEdge, step: 1 | -1]
-  resize: [columns: number, rows: number]
-  'set-settings': [change: FrameSettings]
-  'reset-progress': []
-  'settle-settings': []
-}>()
+const emit = defineEmits<{ close: []; tool: [item: FrameToolItem] }>()
 
 /** Where this shell's overlays go: the app shell, or the Homepage demo's own box (ticket 0797). */
 const teleportTo = useShellScope().teleportTo
@@ -96,16 +81,16 @@ function onTab(event: KeyboardEvent) {
         <IconButton variant="plain" icon="close" :label="t.form.beadPicker.close" data-testid="margin-phone-sheet-close" @click="emit('close')" />
       </header>
       <div v-if="named" class="margin-phone-sheet__facts">
-        <MarginFrameIdentity :project="project" :frame="frame" :forms="['all']" :room="Infinity" :only="['name']" capped @rename="emit('rename', $event)" />
-        <MarginFrameIdentity :project="project" :frame="frame" :forms="['all']" :room="Infinity" :only="['maker']" capped @save-maker-name="emit('save-maker-name', $event)" />
-        <MarginSizeFact :project="project" :frame="frame" @step="(edge, step) => emit('step', edge, step)" @resize="(columns, rows) => emit('resize', columns, rows)" @set-settings="emit('set-settings', $event)" @reset-progress="emit('reset-progress')" @settle-settings="emit('settle-settings')" />
+        <MarginFrameIdentity :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['name']" capped />
+        <MarginFrameIdentity :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['maker']" capped />
+        <MarginSizeFact :project="project" :frame="frame" :actions="actions" />
         <div class="margin-phone-sheet__pair">
-          <MarginFrameIdentity :project="project" :frame="frame" :forms="['all']" :room="Infinity" :only="['technique']" capped @set-technique="emit('set-technique', $event)" @set-setting="(id, value) => emit('set-setting', id, value)" />
-          <MarginBeadCell v-if="bead" :bead="bead" @pick="emit('replace-bead', $event)" />
+          <MarginFrameIdentity :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['technique']" capped />
+          <MarginBeadCell v-if="bead" :bead="bead" @pick="actions.replaceBead" />
         </div>
       </div>
       <FrameToolTiles :items="items" :deps="deps" @tool="emit('tool', $event)" />
-      <MarginBeadsNeeded :project="project" :frame="frame" place="phone" @set-letters="emit('set-letters', $event)" />
+      <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" place="phone" />
     </section>
   </Teleport>
 </template>

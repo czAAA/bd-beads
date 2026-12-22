@@ -9,7 +9,7 @@ import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
 import { MAX_MAKER_NAME } from '../../domain/makerName'
 import type { Project } from '../../domain/project'
-import { TECHNIQUES, type Technique } from '../../domain/weave'
+import { TECHNIQUES } from '../../domain/weave'
 import { weaveSettingWords } from '../../i18n/settingWords'
 import { techniqueName } from '../../i18n/techniqueName'
 import { useI18n } from '../../i18n/useI18n'
@@ -21,6 +21,7 @@ import MarginSettingCell from './MarginSettingCell.vue'
 import { frameNameLine } from './marginFrameName'
 import type { IdentityForm, IdentityPart } from './marginForms'
 import { rowWidth } from './rowFit'
+import type { FrameActions } from './frameActions'
 
 // Who the Frame is, in the margin sheet's top band after Expand (MarginSheet card, Calmer sheet; ticket 1258): its name,
 // Technique, the Technique's settings and the maker as editable chips, and the fold. The name ellipsizes first, then the
@@ -28,6 +29,7 @@ import { rowWidth } from './rowFit'
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: Pick<FrameActions, 'rename' | 'setTechnique' | 'setSetting' | 'saveMakerName'>
   /** The forms the sheet's form allows, best first. */
   forms: readonly IdentityForm[]
   /** The band's room for the chips, in the sheet's drafting px. */
@@ -37,13 +39,6 @@ const props = defineProps<{
   /** With `only`: one line, each chip cut with an ellipsis before its pencil leaves, as a tablet's expanded sheet has
    * them (ticket 1277). */
   capped?: boolean
-}>()
-
-const emit = defineEmits<{
-  rename: [name: string]
-  'set-technique': [technique: Technique]
-  'set-setting': [id: string, value: number]
-  'save-maker-name': [name: string]
 }>()
 
 const { t } = useI18n()
@@ -105,7 +100,7 @@ const shows = computed(() => {
 <template>
   <div v-if="form" ref="rowEl" class="margin-identity" :class="{ 'margin-identity--stacked': only && !capped, 'margin-identity--capped': capped }" :style="only ? undefined : { maxWidth: `${room}px` }" :data-form="form" data-testid="margin-identity">
     <div v-if="shows.name" class="margin-identity__name">
-      <EditableLine v-bind="nameLine" @save="emit('rename', $event)" />
+      <EditableLine v-bind="nameLine" @save="actions.rename" />
     </div>
     <PanelPicker
       v-if="shows.technique"
@@ -117,7 +112,7 @@ const shows = computed(() => {
       :label="t.frame.margin.changeTechnique"
       :options="options"
       data-testid="margin-technique-picker"
-      @update:model-value="emit('set-technique', $event)"
+      @update:model-value="actions.setTechnique"
     />
     <template v-if="shows.settings">
       <MarginSettingCell
@@ -127,11 +122,11 @@ const shows = computed(() => {
         :setting="setting"
         :value="value"
         :disabled-body="disabledBody"
-        @set="emit('set-setting', setting.id, $event)"
+        @set="actions.setSetting(setting.id, $event)"
       />
     </template>
     <div v-if="shows.maker" class="margin-identity__part">
-      <EditableLine v-bind="makerLine" @save="emit('save-maker-name', $event)" />
+      <EditableLine v-bind="makerLine" @save="actions.saveMakerName" />
     </div>
     <span v-if="shows.fold" class="margin-identity__part margin-identity__fold">
       <IconButton

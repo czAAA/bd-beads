@@ -1,23 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { FrameSheet } from '../../domain/canvas'
-import { settingValuesOf, type FrameSettings } from '../../domain/frameShape'
+import { settingValuesOf } from '../../domain/frameShape'
 import { useI18n } from '../../i18n/useI18n'
 import MarkedDoneLine from '../project/MarkedDoneLine.vue'
 import AppStepper from '../ui/form/AppStepper.vue'
+import type { FrameActions } from './frameActions'
 
 // A Custom frame's own settings, in its settings popover where Width and Height would be (tickets 0592, 0593, 0597, 0670,
 // 1222; MarginSheet card): a stepper for each size setting (a Fringe earring's style is chosen on the Earrings page, ticket 1336). Growing adds empty rounds,
 // rows or beads outside, shrinking folds what it leaves out (ticket 0640). It only asks.
 const props = defineProps<{
   frame: Pick<FrameSheet, 'shape' | 'settings'>
+  actions: Pick<FrameActions, 'setSettings' | 'resetProgress'>
   /** A Row progress pass is done: they wait. */
   locked?: boolean
-}>()
-const emit = defineEmits<{
-  'set-settings': [change: FrameSettings]
-  /** Reset progress, from the line under the settings rows marked done hold (ticket 0848); the caller asks. */
-  'reset-progress': []
 }>()
 
 const { t } = useI18n()
@@ -43,10 +40,10 @@ const shapeSettings = computed(() => settingValuesOf(props.frame).map((setting) 
         :decrease-testid="`frame-setting-${setting.name}-less`"
         :increase-testid="`frame-setting-${setting.name}-more`"
         :value-testid="`frame-setting-${setting.name}-value`"
-        @update:model-value="emit('set-settings', { [setting.name]: $event })"
+        @update:model-value="actions.setSettings({ [setting.name]: $event })"
       />
     </div>
-    <MarkedDoneLine v-if="locked" testid="frame-size-locked" @reset-progress="emit('reset-progress')" />
+    <MarkedDoneLine v-if="locked" testid="frame-size-locked" @reset-progress="actions.resetProgress()" />
   </div>
 </template>
 
