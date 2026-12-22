@@ -2,10 +2,9 @@ import { normalizeMakerName } from './makerName'
 import { overSizeGate } from './openingLimits'
 import { storedLayerBeads } from './storedBeadCount'
 
-// A Project the library keeps sealed (ticket 0716): in its stored form, not decoded, because it is over the size gate or
-// it did not open last time. What the Saved Projects list shows of it is read from the stored form alone.
+// Not decoded, because it is over the size gate or it did not open last time.
 
-/** What is known of a stored Project without decoding it. */
+/** Read from its stored form alone. */
 export interface ProjectSummary {
   id: string
   name: string
@@ -13,18 +12,17 @@ export interface ProjectSummary {
   createdAt: number
   updatedAt: number
   savedAt?: number
-  /** Beads per layer, the Canvas first, counted from the stored runs. */
+  /** The Canvas first, counted from the stored runs. */
   layerBeads: number[]
-  /** Every bead across its layers. */
   beads: number
 }
 
-/** A sealed Project: its summary and its stored JSON, which a save writes back as it is and an export wraps. */
+/** `stored` is its JSON, which a save writes back as it is and an export wraps. */
 export interface SealedProject extends ProjectSummary {
   stored: string
 }
 
-/** The summary of a Project as the library stores it from version 5 on (its layer list), or undefined when it isn't one. */
+/** As the library stores it from version 5 on (its layer list), or undefined when it isn't one. */
 export function projectSummaryOf(stored: unknown): ProjectSummary | undefined {
   const project = stored as { id?: unknown; createdAt?: unknown; updatedAt?: unknown; savedAt?: unknown; makerName?: unknown; layers?: { name?: unknown }[] } | null
   const layerBeads = storedLayerBeads(stored)
@@ -42,13 +40,12 @@ export function projectSummaryOf(stored: unknown): ProjectSummary | undefined {
   }
 }
 
-/** Whether a stored Project is over the size gate: it opens only when picked, after a warning. */
+/** It opens only when picked, after a warning. */
 export function gated(project: Pick<ProjectSummary, 'beads'>): boolean {
   return overSizeGate(project.beads)
 }
 
-/** A sealed Project with `name` where it has none of its own (ticket 1383), written into its stored form without
- * decoding it; else the sealed Project itself. */
+/** Only where it has none of its own, written into its stored form without decoding it. */
 export function sealedWithDefaultMakerName(kept: SealedProject, name: string): SealedProject {
   const makerName = normalizeMakerName(name)
   if (kept.makerName || !makerName) return kept

@@ -2,75 +2,68 @@ import { blockStart, keyOf, type FrameLayout, type LayoutJoin, type LayoutPositi
 import type { GridPosition } from './grid'
 import { describeWeave, type Weave } from './weave'
 
-/** A Row order (spec 0590, ADR 0077): how Row progress steps through a Frame's beads, pass by pass from pass 0, the one
- * way it is woven. Row progress asks it and never the Technique. A Custom frame chains one per panel, each one's passes counted
- * on from the passes before it, so a (panel, step) pointer is still one number. */
+/** Row progress asks it and never the Technique (ADR 0077). A Custom frame chains one per panel, each one's passes
+ * counted on from the passes before it, so a (panel, step) pointer is still one number. */
 export interface RowOrder {
-  /** How many passes the Frame takes; a pointer at `count` means every pass is done (ticket 411). */
+  /** A pointer at `count` means every pass is done. */
   count: number
-  /** The pass that weaves the bead at a position counted from the Frame's first row and column. */
+  /** Counted from the Frame's first row and column. */
   passAt(position: GridPosition): number
-  /** The positions a pass weaves, from the Frame's first row and column, in order along each line; none past the
-   * last pass. What the current-row marker rings and the Word chart reads. */
+  /** From the Frame's first row and column, in order along each line; none past the last pass. */
   positionsOf(pass: number): GridPosition[]
-  /** The Frame row a pass works on, as the rulers mark it; none where a pass is
-   * not on one line. */
+  /** As the rulers mark it; none where a pass is not on one line. */
   lineOf(pass: number): number | undefined
-  /** What a pass of a Custom frame is, for the Word chart: a round or row (of a part, where there are several), or a
-   * join; none for a Frame without a shape, whose passes are its lines. */
+  /** For the Word chart; none for a Frame without a shape, whose passes are its lines. */
   stepOf?(pass: number): OrderStep | undefined
-  /** A round's sides in the order `positionsOf` lists its beads (ticket 0873), or `wordsOf` where it has them, for the
-   * Word chart; none for a ring, a row, a strand, a join or a Frame without a shape. */
+  /** For the Word chart, in the order `positionsOf` lists the beads, or `wordsOf` where it has them; none for a
+   * ring, a row, a strand, a join or a Frame without a shape. */
   sidesOf?(pass: number): readonly RoundSide[] | undefined
-  /** A row worked across a spine (ticket 0874): the end it starts from and where its spine pair is, for the Word chart;
-   * none for any other pass. */
+  /** For the Word chart; none for any pass but a row worked across a spine. */
   spineOf?(pass: number): SpineRow | undefined
-  /** The positions the Word chart reads for a pass where the face shows only part of it (ticket 0875): a Star's round
-   * round its front and its mirrored back, a face bead read once on each side; none where it reads `positionsOf`. */
+  /** What the Word chart reads where the face shows only part of a pass: a Star's round round its front and its
+   * mirrored back, a face bead read once on each side; none where it reads `positionsOf`. */
   wordsOf?(pass: number): GridPosition[] | undefined
 }
 
-/** One side of a round as it is beaded (ticket 0873): the beads picked up together at its corner (a corner pair's two,
- * one either side of a Seam), then its single beads. */
+/** The beads picked up together at its corner (a corner pair's two, one either side of a Seam), then its single
+ * beads. */
 export interface RoundSide {
   corner: number
   singles: number
 }
 
-/** A Kite row as it is beaded (ticket 0874): the wing's end it starts from, as the shape stands upright, and where among
- * the beads `positionsOf` lists its spine pair comes, the two beads picked up together. */
+/** The wing's end it starts from, as the shape stands upright, and where among the beads `positionsOf` lists its
+ * spine pair comes, the two beads picked up together. */
 export interface SpineRow {
   from: 'left' | 'right'
   pair: number
 }
 
-/** A pass of a Custom frame's Row order (ticket 0594), numbered from 1 as a pattern counts: a round from the centre or a
- * row from the point, of one part of several, a Fringe earring's strand from the first (ticket 0597), a Looped fringe's
- * loop from the outermost with the two base beads it joins (ticket 1436), or a join between parts. */
+/** Numbered from 1 as a pattern counts: a round from the centre, a row from the point, a strand from the first, a
+ * loop from the outermost with the two base beads it joins. */
 export type OrderStep =
   | { kind: 'round' | 'row'; number: number; part?: number }
   | { kind: 'strand'; number: number }
   | { kind: 'loop'; number: number; beads: readonly [number, number] }
   | { kind: 'join'; step: LayoutJoin['step']; parts: readonly number[] }
 
-/** A line's index counted from the Frame's far end when it is woven from there, so every pass rule keeps working on
- * lines counted in weaving order (ticket 0589). */
+/** Counted from the far end when woven from there, so every pass rule keeps working on lines counted in weaving
+ * order. */
 function mirrorLine(line: number, lines: number, reversed: boolean): number {
   return reversed ? lines - 1 - line : line
 }
 
-/** A stagger's cycle holds a shifted and an unshifted block of Drop lines. */
+/** A shifted and an unshifted block of Drop lines. */
 const DROP_BLOCKS_A_CYCLE = 2
 
-/** The rows Row order (ticket 347): a Frame without a shape woven row by row in its Technique's passes, from the end the
- * Technique is woven from (ticket 1292): loom and brick stitch one pass a row, peyote two after the first. */
+/** From the end the Technique is woven from: loom and brick stitch one pass a row, peyote two after the first. */
 export function rowsOrder(weave: Weave & { rows: number; columns: number }): RowOrder {
   const { rows: lines, columns: length } = weave
   const description = describeWeave(weave)
   const passes = description.passes
   const reversed = description.weavesFrom === 'lastRow'
-  // A Drop of N on rows that stagger (brick stitch): the N rows of a block are woven in one pass, the blocks kept
-  // whole from the stagger's own top, so woven from the far end the first pass may hold fewer rows.
+  // A Drop of N on rows that stagger (brick stitch): the N rows of a block are woven in one pass, the blocks kept whole
+  // from the stagger's own top, so woven from the far end the first pass may hold fewer rows.
   const staggeredRows = description.shifted && description.staggers === 'rows' && !description.twoPasses
   const block = staggeredRows ? description.rowCycle / DROP_BLOCKS_A_CYCLE : 1
   if (block > 1) {
@@ -103,7 +96,6 @@ export function rowsOrder(weave: Weave & { rows: number; columns: number }): Row
   }
 }
 
-/** One pass of a Custom frame: what it is and the positions it weaves. */
 interface LayoutPass {
   step: OrderStep
   positions: GridPosition[]
@@ -112,9 +104,9 @@ interface LayoutPass {
   words?: GridPosition[]
 }
 
-/** A round as it is beaded (ticket 0873): the step-up leads into the corner pair across the Seam into its first panel,
- * so its last panel's last bead comes first; then side by side, a pair wherever the next bead is on another panel, its
- * singles up to the next pair. A ring, a bead a panel, has no pairs. */
+/** The step-up leads into the corner pair across the Seam into its first panel, so its last panel's last bead comes
+ * first; then side by side, a pair wherever the next bead is on another panel, its singles up to the next pair. A
+ * ring, a bead a panel, has no pairs. */
 function fromCornerPair(round: readonly LayoutPosition[]): { positions: LayoutPosition[]; sides?: RoundSide[] } {
   const positions = [...round.slice(-1), ...round.slice(0, -1)]
   if (new Set(round.map(({ panel }) => panel)).size === round.length) return { positions }
@@ -130,8 +122,8 @@ function fromCornerPair(round: readonly LayoutPosition[]): { positions: LayoutPo
   return { positions, sides }
 }
 
-/** A Kite row as it is beaded (ticket 0874): an odd row from the left wing's end in to the spine pair, the beads named 0
- * and 1, and out along the right wing; an even row back. */
+/** An odd row runs from the left wing's end in to the spine pair, the beads named 0 and 1, and out along the right
+ * wing; an even row back. */
 function acrossSpine(row: readonly LayoutPosition[], number: number): { positions: LayoutPosition[]; spine: SpineRow } {
   const wing = (side: number) => row.filter(({ column }) => column % 2 === side).sort((a, b) => a.column - b.column)
   const fromLeft = number % 2 === 1
@@ -139,9 +131,9 @@ function acrossSpine(row: readonly LayoutPosition[], number: number): { position
   return { positions: fromLeft ? leftToRight : leftToRight.reverse(), spine: { from: fromLeft ? 'left' : 'right', pair: wing(fromLeft ? 0 : 1).length - 1 } }
 }
 
-/** A Star square's round as beaded (ticket 0875), front and mirrored back: from the centre front's corner pair out arm
- * j's half, in on the back, out arm j + 1's half on the back, in on the front; its partial last round the ridge out and
- * back in, the tip once, single-bead corners. Round 1 is a ring of four. */
+/** A Star square's round, front and mirrored back: from the centre front's corner pair out arm j's half, in on the
+ * back, out arm j + 1's half on the back, in on the front; its partial last round the ridge out and back in, the tip
+ * once, single-bead corners. Round 1 is a ring of four. */
 function frontAndBack(round: readonly LayoutPosition[]): { positions: LayoutPosition[]; words: LayoutPosition[]; sides?: RoundSide[] } {
   const own = round.filter(({ panel }) => panel === round[0]!.panel)
   const other = round.filter(({ panel }) => panel !== round[0]!.panel)
@@ -154,17 +146,16 @@ function frontAndBack(round: readonly LayoutPosition[]): { positions: LayoutPosi
   return { positions: [...own, ...other], words, ...(n > 1 ? { sides: [0, 1, 2, 3].map(() => ({ corner: 2, singles: n - 2 })) } : {}) }
 }
 
-/** The beads of a part's last round that face another part: those within a bead of the nearest, where a zip or hinge
- * runs. */
+/** Those within a bead of the nearest, where a zip or hinge runs. */
 function facingEdge(last: readonly LayoutPosition[], other: readonly LayoutPosition[]): LayoutPosition[] {
   const gap = (bead: LayoutPosition) => Math.min(...other.map((each) => Math.hypot(each.x - bead.x, each.y - bead.y)))
   const nearest = Math.min(...last.map(gap))
   return last.filter((bead) => gap(bead) <= nearest + 1)
 }
 
-/** The passes of a Custom frame (spec 0590, ADR 0077): each part round by round from its corner pair (ticket 0873), rows
- * from a Kite's point back and forth (ticket 0874) or a Fringe earring's base left to right, Drop rows a pass (1438), a
- * strand from the top down, a loop from left base bead to right one; then its joins, each ringing the edges it joins. */
+/** Each part round by round from its corner pair, rows from a Kite's point back and forth or a Fringe earring's base
+ * left to right, a strand from the top down, a loop from left base bead to right one; then its joins, each ringing
+ * the edges it joins. */
 function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[] {
   const parts = [...new Set(layout.panels.map(({ part }) => part))].sort((a, b) => layout.panels.find((panel) => panel.part === a)!.order - layout.panels.find((panel) => panel.part === b)!.order)
   const strandOf = (part: number) => layout.panels.find((panel) => panel.part === part)!.strand === true
@@ -195,9 +186,9 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
       passes.push({ step: { kind: 'strand', number: strands }, positions: [...beads].sort((a, b) => a.row - b.row).map(({ row, column }) => ({ row, column })) })
       continue
     }
-    // Its lines in the order of their names: a Fringe earring's body is named below its point (ticket 0814). A peyote
-    // top weaves each line after the first in two passes, as a peyote Frame does: its higher columns' beads, then the
-    // lower ones'. A brick stitch top's block of Drop rows is one pass, each row read in turn (ticket 1438).
+    // In the order of the lines' names: a Fringe earring's body is named below its point. A peyote top weaves each line
+    // after the first in two passes: its higher columns' beads, then the lower ones'. A brick stitch top's block of
+    // Drop rows is one pass, each row read in turn.
     const passOfRow = (row: number) => (layout.rowsAPass ? blockStart(row, layout.rowsAPass) : row)
     const names = [...new Set(beads.map(({ row }) => passOfRow(row)))].sort((a, b) => a - b)
     const first = passes.length
@@ -228,8 +219,8 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
 
 const layoutOrders = new WeakMap<FrameLayout, RowOrder>()
 
-/** A Custom frame's Row order (ticket 0594): its passes chained part after part, then its joins, so a (part, step)
- * pointer is one number. Worked one way only, whichever way the rows were set to run. */
+/** Part after part, then the joins, so a (part, step) pointer is one number. Worked one way only, whichever way the
+ * rows were set to run. */
 export function layoutOrder(layout: FrameLayout, lines: 'round' | 'row'): RowOrder {
   const known = layoutOrders.get(layout)
   if (known) return known

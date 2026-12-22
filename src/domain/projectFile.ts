@@ -20,8 +20,7 @@ const LIBRARY_FILE_KIND = 'openbeads/library'
 const MOTIF_FILE_KIND = 'openbeads/motif'
 /** 3 gzip, 4 Frame's beads, 5 Palette, 6 removed defaults, 7 Bead's copy, 8 codes, 9 Custom frame, 10 Folded, 11
  * settings maps, 12 layers, 13 Drop id, 14 pictures, 15 Frame's place, 16 Palette sections, 17 Last edited Frame, 18
- * Frame on the Table, 19 one Row progress count, 20 reference image's crop, 21 Row progress by Drop; older builds
- * refuse. */
+ * Frame on the Table, 19 one Row progress count, 20 reference image's crop, 21 Row progress by Drop. */
 const FILE_VERSION = 21
 /** The first that holds reference images' pictures (ADR 0089). */
 const PICTURED_VERSION = 14
