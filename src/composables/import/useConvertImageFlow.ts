@@ -53,7 +53,7 @@ export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
     scope?.stop()
     scope = effectScope()
     fromReference = request
-    // From the reference image the page keeps what it was opened with; else what this device used last (ticket 0893).
+    // From the reference image the page keeps what it was opened with; else what this device used last.
     const { start, source, finishes } = request ? { start: draft, source: undefined, finishes: request.finishes } : converterStart(draft, deps.convertChoices.value)
     const wizard = scope.run(() =>
       useConvertImageWizard({ start, startSource: source, startFinishes: finishes, decodeImage: deps.decodeImage, loadCatalog: deps.loadCatalog, addsToCanvas: !!request }),

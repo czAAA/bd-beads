@@ -60,7 +60,7 @@ export function useToolPillDrag(
       pill.value?.setPointerCapture?.(pressed.id)
       deps.onStart()
     }
-    // In the layer's own px, should CSS zoom draw it larger (ticket 1071).
+    // In the layer's own px, should CSS zoom draw it larger.
     const at = ownPoint(layer.value, { clientX: event.clientX - pressed.grabX, clientY: event.clientY - pressed.grabY })
     corner.value = { left: at.x, top: at.y }
     nearest.value = nearestPillEdge({ x: event.clientX, y: event.clientY }, deps.area?.(area) ?? area)

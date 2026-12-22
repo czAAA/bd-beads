@@ -25,7 +25,7 @@ export function useAppShortcutTable(deps: AppShortcutTableDeps) {
     const isRepeatOfHeldKey = (event: KeyboardEvent) => !!control.actsOnce && event.repeat
     return {
       // A focused button gives way to its native press, except for a held key's repeats, which that press must not
-      // take either (ticket 0835).
+      // take either.
       matches: (event) =>
         control.chords.some((chord) => chordMatches(chord, event)) && (!givesWay(event) || isRepeatOfHeldKey(event)),
       guard: () => (modals !== 'block' || noModalOpen()) && (!control.needsProject || !!deps.activeProject()),

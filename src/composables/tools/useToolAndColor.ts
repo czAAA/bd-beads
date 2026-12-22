@@ -31,7 +31,7 @@ export function useToolAndColor(deps: ToolAndColorDeps) {
     else selectedColorId.value = swatch?.id ?? deps.palette().defaultColorId
   }
 
-  // At once when the editor opens on a Project, else as the first one opens (ticket 1273).
+  // At once when the editor opens on a Project, else as the first one opens.
   if (deps.projectOpen()) chooseOpeningColor()
   else watch(deps.projectOpen, chooseOpeningColor, { once: true, flush: 'sync' })
 
@@ -71,7 +71,6 @@ export function useToolAndColor(deps: ToolAndColorDeps) {
 
   function onSelectCustomColor(hex: string) {
     customColor.value = hex
-    // A hex the Palette already has (built-in, or added earlier) just selects that swatch (ticket 227).
     const match = deps.palette().byHex(normalizeHex(hex) ?? hex)
     if (match) {
       onSelectColor(match.id)

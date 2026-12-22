@@ -151,7 +151,6 @@ export function usePictureBarFlow(deps: PictureBarFlowDeps) {
     return sampledColors(read.data, at.positions)
   })
   const colorsSampled = computed(() => (sampled.value ? sampledColorCount(sampled.value) : 1))
-  /** The Colors stepper's most. */
   const colorsMax = computed(() => Math.max(1, Math.min(MAX_IMAGE_COLORS, colorsSampled.value)))
   const colorsCapped = computed(() => colorsSampled.value > MAX_IMAGE_COLORS)
   const colors = computed(() => Math.min(colorsMax.value, chosenColors.value ?? DEFAULT_MAX_IMAGE_COLORS))

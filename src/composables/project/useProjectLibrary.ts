@@ -94,7 +94,7 @@ export function useProjectLibrary(
    * the open Project, for the editor; the Homepage's list opens none. */
   { held, locks }: { held?: string; locks?: ProjectLocks } = {},
 ): ProjectLibrary {
-  // A Project over the size gate stays in its stored form and never opens on its own (ticket 0716).
+  // A Project over the size gate stays in its stored form and never opens on its own.
   const opened = store.open((summary) => summary.id === held || gated(summary))
   const projects = shallowRef<Project[]>(inSavedOrder(opened.projects))
   const sealed = shallowRef<SealedProject[]>(opened.sealed)
@@ -269,7 +269,7 @@ export function useProjectLibrary(
     activeProjectId.value = id
   }
 
-  // Another tab's write comes in as it lands, so the list and a Project open there first follow it here (ticket 0834).
+  // Another tab's write comes in as it lands, so the list and a Project open there first follow it here.
   const stopHearing = store.onOutsideChange((named: OutsideChange) => quietly(reread(named)))
   if (getCurrentScope()) onScopeDispose(stopHearing)
 
@@ -298,7 +298,7 @@ export function useProjectLibrary(
           return
         }
         heldElsewhere.value = heldHere ? undefined : id
-        // Another tab has it, or took it over from this one (ticket 0937): a stroke not yet written goes back to its
+        // Another tab has it, or took it over from this one: a stroke not yet written goes back to its
         // stored copy.
         if (!heldHere) {
           backToStored(id)

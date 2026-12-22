@@ -26,7 +26,7 @@ export interface UndoHistoryDeps extends Pick<FlowDeps, 'currentProject'> {
 // Not saved with the Project, so the shell reset()s on a change. Deps are read lazily, so the shell can pass this and
 // Edit to each other.
 export function useUndoHistory(deps: UndoHistoryDeps) {
-  // Shallow (ticket 0616): a step is replaced whole, and what Undo puts back must be the Project's own data, not a proxy.
+  // Shallow: a step is replaced whole, and what Undo puts back must be the Project's own data, not a proxy.
   const history = shallowRef<History<UndoEntry>>(emptyHistory())
 
   const canUndo = computed(() => historyCanUndo(history.value))

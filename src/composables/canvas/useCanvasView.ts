@@ -164,7 +164,6 @@ export function useCanvasView(
     return drawingScrollOf(table, viewport.value, { ...place, orientation: to, origin: canvasOrigin.value })
   }
 
-  /** With no Project, an empty one in the default Technique. */
   function surfaceOf(project: Project | undefined, at: Scroll = scroll.value, area: Size = viewport.value, atZoom: number = zoom.value, ref: FrameRef = firstFrameId(project), rotation: Rotation = nearestQuarterTurn(orientation.value)): SurfaceView {
     const { technique, techniqueSettings, cell } = project ? layerOf(project, 'canvas').weave : { technique: DEFAULT_TECHNIQUE }
     return surfaceView({ space: OPEN_SPACE, technique, techniqueSettings, cell, frame: project && placedFrame(project, ref), frameLayer: ref, rotation, zoom: atZoom, scroll: at, viewport: area })
@@ -195,7 +194,7 @@ export function useCanvasView(
     return Math.max(Math.hypot(column.x, column.y), Math.hypot(row.x, row.y)) / surface.zoom
   }
 
-  /** Never under 100%, so a Frame of large beads is not held smaller. */
+  /** Never under 100%, so a Frame whose beads are larger than LARGEST_FIT_BEAD_PX may still fit at full size. */
   function frameFitCeiling(surface: SurfaceView, frame: FrameRef): number {
     const stepAtFull = pitchAtFull(surface, frame)
     // To a whole percent, so the step worked out at another zoom doesn't round the ceiling down a percent.

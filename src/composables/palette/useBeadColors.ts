@@ -28,7 +28,7 @@ function catalogList(bead: Readonly<Ref<Bead | undefined>>, deps: Pick<BeadColor
   const loaded = shallowRef<ColorCatalog>()
   const state = ref<'idle' | 'loading' | 'ready' | 'failed'>('idle')
 
-  // The catalog is the registry's, not the copy's (ticket 0694).
+  // The catalog is the registry's, not the copy's.
   const catalogId = computed(() => colorCatalogOf(bead.value?.id))
   const size = computed(() => bead.value?.size)
   /** After Replace Bead, none until `load` fetches the new one. */
@@ -151,7 +151,7 @@ export function useBeadColorsList(): BeadColors | undefined {
 }
 
 
-/** Whichever Bead the layers are in. */
+/** Not always the Bead's own catalog: the Palette holds codes of any (ADR 0103). */
 export function catalogOfColor(beadColors: BeadColors | undefined, color: PaletteColor | undefined): ColorCatalog | undefined {
   const own = beadColors?.catalog.value
   if (!color?.catalog || own?.id === color.catalog) return own

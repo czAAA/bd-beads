@@ -132,7 +132,6 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     popoverAsked.value = frame as FrameId
   }
 
-  /** Its width and height, or a Custom frame's size setting. */
   function describe(frame: FrameSheet, before: FrameSheet | undefined): string {
     const t = deps.messages()
     // The setting a handle changed, a side's own, or else the size setting.
@@ -188,12 +187,11 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     return true
   }
 
-  /** The first when none is given: what the keys use. */
+  /** The keys name no Frame. */
   function named(given: FrameRef | undefined): FrameRef {
     return given ?? firstFrameId(deps.currentProject())
   }
 
-  /** A pass is done on it. */
   function lockedOn(frame: FrameRef): boolean {
     const project = deps.currentProject()
     return !!project && rowProgressStarted(project, frame)
@@ -285,7 +283,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (!frame) return
     // The Move handle always works; a resize handle only while the edit toggle is on.
     if (target.kind === 'move') gesture = { kind: 'move', frame: ref, origin: at ?? tablePointOf(project!, cell) }
-    // A turned Frame's handles stand on the rectangle it lies in (ticket 1016), so the grip is measured there.
+    // A turned Frame's handles stand on the rectangle it lies in, so the grip is measured there.
     else if (target.kind === 'handle' && settingOn(ref)) gesture = { kind: 'resize', frame: ref, edges: target.edges, start: frame, grip: gripOf(laidFrame(project!, ref)!, target.edges, cell) }
   }
 
@@ -494,7 +492,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     const frame = frameById(deps.currentProject(), ref)
     if (!step || !frame) return false
     if (event.shiftKey) {
-      // A turned Frame grows from its bottom-right as seen: the own edges lying there (ticket 1016).
+      // A turned Frame grows from its bottom-right as seen: the own edges lying there.
       if (settingOn(ref) && turnedGrid(frame)) {
         stepEdge(step[0] ? 'bottom' : 'right', (step[0] || step[1]) as 1 | -1, ref)
       } else if (settingOn(ref)) commit(frameWithSize(frame.columns + step[1], frame.rows + step[0]), 'set', ref)

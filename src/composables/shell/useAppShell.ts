@@ -198,7 +198,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     onClosed: () => {
       if (!activeProject.value) overlays.openMenuOnForm()
     },
-    // Opened from the reference image's All settings, Add to Canvas puts the beads on the open Project (ticket 0883).
+    // Opened from the reference image's All settings, Add to Canvas puts the beads on the open Project.
     addToCanvas: (grid, laid, codes) => pictureBar.addGrid(grid, laid, codes),
     convertChoices: services.devicePreferences.get('convertChoices'),
     gridStepInfoOff: services.devicePreferences.get('gridStepInfoOff'),
@@ -244,7 +244,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   useKeepViewOnPageHide(
     services.keptView,
     () => {
-      // An expanded Frame is not kept: a reload opens unexpanded, at its fit (ticket 1169).
+      // An expanded Frame is not kept: a reload opens unexpanded, at its fit.
       const view = frameExpanded.value ? undefined : keptView()
       return activeProject.value && view && { project: activeProject.value.id, view }
     },
@@ -277,7 +277,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** Its deps reach for Selection state declared below, through lazy arrows only called at runtime. */
   const undoHistory = useUndoHistory({
     currentProject,
-    // Undo and Redo stop Row done's motion on the Pattern (ticket 0730).
     restore: (snapshot) => {
       rowOps.stopRowMotion()
       editing.restore(snapshot)
@@ -434,7 +433,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     if (color) fillSelection(color)
   }
 
-  // An expanded Frame is all there is (ticket 1291): a Selection off it is let go, so nothing unseen is acted on.
+  // An expanded Frame is all there is: a Selection off it is let go, so nothing unseen is acted on.
   watch([expandedFrame, selection], () => {
     if (expandedFrame.value && selection.value && selectionLayer(selection.value) !== expandedFrame.value) clearSelectionAndHover()
   })
@@ -1118,7 +1117,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onPasteMotif: afterLeaving(onPasteMotif),
       atShelf,
       onOpenLibrary,
-      /** Saves what the Export panel is open on: the Selection, or the Frame picked in it. */
       onSaveExportedMotif: (frame?: FrameRef) => void (overlays.exportScope.value === 'selection' ? shelfFlow.saveSelection() : shelfFlow.saveFrame(frame ?? overlays.exportedFrame.value)),
       onAddMotifAsFrame: afterLeaving(onAddMotifAsFrame),
       onImportFile: importFileHere,

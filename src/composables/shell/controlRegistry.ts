@@ -477,7 +477,7 @@ export const CONTROLS: readonly ControlAction[] = [
     disabledBody: (t, deps) => (deps.hasSelection() ? t.tooltips.rotateInFinishedRows : t.tooltips.copyDisabled),
     group: 'edit',
     chords: [{ key: 'r', shift: true, label: 'R' }],
-    // In paste mode the same key turns the copy (ticket 1376).
+    // In paste mode the same key turns the copy.
     help: [{ name: (t) => t.palette.rotateButton }, { name: (t) => t.tools.turnCopyLabel }],
     run: (deps) => deps.onRotate(),
   },
@@ -540,7 +540,7 @@ export const CONTROLS: readonly ControlAction[] = [
     id: 'row-done',
     name: (t) => t.rowProgress.nextButton,
     group: 'rowProgress',
-    // Not Space (ticket 0835): Space + drag pans, and a pan must never mark rows done.
+    // Not Space: Space + drag pans, and a pan must never mark rows done.
     chords: [{ key: 'Enter', label: 'Enter' }],
     givesWayToFocusedButton: true,
     actsOnce: true,
@@ -577,7 +577,7 @@ export const CONTROLS: readonly ControlAction[] = [
     enabled: hasFrame,
     disabledBody: (t: Translations) => t.tooltips.setFrameFirst,
   }),
-  // A view setting: allowed after a Row progress pass is done, so only an empty Canvas disables it (ticket 471).
+  // A view setting: allowed after a Row progress pass is done, so only an empty Canvas disables it.
   unkeyed('rotate-canvas', (t) => t.canvas.rotateCanvasLabel, 'canvas', {
     icon: 'rotate-canvas',
     body: (t) => t.tooltips.rotateCanvas,

@@ -17,7 +17,6 @@ export interface RecentlyDeletedDeps {
   now?: () => number
 }
 
-/** A sealed one as it is, a decoded one encoded as a save does. */
 function sealedOf(project: HeldProject): SealedProject | undefined {
   if ('stored' in project) return project
   const summary = summaryOf(project)

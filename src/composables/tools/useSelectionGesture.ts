@@ -229,7 +229,7 @@ export function useSelectionGesture(
       return
     }
     const at = { row, column, ...(named ? { layer: named } : {}) }
-    // A Custom frame's beads are named by round and place, not Pieces of a Grid (ticket 0594): the Piece tool refuses it.
+    // A Custom frame's beads are named by round and place, not Pieces of a Grid: the Piece tool refuses it.
     const layer = layerAt(project, at)
     const custom = isFrameLayer(layer) && !frameGeometryOf(project, layer).inRows
     const picked = custom ? undefined : pieceSelectionOnLayer(project, at)
@@ -267,7 +267,7 @@ export function useSelectionGesture(
       adjust = { kind: 'resize', edges: target.edges, start }
     } else if (target.kind === 'inside') {
       adjust = start.cells ? { kind: 'carry', origin: cell, start } : { kind: 'move', origin: cell, start, moved: false, tool }
-      // A Canvas Piece is lifted out at the press, so the first step of the drag draws nothing the press did not (ticket 1151).
+      // A Canvas Piece is lifted out at the press, so the first step of the drag draws nothing the press did not.
       const project = currentProject()
       if (adjust.kind === 'carry' && project) {
         adjust.held = pieceCarry(project, start) ?? null
@@ -328,7 +328,7 @@ export function useSelectionGesture(
     if (!adjust) {
       return
     }
-    // Neither stops at the Frame or its margin (ticket 0659): the Selection keeps its layer wherever it goes.
+    // Neither stops at the Frame or its margin: the Selection keeps its layer wherever it goes.
     if (adjust.kind === 'resize') {
       selection.value = selectionWithEdges(adjust.start, adjust.edges, cell)
       return

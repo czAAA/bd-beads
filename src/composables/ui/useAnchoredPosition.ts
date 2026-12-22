@@ -19,6 +19,7 @@ function raise(popup: HTMLElement): void {
   try {
     popup.showPopover()
   } catch {
+    // Already open, or left the page.
   }
 }
 
@@ -48,7 +49,7 @@ export function useAnchoredPosition(
     if (!button || !list) return
     raise(list)
     const room = scopeRoom(scope)
-    // Floating UI measures on screen; the popup is placed in its own px, which CSS zoom draws larger (ticket 1071).
+    // Floating UI measures on screen; the popup is placed in its own px, which CSS zoom draws larger.
     const zoom = cssZoomOf(list)
     const minWidth = `${button.getBoundingClientRect().width / zoom}px`
     if (list.style.minWidth !== minWidth) list.style.minWidth = minWidth
