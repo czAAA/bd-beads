@@ -11,21 +11,19 @@ import { afterPaint } from './afterPaint'
 import { cssPx } from '../composables/ui/cssPx'
 import { charmProject, placeWinter, type PlacedCharm, type PlacedMark, type Side } from './winterCharms'
 
-// The Winter charms and their three marks around the Homepage's box (Homepage card, tickets 1102, 1109), placed and
-// drawn after the first paint so the page opens no slower, and placed again as the screen is resized. Decoration only.
+// Placed and drawn after the first paint, so the page opens no slower.
 const props = defineProps<{
-  /** The canvas box they lie around. */
   box: HTMLElement | undefined
-  /** The box's drawing area, between the Canvas strip and the Progress bar: the small charms keep to its height. */
+  /** The small charms keep to its height. */
   drawing: HTMLElement | undefined
-  /** The Menu or a dialog is open in the box: the small charms, drawn above it, step away. */
+  /** The small charms, drawn above the box, step away while the Menu or a dialog is open in it. */
   covered: boolean
-  /** `--homepage-scale`: a screen past 1440 × 900 grows them with the box (ticket 1059). */
+  /** `--homepage-scale`. */
   scale: number
 }>()
 
 const theme = useResolvedTheme()
-/** The theme's look with nothing but the beads: no ground, tiles, piece line or Position marks. */
+/** No ground, tiles, piece line or Position marks. */
 const BEADS_ONLY = { background: 'transparent', tonalTiles: false, pieceLine: 'transparent', positionMark: 'transparent' }
 const rootEl = ref<HTMLElement>()
 const charms = shallowRef<PlacedCharm[]>([])
@@ -59,14 +57,13 @@ function place() {
   void nextTick(draw)
 }
 
-/** A charm's drawn size in CSS px, unturned: its renderer extent at its bead. */
+/** In CSS px, unturned. */
 function drawnSize(charm: PlacedCharm): { width: number; height: number; zoom: number } {
   const zoom = charm.bead / CELL_SIZE_PX
   const { extent } = spaceOf(charmProject(charm.id)!, false, firstFrameId(charmProject(charm.id)!))
   return { width: extent.width * zoom, height: extent.height * zoom, zoom }
 }
 
-/** Each charm's painted beads only, on no ground, in the theme shown. */
 function draw() {
   const look = PROJECT_THEMES[theme.value]
   const pixelRatio = window.devicePixelRatio || 1
@@ -93,7 +90,7 @@ function draw() {
   })
 }
 
-/** Where a charm or mark lies: its middle, the side's drift and, for a charm, its size and angle. */
+/** `x` and `y` are its middle. */
 function placeStyle(item: { side: Side; x: number; y: number }, size?: { width: number; height: number }, turn = 0) {
   return {
     left: `${item.x}px`,
@@ -104,7 +101,7 @@ function placeStyle(item: { side: Side; x: number; y: number }, size?: { width: 
   }
 }
 
-// Placed again once a resize has laid the page out: the box regrows with the scale only after the resize event.
+// The box regrows with the scale only after the resize event.
 let resized: ResizeObserver | undefined
 onMounted(() =>
   afterPaint(() => {
@@ -146,8 +143,7 @@ watch(theme, draw)
 </template>
 
 <style scoped>
-/* The charms and marks lie at their middles, each side drifting the other way as the box turns from the first section
- * (`--progress` 0) to the last, by `--winter-charm-drift` each way, which their places already keep clear. */
+/* Each side drifts by `--winter-charm-drift` each way, which the charms' places already keep clear. */
 .winter-charms {
   position: absolute;
   inset: 0;
@@ -177,8 +173,7 @@ watch(theme, draw)
   opacity: 0.16;
 }
 
-/* A small charm lies over the box's edge (ticket 1109), so above the box, and steps away while the Menu or a dialog
- * is open in it. The marks and the ten stay under the box. */
+/* A small charm lies over the box's edge, so above the box. The marks and the ten stay under it. */
 .winter-charms__item--over {
   z-index: 2;
   transition:
@@ -196,7 +191,6 @@ watch(theme, draw)
     visibility 0s linear var(--duration-fast);
 }
 
-/* Reduced motion: they stand still at their places. */
 @media (prefers-reduced-motion: reduce) {
   .winter-charms__item {
     transform: translate(-50%, -50%) rotate(var(--winter-turn));

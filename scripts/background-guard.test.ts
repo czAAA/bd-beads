@@ -30,10 +30,23 @@ const ALLOWED = [
   'cat > body.md <<\'EOF\'\nnpm run test:full\ngh pr checks 1 --watch\nEOF',
   'gh pr create --body "$(cat <<\'EOF\'\nRan "it":\nnpm run visual\nEOF\n)"',
   'npx playwright test -c playwright.ux-audit.config.ts',
-  'echo done # npm run perf',
+  'ls dist # npm run perf',
 ]
 
+const IDLE = ['echo waiting', 'echo "waiting for CI"', 'sleep 1; echo waiting', 'sleep 60', 'true', 'cd /x/bd-beads-1 && echo still waiting', 'while true; do sleep 60; done', 'until false; do sleep 5; done', 'timeout 100 sleep 90', 'X=1 sleep 5']
+
+const NOT_IDLE = ['echo "$HOME"', 'echo done > done.txt', 'sleep 2; curl -s localhost:4173', 'echo == && git status', 'until curl -s localhost:4173; do sleep 1; done', 'export PORT=1', 'cd /x/bd-beads-1', 'printf "a\\nb" | sort']
+
 describe('the background guard hook', () => {
+  it.each(IDLE)('refuses a call that only passes the time: %s', (command) => {
+    expect(refusal({ command })).toContain('end your turn')
+    expect(refusal({ command, run_in_background: true })).toBeNull()
+  })
+
+  it.each(NOT_IDLE)('lets through a call that does something: %s', (command) => {
+    expect(refusal({ command })).toBeNull()
+  })
+
   it.each(REFUSED)('refuses in the foreground: %s', (command) => {
     expect(refusal({ command })).toContain('run_in_background: true')
     expect(refusal({ command, run_in_background: true })).toBeNull()

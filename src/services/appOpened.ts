@@ -3,37 +3,33 @@ import { openPing, utcDay, type OpenPing } from '../domain/appOpened'
 import { browserDevicePreferences, type DevicePreferences } from './devicePreferences'
 import { runsInstalled } from './installApp'
 
-// The day's count of app opens (ticket 1209, ADR 0102): once a UTC day the editor tells the backend it was opened,
-// with no credentials and nothing that says who. Nothing is shown and nothing waits for it.
+// No credentials and nothing that says who (ADR 0102).
 
-/** The hosts that count: the two Workers the app is served from. Localhost, a tailnet preview or someone else's copy
- * of the app sends nothing. */
+/** Localhost, a tailnet preview or someone else's copy of the app sends nothing. */
 const COUNTED_HOSTS = new Set(['openbeads.com', 'dev.openbeads.com'])
 
-/** What the page knows about where and how it runs. @internal Its test stands in for the browser. */
+/** @internal Its test stands in for the browser. */
 export interface OpenCountPlace {
   host: string
-  /** The browser sends Global Privacy Control. */
+  /** Global Privacy Control. */
   privacyControl: boolean
-  /** Driven by automation: a test run, a crawler that runs scripts. */
+  /** A test run, or a crawler that runs scripts. */
   automated: boolean
-  /** Opened as an installed app rather than in a browser tab. */
   installed: boolean
 }
 
-/** What one start's count needs. @internal Its test fakes it. */
+/** @internal Its test fakes it. */
 export interface OpenCountDeps {
   preferences: DevicePreferences
   place: OpenCountPlace
   version: string
   now: () => Date
-  /** Posts a ping: true once any answer came back, a refusal too; false when none did (offline, unreachable). */
+  /** True once any answer came back, a refusal too; false when none did. */
   post: (ping: OpenPing) => Promise<boolean>
 }
 
-/** Sends today's ping unless one was sent today, the count is switched off, the browser asks not to be tracked, or
- * the page isn't the app's own. Any answer settles the day, so a switched-off feature gets no more requests; with no
- * answer the next start tries again. @internal Its test starts a device on given days. */
+/** Any answer settles the day, so a switched-off feature gets no more requests; with no answer the next start tries
+ * again. @internal Its test starts a device on given days. */
 export async function countThisOpen(deps: OpenCountDeps): Promise<void> {
   const { place, preferences } = deps
   const day = preferences.get('openedDay')
@@ -49,13 +45,12 @@ export async function countThisOpen(deps: OpenCountDeps): Promise<void> {
   if (on.value) day.value = today
 }
 
-/** Switches this device's count on or off. Off removes the day kept for it, so on again counts the device as new. */
+/** Off removes the day kept, so on again counts the device as new. */
 export function switchOpenCount(preferences: DevicePreferences, on: boolean): void {
   preferences.get('countOpens').value = on
   if (!on) preferences.get('openedDay').value = null
 }
 
-/** Whether this browser sends Global Privacy Control, which the count honors as a switch that can't be turned on. */
 export function privacyControlSent(): boolean {
   return typeof navigator !== 'undefined' && (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl === true
 }
@@ -72,8 +67,8 @@ function browserPlace(): OpenCountPlace {
 /** Cloudflare Access closes all of dev, and answers a request without its cookie with its login page. */
 const ACCESS_HOST = 'dev.openbeads.com'
 
-/** Without credentials, so a signed-in person's ping carries no session cookie and can't be tied to their account;
- * on dev only, its own cookies, for Access. @internal Its test reads the request it makes. */
+/** Without credentials, so a signed-in person's ping can't be tied to their account; on dev only, its own cookies,
+ * for Access. @internal Its test reads the request it makes. */
 export async function postPing(ping: OpenPing, host: string): Promise<boolean> {
   try {
     await fetch('/api/opened', {
@@ -88,7 +83,6 @@ export async function postPing(ping: OpenPing, host: string): Promise<boolean> {
   }
 }
 
-/** The editor's start (main.ts): counts this open in the background. */
 export function startOpenCount(): void {
   const place = browserPlace()
   const post = (ping: OpenPing) => postPing(ping, place.host)

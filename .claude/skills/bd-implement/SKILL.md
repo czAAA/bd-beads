@@ -10,6 +10,10 @@ If the arguments start with `-bulk` (`/bd-implement -bulk 0692-0695`), this is a
 
 Start with the `bd-worktree` skill: it removes the stale worktrees and sets up this work's own, where everything below happens.
 
+Read in waves: list the files and searches the next step needs, then make those calls in one turn, each file by the line range you need. Every turn re-reads the whole context, so ten reads in one turn cost a tenth of ten turns.
+
+After the context is compacted, re-read the ticket and `git diff --stat origin/main` before going on.
+
 Use /bd-tdd where possible, at pre-agreed seams.
 
 Run typechecking regularly and single test files regularly. At the end, and again before opening the PR, run the checks `CLAUDE.md`'s Context hygiene gives for each moment: the related tests, the check before pushing, the full suite before the PR.
@@ -20,7 +24,7 @@ A user-facing change adds one Release note with its kind, by the rules in `docs/
 
 `npm run test:full` runs the whole visual check too. Settle every visual failure before the first push, never by pushing to see what CI says: a look the work meant to change gets its references remade with `npm run visual:update` (CI's own Linux container, never macOS's Chromium), each changed image read, and committed in the same commit as the change; any other failure is a bug to fix (`docs/testing.md`, Visual baselines). If the machine skipped the full suite, say so in the final message.
 
-Once the PR is open, you are done: don't watch its CI. No `gh pr checks --watch`, no subscribing to the PR's activity, no scheduled check-ins, no PR comments about CI. The user watches CI and comes back to you if it fails (then read it with `bash scripts/ci-failures.sh <number>`, fix and push). Watching CI is only for a bulk run, which merges its PRs in order once they are green (`bd-implement-bulk`).
+Once the PR is open, you are done: don't watch its CI. No `gh pr checks --watch`, no subscribing to the PR's activity, no scheduled check-ins, no PR comments about CI. The user watches CI and comes back to you if it fails (then read it with `bash scripts/ci-failures.sh <number>`, fix and push). In a bulk run the orchestrator watches it (`bd-implement-bulk`).
 
 Commit your work to the ticket's branch, in its worktree (`bd-worktree`), never on `main`.
 

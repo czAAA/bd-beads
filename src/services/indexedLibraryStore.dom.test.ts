@@ -393,6 +393,32 @@ describe('the copy of the old library', () => {
     expect(byId(second.store.open(() => false).projects)).toEqual(byId(expected))
     expect(localStorage.getItem(STORAGE_KEY)).toBe(libraryV5)
   })
+
+  it('stops the move when a copied Project reads back different, and tries again at the next start (ticket 1450)', async () => {
+    const [fox, owl] = [makeProject('Fox'), makeProject('Owl')]
+    saveProjects([fox, owl])
+    const written = localStorage.getItem(STORAGE_KEY)
+    const altered = JSON.stringify(encodeProject(withLayers(fox, { name: 'Altered' })))
+    const write = IDBObjectStore.prototype.put
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, value: RecordRow) {
+      return write.call(this, value.id === fox.id ? { ...value, stored: altered } : value)
+    })
+
+    const first = await startTab()
+
+    expect((await records()).find(({ id }) => id === fox.id)?.stored).toBe(altered)
+    expect(first.answered).toBe('ready')
+    expect(localStorage.getItem(MOVED_FLAG)).toBeNull()
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(written)
+    expect(byId(first.store.open(() => false).projects)).toEqual([fox, owl])
+    put.mockRestore()
+
+    const second = await startTab()
+
+    expect(localStorage.getItem(MOVED_FLAG)).toBe('1')
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(written)
+    expect(byId(second.store.open(() => false).projects)).toEqual([fox, owl])
+  })
 })
 
 describe('the old library taken in', () => {
@@ -893,6 +919,19 @@ describe('the closing note', () => {
 
     expect(names(next.store.open(() => false).projects)).toEqual(['project-Fox'])
     expect(names(await records())).toEqual(['project-Fox'])
+    expect(localStorage.getItem(CLOSING_NOTE_KEY)).toBeNull()
+  })
+
+  it('removes the Projects of a note holding only removals at the next start, then clears it (ticket 1450)', async () => {
+    const { store } = await startTab()
+    const [fox, owl] = [makeProject('Fox'), makeProject('Owl')]
+    await store.save([fox, owl].map((project) => ({ project, knownStored: false })), [])
+    localStorage.setItem(CLOSING_NOTE_KEY, JSON.stringify({ projects: {}, removed: [owl.id] }))
+
+    const next = await startTab()
+
+    expect(names(next.store.open(() => false).projects)).toEqual([fox.id])
+    expect(names(await records())).toEqual([fox.id])
     expect(localStorage.getItem(CLOSING_NOTE_KEY)).toBeNull()
   })
 

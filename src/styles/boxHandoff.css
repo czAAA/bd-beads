@@ -1,19 +1,18 @@
-/* Leaving the Homepage, its canvas box grows into the editor's (ticket 0776, ADR 0088; Homepage card). The names are
-   set only for the handoff (`data-handoff` on the root, src/homepage/boxHandoff.ts), so nothing else animates. */
+/* The names are set only for the handoff (`data-handoff` on the root, src/homepage/boxHandoff.ts), so nothing else
+   animates (ADR 0088). */
 
 [data-handoff='leaving'] .homepage {
   view-transition-name: canvas-box;
 }
 
-/* Leaving (ticket 0783): the content goes first, before the navigation; the Canvas strip and the marks under the
-   content stay, and the editor's first paint draws them again, so nothing is ever empty. */
+/* The content goes first, before the navigation; the strip and the marks stay, and the editor's first paint draws
+   them again, so nothing is ever empty. */
 [data-handoff='leaving'] :is(.homepage__page, .more-below, .homepage > :not(.homepage__strip, .homepage__body), .homepage-page__marks) {
   opacity: 0;
   transition: opacity var(--duration-base) var(--ease-in);
 }
 
-/* The editor's first paint: the Homepage's box where it stood, on the Homepage's ground, with the strip and the marks
-   the Homepage handed over; the app hidden under it until it grows. */
+/* The editor's first paint: the Homepage's box where it stood, the app hidden under it until it grows. */
 #handoff {
   display: none;
 }
@@ -34,15 +33,13 @@
   overflow: hidden;
   background: var(--box);
   view-transition-name: canvas-box;
-  /* The strip sizes itself by the box, as on the Homepage (ticket 0822). */
   container: shell / inline-size;
 }
 
 #handoff .canvas-strip {
-  border-radius: 0; /* Square, as on the Homepage. */
+  border-radius: 0;
 }
 
-/* The drawing area's marks, where the Homepage's content stood (ticket 0783); the strip sits above at its own height. */
 #handoff > div > i {
   position: absolute;
   top: var(--handoff-bodyY);
@@ -56,8 +53,8 @@
   visibility: hidden;
 }
 
-/* The browser's step across the page load: the Homepage's last frame, its content already gone, is held for
-   `duration-fast` while the box drawn here gets its fonts; nothing fades, so no frame is empty (ticket 0783). */
+/* Across the page load the Homepage's last frame, its content already gone, is held while the box drawn here gets
+   its fonts; nothing fades, so no frame is empty. */
 html[data-handoff='arriving']::view-transition-group(*) {
   animation-duration: var(--duration-fast);
 }
@@ -71,14 +68,13 @@ html[data-handoff='arriving']::view-transition-new(*) {
   animation: none;
 }
 
-/* The growing: the box itself is drawn by the group, so its corners never stretch; the editor's content shows in it at
-   its own size, its strip along the top, cross-fading from the handed-over strip and marks as the box grows, and the
-   editor's other parts fade in around it. */
+/* The box itself is drawn by the group, so its corners never stretch; the editor's content shows in it at its own
+   size. */
 [data-handoff='growing'] .app-shell__canvas {
   view-transition-name: canvas-box;
 }
 
-/* A panel the way in opens (New Project, the Menu's Saved Projects) fades in above the growing box, not under it. */
+/* A panel the way in opens (New Project, Saved Projects) fades in above the growing box, not under it. */
 [data-handoff='growing'] .app-panel {
   view-transition-name: handoff-panel;
 }
@@ -98,7 +94,7 @@ html[data-handoff='growing']::view-transition-old(canvas-box),
 html[data-handoff='growing']::view-transition-new(canvas-box) {
   height: 100%;
   object-fit: none;
-  object-position: 50% 0; /* The Canvas strip rides the box's top edge. */
+  object-position: 50% 0;
 }
 
 html[data-handoff='growing']::view-transition-old(canvas-box) {

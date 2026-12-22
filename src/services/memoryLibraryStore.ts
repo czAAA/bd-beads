@@ -2,19 +2,17 @@ import type { Project } from '../domain/project'
 import type { SealedProject } from '../domain/sealedProject'
 import type { HeldProject, LibraryStore, OutsideChange, ProjectChange } from './libraryStore'
 
-/** The library in memory (the Homepage's demo, and tests): the same interface as the browser's, with a write that
- * lands later than its call, and the means for a test to hold that landing back or refuse it. */
+/** A write lands later than its call, and a test can hold that landing back or refuse it. */
 export interface MemoryLibraryStore extends LibraryStore {
-  /** Holds the landing of every save from now on until the returned function is called. */
+  /** Until the returned function is called. */
   holdWrites: () => () => void
-  /** Makes every save that lands from now on fail, as a device out of room does; the returned function stops it. */
+  /** As a device out of room does; the returned function stops it. */
   refuseWrites: () => () => void
-  /** What the store holds now, in the order it lists them. */
+  /** In the order it lists them. */
   stored: () => readonly Project[]
 }
 
-/** A library kept in memory, starting with `projects`. Each Project's record has a stamp of its own, new on every write;
- * a write lands in a later microtask, and its listeners hear it after, as the browser's other tabs would. */
+/** A write lands in a later microtask, and its listeners hear it after, as the browser's other tabs would. */
 export function memoryLibraryStore(projects: readonly Project[] = []): MemoryLibraryStore {
   const records = new Map<string, { project: Project; stamp: string }>()
   const stamps = new WeakMap<HeldProject, string>()

@@ -2,25 +2,25 @@ import type { Wheel } from '../homepage/wheelTurn'
 
 /** A trackpad's wheel events come a screen frame apart, in ms. */
 const FRAME = 16
-/** The fingers' part of a swipe, in px an event: it ramps up, no event twice the one before once it moves. */
+/** In px an event: it ramps up, no event twice the one before once it moves. */
 const FINGERS = [1, 2, 4, 8, 14, 22, 30, 36, 40, 40, 38, 36]
-/** Momentum's first event, in px: a little under the fingers' last. */
+/** In px: a little under the fingers' last. */
 const MOMENTUM = 34
-/** What momentum keeps of its speed from one event to the next: a second or more until it is gone. */
+/** From one event to the next: a second or more until it is gone. */
 const FADE = 0.955
-/** Momentum's last events, in px: a few of a pixel each before it stops. */
+/** In px, before momentum stops. */
 const LAST = [1, 1, 1, 1]
-/** How long before a swipe's first event the momentum before it ends, in ms: the fingers land, then move. */
+/** In ms before a swipe's first event, when the momentum before it ends: the fingers land, then move. */
 const LANDING = 48
 
-/** One swipe: when it begins in ms, how strong (1 peaks at 40px an event) and which way (1 down, -1 up). */
+/** `at` in ms; `strength` 1 peaks at 40px an event; `way` 1 is down, -1 up. */
 export interface Swipe {
   at: number
   strength?: number
   way?: 1 | -1
 }
 
-/** A Mac trackpad swipe as the page gets it (ticket 1131): the fingers ramping up, then momentum fading out. */
+/** A Mac's: the fingers ramping up, then momentum fading out. */
 function trackpadSwipe({ at, strength = 1, way = 1 }: Swipe): Wheel[] {
   const deltas = FINGERS.map((delta) => Math.max(1, Math.round(delta * strength)))
   for (let delta = MOMENTUM * strength; delta >= 1; delta *= FADE) deltas.push(Math.round(delta))
@@ -28,7 +28,7 @@ function trackpadSwipe({ at, strength = 1, way = 1 }: Swipe): Wheel[] {
   return deltas.map((delta, index) => ({ delta: delta * way, time: at + index * FRAME }))
 }
 
-/** Trackpad swipes one after another (ticket 1131): the fingers landing for the next end the momentum before it. */
+/** The fingers landing for the next swipe end the momentum before it. */
 export function trackpadSwipes(...swipes: Swipe[]): Wheel[] {
   return swipes.flatMap((swipe, index) => {
     const next = swipes[index + 1]
@@ -36,7 +36,7 @@ export function trackpadSwipes(...swipes: Swipe[]): Wheel[] {
   })
 }
 
-/** The wheels as a busy page gets them (ticket 1131): every `every`th run of `run` events lumped into one. */
+/** As a busy page gets them: every `every`th run of `run` events lumped into one. */
 export function lumped(wheels: Wheel[], every: number, run: number): Wheel[] {
   const out: Wheel[] = []
   for (let index = 0; index < wheels.length; ) {
@@ -47,13 +47,13 @@ export function lumped(wheels: Wheel[], every: number, run: number): Wheel[] {
   return out
 }
 
-/** Wheel events as recorded, each `[ms since the first, px]`. */
+/** Each `[ms since the first, px]`. */
 function recorded(wheels: [number, number][]): Wheel[] {
   return wheels.map(([time, delta]) => ({ delta, time }))
 }
 
-/** Four swipes down on a MacBook trackpad in Safari, as recorded (ticket 1131): they begin 0, 517, 1116 and 1733ms in,
- * each in the momentum of the one before, the fingers landing about 45ms before they move. */
+/** On a MacBook trackpad in Safari: four swipes down begin 0, 517, 1116 and 1733ms in, each in the momentum of the
+ * one before, the fingers landing about 45ms before they move. */
 export const RECORDED_FOUR_SWIPES = recorded([
   [0, 1], [23, 3], [30, 7], [52, 14], [71, 23], [84, 35], [96, 38], [113, 27], [121, 45], [137, 52], [154, 56],
   [170, 55], [187, 54], [204, 53], [221, 55], [237, 53], [255, 49], [271, 45], [288, 43], [305, 39], [322, 36],
@@ -71,7 +71,7 @@ export const RECORDED_FOUR_SWIPES = recorded([
   [2131, 46], [2135, 43], [2154, 40], [2169, 36],
 ])
 
-/** One swipe up on the same trackpad, its momentum left to fade for a second (ticket 1131). */
+/** Up, on the same trackpad, its momentum left to fade for a second. */
 export const RECORDED_ONE_SWIPE = recorded([
   [0, -1], [1, -2], [14, -5], [30, -8], [48, -13], [65, -22], [80, -26], [97, -28], [117, -19], [133, -29],
   [148, -32], [165, -33], [181, -33], [198, -33], [214, -32], [231, -36], [248, -35], [265, -32], [281, -29],

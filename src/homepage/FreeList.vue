@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '../components/ui/AppIcon.vue'
 
-// The free list (tickets 0739, 0742; Homepage card): everything the app does without an account, a check before each,
-// then "More on the way", muted, with a plus. Whole in the DOM at every height of its tile, so every row is read out;
-// a phone cuts it to its first rows until Show all, with no "More on the way" (ticket 0827).
+// Whole in the DOM at every height of its tile, so every row is read out.
 defineProps<{ rows: readonly string[]; more?: string; labelledBy: string }>()
 </script>
 

@@ -1,8 +1,6 @@
-/* Sizes the component cards give that tokens.json has no token for (ticket 157), in rem; take them from here, not
-   a number in a component. */
+/* Sizes the component cards give that tokens.json has no token for; take them from here, not a number in a
+   component. */
 :root {
-  /* Button card: 34 default, 38 in the save box and Edit row, 32 in a panel footer; the Homepage Welcome tile's way in
-     alone is `2xl`, twice as tall as `lg` (76, its label Inter 500 21 on 30), or `xl`, half again (57, Inter 500 18 on 26) */
   --control-height: 2.125rem;
   --control-height-lg: 2.375rem;
   --control-height-xl: 3.5625rem;
@@ -10,94 +8,71 @@
   --type-control-xl: 500 1.125rem/1.625rem var(--font-sans);
   --type-control-2xl: 500 1.3125rem/1.875rem var(--font-sans);
   --control-height-sm: 2rem;
-  /* CanvasStrip card: zoom and fit buttons, no fill; the strip itself; the zoom level's fixed width */
   --control-height-plain: 1.875rem;
-  /* Canvas strip and Canvas footer (ticket 544): each is as tall as its tallest item plus 1px above and below. The
-     bars take their height from their content; these derived values are the same rule for the one bar with no
-     content of its own (the Homepage's empty footer), so the canvas box never changes height between pages. The
-     strip's tallest item is the Menu button (a coarse pointer grows its icon buttons to the touch target); the
-     footer's is a box icon button (Reset progress) or Fit to drawing, 34px; its back and forward
-     pair are 32px `sm` buttons (ticket 0788; touch targets overhang the bar). */
+  /* Each bar takes its height from its content, its tallest item plus 1px above and below. These derived values are
+     the same rule for the one bar with no content of its own (the Homepage's empty footer), so the canvas box never
+     changes height between pages. */
   --bar-pad: 1px;
   --strip-item-height: var(--control-height);
   --footer-item-height: var(--control-height);
   --footer-move-height: var(--control-height-sm);
   --footer-row-gap: var(--space-4);
   --strip-height: calc(var(--strip-item-height) + 2 * var(--bar-pad));
-  /* ProgressBar card: the bar along the canvas box's bottom edge, and its switch (30 × 18, a 12px knob) */
   --progress-height: calc(var(--footer-item-height) + 2 * var(--bar-pad));
   --switch-width: 1.875rem;
   --switch-height: 1.125rem;
   --switch-knob: 0.75rem;
-  /* ProgressBar card: the progress track's thickness */
   --track-height: 0.25rem;
-  /* Button card: the expand button */
   --expand-size: 1.75rem;
-  /* Modal card: a confirmation, and a panel (the Feedback sheet) */
   --modal-width: 26.25rem;
   --modal-width-panel: 35rem;
-  /* NameOnExports card: the narrow modal */
   --modal-width-narrow: 21.25rem;
-  /* ShortcutsHelp card: a key chip (Kbd) */
   --kbd-height: 1.375rem;
-  /* Message card: the widest a message gets, its tone edge, and its close button */
   --message-max-width: 26.25rem;
   --tone-edge: 3px;
   --message-close-size: 1.75rem;
-  /* Menu card: the narrowest a menu gets, and an item */
   --menu-width: 12.5rem;
   --menu-item-height: 2.125rem;
-  /* SaveBox card: the Export prompt popover, 288px wide, its corners `radius-md` */
   --popover-width: 18rem;
-  /* BeadsNeeded card: an expandable panel's header, a Beads needed row (three fill the collapsed
-     body), and a color's 12px dot */
   --panel-head-height: 1.75rem;
   --panel-row-height: 2rem;
   --panel-body-height: 6rem;
-  /* The 24" and larger tier (ticket 83): five Beads needed rows */
+  /* The 24" and larger tier: five rows. */
   --panel-body-height-desktop: 10rem;
   --swatch-dot: 0.875rem;
-  /* A tooltip that holds a sentence or two (the estimated weight) wraps at this width */
   --tooltip-wide: 16rem;
-  /* A project's thumbnail, and the 20px Remove × beside it in the Projects library */
   --thumbnail-size: 2.25rem;
-  /* ReferenceImage card: the picture row's 28px thumbnail; MenuPanel card: a PanelPicker's menu width */
   --panel-thumbnail-size: 1.75rem;
   --picker-menu-width: 11.5rem;
   --thumbnail-remove: 1.25rem;
-  /* SegmentedControl card: a small option; Stepper card: the value's width and its 15px figures */
   --control-height-small: 1.75rem;
   --stepper-value-width: 2.75rem;
   --stepper-value-size: 0.9375rem;
-  /* InteractionStates card: the pressed shrink */
   --press-scale: 0.98;
-  /* responsive.md "Input, not width": a swatch's real minimum size on a coarse pointer */
+  /* A swatch's real minimum size on a coarse pointer. */
   --swatch-touch-min: 2.25rem;
 }
 
-/* Phone widths: the Progress bar's back and forward pair take a second row (ProgressMoves.vue, ticket 411): a row of
-   icon buttons, then the pair. */
+/* The Progress bar's back and forward pair take a second row (ProgressMoves.vue). */
 @media (max-width: 30rem) {
   :root {
     --progress-height: calc(var(--footer-item-height) + var(--footer-row-gap) + var(--footer-move-height) + 2 * var(--bar-pad));
   }
 }
 
-/* A coarse pointer grows the strip's icon buttons to the touch target, so the strip is the touch target + 2px. */
+/* The strip's icon buttons grow to the touch target, so the strip is the touch target + 2px. */
 @media (pointer: coarse) {
   :root {
     --strip-item-height: var(--touch-target);
   }
 }
 
-/* The canvas box's rounded corners (ticket 544): the box has the large radius, and the strip's top corners and the
-   footer's bottom corners follow it by the same token. */
+/* The strip's top corners and the footer's bottom corners follow the box's radius by the same token. */
 :root {
   --canvas-box-radius: var(--radius-lg);
 }
 
-/* Touch (ticket 166): a coarse pointer gives every .ui-control a 44px invisible hit area; swatches and tool tabs
-   grow for real (`::before { content: none }`). */
+/* An invisible 44px hit area; swatches and tool tabs grow for real (`::before { content: none }`). */
 @media (pointer: coarse) {
   .ui-control {
     position: relative;
@@ -113,8 +88,7 @@
   }
 }
 
-/* The margin sheet's editable chip (MarginSheet card, Calmer sheet; ticket 1258): a soft `surface` fill with a 12px
-   pencil, so what can be edited reads apart from the sheet's plain facts. On a Button, whose own rules it outranks. */
+/* On a Button, whose own rules it outranks. */
 button.ui-control.margin-chip {
   gap: var(--space-6);
   max-width: 100%;
@@ -154,8 +128,7 @@ button.ui-control.margin-chip[aria-disabled='true'],
   white-space: nowrap;
 }
 
-/* A 20px chip in a hint line (CanvasHint card): a 1px `line-strong` edge with a 2px bottom, on `elevated`. Holds a
-   key (CanvasHint) or an icon (Progress bar). */
+/* Holds a key (CanvasHint) or an icon (Progress bar). */
 .hint-chip {
   box-sizing: border-box;
   display: inline-flex;
@@ -171,8 +144,6 @@ button.ui-control.margin-chip[aria-disabled='true'],
   border-radius: var(--radius-xs);
 }
 
-/* Kbd (ShortcutsHelp card): a key in Keyboard shortcuts and its header, 22px, DM Mono 12, `ink` on `elevated`, a 1px
-   `line-strong` edge with a 2px bottom, `radius-xs`; padding 0 4, or 0 6 for a word (`kbd-chip--word`). */
 .kbd-chip {
   display: inline-grid;
   place-items: center;
@@ -193,14 +164,14 @@ button.ui-control.margin-chip[aria-disabled='true'],
   padding: 0 var(--space-6);
 }
 
-/* Arrows in one chip keep a little air between them; the last arrow's spacing comes off the right padding. */
+/* The last arrow's spacing comes off the right padding. */
 .kbd-chip--arrows {
   padding-right: calc(var(--space-4) - 0.2em);
   letter-spacing: 0.2em;
 }
 
-/* A popup placed by useAnchoredPosition in the top layer (a manual popover, ticket 0698): the script places it in
-   screen coordinates, so this undoes the popover's own box (centered, scrolling, in the system's colors). */
+/* useAnchoredPosition places it in screen coordinates, so this undoes the popover's own box (centered, scrolling, in
+   the system's colors). */
 :where(.anchored-popup[popover]) {
   inset: auto;
   margin: 0;

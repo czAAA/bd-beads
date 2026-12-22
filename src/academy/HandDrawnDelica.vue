@@ -1,25 +1,20 @@
 <script setup lang="ts">
 import { DELICA_BOX, FILL_OFFSET, hatching, overshoots, sketchOutline, smoothPath, wobblyLine, type Point } from './handDrawn'
 
-// A Delica 11/0 lying on its side, drawn by hand (ticket 1394; HandDrawn card): a short cylinder, 38 × 46px in a 44 × 52px
-// box, flat ends and soft corners, its hole across at mid-height. One pen for every bead: the same strokes from one fixed
-// seed, upright; only the color changes (Drawings, One pen). Decoration only: the words beside it carry the meaning.
+// One pen for every bead: the same strokes from one fixed seed; only the color changes. Decoration only: the words
+// beside it carry the meaning.
 defineProps<{
-  /** The marker's color: a role token, or one of a Drawing's three bead roles (Sea glass); `this-one` also has its ring
-   * and its marks. */
+  /** A role token, or one of a Drawing's three bead roles; `this-one` also has its ring and its marks. */
   color: 'accent' | 'accent-2' | 'ink' | 'muted' | 'base' | 'this-one' | 'second'
 }>()
 
-/** The one seed every bead is drawn from. */
 const SEED = 77
 
-/** The bead's box and where it sits in it. */
 const { width: WIDTH, height: HEIGHT, inset: INSET } = DELICA_BOX
 const [LEFT, TOP, RIGHT, BOTTOM] = [INSET, INSET, WIDTH - INSET, HEIGHT - INSET]
-/** How far in a corner's softening starts. */
 const SOFT = 6
 
-/** The outline's key points, clockwise from the top's middle: flat ends, straight sides, soft corners. */
+/** Clockwise from the top's middle. */
 const SHAPE: Point[] = [
   { x: WIDTH / 2, y: TOP },
   { x: RIGHT - SOFT, y: TOP + 0.2 },
@@ -39,7 +34,7 @@ const SHAPE: Point[] = [
   { x: LEFT + SOFT, y: TOP + 0.2 },
 ]
 
-/** The straight edges into each corner, which an overshoot carries on past it. */
+/** An overshoot carries each on past its corner. */
 const EDGES: [Point, Point][] = [
   [{ x: WIDTH / 2, y: TOP }, { x: LEFT + SOFT, y: TOP }],
   [{ x: WIDTH / 2, y: TOP }, { x: RIGHT - SOFT, y: TOP }],
@@ -51,21 +46,21 @@ const EDGES: [Point, Point][] = [
   [{ x: LEFT, y: HEIGHT / 2 }, { x: LEFT, y: TOP + SOFT }],
 ]
 
-/** One flat end's rim, a little in from the end, slightly curved. */
+/** A little in from the end. */
 const rim = (x: number, bow: number): Point[] => [
   { x, y: TOP + 4 },
   { x: x + bow, y: HEIGHT / 2 },
   { x, y: BOTTOM - 4 },
 ]
 
-/** The "this one" ring: the outline's key points pushed 3.5px out from the bead's centre, nudged like any outline. */
+/** The outline's key points pushed out from the bead's centre. */
 const RING_GAP = 3.5
 const RING: Point[] = SHAPE.map(({ x, y }) => ({
   x: WIDTH / 2 + (x - WIDTH / 2) * (1 + RING_GAP / (WIDTH / 2 - INSET)),
   y: HEIGHT / 2 + (y - HEIGHT / 2) * (1 + RING_GAP / (HEIGHT / 2 - INSET)),
 }))
 
-/** Its three marks above the ring, left, upright and right, 6 to 7px long, starting about 5px above the ring's top. */
+/** Left, upright and right. */
 const MARKS: Point[][] = [
   [{ x: 10, y: -6 }, { x: 6.5, y: -12 }],
   [{ x: 22, y: -7 }, { x: 22.4, y: -14 }],
@@ -109,7 +104,7 @@ const strokes = {
 </template>
 
 <style scoped>
-/* The recipe's layers, back to front (HandDrawn card): marker fill, hatching, inner lines, gloss, outline. */
+/* Back to front: marker fill, hatching, inner lines, gloss, outline. */
 .hand-drawn-delica {
   --marker: var(--accent);
   flex: none;

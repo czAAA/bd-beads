@@ -3,18 +3,17 @@ import type { GoogleIdentity } from './accounts'
 import { fetchWithin, logOutsideFailure } from './outside'
 import { base64url, sha256 } from './secrets'
 
-// Google as a Sign-in method (ticket 0078): the authorization-code flow with PKCE, asking for `openid email` only.
-// The Worker keeps what the ID token proves, the verified address and Google's id for the person, and drops the tokens.
+// The authorization-code flow with PKCE. Only the verified address and Google's id for the person are kept; the tokens
+// are dropped.
 
 const AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
-/** The issuer of Google's ID tokens, in the two spellings Google documents. */
+/** The two spellings Google documents. */
 const ISSUERS = ['https://accounts.google.com', 'accounts.google.com']
 
-/** The path Google sends the person back to; listed on the OAuth client for each origin (ticket 0400). */
+/** Listed on the OAuth client for each origin. */
 const GOOGLE_CALLBACK_PATH = '/api/auth/google/callback'
 
-/** The OAuth client and the origin its redirect address is listed for. */
 export interface GoogleClient {
   id: string
   secret: string
@@ -24,7 +23,7 @@ export interface GoogleClient {
 
 const redirectUri = (client: GoogleClient) => `${client.origin}${GOOGLE_CALLBACK_PATH}`
 
-/** Google's address for one sign-in: `state` ties the answer to this browser, the verifier's hash to this request. */
+/** `state` ties the answer to this browser, the verifier's hash to this request. */
 export async function googleAddress(client: GoogleClient, state: string, verifier: string): Promise<string> {
   const query = new URLSearchParams({
     client_id: client.id,
@@ -38,9 +37,8 @@ export async function googleAddress(client: GoogleClient, state: string, verifie
   return `${AUTHORIZE_URL}?${query}`
 }
 
-/** Exchanges Google's code for who signed in, or null when Google refuses it or its ID token fails a check: the
- * issuer, the audience (this client), the expiry and a verified address. The token comes straight from Google over
- * TLS, which stands in for checking its signature (OpenID Connect Core 3.1.3.7). */
+/** Null when Google refuses the code or its ID token fails a check. The token comes straight from Google over TLS,
+ * which stands in for checking its signature (OpenID Connect Core 3.1.3.7). */
 export async function googleIdentity(client: GoogleClient, code: string, verifier: string, now: number): Promise<GoogleIdentity | null> {
   let answer: { id_token?: unknown }
   try {

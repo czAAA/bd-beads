@@ -7,14 +7,12 @@ import { uk } from '../i18n/uk'
 import { zh } from '../i18n/zh'
 import type { Locale, Translations } from '../i18n/translations'
 
-/** A test-only language for the text fit tests (ticket 0606): every string is the widest of its seven translations, so
- * one mount shows, at each place, the most text any language puts there. It is shown in place of Russian, whose plural
- * rules have the most forms, so numbers and counts follow Russian. Only for `*.browser.test.ts`. */
+/** Every string is the widest of its seven translations. Shown in place of Russian, whose plural rules have the most
+ * forms, so numbers and counts follow Russian. Only for `*.browser.test.ts`. */
 
-/** A language a fit test is tried in: a real one, or "longest". */
 export type FitLocale = Locale | 'longest'
 
-/** Russian as it ships, kept before `showLongestText` writes over it. */
+/** Kept before `showLongestText` writes over it. */
 const RUSSIAN: Translations = { ...ru }
 const BY_LOCALE: Record<Locale, Translations> = { en, ru: RUSSIAN, uk, be, zh, es, pl }
 const DICTIONARIES: Translations[] = Object.values(BY_LOCALE)
@@ -27,8 +25,8 @@ type Measure = (text: string) => number
 const isPluralForms = (value: object): value is Record<string, string> =>
   'other' in value && Object.keys(value).every((key) => (PLURAL_RULES as readonly string[]).includes(key))
 
-/** The widest of `values`, the same place in each language: a string, a counted word's forms (each form the widest any
- * language uses for that count) or a function's result; objects and lists are merged place by place. */
+/** `values` are the same place in each language. A counted word's forms are each the widest any language uses for
+ * that count; objects and lists are merged place by place. */
 function widest(values: unknown[], measure: Measure): unknown {
   const pick = (texts: string[]) => texts.reduce((best, text) => (measure(text) > measure(best) ? text : best))
   const present = values.filter((value) => value !== undefined)
@@ -50,7 +48,7 @@ function widest(values: unknown[], measure: Measure): unknown {
   return first
 }
 
-/** A measure of text in the UI's own font, once the font's faces for every character of `texts` are loaded. */
+/** Loads the font's faces for every character of `texts` first. */
 export async function measureInUiFont(texts: readonly string[]): Promise<Measure> {
   await document.fonts.load(FONT, [...new Set(texts.join(''))].join(''))
   const context = document.createElement('canvas').getContext('2d')!
@@ -61,23 +59,21 @@ export async function measureInUiFont(texts: readonly string[]): Promise<Measure
 
 let longest: Promise<Translations> | undefined
 
-/** The "longest" language, built once per test file, after the font's faces for every script are loaded. */
+/** Built once per test file. */
 function longestTranslations(): Promise<Translations> {
   longest ??= (async () => widest(DICTIONARIES, await measureInUiFont([JSON.stringify(DICTIONARIES)])) as Translations)()
   return longest
 }
 
-/** The text a test mounted in `locale` shows. */
 export async function textIn(locale: FitLocale): Promise<Translations> {
   return locale === 'longest' ? longestTranslations() : BY_LOCALE[locale]
 }
 
-/** Russian's text becomes the "longest" language's, until `showRussian`; set the language to Russian to see it. */
+/** Until `showRussian`; set the language to Russian to see it. */
 export async function showLongestText(): Promise<void> {
   Object.assign(ru, await longestTranslations())
 }
 
-/** Russian's own text again. */
 export function showRussian(): void {
   Object.assign(ru, RUSSIAN)
 }

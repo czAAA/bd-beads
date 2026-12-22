@@ -1,11 +1,10 @@
 import { readActivity, type ActivityLog } from '../domain/activityLog'
 
-// The Activity log (ticket 1321, ADR 0107), kept in localStorage beside the library under a key of its own, so a reload
-// keeps it and older builds never read it. Blocked storage reads as empty and writes nothing.
+// A key of its own beside the library, so older builds never read it. Blocked storage reads as empty and writes
+// nothing.
 
 const ACTIVITY_KEY = 'openbeads:activity-log'
 
-/** Where the log is kept; a test fakes it. */
 export interface ActivityLogStore {
   read: () => ActivityLog
   write: (log: ActivityLog) => void

@@ -1,18 +1,16 @@
 import { parseKeptView, type KeptProjectView } from '../domain/keptView'
 
-// The view a reload opens at (ticket 1108), kept in sessionStorage: it is the tab's, so a reload finds it and a new tab
-// opens at the fit.
+// sessionStorage is the tab's: a reload finds the view and a new tab opens at the fit.
 
 const KEPT_VIEW_KEY = 'openbeads:view'
 
-/** Where the kept view is; a test fakes it. */
 export interface KeptViewStore {
   read: () => KeptProjectView | undefined
-  /** Keeps a view, or forgets the kept one when there is none to keep. */
+  /** Undefined forgets the kept one. */
   write: (kept: KeptProjectView | undefined) => void
 }
 
-/** The view in this tab's sessionStorage. Blocked storage reads as none and keeps nothing: the Project opens at its fit. */
+/** Blocked storage reads as none and keeps nothing. */
 export const browserKeptView: KeptViewStore = {
   read() {
     try {

@@ -4,17 +4,15 @@ import { FILL_OFFSET, sketchOutline, smoothPath, wobblyLine } from './handDrawn'
 import { sequenceOf, type BeadSketchLayout, type SketchStroke } from './beadSketch'
 import HandDrawnDelica from './HandDrawnDelica.vue'
 
-// A step of weaving or finishing, drawn by hand (ticket 1401; HandDrawn card, Drawings): a sketch's Delicas laid where it
-// says, its thread behind them and its needle or wrapped thread in front. Decoration only: the words beside it carry the
-// meaning.
+// Decoration only: the words beside it carry the meaning.
 const props = defineProps<{ sketch: BeadSketchLayout }>()
 
-/** How far a thread wavers either way, unless the stroke says (HandDrawn card, Thread). */
+/** Either way, unless the stroke says. */
 const THREAD_WOBBLE = 1.2
-/** How far an inner line (a needle's eye) wavers: barely, as it is short. */
+/** Barely, as an inner line (a needle's eye) is short. */
 const INNER_WOBBLE = 0.3
 
-/** Each stroke's path data, with its own seed from the sketch's: a shape's fill and its outline, a line alone. */
+/** Each stroke has its own seed from the sketch's. */
 function drawn(strokes: readonly SketchStroke[], from: number) {
   return strokes.map((stroke, at) => {
     const seed = from + at
@@ -31,10 +29,7 @@ const strokes = computed(() => {
   return { back: drawn(props.sketch.back, seed + 500), front: drawn(props.sketch.front, seed + 700) }
 })
 
-/** The numbers on the beads, the loops' numbers and arrowheads, worked out from the sketch's loops (HandDrawn card,
- * Sequence numbers). */
 const sequence = computed(() => sequenceOf(props.sketch))
-/** An arrowhead's path: its three points, filled. */
 const arrowPath = (points: readonly { x: number; y: number }[]) => `M${points.map(({ x, y }) => `${x} ${y}`).join('L')}Z`
 </script>
 
@@ -89,22 +84,19 @@ const arrowPath = (points: readonly { x: number; y: number }[]) => `M${points.ma
   position: absolute;
 }
 
-/* The thread is lavender, 2.5px whatever the drawing's size: never `ink`, which would vanish into the outlines (HandDrawn
-   card, Thread). */
+/* The same width whatever the drawing's size; never `ink`, which would vanish into the outlines. */
 .bead-sketch__thread {
   stroke: var(--drawing-thread);
   stroke-width: var(--drawing-thread-width);
   vector-effect: non-scaling-stroke;
 }
 
-/* Two threads through one bead: dashed between its solid ends, 3px on and 3px off. */
+/* Two threads through one bead: dashed between its solid ends. */
 .bead-sketch__thread--dashed {
   stroke-dasharray: 3 3;
   stroke-linecap: butt;
 }
 
-/* The sequence (HandDrawn card, Sequence numbers): a bead's number on its fill in the bead's seam color, a loop's number
-   in the thread's color beside where it starts, its arrowhead filled in the accent. */
 .bead-sketch__number,
 .bead-sketch__loop {
   font: var(--type-control);

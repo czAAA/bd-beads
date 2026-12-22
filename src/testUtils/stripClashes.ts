@@ -1,4 +1,3 @@
-// What the strip's fit tests ask (ticket 1244): nothing in it drawn over anything else, and nothing outside it.
 const PARTS = 'button, a, [data-testid="homepage-slogan"], [data-testid="canvas-brand"], [data-testid="strip-demo"]'
 const SCROLLER = '[data-testid="canvas-strip-scroller"]'
 /** Rounding, and the dividers' flush fit. */
@@ -6,7 +5,7 @@ const SLACK = 0.5
 
 interface Part { el: Element; name: string; left: number; right: number; top: number; bottom: number }
 
-/** A part as it is seen: one in the scrolling row only as far as the row shows it. */
+/** A part in the scrolling row counts only as far as the row shows it. */
 function seen(el: Element): Part {
   const { left, right, top, bottom } = el.getBoundingClientRect()
   const row = el.closest(SCROLLER)?.getBoundingClientRect()
@@ -14,7 +13,7 @@ function seen(el: Element): Part {
   return { el, name, left: row ? Math.max(left, row.left) : left, right: row ? Math.min(right, row.right) : right, top, bottom }
 }
 
-/** Every pair of the strip's parts that overlap and every part outside the strip, by name: [] is a pass. */
+/** Pairs that overlap and parts outside the strip, by name: [] is a pass. */
 export function stripClashes(strip: Element): string[] {
   const box = strip.getBoundingClientRect()
   const parts = [...strip.querySelectorAll(PARTS)]

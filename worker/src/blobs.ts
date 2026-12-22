@@ -2,48 +2,42 @@ import { readBody, type Upload } from './body'
 import { MB, numberVar, type Env } from './env'
 import { ApiError } from './errors'
 
-/** An owner's plan decides where blobs live (spec 385, ADR 0014): Free and View links in the `blobs` D1 database
- * (stops at its limit instead of billing), only Pro in R2. Moving Free data to R2 later is `blobStoreFor` plus a
- * copy job. */
+/** Free and View links live in D1, which stops at its limit instead of billing; only Pro in R2 (ADR 0014). */
 export type Plan = 'free' | 'pro'
 
-/** What is kept beside a blob's bytes. */
 interface BlobMeta {
-  /** The account id that owns it; quotas are counted by it (ticket 323). */
+  /** The account id; quotas are counted by it. */
   owner: string
-  /** Epoch milliseconds after which ticket 323's cleanup deletes it; null for a blob that doesn't expire. */
+  /** Epoch milliseconds; null for a blob that doesn't expire. */
   expiresAt: number | null
 }
 
-/** A stored blob: its bytes (a stream when it comes from R2, so a download isn't held whole either), size and meta. */
+/** The bytes are a stream when they come from R2, so a download isn't held whole. */
 interface StoredBlob extends BlobMeta {
   body: ReadableStream<Uint8Array> | Uint8Array
   size: number
 }
 
-/** Put, get and delete by id: the only way a feature stores a blob. */
+/** The only way a feature stores a blob. */
 export interface BlobStore {
-  /** Stores the upload under `id`, replacing any blob there. Refuses `too-large` past the upload's cap. */
+  /** Replaces any blob under `id`. Refuses `too-large` past the upload's cap. */
   put(id: string, upload: Upload, meta: BlobMeta): Promise<void>
-  /** `null` when there is no blob with that id. */
   get(id: string): Promise<StoredBlob | null>
-  /** Deleting an id that isn't there is not an error, so a deletion is safe to retry (ADR 0049). */
+  /** Deleting an id that isn't there is not an error, so a deletion is safe to retry. */
   delete(id: string): Promise<void>
 }
 
-/** The largest upload a plan's storage takes, from the environment's variables (ticket 323 sets the numbers). */
 export function uploadCapFor(env: Env, plan: Plan): number {
   return plan === 'pro' ? numberVar(env, 'UPLOAD_CAP_R2_MB') * MB : numberVar(env, 'UPLOAD_CAP_D1_BYTES')
 }
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/
 
-/** An id that can't name a blob names none: `404 not-found`, the same answer as an id with nothing behind it. */
+/** The same answer as an id with nothing behind it. */
 function checkId(id: string): void {
   if (!SAFE_ID.test(id)) throw new ApiError('not-found')
 }
 
-/** Blobs as rows of the `blobs` database's `blobs` table (worker/migrations/blobs). */
 function d1BlobStore(db: D1Database): BlobStore {
   return {
     async put(id, source, meta) {
@@ -75,8 +69,8 @@ function d1BlobStore(db: D1Database): BlobStore {
   }
 }
 
-/** Blobs as R2 objects, streamed both ways with no JavaScript copying. R2 takes only a stream of known length, so an
- * upload needs a Content-Length; the runtime holds the body to it, and the size-cap guard has held it to the cap. */
+/** R2 takes only a stream of known length, so an upload needs a Content-Length; the runtime holds the body to it,
+ * and the size-cap guard has held it to the cap. */
 function r2BlobStore(bucket: R2Bucket): BlobStore {
   return {
     async put(id, source, meta) {
@@ -106,13 +100,11 @@ function r2BlobStore(bucket: R2Bucket): BlobStore {
   }
 }
 
-/** The store for an owner's plan. */
 export function blobStoreFor(env: Env, plan: Plan): BlobStore {
   return plan === 'pro' ? r2BlobStore(env.BLOBS) : d1BlobStore(env.BLOBS_DB)
 }
 
-/** Deletes every blob an account owns in the `blobs` database (ticket 0082), first in a deletion so none is left
- * without an owner; safe to repeat. Pro's R2 blobs join this when Pro goes on sale (ticket 0084). */
+/** Safe to repeat. Pro's R2 blobs join this when Pro goes on sale (ticket 0084). */
 export async function deleteBlobsOf(env: Env, owner: string): Promise<void> {
   await env.BLOBS_DB.prepare('DELETE FROM blobs WHERE owner = ?1').bind(owner).run()
 }

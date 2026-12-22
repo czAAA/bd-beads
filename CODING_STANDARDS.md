@@ -42,8 +42,10 @@ What a change in this repo must follow, for whoever writes it and whoever review
 
 - Name things with the glossary's terms (`docs/glossary/`): Project, Schema, Canvas, Frame, Piece, Layer, Weave, Bead, Palette, Row progress. Code identifiers use US spelling (`color`); UI copy follows `writing.md`.
 - Composables are `use<Name>`; a flow's dependencies come in as one `<Name>Deps` object. Components are PascalCase and multi-word.
-- Every exported function, composable and component gets a short `/** */` comment saying what it is for and why, in domain words, citing the ticket or ADR when the reason lives there (see `useRotateFlow.ts`). Don't comment what the code already says; don't leave commented-out code or TODOs without a ticket number.
-- A comment block (`//` run or `/* */`) is at most 3 lines: the non-obvious why, no restating the code or retelling history. A longer one needs the maintainer's approval and the word `approved-long` in it; lint enforces this (ticket 0472).
+- **Comment a non-obvious why, and nothing else**: a browser's behaviour, a limit, an order that matters, a unit, the reason for a value. No comment is owed to an export. Leave out what restates the name, the type or the code, retells history, repeats the glossary or a design card, or describes something else than the code under it. Cite a ticket or ADR only when the reason lives there and the code cannot say it. In doubt, an existing comment stays, cut to its shortest.
+- Don't leave commented-out code or TODOs without a ticket number. Keep every tag a tool reads (`@internal`, `approved-long`, `shortcut:`, `eslint-disable`, `@ts-expect-error`, `@vitest-environment`).
+- A comment block (`//` run or `/* */`) is at most 3 lines. A longer one needs the maintainer's approval and the word `approved-long` in it; lint enforces this (ticket 0472).
+- A change that should touch comments only proves it with `npm run comments -- [--base <ref>] <path ...>`: it compares the code with the comments taken out and counts their characters; `--list <path ...>` prints each comment with its line of code.
 - Match the file you're in: long lines (about 120 characters), no semicolons, single quotes, `import type` for types.
 
 ## Already enforced, so reviewers skip them

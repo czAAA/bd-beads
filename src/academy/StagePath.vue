@@ -7,19 +7,15 @@ import { STAGES, type Stage } from '../domain/academyArticle'
 import HandDrawnDelica from './HandDrawnDelica.vue'
 import { DELICA_BOX, THREAD_TAIL, wobblyLine } from './handDrawn'
 
-// The index's stage path, its one filter (tickets 1394, 1409; Academy card, The index): four stages in one row of equal
-// columns, each a button with its hand-drawn Delica and its name (no number, no count), the beads strung on one
-// hand-drawn thread. A stage's count is its Tooltip. A press chooses the stage, a press on the chosen one chooses none.
+// A press on the chosen stage chooses none.
 defineProps<{
-  /** How many Articles each Stage holds, which is its Tooltip. */
+  /** Shown in the stage's Tooltip. */
   counts: Record<Stage, number>
-  /** The stage chosen, if any. */
   chosen?: Stage
 }>()
 const emit = defineEmits<{ choose: [stage: Stage | undefined] }>()
 const { t, locale } = useI18n()
 
-/** Each stage's bead: its marker color. Every bead is the same pen (HandDrawn card, One pen). */
 const BEADS: Record<Stage, { color: 'accent' | 'accent-2' | 'ink' | 'muted' }> = {
   draw: { color: 'accent' },
   export: { color: 'accent-2' },
@@ -27,8 +23,7 @@ const BEADS: Record<Stage, { color: 'accent' | 'accent-2' | 'ink' | 'muted' }> =
   finish: { color: 'muted' },
 }
 
-/** The thread's drawing: the row's width as 1000 units across (it stretches with the row; its stroke doesn't), its
- * wobble in px down. It runs from a tail before the first bead to a tail past the last (`.stage-path__thread`). */
+/** The row's width as 1000 units across (it stretches with the row; its stroke doesn't), its wobble in px down. */
 const [THREAD_LENGTH, THREAD_HEIGHT, THREAD_STEP] = [1000, 12, 50]
 const THREAD = wobblyLine(
   Array.from({ length: THREAD_LENGTH / THREAD_STEP + 1 }, (_, at) => ({ x: at * THREAD_STEP, y: THREAD_HEIGHT / 2 })),
@@ -36,8 +31,7 @@ const THREAD = wobblyLine(
   1.5,
 )
 
-/** Where the thread sits: through the beads' holes at their mid-height, its tails `THREAD_TAIL` past the first and the
- * last bead's ends, each bead centred in its column. */
+/** Through the beads' holes, its tails `THREAD_TAIL` past the first and the last bead's ends. */
 const THREAD_PLACE = {
   '--bead-width': `${DELICA_BOX.width}px`,
   '--bead-height': `${DELICA_BOX.height}px`,
@@ -77,8 +71,8 @@ const count = (articles: number) => plural(locale.value, articles, t.value.acade
 </template>
 
 <style scoped>
-/* `--bead-scale` is 1 at the card's sizes and smaller where the page is narrow (the index sets it; Academy card, Sizes):
- * the beads, gaps and padding shrink and the pen's strokes keep their widths. */
+/* Smaller than 1 where the page is narrow (the index sets it): the beads, gaps and padding shrink and the pen's
+   strokes keep their widths. */
 .stage-path {
   --bead-scale: 1;
   --stage-gap: var(--space-12);
@@ -91,8 +85,7 @@ const count = (articles: number) => plural(locale.value, articles, t.value.acade
   gap: var(--stage-gap);
 }
 
-/* One thread from the first bead's hole to the last's, with a loose tail past each, behind the beads and over the
- * stages' hover fill: each bead's centre is an eighth of the row in from its side, plus the gaps' share. */
+/* Each bead's centre is an eighth of the row in from its side, plus the gaps' share. */
 .stage-path__thread {
   --thread-inset: calc((100% - 3 * var(--stage-gap)) / 8 - var(--thread-reach));
 
@@ -136,7 +129,7 @@ const count = (articles: number) => plural(locale.value, articles, t.value.acade
   }
 }
 
-/* The chosen stage keeps the hover fill and a 1px `line-strong` edge, so it reads as pressed without the pointer on it. */
+/* So it reads as pressed without the pointer on it. */
 .stage-path__stage[aria-pressed='true'] {
   background: var(--hover-fill);
   box-shadow: inset 0 0 0 1px var(--line-strong);
@@ -147,7 +140,7 @@ const count = (articles: number) => plural(locale.value, articles, t.value.acade
   outline-offset: var(--focus-offset);
 }
 
-/* Over the thread, which passes behind it. A smaller bead is the same drawing scaled; the pen's strokes stay as wide. */
+/* Over the thread. A smaller bead is the same drawing scaled; the pen's strokes stay as wide. */
 .stage-path__bead {
   position: relative;
   z-index: 2;

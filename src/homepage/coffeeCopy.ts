@@ -3,13 +3,12 @@ import type { Translations } from '../i18n/translations'
 import type { IconName } from '../components/ui/icons'
 import { controlAction } from '../composables/shell/controlRegistry'
 
-// The coffee screen's words (Homepage card, tickets 0823, 0880, 0948, 1175): its seven promises, each with its icon and
-// its row, then Open source and Say hello, the two that act. The Menu's labels they point at come from the app, never typed into the copy.
+// The Menu's labels the lines point at come from the app, never typed into the copy.
 
-/** The row a promise stands in: what openbeads is, then how you use it (ticket 1175). */
+/** What openbeads is, then how you use it. */
 type PromiseRow = 'what' | 'how'
 
-/** One promise as shown: its icon, its row, its name, and its line for screen readers. */
+/** The line is for screen readers. */
 interface CoffeePromise {
   id: keyof Translations['homepage']['promises']
   icon: IconName
@@ -28,7 +27,7 @@ const PROMISES = [
   { id: 'shortcuts', icon: 'keyboard', row: 'how' },
 ] as const satisfies readonly Pick<CoffeePromise, 'id' | 'icon' | 'row'>[]
 
-/** The seven promises in a language, in the order the band shows them. */
+/** In the order the band shows them. */
 export function coffeePromises(t: Translations): CoffeePromise[] {
   const blanks = { menu: controlAction('strip-menu').name(t), help: t.panels.menu.help, shortcuts: t.shortcutsHelp.title }
   return PROMISES.map(({ id, icon, row }) => {
@@ -37,7 +36,7 @@ export function coffeePromises(t: Translations): CoffeePromise[] {
   })
 }
 
-/** Open source or Say hello, the two that act: its icon, its name, and its line for screen readers. */
+/** The line is for screen readers. */
 interface CoffeeAct {
   id: 'openSource' | 'sayHello'
   icon: IconName
@@ -45,7 +44,7 @@ interface CoffeeAct {
   text: string
 }
 
-/** Open source and Say hello in a language, in the band's order. */
+/** In the band's order. */
 export function coffeeActs(t: Translations): CoffeeAct[] {
   const sayHello = fillBlanks(t.homepage.sayHello.text, { menu: controlAction('strip-menu').name(t), feedback: t.panels.menu.sendFeedback })
   return [
@@ -54,7 +53,6 @@ export function coffeeActs(t: Translations): CoffeeAct[] {
   ]
 }
 
-/** A phone's rows in a language: the seven promises, then Open source and Say hello. */
 export function coffeeRows(t: Translations): (CoffeePromise | CoffeeAct)[] {
   return [...coffeePromises(t), ...coffeeActs(t)]
 }

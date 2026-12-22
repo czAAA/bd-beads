@@ -1,6 +1,5 @@
-/** Runs `then` once the page has shown its first text (ticket 0991): at its first contentful paint, which the browser
- * reports once that frame is on screen, or after the next frame where it reports none. What waits here never holds up
- * the first screen. */
+/** After the first contentful paint, or the next frame where the browser reports none, so what waits here never
+ * holds up the first screen. */
 export function afterPaint(then: () => void): void {
   if (typeof PerformanceObserver === 'undefined' || !PerformanceObserver.supportedEntryTypes.includes('paint')) {
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(then))

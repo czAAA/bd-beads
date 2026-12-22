@@ -1,29 +1,25 @@
 import { DELICA_BOX, FILL_OFFSET, type Point } from './handDrawn'
 
-// The HandDrawn steps of weaving and finishing (ticket 1401; HandDrawn card, Drawings): Delicas from the side as a peyote
-// band lies, the thread's path, a needle and a clasp. A sketch is data drawn by BeadSketch.vue: its box, its beads, and
-// the strokes behind and in front of them. Every bead is the same upright pen; only its role (its color) changes.
+// Every bead is the same upright pen; only its role (its color) changes.
 
-/** A bead's role in a Drawing (Sea glass): most beads are `base`, the one the text is about is `this-one` (at most one
- * per Drawing), a second pattern color is `second`. */
+/** Most beads are `base`; `this-one` is the bead the text is about, at most one per Drawing; `second` is a second
+ * pattern color. */
 type Role = 'base' | 'this-one' | 'second'
 
-/** A Delica in a sketch: its box's top left (`DELICA_BOX`) and its role. */
+/** `at` is its box's top left (`DELICA_BOX`). */
 interface SketchBead {
   at: Point
   color: Role
 }
 
-/** One run of the needle (a Thread loop; HandDrawn card, Sequence numbers): its beads in order, and its way through them.
- * A bead is the object in the sketch's `beads`, so one in two loops is one bead passed twice. Numbers, arrowheads and
- * crossing threads are worked out from the loops (`sequenceOf`, `crossings`), never placed by hand: add loops, nothing more. */
+/** One run of the needle. A bead is the object in the sketch's `beads`, so one in two loops is one bead passed
+ * twice. Numbers, arrowheads and crossing threads are worked out from the loops, never placed by hand. */
 interface SketchLoop {
   beads: readonly SketchBead[]
   direction: 'left' | 'right'
 }
 
-/** A stroke of a sketch: a connecting line (thread; `wobble` is how far it wavers, 1.2px unless said), a shape's outline
- * over its marker fill (none: the outline alone), or an inner line describing form (a needle's eye). */
+/** `wobble` is how far a thread wavers, 1.2px unless said. A shape with no fill is its outline alone. */
 export type SketchStroke =
   | { kind: 'thread'; points: Point[]; wobble?: number; dashed?: boolean }
   | { kind: 'shape'; points: Point[]; color?: 'muted' }
@@ -32,63 +28,53 @@ export type SketchStroke =
 export interface BeadSketchLayout {
   width: number
   height: number
-  /** The sketch's own seed: its strokes take theirs from it. */
   seed: number
-  /** Drawn behind the beads: the thread passes behind them and through their holes. */
+  /** The thread passes behind the beads and through their holes. */
   back: SketchStroke[]
   beads: SketchBead[]
-  /** Drawn over the beads: the thread showing at each bead's ends, a needle, a thread wrapped round a clasp's loop. */
+  /** The thread showing at each bead's ends, a needle, a thread wrapped round a clasp's loop. */
   front: SketchStroke[]
-  /** The needle's runs through the beads, at most `MAX_LOOPS`, numbering at most `MAX_NUMBERED` beads. A sketch with none
-   * (a clasp, a half-hitch) has no numbers. The thread in `back` still says where it bends between them; a test checks
-   * it runs through each loop's beads in the loop's order and direction. */
+  /** At most `MAX_LOOPS`, numbering at most `MAX_NUMBERED` beads. The thread in `back` still says where it bends
+   * between them; a test checks it runs through each loop's beads in order. */
   loops?: SketchLoop[]
 }
 
-/** The crowding cap of a Drawing's sequence (HandDrawn card): a longer sequence splits into two Drawings.
- * @internal Its test checks every sketch against it. */
+/** A longer sequence splits into two Drawings. @internal Its test checks every sketch against it. */
 export const MAX_LOOPS = 3
 /** @internal Its test checks every sketch against it. */
 export const MAX_NUMBERED = 12
 
-/** A peyote band's step across and up (holes across the band): beads 46px apart, centre to centre (the bead and an 8px
- * gap where the thread shows; `--drawing-bead-pitch`), and a bead's height, a row's beads standing half a bead above or
- * below their neighbours. */
+/** Beads 46px apart, centre to centre (`--drawing-bead-pitch`): the bead and an 8px gap where the thread shows. */
 const PITCH = { x: 46, y: DELICA_BOX.height - 6 }
 /** From a bead's box to its hole's middle, and from there to either end of the hole. */
 const HOLE = { x: DELICA_BOX.width / 2, y: DELICA_BOX.height / 2, half: DELICA_BOX.width / 2 - DELICA_BOX.inset }
 /** How much of the thread shows over a bead's fill, in from each end of its hole. */
 const THREAD_IN = 6
-/** Where two threads through one bead run: this far above and below the hole (x-ray), for two passes. */
+/** Where two threads through one bead run: this far above and below the hole. */
 const XRAY_GAP = 6
-/** A loop's arrowhead: long, and wide across its base; its loop's number sits clear of every bead, beside the thread. */
 const ARROW = { length: 9, width: 8 }
 const NUMBER_CLEARANCE = 9
-/** The needle: 94px long, its eye this far (`--drawing-needle-gap`) past the thread's last bead. */
+/** Its eye is `--drawing-needle-gap` past the thread's last bead. */
 const NEEDLE_LENGTH = 94
 const NEEDLE_GAP = 76
 
-/** Where a band's bead sits: `column` across from the band's left at `origin`, `half` half beads up from its bottom.
- * @internal Its test checks the band's pitch. */
+/** `half` is half beads up from the band's bottom. @internal Its test checks the band's pitch. */
 export function bandBead(origin: Point, column: number, half: number): Point {
   return { x: origin.x + column * PITCH.x, y: origin.y - (half * PITCH.y) / 2 }
 }
 
-/** A bead's hole, entered at one end and left at the other: `right` runs left to right.
- * @internal Its test checks the thread's way through. */
+/** `right` runs left to right. @internal Its test checks the thread's way through. */
 export function through(at: Point, direction: 'left' | 'right'): Point[] {
   const middle = { x: at.x + HOLE.x, y: at.y + HOLE.y }
   const [enter, leave] = [middle.x - HOLE.half, middle.x + HOLE.half]
   return direction === 'right' ? [{ x: enter, y: middle.y }, { x: leave, y: middle.y }] : [{ x: leave, y: middle.y }, { x: enter, y: middle.y }]
 }
 
-/** A bead's hole's middle. */
 function holeOf(at: Point): Point {
   return { x: at.x + HOLE.x, y: at.y + HOLE.y }
 }
 
-/** A beading needle from its eye along `direction` (a unit vector): a long thin body, a rounded eye end, its eye an
- * inner line, and the thread through the eye with a short tail falling back along the underside. */
+/** `direction` is a unit vector. */
 function needle(eye: Point, direction: Point): SketchStroke[] {
   const along = direction
   // `across` is the needle's underside, whichever way it points.
@@ -106,18 +92,17 @@ function needle(eye: Point, direction: Point): SketchStroke[] {
   ]
 }
 
-/** What follows a thread that leaves its last bead at `exit` heading `direction` (a unit vector): bare thread to the
- * needle's eye (`approach`, to add to the thread's path) and the threaded needle. */
+/** What follows a thread that leaves its last bead at `exit`: bare thread to the needle's eye (`approach`, to add to
+ * the thread's path) and the threaded needle. `direction` is a unit vector. */
 function threaded(exit: Point, direction: Point): { approach: Point[]; strokes: SketchStroke[] } {
   const at = (distance: number) => ({ x: exit.x + direction.x * distance, y: exit.y + direction.y * distance })
   return { approach: [at(NEEDLE_GAP / 2), at(NEEDLE_GAP)], strokes: needle(at(NEEDLE_GAP), direction) }
 }
 
-/** A unit vector `degrees` above the way right. */
+/** A unit vector, `degrees` above the way right. */
 const heading = (degrees: number): Point => ({ x: Math.cos((degrees * Math.PI) / 180), y: -Math.sin((degrees * Math.PI) / 180) })
 
-/** The thread showing over each bead's fill, `THREAD_IN` in from each end of the hole it runs through: found where a
- * thread's path goes from one end of a bead's hole to the other. */
+/** Found where a thread's path goes from one end of a bead's hole to the other. */
 function stubs(back: readonly SketchStroke[], beads: readonly SketchBead[]): SketchStroke[] {
   const near = (a: Point, b: Point) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01
   return beads.flatMap(({ at }) => {
@@ -134,16 +119,15 @@ function stubs(back: readonly SketchStroke[], beads: readonly SketchBead[]): Ske
   })
 }
 
-/** How many times the needle goes through each bead of a sketch's loops, a bead in none counting 0 (it isn't there). */
+/** A bead in no loop isn't in the map. */
 function passesOf(loops: readonly SketchLoop[]): Map<SketchBead, number> {
   const passes = new Map<SketchBead, number>()
   for (const bead of loops.flatMap((loop) => loop.beads)) passes.set(bead, (passes.get(bead) ?? 0) + 1)
   return passes
 }
 
-/** Two or more threads through one bead, each shown over its fill (x-ray): the earlier pass below, the later above, 6px
- * apart (12px for three), each a solid `THREAD_IN` at either end and dashed between, so the bead's number fits between
- * the threads. They stand in for the single thread's ends of a bead passed once. */
+/** The earlier pass below, the later above, each solid at either end and dashed between, so the bead's number fits
+ * between the threads. They stand in for the single thread's ends of a bead passed once. */
 function crossings(loops: readonly SketchLoop[]): SketchStroke[] {
   const passes = passesOf(loops)
   const seen = new Map<SketchBead, number>()
@@ -162,25 +146,21 @@ function crossings(loops: readonly SketchLoop[]): SketchStroke[] {
   )
 }
 
-/** A sketch with the thread shown at its beads' ends, drawn over them: a bead the needle passes twice shows both threads
- * (`crossings`) instead of the one. */
+/** A bead the needle passes twice shows both threads (`crossings`) instead of the one. */
 function finished(layout: BeadSketchLayout): BeadSketchLayout {
   const passes = passesOf(layout.loops ?? [])
   const once = layout.beads.filter((bead) => (passes.get(bead) ?? 0) < 2)
   return { ...layout, front: [...stubs(layout.back, once), ...crossings(layout.loops ?? []), ...layout.front] }
 }
 
-/** What a sketch's loops say to draw (BeadSketch.vue), all of it worked out here. */
 export interface Sequence {
-  /** Each bead the needle goes through, numbered 1, 2, 3 in the order of its first pass, `at` the middle of its fill. */
+  /** In the order of each bead's first pass, `at` the middle of its fill. */
   numbers: { label: string; at: Point }[]
-  /** Each loop, numbered 1, 2, 3, its number beside where it starts and its arrowhead (three points, tip last) on the
-   * thread there, along the loop's direction. */
+  /** The arrow is three points, tip last, on the thread where the loop starts. */
   loops: { label: string; at: Point; arrow: Point[] }[]
 }
 
-/** Numbers, loop numbers and arrowheads of a sketch's loops (HandDrawn card, Drawings › Sequence numbers). A bead the
- * needle goes through again keeps the number of its first pass; a bead in no loop has none. */
+/** A bead the needle goes through again keeps the number of its first pass; a bead in no loop has none. */
 export function sequenceOf(layout: BeadSketchLayout): Sequence {
   const numbered = new Map<SketchBead, number>()
   for (const bead of (layout.loops ?? []).flatMap((loop) => loop.beads)) {
@@ -216,7 +196,7 @@ export function sequenceOf(layout: BeadSketchLayout): Sequence {
   return { numbers, loops }
 }
 
-/** A loop of wire or a ring round `centre`: its key points, clockwise from the top. */
+/** Clockwise from the top. */
 function ring(centre: Point, radius: number): Point[] {
   return Array.from({ length: 8 }, (_, at) => {
     const angle = (at * Math.PI) / 4 - Math.PI / 2
@@ -224,12 +204,12 @@ function ring(centre: Point, radius: number): Point[] {
   })
 }
 
-/** Beads `{ column, half, role }` of a band at `origin`. */
+/** Beads are `[column, half, role]`. */
 function band(origin: Point, beads: readonly (readonly [number, number, Role])[]): SketchBead[] {
   return beads.map(([column, half, color]) => ({ at: bandBead(origin, column, half), color }))
 }
 
-/** A thread's path: its legs in turn, each a point it bends round or a bead's hole (`through`) it runs along. */
+/** Each leg is a point the thread bends round or a bead's hole (`through`) it runs along. */
 function path(...legs: (Point | Point[])[]): Point[] {
   return legs.flat()
 }
@@ -359,14 +339,13 @@ const PEYOTE_ROW_FOUR = finished({
 // Following the pattern: six rows woven, row 7 begun from the right. The next bead is on the thread, lifted over the gap
 // it settles into, and the needle goes on from it.
 const FOLLOW_BAND = { x: 40, y: 190 }
-/** Rows 1 to 6, with a stripe of `second` climbing across them along peyote's diagonal. */
+/** A stripe of `second` climbs across them along peyote's diagonal. */
 const wovenRows = band(
   FOLLOW_BAND,
   [0, 1, 2, 3, 4, 5].flatMap((half) =>
     [0, 1, 2, 3, 4, 5].filter((column) => column % 2 !== half % 2).map((column) => [column, half, (((column - half) % 6) + 6) % 6 === 1 ? 'second' : 'base'] as const),
   ),
 )
-/** The woven bead `column` across and `half` half beads up. */
 const wovenBead = (column: number, half: number): SketchBead => {
   const place = bandBead(FOLLOW_BAND, column, half)
   return wovenRows.find(({ at }) => at.x === place.x && at.y === place.y)!
@@ -618,7 +597,7 @@ const SLIDE_CLASP = finished({
   }), ...claspNeedle.strokes],
 })
 
-/** The sketches an Article may name, by their `::drawing[name]`. */
+/** By their `::drawing[name]`. */
 export const BEAD_SKETCHES = {
   'peyote-first-string': PEYOTE_FIRST_STRING,
   'peyote-row-three': PEYOTE_ROW_THREE,

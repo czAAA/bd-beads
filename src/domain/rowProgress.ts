@@ -89,9 +89,8 @@ function countKept(held: Partial<OwnRowProgress & SeenRowProgress> | undefined, 
   return fromLast ? held?.currentRowBack : held?.currentRow
 }
 
-/** A count saved when each row of a brick stitch top was a pass of its own, in the passes that weave its Drop rows together
- * (ticket 1438): the passes whose every row it had done, so one inside a block goes back to the block's start. Any other
- * Frame's passes hold a row, a strand or a join each, as they did, and keep their count. */
+/** A count saved when each row of a brick stitch top was a pass of its own (ticket 1438). One inside a block goes back to
+ * the block's start, so no bead reads as woven that is not. Every other Frame's passes are what they were. */
 function countInBlocks(count: number, { count: passes, stepOf, positionsOf }: RowOrder): number {
   if (!stepOf) return count
   let counted = 0

@@ -1,38 +1,33 @@
-// The offline shell's page side (ticket 69, ADR 0045; worker in pwa/serviceWorker.js): registers it after load and
-// reports a waiting update, with what it brings, and a sign-in that has run out. Does nothing where there is no service
-// worker (jsdom, old or private browsers).
+// The page side of pwa/serviceWorker.js. Does nothing where there is no service worker (jsdom, old or private
+// browsers).
 import { BUILD_VERSION } from '../data/build'
 import type { Locale } from '../domain/locale'
 import { whatWaits, type WhatWaits } from '../domain/waitingBuild'
 
-/** What the app knows of the offline shell: what a waiting newer Build brings, and how to switch to it. */
 export interface AppUpdates {
-  /** Calls `listener` with what waits, in `locale()`'s words, once a Build with another Version is waiting (at once, if
-   * one already is), and again when a newer one takes its place (ticket 1048). A Build with the page's own Version
-   * calls nothing. Returns the way to stop listening. */
+  /** Called at once if a Build with another Version is already waiting, and again when a newer one takes its place;
+   * never for the page's own Version. Returns the way to stop. */
   onReady(locale: () => Locale, listener: (waits: WhatWaits) => void): () => void
-  /** Hands the page over to the waiting version and reloads onto it. */
   apply(): void
 }
 
-/** What the app knows of the host's sign-in (Cloudflare Access), which a page from the device never meets (ticket
- * 1041). */
+/** The host's sign-in (Cloudflare Access), which a page from the device never meets. */
 export interface AppSignIn {
-  /** Calls `listener` when the sign-in has run out (at once, if it already has); returns the way to stop listening. */
+  /** Called at once if it already has; returns the way to stop. */
   onRunOut(listener: () => void): () => void
-  /** Loads this page through the host, so its sign-in page shows and returns here; nothing on the device changes. */
+  /** Loads this page through the host, so its sign-in page shows and returns here. */
   signIn(): void
 }
 
-/** The mark on a page load that the worker sends to the host first: `SIGN_IN_MARK` in pwa/serviceWorker.js. */
+/** `SIGN_IN_MARK` in pwa/serviceWorker.js, which sends such a page load to the host first. */
 const SIGN_IN_MARK = 'sign-in'
 
-/** The question a waiting worker answers (ticket 1048): `ASK_NOTES` in pwa/serviceWorker.js. */
+/** `ASK_NOTES` in pwa/serviceWorker.js. */
 const ASK_NOTES = 'NOTES'
 /** How long the waiting worker has to answer before the toast says only "Update ready". @internal tests wait it out. */
 export const ASK_NOTES_MS = 2000
 
-/** The waiting worker's notes file in `locale`, from its own copy over a port of its own; null with no answer in time. */
+/** Null with no answer in time. */
 function askNotes(worker: ServiceWorker, locale: Locale): Promise<unknown> {
   return new Promise((resolve) => {
     const channel = new MessageChannel()
@@ -51,7 +46,7 @@ function askNotes(worker: ServiceWorker, locale: Locale): Promise<unknown> {
   })
 }
 
-/** A listener, and how many times it has been asked for: only the answer to its latest question reaches it. */
+/** `asked` counts its questions: only the answer to the latest reaches it. */
 interface UpdateWatcher {
   locale: () => Locale
   listener: (waits: WhatWaits) => void
@@ -60,10 +55,9 @@ interface UpdateWatcher {
 
 const watchers = new Set<UpdateWatcher>()
 let registration: ServiceWorkerRegistration | undefined
-/** The worker that waits with a newer Build, once one does. */
 let waitingWorker: ServiceWorker | undefined
 
-/** Asks `worker` what it brings for one listener, and tells it unless the Build has the page's own Version. */
+/** Not told when the Build has the page's own Version. */
 async function tell(watcher: UpdateWatcher, worker: ServiceWorker) {
   const asked = ++watcher.asked
   const waits = whatWaits(await askNotes(worker, watcher.locale()), BUILD_VERSION)
@@ -78,8 +72,8 @@ function notifyReady(worker: ServiceWorker) {
 const signInListeners = new Set<() => void>()
 let signInRunOut = false
 
-/** Whether the host sends the app's own request to another origin, as Access does once its sign-in has run out. The
- * worker file is asked for: it is never in the copy on the device, and the check for a newer version needs it. */
+/** Access redirects the app's own request to another origin once its sign-in has run out. The worker file is asked
+ * for: it is never in the copy on the device. */
 async function hostAsksToSignIn(baseUrl: string): Promise<boolean> {
   if (!navigator.onLine) return false
   const workerFile = `${baseUrl}sw.js`
@@ -99,7 +93,7 @@ async function lookForSignIn(baseUrl: string) {
   signInListeners.forEach((listener) => listener())
 }
 
-/** Back from signing in, the address loses its mark, so a later refresh is a plain one. */
+/** So a later refresh is a plain one. */
 function dropSignInMark() {
   const url = new URL(location.href)
   if (!url.searchParams.has(SIGN_IN_MARK)) return
@@ -123,8 +117,7 @@ function watchForUpdates(found: ServiceWorkerRegistration) {
   })
 }
 
-// Registers the worker at `baseUrl` after load in a production build. Never asks for persistent storage: that waits for
-// a first save (ticket 399).
+// Never asks for persistent storage: that waits for a first save.
 export function startOfflineShell(baseUrl: string): void {
   if (!import.meta.env.PROD) return
   const start = () => {
@@ -166,7 +159,6 @@ export const browserAppUpdates: AppUpdates = {
   },
 }
 
-/** The host's sign-in as this browser sees it; `startOfflineShell` does the looking (ticket 1041). */
 export const browserAppSignIn: AppSignIn = {
   onRunOut(listener) {
     signInListeners.add(listener)
