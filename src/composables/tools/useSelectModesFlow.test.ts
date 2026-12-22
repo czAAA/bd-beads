@@ -325,6 +325,16 @@ describe('Paste mode', () => {
     expect(beadColorAt(harness.project, 20, 20)).toBe(RED)
   })
 
+  it.each<[string, (flow: ReturnType<typeof setup>['flow']) => void]>([
+    ['its tile', (flow) => flow.onPasteMode()],
+    ['Paste at the pointer', (flow) => flow.pasteAt({ row: 20, column: 20 })],
+  ])('makes Select the tool when %s is used under Paint', (_name, paste) => {
+    const { flow, tool, pasting } = copied()
+    flow.onSelectTool('paint')
+    paste(flow)
+    expect([pasting.value, tool.value]).toEqual([true, 'select'])
+  })
+
   it('leaves the tool and Mirror mode alone with nothing to paste', () => {
     const { flow, mirror } = setup()
     flow.onMirrorTile()
