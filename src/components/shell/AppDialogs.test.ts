@@ -34,7 +34,7 @@ describe('AppDialogs', () => {
     const { wrapper, canvas, dialogs } = mountShellParts(AppDialogs)
     const before = dialogs.activeProject.value!
     const press = async (button: string) => {
-      canvas.onSetFrameTechnique('brick')
+      canvas.frameFlow.setTechnique('brick')
       await flushPromises()
       expect(wrapper.get('[data-testid="technique-change-modal"]').text()).toContain('Change and reset progress')
       await wrapper.get(`[data-testid="confirm-modal-${button}"]`).trigger('click')

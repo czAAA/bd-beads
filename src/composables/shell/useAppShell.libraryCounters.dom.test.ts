@@ -51,15 +51,15 @@ describe('the app shell feeds the library counters (ticket 1333)', () => {
     const id = canvas.activeProject.value!.id
     const today = () => library.activity.log[dayKey(Date.now())]?.[id] ?? 0
 
-    canvas.onCellPrimaryDown(1, 1)
+    canvas.canvasPointer.onCellPrimaryDown(1, 1)
     shell.endStroke()
     await flushPromises()
     expect(today()).toBe(1)
-    expect(canvas.saveRing.value.beads).toBe(1)
+    expect(canvas.sinceFile.current.beads).toBe(1)
 
-    canvas.onUndo()
+    canvas.selectModes.onUndo()
     await flushPromises()
     expect(today()).toBe(0)
-    expect(canvas.saveRing.value.beads).toBe(0)
+    expect(canvas.sinceFile.current.beads).toBe(0)
   })
 })

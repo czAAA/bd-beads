@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, proxyRefs, ref, shallowRef, watch } from 'vue'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import CanvasHint from './CanvasHint.vue'
 import FirstRunHints from './FirstRunHints.vue'
@@ -57,170 +57,67 @@ import { useTableWheel } from '../../composables/canvas/useTableWheel'
 
 const {
   t,
-  page,
-  convertSession,
-  convertStepInfo,
   readClipboardImage,
   onClosePage,
-  onCreateConvertImage,
-  openPanel,
-  onSelectPanel,
-  onImportFile,
-  openMenuOnForm,
-  deletedProjectName,
   onOpenLibrary,
-  onSaveFrameMotif,
-  onAddFrameToShelf,
   activeProject,
   holdsOneProject,
   openElsewhere,
   projectLabel,
-  toasts,
-  dismissToast,
-  saveRing,
-  onSaveProjectFile,
-  onHoldSaveRing,
-  saveNoteDocked,
-  onSurfaceDrawn,
-  bindCanvasArea,
   bindCanvasScroll,
-  zoom,
-  scroll,
-  viewPlaced,
-  canvasOrientation,
-  twistPhase,
-  selectionRefusals,
-  fillRefusals,
-  activeTool,
   showRulers,
-  stroking,
   toggleRulers,
   onOpenShelf,
   referenceImage,
   pictureBar,
   toggleRowHighlight,
-  rowPress,
-  frameTurns,
-  canUndo,
-  canRedo,
-  onUndo,
-  onRedo,
-  onOpenFeedback,
-  panBy,
-  carryBy,
-  scrollBy,
-  setZoom,
-  zoomIn,
-  zoomOut,
-  resetZoom,
-  stripZoomPercent,
-  spaceHeld,
-  spacePanning,
-  previewColor,
-  selection,
-  pasteProjectionActive,
-  onCopy,
-  onCut,
-  onPasteMode,
-  onTurnPaste,
-  shelfRefusal,
-  onAddToShelf,
-  hasClipboard,
   onClearSelection,
   onFillSelection,
-  onFrameFromSelection,
   hasPaintColor,
-  previewCells,
-  previewStamp,
-  onCellPrimaryDown,
-  onCellPrimaryMove,
-  onCellsPrimaryMove,
-  onCellHover,
-  onHoverEnd,
-  onRotate,
-  onRotateCanvas,
-  onSelectAll,
-  toolPillPosition,
-  toolPillPopoverOpen,
-  recentsInPill,
-  pickRecent,
-  mirrorSetting,
-  mirrorOn,
-  mirrorOnFrame,
-  mirrorRect,
-  mirrorFit,
-  mirrorShape,
-  mirrorMarking,
-  mirrorAdjusting,
-  onMirrorChange,
-  onCloseMirror,
-  onMirrorTile,
-  onPillTileTap,
-  onMirrorWholeFrame,
-  onMirrorSelection,
-  onExportSelection,
-  selectedColorHex,
-  selectedColorId,
-  customColor,
-  onSelectTool,
-  onSelectColor,
   onSelectCustomColor,
-  onMoveRow,
-  canRemoveSelectedLine,
-  onRemoveSelectedLine,
   locale,
-  settingFrame,
-  settingFrames,
-  frameTurned,
-  expandedFrame,
-  exportFrame,
-  framePopoverAsked,
-  onFramePopoverOpened,
-  onStepFrameEdge,
-  onResizeFrame,
-  onSetFrameSettings,
-  onSetFrameBackground,
-  onSettleFrameSettings,
-  surfaceInputMode,
-  handedness,
-  onEditFrame,
   onFrameKey,
-  onRemoveFrame,
-  onResetProgress,
-  onRotateFrame,
-  onRenameFrame,
-  onSetFrameTechnique,
-  onRequestFrameBead,
-  onSetFrameSetting,
-  onSaveMakerName,
-  onSetLetters,
-  exportOpener,
-  onOpenExport,
   frameDraftProject,
-  carriedPiece,
-  onFramePress,
-  onFrameDrag,
-  onFrameRelease,
-  onFrameCancel,
-  onSelectionPress,
-  onSelectionDrag,
-  onAreaKey,
-  onSelectionRelease,
-  onSelectionResume,
   demo,
   demoExpand,
   onToggleDemoExpand,
   surfaceProbe,
-  onToolPillPlaced,
-  frameExpanded,
-  expandedContent,
   onToggleFrameExpand,
-  onExpandedMeasured,
-  exporting,
-  onExportPng,
-  onExportPdf,
   radialToolbox,
   onDropPress,
+  appPage,
+  convertImage,
+  overlays,
+  importFile,
+  deleteProject,
+  shelfFlow,
+  toastFlow,
+  saveReminder,
+  sinceFile,
+  exportFlow,
+  safeStart,
+  canvasView,
+  gesture,
+  paintStroke,
+  toolAndColor,
+  rowOps,
+  rotateFrameFlow,
+  undoHistory,
+  selectModes,
+  feedback,
+  fitFlow,
+  spacePan,
+  canvasPointer,
+  rotateCanvasFlow,
+  toolPill,
+  mirror,
+  pillTileNames,
+  removeLine,
+  frameFlow,
+  backgroundFlow,
+  editing,
+  penInput,
+  replaceBead,
 } = useCanvasContext()
 
 const { installedApart } = useInstallApp()
@@ -229,28 +126,28 @@ const newProjectAction = controlAction('new-project')
 
 /** The editor is the page unless Convert image fills the box (ADR 0085): the editor stays mounted behind it, so leaving
  * lands on the Project as it was. */
-const onEditor = computed(() => page.value === 'editor')
+const onEditor = computed(() => appPage.page === 'editor')
 
 /** Whenever the empty canvas appears (nothing open, and no page over it), Menu opens on its New Project form. */
 watch(
-  () => !activeProject.value && page.value === 'editor',
+  () => !activeProject.value && appPage.page === 'editor',
   (empty) => {
-    if (empty) openMenuOnForm()
+    if (empty) overlays.openMenuOnForm()
   },
   { immediate: true },
 )
 
 /** The chosen colour as the pill's colour control shows it: its hex and its name (a Palette colour's own, "Custom"
  * for a one-off). */
-const colorHex = computed(() => selectedColorHex() ?? undefined)
+const colorHex = computed(() => toolAndColor.selectedColorHex() ?? undefined)
 const palette = usePalette()
 const beadColors = useBeadColorsList()
-loadCatalogsOf(beadColors, () => [palette.value.byId(selectedColorId.value)])
+loadCatalogsOf(beadColors, () => [palette.value.byId(toolAndColor.selectedColorId)])
 const colorLabel = computed(() => {
-  const id = selectedColorId.value
+  const id = toolAndColor.selectedColorId
   const color = palette.value.byId(id)
   if (id) return codeName(t.value, color, catalogOfColor(beadColors, color))
-  return customColor.value ? colorName(t.value, undefined) : undefined
+  return toolAndColor.customColor ? colorName(t.value, undefined) : undefined
 })
 
 /** Where the Tool pill is in the drawing area, so the Selection bar keeps clear of it (ticket 439). */
@@ -258,24 +155,25 @@ const pillRect = ref<PillRect>()
 
 /** Pick color from canvas (ticket 403): the surface shows the eyedropper while it is on. */
 const colorPick = useColorPick()
+const picking = computed(() => colorPick?.picking.value)
 
 /** Where the Radial toolbox goes: the app shell, as the pill's popovers do. */
 const teleportTo = useShellScope().teleportTo
 /** The Tool the Radial toolbox shows pressed: the one lit in the pill, by the pill's own rule. */
 const litTool = computed(() =>
-  litPillTool({ activeTool: activeTool.value, picking: colorPick?.picking.value, pasteArmed: pasteProjectionActive.value, hasClipboard: hasClipboard(), mirrorMarking: mirrorMarking.value }),
+  litPillTool({ activeTool: toolAndColor.activeTool, picking: picking.value, pasteArmed: gesture.pasteProjectionActive, hasClipboard: gesture.hasClipboard(), mirrorMarking: mirror.marking }),
 )
 
 /** The Project as drawn: with the Frame as it looks mid-drag while a gesture is going on, which is committed only on
  * release. */
 /** What the tool in hand and the modes on let the Drawing surface do (ticket 0619): one value, worked out once. */
 const surfaceTools = computed(() =>
-  toolCapabilities(activeTool.value, { picking: colorPick?.picking.value, spaceHeld: spaceHeld.value, settingFrame: settingFrame.value, pasteArmed: pasteProjectionActive.value, markingArea: mirrorMarking.value }),
+  toolCapabilities(toolAndColor.activeTool, { picking: picking.value, spaceHeld: spacePan.spaceHeld, settingFrame: frameFlow.settingFrame, pasteArmed: gesture.pasteProjectionActive, markingArea: mirror.marking }),
 )
 
 /** The strip's Reference image button (ticket 0790): none yet, shown or hidden. */
 const referenceState = computed(() => {
-  const image = referenceImage.image.value
+  const image = referenceImage.image
   return image ? (image.shown ? 'shown' : 'hidden') : 'none'
 })
 /** The surface's view, which the picture's handles are laid through. */
@@ -283,16 +181,16 @@ const surfaceView = shallowRef<SurfaceView>()
 /** What the handles and the picture bar work, whenever the picture is drawn on the editor (ticket 0799): the picture as
  * it is saved, its shape and limits, and one bead's width. */
 const handled = computed(() => {
-  const image = referenceImage.image.value
-  const limits = referenceImage.limits.value
+  const image = referenceImage.image
+  const limits = referenceImage.limits
   const project = activeProject.value
-  if (!onEditor.value || !referenceImage.drawn.value || !image || !limits || !project || !surfaceView.value) return undefined
+  if (!onEditor.value || !referenceImage.drawn || !image || !limits || !project || !surfaceView.value) return undefined
   const weave = canvasWeave(project)
   return { image, limits, aspect: image.picture.height / image.picture.width, bead: cellSizePx(weave.technique, weave.cell).width, view: surfaceView.value }
 })
 
 /** The Project as drawn: Convert to beads' preview while its popover is open (ticket 0883), else the Frame mid-drag. */
-const shownProject = computed(() => pictureBar.previewProject.value ?? frameDraftProject.value)
+const shownProject = computed(() => pictureBar.previewProject ?? frameDraftProject.value)
 
 const pictureBarRef = ref<InstanceType<typeof ReferencePictureBar>>()
 /** Convert to beads' popover closed: focus goes back to its button on the bar. */
@@ -307,40 +205,40 @@ const framePreviewOn = ref(false)
 /** The picture bar's width as it last measured itself: kept while a press hides the bar, so the Turn handle keeps clear
  * of where it comes back (ticket 1160). */
 const pictureBarWidth = ref(0)
-const pictureLayout = usePictureBarLayout({
+const pictureLayout = proxyRefs(usePictureBarLayout({
   project: () => activeProject.value,
   view: () => surfaceView.value,
-  place: () => referenceImage.place.value,
-  crop: () => referenceImage.crop.value,
-  covered: () => pictureBar.box.value,
-  framed: () => pictureBar.frameBox.value,
+  place: () => referenceImage.place,
+  crop: () => referenceImage.crop,
+  covered: () => pictureBar.box,
+  framed: () => pictureBar.frameBox,
   sheet: () => frameAnchor.value?.sheet,
   barWidth: () => pictureBarWidth.value,
   framePreviewOn,
-  converting: () => pictureBar.converting.value,
+  converting: () => pictureBar.converting,
   messages: () => t.value,
-})
+}))
 /** The shown picture's own controls (ticket 0883): Convert to beads' popover and preview stay through a corner drag,
  * which updates them live; the bar hides while a handle is dragged. */
-const pictureOnEditor = computed(() => !!handled.value && !!pictureLayout.picture.value)
+const pictureOnEditor = computed(() => !!handled.value && !!pictureLayout.picture)
 const barShown = computed(() => pictureOnEditor.value && !referencePressing.value)
 watch(barShown, (shown) => shown || (framePreviewOn.value = false))
 /** The size while a corner is dragged: "28×19 beads" over its measure. */
 const referenceSize = computed(() => {
-  const size = pictureBar.size.value
+  const size = pictureBar.size
   const words = t.value.referenceImage.bar
   return size && { beads: fillBlanks(words.sizeBeads, { size: size.grid }), measure: fillBlanks(words.sizeMeasure, { measure: size.measure }) }
 })
 /** Set Frame around the picture's and Convert to beads' Tooltip bodies, and why each is off. */
 const barTooltips = computed(() => {
   const words = t.value.referenceImage
-  const size = pictureBar.size.value?.grid ?? ''
+  const size = pictureBar.size?.grid ?? ''
   const project = activeProject.value
-  const off = pictureBar.convertOff.value
-  const framed = pictureBar.frameBox.value
+  const off = pictureBar.convertOff
+  const framed = pictureBar.frameBox
   return {
     frame: fillBlanks(words.frameAround.body, { size: framed ? `${framed.columns}×${framed.rows}` : size }),
-    frameOff: framesFull(project) ? framesFullReason(t.value, locale.value) : !pictureBar.box.value ? words.convert.tooSmall : undefined,
+    frameOff: framesFull(project) ? framesFullReason(t.value, locale.value) : !pictureBar.box ? words.convert.tooSmall : undefined,
     convert: fillBlanks(words.convert.body, { size }),
     convertOff: off === 'too-small' ? words.convert.tooSmall : off === 'too-big' ? words.convert.tooBig : undefined,
   }
@@ -364,7 +262,7 @@ const frameTooltips = computed(() => {
  * is on (tickets 415, 0665). */
 const selectionSummary = computed(() => {
   const project = activeProject.value
-  const current = selection.value
+  const current = gesture.selection
   if (!project || !current) return undefined
   const layer = selectionLayer(current)
   const { bead } = beadOfLayer(project, layer)
@@ -378,20 +276,20 @@ const selectionSummary = computed(() => {
  * through the Bead of the layer it is on; the whole Frame's the Frame's own, a Custom frame's shape named first. */
 const mirrorBar = computed<MirrorBarState | undefined>(() => {
   const project = activeProject.value
-  const setting = mirrorSetting.value
-  const rect = mirrorRect.value
-  if (!project || !mirrorOn.value || !rect) return undefined
+  const setting = mirror.setting
+  const rect = mirror.rect
+  if (!project || !mirror.on || !rect) return undefined
   if (setting.place?.layer === 'frame') {
     const mirrored = placeFrame(project, setting.place)
     const shape = frameById(project, mirrored)?.shape
     const size = frameTooltipOf(shownProject.value ?? project, mirrored as FrameId)
-    return { setting, rect, fit: mirrorFit.value, shape: mirrorShape.value, summary: shape ? `${t.value.frame.shapes[shape]} · ${size}` : size }
+    return { setting, rect, fit: mirror.fit, shape: mirror.shape, summary: shape ? `${t.value.frame.shapes[shape]} · ${size}` : size }
   }
   // A Canvas Area is hidden with the Canvas while a Frame is expanded (ticket 1291), its bar too.
-  if (frameExpanded.value) return undefined
+  if (canvasView.frameExpanded) return undefined
   const { bead } = beadOfLayer(project, 'canvas')
   const estimate = bead ? formatSizeMm(estimatedSizeMm(rect, bead, layerWeave(project, 'canvas').technique), { mm: t.value.form.unitMm, cm: t.value.form.unitCm }, locale.value) : ''
-  return { setting, rect, fit: mirrorFit.value, summary: fillBlanks(t.value.frame.sizeTooltip, { columns: rect.columns, rows: rect.rows, estimate }) }
+  return { setting, rect, fit: mirror.fit, summary: fillBlanks(t.value.frame.sizeTooltip, { columns: rect.columns, rows: rect.rows, estimate }) }
 })
 
 /** Where the Selection is on the surface and whether a pointer is down on it: the bar anchors to the one and steps
@@ -407,14 +305,14 @@ const frameAnchors = ref<Readonly<Record<string, FrameAnchor>>>({})
 const sheetAnchors = computed(() => (activeProject.value ? Object.fromEntries(framesOf(activeProject.value).flatMap((frame) => (frameAnchors.value[frame.id] ? [[frame.id, frameAnchors.value[frame.id]]] : []))) : {}) as Record<FrameId, FrameAnchor>)
 /** The sheets drawn: every Frame's, or the expanded one's alone, its rails covering the rest (ticket 1260). */
 const shownSheets = computed(() => {
-  const id = expandedFrame.value
+  const id = canvasView.expandedFrame
   const anchor = id && sheetAnchors.value[id]
   return id && anchor ? ({ [id]: anchor } as Record<FrameId, FrameAnchor>) : sheetAnchors.value
 })
 /** Where the bars over the drawing are placed: the whole drawing area, or, the Frame expanded, the window its rows are
  * seen in between the rails and over Row progress (ticket 1260). */
 function inRows<A extends { box: { left: number; top: number }; viewport: { width: number; height: number } }>(anchor: A | undefined): A | undefined {
-  const chrome = expandedContent.value?.chrome
+  const chrome = canvasView.expandedContent?.chrome
   if (!anchor || !chrome) return anchor
   const { width, height } = anchor.viewport
   return { ...anchor, box: { ...anchor.box, left: anchor.box.left - chrome.left, top: anchor.box.top - chrome.top }, viewport: { width: width - chrome.left - chrome.right, height: height - chrome.top - chrome.bottom } }
@@ -435,7 +333,7 @@ const canvasBackground = useCanvasBackground(() => activeProject.value)
 /** The drawing area, also tracked here for the layer that carries the Selection bar over it. */
 const drawingEl = ref<HTMLElement>()
 function bindDrawing(el: unknown) {
-  bindCanvasArea(el)
+  canvasView.bindCanvasArea(el)
   drawingEl.value = el instanceof HTMLElement ? el : undefined
 }
 const drawingSize = useElementSize(drawingEl)
@@ -443,37 +341,37 @@ const drawingSize = useElementSize(drawingEl)
 useDrawingScrollGuard(drawingEl)
 /** A move of the pill while the Frame is expanded: kept until Back to the Canvas, the device's edge left as it is. */
 const expandedPillMove = ref<PillPosition>()
-watch(frameExpanded, (expanded) => expanded || (expandedPillMove.value = undefined))
+watch(() => canvasView.frameExpanded, (expanded) => expanded || (expandedPillMove.value = undefined))
 /** Where the pill stands as the Frame is expanded: its own edge (ticket 1259), or on a tablet the free axis of the
  * sheet as it lies (ticket 1277). */
 const expandedPillOwn = computed<PillPosition>(() => {
-  if (expandedContent.value?.phone) return 'bottom'
-  const layout = expandedContent.value?.tablet
-  return layout ? expandedPillPosition(toolPillPosition.value, layout === 'tall') : toolPillPosition.value
+  if (canvasView.expandedContent?.phone) return 'bottom'
+  const layout = canvasView.expandedContent?.tablet
+  return layout ? expandedPillPosition(toolPill.toolPillPosition, layout === 'tall') : toolPill.toolPillPosition
 })
 /** How a phone's expanded sheet lies (ticket 1290), none elsewhere: the Canvas strip is hidden meanwhile and the pill
  * is held in the sheet's foot. */
-const expandedPhone = computed(() => expandedContent.value?.phone)
+const expandedPhone = computed(() => canvasView.expandedContent?.phone)
 /** What draws a Frame's sheet: its margin sheet, or expanded the rails or a phone's view. */
-const sheetPart = (id: unknown) => (expandedFrame.value !== id ? MarginSheet : expandedPhone.value ? MarginPhone : MarginRails)
+const sheetPart = (id: unknown) => (canvasView.expandedFrame !== id ? MarginSheet : expandedPhone.value ? MarginPhone : MarginRails)
 /** Where the pill stands: its own edge, or the expanded sheet's until moved there. */
 const shownPillPosition = computed<PillPosition>({
   get: () => expandedPillMove.value ?? expandedPillOwn.value,
   set: (position) => {
-    if (frameExpanded.value) expandedPillMove.value = position
-    else toolPillPosition.value = position
+    if (canvasView.frameExpanded) expandedPillMove.value = position
+    else toolPill.toolPillPosition = position
   },
 })
 const insetStyle = (sides: Insets | undefined) => (sides ? { top: `${sides.top}px`, right: `${sides.right}px`, bottom: `${sides.bottom}px`, left: `${sides.left}px` } : undefined)
 /** The expanded rows' window, which the bars are placed in: inside the rails, over Row progress and clear of the Tool
  * pill's place (tickets 1259, 1260). */
-const rowsInsetStyle = computed(() => insetStyle(expandedContent.value?.chrome))
+const rowsInsetStyle = computed(() => insetStyle(canvasView.expandedContent?.chrome))
 /** The box the pill docks round while expanded: the rows' window and its own place in it. */
-const pillInsetStyle = computed(() => insetStyle(expandedContent.value?.round))
+const pillInsetStyle = computed(() => insetStyle(canvasView.expandedContent?.round))
 /** How far in from that box's left and right the expanded Frame and its numbers begin: a pill on a side stands beside
  * a narrow Frame, not out at the rails (ticket 1259). */
 const pillFlank = computed(() => {
-  const content = expandedContent.value
+  const content = canvasView.expandedContent
   const box = frameAnchor.value?.box
   if (!content || content.phone || !box) return undefined
   const { left, right } = expandedSides(content)
@@ -483,7 +381,7 @@ const pillFlank = computed(() => {
 /** The expanded Frame and its numbers on a tablet, which the pill stands against (ticket 1277), in the box it docks
  * round. */
 const pillPattern = computed(() => {
-  const content = expandedContent.value
+  const content = canvasView.expandedContent
   const anchor = frameAnchor.value
   if (!content?.tablet || !anchor) return undefined
   const sides = expandedSides(content)
@@ -498,15 +396,15 @@ const pillPlaced = ref<PillRect>()
  * 0850); an expanded Frame's sheet keeps its place for it itself. */
 function onPillRect(rect: PillRect | undefined) {
   pillPlaced.value = rect
-  const round = expandedContent.value?.round
+  const round = canvasView.expandedContent?.round
   pillRect.value = rect && round ? { ...rect, left: rect.left + round.left, top: rect.top + round.top } : rect
   const el = drawingEl.value
-  if (el && !round) onToolPillPlaced(rect, { width: el.clientWidth, height: el.clientHeight }, shownPillPosition.value)
+  if (el && !round) canvasView.onToolPillPlaced(rect, { width: el.clientWidth, height: el.clientHeight }, shownPillPosition.value)
 }
 /** The Tool pill as the bars keep clear of it, in their box's px. */
 const barObstacle = computed(() => {
   const rect = pillRect.value
-  const chrome = expandedContent.value?.chrome
+  const chrome = canvasView.expandedContent?.chrome
   return rect && chrome ? { ...rect, left: rect.left - chrome.left, top: rect.top - chrome.top } : rect
 })
 // The rails measure themselves after the pill does: its place is counted again in them.
@@ -522,7 +420,7 @@ const selectionLayerStyle = computed(() => {
 const emptyProject = computed(() => !demo && !!activeProject.value && !frameOf(activeProject.value) && !hasProjectBeads(activeProject.value))
 /** The save ring shows over the editor's drawing area only, at its top-right under Export (SaveReminder card, ticket
  * 1111), and the toasts start under it; never in the Homepage's demo, which saves nothing (ticket 0797). */
-const ringShown = computed(() => !demo && onEditor.value && !!activeProject.value && saveRing.value.shown)
+const ringShown = computed(() => !demo && onEditor.value && !!activeProject.value && saveReminder.onCanvas)
 const drawingStyle = computed(() => {
   const color = canvasBackground.background.value?.color
   if (!color) return undefined
@@ -538,8 +436,8 @@ const drawingStyle = computed(() => {
   <div class="app-shell__canvas-column">
     <div
       class="app-shell__canvas"
-      :style="expandedPhone && { '--phone-foot': `${expandedContent!.chrome.bottom}px` }"
-      :class="[{ 'app-shell__canvas--pan': spaceHeld, 'app-shell__canvas--panning': spacePanning }, expandedPhone && `app-shell__canvas--phone-${expandedPhone.bar}`]"
+      :style="expandedPhone && { '--phone-foot': `${canvasView.expandedContent!.chrome.bottom}px` }"
+      :class="[{ 'app-shell__canvas--pan': spacePan.spaceHeld, 'app-shell__canvas--panning': spacePan.panning }, expandedPhone && `app-shell__canvas--phone-${expandedPhone.bar}`]"
       data-testid="app-canvas"
     >
       <!--
@@ -549,32 +447,32 @@ const drawingStyle = computed(() => {
       <CanvasStrip
         v-show="!expandedPhone"
         class="app-shell__canvas-strip"
-        :page="page"
+        :page="appPage.page"
         :demo="demo"
         :expand="demoExpand"
         :project="onEditor ? activeProject : undefined"
         :rulers="showRulers"
-        :frame-expanded="frameExpanded"
+        :frame-expanded="canvasView.frameExpanded"
         :reference-image="onEditor && activeProject ? referenceState : undefined"
-        :save-note="onEditor && saveNoteDocked"
-        :can-undo="canUndo"
-        :can-redo="canRedo"
-        :open-panel="openPanel === 'export' && exportOpener !== 'strip-export' ? null : openPanel"
-        :zoom-percent="onEditor ? stripZoomPercent : undefined"
-        @select-panel="onSelectPanel"
+        :save-note="onEditor && saveReminder.inPanel"
+        :can-undo="undoHistory.canUndo"
+        :can-redo="undoHistory.canRedo"
+        :open-panel="overlays.openPanel === 'export' && overlays.exportOpener !== 'strip-export' ? null : overlays.openPanel"
+        :zoom-percent="onEditor ? canvasView.stripZoomPercent : undefined"
+        @select-panel="overlays.onSelectPanel"
         @toggle-expand="onToggleDemoExpand"
         @close="onClosePage"
-        @rotate-canvas="onRotateCanvas"
+        @rotate-canvas="rotateCanvasFlow.onRotateCanvas"
         @toggle-rulers="toggleRulers"
         @open-shelf="onOpenShelf"
         @toggle-reference-image="referenceImage.toggleShown"
         @pick-reference-image="referenceImage.pick($event, 'strip')"
-        @undo="onUndo"
-        @redo="onRedo"
-        @zoom-in="zoomIn"
-        @zoom-out="zoomOut"
-        @reset="resetZoom"
-        @report-translation="onOpenFeedback('translation')"
+        @undo="selectModes.onUndo"
+        @redo="undoHistory.onRedo"
+        @zoom-in="canvasView.zoomIn"
+        @zoom-out="canvasView.zoomOut"
+        @reset="fitFlow.onFit"
+        @report-translation="feedback.onOpenFeedback('translation')"
       />
 
       <!-- The page's one main landmark (ticket 0856, ScreenReaders card): the box under the strip, the strip being the
@@ -595,11 +493,11 @@ const drawingStyle = computed(() => {
             the drawing in Tab order. -->
           <SaveReminder
             v-if="ringShown"
-            :beads="saveRing.beads"
-            :last-file-at="saveRing.lastFileAt"
-            :label-open="saveRing.labelOpen"
-            @save="onSaveProjectFile"
-            @hold="onHoldSaveRing"
+            :beads="sinceFile.current.beads"
+            :last-file-at="sinceFile.current.lastFileAt"
+            :label-open="saveReminder.labelOpen"
+            @save="exportFlow.onSave"
+            @hold="saveReminder.hold"
           />
 
           <!-- How to move the canvas and its shortcuts: top-centre, only while the Project has no beads,
@@ -620,80 +518,80 @@ const drawingStyle = computed(() => {
                 :project="shownProject!"
                 :tools="surfaceTools"
                 :frame-tooltips="frameTooltips"
-                :setting-frames="settingFrames"
-                :expanded-frame="expandedFrame"
+                :setting-frames="frameFlow.settingFrames"
+                :expanded-frame="canvasView.expandedFrame"
                 :selection-tooltip="selectionSummary"
                 :area-tooltip="mirrorBar?.summary"
-                :zoom="zoom"
-                :scroll="scroll"
-                :orientation="canvasOrientation"
-                :twist="twistPhase"
+                :zoom="canvasView.zoom"
+                :scroll="canvasView.scroll"
+                :orientation="canvasView.orientation"
+                :twist="canvasView.twistPhase"
                 :show-rulers="showRulers"
-                :stroking="stroking"
-                :row-press="rowPress"
-                :frame-turns="frameTurns"
-                :frame-turned="frameTurned"
-                :input-mode="surfaceInputMode"
-                :handedness="handedness"
-                :preview-cells="previewCells"
-                :preview-stamp="previewStamp"
-                :preview-color="previewColor"
-                :outlined-cell="radialToolbox.pressed.value"
-                :mirror="mirrorOn ? mirrorSetting : undefined"
-                :selection="selection"
-                :carried-piece="carriedPiece"
-                :selection-refusals="selectionRefusals"
-                :fill-refusals="fillRefusals"
+                :stroking="paintStroke.strokeMode !== null"
+                :row-press="rowOps.rowPress"
+                :frame-turns="rotateFrameFlow.frameTurns"
+                :frame-turned="rotateFrameFlow.frameTurned"
+                :input-mode="penInput.surfaceInputMode"
+                :handedness="penInput.handedness"
+                :preview-cells="canvasPointer.previewCells"
+                :preview-stamp="canvasPointer.previewStamp"
+                :preview-color="toolAndColor.previewColor"
+                :outlined-cell="radialToolbox.pressed"
+                :mirror="mirror.on ? mirror.setting : undefined"
+                :selection="gesture.selection"
+                :carried-piece="gesture.carriedPiece"
+                :selection-refusals="gesture.refusals"
+                :fill-refusals="paintStroke.fillRefusals"
                 :label="projectLabel"
-                :reference="pictureBar.previewProject.value ? undefined : referenceImage.drawn.value"
-                :expanded="expandedContent"
+                :reference="pictureBar.previewProject ? undefined : referenceImage.drawn"
+                :expanded="canvasView.expandedContent"
                 @surface-view="surfaceView = $event"
-                @cell-primary-down="onCellPrimaryDown"
-                @cell-primary-move="onCellPrimaryMove"
-                @cells-primary-move="onCellsPrimaryMove"
-                @cell-hover="onCellHover"
-                @hover-end="onHoverEnd"
-                @pan="panBy"
-                @carry="carryBy"
-                @scroll="scrollBy"
-                @zoom-by="(factor, anchor) => setZoom(zoom * factor, anchor)"
-                @frame-press="onFramePress"
-                @frame-drag="onFrameDrag"
-                @frame-release="onFrameRelease"
-                @frame-cancel="onFrameCancel"
-                @selection-press="onSelectionPress"
-                @selection-drag="onSelectionDrag"
-                @selection-release="onSelectionRelease"
-                @selection-resume="onSelectionResume"
+                @cell-primary-down="canvasPointer.onCellPrimaryDown"
+                @cell-primary-move="canvasPointer.onCellPrimaryMove"
+                @cells-primary-move="canvasPointer.onCellsPrimaryMove"
+                @cell-hover="canvasPointer.onCellHover"
+                @hover-end="canvasPointer.onHoverEnd"
+                @pan="canvasView.panBy"
+                @carry="canvasView.carryBy"
+                @scroll="canvasView.scrollBy"
+                @zoom-by="(factor, anchor) => canvasView.setZoom(canvasView.zoom * factor, anchor)"
+                @frame-press="frameFlow.press"
+                @frame-drag="frameFlow.drag"
+                @frame-release="frameFlow.release"
+                @frame-cancel="frameFlow.cancel"
+                @selection-press="selectModes.onSelectionPress"
+                @selection-drag="selectModes.onSelectionDrag"
+                @selection-release="selectModes.onSelectionRelease"
+                @selection-resume="gesture.resume"
                 @selection-anchor="selectionAnchor = $event"
                 @mirror-anchor="mirrorAnchor = $event"
                 @frame-anchor="frameAnchor = $event"
                 @frame-anchors="frameAnchors = $event"
                 @pressing="surfacePressing = $event"
-                :hold-opens="radialToolbox.canOpen.value"
-                :hold-ends="radialToolbox.holdEnds.value"
-                :toolbox-open="radialToolbox.open.value"
+                :hold-opens="radialToolbox.canOpen"
+                :hold-ends="radialToolbox.holdEnds"
+                :toolbox-open="radialToolbox.open"
                 @close-toolbox="radialToolbox.close"
                 @hold="radialToolbox.hold"
                 @drop-press="onDropPress"
                 @open-toolbox="radialToolbox.openAt"
-                @drawn="onSurfaceDrawn"
+                @drawn="safeStart.onDrawn"
               />
               <!-- What Set Frame around the picture and Convert to beads would make, under the picture's handles (ticket 0883). -->
               <ReferencePreviews
-                v-if="pictureOnEditor && (pictureLayout.framePreview.value || pictureLayout.convertPreview.value)"
-                :frame="pictureLayout.framePreview.value"
-                :convert="pictureLayout.convertPreview.value"
+                v-if="pictureOnEditor && (pictureLayout.framePreview || pictureLayout.convertPreview)"
+                :frame="pictureLayout.framePreview"
+                :convert="pictureLayout.convertPreview"
               />
               <!-- The reference image's handles over the drawing whenever it is shown (tickets 0790, 0799, 1118), outside its
                 image role. -->
               <ReferenceAdjust
                 v-if="handled"
-                :place="referenceImage.place.value ?? handled.image.place"
+                :place="referenceImage.place ?? handled.image.place"
                 :aspect="handled.aspect"
                 :limits="handled.limits"
-                :crop="referenceImage.crop.value"
-                :cropping="referenceImage.cropping.value"
+                :crop="referenceImage.crop"
+                :cropping="referenceImage.cropping"
                 :picture="handled.image.picture"
                 :bead="handled.bead"
                 :opacity="handled.image.opacity"
@@ -705,13 +603,13 @@ const drawingStyle = computed(() => {
                 @leave-crop="referenceImage.endCrop"
                 :size="referenceSize"
                 :sheet="frameAnchor?.sheet"
-                :bar="pictureLayout.bar.value"
+                :bar="pictureLayout.bar"
                 @pressing="referencePressing = $event"
               />
-              <EmptyCanvas v-else-if="!activeProject" :deleted="deletedProjectName" :quiet="openPanel !== null" @library="onOpenLibrary()">
+              <EmptyCanvas v-else-if="!activeProject" :deleted="deleteProject.deletedName" :quiet="overlays.openPanel !== null" @library="onOpenLibrary()">
                 <div class="app-shell__empty-actions" data-testid="phone-project-bar">
-                  <AppButton variant="primary" icon="plus" :action="newProjectAction" data-testid="phone-bar-new-project" @click="openMenuOnForm" />
-                  <ProjectImport compact testid-prefix="phone-bar-" @file="onImportFile" />
+                  <AppButton variant="primary" icon="plus" :action="newProjectAction" data-testid="phone-bar-new-project" @click="overlays.openMenuOnForm" />
+                  <ProjectImport compact testid-prefix="phone-bar-" @file="importFile.onFile" />
                 </div>
               </EmptyCanvas>
               <!-- The picture bar over the shown reference image's top edge, and Convert to beads beside it (ticket 0883). -->
@@ -720,10 +618,10 @@ const drawingStyle = computed(() => {
                 ref="pictureBarRef"
                 :place="handled.image.place"
                 :aspect="handled.aspect"
-                :crop="referenceImage.crop.value"
-                :cropping="referenceImage.cropping.value"
-                :picture="pictureLayout.picture.value!"
-                :bar-height="pictureLayout.barHeight.value"
+                :crop="referenceImage.crop"
+                :cropping="referenceImage.cropping"
+                :picture="pictureLayout.picture!"
+                :bar-height="pictureLayout.barHeight"
                 :sheet="frameAnchor?.sheet"
                 :view="handled.view"
                 :bead="handled.bead"
@@ -733,40 +631,40 @@ const drawingStyle = computed(() => {
                 :frame-off="barTooltips.frameOff"
                 :convert-body="barTooltips.convert"
                 :convert-off="barTooltips.convertOff"
-                :converting="pictureBar.converting.value"
-                :over="referenceImage.over.value"
+                :converting="pictureBar.converting"
+                :over="referenceImage.over"
                 @preview="referenceImage.preview"
                 @commit="referenceImage.commit"
                 @width="pictureBarWidth = $event"
                 @crop="referenceImage.toggleCrop"
                 @frame-preview="framePreviewOn = $event"
                 @frame="pictureBar.frameAround"
-                @convert="pictureBar.converting.value ? pictureBar.close() : pictureBar.open()"
+                @convert="pictureBar.converting ? pictureBar.close() : pictureBar.open()"
                 @opacity="referenceImage.setOpacity"
                 @over="referenceImage.setOver"
                 @replace="referenceImage.pick($event, 'bar')"
                 @remove="referenceImage.requestRemove"
               />
               <ConvertToBeadsPopover
-                v-if="pictureOnEditor && pictureBar.converting.value && pictureBar.size.value && surfaceView"
-                :picture="pictureLayout.picture.value!"
-                :bar-top="pictureLayout.barTop.value"
+                v-if="pictureOnEditor && pictureBar.converting && pictureBar.size && surfaceView"
+                :picture="pictureLayout.picture!"
+                :bar-top="pictureLayout.barTop"
                 :viewport="surfaceView.viewport"
-                :size="pictureBar.size.value"
-                :source="pictureBar.source.value"
-                :catalogs="pictureBar.catalogs.value"
-                :bead-size="pictureBar.bead.value.size"
-                :finish-options="pictureBar.finishOptions.value"
-                :codes-left="pictureBar.codesLeft.value"
-                :finishes-short="pictureBar.finishesShort.value"
-                :colors="pictureBar.colors.value"
-                :colors-max="pictureBar.colorsMax.value"
-                :colors-capped="pictureBar.colorsCapped.value"
-                :swatches="pictureBar.conversion.value?.colors ?? []"
-                :convert-label="pictureBar.convertLabel.value"
-                :replaced-label="pictureBar.replacedLabel.value"
-                :ready="!!pictureBar.conversion.value"
-                :reducing="pictureBar.reducing.value"
+                :size="pictureBar.size"
+                :source="pictureBar.source"
+                :catalogs="pictureBar.catalogs"
+                :bead-size="pictureBar.bead.size"
+                :finish-options="pictureBar.finishOptions"
+                :codes-left="pictureBar.codesLeft"
+                :finishes-short="pictureBar.finishesShort"
+                :colors="pictureBar.colors"
+                :colors-max="pictureBar.colorsMax"
+                :colors-capped="pictureBar.colorsCapped"
+                :swatches="pictureBar.conversion?.colors ?? []"
+                :convert-label="pictureBar.convertLabel"
+                :replaced-label="pictureBar.replacedLabel"
+                :ready="!!pictureBar.conversion"
+                :reducing="pictureBar.reducing"
                 @close="closeConvert"
                 @source="pictureBar.setSource"
                 @colors="pictureBar.setColors"
@@ -783,27 +681,27 @@ const drawingStyle = computed(() => {
           <ToolPill
             v-if="activeProject"
             v-model:position="shownPillPosition"
-            v-model:popover-open="toolPillPopoverOpen"
-            :mirror-on="mirrorOn"
-            :mirror-marking="mirrorMarking"
-            :picking="colorPick?.picking.value"
-            :active-tool="activeTool"
-            :has-clipboard="hasClipboard()"
-            :paste-armed="pasteProjectionActive"
+            v-model:popover-open="toolPill.toolPillPopoverOpen"
+            :mirror-on="mirror.on"
+            :mirror-marking="mirror.marking"
+            :picking="picking"
+            :active-tool="toolAndColor.activeTool"
+            :has-clipboard="gesture.hasClipboard()"
+            :paste-armed="gesture.pasteProjectionActive"
             :color-hex="colorHex"
             :color-name="colorLabel"
-            :recents-in-pill="expandedPhone ? [] : recentsInPill"
+            :recents-in-pill="expandedPhone ? [] : toolPill.recentsInPill"
             :pinned="expandedPhone && (expandedPhone.sideways ? 'start' : 'center')"
-            :selected-color-id="selectedColorId"
-            :custom-color="customColor"
+            :selected-color-id="toolAndColor.selectedColorId"
+            :custom-color="toolAndColor.customColor"
             :off-body="openElsewhere ? t.storage.toolsOff : undefined"
-            @select-tool="onSelectTool"
-            @paste-mode="onPasteMode"
-            @turn-paste="onTurnPaste"
-            @mirror-tile="onMirrorTile"
-            @tile-tap="onPillTileTap"
-            @pick-recent="pickRecent"
-            @select-color="onSelectColor"
+            @select-tool="selectModes.onSelectTool"
+            @paste-mode="selectModes.onPasteMode"
+            @turn-paste="selectModes.onTurnPaste"
+            @mirror-tile="selectModes.onMirrorTile"
+            @tile-tap="pillTileNames.onPillTileTap"
+            @pick-recent="toolPill.pickRecent"
+            @select-color="toolAndColor.onSelectColor"
             @select-custom-color="onSelectCustomColor"
             :style="pillInsetStyle"
             :flank="pillFlank"
@@ -814,13 +712,13 @@ const drawingStyle = computed(() => {
             over the bars, outside the canvas's zoom, never clipped by the canvas box. -->
           <Teleport v-if="activeProject" defer :to="teleportTo">
             <RadialToolbox
-              :open="radialToolbox.open.value"
-              :center="radialToolbox.center.value"
+              :open="radialToolbox.open"
+              :center="radialToolbox.center"
               :active-tool="litTool"
-              :can-undo="canUndo"
-              :can-redo="canRedo"
-              :recents="recentsInPill"
-              :picking="colorPick?.picking.value"
+              :can-undo="undoHistory.canUndo"
+              :can-redo="undoHistory.canRedo"
+              :recents="toolPill.recentsInPill"
+              :picking="picking"
               :moves-on="surfaceOpensToolbox"
               @select-tool="radialToolbox.selectTool"
               @pick-recent="radialToolbox.pickRecent"
@@ -831,30 +729,30 @@ const drawingStyle = computed(() => {
               @close="radialToolbox.close"
             />
             <!-- The hairline a hold draws while it is timed (ticket 1065), where the ring's hole will be. -->
-            <HoldHairline :at="radialToolbox.holdAt.value" />
+            <HoldHairline :at="radialToolbox.holdAt" />
           </Teleport>
         </div>
 
         <!-- Convert image fills the same cell as the drawing area, which stays laid out beneath it (ADR 0086). -->
         <ConvertImageWizard
-          v-if="page === 'convert-image' && convertSession"
-          :wizard="convertSession"
-          :step-info="convertStepInfo"
+          v-if="appPage.page === 'convert-image' && convertImage.session"
+          :wizard="convertImage.session"
+          :step-info="convertImage.stepInfo"
           :read-clipboard-image="readClipboardImage"
           class="app-shell__page app-shell__page--to-bottom"
           @close="onClosePage"
-          @create="onCreateConvertImage"
+          @create="convertImage.onCreate"
         />
 
         <!-- The Projects library fills it the same way, to the bottom (ticket 1314). -->
-        <LibraryPage v-if="page === 'library'" class="app-shell__page app-shell__page--to-bottom" />
+        <LibraryPage v-if="appPage.page === 'library'" class="app-shell__page app-shell__page--to-bottom" />
 
         <!-- Short-lived results (ticket 76, 429): top-right of the canvas box, under the strip, stacking downward. -->
         <ToastRegion
-          :toasts="toasts"
+          :toasts="toastFlow.toasts"
           :under-ring="ringShown"
-          :clear-of-panel="openPanel !== null"
-          @dismiss="dismissToast"
+          :clear-of-panel="overlays.openPanel !== null"
+          @dismiss="toastFlow.dismiss"
         />
 
         <!--
@@ -863,7 +761,7 @@ const drawingStyle = computed(() => {
         -->
         <div
           class="app-shell__footer"
-          :class="{ 'app-shell__footer--behind': (page === 'convert-image' && convertSession) || page === 'library' }"
+          :class="{ 'app-shell__footer--behind': (appPage.page === 'convert-image' && convertImage.session) || appPage.page === 'library' }"
           data-bottom-bar
           data-testid="canvas-footer"
         />
@@ -884,32 +782,32 @@ const drawingStyle = computed(() => {
           -->
           <ContextBar
             :selection-summary="selectionSummary"
-            :selection="selection"
+            :selection="gesture.selection"
             :anchor="inRows(selectionAnchor)"
             :gesturing="surfacePressing"
-            :size-only="!mirrorAdjusting"
-            :paste-armed="pasteProjectionActive"
-            :has-clipboard="hasClipboard()"
+            :size-only="!mirror.adjusting"
+            :paste-armed="gesture.pasteProjectionActive"
+            :has-clipboard="gesture.hasClipboard()"
             :project="activeProject"
-            :can-remove-line="canRemoveSelectedLine"
+            :can-remove-line="removeLine.canRemoveSelectedLine"
             :has-paint-color="hasPaintColor()"
-            :select-active="activeTool === 'select'"
+            :select-active="toolAndColor.activeTool === 'select'"
             :obstacle="barObstacle"
-            @copy="onCopy"
-            @cut="onCut"
-            @paste="onPasteMode"
-            :shelf-refusal="shelfRefusal"
-            @add-to-shelf="onAddToShelf"
+            @copy="selectModes.onCopy"
+            @cut="selectModes.onCut"
+            @paste="selectModes.onPasteMode"
+            :shelf-refusal="shelfFlow.refusal"
+            @add-to-shelf="shelfFlow.add"
             @fill="onFillSelection"
-            @frame="onFrameFromSelection"
+            @frame="selectModes.onFrameFromSelection"
             @clear-selection="onClearSelection"
-            @rotate="onRotate"
-            @mirror-selection="onMirrorSelection"
-            @export-selection="onExportSelection"
-            @select-all="onSelectAll"
-            @remove-line="onRemoveSelectedLine"
+            @rotate="selectModes.onRotate"
+            @mirror-selection="selectModes.onMirrorSelection"
+            @export-selection="overlays.onOpenSelectionExport"
+            @select-all="selectModes.onSelectAll"
+            @remove-line="removeLine.onRemoveSelectedLine"
             @move-press="(event, area) => surfaceRef?.pressAreaGrip(event, area)"
-            @move-key="onAreaKey"
+            @move-key="selectModes.onAreaKey"
           />
           <!--
             The Mirror bar (tickets 0750, 0809; ContextBar card): shown whenever the Mirror is on, a Selection or not,
@@ -918,17 +816,17 @@ const drawingStyle = computed(() => {
           -->
           <ContextBar
             :gesturing="surfacePressing"
-            :paste-armed="pasteProjectionActive"
+            :paste-armed="gesture.pasteProjectionActive"
             :project="activeProject"
             :can-remove-line="false"
             :obstacle="barObstacle"
             :mirror="mirrorBar"
             :mirror-anchor="inRows(mirrorAnchor)"
-            :mirror-size-only="mirrorAdjusting"
-            @update:mirror="onMirrorChange"
-            @close-mirror="onCloseMirror"
+            :mirror-size-only="mirror.adjusting"
+            @update:mirror="mirror.update"
+            @close-mirror="mirror.close"
             @move-press="(event, area) => surfaceRef?.pressAreaGrip(event, area)"
-            @move-key="onAreaKey"
+            @move-key="selectModes.onAreaKey"
           />
           </div>
 
@@ -943,53 +841,53 @@ const drawingStyle = computed(() => {
             :project="activeProject"
             :frame="id"
             :anchor="anchor"
-            :editing="settingFrames.includes(id)"
+            :editing="frameFlow.settingFrames.includes(id)"
             :pressing="surfacePressing"
             :row-highlight="rowMarksOn(activeProject, id)"
-            :row-press="rowPress"
-            :export-open="openPanel === 'export' && exportOpener === 'margin-export' && exportFrame === id"
+            :row-press="rowOps.rowPress"
+            :export-open="overlays.openPanel === 'export' && overlays.exportOpener === 'margin-export' && overlays.exportFrame === id"
             :selection="selectionAnchor?.box"
-            :mirror-on-frame="mirrorOnFrame(id)"
-            :placing="!viewPlaced"
-            :exporting="expandedFrame === id ? exporting : undefined"
-            :under-ring="expandedFrame === id ? ringShown : undefined"
-            :pill-edge="expandedFrame === id ? shownPillPosition : undefined"
-            :tablet="expandedFrame === id ? expandedContent?.tablet : undefined"
-            :popover-asked="framePopoverAsked === id"
-            :layout="expandedFrame === id ? expandedPhone : undefined"
-            :pill-width="expandedFrame === id && expandedPhone ? pillPlaced?.width : undefined"
-            :can-undo="expandedFrame === id && expandedPhone ? canUndo : undefined"
-            :can-redo="expandedFrame === id && expandedPhone ? canRedo : undefined"
-            @undo="onUndo"
-            @redo="onRedo"
-            @step="(edge, step) => onStepFrameEdge(edge, step, id)"
-            @resize="(columns, rows) => onResizeFrame(columns, rows, id)"
-            @set-settings="onSetFrameSettings($event, id)"
-            @set-background="onSetFrameBackground(id, $event)"
-            @settle-settings="onSettleFrameSettings"
-            @popover-opened="onFramePopoverOpened"
+            :mirror-on-frame="mirror.onFrameOf(id)"
+            :placing="!canvasView.viewPlaced"
+            :exporting="canvasView.expandedFrame === id ? exportFlow.exporting : undefined"
+            :under-ring="canvasView.expandedFrame === id ? ringShown : undefined"
+            :pill-edge="canvasView.expandedFrame === id ? shownPillPosition : undefined"
+            :tablet="canvasView.expandedFrame === id ? canvasView.expandedContent?.tablet : undefined"
+            :popover-asked="frameFlow.popoverAsked === id"
+            :layout="canvasView.expandedFrame === id ? expandedPhone : undefined"
+            :pill-width="canvasView.expandedFrame === id && expandedPhone ? pillPlaced?.width : undefined"
+            :can-undo="canvasView.expandedFrame === id && expandedPhone ? undoHistory.canUndo : undefined"
+            :can-redo="canvasView.expandedFrame === id && expandedPhone ? undoHistory.canRedo : undefined"
+            @undo="selectModes.onUndo"
+            @redo="undoHistory.onRedo"
+            @step="(edge, step) => frameFlow.stepEdge(edge, step, id)"
+            @resize="(columns, rows) => frameFlow.resizeTo(columns, rows, id)"
+            @set-settings="frameFlow.setSettings($event, id)"
+            @set-background="backgroundFlow.setBackground(id, $event)"
+            @settle-settings="editing.settle"
+            @popover-opened="frameFlow.popoverAsked = undefined"
             @toggle-expand="onToggleFrameExpand(id)"
-            @measured="onExpandedMeasured"
-            @export-png="onExportPng"
-            @export-pdf="onExportPdf"
-            @save-motif-file="onSaveFrameMotif(id)"
-            @mirror="onMirrorWholeFrame(id)"
-            @rotate="onRotateFrame(id)"
-            @toggle-edit="onEditFrame(id)"
-            @export="onOpenExport($event, id)"
-            @add-to-shelf="onAddFrameToShelf(id)"
-            @remove="onRemoveFrame(id)"
+            @measured="canvasView.onExpandedMeasured"
+            @export-png="exportFlow.onExportPng"
+            @export-pdf="exportFlow.onExportPdf"
+            @save-motif-file="shelfFlow.saveFrame(id)"
+            @mirror="selectModes.onMirrorWholeFrame(id)"
+            @rotate="rotateFrameFlow.onRotateFrame(id)"
+            @toggle-edit="frameFlow.toggleHandles(id)"
+            @export="overlays.onOpenExport($event, id)"
+            @add-to-shelf="shelfFlow.addFrame(id)"
+            @remove="frameFlow.remove(id)"
             @move-press="surfaceRef?.pressMoveHandle($event, id)"
             @key="onFrameKey($event, id)"
-            @move-row="onMoveRow($event, id)"
-            @reset-progress="onResetProgress(id)"
+            @move-row="rowOps.onMoveRow($event, id)"
+            @reset-progress="rowOps.onResetProgress(id)"
             @toggle-row-highlight="toggleRowHighlight(id)"
-            @rename="onRenameFrame($event, id)"
-            @set-technique="onSetFrameTechnique($event, id)"
-            @set-setting="(setting: string, value: number) => onSetFrameSetting(setting, value, id)"
-            @save-maker-name="onSaveMakerName"
-            @replace-bead="onRequestFrameBead($event, id)"
-            @set-letters="onSetLetters($event, id)"
+            @rename="frameFlow.rename($event, id)"
+            @set-technique="frameFlow.setTechnique($event, id)"
+            @set-setting="(setting: string, value: number) => frameFlow.setWeaveSetting(id, setting, value)"
+            @save-maker-name="exportFlow.onSaveMakerName"
+            @replace-bead="replaceBead.onRequestReplaceBead(id, $event)"
+            @set-letters="exportFlow.onSetLetters($event, id)"
           />
         </div>
       </component>

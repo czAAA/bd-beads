@@ -72,13 +72,13 @@ describe("What's inside's first rows on the ring (ticket 0831)", () => {
     const before = linesOf(await applyThrough(editor, 'editing'))
     const hand = editor.hand(true, new AbortController().signal)
     let opened = 0
-    const stop = watch(hand.canvas.radialToolbox.open, (open) => open && (opened += 1), { flush: 'sync' })
+    const stop = watch(() => hand.canvas.radialToolbox.open, (open) => open && (opened += 1), { flush: 'sync' })
     await TOUR_SCRIPTS.toolsAtPointer(hand)
     stop()
     expect(linesOf(hand.canvas.activeProject.value!)).toEqual(before)
     expect(opened, 'applied at once, the ring is never shown').toBe(0)
-    expect(hand.canvas.selectedColorHex()).toBe(DEMO_COLORS.B)
-    expect(hand.canvas.canRedo.value, 'its three beads were painted, then undone').toBe(true)
+    expect(hand.canvas.toolAndColor.selectedColorHex()).toBe(DEMO_COLORS.B)
+    expect(hand.canvas.undoHistory.canRedo, 'its three beads were painted, then undone').toBe(true)
   }, 60000)
 
   it('has four eyes after the Mirror row drew the second: Repeat lays it in every strip', async () => {
@@ -112,7 +112,7 @@ describe("What's inside's Reference image row on the cuff (ticket 0831)", () => 
     const editor = await demoEditor()
     const flow = editor.hand(true, new AbortController().signal).canvas.referenceImage
     const places: ReferencePlace[] = []
-    const stop = watch(() => flow.image.value?.place, (place) => place && places.push(place), { flush: 'sync' })
+    const stop = watch(() => flow.image?.place, (place) => place && places.push(place), { flush: 'sync' })
     await applyThrough(editor, 'reference')
     stop()
     const [fit] = places

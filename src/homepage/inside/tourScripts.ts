@@ -66,9 +66,9 @@ async function draw(hand: Hand, frame: DemoFrame, steps: readonly TraceStep[], m
 /** No ghost move and no wait. */
 async function paintAtOnce(hand: Hand, frame: DemoFrame, steps: readonly TraceStep[]): Promise<void> {
   // Through the handlers a press reaches, not the controls: nothing is pressed, as the ghost doesn't move.
-  hand.canvas.onSelectTool('paint')
+  hand.canvas.selectModes.onSelectTool('paint')
   for (const { part, strokes } of steps) {
-    hand.canvas.onSelectColor(SWATCH_IDS[PEACOCK_COLORS[part]])
+    hand.canvas.toolAndColor.onSelectColor(SWATCH_IDS[PEACOCK_COLORS[part]])
     for (const stroke of strokes) hand.lay(beadsOn(frame, stroke))
   }
   await hand.frame()
@@ -152,7 +152,7 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     await hand.press('pill-tool-select')
     await hand.drag(...cornersOf(DEMO_FRAME))
     await hand.hover('context-bar-frame', HOLD.setFrame)
-    await pressSelectionBar(hand, 'frame', () => hand.canvas.onFrameFromSelection())
+    await pressSelectionBar(hand, 'frame', () => hand.canvas.selectModes.onFrameFromSelection())
     await hand.press('pill-tool-fill')
     await pickColor(hand, 'E')
     for (const press of ringGroundFills(DEMO_FIRST_STRIP)) await hand.stroke(beadsOn(DEMO_FRAME, [press]))
@@ -165,7 +165,7 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
       if (hand.root.querySelector('[data-testid="margin-technique-picker"]')) {
         await hand.press(pickerButton(hand, 'margin-technique-picker'))
         await hand.press(techniqueOption(hand, technique))
-      } else hand.canvas.onSetFrameTechnique(technique, firstFrameId(hand.canvas.activeProject.value))
+      } else hand.canvas.frameFlow.setTechnique(technique, firstFrameId(hand.canvas.activeProject.value))
       await hand.wait(HOLD.technique)
     }
   },
@@ -202,7 +202,7 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
   async convert(hand) {
     const picture = await balloonFile()
     // New Project's form, which holds Convert image, would empty the demo: the picture is handed over as a drop would.
-    hand.canvas.onPictureForConvert(picture)
+    hand.canvas.convertImage.onPicture(picture)
     // The picture lands on the Crop step: the beads, then the colors found, then out.
     await hand.press('convert-step-background')
     await hand.wait(HOLD.convertPicture)
@@ -231,7 +231,7 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     await pressSelectionBar(hand, 'clear', () => hand.canvas.onClearSelection())
     // The Starter's ring is all there is on the Canvas, so Delete asks first.
     if (await present(hand, 'delete-all-modal')) await hand.press('confirm-modal-confirm')
-    await pressSelectionBar(hand, 'frame', () => hand.canvas.onFrameFromSelection())
+    await pressSelectionBar(hand, 'frame', () => hand.canvas.selectModes.onFrameFromSelection())
     await growReference(hand, await peacockFile())
     // Picking the color takes Paint from Select, so Paint needs no press of its own.
     const start = traceStart(eyeTrace(PEACOCK_CUFF, CUFF_TRACE_STRIP)[0]!, TRACED_BY_HAND)
@@ -251,7 +251,7 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
   async letters(hand) {
     // Letters leaves the foot where the sheet is narrow: turned on as its switch would turn it.
     if (hand.root.querySelector('[data-testid="margin-letters"]')) await hand.press('margin-letters')
-    else hand.canvas.onSetLetters(true, firstFrameId(hand.canvas.activeProject.value))
+    else hand.canvas.exportFlow.onSetLetters(true, firstFrameId(hand.canvas.activeProject.value))
     await hand.wait(HOLD.letters)
   },
   /** Only the first rows: too many to show them all. */
@@ -355,7 +355,7 @@ const REFERENCE_LANDS_AT = 0.7
 async function growReference(hand: Hand, picture: File): Promise<void> {
   const flow = hand.canvas.referenceImage
   let fit: ReferencePlace | undefined
-  const landing = watch(() => flow.image.value, (image) => {
+  const landing = watch(() => flow.image, (image) => {
     if (!image) return
     landing()
     fit = image.place

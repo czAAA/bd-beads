@@ -69,9 +69,9 @@ describe("What's inside's demo editor (ticket 0797)", () => {
     const before = stored()
     const { wrapper, wired } = demo()
 
-    wired.canvas.onSelectTool('paint')
+    wired.canvas.selectModes.onSelectTool('paint')
     wired.canvas.onSelectCustomColor('#e63746')
-    wired.canvas.onCellPrimaryDown(4, 4)
+    wired.canvas.canvasPointer.onCellPrimaryDown(4, 4)
     wired.shell.endStroke()
     await nextTick()
     expect(hasProjectBeads(wired.canvas.activeProject.value!)).toBe(true)
@@ -179,7 +179,7 @@ describe("What's inside's demo editor (ticket 0797)", () => {
       const ring = wired().canvas.activeProject.value!
       const picture = new Blob(['feather'], { type: 'image/webp' })
       const shown = { ...ring, id: 'shown', referenceImage: newReferenceImage({ name: 'feather.webp', type: 'image/webp', width: 4, height: 2, bytes: 7 }, { x: 0, y: 0, width: 40, height: 20 }) }
-      await wired().canvas.onImportFile(new File([await packProjectFile(shown, new Map([['shown', picture]]))], 'shown.openbeads'))
+      await wired().canvas.importFile.onFile(new File([await packProjectFile(shown, new Map([['shown', picture]]))], 'shown.openbeads'))
       wired().panels.activeProjectId.value = 'shown'
       await flushPromises()
 

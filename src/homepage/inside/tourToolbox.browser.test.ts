@@ -73,7 +73,7 @@ describe("What's inside's Tools at the pointer row, played (ticket 1114)", () =>
         const hairline = root.querySelector('[data-testid="hold-hairline"]')
         if (hairline) seen.hairlines.push(middleOf(hairline))
         const ring = root.querySelector<HTMLElement>('[data-testid="radial-toolbox"]')
-        if (ring && hand.canvas.radialToolbox.open.value && ring.style.display !== 'none') {
+        if (ring && hand.canvas.radialToolbox.open && ring.style.display !== 'none') {
           seen.rings.push(middleOf(ring))
           const [edge, room] = [ring.getBoundingClientRect(), root.getBoundingClientRect()]
           seen.across = Math.max(seen.across, edge.width)
@@ -95,7 +95,7 @@ describe("What's inside's Tools at the pointer row, played (ticket 1114)", () =>
       expect(seen.across, "the ring is drawn at the demo's zoom").toBeCloseTo(2 * RADIAL_REACH * rem * zoom, 0)
       expect(seen.changed, 'its beads were painted').toBe(true)
       expect(linesOf(hand.canvas.activeProject.value!), 'and undone from the ring').toEqual(before)
-      expect(hand.canvas.radialToolbox.open.value).toBe(false)
+      expect(hand.canvas.radialToolbox.open).toBe(false)
     }, 120_000)
   }
 })
