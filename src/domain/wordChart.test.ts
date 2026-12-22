@@ -221,6 +221,20 @@ describe('Word chart of a Custom frame (ticket 0594)', () => {
     ])
   })
 
+  it('writes a brick stitch top\'s block of Drop rows as one line, each row in turn, numbered as Row progress counts it (ticket 1438)', () => {
+    const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 5, fringeStyle: 'straight', fringeLength: 4 }, centre: { row: 20, column: 20 }, weave: { technique: 'brick', techniqueSettings: { brickDrop: 2 } } } }, FRAME_ID)
+    if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
+    // The second row of each block painted.
+    const project = withLayers(onLayer(placed.project, FRAME_ID, (view) => paintCells(view, view.geometry.positions().filter(({ row }) => row === 1 || row === 3), HEX.A)), { letters: true, paletteLetters: { [HEX.A]: 'A' } })
+    expect(words(project)).toEqual([
+      '1 {"kind":"row","number":1}: 3*,3A',
+      '2 {"kind":"row","number":2}: 2*,2A',
+      '3 {"kind":"row","number":3}: 1*',
+      ...[1, 2, 3].map((number) => `${number + 3} {"kind":"strand","number":${number}}: 4*`),
+    ])
+  })
+
   it('lists a Looped fringe\'s loops after its top, the outermost first, each with the two base beads it joins (ticket 1436)', () => {
     const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 5, topRows: 3, fringeStyle: 'looped' }, centre: { row: 20, column: 20 } } }, FRAME_ID)

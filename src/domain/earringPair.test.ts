@@ -48,7 +48,7 @@ describe('a pair of earrings', () => {
     expect(steps.filter((step) => step.kind === 'strand').map((step) => step.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7])
   })
 
-  it('weaves a Long V\'s beads once each, its tops from the base row up and its strands from the top down (ticket 1431)', () => {
+  it('weaves a Long V\'s beads once each, its tops from the base row up, two rows a pass, and its strands from the top down (tickets 1431, 1438)', () => {
     const project = starterProject(starterById('longV'), { name: 'Drop', beadId, ...asDesigned('longV') })
     const order = frameRowOrder(project, frameIdIn(project))
     const passes = Array.from({ length: order.count }, (_unused, pass) => order.positionsOf(pass))
@@ -56,7 +56,7 @@ describe('a pair of earrings', () => {
     expect(passes.flat().map(at).sort()).toEqual(frameLayoutOf(frameOf(project)!)!.positions.map(at).sort())
     const strand = passes.find((beads) => beads[0]!.row === 1000)!
     expect(strand.map(({ row }) => row)).toEqual(Array.from({ length: 28 }, (_unused, bead) => 1000 + bead))
-    expect(passes[0]!.map(at)).toEqual(Array.from({ length: 11 }, (_unused, column) => `0:${column}`))
+    expect(passes[0]!.map(at)).toEqual([0, 1].flatMap((row) => Array.from({ length: 11 }, (_unused, column) => `${row}:${column}`)))
   })
 
   it.each((['diamondTop', 'arrowheadTop', 'longDiamond'] as const).flatMap((id) => (['brick', 'loom', 'peyote'] as const).map((technique) => [technique, id] as const)))('weaves a %s %s\'s beads once each: its widest row, up to its point, then down from it to its lowest, then its strands (tickets 1433, 1434, 1435)', (technique, id) => {

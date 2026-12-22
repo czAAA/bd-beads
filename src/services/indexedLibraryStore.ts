@@ -30,10 +30,10 @@ export const MOVED_FLAG = 'openbeads:library-in-indexeddb'
 const OLD_LIBRARY = 'old-library'
 
 /** A record of a format not in READ_FORMATS is left alone. @internal Tests read records with it. */
-export const RECORD_FORMAT = 5
+export const RECORD_FORMAT = 6
 /** The older formats differ only in fields the one decoder reads either way, so they are read as they are and saved
  * as the current one. */
-const READ_FORMATS: readonly number[] = [1, 2, 3, 4, RECORD_FORMAT]
+const READ_FORMATS: readonly number[] = [1, 2, 3, 4, 5, RECORD_FORMAT]
 
 interface LibraryRecord {
   id: string
