@@ -3,8 +3,7 @@ import AppButton from '../components/ui/AppButton.vue'
 import AppIcon from '../components/ui/AppIcon.vue'
 import { useI18n } from '../i18n/useI18n'
 
-// More below (tickets 0826, 0870; Homepage card): a pill saying the section scrolls further, with a fade of the canvas
-// above it, at the drawing area's foot, riding on whatever bar sits under it. It only says it was pressed.
+// It only says it was pressed.
 const emit = defineEmits<{ more: [] }>()
 const { t } = useI18n()
 </script>
@@ -54,8 +53,7 @@ const { t } = useI18n()
   color: var(--accent);
 }
 
-/* Touch (ticket 0962): the pill's `touch-target` pad grows up from its foot, over the fade, never down over the bar's
- * section steps it rides on. */
+/* The pad grows up from its foot, over the fade, never down over the bar's section steps it rides on. */
 @media (pointer: coarse) {
   .more-below .more-below__pill::before {
     top: auto;

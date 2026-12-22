@@ -15,20 +15,17 @@ import { scrollToShow } from './tabScroll'
 import type { TOUR_SCRIPTS } from './tourScripts'
 import { useInsideTour } from './useInsideTour'
 
-// What's inside (Homepage card, tickets 0797, 0825, 0830, 0879): the heading, chapters, caption, Pause and Open editor
-// from here, in a list beside the framed demo editor from 1000px and in a band over it under that or while expanded. The
-// editor plays the 14 rows in turn, only to watch. On a phone there is no editor: the rows are one list.
+// On a phone there is no editor: the rows are one list.
 const props = defineProps<{
-  /** Whether there is room for the editor: none on a phone. */
+  /** None on a phone. */
   withEditor: boolean
-  /** Whether What's inside is the section shown: the tour plays only then. */
+  /** The tour plays only then. */
   shown: boolean
-  /** Whether the box is 1000px wide or more: the list stands beside the demo, which offers Expand. */
+  /** 1000px or more: the list stands beside the demo, which offers Expand. */
   wide: boolean
 }>()
 const emit = defineEmits<{
-  /** Open editor from here (ticket 0879): what the demo shows at the press, for the page to keep and open; none before
-   * the demo has a Project. */
+  /** None before the demo has a Project. */
   openFromHere: [snapshot: DemoSnapshot | undefined]
 }>()
 
@@ -37,8 +34,8 @@ const chapters = computed(() => insideChapters(t.value, locale.value))
 const rows = computed(() => chapters.value.flatMap((chapter) => chapter.rows))
 const editor = shallowRef<InstanceType<typeof InsideEditor>>()
 
-/** The demo editor and its tour (ticket 0991): asked for once What's inside first shows or the Welcome has painted,
- * never with the page, so the first screen waits on neither; on a phone, which has no editor, never. */
+/** Asked for once What's inside first shows or the Welcome has painted, never with the page, so the first screen
+ * waits on neither; on a phone never. */
 const demo = shallowRef<{ editor: Component; scripts: typeof TOUR_SCRIPTS }>()
 const demoWanted = ref(props.shown)
 watch(() => props.shown, (shown) => void (shown && (demoWanted.value = true)))
@@ -58,7 +55,7 @@ watchEffect(() => {
 })
 const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
-/** Whether the page is in view at all: the tour pauses with it. */
+/** The tour pauses with the page. */
 const pageVisible = ref(typeof document === 'undefined' || document.visibilityState !== 'hidden')
 const onVisibility = () => (pageVisible.value = document.visibilityState !== 'hidden')
 onMounted(() => document.addEventListener('visibilitychange', onVisibility))
@@ -78,17 +75,16 @@ const tour = useInsideTour({
 })
 tour.follow(() => props.withEditor && props.shown && pageVisible.value && !!editor.value)
 
-/** The chapter whose row is playing: the one lit. */
 const lit = computed(() => chapters.value.find((chapter) => chapter.rows.some((row) => row.id === tour.playing.value))?.id)
 
-/** The demo has the section's whole width for this visit (Expand): the list's parts sit in the band over it. */
+/** For this visit. */
 const expanded = ref(false)
 const layout = computed(() => (props.wide && !expanded.value ? 'beside' : 'band'))
-/** Which word the demo strip's button reads; none under 1000px, where the demo has the width already. */
+/** None under 1000px, where the demo has the width already. */
 const expand = computed(() => (props.wide ? (expanded.value ? 'collapse' : 'expand') : undefined))
 
-/** In the band the chapters scroll sideways to keep the lit one in view, `scroll-padding` clear of the edge; only they
- * scroll, never the section, which the beader may have scrolled to see the editor whole. */
+/** In the band the chapters scroll sideways to keep the lit one in view, `scroll-padding` clear of the edge; never
+ * the section, which the beader may have scrolled to see the editor whole. */
 const chaptersEl = ref<HTMLElement>()
 watch(lit, (id) => {
   const list = chaptersEl.value
@@ -99,22 +95,20 @@ watch(lit, (id) => {
   if (left !== list.scrollLeft) list.scrollTo?.({ left, behavior: reducedMotion.value ? 'instant' : 'smooth' })
 })
 
-/** A chapter pressed plays from its first row, even paused. Under reduced motion, where nothing plays on, a press on the
- * lit chapter shows its next row, round to its first. */
+/** Plays even while paused. Under reduced motion, where nothing plays on, a press on the lit chapter shows its next
+ * row, round to its first. */
 function choose(chapter: InsideChapter) {
   const ids = chapter.rows.map((row) => row.id)
   const shown = tour.playing.value ? ids.indexOf(tour.playing.value) : -1
   tour.choose(reducedMotion.value && shown >= 0 ? ids[(shown + 1) % ids.length]! : ids[0]!)
 }
 
-/** Pause, or Play while paused. */
 function onPause() {
   if (tour.paused.value) tour.resume()
   else tour.pause()
 }
 
-/** Open editor from here (ticket 0879): what the demo shows is taken at the press, then the tour stops, the ghost hidden.
- * Once only: the page is leaving, and a second press would keep a second copy. */
+/** Once only: the page is leaving, and a second press would keep a second copy. */
 let leaving = false
 async function openFromHere() {
   if (leaving) return
@@ -124,26 +118,22 @@ async function openFromHere() {
   emit('openFromHere', await taken)
 }
 
-/** Open editor from here, which a press in the demo lights and focuses (ticket 0950). */
 const openEl = shallowRef<InstanceType<typeof AppButton>>()
-/** Whether a press in the demo has lit Open editor from here: once a visit, and it stays lit. */
+/** Once a visit, and it stays lit. */
 const answered = ref(false)
 
-/** A press in the demo, which is only to watch (ticket 0950): the tour plays on and nothing is drawn, but the first one
- * lights Open editor from here, the way to try it, and puts the focus on it. */
+/** The demo is only to watch: the tour plays on, but the first press lights and focuses the way to try it. */
 function onPressed() {
   if (answered.value) return
   answered.value = true
   ;(openEl.value?.$el as HTMLElement | undefined)?.focus()
 }
 
-/** Expand or Collapse: the demo's size changes at once. */
 function toggleExpand() {
   expanded.value = !expanded.value
 }
 
-/** The demo's size changed (Expand, Collapse, or the page crossing 1000px). A playing row starts again in the new size; a
- * paused tour only has its view set again. */
+/** A playing row starts again in the new size; a paused tour only has its view set again. */
 watch(layout, async () => {
   await nextTick()
   if (tour.playing.value && !tour.paused.value) tour.choose(tour.playing.value)
@@ -152,7 +142,6 @@ watch(layout, async () => {
 </script>
 
 <template>
-  <!-- Named by its own heading, which sits in the list or the band (ticket 0825), as the plans name theirs. -->
   <section
     class="inside"
     :class="withEditor ? [`inside--${layout}`, { 'inside--wide': wide }] : undefined"
@@ -198,8 +187,8 @@ watch(layout, async () => {
             >{{ t.homepage.inside.openFromHere }}</AppButton
           >
         </div>
-        <!-- Every row's caption in one cell, the one shown on top: it keeps the tallest's height, so nothing moves and
-             the editor never changes size as the tour plays. Not a live region: it would speak every few seconds. -->
+        <!-- Every row's caption in one cell keeps the tallest's height, so the editor never changes size as the
+             tour plays. Not a live region: it would speak every few seconds. -->
         <div class="inside__caption" data-testid="inside-caption">
           <p
             v-for="(row, index) in rows"
@@ -218,7 +207,7 @@ watch(layout, async () => {
         </div>
       </div>
       <component :is="demo.editor" v-if="demo" ref="editor" class="inside__editor" :expand="expand" @toggle-expand="toggleExpand" @pressed="onPressed" />
-      <!-- The editor's frame while it is on its way, so nothing moves when it arrives. -->
+      <!-- So nothing moves when the editor arrives. -->
       <div v-else class="inside__editor" data-testid="inside-editor-waiting" />
     </template>
 
@@ -237,8 +226,8 @@ watch(layout, async () => {
   min-height: 0;
 }
 
-/* From 1000px, collapsed: the list on the demo's left, as tall as it. The row is as tall as the section's room and never
- * shorter than the list's parts or the demo's least height: on a shorter screen the section scrolls inside itself. */
+/* Never shorter than the list's parts or the demo's least height: on a shorter screen the section scrolls inside
+   itself. */
 .inside--beside {
   display: grid;
   grid-template-rows: minmax(min-content, 1fr);
@@ -253,8 +242,6 @@ watch(layout, async () => {
   color: var(--ink);
 }
 
-/* The list or the band: its own background, never the canvas grid. As a band under 1000px: the heading over the
- * chapters, Pause and Open editor from here at the end of their line or under it, the caption under them. */
 .inside__guide {
   display: flex;
   flex: none;
@@ -273,7 +260,6 @@ watch(layout, async () => {
   margin-bottom: var(--space-6);
 }
 
-/* The chapters in one line, taking what is left and scrolling sideways with no scroll bar. */
 .inside__chapters {
   position: relative;
   display: flex;
@@ -302,12 +288,11 @@ watch(layout, async () => {
   margin-left: auto;
 }
 
-/* `--control-height-small`, 28px, under AppButton's own small height. */
+/* Under AppButton's own small height. */
 .inside .inside__control {
   height: var(--control-height-small);
 }
 
-/* Lit by a press in the demo (ticket 0950): one calm fade to the accent look, none under reduced motion. */
 .inside .inside__control--answer {
   transition-duration: var(--duration-base);
 }
@@ -318,7 +303,7 @@ watch(layout, async () => {
   }
 }
 
-/* Pause and Play in one cell, the one not read hidden: the button keeps the wider word's width. */
+/* Both words in one cell, the one not read hidden: the button keeps the wider word's width. */
 .inside__word {
   display: inline-grid;
 }
@@ -336,7 +321,6 @@ watch(layout, async () => {
   min-width: 0;
 }
 
-/* The band from 1000px (the demo expanded): padding 8 10 8 16, the heading, the chapters and the buttons on one line. */
 .inside--band.inside--wide .inside__guide {
   column-gap: var(--space-16);
   padding: var(--space-8) var(--space-10) var(--space-8) var(--space-16);
@@ -351,9 +335,6 @@ watch(layout, async () => {
   flex: 1 1 0;
 }
 
-/* The list: padding 12 16 16; the heading, 8px under it the chapters one under another, a hairline with 12px over and
- * under it, the caption, and at its foot Pause and Open editor from here, the second under the first where the words
- * don't fit beside it. */
 .inside--beside .inside__guide {
   flex-flow: column nowrap;
   gap: 0;
@@ -400,7 +381,6 @@ watch(layout, async () => {
     color var(--duration-fast) var(--ease-standard);
 }
 
-/* In the list a chapter is `--inside-row-height` tall and the list's width. */
 .inside--beside .inside__chapter {
   box-sizing: border-box;
   width: 100%;
@@ -408,14 +388,13 @@ watch(layout, async () => {
   padding: 0 var(--space-10);
 }
 
-/* Touch (ticket 0962): a chapter is `panel-row-touch` tall in the band and in the list, its whole row its hit area, since
- * the chapters touch (responsive.md's panel-row exception); Pause's and Open editor's pads lie over none of them. */
+/* The whole row is the hit area, since the chapters touch; Pause's and Open editor's pads lie over none of them. */
 @media (pointer: coarse) {
   .inside__chapter {
     min-height: var(--panel-row-touch);
   }
 
-  /* In the band Pause and Open editor from here may wrap under the chapters: their pads end where the line starts. */
+  /* The buttons may wrap under the chapters: their pads end where the line starts. */
   .inside--band .inside__guide {
     row-gap: calc((var(--touch-target) - var(--control-height-small)) / 2);
   }
@@ -435,8 +414,6 @@ watch(layout, async () => {
   outline-offset: -2px;
 }
 
-/* The chapter whose row is playing: its icon `accent-strong`, its name `ink`, and a 2px `accent` bar, along its foot in
- * the band and down its left edge in the list. */
 .inside__chapter--lit {
   color: var(--ink);
 }
@@ -466,8 +443,6 @@ watch(layout, async () => {
   color: var(--accent-strong);
 }
 
-/* The caption: the playing row's icon, name, line and place. In the band on one line where there is room, the line
- * wrapping beside or under the name on a narrower one. */
 .inside__caption-row {
   display: flex;
   grid-area: 1 / 1;
@@ -517,7 +492,6 @@ watch(layout, async () => {
   white-space: nowrap;
 }
 
-/* In the list: the icon, the name and on the right the place on one line, the row's line 6px under them. */
 .inside--beside .inside__caption-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -530,7 +504,6 @@ watch(layout, async () => {
   display: contents;
 }
 
-/* A long name wraps beside its place, never cut short. */
 .inside--beside .inside__caption-name {
   white-space: normal;
 }
@@ -545,7 +518,6 @@ watch(layout, async () => {
   grid-column: 3;
 }
 
-/* The demo framed as a window onto the editor, not the page's canvas; it fills the rest of the section's room. */
 .inside__editor {
   flex: 1 1 auto;
   min-height: var(--inside-main-least-height);

@@ -2,10 +2,8 @@
 import AppIcon from '../components/ui/AppIcon.vue'
 import { useI18n } from '../i18n/useI18n'
 
-// The way on at a section's end on a phone (ticket 0827; Homepage card): "Next · {section}" and an arrow down, saying
-// what the phone bar's ↓ turns to. Nothing to press: ↓ is the press.
+// Nothing to press: the phone bar's ↓ is the press.
 defineProps<{
-  /** The next section's heading. */
   section: string
 }>()
 const { t } = useI18n()

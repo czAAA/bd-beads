@@ -1,59 +1,54 @@
 import { onBeforeUnmount, readonly, ref, watch, type Ref } from 'vue'
 
-// What's inside's tour (Homepage card, tickets 0797, 0802): the rows in order, each done in the demo editor and lit while
-// it plays, then a rest and the loop again. A row pressed plays from there on a fresh demo, the rows before it applied at
-// once; one that can't be done is skipped. It plays only while seen, until the beader pauses it (0830).
+// A row pressed plays from there on a fresh demo, the rows before it applied at once; one that can't be done is
+// skipped. It plays only while seen, until the beader pauses it.
 
-/** The tour's timing, in ms (Homepage card): 1.2 times its first pace (ticket 0802).
- * @internal Its test steps the clock by it. */
+/** In ms. @internal Its test steps the clock by it. */
 export const TOUR_TIMING = {
   /** A row is lit this long before its hand moves… */
   before: 420,
   /** …and stays lit this long after. */
   after: 540,
-  /** After the last row, before the loop starts again. */
+  /** After the last row. */
   rest: 2160,
-  /** After the section first shows, before the tour starts by itself. */
+  /** After the section first shows. */
   start: 1080,
 }
 
-/** A run of the tour stopping, which every step of it hears. */
+/** Every step of a run hears it. */
 class Stopped extends Error {}
 
 export interface InsideTourDeps<Row extends string, Hand> {
-  /** The rows in the order they play. */
+  /** In the order they play. */
   rows: readonly Row[]
-  /** Starts the demo afresh: an empty Canvas, nothing done. */
+  /** An empty Canvas, nothing done. */
   fresh: () => Promise<void>
-  /** A hand for a run, playing (with the ghost and its waits) or applying at once. */
+  /** `instant` applies at once, with no ghost and no waits. */
   hand: (instant: boolean, signal: AbortSignal) => Hand
-  /** Does a row with a hand. */
   play: (row: Row, hand: Hand) => Promise<void>
-  /** Hides the ghost: the rest between loops, or a stop. */
+  /** For the rest between loops, or a stop. */
   hideGhost: () => void
-  /** Reduced motion: no ghost and no loop, each row's end shown at once. */
+  /** No ghost and no loop, each row's end shown at once. */
   reducedMotion: () => boolean
   /** Whether a failure is only the run being stopped. */
   isStop: (error: unknown) => boolean
   timing?: typeof TOUR_TIMING
 }
 
-/** The tour: the row playing, whether it is paused, and its controls. */
 export function useInsideTour<Row extends string, Hand>(deps: InsideTourDeps<Row, Hand>) {
   const timing = deps.timing ?? TOUR_TIMING
-  /** The row lit in the list: the one playing, or under reduced motion the one shown. */
+  /** Under reduced motion, the one shown. */
   const playing = ref<Row>()
-  /** The row the caption shows: the one last lit, the first before any is (ticket 0825), so it stays still unlit. */
+  /** The one last lit, the first before any is, so the caption stays still unlit. */
   const captioned = ref<Row>(deps.rows[0]!) as Ref<Row>
-  /** The beader paused it (ticket 0830): stopped at its row, still lit, until Play or a row is pressed. */
+  /** Stopped at its row, still lit, until Play or a row is pressed. */
   const paused = ref(false)
   let run: AbortController | undefined
   let startTimer: ReturnType<typeof setTimeout> | undefined
   let everShown = false
-  /** The rows that failed once: each is warned of once, however often the loop comes back to it. */
+  /** Each is warned of once, however often the loop comes back to it. */
   const warned = new Set<Row>()
 
-  /** Lights a row, which the caption shows until another is lit. */
   function light(row: Row): void {
     playing.value = row
     captioned.value = row
@@ -71,8 +66,8 @@ export function useInsideTour<Row extends string, Hand>(deps: InsideTourDeps<Row
     if (signal.aborted) throw new Stopped()
   }
 
-  /** Does a row, played or applied at once. A step that can't be done (a control gone from this layout) skips the rest of
-   * the row, so the tour goes on to the next instead of stopping on a fresh demo; a stop goes through. */
+  /** A step that can't be done (a control gone from this layout) skips the rest of the row, so the tour goes on to
+   * the next instead of stopping on a fresh demo; a stop goes through. */
   async function attempt(row: Row, instant: boolean, signal: AbortSignal): Promise<void> {
     try {
       await deps.play(row, deps.hand(instant, signal))
@@ -83,7 +78,6 @@ export function useInsideTour<Row extends string, Hand>(deps: InsideTourDeps<Row
     }
   }
 
-  /** Applies rows at once, with no ghost. */
   async function apply(rows: readonly Row[], signal: AbortSignal): Promise<void> {
     for (const row of rows) {
       check(signal)
@@ -123,7 +117,7 @@ export function useInsideTour<Row extends string, Hand>(deps: InsideTourDeps<Row
     startTimer = undefined
   }
 
-  /** Stops whatever is playing; the editor stays as it is. */
+  /** The editor stays as it is. */
   function stop(): void {
     clearStart()
     run?.abort()
@@ -131,7 +125,7 @@ export function useInsideTour<Row extends string, Hand>(deps: InsideTourDeps<Row
     deps.hideGhost()
   }
 
-  /** Plays from a row, lit at once: a fresh demo, the rows before it applied at once. */
+  /** On a fresh demo, the rows before it applied at once. */
   function choose(row: Row): void {
     stop()
     paused.value = false
@@ -146,19 +140,18 @@ export function useInsideTour<Row extends string, Hand>(deps: InsideTourDeps<Row
     })
   }
 
-  /** Pause (ticket 0830): the tour stops where it is, its row still lit and the editor as it is. */
+  /** The row stays lit and the editor as it is. */
   function pause(): void {
     stop()
     paused.value = true
   }
 
-  /** Play (ticket 0830): on from the start of the row that was playing, as a row pressed plays. */
+  /** From the start of the row that was playing. */
   function resume(): void {
     choose(captioned.value)
   }
 
-  /** Plays only while `seen()`: the first time after a moment, again from the first row each time it comes back, unless
-   * the beader paused it. */
+  /** The first time after a moment, again from the first row each time it comes back, unless the beader paused it. */
   function follow(seen: () => boolean): void {
     watch(
       seen,

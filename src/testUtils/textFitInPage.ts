@@ -47,8 +47,8 @@ export interface MeasureArgs {
 
 export const MEASURE_ARGS: MeasureArgs = { oneLine: ONE_LINE, userText: USER_TEXT, moreLines: MORE_LINES, cutOffByDesign: CUT_OFF_BY_DESIGN, rolling: ROLLING }
 
-/** So what is measured is where things end up: the fonts, the animations that end and a color reduction off the main
- * thread. */
+/** Waits for the fonts, the animations that end and a color reduction off the main thread, so what is measured is where
+ * things end up. */
 export async function settleForMeasuring(): Promise<void> {
   await document.fonts.ready
   for (let tries = 0; tries < 250 && document.querySelector('[data-reducing]'); tries += 1) await new Promise((done) => setTimeout(done, 20))

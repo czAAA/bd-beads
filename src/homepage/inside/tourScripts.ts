@@ -12,18 +12,17 @@ import { peacockFile } from './peacockPicture'
 import { SWATCH_IDS, beadsOn, cornersOf, pickColor, pressSelectionBar } from './handSteps'
 import { eyeByHand, eyeTrace, pupilMiddle, ringGroundFills, traceStart, wholeDrawing, type TraceStep } from './peacockTrace'
 
-// What the ghost does for each row of What's inside (Homepage card, ticket 0797), in the demo editor, each row picking
-// up where the one before it left the editor.
+// Each row picks up where the one before it left the editor.
 
-/** A catalog color the tour picks: its code, and the color family whose filter brings it into the list, which shows
- * the catalog's first colors only. */
+/** `family` is the color family whose filter brings the code into the list, which shows the catalog's first colors
+ * only. */
 interface CatalogPick {
   code: string
   family: string
 }
 
-/** The Palette swatch of a catalog color, from the color popover's open catalog list: added to the Palette first unless
- * it is there already. Adding leaves the paint color as it was, so the swatch is what makes it the paint color. */
+/** Added to the Palette first unless it is there already. Adding leaves the paint color as it was, so the swatch is
+ * what makes it the paint color. */
 async function catalogSwatch(hand: Hand, { code, family }: CatalogPick): Promise<() => Element | undefined> {
   const row = () => hand.root.querySelector(`[data-testid="bead-color"][data-code="${code}"]`)
   await hand.find('bead-colors-count')
@@ -41,17 +40,14 @@ async function catalogSwatch(hand: Hand, { code, family }: CatalogPick): Promise
   }
 }
 
-/** A bead to the next along a line traced over the picture, in ms: half a bead drawn by hand, as the line is there to
- * follow (a Selection's drag is quicker still). */
+/** From a bead to the next, in ms: quicker than one drawn by hand, as the line is there to follow. */
 const TRACE_MS = 70
 
-/** How many beads of the cuff's eye the ghost traces by hand, the start of its green ring's edge, before the rest of
- * the feather appears at once: Reference image shows the tracing, not all of it (ticket 0949, about 15 s a row).
- * @internal Its test counts the beads stroked by hand. */
+/** Of the cuff's eye, before the rest of the feather appears at once: Reference image shows the tracing, not all of
+ * it (about 15 s a row). @internal Its test counts the beads stroked by hand. */
 export const TRACED_BY_HAND = 16
 
-/** Draws `steps` in `frame`: each color picked, its strokes painted (`ms` a bead; the hand's own pace unless given),
- * then Fill pressed where it fills. The tool is pressed only when it changes. */
+/** `ms` is a bead's time, the hand's own pace unless given. The tool is pressed only when it changes. */
 async function draw(hand: Hand, frame: DemoFrame, steps: readonly TraceStep[], ms?: number): Promise<void> {
   let tool: 'paint' | 'fill' | undefined
   const take = async (next: 'paint' | 'fill') => {
@@ -67,8 +63,7 @@ async function draw(hand: Hand, frame: DemoFrame, steps: readonly TraceStep[], m
   }
 }
 
-/** Paints `steps` in `frame` at once: each color chosen and its strokes laid with no ghost move and no wait (ticket
- * 0949). */
+/** No ghost move and no wait. */
 async function paintAtOnce(hand: Hand, frame: DemoFrame, steps: readonly TraceStep[]): Promise<void> {
   // Through the handlers a press reaches, not the controls: nothing is pressed, as the ghost doesn't move.
   hand.canvas.onSelectTool('paint')
@@ -79,30 +74,26 @@ async function paintAtOnce(hand: Hand, frame: DemoFrame, steps: readonly TraceSt
   await hand.frame()
 }
 
-/** The cuff's strip the ghost traces its eye in: the middle one. */
+/** The middle one. */
 const CUFF_TRACE_STRIP = 1
 
-/** How long a row holds what it shows, in ms (Homepage card, the tour): 1.2 times its first pace (ticket 0802). Every
- * wait of a script is one of these.
- * @internal Its test checks the scripts wait by these alone. */
+/** How long a row holds what it shows, in ms. Every wait of a script is one of these. @internal Its test checks the
+ * scripts wait by these alone. */
 export const HOLD = {
-  /** Set Frame, its Tooltip shown, before it is pressed. */
+  /** Its Tooltip shown, before it is pressed. */
   setFrame: 1440,
-  /** Each Technique, the panel shut. */
+  /** Each one, the panel shut. */
   technique: 1380,
-  /** Project editing's three beads, before Undo. */
+  /** After the three beads, before Undo. */
   undo: 600,
-  /** Tools at the pointer: the Radial toolbox open before the ghost moves. */
+  /** Open, before the ghost moves. */
   toolbox: 720,
-  /** Convert image's picture converted, then its found colors. */
+  /** Converted, then its found colors. */
   convertPicture: 1800,
   convertColors: 2400,
-  /** Letters on the beads. */
   letters: 1440,
-  /** Scrolling through the Starter's setup. */
   starterScroll: 1680,
-  /** Row done's passes: the first five slower, then quicker; then a rest, the cuff's other rows left undone. Longer
-   * since Reference image is shorter (ticket 0949), as is Beads needed. */
+  /** The first five passes slower, then quicker; then a rest, the cuff's other rows left undone. */
   rowDoneSlow: 840,
   rowDoneQuick: 288,
   rowProgressRest: 2880,
@@ -110,59 +101,52 @@ export const HOLD = {
   exports: 4560,
   savedProjects: 3840,
 } as const
-/** How many of Row done's passes are slower. */
 const ROW_DONE_SLOW = 5
 
-/** How many of Row done's passes the tour shows of the cuff's rows, before it rests.
- * @internal Its browser test checks the tour ends there. */
+/** Of the cuff's rows, before the tour rests. @internal Its browser test checks the tour ends there. */
 export const ROW_DONE_PASSES = 10
-/** The catalog color the cuff's pupils are painted in (Homepage card, Colors built in): DB799, a matte purple. Not an
- * opaque one such as DB660: the catalog draws those in their family's color, which Miyuki's Palette holds from the
- * start, so the list reads them In Palette and adds nothing. */
+/** A matte purple. Not an opaque one such as DB660: the catalog draws those in their family's color, which Miyuki's
+ * Palette holds from the start, so the list reads them In Palette and adds nothing. */
 const PUPIL_COLOR: CatalogPick = { code: 'DB799', family: 'Purple' }
 
-/** The color Tools at the pointer picks in the Radial toolbox: the eye's blue, a recent color since the first row
- * and bright on the band's deep green. */
+/** The eye's blue: a recent color since the first row, and bright on the band's deep green. */
 const TOOLBOX_COLOR: DemoColor = 'B'
 
-/** The Radial toolbox's item that holds a recent color. */
 function toolboxColor(hand: Hand, color: DemoColor) {
   return () => [...hand.root.querySelectorAll('[data-radial-item^="recent-"]')].find((item) => item.getAttribute('aria-label')?.toLowerCase().includes(DEMO_COLORS[color]))
 }
 
-/** Opens the Frame's settings popover from its sheet's ··· button, if it isn't open, and closes it after `work`. */
+/** Opened if it isn't, and closed after `work`. */
 async function inFramePopover(hand: Hand, work: () => Promise<void>): Promise<void> {
   if (!hand.root.querySelector('[data-testid="frame-popover"]')) await hand.press('margin-frame-tools')
   await work()
   if (hand.root.querySelector('[data-testid="frame-popover"]')) await hand.press('margin-frame-tools')
 }
 
-/** Remove Frame from the Frame's settings popover, answered Remove: a Frame is removed, then another added (ticket 1222). */
+/** From the Frame's settings popover, answered Remove. */
 async function removeFrame(hand: Hand): Promise<void> {
   await hand.press('margin-frame-tools')
   await hand.press('margin-frame-tools-remove')
   await hand.press('confirm-modal-confirm')
 }
 
-/** A folded section's header button, which opens it. */
 function foldHeader(hand: Hand, testid: string) {
   return () => hand.root.querySelector(`[data-testid="${testid}"] [aria-expanded]`)
 }
 
-/** A picker's own button: the one that opens its list. */
+/** The one that opens its list. */
 function pickerButton(hand: Hand, testid: string) {
   return () => hand.root.querySelector(`[data-testid="${testid}"] .panel-picker__button`) ?? hand.root.querySelector(`[data-testid="${testid}"]`)
 }
 
-/** The Technique picker's choice of `technique`, once its list is open. */
+/** Once its list is open. */
 function techniqueOption(hand: Hand, technique: string) {
   return () => hand.root.querySelector(`.panel-picker__option[data-value="${technique}"]`)
 }
 
-/** Each row's script. */
 export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = {
-  /** The open Canvas: one eye of the feather with Paint, color by color from its green ring in, a Selection round the
-   * band becomes the Frame, then Fill makes its ground deep green, either side of the eye. */
+  /** One eye by hand, a Selection round the band becomes the Frame, then Fill makes its ground, either side of the
+   * eye. */
   async canvas(hand) {
     await draw(hand, DEMO_FRAME, eyeByHand(DEMO_FIRST_STRIP))
     await hand.press('pill-tool-select')
@@ -173,12 +157,11 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     await pickColor(hand, 'E')
     for (const press of ringGroundFills(DEMO_FIRST_STRIP)) await hand.stroke(beadsOn(DEMO_FRAME, [press]))
   },
-  /** The Frame's Technique from its chip in the sheet's band, each of the others in turn and back to the ring's peyote, each
-   * held a moment so the beads show how they sit. */
+  /** From its chip in the sheet's band, each of the others in turn and back to peyote, each held a moment so the
+   * beads show how they sit. */
   async techniques(hand) {
     for (const technique of [...TECHNIQUES.filter((each) => each !== DEMO_TECHNIQUE), DEMO_TECHNIQUE]) {
-      // The Technique's chip is only on the wider forms of the band; where a longer Technique's name has taken it off,
-      // the change is made as the chip would make it.
+      // Where a longer Technique's name has taken the chip off the band, the change is made as the chip would make it.
       if (hand.root.querySelector('[data-testid="margin-technique-picker"]')) {
         await hand.press(pickerButton(hand, 'margin-technique-picker'))
         await hand.press(techniqueOption(hand, technique))
@@ -186,7 +169,6 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
       await hand.wait(HOLD.technique)
     }
   },
-  /** Paint, three gold beads on the ground beside the eye, then Undo. */
   async editing(hand) {
     await hand.press('pill-tool-paint')
     await pickColor(hand, 'D')
@@ -194,9 +176,8 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     await hand.wait(HOLD.undo)
     await hand.press('strip-undo')
   },
-  /** The Radial toolbox both ways (ticket 1114). A still hold on the band's ground: its hairline, the ring at the lift,
-   * a tap on a recent color (ticket 1268), three beads painted in it. Then a click on the last, as a right click: the ring at once,
-   * Undo in it (the beads go, the ring stays), and a press in its hole closes it. */
+  /** Both ways to open it. A still hold: its hairline, the ring at the lift, a recent color, three beads painted in
+   * it. Then a right click: the ring at once, Undo in it (the ring stays), and a press in its hole closes it. */
   async toolsAtPointer(hand) {
     const ring = hand.canvas.radialToolbox
     const beads = beadsOn(DEMO_FRAME, DEMO_TOOLBOX_BEADS)
@@ -211,20 +192,18 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     await hand.wait(HOLD.undo)
     await hand.closeToolbox()
   },
-  /** Mirror over the whole Frame in Repeat, its band cut into strips an eye long: the eye drawn again in the second
-   * strip, and the ring has it all round. */
+  /** Its band is cut into strips an eye long: the eye drawn again in the second strip, and the ring has it all
+   * round. */
   async mirror(hand) {
     await repeatAlong(hand, DEMO_RING_AXES)
     await draw(hand, DEMO_FRAME, eyeByHand(DEMO_MIRROR_STRIP))
   },
-  /** Convert image opened with a balloon, handed over as a dropped picture (another picture than the
-   * Reference image's feather), the picture converted, its found colors, then left, nothing made. First of its chapter,
-   * right after the Mirror row (ticket 0949). */
+  /** The picture is handed over as a dropped one; left again with nothing made. */
   async convert(hand) {
     const picture = await balloonFile()
     // New Project's form, which holds Convert image, would empty the demo: the picture is handed over as a drop would.
     hand.canvas.onPictureForConvert(picture)
-    // The picture lands on the Crop step (ticket 1353): the beads, then the colors found, then out.
+    // The picture lands on the Crop step: the beads, then the colors found, then out.
     await hand.press('convert-step-background')
     await hand.wait(HOLD.convertPicture)
     await hand.press('convert-step-colorByColor')
@@ -232,9 +211,7 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     await hand.press('convert-close')
     if (await present(hand, 'leave-converter-modal')) await hand.press('confirm-modal-confirm')
   },
-  /** The Mirror closed, the band's Frame removed (a Frame is removed, then added: ticket 1222), then Frame from starter
-   * in the Project panel: Rings, Chevrons, its setup looked through (the ring's size inside), Add Frame. A ring the same
-   * size as the band, it lands where the band was (after Convert image since 0949). */
+  /** The band's Frame is removed first. A ring the same size as the band, it lands where the band was. */
   async starters(hand) {
     await closeMirror(hand)
     await removeFrame(hand)
@@ -245,9 +222,8 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     await hand.scroll(() => hand.root.querySelector('[data-testid="panel-body"]'), 240, HOLD.starterScroll)
     await hand.press('create-starter-project')
   },
-  /** The Starter's ring Frame removed, a cuff's Selection round where it was: its beads deleted, the cuff's Frame made
-   * from it (nothing is asked: it holds nothing now), a picture of the feather landed smaller than the Frame and grown to
-   * fit it, then the start of an eye's green ring traced by hand and the rest of the feather at once (ticket 0949). */
+  /** The Starter's ring Frame is removed and the cuff's made in its place; a picture of the feather lands smaller
+   * than it and is grown to fit, then the start of an eye is traced by hand and the rest appears at once. */
   async reference(hand) {
     await removeFrame(hand)
     await hand.press('pill-tool-select')
@@ -257,14 +233,13 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     if (await present(hand, 'delete-all-modal')) await hand.press('confirm-modal-confirm')
     await pressSelectionBar(hand, 'frame', () => hand.canvas.onFrameFromSelection())
     await growReference(hand, await peacockFile())
-    // Picking the color takes Paint from Select, as it does in the editor, so Paint needs no press of its own.
+    // Picking the color takes Paint from Select, so Paint needs no press of its own.
     const start = traceStart(eyeTrace(PEACOCK_CUFF, CUFF_TRACE_STRIP)[0]!, TRACED_BY_HAND)
     await pickColor(hand, PEACOCK_COLORS[start.part])
     for (const stroke of start.strokes) await hand.stroke(beadsOn(DEMO_CUFF, stroke), TRACE_MS)
     await paintAtOnce(hand, DEMO_CUFF, wholeDrawing(PEACOCK_CUFF))
   },
-  /** The color popover's Miyuki Delica palette, a catalog purple found among its purples and picked, the middle line of each eye's pupil painted
-   * in it, from the left as the cuff lies. */
+  /** A catalog purple in the middle line of each eye's pupil, from the left as the cuff lies. */
   async colors(hand) {
     await hand.press('pill-tool-paint')
     await hand.press('pill-color')
@@ -273,14 +248,13 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     if (hand.root.querySelector('[data-testid="color-popover"]')) await hand.press('color-popover-close')
     for (let strip = DEMO_CUFF_AXES; strip >= 0; strip--) await hand.stroke(beadsOn(DEMO_CUFF, pupilMiddle(strip)))
   },
-  /** Letters: each color's letter on its beads. */
   async letters(hand) {
     // Letters leaves the foot where the sheet is narrow: turned on as its switch would turn it.
     if (hand.root.querySelector('[data-testid="margin-letters"]')) await hand.press('margin-letters')
     else hand.canvas.onSetLetters(true, firstFrameId(hand.canvas.activeProject.value))
     await hand.wait(HOLD.letters)
   },
-  /** Row done for the traced cuff's first rows, the first five slower, then a rest: too many to show them all. */
+  /** Only the first rows: too many to show them all. */
   async rowProgress(hand) {
     for (let step = 0; step < ROW_DONE_PASSES; step++) {
       const next = hand.root.querySelector('[data-testid="margin-progress-next"]')
@@ -290,22 +264,20 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     }
     await hand.wait(HOLD.rowProgressRest)
   },
-  /** The Frame's settings popover opened on Beads needed. */
   async beadsNeeded(hand) {
     await inFramePopover(hand, async () => {
-      // Folded in the popover until it is opened (ticket 1257).
+      // Folded in the popover until it is opened.
       if (!hand.root.querySelector('[data-testid="quantity-row"]')) await hand.press(foldHeader(hand, 'bead-quantities'))
       await hand.hover('bead-quantities', HOLD.beadsNeeded, 'start')
     })
   },
-  /** The Project panel's Export row unfolded: the printable chart, shown and not downloaded. */
+  /** Shown and not downloaded. */
   async exports(hand) {
     await hand.press('strip-project')
     await hand.press('project-export')
     await hand.hover('export-pdf', HOLD.exports)
     await hand.press('strip-project')
   },
-  /** Saved Projects in the Menu: the demo's own three. */
   async savedProjects(hand) {
     await hand.press('strip-menu')
     await hand.press('menu-saved-projects')
@@ -314,8 +286,8 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
   },
 }
 
-/** A pick in the Radial toolbox, the ghost's own way while it plays. Applied at once no ring is shown, so the hand
- * does what the item does through the handler it reaches (`run`), as `pressSelectionBar` does. */
+/** Applied at once no ring is shown, so the hand does what the item does through the handler it reaches (`run`), as
+ * `pressSelectionBar` does. */
 async function pickInToolbox(hand: Hand, pick: () => Promise<unknown>, run: () => void): Promise<void> {
   if (!hand.instant) {
     await pick()
@@ -325,8 +297,7 @@ async function pickInToolbox(hand: Hand, pick: () => Promise<unknown>, run: () =
   await hand.wait(0)
 }
 
-/** Mirror over the whole Frame from the Margin sheet's band: its own button where the band has room for it (`full`),
- * else the Frame tools menu that holds it (`narrow`, bare; MarginSheet card, Zoom forms). */
+/** Its own button where the band has room for it (`full`), else the Frame tools menu that holds it (`narrow`, bare). */
 async function mirrorWholeFrame(hand: Hand): Promise<void> {
   if (hand.root.querySelector('[data-testid="margin-mirror-frame"]')) {
     await hand.press('margin-mirror-frame')
@@ -336,23 +307,21 @@ async function mirrorWholeFrame(hand: Hand): Promise<void> {
   await hand.press('margin-frame-tools-mirror')
 }
 
-/** The Mirror's axis that cuts a piece along its length: on Ring's turned Canvas the Frame's rows run along the piece,
- * and the Mirror names its axes by the Frame's rows and columns, so it is Top–bottom. */
+/** The axis that cuts a piece along its length: on Ring's turned Canvas the Frame's rows run along the piece, and
+ * the Mirror names its axes by the Frame's rows and columns. */
 const ALONG = 'topBottom'
-/** The Mirror's other axis, which the tour keeps off: it would cut the piece across its width. */
+/** Kept off: it would cut the piece across its width. */
 const ACROSS = 'leftRight'
 
-/** Whether a Mirror axis is on. */
 function axisOn(hand: Hand, axis: string): boolean {
   return !!hand.root.querySelector(`[data-testid="mirror-bar-chip-${axis}"]`)?.classList.contains('mirror-bar__chip--on')
 }
 
-/** How many Axes the Mirror has along the piece. */
 function axesAlong(hand: Hand): number {
   return Number(hand.root.querySelector(`[data-testid="mirror-bar-${ALONG}-value"]`)?.textContent?.trim())
 }
 
-/** Mirror over the whole Frame in Repeat, `axes` Axes cutting the piece along its length into strips. */
+/** `axes` cut the piece along its length into strips. */
 async function repeatAlong(hand: Hand, axes: number): Promise<void> {
   await mirrorWholeFrame(hand)
   await hand.press('mirror-bar-mode-repeat')
@@ -362,13 +331,13 @@ async function repeatAlong(hand: Hand, axes: number): Promise<void> {
   for (let presses = 0; presses < 8 && axesAlong(hand) !== axes; presses++) await hand.press(`mirror-bar-${ALONG}-${axesAlong(hand) < axes ? 'more' : 'fewer'}`)
 }
 
-/** Closes the Mirror from its bar, which the Tool pill's Mirror tile brings back while another tool is in hand. */
+/** The Tool pill's Mirror tile brings its bar back while another tool is in hand. */
 async function closeMirror(hand: Hand): Promise<void> {
   if (!hand.root.querySelector('[data-testid="mirror-bar-close"]')) await hand.press('pill-tool-mirror')
   await hand.press('mirror-bar-close')
 }
 
-/** Whether a dialog or control shows up within a moment. */
+/** Within a moment. */
 async function present(hand: Hand, target: string | (() => Element | null)): Promise<boolean> {
   const there = () => (typeof target === 'string' ? hand.root.querySelector(`[data-testid="${target}"]`) : target())
   for (let frames = 0; frames < 10; frames++) {
@@ -378,11 +347,10 @@ async function present(hand: Hand, target: string | (() => Element | null)): Pro
   return false
 }
 
-/** How much of the Frame's width the reference image lands at, before the ghost makes it fit. */
+/** Of the Frame's width, before the ghost makes it fit. */
 const REFERENCE_LANDS_AT = 0.7
 
-/** The picture laid under the beads smaller than the Frame, its top-left where its fit's is, then grown from its
- * bottom-right corner to fit the Frame, as a drag would. It is made smaller the moment it lands, so it never shows at
+/** Grown from its bottom-right corner, as a drag would. It is made smaller the moment it lands, so it never shows at
  * its fit first. */
 async function growReference(hand: Hand, picture: File): Promise<void> {
   const flow = hand.canvas.referenceImage
@@ -405,14 +373,14 @@ async function growReference(hand: Hand, picture: File): Promise<void> {
   await hand.moveTo(from)
   const box = corner.closest('[data-testid="reference-adjust"]')!.getBoundingClientRect()
   const grow = 1 / REFERENCE_LANDS_AT - 1
-  // The picture turns with Ring's Canvas, so its bottom-right corner is another on screen: it is dragged out from the middle.
+  // The picture turns with Ring's Canvas, so its bottom-right corner is another on screen: it is dragged out from the
+  // middle.
   const out = { x: Math.sign(from.x - (box.left + box.width / 2)), y: Math.sign(from.y - (box.top + box.height / 2)) }
   await hand.moveTo({ x: from.x + out.x * box.width * grow, y: from.y + out.y * box.height * grow })
   flow.commit(fit)
 }
 
-/** `place` made `REFERENCE_LANDS_AT` as wide, its top-left staying: a place is held by its middle. `heightPerWidth` is
- * the picture's height over its width. */
+/** Its top-left stays: a place is held by its middle. `heightPerWidth` is the picture's height over its width. */
 function smallerFrom(place: ReferencePlace, heightPerWidth: number): ReferencePlace {
   const width = place.width * REFERENCE_LANDS_AT
   const less = place.width - width

@@ -6,15 +6,13 @@ import { fillBlanks } from '../domain/fillBlanks'
 import { useI18n } from '../i18n/useI18n'
 import { stepName, type HomepageSection } from './sections'
 
-// The Homepage's Progress bar (tickets 0739, 0744; Homepage and ProgressBar cards): the editor's bar, its sections in
-// place of rows, drawn by StepBar. The Homepage's own: Pattern done round the track's end on reaching the last section,
-// and Next secondary, the way into the editor being the page's one primary button (ticket 0830).
+// Next is secondary: the way into the editor is the page's one primary button.
 const props = defineProps<{
-  /** The section shown, from 0. */
+  /** From 0. */
   section: number
-  /** The Homepage's sections in order; each one's step name, or its heading, names its step. */
+  /** Each one's step name, or its heading, names its step. */
   sections: readonly Pick<HomepageSection, 'id' | 'heading' | 'step'>[]
-  /** The Homepage's nudge is playing (ticket 0784): Next's arrow dips with it. */
+  /** Next's arrow dips with the nudge. */
   nudging?: boolean
 }>()
 const emit = defineEmits<{ go: [section: number] }>()
@@ -23,10 +21,10 @@ const { t } = useI18n()
 const steps = computed(() => props.sections.map((entry) => ({ id: entry.id, label: stepName(entry) })))
 const last = computed(() => props.sections.length - 1)
 
-/** Counts the bursts, so each one is drawn afresh; none while it is 0 or over. */
+/** Counts, so each burst is drawn afresh; none while it is 0 or over. */
 const burst = ref(0)
 const bursting = ref(false)
-/** The burst's length: its third flash starts 760ms in and its rays take 900ms (Motion section). */
+/** Its third flash starts 760ms in and its rays take 900ms. */
 const BURST_MS = 1700
 let burstEnd: ReturnType<typeof setTimeout> | undefined
 
@@ -42,7 +40,7 @@ watch(
 )
 onBeforeUnmount(() => clearTimeout(burstEnd))
 
-/** Pattern done plays in a square round the track's end; its bursts sit along a short span there, none up. */
+/** A square round the track's end; the bursts sit along a short span there, none up. */
 const BURST_SHEET = { x: -160, y: -160, width: 320, height: 320 }
 const BURST_SPAN = { x: 100, y: 160, width: 120, height: 0 }
 </script>
@@ -73,7 +71,6 @@ const BURST_SPAN = { x: 100, y: 160, width: 120, height: 0 }
 </template>
 
 <style scoped>
-/* The nudge (ticket 0784): Next's arrow points the way down, twice. */
 .section-bar--nudging :deep(.progress-moves__forward .app-button__trailing) {
   animation: section-bar-dip var(--nudge-length) var(--ease-standard) both;
 }

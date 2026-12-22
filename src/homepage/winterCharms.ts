@@ -1,5 +1,4 @@
-// The Homepage's Winter charms (Homepage card, tickets 1100, 1102): from 19 November to 13 January the page around the box
-// holds the card's ten bead charms and three faint X1 marks in place of the two marks.
+// From 19 November to 13 January.
 import file from '../../docs/design/system/components/Homepage/winter-charms.json'
 import { beadsFromColors } from '../domain/canvas'
 import { createProject } from '../domain/createProject'
@@ -8,14 +7,12 @@ import type { Project } from '../domain/project'
 import type { Technique } from '../domain/weave'
 import { CELL_SIZE_PX } from '../rendering/cellSize'
 import { spaceOf } from '../rendering/space'
-/** The season's first day in November. */
 const FIRST_NOVEMBER_DAY = 19
-/** The season's last day in January. */
 const LAST_JANUARY_DAY = 13
-/** The season's months, as `Date.getMonth` counts from January's 0. */
+/** As `Date.getMonth` counts from January's 0. */
 const [JANUARY, NOVEMBER, DECEMBER] = [0, 10, 11]
 
-/** Whether the Homepage shows its winter, by the device's date; `?winter` previews it in the dev build alone. */
+/** By the device's date; `?winter` previews it in the dev build alone. */
 export function winterShown(today: Date, search: string, dev: boolean): boolean {
   if (dev && new URLSearchParams(search).has('winter')) return true
   const month = today.getMonth()
@@ -27,21 +24,18 @@ export function winterShown(today: Date, search: string, dev: boolean): boolean 
   )
 }
 
-/** Which side of the box a charm or mark lies on. */
 export type Side = 'left' | 'right'
 
-/** The card's arranged layout (`winter-charms.json`): each place a share of the black beside the box (`out`, 0 at the
- * box) and of the screen's height (`down`), a charm's `turn` in degrees clockwise, a mark's `size` in px at 1440. The
- * small ones, for black too narrow for the ten (ticket 1109), lie across the box's edge, `down` the drawing area. */
+/** `out` is a share of the black beside the box, 0 at the box; `down` a share of the screen's height; `turn` degrees
+ * clockwise; a mark's `size` px at 1440. The small ones, for black too narrow for the ten, lie across the box's
+ * edge, `down` the drawing area. */
 export interface WinterLayout {
   charms: { id: string; side: Side; out: number; down: number; turn: number; size: number }[]
   small: { id: string; side: Side; down: number; turn: number; size: number }[]
   marks: { side: Side; out: number; down: number; size: number; large: boolean }[]
 }
 
-/** What the page around the box gives the charms, in CSS px: the screen, the box, its drawing area (between strip and
- * bar), a charm's bead (`--winter-charm-bead` × `--homepage-scale`), that scale, the clear room, the least black for the
- * ten, the drift, and the small ones' clear room, reach over the box's edge and least bead (ticket 1109). */
+/** In CSS px. The bead is `--winter-charm-bead` × `--homepage-scale`. */
 export interface WinterRoom {
   width: number
   height: number
@@ -55,8 +49,8 @@ export interface WinterRoom {
   small: { clear: number; reach: number; leastBead: number }
 }
 
-/** A charm as it lies: its middle, its bead in px (its size and any shrinking counted), its angle, and whether it lies
- * over the box's edge, drawn above the box. */
+/** Its middle, its bead in px (its size and any shrinking counted), and whether it lies over the box's edge, drawn
+ * above the box. */
 export interface PlacedCharm {
   id: string
   side: Side
@@ -67,7 +61,7 @@ export interface PlacedCharm {
   over: boolean
 }
 
-/** A mark as it lies: its middle and its size in px. */
+/** Its middle, and its size in px. */
 export interface PlacedMark {
   side: Side
   x: number
@@ -76,15 +70,15 @@ export interface PlacedMark {
   large: boolean
 }
 
-/** A charm's size in beads: how many bead widths it spans across and down. */
+/** In bead widths, across and down. */
 type CharmSizes = Readonly<Record<string, { width: number; height: number }>>
 
-/** How far a charm may shrink to fit before it is left out (Homepage card, Room). */
+/** Under this a charm is left out. */
 const LEAST_SHRINK = 0.6
 const HALF_TURN_DEGREES = 180
 
-/** Where the winter charms and marks lie around the box: the ten whole on the black where it holds them, else the small
- * ones across the box's edge (ticket 1109); the marks at their places, cut at the edge as it comes. */
+/** The ten whole on the black where it holds them, else the small ones across the box's edge; the marks at their
+ * places, cut at the edge as it comes. */
 export function placeWinter(
   room: WinterRoom,
   layout: WinterLayout = WINTER_LAYOUT,
@@ -104,7 +98,7 @@ export function placeWinter(
   return { charms: wide ? placeTen(room, layout, sizes, middleX) : placeSmall(room, layout, sizes), marks }
 }
 
-/** A charm's half width and half height in px at a bead, its angle counted. */
+/** In px at a bead, its angle counted. */
 function halves(beads: { width: number; height: number }, bead: number, turn: number) {
   const angle = (turn * Math.PI) / HALF_TURN_DEGREES
   const [cos, sin] = [Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))]
@@ -114,8 +108,7 @@ function halves(beads: { width: number; height: number }, bead: number, turn: nu
   }
 }
 
-/** The ten, each whole on the black beside the box, clear of the box and the screen's edge with its angle and drift
- * counted, shrunk to fit down to 0.6 and left out under that. */
+/** Each whole on the black, clear of the box and the screen's edge with its angle and drift counted, shrunk to fit. */
 function placeTen(room: WinterRoom, layout: WinterLayout, sizes: CharmSizes, middleX: (side: Side, out: number) => number): PlacedCharm[] {
   return layout.charms.flatMap(({ id, side, out, down, turn, size }) => {
     const beads = sizes[id]
@@ -132,8 +125,8 @@ function placeTen(room: WinterRoom, layout: WinterLayout, sizes: CharmSizes, mid
   })
 }
 
-/** The small ones, each across the box's edge: from the clear off the screen's edge to the reach over the box, on the
- * drawing area's height clear of the strip and the bar, shrunk to fit and left out under the least bead. */
+/** Each from the clear off the screen's edge to the reach over the box, on the drawing area's height clear of the
+ * strip and the bar, shrunk to fit and left out under the least bead. */
 function placeSmall(room: WinterRoom, layout: WinterLayout, sizes: CharmSizes): PlacedCharm[] {
   const { clear, reach, leastBead } = room.small
   const across = {
@@ -155,18 +148,16 @@ function placeSmall(room: WinterRoom, layout: WinterLayout, sizes: CharmSizes): 
   })
 }
 
-/** The signed-off arranged layout, the same every visit. */
+/** The same every visit. */
 const WINTER_LAYOUT = file.layout as WinterLayout
 
-/** No bead at a place in a charm's rows. */
 const NO_BEAD = '.'
 const charms: Readonly<Record<string, { name: string; technique: string; width: number; rows: string[] }>> = file.charms
 const colors: Readonly<Record<string, string>> = file.colors
 
 const projects = new Map<string, Project>()
 
-/** A charm as the Project it is (Homepage card): its painted beads on its Technique and the card's Bead, drawn by the
- * Project renderer as the Welcome piece is. */
+/** On its Technique and the card's Bead, drawn by the Project renderer. */
 export function charmProject(id: string): Project | undefined {
   const charm = charms[id]
   if (!charm) return undefined
@@ -186,8 +177,7 @@ export function charmProject(id: string): Project | undefined {
 
 let sizes: CharmSizes | undefined
 
-/** Every charm's size in beads, as the renderer lays it out (a brick row's half-bead shift and a loom bead's height
- * counted). */
+/** As the renderer lays it out: a brick row's half-bead shift and a loom bead's height counted. */
 function charmSizes(): CharmSizes {
   sizes ??= Object.fromEntries(
     Object.keys(charms).map((id) => {
