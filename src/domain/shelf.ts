@@ -3,6 +3,7 @@ import { normalizeHex } from './color'
 import { nearestColor } from './imageColors'
 import { beadIdOfLayer, beadOfLayer, heldWeave } from './layerRecord'
 import type { Layer } from './grid'
+import { motifFrameOf, readMotifFrame, type MotifFrame } from './motifFrame'
 import { addUsedColor, paletteColors, type PaletteCode, type PaletteCodes, type PaletteIds } from './palette'
 import type { Project } from './project'
 import { normalizeProjectName } from './projectName'
@@ -44,6 +45,8 @@ export interface Motif {
   /** Trimmed to the box round them, in reading order; the rest are holes. */
   cells: MotifCell[]
   codes: PaletteCodes
+  /** Only on one captured from a whole Frame. A paste stamps `cells` and never reads it. */
+  frame?: MotifFrame
   addedAt: number
 }
 
@@ -91,12 +94,15 @@ export function motifFitsShelf(motif: Pick<Motif, 'cells'>): boolean {
   return !tooBig(motif)
 }
 
-/** As Copy captures it; the Frame's shape, turn and Row progress are left behind. None for a Frame with no bead. */
+/** Its beads as Copy captures them, and the Frame itself to lay again; Row progress is left behind. None for a Frame
+ * with no bead. */
 export function frameMotif(project: Project, ref: FrameRef, made: { id: string; name: string; addedAt: number }): Motif | undefined {
   const area = frameSelectionArea(project, ref)
   const selection = area && { top: area.row, left: area.column, rows: area.rows, columns: area.columns, layer: ref }
   const block = selection && copyLayerSelection(project, selection)
-  return block && block.colors.some((line) => line.some(Boolean)) ? motifOf(project, ref, block, made) : undefined
+  if (!block || !block.colors.some((line) => line.some(Boolean))) return undefined
+  const frame = motifFrameOf(project, ref)
+  return { ...motifOf(project, ref, block, made), ...(frame ? { frame } : {}) }
 }
 
 export function motifSize(motif: Pick<Motif, 'cells'>): { rows: number; columns: number } {
@@ -174,9 +180,9 @@ export function shelfSections(shelf: Shelf, open?: Technique): { technique: Tech
 }
 
 /** What makes two Motifs the same one: never their name, id or date. */
-function contentKey({ technique, gridSettings, beadId, cells, codes }: Motif): string {
+function contentKey({ technique, gridSettings, beadId, cells, codes, frame }: Motif): string {
   const sorted = (record: object) => Object.entries(record).sort(([a], [b]) => (a < b ? -1 : 1))
-  return JSON.stringify([technique, sorted(gridSettings), beadId, cells.map(({ row, column, color }) => [row, column, color]), sorted(codes)])
+  return JSON.stringify([technique, sorted(gridSettings), beadId, cells.map(({ row, column, color }) => [row, column, color]), sorted(codes), frame && { ...frame, name: undefined }])
 }
 
 export type ShelfImport = 'mine' | 'imported' | 'merge'
@@ -228,6 +234,7 @@ function readMotif(stored: unknown, whole: boolean): Motif | undefined {
   if (typeof id !== 'string' || typeof beadId !== 'string' || !isTechnique(technique) || cells.length === 0 || (!whole && tooBig({ cells }))) return undefined
   const settings = Object.entries(motif.gridSettings ?? {}).filter((entry): entry is [string, number] => Number.isFinite(entry[1]))
   const bead = readBeadCopy(motif.bead)
+  const frame = readMotifFrame(motif.frame)
   return {
     id,
     name: typeof motif.name === 'string' ? normalizeProjectName(motif.name) : '',
@@ -238,6 +245,7 @@ function readMotif(stored: unknown, whole: boolean): Motif | undefined {
     ...(typeof colorCatalog === 'string' ? { colorCatalog } : {}),
     cells,
     codes: readCodes(motif.codes),
+    ...(frame ? { frame } : {}),
     addedAt: typeof addedAt === 'number' && Number.isFinite(addedAt) ? addedAt : 0,
   }
 }
