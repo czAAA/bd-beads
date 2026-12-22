@@ -3,10 +3,11 @@ import { frameIdIn } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { withPictureTurned } from '../testUtils/layerFields'
 import { createProject } from './createProject'
-import { finishedRowsHold, finishedRowsOf, passLine, rowPassesOf, isInCurrentRow, isInFinishedRow, keepFinishedRows, moveToRow, resetRowProgress, rowProgressOf, rowProgressOn, rowProgressPosition, rowProgressStarted, seenWayOf, stepLines, frameRowOrder } from './rowProgress'
+import { finishedRowsHold, finishedRowsOf, passLine, rowPassesOf, isInCurrentRow, isInFinishedRow, keepFinishedRows, moveToRow, readRowProgress, resetRowProgress, rowProgressOf, rowProgressOn, rowProgressPosition, rowProgressStarted, seenWayOf, stepLines, frameRowOrder } from './rowProgress'
 import { rotateCanvas, rotateFrame, turnTableTo } from './rotate'
 import { changeFrame } from './changeFrame'
 import { normalizeProject } from './storedProject'
+import type { ShapedSheet } from './frameShape'
 import type { Project } from './project'
 import { withFrame } from '../testUtils/withFrame'
 import { BEAD_CATALOG } from './beads'
@@ -341,5 +342,34 @@ describe('stepLines (ticket 1038)', () => {
     const placed = changeFrame(open, { custom: { shape: 'triangle', size: 10, centre: { row: 30, column: 30 } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
     expect(step(placed.project, 2, 3)).toBeUndefined()
+  })
+})
+
+describe('a count saved before a brick stitch top\'s Drop rows were one pass (ticket 1438)', () => {
+  const earring: ShapedSheet = { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 5, fringeStyle: 'straight', fringeLength: 4 }, rows: 1, columns: 1, technique: 'brick' }
+  const twoDrop: ShapedSheet = { ...earring, techniqueSettings: { brickDrop: 2 } }
+  const read = (sheet: ShapedSheet, byDrop: boolean, counts: readonly number[]) => counts.map((count) => readRowProgress(count, sheet, 0, byDrop))
+
+  it('keeps the rows it had done, one inside a block going back to the block\'s start, on each earring and in the strands', () => {
+    // Rows 1-2, 3-4 and the short 5, then three strands.
+    expect(read(twoDrop, false, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])).toEqual([0, 0, 1, 1, 2, 3, 4, 5, 6, 6])
+    const pair: ShapedSheet = { ...twoDrop, settings: { ...twoDrop.settings, pair: true } }
+    expect(read(pair, false, [8, 9, 10, 13, 14, 16])).toEqual([6, 6, 7, 9, 10, 12])
+    // Up through a Long diamond's body and point, then down.
+    const long: ShapedSheet = { ...twoDrop, settings: { ...twoDrop.settings, topRows: 3, topShape: 'longDiamond', bodyRows: 4 } }
+    expect(read(long, false, [3, 4, 6, 7, 8, 9, 11, 12])).toEqual([1, 2, 3, 4, 4, 5, 6, 7])
+  })
+
+  it('stays as it is once saved by Drop, and on every Frame whose passes did not change', () => {
+    expect(read(twoDrop, true, [1, 3, 5, 7])).toEqual([1, 3, 5, 6])
+    const unchanged: ShapedSheet[] = [
+      earring,
+      { ...earring, technique: 'peyote', techniqueSettings: { peyoteDrop: 2 } },
+      { ...earring, technique: 'loom' },
+      { ...earring, shape: 'kite', settings: { rows: 8 }, technique: 'peyote' },
+      { ...earring, shape: 'star', settings: { partSize: 3 }, technique: 'peyote' },
+      { rows: 9, columns: 3, technique: 'brick', techniqueSettings: { brickDrop: 2 } },
+    ]
+    for (const sheet of unchanged) expect(read(sheet, false, [1, 2, 3, 4, 5])).toEqual(read(sheet, true, [1, 2, 3, 4, 5]))
   })
 })

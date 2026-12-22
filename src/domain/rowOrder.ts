@@ -1,4 +1,4 @@
-import { keyOf, type FrameLayout, type LayoutJoin, type LayoutPosition } from './frameLayout'
+import { blockStart, keyOf, type FrameLayout, type LayoutJoin, type LayoutPosition } from './frameLayout'
 import type { GridPosition } from './grid'
 import { describeWeave, type Weave } from './weave'
 
@@ -163,8 +163,8 @@ function facingEdge(last: readonly LayoutPosition[], other: readonly LayoutPosit
 }
 
 /** The passes of a Custom frame (spec 0590, ADR 0077): each part round by round from its corner pair (ticket 0873), rows
- * from a Kite's point back and forth (ticket 0874) or a Fringe earring's base left to right, a strand from the top down,
- * a loop from its left base bead round to its right one; then its joins, each ringing the edges it puts together. */
+ * from a Kite's point back and forth (ticket 0874) or a Fringe earring's base left to right, Drop rows a pass (1438), a
+ * strand from the top down, a loop from left base bead to right one; then its joins, each ringing the edges it joins. */
 function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[] {
   const parts = [...new Set(layout.panels.map(({ part }) => part))].sort((a, b) => layout.panels.find((panel) => panel.part === a)!.order - layout.panels.find((panel) => panel.part === b)!.order)
   const strandOf = (part: number) => layout.panels.find((panel) => panel.part === part)!.strand === true
@@ -197,11 +197,12 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
     }
     // Its lines in the order of their names: a Fringe earring's body is named below its point (ticket 0814). A peyote
     // top weaves each line after the first in two passes, as a peyote Frame does: its higher columns' beads, then the
-    // lower ones'.
-    const names = [...new Set(beads.map(({ row }) => row))].sort((a, b) => a - b)
+    // lower ones'. A brick stitch top's block of Drop rows is one pass, each row read in turn (ticket 1438).
+    const passOfRow = (row: number) => (layout.rowsAPass ? blockStart(row, layout.rowsAPass) : row)
+    const names = [...new Set(beads.map(({ row }) => passOfRow(row)))].sort((a, b) => a - b)
     const first = passes.length
     for (const [index, line] of names.entries()) {
-      const positions = beads.filter(({ row }) => row === line).sort((a, b) => (lines === 'row' ? a.x - b.x : a.column - b.column))
+      const positions = beads.filter(({ row }) => passOfRow(row) === line).sort((a, b) => a.row - b.row || (lines === 'row' ? a.x - b.x : a.column - b.column))
       const lower = new Set(layout.twoPasses?.lower)
       const halves = layout.twoPasses && index > 0 ? [false, true].map((low) => positions.filter(({ column }) => lower.has(column) === low)) : [positions]
       for (const half of halves.filter((each) => each.length > 0)) {
