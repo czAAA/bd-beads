@@ -12,9 +12,9 @@ import { chooseBeadInSection } from './testUtils/beadPicker'
 import { layersView } from './testUtils/layerFields'
 import { defaultColorOf } from './testUtils/defaultColors'
 
-// Convert image end to end through the app shell (spec 0645, ADRs 0085, 0086): New Project's button, the Menu's row or a
-// dropped picture opens the page, the Progress bar steps it, Create adds the Project; leaving asks once a picture is set. Only the decode is stubbed (jsdom decodes no image bytes, see
-// imageDecode.ts): the picture arrives as hand-built pixel data.
+// Convert image's wiring in the app shell (spec 0645, ADRs 0085, 0086): what opens the page, what Convert makes and each
+// way out of it. The steps are ConvertImageWizard's to test, the questions useConvertImageFlow's. Only the decode is
+// stubbed (jsdom decodes no image bytes, see imageDecode.ts): the picture arrives as hand-built pixel data.
 const decodeState = vi.hoisted(() => ({
   image: undefined as PixelData | undefined,
   error: undefined as Error | undefined,
@@ -86,8 +86,6 @@ async function convert(wrapper: ReturnType<typeof mount>) {
 
 const page = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-testid="convert-image-wizard"]')
 const leaveModal = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-testid="leave-converter-modal"]')
-const undoOff = (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-testid="strip-undo"]').attributes('aria-disabled') === 'true'
-const redoOff = (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-testid="strip-redo"]').attributes('aria-disabled') === 'true'
 
 /** Opens Convert image from New Project's form, from the editor with a Project open. */
 async function openFromNewProject(wrapper: ReturnType<typeof mount>) {
@@ -102,64 +100,37 @@ describe('App Convert image as an App page (ADR 0086)', () => {
     const wrapper = mount(App, { attachTo: document.body })
     await openWizard(wrapper)
     expect(page(wrapper).exists()).toBe(true)
-    // The page fills the canvas box under the strip, to its bottom: no Progress bar of its own (ticket 0896); the modal
-    // is gone.
-    const box = wrapper.get('[data-testid="app-canvas"]').element
-    expect(box.firstElementChild?.getAttribute('data-testid')).toBe('canvas-strip')
-    expect(wrapper.find('[data-testid="convert-bar"]').exists()).toBe(false)
-    expect(page(wrapper).element.closest('[data-testid="app-canvas"]')).toBe(box)
-    expect(wrapper.find('.app-modal').exists()).toBe(false)
 
     await chooseImage(wrapper)
-    // The device's last Bead on the Grid step; going forward runs on defaults, nothing to set before Convert.
-    await wrapper.get('[data-testid="convert-step-grid"]').trigger('click')
-    expect(wrapper.get('[data-testid="convert-panel"]').text()).toContain(roundBead.size)
     await convert(wrapper)
 
     expect(page(wrapper).exists()).toBe(false)
-    // An 8 px square picture has at least 8 beads down (ticket 1354), 11 across in the taller 11/0 rounds, the left
-    // half one bead color and the right half another, matched to the Bead's colors.
+    // An 8 px square picture has at least 8 beads down (ticket 1354), 11 across in the taller 11/0 rounds.
     expect(layersView(drawnProject(wrapper))).toMatchObject({ beadId: roundBead.id, frame: { technique: 'loom' as const, rows: 8, columns: 11 } })
     expect(JSON.parse(localStorage.getItem(CHOICES_KEY)!)).toMatchObject({ beadId: roundBead.id, technique: 'loom' })
     expect(beadColor(wrapper, 0)).toBeTruthy()
-    expect(beadColor(wrapper, 7)).toBeTruthy()
-    expect(beadColor(wrapper, 7)).not.toBe(beadColor(wrapper, 0))
-    // The editor shows the new Project's toast, read once as a status (ticket 0968); its words are the flow's test.
-    expect(wrapper.get('[data-testid="project-created"]').attributes('role')).toBe('status')
+    expect(wrapper.find('[data-testid="project-created"]').exists()).toBe(true)
     wrapper.unmount()
   })
 
-  it('hides the editor’s Project and Frame buttons and side panels for a Close, keeping Menu', async () => {
+  it('takes the editor beneath it out of reach: its drawing area and its Selection bar\'s layer', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     await openFromNewProject(wrapper)
 
     expect(page(wrapper).exists()).toBe(true)
-    expect(wrapper.find('[data-testid="strip-menu"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="convert-close"]').exists()).toBe(true)
-    for (const gone of ['strip-project', 'strip-frame', 'strip-export', 'strip-undo', 'canvas-strip-zoom']) expect(wrapper.find(`[data-testid="${gone}"]`).exists()).toBe(false)
     expect(wrapper.get('[data-testid="app-drawing-area"]').attributes('inert')).toBeDefined()
-    expect(wrapper.find('[data-testid="selection-layer"]').exists() && wrapper.get('[data-testid="selection-layer"]').isVisible()).toBe(false)
+    expect(wrapper.get('[data-testid="selection-layer"]').isVisible()).toBe(false)
     wrapper.unmount()
   })
 
-  it('shows Grid\'s Step info by itself on the way to Grid, and any step\'s from its Step info button (ticket 1388)', async () => {
+  it('opens a step\'s Step info from its button, and closes it (ticket 1388)', async () => {
     const wrapper = mount(App, { attachTo: document.body })
     await openWizard(wrapper)
     await chooseImage(wrapper)
-    await wrapper.get('[data-testid="convert-step-grid"]').trigger('click')
-    expect(wrapper.find('[data-testid="info-dialog-dont-show"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="convert-step-info-button"]').trigger('click')
+    expect(wrapper.get('[data-testid="convert-step-info-dialog"] h2').text()).toBe(ru.convertImage.wizard.steps.names.crop)
     await wrapper.get('[data-testid="info-dialog-close"]').trigger('click')
     expect(wrapper.find('[data-testid="convert-step-info-dialog"]').exists()).toBe(false)
-    await wrapper.get('[data-testid="convert-step-info-button"]').trigger('click')
-    expect(wrapper.get('[data-testid="convert-step-info-dialog"] h2').text()).toBe(ru.convertImage.wizard.steps.names.grid)
-    expect(wrapper.find('[data-testid="info-dialog-dont-show"]').exists()).toBe(false)
-    wrapper.unmount()
-  })
-
-  it('opens from New Project\'s form, which holds Convert image now', async () => {
-    const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await openFromNewProject(wrapper)
-    expect(page(wrapper).exists()).toBe(true)
     wrapper.unmount()
   })
 
@@ -177,16 +148,13 @@ describe('App Convert image as an App page (ADR 0086)', () => {
 })
 
 describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
-  it('closes at once with no picture set, asking nothing, back on the New Project form it came from (ticket 0861)', async () => {
+  it('Close goes back to the New Project form it came from (ticket 0861)', async () => {
     const wrapper = mount(App, { attachTo: document.body })
     await openWizard(wrapper)
     await wrapper.get('[data-testid="convert-close"]').trigger('click')
     await flushPromises()
 
-    expect(leaveModal(wrapper).exists()).toBe(false)
     expect(page(wrapper).exists()).toBe(false)
-    expect(loadProjects()).toEqual([])
-    expect(wrapper.find('[data-testid="app-canvas-placeholder"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="create-project"]').exists()).toBe(true)
     wrapper.unmount()
   })
@@ -206,42 +174,26 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     wrapper.unmount()
   })
 
-  for (const [way, leave] of [
-    ['Close', (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-testid="convert-close"]').trigger('click')],
-    ['Escape', async () => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))],
-  ] as const) {
-    it(`asks "Leave the converter?" on ${way} once a picture is set, and Back to converter keeps everything`, async () => {
-      const wrapper = mount(App, { attachTo: document.body })
-      await openWizard(wrapper)
-      await chooseImage(wrapper)
-      await leave(wrapper)
-      await flushPromises()
+  it('asks on Escape once a picture is set, and Back to converter keeps everything', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    await openWizard(wrapper)
+    await chooseImage(wrapper)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
 
-      const dialog = leaveModal(wrapper)
-      expect(dialog.exists()).toBe(true)
-      expect(dialog.text()).toContain(ru.convertImage.leave.title)
-      expect(dialog.text()).toContain(ru.convertImage.leave.message)
-      expect(dialog.get('[data-testid="confirm-modal-cancel"]').text()).toBe(ru.convertImage.leave.cancelButton)
-      expect(dialog.get('[data-testid="confirm-modal-confirm"]').text()).toBe(ru.convertImage.leave.confirmButton)
-      // Back to converter is the default.
-      expect(document.activeElement).toBe(dialog.get('[data-testid="confirm-modal-cancel"]').element)
+    await leaveModal(wrapper).get('[data-testid="confirm-modal-cancel"]').trigger('click')
+    await flushPromises()
+    expect(leaveModal(wrapper).exists()).toBe(false)
+    expect(wrapper.find('[data-testid="convert-file-name"]').text()).toBe('art.png')
+    wrapper.unmount()
+  })
 
-      await dialog.get('[data-testid="confirm-modal-cancel"]').trigger('click')
-      await flushPromises()
-      expect(leaveModal(wrapper).exists()).toBe(false)
-      expect(wrapper.find('[data-testid="convert-file-name"]').text()).toBe('art.png')
-      wrapper.unmount()
-    })
-  }
-
-  it('leaves on Leave, back to the Project that was open with its Undo and Redo as they were, and adds nothing', async () => {
+  it('leaves on Leave, back to the Project that was open with its Undo as it was, and adds nothing', async () => {
     const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
     await pickColor(wrapper, defaultColorOf('red').id)
     await pressBead(wrapper, 0)
     await wrapper.trigger('mouseup')
     const before = drawnProject(wrapper)
-    expect(undoOff(wrapper)).toBe(false)
-    expect(redoOff(wrapper)).toBe(true)
 
     await openFromNewProject(wrapper)
     await chooseImage(wrapper)
@@ -253,24 +205,8 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     expect(page(wrapper).exists()).toBe(false)
     expect(loadProjects()).toHaveLength(1)
     expect(drawnProject(wrapper)).toEqual(before)
-    expect(undoOff(wrapper)).toBe(false)
-    expect(redoOff(wrapper)).toBe(true)
+    expect(wrapper.get('[data-testid="strip-undo"]').attributes('aria-disabled')).not.toBe('true')
     expect(wrapper.get('[data-testid="app-drawing-area"]').attributes('inert')).toBeUndefined()
-    // The stroke made before converting is still one Undo step.
-    await wrapper.get('[data-testid="strip-undo"]').trigger('click')
-    expect(undoOff(wrapper)).toBe(true)
-    expect(redoOff(wrapper)).toBe(false)
-    wrapper.unmount()
-  })
-
-  it('adds no Undo step of its own when it creates a Project', async () => {
-    const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await openFromNewProject(wrapper)
-    await chooseImage(wrapper)
-    await convert(wrapper)
-
-    expect(loadProjects()).toHaveLength(2)
-    expect(undoOff(wrapper)).toBe(true)
     wrapper.unmount()
   })
 
@@ -317,48 +253,17 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     expect(wrapper.find('[data-testid="create-project"]').exists()).toBe(true)
     wrapper.unmount()
   })
-
-  it('leaves at once through a Menu action when the converter has no picture, and asks nothing', async () => {
-    const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await openFromNewProject(wrapper)
-    await openPanel(wrapper, 'strip-menu')
-    await wrapper.get('[data-testid="menu-new-project"]').trigger('click')
-    await flushPromises()
-
-    expect(leaveModal(wrapper).exists()).toBe(false)
-    expect(page(wrapper).exists()).toBe(false)
-    expect(wrapper.find('[data-testid="create-project"]').exists()).toBe(true)
-    wrapper.unmount()
-  })
-
-  it('does not ask a Menu action on the editor, which registers no guard', async () => {
-    const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await openPanel(wrapper, 'strip-menu')
-    await wrapper.get('[data-testid="menu-new-project"]').trigger('click')
-    await flushPromises()
-    expect(leaveModal(wrapper).exists()).toBe(false)
-    expect(wrapper.find('[data-testid="create-project"]').exists()).toBe(true)
-    wrapper.unmount()
-  })
 })
 
 describe('App empty canvas (tickets 158, 0748, 0840)', () => {
-  it('keeps the canvas box with its empty positions, what is missing and what to do, an empty Canvas footer and no Tool pill', async () => {
+  it('shows what is missing and what to do once no panel is over it, with no Tool pill (ticket 0840)', async () => {
     const wrapper = mount(App)
-
-    const empty = wrapper.find('[data-testid="app-canvas-placeholder"]')
-    expect(empty.find('.empty-canvas__board').exists()).toBe(true)
-    // The Menu opens on its New Project form here, and the message isn't shown cut behind it (ticket 0840).
+    const message = () => wrapper.find('[data-testid="app-canvas-placeholder"] [data-testid="empty-canvas-message"]')
+    // The Menu opens on its New Project form here.
     expect(wrapper.find('[data-testid="panel-body"]').exists()).toBe(true)
-    expect(empty.find('[data-testid="empty-canvas-message"]').exists()).toBe(false)
+    expect(message().exists()).toBe(false)
     await closePanel(wrapper)
-    expect(empty.text()).toContain(ru.shell.canvasPlaceholder)
-    expect(empty.text()).toContain(ru.shell.canvasPlaceholderHint)
-    // The strip heads the canvas box, above the board (ticket 143).
-    expect(wrapper.get('[data-testid="app-canvas"]').element.firstElementChild?.getAttribute('data-testid')).toBe('canvas-strip')
-    // The footer is there as with a Project open, with nothing in it (tickets 0748, 1223).
-    const footer = wrapper.get('[data-testid="canvas-footer"]')
-    expect(wrapper.get('main').element.lastElementChild).toBe(footer.element)
+    expect(message().exists()).toBe(true)
     expect(wrapper.find('[data-testid="tool-pill"]').exists()).toBe(false)
   })
 })

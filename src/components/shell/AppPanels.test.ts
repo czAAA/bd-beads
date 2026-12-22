@@ -372,6 +372,29 @@ describe('The Project panel\'s Frames (ticket 1222)', () => {
     await click(mounted, 'create-starter-project')
   }
 
+  it('fits a Frame to the drawing, which the panel then lists (tickets 555, 1222)', async () => {
+    const open = withFrameSheet(moth(), undefined, { frame: frameIdIn(moth()) })
+    saveProjects([withLayers(open, { beads: withColors({}, [{ row: 2, column: 2, color: '#ff0000' }, { row: 4, column: 5, color: '#00ff00' }]) })])
+    const mounted = mountPanels()
+    await mounted.openPanel('project')
+    await click(mounted, 'frame-fit')
+
+    expect(frameOf(loadProjects()[0])).toMatchObject({ rows: 3, columns: 4 })
+    expect(mounted.wrapper.findAll('[data-testid="project-frame"]')).toHaveLength(1)
+  })
+
+  it('takes Select to draw a Frame from the panel, and Piece to frame a Piece from Export, each closing its panel (tickets 568, 0847)', async () => {
+    saveProjects([withFrameSheet(moth(), undefined, { frame: frameIdIn(moth()) })])
+    const mounted = mountPanels()
+    for (const [panel, button, tool] of [['project', 'frame-select', 'select'], ['export', 'export-select-piece-frame', 'piece']] as const) {
+      await mounted.openPanel(panel)
+      await click(mounted, button)
+      expect(mounted.panels.overlays.openPanel).toBeNull()
+      expect(mounted.canvas.toolAndColor.activeTool).toBe(tool)
+      expect(mounted.canvas.toastFlow.toasts.map((toast) => toast.id)).toEqual(['select-frame'])
+    }
+  })
+
   it('puts a Starter on the open Project as its Frame, and closes the panel (tickets 555, 0596)', async () => {
     const open = withFrameSheet(moth(), undefined, { frame: frameIdIn(moth()) })
     saveProjects([open])

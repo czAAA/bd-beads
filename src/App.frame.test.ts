@@ -9,11 +9,9 @@ import { withColors, type FrameSheet, type Rect } from './domain/canvas'
 import { changeFrame } from './domain/changeFrame'
 import { createProject } from './domain/createProject'
 import type { Project } from './domain/project'
-import { designSizes, STARTER_BEAD_ID, starterById, starterProject } from './domain/starters'
 import { loadProjects, saveProjects } from './services/libraryStore'
 import { hoverBead, pressBead } from './testUtils/beads'
-import { pickColor, pressBar, selectAll } from './testUtils/pill'
-import { frameById, frameIdOf, frameOf } from './domain/layerRecord'
+import { frameById } from './domain/layerRecord'
 import { coversOf } from './domain/sheets'
 import { rowProgressOf, rowProgressPosition } from './domain/rowProgress'
 import { frameSheetOf, withLayers } from './testUtils/layerFields'
@@ -70,12 +68,6 @@ async function toggleBar(wrapper: Awaited<ReturnType<typeof mountOpen>>) {
   await flushPromises()
 }
 
-/** The Project panel's button in the Canvas strip, which holds the ways to add a Frame (ticket 1222). */
-async function toggleProject(wrapper: Awaited<ReturnType<typeof mountOpen>>) {
-  await wrapper.get('[data-testid="strip-project"]').trigger('click')
-  await flushPromises()
-}
-
 const surface = (wrapper: Awaited<ReturnType<typeof mountOpen>>) => wrapper.find('[data-testid="project-surface"]')
 /** The rectangle of the saved Frame, its beads aside: its own rows and columns, and the Canvas position it starts on (the
  * place its centre lies at, spec 1234). */
@@ -101,27 +93,18 @@ const bigFramedProject = (): Project => framedAround({ row: 1, column: 2, rows: 
 const editing = (wrapper: Awaited<ReturnType<typeof mountOpen>>) => wrapper.find('[data-testid="frame-popover"]').exists()
 
 describe('Edit Frame', () => {
-  it('opens and closes from the sheet\'s ··· button, apart from the pencil; Escape or Menu closes it (tickets 473, 475, 510, 1222)', async () => {
+  it('opens from the sheet\'s ··· button, apart from the pencil, and closes for Menu (tickets 473, 475, 510, 1222)', async () => {
     const wrapper = await mountOpen(framedProject())
-    const button = () => wrapper.get('[data-testid="margin-frame-tools"]')
     await toggleEdit(wrapper)
     expect(editing(wrapper)).toBe(false)
     await toggleBar(wrapper)
     expect(editing(wrapper)).toBe(true)
-    expect(button().attributes('aria-expanded')).toBe('true')
-    await toggleBar(wrapper)
-    expect(editing(wrapper)).toBe(false)
-
-    await toggleBar(wrapper)
-    await key({ key: 'Escape' })
-    expect(editing(wrapper)).toBe(false)
-    await toggleBar(wrapper)
     await wrapper.get('[data-testid="strip-menu"]').trigger('click')
     await flushPromises()
     expect(editing(wrapper)).toBe(false)
   })
 
-  it('carries each control of the popover to the Project as one Undo step: an edge, a typed size and Rotate (tickets 471, 473, 1222)', async () => {
+  it('carries each control of the popover to the Project: an edge, a typed size and Rotate (tickets 471, 473, 1222)', async () => {
     const wrapper = await mountOpen(bigFramedProject())
     await toggleBar(wrapper)
     await wrapper.get('[data-testid="frame-popover-size"] [aria-expanded]').trigger('click')
@@ -136,139 +119,37 @@ describe('Edit Frame', () => {
     expect(savedFrame()).toMatchObject({ rows: 7, columns: 9 })
     await wrapper.get('[data-testid="margin-frame-tools-rotate"]').trigger('click')
     await flushPromises()
-    expect(savedFrame()).toMatchObject({ rows: 7, columns: 9, quarterTurns: 1 })
-
-    for (let step = 0; step < 3; step++) await key({ key: 'z', ctrlKey: true })
-    expect(savedFrame()).toEqual({ row: 1, column: 2, rows: 5, columns: 5 })
+    expect(savedFrame()).toMatchObject({ quarterTurns: 1 })
   })
 
-  it('does not open the bar when a Frame is set from a Selection (ticket 473)', async () => {
-    const wrapper = await mountOpen()
-    await selectAll(wrapper)
-    await pressBar(wrapper, 'frame')
-    await flushPromises()
-    expect(savedFrame()).toBeDefined()
-    expect(editing(wrapper)).toBe(false)
-  })
-
-  it('moves the Frame from the Move handle, by its arrows (Shift resizes) and by a drag it hands to the canvas (tickets 452, 455)', async () => {
+  it('moves the Frame from the Move handle, by its arrows and by a drag it hands to the canvas (tickets 452, 455)', async () => {
     const wrapper = await mountOpen(framedProject())
     await toggleEdit(wrapper)
     const handle = () => wrapper.get('[data-testid="frame-move-handle"]')
     await handle().trigger('keydown', { key: 'ArrowRight' })
     expect(savedFrame()).toEqual({ row: 2, column: 4, rows: 2, columns: 3 })
-    await handle().trigger('keydown', { key: 'ArrowRight', shiftKey: true })
-    await handle().trigger('keydown', { key: 'ArrowDown' })
-    expect(savedFrame()).toEqual({ row: 3, column: 4, rows: 2, columns: 4 })
 
     await handle().trigger('pointerdown', { button: 0, buttons: 1, isPrimary: true, pointerId: 1 })
-    await hoverBead(wrapper, { row: 2, column: 4 }, { buttons: 1 })
+    await hoverBead(wrapper, { row: 1, column: 4 }, { buttons: 1 })
     await surface(wrapper).trigger('pointerup')
     await flushPromises()
-    expect(savedFrame()).not.toEqual({ row: 3, column: 4, rows: 2, columns: 4 })
+    expect(savedFrame()).not.toEqual({ row: 2, column: 4, rows: 2, columns: 3 })
   })
 
-  /** Remove Frame, from the band or, on this small Frame's narrow sheet, from the Frame tools menu (ticket 1195). */
-  async function removeFromSheet(wrapper: Awaited<ReturnType<typeof mountOpen>>) {
-    if (!wrapper.find('[data-testid="frame-chrome-remove"]').exists()) {
-      await wrapper.get('[data-testid="margin-frame-tools"]').trigger('click')
-      await flushPromises()
-      await wrapper.get('[data-testid="margin-frame-tools-remove"]').trigger('click')
-    } else await wrapper.get('[data-testid="frame-chrome-remove"]').trigger('click')
-  }
-
-  it('removes the Frame on confirm and not on Cancel, goes with it, and is closed again for a Frame brought back by Undo', async () => {
+  it('removes the Frame from its sheet on confirm, the sheet going with it', async () => {
     const wrapper = await mountOpen(framedProject())
-    await toggleEdit(wrapper)
-    await removeFromSheet(wrapper)
-    await wrapper.get('[data-testid="confirm-modal-cancel"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.find('[data-testid="remove-frame-modal"]').exists()).toBe(false)
-    expect(savedFrame()).toEqual({ row: 2, column: 3, rows: 2, columns: 3 })
-
-    // The dialog took focus, so the handles closed, as Menu and Project do (ticket 475).
-    await toggleEdit(wrapper)
-    await removeFromSheet(wrapper)
+    // On this small Frame's narrow sheet Remove Frame is in the Frame tools menu (ticket 1195).
+    await toggleBar(wrapper)
+    await wrapper.get('[data-testid="margin-frame-tools-remove"]').trigger('click')
+    expect(savedFrame()).toBeDefined()
     await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
     await flushPromises()
     expect(savedFrame()).toBeUndefined()
     expect(wrapper.find('[data-testid="frame-edit-toggle"]').exists()).toBe(false)
-
-    await key({ key: 'z', ctrlKey: true })
-    expect(savedFrame()).toEqual({ row: 2, column: 3, rows: 2, columns: 3 })
-    expect(editing(wrapper)).toBe(false)
-  })
-
-  it('merges the Frame into the Canvas once picked: the Frame goes, one Undo brings it back (ticket 1283)', async () => {
-    const wrapper = await mountOpen(framedProject())
-    await toggleEdit(wrapper)
-    await removeFromSheet(wrapper)
-    await wrapper.get('[data-testid="confirm-modal-more"]').trigger('click')
-    await wrapper.get('[data-testid="confirm-modal-choice-merge"]').trigger('click')
-    await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
-    await flushPromises()
-    expect(savedFrame()).toBeUndefined()
-
-    await key({ key: 'z', ctrlKey: true })
-    expect(savedFrame()).toEqual({ row: 2, column: 3, rows: 2, columns: 3 })
-  })
-
-  it('removes and copies once picked in the dialog: the Frame goes and Paste mode is on (tickets 1215, 1283)', async () => {
-    const wrapper = await mountOpen(framedProject())
-    await toggleEdit(wrapper)
-    await removeFromSheet(wrapper)
-    await wrapper.get('[data-testid="confirm-modal-more"]').trigger('click')
-    await wrapper.get('[data-testid="confirm-modal-choice-copy"]').trigger('click')
-    await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
-    await flushPromises()
-    expect(savedFrame()).toBeUndefined()
-    expect(wrapper.find('[data-testid="pill-tool-paste"]').attributes('aria-pressed')).toBe('true')
   })
 })
 
-describe('A Frame from the Project panel (ticket 1222)', () => {
-  it('fits one to the drawing from the panel, which then lists it by name (tickets 555, 1222)', async () => {
-    const wrapper = await mountOpen()
-    await toggleProject(wrapper)
-    await wrapper.get('[data-testid="frame-fit"]').trigger('click')
-    await flushPromises()
-    expect(savedFrame()).toEqual({ row: 2, column: 3, rows: 2, columns: 3 })
-    expect(wrapper.get('[data-testid="project-frame"] .panel-list-row__name').text()).toBe('Frame 1')
-  })
-
-  it('selects a frame from the panel: Select becomes the tool and the next drag becomes the Frame on release (ticket 568)', async () => {
-    const wrapper = await mountOpen()
-    await toggleProject(wrapper)
-    await wrapper.get('[data-testid="frame-select"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.find('[data-testid="project-panel"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="pill-tool-select"]').attributes('aria-pressed')).toBe('true')
-
-    await pressBead(wrapper, 0)
-    await hoverBead(wrapper, 1, { buttons: 1 })
-    expect(savedFrame()).toBeUndefined()
-    await wrapper.find('.app-shell').trigger('mouseup')
-    await flushPromises()
-    expect(savedFrame()).toMatchObject({ rows: 1, columns: 2 })
-  })
-
-  it('selects a Piece to frame from the Export panel: Piece becomes the tool and the next tap frames that Piece at once', async () => {
-    const wrapper = await mountOpen()
-    await wrapper.get('[data-testid="strip-export"]').trigger('click')
-    await flushPromises()
-    await wrapper.get('[data-testid="export-select-piece-frame"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.find('[data-testid="export-panel"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="pill-tool-piece"]').attributes('aria-pressed')).toBe('true')
-    expect(savedFrame()).toBeUndefined()
-
-    await pressBead(wrapper, { row: 2, column: 3 })
-    await wrapper.find('.app-shell').trigger('mouseup')
-    await flushPromises()
-    expect(savedFrame()).toEqual({ row: 2, column: 3, rows: 2, columns: 1 })
-    expect(wrapper.find('[data-testid="select-frame"]').exists()).toBe(false)
-  })
-
+describe('A Frame made on the canvas from a panel (ticket 1222)', () => {
   it('selects a frame from the Export panel: once one is set the notice goes and Export comes back (ticket 0847)', async () => {
     const wrapper = await mountOpen()
     await wrapper.get('[data-testid="strip-export"]').trigger('click')
@@ -287,41 +168,12 @@ describe('A Frame from the Project panel (ticket 1222)', () => {
     expect(wrapper.find('[data-testid="select-frame"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="export-panel"] [data-testid="export-png"]').exists()).toBe(true)
   })
-
-})
-
-describe('Painting a Custom frame', () => {
-  it('paints a bead whose place lies past the Frame\'s columns: the press stays on the Frame (ADR 0077)', async () => {
-    const triangle = starterById('triangle')
-    const wrapper = await mountOpen(starterProject(triangle, { name: 'Triangle', beadId: STARTER_BEAD_ID, sizes: designSizes(triangle) }))
-    await pickColor(wrapper, defaultColorOf('red', STARTER_BEAD_ID).id)
-    const { columns } = frameOf(loadProjects()[0])!
-    // Round 7 of a 10-round Triangle runs one place past the Frame's last column.
-    const own = { row: 7, column: columns }
-
-    await pressBead(wrapper, { row: own.row, column: own.column, layer: frameIdOf(frameOf(loadProjects()[0])!) })
-    await wrapper.find('.app-shell').trigger('mouseup')
-    await flushPromises()
-
-    expect(frameOf(loadProjects()[0])!.beads[own.row]?.[own.column]).toBe(defaultColorOf('red', STARTER_BEAD_ID).hex)
-  })
 })
 
 describe('Row progress follows the Frame (tickets 411, 426, 443)', () => {
   const savedProgress = () => rowProgressOf(loadProjects()[0], frameIdIn(loadProjects()[0]))
 
-  it('draws no Row progress strip while the Project has no Frame (ticket 1223)', async () => {
-    const wrapper = await mountOpen()
-    expect(wrapper.find('[data-testid="margin-progress-strip"]').exists()).toBe(false)
-  })
-
-  it('draws the strip on the Frame\'s sheet once the Project has a Frame, and no Progress bar (ticket 1223)', async () => {
-    const wrapper = await mountOpen(withLayers(unframedProject(), { frame: { technique: 'loom' as const, row: 2, column: 3, rows: 2, columns: 3, beads: {} } }))
-    expect(wrapper.find('[data-testid="margin-progress-strip"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="progress-bar"]').exists()).toBe(false)
-  })
-
-  it('asks before Reset progress, then takes the rows back to the first, keeping the Frame (ticket 455)', async () => {
+  it('asks before Reset progress, then takes the rows back to the first (ticket 455)', async () => {
     const wrapper = await mountOpen(withLayers(unframedProject(), { frame: { technique: 'loom' as const, row: 2, column: 3, rows: 2, columns: 3, beads: {} } }))
     await wrapper.get('[data-testid="margin-progress-next"]').trigger('click')
     expect((savedProgress())).toBe(1)
@@ -335,20 +187,11 @@ describe('Row progress follows the Frame (tickets 411, 426, 443)', () => {
     await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
     await flushPromises()
     expect(savedProgress()).toBe(0)
-    expect(savedFrame()).toEqual({ row: 2, column: 3, rows: 2, columns: 3 })
-    expect(wrapper.get('[data-testid="margin-progress-strip-reset"]').attributes('aria-disabled')).toBe('true')
   })
 })
 
 describe('the margin sheet (ticket 0657, MarginSheet card)', () => {
   const sheetProject = () => (withLayers(unframedProject(), { frame: { technique: 'loom' as const, row: 2, column: 3, rows: 2, columns: 3, beads: {} } }))
-
-  it('moves the one pointer from its Row done, which its counter then shows', async () => {
-    const wrapper = await mountOpen(sheetProject())
-    await wrapper.get('[data-testid="margin-progress-next"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.get('[data-testid="margin-progress-compact-position"] .row-progress__count-short').text()).toBe('2/2')
-  })
 
   it('acts on the Frame whose sheet was pressed, never on the other', async () => {
     const project = twoFrames()

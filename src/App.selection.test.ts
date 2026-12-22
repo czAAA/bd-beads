@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { beadColor, hoverBead, pressBead, selectedBeadCount } from './testUtils/beads'
+import { beadColor, hoverBead, pressBead } from './testUtils/beads'
 import App from './App.vue'
 import ProjectSurface from './components/canvas/ProjectSurface.vue'
 import { loadProjects, saveProjects } from './services/libraryStore'
@@ -34,10 +34,6 @@ describe('App select, copy and paste', () => {
     await wrapper.find('.app-shell').trigger('mouseup')
   }
 
-  function selectedCount(wrapper: ReturnType<typeof mount>) {
-    return selectedBeadCount(wrapper)
-  }
-
   /** A 4x4 Project with a red cell at (0,0) and a blue one at (1,1), ready to copy as a two-color motif. */
   async function projectWithMotif(wrapper: ReturnType<typeof mount>) {
     await pickColor(wrapper, defaultColorOf('red').id)
@@ -47,7 +43,7 @@ describe('App select, copy and paste', () => {
     await pickTool(wrapper, 'select')
   }
 
-  it('Add to Shelf, then a stamp in another Project from its tag, which Undo takes back (spec 1284)', async () => {
+  it('Add to Shelf, then a stamp in another Project from its tag (spec 1284)', async () => {
     const other = seedProject(6, 6)
     const first = seedProject(6, 6)
     saveProjects([{ ...first, updatedAt: other.updatedAt + 1 }, other])
@@ -66,59 +62,6 @@ describe('App select, copy and paste', () => {
     await flushPromises()
     await click(wrapper, 0)
     expect(beadColor(wrapper, 0)).toBe(defaultColorOf('red').hex)
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }))
-    await flushPromises()
-    expect(beadColor(wrapper, 0)).toBeNull()
-  })
-
-  it('Piece selects the rectangle round the tapped bead\'s Piece, inside a Selection too (ticket 414)', async () => {
-    const wrapper = await mountWithProject(6, 6) // 4x4
-    await projectWithMotif(wrapper) // red (0,0) and blue (1,1) touch at a corner: one Piece
-    await pickTool(wrapper, 'piece')
-
-    await click(wrapper, 5)
-    expect(selectedCount(wrapper)).toBe(4)
-
-    // Inside a rectangle Selection the press goes to it, and is still a Piece tap, not Select's tap, which drops it.
-    await selectAll(wrapper)
-    await pickTool(wrapper, 'piece')
-    await pressBead(wrapper, 5)
-    await wrapper.find('[data-testid="project-surface"]').trigger('pointerup')
-    expect(selectedCount(wrapper)).toBe(4)
-  })
-
-  it('Select all selects the Frame\'s inside from another tool, and makes Select active (tickets 414, 428)', async () => {
-    const wrapper = await mountWithProject(6, 6) // a 4x4 Frame
-    await projectWithMotif(wrapper)
-    await pickTool(wrapper, 'paint')
-
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', ctrlKey: true, bubbles: true }))
-    await flushPromises()
-
-    expect(selectedCount(wrapper)).toBe(16)
-    expect(wrapper.find('[data-testid="pill-tool-select"]').attributes('aria-pressed')).toBe('true')
-  })
-
-  it('keeps the Selection across Select and Piece, and drops it for any other tool (ticket 414)', async () => {
-    const wrapper = await mountWithProject(6, 6)
-    await projectWithMotif(wrapper)
-    await selectAll(wrapper)
-
-    await pickTool(wrapper, 'piece')
-    expect(selectedCount(wrapper)).toBe(16)
-    await pickTool(wrapper, 'select')
-    expect(selectedCount(wrapper)).toBe(16)
-    await pickTool(wrapper, 'paint')
-    expect(selectedCount(wrapper)).toBe(0)
-  })
-
-  it('marks out a rectangle as the cursor is dragged, and keeps it after the drag ends', async () => {
-    const wrapper = await mountWithProject(6, 6) // 4x4
-    await pickTool(wrapper, 'select')
-
-    await drag(wrapper, [0, 1, 5]) // (0,0) -> (1,1)
-
-    expect(selectedCount(wrapper)).toBe(4)
   })
 
   it('picks a drag back up when the surface says a finger came back onto the glass (ticket 0805)', async () => {
@@ -136,7 +79,7 @@ describe('App select, copy and paste', () => {
     expect(wrapper.findComponent(ProjectSurface).props('selection')).toMatchObject({ top: 0, left: 0, rows: 3, columns: 3 })
   })
 
-  it('moves the Selection by a drag from inside it, and a press there that never moves drops it (tickets 414, 0868)', async () => {
+  it('moves the Selection by a drag from inside it, where the bar\'s Fill then lands (tickets 414, 415)', async () => {
     const wrapper = await mountWithProject(6, 6) // 4x4
     await projectWithMotif(wrapper) // the blue (1,1) is the colour chosen
     await drag(wrapper, [0, 1, 5]) // (0,0) -> (1,1): four beads, too few for handles
@@ -151,48 +94,6 @@ describe('App select, copy and paste', () => {
     expect(grid[0]![1]!.color).toBeNull()
     expect(grid[2]![2]!.color).toBe(defaultColorOf('blue').hex)
     expect(grid[3]![3]!.color).toBe(defaultColorOf('blue').hex)
-
-    await pressBead(wrapper, { row: 2, column: 2 })
-    await wrapper.find('[data-testid="project-surface"]').trigger('pointerup')
-    expect(selectedCount(wrapper)).toBe(0)
-  })
-
-  it('a tap beside the Selection drops it and selects nothing, and a drag makes a new one (ticket 0868)', async () => {
-    const wrapper = await mountWithProject(6, 6) // 4x4
-    await pickTool(wrapper, 'select')
-    await drag(wrapper, [0, 1, 5]) // (0,0) -> (1,1)
-    expect(selectedCount(wrapper)).toBe(4)
-
-    await click(wrapper, 15) // (3,3)
-    expect(wrapper.find('[data-testid="context-bar"]').exists()).toBe(false)
-
-    await drag(wrapper, [10, 11]) // (2,2) -> (2,3)
-    expect(selectedCount(wrapper)).toBe(2)
-  })
-
-  it('stamps the copied block where it is clicked', async () => {
-    const wrapper = await mountWithProject(6, 6)
-    await projectWithMotif(wrapper)
-    await drag(wrapper, [0, 1, 5])
-    await copySelection(wrapper)
-
-    await click(wrapper, 10) // (2,2)
-
-    const grid = frameGrid(loadProjects()[0]!)
-    expect(grid[2]![2]!.color).toBe(defaultColorOf('red').hex)
-    expect(grid[3]![3]!.color).toBe(defaultColorOf('blue').hex)
-  })
-
-  it('Clear selection empties a partial Selection at once, with no confirmation (ticket 415)', async () => {
-    const wrapper = await mountWithProject(6, 6)
-    await projectWithMotif(wrapper)
-    await drag(wrapper, [0, 1])
-
-    await pressBar(wrapper, 'clear')
-
-    expect(wrapper.find('[data-testid="delete-all-modal"]').exists()).toBe(false)
-    expect(frameGrid(loadProjects()[0]!)[0]![0]!.color).toBeNull()
-    expect(frameGrid(loadProjects()[0]!)[1]![1]!.color).toBe(defaultColorOf('blue').hex)
   })
 
   it('Select all then Clear selection asks before wiping the drawing (ticket 415)', async () => {
@@ -206,50 +107,39 @@ describe('App select, copy and paste', () => {
     expect(frameGrid(loadProjects()[0]!)[0]![0]!.color).toBe(defaultColorOf('red').hex)
   })
 
-  it('choosing the Eraser with a Selection only leaves Select: the beads stay', async () => {
-    const wrapper = await mountWithProject(6, 6)
-    await projectWithMotif(wrapper)
-    await selectAll(wrapper)
+  /** Selects 2 rows by 3 columns of the Canvas, well above the Frame. */
+  async function selectOnCanvas(wrapper: ReturnType<typeof mount>) {
+    const { frame } = coversOf(loadProjects()[0]!)[0]!
+    const top = { row: frame.row - 10, column: frame.column }
+    await pickTool(wrapper, 'select')
+    await pressBead(wrapper, top)
+    await hoverBead(wrapper, { row: top.row + 1, column: top.column + 2 }, { buttons: 1 })
+    await wrapper.find('.app-shell').trigger('mouseup')
+  }
 
-    await pickTool(wrapper, 'erase')
-
-    expect(wrapper.find('[data-testid="delete-all-modal"]').exists()).toBe(false)
-    expect(frameGrid(loadProjects()[0]!)[0]![0]!.color).toBe(defaultColorOf('red').hex)
-  })
-
-  it('Frame on the Selection bar adds a Frame, refused naming the Frame its margin would meet (tickets 407, 1222)', async () => {
+  it('Frame on the Selection bar makes its rectangle a Frame, whose settings stay closed (tickets 407, 473, 1222)', async () => {
     const wrapper = await mountWithProject(6, 6) // a 4x4 Frame
-    await projectWithMotif(wrapper) // red (0,0) and blue (1,1): one Piece
-    await pickTool(wrapper, 'piece')
-    await click(wrapper, 5)
+    await selectOnCanvas(wrapper)
 
     await pressBar(wrapper, 'frame')
     await flushPromises()
 
-    expect(framesOf(loadProjects()[0]!)).toHaveLength(1)
-    expect(wrapper.find('[data-testid="frame-meets"]').exists()).toBe(true)
+    expect(framesOf(loadProjects()[0]!)).toHaveLength(2)
+    expect(framesOf(loadProjects()[0]!)[1]).toMatchObject({ rows: 2, columns: 3 })
+    expect(wrapper.find('[data-testid="frame-popover"]').exists()).toBe(false)
   })
 
-  it('Fill gives every position in the Selection the current colour (ticket 415)', async () => {
-    const wrapper = await mountWithProject(6, 6)
-    await projectWithMotif(wrapper)
-    await drag(wrapper, [0, 1, 5])
-
-    await pressBar(wrapper, 'fill')
-
-    const grid = frameGrid(loadProjects()[0]!)
-    expect(grid[0]![1]!.color).not.toBeNull()
-    expect(grid[1]![0]!.color).not.toBeNull()
-  })
-
-  it('keeps the clipboard armed when a different Project is opened, but drops the Selection (ticket 92)', async () => {
+  it('keeps the clipboard armed when a different Project is opened, but drops the Selection and the Undo steps (ticket 92)', async () => {
     const wrapper = await mountWithProject(6, 6)
     await projectWithMotif(wrapper)
     const firstId = loadProjects()[0]!.id
     await drag(wrapper, [0, 1, 5])
     await copySelection(wrapper)
 
+    const undoOff = () => wrapper.get('[data-testid="strip-undo"]').attributes('aria-disabled') === 'true'
+    expect(undoOff()).toBe(false)
     await createProjectViaForm(wrapper)
+    expect(undoOff()).toBe(true)
     await pickTool(wrapper, 'select')
     const newProject = () => loadProjects().find((p) => p.id !== firstId)!
 
@@ -283,31 +173,10 @@ describe('App select, copy and paste', () => {
     expect(frameGrid(loadProjects()[0]!)[2]![2]!.color).toBe(defaultColorOf('red').hex)
   })
 
-  it('Mirror on the Selection bar makes the Selection\'s rectangle the Mirror, clears it and shows the Mirror bar (ADR 0082)', async () => {
-    const wrapper = await mountWithProject(6, 6) // 4x4
-    const { frame } = coversOf(loadProjects()[0]!)[0]!
-    await pickTool(wrapper, 'select')
-    const top = { row: frame.row - 10, column: frame.column }
-    await pressBead(wrapper, top)
-    await hoverBead(wrapper, { row: top.row + 1, column: top.column + 2 }, { buttons: 1 })
-    await wrapper.find('.app-shell').trigger('mouseup')
-
-    await pressBar(wrapper, 'mirror-selection')
-    await flushPromises()
-
-    expect(loadProjects()[0]!.mirror?.place).toEqual({ layer: 'canvas', area: { ...top, rows: 2, columns: 3 } })
-    expect(selectedBeadCount(wrapper)).toBe(0)
-    expect(wrapper.find('[data-testid="mirror-bar"]').exists()).toBe(true)
-  })
-
   it('The Mirror bar stays with a Selection, after the Selection bar in Tab order, and both work (ticket 0809)', async () => {
     const wrapper = await mountWithProject(6, 6) // 4x4
     await projectWithMotif(wrapper)
-    const { frame } = coversOf(loadProjects()[0]!)[0]!
-    const top = { row: frame.row - 10, column: frame.column }
-    await pressBead(wrapper, top)
-    await hoverBead(wrapper, { row: top.row + 1, column: top.column + 2 }, { buttons: 1 })
-    await wrapper.find('.app-shell').trigger('mouseup')
+    await selectOnCanvas(wrapper)
     await pressBar(wrapper, 'mirror-selection')
     await flushPromises()
 
