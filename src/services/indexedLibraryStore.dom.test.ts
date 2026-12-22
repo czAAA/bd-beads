@@ -92,6 +92,16 @@ const putRow = (storeName: 'projects' | 'meta', row: object) =>
 
 const putRecord = (record: object) => putRow('projects', record)
 
+/** A record a newer build wrote. */
+const newerRecord = (id: string) => ({ id, format: RECORD_FORMAT + 1, stored: '{"future":true}', stamp: 'x', summary: null })
+
+/** The old library with the Project `id` damaged: its Technique is known, its beads are gone. */
+function damageInOldLibrary(id: string): void {
+  const library = JSON.parse(localStorage.getItem(STORAGE_KEY)!) as { patterns: { id: string }[] }
+  const patterns = library.patterns.map((stored) => (stored.id === id ? { id, technique: 'loom' } : stored))
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...library, patterns }))
+}
+
 beforeEach(() => {
   localStorage.clear()
   globalThis.indexedDB = new IDBFactory()
@@ -201,6 +211,29 @@ describe('the library in IndexedDB', () => {
     expect(names((await second.store.reread(held, () => false, ['project-Owl'])).changed)).toEqual(['project-Owl'])
   })
 
+  it("does not take a Project it saved, reread or unsealed itself for another tab's change", async () => {
+    const { store } = await startTab()
+    const fox = makeProject('Fox')
+    await store.save([{ project: fox, knownStored: false }], [])
+    expect((await store.reread([fox], () => false)).changed).toEqual([])
+
+    const { store: other } = await startTab()
+    const reread = (await other.reread([], () => false)).changed
+    expect(names(reread)).toEqual(['project-Fox'])
+    expect((await other.reread(reread, () => false)).changed).toEqual([])
+
+    const unsealed = other.unseal(other.open(() => true).sealed[0]!)
+    expect((await other.reread([unsealed], () => false)).changed).toEqual([])
+  })
+
+  it('keeps the Projects of a device that lost its localStorage', async () => {
+    const { store } = await startTab()
+    await store.save([{ project: makeProject('Fox'), knownStored: false }], [])
+    localStorage.clear()
+
+    expect(names((await startTab()).store.open(() => false).projects)).toEqual(['project-Fox'])
+  })
+
   it('does not write back a Project the library knew as stored whose record is gone, and says so', async () => {
     const { store } = await startTab()
     const fox = makeProject('Fox')
@@ -233,13 +266,7 @@ describe('the library in IndexedDB', () => {
   it('leaves a record of a format it does not know alone: not listed, not counted, not written, not deleted', async () => {
     const { store } = await startTab()
     await store.save([{ project: makeProject('Fox'), knownStored: false }], [])
-    await putRecord({
-      id: 'project-Newer',
-      format: RECORD_FORMAT + 1,
-      stored: '{"future":true}',
-      stamp: 'x',
-      summary: null,
-    })
+    await putRecord(newerRecord('project-Newer'))
 
     const next = createBrowserLibraryStore()
     expect(await next.count()).toBe(1)
@@ -257,11 +284,7 @@ describe('the library in IndexedDB', () => {
     await next.save([], ['project-Newer'])
 
     const rows = await records()
-    expect(rows.find((row) => row.id === 'project-Newer')).toMatchObject({
-      format: RECORD_FORMAT + 1,
-      stored: '{"future":true}',
-      stamp: 'x',
-    })
+    expect(rows.find((row) => row.id === 'project-Newer')).toEqual(newerRecord('project-Newer'))
   })
 
   it.each(Array.from({ length: RECORD_FORMAT }, (_none, index) => index + 1))('opens a record of format %i from the stored-data fixtures as the Project it holds', async (format) => {
@@ -419,6 +442,24 @@ describe('the copy of the old library', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBe(written)
     expect(byId(second.store.open(() => false).projects)).toEqual([fox, owl])
   })
+
+  it('does not bring back a Project removed between a copy that failed at its end and the next start', async () => {
+    saveProjects([makeProject('Fox'), makeProject('Owl')])
+    const write = Storage.prototype.setItem
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === MOVED_FLAG) throw new DOMException('full', 'QuotaExceededError')
+      write.call(this, key, value)
+    })
+    const first = await startTab()
+    expect(names(await records())).toEqual(['project-Fox', 'project-Owl'])
+    await first.store.save([], ['project-Owl'])
+    set.mockRestore()
+
+    const second = await startTab()
+
+    expect(localStorage.getItem(MOVED_FLAG)).toBe('1')
+    expect(names(second.store.open(() => false).projects)).toEqual(['project-Fox'])
+  })
 })
 
 describe('the old library taken in', () => {
@@ -436,6 +477,35 @@ describe('the old library taken in', () => {
 
     expect(names(store.open(() => false).projects)).toEqual(['project-Fox', 'project-Owl'])
     expect(localStorage.getItem(STORAGE_KEY)).toBe(before)
+  })
+
+  it('takes in what an older build saves on a device that had no old library', async () => {
+    await startTab()
+    oldKeyHolds(fox(1_700_000_000_000))
+
+    expect(names((await startTab()).store.open(() => false).projects)).toEqual(['project-Fox'])
+  })
+
+  it('leaves out a damaged Project, and the library still opens', async () => {
+    oldKeyHolds(fox(1_700_000_000_000))
+    await startTab()
+    oldKeyHolds(fox(1_800_000_000_000), makeProject('Owl'))
+    damageInOldLibrary('project-Owl')
+
+    const [opened, ...others] = (await startTab()).store.open(() => false).projects
+
+    expect(lastSaved(opened!)).toBe(1_800_000_000_000)
+    expect(others).toEqual([])
+  })
+
+  it('leaves a record of a format it does not know alone', async () => {
+    await startTab()
+    await putRecord(newerRecord('project-Fox'))
+    oldKeyHolds(fox(1_800_000_000_000))
+
+    await startTab()
+
+    expect(await records()).toEqual([newerRecord('project-Fox')])
   })
 
   it('takes in a Project changed there when its last save is newer than the record', async () => {
@@ -463,8 +533,19 @@ describe('the old library taken in', () => {
     const first = await startTab()
     await first.store.save([], ['project-Owl'])
     expect(names((await startTab()).store.open(() => false).projects)).toEqual(['project-Fox'])
-    oldKeyHolds(fox(1_700_000_000_000))
+    oldKeyHolds(fox(1_800_000_000_000), makeProject('Owl'))
     expect(names((await startTab()).store.open(() => false).projects)).toEqual(['project-Fox'])
+    oldKeyHolds(fox(1_800_000_000_000))
+    expect(names((await startTab()).store.open(() => false).projects)).toEqual(['project-Fox'])
+  })
+
+  // The digest is stored: computed another way, it would no longer match on any device that moved.
+  it('does not bring back removed Projects of an old library an earlier build remembered', async () => {
+    await startTab()
+    localStorage.setItem(STORAGE_KEY, libraryV5)
+    await putRow('meta', { key: 'old-library', digest: '2484-18gnt31ojko', projects: {} })
+
+    expect((await startTab()).store.open(() => false).projects).toEqual([])
   })
 
   it('changes nothing for an unreadable or missing old value', async () => {
@@ -496,7 +577,6 @@ describe('the old library taken in', () => {
     const stopOther = (await startTab()).store.onOutsideChange(heardByOther)
     oldKeyHolds(fox(1_700_000_000_000), makeProject('Owl'))
 
-    window.dispatchEvent(new StorageEvent('storage', { key: 'openbeads:other' }))
     window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }))
     await vi.waitFor(() => expect(heard).toHaveBeenCalledWith(['project-Owl']))
 
@@ -587,7 +667,7 @@ describe('the old library removed (ticket 1023)', () => {
     const first = Date.now() + 100 * DAY
 
     expect(await startsAt(first, 12)).not.toContain(true)
-    expect((await remembered())!.since).toBe(first)
+    expect(await remembered()).toMatchObject({ since: first, starts: 12 })
     expect(await startsAt(first + 14 * DAY, 1)).toEqual([true])
   })
 
@@ -622,6 +702,16 @@ describe('the old library removed (ticket 1023)', () => {
 
     expect(await startsAt(late(), 12)).not.toContain(true)
     expect(localStorage.getItem(STORAGE_KEY)).toBe('{not json')
+  })
+
+  it('keeps an old library holding a damaged Project', async () => {
+    oldKeyHolds(fox(), makeProject('Owl'))
+    damageInOldLibrary('project-Owl')
+    const damaged = localStorage.getItem(STORAGE_KEY)
+    await startCounted()
+
+    expect(await startsAt(late(), 12)).not.toContain(true)
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(damaged)
   })
 
   it('keeps an old library holding a Project of a Technique this build does not know', async () => {
@@ -664,14 +754,38 @@ describe('the old library removed (ticket 1023)', () => {
     expect(names(loadProjects())).toEqual(['project-Fox', 'project-Owl'])
   })
 
-  it('deletes the old-name copy with it', async () => {
-    localStorage.setItem(OLD_NAME_KEY, libraryV5)
+  it.each([
+    ['version 1', libraryV1],
+    ['version 5', libraryV5],
+  ])('deletes the old-name copy of a %s library with it', async (_label, fixture) => {
+    localStorage.setItem(OLD_NAME_KEY, fixture)
     await startCounted()
 
     expect(await startsAt(late(), 9)).toContain(true)
 
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
     expect(localStorage.getItem(OLD_NAME_KEY)).toBeNull()
+  })
+
+  it('deletes an old-name copy holding an older save with it', async () => {
+    oldKeyHolds(fox(1_700_000_000_000))
+    localStorage.setItem(OLD_NAME_KEY, localStorage.getItem(STORAGE_KEY)!)
+    oldKeyHolds(fox(1_900_000_000_000))
+    await startCounted()
+
+    expect(await startsAt(late(), 9)).toContain(true)
+
+    expect(localStorage.getItem(OLD_NAME_KEY)).toBeNull()
+  })
+
+  it('keeps an old-name copy this build cannot read', async () => {
+    oldKeyHolds(fox())
+    localStorage.setItem(OLD_NAME_KEY, '{not json')
+    await startCounted()
+
+    expect(await startsAt(late(), 9)).toContain(true)
+
+    expect(localStorage.getItem(OLD_NAME_KEY)).toBe('{not json')
   })
 
   it('keeps an old-name copy holding a newer save, and never copies it forward again', async () => {
@@ -699,8 +813,12 @@ describe('tabs of the same build', () => {
     const stop = second.store.onOutsideChange(heardThere)
     const stopHere = first.store.onOutsideChange(heardHere)
 
-    await first.store.save([{ project: makeProject('Fox'), knownStored: false }], ['project-Owl'])
-    await vi.waitFor(() => expect(heardThere).toHaveBeenCalledWith(['project-Fox', 'project-Owl']))
+    await first.store.save([{ project: makeProject('Fox'), knownStored: false }], [])
+    await vi.waitFor(() => expect(heardThere).toHaveBeenLastCalledWith(['project-Fox']))
+    await first.store.save([{ project: makeProject('Owl'), knownStored: false }], ['project-Fox'])
+    await vi.waitFor(() => expect(heardThere).toHaveBeenLastCalledWith(['project-Owl', 'project-Fox']))
+    await first.store.save([], ['project-Owl'])
+    await vi.waitFor(() => expect(heardThere).toHaveBeenLastCalledWith(['project-Owl']))
 
     expect(heardHere).not.toHaveBeenCalled()
     stop()
@@ -714,6 +832,9 @@ describe('tabs of the same build', () => {
     second.store.onOutsideChange(heard)()
 
     await first.store.save([{ project: makeProject('Fox'), knownStored: false }], [])
+    saveProjects([makeProject('Owl')])
+    window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }))
+    document.dispatchEvent(new Event('visibilitychange'))
     await new Promise((resolve) => setTimeout(resolve, 20))
 
     expect(heard).not.toHaveBeenCalled()
@@ -733,6 +854,21 @@ describe('tabs of the same build', () => {
 
     expect(heard).toHaveBeenCalledWith(undefined)
     stop()
+  })
+
+  it('saves and still rereads when shown again where the browser has no channel between tabs', async () => {
+    vi.stubGlobal('BroadcastChannel', undefined)
+    const { store } = await startTab()
+    const heard = vi.fn()
+    const stop = store.onOutsideChange(heard)
+
+    await store.save([{ project: makeProject('Fox'), knownStored: false }], [])
+    document.dispatchEvent(new Event('visibilitychange'))
+
+    expect(names(await records())).toEqual(['project-Fox'])
+    expect(heard).toHaveBeenCalledWith(undefined)
+    stop()
+    vi.unstubAllGlobals()
   })
 })
 
@@ -754,7 +890,8 @@ describe('a device that would not open or never moved', () => {
     vi.unstubAllGlobals()
   })
 
-  it('keeps the library in localStorage where the browser refuses to open the database', async () => {
+  it('keeps the library in localStorage, without waiting, where the browser refuses to open the database', async () => {
+    vi.useFakeTimers()
     saveProjects([makeProject('Fox')])
     vi.spyOn(indexedDB, 'open').mockImplementation(() => {
       throw new DOMException('refused', 'SecurityError')
@@ -877,6 +1014,22 @@ describe('the closing note', () => {
 
     expect(noteOf()).toEqual({ projects: {}, removed: ['project-Fox'] })
     await Promise.all([removing, writing])
+    // Left there, it would remove a Project the maker has since brought back.
+    expect(noteOf()).toBeNull()
+  })
+
+  it('does not note a removal the browser refused, so the Project is still there at the next start', async () => {
+    const { store } = await startTab()
+    await store.save([{ project: makeProject('Fox'), knownStored: false }], [])
+    const refused = vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementation(() => {
+      throw new DOMException('refused', 'UnknownError')
+    })
+    await expect(store.save([], ['project-Fox'])).rejects.toBeDefined()
+    refused.mockRestore()
+
+    store.noteClosing()
+
+    expect(names((await startTab()).store.open(() => false).projects)).toEqual(['project-Fox'])
   })
 
   it('leaves a Project too large for the note to the write already started, and still notes the others', async () => {
@@ -901,19 +1054,63 @@ describe('the closing note', () => {
     expect(names(await records())).toEqual(['project-Big', 'project-Small'])
   })
 
+  /** Leaves a note behind, as a page that closed with these writes under way. */
+  const leaveNote = (projects: readonly Project[], removed: readonly string[] = []) =>
+    localStorage.setItem(
+      CLOSING_NOTE_KEY,
+      JSON.stringify({
+        projects: Object.fromEntries(projects.map((project) => [project.id, { stored: JSON.stringify(encodeProject(project)), at: lastSaved(project) }])),
+        removed,
+      }),
+    )
+
+  it.each([
+    ['a newer save', 1_800_000_000_000],
+    ['the same last save, as a maker name filled in leaves it', 1_700_000_000_000],
+  ])('is written over a record at the next start when it holds %s', async (_label, updatedAt) => {
+    const { store } = await startTab()
+    await store.save([{ project: makeProject('Fox', 1_700_000_000_000), knownStored: false }], [])
+    const noted: Project = { ...makeProject('Fox', updatedAt), makerName: 'Ada' }
+    leaveNote([noted])
+
+    expect((await startTab()).store.open(() => false).projects).toEqual([noted])
+  })
+
+  it('is kept when its write is refused, and written at the next try', async () => {
+    await startTab()
+    leaveNote([makeProject('Fox')])
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementationOnce(() => {
+      throw new DOMException('refused', 'QuotaExceededError')
+    })
+
+    expect(names((await startTab()).store.open(() => false).projects)).toEqual(['project-Fox'])
+  })
+
+  it('writes and removes nothing where the record is of a format this build does not know', async () => {
+    await startTab()
+    const newer = [newerRecord('project-Fox'), newerRecord('project-Owl')]
+    for (const record of newer) await putRecord(record)
+    leaveNote([makeProject('Fox')], ['project-Owl'])
+
+    await startTab()
+
+    expect(await records()).toEqual(newer)
+  })
+
+  it.each(['{not json', '{"id":"project-Owl"}'])('skips a damaged entry, %s, and the library still opens', async (stored) => {
+    const { store } = await startTab()
+    await store.save([{ project: makeProject('Fox'), knownStored: false }], [])
+    localStorage.setItem(CLOSING_NOTE_KEY, JSON.stringify({ projects: { 'project-Owl': { stored, at: 1_800_000_000_000 } }, removed: [] }))
+
+    expect(names((await startTab()).store.open(() => false).projects)).toEqual(['project-Fox'])
+  })
+
   it('is written into the records at the next start, then cleared, before the library loads', async () => {
     const { store } = await startTab()
     const fox = makeProject('Fox', 1_700_000_000_000)
     const owl = makeProject('Owl')
     await store.save([{ project: owl, knownStored: false }], [])
-    const stored = JSON.stringify(encodeProject(fox))
-    localStorage.setItem(
-      CLOSING_NOTE_KEY,
-      JSON.stringify({
-        projects: { 'project-Fox': { stored, at: lastSaved(fox) } },
-        removed: ['project-Owl'],
-      }),
-    )
+    leaveNote([fox], ['project-Owl'])
 
     const next = await startTab()
 
@@ -926,7 +1123,7 @@ describe('the closing note', () => {
     const { store } = await startTab()
     const [fox, owl] = [makeProject('Fox'), makeProject('Owl')]
     await store.save([fox, owl].map((project) => ({ project, knownStored: false })), [])
-    localStorage.setItem(CLOSING_NOTE_KEY, JSON.stringify({ projects: {}, removed: [owl.id] }))
+    leaveNote([], [owl.id])
 
     const next = await startTab()
 
@@ -939,15 +1136,7 @@ describe('the closing note', () => {
     const { store } = await startTab()
     const newer = makeProject('Fox', 1_800_000_000_000)
     await store.save([{ project: newer, knownStored: false }], [])
-    const older = makeProject('Fox', 1_700_000_000_000)
-    const stored = JSON.stringify(encodeProject(withLayers(older, { name: 'Older' })))
-    localStorage.setItem(
-      CLOSING_NOTE_KEY,
-      JSON.stringify({
-        projects: { 'project-Fox': { stored, at: lastSaved(older) } },
-        removed: [],
-      }),
-    )
+    leaveNote([withLayers(makeProject('Fox', 1_700_000_000_000), { name: 'Older' })])
 
     const next = await startTab()
 
