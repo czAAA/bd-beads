@@ -113,7 +113,7 @@ function popoverOf(shown: Project, extra: Record<string, unknown> = {}): [Compon
     { id: 'remove', action: controlAction('remove-frame'), run: () => {} },
   ]
   const deps = controlDeps({ activeProject: () => shown, frame: () => frame })
-  return [inPanel(FramePopover, { project: shown, frame, items, deps, ...extra }, framePopover), {}]
+  return [inPanel(FramePopover, { project: shown, frame, actions: spyFrameActions(), items, deps, ...extra }, framePopover), {}]
 }
 /** Two Frames in the Project panel, "frames" unfolded (it folds once there are two). */
 const twoFramed = twoFrames()
