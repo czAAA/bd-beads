@@ -35,40 +35,32 @@ import {
 } from '../../domain/shelf'
 import type { Technique } from '../../domain/weave'
 import { plural } from '../../i18n/plural'
-import type { Locale, Translations } from '../../i18n/translations'
 import { loadColorCatalog } from '../../services/colorCatalogs'
 import type { ShelfStore } from '../../services/shelfStore'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
 import type { PasteRule } from '../tools/useSelectionGesture'
-import type { MessageTone, ToastAction } from '../ui/useToasts'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** The library's Shelf section, whose fold is kept on the device. */
 export const SHELF_SECTION_ID = 'library:shelf'
 
 /** What the Shelf needs from the app shell: its store, the open Project and Selection, Paste mode and the Messages. */
-export interface ShelfFlowDeps {
+export interface ShelfFlowDeps extends FlowDeps {
   store: ShelfStore
-  currentProject: () => Project | undefined
   selection: () => Selection | undefined
   /** Arms Paste mode with a block that lands by `rule` (none where there is no editor, as the Homepage). */
   arm?: (block: CopiedBlock, rule: PasteRule) => void
-  showToast: (id: string, text: string, tone?: MessageTone, action?: ToastAction) => void
-  messages: () => Translations
-  locale: () => Locale
   /** Hands Motifs over as one `.openbeads` file named so (ticket 1309), never through a Linked file; none where nothing saves files. */
   saveMotifs?: (motifs: Shelf, fileName: string) => Promise<boolean>
   /** Joins a made Project to the library, as an imported one does (ticket 1309's Open as Project); none where there is no library. */
   addProject?: (project: Project) => void
   /** Recently deleted (ticket 1318): told of a Motif Delete took off the Shelf, and of the one Undo brought back. */
   deleted?: { keep: (motif: Motif) => void; undo: (id: string) => void }
-  /** The dialog registry its question opens through (ticket 0618); its own when none is given. */
-  dialogs?: Dialogs
 }
 
 /** The Shelf (spec 1284; Shelf card): Add to Shelf, the tags' rename, move and delete, Paste from a tag and a file's
  * Shelf. Kept on the device, never in a Project's Undo. Deps are lazy. */
 export function useShelfFlow(deps: ShelfFlowDeps) {
-  const dialogs = deps.dialogs ?? useDialogs()
+  const dialogs = deps.dialogs
   /** The Motifs a file brought while this Shelf holds some, until the person answers. */
   const pendingImport = dialogs.question<{ incoming: Motif[]; mine: number }>('shelf-import')
   const shelf = shallowRef<Shelf>([])

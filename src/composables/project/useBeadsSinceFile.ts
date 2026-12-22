@@ -1,12 +1,11 @@
 import { computed, shallowRef, watch } from 'vue'
 import { changedBeadCount, countedBeads, type SinceFile } from '../../domain/beadsSinceFile'
 import type { Layered } from '../../domain/layerRecord'
-import type { Project } from '../../domain/project'
 import type { SinceFileStore, SinceFiles } from '../../services/sinceFileStore'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the count needs from the app shell: the open Project, every Project in the library, and where it is kept. */
-export interface BeadsSinceFileDeps {
-  currentProject: () => Project | undefined
+export interface BeadsSinceFileDeps extends Pick<FlowDeps, 'currentProject'> {
   /** Every Project in the library, sealed ones too: a record of none is dropped (Delete, Delete all, start-up). */
   libraryIds: () => readonly string[]
   /** Resolves once `libraryIds` is complete (Recently deleted is read late, ticket 1318): the start-up drop waits for it. */

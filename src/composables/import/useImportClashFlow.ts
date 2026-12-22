@@ -4,9 +4,7 @@ import { projectNameOf } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
 import { freeName, withProjectName } from '../../domain/projectName'
 import type { SealedProject } from '../../domain/sealedProject'
-import type { Translations } from '../../i18n/translations'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
-import type { MessageTone, ToastAction } from '../ui/useToasts'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What an import brought once the clashes are answered: the Projects to add, those that took the place of one the
  * library held, and the pictures of their reference images by the ids they now have. */
@@ -17,7 +15,7 @@ interface ImportDone {
 }
 
 /** What the import question needs from its surface: the library, what joins it, the toast and the dialog registry. */
-export interface ImportClashDeps {
+export interface ImportClashDeps extends Pick<FlowDeps, 'messages' | 'showToast' | 'dialogs'> {
   /** Every Project of the library, sealed ones too. */
   held: () => (Project | SealedProject)[]
   /** An imported Project takes the place of the held one of its id; hands back what puts the old one back. */
@@ -26,9 +24,6 @@ export interface ImportClashDeps {
   /** Joins the library what the answers let in; what the surface does after an import (its pictures, its "open the
    * imported one?" ask) is its own. */
   commit: (done: ImportDone) => void
-  showToast: (id: string, text: string, tone?: MessageTone, action?: ToastAction) => void
-  messages: () => Translations
-  dialogs?: Dialogs
   newId?: () => string
 }
 
@@ -44,7 +39,7 @@ const IDENTICAL_TOAST = 'import-identical'
  * skipped, and each other clash answered by the person: Replace (undoable), Keep current or Save as copy. Touches no
  * history. Deps are lazy. */
 export function useImportClashFlow(deps: ImportClashDeps) {
-  const dialogs = deps.dialogs ?? useDialogs()
+  const dialogs = deps.dialogs
   const pending = dialogs.question<PendingClashes>('import-clash')
   /** What the answers will be applied to: the clashes asked and what came with them that did not clash. */
   let waiting: { fresh: Project[]; clashes: ImportClash[]; pictures: ReadonlyMap<string, Blob> } | undefined

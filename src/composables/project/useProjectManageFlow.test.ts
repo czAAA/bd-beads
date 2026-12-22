@@ -4,6 +4,7 @@ import type { Project } from '../../domain/project'
 import type { SealedProject } from '../../domain/sealedProject'
 import { useProjectManageFlow } from './useProjectManageFlow'
 import { canvasOf } from '../../domain/layerRecord'
+import { useDialogs } from '../shell/useDialogs'
 
 const make = (name: string) => createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name, size: { width: 3, height: 3, unit: 'beads' } })
 
@@ -18,6 +19,7 @@ function setup(projects: Project[], sealed: SealedProject[] = []) {
     saveAllProjects: vi.fn(async () => true),
     saveProjectFile: vi.fn(async (_id: string) => true),
     deleteProject: vi.fn((_id: string) => {}),
+    dialogs: useDialogs(),
   }
   return { flow: useProjectManageFlow(deps), deps, library }
 }

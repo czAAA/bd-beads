@@ -4,19 +4,11 @@ import { moveToRow, resetRowProgress, rowProgressPosition, rowProgressStarted } 
 import type { FrameRef } from '../../domain/grid'
 import type { Project } from '../../domain/project'
 import { rowProgressAnnouncement } from '../../i18n/rowProgressWords'
-import type { Translations } from '../../i18n/translations'
-import type { MessageTone, Toast } from '../ui/useToasts'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the row-level operations need from the app shell: the open Project and its write path. */
-export interface RowOpsDeps {
-  currentProject: () => Project | undefined
+export interface RowOpsDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast' | 'dialogs'> {
   replaceProject: (project: Project) => void
-  /** The toast saying a row marked done held a drawing (ticket 0848). */
-  showToast: (id: string, text: string, tone?: MessageTone, action?: Toast['action']) => void
-  messages: () => Translations
-  /** The dialog registry its questions open through (ticket 0618); its own when none is given. */
-  dialogs?: Dialogs
   /** The announcer: each move of the row pointer is said in the counter's words (ticket 0934). */
   announce?: (text: string) => void
 }
@@ -84,7 +76,7 @@ export function useRowOps(deps: RowOpsDeps) {
 
   /** Whether the Reset progress question is open (ticket 455): clearing every finished row is not an undo step, so
    * it asks first. */
-  const resetProgressConfirmOpen = (deps.dialogs ?? useDialogs()).flag('reset-progress')
+  const resetProgressConfirmOpen = deps.dialogs.flag('reset-progress')
 
   /** The Frame the Reset progress question waiting is about. */
   let resetting: FrameRef | undefined

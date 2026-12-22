@@ -2,13 +2,11 @@ import { computed, type Ref } from 'vue'
 import { CUSTOM_COLORS, catalogName, type Palette } from '../../domain/palette'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { plural, type PluralForms } from '../../i18n/plural'
-import type { Locale, Translations } from '../../i18n/translations'
-import type { MessageTone, Toast } from '../ui/useToasts'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What removing colors needs from the app shell: the Palette and how its swatches and sections leave it (Edits, ADR
  * 0036), the chosen color and how another is chosen, and the toast that offers Undo. */
-export interface RemoveColorFlowDeps {
+export interface RemoveColorFlowDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast' | 'dialogs'> {
   palette: Readonly<Ref<Palette>>
   /** Each hands back how to put what it removed back, or undefined when nothing was removed. */
   removeAdded: (colorId: string) => (() => void) | undefined
@@ -17,18 +15,13 @@ export interface RemoveColorFlowDeps {
   paintedBeads: (colorIds: readonly string[]) => number
   selectedColorId: Readonly<Ref<string | undefined>>
   onSelectColor: (colorId: string) => void
-  showToast: (id: string, text: string, tone?: MessageTone, action?: Toast['action']) => void
-  messages: () => Translations
-  locale: () => Locale
-  /** The dialog registry its questions open through (ticket 0618); its own when none is given. */
-  dialogs?: Dialogs
 }
 
 /** Removing a swatch (tickets 228, 304, 1226) or a whole section at once (tickets 0532, 1226), each after a confirmation that names
  * the beads painted in them, which leave with them (ticket 1124). Removing the active color steps back to the default one; the toast's Undo puts the colors
  * back and selects the active one again, unless another was chosen since. */
 export function useRemoveColorFlow(deps: RemoveColorFlowDeps) {
-  const dialogs = deps.dialogs ?? useDialogs()
+  const dialogs = deps.dialogs
   /** Takes the colors out with `remove` and offers their Undo in a toast; `removesChosen` says whether the chosen
    * color is among them. */
   function removeWithUndo(removesChosen: (colorId: string) => boolean, remove: () => (() => void) | undefined, toastId: string, text: string) {

@@ -5,6 +5,7 @@ import { withLetter, type SwatchLetters } from '../../domain/swatchLetters'
 import { beadsInColors, withBeadsBackIn, withoutBeadsIn } from '../../domain/colorBeads'
 import type { Project } from '../../domain/project'
 import type { EditFn } from '../project/useEdit'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** The hexes of the swatches `colorIds` stand for. */
 function hexesOf(project: Project, colorIds: readonly string[]): Set<string> {
@@ -27,8 +28,7 @@ const paletteKey: InjectionKey<ComputedRef<Palette>> = Symbol('palette')
 
 /** What the Palette needs from the app shell: the open Project and Edit, the one way an undoable change reaches it
  * (ADR 0036). */
-export interface ProjectPaletteDeps {
-  currentProject: () => Project | undefined
+export interface ProjectPaletteDeps extends Pick<FlowDeps, 'currentProject'> {
   edit: EditFn
 }
 

@@ -36,7 +36,7 @@ This page holds the rules every test follows. The reference pages in `docs/testi
 - Test at the highest seam that already exists for the behavior, through its public interface, and don't add a seam only to reach an internal. Mount the whole App only when the App's wiring is the subject; otherwise test the domain function, the flow composable or the component on its own (ticket 253 moved logic tests down out of the App tests).
 - A shell part's wiring (a panel control reaching its flow, the dialog it asks through) is tested by mounting that part under the real wiring with `mountShellParts` (`src/testUtils/shellHost.ts`, ticket 0618), not the App: `AppPanels.test.ts`, `AppDialogs.test.ts`. An App test is left for wiring that spans parts, such as a strip button opening its panel or the canvas reaching a flow.
 - An App test proves the wiring (control → flow → storage or screen) with one happy path. Edge cases and every variant (each key, each guard, each label, each tool) live at the lowest level that has them: the shortcut table, the component, the flow. Use one language unless the language switch is the subject; the `Translations` type already makes every language complete. A mount costs 250–330 ms on the Pi, so every extra App mount is paid by every CI run (ticket 421).
-- Assert each behavior at one level only (ticket 0599). The domain test holds the rule (which beads move, what is refused); the flow test what the flow decides (which layer, whether it asks, one Undo step, what it announces); the component test what it shows and emits; an App test only that a control reaches its flow. A test that repeats what a lower level asserts costs lines and run time and catches nothing more; how to cut one safely is in [Cutting tests](#cutting-tests).
+- Assert each behavior at one level only (ticket 0599). The domain test holds the rule (which beads move, what is refused); the flow test what the flow decides (which layer, whether it asks, one Undo step, what it announces); the component test what it shows and emits; an App test only that a control reaches its flow. A test that repeats what a lower level asserts costs lines and run time and catches nothing more; how to cut one safely is in [Cutting tests](#cutting-tests). `bd-review` checks each new or grown App test against the lower levels.
 - App-level tests are split by area: `src/App.<area>.test.ts`. Add to the file for the area, or start a new one; don't grow `App.test.ts`.
 
 ## Prior art to copy
@@ -63,7 +63,18 @@ Deleting a test that repeats a lower level (ticket 0599) loses nothing only when
 
 1. For every test deleted, name the test that still asserts its behavior, at the level that owns it. If there is none, keep the assertion there instead, not back in the App.
 2. Every binding a template makes between a control and its handler (`@cancel="onCancelRemoveFrame"`) stays driven by one test: nothing else notices a control no test presses.
-3. For a flow test that is trimmed, break each decision the flow makes by hand (which change it commits, whether it asks first), run the flow's tests, see one fail, and `git checkout` the file. An assertion that still passes is too weak: a Remove test that reads the last save passes when nothing was saved at all.
+3. A break caught before is still caught after. Run [`npm run test:missed`](#what-a-modules-tests-miss) on each module the test covered, before the cut and after it, and `diff` the two lists: a break only the second lists is one nothing notices any more, so the assertion that caught it goes back, at the level that owns it. Name an App test you cut or trim after the module in both runs (after deleting the whole file, in the first alone): the related tests leave the App tests out, so without it both lists miss what only it caught. For a browser component test set `BD_BROWSER_TESTS=1` in both runs, for the same reason.
+
+## What a module's tests miss
+
+`npm run -s test:missed -- <module> > <list>` (`scripts/missed-breaks.ts`, ticket 1451) breaks one module (`.ts`, or the script of a `.vue`) in every small way it knows, one break at a time, and lists those its tests let through, each with its line and what was changed: a comparison turned round or its limit moved by one, a condition always on or always off, a number one higher, a sum, a default, a clamp or a call left out. Test files given after the module are run on what the others let through.
+
+- **Read the list, don't chase it.** Some missed breaks are harmless (a longer timeout, a guard for speed), so it has no passing score and never runs in CI. A missed break in a rule, a save or a refusal is a test to write.
+- A break is tried on the module's own test files (those beside it with its name), and one they let through on the tests related to the module by its imports (`vitest related`) before it is listed. App tests are left out unless named, and so are the browser component tests unless `BD_BROWSER_TESTS=1`.
+- It works in scratch copies of the checkout in the system's temporary folder, uncommitted files included, so the checkout can be edited meanwhile and a stopped run changes nothing in it. The tests run unbroken there first: it stops if they aren't green.
+- A break that makes the tests run on without end is stopped and counts as caught. Those are named beside the progress, not in the list: check them if the machine was very busy, which can cause one too.
+- The same module gives the same breaks in the same order, so two lists compare line by line.
+- It tries as many breaks at once as Vitest has workers (`BD_TEST_WORKERS`). A long module takes many minutes: run it in the background.
 
 ## The one layout
 

@@ -32,6 +32,7 @@ import type { EditFn } from '../project/useEdit'
 import { canvasMirrors, fittedCanvasArea, isMirrorOn, MIRROR_OFF, mirroredOnCanvas, type FitAnchor, type MirrorSetting } from '../../domain/mirror'
 import type { FramePress } from '../../rendering/frameHandles'
 import { quarters, type BlockTurn } from '../../domain/pasteTurn'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** The drags a finger that comes back from the bezel can pick back up (ticket 0805): marking out a Selection, resizing one
  * by a handle. */
@@ -52,7 +53,7 @@ export interface PasteRule {
 // drag) and the live paste preview. It never reads the active tool (see
 // leaveSelectTool); Escape precedence stays in the shell, which calls cancel() last.
 export function useSelectionGesture(
-  currentProject: () => Project | undefined,
+  currentProject: FlowDeps['currentProject'],
   edit: EditFn,
   /** Told how many beads a Paste lost: clipped to the Frame (ticket 491), or on a Custom frame's Seams and Off-shape
    * (ticket 0594). */

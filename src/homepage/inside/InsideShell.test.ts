@@ -6,6 +6,7 @@ import { provideShellScope } from '../../composables/ui/shellScope'
 import { hasProjectBeads } from '../../domain/layerBeads'
 import { en } from '../../i18n/en'
 import { newReferenceImage } from '../../domain/referenceImage'
+import { packProjectFile } from '../../services/projectFileCodec'
 import type { DemoSnapshot } from '../demoCopy'
 import InsideEditor from './InsideEditor.vue'
 import InsideShell from './InsideShell.vue'
@@ -178,13 +179,13 @@ describe("What's inside's demo editor (ticket 0797)", () => {
       const ring = wired().canvas.activeProject.value!
       const picture = new Blob(['feather'], { type: 'image/webp' })
       const shown = { ...ring, id: 'shown', referenceImage: newReferenceImage({ name: 'feather.webp', type: 'image/webp', width: 4, height: 2, bytes: 7 }, { x: 0, y: 0, width: 40, height: 20 }) }
-      wired().canvas.onImportProjects([shown], new Map([['shown', picture]]))
+      await wired().canvas.onImportFile(new File([await packProjectFile(shown, new Map([['shown', picture]]))], 'shown.openbeads'))
       wired().panels.activeProjectId.value = 'shown'
       await flushPromises()
 
       const taken = await vm.snapshot()
       expect(taken?.project.id).toBe('shown')
-      expect(taken?.picture).toBe(picture)
+      expect(await taken?.picture?.text()).toBe('feather')
     })
 
     it('takes no picture for a Project without a reference image', async () => {

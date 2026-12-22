@@ -3,15 +3,13 @@ import { turnedOrientation } from '../../domain/canvasOrientation'
 import { orientationOf } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
 import type { TablePoint } from '../../domain/table'
-import type { Translations } from '../../i18n/translations'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What Rotate canvas needs from the app shell: the open Project, its write path, the announcer, and the view, which
  * turns the Canvas about the middle of the drawing area. */
-export interface RotateCanvasFlowDeps {
-  currentProject: () => Project | undefined
+export interface RotateCanvasFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages'> {
   replaceProject: (project: Project) => void
   announce: (message: string) => void
-  messages: () => Translations
   /** Turns the view to `orientation` about the drawing area's middle; how far the Canvas's origin moved on the table,
    * in its bead widths (ticket 1188). Left out, it turns about its origin. */
   turnView?: (orientation: number) => TablePoint

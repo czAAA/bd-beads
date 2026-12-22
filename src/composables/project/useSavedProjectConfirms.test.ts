@@ -3,6 +3,7 @@ import { createProject } from '../../domain/createProject'
 import type { Project } from '../../domain/project'
 import { en } from '../../i18n/en'
 import { useSavedProjectConfirms } from './useSavedProjectConfirms'
+import { useDialogs } from '../shell/useDialogs'
 
 function make(id: string): Project {
   return { ...createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 2, height: 2, unit: 'beads' } }), id }
@@ -20,6 +21,7 @@ function setup(options: { open?: boolean; saved?: boolean; saveFailed?: boolean;
     nameHidden: () => options.nameHidden ?? false,
     showToast: vi.fn(),
     messages: () => en,
+    dialogs: useDialogs(),
   }
   return { deps, ...useSavedProjectConfirms(deps) }
 }

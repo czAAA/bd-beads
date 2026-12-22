@@ -5,7 +5,6 @@ import { lastEditedFrameId, lettersOn, withLetters, firstFrameId, soloFrame } fr
 import type { Project } from '../../domain/project'
 import { libraryFileName, projectFileName, projectFileNameOf } from '../../domain/projectFile'
 import type { SealedProject } from '../../domain/sealedProject'
-import type { Locale, Translations } from '../../i18n/translations'
 import { pdfPageDpi, pngDpiFor } from '../../rendering/exportDpi'
 import { loadPrintCode, type PrintCode } from '../../rendering/loadPrintCode'
 import { downloadFile as browserDownloadFile, type DownloadFile } from '../../services/fileDownload'
@@ -17,24 +16,19 @@ import { useExportQuality } from './useExportQuality'
 import { usePrintChoices } from './usePrintChoices'
 import { exportFileName, namedChoices, pdfFileName } from './pdfFileName'
 import { savedFileToast } from './savedFileToast'
-import type { MessageTone, Toast } from '../ui/useToasts'
 import { frameOf } from '../../domain/layerRecord'
 import { activityOf, type ActivityLog } from '../../domain/activityLog'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What exporting needs from the app shell: the open Project and the library, and the app's language. */
-export interface ExportFlowDeps {
-  currentProject: () => Project | undefined
+export interface ExportFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'locale' | 'showToast'> {
   projects: () => Project[]
   /** The Projects the library keeps sealed (ticket 0716): exported from their stored form. */
   sealed?: () => SealedProject[]
-  messages: () => Translations
-  locale: () => Locale
   /** Saves the open Project with its new maker's name; the name is not an undo step (ADR 0060). */
   replaceProject: (project: Project) => void
   /** How a file is handed over (ADR 0020); the browser's by default. */
   downloadFile?: DownloadFile
-  /** Shows a toast with an action (useToasts). */
-  showToast?: (id: string, text: string, tone?: MessageTone, action?: Toast['action']) => void
   /** The reference images' pictures of these Projects, for the file to carry (ticket 0790); none when not given. */
   picturesOf?: (projectIds: readonly string[]) => Promise<ReadonlyMap<string, Blob>>
   /** The Shelf's Motifs, which the library file carries (spec 1284). */

@@ -1,13 +1,12 @@
 import { lastEditedFrameId } from '../../domain/layerRecord'
 import type { FrameRef } from '../../domain/grid'
 import { watch, type Ref } from 'vue'
-import type { Project } from '../../domain/project'
 import { currentPassRegion } from '../../rendering/passRegion'
 import type { Region, SurfaceView } from '../../rendering/surfaceView'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What opening on the current row needs from the Canvas view (ticket 0934). */
-export interface RowInViewDeps {
-  currentProject: () => Project | undefined
+export interface RowInViewDeps extends Pick<FlowDeps, 'currentProject'> {
   bringIntoView: (locate: (surface: SurfaceView) => Region | undefined, how: { jump: boolean; frame: FrameRef }) => void
   /** Whether the view has had its first fit, and whether it still follows the fit. */
   placed: Readonly<Ref<boolean>>

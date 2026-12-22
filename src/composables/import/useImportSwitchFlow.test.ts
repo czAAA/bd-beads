@@ -3,6 +3,7 @@ import { createProject } from '../../domain/createProject'
 import type { Project } from '../../domain/project'
 import { withProjectName } from '../../domain/projectName'
 import { useImportSwitchFlow } from './useImportSwitchFlow'
+import { useDialogs } from '../shell/useDialogs'
 
 function make(id: string, updatedAt: number, name = id): Project {
   return { ...createProject({ name, technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 2, height: 2, unit: 'beads' } }), id, updatedAt }
@@ -19,6 +20,7 @@ function setup(options: { open?: boolean; saved?: boolean; rename?: Record<strin
     addProjects: vi.fn((projects: Project[]) => projects.map((project) => (options.rename?.[project.id] ? withProjectName(project, options.rename[project.id]!) : project))),
     openProject: vi.fn(),
     saveNow: vi.fn(async () => options.saved ?? true),
+    dialogs: useDialogs(),
   }
   return { deps, ...useImportSwitchFlow(deps) }
 }

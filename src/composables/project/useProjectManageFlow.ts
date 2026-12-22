@@ -2,11 +2,10 @@ import type { Project } from '../../domain/project'
 import { projectNameOf } from '../../domain/layerRecord'
 import type { SealedProject } from '../../domain/sealedProject'
 import { freeName, normalizeProjectName, withProjectName } from '../../domain/projectName'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What managing the open Project needs from the app shell: the library and its commit points. */
-export interface ProjectManageDeps {
-  currentProject: () => Project | undefined
+export interface ProjectManageDeps extends Pick<FlowDeps, 'currentProject' | 'dialogs'> {
   projects: () => Project[]
   /** The Projects kept in their stored form (ticket 0716): Delete all removes them too. */
   sealed?: () => SealedProject[]
@@ -19,14 +18,12 @@ export interface ProjectManageDeps {
   saveProjectFile: (id: string) => Promise<boolean>
   /** Deletes one Project, to Recently deleted with its Undo (useDeleteProjectFlow's). */
   deleteProject: (id: string) => void
-  /** The dialog registry its questions open through (ticket 0618); its own when none is given. */
-  dialogs?: Dialogs
 }
 
 // Rename for the open Project and Delete all Projects (spec 0440, ticket 443): saved with the library,
 // independent of Undo. Deleting one Project is useDeleteProjectFlow's (ticket 0842). Deps are lazy.
 export function useProjectManageFlow(deps: ProjectManageDeps) {
-  const dialogs = deps.dialogs ?? useDialogs()
+  const dialogs = deps.dialogs
   const deletingAll = dialogs.flag('delete-all-projects')
 
   /** Renames the open Project, or the library's `id` (its tag's pencil, spec 1284); a name another Project holds gets the

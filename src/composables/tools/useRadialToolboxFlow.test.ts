@@ -21,7 +21,7 @@ const AT = { x: 300, y: 200 }
 
 /** The flow over one Project, with spies for the controls' handlers. */
 function setup() {
-  const project = shallowRef<Project | null>(framed)
+  const project = shallowRef<Project | undefined>(framed)
   const readOnly = ref(false)
   const can = { undo: ref(true), redo: ref(true) }
   const recents = ref(['#111111', '#222222'])
@@ -64,7 +64,7 @@ describe('useRadialToolboxFlow (ticket 1064)', () => {
     expect(readOnly.ring.open.value).toBe(false)
 
     const empty = setup()
-    empty.project.value = null
+    empty.project.value = undefined
     empty.ring.openAt(AT)
     expect(empty.ring.open.value).toBe(false)
   })
@@ -78,7 +78,7 @@ describe('useRadialToolboxFlow (ticket 1064)', () => {
 
     const closed = setup()
     closed.ring.openAt(AT)
-    closed.project.value = null
+    closed.project.value = undefined
     await nextTick()
     expect(closed.ring.open.value).toBe(false)
   })
@@ -155,7 +155,7 @@ describe('useRadialToolboxFlow (ticket 1064)', () => {
       const readOnly = setup()
       readOnly.readOnly.value = true
       const empty = setup()
-      empty.project.value = null
+      empty.project.value = undefined
       for (const { ring } of [readOnly, empty]) {
         expect(ring.canOpen.value).toBe(false)
         ring.hold(AT)

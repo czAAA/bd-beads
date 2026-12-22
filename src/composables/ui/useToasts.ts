@@ -51,3 +51,5 @@ export function useToasts() {
 
   return { toasts, show, dismiss }
 }
+
+export type ShowToast = ReturnType<typeof useToasts>['show']

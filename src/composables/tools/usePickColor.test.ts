@@ -22,7 +22,7 @@ const framed: Project = withLayers(base, {
 })
 
 function setup(picking = false, project: Project | null = framed) {
-  const deps = { picking: ref(picking), currentProject: () => project, onSelectCustomColor: vi.fn() }
+  const deps = { picking: ref(picking), currentProject: () => project ?? undefined, onSelectCustomColor: vi.fn() }
   return { deps, ...withPress(usePickColor(deps)) }
 }
 

@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:related": "bash scripts/test-related.sh",
+    "test:missed": "node scripts/missed-breaks.ts",
     "test:full": "node scripts/test-full.ts",
     "test:watch": "vitest",
     "typecheck": "vue-tsc -b --noEmit",

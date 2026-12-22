@@ -1,16 +1,15 @@
 import { ref, watch } from 'vue'
 import type { LibraryEntry } from './useSavedProjectConfirms'
-import type { MessageTone, ToastAction } from '../ui/useToasts'
 import type { HeldProject } from '../../services/libraryFormats'
-import type { Locale, Translations } from '../../i18n/translations'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { plural } from '../../i18n/plural'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** The toast a delete shows (ticket 0983): one at a time, a second delete's replacing the first's. */
 const DELETED_TOAST = 'project-deleted'
 
 /** What deleting a Project needs from the app shell: the library's lookup and removal, and Recently deleted. */
-export interface DeleteProjectDeps {
+export interface DeleteProjectDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast'> {
   findProject: (id: string) => LibraryEntry | undefined
   /** Removes it from this device and holds it for Undo; the library then opens the most recently updated other
    * Project, or none. */
@@ -26,12 +25,8 @@ export interface DeleteProjectDeps {
   /** Recently deleted (ticket 1318): takes the Projects removed, and lets go of them when Undo brought them back. */
   keepDeleted: (projects: readonly HeldProject[]) => void
   undoDeleted: (ids: readonly string[]) => void
-  showToast: (id: string, text: string, tone?: MessageTone, action?: ToastAction) => void
   /** Whether a toast of this id is still showing: the deleted Project is held as long as its toast is. */
   toastShowing: (id: string) => boolean
-  messages: () => Translations
-  /** The app's language, for the count in the toast. */
-  locale: () => Locale
   /** The open Project's id, or none: whether a delete left the Canvas empty. Left out where no Canvas tells it (the
    * Homepage's Menu). */
   openProjectId?: () => string | undefined

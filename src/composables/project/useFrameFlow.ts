@@ -36,31 +36,23 @@ import { mirrorGrownMessage } from '../tools/mirrorGrownMessage'
 import { weaveSettingWords } from '../../i18n/settingWords'
 import { techniqueName } from '../../i18n/techniqueName'
 import { widthNote } from '../../i18n/widthNote'
-import type { Locale, Translations } from '../../i18n/translations'
 import type { FramePress } from '../../rendering/frameHandles'
-import type { MessageTone, Toast } from '../ui/useToasts'
 import type { Edit, EditFn, EditOutcome } from './useEdit'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
 import { mergeBlock } from '../../domain/frameMerge'
+import type { FlowDeps } from '../shell/flowDeps'
 
-export interface FrameFlowDeps {
-  currentProject: () => Project | undefined
+export interface FrameFlowDeps extends FlowDeps {
   edit: EditFn
   /** Edit's held Frame change and its settle (ticket 0640): a Custom frame's steppers show each press at once and
    * commit once, when the Frame popover closes. */
   hold: Edit['hold']
   settle: Edit['settle']
   announce: (message: string) => void
-  showToast: (id: string, text: string, tone?: MessageTone, action?: Toast['action']) => void
-  messages: () => Translations
-  locale: () => Locale
   /** Brings a block of beads into the middle of the view. */
   centreOn: (frame: Rect) => void
   /** The Canvas position under the middle of the view, or nothing until the area is measured. */
   visibleCentre: () => GridPosition | undefined
-  /** The dialog registry its questions open through (ticket 0618); its own when none is given. */
-  dialogs?: Dialogs
   /** Puts a block of beads on the clipboard and starts Paste mode, as Cut does (ticket 1215): what Remove and copy ends
    * with. */
   copyToClipboard?: (block: CopiedBlock) => void
@@ -89,7 +81,7 @@ const framesIn = (project: Project | undefined) => (project ? framesOf(project) 
 // progress has started (ticket 411), though the Move handle still carries the Frame with its beads. Each resize is one
 // announced Undo step that touches no bead. A Project holds up to MAX_FRAMES Frames; every way of making one adds.
 export function useFrameFlow(deps: FrameFlowDeps) {
-  const dialogs = deps.dialogs ?? useDialogs()
+  const dialogs = deps.dialogs
   /** The Frames whose edit pencil is on (ticket 510): their handles show; none until the weaver turns one on. Each Frame
    * has its own (ticket 1220), so turning one on or off leaves the others as they were. Never saved. */
   const handlesFor = ref<readonly FrameId[]>([])

@@ -1,9 +1,6 @@
 import { ref } from 'vue'
-import type { Project } from '../../domain/project'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
 import { fillBlanks } from '../../domain/fillBlanks'
-import type { Translations } from '../../i18n/translations'
-import type { MessageTone } from '../ui/useToasts'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** A Project of the library as the confirmations name it: decoded or sealed (ticket 0716). */
 export interface LibraryEntry {
@@ -14,8 +11,7 @@ export interface LibraryEntry {
 }
 
 /** What the Saved Projects confirmations need from the app shell: the library's lookup, open and manual save. */
-export interface SavedProjectConfirmsDeps {
-  currentProject: () => Project | undefined
+export interface SavedProjectConfirmsDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast' | 'dialogs'> {
   findProject: (id: string) => LibraryEntry | undefined
   openProject: (id: string) => void
   /** Whether the library's last write was refused: only then does a switch ask first (ticket 0860). */
@@ -24,17 +20,13 @@ export interface SavedProjectConfirmsDeps {
   saveNow: () => Promise<boolean>
   /** Whether the strip may show no Project name (under 1024px): then an open says the name in a toast (ticket 0986). */
   nameHidden: () => boolean
-  showToast: (id: string, text: string, tone?: MessageTone) => void
-  messages: () => Translations
-  /** The dialog registry its questions open through (ticket 0618); its own when none is given. */
-  dialogs?: Dialogs
 }
 
 /** The questions Saved Projects asks before opening a thumbnail's Project (ticket 232): a pick opens at once, and asks
  * "Switch Project?" only when the last save failed, as nothing else can be lost (ticket 0860). Its × asks
  * useDeleteProjectFlow's question (ticket 0842). Deps are lazy. */
 export function useSavedProjectConfirms(deps: SavedProjectConfirmsDeps) {
-  const dialogs = deps.dialogs ?? useDialogs()
+  const dialogs = deps.dialogs
 
   /** The Project a thumbnail pick would open while the last save failed, until the person answers. */
   const pendingSwitch = dialogs.question<LibraryEntry>('switch-project')

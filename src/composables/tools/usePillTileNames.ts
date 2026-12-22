@@ -1,17 +1,14 @@
 import type { Ref } from 'vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 import type { PillTile } from '../../domain/toolPill'
-import type { Translations } from '../../i18n/translations'
 import type { DevicePreferences } from '../../services/devicePreferences'
 import { pillTileAction } from '../shell/controlRegistry'
-import type { MessageTone } from '../ui/useToasts'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What a first tap's name needs: whether the pointer is a finger, the toasts, and where the named tiles are kept. */
-export interface PillTileNamesDeps {
+export interface PillTileNamesDeps extends Pick<FlowDeps, 'messages' | 'showToast'> {
   /** A coarse pointer: a finger has no hover to show a Tooltip. */
   touch: Readonly<Ref<boolean>>
-  showToast: (id: string, text: string, tone?: MessageTone) => void
-  messages: () => Translations
   preferences: DevicePreferences
 }
 
