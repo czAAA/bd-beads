@@ -15,15 +15,15 @@ const {
   announcement,
   endStroke,
   endCancelledStroke,
-  onSaveProjectFile,
   missedProject,
   onRemoveMissed,
   onExportMissed,
   onDismissMissed,
-  onPictureForConvert,
   onImportFile,
-  dialogOpen,
-  page,
+  exportFlow,
+  convertImage,
+  dialogs,
+  appPage,
 } = useShellFrame()
 </script>
 
@@ -53,7 +53,7 @@ const {
       <AppMessage v-if="saveFailed" tone="danger" placement="notice" :closable="false">
         <span data-testid="save-failed-message">{{ t.storage.saveFailedMessage }}</span>
         <template #actions>
-          <AppButton variant="in-box" size="sm" icon="save" data-testid="save-failed-export" @click="onSaveProjectFile()">
+          <AppButton variant="in-box" size="sm" icon="save" data-testid="save-failed-export" @click="exportFlow.onSave()">
             {{ t.panels.project.saveFile }}
           </AppButton>
         </template>
@@ -69,10 +69,10 @@ const {
     <AppDialogs />
 
     <!-- A picture dropped or pasted on the editor opens Convert image (spec 0645); on Convert image the page takes it. -->
-    <PictureDropOverlay :disabled="!!dialogOpen || page !== 'editor'" @picture="onPictureForConvert" />
+    <PictureDropOverlay :disabled="!!dialogs.open || appPage.page !== 'editor'" @picture="convertImage.onPicture" />
 
     <!-- A Project, library or Motif file dropped anywhere on the app is imported, as Import file does (ticket 1313). -->
-    <ImportDropOverlay :disabled="!!dialogOpen" @file="onImportFile" />
+    <ImportDropOverlay :disabled="!!dialogs.open" @file="onImportFile" />
 
   </div>
 </template>

@@ -43,7 +43,7 @@ describe('useConvertImageFlow', () => {
       expect(dialogs.open.value).toBeUndefined()
       flow.session.value!.goToStep('grid')
       expect(dialogs.open.value).toBe('convert-step-info')
-      expect(flow.stepInfo.asked.value).toEqual({ step: 'grid', onCanvas: false, auto: true })
+      expect(flow.stepInfo.asked).toEqual({ step: 'grid', onCanvas: false, auto: true })
       flow.stepInfo.close(false)
       expect(dialogs.open.value).toBeUndefined()
       flow.session.value!.goToStep('crop')
@@ -60,13 +60,13 @@ describe('useConvertImageFlow', () => {
       flow.open(formValues)
       await flow.session.value!.setFile(picture)
       flow.session.value!.goToStep('grid')
-      expect(flow.stepInfo.asked.value?.auto).toBe(true)
+      expect(flow.stepInfo.asked?.auto).toBe(true)
       flow.stepInfo.close(true)
       expect(gridStepInfoOff.value).toBe(true)
       flow.open(formValues)
       await flow.session.value!.setFile(picture)
       flow.session.value!.goToStep('grid')
-      expect(flow.stepInfo.asked.value).toBeUndefined()
+      expect(flow.stepInfo.asked).toBeUndefined()
     })
 
     it('never opens by itself on the Canvas, where the grid is the Canvas\'s', async () => {
@@ -74,16 +74,16 @@ describe('useConvertImageFlow', () => {
       const request = { picture: new Blob(['x'], { type: 'image/png' }), name: 'fox.png', lie: { left: 3, top: 2, across: 30 }, source: 'exact' as const, colors: 1, finishes: [] }
       await flow.openFromReference(request, formValues)
       flow.session.value!.goToStep('grid')
-      expect(flow.stepInfo.asked.value).toBeUndefined()
+      expect(flow.stepInfo.asked).toBeUndefined()
       flow.stepInfo.open()
-      expect(flow.stepInfo.asked.value).toEqual({ step: 'grid', onCanvas: true, auto: false })
+      expect(flow.stepInfo.asked).toEqual({ step: 'grid', onCanvas: true, auto: false })
     })
 
     it('opens any step\'s from its Step info button with Close alone: a tick there is not read', async () => {
       const { dialogs, flow, gridStepInfoOff } = await openWithPicture()
       flow.stepInfo.open()
       expect(dialogs.open.value).toBe('convert-step-info')
-      expect(flow.stepInfo.asked.value).toEqual({ step: 'crop', onCanvas: false, auto: false })
+      expect(flow.stepInfo.asked).toEqual({ step: 'crop', onCanvas: false, auto: false })
       flow.stepInfo.close(true)
       expect(gridStepInfoOff.value).toBe(false)
       expect(dialogs.open.value).toBeUndefined()
@@ -93,7 +93,7 @@ describe('useConvertImageFlow', () => {
       const { appPage, flow } = await openWithPicture()
       flow.session.value!.goToStep('grid')
       appPage.open('editor')
-      expect(flow.stepInfo.asked.value).toBeUndefined()
+      expect(flow.stepInfo.asked).toBeUndefined()
     })
   })
 

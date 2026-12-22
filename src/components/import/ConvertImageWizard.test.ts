@@ -1397,7 +1397,7 @@ describe('ConvertImageWizard Step info (ticket 1388)', () => {
     await flushPromises()
     await go(wrapper, 'background')
     await wrapper.get('[data-testid="convert-step-info-button"]').trigger('click')
-    expect(stepInfo.asked.value).toEqual({ step: 'background', onCanvas: false, auto: false })
+    expect(stepInfo.asked).toEqual({ step: 'background', onCanvas: false, auto: false })
   })
 
   it("shows each section's one text in both places: its Info Tooltip and its Step info entry", async () => {
@@ -1415,7 +1415,7 @@ describe('ConvertImageWizard Step info (ticket 1388)', () => {
     const { wrapper, stepInfo } = open({ file: picture(), gridStepInfo: true })
     await flushPromises()
     await go(wrapper, 'grid')
-    expect(stepInfo.asked.value?.auto).toBe(true)
+    expect(stepInfo.asked?.auto).toBe(true)
     stepInfo.close(false)
     await flushPromises()
     expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-panel-settings"] button:not(.icon-btn--info)').element)

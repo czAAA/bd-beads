@@ -80,7 +80,7 @@ const selectBar = { save: controlAction('save-chosen-projects'), delete: control
 const { rows, query, searching, named, foundMotifs, openWeave } = useLibrarySearch({
   projects: () => projects.value,
   sealed: () => sealed.value,
-  shelf: () => shelfFlow.shelf.value,
+  shelf: () => shelfFlow.shelf,
   activeProjectId: () => activeProject.value?.id,
 })
 const addFrame = computed(() => activeProject.value && { off: framesFull(activeProject.value) ? framesFullReason(t.value, locale.value) : undefined })
@@ -112,7 +112,7 @@ function pickSort(sort: ProjectSort) {
 }
 /** The Activity map's picked day (ticket 1321): the list shows only the Projects changed that day. */
 const pickedDay = ref<string>()
-const dayCounts = computed(() => (pickedDay.value ? new Map(projectsOnDay(activity.log.value, pickedDay.value)) : undefined))
+const dayCounts = computed(() => (pickedDay.value ? new Map(projectsOnDay(activity.log, pickedDay.value)) : undefined))
 const projectNames = computed(() => new Map(rows.value.map((entry) => [entry.id, nameOf(entry)])))
 const dayLabel = computed(() => (pickedDay.value ? formatDate(locale.value, 'date', dayDate(pickedDay.value)) : ''))
 const foundRows = computed(() =>
@@ -124,7 +124,7 @@ const foundRows = computed(() =>
     ),
     projectSort.value,
     locale.value,
-    librarySize.projectBytes.value,
+    librarySize.projectBytes,
     projectSortReversed.value,
   ),
 )
@@ -133,7 +133,7 @@ const foundRows = computed(() =>
 const selecting = ref(false)
 const ticked = ref<ReadonlySet<string>>(new Set())
 const chosen = computed(() => foundRows.value.filter((entry) => ticked.value.has(entry.id)).map((entry) => entry.id))
-const chosenSize = computed(() => size(chosen.value.reduce((sum, id) => sum + (librarySize.projectBytes.value.get(id) ?? 0), 0)))
+const chosenSize = computed(() => size(chosen.value.reduce((sum, id) => sum + (librarySize.projectBytes.get(id) ?? 0), 0)))
 function toggle(id: string) {
   const next = new Set(ticked.value)
   if (!next.delete(id)) next.add(id)
@@ -150,9 +150,9 @@ function deleteChosen() {
 // Select mode belongs to the Projects list: another list, or no Project left, ends it.
 watch([libraryView, empty], ([shown, none]) => (shown !== 'projects' || none) && leaveSelect())
 
-const foundDeleted = computed(() => (searching.value ? recentlyDeleted.items.value.filter((item) => named(deletedName(item))) : recentlyDeleted.items.value))
+const foundDeleted = computed(() => (searching.value ? recentlyDeleted.items.filter((item) => named(deletedName(item))) : recentlyDeleted.items))
 /** The Shelf goes on under the Projects (ticket 1349): when it holds a Motif the search finds, and not in select mode. */
-const shelfFollows = computed(() => libraryView.value === 'projects' && !selecting.value && (foundMotifs.value ?? shelfFlow.shelf.value).length > 0)
+const shelfFollows = computed(() => libraryView.value === 'projects' && !selecting.value && (foundMotifs.value ?? shelfFlow.shelf).length > 0)
 const nothingFound = computed(
   () =>
     searching.value &&
@@ -163,22 +163,22 @@ const size = (bytes: number | undefined) => formatByteSize(bytes ?? 0, locale.va
 
 /** The nudge's Project offers (ticket 1319): the biggest and the oldest untouched, each with its size and last edit. */
 const offers = computed(() =>
-  offeredProjects(rows.value, librarySize.projectBytes.value, activeProject.value?.id).map((entry) => ({
+  offeredProjects(rows.value, librarySize.projectBytes, activeProject.value?.id).map((entry) => ({
     id: entry.id,
     name: nameOf(entry),
-    line: [size(librarySize.projectBytes.value.get(entry.id)), editedAgo(t.value, locale.value, lastSaved(entry))].join(' · '),
+    line: [size(librarySize.projectBytes.get(entry.id)), editedAgo(t.value, locale.value, lastSaved(entry))].join(' · '),
   })),
 )
 
 const lists = computed(() => [
   { view: 'projects' as const, icon: 'library' as const, label: t.value.projects.projectsSection, count: count.value },
-  { view: 'shelf' as const, icon: 'shelf' as const, label: t.value.projects.shelfSection, count: shelfFlow.shelf.value.length },
-  ...(recentlyDeleted.items.value.length > 0 ? [{ view: 'deleted' as const, icon: 'delete' as const, label: t.value.projects.recentlyDeleted, count: recentlyDeleted.items.value.length }] : []),
+  { view: 'shelf' as const, icon: 'shelf' as const, label: t.value.projects.shelfSection, count: shelfFlow.shelf.length },
+  ...(recentlyDeleted.items.length > 0 ? [{ view: 'deleted' as const, icon: 'delete' as const, label: t.value.projects.recentlyDeleted, count: recentlyDeleted.items.length }] : []),
 ])
 
 // The last of Recently deleted gone (restored, deleted now or emptied): back to the Projects.
 watch(
-  () => recentlyDeleted.items.value.length,
+  () => recentlyDeleted.items.length,
   (left) => {
     if (left === 0 && libraryView.value === 'deleted') libraryView.value = 'projects'
   },
@@ -223,9 +223,9 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
           @click="exportFlow.onExportLibraryFile()"
         />
         <div class="library-page__storage" data-testid="library-storage">
-          <span class="library-page__size" role="group" :aria-label="`${t.projects.librarySize}: ${size(librarySize.total.value)}`" data-testid="library-size">{{ size(librarySize.total.value) }}</span>
-          <span v-if="librarySize.persisted.value" class="library-page__state" data-testid="storage-kept"><AppIcon name="device" :size="16" />{{ t.projects.storageKept }}</span>
-          <span v-else-if="librarySize.persisted.value === false" class="library-page__state" data-testid="storage-may-clear">
+          <span class="library-page__size" role="group" :aria-label="`${t.projects.librarySize}: ${size(librarySize.total)}`" data-testid="library-size">{{ size(librarySize.total) }}</span>
+          <span v-if="librarySize.persisted" class="library-page__state" data-testid="storage-kept"><AppIcon name="device" :size="16" />{{ t.projects.storageKept }}</span>
+          <span v-else-if="librarySize.persisted === false" class="library-page__state" data-testid="storage-may-clear">
             {{ t.projects.storageMayClear }}
             <InfoTooltipButton :label="t.projects.storageMayClear" :body="t.projects.storageMayClearInfo" data-testid="storage-info" />
           </span>
@@ -243,11 +243,11 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
     </nav>
 
     <div class="library-page__main">
-      <AppMessage v-if="librarySize.pressed.value" tone="warning" placement="notice" :closable="false" data-testid="storage-nudge">
+      <AppMessage v-if="librarySize.pressed" tone="warning" placement="notice" :closable="false" data-testid="storage-nudge">
         <p class="library-page__nudge-lead">{{ t.projects.storageShort }}</p>
         <ul class="library-page__offers">
-          <li v-if="recentlyDeleted.items.value.length > 0" class="library-page__offer" data-testid="offer-empty-deleted">
-            <span class="library-page__offer-name">{{ fillBlanks(t.projects.storageEmptyDeleted, { size: size(librarySize.deletedBytes.value) }) }}</span>
+          <li v-if="recentlyDeleted.items.length > 0" class="library-page__offer" data-testid="offer-empty-deleted">
+            <span class="library-page__offer-name">{{ fillBlanks(t.projects.storageEmptyDeleted, { size: size(librarySize.deletedBytes) }) }}</span>
             <AppButton variant="in-box" size="sm" data-testid="offer-empty-deleted-button" @click="recentlyDeleted.empty()">{{ t.projects.deletedEmpty }}</AppButton>
           </li>
           <li v-for="offer in offers" :key="offer.id" class="library-page__offer" data-testid="offer-project">
@@ -261,8 +261,8 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
       <section v-if="libraryView === 'projects'" class="library-page__list-area" data-testid="project-list">
         <ActivityMap
           v-if="!empty"
-          :log="activity.log.value"
-          :since="activity.since.value ?? undefined"
+          :log="activity.log"
+          :since="activity.since ?? undefined"
           :names="projectNames"
           v-model:open="activityOpen"
           v-model:day="pickedDay"
@@ -334,7 +334,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
             rows
             :linked-files="libraryLinkedFiles"
             :drawn-elsewhere-id="openElsewhere ? activeProject?.id : undefined"
-            :bytes="librarySize.projectBytes.value"
+            :bytes="librarySize.projectBytes"
             :selecting="selecting"
             :ticked="ticked"
             :day-counts="dayCounts"
@@ -357,7 +357,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
       <section v-else-if="libraryView === 'deleted'" class="library-page__list-area" data-testid="library-deleted">
         <header class="library-page__header">
           <h3 class="library-page__heading">{{ t.projects.recentlyDeleted }}</h3>
-          <span class="library-page__header-count">{{ recentlyDeleted.items.value.length }}</span>
+          <span class="library-page__header-count">{{ recentlyDeleted.items.length }}</span>
           <InfoTooltipButton :label="t.projects.recentlyDeleted" :body="t.projects.recentlyDeletedInfo" data-testid="deleted-info" />
           <AppButton class="library-page__empty" variant="text" icon="delete" data-testid="empty-deleted" @click="recentlyDeleted.empty()">{{ t.projects.deletedEmpty }}</AppButton>
         </header>
@@ -376,12 +376,12 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
       <section v-if="libraryView === 'shelf' || shelfFollows" class="library-page__list-area library-page__shelf" data-testid="library-shelf">
         <header class="library-page__header">
           <h3 class="library-page__heading">{{ t.projects.shelfSection }}</h3>
-          <span class="library-page__header-count">{{ shelfFlow.shelf.value.length }}</span>
+          <span class="library-page__header-count">{{ shelfFlow.shelf.length }}</span>
           <AppButton
             class="library-page__save-shelf"
             variant="text"
             icon="save"
-            :disabled="shelfFlow.shelf.value.length === 0"
+            :disabled="shelfFlow.shelf.length === 0"
             :label="t.projects.saveShelf"
             :disabled-body="t.projects.noMotifsTitle"
             data-testid="save-shelf"
@@ -393,10 +393,10 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         <p v-if="nothingFound" class="library-page__nothing" role="status" data-testid="library-nothing">{{ fillBlanks(t.projects.nothingNamed, { query: query.trim() }) }}</p>
         <ShelfList
           v-else
-          :motifs="shelfFlow.shelf.value"
+          :motifs="shelfFlow.shelf"
           :found="foundMotifs"
           :open-weave="openWeave"
-          :bytes="librarySize.motifBytes.value"
+          :bytes="librarySize.motifBytes"
           :add-frame="addFrame"
           @paste="onPasteMotif"
           @remove="shelfFlow.remove"

@@ -73,7 +73,6 @@ import { useLinkedFileNames } from '../project/useLinkedFileNames'
 import { SHELF_SECTION_ID, useShelfFlow } from '../project/useShelfFlow'
 import { useRecentlyDeleted } from '../project/useRecentlyDeleted'
 import { useLibrarySize } from '../project/useLibrarySize'
-import type { ShelfImport } from '../../domain/shelf'
 import { useSelectionGesture } from '../tools/useSelectionGesture'
 import { useSettledProject } from '../project/useSettledProject'
 import { useSaveOnPageHide } from '../project/useSaveOnPageHide'
@@ -97,6 +96,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import { useAppPage, type LibraryView } from './useAppPage'
 import type { FlowDeps } from './flowDeps'
+import { handFlows } from './handFlows'
 import { useDialogs } from './useDialogs'
 import { useFeedbackFlow } from './useFeedbackFlow'
 import { useAccountFlow } from './useAccountFlow'
@@ -1138,7 +1138,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
         dropPick()
         endCancelledStroke()
       },
-      onSaveProjectFile: exportFlow.onSave,
       /** The notice of a Project that didn't open last time (ticket 0716), with its Remove and Export. */
       missedProject,
       onRemoveMissed: () => missedProject.value && deleteProject.onDelete(missedProject.value.id),
@@ -1146,12 +1145,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onDismissMissed: () => {
         safeStart.missed.value = undefined
       },
-      /** A picture dropped or pasted on the app opens Convert image with it set (spec 0645). */
-      onPictureForConvert: convertImage.onPicture,
       /** A file dropped anywhere on the app goes to Import file's one handler (ticket 1313), after the page's leave guard. */
       onImportFile: importFileHere,
-      dialogOpen: dialogs.open,
-      page: appPage.page,
+      ...handFlows({ appPage, convertImage, dialogs, exportFlow }),
     },
     /** The canvas box (CanvasPanel): its strip, the drawing surface, the Tool pill, the Context and Progress bars, the
      * toasts. */
@@ -1367,27 +1363,17 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onExpandedMeasured,
     },
     library: {
+      ...handFlows({ activity, appPage, defaultMakerName, deleteProject, duplicateFlow, exportFlow, importFile, librarySize, manageProject, recentlyDeleted, shelfFlow }),
       projects,
       sealed,
       activeProject,
       openElsewhere,
-      appPage,
       libraryView,
       libraryLinkedFiles,
-      librarySize,
-      shelfFlow,
-      recentlyDeleted,
-      activity,
       activityOpen: services.devicePreferences.get('activityOpen'),
       projectSort: services.devicePreferences.get('projectSort'),
       projectSortReversed: services.devicePreferences.get('projectSortReversed'),
       deviceMakerName,
-      defaultMakerName,
-      deleteProject,
-      manageProject,
-      duplicateFlow,
-      exportFlow,
-      importFile,
       onSelectProject: (id: string) => savedProjectConfirms.onRequestSwitch(id, showEditor),
       onNewProject: onNewProjectFromLibrary,
       onConvertImage: afterLeaving(convertImage.open),
@@ -1522,82 +1508,20 @@ function wireAppShell(services: Services, options: ShellOptions) {
     /** The dialogs (AppDialogs): which one the registry shows, what each asks about, and its answers. */
     dialogs: {
       t,
-      open: dialogs.open,
+      ...handFlows({ accountFlow, convertImage, deleteAll, dialogs, feedback, frameFlow, importClash, importSwitch, manageProject, referenceImage, removeColor, removeLine, replaceBead, rowOps, savedProjectConfirms, shelfFlow }),
       /** The open Project is open in another tab first (ticket 0834): Work here instead takes it over (ticket 0937), and
        * Open another Project puts the question aside for Saved Projects, the Canvas still read-only. */
-      onWorkHere: workHere,
+      workHere,
       onOpenAnotherProject: () => {
         openElsewhereAsked.value = false
         onOpenLibrary()
       },
       activeProject,
       saveFailed,
-      onConfirmDeleteAll: deleteAll.onConfirmDeleteAll,
-      onCancelDeleteAll: deleteAll.onCancelDeleteAll,
-      onConfirmResetProgress: rowOps.onConfirmResetProgress,
-      onCancelResetProgress: rowOps.onCancelResetProgress,
-      removeFramePrompt: frameFlow.removeFramePrompt,
-      onConfirmRemoveFrame: frameFlow.confirmRemove,
-      onRemoveFrameAndCopy: frameFlow.confirmRemoveAndCopy,
-      onMergeFrame: frameFlow.confirmMerge,
-      onCancelRemoveFrame: frameFlow.cancelRemove,
-      removeLinePrompt: removeLine.removeLinePrompt,
-      onConfirmRemoveLine: removeLine.confirmRemoveLine,
-      onCancelRemoveLine: removeLine.cancelRemoveLine,
-      techniqueChangeName: frameFlow.techniqueChangeName,
-      onConfirmTechniqueChange: frameFlow.confirmTechniqueChange,
-      onCancelTechniqueChange: frameFlow.cancelTechniqueChange,
-      pendingColorRemovalHex: removeColor.pendingColorRemovalHex,
-      removeColorMessage: removeColor.removeColorMessage,
-      onConfirmRemoveAddedColor: removeColor.onConfirmRemoveAddedColor,
-      onCancelRemoveAddedColor: removeColor.onCancelRemoveAddedColor,
-      removeSectionTitle: removeColor.removeSectionTitle,
-      removeSectionMessage: removeColor.removeSectionMessage,
-      onConfirmRemoveSection: removeColor.onConfirmRemoveSection,
-      onCancelRemoveSection: removeColor.onCancelRemoveSection,
-      replaceBeadPendingBead: replaceBead.replaceBeadPendingBead,
-      replaceBeadConfirmMessage: replaceBead.replaceBeadConfirmMessage,
+      /** Not the flow's own: a Bead change that leaves the Frame on another says so. */
       onConfirmReplaceBead,
-      onCancelReplaceBead: replaceBead.onCancelReplaceBead,
-      pendingImport: importSwitch.pendingImport,
-      pendingImportOpens: importSwitch.pendingImportOpens,
-      importSaveRefused: importSwitch.importSaveRefused,
-      onSwitchToImported: importSwitch.onSwitchToImported,
-      onKeepCurrentAfterImport: importSwitch.onKeepCurrentAfterImport,
-      onSaveBeforeImportSwitch: importSwitch.onSaveBeforeImportSwitch,
-      pendingSwitch: savedProjectConfirms.pendingSwitch,
-      switchSaveRefused: savedProjectConfirms.switchSaveRefused,
-      onConfirmSwitch: savedProjectConfirms.onConfirmSwitch,
-      onCancelSwitch: savedProjectConfirms.onCancelSwitch,
-      onSaveBeforeSwitch: savedProjectConfirms.onSaveBeforeSwitch,
-      pendingLargeOpen: savedProjectConfirms.pendingLargeOpen,
-      onConfirmLargeOpen: savedProjectConfirms.onConfirmLargeOpen,
-      onCancelLargeOpen: savedProjectConfirms.onCancelLargeOpen,
-      feedbackRequest: feedback.feedbackRequest,
-      onCloseFeedback: feedback.onCloseFeedback,
-      sendReport: feedback.sendReport,
-      verifyFeedback: feedback.verifyFeedback,
-      copyReport: feedback.copyReport,
-      shrinkScreenshot: feedback.shrinkScreenshot,
-      onConfirmDeleteAllProjects: manageProject.onConfirmDeleteAllProjects,
-      onCancelDeleteAllProjects: manageProject.onCancelDeleteAllProjects,
-      /** Delete account (ticket 0082): "Delete your account?". */
-      onConfirmDeleteAccount: accountFlow.onConfirmDeleteAccount,
-      onCancelDeleteAccount: accountFlow.onCancelDeleteAccount,
-      // Delete all Projects? names how many go, sealed ones too, and saves them all first as the library's row does (ticket 0984)
+      // Delete all Projects? names how many go, sealed ones too (ticket 0984)
       deleteAllCount: computed(() => projects.value.length + sealed.value.length),
-      onSaveAndDeleteAllProjects: manageProject.onSaveAndDeleteAllProjects,
-      pendingShelfImport: shelfFlow.pendingImport,
-      pendingImportClash: importClash.pending,
-      onImportClashAnswer: importClash.onAnswer,
-      onImportClashCancel: importClash.onCancel,
-      onShelfImportAnswer: (mode: ShelfImport) => void shelfFlow.onImportAnswer(mode),
-      onConfirmLeaveConverter: convertImage.onConfirmLeave,
-      onConfirmRemoveReferenceImage: referenceImage.confirmRemove,
-      onCancelRemoveReferenceImage: referenceImage.cancelRemove,
-      onCancelLeaveConverter: convertImage.onCancelLeave,
-      /** A converter step's Step info (ticket 1388): what it asks, and its close, which reads the tick. */
-      convertStepInfo: convertImage.stepInfo,
     },
     /** The registry itself, for a test that opens a dialog the way its flow would. */
     dialogRegistry: dialogs,

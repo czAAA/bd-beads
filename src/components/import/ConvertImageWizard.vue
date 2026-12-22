@@ -57,7 +57,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[data-autofocus]')?.fo
 const panel = ref<InstanceType<typeof ConvertStepPanel>>()
 /** Grid's Step info, opened by itself, hands focus to the panel's first control once it has gone (Modal card). */
 watch(
-  () => props.stepInfo.asked.value,
+  () => props.stepInfo.asked,
   async (now, before) => {
     if (now || !before?.auto) return
     await nextTick()
