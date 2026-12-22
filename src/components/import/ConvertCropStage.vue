@@ -10,13 +10,10 @@ import { reachLimit } from '../../rendering/handleSizes'
 import AppButton from '../ui/AppButton.vue'
 import AppHandle from '../ui/AppHandle.vue'
 
-// The Crop step on the picture (ConvertImage card, tickets 1340, 1341, 1353): the picture whole, fitted to the preview,
-// with the crop's eight handles in `accent-2` moving its edges freely in picture pixels, and a drag inside a trimmed crop
-// moving it whole. Nothing converts while either moves; leaving the step converts the part.
+// Nothing converts while the crop moves; leaving the step converts the part.
 const props = defineProps<{
-  /** The picture as the beads are sampled from it, drawn whole. */
   picture: HTMLCanvasElement | undefined
-  /** The room kept round the picture, in px, as round the beads at Fit. */
+  /** In px, as round the beads at Fit. */
   room: { top: number; side: number; bottom: number }
 }>()
 
@@ -31,7 +28,7 @@ const canvasEl = ref<HTMLCanvasElement>()
 const { width: stageWidth, height: stageHeight } = useElementSize(stageEl, { box: 'border-box' })
 
 const image = computed(() => wizard.image.value)
-/** The picture's size in the box's own px per picture pixel: the whole picture fits the room the stage leaves. */
+/** Box px per picture pixel: the whole picture fits the room the stage leaves. */
 const scale = computed(() => {
   const picture = image.value
   if (!picture) return 1
@@ -42,17 +39,15 @@ const scale = computed(() => {
 const boxStyle = computed(() => ({ width: `${(image.value?.width ?? 0) * scale.value}px`, height: `${(image.value?.height ?? 0) * scale.value}px` }))
 
 const crop = computed(() => wizard.cropShown.value)
-/** The crop in the box, in px. */
+/** In the box's px. */
 const cropBox = computed(() => {
   const at = crop.value
   const s = scale.value
   return at && { x: at.x * s, y: at.y * s, width: at.width * s, height: at.height * s }
 })
 const cropStyle = computed(() => cropBox.value && { left: `${cropBox.value.x}px`, top: `${cropBox.value.y}px`, width: `${cropBox.value.width}px`, height: `${cropBox.value.height}px` })
-/** A handle's reach on the crop as it is on screen (Handle card). */
 const handleLimit = computed(() => (cropBox.value ? reachLimit(cropBox.value) : undefined))
 
-/** Where a handle stands on the crop's box: its corner or the middle of its edge. */
 function handleStyle(handle: CropHandle) {
   const box = cropBox.value
   if (!box) return undefined
@@ -75,10 +70,11 @@ watchPostEffect(() => {
   context.drawImage(picture, 0, 0, canvas.width, canvas.height)
 })
 
-/** The handle being dragged, or `move` for the crop itself, with where the press began, so the pull is the pointer's travel in picture pixels. */
+/** `move` is the crop itself. Kept with where the press began, so the pull is the pointer's travel in picture
+ * pixels. */
 const drag = ref<{ pointerId: number; handle: CropGrip; x: number; y: number } | null>(null)
 
-/** Screen px of the box per picture pixel: the pointer's travel is in on-screen px, which include any CSS zoom. */
+/** Screen px per picture pixel: the pointer's travel is in on-screen px, which include any CSS zoom. */
 function screenScale() {
   const box = boxEl.value?.getBoundingClientRect()
   return box && image.value ? box.width / image.value.width : 1
@@ -113,7 +109,7 @@ function beginDrag(event: PointerEvent, handle: CropGrip) {
   window.addEventListener('pointercancel', endDrag)
 }
 
-/** A focused handle moves one bead at the size on show per arrow, ten with Shift (ConvertImage card). */
+/** One bead at the size on show per arrow, ten with Shift. */
 function onHandleKey(event: KeyboardEvent, handle: CropHandle) {
   const by = event.shiftKey ? 10 : 1
   const columns = event.key === 'ArrowLeft' ? -by : event.key === 'ArrowRight' ? by : 0
@@ -163,7 +159,6 @@ onBeforeUnmount(() => endDrag())
 </template>
 
 <style scoped>
-/* The picture whole in the preview's place, with the room the beads have at Fit round it. */
 .convert-crop {
   --handle-color: var(--accent-2);
   position: absolute;
@@ -190,8 +185,6 @@ onBeforeUnmount(() => endDrag())
   height: 100%;
 }
 
-/* The crop (ConvertImage card): a 1.5px ink line with a 4px canvas halo at 75%, the picture outside it dimmed as
-   `--convert-crop-dim`. */
 .convert-crop__line {
   position: absolute;
   pointer-events: none;
@@ -201,7 +194,7 @@ onBeforeUnmount(() => endDrag())
     0 0 0 9999px var(--convert-crop-dim);
 }
 
-/* Inside a trimmed crop, under the handles, so their reach wins. */
+/* Under the handles, so their reach wins. */
 .convert-crop__move {
   position: absolute;
   cursor: move;
@@ -220,14 +213,12 @@ onBeforeUnmount(() => endDrag())
   z-index: calc(var(--convert-layer-handle) + 1);
 }
 
-/* Under a finger the held corner's disc is 44 across. */
 @media (pointer: coarse) {
   .convert-crop__handle {
     --handle-hot-disc: var(--handle-reach-touch);
   }
 }
 
-/* Keep all, a chip over the picture's top while something is trimmed. */
 .convert-crop__chip {
   position: absolute;
   top: var(--space-14);

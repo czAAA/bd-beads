@@ -10,9 +10,7 @@ import IconButton from '../ui/IconButton.vue'
 import ValueSlider from '../ui/form/ValueSlider.vue'
 import ConvertSectionHead from './ConvertSectionHead.vue'
 
-// Step 4's panel (ConvertImage card, Steps 4 to 6; tickets 0780, 0787, 1355): How much to take, the converter's only
-// slider, with the share found under it, then the Background tool's line with Undo, Redo and Start over.
-// Two sections, so it takes none of the wizard's listeners (a step with a picture to paste into declares them).
+// Two root sections, so it takes none of the wizard's listeners (a step with a picture to paste into declares them).
 defineOptions({ inheritAttrs: false })
 const { t } = useI18n()
 const wizard = useConvertImageWizardState()
@@ -20,7 +18,7 @@ const words = computed(() => t.value.convertImage.wizard)
 const undo = controlAction('convert-undo')
 const redo = controlAction('convert-redo')
 
-/** A hold of the slider, by pointer or by key: until it ends, the beads it adds are tinted. */
+/** Until a hold of the slider ends, by pointer or by key, the beads it adds are tinted. */
 const LET_GO = ['pointerup', 'pointercancel', 'keyup', 'blur'] as const
 function letGo() {
   for (const type of LET_GO) window.removeEventListener(type, letGo)

@@ -32,14 +32,10 @@ import ConvertDropZone from './ConvertDropZone.vue'
 import ConvertGridOverlay from './ConvertGridOverlay.vue'
 import LoadingState from '../ui/LoadingState.vue'
 
-// Convert image's picture and beads (ConvertImage card D1, DS-3; tickets 0747, 0780, 0787, 0896, 0909, 1353): the drop
-// zone before a picture, the picture itself on the first three steps (the crop's handles on Crop), then the beads, the
-// found background left bare (ticket 1355), the floating bar Turn, Flip, the step's tool and Compare; a pointed-at color is rimmed.
 const props = withDefaults(defineProps<{ layout?: ConvertLayout }>(), { layout: 'desktop' })
 const emit = defineEmits<{ paste: [] }>()
-/** Phone, Tablet and Side (DS-4, ticket 0911): the beads fit close, with the bar and zoom chip of the phone. */
 const docked = computed(() => props.layout !== 'desktop')
-/** Background and Make empty carry their words on a Tablet, whose bar has room; under 600 wide they are icons. */
+/** Only a Tablet's bar has room for words when narrow; under 600 wide the tools are icons. */
 const toolWords = computed(() => !narrow.value || props.layout === 'tablet')
 
 const { t, locale } = useI18n()
@@ -58,16 +54,13 @@ const actions = {
 
 const paneEl = ref<HTMLElement>()
 
-// --- Compare (ticket 0909): the picture beside the beads from 1024 px wide in landscape, Beads | Picture under it ----
-
 const narrow = useMediaQuery(NARROW_CONVERTER)
 const compare = useConvertCompare({ narrow })
 const sideBySide = compare.sideBySide
-/** The preview's halves: the picture's and the beads' while Compare is on, wide; else the beads' alone. */
 type Half = CompareView
 const halves = computed<Half[]>(() => (sideBySide.value ? ['picture', 'beads'] : ['beads']))
 
-// Each half's viewport (it scrolls), box and canvas; the beads' half is the one measured and always on.
+// The beads' half is the one measured and always on.
 const viewportEl = ref<HTMLElement>()
 const boxEl = ref<HTMLElement>()
 const canvasEl = ref<HTMLCanvasElement>()
@@ -77,7 +70,7 @@ const elements = {
   beads: { viewport: viewportEl, box: boxEl, canvas: canvasEl },
   picture: { viewport: pictureViewportEl, canvas: pictureCanvasEl },
 }
-/** A template ref of a half's element (the picture's half keeps no box: nothing measures it). */
+/** The picture's half keeps no box: nothing measures it. */
 function place(half: Half, part: 'viewport' | 'box' | 'canvas', element: unknown) {
   const slot = (elements[half] as Partial<Record<typeof part, { value: unknown }>>)[part]
   if (!slot || slot.value === (element ?? undefined)) return
@@ -87,8 +80,7 @@ function place(half: Half, part: 'viewport' | 'box' | 'canvas', element: unknown
 }
 const { width: viewportWidth, height: viewportHeight } = useElementSize(viewportEl)
 
-/** Room kept round the beads at Fit, in px (ConvertImage card DS-1, DS-3): 72 above, 40 at the sides (24 in each half
- * of Compare) and 90 below (96 on a coarse pointer), so the bar never covers them; these where no design value loads. */
+/** Room kept round the beads at Fit, in px, so the bar never covers them; these where no design value loads. */
 const coarse = useMediaQuery('(pointer: coarse)')
 const ROOM = computed(() => {
   const style = paneEl.value && typeof getComputedStyle === 'function' ? getComputedStyle(paneEl.value) : undefined
@@ -96,7 +88,7 @@ const ROOM = computed(() => {
     const read = Number.parseFloat(style?.getPropertyValue(name) ?? '')
     return Number.isFinite(read) ? read : fallback
   }
-  // Phone, Tablet and Side fit the beads close, the bar's room under them (DS-4, ticket 0911).
+  // Phone, Tablet and Side fit the beads close, the bar's room under them.
   if (props.layout === 'phone') {
     const close = px('--convert-fit-phone', 16)
     return { top: close, side: close, bottom: px('--convert-fit-bottom-phone', 64) }
@@ -110,26 +102,25 @@ const ROOM = computed(() => {
   }
 })
 
-/** The view's own zoom steps, a multiple of the fit. */
+/** Multiples of the fit. */
 const VIEW_ZOOMS = [1, 1.5, 2, 3, 4, 6, 8]
 const viewZoom = ref(1)
 
 // Before the beads (steps 1 to 3) nothing is converted, so nothing of the beads is read.
 const project = computed(() => (wizard.showsBeads.value ? wizard.drawnProject.value : undefined))
 const grid = computed(() => (wizard.showsBeads.value ? wizard.previewGrid.value : undefined))
-/** The beads lie in the Frame's own rows, the part's alone (ticket 1359); a turned grid's are shown a quarter turn clockwise (ticket 1354). */
+/** The beads lie in the Frame's own rows; a turned grid's are shown a quarter turn clockwise. */
 const turned = computed(() => wizard.showsBeads.value && wizard.turned.value)
 const cell = computed(() => beadCell(wizard.bead.value, wizard.technique.value))
 const space = computed(() => project.value && spaceOf(project.value, false, firstFrameId(project.value)))
 
-/** What is shown, as seen: the beads, or before them the part of the picture to weave. */
 const seen = computed(() => {
   if (!wizard.showsBeads.value) return wizard.part.value
   const extent = space.value?.extent ?? { width: 0, height: 0 }
   return turned.value ? { width: extent.height, height: extent.width } : extent
 })
 
-/** The scale at which the whole of it fits the pane: only the drawing scales. */
+/** Only the drawing scales. */
 const fitScale = computed(() => {
   const extent = seen.value
   if (extent.width === 0 || extent.height === 0) return 1
@@ -147,14 +138,13 @@ const view = computed(() =>
 
 const displayed = computed(() => ({ width: seen.value.width * scale.value, height: seen.value.height * scale.value }))
 const boxStyle = computed(() => ({ width: `${displayed.value.width}px`, height: `${displayed.value.height}px` }))
-/** The drawing's own size, before it is turned. */
+/** Before it is turned. */
 const drawnSize = computed(() => (turned.value ? { width: displayed.value.height, height: displayed.value.width } : displayed.value))
 const drawnStyle = computed(() => ({ width: `${drawnSize.value.width}px`, height: `${drawnSize.value.height}px` }))
 const turnStyle = computed(() => (turned.value ? { ...drawnStyle.value, transform: `translateX(${displayed.value.width}px) rotate(90deg)` } : drawnStyle.value))
 
-/** Where the beads' half has scrolled to, for what stays in view of the Grid step. */
 const scrolled = ref({ x: 0, y: 0 })
-/** The part of the preview in view, in the picture box's px: the box stands centred in the room round it. */
+/** In the picture box's px: the box stands centred in the room round it. */
 const inView = computed(() => {
   const room = ROOM.value
   const spare = (viewport: number, size: number, before: number, after: number) => before + Math.max(0, viewport - before - after - size) / 2
@@ -171,7 +161,7 @@ const stageStyle = computed(() => ({
   padding: `${ROOM.value.top}px ${ROOM.value.side}px ${ROOM.value.bottom}px`,
 }))
 
-/** The beads in the box, in px: where Compare's picture lies. */
+/** In the box's px: where Compare's picture lies. */
 const beadsBox = computed(() => {
   const size = grid.value
   if (!view.value || !size) return undefined
@@ -179,7 +169,6 @@ const beadsBox = computed(() => {
 })
 
 const colorsText = computed(() => plural(locale.value, wizard.usedColorCount.value, words.value.colorsCount))
-/** The beads' canvas's name: the beads, the two side by side, or the picture shown in their place (ticket 0909). */
 const previewName = computed(() => {
   const size = grid.value
   if (!wizard.hasPicture.value) return words.value.previewEmpty
@@ -189,15 +178,13 @@ const previewName = computed(() => {
   return fillBlanks(words.value.previewName, { size: fillBlanks(words.value.resultGrid, { columns: size.columns, rows: size.rows }), colors: colorsText.value })
 })
 
-// --- Drawing ----------------------------------------------------------------------------------------------------------
-
-/** The most beads the preview draws one by one: past it each redraw takes seconds. */
+/** Past this many beads drawn one by one each redraw takes seconds. */
 const MOST_BEADS_DRAWN = 150_000
 
-/** The largest bitmap side the preview draws, so a zoomed view stays within what a canvas holds. */
+/** A zoomed view stays within what a canvas holds. */
 const MAX_BITMAP_PX = 8192
 
-/** Sizes a canvas's bitmap to the box at the screen's pixel ratio, kept within what a canvas holds; returns the ratio. */
+/** At the screen's pixel ratio, kept within what a canvas holds; returns the ratio. */
 function fitBitmap(canvas: HTMLCanvasElement) {
   const { width, height } = drawnSize.value
   const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_BITMAP_PX / Math.max(1, width, height))
@@ -239,20 +226,18 @@ watchPostEffect(() => {
     })
     return
   }
-  // The board look in light whatever the app's theme (ticket 150), as the Project will print.
+  // In light whatever the app's theme, as the Project will print.
   renderProject(context, { project: drawn, space: at, region: { x: 0, y: 0, width, height }, zoom: scale.value, pixelRatio, theme: LIGHT_THEME, rowMarks: false })
   if (bare) drawBare(context, pixelRatio, bare)
 })
 
-/** A block too big to draw bead by bead is drawn coarsely (draftRenderer): while a handle moves the part, where its
- * beads are too small on screen to show their shape, and always past MOST_BEADS_DRAWN (ticket 1354, up to 1280 × 720). */
+/** While a handle moves the part, where its beads are too small on screen to show their shape, and always past
+ * MOST_BEADS_DRAWN. */
 function drawsCoarsely(pixelRatio: number) {
   const { columns, rows } = grid.value!
   const coarse = wizard.approximate.value || drawsDraft(scale.value * pixelRatio) || columns * rows > MOST_BEADS_DRAWN
   return coarse && usesDraftLook(wizard.technique.value, columns * rows)
 }
-
-// --- Color by color's hover (ticket 1356) ------------------------------------------------------------------------------
 
 const patchesEl = ref<HTMLCanvasElement>()
 const patches = computed(() => {
@@ -305,7 +290,7 @@ watchPostEffect(() => {
   )
 })
 
-/** The picture's half (ticket 0909): the same box as the beads', so both stand at one scale and in the same place. */
+/** The same box as the beads', so both halves stand at one scale and in the same place. */
 watchPostEffect(() => {
   const canvas = pictureCanvasEl.value
   const context = canvas?.getContext('2d')
@@ -313,7 +298,6 @@ watchPostEffect(() => {
   drawPicture(context, fitBitmap(canvas).pixelRatio)
 })
 
-/** A picture as a canvas. */
 function canvasOfPicture(image: PixelData | undefined) {
   if (!image || typeof document === 'undefined' || typeof ImageData === 'undefined') return undefined
   const canvas = document.createElement('canvas')
@@ -322,12 +306,10 @@ function canvasOfPicture(image: PixelData | undefined) {
   canvas.getContext('2d')?.putImageData(new ImageData(Uint8ClampedArray.from(image.data), image.width, image.height), 0, 0)
   return canvas
 }
-/** The picture as seen (a turn or a flip is a new one): Crop's and Grid's. */
 const original = computed(() => canvasOfPicture(wizard.image.value))
-/** The picture as the beads are read from it, turned back under a turned grid: what Compare shows. */
+/** Turned back under a turned grid: what Compare shows. */
 const sampled = computed(() => (wizard.turned.value ? canvasOfPicture(wizard.sampledPicture.value) : original.value))
 
-/** Before the beads (steps 1 to 3) the part to weave, whole, as large as its box. */
 function drawPart(context: CanvasRenderingContext2D) {
   const picture = original.value
   const { x, y, width, height } = wizard.part.value
@@ -337,8 +319,8 @@ function drawPart(context: CanvasRenderingContext2D) {
   if (picture) context.drawImage(picture, x, y, width, height, 0, 0, context.canvas.width, context.canvas.height)
 }
 
-/** The picture as it becomes beads, smoothed, laid so the part the beads cover lies on the Frame's. Compare leaves a
- * removed background empty so the `box` ground shows through it. */
+/** Laid so the part the beads cover lies on the Frame's. Compare leaves a removed background empty so the `box`
+ * ground shows through it. */
 function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number) {
   const picture = sampled.value
   const frame = beadsBox.value
@@ -364,8 +346,7 @@ function drawPicture(context: CanvasRenderingContext2D, pixelRatio: number) {
   context.globalCompositeOperation = 'source-over'
 }
 
-/** The Frame's found beads, and those the slider's drag has added, none where nothing is found or the preview is still
- * on another grid's. */
+/** None where nothing is found or the preview is still on another grid's. */
 function foundBeads(): FoundBeads | undefined {
   const background = wizard.backgroundFound.value
   const size = grid.value
@@ -373,30 +354,28 @@ function foundBeads(): FoundBeads | undefined {
   return { found: background.found, fresh: wizard.freshFound.value, ...size }
 }
 
-/** The color a bead the drag has just found is drawn in: `accent-2` at `--convert-found-fresh` over the board. */
 function freshTint() {
   const style = paneEl.value && getComputedStyle(paneEl.value)
   const value = (name: string) => style?.getPropertyValue(name).trim() ?? ''
   return freshColor(value('--accent-2'), parseFloat(value('--convert-found-fresh')) / 100, LIGHT_THEME.background)
 }
 
-/** The box, in CSS px, of a run of the beads along a line. Only asked once there are beads to draw. */
+/** In CSS px. Only asked once there are beads to draw. */
 function beadBoxOf(block: { row: number; column: number; rows: number; columns: number }) {
   return runBox(view.value!, block)
 }
 
-/** Some of the Frame's beads as one path in bitmap px. */
+/** In bitmap px. */
 function pathOf(mask: { found: Uint8Array; columns: number; rows: number }, pixelRatio: number) {
   if (!view.value) return undefined
   const down = describeWeave({ technique: wizard.technique.value, techniqueSettings: wizard.techniqueSettings.value }).staggers === 'columns'
   return beadsPath(mask, { boxOf: beadBoxOf, pixelRatio, down })
 }
 
-/** Over the drawn beads: every found one painted out to the bare board, then the fresh ones tinted, each a tile apart. */
 function drawBare(context: CanvasRenderingContext2D, pixelRatio: number, bare: FoundBeads) {
   const path = pathOf(bare, pixelRatio)
   if (!path) return
-  // The Project renderer leaves its grid transform on the context (ticket 0787): the path is in bitmap px.
+  // The Project renderer leaves its grid transform on the context: the path is in bitmap px.
   context.setTransform(1, 0, 0, 1, 0, 0)
   context.fillStyle = LIGHT_THEME.background
   context.fill(path)
@@ -413,10 +392,7 @@ function drawBare(context: CanvasRenderingContext2D, pixelRatio: number, bare: F
   context.fill(tiles)
 }
 
-// --- Pointer ----------------------------------------------------------------------------------------------------------
-
-/** A press on a half: on the beads Make empty's tap or the Background tool's mark; else, zoomed in, a mouse's drag pans
- * both halves (ticket 0909). */
+/** On the beads Make empty's tap or the Background tool's mark; else, zoomed in, a mouse's drag pans both halves. */
 function onBoxDown(event: PointerEvent, half: Half) {
   if (pinch.value) return
   if (half === 'beads' && tool.value === 'make-empty') {
@@ -429,8 +405,6 @@ function onBoxDown(event: PointerEvent, half: Half) {
   }
 }
 
-// --- The view's zoom: buttons, Ctrl or ⌘ + wheel, and a pinch --------------------------------------------------------
-
 function zoomTo(next: number) {
   viewZoom.value = clamp(next, VIEW_ZOOMS[0]!, VIEW_ZOOMS.at(-1)!)
 }
@@ -441,7 +415,7 @@ function fit() {
   for (const half of halves.value) elements[half].viewport.value?.scrollTo?.({ left: 0, top: 0 })
 }
 
-/** Panning either half pans both (ticket 0909): the same part of the picture is in the middle of each. */
+/** Panning either half pans both: the same part of the picture is in the middle of each. */
 function onScroll(half: Half) {
   const from = elements[half].viewport.value
   if (half === 'beads' && from) scrolled.value = { x: from.scrollLeft, y: from.scrollTop }
@@ -451,7 +425,7 @@ function onScroll(half: Half) {
   to.scrollTop = from.scrollTop
 }
 
-/** A mouse's drag pans the zoomed view; a finger scrolls it natively. */
+/** A mouse's drag only; a finger scrolls the view natively. */
 let pan: { pointerId: number; x: number; y: number; left: number; top: number } | undefined
 function onPanMove(event: PointerEvent) {
   const viewport = viewportEl.value
@@ -475,7 +449,7 @@ function startPan(event: PointerEvent) {
   window.addEventListener('pointercancel', endPan)
 }
 const zoomLevel = computed(() => fillBlanks(words.value.zoomLevel, { percent: Math.round(viewZoom.value * 100) }))
-/** The zoom chip joins the bar only while zoomed in past Fit (DS-1): at rest zoom is pinch, wheel and the keys. */
+/** Only while zoomed in past Fit: at rest zoom is pinch, wheel and the keys. */
 const zoomed = computed(() => viewZoom.value > VIEW_ZOOMS[0]! + 1e-6 && !wizard.cropping.value)
 useActionKeys({ 'zoom-in': zoomIn, 'zoom-out': zoomOut, 'zoom-fit': fit }, () => wizard.hasPicture.value)
 
@@ -508,18 +482,14 @@ function onViewportUp(event: PointerEvent) {
   if (touches.size < 2) pinch.value = null
 }
 
-// --- The tools and Compare --------------------------------------------------------------------------------------------
-
 const tool = wizard.tool
 const eyedropper = computed(() => tool.value === 'make-empty')
-/** The tools that ring the bead under the pointer: Make empty and Background (ticket 0787). */
 const ringed = computed(() => tool.value === 'make-empty' || tool.value === 'background')
 const hovered = ref<number>()
 // Escape turns a tool off first; a press elsewhere (a step's control) goes through and leaves it as it is.
 useOverlayLayer({ isOpen: () => tool.value !== undefined, root: () => paneEl.value, close: () => wizard.setTool(undefined), keepsPress: () => true })
 
 const pickTool = (next: ConvertTool) => wizard.setTool(next)
-/** The step's own tool on the bar: Background's on its step, Leave a color out's on the last. */
 const stepTool = computed<ConvertTool | undefined>(() =>
   wizard.step.value === 'background' ? 'background' : wizard.step.value === 'colorByColor' ? 'make-empty' : undefined,
 )
@@ -528,17 +498,15 @@ watch(wizard.showsBeads, (shows) => {
   if (!shows) compare.choose('beads')
 })
 
-/** Where a finger holds Compare or Picture, in the preview's px: a disc stands under it while the hold shows the
- * picture (DS-3). */
+/** In the preview's px. */
 const pressedAt = ref<{ x: number; y: number }>()
-/** A press of Compare, or of Picture under 1024 px: the one action's hold begins (useConvertCompare). */
 function onComparePress(event: PointerEvent) {
   if (event.pointerType === 'mouse' && event.button !== 0) return
   const pane = paneEl.value?.getBoundingClientRect()
   pressedAt.value = event.pointerType === 'touch' && pane ? { x: event.clientX - pane.left, y: event.clientY - pane.top } : undefined
   compare.pressStart()
 }
-/** Beads | Picture: a press of Picture may be a hold; the click a hold ends with is its own, not a choice. */
+/** A press of Picture may be a hold; the click a hold ends with is its own, not a choice. */
 function onChoicePress(event: PointerEvent) {
   if ((event.target as Element | null)?.closest('[data-value="picture"]')) onComparePress(event)
 }
@@ -553,7 +521,6 @@ const showOptions = computed(() => [
   { value: 'picture' as const, label: words.value.comparePicture, icon: 'image' as const },
 ])
 
-/** The bead under a point on screen, none off the beads. */
 function beadIndexAt(clientX: number, clientY: number): number | undefined {
   const box = boxEl.value?.getBoundingClientRect()
   const at = grid.value
@@ -572,9 +539,7 @@ function onBoxHover(event: PointerEvent) {
   hovered.value = ringed.value ? beadIndexAt(event.clientX, event.clientY) : undefined
 }
 
-// --- The Background tool's tap and drag (ticket 0787) -----------------------------------------------------------------
-
-/** A press begins a step on the bead under it, the drag extends it bead by bead, and letting go ends it. */
+/** The drag extends a press's step bead by bead, and letting go ends it. */
 let markPointer: number | undefined
 function onMarkMove(event: PointerEvent) {
   if (event.pointerId !== markPointer) return
@@ -609,8 +574,6 @@ const ringStyle = computed(() => {
   return { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` }
 })
 
-/** What a half shows now, as a chip over it (DS-1, DS-3): the picture held in the beads' place, the halves' names, the
- * picture chosen under 1024 px, or Make empty's tap. */
 function chipFor(half: Half) {
   if (!wizard.showsBeads.value) return undefined
   if (compare.held.value) return words.value.bandCompare
@@ -668,7 +631,8 @@ onBeforeUnmount(() => {
                       :data-comparing="compare.pictureAlone.value || undefined"
                       data-testid="convert-image-canvas"
                     />
-                    <!-- The picture's half is named with the beads' canvas ("side by side"), so a reader hears it once. -->
+                    <!-- The picture's half is named with the beads' canvas ("side by side"), so a reader hears it
+                         once. -->
                     <canvas v-else :ref="(element) => place(half, 'canvas', element)" class="convert-preview__canvas" aria-hidden="true" :style="drawnStyle" data-testid="convert-picture-canvas" />
                   </div>
                   <canvas v-if="half === 'beads' && patches" :ref="(element) => (patchesEl = (element ?? undefined) as HTMLCanvasElement | undefined)" class="convert-preview__patches" :style="patchesStyle" aria-hidden="true" data-testid="convert-patches" />
@@ -798,8 +762,7 @@ onBeforeUnmount(() => {
   background: var(--box);
 }
 
-/* With no picture yet, the drop zone scrolls when the browser's text makes it taller than the preview, rather than cut
- * its buttons off (ticket 0941). */
+/* The drop zone scrolls when the browser's text makes it taller than the preview, rather than cut its buttons off. */
 .convert-preview:has(> .convert-drop) {
   overflow-y: auto;
 }
@@ -818,7 +781,6 @@ onBeforeUnmount(() => {
   min-height: 0;
 }
 
-/* Compare on (DS-3): two equal halves, the picture's left and the beads' right, a 1px line between them full height. */
 .convert-preview__half {
   position: relative;
   display: flex;
@@ -881,13 +843,12 @@ onBeforeUnmount(() => {
   display: block;
 }
 
-/* Color by color's rim, over the beads and past their edge. */
+/* Over the beads and past their edge. */
 .convert-preview__patches {
   position: absolute;
   pointer-events: none;
 }
 
-/* "Converting the picture" over the picture while the beads are made again. */
 .convert-preview__converting {
   position: absolute;
   top: 50%;
@@ -900,7 +861,6 @@ onBeforeUnmount(() => {
   transform: translate(-50%, -50%);
 }
 
-/* The drop zone keeps clear of the floating bar. */
 .convert-preview > .convert-drop {
   margin-bottom: var(--convert-fit-bottom);
 }
@@ -911,7 +871,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* The ring round the bead under Leave a color out's and the Background tool's pointer. */
 .convert-preview__ring {
   position: absolute;
   z-index: var(--convert-layer-handle);
@@ -921,8 +880,7 @@ onBeforeUnmount(() => {
     0 0 0 2px var(--canvas);
 }
 
-/* The floating bar (ConvertImage card): centred 18 above the preview's bottom edge, its groups split by dividers. Too
- * narrow a preview (a phone, until ticket 0911's bar) wraps it rather than cutting a tool. */
+/* Too narrow a preview wraps the bar rather than cutting a tool. */
 .convert-preview__tools {
   position: absolute;
   right: var(--space-8);
@@ -969,8 +927,7 @@ onBeforeUnmount(() => {
   font-variant-numeric: tabular-nums;
 }
 
-/* The chips while a tool or Compare shows something, centred 14 below their half's top (DS-1, DS-3), one under the
-   other: the half's line, then the background still found (ticket 0930). Only the background's takes a press. */
+/* Only the background's chip takes a press. */
 .convert-preview__chips {
   position: absolute;
   top: var(--space-14);
@@ -986,7 +943,6 @@ onBeforeUnmount(() => {
   transform: translateX(-50%);
 }
 
-/* On the docked layouts the tool's chip stands 8 below the preview's top (DS-4). */
 .convert-preview:not([data-layout='desktop']) .convert-preview__chips {
   top: var(--space-8);
 }
@@ -1025,7 +981,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Under a finger that holds Compare or Picture, a 44 disc in accent at 18% (DS-3). */
 .convert-preview__press {
   position: absolute;
   z-index: var(--convert-layer-chip);
@@ -1037,7 +992,6 @@ onBeforeUnmount(() => {
   transform: translate(-50%, -50%);
 }
 
-/* Under 1024 px (DS-3): Background and Make empty icon only, 40 × --ctl, then Beads | Picture ("Show"). */
 .convert-preview__tools--narrow :deep(.icon-btn) {
   width: var(--convert-narrow-tool-width);
   height: var(--control-height);
@@ -1072,7 +1026,6 @@ onBeforeUnmount(() => {
   bottom: var(--space-16);
 }
 
-/* The zoom chip of the docked layouts (DS-4): the bar's box, at the right, 8 above the bar, only while zoomed past Fit. */
 .convert-preview__zoom-chip {
   position: absolute;
   right: var(--space-16);

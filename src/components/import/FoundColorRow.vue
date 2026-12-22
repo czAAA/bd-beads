@@ -23,9 +23,8 @@ import ColorLabel from '../palette/ColorLabel.vue'
 import { PICK_CLOSE } from '../shell/pickContext'
 import ColorPopoverBody from '../tools/ColorPopoverBody.vue'
 
-// One bead color Convert image's found colors become (FoundColorRow card; ticket 0863 joins the colors that become one):
-// picture colors → what they became, the beads, Change and Empty, each on every joined color. Change opens the Tool pill's
-// colour popover body in the row, Keep exact in its head; a pick applies and leaves it open; Close or Escape returns to Change.
+// Change and Empty act on every joined color. A pick applies and leaves the picker open; Close or Escape returns to
+// Change.
 const props = defineProps<{
   row: BeadColorRow
   open: boolean
@@ -40,8 +39,7 @@ const actions = { change: controlAction('remap-color'), empty: controlAction('em
 const rowEl = ref<HTMLElement>()
 const changeButton = ref<InstanceType<typeof IconButton>>()
 
-/** The two lines a color reads as (FoundColorRow card): its label (code and name, or hex; ticket 0760) over where it is from.
- * A Bead color has no second line: its code says it is a bead, and the line under Colors says the beads are real (ticket 0966). */
+/** A Bead color has no second line: its code says it is a bead, and the line under Colors says the beads are real. */
 function linesOf(target: TargetColor): { color: LabelledColor; source?: string } {
   const color = { hex: target.hex, ...(target.colorId ? { id: target.colorId } : {}), ...(target.code ? { code: target.code } : {}), ...(target.family ? { family: target.family } : {}), ...(target.finish ? { finish: target.finish } : {}) }
   if (target.code) return { color }
@@ -61,7 +59,7 @@ const lines = computed<{ color?: LabelledColor; source?: string }>(() => {
 
 const nameText = computed(() => (lines.value.color ? colorLabel(t.value, lines.value.color, wizard.catalog.value).text : words.value.empty))
 
-/** A Bead color made from its family and Finish says so (ticket 0905); an Exact or empty swatch is no bead of a catalog. */
+/** An Exact or empty swatch is no bead of a catalog. */
 const approximate = computed(() => (props.row.result?.code ? props.row.result.approximate === true : undefined))
 
 const rowName = computed(() =>
@@ -72,7 +70,7 @@ const rowName = computed(() =>
   ),
 )
 
-/** The picture's color, or a joined row's colors as equal bands across the one swatch (FoundColorRow card, ticket 0863). */
+/** A joined row's colors are equal bands across the one swatch. */
 const pictureSwatch = computed(() => {
   const hexes = props.row.pictureHexes
   if (hexes.length === 1) return { backgroundColor: hexes[0] }
@@ -83,7 +81,7 @@ const pictureSwatch = computed(() => {
 
 const remapOn = computed(() => state.value === 'remap' || state.value === 'exact')
 
-/** Change pressed while on puts the row back to its match; off, it opens the picker in the row. */
+/** Change pressed while on puts the row back to its match. */
 function onRemap() {
   if (remapOn.value && !props.open) wizard.setChoice(props.row.pictureHexes, undefined)
   else emit('toggle-remap')
@@ -93,7 +91,6 @@ function choose(target: TargetColor) {
   wizard.setChoice(props.row.pictureHexes, { kind: 'remap', target })
 }
 
-/** A swatch of the new Palette picked: the found color remapped (or merged with another that uses it). */
 function pickSwatch(colorId: string) {
   const swatch = wizard.remapPalette.value.byId(colorId)
   if (!swatch) return
@@ -109,11 +106,11 @@ const selectedColorId = computed(() => {
   return hex ? wizard.remapPalette.value.byHex(hex)?.id : undefined
 })
 
-/** The found color's hex, which the picker marks as the Custom color's when no Palette swatch holds it. */
+/** The picker marks it as the Custom color's when no Palette swatch holds it. */
 const customColor = computed(() => props.row.result?.hex)
 
-// Pointing at the row rims its color's beads on the stage (ticket 1356): a mouse or pen over it, a keyboard's focus in
-// it, or a finger held on it, until it lifts. A press on a button is the button's own.
+// Pointing at the row rims its color's beads on the stage: a mouse or pen over it, a keyboard's focus in it, or a
+// finger held on it, until it lifts. A press on a button is the button's own.
 const point = (on: boolean) => wizard.highlight(on ? props.row.pictureHexes[0] : undefined)
 let holding: ReturnType<typeof setTimeout> | undefined
 function onEnter(event: PointerEvent) {
@@ -135,7 +132,7 @@ function onBlur(event: FocusEvent) {
 }
 onBeforeUnmount(onRelease)
 
-/** The Bead colors list, as the popover's own: picking a code remaps to it, and the code joins the grid. */
+/** Picking a code remaps to it, and the code joins the grid. */
 const beadColors: BeadColors = {
   available: computed(() => wizard.hasCatalog.value),
   state: wizard.catalogState,
@@ -158,15 +155,15 @@ async function close() {
   ;(changeButton.value?.$el as HTMLElement | undefined)?.querySelector('button')?.focus()
 }
 
-// The picker is a layer of its own, so Escape closes it first and returns to Change. It opens in the row, not over the
-// page, so a press elsewhere goes through and leaves it open.
+// A layer of its own, so Escape closes the picker first. It opens in the row, not over the page, so a press elsewhere
+// goes through and leaves it open.
 provide(PICK_CLOSE, () => {})
 providePalette(wizard.remapPalette)
-// The new Project has no Swatch letters to show yet: the open Project's are not this Palette's (ticket 1092).
+// The new Project has no Swatch letters to show yet: the open Project's are not this Palette's.
 providePaletteLetters(undefined)
 provideBeadColors(beadColors)
 useOverlayLayer({ isOpen: () => props.open, root: () => rowEl.value, close: () => void close(), keepsPress: () => true })
-// The picker opens under the row, often under the pane's fold: the row and its picker scroll into view (ticket 0862).
+// The picker opens under the row, often under the pane's fold.
 useRevealWhenOpen(rowEl, () => props.open)
 </script>
 
@@ -248,7 +245,7 @@ useRevealWhenOpen(rowEl, () => props.open)
 
 <style scoped>
 .found-color {
-  /* Revealed clear of the table's heading row, pinned at the top of the list as it scrolls. */
+  /* Clear of the table's heading row, pinned at the top of the list as it scrolls. */
   scroll-margin-top: var(--space-32);
   list-style: none;
   border-top: 1px solid var(--line-soft);
@@ -267,7 +264,7 @@ useRevealWhenOpen(rowEl, () => props.open)
   border: 2px solid var(--line);
 }
 
-/* The columns are the heading row's too (FoundColorsHeader): from picture, becomes, beads, Change, Empty. */
+/* The columns are the heading row's too (FoundColorsHeader). */
 .found-color__row {
   display: grid;
   grid-template-columns: var(--found-columns);
@@ -320,8 +317,7 @@ useRevealWhenOpen(rowEl, () => props.open)
   transform: rotate(-90deg);
 }
 
-/* A table under 360px wide (FoundColorRow card, ticket 0782): the narrow columns, so a hex stays whole on one line. The
- * arrow is left to the heading's "From picture → Becomes". */
+/* Narrow columns, so a hex stays whole on one line. The arrow is left to the heading's "From picture → Becomes". */
 @container found-colors (width < 360px) {
   .found-color__row {
     grid-template-columns: var(--found-columns-narrow);
@@ -333,8 +329,8 @@ useRevealWhenOpen(rowEl, () => props.open)
   }
 }
 
-/* On touch a row is `panel-row-two-line-touch` tall. In a table 328 to 360 px wide (a phone's sheet) the narrow columns
- * keep the arrow; a narrower table keeps a hex whole instead. */
+/* In a table 328 to 360 px wide (a phone's sheet) the narrow columns keep the arrow; a narrower table keeps a hex
+   whole instead. */
 @media (pointer: coarse) {
   .found-color__row {
     min-height: var(--panel-row-two-line-touch);
@@ -389,7 +385,7 @@ useRevealWhenOpen(rowEl, () => props.open)
   background: var(--ink);
 }
 
-/* Lit with ink: the ring is the surface color, inside the edge (KeyboardFocus card, ticket 0857). */
+/* The button is lit with ink, so the ring is the surface color, inside the edge. */
 .found-color__row :deep(.found-color__action--on:focus-visible) {
   outline-color: var(--focus-ring-lit);
   outline-offset: var(--focus-offset-lit);
@@ -402,7 +398,7 @@ useRevealWhenOpen(rowEl, () => props.open)
   padding: var(--space-4) var(--space-10) var(--space-12);
 }
 
-/* In a narrow Colors list (a phone's column) the head wraps rather than cutting the name: Keep exact goes under it. */
+/* In a narrow Colors list the head wraps rather than cutting the name. */
 .found-color__picker :deep(.color-popover-body__head) {
   flex-wrap: wrap;
 }

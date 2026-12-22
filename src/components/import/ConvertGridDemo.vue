@@ -5,8 +5,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import ConvertGridDemoBox from './ConvertGridDemoBox.vue'
 
-// Grid's Step info demo (ConvertImage card, Step info, 3C; ticket 1388): it plays once each time the dialog opens and
-// Play again plays it from the start. Under reduced motion nothing plays: its two stills stand side by side.
+// Under reduced motion nothing plays: its two stills stand side by side.
 const { t } = useI18n()
 const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
 const words = computed(() => t.value.convertImage.wizard.stepInfo)
