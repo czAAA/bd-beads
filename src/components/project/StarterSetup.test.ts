@@ -154,11 +154,15 @@ describe('the Starter setup', () => {
     expect(mountSetup('straightFringe').find('[data-testid="starter-size-fringeStep"]').exists()).toBe(false)
   })
 
-  it('names a Diamond top\'s Fringe length by its middle strand and its Fringe step by how much lower each ends, and says why a high Drop narrows it (ticket 1433)', async () => {
+  it('names a Diamond top\'s Fringe length by its middle strand and its Fringe step by how much lower each ends (ticket 1433)', () => {
     const wrapper = mountSetup('diamondTop')
     expect(text(wrapper, 'starter-size-label-fringeLength')).toContain('beads, middle strand')
     expect(text(wrapper, 'starter-size-label-fringeStep')).toContain('beads lower toward the middle')
     expect(text(mountSetup('vFringe'), 'starter-size-label-fringeLength')).toContain('beads, longest strand')
+  })
+
+  it('says why a Diamond top narrows on a high Drop (ticket 1433)', async () => {
+    const wrapper = mountSetup('diamondTop')
     for (let drop = 1; drop < 9; drop += 1) await press(wrapper, 'starter-brick-drop-more')
     expect(text(wrapper, 'starter-width-note')).toBe('Width is now 8: the widest a diamond top goes at this Drop, so that its rows stay whole.')
   })

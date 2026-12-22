@@ -237,7 +237,7 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
     rows,
     lastNumber: rows.length,
     hasEmpty,
-    start: parts && !earrings ? 'parts' : loops ? 'loops' : strands ? (settingsOf(frame!)?.topShape === 'diamond' ? 'widest' : 'base') : first?.kind === 'row' ? 'point' : 'centre',
+    start: parts && !earrings ? 'parts' : loops ? 'loops' : strands ? (frame && settingsOf(frame)?.topShape === 'diamond' ? 'widest' : 'base') : first?.kind === 'row' ? 'point' : 'centre',
     ...(earrings ? { earrings } : {}),
   }
 }

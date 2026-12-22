@@ -742,6 +742,15 @@ describe('a Fringe earring pair\'s top and fringe, each its own section', () => 
     expect([at(beads, 1009, 5), at(beads, 0, 0), at(beads, 1000, 1000)]).toEqual([RED, null, null])
   })
 
+  it.each(['brick', 'peyote', 'loom'] as const)('fills a whole %s diamond from either half, and the whole fringe round it from a strand in its notch (ticket 1433)', (technique) => {
+    const diamond = changed(open(), { custom: { shape: 'fringeEarring', settings: { topWidth: 9, topRows: 5, topShape: 'diamond', fringeStyle: 'v', fringeLength: 20 }, centre: { row: 30, column: 40 }, weave: { technique } } })
+    const names = frameLayoutOf({ ...frameOf(diamond)!, technique })!.positions
+    const top = names.filter(({ row }) => row < 1000)
+    const filled = (bead: { row: number; column: number }) => beadCount(frameOf(onLayer(diamond, FRAME_ID, (view) => fillArea(view, bead.row, bead.column, RED)))!.beads)
+    expect([top[0]!, top.filter(({ row }) => row >= 500).at(-1)!].map(filled)).toEqual([top.length, top.length])
+    expect(filled(names.find(({ row, column }) => row >= 1000 && column === 4)!)).toBe(names.length - top.length)
+  })
+
   it('keeps a Fill on the second earring to its own top or fringe', () => {
     const top = filledFrom({ row: 0, column: 1000 })
     expect([at(top, 0, 1005), at(top, 1000, 1000), at(top, 0, 0)]).toEqual([RED, null, null])
