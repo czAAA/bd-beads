@@ -1,82 +1,72 @@
 import { normalizeHex } from './color'
 import type { Tool } from './tool'
 
-/** A tile of the Tool pill: a Tool, the Mirror tile (a mode, ADR 0082) or the Paste tile (ticket 447). */
 export type PillTile = Tool | 'mirror' | 'paste'
 
-/** The pill's tiles in order, leading end first (ToolPill card): the one list a tile's key, its digit badge and the
- * Keyboard shortcuts dialog read, so reordering or adding a tile renumbers them all (ADR 0084).
- * @internal Exported for the test that checks each badge, chord and place agree. */
+/** Leading end first: the one list a tile's key, its digit badge and the Keyboard shortcuts dialog read, so
+ * reordering or adding a tile renumbers them all (ADR 0084). @internal Exported for the test that checks each badge,
+ * chord and place agree. */
 export const PILL_TILES: readonly PillTile[] = ['paint', 'fill', 'select', 'erase', 'hand', 'piece', 'mirror', 'paste']
 
-/** The pill's Tool tiles, in their order. */
 export const PILL_TOOLS = PILL_TILES.filter((tile): tile is Tool => tile !== 'mirror' && tile !== 'paste')
 
-/** A tile's single-key shortcut: its place in the pill, counted from 1 (ADR 0084). */
+/** Its place in the pill, counted from 1. */
 export function pillTileKey(tile: PillTile): string {
   return String(PILL_TILES.indexOf(tile) + 1)
 }
 
-/** What decides which Tool tile is lit. */
 interface PillToolState {
   activeTool: Tool
-  /** Whether Pick color from canvas waits for a bead. */
+  /** Pick color from canvas waits for a bead. */
   picking?: boolean
-  /** Whether paste mode is on, and whether the clipboard holds something to paste. */
   pasteArmed?: boolean
   hasClipboard?: boolean
-  /** Whether Mirror mode is on. */
   mirrorMarking?: boolean
 }
 
-/** The Tool whose tile is lit, in the pill and in the Radial toolbox alike (ticket 1064): the active one, or none while
- * the eyedropper waits (ticket 0845) and while paste mode or Mirror mode, which run under Select, light their own tile
- * (tickets 447, 0750). */
+/** In the pill and the Radial toolbox alike: none while the eyedropper waits and while paste mode or Mirror mode,
+ * which run under Select, light their own tile. */
 export function litPillTool(state: PillToolState): Tool | undefined {
   if (state.picking) return undefined
   if (state.activeTool === 'select' && ((state.pasteArmed && state.hasClipboard) || state.mirrorMarking)) return undefined
   return state.activeTool
 }
 
-/** The four edges of the drawing area the Tool pill can dock to (ticket 439, ADR 0046). */
 export const PILL_POSITIONS = ['left', 'top', 'right', 'bottom'] as const
-/** One of the four edges the pill docks to. */
 export type PillPosition = (typeof PILL_POSITIONS)[number]
 
-/** Where the pill is until it is moved (ADR 0046). */
 export const DEFAULT_PILL_POSITION: PillPosition = 'bottom'
 
-/** Whether the pill runs top to bottom: docked left or right. */
 export function isVerticalPill(position: PillPosition): boolean {
   return position === 'left' || position === 'right'
 }
 
-/** Where the pill stands as a tablet expands a Frame (MarginSheet card, Expanded on an iPad; ticket 1277): on the free
- * axis, a side for a tall Frame and the bottom for a wide one. An own edge that already frees what binds is kept. */
+/** On the free axis as a tablet expands a Frame: a side for a tall Frame and the bottom for a wide one. An own edge
+ * that already frees what binds is kept. */
 export function expandedPillPosition(own: PillPosition, tall: boolean): PillPosition {
   if (tall) return isVerticalPill(own) ? own : 'left'
   return isVerticalPill(own) ? 'bottom' : own
 }
 
-/** Recent colours kept on the device. */
+/** On the device. */
 export const RECENT_COLORS_KEPT = 8
-/** Recents the pill shows beside the chosen colour. */
+/** Beside the chosen colour. */
 export const RECENTS_IN_PILL = 3
 
-/** The recent colours with `hex` moved to the front (added when new), capped at what the device keeps. */
+/** Added when new, capped at what the device keeps. */
 export function pushRecentColor(recents: readonly string[], hex: string): string[] {
   const color = normalizeHex(hex)
   if (!color) return [...recents]
   return [color, ...recents.filter((recent) => recent !== color)].slice(0, RECENT_COLORS_KEPT)
 }
 
-/** The recents to show beside the chosen colour: the colours used before it, at most `count`. */
+/** Without the chosen one, at most `count`. */
 export function recentsBeside(recents: readonly string[], chosen: string | null | undefined, count: number): string[] {
   const current = chosen ? normalizeHex(chosen) : undefined
   return recents.filter((recent) => recent !== current).slice(0, count)
 }
 
-/** A rectangle in screen pixels. */
+/** In screen pixels. */
 export interface PillRect {
   left: number
   top: number
@@ -84,7 +74,7 @@ export interface PillRect {
   height: number
 }
 
-/** How far in from each edge of the drawing area something lies over it (ticket 0850). */
+/** How far in from each edge of the drawing area something lies over it. */
 export interface Insets {
   top: number
   right: number
@@ -92,16 +82,14 @@ export interface Insets {
   left: number
 }
 
-/** Nothing over any edge. */
 export const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
 
-/** Whether two take the same from every edge. */
 export function sameInsets(a: Insets, b: Insets): boolean {
   return a.top === b.top && a.right === b.right && a.bottom === b.bottom && a.left === b.left
 }
 
-/** The room the pill takes from the edge it docks to (ticket 0850): from that edge to the pill's far side, nothing from
- * the other three. What a Fit leaves clear, so no part of the Frame's sheet lies under the pill. */
+/** From its edge to the pill's far side, nothing from the other three. What a Fit leaves clear, so no part of the
+ * Frame's sheet lies under the pill. */
 export function pillInsets(pill: PillRect, area: { width: number; height: number }, position: PillPosition): Insets {
   switch (position) {
     case 'bottom':

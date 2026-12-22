@@ -1,11 +1,10 @@
 import type { EncodedBeads } from './projectEncoding'
 
-// A Project's bead count read from its stored runs (ADR 0009), without decoding it (ticket 0716): decoding a 31-million
-// bead layer takes seconds and gigabytes, while its stored form is a few thousand short strings.
+// Without decoding: a 31-million bead layer takes seconds and gigabytes to decode, while its stored form is a few
+// thousand short strings.
 
-/** How many beads a compact encoding holds: the lengths of its runs that are not a gap. Infinity for one no encoder
- * writes and decoding may never finish (ticket 1429): a run length that is not a finite number, a column too big to
- * count up from, a color table that is not a list. */
+/** Infinity for one no encoder writes and decoding may never finish: a run length that is not a finite number, a
+ * column too big to count up from, a color table that is not a list. */
 function encodedBeadCount({ colors, rows }: EncodedBeads): number {
   if (!Array.isArray(colors)) return Infinity
   let count = 0
@@ -35,13 +34,13 @@ function isEncoded(value: unknown): value is EncodedBeads {
   return typeof rows === 'object' && rows !== null
 }
 
-/** The beads of one stored layer: its own and, for a Frame, its Folded ones. */
+/** Its own and, for a Frame, its Folded ones. */
 function layerBeads(layer: { encodedBeads?: unknown; encodedFolded?: unknown }): number {
   return (isEncoded(layer.encodedBeads) ? encodedBeadCount(layer.encodedBeads) : 0) + (isEncoded(layer.encodedFolded) ? encodedBeadCount(layer.encodedFolded) : 0)
 }
 
-/** The beads of each layer of a stored Project, the Canvas first: from the layer list (library version 5 on), or the
- * Canvas and its Frame as version 4 stored them. Undefined for an older shape, which the caller decodes as before. */
+/** The Canvas first: from the layer list (library version 5 on), or the Canvas and its Frame as version 4 stored
+ * them. Undefined for an older shape, which the caller decodes as before. */
 export function storedLayerBeads(stored: unknown): number[] | undefined {
   const project = stored as { layers?: unknown; encodedBeads?: unknown; frame?: { encodedBeads?: unknown; encodedFolded?: unknown } } | null
   if (Array.isArray(project?.layers)) return project.layers.map(layerBeads)
@@ -49,8 +48,8 @@ export function storedLayerBeads(stored: unknown): number[] | undefined {
   return undefined
 }
 
-/** Every bead a file's Project stands for, Folded ones included: those of its layer list and of the flat shape before it,
- * both counted where a crafted file holds both, since the file's version alone says which is decoded (ticket 1429). */
+/** Folded ones included: those of its layer list and of the flat shape before it, both counted where a crafted file
+ * holds both, since the file's version alone says which is decoded. */
 export function storedBeadTotal(stored: unknown): number {
   const { layers, frame } = stored as { layers?: unknown; frame?: unknown }
   return [stored, frame, ...(Array.isArray(layers) ? layers : [])].reduce((sum: number, layer) => sum + layerBeads(layer ?? {}), 0)
