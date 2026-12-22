@@ -19,7 +19,7 @@ const props = defineProps<{
   deps: ReturnType<typeof controlDeps>
   /** The Frame whose sheet this is (ticket 1220): the Export panel hangs from this button when it asked. */
   frame: FrameId
-  actions: Pick<FrameActions, 'step' | 'resize' | 'setSettings' | 'resetProgress' | 'settleSettings' | 'rename' | 'saveMakerName' | 'setTechnique' | 'setSetting' | 'replaceBead' | 'moveRow' | 'toggleRowHighlight'>
+  actions: FrameActions
   asked?: boolean
   /** Where the popover was held when this button's predecessor on the sheet went: it opens there. */
   held?: Record<string, string>

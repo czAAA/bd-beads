@@ -18,7 +18,7 @@ import type { FrameActions } from './frameActions'
 const props = defineProps<{
   project: Project
   frame: FrameId
-  actions: Pick<FrameActions, 'exportPng' | 'exportPdf' | 'saveMotifFile' | 'saveMakerName' | 'setBackground'>
+  actions: FrameActions
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
   /** Whether Edit Frame is on: its row is pressed. */

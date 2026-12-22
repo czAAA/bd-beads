@@ -23,7 +23,7 @@ import type { FrameActions } from './frameActions'
 const props = defineProps<{
   project: Project
   frame: FrameId
-  actions: Pick<FrameActions, 'moveRow' | 'resetProgress' | 'toggleRowHighlight' | 'replaceBead' | 'setLetters'>
+  actions: FrameActions
   rowHighlight?: boolean
   rowPress?: RowPress
   /** The foot's room, the sheet's width inside its inset, in the sheet's drafting px, and what it is drawn at. */

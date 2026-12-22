@@ -22,7 +22,7 @@ import type { FrameActions } from './frameActions'
 const props = defineProps<{
   project: Project
   frame: FrameId
-  actions: Pick<FrameActions, 'rename' | 'setTechnique' | 'setSetting' | 'saveMakerName' | 'replaceBead' | 'setLetters' | 'step' | 'resize' | 'setSettings' | 'resetProgress' | 'settleSettings'>
+  actions: FrameActions
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
   sideways: boolean

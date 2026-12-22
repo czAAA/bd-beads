@@ -5,7 +5,7 @@ import type { Background, Project } from '../../domain/project'
 import type { Technique } from '../../domain/weave'
 
 /** What a Frame's margin does to its Frame, bound to that Frame where the margin views are mounted (CanvasPanel). A part
- * of a view picks the ones it uses. */
+ * with controls alone picks the ones it uses; one that hands them on takes them all, so a new action never touches it. */
 export interface FrameActions {
   /** The Mirror onto the whole Frame, or off while it is there (ADR 0082). */
   mirror: () => void

@@ -18,7 +18,7 @@ const props = defineProps<{
   project: Project
   /** The Frame whose sheet it is: its Background is the second row. */
   frame: FrameId
-  actions: Pick<FrameActions, 'setBackground'>
+  actions: FrameActions
 }>()
 const emit = defineEmits<{ close: [] }>()
 

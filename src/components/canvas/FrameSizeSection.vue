@@ -30,7 +30,7 @@ const props = defineProps<{
   project: Project
   /** The Frame whose size it is. */
   frame: FrameId
-  actions: Pick<FrameActions, 'step' | 'resize' | 'setSettings' | 'resetProgress'>
+  actions: FrameActions
 }>()
 
 const { t, locale } = useI18n()

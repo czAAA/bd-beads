@@ -14,7 +14,7 @@ import type { FrameActions } from './frameActions'
 const props = defineProps<{
   project: Project
   frame: FrameId
-  actions: Pick<FrameActions, 'rename' | 'setTechnique' | 'setSetting' | 'saveMakerName' | 'replaceBead'>
+  actions: FrameActions
   /** One line, in the top band of a wide Frame. */
   line?: boolean
 }>()

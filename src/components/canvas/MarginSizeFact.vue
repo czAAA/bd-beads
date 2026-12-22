@@ -14,7 +14,7 @@ import type { FrameActions } from './frameActions'
 const props = defineProps<{
   project: Project
   frame: FrameId
-  actions: Pick<FrameActions, 'step' | 'resize' | 'setSettings' | 'resetProgress' | 'settleSettings'>
+  actions: FrameActions
 }>()
 
 const { t, locale } = useI18n()

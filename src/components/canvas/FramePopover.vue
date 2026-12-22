@@ -29,7 +29,7 @@ const props = defineProps<{
   project: Project
   /** The Frame whose popover it is. */
   frame: FrameId
-  actions: Pick<FrameActions, 'rename' | 'saveMakerName' | 'setTechnique' | 'setSetting' | 'replaceBead' | 'moveRow' | 'toggleRowHighlight' | 'step' | 'resize' | 'setSettings' | 'resetProgress' | 'settleSettings'>
+  actions: FrameActions
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
   rowHighlight?: boolean
