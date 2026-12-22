@@ -7,7 +7,7 @@ import { onLayer } from './layers'
 import type { MirrorSetting } from './mirror'
 import type { Project } from './project'
 
-/** A Fill tool press (ticket 25): the position pressed (the layer's own: a Frame cell's own row and column), the layer it is on and the color it pours. */
+/** The position is the layer's own: a Frame cell's own row and column. */
 export interface FillPress {
   row: number
   column: number
@@ -15,16 +15,15 @@ export interface FillPress {
   color: string | null
 }
 
-/** What bounds a Fill press besides its layer's own edge (Fill reach, ticket 0715). */
 export interface FillPressReach {
-  /** The Mirror (ticket 1025): a Fill is not mirrored, but on the Canvas its Area's edge is the flood's border. */
+  /** A Fill is not mirrored, but on the Canvas the Mirror's Area is the flood's border. */
   mirror: MirrorSetting
-  /** The Canvas positions on screen at the press, none until the view is measured. */
+  /** None until the view is measured. */
   onScreen: Rect | undefined
 }
 
-/** The Project a Fill press makes (ADR 0026, tickets 0715, 1025), or why Fill reach refused it: the one command both
- * the press and its hover preview run (ticket 1153). Edit's rules are applied after it, as for every drawing. */
+/** The one command both the press and its hover preview run. Edit's rules are applied after it, as for every
+ * drawing. */
 export function fillPressed(project: Project, { row, column, layer, color }: FillPress, { mirror, onScreen }: FillPressReach, refusedAfter?: (painted: BeadMap) => void): Project | FillRefusal {
   const place = mirror.place
   // The Mirror's Canvas Area is a border on the Canvas: the frame's own edge already bounds a Fill there.
@@ -39,9 +38,9 @@ export function fillPressed(project: Project, { row, column, layer, color }: Fil
   return refused ?? made
 }
 
-/** The beads a Fill press would change (ticket 1153), as the layer's own positions, those on a Frame named so: exactly what
- * the press lands once Edit's rules keep rows marked done, the margin and the Frame's covered beads. None when Fill
- * reach would refuse it or it changes nothing. `region` marks the beads the flood reached, for `inFilledRegion`. */
+/** Exactly what the press lands once Edit's rules keep rows marked done, the margin and the Frame's covered beads.
+ * None when Fill reach would refuse it or it changes nothing. `region` marks the beads the flood reached, for
+ * `inFilledRegion`. */
 export function fillPreview(project: Project, press: FillPress, reach: FillPressReach): { cells: PreviewCell[]; region: Project } {
   let reached: BeadMap | undefined
   const made = fillPressed(project, press, reach, (painted) => (reached = painted))
@@ -57,8 +56,7 @@ export function fillPreview(project: Project, press: FillPress, reach: FillPress
   return { cells, region: kept }
 }
 
-/** Whether a Fill pressed at `at` on `layer` would flood the very region a preview made `region` from (ticket 1153):
- * the flood reached its bead, so any press inside it floods the same beads, or is refused alike, with no new flood. */
+/** Any press inside the region floods the same beads, or is refused alike, so it needs no new flood. */
 export function inFilledRegion(project: Project, region: Project, layer: Layer, at: GridPosition): boolean {
   if (region === project) return false
   const before = beadsOfLayer(project, layer) ?? {}
