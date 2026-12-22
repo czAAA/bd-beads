@@ -1,22 +1,17 @@
 import { ref } from 'vue'
 import { frameMetOnTurn, rotateFrame } from '../../domain/rotate'
 import type { Project } from '../../domain/project'
-import type { Translations } from '../../i18n/translations'
 import type { EditFn } from '../project/useEdit'
 import { frameById, firstFrameId, framesOf } from '../../domain/layerRecord'
 import type { FrameRef } from '../../domain/grid'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { frameLabel } from '../../i18n/frameLabel'
-import type { MessageTone } from '../ui/useToasts'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What Rotate Frame needs from the app shell: the Edit path, the open Project, the announcer and its words. */
-export interface RotateFrameFlowDeps {
+export interface RotateFrameFlowDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast'> {
   edit: EditFn
-  currentProject: () => Project | undefined
   announce: (message: string) => void
-  messages: () => Translations
-  /** Tells the person a turn was refused (spec 1234). */
-  showToast: (id: string, text: string, tone?: MessageTone) => void
 }
 
 /** Rotate Frame (tickets 471, 0647, 0667, 1016, 1292, ADR 0052, 0079): the Frame a quarter turn on at once, one Edit,

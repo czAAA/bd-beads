@@ -1,10 +1,10 @@
 import type { Layer } from '../../domain/grid'
 import { backgroundOf, withBackground, withStartBackground } from '../../domain/layerRecord'
 import { touch, type Background, type Project } from '../../domain/project'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What setting a Background needs from the app shell: the open Project, its write path and the device's last pick. */
-export interface BackgroundFlowDeps {
-  currentProject: () => Project | undefined
+export interface BackgroundFlowDeps extends Pick<FlowDeps, 'currentProject'> {
   replaceProject: (project: Project) => void
   /** Keeps the pick on the device, as the Background a new Project starts with. */
   remember: (background: Background) => void

@@ -13,6 +13,7 @@ import { editHarness } from '../../testUtils/editHarness'
 import type { ToastAction } from '../ui/useToasts'
 import { useFrameFlow } from './useFrameFlow'
 import { useFrameStaysToast } from './useFrameStaysToast'
+import { useDialogs } from '../shell/useDialogs'
 
 /** A peyote bracelet with a Frame, both layers peyote in TOHO Cube. */
 const framed = createProject({ technique: 'peyote', beadId: 'toho-cube-1.5mm', size: { width: 8, height: 6, unit: 'beads' } })
@@ -29,6 +30,7 @@ function setup(project: Project = framed) {
     showToast: vi.fn(),
     messages: () => en,
     locale: () => 'en' as const,
+    dialogs: useDialogs(),
     centreOn: vi.fn(),
     visibleCentre: vi.fn(() => ({ row: 0, column: 0 })),
   })

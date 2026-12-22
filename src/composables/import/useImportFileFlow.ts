@@ -5,12 +5,11 @@ import { importProjects, whyNotOpened } from '../../domain/projectFile'
 import type { ActivityLog } from '../../domain/activityLog'
 import type { Motif } from '../../domain/shelf'
 import { plural } from '../../i18n/plural'
-import type { Locale, Translations } from '../../i18n/translations'
-import type { MessageTone, ToastAction } from '../ui/useToasts'
 import { readImportedFile } from './readImportedFile'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What Import file needs from the surface it runs on: the clash flow and Shelf flow it hands the file's contents to. */
-export interface ImportFileDeps {
+export interface ImportFileDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast'> {
   /** The Projects a file held, to the library (they may ask about a clash; `landed` is called once they join). */
   importProjects: (projects: Project[], pictures: ReadonlyMap<string, Blob>) => void
   /** A library file's Shelf; resolves to how many Motifs joined it at once (0 when it asked first). */
@@ -20,9 +19,6 @@ export interface ImportFileDeps {
   /** A Motif file's Motifs, which say where they landed in a toast of their own. */
   importMotifFile: (motifs: readonly Motif[]) => Promise<void>
   openProject: (id: string) => void
-  showToast: (id: string, text: string, tone?: MessageTone, action?: ToastAction) => void
-  messages: () => Translations
-  locale: () => Locale
 }
 
 const RESULT_TOAST = 'import-file-result'

@@ -2,11 +2,9 @@ import { BUILD_TEXT } from '../../data/build'
 import type { Report, ReportContext, ReportKind, ReportSent } from '../../domain/feedbackReport'
 import type { Locale } from '../../domain/locale'
 import { browserAndSystem } from '../../domain/userAgent'
-import type { Translations } from '../../i18n/translations'
 import type { FeedbackService } from '../../services/feedback'
 import type { Verification } from '../../services/turnstile'
-import type { MessageTone } from '../ui/useToasts'
-import { useDialogs, type Dialogs } from './useDialogs'
+import type { FlowDeps } from './flowDeps'
 
 /** What an entry point already knows of a bead-color Report (spec 0698): the Bead's Brand and Color catalog, and the
  * code, stored hex and Swatch letter of the swatch it was opened at, where there is one. */
@@ -31,15 +29,10 @@ export interface FeedbackRequest {
 }
 
 /** What the Feedback sheet needs from the app shell, or the Homepage, which has its own registry and toasts. */
-export interface FeedbackFlowDeps {
+export interface FeedbackFlowDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast' | 'dialogs'> {
   feedback: FeedbackService
-  locale: () => Locale
-  messages: () => Translations
-  showToast: (id: string, text: string, tone?: MessageTone) => void
   /** The signed-in account's email, which the sheet's Email starts as (ticket 0078); none for a Guest. */
   accountEmail?: () => string | undefined
-  /** The dialog registry the sheet opens through (ticket 0618); its own when none is given. */
-  dialogs?: Dialogs
 }
 
 const PREFILL_CONTEXT = ['brand', 'catalog', 'code', 'hex', 'swatchLetter'] as const
@@ -58,7 +51,7 @@ function baseContext(locale: Locale): ReportContext {
  * colors list's foot row with its Report kind; Send posts the Report and a success closes it with a toast. A failure
  * keeps the sheet open: the sheet shows why and offers Copy report. */
 export function useFeedbackFlow(deps: FeedbackFlowDeps) {
-  const request = (deps.dialogs ?? useDialogs()).question<FeedbackRequest>('feedback')
+  const request = deps.dialogs.question<FeedbackRequest>('feedback')
 
   function onOpenFeedback(kind: ReportKind, prefill: FeedbackPrefill = {}) {
     const extra = kind === 'bead-color' ? Object.fromEntries(PREFILL_CONTEXT.flatMap((key) => (prefill[key] ? [[key, prefill[key]]] : []))) : {}

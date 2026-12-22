@@ -4,14 +4,13 @@ import { colorCatalogOf, findBead, type Bead } from '../../domain/beads'
 import type { ColorCatalog, Finish } from '../../domain/colorCatalog'
 import { beadIdOfLayer, beadOfLayer, wovenLayerOf } from '../../domain/layerRecord'
 import { brandColors, isAddedColorId, type AddUsedColorOutcome, type Palette, type PaletteCode, type PaletteColor } from '../../domain/palette'
-import type { Project } from '../../domain/project'
 import { loadColorCatalog } from '../../services/colorCatalogs'
 import type { FeedbackPrefill } from '../shell/useFeedbackFlow'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the Bead's colors need from the app shell: the open Project, its Palette, and how a color joins the Palette
  * (an Edit, so Undo covers it, ADR 0036). */
-export interface BeadColorsDeps {
-  currentProject: () => Project | undefined
+export interface BeadColorsDeps extends Pick<FlowDeps, 'currentProject'> {
   palette: Readonly<Ref<Palette>>
   addUsed: (hex: string, code?: PaletteCode) => { outcome: AddUsedColorOutcome; colorId?: string }
   /** Makes a swatch the current color: a code just added is painted with at once (ticket 1092). */

@@ -1,15 +1,12 @@
-import type { Translations } from '../../i18n/translations'
 import type { DevicePreferences } from '../../services/devicePreferences'
 import type { PersistentStorage } from '../../services/persistentStorage'
-import type { MessageTone } from '../ui/useToasts'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the storage ask needs from the app shell: the browser's storage, the device's preferences, and a way to say
  * the browser's yes. */
-export interface StorageAskFlowDeps {
+export interface StorageAskFlowDeps extends Pick<FlowDeps, 'messages' | 'showToast'> {
   persistentStorage: PersistentStorage
   devicePreferences: DevicePreferences
-  messages: () => Translations
-  showToast: (id: string, text: string, tone?: MessageTone) => void
 }
 
 // Asking the browser to keep the library (tickets 399, 0839, 0936): never on open or on creating a Project; at the first

@@ -1,9 +1,8 @@
-import type { Project } from '../../domain/project'
 import { tableTurnOf } from '../../domain/table'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What Fit needs from the app shell: the open Project, the two moves it makes and whether the Frame is expanded. */
-export interface FitFlowDeps {
-  currentProject: () => Project | undefined
+export interface FitFlowDeps extends Pick<FlowDeps, 'currentProject'> {
   /** Puts the Table back to 0°, a view setting with no Undo step (the Rotate canvas flow's twist keep). */
   turnTableBack: () => void
   /** The view's own fit (the zoom and place). */

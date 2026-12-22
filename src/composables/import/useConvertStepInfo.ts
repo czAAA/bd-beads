@@ -1,7 +1,7 @@
 import { watch, type Ref } from 'vue'
-import type { Dialogs } from '../shell/useDialogs'
 import type { ConvertImageWizard } from './useConvertImageWizard'
 import type { ConvertStep } from './useConvertSteps'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** A step's Step info as it is asked (ticket 1388): the step, whether its grid is the Canvas's, and whether it opened by
  * itself (it then offers "Don't show again"). */
@@ -18,8 +18,7 @@ export interface ConvertStepInfo {
   close: (dontShowAgain: boolean) => void
 }
 
-export interface ConvertStepInfoDeps {
-  dialogs: Dialogs
+export interface ConvertStepInfoDeps extends Pick<FlowDeps, 'dialogs'> {
   /** The converter run showing, if any: each is one run. */
   session: Readonly<Ref<ConvertImageWizard | undefined>>
   /** "Don't show again" ticked on Grid's Step info, kept on the device: it no longer opens by itself. */

@@ -11,19 +11,16 @@ import type { Grid, Project } from '../../domain/project'
 import type { AllSettingsRequest } from '../project/usePictureBarFlow'
 import { DEFAULT_TECHNIQUE } from '../../domain/weave'
 import { projectNameOf } from '../../domain/layerRecord'
-import type { Translations } from '../../i18n/translations'
-import type { MessageTone } from '../ui/useToasts'
 import type { AppPage } from '../shell/useAppPage'
-import { useDialogs, type Dialogs } from '../shell/useDialogs'
 import { useConvertImageWizard, type ConvertImageWizard } from './useConvertImageWizard'
 import { useConvertStepInfo } from './useConvertStepInfo'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the flow needs from the app shell: the dialog registry, the App pages, the library's add and the two services
  * the wizard reads through. */
-export interface ConvertImageFlowDeps {
+export interface ConvertImageFlowDeps extends Pick<FlowDeps, 'messages' | 'showToast' | 'dialogs'> {
   /** This device's maker's name (ticket 1383), for a Project made without the form; empty when none is set. */
   makerName?: () => string
-  dialogs?: Dialogs
   appPage: AppPage
   addProject: (project: Project) => void
   decodeImage: DecodeImage
@@ -34,9 +31,6 @@ export interface ConvertImageFlowDeps {
   addToCanvas?: (grid: Grid, laid: { corner: GridPosition; scale: number }, codes: PaletteCodes) => void
   /** The last conversion's choices, kept on the device (ticket 0893): the converter opens on them, Create Project sets them. */
   convertChoices: Ref<ConvertChoices>
-  /** Create Project says what it made and where it is kept, in a toast (ticket 0968). */
-  showToast: (id: string, text: string, tone?: MessageTone) => void
-  messages: () => Translations
   /** "Don't show again" ticked on Grid's Step info, kept on the device (ticket 1388): it no longer opens by itself. */
   gridStepInfoOff: Ref<boolean>
 }
@@ -45,7 +39,7 @@ export interface ConvertImageFlowDeps {
  * New Project, the Menu's row or a picture dropped or pasted on the app; Create adds the Project it made, leaving adds
  * nothing and touches the open Project not at all. Once a picture is set it guards leaving: the person is asked first. */
 export function useConvertImageFlow(deps: ConvertImageFlowDeps) {
-  const dialogs = deps.dialogs ?? useDialogs()
+  const dialogs = deps.dialogs
   const { appPage } = deps
   /** The wizard while the page is showing; its effects live in a scope of their own, stopped when the page goes. */
   const session = shallowRef<ConvertImageWizard>()

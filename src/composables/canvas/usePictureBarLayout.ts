@@ -6,17 +6,17 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { canvasWeave } from '../../domain/layerWeave'
 import type { Project } from '../../domain/project'
 import { referenceHeight, visibleOf, type ReferenceCrop, type ReferencePlace } from '../../domain/referenceImage'
-import type { Translations } from '../../i18n/translations'
 import { marginSheetPx } from '../../rendering/projectRenderer'
 import { placeOnScreen } from '../../rendering/referenceImage'
 import { gridBox, type Region, type SurfaceView } from '../../rendering/surfaceView'
 import { barOutOfView } from '../tools/selectionBarPlacement'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { pictureBarPlace, pictureBounds, type ScreenBox } from './pictureBarPlacement'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What the layout reads: the open Project, the surface's view, the picture's place now, the box it covers, the margin
  * sheet on screen, and whether Set Frame around the picture is hovered and Convert to beads open. */
-export interface PictureBarLayoutDeps {
+export interface PictureBarLayoutDeps extends Pick<FlowDeps, 'messages'> {
   project: () => Project | undefined
   view: () => SurfaceView | undefined
   place: () => ReferencePlace | undefined
@@ -30,7 +30,6 @@ export interface PictureBarLayoutDeps {
   barWidth: () => number
   framePreviewOn: Ref<boolean>
   converting: () => boolean
-  messages: () => Translations
 }
 
 /** The bar's height in screen px: the Tool pill's 40, 52 on a coarse pointer (ReferenceImage card). */

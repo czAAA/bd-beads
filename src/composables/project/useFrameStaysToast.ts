@@ -6,16 +6,13 @@ import { beadIdOfLayer, frameIdOf, framesOf, layerOf } from '../../domain/layerR
 import type { Project } from '../../domain/project'
 import type { Technique } from '../../domain/weave'
 import { techniqueName } from '../../i18n/techniqueName'
-import type { Translations } from '../../i18n/translations'
-import type { ToastAction, useToasts } from '../ui/useToasts'
+import type { ToastAction } from '../ui/useToasts'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** The part of the Canvas's Layer settings a change set: its Technique or its Bead. */
 type CanvasPart = 'technique' | 'bead'
 
-export interface FrameStaysToastDeps {
-  currentProject: () => Project | undefined
-  messages: () => Translations
-  showToast: ReturnType<typeof useToasts>['show']
+export interface FrameStaysToastDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast'> {
   /** The Frame's own change of its Technique and of its Bead (with the question that one asks). */
   setFrameTechnique: (technique: Technique, frame: FrameRef) => void
   requestFrameBead: (beadId: string, frame: FrameRef) => void

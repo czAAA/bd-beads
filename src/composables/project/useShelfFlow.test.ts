@@ -11,6 +11,7 @@ import type { Selection } from '../../domain/selection'
 import { MAX_MOTIF_BEADS, type Motif } from '../../domain/shelf'
 import type { Project } from '../../domain/project'
 import { useShelfFlow } from './useShelfFlow'
+import { useDialogs } from '../shell/useDialogs'
 
 const RED = '#e63746'
 const SELECTION: Selection = { top: 20, left: 20, rows: 2, columns: 2 }
@@ -35,6 +36,7 @@ function setupWith(source: Project, technique: 'loom' | 'peyote' = 'loom') {
     showToast,
     messages: () => en,
     locale: () => 'en',
+    dialogs: useDialogs(),
     addProject,
     saveMotifs,
     deleted,

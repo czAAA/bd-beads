@@ -11,6 +11,7 @@ import type { FrameRef, Layer } from '../../domain/grid'
 import type { Project } from '../../domain/project'
 import type { Technique } from '../../domain/weave'
 import type { ReplaceOptions } from './useProjectLibrary'
+import type { FlowDeps } from '../shell/flowDeps'
 
 // The three kinds of undoable change (ADR 0036): drawing (Paint, Fill, Paste, Eraser, Rotate: lock applied silently,
 // a no-op is no step), frame (through changeFrame, which refuses; the session resets after), exempt (Delete all,
@@ -42,8 +43,7 @@ export type EditFn = <K extends EditKind>(kind: K, command: EditCommands[K]) => 
 
 /** What Edit needs from the app shell: the open Project and its write path, the history's record, and the session
  * state a change resets. */
-export interface EditDeps {
-  currentProject: () => Project | undefined
+export interface EditDeps extends Pick<FlowDeps, 'currentProject'> {
   replaceProject: (project: Project, options?: ReplaceOptions) => void
   /** useUndoHistory's record: pushes one Undo step. */
   recordHistory: (entry: UndoEntry) => void

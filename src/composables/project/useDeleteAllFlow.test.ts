@@ -6,6 +6,7 @@ import type { Project } from '../../domain/project'
 import { editHarness } from '../../testUtils/editHarness'
 import { useDeleteAllFlow } from './useDeleteAllFlow'
 import { frameGrid, withFrameGrid } from '../../testUtils/frameGrid'
+import { useDialogs } from '../shell/useDialogs'
 
 const blank = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 3, unit: 'beads' } })
 const painted: Project = withFrameGrid(
@@ -15,7 +16,7 @@ const painted: Project = withFrameGrid(
 
 function setup(project: Project | null = painted) {
   const harness = editHarness(project ?? undefined)
-  return { harness, ...useDeleteAllFlow({ currentProject: harness.currentProject, edit: harness.edit }) }
+  return { harness, ...useDeleteAllFlow({ currentProject: harness.currentProject, edit: harness.edit, dialogs: useDialogs() }) }
 }
 
 const isEmpty = (project: Project) => frameGrid(project).flat().every((cell) => !cell.color)

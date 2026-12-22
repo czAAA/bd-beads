@@ -4,14 +4,13 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { withDefaultMakerName } from '../../domain/makerName'
 import type { Project } from '../../domain/project'
 import { freeName } from '../../domain/projectName'
-import type { Translations } from '../../i18n/translations'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What creating a Project needs from the app shell: the library's add, the names it holds, and the words. */
-export interface NewProjectFlowDeps {
+export interface NewProjectFlowDeps extends Pick<FlowDeps, 'messages'> {
   addProject: (project: Project) => void
   /** Every name the library holds, sealed Projects' too, so an unnamed Project takes a number none of them has. */
   projectNames: () => readonly string[]
-  messages: () => Translations
   /** This device's maker's name (ticket 1383), for a Project made without the form; empty when none is set. */
   makerName?: () => string
 }

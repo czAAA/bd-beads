@@ -22,6 +22,7 @@ import { OPEN_SPACE } from '../../rendering/space'
 import { surfaceView, type Region, type Scroll, type SurfaceView } from '../../rendering/surfaceView'
 import { CELL_SIZE_PX, type Size } from '../../rendering/cellSize'
 import { drawingScrollOf, originTurnedAbout, tableScrollOf, tableTurnView } from '../../rendering/tableTurnView'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** One step of a two-finger gesture (ticket 0709), about `anchor`, a point of the viewport the fingers are at: the
  * zoom their spread asks for, how far their middle moved on screen, and how far they turned since the last step. `turn`
@@ -131,7 +132,7 @@ export interface ShownView {
 // drawn) whole until moved by hand; a zoom keeps the point under the pointer (or the middle) fixed. A twist turns it
 // live and the Project keeps where it settles (ticket 0672); a point on screen is turned back by the Table turn first.
 export function useCanvasView(
-  currentProject: () => Project | undefined,
+  currentProject: FlowDeps['currentProject'],
   viewport: Ref<Size>,
   options: CanvasViewOptions = {},
 ) {

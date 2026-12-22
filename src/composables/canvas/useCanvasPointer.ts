@@ -8,11 +8,11 @@ import type { Project } from '../../domain/project'
 import { pasteAimAtBead, type PasteStamp } from '../../domain/selection'
 import { mirroredOnCanvas, type MirrorSetting } from '../../domain/mirror'
 import type { Tool } from '../../domain/tool'
+import type { FlowDeps } from '../shell/flowDeps'
 
 /** What pointer input on the canvas needs from the app shell: the open Project and tool, the paint color, and the
  * paint/selection gestures it drives. */
-export interface CanvasPointerDeps {
-  currentProject: () => Project | undefined
+export interface CanvasPointerDeps extends Pick<FlowDeps, 'currentProject'> {
   activeTool: () => Tool
   /** Whether Space is held: Space+drag pans the canvas, never paints. */
   spaceHeld: () => boolean

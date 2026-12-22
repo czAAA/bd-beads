@@ -99,6 +99,7 @@ import { useSaveReminder } from '../project/useSaveReminder'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import { useAppPage, type LibraryView } from './useAppPage'
+import type { FlowDeps } from './flowDeps'
 import { useDialogs } from './useDialogs'
 import { useFeedbackFlow } from './useFeedbackFlow'
 import { useAccountFlow } from './useAccountFlow'
@@ -179,19 +180,20 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   const currentProject = () => activeProject.value
   const messages = () => t.value
-  const currentLocale = () => locale.value
 
   /** Short-lived results, shown as toasts in the canvas box (ticket 76). */
   const { toasts, show: showToast, dismiss: dismissToast } = useToasts()
+  /** What every flow shares, made once: a flow is given `...flowDeps` and what else it needs. */
+  const flowDeps: FlowDeps = { currentProject, messages, locale: () => locale.value, showToast, dialogs }
 
   /** The tab names the open Project at every width (ticket 0986); the demo's box leaves the page's title alone. */
   if (!demo) useDocumentTitle({ projectName: () => activeProject.value && projectNameOf(activeProject.value), appTitle: () => t.value.app.title })
 
   /** "Update ready", once a newer version has downloaded behind the open page (ticket 69). */
-  if (!demo) useUpdatePrompt({ updates: services.appUpdates, messages, locale: currentLocale, showToast })
+  if (!demo) useUpdatePrompt({ ...flowDeps, updates: services.appUpdates })
 
   /** "Sign in", once the host's sign-in has run out under an app opened from the device (ticket 1041). */
-  if (!demo) useSignInPrompt({ signIn: services.appSignIn, messages, showToast })
+  if (!demo) useSignInPrompt({ ...flowDeps, signIn: services.appSignIn })
 
   /** The device's last Background pick (ticket 0666): a new Project's layers start on it, and keep it on every device. */
   const backgrounds = useCanvasBackground(currentProject, services.devicePreferences)
@@ -206,7 +208,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   // Convert image (spec 0645, ADR 0010, ADR 0086): an App page creating a new Project, independent of the open one, so
   // nothing here touches replaceProject, undo or the Row lock.
   const convertImage = useConvertImageFlow({
-    dialogs,
+    ...flowDeps,
     appPage,
     addProject: addNewProject,
     makerName: () => deviceMakerName.value,
@@ -220,8 +222,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     addToCanvas: (grid, laid, codes) => pictureBar.addGrid(grid, laid, codes),
     convertChoices: services.devicePreferences.get('convertChoices'),
     gridStepInfoOff: services.devicePreferences.get('gridStepInfoOff'),
-    showToast,
-    messages,
   })
 
   /** A Menu action that leaves the page asks the page's guard first, and only goes on once it has been let go (ADR 0085). */
@@ -238,7 +238,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     messages,
     makerName: () => deviceMakerName.value,
   })
-  const defaultMakerName = useDefaultMakerName({ makerName: deviceMakerName, fillMakerName, showToast, messages, locale: currentLocale })
+  const defaultMakerName = useDefaultMakerName({ ...flowDeps, makerName: deviceMakerName, fillMakerName })
   /** New Project's Name placeholder: what the Project is called if it stays empty (ticket 0866). */
   const unnamedProjectName = computed(unnamedName)
 
@@ -340,7 +340,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   const { edit } = editing
 
   /** Mirror (ADR 0082, ticket 0750): the Project's one Mirror, its place and bar settings, and Mirror mode. */
-  const mirror = useMirrorFlow({ currentProject, replaceProject, edit, showToast, messages, locale: () => locale.value })
+  const mirror = useMirrorFlow({ ...flowDeps, replaceProject, edit })
 
   /** The Select tool's whole gesture (ticket 63): the Selection, the in-session clipboard, the in-progress press and
    * the Select-tool paste preview. Only ever called into while Select is the active tool, or from a command that
@@ -391,20 +391,16 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** The Shelf of Motifs (spec 1284): kept on the device, outside every Project and its Undo. */
   const shelfFlow = useShelfFlow({
+    ...flowDeps,
     store: services.shelfStore,
-    currentProject,
     selection: () => selection.value,
     arm: armRuled,
-    showToast,
-    messages,
-    locale: () => locale.value,
     deleted: { keep: (motif) => void recentlyDeleted.keepMotif(motif), undo: (id) => void recentlyDeleted.drop(id) },
     addProject: (project) => {
       importFile.forget()
       onImportProjects([withDefaultMakerName(project, deviceMakerName.value)])
     },
     saveMotifs: (motifs, fileName) => exportFlow.onSaveMotifFile(motifs, fileName),
-    dialogs,
   })
 
   /** A Motif's tag pressed: Paste mode under Select, as after Copy, with the panel closed and out of Mirror mode. */
@@ -438,7 +434,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   provideColorNudge(nudge, clearNudge)
   provideAddAllColors(addAll)
   /** The Feedback sheet (ADR 0081, ticket 0700): the Menu's two entries and the Bead colors list's foot row open it. */
-  const feedback = useFeedbackFlow({ feedback: services.feedback, locale: currentLocale, messages, showToast, dialogs, accountEmail: () => accountFlow.account.value?.email })
+  const feedback = useFeedbackFlow({ ...flowDeps, feedback: services.feedback, accountEmail: () => accountFlow.account.value?.email })
   const beadColors = useBeadColors({ currentProject, palette, addUsed, select: (colorId) => onSelectColor(colorId), remove: (colorId) => removeColor.onRemoveAddedColorOrAsk(colorId), selectedColorId: () => selectedColorId.value, report: feedback.onOpenFeedback })
   provideBeadColors(beadColors)
   provideBetaFeedback((subject) => feedback.onOpenFeedback('general', { message: `${subject}\n\n` }))
@@ -713,7 +709,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   }
 
   /** Removing added colors from the Palette, one or all, each after a confirmation (tickets 228, 304, 0532). */
-  const removeColor = useRemoveColorFlow({ palette, removeAdded, removeSection, paintedBeads, selectedColorId, onSelectColor, showToast, messages, locale: currentLocale, dialogs })
+  const removeColor = useRemoveColorFlow({ ...flowDeps, palette, removeAdded, removeSection, paintedBeads, selectedColorId, onSelectColor })
   provideRemoveAddedColor(removeColor.onRequestRemoveAddedColor)
   provideRemoveSection(removeColor.onRequestRemoveSection)
   provideMoveSection(moveSection)
@@ -761,10 +757,9 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** On touch, Mirror mode, paste mode and Pick color say in a toast what to tap next (ticket 0845). */
   useArmedToolToasts({
+    ...flowDeps,
     touch,
-    showToast,
     dismissToast,
-    messages,
     mirrorMarking: () => mirror.marking.value,
     mirrorOn: () => mirror.on.value,
     picking: () => pickingColor.value,
@@ -773,12 +768,12 @@ function wireAppShell(services: Services, options: ShellOptions) {
     pasteName: () => ruledName.value,
   })
   /** On touch a pill tile's first tap says its name (ticket 0927). */
-  const pillTileNames = usePillTileNames({ touch, showToast, messages, preferences: services.devicePreferences })
+  const pillTileNames = usePillTileNames({ ...flowDeps, touch, preferences: services.devicePreferences })
 
   /** A Paint-tool drag (ticket 24): the stroke lifecycle and its one undo step and one save (ticket 190). strokeMode
    * is 'paint'/'erase' while a stroke is in progress, else null. */
   const { strokeMode, fillRefusals, fillPreviewCells, endStroke, endCancelledStroke, cancelStroke, paintStrokeCells, beginOrCommitPress } = usePaintStroke({
-    currentProject,
+    ...flowDeps,
     edit: editing,
     activeTool: () => activeTool.value,
     endSelectPress: endSelectPressFraming,
@@ -786,8 +781,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     mirror: () => mirror.setting.value,
     onScreen: canvasOnScreen,
     colorUsed: onPaintColorUsed,
-    showToast,
-    messages,
   })
   /** Drops what a press started that waits for its lift or can be taken back: the stroke, a Fill, a colour pick. */
   const dropPress = () => {
@@ -798,7 +791,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** The open Project for what only summarises it, Beads needed and the accessible name: it waits for a stroke's end
    * to follow it (tickets 0674, 0680). */
   const settledProject = useSettledProject(currentProject, () => strokeMode.value !== null)
-  const { projectLabel } = useProjectLabels({ currentProject: () => settledProject.value, messages, locale: currentLocale })
+  const { projectLabel } = useProjectLabels({ ...flowDeps, currentProject: () => settledProject.value })
 
   /** The canvas panel's horizontal scroller (ticket 95), which Space+drag scrolls sideways; vertical panning scrolls
    * the window, as nothing traps vertical overflow. */
@@ -876,24 +869,20 @@ function wireAppShell(services: Services, options: ShellOptions) {
   }
 
   /** Delete all and its confirmation (tickets 42, 198). */
-  const deleteAll = useDeleteAllFlow({ currentProject, edit, dialogs })
+  const deleteAll = useDeleteAllFlow({ ...flowDeps, edit })
 
   /** Edit Frame: moving and resizing the Frame and stepping its edges, Fit to drawing and Remove Frame (tickets 233,
    * 417). */
   /** The one panel open over the canvas (ticket 510): Menu, Project or Export. */
   const openPanel = ref<OpenPanel | null>(null)
   const frameFlow = useFrameFlow({
-    currentProject,
+    ...flowDeps,
     edit,
     hold: editing.hold,
     settle: editing.settle,
     announce,
-    showToast,
-    messages,
-    locale: () => locale.value,
     centreOn,
     visibleCentre,
-    dialogs,
     copyToClipboard: (block) => {
       copyBlock(block)
       selectTool('select')
@@ -905,7 +894,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** The reference image (ticket 0790, ADR 0089): its picture kept on the device, shown, hidden and adjusted as a view. */
   const referenceImage = useReferenceImageFlow({
-    currentProject,
+    ...flowDeps,
     replaceProject,
     libraryIds,
     libraryIdsReady: recentlyDeleted.loaded,
@@ -922,7 +911,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       openPanel.value = 'project'
     },
     closePanel: () => void (openPanel.value = null),
-    dialogs,
   })
   /** The reference image while it is shown, as Pick color reads it (ticket 1119). */
   function shownPicture() {
@@ -933,7 +921,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** The reference image's picture bar (ticket 0883): the size it covers, Set Frame around the picture and Convert to
    * beads, whose All settings opens Convert image to add to this Project. */
   const pictureBar = usePictureBarFlow({
-    currentProject,
+    ...flowDeps,
     edit,
     onUndo,
     place: () => referenceImage.place.value,
@@ -952,14 +940,12 @@ function wireAppShell(services: Services, options: ShellOptions) {
       const draft = { name: canvasOf(project).name, technique, ...(techniqueSettings ? { techniqueSettings } : {}), beadId: canvasOf(project).beadId, makerName: '' }
       void convertImage.openFromReference(request, draft)
     },
-    showToast,
     announce,
-    messages,
-    locale: () => locale.value,
   })
   /** An import's answers applied (ticket 1308): imported Projects bring their reference images' pictures, kept under the
    * ids they came in under; one that replaced the open Project starts its Undo and Selection afresh. */
   const importClash = useImportClashFlow({
+    ...flowDeps,
     held: () => [...projects.value, ...sealed.value],
     replaceImported,
     openProject,
@@ -973,13 +959,11 @@ function wireAppShell(services: Services, options: ShellOptions) {
       importSwitch.onImportProjects(added, replaced)
       importFile.landed([...added, ...replaced])
     },
-    showToast,
-    messages,
-    dialogs,
   })
   const onImportProjects = (imported: Project[], pictures: ReadonlyMap<string, Blob> = new Map()) => importClash.onImport(imported, pictures)
   /** Import file (ticket 1313, control `import-file`): picked or dropped anywhere, one handler and one toast. */
   const importFile = useImportFileFlow({
+    ...flowDeps,
     importProjects: onImportProjects,
     importShelf: shelfFlow.importShelf,
     importActivity: activity.imported,
@@ -988,9 +972,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       activeProjectId.value = id
       showEditor()
     },
-    showToast,
-    messages,
-    locale: () => locale.value,
   })
 
   /** A file dropped or picked outside the editor: a page with something to lose is asked first; the library page, which
@@ -999,22 +980,19 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** Rotate: the Selection a quarter turn, with a Message saying when it covered beads (ticket 416, ADR 0052). */
   const rotateFlow = useRotateSelectionFlow({
+    ...flowDeps,
     edit,
-    currentProject,
     selection,
     pasted,
     announce,
-    showToast,
     onUndo,
-    messages,
-    locale: () => locale.value,
   })
 
   /** Rotate Frame: the Frame and its own beads a quarter turn, one Undo step (ticket 471, ADR 0052, 0066). */
-  const rotateFrameFlow = useRotateFrameFlow({ edit, currentProject, announce, messages, showToast })
+  const rotateFrameFlow = useRotateFrameFlow({ ...flowDeps, edit, announce })
 
   /** Rotate canvas: the picture a quarter turn, saved but no Undo step (ticket 471, ADR 0052). */
-  const rotateCanvasFlow = useRotateCanvasFlow({ currentProject, replaceProject, announce, messages, turnView: (to) => turnCanvas(to) })
+  const rotateCanvasFlow = useRotateCanvasFlow({ ...flowDeps, replaceProject, announce, turnView: (to) => turnCanvas(to) })
 
   /** Fit: the Table turn back to 0°, then the zoom to fit (ticket 1227, spec 1234). */
   const fitFlow = useFitFlow({
@@ -1032,22 +1010,17 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** Remove line: the selected whole row or column of the Frame, as one undo step, asking first where it touches
    * finished rows (tickets 123, 199, 233, 0647). */
   const removeLine = useRemoveLineFlow({
-    currentProject,
+    ...flowDeps,
     edit,
     selection: () => selection.value,
-    dialogs,
-    messages,
-    locale: () => locale.value,
   })
 
   /** Replace Bead, its select and its confirmation (tickets 48, 113, 205). */
-  const replaceBead = useReplaceBeadFlow({ currentProject, edit, messages, locale: currentLocale, dialogs })
+  const replaceBead = useReplaceBeadFlow({ ...flowDeps, edit })
   /** A change of the Canvas's Technique or Bead that leaves the Frame on another says so (ticket 0935), offering the
    * Frame panel's own change and its settings. Both layers' Layer settings run through it; only the Canvas's toasts. */
   const frameStays = useFrameStaysToast({
-    currentProject,
-    messages,
-    showToast,
+    ...flowDeps,
     setFrameTechnique: (technique, frame) => onSetTechnique(frame, technique),
     requestFrameBead: (beadId, frame) => replaceBead.onRequestReplaceBead(frame, beadId),
     openFrameSettings: frameFlow.openSettings,
@@ -1057,35 +1030,30 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** Project import, under free names, and whether to open what came in (tickets 154, 168, 200, 0860). */
   const importSwitch = useImportSwitchFlow({
-    currentProject,
+    ...flowDeps,
     addProjects,
     openProject: (id) => {
       activeProjectId.value = id
       showEditor()
     },
     saveNow,
-    dialogs,
   })
 
   /** Asking the browser to keep the library, at a device's first Project file or export, and saying its answer
    * (tickets 399, 0839); its Message saves the open Project's file through Export Project file. */
   const storageAsk = useStorageAskFlow({
+    ...flowDeps,
     persistentStorage: services.persistentStorage,
     devicePreferences: services.devicePreferences,
-    messages,
-    showToast,
   })
 
   /** Exporting as a file, PNG or PDF, and the maker's name they print (tickets 68, 73, 74, 158, 161, 202). */
   const exportFlow = useExportFlow({
-    currentProject,
+    ...flowDeps,
     projects: () => projects.value,
     sealed: () => sealed.value,
-    messages,
-    locale: currentLocale,
     downloadFile: services.downloadFile,
     replaceProject,
-    showToast,
     picturesOf: referenceImage.picturesOf,
     shelf: () => shelfFlow.shelf.value,
     activity: () => activity.log.value,
@@ -1111,7 +1079,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** An opened Project's view brought to the row the weaver is on (ticket 0934). */
   useRowInView({ currentProject, bringIntoView, placed: viewPlaced, isAtFit })
   /** Rotate and the Row progress controls; none is an undo step (tickets 32, 171, 201). */
-  const rowOps = useRowOps({ currentProject, replaceProject, showToast, messages, dialogs, announce })
+  const rowOps = useRowOps({ ...flowDeps, replaceProject, announce })
 
   /** The deferred save's safety net (see useSaveOnPageHide). */
   if (!demo) useSaveOnPageHide(flushPendingSave, noteClosing)
@@ -1122,7 +1090,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** A pick in the Projects library opens at once; only a failed last save asks first (tickets 232, 0860). */
   const savedProjectConfirms = useSavedProjectConfirms({
-    currentProject,
+    ...flowDeps,
     findProject: entryOf,
     openProject: onSelectProject,
     saveFailed: () => saveFailed.value,
@@ -1131,13 +1099,11 @@ function wireAppShell(services: Services, options: ShellOptions) {
       const room = scopeRoom(scope)
       return room.right - room.left < STRIP_NAME_FROM
     },
-    showToast,
-    messages,
-    dialogs,
   })
 
   /** Delete “{name}”?, from the library's ×, the Project panel and the missed Project notice alike (ticket 0842). */
   const deleteProject = useDeleteProjectFlow({
+    ...flowDeps,
     findProject: entryOf,
     removeProject,
     restoreRemoved,
@@ -1147,10 +1113,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     keepDeleted: (projects) => void recentlyDeleted.keepProjects(projects),
     undoDeleted: (ids) => void recentlyDeleted.dropMany(ids),
     openProjectId: () => activeProjectId.value,
-    showToast,
     toastShowing: (id) => toasts.value.some((toast) => toast.id === id),
-    messages,
-    locale: currentLocale,
   })
   const onDeleteOpen = () => {
     const project = currentProject()
@@ -1159,7 +1122,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** Rename for the open Project, from the Project panel, and Delete all (spec 0440, ticket 443). */
   const manageProject = useProjectManageFlow({
-    currentProject,
+    ...flowDeps,
     projects: () => projects.value,
     sealed: () => sealed.value,
     replaceProject,
@@ -1170,7 +1133,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
     saveAllProjects: exportFlow.onExportLibraryFile,
     saveProjectFile: exportFlow.onDownloadFileOf,
     deleteProject: deleteProject.onDelete,
-    dialogs,
   })
 
   /** The Drawer and the phone tier's sheets (tickets 79, 168, 188, 204). */
@@ -1199,14 +1161,12 @@ function wireAppShell(services: Services, options: ShellOptions) {
   })
   /** Duplicate on a library row (ticket 1315): a copy under the next free name, nothing opened. */
   const duplicateFlow = useDuplicateProject({
+    ...flowDeps,
     find: (id) => projects.value.find((project) => project.id === id),
     addProjects,
     pictureOf: async (id) => (await referenceImage.picturesOf([id])).get(id),
     keepPicture: (id, blob) => referenceImage.keepImported(new Map([[id, blob]])),
     openProject: (id) => savedProjectConfirms.onRequestSwitch(id, showEditor),
-    showToast,
-    messages,
-    locale: () => locale.value,
   })
   /** Menu's Projects library row, the strip's Shelf button and the Radial toolbox's open the library as an App page, on
    * the list asked for (ticket 1314); a page showing is asked to let go first (ADR 0085). The editor has no guard, so it
@@ -1268,9 +1228,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
   /** Signing in from the Menu (ticket 0078): who is signed in, the Sign in Subpanel, back from Google, Sign out. After
    * the lines above, so a return from Google decides what the Menu opens on. */
   const accountFlow = useAccountFlow({
+    ...flowDeps,
     account: services.account,
-    messages,
-    showToast,
     dismissToast,
     openMenu: (on) => (on === 'sign-in' ? overlays.openMenuOnSignIn() : overlays.openMenuOnAccount()),
     foldedSections: services.devicePreferences.get('panelSectionsClosed'),
@@ -1279,7 +1238,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       language: { value: () => locale.value, set: setLocale },
       theme: { value: () => themePick.pick.value, set: themePick.setPick },
     },
-    dialogs,
   })
 
   // Signing in worked but the account was not loaded: the Menu opening asks again (ticket 1231).
@@ -1438,8 +1396,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       // The library and the panels the strip opens
       projects,
       activeProject,
-      /** The Project as summaries see it (useSettledProject): the Frame button's Tooltip counts Beads needed on it (0932). */
-      settledProject,
       /** Open in another tab (ticket 0937): the Tool pill's tools are off. */
       openElsewhere,
       projectLabel,
@@ -1449,7 +1405,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       /** The empty Canvas's message after a delete (ticket 0840): the deleted Project's name, and its Projects library link. */
       deletedProjectName: deleteProject.deletedName,
       onOpenLibrary,
-      onImportProjects,
       onImportFile: importFile.onFile,
       /** The Projects library page (ticket 1314): what it lists, and the actions its rows and rail ask for. */
       libraryView,
@@ -1741,7 +1696,6 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onRemoveMotif: (id: string) => void shelfFlow.remove(id),
       /** Export Motif file (ticket 1309): the Export panel's Selection or Frame, one Shelf Motif, the Shelf, a library Project. */
       onSaveExportedMotif: (frame?: FrameRef) => void (overlays.exportScope.value === 'selection' ? shelfFlow.saveSelection() : shelfFlow.saveFrame(frame ?? overlays.exportedFrame.value)),
-      onAddFrameToShelf: (frame?: FrameRef) => void shelfFlow.addFrame(frame),
       onSaveMotifFile: (id: string) => void shelfFlow.saveMotif(id),
       onSaveShelfFile: () => void shelfFlow.saveShelf(),
       onSaveLibraryProjectFile: (id: string) => void exportFlow.onDownloadFileOf(id),
