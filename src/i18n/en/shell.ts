@@ -113,7 +113,6 @@ export const shell = {
     estimateLabel: 'Estimated size',
     estimateWarning:
       'This is an estimate: bead size × how many beads across and down. Thread, tension and small differences between beads mean the finished work often comes out a little different. Treat it as a guide, not a measurement.',
-    /** The Tooltip of the Frame's size controls while Row progress is on. */
     lockedReason: 'Rows are marked done. Reset progress to change the size.',
   },
   opening: {
