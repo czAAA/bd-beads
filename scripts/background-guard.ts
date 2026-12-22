@@ -1,5 +1,5 @@
-// The PreToolUse hook on Bash (.claude/settings.json, ticket 1367): the harness moves a foreground command to the
-// background after 180 seconds, so a run that takes longer is refused until the call asks for the background itself.
+// The PreToolUse hook on Bash (.claude/settings.json, ticket 1367) refuses a foreground run that outlasts the harness's
+// 180 seconds, and a call that only passes the time (`echo waiting`): a background run's exit wakes the agent anyway.
 // It reads the hook's JSON on stdin; exit 2 refuses the call and hands stderr to the agent.
 import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
@@ -116,9 +116,24 @@ function longRunIn(command: string): string | null {
   return null
 }
 
+const IDLE = new Set(['echo', 'printf', 'sleep', 'true', 'false', ':'])
+
+/** What sits beside an idle command without making the call do anything. */
+const NEUTRAL = new Set(['cd', 'done', 'fi', '}'])
+
+/** Whether a call does nothing but pass the time: fixed words printed or a sleep, with nothing read, written or run. */
+function onlyPassesTime(command: string): boolean {
+  if (/[$`<>]/.test(command)) return false
+  const programs = simpleCommands(command).map((words) => unwrapped(words)[0] ?? '').filter((program) => !NEUTRAL.has(program))
+  return programs.length > 0 && programs.every((program) => IDLE.has(program))
+}
+
 /** Why a Bash call is refused, or null to let it through. */
 export function refusal(input: { command?: unknown; run_in_background?: unknown }): string | null {
   if (input.run_in_background === true || typeof input.command !== 'string') return null
+  if (onlyPassesTime(input.command)) {
+    return 'Refused: this call only passes the time. If you are waiting on a background run or a sub-agent, end your turn now without another call: its exit wakes you. Otherwise go on with the next step.'
+  }
   const found = longRunIn(input.command)
   return found
     ? `Refused: ${found} outlasts the 180 s a foreground command gets. Run the same call again with run_in_background: true; its exit wakes you, then read the end of its output.`
