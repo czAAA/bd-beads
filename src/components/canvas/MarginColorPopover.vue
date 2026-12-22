@@ -4,8 +4,9 @@ import { useAnchoredPosition } from '../../composables/ui/useAnchoredPosition'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { useI18n } from '../../i18n/useI18n'
 import type { FrameId } from '../../domain/grid'
-import type { Background, Project } from '../../domain/project'
+import type { Project } from '../../domain/project'
 import MarginColorChoices from './MarginColorChoices.vue'
+import type { FrameActions } from './frameActions'
 
 // The margin sheet's Margin color popover (MarginSheet card, tickets 0657, 1222): the margin color's picker, hung 4px under
 // its button, then the Frame's Background and the switch that shows or hides the title block (the Frame panel had both).
@@ -17,8 +18,9 @@ const props = defineProps<{
   project: Project
   /** The Frame whose sheet it is: its Background is the second row. */
   frame: FrameId
+  actions: Pick<FrameActions, 'setBackground'>
 }>()
-const emit = defineEmits<{ close: []; 'set-background': [background: Background] }>()
+const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
 const rootEl = ref<HTMLElement>()
@@ -46,7 +48,7 @@ onMounted(async () => {
 
 <template>
   <div ref="rootEl" class="margin-color-popover anchored-popup" popover="manual" :style="anchored.style.value" role="dialog" :aria-label="t.frame.margin.colorLabel" data-testid="margin-color-popover">
-    <MarginColorChoices :project="project" :frame="frame" @set-background="emit('set-background', $event)" />
+    <MarginColorChoices :project="project" :frame="frame" :actions="actions" />
   </div>
 </template>
 

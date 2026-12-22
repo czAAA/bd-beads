@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import FrameShapeSettings from './FrameShapeSettings.vue'
 import { en } from '../../i18n/en'
+import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
 
 function mountShape(props: Record<string, unknown> = {}) {
-  return mount(FrameShapeSettings, { props: { frame: { shape: 'triangle' as const, settings: { rounds: 4 } }, ...props }, attachTo: document.body })
+  return mount(FrameShapeSettings, { props: { frame: { shape: 'triangle' as const, settings: { rounds: 4 } }, actions: spyFrameActions(), ...props }, attachTo: document.body })
 }
 
 describe('FrameShapeSettings (tickets 0592, 0597, 1222)', () => {
@@ -12,7 +13,7 @@ describe('FrameShapeSettings (tickets 0592, 0597, 1222)', () => {
     const wrapper = mountShape()
     expect(wrapper.get('[data-testid="frame-setting-rounds-value"]').text()).toBe('4')
     await wrapper.get('[data-testid="frame-setting-rounds-more"]').trigger('click')
-    expect(wrapper.emitted('set-settings')).toEqual([[{ rounds: 5 }]])
+    expect(actionCalls(wrapper, 'setSettings')).toEqual([[{ rounds: 5 }]])
   })
 
   it('holds the settings while locked, with the reason and Reset progress, which only asks (ticket 0848)', async () => {
@@ -20,7 +21,7 @@ describe('FrameShapeSettings (tickets 0592, 0597, 1222)', () => {
     expect(wrapper.get('[data-testid="frame-setting-rounds-more"]').attributes('aria-disabled')).toBe('true')
     expect(wrapper.get('[data-testid="frame-size-locked"]').text()).toBe(en.frame.sizeLockedLine)
     await wrapper.get('[data-testid="frame-size-locked-reset"]').trigger('click')
-    expect(wrapper.emitted('reset-progress')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'resetProgress')).toHaveLength(1)
   })
 
   it('shows nothing for a Frame without a shape', () => {

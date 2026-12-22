@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import type { FrameEdge } from '../../domain/frame'
-import type { FrameSettings } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
@@ -9,21 +7,14 @@ import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import FrameSizeSection from './FrameSizeSection.vue'
 import { frameEstimate, frameSizeWords } from './frameEstimate'
+import type { FrameActions } from './frameActions'
 
 // The expanded sheet's size chip (MarginSheet card; tickets 1260, 1290): the size and its estimate, the chip unfolding
 // the size's fields in place, in the left rail and in a phone's Frame tools sheet. It only asks.
 const props = defineProps<{
   project: Project
   frame: FrameId
-}>()
-
-const emit = defineEmits<{
-  step: [edge: FrameEdge, step: 1 | -1]
-  resize: [columns: number, rows: number]
-  'set-settings': [change: FrameSettings]
-  'reset-progress': []
-  /** The size fields are gone: held steppers settle into their one Undo step (ticket 0640). */
-  'settle-settings': []
+  actions: Pick<FrameActions, 'step' | 'resize' | 'setSettings' | 'resetProgress' | 'settleSettings'>
 }>()
 
 const { t, locale } = useI18n()
@@ -31,8 +22,8 @@ const size = computed(() => frameSizeWords(t.value, locale.value, props.project,
 const estimate = computed(() => frameEstimate(t.value, locale.value, props.project, props.frame))
 
 const sizing = ref(false)
-watch(sizing, (open) => open || emit('settle-settings'))
-onBeforeUnmount(() => sizing.value && emit('settle-settings'))
+watch(sizing, (open) => open || props.actions.settleSettings())
+onBeforeUnmount(() => sizing.value && props.actions.settleSettings())
 </script>
 
 <template>
@@ -44,7 +35,7 @@ onBeforeUnmount(() => sizing.value && emit('settle-settings'))
       </AppButton>
       <span v-if="estimate" class="margin-size-fact__estimate" data-testid="margin-estimate">{{ estimate }}</span>
     </div>
-    <FrameSizeSection v-if="sizing" class="margin-size-fact__sizing" :project="project" :frame="frame" @step="(edge, step) => emit('step', edge, step)" @resize="(columns, rows) => emit('resize', columns, rows)" @set-settings="emit('set-settings', $event)" @reset-progress="emit('reset-progress')" />
+    <FrameSizeSection v-if="sizing" class="margin-size-fact__sizing" :project="project" :frame="frame" :actions="actions" />
   </div>
 </template>
 

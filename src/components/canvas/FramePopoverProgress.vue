@@ -12,26 +12,23 @@ import AppButton from '../ui/AppButton.vue'
 import AppSwitch from '../ui/AppSwitch.vue'
 import IconButton from '../ui/IconButton.vue'
 import ProgressTrack from './ProgressTrack.vue'
+import type { FrameActions } from './frameActions'
 
 // The Frame popover's Row progress (MarginSheet card, Calmer sheet; ticket 1257): the strip's controls as second
 // triggers, with room for their words. Reset progress stays on the row, folded or open.
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: Pick<FrameActions, 'moveRow' | 'toggleRowHighlight' | 'resetProgress'>
   rowHighlight?: boolean
   /** The last press of Row done or Back a row, wherever it was made (ticket 0730): Row done flares the spark. */
   rowPress?: RowPress
 }>()
-const emit = defineEmits<{
-  'move-row': [delta: number]
-  'toggle-row-highlight': []
-  'reset-progress': []
-}>()
 
 const { t } = useI18n()
 const deps = computed(() => controlDeps({ activeProject: () => props.project, frame: () => props.frame }))
-const actions = { done: controlAction('row-done'), back: controlAction('row-not-done'), reset: controlAction('reset-progress') }
-const canReset = computed(() => !!actions.reset.enabled?.(deps.value))
+const controls = { done: controlAction('row-done'), back: controlAction('row-not-done'), reset: controlAction('reset-progress') }
+const canReset = computed(() => !!controls.reset.enabled?.(deps.value))
 const position = computed(() => rowProgressPosition(props.project, props.frame))
 const count = computed(() => rowProgressCount(t.value.rowProgress, props.project, props.frame))
 const counter = computed(() => [count.value.step, count.value.line].filter(Boolean).join(' '))
@@ -48,25 +45,25 @@ watch(
 <template>
   <PanelSection id="frame-popover:progress" :label="t.toolbox.groups.rowProgress" :summary="counter" folded data-testid="frame-popover-row-progress">
     <template #info>
-      <IconButton variant="plain" :action="actions.reset" :deps="deps" data-testid="frame-popover-reset-icon" @click="emit('reset-progress')" />
+      <IconButton variant="plain" :action="controls.reset" :deps="deps" data-testid="frame-popover-reset-icon" @click="actions.resetProgress()" />
     </template>
     <div class="frame-popover__body">
       <div class="frame-progress__moves">
         <AppButton
-          :action="actions.back"
+          :action="controls.back"
           :label="t.rowProgress.previousButton"
           :disabled="position.current === 0"
           data-testid="frame-popover-previous"
-          @click="emit('move-row', -1)"
+          @click="actions.moveRow(-1)"
         />
         <AppButton
           variant="primary"
-          :action="actions.done"
+          :action="controls.done"
           :label="t.rowProgress.nextButton"
           :disabled="position.current >= position.total"
           :disabled-body="t.rowProgress.everyRowDone"
           data-testid="frame-popover-next"
-          @click="emit('move-row', 1)"
+          @click="actions.moveRow(1)"
         />
       </div>
       <p class="frame-progress__count" data-testid="frame-popover-position">{{ counter }}</p>
@@ -84,16 +81,16 @@ watch(
       />
       <label class="frame-progress__marks">
         <span>{{ t.rowProgress.showRowMarks }}</span>
-        <AppSwitch :model-value="!!rowHighlight" :label="t.rowProgress.showRowMarks" data-testid="frame-popover-row-marks" @update:model-value="emit('toggle-row-highlight')" />
+        <AppSwitch :model-value="!!rowHighlight" :label="t.rowProgress.showRowMarks" data-testid="frame-popover-row-marks" @update:model-value="actions.toggleRowHighlight()" />
       </label>
       <AppButton
         variant="text"
         class="frame-progress__reset"
-        :action="actions.reset"
+        :action="controls.reset"
         :disabled="!canReset"
         :disabled-body="t.tooltips.noProgressToReset"
         data-testid="frame-popover-reset"
-        @click="emit('reset-progress')"
+        @click="actions.resetProgress()"
       />
     </div>
   </PanelSection>

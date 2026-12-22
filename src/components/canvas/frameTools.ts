@@ -4,18 +4,22 @@ import { frameAllows } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import type { Project } from '../../domain/project'
 import { BAND_ORDER, type BandToolId } from '../../rendering/marginBand'
+import type { FrameActions } from './frameActions'
 import type { FrameToolItem } from './framePopoverTools'
 
-/** What pressing each of a Frame's tools runs, as the place that offers them does it. */
-export interface FrameToolRuns {
+/** What the place that offers a Frame's tools does as they are pressed: the Frame's actions, and its own way to open
+ * Export and Margin color. */
+export interface FrameToolPlace {
   mirrorOn: () => boolean
-  run: Record<BandToolId, () => void>
+  actions: () => Pick<FrameActions, 'mirror' | 'rotate' | 'toggleEdit' | 'addToShelf' | 'remove'>
+  openExport: () => void
+  openColor: () => void
 }
 
 /** A Frame's tools, the actions they run and which it offers now: one list for the margin sheet's band, its ··· popover
  * and the expanded sheet's rail (MarginSheet card; tickets 1195, 1220, 1260). */
-export function useFrameTools(project: () => Project, frame: () => FrameId, { mirrorOn, run }: FrameToolRuns) {
-  const actions = {
+export function useFrameTools(project: () => Project, frame: () => FrameId, { mirrorOn, actions, openExport, openColor }: FrameToolPlace) {
+  const controls = {
     mirror: controlAction('mirror-frame'),
     rotate: controlAction('rotate-frame'),
     edit: controlAction('edit-frame'),
@@ -23,6 +27,15 @@ export function useFrameTools(project: () => Project, frame: () => FrameId, { mi
     shelf: controlAction('add-frame-to-shelf'),
     color: controlAction('margin-color'),
     remove: controlAction('remove-frame'),
+  }
+  const run: Record<BandToolId, () => void> = {
+    mirror: () => actions().mirror(),
+    rotate: () => actions().rotate(),
+    edit: () => actions().toggleEdit(),
+    export: openExport,
+    shelf: () => actions().addToShelf(),
+    color: openColor,
+    remove: () => actions().remove(),
   }
   /** The tools the Frame offers: Mirror the whole Frame and Rotate Frame only where it can be turned. Edit Frame stays
    * offered on a turned Frame (ticket 1016), and on one with a row done, disabled there saying why (ticket 0975). */
@@ -32,6 +45,6 @@ export function useFrameTools(project: () => Project, frame: () => FrameId, { mi
     return BAND_ORDER.filter((id) => offered[id])
   })
   /** Every tool as an item, Mirror the whole Frame checked while on. */
-  const items = computed(() => ids.value.map((id): FrameToolItem => ({ id, action: actions[id], run: run[id], ...(id === 'mirror' ? { checked: mirrorOn() } : {}) })))
-  return { actions, ids, items }
+  const items = computed(() => ids.value.map((id): FrameToolItem => ({ id, action: controls[id], run: run[id], ...(id === 'mirror' ? { checked: mirrorOn() } : {}) })))
+  return { controls, ids, items }
 }

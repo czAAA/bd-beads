@@ -7,6 +7,7 @@ import { PREFERENCES } from '../../services/devicePreferences'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { frameIdIn } from '../../testUtils/frameId'
 import MarginColorPopover from './MarginColorPopover.vue'
+import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
 
 // What the Frame panel's margin section held and its tests asserted (tickets 0656, 0657, 0932), now the Margin color
 // popover's first row, its Switch and its line (ticket 1222), and the Frame's Background as its second.
@@ -21,7 +22,7 @@ const mounted: ReturnType<typeof mount>[] = []
 function render(shown = project) {
   const anchor = document.createElement('button')
   document.body.append(anchor)
-  const wrapper = mount(MarginColorPopover, { props: { project: shown, frame: frameIdIn(shown), anchor }, attachTo: document.body })
+  const wrapper = mount(MarginColorPopover, { props: { project: shown, frame: frameIdIn(shown), actions: spyFrameActions(), anchor }, attachTo: document.body })
   mounted.push(wrapper)
   return wrapper
 }
@@ -130,7 +131,7 @@ describe('MarginColorPopover (MarginSheet card, tickets 0656, 0657, 1222)', () =
   it('sets the Frame\'s Background as its second row, apart from the margin\'s color', async () => {
     const wrapper = render()
     await wrapper.get('[data-testid="frame-background-section"] [data-testid="background-color-stone"]').trigger('click')
-    expect(wrapper.emitted('set-background')).toEqual([[2]])
+    expect(actionCalls(wrapper, 'setBackground')).toEqual([[2]])
     expect(localStorage.getItem(PREFERENCES.marginColor.key)).toBe('auto')
   })
 })

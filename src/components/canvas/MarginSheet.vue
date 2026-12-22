@@ -3,15 +3,11 @@ import { computed, ref, watch } from 'vue'
 import { ownPoint } from '../../composables/ui/cssZoom'
 import { useTitleBlockFold } from '../../composables/canvas/useTitleBlockFold'
 import { controlAction, controlDeps } from '../../composables/shell/controlRegistry'
-import type { ExportOpener } from '../../composables/shell/openPanel'
 import { overlapsSelectionHandles, type BarBox, type FrameAnchor } from '../../composables/tools/selectionBarPlacement'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import { useMediaQuery } from '../../composables/ui/useMediaQuery'
 import { useRovingFocus } from '../../composables/ui/useRovingFocus'
-import type { FrameEdge } from '../../domain/frame'
-import type { FrameSettings } from '../../domain/frameShape'
-import type { Background, Project } from '../../domain/project'
-import type { Technique } from '../../domain/weave'
+import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
 import { marginForm, marginScale, type MarginForm } from '../../rendering/marginForm'
 import { MARGIN_PX } from '../../rendering/marginSizes'
@@ -31,6 +27,7 @@ import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
 import { useRotateCopy } from '../../composables/ui/useRotateCopy'
 import { FRAME_TURN_MS } from '../../rendering/frameTurn'
+import type { FrameActions } from './frameActions'
 
 // The margin sheet's controls over the sheet the canvas draws (MarginSheet card, tickets 0657, 0658, 1170, 1258): who
 // the Frame is and its tools in the top band, what weaving reads and Row progress along the bottom. The controls keep
@@ -39,6 +36,7 @@ const props = defineProps<{
   project: Project
   /** The Frame whose sheet this is (ticket 1220): every control on it acts on this Frame alone. */
   frame: FrameId
+  actions: FrameActions
   anchor: FrameAnchor
   /** Whether the Frame's handles are on (Edit Frame): the sheet's edge is outlined in the accent meanwhile. */
   editing: boolean
@@ -59,61 +57,22 @@ const props = defineProps<{
   popoverAsked?: boolean
 }>()
 
-const emit = defineEmits<{
-  /** Mirror the whole Frame pressed: the Mirror onto the whole Frame, or off while it is there (ADR 0082). */
-  mirror: []
-  rotate: []
-  'toggle-edit': []
-  /** Export, hung from the button it was asked from: the sheet's Export or, folded, its Frame tools menu. */
-  export: [opener: ExportOpener]
-  remove: []
-  'add-to-shelf': []
-  'move-press': [event: PointerEvent]
-  key: [event: KeyboardEvent]
-  'move-row': [delta: number]
-  'reset-progress': []
-  'toggle-row-highlight': []
-  rename: [name: string]
-  'set-technique': [technique: Technique]
-  /** A setting of the Frame's Technique, by its id (ticket 0698). */
-  'set-setting': [id: string, value: number]
-  'save-maker-name': [name: string]
-  /** Replace Bead asked from the foot's Bead chip (ticket 1015): the shell's own question. */
-  'replace-bead': [beadId: string]
-  'set-letters': [on: boolean]
-  /** The settings popover's size, its edge steppers and a Custom frame's own settings (ticket 1222). */
-  step: [edge: FrameEdge, step: 1 | -1]
-  resize: [columns: number, rows: number]
-  'set-settings': [change: FrameSettings]
-  /** The Frame's Background, from the Margin color popover's second row (ticket 1222). */
-  'set-background': [background: Background]
-  /** The settings popover is gone, so what it held settles into one Undo step; or it opened as asked. */
-  'settle-settings': []
-  'popover-opened': []
-  /** Expand the Frame (ticket 1169): the expanded sheet is `MarginRails`. */
-  'toggle-expand': []
-}>()
+const emit = defineEmits<{ 'move-press': [event: PointerEvent]; key: [event: KeyboardEvent]; 'popover-opened': [] }>()
 
 const { t } = useI18n()
 const own = computed(() => props.frame)
 const deps = computed(() => controlDeps({ activeProject: () => props.project, frame: () => own.value }))
 const frameTools = useFrameTools(() => props.project, () => own.value, {
   mirrorOn: () => !!props.mirrorOnFrame,
-  run: {
-    mirror: () => emit('mirror'),
-    rotate: () => rotateFromBand(),
-    edit: () => emit('toggle-edit'),
-    export: () => emit('export', 'margin-frame-tools'),
-    color: () => (colorOpen.value = true),
-    shelf: () => emit('add-to-shelf'),
-    remove: () => emit('remove'),
-  },
+  actions: () => ({ ...props.actions, rotate: rotateFromBand }),
+  openExport: () => props.actions.openExport('margin-frame-tools'),
+  openColor: () => (colorOpen.value = true),
 })
 const toolIds = frameTools.ids
 /** The ··· popover is always there and holds every tool, the band's own among them as second triggers (ticket 1220,
  * MarginSheet card: the Frame popover). */
 const menuItems = frameTools.items
-const actions = { expand: controlAction('expand-frame'), ...frameTools.actions }
+const controls = { expand: controlAction('expand-frame'), ...frameTools.controls }
 
 const frame = computed(() => frameById(props.project, own.value))
 
@@ -287,14 +246,14 @@ function inParent(x: number, y: number): { left: number; top: number } {
 /** Rotate Frame from the band's button or the popover's tile: a pointer's press on the button leaves the copy over it. */
 function rotateFromBand(): void {
   const press = rotateCopy.takePress()
-  emit('rotate')
+  props.actions.rotate()
   // The popover's Rotate leaves none: the popover itself stays where it is (ticket 1257).
   if (!press?.button) return
   rotateCopy.pressed({ ...inParent(press.button.left, press.button.top), scale: scale.value }, press.touch)
 }
 /** A press on the copy turns the Frame again, as the band's own button does. */
 function rotateFromCopy(): void {
-  emit('rotate')
+  props.actions.rotate()
   rotateCopy.pressedAgain()
 }
 const copyStyle = computed(() => {
@@ -319,23 +278,6 @@ const mirrorName = computed(() => (props.mirrorOnFrame ? t.value.mirror.mirrorOf
 /** Where the popover is held through a turn: a Frame tools button drawn anew (the band's to the bare one) reopens there. */
 const popoverHeld = ref<Record<string, string>>()
 const popoverBindings = computed(() => ({ project: props.project, asked: props.popoverAsked, held: popoverHeld.value, rowHighlight: props.rowHighlight, rowPress: props.rowPress }))
-const popoverHandlers = {
-  step: (edge: FrameEdge, step: 1 | -1) => emit('step', edge, step),
-  resize: (columns: number, rows: number) => emit('resize', columns, rows),
-  'set-settings': (change: FrameSettings) => emit('set-settings', change),
-  'reset-progress': () => emit('reset-progress'),
-  settle: () => emit('settle-settings'),
-  opened: () => emit('popover-opened'),
-  held: (place: Record<string, string> | undefined) => (popoverHeld.value = place),
-  // The popover's fields and Row progress are second triggers of the sheet's chips and strip (ticket 1257).
-  rename: (name: string) => emit('rename', name),
-  'save-maker-name': (name: string) => emit('save-maker-name', name),
-  'set-technique': (technique: Technique) => emit('set-technique', technique),
-  'set-setting': (id: string, value: number) => emit('set-setting', id, value),
-  'replace-bead': (beadId: string) => emit('replace-bead', beadId),
-  'move-row': (delta: number) => emit('move-row', delta),
-  'toggle-row-highlight': () => emit('toggle-row-highlight'),
-}
 </script>
 
 <template>
@@ -359,20 +301,17 @@ const popoverHandlers = {
         variant="plain"
         class="margin-sheet__expand"
         :icon-size="iconSize"
-        :action="actions.expand"
+        :action="controls.expand"
         data-testid="margin-expand-frame"
-        @click="emit('toggle-expand')"
+        @click="actions.toggleExpand()"
       />
       <MarginFrameIdentity
         v-if="identityForms.length"
         :project="project"
         :frame="own"
+        :actions="actions"
         :forms="identityForms"
         :room="identityRoom"
-        @rename="emit('rename', $event)"
-        @set-technique="emit('set-technique', $event)"
-        @set-setting="(id, value) => emit('set-setting', id, value)"
-        @save-maker-name="emit('save-maker-name', $event)"
       />
       </div>
       <MarginMoveBar :dragging="dragging" @press="onMovePress" @key="emit('key', $event)" />
@@ -383,52 +322,52 @@ const popoverHandlers = {
           class="margin-sheet__tool margin-sheet__mirror"
           :class="{ 'margin-sheet__mirror--on': mirrorOnFrame }"
           :icon-size="iconSize"
-          :action="actions.mirror"
+          :action="controls.mirror"
           :label="mirrorName"
           :pressed="!!mirrorOnFrame"
           data-testid="margin-mirror-frame"
-          @click="emit('mirror')"
+          @click="actions.mirror()"
         />
-        <IconButton v-if="onBand('rotate')" variant="plain" class="margin-sheet__tool" :icon-size="iconSize" :action="actions.rotate" :deps="deps" data-testid="margin-rotate-frame" data-rotate-from="button" @click="rotateFromBand" />
+        <IconButton v-if="onBand('rotate')" variant="plain" class="margin-sheet__tool" :icon-size="iconSize" :action="controls.rotate" :deps="deps" data-testid="margin-rotate-frame" data-rotate-from="button" @click="rotateFromBand" />
         <IconButton
           v-if="onBand('edit')"
           variant="plain"
           class="margin-sheet__tool"
           :icon-size="iconSize"
-          :action="actions.edit"
+          :action="controls.edit"
           :deps="deps"
           :selected="editing"
           data-testid="frame-edit-toggle"
-          @click="emit('toggle-edit')"
+          @click="actions.toggleEdit()"
         />
         <IconButton
           v-if="onBand('export')"
           variant="plain"
           class="margin-sheet__tool"
           :icon-size="iconSize"
-          :action="actions.export"
+          :action="controls.export"
           :selected="exportOpen"
           :data-frame="own"
           data-testid="margin-export"
-          @click="emit('export', 'margin-export')"
+          @click="actions.openExport('margin-export')"
         />
         <IconButton
           v-if="onBand('shelf')"
           variant="plain"
           class="margin-sheet__tool"
           :icon-size="iconSize"
-          :action="actions.shelf"
+          :action="controls.shelf"
           :deps="deps"
           :data-frame="own"
           data-testid="margin-add-to-shelf"
-          @click="emit('add-to-shelf')"
+          @click="actions.addToShelf()"
         />
         <IconButton
           v-if="onBand('color')"
           variant="plain"
           class="margin-sheet__tool"
           :icon-size="iconSize"
-          :action="actions.color"
+          :action="controls.color"
           :selected="colorOpen"
           aria-haspopup="dialog"
           :aria-expanded="colorOpen"
@@ -437,9 +376,9 @@ const popoverHandlers = {
         />
         <template v-if="onBand('remove')">
           <span v-if="dividerShown" class="margin-sheet__divider" aria-hidden="true" />
-          <IconButton variant="plain" :icon-size="iconSize" :action="actions.remove" :deps="deps" class="margin-sheet__tool margin-sheet__remove" data-testid="frame-chrome-remove" @click="emit('remove')" />
+          <IconButton variant="plain" :icon-size="iconSize" :action="controls.remove" :deps="deps" class="margin-sheet__tool margin-sheet__remove" data-testid="frame-chrome-remove" @click="actions.remove()" />
         </template>
-        <MarginFrameTools v-bind="popoverBindings" :items="menuItems" :deps="deps" :frame="own" v-on="popoverHandlers" />
+        <MarginFrameTools v-bind="popoverBindings" :items="menuItems" :deps="deps" :frame="own" :actions="actions" @opened="emit('popover-opened')" @held="popoverHeld = $event" />
       </div>
     </div>
 
@@ -455,10 +394,10 @@ const popoverHandlers = {
       @keydown.capture="rotateCopy.forgetPress"
     >
       <span class="margin-sheet__handle-expand">
-        <IconButton variant="plain" :icon-size="MARGIN_PX.icon.bare" :action="actions.expand" data-testid="margin-handle-expand-frame" @click="emit('toggle-expand')" />
+        <IconButton variant="plain" :icon-size="MARGIN_PX.icon.bare" :action="controls.expand" data-testid="margin-handle-expand-frame" @click="actions.toggleExpand()" />
       </span>
       <MarginMoveBar :dragging="dragging" @press="onMovePress" @key="emit('key', $event)" />
-      <span ref="handleToolsEl" class="margin-sheet__handle-tools"><MarginFrameTools v-bind="popoverBindings" :items="menuItems" :deps="deps" :frame="own" v-on="popoverHandlers" /></span>
+      <span ref="handleToolsEl" class="margin-sheet__handle-tools"><MarginFrameTools v-bind="popoverBindings" :items="menuItems" :deps="deps" :frame="own" :actions="actions" @opened="emit('popover-opened')" @held="popoverHeld = $event" /></span>
     </div>
 
     <!-- The foot (tickets 1176, 1258): what weaving reads and Row progress, in the bottom-left corner. -->
@@ -470,15 +409,11 @@ const popoverHandlers = {
       data-testid="margin-foot"
       :project="project"
       :frame="own"
+      :actions="actions"
       :row-highlight="rowHighlight"
       :row-press="rowPress"
       :room="footRoomAt1"
       :scale="scale"
-      @move-row="emit('move-row', $event)"
-      @reset-progress="emit('reset-progress')"
-      @toggle-row-highlight="emit('toggle-row-highlight')"
-      @replace-bead="emit('replace-bead', $event)"
-      @set-letters="emit('set-letters', $event)"
     />
 
     <!-- Rotate Frame's copy, lifted off the paper where it was pressed (ticket 1016): no Tab stop and hidden from a
@@ -498,7 +433,7 @@ const popoverHandlers = {
         variant="plain"
         class="margin-sheet__tool"
         :icon-size="iconSize"
-        :action="actions.rotate"
+        :action="controls.rotate"
         :deps="deps"
         tabindex="-1"
         @pointerdown="rotateCopy.noteCopyPress"
@@ -507,7 +442,7 @@ const popoverHandlers = {
       />
     </div>
 
-    <MarginColorPopover v-if="colorOpen && colorButton" :project="project" :frame="own" :anchor="colorButton" @set-background="emit('set-background', $event)" @close="colorOpen = false" />
+    <MarginColorPopover v-if="colorOpen && colorButton" :project="project" :frame="own" :actions="actions" :anchor="colorButton" @close="colorOpen = false" />
   </div>
 </template>
 

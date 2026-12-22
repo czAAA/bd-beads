@@ -10,6 +10,7 @@ import { frameIdIn } from '../../testUtils/frameId'
 import { withLayers } from '../../testUtils/layerFields'
 import { paintAt } from '../../testUtils/layers'
 import { SECOND, twoFrames } from '../../testUtils/twoFrames'
+import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
 
 beforeEach(() => {
   localStorage.clear()
@@ -29,7 +30,7 @@ function framed(columns = 40, rows = 11): Project {
 
 function mountRails(props: Partial<InstanceType<typeof MarginRails>['$props']> = {}) {
   const project = props.project ?? framed()
-  const wrapper = mount(MarginRails, { props: { project, frame: frameIdIn(project), editing: false, ...props }, attachTo: document.body })
+  const wrapper = mount(MarginRails, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), editing: false, ...props }, attachTo: document.body })
   mounted.push(wrapper)
   return wrapper
 }
@@ -53,7 +54,7 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
     expect(control(wrapper, 'margin-expand-frame').attributes('aria-label')).toBe('Back to the Canvas')
     expect(control(wrapper, 'margin-expand-frame').text()).toBe('')
     await press(wrapper, 'margin-expand-frame')
-    expect(wrapper.emitted('toggle-expand')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'toggleExpand')).toHaveLength(1)
   })
 
   it('holds the facts and Beads needed on the left, each bead disc lettered, and no ··· anywhere', () => {
@@ -82,7 +83,7 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
     expect(control(wrapper, 'margin-rail-size').attributes('aria-expanded')).toBe('true')
     expect(wrapper.find('.margin-size-fact__sizing input').exists()).toBe(true)
     await press(wrapper, 'margin-rail-size')
-    expect(wrapper.emitted('settle-settings')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'settleSettings')).toHaveLength(1)
   })
 
   it('names every tool with its words, each a second trigger of the band\'s', async () => {
@@ -90,7 +91,7 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
     const rows = control(wrapper, 'margin-rail-tools').findAll('.margin-rail-tools__row')
     expect(rows.map((row) => row.text())).toEqual(['Mirror the whole Frame', 'Rotate Frame', 'Edit Frame', 'Export', 'Add to Shelf', 'Margin color', 'Remove Frame'])
     for (const id of ['mirror', 'rotate', 'edit', 'remove']) await press(wrapper, `margin-rail-${id}`)
-    expect([wrapper.emitted('mirror'), wrapper.emitted('rotate'), wrapper.emitted('toggle-edit'), wrapper.emitted('remove')].map((emitted) => emitted?.length)).toEqual([1, 1, 1, 1])
+    expect([actionCalls(wrapper, 'mirror'), actionCalls(wrapper, 'rotate'), actionCalls(wrapper, 'toggleEdit'), actionCalls(wrapper, 'remove')].map((calls) => calls.length)).toEqual([1, 1, 1, 1])
   })
 
   it('shows Mirror and Edit Frame pressed while on, Mirror saying Mirror off', () => {
@@ -105,7 +106,7 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
     const wrapper = mountRails({ project: moveToRow(project, 1, frameIdIn(project)) })
     expect(control(wrapper, 'margin-rail-edit').attributes('aria-disabled')).toBe('true')
     await press(wrapper, 'margin-rail-edit')
-    expect(wrapper.emitted('toggle-edit')).toBeUndefined()
+    expect(actionCalls(wrapper, 'toggleEdit')).toEqual([])
   })
 
   it('unfolds Export downward as rows, never a popover, exporting its own Frame alone', async () => {
@@ -119,11 +120,11 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
     await press(wrapper, 'export-png')
     await press(wrapper, 'export-pdf')
     await press(wrapper, 'export-motif-file')
-    const [, part] = wrapper.emitted('export-png')![0] as [undefined, Project]
+    const [part] = actionCalls(wrapper, 'exportPng')[0] as [Project]
     expect(part.layers).toHaveLength(2)
     expect(part.layers[1]!.id).toBe(SECOND)
-    expect(wrapper.emitted('export-pdf')![0]).toEqual([undefined, part])
-    expect(wrapper.emitted('save-motif-file')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'exportPdf')[0]).toEqual([part])
+    expect(actionCalls(wrapper, 'saveMotifFile')).toHaveLength(1)
   })
 
   it('unfolds Name on exports and Export settings in place', async () => {
@@ -163,13 +164,13 @@ describe('a tablet’s expanded sheet (MarginSheet card, Expanded on an iPad; ti
     for (const words of ['Sun band', 'Loom', '8 × 60', '≈', 'TOHO Cube 1.5mm', 'Beads needed', 'Letters']) expect(rail.text(), words).toContain(words)
     expect(has(wrapper, 'margin-rail-size')).toBe(false)
     await press(wrapper, 'margin-expand-frame')
-    expect(wrapper.emitted('toggle-expand')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'toggleExpand')).toHaveLength(1)
   })
 
   it('holds the Letters switch in Beads needed\'s heading (ticket 1278)', async () => {
     const wrapper = laid('tall')
     await wrapper.get('[data-testid="bead-quantities"] h3 [data-testid="margin-letters"]').trigger('click')
-    expect(wrapper.emitted('set-letters')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'setLetters')).toHaveLength(1)
   })
 
   it('shows a rail\'s colors in one column and a band\'s four a row (ticket 1278)', () => {
@@ -194,8 +195,8 @@ describe('a tablet’s expanded sheet (MarginSheet card, Expanded on an iPad; ti
   it('names the tools with the band’s ids, each a second trigger, Export asking for its panel', async () => {
     const wrapper = laid('tall')
     for (const id of ['margin-mirror-frame', 'margin-rotate-frame', 'frame-edit-toggle', 'frame-chrome-remove', 'margin-export']) await press(wrapper, id)
-    expect([wrapper.emitted('mirror'), wrapper.emitted('rotate'), wrapper.emitted('toggle-edit'), wrapper.emitted('remove')].map((emitted) => emitted?.length)).toEqual([1, 1, 1, 1])
-    expect(wrapper.emitted('export')).toEqual([['margin-export']])
+    expect([actionCalls(wrapper, 'mirror'), actionCalls(wrapper, 'rotate'), actionCalls(wrapper, 'toggleEdit'), actionCalls(wrapper, 'remove')].map((calls) => calls.length)).toEqual([1, 1, 1, 1])
+    expect(actionCalls(wrapper, 'openExport')).toEqual([['margin-export']])
     expect(has(wrapper, 'margin-rail-tools')).toBe(false)
   })
 

@@ -3,27 +3,20 @@ import { computed } from 'vue'
 import type { FrameId } from '../../domain/grid'
 import { beadOfLayer, frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import type { Technique } from '../../domain/weave'
 import { useI18n } from '../../i18n/useI18n'
 import MarginBeadCell from './MarginBeadCell.vue'
 import MarginFrameIdentity from './MarginFrameIdentity.vue'
 import { frameEstimate, frameSizeWords } from './frameEstimate'
+import type { FrameActions } from './frameActions'
 
 // The title block's facts on a tablet's expanded sheet (MarginSheet card, Expanded on an iPad; ticket 1277): a stack in
 // the left rail or one line in the top band, each on a single line cut with "…", its pencil always in it. It only asks.
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: Pick<FrameActions, 'rename' | 'setTechnique' | 'setSetting' | 'saveMakerName' | 'replaceBead'>
   /** One line, in the top band of a wide Frame. */
   line?: boolean
-}>()
-
-const emit = defineEmits<{
-  rename: [name: string]
-  'set-technique': [technique: Technique]
-  'set-setting': [id: string, value: number]
-  'save-maker-name': [name: string]
-  'replace-bead': [beadId: string]
 }>()
 
 const { t, locale } = useI18n()
@@ -35,12 +28,12 @@ const estimate = computed(() => frameEstimate(t.value, locale.value, props.proje
 
 <template>
   <div v-if="held" class="margin-tablet-facts" :class="{ 'margin-tablet-facts--line': line }" data-testid="margin-tablet-facts">
-    <MarginFrameIdentity class="margin-tablet-facts__name" :project="project" :frame="frame" :forms="['all']" :room="Infinity" :only="['name']" capped @rename="emit('rename', $event)" />
-    <MarginFrameIdentity class="margin-tablet-facts__technique" :project="project" :frame="frame" :forms="['all']" :room="Infinity" :only="['technique']" capped @set-technique="emit('set-technique', $event)" @set-setting="(id, value) => emit('set-setting', id, value)" />
-    <MarginFrameIdentity :project="project" :frame="frame" :forms="['all']" :room="Infinity" :only="['maker']" capped @save-maker-name="emit('save-maker-name', $event)" />
+    <MarginFrameIdentity class="margin-tablet-facts__name" :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['name']" capped />
+    <MarginFrameIdentity class="margin-tablet-facts__technique" :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['technique']" capped />
+    <MarginFrameIdentity :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['maker']" capped />
     <span class="margin-tablet-facts__plain" data-testid="margin-size">{{ size }}</span>
     <span v-if="estimate" class="margin-tablet-facts__plain" data-testid="margin-estimate">{{ estimate }}</span>
-    <MarginBeadCell v-if="bead" class="margin-tablet-facts__bead" :bead="bead" @pick="emit('replace-bead', $event)" />
+    <MarginBeadCell v-if="bead" class="margin-tablet-facts__bead" :bead="bead" @pick="actions.replaceBead" />
   </div>
 </template>
 

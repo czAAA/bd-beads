@@ -16,17 +16,12 @@ import { settingTestid } from '../project/settingTestid'
 import PanelSection from '../shell/PanelSection.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
+import type { FrameActions } from './frameActions'
 
 // The Frame popover's Bead and Technique (MarginSheet card, Calmer sheet; ticket 1257): the legend's Bead pickers, then
 // the Technique and its settings as its description names them; the settings wait while a row is marked done, the
 // Technique asks first (ticket 1292). It only asks.
-const props = defineProps<{ project: Project; frame: FrameId }>()
-const emit = defineEmits<{
-  'replace-bead': [beadId: string]
-  'set-technique': [technique: Technique]
-  'set-setting': [id: string, value: number]
-  'reset-progress': []
-}>()
+const props = defineProps<{ project: Project; frame: FrameId; actions: Pick<FrameActions, 'replaceBead' | 'setTechnique' | 'setSetting' | 'resetProgress'> }>()
 
 const { t } = useI18n()
 const labelId = useId()
@@ -38,14 +33,14 @@ const summary = computed(() => [bead.value && beadLabel(bead.value), techniqueNa
 const listEl = ref<HTMLElement>()
 const roving = useRovingFocus(listEl, { selector: '[role="radio"]', axis: () => 'vertical' })
 function choose(next: Technique): void {
-  if (next !== technique.value) emit('set-technique', next)
+  if (next !== technique.value) props.actions.setTechnique(next)
 }
 </script>
 
 <template>
   <PanelSection id="frame-popover:bead" :label="t.frame.margin.beadAndTechnique" :summary="summary" folded data-testid="frame-popover-bead">
     <div class="frame-popover__body">
-      <BeadSection v-if="bead && choices" class="frame-bead__pickers" :bead="bead" :candidates="choices.candidates" :outdated="choices.outdated" labelled @pick="emit('replace-bead', $event)" />
+      <BeadSection v-if="bead && choices" class="frame-bead__pickers" :bead="bead" :candidates="choices.candidates" :outdated="choices.outdated" labelled @pick="actions.replaceBead" />
       <div class="frame-bead__technique">
         <span :id="labelId" class="frame-bead__label">{{ t.form.techniqueLabel }}</span>
         <div ref="listEl" class="frame-bead__list" role="radiogroup" :aria-labelledby="labelId" @keydown="roving.onKeydown">
@@ -75,9 +70,9 @@ function choose(next: Technique): void {
         :disabled="locked"
         :disabled-body="disabledBody"
         :testid="settingTestid('frame-popover', setting)"
-        @update:model-value="emit('set-setting', setting.id, $event)"
+        @update:model-value="actions.setSetting(setting.id, $event)"
       />
-      <MarkedDoneLine v-if="settings[0]?.disabledBody" testid="frame-popover-technique-locked" :line="settings[0].disabledBody" @reset-progress="emit('reset-progress')" />
+      <MarkedDoneLine v-if="settings[0]?.disabledBody" testid="frame-popover-technique-locked" :line="settings[0].disabledBody" @reset-progress="actions.resetProgress()" />
     </div>
   </PanelSection>
 </template>

@@ -42,6 +42,7 @@ import { starterById } from '../domain/starters'
 import type { ColorCatalog } from '../domain/colorCatalog'
 import { withLayers } from '../testUtils/layerFields'
 import { NamedRing } from '../testUtils/namedRing'
+import { spyFrameActions } from '../testUtils/frameActions'
 
 // The states of the app a person reaches by acting, not by loading: the colour popover, toasts and the save-failed
 // notice, the notes, panels expanded, the Convert image wizard, the empty library (ticket 552).
@@ -246,7 +247,7 @@ const MarginColorPopoverHost = defineComponent({
     return () =>
       h('div', { style: { position: 'fixed', right: '8px', top: '8px' } }, [
         h('button', { ref: button, type: 'button' }, 'Margin'),
-        shown.value ? h(MarginColorPopover, { anchor: button.value, project: framed, frame: frameIdIn(framed) }) : null,
+        shown.value ? h(MarginColorPopover, { anchor: button.value, project: framed, frame: frameIdIn(framed), actions: spyFrameActions() }) : null,
       ])
   },
 })

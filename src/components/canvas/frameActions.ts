@@ -1,0 +1,40 @@
+import type { ExportOpener } from '../../composables/shell/openPanel'
+import type { FrameEdge } from '../../domain/frame'
+import type { FrameSettings } from '../../domain/frameShape'
+import type { Background, Project } from '../../domain/project'
+import type { Technique } from '../../domain/weave'
+
+/** What a Frame's margin does to its Frame, bound to that Frame where the margin views are mounted (CanvasPanel). A part
+ * of a view picks the ones it uses. */
+export interface FrameActions {
+  /** The Mirror onto the whole Frame, or off while it is there (ADR 0082). */
+  mirror: () => void
+  rotate: () => void
+  toggleEdit: () => void
+  addToShelf: () => void
+  remove: () => void
+  toggleExpand: () => void
+  /** The Export panel, hung from the button it was asked from. */
+  openExport: (opener: ExportOpener) => void
+  exportPng: (part: Project) => void
+  exportPdf: (part: Project) => void
+  saveMotifFile: () => void
+  rename: (name: string) => void
+  saveMakerName: (name: string) => void
+  setTechnique: (technique: Technique) => void
+  /** A setting of the Frame's Technique, by its id (ticket 0698). */
+  setSetting: (id: string, value: number) => void
+  /** Asks first, as Reset progress does. */
+  replaceBead: (beadId: string) => void
+  setLetters: (on: boolean) => void
+  setBackground: (background: Background) => void
+  step: (edge: FrameEdge, step: 1 | -1) => void
+  resize: (columns: number, rows: number) => void
+  /** A Custom frame's own settings. */
+  setSettings: (change: FrameSettings) => void
+  /** The size fields are gone: held steppers settle into their one Undo step (ticket 0640). */
+  settleSettings: () => void
+  moveRow: (delta: number) => void
+  resetProgress: () => void
+  toggleRowHighlight: () => void
+}

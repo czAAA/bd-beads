@@ -14,13 +14,14 @@ import { useLabelsThatFit } from '../../composables/ui/useLabelsThatFit'
 import { FEWEST_SIDE, FRAME_EDGES, MAX_TYPED_SIDE, frameWithEdgeStep, type FrameEdge } from '../../domain/frame'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { ownEdge, seenSize } from '../../domain/frameOrientation'
-import { settingValuesOf, type FrameSettings } from '../../domain/frameShape'
+import { settingValuesOf } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
 import { rowProgressStarted } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
 import { frameWeave } from '../../domain/layerWeave'
+import type { FrameActions } from './frameActions'
 
 // A Frame's size, in its settings popover (tickets 473, 0854, 0978, 1016, 1222; MarginSheet card): Width and Height and
 // the four edge steppers, the edges named as the Frame lies on screen (a Frame turned by Rotate Frame has its own edges
@@ -29,15 +30,7 @@ const props = defineProps<{
   project: Project
   /** The Frame whose size it is. */
   frame: FrameId
-}>()
-
-const emit = defineEmits<{
-  step: [edge: FrameEdge, step: 1 | -1]
-  resize: [columns: number, rows: number]
-  /** A Custom frame's shape setting (tickets 0592, 0640, 1222). */
-  'set-settings': [change: FrameSettings]
-  /** Reset progress, from the line under a size that rows marked done hold (ticket 0848); the caller asks. */
-  'reset-progress': []
+  actions: Pick<FrameActions, 'step' | 'resize' | 'setSettings' | 'resetProgress'>
 }>()
 
 const { t, locale } = useI18n()
@@ -57,7 +50,7 @@ const cells = FRAME_EDGES.map((edge) => {
     const current = frame.value
     if (!current || sizeHeld.value || frameWithEdgeStep(frameWeave(props.project, props.frame), current, ownEdge(current, edge), direction) === current) return false
     lastEdge.value = edge
-    emit('step', edge, direction)
+    props.actions.step(edge, direction)
     return true
   })
   return { edge, out: controlAction(`frame-edge-${edge}-out`), in: controlAction(`frame-edge-${edge}-in`), shrink: hold.handlers(-1), grow: hold.handlers(1) }
@@ -106,7 +99,7 @@ function commitSize(): void {
   const columns = typedColumns || counted.value.columns
   const rows = typedRows || counted.value.rows
   // The size it already has is no step: re-centring it would shift a Frame whose rows alternate by a pair.
-  if (sizeEdited.value && columns && rows && (columns !== counted.value.columns || rows !== counted.value.rows)) emit('resize', columns, rows)
+  if (sizeEdited.value && columns && rows && (columns !== counted.value.columns || rows !== counted.value.rows)) props.actions.resize(columns, rows)
   clearSize()
 }
 const MAX_DIGITS = String(MAX_TYPED_SIDE).length
@@ -169,7 +162,7 @@ const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
 <template>
   <div class="frame-size" role="group" :aria-label="t.frame.sizeHeading" data-testid="frame-size">
     <!-- A Custom frame is sized by its shape's settings (ticket 0670). -->
-    <FrameShapeSettings v-if="custom && frame" :frame="frame" :locked="locked" @set-settings="emit('set-settings', $event)" @reset-progress="emit('reset-progress')" />
+    <FrameShapeSettings v-if="custom && frame" :frame="frame" :actions="actions" :locked="locked" />
     <template v-else>
           <component
             :is="sizeHeld ? AppTooltip : 'div'"
@@ -232,7 +225,7 @@ const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
             </p>
           </template>
 
-          <MarkedDoneLine v-if="locked" class="frame-size__line" testid="frame-size-locked" @reset-progress="emit('reset-progress')" />
+          <MarkedDoneLine v-if="locked" class="frame-size__line" testid="frame-size-locked" @reset-progress="actions.resetProgress()" />
           <div v-else ref="edgesEl" class="frame-size__edges">
             <div v-for="cell in ordered" :key="cell.edge" class="frame-size__cell" :data-testid="`frame-size-cell-${cell.edge}`">
               <component

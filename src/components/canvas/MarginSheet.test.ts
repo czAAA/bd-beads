@@ -22,6 +22,7 @@ import { withLayers } from '../../testUtils/layerFields'
 import { rotateFrame } from '../../domain/rotate'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { firstOf, SECOND, twoFrames } from '../../testUtils/twoFrames'
+import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
 
 beforeEach(() => {
   localStorage.clear()
@@ -62,7 +63,7 @@ function framed(): Project {
 
 function mountSheet(props: Partial<InstanceType<typeof MarginSheet>['$props']> = {}) {
   const project = props.project ?? framed()
-  const wrapper = mount(MarginSheet, { props: { project, frame: frameIdIn(project), anchor, editing: false, pressing: false, ...props }, attachTo: document.body })
+  const wrapper = mount(MarginSheet, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), anchor, editing: false, pressing: false, ...props }, attachTo: document.body })
   mounted.push(wrapper)
   return wrapper
 }
@@ -168,7 +169,7 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
     expect(control(wrapper, 'margin-progress-compact-position').text()).toBe('Row 3 of 113/11')
     await control(wrapper, 'margin-progress-next').trigger('click')
     await control(wrapper, 'margin-progress-previous').trigger('click')
-    expect(wrapper.emitted('move-row')).toEqual([[1], [-1]])
+    expect(actionCalls(wrapper, 'moveRow')).toEqual([[1], [-1]])
   })
 
   it('hands the Move bar\'s press and keys to the canvas, and shows it dragged until the press ends', async () => {
@@ -187,11 +188,11 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
     const wrapper = mountSheet({ editing: true })
     expect(control(wrapper, 'frame-edit-toggle').attributes('aria-pressed')).toBe('true')
     for (const testid of ['margin-rotate-frame', 'frame-edit-toggle', 'margin-export', 'margin-add-to-shelf', 'frame-chrome-remove']) await control(wrapper, testid).trigger('click')
-    expect(wrapper.emitted('rotate')).toHaveLength(1)
-    expect(wrapper.emitted('toggle-edit')).toHaveLength(1)
-    expect(wrapper.emitted('export')).toEqual([['margin-export']])
-    expect(wrapper.emitted('add-to-shelf')).toHaveLength(1)
-    expect(wrapper.emitted('remove')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'rotate')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'toggleEdit')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'openExport')).toEqual([['margin-export']])
+    expect(actionCalls(wrapper, 'addToShelf')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'remove')).toHaveLength(1)
   })
 
   it('keeps Edit Frame in place once a row is done, disabled, a long press showing why (ticket 0975)', async () => {
@@ -200,7 +201,7 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
     const pencil = control(wrapper, 'frame-edit-toggle')
     expect(pencil.attributes('aria-disabled')).toBe('true')
     await pencil.trigger('click')
-    expect(wrapper.emitted('toggle-edit')).toBeUndefined()
+    expect(actionCalls(wrapper, 'toggleEdit')).toEqual([])
 
     // On touch, a long press shows the reason.
     const tip = () => pencil.element.closest('.app-tooltip')!.querySelector('[role="tooltip"]') as HTMLElement
@@ -217,7 +218,7 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
     const pencil = control(wrapper, 'frame-edit-toggle')
     expect(pencil.attributes('aria-disabled')).toBeUndefined()
     await pencil.trigger('click')
-    expect(wrapper.emitted('toggle-edit')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'toggleEdit')).toHaveLength(1)
   })
 
   it('opens the margin color\'s picker under Margin color, and closes it on Escape', async () => {
@@ -396,10 +397,10 @@ describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom 
       if (!wrapper.find('.frame-popover__tile').exists()) await items()
       await control(wrapper, `margin-frame-tools-${id}`).trigger('click')
     }
-    expect(wrapper.emitted('mirror')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'mirror')).toHaveLength(1)
     // Export hangs from the menu's button, the one it was asked from.
-    expect(wrapper.emitted('export')).toEqual([['margin-frame-tools']])
-    expect(wrapper.emitted('remove')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'openExport')).toEqual([['margin-frame-tools']])
+    expect(actionCalls(wrapper, 'remove')).toHaveLength(1)
     await items()
     await control(wrapper, 'margin-frame-tools-color').trigger('click')
     await nextTick()
@@ -429,7 +430,7 @@ describe('the margin sheet\'s forms as the zoom changes (MarginSheet card, Zoom 
     expect(edit.attributes('aria-disabled')).toBe('true')
     expect(wrapper.text()).toContain('Rows are marked done. Reset progress to change the size.')
     await edit.trigger('click')
-    expect(wrapper.emitted('toggle-edit')).toBeUndefined()
+    expect(actionCalls(wrapper, 'toggleEdit')).toEqual([])
   })
 })
 
@@ -461,8 +462,8 @@ describe('the Frame\'s bar on a coarse pointer (ticket 0976)', () => {
       if (!wrapper.find('.frame-popover__tile').exists()) await items()
       await control(wrapper, `margin-frame-tools-${id}`).trigger('click')
     }
-    expect(wrapper.emitted('export')).toEqual([['margin-frame-tools']])
-    expect(wrapper.emitted('remove')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'openExport')).toEqual([['margin-frame-tools']])
+    expect(actionCalls(wrapper, 'remove')).toHaveLength(1)
     await items()
     await control(wrapper, 'margin-frame-tools-color').trigger('click')
     await nextTick()
@@ -501,10 +502,10 @@ describe('who the Frame is, in the top band (MarginSheet card, Calmer sheet; tic
     await choosePanelOption(wrapper, 'margin-technique-picker', 'peyote')
     await control(wrapper, 'margin-brick-drop-edit').trigger('click')
     await control(wrapper, 'margin-brick-drop-stepper-more').trigger('click')
-    expect(wrapper.emitted('rename')).toEqual([['Sun band']])
-    expect(wrapper.emitted('save-maker-name')).toEqual([['Ada']])
-    expect(wrapper.emitted('set-technique')).toEqual([['peyote']])
-    expect(wrapper.emitted('set-setting')).toEqual([['brickDrop', 3]])
+    expect(actionCalls(wrapper, 'rename')).toEqual([['Sun band']])
+    expect(actionCalls(wrapper, 'saveMakerName')).toEqual([['Ada']])
+    expect(actionCalls(wrapper, 'setTechnique')).toEqual([['peyote']])
+    expect(actionCalls(wrapper, 'setSetting')).toEqual([['brickDrop', 3]])
     await control(wrapper, 'margin-brick-drop-popover').trigger('keydown', { key: 'Escape' })
     expect(wrapper.find('[data-testid="margin-brick-drop-popover"]').exists()).toBe(false)
     // Loom's Technique describes no setting, so it has no chip for one.
@@ -534,7 +535,7 @@ describe('who the Frame is, in the top band (MarginSheet card, Calmer sheet; tic
     shell.className = 'app-shell'
     onTestFinished(() => shell.remove())
     const project = withLayers(framed(), { frame: { ...frameOf(framed())!, technique: 'brick', techniqueSettings: { brickDrop: 2 } } })
-    const wrapper = mount(MarginSheet, { props: { project, frame: frameIdIn(project), anchor, editing: false, pressing: false }, attachTo: shell, global: { stubs: { teleport: false } } })
+    const wrapper = mount(MarginSheet, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), anchor, editing: false, pressing: false }, attachTo: shell, global: { stubs: { teleport: false } } })
     mounted.push(wrapper)
     await wrapper.get(chip).trigger('click')
     await nextTick()
@@ -609,10 +610,10 @@ describe('the sheet\'s one-line foot (MarginSheet card, Calmer sheet; ticket 125
     expect(control(wrapper, 'margin-bead-popover').text()).toContain('Sets size, weight and colors.')
     const other = beadChoices(own).candidates.find((bead) => bead.brand.id !== own.brand.id)!
     await choosePanelOption(wrapper, 'bead-brand', other.brand.id)
-    expect(wrapper.emitted('replace-bead')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'replaceBead')).toHaveLength(1)
     expect(wrapper.find('[data-testid="margin-bead-popover"]').exists()).toBe(false)
     await control(wrapper, 'margin-letters').trigger('click')
-    expect(wrapper.emitted('set-letters')).toEqual([[true]])
+    expect(actionCalls(wrapper, 'setLetters')).toEqual([[true]])
   })
 
   it('closes the Bead\'s pickers on Escape, asking nothing', async () => {
@@ -620,7 +621,7 @@ describe('the sheet\'s one-line foot (MarginSheet card, Calmer sheet; ticket 125
     await control(wrapper, 'margin-bead-change').trigger('click')
     await control(wrapper, 'margin-bead-popover').trigger('keydown', { key: 'Escape' })
     expect(wrapper.find('[data-testid="margin-bead-popover"]').exists()).toBe(false)
-    expect(wrapper.emitted('replace-bead')).toBeUndefined()
+    expect(actionCalls(wrapper, 'replaceBead')).toEqual([])
   })
 
 })
@@ -645,7 +646,7 @@ describe('Mirror the whole Frame (MarginSheet card, ADR 0082)', () => {
     expect(button.attributes('aria-label')).toBe('Mirror the whole Frame')
     expect(button.attributes('aria-pressed')).toBe('false')
     await button.trigger('click')
-    expect(wrapper.emitted('mirror')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'mirror')).toHaveLength(1)
 
     await wrapper.setProps({ mirrorOnFrame: true })
     expect(control(wrapper, 'margin-mirror-frame').attributes('aria-label')).toBe('Mirror off')
@@ -672,7 +673,7 @@ describe('Rotate Frame waits under the pointer (ticket 1016)', () => {
   it('leaves a copy of the button where it was pressed, which stays there as the band moves and turns the Frame again', async () => {
     const wrapper = mountSheet()
     await pressRotate(wrapper)
-    expect(wrapper.emitted('rotate')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'rotate')).toHaveLength(1)
     expect(copy(wrapper).attributes('style')).toContain('left: 300px')
     expect(copy(wrapper).attributes('style')).toContain('top: 20px')
     // The Frame turned: its sheet moved 100px left and 40px down, the copy stays on screen where it was.
@@ -680,7 +681,7 @@ describe('Rotate Frame waits under the pointer (ticket 1016)', () => {
     expect(copy(wrapper).attributes('style')).toContain('left: 400px')
     expect(copy(wrapper).attributes('style')).toContain('top: -20px')
     for (let press = 0; press < 3; press++) await pressCopy(wrapper)
-    expect(wrapper.emitted('rotate')).toHaveLength(4)
+    expect(actionCalls(wrapper, 'rotate')).toHaveLength(4)
     const button = copy(wrapper).get('button')
     expect([button.attributes('aria-label'), button.attributes('tabindex'), copy(wrapper).attributes('aria-hidden')]).toEqual(['Rotate Frame', '-1', 'true'])
   })
@@ -761,7 +762,7 @@ describe('Rotate Frame waits under the pointer (ticket 1016)', () => {
   it('leaves no copy for a press from the keyboard, whose focus goes with the band', async () => {
     const wrapper = mountSheet()
     await control(wrapper, 'margin-rotate-frame').trigger('click')
-    expect(wrapper.emitted('rotate')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'rotate')).toHaveLength(1)
     expect(copy(wrapper).exists()).toBe(false)
   })
 
@@ -786,7 +787,7 @@ describe('Expand the Frame (MarginSheet card, ticket 1169)', () => {
     expect(button.attributes('aria-label')).toBe('Expand the Frame')
     expect(button.attributes('aria-pressed')).toBeUndefined()
     await button.trigger('click')
-    expect(wrapper.emitted('toggle-expand')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'toggleExpand')).toHaveLength(1)
   })
 
   it('holds Row progress in the foot, its Row done the one filled button (tickets 1176, 1223)', () => {
@@ -821,11 +822,11 @@ describe('the Frame settings popover and the Margin color popover\'s Background 
     await control(wrapper, 'frame-size-width').setValue('8')
     await control(wrapper, 'frame-size-width').trigger('keydown', { key: 'Enter' })
     await control(wrapper, 'frame-edge-top-out').trigger('click')
-    expect(wrapper.emitted('resize')).toEqual([[8, 6]])
-    expect(wrapper.emitted('step')).toEqual([['top', 1]])
+    expect(actionCalls(wrapper, 'resize')).toEqual([[8, 6]])
+    expect(actionCalls(wrapper, 'step')).toEqual([['top', 1]])
     await control(wrapper, 'margin-frame-tools').trigger('click')
     await nextTick()
-    expect(wrapper.emitted('settle-settings')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'settleSettings')).toHaveLength(1)
   })
 
   it('names its edges as the Frame lies on screen: a turned Frame\'s Top is the top as seen', async () => {
@@ -835,7 +836,7 @@ describe('the Frame settings popover and the Margin color popover\'s Background 
     await unfold(wrapper, 'frame-popover-size')
     expect((control(wrapper, 'frame-size-width').element as HTMLInputElement).value).toBe('6')
     await control(wrapper, 'frame-edge-top-out').trigger('click')
-    expect(wrapper.emitted('step')).toEqual([['top', 1]])
+    expect(actionCalls(wrapper, 'step')).toEqual([['top', 1]])
   })
 
   it('opens where asked and says so once', async () => {
@@ -854,7 +855,7 @@ describe('the Frame settings popover and the Margin color popover\'s Background 
     const popover = document.querySelector('[data-testid="margin-color-popover"]')!
     expect(popover.querySelector('[data-testid="frame-background-section"]')).not.toBeNull()
     popover.querySelector<HTMLElement>('[data-testid="frame-background-section"] [data-testid="background-color-pebble"]')!.click()
-    expect(wrapper.emitted('set-background')).toEqual([[3]])
+    expect(actionCalls(wrapper, 'setBackground')).toEqual([[3]])
     popover.querySelector<HTMLElement>('[data-testid="margin-title-block-switch"]')!.click()
     await nextTick()
     expect(wrapper.find('[data-testid="margin-identity"]').exists()).toBe(false)
@@ -892,31 +893,31 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     await unfold(wrapper, 'frame-popover-names')
     await control(wrapper, 'frame-popover-frame-name').setValue('  Moth  ')
     await control(wrapper, 'frame-popover-frame-name').trigger('keydown', { key: 'Enter' })
-    expect(wrapper.emitted('rename')).toEqual([['Moth']])
+    expect(actionCalls(wrapper, 'rename')).toEqual([['Moth']])
     const maker = control(wrapper, 'frame-popover-maker-name')
     await maker.setValue('Ada')
     ;(maker.element as HTMLInputElement).focus()
     await maker.trigger('keydown', { key: 'Escape' })
     expect((maker.element as HTMLInputElement).value).toBe('')
-    expect(wrapper.emitted('save-maker-name')).toBeUndefined()
+    expect(actionCalls(wrapper, 'saveMakerName')).toEqual([])
     await maker.setValue('Ada')
     await control(wrapper, 'margin-frame-tools').trigger('click')
     await nextTick()
-    expect(wrapper.emitted('save-maker-name')).toEqual([['Ada']])
+    expect(actionCalls(wrapper, 'saveMakerName')).toEqual([['Ada']])
   })
 
   it('asks the Bead and Technique through the sheet\'s own events', async () => {
     const wrapper = await open()
     await unfold(wrapper, 'frame-popover-bead')
     await control(wrapper, 'frame-popover-technique-peyote').trigger('click')
-    expect(wrapper.emitted('set-technique')).toEqual([['peyote']])
+    expect(actionCalls(wrapper, 'setTechnique')).toEqual([['peyote']])
     expect(wrapper.find('[data-testid="frame-popover-technique-locked"]').exists()).toBe(false)
     // A Bead pick closes the popover, so nothing is over Replace bead?.
     await control(wrapper, 'bead-brand').get('button').trigger('click')
     await nextTick()
     await wrapper.get('[data-value="miyuki"]').trigger('click')
     await nextTick()
-    expect(wrapper.emitted('replace-bead')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'replaceBead')).toHaveLength(1)
     expect(isOpen(wrapper)).toBe(false)
   })
 
@@ -924,7 +925,7 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     const wrapper = await open(withFrameSheet(framed(), { ...frameOf(framed())!, technique: 'peyote' }, { frame: frameIdIn(framed()) }))
     await unfold(wrapper, 'frame-popover-bead')
     await wrapper.get('[data-testid$="drop-more"]').trigger('click')
-    expect(wrapper.emitted('set-setting')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'setSetting')).toHaveLength(1)
   })
 
   it('refuses a name over the limit with a line saying so, saving nothing', async () => {
@@ -932,7 +933,7 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     await unfold(wrapper, 'frame-popover-names')
     await control(wrapper, 'frame-popover-frame-name').setValue('y'.repeat(70))
     await control(wrapper, 'frame-popover-frame-name').trigger('keydown', { key: 'Enter' })
-    expect(wrapper.emitted('rename')).toBeUndefined()
+    expect(actionCalls(wrapper, 'rename')).toEqual([])
     expect(control(wrapper, 'frame-popover-names').text()).toContain('40')
   })
 
@@ -944,9 +945,9 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     const radio = control(wrapper, 'frame-popover-technique-loom')
     expect(radio.attributes('aria-disabled')).toBeUndefined()
     await radio.trigger('click')
-    expect(wrapper.emitted('set-technique')).toEqual([['loom']])
+    expect(actionCalls(wrapper, 'setTechnique')).toEqual([['loom']])
     await control(wrapper, 'frame-popover-technique-locked-reset').trigger('click')
-    expect(wrapper.emitted('reset-progress')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'resetProgress')).toHaveLength(1)
     expect(isOpen(wrapper)).toBe(false)
   })
 
@@ -956,9 +957,9 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     expect(control(wrapper, 'frame-popover-position').text()).toBe('Row 2 of 11')
     await control(wrapper, 'frame-popover-next').trigger('click')
     await control(wrapper, 'frame-popover-previous').trigger('click')
-    expect(wrapper.emitted('move-row')).toEqual([[1], [-1]])
+    expect(actionCalls(wrapper, 'moveRow')).toEqual([[1], [-1]])
     await control(wrapper, 'frame-popover-row-marks').trigger('click')
-    expect(wrapper.emitted('toggle-row-highlight')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'toggleRowHighlight')).toHaveLength(1)
     expect(isOpen(wrapper)).toBe(true)
   })
 
@@ -969,7 +970,7 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     await control(wrapper, 'margin-frame-tools-rotate').trigger('pointerdown', { pointerType: 'mouse', clientX: 200, clientY: 30 })
     await control(wrapper, 'margin-frame-tools-rotate').trigger('click')
     await wrapper.setProps({ anchor: anchorAt(1.2) })
-    expect(wrapper.emitted('rotate')).toHaveLength(1)
+    expect(actionCalls(wrapper, 'rotate')).toHaveLength(1)
     expect(isOpen(wrapper)).toBe(true)
     expect(place()).toBe(before)
     expect(wrapper.find('[data-testid="margin-rotate-copy"]').exists()).toBe(false)

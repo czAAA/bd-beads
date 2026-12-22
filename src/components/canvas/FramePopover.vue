@@ -10,18 +10,17 @@ import FrameToolTiles from './FrameToolTiles.vue'
 import { frameEstimate, frameSizeWords } from './frameEstimate'
 import type { FrameToolItem } from './framePopoverTools'
 import { controlDeps } from '../../composables/shell/controlRegistry'
-import type { FrameEdge } from '../../domain/frame'
 import { seenSize } from '../../domain/frameOrientation'
-import { settingValuesOf, type FrameSettings } from '../../domain/frameShape'
+import { settingValuesOf } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import { frameById, framesOf, soloFrame } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import type { Technique } from '../../domain/weave'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { frameLabel } from '../../i18n/frameLabel'
 import { plural } from '../../i18n/plural'
 import { techniqueName } from '../../i18n/techniqueName'
 import { useI18n } from '../../i18n/useI18n'
+import type { FrameActions } from './frameActions'
 
 // The Frame settings popover (MarginSheet card, Several Frames and Calmer sheet; tickets 1222, 1257): the head, the
 // band's tools as tiles, then Names, Bead and Technique, Size, Row progress and Beads needed folded. Every tile and
@@ -30,6 +29,7 @@ const props = defineProps<{
   project: Project
   /** The Frame whose popover it is. */
   frame: FrameId
+  actions: Pick<FrameActions, 'rename' | 'saveMakerName' | 'setTechnique' | 'setSetting' | 'replaceBead' | 'moveRow' | 'toggleRowHighlight' | 'step' | 'resize' | 'setSettings' | 'resetProgress' | 'settleSettings'>
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
   rowHighlight?: boolean
@@ -38,19 +38,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** A tile was pressed: the host closes or holds the popover, then runs it. */
   tool: [item: FrameToolItem]
-  rename: [name: string]
-  'save-maker-name': [name: string]
-  'set-technique': [technique: Technique]
-  'set-setting': [id: string, value: number]
-  'replace-bead': [beadId: string]
-  'move-row': [delta: number]
-  'toggle-row-highlight': []
-  step: [edge: FrameEdge, step: 1 | -1]
-  resize: [columns: number, rows: number]
-  'set-settings': [change: FrameSettings]
-  'reset-progress': []
-  /** The popover is gone: held steppers settle into their one Undo step (ticket 0640). */
-  settle: []
 }>()
 
 const { t, locale } = useI18n()
@@ -73,7 +60,7 @@ const sizeSummary = computed(() => {
   return [size, frameEstimate(t.value, locale.value, props.project, props.frame)].filter(Boolean).join(' · ')
 })
 
-onBeforeUnmount(() => emit('settle'))
+onBeforeUnmount(() => props.actions.settleSettings())
 </script>
 
 <template>
@@ -85,14 +72,14 @@ onBeforeUnmount(() => emit('settle'))
 
     <FrameToolTiles :items="items" :deps="deps" @tool="emit('tool', $event)" />
 
-    <FramePopoverNames :project="project" :frame="frame" @rename="emit('rename', $event)" @save-maker-name="emit('save-maker-name', $event)" />
-    <FramePopoverBead :project="project" :frame="frame" @replace-bead="emit('replace-bead', $event)" @set-technique="emit('set-technique', $event)" @set-setting="(id, value) => emit('set-setting', id, value)" @reset-progress="emit('reset-progress')" />
+    <FramePopoverNames :project="project" :frame="frame" :actions="actions" />
+    <FramePopoverBead :project="project" :frame="frame" :actions="actions" />
     <PanelSection id="frame-popover:size" :label="t.frame.sizeHeading" :summary="sizeSummary" folded data-testid="frame-popover-size">
       <div class="frame-popover__body">
-        <FrameSizeSection :project="project" :frame="frame" @step="(edge, step) => emit('step', edge, step)" @resize="(columns, rows) => emit('resize', columns, rows)" @set-settings="emit('set-settings', $event)" @reset-progress="emit('reset-progress')" />
+        <FrameSizeSection :project="project" :frame="frame" :actions="actions" />
       </div>
     </PanelSection>
-    <FramePopoverProgress :project="project" :frame="frame" :row-highlight="rowHighlight" :row-press="rowPress" @move-row="emit('move-row', $event)" @toggle-row-highlight="emit('toggle-row-highlight')" @reset-progress="emit('reset-progress')" />
+    <FramePopoverProgress :project="project" :frame="frame" :actions="actions" :row-highlight="rowHighlight" :row-press="rowPress" />
     <BeadQuantities :project="beadsProject" folded />
   </div>
 </template>
