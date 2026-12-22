@@ -10,14 +10,12 @@ import AppMessage from './AppMessage.vue'
 import ToastUpdate from './ToastUpdate.vue'
 import ToastUpdateList from './ToastUpdateList.vue'
 
-/** Where toasts show (ticket 76): top-right of the canvas box on the toast layer (above sheets, below modals);
- * results go after 5s unless hovered or focused, errors stay. */
+/** Results go after 5s unless hovered or focused, errors stay. */
 const props = defineProps<{
   toasts: Toast[]
-  /** A strip panel is open (ticket 0859): one over the toasts' corner, the Export panel above all, puts them 8px
-   * under it, so the saved-file toast never covers the row just pressed. */
+  /** A panel is open over the toasts' corner: they stand under it, so none covers the row just pressed. */
   clearOfPanel?: boolean
-  /** The save ring shows (SaveReminder card, ticket 1111): toasts start 8px under it, so none covers it. */
+  /** The save ring shows: toasts start under it, so none covers it. */
   underRing?: boolean
 }>()
 const emit = defineEmits<{ dismiss: [id: string] }>()
@@ -25,14 +23,12 @@ const emit = defineEmits<{ dismiss: [id: string] }>()
 const TOAST_MS = 5000
 
 const scope = useShellScope()
-// The TransitionGroup's own element is its `$el`.
 const region = ref<ComponentPublicInstance>()
 const panelEl = ref<HTMLElement>()
 // The panel's height changes as its rows do (an export's loading line): the toasts follow it.
 const panelSize = useElementSize(panelEl, { box: 'border-box' })
 const below = ref<number>()
 
-/** Finds the open panel, if one may cover the toasts, and how far down they start to keep clear of it. */
 function place() {
   const el = region.value?.$el as HTMLElement | undefined
   // The box its `top` counts from (jsdom, which lays nothing out, has none: its parent there).
@@ -42,19 +38,17 @@ function place() {
     el && room && panelEl.value && props.toasts.length
       ? toastsBelowPanel(panelEl.value.getBoundingClientRect(), el.getBoundingClientRect(), room.getBoundingClientRect())
       : undefined
-  // Measured on screen, set in the region's own px, which CSS zoom draws larger (ticket 1071).
+  // Measured on screen, set in the region's own px, which CSS zoom draws larger.
   below.value = onScreen === undefined ? undefined : ownLength(el, onScreen)
 }
 watch([() => props.toasts, () => props.clearOfPanel, panelSize.height], place, { flush: 'post' })
 
-/** A pressed action runs and closes the toast; a link then leaves for its page. */
 function press(toast: Toast, action: ToastAction) {
   action.run()
   emit('dismiss', toast.id)
 }
 
-// "Update ready" with counts (ticket 1091): its What's new opens the list of what waits instead of leaving. A toast is
-// open by its stamp, so a newer Build's toast, which takes the waiting one's place, shows closed.
+// By its stamp, so a newer Build's toast, which takes the waiting one's place, shows closed.
 const openStamp = ref<number>()
 const listOpen = (toast: Toast) => openStamp.value === toast.stamp
 function toggleList(toast: Toast) {
@@ -86,10 +80,9 @@ const belowStyle = computed(() => (below.value === undefined ? undefined : { '--
     >
       <ToastUpdate v-if="toast.update" :name="toast.text" :update="toast.update" />
       <template v-else>{{ toast.text }}</template>
-      <!-- Two actions stand on their own line under the text (ticket 0935): beside it they would leave it no room. -->
+      <!-- On their own line under the text: beside it two actions would leave it no room. -->
       <span v-if="toast.action && toast.secondAction" class="toast-region__actions">
         <template v-for="(action, index) in [toast.action, toast.secondAction]" :key="index">
-          <!-- The second action opens the list of what waits (ticket 1091): it stays beside Reload and leaves for nowhere. -->
           <button
             v-if="index && toast.update?.list"
             type="button"
@@ -140,7 +133,7 @@ const belowStyle = computed(() => (below.value === undefined ? undefined : { '--
   position: absolute;
   right: var(--space-16);
   top: calc(var(--strip-height) + var(--space-16));
-  /* The toasts' room ends 16px above the box's foot: an open list scrolls inside it (ticket 1091). */
+  /* The room ends 16px above the box's foot: an open list scrolls inside it. */
   bottom: var(--space-16);
   z-index: var(--z-toast);
   display: flex;
@@ -154,17 +147,14 @@ const belowStyle = computed(() => (below.value === undefined ? undefined : { '--
   pointer-events: auto;
 }
 
-/* Under the save ring at the drawing area's top-right (ticket 1111). */
 .toast-region--under-ring {
   top: calc(var(--strip-height) + var(--save-ring-inset-top) + var(--strip-item-height) + var(--space-8));
 }
 
-/* Under an open panel over the toasts' corner (ticket 0859), on every screen size. */
 .toast-region.toast-region--below-panel {
   top: calc(var(--toasts-below) + var(--space-8));
 }
 
-/* Two actions, on their own line under the text (ticket 0935), as a notice's in-box ones are. */
 .toast-region__actions {
   display: flex;
   flex-wrap: wrap;
@@ -172,7 +162,6 @@ const belowStyle = computed(() => (below.value === undefined ? undefined : { '--
   margin-top: var(--space-8);
 }
 
-/* The text-button action (Message card, `bb-link`): underlined link text. */
 .toast-region__action {
   padding: 0;
   border: 0;
@@ -183,7 +172,6 @@ const belowStyle = computed(() => (below.value === undefined ? undefined : { '--
   cursor: pointer;
 }
 
-/* What's new opening the list (ticket 1091): the word and a chevron in `muted`, turned up while the list is open. */
 .toast-region__toggle {
   display: inline-flex;
   align-items: center;
@@ -198,8 +186,7 @@ const belowStyle = computed(() => (below.value === undefined ? undefined : { '--
   transform: rotate(180deg);
 }
 
-/* Open, the toast may shrink to the room left, and its words stand in a column whose list scrolls (ticket 1091): the
- * name, counts, actions and the link under the list stay in view. */
+/* The toast may shrink to the room left; only its list scrolls, so the name, counts, actions and link stay in view. */
 .toast-region__toast--open {
   min-height: 0;
 }
@@ -211,7 +198,6 @@ const belowStyle = computed(() => (below.value === undefined ? undefined : { '--
   min-height: 0;
 }
 
-/* Arriving 200ms, leaving 150ms, dropping in 8px (Motion card); reduced motion fades without the drop. */
 .toast-enter-active {
   transition:
     opacity var(--duration-base) var(--ease-out),

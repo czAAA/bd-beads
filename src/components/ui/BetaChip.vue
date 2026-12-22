@@ -7,12 +7,9 @@ import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { useI18n } from '../../i18n/useI18n'
 import AppButton from './AppButton.vue'
 
-// The Beta chip (BetaChip card, ticket 1198): a small accent-2 label after the name of a feature that works but is still
-// being tested. Hover or keyboard focus opens a popover that says so and offers Send feedback; Escape closes it.
-// Inside a button or row, a click on the chip is that host's click (ticket 1306); only Send feedback is the chip's own.
+// Inside a button or row, a click on the chip is that host's click; only Send feedback is the chip's own.
 const props = defineProps<{
   feature: BetaFeature
-  /** What Send feedback starts the message with, before "(beta)": the feature's name as the person sees it. */
   name: string
 }>()
 
@@ -45,7 +42,6 @@ function setTopLayer(on: boolean) {
   }
 }
 
-/** Below the chip, or above where there is no room, kept inside the screen. */
 async function place() {
   position.value = { left: 0, top: 0 }
   await nextTick()
@@ -76,13 +72,13 @@ function hide() {
   setTopLayer(false)
 }
 
-/** Leaving the chip waits a moment, so the pointer can cross to the popover's button. */
+/** Waits a moment, so the pointer can cross to the popover's button. */
 function hideSoon() {
   clearTimeout(closeTimer)
   closeTimer = setTimeout(hide, CLOSE_DELAY_MS)
 }
 
-/** Focus a script gave it (a panel opening onto its first control) is not a keyboard user's: it opens nothing. */
+/** Focus a script gave it (a panel opening onto its first control) opens nothing. */
 function onFocusIn(event: FocusEvent) {
   const target = event.target as HTMLElement
   try {
@@ -168,9 +164,8 @@ useOverlayLayer({ isOpen: () => open.value, root: () => wrapEl.value, close: hid
   white-space: nowrap;
 }
 
-/* Inside a button the label keeps the start and the chip sits at the end, wholly inside the edge: its own space before
-   the edge, and a button of a narrow column (the Export row's thirds) squeezes the gaps and the chip's padding before the
-   chip could touch or cross the edge. */
+/* The label keeps the start and the chip sits wholly inside the button's edge: a narrow column (the Export row's
+   thirds) squeezes the gaps and the chip's padding before the chip could cross it. */
 :global(.app-button > .beta-chip) {
   margin-inline: auto 0;
 }

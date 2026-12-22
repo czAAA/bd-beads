@@ -3,16 +3,13 @@ import { computed, inject, ref, useAttrs, useId } from 'vue'
 import { coarsePointer } from '../../../composables/ui/touchKeyboard'
 import { FORM_FIELD } from './formFieldContext'
 
-// A text field (ticket 149), attributes on the <input>: `unit` labels the top border (ticket 224), `compact` is the Frame
-// panel's (ticket 517), `selectOnFocus` selects on focus, `bare` has no frame (Stepper, ticket 518), `multiline` is a
-// textarea for free text whose height its form sets (ticket 0700).
+// Attributes go on the <input>. `unit` labels the top border; the form sets a `multiline` field's height.
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{ unit?: string; invalid?: boolean; disabled?: boolean; compact?: boolean; selectOnFocus?: boolean; bare?: boolean; multiline?: boolean }>(), {
   unit: undefined,
 })
 const value = defineModel<string | number>()
 const unitId = useId()
-// The FormField labelling this field names its hint and error to read with it (ticket 0995).
 const field = inject(FORM_FIELD, undefined)
 const attrs = useAttrs()
 const describedBy = computed(() => {
@@ -20,9 +17,9 @@ const describedBy = computed(() => {
   return [props.unit && !props.multiline ? unitId : undefined, fromField].filter(Boolean).join(' ') || undefined
 })
 const input = ref<HTMLInputElement | HTMLTextAreaElement>()
-// Set by a press on the field, cleared when it loses focus: a focus after it is the person's own (ticket 515).
+// Set by a press on the field, cleared when it loses focus: a focus after it is the person's own.
 const tapped = ref(false)
-// A press that focused a `selectOnFocus` field: its release would put the caret down and drop the selection (ticket 0854).
+// The release of the press that focused a `selectOnFocus` field would put the caret down and drop the selection.
 const selectedByPress = ref(false)
 
 function onFocus() {
@@ -37,9 +34,9 @@ function onMouseUp(event: MouseEvent) {
   event.preventDefault()
 }
 
-/** Focuses the field, selecting its text when asked. On a touch device nothing happens unless the person tapped the
- * field, so the virtual keyboard stays down (ticket 515), unless the person `asked` for it by tapping something that opens
- * this field (ticket 518); `preventScroll` keeps a clipped ancestor from scrolling. */
+/** On a touch device nothing happens unless the person tapped the field, so the virtual keyboard stays down, or
+ * `asked` for it by tapping something that opens this field; `preventScroll` keeps a clipped ancestor from
+ * scrolling. */
 function focus(options: { select?: boolean; asked?: boolean } = {}) {
   if (coarsePointer() && !tapped.value && !options.asked) return
   input.value?.focus({ preventScroll: true })
@@ -119,7 +116,6 @@ defineExpose({ focus })
   text-align: center;
 }
 
-/* A textarea grows with its rows and can be pulled taller (TextField card, ticket 0700). */
 .text-field--multiline {
   height: auto;
   padding: var(--space-8) var(--space-12);
@@ -154,7 +150,7 @@ defineExpose({ focus })
   border-color: var(--line);
 }
 
-/* An error wins over the compact frame and the focused border: the value refused stays red while it is typed (ticket 0980). */
+/* An error wins over the compact frame and the focused border: the value refused stays red while it is typed. */
 .text-field.text-field--invalid,
 .text-field--invalid:focus-within {
   border-color: var(--danger);

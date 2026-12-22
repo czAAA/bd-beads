@@ -5,9 +5,6 @@ import { useI18n } from '../../i18n/useI18n'
 import AppIcon from './AppIcon.vue'
 import KindLabel from './KindLabel.vue'
 
-/** "Update ready"'s list of what waits (ticket 1091, Message card), which its What's new opens under the actions: a row
- * per note, its kind label and line as the one-note toast draws it, then, when more wait than it holds, a link to the
- * rest on the Homepage's What's new, which leaves as What's new's own link did. */
 defineProps<{
   list: NonNullable<UpdateSummary['list']>
   more?: number
@@ -32,8 +29,7 @@ const { t } = useI18n()
 </template>
 
 <style scoped>
-/* Under the actions, after a thin line in the toast's own line color; the list scrolls when the toast runs out of
- * room, and the link under it stays in view. */
+/* Only the list scrolls when the toast runs out of room; the link under it stays in view. */
 .toast-update-list {
   display: flex;
   flex-direction: column;
@@ -58,7 +54,6 @@ const { t } = useI18n()
   list-style: none;
 }
 
-/* A note as the one-note toast draws it: its kind label, then its line in `body`, wrapping under the label. */
 .toast-update-list__note {
   color: var(--body);
 }
@@ -67,7 +62,6 @@ const { t } = useI18n()
   margin-right: var(--space-6);
 }
 
-/* The text-button action's look (Message card, `bb-link`), with the arrow of a link that leaves in `muted`. */
 .toast-update-list__more {
   display: inline-flex;
   flex: none;

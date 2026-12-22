@@ -5,22 +5,19 @@ import AppModal from './AppModal.vue'
 import type { Choice } from './choice'
 import ChoiceButton from './ChoiceButton.vue'
 
-// A confirmation (ticket 76; ConfirmDialogs card): the Modal asking one question. Cancel is left and takes focus first;
-// beside it one confirm (danger-filled if destructive, else primary), or the split button holding several `choices`
-// (ticket 1283). The parent owns mounting and what each answer means.
+// Cancel takes focus first.
 withDefaults(
   defineProps<{
     title: string
     message: string
     cancelLabel: string
-    /** The one answer's label; left out where there are `choices`. */
+    /** Left out where there are `choices`. */
     confirmLabel?: string
-    /** Styles the one answer as a destructive action; off for a confirmation that only moves the person along (ticket
-     * 154). */
+    /** Off for a confirmation that only moves the person along. */
     confirmDanger?: boolean
-    /** Two or more answers, in place of `confirmLabel`: each says its own danger. */
+    /** In place of `confirmLabel`: each says its own danger. */
     choices?: readonly Choice[]
-    /** The answer the split button holds at first; the first one that can be picked otherwise. */
+    /** The first one that can be picked otherwise. */
     defaultChoice?: string
   }>(),
   { confirmLabel: undefined, confirmDanger: true, choices: undefined, defaultChoice: undefined },
@@ -44,7 +41,6 @@ const messageId = useId()
     data-testid="confirm-modal-dialog"
     @cancel="emit('cancel')"
   >
-    <!-- Anything the question needs beyond a message: a form's inputs, an error line under an import's. -->
     <slot />
     <p
       :id="messageId"
