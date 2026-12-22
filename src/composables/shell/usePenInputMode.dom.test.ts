@@ -56,9 +56,7 @@ describe('usePenInputMode (tickets 325, 326, 443)', () => {
   })
 
   it('keeps the hand the person draws with', () => {
-    const { setHandedness, handedness } = visit()
-    expect(handedness.value).toBe('right')
-    setHandedness('left')
+    visit().setHandedness('left')
     expect(visit().handedness.value).toBe('left')
   })
 

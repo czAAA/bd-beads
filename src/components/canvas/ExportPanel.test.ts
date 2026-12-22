@@ -201,11 +201,13 @@ describe('ExportPanel (ticket 0652)', () => {
     const wrapper = await mountPanel({ ...framed(), makerName: 'Ada Lind' })
     expect(wrapper.get('[data-testid="export-maker-name"]').text()).toBe('Ada Lind')
     expect(wrapper.get('[data-testid="export-maker-name-row"]').text()).toContain(en.frame.nameOnExports)
+    expect(wrapper.get('[data-testid="export-maker-name-edit"]').attributes('aria-label')).toBe(en.panels.project.changeMaker)
     await wrapper.get('[data-testid="export-maker-name-edit"]').trigger('click')
     await wrapper.get('[data-testid="export-maker-name-input"]').setValue(' Bo ')
     await wrapper.get('[data-testid="export-maker-name-form"]').trigger('submit')
     expect(wrapper.emitted('save-maker-name')).toEqual([['Bo']])
   })
+
   it('invites a maker name while there is none, with room for 40 characters (tickets 443, 554)', async () => {
     const wrapper = await mountPanel(framed())
     expect(wrapper.get('[data-testid="export-maker-name-add"]').text()).toBe(en.saveBox.yourName)

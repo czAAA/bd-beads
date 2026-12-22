@@ -96,7 +96,7 @@ describe('App bead quantities', () => {
 
     await wrapper.get('[data-testid="margin-frame-tools"]').trigger('click')
     await flushPromises()
-    await wrapper.get('[data-testid="bead-quantities"] [aria-expanded="false"]').trigger('click') // folded until opened (ticket 1257)
+    await wrapper.get('[data-testid="bead-quantities"] [aria-expanded="false"]').trigger('click')
     expect(wrapper.get(`[data-testid="quantity-count-${defaultColorOf('red').id}"]`).text()).toBe('1')
   })
 })

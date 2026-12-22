@@ -55,7 +55,6 @@ describe('App', () => {
 
 /** Ticket 55: saving follows the Project library instead of sitting on the per-cell edit path. */
 describe('App storage writes', () => {
-  /** The Project library's own key: the refusing below is scoped to it. */
   const PROJECTS_KEY = 'openbeads:patterns'
 
   afterEach(() => {
