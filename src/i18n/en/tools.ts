@@ -1,6 +1,6 @@
-import type { ToolsTranslations } from '../translations/tools'
+import type { Translated } from '../translated'
 
-export const tools: ToolsTranslations = {
+export const tools = {
   toolPill: {
     move: 'Move tools',
     position: 'Tools position',
@@ -14,6 +14,7 @@ export const tools: ToolsTranslations = {
     palette: 'Palette',
     close: 'Close',
     useColor: 'Paint with {color}',
+    /** A tile's first tap on touch: its Tooltip's name and line. */
     tileNamed: '{name}: {line}',
   },
   mirror: {
@@ -31,33 +32,42 @@ export const tools: ToolsTranslations = {
     fold: 'Fold',
     fewerFolds: 'Fewer folds',
     moreFolds: 'More folds',
+    /** Why a chip is off, down to `shiftRadial`. */
     oneBeadWide: 'The area is one bead wide.',
     oneBeadTall: 'The area is one bead tall.',
     quarterNeedsSquare: 'Fold 4 needs a square area.',
     shiftWide: "The half-bead shift doesn't match across this width: try a column more or fewer.",
     shiftTall: "The half-bead shift doesn't match across this height: try a row more or fewer.",
     shiftRadial: "The half-bead shift doesn't turn onto itself in this area: try another size.",
+    /** Why Radial's + is off. Says the Fold, not parts: in Mirror mode Fold 2 is four. */
     foldMostOnTechnique: 'Fold {count} is the most for {mode} mode on {technique}.',
+    /** Why an Axis count's + is off. */
     moreAxesShift: 'In Mirror mode the half-bead shift lines up no more axes: try Repeat.',
+    /** {size} is as "40×30", {axes} one of the two counts below, or both joined by `bothAxes`. */
     grownForAxes: 'Mirror area grown to {size} so {mode} with {axes} lines up.',
     grownForFold: { one: 'Mirror area grown to {size} so Radial with Fold {count} lines up.', other: 'Mirror area grown to {size} so Radial with Fold {count} lines up.' },
     leftRightAxesCount: { one: '{count} Left–right axis', other: '{count} Left–right axes' },
     topBottomAxesCount: { one: '{count} Top–bottom axis', other: '{count} Top–bottom axes' },
     bothAxes: '{leftRight} and {topBottom}',
+    /** On a Custom frame, in place of the chips: {count} is its sides, {axis} is `leftRight` or `topBottom`. */
     radialFromShape: 'Radial · {count}, from the shape',
     lineFromShape: '{axis}, from the shape',
     repeatNeedsRadial: '{axis}, from the shape: Repeat needs Radial.',
     closeMirror: 'Close mirror',
+    /** The Tooltip of the Selection bar's Mirror. */
     insideArea: 'Mirror inside this area.',
     moveArea: 'Move mirror area',
     moveAreaBody: 'Drag to move the mirror area, or press an arrow key to move it by a bead.',
+    /** Why the Selection bar's Mirror is off on a Frame Selection. */
     frameMirrorsWhole: 'The Frame mirrors whole: use the Mirror on its margin.',
+    /** The margin's Mirror while it is off; `mirrorOff` while it is on. */
     wholeFrame: 'Mirror the whole Frame',
     mirrorOff: 'Mirror off',
   },
   contextBar: {
     label: 'Selection actions',
     clearButton: 'Remove selected beads',
+    /** The "…" button, when the bar's controls don't fit. */
     moreLabel: 'More',
     moveSelection: 'Move selection',
     moveSelectionBody: 'Drag to move the selection, or press an arrow key to move it by a bead.',
@@ -85,11 +95,14 @@ export const tools: ToolsTranslations = {
     cutButton: 'Cut',
     pasteLabel: 'Paste',
     turnCopyLabel: 'Turn the copy',
+    /** {angle} is how far clockwise the copy is from how it was copied. */
     pasteTurnedMessage: 'Copy turned {angle}°.',
     removeLineButton: 'Remove selected row/column',
+    /** `removeLineButton`, short, under the tool tabs. */
     removeLineShort: 'Remove line',
     fillOpenMessage: 'Nothing encloses this spot. Select an area to fill it.',
     fillTooBigMessage: 'Too big to fill. Zoom in, or select an area.',
+    /** On touch, what the chosen tool waits for, down to `pickArmedPictureHint`. */
     mirrorArmedHint: 'Drag over the Canvas to mark the area to mirror.',
     pasteArmedHint: 'Tap the Canvas to place the copy. Pick a tool to stop.',
     pickArmedHint: 'Tap a bead to use its color.',
@@ -118,6 +131,7 @@ export const tools: ToolsTranslations = {
     toolsAtPointer: 'Tools at the pointer',
     paletteColors: 'Palette colors 1 to 6',
     keyHints: 'Show key hints',
+    /** The two Pastes told apart: the pill's tool and the clipboard's key. */
     pasteTool: 'Paste tool',
     pasteClipboard: 'Paste from clipboard',
     panAnyTool: 'Move it from any tool',
@@ -136,6 +150,7 @@ export const tools: ToolsTranslations = {
     recentColor: 'A recent color',
     paletteColorSeven: 'Palette color 7',
   },
+  /** One imperative sentence ending in a full stop. Never name a key: the key chip shows it. */
   tooltips: {
     select: 'Then copy and paste, or remove.',
     erase: 'Drag over beads to remove them.',
@@ -189,6 +204,7 @@ export const tools: ToolsTranslations = {
     importFile: 'Bring in a Project, library or Motif file (.openbeads).',
     changeName: "Change the maker's name printed on exports.",
     convertImage: 'Turn a picture into a bead pattern.',
+    /** Convert image's floating bar, down to `convertFlip`. */
     makeEmpty: 'Tap a color to leave its beads out. Tap the same place again to put them back.',
     backgroundTool: 'Tap or drag over beads to keep them or take them away.',
     compare: 'Show the picture beside the beads. Hold to see it in their place.',
@@ -196,12 +212,16 @@ export const tools: ToolsTranslations = {
     convertFlip: 'Mirrors the picture, the crop with it. The grid stays as it is.',
     remapColor: 'Pick the bead color this picture color becomes.',
     emptyColor: 'Leave this color out, so its beads stay empty.',
-    list: (names) => `${names.join(', ')}.`,
+    list: (names: readonly string[]) => `${names.join(', ')}.`,
     paint: 'Tap or drag to place beads in the chosen color.',
     fill: 'Tap an area to fill it with the chosen color.',
     rulers: 'Rulers number your beads.',
     rowHighlight: 'Show or hide the marks on the current row and the rows marked done.',
+    /** `pasteTool` on touch, which has no hover or click. */
     pasteToolTouch: 'Tap where the copy goes.',
+    /** Why Rulers is off. */
     noBeadsToNumber: 'There are no beads to number.',
   },
 }
+
+export type ToolsTranslations = Translated<typeof tools>

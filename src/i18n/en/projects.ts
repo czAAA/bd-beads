@@ -1,6 +1,12 @@
-import type { ProjectsTranslations } from '../translations/projects'
+import type { FrameShapeId } from '../../domain/frameShape'
+import type { StarterCategoryId, StarterSizeName } from '../../domain/starters'
+import type { PluralForms } from '../plural'
+import type { Translated } from '../translated'
 
-export const projects: ProjectsTranslations = {
+/** The Starters' names by id, but for the Shapes, which are named by their Frame shape (`frame.shapes`). */
+const options: Record<string, string> = { straightFringe: 'Straight fringe', vFringe: 'V fringe', longV: 'Long V', loopedFringe: 'Looped fringe', diamondTop: 'Diamond top', slantedFringe: 'Slanted fringe', arrowheadTop: 'Arrowhead top', longDiamond: 'Long diamond', ringStripes: 'Stripes', ringChevrons: 'Chevrons', ringDiamonds: 'Diamonds', ringPlaid: 'Plaid', bandStripes: 'Stripes', bandChevrons: 'Chevrons', bandDiamonds: 'Diamonds', bandPlaid: 'Plaid' }
+
+export const projects = {
   projects: {
     heading: 'Projects library',
     loading: 'Loading your Projects…',
@@ -11,6 +17,7 @@ export const projects: ProjectsTranslations = {
     emptyBody: 'Projects you make are kept in this browser. Import a file to bring one in.',
     emptyCardNewProject: 'Pick a Technique, a Bead and a size.',
     emptyCardImport: 'A Project, library or Motif file (.openbeads).',
+    /** {max} is the most colors Convert image makes. */
     emptyCardConvert: 'A picture into a bead pattern, in up to {max} colors.',
     shelfSearch: 'Search Projects and Motifs',
     projectsSection: 'Projects',
@@ -36,6 +43,7 @@ export const projects: ProjectsTranslations = {
     deletedMotifKind: 'Motif',
     movedToRecentlyDeleted: '“{name}” moved to Recently deleted.',
     motifRestoreFull: '{technique} is full: 10 of 10 Motifs. “{name}” stays in Recently deleted.',
+    /** {time} is a span such as "2 days", {count} the days left. */
     deletedAgo: { one: 'deleted {time} ago · {count} day left', other: 'deleted {time} ago · {count} days left' },
     librarySize: 'Library size',
     storageKept: 'Kept by this browser',
@@ -83,6 +91,7 @@ export const projects: ProjectsTranslations = {
     frameMotifName: 'Frame {name}',
     pieces: { one: '{count} piece', other: '{count} pieces' },
     rowSize: '{width} × {height} beads',
+    /** In place of a row's piece count. */
     tooBigToCount: 'too big to count',
     countingPieces: 'Counting pieces',
     beads: { one: '{count} bead', other: '{count} beads' },
@@ -104,7 +113,9 @@ export const projects: ProjectsTranslations = {
     orderTooltip: 'Turns the order around.',
     filterAll: 'All',
     filterLabel: 'Technique',
+    /** {time} is a span such as "3 days". */
     editedAgo: 'edited {time} ago',
+    /** {pieces} is `pieces`, {frames} `framesCount`; `byMaker` follows when a maker is set. */
     rowDetails: 'Created {created} · Last edited {edited} · {pieces} · {frames}',
     byMaker: 'by {maker}',
     framesCount: { one: '{count} frame', other: '{count} frames' },
@@ -125,15 +136,21 @@ export const projects: ProjectsTranslations = {
     activityLastYear: 'Last year',
     activityYears: 'Year',
     activityInfo: 'Counts the beads painted, filled, erased or pasted each day, in every Project. Kept in this browser and in library files.',
+    /** {day} is as "Mon, Dec 7", {projects} the Projects' names. */
     activityDay: { one: '{count} bead on {day} · {projects}', other: '{count} beads on {day} · {projects}' },
+    /** When none of the day's Projects is left in the library. */
     activityDayNoProjects: { one: '{count} bead on {day}', other: '{count} beads on {day}' },
     activityNoDay: 'No beads on {day}',
+    /** The two ends of the map's legend. */
     activityLess: 'Less',
     activityMore: 'More',
+    /** A row's line when a day is picked. */
     activityThatDay: { one: '{count} bead that day', other: '{count} beads that day' },
+    /** The picked day's chip, for screen readers. */
     activityClearDay: 'Show every day, not {day}',
   },
   starters: {
+    /** Lowercased in the crumb of the levels under it. */
     title: 'Starter',
     lead: 'Each Starter is a design for one Frame, drawn at the size you set.',
     categories: {
@@ -141,23 +158,28 @@ export const projects: ProjectsTranslations = {
       earrings: { name: 'Earrings', lead: 'A brick-stitch top with a fringe of strands or loops hanging under it. The design follows the size you set.', count: { one: '{count} earring', other: '{count} earrings' } },
       rings: { name: 'Rings', lead: 'The design follows the width and ring size you set.', count: { one: '{count} motif', other: '{count} motifs' } },
       bands: { name: 'Bands', lead: 'The design follows the width and wrist you set.', count: { one: '{count} motif', other: '{count} motifs' } },
-    },
+    } satisfies Record<StarterCategoryId, unknown>,
     beads: { one: '{count} bead', other: '{count} beads' },
+    /** {option} is the Starter's name. */
     pictureWithDesign: '{option}, with design',
-    sizes: { topWidth: { one: '{count} wide', other: '{count} wide' }, topRows: { one: '{count} top row', other: '{count} top rows' }, lowerRows: { one: '{count} lower row', other: '{count} lower rows' }, bodyRows: { one: '{count} body row', other: '{count} body rows' }, fringeLength: { one: 'fringe {count}', other: 'fringe {count}' }, fringeStep: { one: 'step {count}', other: 'step {count}' }, tailLength: { one: 'tail {count}', other: 'tail {count}' }, loopDrop: { one: 'loop drop {count}', other: 'loop drop {count}' }, width: { one: '{count} wide', other: '{count} wide' }, ringSize: { one: 'eu {count}', other: 'eu {count}' }, wrist: { one: 'wrist {count} cm', other: 'wrist {count} cm' }, rounds: { one: '{count} round', other: '{count} rounds' }, partSize: { one: 'part size {count}', other: 'part size {count}' }, rows: { one: '{count} row', other: '{count} rows' } },
-    hints: { fringeEarring: 'beads in the widest row', triangle: 'from the centre', warpedSquare: 'from the centre', kite: 'from the point', star: 'rounds a square', kaleidocycle: 'rounds a triangle' },
+    sizes: { topWidth: { one: '{count} wide', other: '{count} wide' }, topRows: { one: '{count} top row', other: '{count} top rows' }, lowerRows: { one: '{count} lower row', other: '{count} lower rows' }, bodyRows: { one: '{count} body row', other: '{count} body rows' }, fringeLength: { one: 'fringe {count}', other: 'fringe {count}' }, fringeStep: { one: 'step {count}', other: 'step {count}' }, tailLength: { one: 'tail {count}', other: 'tail {count}' }, loopDrop: { one: 'loop drop {count}', other: 'loop drop {count}' }, width: { one: '{count} wide', other: '{count} wide' }, ringSize: { one: 'eu {count}', other: 'eu {count}' }, wrist: { one: 'wrist {count} cm', other: 'wrist {count} cm' }, rounds: { one: '{count} round', other: '{count} rounds' }, partSize: { one: 'part size {count}', other: 'part size {count}' }, rows: { one: '{count} row', other: '{count} rows' } } satisfies Record<StarterSizeName, PluralForms>,
+    /** Beside a Custom frame's first size label: what it counts. */
+    hints: { fringeEarring: 'beads in the widest row', triangle: 'from the centre', warpedSquare: 'from the centre', kite: 'from the point', star: 'rounds a square', kaleidocycle: 'rounds a triangle' } satisfies Record<FrameShapeId, string>,
+    /** Beside the other size labels: what each counts. {size} is the US size a Ring size comes to. */
     sizeHints: { topRows: 'narrowing upward', lowerRows: 'narrowing downward', bodyRows: 'full width, between the points', fringeLength: 'beads, longest strand', fringeLengthMiddle: 'beads, middle strand', fringeStep: 'beads longer toward the middle', fringeStepLower: 'beads lower toward the middle', fringeStepSlanted: 'beads longer, strand by strand', tailLength: 'beads past the strands beside it', loopDrop: 'beads straight before the curve', width: 'beads', ringSizeUs: '≈ US {size}', wrist: 'cm, measured snug' },
     setupSizes: { width: { label: 'Width', less: 'One bead narrower', more: 'One bead wider' }, ringSize: { label: 'Ring size', less: 'One size smaller', more: 'One size larger' }, wrist: { label: 'Wrist', less: 'One centimetre less', more: 'One centimetre more' } },
-    options: { straightFringe: 'Straight fringe', vFringe: 'V fringe', longV: 'Long V', loopedFringe: 'Looped fringe', diamondTop: 'Diamond top', slantedFringe: 'Slanted fringe', arrowheadTop: 'Arrowhead top', longDiamond: 'Long diamond', ringStripes: 'Stripes', ringChevrons: 'Chevrons', ringDiamonds: 'Diamonds', ringPlaid: 'Plaid', bandStripes: 'Stripes', bandChevrons: 'Chevrons', bandDiamonds: 'Diamonds', bandPlaid: 'Plaid' },
+    options,
     beadsEach: { one: '{count} bead each', other: '{count} beads each' },
     forPair: { one: '{count} for the pair', other: '{count} for the pair' },
     ringEstimate: 'ø {inside} mm inside · {width} mm wide',
     rowsRound: { one: '{count} row round', other: '{count} rows round' },
     bandRows: { one: '{count} row', other: '{count} rows' },
+    /** {clasp} is as "1.5 cm". */
     claspLeft: '{clasp} left for the clasp',
     faceOfPiece: 'one face of {faces}: {parts} of {total} triangles',
     beadsFace: { one: '{count} bead a face', other: '{count} beads a face' },
     forPiece: { one: '{count} for the whole piece', other: '{count} for the whole piece' },
+    /** The whole piece's 15/0 beads, a bead size of their own. */
     smallForPiece: '15/0: {count}',
     faceInfoLabel: 'What the counts cover',
     faceInfo: 'A Kaleidocycle is {total} triangles, {faces} faces of {parts}, and this Frame is one face. The whole piece counts every face beaded like this one. To give another face its own design, make a Frame for it. The whole piece also counts the beads that join the triangles: Edge Beads, Hinge Beads, and the 15/0 Triangle Tips and Hinge Pins.',
@@ -177,6 +199,7 @@ export const projects: ProjectsTranslations = {
       shared: 'Saved where you chose: {file}',
       written: 'Saved into your file: {file}',
     },
+    /** The action of `readyToSave`: a file whose share needs a fresh tap. */
     readySave: 'Save',
     nameOnExports: 'Name on exports',
     changeName: 'Change',
@@ -193,8 +216,11 @@ export const projects: ProjectsTranslations = {
     count: 'Beads since last file: {count}',
     lastFile: 'Last file: {when}',
     noFile: 'No Project file yet',
+    /** For screen readers. */
     announce: 'Beads since last file: {count}. Export a Project file to keep them.',
+    /** Beside `label`. */
     since: { one: '{count} bead since the last file', other: '{count} beads since the last file' },
+    /** In place of `since` while the Project has never had a file. */
     noFileWhy: 'the browser can clear your work, a file stays',
   },
   transfer: {
@@ -202,6 +228,7 @@ export const projects: ProjectsTranslations = {
     importLabel: 'Import file',
     importedLabel: 'Projects added: {count}.',
     importedOne: 'Imported “{name}” to Projects.',
+    /** After the Projects' line, when the file has Motifs too. */
     importedMotifs: { one: '{count} Motif added to the Shelf.', other: '{count} Motifs added to the Shelf.' },
     dropTitle: 'Drop to import',
     dropLine: 'Project, library or Motif file (.openbeads)',
@@ -225,6 +252,7 @@ export const projects: ProjectsTranslations = {
     replacedToast: '“{name}” replaced by the imported one',
     identicalToast: 'Already in your library: {names}',
   },
+  /** {current} is the open Project, {imported} the one that would open. */
   importSwitch: {
     title: 'Open “{imported}”?',
     messageOne: '“{imported}” is now in the Projects library. Your progress on “{current}” is saved.',
@@ -233,9 +261,11 @@ export const projects: ProjectsTranslations = {
     switchButton: 'Open',
     openUnsavedButton: 'Open imported',
     saveButton: 'Save and open imported',
+    /** {taken} is the name the library already had. */
     messageTaken: '“{taken}” is already in the Projects library, so the file came in as “{imported}”.',
     messageManyTaken: '{count} Projects are now in the Projects library. Names already in the library got the next free number.',
   },
+  /** Its message is `importSwitch.unsavedMessage`. */
   switchProject: {
     title: 'Switch Project?',
     saveButton: 'Save and switch',
@@ -249,3 +279,5 @@ export const projects: ProjectsTranslations = {
     cancelButton: 'Cancel',
   },
 }
+
+export type ProjectsTranslations = Translated<typeof projects>

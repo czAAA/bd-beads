@@ -1,6 +1,6 @@
 # Convert copy
 
-The copy approved for the Convert area's strings (`convertImage`: `src/i18n/translations/convert.ts` and each language's `convert.ts`), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+The copy approved for the Convert area's strings (`convertImage`: `src/i18n/en/convert.ts` and the same file of each language), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
 
 ## Convert image wizard copy (ticket 0646)
 

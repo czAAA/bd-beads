@@ -1,7 +1,56 @@
-import type { PanelsTranslations } from '../translations/panels'
+import type { Translated } from '../translated'
 
-export const panels: PanelsTranslations = {
+export interface SettingWords {
+  label: string
+  less: string
+  more: string
+  value: string
+  body?: string
+  locked: string
+  /** {count} is the new value. */
+  changed: string
+  /** The value where room is short: the margin's title block. */
+  short: string
+  /** The name of the Info button that holds `body`. */
+  infoLabel?: string
+}
+
+/** Open to a new Technique's key: `registryNames.test.ts` checks that each has a name in every language. */
+const techniques: Readonly<Record<string, string>> = {
+  loom: 'Loom',
+  peyote: 'Peyote',
+  brick: 'Brick stitch',
+}
+
+/** Open to a new setting's key, checked by the same test. */
+const weaveSettings: Readonly<Record<string, SettingWords>> = {
+  peyoteDrop: {
+    label: 'Drop',
+    less: 'Fewer beads in each stitch',
+    more: 'More beads in each stitch',
+    value: 'Beads in each stitch',
+    body: 'How many beads each stitch carries: 1 for plain peyote, 2 for two-drop.',
+    locked: 'Rows are marked done. Reset progress to change the Drop.',
+    changed: 'Drop changed to {count}',
+    short: '{count}-drop',
+    infoLabel: 'What Drop does',
+  },
+  brickDrop: {
+    label: 'Drop',
+    less: 'Fewer beads in each stitch',
+    more: 'More beads in each stitch',
+    value: 'Beads in each stitch',
+    body: 'How many beads each stitch carries: 1 for plain brick stitch, 2 for two-drop.',
+    locked: 'Rows are marked done. Reset progress to change the Drop.',
+    changed: 'Drop changed to {count}',
+    short: '{count}-drop',
+    infoLabel: 'What Drop does',
+  },
+}
+
+export const panels = {
   panels: {
+    /** The steps use Apple's own names. */
     install: {
       title: 'Install app',
       iosShare: 'Tap Share',
@@ -43,6 +92,7 @@ export const panels: PanelsTranslations = {
       countOpens: 'Count app opens',
       countOpensInfo: 'What counting opens does',
       countOpensBody: 'Once a day the app tells openbeads it was opened, with its version and nothing that says who you are.',
+      /** When the browser sends Global Privacy Control. */
       countOpensBlocked: 'Your browser asks sites not to track it, so the app counts nothing.',
     },
     project: {
@@ -59,6 +109,7 @@ export const panels: PanelsTranslations = {
       exportHeading: 'Export',
       exportPng: 'PNG',
       exportPdf: 'PDF',
+      /** As the Export panel, notices and keys help say it; the Project panel says `saveProject`. */
       saveFile: 'Export Project file',
       saveFileAs: 'Export Project file as…',
       saveProject: 'Save Project file',
@@ -73,7 +124,9 @@ export const panels: PanelsTranslations = {
       makerLabel: 'maker:',
       savedLocal: 'Saved in this browser',
       notSavedYet: 'Not saved yet',
+      /** Whether the Project file holds every bead. */
       savedDevice: 'Saved on this device',
+      /** For screen readers. */
       notSavedDevice: 'Not saved on this device',
       addMaker: 'Add your name for exports',
       changeMaker: "Change the maker's name",
@@ -83,41 +136,18 @@ export const panels: PanelsTranslations = {
       openedToast: 'Now in “{name}”.',
     },
   },
-  techniques: {
-    loom: 'Loom',
-    peyote: 'Peyote',
-    brick: 'Brick stitch',
-  },
-  weaveSettings: {
-    peyoteDrop: {
-      label: 'Drop',
-      less: 'Fewer beads in each stitch',
-      more: 'More beads in each stitch',
-      value: 'Beads in each stitch',
-      body: 'How many beads each stitch carries: 1 for plain peyote, 2 for two-drop.',
-      locked: 'Rows are marked done. Reset progress to change the Drop.',
-      changed: 'Drop changed to {count}',
-      short: '{count}-drop',
-      infoLabel: 'What Drop does',
-    },
-    brickDrop: {
-      label: 'Drop',
-      less: 'Fewer beads in each stitch',
-      more: 'More beads in each stitch',
-      value: 'Beads in each stitch',
-      body: 'How many beads each stitch carries: 1 for plain brick stitch, 2 for two-drop.',
-      locked: 'Rows are marked done. Reset progress to change the Drop.',
-      changed: 'Drop changed to {count}',
-      short: '{count}-drop',
-      infoLabel: 'What Drop does',
-    },
-  },
+  techniques,
+  weaveSettings,
   layerSettings: {
     frameHeading: 'Settings',
     background: 'Background',
+    /** The Canvas section's header while a Frame is on the Canvas. */
     canvasOutsideFrame: 'Canvas, outside the Frame',
+    /** {canvas} and {frame} each name a Technique or a Bead. */
     frameStays: 'The Canvas is {canvas} now. The Frame stays {frame}.',
     changeFrameToo: 'Change the Frame too',
     openFrame: 'Open Frame',
   },
 }
+
+export type PanelsTranslations = Translated<typeof panels>

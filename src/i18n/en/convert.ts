@@ -1,6 +1,11 @@
-import type { ConvertTranslations } from '../translations/convert'
+import type { ConvertStep } from '../../composables/import/useConvertSteps'
+import type { CropHandle } from '../../domain/convertSize'
+import type { ImageRejection } from '../../domain/imageConversion'
+import type { ReferenceCorner } from '../../domain/referenceImage'
+import type { Translated } from '../translated'
 
-export const convert: ConvertTranslations = {
+export const convert = {
+  /** {formats} and {maxSizeMb} come from the app's limits: never write the numbers here. */
   convertImage: {
     readingPicture: 'Reading the picture',
     findingColors: 'Finding the colors',
@@ -23,7 +28,7 @@ export const convert: ConvertTranslations = {
           background: 'Background',
           colors: 'Colors',
           colorByColor: 'Color by color',
-        },
+        } satisfies Record<ConvertStep, string>,
         lines: {
           picture: 'Choose, paste or take the picture to turn into beads.',
           crop: 'Choose the part of the picture to turn into beads.',
@@ -31,7 +36,7 @@ export const convert: ConvertTranslations = {
           background: 'Leave the background out, or keep it.',
           colors: 'Choose how many colors, and from which beads.',
           colorByColor: 'Check each color found; change one or leave it out.',
-        },
+        } satisfies Record<ConvertStep, string>,
         back: 'Back',
         next: 'Next',
         convert: 'Convert',
@@ -41,11 +46,13 @@ export const convert: ConvertTranslations = {
         nothingToSet: 'Nothing to set until a picture is in.',
         noPicture: 'No picture yet',
         fileLine: '{file} · {width}×{height} px',
+        /** {grid} is as "64×64", {colors} is `colorsCount`. */
         beadsLine: '{grid} beads · {colors}',
       },
       grid: {
         size: 'size',
         gridWidth: 'Grid width',
+        /** {n} is in picture pixels, as are {w} and {h} in `pillFree`. */
         pill: 'grid width · {n} px',
         gridWidthValue: 'Grid width in picture pixels',
         smaller: 'Narrower grid',
@@ -60,6 +67,7 @@ export const convert: ConvertTranslations = {
         freeHeightInfo: 'Set Grid height yourself, to match the beads in your picture. Each grid cell becomes one real bead, so the result is stretched to the bead’s shape.',
         freeHeightInfoLabel: 'What free grid height does',
         widthBeads: 'Width in beads',
+        /** The word after Width in beads, by its count. */
         beadUnit: { one: 'bead', other: 'beads' },
         narrower: 'Narrower by 1 cm',
         wider: 'Wider by 1 cm',
@@ -71,15 +79,18 @@ export const convert: ConvertTranslations = {
         showWhole: 'Show the whole grid',
         backToOne: 'Back to one bead',
         turn: 'Turn the grid 90°',
+        /** Why a size can't go further: {long}, {short} and {n} count beads, down to `leastAcross`. */
         mostBeads: 'The most is {long} × {short} beads.',
         leastShort: 'The least is {n} bead on the short side.',
         mostAcross: 'The most is {n} beads across.',
         leastAcross: 'The least is {n} bead across.',
+        /** {w} and {h} count beads, {a} and {b} are the same sides in cm. */
         result: '{w} × {h} beads · {a} × {b} cm',
         locked: 'The Canvas\'s bead and technique: the beads go where the picture lies on the Canvas.',
         moveLoupe: 'Move the loupe',
-        corners: { 'top-left': 'Bead: top-left corner', 'top-right': 'Bead: top-right corner', 'bottom-right': 'Bead: bottom-right corner', 'bottom-left': 'Bead: bottom-left corner' },
+        corners: { 'top-left': 'Bead: top-left corner', 'top-right': 'Bead: top-right corner', 'bottom-right': 'Bead: bottom-right corner', 'bottom-left': 'Bead: bottom-left corner' } satisfies Record<ReferenceCorner, string>,
       },
+      /** An overview per step, then one text per section, which is also that section's Info Tooltip. */
       stepInfo: {
         button: 'About this step',
         dontShowAgain: "Don't show again",
@@ -97,6 +108,7 @@ export const convert: ConvertTranslations = {
           beadAndTechnique: "Choose the bead and the technique you weave in: the cell takes the bead's shape as the technique lays it. Turn the grid 90° lays the beads the other way across the picture.",
           size: 'Grid width is the width of one cell on the picture, in its pixels; on a picture of beads, from the middle of the gap on one side of a bead to the middle of the gap on the other. Grid height follows the bead unless Free grid height is on. Width in beads and Width in cm change the grid width too; a width in cm is rounded to whole beads, and the true width shows. The height is the rows the picture covers: change the crop or the grid to change it. Show the whole grid to check it lines up to the far edge.',
         },
+        /** `grid` when the picture lies on the Canvas. */
         gridOnCanvas: {
           overview: 'Here you choose how much of the picture becomes one bead. The picture lies on the Canvas, so the grid comes from the Canvas: its bead and technique, lined up with its beads. Set the grid width: the part of the picture one cell covers becomes one bead. In each cell the color that covers most of it wins, similar colors counting as one, and the bead takes that color; a line thinner than half a cell may come out broken or vanish. Check the grid lines up to the far edge.',
           size: "Grid width is the width of one cell on the picture, in its pixels; on a picture of beads, from the middle of the gap on one side of a bead to the middle of the gap on the other. Grid height follows the Canvas's bead. Width in beads and Width in cm change the grid width too; a width in cm is rounded to whole beads, and the true width shows. The height is the rows the picture covers: change the crop or the grid to change it.",
@@ -127,6 +139,7 @@ export const convert: ConvertTranslations = {
       toleranceInfo: 'How far a color may be from the background\'s colors and still be taken as background. Low takes only the background itself, with its noise and soft shading; high also takes colors that only look alike, so it may reach into the subject.',
       backgroundTool: 'Background',
       startOver: 'Start over',
+      /** What the preview shows now, down to `bandCompare`. */
       bandMakeEmpty: 'tap a color to leave it out, tap it again to put it back',
       bandBackground: 'tap or drag over beads to keep them or take them away',
       bandCompare: 'picture · let go to see the beads',
@@ -136,6 +149,7 @@ export const convert: ConvertTranslations = {
       takePhoto: 'Take photo',
       turn: 'Turn 90°',
       replace: 'Replace',
+      /** {pasteKey} is the device's paste key. */
       pictureNote: 'A drawing, a logo, pixel art or a photo of one thing on a plain ground works best. Drop a picture anywhere on the app, choose a file or paste one with {pasteKey}. {formats}, up to {maxSizeMb} MB.',
       pictureNoteTouch: 'A drawing, a logo, pixel art or a photo of one thing on a plain ground works best. {formats}, up to {maxSizeMb} MB.',
       pictureSize: '{width}×{height} px',
@@ -148,7 +162,7 @@ export const convert: ConvertTranslations = {
       colorsHintCapped: 'Each color is a bead to buy. Max {n}: the picture has more, reduced to as many.',
       colorByColor: 'Color by color',
       emptyCount: '{n} empty',
-      crop: { top: 'Crop: top edge', right: 'Crop: right edge', bottom: 'Crop: bottom edge', left: 'Crop: left edge', topLeft: 'Crop: top-left corner', topRight: 'Crop: top-right corner', bottomLeft: 'Crop: bottom-left corner', bottomRight: 'Crop: bottom-right corner' },
+      crop: { top: 'Crop: top edge', right: 'Crop: right edge', bottom: 'Crop: bottom edge', left: 'Crop: left edge', topLeft: 'Crop: top-left corner', topRight: 'Crop: top-right corner', bottomLeft: 'Crop: bottom-left corner', bottomRight: 'Crop: bottom-right corner' } satisfies Record<CropHandle, string>,
       resultGrid: '{columns}×{rows} beads',
       colorsCount: { one: '{count} color', other: '{count} colors' },
       previewName: 'Preview: {size}, {colors}',
@@ -156,6 +170,7 @@ export const convert: ConvertTranslations = {
       zoomLevel: '{percent}%',
       matchTo: 'Beads from',
       exact: 'The picture\'s own colors (not beads)',
+      /** {catalog} is the catalog's name, {size} the size its codes are taken in. */
       beadPaletteNote: 'The codes are real {catalog} beads in size {size}. Their colors are approximate, made from the color family and the finish.',
       beadPaletteNotePhotos: "The codes are real {catalog} beads in size {size}. Their colors were read from MIYUKI's photographs: close to the real beads, not exact.",
       beadPaletteNoteCards: "The codes are real {catalog} beads in size {size}. Their colors were read from TOHO's sample cards: close to the real beads, not exact.",
@@ -171,12 +186,15 @@ export const convert: ConvertTranslations = {
       remapped: 'Remapped',
       pictureColor: 'Picture color',
       newPalette: 'Palette of the new Project',
+      /** For screen readers. */
       rowName: { one: '{hex} to {name}, {count} bead', other: '{hex} to {name}, {count} beads' },
       emptyTouchTitle: 'Your picture shows here',
       emptyTouchLine: 'Choose a file, paste or take a photo',
       exactNote: 'Keeps the picture\'s own colors. These are not beads from a shop.',
+      /** The hints under `exact`, whose colors are not beads to buy. */
       colorsHintExact: 'Each color is one bead color. Max {n}: every color the picture has.',
       colorsHintExactCapped: 'Each color is one bead color. Max {n}: the picture has more, reduced to as many.',
+      /** {name} is a setting's name, such as Colors. */
       whatDoes: 'What {name} does',
       whereColorsFrom: 'Where colors come from',
       pictureLabel: 'picture',
@@ -201,18 +219,23 @@ export const convert: ConvertTranslations = {
       comparePictureName: 'The picture as it becomes beads',
       finish: {
         all: 'All',
+        /** Between Finishes' names: a short list, not a sentence, so no "and". */
         separator: ', ',
         offExact: 'The picture\'s own colors have no Finish.',
+        /** {codes} is `codesLeft`. */
         colorsShort: '{colors} ({codes})',
         codesLeft: { one: 'only {count} code left', other: 'only {count} codes left' },
         note: 'Finish: only the beads of the Finishes you tick.',
       },
       fewerFound: {
         asked: '{asked} asked · {found} found',
+        /** Numbers only, so it fits in every language; a screen reader reads `asked`. */
         short: '{asked} → {found}',
         allGiven: '{colors} (all this picture gives in {bead})',
       },
+      /** `exact` where a segmented control has no room for it. */
       exactShort: 'Picture\'s own',
+      /** What the picture makes, for screen readers. */
       resultLabel: 'result',
     },
     errors: {
@@ -222,7 +245,9 @@ export const convert: ConvertTranslations = {
       tooLarge: 'That file is too big: at most {maxSizeMb} MB. Save it as JPEG and try again.',
       tooManyPixels: 'That picture is too big for this device to open. Make it smaller in a photo app and try again.',
       decodeFailed: 'That picture couldn\'t be read. Open it in a photo app, save it as PNG or JPEG and try again.',
-    },
+    } satisfies Record<ImageRejection, string>,
     createdToast: 'Project “{name}” made from your picture. It is kept in this browser.',
   },
 }
+
+export type ConvertTranslations = Translated<typeof convert>

@@ -1,10 +1,11 @@
-import type { CanvasTranslations } from '../translations/canvas'
+import type { Translated } from '../translated'
 
-export const canvas: CanvasTranslations = {
+export const canvas = {
   canvas: {
     zoomInLabel: 'Zoom in',
     zoomOutLabel: 'Zoom out',
     zoomResetLabel: 'Fit',
+    /** In the Saved Projects list. */
     noFrame: 'no Frame',
     rulersLabel: 'Rulers',
     rotateCanvasLabel: 'Rotate Canvas',
@@ -15,6 +16,7 @@ export const canvas: CanvasTranslations = {
       swatchLabel: '{name}, {n} of {count}',
       names: { studio: 'Studio', stone: 'Stone', pebble: 'Pebble', night: 'Night', ink: 'Ink', slate: 'Slate' },
     },
+    /** In pieces around its key chips. */
     hint: {
       scrollOr: 'scroll or',
       spaceKey: 'space',
@@ -24,16 +26,19 @@ export const canvas: CanvasTranslations = {
       rulers: 'Rulers',
       rightClickForTools: 'right-click for tools',
       holdCanvasForTools: 'hold the Canvas for tools',
+      /** On touch, with no key chips, down to `holdForName`. */
       twoFingersToMove: 'two fingers to move',
       pinchToZoom: 'pinch to zoom',
       holdForName: 'hold a button for its name',
     },
+    /** A tool's name is set off as `**Name**`; {key} is the save key. */
     firstRun: {
       storage: 'Your Projects are saved only in this browser.',
       paintMouse: 'Click **Paint** or drag to place beads in the chosen color.',
       setFrame: 'Choose **Select**, then set a **Frame** to export or start progress.',
       saveKeys: '{key} or **Save** to save the file on this device.',
       saveTouch: '**Save** to save the file on this device.',
+      /** In an Installed app with a library of its own, while it is empty. */
       installed: 'Projects made in the browser stay there. Export library there, then Import file here.',
     },
   },
@@ -51,8 +56,10 @@ export const canvas: CanvasTranslations = {
     stepRound: 'Round {number}',
     stepRow: 'Row {number}',
     stepStrand: 'Strand {number}',
+    /** {from} and {to} are the two base beads the loop joins. */
     stepLoop: 'Loop {number}, base beads {from} and {to}',
     stepPartRound: 'Part {part}, round {number}',
+    /** {parts} is as "1–2", down to `stepClose`. */
     stepZip: 'Zip {parts}',
     stepTetra: 'Strip and Tetra {parts}',
     stepPair: 'Mirror pair {parts}, Hinge Pins',
@@ -61,11 +68,14 @@ export const canvas: CanvasTranslations = {
     ofSteps: 'of {total}',
     stepOfSteps: '· {current} of {total}',
     markedDoneToast: 'This row is marked done. Press Back a row to change it.',
+    /** After the counter: {line} is the rulers' row of the pass. */
     passLine: '· row {line}',
     patternDone: 'Pattern done',
     everyRowDone: 'Every row is done.',
     passLabel: 'Pass',
+    /** {unit} is `positionLabel` or `passLabel`. */
     announcePosition: '{unit} {current} of {total}',
+    /** On peyote: {step} is `announcePosition`, {line} the rulers' row. */
     announcePass: '{step}, row {line}',
     showRowMarks: 'Show row marks',
     hideRowMarks: 'Hide row marks',
@@ -73,6 +83,7 @@ export const canvas: CanvasTranslations = {
   removeLine: {
     rowTitle: 'Remove row?',
     columnTitle: 'Remove column?',
+    /** {number} counts the way the rows run; {backTo} is the row Row progress shows after. */
     finishedRow: 'Row {number} is marked done. Removing it moves Row progress back to row {backTo}.',
     rowsShift: 'The rows after it shift.',
     acrossRows: {
@@ -83,3 +94,5 @@ export const canvas: CanvasTranslations = {
     cancelButton: 'Cancel',
   },
 }
+
+export type CanvasTranslations = Translated<typeof canvas>

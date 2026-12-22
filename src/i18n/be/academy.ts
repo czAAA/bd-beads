@@ -1,4 +1,4 @@
-import type { AcademyTranslations } from '../translations/academy'
+import type { AcademyTranslations } from '../en/academy'
 
 export const academy: AcademyTranslations = {
   academy: {
