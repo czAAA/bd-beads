@@ -275,7 +275,7 @@ function quarterTurned(project: Project, ref: FrameRef): Project | undefined {
   const turns = ((frame.quarterTurns ?? 0) + 1) % 4
   const { quarterTurns: _turns, ...upright } = frame
   const turned: FrameSheet & { centre: TablePoint } = { ...upright, ...(turns ? { quarterTurns: turns as QuarterTurns } : {}) }
-  // Its centre stays where it is on the Table, so turns come back to the place it began (spec 1234).
+  // Its centre stays where it is on the Table, so turns come back to the place it began.
   return touchFrameSheet(project, turned, { frame: ref })
 }
 

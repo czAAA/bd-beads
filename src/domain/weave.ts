@@ -239,7 +239,7 @@ export function describeWeave(weave: Weave): WeaveDescription {
     return known
   }
   const { geometry, ...facts } = rules
-  // Each setting that sets a number of the geometry, in place of the entry's own (ADR 0078, ticket 0627).
+  // Each setting that sets a number of the geometry, in place of the entry's own (ADR 0078).
   const set = Object.fromEntries(rules.settings.flatMap(({ id, sets }) => (sets ? [[sets, values[id]]] : [])))
   const built = geometryOf({ ...geometry, ...set } as GeometryRef, weave.cell, start)
   const beadMm = (bead: BeadMeasures) => laidMm(rules.threadDirection, bead)

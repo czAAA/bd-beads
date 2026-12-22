@@ -391,7 +391,7 @@ function landedOnCustom(sheet: LayerSheet, block: CopiedBlock, at: GridPosition)
   // A copy of no one grid (several parts, another Custom frame) has no kind to match: it lands by its screen places.
   const aimed = block.points && !block.kind ? undefined : partAim(sheet, at)
   if (aimed) return landedOnPart(aimed, block)
-  // Its cells are placed from the first line, so they are staggered for it (spec 1374).
+  // Its cells are placed from the first line, so they are staggered for it.
   const laid = block.points ? block : restaggered(block, sheet.weave, block.anchor).block
   const asSeen = block.points ?? onScreen(pointsOfCells(sheet, pastedCells(laid, { row: 0, column: 0 }), laid.anchor), block.turn)
   const points = onScreen(asSeen, block.turned)

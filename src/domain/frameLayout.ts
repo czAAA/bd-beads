@@ -662,7 +662,7 @@ export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TO
       for (const [strand, { x, base }] of fringeStyle === 'looped' ? [] : strands.entries()) {
         const panel = panels.length
         panels.push({ part: panel, order: panel, strand: true, section: 2 * index + 1 })
-        // A pair's second fringe is the first's reflection (ticket 1432): the same strands where its two sides are alike.
+        // A pair's second fringe is the first's reflection: the same strands where its two sides are alike.
         const { start, end } = strandEnds(settings, bases, index === 0 ? strand : strands.length - 1 - strand)
         const lowered = (base - start) * depth
         // Named by the column it hangs in or half a bead right of, so a strand stays put within that half as Lower rows change.

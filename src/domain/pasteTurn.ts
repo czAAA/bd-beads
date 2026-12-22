@@ -42,7 +42,7 @@ export function turnedBlock(block: CopiedBlock, turns: number, weave: Weave): Co
   return { rows, columns, colors, anchor, ...(stagger ? { stagger } : {}) }
 }
 
-// A hover asks for the same turned block at every bead, so each is turned once (ticket 0675).
+// A hover asks for the same turned block at every bead, so each is turned once.
 const laid = new WeakMap<CopiedBlock, Map<string, CopiedBlock>>()
 
 /** `turn` is the layer's; adds what the maker asked in Paste mode. The same block where its rows and columns lie as
