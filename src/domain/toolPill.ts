@@ -10,7 +10,7 @@ export const PILL_TILES: readonly PillTile[] = ['paint', 'fill', 'select', 'eras
 
 export const PILL_TOOLS = PILL_TILES.filter((tile): tile is Tool => tile !== 'mirror' && tile !== 'paste')
 
-/** Its place in the pill, counted from 1. */
+/** A tile's single-key shortcut: its place in the pill, counted from 1. */
 export function pillTileKey(tile: PillTile): string {
   return String(PILL_TILES.indexOf(tile) + 1)
 }
@@ -103,7 +103,7 @@ export function pillInsets(pill: PillRect, area: { width: number; height: number
   }
 }
 
-/** A box as seen once turned `degrees` about the middle of a view, kept level (quarter turns; ticket 1277). */
+/** As seen once turned about the middle of a view, kept level (quarter turns). */
 export function turnedAbout(box: PillRect, degrees: number, view: { width: number; height: number }): PillRect {
   if (!degrees) return box
   const angle = (degrees * Math.PI) / 180
@@ -114,8 +114,8 @@ export function turnedAbout(box: PillRect, degrees: number, view: { width: numbe
   return { left: view.width / 2 + middle.x * cos - middle.y * sin - width / 2, top: view.height / 2 + middle.x * sin + middle.y * cos - height / 2, width, height }
 }
 
-/** An expanded Frame as the pill stands against it (ticket 1277): its line with the room its numbers take (`numbers`),
- * cut to the `window` the rows are seen in, in the px of the box the pill docks round (`round`, inside `area`). */
+/** As the pill stands against it: its line with the room its numbers take, cut to the `window` the rows are seen in,
+ * in the px of the box the pill docks round (`round`, inside `area`). */
 export function expandedPattern(frame: PillRect, numbers: { left: number; top: number }, window: Insets, round: Insets, area: { width: number; height: number }): PillRect {
   const within = (value: number, start: number, end: number) => Math.max(start, Math.min(end, value))
   const across = (value: number) => within(value, window.left, area.width - window.right)
@@ -125,8 +125,7 @@ export function expandedPattern(frame: PillRect, numbers: { left: number; top: n
   return { left: left - round.left, top: top - round.top, width: across(frame.left + frame.width) - left, height: down(frame.top + frame.height) - top }
 }
 
-/** Where the pill stands against a pattern (ticket 1277): on its side, centred along it, `gap` away, never closer than
- * `edge` to the end of the box it docks round. */
+/** On its side, centred along it, `gap` away, never closer than `edge` to the end of the box it docks round. */
 export function pillBeside(position: PillPosition, pattern: PillRect, pill: { width: number; height: number }, area: { width: number; height: number }, gap: number, edge: number): { left: number; top: number } {
   const inside = (value: number, extent: number, limit: number) => Math.max(edge, Math.min(value, limit - extent - edge))
   const left = position === 'left' ? pattern.left - gap - pill.width : position === 'right' ? pattern.left + pattern.width + gap : pattern.left + (pattern.width - pill.width) / 2
@@ -134,7 +133,7 @@ export function pillBeside(position: PillPosition, pattern: PillRect, pill: { wi
   return { left: inside(left, pill.width, area.width), top: inside(top, pill.height, area.height) }
 }
 
-/** The edge of `area` nearest to `point`: where a dragged pill snaps on release. */
+/** Where a dragged pill snaps on release. */
 export function nearestPillEdge(point: { x: number; y: number }, area: PillRect): PillPosition {
   const distances: Record<PillPosition, number> = {
     left: point.x - area.left,
@@ -145,13 +144,12 @@ export function nearestPillEdge(point: { x: number; y: number }, area: PillRect)
   return PILL_POSITIONS.reduce((best, edge) => (distances[edge] < distances[best] ? edge : best), DEFAULT_PILL_POSITION)
 }
 
-/** The position an arrow key sends the pill to, or undefined for any other key. */
+/** For an arrow key; undefined for any other. */
 export function pillPositionForKey(key: string): PillPosition | undefined {
   return key === 'ArrowLeft' ? 'left' : key === 'ArrowRight' ? 'right' : key === 'ArrowUp' ? 'top' : key === 'ArrowDown' ? 'bottom' : undefined
 }
 
-/** Where the colour popover goes (ticket 439; ToolPill card): beside the pill toward the canvas, `gap` away, clamped
- * `edge` in. */
+/** Beside the pill toward the canvas, `gap` away, clamped `edge` in. */
 export function popoverPlacement(
   tile: PillRect,
   pill: PillRect,
