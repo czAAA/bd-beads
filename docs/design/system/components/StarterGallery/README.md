@@ -9,7 +9,7 @@ Built by ticket 0596 (step 1, the Shapes and the setup) and ticket 0597 (Earring
 All three are subpanels (MenuPanel card): the header is the Back icon button and the level's title in `title`, with a `meta` crumb at the right ("starter", "starter · shapes"). The body scrolls under the pinned header.
 
 - The crumb names the levels above: none on step 1, "starter" on step 2, "starter · shapes" on a setup.
-- **Step 1, Starter.** A lead line, "Each Starter is a design for one Frame, drawn at the size you set.", then four category cards: **Shapes** ("5 shapes"), **Earrings** ("7 earrings"), **Rings** ("4 motifs"), **Bands** ("4 motifs").
+- **Step 1, Starter.** A lead line, "Each Starter is a design for one Frame, drawn at the size you set.", then four category cards: **Shapes** ("5 shapes"), **Earrings** ("8 earrings"), **Rings** ("4 motifs"), **Bands** ("4 motifs").
 - **Step 2, the options.** The category's name as the title, a lead line, then one card per option:
   - Shapes: Triangle, Warped Square, Kite, Star, Kaleidocycle (Medallion later).
   - Earrings: Straight fringe, V fringe, Long V, Looped fringe, Diamond top, Slanted fringe, Arrowhead top, Long diamond.

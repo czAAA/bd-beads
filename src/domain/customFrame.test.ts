@@ -686,6 +686,8 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
   describe('with a Long diamond top (ticket 1435)', () => {
     const long = { topWidth: 15, topRows: 15, bodyRows: 14, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 70, tailLength: 28, pair: true } as const satisfies FrameSettings
     const settingsIn = (project: Project) => frameOf(project)!.settings!
+    /** How many beads its outermost strand has. */
+    const outer = (project: Project) => frameLayoutOf(frameOf(project)!)!.positions.filter(({ row, column }) => row >= 1000 && column === 0).length
     /** An earring's top woven in a Technique, made in brick stitch. */
     const wovenIn = (technique: 'brick' | 'loom' | 'peyote', project: Project) => (technique === 'brick' ? project : changed(project, { technique }))
     const rangeOf = (project: Project, id: string) => {
@@ -716,9 +718,8 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
 
     it('hangs its tail no lower than leaves every strand beside it a bead', () => {
       const project = earring(long)
-      const beside = (each: Project) => frameLayoutOf(frameOf(each)!)!.positions.filter(({ row, column }) => row >= 1000 && column === 0).length
       expect(rangeOf(project, 'tailLength')).toEqual([1, 71])
-      expect(beside(changed(project, { settings: { tailLength: 200 } }))).toBe(1)
+      expect(outer(changed(project, { settings: { tailLength: 200 } }))).toBe(1)
       expect(settingsIn(changed(project, { settings: { fringeLength: 20 } }))).toMatchObject({ fringeLength: 20, tailLength: 21 })
       // A shorter fringe than any tail fits stays long enough for one, however wide.
       for (const technique of ['brick', 'loom', 'peyote'] as const) {
@@ -734,7 +735,6 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     })
 
     it('stays whole as Width changes, its body and tail kept and the outer strands their length', () => {
-      const outer = (project: Project) => frameLayoutOf(frameOf(project)!)!.positions.filter(({ row, column }) => row >= 1000 && column === 0).length
       for (const technique of ['brick', 'loom', 'peyote'] as const) {
         const project = wovenIn(technique, earring(long))
         const wider = changed(project, { settings: { topWidth: 21 } })

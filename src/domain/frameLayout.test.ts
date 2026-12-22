@@ -766,10 +766,10 @@ describe('a Fringe earring (ticket 0597)', () => {
 
     it('ends its outer strands early round a tail about half as wide, in the middle at every Width and a strand at least', () => {
       const ends = (width: number) => strandsOf(long(width, 0, LOOM, 1, { fringeLength: 200, tailLength: 50 })).map((beads) => beads.at(-1)!.row)
-      expect([3, 4, 5, 6, 7, 8, 15, 16, 17, 75].map((width) => {
-        const rows = ends(width)
-        return rows.filter((row) => row > Math.max(...rows) - 50 - width && row >= Math.max(rows[0]!, rows.at(-1)!) + 50).length
-      })).toEqual([1, 2, 3, 2, 3, 4, 7, 8, 9, 37])
+      /** The strands up to the first that hangs the Tail length past the one before it: those beside the tail on one side. */
+      const beside = (width: number) => ends(width).findIndex((end, strand, all) => strand > 0 && end - all[strand - 1]! >= 50)
+      const tailWidths = [3, 4, 5, 6, 7, 8, 15, 16, 17, 75].map((width) => [width, width - 2 * beside(width)])
+      expect(tailWidths).toEqual([[3, 1], [4, 2], [5, 3], [6, 2], [7, 3], [8, 4], [15, 7], [16, 8], [17, 9], [75, 37]])
       for (let width = 3; width <= 75; width += 1) expect(ends(width), `${width} wide`).toEqual(ends(width).reverse())
     })
 
