@@ -5,12 +5,9 @@ import type { ExportChoice } from '../../composables/shell/openPanel'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import { useI18n } from '../../i18n/useI18n'
-import type { FrameEdge } from '../../domain/frame'
-import type { FrameSettings } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
-import type { Background, Project } from '../../domain/project'
+import type { Project } from '../../domain/project'
 import type { Insets, PillPosition } from '../../domain/toolPill'
-import type { Technique } from '../../domain/weave'
 import { expandedLayout, frameShapeAsSeen, type ExpandedLayout, type TabletLayout } from '../../rendering/expandedSheet'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import IconButton from '../ui/IconButton.vue'
@@ -23,6 +20,7 @@ import MarginTabletTools from './MarginTabletTools.vue'
 import { handBackExpandFocus } from './expandFocus'
 import { insetsOf } from './insetsOf'
 import { useFrameTools } from './frameTools'
+import type { FrameActions } from './frameActions'
 
 // The expanded Frame's sheet (MarginSheet card; tickets 1260, 1277): facts and Beads needed in the left rail and tools
 // in the right (a wide Frame has bands instead), its rows in the window between and Row progress across the bottom. A
@@ -31,6 +29,7 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: FrameActions
   /** Whether the Frame's handles are on (Edit Frame). */
   editing: boolean
   rowHighlight?: boolean
@@ -52,32 +51,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  mirror: []
-  rotate: []
-  'toggle-edit': []
-  remove: []
-  'add-to-shelf': []
-  'toggle-expand': []
-  'move-row': [delta: number]
-  'reset-progress': []
-  'toggle-row-highlight': []
-  rename: [name: string]
-  'set-technique': [technique: Technique]
-  'set-setting': [id: string, value: number]
-  'save-maker-name': [name: string]
-  'replace-bead': [beadId: string]
-  'set-letters': [on: boolean]
-  step: [edge: FrameEdge, step: 1 | -1]
-  resize: [columns: number, rows: number]
-  'set-settings': [change: FrameSettings]
-  'set-background': [background: Background]
-  'settle-settings': []
   'popover-opened': []
-  /** The tablet sheet's Export asked for the Export panel, under its button. */
-  export: [opener: 'margin-export']
-  'export-png': [typedName: undefined, part: Project]
-  'export-pdf': [typedName: undefined, part: Project]
-  'save-motif-file': []
   /** What the rails and Row progress take from each side of the drawing area, with the Tool pill's place (`chrome`:
    * the canvas fits the rows into the rest) and without it (`round`: the pill docks round the rest). */
   measured: [chrome: Insets, round: Insets]
@@ -87,16 +61,10 @@ const canvas = useCanvasBackground(() => props.project)
 const deps = computed(() => controlDeps({ activeProject: () => props.project, frame: () => props.frame }))
 const tools = useFrameTools(() => props.project, () => props.frame, {
   mirrorOn: () => !!props.mirrorOnFrame,
-  run: {
-    mirror: () => emit('mirror'),
-    rotate: () => emit('rotate'),
-    edit: () => emit('toggle-edit'),
-    // Export and Margin color are the rails' own: unfolded in them, or a tablet's panel and popover.
-    export: () => {},
-    color: () => {},
-    shelf: () => emit('add-to-shelf'),
-    remove: () => emit('remove'),
-  },
+  actions: () => props.actions,
+  // Export and Margin color are the rails' own: unfolded in them, or a tablet's panel and popover.
+  openExport: () => {},
+  openColor: () => {},
 })
 
 const { t } = useI18n()
@@ -150,7 +118,7 @@ onBeforeUnmount(() => {
   <div ref="rootEl" class="margin-rails" :class="`margin-rails--${layout}`" :style="style" :data-frame="frame" data-testid="margin-rails">
     <!-- A tablet's Back to the Canvas stands in the corner, so nothing moves for it. -->
     <div v-if="tablet" class="margin-rails__corner">
-      <IconButton variant="plain" icon="collapse-frame" :label="t.frame.backToCanvas" tooltip data-testid="margin-expand-frame" @click="emit('toggle-expand')" />
+      <IconButton variant="plain" icon="collapse-frame" :label="t.frame.backToCanvas" tooltip data-testid="margin-expand-frame" @click="actions.toggleExpand()" />
     </div>
     <div v-if="tablet" class="margin-rails__facts">
       <!-- Beads needed's rows wrap in the narrow rail, as in the other rails. -->
@@ -159,14 +127,10 @@ onBeforeUnmount(() => {
           v-if="named"
           :project="project"
           :frame="frame"
+          :actions="actions"
           :line="tablet === 'wide'"
-          @rename="emit('rename', $event)"
-          @set-technique="emit('set-technique', $event)"
-          @set-setting="(id, value) => emit('set-setting', id, value)"
-          @save-maker-name="emit('save-maker-name', $event)"
-          @replace-bead="emit('replace-bead', $event)"
         />
-        <MarginBeadsNeeded v-if="tablet === 'tall'" :project="project" :frame="frame" @set-letters="emit('set-letters', $event)" />
+        <MarginBeadsNeeded v-if="tablet === 'tall'" :project="project" :frame="frame" :actions="actions" />
       </div>
     </div>
     <!-- The rails are narrow: their rows' words wrap rather than being cut. -->
@@ -174,18 +138,7 @@ onBeforeUnmount(() => {
       <MarginRailFacts
         :project="project"
         :frame="frame"
-        @back="emit('toggle-expand')"
-        @rename="emit('rename', $event)"
-        @set-technique="emit('set-technique', $event)"
-        @set-setting="(id, value) => emit('set-setting', id, value)"
-        @save-maker-name="emit('save-maker-name', $event)"
-        @replace-bead="emit('replace-bead', $event)"
-        @set-letters="emit('set-letters', $event)"
-        @step="(edge, step) => emit('step', edge, step)"
-        @resize="(columns, rows) => emit('resize', columns, rows)"
-        @set-settings="emit('set-settings', $event)"
-        @reset-progress="emit('reset-progress')"
-        @settle-settings="emit('settle-settings')"
+        :actions="actions"
       />
     </div>
     <div ref="areaEl" class="margin-rails__area" :class="pillEdge && `margin-rails__area--${pillEdge}`">
@@ -197,32 +150,27 @@ onBeforeUnmount(() => {
       <MarginTabletTools
         :project="project"
         :frame="frame"
+        :actions="actions"
         :items="tools.items.value"
         :deps="deps"
         :column="tablet === 'tall'"
         :editing="editing"
         :export-open="exportOpen"
-        @export="emit('export', 'margin-export')"
-        @set-background="emit('set-background', $event)"
       />
     </div>
     <div v-else class="margin-rails__tools" :class="{ 'margin-rails__tools--under-ring': underRing }" data-wrap-ok>
       <MarginRailTools
         :project="project"
         :frame="frame"
+        :actions="actions"
         :items="tools.items.value"
         :deps="deps"
         :editing="editing"
         :exporting="exporting"
-        @export-png="(name, part) => emit('export-png', name, part)"
-        @export-pdf="(name, part) => emit('export-pdf', name, part)"
-        @save-motif-file="emit('save-motif-file')"
-        @save-maker-name="emit('save-maker-name', $event)"
-        @set-background="emit('set-background', $event)"
       />
     </div>
     <div v-if="tablet === 'wide'" class="margin-rails__beads">
-      <MarginBeadsNeeded :project="project" :frame="frame" place="band" @set-letters="emit('set-letters', $event)" />
+      <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" place="band" />
     </div>
     <div ref="footEl" class="margin-rails__progress">
       <MarginFoot
@@ -230,15 +178,13 @@ onBeforeUnmount(() => {
         class="margin-rails__foot"
         :project="project"
         :frame="frame"
+        :actions="actions"
         :row-highlight="rowHighlight"
         :row-press="rowPress"
         :room="footSize.width.value"
         :scale="1"
         expanded
         data-testid="margin-foot"
-        @move-row="emit('move-row', $event)"
-        @reset-progress="emit('reset-progress')"
-        @toggle-row-highlight="emit('toggle-row-highlight')"
       />
     </div>
   </div>

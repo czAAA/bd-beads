@@ -15,6 +15,7 @@ import MarginFrameFacts from './MarginFrameFacts.vue'
 import type { FactsForm } from './marginForms'
 import RowProgressControls from './RowProgressControls.vue'
 import { STRIP_FITS, STRIP_FIT_PROPS, stripWidth, type StripFit } from './rowProgressFit'
+import type { FrameActions } from './frameActions'
 
 // The margin sheet's foot (MarginSheet card, Calmer sheet; tickets 1176, 1258): what weaving reads, then Row progress,
 // on one line; where the sheet is too narrow, the facts over the strip while the band holds two rows. The strip gives up
@@ -22,6 +23,7 @@ import { STRIP_FITS, STRIP_FIT_PROPS, stripWidth, type StripFit } from './rowPro
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: FrameActions
   rowHighlight?: boolean
   rowPress?: RowPress
   /** The foot's room, the sheet's width inside its inset, in the sheet's drafting px, and what it is drawn at. */
@@ -29,14 +31,6 @@ const props = defineProps<{
   scale: number
   /** Pinned across the expanded sheet's bottom (ticket 1260): Row progress alone, the facts standing in its rails. */
   expanded?: boolean
-}>()
-
-const emit = defineEmits<{
-  'move-row': [delta: number]
-  'reset-progress': []
-  'toggle-row-highlight': []
-  'replace-bead': [beadId: string]
-  'set-letters': [on: boolean]
 }>()
 
 const { t, locale } = useI18n()
@@ -115,10 +109,9 @@ const roving = useRovingFocus(progressEl, { axis: () => 'horizontal', managesTab
       ref="facts"
       :project="project"
       :frame="frame"
+      :actions="actions"
       :forms="factsShown.forms"
       :room="factsShown.room"
-      @replace-bead="emit('replace-bead', $event)"
-      @set-letters="emit('set-letters', $event)"
     />
     <div v-if="shown" ref="progressEl" class="margin-sheet__progress" :data-form="shown.fit" @keydown="roving.onKeydown" @focusin="roving.onFocusin">
       <RowProgressControls
@@ -128,9 +121,9 @@ const roving = useRovingFocus(progressEl, { axis: () => 'horizontal', managesTab
         :row-press="rowPress"
         v-bind="STRIP_FIT_PROPS[shown.fit]"
         testid="margin-progress"
-        @move-row="emit('move-row', $event)"
-        @reset-progress="emit('reset-progress')"
-        @toggle-row-highlight="emit('toggle-row-highlight')"
+        @move-row="actions.moveRow"
+        @reset-progress="actions.resetProgress()"
+        @toggle-row-highlight="actions.toggleRowHighlight()"
       />
     </div>
   </div>

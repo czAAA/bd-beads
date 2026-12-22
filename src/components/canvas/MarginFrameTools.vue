@@ -1,16 +1,14 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { controlDeps } from '../../composables/shell/controlRegistry'
-import type { FrameEdge } from '../../domain/frame'
-import type { FrameSettings } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import type { Project } from '../../domain/project'
-import type { Technique } from '../../domain/weave'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { useI18n } from '../../i18n/useI18n'
 import MenuButton from '../ui/MenuButton.vue'
 import FramePopover from './FramePopover.vue'
 import type { FrameToolItem } from './framePopoverTools'
+import { closingBeforeQuestions, type FrameActions } from './frameActions'
 
 /** The margin sheet's **···** Frame settings button (MarginSheet card, Several Frames; ticket 1222): always on the sheet, in
  * the band's row or, where the sheet is bare, beside the Move bar (ticket 1164). It opens one popover with everything
@@ -21,6 +19,7 @@ const props = defineProps<{
   deps: ReturnType<typeof controlDeps>
   /** The Frame whose sheet this is (ticket 1220): the Export panel hangs from this button when it asked. */
   frame: FrameId
+  actions: FrameActions
   asked?: boolean
   /** Where the popover was held when this button's predecessor on the sheet went: it opens there. */
   held?: Record<string, string>
@@ -28,22 +27,10 @@ const props = defineProps<{
   rowPress?: RowPress
 }>()
 const emit = defineEmits<{
-  step: [edge: FrameEdge, step: 1 | -1]
-  resize: [columns: number, rows: number]
-  'set-settings': [change: FrameSettings]
-  'reset-progress': []
-  settle: []
   /** `asked` was heard: the popover is open. */
   opened: []
   /** The popover is kept at this place through a turn, or is closed. */
   held: [place: Record<string, string> | undefined]
-  rename: [name: string]
-  'save-maker-name': [name: string]
-  'set-technique': [technique: Technique]
-  'set-setting': [id: string, value: number]
-  'replace-bead': [beadId: string]
-  'move-row': [delta: number]
-  'toggle-row-highlight': []
 }>()
 
 const { t } = useI18n()
@@ -74,18 +61,7 @@ function onTool(item: FrameToolItem) {
   item.run()
 }
 
-/** The question comes up with the popover gone (StackingOrder card, ticket 1247). */
-function onResetProgress() {
-  menu.value?.close()
-  emit('reset-progress')
-}
-
-/** So does Replace bead?, once the picker that asked has handed its focus back. */
-async function onReplaceBead(beadId: string) {
-  await nextTick()
-  menu.value?.close()
-  emit('replace-bead', beadId)
-}
+const popoverActions = computed(() => closingBeforeQuestions(props.actions, () => menu.value?.close()))
 </script>
 
 <template>
@@ -106,23 +82,12 @@ async function onReplaceBead(beadId: string) {
     <FramePopover
       :project="project"
       :frame="frame"
+      :actions="popoverActions"
       :items="items"
       :deps="deps"
       :row-highlight="rowHighlight"
       :row-press="rowPress"
       @tool="onTool"
-      @step="(edge, step) => emit('step', edge, step)"
-      @resize="(columns, rows) => emit('resize', columns, rows)"
-      @set-settings="emit('set-settings', $event)"
-      @reset-progress="onResetProgress"
-      @settle="emit('settle')"
-      @rename="emit('rename', $event)"
-      @save-maker-name="emit('save-maker-name', $event)"
-      @set-technique="emit('set-technique', $event)"
-      @set-setting="(id, value) => emit('set-setting', id, value)"
-      @replace-bead="onReplaceBead"
-      @move-row="emit('move-row', $event)"
-      @toggle-row-highlight="emit('toggle-row-highlight')"
     />
   </MenuButton>
 </template>

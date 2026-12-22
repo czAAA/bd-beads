@@ -7,6 +7,7 @@ import type { Project } from '../domain/project'
 import { frameOutsetPx } from '../rendering/rulerScale'
 import { paintAt } from './layers'
 import { withLayers } from './layerFields'
+import { spyFrameActions } from './frameActions'
 
 const moth = createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', name: 'Moth', size: { width: 12, height: 12, unit: 'beads' } })
 
@@ -25,6 +26,6 @@ export const marginSheetHost = (zoom: number) =>
       const sheet = { left: 0, top, width: beads.width + 2 * band, height: beads.height + 2 * band }
       const anchor = { box: { left: band - outset, top: top + band - outset, width: beads.width + 2 * outset, height: beads.height + 2 * outset }, sheet, band, viewport: { width: sheet.width, height: top + sheet.height } }
       // The sheet's popups sit in the app shell, outside its scale.
-      return () => h('div', { class: 'app-shell', style: { position: 'relative', overflowX: 'auto', width: '100%', height: `${top + sheet.height + 32}px` } }, [h(MarginSheet, { project, frame: frameIdIn(project), anchor, editing: false, pressing: false })])
+      return () => h('div', { class: 'app-shell', style: { position: 'relative', overflowX: 'auto', width: '100%', height: `${top + sheet.height + 32}px` } }, [h(MarginSheet, { project, frame: frameIdIn(project), actions: spyFrameActions(), anchor, editing: false, pressing: false })])
     },
   })

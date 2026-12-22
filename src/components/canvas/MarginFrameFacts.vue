@@ -15,22 +15,18 @@ import AppSwitch from '../ui/AppSwitch.vue'
 import MarginBeadCell from './MarginBeadCell.vue'
 import type { FactsForm } from './marginForms'
 import { rowWidth } from './rowFit'
+import type { FrameActions } from './frameActions'
 
 // What weaving reads, on the margin sheet's one-line foot (MarginSheet card, Calmer sheet; ticket 1258): the size in
 // beads then in cm as plain facts, the Bead's chip, the lettered legend and Letters with its switch. It only asks.
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: Pick<FrameActions, 'replaceBead' | 'setLetters'>
   /** The forms the foot allows, best first. */
   forms: readonly FactsForm[]
   /** The foot's room for them, in the sheet's drafting px; Infinity beside Row progress, which was fitted to them. */
   room: number
-}>()
-
-const emit = defineEmits<{
-  /** Asks to Replace Bead with this one, as the Frame popover's Bead pickers do (ticket 1015). */
-  'replace-bead': [beadId: string]
-  'set-letters': [on: boolean]
 }>()
 
 const { t, locale } = useI18n()
@@ -106,14 +102,14 @@ defineExpose({ words })
         <span data-testid="margin-estimate">{{ estimate }}</span>
       </template>
     </span>
-    <MarginBeadCell v-if="shows.bead && bead" :bead="bead" @pick="emit('replace-bead', $event)" />
+    <MarginBeadCell v-if="shows.bead && bead" :bead="bead" @pick="actions.replaceBead" />
     <span v-if="shownLegend.length" class="margin-facts__legend" role="img" :aria-label="legendLabel" data-testid="margin-legend">
       <LetterDisc v-for="color in shownLegend" :key="color.hex" class="margin-facts__disc" :hex="color.hex" :letter="color.letter" aria-hidden="true" />
       <span v-if="moreColors" class="margin-facts__more" aria-hidden="true" data-testid="margin-legend-more">+{{ moreColors }}</span>
     </span>
     <span v-if="shows.letters" class="margin-facts__letters">
       <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>
-      <AppSwitch :model-value="lettersOn(project, frame)" :label="t.frame.lettersLabel" data-testid="margin-letters" @update:model-value="emit('set-letters', $event)" />
+      <AppSwitch :model-value="lettersOn(project, frame)" :label="t.frame.lettersLabel" data-testid="margin-letters" @update:model-value="actions.setLetters" />
     </span>
   </div>
 </template>

@@ -13,11 +13,12 @@ import { designSizes, STARTER_BEAD_ID, starterById, starterProject } from './dom
 import { loadProjects, saveProjects } from './services/libraryStore'
 import { hoverBead, pressBead } from './testUtils/beads'
 import { pickColor, pressBar, selectAll } from './testUtils/pill'
-import { frameIdOf, frameOf } from './domain/layerRecord'
+import { frameById, frameIdOf, frameOf } from './domain/layerRecord'
 import { coversOf } from './domain/sheets'
-import { rowProgressOf } from './domain/rowProgress'
+import { rowProgressOf, rowProgressPosition } from './domain/rowProgress'
 import { frameSheetOf, withLayers } from './testUtils/layerFields'
 import { defaultColorOf } from './testUtils/defaultColors'
+import { firstOf, SECOND, twoFrames } from './testUtils/twoFrames'
 
 /** Edit Frame's wiring (tickets 233, 417, ADRs 0026, 0046, 0054): each control reaches the flow once. Its rules live in
  * `useFrameFlow`, `FramePanel` and `changeFrame`'s tests, one level each (ticket 0599, docs/testing.md). */
@@ -347,6 +348,22 @@ describe('the margin sheet (ticket 0657, MarginSheet card)', () => {
     await wrapper.get('[data-testid="margin-progress-next"]').trigger('click')
     await flushPromises()
     expect(wrapper.get('[data-testid="margin-progress-compact-position"] .row-progress__count-short').text()).toBe('2/2')
+  })
+
+  it('acts on the Frame whose sheet was pressed, never on the other', async () => {
+    const project = twoFrames()
+    const wrapper = await mountOpen(project)
+    const second = wrapper.get(`[data-testid="margin-sheet"][data-frame="${SECOND}"]`)
+    await second.get('[data-testid="margin-progress-next"]').trigger('click')
+    await second.get('[data-testid="margin-frame-tools"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="margin-frame-tools-rotate"]').trigger('click')
+    await flushPromises()
+
+    const saved = loadProjects()[0]!
+    expect([firstOf(saved), SECOND].map((id) => rowProgressPosition(saved, id).current)).toEqual([0, 1])
+    expect(frameById(saved, firstOf(saved))).toEqual(frameById(project, firstOf(project)))
+    expect(frameById(saved, SECOND)).not.toEqual(frameById(project, SECOND))
   })
 
   it('expands the Frame from its first button, into two rails, the Tool pill kept on its edge and the Row progress strip on the sheet, and Escape goes back, each announced (tickets 1169, 1176, 1259)', async () => {

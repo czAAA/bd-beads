@@ -10,21 +10,17 @@ import { rowProgressPosition } from '../../domain/rowProgress'
 import { useI18n } from '../../i18n/useI18n'
 import RowProgressControls from './RowProgressControls.vue'
 import { PHONE_STRIP_FITS, STRIP_FIT_PROPS, stripWidth, type StripFit } from './rowProgressFit'
+import type { FrameActions } from './frameActions'
 
 // Row progress on a phone's expanded sheet (MarginSheet card, Expanded on a phone; ticket 1290): one line under the Tool
 // pill upright, the rest of the pill's row sideways, giving up its track and then shortening its counter as room runs out.
 const props = defineProps<{
   project: Project
   frame: FrameId
+  actions: Pick<FrameActions, 'moveRow' | 'resetProgress' | 'toggleRowHighlight'>
   rowHighlight?: boolean
   rowPress?: RowPress
   sideways: boolean
-}>()
-
-const emit = defineEmits<{
-  'move-row': [delta: number]
-  'reset-progress': []
-  'toggle-row-highlight': []
 }>()
 
 const { t, locale } = useI18n()
@@ -58,9 +54,9 @@ const roving = useRovingFocus(rootEl, { axis: () => 'horizontal', managesTabInde
       v-bind="STRIP_FIT_PROPS[fit]"
       :phone="way"
       testid="margin-progress"
-      @move-row="emit('move-row', $event)"
-      @reset-progress="emit('reset-progress')"
-      @toggle-row-highlight="emit('toggle-row-highlight')"
+      @move-row="actions.moveRow"
+      @reset-progress="actions.resetProgress()"
+      @toggle-row-highlight="actions.toggleRowHighlight()"
     />
   </div>
 </template>
