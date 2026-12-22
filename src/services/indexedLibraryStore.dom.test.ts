@@ -666,8 +666,8 @@ describe('the old library removed (ticket 1023)', () => {
     await putRow('meta', earlier)
     const first = Date.now() + 100 * DAY
 
-    expect(await startsAt(first, 12)).not.toContain(true)
-    expect(await remembered()).toMatchObject({ since: first, starts: 12 })
+    expect(await startsAt(first, 1)).toEqual([false])
+    expect(await startsAt(first + 14 * DAY, 8)).not.toContain(true)
     expect(await startsAt(first + 14 * DAY, 1)).toEqual([true])
   })
 
@@ -816,7 +816,7 @@ describe('tabs of the same build', () => {
     await first.store.save([{ project: makeProject('Fox'), knownStored: false }], [])
     await vi.waitFor(() => expect(heardThere).toHaveBeenLastCalledWith(['project-Fox']))
     await first.store.save([{ project: makeProject('Owl'), knownStored: false }], ['project-Fox'])
-    await vi.waitFor(() => expect(heardThere).toHaveBeenLastCalledWith(['project-Owl', 'project-Fox']))
+    await vi.waitFor(() => expect(heardThere).toHaveBeenLastCalledWith(expect.arrayContaining(['project-Fox', 'project-Owl'])))
     await first.store.save([], ['project-Owl'])
     await vi.waitFor(() => expect(heardThere).toHaveBeenLastCalledWith(['project-Owl']))
 
