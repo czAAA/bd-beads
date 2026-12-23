@@ -11,6 +11,7 @@ import type { FrameSheet } from './canvas'
 import type { FlatProject } from './flatWeave'
 import type { FrameId } from './grid'
 import type { FrameLayer, Grid, Project } from './project'
+import { motifProject } from './motifProject'
 import { parseProjectsFile, serializeProject, serializeStoredProject } from './projectFile'
 import { readProjectsFile } from '../services/projectFileCodec'
 import { gzipJson } from '../testUtils/gzipJson'
@@ -26,6 +27,7 @@ import libraryV4Weave from './fixtures/library-v4-frame-weave.json?raw'
 import libraryV4BrickBlock from './fixtures/library-v4-brick-block.json?raw'
 import projectFileV3Framed from './fixtures/project-file-v3-framed-covered.json?raw'
 import motifFileV19 from './fixtures/motif-file-v19.json?raw'
+import motifFileV21Frame from './fixtures/motif-file-v21-frame.json?raw'
 import projectFileV4 from './fixtures/project-file-v4-openbeads.json?raw'
 import projectFileV7 from './fixtures/project-file-v7-bead-copy.json?raw'
 import projectFileV9Custom from './fixtures/project-file-v9-custom-frame.json?raw'
@@ -488,6 +490,11 @@ describe('stored-data compatibility', () => {
       const opened = parseProjectsFile(motifFileV19)
       expect(opened).toMatchObject({ projects: [], motifFile: true })
       expect(opened.shelf).toEqual([expect.objectContaining({ name: 'Daisy', technique: 'peyote', gridSettings: { peyoteDrop: 2 }, cells: [{ row: 0, column: 1, color: '#3a7bd5' }, { row: 1, column: 0, color: '#e63746' }], codes: { '#e63746': { catalog: 'toho', code: '45' } } })])
+    })
+
+    it('opens a Motif file of a whole Frame with its Frame, by layout position (ticket 1459)', () => {
+      const [motif] = parseProjectsFile(motifFileV21Frame).shelf
+      expect(frameOf(motifProject(motif!, 'Rose'))).toMatchObject({ name: 'Rose', technique: 'peyote', shape: 'triangle', settings: { rounds: 3 }, quarterTurns: 1, beads: { 0: { 0: '#3a7bd5', 1: '#e63746' }, 2: { 4: '#3a7bd5' } } })
     })
 
     it('opens a version 7 file with the Bead copy of a Bead the catalog does not have, and writes it back the same (ticket 534)', () => {

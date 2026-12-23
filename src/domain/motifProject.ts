@@ -1,13 +1,14 @@
 import { beadCopy, DEFAULT_BEAD, findBead } from './beads'
 import { beadsFromColors, type BeadMap } from './canvas'
 import { createProject } from './createProject'
-import { frameChanged, type FrameChangeResult } from './changeFrame'
+import { frameChanged, type FrameChange, type FrameChangeResult } from './changeFrame'
 import { landedClear } from './frameLanding'
 import type { FrameRef, GridPosition } from './grid'
-import { withCanvas, withLayer } from './layerRecord'
+import { frameToLay, weaveOf, withBackground, withCanvas, withLayer } from './layerRecord'
 import { addUsedColor, type PaletteCodes, type PaletteIds } from './palette'
 import { lettersOfPalette, setPalette } from './paletteEdits'
 import type { Project } from './project'
+import { decodeBeads } from './projectEncoding'
 import { motifBlock, motifSize, type Motif } from './shelf'
 
 /** Its Palette is exactly the colors `used`, in their exact hex with their codes. */
@@ -27,21 +28,38 @@ function beadsProject(head: Pick<Motif, 'technique' | 'gridSettings' | 'beadId' 
   return { ...rest, palette: [...ids], paletteLetters: lettersOfPalette(ids, undefined), ...(Object.keys(codes).length > 0 ? { paletteCodes: codes } : {}) }
 }
 
-/** One Canvas, no Frame; reference images and Row progress are none. */
+/** A Motif of a whole Frame has that Frame, laid as it was, on an empty Canvas; any other is one Canvas, no Frame.
+ * Reference images and Row progress are none. */
 export function motifProject(motif: Motif, name: string): Project {
-  return beadsProject(motif, motif.cells.map((cell) => cell.color), beadsFromColors(motifBlock(motif).colors), name)
+  const used = motif.cells.map((cell) => cell.color)
+  const { frame } = motif
+  if (!frame) return beadsProject(motif, used, beadsFromColors(motifBlock(motif).colors), name)
+  const blank = beadsProject({ ...motif, technique: frame.technique, gridSettings: frame.techniqueSettings ?? {} }, used, {}, name)
+  const centre = { row: Math.floor(frame.rows / 2), column: Math.floor(frame.columns / 2) }
+  const placed = placedMotif(blank, motif, centre, frameToLay(blank))
+  return placed.kind === 'changed' ? placed.project : blank
+}
+
+function motifPlacement(motif: Motif, centre: GridPosition): FrameChange {
+  const { frame } = motif
+  if (!frame) {
+    const { rows, columns } = motifSize(motif)
+    return { place: { frame: { rows, columns }, centre, weave: { technique: motif.technique, techniqueSettings: motif.gridSettings }, beads: beadsFromColors(motifBlock(motif).colors) } }
+  }
+  const laid = { centre, weave: weaveOf(frame), beads: decodeBeads(frame.encodedBeads), quarterTurns: frame.quarterTurns ?? 0 }
+  return frame.shape ? { custom: { shape: frame.shape, settings: frame.settings ?? {}, ...laid } } : { place: { frame: { rows: frame.rows, columns: frame.columns }, ...laid } }
 }
 
 /** Round a Canvas position, or the nearest place clear of every other Frame's margin. Its colors join the Palette in
  * their exact hex with their codes. Refused as any new Frame is. */
 export function placedMotif(project: Project, motif: Motif, centre: GridPosition, ref: FrameRef): FrameChangeResult {
-  const { rows, columns } = motifSize(motif)
-  const beads = beadsFromColors(motifBlock(motif).colors)
-  const weave = { technique: motif.technique, techniqueSettings: motif.gridSettings }
-  const placed = frameChanged(project, { place: { frame: { rows, columns }, centre, weave, beads } }, ref)
+  const placement = motifPlacement(motif, centre)
+  const placed = frameChanged(project, placement, ref)
   if (placed.kind !== 'changed') return placed
   const bead = motif.bead ?? findBead(motif.beadId)
-  const dressed = bead ? withLayer(placed.project, ref, { bead }) : placed.project
+  const { name, background } = motif.frame ?? {}
+  const beaded = bead ? withLayer(placed.project, ref, { bead }) : placed.project
+  const dressed = background === undefined ? beaded : withBackground(beaded, ref, background)
   let ids: PaletteIds = dressed.palette
   let codes: PaletteCodes = {}
   for (const color of new Set(motif.cells.map((cell) => cell.color))) {
@@ -50,7 +68,8 @@ export function placedMotif(project: Project, motif: Motif, centre: GridPosition
     codes = { ...codes, ...joined.codes }
   }
   // Laid again at its Bead's size, so it lies round the centre as a Starter's does.
-  const again = bead ? frameChanged(dressed, { place: { frame: { rows, columns }, centre, weave, beads } }, ref) : { kind: 'changed' as const, project: dressed }
+  const again = bead ? frameChanged(dressed, placement, ref) : { kind: 'changed' as const, project: dressed }
   if (again.kind !== 'changed') return again
-  return { kind: 'changed', project: setPalette(landedClear(again.project, ref), ids, codes) }
+  const named = name ? withLayer(again.project, ref, { name }) : again.project
+  return { kind: 'changed', project: setPalette(landedClear(named, ref), ids, codes) }
 }

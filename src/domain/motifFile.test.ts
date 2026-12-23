@@ -2,7 +2,10 @@
 import { describe, expect, it } from 'vitest'
 import { createProject } from './createProject'
 import { colorsInFrame } from './canvas'
-import { frameById, frameIdOf, framesOf, firstFrameId, heldWeave, layerOf, projectNameOf, beadsOfLayer, withLayer } from './layerRecord'
+import { frameChanged } from './changeFrame'
+import type { FrameRef } from './grid'
+import type { FrameLayer, Project } from './project'
+import { frameById, frameIdOf, framesOf, firstFrameId, heldWeave, layerOf, projectNameOf, beadsOfLayer, withBackground, withFrameFields, withLayer } from './layerRecord'
 import { motifFileName, parseProjectsFile, serializeLibrary, serializeMotifs, shelfFileName } from './projectFile'
 import { frameMotif, MAX_MOTIF_BEADS, mergeShelves, motifFitsShelf, motifOf, type Motif } from './shelf'
 import { motifProject, placedMotif } from './motifProject'
@@ -98,7 +101,7 @@ describe('a Motif as a Project', () => {
     const block = copyLayerSelection(painted, { top: 0, left: 0, rows: 2, columns: 3, layer: ref })!
     expect(motifOf(painted, ref, block, { id: 'f', name: 'Frame', addedAt: 5 }).cells).toEqual(read!.cells)
     const project = motifProject(read!, 'Frame')
-    expect(colorsInFrame(beadsOfLayer(project, 'canvas'), { row: 0, column: 0, rows: 2, columns: 3 })).toEqual([[null, EXACT, null], [CODED, null, EXACT]])
+    expect(colorsInFrame(beadsOfLayer(project, firstFrameId(project))!, { row: 0, column: 0, rows: 2, columns: 3 })).toEqual([[null, EXACT, null], [CODED, null, EXACT]])
   })
 
   it('exports a Frame over the Shelf’s caps and opens it as a Project, cell by cell', () => {
@@ -110,7 +113,72 @@ describe('a Motif as a Project', () => {
     const [read] = parseProjectsFile(serializeMotifs([big])).shelf
     expect(read!.cells).toEqual(big.cells)
     expect(motifFitsShelf(read!)).toBe(false)
-    expect(Object.keys(beadsOfLayer(motifProject(read!, 'Frame'), 'canvas'))).toHaveLength(200)
+    const project = motifProject(read!, 'Frame')
+    expect(beadsOfLayer(project, firstFrameId(project))).toEqual(beads)
+  })
+})
+
+describe('a Motif of a whole Frame (ticket 1459)', () => {
+  const settings = { topWidth: 9, fringeLength: 12, fringeStyle: 'v' as const }
+  function earring() {
+    const base = createProject({ technique: 'loom', beadId: 'miyuki/delica/11-0' })
+    const ref = frameIdOf({ id: 'earring' })
+    const beads = Object.fromEntries(Array.from({ length: 80 }, (_row, row) => [row, Object.fromEntries(Array.from({ length: 40 }, (_column, column) => [column, column % 2 ? EXACT : CODED]))]))
+    const custom = { shape: 'fringeEarring' as const, settings, centre: { row: 3, column: 3 }, beads, quarterTurns: 1 as const }
+    // Laid twice, as the app does: the first time its Technique's cell is not known yet.
+    const first = frameChanged(base, { custom }, ref)
+    const placed = first.kind === 'changed' ? frameChanged(first.project, { custom }, ref) : first
+    if (placed.kind !== 'changed') throw new Error('not placed')
+    const project = withRowProgress(withBackground(withLayer(placed.project, ref, { name: 'Rose' }), ref, '#112233'), ref)
+    return { project, ref, frame: frameById(project, ref)! }
+  }
+  const withRowProgress = (project: Project, ref: FrameRef) => withFrameFields(project, { rowProgress: 2 }, ref)
+  const handedOver = () => {
+    const { project, ref, frame } = earring()
+    const made = frameMotif(project, ref, { id: 'f', name: 'Frame Rose', addedAt: 5 })!
+    const [read] = parseProjectsFile(serializeMotifs([made])).shelf
+    return { made, read: read!, frame }
+  }
+  const look = ({ shape, settings, technique, techniqueSettings, rows, columns, quarterTurns, beads, beadId, background, name }: FrameLayer) => ({ shape, settings, technique, techniqueSettings, rows, columns, quarterTurns, beads, beadId, background, name })
+
+  it('opens as a Project with the same Frame: shape, settings, turn, Bead, background and every bead, no Row progress', () => {
+    const { made, read, frame } = handedOver()
+    expect(read).toEqual(made)
+    const project = motifProject(read, 'Frame Rose')
+    const opened = frameById(project, firstFrameId(project))!
+    expect(framesOf(project)).toHaveLength(1)
+    expect(look(opened)).toEqual(look(frame))
+    expect(opened.rowProgress).toBe(0)
+    expect(beadsOfLayer(project, 'canvas')).toEqual({})
+    expect(projectNameOf(project)).toBe('Frame Rose')
+  })
+
+  it('is added to another Project as the same Frame', () => {
+    const { read, frame } = handedOver()
+    const ref = frameIdOf({ id: 'added' })
+    const placed = placedMotif(createProject({ technique: 'peyote', beadId: 'toho-cube-1.5mm' }), read, { row: 5, column: 5 }, ref)
+    expect(placed.kind === 'changed' && look(frameById(placed.project, ref)!)).toEqual(look(frame))
+  })
+
+  it('joins a Shelf that holds the same beads without their Frame, and is skipped where it is held whole', () => {
+    const { read } = handedOver()
+    const { frame: _frame, ...bare } = read
+    expect(mergeShelves([bare], [read], 'merge').shelf).toHaveLength(2)
+    expect(mergeShelves([read], [{ ...read, id: 'again', frame: { ...read.frame!, name: 'Lily' } }], 'merge').skipped).toHaveLength(1)
+  })
+
+  it.each([
+    ['a shape this build does not know', { shape: 'moebius' }],
+    ['a Technique it does not know', { technique: 'macrame' }],
+    ['a Technique its shape is not woven in', { shape: 'triangle' }],
+    ['no size', { rows: 0 }],
+    ['more beads than open', { encodedBeads: { colors: [EXACT], rows: { 0: '0:1x9000000000' } } }],
+    ['damaged beads', { encodedBeads: { colors: [EXACT], rows: { 0: 7 } } }],
+  ])('keeps its beads alone when its Frame has %s', (_label, damage) => {
+    const { read } = handedOver()
+    const text = JSON.stringify({ kind: 'openbeads/motif', version: 21, motifs: [{ ...read, frame: { ...read.frame, ...damage } }] })
+    const { frame: _frame, ...bare } = read
+    expect(parseProjectsFile(text).shelf).toEqual([bare])
   })
 })
 

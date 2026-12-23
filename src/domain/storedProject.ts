@@ -302,7 +302,7 @@ function catalogCopy(beadId: string): Bead | undefined {
 
 /** Only the settings its Technique holds; an earlier version's reader has already lifted its Brick block into the
  * map (flatWeave.ts). */
-function readWeave(technique: Technique, { techniqueSettings, staggerStart }: FlatWeave): Weave {
+export function readWeave(technique: Technique, { techniqueSettings, staggerStart }: FlatWeave): Weave {
   return weaveOf({ technique, ...(isSettingsMap(techniqueSettings) ? { techniqueSettings } : {}), ...(typeof staggerStart === 'number' ? { staggerStart } : {}) })
 }
 

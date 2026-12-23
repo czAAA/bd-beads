@@ -89,7 +89,7 @@ function rowRunsOf(cells: Record<number, string>): RowRuns {
   return runs
 }
 
-function encodeBeads(beads: BeadMap): EncodedBeads {
+export function encodeBeads(beads: BeadMap): EncodedBeads {
   const colors: string[] = []
   const slotByColor = new Map<string, number>()
   const rows: Record<string, string> = {}
@@ -184,8 +184,7 @@ function decodeRow(entry: string, colors: readonly string[]): { cells: Record<nu
   return { cells, runs, inOrder: [...new Set([...ahead, ...behind])] }
 }
 
-/** What it reads on the way is kept, so a huge layer just opened is not walked again for it. @internal Its test
- * reads a layer's encoding back; the app reads it through `decodeProject`. */
+/** What it reads on the way is kept, so a huge layer just opened is not walked again for it. */
 export function decodeBeads({ colors, rows }: EncodedBeads): BeadMap {
   const beads: BeadMap = {}
   let count = 0
