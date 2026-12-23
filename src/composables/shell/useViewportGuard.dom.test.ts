@@ -25,6 +25,8 @@ describe('useViewportGuard', () => {
   afterEach(() => {
     const focused = document.activeElement
     if (focused instanceof HTMLElement) focused.blur()
+    // Unmounted while the visual viewport is still stubbed: unmounting takes its listeners off that shared object.
+    wrapper.unmount()
     vi.useRealTimers()
     vi.unstubAllGlobals()
     scrollTo.mockClear()

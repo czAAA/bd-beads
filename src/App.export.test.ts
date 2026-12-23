@@ -27,10 +27,6 @@ beforeEach(() => {
   saveProjects([project])
 })
 
-function mountApp() {
-  return mount(App)
-}
-
 /** The PNG and PDF buttons are in the Export panel (tickets 0652, 1222). */
 async function openExportMenu(wrapper: ReturnType<typeof mount>) {
   await openPanel(wrapper, 'strip-export')
@@ -38,7 +34,7 @@ async function openExportMenu(wrapper: ReturnType<typeof mount>) {
 
 describe('App PNG and PDF export (tickets 73, 74)', () => {
   it('hands over the open Project as a PNG named for it', async () => {
-    const wrapper = mountApp()
+    const wrapper = mount(App)
     await openExportMenu(wrapper)
 
     await wrapper.find('[data-testid="export-png"]').trigger('click')
@@ -53,7 +49,7 @@ describe('App PNG and PDF export (tickets 73, 74)', () => {
   })
 
   it("hands over the open Project as a PDF, with the labels in the app's language", async () => {
-    const wrapper = mountApp()
+    const wrapper = mount(App)
     await openExportMenu(wrapper)
 
     await wrapper.find('[data-testid="export-pdf"]').trigger('click')
@@ -70,7 +66,7 @@ describe('App PNG and PDF export (tickets 73, 74)', () => {
 
 describe('App library export (ticket 385)', () => {
   it('hands over the whole library from the Projects library', async () => {
-    const wrapper = mountApp()
+    const wrapper = mount(App)
     await openSavedProjects(wrapper)
 
     await wrapper.get('[data-testid="library-export-all"]').trigger('click')
@@ -80,7 +76,7 @@ describe('App library export (ticket 385)', () => {
 
 describe('App empty, loading and failed states (ticket 158)', () => {
   it('offers Save Project file as the way out when a save fails, handing over the open Project', async () => {
-    const wrapper = mountApp()
+    const wrapper = mount(App)
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('full', 'QuotaExceededError')
     })
@@ -102,7 +98,7 @@ describe('App empty, loading and failed states (ticket 158)', () => {
 describe('App save ring (ticket 0796)', () => {
   it('shows over a Project well behind its file, and its press runs Save, which hides it', async () => {
     localStorage.setItem('openbeads:since-file', JSON.stringify({ [project.id]: { beads: 164, lastFileAt: Date.now() } }))
-    const wrapper = mountApp()
+    const wrapper = mount(App)
     await flushPromises()
 
     // At the drawing area's top-right under Export (ticket 1111), not on the strip.
