@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-23",
+  "kind": "fixed",
+  "line": {
+    "en": "One damaged Project no longer keeps the others from opening",
+    "ru": "Один повреждённый проект больше не мешает открыть остальные",
+    "uk": "Один пошкоджений проєкт більше не заважає відкрити решту",
+    "be": "Адзін пашкоджаны праект больш не перашкаджае адкрыць астатнія",
+    "zh": "一个项目损坏后，其他项目仍可正常打开",
+    "es": "Un proyecto dañado ya no impide abrir los demás",
+    "pl": "Jeden uszkodzony projekt nie blokuje już otwierania pozostałych"
+  }
+}

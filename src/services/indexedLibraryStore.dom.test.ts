@@ -116,10 +116,20 @@ const putRecord = (record: object) => putRow('projects', record)
 
 const newerRecord = (id: string) => ({ id, format: RECORD_FORMAT + 1, stored: '{"future":true}', stamp: 'x', summary: null })
 
+const damagedRecord = (id: string) => ({ id, format: RECORD_FORMAT, stored: JSON.stringify({ id, technique: 'loom' }), stamp: 'x', summary: null })
+
+/** A Project whose Canvas lost its beads: it still has a summary, and does not decode. */
+function undecodable(id: string, updatedAt?: number) {
+  const encoded = encodeProject({ ...makeProject('Damaged', updatedAt), id })
+  return { ...encoded, layers: encoded.layers.map(({ encodedBeads: _lost, ...layer }) => layer) }
+}
+
+const undecodableRecord = (id: string) => ({ ...damagedRecord(id), stored: JSON.stringify(undecodable(id)) })
+
 /** The old library with the Project `id` damaged: its Technique is known, its beads are gone. */
-function damageInOldLibrary(id: string): void {
+function damageInOldLibrary(id: string, damaged: object = { id, technique: 'loom' }): void {
   const library = JSON.parse(localStorage.getItem(STORAGE_KEY)!) as { patterns: { id: string }[] }
-  const patterns = library.patterns.map((stored) => (stored.id === id ? { id, technique: 'loom' } : stored))
+  const patterns = library.patterns.map((stored) => (stored.id === id ? damaged : stored))
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...library, patterns }))
 }
 
@@ -305,6 +315,67 @@ describe('the library in IndexedDB', () => {
 
     const rows = await records()
     expect(rows.find((row) => row.id === 'project-Newer')).toEqual(newerRecord('project-Newer'))
+  })
+
+  describe('with a damaged Project among the records (ticket 1457)', () => {
+    /** Damage the summary shows, and damage only decoding finds. */
+    const DAMAGES = [
+      ['without its layers', damagedRecord],
+      ['with a layer that does not decode', undecodableRecord],
+    ] as const
+
+    it.each(DAMAGES)('lists every other Project and leaves the one %s as it is while they are saved and removed', async (_label, damagedOf) => {
+      const damaged = damagedOf('project-Hen')
+      const { store } = await startTab()
+      await store.save([makeProject('Fox'), makeProject('Owl')].map((project) => ({ project, knownStored: false })), [])
+      await putRecord(damaged)
+
+      const { store: next, answered } = await startTab()
+      const opened = next.open(() => false)
+      expect(answered).toBe('ready')
+      expect(names(opened.projects)).toEqual(['project-Fox', 'project-Owl'])
+      expect(opened.sealed).toEqual([])
+
+      await next.save([{ project: makeProject('Fox', 1_800_000_000_000), knownStored: true }], ['project-Owl'])
+      expect((await records()).find((row) => row.id === 'project-Hen')).toEqual(damaged)
+      expect(await projectsAtNextStart()).toEqual(['project-Fox'])
+    })
+
+    it('rereads the other Projects in another tab and leaves the damaged one out', async () => {
+      const { store: here } = await startTab()
+      const { store: there } = await startTab()
+      await there.save([{ project: makeProject('Fox'), knownStored: false }], [])
+      await putRecord(damagedRecord('project-Hen'))
+
+      const all = await here.reread([], () => false)
+      const named = await here.reread([], () => false, ['project-Fox', 'project-Hen'])
+
+      for (const fresh of [all, named]) {
+        expect(names(fresh.changed)).toEqual(['project-Fox'])
+        expect(fresh.gone).toEqual([])
+      }
+    })
+
+    it('starts with no Projects where the only record is damaged, which is still counted', async () => {
+      await startTab()
+      await putRecord(damagedRecord('project-Hen'))
+
+      const next = createBrowserLibraryStore()
+      expect(await next.count()).toBe(1)
+      expect(await next.start()).toBe('ready')
+      expect(next.open(() => false)).toEqual({ projects: [], sealed: [] })
+    })
+
+    it('is replaced by a readable copy of the same Project, as an import of its Project file brings', async () => {
+      await startTab()
+      await putRecord(damagedRecord('project-Hen'))
+      const { store } = await startTab()
+      store.open(() => false)
+
+      await store.save([{ project: makeProject('Hen'), knownStored: false }], [])
+
+      expect(await projectsAtNextStart()).toEqual(['project-Hen'])
+    })
   })
 
   it.each(Array.from({ length: RECORD_FORMAT }, (_none, index) => index + 1))('opens a record of format %i from the stored-data fixtures as the Project it holds', async (format) => {
@@ -563,6 +634,33 @@ describe('the copy of the old library', () => {
 
     expect(await projectsAtNextStart()).toEqual(['project-Fox'])
   })
+
+  it('opens the other Projects of an old library holding a damaged one, whose record is left as it is (ticket 1457)', async () => {
+    saveProjects([makeProject('Fox'), makeProject('Owl')])
+    damageInOldLibrary('project-Owl')
+    const before = localStorage.getItem(STORAGE_KEY)
+
+    const { store, answered } = await startTab()
+    expect(answered).toBe('ready')
+    expect(names(store.open(() => false).projects)).toEqual(['project-Fox'])
+    const copied = (await records()).find((row) => row.id === 'project-Owl')
+    expect(copied).toBeDefined()
+
+    await store.save([], ['project-Fox'])
+    expect(await projectsAtNextStart()).toEqual([])
+    expect(await records()).toEqual([copied])
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(before)
+  })
+
+  it('does not write a damaged Project over the readable record of a device that lost its localStorage', async () => {
+    const { store } = await startTab()
+    await store.save([{ project: makeProject('Fox'), knownStored: false }], [])
+    localStorage.clear()
+    saveProjects([makeProject('Fox')])
+    damageInOldLibrary('project-Fox', undecodable('project-Fox', 1_800_000_000_000))
+
+    expect(await projectsAtNextStart()).toEqual(['project-Fox'])
+  })
 })
 
 describe('the old library taken in', () => {
@@ -599,6 +697,14 @@ describe('the old library taken in', () => {
 
     expect(lastSaved(opened!)).toBe(1_800_000_000_000)
     expect(others).toEqual([])
+  })
+
+  it('does not write a newer damaged copy of a Project over its readable record (ticket 1457)', async () => {
+    oldKeyHolds(fox(1_700_000_000_000))
+    await startTab()
+    damageInOldLibrary('project-Fox', undecodable('project-Fox', 1_800_000_000_000))
+
+    expect(await projectsAtNextStart()).toEqual(['project-Fox'])
   })
 
   it('leaves a record of a format it does not know alone', async () => {
@@ -815,6 +921,26 @@ describe('the old library removed (ticket 1023)', () => {
 
     expect(await startsAt(late(), 12)).not.toContain(true)
     expect(localStorage.getItem(STORAGE_KEY)).toBe(damaged)
+  })
+
+  it('keeps an old library holding a Project that has a summary but does not decode (ticket 1457)', async () => {
+    oldKeyHolds(fox(), makeProject('Owl'))
+    damageInOldLibrary('project-Owl', undecodable('project-Owl'))
+    const damaged = localStorage.getItem(STORAGE_KEY)
+    await startCounted()
+
+    expect(await startsAt(late(), 12)).not.toContain(true)
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(damaged)
+  })
+
+  it('keeps the old library while the record of one of its Projects is damaged (ticket 1457)', async () => {
+    oldKeyHolds(fox())
+    await startCounted()
+    const [row] = await records()
+    await putRecord({ ...row!, stored: JSON.stringify(undecodable('project-Fox')) })
+
+    expect(await startsAt(late(), 12)).not.toContain(true)
+    expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull()
   })
 
   it('keeps an old library holding a Project of a Technique this build does not know', async () => {

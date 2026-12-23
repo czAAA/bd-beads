@@ -11,7 +11,7 @@ import {
   type EncodedProject,
 } from '../domain/projectEncoding'
 import { liftFlatWeave, renamedBrickBlock, type SavedProject } from '../domain/flatWeave'
-import { projectSummaryOf, type ProjectSummary, type SealedProject } from '../domain/sealedProject'
+import { gated, projectSummaryOf, type ProjectSummary, type SealedProject } from '../domain/sealedProject'
 
 /** The old library: one value holding every Project. */
 export const STORAGE_KEY = 'openbeads:patterns'
@@ -145,6 +145,20 @@ export function heldFromRecord(record: StoredRecord, keepSealed: (summary: Proje
   // Kept as stored, so the next stamp of it is this record's and it isn't taken for a change.
   keepStoredJson(project, json)
   return project
+}
+
+/** Undefined for a damaged Project: one with no summary, or that doesn't decode.
+ * shortcut: one over the size gate is taken for readable, since decoding it can freeze the page; decode it off the main
+ * thread when a damaged one that large turns up. */
+export function readableSummaryOf(json: string): ProjectSummary | undefined {
+  try {
+    const encoded = JSON.parse(json) as EncodedProject
+    const summary = projectSummaryOf(encoded)
+    if (summary && !gated(summary)) normalizeProject(decodeProject(encoded))
+    return summary
+  } catch {
+    return undefined
+  }
 }
 
 /** Its stored JSON is kept as its encoding, so the next save doesn't encode it again. */
