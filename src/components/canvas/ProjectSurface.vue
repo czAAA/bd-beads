@@ -188,7 +188,6 @@ function viewProps(view: { project: Project; zoom: number; scroll: Scroll }): ty
     get: (target, key) => (key === 'project' ? view.project : key === 'scroll' ? view.scroll : key === 'zoom' ? view.zoom : Reflect.get(target, key)),
   })
 }
-const drawnProps = viewProps({ get project() { return drawnProject.value }, get zoom() { return props.zoom }, get scroll() { return drawnScroll.value } })
 
 /** The expanded one, else the first, so the expanded sheet and everything laid by the Frame's line follow the Frame
  * expanded. */
@@ -517,7 +516,7 @@ function underSheet({ x, y }: { x: number; y: number }): boolean {
   if (x < chrome.left || y < chrome.top || x > width - chrome.right || y > height - chrome.bottom) return true
   return frameRulers.value.headers.some((held) => x >= held.x && y >= held.y && x < held.x + held.width && y < held.y + held.height)
 }
-const pointer = useSurfacePointer({ props: drawnProps, emit, root: rootEl, pickChipEl, size, surface, tableView, frameViewOf, marksShown, refuse: marginCue.refuse, underSheet })
+const pointer = useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size, surface, tableView, frameViewOf, marksShown, refuse: marginCue.refuse, underSheet })
 const { handlers, surfaceClass, cursorStyle, penPointer, pickChip, pressMoveHandle, pressAreaGrip, opensToolbox } = pointer
 const { t } = useI18n()
 const beadColors = useBeadColorsList()
