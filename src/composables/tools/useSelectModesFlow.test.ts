@@ -227,6 +227,19 @@ describe('Framing', () => {
     expect(spies.openExport).toHaveBeenCalledOnce()
   })
 
+  it.each(['frame', 'export'] as const)('started from %s in Paste mode ends it: the next drag makes the Frame and pastes nothing', (start) => {
+    const { flow, harness, gesture, spies, select, drag } = setup()
+    select()
+    flow.onCopy()
+    flow.onSelectFrame(start)
+    expect(gesture.pasteProjectionActive.value).toBe(false)
+
+    drag(from, to)
+    expect(spies.setFrame).toHaveBeenCalledExactlyOnceWith(dragged)
+    expect(beadColorAt(harness.project, from.row, from.column)).toBeNull()
+    expect(spies.openExport).toHaveBeenCalledTimes(start === 'export' ? 1 : 0)
+  })
+
   it.each<[string, (all: ReturnType<typeof setup>) => void]>([
     ['another tool', ({ flow }) => flow.onSelectTool('paint')],
     ['a color picked into Paint', ({ tools }) => tools.onSelectColor('blue')],

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-23",
+  "kind": "fixed",
+  "line": {
+    "en": "Select a frame works while a copy waits to be pasted: your next drag makes the Frame and pastes nothing",
+    "ru": "Выделение рамки работает, даже когда копия ждёт вставки: следующее движение по холсту создаёт рамку и ничего не вставляет",
+    "uk": "Виділення рамки працює, навіть коли копія чекає на вставлення: наступний рух по полотну створює рамку й нічого не вставляє",
+    "be": "Вылучэнне рамкі працуе, нават калі копія чакае ўстаўкі: наступны рух па палатне стварае рамку і нічога не ўстаўляе",
+    "zh": "副本等待粘贴时也能框选边框：下一次拖动会创建边框，不会粘贴任何内容",
+    "es": "Seleccionar un marco funciona aunque haya una copia por pegar: el siguiente arrastre crea el marco y no pega nada",
+    "pl": "Zaznaczanie ramki działa, nawet gdy kopia czeka na wklejenie: następne przeciągnięcie tworzy ramkę i niczego nie wkleja"
+  }
+}
