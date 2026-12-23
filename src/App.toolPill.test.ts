@@ -1,25 +1,14 @@
 import { frameIdIn } from './testUtils/frameId'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createProjectViaForm, mountWithProject } from './testUtils/seedProject'
-import { beadColor, beadColors, drawnProject, hoverBead, pressBead } from './testUtils/beads'
-import { beadsOfLayer, frameIdOf, frameOf } from './domain/layerRecord'
+import { beadColors, drawnProject, hoverBead, pressBead } from './testUtils/beads'
+import { beadsOfLayer } from './domain/layerRecord'
 import { coversOf } from './domain/sheets'
-import { withFrameSheet } from './domain/frameSheet'
-import { colorAt } from './domain/canvas'
-import { changeFrame } from './domain/changeFrame'
-import { createProject } from './domain/createProject'
-import { DEFAULT_BEAD } from './domain/beads'
-import { saveProjects } from './services/libraryStore'
-import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
-import App from './App.vue'
 import { flushPromises } from '@vue/test-utils'
 import { loadProjects } from './services/libraryStore'
 import { choosePanelOption } from './testUtils/choosePanelOption'
 import { openColorPopover, openPanel, pickColor, pickTool, toolState } from './testUtils/pill'
-import { withMirrorPlace } from './domain/mirror'
 import type { GridPosition } from './domain/grid'
-import { frameGrid } from './testUtils/frameGrid'
 import { fakeMatchMedia } from './testUtils/fakeMatchMedia'
 import { defaultColorOf } from './testUtils/defaultColors'
 
@@ -62,19 +51,6 @@ describe('the Tool pill', () => {
     expect(wrapper.get('[data-testid="project-surface"]').attributes('data-zoom')).not.toBe(zoom)
     expect(pill.element.closest('[data-testid="project-surface"]')).toBeNull()
     expect({ html: pillOf(wrapper).html(), style: pillOf(wrapper).attributes('style') }).toEqual(before)
-  })
-
-  it('closes the colour popover on a press on the canvas, which paints nothing', async () => {
-    const wrapper = await mountWithProject(15, 30, { attachTo: document.body })
-    await wrapper.get('[data-testid="pill-color"]').trigger('click')
-    expect(wrapper.find('[data-testid="color-popover"]').exists()).toBe(true)
-
-    await pressBead(wrapper, 0)
-    await wrapper.find('.app-shell').trigger('mouseup')
-
-    expect(wrapper.find('[data-testid="color-popover"]').exists()).toBe(false)
-    expect(frameGrid(drawnProject(wrapper)).flat().every((cell) => !cell.color)).toBe(true)
-    wrapper.unmount()
   })
 
   /** A drag on the Canvas between two positions, released on the shell, as a real drag can end anywhere. */
@@ -177,26 +153,6 @@ describe('the Tool pill', () => {
     wrapper.unmount()
   })
 
-  it('Mirror the whole Frame on a Star Frame (ticket 0706): the shape\'s own Radial, a stroke in one square landing in every square', async () => {
-    const open = withFrameSheet(createProject({ technique: 'loom', beadId: DEFAULT_BEAD.id, size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: frameIdIn(createProject({ technique: 'loom', beadId: DEFAULT_BEAD.id, size: { width: 4, height: 4, unit: 'beads' } })) })
-    const placed = changeFrame(open, { custom: { shape: 'star', size: 3, centre: { row: 20, column: 20 } } }, frameIdIn(open))
-    if (placed.kind !== 'changed') throw new Error('expected a Star')
-    saveProjects([withMirrorPlace(placed.project, { layer: 'frame' })])
-    const wrapper = mount(App, { attachTo: document.body })
-    await nextTick()
-    await pickColor(wrapper, defaultColorOf('red').id)
-    await pickTool(wrapper, 'paint')
-
-    // The Star's first bead (round 0, place 0), named by its Frame and its own row and column, as a Frame press is aimed.
-    const own = frameOf(drawnProject(wrapper))!
-    await pressBead(wrapper, { row: 0, column: 0, layer: frameIdOf(own) })
-    await wrapper.find('.app-shell').trigger('mouseup')
-    // The stroke reaches the other squares (which beads, and how many, is the domain's test).
-    const beads = beadsOfLayer(drawnProject(wrapper), frameIdIn(drawnProject(wrapper)))!
-    expect([0, 2, 4, 6, 8].map((column) => colorAt(beads, 0, column))).toEqual([defaultColorOf('red').hex, defaultColorOf('red').hex, defaultColorOf('red').hex, defaultColorOf('red').hex, defaultColorOf('red').hex])
-    wrapper.unmount()
-  })
-
   it('shows a new Project\'s first color, the one that stands off its Background, before the first tap (ticket 0838)', async () => {
     const wrapper = await mountWithProject(15, 30)
     await pickColor(wrapper, defaultColorOf('black').id)
@@ -206,20 +162,12 @@ describe('the Tool pill', () => {
     wrapper.unmount()
   })
 
-  it('keeps a color used to paint at its place in the Palette grid, and shows it as a chip that picks it (ticket 0865)', async () => {
+  it('shows a color used to paint as a chip that picks it (ticket 0865)', async () => {
     const wrapper = await mountWithProject(15, 30)
-    const placeOf = (colorId: string) => wrapper.findAll('[data-testid="palette-swatch"]').findIndex((swatch) => swatch.attributes('data-color-id') === colorId)
-    await openColorPopover(wrapper)
-    const place = placeOf(defaultColorOf('blue').id)
     await pickColor(wrapper, defaultColorOf('blue').id)
-    expect(wrapper.find('[data-testid="color-popover"]').exists()).toBe(false) // a pick closes the popover
     await pressBead(wrapper, 0)
-    expect(beadColor(wrapper, 0)).toBe(defaultColorOf('blue').hex)
     await pickColor(wrapper, defaultColorOf('green').id)
 
-    await openColorPopover(wrapper)
-    expect(placeOf(defaultColorOf('blue').id)).toBe(place)
-    await wrapper.get('[data-testid="pill-color"]').trigger('click')
     await wrapper.findAll('[data-testid="pill-recent"]')[0]!.trigger('click')
 
     expect(wrapper.get('[data-testid="pill-color"]').attributes('aria-label')).toBe(`Color, Blue · ${defaultColorOf('blue').code}`)

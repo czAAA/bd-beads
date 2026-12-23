@@ -41,6 +41,13 @@ describe('PalettePicker', () => {
     expect(other.attributes('aria-pressed')).toBe('false')
   })
 
+  it('makes the selected swatch its only Tab stop (ticket 159)', () => {
+    const color = BUILT_IN_COLORS[3]!
+    const wrapper = mount(PalettePicker, { props: { selectedColorId: color.id } })
+    const stops = wrapper.findAll('[data-testid="palette-swatch"]').filter((swatch) => swatch.attributes('tabindex') === '0')
+    expect(stops.map((stop) => stop.attributes('data-color-id'))).toEqual([color.id])
+  })
+
   it('names each swatch "Цвет N, {name}" for screen readers (accessibility.md, ticket 165; mounted standalone falls back to Russian)', () => {
     const wrapper = mount(PalettePicker)
 
@@ -232,13 +239,16 @@ describe('PalettePicker, Swatch letters (ticket 1092)', () => {
   it('shows each swatch its letter while Letters is on, in its name too, and none where no letters are handed out', async () => {
     const shown = ref(false)
     const { wrapper } = mountWithPalette(PalettePicker, [...defaultPaletteIds(), added], {}, { letters: shown })
+    const name = () => wrapper.get('[data-testid="palette-swatch"]').attributes('aria-label')
+    const plain = `${ru.palette.colorLabel} 1, ${ru.colorNames.black}`
     expect(lettersOf(wrapper)).toEqual([])
+    expect(name()).toBe(plain)
 
     shown.value = true
     await wrapper.vm.$nextTick()
 
     expect(lettersOf(wrapper).slice(0, 3)).toEqual(['A', 'B', 'C'])
-    expect(wrapper.get('[data-testid="palette-swatch"]').attributes('aria-label')).toBe(fillBlanks(ru.palette.swatchLetter, { name: `${ru.palette.colorLabel} 1, ${ru.colorNames.black}`, letter: 'A' }))
+    expect(name()).toBe(fillBlanks(ru.palette.swatchLetter, { name: plain, letter: 'A' }))
     expect(lettersOf(mount(PalettePicker))).toEqual([])
   })
 

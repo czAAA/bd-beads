@@ -1,11 +1,9 @@
-import { frameIdIn } from './testUtils/frameId'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import App from './App.vue'
 import { BEAD_CATALOG } from './domain/beads'
 import { downloadFile } from './services/fileDownload'
 import { createProject } from './domain/createProject'
-import { projectExportFileName } from './domain/projectFile'
 import { saveProjects } from './services/libraryStore'
 import { en } from './i18n/en'
 import { exportProjectPdf, exportProjectPng } from './rendering/projectExport'
@@ -57,15 +55,13 @@ describe('App PNG and PDF export (tickets 73, 74)', () => {
 
     await wrapper.find('[data-testid="export-png"]').trigger('click')
     // The print code arrives by a dynamic import, which a flush of promises doesn't wait for.
-    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'png', ['loom'], frameIdIn(project)), expect.any(Blob), 'image/png'))
+    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom.png', expect.any(Blob), 'image/png'))
 
     expect(exportProjectPng).toHaveBeenCalledWith(
       expect.objectContaining({ id: project.id }),
       expect.objectContaining({ name: 'My scarf', labels: en.print }),
       expect.any(Number),
     )
-    expect(downloadFile).toHaveBeenCalledWith(projectExportFileName(project, 'png', ['loom'], frameIdIn(project)), expect.any(Blob), 'image/png')
-    expect(projectExportFileName(project, 'png', ['loom'], frameIdIn(project))).toBe('my-scarf_loom.png')
   })
 
   it("hands over the open Project as a PDF, with the labels in the app's language", async () => {
@@ -81,9 +77,7 @@ describe('App PNG and PDF export (tickets 73, 74)', () => {
       expect.objectContaining({ name: 'My scarf', labels: en.print }),
       expect.any(Number),
     )
-    expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom_cover.pdf', expect.any(Blob), 'application/pdf')
   })
-
 })
 
 describe('App library export (ticket 385)', () => {

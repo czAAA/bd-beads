@@ -11,9 +11,11 @@ const props = { label: 'maker:', value: '', editLabel: 'Change', emptyText: 'Add
 const mountLine = (extra: Record<string, unknown> = {}) => mount(EditableLine, { props: { ...props, ...extra }, attachTo: document.body })
 
 describe('EditableLine (ticket 554)', () => {
-  it('reads the empty text with no plus, and a press opens the field with its placeholder', async () => {
+  it('reads the empty text with no plus, no field and no pencil, and a press opens the field with its placeholder', async () => {
     const wrapper = mountLine({ placeholder: 'Your name' })
     expect(wrapper.get('[data-testid="line-add"]').text()).toBe('Add a name')
+    expect(wrapper.find('[data-testid="line-input"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="line-edit"]').exists()).toBe(false)
     await wrapper.get('[data-testid="line-add"]').trigger('click')
     expect(wrapper.get('[data-testid="line-input"]').attributes('placeholder')).toBe('Your name')
   })
@@ -45,9 +47,10 @@ describe('EditableLine (ticket 554)', () => {
     expect(wrapper.emitted('save')).toEqual([['y'.repeat(20)]])
   })
 
-  it('saves what was typed, normalized, and nothing when it is unchanged', async () => {
+  it('opens on the value it has, saves what was typed, normalized, and nothing when it is unchanged', async () => {
     const wrapper = mountLine({ value: 'Ada' })
     await wrapper.get('[data-testid="line-edit"]').trigger('click')
+    expect(wrapper.get<HTMLInputElement>('[data-testid="line-input"]').element.value).toBe('Ada')
     await wrapper.get('[data-testid="line-form"]').trigger('submit')
     expect(wrapper.emitted('save')).toBeUndefined()
 

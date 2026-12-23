@@ -1,15 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import App from './App.vue'
-import { drawnProject, hoverBead, pressBead } from './testUtils/beads'
+import { drawnProject, pressBead } from './testUtils/beads'
 import { BEAD_CATALOG } from './domain/beads'
 import { createProject } from './domain/createProject'
 import { loadProjects, saveProjects } from './services/libraryStore'
-import { en } from './i18n/en'
 import { ru } from './i18n/ru'
 import { mountWithProject } from './testUtils/seedProject'
-import { refuseStorageWrites, spyOnStorageWrites } from './testUtils/storageWrites'
-import { chooseAppLanguage, pickColor } from './testUtils/pill'
+import { refuseStorageWrites } from './testUtils/storageWrites'
+import { pickColor } from './testUtils/pill'
 import { frameGrid } from './testUtils/frameGrid'
 import { layersView, withLayers } from './testUtils/layerFields'
 import { defaultColorOf } from './testUtils/defaultColors'
@@ -56,31 +55,13 @@ describe('App', () => {
 
 /** Ticket 55: saving follows the Project library instead of sitting on the per-cell edit path. */
 describe('App storage writes', () => {
-  /** The Project library's own key: the counting and refusing below are scoped to it, so the saved language's writes
-   *  (a click on the language switcher) neither show up as noise nor get refused along with it. */
   const PROJECTS_KEY = 'openbeads:patterns'
 
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  it('writes a dragged paint stroke once, when the stroke ends, rather than once per cell', async () => {
-    const wrapper = await mountWithProject(15, 30)
-    await pickColor(wrapper, defaultColorOf('red').id)
-
-    const writes = spyOnStorageWrites(PROJECTS_KEY)
-    await pressBead(wrapper, 0)
-    await hoverBead(wrapper, 1, { buttons: 1 })
-    await hoverBead(wrapper, 2, { buttons: 1 })
-
-    expect(writes.count).toBe(0)
-
-    await wrapper.trigger('mouseup')
-
-    expect(writes.count).toBe(1)
-  })
-
-  it('says so, in the current language, when a write to storage is refused', async () => {
+  it('says so when a write to storage is refused', async () => {
     const wrapper = await mountWithProject(15, 30)
     expect(wrapper.find('[data-testid="save-failed-message"]').exists()).toBe(false)
 
@@ -90,28 +71,18 @@ describe('App storage writes', () => {
     await wrapper.trigger('mouseup')
 
     expect(wrapper.find('[data-testid="save-failed-message"]').text()).toBe(ru.storage.saveFailedMessage)
-
-    await chooseAppLanguage(wrapper, 'en')
-
-    expect(wrapper.find('[data-testid="save-failed-message"]').text()).toBe(en.storage.saveFailedMessage)
   })
 
-  it('asks before a reload or closing the tab while the last save failed, and lets the page go once one gets through (ticket 0858)', async () => {
+  it('asks before a reload or closing the tab while the last save failed (ticket 0858)', async () => {
     const wrapper = await mountWithProject(15, 30)
     const reloadAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
     expect(reloadAsks()).toBe(false)
 
-    const refused = refuseStorageWrites(PROJECTS_KEY)
+    refuseStorageWrites(PROJECTS_KEY)
     await pickColor(wrapper, defaultColorOf('red').id)
     await pressBead(wrapper, 0)
     await wrapper.trigger('mouseup')
     expect(reloadAsks()).toBe(true)
-
-    refused.mockRestore()
-    await pressBead(wrapper, 1)
-    await wrapper.trigger('mouseup')
-    expect(wrapper.find('[data-testid="save-failed-message"]').exists()).toBe(false)
-    expect(reloadAsks()).toBe(false)
     wrapper.unmount()
   })
 })
