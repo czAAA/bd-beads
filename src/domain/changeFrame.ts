@@ -10,7 +10,8 @@ import {
   type FrameSheet,
   sameFrame,
 } from './canvas'
-import { withFrameMadeOn, withFrameResized, withoutFrame, type FrameEdge, FRAME_EDGES } from './frame'
+import { frameWithEdgeStep, withFrameMadeOn, withFrameResized, withoutFrame, type FrameEdge, FRAME_EDGES } from './frame'
+import { ownEdge } from './frameOrientation'
 import { layerSheet, shownBeads } from './layers'
 import { copiedOntoLayout } from './customSelection'
 import type { GridPosition, FrameRef } from './grid'
@@ -24,7 +25,9 @@ import {
   frameGeometry,
   frameShapeOf,
   resizedName,
+  isAcross,
   sameSettings,
+  shapeSide,
   settingsOf,
   sizedSettings,
   sizeSettingOf,
@@ -34,13 +37,13 @@ import {
   type QuarterTurns,
 } from './frameShape'
 import type { LayerGeometry } from './layerGeometry'
-import type { BeadCell, Weave } from './weave'
+import { beadCell, type BeadCell, type Weave } from './weave'
 import { frameWeave, sameBeadSize, weaveOf } from './layerWeave'
 import { clampProgress, progressWithoutLine, rowProgressStarted } from './rowProgress'
 import { sameBeads } from './layerBeads'
 import { withWeave, type WeaveChange } from './weaveSwitch'
 import { mergeBlock, mergedIntoCanvas } from './frameMerge'
-import { frameIdentity, heldWeave, quarterTurnOf, withFrameFields, withLayer, frameById } from './layerRecord'
+import { beadOfLayer, frameIdentity, heldWeave, quarterTurnOf, withFrameFields, withLayer, frameById } from './layerRecord'
 import { touchFrameSheet, withFrameSheet } from './frameSheet'
 import { frameMet, stoppedMoveAt, stoppedShort } from './frameSpacing'
 import type { FrameLayer, Project } from './project'
@@ -74,8 +77,9 @@ export type FrameChange =
   | { name: string }
   /** Round a Canvas position, in place of any Frame there. Settings not given are the shape's defaults. */
   | { custom: CustomPlacement }
-  /** Built again round the same centre; every bead whose position is still in the layout stays. */
-  | { settings: FrameSettings }
+  /** Built again round the same centre, or with only the `edges` given moved; every bead whose position is still in the
+   * layout stays. */
+  | { settings: FrameSettings; edges?: readonly FrameEdge[] }
 
 /** `quarterTurns`: as Rotate Frame turns one. */
 interface FramePlacement {
@@ -233,25 +237,30 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
     return { kind: 'changed', project: placedCustomFrame(project, change.custom, ref) }
   }
 
-  // A Custom frame's resize handles step its size setting, or each the setting of its own side (ADR 0079).
   const current = frameById(project, ref)
-  const edges = 'set' in change && current ? movedEdges(current, change.set) : undefined
-  const sized = 'set' in change && current ? sizedSettings({ ...current, cell: frameWeave(project, ref).cell }, change.set, 'nearest', edges) : undefined
-  if ('settings' in change || sized) {
-    const frame = frameById(project, ref)!
-    const settings = 'settings' in change ? changedSettings(frame, change.settings) : sized!
-    if (sameSettings(settings, settingsOf(frame)!)) {
+  const asked = 'set' in change && current && frameShapeOf(current) ? change.set : undefined
+  if ('settings' in change || asked) {
+    const frame = current!
+    const before = settingsOf(frame)!
+    const edges = asked ? movedEdges(frame, asked) : 'settings' in change ? (change.edges ?? []) : []
+    // A resize handle steps the size setting, or the setting of its own side (ADR 0079).
+    const settings = 'settings' in change
+      ? changedSettings(frame, change.settings, edges.length === 1)
+      : sizedSettings({ ...frame, cell: frameWeave(project, ref).cell }, asked!, 'nearest', edges)!
+    if (sameSettings(settings, before)) {
       return { kind: 'unchanged', project }
     }
-    if (!edges || !frameShapeOf(frame)!.sides) {
-      return { kind: 'changed', project: touchFrameSheet(project, resettled(project, frame, settings, frame.quarterTurns, project, ref), { frame: ref }) }
-    }
-    // Each bead, shown or Folded, is named again to stay where it lay as the dragged edges move, so beads come or go on
-    // those sides alone; the renamed Folded beads take the place of the old.
+    // Each bead, shown or Folded, is named again to stay where it lay as the edges move, so beads come or go on those
+    // sides alone; the renamed Folded beads take the place of the old.
     const { folded: _folded, ...shown } = frame
     const renamed = withEachBead(frame, resizedName(frame, settings, heldWeave(project, ref)!, edges))
     const laid = resettled(project, { ...shown, ...renamed }, settings, frame.quarterTurns, project, ref)
-    return { kind: 'changed', project: touchFrameSheet(project, keptEdges(project, frame, laid, edges, ref), { frame: ref }) }
+    const side = (edge: FrameEdge) => shapeSide(edge, frame.quarterTurns)
+    // A narrower point gives up its top rows and loops hang as deep as they are wide: the row between them stays put.
+    const taller = { top: settings.topRows !== before.topRows, bottom: before.loopDrop !== undefined, left: false, right: false }
+    const along = edges.length === 1 && isAcross(side(edges[0]!)) ? FRAME_EDGES.filter((edge) => taller[side(edge)]) : []
+    const moved = frameShapeOf(frame)!.sides ? [...edges, ...along] : []
+    return { kind: 'changed', project: touchFrameSheet(project, keptEdges(project, frame, laid, moved, ref), { frame: ref }) }
   }
 
   if ('merge' in change) {
@@ -286,6 +295,21 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
   return { kind: 'changed', project: withFrameResized(project, change.set, ref) }
 }
 
+/** One edge as seen, a bead out (1) or in (-1): a Frame's own edge lying there, or the setting a Custom frame's side
+ * drives. None where it goes no further. */
+export function edgeStep(project: Project, ref: FrameRef, edge: FrameEdge, step: 1 | -1): FrameChange | undefined {
+  const frame = frameById(project, ref)
+  if (!frame) return undefined
+  const settings = settingsOf(frame)
+  const name = settings && frameShapeOf(frame)!.sides?.(settings)[shapeSide(edge, frame.quarterTurns)]
+  if (name) {
+    const change = { settings: { [name]: settings[name]! + step }, edges: [edge] }
+    return sameSettings(changedSettings(frame, change.settings, true), settings) ? undefined : change
+  }
+  const set = frameWithEdgeStep(frameWeave(project, ref), frame, ownEdge(frame, edge), step)
+  return 'row' in set ? { set } : undefined
+}
+
 function frameRefuses(project: Project, frame: FrameSheet, change: FrameChange, ref: FrameRef): boolean {
   if ('settings' in change) return !frameShapeOf(frame)
   return (
@@ -298,8 +322,9 @@ function frameRefuses(project: Project, frame: FrameSheet, change: FrameChange, 
 }
 
 /** `centre` is a point of the Table. */
-function customSheet(project: Project, shape: FrameShapeId, settings: FrameSettings, centre: TablePoint, quarterTurns: QuarterTurns | undefined, woven: Weave | undefined, ref: FrameRef, cell: BeadCell | undefined = frameWeave(project, ref).cell): FrameSheet & { centre: TablePoint } {
+function customSheet(project: Project, shape: FrameShapeId, settings: FrameSettings, centre: TablePoint, quarterTurns: QuarterTurns | undefined, woven: Weave | undefined, ref: FrameRef): FrameSheet & { centre: TablePoint } {
   const weave = weaveOf(woven ?? { technique: frameShapeOf({ shape })!.techniques[0] })
+  const cell = cellOf(project, weave, ref)
   const read = settingsOf({ shape, settings, ...weave })!
   const { rows, columns } = customFrameSize(shape, read, quarterTurns, weave, cell)
   return { centre: { ...centre }, rows, columns, beads: {}, ...weave, shape, settings: read, ...(quarterTurns ? { quarterTurns } : {}) }
@@ -307,7 +332,12 @@ function customSheet(project: Project, shape: FrameShapeId, settings: FrameSetti
 
 /** The layer's Bead says how many a Looped fringe's loop holds. */
 function customGeometry(project: Project, sheet: FrameSheet, ref: FrameRef): LayerGeometry {
-  return frameGeometry({ ...sheet, cell: frameWeave(project, ref).cell })
+  return frameGeometry({ ...sheet, cell: cellOf(project, sheet, ref) })
+}
+
+/** As the Frame's own Technique lays its Bead: the Project may hold no such Frame yet, or one woven otherwise. */
+function cellOf(project: Project, { technique }: Weave, ref: FrameRef): BeadCell | undefined {
+  return beadCell(beadOfLayer(project, ref).bead, technique)
 }
 
 /** Left out, the Weave is the first Technique the shape supports. */
@@ -406,9 +436,8 @@ function placedFrame(project: Project, place: FramePlacement, ref: FrameRef): Pr
  * onto its layout, each as a Paste lands it. It stays the same layer. */
 function madeCustomFrame(project: Project, rectangle: Rect, ref: FrameRef): Project {
   const frame = frameById(project, ref)!
-  const { cell } = frameWeave(project, ref)
-  const settings = sizedSettings({ ...frame, cell }, coveringSize(project, frame, rectangle, ref), 'cover')!
-  const sheet = customSheet(project, frame.shape!, settings, canvasRectCentre(project, rectangle), frame.quarterTurns, heldWeave(project, ref), ref, cell)
+  const settings = sizedSettings({ ...frame, cell: cellOf(project, frame, ref) }, coveringSize(project, frame, rectangle, ref), 'cover')!
+  const sheet = customSheet(project, frame.shape!, settings, canvasRectCentre(project, rectangle), frame.quarterTurns, heldWeave(project, ref), ref)
   const framed = withFrameSheet(project, { ...sheet, ...frameIdentity(frame) }, { frame: ref })
   const under = coversOf(framed).find((cover) => cover.ref === ref)!.frame
   const copied: (GridPosition & { color: string })[] = []

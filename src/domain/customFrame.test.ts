@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { withColorsInPalette } from './paletteEdits'
 import { computeColorQuantities } from './beadQuantities'
 import { beadCount, colorAt, forEachBead } from './canvas'
-import { changeFrame, relaidInBead, type FrameChange } from './changeFrame'
+import { changeFrame, edgeStep, relaidInBead, type FrameChange } from './changeFrame'
 import { findBead } from './beads'
 import { customFrameSize, frameLayoutOf, settingValuesOf, type FrameSettings } from './frameShape'
 import { replaceBead } from './projectBead'
@@ -399,6 +399,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(frameOf(right)!.settings).toEqual({ ...settings, topWidth: 8 })
       expect(edges(right).left).toBe(edges(project).left)
       expect(edges(right).right).toBeGreaterThan(edges(project).right)
+      expect([edges(right).top, edges(right).bottom]).toEqual([edges(project).top, edges(project).bottom])
       const left = changed(project, { set: dragged(project, 'left', 2) })
       expect(frameOf(left)!.settings).toEqual({ ...settings, topWidth: 8 })
       expect(edges(left).right).toBe(edges(project).right)
@@ -449,35 +450,35 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       ['a Long diamond', () => earring({ topWidth: 7, topRows: 7, bodyRows: 6, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 30, tailLength: 8 }), 'top'],
     ]
 
-    it.each(['left', 'right', 'top', 'bottom'] as const)('grows on the side its %s handle drags, every bead staying where it lay on the Canvas', (edge) => {
-      // A whole point has no room above it: only a cut-off one grows on top, which a turned earring's right side is.
-      for (const [name, made] of [...handleCases, ...arrowheadCases].filter(([name, , topSide]) => topSide !== edge || name === 'a cut-off point')) {
-        const project = paintedAll(made())
-        const grown = changed(project, { set: dragged(project, edge, 2) })
-        expect(frameOf(grown)!.settings, `${name}, ${edge}`).not.toEqual(frameOf(project)!.settings)
-        expect(fromKeptEdge(grown, edge), `${name}, ${edge}`).toEqual(fromKeptEdge(project, edge))
-      }
-    })
+    /** Whether `edge` as seen is an end of the Width. */
+    const endsWidth = (edge: string, topSide: 'top' | 'right') => (edge === 'left' || edge === 'right') === (topSide === 'top')
 
-    it.each(['left', 'right', 'bottom'] as const)('grows a diamond top on the side its %s handle drags, beads staying where they lay but those its middle strands start under (ticket 1433)', (edge) => {
-      for (const [name, made] of diamondCases) {
+    it.each(['left', 'right', 'top', 'bottom'] as const)('grows on the side its %s handle drags alone, every bead staying where it lay but those a sloped fringe has no place for', (edge) => {
+      // A whole point has no room above it: only a cut-off one grows on top, which a turned earring's right side is.
+      for (const [name, made, topSide] of [...handleCases, ...arrowheadCases, ...diamondCases].filter(([name, , topSide]) => topSide !== edge || name === 'a cut-off point')) {
         const project = paintedAll(made())
         const grown = changed(project, { set: dragged(project, edge, 2) })
         const [was, now] = [fromKeptEdge(project, edge), fromKeptEdge(grown, edge)]
+        const folded = beadCount(frameOf(grown)!.folded ?? {})
         expect(was, `${name}, ${edge}`).toEqual(expect.arrayContaining(now))
-        expect(was.length - now.length, `${name}, ${edge}`).toBe(beadCount(frameOf(grown)!.folded ?? {}))
+        expect(was.length - now.length, `${name}, ${edge}`).toBe(folded)
+        if (frameOf(project)!.settings!.fringeStyle === 'straight' || !endsWidth(edge, topSide)) expect(folded, `${name}, ${edge}`).toBe(0)
+        const across = edge === 'left' || edge === 'right' ? 'rows' : 'columns'
+        expect(frameOf(grown)![across], `${name}, ${edge}`).toBe(frameOf(project)![across])
         expect(frameOf(grown)!.settings, `${name}, ${edge}`).not.toEqual(frameOf(project)!.settings)
       }
     })
 
     it.each(['left', 'right', 'top', 'bottom'] as const)('loses beads on the side its %s handle drags in, and has them back as it drags out again', (edge) => {
-      // A cut-off point made whole by a narrower Width stays whole as it widens again (ticket 0814).
       // A loom top's point is 4 rows, so dragging in below Top rows' least of 3 and back out would grow it (ticket 1336).
-      for (const [name, made] of [...handleCases, ...diamondCases, ...arrowheadCases].filter(([name]) => name !== 'a cut-off point' && !(name === 'a loom top' && edge === 'top'))) {
+      for (const [name, made, topSide] of [...handleCases, ...diamondCases, ...arrowheadCases].filter(([name]) => name !== 'a cut-off point' && !(name === 'a loom top' && edge === 'top'))) {
         const project = paintedAll(made())
         const shrunk = changed(project, { set: dragged(project, edge, -2) })
         expect(fromKeptEdge(project, edge), `${name}, ${edge}`).toEqual(expect.arrayContaining(fromKeptEdge(shrunk, edge)))
-        const back = changed(shrunk, { set: dragged(shrunk, edge, 2) })
+        const out = changed(shrunk, { set: dragged(shrunk, edge, 2) })
+        // A side changes the Width only, so the top rows a narrower point gave up come back by Top rows.
+        const { topRows } = frameOf(project)!.settings!
+        const back = endsWidth(edge, topSide) && frameOf(out)!.settings!.topRows !== topRows ? changed(out, { settings: { topRows } }) : out
         expect(frameOf(back)!.settings, `${name}, ${edge}`).toEqual(frameOf(project)!.settings)
         expect(frameOf(back)!.beads, `${name}, ${edge}`).toEqual(frameOf(project)!.beads)
       }
@@ -509,28 +510,60 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
           })
           return places.sort()
         }
-        expect(fromCorner(grown), name).toEqual(fromCorner(project))
+        expect(fromCorner(project), name).toEqual(expect.arrayContaining(fromCorner(grown)))
+        expect(beadCount(frameOf(grown)!.beads) + beadCount(frameOf(grown)!.folded ?? {}), name).toBe(beadCount(frameOf(project)!.beads))
+        expect([frameOf(grown)!.rows > frame.rows, frameOf(grown)!.columns > frame.columns], name).toEqual([true, true])
       }
     })
 
-    it('grows a peyote top\'s Width evenly from either side handle, every column keeping its step from the middle', () => {
+    it('grows a peyote top\'s Width on the side dragged alone, every column staying as far from the other (ticket 1460)', () => {
       const project = paintedAll(changed(earring(starter), { technique: 'peyote' }))
-      /** Each bead's place from the earring's middle and from its strands' ends. */
-      const fromMiddle = (each: Project) => {
-        const geometry = frameGeometryOf(each, frameIdIn(each))
-        const extent = geometry.extent()!
-        const places: string[] = []
-        forEachBead(frameOf(each)!.beads, (row, column) => {
-          const { box } = geometry.place({ row, column })!
-          places.push(`${(box.x - extent.x - extent.width / 2).toFixed(2)}:${(extent.y + extent.height - box.y).toFixed(2)}`)
-        })
-        return places.sort()
-      }
       for (const edge of ['left', 'right'] as const) {
+        const across = (each: Project) => fromKeptEdge(each, edge).map((place) => place.split(':')[0])
         const grown = changed(project, { set: dragged(project, edge, 2) })
-        expect(frameOf(grown)!.settings!.topWidth).toBeGreaterThan(starter.topWidth)
-        expect(fromMiddle(grown), edge).toEqual(fromMiddle(project))
+        expect(frameOf(grown)!.settings).toEqual({ ...starter, topRows: frameOf(project)!.settings!.topRows, topWidth: 9 })
+        expect(across(grown), edge).toEqual(across(project))
       }
+    })
+
+    describe('stepped at one edge (ticket 1460)', () => {
+      const step = (project: Project, edge: 'top' | 'bottom' | 'left' | 'right', by: 1 | -1) => edgeStep(project, frameIdIn(project), edge, by)
+
+      it('adds and removes a strand on that side alone, the height staying', () => {
+        for (const edge of ['left', 'right'] as const) {
+          const project = paintedAll(earring())
+          const wider = changed(project, step(project, edge, 1)!)
+          expect(frameOf(wider)!.settings).toEqual({ ...settings, topWidth: 7 })
+          expect(fromKeptEdge(wider, edge)).toEqual(fromKeptEdge(project, edge))
+          expect(frameOf(changed(wider, step(wider, edge, -1)!))!.beads).toEqual(frameOf(project)!.beads)
+        }
+      })
+
+      it('steps a peyote Width and a pair, which a bead of drag is too little for', () => {
+        const peyote = changed(earring(starter), { technique: 'peyote' })
+        expect(frameOf(changed(peyote, step(peyote, 'left', -1)!))!.settings!.topWidth).toBe(5)
+        const pair = earring({ ...settings, pair: true })
+        expect(frameOf(changed(pair, step(pair, 'right', 1)!))!.settings).toEqual({ ...settings, pair: true, topWidth: 7 })
+      })
+
+      it('steps the setting of the side seen there on a turned earring', () => {
+        const turned = rotateFrame(earring(), frameIdIn(earring()))!
+        expect(step(turned, 'bottom', 1)).toEqual({ settings: { topWidth: 7 }, edges: ['bottom'] })
+        expect(step(turned, 'left', 1)).toEqual({ settings: { fringeLength: 10 }, edges: ['left'] })
+      })
+
+      it('is none at the ends of the Width\'s range', () => {
+        const widest = earring({ ...settings, topWidth: 75 })
+        const narrowest = earring({ ...settings, topWidth: 3 })
+        expect([step(widest, 'left', 1), step(narrowest, 'right', -1)]).toEqual([undefined, undefined])
+      })
+    })
+
+    it('is the size its settings give from the start, on a Canvas of another Technique (ticket 1460)', () => {
+      const project = earring(starter)
+      const { rows, columns } = frameOf(project)!
+      const { rows: tall, columns: across } = frameOf(changed(changed(project, { settings: { topRows: 5 } }), { settings: { topRows: 7 } }))!
+      expect({ rows, columns }).toEqual({ rows: tall, columns: across })
     })
 
     it('changes Top rows by its top handle, growing upwards with the strands staying put', () => {
@@ -556,7 +589,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     it('moves a V fringe\'s length with its Width, two beads a strand gained on a side, so the outer strands keep their length (ticket 0816)', () => {
       const v = earring({ ...settings, topWidth: 7, fringeStyle: 'v', fringeLength: 12 })
       // Its strands 6 8 10 12 10 8 6 become 6 8 10 12 14 12 10 8 6: the V reaches the new edges.
-      expect(frameOf(changed(v, { set: dragged(v, 'right', 2) }))!.settings).toMatchObject({ topWidth: 9, fringeLength: 14 })
+      expect(frameOf(changed(v, { settings: { topWidth: 9 } }))!.settings).toMatchObject({ topWidth: 9, fringeLength: 14 })
       expect(frameOf(changed(v, { settings: { topWidth: 5 } }))!.settings).toMatchObject({ topWidth: 5, fringeLength: 10 })
       // A strand gained in the middle only (an even Width) keeps the length.
       expect(frameOf(changed(v, { settings: { topWidth: 8 } }))!.settings).toMatchObject({ topWidth: 8, fringeLength: 12 })
@@ -854,12 +887,13 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       const project = painted(earring(slanted))
       const wider = changed(project, { set: dragged(project, edge, 4) })
       const narrower = changed(project, { set: dragged(project, edge, -4) })
-      expect([frameOf(wider), frameOf(narrower)].map((frame) => frame!.settings)).toEqual([{ ...slanted, topWidth: 12, topRows: 12, fringeLength: 101 }, { ...slanted, topWidth: 8, topRows: 8, fringeLength: 89 }])
+      expect([frameOf(wider), frameOf(narrower)].map((frame) => frame!.settings)).toEqual([{ ...slanted, topWidth: 12 }, { ...slanted, topWidth: 8, topRows: 8 }])
       for (const each of [0, 1]) {
-        expect(placesOn(wider, each, edge)).toEqual(placesOn(project, each, edge))
+        expect(placesOn(project, each, edge)).toEqual(expect.arrayContaining(placesOn(wider, each, edge)))
         expect(placesOn(project, each, edge)).toEqual(expect.arrayContaining(placesOn(narrower, each, edge)))
       }
-      expect(frameOf(changed(narrower, { set: dragged(narrower, edge, 4) }))!.beads).toEqual(frameOf(project)!.beads)
+      const back = changed(narrower, { set: dragged(narrower, edge, 4) })
+      expect(frameOf(changed(back, { settings: { topRows: 10 } }))!.beads).toEqual(frameOf(project)!.beads)
     })
 
     it('is saved with its style, every bead where it was', () => {

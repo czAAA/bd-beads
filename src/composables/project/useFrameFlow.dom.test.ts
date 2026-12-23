@@ -898,6 +898,20 @@ describe('useFrameFlow with a Custom frame (ticket 0592)', () => {
     expect(frameOf(deps.harness.project)).toMatchObject({ settings: { fringeLength: 12 } })
   })
 
+  it('steps a Fringe earring\'s Width at one edge, by the popover or Shift and an arrow, one announced Undo step each (ticket 1460)', () => {
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 5, fringeStyle: 'straight', fringeLength: 12 }, centre: { row: 20, column: 30 } } }, frameIdIn(open))
+    if (placed.kind !== 'changed') throw new Error(placed.kind)
+    const { deps, stepEdge, onKey } = setupEditing(placed.project)
+    const settings = () => frameOf(deps.harness.project)!.settings
+    stepEdge('left', 1)
+    expect(settings()).toMatchObject({ topWidth: 8, topRows: 5, fringeLength: 12 })
+    expect(deps.announce).toHaveBeenLastCalledWith('Width: 8')
+    onKey(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }))
+    expect(settings()).toMatchObject({ topWidth: 9, topRows: 5, fringeLength: 12 })
+    deps.harness.history.onUndo()
+    expect(settings()).toMatchObject({ topWidth: 8 })
+  })
+
   it('steps its size setting by a resize handle drag, one announced Undo step, as for any Frame (ticket 0669)', () => {
     const triangle = custom('triangle', 4)
     const { deps, settingFrame, dragFrame } = setupEditing(triangle)

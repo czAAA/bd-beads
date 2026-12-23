@@ -148,6 +148,7 @@ export const tools: ToolsTranslations = {
     frameEdgeOut: 'Amplía el marco una cuenta por este lado.',
     frameEdgeIn: 'Reduce el marco una cuenta por este lado.',
     frameEdgeInDisabled: 'El marco ya no se puede reducir más por este lado.',
+    frameEdgeOutDisabled: 'El marco ya no se puede ampliar más por este lado.',
     removeFrame: 'Quita el marco y sus cuentas, o cópialas antes.',
     noFrameToRemove: 'No hay ningún marco que quitar.',
     frameFromStarter: 'Crea un marco desde un punto de partida en el centro de la vista.',

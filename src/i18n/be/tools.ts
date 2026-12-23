@@ -150,6 +150,7 @@ export const tools: ToolsTranslations = {
     frameEdgeOut: 'Павялічыць рамку на адну бісерыну з гэтага боку.',
     frameEdgeIn: 'Паменшыць рамку на адну бісерыну з гэтага боку.',
     frameEdgeInDisabled: 'З гэтага боку рамку ўжо нельга паменшыць.',
+    frameEdgeOutDisabled: 'З гэтага боку рамку ўжо нельга пашырыць.',
     removeFrame: 'Прыбраць рамку з бісерынамі або спачатку скапіяваць іх.',
     noFrameToRemove: 'Няма рамкі, каб прыбраць.',
     frameFromStarter: 'Зрабіць рамку са шаблона пасярод бачнай вобласці.',

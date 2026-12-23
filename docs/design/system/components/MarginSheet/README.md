@@ -97,7 +97,7 @@ The sheet is drawn at a **scale**, the band's height over 80px, between **0.3 an
 3. **Folded sections** (PanelSections, folded until opened, then kept on the device), each with a summary:
    - **Names:** Frame name and Maker's name as open fields, saved on Enter, on leaving or as the popover closes; Escape puts the name back.
    - **Bead and Technique:** Brand, Type and Size, the Technique as a radio list, then its settings. With rows done the settings are off with their lock line and Reset progress; the Technique asks first; the Bead pickers stay on. A Bead pick closes the popover and asks "Replace bead?".
-   - **Size:** Width × Height fields in beads and the four edge steppers named **as the Frame lies on screen** (Top, Bottom, Left, Right), then Estimated size with its Info. A Custom frame shows its shape steppers and Fringe style instead. With rows done they are off, "Rows are marked done. Reset progress to change the size." with Reset progress (MarkedDoneLine).
+   - **Size:** Width × Height fields in beads and the four edge steppers named **as the Frame lies on screen** (Top, Bottom, Left, Right), then Estimated size with its Info. A Custom frame shows its shape steppers instead, and a Fringe earring under them the edge steppers of its Width's two ends as they lie on screen (Left, Right; ticket 1460). With rows done they are off, "Rows are marked done. Reset progress to change the size." with Reset progress (MarkedDoneLine).
    - **Row progress:** Reset progress as an icon on the row, folded or open; open: Back a row, Row done, the counter, the track, the Show row marks switch, Reset progress.
    - **Beads needed** (BeadsNeeded card).
 

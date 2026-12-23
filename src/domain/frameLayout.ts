@@ -702,8 +702,7 @@ function fringeRowInset(row: number, top: FringeTop): number {
  * adds. */
 export function fringeRenamed(before: FringeSettings, after: FringeSettings, top: FringeTop, side: 'top' | 'right' | 'bottom' | 'left' | 'middle'): (position: GridPosition) => GridPosition {
   const wider = after.topWidth - before.topWidth
-  // A peyote top's columns step out from its middle, so its Width grows evenly, half a side, whichever handle moves it.
-  const by = side === 'middle' ? Math.trunc(wider / 2) : top.lines === 'columns' && (side === 'left' || side === 'right') ? wider / 2 : side === 'left' ? wider : 0
+  const by = side === 'middle' ? Math.trunc(wider / 2) : side === 'left' ? wider : 0
   if (by) return ({ row, column }) => ({ row, column: column + by })
   if (side !== 'top') return (position) => position
   const [was, now] = [fringeBodyRows(before, top), fringeBodyRows(after, top)]

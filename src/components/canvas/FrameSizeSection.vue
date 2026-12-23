@@ -11,16 +11,16 @@ import TextField from '../ui/form/TextField.vue'
 import { controlAction, controlDeps } from '../../composables/shell/controlRegistry'
 import { useHoldRepeat } from '../../composables/ui/useHoldRepeat'
 import { useLabelsThatFit } from '../../composables/ui/useLabelsThatFit'
-import { FEWEST_SIDE, FRAME_EDGES, MAX_TYPED_SIDE, frameWithEdgeStep, type FrameEdge } from '../../domain/frame'
+import { FEWEST_SIDE, FRAME_EDGES, MAX_TYPED_SIDE, steppedEdges, type FrameEdge } from '../../domain/frame'
+import { edgeStep } from '../../domain/changeFrame'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { ownEdge, seenSize } from '../../domain/frameOrientation'
+import { seenSize } from '../../domain/frameOrientation'
 import { settingValuesOf } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
 import { rowProgressStarted } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
-import { frameWeave } from '../../domain/layerWeave'
 import type { FrameActions } from './frameActions'
 
 // The edges are named as the Frame lies on screen: a Frame turned by Rotate Frame has its own edges swapped.
@@ -35,15 +35,14 @@ const deps = computed(() => controlDeps({ activeProject: () => props.project, fr
 const locked = computed(() => rowProgressStarted(props.project, props.frame))
 const frame = computed(() => frameById(props.project, props.frame))
 const sizeHeld = computed(() => locked.value)
-/** Sized by its shape's settings in place of Width, Height and the edges. */
+/** Sized by its shape's settings in place of Width and Height. */
 const custom = computed(() => !!frame.value && settingValuesOf(frame.value).length > 0)
 
 const lastEdge = ref<FrameEdge>()
 
 const cells = FRAME_EDGES.map((edge) => {
   const hold = useHoldRepeat((direction) => {
-    const current = frame.value
-    if (!current || sizeHeld.value || frameWithEdgeStep(frameWeave(props.project, props.frame), current, ownEdge(current, edge), direction) === current) return false
+    if (sizeHeld.value || !edgeStep(props.project, props.frame, edge, direction)) return false
     lastEdge.value = edge
     props.actions.step(edge, direction)
     return true
@@ -140,8 +139,7 @@ function onSizeFocusOut(event: FocusEvent): void {
 const estimate = computed(() => frameEstimate(t.value, locale.value, props.project, props.frame))
 const lockedTip = computed(() => ({ name: t.value.frame.title, disabled: true as const, disabledBody: t.value.tooltips.frameSizeLocked, announce: false }))
 
-// Top, Bottom, Left, Right is the cell order whatever the edges' own order is.
-const ordered = (['top', 'bottom', 'left', 'right'] as const).map((edge) => cells.find((cell) => cell.edge === edge)!)
+const shownCells = computed(() => (frame.value && !locked.value ? cells.filter(({ edge }) => steppedEdges(frame.value!).includes(edge)) : []))
 /** The edges whose name has no room in its cell: the glyph then holds the name in its Tooltip, on hover or a tap. */
 const edgesEl = ref<HTMLElement>()
 const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
@@ -214,42 +212,40 @@ const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
           </template>
 
           <MarkedDoneLine v-if="locked" class="frame-size__line" testid="frame-size-locked" @reset-progress="actions.resetProgress()" />
-          <div v-else ref="edgesEl" class="frame-size__edges">
-            <div v-for="cell in ordered" :key="cell.edge" class="frame-size__cell" :data-testid="`frame-size-cell-${cell.edge}`">
-              <component
-                :is="edgeNameCut[cell.edge] ? AppTooltip : 'span'"
-                class="frame-size__glyph-hold"
-                v-bind="edgeNameCut[cell.edge] ? { name: t.frame.edgeName[cell.edge], opensOnClick: true, announce: false } : {}"
-                :data-testid="`frame-edge-${cell.edge}-glyph`"
-              >
-                <span class="frame-size__glyph" :class="[`frame-size__glyph--${cell.edge}`, { 'frame-size__glyph--last': lastEdge === cell.edge }]" aria-hidden="true" />
-              </component>
-              <span class="frame-size__edge-name" :class="{ 'frame-size__edge-name--cut': edgeNameCut[cell.edge] }" :data-fit-label="cell.edge">{{ t.frame.edgeName[cell.edge] }}</span>
-              <span class="frame-size__pair">
-                <AppButton
-                  class="frame-size__step frame-size__step--in"
-                  variant="secondary"
-                  :action="cell.in"
-                  :deps="deps"
-                  :aria-label="cell.in.name(t)"
-                  :data-testid="`frame-edge-${cell.edge}-in`"
-                  v-on="cell.shrink"
-                >−</AppButton>
-                <AppButton
-                  class="frame-size__step frame-size__step--out"
-                  variant="secondary"
-                  :action="cell.out"
-                  :deps="deps"
-                  :aria-label="cell.out.name(t)"
-                  :data-testid="`frame-edge-${cell.edge}-out`"
-                  v-on="cell.grow"
-                >+</AppButton>
-              </span>
-            </div>
-          </div>
-
-
     </template>
+    <div v-if="shownCells.length" ref="edgesEl" class="frame-size__edges">
+      <div v-for="cell in shownCells" :key="cell.edge" class="frame-size__cell" :data-testid="`frame-size-cell-${cell.edge}`">
+        <component
+          :is="edgeNameCut[cell.edge] ? AppTooltip : 'span'"
+          class="frame-size__glyph-hold"
+          v-bind="edgeNameCut[cell.edge] ? { name: t.frame.edgeName[cell.edge], opensOnClick: true, announce: false } : {}"
+          :data-testid="`frame-edge-${cell.edge}-glyph`"
+        >
+          <span class="frame-size__glyph" :class="[`frame-size__glyph--${cell.edge}`, { 'frame-size__glyph--last': lastEdge === cell.edge }]" aria-hidden="true" />
+        </component>
+        <span class="frame-size__edge-name" :class="{ 'frame-size__edge-name--cut': edgeNameCut[cell.edge] }" :data-fit-label="cell.edge">{{ t.frame.edgeName[cell.edge] }}</span>
+        <span class="frame-size__pair">
+          <AppButton
+            class="frame-size__step frame-size__step--in"
+            variant="secondary"
+            :action="cell.in"
+            :deps="deps"
+            :aria-label="cell.in.name(t)"
+            :data-testid="`frame-edge-${cell.edge}-in`"
+            v-on="cell.shrink"
+          >−</AppButton>
+          <AppButton
+            class="frame-size__step frame-size__step--out"
+            variant="secondary"
+            :action="cell.out"
+            :deps="deps"
+            :aria-label="cell.out.name(t)"
+            :data-testid="`frame-edge-${cell.edge}-out`"
+            v-on="cell.grow"
+          >+</AppButton>
+        </span>
+      </div>
+    </div>
     <div v-if="estimate" class="frame-size__estimate" data-testid="frame-estimate">
       <AppIcon name="ruler" :size="16" />
       <span class="frame-size__estimate-label">{{ t.size.estimateLabel }}</span>

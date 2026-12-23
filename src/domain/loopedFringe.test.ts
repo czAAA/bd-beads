@@ -20,6 +20,7 @@ import { parseProjectsFile, serializeProject } from './projectFile'
 import { rotateFrame, rotateLayerSelection } from './rotate'
 import { frameRowOrder } from './rowProgress'
 import { copyLayerSelection, paintLayerSelection, pasteLostCount, pasteOnLayer, selectionBetween, selectionCells, type Selection } from './selection'
+import { frameBoxesOf } from './sheets'
 import { beadCell, type Technique } from './weave'
 
 // A Looped fringe (ticket 1436): nested loops under a Fringe earring's top, the only fringe beads that lie at an angle.
@@ -188,7 +189,11 @@ describe('an earring with a Looped fringe', () => {
     expect(frameOf(changed(eleven, { settings: { loopDrop: 1 } }))!.rows).toBe(tall)
     expect(frameOf(changed(eleven, { set: { row: 0, column: 0, rows: tall + 2, columns: across } }))!.settings).toMatchObject({ loopDrop: 3 })
     const wide = changed(project, { set: { row: 0, column: 0, rows, columns: columns + 4 } })
-    expect(frameOf(wide)!.settings).toEqual({ ...settings, topWidth: 10, topRows: 10 })
+    expect(frameOf(wide)!.settings).toEqual({ ...settings, topWidth: 10 })
+    // Deeper loops hang lower, the top staying where it is.
+    const boxOf = (each: Project) => frameBoxesOf(each, FRAME_ID)!.frame
+    expect(boxOf(wide).top).toBeCloseTo(boxOf(project).top)
+    expect(boxOf(wide).bottom).toBeGreaterThan(boxOf(project).bottom)
   })
 
   it('weaves its top and then its loops, each from its left base bead round to its right one, the outermost first', () => {
