@@ -4,6 +4,7 @@ import { decodeProject, type EncodedProject } from '../domain/projectEncoding'
 import {
   MOVED_FLAG,
   copyOldLibrary,
+  forgetUnfinishedCopy,
   indexedLibraryStore,
   libraryConnection,
   openLibraryDatabase,
@@ -249,6 +250,8 @@ async function openMoved(): Promise<LibraryConnection> {
   const connection = libraryConnection()
   try {
     const db = await connection.get()
+    // A refusal must not keep the app from opening: the next start tries again.
+    await forgetUnfinishedCopy(db).catch(() => undefined)
     // A library the old key holds that can't be taken in must not keep the app from opening.
     await takeInOldLibrary(db).catch(() => [])
     await replayClosingNote(db)

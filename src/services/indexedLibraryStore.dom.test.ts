@@ -48,6 +48,26 @@ async function startTab() {
   return { store, answered }
 }
 
+/** A start whose copy fails at its end: the records are written, the moved flag is refused. */
+async function startUnmarked() {
+  const refused = refuseStorageWrites(MOVED_FLAG)
+  const started = await startTab()
+  refused.mockRestore()
+  return started
+}
+
+/** A start on localStorage, the browser refusing IndexedDB, that leaves the old library holding just `projects`. */
+async function startRefused(...projects: Project[]) {
+  const refused = vi.spyOn(indexedDB, 'open').mockImplementation(() => {
+    throw new DOMException('refused', 'SecurityError')
+  })
+  await startTab()
+  saveProjects(projects)
+  refused.mockRestore()
+}
+
+const projectsAtNextStart = async () => names((await startTab()).store.open(() => false).projects)
+
 /** Opens the library database directly, as a developer's tools would, for one piece of work. */
 async function withDatabase<T>(work: (db: IDBDatabase) => Promise<T>): Promise<T> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -455,6 +475,93 @@ describe('the copy of the old library', () => {
 
     expect(localStorage.getItem(MOVED_FLAG)).toBe('1')
     expect(names(second.store.open(() => false).projects)).toEqual(['project-Fox'])
+  })
+
+  it('stays empty at the next start when every Project was deleted after a copy that failed at its end', async () => {
+    saveProjects([makeProject('Fox'), makeProject('Owl')])
+    const { store } = await startUnmarked()
+    await store.save([], ['project-Fox', 'project-Owl'])
+
+    const next = await startTab()
+
+    expect(localStorage.getItem(MOVED_FLAG)).toBe('1')
+    expect(next.store.open(() => false).projects).toEqual([])
+    expect(await records()).toEqual([])
+  })
+
+  describe('beside real Projects of a device that lost its localStorage', () => {
+    beforeEach(async () => {
+      const { store } = await startTab()
+      await store.save([{ project: makeProject('Fox', 1_700_000_000_000), knownStored: false }], [])
+      localStorage.clear()
+    })
+
+    it('keeps them after a start on localStorage that saved another Project', async () => {
+      await startRefused(makeProject('Owl'))
+
+      expect(await projectsAtNextStart()).toEqual(['project-Fox', 'project-Owl'])
+    })
+
+    it('keeps them after a start on localStorage that ended with no Projects', async () => {
+      await startRefused()
+
+      expect(await projectsAtNextStart()).toEqual(['project-Fox'])
+    })
+
+    it('clears only what the copy that failed at its end wrote', async () => {
+      await startRefused(makeProject('Owl'))
+      const { store } = await startUnmarked()
+      await store.save([], ['project-Owl'])
+
+      expect(await projectsAtNextStart()).toEqual(['project-Fox'])
+    })
+
+    it.each([
+      ['keeps a record newer than the old library', 1_600_000_000_000, 1_700_000_000_000],
+      ['writes over a record older than the old library', 1_800_000_000_000, 1_800_000_000_000],
+    ])('%s', async (_label, inOldLibrary, expected) => {
+      await startRefused(makeProject('Fox', inOldLibrary))
+
+      expect((await startTab()).store.open(() => false).projects.map(lastSaved)).toEqual([expected])
+    })
+
+    it('leaves a record of a format it does not know alone', async () => {
+      await putRecord(newerRecord('project-Newer'))
+      await startRefused(makeProject('Newer'), makeProject('Owl'))
+
+      expect(await projectsAtNextStart()).toEqual(['project-Fox', 'project-Owl'])
+      expect((await records()).find(({ id }) => id === 'project-Newer')).toEqual(newerRecord('project-Newer'))
+    })
+  })
+
+  it('keeps the copied Projects of a device that lost its localStorage before the move was marked', async () => {
+    saveProjects([makeProject('Fox')])
+    await startUnmarked()
+    localStorage.clear()
+    const { store } = await startUnmarked()
+    await store.save([{ project: makeProject('Owl'), knownStored: false }], [])
+
+    expect(await projectsAtNextStart()).toEqual(['project-Fox', 'project-Owl'])
+  })
+
+  it('counts the copied Projects as real once the device is marked as moved', async () => {
+    saveProjects([makeProject('Fox')])
+    await startUnmarked()
+    await startTab()
+    localStorage.clear()
+    await startRefused()
+
+    expect(await projectsAtNextStart()).toEqual(['project-Fox'])
+  })
+
+  it('keeps a Project saved since the copy, though the note of that copy was left behind', async () => {
+    saveProjects([makeProject('Fox')])
+    await startUnmarked()
+    const [copied] = await records()
+    await putRecord({ ...copied, stamp: 'saved-since' })
+    await startRefused()
+
+    expect(await projectsAtNextStart()).toEqual(['project-Fox'])
   })
 })
 
