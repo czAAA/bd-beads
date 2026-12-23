@@ -1,6 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import SectionBar from './SectionBar.vue'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 const SECTIONS: { id: string; heading: string; step?: string }[] = [
   { id: 'inside', heading: "What's inside" },
@@ -17,10 +18,7 @@ const fill = (wrapper: ReturnType<typeof bar>) => wrapper.get('[data-testid="sec
 const steps = (wrapper: ReturnType<typeof bar>) => wrapper.findAll('[data-testid="section-step"]')
 const where = (wrapper: ReturnType<typeof bar>) => steps(wrapper).map((step) => step.attributes('style'))
 
-beforeEach(() => {
-  vi.useFakeTimers()
-})
-afterEach(() => vi.useRealTimers())
+beforeEach(() => fakeTimers())
 
 describe('SectionBar', () => {
   it('is the editor’s Progress bar: the counter, the track with a step per section, Back and Next, no name beside the counter', () => {

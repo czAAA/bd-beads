@@ -1,13 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { STALE_FILE_MS, type SinceFile } from '../../domain/beadsSinceFile'
 import { useSaveReminder } from './useSaveReminder'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 beforeEach(() => {
-  vi.useFakeTimers()
+  fakeTimers()
   vi.setSystemTime(100 * STALE_FILE_MS)
 })
-afterEach(() => vi.useRealTimers())
 
 async function setup(options: { since?: SinceFile; persisted?: boolean; createdAt?: number } = {}) {
   const project = ref<{ id: string; createdAt: number } | undefined>({ id: 'a', createdAt: options.createdAt ?? Date.now() })

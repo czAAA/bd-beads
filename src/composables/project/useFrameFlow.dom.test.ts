@@ -6,7 +6,7 @@ import type { FrameShapeId } from '../../domain/frameShape'
 import { createProject } from '../../domain/createProject'
 import { moveToRow, rowProgressOf, rowProgressStarted } from '../../domain/rowProgress'
 import { coversOf } from '../../domain/sheets'
-import type { FrameRef } from '../../domain/grid'
+import type { FrameRef, GridPosition } from '../../domain/grid'
 import type { Motif } from '../../domain/shelf'
 import { MAX_FRAMES } from '../../domain/frameLimit'
 import { frameMet } from '../../domain/frameSpacing'
@@ -45,7 +45,13 @@ function setup(project: Project | null = sized) {
     visibleCentre: vi.fn(() => ({ row: 20, column: 30 })),
     dialogs: useDialogs(),
   }
-  return { deps: { ...deps, replaceProject: harness.replaceProject, harness }, ...useFrameFlow(deps) }
+  const flow = useFrameFlow(deps)
+  function dragFrame(target: Parameters<typeof flow.press>[0], from: GridPosition, to: GridPosition, altHeld?: boolean) {
+    flow.press(target, from)
+    flow.drag(to, undefined, altHeld)
+    flow.release()
+  }
+  return { deps: { ...deps, replaceProject: harness.replaceProject, harness }, ...flow, dragFrame }
 }
 
 /** A flow whose handles the weaver has turned on with the edit pencil. */
@@ -72,10 +78,8 @@ function lastFrame(deps: ReturnType<typeof setup>['deps']) {
 describe('useFrameFlow', () => {
   it('moves the Frame with its own beads by dragging the Move handle, and leaves the Canvas as it is (ticket 452, ADR 0066)', () => {
     const drawn = withLayers(sized, { frame: { ...frameOf(sized)!, beads: withColors({}, [{ row: 0, column: 0, color: '#ff0000' }]) }, beads: { 5: { 5: '#00ff00' } } })
-    const { deps, press, drag, release } = setup(drawn)
-    press({ kind: 'move' }, { row: 1, column: 1 })
-    drag({ row: 2, column: 3 })
-    release()
+    const { deps, dragFrame } = setup(drawn)
+    dragFrame({ kind: 'move' }, { row: 1, column: 1 }, { row: 2, column: 3 })
     expect(lastFrame(deps)).toEqual({ row: 1, column: 2, rows: 3, columns: 4 })
     expect(deps.announce).toHaveBeenCalledWith('Frame moved with its beads')
   })
@@ -91,33 +95,25 @@ describe('useFrameFlow', () => {
   })
 
   it('does not move the Frame by a press inside it, so the tool gets it (ticket 452)', () => {
-    const { deps, press, drag, release } = setup()
-    press({ kind: 'inside' }, { row: 1, column: 1 })
-    drag({ row: 2, column: 3 })
-    release()
+    const { deps, dragFrame } = setup()
+    dragFrame({ kind: 'inside' }, { row: 1, column: 1 }, { row: 2, column: 3 })
     expect(deps.replaceProject).not.toHaveBeenCalled()
   })
 
   it('moves the Frame after Row progress has started, the pointer staying with it (ticket 452)', () => {
-    const { deps, press, drag, release } = setup(moveToRow(sized, 1, frameIdIn(sized)))
-    press({ kind: 'move' }, { row: 0, column: 0 })
-    drag({ row: 0, column: 2 })
-    release()
+    const { deps, dragFrame } = setup(moveToRow(sized, 1, frameIdIn(sized)))
+    dragFrame({ kind: 'move' }, { row: 0, column: 0 }, { row: 0, column: 2 })
     expect(lastFrame(deps)).toEqual({ ...sizedRect, column: 2 })
     expect((rowProgressOf(deps.harness.project, frameIdIn(deps.harness.project)))).toBe(1)
   })
 
   it('resizes the Frame by the edges of the handle it grabbed, only while the bar is open', () => {
     const closed = setup()
-    closed.press({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 2, column: 3 })
-    closed.drag({ row: 5, column: 6 })
-    closed.release()
+    closed.dragFrame({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 2, column: 3 }, { row: 5, column: 6 })
     expect(closed.deps.replaceProject).not.toHaveBeenCalled()
 
-    const { deps, press, drag, release } = setupEditing()
-    press({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 2, column: 3 })
-    drag({ row: 5, column: 6 })
-    release()
+    const { deps, dragFrame } = setupEditing()
+    dragFrame({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 2, column: 3 }, { row: 5, column: 6 })
     expect(lastFrame(deps)).toEqual({ ...sizedRect, rows: 6, columns: 7 })
   })
 
@@ -127,36 +123,28 @@ describe('useFrameFlow', () => {
     const corner = { row: 14, column: 24 }
 
     it('changes nothing by a press alone', () => {
-      const { deps, press, drag, release } = setupEditing(wide)
-      press({ kind: 'handle', edges: ['bottom', 'right'] }, corner)
-      drag(corner)
-      release()
+      const { deps, dragFrame } = setupEditing(wide)
+      dragFrame({ kind: 'handle', edges: ['bottom', 'right'] }, corner, corner)
       expect(deps.replaceProject).not.toHaveBeenCalled()
     })
 
     it('resizes by as many beads as it is dragged: 3 columns and 2 rows in give 21 by 12', () => {
-      const { deps, press, drag, release } = setupEditing(wide)
-      press({ kind: 'handle', edges: ['bottom', 'right'] }, corner)
-      drag({ row: corner.row - 2, column: corner.column - 3 })
-      release()
+      const { deps, dragFrame } = setupEditing(wide)
+      dragFrame({ kind: 'handle', edges: ['bottom', 'right'] }, corner, { row: corner.row - 2, column: corner.column - 3 })
       expect(lastFrame(deps)).toEqual({ row: 0, column: 0, rows: 12, columns: 21 })
     })
 
     it('moves a side handle by the beads dragged across it, whichever row it was pressed on', () => {
-      const { deps, press, drag, release } = setupEditing(wide)
-      press({ kind: 'handle', edges: ['right'] }, { row: 7, column: 24 })
-      drag({ row: 9, column: 22 })
-      release()
+      const { deps, dragFrame } = setupEditing(wide)
+      dragFrame({ kind: 'handle', edges: ['right'] }, { row: 7, column: 24 }, { row: 9, column: 22 })
       expect(lastFrame(deps)).toEqual({ row: 0, column: 0, rows: 14, columns: 22 })
     })
   })
 
   it('keeps where the top-left corner was pressed too, inside its first bead (ticket 0977)', () => {
     const wide = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 24, height: 14, unit: 'beads' } })
-    const { deps, press, drag, release } = setupEditing(wide)
-    press({ kind: 'handle', edges: ['top', 'left'] }, { row: -1, column: -1 })
-    drag({ row: 1, column: 2 })
-    release()
+    const { deps, dragFrame } = setupEditing(wide)
+    dragFrame({ kind: 'handle', edges: ['top', 'left'] }, { row: -1, column: -1 }, { row: 1, column: 2 })
     expect(lastFrame(deps)).toEqual({ row: 2, column: 3, rows: 12, columns: 21 })
   })
 
@@ -198,10 +186,8 @@ describe('useFrameFlow', () => {
 
   it('moves one edge only by an Alt side handle drag (ticket 1347)', () => {
     const wide = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 24, height: 14, unit: 'beads' } })
-    const { deps, press, drag, release } = setupEditing(wide)
-    press({ kind: 'handle', edges: ['right'] }, { row: 7, column: 24 })
-    drag({ row: 7, column: 26 }, undefined, true)
-    release()
+    const { deps, dragFrame } = setupEditing(wide)
+    dragFrame({ kind: 'handle', edges: ['right'] }, { row: 7, column: 24 }, { row: 7, column: 26 }, true)
     expect(lastFrame(deps)).toEqual({ row: 0, column: 0, rows: 14, columns: 26 })
   })
 
@@ -223,10 +209,8 @@ describe('useFrameFlow', () => {
   it('folds what a shrinking handle drag gives up on a Frame woven unlike the Canvas, and one Undo unfolds it (ticket 0638)', () => {
     const own = withColors({}, [{ row: 0, column: 0, color: '#e63746' }, { row: 2, column: 3, color: '#2a9d8f' }])
     const start = withLayers(sized, { beads: { 1: { 3: '#999999' } }, frame: { ...frameOf(sized)!, technique: 'peyote' as const, beads: own } })
-    const { deps, press, drag, release } = setupEditing(start)
-    press({ kind: 'handle', edges: ['right'] }, { row: 1, column: 3 })
-    drag({ row: 1, column: 2 })
-    release()
+    const { deps, dragFrame } = setupEditing(start)
+    dragFrame({ kind: 'handle', edges: ['right'] }, { row: 1, column: 3 }, { row: 1, column: 2 })
     expect(deps.replaceProject).toHaveBeenCalledTimes(1)
     expect(frameOf(deps.harness.project)!.folded).toBeDefined()
     deps.harness.history.onUndo()
@@ -249,21 +233,17 @@ describe('useFrameFlow', () => {
   })
 
   it('changes no bead and is no step when the Frame did not change', () => {
-    const { deps, press, drag, release } = setup()
-    press({ kind: 'move' }, { row: 1, column: 1 })
-    drag({ row: 1, column: 1 })
-    release()
+    const { deps, dragFrame } = setup()
+    dragFrame({ kind: 'move' }, { row: 1, column: 1 }, { row: 1, column: 1 })
     expect(deps.harness.history.canUndo.value).toBe(false)
     expect(deps.replaceProject).not.toHaveBeenCalled()
   })
 
   it('resizing is refused once Row progress is on and a pass is done (ticket 411)', () => {
     const locked = moveToRow(sized, 1, frameIdIn(sized))
-    const { deps, frameLocked, settingFrame, press, drag, release, stepEdge, toggleHandles, remove } = setup(locked)
+    const { deps, frameLocked, settingFrame, dragFrame, stepEdge, toggleHandles, remove } = setup(locked)
     expect(frameLocked.value).toBe(true)
-    press({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 0, column: 0 })
-    drag({ row: 1, column: 1 })
-    release()
+    dragFrame({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 0, column: 0 }, { row: 1, column: 1 })
     stepEdge('right', 1)
     toggleHandles()
     expect(settingFrame.value).toBe(false)
@@ -920,15 +900,13 @@ describe('useFrameFlow with a Custom frame (ticket 0592)', () => {
 
   it('steps its size setting by a resize handle drag, one announced Undo step, as for any Frame (ticket 0669)', () => {
     const triangle = custom('triangle', 4)
-    const { deps, settingFrame, press, drag, release } = setupEditing(triangle)
+    const { deps, settingFrame, dragFrame } = setupEditing(triangle)
     expect(settingFrame.value).toBe(true)
     const frame = frameOf(triangle)!
     // The handle stands on the Canvas positions the Frame covers.
     const at = placedOf(triangle)!
     const right = at.column + at.columns - 1
-    press({ kind: 'handle', edges: ['right'] }, { row: at.row, column: right })
-    drag({ row: at.row, column: right + frameOf(custom('triangle', 6))!.columns - frame.columns })
-    release()
+    dragFrame({ kind: 'handle', edges: ['right'] }, { row: at.row, column: right }, { row: at.row, column: right + frameOf(custom('triangle', 6))!.columns - frame.columns })
     expect(deps.announce).toHaveBeenLastCalledWith('Rounds: 6')
     deps.harness.history.onUndo()
     expect(frameOf(deps.harness.project)).toEqual(frame)
@@ -969,12 +947,10 @@ describe('useFrameFlow with a Custom frame (ticket 0592)', () => {
   it('announces the setting a Fringe earring\'s handle drove: its bottom handle Fringe length (ticket 0814)', () => {
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 6, fringeStyle: 'straight', fringeLength: 12 }, centre: { row: 20, column: 30 } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error(placed.kind)
-    const { deps, press, drag, release } = setupEditing(placed.project)
+    const { deps, dragFrame } = setupEditing(placed.project)
     const at = placedOf(placed.project)!
     const bottom = at.row + at.rows - 1
-    press({ kind: 'handle', edges: ['bottom'] }, { row: bottom, column: at.column })
-    drag({ row: bottom + 2, column: at.column })
-    release()
+    dragFrame({ kind: 'handle', edges: ['bottom'] }, { row: bottom, column: at.column }, { row: bottom + 2, column: at.column })
     expect(deps.announce).toHaveBeenLastCalledWith('Fringe length: 14')
   })
 

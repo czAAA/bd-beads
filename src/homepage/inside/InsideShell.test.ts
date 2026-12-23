@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import type { provideAppShell } from '../../composables/shell/useAppShell'
@@ -11,6 +11,7 @@ import type { DemoSnapshot } from '../demoCopy'
 import InsideEditor from './InsideEditor.vue'
 import InsideShell from './InsideShell.vue'
 import { demoLibrary } from './demoProjects'
+import { timedFrames } from '../../testUtils/fakeClock'
 
 type Wired = ReturnType<typeof provideAppShell>
 
@@ -18,8 +19,6 @@ type Wired = ReturnType<typeof provideAppShell>
 function stored(): Record<string, string | null> {
   return Object.fromEntries(Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)!).map((key) => [key, localStorage.getItem(key)]))
 }
-
-const mounted: { unmount: () => void }[] = []
 
 /** The demo's shell in its box, as What's inside mounts it. */
 function demo() {
@@ -31,23 +30,14 @@ function demo() {
     },
   })
   const wrapper = mount(Box, { attachTo: document.body })
-  mounted.push(wrapper)
   const shell = wrapper.findComponent(InsideShell)
   return { wrapper, shell, wired: (shell.vm as unknown as { wired: Wired }).wired }
 }
 
-beforeEach(() => {
-  // The page project's DOM draws no frames: the editor's own waits for one get a timer.
-  if (typeof requestAnimationFrame === 'undefined') {
-    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => setTimeout(() => run(0), 0))
-    vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
-  }
-})
+// The page project's DOM draws no frames: the editor's own waits for one get a timer.
+beforeEach(() => timedFrames())
 
 afterEach(() => {
-  // Unmounted while the stubs stand: unmounting cancels the frames waiting.
-  for (const wrapper of mounted.splice(0)) wrapper.unmount()
-  vi.unstubAllGlobals()
   document.body.innerHTML = ''
 })
 
@@ -117,7 +107,6 @@ describe("What's inside's demo editor (ticket 0797)", () => {
   /** The demo editor with the ghost's hand, applying at once. */
   function editorWithHand(props: { expand?: 'expand' | 'collapse' } = {}) {
     const wrapper = mount(InsideEditor, { props, attachTo: document.body })
-    mounted.push(wrapper)
     const vm = wrapper.vm as unknown as {
       hand: (instant: boolean, signal: AbortSignal) => { press: (target: string) => Promise<unknown> }
       snapshot: () => Promise<DemoSnapshot | undefined>
@@ -198,14 +187,12 @@ describe("What's inside's demo editor (ticket 0797)", () => {
 
   it("answers none of the ghost's presses: its clicks are the controls' own, never trusted (ticket 0950)", async () => {
     const wrapper = mount(InsideEditor, { attachTo: document.body })
-    mounted.push(wrapper)
     await wrapper.get('[data-testid="inside-editor"]').trigger('click')
     expect(wrapper.emitted('pressed')).toBeUndefined()
   })
 
   it('is a region named "What\'s inside: the editor", its ghost hidden from screen readers', () => {
     const wrapper = mount(InsideEditor, { attachTo: document.body })
-    mounted.push(wrapper)
     const region = wrapper.get('[data-testid="inside-editor"]')
     expect(region.attributes('role')).toBe('region')
     expect(region.attributes('aria-label')).toBe(en.homepage.inside.editor)

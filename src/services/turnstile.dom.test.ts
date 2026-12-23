@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TURNSTILE_SITE_KEY, verify } from './turnstile'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 // Cloudflare's widget stood in for (ticket 0078): what `verify` renders it with, and what it passes on.
 
@@ -57,25 +58,21 @@ describe('verify', () => {
   })
 
   it('has no limit of its own on an untimed token, and 20 seconds on any other', async () => {
-    vi.useFakeTimers()
-    try {
-      const check = verify(document.createElement('div'))
-      await vi.waitFor(() => expect(api.render).toHaveBeenCalledTimes(1))
-      let untimed = 'waiting'
-      void check.token({ untimed: true }).then(
-        () => (untimed = 'given'),
-        () => (untimed = 'refused'),
-      )
-      const timed = check.token().then(
-        () => 'given',
-        () => 'refused',
-      )
-      await vi.advanceTimersByTimeAsync(20_000)
-      expect(await timed).toBe('refused')
-      expect(untimed).toBe('waiting')
-    } finally {
-      vi.useRealTimers()
-    }
+    fakeTimers()
+    const check = verify(document.createElement('div'))
+    await vi.waitFor(() => expect(api.render).toHaveBeenCalledTimes(1))
+    let untimed = 'waiting'
+    void check.token({ untimed: true }).then(
+      () => (untimed = 'given'),
+      () => (untimed = 'refused'),
+    )
+    const timed = check.token().then(
+      () => 'given',
+      () => 'refused',
+    )
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(await timed).toBe('refused')
+    expect(untimed).toBe('waiting')
   })
 
   it('names no action for a form whose route checks none', async () => {

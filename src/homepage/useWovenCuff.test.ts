@@ -1,11 +1,12 @@
 import { frameIdIn } from '../testUtils/frameId'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { rowProgressPosition, seenWayOf } from '../domain/rowProgress'
 import { frameAngleOf } from '../domain/table'
 import { en } from '../i18n/en'
 import { rowProgressAnnouncement } from '../i18n/rowProgressWords'
 import { useWovenCuff } from './useWovenCuff'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 const STEP_MS = 1400
 const HOLD_MS = 2800
@@ -24,8 +25,7 @@ function cuff({ reduced = false, shown = true } = {}) {
 }
 
 describe('the cuff woven on the Welcome tile (ticket 1157)', () => {
-  beforeEach(() => vi.useFakeTimers())
-  afterEach(() => vi.useRealTimers())
+  beforeEach(() => fakeTimers())
 
   it('is the peacock cuff with Row progress on, its rows running left to right, no pass done yet', () => {
     const { woven, done, stop } = cuff()

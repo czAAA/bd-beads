@@ -9,6 +9,7 @@ import { CANVAS_HOLD_MS } from '../../domain/hold'
 import { MIRROR_OFF } from '../../domain/mirror'
 import { toolCapabilities, type ToolCapabilities } from '../../domain/tool'
 import { recordingContext } from '../../testUtils/recordingContext'
+import { fakeFrames, fakeTimers } from '../../testUtils/fakeClock'
 
 // What a held press becomes on the real pointer events (spec 1072, tickets 1065, 1268): the drawing pointer, lifted
 // still after the hold's length, asks for its press to be dropped and for the Radial toolbox. The rule itself is
@@ -30,8 +31,6 @@ beforeEach(() => {
 afterEach(() => {
   // A lift that opened the ring eats the next click until a press comes (swallowNextClick).
   document.dispatchEvent(new Event('pointerdown'))
-  vi.useRealTimers()
-  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
@@ -193,7 +192,7 @@ describe('ProjectSurface: a still press lifted after the hold opens the Radial t
   })
 
   it('a lift made inside the hold but heard long after is a tap: the events\' own times decide (ticket 1267)', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const { surface, said } = await mountSurface()
     await send(surface, 'pointerdown', { ...AT, ...PEN, ...DOWN })
     vi.advanceTimersByTime(CANVAS_HOLD_MS * 10)
@@ -246,14 +245,12 @@ describe('ProjectSurface: a still press lifted after the hold opens the Radial t
   })
 
   it('a still press by the edge scrolls nothing; the drag it becomes does (ticket 1268)', async () => {
-    const frames: (() => void)[] = []
-    vi.stubGlobal('requestAnimationFrame', (run: () => void) => frames.push(run))
-    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const runFrames = fakeFrames()
     const { wrapper, surface } = await mountSurface({ tools: SELECT })
     // The surface is 1000 x 800: by its right edge.
     const edge = { clientX: 995, clientY: 400 }
     const frame = async () => {
-      frames.splice(0).forEach((run) => run())
+      runFrames()
       await nextTick()
     }
     await send(surface, 'pointerdown', { ...edge, ...PEN, ...DOWN })

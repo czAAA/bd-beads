@@ -16,6 +16,7 @@ import { NO_INSETS } from '../../domain/toolPill'
 import { surfaceView, type SurfaceView } from '../../rendering/surfaceView'
 import { OPEN_SPACE } from '../../rendering/space'
 import { type LayersChange, withLayers } from '../../testUtils/layerFields'
+import { fakeFrames, fakeTimers } from '../../testUtils/fakeClock'
 
 function projectOf(columns: number, rows: number, extra: LayersChange = {}): Project {
   return withLayers(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: columns, height: rows, unit: 'beads' } }), extra)
@@ -399,48 +400,34 @@ describe('useCanvasView', () => {
     })
 
     it('glides there over the base duration, and a move of the person\'s own stops it where it is', () => {
-      // Frames run by hand: each `frame(time)` plays what was asked for, at that frame time.
-      let asked = new Map<number, FrameRequestCallback>()
-      let next = 0
-      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => (asked.set(++next, callback), next))
-      vi.stubGlobal('cancelAnimationFrame', (id: number) => asked.delete(id))
-      const frame = (time: number) => {
-        const due = asked
-        asked = new Map()
-        for (const callback of due.values()) callback(time)
-      }
-      try {
-        const { view } = setup(projectOf(20, 10))
-        view.fit()
-        const from = view.scroll.value
-        view.bringIntoView(beads(100))
-        expect(view.scroll.value).toEqual(from)
-        frame(1000)
-        frame(1000 + INTO_VIEW_MS / 2)
-        const halfway = view.scroll.value.y
-        expect(halfway).toBeGreaterThan(from.y)
-        frame(1000 + INTO_VIEW_MS)
-        const landed = view.scroll.value
-        expect(landed.y).toBeGreaterThan(halfway)
-        expect(asked.size).toBe(0)
+      const runFrames = fakeFrames()
+      const { view } = setup(projectOf(20, 10))
+      view.fit()
+      const from = view.scroll.value
+      view.bringIntoView(beads(100))
+      expect(view.scroll.value).toEqual(from)
+      runFrames(1000)
+      runFrames(1000 + INTO_VIEW_MS / 2)
+      const halfway = view.scroll.value.y
+      expect(halfway).toBeGreaterThan(from.y)
+      runFrames(1000 + INTO_VIEW_MS)
+      const landed = view.scroll.value
+      expect(landed.y).toBeGreaterThan(halfway)
+      expect(runFrames()).toBe(0)
 
-        view.fit()
-        view.bringIntoView(beads(100))
-        frame(2000)
-        frame(2000 + INTO_VIEW_MS / 2)
-        view.panBy(0, 10)
-        const stopped = view.scroll.value
-        frame(2000 + INTO_VIEW_MS)
-        expect(view.scroll.value).toEqual(stopped)
-        expect(stopped.y).toBeLessThan(landed.y)
-      } finally {
-        vi.unstubAllGlobals()
-      }
+      view.fit()
+      view.bringIntoView(beads(100))
+      runFrames(2000)
+      runFrames(2000 + INTO_VIEW_MS / 2)
+      view.panBy(0, 10)
+      const stopped = view.scroll.value
+      runFrames(2000 + INTO_VIEW_MS)
+      expect(view.scroll.value).toEqual(stopped)
+      expect(stopped.y).toBeLessThan(landed.y)
     })
 
     it('jumps under reduced motion', () => {
-      const requestFrame = vi.fn()
-      vi.stubGlobal('requestAnimationFrame', requestFrame)
+      const runFrames = fakeFrames()
       vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }))
       try {
         const { view } = setup(projectOf(20, 10))
@@ -448,7 +435,7 @@ describe('useCanvasView', () => {
         const from = view.scroll.value
         view.bringIntoView(beads(100))
         expect(view.scroll.value.y).toBeGreaterThan(from.y)
-        expect(requestFrame).not.toHaveBeenCalled()
+        expect(runFrames()).toBe(0)
       } finally {
         vi.unstubAllGlobals()
       }
@@ -502,29 +489,17 @@ describe('useCanvasView', () => {
     })
 
     it('turns back mid-glide when closed before the move has landed', () => {
-      let asked = new Map<number, FrameRequestCallback>()
-      let next = 0
-      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => (asked.set(++next, callback), next))
-      vi.stubGlobal('cancelAnimationFrame', (id: number) => asked.delete(id))
-      const frame = (time: number) => {
-        const due = asked
-        asked = new Map()
-        for (const callback of due.values()) callback(time)
-      }
-      try {
-        const { view } = setup(projectOf(20, 10))
-        view.fit()
-        const from = view.scroll.value
-        const move = view.bringIntoView(frameOf20, { clear: { ...NO_INSETS, left: 300 } })!
-        frame(1000)
-        frame(1000 + INTO_VIEW_MS / 2)
-        view.putBack(move)
-        frame(2000)
-        frame(2000 + INTO_VIEW_MS)
-        expect(view.scroll.value).toEqual(from)
-      } finally {
-        vi.unstubAllGlobals()
-      }
+      const runFrames = fakeFrames()
+      const { view } = setup(projectOf(20, 10))
+      view.fit()
+      const from = view.scroll.value
+      const move = view.bringIntoView(frameOf20, { clear: { ...NO_INSETS, left: 300 } })!
+      runFrames(1000)
+      runFrames(1000 + INTO_VIEW_MS / 2)
+      view.putBack(move)
+      runFrames(2000)
+      runFrames(2000 + INTO_VIEW_MS)
+      expect(view.scroll.value).toEqual(from)
     })
 
     it('makes no move, and returns none, for a part already clear', () => {
@@ -631,33 +606,29 @@ describe('useCanvasView', () => {
     })
 
     it('eases onto the quarter turn within 10° as the fingers lift, about where they were, and the Project keeps it after the ease with no refit', async () => {
-      vi.useFakeTimers()
-      try {
-        const { current, kept, view } = setup(projectOf(20, 10))
-        view.fit()
-        const middle = view.visibleCentre()
-        view.pinchStep({ turn: 83, anchor: { x: 900, y: 100 } })
-        view.pinchStep({ pan: { x: 40, y: 0 }, anchor: { x: 900, y: 100 } })
-        const fingers = { x: 900, y: 100 }
-        const underFingers = view.cellAt(fingers)
+      fakeTimers()
+      const { current, kept, view } = setup(projectOf(20, 10))
+      view.fit()
+      const middle = view.visibleCentre()
+      view.pinchStep({ turn: 83, anchor: { x: 900, y: 100 } })
+      view.pinchStep({ pan: { x: 40, y: 0 }, anchor: { x: 900, y: 100 } })
+      const fingers = { x: 900, y: 100 }
+      const underFingers = view.cellAt(fingers)
 
-        view.endTwist(fingers)
+      view.endTwist(fingers)
 
-        // The view is already at the quarter turn, settling; the drawing eases there (ProjectSurface).
-        expect(view.orientation.value).toBe(90)
-        expect(view.twistPhase.value).toBe('settling')
-        expect(view.cellAt(fingers)).toEqual(underFingers)
-        expect(kept).toEqual([])
-        vi.advanceTimersByTime(SNAP_MS)
-        await nextTick()
-        expect(view.twistPhase.value).toBeUndefined()
-        expect(kept).toEqual([90])
-        expect(orientationOf(current.value!)).toBe(90)
-        expect(view.orientation.value).toBe(90)
-        expect(view.visibleCentre()).not.toEqual(middle)
-      } finally {
-        vi.useRealTimers()
-      }
+      // The view is already at the quarter turn, settling; the drawing eases there (ProjectSurface).
+      expect(view.orientation.value).toBe(90)
+      expect(view.twistPhase.value).toBe('settling')
+      expect(view.cellAt(fingers)).toEqual(underFingers)
+      expect(kept).toEqual([])
+      vi.advanceTimersByTime(SNAP_MS)
+      await nextTick()
+      expect(view.twistPhase.value).toBeUndefined()
+      expect(kept).toEqual([90])
+      expect(orientationOf(current.value!)).toBe(90)
+      expect(view.orientation.value).toBe(90)
+      expect(view.visibleCentre()).not.toEqual(middle)
     })
 
     it('comes to rest at once at an angle further than 10° off a quarter turn', () => {

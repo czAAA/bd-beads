@@ -8,6 +8,7 @@ import type { Project } from '../../domain/project'
 import { en } from '../../i18n/en'
 import { withLayers } from '../../testUtils/layerFields'
 import { countingBeads } from '../../testUtils/countingBeads'
+import { fakeTimers } from '../../testUtils/fakeClock'
 import { PIECE_WALK_LIMIT } from '../../domain/openingLimits'
 import type { SealedProject } from '../../domain/sealedProject'
 
@@ -92,10 +93,9 @@ describe('ProjectsLibrary (ticket 0553)', () => {
 
 describe('ProjectsLibrary with a huge Project (ticket 0716)', () => {
   // The idle walks share one queue across tests: each test runs on fake timers and leaves none waiting.
-  beforeEach(() => void vi.useFakeTimers())
+  beforeEach(() => fakeTimers())
   afterEach(async () => {
     await walkDrained()
-    vi.useRealTimers()
   })
 
   /** Runs the walk's chained idle moments (three, for the huge layer) to the end: round by round, so a timer loop

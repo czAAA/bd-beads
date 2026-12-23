@@ -1,6 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { useDemoPlayback } from './useDemoPlayback'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 const STEP = 100
 
@@ -20,8 +21,7 @@ async function wait(steps: number) {
 }
 
 describe('a live demo’s playing (ticket 1397)', () => {
-  beforeEach(() => vi.useFakeTimers())
-  afterEach(() => vi.useRealTimers())
+  beforeEach(() => fakeTimers())
 
   it('fills one bead a step, then stops at the end', async () => {
     const demo = playback()

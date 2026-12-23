@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { fakeMatchMedia } from '../testUtils/fakeMatchMedia'
+import { fakeTimers } from '../testUtils/fakeClock'
 import RollingSlogan from './RollingSlogan.vue'
 import { SLOGAN_HOLD_MS, SLOGAN_ROLL_MS, SLOGAN_WORDS } from './slogan'
 
@@ -19,11 +20,10 @@ function setHidden(hidden: boolean) {
   document.dispatchEvent(new Event('visibilitychange'))
 }
 
-beforeEach(() => vi.useFakeTimers())
+beforeEach(() => fakeTimers())
 afterEach(() => {
   setHidden(false)
   vi.unstubAllGlobals()
-  vi.useRealTimers()
   document.body.innerHTML = ''
 })
 

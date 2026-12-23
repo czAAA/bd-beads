@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { trackpadSwipes } from '../testUtils/trackpad'
+import { fakeTimers } from '../testUtils/fakeClock'
 import { useSectionInput } from './useSectionInput'
 import type { Wheel } from './wheelTurn'
 
@@ -9,7 +10,7 @@ describe('the Homepage turned by wheel, swipe and keys (tickets 0784, 0801)', ()
   let page: HTMLElement
   let room: HTMLElement
   beforeEach(() => {
-    vi.useFakeTimers()
+    fakeTimers()
     page = document.createElement('div')
     room = document.createElement('div')
     page.appendChild(room)
@@ -18,7 +19,6 @@ describe('the Homepage turned by wheel, swipe and keys (tickets 0784, 0801)', ()
   afterEach(() => {
     scopes.splice(0).forEach((scope) => scope.stop())
     document.body.innerHTML = ''
-    vi.useRealTimers()
   })
 
   /** Three sections, the shown one drawn in `room`; turns are noted and made at once. */

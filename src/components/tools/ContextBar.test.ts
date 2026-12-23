@@ -1,5 +1,5 @@
 import { frameIdIn } from '../../testUtils/frameId'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import ContextBar from './ContextBar.vue'
@@ -13,6 +13,7 @@ import type { Selection } from '../../domain/selection'
 import { en } from '../../i18n/en'
 import AppMenuItem from '../ui/AppMenuItem.vue'
 import { FakeResizeObserver } from '../../testUtils/fakeResizeObserver'
+import { fakeTimers } from '../../testUtils/fakeClock'
 import { frameOf } from '../../domain/layerRecord'
 import { withFrameSheet } from '../../domain/frameSheet'
 import { MIRROR_OFF, mirrorFit, mirrorReach, type MirrorMode } from '../../domain/mirror'
@@ -28,13 +29,7 @@ const selection = { top: 0, left: 0, rows: 2, columns: 2 }
 const arm = () => vi.advanceTimersByTimeAsync(350)
 
 describe('ContextBar', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-  })
-
-  afterEach(() => {
-    vi.useRealTimers()
-  })
+  beforeEach(() => fakeTimers())
 
   it('is absent with neither a Selection nor an armed paste', () => {
     const wrapper = mount(ContextBar, { props: { project, pasteArmed: false, canRemoveLine: false } })
@@ -280,13 +275,7 @@ describe('ContextBar', () => {
 })
 
 describe('ContextBar keyboard (ticket 563, ADR 0075)', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-  })
-
-  afterEach(() => {
-    vi.useRealTimers()
-  })
+  beforeEach(() => fakeTimers())
 
   it('is one Tab stop, ←/→ stepping along its buttons and stopping at the ends', async () => {
     const wrapper = mount(ContextBar, {
@@ -312,13 +301,7 @@ describe('ContextBar keyboard (ticket 563, ADR 0075)', () => {
 describe('an area\'s bar (ContextBar card, Area sheet, tickets 0808, 0812)', () => {
   const anchor = { box: { left: 100, top: 200, width: 300, height: 60 }, viewport: { width: 600, height: 400 } }
 
-  beforeEach(() => {
-    vi.useFakeTimers()
-  })
-
-  afterEach(() => {
-    vi.useRealTimers()
-  })
+  beforeEach(() => fakeTimers())
 
   it('sits above a rectangle Selection\'s Area sheet, clear of its band, at its own width (ticket 0812)', () => {
     const wrapper = mount(ContextBar, { props: { project: drawn, selection, selectionSummary: '3×5', pasteArmed: false, canRemoveLine: false, anchor } })
@@ -529,13 +512,7 @@ describe('the Mirror bar (ADR 0082, ticket 0750)', () => {
 })
 
 describe('Rotate waits under the pointer, as Rotate Frame does (ticket 1110)', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-  })
-
-  afterEach(() => {
-    vi.useRealTimers()
-  })
+  beforeEach(() => fakeTimers())
 
   const anchor = { box: { left: 100, top: 100, width: 40, height: 20 }, viewport: { width: 800, height: 600 } }
   const mountBar = () =>

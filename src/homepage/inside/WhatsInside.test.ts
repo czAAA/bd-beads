@@ -4,6 +4,7 @@ import { defineComponent, h } from 'vue'
 import { en } from '../../i18n/en'
 import { browserDevicePreferences } from '../../services/devicePreferences'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
+import { fakeTimers } from '../../testUtils/fakeClock'
 import WhatsInside from './WhatsInside.vue'
 import { TOUR_TIMING } from './useInsideTour'
 
@@ -62,12 +63,11 @@ async function press(wrapper: Section, id: string) {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers()
+  fakeTimers()
   for (const spy of Object.values(demo)) spy.mockClear()
 })
 
 afterEach(() => {
-  vi.useRealTimers()
   vi.unstubAllGlobals()
   document.body.innerHTML = ''
 })

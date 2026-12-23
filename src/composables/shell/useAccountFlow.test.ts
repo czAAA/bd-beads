@@ -1,8 +1,9 @@
 import { effectScope, ref } from 'vue'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { en } from '../../i18n/en'
 import { memoryAccount, type MemoryAccountState } from '../../services/memoryAccount'
 import { memoryDeviceSettings } from '../../testUtils/deviceSettings'
+import { fakeTimers } from '../../testUtils/fakeClock'
 import { useAccountFlow } from './useAccountFlow'
 import { useDialogs } from './useDialogs'
 
@@ -27,8 +28,6 @@ function setup(start: Partial<MemoryAccountState> = {}, hold?: Promise<void>) {
 
 /** Lets the flow's awaited answers land. */
 const settled = () => new Promise((resolve) => setTimeout(resolve))
-
-afterEach(() => vi.useRealTimers())
 
 describe('useAccountFlow: who is signed in', () => {
   it('asks the backend nothing on a Guest’s device, as the app opens or as its tab comes back', async () => {
@@ -109,7 +108,7 @@ describe('useAccountFlow: back from Google', () => {
     }
 
     it('says "Signing you in…" after loading-delay, not before, and takes it away once the Menu opens on the account', async () => {
-      vi.useFakeTimers()
+      fakeTimers()
       const { showToast, dismissToast, openMenu, release } = slowAnswer()
       await vi.advanceTimersByTimeAsync(100)
       expect(showToast).not.toHaveBeenCalled()
@@ -214,7 +213,7 @@ describe('useAccountFlow: Continue with Google', () => {
   })
 
   it('asks for a new token when the one it holds is too old to be taken', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
+    fakeTimers({ toFake: ['Date'] })
     const { account, flow } = setup()
     const tokens = ['first', 'second']
     account.verify = () => ({ token: async () => tokens.shift()!, dispose: () => undefined })
@@ -273,7 +272,7 @@ describe('useAccountFlow: the waits of Continue with Google end (ticket 1230)', 
 
   /** A check that never gives a token, and the person asked something while it runs when `asks` is called. */
   function stuckCheck() {
-    vi.useFakeTimers()
+    fakeTimers()
     const made = setup()
     let asks!: (asking: boolean) => void
     made.account.verify = (_, onAsks) => {
@@ -330,7 +329,7 @@ describe('useAccountFlow: the waits of Continue with Google end (ticket 1230)', 
   })
 
   it('works again, says Google did not open and asks a new token when the page is still here and in view 10 seconds after leaving', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const { account, flow } = setup()
     flow.verifySignIn(container)
     await flow.onContinueWithGoogle()
@@ -346,7 +345,7 @@ describe('useAccountFlow: the waits of Continue with Google end (ticket 1230)', 
   })
 
   it('does not count a tab out of view: the button stays busy until the tab is back', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const { account, flow } = setup()
     flow.verifySignIn(container)
     await flow.onContinueWithGoogle()

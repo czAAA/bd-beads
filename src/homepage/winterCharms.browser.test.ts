@@ -3,6 +3,7 @@ import { page } from 'vitest/browser'
 import { mountAt, unmountAll } from '../testUtils/browserFit'
 import { settleForMeasuring } from '../testUtils/textFitInPage'
 import { fakeFeedback } from '../testUtils/fakeFeedback'
+import { fakeTimers } from '../testUtils/fakeClock'
 import HomePage from './HomePage.vue'
 
 // The Winter charms on real screens (Homepage card, tickets 1102, 1109): the ten each whole on the black, clear of the
@@ -16,9 +17,8 @@ const DRIFT = 16
 const EDGE_CLEAR_REM = 0.375
 const REACH_REM = 2.125
 
-beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T12:00:00') }))
+beforeEach(() => fakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T12:00:00') }))
 afterEach(() => {
-  vi.useRealTimers()
   unmountAll()
   localStorage.clear()
 })

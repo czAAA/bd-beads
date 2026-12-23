@@ -13,6 +13,7 @@ import WelcomeCuff from './WelcomeCuff.vue'
 import type { ActivityLog } from '../domain/activityLog'
 import { packLibraryFile } from '../services/projectFileCodec'
 import { settleImport } from '../testUtils/settleImport'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 /** What the stand-in What's inside's Open editor from here gives. */
 const demoSnapshot = vi.hoisted(() => ({ value: undefined as unknown }))
@@ -110,29 +111,25 @@ describe('HomePage', () => {
     })
 
     it('shows the loading state, after the loading delay, in Saved Projects until the library arrives (spec 1018)', async () => {
-      vi.useFakeTimers()
-      try {
-        const project = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 4, height: 4, unit: 'beads' } })
-        const library = { projects: shallowRef([project]), sealed: shallowRef([]), removed: shallowRef([]), removeProjects: vi.fn(), removeProject: vi.fn(), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), replaceProject: vi.fn(), replaceImported: vi.fn(() => () => undefined), entryOf: (id: string) => ({ id, name: 'Moth' }) }
-        let arrive: (opened: typeof library) => void = () => undefined
-        const openLibrary = vi.fn(() => new Promise<typeof library>((resolve) => (arrive = resolve)))
-        const wrapper = mount(HomePage, { props: { projectCount: 1, openLibrary, feedback: fakeFeedback() }, attachTo: document.body })
-        await wrapper.get('[data-testid="strip-menu"]').trigger('click')
-        await wrapper.get('[data-testid="menu-saved-projects"]').trigger('click')
+      fakeTimers()
+      const project = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 4, height: 4, unit: 'beads' } })
+      const library = { projects: shallowRef([project]), sealed: shallowRef([]), removed: shallowRef([]), removeProjects: vi.fn(), removeProject: vi.fn(), restoreRemoved: vi.fn(), forgetRemoved: vi.fn(), addProjects: vi.fn(), replaceProject: vi.fn(), replaceImported: vi.fn(() => () => undefined), entryOf: (id: string) => ({ id, name: 'Moth' }) }
+      let arrive: (opened: typeof library) => void = () => undefined
+      const openLibrary = vi.fn(() => new Promise<typeof library>((resolve) => (arrive = resolve)))
+      const wrapper = mount(HomePage, { props: { projectCount: 1, openLibrary, feedback: fakeFeedback() }, attachTo: document.body })
+      await wrapper.get('[data-testid="strip-menu"]').trigger('click')
+      await wrapper.get('[data-testid="menu-saved-projects"]').trigger('click')
 
-        expect(wrapper.find('[data-testid="loading"]').exists()).toBe(false)
-        await vi.advanceTimersByTimeAsync(400)
-        expect(wrapper.get('[data-testid="loading"]').text()).toBe(en.projects.loading)
-        expect(wrapper.find(`[data-testid="select-project-${project.id}"]`).exists()).toBe(false)
+      expect(wrapper.find('[data-testid="loading"]').exists()).toBe(false)
+      await vi.advanceTimersByTimeAsync(400)
+      expect(wrapper.get('[data-testid="loading"]').text()).toBe(en.projects.loading)
+      expect(wrapper.find(`[data-testid="select-project-${project.id}"]`).exists()).toBe(false)
 
-        arrive(library)
-        await flushPromises()
-        expect(wrapper.find('[data-testid="loading"]').exists()).toBe(false)
-        expect(wrapper.find(`[data-testid="select-project-${project.id}"]`).exists()).toBe(true)
-        expect(openLibrary).toHaveBeenCalledOnce()
-      } finally {
-        vi.useRealTimers()
-      }
+      arrive(library)
+      await flushPromises()
+      expect(wrapper.find('[data-testid="loading"]').exists()).toBe(false)
+      expect(wrapper.find(`[data-testid="select-project-${project.id}"]`).exists()).toBe(true)
+      expect(openLibrary).toHaveBeenCalledOnce()
     })
 
     it('says in Saved Projects that the Projects could not be opened when the library fails to open (spec 1018)', async () => {
@@ -490,8 +487,7 @@ describe('HomePage sections (tickets 0739, 0801)', () => {
   })
 
   describe('the nudge (ticket 0784)', () => {
-    beforeEach(() => void vi.useFakeTimers())
-    afterEach(() => void vi.useRealTimers())
+    beforeEach(() => fakeTimers())
 
     it("lifts the first section, Welcome, and dips Next's arrow", async () => {
       const wrapper = page()
@@ -558,8 +554,7 @@ describe('HomePage sections (tickets 0739, 0801)', () => {
   })
 
   describe('the marks around the box', () => {
-    afterEach(() => void vi.useRealTimers())
-    const on = (date: string) => vi.useFakeTimers({ toFake: ['Date'], now: new Date(date) })
+    const on = (date: string) => fakeTimers({ toFake: ['Date'], now: new Date(date) })
 
     it('has no drawn layer, only two faint X1 marks outside the box, hidden from screen readers', () => {
       on('2026-11-18T12:00:00')

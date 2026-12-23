@@ -14,6 +14,7 @@ import { legacyRecordOf } from '../testUtils/legacyFile'
 import { encodeProject } from '../domain/projectEncoding'
 import { withColorsInPalette } from '../domain/paletteEdits'
 import { storeLibrary } from '../testUtils/hugeProject'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 // Counts the encodings a save makes (ticket 0677), passing each through to the real encoder.
 vi.mock('../domain/projectEncoding', async (importOriginal) => {
@@ -103,20 +104,16 @@ describe('projectStorage', () => {
   })
 
   it('encodes the library it opened while the device is idle, so the first save encodes only what changed (ticket 0677)', () => {
-    vi.useFakeTimers()
-    try {
-      saveProjects([makeProject(), makeProject()])
-      const [first, second] = browserLibraryStore.load()
-      vi.runAllTimers()
-      vi.mocked(encodeProject).mockClear()
-      const edited = { ...first!, updatedAt: first!.updatedAt + 1 }
+    fakeTimers()
+    saveProjects([makeProject(), makeProject()])
+    const [first, second] = browserLibraryStore.load()
+    vi.runAllTimers()
+    vi.mocked(encodeProject).mockClear()
+    const edited = { ...first!, updatedAt: first!.updatedAt + 1 }
 
-      saveProjects([edited, second!])
+    saveProjects([edited, second!])
 
-      expect(vi.mocked(encodeProject).mock.calls).toEqual([[edited]])
-    } finally {
-      vi.useRealTimers()
-    }
+    expect(vi.mocked(encodeProject).mock.calls).toEqual([[edited]])
   })
 
   it('writes the same library a whole encoding would (ticket 0677)', () => {
