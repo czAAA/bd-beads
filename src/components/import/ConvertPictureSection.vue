@@ -11,8 +11,6 @@ import MenuButton from '../ui/MenuButton.vue'
 import FileButton from '../ui/form/FileButton.vue'
 import ConvertSectionHead from './ConvertSectionHead.vue'
 
-// The picture on the first two steps' panels (ConvertImage card D1, ticket 1353): the file's name and size, and Replace
-// (Choose file, Paste, Take photo on touch).
 const emit = defineEmits<{ paste: [] }>()
 
 const { t } = useI18n()
@@ -21,15 +19,13 @@ const { accept, touch, onFileChange } = useConvertFileInput(wizard)
 const words = computed(() => t.value.convertImage.wizard)
 
 const replaceEl = ref<HTMLElement>()
-/** Replace's Choose file and Take photo open the pickers of the file inputs kept beside the menu. */
 const pick = (testid: string) => replaceEl.value?.querySelector<HTMLInputElement>(`input[data-testid="${testid}"]`)?.click()
 
-/** The picture's own size, also when it was read smaller (ticket 0931). */
+/** The picture's own size, also when it was read smaller. */
 const size = computed(() => {
   const own = wizard.pictureSize.value
   return own ? fillBlanks(words.value.pictureSize, { width: own.width, height: own.height }) : ''
 })
-/** The file's name, on a line of its own under the label (ticket 0929): cut in the middle when long, whole in its Tooltip. */
 const fileName = computed(() => wizard.fileName.value)
 const nameLine = ref<HTMLElement>()
 const name = useMiddleCut(nameLine, () => fileName.value)
@@ -72,7 +68,6 @@ const replaceItems = computed(() => [words.value.chooseFile, words.value.paste, 
   gap: var(--space-8);
 }
 
-/* The label with the file's name right under it, as a label and its value. */
 .convert-picture__head {
   display: flex;
   flex-direction: column;
@@ -89,7 +84,7 @@ const replaceItems = computed(() => [words.value.chooseFile, words.value.paste, 
   min-width: 0;
 }
 
-/* One line, never wider than the panel: a long name is cut in the middle to fit it (useMiddleCut). */
+/* Never wider than the panel: a long name is cut in the middle to fit it (useMiddleCut). */
 .convert-picture__name-line {
   position: relative;
   min-width: 0;
@@ -108,7 +103,6 @@ const replaceItems = computed(() => [words.value.chooseFile, words.value.paste, 
   clip: rect(0 0 0 0);
 }
 
-/* The size never breaks inside its number. */
 .convert-picture__size {
   white-space: nowrap;
   font: var(--type-meta);
@@ -121,7 +115,6 @@ const replaceItems = computed(() => [words.value.chooseFile, words.value.paste, 
   gap: var(--space-4);
 }
 
-/* The file inputs Replace's items open: kept, not shown. */
 .convert-picture__inputs {
   display: none;
 }

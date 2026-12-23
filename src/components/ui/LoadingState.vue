@@ -3,9 +3,8 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import LoadingBeads from './LoadingBeads.vue'
 import { loadingDelayMs } from '../../composables/ui/loadingDelay'
 
-/** A wait (ticket 158): nothing for the first `loading-delay` (300ms) so fast work never flashes, then beads or a
- * progress track. */
-defineProps<{ text: string; share?: number; compact?: boolean; /** A quieter second line under the text (the file being read, ticket 0896). */ detail?: string }>()
+/** Nothing for the first `loading-delay` (300ms), so fast work never flashes. */
+defineProps<{ text: string; share?: number; compact?: boolean; detail?: string }>()
 
 const shown = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined

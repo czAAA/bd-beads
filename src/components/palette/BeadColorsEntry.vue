@@ -9,17 +9,14 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 
-// The entry to the Bead's palette (BeadColors card, tickets 0746, 1092): "Add {bead} colors" under the Palette grid. The
-// button is the same size open or closed and its chevron points where the list is, so a second press in the same place
-// closes the list. While open the Info button follows it, with the notes the list doesn't show.
+// The button is the same size open or closed, so a second press in the same place closes the list.
 const props = defineProps<{
   bead: Bead | undefined
   open: boolean
   testid: string
   measuredFrom?: MeasuredColorSource
-  /** Whether a row in the Palette can be pressed out of it. */
   removable?: boolean
-  /** The list opens above the button (the colour popover, which grows upward) rather than under it. */
+  /** In the colour popover, which grows upward. */
   opensAbove?: boolean
 }>()
 defineEmits<{ toggle: [] }>()
@@ -27,7 +24,6 @@ defineEmits<{ toggle: [] }>()
 const { t } = useI18n()
 const words = computed(() => t.value.palette.beadColors)
 const name = computed(() => fillBlanks(words.value.open, { bead: props.bead ? beadLabel(props.bead) : '' }))
-/** The chevron points where the list will open while it is closed, and back toward the button's side once it is open. */
 const chevron = computed(() => {
   const towardList = props.opensAbove ? 'chevron-up' : 'chevron-down'
   const awayFromList = props.opensAbove ? 'chevron-down' : 'chevron-up'
@@ -46,7 +42,7 @@ const note = computed(() => [beadColorsNote(t.value, props.measuredFrom), ...(pr
 </template>
 
 <style scoped>
-/* The button never changes size: where the row has no room for the Info button beside it, that goes under it. */
+/* Where the row has no room for the Info button beside this one, that goes under it. */
 .bead-colors-entry {
   display: flex;
   flex-wrap: wrap;

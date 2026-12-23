@@ -5,8 +5,6 @@ import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 import TextField from '../ui/form/TextField.vue'
 
-// The Bead colors list's find and filter row (BeadColors card, ticket 0746): the search field and, in the narrow layout,
-// the Filters disclosure with its count badge; the list hides the disclosure where its filters stand in a column.
 defineProps<{ filtersOnCount: number }>()
 const query = defineModel<string>('query', { required: true })
 const open = defineModel<boolean>('open', { required: true })
@@ -44,7 +42,6 @@ const words = computed(() => t.value.palette.beadColors)
   min-width: 0;
 }
 
-/* The Filters disclosure of the narrow layout: a field-height button beside the search, a count badge while values are on. */
 .bead-color-find__toggle {
   display: inline-flex;
   flex: none;

@@ -8,19 +8,15 @@ import { useI18n } from '../../i18n/useI18n'
 import AppTooltip from '../ui/AppTooltip.vue'
 import { markOn } from '../ui/swatchMark'
 
-// One color of Beads needed as a chip (BeadsNeeded card, Chips instead of names; ticket 1278): a swatch with its Swatch
-// letter, the catalog code (the color's name with none) and the count. The name and the weight are its Tooltip, on
-// hover and on a press.
 const props = defineProps<{
   color: LabelledColor
   count: number
-  /** The color's Swatch letter; "?" for a color with none, as the Word chart does. */
+  /** "?" for a color with none, as the Word chart does. */
   letter?: string
-  /** The weight, "0.5 g"; none for a Bead of unknown weight. */
+  /** None for a Bead of unknown weight. */
   weight?: string
-  /** The Bead's Color catalog, once loaded: it supplies the name of a color that knows only its code. */
+  /** Supplies the name of a color that knows only its code. */
   catalog?: ColorCatalog
-  /** Which color it is, for tests: its Palette id, else its hex. */
   colorKey: string
 }>()
 

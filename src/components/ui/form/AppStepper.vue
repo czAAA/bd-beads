@@ -5,50 +5,44 @@ import { clamp } from '../../../domain/clamp'
 import AppTooltip from '../AppTooltip.vue'
 import TextField from './TextField.vue'
 
-/** The − value + control (ticket 149; Stepper card): hold a button to repeat (ticket 355), tap the number to type it
- * (Enter/blur commits, Escape cancels, clamped), `disabled` shows its reason. */
+/** Hold a button to repeat, tap the number to type it (Enter/blur commits, Escape cancels). */
 const props = withDefaults(
   defineProps<{
     min?: number
     max?: number
-    /** How far a press moves the number (a setting's step, ticket 0624). */
     stepBy?: number
-    /** How many decimals a typed number keeps (the converter's Grid width, ticket 1354); a whole number without. */
+    /** How many decimals a typed number keeps; a whole number without. */
     decimals?: number
-    /** How far a press with Shift moves it; with it the arrow keys on the stepper step too, Shift by this (ticket 0906). */
+    /** How far a press with Shift moves it; with it the arrow keys on the stepper step too. */
     shiftStepBy?: number
     decreaseLabel: string
-    /** The name of the number for screen readers, e.g. "Width": it is a button that opens the number for typing
-     * (ticket 355). */
+    /** The name of the number for screen readers: it is a button that opens the number for typing. */
     valueLabel: string
     increaseLabel: string
     disabled?: boolean
     tooltip?: boolean
-    /** Why the stepper is locked, shown by its buttons' Tooltips; the buttons then stay hoverable (`aria-disabled`). */
+    /** Shown by the buttons' Tooltips; they then stay hoverable (`aria-disabled`). */
     disabledBody?: string
     decreaseTestid?: string
     increaseTestid?: string
     valueTestid?: string
-    /** What the field shows when it is not the number itself, e.g. the width in mm for a count of beads (ticket
-     * 342). */
+    /** What the field shows when it is not the number itself, e.g. the width in mm for a count of beads. */
     display?: string
   }>(),
   { min: -Infinity, max: Infinity, stepBy: 1, decimals: 0, shiftStepBy: undefined, tooltip: false, disabledBody: undefined, decreaseTestid: undefined, increaseTestid: undefined, valueTestid: undefined, display: undefined },
 )
 const value = defineModel<number>({ required: true })
-/** The number's button is named by what it counts and then what it shows, so its name holds its visible text (ticket
- * 0856): "Beads in each stitch: 2". */
+/** What it counts and then what it shows, so its name holds its visible text: "Beads in each stitch: 2". */
 const valueName = computed(() => `${props.valueLabel}: ${props.display ?? value.value}`)
 
-/** The Tooltip of one button: its name while it can act, the reason while the stepper is locked (ADR 0035); a limit
- * shows none. */
+/** The reason while the stepper is locked; a limit shows none. */
 function tooltipFor(name: string, canStep: boolean) {
   if (!props.tooltip) return undefined
   if (props.disabled) return props.disabledBody === undefined ? undefined : { name, disabled: true as const, disabledBody: props.disabledBody, announce: false }
   return canStep ? { name, announce: false } : undefined
 }
 
-/** A locked stepper with a reason stays focusable and hoverable, so the reason can be read. */
+/** Stays focusable and hoverable, so the reason can be read. */
 const reasoned = computed(() => props.disabled && props.disabledBody !== undefined)
 
 const editing = ref(false)
@@ -56,8 +50,7 @@ const draft = ref('')
 const input = useTemplateRef<InstanceType<typeof TextField>>('input')
 const valueButton = useTemplateRef<HTMLButtonElement>('valueButton')
 
-/** Steps by one, clamped to min/max; says whether the value moved, so a held press knows when it has reached a
- * limit. */
+/** Returns whether the value moved, so a held press knows when it has reached a limit. */
 function step(delta: number): boolean {
   if (props.disabled) return false
   // The model updates after the parent re-renders, so a typed number committed just now is the base, not `value`.
@@ -68,13 +61,11 @@ function step(delta: number): boolean {
   return true
 }
 
-/** Whether Shift is held on the press or key that steps, for `shiftStepBy`. */
 let shifted = false
 const noteShift = (event: MouseEvent | KeyboardEvent) => (shifted = event.shiftKey)
 const stepSize = () => (shifted && props.shiftStepBy !== undefined ? props.shiftStepBy : props.stepBy)
 const hold = useHoldRepeat((direction) => step(direction * stepSize()))
 
-/** The arrow keys on a stepper with `shiftStepBy`: up and right step up, down and left down; not while typing. */
 function onArrow(event: KeyboardEvent) {
   if (props.shiftStepBy === undefined || editing.value) return
   const direction = event.key === 'ArrowUp' || event.key === 'ArrowRight' ? 1 : event.key === 'ArrowDown' || event.key === 'ArrowLeft' ? -1 : 0
@@ -87,8 +78,7 @@ function onArrow(event: KeyboardEvent) {
 const decreaseHandlers = hold.handlers(-1)
 const increaseHandlers = hold.handlers(1)
 
-/** Opens the number for typing (the click is kept from reaching a surrounding label, which would press the first
- * button). */
+/** The click is kept from reaching a surrounding label, which would press the first button. */
 async function startEditing(event: Event) {
   event.preventDefault()
   if (props.disabled || editing.value) return
@@ -96,19 +86,17 @@ async function startEditing(event: Event) {
   draft.value = String(Number(value.value.toFixed(props.decimals)))
   editing.value = true
   await nextTick()
-  // The person tapped the number to type, so the keyboard rises on a touch device too (ticket 518).
+  // The person tapped the number to type, so the keyboard rises on a touch device too.
   input.value?.focus({ select: true, asked: true })
 }
 
-/** A plain number, whole or decimal; hex, exponents and the like are not a value (a decimal is rounded to
- * `decimals` places). */
+/** Hex, exponents and the like are not a value. */
 function typedNumber(text: string): number {
   const typed = text.trim().replace(',', '.')
   return /^[+-]?\d+(\.\d+)?$/.test(typed) ? Number(typed) : NaN
 }
 
-/** Closes the input and returns the number it committed, if any; it is clamped to min/max, empty or invalid input
- * leaves the value as it was. */
+/** Returns the number it committed, if any; empty or invalid input leaves the value as it was. */
 function closeEditor(commit: boolean, refocus: boolean): number | undefined {
   if (!editing.value) return undefined
   editing.value = false
@@ -253,8 +241,7 @@ watch(
   border-left: 1px solid var(--line);
 }
 
-/* The number is a button that looks like plain text, and the input lies over it so the stepper keeps its width while
- * typing. */
+/* The input lies over the number's button so the stepper keeps its width while typing. */
 .stepper__value-button {
   padding: 0;
   font: inherit;
@@ -298,8 +285,8 @@ watch(
   border-width: 2px;
 }
 
-/* Touch (ticket 0962): − and + are `touch-target` wide, so their `touch-target` pads end at their own edges, and the
- * number's button fills its cell, which is its hit area, `touch-target` tall; no pad lies over another. */
+/* − and + are `touch-target` wide, so their pads end at their own edges, and the number's button fills its cell: no
+   pad lies over another. */
 @media (pointer: coarse) {
   .stepper__button {
     min-width: var(--touch-target);

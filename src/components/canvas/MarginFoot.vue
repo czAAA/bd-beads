@@ -17,19 +17,18 @@ import RowProgressControls from './RowProgressControls.vue'
 import { STRIP_FITS, STRIP_FIT_PROPS, stripWidth, type StripFit } from './rowProgressFit'
 import type { FrameActions } from './frameActions'
 
-// The margin sheet's foot (MarginSheet card, Calmer sheet; tickets 1176, 1258): what weaving reads, then Row progress,
-// on one line; where the sheet is too narrow, the facts over the strip while the band holds two rows. The strip gives up
-// its parts before the facts leave, and Row done stays to the last.
+// Where the sheet is too narrow for one line, the facts stand over the strip while the band holds two rows. The strip
+// gives up its parts before the facts leave, and Row done stays to the last.
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: FrameActions
   rowHighlight?: boolean
   rowPress?: RowPress
-  /** The foot's room, the sheet's width inside its inset, in the sheet's drafting px, and what it is drawn at. */
+  /** The sheet's width inside its inset, in its drafting px, and what it is drawn at. */
   room: number
   scale: number
-  /** Pinned across the expanded sheet's bottom (ticket 1260): Row progress alone, the facts standing in its rails. */
+  /** Across the expanded sheet's bottom: Row progress alone, the facts standing in its rails. */
   expanded?: boolean
 }>()
 
@@ -40,7 +39,7 @@ const touch = useMediaQuery('(pointer: coarse)')
 const frameLayer = computed(() => frameById(props.project, props.frame))
 
 const ALL_FACTS: readonly FactsForm[] = ['all', 'noEstimate', 'noSize', 'noBead', 'legend']
-/** The facts the foot may hold: none folded by hand or with Name and size on the margin off. */
+/** None folded by hand or with Name and size on the margin off. */
 const factForms = computed<readonly FactsForm[]>(() => {
   return props.expanded || !canvas.margin.titleBlock.value || fold.folded.value ? [] : ALL_FACTS
 })
@@ -59,7 +58,6 @@ const footForms = computed<readonly FootForm[]>(() => {
 const rootEl = ref<HTMLElement>()
 const progressEl = ref<HTMLElement>()
 const facts = ref<InstanceType<typeof MarginFrameFacts>>()
-/** What the strip reads: the counter, the language (ticket 0851). */
 const stripLabels = computed(() => {
   const { current, total } = rowProgressPosition(props.project, props.frame)
   // Its words, not the language alone: a language's words arrive after it is chosen.
@@ -79,8 +77,8 @@ const fitting = useFittingForm<FootForm>({
   observed: () => [progressEl.value?.firstElementChild, rootEl.value?.querySelector('.margin-facts')],
   labels: () => JSON.stringify([stripLabels.value, facts.value?.words]),
 })
-/** The layout and the strip's form shown. Where none fits, and bare, the strip is not drawn, so Row done never stands
- * outside the margin (ticket 1245); expanded it stays at its least. */
+/** Where none fits, and bare, the strip is not drawn, so Row done never stands outside the margin; expanded it stays
+ * at its least. */
 const shown = computed<{ layout: Layout; fit: StripFit } | undefined>(() => {
   const form = fitting.value ?? (props.expanded ? footForms.value.at(-1) : undefined)
   if (!form) return undefined
@@ -95,7 +93,7 @@ const factsShown = computed<{ forms: readonly FactsForm[]; room: number }>(() =>
   return { forms: factForms.value, room: props.room }
 })
 
-/** Row progress is one Tab stop, ←/→ along its controls, as in the Progress bar (ADR 0075). */
+/** One Tab stop, ←/→ along its controls (ADR 0075). */
 const roving = useRovingFocus(progressEl, { axis: () => 'horizontal', managesTabIndex: true })
 </script>
 
@@ -162,14 +160,14 @@ const roving = useRovingFocus(progressEl, { axis: () => 'horizontal', managesTab
   align-self: stretch;
 }
 
-/* On a coarse pointer the two rows stand further apart, so their 44px hit areas meet less. */
+/* Further apart on a coarse pointer, so the two rows' 44px hit areas meet less. */
 @media (pointer: coarse) {
   .margin-sheet__foot--stacked {
     gap: var(--space-8);
   }
 }
 
-/* So do the strip's buttons: 44px hit areas that never overlap, two icons side by side standing twice as far apart. */
+/* 44px hit areas that never overlap, two icons side by side standing twice as far apart. */
 .margin-sheet__foot--touch :deep(.row-progress > :is(.app-button-wrap, .icon-btn-wrap) + *),
 .margin-sheet__foot--touch :deep(.row-progress > * + :is(.app-button-wrap, .icon-btn-wrap)) {
   margin-inline-start: calc((var(--touch-target) - var(--margin-done-compact)) / 2 - var(--space-8));

@@ -19,29 +19,23 @@ import type { SinceFile } from '../../domain/beadsSinceFile'
 import ReferenceImageSection from './ReferenceImageSection.vue'
 import { layerSettingsOf, layerSummary } from './layerSettingsOf'
 
-// The body of Project (spec 0440, tickets 443, 554, 0670, 1222; ProjectPanel card): what no tool already does about the
-// open Project. A head, the Frames, two folding sections (the Canvas's Layer settings, the reference image), then the
-// Project's own rows under no title: the Project file, Export (its rows unfold in place, 1058), Clear and Delete.
 const props = defineProps<{
   project: Project
   saveFailed: boolean
   unsaved: boolean
-  /** The Project is open in another tab (ticket 0937): its save state says nothing here is saved. */
+  /** In another tab: the save state says nothing here is saved. */
   openElsewhere?: boolean
-  /** The reference image's picture as the app holds it (ticket 0790): its thumbnail, whether one is being made ready,
-   * why the last file was refused, and whether the device keeps it. */
+  /** `preparing` while a picture is made ready, `refusal` why the last file was not taken, `notSaved` when the
+   * device doesn't keep it. */
   reference?: { thumbnail?: string; preparing: boolean; refusal?: ImageRejection; notSaved: boolean }
-  /** The Save row's value: the Project's Linked file's name (ADR 0090), else its last saved file's (ticket 0859); none
-   * before its first. */
+  /** The Project's Linked file's name, else its last saved file's; none before its first. */
   lastFileName?: string
-  /** The open Project's Beads since last file (ticket 1192): the head says whether its Project file holds them all. */
   sinceFile?: SinceFile
-  /** Save as is offered only where the browser can link a file (ADR 0090). */
+  /** Only where the browser can link a file (ADR 0090). */
   canSaveAs?: boolean
 }>()
 const emit = defineEmits<{
   rename: [name: string]
-  /** The Canvas's Layer settings (ticket 0670), each naming its layer as the Frame panel's do. */
   'set-technique': [layer: Layer, technique: Technique]
   'set-weave-setting': [layer: Layer, id: string, value: number]
   'set-background': [layer: Layer, background: Background]
@@ -50,11 +44,9 @@ const emit = defineEmits<{
   'set-reference-opacity': [opacity: OpacityStep]
   'remove-reference-image': []
   save: []
-  /** Save and Save as (ADR 0090, ticket 0796), the actions the save ring and the keys also run. */
   'save-project-file': [typedName?: string]
   'save-project-file-as': []
   fit: []
-  /** The Frames section: Drag a Frame, and a Frame's own rows (ticket 1222). */
   'draw-frame': []
   'show-frame': [frame: FrameId]
   'export-frame': [frame: FrameId]
@@ -69,14 +61,13 @@ const backgrounds = useCanvasBackground(() => props.project)
 const remove = controlAction('delete-project')
 const clear = controlAction('clear-project')
 
-/** The Export row's rows (ticket 1058): folded every time the panel opens and kept nowhere, as the Frame panel's are. */
+/** Folded every time the panel opens and kept nowhere. */
 const exportOpen = ref(false)
 const exportRowsId = useId()
 
 const canvas = computed(() => layerSettingsOf(props.project, 'canvas'))
-/** The Canvas section's header (ticket 0935): with a Frame on the Canvas it says it sets the Canvas outside it. */
+/** With a Frame on the Canvas the header says it sets the Canvas outside it. */
 const canvasLabel = computed(() => (frameOf(props.project) ? t.value.layerSettings.canvasOutsideFrame : t.value.panels.project.canvas))
-/** The folded Canvas section's summary: its Technique and Bead. */
 const canvasSummary = computed(() => layerSummary(t.value, canvas.value))
 </script>
 
@@ -146,7 +137,6 @@ const canvasSummary = computed(() => layerSummary(t.value, canvas.value))
   border-top: 1px solid var(--line-soft);
 }
 
-/* The rows under no title, set off from the sections above as a section is (PanelSection). */
 .project-panel__rows {
   margin-top: var(--space-4);
   padding-top: var(--space-4);

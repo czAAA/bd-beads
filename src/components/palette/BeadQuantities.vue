@@ -16,61 +16,51 @@ import type { LabelledColor } from '../../i18n/colorLabel'
 import BeadChip from './BeadChip.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 
-// Beads needed (tickets 146, 178, 555, 0974, 1278; BeadsNeeded card): total and weight in the header beside an Info
-// button on how they are worked out, the Bead to buy under it, then a chip per color (some before "Show all colors
-// (n)") and, when a color has no catalog code, a line saying they are Palette colors.
 const props = defineProps<{
-  /** The Project whose bead counts are shown; without one the box just asks for a Project to be opened. */
   project?: Project
-  /** The Color catalog that names a coded color, when the place already holds it (Convert image's Review); else the app shell's Bead colors. */
+  /** When the place already holds it (Convert image's Review); else the app shell's Bead colors. */
   catalog?: ColorCatalog
-  /** Closed every time it opens, kept nowhere (Convert image's Review, ticket 0759). */
+  /** Closed every time it opens, kept nowhere. */
   closedFirst?: boolean
-  /** Folded until it is opened, then kept per device (the Frame popover, ticket 1257). */
+  /** Folded until it is opened, then kept per device. */
   folded?: boolean
-  /** On the expanded sheet (tickets 1260, 1278), in a rail or in a wide band: never folded, the Bead left to the sheet's
-   * facts. A rail has a column of three colors before "Show all", a band two rows of four; left out, two columns of
-   * five (the ··· popover). */
+  /** On the expanded sheet: never folded, the Bead left to the sheet's facts. Left out in the ··· popover. */
   place?: 'rail' | 'band' | 'phone'
 }>()
 
 const { t, locale } = useI18n()
 
-/** How many colors show before "Show all": fewer in the expanded rail, which has the Frame's other facts to hold. */
+/** By rows of the place's columns: a rail has one of three colors, a band two of four, the popover two columns of
+ * five. */
 const summaryRows = computed(() => (props.place ? { rail: 3, band: 8, phone: 3 }[props.place] : 5))
 
 const { palette, quantities, averageGrams, beadName, weightOf, count: totalCount, total } = useBeadsNeeded(() => props.project)
-/** The weight's Info button: how it is worked out, the average with the language's decimal sign (ticket 0852). */
 const weightInfo = computed(() =>
   averageGrams.value === undefined ? undefined : fillBlanks(t.value.quantities.weightInfo, { grams: String(averageGrams.value).replace('.', decimalSign(locale.value)) }),
 )
 
-/** The palette color of a row, with its catalog code when it was picked from the Color catalog (ticket 538). */
 const colorOf = (colorId: string | null, hex: string): LabelledColor => palette.value.byId(colorId) ?? { hex }
 
-// A coded color is named from the Bead's Color catalog (ticket 0760), so the catalog loads once a row has a code.
+// A coded color is named from the Bead's Color catalog, so the catalog loads once a row has a code.
 const beadColors = useBeadColorsList()
 loadCatalogWhen(beadColors, () => quantities.value.some((quantity) => !!colorOf(quantity.colorId, quantity.hex).code))
 
-/** A row's color has no catalog code (ticket 0974): it is a Palette color (or a Custom one), so no bead is named for it. */
 const hasPaletteColors = computed(() => quantities.value.some((quantity) => !colorOf(quantity.colorId, quantity.hex).code))
 
-/** The header's Info button: how the weight is worked out, then why the colors have no codes when they have none. */
 const info = computed(() => {
   const words = t.value.quantities
   if (!hasPaletteColors.value) return weightInfo.value ? { label: words.weightInfoLabel, body: weightInfo.value } : undefined
   return { label: words.infoLabel, body: [weightInfo.value, words.paletteInfo].filter(Boolean).join(' ') }
 })
 
-/** On a Star the counts are the whole star (ticket 0875): its back is beaded as the face's mirror, and a line says so. */
+/** A Star's back is beaded as the face's mirror, so the counts are the whole star. */
 const countsBack = computed(() => {
   const frame = props.project && frameOf(props.project)
   return !!frame && backBeadsAt(frame) !== undefined
 })
 
-/** On a Kaleidocycle the counts are one face (ticket 0876): the line under them gives the whole piece's, every face
- * beaded like this one, with an Info button saying what they cover, then a line each for its triangles and the beads that
- * join them, a 15/0 named by its size (ticket 0877). */
+/** On a Kaleidocycle the counts are one face; the line under them gives the whole piece's, every face beaded like
+ * this one, then its triangles and the beads that join them. */
 const piece = computed(() => {
   const frame = props.project && frameOf(props.project)
   const face = pieceFaceOf(frame?.shape)
@@ -168,7 +158,6 @@ const shown = computed(() => (expanded.value ? quantities.value : quantities.val
   color: var(--muted);
 }
 
-/* The whole piece's lines (ticket 0877): a label and its count, the count right-aligned as the rows' are. */
 .bead-quantities__piece-lines {
   margin: var(--space-4) 0 0;
   padding: 0;
@@ -223,7 +212,6 @@ const shown = computed(() => (expanded.value ? quantities.value : quantities.val
   padding-inline: var(--space-6);
 }
 
-/* Its heading reads as the rail's other labels do. */
 .bead-quantities__section--sheet :deep(.panel-section__heading) {
   flex-wrap: wrap;
   font: var(--type-small);
@@ -244,7 +232,6 @@ const shown = computed(() => (expanded.value ? quantities.value : quantities.val
   cursor: pointer;
 }
 
-/* The colors it holds folded (ticket 1121): in accent-2, as every folded part of a panel is. */
 .bead-quantities__more--folded {
   color: var(--accent-2);
 }

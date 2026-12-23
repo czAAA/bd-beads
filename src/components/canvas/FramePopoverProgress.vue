@@ -14,14 +14,12 @@ import IconButton from '../ui/IconButton.vue'
 import ProgressTrack from './ProgressTrack.vue'
 import type { FrameActions } from './frameActions'
 
-// The Frame popover's Row progress (MarginSheet card, Calmer sheet; ticket 1257): the strip's controls as second
-// triggers, with room for their words. Reset progress stays on the row, folded or open.
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: Pick<FrameActions, 'moveRow' | 'toggleRowHighlight' | 'resetProgress'>
   rowHighlight?: boolean
-  /** The last press of Row done or Back a row, wherever it was made (ticket 0730): Row done flares the spark. */
+  /** The last press of Row done or Back a row, wherever it was made: Row done flares the spark. */
   rowPress?: RowPress
 }>()
 
@@ -97,7 +95,6 @@ watch(
 </template>
 
 <style scoped>
-/* Back a row and Row done side by side, one above the other where their words need it. */
 .frame-progress__moves {
   display: flex;
   flex-wrap: wrap;
@@ -119,7 +116,6 @@ watch(
   color: var(--muted);
 }
 
-/* The whole groove is seen, however little is done. */
 .frame-progress__track {
   flex: none;
 }

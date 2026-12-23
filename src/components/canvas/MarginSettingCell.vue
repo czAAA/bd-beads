@@ -12,12 +12,9 @@ import AppIcon from '../ui/AppIcon.vue'
 import { settingTestid } from '../project/settingTestid'
 import { useShellScope } from '../../composables/ui/shellScope'
 
-/** Where this shell's popovers go: the app shell, or the Homepage demo's own box (ticket 0797). */
 const teleportTo = useShellScope().teleportTo
 
-// One Technique setting on the margin sheet (ticket 0698), drawn from its description like the panels' steppers, never
-// named per Technique: a chip of its value in short ("2-drop") that opens the panels' stepper in a popover, in the top
-// layer so the sheet's scale never shrinks it. Each step applies at once; Escape or a press outside closes it.
+// Drawn from the setting's description, never named per Technique.
 const props = defineProps<{
   setting: SettingSpec
   value: number
@@ -91,7 +88,6 @@ useOverlayLayer({
   display: inline-flex;
 }
 
-/* The shared popover look, as Margin color's: 12px padding, the overlay fill and line, elevation 3. */
 .margin-setting__popover {
   position: fixed;
   z-index: var(--z-popover);

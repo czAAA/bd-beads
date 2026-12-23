@@ -5,9 +5,7 @@ import { useI18n } from '../../../i18n/useI18n'
 import AppTooltip from '../AppTooltip.vue'
 import type { ControlActionLike } from '../controlAction'
 
-// A choice of short chips in a row that wraps (ChipRadioGroup of ticket 0650, once the ratio chips; now the Feedback sheet): one radiogroup and one Tab stop,
-// the chosen chip or else the first; the arrows, Home and End move focus and a press chooses. Each chip's name and
-// Tooltip come from its registry action (ADR 0035); its face is the short label.
+// One Tab stop; the arrows, Home and End move focus and a press chooses.
 const props = defineProps<{
   options: readonly { value: T; label: string; action: ControlActionLike; testid?: string }[]
   labelledby?: string
@@ -18,7 +16,7 @@ const { t } = useI18n()
 const rootEl = ref<HTMLElement>()
 const roving = useRovingFocus(rootEl, { selector: '.chip-group__chip' })
 
-/** The Tab stop: the chosen chip, or the first while none is. */
+/** The chosen chip, or the first while none is. */
 const stopIndex = computed(() => Math.max(0, props.options.findIndex((option) => option.value === value.value)))
 </script>
 

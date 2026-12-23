@@ -4,10 +4,9 @@ import AppIcon from '../AppIcon.vue'
 import AppTooltip from '../AppTooltip.vue'
 import type { IconName } from '../icons'
 
-// Two or three always-visible choices (ticket 149): a radiogroup of one tab stop, ←/→/Home/End move the choice,
-// which follows focus; ↑/↓ are left to the page or panel around it, so a panel's arrows can leave the group. A label that doesn't fit wraps; a single word wider than its share moves the option to the next
-// row (ticket 231).
-/** An option's Tooltip: the `disabledBody` replaces the body while the whole control is disabled. */
+// ↑/↓ are left to the page or panel around it, so a panel's arrows can leave the group. A single word wider than its
+// share moves the option to the next row.
+/** The `disabledBody` replaces the body while the whole control is disabled. */
 interface OptionTooltip {
   name: string
   body?: string
@@ -27,8 +26,6 @@ const props = withDefaults(
 const value = defineModel<T>({ required: true })
 const rootEl = ref<HTMLElement>()
 
-/** What an option's Tooltip says: while the control is disabled and gives a reason, that reason in place of the body
- * (ADR 0035). */
 function tipFor(tooltip: OptionTooltip) {
   if (props.disabled && tooltip.disabledBody !== undefined) {
     return { name: tooltip.name, disabled: true as const, disabledBody: tooltip.disabledBody, announce: false }
@@ -161,8 +158,8 @@ function onKeydown(event: KeyboardEvent) {
     color var(--duration-fast) var(--ease-standard);
 }
 
-/* The end segments run parallel to the frame's corners (ticket 1080): `radius-md` less the 2px padding and the line;
- * high contrast's 2px line brings that back to the segments' own `radius-sm`. */
+/* Parallel to the frame's corners: `radius-md` less the 2px padding and the line; high contrast's 2px line brings
+   that back to the segments' own `radius-sm`. */
 :root:not([data-theme='contrast']) .segmented > .segmented__option:first-child,
 :root:not([data-theme='contrast']) .segmented > .segmented__tip:first-child > .segmented__option {
   border-top-left-radius: calc(var(--radius-md) - var(--space-2) - 1px);
@@ -199,7 +196,7 @@ function onKeydown(event: KeyboardEvent) {
   outline-offset: var(--focus-offset);
 }
 
-/* The chosen option is lit with ink: its ring is the surface color, inside the edge (KeyboardFocus card, ticket 0857). */
+/* The option is lit with ink, the ring's own color, so its ring is the surface color, inside the edge. */
 .segmented__option[aria-checked='true']:focus-visible {
   outline-color: var(--focus-ring-lit);
   outline-offset: var(--focus-offset-lit);

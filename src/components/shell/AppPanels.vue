@@ -17,7 +17,7 @@ import { framesFull } from '../../domain/frameLimit'
 import { framesFullReason } from '../../i18n/framesFullReason'
 import { usePanelsContext } from '../../composables/shell/useAppShell'
 
-// The sheets over the canvas box (tickets 79, 295, 443): Menu and Project in one PanelHost, New Project as the Menu's subpanel, and the Projects library and Sign in as others. Each panel only asks; the app shell does the work.
+// Each panel only asks; the app shell does the work.
 const {
   t,
   projects,
@@ -67,15 +67,13 @@ const {
   accountFlow,
 } = usePanelsContext()
 
-/** The button the Export panel hangs from: the Selection bar's Export, or its "..." where the bar folded the button away
- * (ticket 1210). */
+/** The Selection bar's Export, or its "..." where the bar folded the button away. */
 const exportAnchor = computed(() => {
   if (overlays.exportOpener === 'context-bar-export' && !document.querySelector('[data-testid="context-bar-export"]')) return 'context-bar-more'
-  // On a Frame's sheet the button is the one on that Frame's (ticket 1220).
+  // On a Frame's sheet the button is the one on that Frame's.
   return overlays.exportFrame ? `${overlays.exportOpener}@${overlays.exportFrame}` : overlays.exportOpener
 })
 
-/** The reference image's state the Project panel shows (ticket 0790). */
 const referencePanel = computed(() => ({
   thumbnail: referenceImage.thumbnail,
   preparing: referenceImage.preparing,
@@ -83,19 +81,16 @@ const referencePanel = computed(() => ({
   notSaved: referenceImage.notSaved,
 }))
 
-/** Whose Install app steps Menu's Subpanel shows (ticket 1385); none while another Subpanel is its own. */
 const installSteps = ref<'ios' | 'mac'>()
 watch(() => overlays.openPanel, () => (installSteps.value = undefined))
 // `?` opens Keyboard shortcuts over the steps. Only its opening: the steps' own row closes it.
 watch(() => overlays.shortcutsOpen, (open) => open && (installSteps.value = undefined))
 
-/** The Starter gallery's category and Starter open (ticket 0596): a card sets its own as it pushes the next level. */
 const chosenCategory = ref<StarterCategoryId>()
 const chosenStarter = ref<StarterId>()
 </script>
 
 <template>
-  <!-- The Export panel (tickets 0652, 0657): the strip's Export button's or the margin sheet's, hung from the one pressed. -->
   <PanelHost v-if="activeProject && overlays.openPanel === 'export'" open="export" :only="['export']" :anchor="exportAnchor" :keeps-canvas="overlays.exportScope === 'selection'" @close="overlays.openPanel = null">
     <ExportPanel
       :project="activeProject"
@@ -116,11 +111,7 @@ const chosenStarter = ref<StarterId>()
     />
   </PanelHost>
 
-  <!--
-    Menu and Project (spec 0440, ticket 443; MenuPanel and ProjectPanel cards): one panel host, a dropdown at every width,
-    which stays mounted while the two swap. Menu is about the app and the device, Project about the open Project; New
-    Project is Menu's subpanel, as is the library. Over the converter Menu opens on its root list, which asks (0861).
-  -->
+  <!-- One host, which stays mounted while Menu and Project swap. -->
   <PanelHost
     v-if="overlays.openPanel === 'menu' || (overlays.openPanel === 'project' && activeProject)"
     :open="overlays.openPanel"
@@ -189,8 +180,6 @@ const chosenStarter = ref<StarterId>()
       @delete="onRequestDelete"
     />
     <template #sub="{ depth }">
-      <!-- Frame from starter (tickets 495, 555, 0596, 1222): the Project panel's subpanel, the categories, a category's
-        options, then a Starter's setup, to put its Frame on the open Project as a new Frame. -->
       <template v-if="overlays.openPanel === 'project'">
         <StarterGallery v-if="depth === 1" @choose-category="chosenCategory = $event" />
         <StarterGallery v-else-if="depth === 2" :category="chosenCategory" @choose="chosenStarter = $event" />
@@ -201,7 +190,6 @@ const chosenStarter = ref<StarterId>()
           @submit="(choice) => { frameFlow.placeFromStarter(starterById(chosenStarter!), choice); overlays.openPanel = null }"
         />
       </template>
-      <!-- Keyboard shortcuts (ticket 1159): Help's Subpanel, or what `?` opens Menu on. -->
       <InstallSteps
         v-else-if="installSteps && depth === 1"
         :way="installSteps"
@@ -209,7 +197,6 @@ const chosenStarter = ref<StarterId>()
         @export-library="exportFlow.onExportLibraryFile"
       />
       <ShortcutsHelp v-else-if="overlays.shortcutsOpen && depth === 1" />
-      <!-- Sign in (ticket 0078): the Account section's subpanel, also what Menu opens on back from Google refused. -->
       <SignInPanel
         v-else-if="overlays.signInOpen && depth === 1"
         :refusal="accountFlow.signInRefusal"
@@ -218,7 +205,6 @@ const chosenStarter = ref<StarterId>()
         :verify="accountFlow.verifySignIn"
         @continue="accountFlow.onContinueWithGoogle"
       />
-      <!-- The Projects library: Menu's other subpanel. Picking a Project opens it and closes the panel. -->
       <ProjectsLibrary
         v-else-if="overlays.phoneSavedProjectsOpen && depth === 1"
         :projects="projects"
@@ -245,8 +231,6 @@ const chosenStarter = ref<StarterId>()
         @make-project="shelfFlow.makeProject"
         @add-motif-frame="onAddMotifAsFrame"
       />
-      <!-- Level 1 is New Project; its Pick a starter pushes the Starter gallery's categories, then a category's options,
-        then a Starter's setup (ticket 0596). -->
       <template v-else-if="depth === 1">
         <NewProjectForm
           :name-placeholder="unnamedProjectName"

@@ -9,22 +9,18 @@ import PanelPicker from '../shell/PanelPicker.vue'
 import SettingStepper from './SettingStepper.vue'
 import { settingTestid } from './settingTestid'
 
-// The Technique and its settings, shared by New Project and the Project panel (tickets 507, 554, 568, 0626): the picker,
-// then a stepper per setting the Technique describes. It only reports changes: New Project keeps them in its draft, the
-// Project panel's shell asks before beads are lost. `disabled` (a Row progress pass is done) comes with each one's reason.
+// It only reports changes: the Project panel's shell asks before beads are lost.
 const props = defineProps<{
-  /** The settings' values by id; a setting with none shows its default. */
+  /** By id; a setting with none shows its default. */
   settings: TechniqueSettings
   disabled?: boolean
-  /** Why the Technique and its settings are not this form's to change (the converter on the Canvas's own, ticket 1354). */
+  /** Why they are not this form's to change (the converter on the Canvas's own). */
   lockedBody?: string
-  /** The prefix of the controls' test ids. */
   testid: string
-  /** The Techniques offered (a Custom frame's shape's, ADR 0079); every one when none are given. */
+  /** A Custom frame's shape's (ADR 0079); every one when none are given. */
   techniques?: readonly Technique[]
-  /** The Technique alone, without its settings: for a shape no Drop changes (ticket 0872). */
+  /** For a shape no Drop changes. */
   withoutSettings?: boolean
-  /** An Info button beside Technique saying what it decides (New Project, ticket 0951). */
   explained?: boolean
 }>()
 const technique = defineModel<Technique>('technique', { required: true })

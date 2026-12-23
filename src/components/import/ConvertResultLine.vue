@@ -4,8 +4,6 @@ import { useConvertImageWizardState } from '../../composables/import/useConvertI
 import { useConvertResultLine } from '../../composables/import/useConvertResultLine'
 import { useI18n } from '../../i18n/useI18n'
 
-// The result pinned at the foot of the converter's panel (ConvertImage card D1, ticket 1353): a long file name wraps,
-// never cut.
 const { t } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard)

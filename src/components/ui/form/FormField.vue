@@ -3,14 +3,12 @@ import { onBeforeUnmount, onMounted, provide, ref, useId } from 'vue'
 import AppIcon from '../AppIcon.vue'
 import { FORM_FIELD } from './formFieldContext'
 
-/** A form field's frame (ticket 149): label, optional note, hint and error; `labelFor` names the control, a group
- * takes `labelId` instead. The TextField it labels is described by the hint and error (ticket 0995). */
+/** `labelFor` names the control, a group takes `labelId` instead. */
 const props = defineProps<{
   label: string
   labelFor?: string
   labelId?: string
-  /** Shown right of the label: "optional", or a note like the size in the other unit. The `aside` slot overrides this
-   * with richer content (ticket 170: the size estimate's own info tooltip) while keeping the same placement. */
+  /** Shown right of the label. The `aside` slot overrides this with richer content in the same place. */
   aside?: string
   hint?: string
   error?: string
@@ -24,7 +22,7 @@ provide(FORM_FIELD, {
   describedBy: () => [props.hint ? hintId : undefined, props.error ? errorId : undefined].filter(Boolean).join(' ') || undefined,
 })
 
-// An error still shown when its form is sent again is put in afresh, so a screen reader reads it again (ticket 0995).
+// An error still shown when its form is sent again is put in afresh, so a screen reader reads it again.
 const root = ref<HTMLElement>()
 const errorTurn = ref(0)
 let form: HTMLFormElement | null = null
@@ -72,7 +70,7 @@ onBeforeUnmount(() => form?.removeEventListener('submit', onSubmit))
   gap: var(--space-8);
 }
 
-/* A plain label: none of the ticket-02 pill look the global `label` rule still carries. */
+/* Undoes the pill look of the global `label` rule. */
 .form-field__label {
   display: block;
   margin: 0;

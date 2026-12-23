@@ -8,9 +8,8 @@ import KeyChip from './KeyChip.vue'
 import { tooltipOwners } from './tooltipOwner'
 import type { TooltipProps } from './tooltipProps'
 
-// The design system's Tooltip (tickets 157, 327, 453; Menu card): name in bold, optional `hotkey` and `body`. Shows on
-// hover held HOVER_DELAY_MS (not again after a press until the pointer leaves), keyboard focus, a touch/pen press held
-// TOOLTIP_HOLD_MS (ticket 166) or a click on a disabled or `opensOnClick` control. Never clipped: a top-layer popover.
+// Shows on hover held HOVER_DELAY_MS (not again after a press until the pointer leaves), keyboard focus, a touch/pen
+// press held TOOLTIP_HOLD_MS or a click on a disabled or `opensOnClick` control.
 const props = withDefaults(defineProps<TooltipProps>(), {
   body: undefined,
   placement: 'bottom',
@@ -22,39 +21,36 @@ const props = withDefaults(defineProps<TooltipProps>(), {
   wide: false,
 })
 
-/** What the bubble's second line says: the reason when disabled, the body otherwise. */
 const detail = computed(() => (props.disabled ? props.disabledBody : props.body))
 const { shown: hintsShown } = useKeyHints()
 const shownKey = computed(() => (props.disabled || !hintsShown.value ? undefined : props.hotkey))
 const rich = computed(() => !!detail.value || !!shownKey.value || !!props.meta?.length)
 
-/** The bubble's clearance from the screen's edges (ticket 169). */
+/** From the screen's edges. */
 const VIEWPORT_MARGIN_PX = 8
-/** The bubble's gap to its trigger (the design system's space-6). */
 const TRIGGER_GAP_PX = 6
 
 /** How long after the release of a long press that showed the tip its click may still come, and is swallowed. */
 const RELEASE_CLICK_MS = 1000
-/** How long a mouse or hovering pen rests on the trigger before the tip shows, so passing over it shows nothing. */
+/** So passing over the trigger shows nothing. */
 const HOVER_DELAY_MS = 400
 
 const id = useId()
-/** For the hover text check (ticket 264): the components this Tooltip comes from. */
+/** For the hover text check. */
 const owners = tooltipOwners(getCurrentInstance())
 const open = ref(false)
-/** Whether the open tip was opened by a click (ticket 453). */
 const pinned = ref(false)
 const bubbleEl = ref<HTMLElement>()
 const triggerEl = ref<HTMLElement>()
-/** Whether this browser has popovers (a test DOM may not). */
+/** A test DOM may have no popovers. */
 const topLayer = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
 const position = ref({ left: 0, top: 0 })
-/** The CSS zoom the bubble is drawn at (ticket 1071): it is placed on screen and drawn in its own px. */
+/** The bubble is placed on screen but drawn in its own px. */
 const bubbleZoom = ref(1)
 let resizeObserver: ResizeObserver | undefined
 
-/** Puts the bubble in the top layer, where no ancestor's `overflow` can cut it; a browser without popovers keeps it
- * where it is, positioned the same way. */
+/** In the top layer no ancestor's `overflow` can cut it; a browser without popovers keeps it where it is, positioned
+ * the same way. */
 function setTopLayer(on: boolean) {
   const bubble = bubbleEl.value
   if (!bubble || !topLayer) return
@@ -66,8 +62,8 @@ function setTopLayer(on: boolean) {
   }
 }
 
-/** Centers the bubble on its trigger, on the preferred side or, where that has no room for it, the other, and keeps it
- * inside the screen: the bubble is `fixed`, so what it is measured against is the screen, not any column. */
+/** On the preferred side or, where that has no room, the other. The bubble is `fixed`, so it is measured against the
+ * screen, not any column. */
 async function place() {
   position.value = { left: 0, top: 0 }
   await nextTick()
@@ -92,8 +88,8 @@ async function openBubble() {
   setTopLayer(true)
   await place()
   if (bubbleEl.value && typeof ResizeObserver !== 'undefined') {
-    // The bubble can change size after it is placed (a font or the key chip settling): placed for the old size, it
-    // would poke past the screen's edge (ticket 562).
+    // The bubble can change size after it is placed (a font or the key chip settling), and would poke past the screen's
+    // edge.
     resizeObserver ??= new ResizeObserver(() => void place())
     resizeObserver.observe(bubbleEl.value)
   }
@@ -108,21 +104,21 @@ function follow(on: boolean) {
 
 /** Set by a press inside the trigger, so the focus that press gives it doesn't pop a tooltip over what was pressed. */
 let pressing = false
-/** Set by a press inside the trigger, until the pointer is really off it: a control that captures the pointer for a
- * drag (the Frame's move handle) makes the browser report a leave at the press and an enter at the release, with the
- * pointer still on it, and that enter must not start the hover tip again over the control just used. */
+/** Set by a press, until the pointer is really off the trigger: a control that captures the pointer for a drag makes
+ * the browser report a leave at the press and an enter at the release, and that enter must not start the hover tip
+ * again. */
 let pressedUntilLeave = false
 
-/** Whether the point lies inside the trigger's box (its edge counts as outside, where a real leave reports). */
+/** The trigger's edge counts as outside, where a real leave reports. */
 function overTrigger(x: number, y: number): boolean {
   const box = triggerEl.value?.getBoundingClientRect()
   return !!box && x > box.left && x < box.right && y > box.top && y < box.bottom
 }
 let longPressTimer: ReturnType<typeof setTimeout> | undefined
-/** Whether the current press held long enough to show the tip, and until when its release's click is swallowed. */
+/** The press held long enough to show the tip; its release's click is swallowed until the time below. */
 let heldOpen = false
 let swallowClickUntil = 0
-/** Whether the tip was open by a click when its trigger was pressed again: that tap closes it (ticket 0844). */
+/** Open by a click when its trigger was pressed again: that tap closes it. */
 let wasPinned = false
 let hoverTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -147,9 +143,8 @@ function show() {
 }
 
 function onPointerEnter(event: PointerEvent) {
-  // A mouse, trackpad or hovering pen (Apple Pencil over an iPad): all of them hover. A finger has no hover, and a
-  // tooltip would cover what it touches. A pen that can't hover (an older iPad) enters at contact, with its tip down
-  // (`buttons` is 1): that is a press, which the long-press handles, not a hover.
+  // A finger has no hover, and a tooltip would cover what it touches. A pen that can't hover (an older iPad) enters at
+  // contact (`buttons` is 1): that is a press, which the long-press handles.
   if (event.pointerType === 'touch') return
   if (event.pointerType === 'pen' && event.buttons !== 0) return
   if (pressedUntilLeave) return
@@ -162,7 +157,7 @@ function onPointerDown(event: PointerEvent) {
   heldOpen = false
   swallowClickUntil = 0
   wasPinned = pinned.value
-  // A finger has no hover to suppress, and its leave comes where it lifted, inside: it would block a later mouse.
+  // A finger's leave comes where it lifted, inside: it would block a later mouse.
   if (event.pointerType !== 'touch') pressedUntilLeave = true
   hide()
   if (event.pointerType === 'touch' || event.pointerType === 'pen') {
@@ -175,8 +170,8 @@ function onPointerDown(event: PointerEvent) {
   }
 }
 
-/** Whether focus arrived the way a keyboard user's does. Focus a script gives a control after a click or tap (a drawer
- * or sheet opening onto its first control) isn't focus-visible, and shouldn't pop a tooltip nobody asked for. */
+/** Focus a script gives a control after a click or tap (a drawer or sheet opening onto its first control) isn't
+ * focus-visible, and shouldn't pop a tooltip nobody asked for. */
 function focusIsVisible(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement) || target !== document.activeElement) return true
   try {
@@ -207,9 +202,8 @@ function onPointerUp() {
   hide()
 }
 
-/** A click or tap on a disabled control with a reason (ticket 453) or on an Info button (ticket 0844): the pointer's
- * release has just hidden any tip, so it is shown again, and stays until leave, blur, Escape or a press elsewhere; a tap
- * on the Info button while it shows closes it. The click that ends a long press which showed the tip presses nothing. */
+/** The pointer's release has just hidden any tip, so it is shown again, and stays until leave, blur, Escape or a
+ * press elsewhere. The click that ends a long press which showed the tip presses nothing. */
 function onClick(event: MouseEvent) {
   if (performance.now() < swallowClickUntil) {
     swallowClickUntil = 0
@@ -224,7 +218,7 @@ function onClick(event: MouseEvent) {
 }
 
 /** Only a tip a click opened is a layer: a hover or focus tip must not take Escape or a press from the menu behind
- * it. A press outside closes it and still does what it does (ticket 0955), as the Homepage's chips did. */
+ * it. A press outside closes it and still does what it does. */
 useOverlayLayer({ isOpen: () => open.value && pinned.value, root: () => triggerEl.value, close: hide, outside: 'through' })
 
 function onPointerLeave(event: PointerEvent) {
@@ -298,7 +292,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* The rich Tooltip (ticket 251): name and key chip on one line, the body under them. */
 .app-tooltip__bubble:has(.app-tooltip__head) {
   display: flex;
   flex-direction: column;
@@ -339,7 +332,6 @@ onBeforeUnmount(() => {
   color: var(--tooltip-muted);
 }
 
-/* Tooltips fade in at the fast duration (Motion card). */
 .app-tooltip-enter-active {
   transition: opacity var(--duration-fast) var(--ease-out);
 }
@@ -353,20 +345,18 @@ onBeforeUnmount(() => {
 }
 
 .app-tooltip__bubble {
-  /* In the top layer (a manual popover) and placed in screen coordinates by the script; the rest undoes the popover's
-     own box (centered, bordered, scrolling). */
+  /* Placed in screen coordinates by the script; the rest undoes the popover's own box (centered, bordered,
+     scrolling). */
   position: fixed;
   inset: auto;
   z-index: var(--z-tooltip);
   box-sizing: border-box;
   width: max-content;
-  /* A long tip wraps at the wide-tooltip measure, or at the screen's width where that is narrower (tickets 246,
-   * 265). */
   max-width: min(var(--tooltip-max-width), calc(100vw - 2 * var(--space-8)));
   margin: 0;
   padding: var(--space-6) var(--space-8);
   overflow: visible;
-  /* A name with no space in it (a file's or a Project's) breaks inside the bubble (ticket 1343). */
+  /* A name with no space in it (a file's or a Project's) breaks inside the bubble. */
   overflow-wrap: anywhere;
   font: var(--type-small);
   line-height: var(--tooltip-line);
@@ -378,7 +368,7 @@ onBeforeUnmount(() => {
   box-shadow: var(--elevation-3);
 }
 
-/* A section's Tooltip, whose text is also an Info dialog's entry, wraps wider before it gets taller (ticket 1388). */
+/* Wraps wider before it gets taller. */
 .app-tooltip__bubble--wide {
   max-width: min(var(--tooltip-max-width-wide), calc(100vw - 2 * var(--space-8)));
 }

@@ -15,36 +15,30 @@ import BetaChip from '../ui/BetaChip.vue'
 const { t, locale } = useI18n()
 
 const props = defineProps<{
-  /** This device's maker's name (ticket 1383), which the Maker's name field starts with. */
   defaultMakerName?: string
-  /** What the Project is called if Name stays empty (ticket 0866): "Project 1", or the next free number. */
+  /** What the Project is called if Name stays empty: "Project 1", or the next free number. */
   namePlaceholder: string
 }>()
 
 const emit = defineEmits<{
   submit: [payload: CreateProjectInput]
-  // The form's current values, emitted on any change (and once on mount): what a picture dropped on the app later
-  // opens Convert image on (spec 0645).
+  // On any change and once on mount: what a picture dropped on the app later opens Convert image on.
   draft: [payload: CreateProjectInput]
-  /** Convert image (spec 0645): the wizard opens on a copy of the form's values. */
+  /** The wizard opens on a copy of the form's values. */
   'convert-image': [payload: CreateProjectInput]
 }>()
 
 const name = ref('')
 const beadId = ref(NEW_PROJECT_DEFAULTS.beadId)
 const technique = ref<Technique>(NEW_PROJECT_DEFAULTS.technique)
-/** The Technique settings' values by id (tickets 477, 485, 0626): each kept while another Technique is chosen, used by
- * the Technique that describes it only; one never changed is its default. */
+/** By id: each kept while another Technique is chosen; one never changed is its default. */
 const settings = ref<TechniqueSettings>({})
-/** The chosen Technique's settings at their values, each within its range. */
 const techniqueSettings = computed(() => weaveSettings({ technique: technique.value, techniqueSettings: settings.value }))
-/** This Project's own maker's name (ticket 182), started from this device's (ticket 1383). */
 const makerName = ref(props.defaultMakerName ?? '')
 
 const names = ref<InstanceType<typeof NamesSection>>()
 
-/** Focuses and selects the Name (ticket 181), to encourage naming; on a touch device it waits for a tap, so the
- * keyboard stays down (ticket 515). */
+/** On a touch device it waits for a tap, so the keyboard stays down. */
 function focusName() {
   names.value?.focusName()
 }
@@ -55,14 +49,11 @@ const selectedBead = computed(() => findBead(beadId.value))
 
 const panel = inject(PANEL_CONTEXT, undefined)
 
-/** Pick a starter (ticket 0596): the Starter gallery's first step, one level deeper; Back brings focus back here. */
 function pickStarter() {
   panel?.openSub(t.value.starters.title, { opener: 'pick-starter' })
 }
 
-/** What Create Project makes: a Canvas, its size set later in the Frame section (ticket 342), both layers from the
- * form's Layer settings (ADR 0079). It sends no Background: both layers show the device's last pick, set later in the
- * Project panel (ticket 0881). */
+/** Sends no Background: both layers show the device's last pick. */
 function currentInput(): CreateProjectInput {
   return {
     name: name.value.trim(),
@@ -81,20 +72,10 @@ function onSubmit() {
 
 const convertAction = controlAction('convert-image')
 
-/** The limits, filled in from the constants the validation enforces (see imageLimitsText), always under the button. */
 const limitsHint = computed(() => imageLimitsText(locale.value, t.value.convertImage.limitsHint))
 </script>
 
 <template>
-  <!--
-    The New Project form (ticket 149; NewProjectForm card), in the Menu panel's subpanel, titled once by the panel ("New
-    Project", ticket 0951): Name (optional, "Project 1" when left empty), Maker's name
-    (ticket 182, also optional), the Layer settings both layers start from (the section the Project and Frame panels
-    share, ticket 0670) without its Background (ticket 0881), Technique and Bead each with an Info button saying what they
-    decide (ticket 0951), then the primary Create Project and the secondary Convert image and Pick a starter (ticket
-    0866). It states no size (ticket 342): a Project starts as a Canvas and its size is set in the Frame sheet. Convert
-    image opens its own popup on a copy of these values (spec 0645).
-  -->
   <form id="new-project-form" class="new-project-form" novalidate @submit.prevent="onSubmit">
     <NamesSection ref="names" v-model:name="name" v-model:maker-name="makerName" :name-placeholder="namePlaceholder" />
 
@@ -114,10 +95,6 @@ const limitsHint = computed(() => imageLimitsText(locale.value, t.value.convertI
       {{ t.form.submit }}
     </AppButton>
 
-    <!--
-      Convert image (CONTEXT.md, ADR 0010) as the form's second way out: a picture instead of an empty canvas, in the
-      Convert image wizard (spec 0645). The limits are always written under it.
-    -->
     <p class="new-project-form__or" aria-hidden="true">{{ t.form.or }}</p>
     <div class="new-project-form__convert" data-testid="convert-image-field">
       <AppButton
@@ -143,7 +120,7 @@ const limitsHint = computed(() => imageLimitsText(locale.value, t.value.convertI
 </template>
 
 <style scoped>
-/* Its Tooltip wraps it (AppButton), so the class lands inside the wrapper, out of this file's scope (ticket 0679). */
+/* Its Tooltip wraps it (AppButton), so the class lands inside the wrapper, out of this file's scope. */
 .new-project-form__convert :deep(.new-project-form__convert-button) {
   width: 100%;
   height: var(--field-height);
@@ -171,7 +148,6 @@ const limitsHint = computed(() => imageLimitsText(locale.value, t.value.convertI
   height: var(--field-height);
 }
 
-/* "or", between two rules. */
 .new-project-form__or {
   display: flex;
   align-items: center;

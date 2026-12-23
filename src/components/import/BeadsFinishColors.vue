@@ -17,26 +17,19 @@ import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import AppStepper from '../ui/form/AppStepper.vue'
 
-// Beads from, Finish and Colors (ConvertImage card, step 5; ticket 1356): the one choice of what the beads are made
-// from, a label at the left of each and its control at the right. Convert image's Colors step and the reference image's
-// Convert to beads popover both show it.
 const props = defineProps<{
   source: ColorSource
-  /** The Color catalogs read so far, by id. */
   catalogs: ReadonlyMap<string, ColorCatalog>
-  /** The Bead's size: a catalog's codes are taken in it (ticket 1339). */
+  /** A catalog's codes are taken in the Bead's size. */
   beadSize: string
   finishOptions: readonly { finish: Finish; on: boolean; count: number }[]
-  /** The codes the source has in the ticked Finishes. */
   codesLeft: number
-  /** Whether those codes are fewer than the colors asked. */
   finishesShort: boolean
   colors: number
-  /** The most the Colors stepper goes to: every color the picture has, at most 256. */
+  /** Every color the picture has, at most 256. */
   colorsMax: number
-  /** The picture has more colors than that. */
   colorsCapped?: boolean
-  /** The colors the beads came to, left-out ones counted and not; none while they are being found. */
+  /** Left-out ones counted and not; none while they are being found. */
   found?: { all: number; used: number }
   catalogFailed?: boolean
 }>()
@@ -53,7 +46,6 @@ const words = computed(() => t.value.convertImage.wizard)
 const listWords = computed(() => t.value.palette.beadColors)
 const count = (n: number) => groupThousands(n, locale.value)
 
-/** Picture's own, then each Color catalog the app has, in the size its codes are taken in, with how many it has. */
 const catalogOptions = computed(() =>
   colorCatalogIds().map((id) => {
     const catalog = props.catalogs.get(id)
@@ -63,7 +55,6 @@ const catalogOptions = computed(() =>
 )
 const chosen = computed(() => catalogOptions.value.find((option) => option.value === props.source))
 const sourceValue = computed(() => chosen.value?.label ?? words.value.exactShort)
-/** What the choice does, with where a catalog's colors were read from (tickets 0886, 1068). */
 const sourceNote = computed(() => {
   if (!chosen.value) return words.value.exactNote
   const catalog = props.catalogs.get(props.source)
@@ -73,7 +64,6 @@ const codesLine = computed(() =>
   chosen.value?.size ? fillBlanks(pluralForm(locale.value, props.codesLeft, words.value.codesInSize), { size: chosen.value.size, count: count(props.codesLeft) }) : undefined,
 )
 
-/** All, or the ticked Finishes' names (ticket 1356). */
 const finishValue = computed(() => {
   const ticked = props.finishOptions.filter((option) => option.on)
   if (ticked.length === props.finishOptions.length) return words.value.finish.all
@@ -86,8 +76,8 @@ const colorsModel = computed({ get: () => props.colors, set: (next: number) => e
 const fewer = computed(() => (props.found && props.found.all < props.colors ? props.found : undefined))
 const readout = computed(() => fewer.value && fillBlanks(words.value.fewerFound.short, { asked: count(props.colors), found: count(fewer.value.all) }))
 const readoutHeard = computed(() => fewer.value && fillBlanks(words.value.fewerFound.asked, { asked: count(props.colors), found: count(fewer.value.all) }))
-/** Why fewer colors come out than asked: too few codes in the ticked Finishes (ticket 0901), else the picture has no
- * more to give in the catalog (ticket 0928); none under Picture's own, whose colors are the picture's. */
+/** Too few codes in the ticked Finishes, else the picture has no more to give in the catalog; none under Picture's
+ * own, whose colors are the picture's. */
 const reason = computed(() => {
   if (!props.found) return undefined
   const colors = plural(locale.value, props.found.used, words.value.colorsCount)
@@ -95,7 +85,7 @@ const reason = computed(() => {
   if (!chosen.value || !fewer.value) return undefined
   return fillBlanks(words.value.fewerFound.allGiven, { colors, bead: chosen.value.label })
 })
-/** Under Picture's own a color is not a bead to buy, so the Info says what it is instead (tickets 0863, 0894). */
+/** Under Picture's own a color is not a bead to buy, so the Info says what it is instead. */
 const colorsInfo = computed(() => {
   const exact = !chosen.value
   const hint = exact
@@ -220,7 +210,6 @@ const colorsInfo = computed(() => {
   margin-left: auto;
 }
 
-/* A long catalog name wraps in its button, never cut. */
 .bead-choice__control :deep(.menu-button > .app-button) {
   height: auto;
   min-height: var(--control-height);
@@ -231,7 +220,7 @@ const colorsInfo = computed(() => {
   overflow-wrap: anywhere;
 }
 
-/* The ticked Finishes' names are cut with an ellipsis when long: the list under the button has them all. */
+/* Cut with an ellipsis when long: the list under the button has all the names. */
 .bead-choice__value {
   display: block;
   max-width: var(--convert-finish-value-width);
@@ -240,7 +229,6 @@ const colorsInfo = computed(() => {
   white-space: nowrap;
 }
 
-/* The list is as wide as its names, never wider than the screen, where a long one wraps. */
 .bead-choice__source :deep(.menu-button__list) {
   width: max-content;
   max-width: min(var(--convert-source-list-width), calc(100vw - 2 * var(--space-8)));

@@ -1,23 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-// The Progress bar's track (ProgressBar card, tickets 0729, 0730): a groove with the fill and the spark riding its edge.
-// Row progress draws its rows on it, in the bar and on the margin; the Homepage its sections (ticket 0739). What plays at
-// the track's end (the Homepage's Pattern done) is its slot.
 const props = withDefaults(defineProps<{
-  /** The share done, 0 to 1. */
+  /** From 0 to 1. */
   share: number
-  /** Counts the steps forward: each one flares the spark; none until the first, so a track shown afresh doesn't flare. */
+  /** Counts the steps forward: each one flares the spark; none until the first, so a track shown afresh doesn't
+   * flare. */
   flares?: number
-  /** The margin's smaller spark (MarginSheet card). */
   compact?: boolean
-  /** Only the spark's tail is drawn: the Homepage's current step is its dot (ticket 0744). */
+  /** Only the spark's tail is drawn: the Homepage's current step is its dot. */
   ringed?: boolean
-  /** The dot shows only as it flares, then fades (ticket 0849, F-04-14): Row progress's track is no control, so no
-   * handle rests on it. */
+  /** The dot shows only as it flares, then fades: Row progress's track is no control, so no handle rests on it. */
   glints?: boolean
-  /** The share follows a scroll, set on every scroll event: the fill and the spark move with no transition, since
-   * Safari restarts an interrupted one from a stale place and flickers (ticket 0786). Off, they ease a step at a time. */
+  /** Set on every scroll event: the fill and the spark move with no transition, since Safari restarts an interrupted
+   * one from a stale place and flickers. */
   following?: boolean
   label: string
   min: number
@@ -26,14 +22,13 @@ const props = withDefaults(defineProps<{
   testid: string
 }>(), { flares: 0, compact: false, ringed: false, glints: false, following: false })
 
-/** The fill and the spark at its edge are the track's width moved left by the share still to go: they grow by
- * `transform`. */
+/** Moved left by the share still to go, so the fill grows by `transform`. */
 const fillShift = computed(() => ({ transform: `translateX(${(props.share - 1) * 100}%)` }))
 
 const sparkLook = computed(() => ({ 'progress-track__spark--compact': props.compact, 'progress-track__spark--ringed': props.ringed, 'progress-track__spark--glints': props.glints }))
 
-/** Two names for one animation, swapped on each step forward so the next one restarts it; a step back moves the spark
- * with none. */
+/** Two names for one animation, swapped on each step forward so the next one restarts it; a step back moves the
+ * spark with none. */
 const flare = ref<'' | 'progress-track__spark--flaring' | 'progress-track__spark--flaring-alt'>('')
 watch(
   () => props.flares,
@@ -45,7 +40,7 @@ watch(
 
 <template>
   <div class="progress-track" :class="{ 'progress-track--following': following }" role="progressbar" :aria-label="label" :aria-valuemin="min" :aria-valuemax="max" :aria-valuenow="now" :data-testid="`${testid}-track`">
-    <!-- Its tail inside the clipped groove, its dot outside so its flare and halo show (ticket 0730). -->
+    <!-- The tail inside the clipped groove, the dot outside so its flare and halo show. -->
     <span class="progress-track__groove">
       <span class="progress-track__fill" :style="fillShift" />
       <span class="progress-track__spark" :class="[flare, sparkLook]" :style="fillShift" :hidden="share === 0" aria-hidden="true"><b /></span>
@@ -86,8 +81,7 @@ watch(
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-/* The spark (`.bb-spark` in bundle.css, whose halo and tail stretch it copies): a dot with a halo and a tail fading back
- * along the fill; hidden, not removed, before the first step. */
+/* Copies `.bb-spark` in bundle.css. Hidden, not removed, before the first step. */
 .progress-track__spark {
   position: absolute;
   inset: 0;
@@ -100,7 +94,7 @@ watch(
   opacity: 0;
 }
 
-/* Following a scroll, the fill and the spark stand where the scroll is, with no ease to catch up on (ticket 0786). */
+/* Following a scroll, they stand where the scroll is, with no ease to catch up on. */
 .progress-track--following .progress-track__fill,
 .progress-track--following .progress-track__spark {
   transition: none;
@@ -154,7 +148,6 @@ watch(
   animation: progress-track-tail-alt var(--spark-flare-duration) var(--ease-out) both;
 }
 
-/* Glinting, the dot rests unseen and each flare lights it and lets it fade. */
 .progress-track__spark--glints > i {
   opacity: 0;
 }
@@ -231,7 +224,6 @@ watch(
   }
 }
 
-/* Reduced motion: the fill steps, and the spark neither flares nor trails (ticket 0730). */
 @media (prefers-reduced-motion: reduce) {
   .progress-track__fill,
   .progress-track__spark {

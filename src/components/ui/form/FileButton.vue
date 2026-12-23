@@ -3,9 +3,7 @@ import { ref } from 'vue'
 import AppIcon from '../AppIcon.vue'
 import type { IconName } from '../icons'
 
-/** A button that opens the system file picker (ticket 149; `accent` fills it like a primary button, ticket 568; `small`
- * is the in-box button's 28px, ticket 0649; `secondary` is the Button card's Secondary, for one that is no drop target,
- * ticket 0970): desktop can also drop a file on it (`drop-file`); the <input> keeps the attributes and change listener. */
+/** The <input> keeps the attributes and change listener. */
 defineOptions({ inheritAttrs: false })
 defineProps<{ label: string; icon?: IconName; disabled?: boolean; disabledReason?: string; limits?: string; accent?: boolean; small?: boolean; secondary?: boolean }>()
 const emit = defineEmits<{ 'drop-file': [file: File] }>()
@@ -87,7 +85,7 @@ function onDrop(event: DragEvent, refused: boolean | undefined) {
   outline-offset: var(--focus-offset);
 }
 
-/* On the accent fill the ring takes on-accent (KeyboardFocus card, ticket 0938). */
+/* On the accent fill the ring takes on-accent. */
 .file-button__target--accent:has(:focus-visible) {
   outline-color: var(--focus-ring-on-accent);
 }
@@ -100,7 +98,7 @@ function onDrop(event: DragEvent, refused: boolean | undefined) {
   border-color: var(--in-box-line);
 }
 
-/* The Button card's Secondary (AppButton's default): a file button that is no drop target has no dashed edge. */
+/* A file button that is no drop target has no dashed edge. */
 .file-button__target--secondary {
   background: var(--button);
   border: 1px solid var(--button-line);
