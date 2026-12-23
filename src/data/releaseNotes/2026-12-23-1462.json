@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-23",
+  "kind": "fixed",
+  "line": {
+    "en": "Picking a color or starting a paste now ends Select a frame, and Remove and copy leaves Mirror mode, so the copy can go on another Frame",
+    "ru": "Выбор цвета или начало вставки теперь завершает выделение рамки, а «Убрать и скопировать» выходит из режима отражения, так что копию можно вставить в другую рамку",
+    "uk": "Вибір кольору або початок вставлення тепер завершує виділення рамки, а «Прибрати й скопіювати» виходить із режиму відображення, тож копію можна вставити в іншу рамку",
+    "be": "Выбар колеру або пачатак устаўкі цяпер завяршае вылучэнне рамкі, а «Прыбраць і скапіяваць» выходзіць з рэжыму адлюстравання, таму копію можна ўставіць у іншую рамку",
+    "zh": "选择颜色或开始粘贴时，现在会结束框选边框；“移除并复制”会退出镜像模式，副本可以粘贴到另一个边框上",
+    "es": "Elegir un color o empezar a pegar ahora termina la selección del marco, y «Quitar y copiar» sale del modo Espejo, así que la copia puede ir en otro marco",
+    "pl": "Wybór koloru lub rozpoczęcie wklejania kończy teraz zaznaczanie ramki, a „Usuń i skopiuj” wychodzi z trybu odbicia, więc kopię można wkleić na inną ramkę"
+  }
+}

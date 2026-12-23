@@ -56,8 +56,9 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
     selectTool(tool)
   }
 
-  /** Paste mode runs under Select, out of Mirror mode. */
+  /** Paste mode runs under Select, out of Mirror mode and framing. */
   function pasteUnderSelect() {
+    endFraming()
     mirror.marking.value = false
     selectTool('select')
   }
@@ -69,11 +70,11 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
   }
 
   function onCopy() {
-    if (gesture.copy()) selectTool('select')
+    if (gesture.copy()) pasteUnderSelect()
   }
 
   function onCut() {
-    if (gesture.cut()) selectTool('select')
+    if (gesture.cut()) pasteUnderSelect()
   }
 
   function onPasteMode() {
@@ -158,6 +159,7 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
   // Not every change of tool is a pick of one: a colour picked goes to Paint too.
   watch(activeTool, (tool) => {
     if (tool !== 'select') mirror.marking.value = false
+    if (tool !== 'select' && tool !== 'piece') endFraming()
   })
 
   function enterMirrorMode() {
