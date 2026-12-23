@@ -5,6 +5,7 @@ import { nextTick } from 'vue'
 import AppDialogs from './AppDialogs.vue'
 import AppPanels from './AppPanels.vue'
 import CanvasPanel from '../canvas/CanvasPanel.vue'
+import ProjectSurface from '../canvas/ProjectSurface.vue'
 import CanvasStrip from '../canvas/CanvasStrip.vue'
 import { createProject } from '../../domain/createProject'
 import { withColors } from '../../domain/canvas'
@@ -189,7 +190,7 @@ describe('Menu', () => {
     await vi.waitFor(() => expect(names()).toEqual(['Moth', 'Other']))
   })
 
-  it('opens a picked Project at once and puts the library away, asking nothing (tickets 232, 0860)', async () => {
+  it('opens a picked Project at once and puts the library away, asking nothing, with no color pick waiting (tickets 232, 0860)', async () => {
     saveProjects([other(), moth()])
     const mounted = mountWithLibraryPage()
     const open = mounted.panels.activeProject.value!
@@ -200,6 +201,7 @@ describe('Menu', () => {
     expect(mounted.wrapper.find('[data-testid="switch-project-modal"]').exists()).toBe(false)
     expect(mounted.wrapper.find('[data-testid="panel-body"]').exists()).toBe(false)
     expect(mounted.panels.activeProject.value!.id).toBe(picked.id)
+    expect(mounted.wrapper.getComponent(ProjectSurface).props('tools')?.picking).toBe(false)
   })
 
   it('asks first only when the open Project is not saved, offering Save and switch and Switch without saving (tickets 232, 0860)', async () => {
