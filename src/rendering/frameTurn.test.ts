@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../testUtils/styleSources'
 import { recordingContext } from '../testUtils/recordingContext'
 import { drawFrameTurn, FRAME_TURN_MS } from './frameTurn'
 
-const css = readFileSync(resolve(__dirname, '../../src/styles/design-values.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const css = withoutComments(readFileSync(resolve(__dirname, '../../src/styles/design-values.css'), 'utf8'))
 
 describe('Rotate Frame seen turning (ticket 1016)', () => {
   it('keeps its length equal to its CSS twin', () => {

@@ -11,8 +11,8 @@ import { coversOf } from './sheets'
 import { withFrameSheet } from './frameSheet'
 import { frameMet } from './frameSpacing'
 import { fitToDrawing } from './frame'
-import type { FrameId, GridPosition } from './grid'
-import { backgroundOf, beadsOfLayer, canvasOf, frameById, frameIdOf, framesOf, lastEditedFrameId, lettersOn, newFrameId, newLayerId, NO_FRAME, soloFrame, withBackground, withLastEdited, withLayer, withLetters } from './layerRecord'
+import type { GridPosition } from './grid'
+import { backgroundOf, beadsOfLayer, canvasOf, frameById, frameIdOf, framesOf, lastEditedFrameId, lettersOn, newFrameId, NO_FRAME, soloFrame, withBackground, withLastEdited, withLayer, withLetters } from './layerRecord'
 import { projectFileName } from './projectFile'
 import { restoreSnapshot, snapshotOf } from './undoSnapshot'
 import { beadsShown, inMargin, mayPlace, selectionAllowed, trimToAllowed } from './margin'
@@ -137,7 +137,7 @@ describe('a Starter on an open Project (ticket 1218)', () => {
     const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm' })
     const project = withFrameSheet(base, onCanvas(base, { row: 0, column: 0, rows: 6, columns: 4, beads: {}, technique: 'loom' }), { frame: frameIdIn(base) })
     const starter = starterById('triangle')
-    const added = newLayerId() as FrameId
+    const added = newFrameId(project)
     const placed = changed(placedStarter(project, starter, { sizes: designSizes(starter) }, { row: 60, column: 60 }, added))
     expect(framesOf(placed).map(frameIdOf)).toEqual([firstOf(project), added])
     expect(frameById(placed, firstOf(project))).toEqual(frameById(project, firstOf(project)))

@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../testUtils/styleSources'
 import { MARGIN_PX } from './marginSizes'
 
 const repo = resolve(__dirname, '../..')
-const read = (path: string) => readFileSync(resolve(repo, path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const read = (path: string) => withoutComments(readFileSync(resolve(repo, path), 'utf8'))
 
 /** The custom properties a stylesheet declares, by name. */
 const declared = (path: string) => new Map([...read(path).matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]))

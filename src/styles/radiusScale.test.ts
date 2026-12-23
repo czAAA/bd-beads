@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { styleFiles } from '../testUtils/styleSources'
+import { styleFiles, withoutComments } from '../testUtils/styleSources'
 
 const src = resolve(__dirname, '..')
 
@@ -45,7 +45,7 @@ function onScale(part: string): boolean {
 
 /** Every radius in `text` that is not from the scale, as `line: declaration`; comments are skipped. */
 function radiiOffScale(text: string): string[] {
-  const code = text.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '))
+  const code = withoutComments(text, (comment) => comment.replace(/[^\n]/g, ' '))
   return [...code.matchAll(/(?<![\w-])border(?:-[a-z]+)*-radius\s*:\s*([^;}]+)/g)]
     .filter(([, value]) => !parts(value.replace(/!important/, '').trim()).every(onScale))
     .map((match) => `${code.slice(0, match.index).split('\n').length}: ${match[0].trim()}`)

@@ -116,7 +116,7 @@ export function withLastEdited<T extends Project>(before: Layered, after: T): T 
 /** The first Frame's, where one is laid in place, else a new one's. */
 export function frameToLay(project: Layered): FrameId {
   const first = framesOf(project)[0]
-  return first ? frameIdOf(first) : (newLayerId() as FrameId)
+  return first ? frameIdOf(first) : layerIds.frame()
 }
 
 /** In order, after the Canvas. */
@@ -157,17 +157,21 @@ export function withFrameById(project: Project, frame: Layer, change: (held: Fra
   return { ...project, layers }
 }
 
-/** Unique within its Project. */
-export function newLayerId(): string {
-  return crypto.randomUUID()
+const randomFrameId = (): FrameId => frameIdOf({ id: crypto.randomUUID() })
+
+/** What names a new layer, unique within its Project. An object, so the tests' setup can put fixed ids in
+ * (`src/unitSetup.ts`). */
+export const layerIds = {
+  canvas: (): string => crypto.randomUUID(),
+  frame: randomFrameId,
 }
 
-/** One none of the Project's layers has, whichever id `newLayerId` gives first. */
+/** One none of the Project's layers has, whichever id `layerIds` gives first. */
 export function newFrameId(project: Layered): FrameId {
   const taken = new Set(project.layers.map((layer) => layer.id))
-  let id = newLayerId()
-  while (taken.has(id)) id = crypto.randomUUID()
-  return id as FrameId
+  let id = layerIds.frame()
+  while (taken.has(id)) id = randomFrameId()
+  return id
 }
 
 /** `techniqueSettings` is left out where it holds none. */
