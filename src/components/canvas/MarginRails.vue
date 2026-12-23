@@ -22,31 +22,24 @@ import { insetsOf } from './insetsOf'
 import { useFrameTools } from './frameTools'
 import type { FrameActions } from './frameActions'
 
-// The expanded Frame's sheet (MarginSheet card; tickets 1260, 1277): facts and Beads needed in the left rail and tools
-// in the right (a wide Frame has bands instead), its rows in the window between and Row progress across the bottom. A
-// tablet's is leaner: Expand in the corner, one-line facts, icon tools. No ···: everything is on the sheet.
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: FrameActions
-  /** Whether the Frame's handles are on (Edit Frame). */
   editing: boolean
   rowHighlight?: boolean
   rowPress?: RowPress
-  /** Whether the whole Frame is the Mirror's Area (ADR 0082). */
   mirrorOnFrame?: boolean
-  /** The Frame's settings popover is asked to open (ticket 1222): everything it holds is already here. */
+  /** The Frame's settings popover is asked to open: everything it holds is already here. */
   popoverAsked?: boolean
-  /** A PNG or PDF is being drawn. */
   exporting?: ExportChoice
   /** The save ring stands at the drawing area's top-right, over the right rail's start. */
   underRing?: boolean
-  /** The side of the rows the Tool pill stands on (ticket 1259): paper is kept there for it, none on the others. */
+  /** Paper is kept for the Tool pill on this side of the rows, none on the others. */
   pillEdge?: PillPosition
-  /** How a tablet's sheet lies (Expanded on an iPad, ticket 1277); none on another, which lays itself out. */
+  /** How a tablet's sheet lies; none on another device, whose sheet lays itself out. */
   tablet?: TabletLayout
-  /** Whether the Export panel is open under the tablet sheet's Export. */
   exportOpen?: boolean
 }>()
 
@@ -68,7 +61,7 @@ const tools = useFrameTools(() => props.project, () => props.frame, {
 })
 
 const { t } = useI18n()
-/** Name and size on the margin: off, a tablet's sheet keeps Beads needed and Letters alone, as the rails do. */
+/** With Name and size on the margin off, a tablet's sheet keeps Beads needed and Letters alone, as the rails do. */
 const named = computed(() => canvas.margin.titleBlock.value)
 
 const rootEl = ref<HTMLElement>()
@@ -116,12 +109,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="rootEl" class="margin-rails" :class="`margin-rails--${layout}`" :style="style" :data-frame="frame" data-testid="margin-rails">
-    <!-- A tablet's Back to the Canvas stands in the corner, so nothing moves for it. -->
     <div v-if="tablet" class="margin-rails__corner">
       <IconButton variant="plain" icon="collapse-frame" :label="t.frame.backToCanvas" tooltip data-testid="margin-expand-frame" @click="actions.toggleExpand()" />
     </div>
     <div v-if="tablet" class="margin-rails__facts">
-      <!-- Beads needed's rows wrap in the narrow rail, as in the other rails. -->
       <div class="margin-rails__scroll" data-wrap-ok>
         <MarginTabletFacts
           v-if="named"
@@ -133,7 +124,6 @@ onBeforeUnmount(() => {
         <MarginBeadsNeeded v-if="tablet === 'tall'" :project="project" :frame="frame" :actions="actions" />
       </div>
     </div>
-    <!-- The rails are narrow: their rows' words wrap rather than being cut. -->
     <div v-else class="margin-rails__facts" data-wrap-ok>
       <MarginRailFacts
         :project="project"
@@ -142,7 +132,7 @@ onBeforeUnmount(() => {
       />
     </div>
     <div ref="areaEl" class="margin-rails__area" :class="pillEdge && `margin-rails__area--${pillEdge}`">
-      <!-- The Tool pill's place (ticket 1259): paper, so no bead lies under the pill. -->
+      <!-- Paper, so no bead lies under the pill. -->
       <div v-if="pillEdge" class="margin-rails__pill-place" data-testid="margin-rails-pill-place" />
       <div ref="windowEl" class="margin-rails__window" data-testid="margin-rails-window" />
     </div>
@@ -191,8 +181,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* Over the paper the canvas draws across the whole drawing area: the rails, the band and Row progress are the same paper,
- * opaque, so the rows scroll under them; the window between lets every press through to the beads. */
+/* The same paper the canvas draws, opaque, so the rows scroll under it; the window between lets every press through
+   to the beads. */
 .margin-rails {
   --swatch-gap: var(--margin-fill);
   position: absolute;
@@ -206,7 +196,6 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-/* The sheet's rounded corners and edge, `space-4` in from the drawing area, the Canvas's color round them. */
 .margin-rails::after {
   content: '';
   position: absolute;
@@ -322,7 +311,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* A tablet's sheet (ticket 1277): a tall Frame between a slim facts rail and a column of tools. */
 .margin-rails--tall {
   grid-template-columns: calc(var(--margin-rail-tablet) + var(--space-12) + var(--space-8)) minmax(0, 1fr) calc(var(--touch-target) + var(--space-6));
   grid-template-rows: minmax(0, 1fr) auto;
@@ -331,7 +319,6 @@ onBeforeUnmount(() => {
     'progress progress progress';
 }
 
-/* A wide Frame keeps the width: a band above with the facts and tools, one below with Beads needed. */
 .margin-rails--wide {
   grid-template-columns: minmax(0, 1fr) fit-content(60%);
   grid-template-rows: auto minmax(0, 1fr) fit-content(40%) auto;
@@ -342,7 +329,6 @@ onBeforeUnmount(() => {
     'progress progress';
 }
 
-/* In the sheet's top-left corner, its 44px hit area inside the edge. */
 .margin-rails__corner {
   position: absolute;
   top: calc(var(--space-4) + var(--space-8));
@@ -387,7 +373,6 @@ onBeforeUnmount(() => {
   padding-top: calc(var(--touch-target) + var(--space-16));
 }
 
-/* The top band: the facts on one line past the corner, the tools at its end. */
 .margin-rails--wide .margin-rails__facts {
   display: flex;
   align-items: center;
@@ -425,13 +410,11 @@ onBeforeUnmount(() => {
   flex: 1;
 }
 
-/* The band's four chips a row keep a readable width, under the middle of the Frame. */
 .margin-rails__beads > * {
   width: min(100%, calc(4 * var(--margin-rail-tablet)));
   margin-inline: auto;
 }
 
-/* A phone: the tools two by two, an unfolded one across. */
 .margin-rails--narrow :deep(.margin-rail-tools__rows) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -443,7 +426,6 @@ onBeforeUnmount(() => {
   grid-column: 1 / -1;
 }
 
-/* The band: the facts' three groups side by side. */
 .margin-rails--band :deep(.margin-rail-facts) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

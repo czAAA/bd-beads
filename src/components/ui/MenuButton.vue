@@ -11,30 +11,22 @@ import { menuTooltipBody } from './menuTooltipBody'
 type ButtonVariant = InstanceType<typeof AppButton>['$props']['variant']
 type IconVariant = InstanceType<typeof IconButton>['$props']['variant']
 
-// The one button that opens something (ticket 332, ADR 0035): a popover from 1024px up, the `sheet` slot under that
-// (ui/ imports no feature folder, ADR 0020). It owns `aria-haspopup`, `aria-expanded`, focus return and closing on
-// Escape or an outside press; an icon-only button always has a Tooltip.
+// A popover, or the `sheet` slot where one is given: ui/ imports no feature folder (ADR 0020).
 defineOptions({ inheritAttrs: false })
 const emit = defineEmits<{ open: []; close: [] }>()
 const props = withDefaults(
   defineProps<{
-    /** The button's text, or its accessible name when `iconOnly`. */
+    /** The accessible name when `iconOnly`. */
     label: string
     icon?: IconName
     iconOnly?: boolean
-    /** Names of what it opens; its Tooltip body lists them. */
     items?: readonly string[]
-    /** The Tooltip's body, in place of the list of `items`. */
     tooltip?: string
-    /** The look of the AppButton or the IconButton it wraps. */
     variant?: ButtonVariant | IconVariant
     size?: 'md' | 'lg'
-    /** Which edge of the button the popover lines up with. */
     align?: 'start' | 'end'
-    /** The popup is a small dialog, not a list of items. */
     popover?: boolean
-    /** A popover's own width, in place of the standard one (the Frame settings popover, ticket 1222): it then scrolls
-     * inside, at most the screen's height less 150px. */
+    /** In place of the standard one: the popover then scrolls inside, at most the screen's height less 150px. */
     popoverWidth?: string
     disabled?: boolean
     disabledBody?: string
@@ -55,8 +47,7 @@ const props = withDefaults(
 )
 
 const slots = useSlots()
-/** A menu opens as a sheet at every width (ADR 0046), when the caller gave one: it brings its own Escape layer and
- * outside press. */
+/** At every width when the caller gave a sheet: it brings its own Escape layer and outside press. */
 const showsSheet = computed(() => !!slots.sheet)
 
 const open = ref(false)
@@ -70,8 +61,6 @@ const anchored = useAnchoredPosition(buttonEl, listEl, () => props.align, () => 
 /** Where `hold` keeps the popup, whatever its button does since. */
 const pinned = ref<Record<string, string>>()
 
-/** A popover with a width of its own is as tall as the room below it allows (a boxed shell's box too), at most the
- * screen's height less 150px, and scrolls inside past that. */
 const listStyle = computed(() => {
   const place = pinned.value ?? anchored.style.value
   if (!props.popoverWidth) return place
@@ -114,15 +103,14 @@ function close(returnFocus = true) {
   emit('close')
 }
 
-/** Keeps the open popup where it is on screen, or at a place held before, while its button moves (the Frame popover
- * through Rotate Frame, ticket 1257); returns the place. */
+/** Keeps the open popup where it is on screen, or at a place held before, while its button moves; returns the place. */
 function hold(at?: Record<string, string>) {
   pinned.value = at ?? pinned.value ?? { ...anchored.style.value }
   anchored.stop()
   return pinned.value
 }
 
-/** Crossing 1024px while open swaps the popover for a sheet or back: close rather than keep a stale one. */
+/** Swapping the popover for a sheet or back while open: close rather than keep a stale one. */
 watch(showsSheet, () => close(false))
 
 provide(MENU_CLOSE, () => close())
@@ -130,8 +118,7 @@ defineExpose({ close, show, hold })
 // A sheet is its own layer; its content may sit outside this button's element.
 useOverlayLayer({ isOpen: () => open.value && !showsSheet.value, root: () => rootEl.value, close: onEscape, onOutsidePress: () => close(false) })
 
-/** Escape first ends an edit in progress, as in a panel: a field marked `data-handles-escape` hears `panel-escape`; with
- * none, Escape closes the popup. */
+/** Escape first ends an edit in progress: a field marked `data-handles-escape` hears `panel-escape`. */
 function onEscape() {
   const editing = props.popover ? document.activeElement?.closest('[data-handles-escape]') : null
   if (editing && listEl.value?.contains(editing)) editing.dispatchEvent(new CustomEvent('panel-escape'))
@@ -156,7 +143,6 @@ function onButtonKeydown(event: KeyboardEvent) {
   }
 }
 
-/** A popover closes when focus leaves it for somewhere else. */
 function onFocusOut(event: FocusEvent) {
   if (props.popover && open.value && event.relatedTarget instanceof Node && !rootEl.value?.contains(event.relatedTarget)) close(false)
 }
@@ -292,8 +278,8 @@ function onListKeydown(event: KeyboardEvent) {
   box-shadow: none;
 }
 
-/* The first and last item run parallel to the list's corner (ticket 1080): `radius-md` less the 4px padding and the
- * line (2px in high contrast). A disabled item sits in its Tooltip's span. A popover's 14px keeps its items clear. */
+/* Parallel to the list's corner: `radius-md` less the 4px padding and the line (2px in high contrast). A disabled
+   item sits in its Tooltip's span. A popover's 14px keeps its items clear. */
 .menu-button__list:not(.menu-button__list--popover) > :deep(.app-menu-item:first-child),
 .menu-button__list:not(.menu-button__list--popover) > :deep(:first-child > .app-menu-item) {
   border-top-left-radius: calc(var(--radius-md) - var(--space-4) - 1px);

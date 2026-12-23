@@ -1,17 +1,13 @@
 <script setup lang="ts">
-// The paper tag of the Projects library (spec 1284; Shelf card): a card with a cut, holed top-right corner, the whole of
-// it one button under its own controls.
 defineProps<{
-  /** The press's accessible name: the words the tag shows. */
   label: string
   pressTestid: string
-  /** The open Project: a 2px accent edge, said as pressed. */
   active?: boolean
 }>()
 const emit = defineEmits<{ press: [] }>()
 
-/** The tag is one button under its text: a press on anything that isn't itself a control (a Tooltip's wrapper takes the
- * press from the button behind it, the icons, the gaps) opens it too. */
+/** A press on anything that isn't itself a control (a Tooltip's wrapper takes the press from the button behind it,
+ * the icons, the gaps) opens the tag too. */
 function onTagClick(event: MouseEvent) {
   if ((event.target as Element).closest('button, input, textarea, select, form, a, [role="menu"], [role="menuitem"]')) return
   emit('press')
@@ -44,7 +40,6 @@ function onTagClick(event: MouseEvent) {
   --paper-tag-edge-color: var(--accent);
 }
 
-/* The cut's own edge: the diagonal of the corner square. */
 .paper-tag::after {
   content: '';
   position: absolute;
@@ -62,7 +57,6 @@ function onTagClick(event: MouseEvent) {
   pointer-events: none;
 }
 
-/* The hole, the panel showing through. */
 .paper-tag::before {
   content: '';
   position: absolute;

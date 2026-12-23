@@ -4,18 +4,15 @@ import AppSwitch from '../ui/AppSwitch.vue'
 import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import type { IconName } from '../ui/icons'
 
-// A panel's on/off row (Frame card, Letters; ExportPanel card, Large beads and Row by row, ticket 0916): the name in
-// `control` with an Info button right after it holding what the switch does, and the switch at the right. In the Menu
-// it starts with a PanelItem's icon, so its name stands in the label column (MenuPanel card, ticket 1042).
 defineProps<{
   icon?: IconName
   label: string
-  /** The Info button's name ("What Letters does") and its Tooltip; a row with none has no Info button (Show key hints). */
+  /** A row with none has no Info button. */
   infoLabel?: string
   body?: string
-  /** The switch's test id; its Info button's is the same with `-info`. */
+  /** Its Info button's is the same with `-info`. */
   testid: string
-  /** Shown but can't be flipped (the count of app opens under Global Privacy Control, ticket 1209). */
+  /** Shown but can't be flipped (the count of app opens under Global Privacy Control). */
   disabled?: boolean
 }>()
 const on = defineModel<boolean>({ required: true })

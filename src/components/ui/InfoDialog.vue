@@ -5,14 +5,11 @@ import AppButton from './AppButton.vue'
 import AppCheckbox from './AppCheckbox.vue'
 import AppModal from './AppModal.vue'
 
-/** The Info dialog (Modal card, ticket 1388): help too long for a Tooltip, as the panel-wide Modal. An optional demo
- * (the slot), the overview, then one entry per section under its label. Opened by itself it offers `dontShowAgain`, a
- * Checkbox read whichever way it closes (Close, Escape, the scrim); opened from its Info dialog button, Close alone. */
+/** `dontShowAgain` is read whichever way the dialog closes (Close, Escape, the scrim). */
 const props = defineProps<{
   title: string
   overview: string
   entries: readonly { label: string; text: string }[]
-  /** The Checkbox's words, when the dialog opened by itself. */
   dontShowAgain?: string
 }>()
 const emit = defineEmits<{ close: [dontShowAgain: boolean] }>()
@@ -59,7 +56,6 @@ const close = () => emit('close', !!props.dontShowAgain && ticked.value)
   color: var(--muted);
 }
 
-/* The Checkbox left and Close right on one row; Close alone at the right. */
 .info-dialog__actions {
   display: flex;
   flex: 1 1 auto;

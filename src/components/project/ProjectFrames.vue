@@ -20,9 +20,6 @@ import { plural } from '../../i18n/plural'
 import { techniqueName } from '../../i18n/techniqueName'
 import { useI18n } from '../../i18n/useI18n'
 
-// The Project panel's Frames (ProjectPanel card, ticket 1222): the ways to add a Frame and the Frames. "add a frame" is
-// open with no Frame, folded once there is one. "frames" (ticket 1250) is open with one Frame, folded at two or more: a
-// row for each, its picture, name and summary, then Show, Export and Remove as icons, as its sheet's own actions.
 const props = defineProps<{ project: Project }>()
 const emit = defineEmits<{
   fit: []
@@ -39,10 +36,10 @@ const fitAction = controlAction('fit-to-drawing')
 const frames = computed(() => framesOf(props.project))
 const full = computed(() => framesFull(props.project))
 const fullReason = computed(() => framesFullReason(t.value, locale.value))
-/** Fit a Frame to the drawing needs something drawn that no Frame covers. */
+/** Needs something drawn that no Frame covers. */
 const nothingToFit = computed(() => fitToDrawing(props.project) === undefined)
 
-/** A row button's name for a screen reader: what it does, then to which Frame. */
+/** For a screen reader: what the button does, then to which Frame. */
 const named = (action: string, frame: string) => `${action}: ${frame}`
 
 /** Export and Remove open something else, so the panel goes first, as for a PanelItem. */
@@ -51,7 +48,7 @@ function leaveFor(go: () => void) {
   go()
 }
 
-/** A Frame's summary: its Technique and size, "Peyote · 11 × 100", or a Custom frame's "Kite · 9 rows". */
+/** "Peyote · 11 × 100", or a Custom frame's "Kite · 9 rows". */
 function summaryOf(frame: ReturnType<typeof framesOf>[number]): string {
   const first = settingValuesOf(frame)[0]
   if (first && frame.shape) return `${t.value.frame.shapes[frame.shape]} · ${plural(locale.value, first.value, t.value.frame.sizeSettings[first.name].summary)}`
@@ -126,7 +123,7 @@ function summaryOf(frame: ReturnType<typeof framesOf>[number]): string {
   color: var(--danger);
 }
 
-/* Touch: three icons side by side, so each is the touch target itself and the hit areas don't overlap. */
+/* Three icons side by side, so each is the touch target itself and the hit areas don't overlap. */
 @media (pointer: coarse) {
   .project-frames__frame :deep(.icon-btn) {
     width: var(--touch-target);

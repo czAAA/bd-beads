@@ -9,8 +9,6 @@ import FrameSizeSection from './FrameSizeSection.vue'
 import { frameEstimate, frameSizeWords } from './frameEstimate'
 import type { FrameActions } from './frameActions'
 
-// The expanded sheet's size chip (MarginSheet card; tickets 1260, 1290): the size and its estimate, the chip unfolding
-// the size's fields in place, in the left rail and in a phone's Frame tools sheet. It only asks.
 const props = defineProps<{
   project: Project
   frame: FrameId
@@ -65,7 +63,6 @@ onBeforeUnmount(() => sizing.value && props.actions.settleSettings())
   padding-block: var(--space-8);
 }
 
-/* The sheet is narrow: the size's fields wrap and its edge steppers stand one under another. */
 .margin-size-fact__sizing :deep(.frame-size__size) {
   flex-wrap: wrap;
 }

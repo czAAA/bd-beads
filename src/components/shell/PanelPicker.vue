@@ -8,34 +8,28 @@ import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import type { IconName } from '../ui/icons'
 import { useShellScope } from '../../composables/ui/shellScope'
 
-/** Where this shell's popovers go: the app shell, or the Homepage demo's own box (ticket 0797). */
 const teleportTo = useShellScope().teleportTo
 
-// A preference shown as its current value (MenuPanel card): the label on the row, a small button holding the value, and
-// a menu under it, right-aligned, with a check on the chosen one. It applies at once; Enter, Space or Down opens it,
-// arrows move, Escape closes only the picker. `bare` drops the visible label so several share a row; `disabled` says why.
+// Applies at once. Escape closes only the picker. `bare` drops the visible label so several share a row.
 const props = defineProps<{
   label: string
   icon?: IconName
   bare?: boolean
   disabled?: boolean
   disabledBody?: string
-  /** What the setting does, in the button's Tooltip (Tools position). */
   body?: string
-  /** The margin sheet's chip (tickets 0657, 1258): the value on the button before this icon, the button named by
-   * `label` and the value. */
+  /** The margin sheet's chip: the value on the button before this icon, the button named by `label` and the value. */
   chipIcon?: IconName
-  /** The list sits in the app shell, not beside its button: inside the margin sheet's scale, Safari keeps a top-layer
-   * list where it first showed (the top-left corner). */
+  /** The list sits in the app shell, not beside its button: inside the margin sheet's scale, Safari keeps a
+   * top-layer list where it first showed (the top-left corner). */
   inShell?: boolean
-  /** In a toolbar (the CanvasStrip's Language): no visible label, `icon` in the button, the strip buttons' plain look
-   * and height, `label` in its Tooltip, and ←/→ left to the toolbar's own stepping (↓, Enter or Space open it). */
+  /** No visible label, `label` in the Tooltip, and ←/→ left to the toolbar's own stepping (↓, Enter or Space open
+   * it). */
   toolbar?: boolean
-  /** An Info button beside the label, holding what the setting decides (New Project's Technique, ticket 0951). */
   info?: { label: string; body: string; testid: string }
-  /** A quiet link closing the list, under the options (the Language list's Report a translation problem, ticket 1144): picking it closes the list and emits `footer`. */
+  /** A quiet link under the options: picking it closes the list and emits `footer`. */
   footer?: { label: string; testid: string }
-  options: readonly { value: T; label: string; icon?: IconName; lang?: string; /** What the button shows when the name is long (a language's code). */ shortLabel?: string }[]
+  options: readonly { value: T; label: string; icon?: IconName; lang?: string; shortLabel?: string }[]
 }>()
 const value = defineModel<T>({ required: true })
 const emit = defineEmits<{ footer: [] }>()
@@ -48,16 +42,15 @@ const listId = useId()
 const anchored = useAnchoredPosition(buttonEl, listEl, () => 'end')
 
 const chosen = computed(() => props.options.find((option) => option.value === value.value))
-/** The button's Tooltip: why it is off, or for a pencil its name. */
 const tooltip = computed(() => {
   if (props.disabled && props.disabledBody) return { name: props.label, disabled: true as const, disabledBody: props.disabledBody, announce: false }
   if (props.body) return { name: props.label, body: props.body, announce: false }
   return props.chipIcon || props.toolbar ? { name: props.label, announce: false } : undefined
 })
-/** The button's text: a code or word shown for the value; the name always says label and value. */
+/** A code or word shown for the value; the name always says label and value. */
 const shown = computed(() => chosen.value?.shortLabel ?? chosen.value?.label ?? '')
-/** "{label}: {value}", with a code the button shows in place of the value after the label too, where the value doesn't
- * hold it, so the name holds the button's visible text (ticket 0856): "Language: EN, English". */
+/** With the code the button shows where the value doesn't hold it, so the name holds the visible text: "Language:
+ * EN, English". */
 const buttonName = computed(() => {
   const value = chosen.value?.label ?? ''
   return props.chipIcon || value.includes(shown.value) ? `${props.label}: ${value}` : `${props.label}: ${shown.value}, ${value}`
@@ -212,7 +205,7 @@ function onListKeydown(event: KeyboardEvent) {
 </template>
 
 <style scoped>
-/* The button goes under its label when the browser's text leaves it no room beside it (ticket 0941). */
+/* The button goes under its label when the browser's text leaves it no room beside it. */
 .panel-picker {
   display: flex;
   flex-wrap: wrap;
@@ -253,7 +246,6 @@ function onListKeydown(event: KeyboardEvent) {
   width: 100%;
 }
 
-/* The margin sheet's chip is as wide as its words (ticket 1258). */
 .panel-picker--bare:has(.margin-chip) {
   flex: none;
 }
@@ -294,7 +286,6 @@ function onListKeydown(event: KeyboardEvent) {
   border-color: var(--ink);
 }
 
-/* In a toolbar (CanvasStrip card, Language): a plain strip button, 30px (44px on touch), no fill and no line. */
 .panel-picker--toolbar {
   flex: none;
   min-height: 0;
@@ -411,8 +402,7 @@ function onListKeydown(event: KeyboardEvent) {
   }
 }
 
-/* The first and last option run parallel to the list's corner (ticket 1080): `radius-md` less the 4px padding and the
- * line (2px in high contrast). */
+/* Parallel to the list's corner: `radius-md` less the 4px padding and the line (2px in high contrast). */
 .panel-picker__option:first-child {
   border-top-left-radius: calc(var(--radius-md) - var(--space-4) - 1px);
   border-top-right-radius: calc(var(--radius-md) - var(--space-4) - 1px);
@@ -433,9 +423,8 @@ function onListKeydown(event: KeyboardEvent) {
   border-bottom-left-radius: calc(var(--radius-md) - var(--space-4) - var(--border-emphasis));
 }
 
-/* Touch (ticket 0836): a list row is `panel-row-touch` wherever the picker sits, not only in a panel (the converter's
- * page sets no `--panel-item-height`, so its rows were 23px and their 44px hit areas overlapped), and each row is its
- * own hit area, as the rows touch (responsive.md). */
+/* `panel-row-touch` wherever the picker sits: outside a panel `--panel-item-height` isn't set. Each row is its own
+   hit area, as the rows touch. */
 @media (pointer: coarse) {
   .panel-picker__option {
     min-height: var(--panel-row-touch);

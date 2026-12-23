@@ -12,15 +12,13 @@ import { weaveBeadLine } from '../../i18n/weaveBeadLine'
 import { useI18n } from '../../i18n/useI18n'
 import MotifTag from './MotifTag.vue'
 
-// One Technique's Motifs on the Shelf (spec 1284; Shelf card), moved by their arrows or by dragging a tag's handle: the
-// held tag follows the pointer and the others make room.
 const props = defineProps<{
   motifs: readonly Motif[]
   /** A search's filtered list: no order to change. */
   still?: boolean
-  /** Each Motif's stored size by id (ticket 1319); tags tell it when given. */
+  /** By Motif id; tags tell the size when given. */
   bytes?: ReadonlyMap<string, number>
-  /** Add as Frame is offered, and why it is off (see MotifTag). */
+  /** Add as Frame is offered; `off` is why it is disabled. */
   addFrame?: { off?: string }
 }>()
 const emit = defineEmits<{ paste: [id: string]; remove: [id: string]; saveFile: [id: string]; makeProject: [id: string]; addFrame: [id: string]; rename: [id: string, name: string]; move: [id: string, to: number] }>()
@@ -35,7 +33,7 @@ function line(motif: Motif): string {
   return fillBlanks(t.value.projects.motifSizeSaved, { width: columns, height: rows, date: dayFormat.value.format(new Date(motif.addedAt)) })
 }
 
-/** "12 beads · added Nov 12 · 3.1 KB": a tag's last line (ticket 1319), only where the sizes are known. */
+/** "12 beads · added Nov 12 · 3.1 KB", only where the sizes are known. */
 function factsLine(motif: Motif): string | undefined {
   if (!props.bytes) return undefined
   const size = formatByteSize(props.bytes.get(motif.id) ?? 0, locale.value)
@@ -43,7 +41,7 @@ function factsLine(motif: Motif): string | undefined {
   return fillBlanks(pluralForm(locale.value, count, t.value.projects.motifFacts), { date: dayFormat.value.format(new Date(motif.addedAt)), size }, { count: groupThousands(count, locale.value) })
 }
 
-/** The tag held by its handle: where it was, where it would go, how far the pointer has come and a place's height. */
+/** Where the held tag was, where it would go, how far the pointer has come and a place's height. */
 const held = ref<{ id: string; from: number; to: number; offset: number; step: number; startY: number }>()
 const list = ref<HTMLElement>()
 
@@ -72,7 +70,6 @@ function drop() {
   if (holding && holding.to !== holding.from) emit('move', holding.id, holding.to)
 }
 
-/** How far a tag stands from its place while one is held. */
 function shift(id: string, at: number): string | undefined {
   const holding = held.value
   if (!holding) return undefined

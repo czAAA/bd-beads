@@ -14,14 +14,13 @@ import { useResolvedTheme } from '../../theme/useResolvedTheme'
 import AppHandle from '../ui/AppHandle.vue'
 import ConvertGridLoupe from './ConvertGridLoupe.vue'
 
-// The Grid step on the picture (ConvertImage card D2, ticket 1354), lying in the picture's box: first one bead to drag
-// and size by its corners, with a loupe, then the whole grid to drag. Nothing converts while it moves.
+// Nothing converts while it moves.
 const props = defineProps<{
-  /** The picture as seen, cropped and turned: what the loupe magnifies. */
+  /** Cropped and turned: what the loupe magnifies. */
   picture: HTMLCanvasElement | undefined
   /** Screen px per picture pixel. */
   scale: number
-  /** The part of the preview in view, in the picture box's px: where the grid is drawn and the loupe stands. */
+  /** The part of the preview in view, in the picture box's px. */
   view: { x: number; y: number; width: number; height: number }
   /** Two fingers are zooming: no drag of its own meanwhile. */
   pinching: boolean
@@ -35,14 +34,14 @@ const theme = useResolvedTheme()
 const grid = computed(() => wizard.grid.value)
 const part = computed(() => wizard.part.value)
 const whole = computed(() => wizard.wholeGrid.value)
-/** "grid width · 12.4 px", or with a free height "grid 12.4 × 10.1 px" (ticket 1380). */
+/** "grid width · 12.4 px", or with a free height "grid 12.4 × 10.1 px". */
 const pill = computed(() => {
   const n = (value: number) => formatMm(value, locale.value)
   return wizard.freeHeight.value ? fillBlanks(words.value.pillFree, { w: n(wizard.gridWidth.value), h: n(wizard.gridHeight.value) }) : fillBlanks(words.value.pill, { n: n(wizard.gridWidth.value) })
 })
 const roundness = computed(() => beadRoundness(wizard.technique.value, beadCell(wizard.bead.value, wizard.technique.value)))
 
-/** The one bead in the box, in px. */
+/** In the box's px. */
 const bead = computed(() => {
   const { x, y, width, height } = grid.value.oneBead
   const s = props.scale
@@ -60,7 +59,7 @@ const viewStyle = computed(() => ({ left: `${props.view.x}px`, top: `${props.vie
 const rootEl = ref<HTMLElement>()
 const gridEl = ref<HTMLCanvasElement>()
 
-/** A design value read off the overlay, with what stands where no style sheet loads. */
+/** With what stands where no style sheet loads. */
 function value(name: string, fallback: string): string {
   const read = rootEl.value && typeof getComputedStyle === 'function' ? getComputedStyle(rootEl.value).getPropertyValue(name).trim() : ''
   return read || fallback
@@ -107,17 +106,12 @@ watchPostEffect(() => {
   })
 })
 
-// --- The loupe's place: where it opened or its grip put it, until the picture changes (tickets 1360, 1380) ------------
-
-/** Where the loupe's centre stands, from the view's corner; none: it opens anew beside the picture. */
+/** The loupe's centre from the view's corner; with none it opens anew beside the picture. */
 const loupeMoved = ref<{ x: number; y: number }>()
-// A new picture, a new part or a resized stage opens it anew beside the picture.
 watch(
   () => [wizard.image.value, ...Object.values(part.value), props.view.width, props.view.height],
   () => (loupeMoved.value = undefined),
 )
-
-// --- Dragging: the one bead, one of its corners, or the whole grid ---------------------------------------------------
 
 type Corner = Extract<HandleId, `${'top' | 'bottom'}-${'left' | 'right'}`>
 const CORNERS: readonly Corner[] = ['top-left', 'top-right', 'bottom-right', 'bottom-left']
@@ -135,7 +129,7 @@ interface Drag {
   corner?: Corner
   /** Screen px per picture pixel where it was pressed: the picture's, or the loupe's. */
   scale: number
-  /** Pressed in the loupe, where a corner sizes the bead about its centre. */
+  /** In the loupe a corner sizes the bead about its centre. */
   inLoupe: boolean
   /** Where the pointer last was, and the one bead as the drag began. */
   x: number
@@ -186,8 +180,8 @@ function endDrag(event?: PointerEvent) {
 }
 onBeforeUnmount(() => endDrag())
 
-/** Arrows move by one picture pixel, Shift by ten: the grid, or the one bead; on a corner they size it by tenths, with a
- * free height the up and down arrows its height. */
+/** Arrows move by one picture pixel, Shift by ten; on a corner they size the bead by tenths, with a free height the
+ * up and down arrows its height. */
 function onKey(event: KeyboardEvent, corner?: Corner) {
   const step = ARROW_STEPS[event.key]
   if (!step) return

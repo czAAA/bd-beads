@@ -6,9 +6,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppModal from '../ui/AppModal.vue'
 
-// "Already in your library" (ticket 1308, ADR 0105; ConfirmDialogs card): one row per imported Project whose id the library
-// holds, both sides side by side, and Replace, Keep current or Save as copy for each. One row: a press answers, the safe
-// default (Replace only where the file's is newer) has focus. Several: the choices start on it and Import answers. Escape keeps all.
+// Focus starts on the safe default: Replace only where the file's is newer. Escape keeps all.
 const props = defineProps<{ clashes: readonly ImportClash[] }>()
 const emit = defineEmits<{ answer: [choices: ClashChoice[]]; cancel: [] }>()
 

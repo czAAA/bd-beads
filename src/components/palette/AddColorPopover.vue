@@ -16,18 +16,14 @@ import BasicColors from './BasicColors.vue'
 import BeadColorList from './BeadColorList.vue'
 import CustomColorPanel from './CustomColorPanel.vue'
 
-// Add another color (ticket 1226; PaletteSwatches card, option B "Beside the Palette"): a popover to the left of the Palette's
-// own, so each color added is seen landing in its section. Bead colors: the Bead chooser (Brand, Type, Size) over that
-// Bead's codes; Custom color: the wheel and the basic colors. It stays open for the next color. Escape or Close shuts it alone.
+// It stays open for the next color, and stands beside the Palette's popover so each color added is seen landing.
 const props = defineProps<{
-  /** The Palette popover it opens beside. */
   anchor: Element | null
 }>()
 const emit = defineEmits<{
   close: []
-  /** A color from the wheel: it joins Custom colors. */
   'add-custom': [hex: string]
-  /** Whether there is no room beside the Palette, so it stands in the Palette popover's flow. */
+  /** No room beside the Palette: it stands in the Palette popover's flow. */
   stacked: [stacked: boolean]
 }>()
 
@@ -38,14 +34,12 @@ const rootEl = ref<HTMLElement>()
 const tab = ref<'bead' | 'custom'>('bead')
 const tabsId = useId()
 const customPanel = ref<InstanceType<typeof CustomColorPanel>>()
-/** Opening the Custom color tab puts the keyboard on its wheel. */
 watch(tab, async (now) => {
   if (now !== 'custom') return
   await nextTick()
   customPanel.value?.focus()
 })
 
-/** Starts on the Palette's own Bead, each time it opens; its codes are fetched as the Bead changes. */
 beadColors?.resetChooser?.()
 watch(() => beadColors?.chooser?.bead.value?.id, () => void beadColors?.chooser?.load(), { immediate: true })
 onBeforeUnmount(() => {
@@ -56,7 +50,7 @@ onBeforeUnmount(() => {
 const chooser = computed(() => beadColors?.chooser)
 const chooserBead = computed(() => chooser.value?.bead.value)
 
-/** What a hex clash says: the section and code the color is a shade apart from, once, until the next add. */
+/** Said once, until the next add. */
 const nudgeText = computed(() => {
   const clash = nudge.value
   if (!clash) return undefined
@@ -76,7 +70,7 @@ useOverlayLayer({
   root: () => rootEl.value,
   close: () => emit('close'),
   isOpener: (target) => target.closest('[data-testid="add-color-button"]') !== null,
-  // The Palette popover it belongs to is no outside: a press there (a swatch's Tooltip, the pencil) goes on and it stays.
+  // The Palette popover it belongs to is no outside: a press there goes on and this one stays.
   keepsPress: (event) => event.target instanceof Element && event.target.closest('[data-beside-anchor]') !== null,
 })
 </script>
@@ -104,8 +98,6 @@ useOverlayLayer({
 </template>
 
 <style scoped>
-/* The popover look of the Palette's (ToolPill card): overlay fill and line, `radius-xl`, elevation 3; 35.5rem wide, never
- * wider than the screen. */
 .add-color {
   position: fixed;
   z-index: var(--z-popover);
@@ -169,7 +161,6 @@ useOverlayLayer({
   display: none;
 }
 
-/* Where there is no room beside the Palette, it opens under the Add another color button as part of the Palette popover. */
 .add-color--stacked {
   position: static;
   width: auto;
@@ -182,12 +173,12 @@ useOverlayLayer({
   box-shadow: none;
 }
 
-/* Stacked, the rows take the room of the popover's padding too: its text is no narrower than it was in its own list. */
+/* Stacked, the rows take the popover's padding too, so their text is no narrower than in a list of its own. */
 .add-color--stacked :deep(.bead-color-list) {
   margin-inline: calc(var(--space-10) * -1);
 }
 
-/* The list sits under the chooser with the chooser's own gap, not its stand-alone margin. */
+/* The chooser's own gap, not the list's stand-alone margin. */
 .add-color :deep(.bead-color-list) {
   margin-top: 0;
 }

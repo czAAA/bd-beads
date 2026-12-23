@@ -24,11 +24,10 @@ interface CarryLayerDeps {
   oncePerFrame: (draw: () => void) => () => void
 }
 
-/** Keeps a carried Piece drawn on a canvas of its own over the beads (ticket 1151): drawn once, then laid where the
- * pointer has brought it by moving the bitmap, so no step draws a bead. The beads' layer meanwhile shows the Project
- * with the Piece lifted out, which it draws once. Drawn again only where the view or the look changes under it. */
+/** Drawn once, then laid where the pointer has brought it by moving the bitmap, so no step draws a bead. The beads'
+ * layer meanwhile shows the Project with the Piece lifted out. Drawn again only where the view or the look changes
+ * under it. */
 export function useCarryLayer({ props, canvas: canvasEl, size, space, surface, theme, frameTheme, carried, oncePerFrame }: CarryLayerDeps): void {
-  /** What the bitmap was drawn from, to draw it again only when that changes. */
   let drawn: { piece: Project; project: Project; zoom: number; scroll: Scroll; width: number; height: number; pixelRatio: number; theme: ProjectTheme; frameTheme: ProjectTheme } | undefined
 
   // The canvas is styled by hand, not through the template: a step only moves it, and must not render the component.

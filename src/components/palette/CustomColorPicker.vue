@@ -4,15 +4,10 @@ import { controlAction } from '../../composables/shell/controlRegistry'
 import { useI18n } from '../../i18n/useI18n'
 import AppTooltip from '../ui/AppTooltip.vue'
 
-// The Custom color tile (tickets 75, 151, 449; PaletteSwatches and ColorPickers cards): a swatch-sized tile after Pick
-// color from canvas, the hatched square in `muted` with a + inside, ringed while it is the paint color. It opens
-// CustomColorPanel under the grid; a second press takes its color and closes it.
 defineProps<{
-  /** Whether Custom color is the active paint color right now, as opposed to just remembered on this slot. */
+  /** The active paint color right now, as opposed to just remembered on this slot. */
   selected: boolean
-  /** Whether the picker is open under the button. */
   expanded: boolean
-  /** Edit palette (ticket 531): it takes no press. */
   disabled?: boolean
 }>()
 
@@ -25,7 +20,6 @@ const buttonEl = ref<HTMLButtonElement>()
 
 defineExpose({ focus: () => buttonEl.value?.focus() })
 
-/** Its Tooltip (ticket 335) comes from the registry's Custom color action. */
 const action = controlAction('custom-color')
 const tooltip = computed(() => ({ name: action.name(t.value), body: action.body?.(t.value), announce: false }))
 </script>
@@ -51,7 +45,7 @@ const tooltip = computed(() => ({ name: action.name(t.value), body: action.body?
 </template>
 
 <style scoped>
-/* The Tooltip's wrapper is a grid cell: a swatch's size, like Pick color from canvas. */
+/* The Tooltip's wrapper is a grid cell. */
 .custom-color-picker-wrap {
   display: block;
   width: 100%;
@@ -103,7 +97,6 @@ const tooltip = computed(() => ({ name: action.name(t.value), body: action.body?
     0 0 0 4px var(--ring);
 }
 
-/* Today's hatched glyph, filling the tile; the + sits over it. */
 .custom-color-picker__swatch {
   position: absolute;
   inset: var(--space-4);

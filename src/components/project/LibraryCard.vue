@@ -2,13 +2,11 @@
 import AppIcon from '../ui/AppIcon.vue'
 import type { IconName } from '../ui/icons'
 
-// One of an empty library's three cards (ticket 1314, 1333; ProjectsLibrary card): the accent dot with its icon, the
-// action's name and a line under it. A button; a label for the file input in its slot when given `htmlFor` (Import file).
+// A button; a label for the file input in its slot when given `htmlFor`.
 defineProps<{
   icon: IconName
   name: string
   detail: string
-  /** The file input this card is the label of, which sits in its slot. */
   htmlFor?: string
 }>()
 </script>
@@ -23,7 +21,6 @@ defineProps<{
 </template>
 
 <style scoped>
-/* `elevated`, 1px `line-strong`, `radius-lg`, padding 16, filling its cell of the cards' grid. */
 .library-card {
   position: relative;
   display: flex;

@@ -5,9 +5,7 @@ import { useConvertImageWizardState } from '../../composables/import/useConvertI
 import { useI18n } from '../../i18n/useI18n'
 import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 
-// A converter section's label with its Info tooltip button right after it (ConvertImage card, Step info; ticket 1388):
-// the Tooltip is the section's Step info entry, one string in both places, at the wide measure. A section with no label
-// (Color by color) puts its own line in the slot, and the (i) follows that.
+// A section with no label (Color by color) puts its own line in the slot, and the (i) follows that.
 const props = defineProps<{ section: StepSection }>()
 
 const { t } = useI18n()
@@ -31,7 +29,7 @@ const text = computed(() => sectionText(words.value, props.section, wizard.onCan
   gap: var(--space-4);
 }
 
-/* The (i) stands centred on the label's line and adds nothing to its height: the section keeps its rhythm. */
+/* Adds nothing to the line's height: the section keeps its rhythm. */
 .convert-section-head__info {
   display: inline-flex;
   align-items: center;

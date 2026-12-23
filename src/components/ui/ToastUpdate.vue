@@ -2,8 +2,7 @@
 import type { UpdateSummary } from '../../domain/waitingBuild'
 import KindLabel from './KindLabel.vue'
 
-/** "Update ready"'s words (ticket 1048, spec 1043; Message card): its name and the waiting Version in the mono face,
- * then the one waiting note's kind label and line, or a kind label and count per kind. Unknown, the name alone. */
+/** One waiting note shows its line, several a count per kind; unknown, the name alone. */
 defineProps<{
   name: string
   update: UpdateSummary
@@ -26,7 +25,6 @@ defineProps<{
 </template>
 
 <style scoped>
-/* The name in `control`, the Version beside it in `meta`, `muted`; the Version wraps under a long name. */
 .toast-update__head {
   display: flex;
   flex-wrap: wrap;
@@ -44,7 +42,6 @@ defineProps<{
   color: var(--muted);
 }
 
-/* One note: its kind label, then its line in `body`, wrapping under the label. */
 .toast-update__note {
   display: block;
   margin-top: var(--space-4);
@@ -55,7 +52,6 @@ defineProps<{
   margin-right: var(--space-6);
 }
 
-/* Several: a kind label and its count per kind, New, Changed, Fixed. */
 .toast-update__counts {
   display: flex;
   flex-wrap: wrap;

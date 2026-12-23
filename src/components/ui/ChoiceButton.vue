@@ -7,12 +7,11 @@ import type { Choice } from './choice'
 import InfoTooltipButton from './InfoTooltipButton.vue'
 import MenuButton from './MenuButton.vue'
 
-// The split button (ticket 1283; ConfirmDialogs card): one button that runs the answer picked, and past a hairline an
-// arrow opening the menu of all of them. Picking one only puts it on the button; a second press runs it. An answer that
-// can't be picked stays listed, disabled, with an info button saying how to enable it.
+// Picking an answer only puts it on the button; a second press runs it. One that can't be picked stays listed,
+// disabled, with an info button saying how to enable it.
 const props = defineProps<{
   choices: readonly Choice[]
-  /** The answer on the button at first; the first one that can be picked otherwise. */
+  /** The first answer that can be picked otherwise. */
   defaultChoice?: string
 }>()
 const emit = defineEmits<{ choose: [id: string] }>()
@@ -75,7 +74,6 @@ const variant = computed(() => (current.value.danger ? 'danger' : 'primary'))
   border-bottom-left-radius: 0;
 }
 
-/* The pipe between the two halves, in the fill's own label color. */
 .choice-button :deep(.app-button--primary.choice-button__more) {
   border-left-color: var(--on-accent);
 }

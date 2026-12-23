@@ -4,9 +4,7 @@ import { useI18n } from '../../i18n/useI18n'
 import AppTooltip from './AppTooltip.vue'
 import { actionKey, type ControlActionLike } from './controlAction'
 
-/** An on/off switch (tickets 144, 474; SwitchAndFileButton card): 30 × 18 track, `role="switch"`, `v-model` holds on.
- * Named by `label` or its registry `action`, whose Tooltip, key chip and disabled reason it takes (ADR 0035). Disabled
- * is `aria-disabled`: still hoverable and focusable, a click does nothing. Attributes go to the <button>. */
+/** Disabled is `aria-disabled`: still hoverable and focusable, a click does nothing. Attributes go to the <button>. */
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{ label?: string; disabled?: boolean; action?: ControlActionLike; deps?: unknown }>(), {
@@ -95,7 +93,7 @@ function toggle() {
   outline-offset: var(--focus-offset);
 }
 
-/* On, the track is the accent: the ring takes on-accent, as the knob does (KeyboardFocus card, ticket 0938). */
+/* On, the track is the accent: the ring takes on-accent, as the knob does. */
 .app-switch[aria-checked='true']:focus-visible {
   outline-color: var(--focus-ring-on-accent);
 }
@@ -110,9 +108,8 @@ function toggle() {
   opacity: 0.5;
 }
 
-/* Windows high contrast (ticket 0990): the system would paint track and knob both Canvas. The track keeps a ButtonText
-   edge, the knob is the text color, and on is Highlight with HighlightText (accessibility card, forced-colors). The knob
-   moves in by the edge so it stays centered; `:root` outranks the dark theme's knob. */
+/* Windows high contrast: the system would paint track and knob both Canvas. The knob moves in by the edge so it
+   stays centered; `:root` outranks the dark theme's knob. */
 @media (forced-colors: active) {
   .app-switch {
     --switch-edge: 1px;

@@ -4,9 +4,8 @@ import { imageLimitsText } from '../../i18n/imageLimits'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 
-// A picture dropped or pasted anywhere on the app opens Convert image with it set (spec 0645; ConvertImage card): while
-// one is dragged over, the scrim and a centred card in the drop look. Only pictures: a Project file dropped on Import,
-// or a drop a control has taken, is left alone, and nothing happens while a dialog is showing.
+// Only pictures: a Project file dropped on Import, or a drop a control has taken, is left alone, and nothing happens
+// while a dialog is showing.
 const props = defineProps<{ disabled: boolean }>()
 const emit = defineEmits<{ picture: [file: File] }>()
 

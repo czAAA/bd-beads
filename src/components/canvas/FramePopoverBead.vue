@@ -18,9 +18,7 @@ import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import type { FrameActions } from './frameActions'
 
-// The Frame popover's Bead and Technique (MarginSheet card, Calmer sheet; ticket 1257): the legend's Bead pickers, then
-// the Technique and its settings as its description names them; the settings wait while a row is marked done, the
-// Technique asks first (ticket 1292). It only asks.
+// The settings wait while a row is marked done; the Technique asks first.
 const props = defineProps<{ project: Project; frame: FrameId; actions: Pick<FrameActions, 'replaceBead' | 'setTechnique' | 'setSetting' | 'resetProgress'> }>()
 
 const { t } = useI18n()
@@ -94,7 +92,6 @@ function choose(next: Technique): void {
   color: var(--muted);
 }
 
-/* A radio row: the Technique, the check at its end showing on the current one only. */
 .frame-bead__list :deep(.app-button-wrap) {
   display: flex;
 }
@@ -118,12 +115,11 @@ function choose(next: Technique): void {
   color: var(--faint);
 }
 
-/* A locked setting's buttons, still focusable to say why, read as off. */
+/* Still focusable to say why, but read as off. */
 .frame-bead__setting :deep(.stepper__button[aria-disabled='true']) {
   color: var(--faint);
 }
 
-/* A setting on one line: its name, the stepper at the end. */
 .frame-bead__setting {
   flex-direction: row;
   flex-wrap: wrap;

@@ -3,11 +3,10 @@ import { computed } from 'vue'
 import { useI18n } from '../../i18n/useI18n'
 import { useHelpDevice } from '../../composables/ui/useKeyHints'
 
-// What an empty Project says (FirstRunHints card, tickets 0920, 1200): a tool's name is a word set off as `**Name**`,
-// `{key}` the save key; no chips or icons. Decoration only: hidden from screen readers and pointers, so the first
-// press on the canvas paints the first bead.
+// A tool's name is a word set off as `**Name**`, `{key}` the save key. Hidden from screen readers and pointers, so the
+// first press on the canvas paints the first bead.
 defineProps<{
-  /** An Installed app with a library of its own, still empty (ticket 1385): where the browser's Projects are. */
+  /** An Installed app with a library of its own, still empty: says where the browser's Projects are. */
   installedHint?: boolean
 }>()
 const { t } = useI18n()
@@ -15,7 +14,6 @@ const { device, modKey } = useHelpDevice()
 
 type Part = { text: string } | { name: string } | { key: true }
 
-/** A line cut at its `**name**` words and its `{key}`. */
 function parts(line: string): Part[] {
   return line.split(/(\*\*[^*]+\*\*|\{key\})/).flatMap((piece): Part[] => {
     if (!piece) return []
@@ -64,7 +62,6 @@ const lines = computed(() => {
   color: var(--muted);
 }
 
-/* They go with the first bead over the fast duration, at once under reduced motion (FirstRunHints card). */
 @media (prefers-reduced-motion: no-preference) {
   .first-run-hints-leave-active {
     transition: opacity var(--duration-fast) var(--ease-out);
@@ -75,8 +72,6 @@ const lines = computed(() => {
   opacity: 0;
 }
 
-/* Centred on the drawing area, under the CanvasHint line: the next step and the storage line 6px under it, nothing
- * else (tickets 0795, 0920). */
 .first-run-hints__welcome {
   position: absolute;
   top: 50%;
@@ -90,7 +85,6 @@ const lines = computed(() => {
   transform: translate(-50%, -50%);
 }
 
-/* What to do first, a size up and in `body`, over the calmer `muted` line. */
 .first-run-hints__lead {
   max-width: 36rem;
   margin: 0;
@@ -98,7 +92,6 @@ const lines = computed(() => {
   color: var(--body);
 }
 
-/* The Frame and save lines, in the muted size of the storage line. */
 .first-run-hints__line {
   max-width: 36rem;
   margin: var(--space-6) 0 0;
@@ -106,8 +99,6 @@ const lines = computed(() => {
   text-wrap: balance;
 }
 
-/* A tool's name is a word in the line: one step up in weight and color, no box and no icon (ticket 1200). The save key
- * is the same, in the mono face. */
 .first-run-hints__name {
   font-weight: 500;
   color: var(--ink);
@@ -117,7 +108,6 @@ const lines = computed(() => {
   font-family: var(--font-mono);
 }
 
-/* A narrow screen balances it. */
 .first-run-hints__storage {
   max-width: 36rem;
   margin: var(--space-6) 0 0;

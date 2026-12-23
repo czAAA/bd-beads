@@ -6,11 +6,8 @@ import { TYPED_LETTER_LENGTH, typedLetter } from '../../domain/swatchLetters'
 import { useI18n } from '../../i18n/useI18n'
 import TextField from '../ui/form/TextField.vue'
 
-// A swatch's letter in Edit palette (PaletteSwatches card, ticket 1092): a button under the swatch, a target of its own,
-// which a press turns into a field with the letter selected. Enter or leaving it saves, Escape leaves it as it was.
 const props = defineProps<{
   letter: string
-  /** The color's name, for the button's and the field's names. */
   name: string
 }>()
 const emit = defineEmits<{ change: [letter: string] }>()
@@ -21,7 +18,6 @@ const draft = ref('')
 const rootEl = ref<HTMLElement>()
 const field = ref<InstanceType<typeof TextField>>()
 
-// Only letters are kept as they are typed, in upper case, two at most.
 watch(draft, (typed) => {
   const kept = typedLetter(typed)
   if (kept !== typed) draft.value = kept
@@ -30,11 +26,10 @@ watch(draft, (typed) => {
 function start() {
   draft.value = props.letter
   editing.value = true
-  // The person pressed to type, so the keyboard rises on a touch device too (ticket 520).
+  // The person pressed to type, so the keyboard rises on a touch device too.
   void nextTick(() => field.value?.focus({ select: true, asked: true }))
 }
 
-/** Ends the edit with what was typed; nothing typed, or the letter it had, changes nothing. */
 function commit() {
   if (!editing.value) return
   editing.value = false
@@ -49,8 +44,8 @@ async function end(save: boolean) {
   rootEl.value?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
 }
 
-// While typing the field is a layer of its own: Escape ends it, not Edit palette; a press outside saves and goes on to
-// what was pressed, so the next letter opens with one press.
+// A layer of its own: Escape ends the field, not Edit palette; a press outside saves and goes on to what was pressed,
+// so the next letter opens with one press.
 useOverlayLayer({ isOpen: () => editing.value, root: () => rootEl.value, close: () => void end(false), outside: 'through', onOutsidePress: commit })
 </script>
 

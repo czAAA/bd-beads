@@ -4,8 +4,6 @@ import { easeStandard } from '../../../rendering/rowMotion'
 import { reducedMotion } from './useSurfaceOverlay'
 import type { Box } from '../../../domain/weaveGeometry'
 
-/** What the Frame's turn plays from: the count of Rotate Frame presses, the beads' canvas and the canvas the turn is
- * drawn on, the box the Frame lies in as drawn now, its paper, and what moves the drawing under a copy of it. */
 export interface FrameTurnDeps {
   turns: () => number | undefined
   beads: Ref<HTMLCanvasElement | undefined>
@@ -15,19 +13,19 @@ export interface FrameTurnDeps {
   view: () => unknown
 }
 
-/** Rotate Frame seen turning (ticket 1016): keyed off the press, never off the Project, so Undo, Redo and opening a
- * Project jump. As the press comes the beads' canvas still shows the Frame as it was (it draws on the next frame), so a
- * copy of it is taken then and turned over the new drawing for FRAME_TURN_MS. Under reduced motion nothing plays. */
+/** Keyed off the press, never off the Project, so Undo, Redo and opening a Project jump. As the press comes the
+ * beads' canvas still shows the Frame as it was (it draws on the next frame), so a copy of it is taken then and
+ * turned over the new drawing. Under reduced motion nothing plays. */
 export function useFrameTurn(deps: FrameTurnDeps) {
   const turning = ref(false)
-  /** The Frame's box as the beads' canvas last drew it: what the copy taken at a press shows it at. */
+  /** As the beads' canvas last drew it: what the copy taken at a press shows the Frame at. */
   let shown: Box | undefined
   watch(deps.frameBox, (box) => (shown = box), { immediate: true, flush: 'post' })
 
   let playing: { image: HTMLCanvasElement; from: Box; start?: number } | undefined
   let frame: number | undefined
 
-  /** Lets go of the two bitmaps a turn used: the copy of the Frame and the canvas it plays on (about 30 MB each at an iPad's 2×). */
+  /** About 30 MB each at an iPad's 2×. */
   function release(): void {
     if (playing) playing.image.width = playing.image.height = 0
     const copy = deps.copy.value

@@ -12,25 +12,20 @@ import MarginColorChoices from './MarginColorChoices.vue'
 import type { FrameToolItem } from './framePopoverTools'
 import type { FrameActions } from './frameActions'
 
-// The expanded sheet's right rail (MarginSheet card, Calmer sheet 3; ticket 1260): the Frame's tools with their words,
-// Export and Margin color unfolding downward under their rows, never a popover. Each row is a second trigger of an
-// existing action, with its name, check and reason for being off.
+// Each row is a second trigger of an existing action, with its name, check and reason for being off.
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: FrameActions
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
-  /** Whether Edit Frame is on: its row is pressed. */
   editing: boolean
-  /** A PNG or PDF is being drawn. */
   exporting?: ExportChoice
 }>()
 
 const { t } = useI18n()
-/** The rows unfolded now: both may be at once, and both fold as the Frame is left. */
+/** Both rows may be unfolded at once, and both fold as the Frame is left. */
 const unfolded = ref(new Set<string>())
-/** The Project of this Frame alone: what its export rows count and save. */
 const solo = computed(() => soloFrame(props.project, props.frame))
 
 const rows = computed(() =>
@@ -120,7 +115,6 @@ function press(item: FrameToolItem, folds: boolean) {
   overflow-wrap: break-word;
 }
 
-/* The rail is quiet: a folded row reads in `ink`, its chevron `muted`, down while folded and up once unfolded. */
 .margin-rail-tools__rows :deep(.panel-item--folded) {
   color: var(--ink);
 }
@@ -141,7 +135,6 @@ function press(item: FrameToolItem, folds: boolean) {
   background: var(--hover-fill);
 }
 
-/* Mirror the whole Frame on is the accent, as on the band; Edit Frame on is `ink`. */
 .margin-rail-tools__rows :deep(.margin-rail-tools__row--on.panel-item),
 .margin-rail-tools__rows :deep(.margin-rail-tools__row--on.panel-item:hover) {
   color: var(--on-accent);

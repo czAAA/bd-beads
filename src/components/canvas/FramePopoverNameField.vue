@@ -6,8 +6,7 @@ import FieldCounter from '../ui/form/FieldCounter.vue'
 import FormField from '../ui/form/FormField.vue'
 import TextField from '../ui/form/TextField.vue'
 
-// One name in the Frame popover's Names (MarginSheet card, Calmer sheet; ticket 1257): an open field that saves as the
-// title block's line does, on Enter, on leaving it or as the popover closes; Escape puts the name back (ticket 0854).
+// Saves on Enter, on leaving it or as the popover closes; Escape puts the name back.
 const props = defineProps<{ label: string; value: string; maxlength: number; placeholder: string; testid: string }>()
 const emit = defineEmits<{ save: [value: string] }>()
 
@@ -22,7 +21,8 @@ function putBack(): void {
 }
 watch(() => props.value, putBack)
 
-/** A name left as it was is kept whole, even one over the limit that came in with a file; none is cut without a word. */
+/** A name left as it was is kept whole, even one over the limit that came in with a file; none is cut without a
+ * word. */
 function commit(): void {
   if (!edited.value) return
   const next = draft.value.trim()

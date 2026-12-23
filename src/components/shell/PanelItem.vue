@@ -7,9 +7,7 @@ import AppTooltip from '../ui/AppTooltip.vue'
 import type { IconName } from '../ui/icons'
 import { PANEL_CONTEXT } from './panelContext'
 
-// One row of a panel (MenuPanel card): icon, label, value, a mark (› `sub`, ↗ `external`, a fold mark with `expanded`: it
-// unfolds rows under it, never closing the panel, 1058); `accent`, `accentIcon`, `danger` color it, `secondary` makes it a
-// small link under the row before (0700). A folded row's label and mark are in accent-2 (1121). A button, or a link with `href`; a disabled one is `aria-disabled`, for its Tooltip.
+// `secondary` makes it a small link under the row before. A disabled one is `aria-disabled`, for its Tooltip.
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
@@ -18,31 +16,27 @@ const props = withDefaults(
     danger?: boolean
     accent?: boolean
     accentIcon?: boolean
-    /** It opens a subpanel. */
     sub?: boolean
-    /** It unfolds rows under it (ticket 1058): whether they show, said by `aria-expanded` and the fold mark. */
+    /** It unfolds rows under it, never closing the panel: whether they show. */
     expanded?: boolean
     disabled?: boolean
-    /** What the item's Tooltip is named: it says `body`, or for a disabled item `disabledBody`. */
+    /** What the Tooltip is named: it says `body`, or for a disabled item `disabledBody`. */
     name?: string
     disabledBody?: string
-    /** What the item does, in its Tooltip (named by `name`); a disabled item says why instead. */
     body?: string
     href?: string
     external?: boolean
     /** Leave the panel open (Import: its file picker belongs to the open panel). */
     stays?: boolean
     secondary?: boolean
-    /** Working on what the row was pressed for: after `loading-delay` the loading beads take the mark's place, so a
-     * quick answer never flashes (Loading card). */
+    /** After `loading-delay` the loading beads take the mark's place, so a quick answer never flashes. */
     busy?: boolean
   }>(),
   { icon: undefined, value: undefined, danger: false, accent: false, accentIcon: false, sub: false, expanded: undefined, disabled: false, name: undefined, disabledBody: undefined, body: undefined, href: undefined, external: false, stays: false, secondary: false, busy: false },
 )
 const emit = defineEmits<{ select: [] }>()
-// None outside a panel, as in the expanded sheet's rails (ticket 1260): nothing to close.
+// None outside a panel, as in the expanded sheet's rails: nothing to close.
 const context = inject(PANEL_CONTEXT, undefined)
-/** The beads show once `busy` has lasted `loading-delay`. */
 const beads = ref(false)
 let beadsTimer: ReturnType<typeof setTimeout> | undefined
 watch(
@@ -55,11 +49,9 @@ watch(
   { immediate: true },
 )
 onBeforeUnmount(() => clearTimeout(beadsTimer))
-/** A fold row (ticket 1058): `expanded` given, true or false. */
 const folds = computed(() => props.expanded !== undefined)
-/** The design system draws one chevron-left: › (a subpanel, a folded row) is it turned, an unfolded row's is down. */
+/** The design system draws one chevron-left: › is it turned, an unfolded row's is down. */
 const turned = computed(() => props.sub || props.expanded === false)
-/** The Tooltip a `body` gives the item, named by `name`: none without both. */
 const tip = computed(() => (props.body && props.name ? { name: props.name, body: props.body, announce: false } : undefined))
 const mark = computed(() => {
   if (props.external) return 'external'
@@ -120,7 +112,7 @@ function onClick(event: Event) {
   display: block;
 }
 
-/* No Tooltip: the wrapper takes no box, so the row lays out as before. */
+/* The wrapper takes no box, so the row lays out as before. */
 .panel-item-bare {
   display: contents;
 }
@@ -145,7 +137,6 @@ function onClick(event: Event) {
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-/* A link under its row (MenuPanel card): `small`, `muted`, from the label column, underlined on hover. */
 .panel-item--secondary {
   min-height: var(--panel-item-secondary-height);
   padding-left: calc(var(--space-10) + 16px + var(--space-8));
@@ -182,7 +173,6 @@ function onClick(event: Event) {
   color: var(--muted);
 }
 
-/* The design system draws one chevron-left; › (and a folded row's mark) is it turned. */
 .panel-item__mark--sub {
   transform: rotate(180deg);
 }
@@ -217,13 +207,11 @@ function onClick(event: Event) {
   color: var(--accent-strong);
 }
 
-/* A folded row (ticket 1121): its label and mark in accent-2, as every folded part of a panel is. */
 .panel-item--folded,
 .panel-item--folded .panel-item__mark {
   color: var(--accent-2);
 }
 
-/* The page the panel is opened on (the Homepage's own item on the Homepage). */
 .panel-item[aria-current='page'] {
   color: var(--accent-strong);
   cursor: default;

@@ -5,23 +5,17 @@ import ProgressMoves from './ProgressMoves.vue'
 import ProgressBar from './ProgressBar.vue'
 import ProgressTrack from './ProgressTrack.vue'
 
-// The Progress bar of a page that goes by steps (tickets 0739, 0744, 0756, 0780; ProgressBar card): a counter, the track
-// with a named dot per step, Back where Row not done sits and Next where Row done sits. The Homepage's sections and Convert
-// image's steps both fill it, knowing only the list given. A page ending in an act gives `finish`: Next on the last reads so.
 const props = defineProps<{
-  /** The step shown, from 0. */
+  /** From 0. */
   step: number
-  /** Where the page's scroll is, in steps (1.4 is four tenths from the second to the third): the fill and the spark
-   * follow it between the dots (ticket 0780). The step itself when not given. */
+  /** The page's scroll, in steps (1.4 is four tenths from the second to the third): the fill and the spark follow it
+   * between the dots. The step itself when not given. */
   position?: number
-  /** The way Back and Next point: down for a page whose steps turn vertically (the Homepage), across for one whose
-   * steps run along the bar (Convert image). */
+  /** Down for a page whose steps turn vertically (the Homepage), across for one whose steps run along the bar. */
   arrows?: 'down' | 'across'
-  /** In order; each one's `label` names its dot. A `disabled` one cannot be jumped to yet. */
+  /** In order; a `disabled` one cannot be jumped to yet. */
   steps: readonly { id: string; label: string; disabled?: boolean; testid?: string }[]
-  /** The track's accessible name. */
   trackLabel: string
-  /** A dot's accessible name, from its label. */
   goTo: (label: string) => string
   backLabel: string
   nextLabel: string
@@ -32,9 +26,9 @@ const props = defineProps<{
   finish?: { label: string; disabled?: boolean; disabledBody?: string; testid: string }
   /** Why Next is off while the next step is not open yet. */
   nextDisabledBody?: string
-  /** Next drawn secondary, on a page whose one primary button is another (the Homepage, ticket 0830). */
+  /** Secondary on a page whose one primary button is another (the Homepage). */
   nextVariant?: 'primary' | 'secondary'
-  /** The bar's shell without the canvas box's corners and border, for a page with no canvas box (the Academy's article). */
+  /** For a page with no canvas box (the Academy's article). */
   plain?: boolean
   /** Prefix of the test ids: `<testid>-bar`, `-counter`, `-track`, `-step`, `-back`, `-next`. */
   testid: string
@@ -44,19 +38,17 @@ const emit = defineEmits<{ go: [step: number]; finish: [] }>()
 const icons = computed(() => (props.arrows === 'across' ? { back: 'arrow-left', next: 'arrow-right' } as const : { back: 'arrow-up', next: 'arrow-down' } as const))
 
 const last = computed(() => props.steps.length - 1)
-/** Where a step's dot sits on the track, 0 to 1; the fill reaches the shown one's, so it starts empty. */
+/** From 0 to 1; the fill reaches the shown step's dot, so it starts empty. */
 const at = (index: number) => (last.value > 0 ? index / last.value : 1)
 const current = computed(() => props.steps[props.step]?.label ?? '')
-/** How near a dot, in steps, the scroll counts as on it. */
+/** In steps: how near a dot the scroll counts as on it. */
 const ON_DOT = 0.04
-/** The scroll's place between the dots, held to the track: the fill's share. */
 const shown = computed(() => Math.min(last.value, Math.max(0, props.position ?? props.step)))
 const share = computed(() => at(shown.value))
-/** The spark's dot shows only between two dots; on one, the current ring is its place (ProgressBar card). */
+/** On a dot the current ring is the spark's place. */
 const onDot = computed(() => Math.abs(shown.value - Math.round(shown.value)) < ON_DOT)
 const nextStep = computed(() => props.steps[props.step + 1])
 const finishing = computed(() => !!props.finish && props.step === last.value)
-/** Next, or on the last step of a page ending in an act, that act in its place with no arrow. */
 const forward = computed(() => {
   const finish = props.finish
   if (finishing.value && finish) return { label: finish.label, disabled: finish.disabled, disabledBody: finish.disabledBody, testid: finish.testid }
@@ -76,7 +68,7 @@ function onForward() {
 }
 
 const flares = ref(0)
-/** The current ring's flare, swapped on each step forward so the next one restarts it, as the spark's is. */
+/** Swapped on each step forward so the next one restarts the flare. */
 const ringFlare = ref<'' | 'is-flaring' | 'is-flaring-alt'>('')
 
 watch(
@@ -106,12 +98,13 @@ function go(index: number) {
 
 const dotsEl = ref<HTMLElement>()
 const dotsSize = useElementSize(dotsEl)
-/** The least room between two names, in px (`--space-6`): closer, and they read as one. */
+/** In px (`--space-6`): closer, two names read as one. */
 const NAMES_APART = 6
-/** The names don't fit side by side (the Homepage's four under about 950px, ticket 0830): only the current step's shows. */
+/** The names don't fit side by side: only the current step's shows. */
 const tight = ref(false)
 
-/** Judged by the names as laid out, hidden ones too: they keep their room, so showing fewer never changes the answer. */
+/** Judged by the names as laid out, hidden ones too: they keep their room, so showing fewer never changes the
+ * answer. */
 function measureNames() {
   const names = [...(dotsEl.value?.querySelectorAll('.step-dot > span') ?? [])].map((name) => name.getBoundingClientRect())
   // Not laid out (a test's DOM, a bar not shown): nothing to judge by.
@@ -145,7 +138,6 @@ onMounted(() => {
       >
         <slot name="track" />
       </ProgressTrack>
-      <!-- A step is the design system's own control (`.bb-section-step`): a dot and its name, no shared button fits. -->
       <button
         v-for="(entry, index) in steps"
         :key="entry.id"
@@ -163,7 +155,6 @@ onMounted(() => {
         <span>{{ entry.label }}</span>
       </button>
     </span>
-    <!-- Back and Next are the Progress bar's one pair, the same as Row not done and Row done (ticket 0788). -->
     <ProgressMoves
       :back="{ label: backLabel, icon: icons.back, disabled: step === 0, disabledBody: firstBody, testid: `${testid}-back` }"
       :forward="forward"
@@ -174,14 +165,11 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* A bar of steps has room at both ends and between its parts (ticket 0780): 64 tall, 28 between the counter, the track
- * and the buttons. */
 .step-bar {
   min-height: calc(var(--step-bar-height) + var(--bar-bottom-inset, 0px));
   gap: var(--step-bar-gap);
 }
 
-/* The counter is Row progress's ("5/30", `control`). */
 .step-bar__counter {
   margin: 0 0 0 var(--space-2);
   font: var(--type-control);
@@ -189,8 +177,7 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-/* The steps (`.bb-section-steps` in bundle.css): the track 8px down, each step's dot centred on it at its share of the
- * track and its name centred under it; the first and last dots stand in from the ends, so no name runs past them. */
+/* The first and last dots stand in from the ends, so no name runs past them. */
 .step-dots {
   position: relative;
   flex: 1 1 auto;
@@ -251,8 +238,6 @@ onMounted(() => {
   background: var(--accent);
 }
 
-/* The current step is a ring the spark's tail runs into: it takes the spark's glow once the fill has started, and its
- * flare on each step forward. */
 .step-dot--current {
   --d: var(--step-dot-current);
   font-weight: 500;
@@ -282,8 +267,8 @@ onMounted(() => {
   cursor: default;
 }
 
-/* Touch (ticket 0962): a step answers across `touch-target`, its dot and name where they were; the bar has room under.
- * Where the names are hidden (below), a hidden name takes no room, so no step's hit area lies over the next one's. */
+/* A step answers across `touch-target`, its dot and name where they were. Where the names are hidden (below), a
+   hidden name takes no room, so no step's hit area lies over the next one's. */
 @media (pointer: coarse) {
   .step-dot {
     min-width: var(--touch-target);
@@ -292,15 +277,15 @@ onMounted(() => {
 
   .step-dots--tight .step-dot:not(.step-dot--current) > span {
     position: absolute;
-    top: calc(2 * var(--space-10)); /* where it stood in the column: the dot's centre 10 down, the name 10 under it */
+    top: calc(2 * var(--space-10)); /* Where it stood in the column: the dot's centre 10 down, the name 10 under it. */
     left: 50%;
     margin: 0;
     transform: translateX(-50%);
   }
 }
 
-/* Where the names would run into each other only the current step's shows (ticket 0830); the others keep their dots,
- * and each shows its name as a tooltip above its dot, never over the current one's name, while pointed at or focused. */
+/* The others keep their dots, and each shows its name as a tooltip above its dot, never over the current one's name,
+   while pointed at or focused. */
 .step-dots--tight .step-dot:not(.step-dot--current) > span {
   visibility: hidden;
 }
@@ -344,8 +329,6 @@ onMounted(() => {
   }
 }
 
-/* Phone widths: the names are `meta-tiny` and wrap to two lines, and Back and Next take the second row, half the bar
- * each (ProgressMoves), as Row not done and Row done do (ProgressBar card). */
 @media (max-width: 30rem) {
   .step-bar {
     gap: var(--space-4);

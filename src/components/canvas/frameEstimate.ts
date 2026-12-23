@@ -7,8 +7,8 @@ import type { Project } from '../../domain/project'
 import { plural } from '../../i18n/plural'
 import type { Locale, Translations } from '../../i18n/translations'
 
-/** A Frame's Estimated size as "≈ 3.8 × 3.9 cm" (the Bead's size × beads across and down), in the unit the margin's title
- * block gives it (cm from 10 mm up, ticket 0992), or nothing for an unknown Bead: the Frame popover's field and row. */
+/** "≈ 3.8 × 3.9 cm", in the unit the margin's title block gives it (cm from 10 mm up), or nothing for an unknown
+ * Bead. */
 export function frameEstimate(t: Translations, locale: Locale, project: Project, id: FrameId): string {
   const frame = frameById(project, id)
   const bead = layerOf(project, id)?.bead
@@ -16,8 +16,7 @@ export function frameEstimate(t: Translations, locale: Locale, project: Project,
   return bead && frame ? `≈ ${formatSizeMm(estimatedSizeMm(frame, bead, frame.technique), units, locale)}` : ''
 }
 
-/** A Frame's size as seen, "40 × 11", or a Custom frame's own shape setting, "9 rounds": the Frame popover's Size row and
- * the expanded rail's size chip (tickets 1257, 1260). */
+/** As seen, "40 × 11", or a Custom frame's own shape setting, "9 rounds". */
 export function frameSizeWords(t: Translations, locale: Locale, project: Project, id: FrameId): string {
   const frame = frameById(project, id)
   if (!frame) return ''

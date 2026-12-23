@@ -5,9 +5,6 @@ import AppIcon from './AppIcon.vue'
 import AppTooltip from './AppTooltip.vue'
 import { markOn } from './swatchMark'
 
-// One color chip (ticket 333; PaletteSwatches card). Tooltip: name, hex body, key chip if any. `label` is the a11y
-// name. In Edit palette (ticket 531) every swatch shows a centered × (a picture, the whole chip is the press), the
-// default ones too (ticket 1226).
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
@@ -15,23 +12,18 @@ const props = withDefaults(
     color: string
     label: string
     selected?: boolean
-    /** The Tooltip's key chip, e.g. `Shift+1`. */
     hotkey?: string
-    /** How the swatch is exposed: a toggle button (the default), a radio of a radiogroup, or a plain button that does
-     * something and is never pressed. */
+    /** `action` is a plain button that does something and is never pressed. */
     role?: 'button' | 'radio' | 'action'
-    /** The Palette holds this color already (a basic color): a centered check. */
+    /** The Palette holds this color already (a basic color). */
     held?: boolean
-    /** Edit palette: a press removes it, so it shows the ×. */
     removable?: boolean
-    /** The Tooltip's name in place of "Color", e.g. the margin picker's Canvas color swatch (ticket 0684). */
     tooltipName?: string
-    /** One of the Tool pill's recent colors (ticket 0865): a thin `field-line` ring, so a used color is found in its
-     * place. The selected ring wins. */
+    /** One of the Tool pill's recent colors. The selected ring wins over its ring. */
     recent?: boolean
-    /** A Bead color of a catalog (ticket 0905): true is made from its family and Finish and carries the dashed mark; false is measured. Unset, no mark. */
+    /** A Bead color of a catalog: true is made from its family and Finish and carries the dashed mark; false is
+     * measured. Unset, no mark. */
     approximate?: boolean
-    /** Its Swatch letter, drawn on the chip while the Palette's Letters is on (ticket 1092). */
     letter?: string
   }>(),
   { selected: false, hotkey: undefined, role: 'button', removable: false, tooltipName: undefined, recent: false, approximate: undefined, letter: undefined, held: false },
@@ -42,7 +34,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-/** The × and the letter are black or white by the swatch's own hex, whatever the theme. */
+/** Black or white by the swatch's own hex, whatever the theme. */
 const mark = computed(() => markOn(props.color))
 const tooltip = computed(() => {
   const name = props.tooltipName ?? t.value.palette.colorLabel
@@ -80,9 +72,8 @@ const tooltip = computed(() => {
 </template>
 
 <style scoped>
-/* The chip's size is the parent's to set: `--swatch-size` (the whole cell by default); `--swatch-min` a floor for
- * touch (ticket 166); `--swatch-gap` is the color the selected ring's gap is drawn in, the surface the swatch sits
- * on. */
+/* The parent sets the size: `--swatch-size` (the whole cell by default), `--swatch-min` a floor for touch,
+   `--swatch-gap` the surface the swatch sits on, drawn in the selected ring's gap. */
 .swatch {
   position: relative;
   display: block;
@@ -111,13 +102,11 @@ const tooltip = computed(() => {
   transition: transform var(--duration-instant) var(--ease-standard);
 }
 
-/* A Bead color made from its family and Finish (ticket 0905): the same dashed outline as everywhere a swatch is drawn. */
 .swatch__chip--approximate {
   outline: 1px dashed var(--field-line);
   outline-offset: 1px;
 }
 
-/* A recent color (ticket 0865): the selected ring's gap, then 1px of `field-line`, thinner and quieter than it. */
 .swatch__chip--recent {
   box-shadow:
     inset 0 0 0 1px var(--swatch-edge),
@@ -141,8 +130,7 @@ const tooltip = computed(() => {
   outline-offset: var(--focus-offset);
 }
 
-/* A swatch's fill is any color, so its ring is two-tone: `focus-ring` at the edge, a `focus-ring-band` band inside it,
- * one of the two showing on any fill (KeyboardFocus card, ticket 0938). The rings outside the chip stay. */
+/* A swatch's fill is any color, so its ring is two-tone, one of the two showing on any fill. */
 .swatch__chip:focus-visible {
   --swatch-focus-band: inset 0 0 0 calc(2 * var(--focus-width)) var(--focus-ring-band);
 
@@ -163,7 +151,7 @@ const tooltip = computed(() => {
     0 0 0 4px var(--ring);
 }
 
-/* The × of Edit palette (ticket 531): a picture centered on the chip; the press goes to the chip under it. */
+/* A picture: the press goes to the chip under it. */
 .swatch__remove {
   position: absolute;
   inset: 0;
@@ -194,7 +182,6 @@ const tooltip = computed(() => {
   color: var(--mark);
 }
 
-/* The Swatch letter (ticket 1092): centered on the chip in the mark's color, as on a bead. */
 .swatch__letter {
   font: var(--type-small);
   color: var(--mark);

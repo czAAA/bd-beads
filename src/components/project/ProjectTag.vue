@@ -12,19 +12,16 @@ import EditableLine from './EditableLine.vue'
 import PaperTag from './PaperTag.vue'
 import ProjectThumbnail from './ProjectThumbnail.vue'
 
-// A Project's tag in the library (spec 1284; Shelf card): the bigger paper tag, with a picture well and a "project"
-// label. A sealed Project (ticket 0716) gives no `project`, so it is never decoded: no picture, Weave line or pencil.
+// A sealed Project gives no `project`, so it is never decoded: no picture, Weave line or pencil.
 const props = defineProps<{
   id: string
   name: string
   project?: Project
-  /** "Peyote · Miyuki Delica": the Canvas's Technique and Bead. */
+  /** "Peyote · Miyuki Delica": the Canvas's. */
   weaveLine?: string
-  /** The size, last save and maker. */
   line: string
-  /** What the line's Tooltip says: the Pieces, or a sealed Project's dates. */
+  /** The Pieces, or a sealed Project's dates. */
   tip: string
-  /** The delete button's accessible name. */
   removeLabel: string
   active?: boolean
 }>()

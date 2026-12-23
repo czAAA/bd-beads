@@ -2,9 +2,7 @@
 import type { ScreenBox } from '../../composables/canvas/pictureBarPlacement'
 import AppIcon from '../ui/AppIcon.vue'
 
-// What the picture bar's two actions show before they act (ReferenceImage card, ticket 0883), in screen px over the
-// drawing: Set Frame around the picture's new Frame on hover (its line, the margin sheet's outline and a tag), and Convert
-// to beads' preview line round the beads it will make, with its "preview" pill. Neither takes a press.
+// In screen px over the drawing. Neither preview takes a press.
 defineProps<{
   frame?: { line: ScreenBox; sheet: ScreenBox; tag: string }
   convert?: { box: ScreenBox; label: string }
@@ -42,7 +40,6 @@ const boxStyle = ({ left, top, width, height }: ScreenBox) => ({ left: `${left}p
   box-sizing: border-box;
 }
 
-/* The new Frame in `accent-strong`: its 2px line on 6px corners, the sheet's dashed outline over a 7% `accent` tint. */
 .reference-previews__sheet {
   background: color-mix(in srgb, var(--accent) 7%, transparent);
   border: var(--reference-outline) dashed var(--accent-strong);
@@ -69,7 +66,6 @@ const boxStyle = ({ left, top, width, height }: ScreenBox) => ({ left: `${left}p
   border-radius: var(--radius-full);
 }
 
-/* Convert to beads' preview: a 1.5px dashed `ink` line on 6px corners, the pill inside its bottom-left corner. */
 .reference-previews__convert {
   border: var(--reference-outline) dashed var(--ink);
   border-radius: var(--piece-line-radius);

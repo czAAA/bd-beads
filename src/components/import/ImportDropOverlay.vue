@@ -3,9 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 
-// A Project, library or Motif file dropped anywhere on the app goes to Import file (ticket 1313; ProjectsLibrary
-// card, 2A Veil). Pictures are left to Convert image's drop; a drop a control has taken, or any while a dialog shows,
-// is left alone.
+// Pictures are left to Convert image's drop; a drop a control has taken, or any while a dialog shows, is left alone.
 const props = defineProps<{ disabled: boolean }>()
 const emit = defineEmits<{ file: [file: File] }>()
 
@@ -58,8 +56,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* The veil (ProjectsLibrary card): the window dims under the canvas color at 70%, a dashed accent frame 12px in from
- * its edge and one card in the middle. Only its opacity changes; nothing under it moves. */
+/* Only its opacity changes; nothing under it moves. */
 .import-drop {
   position: fixed;
   inset: 0;
