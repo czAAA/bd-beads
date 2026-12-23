@@ -473,6 +473,8 @@ describe('useFrameFlow', () => {
       expect(lastFrame(deps)).toEqual({ ...sizedRect, column: 1 })
       expect(onKey(key('ArrowDown', { shiftKey: true }))).toBe(true)
       expect(lastFrame(deps)).toEqual({ ...sizedRect, column: 1, rows: 4 })
+      expect(onKey(key('ArrowRight', { shiftKey: true }))).toBe(true)
+      expect(lastFrame(deps)).toEqual({ ...sizedRect, column: 1, rows: 4, columns: sizedRect.columns + 1 })
     })
 
     it('still moves the Frame with the arrows once Row progress has started, but does not resize it', () => {

@@ -6,8 +6,9 @@ import { mountShellParts } from '../../testUtils/shellHost'
 import { seedProject } from '../../testUtils/seedProject'
 import { withLayers } from '../../testUtils/layerFields'
 import { saveProjects } from '../../services/libraryStore'
-import { frameOf } from '../../domain/layerRecord'
+import { beadsOfLayer, frameOf } from '../../domain/layerRecord'
 import { moveToRow, rowProgressOf } from '../../domain/rowProgress'
+import { en } from '../../i18n/en'
 
 /** The dialogs as the registry shows them, under the real wiring (ticket 0618). Each dialog's text is in ConfirmModal
  * and its fit in dialogsFit; which question a flow asks, and what its answers do, in that flow's test; a panel control
@@ -44,6 +45,46 @@ describe('AppDialogs', () => {
     await press('confirm')
     expect(frameOf(dialogs.activeProject.value!)?.technique).toBe('brick')
     expect(rowProgressOf(dialogs.activeProject.value!, frameIdIn(dialogs.activeProject.value!))).toBe(0)
+  })
+
+  it('asks Leave the converter? in its own words, Back to converter the default (ADR 0086)', async () => {
+    const { wrapper, dialogRegistry } = mountShellParts(AppDialogs)
+    dialogRegistry.flag('leave-converter').value = true
+    await flushPromises()
+    const dialog = wrapper.get('[data-testid="leave-converter-modal"]')
+    expect(dialog.text()).toContain(en.convertImage.leave.title)
+    expect(dialog.text()).toContain(en.convertImage.leave.message)
+    expect(dialog.get('[data-testid="confirm-modal-cancel"]').text()).toBe(en.convertImage.leave.cancelButton)
+    expect(dialog.get('[data-testid="confirm-modal-confirm"]').text()).toBe(en.convertImage.leave.confirmButton)
+    expect(document.activeElement).toBe(dialog.get('[data-testid="confirm-modal-cancel"]').element)
+  })
+
+  it('answers Remove Frame? with Cancel, Remove Frame, Merge into Canvas, or Remove and copy, which turns Paste mode on (tickets 1215, 1283)', async () => {
+    const seeded = seedProject(15, 30)
+    saveProjects([withLayers(seeded, { frame: { ...frameOf(seeded)!, beads: { 0: { 0: '#ff0000' } } } })])
+    const { wrapper, canvas, dialogs } = mountShellParts(AppDialogs)
+    const frame = () => frameOf(dialogs.activeProject.value!)
+    const ask = async () => {
+      canvas.frameFlow.remove()
+      await flushPromises()
+      expect(wrapper.find('[data-testid="remove-frame-modal"]').exists()).toBe(true)
+    }
+    await ask()
+    await wrapper.get('[data-testid="confirm-modal-cancel"]').trigger('click')
+    expect(wrapper.find('[data-testid="remove-frame-modal"]').exists()).toBe(false)
+    expect(frame()).toBeDefined()
+
+    for (const choice of ['remove', 'merge', 'copy'] as const) {
+      await ask()
+      await wrapper.get('[data-testid="confirm-modal-more"]').trigger('click')
+      await wrapper.get(`[data-testid="confirm-modal-choice-${choice}"]`).trigger('click')
+      await wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click')
+      expect(frame()).toBeUndefined()
+      expect(Object.keys(beadsOfLayer(dialogs.activeProject.value!, 'canvas'))).toHaveLength(choice === 'merge' ? 1 : 0)
+      expect(canvas.gesture.hasClipboard()).toBe(choice === 'copy')
+      canvas.undoHistory.onUndo()
+    }
+    expect(canvas.gesture.pasteProjectionActive).toBe(true)
   })
 
   it('holds the keyboard shortcuts from the moment any dialog is asked, before it has drawn', async () => {
