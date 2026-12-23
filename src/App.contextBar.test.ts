@@ -37,7 +37,7 @@ describe('the Selection bar (tickets 168, 295, 415)', () => {
     expect(wrapper.get('[data-testid="context-bar"]').isVisible()).toBe(true)
   })
 
-  it('asks before Remove line takes a finished row, and takes it on confirm (ticket 0647)', async () => {
+  it('asks before Remove line takes a finished row, and takes it on confirm, the Selection with it (ticket 0647)', async () => {
     const wrapper = await mountWithProject(3, 30)
     await wrapper.get('[data-testid="margin-progress-next"]').trigger('click')
     await pickTool(wrapper, 'select')
@@ -48,6 +48,7 @@ describe('the Selection bar (tickets 168, 295, 415)', () => {
     expect(frameOf(loadProjects()[0])!.rows).toBe(rows)
     await wrapper.get('[data-testid="remove-line-modal"] [data-testid="confirm-modal-confirm"]').trigger('click')
     expect(frameOf(loadProjects()[0])!.rows).toBe(rows - 1)
+    expect(wrapper.find('[data-testid="context-bar"]').exists()).toBe(false)
   })
 
   it('turns the Selection a quarter through Rotate (ticket 416)', async () => {
