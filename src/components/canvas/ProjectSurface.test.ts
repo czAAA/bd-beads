@@ -8,6 +8,8 @@ import { FRAME_WAIT_MS } from './surface/useSurfaceDrawing'
 import { createProject } from '../../domain/createProject'
 import { changeFrame } from '../../domain/changeFrame'
 import type { Project } from '../../domain/project'
+import { withTableTurned } from '../../domain/framePlacement'
+import { turnedPoint } from '../../domain/table'
 import { rotateFrame } from '../../domain/rotate'
 import type { FrameId, GridPosition } from '../../domain/grid'
 import type { Technique } from '../../domain/weave'
@@ -2457,6 +2459,22 @@ describe('ProjectSurface with a Frame', () => {
     await surface.trigger('pointermove', { buttons: 1, clientX: 60, clientY: 60, pointerId: 1 })
     expect(wrapper.emitted('frame-press')!.map(([target]) => target)).toEqual([{ kind: 'move' }])
     expect(wrapper.emitted('frame-drag')).toHaveLength(1)
+  })
+
+  it('carries the Frame the way the pointer goes on a turned Table (ticket 1461)', async () => {
+    const carried = async (turn: number) => {
+      const { wrapper } = await mountSurface(withTableTurned(framed(), turn), 1)
+      pressMoveHandle(wrapper, [60, 50])
+      await wrapper.find('[data-testid="project-surface"]').trigger('pointermove', { buttons: 1, clientX: 80, clientY: 90, pointerId: 1 })
+      const [from, to] = [wrapper.emitted('frame-press')![0]![3], wrapper.emitted('frame-drag')![0]![1]] as { x: number; y: number }[]
+      return { x: to!.x - from!.x, y: to!.y - from!.y }
+    }
+    const upright = await carried(0)
+    for (const turn of [90, 180, 270]) {
+      const seen = turnedPoint(await carried(turn), turn)
+      expect(seen.x, `${turn}`).toBeCloseTo(upright.x)
+      expect(seen.y, `${turn}`).toBeCloseTo(upright.y)
+    }
   })
 
   it('moves the Frame straight along a row of peyote by its Move handle, as a Piece is carried (ticket 1150)', async () => {

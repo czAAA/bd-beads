@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-23",
+  "kind": "fixed",
+  "line": {
+    "en": "After you turn the Canvas with two fingers, a Frame you drag goes the way your finger does",
+    "ru": "После поворота холста двумя пальцами рамка при перетаскивании движется туда же, куда и палец",
+    "uk": "Після повороту полотна двома пальцями рамка під час перетягування рухається туди ж, куди й палець",
+    "be": "Пасля павароту палатна двума пальцамі рамка пры перацягванні рухаецца туды ж, куды і палец",
+    "zh": "用两根手指旋转画布后，拖动边框时它会跟着手指的方向移动",
+    "es": "Tras girar el lienzo con dos dedos, el marco que arrastras va hacia donde va el dedo",
+    "pl": "Po obróceniu płótna dwoma palcami przeciągana ramka przesuwa się tam, gdzie palec"
+  }
+}
