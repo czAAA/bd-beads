@@ -227,17 +227,27 @@ describe('Framing', () => {
     expect(spies.openExport).toHaveBeenCalledOnce()
   })
 
-  it.each<[string, (flow: ReturnType<typeof setup>['flow']) => void]>([
-    ['another tool', (flow) => flow.onSelectTool('paint')],
-    ['Mirror mode', (flow) => flow.onMirrorTile()],
-    ['Escape', (flow) => flow.backOutOfSelect()],
-  ])('ends for %s, its notice gone and the next Selection a Selection', (_name, end) => {
-    const { flow, spies, select } = setup()
-    flow.onSelectFrame()
-    end(flow)
-    expect(spies.dismissToast).toHaveBeenCalledExactlyOnceWith('select-frame')
-    select()
-    expect(spies.setFrame).not.toHaveBeenCalled()
+  it.each<[string, (all: ReturnType<typeof setup>) => void]>([
+    ['another tool', ({ flow }) => flow.onSelectTool('paint')],
+    ['a color picked into Paint', ({ tools }) => tools.onSelectColor('blue')],
+    ['Mirror mode', ({ flow }) => flow.onMirrorTile()],
+    ['Copy, which starts Paste mode', ({ flow }) => flow.onCopy()],
+    ['Cut, which does too', ({ flow }) => flow.onCut()],
+    ['Paste mode on its tile', ({ flow, gesture }) => {
+      gesture.copy()
+      flow.onPasteMode()
+    }],
+    ['Escape', ({ flow }) => flow.backOutOfSelect()],
+  ])('ends for %s, its notice gone and the next Selection a Selection', async (_name, end) => {
+    const all = setup()
+    all.select()
+    all.flow.onSelectFrame()
+    await nextTick()
+    end(all)
+    await nextTick()
+    expect(all.spies.dismissToast).toHaveBeenCalledExactlyOnceWith('select-frame')
+    all.select()
+    expect(all.spies.setFrame).not.toHaveBeenCalled()
   })
 
   it('names no Escape key on touch, which has none', () => {

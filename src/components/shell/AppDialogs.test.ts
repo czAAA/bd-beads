@@ -64,7 +64,7 @@ describe('AppDialogs', () => {
     expect(document.activeElement).toBe(dialog.get('[data-testid="confirm-modal-cancel"]').element)
   })
 
-  it('answers Remove Frame? with Cancel, Remove Frame, Merge into Canvas, or Remove and copy, which turns Paste mode on (tickets 1215, 1283)', async () => {
+  it('answers Remove Frame? with Cancel, Remove Frame, Merge into Canvas, or Remove and copy, which turns Paste mode on in place of Mirror mode (tickets 1215, 1283, 1462)', async () => {
     const seeded = seedProject(15, 30)
     saveProjects([withLayers(seeded, { frame: { ...frameOf(seeded)!, beads: { 0: { 0: '#ff0000' } } } })])
     const { wrapper, canvas, dialogs } = mountShellParts(AppDialogs)
@@ -79,6 +79,7 @@ describe('AppDialogs', () => {
     expect(wrapper.find('[data-testid="remove-frame-modal"]').exists()).toBe(false)
     expect(frame()).toBeDefined()
 
+    canvas.selectModes.onMirrorTile()
     for (const choice of ['remove', 'merge', 'copy'] as const) {
       await ask()
       await wrapper.get('[data-testid="confirm-modal-more"]').trigger('click')
@@ -87,6 +88,7 @@ describe('AppDialogs', () => {
       expect(frame()).toBeUndefined()
       expect(Object.keys(beadsOfLayer(dialogs.activeProject.value!, 'canvas'))).toHaveLength(choice === 'merge' ? 1 : 0)
       expect(canvas.gesture.hasClipboard()).toBe(choice === 'copy')
+      expect(canvas.mirror.marking).toBe(choice !== 'copy')
       canvas.undoHistory.onUndo()
     }
     expect(canvas.gesture.pasteProjectionActive).toBe(true)

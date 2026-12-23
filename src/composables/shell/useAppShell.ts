@@ -584,7 +584,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     visibleCentre,
     copyToClipboard: (block) => {
       copyBlock(block)
-      selectTool('select')
+      selectModes.pasteUnderSelect()
     },
   })
 
