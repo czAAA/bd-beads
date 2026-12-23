@@ -112,6 +112,7 @@ export function useSelectModesFlow(deps: SelectModesDeps) {
   function onSelectFrame(from: FramingFrom = 'frame') {
     const { selectFrameHint, selectFrameTouchHint } = deps.messages().frame
     onSelectTool('select')
+    gesture.dismissPaste()
     framingFrom.value = from
     deps.showToast('select-frame', touch.value ? selectFrameTouchHint : selectFrameHint, 'info')
   }
