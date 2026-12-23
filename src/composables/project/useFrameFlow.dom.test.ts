@@ -46,7 +46,6 @@ function setup(project: Project | null = sized) {
     dialogs: useDialogs(),
   }
   const flow = useFrameFlow(deps)
-  /** A whole drag, from the press to the release. */
   function dragFrame(target: Parameters<typeof flow.press>[0], from: GridPosition, to: GridPosition, altHeld?: boolean) {
     flow.press(target, from)
     flow.drag(to, undefined, altHeld)

@@ -4,7 +4,6 @@ import { onTestFinished, vi } from 'vitest'
 // unmount still finds the timers and frames its component asked for. A test that fakes both fakes the timers first, or
 // they take the frames over.
 
-/** Fakes the timers and the clock; `vi.advanceTimersByTime` moves them. */
 export function fakeTimers(config?: Parameters<typeof vi.useFakeTimers>[0]): void {
   vi.useFakeTimers(config)
   onTestFinished(() => void vi.useRealTimers())

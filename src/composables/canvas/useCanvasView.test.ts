@@ -400,34 +400,34 @@ describe('useCanvasView', () => {
     })
 
     it('glides there over the base duration, and a move of the person\'s own stops it where it is', () => {
-      const frame = fakeFrames()
+      const runFrames = fakeFrames()
       const { view } = setup(projectOf(20, 10))
       view.fit()
       const from = view.scroll.value
       view.bringIntoView(beads(100))
       expect(view.scroll.value).toEqual(from)
-      frame(1000)
-      frame(1000 + INTO_VIEW_MS / 2)
+      runFrames(1000)
+      runFrames(1000 + INTO_VIEW_MS / 2)
       const halfway = view.scroll.value.y
       expect(halfway).toBeGreaterThan(from.y)
-      frame(1000 + INTO_VIEW_MS)
+      runFrames(1000 + INTO_VIEW_MS)
       const landed = view.scroll.value
       expect(landed.y).toBeGreaterThan(halfway)
-      expect(frame()).toBe(0)
+      expect(runFrames()).toBe(0)
 
       view.fit()
       view.bringIntoView(beads(100))
-      frame(2000)
-      frame(2000 + INTO_VIEW_MS / 2)
+      runFrames(2000)
+      runFrames(2000 + INTO_VIEW_MS / 2)
       view.panBy(0, 10)
       const stopped = view.scroll.value
-      frame(2000 + INTO_VIEW_MS)
+      runFrames(2000 + INTO_VIEW_MS)
       expect(view.scroll.value).toEqual(stopped)
       expect(stopped.y).toBeLessThan(landed.y)
     })
 
     it('jumps under reduced motion', () => {
-      const frame = fakeFrames()
+      const runFrames = fakeFrames()
       vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }))
       try {
         const { view } = setup(projectOf(20, 10))
@@ -435,7 +435,7 @@ describe('useCanvasView', () => {
         const from = view.scroll.value
         view.bringIntoView(beads(100))
         expect(view.scroll.value.y).toBeGreaterThan(from.y)
-        expect(frame()).toBe(0)
+        expect(runFrames()).toBe(0)
       } finally {
         vi.unstubAllGlobals()
       }
@@ -489,16 +489,16 @@ describe('useCanvasView', () => {
     })
 
     it('turns back mid-glide when closed before the move has landed', () => {
-      const frame = fakeFrames()
+      const runFrames = fakeFrames()
       const { view } = setup(projectOf(20, 10))
       view.fit()
       const from = view.scroll.value
       const move = view.bringIntoView(frameOf20, { clear: { ...NO_INSETS, left: 300 } })!
-      frame(1000)
-      frame(1000 + INTO_VIEW_MS / 2)
+      runFrames(1000)
+      runFrames(1000 + INTO_VIEW_MS / 2)
       view.putBack(move)
-      frame(2000)
-      frame(2000 + INTO_VIEW_MS)
+      runFrames(2000)
+      runFrames(2000 + INTO_VIEW_MS)
       expect(view.scroll.value).toEqual(from)
     })
 

@@ -129,16 +129,16 @@ describe('ProjectSurface', () => {
   })
 
   it('redraws each layer once per animation frame, with the last zoom and scroll, however many changes come first', async () => {
-    const frame = fakeFrames()
+    const runFrames = fakeFrames()
     const { wrapper } = await mountSurface(projectOf(20, 10), 1)
-    frame()
+    runFrames()
     context.calls.length = 0
 
     for (const zoom of [0.9, 0.8, 0.7, 0.6]) {
       await wrapper.setProps({ zoom, scroll: { x: zoom * 10, y: 0 } })
     }
     expect(draws()).toBe(0)
-    frame()
+    runFrames()
 
     expect(draws()).toBe(1)
     expect(wrapper.attributes('data-zoom')).toBe('0.6')
@@ -162,9 +162,9 @@ describe('ProjectSurface', () => {
 
   it('draws once where the frame comes in time: the wait for it draws nothing more (ticket 1152)', async () => {
     fakeTimers()
-    const frame = fakeFrames()
+    const runFrames = fakeFrames()
     await mountSurface(projectOf(20, 10), 1)
-    frame()
+    runFrames()
     expect(draws()).toBe(1)
 
     vi.advanceTimersByTime(FRAME_WAIT_MS * 2)
@@ -172,11 +172,11 @@ describe('ProjectSurface', () => {
   })
 
   it('says when every bead in view is drawn, for the safe start (ticket 0716)', async () => {
-    const frame = fakeFrames()
+    const runFrames = fakeFrames()
     const { wrapper } = await mountSurface(projectOf(20, 10), 1)
     expect(wrapper.emitted('drawn')).toBeUndefined()
 
-    frame()
+    runFrames()
 
     expect(wrapper.emitted('drawn')).toHaveLength(1)
   })
@@ -288,16 +288,16 @@ describe('ProjectSurface', () => {
   })
 
   it('keeps redrawing on zoom and scroll after a Frame press fades the margin outline in while a draw is waiting', async () => {
-    const frame = fakeFrames()
+    const runFrames = fakeFrames()
     const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { tools: can({ settingFrame: true }) })
-    frame()
+    runFrames()
     await wrapper.setProps({ zoom: 2 })
     await wrapper.find('[data-testid="project-surface"]').trigger('pointerdown', { clientX: 50, clientY: 50, button: 0, buttons: 1 })
-    frame()
+    runFrames()
     context.calls.length = 0
 
     await wrapper.setProps({ zoom: 3, scroll: { x: 30, y: 30 } })
-    frame()
+    runFrames()
 
     expect(draws()).toBe(1)
   })
@@ -527,7 +527,7 @@ describe('ProjectSurface', () => {
     // fails here.
     it('draws a stroke once per frame, and only the rows each frame painted', async () => {
       viewport = { width: 400, height: 600 }
-      const frame = fakeFrames()
+      const runFrames = fakeFrames()
       const cells = recordingContext()
       vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
         return (this.dataset.testid === 'project-surface-cells' ? cells : context).context as unknown as CanvasRenderingContext2D
@@ -557,7 +557,7 @@ describe('ProjectSurface', () => {
        * the rows it covered, or `all`. */
       async function nextFrame(): Promise<({ first: number; last: number } | 'all')[]> {
         await nextTick()
-        frame()
+        runFrames()
         const drawn: ({ first: number; last: number } | 'all')[] = []
         let band: { first: number; last: number } | undefined
         cells.calls.forEach((call, index) => {
@@ -1113,14 +1113,14 @@ describe('ProjectSurface', () => {
     })
 
     it('scrolls the view toward the edge the drag touches and keeps growing the Selection with it (ticket 0660)', async () => {
-      const frame = fakeFrames()
+      const runFrames = fakeFrames()
       const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { tools: can({ selects: true, selectsAnywhere: true }) })
       const surface = wrapper.find('[data-testid="project-surface"]')
 
       await surface.trigger('pointerdown', { clientX: 50, clientY: 50, button: 0, buttons: 1 })
       await surface.trigger('pointermove', { clientX: 999, clientY: 400, buttons: 1 })
       const moves = wrapper.emitted('cell-primary-move')!.length
-      frame()
+      runFrames()
       await nextTick()
 
       const [dx, dy] = wrapper.emitted('carry')!.at(-1) as number[]
@@ -1129,18 +1129,18 @@ describe('ProjectSurface', () => {
       expect(wrapper.emitted('cell-primary-move')!.length).toBe(moves + 1)
 
       await surface.trigger('pointerup')
-      frame()
+      runFrames()
       expect(wrapper.emitted('carry')).toHaveLength(1)
     })
 
     it('scrolls at full speed for a finger held at the very edge of the glass, which it cannot go past (ticket 0805)', async () => {
-      const frame = fakeFrames()
+      const runFrames = fakeFrames()
       const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { tools: can({ selects: true, selectsAnywhere: true }) })
       const surface = wrapper.find('[data-testid="project-surface"]')
 
       await surface.trigger('pointerdown', { ...TOUCH, clientX: 50, clientY: 50, button: 0, buttons: 1 })
       await surface.trigger('pointermove', { ...TOUCH, clientX: 996, clientY: 400, buttons: 1 })
-      frame()
+      runFrames()
 
       expect((wrapper.emitted('carry')!.at(-1) as number[])[0]).toBe(-16)
     })
@@ -2310,14 +2310,14 @@ describe('ProjectSurface with a Selection (ticket 414)', () => {
   })
 
   it('scrolls the view toward the edge a resized or moved Selection is dragged to, and follows it (ticket 0660)', async () => {
-    const frame = fakeFrames()
+    const runFrames = fakeFrames()
     const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { tools: can({ selects: true }), selection })
     const surface = wrapper.find('[data-testid="project-surface"]')
 
     await surface.trigger('pointerdown', { button: 0, clientX: 50, clientY: 40, pointerId: 1 })
     await surface.trigger('pointermove', { buttons: 1, clientX: 999, clientY: 400, pointerId: 1 })
     const drags = wrapper.emitted('selection-drag')!.length
-    frame()
+    runFrames()
     await nextTick()
 
     expect((wrapper.emitted('carry')!.at(-1) as number[])[0]).toBeLessThan(0)
@@ -2330,9 +2330,9 @@ describe('ProjectSurface with a Frame', () => {
 
   /** Animation frames the test hands out at the times it chooses. */
   function frameClock() {
-    const frame = fakeFrames()
+    const runFrames = fakeFrames()
     return async (time: number) => {
-      frame(time)
+      runFrames(time)
       await nextTick()
     }
   }
@@ -2484,14 +2484,14 @@ describe('ProjectSurface with a Frame', () => {
   })
 
   it('scrolls the view toward the edge a dragged Frame touches, and moves the Frame with it', async () => {
-    const frame = fakeFrames()
+    const runFrames = fakeFrames()
     const { wrapper } = await mountSurface(framed(), 1, { x: 0, y: 0 }, { tools: can() })
     pressMoveHandle(wrapper, [60, 50])
     const surface = wrapper.find('[data-testid="project-surface"]')
     await surface.trigger('pointermove', { buttons: 1, clientX: 999, clientY: 400, pointerId: 1 })
     const drags = wrapper.emitted('frame-drag')!.length
 
-    frame()
+    runFrames()
     await nextTick()
 
     const [dx, dy] = wrapper.emitted('carry')!.at(-1) as number[]
@@ -2501,11 +2501,11 @@ describe('ProjectSurface with a Frame', () => {
   })
 
   it('does not scroll the view while the dragged Frame is away from the edges', async () => {
-    const frame = fakeFrames()
+    const runFrames = fakeFrames()
     const { wrapper } = await mountSurface(framed(), 1, { x: 0, y: 0 }, { tools: can() })
     pressMoveHandle(wrapper, [60, 50])
     await wrapper.find('[data-testid="project-surface"]').trigger('pointermove', { buttons: 1, clientX: 500, clientY: 400, pointerId: 1 })
-    frame()
+    runFrames()
     await nextTick()
     expect(wrapper.emitted('carry')).toBeUndefined()
   })
