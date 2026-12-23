@@ -19,7 +19,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  // Twice Playwright's own: a test that takes 5 s alone took 28 s beside other sessions on one Mac (ticket 1464).
+  // Twice Playwright's own: a test that takes 5 s alone took 28 s beside other sessions on one Mac.
   timeout: 60_000,
   // Workers per runner: CI sets VISUAL_WORKERS from the workflow's measured choice (tickets 257, 1143); locally
   // Playwright picks.

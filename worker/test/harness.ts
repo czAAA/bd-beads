@@ -111,7 +111,7 @@ async function migrate(db: D1, dir: string): Promise<void> {
 }
 
 /** Stands in for the Rate Limiting binding and never starts over: Miniflare's own forgets every count when the clock's
- * minute turns (ticket 1464). */
+ * minute turns. */
 const RATE_LIMITER = `export default ({ limit }) => {
   const counts = new Map()
   return {

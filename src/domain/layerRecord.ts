@@ -157,18 +157,20 @@ export function withFrameById(project: Project, frame: Layer, change: (held: Fra
   return { ...project, layers }
 }
 
+const randomFrameId = (): FrameId => frameIdOf({ id: crypto.randomUUID() })
+
 /** What names a new layer, unique within its Project. An object, so the tests' setup can put fixed ids in
  * (`src/unitSetup.ts`). */
 export const layerIds = {
   canvas: (): string => crypto.randomUUID(),
-  frame: (): FrameId => frameIdOf({ id: crypto.randomUUID() }),
+  frame: randomFrameId,
 }
 
 /** One none of the Project's layers has, whichever id `layerIds` gives first. */
 export function newFrameId(project: Layered): FrameId {
   const taken = new Set(project.layers.map((layer) => layer.id))
   let id = layerIds.frame()
-  while (taken.has(id)) id = frameIdOf({ id: crypto.randomUUID() })
+  while (taken.has(id)) id = randomFrameId()
   return id
 }
 
