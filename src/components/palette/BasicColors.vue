@@ -7,8 +7,6 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppSwatch from '../ui/AppSwatch.vue'
 
-// The twelve basic colors under the Custom color picker (PaletteSwatches card): one by one, or all at once. A press does
-// what the picker's + does; one the Palette holds wears a check, and the press takes it as the paint color.
 const emit = defineEmits<{
   add: [hex: string]
 }>()

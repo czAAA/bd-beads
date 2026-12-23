@@ -8,16 +8,12 @@ import PanelSwitchRow from './PanelSwitchRow.vue'
 import { ARROWS, chordLine, chordParts, keyParts, plusBefore } from '../../domain/chord'
 import { CONTROLS, CONTROL_GROUPS, GESTURE_HELP, type ControlGroup } from '../../composables/shell/controlRegistry'
 
-// Keyboard shortcuts, Menu's Subpanel (tickets 96, 329, 1159; ADR 0035; ShortcutsHelp card): read from the control
-// registry and its gestures list, grouped as in the Toolbox. Each group's rows run in two columns down the left first,
-// one chord per row, its keys in a fixed track after the name. Key labels are locale-neutral, for the device's keyboard.
+// Read from the control registry and its gestures list (ADR 0035).
 
 const { t } = useI18n()
-/** Keys are written for this device's keyboard: ⌘, ⌥ and ⌫ on an Apple one, Ctrl, Alt and Del elsewhere (ticket 0993). */
 const keyboard = deviceKeyboard()
 
-/** The switch for hotkey chips (ticket 438): reads the effective state, and its first flip keeps a choice on this
- * device. */
+/** Reads the effective state; its first flip keeps a choice on this device. */
 const { shown: hintsShown, setShown: setHintsShown } = useKeyHints()
 
 interface ShownRow {
@@ -35,7 +31,7 @@ const groupTitles = computed<Record<ControlGroup, string>>(() => ({
   rowProgress: t.value.toolbox.groups.rowProgress,
 }))
 
-/** The line under a group's heading saying when its keys work (on a handle: once it has focus). */
+/** Said where a group's keys work only on a handle that has focus. */
 const groupHints = computed<Partial<Record<ControlGroup, string>>>(() => ({ handle: t.value.shortcutsHelp.handleHint }))
 
 const groups = computed(() =>
@@ -90,8 +86,8 @@ function chipClass(key: string): string | undefined {
 </template>
 
 <style scoped>
-/* Its own width decides the columns: a group falls to one where two would be under 22rem each. The full panel's padding
- * and edge leave them a hair less, so the line is at 44rem. */
+/* One column where two would be under 22rem each. The full panel's padding and edge leave them a hair less, so the
+   line is at 44rem. */
 .shortcuts-help {
   container-type: inline-size;
 }
@@ -109,7 +105,6 @@ function chipClass(key: string): string | undefined {
   color: var(--muted);
 }
 
-/* One grid per group: two equal columns filled down the left first, so neighbours across share a row's height. */
 .shortcuts-help__list {
   display: grid;
   grid-template-rows: repeat(var(--rows), auto);
@@ -127,7 +122,6 @@ function chipClass(key: string): string | undefined {
   }
 }
 
-/* The name, then the keys in a fixed track on its first line; a long name wraps in its own track. */
 .shortcuts-help__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--shortcut-keys-width);

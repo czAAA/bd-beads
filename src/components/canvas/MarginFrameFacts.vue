@@ -17,21 +17,19 @@ import type { FactsForm } from './marginForms'
 import { rowWidth } from './rowFit'
 import type { FrameActions } from './frameActions'
 
-// What weaving reads, on the margin sheet's one-line foot (MarginSheet card, Calmer sheet; ticket 1258): the size in
-// beads then in cm as plain facts, the Bead's chip, the lettered legend and Letters with its switch. It only asks.
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: Pick<FrameActions, 'replaceBead' | 'setLetters'>
   /** The forms the foot allows, best first. */
   forms: readonly FactsForm[]
-  /** The foot's room for them, in the sheet's drafting px; Infinity beside Row progress, which was fitted to them. */
+  /** In the sheet's drafting px; Infinity beside Row progress, which was fitted to the facts. */
   room: number
 }>()
 
 const { t, locale } = useI18n()
 const layer = computed(() => frameById(props.project, props.frame))
-/** The Frame's Bead, or none for one no longer known. */
+/** None for a Bead no longer known. */
 const bead = computed(() => beadOfLayer(props.project, props.frame).bead)
 const size = computed(() => (layer.value ? `${layer.value.columns} × ${layer.value.rows}` : ''))
 const estimate = computed(() => {
@@ -40,9 +38,7 @@ const estimate = computed(() => {
   return `≈ ${formatSizeMm(estimatedSizeMm(layer.value, bead.value, layer.value.technique), units, locale.value)}`
 })
 
-/** The legend shows at most this many colors, then "+n". */
 const LEGEND_MAX = 8
-/** One disc per Palette color in the Frame, in the Palette's order, with its Swatch letter. */
 const legend = computed(() => {
   const palette = projectPalette(props.project)
   const slot = (hex: string) => {
@@ -62,7 +58,7 @@ const legendLabel = computed(() => legend.value.map((color) => `${color.letter} 
 
 const rowEl = ref<HTMLElement>()
 
-/** The least the Bead's label shows before the facts step down: its first word and an ellipsis (ticket 1213). */
+/** The least the Bead's label shows before the facts step down: its first word and an ellipsis. */
 function firstWordWidth(text: HTMLElement): number {
   const words = text.firstChild
   if (!words) return text.scrollWidth
@@ -75,7 +71,7 @@ function firstWordWidth(text: HTMLElement): number {
   return Math.min(text.scrollWidth, Math.ceil(range.getBoundingClientRect().width / zoom + ellipsis))
 }
 
-/** What the facts read, as one key: the foot fits them again when it changes. */
+/** As one key: the foot fits the facts again when it changes. */
 const words = computed(() => JSON.stringify([t.value.frame.lettersLabel, size.value, estimate.value, bead.value && beadLabel(bead.value), legend.value.length]))
 const form = useFittingForm({
   forms: () => (layer.value ? props.forms : []),
@@ -115,7 +111,6 @@ defineExpose({ words })
 </template>
 
 <style scoped>
-/* One line (MarginSheet card, Calmer sheet): read-only facts plain `muted` text, no fill and no rules. */
 .margin-facts {
   display: flex;
   align-items: center;

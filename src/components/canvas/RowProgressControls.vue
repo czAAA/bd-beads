@@ -12,41 +12,31 @@ import AppIcon from '../ui/AppIcon.vue'
 import IconButton from '../ui/IconButton.vue'
 import ProgressTrack from './ProgressTrack.vue'
 
-// Row progress's strip (MarginSheet card, "Several Frames"; tickets 1176, 1223): on each Frame's margin sheet and, as
-// `woven`, under the Homepage cuff, which has nothing to reset. Back a row, the counter, the track, the Reset progress
-// and row marks icons (tickets 1251, 1256) and Row done; the settings button and its list are gone (ticket 1337).
 const props = withDefaults(defineProps<{
   project: Project
-  /** The Frame whose Row progress this is: its own pointer and counter. */
   frame: FrameId
-  /** Whether the Canvas draws the Row progress look (ticket 474): the Show row marks icon is selected while it doesn't. */
   rowHighlight?: boolean
-  /** `woven` is the Homepage cuff's (ticket 1157): no reset or marks icons, and the keys stay the page's. */
+  /** `woven` is the Homepage cuff's: no reset or marks icons, and the keys stay the page's. */
   form?: 'strip' | 'woven'
   /** What a strip too narrow for the whole of it gives up: 1 the track, 2 Back a row's words too, 3 Row done's. */
   drop?: 0 | 1 | 2 | 3
-  /** The prefix of the controls' test ids, so the places can be told apart. */
   testid: string
-  /** The last press of Row done or Back a row, wherever it was made (ticket 0730): Row done flares the spark. */
+  /** The last press of Row done or Back a row, wherever it was made: Row done flares the spark. */
   rowPress?: RowPress
-  /** The counter's short "5/30" in place of "Row 5 of 30" (ticket 1176): the first it gives up. */
+  /** "5/30" in place of "Row 5 of 30": the first the strip gives up. */
   shortCount?: boolean
-  /** A phone's expanded sheet (ticket 1290): 44px controls, Back a row as its arrow, and upright the track as a groove
-   * along the strip's top edge. */
+  /** 44px controls, Back a row as its arrow, and upright the track as a groove along the strip's top edge. */
   phone?: 'upright' | 'sideways'
 }>(), { rowHighlight: true, form: 'strip', drop: 0, shortCount: false, phone: undefined })
 
 const emit = defineEmits<{
   'move-row': [delta: number]
-  /** Reset progress, which asks first (ticket 455); it is only enabled once a row is done. */
   'reset-progress': []
   'toggle-row-highlight': []
 }>()
 
 const { t } = useI18n()
 
-/** Every control here is a registry action: its name, Tooltip, key chip and disabled reason come from there (ADR
- * 0035). */
 const actions = {
   notDone: keyedHere(controlAction('row-not-done')),
   done: keyedHere(controlAction('row-done')),
@@ -54,17 +44,16 @@ const actions = {
   marks: controlAction('row-highlight'),
 }
 
-/** On the Homepage's cuff Enter and Shift+Enter stay the page's (ticket 1157), so its moves show no key. */
+/** On the Homepage's cuff Enter and Shift+Enter stay the page's, so its moves show no key. */
 function keyedHere<Action extends { chords: readonly unknown[] }>(action: Action): Action {
   return props.form === 'woven' ? { ...action, chords: [] } : action
 }
 
 const position = computed(() => rowProgressPosition(props.project, props.frame))
 
-/** Rows before the current one are finished. */
 const finishedShare = computed(() => (position.value.total > 0 ? position.value.current / position.value.total : 0))
 
-/** Each Row done flares the track's spark (ticket 0730), wherever it was pressed; Back a row moves it with none. */
+/** Row done flares the spark wherever it was pressed; Back a row moves it with none. */
 const flares = ref(0)
 watch(
   () => props.rowPress,
@@ -73,29 +62,27 @@ watch(
   },
 )
 
-/** Every pass is done (ticket 0849, F-04-09): the counter says Pattern done, so it can't be read as the last row or as
- * never started. */
+/** The counter then says Pattern done, so it can't be read as the last row or as never started. */
 const allDone = computed(() => position.value.total > 0 && position.value.current >= position.value.total)
 
-/** The counter names its step, "Row 7 of 10", and on peyote, where a line takes two passes, "Pass 3 of 27 · row 2"
- * with the rulers' row (tickets 0849 F-04-03, 0972); a Custom frame's "Round 3 of 9". A narrow strip shows "7/10". */
+/** "Row 7 of 10"; on peyote, where a line takes two passes, "Pass 3 of 27 · row 2" with the rulers' row; a Custom
+ * frame's "Round 3 of 9". A narrow strip shows "7/10". */
 const count = computed(() => rowProgressCount(t.value.rowProgress, props.project, props.frame))
 
-/** The way the arrows point: drawn for top to bottom (ticket 0589), turned to the way the rows run on screen, the Table turn's quarters too (ticket 1305). */
+/** Drawn for top to bottom, turned to the way the rows run on screen, the Table turn's quarters too. */
 const arrowTurn = computed(() => arrowWayOf(props.project, props.frame))
 const canReset = computed(() => rowProgressStarted(props.project, props.frame))
 
 type Item = 'back' | 'counter' | 'track' | 'reset' | 'marks' | 'divider' | 'done'
 const ITEMS: readonly Item[] = ['back', 'divider', 'counter', 'track', 'reset', 'marks', 'divider', 'done']
 const woven = computed(() => props.form === 'woven')
-/** What each drop leaves out: the track first; the Homepage's cuff has no icons. */
 const items = computed(() => {
   const gone: Partial<Record<Item, boolean>> = {
     track: props.drop >= 1 && props.phone !== 'upright',
     reset: woven.value,
     marks: woven.value,
   }
-  // The margin's strip stands on the sheet with no rules (MarginSheet card, Calmer sheet); the cuff keeps them.
+  // The margin's strip stands on the sheet with no rules; the cuff keeps them.
   const left = ITEMS.filter((item) => !gone[item] && (woven.value || item !== 'divider'))
   return left.filter((item, index) => item !== 'divider' || left[index + 1] !== 'divider')
 })
@@ -134,7 +121,6 @@ const arrowDone = computed(() => props.drop >= 3)
     >
       {{ t.rowProgress.previousButton }}
     </AppButton>
-    <!-- The counter is text; once every pass is done it reads Pattern done. -->
     <p
       v-else-if="item === 'counter'"
       class="row-progress__count"
@@ -163,7 +149,6 @@ const arrowDone = computed(() => props.drop >= 3)
       :now="position.current"
       :testid="testid"
     />
-    <!-- Reset progress and Show row marks, always on the strip (tickets 1256, 1337). -->
     <IconButton
       v-else-if="item === 'reset'"
       variant="plain"
@@ -185,7 +170,6 @@ const arrowDone = computed(() => props.drop >= 3)
       @click="emit('toggle-row-highlight')"
     />
     <span v-else-if="item === 'divider'" class="row-progress__divider" aria-hidden="true" />
-    <!-- Row done is the one filled button on the strip now that the Progress bar is gone (1221 option 4B). -->
     <AppButton
       v-else-if="item === 'done'"
       variant="primary"
@@ -208,8 +192,6 @@ const arrowDone = computed(() => props.drop >= 3)
 </template>
 
 <style scoped>
-/* The strip (MarginSheet card, Calmer sheet): straight on the sheet's paper, no fill or rules, its controls 8px apart,
- * 4px compact. Under the Homepage cuff it keeps a band of its own. */
 .row-progress {
   display: flex;
   flex: 1;
@@ -228,7 +210,6 @@ const arrowDone = computed(() => props.drop >= 3)
   border-radius: var(--radius-sm);
 }
 
-/* The counter: text in the control type. */
 .row-progress__count {
   position: relative;
   flex: none;
@@ -266,7 +247,7 @@ const arrowDone = computed(() => props.drop >= 3)
   display: inline;
 }
 
-/* Back a row and Row done keep to the strip's ends; the track fills what is left, never under 64 (ticket 1176). */
+/* The track fills what is left, never under 64. */
 .row-progress__back,
 .row-progress__reset,
 .row-progress__marks,
@@ -285,8 +266,7 @@ const arrowDone = computed(() => props.drop >= 3)
   margin-inline: var(--space-4);
 }
 
-/* The whole groove always shows, taller than a bare track and edged, so what is left reads beside the done part (ticket
- * 1256). */
+/* The whole groove always shows, so what is left reads beside the done part. */
 .row-progress__track--strip {
   --track-height: var(--margin-track-height);
 }
@@ -297,7 +277,7 @@ const arrowDone = computed(() => props.drop >= 3)
   border: 1px solid var(--switch-off);
 }
 
-/* A phone's expanded sheet (ticket 1290): every button a 44px box, its face drawn inside it. */
+/* Every button is a 44px box, its face drawn inside it. */
 .row-progress--phone {
   position: relative;
   justify-content: space-between;
@@ -314,14 +294,12 @@ const arrowDone = computed(() => props.drop >= 3)
   height: var(--margin-phone-gutter);
 }
 
-/* Hidden row marks keep the button's 28px accent circle in the middle of that box. */
 .row-progress--phone :deep(.row-progress__marks.icon-btn--selected) {
   background-clip: padding-box;
   border: var(--space-8) solid transparent;
   border-radius: var(--radius-full);
 }
 
-/* Upright the whole groove runs along the strip's top edge, inset 12px. */
 .row-progress__track.row-progress__track--edge {
   width: auto;
   --track-height: var(--margin-phone-track);
@@ -336,8 +314,6 @@ const arrowDone = computed(() => props.drop >= 3)
   border: 1px solid var(--switch-off);
 }
 
-/* The arrows point along the rows: drawn for top to bottom, the arrows turn to point right, up or left. */
-/* Row done's arrow alone, where even its words have no room. */
 .row-progress__done--icon {
   padding-inline: var(--space-6);
 }
@@ -358,7 +334,6 @@ const arrowDone = computed(() => props.drop >= 3)
   transform: rotate(90deg);
 }
 
-/* A 1px rule between Back a row, the counter and the track (MarginSheet card). */
 .row-progress__divider {
   flex: none;
   width: 1px;
@@ -379,13 +354,11 @@ const arrowDone = computed(() => props.drop >= 3)
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-/* Squarish, as the sheet's chips, not the pill a button is elsewhere (ticket 1245). */
 .row-progress :deep(.app-button) {
   height: var(--margin-done-compact);
   border-radius: var(--margin-border-radius);
 }
 
-/* Back a row is a quiet button: hover-fill, and the control type rather than the button's. */
 .row-progress :deep(.app-button--text) {
   font: var(--type-control);
 }
@@ -394,7 +367,7 @@ const arrowDone = computed(() => props.drop >= 3)
   color: var(--body);
 }
 
-/* Row marks hidden: the button is filled `accent`, so it is easy to find; hover keeps it. */
+/* Filled `accent`, so hidden row marks are easy to find; hover keeps it. */
 .row-progress :deep(.icon-btn.icon-btn--selected),
 .row-progress :deep(.icon-btn.icon-btn--selected:hover) {
   color: var(--on-accent);
@@ -402,7 +375,7 @@ const arrowDone = computed(() => props.drop >= 3)
   border-color: transparent;
 }
 
-/* On an `accent` fill the ring is the on-accent one, at the usual offset (KeyboardFocus card). */
+/* On an `accent` fill the ring is the on-accent one. */
 .row-progress :deep(.icon-btn.icon-btn--selected:focus-visible) {
   outline-color: var(--focus-ring-on-accent);
   outline-offset: var(--focus-offset);

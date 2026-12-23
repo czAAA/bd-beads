@@ -17,8 +17,6 @@ import MarginSizeFact from './MarginSizeFact.vue'
 import type { FrameToolItem } from './framePopoverTools'
 import type { FrameActions } from './frameActions'
 
-// The Frame tools sheet of a phone's expanded view (MarginSheet card, Expanded on a phone; ticket 1290): the facts, the
-// six tools as tiles and Beads needed, from the bottom upright and from the right sideways. It only asks.
 const props = defineProps<{
   project: Project
   frame: FrameId
@@ -32,11 +30,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; tool: [item: FrameToolItem] }>()
 
-/** Where this shell's overlays go: the app shell, or the Homepage demo's own box (ticket 0797). */
 const teleportTo = useShellScope().teleportTo
 const { t } = useI18n()
 const canvas = useCanvasBackground(() => props.project)
-/** Name and size on the margin: off, the sheet keeps the tools, Beads needed and Letters. */
+/** With Name and size on the margin off, the sheet keeps the tools, Beads needed and Letters. */
 const named = computed(() => canvas.margin.titleBlock.value && !!frameById(props.project, props.frame))
 const bead = computed(() => beadOfLayer(props.project, props.frame).bead)
 
@@ -103,7 +100,6 @@ function onTab(event: KeyboardEvent) {
   background: var(--scrim);
 }
 
-/* From the bottom, at most the screen less 53px; it scrolls. */
 .margin-phone-sheet {
   --panel-item-height: var(--touch-target);
   --swatch-gap: var(--elevated);
@@ -132,7 +128,6 @@ function onTab(event: KeyboardEvent) {
   flex: none;
 }
 
-/* Sideways it comes from the right, full height. */
 .margin-phone-sheet--side {
   top: 0;
   left: auto;

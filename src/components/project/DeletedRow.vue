@@ -14,9 +14,7 @@ import { motifPixels } from '../../rendering/motifThumbnail'
 import AppButton from '../ui/AppButton.vue'
 import ProjectThumbnail from './ProjectThumbnail.vue'
 
-// One row of Recently deleted (ticket 1318; ProjectsLibrary card): a small picture, the name, "Project" or "Motif", how
-// long ago and how many days are left, the size; Restore and Delete now. A Project is decoded only to draw its picture,
-// and never one over the size gate.
+// A Project is decoded only to draw its picture, and never one over the size gate.
 const props = defineProps<{ item: DeletedItem }>()
 const emit = defineEmits<{ restore: []; deleteNow: [] }>()
 
@@ -42,7 +40,7 @@ const picture = computed(() => {
   }
 })
 
-/** Pixels on a Motif picture's longer side: its well at twice the density. */
+/** In px on the longer side: its well at twice the density. */
 const DRAWN_SIZE = 96
 const canvas = ref<HTMLCanvasElement>()
 function draw() {

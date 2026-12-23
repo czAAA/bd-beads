@@ -7,40 +7,31 @@ import AppTooltip from './AppTooltip.vue'
 import { actionKey, type ControlActionLike } from './controlAction'
 import type { IconName, IconSize } from './icons'
 
-// The one labelled button (tickets 157, 327, 331; Button card), with optional leading and trailing icons. Variants:
-// `primary` (one/region), `secondary`, `accent-2` (the export buttons, 1121), `in-box`, `toolbox`, `box`, `text`, `danger`, `link`; `selected`=aria-pressed.
-// A Tooltip shows when given `tooltip` or an `action` (ADR 0035); disabled is `aria-disabled`, `disabledBody` says why.
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
     variant?: 'primary' | 'secondary' | 'accent-2' | 'in-box' | 'toolbox' | 'box' | 'text' | 'danger' | 'link'
-    /** `2xl` is twice as tall as `lg` and `xl` half again, for the Homepage Welcome tile's way in alone. */
+    /** `xl` and `2xl` are for the Homepage Welcome tile's way in alone. */
     size?: 'md' | 'lg' | 'sm' | 'xl' | '2xl'
     icon?: IconName
     trailingIcon?: IconName
-    /** The leading icon's size in place of the size's own (a Frame popover tile's 20px, ticket 1257). */
     iconSize?: IconSize
-    /** `link` only: the destructive color. */
     danger?: boolean
     selected?: boolean
-    /** Opens a panel: `aria-expanded` follows this, the button lit while it is true, and no `aria-pressed`. */
+    /** Opens a panel: `aria-expanded` follows this, and there is no `aria-pressed`. */
     expanded?: boolean
     disabled?: boolean
-    /** Working on what it was pressed for (Loading card, busy button): the loading beads stand beside the words, and
-     * the button is `aria-busy`. The caller disables it and changes its words; a screen reader is told by the caller. */
+    /** Working on what it was pressed for. The caller disables it, changes its words and tells a screen reader. */
     busy?: boolean
     type?: 'button' | 'submit'
-    /** Makes it a link that opens in a new tab with `rel="noopener"` (an external page). */
+    /** Opens in a new tab with `rel="noopener"`. */
     href?: string
-    /** A registry action: the source of the label, body, key, enabled state and disabled reason. */
     action?: ControlActionLike
     deps?: unknown
     /** The label as a disabled Tooltip names it, for a button whose label is the slot; an `action` supplies its own. */
     label?: string
-    /** Gives the button a Tooltip saying this, or the body and side to show it on. */
     tooltip?: string | { body: string; placement?: 'top' | 'bottom' }
-    /** Why the button is disabled, shown by its Tooltip. */
     disabledBody?: string
   }>(),
   {
@@ -68,7 +59,6 @@ const { t } = useI18n()
 
 const name = computed(() => props.label ?? props.action?.name(t.value) ?? '')
 const iconName = computed(() => props.icon ?? props.action?.icon)
-/** Each size's icon (Button card): 15px beside a `control` label, growing with the big sizes' words; a link's is 16px. */
 const ICON_SIZE = { sm: 15, md: 15, lg: 15, xl: 18, '2xl': 22 } as const satisfies Record<NonNullable<typeof props.size>, IconSize>
 const trailingIconSize = computed(() => ICON_SIZE[props.size])
 const leadingIconSize = computed(() => props.iconSize ?? (props.variant === 'link' ? 16 : ICON_SIZE[props.size]))
@@ -100,7 +90,7 @@ const buttonAttrs = computed(() => ({
   'aria-busy': props.busy ? true : undefined,
 }))
 
-/** A disabled button swallows the click before any listener the parent attached sees it. */
+/** Captured before any listener the parent attached sees the click. */
 function swallowClick(event: MouseEvent) {
   if (!isDisabled.value) return
   event.preventDefault()
@@ -166,7 +156,6 @@ function swallowClick(event: MouseEvent) {
   border-radius: var(--radius-lg);
 }
 
-/* Twice as tall as `lg`, the words only half again as big, with room round them: big, and still calm. */
 .app-button--2xl {
   gap: var(--space-12);
   height: var(--control-height-2xl);
@@ -259,14 +248,14 @@ function swallowClick(event: MouseEvent) {
   border-color: var(--ink);
 }
 
-/* Lit with ink, the ring's own color: the ring is the surface color, inside the edge (KeyboardFocus card, ticket 0857). */
+/* The button is filled with ink, the ring's own color, so the ring is the surface color, inside the edge. */
 .app-button--selected:focus-visible {
   outline-color: var(--focus-ring-lit);
   outline-offset: var(--focus-offset-lit);
 }
 
-/* On an accent or danger fill the ring takes the fill's label color, so it shows against the fill (KeyboardFocus card,
- * ticket 0938). A disabled primary is grey, so the usual ring stays on it. */
+/* The ring takes the fill's label color, so it shows against the fill. A disabled primary is grey, so the usual ring
+   stays on it. */
 .app-button--primary:not([aria-disabled='true']):focus-visible {
   outline-color: var(--focus-ring-on-accent);
 }
@@ -275,7 +264,7 @@ function swallowClick(event: MouseEvent) {
   outline-color: var(--focus-ring-on-danger);
 }
 
-/* Hover exists only with a mouse or trackpad: on touch the pressed state is the only feedback. */
+/* On touch the pressed state is the only feedback. */
 @media (hover: hover) {
   .app-button:hover:not([aria-disabled='true']) {
     background: var(--hover-fill);
@@ -364,7 +353,6 @@ function swallowClick(event: MouseEvent) {
   border-width: var(--border-emphasis);
 }
 
-/* High contrast keeps a pressed link at full strength and underlines it instead (accessibility.md). */
 :root[data-theme='contrast'] .app-button--link:active:not([aria-disabled='true']) {
   opacity: 1;
   text-decoration: underline;

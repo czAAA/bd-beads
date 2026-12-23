@@ -3,9 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 
-// The found-colors table's heading row (FoundColorRow card, tickets 0758, 0782): "From picture | Becomes | Beads |
-// Change | Empty" over the rows' columns, sticky at the top of the pane; under 360px wide "From picture → Becomes |
-// Beads", the buttons naming themselves. Decorative: each row names itself to a screen reader.
+// Decorative: each row names itself to a screen reader.
 const { t } = useI18n()
 const words = computed(() => t.value.convertImage.wizard)
 </script>
@@ -26,7 +24,6 @@ const words = computed(() => t.value.convertImage.wizard)
 <style scoped>
 .found-colors-header {
   position: sticky;
-  /* At the top of the panel's settings as they scroll (ticket 0896). */
   top: 0;
   z-index: var(--convert-layer-pinned);
   display: grid;
@@ -82,7 +79,7 @@ const words = computed(() => t.value.convertImage.wizard)
   }
 }
 
-/* A phone sheet's columns, as its rows take them (FoundColorRow, ticket 0919). */
+/* As its rows take them (FoundColorRow). */
 @container found-colors (width >= 328px) and (width < 360px) {
   .found-colors-header {
     grid-template-columns: var(--found-columns-sheet);

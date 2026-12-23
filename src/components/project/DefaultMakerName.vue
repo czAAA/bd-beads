@@ -4,8 +4,6 @@ import { useI18n } from '../../i18n/useI18n'
 import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import EditableLine from './EditableLine.vue'
 
-// This device's maker's name (ProjectsLibrary card, ticket 1383): a line in the library page's rail, its read-once note
-// behind (i).
 defineProps<{ value: string }>()
 const emit = defineEmits<{ save: [value: string] }>()
 const { t } = useI18n()

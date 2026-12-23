@@ -3,8 +3,8 @@ import { PRIVACY_CONTACT } from '../../data/privacyLink'
 import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 
-// The privacy policy (ticket 0082; SignIn card, Privacy policy page). English only, the owner's choice: a legal text
-// they can check themselves. It says only what is live; each later feature (sync, email links, Pro) adds its part.
+// English only, the owner's choice: a legal text they can check themselves. It says only what is live; each later
+// feature adds its part.
 defineProps<{ homepage: string }>()
 const { t, locale } = useI18n()
 </script>

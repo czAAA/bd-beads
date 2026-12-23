@@ -4,8 +4,6 @@ import { useConvertImageWizardState } from '../../composables/import/useConvertI
 import { useI18n } from '../../i18n/useI18n'
 import ConvertPictureSection from './ConvertPictureSection.vue'
 
-// Step 1's panel (ticket 1353): nothing to set until a picture is in, which the preview's drop zone takes; with one, its
-// name and Replace.
 const emit = defineEmits<{ paste: [] }>()
 const { t } = useI18n()
 const wizard = useConvertImageWizardState()

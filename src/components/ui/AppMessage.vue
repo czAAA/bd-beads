@@ -5,9 +5,8 @@ import AppIcon from './AppIcon.vue'
 import IconButton from './IconButton.vue'
 import type { IconName } from './icons'
 
-// The design system's Message (ticket 76; Message card): a notice or toast with a tone edge and icon (`accent`,
-// `warning`, `danger`), text, actions and a close x. `placement`: `toast` floats, `notice` fills the notice row. A
-// `timeout` pauses while hovered or focused. Errors (`danger`) are announced at once and callers give them no timeout.
+// A `timeout` pauses while hovered or focused. Errors (`danger`) are announced at once and callers give them no
+// timeout.
 const props = withDefaults(
   defineProps<{
     tone?: 'success' | 'info' | 'warning' | 'danger'
@@ -90,7 +89,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   border: 1px solid var(--panel-line);
   border-left: var(--tone-edge) solid var(--message-tone);
   border-radius: var(--radius-lg);
-  /* The tone, edge and icon alike (Message card); the themes' own borders below keep it on the left edge. */
+  /* The themes' own borders below keep the tone on the left edge. */
   --message-tone: var(--accent-strong);
 }
 
@@ -129,7 +128,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   --message-tone: var(--message-danger);
 }
 
-/* A name with no spaces breaks where it has to, so it never runs out of the toast (Message card, ticket 0988). */
+/* A name with no spaces breaks where it has to, so it never runs out of the toast. */
 .app-message__text {
   flex: 1 1 auto;
   min-width: 0;

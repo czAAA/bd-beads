@@ -9,18 +9,15 @@ import BeadSection from '../project/BeadSection.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 
-/** Where this shell's popovers go: the app shell, or the Homepage demo's own box (ticket 0797). */
 const teleportTo = useShellScope().teleportTo
 
-// The Frame's Bead on the margin sheet's foot (tickets 1015, 1197, 1258; MarginSheet card): a chip of its label that
-// opens Layer settings' Bead pickers in a popover, in the top layer so the sheet's scale never shrinks it. A pick only
-// asks, as in the Frame panel: the shell confirms Replace Bead. Short of room, the label ends in an ellipsis.
+// A pick only asks: the shell confirms Replace Bead.
 const props = defineProps<{ bead: Bead }>()
 const emit = defineEmits<{ pick: [beadId: string] }>()
 
 const { t } = useI18n()
 const choices = computed(() => beadChoices(props.bead))
-/** The chip's name and Tooltip: Change, and the Bead whole, however short the label is cut. */
+/** Change, and the Bead whole, however short the label is cut. */
 const changeName = computed(() => `${t.value.form.beadPicker.change}: ${beadLabel(props.bead)}`)
 
 const open = ref(false)
@@ -91,7 +88,6 @@ useOverlayLayer({
   min-width: 0;
 }
 
-/* The shared popover look, as Margin color's: 12px padding, the overlay fill and line, elevation 3. */
 .margin-bead__popover {
   position: fixed;
   z-index: var(--z-popover);
@@ -118,7 +114,7 @@ useOverlayLayer({
   text-transform: lowercase;
 }
 
-/* The pickers fill the popover: the section's own inset is the panel's. */
+/* The section's own inset is the panel's. */
 .margin-bead__popover :deep(.bead-section) {
   padding: 0;
 }

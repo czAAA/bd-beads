@@ -15,15 +15,12 @@ import LoadingState from '../ui/LoadingState.vue'
 import FileButton from '../ui/form/FileButton.vue'
 import BetaChip from '../ui/BetaChip.vue'
 
-// The preview with no picture yet (ConvertImage card DS-1, ticket 0896): the drop zone holding every way in, Choose file,
-// Paste and (on touch) Take photo, the two equal choices in one secondary look (ticket 0970), with what pictures work behind an Info button and a refused file's Message between
-// the lines and the buttons. A picture being read shows the Loading card's beads after 300 ms, with its file and size.
 const emit = defineEmits<{ paste: [] }>()
 
 const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard)
-/** The help lines speak to the device by one rule (ticket 0846): nothing to drop on touch, else the paste key. */
+/** Nothing to drop on touch, else the paste key. */
 const help = useHelpDevice()
 const { accept, touch, error, onFileChange } = useConvertFileInput(wizard)
 
@@ -35,7 +32,6 @@ const lines = computed(() =>
 const note = computed(() =>
   help.device.value === 'touch' ? imageLimitsText(locale.value, words.value.pictureNoteTouch) : imageLimitsText(locale.value, words.value.pictureNote, { pasteKey: help.modKey('V') }),
 )
-/** The file being read and its size ("img_2041.jpg · 9.6 MB"). */
 const readingDetail = computed(() => {
   const file = wizard.readingFile.value
   if (!file) return undefined

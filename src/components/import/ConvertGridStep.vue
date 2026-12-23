@@ -14,9 +14,6 @@ import AppButton from '../ui/AppButton.vue'
 import AppStepper from '../ui/form/AppStepper.vue'
 import ConvertSectionHead from './ConvertSectionHead.vue'
 
-// Step 3's panel (ConvertImage card D2, 3B · bead first; ticket 1354): the Technique, the Bead and Turn the grid 90°,
-// then Grid width and Grid height, free by its switch (ticket 1380), Width in beads and Width in cm, linked, the height in
-// both (ticket 1362), and the way from one bead to the whole grid.
 const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard)
@@ -34,13 +31,12 @@ const heightFollows = computed(() => (wizard.freeHeight.value ? undefined : grid
 const columns = computed(() => wizard.dimensions.value.columns)
 const widths = computed(() => wizard.widthBeadsRange.value)
 
-/** Width in cm's ends: Width in beads' own. */
 const widthsCm = computed(() => ({ min: wizard.widthCmOf(widths.value.min), max: wizard.widthCmOf(widths.value.max) }))
 
 const mostBeads = computed(() => fillBlanks(gridWords.value.mostBeads, { long: MAX_GRID.long, short: MAX_GRID.short }))
 const leastShort = computed(() => fillBlanks(gridWords.value.leastShort, { n: MIN_GRID_SIDE }))
 const sizeReason = computed(() => (size.value <= range.value.min ? mostBeads.value : size.value >= range.value.max ? leastShort.value : undefined))
-/** Width's own ends, said as across only where they are the limit's own numbers. */
+/** Said as across only where the ends are the limit's own numbers. */
 const widthReason = computed(() => {
   const { min, max } = widths.value
   if (columns.value >= max) return max === MAX_GRID.long ? fillBlanks(gridWords.value.mostAcross, { n: max }) : mostBeads.value
@@ -52,7 +48,7 @@ const widthReason = computed(() => {
 <template>
   <section class="convert-step__section" :aria-label="words.beadAndTechnique">
     <ConvertSectionHead section="beadAndTechnique" />
-    <!-- The pickers' panel-row side padding is taken off: the section already has its own. -->
+    <!-- The section already has its own side padding. -->
     <div class="convert-grid-step__pickers">
       <TechniqueSection v-model:technique="wizard.technique.value" :settings="wizard.settings.value" testid="convert" :locked-body="locked" @set-setting="wizard.setSetting" />
       <BeadSection :bead="wizard.bead.value" :candidates="offeredBeads()" :locked-body="locked" @pick="wizard.beadId.value = $event" />

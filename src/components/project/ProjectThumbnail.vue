@@ -6,13 +6,11 @@ import type { FrameId } from '../../domain/grid'
 import type { Project } from '../../domain/project'
 import { thumbnailPixels } from '../../rendering/projectThumbnail'
 
-// A Project's round thumbnail (ticket 147; SavedProjects card): the whole Project on the board color, drawn at twice
-// its size for sharp screens, by its Frame's own turn (ticket 1186). Redrawn only when the Project is replaced, at most
-// once a frame while a stroke lands.
-/** `frame`: the one Frame to picture (a row of the Project panel's Frames, ticket 1250); the Last edited one without. */
-const props = defineProps<{ project: Project; frame?: FrameId; /** Fills a Project tag's picture well (spec 1284). */ well?: boolean }>()
+// Redrawn only when the Project is replaced, at most once a frame while a stroke lands.
+/** `frame`: the one Frame to picture; the Last edited one without. */
+const props = defineProps<{ project: Project; frame?: FrameId; well?: boolean }>()
 
-/** Pixels on the longer side: a tag's well or a row's 44px (ticket 0982), at twice the density. */
+/** In px on the longer side: a tag's well or a row's 44px, at twice the density. */
 const DRAWN_SIZE = props.well ? 192 : 88
 
 const canvasEl = ref<HTMLCanvasElement>()
@@ -22,7 +20,6 @@ function draw() {
   pending = 0
   const context = canvasEl.value?.getContext('2d')
   if (!canvasEl.value || !context) return
-  // Of one Frame (spec 1214): the one given, else the Last edited Frame (ticket 1222).
   const shown = props.frame ?? lastEditedFrameId(props.project)
   const image = thumbnailPixels(withLaidTurn(soloFrame(props.project, shown), undefined, shown), DRAWN_SIZE, shown)
   canvasEl.value.width = image.width

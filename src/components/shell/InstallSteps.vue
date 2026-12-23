@@ -4,10 +4,9 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 
-// Install app, Menu's Subpanel where the browser can't be asked (ticket 1385; MenuPanel card): two numbered steps with
-// Apple's own marks, then what the Installed app starts with, and Export library to take the Projects out first.
+// For a browser that can't be asked to install.
 const props = defineProps<{
-  /** Whose steps: iPhone and iPad's, or Safari's on a Mac. */
+  /** iPhone and iPad's, or Safari's on a Mac. */
   way: 'ios' | 'mac'
   /** There is nothing to export, or the library isn't read yet. */
   nothingToExport?: boolean

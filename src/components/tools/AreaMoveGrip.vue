@@ -4,13 +4,9 @@ import { controlAction } from '../../composables/shell/controlRegistry'
 import type { SheetArea } from '../../composables/tools/selectionBarPlacement'
 import IconButton from '../ui/IconButton.vue'
 
-/** The move grip, an area's bar's first item (ContextBar card, Area sheet, ticket 0808): an 18 × 4 `canvas` pill whose
- * press goes on to the canvas to drag the area, and whose arrows move it a bead. Its own Tab stop, before the bar's. On
- * a Piece's shape it moves the Piece, beads and all (ticket 1013). */
+/** The press goes on to the canvas, which drags the area. On a Piece's shape it moves the Piece, beads and all. */
 const props = defineProps<{
-  /** Which area it moves: the Selection, or the Mirror's Canvas Area. */
   area: SheetArea
-  /** Whether the Selection is a Piece's shape, which moves with its beads. */
   piece?: boolean
 }>()
 
@@ -43,7 +39,6 @@ function onKeydown(event: KeyboardEvent): void {
 </template>
 
 <style scoped>
-/* A 28px cell (the touch bar's 36), `grab`; the pill is `--area-move-grip` wide and 4px thick, in `canvas`. */
 :deep(.area-move-grip) {
   display: flex;
   flex: none;

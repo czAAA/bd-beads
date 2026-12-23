@@ -7,8 +7,7 @@ import { useI18n } from '../../i18n/useI18n'
 import InfoDialog from '../ui/InfoDialog.vue'
 import ConvertGridDemo from './ConvertGridDemo.vue'
 
-// A converter step's Step info (ConvertImage card, Step info; ticket 1388): the Info dialog with the step's overview and
-// its sections' texts. Grid's, off the Canvas, opens on its demo; opened by itself it offers "Don't show again".
+// Grid's, off the Canvas, opens on its demo; opened by itself it offers "Don't show again".
 const props = defineProps<{ asked: StepInfoAsked }>()
 const emit = defineEmits<{ close: [dontShowAgain: boolean] }>()
 

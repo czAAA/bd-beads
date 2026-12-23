@@ -9,8 +9,6 @@ import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 
-// The bar of steps under Convert image (StepFooter card, ticket 1353): numbered circles on a line that fills as steps
-// are done, then Back and Next, on the last step Convert with where the beads go. On a phone it is two rows.
 const props = defineProps<{ phone: boolean }>()
 const emit = defineEmits<{ convert: [] }>()
 
@@ -33,7 +31,7 @@ const chips = computed(() =>
   }),
 )
 
-/** The line beside the buttons: where the beads go on the last step, or why Next is off before a picture. */
+/** Where the beads go on the last step, or why Next is off before a picture. */
 const note = computed(() => {
   if (!has.value) return [{ text: words.value.addPictureFirst, value: false }]
   if (!last.value) return undefined
@@ -143,7 +141,6 @@ watch(
   list-style: none;
 }
 
-/* A step with the line up to it: the line takes the free width. */
 .step-footer__item {
   display: flex;
   flex: 1 0 auto;
@@ -162,7 +159,6 @@ watch(
   background: var(--line-soft);
 }
 
-/* The fill grows along the line as the step is reached. */
 .step-footer__link::after {
   position: absolute;
   inset: 0;
@@ -242,7 +238,7 @@ watch(
   border-color: var(--ink);
 }
 
-/* Still short of room with numbers only: the line beside the buttons wraps, and the links close up. */
+/* Still short of room with numbers only. */
 .step-footer--numbers .step-footer__note {
   flex: 0 1 auto;
   min-width: 0;
@@ -252,7 +248,7 @@ watch(
   margin: 0 var(--space-2);
 }
 
-/* Numbers only: the name stays for a screen reader and the Tooltip. */
+/* The name stays for a screen reader and the Tooltip. */
 .step-footer--numbers .step-footer__name {
   position: absolute;
   width: 1px;
@@ -287,7 +283,6 @@ watch(
   margin-left: auto;
 }
 
-/* A phone: the circles spread over the width, each a touch target, then the line, then Back and Next. */
 .step-footer--phone {
   flex-direction: column;
   align-items: stretch;
@@ -307,7 +302,7 @@ watch(
   flex: 0 0 auto;
 }
 
-/* The line runs between the circles, through the targets' own room. */
+/* Between the circles, through the targets' own room. */
 .step-footer--phone .step-footer__link {
   flex-basis: 0;
   margin: 0 calc((var(--space-24) - var(--touch-target)) / 2 + var(--space-4));

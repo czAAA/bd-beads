@@ -8,44 +8,35 @@ import AppTooltip from './AppTooltip.vue'
 import { actionKey, type ControlActionLike } from './controlAction'
 import type { IconName, IconSize } from './icons'
 
-// The one icon-only button (tickets 157, 330, 327, 439; ADR 0035): `label` is its name; a Tooltip shows only when given
-// one or an `action`. A disabled one is `aria-disabled` (stays hoverable and focusable), its Tooltip saying why
-// (`disabledBody`).
+// A disabled one is `aria-disabled`, so it stays hoverable and focusable and its Tooltip says why.
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
     icon?: IconName
     label?: string
-    /** A registry action: the source of the name, body, key, enabled state and disabled reason. */
     action?: ControlActionLike
     deps?: unknown
-    /** Makes it a link that opens in a new tab with `rel="noopener"` (an external page). */
+    /** Opens in a new tab with `rel="noopener"`. */
     href?: string
     shape?: 'square' | 'round'
-    /** `info`: the Info button's trigger (Button card, ticket 1388), the plain look; on touch every control's hit area. */
     variant?: 'secondary' | 'in-box' | 'toolbox' | 'box' | 'plain' | 'info' | 'tool' | 'pill'
     size?: 'md' | 'lg'
     iconSize?: IconSize
     selected?: boolean
-    /** Opens a panel (ticket 0995): `aria-expanded` follows this, the button drawn selected while it is true, and no
-     * `aria-pressed`. */
+    /** Opens a panel: `aria-expanded` follows this, and there is no `aria-pressed`. */
     expanded?: boolean
-    /** A `pill` tile's or `tool` tab's accent color (the active tool, the input mode toggle). */
     accent?: boolean
-    /** A toggle, not a tab or a selection: `aria-pressed` follows this, with no underline (the input mode toggle). */
+    /** A toggle, not a tab or a selection: `aria-pressed` follows this, with no underline. */
     pressed?: boolean
     disabled?: boolean
-    /** The Tooltip's key chip (ticket 251): the control's shortcut, as the shortcuts help writes it. */
     shortcut?: string
-    /** Why the button is disabled, shown by its Tooltip in place of the key chip. */
+    /** Shown by the Tooltip in place of the key chip. */
     disabledBody?: string
-    /** The single key printed as a badge by the `tool` variant when `showHotkey` is set; also its Tooltip's key
-     * chip. */
+    /** The single key the `tool` variant prints as a badge when `showHotkey` is set; also its Tooltip's key chip. */
     hotkey?: string
     showHotkey?: boolean
-    /** Gives the button a Tooltip: `true` for its name alone, or the body and side to show it on, whether a click
-     * opens it (the Info button), and whether it is kept hidden for now (the popover it opened is open). */
+    /** `true` for its name alone. `suppressed` keeps it hidden for now (the popover it opened is open). */
     tooltip?: boolean | { body?: string; placement?: 'top' | 'bottom'; opensOnClick?: boolean; suppressed?: boolean; wide?: boolean }
   }>(),
   {
@@ -105,7 +96,7 @@ const isPill = computed(() => props.variant === 'pill')
 const keyed = computed(() => isTool.value || isPill.value)
 const size = computed(() => (isTool.value ? 34 : isPill.value ? 22 : props.iconSize))
 
-/** A disabled button swallows the click before any listener the parent attached sees it. */
+/** Captured before any listener the parent attached sees the click. */
 function swallowClick(event: MouseEvent) {
   if (!isDisabled.value) return
   event.preventDefault()
@@ -142,7 +133,6 @@ function swallowClick(event: MouseEvent) {
   display: inline-flex;
 }
 
-/* The Tooltip's wrapper takes a Tool tab's grid cell, and the tab fills it. */
 .icon-btn-wrap--tool {
   display: flex;
   min-width: 0;
@@ -217,14 +207,12 @@ function swallowClick(event: MouseEvent) {
   outline-offset: var(--focus-offset);
 }
 
-/* A lit button is filled with ink, the ring's own color: its ring is the surface color, inside its edge (ticket 0857). */
+/* The button is filled with ink, the ring's own color, so its ring is the surface color, inside its edge. */
 .icon-btn--selected:not(.icon-btn--pill, .icon-btn--tool):focus-visible {
   outline-color: var(--focus-ring-lit);
   outline-offset: var(--focus-offset-lit);
 }
 
-/* A Tool pill tile (ToolPill card): 40px, radius-lg, a 22px icon in `muted`; a pressed tile (the active tool, Mirror,
- * Paste) sits on `panel` inside an inset `ink` outline, its icon in `accent-strong` (ticket 0926). */
 .icon-btn-wrap--pill {
   flex: none;
 }
@@ -245,7 +233,7 @@ function swallowClick(event: MouseEvent) {
   box-shadow: var(--pill-tile-pressed-edge);
 }
 
-/* Its focus ring sits just outside the tile, so it does not hide in the outline. */
+/* Just outside the tile, so the ring does not hide in the outline. */
 .icon-btn--pill.icon-btn--selected:focus-visible {
   outline-offset: var(--pill-tile-focus-offset);
 }
@@ -255,9 +243,8 @@ function swallowClick(event: MouseEvent) {
   color: var(--accent-strong);
 }
 
-/* The hotkey digit's notch (ToolPill card, ticket 1093): a 10px round box in the tile's top-right corner and a ring, both
- * in the pill's fill and above the focus ring, so a pressed tile's outline and that ring stop short of the digit. The
- * ring is drawn only: a box overhanging the tile would make the pill's tools scroll. `accent-strong` on the active tile. */
+/* A pressed tile's outline and the focus ring stop short of the digit. The ring round the box is drawn only: a box
+   overhanging the tile would make the pill's tools scroll. */
 .icon-btn--pill .icon-btn__key {
   top: 0;
   right: 0;
@@ -277,7 +264,6 @@ function swallowClick(event: MouseEvent) {
   color: var(--accent-strong);
 }
 
-/* A Tool tab (ToolTabs card): no fill, a 2px accent underline over the container's rule marks the selection. */
 .icon-btn--tool {
   position: relative;
   width: var(--tab-width);
@@ -308,7 +294,6 @@ function swallowClick(event: MouseEvent) {
   color: var(--accent-strong);
 }
 
-/* The key sits against the icon's top-right corner: DM Mono 11px, `muted`, accent when selected. */
 .icon-btn__key {
   position: absolute;
   top: calc(50% - var(--tool-key-up));

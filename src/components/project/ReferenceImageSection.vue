@@ -14,18 +14,13 @@ import LoadingState from '../ui/LoadingState.vue'
 import FileButton from '../ui/form/FileButton.vue'
 import SegmentedControl from '../ui/form/SegmentedControl.vue'
 
-// The Project panel's reference image section (ReferenceImage card, ticket 0790): Add reference image with none; with
-// a picture its row, Opacity in four steps, Adjust on canvas, Replace image and Remove image. Show and hide is the strip
-// button's alone. A refused file says why under the first row; the row shows a spinner while a picture is made ready.
 const props = defineProps<{
   image?: ReferenceImage
-  /** The kept picture's address, for the thumbnail. */
   thumbnail?: string
   preparing?: boolean
   refusal?: ImageRejection
 }>()
 const emit = defineEmits<{
-  /** A file picked by Add reference image or Replace image. */
   pick: [file: File]
   'set-opacity': [opacity: OpacityStep]
   remove: []
@@ -48,12 +43,11 @@ const facts = computed(() => {
   return fillBlanks(words.value.facts, { width: picture.width, height: picture.height, size })
 })
 const refused = computed(() => (props.refusal ? fillBlanks(words.value.refused, { reason: imageLimitsText(locale.value, words.value.reasons[props.refusal]) }) : undefined))
-// A refusal is scrolled into view, so one told after a pick from the strip button is seen in the panel it opened.
+// Scrolled into view, so a refusal told after a pick from the strip button is seen in the panel it opened.
 const refusedEl = ref<HTMLElement>()
 watch(refusedEl, (line) => line?.scrollIntoView?.({ block: 'nearest' }), { flush: 'post' })
 const opacityOptions = computed(() => OPACITY_STEPS.map((step) => ({ value: String(step) as `${OpacityStep}`, label: fillBlanks(words.value.percent, { count: step }) })))
 
-/** Add reference image and Replace image open the picker of the file input kept in the section. */
 const choose = () => pickerEl.value?.querySelector<HTMLInputElement>('input[type="file"]')?.click()
 
 function onFile(event: Event) {

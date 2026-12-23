@@ -13,8 +13,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { plural } from '../../i18n/plural'
 import type { Choice } from '../ui/choice'
 
-// The app's dialogs (ticket 0618): the registry shows one at a time, named by `open`; each flow holds what its dialog
-// asks about and answers it.
+// One dialog shows at a time; each flow holds what its dialog asks about and answers it.
 const {
   t,
   activeProject,
@@ -42,8 +41,7 @@ const {
 } = useDialogsContext()
 const { locale } = useI18n()
 
-/** The import question's message: a failed save comes first, then a name that was taken, then what came in (ticket
- * 0860). */
+/** A failed save comes first, then a name that was taken, then what came in. */
 const importMessage = computed(() => {
   const joined = importSwitch.pendingImport
   const opens = importSwitch.pendingImportOpens
@@ -64,7 +62,7 @@ const importMessage = computed(() => {
     : fillBlanks(words.messageMany, { count, current: projectNameOf(current) })
 })
 
-// The questions with several answers (ticket 1283): the first listed is the one on the button unless said otherwise.
+// The first listed is the one on the button unless said otherwise.
 const removeFrameChoices = computed<Choice[]>(() => {
   const words = t.value.frame
   const blocked = frameFlow.removeFramePrompt.mergeBlocked
@@ -95,7 +93,7 @@ const deleteAllChoices = computed<Choice[]>(() => [
 </script>
 
 <template>
-  <!-- Leaving Convert image with a picture set (ADR 0086): Back to converter is the default, so Escape and a stray Enter keep the work. -->
+  <!-- Back to converter is the default, so Escape and a stray Enter keep the work. -->
   <ConfirmModal
     v-if="dialogs.open === 'leave-converter'"
     data-testid="leave-converter-modal"
@@ -107,14 +105,12 @@ const deleteAllChoices = computed<Choice[]>(() => [
     @cancel="convertImage.onCancelLeave"
   />
 
-  <!-- A converter step's Step info (ticket 1388): from its Step info button, or Grid's by itself once a run. -->
   <ConvertStepInfoDialog
     v-if="dialogs.open === 'convert-step-info' && convertImage.stepInfo.asked"
     :asked="convertImage.stepInfo.asked"
     @close="convertImage.stepInfo.close"
   />
 
-  <!-- Remove image asks first (ReferenceImage card, ticket 0790): the picture goes, the beads stay. -->
   <ConfirmModal
     v-if="dialogs.open === 'remove-reference-image'"
     data-testid="remove-reference-image-modal"
@@ -171,8 +167,6 @@ const deleteAllChoices = computed<Choice[]>(() => [
     @cancel="removeLine.cancelRemoveLine"
   />
 
-  <!-- A Frame Technique change once a pass is done (ticket 1292; ConfirmDialogs card): Row progress is reset, or
-       Cancel leaves the Frame as it was. -->
   <ConfirmModal
     v-if="dialogs.open === 'technique-change' && frameFlow.techniqueChangeName"
     data-testid="technique-change-modal"
@@ -217,8 +211,8 @@ const deleteAllChoices = computed<Choice[]>(() => [
     @cancel="replaceBead.onCancelReplaceBead"
   />
 
-  <!-- What came in is in the library; the question is whether to open it (tickets 154, 0860). With a failed save it is
-       about saving first. A taken name came in under the next free number, and the message says so. -->
+  <!-- What came in is already in the library; the question is whether to open it, or with a failed save about
+       saving first. -->
   <ConfirmModal
     v-if="dialogs.open === 'import-switch' && importSwitch.pendingImport && importSwitch.pendingImportOpens && activeProject"
     data-testid="import-switch-modal"
@@ -237,7 +231,7 @@ const deleteAllChoices = computed<Choice[]>(() => [
     </p>
   </ConfirmModal>
 
-  <!-- A pick in the Projects library opens at once; it asks only while the last save failed (tickets 232, 0860). -->
+  <!-- A pick in the Projects library opens at once; it asks only while the last save failed. -->
   <ConfirmModal
     v-if="dialogs.open === 'switch-project' && savedProjectConfirms.pendingSwitch && activeProject"
     data-testid="switch-project-modal"
@@ -253,7 +247,6 @@ const deleteAllChoices = computed<Choice[]>(() => [
     </p>
   </ConfirmModal>
 
-  <!-- A Project over the size gate opens only when picked, after this warning (ticket 0716). -->
   <ConfirmModal
     v-if="dialogs.open === 'open-large-project' && savedProjectConfirms.pendingLargeOpen"
     data-testid="open-large-project-modal"
@@ -266,7 +259,6 @@ const deleteAllChoices = computed<Choice[]>(() => [
     @cancel="savedProjectConfirms.onCancelLargeOpen"
   />
 
-  <!-- A Report to the maintainer (ADR 0081, ticket 0700): from the Menu or the Bead colors list, which have closed. -->
   <FeedbackSheet
     v-if="dialogs.open === 'feedback' && feedback.feedbackRequest"
     :request="feedback.feedbackRequest"
@@ -302,7 +294,6 @@ const deleteAllChoices = computed<Choice[]>(() => [
     @answer="shelfFlow.onImportAnswer"
   />
 
-  <!-- Delete your account? (ticket 0082): asked from the Menu's Account section; the Projects on the device stay. -->
   <ConfirmModal
     v-if="dialogs.open === 'delete-account'"
     data-testid="delete-account-modal"
@@ -314,8 +305,8 @@ const deleteAllChoices = computed<Choice[]>(() => [
     @cancel="accountFlow.onCancelDeleteAccount"
   />
 
-  <!-- Two tabs on one Project (tickets 0834, 0937): this tab saves nothing while the other has it, so it asks before any
-       edit. Closing the tab isn't offered: a browser lets a page close only a tab it opened itself. -->
+  <!-- This tab saves nothing while another has the Project, so it asks before any edit. Closing the tab isn't
+       offered: a browser lets a page close only a tab it opened itself. -->
   <ConfirmModal
     v-if="dialogs.open === 'open-elsewhere'"
     data-testid="open-elsewhere-modal"
@@ -332,7 +323,6 @@ const deleteAllChoices = computed<Choice[]>(() => [
 </template>
 
 <style scoped>
-/* An error inside a confirmation, in the danger color (forms-and-states.md). */
 .app-shell__modal-error {
   margin: 0 0 var(--space-8);
   color: var(--danger);

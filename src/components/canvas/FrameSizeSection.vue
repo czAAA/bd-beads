@@ -23,12 +23,9 @@ import { useI18n } from '../../i18n/useI18n'
 import { frameWeave } from '../../domain/layerWeave'
 import type { FrameActions } from './frameActions'
 
-// A Frame's size, in its settings popover (tickets 473, 0854, 0978, 1016, 1222; MarginSheet card): Width and Height and
-// the four edge steppers, the edges named as the Frame lies on screen (a Frame turned by Rotate Frame has its own edges
-// swapped), the Estimated size, and, while a row is marked done, the line saying why they are off. It only asks.
+// The edges are named as the Frame lies on screen: a Frame turned by Rotate Frame has its own edges swapped.
 const props = defineProps<{
   project: Project
-  /** The Frame whose size it is. */
   frame: FrameId
   actions: FrameActions
 }>()
@@ -37,12 +34,10 @@ const { t, locale } = useI18n()
 const deps = computed(() => controlDeps({ activeProject: () => props.project, frame: () => props.frame }))
 const locked = computed(() => rowProgressStarted(props.project, props.frame))
 const frame = computed(() => frameById(props.project, props.frame))
-/** Whether the size fields are off: finished rows. A turned Frame is sized as seen (ticket 1016). */
 const sizeHeld = computed(() => locked.value)
-/** A Custom frame is sized by its shape's settings in place of Width, Height and the edges (ticket 0670). */
+/** Sized by its shape's settings in place of Width, Height and the edges. */
 const custom = computed(() => !!frame.value && settingValuesOf(frame.value).length > 0)
 
-/** The edge the last press stepped, lit in its cell. */
 const lastEdge = ref<FrameEdge>()
 
 const cells = FRAME_EDGES.map((edge) => {
@@ -56,9 +51,8 @@ const cells = FRAME_EDGES.map((edge) => {
   return { edge, out: controlAction(`frame-edge-${edge}-out`), in: controlAction(`frame-edge-${edge}-in`), shrink: hold.handlers(-1), grow: hold.handlers(1) }
 })
 
-/** The width and height fields hold the Frame's size as values, selected on focus so typing replaces it (ticket 0854);
- * what is typed (`null` while untouched) stands in for it. They take whole numbers (ticket 0978); Enter or leaving both takes
- * them, an empty one keeps its side (its placeholder still reads the size), Escape puts the size back. */
+/** The fields hold the Frame's size, selected on focus so typing replaces it; what is typed (`null` while untouched)
+ * stands in for it. Enter or leaving both takes them, an empty one keeps its side, Escape puts the size back. */
 type SizeSide = 'width' | 'height'
 const typedWidth = ref<string | null>(null)
 const typedHeight = ref<string | null>(null)
@@ -67,9 +61,8 @@ const counted = computed(() => (frame.value ? seenSize(frame.value) : { columns:
 const shownWidth = computed(() => typedWidth.value ?? String(counted.value.columns))
 const shownHeight = computed(() => typedHeight.value ?? String(counted.value.rows))
 
-/** A side's range line (ticket 0978) under the fields, shown when a key is refused or a typed number brought into range,
- * gone with that side's next valid entry: the field's error (forms-and-states), its count its key, so a refusal that comes
- * again puts it in afresh and a screen reader reads it again (ticket 0995). 0 is no line. */
+/** Shows a side's range line when a key is refused or a number brought into range, until that side's next valid
+ * entry. The count is the line's key, so a refusal that comes again is read again by a screen reader; 0 is no line. */
 const refusals = reactive<Record<SizeSide, number>>({ width: 0, height: 0 })
 const rangeIds = { width: useId(), height: useId() }
 const rangeLines = computed(() => ({
@@ -78,8 +71,8 @@ const rangeLines = computed(() => ({
 }))
 const refuse = (side: SizeSide): void => void refusals[side]++
 const inRange = (number: number): boolean => number >= FEWEST_SIDE && number <= MAX_TYPED_SIDE
-/** After a refused "." or ",", the digits typed straight after it are its fraction, refused too, so "12.5" is 12, never
- * 125; a caret moved, a deletion or a press ends it. */
+/** After a refused "." or ",", the digits typed straight after it are its fraction, refused too, so "12.5" is 12,
+ * never 125; a caret moved, a deletion or a press ends it. */
 const afterPoint = ref<SizeSide | null>(null)
 
 function clearSize(): void {
@@ -87,7 +80,6 @@ function clearSize(): void {
   typedHeight.value = null
   afterPoint.value = null
 }
-/** Escape puts the size back, and its range line goes with it. */
 function putSizeBack(): void {
   clearSize()
   refusals.width = refusals.height = 0
@@ -103,7 +95,7 @@ function commitSize(): void {
   clearSize()
 }
 const MAX_DIGITS = String(MAX_TYPED_SIDE).length
-/** Keeps the whole number, as typed or pasted: digits only, up to a "." or "," (a pasted "12.5" is 12), no leading zero. */
+/** Digits up to a "." or "," (a pasted "12.5" is 12), no leading zero. */
 const onlyDigits = (text: string): string =>
   text
     .split(/[.,]/)[0]!
@@ -122,8 +114,7 @@ function cleanSizeInput(event: Event): void {
   const input = event.target as HTMLInputElement
   input.value = onlyDigits(input.value)
 }
-/** Refuses at the key what a size can't hold (ticket 0978): ".", ",", "-", a letter, a digit past three or a fraction's
- * digit, saying the range. A paste, whose text comes with the input event, is cleaned there. */
+/** Refused at the key, saying the range. A paste, whose text comes with the input event, is cleaned there. */
 function onSizeBeforeInput(event: InputEvent, side: SizeSide): void {
   const text = event.data
   if (!event.inputType.startsWith('insert') || text === null) return
@@ -134,7 +125,7 @@ function onSizeBeforeInput(event: InputEvent, side: SizeSide): void {
   event.preventDefault()
   refuse(side)
 }
-/** The keys that move the caret or delete, which end a refused point's fraction (a phone's "Unidentified" key does not). */
+/** The keys that move the caret or delete end a refused point's fraction (a phone's "Unidentified" key does not). */
 const CARET_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Backspace', 'Delete', 'Tab'])
 function onSizeKey(event: KeyboardEvent): void {
   event.stopPropagation()
@@ -147,13 +138,11 @@ function onSizeFocusOut(event: FocusEvent): void {
 }
 
 const estimate = computed(() => frameEstimate(t.value, locale.value, props.project, props.frame))
-/** The Tooltip over the off size fields. */
 const lockedTip = computed(() => ({ name: t.value.frame.title, disabled: true as const, disabledBody: t.value.tooltips.frameSizeLocked, announce: false }))
 
 // Top, Bottom, Left, Right is the cell order whatever the edges' own order is.
 const ordered = (['top', 'bottom', 'left', 'right'] as const).map((edge) => cells.find((cell) => cell.edge === edge)!)
-/** The edges whose name has no room in its cell (ticket 0864): the cell keeps its glyph, which then holds the name in
- * its Tooltip, on hover or a tap. */
+/** The edges whose name has no room in its cell: the glyph then holds the name in its Tooltip, on hover or a tap. */
 const edgesEl = ref<HTMLElement>()
 const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
 </script>
@@ -161,7 +150,6 @@ const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
 
 <template>
   <div class="frame-size" role="group" :aria-label="t.frame.sizeHeading" data-testid="frame-size">
-    <!-- A Custom frame is sized by its shape's settings (ticket 0670). -->
     <FrameShapeSettings v-if="custom && frame" :frame="frame" :actions="actions" :locked="locked" />
     <template v-else>
           <component
@@ -286,7 +274,6 @@ const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
   min-width: 0;
 }
 
-/* A side's range under the fields (ticket 0978): the TextField card's error line. */
 .frame-size__range {
   display: flex;
   gap: var(--space-6);
@@ -340,7 +327,6 @@ const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
   min-height: var(--panel-item-height);
 }
 
-/* A square with the edge this cell moves ruled thick. */
 .frame-size__glyph {
   box-sizing: border-box;
   flex: none;
@@ -392,8 +378,7 @@ const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
   visibility: hidden;
 }
 
-/* The − | + pair is one joined control (Stepper card): the halves share a square seam, the outer ends take the buttons'
- * `radius-md`. Each half is shaped by its own class, as each button sits in its own Tooltip wrapper (ticket 0878). */
+/* Each half is shaped by its own class, as each button sits in its own Tooltip wrapper. */
 .frame-size__pair {
   display: flex;
   flex: none;
@@ -423,8 +408,7 @@ const edgeNameCut = useLabelsThatFit(edgesEl, () => t.value.frame.edgeName)
   background: var(--surface);
 }
 
-/* Touch (ticket 0933): each half is `touch-target` wide and its hit area is its own box, as tall as the row, so neither
- * half's pad lies over the other's drawing (the 44px pad of controls.css, centred, made + take the middle of −). */
+/* Each half's hit area is its own box: the centred 44px pad of controls.css would make + take the middle of −. */
 @media (pointer: coarse) {
   .frame-size__cell :deep(.frame-size__step) {
     width: var(--touch-target);

@@ -19,9 +19,6 @@ import ConvertPictureStep from './ConvertPictureStep.vue'
 import ConvertStepFooter from './ConvertStepFooter.vue'
 import ConvertStepPanel from './ConvertStepPanel.vue'
 
-// Convert image as an App page (tickets 0756, 1353; ADR 0086; ConvertImage card D1): six steps, the picture or the beads
-// at the left, the current step's panel at the right, the step footer under both (a phone's panel: a folding sheet under
-// the picture). Escape asks to leave. A step's Step info (ticket 1388) opens over it through the registry (AppDialogs).
 const props = defineProps<{
   wizard: ConvertImageWizard
   stepInfo: ConvertStepInfo
@@ -36,10 +33,9 @@ const { wizard } = props
 provideConvertImageWizard(wizard)
 
 const rootEl = ref<HTMLElement>()
-// The layout follows the page's own size on every resize and turn (DS-4); with no size yet it is the Desktop's.
+// By the page's own size, on every resize and turn; with no size yet it is the Desktop's.
 const { width: pageWidth, height: pageHeight } = useElementSize(rootEl, { box: 'border-box' })
 const layout = computed(() => convertLayoutFor(pageWidth.value, pageHeight.value))
-/** Each step's settings. */
 const PANELS: Record<ConvertStep, Component> = {
   picture: ConvertPictureStep,
   crop: ConvertCropStep,
@@ -55,7 +51,7 @@ useOverlayLayer({ isOpen: () => true, root: () => rootEl.value, close: () => emi
 onMounted(() => rootEl.value?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true }))
 
 const panel = ref<InstanceType<typeof ConvertStepPanel>>()
-/** Grid's Step info, opened by itself, hands focus to the panel's first control once it has gone (Modal card). */
+/** Grid's Step info, opened by itself, hands focus to the panel's first control once it has gone. */
 watch(
   () => props.stepInfo.asked,
   async (now, before) => {
@@ -65,21 +61,18 @@ watch(
   },
 )
 
-// --- Ways in: Paste (the button and Ctrl/Cmd+V) and a drop ---------------------------------------------------------
-
 async function pasteFromClipboard() {
   const file = await props.readClipboardImage()
   if (file) await wizard.setFile(file)
 }
 
-/** The first picture a clipboard or drop hands over, if any. */
 function pictureIn(transfer: DataTransfer | null | undefined): File | undefined {
-  // A Project file dropped on the page is Import file's (ticket 1313), not a picture.
+  // A Project file dropped on the page is Import file's, not a picture.
   const files = [...(transfer?.files ?? [])].filter((file) => !/\.openbeads$/i.test(file.name))
   return files.find((file) => file.type.startsWith('image/') || file.type === '') ?? files[0]
 }
 
-// Ctrl/Cmd+V anywhere on the page: a picture on the clipboard is taken; text pastes into a field as usual.
+// Anywhere on the page: a picture on the clipboard is taken; text pastes into a field as usual.
 function onPaste(event: ClipboardEvent) {
   const file = pictureIn(event.clipboardData)
   if (!file) return
@@ -90,7 +83,7 @@ onMounted(() => document.addEventListener('paste', onPaste))
 onBeforeUnmount(() => document.removeEventListener('paste', onPaste))
 
 const dropping = ref(false)
-// Its own look is for a picture; any other file dragged over is Import file's veil (ticket 1313).
+// This look is for a picture; any other file dragged over is Import file's veil.
 const carriesFiles = (event: DragEvent) =>
   [...(event.dataTransfer?.types ?? [])].includes('Files') && (!event.dataTransfer?.items?.length || [...event.dataTransfer.items].some((item) => item.type.startsWith('image/')))
 function onDragOver(event: DragEvent) {
@@ -144,8 +137,6 @@ const dropLimits = computed(() => imageLimitsText(locale.value, words.value.drop
 </template>
 
 <style scoped>
-/* The picture and the panel, the step footer across under both. It fills the canvas box between the strip and the
- * bottom of the window. */
 .convert-page {
   position: relative;
   display: flex;
@@ -181,7 +172,6 @@ const dropLimits = computed(() => imageLimitsText(locale.value, words.value.drop
   }
 }
 
-/* A picture dragged over the page: the drop look over all of it. */
 .convert-page__dropping {
   position: absolute;
   inset: var(--space-12);
@@ -207,7 +197,6 @@ const dropLimits = computed(() => imageLimitsText(locale.value, words.value.drop
   color: var(--muted);
 }
 
-/* A phone in portrait: the sheet under the picture. */
 .convert-page[data-layout='phone'] .convert-page__main {
   flex-direction: column;
 }

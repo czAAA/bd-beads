@@ -9,13 +9,10 @@ import MarginFrameIdentity from './MarginFrameIdentity.vue'
 import { frameEstimate, frameSizeWords } from './frameEstimate'
 import type { FrameActions } from './frameActions'
 
-// The title block's facts on a tablet's expanded sheet (MarginSheet card, Expanded on an iPad; ticket 1277): a stack in
-// the left rail or one line in the top band, each on a single line cut with "…", its pencil always in it. It only asks.
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: FrameActions
-  /** One line, in the top band of a wide Frame. */
   line?: boolean
 }>()
 
@@ -45,8 +42,8 @@ const estimate = computed(() => frameEstimate(t.value, locale.value, props.proje
   white-space: nowrap;
 }
 
-/* A row each across the rail, tall enough that no two chips' hit areas overlap. A chip is as wide as its words need:
- * a row sized by its content would cut them short. */
+/* Tall enough that no two chips' hit areas overlap. A chip is as wide as its words need: a row sized by its content
+   would cut them short. */
 .margin-tablet-facts > * {
   min-width: 0;
 }
@@ -66,7 +63,7 @@ const estimate = computed(() => frameEstimate(t.value, locale.value, props.proje
   line-height: var(--space-24);
 }
 
-/* One line, in the top band: every part gives way before one leaves it. */
+/* Every part gives way before one leaves the line. */
 .margin-tablet-facts--line {
   flex-direction: row;
   align-items: center;
@@ -74,7 +71,7 @@ const estimate = computed(() => frameEstimate(t.value, locale.value, props.proje
   gap: var(--space-8);
 }
 
-/* The names give way: the Technique and the sizes are short and stay whole, the band scrolling past that. */
+/* The Technique and the sizes are short and stay whole, the band scrolling past that. */
 .margin-tablet-facts--line > * {
   flex: 0 1 auto;
 }

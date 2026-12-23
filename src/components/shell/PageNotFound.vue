@@ -3,9 +3,8 @@ import { useI18n } from '../../i18n/useI18n'
 import AppButton from '../ui/AppButton.vue'
 import AppMessage from '../ui/AppMessage.vue'
 
-// An address with no page (ticket 1053), such as a language code the app has none for (`/de/`): a full-page Message
-// (Message card) whose one action leads to the Homepage at the main address. The host shows it for every missing
-// page (`404.html`, `not_found_handling` in wrangler.jsonc).
+// Shown for every missing page (`404.html`, `not_found_handling` in wrangler.jsonc), such as a language code the app
+// has none for (`/de/`).
 defineProps<{ homepage: string }>()
 const { t } = useI18n()
 </script>

@@ -8,19 +8,16 @@ import ConvertSectionHead from './ConvertSectionHead.vue'
 import FoundColorRow from './FoundColorRow.vue'
 import FoundColorsHeader from './FoundColorsHeader.vue'
 
-// Step 6's panel (ConvertImage card D1, ticket 1353): a row per bead color the found colors become, one Change open at a
-// time. The list ticket 1356 finishes.
 const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard)
 
-/** The colors the beads use, and how many found colors are empty when any are. */
 const summary = computed(() => {
   const empty = wizard.emptyColorCount.value
   return [plural(locale.value, wizard.usedColorCount.value, words.value.colorsCount), ...(empty > 0 ? [fillBlanks(words.value.emptyCount, { n: empty })] : [])].join(' · ')
 })
 
-/** The one row whose Remap picker is open, by a found color it joins, so it stays open when a pick joins it to another. */
+/** By a found color it joins, so the picker stays open when a pick joins the row to another. */
 const remapping = ref<string>()
 </script>
 
@@ -50,7 +47,6 @@ const remapping = ref<string>()
   color: var(--muted);
 }
 
-/* The found-colors table: its heading row and rows take their narrow columns by its width (FoundColorRow card, 0782). */
 .convert-found__table {
   container: found-colors / inline-size;
   display: flex;

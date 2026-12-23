@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// The three beads of the Loading card, swelling in turn in `accent`: alone in a wait, or beside the words of a busy
-// button or row (`compact`). With reduced motion they stand still.
 defineProps<{ compact?: boolean }>()
 </script>
 
@@ -56,7 +54,6 @@ defineProps<{ compact?: boolean }>()
   }
 }
 
-/* Reduced motion: the beads stand still. */
 @media (prefers-reduced-motion: reduce) {
   .loading__bead {
     opacity: 0.8;
