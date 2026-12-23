@@ -7,6 +7,7 @@ import {
   STORAGE_KEY,
   heldFromRecord,
   parseRecords,
+  readableSummaryOf,
   stampOf,
   summaryOf,
   unsealProject,
@@ -225,10 +226,7 @@ export async function copyOldLibrary(db: IDBDatabase): Promise<void> {
   try {
     for (const [id, record] of parseRecords(raw)) {
       const stored = stampOf(record)
-      entries.set(id, {
-        stored,
-        summary: projectSummaryOf(JSON.parse(stored)),
-      })
+      entries.set(id, { stored, summary: readableSummaryOf(stored) })
     }
   } catch {
     return
@@ -273,27 +271,19 @@ export async function takeInOldLibrary(db: IDBDatabase): Promise<string[]> {
   const changed: {
     id: string
     stored: string
-    summary: ProjectSummary | undefined
+    summary: ProjectSummary
   }[] = []
   for (const [id, record] of entries) {
     const stored = stampOf(record)
     projects[id] = digestOf(stored)
     if (remembered[id] === projects[id]) continue
-    try {
-      changed.push({
-        id,
-        stored,
-        summary: projectSummaryOf(JSON.parse(stored)),
-      })
-    } catch {
-      // A Project of the old library that can't be read is left out.
-    }
+    const summary = readableSummaryOf(stored)
+    if (summary) changed.push({ id, stored, summary })
   }
   const transaction = db.transaction([PROJECTS, META], 'readwrite')
   const store = transaction.objectStore(PROJECTS)
   const written: string[] = []
   for (const { id, stored, summary } of changed) {
-    if (!summary) continue
     getRecord(store, id, (record) => {
       if (record !== undefined && !known(record)) return
       if (record?.summary && lastSaved(record.summary) >= lastSaved(summary)) return
@@ -325,7 +315,7 @@ async function heldByRecords(db: IDBDatabase, raw: string): Promise<boolean> {
     // A Project the reader leaves out (a Technique this build doesn't know) lives only in the old library.
     if (!Array.isArray(stored) || stored.length !== entries.size) return false
     for (const record of entries.values()) {
-      const summary = projectSummaryOf(JSON.parse(stampOf(record)))
+      const summary = readableSummaryOf(stampOf(record))
       if (!summary) return false
       summaries.push(summary)
     }
@@ -337,7 +327,7 @@ async function heldByRecords(db: IDBDatabase, raw: string): Promise<boolean> {
   return summaries.every((summary, index) => {
     const record = records[index]
     if (record === undefined) return true
-    return known(record) && record.summary !== null && lastSaved(record.summary) >= lastSaved(summary)
+    return known(record) && record.summary !== null && lastSaved(record.summary) >= lastSaved(summary) && readableSummaryOf(record.stored) !== undefined
   })
 }
 
@@ -437,12 +427,23 @@ export function indexedLibraryStore(connection: LibraryConnection): LibraryStore
     return channel
   }
 
+  /** Undefined for a damaged record: it is not listed and stays as it is. */
+  const heldOf = (record: LibraryRecord, keepSealed: (summary: ProjectSummary) => boolean): HeldProject | undefined => {
+    try {
+      const held = heldFromRecord(record.stored, keepSealed)
+      stamps.set(held, record.stamp)
+      return held
+    } catch {
+      return undefined
+    }
+  }
+
   const openLoaded = (keepSealed: (summary: ProjectSummary) => boolean) => {
     const projects: Project[] = []
     const sealed: SealedProject[] = []
     for (const record of loaded) {
-      const held = heldFromRecord(record.stored, keepSealed)
-      stamps.set(held, record.stamp)
+      const held = heldOf(record, keepSealed)
+      if (!held) continue
       if ('stored' in held) sealed.push(held)
       else projects.push(held)
     }
@@ -547,11 +548,8 @@ export function indexedLibraryStore(connection: LibraryConnection): LibraryStore
       const there = new Set(records.map((record) => record.id))
       const changed = records
         .filter((record) => heldStamps.get(record.id) !== record.stamp)
-        .map((record) => {
-          const fresh = heldFromRecord(record.stored, keepSealed)
-          stamps.set(fresh, record.stamp)
-          return fresh
-        })
+        .map((record) => heldOf(record, keepSealed))
+        .filter((fresh) => fresh !== undefined)
       const gone = [...heldStamps.keys()].filter((id) => !there.has(id) && (named === undefined || named.has(id)))
       return { changed, gone } satisfies Reread
     },
