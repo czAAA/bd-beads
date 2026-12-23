@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../testUtils/styleSources'
 
 /** Every value in design-values.css (and so in its copy at the top of the design system's bundle.css) is still used by
  * the app (ticket 1368). */
@@ -50,8 +51,7 @@ const PENDING: Record<string, string> = {}
 const read = (path: string) => readFileSync(join(repo, path), 'utf8')
 /** A source less its comments. HTML's are cut by splitting: a single regex pass can leave a new `<!--` behind. */
 const uncommented = (source: string) =>
-  source
-    .replace(/\/\*[\s\S]*?\*\//g, '')
+  withoutComments(source)
     .split('<!--')
     .map((part, index) => (index === 0 ? part : part.slice(part.indexOf('-->') + 3)))
     .join('')

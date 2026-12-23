@@ -3,7 +3,7 @@ import { beadsFromColors, type Rect } from './canvas'
 import type { FrameRef } from './grid'
 import { canvasRectCentre } from './sheets'
 import { weaveOf } from './layerWeave'
-import { newLayerId, withCanvas, withFrameFields, withLayer, firstFrameId, frameById } from './layerRecord'
+import { layerIds, withCanvas, withFrameFields, withLayer, firstFrameId, frameById } from './layerRecord'
 import { normalizeMakerName } from './makerName'
 import { codesOfColors, defaultPalette, defaultPaletteIds, type PaletteCodes, type PaletteIds } from './palette'
 import { lettersOfPalette } from './paletteEdits'
@@ -55,7 +55,7 @@ export function createProject(input: CreateProjectInput): Project {
     ...(input.background !== undefined ? { background: input.background } : {}),
     beads: {},
   }
-  const ids = { canvas: newLayerId(), frame: newLayerId() }
+  const ids = { canvas: layerIds.canvas(), frame: layerIds.frame() }
   const canvas = { id: ids.canvas, name, ...layer, orientation: startOrientation(created.technique) }
   // The Frame starts on the Canvas's first positions, from then on on its own.
   const frame = dimensions && { id: ids.frame, ...layer, columns: dimensions.columns, rows: dimensions.rows, angle: canvas.orientation, centre: canvasRectCentre({ layers: [canvas] }, { row: 0, column: 0, ...dimensions }), rowProgress: 0 }

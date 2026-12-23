@@ -1,11 +1,12 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../testUtils/styleSources'
 
 /** contrast.css (ticket 160) names component classes, so every class it names must still be one some component
  * draws. */
 const here = __dirname
-const sheet = readFileSync(join(here, 'contrast.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const sheet = withoutComments(readFileSync(join(here, 'contrast.css'), 'utf8'))
 
 function vueSources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>

@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../testUtils/styleSources'
 import { HANDLE_HOT_DISC_ALPHA, HANDLE_PX } from './handleSizes'
 
 const repo = resolve(__dirname, '../..')
-const read = (path: string) => readFileSync(resolve(repo, path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const read = (path: string) => withoutComments(readFileSync(resolve(repo, path), 'utf8'))
 const declared = (path: string) => new Map([...read(path).matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]))
 const sheets = ['src/styles/design-values.css', 'docs/design/system/components/bundle.css'].map((path) => [path, declared(path)] as const)
 const families = Object.values(JSON.parse(read('docs/design/system/tokens.json')) as Record<string, { tokens?: { name: string; value: string }[] }>)

@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../testUtils/styleSources'
 
 // `elevation-float` (ticket 1063) is one shadow in two forms: a `box-shadow` list for the Tool pill and a `filter` for
 // the Radial toolbox, which is not a box. CSS cannot make one from the other, so this keeps them the same shadow.
 const repo = resolve(__dirname, '../..')
-const read = (path: string) => readFileSync(resolve(repo, path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const read = (path: string) => withoutComments(readFileSync(resolve(repo, path), 'utf8'))
 
 type Theme = 'light' | 'dark' | 'contrast'
 const THEMES: Theme[] = ['light', 'dark', 'contrast']

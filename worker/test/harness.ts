@@ -110,6 +110,18 @@ async function migrate(db: D1, dir: string): Promise<void> {
   }
 }
 
+/** Stands in for the Rate Limiting binding and never starts over: Miniflare's own forgets every count when the clock's
+ * minute turns (ticket 1464). */
+const RATE_LIMITER = `export default ({ limit }) => {
+  const counts = new Map()
+  return {
+    async limit({ key }) {
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+      return { success: counts.get(key) <= limit }
+    },
+  }
+}`
+
 /** Call `dispose` when done. */
 export async function startWorker(options: StartOptions = {}): Promise<RunningWorker> {
   const config: WranglerEnvironment = unstable_readConfig({ config: join(root, 'wrangler.jsonc'), env: options.env ?? 'dev' })
@@ -120,54 +132,57 @@ export async function startWorker(options: StartOptions = {}): Promise<RunningWo
   writeFileSync(join(assetsDir, 'index.html'), '<!doctype html><title>app</title>')
   const outbound: Outbound[] = []
   const logs: string[] = []
+  const limits = {
+    ...Object.fromEntries((config.ratelimits ?? []).map((rule) => [rule.name, rule.simple])),
+    ...options.ratelimits,
+  }
   const miniflare = new Miniflare({
-    modules: true,
-    script: await bundle(options.entry ?? 'worker'),
-    compatibilityDate: config.compatibility_date,
-    compatibilityFlags: config.compatibility_flags,
-    bindings: Object.fromEntries(
-      Object.entries({
-        ...vars,
-        ...TEST_LEVELS,
-        ...options.vars,
-        ...(options.brokenDatabase ? { [options.brokenDatabase]: 'not a database' } : {}),
-      }).filter(([, value]) => value !== undefined),
-    ),
-    d1Databases: Object.fromEntries(databases.map((db) => [db.binding, db.database_name ?? db.binding])),
-    r2Buckets: Object.fromEntries(config.r2_buckets.map((bucket) => [bucket.binding, bucket.bucket_name ?? bucket.binding])),
-    ratelimits: Object.fromEntries(
-      Object.entries({
-        ...Object.fromEntries((config.ratelimits ?? []).map((rule) => [rule.name, rule.simple])),
-        ...options.ratelimits,
-      }).map(([name, simple], index) => [
-        name,
-        { namespace_id: String(index + 1), simple },
-      ]),
-    ),
-    assets: {
-      directory: assetsDir,
-      binding: config.assets?.binding,
-      routerConfig: {
-        has_user_worker: true,
-        invoke_user_worker_ahead_of_assets: false,
-        static_routing: { user_worker: Array.isArray(config.assets?.run_worker_first) ? config.assets.run_worker_first : [] },
-      },
-    },
     handleRuntimeStdio(stdout: Readable, stderr: Readable) {
       for (const stream of [stdout, stderr]) {
         stream.on('data', (chunk: Buffer) => logs.push(...String(chunk).split('\n').filter(Boolean)))
       }
     },
-    outboundService: async (request: MiniflareRequest) => {
-      const call = {
-        url: request.url,
-        method: request.method,
-        headers: Object.fromEntries(request.headers),
-        body: await request.text(),
-      }
-      outbound.push(call)
-      return options.reply ? options.reply(call) : new Response('{}')
-    },
+    workers: [
+      {
+        modules: true,
+        script: await bundle(options.entry ?? 'worker'),
+        compatibilityDate: config.compatibility_date,
+        compatibilityFlags: config.compatibility_flags,
+        bindings: Object.fromEntries(
+          Object.entries({
+            ...vars,
+            ...TEST_LEVELS,
+            ...options.vars,
+            ...(options.brokenDatabase ? { [options.brokenDatabase]: 'not a database' } : {}),
+          }).filter(([, value]) => value !== undefined),
+        ),
+        d1Databases: Object.fromEntries(databases.map((db) => [db.binding, db.database_name ?? db.binding])),
+        r2Buckets: Object.fromEntries(config.r2_buckets.map((bucket) => [bucket.binding, bucket.bucket_name ?? bucket.binding])),
+        wrappedBindings: Object.fromEntries(
+          Object.entries(limits).map(([name, { limit }]) => [name, { scriptName: 'rate-limiter', bindings: { limit } }]),
+        ),
+        assets: {
+          directory: assetsDir,
+          binding: config.assets?.binding,
+          routerConfig: {
+            has_user_worker: true,
+            invoke_user_worker_ahead_of_assets: false,
+            static_routing: { user_worker: Array.isArray(config.assets?.run_worker_first) ? config.assets.run_worker_first : [] },
+          },
+        },
+        outboundService: async (request: MiniflareRequest) => {
+          const call = {
+            url: request.url,
+            method: request.method,
+            headers: Object.fromEntries(request.headers),
+            body: await request.text(),
+          }
+          outbound.push(call)
+          return options.reply ? options.reply(call) : new Response('{}')
+        },
+      },
+      { name: 'rate-limiter', modules: true, script: RATE_LIMITER },
+    ],
   })
   await miniflare.ready
   for (const db of databases) await migrate(await miniflare.getD1Database(db.binding), db.migrations_dir ?? '')

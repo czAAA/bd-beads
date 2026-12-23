@@ -3,6 +3,8 @@ import { afterEach, beforeEach, vi } from 'vitest'
 // Page tests share one jsdom and module cache per worker (ticket 420): empty the cache first, then import what setup
 // shares with tests.
 vi.resetModules()
+// Here and not in the `page` project's setup files: it sets the layer ids on the module the tests then import.
+await import('./unitSetup')
 const { config, disableAutoUnmount, enableAutoUnmount } = await import('@vue/test-utils')
 const { browserDevicePreferences } = await import('./services/devicePreferences')
 const { installSurfaceLayout } = await import('./testUtils/surfaceLayout')

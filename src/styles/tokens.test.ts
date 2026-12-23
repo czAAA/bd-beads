@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../testUtils/styleSources'
 
 const repo = resolve(__dirname, '../..')
 const read = (path: string) => readFileSync(resolve(repo, path), 'utf8')
@@ -22,7 +23,7 @@ interface TokensJson {
 type Theme = 'light' | 'dark' | 'contrast'
 
 const tokens = JSON.parse(read('docs/design/system/tokens.json')) as TokensJson
-const css = read('src/styles/tokens.css').replace(/\/\*[\s\S]*?\*\//g, '')
+const css = withoutComments(read('src/styles/tokens.css'))
 
 /** The custom properties declared in the first rule whose selector list contains `selector`. */
 function declarations(selector: string): Map<string, string> {

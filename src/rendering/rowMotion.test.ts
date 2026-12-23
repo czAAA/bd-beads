@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../testUtils/styleSources'
 import { GLINT_COLOR, ROW_MOTION, easeStandard, glintMs, glintWash } from './rowMotion'
 
-const css = readFileSync(resolve(__dirname, '../../src/styles/design-values.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const css = withoutComments(readFileSync(resolve(__dirname, '../../src/styles/design-values.css'), 'utf8'))
 /** Every value a custom property is given in design-values.css, in order: one per theme block that sets it. */
 const valuesOf = (name: string) => [...css.matchAll(new RegExp(`${name}:\\s*([^;]+);`, 'g'))].map(([, value]) => value.trim())
 const ms = (name: string) => parseFloat(valuesOf(name)[0]!)

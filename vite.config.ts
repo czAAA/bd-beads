@@ -24,8 +24,6 @@ const BROWSER_TESTS = '**/*.browser.test.ts'
 /** The browser tests that need a touch screen (ticket 0962): `*.touch.browser.test.ts`, in a page of their own with
  * Playwright's `hasTouch`, as turning touch emulation off again left the shared page with no pointer at all on CI. */
 const TOUCH_BROWSER_TESTS = '**/*.touch.browser.test.ts'
-/** How long a browser test may take, in ms. */
-const BROWSER_TEST_TIMEOUT_MS = 30_000
 const browserTestsOn = (): boolean => {
   const mode = process.env.BD_BROWSER_TESTS
   if (mode === '0') return false
@@ -82,9 +80,9 @@ export default defineConfig(({ mode }) => ({
     },
   },
   test: {
-    // Generous on purpose: a shared CI runner can be several times slower than a dev machine, and a healthy test
-    // finishes in milliseconds either way, so this only ever matters on a bad day.
-    testTimeout: 15000,
+    // Generous on purpose: a shared CI runner, or a Mac several sessions test on, can be many times slower than a free
+    // one, and a healthy test finishes far sooner either way, so this only ever matters on a bad day.
+    testTimeout: 30_000,
     // By the machine (vite.workers.ts): two where more exhausted the memory (8GB, no swap) and got the run killed, more
     // on a capable one. `BD_TEST_WORKERS` sets the count by hand, as CI does. The browser tests take the same count.
     maxWorkers: testWorkers(thisMachine(), process.env.BD_TEST_WORKERS),
@@ -119,7 +117,7 @@ export default defineConfig(({ mode }) => ({
           // `npm run test:related` sets SKIP_APP_TESTS: the App imports everything, so `vitest related` would pull in
           // every App.*.test.ts (ticket 418, docs/testing.md).
           exclude: [...configDefaults.exclude, BROWSER_TESTS, ...(process.env.SKIP_APP_TESTS ? ['src/App.test.ts', 'src/App.*.test.ts'] : [])],
-          setupFiles: ['./src/unitSetup.ts', './src/testSetup.ts'],
+          setupFiles: ['./src/testSetup.ts'],
         },
       },
       ...(browserTestsOn()
@@ -130,9 +128,6 @@ export default defineConfig(({ mode }) => ({
               extends: true as const,
               test: {
                 name: 'browser',
-                // Twice the suite's limit: a CI runner plays three pages on four cores (ci.yml), and a test that
-                // lays a component out at every zoom took 9 to 12 s there (ticket 1143).
-                testTimeout: BROWSER_TEST_TIMEOUT_MS,
                 include: [BROWSER_TESTS],
                 exclude: [...configDefaults.exclude, TOUCH_BROWSER_TESTS],
                 setupFiles: ['./src/browserSetup.ts'],
@@ -145,7 +140,6 @@ export default defineConfig(({ mode }) => ({
               extends: true as const,
               test: {
                 name: 'browser-touch',
-                testTimeout: BROWSER_TEST_TIMEOUT_MS,
                 include: [TOUCH_BROWSER_TESTS],
                 setupFiles: ['./src/browserSetup.ts'],
                 browser: { enabled: true, headless: true, screenshotFailures: false,
@@ -157,7 +151,7 @@ export default defineConfig(({ mode }) => ({
       {
         // The backend Worker (ticket 71): its tests start workerd through Miniflare, so they run in Node, no DOM.
         extends: true,
-        test: { name: 'worker', environment: 'node', globals: false, include: ['worker/**/*.test.ts'], testTimeout: 30000 },
+        test: { name: 'worker', environment: 'node', globals: false, include: ['worker/**/*.test.ts'] },
       },
     ],
   },

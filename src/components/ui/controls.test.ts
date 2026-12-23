@@ -14,6 +14,7 @@ import { TOOLTIP_HOLD_MS } from '../../domain/hold'
 import { closePanel } from '../../testUtils/pill'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { fakeTimers } from '../../testUtils/fakeClock'
+import { withoutComments } from '../../testUtils/styleSources'
 
 describe('AppButton', () => {
   it.each(['primary', 'secondary', 'in-box', 'toolbox', 'text', 'danger', 'link'] as const)('draws the %s variant', (variant) => {
@@ -510,7 +511,7 @@ describe('the controls follow the interaction rules and use only tokens', () => 
   const files = ['AppButton', 'IconButton', 'AppTooltip']
   const styleOf = (name: string) => {
     const source = readFileSync(resolve(__dirname, `${name}.vue`), 'utf8')
-    return /<style scoped>([\s\S]*)<\/style>/.exec(source)![1].replace(/\/\*[\s\S]*?\*\//g, '')
+    return withoutComments(/<style scoped>([\s\S]*)<\/style>/.exec(source)![1])
   }
 
   it.each(files)('%s hovers only with a fine pointer', (name) => {
