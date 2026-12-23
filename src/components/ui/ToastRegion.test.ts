@@ -23,7 +23,7 @@ function mountInBox(props: { clearOfPanel: boolean }) {
     await nextTick()
     await nextTick()
   }
-  return { wrapper, region, show }
+  return { region, show }
 }
 
 afterEach(() => {
@@ -32,20 +32,18 @@ afterEach(() => {
 
 describe('ToastRegion (ticket 0859)', () => {
   it('drops the toasts under an open panel over their corner', async () => {
-    const { wrapper, region, show } = mountInBox({ clearOfPanel: true })
+    const { region, show } = mountInBox({ clearOfPanel: true })
     await show()
 
     expect(region.classList).toContain('toast-region--below-panel')
     expect(region.style.getPropertyValue('--toasts-below')).not.toBe('')
-    wrapper.unmount()
   })
 
   it('keeps its place with no panel open', async () => {
-    const { wrapper, region, show } = mountInBox({ clearOfPanel: false })
+    const { region, show } = mountInBox({ clearOfPanel: false })
     await show()
 
     expect(region.classList).not.toContain('toast-region--below-panel')
-    wrapper.unmount()
   })
 
   it('starts the toasts under the save ring only while it shows (ticket 1111)', () => {
@@ -65,7 +63,6 @@ describe('ToastRegion (ticket 0859)', () => {
     expect(second).toHaveBeenCalledOnce()
     expect(first).not.toHaveBeenCalled()
     expect(wrapper.emitted('dismiss')).toEqual([['frame-stays']])
-    wrapper.unmount()
   })
 
   it('draws an action with an address as a link, which closes the toast as it leaves (ticket 1048)', async () => {
@@ -79,7 +76,6 @@ describe('ToastRegion (ticket 0859)', () => {
     await link.trigger('click')
     expect(reload).not.toHaveBeenCalled()
     expect(wrapper.emitted('dismiss')).toEqual([['update-ready']])
-    wrapper.unmount()
   })
 
   it('draws "Update ready"\'s Version and what it brings after the name, and plain text otherwise (ticket 1048)', () => {
@@ -87,7 +83,6 @@ describe('ToastRegion (ticket 0859)', () => {
     const wrapper = mount(ToastRegion, { props: { toasts: [update, saved] }, attachTo: document.body })
     expect(wrapper.get('[data-testid="update-ready"] [data-testid="update-version"]').text()).toBe('2.2.0')
     expect(wrapper.get('[data-testid="saved-file"] .app-message__text').text()).toBe('Saved to Downloads: sunflower.png')
-    wrapper.unmount()
   })
 })
 
@@ -130,14 +125,12 @@ describe('"Update ready"\'s list of what waits (ticket 1091)', () => {
     expect(wrapper.find('[data-testid="update-list"]').exists()).toBe(false)
     expect(leave).not.toHaveBeenCalled()
     expect(wrapper.emitted('dismiss')).toBeUndefined()
-    wrapper.unmount()
   })
 
   it('has no link to the rest when the list holds every note', async () => {
     const wrapper = mount(ToastRegion, { props: { toasts: [updateToast(2)] }, attachTo: document.body })
     await toggle(wrapper).trigger('click')
     expect(wrapper.find('[data-testid="update-more"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('links to the rest on What\'s new when more wait, leaving as What\'s new\'s link did', async () => {
@@ -151,7 +144,6 @@ describe('"Update ready"\'s list of what waits (ticket 1091)', () => {
     await more.trigger('click')
     expect(leave).toHaveBeenCalledOnce()
     expect(wrapper.emitted('dismiss')).toEqual([['update-ready']])
-    wrapper.unmount()
   })
 
   it('shows a newer Build\'s toast closed', async () => {
@@ -160,6 +152,5 @@ describe('"Update ready"\'s list of what waits (ticket 1091)', () => {
     await wrapper.setProps({ toasts: [updateToast(5)] })
     expect(toggle(wrapper).attributes('aria-expanded')).toBe('false')
     expect(wrapper.find('[data-testid="update-list"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 })

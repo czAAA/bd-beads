@@ -107,7 +107,6 @@ describe('opening the editor (ticket 0716)', () => {
     await wrapper.get('[data-testid="project-deleted"] [data-testid="message-close"]').trigger('click')
     await flushPromises()
     expect(localStorage.getItem('openbeads:since-file')).toContain(bracelet.id)
-    wrapper.unmount()
   })
 
   it('never opens a Project over the size gate at load, and warns before opening it from Saved Projects', async () => {
@@ -231,7 +230,6 @@ describe('opening the editor (ticket 0716)', () => {
 
     expect(document.querySelector('[role="alertdialog"]')).toBeNull()
     expect(wrapper.get('[data-testid="pill-tool-paint"]').attributes('aria-disabled')).toBeUndefined()
-    wrapper.unmount()
   })
 
   it('opens the Projects library from the dialog to pick another Project, the Canvas staying read-only', async () => {
@@ -248,6 +246,5 @@ describe('opening the editor (ticket 0716)', () => {
     expect(document.querySelector('[role="alertdialog"]')).toBeNull()
     expect(wrapper.find('[data-testid="project-list"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="pill-tool-paint"]').attributes('aria-disabled')).toBe('true')
-    wrapper.unmount()
   })
 })

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { CANVAS_HOLD_MS } from './domain/hold'
 import { mountWithProject } from './testUtils/seedProject'
@@ -12,11 +12,6 @@ import ProjectSurface from './components/canvas/ProjectSurface.vue'
 // The Radial toolbox's wiring (ticket 1064, spec 1072): a right click on the Canvas reaches the ring's flow, and a pick
 // reaches the handler its own control calls. The ring's places are in radialToolbox, what a pick does in
 // useRadialToolboxFlow, its look and events in RadialToolbox, the press outside in App.overlays.
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 type Mounted = Awaited<ReturnType<typeof mountWithProject>>
 const ring = (wrapper: Mounted) => wrapper.get('[data-testid="radial-toolbox"]')
@@ -35,7 +30,6 @@ describe('the Radial toolbox', () => {
 
     expect(toolState(wrapper, 'erase').pressed).toBe(true)
     expect(ring(wrapper).isVisible()).toBe(false)
-    wrapper.unmount()
   })
 
   it('a recent colour, Pick color from Canvas and Redo from the ring each reach their own control\'s handler', async () => {
@@ -74,7 +68,6 @@ describe('the Radial toolbox', () => {
     expect(beadColor(wrapper, 6)).toBeNull()
     await pick('redo')
     expect(beadColor(wrapper, 6)).toBe(first)
-    wrapper.unmount()
   })
 
   it('the ring and the Canvas strip open the Projects library page on the Shelf (tickets 1293, 1314)', async () => {
@@ -92,7 +85,6 @@ describe('the Radial toolbox', () => {
     await wrapper.get('[data-testid="strip-shelf"]').trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="shelf-empty"]').exists()).toBe(true)
-    wrapper.unmount()
   })
 
   it('a right click in the corner of the screen opens the whole ring on the screen, and the pressed bead keeps its outline until the ring closes (ticket 1076)', async () => {
@@ -112,7 +104,6 @@ describe('the Radial toolbox', () => {
     await surface.trigger('pointerup', { ...corner, button: 2, buttons: 0, isPrimary: true })
     expect(ring(wrapper).isVisible()).toBe(true)
     expect(ring(wrapper).attributes('style')).toContain(`left: ${window.innerWidth - 120}px; top: ${window.innerHeight - 120}px`)
-    wrapper.unmount()
   })
 
   it('a second right click on the Canvas moves the open ring there, and draws nothing (ticket 1147)', async () => {
@@ -128,7 +119,6 @@ describe('the Radial toolbox', () => {
     expect(second.on).not.toEqual(first.on)
     expect(second.style).not.toEqual(first.style)
     expect(beadColor(wrapper, 200)).toBeNull()
-    wrapper.unmount()
   })
 
   it('a hold on the Canvas opens the ring and places no bead (ticket 1065)', async () => {
@@ -140,7 +130,6 @@ describe('the Radial toolbox', () => {
     // The press's bead was taken back with no Undo step.
     expect(beadColor(wrapper, 40)).toBeNull()
     expect(ring(wrapper).get('[data-testid="radial-undo"]').attributes('aria-disabled')).toBe('true')
-    wrapper.unmount()
   })
 
   it('a still hold while Pick color from Canvas waits takes nothing, and the pick goes on waiting (ticket 1268)', async () => {
@@ -153,7 +142,6 @@ describe('the Radial toolbox', () => {
     await flushPromises()
     expect(ring(wrapper).isVisible()).toBe(true)
     expect(picking()).toBe(true)
-    wrapper.unmount()
   })
 
   /** Holds a finger inside an area while it wobbles over half a bead, less than the drag slop away, so the area steps
@@ -195,7 +183,6 @@ describe('the Radial toolbox', () => {
     await wobblyHold(wrapper, top, () => expect(marked()).not.toEqual(selected))
     expect(ring(wrapper).isVisible()).toBe(true)
     expect(marked()).toEqual(selected)
-    wrapper.unmount()
   })
 
   it('a hold inside the Mirror\'s Area in Mirror mode opens the ring and leaves the Area as it was (ticket 1084)', async () => {
@@ -211,6 +198,5 @@ describe('the Radial toolbox', () => {
     await wobblyHold(wrapper, top, () => expect(drawn()).not.toEqual(area))
     expect(ring(wrapper).isVisible()).toBe(true)
     expect(drawn()).toEqual(area)
-    wrapper.unmount()
   })
 })

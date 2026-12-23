@@ -18,7 +18,6 @@ const steps = (wrapper: ReturnType<typeof bar>) => wrapper.findAll('[data-testid
 const where = (wrapper: ReturnType<typeof bar>) => steps(wrapper).map((step) => step.attributes('style'))
 
 beforeEach(() => {
-  localStorage.clear()
   vi.useFakeTimers()
 })
 afterEach(() => vi.useRealTimers())

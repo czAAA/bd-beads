@@ -50,7 +50,6 @@ describe('ProjectSurface drawn larger by CSS zoom (ticket 1071)', () => {
     const { wrapper, surface } = await mountSurface()
     await surface.trigger('pointerdown', { ...onScreen(7, 12), pointerType: 'mouse', button: 0, buttons: 1 })
     expect(wrapper.emitted('cell-primary-down')?.[0]).toEqual([7, 12, FRAME_ID])
-    wrapper.unmount()
   })
 
   it('tells where a bead is on screen, where a press on it lands', async () => {
@@ -58,7 +57,6 @@ describe('ProjectSurface drawn larger by CSS zoom (ticket 1071)', () => {
     const exposed = wrapper.vm as unknown as { beadOnScreen: (at: { row: number; column: number }) => { x: number; y: number } }
     const { clientX, clientY } = onScreen(7, 12)
     expect(exposed.beadOnScreen({ row: 7, column: 12 })).toEqual({ x: clientX, y: clientY })
-    wrapper.unmount()
   })
 
   it('moves the canvas by the drag in its own px', async () => {
@@ -66,20 +64,17 @@ describe('ProjectSurface drawn larger by CSS zoom (ticket 1071)', () => {
     await surface.trigger('pointerdown', { clientX: 300, clientY: 300, button: 0, buttons: 1 })
     await surface.trigger('pointermove', { clientX: 330, clientY: 285, buttons: 1 })
     expect(wrapper.emitted('pan')).toEqual([[20, -10]])
-    wrapper.unmount()
   })
 
   it('zooms about the point under the pointer, in its own px', async () => {
     const { wrapper, surface } = await mountSurface()
     surface.element.dispatchEvent(new WheelEvent('wheel', { deltaY: -10, ctrlKey: true, clientX: AT.left + 150, clientY: AT.top + 90, bubbles: true, cancelable: true }))
     expect((wrapper.emitted('zoom-by') as [number, { x: number; y: number }][])[0]![1]).toEqual({ x: 100, y: 60 })
-    wrapper.unmount()
   })
 
   it('draws its canvases at the size on screen, so the beads are as sharp as at zoom 1', async () => {
     const { wrapper } = await mountSurface()
     const canvas = wrapper.get<HTMLCanvasElement>('[data-testid="project-surface-cells"]').element
     expect({ width: canvas.width, height: canvas.height }).toEqual({ width: OWN.width * ZOOM, height: OWN.height * ZOOM })
-    wrapper.unmount()
   })
 })

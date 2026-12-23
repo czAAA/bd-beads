@@ -25,6 +25,7 @@ describe('useViewportGuard', () => {
   afterEach(() => {
     const focused = document.activeElement
     if (focused instanceof HTMLElement) focused.blur()
+    // Unmounted while the visual viewport is still stubbed: unmounting takes its listeners off that shared object.
     wrapper.unmount()
     vi.useRealTimers()
     vi.unstubAllGlobals()
@@ -68,7 +69,6 @@ describe('useViewportGuard', () => {
     window.dispatchEvent(new Event('scroll'))
     vi.advanceTimersByTime(1)
     expect(scrollTo).not.toHaveBeenCalled()
-    wrapper = mount(defineComponent({ render: () => h('div') }), { attachTo: document.body })
   })
 
   it('still puts a scrolled page back where the browser has no visual viewport', () => {

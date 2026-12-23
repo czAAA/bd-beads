@@ -137,7 +137,6 @@ describe('InfoTooltipButton (ticket 0651)', () => {
     expect(bubble.isVisible()).toBe(true)
     await tap()
     expect(bubble.isVisible()).toBe(false)
-    wrapper.unmount()
   })
 })
 
@@ -335,7 +334,6 @@ describe('AppTooltip', () => {
 
     await wrapper.trigger('keydown', { key: 'Escape' })
     expect(wrapper.get('[role="tooltip"]').isVisible()).toBe(false)
-    wrapper.unmount()
   })
 
   it('closes a click-shown tip on a press elsewhere, and shows nothing on a click of an enabled trigger', async () => {
@@ -480,7 +478,6 @@ describe('AppTooltip', () => {
       expect(pressed).toHaveBeenCalledTimes(1)
     } finally {
       vi.useRealTimers()
-      wrapper.unmount()
     }
   })
 

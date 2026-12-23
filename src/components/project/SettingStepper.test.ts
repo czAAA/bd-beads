@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { ref } from 'vue'
 import SettingStepper from './SettingStepper.vue'
@@ -6,11 +6,6 @@ import AppTooltip from '../ui/AppTooltip.vue'
 import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import { BRICK_DROP_SETTING } from '../../domain/weave'
 import type { SettingSpec } from '../../domain/settingSpec'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 /** The stepper on one setting, its value held as a parent would. */
 function mountStepper(setting: SettingSpec, start: number, props: Record<string, unknown> = {}) {

@@ -1,13 +1,8 @@
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { SignInNotice } from '../../domain/account'
 import { en } from '../../i18n/en'
 import SignInPanel from './SignInPanel.vue'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 function panel(props: { refusal?: SignInNotice; asks?: boolean; leaving?: boolean } = {}) {
   const stop = vi.fn()

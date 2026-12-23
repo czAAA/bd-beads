@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { BUILD_DATE, BUILD_VERSION } from '../data/build'
 import type { Locale } from '../domain/locale'
@@ -10,8 +10,6 @@ import { en } from '../i18n/en'
 import { ru } from '../i18n/ru'
 import { shownDay } from './whatsNew'
 import WhatsNewFold from './WhatsNewFold.vue'
-
-beforeEach(() => localStorage.clear())
 
 const note = (name: string, version: string, kind: ReleaseNoteKind, line: string): NotesFileNote => ({ name, version, date: name.slice(0, 10), kind, line })
 
@@ -132,7 +130,6 @@ describe("What's new from Update ready's link (ticket 1048)", () => {
     expect(notes).toHaveBeenCalledWith('en')
     expect(wrapper.findAll('[data-testid="homepage-whats-new-block"]')).toHaveLength(2)
     expect(room.scrollTop).toBe(320)
-    wrapper.unmount()
     room.remove()
   })
 })
@@ -195,15 +192,11 @@ describe("What's new with an update waiting (ticket 1049)", () => {
     const { updates, stops } = waitingUpdates((locale) => ({ version: '2.2.0', notes: [note('2026-12-05-0005', '2.2.0', 'new', lines[locale as 'en' | 'ru'])] }))
     const wrapper = await opened(async () => FILE, updates)
     expect(box(wrapper).get('.whats-new__line').text()).toBe(lines.en)
-    try {
-      browserDevicePreferences.get('locale').value = 'ru'
-      await flushPromises()
-      expect(stops).toEqual(['en'])
-      expect(box(wrapper).get('.whats-new__line').text()).toBe(lines.ru)
-      wrapper.unmount()
-      expect(stops).toEqual(['en', 'ru'])
-    } finally {
-      browserDevicePreferences.get('locale').value = 'en'
-    }
+    browserDevicePreferences.get('locale').value = 'ru'
+    await flushPromises()
+    expect(stops).toEqual(['en'])
+    expect(box(wrapper).get('.whats-new__line').text()).toBe(lines.ru)
+    wrapper.unmount()
+    expect(stops).toEqual(['en', 'ru'])
   })
 })

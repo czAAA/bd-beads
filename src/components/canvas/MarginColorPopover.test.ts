@@ -18,13 +18,10 @@ function setTheme(theme: 'light' | 'dark' | 'contrast') {
 
 const project = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })
 
-const mounted: ReturnType<typeof mount>[] = []
 function render(shown = project) {
   const anchor = document.createElement('button')
   document.body.append(anchor)
-  const wrapper = mount(MarginColorPopover, { props: { project: shown, frame: frameIdIn(shown), actions: spyFrameActions(), anchor }, attachTo: document.body })
-  mounted.push(wrapper)
-  return wrapper
+  return mount(MarginColorPopover, { props: { project: shown, frame: frameIdIn(shown), actions: spyFrameActions(), anchor }, attachTo: document.body })
 }
 
 async function flush() {
@@ -36,15 +33,12 @@ const picker = (wrapper: ReturnType<typeof render>) => wrapper.get('[data-testid
 const radios = (wrapper: ReturnType<typeof render>) => picker(wrapper).findAll('[role="radio"]')
 
 beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-  for (const name of ['canvasBackground', 'canvasCustomColor', 'marginColor', 'marginCustomColor', 'marginTitleBlock'] as const) localStorage.removeItem(PREFERENCES[name].key)
   setTheme('light')
   useCanvasBackground().remember(1)
   useCanvasBackground().margin.setChoice('auto')
 })
 
 afterEach(() => {
-  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
   document.body.innerHTML = ''
 })
 

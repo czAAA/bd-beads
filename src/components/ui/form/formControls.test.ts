@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent, nextTick, ref } from 'vue'
 import FieldCounter from './FieldCounter.vue'
@@ -9,8 +9,6 @@ import AppStepper from './AppStepper.vue'
 import ChipRadioGroup from './ChipRadioGroup.vue'
 import TextField from './TextField.vue'
 import { fakeMatchMedia } from '../../../testUtils/fakeMatchMedia'
-
-beforeEach(() => localStorage.setItem('openbeads:locale', 'en'))
 
 describe('FormField', () => {
   it('labels its control, with the note at the right, a hint and an error saying what to enter', () => {
@@ -55,7 +53,6 @@ describe('FormField', () => {
     await wrapper.get('form').trigger('submit')
     expect(described()).toEqual(['In beads', 'Enter a height.'])
     expect(wrapper.get('#other').attributes('aria-describedby')).toBeUndefined()
-    wrapper.unmount()
   })
 
   it('reads its error again each time its form is refused while it shows, and once when it first shows (ticket 0995)', async () => {
@@ -69,7 +66,6 @@ describe('FormField', () => {
     const again = wrapper.get('[role="alert"]').element
     expect(again, 'put in afresh, so a screen reader reads it again').not.toBe(first)
     expect(again.textContent?.trim()).toBe('Enter a height.')
-    wrapper.unmount()
   })
 })
 
@@ -108,7 +104,6 @@ describe('TextField focus (ticket 515)', () => {
     const input = wrapper.find('input').element
     expect(document.activeElement).toBe(input)
     expect([input.selectionStart, input.selectionEnd]).toEqual([0, 4])
-    wrapper.unmount()
   })
 
   it('does nothing on a touch device unless the field was tapped', async () => {
@@ -120,7 +115,6 @@ describe('TextField focus (ticket 515)', () => {
     await wrapper.find('input').trigger('pointerdown')
     wrapper.vm.focus({ select: true })
     expect(document.activeElement).toBe(wrapper.find('input').element)
-    wrapper.unmount()
     vi.unstubAllGlobals()
   })
 })
@@ -136,7 +130,6 @@ describe('TextField select-on-focus and compact (ticket 517)', () => {
     const plain = mount(TextField, { attachTo: document.body, props: { modelValue: 'Name' } })
     plain.find('input').element.focus()
     expect(plain.find('input').element.selectionStart).toBe(plain.find('input').element.selectionEnd)
-    plain.unmount()
   })
 
   it('keeps the selection a press made when the press is let go, and only that once (ticket 0854)', async () => {
@@ -150,7 +143,6 @@ describe('TextField select-on-focus and compact (ticket 517)', () => {
     const next = new MouseEvent('mouseup', { bubbles: true, cancelable: true })
     input.element.dispatchEvent(next)
     expect(next.defaultPrevented).toBe(false)
-    selecting.unmount()
   })
 
   it('draws the compact variant', () => {
@@ -279,7 +271,6 @@ describe('ChipRadioGroup', () => {
 
     await chip(wrapper, 'chip-custom').trigger('click')
     expect(wrapper.emitted('update:modelValue')).toEqual([['custom']])
-    wrapper.unmount()
   })
 
   it('gives each chip its action’s Tooltip: the name and the body', async () => {
@@ -289,7 +280,6 @@ describe('ChipRadioGroup', () => {
     await tips[1]!.trigger('pointerenter', { pointerType: 'mouse' })
     expect(tips[1]!.get('.app-tooltip__name').text()).toBe('2:1, picture pixels : beads')
     expect(tips[1]!.get('.app-tooltip__body').text()).toBe('Every 2 × 2 pixel block is one bead.')
-    wrapper.unmount()
   })
 })
 
@@ -407,11 +397,10 @@ describe('AppStepper', () => {
 
     it('focuses and selects the number when tapped, also on a touch device (ticket 518)', async () => {
       vi.stubGlobal('matchMedia', fakeMatchMedia({ '(pointer: coarse)': true }).matchMedia)
-      const { wrapper, input } = await open(12)
+      const { input } = await open(12)
       await nextTick()
       expect(document.activeElement).toBe(input.element)
       expect([input.element.selectionStart, input.element.selectionEnd]).toEqual([0, 2])
-      wrapper.unmount()
       vi.unstubAllGlobals()
     })
 

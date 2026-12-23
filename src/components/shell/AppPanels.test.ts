@@ -637,7 +637,6 @@ describe('Account (ticket 0078)', () => {
   describe('the Settings kept in step (ticket 1086)', () => {
     const KEYS = ['openbeads:locale', 'openbeads:theme']
     afterEach(() => {
-      for (const key of KEYS) localStorage.removeItem(key)
       for (const name of ['lang', 'data-theme', 'style']) document.documentElement.removeAttribute(name)
     })
 

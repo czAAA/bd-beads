@@ -21,8 +21,6 @@ const A = addedColorId('#123456')
 const B = addedColorId('#abcdef')
 
 beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   const project = createProject({ technique: 'loom', beadId: cubeBead.id, name: 'Fox', size: { width: 10, height: 10, unit: 'beads' } })
   saveProjects([{ ...project, palette: [...defaultPaletteIds(defaultPalette(cubeBead.id)), A, B] }])
 })
@@ -49,7 +47,6 @@ describe('the Palette reaches its flows', () => {
     expect(storedPalette()).toContain(addedColorId('#fedcba'))
     await openColorPopover(wrapper)
     expect(wrapper.get(`[data-color-id="${addedColorId('#fedcba')}"]`).attributes('aria-pressed')).toBe('true')
-    wrapper.unmount()
   })
 
   it('the × in Edit palette asks, Cancel keeps the swatch, Confirm removes it, and the toast\'s Undo puts it back (ticket 228)', async () => {
@@ -65,7 +62,6 @@ describe('the Palette reaches its flows', () => {
     expect(wrapper.text()).toContain(en.palette.removed)
     await wrapper.get('[data-testid="toast-action"]').trigger('click')
     expect(storedPalette()).toEqual([...defaultPaletteIds(defaultPalette(cubeBead.id)), A, B])
-    wrapper.unmount()
   })
 
   it('Remove section on Custom colors asks with the count, Cancel keeps the colors, Confirm removes them all (tickets 0532, 1226)', async () => {
@@ -79,7 +75,6 @@ describe('the Palette reaches its flows', () => {
     await custom().trigger('click')
     await confirm(wrapper)
     expect(storedPalette()).toEqual(defaultPaletteIds(defaultPalette(cubeBead.id)))
-    wrapper.unmount()
   })
 
   it('Alt+Right moves a swatch to the next slot of the saved Palette (ticket 398)', async () => {
@@ -88,7 +83,6 @@ describe('the Palette reaches its flows', () => {
     await wrapper.get(`[data-color-id="${first}"]`).trigger('keydown', { key: 'ArrowRight', altKey: true })
     await flushPromises()
     expect(storedPalette()).toEqual([second, first, ...rest])
-    wrapper.unmount()
   })
 
   it('Pick color from canvas takes the pressed bead\'s color and ends the pick (ticket 398)', async () => {
@@ -106,7 +100,6 @@ describe('the Palette reaches its flows', () => {
     await openColorPopover(wrapper)
     expect(wrapper.get('[data-testid="pick-color-button"]').attributes('aria-pressed')).toBe('false')
     expect(wrapper.get(`[data-color-id="${A}"]`).attributes('aria-pressed')).toBe('true')
-    wrapper.unmount()
   })
 
   it('the Bead colors list’s foot row opens a color Report on the Project’s Bead (ticket 0700)', async () => {
@@ -116,7 +109,6 @@ describe('the Palette reaches its flows', () => {
     await wrapper.get('[data-testid="bead-colors-report"]').trigger('click')
     expect(wrapper.get('[data-testid="feedback-sheet"]').attributes('data-kind')).toBe('bead-color')
     expect(wrapper.get('[data-testid="feedback-brand"]').text()).toContain(cubeBead.brand.name)
-    wrapper.unmount()
   })
 
   it('a code pressed in the Bead colors list joins the Palette as the current color, and a second press takes it out with no question (ticket 1092)', async () => {
@@ -143,7 +135,6 @@ describe('the Palette reaches its flows', () => {
     expect(storedPalette()).toEqual(before)
     expect(wrapper.find('[data-testid="remove-color-modal"]').exists()).toBe(false)
     expect(wrapper.text()).toContain(en.palette.removed)
-    wrapper.unmount()
   })
 
   it('the Palette\'s Letters switch is the Canvas\'s own, saved with the Project, and a letter typed in Edit palette is saved too (ticket 1092)', async () => {
@@ -158,6 +149,5 @@ describe('the Palette reaches its flows', () => {
     await wrapper.get('.swatch-letter__form').trigger('submit')
 
     expect(Object.values(loadProjects()[0]!.paletteLetters!)).toContain('Q')
-    wrapper.unmount()
   })
 })

@@ -5,7 +5,6 @@ import { en } from '../../i18n/en'
 import ReferencePictureBar from './ReferencePictureBar.vue'
 
 beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
   vi.stubGlobal('ResizeObserver', FakeResizeObserver)
 })
 
@@ -29,7 +28,6 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
     expect(bar.attributes('role')).toBe('toolbar')
     expect(bar.attributes('aria-label')).toBe('Reference image')
     expect(wrapper.findAll('.picture-bar__item').filter((item) => item.attributes('tabindex') === '0')).toHaveLength(1)
-    wrapper.unmount()
   })
 
   it('says its width once it has measured it, for the Turn handle to stand clear of it (ticket 1160)', async () => {
@@ -40,7 +38,6 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
     for (const observer of FakeResizeObserver.instances) observer.trigger(300, 40)
     await wrapper.vm.$nextTick()
     expect(wrapper.emitted('width')).toEqual([[300]])
-    wrapper.unmount()
   })
 
   it('is hidden once its picture is panned wholly out of the canvas box, so Tab never reaches it (ticket 1011)', async () => {
@@ -49,7 +46,6 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
     expect(bar()).not.toContain('hidden')
     await wrapper.setProps({ picture: { left: 600, top: 100, width: 80, height: 40 } })
     expect(bar()).toContain('visibility: hidden')
-    wrapper.unmount()
   })
 
   it('moves the picture with the Move grip, drawn as it goes and saved once on release, and a bead with an arrow', async () => {
@@ -64,7 +60,6 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
       [{ ...place, x: 60 }, 'Moved'],
       [{ ...place, x: 70 }, 'Moved'],
     ])
-    wrapper.unmount()
   })
 
   it('resizes the picture by a tenth with + and − on the Move grip, and turns it 15° with [ and ], within its limits (ticket 1118)', async () => {
@@ -80,7 +75,6 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
     expect(commits[1]![1]).toBe('Resized')
     expect(commits[2]).toEqual([{ ...place, angle: 15 }, 'Turned 15°'])
     expect(commits[3]).toEqual([{ ...place, angle: 345 }, 'Turned 345°'])
-    wrapper.unmount()
   })
 
   it('shows Opacity, Replace and Remove on the bar itself, with no ···', async () => {
@@ -91,7 +85,6 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
     await wrapper.get('[data-testid="picture-bar-remove"]').trigger('click')
     expect(wrapper.emitted('remove')).toHaveLength(1)
     expect(wrapper.find('[data-testid="picture-bar-replace"]').exists()).toBe(true)
-    wrapper.unmount()
   })
 
   it('lays the picture over the beads from its toggle, pressed while it does (ticket 1009)', async () => {
@@ -105,7 +98,6 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
     expect(wrapper.get('[data-testid="picture-bar-over"]').attributes('aria-pressed')).toBe('true')
     await wrapper.get('[data-testid="picture-bar-over"]').trigger('click')
     expect(wrapper.emitted('over')).toEqual([[true], [false]])
-    wrapper.unmount()
   })
 
   it('previews the Frame on hover, sets it on a press, and holds Convert to beads off with its reason', async () => {
@@ -120,7 +112,6 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
     expect(convert.attributes('aria-disabled')).toBe('true')
     await convert.trigger('click')
     expect(wrapper.emitted('convert')).toBeUndefined()
-    wrapper.unmount()
   })
 
   it('has a Crop button after the Move grip and before Set Frame, pressed in crop mode (ticket 1340)', async () => {
@@ -134,7 +125,6 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
     expect(wrapper.emitted('crop')).toHaveLength(1)
     await wrapper.setProps({ cropping: true })
     expect(wrapper.get('[data-testid="picture-bar-crop"]').attributes('aria-pressed')).toBe('true')
-    wrapper.unmount()
   })
 
   it('resizes a cropped picture by its keys about the part that shows (ticket 1340)', async () => {
@@ -144,6 +134,5 @@ describe('ReferencePictureBar (ReferenceImage card, ticket 0883)', () => {
     // The kept part's centre, (60, 50), stays; the whole picture is a tenth wider.
     expect(kept.width).toBeCloseTo(44)
     expect(kept.x + 0.25 * kept.width).toBeCloseTo(60)
-    wrapper.unmount()
   })
 })

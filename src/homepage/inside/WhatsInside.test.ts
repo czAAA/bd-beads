@@ -62,7 +62,6 @@ async function press(wrapper: Section, id: string) {
 }
 
 beforeEach(() => {
-  localStorage.clear()
   vi.useFakeTimers()
   for (const spy of Object.values(demo)) spy.mockClear()
 })

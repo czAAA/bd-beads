@@ -1,16 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { en } from '../i18n/en'
 import CoffeeScreen from './CoffeeScreen.vue'
 
-let mounted: VueWrapper | undefined
 function screen(props: { phone?: boolean; shown?: boolean } = {}) {
-  mounted = mount(CoffeeScreen, { props, attachTo: document.body })
-  return mounted
+  return mount(CoffeeScreen, { props, attachTo: document.body })
 }
-
-beforeEach(() => localStorage.clear())
-afterEach(() => mounted?.unmount())
 
 describe('CoffeeScreen (tickets 0823, 0880, 0948)', () => {
   it("has the band with its promises, then What's new", () => {

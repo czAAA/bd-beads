@@ -1,11 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import BeadSwatchChip from './BeadSwatchChip.vue'
 import { en } from '../../i18n/en'
-
-beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 describe('BeadSwatchChip (ticket 0905)', () => {
   it('marks an approximate swatch and says so in its Tooltip, hidden from screen readers (the row names it)', async () => {

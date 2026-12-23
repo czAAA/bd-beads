@@ -3,13 +3,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createProject } from '../domain/createProject'
 import { withBackground } from '../domain/layerRecord'
 import { withFrameSheet } from '../domain/frameSheet'
-import { PREFERENCES } from '../services/devicePreferences'
 import { useCanvasBackground } from './useCanvasBackground'
 
 const framed = () => createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })
 
 beforeEach(() => {
-  for (const name of ['canvasBackground', 'canvasCustomColor'] as const) localStorage.removeItem(PREFERENCES[name].key)
   document.documentElement.dataset.theme = 'light'
   useCanvasBackground().remember(1)
 })

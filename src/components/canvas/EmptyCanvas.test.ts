@@ -1,16 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import EmptyCanvas from './EmptyCanvas.vue'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { resetKeyHintsDevice } from '../../composables/ui/useKeyHints'
-
-beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-})
-
-afterEach(() => {
-  localStorage.clear()
-})
 
 const mountEmpty = (props: { deleted?: string; quiet?: boolean } = {}) => mount(EmptyCanvas, { props, slots: { default: '<button data-testid="slotted">New Project</button>' } })
 

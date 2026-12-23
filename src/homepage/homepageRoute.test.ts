@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { editorUrl, hasArrived, homepageUrl, markArrived, shouldOpenEditor } from './homepageRoute'
 
 describe('shouldOpenEditor', () => {
@@ -20,8 +20,6 @@ describe('shouldOpenEditor', () => {
 })
 
 describe('the arrival', () => {
-  beforeEach(() => sessionStorage.clear())
-
   it('is remembered for the tab', () => {
     expect(hasArrived()).toBe(false)
     markArrived()

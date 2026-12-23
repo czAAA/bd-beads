@@ -1,15 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import FirstRunHints from './FirstRunHints.vue'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { resetKeyHintsDevice } from '../../composables/ui/useKeyHints'
 
-beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-})
-
 afterEach(() => {
-  localStorage.clear()
   vi.unstubAllGlobals()
   resetKeyHintsDevice()
 })

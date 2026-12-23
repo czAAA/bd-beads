@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { effectScope, type EffectScope } from 'vue'
 import { BEAD_CATALOG } from '../../domain/beads'
@@ -39,10 +39,6 @@ const painted = (project: Project | undefined, column = 0) => frameGrid(project!
 function withPaintedCell(project: Project, row: number, column: number): Project {
   return paintAt(project, [{ row, column }], '#e63746')
 }
-
-beforeEach(() => {
-  localStorage.clear()
-})
 
 afterEach(() => {
   vi.restoreAllMocks()

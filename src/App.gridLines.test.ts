@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import App from './App.vue'
@@ -10,11 +10,6 @@ import { frameOf } from './domain/layerRecord'
 
 // "Remove selected row/column" (ticket 123): a Select-tool drag across the Frame selects a whole row/column, removable
 // from the Selection's bar; what removing does is in useRemoveLineFlow. Ruler numbers are display-only (ticket 447): a press on one selects nothing.
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 /** Mounts the App on a saved Loom Project of Toho Cube 1.5mm beads with a Frame of `columns` x `rows`
  * beads: the New Project form states no size (ticket 342). */

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BOX_HANDOFF_KEY, growIntoEditor, leaveWithBox, type BoxHandoff } from './boxHandoff'
 
 const root = document.documentElement
@@ -47,7 +47,6 @@ function expectPlainPage() {
   expect(document.head.querySelector('style[data-handoff]')).toBeNull()
 }
 
-beforeEach(() => sessionStorage.clear())
 afterEach(() => {
   delete (document as Partial<Document>).startViewTransition
   vi.unstubAllGlobals()

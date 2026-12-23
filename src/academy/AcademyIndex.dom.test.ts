@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { Article, Stage } from '../domain/academyArticle'
 import { ru } from '../i18n/ru'
 import { loadLocale, useI18n } from '../i18n/useI18n'
@@ -22,8 +22,6 @@ const ARTICLES = [
 ]
 
 const index = (chosen?: Stage) => mount(AcademyIndex, { props: { articles: ARTICLES, chosen } })
-
-afterEach(() => useI18n().setLocale('en'))
 
 describe('the Academy’s index (ticket 1394)', () => {
   it('has the hero: the title, its line, and the search field labelled by its placeholder', () => {
@@ -185,7 +183,6 @@ describe('the Academy’s index (ticket 1394)', () => {
       await field.trigger('keydown', { key: 'Escape' })
       expect((field.element as HTMLInputElement).value).toBe('')
       expect(document.activeElement).toBe(field.element)
-      wrapper.unmount()
     })
   })
 })

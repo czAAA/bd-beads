@@ -9,8 +9,6 @@ import { chooseBeadInSection } from '../../testUtils/beadPicker'
 import { choosePanelOption, panelOptionShown } from '../../testUtils/choosePanelOption'
 
 beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   // Beads and technique opened, as once on this device, so its Name and Layer settings can be set (ticket 0952).
   localStorage.setItem('openbeads:panel-sections-opened', 'starter:beads')
 })

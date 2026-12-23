@@ -1,12 +1,9 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { en } from '../../i18n/en'
 import { ru } from '../../i18n/ru'
 import { loadLocale, useI18n } from '../../i18n/useI18n'
 import PrivacyPolicy from './PrivacyPolicy.vue'
-
-beforeEach(() => localStorage.clear())
-afterEach(() => useI18n().setLocale('en'))
 
 describe('PrivacyPolicy (ticket 0082)', () => {
   it('is in English, gives the contact address, and leads back to the Homepage', () => {

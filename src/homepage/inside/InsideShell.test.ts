@@ -37,8 +37,6 @@ function demo() {
 }
 
 beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   // The page project's DOM draws no frames: the editor's own waits for one get a timer.
   if (typeof requestAnimationFrame === 'undefined') {
     vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => setTimeout(() => run(0), 0))
@@ -47,6 +45,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  // Unmounted while the stubs stand: unmounting cancels the frames waiting.
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
   vi.unstubAllGlobals()
   document.body.innerHTML = ''

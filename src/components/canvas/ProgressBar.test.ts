@@ -25,6 +25,5 @@ describe('ProgressBar (a page that goes by steps)', () => {
     expect(document.activeElement).toBe(buttons[0]!.element)
     await buttons[0]!.trigger('keydown', { key: 'ArrowRight' })
     expect(document.activeElement).toBe(buttons[1]!.element)
-    wrapper.unmount()
   })
 })

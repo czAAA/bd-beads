@@ -1,11 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import AppModal from './AppModal.vue'
 import TextField from './form/TextField.vue'
 
-beforeEach(() => localStorage.setItem('openbeads:locale', 'en'))
 afterEach(() => {
   document.body.innerHTML = ''
   vi.unstubAllGlobals()

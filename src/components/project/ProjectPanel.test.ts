@@ -1,5 +1,5 @@
 import { frameIdIn } from '../../testUtils/frameId'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
@@ -15,11 +15,6 @@ import { withFrame } from '../../testUtils/withFrame'
 afterEach(() => {
   vi.unstubAllGlobals()
   useCanvasBackground().remember(1)
-})
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
 })
 
 const project = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 4, height: 4, unit: 'beads' } })
@@ -254,7 +249,6 @@ describe('ProjectPanel (tickets 443, 554, 0670)', () => {
   })
 
   it('folds a section shut and shows its summary', async () => {
-    localStorage.removeItem('openbeads:panel-sections-closed')
     const wrapper = mountPanel()
     const header = wrapper.get('[data-testid="canvas-technique"]').element.closest('.panel-section')!.querySelector<HTMLElement>('.panel-section__header')!
     header.click()

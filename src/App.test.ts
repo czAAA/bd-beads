@@ -16,7 +16,6 @@ import { defaultColorOf } from './testUtils/defaultColors'
 const cubeBead = BEAD_CATALOG.find((bead) => bead.id === 'toho/cube/1.5mm')!
 
 beforeEach(() => {
-  localStorage.clear()
   localStorage.setItem('openbeads:locale', 'ru') // these tests read the Russian dictionary
 })
 
@@ -83,6 +82,5 @@ describe('App storage writes', () => {
     await pressBead(wrapper, 0)
     await wrapper.trigger('mouseup')
     expect(reloadAsks()).toBe(true)
-    wrapper.unmount()
   })
 })

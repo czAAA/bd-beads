@@ -1,15 +1,11 @@
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import CanvasStrip from './CanvasStrip.vue'
 import { COFFEE_URL } from '../../data/coffeeLink'
 import { en } from '../../i18n/en'
 import { BEAD_CATALOG } from '../../domain/beads'
 import { bareProject, withLayers } from '../../testUtils/layerFields'
 import { choosePanelOption, panelOptionShown } from '../../testUtils/choosePanelOption'
-
-beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 describe('CanvasStrip', () => {
   it('is shielded from the page panning under a vertical touch drag', () => {
@@ -93,7 +89,6 @@ describe('CanvasStrip', () => {
     expect(exportButton().classes()).toContain('icon-btn--selected')
     const noProject = mount(CanvasStrip, { props: { zoomPercent: 100 } })
     expect(noProject.find('[data-testid="strip-export"]').exists()).toBe(false)
-    noProject.unmount()
   })
 
   it('names nothing: no title, size line, estimate, grid icon or hint', () => {
@@ -189,7 +184,6 @@ describe('CanvasStrip Brand and layout (ticket 540)', () => {
     expect(buttons.slice(0, 3)).toEqual(['strip-menu', 'way-in-a', 'way-in-b'])
     expect(stops.slice(0, 3)).toEqual(['strip-menu', 'way-in-a', 'way-in-b'])
     expect(mount(CanvasStrip, { props: { project } }).find('[data-testid="strip-way-in"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('keeps the words of Menu and the Project\'s name in the page for a screen reader, and has no Canvas color control', () => {
@@ -284,7 +278,6 @@ describe('CanvasStrip Tab stops (ticket 563, ADR 0075)', () => {
   it('is three Tab stops: a panel button, the Wordmark and a right-hand tool', () => {
     const wrapper = mount(CanvasStrip, { props, attachTo: document.body })
     expect(stops(wrapper)).toEqual(['strip-menu', 'canvas-brand', 'strip-undo'])
-    wrapper.unmount()
   })
 
   it('steps ←/→ inside the panels and stops at the ends', async () => {
@@ -298,7 +291,6 @@ describe('CanvasStrip Tab stops (ticket 563, ADR 0075)', () => {
     expect(document.activeElement).toBe(projectButton.element)
     await projectButton.trigger('keydown', { key: 'ArrowRight' })
     expect(document.activeElement).toBe(projectButton.element)
-    wrapper.unmount()
   })
 
   it('keeps the right-hand tools in one section, moving its Tab stop to the last focused one', async () => {
@@ -317,7 +309,6 @@ describe('CanvasStrip Tab stops (ticket 563, ADR 0075)', () => {
     expect(document.activeElement).toBe(exportButton.element)
     await exportButton.trigger('keydown', { key: 'ArrowRight' })
     expect(document.activeElement).toBe(exportButton.element)
-    wrapper.unmount()
   })
 
   it('opens a panel on ↓ like Enter, Export\'s too, but not one that is already open (ticket 0939)', async () => {
@@ -328,7 +319,6 @@ describe('CanvasStrip Tab stops (ticket 563, ADR 0075)', () => {
     await wrapper.get('[data-testid="zoom-reset"]').trigger('keydown', { key: 'ArrowDown' })
     expect(wrapper.emitted('select-panel')).toEqual([['menu'], ['export']])
     expect(wrapper.emitted('reset')).toBeUndefined()
-    wrapper.unmount()
   })
 
   it('shows Menu and a Close (×) on Convert image, with no Project, Frame, tools, zoom or Export, and a Brand that is no link (ticket 0756)', async () => {
@@ -418,7 +408,6 @@ describe('CanvasStrip Language', () => {
     expect(wrapper.find('[role="menuitemradio"]').exists()).toBe(false)
     await picker.trigger('keydown', { key: 'ArrowDown' })
     expect(picker.attributes('aria-expanded')).toBe('true')
-    wrapper.unmount()
   })
 })
 

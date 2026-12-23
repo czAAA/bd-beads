@@ -13,10 +13,6 @@ import { zh } from './zh'
 
 const dictionaries = { en, ru, uk, be, zh, es, pl }
 
-beforeEach(() => {
-  localStorage.clear()
-})
-
 /** Mounts a root that provides the language, and hands it back. */
 function mountI18n(): I18n {
   let i18n: I18n | undefined

@@ -11,14 +11,10 @@ import { paintAt } from '../../testUtils/layers'
 import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
 
 beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   useCanvasBackground().margin.setTitleBlock(true)
 })
 
-const mounted: ReturnType<typeof mount>[] = []
 afterEach(() => {
-  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
   document.body.innerHTML = ''
 })
 
@@ -29,9 +25,7 @@ function framed(): Project {
 
 function mountPhone(props: Partial<InstanceType<typeof MarginPhone>['$props']> = {}) {
   const project = framed()
-  const wrapper = mount(MarginPhone, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), layout: { sideways: false, bar: 'sides' }, ...props }, attachTo: document.body })
-  mounted.push(wrapper)
-  return wrapper
+  return mount(MarginPhone, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), layout: { sideways: false, bar: 'sides' }, ...props }, attachTo: document.body })
 }
 const inPage = (testid: string) => document.querySelector<HTMLElement>(`[data-testid="${testid}"]`)
 const press = async (testid: string) => {

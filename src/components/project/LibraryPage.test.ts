@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import ProjectRow from './ProjectRow.vue'
@@ -10,11 +10,6 @@ import { frameIdOf } from '../../domain/layerRecord'
 import type { DeletedItem } from '../../domain/recentlyDeleted'
 import { libraryPageContext, type LibraryPageState } from '../../testUtils/libraryPageContext'
 import LibraryPageHost from '../../testUtils/LibraryPageHost.vue'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 const make = (name: string) => createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name, size: { width: 4, height: 4, unit: 'beads' } })
 const first = make('Moth')

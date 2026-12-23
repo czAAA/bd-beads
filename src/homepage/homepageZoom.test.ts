@@ -1,7 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { homepageScale, useHomepageZoom } from './homepageZoom'
-
-beforeEach(() => localStorage.clear())
 
 describe('useHomepageZoom', () => {
   it('starts at 100% and walks the editor\'s 10% steps between 75% and 200%', () => {

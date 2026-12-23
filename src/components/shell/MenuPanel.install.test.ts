@@ -23,8 +23,6 @@ function menu(props: Record<string, unknown> = {}) {
 const ROW = '[data-testid="menu-item-install"]'
 
 beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   prompt.mockClear()
   openSub.mockClear()
 })

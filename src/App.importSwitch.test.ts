@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { settleImport } from './testUtils/settleImport'
 import { gzipJson } from './testUtils/gzipJson'
 import { mount } from '@vue/test-utils'
@@ -10,11 +10,6 @@ import { loadProjects } from './services/libraryStore'
 import { createProjectViaForm } from './testUtils/seedProject'
 import { openPanel, openSavedProjects } from './testUtils/pill'
 import { canvasOf } from './domain/layerRecord'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 type Wrapper = ReturnType<typeof mount>
 

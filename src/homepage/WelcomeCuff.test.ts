@@ -33,7 +33,6 @@ beforeEach(() => {
   context = recordingContext()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context.context as unknown as CanvasRenderingContext2D)
   drawn.projects = []
-  localStorage.clear()
 })
 afterEach(() => vi.restoreAllMocks())
 
@@ -83,7 +82,7 @@ describe('WelcomeCuff (ticket 1157)', () => {
     // The editor's Canvas round the same Frame, at 100%, where its margin sheet is whole and holds the Frame's numbers.
     const view = cuffView(editing.value, 1)
     const from = context.calls.length
-    const surface = mount(ProjectSurface, {
+    mount(ProjectSurface, {
       props: { project: editing.value, zoom: view.zoom, scroll: view.scroll },
       attrs: { style: `width: ${view.size.width}px; height: ${view.size.height}px` },
       attachTo: document.body,
@@ -94,7 +93,6 @@ describe('WelcomeCuff (ticket 1157)', () => {
     expect(pillNumbers(from).at(-1)).toBe(cuffPill.at(-1))
     expect(cuffFinished.length).toBeGreaterThan(0)
     expect(finishedBeads()).toEqual(cuffFinished)
-    surface.unmount()
     scope.stop()
   })
 

@@ -1,15 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, provide, ref, type Ref } from 'vue'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Account } from '../../domain/account'
 import { en } from '../../i18n/en'
 import AccountSection from './AccountSection.vue'
 import { PANEL_CONTEXT } from './panelContext'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 /** The section inside a panel shell's context, with what it asks and pushes written down. */
 function mountIn(options: { account?: Ref<Account | undefined>; leave?: () => Promise<boolean>; mayOpenSignIn?: () => Promise<boolean> } = {}) {

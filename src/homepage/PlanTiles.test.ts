@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import InfoTooltipButton from '../components/ui/InfoTooltipButton.vue'
 import PlanTiles from './PlanTiles.vue'
@@ -9,8 +9,6 @@ function tiles(locale: 'en' | 'ru' = 'en', props: { freeHeight?: number; freeOpe
   localStorage.setItem('openbeads:locale', locale)
   return mount(PlanTiles, { props })
 }
-
-beforeEach(() => localStorage.clear())
 
 describe('PlanTiles', () => {
   it('shows the three plans in the design system order, with the reason written once', () => {

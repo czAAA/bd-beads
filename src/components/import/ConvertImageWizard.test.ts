@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, effectScope, h, ref, shallowRef } from 'vue'
 import ConvertImageWizard from './ConvertImageWizard.vue'
@@ -26,7 +26,6 @@ import { NARROW_CONVERTER } from '../../composables/import/useConvertCompare'
 import { codesOfColors, createPalette, defaultPalette } from '../../domain/palette'
 import { colorCatalogIds } from '../../domain/beads'
 
-beforeEach(() => localStorage.setItem('openbeads:locale', 'en'))
 afterEach(() => {
   document.body.innerHTML = ''
 })

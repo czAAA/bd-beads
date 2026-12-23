@@ -1,9 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { BEAD_CATALOG, DEFAULT_BEAD, beadAfterPick, beadCopy, beadLabel, beadPitchMm, colorCatalogOf, findBead, formFactorName, gramsPerBead, beadChoices, offeredBeads } from './beads'
-
-beforeEach(() => {
-  localStorage.clear()
-})
 
 describe('beadPitchMm', () => {
   it('is the width alone when the bead has no correction', () => {

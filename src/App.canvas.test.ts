@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import App from './App.vue'
 import { withColors } from './domain/canvas'
@@ -16,11 +16,6 @@ import { defaultColorOf } from './testUtils/defaultColors'
 
 const RED = defaultColorOf('red').hex
 const BLUE = defaultColorOf('blue').hex
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -224,6 +219,5 @@ describe('Reference image (ticket 0790)', () => {
 
     expect(wrapper.get('[data-testid="reference-image-refused"]').text()).toContain("This file can't be used")
     expect(loadProjects()[0]!.referenceImage).toBeUndefined()
-    wrapper.unmount()
   })
 })

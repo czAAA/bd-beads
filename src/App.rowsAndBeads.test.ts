@@ -16,7 +16,6 @@ import { defaultColorOf } from './testUtils/defaultColors'
 // bead from the Project panel in AppPanels.test (ticket 0618).
 
 beforeEach(() => {
-  localStorage.clear()
   localStorage.setItem('openbeads:locale', 'ru') // these tests read the Russian dictionary
 })
 

@@ -58,7 +58,6 @@ const themeColors = () => [...document.querySelectorAll<HTMLMetaElement>('meta[n
 
 let removeHead: () => void
 beforeEach(() => {
-  localStorage.clear()
   delete root.dataset.theme
   root.style.colorScheme = ''
   removeHead = addHead()

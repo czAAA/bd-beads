@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ToolPill from '../tools/ToolPill.vue'
 import CanvasHint from '../canvas/CanvasHint.vue'
@@ -17,10 +17,6 @@ function onDevice(keyboardLikely: boolean, touch = false) {
 }
 
 describe('hotkey chips follow the device (ticket 438)', () => {
-  beforeEach(() => {
-    localStorage.clear()
-    localStorage.setItem('openbeads:locale', 'en')
-  })
   afterEach(() => {
     vi.unstubAllGlobals()
     resetKeyHintsDevice()

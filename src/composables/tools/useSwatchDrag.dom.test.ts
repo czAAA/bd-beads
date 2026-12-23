@@ -6,7 +6,7 @@ import { useSwatchDrag } from './useSwatchDrag'
 function setup(slotAt: (x: number, y: number) => number | undefined) {
   const onMove = vi.fn()
   let drag!: ReturnType<typeof useSwatchDrag>
-  const wrapper = mount(
+  mount(
     defineComponent({
       setup() {
         drag = useSwatchDrag(onMove, slotAt)
@@ -14,7 +14,7 @@ function setup(slotAt: (x: number, y: number) => number | undefined) {
       },
     }),
   )
-  return { onMove, drag, wrapper }
+  return { onMove, drag }
 }
 
 const pointer = (type: string, x: number) =>
@@ -22,7 +22,7 @@ const pointer = (type: string, x: number) =>
 
 describe('useSwatchDrag (ticket 398)', () => {
   it('moves from the pressed slot to the slot under the pointer on release, and swallows the click', () => {
-    const { onMove, drag, wrapper } = setup((x) => (x >= 100 ? 3 : 1))
+    const { onMove, drag } = setup((x) => (x >= 100 ? 3 : 1))
     drag.onPointerDown({ button: 0, pointerType: 'mouse', clientX: 0, clientY: 0, pointerId: 1 } as PointerEvent, 1)
     pointer('pointermove', 120)
     expect(drag.draggingFrom.value).toBe(1)
@@ -31,16 +31,14 @@ describe('useSwatchDrag (ticket 398)', () => {
     expect(onMove).toHaveBeenCalledWith(1, 3)
     expect(drag.consumeDrag()).toBe(true)
     expect(drag.consumeDrag()).toBe(false)
-    wrapper.unmount()
   })
 
   it('treats a press that barely moves as a click: nothing moves, nothing is swallowed', () => {
-    const { onMove, drag, wrapper } = setup(() => 2)
+    const { onMove, drag } = setup(() => 2)
     drag.onPointerDown({ button: 0, pointerType: 'mouse', clientX: 0, clientY: 0, pointerId: 1 } as PointerEvent, 0)
     pointer('pointermove', 2)
     pointer('pointerup', 2)
     expect(onMove).not.toHaveBeenCalled()
     expect(drag.consumeDrag()).toBe(false)
-    wrapper.unmount()
   })
 })

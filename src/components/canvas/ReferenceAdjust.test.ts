@@ -1,11 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { en } from '../../i18n/en'
 import ReferenceAdjust from './ReferenceAdjust.vue'
-
-beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 /** A view at 200%, the grid's first point at (10, 20) on screen. */
 const view = { gridToPoint: (x: number, y: number) => ({ x: x * 2 + 10, y: y * 2 + 20 }), viewport: { width: 400, height: 400 } }
@@ -35,13 +31,11 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
     expect(document.activeElement).not.toBe(picture.element)
     expect(wrapper.findAll('.reference-adjust__corner').map((corner) => corner.attributes('aria-label'))).toEqual(Object.values(en.referenceImage.corners))
     expect(wrapper.get('[data-testid="reference-adjust-turn"]').attributes('aria-label')).toBe(en.referenceImage.turn)
-    wrapper.unmount()
   })
 
   it('lies where the view draws the picture, in screen px', () => {
     const wrapper = mountAdjust()
     expect(wrapper.get('[data-testid="reference-adjust-picture"]').attributes('style')).toContain('left: 110px; top: 120px; width: 80px; height: 40px')
-    wrapper.unmount()
   })
 
   it('turns from the Turn handle below the picture toward the pointer, snapping to a quarter turn (ticket 0883)', async () => {
@@ -53,7 +47,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
     expect(wrapper.get('[data-testid="reference-adjust-angle"]').text()).toBe('90°')
     await picture.trigger('pointerup', pointer(10, 118))
     expect(wrapper.emitted('commit')).toEqual([[{ ...place, angle: 90 }, 'Turned 90°']])
-    wrapper.unmount()
   })
 
   it('gives a corner\'s drag up to a second finger, which pinches the view', async () => {
@@ -65,7 +58,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
     expect(wrapper.emitted('preview')!.at(-1)).toEqual([place])
     await picture.trigger('pointerup', pointer(190, 160))
     expect(wrapper.emitted('commit')).toBeUndefined()
-    wrapper.unmount()
   })
 
   it('resize from a corner and turn from the Turn handle', async () => {
@@ -80,7 +72,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
     const commits = wrapper.emitted('commit')!
     expect(commits[0]).toEqual([{ ...place, angle: 90 }, 'Turned 90°'])
     expect(commits[1]![1]).toBe('Resized')
-    wrapper.unmount()
   })
 
   it('show the size chip while a corner is dragged, and say a handle is pressed (ticket 0883)', async () => {
@@ -93,7 +84,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
     await picture.trigger('pointerup', pointer(190, 160))
     expect(wrapper.find('[data-testid="reference-adjust-size"]').exists()).toBe(false)
     expect(wrapper.emitted('pressing')).toEqual([[true], [false]])
-    wrapper.unmount()
   })
 
   it('leave a press on the picture itself, its keys and Escape to the tools', async () => {
@@ -106,7 +96,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     expect(wrapper.emitted('preview')).toBeUndefined()
     expect(wrapper.emitted('commit')).toBeUndefined()
-    wrapper.unmount()
   })
 
   it('stands the Turn handle on beyond the picture bar where it would land under it (ticket 1160)', () => {
@@ -120,7 +109,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
     // Upright, the handle below the picture is nowhere near the bar: its own 48px.
     const upright = mountAdjust({ bar })
     expect(upright.get('.reference-adjust__stem').attributes('style')).toContain('calc(48px - var(--reference-turn) / 2)')
-    upright.unmount()
   })
 
   it('stands the Turn handle on the picture\'s other edge where there is no room beyond the bar (ticket 1160)', () => {
@@ -128,7 +116,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
     const wrapper = mountAdjust({ at: { ...place, y: 35, angle: 180 }, bar: { left: 40, top: 16, width: 140, height: 40 } })
     expect(wrapper.get('.reference-adjust__turn').classes()).not.toContain('reference-adjust__turn--below')
     expect(wrapper.get('.reference-adjust__stem').attributes('style')).toContain('calc(48px - var(--reference-turn) / 2)')
-    wrapper.unmount()
   })
 
   it('keeps the Turn handle on its side through a drag, though the drag takes it out of the canvas box (ticket 1160)', async () => {
@@ -140,7 +127,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
     await picture.trigger('pointermove', pointer(0, 121))
     expect(wrapper.emitted('preview')!.map(([at]) => (at as typeof place).angle)).toEqual([90, 90])
     expect(wrapper.get('.reference-adjust__turn').classes()).toContain('reference-adjust__turn--below')
-    wrapper.unmount()
   })
 
   describe('in crop mode (ticket 1340)', () => {
@@ -153,13 +139,11 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
       expect(wrapper.get('[data-testid="reference-adjust-crop-top"]').attributes('tabindex')).toBeUndefined()
       expect(wrapper.find('[data-testid="reference-adjust-turn"]').exists()).toBe(false)
       expect(wrapper.find('[data-testid="reference-adjust-bottom-right"]').exists()).toBe(false)
-      wrapper.unmount()
     })
 
     it('stand on the part that shows, not on the whole picture', () => {
       const wrapper = mountAdjust({ cropping: true, crop: { left: 0.5, top: 0, width: 0.5, height: 1 } })
       expect(wrapper.get('[data-testid="reference-adjust-picture"]').attributes('style')).toContain('left: 130px; top: 120px; width: 40px; height: 40px')
-      wrapper.unmount()
     })
 
     it('pulls an edge with the drag and saves the crop on release, the picture\'s place untouched', async () => {
@@ -173,7 +157,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
       expect(wrapper.emitted('preview')).toBeUndefined()
       expect(wrapper.emitted('commit')).toBeUndefined()
       expect(wrapper.emitted('pressing')).toEqual([[true], [false]])
-      wrapper.unmount()
     })
 
     it('keeps the least the picture can be resized to, and gives a drag up to a second finger', async () => {
@@ -187,7 +170,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
       await picture.trigger('pointerup', pointer(400, 120))
       // The second finger gave the drag up: the crop goes back to what it was.
       expect(wrapper.emitted('commit-crop')).toEqual([[undefined]])
-      wrapper.unmount()
     })
 
     it('moves a focused edge by one bead with an arrow key, the way it points on screen', async () => {
@@ -197,7 +179,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
       expect(wrapper.emitted('commit-crop')).toEqual([[{ left: 0, top: 0, width: 0.5, height: 1 }, en.referenceImage.cropped]])
       await wrapper.get('[data-testid="reference-adjust-crop-right"]').trigger('keydown', { key: 'ArrowUp' })
       expect(wrapper.emitted('commit-crop')).toHaveLength(1)
-      wrapper.unmount()
     })
 
     it('leaves with a press outside, but not one on the picture bar', () => {
@@ -210,7 +191,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
       expect(wrapper.emitted('leave-crop')).toBeUndefined()
       canvas.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
       expect(wrapper.emitted('leave-crop')).toHaveLength(1)
-      wrapper.unmount()
       bar.remove()
       canvas.remove()
     })
@@ -226,7 +206,6 @@ describe('The reference image\'s handles (ReferenceImage card, tickets 0790, 079
       await cropped.get('[data-testid="reference-adjust-picture"]').trigger('pointerup', pointer(170, 160))
       // The kept part's top-left stays at (50, 40): its 20 across becomes 30, so the whole picture is 60 across.
       expect(cropped.emitted('commit')).toEqual([[{ x: 50, y: 55, width: 60, angle: 0 }, 'Resized']])
-      cropped.unmount()
     })
   })
 })

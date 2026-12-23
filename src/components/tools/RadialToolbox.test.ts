@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import RadialToolbox from './RadialToolbox.vue'
 import { RADIAL_PLACES, RADIAL_RING } from '../../domain/radialToolbox'
@@ -19,19 +19,8 @@ function hover(wrapper: Ring, angle: number, distance: number = RADIAL_RING.radi
 }
 
 describe('RadialToolbox (ticket 1064)', () => {
-  let wrapper: Ring | undefined
-
-  beforeEach(() => {
-    localStorage.setItem('openbeads:locale', 'en')
-  })
-
-  afterEach(() => {
-    wrapper?.unmount()
-    wrapper = undefined
-  })
-
   it('is a toolbar named Tools holding the eleven items, each a button with its existing control\'s name', () => {
-    wrapper = mountRing()
+    const wrapper = mountRing()
     const ring = wrapper.get('[data-testid="radial-toolbox"]')
     expect(ring.attributes('role')).toBe('toolbar')
     expect(ring.attributes('aria-label')).toBe('Tools')
@@ -51,7 +40,7 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('stands centred on the point it is given, each item at its place\'s angle, with a divider on each side of Undo and Redo', () => {
-    wrapper = mountRing()
+    const wrapper = mountRing()
     const ring = wrapper.get<HTMLElement>('[data-testid="radial-toolbox"]')
     expect([ring.element.style.left, ring.element.style.top]).toEqual(['400px', '300px'])
     for (const place of RADIAL_PLACES) {
@@ -62,15 +51,15 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('draws the tools and history with their controls\' icons, Pick color as the plain eyedropper, and no hotkey digit', () => {
-    wrapper = mountRing()
-    const icon = (id: string) => item(wrapper!, id).get('svg.icon').attributes('data-icon')
+    const wrapper = mountRing()
+    const icon = (id: string) => item(wrapper, id).get('svg.icon').attributes('data-icon')
     expect(['tool-paint', 'tool-fill', 'tool-select', 'tool-erase', 'undo', 'redo', 'pick-color', 'shelf'].map(icon)).toEqual(['paint', 'fill', 'select', 'erase', 'undo', 'redo', 'eyedropper', 'shelf'])
     expect(wrapper.find('.icon-btn__key').exists()).toBe(false)
   })
 
   it('presses the active tool and no other, and none when no tool is lit', async () => {
-    wrapper = mountRing({ activeTool: 'select' })
-    const pressed = () => RADIAL_PLACES.filter((place) => item(wrapper!, place.id).attributes('aria-pressed') === 'true').map((place) => place.id)
+    const wrapper = mountRing({ activeTool: 'select' })
+    const pressed = () => RADIAL_PLACES.filter((place) => item(wrapper, place.id).attributes('aria-pressed') === 'true').map((place) => place.id)
     expect(pressed()).toEqual(['tool-select'])
     expect(item(wrapper, 'tool-select').classes()).toEqual(expect.arrayContaining(['icon-btn--selected', 'icon-btn--accent']))
     // Undo, Redo and the recent colours are not toggles.
@@ -81,7 +70,7 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('presses Pick color from Canvas while the pick waits for a bead, as its button in the Palette is (ticket 1089)', async () => {
-    wrapper = mountRing({ activeTool: undefined })
+    const wrapper = mountRing({ activeTool: undefined })
     expect(item(wrapper, 'pick-color').attributes('aria-pressed')).toBe('false')
 
     await wrapper.setProps({ picking: true })
@@ -90,15 +79,15 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('turns Undo and Redo off when they cannot run, and never Pick color from Canvas (ticket 1089)', async () => {
-    wrapper = mountRing()
-    expect(RADIAL_PLACES.filter((place) => off(wrapper!, place.id))).toEqual([])
+    const wrapper = mountRing()
+    expect(RADIAL_PLACES.filter((place) => off(wrapper, place.id))).toEqual([])
 
     await wrapper.setProps({ canUndo: false, canRedo: false })
-    expect(RADIAL_PLACES.filter((place) => off(wrapper!, place.id)).map((place) => place.id)).toEqual(['redo', 'undo'])
+    expect(RADIAL_PLACES.filter((place) => off(wrapper, place.id)).map((place) => place.id)).toEqual(['redo', 'undo'])
   })
 
   it('keeps the place of a recent colour that does not exist yet as a dashed ring that is off', () => {
-    wrapper = mountRing({ recents: ['#1f77b4'] })
+    const wrapper = mountRing({ recents: ['#1f77b4'] })
     expect(item(wrapper, 'recent-1').get('.radial-toolbox__swatch').classes()).not.toContain('radial-toolbox__swatch--missing')
     for (const id of ['recent-2', 'recent-3']) {
       expect(off(wrapper, id), id).toBe(true)
@@ -108,7 +97,7 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('emits each item\'s own control\'s event on a click', async () => {
-    wrapper = mountRing()
+    const wrapper = mountRing()
     for (const id of ['tool-paint', 'tool-fill', 'tool-select', 'tool-erase', 'recent-1', 'recent-3', 'pick-color', 'shelf', 'undo', 'redo']) await item(wrapper, id).trigger('click')
     expect(wrapper.emitted('select-tool')).toEqual([['paint'], ['fill'], ['select'], ['erase']])
     expect(wrapper.emitted('pick-recent')).toEqual([['#1f77b4'], ['#ff7f0e']])
@@ -120,14 +109,14 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('emits nothing for an item that is off', async () => {
-    wrapper = mountRing({ canUndo: false, canRedo: false, recents: [] })
+    const wrapper = mountRing({ canUndo: false, canRedo: false, recents: [] })
     for (const id of ['undo', 'redo', 'recent-1', 'recent-2', 'recent-3']) await item(wrapper, id).trigger('click')
     expect(Object.keys(wrapper.emitted()).filter((name) => name !== 'click')).toEqual([])
   })
 
   it('shows the hover look and the name of the item a mouse is over, at once, and neither once it leaves', async () => {
-    wrapper = mountRing()
-    const under = () => wrapper!.findAll('.radial-toolbox__place--under').map((place) => place.get('button').attributes('data-radial-item'))
+    const wrapper = mountRing()
+    const under = () => wrapper.findAll('.radial-toolbox__place--under').map((place) => place.get('button').attributes('data-radial-item'))
     expect(wrapper.find('[data-testid="radial-name"]').exists()).toBe(false)
 
     await hover(wrapper, 148)
@@ -145,7 +134,7 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('writes a recent colour\'s hex after the name, and nothing after Pick color from Canvas (ticket 1089)', async () => {
-    wrapper = mountRing()
+    const wrapper = mountRing()
     await hover(wrapper, 17)
     expect(wrapper.get('[data-testid="radial-name"] strong').text()).toBe('Recent 2')
     expect(wrapper.get('.radial-toolbox__name-meta').text()).toBe('#2ca02c')
@@ -156,7 +145,7 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('names an item that is off without its hover look, and a finger has no hover', async () => {
-    wrapper = mountRing({ canUndo: false })
+    const wrapper = mountRing({ canUndo: false })
     await hover(wrapper, 270)
     expect(wrapper.get('[data-testid="radial-name"]').text()).toBe('Undo')
     expect(wrapper.findAll('.radial-toolbox__place--under')).toHaveLength(0)
@@ -167,7 +156,7 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('is hidden while closed, and Escape asks to close it only while it is open', async () => {
-    wrapper = mountRing()
+    const wrapper = mountRing()
     expect(wrapper.get('[data-testid="radial-toolbox"]').isVisible()).toBe(true)
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     expect(wrapper.emitted('close')).toHaveLength(1)
@@ -179,7 +168,7 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('a press outside it asks to close it and is swallowed; a press on it is not', async () => {
-    wrapper = mountRing()
+    const wrapper = mountRing()
     const outside = document.createElement('canvas')
     document.body.append(outside)
     let heard = 0
@@ -199,7 +188,7 @@ describe('RadialToolbox (ticket 1064)', () => {
     document.body.append(canvas)
     let heard = 0
     canvas.addEventListener('pointerdown', () => (heard += 1))
-    wrapper = mountRing({ movesOn: (event: PointerEvent) => event.button === 2 })
+    const wrapper = mountRing({ movesOn: (event: PointerEvent) => event.button === 2 })
 
     canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 2 }))
     expect(wrapper.emitted('close')).toBeUndefined()
@@ -212,8 +201,8 @@ describe('RadialToolbox (ticket 1064)', () => {
   })
 
   it('keeps the picked tile pressed while the ring leaves, and none after a pick that keeps it open', async () => {
-    wrapper = mountRing()
-    const picked = () => wrapper!.findAll('.radial-toolbox__place--picked').map((place) => place.get('button').attributes('data-radial-item'))
+    const wrapper = mountRing()
+    const picked = () => wrapper.findAll('.radial-toolbox__place--picked').map((place) => place.get('button').attributes('data-radial-item'))
 
     await item(wrapper, 'undo').trigger('click')
     await wrapper.vm.$nextTick()

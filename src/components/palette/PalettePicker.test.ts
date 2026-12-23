@@ -187,7 +187,6 @@ describe('PalettePicker', () => {
 
     await wrapper.get(`[data-color-id="${first}"]`).trigger('keydown', { key: 'ArrowRight', altKey: true })
     expect(harness.project.palette).toEqual([second, first, ...rest])
-    wrapper.unmount()
   })
 })
 
@@ -209,7 +208,6 @@ describe('PalettePicker, sections (ticket 1226)', () => {
 
     await wrapper.get(`[data-color-id="${last}"]`).trigger('keydown', { key: 'ArrowRight', altKey: true })
     expect(harness.project.palette).toEqual(ids)
-    wrapper.unmount()
   })
 
   it('in Edit palette makes a section\'s label line its handle and offers Remove section, which asks', async () => {
@@ -229,7 +227,6 @@ describe('PalettePicker, sections (ticket 1226)', () => {
     expect(document.activeElement?.getAttribute('data-testid')).toBe('palette-section-handle')
     await wrapper.findAll('[data-testid="palette-section-handle"]')[1]!.trigger('keydown', { key: 'ArrowDown', altKey: true })
     expect(harness.project.palette).toEqual([coded, ...defaultPaletteIds()])
-    wrapper.unmount()
   })
 })
 
@@ -275,7 +272,6 @@ describe('PalettePicker, Swatch letters (ticket 1092)', () => {
     expect(wrapper.find('[data-testid="palette-letter-swapped"]').exists()).toBe(false)
     harness.history.onUndo()
     expect(harness.currentProject()!.paletteLetters![black]).toBe('A')
-    wrapper.unmount()
   })
 
   it('says which color got which letter after a trade, until the letters change again', async () => {
@@ -290,7 +286,6 @@ describe('PalettePicker, Swatch letters (ticket 1092)', () => {
     harness.history.onUndo()
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-testid="palette-letter-swapped"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('saves what was typed when the field is left', async () => {
@@ -301,7 +296,6 @@ describe('PalettePicker, Swatch letters (ticket 1092)', () => {
     await wrapper.get('[data-testid="swatch-letter-field"]').trigger('blur')
 
     expect(harness.currentProject()!.paletteLetters![BUILT_IN_COLORS[0]!.hex]).toBe('M')
-    wrapper.unmount()
   })
 
   it('leaves the letter as it was on Escape, and keeps Edit palette on', async () => {
@@ -314,6 +308,5 @@ describe('PalettePicker, Swatch letters (ticket 1092)', () => {
 
     expect(harness.currentProject()!.paletteLetters![BUILT_IN_COLORS[0]!.hex]).toBe('A')
     expect(wrapper.findAll('[data-testid="swatch-letter"]')).toHaveLength(BUILT_IN_COLORS.length)
-    wrapper.unmount()
   })
 })

@@ -1,18 +1,13 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent } from 'vue'
 import { createDevicePreferences, type DevicePreferences } from '../../services/devicePreferences'
 import { usePenInputMode } from './usePenInputMode'
 
-const mounted: { unmount: () => void }[] = []
 let preferences: DevicePreferences
 
 beforeEach(() => {
-  localStorage.clear()
   preferences = createDevicePreferences(localStorage)
-})
-afterEach(() => {
-  for (const wrapper of mounted.splice(0)) wrapper.unmount()
 })
 
 /** The shell on this device, opened. */
@@ -24,7 +19,6 @@ function visit() {
       return () => null
     },
   }))
-  mounted.push(wrapper)
   return { ...mode, wrapper }
 }
 

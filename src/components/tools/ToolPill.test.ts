@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import ToolPill from './ToolPill.vue'
@@ -11,10 +11,6 @@ const base = { activeTool: 'paint', position: 'bottom', recentsInPill: [], popov
 
 describe('ToolPill (ticket 439)', () => {
   afterEach(() => vi.restoreAllMocks())
-
-  beforeEach(() => {
-    localStorage.setItem('openbeads:locale', 'en')
-  })
 
   it('is a toolbar named Tools with the grip first, then the six tools, the Mirror tile, a divider and the colour control', () => {
     const wrapper = mount(ToolPill, { props: base })
@@ -165,7 +161,6 @@ describe('ToolPill (ticket 439)', () => {
     const popover = document.querySelector(`[data-testid="${testid}"]`)
     expect(popover?.parentElement).toBe(shell)
     expect(wrapper.element.contains(popover)).toBe(false)
-    wrapper.unmount()
     shell.remove()
   })
 
@@ -184,7 +179,6 @@ describe('ToolPill (ticket 439)', () => {
     await flushPromises()
     expect(tileTip().props('suppressed')).toBe(true)
     expect(document.activeElement?.getAttribute('data-testid')).toBe('palette-swatch')
-    wrapper.unmount()
     shell.remove()
   })
 
@@ -200,7 +194,6 @@ describe('ToolPill (ticket 439)', () => {
     await nextTick()
     expect(document.querySelector('[data-testid="color-popover"]')).not.toBeNull()
     expect(document.activeElement).toBe(tile.element)
-    wrapper.unmount()
     shell.remove()
   })
 
@@ -343,7 +336,6 @@ describe('dragging the Tool pill (ticket 439)', () => {
     expect(wrapper.get('[data-testid="tool-pill-zone-left"]').classes()).toContain('tool-pill-zone--near')
     move(450, 350, 'pointerup')
     expect(wrapper.emitted('update:position')).toEqual([['left']])
-    wrapper.unmount()
   })
 
   function area(wrapper: ReturnType<typeof mount>) {
@@ -375,7 +367,6 @@ describe('dragging the Tool pill (ticket 439)', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.emitted('update:position')).toEqual([['left']])
     expect(wrapper.find('[data-testid="tool-pill-zones"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('reports no place while dragged, so a fit never counts the lifted pill as covering the Canvas', async () => {
@@ -400,7 +391,6 @@ describe('dragging the Tool pill (ticket 439)', () => {
     move(200, 290, 'pointerup')
     await flushPromises()
     expect(reported()).toBeGreaterThan(atRest)
-    wrapper.unmount()
   })
 
   it('shows the four zones, none lit, while a mouse or pen hovers the grip, not on a finger’s tap (ticket 1145)', async () => {
@@ -426,7 +416,6 @@ describe('dragging the Tool pill (ticket 439)', () => {
     move(60, 150, 'pointerup')
     await nextTick()
     expect(zones()).toBe(false)
-    wrapper.unmount()
   })
 
   it('follows a finger or pen only from the grip, so a swipe on the tools scrolls them (ticket 0837); a mouse drags it from a tile', async () => {
@@ -453,7 +442,6 @@ describe('dragging the Tool pill (ticket 439)', () => {
     await nextTick()
     expect(lifted()).toBe(true)
     move(120, 280, 'pointercancel')
-    wrapper.unmount()
   })
 
   it('is a tap, not a drag, under 8px: nothing moves and the tile is pressed', async () => {
@@ -466,6 +454,5 @@ describe('dragging the Tool pill (ticket 439)', () => {
     await wrapper.get('[data-testid="pill-tool-fill"]').trigger('click')
     expect(wrapper.emitted('update:position')).toBeUndefined()
     expect(wrapper.emitted('select-tool')).toEqual([['fill']])
-    wrapper.unmount()
   })
 })

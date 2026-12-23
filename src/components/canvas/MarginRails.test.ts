@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import MarginRails from './MarginRails.vue'
@@ -13,14 +13,7 @@ import { SECOND, twoFrames } from '../../testUtils/twoFrames'
 import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
 
 beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   useCanvasBackground().margin.setTitleBlock(true)
-})
-
-const mounted: ReturnType<typeof mount>[] = []
-afterEach(() => {
-  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
 })
 
 function framed(columns = 40, rows = 11): Project {
@@ -30,9 +23,7 @@ function framed(columns = 40, rows = 11): Project {
 
 function mountRails(props: Partial<InstanceType<typeof MarginRails>['$props']> = {}) {
   const project = props.project ?? framed()
-  const wrapper = mount(MarginRails, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), editing: false, ...props }, attachTo: document.body })
-  mounted.push(wrapper)
-  return wrapper
+  return mount(MarginRails, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), editing: false, ...props }, attachTo: document.body })
 }
 const control = (wrapper: ReturnType<typeof mountRails>, testid: string) => wrapper.get(`[data-testid="${testid}"]`)
 const has = (wrapper: ReturnType<typeof mountRails>, testid: string) => wrapper.find(`[data-testid="${testid}"]`).exists()

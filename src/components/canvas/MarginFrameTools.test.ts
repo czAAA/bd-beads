@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import MarginFrameTools from './MarginFrameTools.vue'
 import { createProject } from '../../domain/createProject'
@@ -6,11 +6,6 @@ import { moveToRow } from '../../domain/rowProgress'
 import { frameIdIn } from '../../testUtils/frameId'
 import { withLayers } from '../../testUtils/layerFields'
 import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -28,6 +23,5 @@ describe('MarginFrameTools', () => {
 
     expect(actionCalls(wrapper, 'resetProgress')).toHaveLength(1)
     expect(wrapper.find('[data-testid="frame-popover"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 })
