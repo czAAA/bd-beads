@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { COMPARE_HOLD_MS, useConvertCompare } from './useConvertCompare'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
-beforeEach(() => vi.useFakeTimers())
-afterEach(() => vi.useRealTimers())
+beforeEach(() => fakeTimers())
 
 const key = (name: string, repeat = false) => ({ key: name, repeat, preventDefault: vi.fn() }) as unknown as KeyboardEvent
 

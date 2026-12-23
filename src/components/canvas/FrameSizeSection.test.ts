@@ -12,9 +12,9 @@ import { changeFrame } from '../../domain/changeFrame'
 import { en } from '../../i18n/en'
 import { withLayers } from '../../testUtils/layerFields'
 import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 afterEach(() => {
-  vi.useRealTimers()
   vi.restoreAllMocks()
   document.body.innerHTML = ''
 })
@@ -182,7 +182,7 @@ describe('FrameSizeSection (tickets 473, 1222)', () => {
   })
 
   it('repeats a held press until it is let go', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = mountBar()
     const grow = wrapper.get('[data-testid="frame-edge-right-out"]')
     await grow.trigger('pointerdown', { button: 0, pointerId: 1 })

@@ -1,5 +1,5 @@
 import { frameIdIn } from '../../testUtils/frameId'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, shallowRef } from 'vue'
 import { createProject } from '../../domain/createProject'
 import { moveToRow, resetRowProgress, rowProgressOf } from '../../domain/rowProgress'
@@ -10,6 +10,7 @@ import { withLayers } from '../../testUtils/layerFields'
 import { frameOf } from '../../domain/layerRecord'
 import { editHarness } from '../../testUtils/editHarness'
 import { frameGrid, withFrameGrid } from '../../testUtils/frameGrid'
+import { fakeTimers } from '../../testUtils/fakeClock'
 import { useDialogs } from '../shell/useDialogs'
 
 const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 5, unit: 'beads' } })
@@ -30,12 +31,7 @@ const replaced = (deps: { replaceProject: ReturnType<typeof vi.fn> }) => deps.re
 
 describe('useRowOps', () => {
   // The flow and the expected Project each stamp `updatedAt`: a clock that ticks between them fails the comparison.
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-  })
-  afterEach(() => {
-    vi.useRealTimers()
-  })
+  beforeEach(() => fakeTimers({ toFake: ['Date'] }))
 
   it('says the row it reaches in the counter\'s words, once per move (ticket 0934)', () => {
     const framed = withLayers(base, { frame: { technique: 'loom' as const, row: 0, column: 0, rows: 10, columns: 3, beads: {} } })

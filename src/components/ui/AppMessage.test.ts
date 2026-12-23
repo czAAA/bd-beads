@@ -1,12 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AppMessage from './AppMessage.vue'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 describe('AppMessage', () => {
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
   it.each([
     ['success', 'check', 'status'],
     ['info', 'info', 'status'],
@@ -39,7 +36,7 @@ describe('AppMessage', () => {
   })
 
   it('goes by itself after its timeout', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = mount(AppMessage, { props: { timeout: 5000 } })
 
     vi.advanceTimersByTime(4999)
@@ -49,7 +46,7 @@ describe('AppMessage', () => {
   })
 
   it('stays while hovered or focused, and starts its clock again once left', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = mount(AppMessage, { props: { timeout: 5000 } })
 
     await wrapper.trigger('pointerenter')
@@ -67,7 +64,7 @@ describe('AppMessage', () => {
   })
 
   it('never goes by itself without a timeout', () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = mount(AppMessage, { props: { tone: 'danger' } })
 
     vi.advanceTimersByTime(60000)

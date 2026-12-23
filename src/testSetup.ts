@@ -67,8 +67,8 @@ beforeEach(() => {
   browserDevicePreferences.forget()
 })
 
-// jsdom has animation frames, so the Drawing surface would wait one before drawing; with none it draws at once. Fake
-// rAF with vi.stubGlobal to test waiting.
+// jsdom has animation frames, so the Drawing surface would wait one before drawing; with none it draws at once. `fakeFrames`
+// (testUtils/fakeClock.ts) gives a test some, to test waiting.
 if (typeof window !== 'undefined') {
   Reflect.deleteProperty(window, 'requestAnimationFrame')
   Reflect.deleteProperty(window, 'cancelAnimationFrame')

@@ -1,9 +1,10 @@
 import { effectScope, ref } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DeviceSettings, KeptSettings } from '../../domain/keptSettings'
 import { en } from '../../i18n/en'
 import { memoryAccount, type MemoryAccountState } from '../../services/memoryAccount'
 import { memoryDeviceSettings } from '../../testUtils/deviceSettings'
+import { fakeTimers } from '../../testUtils/fakeClock'
 import { useAccountFlow } from './useAccountFlow'
 import { useDialogs } from './useDialogs'
 
@@ -40,10 +41,9 @@ const settled = () => new Promise((resolve) => setTimeout(resolve))
 const later = (ms: number) => vi.setSystemTime(Date.now() + ms)
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] })
+  fakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(NOW)
 })
-afterEach(() => vi.useRealTimers())
 
 describe('the Settings kept in step: signing in', () => {
   it('lets the account win at sign-in, through the device’s own setters, with no toast', async () => {

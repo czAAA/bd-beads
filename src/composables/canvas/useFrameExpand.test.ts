@@ -15,6 +15,7 @@ import { OPEN_SPACE } from '../../rendering/space'
 import { surfaceView } from '../../rendering/surfaceView'
 import { withLayers } from '../../testUtils/layerFields'
 import { firstOf, SECOND, twoFrames } from '../../testUtils/twoFrames'
+import { fakeTimers } from '../../testUtils/fakeClock'
 import { LARGEST_FIT_BEAD_PX, useCanvasView, type CanvasViewOptions } from './useCanvasView'
 import { useFrameExpand } from './useFrameExpand'
 
@@ -294,48 +295,40 @@ describe('useFrameExpand (ticket 1169)', () => {
     })
 
     it('stays at any zoom out, a button or wheel one coming to rest centred', () => {
-      vi.useFakeTimers()
-      try {
-        const project = framed(60, 20)
-        const made = setup(project)
-        const { view, expand, stop } = made
-        expand.toggle()
-        const fit = view.zoom.value
-        view.setZoom(fit * 0.5, { x: 100, y: 100 })
-        vi.advanceTimersByTime(2000)
-        expect(expand.expanded.value).toBe(true)
-        expect(view.zoom.value).toBeCloseTo(fit * 0.5, 5)
-        const { room, beads } = seen(made, project)
-        expect(beads.x + beads.width / 2).toBeCloseTo((room.left + 1000 - room.right) / 2, 0)
-        expect(beads.y + beads.height / 2).toBeCloseTo((room.top + 600 - room.bottom) / 2, 0)
-        stop()
-      } finally {
-        vi.useRealTimers()
-      }
+      fakeTimers()
+      const project = framed(60, 20)
+      const made = setup(project)
+      const { view, expand, stop } = made
+      expand.toggle()
+      const fit = view.zoom.value
+      view.setZoom(fit * 0.5, { x: 100, y: 100 })
+      vi.advanceTimersByTime(2000)
+      expect(expand.expanded.value).toBe(true)
+      expect(view.zoom.value).toBeCloseTo(fit * 0.5, 5)
+      const { room, beads } = seen(made, project)
+      expect(beads.x + beads.width / 2).toBeCloseTo((room.left + 1000 - room.right) / 2, 0)
+      expect(beads.y + beads.height / 2).toBeCloseTo((room.top + 600 - room.bottom) / 2, 0)
+      stop()
     })
 
     it('zooms out by a pinch, centring once the fingers lift', () => {
-      vi.useFakeTimers()
-      try {
-        const project = framed(60, 20)
-        const made = setup(project)
-        const { view, expand, stop } = made
-        expand.toggle()
-        const fit = view.zoom.value
-        view.pinchStep({ zoom: fit * 0.5, pan: { x: 90, y: 40 }, anchor: { x: 200, y: 100 } })
-        vi.advanceTimersByTime(2000)
-        const held = { ...view.scroll.value }
-        view.endTwist({ x: 200, y: 100 })
-        vi.advanceTimersByTime(2000)
-        expect(expand.expanded.value).toBe(true)
-        expect(view.zoom.value).toBeCloseTo(fit * 0.5, 5)
-        expect(view.scroll.value).not.toEqual(held)
-        const { room, beads } = seen(made, project)
-        expect(beads.x + beads.width / 2).toBeCloseTo((room.left + 1000 - room.right) / 2, 0)
-        stop()
-      } finally {
-        vi.useRealTimers()
-      }
+      fakeTimers()
+      const project = framed(60, 20)
+      const made = setup(project)
+      const { view, expand, stop } = made
+      expand.toggle()
+      const fit = view.zoom.value
+      view.pinchStep({ zoom: fit * 0.5, pan: { x: 90, y: 40 }, anchor: { x: 200, y: 100 } })
+      vi.advanceTimersByTime(2000)
+      const held = { ...view.scroll.value }
+      view.endTwist({ x: 200, y: 100 })
+      vi.advanceTimersByTime(2000)
+      expect(expand.expanded.value).toBe(true)
+      expect(view.zoom.value).toBeCloseTo(fit * 0.5, 5)
+      expect(view.scroll.value).not.toEqual(held)
+      const { room, beads } = seen(made, project)
+      expect(beads.x + beads.width / 2).toBeCloseTo((room.left + 1000 - room.right) / 2, 0)
+      stop()
     })
 
     it('does not turn the Canvas on a two-finger twist', () => {

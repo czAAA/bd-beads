@@ -50,8 +50,24 @@ function setup(project: Project | null = makeProject(), mirror: MirrorSetting = 
   return { gesture, commitGridChange: harness.replaceProject, harness, clipped, losses }
 }
 
+type Gesture = ReturnType<typeof setup>['gesture']
+
+/** A whole Select drag from one [row, column] to another, begun on the Canvas or on `layer`. */
+function drag(gesture: Gesture, from: [number, number], to: [number, number], layer?: typeof FRAME_ID) {
+  gesture.beginPress(...from, layer)
+  gesture.extendPress(...to)
+  gesture.endPress()
+}
+
+/** A whole drag of the Selection, or of one of its handles, from one [row, column] to another. */
+function adjust(gesture: Gesture, target: Parameters<Gesture['beginAdjust']>[0], from: [number, number], to: [number, number], tool?: 'select') {
+  gesture.beginAdjust(target, { row: from[0], column: from[1] }, tool)
+  gesture.dragAdjust({ row: to[0], column: to[1] })
+  gesture.endAdjust()
+}
+
 /** A one-bead Selection the only way a press makes one (ticket 0868): a drag out to the next bead and back. */
-function dragOneBead(gesture: ReturnType<typeof setup>['gesture'], row: number, column: number) {
+function dragOneBead(gesture: Gesture, row: number, column: number) {
   gesture.beginPress(row, column)
   gesture.extendPress(row, column + 1)
   gesture.extendPress(row, column)
@@ -59,7 +75,7 @@ function dragOneBead(gesture: ReturnType<typeof setup>['gesture'], row: number, 
 }
 
 /** Drags a Selection over the top-left cell and copies it, which arms paste mode (ticket 437). */
-function copyTopLeft(gesture: ReturnType<typeof setup>['gesture']) {
+function copyTopLeft(gesture: Gesture) {
   dragOneBead(gesture, 0, 0)
   gesture.copy()
 }
@@ -81,9 +97,7 @@ describe('useSelectionGesture', () => {
 
     it('a tap beside the Selection drops it and selects nothing (ticket 0868)', () => {
       const { gesture } = setup()
-      gesture.beginPress(0, 0)
-      gesture.extendPress(1, 1)
-      gesture.endPress()
+      drag(gesture, [0, 0], [1, 1])
 
       gesture.beginPress(3, 3)
       gesture.extendPress(3, 3)
@@ -94,9 +108,7 @@ describe('useSelectionGesture', () => {
 
     it('a press the first finger of a pinch began is forgotten, the Selection kept (ticket 0868)', () => {
       const { gesture } = setup()
-      gesture.beginPress(0, 0)
-      gesture.extendPress(1, 1)
-      gesture.endPress()
+      drag(gesture, [0, 0], [1, 1])
       const before = gesture.selection.value
 
       gesture.beginPress(3, 3)
@@ -118,13 +130,9 @@ describe('useSelectionGesture', () => {
 
     it('a drag beside the Selection starts a new one from the press\'s bead (ticket 0868)', () => {
       const { gesture } = setup()
-      gesture.beginPress(0, 0)
-      gesture.extendPress(1, 1)
-      gesture.endPress()
+      drag(gesture, [0, 0], [1, 1])
 
-      gesture.beginPress(3, 3)
-      gesture.extendPress(3, 4)
-      gesture.endPress()
+      drag(gesture, [3, 3], [3, 4])
 
       expect(gesture.selection.value).toMatchObject({ top: 3, left: 3, rows: 1, columns: 2 })
     })
@@ -159,9 +167,7 @@ describe('useSelectionGesture', () => {
     it('a drag ending commits nothing', () => {
       const { gesture, commitGridChange } = setup()
 
-      gesture.beginPress(0, 0)
-      gesture.extendPress(1, 1)
-      gesture.endPress()
+      drag(gesture, [0, 0], [1, 1])
 
       expect(commitGridChange).not.toHaveBeenCalled()
     })
@@ -192,9 +198,7 @@ describe('useSelectionGesture', () => {
       expect(gesture.selection.value).toMatchObject({ top: 20, left: 0, rows: 2, columns: 6 })
       gesture.endPress()
       expect(gesture.lastMarked()).toEqual({ asked: { row: 20, column: 0, rows: 2, columns: 6 }, from: { leftRight: 'last', topBottom: 'first' } })
-      gesture.beginPress(20, 1)
-      gesture.extendPress(21, 3)
-      gesture.endPress()
+      drag(gesture, [20, 1], [21, 3])
       expect(gesture.selection.value).toMatchObject({ columns: 3 })
       expect(gesture.lastMarked()).toBeUndefined()
     })
@@ -315,9 +319,7 @@ describe('useSelectionGesture', () => {
       copyTopLeft(gesture)
       gesture.dismissPaste()
 
-      gesture.beginPress(1, 1)
-      gesture.extendPress(2, 2)
-      gesture.endPress()
+      drag(gesture, [1, 1], [2, 2])
 
       expect(commitGridChange).not.toHaveBeenCalled()
       expect(gesture.selection.value).toMatchObject({ top: 1, left: 1, rows: 2, columns: 2 })
@@ -366,9 +368,7 @@ describe('useSelectionGesture', () => {
 
     it('Fill gives every position in the Selection the colour, empty ones too, as one Undo step', () => {
       const { gesture, harness } = setup(paintedProject())
-      gesture.beginPress(0, 0)
-      gesture.extendPress(1, 1)
-      gesture.endPress()
+      drag(gesture, [0, 0], [1, 1])
 
       gesture.fill('#00ff00')
 
@@ -708,9 +708,7 @@ describe('useSelectionGesture', () => {
 
     it('pastes Canvas beads into the Frame cell by cell, clipped to it, with the count in one Message and one Undo step', () => {
       const { gesture, harness, clipped } = sketch()
-      gesture.beginPress(0, 0)
-      gesture.extendPress(0, 3)
-      gesture.endPress()
+      drag(gesture, [0, 0], [0, 3])
       gesture.copy()
       expect(gesture.pasteAt({ row: 1, column: 1, layer: FRAME_ID })).toBe(true)
       expect(frameOf(harness.currentProject())!.beads[1]).toEqual({ 1: RED, 2: RED })
@@ -732,9 +730,7 @@ describe('useSelectionGesture', () => {
 
     it('says nothing when the whole block fits', () => {
       const { gesture, clipped } = sketch()
-      gesture.beginPress(0, 0)
-      gesture.extendPress(0, 1)
-      gesture.endPress()
+      drag(gesture, [0, 0], [0, 1])
       gesture.copy()
       gesture.pasteAt({ row: 10, column: 10 })
       expect(clipped).toEqual([])
@@ -773,18 +769,14 @@ describe('useSelectionGesture', () => {
 
     it('Copy of a Canvas Selection across the Frame takes only the Canvas beads clear of the Frame and its margin', () => {
       const { gesture, harness } = layered()
-      gesture.beginPress(2, 2)
-      gesture.extendPress(30, 30)
-      gesture.endPress()
+      drag(gesture, [2, 2], [30, 30])
       expect(gesture.copy()).toBe(true)
       expect(stampCells(gesture.pastePreviewStamp(harness.currentProject()!, { row: 40, column: 40 })!)).toEqual([{ row: 40, column: 40, color: RED }])
     })
 
     it('Cut of a Canvas Selection across the Frame leaves the margin, what the Frame hides and the Frame alone', () => {
       const { gesture, harness } = layered()
-      gesture.beginPress(2, 2)
-      gesture.extendPress(30, 30)
-      gesture.endPress()
+      drag(gesture, [2, 2], [30, 30])
       gesture.cut()
       expect(beadsOfLayer(harness.currentProject()!, 'canvas')).toEqual({ 8: { 11: RED }, 11: { 11: BLUE } })
       expect(frameOf(harness.currentProject())!.beads[1]?.[1]).toBe(RED)
@@ -792,9 +784,7 @@ describe('useSelectionGesture', () => {
 
     it('Fill on a Frame Selection reaching past its edge paints only the Frame', () => {
       const { gesture, harness } = framed()
-      gesture.beginPress(1, 1, FRAME_ID)
-      gesture.extendPress(-2, -2)
-      gesture.endPress()
+      drag(gesture, [1, 1], [-2, -2], FRAME_ID)
       gesture.fill(RED)
       expect(frameOf(harness.currentProject())!.beads).toEqual({ 0: { 0: RED, 1: RED }, 1: { 0: RED, 1: RED } })
       expect(beadsOfLayer(harness.currentProject()!, 'canvas')).toEqual({})
@@ -803,17 +793,13 @@ describe('useSelectionGesture', () => {
     /** A 2 x 2 Selection in the Frame, at its own row 1, column 1. */
     const frameSelected = () => {
       const made = framed()
-      made.gesture.beginPress(1, 1, FRAME_ID)
-      made.gesture.extendPress(2, 2)
-      made.gesture.endPress()
+      drag(made.gesture, [1, 1], [2, 2], FRAME_ID)
       return made.gesture
     }
 
     it('a resize handle is not stopped by the Frame\'s edge or its margin', () => {
       const gesture = frameSelected()
-      gesture.beginAdjust({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 2, column: 2 }, 'select')
-      gesture.dragAdjust({ row: 30, column: 30 })
-      gesture.endAdjust()
+      adjust(gesture, { kind: 'handle', edges: ['bottom', 'right'] }, [2, 2], [30, 30], 'select')
       expect(gesture.selection.value).toMatchObject({ top: 1, left: 1, rows: 30, columns: 30, layer: FRAME_ID })
     })
 
@@ -835,9 +821,7 @@ describe('useSelectionGesture', () => {
 
     it('a move is not stopped by the Frame\'s edge or its margin', () => {
       const gesture = frameSelected()
-      gesture.beginAdjust({ kind: 'inside' }, { row: 1, column: 1 }, 'select')
-      gesture.dragAdjust({ row: -9, column: -8 })
-      gesture.endAdjust()
+      adjust(gesture, { kind: 'inside' }, [1, 1], [-9, -8], 'select')
       expect(gesture.selection.value).toMatchObject({ top: -9, left: -8, rows: 2, columns: 2, layer: FRAME_ID })
     })
 
@@ -867,9 +851,7 @@ describe('useSelectionGesture', () => {
   describe('handles (ticket 414)', () => {
     function selected() {
       const harness = setup()
-      harness.gesture.beginPress(1, 1)
-      harness.gesture.extendPress(2, 2)
-      harness.gesture.endPress()
+      drag(harness.gesture, [1, 1], [2, 2])
       return harness.gesture
     }
 
@@ -886,9 +868,7 @@ describe('useSelectionGesture', () => {
     it('dragging a handle resizes the Selection by the sides it stands on', () => {
       const gesture = selected()
 
-      gesture.beginAdjust({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 2, column: 2 }, 'select')
-      gesture.dragAdjust({ row: 3, column: 3 })
-      gesture.endAdjust()
+      adjust(gesture, { kind: 'handle', edges: ['bottom', 'right'] }, [2, 2], [3, 3], 'select')
 
       expect(gesture.selection.value).toMatchObject({ top: 1, left: 1, rows: 3, columns: 3 })
     })
@@ -896,16 +876,12 @@ describe('useSelectionGesture', () => {
     it('dragging inside moves the outline and leaves the beads alone', () => {
       const { gesture, harness } = (() => {
         const made = setup(paintedProject())
-        made.gesture.beginPress(0, 0)
-        made.gesture.extendPress(1, 1)
-        made.gesture.endPress()
+        drag(made.gesture, [0, 0], [1, 1])
         return made
       })()
       const before = beadsOfLayer(harness.currentProject()!, 'canvas')
 
-      gesture.beginAdjust({ kind: 'inside' }, { row: 0, column: 0 }, 'select')
-      gesture.dragAdjust({ row: 1, column: 2 })
-      gesture.endAdjust()
+      adjust(gesture, { kind: 'inside' }, [0, 0], [1, 2], 'select')
 
       expect(gesture.selection.value).toMatchObject({ top: 1, left: 2, rows: 2, columns: 2 })
       expect(beadsOfLayer(harness.currentProject()!, 'canvas')).toBe(before)
@@ -930,9 +906,7 @@ describe('useSelectionGesture', () => {
       gesture.endAdjust()
       expect(gesture.selection.value).toBe(before)
 
-      gesture.beginAdjust({ kind: 'inside' }, { row: 9, column: 9 })
-      gesture.dragAdjust({ row: 10, column: 8 })
-      gesture.endAdjust()
+      adjust(gesture, { kind: 'inside' }, [9, 9], [10, 8])
       expect(gesture.selection.value).toMatchObject({ top: before!.top + 1, left: before!.left - 1, rows: before!.rows, columns: before!.columns })
     })
 
@@ -1045,9 +1019,7 @@ describe('useSelectionGesture', () => {
     it('let go over another Piece, covers its beads, one Undo bringing them back (ticket 1162)', () => {
       const { gesture, harness } = pieceSelected()
 
-      gesture.beginAdjust({ kind: 'inside' }, { row: 9, column: 9 })
-      gesture.dragAdjust({ row: 9, column: 12 })
-      gesture.endAdjust()
+      adjust(gesture, { kind: 'inside' }, [9, 9], [9, 12])
 
       expect(canvasBeads(harness.currentProject())[5]).toEqual({ 8: RED, 9: RED })
       expect(gesture.selection.value).toMatchObject({ top: 5, left: 8 })
@@ -1089,9 +1061,7 @@ describe('useSelectionGesture', () => {
   describe('picking a drag back up, a finger come back from the bezel (ticket 0805)', () => {
     function marked(project = makeProject()) {
       const { gesture } = setup(project)
-      gesture.beginPress(1, 1)
-      gesture.extendPress(2, 2)
-      gesture.endPress()
+      drag(gesture, [1, 1], [2, 2])
       return gesture
     }
 
@@ -1107,9 +1077,7 @@ describe('useSelectionGesture', () => {
 
     it('a resize picked back up keeps the handle it had', () => {
       const gesture = marked()
-      gesture.beginAdjust({ kind: 'handle', edges: ['bottom', 'right'] }, { row: 2, column: 2 }, 'select')
-      gesture.dragAdjust({ row: 3, column: 3 })
-      gesture.endAdjust()
+      adjust(gesture, { kind: 'handle', edges: ['bottom', 'right'] }, [2, 2], [3, 3], 'select')
 
       expect(gesture.resume('resize')).toBe(true)
       gesture.dragAdjust({ row: 3, column: 2 })
@@ -1135,9 +1103,7 @@ describe('useSelectionGesture', () => {
       expect(tapped.resume('mark')).toBe(false)
 
       const moved = marked()
-      moved.beginAdjust({ kind: 'inside' }, { row: 1, column: 1 }, 'select')
-      moved.dragAdjust({ row: 2, column: 2 })
-      moved.endAdjust()
+      adjust(moved, { kind: 'inside' }, [1, 1], [2, 2], 'select')
       expect(moved.resume('resize')).toBe(false)
       expect(moved.resume('mark')).toBe(false)
     })
@@ -1200,9 +1166,7 @@ describe('a turned Frame (ticket 1279)', () => {
 
   it('moves the Selection the way an arrow points: down the screen is along its own columns', () => {
     const { gesture } = setup(turnedProject())
-    gesture.beginPress(2, 2, FRAME_ID)
-    gesture.extendPress(3, 3)
-    gesture.endPress()
+    drag(gesture, [2, 2], [3, 3], FRAME_ID)
     gesture.moveSelectionBy(1, 0)
     expect(gesture.selection.value).toMatchObject({ top: 2, left: 3 })
   })
@@ -1219,9 +1183,7 @@ describe('a Paste onto a Fringe earring part of another Technique (ticket 1370)'
     const { gesture, harness, losses } = setup(project)
     // The fringe's grid is its first part but one, the top's its first.
     const [top, fringe] = [10_000, 20_000]
-    gesture.beginPress(0, fringe, FRAME_ID)
-    gesture.extendPress(1, fringe + 1)
-    gesture.endPress()
+    drag(gesture, [0, fringe], [1, fringe + 1], FRAME_ID)
     expect(gesture.copy()).toBe(true)
 
     gesture.beginPress(0, top, FRAME_ID)
@@ -1240,9 +1202,7 @@ describe('turning the copy in paste mode (ticket 1376)', () => {
     const copy = () => {
       // In paste mode a drag stamps, so leave it before selecting again.
       gesture.cancel()
-      gesture.beginPress(0, 0)
-      gesture.extendPress(0, 1)
-      gesture.endPress()
+      drag(gesture, [0, 0], [0, 1])
       gesture.copy()
     }
     copy()

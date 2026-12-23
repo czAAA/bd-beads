@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
 import { useIdlePieces } from './idlePieces'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 const piecesWhenIdle = useIdlePieces()
 
@@ -9,11 +10,9 @@ function block(rows: number, columns: number) {
   return Object.fromEntries(Array.from({ length: rows }, (_row, row) => [row, Object.fromEntries(Array.from({ length: columns }, (_cell, column) => [column, '#000']))]))
 }
 
-afterEach(() => vi.useRealTimers())
-
 describe('Pieces walked in idle time (ticket 0716)', () => {
   it('answers nothing at first, then the Pieces once idle moments have walked them, and a computed asking re-runs', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const beads = block(300, 300)
     const asked = computed(() => piecesWhenIdle('test', beads, { technique: 'loom' }))
 
@@ -24,7 +23,7 @@ describe('Pieces walked in idle time (ticket 0716)', () => {
   })
 
   it('drops the walk of beads an edit replaced for the same asker', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const before = block(200, 200)
     const after = block(100, 100)
     piecesWhenIdle('edit', before, { technique: 'loom' })

@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import PanelItem from './PanelItem.vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 import { PANEL_CONTEXT } from './panelContext'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 function mountItem(props: Record<string, unknown>) {
   const close = vi.fn()
@@ -10,11 +11,9 @@ function mountItem(props: Record<string, unknown>) {
   return { wrapper, close }
 }
 
-afterEach(() => vi.useRealTimers())
-
 describe('PanelItem', () => {
   it('shows the loading beads in the mark’s place only once it has been busy for the loading delay (ticket 1230)', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const { wrapper } = mountItem({ sub: true, busy: true })
     const row = wrapper.get('button')
     expect(row.attributes('aria-busy')).toBe('true')
@@ -28,7 +27,7 @@ describe('PanelItem', () => {
   })
 
   it('never shows the beads for an answer faster than the loading delay', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const { wrapper } = mountItem({ sub: true, busy: true })
     await vi.advanceTimersByTimeAsync(100)
     await wrapper.setProps({ busy: false })

@@ -21,6 +21,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { frameOf } from '../../domain/layerRecord'
 import { layersView } from '../../testUtils/layerFields'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
+import { fakeTimers } from '../../testUtils/fakeClock'
 import { resetKeyHintsDevice } from '../../composables/ui/useKeyHints'
 import { NARROW_CONVERTER } from '../../composables/import/useConvertCompare'
 import { codesOfColors, createPalette, defaultPalette } from '../../domain/palette'
@@ -263,7 +264,7 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
   it('lets a screen reader hear the result once, after a change settles', async () => {
     const { wrapper, wizard } = open()
     await chooseFile(wrapper, picture())
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    fakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     await go(wrapper, 'background')
     const heard = () => wrapper.get('[data-testid="convert-result-heard"]')
     expect(heard().attributes('role')).toBe('status')
@@ -277,7 +278,6 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     vi.advanceTimersByTime(1000)
     await flushPromises()
     expect(heard().text()).toBe('24×12 beads · 2 colors')
-    vi.useRealTimers()
   })
 
   it('keeps a color left out when an earlier step changes and the beads are made again', async () => {
@@ -645,7 +645,7 @@ describe('ConvertImageWizard Color by color’s hover (ticket 1356)', () => {
 
   it('waits for a held finger on touch, not a tap, and lets go with it', async () => {
     const { wrapper, wizard, marked } = await opened()
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    fakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const row = rowOf(wrapper, '#ffffff')
 
     await row.trigger('pointerenter', { pointerType: 'touch' })
@@ -656,7 +656,6 @@ describe('ConvertImageWizard Color by color’s hover (ticket 1356)', () => {
     expect(marked()).toBeGreaterThan(0)
     await row.trigger('pointerup', { pointerType: 'touch' })
     expect(wizard.highlightedBeads.value).toBeUndefined()
-    vi.useRealTimers()
   })
 
   it('follows a keyboard’s focus, staying while it moves between the row’s buttons', async () => {
@@ -746,7 +745,6 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
   const tool = (wrapper: VueWrapper, name: string) => wrapper.get(`[data-testid="convert-tool-${name}"]`)
   const box = (wrapper: VueWrapper) => wrapper.get('[data-testid="convert-image-box"]')
   const chip = (wrapper: VueWrapper) => wrapper.find('[data-testid="convert-chip"]')
-  afterEach(() => vi.useRealTimers())
 
   it('holds Compare alone before the beads, then the step’s own tool beside it (ticket 1353)', async () => {
     const { wrapper } = open()
@@ -848,7 +846,7 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colors')
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    fakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const compare = wrapper.get('[data-testid="convert-compare"]')
     const canvas = () => wrapper.get('[data-testid="convert-image-canvas"]')
 
@@ -873,7 +871,6 @@ describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)
   const realMatchMedia = window.matchMedia
   afterEach(() => {
     window.matchMedia = realMatchMedia
-    vi.useRealTimers()
   })
 
   it('puts the picture beside the beads on a press, named together, until pressed again', async () => {
@@ -942,7 +939,7 @@ describe('ConvertImageWizard Compare, the picture beside the beads (ticket 0909)
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colors')
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    fakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const picture_ = wrapper.get('[data-testid="convert-show"] [data-value="picture"]')
     await picture_.trigger('pointerdown', { button: 0 })
     vi.advanceTimersByTime(300)

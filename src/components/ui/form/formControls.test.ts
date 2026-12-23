@@ -9,6 +9,7 @@ import AppStepper from './AppStepper.vue'
 import ChipRadioGroup from './ChipRadioGroup.vue'
 import TextField from './TextField.vue'
 import { fakeMatchMedia } from '../../../testUtils/fakeMatchMedia'
+import { fakeTimers } from '../../../testUtils/fakeClock'
 
 describe('FormField', () => {
   it('labels its control, with the note at the right, a hint and an error saying what to enter', () => {
@@ -349,34 +350,26 @@ describe('AppStepper', () => {
   })
 
   it('repeats while a button is held, and a release adds no step', async () => {
-    vi.useFakeTimers()
-    try {
-      const { wrapper, value } = mountStepper(2, { max: 50 })
-      const plus = wrapper.findAll('.stepper__button')[1]!
-      await plus.trigger('pointerdown', { pointerType: 'mouse', button: 0 })
-      expect(value.value).toBe(3)
-      await vi.advanceTimersByTimeAsync(1000)
-      const held = value.value
-      expect(held).toBeGreaterThan(4)
-      await plus.trigger('pointerup')
-      await plus.trigger('click')
-      await vi.advanceTimersByTimeAsync(1000)
-      expect(value.value).toBe(held)
-    } finally {
-      vi.useRealTimers()
-    }
+    fakeTimers()
+    const { wrapper, value } = mountStepper(2, { max: 50 })
+    const plus = wrapper.findAll('.stepper__button')[1]!
+    await plus.trigger('pointerdown', { pointerType: 'mouse', button: 0 })
+    expect(value.value).toBe(3)
+    await vi.advanceTimersByTimeAsync(1000)
+    const held = value.value
+    expect(held).toBeGreaterThan(4)
+    await plus.trigger('pointerup')
+    await plus.trigger('click')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(value.value).toBe(held)
   })
 
   it('stops repeating at the limit', async () => {
-    vi.useFakeTimers()
-    try {
-      const { wrapper, value } = mountStepper(3)
-      await wrapper.findAll('.stepper__button')[1]!.trigger('pointerdown', { pointerType: 'mouse', button: 0 })
-      await vi.advanceTimersByTimeAsync(2000)
-      expect(value.value).toBe(4)
-    } finally {
-      vi.useRealTimers()
-    }
+    fakeTimers()
+    const { wrapper, value } = mountStepper(3)
+    await wrapper.findAll('.stepper__button')[1]!.trigger('pointerdown', { pointerType: 'mouse', button: 0 })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(value.value).toBe(4)
   })
 
   describe('typing the value', () => {

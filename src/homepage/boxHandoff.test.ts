@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BOX_HANDOFF_KEY, growIntoEditor, leaveWithBox, type BoxHandoff } from './boxHandoff'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 const root = document.documentElement
 
@@ -50,7 +51,6 @@ function expectPlainPage() {
 afterEach(() => {
   delete (document as Partial<Document>).startViewTransition
   vi.unstubAllGlobals()
-  vi.useRealTimers()
   delete root.dataset.handoff
   root.style.removeProperty('--duration-base')
   document.head.querySelectorAll('style[data-handoff]').forEach((style) => style.remove())
@@ -59,7 +59,7 @@ afterEach(() => {
 
 describe('leaving the Homepage for the editor (tickets 0776, 0783)', () => {
   it('hands over where the canvas box stands, its strip and its marks, and opts this page into the transition', () => {
-    vi.useFakeTimers()
+    fakeTimers()
     withTransitions()
     void leaveWithBox(homepageBox(160.4, 10, 1120, 879.6))
 
@@ -80,7 +80,7 @@ describe('leaving the Homepage for the editor (tickets 0776, 0783)', () => {
   })
 
   it("resolves once the content's fade has ended, not on a button's own, so the navigation follows the fade", async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     withTransitions()
     const box = homepageBox()
     const page = box.querySelector('.homepage__page')!
@@ -98,7 +98,7 @@ describe('leaving the Homepage for the editor (tickets 0776, 0783)', () => {
 
   // The production build's minifier writes the token in seconds (ticket 0792).
   it.each(['200ms', '.2s'])('leaves anyway, a grace after the fade, when the browser fires no transitionend (fade %s)', async (fade) => {
-    vi.useFakeTimers()
+    fakeTimers()
     withTransitions()
     root.style.setProperty('--duration-base', fade)
     let left = false
@@ -111,7 +111,7 @@ describe('leaving the Homepage for the editor (tickets 0776, 0783)', () => {
   })
 
   it('joins a leave already under way instead of handing over twice', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     withTransitions()
     const box = homepageBox()
     const first = leaveWithBox(box)
@@ -140,7 +140,7 @@ describe('leaving the Homepage for the editor (tickets 0776, 0783)', () => {
   })
 
   it('is undone when Back brings the Homepage back from the browser cache', () => {
-    vi.useFakeTimers()
+    fakeTimers()
     withTransitions()
     void leaveWithBox(homepageBox())
     window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
@@ -230,7 +230,7 @@ describe('arriving in the editor from the Homepage (tickets 0776, 0783)', () => 
   })
 
   it('gives the page back to the splash when the app never mounts', () => {
-    vi.useFakeTimers()
+    fakeTimers()
     withTransitions()
     sessionStorage.setItem(BOX_HANDOFF_KEY, JSON.stringify(HANDOFF))
     runArrivalScript()

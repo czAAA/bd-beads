@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useViewportGuard } from './useViewportGuard'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 const scrollTo = vi.fn()
 const visualViewport = Object.assign(new EventTarget(), { offsetLeft: 0, offsetTop: 0, scale: 1 })
@@ -16,7 +17,7 @@ describe('useViewportGuard', () => {
   let wrapper: ReturnType<typeof mount>
 
   beforeEach(() => {
-    vi.useFakeTimers()
+    fakeTimers()
     vi.stubGlobal('scrollTo', scrollTo)
     vi.stubGlobal('visualViewport', visualViewport)
     moveView({})
@@ -27,7 +28,6 @@ describe('useViewportGuard', () => {
     if (focused instanceof HTMLElement) focused.blur()
     // Unmounted while the visual viewport is still stubbed: unmounting takes its listeners off that shared object.
     wrapper.unmount()
-    vi.useRealTimers()
     vi.unstubAllGlobals()
     scrollTo.mockClear()
   })

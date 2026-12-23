@@ -23,13 +23,12 @@ import { rotateFrame } from '../../domain/rotate'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { firstOf, SECOND, twoFrames } from '../../testUtils/twoFrames'
 import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 beforeEach(() => {
   useCanvasBackground().margin.setTitleBlock(true)
   useTitleBlockFold().unfold()
 })
-
-afterEach(() => vi.useRealTimers())
 
 /** Where a 40 × 11 loom Frame and its sheet are at a zoom: beads of 20px at 100%, its line out from them, its sheet 4
  * beads round them. */
@@ -188,7 +187,7 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
   })
 
   it('keeps Edit Frame in place once a row is done, disabled, a long press showing why (ticket 0975)', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = mountSheet({ project: moveToRow(framed(), 1, frameIdIn(framed())) })
     const pencil = control(wrapper, 'frame-edit-toggle')
     expect(pencil.attributes('aria-disabled')).toBe('true')
@@ -677,7 +676,7 @@ describe('Rotate Frame waits under the pointer (ticket 1016)', () => {
   })
 
   it('fades out 200ms after the pointer leaves it, and stays if the pointer comes back in time', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = mountSheet()
     await pressRotate(wrapper)
     await copy(wrapper).trigger('pointerleave', { pointerType: 'mouse' })
@@ -696,7 +695,7 @@ describe('Rotate Frame waits under the pointer (ticket 1016)', () => {
   })
 
   it('on touch leaves 1.6s after the last tap', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = mountSheet()
     await pressRotate(wrapper, 'touch')
     vi.advanceTimersByTime(1500)
@@ -712,7 +711,7 @@ describe('Rotate Frame waits under the pointer (ticket 1016)', () => {
   })
 
   it('gives way to the band\'s own button once the Frame has turned back under it, with no fade', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = mountSheet()
     await pressRotate(wrapper)
     const button = control(wrapper, 'margin-rotate-frame')
@@ -733,7 +732,7 @@ describe('Rotate Frame waits under the pointer (ticket 1016)', () => {
   })
 
   it('starts its wait on a move away though the pointer never entered it, and goes with the Frame', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = mountSheet()
     await pressRotate(wrapper)
     copy(wrapper).element.getBoundingClientRect = () => new DOMRect(295, 15, 38, 38)

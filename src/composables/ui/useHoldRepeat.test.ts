@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { HOLD_DELAY_MS, HOLD_MIN_INTERVAL_MS, HOLD_START_INTERVAL_MS, useHoldRepeat } from './useHoldRepeat'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 describe('useHoldRepeat', () => {
-  beforeEach(() => vi.useFakeTimers())
-  afterEach(() => vi.useRealTimers())
+  beforeEach(() => fakeTimers())
 
   function setup(limit = Infinity) {
     let value = 0

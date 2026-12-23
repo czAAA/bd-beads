@@ -3,10 +3,10 @@ import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import BetaChip from './BetaChip.vue'
 import { provideBetaFeedback } from '../../composables/ui/betaFeedback'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 afterEach(() => {
   document.body.innerHTML = ''
-  vi.useRealTimers()
 })
 
 /** A chip inside a button, under a shell that hands its Feedback sheet down. */
@@ -31,7 +31,7 @@ describe('BetaChip', () => {
   })
 
   it('opens on a mouse hover and closes a moment after the pointer leaves', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const { wrapper } = inButton()
     await wrapper.get('.beta-chip').trigger('pointerenter', { pointerType: 'mouse' })
     expect(popover(wrapper).isVisible()).toBe(true)

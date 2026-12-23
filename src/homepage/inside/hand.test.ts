@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import type { CanvasContext, ShellFrameContext } from '../../composables/shell/useAppShell'
 import type { GridPosition } from '../../domain/grid'
 import { createHand, ghostState } from './hand'
+import { fakeTimers, timedFrames } from '../../testUtils/fakeClock'
 
 /** A hand playing (not at once) on a Canvas whose beads sit 10px apart, the Select tool's handlers recorded in order. */
 function playingHand({ dragHoldMs = 0 } = {}) {
@@ -33,14 +34,7 @@ function playingHand({ dragHoldMs = 0 } = {}) {
   return { hand, calls, ended }
 }
 
-beforeEach(() => {
-  if (typeof requestAnimationFrame === 'undefined') {
-    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => setTimeout(() => run(0), 0))
-    vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
-  }
-})
-
-afterEach(() => vi.unstubAllGlobals())
+beforeEach(() => timedFrames())
 
 describe("What's inside's hand: a Selection's drag (ticket 0820)", () => {
   it('grows the Selection bead by bead behind the ghost, the longer side a bead a step', async () => {
@@ -57,10 +51,8 @@ describe("What's inside's hand: a Selection's drag (ticket 0820)", () => {
 })
 
 describe("What's inside's hand: a press applied at once (ticket 0924)", () => {
-  afterEach(() => vi.useRealTimers())
-
   it("presses only once the clock has passed the millisecond it found the control in, waiting on a timer the build can't drop", async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
+    fakeTimers({ toFake: ['setTimeout', 'Date'] })
     const root = document.createElement('div')
     const button = document.createElement('button')
     button.dataset.testid = 'confirm'

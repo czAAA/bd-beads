@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installTouchFocusGuard } from './touchFocusGuard'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 function stubPointer(coarse: boolean) {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: coarse && query === '(pointer: coarse)' }))
@@ -11,7 +12,7 @@ describe('installTouchFocusGuard', () => {
   let button: HTMLButtonElement
 
   beforeEach(() => {
-    vi.useFakeTimers()
+    fakeTimers()
     vi.setSystemTime(10_000)
     input = document.body.appendChild(document.createElement('input'))
     button = document.body.appendChild(document.createElement('button'))
@@ -22,7 +23,6 @@ describe('installTouchFocusGuard', () => {
     uninstall()
     document.body.replaceChildren()
     vi.unstubAllGlobals()
-    vi.useRealTimers()
   })
 
   it('ignores a programmatic focus of a text field on touch that follows no tap', () => {

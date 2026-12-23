@@ -1,15 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, ref } from 'vue'
 import { useScrollNudge } from './useScrollNudge'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 describe('the Homepage nudging that it scrolls (ticket 0784)', () => {
   const scopes: ReturnType<typeof effectScope>[] = []
-  beforeEach(() => {
-    vi.useFakeTimers()
-  })
+  beforeEach(() => fakeTimers())
   afterEach(() => {
     scopes.splice(0).forEach((scope) => scope.stop())
-    vi.useRealTimers()
   })
 
   function nudge(options: { first?: boolean; reduced?: boolean } = {}) {

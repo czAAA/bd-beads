@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent, h, ref } from 'vue'
 import { TOUR_TIMING, useInsideTour } from './useInsideTour'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 const ROWS = ['canvas', 'techniques', 'editing', 'mirror'] as const
 type Row = (typeof ROWS)[number]
@@ -43,8 +44,7 @@ function tourHost(options: { reducedMotion?: boolean; rowMs?: number; seen?: boo
   return { done, steps, seen, tour, wrapper }
 }
 
-beforeEach(() => vi.useFakeTimers())
-afterEach(() => vi.useRealTimers())
+beforeEach(() => fakeTimers())
 
 describe("What's inside's tour (ticket 0797)", () => {
   it('starts by itself a moment after the section first shows, then plays the rows in order, each lit while it plays', async () => {

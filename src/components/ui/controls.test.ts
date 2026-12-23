@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import AppButton from './AppButton.vue'
 import AppSwitch from './AppSwitch.vue'
 import AppTooltip from './AppTooltip.vue'
@@ -13,6 +13,7 @@ import type { TooltipProps } from './tooltipProps'
 import { TOOLTIP_HOLD_MS } from '../../domain/hold'
 import { closePanel } from '../../testUtils/pill'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
 describe('AppButton', () => {
   it.each(['primary', 'secondary', 'in-box', 'toolbox', 'text', 'danger', 'link'] as const)('draws the %s variant', (variant) => {
@@ -245,10 +246,9 @@ describe('AppTooltip props (ticket 327)', () => {
 describe('AppTooltip', () => {
   /** A mouse or hovering pen resting on the trigger past the hover delay. */
   async function hover(wrapper: VueWrapper, init: PointerEventInit = { pointerType: 'mouse' }) {
-    vi.useFakeTimers()
+    fakeTimers()
     await wrapper.trigger('pointerenter', init)
     vi.advanceTimersByTime(400)
-    vi.useRealTimers()
     await nextTick()
   }
 
@@ -301,7 +301,7 @@ describe('AppTooltip', () => {
   })
 
   it('shows a disabled trigger\'s reason on focus and on a long press', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = mount(AppTooltip, {
       attachTo: document.body,
       props: { name: 'Undo', disabled: true, disabledBody: 'Nothing to undo.' },
@@ -316,7 +316,6 @@ describe('AppTooltip', () => {
     vi.advanceTimersByTime(TOOLTIP_HOLD_MS)
     await nextTick()
     expect(wrapper.get('.app-tooltip__body').text()).toBe('Nothing to undo.')
-    vi.useRealTimers()
   })
 
   it('shows a disabled trigger\'s reason on a click or tap, though the click is swallowed, and hides on Escape (ticket 453)', async () => {
@@ -355,7 +354,7 @@ describe('AppTooltip', () => {
   })
 
   it('waits 0.4 s of hover before showing, and not at all if the pointer leaves first', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     const wrapper = tooltip()
     const bubble = wrapper.get('[role="tooltip"]')
     await wrapper.trigger('pointerenter', { pointerType: 'mouse' })
@@ -373,7 +372,6 @@ describe('AppTooltip', () => {
     vi.advanceTimersByTime(1000)
     await nextTick()
     expect(bubble.isVisible()).toBe(false)
-    vi.useRealTimers()
   })
 
   it('hides on a press of its trigger, and hover shows it again only once the pointer has left and come back', async () => {
@@ -436,22 +434,18 @@ describe('AppTooltip', () => {
   })
 
   it('shows on a long touch or pen press and hides on release (ticket 166: tooltips become long-press)', async () => {
-    vi.useFakeTimers()
-    try {
-      for (const pointerType of ['touch', 'pen'] as const) {
-        const wrapper = tooltip()
-        await wrapper.trigger('pointerdown', { pointerType })
-        expect(wrapper.get('[role="tooltip"]').isVisible()).toBe(false)
+    fakeTimers()
+    for (const pointerType of ['touch', 'pen'] as const) {
+      const wrapper = tooltip()
+      await wrapper.trigger('pointerdown', { pointerType })
+      expect(wrapper.get('[role="tooltip"]').isVisible()).toBe(false)
 
-        vi.advanceTimersByTime(TOOLTIP_HOLD_MS)
-        await wrapper.vm.$nextTick()
-        expect(wrapper.get('[role="tooltip"]').isVisible()).toBe(true)
+      vi.advanceTimersByTime(TOOLTIP_HOLD_MS)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.get('[role="tooltip"]').isVisible()).toBe(true)
 
-        await wrapper.trigger('pointerup', { pointerType })
-        expect(wrapper.get('[role="tooltip"]').isVisible()).toBe(false)
-      }
-    } finally {
-      vi.useRealTimers()
+      await wrapper.trigger('pointerup', { pointerType })
+      expect(wrapper.get('[role="tooltip"]').isVisible()).toBe(false)
     }
   })
 
@@ -464,39 +458,27 @@ describe('AppTooltip', () => {
       attrs: { onClick: pressed },
     })
     const button = wrapper.get('button')
-    vi.useFakeTimers()
-    try {
-      await button.trigger('pointerdown', { pointerType: 'touch' })
-      vi.advanceTimersByTime(TOOLTIP_HOLD_MS)
-      await button.trigger('pointerup', { pointerType: 'touch' })
-      await button.trigger('click')
-      expect(pressed).not.toHaveBeenCalled()
+    fakeTimers()
+    await button.trigger('pointerdown', { pointerType: 'touch' })
+    vi.advanceTimersByTime(TOOLTIP_HOLD_MS)
+    await button.trigger('pointerup', { pointerType: 'touch' })
+    await button.trigger('click')
+    expect(pressed).not.toHaveBeenCalled()
 
-      await button.trigger('pointerdown', { pointerType: 'touch' })
-      await button.trigger('pointerup', { pointerType: 'touch' })
-      await button.trigger('click')
-      expect(pressed).toHaveBeenCalledTimes(1)
-    } finally {
-      vi.useRealTimers()
-    }
+    await button.trigger('pointerdown', { pointerType: 'touch' })
+    await button.trigger('pointerup', { pointerType: 'touch' })
+    await button.trigger('click')
+    expect(pressed).toHaveBeenCalledTimes(1)
   })
 
   it('does not open from a long-press timer whose press already lifted', async () => {
-    vi.useFakeTimers()
-    try {
-      const wrapper = tooltip()
-      await wrapper.trigger('pointerdown', { pointerType: 'touch' })
-      await wrapper.trigger('pointerup', { pointerType: 'touch' })
-      vi.advanceTimersByTime(TOOLTIP_HOLD_MS)
-      await wrapper.vm.$nextTick()
-      expect(wrapper.get('[role="tooltip"]').isVisible()).toBe(false)
-    } finally {
-      vi.useRealTimers()
-    }
-  })
-
-  afterEach(() => {
-    vi.useRealTimers()
+    fakeTimers()
+    const wrapper = tooltip()
+    await wrapper.trigger('pointerdown', { pointerType: 'touch' })
+    await wrapper.trigger('pointerup', { pointerType: 'touch' })
+    vi.advanceTimersByTime(TOOLTIP_HOLD_MS)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[role="tooltip"]').isVisible()).toBe(false)
   })
 
   it('shows on keyboard focus, hides on Escape, and describes its trigger', async () => {

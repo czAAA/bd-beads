@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BUILD_VERSION } from '../data/build'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 type Listener = () => void
 
@@ -139,22 +140,18 @@ describe('startOfflineShell', () => {
   })
 
   it('says it could not learn what waits when the worker gives no answer in time', async () => {
-    vi.useFakeTimers()
-    try {
-      const { registration } = stubBrowser({ controlled: true })
-      const { startOfflineShell, browserAppUpdates, ASK_NOTES_MS } = await freshModule()
-      const ready = vi.fn()
-      browserAppUpdates.onReady(() => 'en', ready)
-      startOfflineShell('/bd-beads/')
-      await vi.advanceTimersByTimeAsync(0)
-      registration.install(waitingWorker())
-      await vi.advanceTimersByTimeAsync(ASK_NOTES_MS - 1)
-      expect(ready).not.toHaveBeenCalled()
-      await vi.advanceTimersByTimeAsync(1)
-      expect(ready).toHaveBeenCalledExactlyOnceWith('unknown')
-    } finally {
-      vi.useRealTimers()
-    }
+    fakeTimers()
+    const { registration } = stubBrowser({ controlled: true })
+    const { startOfflineShell, browserAppUpdates, ASK_NOTES_MS } = await freshModule()
+    const ready = vi.fn()
+    browserAppUpdates.onReady(() => 'en', ready)
+    startOfflineShell('/bd-beads/')
+    await vi.advanceTimersByTimeAsync(0)
+    registration.install(waitingWorker())
+    await vi.advanceTimersByTimeAsync(ASK_NOTES_MS - 1)
+    expect(ready).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(ready).toHaveBeenCalledExactlyOnceWith('unknown')
   })
 
   it('says it could not learn what waits from an answer that is no notes file', async () => {

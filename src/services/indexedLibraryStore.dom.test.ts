@@ -5,6 +5,7 @@ import { lastSaved } from '../domain/projectLibrary'
 import type { Project } from '../domain/project'
 import { withLayers } from '../testUtils/layerFields'
 import { refuseStorageWrites } from '../testUtils/storageWrites'
+import { fakeTimers } from '../testUtils/fakeClock'
 import { canvasOf } from '../domain/layerRecord'
 import { encodeProject } from '../domain/projectEncoding'
 import { BEAD_CATALOG } from '../domain/beads'
@@ -109,7 +110,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  vi.useRealTimers()
 })
 
 // The `page` project's files share a worker's globals (`isolate: false`): a file run after this one must find no
@@ -646,7 +646,7 @@ describe('the old library removed (ticket 1023)', () => {
   it('is deleted by the start of a tab, once the library opened from IndexedDB', async () => {
     oldKeyHolds(fox())
     await startCounted()
-    vi.useFakeTimers({ toFake: ['Date'], now: late() })
+    fakeTimers({ toFake: ['Date'], now: late() })
 
     for (let starts = 2; starts <= 9; starts += 1) await startCounted(starts)
     expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull()
@@ -885,7 +885,7 @@ describe('a device that would not open or never moved', () => {
   })
 
   it('keeps the library in localStorage, without waiting, where the browser refuses to open the database', async () => {
-    vi.useFakeTimers()
+    fakeTimers()
     saveProjects([makeProject('Fox')])
     vi.spyOn(indexedDB, 'open').mockImplementation(() => {
       throw new DOMException('refused', 'SecurityError')
@@ -920,7 +920,7 @@ describe('a device that would not open or never moved', () => {
 
   it('answers unopened when the database does not answer, four seconds in all', async () => {
     localStorage.setItem(MOVED_FLAG, '1')
-    vi.useFakeTimers()
+    fakeTimers()
     const open = vi.spyOn(indexedDB, 'open').mockImplementation(() => ({}) as IDBOpenDBRequest)
     const store = createBrowserLibraryStore()
     let answer: unknown

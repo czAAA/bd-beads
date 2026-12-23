@@ -34,6 +34,7 @@ import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { PATTERN_DONE_MS, ROW_MOTION } from '../../rendering/rowMotion'
 import { FRAME_TURN_MS } from '../../rendering/frameTurn'
 import { type LayersChange, withLayers } from '../../testUtils/layerFields'
+import { fakeFrames, fakeTimers, timedFrames } from '../../testUtils/fakeClock'
 import { addedColorId, projectPalette } from '../../domain/palette'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import { provideBeadColors, type BeadColors } from '../../composables/palette/useBeadColors'
@@ -128,69 +129,54 @@ describe('ProjectSurface', () => {
   })
 
   it('redraws each layer once per animation frame, with the last zoom and scroll, however many changes come first', async () => {
-    const frames: (() => void)[] = []
-    vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback))
-    vi.stubGlobal('cancelAnimationFrame', () => undefined)
+    const frame = fakeFrames()
     const { wrapper } = await mountSurface(projectOf(20, 10), 1)
-    frames.splice(0).forEach((frame) => frame())
+    frame()
     context.calls.length = 0
 
     for (const zoom of [0.9, 0.8, 0.7, 0.6]) {
       await wrapper.setProps({ zoom, scroll: { x: zoom * 10, y: 0 } })
     }
     expect(draws()).toBe(0)
-    frames.splice(0).forEach((frame) => frame())
+    frame()
 
     expect(draws()).toBe(1)
     expect(wrapper.attributes('data-zoom')).toBe('0.6')
   })
 
   it('draws although the animation frame it asked for never comes, and goes on drawing after (ticket 1152)', async () => {
-    vi.useFakeTimers()
-    try {
-      // A browser may drop the frames it was asked for (an iPad's does around its file picker): none is ever delivered.
-      vi.stubGlobal('requestAnimationFrame', () => 1)
-      vi.stubGlobal('cancelAnimationFrame', () => undefined)
-      const { wrapper } = await mountSurface(projectOf(20, 10), 1)
-      expect(wrapper.emitted('drawn')).toBeUndefined()
-
-      vi.advanceTimersByTime(FRAME_WAIT_MS)
-      expect(wrapper.emitted('drawn')).toHaveLength(1)
-
-      context.calls.length = 0
-      await wrapper.setProps({ zoom: 0.5 })
-      vi.advanceTimersByTime(FRAME_WAIT_MS)
-      expect(draws()).toBe(1)
-    } finally {
-      vi.useRealTimers()
-    }
-  })
-
-  it('draws once where the frame comes in time: the wait for it draws nothing more (ticket 1152)', async () => {
-    vi.useFakeTimers()
-    try {
-      const frames: (() => void)[] = []
-      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback))
-      vi.stubGlobal('cancelAnimationFrame', () => undefined)
-      await mountSurface(projectOf(20, 10), 1)
-      frames.splice(0).forEach((frame) => frame())
-      expect(draws()).toBe(1)
-
-      vi.advanceTimersByTime(FRAME_WAIT_MS * 2)
-      expect(draws()).toBe(1)
-    } finally {
-      vi.useRealTimers()
-    }
-  })
-
-  it('says when every bead in view is drawn, for the safe start (ticket 0716)', async () => {
-    const frames: (() => void)[] = []
-    vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback))
-    vi.stubGlobal('cancelAnimationFrame', () => undefined)
+    fakeTimers()
+    // A browser may drop the frames it was asked for (an iPad's does around its file picker): none is ever delivered.
+    fakeFrames()
     const { wrapper } = await mountSurface(projectOf(20, 10), 1)
     expect(wrapper.emitted('drawn')).toBeUndefined()
 
-    frames.splice(0).forEach((frame) => frame())
+    vi.advanceTimersByTime(FRAME_WAIT_MS)
+    expect(wrapper.emitted('drawn')).toHaveLength(1)
+
+    context.calls.length = 0
+    await wrapper.setProps({ zoom: 0.5 })
+    vi.advanceTimersByTime(FRAME_WAIT_MS)
+    expect(draws()).toBe(1)
+  })
+
+  it('draws once where the frame comes in time: the wait for it draws nothing more (ticket 1152)', async () => {
+    fakeTimers()
+    const frame = fakeFrames()
+    await mountSurface(projectOf(20, 10), 1)
+    frame()
+    expect(draws()).toBe(1)
+
+    vi.advanceTimersByTime(FRAME_WAIT_MS * 2)
+    expect(draws()).toBe(1)
+  })
+
+  it('says when every bead in view is drawn, for the safe start (ticket 0716)', async () => {
+    const frame = fakeFrames()
+    const { wrapper } = await mountSurface(projectOf(20, 10), 1)
+    expect(wrapper.emitted('drawn')).toBeUndefined()
+
+    frame()
 
     expect(wrapper.emitted('drawn')).toHaveLength(1)
   })
@@ -201,52 +187,42 @@ describe('ProjectSurface', () => {
     // The draft look's canvas lies half a drawing area out on every side (ticket 0717), which the move is measured from.
     { look: 'draft', from: 0.1, to: 0.2, ticket: '0689', moved: 'translate(-510px, -420px) scale(2)', standIn: 'hidden' },
   ])('moves the drawn beads of a very large piece while the canvas is zoomed in the $look look, and draws them sharp once it settles (ticket $ticket)', async ({ from, to, moved, standIn }) => {
-    vi.useFakeTimers()
-    try {
-      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => setTimeout(callback, 0))
-      vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
-      const { wrapper } = await mountSurface(projectOf(300, 300), from)
-      vi.advanceTimersByTime(10)
-      const cells = wrapper.find<HTMLCanvasElement>('[data-testid="project-surface-cells"]')
-      const standInCanvas = wrapper.find<HTMLCanvasElement>('[data-testid="project-surface-stand-in"]').element
-      context.calls.length = 0
+    fakeTimers()
+    timedFrames()
+    const { wrapper } = await mountSurface(projectOf(300, 300), from)
+    vi.advanceTimersByTime(10)
+    const cells = wrapper.find<HTMLCanvasElement>('[data-testid="project-surface-cells"]')
+    const standInCanvas = wrapper.find<HTMLCanvasElement>('[data-testid="project-surface-stand-in"]').element
+    context.calls.length = 0
 
-      await wrapper.setProps({ zoom: to, scroll: { x: 10, y: 20 } })
-      vi.advanceTimersByTime(10)
-      expect(cells.element.style.transform).toBe(moved)
-      expect(standInCanvas.style.visibility).toBe(standIn)
-      // Only the overlay was drawn, and the stand-in where it shows.
-      const whileMoving = SURFACES + (standIn === 'visible' ? BITMAP_CLEARS : 0)
-      expect(context.named('clearRect')).toHaveLength(whileMoving)
+    await wrapper.setProps({ zoom: to, scroll: { x: 10, y: 20 } })
+    vi.advanceTimersByTime(10)
+    expect(cells.element.style.transform).toBe(moved)
+    expect(standInCanvas.style.visibility).toBe(standIn)
+    // Only the overlay was drawn, and the stand-in where it shows.
+    const whileMoving = SURFACES + (standIn === 'visible' ? BITMAP_CLEARS : 0)
+    expect(context.named('clearRect')).toHaveLength(whileMoving)
 
-      vi.advanceTimersByTime(200)
-      expect(cells.element.style.transform).toBe('')
-      expect(standInCanvas.style.visibility).toBe('hidden')
-      expect(context.named('clearRect')).toHaveLength(whileMoving + BITMAP_CLEARS)
-    } finally {
-      vi.useRealTimers()
-    }
+    vi.advanceTimersByTime(200)
+    expect(cells.element.style.transform).toBe('')
+    expect(standInCanvas.style.visibility).toBe('hidden')
+    expect(context.named('clearRect')).toHaveLength(whileMoving + BITMAP_CLEARS)
   })
 
   it('in the draft look, draws the beads of a very large piece again at once where a zoom out uncovers them (ticket 0732)', async () => {
-    vi.useFakeTimers()
-    try {
-      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => setTimeout(callback, 0))
-      vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
-      const { wrapper } = await mountSurface(projectOf(300, 300), 0.2)
-      vi.advanceTimersByTime(10)
-      const cells = wrapper.find<HTMLCanvasElement>('[data-testid="project-surface-cells"]')
-      context.calls.length = 0
+    fakeTimers()
+    timedFrames()
+    const { wrapper } = await mountSurface(projectOf(300, 300), 0.2)
+    vi.advanceTimersByTime(10)
+    const cells = wrapper.find<HTMLCanvasElement>('[data-testid="project-surface-cells"]')
+    context.calls.length = 0
 
-      // Out to a quarter: past the half drawing area the bitmap reaches.
-      await wrapper.setProps({ zoom: 0.05, scroll: { x: 10, y: 20 } })
-      vi.advanceTimersByTime(10)
-      expect(cells.element.style.transform).toBe('')
-      // The overlay and the beads.
-      expect(context.named('clearRect')).toHaveLength(SURFACES + BITMAP_CLEARS)
-    } finally {
-      vi.useRealTimers()
-    }
+    // Out to a quarter: past the half drawing area the bitmap reaches.
+    await wrapper.setProps({ zoom: 0.05, scroll: { x: 10, y: 20 } })
+    vi.advanceTimersByTime(10)
+    expect(cells.element.style.transform).toBe('')
+    // The overlay and the beads.
+    expect(context.named('clearRect')).toHaveLength(SURFACES + BITMAP_CLEARS)
   })
 
   /** The rectangle of the drawing area the beads' canvas covers as it is laid now: its box, moved by its transform. */
@@ -263,25 +239,20 @@ describe('ProjectSurface', () => {
     { gesture: 'a pan of half a screen', zoom: 0.2, scroll: { x: 500, y: -400 } },
     { gesture: 'a zoom out to 60% about the middle', zoom: 0.12, scroll: { x: 500 * 0.6 - 500, y: 400 * 0.6 - 400 } },
   ])('in the draft look, uncovers no part of the beads\' layer during $gesture, before it settles (ticket 0717)', async ({ zoom, scroll }) => {
-    vi.useFakeTimers()
-    try {
-      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => setTimeout(callback, 0))
-      vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
-      const { wrapper } = await mountSurface(projectOf(300, 300), 0.2)
-      vi.advanceTimersByTime(10)
-      const cells = wrapper.find<HTMLCanvasElement>('[data-testid="project-surface-cells"]').element
+    fakeTimers()
+    timedFrames()
+    const { wrapper } = await mountSurface(projectOf(300, 300), 0.2)
+    vi.advanceTimersByTime(10)
+    const cells = wrapper.find<HTMLCanvasElement>('[data-testid="project-surface-cells"]').element
 
-      await wrapper.setProps({ zoom, scroll })
-      vi.advanceTimersByTime(10)
-      expect(cells.style.transform).not.toBe('')
-      const covered = coveredBy(cells)
-      expect(covered.left).toBeLessThanOrEqual(0)
-      expect(covered.top).toBeLessThanOrEqual(0)
-      expect(covered.right).toBeGreaterThanOrEqual(viewport.width)
-      expect(covered.bottom).toBeGreaterThanOrEqual(viewport.height)
-    } finally {
-      vi.useRealTimers()
-    }
+    await wrapper.setProps({ zoom, scroll })
+    vi.advanceTimersByTime(10)
+    expect(cells.style.transform).not.toBe('')
+    const covered = coveredBy(cells)
+    expect(covered.left).toBeLessThanOrEqual(0)
+    expect(covered.top).toBeLessThanOrEqual(0)
+    expect(covered.right).toBeGreaterThanOrEqual(viewport.width)
+    expect(covered.bottom).toBeGreaterThanOrEqual(viewport.height)
   })
 
   it('lays a carried Piece on a canvas of its own, drawing no bead of the layer for a step (ticket 1151)', async () => {
@@ -317,24 +288,16 @@ describe('ProjectSurface', () => {
   })
 
   it('keeps redrawing on zoom and scroll after a Frame press fades the margin outline in while a draw is waiting', async () => {
-    const frames = new Map<number, () => void>()
-    let next = 1
-    vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.set(next, callback) && next++)
-    vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id))
-    const flush = () => {
-      const waiting = [...frames.values()]
-      frames.clear()
-      waiting.forEach((frame) => frame())
-    }
+    const frame = fakeFrames()
     const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { tools: can({ settingFrame: true }) })
-    flush()
+    frame()
     await wrapper.setProps({ zoom: 2 })
     await wrapper.find('[data-testid="project-surface"]').trigger('pointerdown', { clientX: 50, clientY: 50, button: 0, buttons: 1 })
-    flush()
+    frame()
     context.calls.length = 0
 
     await wrapper.setProps({ zoom: 3, scroll: { x: 30, y: 30 } })
-    flush()
+    frame()
 
     expect(draws()).toBe(1)
   })
@@ -564,9 +527,7 @@ describe('ProjectSurface', () => {
     // fails here.
     it('draws a stroke once per frame, and only the rows each frame painted', async () => {
       viewport = { width: 400, height: 600 }
-      const frames: (() => void)[] = []
-      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback))
-      vi.stubGlobal('cancelAnimationFrame', () => undefined)
+      const frame = fakeFrames()
       const cells = recordingContext()
       vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
         return (this.dataset.testid === 'project-surface-cells' ? cells : context).context as unknown as CanvasRenderingContext2D
@@ -596,7 +557,7 @@ describe('ProjectSurface', () => {
        * the rows it covered, or `all`. */
       async function nextFrame(): Promise<({ first: number; last: number } | 'all')[]> {
         await nextTick()
-        frames.splice(0).forEach((frame) => frame())
+        frame()
         const drawn: ({ first: number; last: number } | 'all')[] = []
         let band: { first: number; last: number } | undefined
         cells.calls.forEach((call, index) => {
@@ -788,25 +749,15 @@ describe('ProjectSurface', () => {
   describe('a two-finger twist (ticket 0709)', () => {
     /** Mounts an upright Canvas with frames and timers under control, drawn once and the calls cleared. */
     async function mountTwisting() {
-      vi.useFakeTimers()
-      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => setTimeout(callback, 0))
-      vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
+      fakeTimers()
+      timedFrames()
       const { wrapper } = await mountSurface(projectOf(20, 10))
       vi.advanceTimersByTime(10)
       context.calls.length = 0
       const drawing = () => (wrapper.find('.project-surface__drawing').element as HTMLElement).style
       const cells = wrapper.find<HTMLCanvasElement>('[data-testid="project-surface-cells"]').element
-      mounted = wrapper
       return { wrapper, drawing, cells }
     }
-
-    let mounted: { unmount(): void } | undefined
-    afterEach(() => {
-      // Unmounted while the frames are still stubbed: unmounting cancels the ones waiting.
-      mounted?.unmount()
-      mounted = undefined
-      vi.useRealTimers()
-    })
 
     it('holds its drawing while the fingers twist, turning it whole about them without a redraw, and draws it sharp once they lift', async () => {
       const { wrapper, drawing, cells } = await mountTwisting()
@@ -886,20 +837,16 @@ describe('ProjectSurface', () => {
     })
 
     it('says the canvas is being moved while the wheel scrolls it, and that it stopped once the wheel is quiet (ticket 415)', async () => {
-      vi.useFakeTimers()
-      try {
-        const { wrapper } = await mountSurface(projectOf(20, 10))
-        const surface = wrapper.find('[data-testid="project-surface"]')
+      fakeTimers()
+      const { wrapper } = await mountSurface(projectOf(20, 10))
+      const surface = wrapper.find('[data-testid="project-surface"]')
 
-        surface.element.dispatchEvent(new WheelEvent('wheel', { deltaY: 40, bubbles: true, cancelable: true }))
-        surface.element.dispatchEvent(new WheelEvent('wheel', { deltaY: 40, bubbles: true, cancelable: true }))
-        expect(wrapper.emitted('pressing')).toEqual([[true]])
+      surface.element.dispatchEvent(new WheelEvent('wheel', { deltaY: 40, bubbles: true, cancelable: true }))
+      surface.element.dispatchEvent(new WheelEvent('wheel', { deltaY: 40, bubbles: true, cancelable: true }))
+      expect(wrapper.emitted('pressing')).toEqual([[true]])
 
-        vi.advanceTimersByTime(200)
-        expect(wrapper.emitted('pressing')).toEqual([[true], [false]])
-      } finally {
-        vi.useRealTimers()
-      }
+      vi.advanceTimersByTime(200)
+      expect(wrapper.emitted('pressing')).toEqual([[true], [false]])
     })
 
     it('captures the pointer of a press that starts a Selection, so its release is delivered (ticket 503)', async () => {
@@ -1166,16 +1113,14 @@ describe('ProjectSurface', () => {
     })
 
     it('scrolls the view toward the edge the drag touches and keeps growing the Selection with it (ticket 0660)', async () => {
-      const frames: Array<() => void> = []
-      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback))
-      vi.stubGlobal('cancelAnimationFrame', () => {})
+      const frame = fakeFrames()
       const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { tools: can({ selects: true, selectsAnywhere: true }) })
       const surface = wrapper.find('[data-testid="project-surface"]')
 
       await surface.trigger('pointerdown', { clientX: 50, clientY: 50, button: 0, buttons: 1 })
       await surface.trigger('pointermove', { clientX: 999, clientY: 400, buttons: 1 })
       const moves = wrapper.emitted('cell-primary-move')!.length
-      frames.splice(0).forEach((frame) => frame())
+      frame()
       await nextTick()
 
       const [dx, dy] = wrapper.emitted('carry')!.at(-1) as number[]
@@ -1184,20 +1129,18 @@ describe('ProjectSurface', () => {
       expect(wrapper.emitted('cell-primary-move')!.length).toBe(moves + 1)
 
       await surface.trigger('pointerup')
-      frames.splice(0).forEach((frame) => frame())
+      frame()
       expect(wrapper.emitted('carry')).toHaveLength(1)
     })
 
     it('scrolls at full speed for a finger held at the very edge of the glass, which it cannot go past (ticket 0805)', async () => {
-      const frames: Array<() => void> = []
-      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback))
-      vi.stubGlobal('cancelAnimationFrame', () => {})
+      const frame = fakeFrames()
       const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { tools: can({ selects: true, selectsAnywhere: true }) })
       const surface = wrapper.find('[data-testid="project-surface"]')
 
       await surface.trigger('pointerdown', { ...TOUCH, clientX: 50, clientY: 50, button: 0, buttons: 1 })
       await surface.trigger('pointermove', { ...TOUCH, clientX: 996, clientY: 400, buttons: 1 })
-      frames.splice(0).forEach((frame) => frame())
+      frame()
 
       expect((wrapper.emitted('carry')!.at(-1) as number[])[0]).toBe(-16)
     })
@@ -1578,17 +1521,13 @@ describe('ProjectSurface', () => {
         const surface = wrapper.find('[data-testid="project-surface"]')
         const dashed = () => context.named('setLineDash').some(({ args }) => (args[0] as number[]).length > 0)
 
-        vi.useFakeTimers()
-        try {
-          await surface.trigger('pointerdown', { ...centreOf(project, 10, 10), button: 0, buttons: 1 })
-          // Past the margin cue's fade-in, which draws frame by frame.
-          await vi.advanceTimersByTimeAsync(500)
+        fakeTimers()
+        await surface.trigger('pointerdown', { ...centreOf(project, 10, 10), button: 0, buttons: 1 })
+        // Past the margin cue's fade-in, which draws frame by frame.
+        await vi.advanceTimersByTimeAsync(500)
 
-          expect(surface.classes()).toContain('project-surface--refused')
-          expect(dashed()).toBe(false)
-        } finally {
-          vi.useRealTimers()
-        }
+        expect(surface.classes()).toContain('project-surface--refused')
+        expect(dashed()).toBe(false)
       })
 
       it('takes the Select tool\'s press on a Looped fringe\'s loops as on its top, each by its own cells (ticket 1437)', async () => {
@@ -1672,17 +1611,13 @@ describe('ProjectSurface', () => {
       const project = projectOf(20, 10)
       const { wrapper } = await mountSurface(project, 1, { x: 0, y: 0 }, { tools: toolCapabilities('fill'), fillRefusals: 0 })
       const surface = wrapper.find('[data-testid="project-surface"]')
-      vi.useFakeTimers()
-      try {
-        await wrapper.setProps({ fillRefusals: 1 })
-        expect(surface.classes()).toContain('project-surface--refused')
+      fakeTimers()
+      await wrapper.setProps({ fillRefusals: 1 })
+      expect(surface.classes()).toContain('project-surface--refused')
 
-        vi.advanceTimersByTime(1000)
-        await nextTick()
-        expect(surface.classes()).not.toContain('project-surface--refused')
-      } finally {
-        vi.useRealTimers()
-      }
+      vi.advanceTimersByTime(1000)
+      await nextTick()
+      expect(surface.classes()).not.toContain('project-surface--refused')
     })
 
     it('says which bead a press landed on, hovering it first as its own pointerenter did', async () => {
@@ -2375,16 +2310,14 @@ describe('ProjectSurface with a Selection (ticket 414)', () => {
   })
 
   it('scrolls the view toward the edge a resized or moved Selection is dragged to, and follows it (ticket 0660)', async () => {
-    const frames: Array<() => void> = []
-    vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback))
-    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const frame = fakeFrames()
     const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { tools: can({ selects: true }), selection })
     const surface = wrapper.find('[data-testid="project-surface"]')
 
     await surface.trigger('pointerdown', { button: 0, clientX: 50, clientY: 40, pointerId: 1 })
     await surface.trigger('pointermove', { buttons: 1, clientX: 999, clientY: 400, pointerId: 1 })
     const drags = wrapper.emitted('selection-drag')!.length
-    frames.splice(0).forEach((frame) => frame())
+    frame()
     await nextTick()
 
     expect((wrapper.emitted('carry')!.at(-1) as number[])[0]).toBeLessThan(0)
@@ -2395,25 +2328,11 @@ describe('ProjectSurface with a Selection (ticket 414)', () => {
 describe('ProjectSurface with a Frame', () => {
   const framed = () => projectOf(8, 6, { frame: { technique: 'loom' as const, row: 0, column: 0, columns: 8, rows: 6, beads: {} } })
 
-  // Unmounted while the test's animation frames are still stubbed: unmounting cancels the ones waiting.
-  const mounted: VueWrapper[] = []
-  afterEach(() => mounted.splice(0).forEach((wrapper) => wrapper.unmount()))
-  const mountPlaying = async (...args: Parameters<typeof mountSurface>) => {
-    const { wrapper } = await mountSurface(...args)
-    mounted.push(wrapper)
-    return { wrapper }
-  }
-
   /** Animation frames the test hands out at the times it chooses. */
   function frameClock() {
-    const waiting = new Map<number, FrameRequestCallback>()
-    let next = 0
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => (waiting.set(++next, callback), next))
-    vi.stubGlobal('cancelAnimationFrame', (id: number) => waiting.delete(id))
+    const frame = fakeFrames()
     return async (time: number) => {
-      const due = [...waiting.values()]
-      waiting.clear()
-      due.forEach((callback) => callback(time))
+      frame(time)
       await nextTick()
     }
   }
@@ -2565,16 +2484,14 @@ describe('ProjectSurface with a Frame', () => {
   })
 
   it('scrolls the view toward the edge a dragged Frame touches, and moves the Frame with it', async () => {
-    const frames: Array<() => void> = []
-    vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback))
-    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const frame = fakeFrames()
     const { wrapper } = await mountSurface(framed(), 1, { x: 0, y: 0 }, { tools: can() })
     pressMoveHandle(wrapper, [60, 50])
     const surface = wrapper.find('[data-testid="project-surface"]')
     await surface.trigger('pointermove', { buttons: 1, clientX: 999, clientY: 400, pointerId: 1 })
     const drags = wrapper.emitted('frame-drag')!.length
 
-    frames.splice(0).forEach((frame) => frame())
+    frame()
     await nextTick()
 
     const [dx, dy] = wrapper.emitted('carry')!.at(-1) as number[]
@@ -2584,13 +2501,11 @@ describe('ProjectSurface with a Frame', () => {
   })
 
   it('does not scroll the view while the dragged Frame is away from the edges', async () => {
-    const frames: Array<() => void> = []
-    vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback))
-    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const frame = fakeFrames()
     const { wrapper } = await mountSurface(framed(), 1, { x: 0, y: 0 }, { tools: can() })
     pressMoveHandle(wrapper, [60, 50])
     await wrapper.find('[data-testid="project-surface"]').trigger('pointermove', { buttons: 1, clientX: 500, clientY: 400, pointerId: 1 })
-    frames.splice(0).forEach((frame) => frame())
+    frame()
     await nextTick()
     expect(wrapper.emitted('carry')).toBeUndefined()
   })
@@ -2637,7 +2552,7 @@ describe('ProjectSurface with a Frame', () => {
 
     it('plays Pattern done after the press that marks the last pass, then shows the finished passes at full color', async () => {
       const at = frameClock()
-      const { wrapper } = await mountPlaying(woven(9))
+      const { wrapper } = await mountSurface(woven(9))
       await at(0)
       await wrapper.setProps({ project: woven(10), rowPress: lastPass })
       await at(1000)
@@ -2671,7 +2586,7 @@ describe('ProjectSurface with a Frame', () => {
       } as never)
       const at = frameClock()
       const weaving = woven(9)
-      const { wrapper } = await mountPlaying(weaving)
+      const { wrapper } = await mountSurface(weaving)
       await at(0)
       cells.calls.length = 0
 
@@ -2691,7 +2606,7 @@ describe('ProjectSurface with a Frame', () => {
 
     it('plays nothing when the Project comes finished without a press (opened, Undo, Redo), and shows it at full color', async () => {
       const at = frameClock()
-      const { wrapper } = await mountPlaying(woven(9))
+      const { wrapper } = await mountSurface(woven(9))
       await at(0)
       await wrapper.setProps({ project: woven(10) })
       context.calls.length = 0
@@ -2704,7 +2619,7 @@ describe('ProjectSurface with a Frame', () => {
     it('plays nothing when Row highlight is turned back on over a finished Project', async () => {
       const at = frameClock()
       const project = woven(10)
-      const { wrapper } = await mountPlaying(marksOff(project), 1, { x: 0, y: 0 })
+      const { wrapper } = await mountSurface(marksOff(project), 1, { x: 0, y: 0 })
       await wrapper.setProps({ project })
       context.calls.length = 0
       await at(1000)
@@ -2715,7 +2630,7 @@ describe('ProjectSurface with a Frame', () => {
 
     it('stops at once when the press is taken back (Row not done) or its motion stopped (Reset progress, Undo, Remove Frame)', async () => {
       const at = frameClock()
-      const { wrapper } = await mountPlaying(woven(9))
+      const { wrapper } = await mountSurface(woven(9))
       await wrapper.setProps({ project: woven(10), rowPress: lastPass })
       await at(0)
       await at(ROW_MOTION.patternDoneDelay)
@@ -2734,7 +2649,7 @@ describe('ProjectSurface with a Frame', () => {
     it('under reduced motion plays nothing, and shows the finished passes at full color at once', async () => {
       vi.stubGlobal('matchMedia', fakeMatchMedia({ '(prefers-reduced-motion: reduce)': true }).matchMedia)
       const at = frameClock()
-      const { wrapper } = await mountPlaying(woven(9))
+      const { wrapper } = await mountSurface(woven(9))
       context.calls.length = 0
       await wrapper.setProps({ project: woven(10), rowPress: lastPass })
       await at(0)
@@ -2749,7 +2664,7 @@ describe('ProjectSurface with a Frame', () => {
 
     it('turns the Frame as it was drawn a quarter over FRAME_TURN_MS after a press, then shows the Frame as drawn', async () => {
       const at = frameClock()
-      const { wrapper } = await mountPlaying(framed())
+      const { wrapper } = await mountSurface(framed())
       await at(0)
       await wrapper.setProps({ project: rotateFrame(framed(), frameIdIn(framed()))!, frameTurns: 1 })
       expect(turnShown(wrapper)).toBe(true)
@@ -2768,7 +2683,7 @@ describe('ProjectSurface with a Frame', () => {
 
     it('jumps on a change that is not a press, such as an Undo', async () => {
       frameClock()
-      const { wrapper } = await mountPlaying(framed(), 1, { x: 0, y: 0 }, { frameTurns: 1 })
+      const { wrapper } = await mountSurface(framed(), 1, { x: 0, y: 0 }, { frameTurns: 1 })
       await wrapper.setProps({ project: rotateFrame(framed(), frameIdIn(framed()))! })
       expect(turnShown(wrapper)).toBe(false)
     })
@@ -2776,14 +2691,14 @@ describe('ProjectSurface with a Frame', () => {
     it('jumps under reduced motion', async () => {
       vi.stubGlobal('matchMedia', fakeMatchMedia({ '(prefers-reduced-motion: reduce)': true }).matchMedia)
       frameClock()
-      const { wrapper } = await mountPlaying(framed())
+      const { wrapper } = await mountSurface(framed())
       await wrapper.setProps({ project: rotateFrame(framed(), frameIdIn(framed()))!, frameTurns: 1 })
       expect(turnShown(wrapper)).toBe(false)
     })
 
     it('ends the turn when the view moves, as the copy lies only where the drawing was', async () => {
       frameClock()
-      const { wrapper } = await mountPlaying(framed())
+      const { wrapper } = await mountSurface(framed())
       await wrapper.setProps({ project: rotateFrame(framed(), frameIdIn(framed()))!, frameTurns: 1 })
       await wrapper.setProps({ scroll: { x: 30, y: 0 } })
       expect(turnShown(wrapper)).toBe(false)

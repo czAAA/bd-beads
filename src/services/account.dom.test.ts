@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AccountService } from './account'
+import { fakeTimers } from '../testUtils/fakeClock'
 
 // The account service against a backend that is a stubbed `fetch` (ticket 0078). Its waits are module state, so each
 // test loads the module afresh.
@@ -28,7 +29,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-  vi.useRealTimers()
 })
 
 describe('browserAccount: who is signed in', () => {
@@ -77,7 +77,7 @@ describe('browserAccount: who is signed in', () => {
   })
 
   it('does not ask again before the Retry-After of a 429 or 503 has passed', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
+    fakeTimers({ toFake: ['Date'] })
     const account = await load()
     remember(ann)
     const fetch = backend(() => answer(503, { error: 'feature-off', feature: 'api' }, { 'Retry-After': '900' }))
@@ -105,7 +105,7 @@ describe('browserAccount: signing in', () => {
   })
 
   it('reads 429 and 503 as unavailable for their Retry-After, and asks nothing before it has passed', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
+    fakeTimers({ toFake: ['Date'] })
     const account = await load()
     const fetch = backend(() => answer(503, { error: 'feature-off', feature: 'sign-in' }, { 'Retry-After': '900' }))
     expect(await account.canSignIn()).toEqual({ ok: false, reason: 'unavailable', retryAfterSeconds: 900 })
@@ -226,7 +226,7 @@ describe('browserAccount: an answer that never comes (ticket 1228)', () => {
   }
   /** What `ask` ends as, once 10 s have passed with the backend silent, and nothing before. */
   async function endsIn10s<T>(ask: () => Promise<T>): Promise<T> {
-    vi.useFakeTimers()
+    fakeTimers()
     let ended = false
     const result = ask().finally(() => (ended = true))
     await vi.advanceTimersByTimeAsync(9_999)
@@ -318,7 +318,7 @@ describe('browserAccount: the Settings kept in step (ticket 1086)', () => {
   })
 
   it('keeps a change made on a signed-in device, with its time, until it is sent; a Guest’s device keeps none', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
+    fakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(1000)
     const account = await load()
     account.settingChanged('theme', 'dark')
@@ -354,7 +354,7 @@ describe('browserAccount: the Settings kept in step (ticket 1086)', () => {
   })
 
   it('sends the changes to /api/settings and answers what the account now holds; those sent wait no more', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
+    fakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(1000)
     const held = { theme: { value: 'contrast', changedAt: 3000 }, language: { value: 'ru', changedAt: 7 } }
     const fetch = backend(() => answer(200, { settings: held }))
@@ -370,7 +370,7 @@ describe('browserAccount: the Settings kept in step (ticket 1086)', () => {
   })
 
   it('keeps waiting a setting changed again while the send was on its way', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
+    fakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(1000)
     const account = await load()
     remember(ann)
@@ -406,7 +406,7 @@ describe('browserAccount: the Settings kept in step (ticket 1086)', () => {
   })
 
   it('does not send again before the Retry-After of a 429 or 503 has passed', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
+    fakeTimers({ toFake: ['Date'] })
     const account = await load()
     remember(ann)
     const fetch = backend(() => answer(503, { error: 'feature-off', feature: 'settings' }, { 'Retry-After': '900' }))

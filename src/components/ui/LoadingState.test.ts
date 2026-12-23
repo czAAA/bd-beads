@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import LoadingState from './LoadingState.vue'
+import { fakeTimers } from '../../testUtils/fakeClock'
 
-beforeEach(() => vi.useFakeTimers())
-afterEach(() => vi.useRealTimers())
+beforeEach(() => fakeTimers())
 
 describe('LoadingState (ticket 158)', () => {
   it('shows nothing for a wait under the loading delay, then the beads and what is happening', async () => {
