@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import PhoneBar from './PhoneBar.vue'
@@ -14,8 +14,6 @@ function bar(section = 0) {
 }
 const reached = (wrapper: ReturnType<typeof bar>) =>
   wrapper.findAll('[data-testid="phone-bar-segment"]').map((segment) => segment.classes().includes('phone-bar__segment--reached'))
-
-beforeEach(() => localStorage.clear())
 
 describe('PhoneBar (ticket 0827)', () => {
   it('is a navigation landmark named Sections (ticket 0856)', () => {

@@ -1,5 +1,5 @@
 import { frameIdIn } from '../../testUtils/frameId'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import BeadQuantities from './BeadQuantities.vue'
@@ -17,8 +17,6 @@ import { withLayers } from '../../testUtils/layerFields'
 
 /** Codes of the test Project's own Bead, TOHO's (ADR 0103). */
 const tohoCodes = (codes: Record<string, string>): PaletteCodes => Object.fromEntries(Object.entries(codes).map(([hex, code]) => [hex, { catalog: 'toho', code }]))
-
-beforeEach(() => localStorage.setItem('openbeads:locale', 'en'))
 
 const cubeBead = BEAD_CATALOG.find((bead) => bead.id === 'toho/cube/1.5mm')!
 /** The Bead's default colors of two families (ticket 1070), the colors these Projects are painted with. */
@@ -59,7 +57,6 @@ describe('BeadQuantities', () => {
     expect(tooltip.isVisible()).toBe(false)
     await chip.trigger('click')
     expect(tooltip.isVisible()).toBe(true)
-    wrapper.unmount()
   })
 
   it('reports how many beads each painted color needs', () => {

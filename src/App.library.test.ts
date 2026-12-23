@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import App from './App.vue'
 import { saveProjects } from './services/libraryStore'
@@ -7,8 +7,6 @@ import { mountWithProject, seedProject } from './testUtils/seedProject'
 
 // The Projects library as an App page, through the app shell (ticket 1314, ADR 0085): Menu's row opens it, Escape or Close
 // goes back to the open Project, a pick opens that Project, the dashed row is New Project.
-beforeEach(() => localStorage.clear())
-
 const libraryPage = (wrapper: Awaited<ReturnType<typeof mountWithProject>>) => wrapper.find('[data-testid="library-page"]')
 
 async function openLibrary(wrapper: Awaited<ReturnType<typeof mountWithProject>>) {
@@ -33,7 +31,6 @@ describe('App Projects library page (ticket 1314)', () => {
     await wrapper.get('[data-testid="convert-close"]').trigger('click')
     await flushPromises()
     expect(libraryPage(wrapper).exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('opens another Project from its row and leaves the page', async () => {
@@ -46,7 +43,6 @@ describe('App Projects library page (ticket 1314)', () => {
     await wrapper.get(`[data-testid="select-project-${other.id}"]`).trigger('click')
     await flushPromises()
     expect(libraryPage(wrapper).exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it("its dashed row is the Menu's New Project: the page goes and the form opens", async () => {
@@ -56,6 +52,5 @@ describe('App Projects library page (ticket 1314)', () => {
     await flushPromises()
     expect(libraryPage(wrapper).exists()).toBe(false)
     expect(wrapper.find('[data-testid="create-project"]').exists()).toBe(true)
-    wrapper.unmount()
   })
 })

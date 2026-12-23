@@ -223,7 +223,6 @@ describe('ProjectSurface', () => {
       expect(cells.element.style.transform).toBe('')
       expect(standInCanvas.style.visibility).toBe('hidden')
       expect(context.named('clearRect')).toHaveLength(whileMoving + BITMAP_CLEARS)
-      wrapper.unmount()
     } finally {
       vi.useRealTimers()
     }
@@ -245,7 +244,6 @@ describe('ProjectSurface', () => {
       expect(cells.element.style.transform).toBe('')
       // The overlay and the beads.
       expect(context.named('clearRect')).toHaveLength(SURFACES + BITMAP_CLEARS)
-      wrapper.unmount()
     } finally {
       vi.useRealTimers()
     }
@@ -281,7 +279,6 @@ describe('ProjectSurface', () => {
       expect(covered.top).toBeLessThanOrEqual(0)
       expect(covered.right).toBeGreaterThanOrEqual(viewport.width)
       expect(covered.bottom).toBeGreaterThanOrEqual(viewport.height)
-      wrapper.unmount()
     } finally {
       vi.useRealTimers()
     }
@@ -311,7 +308,6 @@ describe('ProjectSurface', () => {
     await wrapper.setProps({ carriedPiece: undefined })
     await nextTick()
     expect(carry.style.display).toBe('none')
-    wrapper.unmount()
   })
 
   it('draws a small piece live on every zoom step, as before', async () => {
@@ -341,7 +337,6 @@ describe('ProjectSurface', () => {
     flush()
 
     expect(draws()).toBe(1)
-    wrapper.unmount()
   })
 
   it('redraws both layers when the theme changes, at the same size', async () => {
@@ -807,6 +802,7 @@ describe('ProjectSurface', () => {
 
     let mounted: { unmount(): void } | undefined
     afterEach(() => {
+      // Unmounted while the frames are still stubbed: unmounting cancels the ones waiting.
       mounted?.unmount()
       mounted = undefined
       vi.useRealTimers()
@@ -1277,7 +1273,6 @@ describe('ProjectSurface', () => {
       await wrapper.find('[data-testid="project-surface"]').trigger('pointermove', { clientX: bead.x, clientY: bead.y, pointerType: 'mouse', buttons: 0 })
       expect(wrapper.find('[data-testid="pick-chip"]').text()).toBe('49 Opaque Black')
       expect(beadColors.load).toHaveBeenCalled()
-      wrapper.unmount()
     })
 
     it('has no eyedropper and no chip when not picking', async () => {

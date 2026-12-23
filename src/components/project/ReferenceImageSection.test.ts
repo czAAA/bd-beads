@@ -1,13 +1,8 @@
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { newReferenceImage, type ReferenceImage } from '../../domain/referenceImage'
 import { en } from '../../i18n/en'
 import ReferenceImageSection from './ReferenceImageSection.vue'
-
-beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-  localStorage.removeItem('openbeads:panel-sections-closed')
-})
 
 const image: ReferenceImage = newReferenceImage({ name: 'rose.webp', type: 'image/webp', width: 2048, height: 1536, bytes: 421888 }, { x: 0, y: 0, width: 100, height: 100 })
 const pick = (wrapper: ReturnType<typeof mount>, file: File) => {

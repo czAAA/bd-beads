@@ -1,14 +1,11 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
 import { en } from '../i18n/en'
 import CoffeePromises from './CoffeePromises.vue'
 
-let mounted: VueWrapper | undefined
 function promises() {
-  mounted = mount(CoffeePromises, { attachTo: document.body })
-  return mounted
+  return mount(CoffeePromises, { attachTo: document.body })
 }
-afterEach(() => mounted?.unmount())
 
 describe('The promises under the band (tickets 0880, 0948)', () => {
   it('show the seven promises by name in two rows, nothing to press, each with its line for screen readers (ticket 1175)', () => {

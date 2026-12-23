@@ -1,13 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import BeadSection from './BeadSection.vue'
 import { BEAD_CATALOG, offeredBeads } from '../../domain/beads'
 import { choosePanelOption, panelOptionShown } from '../../testUtils/choosePanelOption'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 const bead = BEAD_CATALOG[0]!
 const mountSection = (props: Record<string, unknown> = {}) =>

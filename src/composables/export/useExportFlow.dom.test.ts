@@ -35,7 +35,6 @@ beforeEach(() => {
   downloadFile.mockClear()
   vi.mocked(exportProjectPng).mockClear()
   vi.mocked(exportProjectPdf).mockClear()
-  localStorage.clear()
 })
 
 afterEach(() => {

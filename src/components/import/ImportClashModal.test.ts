@@ -26,7 +26,6 @@ describe('ImportClashModal (ticket 1308)', () => {
     expect(rows[1]!.get('[data-testid="import-clash-keep"]').attributes('aria-pressed')).toBe('true')
     expect(rows[0]!.get('[data-testid="import-clash-file"]').text()).toContain('Newer')
     expect(rows[0]!.get('[data-testid="import-clash-mine"]').text()).not.toContain('Newer')
-    wrapper.unmount()
   })
 
   it('answers with the choices pressed, and nothing is answered before Import', async () => {
@@ -35,7 +34,6 @@ describe('ImportClashModal (ticket 1308)', () => {
     expect(wrapper.emitted('answer')).toBeUndefined()
     await wrapper.get('[data-testid="import-clash-import"]').trigger('click')
     expect(wrapper.emitted('answer')).toEqual([[['replace', 'copy']]])
-    wrapper.unmount()
   })
 
   it('applies one choice to every row, or Replace only where the file is newer', async () => {
@@ -45,7 +43,6 @@ describe('ImportClashModal (ticket 1308)', () => {
     await wrapper.get('[data-testid="import-clash-all-newer"]').trigger('click')
     await wrapper.get('[data-testid="import-clash-import"]').trigger('click')
     expect(wrapper.emitted('answer')).toEqual([[['replace', 'replace']], [['replace', 'keep']]])
-    wrapper.unmount()
   })
 
   it.each(['replace', 'keep', 'copy'] as const)('answers one Project at a press of %s, with no Import button', async (choice) => {
@@ -55,7 +52,6 @@ describe('ImportClashModal (ticket 1308)', () => {
     expect(button.attributes('aria-pressed')).toBeUndefined()
     await button.trigger('click')
     expect(wrapper.emitted('answer')).toEqual([[[choice]]])
-    wrapper.unmount()
   })
 
   it.each([
@@ -64,12 +60,10 @@ describe('ImportClashModal (ticket 1308)', () => {
   ])('puts focus on the safe answer for one Project held at %i and filed at %i: %s', (held, file, safe) => {
     const wrapper = mountModal(clashesOf([held, file]))
     expect(wrapper.findAll('[data-autofocus]').map((button) => button.attributes('data-testid'))).toEqual([`import-clash-${safe}`])
-    wrapper.unmount()
   })
 
   it('offers Apply to all only where there is more than one row', () => {
     const wrapper = mountModal(clashesOf([1000, 2000]))
     expect(wrapper.find('[data-testid="import-clash-all"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 })

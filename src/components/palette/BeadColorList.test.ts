@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { ref } from 'vue'
 import BeadColorList from './BeadColorList.vue'
@@ -7,10 +7,6 @@ import type { CatalogSwatch } from '../../domain/beadSwatch'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import { en } from '../../i18n/en'
 import { findBead } from '../../domain/beads'
-
-beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 const entry = (over: Partial<CatalogSwatch>): CatalogSwatch => ({ code: 'DB1', family: 'Blue', finish: 'metallic', hex: '#123456', approximate: true, discontinued: false, ...over })
 
@@ -220,7 +216,6 @@ describe('the Bead colors filters (ticket 0713)', () => {
     expect(await key('bead-colors-filter-finish', 'Home', finish[2]!)).toBe(finish[0])
     expect(await key('bead-colors-filter-color', 'ArrowRight', color[0]!)).toBe(color[1])
     expect(await key('bead-colors-filter-color', 'End', color[0]!)).toBe(color[2])
-    wrapper.unmount()
   })
 
   it('lays the filters out in the DOM after the search and before the rows, for the focus order (ticket 0746)', () => {
@@ -305,6 +300,5 @@ describe('the foot row (ticket 0700)', () => {
     await wrapper.get('[data-testid="bead-color"][data-code="DB3"]').trigger('focus')
     await foot.trigger('click')
     expect(report).toHaveBeenLastCalledWith({ code: 'DB3', hex: '#123456' })
-    wrapper.unmount()
   })
 })

@@ -77,7 +77,7 @@ function press(init: KeyboardEventInit) {
 
 describe('useAppShortcutTable', () => {
   it('Ctrl/⌘ + plus, minus and 0 drive Canvas zoom and never reach the browser, even while typing', () => {
-    const { deps, wrapper } = mountTable()
+    const { deps } = mountTable()
     const input = document.createElement('input')
     document.body.append(input)
     const keys: KeyboardEventInit[] = [
@@ -95,18 +95,16 @@ describe('useAppShortcutTable', () => {
     expect(deps.onZoomOut).toHaveBeenCalledTimes(1)
     expect(deps.onFit).toHaveBeenCalledTimes(1)
     input.remove()
-    wrapper.unmount()
   })
 
   it('Ctrl/Cmd+S saves and Ctrl/Cmd+Shift+S saves as with a Project open, never opening the browser\'s Save page (ticket 0796)', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => bareProject({}) })
+    const { deps } = mountTable({ activeProject: () => bareProject({}) })
     const keys = [{ key: 's', ctrlKey: true }, { key: 'S', metaKey: true, shiftKey: true }]
     const events = keys.map((init) => new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }))
     events.forEach((event) => window.dispatchEvent(event))
 
     expect(events.map((event) => event.defaultPrevented)).toEqual([true, true])
     expect([deps.onSaveProjectFile, deps.onSaveProjectFileAs].map((spy) => vi.mocked(spy).mock.calls.length)).toEqual([1, 1])
-    wrapper.unmount()
   })
 
   it('claims Ctrl/Cmd+S but saves nothing with no Project open, and saves under an open panel or dialog', () => {
@@ -116,19 +114,17 @@ describe('useAppShortcutTable', () => {
     none.wrapper.unmount()
     const open = mountTable({ activeProject: () => bareProject({}), hasOpenLayer: () => true, anyDialogOpen: () => true })
     press({ key: 's', ctrlKey: true })
-    open.wrapper.unmount()
 
     expect(event.defaultPrevented).toBe(true)
     expect([none.deps.onSaveProjectFile, open.deps.onSaveProjectFile].map((spy) => vi.mocked(spy).mock.calls.length)).toEqual([0, 1])
   })
 
   it('swallows Ctrl/⌘ + plus without zooming while a dialog is open', () => {
-    const { deps, wrapper } = mountTable({ anyDialogOpen: () => true })
+    const { deps } = mountTable({ anyDialogOpen: () => true })
     const event = new KeyboardEvent('keydown', { key: '+', ctrlKey: true, cancelable: true })
     window.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(true)
     expect(deps.onZoomIn).not.toHaveBeenCalled()
-    wrapper.unmount()
   })
 
   it('7 is the Mirror tile, its place in the pill, only while a Project is open (ADR 0084)', () => {
@@ -137,12 +133,11 @@ describe('useAppShortcutTable', () => {
     expect(none.deps.onMirrorTile).not.toHaveBeenCalled()
     none.wrapper.unmount()
 
-    const { deps, wrapper } = mountTable({ activeProject: () => bareProject({}) })
+    const { deps } = mountTable({ activeProject: () => bareProject({}) })
     press({ key: '7' })
     expect(deps.onMirrorTile).toHaveBeenCalledOnce()
     press({ key: '8' })
     expect(deps.onPasteMode).toHaveBeenCalledOnce()
-    wrapper.unmount()
   })
 
   it('Ctrl+A selects all only while a Project is open, and 7 is not it (tickets 414, 431)', () => {
@@ -151,33 +146,30 @@ describe('useAppShortcutTable', () => {
     expect(none.deps.onSelectAll).not.toHaveBeenCalled()
     none.wrapper.unmount()
 
-    const { deps, wrapper } = mountTable({ activeProject: () => bareProject({}) })
+    const { deps } = mountTable({ activeProject: () => bareProject({}) })
     press({ key: '7' })
     expect(deps.onSelectAll).not.toHaveBeenCalled()
     press({ key: 'a', ctrlKey: true })
     expect(deps.onSelectAll).toHaveBeenCalledOnce()
-    wrapper.unmount()
   })
 
   it('routes Ctrl+Z to undo and Ctrl+Shift+Z / Ctrl+Y to redo', () => {
-    const { deps, wrapper } = mountTable()
+    const { deps } = mountTable()
     press({ key: 'z', ctrlKey: true })
     press({ key: 'z', ctrlKey: true, shiftKey: true })
     press({ key: 'y', ctrlKey: true })
     expect(deps.onUndo).toHaveBeenCalledTimes(1)
     expect(deps.onRedo).toHaveBeenCalledTimes(2)
-    wrapper.unmount()
   })
 
   it('selects tools with 1/2/3 and ignores them while a dialog is open', () => {
     let dialog = false
-    const { deps, wrapper } = mountTable({ anyDialogOpen: () => dialog })
+    const { deps } = mountTable({ anyDialogOpen: () => dialog })
     press({ key: '2' })
     expect(deps.onSelectTool).toHaveBeenCalledWith('fill')
     dialog = true
     press({ key: '3' })
     expect(deps.onSelectTool).toHaveBeenCalledTimes(1)
-    wrapper.unmount()
   })
 
   it.each(['Delete', 'Backspace'])('%s empties the Selection and does nothing without one, never picking the eraser', (key) => {
@@ -190,7 +182,6 @@ describe('useAppShortcutTable', () => {
     press({ key })
     expect(other.deps.onClearSelection).not.toHaveBeenCalled()
     expect(other.deps.onSelectTool).not.toHaveBeenCalled()
-    other.wrapper.unmount()
   })
 
   it.each(['Delete', 'Backspace'])('Shift+%s removes the selected row or column, and only when that applies', (key) => {
@@ -202,36 +193,32 @@ describe('useAppShortcutTable', () => {
     const refused = mountTable({ canRemoveSelectedLine: () => false })
     press({ key, shiftKey: true })
     expect(refused.deps.onRemoveSelectedLine).not.toHaveBeenCalled()
-    refused.wrapper.unmount()
   })
 
   it('I shows or hides the reference image with a Project open (ticket 0790)', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => bareProject({}) })
+    const { deps } = mountTable({ activeProject: () => bareProject({}) })
     press({ key: 'i' })
     expect(deps.onToggleReferenceImage).toHaveBeenCalledTimes(1)
-    wrapper.unmount()
   })
 
   it('Shift+R rotates and plain R still toggles the rulers', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => bareProject({ beads: { 9: { 9: '#ff0000' } }, frame: { technique: 'loom', row: 0, column: 0, rows: 4, columns: 4, beads: {} } }) })
+    const { deps } = mountTable({ activeProject: () => bareProject({ beads: { 9: { 9: '#ff0000' } }, frame: { technique: 'loom', row: 0, column: 0, rows: 4, columns: 4, beads: {} } }) })
     press({ key: 'R', shiftKey: true })
     expect(deps.onRotate).toHaveBeenCalledTimes(1)
     expect(deps.onToggleRulers).not.toHaveBeenCalled()
     press({ key: 'r' })
     expect(deps.onToggleRulers).toHaveBeenCalledTimes(1)
     expect(deps.onRotate).toHaveBeenCalledTimes(1)
-    wrapper.unmount()
   })
 
   it('R does nothing while the Canvas is empty, and toggles the rulers once it holds a bead (ticket 0921)', () => {
     let project = bareProject({ beads: {} })
-    const { deps, wrapper } = mountTable({ activeProject: () => project })
+    const { deps } = mountTable({ activeProject: () => project })
     press({ key: 'r' })
     expect(deps.onToggleRulers).not.toHaveBeenCalled()
     project = bareProject({ beads: { 0: { 0: '#ff0000' } } })
     press({ key: 'r' })
     expect(deps.onToggleRulers).toHaveBeenCalledTimes(1)
-    wrapper.unmount()
   })
 
   it('Escape with nothing to dismiss selects Paint from any other tool', () => {
@@ -244,7 +231,6 @@ describe('useAppShortcutTable', () => {
     const paint = mountTable()
     press({ key: 'Escape' })
     expect(paint.deps.onSelectTool).not.toHaveBeenCalled()
-    paint.wrapper.unmount()
   })
 
   it('Escape ends Pick color from canvas before anything else (ticket 398)', () => {
@@ -252,7 +238,6 @@ describe('useAppShortcutTable', () => {
     press({ key: 'Escape' })
     expect(picking.deps.cancelColorPick).toHaveBeenCalled()
     expect(picking.deps.onSelectTool).not.toHaveBeenCalled()
-    picking.wrapper.unmount()
   })
 
   it('Escape leaves Mirror mode before the Selection (ADR 0082)', () => {
@@ -260,7 +245,6 @@ describe('useAppShortcutTable', () => {
     press({ key: 'Escape' })
     expect(picking.deps.leaveMirrorMode).toHaveBeenCalled()
     expect(picking.deps.backOutOfSelect).not.toHaveBeenCalled()
-    picking.wrapper.unmount()
   })
 
   it('Escape takes an expanded Frame back to the Canvas after the Selection, and leaves the tool alone (ticket 1169)', () => {
@@ -272,43 +256,38 @@ describe('useAppShortcutTable', () => {
     press({ key: 'Escape' })
     expect(expanded.deps.collapseFrame).toHaveBeenCalled()
     expect(expanded.deps.onSelectTool).not.toHaveBeenCalled()
-    expanded.wrapper.unmount()
   })
 
   it('Escape leaves the tool alone when it dismissed something', () => {
     const backed = mountTable({ activeTool: () => 'select', backOutOfSelect: vi.fn(() => true) })
     press({ key: 'Escape' })
     expect(backed.deps.onSelectTool).not.toHaveBeenCalled()
-    backed.wrapper.unmount()
   })
 
   it('4, 5 and 6 pick Erase, Hand and Piece (tickets 292, 414, 431)', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => bareProject({}) })
+    const { deps } = mountTable({ activeProject: () => bareProject({}) })
     for (const key of ['4', '5', '6']) press({ key })
     expect(deps.onSelectTool).toHaveBeenNthCalledWith(1, 'erase')
     expect(deps.onSelectTool).toHaveBeenNthCalledWith(2, 'hand')
     expect(deps.onSelectTool).toHaveBeenNthCalledWith(3, 'piece')
     expect(deps.onEditFrame).not.toHaveBeenCalled()
-    wrapper.unmount()
   })
 
   it('does nothing on keys that no longer have a control: E, H, F and the Mirror keys (tickets 174, 292)', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => bareProject({}) })
+    const { deps } = mountTable({ activeProject: () => bareProject({}) })
     for (const key of ['e', 'h', 'f', '-', '=', '[', ']', 'm', 'v']) press({ key })
     for (const fn of Object.values(deps)) if (typeof fn === 'function' && 'mock' in fn) expect(fn).not.toHaveBeenCalled()
-    wrapper.unmount()
   })
 
   it('Shift plus 1..9 and 0 hand their key index on, and Q and W no longer pick a color (tickets 88, 529)', () => {
     const codes = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0']
-    const { deps, wrapper } = mountTable()
+    const { deps } = mountTable()
     for (const code of codes) press({ code, shiftKey: true })
     expect(vi.mocked(deps.onPickColorKey).mock.calls.map(([key]) => key)).toEqual(codes.map((_c, key) => key))
     press({ code: 'KeyQ', key: 'Q', shiftKey: true })
     press({ code: 'KeyW', key: 'W', shiftKey: true })
     expect(deps.onPickColorKey).toHaveBeenCalledTimes(10)
     expect(deps.onSelectColor).not.toHaveBeenCalled()
-    wrapper.unmount()
   })
 
   it('Enter moves one row on and Shift+Enter one back, only while Row progress is on (tickets 94, 178)', () => {
@@ -321,32 +300,29 @@ describe('useAppShortcutTable', () => {
     press({ key: 'Enter' })
     press({ key: 'Enter', shiftKey: true })
     expect(off.deps.onMoveRow).not.toHaveBeenCalled()
-    off.wrapper.unmount()
   })
 
   it('Space, pressed or held, with or without Shift, never moves the row: it only pans (ticket 0835)', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => framedProject })
+    const { deps } = mountTable({ activeProject: () => framedProject })
     for (const shiftKey of [false, true]) {
       press({ key: ' ', code: 'Space', shiftKey })
       press({ key: ' ', code: 'Space', shiftKey, repeat: true })
     }
     expect(deps.onMoveRow).not.toHaveBeenCalled()
-    wrapper.unmount()
   })
 
   it('a held Enter or Shift+Enter moves the row once, not once per repeat (ticket 0835)', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => framedProject })
+    const { deps } = mountTable({ activeProject: () => framedProject })
     for (const shiftKey of [false, true]) {
       press({ key: 'Enter', shiftKey })
       press({ key: 'Enter', shiftKey, repeat: true })
       press({ key: 'Enter', shiftKey, repeat: true })
     }
     expect(vi.mocked(deps.onMoveRow).mock.calls).toEqual([[1], [-1]])
-    wrapper.unmount()
   })
 
   it('leaves Enter to a focused Row progress strip button, so one press does not also move the row', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => framedProject })
+    const { deps } = mountTable({ activeProject: () => framedProject })
     const holder = document.createElement('div')
     holder.className = 'row-progress'
     const button = document.createElement('button')
@@ -357,11 +333,10 @@ describe('useAppShortcutTable', () => {
     }
     holder.remove()
     expect(deps.onMoveRow).not.toHaveBeenCalled()
-    wrapper.unmount()
   })
 
   it('a held Enter on a focused Row progress strip button presses it once: its repeats are claimed from the browser (ticket 0835)', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => framedProject })
+    const { deps } = mountTable({ activeProject: () => framedProject })
     const holder = document.createElement('div')
     holder.className = 'row-progress'
     const button = document.createElement('button')
@@ -376,40 +351,36 @@ describe('useAppShortcutTable', () => {
     expect([keydown({ key: 'Enter', shiftKey: true }), keydown({ key: 'Enter', shiftKey: true, repeat: true })]).toEqual([false, true])
     holder.remove()
     expect(deps.onMoveRow).not.toHaveBeenCalled()
-    wrapper.unmount()
   })
 
   it('Ctrl/Cmd+X cuts the Selection (ticket 415)', () => {
-    const { deps, wrapper } = mountTable()
+    const { deps } = mountTable()
     press({ key: 'x', ctrlKey: true })
     press({ key: 'x', metaKey: true })
     expect(deps.onCut).toHaveBeenCalledTimes(2)
-    wrapper.unmount()
   })
 
   it('Ctrl/Cmd+C copies, and ? opens the shortcuts help (tickets 91, 96)', () => {
-    const { deps, wrapper } = mountTable()
+    const { deps } = mountTable()
     press({ key: 'c', ctrlKey: true })
     press({ key: 'c', metaKey: true })
     press({ key: '?', shiftKey: true })
     expect(deps.onCopy).toHaveBeenCalledTimes(2)
     expect(deps.toggleShortcutsHelp).toHaveBeenCalledTimes(1)
-    wrapper.unmount()
   })
 
   it('? closes Menu from its Keyboard shortcuts, and over any other panel waits (ticket 1159)', () => {
     let shown = true
-    const { deps, wrapper } = mountTable({ hasOpenLayer: () => true, shortcutsHelpOpen: () => shown })
+    const { deps } = mountTable({ hasOpenLayer: () => true, shortcutsHelpOpen: () => shown })
     press({ key: '?', shiftKey: true })
     expect(deps.toggleShortcutsHelp).toHaveBeenCalledTimes(1)
     shown = false
     press({ key: '?', shiftKey: true })
     expect(deps.toggleShortcutsHelp).toHaveBeenCalledTimes(1)
-    wrapper.unmount()
   })
 
   it('answers no key while typing in a form field, except those marked to', () => {
-    const { deps, wrapper } = mountTable({ activeProject: () => framedProject, hasSelection: () => true, onPickColorKey: vi.fn() })
+    const { deps } = mountTable({ activeProject: () => framedProject, hasSelection: () => true, onPickColorKey: vi.fn() })
     const field = document.createElement('input')
     document.body.appendChild(field)
     for (const init of [
@@ -422,15 +393,13 @@ describe('useAppShortcutTable', () => {
     for (const fn of [deps.onSelectTool, deps.onToggleRulers, deps.onClearSelection, deps.onRemoveSelectedLine, deps.onMoveRow, deps.toggleShortcutsHelp, deps.onCopy, deps.onSelectColor]) {
       expect(fn).not.toHaveBeenCalled()
     }
-    wrapper.unmount()
   })
 
   it('answers no key while a dialog is open, except Escape', () => {
-    const { deps, wrapper } = mountTable({ anyDialogOpen: () => true, activeProject: () => framedProject, onPickColorKey: vi.fn() })
+    const { deps } = mountTable({ anyDialogOpen: () => true, activeProject: () => framedProject, onPickColorKey: vi.fn() })
     for (const init of [{ key: '1' }, { key: '?' }, { key: 'Enter' }, { key: 'r' }, { key: 'p' }, { code: 'Digit1', shiftKey: true }]) press(init)
     for (const fn of [deps.onSelectTool, deps.toggleShortcutsHelp, deps.onMoveRow, deps.onToggleRulers, deps.onSelectColor]) {
       expect(fn).not.toHaveBeenCalled()
     }
-    wrapper.unmount()
   })
 })

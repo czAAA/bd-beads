@@ -68,7 +68,6 @@ async function chooseImage(wrapper: ReturnType<typeof mount>, name = 'art.png', 
 }
 
 beforeEach(() => {
-  localStorage.clear()
   localStorage.setItem('openbeads:locale', 'ru') // these tests read the Russian dictionary
   // The converter opens on the device's last choices (ticket 0893): here the 1.5 mm cube on a loom these tests draw on.
   localStorage.setItem(CHOICES_KEY, JSON.stringify({ beadId: cubeBead.id, technique: 'loom' }))
@@ -110,7 +109,6 @@ describe('App Convert image as an App page (ADR 0086)', () => {
     expect(JSON.parse(localStorage.getItem(CHOICES_KEY)!)).toMatchObject({ beadId: roundBead.id, technique: 'loom' })
     expect(beadColor(wrapper, 0)).toBeTruthy()
     expect(wrapper.find('[data-testid="project-created"]').exists()).toBe(true)
-    wrapper.unmount()
   })
 
   it('takes the editor beneath it out of reach: its drawing area and its Selection bar\'s layer', async () => {
@@ -120,7 +118,6 @@ describe('App Convert image as an App page (ADR 0086)', () => {
     expect(page(wrapper).exists()).toBe(true)
     expect(wrapper.get('[data-testid="app-drawing-area"]').attributes('inert')).toBeDefined()
     expect(wrapper.get('[data-testid="selection-layer"]').isVisible()).toBe(false)
-    wrapper.unmount()
   })
 
   it('opens a step\'s Step info from its button, and closes it (ticket 1388)', async () => {
@@ -131,7 +128,6 @@ describe('App Convert image as an App page (ADR 0086)', () => {
     expect(wrapper.get('[data-testid="convert-step-info-dialog"] h2').text()).toBe(ru.convertImage.wizard.steps.names.crop)
     await wrapper.get('[data-testid="info-dialog-close"]').trigger('click')
     expect(wrapper.find('[data-testid="convert-step-info-dialog"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('opens with the picture set when one is dropped on the app', async () => {
@@ -143,7 +139,6 @@ describe('App Convert image as an App page (ADR 0086)', () => {
 
     expect(page(wrapper).exists()).toBe(true)
     expect(wrapper.find('[data-testid="convert-file-name"]').text()).toBe('dropped.png')
-    wrapper.unmount()
   })
 })
 
@@ -156,7 +151,6 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
 
     expect(page(wrapper).exists()).toBe(false)
     expect(wrapper.find('[data-testid="create-project"]').exists()).toBe(true)
-    wrapper.unmount()
   })
 
   it('takes the browser’s Back as Close, and a reload asks first while a picture is set (ticket 0861)', async () => {
@@ -171,7 +165,6 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     await leaveModal(wrapper).get('[data-testid="confirm-modal-confirm"]').trigger('click')
     await flushPromises()
     expect(page(wrapper).exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('asks on Escape once a picture is set, and Back to converter keeps everything', async () => {
@@ -185,7 +178,6 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     await flushPromises()
     expect(leaveModal(wrapper).exists()).toBe(false)
     expect(wrapper.find('[data-testid="convert-file-name"]').text()).toBe('art.png')
-    wrapper.unmount()
   })
 
   it('leaves on Leave, back to the Project that was open with its Undo as it was, and adds nothing', async () => {
@@ -207,7 +199,6 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     expect(drawnProject(wrapper)).toEqual(before)
     expect(wrapper.get('[data-testid="strip-undo"]').attributes('aria-disabled')).not.toBe('true')
     expect(wrapper.get('[data-testid="app-drawing-area"]').attributes('inert')).toBeUndefined()
-    wrapper.unmount()
   })
 
   it('asks before a Menu action that leaves: the Projects library page waits for the answer, then opens', async () => {
@@ -234,7 +225,6 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     await flushPromises()
     expect(page(wrapper).exists()).toBe(false)
     expect(wrapper.find('[data-testid="library-page"]').exists()).toBe(true)
-    wrapper.unmount()
   })
 
   it('asks before New Project too, and opens its form once the converter has gone', async () => {
@@ -251,7 +241,6 @@ describe('App Convert image leave guard (ADR 0085, ADR 0086)', () => {
     await flushPromises()
     expect(page(wrapper).exists()).toBe(false)
     expect(wrapper.find('[data-testid="create-project"]').exists()).toBe(true)
-    wrapper.unmount()
   })
 })
 

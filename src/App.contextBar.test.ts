@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import type { mount } from '@vue/test-utils'
 import { mountWithProject } from './testUtils/seedProject'
@@ -9,11 +9,6 @@ import { frameGrid } from './testUtils/frameGrid'
 import { frameOf } from './domain/layerRecord'
 import ProjectSurface from './components/canvas/ProjectSurface.vue'
 import { defaultColorOf } from './testUtils/defaultColors'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 /** A drag across the grid, released on the shell (a real drag can end anywhere), which is what commits it to undo history. */
 async function drag(wrapper: ReturnType<typeof mount>, indices: number[]) {

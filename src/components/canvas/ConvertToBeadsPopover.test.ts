@@ -7,7 +7,6 @@ import { FakeResizeObserver } from '../../testUtils/fakeResizeObserver'
 import ConvertToBeadsPopover from './ConvertToBeadsPopover.vue'
 
 beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
   vi.stubGlobal('ResizeObserver', FakeResizeObserver)
 })
 
@@ -42,7 +41,6 @@ describe('ConvertToBeadsPopover (ReferenceImage card, ticket 0883)', () => {
     expect(wrapper.get('[data-testid="convert-to-beads-convert"]').attributes('aria-disabled')).toBe('true')
     await wrapper.setProps({ reducing: false })
     expect(wrapper.get('[data-testid="convert-to-beads-convert"]').attributes('aria-disabled')).toBeUndefined()
-    wrapper.unmount()
   })
 
   it('is a dialog with its size and number of colors, its first control focused', () => {
@@ -52,7 +50,6 @@ describe('ConvertToBeadsPopover (ReferenceImage card, ticket 0883)', () => {
     expect(document.activeElement).toBe(wrapper.get('[data-testid="convert-to-beads-close"]').element)
     expect(wrapper.get('[data-testid="convert-to-beads-size"]').text()).toBe('26×18 beads')
     expect(wrapper.get('[data-testid="bead-choice-colors"]').text()).toBe('14')
-    wrapper.unmount()
   })
 
   it('holds Convert image’s own Beads from, Finish and Colors, and passes on what is picked (ticket 1356)', async () => {
@@ -67,13 +64,11 @@ describe('ConvertToBeadsPopover (ReferenceImage card, ticket 0883)', () => {
     await wrapper.get('[data-testid="bead-choice-finish"]').trigger('click')
     await wrapper.get('[data-testid="bead-colors-finish"][data-value="matte"]').trigger('click')
     expect(wrapper.emitted('toggle-finish')).toEqual([['matte']])
-    wrapper.unmount()
   })
 
   it('reads how many of the colors asked came out', () => {
     const wrapper = mountPopover({ colors: 12, swatches: ['#ff0000', '#0000ff'] })
     expect(wrapper.get('[data-testid="bead-choice-readout"]').text()).toContain('12 → 2')
-    wrapper.unmount()
   })
 
   it('says what it replaces, and asks for Convert, All settings and close', async () => {
@@ -85,6 +80,5 @@ describe('ConvertToBeadsPopover (ReferenceImage card, ticket 0883)', () => {
     expect(wrapper.emitted('convert')).toHaveLength(1)
     expect(wrapper.emitted('all-settings')).toHaveLength(1)
     expect(wrapper.emitted('close')).toHaveLength(1)
-    wrapper.unmount()
   })
 })

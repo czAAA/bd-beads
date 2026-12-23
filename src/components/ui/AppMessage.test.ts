@@ -1,12 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AppMessage from './AppMessage.vue'
 
 describe('AppMessage', () => {
-  beforeEach(() => {
-    localStorage.setItem('openbeads:locale', 'en')
-  })
-
   afterEach(() => {
     vi.useRealTimers()
   })

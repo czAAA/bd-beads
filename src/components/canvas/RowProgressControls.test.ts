@@ -13,7 +13,6 @@ import type { Project } from '../../domain/project'
 import type { RowPress } from '../../composables/project/useRowOps'
 
 beforeEach(() => {
-  localStorage.clear()
   localStorage.setItem('openbeads:locale', 'ru') // these tests read the Russian dictionary
 })
 
@@ -150,7 +149,6 @@ describe('the strip\'s icons (MarginSheet card; tickets 455, 1256, 1337)', () =>
     expect(wrapper.find(id('settings')).exists()).toBe(false)
     expect(wrapper.find(id('strip-marks')).exists()).toBe(true)
     expect(wrapper.find(id('strip-reset')).exists()).toBe(true)
-    wrapper.unmount()
   })
 
   it('keeps Reset progress off while no row is done', async () => {
@@ -159,7 +157,6 @@ describe('the strip\'s icons (MarginSheet card; tickets 455, 1256, 1337)', () =>
     expect(reset.attributes('aria-disabled')).toBe('true')
     await reset.trigger('click')
     expect(wrapper.emitted('reset-progress')).toBeUndefined()
-    wrapper.unmount()
   })
 
   it('turns both arrows as the Frame lies, Back a row\'s the reverse of Row done\'s by its icon (ticket 1292)', () => {

@@ -1,5 +1,5 @@
 import { frameIdIn } from './testUtils/frameId'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createProjectViaForm, mountWithProject } from './testUtils/seedProject'
 import { beadColors, drawnProject, hoverBead, pressBead } from './testUtils/beads'
 import { beadsOfLayer } from './domain/layerRecord'
@@ -15,11 +15,6 @@ import { defaultColorOf } from './testUtils/defaultColors'
 // The Tool pill's wiring (ticket 439, ADR 0046): one test per control → flow. Where it docks and how it reads and keeps
 // the edge are in ToolPill and devicePreferences, the recents and color keys in toolPill and useToolPill, the popover's
 // Escape and press outside in useOverlayLayer.
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 const pillOf = (wrapper: Awaited<ReturnType<typeof mountWithProject>>) => wrapper.get('[data-testid="tool-pill"]')
 
@@ -82,7 +77,6 @@ describe('the Tool pill', () => {
     await pressBead(wrapper, top)
     await wrapper.find('.app-shell').trigger('mouseup')
     expect(beadsOfLayer(drawnProject(wrapper), 'canvas')[top.row]).toEqual({ [top.column]: defaultColorOf('red').hex, [top.column + 3]: defaultColorOf('red').hex })
-    wrapper.unmount()
   })
 
   it('on touch, the eyedropper says what to tap and lights no tool while it waits (ticket 0845)', async () => {
@@ -95,7 +89,6 @@ describe('the Tool pill', () => {
       expect(wrapper.find('[data-testid="pick-armed"]').exists()).toBe(true)
       expect(toolState(wrapper, 'paint').pressed).toBe(false)
     } finally {
-      wrapper.unmount()
       vi.unstubAllGlobals()
     }
   })
@@ -109,7 +102,6 @@ describe('the Tool pill', () => {
       expect(wrapper.find('[data-testid="pill-tile-name"]').exists()).toBe(true)
       expect(toolState(wrapper, 'fill').pressed).toBe(true)
     } finally {
-      wrapper.unmount()
       vi.unstubAllGlobals()
     }
   })
@@ -131,7 +123,6 @@ describe('the Tool pill', () => {
     await flushPromises()
     expect(loadProjects()[0]!.mirror).toMatchObject({ mode: 'repeat', place: null })
     expect(wrapper.find('[data-testid="mirror-bar"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('Mirror the whole Frame (MarginSheet card): the margin\'s button makes the whole Frame the Mirror, a stroke on the Frame lands at its counterpart, and pressed again it turns the Mirror off', async () => {
@@ -150,7 +141,6 @@ describe('the Tool pill', () => {
     await wrapper.get('[data-testid="margin-mirror-frame"]').trigger('click')
     await flushPromises()
     expect(loadProjects()[0]!.mirror?.place).toBeNull()
-    wrapper.unmount()
   })
 
   it('shows a new Project\'s first color, the one that stands off its Background, before the first tap (ticket 0838)', async () => {
@@ -159,7 +149,6 @@ describe('the Tool pill', () => {
     await createProjectViaForm(wrapper)
     // The light theme's first Background is Studio, near white: red shows on it.
     expect(wrapper.get('[data-testid="pill-color"]').attributes('aria-label')).toBe(`Color, Red · ${defaultColorOf('red').code}`)
-    wrapper.unmount()
   })
 
   it('shows a color used to paint as a chip that picks it (ticket 0865)', async () => {

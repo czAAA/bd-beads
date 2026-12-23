@@ -15,7 +15,6 @@ import { ru } from '../../i18n/ru'
 const props = { namePlaceholder: 'Проект 2' }
 
 beforeEach(() => {
-  localStorage.clear()
   localStorage.setItem('openbeads:locale', 'ru') // these tests read the Russian dictionary
 })
 
@@ -62,8 +61,6 @@ describe('NewProjectForm', () => {
     expect(document.activeElement).toBe(input)
     expect(input.selectionStart).toBe(0)
     expect(input.selectionEnd).toBe(input.value.length)
-
-    wrapper.unmount()
   })
 
   it('leaves the Name unfocused on a touch device until it is tapped, so the keyboard stays down (ticket 515)', async () => {
@@ -76,7 +73,6 @@ describe('NewProjectForm', () => {
     wrapper.vm.focusName()
     expect(document.activeElement).toBe(input.element)
 
-    wrapper.unmount()
     vi.unstubAllGlobals()
   })
 

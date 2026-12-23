@@ -7,8 +7,6 @@ import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import LayerSettings from './LayerSettings.vue'
 
 beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   document.documentElement.dataset.theme = 'light'
   useCanvasBackground().remember(1)
 })

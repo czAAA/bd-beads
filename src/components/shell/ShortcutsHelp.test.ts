@@ -1,12 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import ShortcutsHelp from './ShortcutsHelp.vue'
 import { en } from '../../i18n/en'
 import { ru } from '../../i18n/ru'
-
-beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 afterEach(() => {
   document.body.innerHTML = ''

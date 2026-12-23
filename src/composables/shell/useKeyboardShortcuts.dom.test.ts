@@ -103,7 +103,7 @@ describe('useKeyboardShortcuts in a boxed shell (ticket 0797)', () => {
         return () => h('div')
       },
     })
-    const host = mount(
+    mount(
       defineComponent({
         setup() {
           provideShellScope({ root: () => box, teleportTo: 'body' })
@@ -118,7 +118,6 @@ describe('useKeyboardShortcuts in a boxed shell (ticket 0797)', () => {
     press({ key: 'z' }, inside)
     expect(action).toHaveBeenCalledOnce()
 
-    host.unmount()
     box.remove()
     outside.remove()
   })

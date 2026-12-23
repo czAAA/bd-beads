@@ -11,8 +11,6 @@ import { choosePanelOption, panelOptionShown } from '../../testUtils/choosePanel
 
 beforeEach(() => {
   document.documentElement.removeAttribute('data-theme')
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
 })
 
 const base = { projectCount: 1, toolsPosition: 'bottom' as const, inputMode: 'pen' as const, handedness: 'right' as const, penSeen: false }

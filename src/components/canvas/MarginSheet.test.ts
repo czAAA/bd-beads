@@ -25,17 +25,11 @@ import { firstOf, SECOND, twoFrames } from '../../testUtils/twoFrames'
 import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
 
 beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   useCanvasBackground().margin.setTitleBlock(true)
   useTitleBlockFold().unfold()
 })
 
-const mounted: ReturnType<typeof mount>[] = []
-afterEach(() => {
-  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
-  vi.useRealTimers()
-})
+afterEach(() => vi.useRealTimers())
 
 /** Where a 40 × 11 loom Frame and its sheet are at a zoom: beads of 20px at 100%, its line out from them, its sheet 4
  * beads round them. */
@@ -63,9 +57,7 @@ function framed(): Project {
 
 function mountSheet(props: Partial<InstanceType<typeof MarginSheet>['$props']> = {}) {
   const project = props.project ?? framed()
-  const wrapper = mount(MarginSheet, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), anchor, editing: false, pressing: false, ...props }, attachTo: document.body })
-  mounted.push(wrapper)
-  return wrapper
+  return mount(MarginSheet, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), anchor, editing: false, pressing: false, ...props }, attachTo: document.body })
 }
 const control = (wrapper: ReturnType<typeof mountSheet>, testid: string) => wrapper.get(`[data-testid="${testid}"]`)
 /** Opens a folded row of the Frame popover; a row's state is kept, so an open one is left. */
@@ -536,7 +528,6 @@ describe('who the Frame is, in the top band (MarginSheet card, Calmer sheet; tic
     onTestFinished(() => shell.remove())
     const project = withLayers(framed(), { frame: { ...frameOf(framed())!, technique: 'brick', techniqueSettings: { brickDrop: 2 } } })
     const wrapper = mount(MarginSheet, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), anchor, editing: false, pressing: false }, attachTo: shell, global: { stubs: { teleport: false } } })
-    mounted.push(wrapper)
     await wrapper.get(chip).trigger('click')
     await nextTick()
     expect(document.querySelector(popup)?.parentElement).toBe(shell)
@@ -569,7 +560,6 @@ describe('who the Frame is, in the top band (MarginSheet card, Calmer sheet; tic
     const first = mountSheet()
     await control(first, 'margin-title-fold').trigger('click')
     first.unmount()
-    mounted.splice(0)
     const compact = mountSheet({ anchor: anchorAt(0.7) })
     expect(compact.find('[data-testid="margin-facts"]').exists()).toBe(false)
     await control(compact, 'margin-title-unfold').trigger('click')

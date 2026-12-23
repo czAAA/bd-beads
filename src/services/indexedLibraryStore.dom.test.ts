@@ -103,7 +103,6 @@ function damageInOldLibrary(id: string): void {
 }
 
 beforeEach(() => {
-  localStorage.clear()
   globalThis.indexedDB = new IDBFactory()
 })
 

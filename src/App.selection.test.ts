@@ -12,7 +12,6 @@ import { coversOf } from './domain/sheets'
 import { defaultColorOf } from './testUtils/defaultColors'
 
 beforeEach(() => {
-  localStorage.clear()
   localStorage.setItem('openbeads:locale', 'ru') // these tests read the Russian dictionary
 })
 

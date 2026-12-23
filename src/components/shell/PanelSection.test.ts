@@ -1,8 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import PanelSection from './PanelSection.vue'
-
-beforeEach(() => localStorage.clear())
 
 const mountSection = (props: Record<string, unknown> = {}) => mount(PanelSection, { props: { label: 'Project', id: 'project:bead', ...props }, slots: { default: '<p data-testid="row">row</p>' } })
 

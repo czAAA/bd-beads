@@ -1,12 +1,11 @@
 import { FRAME_ID } from '../../testUtils/frameId'
 import { mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { createProject } from '../../domain/createProject'
 import type { Layer } from '../../domain/grid'
 import { withBackground } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import { PREFERENCES } from '../../services/devicePreferences'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import BackgroundSection from './BackgroundSection.vue'
 
@@ -16,24 +15,14 @@ function setTheme(theme: 'light' | 'dark' | 'contrast') {
 
 const framed = (): Project => createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })
 
-const mounted: ReturnType<typeof mount>[] = []
 function render(project: Project = framed(), layer: Layer = 'canvas') {
   const background = useCanvasBackground(() => project).shownOf(layer).background
-  const wrapper = mount(BackgroundSection, { props: { background, layer }, attachTo: document.body })
-  mounted.push(wrapper)
-  return wrapper
+  return mount(BackgroundSection, { props: { background, layer }, attachTo: document.body })
 }
 
 beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-  localStorage.removeItem(PREFERENCES.canvasBackground.key)
-  localStorage.removeItem(PREFERENCES.canvasCustomColor.key)
   setTheme('light')
   useCanvasBackground().remember(1)
-})
-
-afterEach(() => {
-  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
 })
 
 async function flush() {

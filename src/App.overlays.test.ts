@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { mountWithProject } from './testUtils/seedProject'
 import { drawnProject, pressBead, rightClickBead } from './testUtils/beads'
@@ -7,11 +7,6 @@ import { frameGrid } from './testUtils/frameGrid'
 
 /** Ticket 449, ADR 0061: the first press outside an open overlay only closes it, never draws. Stack, exemptions
  * and pointer types: `useOverlayLayer.dom.test.ts`. */
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 type Mounted = Awaited<ReturnType<typeof mountWithProject>>
 /** Whether an overlay that leaves the page when it closes is there. */
@@ -35,6 +30,5 @@ describe('a press on the canvas', () => {
 
     expect(shown(wrapper)).toBe(false)
     expect(frameGrid(drawnProject(wrapper)).flat().every((cell) => !cell.color)).toBe(true)
-    wrapper.unmount()
   })
 })

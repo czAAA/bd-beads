@@ -12,8 +12,6 @@ import { loadProjects, saveProjects } from './services/libraryStore'
 const moth = () => createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name: 'Moth', size: { width: 10, height: 10, unit: 'beads' } })
 
 beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   saveProjects([moth()])
 })
 
@@ -61,6 +59,5 @@ describe('Feedback (ticket 0700)', () => {
     await wrapper.get('[data-testid="menu-report-translation"]').trigger('click')
     expect(wrapper.get('[data-testid="feedback-sheet"]').attributes('data-kind')).toBe('translation')
     expect(wrapper.get('[data-testid="feedback-language"] [aria-checked="true"]').text()).toBe('English')
-    wrapper.unmount()
   })
 })

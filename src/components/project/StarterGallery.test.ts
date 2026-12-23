@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import StarterGallery from './StarterGallery.vue'
 import { PANEL_CONTEXT } from '../shell/panelContext'
@@ -8,11 +8,6 @@ import { en } from '../../i18n/en'
 /** The words a control shows, as read: one space between its parts (ticket 0940). */
 /** A card's words, without its Beta chip (ticket 1198: the Custom frame Starters carry one). */
 const shown = (element: { text: () => string }) => element.text().replace('Beta', '').replace(/\s+/g, ' ')
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 function mountGallery(props: { category?: StarterCategoryId } = {}) {
   const openSub = vi.fn()

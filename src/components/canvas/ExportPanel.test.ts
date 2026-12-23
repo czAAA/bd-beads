@@ -1,5 +1,5 @@
 import { frameIdIn } from '../../testUtils/frameId'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import ExportPanel from './ExportPanel.vue'
 import { createProject } from '../../domain/createProject'
@@ -18,11 +18,6 @@ import { firstOf, SECOND, twoFrames } from '../../testUtils/twoFrames'
 import type { Selection } from '../../domain/selection'
 
 vi.mock('../../rendering/exportDpi', () => ({ pngDpiFor: vi.fn((quality: ExportQuality) => PNG_DPI_BY_QUALITY[quality]), pdfPageDpi: vi.fn(() => 300) }))
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 afterEach(() => {
   document.body.innerHTML = ''

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { dayKey, type ActivityLog } from '../../domain/activityLog'
 import { saveProjects } from '../../services/libraryStore'
@@ -13,20 +13,12 @@ function memoryActivityLog() {
   return { read: () => kept, write: (log: ActivityLog) => void (kept = log) }
 }
 
-const mounted: { wrapper: { unmount: () => void } }[] = []
 function mountShell() {
-  const shell = mountShellPartsOn({
+  return mountShellPartsOn({
     activityLog: memoryActivityLog(),
     persistentStorage: { persisted: async () => true, persist: async () => undefined, estimate: async () => ({ usage: 1, quota: 100 }) },
   })
-  mounted.push(shell)
-  return shell
 }
-
-beforeEach(() => localStorage.clear())
-afterEach(() => {
-  for (const shell of mounted.splice(0)) shell.wrapper.unmount()
-})
 
 describe('the app shell feeds the library counters (ticket 1333)', () => {
   it("sizes every Project of the library, and asks the browser whether it keeps them only once the library page shows", async () => {

@@ -6,7 +6,6 @@ describe('the Homepage nudging that it scrolls (ticket 0784)', () => {
   const scopes: ReturnType<typeof effectScope>[] = []
   beforeEach(() => {
     vi.useFakeTimers()
-    localStorage.clear()
   })
   afterEach(() => {
     scopes.splice(0).forEach((scope) => scope.stop())

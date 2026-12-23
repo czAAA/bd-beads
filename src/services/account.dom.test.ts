@@ -23,7 +23,6 @@ const remember = (account: unknown) => localStorage.setItem('openbeads:account',
 const ann = { email: 'ann@example.com', plan: 'free' }
 
 beforeEach(() => {
-  localStorage.clear()
   history.replaceState(null, '', '/app/')
 })
 afterEach(() => {

@@ -1,5 +1,5 @@
 import { frameIdIn } from '../testUtils/frameId'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { withColorsInPalette } from './paletteEdits'
 import { beadCopy, colorCatalogOf, findBead } from './beads'
 import { BUILT_IN_COLORS, addedColorId, codesInPalette, codesOfColors, defaultPalette, defaultPaletteIds, paletteColors } from './palette'
@@ -370,10 +370,6 @@ const unframedSketch: Project = layered({
   rotation: 0,
   createdAt: 1740000002000,
   updatedAt: 1740000003000,
-})
-
-beforeEach(() => {
-  localStorage.clear()
 })
 
 describe('stored-data compatibility', () => {

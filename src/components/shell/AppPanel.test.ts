@@ -75,7 +75,6 @@ describe('AppSubpanel', () => {
       await wrapper.get('[data-testid="root-row"]').trigger('click')
       expect(wrapper.find('[data-testid="panel-sub-key"]').exists()).toBe(false)
     } finally {
-      localStorage.removeItem('openbeads:key-hints')
       resetKeyHintsDevice()
     }
   })
@@ -274,7 +273,6 @@ describe('↓ and ↑ step past a dropdown row', () => {
     lang.focus()
     lang.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
     expect(document.activeElement).toBe(wrapper.get('[data-testid="theme"]').element)
-    wrapper.unmount()
   })
 })
 
@@ -292,7 +290,6 @@ describe('↓ and ↑ leave a choice group', () => {
     expect(home.defaultPrevented).toBe(false)
     shape.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
     expect(document.activeElement).toBe(wrapper.get('[data-testid="next"]').element)
-    wrapper.unmount()
   })
 })
 

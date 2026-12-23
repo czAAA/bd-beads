@@ -1,7 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { browserSinceFileStore } from './sinceFileStore'
-
-beforeEach(() => localStorage.clear())
 
 describe('browserSinceFileStore (ticket 0796)', () => {
   it('reads back what it wrote', () => {

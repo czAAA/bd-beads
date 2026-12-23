@@ -1,5 +1,5 @@
 import { FRAME_ID } from '../testUtils/frameId'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createProject } from '../domain/createProject'
 import type { Grid, Project } from '../domain/project'
 import type { Technique } from '../domain/weave'
@@ -52,10 +52,6 @@ function paintedOrdinaryProject(): Project {
 function storedBytes(): number {
   return localStorage.getItem(STORAGE_KEY)!.length
 }
-
-beforeEach(() => {
-  localStorage.clear()
-})
 
 afterEach(() => {
   vi.restoreAllMocks()

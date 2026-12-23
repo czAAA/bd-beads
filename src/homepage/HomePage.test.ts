@@ -44,8 +44,6 @@ afterEach(() => {
 })
 
 beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   setScreenWidth(600)
 })
 
@@ -316,7 +314,6 @@ describe('HomePage', () => {
     await vi.waitFor(() => expect(wrapper.find('[data-testid="feedback-sheet"]').exists()).toBe(false))
     expect(feedback.send).toHaveBeenCalledOnce()
     expect(wrapper.get('[data-testid="feedback-sent"]').text()).toContain('Thanks, your report was sent')
-    wrapper.unmount()
   })
 
   it("switches to Russian with the strip's Language, and remembers it", async () => {
@@ -378,7 +375,6 @@ describe('HomePage', () => {
   })
 
   it('starts in English on a device with no saved language', () => {
-    localStorage.clear()
     expect(page().find('[data-testid="homepage-make-first"]').text()).toBe('Make your first Project')
   })
 })
@@ -398,7 +394,6 @@ describe('HomePage sections (tickets 0739, 0801)', () => {
     await step(wrapper, 2)
     expect(shown(wrapper)).toEqual(['coffee'])
     expect(toggle().attributes('aria-expanded')).toBe('false')
-    wrapper.unmount()
   })
 
   it("opens at What's new, unfolded, from Update ready's link, and closes it once turned away (ticket 1048)", async () => {
@@ -411,7 +406,6 @@ describe('HomePage sections (tickets 0739, 0801)', () => {
     await step(wrapper, 3)
     await step(wrapper, 2)
     expect(toggle().attributes('aria-expanded')).toBe('false')
-    wrapper.unmount()
   })
 
   it("hands What's new the page's notes file, read in the language shown when it opens (ticket 1047)", async () => {
@@ -422,7 +416,6 @@ describe('HomePage sections (tickets 0739, 0801)', () => {
     await flushPromises()
     expect(notes).toHaveBeenCalledWith('en')
     expect(wrapper.get('[data-testid="homepage-whats-new-release"]').text()).toContain('Release 1.0.0')
-    wrapper.unmount()
   })
 
   it('shows one section at a time, Welcome first (ticket 0830), the others slid away', () => {
@@ -677,7 +670,6 @@ describe('HomePage coffee tile', () => {
     const wrapper = page()
     await wrapper.get('[data-testid="homepage-send-feedback"]').trigger('click')
     expect(wrapper.get('[data-testid="feedback-sheet"]').attributes('data-kind')).toBe('general')
-    wrapper.unmount()
   })
 })
 
@@ -793,7 +785,6 @@ describe('HomePage: Create free account (ticket 0391)', () => {
     await wrapper.get('[data-testid="plan-create-account"]').trigger('click')
     expect(wrapper.emitted('createAccount')).toHaveLength(1)
     expect(wrapper.emitted('openEditor')).toBeUndefined()
-    wrapper.unmount()
   })
 })
 
@@ -824,6 +815,5 @@ describe("HomePage's Projects library: Import file (ticket 1321)", () => {
     await settleImport()
 
     expect(kept).toEqual({ '2026-12-01': { [moth.id]: 3, [rose.id]: 5 }, '2026-12-02': { [rose.id]: 1 } })
-    wrapper.unmount()
   })
 })

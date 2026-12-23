@@ -1,5 +1,5 @@
 import { frameIdIn } from './testUtils/frameId'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { frameWeave } from './domain/layerWeave'
 import { weaveSettings } from './domain/weave'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -22,11 +22,6 @@ import { firstOf, SECOND, twoFrames } from './testUtils/twoFrames'
  * `useFrameFlow`, `FramePanel` and `changeFrame`'s tests, one level each (ticket 0599, docs/testing.md). */
 
 const RED = defaultColorOf('red').hex
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 afterEach(() => {
   document.body.innerHTML = ''

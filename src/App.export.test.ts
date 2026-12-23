@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import App from './App.vue'
 import { BEAD_CATALOG } from './domain/beads'
@@ -20,27 +20,15 @@ vi.mock('./rendering/projectExport', async (importOriginal) => ({
 const cubeBead = BEAD_CATALOG.find((bead) => bead.id === 'toho/cube/1.5mm')!
 const project = createProject({ technique: 'loom', beadId: cubeBead.id, name: 'My scarf', size: { width: 15, height: 30, unit: 'mm' } })
 
-const mounted: ReturnType<typeof mount>[] = []
-
 beforeEach(() => {
   vi.mocked(downloadFile).mockClear()
   vi.mocked(exportProjectPng).mockClear()
   vi.mocked(exportProjectPdf).mockClear()
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
   saveProjects([project])
 })
 
-afterEach(() => {
-  for (const wrapper of mounted.splice(0)) {
-    wrapper.unmount()
-  }
-})
-
 function mountApp() {
-  const wrapper = mount(App)
-  mounted.push(wrapper)
-  return wrapper
+  return mount(App)
 }
 
 /** The PNG and PDF buttons are in the Export panel (tickets 0652, 1222). */

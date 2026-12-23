@@ -59,9 +59,13 @@ beforeEach(() => {
   }
 })
 
-// Device preferences are read once and shared; a test seeds localStorage and then mounts, so each starts from what
-// storage holds.
-beforeEach(() => browserDevicePreferences.forget())
+// Every test starts with empty storage, and so in English. Device preferences are read once and shared: forgotten, they
+// are read again from what the test seeds.
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+  browserDevicePreferences.forget()
+})
 
 // jsdom has animation frames, so the Drawing surface would wait one before drawing; with none it draws at once. Fake
 // rAF with vi.stubGlobal to test waiting.

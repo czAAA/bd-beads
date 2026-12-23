@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { effectScope } from 'vue'
 import { createProject } from '../domain/createProject'
 import { projectNameOf } from '../domain/layerRecord'
@@ -22,8 +22,6 @@ function demoRing() {
 function library() {
   return effectScope().run(() => useProjectLibrary(browserLibraryStore))!
 }
-
-beforeEach(() => localStorage.clear())
 
 describe("What's inside's Open editor from here keeps a copy of the demo's Project (ticket 0879)", () => {
   it("saves it as the beader's first Project, under a new id, with its layers, Mirror and the reference image's picture", async () => {

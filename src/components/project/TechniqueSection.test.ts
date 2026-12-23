@@ -1,14 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import TechniqueSection from './TechniqueSection.vue'
 import type { Technique } from '../../domain/weave'
 import { en } from '../../i18n/en'
 import { choosePanelOption } from '../../testUtils/choosePanelOption'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 /** Controlled, as the parents are: a handler for the Technique, so the section shows only what it is given. */
 const mountSection = (technique: Technique, props: Record<string, unknown> = {}) =>

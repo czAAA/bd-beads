@@ -11,11 +11,6 @@ import { countingBeads } from '../../testUtils/countingBeads'
 import { PIECE_WALK_LIMIT } from '../../domain/openingLimits'
 import type { SealedProject } from '../../domain/sealedProject'
 
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
-
 const make = (name: string, extra: Partial<Parameters<typeof createProject>[0]> = {}) =>
   createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', name, size: { width: 4, height: 4, unit: 'beads' }, ...extra })
 const first = make('Moth', { makerName: 'Ada' })

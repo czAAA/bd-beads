@@ -1,12 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { findBead } from '../../domain/beads'
 import { en } from '../../i18n/en'
 import BeadColorsEntry from './BeadColorsEntry.vue'
-
-beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 const delica = findBead('miyuki/delica/11-0')
 

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ProjectFrames from './ProjectFrames.vue'
 import ProjectThumbnail from './ProjectThumbnail.vue'
@@ -13,10 +13,6 @@ import { frameIdIn } from '../../testUtils/frameId'
 import { twoFrames, SECOND, firstOf } from '../../testUtils/twoFrames'
 import { withLayers } from '../../testUtils/layerFields'
 
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 afterEach(() => {
   document.body.innerHTML = ''
 })

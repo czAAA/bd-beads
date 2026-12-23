@@ -1,11 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import EditableLine from './EditableLine.vue'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 const props = { label: 'maker:', value: '', editLabel: 'Change', emptyText: 'Add a name', maxlength: 20, normalize: (raw: string) => raw.trim(), testid: 'line' }
 const mountLine = (extra: Record<string, unknown> = {}) => mount(EditableLine, { props: { ...props, ...extra }, attachTo: document.body })
@@ -142,7 +137,6 @@ describe('EditableLine gives the keyboard back to the line (ticket 0939)', () =>
     await wrapper.get('[data-testid="line-cancel"]').trigger('click')
     await settle(wrapper)
     expect(document.activeElement).toBe(pencil())
-    wrapper.unmount()
   })
 
   it('puts focus on the line inviting a value when it is still empty, and keeps the edit open after a refusal', async () => {
@@ -157,7 +151,6 @@ describe('EditableLine gives the keyboard back to the line (ticket 0939)', () =>
     wrapper.get('[data-testid="line-input"]').element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     await settle(wrapper)
     expect(document.activeElement).toBe(wrapper.get('[data-testid="line-add"]').element)
-    wrapper.unmount()
   })
 })
 

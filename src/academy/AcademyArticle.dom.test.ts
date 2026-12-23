@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createProject } from '../domain/createProject'
 import type { Article, Stage } from '../domain/academyArticle'
 import { ru } from '../i18n/ru'
@@ -67,8 +67,6 @@ describe('an Article’s demo (tickets 1397, 1417)', () => {
 
 // The English shown in another language, drawn from a made-up Article, as every written one is translated.
 describe('an Article’s fallback (ticket 1396)', () => {
-  afterEach(() => useI18n().setLocale('en'))
-
   it('shows the English article where the language has none, saying so in the language', async () => {
     await loadLocale('ru')
     useI18n().setLocale('ru')

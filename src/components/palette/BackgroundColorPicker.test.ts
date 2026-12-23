@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import BackgroundColorPicker from './BackgroundColorPicker.vue'
 
 const SWATCHES = [
@@ -8,11 +8,8 @@ const SWATCHES = [
   { id: 'stone', color: '#e6e3de', name: 'Stone', label: 'Stone, 3 of 3' },
 ]
 
-const mounted: ReturnType<typeof mount>[] = []
 function render(props: Partial<InstanceType<typeof BackgroundColorPicker>['$props']> = {}) {
-  const wrapper = mount(BackgroundColorPicker, { props: { swatches: SWATCHES, label: 'Canvas color', selectedId: 'studio', ...props }, attachTo: document.body })
-  mounted.push(wrapper)
-  return wrapper
+  return mount(BackgroundColorPicker, { props: { swatches: SWATCHES, label: 'Canvas color', selectedId: 'studio', ...props }, attachTo: document.body })
 }
 
 const radios = (wrapper: ReturnType<typeof render>) => wrapper.findAll('[role="radio"]')
@@ -22,14 +19,6 @@ function pressOutside() {
   document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))
   document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
 }
-
-beforeEach(() => {
-  localStorage.setItem('openbeads:locale', 'en')
-})
-
-afterEach(() => {
-  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
-})
 
 describe('BackgroundColorPicker (ticket 0653)', () => {
   it('is a radio group of the swatches it is given, then the Palette\'s Custom color tile, with the chosen one named and its hex', () => {

@@ -29,7 +29,6 @@ const arm = () => vi.advanceTimersByTimeAsync(350)
 
 describe('ContextBar', () => {
   beforeEach(() => {
-    localStorage.setItem('openbeads:locale', 'en')
     vi.useFakeTimers()
   })
 
@@ -266,7 +265,6 @@ describe('ContextBar', () => {
       await arm()
       await wrapper.get('[data-testid="context-bar-more"]').trigger('click')
       expect(wrapper.findAllComponents(AppMenuItem).find((item) => item.attributes('data-testid') === 'context-bar-more-rotate')!.props()).toMatchObject({ disabled: true, disabledBody: en.tooltips.rotateInFinishedRows })
-      wrapper.unmount()
     } finally {
       FakeResizeObserver.reset()
       vi.unstubAllGlobals()
@@ -283,7 +281,6 @@ describe('ContextBar', () => {
 
 describe('ContextBar keyboard (ticket 563, ADR 0075)', () => {
   beforeEach(() => {
-    localStorage.setItem('openbeads:locale', 'en')
     vi.useFakeTimers()
   })
 
@@ -309,7 +306,6 @@ describe('ContextBar keyboard (ticket 563, ADR 0075)', () => {
     ;(last.element as HTMLElement).focus()
     await last.trigger('keydown', { key: 'ArrowRight' })
     expect(document.activeElement).toBe(last.element)
-    wrapper.unmount()
   })
 })
 
@@ -317,7 +313,6 @@ describe('an area\'s bar (ContextBar card, Area sheet, tickets 0808, 0812)', () 
   const anchor = { box: { left: 100, top: 200, width: 300, height: 60 }, viewport: { width: 600, height: 400 } }
 
   beforeEach(() => {
-    localStorage.setItem('openbeads:locale', 'en')
     vi.useFakeTimers()
   })
 
@@ -356,7 +351,6 @@ describe('an area\'s bar (ContextBar card, Area sheet, tickets 0808, 0812)', () 
     await grip.trigger('keydown', { key: 'ArrowRight' })
     expect(wrapper.emitted('move-key')?.[0]?.[1]).toBe('selection')
     expect(document.activeElement).toBe(grip.element)
-    wrapper.unmount()
   })
 
   it('gives the Mirror bar of a Canvas Area its own grip, and none above the whole Frame', async () => {
@@ -536,7 +530,6 @@ describe('the Mirror bar (ADR 0082, ticket 0750)', () => {
 
 describe('Rotate waits under the pointer, as Rotate Frame does (ticket 1110)', () => {
   beforeEach(() => {
-    localStorage.setItem('openbeads:locale', 'en')
     vi.useFakeTimers()
   })
 
@@ -575,7 +568,6 @@ describe('Rotate waits under the pointer, as Rotate Frame does (ticket 1110)', (
     expect(wrapper.emitted('rotate')).toHaveLength(4)
     const button = copy(wrapper).get('button')
     expect([button.attributes('aria-label'), button.attributes('tabindex'), copy(wrapper).attributes('aria-hidden')]).toEqual(['Rotate', '-1', 'true'])
-    wrapper.unmount()
   })
 
   it('from the "…" menu stands centred where the item was pressed', async () => {
@@ -596,7 +588,6 @@ describe('Rotate waits under the pointer, as Rotate Frame does (ticket 1110)', (
       expect(wrapper.emitted('rotate')).toHaveLength(1)
       expect(copy(wrapper).attributes('style')).toContain('left: 136px')
       expect(copy(wrapper).attributes('style')).toContain('top: 46px')
-      wrapper.unmount()
     } finally {
       FakeResizeObserver.reset()
       vi.unstubAllGlobals()
@@ -615,7 +606,6 @@ describe('Rotate waits under the pointer, as Rotate Frame does (ticket 1110)', (
     await wrapper.setProps({ anchor })
     await nextTick()
     expect(copy(wrapper).exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('goes with a press on the canvas, paste mode and the Selection', async () => {
@@ -629,7 +619,6 @@ describe('Rotate waits under the pointer, as Rotate Frame does (ticket 1110)', (
       await wrapper.setProps({ gesturing: false, pasteArmed: false, selection, selectionSummary: '2×2' })
       await arm()
     }
-    wrapper.unmount()
   })
 
   it('leaves none for a press from the keyboard, even after a pointer\'s press that never clicked', async () => {
@@ -641,6 +630,5 @@ describe('Rotate waits under the pointer, as Rotate Frame does (ticket 1110)', (
     await button.trigger('click')
     expect(wrapper.emitted('rotate')).toHaveLength(1)
     expect(copy(wrapper).exists()).toBe(false)
-    wrapper.unmount()
   })
 })

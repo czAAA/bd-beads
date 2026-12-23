@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { savedProjectsAddress } from '../domain/openingAddress'
 import { en } from '../i18n/en'
 import { loadLocale, useI18n } from '../i18n/useI18n'
@@ -21,12 +21,10 @@ function page(slug = '') {
   return mount(AcademyPage, { props: { slug, projectCount: 2, feedback: fakeFeedback() }, attachTo: document.body })
 }
 
-beforeEach(() => localStorage.clear())
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   history.replaceState(null, '', '/')
-  useI18n().setLocale('en')
   document.body.innerHTML = ''
 })
 

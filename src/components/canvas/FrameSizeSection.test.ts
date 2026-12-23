@@ -1,5 +1,5 @@
 import { frameIdIn } from '../../testUtils/frameId'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import FrameSizeSection from './FrameSizeSection.vue'
 import { rotateFrame } from '../../domain/rotate'
@@ -12,11 +12,6 @@ import { changeFrame } from '../../domain/changeFrame'
 import { en } from '../../i18n/en'
 import { withLayers } from '../../testUtils/layerFields'
 import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 afterEach(() => {
   vi.useRealTimers()

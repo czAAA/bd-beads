@@ -1,12 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import NamesSection from './NamesSection.vue'
 import { MAX_PROJECT_NAME } from '../../domain/projectName'
-
-beforeEach(() => {
-  localStorage.clear()
-  localStorage.setItem('openbeads:locale', 'en')
-})
 
 describe('NamesSection (ticket 568)', () => {
   it('shows two open fields by default and reports what is typed', async () => {

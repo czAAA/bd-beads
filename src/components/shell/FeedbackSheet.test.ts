@@ -203,7 +203,6 @@ describe('FeedbackSheet', () => {
     it.each(['general', 'translation', 'bead-color'] as const)('offers Attach screenshot on the %s sheet', (kind) => {
       const { wrapper } = sheet(request(kind))
       expect(wrapper.find('[data-testid="feedback-screenshot-input"]').exists()).toBe(true)
-      wrapper.unmount()
     })
 
     it('previews the picked picture with its size, and sends it with the Report', async () => {
@@ -215,7 +214,6 @@ describe('FeedbackSheet', () => {
       await wrapper.get('[data-testid="feedback-message"]').setValue('See')
       await submit(wrapper)
       expect(send.mock.calls[0][0]).toMatchObject({ screenshot: { type: 'image/webp', data: 'UklGRg==' } })
-      wrapper.unmount()
     })
 
     it('removes it, so the Report carries none', async () => {
@@ -226,7 +224,6 @@ describe('FeedbackSheet', () => {
       await wrapper.get('[data-testid="feedback-message"]').setValue('See')
       await submit(wrapper)
       expect(send.mock.calls[0][0]).not.toHaveProperty('screenshot')
-      wrapper.unmount()
     })
 
     it('says a picture is too detailed in plain words and still sends the text', async () => {
@@ -236,7 +233,6 @@ describe('FeedbackSheet', () => {
       await wrapper.get('[data-testid="feedback-message"]').setValue('See')
       await submit(wrapper)
       expect(send.mock.calls[0][0]).not.toHaveProperty('screenshot')
-      wrapper.unmount()
     })
 
     it('keeps the picture when sending fails, and Copy report stays text only', async () => {
@@ -248,7 +244,6 @@ describe('FeedbackSheet', () => {
       await wrapper.get('[data-testid="feedback-copy"]').trigger('click')
       await flushPromises()
       expect(copy.mock.calls[0][0]).not.toContain('UklGRg==')
-      wrapper.unmount()
     })
   })
 })

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { browserDevicePreferences } from '../../services/devicePreferences'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { resetKeyHintsDevice, useHelpDevice, useKeyHints } from './useKeyHints'
@@ -20,7 +20,6 @@ function press(init: KeyboardEventInit) {
 }
 
 describe('useKeyHints (ticket 438)', () => {
-  beforeEach(() => localStorage.clear())
   afterEach(() => {
     vi.unstubAllGlobals()
     resetKeyHintsDevice()
@@ -83,7 +82,6 @@ describe('useKeyHints (ticket 438)', () => {
 })
 
 describe('useHelpDevice (ticket 0846)', () => {
-  beforeEach(() => localStorage.clear())
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()

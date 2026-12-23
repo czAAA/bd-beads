@@ -20,9 +20,8 @@ function open(ids: string[] = [...defaultPaletteIds(), added]) {
 
 describe('ColorPopover, Edit palette (tickets 531, 0532, 1226)', () => {
   it('offers the pencil only while the Palette has a color', () => {
-    const { wrapper, pencil } = open([])
+    const { pencil } = open([])
     expect(pencil().exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('opens in normal mode; the pencil enters the mode and puts Remove section on each section', async () => {
@@ -33,15 +32,13 @@ describe('ColorPopover, Edit palette (tickets 531, 0532, 1226)', () => {
     expect(pencil().attributes('aria-pressed')).toBe('true')
     await wrapper.get('[data-testid="palette-section-remove"]').trigger('click')
     expect(requestRemoveSection).toHaveBeenCalledWith('custom')
-    wrapper.unmount()
   })
 
   it('turns the pencil into a check named Done editing while the mode is on (ticket 1092)', async () => {
-    const { wrapper, pencil } = open()
+    const { pencil } = open()
     expect([pencil().attributes('aria-label'), pencil().get('svg').attributes('data-icon')]).toEqual(['Edit Palette', 'pencil'])
     await pencil().trigger('click')
     expect([pencil().attributes('aria-label'), pencil().get('svg').attributes('data-icon')]).toEqual(['Done editing', 'check'])
-    wrapper.unmount()
   })
 
   it('offers the Palette\'s Letters switch where letters are handed out, and none where they are not (ticket 1092)', async () => {
@@ -55,7 +52,6 @@ describe('ColorPopover, Edit palette (tickets 531, 0532, 1226)', () => {
 
     const bare = open()
     expect(bare.wrapper.find('[data-testid="palette-letters"]').exists()).toBe(false)
-    bare.wrapper.unmount()
   })
 
   it('disables Add another color and Pick color in the mode, and shuts the popover it opened', async () => {
@@ -67,7 +63,6 @@ describe('ColorPopover, Edit palette (tickets 531, 0532, 1226)', () => {
     expect(wrapper.find('[data-testid="add-color-popover"]').exists()).toBe(false)
     await wrapper.get('[data-testid="add-color-button"]').trigger('click')
     expect(wrapper.find('[data-testid="add-color-popover"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 
   it('ends the mode on Escape without closing, and closes on the next', async () => {
@@ -79,7 +74,6 @@ describe('ColorPopover, Edit palette (tickets 531, 0532, 1226)', () => {
     expect(popover.emitted('close')).toBeUndefined()
     escape()
     expect(popover.emitted('close')).toHaveLength(1)
-    wrapper.unmount()
   })
 
   it('ends the mode with the last color, and the pencil goes', async () => {
@@ -91,7 +85,6 @@ describe('ColorPopover, Edit palette (tickets 531, 0532, 1226)', () => {
     restore()
     await wrapper.vm.$nextTick()
     expect(pencil().attributes('aria-pressed')).toBe('false')
-    wrapper.unmount()
   })
 })
 
@@ -101,7 +94,6 @@ describe('ColorPopover, picking (tickets 397, 398, 444, 1226)', () => {
     await wrapper.get('[data-color-id="blue"]').trigger('click')
     expect(popover.emitted('select-color')).toEqual([['blue']])
     expect(popover.emitted('close')).toHaveLength(1)
-    wrapper.unmount()
   })
 
   it('hands a wheel color on at the + and stays open for the next, in the Add another color popover', async () => {
@@ -114,7 +106,6 @@ describe('ColorPopover, picking (tickets 397, 398, 444, 1226)', () => {
     expect(popover.emitted('select-custom-color')).toEqual([['#123456']])
     expect(popover.emitted('close')).toBeUndefined()
     expect(wrapper.find('[data-testid="add-color-popover"]').exists()).toBe(true)
-    wrapper.unmount()
   })
 
   it('adds the color on Enter in the hex field, and nothing after a mistyped one (ticket 0959)', async () => {
@@ -130,7 +121,6 @@ describe('ColorPopover, picking (tickets 397, 398, 444, 1226)', () => {
     await field.trigger('keydown', { key: 'Enter' })
     expect(popover.emitted('select-custom-color')).toEqual([['#123456']])
     expect(popover.emitted()).not.toHaveProperty('close')
-    wrapper.unmount()
   })
 })
 
@@ -144,10 +134,7 @@ describe('ColorPopover, by keyboard (ticket 0857)', () => {
     const tile = pill.appendChild(document.createElement('button'))
     tile.focus()
     const host = mountWithPalette(ColorPopover, defaultPaletteIds(), { tile, pill, position: 'bottom', selectedColorId: 'blue', focusSwatch }, { attachTo: document.body })
-    cleanups.push(() => {
-      host.wrapper.unmount()
-      pill.remove()
-    })
+    cleanups.push(() => pill.remove())
     // Focus goes in once the popover is placed beside the pill (ticket 0961).
     await flushPromises()
     const swatches = () => host.wrapper.findAll<HTMLElement>('[data-testid="palette-swatch"]').map((swatch) => swatch.element)
@@ -212,7 +199,6 @@ describe('ColorPopover, Add another color (ticket 1226)', () => {
     expect(wrapper.find('[data-testid="bead-colors"]').exists()).toBe(true)
     expect(colors.resetChooser).toHaveBeenCalled()
     expect(wrapper.get('[data-testid="color-popover"]').classes()).not.toContain('color-popover--wide')
-    wrapper.unmount()
   })
 
   it('asks the chooser for the Bead picked, and shuts alone on Escape or Close, leaving the Palette popover open', async () => {
@@ -230,7 +216,6 @@ describe('ColorPopover, Add another color (ticket 1226)', () => {
     await wrapper.get('[data-testid="add-color-close"]').trigger('click')
     expect(wrapper.find('[data-testid="add-color-popover"]').exists()).toBe(false)
     expect(wrapper.findComponent(ColorPopover).emitted('close')).toBeUndefined()
-    wrapper.unmount()
   })
 
   const openCustom = async (host: ReturnType<typeof withCatalog>) => {
@@ -246,7 +231,6 @@ describe('ColorPopover, Add another color (ticket 1226)', () => {
     expect(bead.find('[data-testid="bead-colors"]').exists()).toBe(true)
     expect(host.wrapper.get('[data-testid="add-color-panel-custom"]').attributes('inert')).toBeUndefined()
     expect(document.activeElement?.getAttribute('data-testid')).toBe('custom-color-wheel')
-    host.wrapper.unmount()
   })
 
   it('offers the twelve basic colors, a press taking one as the wheel\'s + does', async () => {
@@ -260,7 +244,6 @@ describe('ColorPopover, Add another color (ticket 1226)', () => {
     await swatches[0]!.trigger('click')
     expect(host.wrapper.findComponent(ColorPopover).emitted('select-custom-color')).toEqual([[BUILT_IN_COLORS[0]!.hex]])
     expect(host.wrapper.get('[data-testid="basic-colors-add-all"]').attributes('aria-disabled')).toBe('true')
-    host.wrapper.unmount()
   })
 
   it('adds every basic color the Palette lacks in one Edit, taking none as the paint color', async () => {
@@ -275,7 +258,6 @@ describe('ColorPopover, Add another color (ticket 1226)', () => {
     expect(host.wrapper.findComponent(ColorPopover).emitted('select-custom-color')).toBeUndefined()
     host.harness.history.onUndo()
     expect(host.palette.palette.value.colors).toHaveLength(held.length - 3)
-    host.wrapper.unmount()
   })
 
   it('tells a hex clash once, with the section and code it is a shade apart from, until the next add', async () => {
@@ -294,6 +276,5 @@ describe('ColorPopover, Add another color (ticket 1226)', () => {
     palette.addUsed('#654321')
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-testid="add-color-nudge"]').exists()).toBe(false)
-    wrapper.unmount()
   })
 })

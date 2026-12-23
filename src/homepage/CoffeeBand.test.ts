@@ -15,7 +15,6 @@ function band(locale: 'en' | 'ru' = 'en') {
 }
 
 beforeEach(() => {
-  localStorage.clear()
   coffee.url = 'https://buymeacoffee.com/openbeads'
 })
 

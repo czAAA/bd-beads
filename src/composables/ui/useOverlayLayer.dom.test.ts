@@ -313,7 +313,7 @@ describe('useOverlayLayer in a boxed shell (ticket 0797)', () => {
     const closePage = vi.fn()
     const closeBoxed = vi.fn()
     const page = mount(rootedLayer(closePage))
-    const boxed = mount(rootedLayer(closeBoxed, scope))
+    mount(rootedLayer(closeBoxed, scope))
 
     const outsidePress = press(outside)
     expect(closePage).toHaveBeenCalledTimes(1)
@@ -331,7 +331,6 @@ describe('useOverlayLayer in a boxed shell (ticket 0797)', () => {
     page.unmount()
     expect(hasOpenLayer()).toBe(false)
     expect(hasOpenLayer(scope)).toBe(true)
-    boxed.unmount()
     box.remove()
     outside.remove()
   })
@@ -342,7 +341,7 @@ describe('useOverlayLayer in a boxed shell (ticket 0797)', () => {
     const other = box.appendChild(document.createElement('canvas'))
     const scope: ShellScope = { root: () => box, teleportTo: 'body', pagesOwn: (target) => target === own }
     const close = vi.fn()
-    const boxed = mount(rootedLayer(close, scope))
+    mount(rootedLayer(close, scope))
 
     const ownPress = press(own)
     expect(close).not.toHaveBeenCalled()
@@ -351,7 +350,6 @@ describe('useOverlayLayer in a boxed shell (ticket 0797)', () => {
     const otherPress = press(other)
     expect(close).toHaveBeenCalledTimes(1)
     expect(otherPress.defaultPrevented).toBe(true)
-    boxed.unmount()
     box.remove()
   })
 })

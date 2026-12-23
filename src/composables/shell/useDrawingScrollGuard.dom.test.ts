@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useDrawingScrollGuard } from './useDrawingScrollGuard'
@@ -27,7 +27,6 @@ describe('useDrawingScrollGuard', () => {
       },
     }), { attachTo: document.body })
   })
-  afterEach(() => wrapper.unmount())
 
   it('puts the area itself back when it is scrolled', () => {
     scroll(box('area'), 450, 30)
