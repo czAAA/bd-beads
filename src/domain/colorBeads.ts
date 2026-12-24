@@ -11,10 +11,15 @@ export function beadsInColors(project: Layered, hexes: ReadonlySet<string>): num
 
 const beadMapsOf = (project: Layered): BeadMap[] => project.layers.flatMap((layer) => ('folded' in layer && layer.folded ? [layer.beads, layer.folded] : [layer.beads]))
 
-/** Colors used: the Canvas and every Frame together, Folded beads too, as Replace color changes them. Most used first. */
-export function colorsUsed(project: Layered): { hex: string; count: number }[] {
+export interface ColorCount {
+  hex: string
+  count: number
+}
+
+/** Most used first. */
+export function colorsOf(maps: readonly BeadMap[]): ColorCount[] {
   const counts = new Map<string, number>()
-  for (const beads of beadMapsOf(project)) forEachBead(beads, (_row, _column, color) => counts.set(color, (counts.get(color) ?? 0) + 1))
+  for (const beads of maps) forEachBead(beads, (_row, _column, color) => counts.set(color, (counts.get(color) ?? 0) + 1))
   return [...counts].map(([hex, count]) => ({ hex, count })).sort((a, b) => b.count - a.count || a.hex.localeCompare(b.hex))
 }
 

@@ -67,6 +67,7 @@ export const tools: ToolsTranslations = {
   tools: {
     paintLabel: 'Maluj',
     fillLabel: 'Wypełnij',
+    replaceColorLabel: 'Zamień kolor',
     selectLabel: 'Zaznacz',
     eraseLabel: 'Gumka',
     handLabel: 'Ręka',
@@ -173,6 +174,7 @@ export const tools: ToolsTranslations = {
     copyDisabled: 'Najpierw zaznacz obszar.',
     copyNoBeads: 'W zaznaczeniu nie ma koralików do skopiowania.',
     cutNoBeads: 'W zaznaczeniu nie ma koralików do wycięcia.',
+    replaceColorNoBeads: 'W zaznaczeniu nie ma koralików do zamiany.',
     fillSelection: 'Wypełnia zaznaczenie bieżącym kolorem.',
     frameFromSelection: 'Zamienia zaznaczenie w ramkę.',
     exportSelection: 'Zapisuje obrazek lub schemat zaznaczenia.',

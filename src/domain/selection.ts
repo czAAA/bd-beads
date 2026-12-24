@@ -418,6 +418,18 @@ export function selectionCells(sheet: LayerSheet, selection: Selection, selectab
   return cells
 }
 
+/** Whether a position is one of `selectionCells`; a rectangle is not walked, so a big empty one costs nothing. */
+export function selectedOn(project: Layered, sheet: LayerSheet, selection: Selection): (row: number, column: number) => boolean {
+  const selectable = selectableOn(project, sheet)
+  if (!sheet.geometry.inRows) {
+    const keys = new Set(selectionCells(sheet, selection, selectable).map(({ row, column }) => cellKey(row, column)))
+    return (row, column) => keys.has(cellKey(row, column))
+  }
+  const { top, left, rows, columns } = selection
+  const mask = selectionMask(selection)
+  return (row, column) => row >= top && row < top + rows && column >= left && column < left + columns && (!mask || mask(row, column)) && selectable(row, column)
+}
+
 /** Rotate is then held back, as the turn would leave those locked beads in place and draw their turned copies too
  * (ADR 0052). Never on the Canvas, which Row progress does not cover. */
 export function selectionInFinishedRows(project: Project, selection: Selection): boolean {

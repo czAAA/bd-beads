@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { controlAction, controlDeps } from '../../composables/shell/controlRegistry'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { useElementSize } from '../../composables/ui/useElementSize'
@@ -17,6 +17,7 @@ import { handBackExpandFocus } from './expandFocus'
 import { insetsOf } from './insetsOf'
 import type { FrameToolItem } from './framePopoverTools'
 import { useFrameTools } from './frameTools'
+import { replacingFrom, useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import { closingBeforeQuestions, type FrameActions } from './frameActions'
 
 defineOptions({ inheritAttrs: false })
@@ -63,6 +64,15 @@ function closeSheet() {
   sheetOpen.value = false
   moreButton()?.focus({ preventScroll: true })
 }
+
+/** The Replace color strip needs the beads in sight, so the sheet that opened it goes; the focus comes back to ···. */
+const replaceColor = useReplaceColor()
+watch(() => replacingFrom(replaceColor, { frame: props.frame }), async (open) => {
+  sheetOpen.value = false
+  if (open) return
+  await nextTick()
+  if (document.activeElement === document.body) moreButton()?.focus({ preventScroll: true })
+})
 
 const tools = useFrameTools(() => props.project, () => props.frame, {
   mirrorOn: () => !!props.mirrorOnFrame,

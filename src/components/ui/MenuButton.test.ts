@@ -69,6 +69,17 @@ describe('MenuButton', () => {
     expect([style.width, style.maxHeight, style.overflowY]).toEqual(['21rem', 'calc(100dvh - 150px)', 'auto'])
   })
 
+  it('closes a popover when the focus leaves it, unless it stays for what it opened (ticket 1471)', async () => {
+    for (const stays of [false, true]) {
+      const wrapper = mountMenu({ popover: true, stays })
+      const outside = document.body.appendChild(document.createElement('button'))
+      await wrapper.find('[aria-haspopup="dialog"]').trigger('click')
+      await wrapper.get('[role="dialog"]').trigger('focusout', { relatedTarget: outside })
+      expect(wrapper.find('[role="dialog"]').exists()).toBe(stays)
+      wrapper.unmount()
+    }
+  })
+
   it('hands a field being edited in a popover its Escape first, as a panel does, and closes on the next (ticket 1222)', async () => {
     const wrapper = mountMenu({ popover: true })
     await wrapper.find('[aria-haspopup="dialog"]').trigger('click')

@@ -88,7 +88,19 @@ describe('ContextBar states', () => {
   })
 
   it('keeps the Selection bar buttons readable on hover', async () => {
-    await readable(selectionProps, ['[data-testid="context-bar-copy"]', '[data-testid="context-bar-fill"]'])
+    await readable(selectionProps, ['[data-testid="context-bar-copy"]', '[data-testid="context-bar-fill"]', '[data-testid="context-bar-replace-color"]'])
+    await readable({ ...selectionProps, replacing: true }, ['[data-testid="context-bar-replace-color"]'])
+  })
+
+  it('never folds Replace color, and folds as much more as its colors take (ticket 1471)', async () => {
+    const colors = ['#aa0000', '#00aa00', '#0000aa', '#aaaa00']
+    const painted = colors.reduce((held, color, column) => paintAt(held, [{ row: 0, column }], color), empty)
+    const { root } = await mountBar({ ...selectionProps, project: painted, selection: { ...selectionProps.selection!, columns: 4 }, anchor: { ...anchor, viewport: { width: 320, height: 640 } } })
+    const bar = root.querySelector<HTMLElement>('[data-testid="context-bar"]')!
+    await vi.waitFor(() => expect(root.querySelector('[data-testid="context-bar-more"]')).not.toBeNull())
+    expect(root.querySelector<HTMLElement>('[data-testid="context-bar-replace-color"]')!.offsetWidth).toBeGreaterThan(tokenPx(document.body, '--selbar-height') * 2)
+    expect(bar.offsetWidth).toBeLessThanOrEqual(320 - 2 * 8)
+    expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth + 1)
   })
 
   it('fades a hovered Mirror control the way a Selection button fades', async () => {

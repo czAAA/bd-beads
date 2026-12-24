@@ -76,7 +76,7 @@ Keyboard shortcuts became Menu › Help's Subpanel (ShortcutsHelp card), and lis
 | Palette color 7 (Shift + 0) | Цвет палитры 7 | Колір палітри 7 | Колер палітры 7 | 调色板颜色 7 | Color 7 de la paleta | Kolor palety 7 |
 | Show key hints (the first row, now a Switch; unchanged) | Показывать подсказки клавиш | Показувати підказки клавіш | Паказваць падказкі клавіш | 显示按键提示 | Mostrar atajos de teclado | Pokazuj podpowiedzi klawiszy |
 
-## Replace color in the ring and on the Selection bar (ticket 1469, approved 2026-12-24, not yet in the app: tickets 1471, 1472)
+## Replace color in the ring and on the Selection bar (ticket 1469, approved 2026-12-24, the Selection bar in the app since ticket 1471, the ring not yet: ticket 1472)
 
 RadialToolbox and ContextBar cards. In the ring opened on a bead, "Replace color" is followed by the bead's hex. The other languages are proposals for review with the build.
 

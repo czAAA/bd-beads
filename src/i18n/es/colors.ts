@@ -134,10 +134,13 @@ export const colors: ColorsTranslations = {
   },
   replaceColor: {
     title: 'Reemplazar {name}',
+    titleMany: { one: 'Reemplazar {count} color', many: 'Reemplazar {count} de colores', other: 'Reemplazar {count} colores' },
     searchMore: 'Buscar más',
     putBack: 'Devuelve las cuentas a como estaban',
     replace: 'Reemplazar',
     pressChoice: 'Qué hace al pulsar un color',
+    all: 'Todos',
+    colorsToReplace: 'Colores que reemplazar',
     replaced: { one: '{count} cuenta reemplazada', many: '{count} de cuentas reemplazadas', other: '{count} cuentas reemplazadas' },
   },
   colorsUsed: {

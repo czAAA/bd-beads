@@ -117,6 +117,26 @@ describe('Edit Frame', () => {
     expect(savedFrame()).toMatchObject({ quarterTurns: 1 })
   })
 
+  it('stays open over the Replace color strip its Beads needed opens, which changes its beads alone (ticket 1471)', async () => {
+    const wrapper = await mountOpen(framedProject())
+    const frame = loadProjects()[0]!.layers[1]
+    await toggleBar(wrapper)
+    await wrapper.get('[data-testid="bead-quantities"] [aria-expanded="false"]').trigger('click')
+    const opener = wrapper.get('[data-testid="quantity-row"] button')
+    await opener.trigger('click')
+    await flushPromises()
+    const color = wrapper.get('[data-testid="replace-strip-color"][aria-pressed="false"]')
+    for (const type of ['pointerdown', 'click']) await color.trigger(type)
+    await flushPromises()
+    expect(editing(wrapper)).toBe(true)
+    expect(loadProjects()[0]!.layers[1]!.beads).not.toEqual(frame!.beads)
+
+    await opener.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-replace-strip]').exists()).toBe(false)
+    expect(editing(wrapper)).toBe(true)
+  })
+
   it('moves the Frame from the Move handle, by its arrows and by a drag it hands to the canvas (tickets 452, 455)', async () => {
     const wrapper = await mountOpen(framedProject())
     await toggleEdit(wrapper)

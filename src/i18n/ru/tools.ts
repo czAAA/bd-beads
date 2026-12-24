@@ -67,6 +67,7 @@ export const tools: ToolsTranslations = {
   tools: {
     paintLabel: 'Кисть',
     fillLabel: 'Заливка',
+    replaceColorLabel: 'Заменить цвет',
     selectLabel: 'Выделение',
     eraseLabel: 'Ластик',
     handLabel: 'Рука',
@@ -173,6 +174,7 @@ export const tools: ToolsTranslations = {
     copyDisabled: 'Сначала выделите область.',
     copyNoBeads: 'В выделении нет бисеринок для копирования.',
     cutNoBeads: 'В выделении нет бисеринок для вырезания.',
+    replaceColorNoBeads: 'В выделении нет бисеринок для замены.',
     fillSelection: 'Заливает выделение текущим цветом.',
     frameFromSelection: 'Делает выделение рамкой.',
     exportSelection: 'Сохраняет картинку или схему выделения.',

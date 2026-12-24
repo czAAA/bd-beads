@@ -77,7 +77,7 @@ onBeforeUnmount(() => props.actions.settleSettings())
       </div>
     </PanelSection>
     <FramePopoverProgress :project="project" :frame="frame" :actions="actions" :row-highlight="rowHighlight" :row-press="rowPress" />
-    <BeadQuantities :project="beadsProject" folded />
+    <BeadQuantities :project="beadsProject" folded replaces />
   </div>
 </template>
 

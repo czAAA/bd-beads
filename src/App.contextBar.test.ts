@@ -71,4 +71,22 @@ describe('the Selection bar (tickets 168, 295, 415)', () => {
     await nextTick()
     expect(surface.props('selection')).toMatchObject({ top: before.top + 1, left: before.left, rows: before.rows, columns: before.columns })
   })
+
+  it('replaces the colors of the Selection alone, which stays, and closes with a change of it (ticket 1471)', async () => {
+    const wrapper = await mountWithProject(9, 30)
+    const [red, blue] = [defaultColorOf('red'), defaultColorOf('blue')]
+    await pickColor(wrapper, red.id)
+    await drag(wrapper, [0, 1, 2])
+    await pickTool(wrapper, 'select')
+    await drag(wrapper, [0, 1])
+    await pressBar(wrapper, 'replace-color')
+    const strip = () => wrapper.find('[data-replace-strip]')
+    await strip().get(`[data-testid="replace-strip-color"][data-hex="${blue.hex}"]`).trigger('click')
+    expect(frameGrid(loadProjects()[0]!)[0]!.slice(0, 3).map((bead) => bead!.color)).toEqual([blue.hex, blue.hex, red.hex])
+    expect(wrapper.get('[data-testid="context-bar-size"]').text()).toMatch(/^2×1 ≈ /)
+    expect(strip().exists()).toBe(true)
+
+    await wrapper.get('[data-testid="context-bar-move"]').trigger('keydown', { key: 'ArrowRight' })
+    expect(strip().exists()).toBe(false)
+  })
 })

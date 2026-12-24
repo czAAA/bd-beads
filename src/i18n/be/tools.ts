@@ -67,6 +67,7 @@ export const tools: ToolsTranslations = {
   tools: {
     paintLabel: 'Пэндзаль',
     fillLabel: 'Заліўка',
+    replaceColorLabel: 'Замяніць колер',
     selectLabel: 'Вылучэнне',
     eraseLabel: 'Гумка',
     handLabel: 'Рука',
@@ -173,6 +174,7 @@ export const tools: ToolsTranslations = {
     copyDisabled: 'Спачатку вылучыце вобласць.',
     copyNoBeads: 'У вылучэнні няма пацерак для капіравання.',
     cutNoBeads: 'У вылучэнні няма пацерак для выразання.',
+    replaceColorNoBeads: 'У вылучэнні няма бісерынак для замены.',
     fillSelection: 'Залівае вылучэнне бягучым колерам.',
     frameFromSelection: 'Робіць вылучэнне рамкай.',
     exportSelection: 'Захоўвае малюнак або схему вылучэння.',

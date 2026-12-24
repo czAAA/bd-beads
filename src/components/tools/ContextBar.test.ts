@@ -41,16 +41,16 @@ describe('ContextBar', () => {
     expect(wrapper.find('[data-testid="context-bar"]').exists()).toBe(false)
   })
 
-  it('offers Select all first once there is a Selection, and it emits', async () => {
+  it('offers Select all after Replace color once there is a Selection, and it emits', async () => {
     const wrapper = mount(ContextBar, { props: { project, pasteArmed: false, canRemoveLine: false, selectActive: true, selectionSummary: '2×2' } })
-    const first = wrapper.findAll('button[data-testid]')[0]!
-    expect(first.attributes('data-testid')).toBe('context-bar-select-all')
+    const second = wrapper.findAll('button[data-testid]')[1]!
+    expect(second.attributes('data-testid')).toBe('context-bar-select-all')
     await arm()
-    await first.trigger('click')
+    await second.trigger('click')
     expect(wrapper.emitted('select-all')).toHaveLength(1)
   })
 
-  it('shows the size readout, then Copy, Cut, Add to Shelf, Fill, Frame, Rotate, Mirror, Export and Clear selection, icon-only', async () => {
+  it('shows the size readout, then Replace color, Copy, Cut, Add to Shelf, Fill, Frame, Rotate, Mirror, Export and Clear selection, icon-only', async () => {
     const wrapper = mount(ContextBar, {
       props: { project: drawn, selection, selectionSummary: '3×5 ≈ 0.5 × 0.8 cm', pasteArmed: false, canRemoveLine: false },
     })
@@ -58,14 +58,14 @@ describe('ContextBar', () => {
 
     expect(wrapper.get('[data-testid="context-bar-size"]').text()).toBe('3×5 ≈ 0.5 × 0.8 cm')
     const ids = wrapper.findAll('button[data-testid]').map((button) => button.attributes('data-testid'))
-    expect(ids).toEqual(['context-bar-move', 'context-bar-copy', 'context-bar-cut', 'context-bar-add-to-shelf', 'context-bar-fill', 'context-bar-frame', 'context-bar-rotate', 'context-bar-mirror-selection', 'context-bar-export', 'context-bar-clear'])
+    expect(ids).toEqual(['context-bar-move', 'context-bar-replace-color', 'context-bar-copy', 'context-bar-cut', 'context-bar-add-to-shelf', 'context-bar-fill', 'context-bar-frame', 'context-bar-rotate', 'context-bar-mirror-selection', 'context-bar-export', 'context-bar-clear'])
     for (const id of ids) expect(wrapper.get(`[data-testid="${id}"]`).text(), id).toBe('')
     expect(wrapper.get('[data-testid="context-bar-copy"]').attributes('aria-label')).toBe('Copy')
     expect(wrapper.get('[data-testid="context-bar-clear"]').attributes('aria-label')).toBe('Remove selected beads')
     expect(wrapper.find('[data-testid="context-bar-paste"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="context-bar-remove-line"]').exists()).toBe(false)
 
-    for (const [id, event] of [['copy', 'copy'], ['cut', 'cut'], ['fill', 'fill'], ['frame', 'frame'], ['clear', 'clear-selection']]) {
+    for (const [id, event] of [['replace-color', 'replace-color'], ['copy', 'copy'], ['cut', 'cut'], ['fill', 'fill'], ['frame', 'frame'], ['clear', 'clear-selection']]) {
       await wrapper.get(`[data-testid="context-bar-${id}"]`).trigger('click')
       expect(wrapper.emitted(event), id).toHaveLength(1)
     }
@@ -75,7 +75,7 @@ describe('ContextBar', () => {
     const wrapper = mount(ContextBar, { props: { project: noFrame, selectionSummary: '1×1', pasteArmed: false, canRemoveLine: false, hasClipboard: true } })
 
     const ids = wrapper.findAll('button[data-testid]').map((button) => button.attributes('data-testid'))
-    expect(ids.slice(0, 3)).toEqual(['context-bar-copy', 'context-bar-cut', 'context-bar-paste'])
+    expect(ids.slice(1, 4)).toEqual(['context-bar-copy', 'context-bar-cut', 'context-bar-paste'])
     await arm()
     await wrapper.get('[data-testid="context-bar-paste"]').trigger('click')
     expect(wrapper.emitted('paste')).toHaveLength(1)
@@ -109,12 +109,30 @@ describe('ContextBar', () => {
     expect(copy().attributes('aria-disabled')).toBeUndefined()
   })
 
-  it('disables Copy and Cut on a Selection with no drawn bead (ticket 499)', async () => {
+  it("shows the Selection's colors on Replace color, three at most and how many more, and says while its strip is open (ticket 1471)", async () => {
+    const colors = ['#aa0000', '#00aa00', '#0000aa', '#aaaa00', '#00aaaa']
+    const painted = colors.reduce((project, color, column) => paintAt(project, [{ row: 0, column }], color), noFrame)
+    const wrapper = mount(ContextBar, { props: { project: painted, selection: { top: 0, left: 0, rows: 1, columns: 5 }, selectionSummary: '5×1', pasteArmed: false, canRemoveLine: false } })
+    await arm()
+    const button = wrapper.get('[data-testid="context-bar-replace-color"]')
+    const rounds = () => wrapper.findAll('[data-testid="context-bar-replace-round"]').length
+    expect([rounds(), wrapper.get('[data-testid="context-bar-replace-more"]').text()]).toEqual([3, '+2'])
+    expect([button.attributes('aria-label'), button.attributes('aria-expanded')]).toEqual(['Replace color', 'false'])
+    await wrapper.setProps({ replacing: true })
+    expect(button.attributes('aria-expanded')).toBe('true')
+
+    await wrapper.setProps({ selection: { top: 0, left: 0, rows: 1, columns: 2 } })
+    expect(rounds()).toBe(2)
+    expect(wrapper.find('[data-testid="context-bar-replace-more"]').exists()).toBe(false)
+  })
+
+  it('disables Copy, Cut and Replace color on a Selection with no drawn bead (ticket 499)', async () => {
     const wrapper = mount(ContextBar, { props: { project: noFrame, selection, selectionSummary: '2×2', pasteArmed: false, canRemoveLine: false } })
     await arm()
 
     expect(wrapper.get('[data-testid="context-bar-copy"]').attributes('aria-disabled')).toBe('true')
     expect(wrapper.get('[data-testid="context-bar-cut"]').attributes('aria-disabled')).toBe('true')
+    expect(wrapper.get('[data-testid="context-bar-replace-color"]').attributes('aria-disabled')).toBe('true')
     expect(wrapper.get('[data-testid="context-bar-fill"]').attributes('aria-disabled')).toBeUndefined()
   })
 
@@ -250,13 +268,11 @@ describe('ContextBar', () => {
   it('folds Rotate into "…" disabled with the same reason when the bar has no room for it (ticket 0647)', async () => {
     vi.stubGlobal('ResizeObserver', FakeResizeObserver)
     try {
-      // 200px of canvas: the bar's 28px buttons leave room beside the readout for two and "…".
+      // 200px of canvas: the bar's 28px buttons leave no room for them all.
       const anchor = { box: { left: 0, top: 100, width: 40, height: 40 }, viewport: { width: 200, height: 400 } }
       const wrapper = mount(ContextBar, { props: { project: moveToRow(project, 1, frameIdIn(project)), selection: { ...selection, layer: frameIdIn(project) }, anchor, selectionSummary: '2×2', pasteArmed: false, canRemoveLine: false }, attachTo: document.body })
       await nextTick()
-      const [bar, readout] = FakeResizeObserver.instances
-      bar!.trigger(240, 28)
-      readout!.trigger(40, 28)
+      for (const [of, width] of [['.context-bar', 240], ['.context-bar__size', 40], ['.context-bar__replace', 40]] as const) FakeResizeObserver.on(wrapper.get(of).element).trigger(width, 28)
       await arm()
       await wrapper.get('[data-testid="context-bar-more"]').trigger('click')
       expect(wrapper.findAllComponents(AppMenuItem).find((item) => item.attributes('data-testid') === 'context-bar-more-rotate')!.props()).toMatchObject({ disabled: true, disabledBody: en.tooltips.rotateInFinishedRows })
@@ -554,9 +570,7 @@ describe('Rotate waits under the pointer, as Rotate Frame does (ticket 1110)', (
       const narrow = { box: { left: 0, top: 100, width: 40, height: 40 }, viewport: { width: 200, height: 400 } }
       const wrapper = mount(ContextBar, { props: { project: drawn, selection, anchor: narrow, selectionSummary: '2×2', pasteArmed: false, canRemoveLine: false }, attachTo: document.body })
       await nextTick()
-      const [bar, readout] = FakeResizeObserver.instances
-      bar!.trigger(240, 28)
-      readout!.trigger(40, 28)
+      for (const [of, width] of [['.context-bar', 240], ['.context-bar__size', 40], ['.context-bar__replace', 40]] as const) FakeResizeObserver.on(wrapper.get(of).element).trigger(width, 28)
       await arm()
       await wrapper.get('[data-testid="context-bar-more"]').trigger('click')
       const item = wrapper.get('[data-testid="context-bar-more-rotate"]')

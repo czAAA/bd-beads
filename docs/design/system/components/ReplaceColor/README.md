@@ -1,6 +1,6 @@
 # ReplaceColor
 
-The one **Replace color** menu (glossary): it gives beads of one color another color. It is a low strip along the bottom of the screen, so the beads that change stay in sight. Signed off by the owner on 2026-12-24 (design ticket 1469: the strip, a dim with an outline, the Swap icon), drawn on an iPad in landscape, dark, English. The strip, Edit palette and Colors used are in the app (ticket 1470). **Approved 2026-12-24, not yet in the app:** the parts below that name ticket 1471, 1472 or 1473, which removes the note when it lands. Sizes are this design system's px (1/16 rem in the app) unless a rem is given.
+The one **Replace color** menu (glossary): it gives beads of one color another color. It is a low strip along the bottom of the screen, so the beads that change stay in sight. Signed off by the owner on 2026-12-24 (design ticket 1469: the strip, a dim with an outline, the Swap icon), drawn on an iPad in landscape, dark, English. The strip, Edit palette and Colors used are in the app (ticket 1470), and so are Beads needed and the Selection bar (ticket 1471). **Approved 2026-12-24, not yet in the app:** the parts below that name ticket 1472 or 1473, which removes the note when it lands. Sizes are this design system's px (1/16 rem in the app) unless a rem is given.
 
 One component with one action behind it. Every place that opens it is one more trigger of that action, with no code path of its own; only the scope differs.
 
@@ -10,24 +10,25 @@ One component with one action behind it. Every place that opens it is one more t
 |---|---|---|---|---|
 | Edit palette, a swatch with Replace chosen | PaletteSwatches | every bead of the color in the Project | leaves | 1470, in the app |
 | Project panel, Colors used | ProjectPanel | the same | leaves | 1470, in the app |
-| A Frame's Beads needed | BeadsNeeded | that color in that Frame | stays | 1471 |
-| The Selection bar | ContextBar | every selected bead, or one of the Selection's colors | stays | 1471 |
+| A Frame's Beads needed | BeadsNeeded | that color in that Frame | stays | 1471, in the app |
+| The Selection bar | ContextBar | every selected bead, or one of the Selection's colors | stays | 1471, in the app |
 | The Radial toolbox, on a bead | RadialToolbox | every bead of the color in the Project | leaves | 1472 |
 
 "In the Project" is the Canvas and every Frame, Folded beads and rows marked done included; Row progress stays as it is; Shelf Motifs are not touched.
 
-- Edit palette's popover and the ring close as the strip opens. Colors used, the ··· Frame popover and the expanded sheet's rail **stay open** over the strip and end above it; a press in them is no Outside press.
+- Edit palette's popover and the ring close as the strip opens. Colors used, the ··· Frame popover and the expanded sheet's rail **stay open** over the strip and end above it; a press in them is no Outside press. On a phone the Frame tools sheet covers the beads, so it closes as the strip opens.
+- A change of the Selection (another one, none, a move) closes the strip opened from its bar, as Close does.
 - **An Outside press** closes the strip and does nothing else, as with every overlay (ADR 0061). Moving and zooming the Canvas (wheel, pinch, the Canvas strip's zoom buttons) keeps it open, so the beads can be looked at closely.
 - The control that opened it shows it: the Selection bar's button pressed, a Beads needed or Colors used row lit (`aria-expanded`). A press on that control again closes the strip.
 
-## The strip (ticket 1470, in the app)
+## The strip (tickets 1470 and 1471, in the app)
 
 - **Look:** the colour popover's: `overlay-fill`, 1px `overlay-line`, `radius-xl`, `elevation-3`, `z-popover`. High contrast follows the popover.
 - **Place:** fixed along the bottom, the Canvas's full width, `space-8` from the left, right and bottom. It opens in the same place from every entry.
 - **The Tool pill:** docked along the bottom, the pill is hidden while the strip is open and comes back when it closes; the strip takes its row. A pill that stands elsewhere (another edge, or beside the expanded sheet) stays. The strip lies over whatever else is along the bottom, the expanded sheet's Row progress included.
 - **One row,** padding `space-10` `space-14`, `space-12` between parts, left to right:
   1. **Heading:** the old color's swatch (the colour popover's head swatch, 20), then two lines: **Replace {name}** in `control` `ink` over the bead count ("248 beads") in `meta-small` `muted`. `{name}` is the color's code ("Replace DB200"), or its hex where it has none. With several of a Selection's colors and All chosen: **Replace {count} colors**, no swatch.
-  2. **The Selection's colors** (ticket 1471, not yet in the app; only from the Selection bar, and only with two or more): **All** (a small in-box button, chosen at first), then one square swatch per color (2.316rem), most used first, `space-6` apart. One choice (`radiogroup` "Colors to replace"): All wears the button's selected look, a chosen swatch a 2px `panel` gap inside a 2px `ink` ring, never the accent ring the row below uses. Choosing a color narrows the menu to it: the heading, the count and the dim follow. **Each color keeps its own replacement** while the strip is open: red made blue stays blue when yellow is chosen next and made green. A press with All chosen sets every one of them. The old color of the choice puts back that choice's beads alone; with All chosen there is no single old color, and Undo in the toast puts all back.
+  2. **The Selection's colors** (ticket 1471; only from the Selection bar, and only with two or more): **All** (a small in-box button, chosen at first), then one square swatch per color (2.316rem), most used first, `space-6` apart, together at most 40% of the strip (`--replace-choice-most`), then scrolling sideways as the row below. One choice (`radiogroup` "Colors to replace"): All wears the button's selected look, a chosen swatch a 2px `panel` gap inside a 2px `ink` ring, never the accent ring the row below uses. Choosing a color narrows the menu to it: the heading, the count and the dim follow. **Each color keeps its own replacement** while the strip is open: red made blue stays blue when yellow is chosen next and made green. A press with All chosen sets every one of them. The old color of the choice puts back that choice's beads alone; with All chosen there is no single old color, and Undo in the toast puts all back.
   3. A rule: 1px `panel-rule`, 24 tall.
   4. **The color row:** the Palette's colors in one line, its sections in the Palette's order with a rule between two, without section labels or Swatch letters. Swatches are 2.316rem, `space-6` apart, each one's hit area reaching half the gap, so at least 44px on touch, where a swatch is `touch-target` less the gap. It takes the room left and **scrolls sideways**, with no scrollbar and its two ends faded (`space-6` at the left, `space-24` at the right). A swatch's Tooltip is its name ("B · DB200 Opaque White").
   5. **Search more** (small in-box button, `plus` 15, `aria-expanded`).

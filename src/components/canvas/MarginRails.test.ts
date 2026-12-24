@@ -4,6 +4,8 @@ import { nextTick } from 'vue'
 import MarginRails from './MarginRails.vue'
 import { createProject } from '../../domain/createProject'
 import { moveToRow } from '../../domain/rowProgress'
+import { addedColorId } from '../../domain/palette'
+import { setPalette } from '../../domain/paletteEdits'
 import type { Project } from '../../domain/project'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { frameIdIn } from '../../testUtils/frameId'
@@ -18,7 +20,7 @@ beforeEach(() => {
 
 function framed(columns = 40, rows = 11): Project {
   const bare = withLayers(createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', size: { width: 10, height: 10, unit: 'beads' } }), { frame: { technique: 'loom', row: 0, column: 0, rows, columns, beads: {}, name: 'Sun band' } })
-  return paintAt(bare, [{ row: 0, column: 0 }], '#c83737')
+  return paintAt(setPalette(bare, [addedColorId('#c83737')]), [{ row: 0, column: 0 }], '#c83737')
 }
 
 function mountRails(props: Partial<InstanceType<typeof MarginRails>['$props']> = {}) {
@@ -53,7 +55,7 @@ describe('the expanded Frame\'s rails (MarginSheet card, Calmer sheet 3; ticket 
     const facts = control(wrapper, 'margin-rail-facts')
     for (const words of ['Sun band', 'Technique', 'Loom', '40 × 11', 'Bead', 'TOHO Cube 1.5mm', 'Beads needed', 'Letters']) expect(facts.text(), words).toContain(words)
     expect(facts.findAll('[data-testid="quantity-row"]')).toHaveLength(1)
-    expect(facts.get('[data-testid="quantity-row"] .bead-chip__swatch').text()).toBe(framed().paletteLetters?.['#c83737'] ?? '?')
+    expect(facts.get('[data-testid="quantity-row"] .replace-table__swatch').text()).toBe('A')
     expect(has(wrapper, 'margin-frame-tools')).toBe(false)
     expect(has(wrapper, 'frame-move-handle')).toBe(false)
   })
@@ -164,9 +166,12 @@ describe('a tablet’s expanded sheet (MarginSheet card, Expanded on an iPad; ti
     expect(actionCalls(wrapper, 'setLetters')).toHaveLength(1)
   })
 
-  it('shows a rail\'s colors in one column and a band\'s four a row (ticket 1278)', () => {
-    expect(laid('tall').find('.bead-quantities__chips--rail').exists()).toBe(true)
-    expect(laid('wide').find('.bead-quantities__chips--band').exists()).toBe(true)
+  it('gives each color a row with Replace, side by side in a band (ticket 1471)', () => {
+    for (const tablet of ['tall', 'wide'] as const) {
+      const wrapper = laid(tablet)
+      expect(wrapper.findAll('[data-testid="color-used-replace"]'), tablet).toHaveLength(1)
+      expect(wrapper.find('.replace-table--band').exists(), tablet).toBe(tablet === 'wide')
+    }
   })
 
   it('puts Beads needed in a band under a wide Frame', () => {

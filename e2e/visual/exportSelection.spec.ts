@@ -26,6 +26,8 @@ test('the Selection bar’s Export opens the folded Export panel for the Selecti
   await page.getByTestId('context-bar-export').click()
   await expect(page.getByTestId('export-panel-scope')).toHaveText(/^Exporting the Selection · \d+×\d+$/)
   await expect(page.getByTestId('export-cover-page')).toHaveCount(0)
+  // The panel's body is a chunk of its own: without it the picture shows only the heading.
+  await expect(page.getByTestId('export-png')).toBeVisible()
   await page.mouse.move(5, 5)
   await settle(page)
   await expect(page.getByTestId('app-canvas')).toHaveScreenshot('export-selection-panel.png', { maxDiffPixelRatio: 0.002 })

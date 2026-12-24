@@ -67,6 +67,7 @@ export const tools: ToolsTranslations = {
   tools: {
     paintLabel: '涂色',
     fillLabel: '填充',
+    replaceColorLabel: '替换颜色',
     selectLabel: '选择',
     eraseLabel: '橡皮擦',
     handLabel: '抓手',
@@ -165,6 +166,7 @@ export const tools: ToolsTranslations = {
     copyDisabled: '请先选择一个区域。',
     copyNoBeads: '所选区域内没有可复制的珠子。',
     cutNoBeads: '所选区域内没有可剪切的珠子。',
+    replaceColorNoBeads: '选区中没有可替换的珠子。',
     fillSelection: '用当前颜色填充选区。',
     frameFromSelection: '将选区设为边框。',
     exportSelection: '保存选区的图片或图纸。',

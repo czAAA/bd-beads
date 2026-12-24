@@ -137,10 +137,13 @@ export const colors: ColorsTranslations = {
   },
   replaceColor: {
     title: 'Заменить {name}',
+    titleMany: { one: 'Заменить {count} цвет', few: 'Заменить {count} цвета', many: 'Заменить {count} цветов', other: 'Заменить {count} цвета' },
     searchMore: 'Найти ещё',
     putBack: 'Вернёт бисеринки, как было',
     replace: 'Заменить',
     pressChoice: 'Что делает нажатие на цвет',
+    all: 'Все',
+    colorsToReplace: 'Какие цвета заменить',
     replaced: { one: 'Заменена {count} бисеринка', few: 'Заменены {count} бисеринки', many: 'Заменено {count} бисеринок', other: 'Заменено {count} бисеринки' },
   },
   colorsUsed: {
