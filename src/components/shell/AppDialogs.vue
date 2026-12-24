@@ -3,6 +3,10 @@ import ConvertStepInfoDialog from '../import/ConvertStepInfoDialog.vue'
 import ImportClashModal from '../import/ImportClashModal.vue'
 import ShelfImportModal from '../project/ShelfImportModal.vue'
 import { computed } from 'vue'
+import { framesFull } from '../../domain/frameLimit'
+import { motifPlaceBlock } from '../../domain/shelf'
+import { framesFullReason } from '../../i18n/framesFullReason'
+import type { PlaceAnswer } from '../../composables/project/useShelfFlow'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { useDialogsContext } from '../../composables/shell/useAppShell'
 import ConfirmModal from '../ui/ConfirmModal.vue'
@@ -86,6 +90,18 @@ const importChoices = computed<Choice[]>(() => [
   { id: 'save', label: t.value.importSwitch.saveButton },
   { id: 'unsaved', label: t.value.importSwitch.openUnsavedButton },
 ])
+const placeMotifChoices = computed<Choice[]>(() => {
+  const words = t.value.projects
+  const project = activeProject.value
+  const asked = shelfFlow.pendingPlace
+  const blocked = project && asked && motifPlaceBlock(project, asked.motif)
+  const full = framesFull(project)
+  return [
+    { id: 'beads', label: words.placeBeads, disabled: !!blocked, help: blocked && { label: words.placeBeadsHelp, body: blocked === 'too-big' ? words.placeBeadsTooBig : words.placeBeadsWeave } },
+    { id: 'frame', label: words.addMotifAsFrame, disabled: full, help: full ? { label: words.addMotifAsFrame, body: framesFullReason(t.value, locale.value) } : undefined },
+    { id: 'project', label: words.openAsProject },
+  ]
+})
 const deleteAllChoices = computed<Choice[]>(() => [
   { id: 'delete', label: t.value.panels.menu.deleteAllConfirm, danger: true },
   { id: 'save-and-delete', label: t.value.panels.menu.deleteAllAndSave, danger: true },
@@ -292,6 +308,17 @@ const deleteAllChoices = computed<Choice[]>(() => [
     :file="shelfFlow.pendingImport.incoming.length"
     :mine="shelfFlow.pendingImport.mine"
     @answer="shelfFlow.onImportAnswer"
+  />
+
+  <ConfirmModal
+    v-if="dialogs.open === 'place-motif' && shelfFlow.pendingPlace && activeProject"
+    data-testid="place-motif-modal"
+    :title="t.projects.placeMotifTitle"
+    :message="shelfFlow.pendingPlace.report"
+    :cancel-label="t.panels.project.cancel"
+    :choices="placeMotifChoices"
+    @choose="shelfFlow.onPlaceAnswer($event as PlaceAnswer)"
+    @cancel="shelfFlow.onPlaceAnswer()"
   />
 
   <ConfirmModal

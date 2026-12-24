@@ -50,6 +50,7 @@ import { useNewProjectFlow } from '../project/useNewProjectFlow'
 import type { OpenPanel } from './openPanel'
 import type { PaletteCode } from '../../domain/palette'
 import type { Project } from '../../domain/project'
+import type { Motif } from '../../domain/shelf'
 import type { Technique } from '../../domain/weave'
 import { useOverlayVisibility } from './useOverlayVisibility'
 import { useSignInPrompt } from './useSignInPrompt'
@@ -338,22 +339,38 @@ function wireAppShell(services: Services, options: ShellOptions) {
     selection: () => selection.value,
     arm: armRuled,
     deleted: { keep: (motif) => void recentlyDeleted.keepMotif(motif), undo: (id) => void recentlyDeleted.drop(id) },
-    addProject: (project) => {
-      importFile.forget()
-      onImportProjects([withDefaultMakerName(project, deviceMakerName.value)])
+    addProject: addMotifProject,
+    place: {
+      asBeads: onPasteMotif,
+      asFrame: addAsFrame,
+      // Already asked where it goes, so Open is asked again only for a failed save.
+      asProject: (project) => {
+        addMotifProject(project)
+        if (!saveFailed.value) importSwitch.onSwitchToImported()
+      },
     },
     saveMotifs: (motifs, fileName) => exportFlow.onSaveMotifFile(motifs, fileName),
   })
 
-  function onPasteMotif(id: string) {
-    if (!shelfFlow.paste(id)) return
+  function addMotifProject(project: Project) {
+    importFile.forget()
+    onImportProjects([withDefaultMakerName(project, deviceMakerName.value)])
+  }
+
+  function onPasteMotif(motif: Motif | string) {
+    if (!shelfFlow.paste(motif)) return
     openPanel.value = null
+    showEditor()
     selectModes.pasteUnderSelect()
   }
 
   function onAddMotifAsFrame(id: string) {
     const motif = shelfFlow.shelf.value.find((each) => each.id === id)
-    if (motif && frameFlow.placeMotif(motif)) showEditor()
+    if (motif) addAsFrame(motif)
+  }
+
+  function addAsFrame(motif: Motif) {
+    if (frameFlow.placeMotif(motif)) showEditor()
   }
 
   /** After a step or a size change changed the grid. */

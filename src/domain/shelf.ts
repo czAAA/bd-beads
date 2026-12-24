@@ -1,7 +1,7 @@
-import { colorCatalogOf, readBeadCopy, beadCopy, type Bead } from './beads'
+import { colorCatalogOf, findBead, readBeadCopy, beadCopy, type Bead } from './beads'
 import { normalizeHex } from './color'
 import { nearestColor } from './imageColors'
-import { beadIdOfLayer, beadOfLayer, heldWeave } from './layerRecord'
+import { beadIdOfLayer, beadOfLayer, heldWeave, openLayerOf } from './layerRecord'
 import type { Layer } from './grid'
 import { motifFrameOf, readMotifFrame, type MotifFrame } from './motifFrame'
 import { addUsedColor, paletteColors, type PaletteCode, type PaletteCodes, type PaletteIds } from './palette'
@@ -11,7 +11,7 @@ import { copyLayerSelection, frameSelectionArea, type CopiedBlock } from './sele
 import { SIZE_GATE_BEADS } from './openingLimits'
 import { fromFirstLine, staggerOf } from './stagger'
 import type { FrameRef } from './grid'
-import { shapingSettings, TECHNIQUES, isTechnique, type Technique, type TechniqueSettings } from './weave'
+import { shapingSettings, TECHNIQUES, isTechnique, type Technique, type TechniqueSettings, type Weave } from './weave'
 
 // Kept on this device, outside every Project and its Undo. The list's order is each section's order.
 
@@ -58,9 +58,12 @@ export function sectionFull(shelf: Shelf, technique: Technique): boolean {
   return shelf.filter((motif) => motif.technique === technique).length >= MOTIFS_PER_TECHNIQUE
 }
 
+/** The Canvas's for a Frame the Project lacks. */
+export const weaveUnder = (project: Project, layer: Layer): Weave => heldWeave(project, layer) ?? heldWeave(project, 'canvas')
+
 /** All but its beads. */
 function motifHead(project: Project, layer: Layer, used: ReadonlySet<string>): Omit<Motif, 'id' | 'name' | 'cells' | 'addedAt'> {
-  const weave = heldWeave(project, layer) ?? heldWeave(project, 'canvas')
+  const weave = weaveUnder(project, layer)
   const beadId = beadIdOfLayer(project, layer)
   const bead = beadOfLayer(project, layer).bead
   const catalog = colorCatalogOf(beadId)
@@ -92,6 +95,21 @@ function tooBig(motif: Pick<Motif, 'cells'>): boolean {
 /** A Motif file may hold a Frame over the size. */
 export function motifFitsShelf(motif: Pick<Motif, 'cells'>): boolean {
   return !tooBig(motif)
+}
+
+export type PlaceBlock = 'too-big' | 'weave'
+
+/** Why its beads can't be offered for the open layer as they are; none when it is woven alike, in the same Bead. */
+export function motifPlaceBlock(project: Project, motif: Motif): PlaceBlock | undefined {
+  if (tooBig(motif)) return 'too-big'
+  const layer = openLayerOf(project)
+  const weave = weaveUnder(project, layer)
+  const mine = shapingSettings({ technique: motif.technique, techniqueSettings: motif.gridSettings })
+  const theirs = shapingSettings(weave)
+  const alike = weave.technique === motif.technique && Object.keys(mine).every((id) => mine[id] === theirs[id])
+  // An older Motif may name its Bead by an id since replaced.
+  const beadId = findBead(motif.beadId)?.id ?? motif.beadId
+  return alike && beadIdOfLayer(project, layer) === beadId ? undefined : 'weave'
 }
 
 /** Its beads as Copy captures them, and the Frame itself to lay again; Row progress is left behind. None for a Frame

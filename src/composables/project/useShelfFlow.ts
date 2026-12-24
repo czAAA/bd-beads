@@ -4,7 +4,7 @@ import { colorCatalogOf, findBead } from '../../domain/beads'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import { catalogName, brandColors } from '../../domain/palette'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { beadIdOfLayer, beadOfLayer, frameById, heldWeave, lastEditedFrameId, openLayerOf } from '../../domain/layerRecord'
+import { beadIdOfLayer, beadOfLayer, frameById, lastEditedFrameId, openLayerOf } from '../../domain/layerRecord'
 import { setPalette } from '../../domain/paletteEdits'
 import { motifProject } from '../../domain/motifProject'
 import { motifFileName, shelfFileName } from '../../domain/projectFile'
@@ -27,6 +27,7 @@ import {
   renameMotif,
   restoreMotif,
   sectionFull,
+  weaveUnder,
   withMotifNames,
   type Motif,
   type Shelf,
@@ -40,6 +41,8 @@ import type { ShelfStore } from '../../services/shelfStore'
 import type { PasteRule } from '../tools/useSelectionGesture'
 import type { FlowDeps } from '../shell/flowDeps'
 
+export type PlaceAnswer = 'beads' | 'frame' | 'project'
+
 export const SHELF_SECTION_ID = 'library:shelf'
 
 export interface ShelfFlowDeps extends FlowDeps {
@@ -51,6 +54,8 @@ export interface ShelfFlowDeps extends FlowDeps {
   saveMotifs?: (motifs: Shelf, fileName: string) => Promise<boolean>
   /** As an imported Project joins; none where there is no library. */
   addProject?: (project: Project) => void
+  /** Where an imported Motif goes in the open Project; none where no Project opens, as on the Homepage. */
+  place?: { asBeads: (motif: Motif) => void; asFrame: (motif: Motif) => void; asProject: (project: Project) => void }
   /** Told of a Motif Delete took off the Shelf, and of the one Undo brought back. */
   deleted?: { keep: (motif: Motif) => void; undo: (id: string) => void }
 }
@@ -60,6 +65,8 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
   const dialogs = deps.dialogs
   /** Asked only while this Shelf holds some Motifs. */
   const pendingImport = dialogs.question<{ incoming: Motif[]; mine: number }>('shelf-import')
+  /** `report` says how the Shelf took it. */
+  const pendingPlace = dialogs.question<{ motif: Motif; report: string }>('place-motif')
   const shelf = shallowRef<Shelf>([])
   const loaded = deps.store.read().then((kept) => void (shelf.value = kept))
   /** One change at a time, after the first read, so none is made on a Shelf not yet seen. */
@@ -83,7 +90,7 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     const project = deps.currentProject()
     const selection = deps.selection()
     if (!project || !selection || !selectionHasBeads(project, selection)) return { reason: 'empty' }
-    const technique = (heldWeave(project, selectionLayer(selection)) ?? heldWeave(project, 'canvas')).technique
+    const technique = weaveUnder(project, selectionLayer(selection)).technique
     if (sectionFull(shelf.value, technique)) return { reason: 'full', technique: techniqueName(technique) }
     return selectionBeadsOver(project, selection, MAX_MOTIF_BEADS) ? { reason: 'too-big' } : undefined
   }
@@ -201,8 +208,8 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     }
   }
 
-  function paste(id: string): boolean {
-    const motif = shelf.value.find((each) => each.id === id)
+  function paste(chosen: Motif | string): boolean {
+    const motif = typeof chosen === 'string' ? shelf.value.find((each) => each.id === chosen) : chosen
     if (!motif || !deps.arm) return false
     const rule = ruleOf(motif)
     const project = deps.currentProject()
@@ -250,8 +257,8 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     if (found) deps.addProject?.(motifProject(found, found.name))
   }
 
-  /** Merged onto the Shelf, never asked about. Already held ones are skipped and those past a cap or a full section
-   * listed. */
+  /** Merged onto the Shelf, never asked about; a lone one then asks where in the open Project it goes. Already held
+   * ones are skipped and those past a cap or a full section listed. */
   async function importMotifFile(motifs: readonly Motif[]): Promise<void> {
     if (motifs.length === 0) return
     await queue
@@ -270,8 +277,21 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     const tooBig = result.leftOut.filter((motif) => !motifFitsShelf(motif))
     if (only && tooBig.length > 0) parts.push(fillBlanks(t.motifTooBigForShelf, { name: only.name }))
     else if (result.leftOut.length > 0) parts.push(fillBlanks(t.motifsLeftOut, { names: names(result.leftOut) }))
+    if (only && deps.place && deps.currentProject()) {
+      pendingPlace.value = { motif: only, report: parts.join(' ') }
+      return
+    }
     const open = only && deps.addProject ? { label: t.openAsProject, run: () => makeProject(only) } : undefined
     deps.showToast('motif-file-imported', parts.join(' '), result.leftOut.length > 0 ? 'warning' : 'success', open)
+  }
+
+  function onPlaceAnswer(answer?: PlaceAnswer): void {
+    const asked = pendingPlace.value
+    pendingPlace.value = undefined
+    if (!asked || !answer) return
+    if (answer === 'beads') deps.place?.asBeads(asked.motif)
+    else if (answer === 'frame') deps.place?.asFrame(asked.motif)
+    else deps.place?.asProject(motifProject(asked.motif, asked.motif.name))
   }
 
   /** Taken as it is into an empty Shelf, else asked about. Resolves to how many Motifs joined at once, none when it
@@ -329,5 +349,7 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     makeProject,
     pendingImport,
     onImportAnswer,
+    pendingPlace,
+    onPlaceAnswer,
   }
 }

@@ -9,6 +9,7 @@ import {
   mergeShelves,
   motifBlock,
   motifColors,
+  motifPlaceBlock,
   moveMotif,
   readShelf,
   renameMotif,
@@ -108,5 +109,23 @@ describe('the Shelf in a Project file (spec 1284)', () => {
   it('is absent from a file without one, as an older build’s', () => {
     expect(serializeLibrary([project])).not.toContain('"shelf"')
     expect(parseProjectsFile(serializeLibrary([project])).shelf).toEqual([])
+  })
+})
+
+describe('motifPlaceBlock (ticket 1465)', () => {
+  const canvas = (drop: number) => createProject({ technique: 'peyote', techniqueSettings: { peyoteDrop: drop }, beadId: 'toho-cube-1.5mm' })
+  const peyote = (extra: Partial<Motif> = {}) => motif('p', { technique: 'peyote', gridSettings: { peyoteDrop: 2 }, ...extra })
+
+  it('lets a Motif woven as the open layer be placed, and none of another Drop, Technique or Bead', () => {
+    expect(motifPlaceBlock(canvas(2), peyote())).toBeUndefined()
+    expect(motifPlaceBlock(canvas(1), peyote())).toBe('weave')
+    expect(motifPlaceBlock(canvas(1), peyote({ gridSettings: {} }))).toBeUndefined()
+    expect(motifPlaceBlock(canvas(2), motif('loom'))).toBe('weave')
+    expect(motifPlaceBlock(canvas(2), peyote({ beadId: 'toho/round/11-0' }))).toBe('weave')
+  })
+
+  it('refuses one over the Shelf’s size', () => {
+    const cells = Array.from({ length: MAX_MOTIF_BEADS + 1 }, (_each, column) => ({ row: 0, column, color: RED }))
+    expect(motifPlaceBlock(canvas(2), peyote({ cells }))).toBe('too-big')
   })
 })

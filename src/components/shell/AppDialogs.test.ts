@@ -10,7 +10,10 @@ import { seedProject } from '../../testUtils/seedProject'
 import { withLayers } from '../../testUtils/layerFields'
 import { saveProjects } from '../../services/libraryStore'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { beadsOfLayer, canvasOf, frameOf } from '../../domain/layerRecord'
+import { beadsOfLayer, canvasOf, frameOf, framesOf } from '../../domain/layerRecord'
+import { DEFAULT_BEAD } from '../../domain/beads'
+import { MAX_FRAMES } from '../../domain/frameLimit'
+import type { Motif } from '../../domain/shelf'
 import { moveToRow, rowProgressOf } from '../../domain/rowProgress'
 
 /** The dialogs as the registry shows them, under the real wiring (ticket 0618). Each dialog's text is in ConfirmModal
@@ -160,5 +163,70 @@ describe('the import question (tickets 154, 0860)', () => {
     await press('cancel')
     expect(modal().exists()).toBe(false)
     expect(openName()).toBe('Current')
+  })
+})
+
+describe('Where should this Motif go? (ticket 1465)', () => {
+  const daisy = (extra: Partial<Motif> = {}): Motif => ({ id: 'daisy', name: 'daisy', technique: 'loom', gridSettings: {}, beadId: DEFAULT_BEAD.id, cells: [{ row: 0, column: 0, color: '#3a7bd5' }], codes: {}, addedAt: 1, ...extra })
+  async function ask(motif: Motif, project = seedProject(15, 30)) {
+    saveProjects([project])
+    const parts = mountShellParts(AppDialogs)
+    const { wrapper, dialogs } = parts
+    await dialogs.shelfFlow.importMotifFile([motif])
+    await flushPromises()
+    expect(wrapper.get('[data-testid="place-motif-modal"]').text()).toContain('daisy is on the Shelf.')
+    return { ...parts, run: () => wrapper.get('[data-testid="confirm-modal-confirm"]').trigger('click'), button: () => wrapper.get('[data-testid="confirm-modal-confirm"]').text() }
+  }
+  async function pick(wrapper: ReturnType<typeof mountShellParts>['wrapper'], id: string) {
+    await wrapper.get('[data-testid="confirm-modal-more"]').trigger('click')
+    return wrapper.get(`[data-testid="confirm-modal-choice-${id}"]`)
+  }
+
+  it('places the beads of a Motif woven as the open layer, by Paste mode', async () => {
+    const { canvas, dialogs, button, run } = await ask(daisy())
+    const before = dialogs.activeProject.value
+    expect(button()).toBe(en.projects.placeBeads)
+    await run()
+    expect(canvas.gesture.hasClipboard()).toBe(true)
+    expect(dialogs.activeProject.value).toBe(before)
+  })
+
+  it('offers a Frame first for another Technique, with Place beads greyed', async () => {
+    const { wrapper, dialogs, button, run } = await ask(daisy({ technique: 'peyote' }))
+    expect(button()).toBe(en.projects.addMotifAsFrame)
+    expect((await pick(wrapper, 'beads')).attributes('disabled')).toBeDefined()
+    await run()
+    expect(framesOf(dialogs.activeProject.value!)).toHaveLength(2)
+  })
+
+  it('greys Add Motif as Frame at the most Frames', async () => {
+    const seeded = seedProject(15, 30)
+    const [frame] = framesOf(seeded)
+    const full = { ...seeded, layers: [canvasOf(seeded), ...Array.from({ length: MAX_FRAMES }, (_each, at) => ({ ...frame!, id: `f${at}` }))] } as typeof seeded
+    const { wrapper, button } = await ask(daisy({ technique: 'peyote' }), full)
+    expect(button()).toBe(en.projects.openAsProject)
+    expect((await pick(wrapper, 'frame')).attributes('disabled')).toBeDefined()
+  })
+
+  it('opens it as a Project at once, with no second question', async () => {
+    const { wrapper, dialogs, run } = await ask(daisy())
+    await (await pick(wrapper, 'project')).trigger('click')
+    await run()
+    await flushPromises()
+    expect(wrapper.find('.app-modal').exists()).toBe(false)
+    expect(canvasOf(dialogs.activeProject.value!).name).toBe('daisy')
+  })
+
+  it('still asks before leaving a Project whose last save failed', async () => {
+    const { wrapper, canvas, dialogs, run } = await ask(daisy())
+    refuseStorageWrites()
+    canvas.frameFlow.setTechnique('brick')
+    await vi.waitFor(() => expect(dialogs.saveFailed.value).toBe(true))
+    const before = dialogs.activeProject.value!.id
+    await (await pick(wrapper, 'project')).trigger('click')
+    await run()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="import-switch-modal"]').exists()).toBe(true)
+    expect(dialogs.activeProject.value!.id).toBe(before)
   })
 })

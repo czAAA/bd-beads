@@ -31,6 +31,8 @@ const WITH_PROJECT: [DialogId, unknown][] = [
   // Import clashes (ticket 1308): one row, and two with Apply to all and a long name.
   ['import-clash', { clashes: [clash('Fox', 'Fox', 1_700_000_000_000, 1_750_000_000_000)] }],
   ['import-clash', { clashes: [clash('A sunflower bracelet for my grandmother', 'Sunflower', 1_750_000_000_000, 1_700_000_000_000), clash('Moth', 'Moth', 1_700_000_000_000, 1_750_000_000_000)] }],
+  // Where an imported Motif goes (ticket 1465).
+  ['place-motif', { motif: { id: 'm', name: 'A sunflower bracelet for my grandmother', technique: 'peyote', gridSettings: {}, beadId: 'toho-cube-1.5mm', cells: [{ row: 0, column: 0, color: '#3a7bd5' }], codes: {}, addedAt: 1 }, report: 'A sunflower bracelet for my grandmother is on the Shelf.' }],
   // Each layer's own message (ticket 0687): the Frame's, the longer, adds its Estimated size before and after.
   ['replace-bead', { layer: 'canvas', beadId: 'toho/round/11-0' }],
   ['replace-bead', { layer: FRAME_ID, beadId: 'toho/round/11-0' }],
