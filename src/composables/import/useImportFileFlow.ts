@@ -1,6 +1,7 @@
+import { projectBeadCount } from '../../domain/canvas'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { joinedImport } from '../../domain/joinedImport'
-import { projectBeadCount, projectNameOf } from '../../domain/layerRecord'
+import { projectNameOf } from '../../domain/layerRecord'
 import { FILE_BEAD_CAP } from '../../domain/openingLimits'
 import type { Project } from '../../domain/project'
 import { importProjects, whyNotOpened } from '../../domain/projectFile'

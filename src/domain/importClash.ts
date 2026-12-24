@@ -1,4 +1,5 @@
-import { projectBeadCount, projectNameOf } from './layerRecord'
+import { projectBeadCount } from './canvas'
+import { projectNameOf } from './layerRecord'
 import type { Project } from './project'
 import type { SealedProject } from './sealedProject'
 

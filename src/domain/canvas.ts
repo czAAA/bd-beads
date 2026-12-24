@@ -1,5 +1,6 @@
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
 import type { FrameShapeId, FrameSettings, QuarterTurns } from './frameShape'
+import type { Project } from './project'
 import type { Weave } from './weave'
 import { beadsOfLayer, type Layered, frameById } from './layerRecord'
 
@@ -105,6 +106,11 @@ export function beadCount(beads: BeadMap): number {
     count += Object.keys(row).length
   }
   return count
+}
+
+/** Of every layer. */
+export function projectBeadCount(project: Project): number {
+  return project.layers.reduce((sum, layer) => sum + beadCount(layer.beads), 0)
 }
 
 const boundsCache = new WeakMap<BeadMap, { box: Rect | undefined }>()
