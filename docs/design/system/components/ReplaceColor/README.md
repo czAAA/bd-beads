@@ -23,7 +23,7 @@ One component with one action behind it. Every place that opens it is one more t
 ## The strip (ticket 1470)
 
 - **Look:** the colour popover's: `overlay-fill`, 1px `overlay-line`, `radius-xl`, `elevation-3`, `z-popover`. High contrast follows the popover.
-- **Place:** fixed along the bottom, the Canvas's full width, `float-edge` (12) from the left, right and bottom. It opens in the same place from every entry.
+- **Place:** fixed along the bottom, the Canvas's full width, `space-8` from the left, right and bottom. It opens in the same place from every entry.
 - **The Tool pill:** docked along the bottom, the pill is hidden while the strip is open and comes back when it closes; the strip takes its row. A pill that stands elsewhere (another edge, or beside the expanded sheet) stays. The strip lies over whatever else is along the bottom, the expanded sheet's Row progress included.
 - **One row,** padding `space-10` `space-14`, `space-12` between parts, left to right:
   1. **Heading:** the old color's swatch (the colour popover's head swatch, 20), then two lines: **Replace {name}** in `control` `ink` over the bead count ("248 beads") in `meta-small` `muted`. `{name}` is the color's code ("Replace DB200"), or its hex where it has none. With several of a Selection's colors and All chosen: **Replace {count} colors**, no swatch.
