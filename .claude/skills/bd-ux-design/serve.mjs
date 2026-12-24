@@ -330,11 +330,10 @@ async function main() {
   // Never the 127.0.0.1 URL: these lines are what the owner is given.
   const report = (state) => {
     const restart = 'restart it: serve.mjs --stop, then start'
-    for (const [name, ip, none] of [['tailnet', tailnetIp(), 'Tailscale is off']]) {
-      const url = state[`${name}Url`]
-      if (url && new URL(url).hostname === ip) console.log(`${name}: ${pageOf(url)}`)
-      else console.log(`${name}: not served (${!ip ? none : url ? `the address changed; ${restart}` : `the running server does not listen there; ${restart}`})`)
-    }
+    const ip = tailnetIp()
+    const url = state.tailnetUrl
+    if (url && new URL(url).hostname === ip) console.log(`tailnet: ${pageOf(url)}`)
+    else console.log(`tailnet: not served (${!ip ? 'Tailscale is off' : url ? `the address changed; ${restart}` : `the running server does not listen there; ${restart}`})`)
   }
   const open = (url) => args.includes('--open') && execFile('open', ['-a', 'Safari', url])
   const already = running(stateFile)
