@@ -8,11 +8,14 @@ import type { TablePoint } from './table'
 // in mm, so the rule holds wherever the Frames lie.
 
 /** None while it is clear of all, or for a Frame the Project lacks. */
-export function frameMet(project: Layered, ref: FrameRef): FrameRef | undefined {
+export function framesMet(project: Layered, ref: FrameRef): FrameRef[] {
   const own = frameBoxesOf(project, ref)
-  if (!own || framesOf(project).length < 2) return undefined
-  const met = framesOf(project).find((frame) => frameIdOf(frame) !== ref && boxesMeet(own.sheet, frameBoxesOf(project, frameIdOf(frame))!.sheet))
-  return met && frameIdOf(met)
+  if (!own || framesOf(project).length < 2) return []
+  return framesOf(project).map(frameIdOf).filter((other) => other !== ref && boxesMeet(own.sheet, frameBoxesOf(project, other)!.sheet))
+}
+
+export function frameMet(project: Layered, ref: FrameRef): FrameRef | undefined {
+  return framesMet(project, ref)[0]
 }
 
 /** `step(k)` is the change `k` of `steps` along. The whole change where it meets no Frame; else the last step before

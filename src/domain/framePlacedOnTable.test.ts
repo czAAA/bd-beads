@@ -6,17 +6,20 @@ import { createProject } from './createProject'
 import { deleteAll } from './drawing'
 import { findBead } from './beads'
 import { landedClear } from './frameLanding'
-import { frameMet, stoppedMoveAt } from './frameSpacing'
-import { withFrameCentre } from './framePlacement'
+import { frameMet, framesMet, stoppedMoveAt } from './frameSpacing'
+import { withoutFrame } from './frame'
+import type { FrameRef } from './grid'
+import { withFrameCentre, withTableTurned } from './framePlacement'
 import { beadCount } from './canvas'
 import { canvasWeave } from './layerWeave'
-import { frameById, frameOf } from './layerRecord'
+import { frameById, frameIdOf, frameOf, framesOf, withFrameById } from './layerRecord'
 import { rotateFrame } from './rotate'
 import { layerAt, shownBeads } from './layers'
 import { piecesOf } from './pieces'
 import { replaceBead } from './projectBead'
 import { boxesMeet, coversOf, frameBoxesOf, layerUnder } from './sheets'
 import type { Project } from './project'
+import type { TablePoint } from './table'
 import { frameIdIn } from '../testUtils/frameId'
 import { withLayers } from '../testUtils/layerFields'
 import { twoFrames, SECOND, firstOf } from '../testUtils/twoFrames'
@@ -117,12 +120,58 @@ describe('a move on the Table (ticket 1237)', () => {
     expect(stoppedMoveAt(home, second, { x: -500, y: 0 }).x).toBeGreaterThan(-500)
   })
 
-  it('changeFrame holds a move that would jump over another sheet at the one it meets', () => {
-    const home = withFrameCentre(project, { x: frameById(project, second)!.centre.x, y: frameById(project, first)!.centre.y }, second)
-    const result = changeFrame(home, { move: { x: -500, y: 0 } }, second)
-    const placed = result.kind === 'changed' ? result.project : home
-    expect(frameMet(placed, second)).toBeUndefined()
-    expect(frameById(placed, second)!.centre.x).toBeGreaterThan(frameById(home, second)!.centre.x - 500)
+  describe('a Frame dropped (ticket 1476)', () => {
+    const centreOf = (of: Project, ref: FrameRef) => frameById(of, ref)!.centre
+    /** What a drag from where it lies to `at` leaves. */
+    const dropped = (from: Project, at: TablePoint, ref: FrameRef = second) => changeFrame(from, { drop: { x: at.x - centreOf(from, ref).x, y: at.y - centreOf(from, ref).y } }, ref)
+    const landed = (from: Project, at: TablePoint, ref: FrameRef = second) => {
+      const result = dropped(from, at, ref)
+      if (result.kind !== 'changed') throw new Error(`expected a change, got ${result.kind}`)
+      return result.project
+    }
+
+    it('stays exactly where it was dropped on a free place, on the far side of another Frame too', () => {
+      const at = { x: centreOf(project, first).x - 60.3, y: centreOf(project, first).y - 0.7 }
+      const moved = landed(project, at)
+      expect(centreOf(moved, second).x).toBeCloseTo(at.x, 9)
+      expect(centreOf(moved, second).y).toBeCloseTo(at.y, 9)
+    })
+
+    it('lands on the nearest side of the Frame it was dropped on, touching its sheet, the rest as it was', () => {
+      const other = frameBoxesOf(project, first)!.sheet
+      const moved = landed(project, { x: centreOf(project, first).x + 5, y: centreOf(project, first).y + 0.5 })
+      const own = frameBoxesOf(moved, second)!.sheet
+      expect(own.left).toBeCloseTo(other.right, 9)
+      expect(centreOf(moved, second).y).toBeCloseTo(centreOf(project, first).y + 0.5, 9)
+      expect(frameMet(moved, second)).toBeUndefined()
+      expect(frameById(moved, first)).toBe(frameById(project, first))
+      expect({ ...frameById(moved, second), centre: undefined }).toEqual({ ...frameById(project, second), centre: undefined })
+    })
+
+    it('changes nothing where the nearest free place is where it started', () => {
+      const other = frameBoxesOf(project, first)!.sheet
+      const half = (frameBoxesOf(project, second)!.sheet.right - frameBoxesOf(project, second)!.sheet.left) / 2
+      const beside = withFrameCentre(project, { x: other.right + half, y: centreOf(project, first).y }, second)
+      expect(dropped(beside, { x: other.right + half - 1, y: centreOf(project, first).y })).toEqual({ kind: 'unchanged', project: beside })
+    })
+
+    it.each([
+      ['a turned Frame', (of: Project) => withFrameById(of, second, (frame) => ({ ...frame, rows: 14, quarterTurns: 1 }))],
+      ['a turned Table', (of: Project) => withTableTurned(of, 90)],
+      ['a Custom frame', (of: Project) => {
+        const made = changeFrame(withoutFrame(of, second), { custom: { shape: 'triangle', size: 5, centre: { row: 60, column: 60 } } }, second)
+        return made.kind === 'changed' ? made.project : of
+      }],
+      ['four Frames', (of: Project) => [1, 2].reduce((all, at) => {
+        const place = changeFrame(all, { make: { row: 0, column: 12 * at, rows: 6, columns: 4 } }, frameIdOf({ id: `more-${at}` }))
+        return place.kind === 'changed' ? place.project : all
+      }, withFrameCentre(of, { x: 200, y: 200 }, second))],
+    ])('lands clear of every other with %s', (name, laid) => {
+      const from = laid(project)
+      expect(framesOf(from)).toHaveLength(name === 'four Frames' ? 4 : 2)
+      const moved = landed(from, { x: centreOf(from, first).x + 1, y: centreOf(from, first).y + 1 })
+      expect(framesMet(moved, second)).toEqual([])
+    })
   })
 
   it('goes the whole way where nothing is in its path', () => {
