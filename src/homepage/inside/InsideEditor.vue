@@ -198,6 +198,7 @@ defineExpose({ fresh, refit, snapshot, hand, hideGhost: () => void (ghost.shown 
   container: shell / inline-size;
   position: relative;
   contain: layout paint;
+  transform: translate(0); /* Without it Safari leaves a scrolling panel in here blank. */
   overflow: hidden;
   overflow: clip;
   min-width: 0;
