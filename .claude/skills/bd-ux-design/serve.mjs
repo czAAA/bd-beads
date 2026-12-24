@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// The local design server (bd-ux-design skill): one server for every topic in ../bd-beads-ux/, a homepage of them at
-// `/`, each topic at `/<topic>/canvas.html` with its comments; live reload. Listens on 127.0.0.1, the LAN IP and the tailnet IP, no dependencies.
-// Usage: run it with no arguments, or see SKILL.md, steps 6 and 7.
+// The local design server (bd-ux-design skill): every topic in ../bd-beads-ux/, a homepage at `/`, each topic at `/<topic>/canvas.html`, live reload.
+// Listens on 127.0.0.1 and the tailnet IP, never the local network: it has no sign-in, and agents take its comments as the owner's.
+// No dependencies. Usage: run it with no arguments, or see SKILL.md, steps 6 and 7.
 import http from 'node:http'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -21,13 +21,6 @@ const tailnetIp = () =>
   Object.values(os.networkInterfaces())
     .flat()
     .find((net) => net.family === 'IPv4' && /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(net.address))?.address
-
-/** This Mac's private IPv4 on Wi-Fi or Ethernet (en*), or undefined when it is on no local network. */
-const lanIp = () =>
-  Object.entries(os.networkInterfaces())
-    .filter(([name]) => name.startsWith('en'))
-    .flatMap(([, nets]) => nets)
-    .find((net) => net.family === 'IPv4' && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(net.address))?.address
 
 /** Playwright from this checkout's node_modules, or the main checkout's when a worktree has none. */
 export function loadPlaywright() {
@@ -122,10 +115,10 @@ const COMMENT_FIELDS = ['board', 'state', 'theme', 'lang', 'x', 'y', 'target', '
 const pick = (from) => Object.fromEntries(COMMENT_FIELDS.filter((key) => key in from).map((key) => [key, from[key]]))
 
 /** Starts the server for the design root `dir` (a folder of topics). `port` 0 takes any free port; otherwise the first
- *  free from `port` up. `remote` also listens on the LAN and tailnet IPs, at the same port. */
+ *  free from `port` up. `remote` also listens on the tailnet IP, at the same port. */
 export async function startServer({ dir, port = FIRST_PORT, watch = true, remote = false }) {
   dir = path.resolve(dir)
-  const ips = remote ? { lan: lanIp(), tailnet: tailnetIp() } : {}
+  const ips = remote ? { tailnet: tailnetIp() } : {}
   const listeners = new Map() // topic ('' for the homepage) → open event streams
   const streams = (topic) => listeners.get(topic) ?? listeners.set(topic, new Set()).get(topic)
   const id = `${process.pid}-${Math.random().toString(36).slice(2)}` // tells this server's answers from another's
@@ -168,7 +161,7 @@ export async function startServer({ dir, port = FIRST_PORT, watch = true, remote
     try {
       const url = new URL(req.url, 'http://localhost')
       // Only this server's own pages: another site's page, or a name pointed at one of its addresses, is refused.
-      const local = (host) => ['127.0.0.1', 'localhost', ips.lan, ips.tailnet].filter(Boolean).includes((host ?? '').replace(/:\d+$/, ''))
+      const local = (host) => ['127.0.0.1', 'localhost', ips.tailnet].filter(Boolean).includes((host ?? '').replace(/:\d+$/, ''))
       if (!local(req.headers.host) || (req.headers.origin && !local(new URL(req.headers.origin).host))) return send(res, 403, { error: 'local only' })
       const urlPath = decodeURIComponent(url.pathname)
       const api = urlPath.match(/^\/([^/]+)\/api\/comments(?:\/(\d+))?$/)
@@ -337,7 +330,7 @@ async function main() {
   // Never the 127.0.0.1 URL: these lines are what the owner is given.
   const report = (state) => {
     const restart = 'restart it: serve.mjs --stop, then start'
-    for (const [name, ip, none] of [['lan', lanIp(), 'no local network'], ['tailnet', tailnetIp(), 'Tailscale is off']]) {
+    for (const [name, ip, none] of [['tailnet', tailnetIp(), 'Tailscale is off']]) {
       const url = state[`${name}Url`]
       if (url && new URL(url).hostname === ip) console.log(`${name}: ${pageOf(url)}`)
       else console.log(`${name}: not served (${!ip ? none : url ? `the address changed; ${restart}` : `the running server does not listen there; ${restart}`})`)
@@ -362,15 +355,15 @@ async function main() {
     return
   }
   const portArg = args.indexOf('--port')
-  const { url, lanUrl, tailnetUrl, port } = await startServer({ dir: root, remote: true, port: portArg >= 0 ? Number(args[portArg + 1]) : FIRST_PORT })
-  fs.writeFileSync(stateFile, JSON.stringify({ pid: process.pid, port, url, lanUrl, tailnetUrl }) + '\n')
+  const { url, tailnetUrl, port } = await startServer({ dir: root, remote: true, port: portArg >= 0 ? Number(args[portArg + 1]) : FIRST_PORT })
+  fs.writeFileSync(stateFile, JSON.stringify({ pid: process.pid, port, url, tailnetUrl }) + '\n')
   const bye = () => {
     fs.rmSync(stateFile, { force: true })
     process.exit(0)
   }
   process.on('SIGINT', bye)
   process.on('SIGTERM', bye)
-  report({ lanUrl, tailnetUrl })
+  report({ tailnetUrl })
   open(pageOf(url))
 }
 
