@@ -79,7 +79,7 @@ function longRun(words: string[]): string | null {
   if (name === 'npm') {
     const plain = args.filter((arg) => !arg.startsWith('-'))
     const script = plain[0] === 'run' || plain[0] === 'run-script' ? plain[1] : plain[0]
-    if (script === 'test:full') return 'the full test run'
+    if (script === 'test:full' || script === 'pr:ready') return 'the full test run'
     if (script === 'test' && !args.some(NAMES_A_FILE)) return 'the full test run'
     if (script === 'visual' || script === 'visual:update') return 'the visual check'
     if (script === 'perf') return 'the perf run'
@@ -90,7 +90,7 @@ function longRun(words: string[]): string | null {
     const inline = args.findIndex((arg) => /^-[a-z]*c$/.test(arg))
     if (name !== 'node' && inline >= 0) return longRunIn(args[inline + 1] ?? '')
     const script = args.find((arg) => !arg.startsWith('-')) ?? ''
-    if (script.endsWith('scripts/test-full.ts')) return 'the full test run'
+    if (script.endsWith('scripts/test-full.ts') || script.endsWith('scripts/pr-ready.sh')) return 'the full test run'
     if (script.endsWith('scripts/visual.sh')) return 'the visual check'
     return null
   }

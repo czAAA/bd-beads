@@ -16,13 +16,13 @@ After the context is compacted, re-read the ticket and `git diff --stat origin/m
 
 Use /bd-tdd where possible, at pre-agreed seams.
 
-Run typechecking regularly and single test files regularly. At the end, and again before opening the PR, run the checks `CLAUDE.md`'s Context hygiene gives for each moment: the related tests, the check before pushing, the full suite before the PR.
+Run typechecking regularly and single test files regularly. At the end, run the tests related to the change (`CLAUDE.md`, Context hygiene).
 
 Once done, use /bd-review to review the work. Every item of its `## Needs your call` goes, as it stands, into what your final message leaves for a human.
 
 A user-facing change adds one Release note with its kind, by the rules in `docs/agents/pull-requests.md` (Release notes): a `fix` PR's note is Fixed, the bigger kind wins, and you pick the kind yourself, never asking the owner. Never name a Version in the title or the ticket.
 
-`npm run test:full` runs the whole visual check too. Settle every visual failure before the first push, never by pushing to see what CI says: a look the work meant to change gets its references remade with `npm run visual:update` (CI's own Linux container, never macOS's Chromium), each changed image read, and committed in the same commit as the change; any other failure is a bug to fix (`docs/testing.md`, Visual baselines). If the machine skipped the full suite, say so in the final message.
+Before the first push, and again before pushing any later code change, commit, merge `origin/main` in and run `npm run pr:ready` in the background: everything CI checks that can run here, with only this branch's own failures printed. Push only when it exits 0; run it unpiped, as a pipe hides the exit code. It reruns flaky visual tests and compares with `main` itself, so spend no turns on either. A visual failure it names is a look the work meant to change (remake its references with `npm run visual:update`, CI's own Linux container, read each changed image, and commit them with the change) or a bug to fix (`docs/testing.md`, Visual baselines). If it prints a `skip` line, say so in the final message.
 
 Once the PR is open, you are done: don't watch its CI. No `gh pr checks --watch`, no subscribing to the PR's activity, no scheduled check-ins, no PR comments about CI. The user watches CI and comes back to you if it fails (then read it with `bash scripts/ci-failures.sh <number>`, fix and push). In a bulk run the orchestrator watches it (`bd-implement-bulk`).
 
