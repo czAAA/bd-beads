@@ -20,8 +20,7 @@ export interface RadialToolboxDeps extends Pick<FlowDeps, 'currentProject'> {
   onUndo: () => void
   onRedo: () => void
   toggleColorPick: () => void
-  /** Returns whether a bead was there to take the colour of. */
-  takeColorAt: (row: number, column: number, layer?: Layer) => boolean
+  takeColorAt: (row: number, column: number, layer?: Layer) => void
   onOpenShelf: () => void
   /** The screen the ring stays on, in client px, with how many of them make one of the design system's px. Absent (a
    * test's flow), the ring opens on the pressed point. */
@@ -103,7 +102,7 @@ export function useRadialToolboxFlow(deps: RadialToolboxDeps) {
     close()
   }
 
-  /** Opened on a bead, takes its colour; elsewhere arms the pick, or ends the one that is armed. */
+  /** Off a bead, picked while the pick is armed, it ends it. */
   function pickColor() {
     const at = position.value
     if (at && pressedColor.value) deps.takeColorAt(at.row, at.column, at.layer)

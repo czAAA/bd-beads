@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test'
 import { openApp } from '../support/app'
 import { fixtureProject } from '../support/projects'
 
-// The Radial toolbox open on a bead (ticket 1064, RadialToolbox card), in light, dark and high contrast: the band and
-// its shadow over the beads, the ten items in their places, Paint pressed, two recent colours and the place of a third
-// that does not exist yet, Undo and Redo off, the bead's colour as a dot on Pick this color (ticket 1468), and the name of the item under the pointer over the ring.
+// The Radial toolbox open on a bead (ticket 1064, RadialToolbox card), in light, dark and high contrast: the band, its
+// shadow and the items in their places, Paint pressed, Undo, Redo and the third recent colour off, the bead's colour as
+// a dot on Pick this color (ticket 1468), and that item's name over the ring.
 const SCHEMES = { light: { colorScheme: 'light' }, dark: { colorScheme: 'dark' }, contrast: { colorScheme: 'light', contrast: 'more' } } as const
 
 /** How far the shot reaches from the ring's centre: the ring, its shadow, and its name over it. */
