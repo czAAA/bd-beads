@@ -10,7 +10,7 @@ import {
 } from '../../domain/frame'
 import { isFrameLayer, type FrameId, type FrameRef, type GridPosition, type Layer } from '../../domain/grid'
 import { describeWeave, weaveSettings, type Technique, type TechniqueSettings } from '../../domain/weave'
-import { changeCanvasWeave, changeFrame, edgeStep, frameChangeRefusal, framedAround, type FrameChange } from '../../domain/changeFrame'
+import { changeCanvasWeave, changeFrame, edgeStep, frameChanged, frameChangeRefusal, framedAround, type FrameChange } from '../../domain/changeFrame'
 import { changedSetting, frameAllows, frameShapeOf, settingValuesOf, settingsOf, sizeSettingOf, turnedGrid, type FrameSettings } from '../../domain/frameShape'
 import { placedMotif } from '../../domain/motifProject'
 import type { Motif } from '../../domain/shelf'
@@ -22,7 +22,9 @@ import { nextFrameName } from '../../domain/frameNames'
 import { frameLabel } from '../../i18n/frameLabel'
 import { copyLayerSelection, type CopiedBlock, frameSelectionArea } from '../../domain/selection'
 import { frameWeave, layerWeave, sameWeave } from '../../domain/layerWeave'
+import { landedClear } from '../../domain/frameLanding'
 import { frameKeyStep } from '../../domain/framePlacement'
+import { framesMet } from '../../domain/frameSpacing'
 import { coversOf, tablePointOf } from '../../domain/sheets'
 import type { TablePoint } from '../../domain/table'
 import { laidFrame, ownSize, seenSize, turnedWithEdges } from '../../domain/frameOrientation'
@@ -67,6 +69,14 @@ type Gesture =
   | { kind: 'move'; frame: FrameId; origin: TablePoint }
   | { kind: 'resize'; frame: FrameId; edges: FrameEdge[]; start: FrameSheet; grip: GridPosition; fromCentre?: boolean }
 
+export interface HeldFrame {
+  frame: FrameId
+  /** The Frames whose sheets it is over. */
+  met: FrameRef[]
+  /** The centre the release will give it, in mm on the Table; none over a free place, where it stays. */
+  landing?: TablePoint
+}
+
 const framesIn = (project: Project | undefined) => (project ? framesOf(project) : [])
 
 // Each resize is one announced Undo step that touches no bead. The edit pencil's handles are off once Row progress has
@@ -88,9 +98,19 @@ export function useFrameFlow(deps: FrameFlowDeps) {
   const draftProject = computed(() => {
     const project = deps.currentProject()
     if (!project || !draft.value) return project
-    // Shown as the release will leave it: a resize that shrinks the Frame already folds what it gives up.
-    const outcome = changeFrame(project, draft.value.move ? { move: draft.value.move } : { set: draft.value.frame! }, draft.value.ref)
+    const { ref: frame, move } = draft.value
+    // A move is under the pointer, over other Frames too; a resize as the release will leave it, what a smaller Frame
+    // gives up already folded.
+    const outcome = move ? frameChanged(project, { move }, frame) : changeFrame(project, { set: draft.value.frame! }, frame)
     return outcome.kind === 'changed' ? outcome.project : project
+  })
+
+  const heldFrame = computed<HeldFrame | undefined>(() => {
+    const project = draftProject.value
+    if (!project || !draft.value?.move || framesOf(project).length < 2) return undefined
+    const { ref: frame } = draft.value
+    const met = framesMet(project, frame)
+    return met.length === 0 ? { frame, met } : { frame, met, landing: frameById(landedClear(project, frame), frame)!.centre }
   })
 
   const locked = computed(() => lockedOn(firstFrameId(deps.currentProject())))
@@ -320,7 +340,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     gesture = undefined
     draft.value = undefined
     if (!result || !dragged || !ref) return
-    if (wasMove) moveBy(moved, ref)
+    if (wasMove) commitMove({ drop: moved }, ref)
     else commit({ set: result.frame! }, ref)
   }
 
@@ -330,9 +350,9 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     draft.value = undefined
   }
 
-  /** On the Table, in mm; one announced Undo step. */
-  function moveBy(by: TablePoint, frame: FrameRef = firstFrameId(deps.currentProject())): void {
-    const outcome = deps.edit('frame', (project) => changeFrame(project, { move: by }, frame))
+  /** One announced Undo step. */
+  function commitMove(change: { move: TablePoint } | { drop: TablePoint }, frame: FrameRef): void {
+    const outcome = deps.edit('frame', (project) => changeFrame(project, change, frame))
     if (outcome.kind === 'applied') deps.announce(deps.messages().frame.announceMoved)
   }
 
@@ -487,7 +507,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     if (event.shiftKey) {
       if (settingOn(ref)) stepEdge(step[0] ? 'bottom' : 'right', (step[0] || step[1]) as 1 | -1, ref)
     } else {
-      moveBy(frameKeyStep(deps.currentProject()!, ref, step), ref)
+      commitMove({ move: frameKeyStep(deps.currentProject()!, ref, step) }, ref)
     }
     return true
   }
@@ -505,6 +525,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     /** While a drag has not committed; a Move drag shows the beads travelling too, exactly as the release will leave
      * them. */
     draftProject,
+    heldFrame,
     frameLocked: locked,
     handlesFor,
     toggleHandles,

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-24",
+  "kind": "new",
+  "line": {
+    "en": "Drag a Frame over other Frames: an outline shows where it will land, in the nearest free place",
+    "ru": "Перетаскивайте рамку поверх других рамок: контур покажет, где она встанет, на ближайшем свободном месте",
+    "uk": "Перетягуйте рамку поверх інших рамок: контур покаже, де вона стане, на найближчому вільному місці",
+    "be": "Перацягвайце рамку паверх іншых рамак: контур пакажа, дзе яна стане, на бліжэйшым вольным месцы",
+    "zh": "可将边框拖过其他边框：轮廓会显示它将落在哪里，即最近的空位",
+    "es": "Arrastra un marco por encima de otros: un contorno muestra dónde quedará, en el lugar libre más cercano",
+    "pl": "Przeciągaj ramkę nad innymi ramkami: obrys pokaże, gdzie stanie, w najbliższym wolnym miejscu"
+  }
+}

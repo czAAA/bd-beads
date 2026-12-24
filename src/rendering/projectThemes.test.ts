@@ -26,6 +26,7 @@ const FIELDS: Record<Exclude<keyof ProjectTheme, 'rim' | 'rimOnBlack' | 'ownColo
   mirror: 'mirror',
   seam: 'bead-seam',
   accent: 'accent',
+  danger: 'danger',
   outline: 'bead-outline',
 }
 

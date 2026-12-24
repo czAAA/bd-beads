@@ -10,6 +10,7 @@ import type { Project } from '../../src/domain/project'
 // angle and Bead size, with its own margin sheet, ground, rulers and Frame line, on the one Frame surface.
 
 const SECOND = frameIdOf({ id: 'second' })
+const sheetOf = (page: import('@playwright/test').Page, frame: string) => page.locator(`[data-testid="margin-sheet"][data-frame="${frame}"]`)
 
 /** The busy loom fixture, 12 × 8, and beside it a loom Frame 6 × 8 of its own beads, upright or leaning 20°, or
  * blank. */
@@ -45,9 +46,30 @@ test('a bead painted on the second Frame goes to that Frame', async ({ page }) =
   await expect.poll(async () => Object.keys(beadsOfLayer(await savedProject(page), SECOND)?.[2] ?? {})).toEqual(['2'])
 })
 
-// Ticket 1220: each Frame has its own Margin sheet, and every control on it acts on its own Frame.
-const sheetOf = (page: import('@playwright/test').Page, frame: string) => page.locator(`[data-testid="margin-sheet"][data-frame="${frame}"]`)
+// Ticket 1476: a Frame dragged by its Move bar passes over the others, and lands clear of them.
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`a Frame carried over another shows where it will land, and lands there, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme })
+    await openApp(page, [leaningPair(false)])
+    await setZoom(page, 60)
+    await settle(page)
+    const [first, second] = [page.getByTestId('margin-sheet').first(), sheetOf(page, SECOND)]
+    const [other, own, handle] = [(await first.boundingBox())!, (await second.boundingBox())!, (await second.getByTestId('frame-move-handle').boundingBox())!]
+    const [x, y] = [handle.x + handle.width / 2, handle.y + handle.height / 2]
+    // Its left edge well inside the other sheet, whose right side is the nearest free one.
+    const across = other.x + other.width - 60 - own.x
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + across, y + 30, { steps: 5 })
+    await expect.poll(async () => (await second.boundingBox())!.x).toBeCloseTo(own.x + across, 0)
+    await expect(page.getByTestId('app-canvas')).toHaveScreenshot(`two-frames-carried-${colorScheme}.png`, { maxDiffPixelRatio: 0.01 })
+    await page.mouse.up()
+    await expect.poll(async () => (await second.boundingBox())!.x).toBeCloseTo(other.x + other.width, 0)
+    expect((await second.boundingBox())!.y).toBeCloseTo(own.y + 30, 0)
+  })
+}
 
+// Ticket 1220: each Frame has its own Margin sheet, and every control on it acts on its own Frame.
 test('each Frame has its own sheet with the ··· Frame tools button, and a tool acts on its own Frame alone', async ({ page }) => {
   await openApp(page, [leaningPair(false)])
   await setZoom(page, 100)
