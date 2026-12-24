@@ -26,7 +26,7 @@ const props = withDefaults(
     size?: 'md' | 'lg'
     align?: 'start' | 'end'
     popover?: boolean
-    /** In place of the standard one: the popover then scrolls inside, at most the screen's height less 150px. */
+    /** In place of the standard one: the popover then scrolls inside, no taller than the room on its side of the button. */
     popoverWidth?: string
     /** In px from the screen's top: a popover with a width of its own ends above it, moving up where it has to. */
     floor?: number
@@ -61,19 +61,16 @@ const rootEl = ref<HTMLElement>()
 const listEl = ref<HTMLElement>()
 const buttonEl = ref<HTMLElement>()
 const listId = useId()
-// A popover with a width of its own is held inside the window's bottom edge, scrolling inside past it.
-const anchored = useAnchoredPosition(buttonEl, listEl, () => props.align, () => 'below', () => (props.popoverWidth ? (props.floor ?? window.innerHeight) : undefined), () => props.floor !== undefined)
-watch(() => props.floor, () => void anchored.place())
+const anchored = useAnchoredPosition(buttonEl, listEl, () => props.align, () => 'below', () => props.floor, () => props.floor !== undefined, !!props.popoverWidth)
+// After the render, which would put the style back that it had before.
+watch(() => props.floor, () => void anchored.place(), { flush: 'post' })
 
 /** Where `hold` keeps the popup, whatever its button does since. */
 const pinned = ref<Record<string, string>>()
 
 const listStyle = computed(() => {
   const place = (props.floor === undefined && pinned.value) || anchored.style.value
-  if (!props.popoverWidth) return place
-  const screen = 'calc(100dvh - 150px)'
-  const room = anchored.roomBelow.value
-  return { ...place, width: props.popoverWidth, maxHeight: room === undefined ? screen : `min(${screen}, ${room}px)`, overflowY: 'auto' }
+  return props.popoverWidth ? { ...place, width: props.popoverWidth, overflowY: 'auto' } : place
 })
 
 const iconVariant = computed(() => props.variant as IconVariant)
@@ -112,7 +109,7 @@ function close(returnFocus = true) {
 
 /** Keeps the open popup where it is on screen, or at a place held before, while its button moves; returns the place. */
 function hold(at?: Record<string, string>) {
-  pinned.value = at ?? pinned.value ?? { ...anchored.style.value }
+  pinned.value = at ?? pinned.value ?? anchored.held()
   anchored.stop()
   return pinned.value
 }

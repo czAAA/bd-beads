@@ -95,7 +95,7 @@ function barTop(): number | undefined {
 }
 /** Opened from this panel, the Replace color strip lies along the bottom and the panel ends above it. */
 const replaceColor = useReplaceColor()
-const floor = () => replaceColor?.menuTop.value ?? barTop()
+const floor = () => replaceColor?.menuTop.value ?? barTop() ?? window.innerHeight - 8
 const onOwnBar = (target: EventTarget | null) => target instanceof Node && !!ownBar()?.contains(target)
 /** A press on the notice row's buttons acts at once and the panel stays, since the Menu may open on its own while a
  * notice shows. */
@@ -103,16 +103,12 @@ const NOTICE_ROW = '[data-notice-row]'
 const onNoticeRow = (target: EventTarget | null) => target instanceof Element && target.closest(NOTICE_ROW) !== null
 /** The Selection bar's presses count too: they move the Selection a panel exports. */
 const onCanvas = (target: EventTarget | null) => target instanceof Element && target.closest('[data-testid="project-surface"], [data-testid="context-bar"]') !== null
-const anchored = useAnchoredPosition(anchorEl, panelEl, () => props.align ?? 'start', () => 'below', floor)
-/** As tall as the room allows below its button (above the bottom bar, else 16px clear of the window's bottom edge),
- * scrolling inside past that. */
+const anchored = useAnchoredPosition(anchorEl, panelEl, () => props.align ?? 'start', () => 'below', floor, undefined, true)
+/** No taller than the room on its side of the button (above the bottom bar, else 16px clear of the window's bottom
+ * edge), scrolling inside past that. */
 const placed = anchored.style
 const dropdownStyle = computed(() => ({
   ...placed.value,
-  maxHeight:
-    anchored.roomBelow.value === undefined
-      ? `calc(100dvh - ${Number.parseFloat(placed.value.top ?? '0') || 0}px - ${16}px)`
-      : `${anchored.roomBelow.value}px`,
   ...(inSub.value && props.subWidth ? { width: props.subWidth } : props.width ? { width: props.width } : {}),
 }))
 
@@ -132,7 +128,7 @@ function anchorSelector(anchor: string): string {
   return frame ? `[data-testid="${id}"][data-frame="${frame}"]` : `[data-testid="${id}"]`
 }
 
-watch(() => replaceColor?.menuTop.value, () => void anchored.place())
+watch(() => replaceColor?.menuTop.value, () => void anchored.place(), { flush: 'post' })
 
 function place() {
   anchorEl.value = findInShell(anchorSelector(props.anchor)) ?? undefined

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import AppMenuItem from './AppMenuItem.vue'
 import MenuButton from './MenuButton.vue'
 import { menuTooltipBody } from './menuTooltipBody'
@@ -62,11 +62,12 @@ describe('MenuButton', () => {
     expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
   })
 
-  it('gives a popover its own width and scrolls it inside the screen (ticket 1222)', async () => {
+  it('gives a popover its own width and scrolls it inside the room under its button (tickets 1222, 1478)', async () => {
     const wrapper = mountMenu({ popover: true, popoverWidth: '21rem' })
     await wrapper.find('[aria-haspopup="dialog"]').trigger('click')
+    await flushPromises()
     const style = wrapper.get<HTMLElement>('[role="dialog"]').element.style
-    expect([style.width, style.maxHeight, style.overflowY]).toEqual(['21rem', 'calc(100dvh - 150px)', 'auto'])
+    expect([style.width, style.maxHeight, style.overflowY]).toEqual(['21rem', `${window.innerHeight - 16}px`, 'auto'])
   })
 
   it('closes a popover when the focus leaves it, unless it stays for what it opened (ticket 1471)', async () => {
