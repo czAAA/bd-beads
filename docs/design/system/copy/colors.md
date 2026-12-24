@@ -78,11 +78,10 @@ ADR 0103's sections and the one Add another color (PaletteSwatches card). A cata
 
 ## Replace color (ticket 1469, approved 2026-12-24, not yet in the app: tickets 1470 to 1473)
 
-The Replace color strip, Edit palette's Replace | Remove and the toast (ReplaceColor and PaletteSwatches cards). The heading's bead count is the app's own "{count} beads"; Close, Undo, Custom color, Bead colors and "Palette colors" are existing strings. The owner approved the English; the other languages are proposals for review with the build. A "—" is a plural form the language doesn't have.
+The Replace color strip, Edit palette's Replace | Remove and the toast (ReplaceColor and PaletteSwatches cards). The heading's bead count is the app's own "{count} beads"; Close, Undo, Custom color, Bead colors and "Palette colors" are existing strings; "Replace color" itself is in `tools.md`. The owner approved the English; the other languages are proposals for review with the build. A "—" is a plural form the language doesn't have.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
-| Replace color (the menu's action) | Заменить цвет | Замінити колір | Замяніць колер | 替换颜色 | Reemplazar color | Zamień kolor |
 | Replace {name} (the heading; a swatch's name and Tooltip; {name} is the code, or the hex) | Заменить {name} | Замінити {name} | Замяніць {name} | 替换 {name} | Reemplazar {name} | Zamień {name} |
 | All (the Selection's colors) | Все | Усі | Усе | 全部 | Todos | Wszystkie |
 | Colors to replace (the name of that choice) | Какие цвета заменить | Які кольори замінити | Якія колеры замяніць | 要替换的颜色 | Colores que reemplazar | Kolory do zamiany |
