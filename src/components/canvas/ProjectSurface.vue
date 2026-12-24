@@ -416,7 +416,7 @@ watch(
       return
     }
     // The Selection bar stands upright over the box the Selection covers on screen, turned or not.
-    const box = tableView.value.screenBox(surface.value.beadBox(selectionFrame(selected), selectionLayer(selected)))
+    const box = tableView.value.screenBox(surface.value.areaBox(selectionFrame(selected), selectionLayer(selected)))
     emit('selection-anchor', { box: { left: box.x, top: box.y, width: box.width, height: box.height }, viewport: { ...size.value } })
   },
   { immediate: true, flush: 'post' },
@@ -451,7 +451,7 @@ watch(
       emit('mirror-anchor', undefined)
       return
     }
-    const box = place.layer === 'canvas' ? tableView.value.screenBox(surface.value.beadBox(place.area, 'canvas')) : tableView.value.screenBox(sheetOf(look!) ?? look!.view.frameBox(frame!))
+    const box = place.layer === 'canvas' ? tableView.value.screenBox(surface.value.areaBox(place.area, 'canvas')) : tableView.value.screenBox(sheetOf(look!) ?? look!.view.frameBox(frame!))
     emit('mirror-anchor', { box: { left: box.x, top: box.y, width: box.width, height: box.height }, viewport: { ...size.value } })
   },
   { immediate: true, flush: 'post' },

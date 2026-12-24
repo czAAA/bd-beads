@@ -128,11 +128,11 @@ export interface WeaveGeometry {
 
 export type GeometryStrategy<G extends GeometryRef> = (geometry: G, cell: BeadCell | undefined, start: number) => WeaveGeometry
 
-/** Beads don't overlap, and the stagger shows in a block's first and last two lines, so every bead lies within its
- * corner beads. */
-export function beadsBox(geometry: Pick<WeaveGeometry, 'box'>, { row, column, rows, columns }: Rect, cellWidth: number, cellHeight: number): Box {
-  const ends = (first: number, count: number) => [first, Math.min(first + 1, first + count - 1), Math.max(first, first + count - 2), first + count - 1]
-  const corners = ends(row, rows).flatMap((r) => ends(column, columns).map((c) => geometry.box({ row: r, column: c }, cellWidth, cellHeight)))
+/** Beads don't overlap, and the stagger shows whole in a block's first cycle of lines, so those and the last line reach
+ * as far as any bead. A block whose lines all lie alike takes no half bead for the shift, unlike `blockBox`. */
+export function beadsBox(geometry: Pick<WeaveGeometry, 'box' | 'rowCycle' | 'columnCycle'>, { row, column, rows, columns }: Rect, cellWidth: number, cellHeight: number): Box {
+  const reaching = (first: number, count: number, cycle: number) => [...Array.from({ length: Math.min(count, cycle) }, (_, line) => first + line), first + count - 1]
+  const corners = reaching(row, rows, geometry.rowCycle).flatMap((r) => reaching(column, columns, geometry.columnCycle).map((c) => geometry.box({ row: r, column: c }, cellWidth, cellHeight)))
   const x = Math.min(...corners.map((box) => box.x))
   const y = Math.min(...corners.map((box) => box.y))
   return { x, y, width: Math.max(...corners.map((box) => box.x + box.width)) - x, height: Math.max(...corners.map((box) => box.y + box.height)) - y }

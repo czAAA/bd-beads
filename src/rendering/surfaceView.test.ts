@@ -178,6 +178,21 @@ describe('the Surface view lays out a block of beads', () => {
     expect(open('brick', 0).beadBox({ ...block, row: 0 })).toMatchObject({ x: 60, y: 0, width: 110 })
   })
 
+  it('fits an area to the beads it holds, whatever its Drop, first line, line count and rotation (ticket 1467)', () => {
+    for (const technique of TECHNIQUES) for (const drop of technique === 'loom' ? [1] : [1, 2, 3]) for (const rotation of ROTATIONS) {
+      const view = open(technique, rotation, 1, { techniqueSettings: { peyoteDrop: drop, brickDrop: drop } })
+      for (let first = 0; first < 2 * drop; first += 1) for (let lines = 1; lines <= 3 * drop + 1; lines += 1) {
+        const area = technique === 'peyote' ? { row: 0, column: first, rows: 5, columns: lines } : { row: first, column: 0, rows: lines, columns: 5 }
+        const beads = Array.from({ length: area.rows * area.columns }, (_, index) => view.beadToPoint({ row: area.row + Math.floor(index / area.columns), column: area.column + (index % area.columns) }))
+        const [xs, ys] = [beads.map(({ x }) => x), beads.map(({ y }) => y)]
+        const [x, y] = [Math.min(...xs) - CELL_SIZE_PX / 2, Math.min(...ys) - CELL_SIZE_PX / 2]
+
+        expect(view.areaBox(area), `${technique}, Drop ${drop}, ${rotation}°, ${lines} lines from ${first}`)
+          .toEqual({ x, y, width: Math.max(...xs) + CELL_SIZE_PX / 2 - x, height: Math.max(...ys) + CELL_SIZE_PX / 2 - y })
+      }
+    }
+  })
+
   it('finds where it lands once turned and zoomed, as an upright rectangle less the scroll', () => {
     expect(open('loom', 0, 2).beadBox(block)).toEqual({ x: 120, y: 80, width: 200, height: 160 })
     expect(open('loom', 90).beadBox(block)).toEqual({ x: -120, y: 60, width: 80, height: 100 })

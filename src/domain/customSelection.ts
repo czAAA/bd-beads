@@ -7,6 +7,7 @@ import { frameLayoutOf } from './frameShape'
 import type { LayerSheet } from './layers'
 import type { LoopPart, PartGrid, PartGrids } from './partGrid'
 import { describeWeave, type Weave } from './weave'
+import { beadsBox } from './weaveGeometry'
 
 // A Selection over a Custom frame is a rectangle of its cells on screen, holding each bead whose centre lies in it;
 // Paste and Rotate put a bead on the nearest free position of the panel under it, or drop it. A column that names a
@@ -43,10 +44,10 @@ function cellsOf(weave: Weave): { description: ReturnType<typeof describeWeave>;
   return { description, aspect: description.cellAspect }
 }
 
-/** In cell widths, with the half bead a shifted line adds, as its outline is drawn. */
+/** In cell widths: the box of its beads, as its band is drawn. */
 function regionOf(weave: Weave, selection: CellRectangle) {
   const { description, aspect } = cellsOf(weave)
-  const { x, y, width, height } = description.blockBox({ row: selection.top, column: selection.left, rows: selection.rows, columns: selection.columns }, 1, aspect)
+  const { x, y, width, height } = beadsBox(description, { row: selection.top, column: selection.left, rows: selection.rows, columns: selection.columns }, 1, aspect)
   return { left: x, right: x + width, top: y, bottom: y + height }
 }
 
