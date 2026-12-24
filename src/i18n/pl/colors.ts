@@ -135,6 +135,19 @@ export const colors: ColorsTranslations = {
       },
     },
   },
+  replaceColor: {
+    title: 'Zamień {name}',
+    searchMore: 'Szukaj więcej',
+    putBack: 'Przywraca poprzedni kolor koralików',
+    replace: 'Zamień',
+    pressChoice: 'Co robi naciśnięcie koloru',
+    replaced: { one: 'Zamieniono {count} koralik', few: 'Zamieniono {count} koraliki', many: 'Zamieniono {count} koralików', other: 'Zamieniono {count} koralika' },
+  },
+  colorsUsed: {
+    heading: 'Użyte kolory',
+    colorColumn: 'Kolor',
+    rowName: { one: '{name}, {count} koralik', few: '{name}, {count} koraliki', many: '{name}, {count} koralików', other: '{name}, {count} koralika' },
+  },
   replaceBead: {
     selectLabel: 'Zamień koralik',
     confirmTitle: 'Zamienić koralik?',

@@ -14,7 +14,11 @@ import BeadColorFilters from './BeadColorFilters.vue'
 import BeadColorFindRow from './BeadColorFindRow.vue'
 import BeadSwatchChip from './BeadSwatchChip.vue'
 
-const props = defineProps<{ colors: BeadColors }>()
+const props = defineProps<{
+  colors: BeadColors
+  /** The narrow form at any width, its rows side by side (the Replace color menu's strip). */
+  low?: boolean
+}>()
 const emit = defineEmits<{ added: [hex: string] }>()
 
 const { t, locale } = useI18n()
@@ -52,24 +56,26 @@ const catalogId = computed(() => colorCatalogOf(props.colors.bead.value?.id) ?? 
 const rows = computed(() =>
   shown.value.map((entry) => {
     const state = stateOf(entry)
+    const chooses = !!props.colors.choose
     return {
       entry,
       state,
-      label: fillBlanks(words.value[ROW_LABEL[state]], { name: rowName(entry) }),
+      label: chooses && state === 'free' ? rowName(entry) : fillBlanks(words.value[ROW_LABEL[state]], { name: rowName(entry) }),
       mark: state === 'free' ? undefined : words.value[ROW_MARK[state]],
-      pressable: state === 'free' || state === 'held',
+      pressable: chooses || state !== 'kept',
     }
   }),
 )
 
 function press(entry: Row, state: RowState) {
-  if (state === 'held' && entry.heldAs) props.colors.remove?.(entry.heldAs)
+  if (props.colors.choose) props.colors.choose(entry.hex, entry.code)
+  else if (state === 'held' && entry.heldAs) props.colors.remove?.(entry.heldAs)
   else if (state === 'free' && props.colors.add(entry.hex, entry.code) === 'added') emit('added', entry.hex)
 }
 </script>
 
 <template>
-  <div class="bead-color-list" role="group" :aria-label="words.label" data-testid="bead-colors">
+  <div class="bead-color-list" :class="{ 'bead-color-list--low': low }" role="group" :aria-label="words.label" data-testid="bead-colors">
     <AppNote v-if="colors.state.value === 'loading'" role="status">{{ words.loading }}</AppNote>
     <AppNote v-else-if="colors.state.value === 'failed'" role="alert" data-testid="bead-colors-failed">{{ words.failed }}</AppNote>
     <div v-else class="bead-color-list__layout">
@@ -95,7 +101,7 @@ function press(entry: Row, state: RowState) {
             <button
               type="button"
               class="bead-color-list__row"
-              :class="{ 'bead-color-list__row--held': !!entry.heldAs, 'bead-color-list__row--stays': state === 'kept' }"
+              :class="{ 'bead-color-list__row--held': !!entry.heldAs, 'bead-color-list__row--stays': !pressable }"
               :aria-disabled="pressable ? undefined : 'true'"
               :aria-label="label"
               data-testid="bead-color"
@@ -226,6 +232,19 @@ function press(entry: Row, state: RowState) {
   .bead-color-list__report {
     align-self: flex-end;
   }
+}
+
+/* No container, so the wide form never comes. Four a row, fewer where one would be too narrow for a code's name. */
+.bead-color-list--low {
+  container: none;
+  margin-top: 0;
+}
+
+.bead-color-list--low .bead-color-list__rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--replace-row-min), (100% - 3 * var(--space-8)) / 4), 1fr));
+  gap: var(--space-2) var(--space-8);
+  max-height: var(--replace-list-height);
 }
 
 .bead-color-list__item {

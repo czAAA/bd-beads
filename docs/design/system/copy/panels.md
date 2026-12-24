@@ -79,7 +79,7 @@ The Project panel's canvas section says which layer it sets while a Frame is on 
 English follows the audit's proposal (UX-018); the other languages are proposals for review with the build.
 
 
-## Colors used and Beads needed's rows (ticket 1469, approved 2026-12-24, not yet in the app: tickets 1470, 1471)
+## Colors used and Beads needed's rows (ticket 1469, approved 2026-12-24, Colors used in the app since ticket 1470, Beads needed's rows not yet: ticket 1471)
 
 The Project panel's Colors used and the column headings it shares with Beads needed (ProjectPanel and BeadsNeeded cards), then each row's name. A row that has been replaced takes Convert image's existing row name, "{hex} to {name}, {count} beads", with the old color's name first. "Replace" (the third heading) and "Replace {name}" (the row's button) are in `colors.md`; "Show all colors ({count})" is an existing string. The other languages are proposals for review with the build.
 

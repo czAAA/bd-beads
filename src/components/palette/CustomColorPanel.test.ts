@@ -86,6 +86,20 @@ describe('CustomColorPanel, the Custom color picker (ticket 449)', () => {
     expect(slider(wrapper).attributes('aria-valuenow')).toBe('91')
   })
 
+  it('settles on a color when the wheel is let go, not while it moves, and at each step of a key (ticket 1470)', async () => {
+    const wrapper = mountPanel('#ff0000')
+    const settled = () => wrapper.emitted('settle')?.length ?? 0
+    await wheel(wrapper).trigger('pointerdown', { button: 0, pointerId: 1, clientX: 10, clientY: 0 })
+    await wheel(wrapper).trigger('pointermove', { pointerId: 1, clientX: 20, clientY: 0 })
+    expect(settled()).toBe(0)
+    await wheel(wrapper).trigger('pointerup', { pointerId: 1 })
+    expect(settled()).toBe(1)
+    await wheel(wrapper).trigger('keydown', { key: 'ArrowRight' })
+    await slider(wrapper).trigger('keydown', { key: 'ArrowLeft' })
+    expect(settled()).toBe(3)
+    expect(wrapper.emitted('settle')!.at(-1)).toEqual([hexField(wrapper).element.value])
+  })
+
   it('reads the wheel by the angle and the distance of the press', async () => {
     const wrapper = mountPanel('#ffffff')
     wheel(wrapper).element.getBoundingClientRect = () => new DOMRect(0, 0, 200, 200)

@@ -132,6 +132,19 @@ export const colors: ColorsTranslations = {
       },
     },
   },
+  replaceColor: {
+    title: 'Reemplazar {name}',
+    searchMore: 'Buscar más',
+    putBack: 'Devuelve las cuentas a como estaban',
+    replace: 'Reemplazar',
+    pressChoice: 'Qué hace al pulsar un color',
+    replaced: { one: '{count} cuenta reemplazada', many: '{count} de cuentas reemplazadas', other: '{count} cuentas reemplazadas' },
+  },
+  colorsUsed: {
+    heading: 'Colores usados',
+    colorColumn: 'Color',
+    rowName: { one: '{name}, {count} cuenta', many: '{name}, {count} de cuentas', other: '{name}, {count} cuentas' },
+  },
   replaceBead: {
     selectLabel: 'Reemplazar cuenta',
     confirmTitle: '¿Reemplazar la cuenta?',

@@ -135,6 +135,19 @@ export const colors: ColorsTranslations = {
       },
     },
   },
+  replaceColor: {
+    title: 'Замяніць {name}',
+    searchMore: 'Знайсці яшчэ',
+    putBack: 'Верне бісерынкі, як было',
+    replace: 'Замяніць',
+    pressChoice: 'Што робіць націск на колер',
+    replaced: { one: 'Заменена {count} бісерынка', few: 'Заменены {count} бісерынкі', many: 'Заменена {count} бісерынак', other: 'Заменена {count} бісерынкі' },
+  },
+  colorsUsed: {
+    heading: 'Выкарыстаныя колеры',
+    colorColumn: 'Колер',
+    rowName: { one: '{name}, {count} бісерынка', few: '{name}, {count} бісерынкі', many: '{name}, {count} бісерынак', other: '{name}, {count} бісерынкі' },
+  },
   replaceBead: {
     selectLabel: 'Замяніць бісер',
     confirmTitle: 'Замяніць бісер?',

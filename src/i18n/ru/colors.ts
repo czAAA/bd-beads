@@ -135,6 +135,19 @@ export const colors: ColorsTranslations = {
       },
     },
   },
+  replaceColor: {
+    title: 'Заменить {name}',
+    searchMore: 'Найти ещё',
+    putBack: 'Вернёт бисеринки, как было',
+    replace: 'Заменить',
+    pressChoice: 'Что делает нажатие на цвет',
+    replaced: { one: 'Заменена {count} бисеринка', few: 'Заменены {count} бисеринки', many: 'Заменено {count} бисеринок', other: 'Заменено {count} бисеринки' },
+  },
+  colorsUsed: {
+    heading: 'Использованные цвета',
+    colorColumn: 'Цвет',
+    rowName: { one: '{name}, {count} бисеринка', few: '{name}, {count} бисеринки', many: '{name}, {count} бисеринок', other: '{name}, {count} бисеринки' },
+  },
   replaceBead: {
     selectLabel: 'Заменить бисер',
     confirmTitle: 'Заменить бисер?',

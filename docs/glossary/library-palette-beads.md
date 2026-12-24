@@ -54,11 +54,11 @@ _Avoid_: color scheme, fixed palette
 _Avoid_: legend letter, symbol, code (a code is a Bead color's maker code)
 
 **Edit palette**:
-A mode of the Palette in the color popover, entered with the pencil in its head row (shown while the Palette has a color) and left with the pencil again, Escape, closing the popover, or removing the last color. While it lasts, every swatch carries a large × (the default colors too, ticket 1226) and a click (or Enter, Space, Delete, Backspace on a focused one) asks to remove that color instead of choosing it, and Add another color and Pick color from canvas are disabled. Dragging a swatch to another slot of its section still works. Each section's label line is its drag handle (Alt+Up and Alt+Down by keyboard) and carries **Remove section**, which asks first, naming how many colors leave and the beads painted in them; one Undo toast puts the section and its beads back. Every removal is guarded by a confirmation.
+A mode of the Palette in the color popover, entered with the pencil in its head row (shown while the Palette has a color) and left with the pencil again, Escape, closing the popover, or removing the last color. While it lasts, **Replace | Remove** over the swatches sets what a press on one does instead of choosing it (ticket 1470). Under Replace, chosen on entering, every swatch carries the Replace color sign and a press opens Replace color for it. Under Remove every swatch carries a × (the default colors too, ticket 1226) and a press asks to remove that color. Delete and Backspace on a focused swatch ask to remove it under either. Add another color and Pick color from canvas are disabled. Dragging a swatch to another slot of its section still works. Each section's label line is its drag handle (Alt+Up and Alt+Down by keyboard) and carries **Remove section**, which asks first, naming how many colors leave and the beads painted in them; one Undo toast puts the section and its beads back. Every removal is guarded by a confirmation.
 _Avoid_: manage colors, delete mode
 
 **Colors used**:
-The Project panel's list of the colors its beads have, on the Canvas and in every Frame together, each with its code and count (decided 2026-12-24; not built yet: ticket 1470). It counts sketches and spare copies too and gives no weight, so it is no shopping list: that is a Frame's Beads needed.
+The Project panel's list of the colors its beads have, on the Canvas and in every Frame together, each with its code, its count and Replace color (decided 2026-12-24; built by ticket 1470). It counts sketches and spare copies too and gives no weight, so it is no shopping list: that is a Frame's Beads needed.
 _Avoid_: Beads needed (one Frame's), Palette (which also holds colors no bead has)
 
 **Bead**:

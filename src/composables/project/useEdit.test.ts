@@ -208,6 +208,32 @@ describe('useEdit', () => {
     })
   })
 
+  describe('a held exempt change (ticket 1470)', () => {
+    const wear = (color: string) => (project: Project) => paintAt(project, [inside(0, 0)], color)
+
+    it('lands at once each time, is one Undo step once settled, and leaves the Frame\'s session alone', () => {
+      const ctx = editHarness(base)
+      expect(ctx.editing.holdExempt(wear('#aaaaaa'))).toEqual({ kind: 'applied' })
+      expect(ctx.editing.holdExempt(wear('#bbbbbb'))).toEqual({ kind: 'applied' })
+      expect(beadColorAt(ctx.project, inside(0, 0).row, inside(0, 0).column)).toBe('#bbbbbb')
+      expect(ctx.resetAfterFrameChange).not.toHaveBeenCalled()
+      expect(ctx.history.canUndo.value).toBe(false)
+
+      ctx.editing.settle()
+      ctx.history.onUndo()
+      expect(beadColorAt(ctx.project, inside(0, 0).row, inside(0, 0).column)).toBeNull()
+      expect(ctx.history.canUndo.value).toBe(false)
+    })
+
+    it('is an Undo step when only the Palette changed', () => {
+      const ctx = editHarness(base)
+      ctx.editing.holdExempt((project) => ({ ...project, palette: project.palette.slice(1) }))
+      ctx.editing.settle()
+      ctx.history.onUndo()
+      expect(ctx.project.palette).toEqual(base.palette)
+    })
+  })
+
   describe('an exempt edit', () => {
     it('Delete all clears finished rows too, as one Undo step', () => {
       const painted = paint(moveToRow(base, 1, frameIdIn(base)), inside(1, 0))

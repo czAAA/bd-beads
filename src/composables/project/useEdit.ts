@@ -6,7 +6,7 @@ import { restoreSnapshot, snapshotOf, type UndoEntry } from '../../domain/undoSn
 import { sameBeads, sameLayers } from '../../domain/layerBeads'
 import { frameOf, layerOf, type Layered, firstFrameId, withLastEdited } from '../../domain/layerRecord'
 import { sameMirrorBar } from '../../domain/mirror'
-import { withColorsInPalette } from '../../domain/paletteEdits'
+import { samePalette, withColorsInPalette } from '../../domain/paletteEdits'
 import type { FrameRef, Layer } from '../../domain/grid'
 import type { Project } from '../../domain/project'
 import type { Technique } from '../../domain/weave'
@@ -14,8 +14,8 @@ import type { ReplaceOptions } from './useProjectLibrary'
 import type { FlowDeps } from '../shell/flowDeps'
 
 // ADR 0036: drawing applies the row lock silently, and a no-op is no step; frame goes through changeFrame, which
-// refuses, and the session resets after; exempt (Delete all, Replace Bead, Rotate Frame, whose passes turn with its
-// beads) has no guards.
+// refuses, and the session resets after; exempt (Delete all, Replace Bead, Replace color, Rotate Frame, whose passes
+// turn with its beads) has no guards.
 type EditKind = 'drawing' | 'frame' | 'exempt'
 
 export interface EditCommands {
@@ -111,11 +111,28 @@ export function useEdit(deps: EditDeps) {
     if (!project) {
       return { kind: 'unchanged' }
     }
-    return applyFrame(project, command(project), () => {
-      if (held?.id === project.id) return
-      settle()
-      held = { id: project.id, baseline: snapshotOf(project) }
-    })
+    return applyFrame(project, command(project), () => holdFrom(project))
+  }
+
+  /** `hold` for an exempt change (Replace color). */
+  function holdExempt(command: EditCommands['exempt']): EditOutcome {
+    const project = editable()
+    if (!project) {
+      return { kind: 'unchanged' }
+    }
+    const made = command(project)
+    if (made === project) {
+      return { kind: 'unchanged' }
+    }
+    holdFrom(project)
+    deps.replaceProject(withLastEdited(project, made))
+    return { kind: 'applied' }
+  }
+
+  function holdFrom(project: Project) {
+    if (held?.id === project.id) return
+    settle()
+    held = { id: project.id, baseline: snapshotOf(project) }
   }
 
   /** `before` takes the Undo step or holds it. The Frame changed is then the Last edited Frame. */
@@ -138,7 +155,7 @@ export function useEdit(deps: EditDeps) {
     const was = held
     held = undefined
     const project = deps.currentProject()
-    if (was && project?.id === was.id && !sameLayers(project, was.baseline)) {
+    if (was && project?.id === was.id && !(sameLayers(project, was.baseline) && samePalette(project, was.baseline))) {
       step(was.baseline, project)
     }
   }
@@ -201,7 +218,7 @@ export function useEdit(deps: EditDeps) {
     }
   }
 
-  return { edit, hold, settle, beginStroke, strokeStep, endStroke, cancelStroke, restore }
+  return { edit, hold, holdExempt, settle, beginStroke, strokeStep, endStroke, cancelStroke, restore }
 }
 
 export type Edit = ReturnType<typeof useEdit>

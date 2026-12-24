@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
-import { catalogOfColor, loadCatalogWhen, loadCatalogsOf, useBeadColorsList } from '../../composables/palette/useBeadColors'
+import { computed, nextTick, ref, useId, watch } from 'vue'
+import { useBeadColorsList } from '../../composables/palette/useBeadColors'
+import { useColorLabels } from '../../composables/palette/useColorLabels'
+import { useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import { useRovingFocus } from '../../composables/ui/useRovingFocus'
 import { useMoveColor, useMoveSection, usePalette, usePaletteLetters, useRecentColors, useRemoveAddedColor, useRemoveSection } from '../../composables/tools/usePalette'
 import { useSwatchDrag } from '../../composables/tools/useSwatchDrag'
 import { CUSTOM_COLORS, PALETTE_SHORTCUTS, RECENT_SHORTCUTS, catalogName, isAddedColorId, type PaletteColor } from '../../domain/palette'
-import { codeName, colorLabel } from '../../i18n/colorLabel'
 import { useI18n } from '../../i18n/useI18n'
 import AppNote from '../ui/AppNote.vue'
 import AppSwatch from '../ui/AppSwatch.vue'
 import IconButton from '../ui/IconButton.vue'
+import SegmentedControl from '../ui/form/SegmentedControl.vue'
 import PickColorButton from './PickColorButton.vue'
 import SwatchLetterField from './SwatchLetterField.vue'
 import { useClosePopoverOnPick } from '../shell/pickContext'
@@ -46,9 +48,7 @@ const closePanel = useClosePopoverOnPick()
 
 // A swatch picked from the Bead's Color catalog is named from it, so the catalog loads once one is held.
 const beadColors = useBeadColorsList()
-loadCatalogWhen(beadColors, () => colors.value.some((color) => !!color.code))
-loadCatalogsOf(beadColors, () => colors.value)
-const labelOf = (color: PaletteColor) => colorLabel(t.value, color, catalogOfColor(beadColors, color))
+const { labelOf, codeNameOf, replaceLabelOf } = useColorLabels(() => colors.value)
 function approximateOf(color: PaletteColor): boolean | undefined {
   if (!color.code) return undefined
   return beadColors?.swatches.value.find((swatch) => swatch.code === color.code)?.approximate
@@ -59,6 +59,19 @@ const roving = useRovingFocus(gridEl, { selector: '.palette-picker__swatch' })
 const removeAdded = useRemoveAddedColor()
 const removeSection = useRemoveSection()
 const moveSection = useMoveSection()
+
+/** What a press on a color does in Edit palette: Replace again each time the mode is entered. */
+const replaceColor = useReplaceColor()
+const pressDoes = ref<'replace' | 'remove'>('replace')
+watch(() => props.editing, () => (pressDoes.value = 'replace'))
+const pressChoiceId = useId()
+const pressChoices = computed(() => [
+  { value: 'replace' as const, label: t.value.replaceColor.replace },
+  { value: 'remove' as const, label: t.value.palette.removeConfirmButton },
+])
+const replaces = computed(() => !!props.editing && !!replaceColor && pressDoes.value === 'replace')
+const removes = computed(() => !!props.editing && !!removeAdded && !replaces.value)
+const swatchMark = computed(() => (replaces.value ? 'replace-color' : removes.value ? 'close' : undefined))
 
 const paletteLetters = usePaletteLetters()
 const letterOf = (color: PaletteColor) => paletteLetters?.letters.value[color.hex]
@@ -136,20 +149,26 @@ async function nudge(slot: number, by: number) {
 }
 
 /** Choosing a swatch ends the visit to the colour popover, so it closes. */
-function pick(colorId: string) {
+function pick(color: PaletteColor) {
   if (drag.consumeDrag()) return
-  if (props.editing) {
-    remove(colorId)
+  if (replaces.value) {
+    closePanel()
+    replaceColor?.open(color.hex, 'edit-palette')
     return
   }
-  emit('select', colorId)
+  if (props.editing) {
+    remove(color.id)
+    return
+  }
+  emit('select', color.id)
   closePanel()
 }
 
-/** In Edit palette it is the removal it would ask for. */
+/** In Edit palette it is what a press would do. */
 function swatchLabel(color: PaletteColor, slot: number): string {
   const suffix = approximateOf(color) ? t.value.palette.beadColors.approximateSuffix : ''
-  if (props.editing && removeAdded) return fillBlanks(t.value.palette.removeSwatch, { hex: color.hex })
+  if (replaces.value) return replaceLabelOf(color)
+  if (removes.value) return fillBlanks(t.value.palette.removeSwatch, { hex: color.hex })
   const name = isAddedColorId(color.id) ? labelOf(color).text + suffix : `${t.value.palette.colorLabel} ${slot + 1}, ${labelOf(color).text}${suffix}`
   const letter = lettersShown.value ? letterOf(color) : undefined
   return letter ? fillBlanks(t.value.palette.swatchLetter, { name, letter }) : name
@@ -180,6 +199,10 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
     @keydown="onGridKeydown"
     @focusin="letterRoving.onFocusin"
   >
+    <div v-if="editing && replaceColor && removeAdded">
+      <span :id="pressChoiceId" hidden>{{ t.replaceColor.pressChoice }}</span>
+      <SegmentedControl v-model="pressDoes" :options="pressChoices" :labelledby="pressChoiceId" data-testid="palette-press-choice" />
+    </div>
     <section
       v-for="(section, sectionIndex) in sections"
       :key="section.id"
@@ -223,13 +246,15 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
           <AppSwatch
             :color="color.hex"
             :label="swatchLabel(color, slot)"
-            :tooltip-name="color.code ? codeName(t, color, catalogOfColor(beadColors, color)) : undefined"
+            :tooltip-name="replaces ? replaceLabelOf(color) : color.code ? codeNameOf(color) : undefined"
+            :tooltip-body="replaces ? labelOf(color).text : undefined"
             :selected="color.id === selectedColorId"
             :approximate="approximateOf(color)"
             :recent="isRecent(color)"
             :hotkey="PALETTE_SHORTCUTS[RECENT_SHORTCUTS + slot] ? `Shift+${PALETTE_SHORTCUTS[RECENT_SHORTCUTS + slot]!.keyLabel}` : undefined"
             :letter="lettersShown ? letterOf(color) : undefined"
-            :removable="editing && !!removeAdded"
+            :mark="swatchMark"
+            :role="swatchMark ? 'action' : undefined"
             class="palette-picker__swatch"
             :class="{
               'palette-picker__swatch--dragging': drag.draggingFrom.value === slot,
@@ -239,7 +264,7 @@ function onSwatchKeydown(event: KeyboardEvent, colorId: string, position: number
             :tabindex="roving.tabIndexFor(isStop(color.id, slot))"
             data-testid="palette-swatch"
             :data-color-id="color.id"
-            @select="pick(color.id)"
+            @select="pick(color)"
             @pointerdown="drag.onPointerDown($event, slot)"
             @keydown="onSwatchKeydown($event, color.id, slot)"
           />

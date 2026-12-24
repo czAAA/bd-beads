@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { effectScope, ref } from 'vue'
 import { usePinchPan } from './usePinchPan'
 
-function setup(zoom = 1, drawnAt?: number, nextFrame?: (run: () => void) => void) {
+function setup(zoom = 1, drawnAt?: number, nextFrame?: (run: () => void) => void, holdsFinger?: () => boolean) {
   const el = document.createElement('div')
   document.body.append(el)
   // The area drawn larger by CSS zoom (ticket 1071), its box from (40, 20) on screen.
@@ -16,7 +16,8 @@ function setup(zoom = 1, drawnAt?: number, nextFrame?: (run: () => void) => void
   })
   const cancelStroke = vi.fn()
   const endTwist = vi.fn()
-  effectScope().run(() => usePinchPan(ref(el), { zoom: () => state.zoom, pinch, cancelStroke, endTwist, nextFrame }))
+  const fingerTapped = vi.fn()
+  effectScope().run(() => usePinchPan(ref(el), { zoom: () => state.zoom, pinch, cancelStroke, endTwist, nextFrame, holdsFinger, fingerTapped }))
 
   const heard: string[] = []
   const child = document.createElement('div')
@@ -30,7 +31,7 @@ function setup(zoom = 1, drawnAt?: number, nextFrame?: (run: () => void) => void
   }
   /** The turns the steps so far asked for: none until the twist engages. */
   const turns = () => pinch.mock.calls.map(([step]) => (step as { turn?: number }).turn)
-  return { state, pinch, cancelStroke, endTwist, heard, fire, turns }
+  return { state, pinch, cancelStroke, endTwist, fingerTapped, heard, fire, turns }
 }
 
 describe('usePinchPan', () => {
@@ -54,6 +55,28 @@ describe('usePinchPan', () => {
     t.fire('pointerup', 1, 5, 10)
     t.fire('pointerdown', 3, 5, 5)
     expect(t.heard).toEqual(['pointerdown', 'pointerdown'])
+  })
+
+  it('keeps a lone finger from the surface while something open holds it, and tells of its lift', () => {
+    const t = setup(1, undefined, undefined, () => true)
+    t.fire('pointerdown', 1, 10, 10)
+    t.fire('pointermove', 1, 20, 10)
+    expect(t.fingerTapped).not.toHaveBeenCalled()
+    t.fire('pointerup', 1, 20, 10)
+    expect(t.heard).toEqual([])
+    expect(t.fingerTapped).toHaveBeenCalledOnce()
+  })
+
+  it('still pinches with a held finger, which is then no tap', () => {
+    const t = setup(1, undefined, undefined, () => true)
+    t.fire('pointerdown', 1, 10, 10)
+    t.fire('pointerdown', 2, 110, 10)
+    t.fire('pointermove', 2, 210, 10)
+    expect(t.pinch).toHaveBeenCalled()
+    t.fire('pointerup', 2, 210, 10)
+    t.fire('pointerup', 1, 10, 10)
+    expect(t.heard).toEqual([])
+    expect(t.fingerTapped).not.toHaveBeenCalled()
   })
 
   it('zooms with the spread of the fingers', () => {

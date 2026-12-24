@@ -11,6 +11,10 @@ interface PinchPanDeps {
   cancelStroke: () => void
   /** Every finger is up. `anchor` is where they last were, a point of the viewport. */
   endTwist: (anchor: Scroll) => void
+  /** Something open over the Canvas takes a lone finger: the drawing hears none, and only a pinch still works. */
+  holdsFinger?: () => boolean
+  /** Such a finger lifted with no pinch. */
+  fingerTapped?: () => void
   /** The page's `requestAnimationFrame` when left out; where there is none the twist follows the fingers one for
    * one. */
   nextFrame?: (run: () => void) => void
@@ -49,6 +53,7 @@ function shortest(degrees: number): number {
 export function usePinchPan(scrollEl: Ref<HTMLElement | null>, deps: PinchPanDeps) {
   const touches = new Map<number, Scroll>()
   let gesturing = false
+  let held = false
   let twisting = false
   let startSpread = 0
   let startZoom = 1
@@ -88,6 +93,7 @@ export function usePinchPan(scrollEl: Ref<HTMLElement | null>, deps: PinchPanDep
   function onDown(event: PointerEvent) {
     if (event.pointerType !== 'touch') return
     touches.set(event.pointerId, ownPoint(scrollEl.value, event))
+    if (touches.size === 1) held = deps.holdsFinger?.() ?? false
     if (touches.size === 2) {
       if (!gesturing) {
         deps.cancelStroke()
@@ -101,15 +107,15 @@ export function usePinchPan(scrollEl: Ref<HTMLElement | null>, deps: PinchPanDep
       lastMid = midpoint(a, b)
       lastAngle = angle(a, b)
     }
-    if (gesturing) event.stopPropagation()
+    if (gesturing || held) event.stopPropagation()
   }
 
   function onMove(event: PointerEvent) {
     const known = touches.get(event.pointerId)
     if (!known) return
     Object.assign(known, ownPoint(scrollEl.value, event))
+    if (gesturing || held) event.stopPropagation()
     if (!gesturing) return
-    event.stopPropagation()
     if (touches.size < 2) return
 
     const [a, b] = firstTwo()
@@ -137,7 +143,7 @@ export function usePinchPan(scrollEl: Ref<HTMLElement | null>, deps: PinchPanDep
       gesturing = false
       twisting = false
       deps.endTwist(lastMid)
-    }
+    } else if (touches.size === 0 && held && event.type === 'pointerup') deps.fingerTapped?.()
   }
 
   function attach(el: HTMLElement) {

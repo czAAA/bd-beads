@@ -12,6 +12,7 @@ import ConvertImageWizard from '../import/ConvertImageWizard.vue'
 import LibraryPage from '../project/LibraryPage.vue'
 import HoldHairline from '../tools/HoldHairline.vue'
 import RadialToolbox from '../tools/RadialToolbox.vue'
+import ReplaceColorStrip from '../palette/ReplaceColorStrip.vue'
 import ToolPill from '../tools/ToolPill.vue'
 import MarginPhone from './MarginPhone.vue'
 import MarginRails from './MarginRails.vue'
@@ -119,6 +120,7 @@ const {
   backgroundFlow,
   penInput,
   replaceBead,
+  replaceColor,
 } = useCanvasContext()
 
 const { installedApart } = useInstallApp()
@@ -655,6 +657,7 @@ const drawingStyle = computed(() => {
             v-if="activeProject"
             v-model:position="shownPillPosition"
             v-model:popover-open="toolPill.toolPillPopoverOpen"
+            :away="!!replaceColor.replacing && shownPillPosition === 'bottom'"
             :mirror-on="mirror.on"
             :mirror-marking="mirror.marking"
             :picking="picking"
@@ -819,6 +822,8 @@ const drawingStyle = computed(() => {
             @key="onFrameKey($event, id)"
           />
         </div>
+
+        <ReplaceColorStrip v-if="replaceColor.replacing" :key="replaceColor.replacing.color.id" :replacing="replaceColor.replacing" />
       </component>
     </div>
   </div>

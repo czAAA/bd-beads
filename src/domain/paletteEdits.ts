@@ -32,6 +32,13 @@ export function withColorsInPalette(project: Project): Project {
   return palette === project.palette ? project : { ...project, palette, paletteLetters: lettersOfPalette(palette, project.paletteLetters) }
 }
 
+/** The swatches in their order, their codes and their letters. */
+export function samePalette(a: PaletteFields, b: PaletteFields): boolean {
+  const same = (x: object = {}, y: object = {}) => x === y || JSON.stringify(Object.entries(x).sort()) === JSON.stringify(Object.entries(y).sort())
+  return same(a.palette, b.palette) && same(a.paletteCodes, b.paletteCodes) && same(a.paletteLetters, b.paletteLetters)
+}
+type PaletteFields = Pick<Project, 'palette' | 'paletteCodes' | 'paletteLetters'>
+
 /** A color that had the letter takes this one's; the very same Project when nothing changes. */
 export function setSwatchLetter(project: Project, hex: string, letter: string): Project {
   const changed = project.paletteLetters && withLetter(project.paletteLetters, hex, letter)
