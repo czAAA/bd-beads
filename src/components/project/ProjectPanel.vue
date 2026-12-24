@@ -9,6 +9,9 @@ import type { OpacityStep } from '../../domain/referenceImage'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useI18n } from '../../i18n/useI18n'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
+import { colorsUsed } from '../../domain/colorBeads'
+import { useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
+import ReplaceColorTable from '../palette/ReplaceColorTable.vue'
 import ExportRows from '../canvas/ExportRows.vue'
 import ProjectFrames from './ProjectFrames.vue'
 import PanelItem from '../shell/PanelItem.vue'
@@ -64,6 +67,10 @@ const clear = controlAction('clear-project')
 /** Folded every time the panel opens and kept nowhere. */
 const exportOpen = ref(false)
 const exportRowsId = useId()
+const replaceColor = useReplaceColor()
+const colorsOpen = ref(false)
+const colorsId = useId()
+const colorCount = computed(() => colorsUsed(props.project).length)
 
 const canvas = computed(() => layerSettingsOf(props.project, 'canvas'))
 /** With a Frame on the Canvas the header says it sets the Canvas outside it. */
@@ -113,6 +120,12 @@ const canvasSummary = computed(() => layerSummary(t.value, canvas.value))
     />
 
     <div class="project-panel__rows" data-testid="project-rows">
+      <template v-if="replaceColor && colorCount > 0">
+        <PanelItem icon="palette" :value="String(colorCount)" :expanded="colorsOpen" :aria-controls="colorsId" data-testid="project-colors-used" @select="colorsOpen = !colorsOpen">{{ t.colorsUsed.heading }}</PanelItem>
+        <div v-if="colorsOpen" :id="colorsId" role="group" :aria-label="t.colorsUsed.heading">
+          <ReplaceColorTable :project="project" />
+        </div>
+      </template>
       <PanelItem icon="settings" :expanded="exportOpen" :aria-controls="exportRowsId" data-testid="project-export" @select="exportOpen = !exportOpen">{{ t.frame.exportSettings }}</PanelItem>
       <div v-if="exportOpen" :id="exportRowsId" class="project-panel__export" role="group" :aria-label="t.frame.exportSettings" data-testid="project-export-rows">
         <ExportRows scope="settings" :project="project" @save-maker-name="emit('save-maker-name', $event)" />

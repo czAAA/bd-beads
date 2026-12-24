@@ -31,6 +31,7 @@ import { useRotateSelectionFlow } from '../tools/useRotateSelectionFlow'
 import { useRotateFrameFlow } from '../tools/useRotateFrameFlow'
 import { useRotateCanvasFlow } from '../canvas/useRotateCanvasFlow'
 import { useFitFlow } from '../canvas/useFitFlow'
+import { swallowNextClick } from '../ui/swallowNextClick'
 import { hasOpenLayer } from '../ui/useOverlayLayer'
 import { scopeRoom, useShellScope } from '../ui/shellScope'
 import { useDocumentTitle } from './useDocumentTitle'
@@ -66,6 +67,7 @@ import { useSavedProjectConfirms } from '../project/useSavedProjectConfirms'
 import { useDeleteProjectFlow } from '../project/useDeleteProjectFlow'
 import { useSafeStart } from '../project/useSafeStart'
 import { useRemoveColorFlow } from '../palette/useRemoveColorFlow'
+import { provideReplaceColor, useReplaceColorFlow } from '../palette/useReplaceColorFlow'
 import { useReplaceBeadFlow } from '../palette/useReplaceBeadFlow'
 import { useRowOps } from '../project/useRowOps'
 import { useRowInView } from '../canvas/useRowInView'
@@ -462,6 +464,18 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   provideMoveColor(moveColor)
 
+  const replaceColor = useReplaceColorFlow({
+    ...flowDeps,
+    holdExempt: editing.holdExempt,
+    settle: editing.settle,
+    onUndo,
+    readOnly: () => openElsewhere.value,
+    selectedColorId,
+    selectColor: onCustomColorAdded,
+  })
+  provideReplaceColor(replaceColor)
+  watch(appPage.page, replaceColor.close)
+
   /** A Custom color that is about to paint a cell joins the Palette on its first use. */
   function onPaintColorUsed(hex: string, code?: PaletteCode) {
     if (selectedColorId.value) return
@@ -547,6 +561,11 @@ function wireAppShell(services: Services, options: ShellOptions) {
     cancelStroke: () => {
       dropPress()
       radialToolbox.endHold()
+    },
+    holdsFinger: () => replaceColor.replacing.value !== undefined,
+    fingerTapped: () => {
+      swallowNextClick()
+      replaceColor.close()
     },
     endTwist,
   })
@@ -1054,7 +1073,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     canvas: {
       t,
       locale,
-      ...handFlows({ appPage, backgroundFlow, canvasPointer, canvasView, convertImage, deleteProject, exportFlow, feedback, fitFlow, frameFlow, gesture, importFile, mirror, overlays, paintStroke, penInput, pictureBar, pillTileNames, radialToolbox, referenceImage, removeLine, replaceBead, rotateCanvasFlow, rotateFrameFlow, rowOps, safeStart, saveReminder, selectModes, shelfFlow, sinceFile, spacePan, toastFlow, toolAndColor, toolPill, undoHistory }),
+      ...handFlows({ appPage, backgroundFlow, canvasPointer, canvasView, convertImage, deleteProject, exportFlow, feedback, fitFlow, frameFlow, gesture, importFile, mirror, overlays, paintStroke, penInput, pictureBar, pillTileNames, radialToolbox, referenceImage, removeLine, replaceBead, replaceColor, rotateCanvasFlow, rotateFrameFlow, rowOps, safeStart, saveReminder, selectModes, shelfFlow, sinceFile, spacePan, toastFlow, toolAndColor, toolPill, undoHistory }),
       readClipboardImage: services.readClipboardImage,
       onClosePage: closePage,
       activeProject,

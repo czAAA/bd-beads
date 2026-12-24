@@ -76,7 +76,7 @@ ADR 0103's sections and the one Add another color (PaletteSwatches card). A cata
 | Remove section {section} | Убрать раздел {section} | Прибрати розділ {section} | Прыбраць раздзел {section} | 移除 {section} 分组 | Quitar la sección {section} | Usuń sekcję {section} |
 | Remove the {section} colors? (its confirmation's title; Custom colors keeps "Remove all custom colors?") | Убрать цвета {section}? | Прибрати кольори {section}? | Прыбраць колеры {section}? | 移除 {section} 的颜色？ | ¿Quitar los colores de {section}? | Usunąć kolory {section}? |
 
-## Replace color (ticket 1469, approved 2026-12-24, not yet in the app: tickets 1470 to 1473)
+## Replace color (ticket 1469, approved 2026-12-24, in the app since ticket 1470; the Selection's colors not yet: ticket 1471)
 
 The Replace color strip, Edit palette's Replace | Remove and the toast (ReplaceColor and PaletteSwatches cards). The heading's bead count is the app's own "{count} beads"; Close, Undo, Custom color, Bead colors and "Palette colors" are existing strings; "Replace color" itself is in `tools.md`. The owner approved the English; the other languages are proposals for review with the build. A "—" is a plural form the language doesn't have.
 

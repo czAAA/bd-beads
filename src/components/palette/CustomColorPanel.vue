@@ -25,6 +25,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   take: [hex: string]
   add: [hex: string]
+  /** The wheel or the slider was let go, or moved a step by a key. */
+  settle: [hex: string]
   /** Opened and untouched: nothing to take. */
   leave: []
   cancel: []
@@ -113,6 +115,7 @@ function dragOn(el: () => HTMLElement | undefined, apply: (event: PointerEvent, 
     },
     up(event: PointerEvent) {
       el()?.releasePointerCapture?.(event.pointerId)
+      emit('settle', hex.value)
     },
   }
 }
@@ -156,6 +159,7 @@ function onWheelKey(event: KeyboardEvent) {
   if (!next) return
   event.preventDefault()
   setHs(next.h, next.s)
+  emit('settle', hex.value)
 }
 
 function onSliderKey(event: KeyboardEvent) {
@@ -165,6 +169,7 @@ function onSliderKey(event: KeyboardEvent) {
   if (!direction) return
   event.preventDefault()
   setHsv({ ...hsv.value, v: hsv.value.v + direction * by })
+  emit('settle', hex.value)
 }
 
 const wheelStyle = computed(() => ({

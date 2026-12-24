@@ -139,6 +139,22 @@ export const colors = {
       } satisfies Record<Finish, string>,
     },
   },
+  replaceColor: {
+    /** {name} is the color's code, or its hex. */
+    title: 'Replace {name}',
+    searchMore: 'Search more',
+    /** The old color's Tooltip, once another was chosen. */
+    putBack: 'Puts the beads back',
+    replace: 'Replace',
+    /** Names the choice of Replace or Remove in Edit palette. */
+    pressChoice: 'What a press on a color does',
+    replaced: { one: '{count} bead replaced', other: '{count} beads replaced' },
+  },
+  colorsUsed: {
+    heading: 'Colors used',
+    colorColumn: 'Color',
+    rowName: { one: '{name}, {count} bead', other: '{name}, {count} beads' },
+  },
   replaceBead: {
     selectLabel: 'Replace bead',
     confirmTitle: 'Replace bead?',

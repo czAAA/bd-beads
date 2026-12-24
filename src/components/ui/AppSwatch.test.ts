@@ -62,12 +62,12 @@ describe('AppSwatch', () => {
     await wrapper.get('.swatch').trigger('pointerenter', { pointerType: 'mouse' })
     await wrapper.get('.swatch__chip').trigger('focusin')
 
-    expect(wrapper.find('.swatch__remove').exists()).toBe(false)
+    expect(wrapper.find('.swatch__sign').exists()).toBe(false)
   })
 
-  it('shows a centered × picture when removable, with the chip as the only button', async () => {
-    const wrapper = mount(AppSwatch, { props: { ...props, removable: true, selected: true } })
-    const mark = wrapper.get('.swatch__remove')
+  it('shows a centered × picture when a press removes, with the chip as the only button', async () => {
+    const wrapper = mount(AppSwatch, { props: { ...props, mark: 'close', role: 'action', selected: true } })
+    const mark = wrapper.get('.swatch__sign')
 
     expect(mark.element.tagName).toBe('SPAN')
     expect(mark.attributes('aria-hidden')).toBe('true')
@@ -78,16 +78,16 @@ describe('AppSwatch', () => {
   })
 
   it('draws the × black on a light swatch and white on a dark one, in any theme', () => {
-    const dark = mount(AppSwatch, { props: { ...props, color: '#1a1a1a', removable: true } })
-    const light = mount(AppSwatch, { props: { ...props, color: '#fafafa', removable: true } })
+    const dark = mount(AppSwatch, { props: { ...props, color: '#1a1a1a', mark: 'close' } })
+    const light = mount(AppSwatch, { props: { ...props, color: '#fafafa', mark: 'close' } })
 
-    expect(dark.get('.swatch__remove').classes()).toContain('swatch__mark--light')
-    expect(light.get('.swatch__remove').classes()).toContain('swatch__mark--dark')
+    expect(dark.get('.swatch__sign').classes()).toContain('swatch__mark--light')
+    expect(light.get('.swatch__sign').classes()).toContain('swatch__mark--dark')
   })
 
   it('fades in the ×, and not under reduced motion', () => {
     const css = readFileSync(resolve(__dirname, 'AppSwatch.vue'), 'utf8')
-    expect(css).toMatch(/\.swatch__remove \{[^}]*animation: swatch-remove-in var\(--duration-fast\)/)
-    expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.swatch__remove \{\s*animation: none/)
+    expect(css).toMatch(/\.swatch__sign \{[^}]*animation: swatch-sign-in var\(--duration-fast\)/)
+    expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.swatch__sign \{\s*animation: none/)
   })
 })

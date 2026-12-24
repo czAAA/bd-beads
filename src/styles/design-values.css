@@ -107,6 +107,13 @@
   --palette-swatch-min: 27px;
   --palette-popover-width: 23rem;
   --add-color-popover-width: 35.5rem;
+  --replace-swatch: 2.316rem;
+  --replace-rule: 24px;
+  --replace-tabs-width: 17rem;
+  --replace-list-height: 13rem;
+  --replace-row-min: 15rem; /* The strip's Bead colors rows are four a row, fewer where each would be narrower. */
+  --replace-columns: minmax(0, 1fr) 56px 60px; /* The color, its beads, Replace. */
+  --replace-columns-narrow: minmax(0, 1fr) 56px 1.875rem;
   --feedback-message-height: 7.5rem;
   --feedback-note-height: 4.5rem;
   --feedback-screenshot-preview: 3.5rem;

@@ -27,6 +27,9 @@
       .bead-chip__swatch,
       .convert-preview__box,
       .found-color__swatch,
+      .replace-strip__old,
+      .replace-strip__swatch,
+      .replace-table__swatch,
       .project-thumbnail,
       .empty-canvas__board,
       .loading__bead
@@ -61,6 +64,7 @@
   }
 
   html:root .palette-picker__swatch[aria-pressed='true'],
+  html:root .replace-strip__swatch[aria-pressed='true'],
   html:root .custom-color-picker--selected {
     outline: 2px solid Highlight;
     outline-offset: 2px;

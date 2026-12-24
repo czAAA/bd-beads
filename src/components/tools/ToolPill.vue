@@ -43,6 +43,8 @@ const props = withDefaults(defineProps<{
   /** Newest first, the chosen one left out. */
   recentsInPill: readonly string[]
   popoverOpen: boolean
+  /** The Replace color strip lies over its place along the bottom. */
+  away?: boolean
   selectedColorId?: string
   customColor?: string
   /** A phone's expanded Frame: the pill fills its place and is not moved. */
@@ -210,6 +212,7 @@ watch(
   <div
     ref="layerEl"
     class="tool-pill-layer"
+    :class="{ 'tool-pill-layer--away': away }"
     :style="flank && { '--pill-flank-left': `${flank.left}px`, '--pill-flank-right': `${flank.right}px` }"
     data-testid="tool-pill-layer"
   >
@@ -383,6 +386,10 @@ watch(
 </template>
 
 <style scoped>
+.tool-pill-layer--away {
+  visibility: hidden;
+}
+
 /* Transparent to pointers; only the pill takes them. */
 .tool-pill-layer {
   --pill-tile: calc(var(--pill-thickness) - 2 * var(--space-4));

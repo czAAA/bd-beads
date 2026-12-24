@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import PalettePicker from './PalettePicker.vue'
 import { BUILT_IN_COLORS, addedColorId, defaultPaletteIds } from '../../domain/palette'
 import { ru } from '../../i18n/ru'
+import { replaceColorHarness } from '../../testUtils/replaceColorHarness'
 import { mountWithPalette } from '../../testUtils/paletteHost'
 import { provideRecentColors } from '../../composables/tools/usePalette'
 import { fillBlanks } from '../../domain/fillBlanks'
@@ -149,7 +150,7 @@ describe('PalettePicker', () => {
       const { wrapper, requestRemove } = mountWithPalette(PalettePicker, defaultPaletteIds(), { editing: true })
       const first = wrapper.get('[data-testid="palette-swatch"]')
 
-      expect(wrapper.findAll('[data-testid="palette-swatch-remove"]')).toHaveLength(BUILT_IN_COLORS.length)
+      expect(wrapper.findAll('[data-testid="palette-swatch-close"]')).toHaveLength(BUILT_IN_COLORS.length)
       expect(first.attributes('aria-disabled')).toBeUndefined()
       await first.trigger('click')
       expect(requestRemove).toHaveBeenCalledWith(BUILT_IN_COLORS[0]!.id)
@@ -159,7 +160,7 @@ describe('PalettePicker', () => {
     it('leaves the swatches without a × outside the mode', () => {
       const wrapper = mount(PalettePicker)
 
-      expect(wrapper.find('[data-testid="palette-swatch-remove"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="palette-swatch-close"]').exists()).toBe(false)
       expect(wrapper.find('[data-testid="palette-section-handle"]').exists()).toBe(false)
     })
 
@@ -169,6 +170,25 @@ describe('PalettePicker', () => {
       expect(swatch.attributes('aria-label')).toBe(fillBlanks(ru.palette.removeSwatch, { hex: '#123456' }))
       await swatch.trigger('click')
       expect(requestRemove).toHaveBeenCalledWith(added)
+    })
+
+    it('starts on Replace, whose press opens the Replace color menu, and asks for the removal under Remove (ticket 1470)', async () => {
+      const { flow } = replaceColorHarness()
+      const open = vi.spyOn(flow, 'open').mockImplementation(() => {})
+      const { wrapper, requestRemove } = mountWithPalette(PalettePicker, [...defaultPaletteIds(), added], { editing: true }, { replaceColor: flow })
+      const swatch = () => wrapper.get(`[data-color-id="${added}"]`)
+
+      expect(wrapper.findAll('[data-testid="palette-swatch-replace-color"]')).toHaveLength(BUILT_IN_COLORS.length + 1)
+      expect(swatch().attributes('aria-label')).toBe(fillBlanks(ru.replaceColor.title, { name: '#123456' }))
+      await swatch().trigger('click')
+      expect(open).toHaveBeenCalledWith('#123456', 'edit-palette')
+      expect(requestRemove).not.toHaveBeenCalled()
+
+      await wrapper.findAll('[data-testid="palette-press-choice"] button')[1]!.trigger('click')
+      expect(wrapper.find('[data-testid="palette-swatch-replace-color"]').exists()).toBe(false)
+      await swatch().trigger('click')
+      expect(requestRemove).toHaveBeenCalledWith(added)
+      expect(open).toHaveBeenCalledOnce()
     })
   })
 
@@ -253,7 +273,7 @@ describe('PalettePicker, Swatch letters (ticket 1092)', () => {
     const { wrapper } = mountWithPalette(PalettePicker, [...defaultPaletteIds(), added], { editing: true }, { letters: ref(true) })
 
     expect(wrapper.findAll('[data-testid="swatch-letter"]')).toHaveLength(BUILT_IN_COLORS.length + 1)
-    expect(wrapper.findAll('[data-testid="palette-swatch-remove"]')).toHaveLength(BUILT_IN_COLORS.length + 1)
+    expect(wrapper.findAll('[data-testid="palette-swatch-close"]')).toHaveLength(BUILT_IN_COLORS.length + 1)
     // The letter is on its button, not on the swatch, whose × is the picture of what a press there does.
     expect(lettersOf(wrapper)).toEqual([])
     expect(wrapper.get('[data-testid="swatch-letter"]').attributes('aria-label')).toBe(fillBlanks(ru.palette.changeLetter, { letter: 'A', name: ru.colorNames.black }))

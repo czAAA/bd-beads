@@ -6,10 +6,16 @@ import { touch, type Project } from './project'
 
 /** Folded beads count too. */
 export function beadsInColors(project: Layered, hexes: ReadonlySet<string>): number {
-  return project.layers.reduce((count, layer) => {
-    const folded = 'folded' in layer && layer.folded ? beadsIn(layer.folded, hexes).length : 0
-    return count + beadsIn(layer.beads, hexes).length + folded
-  }, 0)
+  return beadMapsOf(project).reduce((count, beads) => count + beadsIn(beads, hexes).length, 0)
+}
+
+const beadMapsOf = (project: Layered): BeadMap[] => project.layers.flatMap((layer) => ('folded' in layer && layer.folded ? [layer.beads, layer.folded] : [layer.beads]))
+
+/** Colors used: the Canvas and every Frame together, Folded beads too, as Replace color changes them. Most used first. */
+export function colorsUsed(project: Layered): { hex: string; count: number }[] {
+  const counts = new Map<string, number>()
+  for (const beads of beadMapsOf(project)) forEachBead(beads, (_row, _column, color) => counts.set(color, (counts.get(color) ?? 0) + 1))
+  return [...counts].map(([hex, count]) => ({ hex, count })).sort((a, b) => b.count - a.count || a.hex.localeCompare(b.hex))
 }
 
 /** Folded beads too, so none comes back in that color when the Frame grows. The same Project when none is painted in
@@ -28,14 +34,14 @@ export function withBeadsBackIn(project: Project, before: Layered, hexes: Readon
   })
 }
 
-function beadsIn(beads: BeadMap, hexes: ReadonlySet<string>): BeadChange[] {
+export function beadsIn(beads: BeadMap, hexes: ReadonlySet<string>): BeadChange[] {
   const found: BeadChange[] = []
   forEachBead(beads, (row, column, color) => hexes.has(color) && found.push({ row, column, color }))
   return found
 }
 
 /** The same Project when nothing changes. Folded beads left empty are dropped, as a Frame without any holds none. */
-function withLayerBeads(project: Project, change: (beads: BeadMap, layerId: string, folded: boolean) => BeadMap): Project {
+export function withLayerBeads(project: Project, change: (beads: BeadMap, layerId: string, folded: boolean) => BeadMap): Project {
   let changed = false
   const layers = project.layers.map((layer, index) => {
     const beads = change(layer.beads, layer.id, false)

@@ -9,6 +9,8 @@ import { useI18n } from '../i18n/useI18n'
 import { fillBlanks } from '../domain/fillBlanks'
 import whatsNewNote from '../data/releaseNotes/2026-11-17-1047.json'
 import BeadColorList from './palette/BeadColorList.vue'
+import ReplaceColorStrip from './palette/ReplaceColorStrip.vue'
+import ReplaceColorTable from './palette/ReplaceColorTable.vue'
 import ProjectsLibrary from './project/ProjectsLibrary.vue'
 import StarterGallery from './project/StarterGallery.vue'
 import StarterSetup from './project/StarterSetup.vue'
@@ -37,6 +39,8 @@ import ConvertStepInfoDialog from './import/ConvertStepInfoDialog.vue'
 import { flatColorsPicture, goToStep, pictureSet } from '../testUtils/convertPicture'
 import { addedColorId, createPalette, defaultPaletteIds } from '../domain/palette'
 import { provideBeadColors, type BeadColors } from '../composables/palette/useBeadColors'
+import { provideReplaceColor } from '../composables/palette/useReplaceColorFlow'
+import { OLD, replaceColorHarness, TEAL } from '../testUtils/replaceColorHarness'
 import { provideMoveSection, providePalette, provideRemoveAddedColor, provideRemoveSection } from '../composables/tools/usePalette'
 import { starterById } from '../domain/starters'
 import type { ColorCatalog } from '../domain/colorCatalog'
@@ -76,7 +80,24 @@ const ColorPopoverSectionsHost = defineComponent({
     provideRemoveAddedColor(() => {})
     provideRemoveSection(() => {})
     provideMoveSection(() => {})
+    provideReplaceColor(replaceColorHarness().flow)
     return () => h(ColorPopoverHost)
+  },
+})
+
+/** The Replace color strip and the Project panel's Colors used, open on its row and already pressed (ticket 1470). */
+const ReplaceColorHost = defineComponent({
+  setup() {
+    const { flow, harness } = replaceColorHarness()
+    provideReplaceColor(flow)
+    const chooser = beadColors('ready')
+    provideBeadColors({ ...chooser, chooser, chooseBead: () => {}, resetChooser: () => {} } as unknown as BeadColors)
+    flow.open(OLD, 'colors-used')
+    flow.choose(TEAL)
+    return () => [
+      h('div', { style: { width: '320px' }, 'data-testid': 'panel-dropdown' }, [h(ReplaceColorTable, { project: harness.project })]),
+      flow.replacing.value && h('div', { style: { position: 'relative', height: '640px', '--strip-height': '0px' } }, [h(ReplaceColorStrip, { replacing: flow.replacing.value })]),
+    ]
   },
 })
 
@@ -274,6 +295,8 @@ const CASES: FitCase[] = [
       root.querySelector<HTMLElement>('[data-testid="add-color-tabs"] [data-value="custom"]')?.click()
     },
   ],
+  ['Replace color', ReplaceColorHost as Component, {}],
+  ['Replace color (Search more)', ReplaceColorHost as Component, {}, (root: HTMLElement) => press(root, 'replace-strip-search')],
   ['ToastRegion', Toasts, {}],
   ['ToastRegion (Update ready list open)', Toasts, {}, (root) => root.querySelector<HTMLElement>('[data-testid="update-counts"] [data-testid="toast-second-action"]')?.click()],
   ['Save failed notice', SaveFailedNotice, {}],
