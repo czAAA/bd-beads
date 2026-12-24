@@ -8,6 +8,28 @@ Sizes are this design system's px (1/16 rem in the app). Angles are degrees cloc
 
 ## What it holds (ticket 1064)
 
+**Twelve items (approved 2026-12-24, not yet in the app: ticket 1472; ReplaceColor card).** The ring gains **Replace color**, with the `replace-color` icon at 22. The text of this card describes the eleven in the app; what changes is here:
+- **Opened on a bead,** a tap on it closes the ring and opens the Replace color strip for that bead's color, the whole Project its scope, with a Selection present too. It is a press, not a toggle. Its name over the ring is "Replace color" and the bead's hex, and its accessible name "Replace color, {hex}".
+- **Opened on an empty position** (off the grid, or over the Reference image alone) it is shown and **off**, in the off look of States below, with no dot: its name over the ring reads **"No color to replace here"** alone, and its accessible name is "Replace color, no color to replace here". Pick color from Canvas stays on, as before.
+- **Slices are even, 30° each** (at 84 from the centre the tiles stand 43 apart, and every slice still holds a `touch-target` circle). **Dividers** at **75°, 105°, 255° and 285°**.
+
+| Item | Tile's centre | Slice |
+|---|---|---|
+| Redo | 90° | 30° |
+| Shelf | 120° | 30° |
+| Eraser | 150° | 30° |
+| Select | 180° | 30° |
+| Fill | 210° | 30° |
+| Paint | 240° | 30° |
+| Undo | 270° | 30° |
+| Pick color from Canvas | 300° | 30° |
+| Recent 1 | 330° | 30° |
+| Recent 2 | 0° | 30° |
+| Recent 3 | 30° | 30° |
+| Replace color | 60° | 30° |
+
+One action at each end of the colours, the recents in the middle.
+
 Eleven items, the same eleven everywhere, each always in its place:
 
 - **Tools**, with the Tool pill's icons and in its order: Paint, Fill, Select, Eraser.
