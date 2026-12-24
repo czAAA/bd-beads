@@ -2,7 +2,7 @@ import { defineComponent, h, onMounted, ref } from 'vue'
 import RadialToolbox from '../components/tools/RadialToolbox.vue'
 import { RADIAL_PLACES, RADIAL_REACH, RADIAL_RING } from '../domain/radialToolbox'
 
-/** Pick color from Canvas is the ring's longest name. */
+/** Pick color's is the ring's longest name, on a bead or off one: `pressedColor` says which. */
 export const NamedRing = defineComponent({
   inheritAttrs: false,
   setup(_, { attrs }) {

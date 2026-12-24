@@ -73,7 +73,7 @@ describe('RadialToolbox near a screen edge (ticket 1076)', () => {
     const scale = edge / RADIAL_ROOM.edge
     const screen = { width: window.innerWidth, height: window.innerHeight }
     const center = radialCenterOnScreen(pressed, screen, { side: RADIAL_ROOM.side * scale, top: RADIAL_ROOM.top * scale })
-    // The item with the longest name: Pick color from Canvas with the bead's hex after it.
+    // The item with the longest name.
     const moved = await mountAt(NamedRing, { ...props, center }, { locale: 'longest', width })
     const problems: string[] = []
     for (const part of ['radial-toolbox', 'radial-name']) {

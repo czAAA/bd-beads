@@ -53,6 +53,7 @@ export const colors: ColorsTranslations = {
     previewLabel: 'Color nuevo',
     addToPalette: 'Añadir {hex} a la paleta',
     pickFromCanvasLabel: 'Elegir color del lienzo',
+    pickThisColorLabel: 'Elegir este color',
     removed: 'Color quitado de la paleta.',
     removeSwatch: 'Quitar {hex} de la paleta',
     editPalette: 'Editar paleta',

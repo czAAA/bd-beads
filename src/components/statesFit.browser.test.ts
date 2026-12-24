@@ -258,6 +258,9 @@ const CASES: FitCase[] = [
     // Without its name the ring has no text to measure.
     if (!root.querySelector('[data-testid="radial-name"]')) throw new Error('the ring shows no name')
   }],
+  ['RadialToolbox (opened on a bead)', NamedRing, { open: true, center: { x: 160, y: 300 }, activeTool: 'paint', canUndo: true, canRedo: false, recents: ['#1f77b4'], pressedColor: '#e63746' }, (root: HTMLElement) => {
+    if (!root.querySelector('.radial-toolbox__name-meta')) throw new Error('the ring shows no color after the name')
+  }],
   ['ColorPopover', ColorPopoverHost as Component, {}],
   ['ColorPopover (sections, Edit palette)', ColorPopoverSectionsHost as Component, {}, (root: HTMLElement) => press(root, 'color-popover-edit')],
   ['ColorPopover (Add another color, Bead colors)', ColorPopoverSectionsHost as Component, {}, (root: HTMLElement) => press(root, 'add-color-button')],

@@ -36,20 +36,20 @@ export interface PickColorDeps extends Pick<FlowDeps, 'currentProject'> {
 export function usePickColor(deps: PickColorDeps) {
   let reading: { blob: Blob; pixels: Promise<PixelData | undefined> } | undefined
 
-  /** The bead you see, on the Canvas or in the Frame. Returns whether a colour was taken. */
+  /** The bead you see, on the Canvas or in the Frame. A colour taken ends the pick. Returns whether one was. */
   function takeColorAt(row: number, column: number, layer?: Layer): boolean {
     const project = deps.currentProject()
     const hex = project ? beadColorAt(project, row, column, layer) : null
     if (!hex) return false
     deps.onSelectCustomColor(hex)
+    deps.picking.value = false
     return true
   }
 
   /** On an empty position, takes the picture's colour under it once it is read. Nothing there keeps the pick armed. */
   function pickColorAt(row: number, column: number, layer?: Layer): void {
     if (!deps.picking.value) return
-    if (takeColorAt(row, column, layer)) deps.picking.value = false
-    else void takePictureColorAt(row, column, layer)
+    if (!takeColorAt(row, column, layer)) void takePictureColorAt(row, column, layer)
   }
 
   /** Noted until it lifts: a press the Radial toolbox takes picks nothing. */
@@ -123,5 +123,5 @@ export function usePickColor(deps: PickColorDeps) {
     void deps.beadColors?.load()
   })
 
-  return { pressPick, liftPick, dropPick }
+  return { pressPick, liftPick, dropPick, takeColorAt }
 }

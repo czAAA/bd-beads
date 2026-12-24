@@ -63,6 +63,19 @@ describe('the Radial toolbox', () => {
     await paint(6)
     expect(beadColor(wrapper, 6)).toBe(first)
 
+    // Opened on a bead, it takes that bead's colour at once, and ends a pick that was waiting (ticket 1468).
+    await rightClickBead(wrapper, 40)
+    await pick('pick-color')
+    await rightClickBead(wrapper, 5)
+    await pick('pick-color')
+    expect(ring(wrapper).isVisible()).toBe(false)
+    expect(wrapper.findComponent(ProjectSurface).props('tools')?.picking).toBe(false)
+    await paint(7)
+    expect(beadColor(wrapper, 7)).toBe('#1d3557')
+    await rightClickBead(wrapper, 40)
+    await pick('undo')
+    expect(beadColor(wrapper, 7)).toBeNull()
+
     await rightClickBead(wrapper, 40)
     await pick('undo')
     expect(beadColor(wrapper, 6)).toBeNull()

@@ -53,6 +53,7 @@ export const colors: ColorsTranslations = {
     previewLabel: 'Новий колір',
     addToPalette: 'Додати {hex} до палітри',
     pickFromCanvasLabel: 'Взяти колір з полотна',
+    pickThisColorLabel: 'Взяти цей колір',
     removed: 'Колір видалено з палітри.',
     removeSwatch: 'Прибрати {hex} з палітри',
     editPalette: 'Змінити палітру',

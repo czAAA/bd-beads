@@ -22,6 +22,8 @@ const props = defineProps<{
   /** In the Tool pill's order; a missing one keeps its place and is off. */
   recents: readonly string[]
   picking?: boolean
+  /** Of the bead the ring was opened on: Pick color takes it at once. Without it, it arms the pick. */
+  pressedColor?: string
   /** A press that opens the ring where it lands (a right click or a hold on the Canvas) goes through with the ring
    * still open, and the Canvas closes it and opens it again there. */
   movesOn?: (event: PointerEvent) => boolean
@@ -51,8 +53,13 @@ const items = computed(() =>
     }
     const action = controlAction(place.id)
     const off = radialItemOff(place.id, props)
+    if (place.id === 'pick-color' && props.pressedColor) {
+      const name = t.value.palette.pickThisColorLabel
+      return { place, icon: action.icon, name, meta: props.pressedColor, label: `${name}, ${props.pressedColor}`, off, dot: props.pressedColor }
+    }
     const lit = 'tool' in place ? place.tool === props.activeTool : place.id === 'pick-color' ? !!props.picking : undefined
-    return { place, icon: action.icon, name: action.name(t.value), meta: undefined, off, lit }
+    const name = action.name(t.value)
+    return { place, icon: action.icon, name, meta: undefined, label: name, off, lit }
   }),
 )
 
@@ -179,7 +186,7 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
         <IconButton
           v-else
           variant="pill"
-          :label="item.name"
+          :label="item.label"
           :disabled="item.off"
           :selected="item.lit"
           :accent="!!item.lit"
@@ -188,6 +195,7 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
           :data-testid="`radial-${item.place.id}`"
         >
           <AppIcon v-if="item.icon" :name="item.icon" :size="22" />
+          <span v-if="item.dot" class="radial-toolbox__pick-dot" :style="{ backgroundColor: item.dot }" />
           <span class="radial-toolbox__slice" :style="{ clipPath: sliceShapes[item.place.id] }" />
         </IconButton>
       </span>
@@ -302,6 +310,18 @@ useOverlayLayer({ isOpen: () => props.open, root: () => rootEl.value, close: () 
 .radial-toolbox__swatch--missing {
   border: 1px dashed var(--line-strong);
   box-shadow: none;
+}
+
+/* In the tile's lower right corner, clear of the eyedropper's tip. */
+.radial-toolbox__pick-dot {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  box-sizing: border-box;
+  width: var(--radial-pick-dot);
+  height: var(--radial-pick-dot);
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--field-line);
 }
 
 .radial-toolbox__place--under :deep(.icon-btn:not(.icon-btn--selected)),

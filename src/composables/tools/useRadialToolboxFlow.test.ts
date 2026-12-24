@@ -36,6 +36,7 @@ function setup() {
     onUndo: vi.fn(),
     onRedo: vi.fn(),
     toggleColorPick: vi.fn(),
+    takeColorAt: vi.fn(() => true),
     onOpenShelf: vi.fn(),
   }
   return { project, readOnly, can, deps, ring: useRadialToolboxFlow(deps) }
@@ -118,15 +119,39 @@ describe('useRadialToolboxFlow (ticket 1064)', () => {
     expect(ring.open.value).toBe(true)
   })
 
-  it('Pick color from Canvas does what its button in the Palette does and closes the ring, wherever the ring was opened: on a bead, an empty position, the Frame\'s margin or off the beads (ticket 1089)', () => {
+  it('opened on a bead, on the Canvas or in the Frame, Pick color takes its colour at once and closes the ring, arming nothing (ticket 1468)', () => {
     const { ring, deps } = setup()
-    const places = [{ row: 2, column: 2 }, { row: 20, column: 20, layer: FRAME_ID }, { row: 0, column: 0 }, { row: 18, column: 18 }, undefined]
+    const inFrame = { row: 0, column: 0, layer: FRAME_ID }
+    for (const [position, color] of [[{ row: 2, column: 2 }, GREEN], [inFrame, RED]] as const) {
+      ring.openAt(AT, position)
+      expect(ring.pressedColor.value).toBe(color)
+      ring.pickColor()
+      expect(deps.takeColorAt).toHaveBeenLastCalledWith(position.row, position.column, 'layer' in position ? position.layer : undefined)
+      expect(ring.open.value).toBe(false)
+    }
+    expect(deps.toggleColorPick).not.toHaveBeenCalled()
+  })
+
+  it('opened on an empty position or off the beads, Pick color does what its button in the Palette does and closes the ring (tickets 1089, 1468)', () => {
+    const { ring, deps } = setup()
+    const places = [{ row: 0, column: 0 }, { row: 1, column: 1, layer: FRAME_ID }, undefined]
     for (const position of places) {
       ring.openAt(AT, position)
+      expect(ring.pressedColor.value).toBeUndefined()
       ring.pickColor()
       expect(ring.open.value).toBe(false)
     }
     expect(deps.toggleColorPick).toHaveBeenCalledTimes(places.length)
+    expect(deps.takeColorAt).not.toHaveBeenCalled()
+  })
+
+  it('follows the pressed bead while the ring is open: an Undo that takes the bead away leaves Pick color arming the pick (ticket 1468)', () => {
+    const { ring, deps, project } = setup()
+    ring.openAt(AT, { row: 2, column: 2 })
+    project.value = base
+    expect(ring.pressedColor.value).toBeUndefined()
+    ring.pickColor()
+    expect(deps.toggleColorPick).toHaveBeenCalledOnce()
   })
 
   describe('the hold (ticket 1065)', () => {

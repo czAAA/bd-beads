@@ -303,6 +303,7 @@
   --key-notch-ring: 0 0 0 var(--space-2) var(--elevated); /* With its 10px box, a notch 14px across. */
   --key-notch-layer: 1; /* Above its tile's focus ring, which stops short of the digit too. */
   --radial-swatch: 1.5rem;
+  --radial-pick-dot: 0.75rem;
   --mirror-bar-control: 24px;
   --mirror-bar-control-touch: 30px;
   --mirror-axis-width: 1.25px;
