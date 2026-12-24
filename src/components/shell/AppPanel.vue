@@ -406,9 +406,9 @@ onBeforeUnmount(() => {
 .app-panel--dropdown {
   z-index: var(--z-popover);
   width: var(--panel-width);
-  /* On a phone `panel-width` is wider than the screen, so this cap sets the width: the screen less the 8px gutter
-     the position keeps. */
-  max-width: calc(100vw - 2 * var(--frame-panel-gap));
+  /* On a phone `panel-width` is wider than the shell, so this cap sets the width: the shell (the page, or a demo
+     editor's box) less the 8px gutter the position keeps. */
+  max-width: calc(100cqw - 2 * var(--frame-panel-gap));
   padding: var(--space-8);
   border-radius: var(--radius-lg);
   animation: panel-in var(--duration-base) var(--ease-out);

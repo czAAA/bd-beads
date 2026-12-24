@@ -249,8 +249,8 @@ describe('BeadQuantities estimated weight (ticket 155)', () => {
       expect(wrapper.findAll('[data-testid="quantity-row"]')).toHaveLength(5)
     })
 
-    it('lists eight in the expanded sheet\'s band', () => {
-      expect(mount(BeadQuantities, { props: { project: withColors(9), place: 'band' } }).findAll('[data-testid="quantity-row"]')).toHaveLength(8)
+    it('lists six in the expanded sheet\'s band', () => {
+      expect(mount(BeadQuantities, { props: { project: withColors(9), place: 'band' } }).findAll('[data-testid="quantity-row"]')).toHaveLength(6)
     })
 
     it('lists three colors in the expanded rail, the rest under the same button', async () => {

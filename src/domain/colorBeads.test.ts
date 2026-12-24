@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { BeadMap } from './canvas'
 import { changeFrame } from './changeFrame'
 import { createProject } from './createProject'
-import { beadsInColors, colorsUsed, withBeadsBackIn, withoutBeadsIn } from './colorBeads'
+import { beadsInColors, withBeadsBackIn, withoutBeadsIn } from './colorBeads'
 import type { FrameLayer, Project } from './project'
 
 const RED = '#aa0000'
@@ -26,11 +26,6 @@ describe('the beads painted in some colors (ticket 1124)', () => {
     expect(beadsInColors(project, new Set([RED]))).toBe(3)
     expect(beadsInColors(project, new Set([RED, BLUE]))).toBe(4)
     expect(beadsInColors(project, new Set(['#123456']))).toBe(0)
-  })
-
-  it('lists the colors in use on every layer, most used first (ticket 1470)', () => {
-    expect(colorsUsed(project)).toEqual([{ hex: RED, count: 3 }, { hex: BLUE, count: 1 }])
-    expect(colorsUsed(base)).toEqual([])
   })
 
   it('takes them off every layer and the Folded beads, leaving the other colors', () => {

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-24",
+  "kind": "new",
+  "line": {
+    "en": "Replace a color in one Frame, from its Beads needed, or in a Selection, from the bar beside it",
+    "ru": "Замените цвет в одной рамке, в её списке «Нужно бисера», или в выделении, на панели рядом с ним",
+    "uk": "Замініть колір в одній рамці, у її списку «Потрібно бісеру», або у виділенні, на панелі поруч із ним",
+    "be": "Замяніце колер у адной рамцы, у яе спісе «Патрэбна бісеру», або ў вылучэнні, на панэлі побач з ім",
+    "zh": "可以只替换一个边框中的颜色（在其“所需珠子”中），或只替换选区中的颜色（在选区旁的工具栏上）",
+    "es": "Reemplaza un color en un solo marco, desde sus Cuentas necesarias, o en una selección, desde la barra junto a ella",
+    "pl": "Zamień kolor w jednej ramce, w jej „Potrzebnych koralikach”, albo w zaznaczeniu, na pasku obok niego"
+  }
+}

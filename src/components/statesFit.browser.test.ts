@@ -85,6 +85,17 @@ const ColorPopoverSectionsHost = defineComponent({
   },
 })
 
+/** Opened from the Selection bar, on two colors (ticket 1471). */
+const ReplaceSelectionHost = defineComponent({
+  setup() {
+    const { flow } = replaceColorHarness()
+    provideReplaceColor(flow)
+    provideBeadColors(beadColors('ready') as unknown as BeadColors)
+    flow.openSelection({ top: 0, left: 0, rows: 1, columns: 3 })
+    return () => flow.replacing.value && h('div', { style: { position: 'relative', height: '640px', '--strip-height': '0px' } }, [h(ReplaceColorStrip, { replacing: flow.replacing.value })])
+  },
+})
+
 /** The Replace color strip and the Project panel's Colors used, open on its row and already pressed (ticket 1470). */
 const ReplaceColorHost = defineComponent({
   setup() {
@@ -296,6 +307,7 @@ const CASES: FitCase[] = [
     },
   ],
   ['Replace color', ReplaceColorHost as Component, {}],
+  ["Replace color (a Selection's colors)", ReplaceSelectionHost as Component, {}],
   ['Replace color (Search more)', ReplaceColorHost as Component, {}, (root: HTMLElement) => press(root, 'replace-strip-search')],
   ['ToastRegion', Toasts, {}],
   ['ToastRegion (Update ready list open)', Toasts, {}, (root) => root.querySelector<HTMLElement>('[data-testid="update-counts"] [data-testid="toast-second-action"]')?.click()],

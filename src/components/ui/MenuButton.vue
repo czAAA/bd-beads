@@ -28,6 +28,10 @@ const props = withDefaults(
     popover?: boolean
     /** In place of the standard one: the popover then scrolls inside, at most the screen's height less 150px. */
     popoverWidth?: string
+    /** In px from the screen's top: a popover with a width of its own ends above it, moving up where it has to. */
+    floor?: number
+    /** The focus may leave the popover for what it opened, and it stays. */
+    stays?: boolean
     disabled?: boolean
     disabledBody?: string
   }>(),
@@ -41,6 +45,8 @@ const props = withDefaults(
     align: 'start',
     popover: false,
     popoverWidth: undefined,
+    floor: undefined,
+    stays: false,
     disabled: undefined,
     disabledBody: undefined,
   },
@@ -56,13 +62,14 @@ const listEl = ref<HTMLElement>()
 const buttonEl = ref<HTMLElement>()
 const listId = useId()
 // A popover with a width of its own is held inside the window's bottom edge, scrolling inside past it.
-const anchored = useAnchoredPosition(buttonEl, listEl, () => props.align, () => 'below', () => (props.popoverWidth ? window.innerHeight : undefined))
+const anchored = useAnchoredPosition(buttonEl, listEl, () => props.align, () => 'below', () => (props.popoverWidth ? (props.floor ?? window.innerHeight) : undefined), () => props.floor !== undefined)
+watch(() => props.floor, () => void anchored.place())
 
 /** Where `hold` keeps the popup, whatever its button does since. */
 const pinned = ref<Record<string, string>>()
 
 const listStyle = computed(() => {
-  const place = pinned.value ?? anchored.style.value
+  const place = (props.floor === undefined && pinned.value) || anchored.style.value
   if (!props.popoverWidth) return place
   const screen = 'calc(100dvh - 150px)'
   const room = anchored.roomBelow.value
@@ -144,7 +151,7 @@ function onButtonKeydown(event: KeyboardEvent) {
 }
 
 function onFocusOut(event: FocusEvent) {
-  if (props.popover && open.value && event.relatedTarget instanceof Node && !rootEl.value?.contains(event.relatedTarget)) close(false)
+  if (props.popover && !props.stays && open.value && event.relatedTarget instanceof Node && !rootEl.value?.contains(event.relatedTarget)) close(false)
 }
 
 function onListKeydown(event: KeyboardEvent) {

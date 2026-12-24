@@ -9,7 +9,7 @@ import type { OpacityStep } from '../../domain/referenceImage'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useI18n } from '../../i18n/useI18n'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import { colorsUsed } from '../../domain/colorBeads'
+import { colorsInScope } from '../../domain/replaceColor'
 import { useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import ReplaceColorTable from '../palette/ReplaceColorTable.vue'
 import ExportRows from '../canvas/ExportRows.vue'
@@ -70,7 +70,7 @@ const exportRowsId = useId()
 const replaceColor = useReplaceColor()
 const colorsOpen = ref(false)
 const colorsId = useId()
-const colorCount = computed(() => colorsUsed(props.project).length)
+const colorCount = computed(() => colorsInScope(props.project, 'project').length)
 
 const canvas = computed(() => layerSettingsOf(props.project, 'canvas'))
 /** With a Frame on the Canvas the header says it sets the Canvas outside it. */

@@ -498,6 +498,11 @@ export const CONTROLS: readonly ControlAction[] = [
       if (deps.activeProject()) deps.onSaveProjectFileAs()
     },
   },
+  unkeyed('replace-color', (t) => t.tools.replaceColorLabel, 'edit', {
+    icon: 'replace-color',
+    enabled: (deps: ControlDeps) => deps.selectionHasBeads(),
+    disabledBody: (t: Translations) => t.tooltips.replaceColorNoBeads,
+  }),
   unkeyed('fill-selection', (t) => t.tools.fillLabel, 'edit', {
     icon: 'fill-selection',
     body: (t) => t.tooltips.fillSelection,

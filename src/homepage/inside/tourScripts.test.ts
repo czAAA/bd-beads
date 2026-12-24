@@ -114,14 +114,14 @@ describe("What's inside's rows in the order they play (ticket 0830)", () => {
   it('closes the Mirror before the Starter gallery, the Mirror row left it on (Convert image plays between them since 0949)', async () => {
     const { hand, presses } = fakeHand()
     await TOUR_SCRIPTS.starters(hand)
-    expect(presses.slice(0, 6)).toEqual(['pill-tool-mirror', 'mirror-bar-close', 'margin-frame-tools', 'margin-frame-tools-remove', 'confirm-modal-confirm', 'strip-project'])
+    expect(presses.slice(0, 8)).toEqual(['pill-tool-mirror', 'mirror-bar-close', 'margin-frame-tools', 'margin-frame-tools-remove', 'confirm-modal-more', 'confirm-modal-choice-remove', 'confirm-modal-confirm', 'strip-project'])
     expect(presses).toContain('frame-from-starter')
   })
 
   it("starts the Reference image row by clearing the Starter's ring, and sets the cuff's Frame over its Frame with none removed (ticket 0831)", async () => {
     const { hand, presses } = fakeHand()
     await TOUR_SCRIPTS.reference(hand)
-    expect(presses.slice(0, 5)).toEqual(['margin-frame-tools', 'margin-frame-tools-remove', 'confirm-modal-confirm', 'pill-tool-select', 'context-bar-clear'])
+    expect(presses.slice(0, 7)).toEqual(['margin-frame-tools', 'margin-frame-tools-remove', 'confirm-modal-more', 'confirm-modal-choice-remove', 'confirm-modal-confirm', 'pill-tool-select', 'context-bar-clear'])
     expect(presses).toContain('context-bar-frame')
   })
 })

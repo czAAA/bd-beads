@@ -1,30 +1,43 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useColorLabels } from '../../composables/palette/useColorLabels'
-import { useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
-import { colorsUsed } from '../../domain/colorBeads'
+import { replacingFrom, useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
+import type { ColorCount } from '../../domain/colorBeads'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
+import type { FrameId } from '../../domain/grid'
 import { isAddedColorId, projectPalette, type PaletteColor } from '../../domain/palette'
 import type { Project } from '../../domain/project'
+import { colorsInScope } from '../../domain/replaceColor'
 import { pluralForm } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 import IconButton from '../ui/IconButton.vue'
 import { markOn } from '../ui/swatchMark'
 
-const props = defineProps<{ project: Project }>()
+type NeededColor = ColorCount & { weight?: string }
+
+// Colors used, every color in the Project; or, given `needed`, the rows of one Frame's Beads needed.
+const props = defineProps<{
+  project: Project
+  needed?: { frame: FrameId; colors: readonly NeededColor[] }
+  /** Along the expanded sheet's bottom: the rail's rows side by side, with no heading. */
+  band?: boolean
+}>()
 
 const { t, locale } = useI18n()
 const flow = useReplaceColor()
 const rootEl = ref<HTMLElement>()
-const replacing = computed(() => (flow?.replacing.value?.opener === 'colors-used' ? flow.replacing.value : undefined))
+const scope = computed(() => (props.needed ? { frame: props.needed.frame } : ('project' as const)))
+const replacing = computed(() => replacingFrom(flow, scope.value))
 
 /** While the strip is open the rows keep their order and count, whatever the beads become. */
 const listed = computed(() => replacing.value?.before ?? props.project)
 const palette = computed(() => projectPalette(listed.value))
-const colors = computed(() => colorsUsed(listed.value).map(({ hex, count }) => ({ count, color: palette.value.byHex(hex) ?? { id: hex, hex } })))
-const { labelOf, replaceLabelOf } = useColorLabels(() => [...colors.value.map(({ color }) => color), ...(replacing.value ? [replacing.value.worn] : [])])
+const colors = computed(() =>
+  (props.needed?.colors ?? colorsInScope(listed.value, 'project')).map(({ hex, count, weight }: NeededColor) => ({ count, weight, color: palette.value.byHex(hex) ?? { id: hex, hex } })),
+)
+const { labelOf, replaceLabelOf } = useColorLabels(() => [...colors.value.map(({ color }) => color), ...(replacing.value?.worn ? [replacing.value.worn] : [])])
 
 function linesOf(color: PaletteColor): { name: string; source?: string } {
   const { text } = labelOf(color)
@@ -33,9 +46,9 @@ function linesOf(color: PaletteColor): { name: string; source?: string } {
 }
 
 const rows = computed(() =>
-  colors.value.map(({ color, count }) => {
-    const open = replacing.value?.color.hex === color.hex
-    const became = open && replacing.value?.worn.id !== color.id ? replacing.value?.worn : undefined
+  colors.value.map(({ color, count, weight }) => {
+    const open = replacing.value?.color?.hex === color.hex
+    const became = open && replacing.value?.worn?.id !== color.id ? replacing.value?.worn : undefined
     const from = linesOf(color).name
     const lines = linesOf(became ?? color)
     const blanks: Record<string, string> = became ? { hex: from, name: lines.name } : { name: from }
@@ -44,6 +57,7 @@ const rows = computed(() =>
       open,
       became,
       ...lines,
+      weight: weight && `≈ ${weight}`,
       count: groupThousands(count, locale.value),
       letter: listed.value.paletteLetters?.[color.hex],
       becameLetter: became && replacing.value?.letters[became.hex],
@@ -55,7 +69,7 @@ const rows = computed(() =>
 /** Safari gives a clicked button no focus, and the strip gives focus back to what had it. */
 function open(event: MouseEvent, hex: string) {
   ;(event.target as Element).closest('button')?.focus()
-  flow?.open(hex, 'colors-used')
+  flow?.open(hex, props.needed ? 'beads-needed' : 'colors-used', scope.value)
 }
 
 // Closed, the row that opened the strip may be gone with its color: focus goes to the row of what the beads became.
@@ -63,21 +77,21 @@ watch(replacing, (now, was) => {
   if (now || !was) return
   void nextTick(() => {
     if (document.activeElement !== document.body) return
-    rootEl.value?.querySelector<HTMLElement>(`[data-hex="${was.worn.hex}"] button`)?.focus({ preventScroll: true })
+    rootEl.value?.querySelector<HTMLElement>(`[data-hex="${was.worn?.hex}"] button`)?.focus({ preventScroll: true })
   })
 })
 </script>
 
 <template>
-  <div ref="rootEl" class="replace-table" data-testid="colors-used-table">
-    <div class="replace-table__columns replace-table__heading" aria-hidden="true">
+  <div ref="rootEl" class="replace-table" :class="{ 'replace-table--band': band }" data-testid="colors-used-table">
+    <div v-if="!band" class="replace-table__columns replace-table__heading" aria-hidden="true">
       <span>{{ t.colorsUsed.colorColumn }}</span>
       <span class="replace-table__number">{{ t.convertImage.wizard.beadsColumn }}</span>
       <span class="replace-table__action replace-table__word">{{ t.replaceColor.replace }}</span>
     </div>
     <ul class="replace-table__rows">
       <li v-for="row in rows" :key="row.color.hex" class="replace-table__item" :class="{ 'replace-table__item--open': row.open }">
-        <div class="replace-table__columns replace-table__row" role="group" :aria-label="row.label" :data-hex="row.color.hex" data-testid="color-used">
+        <div class="replace-table__columns replace-table__row" role="group" :aria-label="row.label" :data-hex="row.color.hex" :data-testid="needed ? 'quantity-row' : 'color-used'">
           <span class="replace-table__color">
             <span class="replace-table__swatch" :class="`replace-table__swatch--${markOn(row.color.hex)}`" :style="{ backgroundColor: row.color.hex }" aria-hidden="true">{{ row.letter }}</span>
             <template v-if="row.became">
@@ -86,10 +100,14 @@ watch(replacing, (now, was) => {
             </template>
             <span class="replace-table__lines">
               <span class="replace-table__name" data-testid="color-used-name">{{ row.name }}</span>
-              <span v-if="row.source" class="replace-table__source">{{ row.source }}</span>
+              <span v-if="row.source || row.weight" class="replace-table__source">
+                <span v-if="row.source">{{ row.source }}</span>
+                <span v-if="row.source && row.weight" class="replace-table__dot"> · </span>
+                <span v-if="row.weight" class="replace-table__weight" data-testid="color-used-weight">{{ row.weight }}</span>
+              </span>
             </span>
           </span>
-          <span class="replace-table__number replace-table__count" data-testid="color-used-count">{{ row.count }}</span>
+          <span class="replace-table__number replace-table__count" :data-testid="needed ? `quantity-count-${row.color.id}` : 'color-used-count'">{{ row.count }}</span>
           <span class="replace-table__action">
             <IconButton
               variant="plain"
@@ -244,13 +262,57 @@ watch(replacing, (now, was) => {
   outline-offset: var(--focus-offset-lit);
 }
 
+.replace-table__weight {
+  white-space: nowrap;
+}
+
+/* Each row is as wide as the rail's, so it is laid out as one there. */
+.replace-table--band .replace-table__rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--replace-band-row-min)), 1fr));
+  column-gap: var(--space-12);
+}
+
+.replace-table--band .replace-table__item {
+  border-top: 1px solid var(--line-soft);
+}
+
+.replace-table--band .replace-table__columns {
+  grid-template-columns: var(--replace-columns-narrow);
+}
+
+.replace-table--band .replace-table__dot {
+  display: none;
+}
+
+.replace-table--band .replace-table__weight {
+  display: block;
+}
+
+.replace-table--band .replace-table__arrow {
+  margin-inline: calc(-1 * var(--space-4));
+}
+
 @container replace-table (width < 360px) {
   .replace-table__columns {
     grid-template-columns: var(--replace-columns-narrow);
   }
 
+  .replace-table__dot {
+    display: none;
+  }
+
+  .replace-table__weight {
+    display: block;
+  }
+
+  /* So a hex stays whole beside the two swatches. */
+  .replace-table__arrow {
+    margin-inline: calc(-1 * var(--space-4));
+  }
+
   .replace-table__word {
-    visibility: hidden;
+    display: none;
   }
 }
 </style>

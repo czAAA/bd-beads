@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import type { ReplaceOpener } from '../../composables/palette/useReplaceColorFlow'
+import type { ReplaceColorFlow, ReplaceOpener } from '../../composables/palette/useReplaceColorFlow'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { en } from '../../i18n/en'
 import { mountWithReplaceColor, NEW, OLD, replaceColorHarness, TEAL } from '../../testUtils/replaceColorHarness'
@@ -12,12 +12,12 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-function mountStrip(from: ReplaceOpener = 'edit-palette') {
+function mountStrip(from: ReplaceOpener = 'edit-palette', open = (flow: ReplaceColorFlow) => flow.open(OLD, from)) {
   const harness = replaceColorHarness()
   const opener = document.createElement('button')
   document.body.append(opener)
   opener.focus()
-  harness.flow.open(OLD, from)
+  open(harness.flow)
   wrapper = mountWithReplaceColor(ReplaceColorStrip, harness, () => harness.flow.replacing.value && { replacing: harness.flow.replacing.value })
   const color = (hex: string) => wrapper.get(`[data-testid="replace-strip-color"][data-hex="${hex}"]`)
   return { ...harness, opener, color, press: (hex: string) => color(hex).trigger('click') }
@@ -60,6 +60,8 @@ describe('ReplaceColorStrip (ticket 1470)', () => {
     { on: 'the Canvas by a finger, which may be the first of a pinch', testid: 'canvas-scroll', pointerType: 'touch', stays: true },
     { on: 'the zoom buttons', testid: 'canvas-strip-zoom', stays: true },
     { on: 'the panel it was opened from', testid: 'panel-dropdown', from: 'colors-used' as const, stays: true },
+    { on: 'the Frame popover it was opened from', testid: 'frame-popover', from: 'beads-needed' as const, stays: true },
+    { on: 'the Selection bar button it was opened from', testid: 'context-bar-replace-color', from: 'selection' as const, stays: true },
     { on: 'a panel it was not opened from', testid: 'panel-dropdown', stays: false },
   ])('a press on $on: stays open $stays', async ({ testid, pointerType = 'mouse', from, stays }) => {
     mountStrip(from)
@@ -81,5 +83,39 @@ describe('ReplaceColorStrip (ticket 1470)', () => {
     expect(palette()).toEqual([TEAL])
     expect(showToast).toHaveBeenCalledOnce()
     expect(document.activeElement).toBe(opener)
+  })
+})
+
+describe("the Selection's colors on the strip (ticket 1471)", () => {
+  const mountSelected = (columns: number) => mountStrip('selection', (flow) => flow.openSelection({ top: 0, left: 0, rows: 1, columns }))
+  const title = () => wrapper.get(`[id="${wrapper.get('[role="dialog"]').attributes('aria-labelledby')}"]`).text()
+  const chosen = () => wrapper.findAll('[data-testid="replace-strip-choice"] [role="radio"]').map((option) => option.attributes('aria-checked'))
+  const old = (hex: string) => wrapper.get(`[data-testid="replace-strip-choose"][data-hex="${hex}"]`)
+
+  it('starts on All, which a press gives one color, with no single way back', async () => {
+    const { press, canvas } = mountSelected(3)
+    expect(title()).toBe('Replace 2 colors')
+    expect(chosen()).toEqual(['true', 'false', 'false'])
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="replace-strip-all"]').element)
+    await press(TEAL)
+    expect(canvas()).toEqual({ 0: { 0: TEAL, 1: TEAL, 2: TEAL } })
+    expect(wrapper.find('[data-testid="palette-swatch-undo"]').exists()).toBe(false)
+  })
+
+  it('narrows to the color chosen, the heading and the count with it', async () => {
+    const { press, canvas } = mountSelected(3)
+    await old(TEAL).trigger('click')
+    expect(chosen()).toEqual(['false', 'false', 'true'])
+    expect(title()).toBe(fillBlanks(en.replaceColor.title, { name: TEAL.toUpperCase() }))
+    expect(wrapper.get('[data-testid="replace-strip-count"]').text()).toBe('1 bead')
+    await press(OLD)
+    expect(canvas()).toEqual({ 0: { 0: OLD, 1: OLD, 2: OLD } })
+    expect(wrapper.findAll('[data-testid="palette-swatch-undo"]')).toHaveLength(1)
+  })
+
+  it('has no choice for a single color', () => {
+    mountSelected(2)
+    expect(wrapper.find('[data-testid="replace-strip-choice"]').exists()).toBe(false)
+    expect(title()).toBe(fillBlanks(en.replaceColor.title, { name: OLD.toUpperCase() }))
   })
 })

@@ -142,12 +142,17 @@ export const colors = {
   replaceColor: {
     /** {name} is the color's code, or its hex. */
     title: 'Replace {name}',
+    /** The heading while a press replaces all of the Selection's colors. */
+    titleMany: { one: 'Replace {count} color', other: 'Replace {count} colors' },
     searchMore: 'Search more',
     /** The old color's Tooltip, once another was chosen. */
     putBack: 'Puts the beads back',
     replace: 'Replace',
     /** Names the choice of Replace or Remove in Edit palette. */
     pressChoice: 'What a press on a color does',
+    /** The first of the Selection's colors: every one of them. */
+    all: 'All',
+    colorsToReplace: 'Colors to replace',
     replaced: { one: '{count} bead replaced', other: '{count} beads replaced' },
   },
   colorsUsed: {

@@ -1,10 +1,12 @@
 import { inject, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
-import { beadsInColors } from '../../domain/colorBeads'
+import type { FrameId } from '../../domain/grid'
 import { sameLayers } from '../../domain/layerBeads'
 import { projectPalette, type Palette, type PaletteCode, type PaletteColor } from '../../domain/palette'
 import { samePalette } from '../../domain/paletteEdits'
 import type { Project } from '../../domain/project'
-import { replaceColor, type ReplaceScope } from '../../domain/replaceColor'
+import type { ColorCount } from '../../domain/colorBeads'
+import { colorsInScope, replaceColors, type NewColor, type ReplaceScope } from '../../domain/replaceColor'
+import type { Selection } from '../../domain/selection'
 import type { SwatchLetters } from '../../domain/swatchLetters'
 import { plural } from '../../i18n/plural'
 import type { FlowDeps } from '../shell/flowDeps'
@@ -21,21 +23,26 @@ export interface ReplaceColorFlowDeps extends Pick<FlowDeps, 'currentProject' | 
 }
 
 /** What opened the menu, so it shows itself lit and closes the menu when pressed again. */
-export type ReplaceOpener = 'edit-palette' | 'colors-used'
+export type ReplaceOpener = 'edit-palette' | 'colors-used' | 'beads-needed' | 'selection'
 
 /** One visit to the Replace color menu. */
 export interface Replacing {
-  color: PaletteColor
   scope: ReplaceScope
   opener: ReplaceOpener
   /** The Project it opened on, which every press starts from again. */
   before: Project
-  /** The beads that change. */
+  /** The colors it can replace, each with its beads: a Selection's, most used first, else the one it opened on. */
+  colors: { color: PaletteColor; count: number }[]
+  /** The one a press replaces; none while it replaces them all. */
+  color?: PaletteColor
+  /** The beads a press changes. */
   count: number
-  /** What the beads wear now: `color` until another is chosen. */
-  worn: PaletteColor
+  /** What those beads wear now: `color` until another is chosen, none where they differ. */
+  worn?: PaletteColor
   offered: Palette
   letters: SwatchLetters
+  /** By hex, what each color was last given: each keeps its own until the menu closes. */
+  given: ReadonlyMap<string, NewColor>
 }
 
 export function useReplaceColorFlow(deps: ReplaceColorFlowDeps) {
@@ -47,30 +54,58 @@ export function useReplaceColorFlow(deps: ReplaceColorFlowDeps) {
   function open(hex: string, opener: ReplaceOpener, scope: ReplaceScope = 'project') {
     const now = replacing.value
     close()
+    if (now?.color?.hex === hex && now.opener === opener) return
+    start(opener, scope, (project) => [{ hex, count: colorsInScope(project, scope).find((used) => used.hex === hex)?.count ?? 0 }])
+  }
+
+  /** Its colors stand on top, all of them chosen; one color alone needs no choice. */
+  function openSelection(selection: Selection) {
+    const wasOpen = replacing.value?.opener === 'selection'
+    close()
+    const scope = { selection }
+    if (!wasOpen) start('selection', scope, (project) => colorsInScope(project, scope))
+  }
+
+  function start(opener: ReplaceOpener, scope: ReplaceScope, colorsOf: (project: Project) => ColorCount[]) {
     const project = deps.currentProject()
-    if (!project || deps.readOnly() || (now?.color.hex === hex && now.opener === opener)) return
+    if (!project || deps.readOnly()) return
     const offered = projectPalette(project)
-    const color = offered.byHex(hex)
-    if (!color) return
+    const colors = colorsOf(project).flatMap(({ hex, count }) => {
+      const color = offered.byHex(hex)
+      return color ? [{ color, count }] : []
+    })
+    if (colors.length === 0) return
     deps.settle()
     landed = project
-    painting = deps.selectedColorId.value === color.id
-    replacing.value = { color, scope, opener, before: project, count: beadsInColors(project, new Set([hex])), worn: color, offered, letters: project.paletteLetters ?? {} }
+    // Only a color that leaves the Palette takes the painting color with it.
+    painting = scope === 'project' && deps.selectedColorId.value === colors[0]!.color.id
+    replacing.value = narrowed({ scope, opener, before: project, colors, count: 0, offered, letters: project.paletteLetters ?? {}, given: new Map() }, colors.length === 1 ? colors[0]!.color : undefined)
+  }
+
+  /** Has a press replace one of the Selection's colors, or all of them again. */
+  function narrow(hex?: string) {
+    const now = replacing.value
+    if (now) replacing.value = narrowed(now, now.colors.find(({ color }) => color.hex === hex)?.color)
   }
 
   function choose(hex: string, code?: PaletteCode) {
     const now = replacing.value
     const project = deps.currentProject()
     if (!now || !project) return
-    const made = replaceColor(project, now.before, now.color.hex, { hex, code }, now.scope)
+    // A color this visit brought isn't in the Palette it starts from again, so its code comes along.
+    const offered = now.offered.byHex(hex)
+    const to = { hex, code: code ?? (offered?.code && offered.catalog ? { catalog: offered.catalog, code: offered.code } : undefined) }
+    const given = new Map(now.given)
+    for (const { color } of now.color ? [{ color: now.color }] : now.colors) given.set(color.hex, to)
+    const made = replaceColors(project, now.before, given, now.scope)
     landed = made.project
     if (deps.holdExempt(() => made.project).kind !== 'applied') return
     landed = deps.currentProject()
-    const worn = made.offered.byHex(made.hex) ?? now.color
-    replacing.value = { ...now, worn, offered: made.offered, letters: made.letters }
-    if (!painting) return
-    if (worn.id !== now.color.id) partners.set(worn.id, now.color.id).set(now.color.id, worn.id)
-    deps.selectColor(worn.id)
+    const next = narrowed({ ...now, given: new Map([...given].map(([from, each]) => [from, { ...each, hex: made.worn.get(from) ?? from }])), offered: made.offered, letters: made.letters }, now.color)
+    replacing.value = next
+    if (!painting || !next.worn || !now.color) return
+    if (next.worn.id !== now.color.id) partners.set(next.worn.id, now.color.id).set(now.color.id, next.worn.id)
+    deps.selectColor(next.worn.id)
   }
 
   /** Every way out keeps the result, as one Undo step. */
@@ -79,9 +114,10 @@ export function useReplaceColorFlow(deps: ReplaceColorFlowDeps) {
     if (!now) return
     replacing.value = undefined
     deps.settle()
-    if (now.count === 0 || now.worn.id === now.color.id) return
+    const count = beadsOf(now.colors.filter(({ color }) => wornHex(now, color) !== color.hex))
+    if (count === 0) return
     const t = deps.messages()
-    deps.showToast('color-replaced', plural(deps.locale(), now.count, t.replaceColor.replaced), 'info', { label: t.palette.undoButton, run: deps.onUndo })
+    deps.showToast('color-replaced', plural(deps.locale(), count, t.replaceColor.replaced), 'info', { label: t.palette.undoButton, run: deps.onUndo })
   }
 
   // Another edit (Clear all beads in the open Project panel) has taken this one's Undo step already and its beads with
@@ -112,7 +148,23 @@ export function useReplaceColorFlow(deps: ReplaceColorFlowDeps) {
   /** Where the menu stands, in px from the screen's top, for a panel that ends above it. */
   const menuTop = shallowRef<number>()
 
-  return { replacing, open, choose, close, menuTop }
+  return { replacing, open, openSelection, narrow, choose, close, menuTop }
+}
+
+/** The visit a list of colors opened, which its rows show until it closes: Colors used, or one Frame's Beads needed. */
+export function replacingFrom(flow: ReplaceColorFlow | undefined, scope: 'project' | { frame: FrameId }): Replacing | undefined {
+  const now = flow?.replacing.value
+  if (scope === 'project') return now?.opener === 'colors-used' ? now : undefined
+  return now?.opener === 'beads-needed' && typeof now.scope === 'object' && 'frame' in now.scope && now.scope.frame === scope.frame ? now : undefined
+}
+
+const beadsOf = (colors: Replacing['colors']) => colors.reduce((sum, { count }) => sum + count, 0)
+const wornHex = ({ given }: Pick<Replacing, 'given'>, color: PaletteColor) => given.get(color.hex)?.hex ?? color.hex
+
+function narrowed(now: Replacing, color: PaletteColor | undefined): Replacing {
+  const chosen = color ? now.colors.filter((each) => each.color.id === color.id) : now.colors
+  const worn = new Set(chosen.map((each) => wornHex(now, each.color)))
+  return { ...now, color, count: beadsOf(chosen), worn: worn.size === 1 ? now.offered.byHex([...worn][0]!) : undefined }
 }
 
 export type ReplaceColorFlow = ReturnType<typeof useReplaceColorFlow>

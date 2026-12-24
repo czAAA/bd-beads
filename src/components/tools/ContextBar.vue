@@ -13,8 +13,10 @@ import IconButton from '../ui/IconButton.vue'
 import MenuButton from '../ui/MenuButton.vue'
 import MirrorBarItems from './MirrorBarItems.vue'
 import AreaMoveGrip from './AreaMoveGrip.vue'
+import ReplaceColorButton from './ReplaceColorButton.vue'
 import { controlAction, controlDeps, type ControlAction } from '../../composables/shell/controlRegistry'
 import type { Project } from '../../domain/project'
+import { colorsInScope } from '../../domain/replaceColor'
 import { selectionExportable } from '../../domain/selectionExport'
 import { isFrameLayer } from '../../domain/grid'
 import type { ShelfRefusal } from '../../domain/shelf'
@@ -46,6 +48,8 @@ const props = withDefaults(defineProps<{
   canRemoveLine: boolean
   hasPaintColor?: boolean
   selectActive?: boolean
+  /** The Replace color strip it opened is open. */
+  replacing?: boolean
   /** In the same pixels as `anchor`: the bar keeps clear of it. */
   obstacle?: BarBox
   /** Given with no Selection, the bar is the Mirror bar, anchored to `mirrorAnchor` and shrunk to its readout while
@@ -56,6 +60,7 @@ const props = withDefaults(defineProps<{
 }>(), { hasPaintColor: true })
 
 const emit = defineEmits<{
+  'replace-color': []
   copy: []
   cut: []
   paste: []
@@ -122,6 +127,9 @@ watch(
 )
 onBeforeUnmount(() => clearTimeout(armingTimer))
 
+/** The bar is hidden during a gesture, which would otherwise count them anew at each step. */
+const colors = computed(() => (props.selection && !props.gesturing ? colorsInScope(props.project, { selection: props.selection }).map(({ hex }) => hex) : []))
+
 const touch = useMediaQuery('(pointer: coarse)')
 const iconSize = computed(() => (touch.value ? 18 : 16))
 
@@ -162,12 +170,14 @@ const CHIP_GAP_PX = 6
 const rootEl = ref<HTMLElement>()
 const roving = useRovingFocus(rootEl, { selector: '.context-bar__button, .context-bar__control', axis: () => 'horizontal', managesTabIndex: true })
 const readoutEl = ref<HTMLElement>()
+const replaceEl = ref<HTMLElement>()
 // Placed by its outer edge: its padding and the dark theme's border count, or it would sit on what it keeps clear of.
 const bar = useElementSize(rootEl, { box: 'border-box' })
 const readout = useElementSize(readoutEl)
+const replaceButton = useElementSize(replaceEl)
 
 /** Undefined with no measured box (a test): everything then fits. */
-function fitInput(lead: number[]): BarFitInput | undefined {
+function fitInput(readoutLead: number[]): BarFitInput | undefined {
   const viewport = props.anchor?.viewport.width
   if (!viewport || !readout.width.value || !bar.height.value) return undefined
   const style = rootEl.value ? getComputedStyle(rootEl.value) : undefined
@@ -177,7 +187,7 @@ function fitInput(lead: number[]): BarFitInput | undefined {
     gap: Number.parseFloat(style?.columnGap ?? '') || BAR_ITEM_GAP_PX,
     side: Number.parseFloat(style?.paddingLeft ?? '') || BAR_SIDE_PADDING_PX,
     divider: BAR_DIVIDER_PX,
-    lead: [...(gripArea.value ? [bar.height.value] : []), ...lead],
+    lead: [...(gripArea.value ? [bar.height.value] : []), ...readoutLead, replaceButton.width.value],
     groups: items.value.map((item) => item.group),
   }
 }
@@ -322,6 +332,9 @@ watch(
       :class="{ 'context-bar__size--chip': readoutChip && !compact, 'context-bar__size--chip-below': readoutChip && !compact && chipBelow }"
       data-testid="context-bar-size"
     >{{ readoutText }}</span>
+    <span v-if="!mirrorShown" v-show="!compact" ref="replaceEl" class="context-bar__replace">
+      <ReplaceColorButton :colors="colors" :open="!!replacing" :deps="deps" :icon-size="iconSize" :armed="armed" @press="emit('replace-color')" />
+    </span>
     <MirrorBarItems
       v-if="mirrorShown"
       v-show="!compact"
@@ -490,6 +503,25 @@ watch(
   }
 }
 
+/* As wide as the colors in it. */
+.context-bar__replace {
+  display: flex;
+  flex: none;
+}
+
+.context-bar__replace :deep(.context-bar__button) {
+  gap: var(--space-4);
+  width: auto;
+  min-width: var(--selbar-height);
+  padding: 0 var(--space-6);
+}
+
+@media (pointer: coarse) {
+  .context-bar__replace :deep(.context-bar__button) {
+    min-width: var(--selbar-height-touch);
+  }
+}
+
 /* Parallel to the bar's corners: across, `radius-sm` less the side padding (and dark's line), never under
    `radius-xs`; up and down they reach the bar's edge, so `radius-sm`. */
 .context-bar > :deep(:first-child .area-move-grip) {
@@ -627,7 +659,7 @@ watch(
     background: color-mix(in srgb, var(--canvas) 12%, transparent);
   }
 
-  .context-bar :deep(.context-bar__control:is([aria-pressed='true'], [aria-checked='true']):hover:not([aria-disabled='true'])) {
+  .context-bar :deep(:is(.context-bar__control:is([aria-pressed='true'], [aria-checked='true']), .replace-color-button[aria-expanded='true']):hover:not([aria-disabled='true'])) {
     background: color-mix(in srgb, var(--canvas) 86%, var(--ink));
   }
 }
@@ -636,12 +668,12 @@ watch(
   background: color-mix(in srgb, var(--canvas) 20%, transparent);
 }
 
-.context-bar :deep(.context-bar__control:is([aria-pressed='true'], [aria-checked='true'])) {
+.context-bar :deep(:is(.context-bar__control:is([aria-pressed='true'], [aria-checked='true']), .replace-color-button[aria-expanded='true'])) {
   color: var(--ink);
   background: var(--canvas);
 }
 
-.context-bar :deep(.context-bar__control:is([aria-pressed='true'], [aria-checked='true']):active:not([aria-disabled='true'])) {
+.context-bar :deep(:is(.context-bar__control:is([aria-pressed='true'], [aria-checked='true']), .replace-color-button[aria-expanded='true']):active:not([aria-disabled='true'])) {
   background: color-mix(in srgb, var(--canvas) 72%, var(--ink));
 }
 

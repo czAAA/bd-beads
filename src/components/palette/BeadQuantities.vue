@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import { loadCatalogWhen, useBeadColorsList } from '../../composables/palette/useBeadColors'
 import { useBeadsNeeded } from '../../composables/palette/useBeadsNeeded'
-import { frameOf } from '../../domain/layerRecord'
+import { replacingFrom, useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
+import { frameIdOf, frameOf, soloFrame } from '../../domain/layerRecord'
 import { backBeadsAt, pieceFaceOf, wholePieceOf } from '../../domain/pieceFaces'
 import type { Project } from '../../domain/project'
 import { decimalSign, groupThousands } from '../../domain/formatNumber'
@@ -14,6 +15,7 @@ import PanelSection from '../shell/PanelSection.vue'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import type { LabelledColor } from '../../i18n/colorLabel'
 import BeadChip from './BeadChip.vue'
+import ReplaceColorTable from './ReplaceColorTable.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 
 const props = defineProps<{
@@ -26,15 +28,27 @@ const props = defineProps<{
   folded?: boolean
   /** On the expanded sheet: never folded, the Bead left to the sheet's facts. Left out in the ··· popover. */
   place?: 'rail' | 'band' | 'phone'
+  /** Each color a row with Replace, for a Frame of the open Project; else a chip. */
+  replaces?: boolean
 }>()
 
 const { t, locale } = useI18n()
 
-/** By rows of the place's columns: a rail has one of three colors, a band two of four, the popover two columns of
- * five. */
-const summaryRows = computed(() => (props.place ? { rail: 3, band: 8, phone: 3 }[props.place] : 5))
+/** A band's are two lines of three. */
+const summaryRows = computed(() => (props.place ? { rail: 3, band: 6, phone: 3 }[props.place] : 5))
 
-const { palette, quantities, averageGrams, beadName, weightOf, count: totalCount, total } = useBeadsNeeded(() => props.project)
+const replaceColor = useReplaceColor()
+const frame = computed(() => {
+  const held = props.project && frameOf(props.project)
+  return held && frameIdOf(held)
+})
+/** While the Replace color menu it opened is open, the section stays as it was, the counts and their order too. */
+const counted = computed(() => {
+  const open = frame.value && replacingFrom(replaceColor, { frame: frame.value })
+  return open ? soloFrame(open.before, frame.value!) : props.project
+})
+
+const { palette, quantities, averageGrams, beadName, weightOf, count: totalCount, total } = useBeadsNeeded(() => counted.value)
 const weightInfo = computed(() =>
   averageGrams.value === undefined ? undefined : fillBlanks(t.value.quantities.weightInfo, { grams: String(averageGrams.value).replace('.', decimalSign(locale.value)) }),
 )
@@ -78,6 +92,7 @@ const piece = computed(() => {
 
 const expanded = ref(false)
 const shown = computed(() => (expanded.value ? quantities.value : quantities.value.slice(0, summaryRows.value)))
+const needed = computed(() => (props.replaces && frame.value ? { frame: frame.value, colors: shown.value.map(({ hex, count }) => ({ hex, count, weight: weightOf(count) })) } : undefined))
 </script>
 
 <template>
@@ -99,7 +114,8 @@ const shown = computed(() => (expanded.value ? quantities.value : quantities.val
         {{ t.quantities.noColorsMessage }}
       </p>
 
-      <ul v-else class="bead-quantities__chips" :class="`bead-quantities__chips--${place ?? 'popover'}`">
+      <ReplaceColorTable v-else-if="needed" :project="project" :needed="needed" :band="place === 'band'" />
+      <ul v-else class="bead-quantities__chips">
         <li v-for="quantity in shown" :key="quantity.hex" class="bead-quantities__chip">
           <BeadChip
             :color="colorOf(quantity.colorId, quantity.hex)"
@@ -191,14 +207,6 @@ const shown = computed(() => (expanded.value ? quantities.value : quantities.val
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.bead-quantities__chips--rail {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.bead-quantities__chips--band {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .bead-quantities__chip {

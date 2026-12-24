@@ -8,6 +8,7 @@ import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { frameIdIn } from '../../testUtils/frameId'
 import { withLayers } from '../../testUtils/layerFields'
 import { paintAt } from '../../testUtils/layers'
+import { mountWithReplaceColor, OLD, replaceColorHarness } from '../../testUtils/replaceColorHarness'
 import { actionCalls, spyFrameActions } from '../../testUtils/frameActions'
 
 beforeEach(() => {
@@ -101,5 +102,20 @@ describe('the expanded Frame on a phone (MarginSheet card, Expanded on a phone; 
     await press('margin-frame-tools-export')
     expect(actionCalls(wrapper, 'openExport')).toEqual([['margin-frame-tools']])
     expect(inPage('margin-phone-sheet')).toBeNull()
+  })
+
+  it('gives its sheet up for the Replace color strip, and ··· the focus once that closes (ticket 1471)', async () => {
+    const harness = replaceColorHarness({ framed: { 0: { 0: OLD } } })
+    const project = harness.harness.project
+    mountWithReplaceColor(MarginPhone, harness, () => ({ project, frame: frameIdIn(project), actions: spyFrameActions(), layout: { sideways: false, bar: 'sides' } }))
+    await press('margin-frame-tools')
+    expect(inPage('margin-phone-sheet')).not.toBeNull()
+    await press('color-used-replace')
+    expect(inPage('margin-phone-sheet')).toBeNull()
+    ;(document.activeElement as HTMLElement).blur()
+    harness.flow.close()
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement).toBe(inPage('margin-frame-tools'))
   })
 })

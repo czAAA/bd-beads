@@ -12,8 +12,6 @@ const props = defineProps<{
   project: Project
   frame: FrameId
   actions: Pick<FrameActions, 'setLetters'>
-  /** A tablet's bottom band under a wide Frame has four colors a row, a phone's Frame tools sheet two; else a rail's
-   * one column. */
   place?: 'rail' | 'band' | 'phone'
 }>()
 
@@ -23,7 +21,7 @@ const solo = computed(() => soloFrame(props.project, props.frame))
 
 <template>
   <div class="margin-beads" data-testid="margin-beads">
-    <BeadQuantities :project="solo" :place="place ?? 'rail'">
+    <BeadQuantities :project="solo" :place="place ?? 'rail'" replaces>
       <template #end>
         <span class="margin-beads__letters">
           <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>

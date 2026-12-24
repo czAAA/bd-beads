@@ -3,6 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { controlDeps } from '../../composables/shell/controlRegistry'
 import type { ExportChoice } from '../../composables/shell/openPanel'
 import type { RowPress } from '../../composables/project/useRowOps'
+import { ownLength } from '../../composables/ui/cssZoom'
+import { replacingFrom, useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import { useI18n } from '../../i18n/useI18n'
 import type { FrameId } from '../../domain/grid'
@@ -93,6 +95,16 @@ watch(
   { immediate: true },
 )
 
+/** How far the Replace color strip its Beads needed opened reaches up each part's place: the part ends above it. */
+const replaceColor = useReplaceColor()
+const factsEl = ref<HTMLElement>()
+const beadsEl = ref<HTMLElement>()
+const covered = (el: HTMLElement | undefined) => {
+  const top = replacingFrom(replaceColor, { frame: props.frame }) && replaceColor?.menuTop.value
+  if (!el || top === undefined) return undefined
+  return { '--replace-cover': `${Math.max(0, ownLength(el, el.getBoundingClientRect().bottom - top))}px` }
+}
+
 const style = computed(() => {
   const margin = canvas.projectTheme.value.margin
   return { '--margin-fill': margin.fill, '--margin-line': margin.line, '--margin-edge': margin.edge, '--expanded-around': canvas.background.value?.color ?? 'var(--canvas)' }
@@ -112,7 +124,7 @@ onBeforeUnmount(() => {
     <div v-if="tablet" class="margin-rails__corner">
       <IconButton variant="plain" icon="collapse-frame" :label="t.frame.backToCanvas" tooltip data-testid="margin-expand-frame" @click="actions.toggleExpand()" />
     </div>
-    <div v-if="tablet" class="margin-rails__facts">
+    <div v-if="tablet" ref="factsEl" class="margin-rails__facts" :style="covered(factsEl)">
       <div class="margin-rails__scroll" data-wrap-ok>
         <MarginTabletFacts
           v-if="named"
@@ -124,7 +136,7 @@ onBeforeUnmount(() => {
         <MarginBeadsNeeded v-if="tablet === 'tall'" :project="project" :frame="frame" :actions="actions" />
       </div>
     </div>
-    <div v-else class="margin-rails__facts" data-wrap-ok>
+    <div v-else ref="factsEl" class="margin-rails__facts" :style="covered(factsEl)" data-wrap-ok>
       <MarginRailFacts
         :project="project"
         :frame="frame"
@@ -159,7 +171,7 @@ onBeforeUnmount(() => {
         :exporting="exporting"
       />
     </div>
-    <div v-if="tablet === 'wide'" class="margin-rails__beads">
+    <div v-if="tablet === 'wide'" ref="beadsEl" class="margin-rails__beads" :style="covered(beadsEl)">
       <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" place="band" />
     </div>
     <div ref="footEl" class="margin-rails__progress">
@@ -253,6 +265,8 @@ onBeforeUnmount(() => {
 
 .margin-rails__facts {
   grid-area: facts;
+  box-sizing: border-box;
+  border-bottom: var(--replace-cover, 0px) solid var(--margin-fill);
 }
 
 .margin-rails__tools {
@@ -312,7 +326,7 @@ onBeforeUnmount(() => {
 }
 
 .margin-rails--tall {
-  grid-template-columns: calc(var(--margin-rail-tablet) + var(--space-12) + var(--space-8)) minmax(0, 1fr) calc(var(--touch-target) + var(--space-6));
+  grid-template-columns: fit-content(calc(var(--margin-rail-tablet) + var(--space-12) + var(--space-8))) minmax(0, 1fr) calc(var(--touch-target) + var(--space-6));
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
     'facts window tools'
@@ -397,8 +411,11 @@ onBeforeUnmount(() => {
   padding-right: calc(var(--touch-target) + var(--space-16));
 }
 
+/* Up over the window by what the strip covers, so the band's row keeps its height. */
 .margin-rails__beads {
   grid-area: beads;
+  margin-top: calc(-1 * var(--replace-cover, 0px));
+  border-bottom: var(--replace-cover, 0px) solid var(--margin-fill);
   overflow: hidden auto;
   overscroll-behavior: contain;
   padding: var(--space-4) var(--space-8);
@@ -411,7 +428,7 @@ onBeforeUnmount(() => {
 }
 
 .margin-rails__beads > * {
-  width: min(100%, calc(4 * var(--margin-rail-tablet)));
+  width: min(100%, var(--margin-band));
   margin-inline: auto;
 }
 
@@ -428,7 +445,7 @@ onBeforeUnmount(() => {
 
 .margin-rails--band :deep(.margin-rail-facts) {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
   align-items: start;
 }
 </style>

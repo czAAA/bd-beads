@@ -167,7 +167,7 @@ const deleteAllChoices = computed<Choice[]>(() => [
     :message="frameFlow.removeFramePrompt.message"
     :cancel-label="t.frame.removeConfirmCancel"
     :choices="removeFrameChoices"
-    default-choice="remove"
+    :default-choice="frameFlow.removeFramePrompt.defaultAnswer"
     @choose="onRemoveFrameChoice"
     @cancel="frameFlow.cancelRemove"
   />
