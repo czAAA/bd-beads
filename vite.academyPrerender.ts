@@ -15,7 +15,7 @@ type Run = { kind: 'text' | 'strong' | 'em'; text: string } | { kind: 'link'; te
 type Block =
   | { kind: 'heading'; level: 2 | 3; text: Run[] }
   | { kind: 'paragraph'; text: Run[] }
-  | { kind: 'list'; ordered: boolean; items: Run[][] }
+  | { kind: 'list'; ordered: boolean; start?: number; items: Run[][] }
   | { kind: 'picture'; file: string; caption: string }
   | { kind: 'drawing' | 'demo' }
 
@@ -82,10 +82,10 @@ function blockHtml(block: Block): string {
       return `<p>${runsHtml(block.text)}</p>`
     case 'list': {
       const tag = block.ordered ? 'ol' : 'ul'
-      return `<${tag}>${block.items.map((item) => `<li>${runsHtml(item)}</li>`).join('')}</${tag}>`
+      return `<${tag}${block.start ? ` start="${block.start}"` : ''}>${block.items.map((item) => `<li>${runsHtml(item)}</li>`).join('')}</${tag}>`
     }
     case 'picture':
-      return `<p>${escapeHtml(block.caption)}</p>`
+      return block.caption ? `<p>${escapeHtml(block.caption)}</p>` : ''
     default:
       return ''
   }

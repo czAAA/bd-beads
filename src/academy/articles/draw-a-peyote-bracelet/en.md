@@ -1,6 +1,6 @@
 ---
 title: Draw a peyote bracelet
-lead: Set up a Peyote Project with Delica 11/0, draw the pattern and put a Frame round it.
+lead: From an empty Canvas to a printed pattern, in Peyote with Delica 11/0.
 category: pattern-to-piece
 stage: draw
 technique: peyote
@@ -10,49 +10,49 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-Peyote sets each row half a bead off the last. [Start a peyote band](/academy/start-a-peyote-band/) weaves it, and [How peyote is counted](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted) explains its rows.
+Peyote beads sit like bricks in a wall, each one tucked between two neighbours. Draw your bracelet here first, then [weave it](/academy/start-a-peyote-band/). If the rows get confusing, see [how to count them](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted).
 
 ## Start the Project
 
-1. Open the editor. With no Project open, **Menu** opens on **New Project**.
-2. Set **Technique** to **Peyote**.
-3. Under **Bead**, choose **Miyuki**, **Delica** and **11/0**.
-4. Press **Create Project**.
+1. On the homepage, press **Make your first Project** or **Open editor**. Already in the editor? Go to step 2.
 
-::demo[setup]
+::picture[](peyote-home-en-{theme}.webp){circle 1@1.3,29,44.1,63.8}
 
-The Project keeps its Technique and Bead. New to the editor? [Your first Project](/academy/your-first-project/) goes slower.
+2. Press :icon[menu] **Menu**.
+3. Press :icon[plus] **New Project**.
+
+::picture[](peyote-menu-en-{theme}.webp){circle 2@1,0.4,16.3,18.8 3@2.7,62.6,96.5,18.9}
+
+4. Set **Technique** to **Peyote**.
+5. Set **Bead** to **Miyuki**, **Delica**, **11/0**.
+6. Press **Create Project**.
+
+::picture[](peyote-form-en-{theme}.webp){circle 4@82.1,3.2,17.1,13.2 5@1.8,60,97.5,14.6 6@0.2,77.3,99.6,19}
+
+The Project is an endless Canvas: draw as many things as you like, at any size, all in its Technique and Bead. To change either later, press the Project's name at the top.
 
 ## The bead
 
-In the app's Bead data a Delica 11/0 is a straight-sided cylinder, 1.6 mm across and 1.3 mm long, with one hole through its length. The Canvas draws each bead from the side, as below: 1.3 mm along the thread, 1.6 mm across it, the thread through the hole.
+::drawing[bead-sizes]
 
-::drawing[needle-through-bead]
+Orange is the bead you just chose. The last drawing lays it over a TOHO 11/0: same size number, slimmer bead.
 
-## Draw
+## Draw, frame, export
 
-1. Press :icon[palette] **Colors** in the **Tool pill** to open the Palette, and pick a color.
-2. Choose :icon[paint] **Paint** and click or drag to place beads.
+::demo[draw-frame-export]
 
-::demo[palette]
+1. Press :icon[palette] **Colors** and pick one.
+2. Choose :icon[paint] **Paint** and drag to place beads.
+3. Choose :icon[select] **Select** and drag a box round the drawing.
 
-Diagonals look stepped, because every row is half a bead off. Draw them two beads wide, as the bracelet demo does.
+::picture[](peyote-pill-en-{theme}.webp){circle 1@82.6,25.9,12.6,68 2@9.6,25.9,12.6,68 3@29.7,25.9,12.6,68}
 
-## Put a Frame round it
+4. Press :icon[frame] **Frame**. Only what is inside it is exported and counted.
 
-A Frame sets what is exported and counted, so the drawing needs one.
+::picture[](peyote-select-en-{theme}.webp){circle 4@71.3,4.3,6.6,15.2}
 
-1. Choose :icon[select] **Select** and drag a box round the drawing.
-2. Press :icon[frame] **Frame** in the bar that appears.
+5. Press :icon[export] **Export** on the Frame.
 
-::demo[frame]
+::picture[](peyote-frame-en-{theme}.webp){circle 5@72.9,4.8,7.5,11.5}
 
-[Count your beads](/academy/count-your-beads/) reads its numbers from the Frame.
-
-## Export
-
-Press :icon[export] **Export** on the Frame's sheet, or at the top right.
-
-::demo[export]
-
-The PDF is the printed pattern: [Print the pattern](/academy/print-the-pattern/). The Project itself is kept as a file: [Saved Projects and files](/academy/saved-projects-and-files/).
+Next, [print the pattern](/academy/print-the-pattern/) and [count your beads](/academy/count-your-beads/). The Project saves itself in this browser; [keep a file of it](/academy/saved-projects-and-files/) too.

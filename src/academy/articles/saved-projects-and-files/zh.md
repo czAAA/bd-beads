@@ -38,4 +38,4 @@ openbeads 在你作图时保存每一次改动，保存在此浏览器中、这�
 
 ## PNG 和 PDF
 
-右上角的“导出”还能生成 PNG 图片或用于打印的 PDF。这需要边框，见[你的第一个项目](/academy/your-first-project/)。
+右上角的“导出”还能生成 PNG 图片或用于打印的 PDF。这需要边框，见[绘制佩奥手链](/academy/draw-a-peyote-bracelet/)。

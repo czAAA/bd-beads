@@ -38,4 +38,4 @@ Zaimportowany projekt od razu trafia do biblioteki. Jeśli jego nazwa jest zaję
 
 ## PNG i PDF
 
-„Eksport” w prawym górnym rogu robi też obraz PNG albo PDF do druku. Potrzebuje ramki, jak wyjaśnia [Twój pierwszy projekt](/academy/your-first-project/).
+„Eksport” w prawym górnym rogu robi też obraz PNG albo PDF do druku. Potrzebuje ramki, jak wyjaśnia [Narysuj bransoletkę peyote](/academy/draw-a-peyote-bracelet/).

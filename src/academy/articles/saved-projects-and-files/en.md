@@ -38,4 +38,4 @@ An imported Project joins the library at once. If its name is taken, it gets the
 
 ## PNG and PDF
 
-**Export**, at the top right, also makes a PNG image or a PDF for printing. It needs a Frame, as [Your first Project](/academy/your-first-project/) explains.
+**Export**, at the top right, also makes a PNG image or a PDF for printing. It needs a Frame, as [Draw a peyote bracelet](/academy/draw-a-peyote-bracelet/) explains.
