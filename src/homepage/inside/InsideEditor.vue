@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId } from 'vue'
 import { cssPx } from '../../composables/ui/cssPx'
 import { cssZoomOf } from '../../composables/ui/cssZoom'
 import { provideShellScope } from '../../composables/ui/shellScope'
@@ -30,7 +30,9 @@ const rootEl = ref<HTMLElement>()
 /** The one thing in the box a beader can press. */
 const EXPAND = '.canvas-strip__expand'
 // Every press in the box is the page's, never the shell's: none closes what the ghost opened.
-provideShellScope({ root: () => rootEl.value, teleportTo: '.inside-editor', pagesOwn: () => true })
+// Its overlays go to this box by name: an Article may hold several demos.
+const boxId = useId()
+provideShellScope({ root: () => rootEl.value, teleportTo: `[data-shell-box="${boxId}"]`, pagesOwn: () => true })
 
 /** Each fresh demo is a new shell, keyed by its session. */
 const session = ref(0)
@@ -178,6 +180,7 @@ defineExpose({ fresh, refit, snapshot, hand, hideGhost: () => void (ghost.shown 
   <div
     ref="rootEl"
     class="inside-editor"
+    :data-shell-box="boxId"
     role="region"
     :aria-label="t.homepage.inside.editor"
     data-testid="inside-editor"
