@@ -762,6 +762,24 @@ describe('renderOverlay', () => {
       expect(plain.named('fillRect').filter((call) => call.fillStyle === DEFAULT_THEME.canvas)).toHaveLength(0)
     })
 
+    it('covers the cut halves of an area whose first and last lines lie alike, the other block of its Drop between them (ticket 1467)', () => {
+      const brick = projectOf('brick', 6, 8, noProgress)
+      const project = withLayers(brick, { frame: { ...frameOf(brick)!, techniqueSettings: { brickDrop: 2 } } })
+      const { context, named } = recordingContext()
+
+      renderOverlay(context, { project, region: whole(project), zoom: 1, selection: { top: 0, left: 0, rows: 6, columns: 2, layer: FRAME_ID } })
+
+      // Rows 2 and 3 reach half a bead further right, so they are cut at the left and the other four at the right.
+      expect(named('fillRect').filter((call) => call.fillStyle === DEFAULT_THEME.canvas).map((call) => call.args)).toEqual([
+        [40, 0, 10, 20],
+        [40, 20, 10, 20],
+        [0, 40, 10, 20],
+        [0, 60, 10, 20],
+        [40, 80, 10, 20],
+        [40, 100, 10, 20],
+      ])
+    })
+
     it('covers nothing round a Piece\'s shape Selection', () => {
       const brick = projectOf('brick', 6, 5, noProgress)
       const { context, named } = recordingContext()
@@ -877,6 +895,15 @@ describe('renderOverlay', () => {
 
   describe('the whole-Frame Mirror\'s Axis lines (tickets 0703, 0750)', () => {
     const on = (axes: Partial<MirrorSetting['axes']>, counts: Partial<MirrorSetting['counts']> = {}): MirrorSetting => ({ ...MIRROR_OFF, mode: 'mirror', axes: { ...MIRROR_OFF.axes, ...axes }, counts: { ...MIRROR_OFF.counts, ...counts }, place: WHOLE_FRAME })
+
+    it('ends at the Frame\'s line on a brick Frame whose rows all lie alike, the shift\'s half bead included (ticket 1467)', () => {
+      const brick = projectOf('brick', 4, 2, { marks: false })
+      const project = withLayers(brick, { frame: { ...frameOf(brick)!, techniqueSettings: { brickDrop: 2 } } })
+      const { context, named } = recordingContext()
+      renderOverlay(context, { project, region: whole(project), zoom: 1, mirror: on({ topBottom: true }) })
+
+      expect([named('moveTo')[0]!.args, named('lineTo')[0]!.args]).toEqual([[0, 20], [90, 20]])
+    })
 
     it('draws N dashed mirror lines cutting the Frame into N + 1 equal strips, in screen px at any zoom, with the Frame alone', () => {
       const project = projectOf('loom', 6, 4, { marks: false })
@@ -1031,7 +1058,10 @@ describe('renderOverlay', () => {
   })
 
   describe('the Area sheet round a Selection and a Canvas Area (ContextBar card, ticket 0808)', () => {
-    const open = () => (changeFrame(projectOf('loom', 6, 5, { marks: false }), { remove: true }, frameIdIn(projectOf('loom', 6, 5, { marks: false }))) as { project: Project }).project
+    const open = (technique: Technique = 'loom') => {
+      const framed = projectOf(technique, 6, 5, { marks: false })
+      return (changeFrame(framed, { remove: true }, frameIdIn(framed)) as { project: Project }).project
+    }
     const region = { x: 0, y: 0, width: 200, height: 160 }
     const outset = AREA_SHEET_OUTSET
     const mirror: MirrorSetting = { ...MIRROR_OFF, mode: 'mirror', axes: { ...MIRROR_OFF.axes, leftRight: true }, place: inArea(2, 3, 2, 2) }
@@ -1050,6 +1080,26 @@ describe('renderOverlay', () => {
       expect(named('stroke').filter((call) => call.globalAlpha === 0.55)).toHaveLength(2)
     })
 
+    it('lies on the outline of a single brick row, with no half bead between them (ticket 1467)', () => {
+      const project = open('brick')
+      const space = spaceOf(project, true, frameIdIn(project))
+      const surface = surfaceView({ technique: 'brick', space, rotation: 0, zoom: 1, viewport: region })
+      const { context, named } = recordingContext()
+      renderOverlay(context, { project, space, region, zoom: 1, selection: { top: 1, left: 0, rows: 1, columns: 5 }, areaSheet: { surface, outset } })
+
+      // Row 1's beads run from 10 to 110; the band reaches 10px round them.
+      expect(named('roundRect')[0]!.args).toEqual([0, 10, 120, 40, 8])
+    })
+
+    it('runs a Mirror Area of one shifted brick row\'s Axis through the row\'s middle, from edge to edge of its beads (ticket 1467)', () => {
+      const project = open('brick')
+      const { context, named } = recordingContext()
+      renderOverlay(context, { project, space: spaceOf(project, true, frameIdIn(project)), region, zoom: 1, mirror: { ...mirror, place: inArea(1, 0, 1, 5) } })
+
+      // Row 1's beads run from 10 to 110 across and 20 to 40 down.
+      expect([named('moveTo')[0]!.args, named('lineTo')[0]!.args]).toEqual([[60, 20], [60, 40]])
+    })
+
     it('is the same in screen px at every zoom', () => {
       const project = open()
       const surface = surfaceView({ technique: 'loom', space: spaceOf(project, true, frameIdIn(project)), rotation: 0, zoom: 2, viewport: region })
@@ -1057,7 +1107,7 @@ describe('renderOverlay', () => {
       renderOverlay(context, { project, space: spaceOf(project, true, frameIdIn(project)), region, zoom: 2, mirror, areaSheet: { surface, outset } })
 
       const [x, y, width, height] = named('roundRect')[0]!.args as number[]
-      const box = surface.beadBox(mirror.place!.layer === 'canvas' ? mirror.place!.area : { row: 0, column: 0, rows: 0, columns: 0 }, 'canvas')
+      const box = surface.areaBox(mirror.place!.layer === 'canvas' ? mirror.place!.area : { row: 0, column: 0, rows: 0, columns: 0 }, 'canvas')
       expect([box.x - x!, box.y - y!, width! - box.width, height! - box.height]).toEqual([10, 10, 20, 20])
     })
 

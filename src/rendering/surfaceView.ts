@@ -47,7 +47,7 @@ export function positionBoxPx(weave: Weave, row: number, column: number): Region
   return describeWeave(weave).box({ row, column }, cell.width, cell.height)
 }
 
-/** In grid px: the union of the corner beads. */
+/** In grid px: the box of the beads alone, where `gridBox` adds the shift's half bead. */
 export function positionsBoxPx(weave: Weave, row: number, column: number, rows: number, columns: number): Region {
   const cell = cellSizePx(weave.technique, weave.cell)
   return beadsBox(describeWeave(weave), { row, column, rows, columns }, cell.width, cell.height)
@@ -226,6 +226,9 @@ export interface SurfaceView {
   // In the viewport, with the half bead an offset technique's shifted rows add on the right; on a turned Frame, turned
   // with it. On a Custom frame, which has no rows, a block of the cells of the rectangle it lies in.
   beadBox(box: Rect, layer?: ViewLayer): Region
+  /** What a Selection or a Mirror Area covers: `beadBox` fitted to the beads it holds, so lines that all lie alike take
+   * no half bead for the shift. */
+  areaBox(box: Rect, layer?: ViewLayer): Region
   /** Counted on a layer as it lies, whatever its own rows and columns do: a turned Frame's line and rulers. The same
    * as `beadBox` on every other layer. */
   laidBox(box: Rect, layer?: ViewLayer): Region
@@ -376,8 +379,8 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
     const turn = turnOf(layer)
     return turn ? applied(inverted(turn), point.x, point.y) : point
   }
-  const displayedBox = (box: Rect, at: number, layer: Layer, turn?: Affine): Region => {
-    const cells = gridBox(layer.weave, box)
+  const displayedBox = (box: Rect, at: number, layer: Layer, turn?: Affine, boxOf = gridBox): Region => {
+    const cells = boxOf(layer.weave, box)
     // A quarter turn keeps a rectangle one: two opposite corners give it.
     const grid = turn ? boxRound(applied(turn, cells.x, cells.y), applied(turn, cells.x + cells.width, cells.y + cells.height)) : cells
     // Four corners, as a layer with its own transform may lie at an angle to the view.
@@ -387,6 +390,13 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
     return { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) }
   }
   const inViewport = (region: Region): Region => ({ ...region, x: region.x - scroll.x, y: region.y - scroll.y })
+  /** In a layer's own rows and columns, a Fringe earring's part in its own grid. */
+  const ownBox = (box: Rect, name: ViewLayer | undefined, boxOf: typeof gridBox): Region => {
+    const layer = layerNamed(name)
+    const part = layer.geometry.parts?.of(box.column)
+    if (part) return inViewport(displayedBox({ ...box, column: box.column - part.base }, zoom, { ...layer, weave: part.weave }, turnOf({ geometry: part }), boxOf))
+    return inViewport(displayedBox(box, zoom, layer, turnOf(layer), boxOf))
+  }
   // The matrix is a quarter turn times the zoom, so its inverse is its transpose over the zoom squared.
   const toGrid = (point: Scroll): [number, number] => {
     const [a, b, c, d, e, f] = matrix(zoom)
@@ -466,12 +476,8 @@ export function surfaceView({ space, technique, techniqueSettings, cell: canvasC
       const at = placed(layer, box.x + box.width / 2, box.y + box.height / 2, zoom)
       return { x: at.x - scroll.x, y: at.y - scroll.y }
     },
-    beadBox: (box, name) => {
-      const layer = layerNamed(name)
-      const part = layer.geometry.parts?.of(box.column)
-      if (part) return inViewport(displayedBox({ ...box, column: box.column - part.base }, zoom, { ...layer, weave: part.weave }, turnOf({ geometry: part })))
-      return inViewport(displayedBox(box, zoom, layer, turnOf(layer)))
-    },
+    beadBox: (box, name) => ownBox(box, name, gridBox),
+    areaBox: (box, name) => ownBox(box, name, (weave, { row, column, rows, columns }) => positionsBoxPx(weave, row, column, rows, columns)),
     laidBox: (box, layer) => inViewport(displayedBox(box, zoom, layerNamed(layer))),
     pointToHit,
     onMarginSheet,

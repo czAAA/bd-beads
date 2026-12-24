@@ -830,33 +830,35 @@ function drawAreaRect(context: DrawingContext, weave: Weave, space: Space, rect:
   drawSelection(context, weave, space, { top: rect.row, left: rect.column, rows: rect.rows, columns: rect.columns }, color, view, origin, theme)
 }
 
-/** In beads from the Area's unshifted lines' corner, so the half bead a shift adds to the box moves none; one the
- * Area does not offer is not drawn. In the layer's own px; widths are divided by the zoom. */
-function drawMirrorAxes(context: DrawingContext, weave: Weave, frame: Rect, setting: MirrorSetting, zoom: number, theme: ProjectTheme): void {
+/** In beads from the first bead of the line that starts furthest out, so the half bead a shift adds moves none; one the
+ * Area does not offer is not drawn. They end at `edge`, the line drawn round the Area. In the layer's own px; widths
+ * are divided by the zoom. */
+function drawMirrorAxes(context: DrawingContext, weave: Weave, frame: Rect, edge: Region, setting: MirrorSetting, zoom: number, theme: ProjectTheme): void {
   if (!isMirrorOn(setting)) return
-  const box = gridBox(weave, frame)
+  const area = positionsBoxPx(weave, frame.row, frame.column, frame.rows, frame.columns)
   const cell = cellSizePx(weave.technique, weave.cell)
   const lines = mirrorLines(weave, frame, setting)
   if (lines.radial) {
-    drawRadial(context, { x: box.x + lines.radial.centre.x * cell.width, y: box.y + lines.radial.centre.y * cell.height }, { ...setting, fold: lines.radial.fold }, box, zoom, theme)
+    // Its centre counts the shift itself, so from the corner the shift leaves out.
+    const { x, y } = gridBox(weave, frame)
+    drawRadial(context, { x: x + lines.radial.centre.x * cell.width, y: y + lines.radial.centre.y * cell.height }, { ...setting, fold: lines.radial.fold }, edge, zoom, theme)
     return
   }
   if (lines.leftRight.length === 0 && lines.topBottom.length === 0) return
-  const { x, y, width, height } = box
   context.save()
   context.strokeStyle = theme.mirror
   context.lineWidth = MIRROR_AXIS_WIDTH_PX / zoom
   context.setLineDash(MIRROR_AXIS_DASH_PX.map((length) => length / zoom))
   context.beginPath()
   for (const offset of lines.leftRight) {
-    const at = x + offset * cell.width
-    context.moveTo(at, y)
-    context.lineTo(at, y + height)
+    const at = area.x + offset * cell.width
+    context.moveTo(at, edge.y)
+    context.lineTo(at, edge.y + edge.height)
   }
   for (const offset of lines.topBottom) {
-    const at = y + offset * cell.height
-    context.moveTo(x, at)
-    context.lineTo(x + width, at)
+    const at = area.y + offset * cell.height
+    context.moveTo(edge.x, at)
+    context.lineTo(edge.x + edge.width, at)
   }
   context.stroke()
   context.restore()
@@ -948,7 +950,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
     if (preview && canvasStamp.length) drawStampPreview(context, canvasWeaveOf, space, canvasStamp, preview, shapesOf(theme, zoom * pixelRatio), zoom * pixelRatio, inCanvasArea)
     if (canvasArea) {
       drawAreaRect(context, canvasWeaveOf, space, canvasArea, theme.mirror, canvasView, { row: 0, column: 0 }, theme)
-      drawMirrorAxes(context, canvasWeaveOf, canvasArea, mirror!, zoom, theme)
+      drawMirrorAxes(context, canvasWeaveOf, canvasArea, positionsBoxPx(canvasWeaveOf, canvasArea.row, canvasArea.column, canvasArea.rows, canvasArea.columns), mirror!, zoom, theme)
     }
   }
 
@@ -987,7 +989,10 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
     if (sheetSelection) drawFrameSelection(context, frameById(project, ref) ?? sheetSpace, geometry!, sheetWeave, sheetSpace, sheetSelection, selectionColor, sheetView, layerOrigin, theme)
     // In the Frame's own positions from its first, drawn alone too.
     const mirrored = wholeFrame && geometry!.grid ? frameById(project, ref) : undefined
-    if (mirrored) drawMirrorAxes(context, sheetWeave, { row: 0, column: 0, rows: mirrored.rows, columns: mirrored.columns }, wholeFrame!, zoom * scale, theme)
+    if (mirrored) {
+      const whole = { row: 0, column: 0, rows: mirrored.rows, columns: mirrored.columns }
+      drawMirrorAxes(context, sheetWeave, whole, gridBox(sheetWeave, whole), wholeFrame!, zoom * scale, theme)
+    }
     const symmetry = wholeFrame && !geometry!.grid ? geometry!.symmetry?.() : undefined
     if (symmetry) drawLayoutAxes(context, symmetry, gridBox(sheetWeave, { row: 0, column: 0, rows: sheetSpace.rows, columns: sheetSpace.columns }), wholeFrame!, zoom * scale, theme)
     const sheetCells = preview ? splitOnce(preview.cells, project, space, ref, onSheet) : []
@@ -1009,8 +1014,8 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
 
   // The Mirror's first so a Selection's lies over it where the two meet; under the rulers and the hot corners.
   const outset = areaSheet?.outset ?? NO_OUTSET
-  const selectionBox = selection && space.open && !selection.cells && areaSheet && ownsLayer(ownLayer) ? areaSheet.surface.beadBox(selectionFrame(selection), ownLayer) : undefined
-  if (areaSheet && ofCanvas && canvasArea) drawAreaSheet(context, areaSheet.surface.beadBox(canvasArea, 'canvas'), outset, theme.mirror, pixelRatio)
+  const selectionBox = selection && space.open && !selection.cells && areaSheet && ownsLayer(ownLayer) ? areaSheet.surface.areaBox(selectionFrame(selection), ownLayer) : undefined
+  if (areaSheet && ofCanvas && canvasArea) drawAreaSheet(context, areaSheet.surface.areaBox(canvasArea, 'canvas'), outset, theme.mirror, pixelRatio)
   if (areaSheet && selectionBox) drawAreaSheet(context, selectionBox, outset, selectionColor, pixelRatio)
 
   // The rulers are laid out in the viewport's own px, over everything the grid-space drawing above made.
@@ -1041,10 +1046,10 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   // number too: the Rulers toggle hides its Tooltip with the rest.
   const sized = (handles: AreaHandles) => (rulers?.layout.numbers === false ? '' : (handles.tooltip ?? ''))
   if (mirrorArea && ofCanvas && canvasArea) {
-    drawAreaCorners(context, { ...mirrorArea, box: mirrorArea.surface.beadBox(canvasArea, 'canvas'), outset, pixelRatio, theme, color: theme.mirror, tooltip: sized(mirrorArea) })
+    drawAreaCorners(context, { ...mirrorArea, box: mirrorArea.surface.areaBox(canvasArea, 'canvas'), outset, pixelRatio, theme, color: theme.mirror, tooltip: sized(mirrorArea) })
   }
   if (selection && selectionHandles && space.open && ownsLayer(ownLayer) && selectionHasHandles(selection)) {
-    drawAreaCorners(context, { ...selectionHandles, box: selectionHandles.surface.beadBox(selectionFrame(selection), ownLayer), outset, pixelRatio, theme, color: selectionColor, tooltip: sized(selectionHandles) })
+    drawAreaCorners(context, { ...selectionHandles, box: selectionHandles.surface.areaBox(selectionFrame(selection), ownLayer), outset, pixelRatio, theme, color: selectionColor, tooltip: sized(selectionHandles) })
   }
   // The marker is in the Canvas's drawing's px: one Frame's surface draws it for every Frame, in that Frame's Bead.
   if (pointer && (isFrameLayer(pointer.layer) ? ofFrame : ofCanvas || !space.open)) {

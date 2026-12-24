@@ -3,7 +3,7 @@ import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { beadCount, colorAt, type FrameSheet, withColors } from './canvas'
 import { changeFrame, type FrameChange } from './changeFrame'
-import { cellOfBead } from './customSelection'
+import { cellOfBead, positionsInRectangle } from './customSelection'
 import { customFrameSize, frameLayoutOf, type FrameShapeId } from './frameShape'
 import { layerSheet, onLayer } from './layers'
 import { parseProjectsFile, serializeProject } from './projectFile'
@@ -51,6 +51,16 @@ const ofFrame = (_project: Project, top: number, left: number, rows: number, col
 const aimedAt = (project: Project, bead: { row: number; column: number }) => ({ ...cellOfBead(layerSheet(project, FRAME_ID), bead), layer: FRAME_ID })
 
 describe('a Selection over a Custom frame (ticket 0594)', () => {
+  it.each(['triangle', 'kite'] as const)('holds each bead of a %s in one cell alone, the shift\'s half bead in none (ticket 1467)', (shape) => {
+    const project = custom(shape, 4)
+    const sheet = layerSheet(project, FRAME_ID)
+    const { rows, columns } = frameOf(project)!
+    const held = Array.from({ length: rows * columns }, (_, index) => positionsInRectangle(sheet, { top: Math.floor(index / columns), left: index % columns, rows: 1, columns: 1 })).flat()
+
+    const names = (positions: { row: number; column: number }[]) => positions.map(({ row, column }) => `${row}:${column}`).sort()
+    expect(names(held)).toEqual(names(allPositions(project)))
+  })
+
   it('fills and clears every bead of the shape when it holds the whole Frame, from any panel', () => {
     const project = custom('triangle', 4)
     const filled = paintLayerSelection(project, everything(project), RED)

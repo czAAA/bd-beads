@@ -820,7 +820,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     if ((props.tools.selects || areaGrab.value) && held && event.button === 0 && !(event.pointerType === 'touch' && !event.isPrimary) && !startsDrag(event)) {
       // A Selection too small for handles has none to grab: a press inside it only moves it. A shape has no handles:
       // only a Piece-tool press on one of its beads grabs it.
-      const box = surface.value.beadBox(selectionFrame(held), selectionViewLayer())
+      const box = surface.value.areaBox(selectionFrame(held), selectionViewLayer())
       const point = pointInDrawing(event)
       const found: FramePress = held.cells
         ? { kind: onHeldPiece(event, held) ? 'inside' : 'outside' }
@@ -941,7 +941,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     }
     const held = grabbed.value
     if ((props.tools.selects || areaGrab.value) && held && event.pointerType !== 'touch' && selectionHasHandles(held)) {
-      const id = handleIdAt(surface.value.beadBox(selectionFrame(held), selectionViewLayer()), pointInDrawing(event), false, AREA_SHEET_OUTSET)
+      const id = handleIdAt(surface.value.areaBox(selectionFrame(held), selectionViewLayer()), pointInDrawing(event), false, AREA_SHEET_OUTSET)
       hotAreaHandle.value = id
       handleCursor.value = id ? HANDLE_CURSORS[id] : undefined
     } else if (held && event.pointerType === 'mouse' && onHeldPiece(event, held)) {
