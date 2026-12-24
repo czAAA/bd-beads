@@ -245,6 +245,8 @@ function press(entry: Row, state: RowState) {
   grid-template-columns: repeat(auto-fill, minmax(max(var(--replace-row-min), (100% - 3 * var(--space-8)) / 4), 1fr));
   gap: var(--space-2) var(--space-8);
   max-height: var(--replace-list-height);
+  /* A row's own padding, so its swatch stands under the search field's edge and a phone's name keeps its line. */
+  margin-inline: calc(var(--space-6) * -1);
 }
 
 .bead-color-list__item {
