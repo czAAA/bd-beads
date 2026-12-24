@@ -76,6 +76,15 @@ describe('Technique geometry', () => {
     expect(projectExtentPx('brick', 4, 3)).toEqual({ width: 90, height: 60 })
   })
 
+  it.each(['peyote', 'brick'] as const)('steps one bead each way on %s, whichever line of the stagger it starts on (ticket 1466)', (technique) => {
+    for (const drop of [1, 2, 3]) {
+      for (let staggerStart = 0; staggerStart < 2 * drop; staggerStart += 1) {
+        const weave: Weave = { technique, techniqueSettings: { peyoteDrop: drop, brickDrop: drop }, staggerStart }
+        expect(beadStepPx(weave), `Drop ${drop}, start ${staggerStart}`).toEqual({ across: 20, down: 20 })
+      }
+    }
+  })
+
   it('swaps the displayed width and height at a quarter turn either way, and scales them by the zoom', () => {
     expect(displayedExtentPx('loom', 4, 3, 2, 0)).toEqual({ width: 160, height: 120 })
     expect(displayedExtentPx('loom', 4, 3, 2, 90)).toEqual({ width: 120, height: 160 })

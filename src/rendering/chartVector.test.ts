@@ -24,7 +24,7 @@ import { displayedExtentPx } from './surfaceView'
 import { frameWeave } from '../domain/layerWeave'
 import { projectDimensions } from '../domain/projectExtent'
 import { wordChartOf } from '../domain/wordChart'
-import { frameOf, orientationOf, quarterTurnOf, withCanvas } from '../domain/layerRecord'
+import { frameOf, heldWeave, orientationOf, quarterTurnOf, withCanvas, withLayer } from '../domain/layerRecord'
 import { withFrameSheet } from '../domain/frameSheet'
 import { withLaidTurn } from '../domain/framePlacement'
 import { type LayersChange, withLayers } from '../testUtils/layerFields'
@@ -1026,5 +1026,52 @@ describe('a Canvas turn never changes the chart: it follows the Frame alone (spe
     const turned = withLaidTurn(rotateFrame(upright, frameIdIn(upright))!, undefined, frameIdIn(upright))
     expect(chartPages(turned)).toEqual(chartPages(withLayers(upright, { orientation: orientationOf(upright) + 90 })))
     expect(rulerTexts(turned, planWithKey(turned, { frame: frameIdIn(turned) }), planWithKey(turned, { frame: frameIdIn(turned) }).parts)).not.toEqual([])
+  })
+})
+
+describe('a chart of a Frame that starts on a shifted line (ticket 1466)', () => {
+  const started = (technique: Technique, size: number) => {
+    const project = full(technique, 'toho-cube-1.5mm', size, size, 0)
+    return withLayer(project, FRAME_ID, { weave: { ...heldWeave(project, FRAME_ID)!, staggerStart: 1 } })
+  }
+  /** Where each bead the plan prints stands in the whole chart, as "across:down", once however many parts repeat it. */
+  const printedPlaces = (project: Project, plan: PrintPlan) => new Set(plan.parts.flatMap((part) => placeBeads(project, plan, part, FRAME_ID)
+    .map((bead) => `${part.firstAcross - part.overlapAcross + bead.across}:${part.firstDown - part.overlapDown + bead.down}`)))
+
+  it.each(['peyote', 'brick'] as const)('prints every bead of a %s Frame cut into parts', (technique) => {
+    const project = started(technique, 160)
+    const plan = planPrint(project, { frame: FRAME_ID })
+
+    expect(plan.parts.length).toBeGreaterThan(1)
+    expect(printedPlaces(project, plan).size).toBe(160 * 160)
+  })
+
+  it.each(['peyote', 'brick'] as const)('prints every bead of a %s Frame trimmed to beads away from its first line, inside the part', (technique) => {
+    const project = started(technique, 32)
+    const plan = planPrint(project, { frame: FRAME_ID, trim: { firstAcross: 10, lastAcross: 19, firstDown: 10, lastDown: 19 } })
+    const [part] = plan.parts
+
+    expect(printedPlaces(project, plan).size).toBe(10 * 10)
+    for (const { box } of placeBeads(project, plan, part!, FRAME_ID)) {
+      expect(box.x).toBeGreaterThanOrEqual(-0.5)
+      expect(box.y).toBeGreaterThanOrEqual(-0.5)
+      expect(box.x + box.width).toBeLessThanOrEqual(part!.region.width + 0.5)
+      expect(box.y + box.height).toBeLessThanOrEqual(part!.region.height + 0.5)
+    }
+  })
+
+  it.each(['peyote', 'brick'] as const)('spaces a %s chart\'s ruler numbers a bead apart', (technique) => {
+    const project = started(technique, 20)
+    const plan = planPrint(project, { frame: FRAME_ID })
+    const numbers = rulerTexts(project, plan, plan.parts)
+    const beadPt = plan.zoom * 20 * K
+    const top = Math.min(...numbers.map((text) => text.baseline))
+    const columns = numbers.filter((text) => text.baseline === top).map((text) => text.x)
+    const rows = numbers.filter((text) => text.align === 'right').map((text) => text.baseline)
+    const gaps = (places: number[]) => places.slice(1).map((place, index) => place - places[index]!)
+
+    expect(columns).toHaveLength(20)
+    expect(rows).toHaveLength(20)
+    for (const gap of [...gaps(columns), ...gaps(rows)]) expect(gap).toBeCloseTo(beadPt, 3)
   })
 })

@@ -59,6 +59,20 @@ const layoutOf = (subject: ReturnType<typeof project>, { technique = canvasOf(su
 const ownDrawing = (shift = 1000, rotation: Rotation = 0) => ({ rotation, scroll: { x: -shift, y: -shift } })
 const framed = (frame: Rect, look: Look = {}) => layoutOf(project([], frame, look.technique), look)
 
+describe('a Frame that starts on a shifted line (ticket 1466)', () => {
+  it.each([['brick', { brickDrop: 1 }, 1], ['brick', { brickDrop: 2 }, 2], ['peyote', { peyoteDrop: 1 }, 1], ['peyote', { peyoteDrop: 2 }, 2]] as const)('has every number of a %s Frame %o starting on line %s over its own bead', (technique, techniqueSettings, staggerStart) => {
+    const subject = bareProject({ technique, beads: {}, frame: { row: 0, column: 0, rows: 12, columns: 12, technique, techniqueSettings, staggerStart, beads: {} } })
+    const ref = frameIdIn(subject)
+    const surface = surfaceView({ space: OPEN_SPACE, technique, rotation: 0, zoom: 1, frame: placedFrame(subject, ref)!, frameLayer: ref, frameDrawing: ownDrawing() })
+    const { labels } = rulerLayout(subject, surface, { fontPx: 11, numbers: true }, ref)
+    const placed = (axis: RulerLabel['axis']) => labels.filter((label) => label.axis === axis).map((label) => [label.text, axis === 'column' ? label.x : label.y])
+    const beads = (at: (index: number) => number) => Array.from({ length: 12 }, (_, index) => [`${index + 1}`, at(index)])
+
+    expect(placed('column')).toEqual(beads((column) => surface.beadToPoint({ row: 0, column }, ref).x))
+    expect(placed('row')).toEqual(beads((row) => surface.beadToPoint({ row, column: 0 }, ref).y))
+  })
+})
+
 describe('which boxes carry rulers', () => {
   it('is each piece until a Frame is set', () => {
     const { boxes } = layoutOf(project([...block(0, 0), ...block(10, 10)]))
