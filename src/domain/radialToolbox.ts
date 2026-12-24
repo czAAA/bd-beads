@@ -16,23 +16,24 @@ interface RadialPlace {
  * order, the Shelf after them, Redo at the right and Undo at the left. The one list the component and the tests
  * read. */
 export const RADIAL_PLACES = [
-  { id: 'pick-color', angle: 309, slice: 34 },
-  { id: 'recent-1', angle: 343, slice: 34, recent: 0 },
-  { id: 'recent-2', angle: 17, slice: 34, recent: 1 },
-  { id: 'recent-3', angle: 51, slice: 34, recent: 2 },
-  { id: 'redo', angle: 84, slice: 32 },
-  { id: 'shelf', angle: 116, slice: 32 },
-  { id: 'tool-erase', angle: 148, slice: 32, tool: 'erase' },
-  { id: 'tool-select', angle: 180, slice: 32, tool: 'select' },
-  { id: 'tool-fill', angle: 212, slice: 32, tool: 'fill' },
-  { id: 'tool-paint', angle: 244, slice: 32, tool: 'paint' },
-  { id: 'undo', angle: 276, slice: 32 },
+  { id: 'pick-color', angle: 300, slice: 30 },
+  { id: 'recent-1', angle: 330, slice: 30, recent: 0 },
+  { id: 'recent-2', angle: 0, slice: 30, recent: 1 },
+  { id: 'recent-3', angle: 30, slice: 30, recent: 2 },
+  { id: 'replace-color', angle: 60, slice: 30 },
+  { id: 'redo', angle: 90, slice: 30 },
+  { id: 'shelf', angle: 120, slice: 30 },
+  { id: 'tool-erase', angle: 150, slice: 30, tool: 'erase' },
+  { id: 'tool-select', angle: 180, slice: 30, tool: 'select' },
+  { id: 'tool-fill', angle: 210, slice: 30, tool: 'fill' },
+  { id: 'tool-paint', angle: 240, slice: 30, tool: 'paint' },
+  { id: 'undo', angle: 270, slice: 30 },
 ] as const satisfies readonly RadialPlace[]
 
 export type RadialItemId = (typeof RADIAL_PLACES)[number]['id']
 
 /** Parting the colours, Redo, the tools and Undo. */
-export const RADIAL_DIVIDERS: readonly number[] = [68, 100, 260, 292]
+export const RADIAL_DIVIDERS: readonly number[] = [75, 105, 255, 285]
 
 /** In the design system's px: `radial-radius`, from the centre to the tiles' centres, and `pill-thickness` across. A
  * test keeps both equal to the tokens. */
@@ -63,12 +64,15 @@ export interface RadialItemsState {
   canUndo: boolean
   canRedo: boolean
   recents: readonly string[]
+  pressedColor?: string
 }
 
-/** A recent colour is off while it does not exist yet. A tool is never off, nor is Pick color from Canvas. */
+/** A recent colour is off while it does not exist yet, Replace color where there is no bead. A tool is never off, nor
+ * is Pick color from Canvas. */
 export function radialItemOff(id: RadialItemId, state: RadialItemsState): boolean {
   const place: RadialPlace = RADIAL_PLACES.find((each) => each.id === id)!
   if (place.recent !== undefined) return !state.recents[place.recent]
+  if (id === 'replace-color') return !state.pressedColor
   return id === 'undo' ? !state.canUndo : id === 'redo' ? !state.canRedo : false
 }
 

@@ -700,6 +700,7 @@ const drawingStyle = computed(() => {
               @select-tool="radialToolbox.selectTool"
               @pick-recent="radialToolbox.pickRecent"
               @pick-color="radialToolbox.pickColor"
+              @replace-color="radialToolbox.replaceColor"
               @shelf="radialToolbox.openShelf"
               @undo="radialToolbox.undo"
               @redo="radialToolbox.redo"

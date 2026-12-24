@@ -14,11 +14,11 @@ function at(angle: number, distance: number): { x: number; y: number } {
 const TOUCH_TARGET = 44
 
 describe('the Radial toolbox places (RadialToolbox card)', () => {
-  it('holds the eleven items, the colours over the top and the tools under, each in the Tool pill order left to right', () => {
-    expect(RADIAL_PLACES.map((place) => place.id)).toEqual(['pick-color', 'recent-1', 'recent-2', 'recent-3', 'redo', 'shelf', 'tool-erase', 'tool-select', 'tool-fill', 'tool-paint', 'undo'])
+  it('holds the twelve items, the colours over the top and the tools under, each in the Tool pill order left to right', () => {
+    expect(RADIAL_PLACES.map((place) => place.id)).toEqual(['pick-color', 'recent-1', 'recent-2', 'recent-3', 'replace-color', 'redo', 'shelf', 'tool-erase', 'tool-select', 'tool-fill', 'tool-paint', 'undo'])
     const leftToRight = (ids: string[]) => ids.map((id) => at(RADIAL_PLACES.find((place) => place.id === id)!.angle, 1).x)
     const sorted = (xs: number[]) => [...xs].sort((a, b) => a - b)
-    const colors = leftToRight(['pick-color', 'recent-1', 'recent-2', 'recent-3'])
+    const colors = leftToRight(['pick-color', 'recent-1', 'recent-2', 'recent-3', 'replace-color'])
     const tools = leftToRight(PILL_TOOLS.slice(0, 4).map((tool) => `tool-${tool}`))
     expect(colors).toEqual(sorted(colors))
     expect(tools).toEqual(sorted(tools))
@@ -89,13 +89,13 @@ describe('radialSliceOutline', () => {
     }
   })
 
-  it('at its smallest a slice holds a touch target round its tile centre', () => {
+  it('a slice holds a touch target inside the band (tickets 0962, 1472)', () => {
     for (const place of RADIAL_PLACES) {
-      // The slice is narrowest across its direction at the tile's centre: half its angle each way on the radius.
-      const across = 2 * RADIAL_RING.radius * Math.sin(((place.slice / 2) * Math.PI) / 180)
-      expect(across, place.id).toBeGreaterThanOrEqual(TOUCH_TARGET)
+      // The nearest the centre a circle that size fits between the slice's two edges.
+      const from = TOUCH_TARGET / 2 / Math.sin(((place.slice / 2) * Math.PI) / 180)
+      const middle = Math.max(from, RADIAL_HOLE + TOUCH_TARGET / 2)
+      expect(middle + TOUCH_TARGET / 2, place.id).toBeLessThanOrEqual(RADIAL_REACH)
     }
-    expect(RADIAL_REACH - RADIAL_HOLE).toBeGreaterThanOrEqual(TOUCH_TARGET)
   })
 })
 
@@ -167,10 +167,10 @@ describe('radialNameCenter (ticket 1076)', () => {
 })
 
 describe('radialItemOff (RadialToolbox card, States)', () => {
-  const all = { canUndo: true, canRedo: true, recents: ['#111111', '#222222', '#333333'] }
+  const all = { canUndo: true, canRedo: true, recents: ['#111111', '#222222', '#333333'], pressedColor: '#444444' }
   const off = (state: Parameters<typeof radialItemOff>[1]) => RADIAL_PLACES.map((place) => place.id).filter((id) => radialItemOff(id, state))
 
-  it('nothing is off with steps to undo and redo, and three recent colours', () => {
+  it('nothing is off on a bead, with steps to undo and redo and three recent colours', () => {
     expect(off(all)).toEqual([])
   })
 
@@ -183,7 +183,11 @@ describe('radialItemOff (RadialToolbox card, States)', () => {
     expect(off({ ...all, recents: ['#111111'] })).toEqual(['recent-2', 'recent-3'])
   })
 
+  it('Replace color is off where no bead was pressed (ticket 1472)', () => {
+    expect(off({ ...all, pressedColor: undefined })).toEqual(['replace-color'])
+  })
+
   it('Pick color from Canvas and the tools are never off (ticket 1089)', () => {
-    expect(off({ canUndo: false, canRedo: false, recents: [] })).toEqual(['recent-1', 'recent-2', 'recent-3', 'redo', 'undo'])
+    expect(off({ canUndo: false, canRedo: false, recents: [] })).toEqual(['recent-1', 'recent-2', 'recent-3', 'replace-color', 'redo', 'undo'])
   })
 })
