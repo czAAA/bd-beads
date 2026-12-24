@@ -72,6 +72,14 @@ const toolLabels = (wrapper: { findAll: (selector: string) => { attributes: (nam
   wrapper.findAll('.frame-popover__tile').map((tile) => tile.attributes('aria-label'))
 
 describe('each Frame\'s own sheet (ticket 1220)', () => {
+  it('shows nothing where the sheet of a Frame carried over it lies (ticket 1476)', async () => {
+    const wrapper = mountSheet({ under: { left: 300, top: 40, width: 200, height: 100 } })
+    const clip = () => (control(wrapper, 'margin-sheet').element as HTMLElement).style.clipPath
+    expect(clip()).toContain('M300 40h200v100h-200Z')
+    await wrapper.setProps({ under: undefined })
+    expect(clip()).toBe('')
+  })
+
   const named = () => withLayer(withLayer(twoFrames(), firstOf(twoFrames()), { name: 'Gerdan' }), SECOND, { name: 'Earring' })
 
   it('belongs to the Frame it is given: its name, its Row progress and its own id', () => {

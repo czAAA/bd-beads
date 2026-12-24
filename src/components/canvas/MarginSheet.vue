@@ -36,6 +36,8 @@ const props = defineProps<{
   frame: FrameId
   actions: FrameActions
   anchor: FrameAnchor
+  /** The sheet of a Frame carried over this one: nothing of this one shows through it. */
+  under?: BarBox
   editing: boolean
   /** So the Move bar knows when its drag has ended. */
   pressing: boolean
@@ -84,12 +86,19 @@ watch(
   },
   { immediate: true },
 )
+/** Past any control that stands outside its sheet. */
+const CLIP_REACH_PX = 9999
+/** All but `hole`, in `sheet`'s own px; both lie in the drawing before the Table turn, so a leaning Table's agree. */
+function clipRound(sheet: BarBox, hole: BarBox): string {
+  const [left, top, far] = [hole.left - sheet.left, hole.top - sheet.top, CLIP_REACH_PX]
+  return `path(evenodd, "M${-far} ${-far}H${far}V${far}H${-far}Z M${left} ${top}h${hole.width}v${hole.height}h${-hole.width}Z")`
+}
 /** Its lines are in the tint that reads on the margin color. */
 const sheetStyle = computed(() => {
   const { sheet, tilt, viewport } = props.anchor
   // A Canvas leaning off its quarter turn turns the sheet with it, about the middle the drawing turns on.
   const leaning = tilt ? { transform: `rotate(${tilt}deg)`, transformOrigin: `${viewport.width / 2 - sheet.left}px ${viewport.height / 2 - sheet.top}px` } : {}
-  return { left: `${sheet.left}px`, top: `${sheet.top}px`, width: `${sheet.width}px`, height: `${sheet.height}px`, '--margin-line': canvas.projectTheme.value.margin.line, ...leaning }
+  return { left: `${sheet.left}px`, top: `${sheet.top}px`, width: `${sheet.width}px`, height: `${sheet.height}px`, '--margin-line': canvas.projectTheme.value.margin.line, ...(props.under ? { clipPath: clipRound(sheet, props.under) } : {}), ...leaning }
 })
 
 const form = computed<MarginForm>(() => marginForm(props.anchor.band))

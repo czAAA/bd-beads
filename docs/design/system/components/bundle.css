@@ -258,6 +258,10 @@
   --mirror-axis-width: 1.25px;
   --mirror-axis-dash: 5 4;
   --mirror-axis-soft: 0.45;
+  /* A Frame in hand (Frame card): `danger` over every other Frame's sheet, over one it meets, and the `accent` outline where it will land. */
+  --frame-taken-fill: 0.12;
+  --frame-taken-met-fill: 0.3;
+  --frame-landing-width: 2px;
   --area-band: 10px;
   --area-band-fill: 0.16;
   --area-band-edge: 0.55;

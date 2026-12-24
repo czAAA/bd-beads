@@ -108,7 +108,8 @@ canvas, an export and a test, none of which can read CSS. So it takes its colors
 | `marker` | `marker` |
 | `markerCase` | `canvas` (the 1px line inside the current-row ring, ticket 1031; the page's `canvas` token, never the Canvas's own Background, and a Custom Canvas color takes it from the look it is drawn in) |
 | `mirror` | `mirror` (the Mirror's Area, its Axes, ring and hover outline, ticket 0806) |
-| `accent` | `accent` (Edit Frame's hot corners, ticket 0657) |
+| `accent` | `accent` (Edit Frame's hot corners, ticket 0657; where a Frame in hand will land, ticket 1476) |
+| `danger` | `danger` (the places a Frame in hand cannot be left in, ticket 1476) |
 | `outline` | `bead-outline` |
 
 Ticket 140 adds a test that keeps each theme's `ProjectTheme` equal to `tokens.json`, so a token refresh can't leave

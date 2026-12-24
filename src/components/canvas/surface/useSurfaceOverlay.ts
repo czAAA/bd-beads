@@ -6,6 +6,7 @@ import type { Project } from '../../../domain/project'
 import type { PasteStamp, Selection } from '../../../domain/selection'
 import type { ToolCapabilities } from '../../../domain/tool'
 import type { ProjectTheme } from '../../../rendering/beadLook'
+import { drawLanding, drawTakenPlaces, type HeldFrameLook } from '../../../rendering/heldFrame'
 import { renderOverlay, type RowMotion } from '../../../rendering/overlayRenderer'
 import type { RulerLayout } from '../../../rendering/rulers'
 import type { Space } from '../../../rendering/space'
@@ -119,10 +120,12 @@ export interface SurfaceOverlayDeps {
   oncePerFrame: (draw: () => void) => () => void
   /** Each draws its rulers, Row progress, Selection and previews on its own placement. */
   others?: Ref<readonly LaidFrame[]>
+  /** A Frame carried by its Move handle, the last of `others`. */
+  held: Ref<HeldFrameLook | undefined>
 }
 
 export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
-  const { layer, props, canvas: canvasEl, size, space, surface, rulers, theme, frameTheme, marksShown, markerAt, framing, touchInput, hotHandle, hotFrame, hotAreaHandle, marginOpacity, rowMotion, rowMotionOf, markerIn, others } = deps
+  const { layer, props, canvas: canvasEl, size, space, surface, rulers, theme, frameTheme, marksShown, markerAt, framing, touchInput, hotHandle, hotFrame, hotAreaHandle, marginOpacity, rowMotion, rowMotionOf, markerIn, others, held } = deps
 
   /** A stepper or a key has just changed the Frame's size: the size tooltip shows then too. */
   const sizeFlash = ref(false)
@@ -208,6 +211,7 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
         context.clearRect(0, 0, canvas.width, canvas.height)
       } else renderOverlay(context, drawing)
       for (const frame of others?.value ?? []) {
+        if (held.value?.frame === frame.ref) drawTakenPlaces(context, held.value, pixelRatio, theme.value)
         const laid = {
           ...drawing,
           project: frame.project,
@@ -229,6 +233,7 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
         }
         renderOverlay(context, laid)
       }
+      if (held.value?.landing) drawLanding(context, held.value.landing, pixelRatio, theme.value)
     }
   }
 
@@ -269,6 +274,7 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
       theme,
       frameTheme,
       () => others?.value,
+      held,
     ],
     deps.oncePerFrame(drawOverlay),
     { flush: 'post' },

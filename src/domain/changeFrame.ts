@@ -45,9 +45,13 @@ import { withWeave, type WeaveChange } from './weaveSwitch'
 import { mergeBlock, mergedIntoCanvas } from './frameMerge'
 import { beadOfLayer, frameIdentity, heldWeave, quarterTurnOf, withFrameFields, withLayer, frameById } from './layerRecord'
 import { touchFrameSheet, withFrameSheet } from './frameSheet'
+import { landedClear } from './frameLanding'
 import { frameMet, stoppedMoveAt, stoppedShort } from './frameSpacing'
 import type { FrameLayer, Project } from './project'
 import type { AreaLine } from './removeLine'
+
+/** The rounding of a place worked out from another sheet's edge. */
+const SAME_PLACE_MM = 1e-6
 
 // Row progress's lock lives here: a Frame with a pass done refuses a change, but Remove Frame clears the passes, and
 // moving, naming and Remove row/column keep them.
@@ -65,9 +69,11 @@ export type FrameChange =
   | { merge: true }
   /** Counted from its first; allowed after Row progress has started, a finished row taking its passes with it. */
   | { removeLine: AreaLine }
-  /** On the Table, in mm, stopping short of another Frame's margin; allowed after Row progress has started, which
-   * then travels with the Frame. */
+  /** On the Table, in mm; `changeFrame` stops it short of another Frame's margin. Allowed after Row progress has
+   * started, which then travels with the Frame. */
   | { move: TablePoint }
+  /** As `move`, but taken whole, over other Frames and past them: on a taken place it lands in the nearest free one. */
+  | { drop: TablePoint }
   /** Every bead keeps its row and column. Another Technique starts Row progress over, so the flow asks first once a
    * pass is done. */
   | WeaveChange
@@ -120,7 +126,7 @@ export function frameChangeDiscardsProgress(project: Project, change: FrameChang
 export function frameChangeRefusal(project: Project, change: FrameChange, ref: FrameRef): FrameChangeRefusal | undefined {
   // Remove Frame is how the weaver lets go of finished passes (ADR 0055).
   const frame = frameById(project, ref)
-  if (rowProgressStarted(project, ref) && !frameChangeDiscardsProgress(project, change, ref) && !('move' in change) && !('name' in change) && !('removeLine' in change) && !changesTechnique(frame, change)) {
+  if (rowProgressStarted(project, ref) && !frameChangeDiscardsProgress(project, change, ref) && !('move' in change) && !('drop' in change) && !('name' in change) && !('removeLine' in change) && !changesTechnique(frame, change)) {
     return 'locked'
   }
   if (frame && frameRefuses(project, frame, change, ref)) {
@@ -142,7 +148,7 @@ export function frameChangeRefusal(project: Project, change: FrameChange, ref: F
       return 'only-line'
     }
   }
-  if (('move' in change || 'name' in change) && !frame) {
+  if (('move' in change || 'drop' in change || 'name' in change) && !frame) {
     return 'no-frame'
   }
   return undefined
@@ -153,21 +159,14 @@ function changesTechnique(frame: FrameSheet | undefined, change: FrameChange): b
   return !!frame && 'technique' in change && change.technique !== frame.technique
 }
 
-/** A move or resize into another Frame's margin stops at the last place allowed; any other change that would is
- * refused, naming that Frame. */
+/** A move or resize into another Frame's margin stops at the last place allowed, and a dropped Frame lands clear of
+ * it; any other change that would meet it is refused, naming that Frame. */
 export function changeFrame(project: Project, change: FrameChange, ref: FrameRef): FrameChangeResult {
   const result = frameChanged(project, change, ref)
-  // A move is always held at the first sheet on its way, so a long one cannot jump clean over another Frame.
-  const through = 'move' in change && result.kind === 'changed' && !frameMet(project, ref) && stoppedShorterThan(project, ref, change.move)
-  if (result.kind !== 'changed' || (!through && (!frameMet(result.project, ref) || frameMet(project, ref)))) return result
+  if (result.kind !== 'changed' || !frameMet(result.project, ref) || frameMet(project, ref)) return result
   const stopped = stoppedChange(project, change, ref)
   if (stopped === undefined) return { kind: 'refused', reason: 'meets-frame', met: frameMet(result.project, ref) }
   return stopped === project ? { kind: 'unchanged', project } : { kind: 'changed', project: stopped }
-}
-
-function stoppedShorterThan(project: Project, ref: FrameRef, move: TablePoint): boolean {
-  const stopped = stoppedMoveAt(project, ref, move)
-  return stopped.x !== move.x || stopped.y !== move.y
 }
 
 /** A move stops at the first place along its way that meets no Frame, a resize goes one whole bead at a time; none
@@ -211,14 +210,20 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
     return { kind: 'changed', project: withFrameResized(withFrameSheet(project, { ...kept, ...carried, rowProgress }, { frame: ref }), { row: 0, column: 0, rows: smaller.rows, columns: smaller.columns }, ref) }
   }
 
-  if ('move' in change) {
+  if ('move' in change || 'drop' in change) {
+    const by = 'move' in change ? change.move : change.drop
     const frame = frameById(project, ref)!
-    if (change.move.x === 0 && change.move.y === 0) {
+    if (by.x === 0 && by.y === 0) {
       return { kind: 'unchanged', project }
     }
     // The Canvas under the destination stays as it is, hidden (ADR 0066).
-    const centre = { x: frame.centre.x + change.move.x, y: frame.centre.y + change.move.y }
-    return { kind: 'changed', project: touchFrameSheet(project, { ...frame, centre }, { frame: ref }) }
+    const centre = { x: frame.centre.x + by.x, y: frame.centre.y + by.y }
+    const moved = touchFrameSheet(project, { ...frame, centre }, { frame: ref })
+    if ('move' in change) return { kind: 'changed', project: moved }
+    const landed = landedClear(moved, ref)
+    const at = frameById(landed, ref)!.centre
+    const back = Math.hypot(at.x - frame.centre.x, at.y - frame.centre.y) < SAME_PLACE_MM
+    return back ? { kind: 'unchanged', project } : { kind: 'changed', project: landed }
   }
 
   if ('name' in change) {

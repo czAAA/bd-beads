@@ -5,23 +5,27 @@ import { cellUnder } from '../../domain/sheets'
 import { layerAt } from '../../domain/layers'
 import type { Handedness, InputMode } from '../../domain/inputMode'
 import { frameById, framesOf, layerOf, orientationOf, quarterTurnOf, rowMarksOn, withCanvas, firstFrameId, frameIdOf } from '../../domain/layerRecord'
-import { withTableTurned } from '../../domain/framePlacement'
+import { withFrameCentre, withTableTurned } from '../../domain/framePlacement'
 import { tiltOf } from '../../domain/canvasOrientation'
 import type { Rotation } from '../../domain/grid'
 import { placedFrame } from '../../domain/layerWeave'
 import { rowProgressOn } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
+import type { TablePoint } from '../../domain/table'
 import { selectionFrame, selectionLayer, type PasteStamp, type Selection } from '../../domain/selection'
 import { toolCapabilities, type ToolCapabilities } from '../../domain/tool'
 import type { Size } from '../../rendering/cellSize'
 import { SETTLE_MS, twistTransform } from '../../rendering/gestureView'
+import type { HeldFrameLook, SheetShape } from '../../rendering/heldFrame'
 import { marginForm, marginScale } from '../../rendering/marginForm'
+import { MARGIN_PX } from '../../rendering/marginSizes'
 import { marginSheetPx, type ExpandedPaper } from '../../rendering/projectRenderer'
 import { rulerFontAtFull } from '../../rendering/rulerScale'
 import type { ExpandedContent } from '../../rendering/expandedSheet'
 import type { DrawnReference } from '../../rendering/referenceImage'
 import { rulerLayout, type RulerLayout } from '../../rendering/rulers'
 import { ruledPieces, type RuledPieces } from '../../rendering/ruledPieces'
+import type { HeldFrame } from '../../composables/project/useFrameFlow'
 import { useIdlePieces } from '../../composables/canvas/idlePieces'
 import { spaceOf } from '../../rendering/space'
 import type { FrameAnchor, SelectionAnchor } from '../../composables/tools/selectionBarPlacement'
@@ -91,6 +95,7 @@ const props = withDefaults(defineProps<{
   /** "13×13 ≈ 2.1 × 2.1 cm", by the Frame's id, while it is being set. */
   frameTooltips?: Readonly<Record<string, string>>
   settingFrames?: readonly FrameId[]
+  heldFrame?: HeldFrame
   /** The one `expanded` is about, which the surface draws as its own Frame layer; the first when none is. */
   expandedFrame?: FrameId
   selectionTooltip?: string
@@ -335,7 +340,9 @@ function coveredOf({ ref, project, view }: OtherFrame): Region {
 /** Each drawing's points carried onto the Canvas's. */
 function laidFrames(): LaidFrame[] {
   if (everyFrame.value.length === 0) return NO_OTHERS
-  return everyFrame.value.map((each) => {
+  const inHand = props.heldFrame?.frame
+  const stacked = inHand ? [...everyFrame.value.filter(({ ref }) => ref !== inHand), ...everyFrame.value.filter(({ ref }) => ref === inHand)] : everyFrame.value
+  return stacked.map((each) => {
     const { ref, drawing, project, view } = each
     return {
       ref,
@@ -437,6 +444,26 @@ const frameLooks = computed<FrameLook[]>(() => [
 
 function sheetOf(look: FrameLook) {
   return sheetIn(look.view, look.grid)
+}
+
+const heldLook = computed<HeldFrameLook | undefined>(() => {
+  const held = props.heldFrame
+  if (!held) return undefined
+  const shapes = frameLooks.value.flatMap((look) => {
+    const sheet = sheetOf(look)
+    const band = (marginSheetPx(look.project, look.ref)?.band ?? 0) * props.zoom
+    return sheet ? [{ ref: look.ref, ...sheet, radius: MARGIN_PX.sheetRadius * marginScale(band) }] : []
+  })
+  const sheet = shapes.find(({ ref }) => ref === held.frame)
+  if (!sheet) return undefined
+  const taken = shapes.filter((each) => each !== sheet).map((each) => ({ ...each, met: held.met.includes(each.ref) }))
+  return { frame: held.frame, sheet, taken, landing: held.landing && landingOf(sheet, held.frame, held.landing) }
+})
+
+/** `sheet` as far along as the Frame's centre has to go. */
+function landingOf(sheet: SheetShape, ref: FrameId, landing: TablePoint): SheetShape {
+  const [from, to] = [props.project, withFrameCentre(props.project, landing, ref)].map((project) => frameCentreIn(project, surface.value, ref))
+  return { ...sheet, x: sheet.x + to!.x - from!.x, y: sheet.y + to!.y - from!.y }
 }
 
 /** A Canvas Area's box, or the whole Frame's margin sheet (its Frame where no sheet is drawn). */
@@ -556,7 +583,7 @@ const overlayDeps = {
   /** Every layer shares the Table turn. */
   markerIn: (frame: FrameId, marker: { screen: { x: number; y: number } }) => frameLooks.value.some((look) => look.ref === frame) ? tableView.value.toDrawn(marker.screen) : undefined,
 }
-useSurfaceOverlay({ ...overlayDeps, layer: 'canvas', props: canvasLayer.props, canvas: overlayEl, size: layerSize, surface: layerSurface, rulers: canvasLayer.rulers, others: canvasLayer.others })
+useSurfaceOverlay({ ...overlayDeps, layer: 'canvas', props: canvasLayer.props, canvas: overlayEl, size: layerSize, surface: layerSurface, rulers: canvasLayer.rulers, others: canvasLayer.others, held: heldLook })
 
 /** In the drawing's px, as the layers draw it. */
 const patternDoneAt = computed(() => {
