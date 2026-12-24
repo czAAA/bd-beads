@@ -6,7 +6,7 @@ argument-hint: "[screens=desktop,ipad,ipad-portrait,phone] [langs=en,ru,…] [th
 
 Design happens on this Mac and stays there until sign-off. **Never call Artifact, DesignSync or Claude Docs, never
 publish or upload anything** (no claude.ai, no gist, no tunnel), and never tell the owner to use them. The
-exceptions, always and with no asking: the design server on the local network and the tailnet (§6), and the app on the
+exceptions, always and with no asking: the design server on the tailnet, never the local network (§6), and the app on the
 tailnet at the end of sign-off (§8 step 3). Never `funnel`.
 
 The helpers are beside this file; none needs a dependency beyond the repo's Playwright:
@@ -187,7 +187,7 @@ checks and its flags: `$S/building.md`. Report the audit as text: the head line,
 ```bash
 SV=$MAIN/.claude/skills/bd-ux-design/serve.mjs   # the main checkout's copy: a worktree's goes away with the worktree
 node $SV --status || (nohup node $SV > "$UX/.server.log" 2>&1 &)   # detached: outlives this session
-node $SV $D --open               # prints the `lan:` and `tailnet:` URLs of the running one, opens Safari
+node $SV $D --open               # prints the `tailnet:` URL of the running one, opens Safari
 ```
 
 Never start it with `run_in_background` (it would die with the session) and never stop one another session
@@ -195,8 +195,8 @@ started: `--status` prints the running one's URLs, or exits 1 when there is none
 
 Before showing, check `<aside data-recommendation>` says your pick and why, as the brief does.
 
-**The final message of every round ends with the two URLs** of the design server, as printed: `lan:`
-(`http://<local IP>:<port>/…`) and `tailnet:` (`http://100.x.y.z:<port>/…`). **Never give the owner `localhost`,
+**The final message of every round ends with the URL** of the design server, as printed: `tailnet:`
+(`http://100.x.y.z:<port>/…`). **Never give the owner `localhost`,
 `127.0.0.1` or a file path** in place of them. A `not served` line is passed on as printed, with its reason; never stop a
 running server to get the URLs without the owner's OK.
 
@@ -205,7 +205,7 @@ with a titled tile per topic (live preview, question, options, open comments, da
 `canvas-options.html` exists), older prototypes and loose pages in a section below (one with nothing to preview gets no tile); each topic is at
 `/<topic>/canvas.html`, and its header's ← goes back home. If one is already running (any session's, from any
 worktree), this only prints and opens the topic's URL on it; a new topic needs no restart, it appears on the
-homepage at once. It picks a free port from 4310, serves on 127.0.0.1, the local network IP and the tailnet IP, and reloads an open page when its files
+homepage at once. It picks a free port from 4310, serves on 127.0.0.1 and the tailnet IP, and reloads an open page when its files
 change (the scroll place, size and states are kept). Don't stop it at the end of a session: it is the owner's place to
 browse every design. Leave it running while the owner reviews. Give the owner, in a few lines: each option's letter, name, idea and trade-off, which
 one you would pick and why, and how to comment: **C, then click a mockup, type, Enter**. Scroll down through the
