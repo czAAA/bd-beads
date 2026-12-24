@@ -691,6 +691,7 @@ const drawingStyle = computed(() => {
               :can-redo="undoHistory.canRedo"
               :recents="toolPill.recentsInPill"
               :picking="picking"
+              :pressed-color="radialToolbox.pressedColor"
               :moves-on="surfaceOpensToolbox"
               @select-tool="radialToolbox.selectTool"
               @pick-recent="radialToolbox.pickRecent"

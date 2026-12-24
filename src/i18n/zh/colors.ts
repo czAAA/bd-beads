@@ -53,6 +53,7 @@ export const colors: ColorsTranslations = {
     previewLabel: '新颜色',
     addToPalette: '将 {hex} 添加到调色板',
     pickFromCanvasLabel: '从画布取色',
+    pickThisColorLabel: '选取此颜色',
     removed: '颜色已从调色板移除。',
     removeSwatch: '从调色板移除 {hex}',
     editPalette: '编辑调色板',

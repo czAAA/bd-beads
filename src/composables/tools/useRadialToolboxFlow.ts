@@ -1,5 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import type { GridPosition } from '../../domain/grid'
+import { beadColorAt } from '../../domain/layerBeads'
+import type { Layer } from '../../domain/layers'
 import { RADIAL_ROOM, radialCenterOnScreen, type RadialScreen } from '../../domain/radialToolbox'
 import type { Tool } from '../../domain/tool'
 import { cssZoomOf } from '../ui/cssZoom'
@@ -18,6 +20,7 @@ export interface RadialToolboxDeps extends Pick<FlowDeps, 'currentProject'> {
   onUndo: () => void
   onRedo: () => void
   toggleColorPick: () => void
+  takeColorAt: (row: number, column: number, layer?: Layer) => void
   onOpenShelf: () => void
   /** The screen the ring stays on, in client px, with how many of them make one of the design system's px. Absent (a
    * test's flow), the ring opens on the pressed point. */
@@ -45,6 +48,13 @@ export function useRadialToolboxFlow(deps: RadialToolboxDeps) {
 
   /** Outlined on the Canvas: it says where the ring was opened once the ring has moved off it. */
   const pressed = computed(() => (open.value ? position.value : undefined))
+
+  /** Of the bead the ring was opened on, for as long as it is there: an Undo in the ring may take it away. */
+  const pressedColor = computed(() => {
+    const project = deps.currentProject()
+    const at = position.value
+    return (project && at && beadColorAt(project, at.row, at.column, at.layer)) || undefined
+  })
 
   /** Centred on the point (client px), or as near it as keeps the whole ring on the screen. On the Homepage's demo
    * only the tour's ghost reaches it: the demo's box is inert. */
@@ -92,9 +102,11 @@ export function useRadialToolboxFlow(deps: RadialToolboxDeps) {
     close()
   }
 
-  /** Picked while the pick is armed, it ends it. */
+  /** Off a bead, picked while the pick is armed, it ends it. */
   function pickColor() {
-    deps.toggleColorPick()
+    const at = position.value
+    if (at && pressedColor.value) deps.takeColorAt(at.row, at.column, at.layer)
+    else deps.toggleColorPick()
     close()
   }
 
@@ -111,5 +123,5 @@ export function useRadialToolboxFlow(deps: RadialToolboxDeps) {
     if (deps.canRedo()) deps.onRedo()
   }
 
-  return { open, center, openAt, close, selectTool, pickRecent, pickColor, openShelf, undo, redo, pressed, canOpen, holdAt, holdEnds, hold, endHold }
+  return { open, center, openAt, close, selectTool, pickRecent, pickColor, openShelf, undo, redo, pressed, pressedColor, canOpen, holdAt, holdEnds, hold, endHold }
 }

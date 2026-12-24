@@ -78,6 +78,25 @@ describe('RadialToolbox (ticket 1064)', () => {
     expect(item(wrapper, 'pick-color').classes()).toEqual(expect.arrayContaining(['icon-btn--selected', 'icon-btn--accent']))
   })
 
+  it('opened on a bead, Pick color wears a dot of its colour and says so, and is no toggle; elsewhere it is the plain eyedropper (ticket 1468)', async () => {
+    const wrapper = mountRing({ activeTool: undefined, picking: true })
+    expect(item(wrapper, 'pick-color').find('.radial-toolbox__pick-dot').exists()).toBe(false)
+
+    await wrapper.setProps({ pressedColor: '#e63746' })
+    const pick = item(wrapper, 'pick-color')
+    expect(pick.get<HTMLElement>('.radial-toolbox__pick-dot').element.style.backgroundColor).toMatch(/#e63746|rgb\(230, 55, 70\)/)
+    expect(pick.get('svg.icon').attributes('data-icon')).toBe('eyedropper')
+    expect(pick.attributes('aria-label')).toBe('Pick this color, #e63746')
+    expect(pick.attributes('aria-pressed')).toBeUndefined()
+
+    await hover(wrapper, 309)
+    expect(wrapper.get('[data-testid="radial-name"] strong').text()).toBe('Pick this color')
+    expect(wrapper.get('.radial-toolbox__name-meta').text()).toBe('#e63746')
+
+    await pick.trigger('click')
+    expect(wrapper.emitted('pick-color')).toHaveLength(1)
+  })
+
   it('turns Undo and Redo off when they cannot run, and never Pick color from Canvas (ticket 1089)', async () => {
     const wrapper = mountRing()
     expect(RADIAL_PLACES.filter((place) => off(wrapper, place.id))).toEqual([])

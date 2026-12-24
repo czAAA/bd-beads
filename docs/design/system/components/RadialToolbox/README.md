@@ -2,7 +2,7 @@
 
 A ring of the eleven most used drawing actions that opens round the pointer, so a maker changes tool or colour without travelling to the Tool pill. On a 13-inch screen the pill, docked at one edge, can be most of the screen away from the bead being drawn.
 
-**In the app since ticket 1064:** the ring, its opening by a right click and picking by a click; since ticket 1065 its opening by a hold. **Since ticket 1076:** the ring kept on the screen near an edge and the pressed bead's outline (Anatomy). **Since ticket 1089:** Pick color from Canvas arms the pick instead of taking the pressed bead's colour. **Since ticket 1268:** the ring opens at the lift of a still press, and a tap picks (the owner's decision of 2026-11-28; ticket 1077's hold, slide and lift is gone). The whole was signed off on mockups taken on the real editor, so its tickets build from this one text: each part below names its ticket, and that ticket removes the note when it lands. The decisions and what was turned down are in ADR 0098 (the Radial toolbox: ten actions in a ring round the pointer).
+**In the app since ticket 1064:** the ring, its opening by a right click and picking by a click; since ticket 1065 its opening by a hold. **Since ticket 1076:** the ring kept on the screen near an edge and the pressed bead's outline (Anatomy). **Since ticket 1089:** Pick color from Canvas arms the pick wherever the ring was opened off a bead. **Since ticket 1468:** opened on a bead, it takes that bead's colour at once (The items). **Since ticket 1268:** the ring opens at the lift of a still press, and a tap picks (the owner's decision of 2026-11-28; ticket 1077's hold, slide and lift is gone). The whole was signed off on mockups taken on the real editor, so its tickets build from this one text: each part below names its ticket, and that ticket removes the note when it lands. The decisions and what was turned down are in ADR 0098 (the Radial toolbox: ten actions in a ring round the pointer).
 
 Sizes are this design system's px (1/16 rem in the app). Angles are degrees clockwise from straight up.
 
@@ -51,7 +51,8 @@ Every item runs the code path its existing control runs, so nothing is reachable
 
 - **A tool, Shelf, Undo, Redo:** the Tool pill's tile: 40, `radius-lg`, a 22 icon in `muted` (ToolPill card, Tool tiles). No hotkey digit.
 - **The active tool** wears the pill's pressed look (`panel` inside the inset `ink` outline, the icon in `accent-strong`), by the pill's own rule: so no tool is pressed while Pick color from canvas waits for a bead or in Mirror mode.
-- **Pick color from Canvas:** the plain `eyedropper` at 22 on the same tile, as in the Palette (PaletteSwatches card). It does what that button does (ticket 1089): it arms the pick, so the next press on a bead takes its colour, wherever the ring was opened, and it wears the pressed look while the pick waits for a bead; picked then, it ends the pick. It is never off.
+- **Pick color from Canvas:** the plain `eyedropper` at 22 on the same tile, as in the Palette (PaletteSwatches card). It does what that button does (ticket 1089): opened where there is no bead (an empty position, off the beads, over the Reference image alone), it arms the pick, so the next press on a bead takes its colour, and it wears the pressed look while the pick waits for a bead; picked then, it ends the pick. It is never off.
+- **Pick this color (ticket 1468):** the same item in a ring opened on a bead, on the Canvas or in the Frame. It takes that bead's colour at once, as a press of the armed pick on it would, and ends a pick that was waiting. The eyedropper stays plain and the tile gains a dot of the bead's colour: round, `--radial-pick-dot` (12), `space-4` in from the tile's right and bottom edges, clear of the eyedropper's tip, with the inset 1px `field-line` ring, so a white or a black bead shows on any theme. It is a press, not a toggle: never the pressed look, no `aria-pressed`. If an Undo or Redo in the ring takes the bead away, the item is Pick color from Canvas again. Another bead's colour: open the ring on that bead.
 - **A recent colour:** a round swatch of `--radial-swatch` (24; the pill's is 18, here the colours are the main thing) with the inset 1px `field-line` ring, on a 40 tile with `radius-lg`. A colour is round and a tool is a tile: that is how the two differ.
 
 ## States (ticket 1064)
@@ -59,7 +60,7 @@ Every item runs the code path its existing control runs, so nothing is reachable
 - **Resting:** as above.
 - **Under a mouse:** the tile's hover look, `hover-fill` and the icon in `ink`.
 - **At a press:** the pressed look, `press-fill`, one step stronger than hover.
-- **The name of the item under the pointer:** the Tooltip's bubble (same fill, edge, radius, type and shadow), centred over the ring, `space-8` above its outer edge and kept `float-edge` inside the screen. The name in bold; after it, in the Tooltip's meta style, a recent colour's hex. It shows at once, with no hover delay: the ring was asked for. An item that is off shows its name too, without the hover look. A finger has no hover, so it sees no name.
+- **The name of the item under the pointer:** the Tooltip's bubble (same fill, edge, radius, type and shadow), centred over the ring, `space-8` above its outer edge and kept `float-edge` inside the screen. The name in bold; after it, in the Tooltip's meta style, the hex of a recent colour or of Pick this color. It shows at once, with no hover delay: the ring was asked for. An item that is off shows its name too, without the hover look. A finger has no hover, so it sees no name.
 - **Off:** the icon in `faint`, no hover, no press, `aria-disabled`. Undo and Redo when there is nothing to undo or redo (a new Project has neither). A tap or a click on an item that is off does nothing and the ring stays.
 - **A recent colour that does not exist yet** (a new device) keeps its place as a 24 ring, 1px dashed `line-strong`, and is off.
 - **Right after a pick:** the ring leaves (Motion, below) with the picked tile in `press-fill`. Nothing else confirms it: the Tool pill and the cursor change already.
@@ -119,7 +120,7 @@ One quiet place, the Canvas hint, which gains a part for the device in hand (Can
 
 ## Accessibility (ticket 1064)
 
-- A `toolbar` named "Tools", as the pill; each item is a button with the name its existing control has, and `aria-pressed` on the active tool.
+- A `toolbar` named "Tools", as the pill; each item is a button with the name its existing control has (Pick this color adds its hex: "Pick this color, #e63746"), and `aria-pressed` on the active tool.
 - Opened by a pointer, so focus stays where it was. Escape closes it.
 - It adds nothing a keyboard or a screen reader lacks: every item is on the Tool pill, the Canvas strip or the Palette, each with its key.
 - On a phone it only has to not break: the ring is 243px across on screen and fits the narrowest one.

@@ -59,6 +59,7 @@ export const colors = {
     previewLabel: 'New color',
     addToPalette: 'Add {hex} to the Palette',
     pickFromCanvasLabel: 'Pick color from Canvas',
+    pickThisColorLabel: 'Pick this color',
     removed: 'Color removed from the Palette.',
     removeSwatch: 'Remove {hex} from the Palette',
     editPalette: 'Edit Palette',

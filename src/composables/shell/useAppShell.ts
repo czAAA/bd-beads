@@ -476,7 +476,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     onPaintColorUsed(hex, code)
   }
 
-  const { pressPick, liftPick, dropPick } = usePickColor({ picking: pickingColor, currentProject, onSelectCustomColor, picture: shownPicture, decodePixels: services.decodeImage, beadColors })
+  const { pressPick, liftPick, dropPick, takeColorAt } = usePickColor({ picking: pickingColor, currentProject, onSelectCustomColor, picture: shownPicture, decodePixels: services.decodeImage, beadColors })
   const toggleColorPick = () => {
     pickingColor.value = !pickingColor.value
   }
@@ -493,6 +493,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     onUndo,
     onRedo,
     toggleColorPick,
+    takeColorAt,
     onOpenShelf,
     screen: () => radialScreenOf(scope),
   })

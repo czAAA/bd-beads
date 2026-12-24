@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-24",
+  "kind": "changed",
+  "line": {
+    "en": "Open the tools at the pointer on a bead, and Pick color takes that bead's color at once",
+    "ru": "Откройте инструменты у указателя на бисеринке, и пипетка сразу возьмёт её цвет",
+    "uk": "Відкрийте інструменти біля вказівника на бісеринці, і піпетка одразу візьме її колір",
+    "be": "Адкрыйце інструменты каля паказальніка на бісерынцы, і піпетка адразу возьме яе колер",
+    "zh": "在珠子上打开指针旁的工具，取色会立即选取该珠子的颜色",
+    "es": "Abre las herramientas junto al puntero sobre una cuenta y se elige su color al instante",
+    "pl": "Otwórz narzędzia przy wskaźniku na koraliku, a jego kolor pobierzesz od razu"
+  }
+}
