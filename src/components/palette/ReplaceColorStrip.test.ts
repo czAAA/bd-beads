@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import type { ReplaceColorFlow, ReplaceOpener } from '../../composables/palette/useReplaceColorFlow'
 import { fillBlanks } from '../../domain/fillBlanks'
@@ -56,6 +56,21 @@ describe('ReplaceColorStrip (ticket 1470)', () => {
     await color(TEAL).trigger('pointerenter', { pointerType: 'mouse' })
     await press(TEAL)
     expect(flow.look.value).toBeUndefined()
+  })
+
+  it("shows a color the keyboard's focus reaches until it moves on, and none a press focused (ticket 1473)", () => {
+    const { flow, color } = mountStrip()
+    const swatch = color(TEAL).element as HTMLElement
+    const matches = vi.spyOn(swatch, 'matches')
+    matches.mockReturnValue(false)
+    swatch.focus()
+    expect(flow.look.value?.shown).toBeUndefined()
+    swatch.blur()
+    matches.mockReturnValue(true)
+    swatch.focus()
+    expect(flow.look.value?.shown?.hex).toBe(TEAL)
+    swatch.blur()
+    expect(flow.look.value).toMatchObject({ dims: true, shown: undefined })
   })
 
   it('takes a color the Palette lacks from the hex field of Search more, which joins the row', async () => {

@@ -65,7 +65,8 @@ While the strip is open and before a press, **every bead that would not change d
 - Exports and thumbnails made while the strip is open show neither the dim, the outline nor a preview.
 
 - **Zoomed out,** the two lines thin with the beads: together never more than a quarter of a bead's short side.
-- The color shown under the pointer changes at once; only the dim and the outline fade.
+- Before a press the color shown under the pointer changes at once; only the dim and the outline fade. After one they come back with the color pointed at, so all of it fades together.
+- **On a Custom frame** each bead is outlined on its own: its beads lie at their panels' angles and share no edges to join along.
 
 The values are in `design-values.css`; the renderer holds its own copy (`src/rendering/replaceDim.ts`), which a test keeps equal.
 

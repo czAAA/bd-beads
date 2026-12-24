@@ -102,7 +102,6 @@ export function useReplaceColorFlow(deps: ReplaceColorFlowDeps) {
     return new Map([...now.given, ...chosenOf(now).map(({ color }) => [color.hex, to] as const)])
   }
 
-  /** The color pointed at, not yet chosen. */
   const previewed = shallowRef<{ hex: string; code?: PaletteCode }>()
   function preview(hex?: string, code?: PaletteCode) {
     previewed.value = replacing.value && hex ? { hex, code } : undefined
@@ -201,7 +200,6 @@ export function replacingFrom(flow: ReplaceColorFlow | undefined, scope: 'projec
 const beadsOf = (colors: Replacing['colors']) => colors.reduce((sum, { count }) => sum + count, 0)
 const wornHex = ({ given }: Pick<Replacing, 'given'>, color: PaletteColor) => given.get(color.hex)?.hex ?? color.hex
 
-/** The colors a press replaces. */
 const chosenOf = ({ color, colors }: Pick<Replacing, 'color' | 'colors'>) => (color ? colors.filter((each) => each.color.id === color.id) : colors)
 
 function narrowed(now: Replacing, color: PaletteColor | undefined): Replacing {

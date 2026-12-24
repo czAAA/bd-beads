@@ -58,6 +58,15 @@ describe('cutCorners', () => {
     expect(drawn).toContainEqual({ x: 10, y: 10 })
   })
 
+  it('follows the rounded corner in the edges asked for', () => {
+    const [square] = outlineOf([box(0, 0)])
+    const drawn = cutCorners(square!, 4, 3)
+    expect(drawn).toHaveLength(16)
+    for (const { x, y } of drawn.slice(0, 4)) expect(Math.hypot(x - 4, y - 4)).toBeCloseTo(4)
+    expect(drawn[0]!.x).toBeCloseTo(0)
+    expect(drawn[3]!.y).toBeCloseTo(0)
+  })
+
   it('takes no more than half an edge from each end', () => {
     const [square] = outlineOf([box(0, 0)])
 

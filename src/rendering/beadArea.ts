@@ -20,14 +20,14 @@ export function beadAreaOf(cells: readonly PassCell[]): BeadArea {
   return { outline: outlineOf(upright), beads: lying.filter((cell): cell is TurnedCell => !!cell.turned) }
 }
 
-/** `by` px larger than its beads' boxes, each corner cut for the one drawn there. */
-export function loopsOf({ outline, beads }: BeadArea, by: number, weave: Weave, theme: ProjectTheme): Loop[] {
+/** `by` px larger than its beads' boxes, each corner cut for the one drawn there, in `edges`. */
+export function loopsOf({ outline, beads }: BeadArea, by: number, weave: Weave, theme: ProjectTheme, edges?: number): Loop[] {
   const corner = drawnCornerOf(weave, by, theme)
   return [
-    ...outline.map((loop) => cutCorners(grownLoop(loop, by), corner)),
+    ...outline.map((loop) => cutCorners(grownLoop(loop, by), corner, edges)),
     ...beads.map((bead) => {
       const grown = raisedBy(bead, by)
-      return inLayer(grown.turned, cutCorners(boxLoop(grown), turnedCornerOf(grown, theme)))
+      return inLayer(grown.turned, cutCorners(boxLoop(grown), turnedCornerOf(grown, theme), edges))
     }),
   ]
 }

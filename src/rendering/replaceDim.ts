@@ -19,6 +19,9 @@ export const REPLACE_DIM = { opacity: 0.22, rowMark: 0.3, outlinePx: 2, casePx: 
 /** The two lines at most, of a bead's short side: zoomed out they thin with it, never covering it. */
 const MOST_OF_BEAD = 0.25
 
+/** Of a rounded corner: the lines are straight edges alone (ADR 0104), and one cut shows on a round bead. */
+const CORNER_EDGES = 3
+
 const dimLooks = new WeakMap<ProjectTheme, ProjectTheme>()
 
 /** For a bead drawn `dimmed` that would not change. One object per theme, so its colors stay kept. */
@@ -31,7 +34,6 @@ export function dimLook(theme: ProjectTheme): ProjectTheme {
   return look
 }
 
-/** One layer's part of the look. */
 export interface Standing {
   beads: BeadMap
   shown?: ReplaceLook['shown']
@@ -115,7 +117,7 @@ export function drawStandingOutline(context: DrawingContext, standing: Standing,
   const edge = touching ? 0 : BEAD_GAP_PX / 2
   const at = `${thin}|${touching}`
   if (traced.lines?.at !== at) {
-    const loops = [edge + outline / 2, edge + outline + inner / 2].map((inset) => loopsOf(traced.area, -inset, weave, theme).map((loop) => ({ loop, box: boundsOf(loop) })))
+    const loops = [edge + outline / 2, edge + outline + inner / 2].map((inset) => loopsOf(traced.area, -inset, weave, theme, CORNER_EDGES).map((loop) => ({ loop, box: boundsOf(loop) })))
     traced.lines = { at, loops }
   }
   const seen = ({ box }: { box: Bounds }) => box.right >= view.left && box.left <= view.right && box.bottom >= view.top && box.top <= view.bottom
