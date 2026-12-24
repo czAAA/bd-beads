@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { BeadColors } from '../../composables/palette/useBeadColors'
 import { SHOWN, useBeadColorFinder } from '../../composables/palette/useBeadColorFinder'
+import { pointingAt } from '../../composables/ui/pointingAt'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { colorCatalogOf } from '../../domain/beads'
 import { codeInCatalog } from '../../i18n/colorLabel'
@@ -67,6 +68,12 @@ const rows = computed(() =>
   }),
 )
 
+const leave = () => props.colors.preview?.()
+const pointed = (entry: Row) => (props.colors.preview ? pointingAt(() => props.colors.preview?.(entry.hex, entry.code), leave) : {})
+// A row that goes from under the pointer sends no leave.
+watch(shown, leave)
+onBeforeUnmount(leave)
+
 function press(entry: Row, state: RowState) {
   if (props.colors.choose) props.colors.choose(entry.hex, entry.code)
   else if (state === 'held' && entry.heldAs) props.colors.remove?.(entry.heldAs)
@@ -109,6 +116,7 @@ function press(entry: Row, state: RowState) {
               :data-held="entry.heldAs ? state : undefined"
               @click="press(entry, state)"
               @focus="highlighted = { code: entry.code, hex: entry.hex }"
+              v-on="pointed(entry)"
             >
               <BeadSwatchChip class="bead-color-list__chip" :hex="entry.hex" :approximate="entry.approximate" :tip="false" />
               <span class="bead-color-list__text">

@@ -27,6 +27,30 @@ export interface ReplacedColors {
   letters: SwatchLetters
 }
 
+/** How the beads are drawn while a color is about to be replaced: never in the Project, so nothing is saved. */
+export interface ReplaceLook {
+  /** The beads that stand out, by layer id. */
+  beads: ReadonlyMap<string, BeadMap>
+  /** What they are shown in instead of their own color, with its letter. */
+  shown?: { hex: string; letter?: string }
+  /** Every other bead dims. */
+  dims: boolean
+}
+
+/** By layer id, the scope's beads of these colors; Folded beads aside, as nothing shows them. */
+export function beadsOfColors(project: Project, hexes: ReadonlySet<string>, scope: ReplaceScope): ReadonlyMap<string, BeadMap> {
+  const scoped = heldIn(project, scope)
+  return new Map(project.layers.map(({ id, beads }) => [id, withColors({}, beadsIn(scoped(beads, id, false), hexes))]))
+}
+
+/** What `replaceColors` would give the beads of `from`, without walking a bead. */
+export function replacementShown(before: Project, replacements: ReadonlyMap<string, NewColor>, from: string): { hex: string; letter?: string } {
+  const bare = { ...before, layers: before.layers.map(({ folded: _folded, ...layer }: Project['layers'][number] & { folded?: BeadMap }) => ({ ...layer, beads: {} })) as Project['layers'] }
+  const { worn, letters } = replaceColors(bare, bare, replacements, 'project')
+  const hex = worn.get(from) ?? from
+  return { hex, letter: letters[hex] }
+}
+
 /** Always from the beads and the Palette `before` had, so another color recolors the same beads and an old one itself
  * puts all of it back; what else `project` changed since (Row progress, a name) stays. */
 export function replaceColors(project: Project, before: Project, replacements: ReadonlyMap<string, NewColor>, scope: ReplaceScope): ReplacedColors {

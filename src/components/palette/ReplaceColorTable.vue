@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useColorLabels } from '../../composables/palette/useColorLabels'
 import { replacingFrom, useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import type { ColorCount } from '../../domain/colorBeads'
@@ -72,6 +72,12 @@ function open(event: MouseEvent, hex: string) {
   flow?.open(hex, props.needed ? 'beads-needed' : 'colors-used', scope.value)
 }
 
+/** Not a finger's press, which has no hover. */
+function point(event: PointerEvent, hex: string) {
+  if (event.pointerType !== 'touch') flow?.trace(hex, scope.value)
+}
+onBeforeUnmount(() => flow?.trace())
+
 // Closed, the row that opened the strip may be gone with its color: focus goes to the row of what the beads became.
 watch(replacing, (now, was) => {
   if (now || !was) return
@@ -91,7 +97,7 @@ watch(replacing, (now, was) => {
     </div>
     <ul class="replace-table__rows">
       <li v-for="row in rows" :key="row.color.hex" class="replace-table__item" :class="{ 'replace-table__item--open': row.open }">
-        <div class="replace-table__columns replace-table__row" role="group" :aria-label="row.label" :data-hex="row.color.hex" :data-testid="needed ? 'quantity-row' : 'color-used'">
+        <div class="replace-table__columns replace-table__row" role="group" :aria-label="row.label" :data-hex="row.color.hex" :data-testid="needed ? 'quantity-row' : 'color-used'" @pointerenter="point($event, row.color.hex)" @pointerleave="flow?.trace()">
           <span class="replace-table__color">
             <span class="replace-table__swatch" :class="`replace-table__swatch--${markOn(row.color.hex)}`" :style="{ backgroundColor: row.color.hex }" aria-hidden="true">{{ row.letter }}</span>
             <template v-if="row.became">
