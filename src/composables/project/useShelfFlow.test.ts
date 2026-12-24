@@ -10,7 +10,7 @@ import { useSelectionGesture } from '../tools/useSelectionGesture'
 import type { Selection } from '../../domain/selection'
 import { MAX_MOTIF_BEADS, type Motif } from '../../domain/shelf'
 import type { Project } from '../../domain/project'
-import { useShelfFlow } from './useShelfFlow'
+import { useShelfFlow, type ShelfFlowDeps } from './useShelfFlow'
 import { useDialogs } from '../shell/useDialogs'
 
 const RED = '#e63746'
@@ -21,7 +21,7 @@ function setup(technique: 'loom' | 'peyote' = 'loom') {
   return setupWith(source, technique)
 }
 
-function setupWith(source: Project, technique: 'loom' | 'peyote' = 'loom') {
+function setupWith(source: Project, technique: 'loom' | 'peyote' = 'loom', place?: ShelfFlowDeps['place']) {
   const harness = editHarness(source)
   const gesture = useSelectionGesture(harness.currentProject, harness.edit, () => {})
   const showToast = vi.fn()
@@ -40,6 +40,7 @@ function setupWith(source: Project, technique: 'loom' | 'peyote' = 'loom') {
     addProject,
     saveMotifs,
     deleted,
+    place,
   })
   /** Another Project of `technique`, opened in the same editor. */
   const open = () => harness.replaceProject({ ...createProject({ technique, beadId: 'toho-cube-1.5mm' }), palette: [] })
@@ -170,6 +171,32 @@ describe('useShelfFlow (spec 1284)', () => {
       action.run()
       expect(addProject).toHaveBeenCalledOnce()
       expect(beadsOfLayer(addProject.mock.calls[0]![0], 'canvas')).toEqual({ 0: { 0: '#3a7bd5' } })
+    })
+
+    it('asks where a lone Motif goes in the open Project, once it is on the Shelf, and hands the answer over (ticket 1465)', async () => {
+      const place = { asBeads: vi.fn(), asFrame: vi.fn(), asProject: vi.fn() }
+      const { flow, showToast } = setupWith(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm' }), 'loom', place)
+      const daisy = fromFile('daisy')
+      const ask = () => flow.importMotifFile([daisy])
+      await ask()
+      expect(flow.pendingPlace.value).toEqual({ motif: daisy, report: 'daisy is on the Shelf.' })
+      flow.onPlaceAnswer()
+      expect(flow.pendingPlace.value).toBeUndefined()
+      expect(flow.shelf.value).toEqual([daisy])
+      await ask()
+      expect(flow.pendingPlace.value?.report).toBe('Already on the Shelf: daisy.')
+      flow.onPlaceAnswer('beads')
+      expect(place.asBeads).toHaveBeenCalledExactlyOnceWith(daisy)
+      await ask()
+      flow.onPlaceAnswer('frame')
+      expect(place.asFrame).toHaveBeenCalledExactlyOnceWith(daisy)
+      await ask()
+      flow.onPlaceAnswer('project')
+      expect(beadsOfLayer(place.asProject.mock.calls[0]![0], 'canvas')).toEqual({ 0: { 0: '#3a7bd5' } })
+      expect(showToast).not.toHaveBeenCalled()
+      await flow.importMotifFile([fromFile('b', { cells: [{ row: 0, column: 3, color: '#3a7bd5' }] }), fromFile('c', { cells: [{ row: 0, column: 4, color: '#3a7bd5' }] })])
+      expect(flow.pendingPlace.value).toBeUndefined()
+      expect(showToast).toHaveBeenCalledOnce()
     })
 
     it('skips a Motif the Shelf holds and says so, counting several as one line with no Open as Project', async () => {

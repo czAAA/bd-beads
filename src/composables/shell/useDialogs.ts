@@ -14,6 +14,7 @@ type DialogId =
   | 'switch-project'
   | 'delete-all-projects'
   | 'shelf-import'
+  | 'place-motif'
   | 'leave-converter'
   | 'convert-step-info'
   | 'feedback'
