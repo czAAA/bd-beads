@@ -213,6 +213,7 @@ export const projects: ProjectsTranslations = {
     notProjectFile: '这不是项目文件。请选择以 .openbeads 结尾的文件。',
     pictureFile: '这是一张图片。用“转换图片”把它变成珠子。',
     damagedFile: '此项目文件已损坏，无法打开。',
+    filesNotImported: '无法导入：{names}。请单独导入每个文件以查看原因。',
   },
   importClash: {
     title: '已在资料库中',

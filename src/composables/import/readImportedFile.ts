@@ -1,8 +1,10 @@
 import { readProjectsFile, type ReadProjectFile } from '../../services/projectFileCodec'
 
+export type { ReadProjectFile }
+
 /** Here so the import control, which may not reach services, can read files. */
-export function readImportedFile(file: Blob): Promise<ReadProjectFile> {
-  return readProjectsFile(file)
+export function readImportedFile(file: Blob, beadCap: number): Promise<ReadProjectFile> {
+  return readProjectsFile(file, beadCap)
 }
 
 const PROJECT_FILE_TYPES = '.openbeads'

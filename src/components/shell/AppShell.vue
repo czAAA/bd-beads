@@ -19,7 +19,7 @@ const {
   onRemoveMissed,
   onExportMissed,
   onDismissMissed,
-  onImportFile,
+  onImportFiles,
   exportFlow,
   convertImage,
   dialogs,
@@ -65,7 +65,7 @@ const {
     <!-- On Convert image the page takes a dropped or pasted picture itself. -->
     <PictureDropOverlay :disabled="!!dialogs.open || appPage.page !== 'editor'" @picture="convertImage.onPicture" />
 
-    <ImportDropOverlay :disabled="!!dialogs.open" @file="onImportFile" />
+    <ImportDropOverlay :disabled="!!dialogs.open" @files="onImportFiles" />
 
   </div>
 </template>

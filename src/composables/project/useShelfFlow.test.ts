@@ -199,6 +199,23 @@ describe('useShelfFlow (spec 1284)', () => {
       expect(showToast).toHaveBeenCalledOnce()
     })
 
+    it('asks nothing for a lone Motif among other files (ticket 1474)', async () => {
+      const place = { asBeads: vi.fn(), asFrame: vi.fn(), asProject: vi.fn() }
+      const { flow, showToast } = setupWith(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm' }), 'loom', place)
+      await flow.importMotifFile([fromFile('daisy')], true)
+      expect(flow.pendingPlace.value).toBeUndefined()
+      expect(showToast.mock.calls.at(-1)![1]).toBe('daisy is on the Shelf.')
+    })
+
+    it('says which Motifs of several Shelves together did not fit, taken as they are or in place of this one (ticket 1474)', async () => {
+      const { flow, showToast } = setup()
+      const eleven = Array.from({ length: 11 }, (_each, column) => fromFile(`m${column}`, { cells: [{ row: 0, column, color: '#3a7bd5' }] }))
+      expect(await flow.importShelf(eleven)).toBe(10)
+      await flow.importShelf(eleven)
+      await flow.onImportAnswer('imported')
+      expect(showToast.mock.calls).toEqual(Array(2).fill(['motifs-left-out', 'Didn’t fit: m10.', 'warning']))
+    })
+
     it('skips a Motif the Shelf holds and says so, counting several as one line with no Open as Project', async () => {
       const { flow, showToast } = setup()
       await flow.importMotifFile([fromFile('a')])

@@ -584,7 +584,7 @@ const drawingStyle = computed(() => {
               <EmptyCanvas v-else-if="!activeProject" :deleted="deleteProject.deletedName" :quiet="overlays.openPanel !== null" @library="onOpenLibrary()">
                 <div class="app-shell__empty-actions" data-testid="phone-project-bar">
                   <AppButton variant="primary" icon="plus" :action="newProjectAction" data-testid="phone-bar-new-project" @click="overlays.openMenuOnForm" />
-                  <ProjectImport compact testid-prefix="phone-bar-" @file="importFile.onFile" />
+                  <ProjectImport compact testid-prefix="phone-bar-" @files="importFile.onFiles" />
                 </div>
               </EmptyCanvas>
               <ReferencePictureBar

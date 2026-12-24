@@ -203,7 +203,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
       </ul>
       <div class="library-page__foot">
         <DefaultMakerName class="library-page__maker" :value="deviceMakerName" @save="defaultMakerName.onSave" />
-        <ProjectImport testid-prefix="library-" @file="importFile.onFile($event)" />
+        <ProjectImport testid-prefix="library-" @files="importFile.onFiles($event)" />
         <AppButton
           class="library-page__save"
           variant="text"
@@ -303,7 +303,7 @@ onMounted(() => rootEl.value?.querySelector<HTMLElement>('[aria-current="true"]'
         </header>
         <div v-if="empty" class="library-page__cards" data-testid="project-list-empty">
           <LibraryCard icon="plus" :name="newProject.name(t)" :detail="t.projects.emptyCardNewProject" data-testid="library-card-new-project" @click="onNewProject()" />
-          <ProjectImport testid-prefix="library-card-" :detail="t.projects.emptyCardImport" @file="importFile.onFile($event)" />
+          <ProjectImport testid-prefix="library-card-" :detail="t.projects.emptyCardImport" @files="importFile.onFiles($event)" />
           <LibraryCard
             icon="image"
             :name="convertImage.name(t)"

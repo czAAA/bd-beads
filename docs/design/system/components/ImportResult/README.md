@@ -11,6 +11,7 @@ The result or error of Import file (ticket 0859, 1313).
   - a picture (its type is `image/…` or its name ends in a picture's ending): "This is a picture. Use Convert image to turn it into beads."
   - a file named `….openbeads` that doesn't read: "This Project file is damaged and can't be opened."
   - anything else: "This isn't a Project file. Choose a file ending in .openbeads."
+- **Several files at once** (ticket 1474): the ones that came in share one result toast, Motif files saying theirs in their own; the ones that didn't are named in one `danger` toast, "Couldn’t import: {names}. Import each file on its own to see why."
   The other languages are in `copy/projects.md` (Project file copy).
 
 Hand-written from the Phase A sign-off (forms, screens and states); static rendition.

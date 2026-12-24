@@ -213,6 +213,7 @@ export const projects: ProjectsTranslations = {
     notProjectFile: 'To nie jest plik projektu. Wybierz plik z końcówką .openbeads.',
     pictureFile: 'To jest obraz. Użyj „Konwertuj obraz”, aby zamienić go na koraliki.',
     damagedFile: 'Ten plik projektu jest uszkodzony i nie da się go otworzyć.',
+    filesNotImported: 'Nie udało się zaimportować: {names}. Zaimportuj każdy plik osobno, aby zobaczyć przyczynę.',
   },
   importClash: {
     title: 'Już w twojej bibliotece',

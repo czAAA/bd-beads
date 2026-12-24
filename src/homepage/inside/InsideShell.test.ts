@@ -167,7 +167,7 @@ describe("What's inside's demo editor (ticket 0797)", () => {
       const ring = wired().canvas.activeProject.value!
       const picture = new Blob(['feather'], { type: 'image/webp' })
       const shown = { ...ring, id: 'shown', referenceImage: newReferenceImage({ name: 'feather.webp', type: 'image/webp', width: 4, height: 2, bytes: 7 }, { x: 0, y: 0, width: 40, height: 20 }) }
-      await wired().canvas.importFile.onFile(new File([await packProjectFile(shown, new Map([['shown', picture]]))], 'shown.openbeads'))
+      await wired().canvas.importFile.onFiles([new File([await packProjectFile(shown, new Map([['shown', picture]]))], 'shown.openbeads')])
       wired().panels.activeProjectId.value = 'shown'
       await flushPromises()
 

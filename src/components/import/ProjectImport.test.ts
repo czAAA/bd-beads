@@ -23,14 +23,15 @@ describe('ProjectImport', () => {
     }
   })
 
-  it('hands the picked file to Import file\'s handler and prefixes its testid (tickets 168, 1313)', async () => {
+  it('hands every picked file to Import file\'s handler and prefixes its testid (tickets 168, 1313, 1474)', async () => {
     const wrapper = mount(ProjectImport, { props: { testidPrefix: 'menu-' } })
     const input = wrapper.get<HTMLInputElement>('[data-testid="menu-import-file"]')
-    const file = new File(['x'], 'fox.openbeads')
-    Object.defineProperty(input.element, 'files', { configurable: true, value: [file] })
+    const files = [new File(['x'], 'fox.openbeads'), new File(['y'], 'owl.openbeads')]
+    expect(input.element.multiple).toBe(true)
+    Object.defineProperty(input.element, 'files', { configurable: true, value: files })
 
     await input.trigger('change')
 
-    expect(wrapper.emitted('file')).toEqual([[file]])
+    expect(wrapper.emitted('files')).toEqual([[files]])
   })
 })
