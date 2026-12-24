@@ -1,4 +1,6 @@
 import { APP_AREAS, STAGES, type ArticleText, type Article } from '../domain/academyArticle'
+import { fillBlanks } from '../domain/fillBlanks'
+import type { ResolvedTheme } from '../theme/theme'
 import type { ShownArticle } from './articles'
 
 export interface OutlineEntry {
@@ -67,4 +69,14 @@ export function neighbours(articles: readonly ShownArticle[], slug: string): { b
   const list = ownOrder(articles, shown)
   const at = list.indexOf(shown)
   return { back: list[at - 1], next: list[at + 1] }
+}
+
+/** `{theme}` in a picture's name is the theme's own. @internal Tests check that each file is there. */
+export function pictureFile(file: string, theme: ResolvedTheme): string {
+  return file.includes('{theme}') ? fillBlanks(file, { theme: theme === 'dark' ? 'dark' : 'light' }) : file
+}
+
+/** Under the build's base, never in a language's folder. */
+export function pictureUrl(file: string, theme: ResolvedTheme): string {
+  return `${import.meta.env.BASE_URL}academy/pictures/${pictureFile(file, theme)}`
 }

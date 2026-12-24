@@ -60,7 +60,7 @@
   --academy-width: 1120px;
   --academy-search-height: 52px;
   --academy-search-width: 560px;
-  --academy-card-picture: 72px;
+  --academy-card-picture: 114px;
   --academy-chip-height: 22px;
   --academy-article-width: 680px;
   --academy-tile-height: 64px;
@@ -71,7 +71,6 @@
   --hand-drawn-inner-opacity: 0.85;
   --hand-drawn-hatching: 1px;
   --hand-drawn-gloss: 1.5px;
-  --hand-drawn-thread: 1.3px;
   --drawing-thread-width: 2.5px;
   --drawing-ring-width: 1.8px;
   --drawing-marks-width: 1.5px;

@@ -6,6 +6,7 @@ import { runsOf } from '../domain/academyArticle'
 import { isIconName } from '../components/ui/icons'
 import { articleLinkOf, isPrefixedAcademyLink } from './academyRoute'
 import { outlineOf } from './articlePage'
+import { pictureFile } from './articlePage'
 import { articleHref, articleIn, articlesIn } from './articles'
 import { DRAWINGS } from './drawings'
 
@@ -37,7 +38,7 @@ describe('the Academy’s articles (ticket 1392)', () => {
   it('has every drawing and picture its articles name in every language', () => {
     const blocks = LOCALES.flatMap((locale) => articlesIn(locale).flatMap(({ article }) => article.blocks))
     const drawings = blocks.flatMap((block) => (block.kind === 'drawing' ? [block.name] : []))
-    const pictures = blocks.flatMap((block) => (block.kind === 'picture' ? ['light', 'dark'].map((theme) => block.file.replace('{theme}', theme)) : []))
+    const pictures = blocks.flatMap((block) => (block.kind === 'picture' ? (['light', 'dark'] as const).map((theme) => pictureFile(block.file, theme)) : []))
     expect(drawings.filter((name) => !(name in DRAWINGS))).toEqual([])
     expect(pictures.filter((file) => !existsSync(fileURLToPath(new URL(`../../public/academy/pictures/${file}`, import.meta.url))))).toEqual([])
   })

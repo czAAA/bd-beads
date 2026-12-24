@@ -6,20 +6,28 @@ import { pagesBase } from '../i18n/addressLocale'
 import ArticleMeta from './ArticleMeta.vue'
 import BeadPiece from './BeadPiece.vue'
 import MatchedText from './MatchedText.vue'
+import { useResolvedTheme } from '../theme/useResolvedTheme'
 import { academyUrl } from './academyRoute'
 import { articleIcon, type ShownArticle } from './articles'
+import { pictureUrl } from './articlePage'
+import { cardPicture } from './cardPictures'
+import { DRAWINGS } from './drawings'
 
 // The Article's address keeps the Stage chosen on the path, so its Academy pill leads back to it.
 const props = defineProps<{ shown: ShownArticle; stage?: Stage; terms?: readonly string[] }>()
 
 const category = computed(() => props.shown.article.category)
 const icon = computed(() => articleIcon(props.shown.article))
+const picture = computed(() => cardPicture(props.shown))
+const theme = useResolvedTheme()
 </script>
 
 <template>
   <a class="article-card" :href="academyUrl(pagesBase(), shown.slug, stage)" :lang="shown.fallback ? 'en' : undefined" data-testid="academy-card">
     <span class="article-card__picture">
-      <AppIcon v-if="icon" :name="icon" :size="40" />
+      <img v-if="picture && 'file' in picture" :src="pictureUrl(picture.file, theme)" alt="" />
+      <component :is="DRAWINGS[picture.drawing]" v-else-if="picture" unnumbered class="article-card__drawing" :style="{ zoom: picture.zoom }" />
+      <AppIcon v-else-if="icon" :name="icon" :size="40" />
       <BeadPiece v-else-if="category.kind === 'pattern-to-piece'" :technique="category.technique" />
     </span>
     <span class="article-card__title"><MatchedText :text="shown.article.title" :terms="terms" /></span>
@@ -62,12 +70,30 @@ const icon = computed(() => articleIcon(props.shown.article))
 }
 
 .article-card__picture {
+  position: relative;
   display: grid;
   place-items: center;
   height: var(--academy-card-picture);
+  overflow: hidden;
   color: var(--muted);
   background: var(--board);
   border-radius: var(--radius-sm);
+}
+
+.article-card__picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left;
+}
+
+/* Out of the flow, so a wide one never widens its card; what doesn't fit is cut at the picture's edges. */
+.article-card__drawing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  translate: -50% -50%;
 }
 
 /* Wraps, never cut. */

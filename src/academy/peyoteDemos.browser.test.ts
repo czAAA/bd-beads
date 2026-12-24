@@ -36,7 +36,7 @@ const withMotion = (on: boolean) => cdp().send('Emulation.setEmulatedMedia', { f
 /** What each demo ends with, of the Project and of the editor's box. */
 const DEMOS: Record<string, (project: Project, root: HTMLElement) => boolean> = {
   // Its steps in one run, to the PDF button. The four after it are the translations', until they follow the English.
-  'draw-frame-export': (project, root) => framesOf(project).length === 1 && Object.keys(framesOf(project)[0]!.beads).length > 20 && !!root.querySelector('[data-testid="export-pdf"]'),
+  'draw-frame-export': (project, root) => framesOf(project).length === 1 && Object.values(framesOf(project)[0]!.beads).flatMap((row) => Object.keys(row)).length === 24 && !!root.querySelector('[data-testid="export-pdf"]'),
   // Peyote on Miyuki Delica 11/0, as Create Project makes it.
   setup: (project) => project.layers[0]!.technique === 'peyote' && project.layers[0]!.beadId === 'miyuki/delica/11-0' && project.layers[0]!.name !== 'Ring',
   // A color picked from the Palette and painted on the Canvas, no Frame yet.

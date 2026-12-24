@@ -4,8 +4,8 @@ import { DELICA_BOX, FILL_OFFSET, hatching, overshoots, sketchOutline, smoothPat
 // One pen for every bead: the same strokes from one fixed seed; only the color changes. Decoration only: the words
 // beside it carry the meaning.
 defineProps<{
-  /** A role token, or one of a Drawing's three bead roles; `this-one` also has its ring and its marks. */
-  color: 'accent' | 'accent-2' | 'ink' | 'muted' | 'base' | 'this-one' | 'second'
+  /** One of a Drawing's three bead roles; `this-one` also has its ring and its marks. */
+  color: 'base' | 'this-one' | 'second'
 }>()
 
 const SEED = 77
@@ -106,28 +106,12 @@ const strokes = {
 <style scoped>
 /* Back to front: marker fill, hatching, inner lines, gloss, outline. */
 .hand-drawn-delica {
-  --marker: var(--accent);
+  --marker: var(--drawing-bead);
   flex: none;
   overflow: visible;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.hand-drawn-delica--accent-2 {
-  --marker: var(--accent-2);
-}
-
-.hand-drawn-delica--ink {
-  --marker: var(--ink);
-}
-
-.hand-drawn-delica--muted {
-  --marker: var(--muted);
-}
-
-.hand-drawn-delica--base {
-  --marker: var(--drawing-bead);
 }
 
 .hand-drawn-delica--this-one {
@@ -156,11 +140,6 @@ const strokes = {
 .hand-drawn-delica__gloss {
   stroke: var(--ink);
   stroke-width: var(--hand-drawn-gloss);
-}
-
-/* A bead in `ink` would hide an `ink` gloss. */
-.hand-drawn-delica--ink .hand-drawn-delica__gloss {
-  stroke: var(--muted);
 }
 
 .hand-drawn-delica__outline {

@@ -16,7 +16,7 @@ through one bead (Sequence numbers). The design canvas is
 
 ## Where it goes and where it doesn't
 
-- **Academy illustrations only.** Never in the editor, the exports, the Homepage or a panel. The Homepage dropped its
+- **Academy illustrations only**, and the circles on its screenshots. Never in the editor, the exports, the Homepage or a panel. The Homepage dropped its
   drawn layer (Homepage card, Decoration), and that still holds.
 - **A live demo is not an illustration.** A demo inside an Academy article shows the editor's own parts, exactly as
   they look in the editor (BeadBoard, ToolPill, MarginSheet...), never sketched. The sketch is for what the app
@@ -40,7 +40,7 @@ An inline SVG, drawn at 1:1 in CSS px, in this order, back to front:
    and smoothed into curves (Catmull-Rom as cubic Béziers). It doesn't close: it stops about 3.5px short of where it
    began. Two or three strokes overshoot the shape at the corners by 4 to 5px, as a quick pen does.
 
-**Connecting lines** (the stage path's thread; a Drawing's thread is its own, below): one wavering line in `ink`, 1.3px, round caps, `vector-effect: non-scaling-stroke`,
+**Connecting lines** (the stage path's thread): one wavering line in the Drawings' thread color and width (below), round caps, `vector-effect: non-scaling-stroke`,
 with a gentle irregular wobble of 1 to 2px, never a ruler line. It passes behind the subjects, enters each through
 its hole and leaves on the other side, and has loose tails of about 16px past the first and the last.
 
@@ -49,7 +49,7 @@ its hole and leaves on the other side, and has loose tails of about 16px past th
 Approved 2026-12-20 (ticket 1421), in the app since tickets 1422 and 1423. A **Drawing** is a figure in an Article,
 `::drawing[name]`: Delica 11/0s lying on their side, their thread and the needle (glossary, Academy). Dark is the theme
 it was designed in. Light and high-contrast values are derived from the dark ones when they are built, not designed
-separately. Delica 11/0 is the only bead for now.
+separately. Delica 11/0 is the only bead, but for Bead sizes (below).
 
 ### One pen
 
@@ -81,7 +81,7 @@ Numbers on every bead are `bead-seam`, at least 4.5:1 on each fill (6.6, 5.3 and
 
 - **Color and width:** lavender `#b9a7ee`, 2.5px, the same for its ends into each bead, x-ray dashes and the needle's
   tail. It is never `ink` (an `ink` thread disappears into the bead outlines)
-  and never a bead color. It replaces the connecting line's `ink` 1.3px in Drawings. Token `drawing-thread`, width
+  and never a bead color. The stage path's connecting line is the same. Token `drawing-thread`, width
   `--drawing-thread-width`.
 - **Contrast:** at least 4.5:1 on the page, because loop numbers are drawn in it (8.6:1 on dark `canvas`). Its light
   and high-contrast values are darkened from it until they reach 4.5:1 there: `#7f5ee0` (4.6:1 on white).
@@ -125,9 +125,25 @@ The "this one" bead has, besides its DB1411 fill:
   direction; the numbers, arrowheads and x-ray lines are worked out from them. A Drawing wider than the screen scrolls
   sideways.
 
+### Bead sizes
+
+`::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows the shapes a Project's Bead can have, all at one scale (29px a mm), each
+from the side and from its end, with its length and its diameter from the Bead data (`src/domain/beads.ts`): never typed in.
+
+- **Colors:** the Article's bead is the "this one" bead, with its ring, thread and needle; the others are base.
+- **Sizes:** a two-headed `muted` arrow, `--hand-drawn-inner`, under the length and beside the diameter; the figure in `type-meta`, `ink`.
+  The bead's name under it in `type-meta`, `muted`.
+- **Together:** the last figure lays the Article's bead over a TOHO 11/0, side and end, on one middle, to compare them.
+- **Holes:** round, and a diamond in a cube. Their size is drawn by eye, as no maker's figure is in the Bead data.
+
+### Pen circle
+
+One quick loop round what to look at on a screenshot (Academy card, Where to look), `penCircle` in `src/academy/handDrawn.ts`: it runs
+8% past its start, a little wider by then, and doesn't close.
+
 ## Rules
 
-- Colors: role tokens only (`ink`, `muted`, `bead-seam`, the subject's color such as `accent`, `accent-2`), and
+- Colors: role tokens only (`ink`, `muted`, `bead-seam`, the Drawings' bead roles), and
   `color-mix()` of them. `ink` flips with the theme, so the sketch works in light, dark and high contrast without a
   second set. The exception is a Drawing's bead and thread colors (Drawings), which are their own tokens.
 - No motion, no glow, no drop shadow, no gradient fill. A drawing never animates.

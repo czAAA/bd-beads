@@ -34,7 +34,8 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
 - **The stage path:** four stages in one row, equal columns, names only, no numbers: **Draw**, **Export**,
   **Weave**, **Finish** (in that order). Each stage is one button (at least 44px): its bead, then its name in
   `type-control`. There is no count under it. The beads are Delicas lying on their side, drawn by hand (HandDrawn card)
-  at full size (44 × 52px box), in `accent`, `accent-2`, `ink` and `muted`. They are strung on one hand-drawn thread
+  at full size (44 × 52px box), in the Drawings' colors: every bead is a base bead, the chosen stage the "this one" bead
+  with its ring (no marks: they would cross the button's edge). They are strung on one hand-drawn lavender thread
   from the first bead's hole to the last's. The thread runs 16px past the first and last bead's ends, and every bead is
   the same pen, upright. Hover is `--hover-fill` behind the stage, radius `radius-lg`.
 - **Choosing a Stage:** a press chooses it. The chosen stage keeps `--hover-fill` and a 1px `line-strong` edge inside
@@ -46,12 +47,11 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   seen. The owner accepted this: the filtered grid shows the result.
 - **Section heads:** the name in `type-title`, then a 1px `line` rule to the right edge, then the count of what is
   shown (`{n} articles`, `type-meta`, `muted`). Content starts 32px under the band.
-- **Group heads:** **From pattern to piece** is grouped by Stage (Draw, Export, Weave, Finish), and **The app** by
-  area (Start, Draw, Colors, Frames, Keep). Within a group, articles go by `order`. Each group has a small ruled
-  head, one step under the section heads: the name in `type-control`, `ink`; a 1px `line` rule; then the group's
-  count (`{n} articles`) in `type-meta-small`, `muted`. Under the head (8px) is a grid of article cards: four columns,
-  12px apart. Groups are 24px apart. The grid is three columns where the page is under 760px wide and two under 560px.
-- **Empty hides:** a group, or a whole section, with no article under the chosen Stage (or the search) is left out.
+- **One grid per section:** under each section head (24px) is one grid of article cards: four columns, 12px apart, three
+  where the page is under 760px wide and two under 560px. **From pattern to piece** goes in the order of the Stages, then
+  by `order`; **The app** in the order of the areas (Start, Draw, Colors, Frames, Keep). There are no heads for a Stage or
+  an area: with one to three articles each they left most of the page empty, and each card's chip already says it.
+- **Empty hides:** a section with no article under the chosen Stage (or the search) is left out.
 - **Desktop** (settled at 1440 × 900 and 1920 × 1080, ticket 1394): nothing grows. The column stays 1120px, centred,
   with `page-ground` either side; the band, the stage path and the grid keep the iPad's sizes.
 - **Narrow** (ticket 1409; checked at iPad portrait 768 × 1024 and phone 390): B's layout stays at every size, the hero
@@ -61,9 +61,10 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   stages and 8px above each. Under 420px: the hero's gap 12px, the title 1.5rem, the line and the stage names in
   `type-meta`, the field down to 6rem, the beads at 60%. The page is 16px in from the sides under 600px. The
   HandDrawn card's strokes keep their widths at every scale.
-- **Article card:** a link to the article, `elevated` fill, 1px `line-strong` edge, `radius-lg`, 8px in. On top a 72px picture on
-  `board` (`radius-sm`): an app article shows its feature's icon at 2.5rem in `muted` (its front matter's `icon`); a
-  pattern-to-piece article a small piece of beads, three rows laid as its technique lays them. Under it the title in `type-control` (wraps, never cut), then the meta line in
+- **Article card:** a link to the article, `elevated` fill, 1px `line-strong` edge, `radius-lg`, 8px in. On top a 114px picture on
+  `board` (`radius-sm`), never the same on two cards (`src/academy/cardPictures.ts`): an article about what the app shows has a piece of
+  the real app, in the reader's theme (`card-<slug>-light.webp` and `-dark.webp`, 560px wide, cut to 2.2 : 1); any other its own first
+  Drawing, scaled to fit and never under half size, without its numbers and arrows. A new article with neither shows its icon at 2.5rem in `muted`, or a small piece of beads. Under it the title in `type-control` (wraps, never cut), then the meta line in
   `type-meta-small`, `muted`: the stage chip and the technique chip for a pattern-to-piece article, the area chip for
   an app article, then `{n} min read`. Chips are 22px pills with a 1px `line-strong` edge; the technique chip is
   `accent-2`, and **All** marks an article for every technique. Hover lifts the card 2px with `elevation-float`, as
@@ -72,7 +73,7 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
 ## Search
 
 - Typing filters both categories at once, on titles, stages and techniques. The matched words are marked in
-  `accent-strong`, underlined (the link underline tokens). Results keep their category and group heads and counts. A search narrows within the
+  `accent-strong`, underlined (the link underline tokens). Results keep their category heads and counts. A search narrows within the
   chosen Stage, and the stage path stays shown and pressable while it is on. The field's clear button (`close`, 16px) ends the search.
 - **Nothing found:** one quiet line, **No articles match “{query}”.**, and **Clear search** as a link button under it.
 
@@ -93,7 +94,13 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
 - **Head:** the meta line (stage chip, technique chip, `{n} min read`), the title in `type-serif-heading`, the lead
   paragraph in `muted`.
 - **Body:** headings in `type-title`; text in `type-body`. Pictures sit on `board` (`radius-sm`, 12px in) with a
-  caption in `type-meta`, `muted`. Drawings of what the app doesn't draw (beads from the side, thread, needle, clasp,
+  caption in `type-meta`, `muted`, left out where the steps beside the picture say it all.
+- **Where to look:** a control that is hard to find gets a screenshot between its steps, not a demo:
+  `::picture[](menu-en-{theme}.webp){circle 2@1,0.4,16,19 3@3,63,96,19}`. Each circle is drawn by the HandDrawn pen in
+  `drawing-bead-this`, `--drawing-circle-width` (2.5px), at x, y, width, height in % of the picture; `2@` puts the step's number, a
+  20px disc, where the stroke starts. The screenshot is taken at 2x in both themes (`{theme}` is `light` or `dark`), cropped to the
+  control and what is around it, and has a 1px `line-strong` edge and `radius-lg` in place of the `board`. The steps after it go on with their numbers.
+- **Drawings** of what the app doesn't draw (beads from the side, thread, needle, clasp,
   hands) are HandDrawn.
 - **Links to other articles** are written the same in every language, `[text](/academy/<slug>/)` or
   `[text](/academy/<slug>/#<heading>)`, with the heading's address as in the target's English article (a lower-case
@@ -102,8 +109,10 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   A test fails on a link to a slug with no article or a heading the English one lacks. A target with no translation
   opens in English.
 - **Inline icon:** `:icon[name]` in a text draws the app's icon (a name from `src/components/ui/icons.ts`, as the
-  Menu and toolbar use) in the text color, 1em, on the baseline, hidden from screen readers. Write it before the tool's
+  Menu and toolbar use) 1em, `ink`, on a chip 1.625em square (`elevated`, 1px `line-strong` edge, `radius-sm`), so it
+  reads as the button it stands for; hidden from screen readers. Write it before the tool's
   bold name with a space, `:icon[paint] **Paint**`: the name is what is read. An unknown name fails a test.
+- **How many demos:** the finished result on top, and at most one run, before the steps it plays. Everything else is a picture.
 - **Demo:** a figure, always said with its name (bracelet demo,
   Palette demo; never "the demo" alone). Its body is the editor's own parts, exactly as in the editor, never sketched, with one bar under it:
   **Pause** (**Play** once paused or finished) on the left, **Open editor from here** on the right (see "Bar under"). It plays only while it is on screen; with reduced motion it shows its end state, and no Pause.

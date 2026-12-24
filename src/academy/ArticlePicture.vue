@@ -2,13 +2,13 @@
 import { computed } from 'vue'
 import type { PictureMark } from '../domain/academyArticle'
 import { useResolvedTheme } from '../theme/useResolvedTheme'
+import { pictureUrl } from './articlePage'
 import { penCircle } from './handDrawn'
 
 const props = defineProps<{ file: string; caption: string; marks?: PictureMark[] }>()
 
 const theme = useResolvedTheme()
-/** Under the build's base, never in a language's folder. */
-const url = computed(() => `${import.meta.env.BASE_URL}academy/pictures/${props.file.replace('{theme}', theme.value === 'dark' ? 'dark' : 'light')}`)
+const url = computed(() => pictureUrl(props.file, theme.value))
 const circles = computed(() => (props.marks ?? []).map((mark, at) => ({ ...mark, line: penCircle(mark, 31 + at) })))
 </script>
 
