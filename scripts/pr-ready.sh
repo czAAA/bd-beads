@@ -23,7 +23,8 @@ step() {
 }
 
 has_main() {
-  git fetch -q origin main && git merge-base --is-ancestor origin/main HEAD && return
+  git fetch -q origin main || { echo "could not fetch origin/main"; return 1; }
+  git merge-base --is-ancestor origin/main HEAD && return
   echo "origin/main has commits this branch lacks: merge it in"
   return 1
 }
@@ -39,13 +40,18 @@ step committed 10 committed
 step notes 10 node scripts/notes-guard.ts origin/main
 step check 60 npm run --silent check
 [ "$failed" = 0 ] || exit 1
-step unit 60 env BD_FULL_VISUAL=0 npm run --silent test:full
+# CI runs the browser component tests, so a missing Chromium fails here rather than skip them.
+step unit 60 env BD_FULL_VISUAL=0 BD_BROWSER_TESTS="${BD_BROWSER_TESTS:-1}" npm run --silent test:full
 [ "$failed" = 0 ] || exit 1
 
 grep -q '^skip full suite' "$logs/unit.log" && { echo "skip visual: this machine leaves it to CI"; exit 0; }
 
-# The failed tests of a run's closing summary, as file:line.
-failures() { grep -aoE '^ {4}(\[[^]]+\] › )?e2e/visual/[^ ]+\.spec\.ts:[0-9]+' "$1" | grep -oE 'e2e/.*' | sort -u; }
+[ "${BD_FULL_VISUAL:-}" = 0 ] && { echo "skip visual: BD_FULL_VISUAL=0"; exit 0; }
+
+# The failed tests of a run's closing summary, by place and title: tests made in a loop share their line.
+failures() { grep -aE '^ {4}e2e/visual/[^ ]+\.spec\.ts:[0-9]+' "$1" | sed -E 's/^ +//; s/[ ─]+$//' | sort -u; }
+# Where they are, as file:line, which is how Playwright takes them.
+places() { grep -oE '^e2e/[^ ]+\.spec\.ts:[0-9]+' <<<"$1" | sort -u; }
 visual() { bash scripts/visual.sh --reporter=line "$@"; }
 
 visual >"$logs/visual.log" 2>&1
@@ -55,25 +61,25 @@ first=$(failures "$logs/visual.log")
 # Docker stopped, or the build failed: nothing was drawn.
 [ -n "$first" ] || { echo "FAIL visual, it did not run ($logs/visual.log)"; tail -n 15 "$logs/visual.log" | cut -c1-240; exit 1; }
 
-# shellcheck disable=SC2086
-visual --workers=1 $first >"$logs/visual-again.log" 2>&1 && { echo "ok   visual ($(echo "$first" | wc -l | tr -d ' ') passed only when run again alone)"; exit 0; }
+# shellcheck disable=SC2046
+visual --workers=1 $(places "$first") >"$logs/visual-again.log" 2>&1 && { echo "ok   visual ($(echo "$first" | wc -l | tr -d ' ') passed only when run again alone)"; exit 0; }
 again=$(failures "$logs/visual-again.log")
 [ -n "$again" ] || { echo "FAIL visual, the second run did not finish ($logs/visual-again.log)"; exit 1; }
 
-main=$(mktemp -d "$(dirname "$root")/pr-ready-main.XXXXXX")
-trap 'git worktree remove --force "$main" >/dev/null 2>&1' EXIT
-git worktree add -q --detach "$main" origin/main
-mkdir -p "$main/node_modules"
+main_tree=$(mktemp -d "$(dirname "$root")/pr-ready-main.XXXXXX")
+trap 'git worktree remove --force "$main_tree" >/dev/null 2>&1' EXIT
+git worktree add -q --detach "$main_tree" origin/main
+mkdir -p "$main_tree/node_modules"
 # A spec this branch changes has other lines on main, so its failures are the branch's.
-unchanged=$(for test in $again; do git diff --quiet origin/main HEAD -- "${test%:*}" && echo "$test"; done)
+unchanged=$(for test in $(places "$again"); do git diff --quiet origin/main HEAD -- "${test%:*}" && echo "$test"; done)
 onMain=""
 if [ -n "$unchanged" ]; then
   # shellcheck disable=SC2086
-  (cd "$main" && visual --workers=1 --repeat-each=2 $unchanged) >"$logs/visual-main.log" 2>&1
+  (cd "$main_tree" && visual --workers=1 --repeat-each=2 $unchanged) >"$logs/visual-main.log" 2>&1
   onMain=$(failures "$logs/visual-main.log")
 fi
 own=$(comm -23 <(echo "$again") <(echo "$onMain"))
-[ -z "$onMain" ] || echo "note visual, red on main too: $(echo "$onMain" | sed 's|e2e/visual/||' | paste -sd' ' -)"
+[ -z "$onMain" ] || echo "note visual, red on main too: $(places "$onMain" | sed 's|e2e/visual/||' | paste -sd' ' -)"
 [ -n "$own" ] || { echo "ok   visual"; exit 0; }
 echo "FAIL visual ($logs/visual-again.log)"
 echo "$own"
