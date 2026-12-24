@@ -207,6 +207,19 @@ describe('useShelfFlow (spec 1284)', () => {
       expect(showToast.mock.calls.at(-1)![1]).toBe('daisy is on the Shelf.')
     })
 
+    it('joins only once the Shelf question asked beside it is answered, so no answer loses it (ticket 1474)', async () => {
+      const at = (id: string, column: number) => fromFile(id, { cells: [{ row: 0, column, color: '#3a7bd5' }] })
+      for (const [answer, names] of [['mine', ['mine', 'daisy']], ['imported', ['theirs', 'daisy']], ['merge', ['mine', 'theirs', 'daisy']]] as const) {
+        const { flow } = setup()
+        await flow.importShelf([at('mine', 1)])
+        await flow.importShelf([at('theirs', 2)])
+        const joining = flow.importMotifFile([at('daisy', 3)], true)
+        await flow.onImportAnswer(answer)
+        await joining
+        expect(flow.shelf.value.map((motif) => motif.name)).toEqual(names)
+      }
+    })
+
     it('says which Motifs of several Shelves together did not fit, taken as they are or in place of this one (ticket 1474)', async () => {
       const { flow, showToast } = setup()
       const eleven = Array.from({ length: 11 }, (_each, column) => fromFile(`m${column}`, { cells: [{ row: 0, column, color: '#3a7bd5' }] }))

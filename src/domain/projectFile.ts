@@ -211,8 +211,8 @@ function looksLikeEncodedProject(value: unknown): boolean {
   return typeof project.encodedBeads === 'object' && project.encodedBeads !== null && looksLikeProject({ ...project, beads: {} })
 }
 
-/** Throws on foreign JSON, an unknown version, or Projects of more beads together than `cap`: what
- * the files imported with it have left of the file cap. */
+/** Throws on foreign JSON, an unknown version, or Projects of more beads together than `cap`, the
+ * file cap unless the caller has less room left. */
 export function parseProjectsFile(text: string, cap = FILE_BEAD_CAP): ProjectFileContents {
   let parsed: unknown
   try {

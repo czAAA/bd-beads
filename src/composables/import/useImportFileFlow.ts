@@ -1,7 +1,6 @@
-import { beadCount } from '../../domain/canvas'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { joinedImport } from '../../domain/joinedImport'
-import { projectNameOf } from '../../domain/layerRecord'
+import { projectBeadCount, projectNameOf } from '../../domain/layerRecord'
 import { FILE_BEAD_CAP } from '../../domain/openingLimits'
 import type { Project } from '../../domain/project'
 import { importProjects, whyNotOpened } from '../../domain/projectFile'
@@ -56,14 +55,14 @@ export function useImportFileFlow(deps: ImportFileDeps) {
   }
 
   /** Read one after the other, as the bead cap is for all of them together. */
-  async function readFiles(files: readonly File[]) {
+  async function readFiles(files: readonly File[], beadCap: number) {
     const read: ReadProjectFile[] = []
     const failed: File[] = []
-    let beadsLeft = FILE_BEAD_CAP
+    let beadsLeft = beadCap
     for (const file of files) {
       try {
         const contents = await readImportedFile(file, beadsLeft)
-        beadsLeft -= contents.projects.flatMap((project) => project.layers).reduce((sum, layer) => sum + beadCount(layer.beads), 0)
+        beadsLeft -= contents.projects.reduce((sum, project) => sum + projectBeadCount(project), 0)
         read.push(contents)
       } catch {
         failed.push(file)
@@ -80,17 +79,18 @@ export function useImportFileFlow(deps: ImportFileDeps) {
     deps.showToast(FAILED_TOAST, text, 'danger')
   }
 
-  async function onFiles(files: readonly File[]): Promise<void> {
-    const { read, failed } = await readFiles(files)
+  /** `beadCap` is the file cap unless a test needs fewer. */
+  async function onFiles(files: readonly File[], beadCap = FILE_BEAD_CAP): Promise<void> {
+    const { read, failed } = await readFiles(files, beadCap)
     sayFailed(failed, files.length === 1)
-    const only = read.length === 1 ? read[0] : undefined
-    if (only?.motifFile) return void deps.importMotifFile(only.shelf)
     if (read.length === 0) return
-    const joined = only ? { ...only, motifs: [] } : joinedImport(read)
-    if (joined.motifs.length > 0) void deps.importMotifFile(joined.motifs, true)
-    if (read.every((file) => file.motifFile)) return
+    const among = files.length > 1
+    if (read.every((file) => file.motifFile)) return void deps.importMotifFile(among ? joinedImport(read).motifs : read[0]!.shelf, among)
+    const joined = read.length === 1 ? { ...read[0]!, motifs: [] } : joinedImport(read)
     const projects = importProjects(joined.projects, fillBlanks(deps.messages().form.unnamedProject, { number: 1 }))
     shelfJoined = deps.importShelf(joined.shelf)
+    // After the library's Shelf, which is taken as it is or may replace this one.
+    if (joined.motifs.length > 0) void shelfJoined.then(() => deps.importMotifFile(joined.motifs, true))
     deps.importActivity(joined.activity)
     if (projects.length === 0) landed([])
     deps.importProjects(projects, joined.pictures)

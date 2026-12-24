@@ -1,5 +1,4 @@
-import { beadCount } from './canvas'
-import { projectNameOf } from './layerRecord'
+import { projectBeadCount, projectNameOf } from './layerRecord'
 import type { Project } from './project'
 import type { SealedProject } from './sealedProject'
 
@@ -34,7 +33,7 @@ type HeldSide = Project | SealedProject
 /** A sealed one's bead count is read from its stored runs. */
 export function clashSide(project: HeldSide): ClashSide {
   if ('stored' in project) return { name: project.name, updatedAt: project.updatedAt, beads: project.beads }
-  return { name: projectNameOf(project), updatedAt: project.updatedAt, beads: project.layers.reduce((sum, layer) => sum + beadCount(layer.beads), 0) }
+  return { name: projectNameOf(project), updatedAt: project.updatedAt, beads: projectBeadCount(project) }
 }
 
 /** Two incoming Projects of one id after the first clash with it, not with the library. */

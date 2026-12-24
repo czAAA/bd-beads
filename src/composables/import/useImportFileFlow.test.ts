@@ -9,6 +9,7 @@ import type { Project } from '../../domain/project'
 import { serializeLibrary, serializeMotifs, serializeProject } from '../../domain/projectFile'
 import { en } from '../../i18n/en'
 import { gzipJson } from '../../testUtils/gzipJson'
+import { paintAt } from '../../testUtils/layers'
 import { settleImport } from '../../testUtils/settleImport'
 
 const cubeBead = BEAD_CATALOG.find((bead) => bead.id === 'toho/cube/1.5mm')!
@@ -97,7 +98,7 @@ describe('useImportFileFlow', () => {
 
     await pick(onFiles, await openbeads(serializeMotifs([motif])))
 
-    expect(deps.importMotifFile).toHaveBeenCalledWith([motif])
+    expect(deps.importMotifFile).toHaveBeenCalledWith([motif], false)
     expect(deps.importProjects).not.toHaveBeenCalled()
     expect(deps.showToast).not.toHaveBeenCalled()
   })
@@ -150,6 +151,17 @@ describe('useImportFileFlow', () => {
 
       expect(deps.showToast).toHaveBeenCalledWith('import-file-failed', fillBlanks(en.transfer.filesNotImported, { names: 'moth.openbeads, notes.txt' }), 'danger')
       expect(deps.importProjects).toHaveBeenCalledOnce()
+    })
+
+    it('holds them together to the bead cap, and still takes a smaller one after the one that went past', async () => {
+      const { deps, onFiles } = setup()
+      const beads = (name: string, count: number) =>
+        openbeads(serializeProject(paintAt(makeProject(name), Array.from({ length: count }, (_each, column) => ({ row: 1, column })), '#e63746')), `${name}.openbeads`)
+
+      await onFiles([await beads('Fox', 2), await beads('Owl', 2), await beads('Moth', 1)], 3)
+
+      expect(vi.mocked(deps.importProjects).mock.calls[0]![0].map(projectNameOf)).toEqual(['Fox', 'Moth'])
+      expect(vi.mocked(deps.showToast).mock.calls[0]![1]).toContain('Owl.openbeads')
     })
 
     it('puts a Motif file on the Shelf without asking where it goes, beside a Project file or another Motif file', async () => {

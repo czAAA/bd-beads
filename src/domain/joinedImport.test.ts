@@ -22,16 +22,11 @@ describe('joinedImport (ticket 1474)', () => {
     expect(joined.pictures.get('fox')).toBe(newer)
   })
 
-  it('takes a Motif once, and leaves Motif files apart when no library file brings a Shelf', () => {
-    const joined = joinedImport([file([], { shelf: [motif('a', 1)], motifFile: true }), file([], { shelf: [motif('b', 1), motif('c', 2)], motifFile: true }), file([project('fox')])])
+  it("takes a Motif once, and keeps the Motif files' apart from the libraries' Shelves", () => {
+    const motifFile = (...shelf: Motif[]) => file([], { shelf, motifFile: true })
+    const joined = joinedImport([motifFile(motif('a', 1)), motifFile(motif('b', 1), motif('c', 2)), file([], { shelf: [motif('d', 3)] }), file([], { shelf: [motif('e', 3)] })])
     expect(joined.motifs.map((each) => each.id)).toEqual(['a', 'c'])
-    expect(joined.shelf).toEqual([])
-  })
-
-  it("puts Motif files in with the libraries' Shelves, for one question", () => {
-    const joined = joinedImport([file([], { shelf: [motif('a', 1)], motifFile: true }), file([], { shelf: [motif('b', 2)] }), file([], { shelf: [motif('c', 3)] })])
-    expect(joined.shelf.map((each) => each.id)).toEqual(['b', 'c', 'a'])
-    expect(joined.motifs).toEqual([])
+    expect(joined.shelf.map((each) => each.id)).toEqual(['d'])
   })
 
   it('joins the Activity logs by the larger count', () => {

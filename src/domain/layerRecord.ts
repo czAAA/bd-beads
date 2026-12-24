@@ -1,6 +1,6 @@
 import { beadCopy, type Bead } from './beads'
 import { nearestQuarterTurn, normalizedOrientation } from './canvasOrientation'
-import type { BeadMap, FrameSheet } from './canvas'
+import { beadCount, type BeadMap, type FrameSheet } from './canvas'
 import type { FrameId, FrameRef, Layer, Rotation } from './grid'
 import { type Background, type CanvasLayer, type FrameLayer, type LayerFields, type Project } from './project'
 import { beadCell, heldSettings, heldStaggerStart, withCell, type Weave } from './weave'
@@ -299,6 +299,11 @@ export function quarterTurnOf(project: Layered): Rotation {
 /** Its file's name too. */
 export function projectNameOf(project: Layered): string {
   return canvasOf(project).name
+}
+
+/** Of every layer. */
+export function projectBeadCount(project: Project): number {
+  return project.layers.reduce((sum, layer) => sum + beadCount(layer.beads), 0)
 }
 
 /** The Canvas's letters its beads and the Palette's swatches, a Frame's its own beads. Off for a Frame the Project

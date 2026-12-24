@@ -1,14 +1,11 @@
 import { mergedActivity, type ActivityLog } from './activityLog'
 import type { Project } from './project'
+import type { ProjectFileContents } from './projectFile'
 import { distinctMotifs, type Motif } from './shelf'
 
-interface ImportedFile {
-  projects: Project[]
+interface ImportedFile extends Omit<ProjectFileContents, 'pictures'> {
   /** By the ids the file gave its Projects. */
   pictures: ReadonlyMap<string, Blob>
-  shelf: Motif[]
-  activity: ActivityLog
-  motifFile: boolean
 }
 
 interface JoinedImport extends Omit<ImportedFile, 'motifFile'> {
@@ -37,15 +34,11 @@ export function joinedImport(files: readonly ImportedFile[], newId: () => string
     }
   }
 
-  const shelf = files.flatMap((file) => (file.motifFile ? [] : file.shelf))
-  const motifs = files.flatMap((file) => (file.motifFile ? file.shelf : []))
-  // With a library's Shelf the Motif files' join its question: answered Replace, it would take them off again.
-  const asked = shelf.length > 0
   return {
     projects,
     pictures,
-    shelf: asked ? distinctMotifs([...shelf, ...motifs]) : [],
-    motifs: asked ? [] : distinctMotifs(motifs),
+    shelf: distinctMotifs(files.flatMap((file) => (file.motifFile ? [] : file.shelf))),
+    motifs: distinctMotifs(files.flatMap((file) => (file.motifFile ? file.shelf : []))),
     activity: files.reduce<ActivityLog>((log, file) => mergedActivity(log, file.activity), {}),
   }
 }
