@@ -555,6 +555,16 @@ describe('the Frame layer by its own transform (ticket 1187)', () => {
   })
 })
 
+describe('a Frame that starts on a shifted line (ticket 1466)', () => {
+  it.each(['peyote', 'brick'] as const)('carries a %s bead as far as the pointer goes', (technique) => {
+    const view = surfaceView({ space: OPEN_SPACE, technique, rotation: 0, zoom: 1, frame: { rows: 20, columns: 20, technique, staggerStart: 1 } })
+    const from = { row: 4, column: 4 }
+    const press = view.beadToPoint(from, FRAME_ID)
+
+    expect(view.carriedCell(from, view.pointToGrid(press), { x: press.x + 120, y: press.y + 120 }, FRAME_ID)).toEqual({ row: 10, column: 10 })
+  })
+})
+
 describe('several Frames in one view (ticket 1219)', () => {
   // The first 4 × 4 loom Frame; a second, peyote, drawn from a scroll of its own.
   const first = { technique: 'loom' as const, rows: 4, columns: 4 }

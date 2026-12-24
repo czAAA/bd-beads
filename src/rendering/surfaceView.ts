@@ -31,14 +31,14 @@ export interface Region {
   height: number
 }
 
-/** In grid px: a bead across and a row pitch down. */
+/** In grid px: a bead across and a row pitch down, from the first bead, which a layer that starts on a shifted line has
+ * half a bead in. */
 export function beadStepPx(weave: Weave): { across: number; down: number } {
   const description = describeWeave(weave)
   const cell = cellSizePx(weave.technique, weave.cell)
-  return {
-    across: description.origin({ row: 0, column: 1 }, cell.width, cell.height).x,
-    down: description.origin({ row: 1, column: 0 }, cell.width, cell.height).y,
-  }
+  const at = (row: number, column: number) => description.origin({ row, column }, cell.width, cell.height)
+  const first = at(0, 0)
+  return { across: at(0, 1).x - first.x, down: at(1, 0).y - first.y }
 }
 
 /** In grid px. */
