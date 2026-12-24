@@ -67,16 +67,25 @@ again=$(failures "$logs/visual-again.log")
 [ -n "$again" ] || { echo "FAIL visual, the second run did not finish ($logs/visual-again.log)"; exit 1; }
 
 main_tree=$(mktemp -d "$(dirname "$root")/pr-ready-main.XXXXXX")
-trap 'git worktree remove --force "$main_tree" >/dev/null 2>&1' EXIT
-git worktree add -q --detach "$main_tree" origin/main
-mkdir -p "$main_tree/node_modules"
+trap 'git worktree remove --force "$main_tree" >/dev/null 2>&1 || rmdir "$main_tree" 2>/dev/null' EXIT
 # A spec this branch changes has other lines on main, so its failures are the branch's.
 unchanged=$(for test in $(places "$again"); do git diff --quiet origin/main HEAD -- "${test%:*}" && echo "$test"; done)
-onMain=""
-if [ -n "$unchanged" ]; then
+on_main() {
+  git worktree add -q --detach "$main_tree" origin/main && cd "$main_tree" && mkdir -p node_modules || return
   # shellcheck disable=SC2086
-  (cd "$main_tree" && visual --workers=1 --repeat-each=2 $unchanged) >"$logs/visual-main.log" 2>&1
+  visual --workers=1 --repeat-each=2 $unchanged
+}
+onMain=""
+if [ -n "$unchanged" ] && ! (on_main) >"$logs/visual-main.log" 2>&1; then
   onMain=$(failures "$logs/visual-main.log")
+  # It failed and names no test: main was never drawn, so nothing says whose failures these are.
+  if [ -z "$onMain" ]; then
+    echo "FAIL visual, could not compare with origin/main ($logs/visual-main.log), so these may be red there too:"
+    echo "$again"
+    echo "why main did not run:"
+    tail -n 15 "$logs/visual-main.log" | cut -c1-240
+    exit 1
+  fi
 fi
 own=$(comm -23 <(echo "$again") <(echo "$onMain"))
 [ -z "$onMain" ] || echo "note visual, red on main too: $(places "$onMain" | sed 's|e2e/visual/||' | paste -sd' ' -)"
