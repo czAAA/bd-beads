@@ -83,3 +83,21 @@ it('ends above a floor that comes up while a tall popover is held in place (tick
     expect(box.top).toBeGreaterThanOrEqual(0)
   })
 })
+
+it('grows no further over its button when held above it (ticket 1478)', async () => {
+  const menu = ref<InstanceType<typeof MenuButton>>()
+  const height = ref(420)
+  const { root } = await mountAt(
+    { render: () => h('div', { style: { position: 'fixed', top: `${window.innerHeight - 60}px`, left: '500px' } }, [h(MenuButton, { ref: menu, label: 'Frame tools', popover: true, popoverWidth: '10rem' }, () => h('div', { style: { height: `${height.value}px`, flex: 'none' } }))]) },
+    {},
+    { locale: 'en', width: 1024, text: false },
+  )
+  const button = root.querySelector<HTMLElement>('[aria-haspopup="dialog"]')!
+  button.click()
+  await vi.waitFor(() => expect(document.querySelector<HTMLElement>('[role="dialog"]')?.style.opacity).toBe(''))
+  const popover = document.querySelector('[role="dialog"]')!
+  menu.value!.hold()
+  height.value = 2000
+  await vi.waitFor(() => expect(popover.scrollHeight).toBeGreaterThan(1900))
+  expect(popover.getBoundingClientRect().bottom).toBeLessThanOrEqual(button.getBoundingClientRect().top)
+})

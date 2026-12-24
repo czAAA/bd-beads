@@ -61,7 +61,7 @@ const rootEl = ref<HTMLElement>()
 const listEl = ref<HTMLElement>()
 const buttonEl = ref<HTMLElement>()
 const listId = useId()
-const anchored = useAnchoredPosition(buttonEl, listEl, () => props.align, () => 'below', () => props.floor, () => props.floor !== undefined, !!props.popoverWidth)
+const anchored = useAnchoredPosition(buttonEl, listEl, () => props.align, () => 'below', props.popoverWidth ? { floor: () => props.floor, rises: () => props.floor !== undefined } : undefined)
 // After the render, which would put the style back that it had before.
 watch(() => props.floor, () => void anchored.place(), { flush: 'post' })
 

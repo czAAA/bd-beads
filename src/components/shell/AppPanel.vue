@@ -95,7 +95,9 @@ function barTop(): number | undefined {
 }
 /** Opened from this panel, the Replace color strip lies along the bottom and the panel ends above it. */
 const replaceColor = useReplaceColor()
-const floor = () => replaceColor?.menuTop.value ?? barTop() ?? window.innerHeight - 8
+/** With the popup's own 8px, 16px clear of the window's bottom edge. */
+const WINDOW_GAP = 8
+const floor = () => replaceColor?.menuTop.value ?? barTop() ?? window.innerHeight - WINDOW_GAP
 const onOwnBar = (target: EventTarget | null) => target instanceof Node && !!ownBar()?.contains(target)
 /** A press on the notice row's buttons acts at once and the panel stays, since the Menu may open on its own while a
  * notice shows. */
@@ -103,9 +105,7 @@ const NOTICE_ROW = '[data-notice-row]'
 const onNoticeRow = (target: EventTarget | null) => target instanceof Element && target.closest(NOTICE_ROW) !== null
 /** The Selection bar's presses count too: they move the Selection a panel exports. */
 const onCanvas = (target: EventTarget | null) => target instanceof Element && target.closest('[data-testid="project-surface"], [data-testid="context-bar"]') !== null
-const anchored = useAnchoredPosition(anchorEl, panelEl, () => props.align ?? 'start', () => 'below', floor, undefined, true)
-/** No taller than the room on its side of the button (above the bottom bar, else 16px clear of the window's bottom
- * edge), scrolling inside past that. */
+const anchored = useAnchoredPosition(anchorEl, panelEl, () => props.align ?? 'start', () => 'below', { floor })
 const placed = anchored.style
 const dropdownStyle = computed(() => ({
   ...placed.value,
