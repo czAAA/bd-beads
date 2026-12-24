@@ -510,6 +510,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     onRedo,
     toggleColorPick,
     takeColorAt,
+    replaceColor: (hex) => replaceColor.open(hex, 'radial-toolbox'),
     onOpenShelf,
     screen: () => radialScreenOf(scope),
   })

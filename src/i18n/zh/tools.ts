@@ -68,6 +68,8 @@ export const tools: ToolsTranslations = {
     paintLabel: '涂色',
     fillLabel: '填充',
     replaceColorLabel: '替换颜色',
+    replaceColorNone: '这里没有可替换的颜色',
+    replaceColorNoneLabel: '替换颜色，这里没有可替换的颜色',
     selectLabel: '选择',
     eraseLabel: '橡皮擦',
     handLabel: '抓手',

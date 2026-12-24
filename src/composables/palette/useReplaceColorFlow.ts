@@ -24,7 +24,7 @@ export interface ReplaceColorFlowDeps extends Pick<FlowDeps, 'currentProject' | 
 }
 
 /** What opened the menu, so it shows itself lit and closes the menu when pressed again. */
-export type ReplaceOpener = 'edit-palette' | 'colors-used' | 'beads-needed' | 'selection'
+export type ReplaceOpener = 'edit-palette' | 'colors-used' | 'beads-needed' | 'selection' | 'radial-toolbox'
 
 /** One visit to the Replace color menu. */
 export interface Replacing {

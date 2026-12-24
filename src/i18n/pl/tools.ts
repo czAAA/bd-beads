@@ -68,6 +68,8 @@ export const tools: ToolsTranslations = {
     paintLabel: 'Maluj',
     fillLabel: 'Wypełnij',
     replaceColorLabel: 'Zamień kolor',
+    replaceColorNone: 'Nie ma tu koloru do zamiany',
+    replaceColorNoneLabel: 'Zamień kolor, nie ma tu koloru do zamiany',
     selectLabel: 'Zaznacz',
     eraseLabel: 'Gumka',
     handLabel: 'Ręka',

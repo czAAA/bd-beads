@@ -19,7 +19,7 @@ function hover(wrapper: Ring, angle: number, distance: number = RADIAL_RING.radi
 }
 
 describe('RadialToolbox (ticket 1064)', () => {
-  it('is a toolbar named Tools holding the eleven items, each a button with its existing control\'s name', () => {
+  it('is a toolbar named Tools holding the twelve items, each a button with its existing control\'s name', () => {
     const wrapper = mountRing()
     const ring = wrapper.get('[data-testid="radial-toolbox"]')
     expect(ring.attributes('role')).toBe('toolbar')
@@ -29,6 +29,7 @@ describe('RadialToolbox (ticket 1064)', () => {
       ['recent-1', 'Recent 1, Paint with #1f77b4'],
       ['recent-2', 'Recent 2, Paint with #2ca02c'],
       ['recent-3', 'Recent 3, Paint with #ff7f0e'],
+      ['replace-color', 'Replace color, no color to replace here'],
       ['redo', 'Redo'],
       ['shelf', 'Shelf'],
       ['tool-erase', 'Eraser'],
@@ -47,13 +48,13 @@ describe('RadialToolbox (ticket 1064)', () => {
       const tile = item(wrapper, place.id).element.closest<HTMLElement>('.radial-toolbox__place')!
       expect(tile.style.getPropertyValue('--radial-angle'), place.id).toBe(`${place.angle}deg`)
     }
-    expect(wrapper.findAll('.radial-toolbox__divider').map((divider) => divider.attributes('transform'))).toEqual(['rotate(68)', 'rotate(100)', 'rotate(260)', 'rotate(292)'])
+    expect(wrapper.findAll('.radial-toolbox__divider').map((divider) => divider.attributes('transform'))).toEqual(['rotate(75)', 'rotate(105)', 'rotate(255)', 'rotate(285)'])
   })
 
   it('draws the tools and history with their controls\' icons, Pick color as the plain eyedropper, and no hotkey digit', () => {
     const wrapper = mountRing()
     const icon = (id: string) => item(wrapper, id).get('svg.icon').attributes('data-icon')
-    expect(['tool-paint', 'tool-fill', 'tool-select', 'tool-erase', 'undo', 'redo', 'pick-color', 'shelf'].map(icon)).toEqual(['paint', 'fill', 'select', 'erase', 'undo', 'redo', 'eyedropper', 'shelf'])
+    expect(['tool-paint', 'tool-fill', 'tool-select', 'tool-erase', 'undo', 'redo', 'pick-color', 'replace-color', 'shelf'].map(icon)).toEqual(['paint', 'fill', 'select', 'erase', 'undo', 'redo', 'eyedropper', 'replace-color', 'shelf'])
     expect(wrapper.find('.icon-btn__key').exists()).toBe(false)
   })
 
@@ -89,7 +90,7 @@ describe('RadialToolbox (ticket 1064)', () => {
     expect(pick.attributes('aria-label')).toBe('Pick this color, #e63746')
     expect(pick.attributes('aria-pressed')).toBeUndefined()
 
-    await hover(wrapper, 309)
+    await hover(wrapper, 300)
     expect(wrapper.get('[data-testid="radial-name"] strong').text()).toBe('Pick this color')
     expect(wrapper.get('.radial-toolbox__name-meta').text()).toBe('#e63746')
 
@@ -97,8 +98,36 @@ describe('RadialToolbox (ticket 1064)', () => {
     expect(wrapper.emitted('pick-color')).toHaveLength(1)
   })
 
-  it('turns Undo and Redo off when they cannot run, and never Pick color from Canvas (ticket 1089)', async () => {
+  it('opened on a bead, Replace color names its color, wears no dot and is no toggle (ticket 1472)', async () => {
+    const wrapper = mountRing({ pressedColor: '#e63746' })
+    const replace = item(wrapper, 'replace-color')
+    expect(off(wrapper, 'replace-color')).toBe(false)
+    expect(replace.attributes('aria-label')).toBe('Replace color, #e63746')
+    expect(replace.attributes('aria-pressed')).toBeUndefined()
+    expect(replace.find('.radial-toolbox__pick-dot').exists()).toBe(false)
+
+    await hover(wrapper, 60)
+    expect(wrapper.get('[data-testid="radial-name"] strong').text()).toBe('Replace color')
+    expect(wrapper.get('.radial-toolbox__name-meta').text()).toBe('#e63746')
+
+    await replace.trigger('click')
+    expect(wrapper.emitted('replace-color')).toHaveLength(1)
+  })
+
+  it('opened on an empty position, Replace color is off and says there is no color to replace (ticket 1472)', async () => {
     const wrapper = mountRing()
+    expect(off(wrapper, 'replace-color')).toBe(true)
+
+    await hover(wrapper, 60)
+    expect(wrapper.get('[data-testid="radial-name"]').text()).toBe('No color to replace here')
+    expect(wrapper.findAll('.radial-toolbox__place--under')).toHaveLength(0)
+
+    await item(wrapper, 'replace-color').trigger('click')
+    expect(wrapper.emitted('replace-color')).toBeUndefined()
+  })
+
+  it('turns Undo and Redo off when they cannot run, and never Pick color from Canvas (ticket 1089)', async () => {
+    const wrapper = mountRing({ pressedColor: '#e63746' })
     expect(RADIAL_PLACES.filter((place) => off(wrapper, place.id))).toEqual([])
 
     await wrapper.setProps({ canUndo: false, canRedo: false })
@@ -144,7 +173,7 @@ describe('RadialToolbox (ticket 1064)', () => {
     expect(wrapper.get('[data-testid="radial-name"] strong').text()).toBe('Eraser')
 
     // Anywhere in the slice, not only on the tile.
-    await hover(wrapper, 270 + 20, 105)
+    await hover(wrapper, 270 + 14, 105)
     expect(under()).toEqual(['undo'])
 
     await wrapper.get('[data-testid="radial-toolbox"]').trigger('pointerleave')
@@ -154,11 +183,11 @@ describe('RadialToolbox (ticket 1064)', () => {
 
   it('writes a recent colour\'s hex after the name, and nothing after Pick color from Canvas (ticket 1089)', async () => {
     const wrapper = mountRing()
-    await hover(wrapper, 17)
+    await hover(wrapper, 0)
     expect(wrapper.get('[data-testid="radial-name"] strong').text()).toBe('Recent 2')
     expect(wrapper.get('.radial-toolbox__name-meta').text()).toBe('#2ca02c')
 
-    await hover(wrapper, 309)
+    await hover(wrapper, 300)
     expect(wrapper.get('[data-testid="radial-name"] strong').text()).toBe('Pick color from Canvas')
     expect(wrapper.find('.radial-toolbox__name-meta').exists()).toBe(false)
   })

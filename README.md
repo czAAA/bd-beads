@@ -101,6 +101,7 @@ The app is Vue 3 and TypeScript, built with Vite. The backend is a Cloudflare Wo
 | `npm run test:related -- <changed files>` | The unit and component tests related to a change, the browser component tests among them where Chromium is installed |
 | `npm run test:missed -- <module>` | Lists the small breaks in one module that its tests don't notice ([docs/testing.md](docs/testing.md#what-a-modules-tests-miss)). Run it by hand |
 | `npm run test:full` | Runs `npm test`, the whole unit suite: the unit and component tests, the browser component tests where Chromium is installed (What's inside's whole tours among them) and the backend Worker's tests; then `npm run visual`, the whole visual check. It skips itself on a slow machine, where CI runs the suite |
+| `npm run pr:ready` | Everything CI checks that can run here, before a pull request opens: the checks above and the visual check, printing only the branch's own failures ([docs/testing.md](docs/testing.md#running-them)) |
 | `npm run visual` | The [visual check](docs/testing/visual-check.md). Playwright draws fixture Projects in Chromium and compares the grid with reference screenshots. It runs in CI's own Linux container when Docker is running; without Docker, only on Linux, and the first run there needs `npx playwright install chromium` |
 | `npm run perf` | The [performance check](docs/testing/performance-check.md). It prints frames per second and main-thread time at a CPU slowdown. Run it by hand on an idle machine |
 

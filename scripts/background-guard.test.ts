@@ -5,6 +5,8 @@ import { refusal } from './background-guard.ts'
 
 const REFUSED = [
   'npm run test:full',
+  'npm run pr:ready',
+  'bash scripts/pr-ready.sh',
   'cd /x/bd-beads-1 && BD_TEST_WORKERS=2 npm run test:full 2>&1 | tail -n 50',
   'out=$(npm test); echo "$out"',
   'node scripts/test-full.ts',

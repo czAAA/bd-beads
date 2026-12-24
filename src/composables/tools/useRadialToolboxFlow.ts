@@ -21,6 +21,7 @@ export interface RadialToolboxDeps extends Pick<FlowDeps, 'currentProject'> {
   onRedo: () => void
   toggleColorPick: () => void
   takeColorAt: (row: number, column: number, layer?: Layer) => void
+  replaceColor: (hex: string) => void
   onOpenShelf: () => void
   /** The screen the ring stays on, in client px, with how many of them make one of the design system's px. Absent (a
    * test's flow), the ring opens on the pressed point. */
@@ -110,6 +111,12 @@ export function useRadialToolboxFlow(deps: RadialToolboxDeps) {
     close()
   }
 
+  function replaceColor() {
+    if (!pressedColor.value) return
+    deps.replaceColor(pressedColor.value)
+    close()
+  }
+
   function openShelf() {
     deps.onOpenShelf()
     close()
@@ -123,5 +130,5 @@ export function useRadialToolboxFlow(deps: RadialToolboxDeps) {
     if (deps.canRedo()) deps.onRedo()
   }
 
-  return { open, center, openAt, close, selectTool, pickRecent, pickColor, openShelf, undo, redo, pressed, pressedColor, canOpen, holdAt, holdEnds, hold, endHold }
+  return { open, center, openAt, close, selectTool, pickRecent, pickColor, replaceColor, openShelf, undo, redo, pressed, pressedColor, canOpen, holdAt, holdEnds, hold, endHold }
 }
