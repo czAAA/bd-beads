@@ -24,6 +24,10 @@ A carried Piece (`e2e/perf/pieceCarry.spec.ts`, ticket 1150) runs in Safari's en
 
 Rows marked done (`e2e/perf/doneRows.spec.ts`, ticket 1266, ADR 0104) run in Safari's engine at an iPad's density (1366×1024 at 2×), over a peyote Frame 120 beads by 300, turned a quarter, at the zoom it opens at: 60 steps each of a wheel pan, a hover and a few zoom steps, with 0 (Row progress not started), 10 and 250 passes done. For each it prints the gaps between frames and the time of the draws of the overlay and of the Frame's beads, first their script alone, then with a pixel read back so the drawing is inside the time. It has no budget: the overlay's time is read against 0 passes done. Option: `PERF_DONE` (passes done, comma separated); `npm run perf -- doneRows` runs it alone.
 
+## Replace color
+
+Pointing at a color in Replace color (`e2e/perf/replaceColor.spec.ts`, ticket 1473) runs in Safari's engine at an iPad's density (1366×1024 at 2×), over a Frame of 300×300 (90,000) beads, 20 rows done, in loom and peyote, at the zoom that fits it (14%), at 30% and at 100%. It prints the longest gap between two frames when the first Colors used row is pointed at (its beads traced), when its Replace is pressed (the dim) and when each color of the strip is pointed at, three times round. It is held to the 100 ms an edit has. Measured 2026-12-25 on an M-series Mac, the mean of a color and its longest: at 14% 81 and 89 ms on loom, 90 and 97 ms on peyote (in the draft look every bead is drawn again); at 30% 25 to 39 ms; at 100% 17 to 19 ms. Opening took 55 to 148 ms. Options: `PERF_TECHNIQUES` (default `loom,peyote`), `PERF_ZOOMS` (`0,30,100`), `PERF_FRAME_TURN` (`0`); `npm run perf -- replaceColor` runs it alone.
+
 ## Ports
 
 The performance check never reuses a preview that is already running, since that could be another worktree's build: where port 4173 is taken, pass a free one, `E2E_PORT=4391 npm run perf`.
