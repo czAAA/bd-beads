@@ -3,10 +3,9 @@ import { openApp, openStripPanel, settle } from '../support/app'
 import { fixtureProject } from '../support/projects'
 import { frames, watchFrames } from './gestures'
 
-// Opens the Replace color menu on a Frame of 300 × 300 (90,000) beads and points at its colors (ticket 1473), WebKit at an
-// iPad's density, `E2E_PORT=<a free port> npm run perf -- replaceColor`: the beads that change are scattered and touch at
-// corners alone, so the outline has as many loops as it can. Env: PERF_TECHNIQUES (default loom,peyote), PERF_ZOOMS (0,30,100),
-// PERF_FRAME_TURN (0).
+// Opens Replace color on a 300 × 300 Frame and points at its colors (ticket 1473), WebKit at an iPad's density:
+// `E2E_PORT=<a free port> npm run perf -- replaceColor`. The beads that change are scattered, so the outline has many loops.
+// Env: PERF_TECHNIQUES (default loom,peyote), PERF_ZOOMS (0,30,100), PERF_FRAME_TURN (0).
 
 const TECHNIQUES = (process.env.PERF_TECHNIQUES ?? 'loom,peyote').split(',') as ('loom' | 'peyote' | 'brick')[]
 const SIDE = 300

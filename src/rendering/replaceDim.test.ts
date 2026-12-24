@@ -89,6 +89,25 @@ describe('the dim while a color is about to be replaced (ticket 1473)', () => {
   })
 })
 
+describe('the raised current row meanwhile (ticket 1473)', () => {
+  it('dims its beads that stay, shows the color pointed at on the others, and draws its line at 30%', () => {
+    const project = sample()
+    // High contrast's flat bead is drawn as rectangles; its line has the outline's color.
+    const look = { ...PROJECT_THEMES.contrast, marker: '#0a0b0c' }
+    const rows = (replaceLook?: ReplaceLook) => {
+      const { context, calls } = recordingContext()
+      renderOverlay(context, { project, space: spaceOf(project, true, FRAME_ID), region, zoom: 1, theme: look, rowMarks: true, replaceLook, layer: FRAME_ID })
+      const line = calls.filter(({ name, strokeStyle, fillStyle }) => (name === 'stroke' ? strokeStyle : name === 'fill' && fillStyle) === look.marker)
+      return { fills: calls.filter(({ name }) => name === 'fill' || name === 'fillRect').map(({ fillStyle }) => fillStyle), line: [...new Set(line.map(({ globalAlpha }) => globalAlpha))] }
+    }
+    const lit = (color: string) => brighten(color, CURRENT_ROW_BRIGHTNESS)
+    const [plain, dimmed, preview] = [rows(), rows(lookOf(project)), rows(lookOf(project, { hex: NEW }))]
+    expect([plain.fills.includes(lit(OLD)), plain.fills.includes(lit(OTHER)), plain.line]).toEqual([true, true, [1]])
+    expect([dimmed.fills.includes(lit(OLD)), dimmed.fills.includes(lit(OTHER)), dimmed.line]).toEqual([true, false, [0.3]])
+    expect([preview.fills.includes(lit(OLD)), preview.fills.includes(lit(NEW)), preview.fills.includes(lit(OTHER))]).toEqual([false, true, false])
+  })
+})
+
 describe('the outline round the beads that would change (ticket 1473)', () => {
   it('goes once round each joined group and each hole, `bead-outline` inside the edge and `canvas` inside that', () => {
     const ring = { 0: { 0: OLD, 1: OLD, 2: OLD }, 1: { 0: OLD, 2: OLD }, 2: { 0: OLD, 1: OLD, 2: OLD } }
