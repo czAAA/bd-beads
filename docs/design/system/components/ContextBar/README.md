@@ -43,6 +43,18 @@ A Selection is **one rectangle, or one Piece's exact shape** (tickets 414, 547, 
 
 Design reference: the "Selection bar on the canvas" board of the design canvas (rectangle, a piece, select all, touch).
 
+### Replace color on the Selection bar (approved 2026-12-24, not yet in the app; ticket 1471)
+
+One button that opens the Replace color strip for the selected beads (ReplaceColor card).
+
+- **Place:** right after the size readout, before Select all. It never folds under "…" (where the readout leaves for its chip, the button stays in the bar); what no longer fits beside it folds from the end as above, on a 560px Canvas five items.
+- **Content:** the `replace-color` icon, then the Selection's colors as round dots, most used first, **up to three**, then "+{n}" (`meta-small`) for the rest. Dots are 14px, each overlapping the one before by `space-4`, with a 1px edge of `canvas` at 40% and a 1.5px `ink` ring that parts them. `space-4` between icon, dots and number.
+- **Width:** as narrow as its content: padding 0 `space-6`, at least the bar's height (36 on touch, with its `touch-target` pad).
+- **Hover and press:** the bar's own. **While the strip is open** it is filled `canvas` with `ink` on it, the dots' edges and rings following, `aria-expanded`; a press closes the strip.
+- **Off** (a Selection with no bead): the icon alone, off like the bar's other disabled buttons, `aria-disabled`, with the Tooltip "Replace color" over "No beads in the selection to replace.".
+- **Names:** "Replace color", its Tooltip the same.
+- A quarter turn, a paste or a Fill change the dots with the Selection's beads. The Selection stays after a replace.
+
 ## Mirror bar (ticket 0750, ADR 0082)
 
 The Mirror's own bar: the Selection bar's component (same look, sizes, hover and press, dividers, Tooltips, `role="toolbar"`), with Mirror's items. Every control on either bar has the same states: hover and press mix `canvas` into the bar at 12% and 20%, the focus ring is `canvas`, and an "on" control (an Axis chip that is on, the chosen Mode) is `canvas` with `ink` on it, which hover and press only dim (to 86% and 72%), so its icon or text stays readable. It replaces the Mirror popover, which is retired with its card. Approved from the claude.ai mockups "Mirror bar mockups", variant B (link on ticket 0750 in the private docs repo), 2026-10-31.

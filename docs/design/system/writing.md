@@ -59,6 +59,8 @@ The one glossary of the words the app shows, in every language: CONTEXT.md and t
 | Palette | палитра |  |
 | Row progress | прогресс по рядам | Row done / Ряд готов; Back a row / Назад на ряд (ticket 0972, was Row not done / Ряд не готов); never a bare «Готово», which reads as closing something. |
 | Beads needed | Нужно бисера | Its count column: Beads / Бисеринок |
+| Replace color | Заменить цвет | Beads of one color take another (ReplaceColor card); never «перекрасить» or «сменить цвет». Replace Bead / Заменить бисер is another action |
+| Colors used | Использованные цвета | The Project's colors with their counts; not Нужно бисера, which is one Frame's |
 | Clear | Очистить; confirm Очистить? | Empties the cells; the Schema stays. Not «Очистить всё», which was Delete all |
 | Save Project | Сохранить проект | The SaveBox button; the name field's Save stays Сохранить |
 | in this browser | в этом браузере | Where Projects are kept, said one way everywhere (ticket 0992): Saved in this browser, Kept by this browser, removed from this browser, Couldn't save in this browser. Never "local browser" or "this device" for where the work lives |

@@ -28,3 +28,5 @@ One bead color Convert image's found colors become: the picture colors, what the
 - **Screen readers:** each row is a `group` named "{picture hex} to {matched name}, {count} beads" (a joined row lists its hexes, "#1010F0 and #0000FF to Blue, 5 beads"); the swatches and the arrow are `aria-hidden`.
 
 Hand-written from the ticket 0646 design session; static rendition.
+
+**The same row outside Convert image (approved 2026-12-24, not yet in the app).** Beads needed (ticket 1471; BeadsNeeded card) and the Project panel's Colors used (ticket 1470; ProjectPanel card) list their colors in this row, with this heading row, hover and pressed button. Their columns: **Color** (the rest) | **Beads** (56px) | **Replace** (60px; in a table under 360px, 30px and no word over it). The 20px swatch holds the Swatch letter; there is no From column and no Empty; the heading lies on the fill of what holds the table (`overlay-fill` in a popover or panel, `margin-fill` in the rail). The From, arrow and matched swatches show only on a row whose Replace color strip is open and has been pressed (ReplaceColor card). Convert image's own rows don't change.

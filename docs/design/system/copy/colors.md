@@ -75,3 +75,26 @@ ADR 0103's sections and the one Add another color (PaletteSwatches card). A cata
 | Move section {section} (a section's label line in Edit palette) | Переставить раздел {section} | Перемістити розділ {section} | Перасунуць раздзел {section} | 移动 {section} 分组 | Mover la sección {section} | Przenieś sekcję {section} |
 | Remove section {section} | Убрать раздел {section} | Прибрати розділ {section} | Прыбраць раздзел {section} | 移除 {section} 分组 | Quitar la sección {section} | Usuń sekcję {section} |
 | Remove the {section} colors? (its confirmation's title; Custom colors keeps "Remove all custom colors?") | Убрать цвета {section}? | Прибрати кольори {section}? | Прыбраць колеры {section}? | 移除 {section} 的颜色？ | ¿Quitar los colores de {section}? | Usunąć kolory {section}? |
+
+## Replace color (ticket 1469, approved 2026-12-24, not yet in the app: tickets 1470 to 1473)
+
+The Replace color strip, Edit palette's Replace | Remove and the toast (ReplaceColor and PaletteSwatches cards). The heading's bead count is the app's own "{count} beads"; Close, Undo, Custom color, Bead colors and "Palette colors" are existing strings; "Replace color" itself is in `tools.md`. The owner approved the English; the other languages are proposals for review with the build. A "—" is a plural form the language doesn't have.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Replace {name} (the heading; a swatch's name and Tooltip; {name} is the code, or the hex) | Заменить {name} | Замінити {name} | Замяніць {name} | 替换 {name} | Reemplazar {name} | Zamień {name} |
+| All (the Selection's colors) | Все | Усі | Усе | 全部 | Todos | Wszystkie |
+| Colors to replace (the name of that choice) | Какие цвета заменить | Які кольори замінити | Якія колеры замяніць | 要替换的颜色 | Colores que reemplazar | Kolory do zamiany |
+| Search more | Найти ещё | Знайти ще | Знайсці яшчэ | 搜索更多 | Buscar más | Szukaj więcej |
+| Puts the beads back (the old color's Tooltip) | Вернёт бисеринки, как было | Поверне бісерини, як було | Верне бісерынкі, як было | 恢复珠子原来的颜色 | Devuelve las cuentas a como estaban | Przywraca poprzedni kolor koralików |
+| Replace (Edit palette's first choice; the column heading) | Заменить | Замінити | Замяніць | 替换 | Reemplazar | Zamień |
+| Remove (the second choice; the app's own word) | Убрать | Прибрати | Прыбраць | 移除 | Quitar | Usuń |
+| What a press on a color does (the name of that choice) | Что делает нажатие на цвет | Що робить натискання на колір | Што робіць націск на колер | 点按颜色时的操作 | Qué hace al pulsar un color | Co robi naciśnięcie koloru |
+| Replace {count} color (one) | Заменить {count} цвет | Замінити {count} колір | Замяніць {count} колер | — | Reemplazar {count} color | Zamień {count} kolor |
+| Replace {count} colors (few) | Заменить {count} цвета | Замінити {count} кольори | Замяніць {count} колеры | — | — | Zamień {count} kolory |
+| Replace {count} colors (many) | Заменить {count} цветов | Замінити {count} кольорів | Замяніць {count} колераў | — | Reemplazar {count} de colores | Zamień {count} kolorów |
+| Replace {count} colors (other) | Заменить {count} цвета | Замінити {count} кольору | Замяніць {count} колеру | 替换 {count} 种颜色 | Reemplazar {count} colores | Zamień {count} koloru |
+| {count} bead replaced (one) | Заменена {count} бисеринка | Замінено {count} бісерину | Заменена {count} бісерынка | — | {count} cuenta reemplazada | Zamieniono {count} koralik |
+| {count} beads replaced (few) | Заменены {count} бисеринки | Замінено {count} бісерини | Заменены {count} бісерынкі | — | — | Zamieniono {count} koraliki |
+| {count} beads replaced (many) | Заменено {count} бисеринок | Замінено {count} бісерин | Заменена {count} бісерынак | — | {count} de cuentas reemplazadas | Zamieniono {count} koralików |
+| {count} beads replaced (other) | Заменено {count} бисеринки | Замінено {count} бісерини | Заменена {count} бісерынкі | 已替换 {count} 颗珠子 | {count} cuentas reemplazadas | Zamieniono {count} koralika |

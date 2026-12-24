@@ -75,3 +75,14 @@ Keyboard shortcuts became Menu › Help's Subpanel (ShortcutsHelp card), and lis
 | Palette colors 1 to 6 (Shift + 4…9) | Цвета палитры с 1 по 6 | Кольори палітри з 1 по 6 | Колеры палітры з 1 па 6 | 调色板颜色 1 至 6 | Colores 1 a 6 de la paleta | Kolory palety od 1 do 6 |
 | Palette color 7 (Shift + 0) | Цвет палитры 7 | Колір палітри 7 | Колер палітры 7 | 调色板颜色 7 | Color 7 de la paleta | Kolor palety 7 |
 | Show key hints (the first row, now a Switch; unchanged) | Показывать подсказки клавиш | Показувати підказки клавіш | Паказваць падказкі клавіш | 显示按键提示 | Mostrar atajos de teclado | Pokazuj podpowiedzi klawiszy |
+
+## Replace color in the ring and on the Selection bar (ticket 1469, approved 2026-12-24, not yet in the app: tickets 1471, 1472)
+
+RadialToolbox and ContextBar cards. In the ring opened on a bead, "Replace color" is followed by the bead's hex. The other languages are proposals for review with the build.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Replace color (the ring's item; the Selection bar's button and Tooltip) | Заменить цвет | Замінити колір | Замяніць колер | 替换颜色 | Reemplazar color | Zamień kolor |
+| No color to replace here (the ring's item when off, its name over the ring) | Здесь нет цвета для замены | Тут немає кольору для заміни | Тут няма колеру для замены | 这里没有可替换的颜色 | Aquí no hay color que reemplazar | Nie ma tu koloru do zamiany |
+| Replace color, no color to replace here (its accessible name) | Заменить цвет, здесь нет цвета для замены | Замінити колір, тут немає кольору для заміни | Замяніць колер, тут няма колеру для замены | 替换颜色，这里没有可替换的颜色 | Reemplazar color, aquí no hay color que reemplazar | Zamień kolor, nie ma tu koloru do zamiany |
+| No beads in the selection to replace. (why the Selection bar's button is off) | В выделении нет бисеринок для замены. | У виділенні немає бісерин для заміни. | У вылучэнні няма бісерынак для замены. | 选区中没有可替换的珠子。 | No hay cuentas que reemplazar en la selección. | W zaznaczeniu nie ma koralików do zamiany. |

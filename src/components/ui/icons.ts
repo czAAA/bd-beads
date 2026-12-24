@@ -81,6 +81,7 @@ export const ICON_NAMES = [
   'reference-image',
   'reset',
   'remove-line',
+  'replace-color',
   'rotate',
   'rotate-canvas',
   'rotate-canvas-cube',
