@@ -124,10 +124,13 @@ export const colors: ColorsTranslations = {
   },
   replaceColor: {
     title: '替换 {name}',
+    titleMany: { other: '替换 {count} 种颜色' },
     searchMore: '搜索更多',
     putBack: '恢复珠子原来的颜色',
     replace: '替换',
     pressChoice: '点按颜色时的操作',
+    all: '全部',
+    colorsToReplace: '要替换的颜色',
     replaced: { other: '已替换 {count} 颗珠子' },
   },
   colorsUsed: {

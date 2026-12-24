@@ -67,6 +67,7 @@ export const tools: ToolsTranslations = {
   tools: {
     paintLabel: 'Пензель',
     fillLabel: 'Заливка',
+    replaceColorLabel: 'Замінити колір',
     selectLabel: 'Виділення',
     eraseLabel: 'Гумка',
     handLabel: 'Рука',
@@ -173,6 +174,7 @@ export const tools: ToolsTranslations = {
     copyDisabled: 'Спершу виділіть область.',
     copyNoBeads: 'У виділенні немає бісерин для копіювання.',
     cutNoBeads: 'У виділенні немає бісерин для вирізання.',
+    replaceColorNoBeads: 'У виділенні немає бісерин для заміни.',
     fillSelection: 'Заливає виділення поточним кольором.',
     frameFromSelection: 'Робить виділення рамкою.',
     exportSelection: 'Зберігає картинку або схему виділення.',

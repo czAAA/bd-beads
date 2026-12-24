@@ -67,6 +67,7 @@ export const tools: ToolsTranslations = {
   tools: {
     paintLabel: 'Pintar',
     fillLabel: 'Rellenar',
+    replaceColorLabel: 'Reemplazar color',
     selectLabel: 'Seleccionar',
     eraseLabel: 'Borrador',
     handLabel: 'Mano',
@@ -171,6 +172,7 @@ export const tools: ToolsTranslations = {
     copyDisabled: 'Selecciona primero una zona.',
     copyNoBeads: 'No hay cuentas en la selección para copiar.',
     cutNoBeads: 'No hay cuentas en la selección para cortar.',
+    replaceColorNoBeads: 'No hay cuentas que reemplazar en la selección.',
     fillSelection: 'Rellena la selección con el color actual.',
     frameFromSelection: 'Convierte la selección en el marco.',
     exportSelection: 'Guarda una imagen o un esquema de la selección.',

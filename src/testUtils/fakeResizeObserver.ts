@@ -25,6 +25,11 @@ export class FakeResizeObserver implements ResizeObserver {
     this.target = undefined
   }
 
+  /** The one watching `target`. */
+  static on(target: Element): FakeResizeObserver {
+    return FakeResizeObserver.instances.find((observer) => observer.target === target)!
+  }
+
   /** `border` is the border box. A no-op before observe() is called. */
   trigger(width: number, height: number, border: { width: number; height: number } = { width, height }): void {
     if (!this.target) {

@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useBeadColorsList, type BeadColors } from '../../composables/palette/useBeadColors'
 import { useColorLabels } from '../../composables/palette/useColorLabels'
-import { useReplaceColor, type Replacing } from '../../composables/palette/useReplaceColorFlow'
+import { useReplaceColor, type ReplaceOpener, type Replacing } from '../../composables/palette/useReplaceColorFlow'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { useRovingFocus } from '../../composables/ui/useRovingFocus'
@@ -18,7 +18,7 @@ import SegmentedControl from '../ui/form/SegmentedControl.vue'
 import BeadColorList from './BeadColorList.vue'
 import CustomColorPanel from './CustomColorPanel.vue'
 
-// Low along the bottom, so the beads that change stay in sight. It mounts anew for each color it opens with.
+// Low along the bottom, so the beads that change stay in sight. It mounts anew each time it opens.
 const props = defineProps<{ replacing: Replacing }>()
 const flow = useReplaceColor()!
 
@@ -35,16 +35,21 @@ function fullName(color: PaletteColor): string {
   const letter = props.replacing.letters[color.hex]
   return letter ? `${letter} · ${labelOf(color).text}` : labelOf(color).text
 }
-const isWorn = (color: PaletteColor) => color.id === props.replacing.worn.id
-const putsBack = (color: PaletteColor) => color.id === old.value.id && !isWorn(color)
+const isWorn = (color: PaletteColor) => color.id === props.replacing.worn?.id
+/** With all of several colors chosen there is no one old color. */
+const putsBack = (color: PaletteColor) => color.id === old.value?.id && !isWorn(color)
 
+const title = computed(() => (old.value ? replaceLabelOf(old.value) : plural(locale.value, props.replacing.colors.length, t.value.replaceColor.titleMany)))
+
+const choiceEl = ref<HTMLElement>()
+const choiceRoving = useRovingFocus(choiceEl, { selector: '[role="radio"]', axis: () => 'horizontal', managesTabIndex: true })
 const roving = useRovingFocus(rowEl, { selector: '.swatch__chip', axis: () => 'horizontal', managesTabIndex: true })
 const wornSwatch = () => rowEl.value?.querySelector<HTMLElement>('[aria-pressed="true"]')
 /** A mouse with one wheel scrolls the row too. */
 function onWheel(event: WheelEvent) {
-  if (rowEl.value && !event.deltaX) rowEl.value.scrollLeft += event.deltaY
+  if (event.currentTarget instanceof HTMLElement && !event.deltaX) event.currentTarget.scrollLeft += event.deltaY
 }
-watch(() => props.replacing.worn.id, () => void nextTick(() => wornSwatch()?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })))
+watch(() => props.replacing.worn?.id, () => void nextTick(() => wornSwatch()?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })))
 
 const searching = ref(false)
 const tab = ref<'bead' | 'custom'>('bead')
@@ -64,16 +69,22 @@ const listed = computed<BeadColors | undefined>(() => {
 beadColors?.resetChooser?.()
 watch(() => searching.value && chooserBead.value?.id, (id) => id && void beadColors?.chooser?.load())
 
-const PANEL = '[data-testid="panel-dropdown"]'
 const ZOOM = '[data-testid="canvas-strip-zoom"]'
 const CANVAS = '[data-testid="canvas-scroll"]'
-/** The panel it was opened from and the zoom buttons work on. A finger on the Canvas may be the first of a pinch: one
+/** What it was opened from, which works on beside it, as the zoom buttons do. */
+const OPENED_FROM: Partial<Record<ReplaceOpener, string>> = {
+  'colors-used': '[data-testid="panel-dropdown"]',
+  'beads-needed': '[data-testid="frame-popover"], .margin-rails__facts, .margin-rails__beads',
+  selection: '[data-testid="context-bar-replace-color"]',
+}
+/** A finger on the Canvas may be the first of a pinch: one
  * that lifts alone closes the strip (usePinchPan). */
 function keepsPress(event: PointerEvent): boolean {
   const target = event.target
   if (!(target instanceof Element)) return false
   if (target.closest(ZOOM)) return true
-  if (props.replacing.opener === 'colors-used' && target.closest(PANEL)) return true
+  const from = OPENED_FROM[props.replacing.opener]
+  if (from && target.closest(from)) return true
   return event.pointerType === 'touch' && target.closest(CANVAS) !== null
 }
 useOverlayLayer({ isOpen: () => true, root: () => rootEl.value, close: () => flow.close(), keepsPress })
@@ -89,7 +100,7 @@ watch(height, () => requestAnimationFrame(tellTop))
 const opener = document.activeElement
 onMounted(() => {
   tellTop()
-  ;(wornSwatch() ?? rootEl.value)?.focus()
+  ;(choiceEl.value?.querySelector<HTMLElement>('[aria-checked="true"]') ?? wornSwatch() ?? rootEl.value)?.focus()
 })
 onBeforeUnmount(() => {
   flow.menuTop.value = undefined
@@ -113,17 +124,33 @@ onBeforeUnmount(() => {
           <BeadColorList :key="chooserBead?.id" :colors="listed" low />
         </div>
         <div v-if="tab === 'custom'" class="replace-strip__panel replace-strip__panel--custom">
-          <CustomColorPanel inline :color="replacing.worn.hex" @settle="flow.choose($event)" @add="flow.choose($event)" />
+          <CustomColorPanel inline :color="(replacing.worn ?? replacing.colors[0]!.color).hex" @settle="flow.choose($event)" @add="flow.choose($event)" />
         </div>
       </div>
     </div>
     <div class="replace-strip__row">
       <div class="replace-strip__head">
-        <span class="replace-strip__old" :style="{ backgroundColor: old.hex }" aria-hidden="true" />
+        <span v-if="old" class="replace-strip__old" :style="{ backgroundColor: old.hex }" aria-hidden="true" />
         <span class="replace-strip__names">
-          <span :id="titleId" class="replace-strip__title">{{ replaceLabelOf(old) }}</span>
+          <span :id="titleId" class="replace-strip__title">{{ title }}</span>
           <span class="replace-strip__count" data-testid="replace-strip-count">{{ plural(locale, replacing.count, t.projects.beads) }}</span>
         </span>
+      </div>
+      <div v-if="replacing.colors.length > 1" ref="choiceEl" class="replace-strip__colors replace-strip__colors--choice" role="radiogroup" :aria-label="t.replaceColor.colorsToReplace" data-testid="replace-strip-choice" @keydown="choiceRoving.onKeydown" @focusin="choiceRoving.onFocusin" @wheel.passive="onWheel">
+        <AppButton class="replace-strip__all" variant="in-box" size="sm" role="radio" :aria-checked="!old" :selected="!old" :aria-pressed="undefined" data-testid="replace-strip-all" @click="flow.narrow()">{{ t.replaceColor.all }}</AppButton>
+        <AppSwatch
+          v-for="{ color } in replacing.colors"
+          :key="color.id"
+          role="radio"
+          :color="color.hex"
+          :label="fullName(color)"
+          :selected="color.id === old?.id"
+          :tooltip-name="fullName(color)"
+          tooltip-body=""
+          data-testid="replace-strip-choose"
+          :data-hex="color.hex"
+          @select="flow.narrow(color.hex)"
+        />
       </div>
       <span class="replace-strip__rule replace-strip__rule--head" aria-hidden="true" />
       <div ref="rowEl" class="replace-strip__colors" role="group" :aria-label="t.palette.pickerLabel" data-testid="replace-strip-colors" @keydown="roving.onKeydown" @focusin="roving.onFocusin" @wheel.passive="onWheel">
@@ -238,6 +265,19 @@ onBeforeUnmount(() => {
   mask-image: linear-gradient(to right, transparent, black var(--space-6), black calc(100% - var(--space-24)), transparent);
 }
 
+/* The Selection's colors: as wide as they are, up to a part of the strip. The chosen one's ring is ink, never the
+   accent of the color the beads wear. */
+.replace-strip__colors--choice {
+  --swatch-gap: var(--panel);
+  --ring: var(--ink);
+  flex: 0 1 auto;
+  max-width: var(--replace-choice-most);
+}
+
+.replace-strip__all {
+  flex: none;
+}
+
 .replace-strip__colors::-webkit-scrollbar {
   display: none;
 }
@@ -340,6 +380,7 @@ onBeforeUnmount(() => {
     flex: 1 0 100%;
     order: 1;
     box-sizing: border-box;
+    max-width: none;
   }
 }
 

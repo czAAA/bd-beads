@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n/useI18n'
 import MenuButton from '../ui/MenuButton.vue'
 import FramePopover from './FramePopover.vue'
 import type { FrameToolItem } from './framePopoverTools'
+import { replacingFrom, useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import { closingBeforeQuestions, type FrameActions } from './frameActions'
 
 /** Always on the sheet, in the band's row or, where the sheet is bare, beside the Move bar. `asked` opens the
@@ -31,6 +32,9 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const replaceColor = useReplaceColor()
+/** The Replace color strip its Beads needed opened: the popover stays over it, ending above. */
+const replacing = computed(() => !!replacingFrom(replaceColor, { frame: props.frame }))
 const menu = ref<InstanceType<typeof MenuButton>>()
 watch(
   () => props.asked,
@@ -69,6 +73,8 @@ const popoverActions = computed(() => closingBeforeQuestions(props.actions, () =
     icon-only
     popover
     popover-width="min(var(--frame-popover-width), 100vw - 2 * var(--frame-panel-gap))"
+    :floor="replacing ? replaceColor?.menuTop.value : undefined"
+    :stays="replacing"
     :label="t.frame.margin.frameTools"
     align="end"
     :data-frame="frame"

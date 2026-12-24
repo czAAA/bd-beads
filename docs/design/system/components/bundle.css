@@ -138,11 +138,13 @@
   --add-color-popover-width: 35.5rem; /* PaletteSwatches card (ticket 1224, approved 2026-11-24): the Add another color popover beside the Palette. */
   --replace-swatch: 2.316rem; /* ReplaceColor card: a swatch in the strip's color row. */
   --replace-rule: 24px; /* ReplaceColor card: a rule between the strip's parts, and between two sections. */
+  --replace-choice-most: 40%; /* ReplaceColor card: the Selection's colors at most, of the strip's width. */
   --replace-tabs-width: 17rem; /* ReplaceColor card: Bead colors | Custom color in Search more. */
   --replace-list-height: 13rem; /* ReplaceColor card: the strip's Bead colors rows' tallest before they scroll. */
   --replace-row-min: 15rem; /* ReplaceColor card: the narrowest row of the strip's Bead colors, four a row, fewer where each would be narrower. */
-  --replace-columns: minmax(0, 1fr) 56px 60px; /* FoundColorRow card: the columns outside Convert image: the color, its beads, Replace. */
-  --replace-columns-narrow: minmax(0, 1fr) 56px 1.875rem; /* FoundColorRow card: the same in a table under 360px wide. */
+  --replace-columns: minmax(0, 1fr) 56px 4.5rem; /* FoundColorRow card: the columns outside Convert image: the color, its beads, Replace. */
+  --replace-columns-narrow: minmax(0, 1fr) max-content 1.875rem; /* FoundColorRow card: the same in a table under 360px wide. */
+  --replace-band-row-min: 13rem; /* BeadsNeeded card: the narrowest row in the expanded sheet's bottom band, three across. */
   --feedback-message-height: 7.5rem; /* FeedbackSheet card: the Message field's starting height, about five lines. */
   --feedback-note-height: 4.5rem; /* FeedbackSheet card: the Note field's starting height, about three lines. */
   --feedback-screenshot-preview: 3.5rem; /* FeedbackSheet card (ticket 1180): the attached screenshot's thumbnail, square. */
@@ -240,6 +242,8 @@
   --selbar-height: 28px;
   --selbar-height-touch: 36px;
   --selbar-divider-margin: 3px;
+  --selbar-round: 14px; /* ContextBar card: a color's round on the Replace color button. */
+  --selbar-round-ring: 1.5px; /* ContextBar card: the ring that parts two rounds. */
   --pill-fade: 1.5rem;
   --pill-tile-outline: 1.5px;
   --pill-tile-pressed-edge: inset 0 0 0 var(--pill-tile-outline) var(--ink);

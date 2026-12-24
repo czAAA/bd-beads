@@ -475,6 +475,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
   })
   provideReplaceColor(replaceColor)
   watch(appPage.page, replaceColor.close)
+  // The menu recolors the beads it opened on, so it goes with the Selection it opened from.
+  watch(gesture.selection, () => replaceColor.replacing.value?.opener === 'selection' && replaceColor.close())
 
   /** A Custom color that is about to paint a cell joins the Palette on its first use. */
   function onPaintColorUsed(hex: string, code?: PaletteCode) {

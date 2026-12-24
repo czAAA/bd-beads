@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
+import { soloFrame } from '../../domain/layerRecord'
+import { frameIdIn } from '../../testUtils/frameId'
+import BeadQuantities from './BeadQuantities.vue'
 import { mountWithReplaceColor, OLD, replaceColorHarness, TEAL } from '../../testUtils/replaceColorHarness'
 import ReplaceColorTable from './ReplaceColorTable.vue'
 
@@ -36,5 +39,31 @@ describe('Colors used (ticket 1470)', () => {
     await nextTick()
     expect(flow.replacing.value).toBeUndefined()
     expect(rows()).toEqual([[TEAL.toUpperCase(), '3']])
+  })
+})
+
+describe('Beads needed with Replace (ticket 1471)', () => {
+  it('replaces the color in its own Frame, the rows as they were until the strip closes', async () => {
+    const harness = replaceColorHarness({ framed: { 0: { 0: OLD, 1: OLD, 2: TEAL } }, beads: { 9: { 0: OLD } } })
+    const frame = frameIdIn(harness.harness.project)
+    wrapper = mountWithReplaceColor(BeadQuantities, harness, () => ({ project: soloFrame(harness.harness.project, frame), place: 'rail', replaces: true }))
+    const rows = () => wrapper.findAll('[data-testid="quantity-row"]').map((row) => row.attributes('aria-label'))
+    const button = () => wrapper.get(`[data-hex="${OLD}"] button`)
+    const before = rows()
+    expect(before).toHaveLength(2)
+    expect(wrapper.get(`[data-hex="${OLD}"] [data-testid="color-used-weight"]`).text()).toMatch(/^≈ .* g$/)
+
+    await button().trigger('click')
+    expect(button().attributes('aria-expanded')).toBe('true')
+    harness.flow.choose(TEAL)
+    await nextTick()
+    expect(harness.frameBeads()).toEqual({ 0: { 0: TEAL, 1: TEAL, 2: TEAL } })
+    expect(harness.canvas()).toEqual({ 9: { 0: OLD } })
+    expect(harness.palette()).toEqual([OLD, TEAL])
+    expect(rows()).toHaveLength(2)
+
+    await button().trigger('click')
+    await nextTick()
+    expect(rows()).toHaveLength(1)
   })
 })

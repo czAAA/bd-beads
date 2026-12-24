@@ -126,3 +126,55 @@ describe('replacing a color (ticket 1470)', () => {
     expect(replacing.value).toBeUndefined()
   })
 })
+
+describe('replacing the colors of a Selection (ticket 1471)', () => {
+  /** Two of OLD and one TEAL, a third OLD below them. */
+  const beads = { 0: { 0: OLD, 1: OLD, 2: TEAL }, 2: { 0: OLD } }
+  const selection = { top: 0, left: 0, rows: 2, columns: 3 }
+
+  it('gives every selected bead the color, keeps the old ones in the Palette and goes on painting with its own', () => {
+    const { openSelection, choose, close, replacing, canvas, palette, showToast, selectedColorId } = setup({ beads })
+    openSelection(selection)
+    expect(replacing.value).toMatchObject({ color: undefined, worn: undefined, count: 3 })
+    expect(replacing.value?.colors.map(({ color, count }) => [color.hex, count])).toEqual([[OLD, 2], [TEAL, 1]])
+    choose(NEW)
+    expect(replacing.value?.worn?.hex).toBe(NEW)
+    expect(canvas()).toEqual({ 0: { 0: NEW, 1: NEW, 2: NEW }, 2: { 0: OLD } })
+    expect(palette()).toEqual([OLD, TEAL, NEW])
+    expect(selectedColorId.value).toBe(addedColorId(OLD))
+    close()
+    expect(showToast.mock.lastCall![1]).toBe('3 beads replaced')
+  })
+
+  it('narrows to one color, and each keeps its own replacement', () => {
+    const { openSelection, narrow, choose, close, replacing, canvas, showToast, harness, start } = setup({ beads })
+    openSelection(selection)
+    narrow(OLD)
+    expect(replacing.value).toMatchObject({ color: { hex: OLD }, worn: { hex: OLD }, count: 2 })
+    choose(NEW, { catalog: 'delica', code: 'DB200' })
+    narrow(TEAL)
+    choose(NEW)
+    narrow(OLD)
+    choose(TEAL)
+    expect(canvas()).toEqual({ 0: { 0: TEAL, 1: TEAL, 2: NEW }, 2: { 0: OLD } })
+    expect(harness.project.paletteCodes?.[NEW]).toEqual({ catalog: 'delica', code: 'DB200' })
+    narrow(TEAL)
+    expect(replacing.value?.worn?.hex).toBe(NEW)
+    choose(TEAL)
+    close()
+    expect(showToast.mock.lastCall![1]).toBe('2 beads replaced')
+    harness.history.onUndo()
+    expect(canvas()).toEqual(start.layers[0].beads)
+    expect(harness.history.canUndo.value).toBe(false)
+  })
+
+  it('has no choice to make with one color, closes when its button is pressed again, and does not open on empty positions', () => {
+    const { openSelection, replacing } = setup({ beads })
+    openSelection({ top: 0, left: 0, rows: 1, columns: 2 })
+    expect(replacing.value).toMatchObject({ color: { hex: OLD }, count: 2 })
+    openSelection(selection)
+    expect(replacing.value).toBeUndefined()
+    openSelection({ top: 1, left: 0, rows: 1, columns: 3 })
+    expect(replacing.value).toBeUndefined()
+  })
+})

@@ -753,7 +753,9 @@ const drawingStyle = computed(() => {
             :can-remove-line="removeLine.canRemoveSelectedLine"
             :has-paint-color="hasPaintColor()"
             :select-active="toolAndColor.activeTool === 'select'"
+            :replacing="replaceColor.replacing?.opener === 'selection'"
             :obstacle="barObstacle"
+            @replace-color="gesture.selection && replaceColor.openSelection(gesture.selection)"
             @copy="selectModes.onCopy"
             @cut="selectModes.onCut"
             @paste="selectModes.onPasteMode"
@@ -823,7 +825,7 @@ const drawingStyle = computed(() => {
           />
         </div>
 
-        <ReplaceColorStrip v-if="replaceColor.replacing" :key="replaceColor.replacing.color.id" :replacing="replaceColor.replacing" />
+        <ReplaceColorStrip v-if="replaceColor.replacing" :key="`${replaceColor.replacing.opener} ${replaceColor.replacing.colors[0]!.color.id}`" :replacing="replaceColor.replacing" />
       </component>
     </div>
   </div>

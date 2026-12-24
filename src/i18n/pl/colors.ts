@@ -137,10 +137,13 @@ export const colors: ColorsTranslations = {
   },
   replaceColor: {
     title: 'Zamień {name}',
+    titleMany: { one: 'Zamień {count} kolor', few: 'Zamień {count} kolory', many: 'Zamień {count} kolorów', other: 'Zamień {count} koloru' },
     searchMore: 'Szukaj więcej',
     putBack: 'Przywraca poprzedni kolor koralików',
     replace: 'Zamień',
     pressChoice: 'Co robi naciśnięcie koloru',
+    all: 'Wszystkie',
+    colorsToReplace: 'Kolory do zamiany',
     replaced: { one: 'Zamieniono {count} koralik', few: 'Zamieniono {count} koraliki', many: 'Zamieniono {count} koralików', other: 'Zamieniono {count} koralika' },
   },
   colorsUsed: {

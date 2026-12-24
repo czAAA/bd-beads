@@ -6,7 +6,7 @@ import { createProject } from './createProject'
 import { addedColorId, projectPalette } from './palette'
 import { setPalette } from './paletteEdits'
 import type { FrameLayer, Project } from './project'
-import { replaceColor } from './replaceColor'
+import { colorsInScope, replaceColors, type NewColor, type ReplaceScope } from './replaceColor'
 import { moveToRow, rowProgressOf } from './rowProgress'
 import { frameIdIn } from '../testUtils/frameId'
 
@@ -22,6 +22,12 @@ function project(canvas: BeadMap, frame: BeadMap = {}, folded?: BeadMap): Projec
   const [first, sheet] = made.project.layers as [Project['layers'][0], FrameLayer]
   const painted: Project = { ...made.project, layers: [{ ...first, beads: canvas }, { ...sheet, beads: frame, ...(folded ? { folded } : {}) }] }
   return setPalette(painted, [addedColorId(SKETCH), addedColorId(TEAL)])
+}
+
+/** One color replaced, its new hex beside the rest. */
+function replaceColor(project: Project, before: Project, from: string, to: NewColor, scope: ReplaceScope) {
+  const made = replaceColors(project, before, new Map([[from, to]]), scope)
+  return { ...made, hex: made.worn.get(from) }
 }
 
 const beads = (of: Project) => of.layers.map((layer) => ('folded' in layer && layer.folded ? [layer.beads, layer.folded] : [layer.beads]))
@@ -84,5 +90,49 @@ describe('replaceColor over the whole Project (ticket 1470)', () => {
     const { project: after } = replaceColor(empty, empty, SKETCH, { hex: '#abcdef' }, 'project')
     expect(beads(after)).toEqual(beads(empty))
     expect(after.palette).toEqual([addedColorId(TEAL), addedColorId('#abcdef')])
+  })
+})
+
+describe('replaceColors in a smaller scope (ticket 1471)', () => {
+  // Far below the Frame, whose sheet covers the Canvas round it.
+  const before = project({ 40: { 3: SKETCH, 4: SKETCH, 5: TEAL } }, { 0: { 0: SKETCH, 1: TEAL } }, { 3: { 0: SKETCH } })
+  const frame = { frame: frameIdIn(before) }
+
+  it('changes one Frame and its Folded beads, and the old color stays in the Palette', () => {
+    const { project: after } = replaceColor(before, before, SKETCH, { hex: '#abcdef', code: DB200 }, frame)
+    expect(beads(after)).toEqual([beads(before)[0], [{ 0: { 0: '#abcdef', 1: TEAL } }, { 3: { 0: '#abcdef' } }]])
+    expect(after.palette).toEqual([addedColorId(SKETCH), addedColorId(TEAL), addedColorId('#abcdef')])
+    expect(after.paletteCodes?.['#abcdef']).toEqual(DB200)
+    expect(after.paletteLetters).toEqual({ [SKETCH]: 'A', [TEAL]: 'B', '#abcdef': 'C' })
+  })
+
+  it('keeps an old color no bead uses any more', () => {
+    const alone = project({}, { 0: { 0: SKETCH } })
+    expect(replaceColor(alone, alone, SKETCH, { hex: TEAL }, { frame: frameIdIn(alone) }).project.palette).toEqual(alone.palette)
+  })
+
+  it('changes the selected beads alone, each color to its own, and leaves empty positions empty', () => {
+    const selection = { top: 40, left: 4, rows: 2, columns: 2 }
+    const { project: after, worn } = replaceColors(before, before, new Map([[SKETCH, { hex: TEAL }], [TEAL, { hex: '#abcdef' }]]), { selection })
+    expect(beads(after)).toEqual([[{ 40: { 3: SKETCH, 4: TEAL, 5: '#abcdef' } }], beads(before)[1]])
+    expect([...worn]).toEqual([[SKETCH, TEAL], [TEAL, '#abcdef']])
+  })
+
+  it("changes only a Piece's own beads, not the rest of its box", () => {
+    const selection = { top: 40, left: 3, rows: 1, columns: 3, cells: [{ row: 40, column: 3 }, { row: 40, column: 5 }] }
+    const { project: after } = replaceColor(before, before, SKETCH, { hex: '#abcdef' }, { selection })
+    expect(after.layers[0].beads).toEqual({ 40: { 3: '#abcdef', 4: SKETCH, 5: TEAL } })
+  })
+
+  it("leaves a Frame's Folded beads to the Frame when it is selected", () => {
+    const selection = { top: 0, left: 0, rows: 2, columns: 2, layer: frame.frame }
+    const { project: after } = replaceColor(before, before, SKETCH, { hex: '#abcdef' }, { selection })
+    expect(beads(after)).toEqual([beads(before)[0], [{ 0: { 0: '#abcdef', 1: TEAL } }, { 3: { 0: SKETCH } }]])
+  })
+
+  it('counts the colors a scope holds, most used first', () => {
+    expect(colorsInScope(before, 'project')).toEqual([{ hex: SKETCH, count: 4 }, { hex: TEAL, count: 2 }])
+    expect(colorsInScope(before, frame)).toEqual([{ hex: SKETCH, count: 2 }, { hex: TEAL, count: 1 }])
+    expect(colorsInScope(before, { selection: { top: 40, left: 5, rows: 1, columns: 1 } })).toEqual([{ hex: TEAL, count: 1 }])
   })
 })

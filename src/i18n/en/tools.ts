@@ -77,6 +77,7 @@ export const tools = {
   tools: {
     paintLabel: 'Paint',
     fillLabel: 'Fill',
+    replaceColorLabel: 'Replace color',
     selectLabel: 'Select',
     eraseLabel: 'Eraser',
     handLabel: 'Hand',
@@ -184,6 +185,7 @@ export const tools = {
     copyDisabled: 'Select an area first.',
     copyNoBeads: 'No beads in the selection to copy.',
     cutNoBeads: 'No beads in the selection to cut.',
+    replaceColorNoBeads: 'No beads in the selection to replace.',
     fillSelection: 'Fill the Selection with the current color.',
     frameFromSelection: 'Make the Selection the Frame.',
     exportSelection: 'Save a picture or a chart of the Selection.',
