@@ -130,7 +130,7 @@ describe('LibraryPage (ticket 1314)', () => {
       Object.defineProperty(input.element, 'files', { configurable: true, value: [file] })
       await input.trigger('change')
     }
-    expect(library.importFile.onFile.mock.calls).toEqual([[file], [file]])
+    expect(library.importFile.onFiles.mock.calls).toEqual([[[file]], [[file]]])
   })
 
   describe('rows (ticket 1315)', () => {

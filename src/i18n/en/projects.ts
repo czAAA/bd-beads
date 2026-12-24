@@ -240,6 +240,8 @@ export const projects = {
     notProjectFile: "This isn't a Project file. Choose a file ending in .openbeads.",
     pictureFile: 'This is a picture. Use Convert image to turn it into beads.',
     damagedFile: "This Project file is damaged and can't be opened.",
+    /** {names} are the files', when several came at once. */
+    filesNotImported: 'Couldn’t import: {names}. Import each file on its own to see why.',
   },
   importClash: {
     title: 'Already in your library',

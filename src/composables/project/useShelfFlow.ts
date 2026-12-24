@@ -60,6 +60,8 @@ export interface ShelfFlowDeps extends FlowDeps {
   deleted?: { keep: (motif: Motif) => void; undo: (id: string) => void }
 }
 
+const namesOf = (motifs: readonly Motif[]) => motifs.map((motif) => motif.name).join(', ')
+
 /** Kept on the device, never in a Project's Undo. Deps are lazy. */
 export function useShelfFlow(deps: ShelfFlowDeps) {
   const dialogs = deps.dialogs
@@ -67,6 +69,10 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
   const pendingImport = dialogs.question<{ incoming: Motif[]; mine: number }>('shelf-import')
   /** `report` says how the Shelf took it. */
   const pendingPlace = dialogs.question<{ motif: Motif; report: string }>('place-motif')
+  /** Settles once the import question is answered: Motif files imported beside it join only then, or Replace would
+   * take them off again. */
+  let answered: Promise<void> = Promise.resolve()
+  let settleAnswer = () => {}
   const shelf = shallowRef<Shelf>([])
   const loaded = deps.store.read().then((kept) => void (shelf.value = kept))
   /** One change at a time, after the first read, so none is made on a Shelf not yet seen. */
@@ -257,27 +263,27 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     if (found) deps.addProject?.(motifProject(found, found.name))
   }
 
-  /** Merged onto the Shelf, never asked about; a lone one then asks where in the open Project it goes. Already held
-   * ones are skipped and those past a cap or a full section listed. */
-  async function importMotifFile(motifs: readonly Motif[]): Promise<void> {
+  /** Merged onto the Shelf, never asked about; a lone one then asks where in the open Project it goes, unless `among`
+   * other files. Already held ones are skipped and those past a cap or a full section listed. */
+  async function importMotifFile(motifs: readonly Motif[], among = false): Promise<void> {
     if (motifs.length === 0) return
+    await answered
     await queue
     const incoming = withMotifNames(motifs, motifName)
     let merged: ReturnType<typeof mergeShelves> = { shelf: [], leftOut: [], skipped: [] }
     await change((kept) => (merged = mergeShelves(kept, incoming, 'merge')).shelf)
     const result = merged
     const t = deps.messages().projects
-    const names = (list: readonly Motif[]) => list.map((motif) => motif.name).join(', ')
     const added = incoming.length - result.leftOut.length - result.skipped.length
     const parts: string[] = []
     const only = incoming.length === 1 ? incoming[0]! : undefined
     if (added === 1 && only) parts.push(fillBlanks(t.motifAdded, { name: only.name }))
     else if (added > 0) parts.push(plural(deps.locale(), added, t.motifsAdded))
-    if (result.skipped.length > 0) parts.push(fillBlanks(t.motifsAlreadyHeld, { names: names(result.skipped) }))
+    if (result.skipped.length > 0) parts.push(fillBlanks(t.motifsAlreadyHeld, { names: namesOf(result.skipped) }))
     const tooBig = result.leftOut.filter((motif) => !motifFitsShelf(motif))
     if (only && tooBig.length > 0) parts.push(fillBlanks(t.motifTooBigForShelf, { name: only.name }))
-    else if (result.leftOut.length > 0) parts.push(fillBlanks(t.motifsLeftOut, { names: names(result.leftOut) }))
-    if (only && deps.place && deps.currentProject()) {
+    else if (result.leftOut.length > 0) parts.push(fillBlanks(t.motifsLeftOut, { names: namesOf(result.leftOut) }))
+    if (only && !among && deps.place && deps.currentProject()) {
       pendingPlace.value = { motif: only, report: parts.join(' ') }
       return
     }
@@ -301,19 +307,35 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
     await queue
     const incoming = withMotifNames(motifs, motifName)
     if (shelf.value.length > 0) {
+      settleAnswer()
+      answered = new Promise((resolve) => (settleAnswer = resolve))
       pendingImport.value = { incoming, mine: shelf.value.length }
       return 0
     }
     let joined = 0
+    let leftOut: Motif[] = []
     await change((kept) => {
-      const merged = mergeShelves(kept, incoming, 'imported').shelf
-      joined = merged.length
-      return merged
+      const merged = mergeShelves(kept, incoming, 'imported')
+      joined = merged.shelf.length
+      leftOut = merged.leftOut
+      return merged.shelf
     })
+    sayLeftOut(leftOut)
     return joined
   }
 
+  /** One library's Shelf always fits; those of several files together may not. */
+  function sayLeftOut(motifs: readonly Motif[]) {
+    if (motifs.length === 0) return
+    deps.showToast('motifs-left-out', fillBlanks(deps.messages().projects.motifsLeftOut, { names: namesOf(motifs) }), 'warning')
+  }
+
   async function onImportAnswer(mode: ShelfImport): Promise<void> {
+    await answerImport(mode)
+    settleAnswer()
+  }
+
+  async function answerImport(mode: ShelfImport): Promise<void> {
     const asked = pendingImport.value
     pendingImport.value = undefined
     if (!asked || mode === 'mine') return
@@ -323,9 +345,9 @@ export function useShelfFlow(deps: ShelfFlowDeps) {
       leftOut = merged.leftOut
       return merged.shelf
     })
-    if (mode !== 'merge') return
+    if (mode !== 'merge') return sayLeftOut(leftOut)
     const t = deps.messages().projects
-    const text = leftOut.length > 0 ? fillBlanks(t.shelvesMergedLeftOut, { names: leftOut.map((motif) => motif.name).join(', ') }) : t.shelvesMerged
+    const text = leftOut.length > 0 ? fillBlanks(t.shelvesMergedLeftOut, { names: namesOf(leftOut) }) : t.shelvesMerged
     deps.showToast('shelf-merged', text, 'success')
   }
 

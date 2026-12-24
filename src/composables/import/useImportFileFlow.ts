@@ -1,11 +1,14 @@
+import { projectBeadCount } from '../../domain/canvas'
 import { fillBlanks } from '../../domain/fillBlanks'
+import { joinedImport } from '../../domain/joinedImport'
 import { projectNameOf } from '../../domain/layerRecord'
+import { FILE_BEAD_CAP } from '../../domain/openingLimits'
 import type { Project } from '../../domain/project'
 import { importProjects, whyNotOpened } from '../../domain/projectFile'
 import type { ActivityLog } from '../../domain/activityLog'
 import type { Motif } from '../../domain/shelf'
 import { plural } from '../../i18n/plural'
-import { readImportedFile } from './readImportedFile'
+import { readImportedFile, type ReadProjectFile } from './readImportedFile'
 import type { FlowDeps } from '../shell/flowDeps'
 
 export interface ImportFileDeps extends Pick<FlowDeps, 'messages' | 'locale' | 'showToast'> {
@@ -14,15 +17,15 @@ export interface ImportFileDeps extends Pick<FlowDeps, 'messages' | 'locale' | '
   /** Resolves to how many Motifs joined at once (0 when it asked first). */
   importShelf: (motifs: readonly Motif[]) => Promise<number>
   importActivity: (log: ActivityLog) => void
-  /** They say where they landed in a toast of their own. */
-  importMotifFile: (motifs: readonly Motif[]) => Promise<void>
+  /** They say where they landed in a toast of their own; `among` other files, a lone one asks nothing. */
+  importMotifFile: (motifs: readonly Motif[], among?: boolean) => Promise<void>
   openProject: (id: string) => void
 }
 
 const RESULT_TOAST = 'import-file-result'
 const FAILED_TOAST = 'import-file-failed'
 
-/** One handler for a picked file and one dropped anywhere. Deps are lazy. */
+/** One handler for files picked and files dropped anywhere, several of them one import. Deps are lazy. */
 export function useImportFileFlow(deps: ImportFileDeps) {
   /** The Shelf's part of the import in flight, so the toast can name it; none for a Project added any other way. */
   let shelfJoined: Promise<number> | undefined
@@ -52,23 +55,47 @@ export function useImportFileFlow(deps: ImportFileDeps) {
     shelfJoined = undefined
   }
 
-  async function onFile(file: File): Promise<void> {
-    const { transfer, form } = deps.messages()
-    let read
-    try {
-      read = await readImportedFile(file)
-    } catch {
-      const words = { picture: transfer.pictureFile, damaged: transfer.damagedFile, 'not-project': transfer.notProjectFile }
-      deps.showToast(FAILED_TOAST, words[whyNotOpened(file)], 'danger')
-      return
+  /** Read one after the other, as the bead cap is for all of them together. */
+  async function readFiles(files: readonly File[], beadCap: number) {
+    const read: ReadProjectFile[] = []
+    const failed: File[] = []
+    let beadsLeft = beadCap
+    for (const file of files) {
+      try {
+        const contents = await readImportedFile(file, beadsLeft)
+        beadsLeft -= contents.projects.reduce((sum, project) => sum + projectBeadCount(project), 0)
+        read.push(contents)
+      } catch {
+        failed.push(file)
+      }
     }
-    if (read.motifFile) return void deps.importMotifFile(read.shelf)
-    const projects = importProjects(read.projects, fillBlanks(form.unnamedProject, { number: 1 }))
-    shelfJoined = deps.importShelf(read.shelf)
-    deps.importActivity(read.activity)
-    if (projects.length === 0) landed([])
-    deps.importProjects(projects, read.pictures)
+    return { read, failed }
   }
 
-  return { onFile, landed, forget }
+  function sayFailed(failed: readonly File[], alone: boolean) {
+    const { transfer } = deps.messages()
+    if (!failed[0]) return
+    const words = { picture: transfer.pictureFile, damaged: transfer.damagedFile, 'not-project': transfer.notProjectFile }
+    const text = alone ? words[whyNotOpened(failed[0])] : fillBlanks(transfer.filesNotImported, { names: failed.map((file) => file.name).join(', ') })
+    deps.showToast(FAILED_TOAST, text, 'danger')
+  }
+
+  /** `beadCap` is the file cap unless a test needs fewer. */
+  async function onFiles(files: readonly File[], beadCap = FILE_BEAD_CAP): Promise<void> {
+    const { read, failed } = await readFiles(files, beadCap)
+    sayFailed(failed, files.length === 1)
+    if (read.length === 0) return
+    const among = files.length > 1
+    if (read.every((file) => file.motifFile)) return void deps.importMotifFile(among ? joinedImport(read).motifs : read[0]!.shelf, among)
+    const joined = read.length === 1 ? { ...read[0]!, motifs: [] } : joinedImport(read)
+    const projects = importProjects(joined.projects, fillBlanks(deps.messages().form.unnamedProject, { number: 1 }))
+    shelfJoined = deps.importShelf(joined.shelf)
+    // After the library's Shelf, which is taken as it is or may replace this one.
+    if (joined.motifs.length > 0) void shelfJoined.then(() => deps.importMotifFile(joined.motifs, true))
+    deps.importActivity(joined.activity)
+    if (projects.length === 0) landed([])
+    deps.importProjects(projects, joined.pictures)
+  }
+
+  return { onFiles, landed, forget }
 }

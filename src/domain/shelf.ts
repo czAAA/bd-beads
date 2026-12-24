@@ -203,6 +203,15 @@ function contentKey({ technique, gridSettings, beadId, cells, codes, frame }: Mo
   return JSON.stringify([technique, sorted(gridSettings), beadId, cells.map(({ row, column, color }) => [row, column, color]), sorted(codes), frame && { ...frame, name: undefined }])
 }
 
+/** The first of each, whatever its name. */
+export function distinctMotifs(motifs: Shelf): Motif[] {
+  const seen = new Set<string>()
+  return motifs.filter((motif) => {
+    const key = contentKey(motif)
+    return !seen.has(key) && seen.add(key)
+  })
+}
+
 export type ShelfImport = 'mine' | 'imported' | 'merge'
 
 /** With the Motifs that didn't fit under the cap, and those a merge skipped as already held. */

@@ -25,7 +25,7 @@ withDefaults(
 )
 
 const emit = defineEmits<{
-  file: [file: File]
+  files: [files: File[]]
 }>()
 
 const fileInputId = useId()
@@ -34,12 +34,12 @@ const { t } = useI18n()
 const importFile = controlAction('import-file')
 const accept = projectFileAccept()
 
-function onImportFile(event: Event): void {
+function onImportFiles(event: Event): void {
   const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  // Clear the input so re-picking the same file still counts as a change.
+  const files = [...(input.files ?? [])]
+  // Clear the input so re-picking the same files still counts as a change.
   input.value = ''
-  if (file) emit('file', file)
+  if (files.length > 0) emit('files', files)
 }
 </script>
 
@@ -51,11 +51,12 @@ function onImportFile(event: Event): void {
       <input
         :id="fileInputId"
         type="file"
+        multiple
         class="project-import__input"
         :data-testid="`${testidPrefix}import-file`"
         :aria-label="t.transfer.importLabel"
         :accept="accept"
-        @change="onImportFile"
+        @change="onImportFiles"
       />
       <AppIcon name="import" :size="15" />
     </label>
@@ -64,10 +65,11 @@ function onImportFile(event: Event): void {
     <input
       :id="fileInputId"
       type="file"
+      multiple
       class="project-import__input"
       :data-testid="`${testidPrefix}import-file`"
       :accept="accept"
-      @change="onImportFile"
+      @change="onImportFiles"
     />
   </LibraryCard>
   <AppTooltip v-else :name="importFile.name(t)" :body="importFile.body?.(t)" :announce="false">
@@ -75,10 +77,11 @@ function onImportFile(event: Event): void {
       <input
         :id="fileInputId"
         type="file"
+        multiple
         class="project-import__input"
         :data-testid="`${testidPrefix}import-file`"
         :accept="accept"
-        @change="onImportFile"
+        @change="onImportFiles"
       />
       <AppIcon name="import" :size="15" />
       <span class="project-import__label">{{ t.transfer.importLabel }}</span>

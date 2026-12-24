@@ -84,7 +84,7 @@ The Shelf card's sections and Motif tags, unchanged in order and actions (Make P
 
 ## Import file and dropping a file
 
-- **One action** (control `import-file`): the rail's Import file, the empty library's card and the empty Canvas's button all open the same picker, and one handler reads the file's kind (Project, library or Motif file).
+- **One action** (control `import-file`): the rail's Import file, the empty library's card and the empty Canvas's button all open the same picker, and one handler reads the file's kind (Project, library or Motif file). Several files picked or dropped together are one import (ticket 1474): one clash question, one Shelf question.
 - **Drop anywhere:** a `.openbeads` file dropped anywhere in the app goes to the same handler. While a file is dragged over the app, the window dims under a scrim (`canvas` at 70%) with a 2px dashed `accent` frame 12px in from its edge, and one card in the middle (`elevated`, `elevation-3`, `radius-lg`): a 32px `import` icon, "Drop to import" (`title`), "Project, library or Motif file (.openbeads)" (`small`, `muted`). It fades in and out with `duration-fast`; nothing else moves.
 - **Result:** one toast that says where things landed, e.g. "Imported “Owl choker” to Projects. 2 Motifs added to the Shelf." with **Open** when one Project came in (ImportResult card).
 

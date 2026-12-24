@@ -40,10 +40,11 @@ describe('ImportDropOverlay', () => {
     expect(veil().classes()).not.toContain('import-drop--over')
   })
 
-  it('hands over a dropped file that is not a picture', () => {
+  it('hands over every dropped file that is not a picture (ticket 1474)', () => {
     const wrapper = mount(ImportDropOverlay, { props: { disabled: false } })
-    expect(drag('drop', [library]).defaultPrevented).toBe(true)
-    expect(wrapper.emitted('file')).toEqual([[library]])
+    const fox = new File(['y'], 'fox.openbeads')
+    expect(drag('drop', [library, png, fox]).defaultPrevented).toBe(true)
+    expect(wrapper.emitted('files')).toEqual([[[library, fox]]])
   })
 
   it('leaves a picture, a drop a control took, and any drop while a dialog shows alone', async () => {
@@ -51,13 +52,13 @@ describe('ImportDropOverlay', () => {
     drag('dragover', [png])
     drag('drop', [png])
     drag('drop', [library], true)
-    expect(open.emitted('file')).toBeUndefined()
+    expect(open.emitted('files')).toBeUndefined()
     expect(open.get('[data-testid="import-drop-overlay"]').classes()).not.toContain('import-drop--over')
     open.unmount()
 
     const dialog = mount(ImportDropOverlay, { props: { disabled: true } })
     drag('dragover', [library])
     drag('drop', [library])
-    expect(dialog.emitted('file')).toBeUndefined()
+    expect(dialog.emitted('files')).toBeUndefined()
   })
 })

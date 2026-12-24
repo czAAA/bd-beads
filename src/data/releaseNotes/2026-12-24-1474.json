@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-24",
+  "kind": "new",
+  "line": {
+    "en": "Import several .openbeads files at once: pick them together or drop them together",
+    "ru": "Импортируйте сразу несколько файлов .openbeads: выберите их вместе или перетащите вместе",
+    "uk": "Імпортуйте одразу кілька файлів .openbeads: виберіть їх разом або перетягніть разом",
+    "be": "Імпартуйце адразу некалькі файлаў .openbeads: выберыце іх разам або перацягніце разам",
+    "zh": "一次导入多个 .openbeads 文件：一起选择或一起拖入",
+    "es": "Importa varios archivos .openbeads a la vez: elígelos juntos o suéltalos juntos",
+    "pl": "Importuj kilka plików .openbeads naraz: wybierz je razem lub upuść razem"
+  }
+}

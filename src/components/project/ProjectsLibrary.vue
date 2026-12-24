@@ -36,7 +36,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   select: [id: string]
   remove: [id: string]
-  importFile: [file: File]
+  importFiles: [files: File[]]
   rename: [id: string, name: string]
   pasteMotif: [id: string]
   removeMotif: [id: string]
@@ -85,7 +85,7 @@ watch(
 <template>
   <div class="projects-library" data-testid="project-list">
     <div class="projects-library__import" data-testid="menu-import">
-      <ProjectImport testid-prefix="menu-" value=".openbeads" @file="emit('importFile', $event)" />
+      <ProjectImport testid-prefix="menu-" value=".openbeads" @files="emit('importFiles', $event)" />
     </div>
     <PanelItem
       icon="export"

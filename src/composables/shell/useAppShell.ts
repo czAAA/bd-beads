@@ -686,7 +686,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   /** A page with something to lose is asked first; the library page, which has none and is where files are brought
    * in, stays. */
-  const importFileHere = (file: File) => (appPage.page.value === 'library' ? importFile.onFile(file) : afterLeaving(importFile.onFile)(file))
+  const importFilesHere = (files: File[]) => (appPage.page.value === 'library' ? importFile.onFiles(files) : afterLeaving(importFile.onFiles)(files))
 
   const rotateFlow = useRotateSelectionFlow({
     ...flowDeps,
@@ -1047,7 +1047,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onDismissMissed: () => {
         safeStart.missed.value = undefined
       },
-      onImportFile: importFileHere,
+      onImportFiles: importFilesHere,
       ...handFlows({ appPage, convertImage, dialogs, exportFlow }),
     },
     canvas: {
@@ -1132,7 +1132,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onOpenLibrary,
       onSaveExportedMotif: (frame?: FrameRef) => void (overlays.exportScope.value === 'selection' ? shelfFlow.saveSelection() : shelfFlow.saveFrame(frame ?? overlays.exportedFrame.value)),
       onAddMotifAsFrame: afterLeaving(onAddMotifAsFrame),
-      onImportFile: importFileHere,
+      onImportFiles: importFilesHere,
       unnamedProjectName,
       deviceMakerName,
       // Each leaves the page first, as the Menu's rows do, should the form show over one.

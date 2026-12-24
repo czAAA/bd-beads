@@ -5,7 +5,7 @@ import AppIcon from '../ui/AppIcon.vue'
 
 // Pictures are left to Convert image's drop; a drop a control has taken, or any while a dialog shows, is left alone.
 const props = defineProps<{ disabled: boolean }>()
-const emit = defineEmits<{ file: [file: File] }>()
+const emit = defineEmits<{ files: [files: File[]] }>()
 
 const { t } = useI18n()
 const over = ref(false)
@@ -27,10 +27,10 @@ function onDragLeave(event: DragEvent) {
 function onDrop(event: DragEvent) {
   over.value = false
   if (props.disabled || event.defaultPrevented) return
-  const file = [...(event.dataTransfer?.files ?? [])].find((each) => !isPicture(each))
-  if (!file) return
+  const files = [...(event.dataTransfer?.files ?? [])].filter((each) => !isPicture(each))
+  if (files.length === 0) return
   event.preventDefault()
-  emit('file', file)
+  emit('files', files)
 }
 
 onMounted(() => {

@@ -37,7 +37,7 @@ const {
   onStartDemoAfresh,
   onSetTechnique,
   referenceImage,
-  onImportFile,
+  onImportFiles,
   onPasteMotif,
   atShelf,
   onOpenLibrary,
@@ -213,7 +213,7 @@ const chosenStarter = ref<StarterId>()
         deletes-all
         @select="onSelectProjectFromPhoneDrawer"
         @remove="deleteProject.onDelete"
-        @import-file="onImportFile"
+        @import-files="onImportFiles"
         @export-all="exportFlow.onExportLibraryFile"
         @delete-all="manageProject.onRequestDeleteAllProjects"
         :shelf="shelfFlow.shelf"

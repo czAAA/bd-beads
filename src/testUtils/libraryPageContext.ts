@@ -51,7 +51,7 @@ export function libraryPageContext(state: LibraryPageState = {}) {
       manageProject: { onRenameProject: vi.fn(), onRequestDeleteAllProjects: vi.fn(), onSaveAndDeleteProject: vi.fn() },
       duplicateFlow: { duplicate: vi.fn() },
       exportFlow: { onExportLibraryFile: vi.fn(), onExportProjectsFile: vi.fn(), onDownloadFileOf: vi.fn() },
-      importFile: { onFile: vi.fn() },
+      importFile: { onFiles: vi.fn() },
     }),
     projects: shallowRef(state.projects ?? []),
     sealed: shallowRef(state.sealed ?? []),

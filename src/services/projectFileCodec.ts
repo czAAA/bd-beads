@@ -109,11 +109,11 @@ function pictureBlobs(projects: readonly Project[], pictures: FilePictures): Pic
 
 // Told by gzip's magic bytes: the plain `.json` of builds before ADR 0048 isn't a Project file. Throws, importing
 // nothing, on bad input.
-export async function readProjectsFile(file: Blob): Promise<ReadProjectFile> {
+export async function readProjectsFile(file: Blob, beadCap?: number): Promise<ReadProjectFile> {
   if (file.size > MAX_FILE_BYTES) throw new Error('Project file is over the size limit')
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (!isGzip(bytes)) throw new Error('Not an openbeads file: it is not gzipped')
   const unpacked = await unpack(bytes)
-  const contents = parseProjectsFile(new TextDecoder().decode(unpacked))
+  const contents = parseProjectsFile(new TextDecoder().decode(unpacked), beadCap)
   return { projects: contents.projects, pictures: pictureBlobs(contents.projects, contents.pictures), shelf: contents.shelf, activity: contents.activity, motifFile: contents.motifFile }
 }
