@@ -5,6 +5,7 @@ import { defineComponent, h } from 'vue'
 import { framesOf } from '../domain/layerRecord'
 import type { Project } from '../domain/project'
 import { mountAt } from '../testUtils/browserFit'
+import { settleForMeasuring } from '../testUtils/textFitInPage'
 import ArticleDemo from './ArticleDemo.vue'
 
 // The four demos of "Draw a peyote bracelet" (ticket 1418), played for real: the Article's own `.demo.ts` on the homepage
@@ -54,6 +55,19 @@ describe('the demos of Draw a peyote bracelet', () => {
       await until(snapshot, (project) => done(project, root))
     })
   }
+
+  // The Article's column on a 320px phone: the editor's box is narrower than the screen.
+  it('keeps the Export panel inside the editor on a narrow phone', async () => {
+    const Page = defineComponent({ setup: () => () => h('div', { style: { width: '284px' } }, [h(ArticleDemo, { slug: SLUG, name: 'export', still: true })]) })
+    const { root } = await mountAt(Page, {}, { locale: 'en', width: 320 })
+    root.scrollIntoView()
+    await expect.poll(() => root.querySelector('[data-testid="export-pdf"]'), { timeout: 60000 }).not.toBeNull()
+    await settleForMeasuring()
+    const editor = root.querySelector('[data-testid="inside-editor"]')!.getBoundingClientRect()
+    const panel = root.querySelector('[data-testid="panel-dropdown"]')!.getBoundingClientRect()
+    expect(panel.left).toBeGreaterThanOrEqual(editor.left)
+    expect(panel.right).toBeLessThanOrEqual(editor.right)
+  })
 
   for (const name of ['setup', 'frame', 'export']) {
     it(`${name}: played by the ghost hand, as a beader watches it`, { timeout: 90000 }, async () => {

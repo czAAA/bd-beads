@@ -3,7 +3,7 @@ import { changeCanvasWeave, changeFrame } from './changeFrame'
 import type { FrameId } from './grid'
 import { withColors } from './canvas'
 import { createProject } from './createProject'
-import { mergeBlock } from './frameMerge'
+import { mergeBlock, removeFrameDefault } from './frameMerge'
 import { beadsOfLayer, firstFrameId, framesOf, withLayer } from './layerRecord'
 import type { Project } from './project'
 import { moveToRow } from './rowProgress'
@@ -83,5 +83,24 @@ describe('Merge into Canvas (ticket 1283)', () => {
     const project = framed()
 
     expect(mergeBlock(project, firstFrameId(project))).toBeUndefined()
+  })
+})
+
+describe('What Remove Frame starts on (ticket 1475)', () => {
+  const withFrameChange = (change: object) => {
+    const project = framed()
+    return { ...project, layers: [project.layers[0], { ...framesOf(project)[0]!, ...change }] } as Project
+  }
+  const other = createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', name: 'Owl', size: { width: 4, height: 4, unit: 'beads' } }).layers[0]
+
+  it.each([
+    ['merge', 'woven, beaded and turned as the Canvas', framed()],
+    ['remove', 'woven in another Technique', changeCanvasWeave(framed(), { technique: 'peyote', techniqueSettings: {} })],
+    ['remove', 'in another Bead', withFrameChange({ beadId: other.beadId, bead: other.bead })],
+    ['remove', 'turned another way', withFrameChange({ angle: 90 })],
+    ['remove', 'leaning a little', withFrameChange({ angle: 10 })],
+    ['remove', 'shaped', withFrameChange({ shape: 'triangle' })],
+  ])('is %s for a Frame %s', (answer, _name, project) => {
+    expect(removeFrameDefault(project, firstFrameId(project))).toBe(answer)
   })
 })
