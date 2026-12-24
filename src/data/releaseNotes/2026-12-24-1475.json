@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-24",
+  "kind": "changed",
+  "line": {
+    "en": "Remove Frame starts on Merge into Canvas when the Frame matches the Canvas, so its beads stay",
+    "ru": "Удаление рамки сразу предлагает перенести её на полотно, если они совпадают, и бисеринки остаются",
+    "uk": "Прибирання рамки одразу пропонує перенести її на полотно, якщо вони збігаються, і бісерини залишаються",
+    "be": "Выдаленне рамкі адразу прапануе перанесці яе на палатно, калі яны супадаюць, і бісерыны застаюцца",
+    "zh": "边框与画布一致时，移除边框会默认选择合并到画布，珠子得以保留",
+    "es": "Al quitar un marco que coincide con el lienzo, la primera opción es fusionarlo, y sus cuentas se quedan",
+    "pl": "Usuwanie ramki zgodnej z płótnem od razu proponuje scalenie, więc jej koraliki zostają"
+  }
+}

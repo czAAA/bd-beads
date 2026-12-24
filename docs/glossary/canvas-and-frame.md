@@ -64,7 +64,7 @@ The one section that sets a layer: its Technique and that Technique's settings, 
 _Avoid_: layer properties, layer options
 
 **Merge into Canvas** (ticket 1283):
-An answer of Remove Frame that puts the beads the Frame shows on the Canvas where it lay, in place of the Canvas beads it hid, and removes the Frame, as one Undo step; Folded beads go with the Frame. Open only to a Frame with no Frame shape, woven in the Canvas's Technique with the same settings and turned the same way. The one way a Frame's beads pass to the Canvas, besides a Paste.
+An answer of Remove Frame that puts the beads the Frame shows on the Canvas where it lay, in place of the Canvas beads it hid, and removes the Frame, as one Undo step; Folded beads go with the Frame. Open only to a Frame with no Frame shape, woven in the Canvas's Technique with the same settings and turned the same way, and what Remove Frame starts on where the Bead is the Canvas's too (ticket 1475). The one way a Frame's beads pass to the Canvas, besides a Paste.
 
 **Folded beads**:
 The Frame's own beads beyond its edge: what a Frame gives up whenever it is made smaller, whatever the Weaves of the Frame and the Canvas are, since a resize passes no bead to the Canvas (ticket 1215); a Custom frame folds what its layout no longer has a position for. They are kept with the Frame and shown again when it grows back over them. Saved with the Project and carried by every Frame command (moved, turned, re-woven and shifted with the Frame's other beads; Remove row/column takes the whole line, its Folded beads too), they are not drawn, exported, counted or woven; Remove Frame takes them away with the Frame's other beads, and Remove and copy leaves only the beads shown on the clipboard.

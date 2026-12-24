@@ -67,7 +67,7 @@ describe('AppDialogs', () => {
     expect(document.activeElement).toBe(dialog.get('[data-testid="confirm-modal-cancel"]').element)
   })
 
-  it('answers Remove Frame? with Cancel, Remove Frame, Merge into Canvas, or Remove and copy, which turns Paste mode on in place of Mirror mode (tickets 1215, 1283, 1462)', async () => {
+  it('answers Remove Frame?, started on Merge into Canvas where that lands clean (ticket 1475), with Cancel, Remove Frame, Merge into Canvas, or Remove and copy, which turns Paste mode on in place of Mirror mode (tickets 1215, 1283, 1462)', async () => {
     const seeded = seedProject(15, 30)
     saveProjects([withLayers(seeded, { frame: { ...frameOf(seeded)!, beads: { 0: { 0: '#ff0000' } } } })])
     const { wrapper, canvas, dialogs } = mountShellParts(AppDialogs)
@@ -78,6 +78,7 @@ describe('AppDialogs', () => {
       expect(wrapper.find('[data-testid="remove-frame-modal"]').exists()).toBe(true)
     }
     await ask()
+    expect(wrapper.get('[data-testid="confirm-modal-confirm"]').text()).toBe(en.frame.mergeButton)
     await wrapper.get('[data-testid="confirm-modal-cancel"]').trigger('click')
     expect(wrapper.find('[data-testid="remove-frame-modal"]').exists()).toBe(false)
     expect(frame()).toBeDefined()

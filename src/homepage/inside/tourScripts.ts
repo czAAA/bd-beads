@@ -123,10 +123,12 @@ async function inFramePopover(hand: Hand, work: () => Promise<void>): Promise<vo
   if (hand.root.querySelector('[data-testid="frame-popover"]')) await hand.press('margin-frame-tools')
 }
 
-/** From the Frame's settings popover, answered Remove. */
+/** From the Frame's settings popover, answered Remove Frame: the button may start on Merge into Canvas. */
 async function removeFrame(hand: Hand): Promise<void> {
   await hand.press('margin-frame-tools')
   await hand.press('margin-frame-tools-remove')
+  await hand.press('confirm-modal-more')
+  await hand.press('confirm-modal-choice-remove')
   await hand.press('confirm-modal-confirm')
 }
 

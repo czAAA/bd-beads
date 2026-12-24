@@ -37,7 +37,7 @@ import { widthNote } from '../../i18n/widthNote'
 import type { FramePress } from '../../rendering/frameHandles'
 import type { Edit, EditFn, EditOutcome } from './useEdit'
 import { fillBlanks } from '../../domain/fillBlanks'
-import { mergeBlock } from '../../domain/frameMerge'
+import { mergeBlock, removeFrameDefault } from '../../domain/frameMerge'
 import type { FlowDeps } from '../shell/flowDeps'
 
 export interface FrameFlowDeps extends FlowDeps {
@@ -401,6 +401,7 @@ export function useFrameFlow(deps: FrameFlowDeps) {
     return {
       message: project && rowProgressStarted(project, ref) ? words.removeConfirmMessageDone : words.removeConfirmMessage,
       mergeBlocked: project && mergeBlock(project, ref),
+      defaultAnswer: project && removeFrameDefault(project, ref),
     }
   })
 
