@@ -55,6 +55,21 @@ describe('BeadColorList', () => {
     expect(wrapper.emitted('added')).toEqual([['#123456']])
   })
 
+  it('chooses a code instead of adding or removing it where a color is replaced (ticket 1470)', async () => {
+    const { colors } = setup([entry({}), entry({ code: 'DB3', heldAs: 'added-123456' })])
+    const choose = vi.fn()
+    const wrapper = mount(BeadColorList, { props: { colors: { ...colors, choose } } })
+
+    expect(names(wrapper, 'bead-color')).toEqual(['DB1, Blue, Metallic, approximate color', 'DB3, Blue, Metallic, approximate color, in the Palette'])
+    for (const row of wrapper.findAll('[data-testid="bead-color"]')) {
+      expect(row.attributes('aria-disabled')).toBeUndefined()
+      await row.trigger('click')
+    }
+
+    expect(choose.mock.calls).toEqual([['#123456', 'DB1'], ['#123456', 'DB3']])
+    expect(colors.add).not.toHaveBeenCalled()
+  })
+
   it('leaves a code whose color the Palette holds under another code free: it is added a shade apart (ticket 1226)', async () => {
     const { wrapper, colors } = setup([entry({})])
     const row = wrapper.get('[data-testid="bead-color"]')

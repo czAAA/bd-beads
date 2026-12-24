@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, inject, nextTick } from 'vue'
 import AppPanel from './AppPanel.vue'
+import { mountWithReplaceColor, replaceColorHarness } from '../../testUtils/replaceColorHarness'
 import PanelItem from './PanelItem.vue'
 import { PANEL_CONTEXT } from './panelContext'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
@@ -422,5 +423,32 @@ describe('AppPanel taller than its room shows that it scrolls', () => {
     await scrollBody(wrapper, { shown: 400, whole: 1000, scrolled: 600 })
     expect(body.dataset.cut).toBe('start')
     expect(thumb.style.getPropertyValue('--thumb-at')).toBe('1')
+  })
+})
+
+describe('Under the Replace color strip (ticket 1470)', () => {
+  it('ends above the strip and stays open while focus goes into it, not elsewhere', async () => {
+    const harness = replaceColorHarness()
+    const onClose = vi.fn()
+    document.body.innerHTML = '<button data-testid="strip-project"></button>'
+    const wrapper = mountWithReplaceColor(AppPanel, harness, () => ({ title: 'Project', anchor: 'strip-project', onClose }))
+    const panel = wrapper.get<HTMLElement>('[data-testid="panel-dropdown"]')
+    await flushPromises()
+    harness.flow.menuTop.value = 300
+    await flushPromises()
+    const under = panel.element.style.maxHeight
+    harness.flow.menuTop.value = 400
+    await flushPromises()
+    expect(parseFloat(panel.element.style.maxHeight) - parseFloat(under)).toBe(100)
+
+    const elsewhere = document.createElement('button')
+    const strip = document.createElement('button')
+    strip.dataset.replaceStrip = ''
+    document.body.append(strip, elsewhere)
+    await panel.trigger('focusout', { relatedTarget: strip })
+    expect(onClose).not.toHaveBeenCalled()
+    await panel.trigger('focusout', { relatedTarget: elsewhere })
+    expect(onClose).toHaveBeenCalledOnce()
+    wrapper.unmount()
   })
 })

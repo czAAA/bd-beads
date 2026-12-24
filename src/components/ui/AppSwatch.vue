@@ -17,8 +17,11 @@ const props = withDefaults(
     role?: 'button' | 'radio' | 'action'
     /** The Palette holds this color already (a basic color). */
     held?: boolean
-    removable?: boolean
+    /** Over the swatch: what a press does with the color. */
+    mark?: 'close' | 'replace-color' | 'undo'
     tooltipName?: string
+    /** The hex by default. */
+    tooltipBody?: string
     /** One of the Tool pill's recent colors. The selected ring wins over its ring. */
     recent?: boolean
     /** A Bead color of a catalog: true is made from its family and Finish and carries the dashed mark; false is
@@ -26,7 +29,7 @@ const props = withDefaults(
     approximate?: boolean
     letter?: string
   }>(),
-  { selected: false, hotkey: undefined, role: 'button', removable: false, tooltipName: undefined, recent: false, approximate: undefined, letter: undefined, held: false },
+  { selected: false, hotkey: undefined, role: 'button', mark: undefined, tooltipName: undefined, tooltipBody: undefined, recent: false, approximate: undefined, letter: undefined, held: false },
 )
 const emit = defineEmits<{
   select: []
@@ -35,10 +38,11 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 /** Black or white by the swatch's own hex, whatever the theme. */
-const mark = computed(() => markOn(props.color))
+const ink = computed(() => markOn(props.color))
 const tooltip = computed(() => {
   const name = props.tooltipName ?? t.value.palette.colorLabel
-  return { name, body: props.color, hotkey: props.hotkey, announce: !props.label.toLowerCase().includes(props.color.toLowerCase()) }
+  const body = props.tooltipBody ?? props.color
+  return { name, body, hotkey: props.hotkey, announce: !props.label.toLowerCase().includes((body || name).toLowerCase()) }
 })
 </script>
 
@@ -54,19 +58,19 @@ const tooltip = computed(() => {
           :style="{ backgroundColor: color }"
           :role="role === 'radio' ? 'radio' : undefined"
           :aria-label="label"
-          :aria-pressed="role === 'button' && !removable ? selected : undefined"
+          :aria-pressed="role === 'button' ? selected : undefined"
           :aria-checked="role === 'radio' ? selected : undefined"
           :aria-describedby="describedby"
           @click="emit('select')"
         >
-          <span v-if="letter && !removable" class="swatch__letter" :class="`swatch__mark--${mark}`" aria-hidden="true" data-testid="palette-swatch-letter">{{ letter }}</span>
-          <AppIcon v-if="held" :class="`swatch__held swatch__mark--${mark}`" name="check" :size="14" data-testid="swatch-held" />
+          <span v-if="letter && !mark" class="swatch__letter" :class="`swatch__mark--${ink}`" aria-hidden="true" data-testid="palette-swatch-letter">{{ letter }}</span>
+          <AppIcon v-if="held" :class="`swatch__held swatch__mark--${ink}`" name="check" :size="14" data-testid="swatch-held" />
           <slot />
         </button>
       </template>
     </AppTooltip>
-    <span v-if="removable" class="swatch__remove" :class="`swatch__mark--${mark}`" aria-hidden="true" data-testid="palette-swatch-remove">
-      <AppIcon class="swatch__remove-icon" name="close" :size="14" />
+    <span v-if="mark" class="swatch__sign" :class="[`swatch__mark--${ink}`, { 'swatch__sign--close': mark === 'close' }]" aria-hidden="true" :data-testid="`palette-swatch-${mark}`">
+      <AppIcon class="swatch__sign-icon" :name="mark" :size="14" />
     </span>
   </span>
 </template>
@@ -152,17 +156,17 @@ const tooltip = computed(() => {
 }
 
 /* A picture: the press goes to the chip under it. */
-.swatch__remove {
+.swatch__sign {
   position: absolute;
   inset: 0;
   z-index: 1;
   display: grid;
   place-items: center;
   pointer-events: none;
-  animation: swatch-remove-in var(--duration-fast) var(--ease-standard);
+  animation: swatch-sign-in var(--duration-fast) var(--ease-standard);
 }
 
-@keyframes swatch-remove-in {
+@keyframes swatch-sign-in {
   from {
     opacity: 0;
   }
@@ -188,13 +192,16 @@ const tooltip = computed(() => {
   pointer-events: none;
 }
 
-.swatch__remove-icon {
+.swatch__sign-icon {
   /* !important: the icon sets its own size inline, in rem, from its `size` prop (14 at least). */
   width: var(--swatch-edit-remove-size) !important;
   height: var(--swatch-edit-remove-size) !important;
   color: var(--mark);
-  stroke-width: var(--swatch-edit-remove-stroke);
   filter: drop-shadow(0 0 var(--swatch-mark-halo) var(--mark-halo)) drop-shadow(0 0 var(--swatch-mark-halo) var(--mark-halo));
+}
+
+.swatch__sign--close .swatch__sign-icon {
+  stroke-width: var(--swatch-edit-remove-stroke);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -202,7 +209,7 @@ const tooltip = computed(() => {
     transform: none;
   }
 
-  .swatch__remove {
+  .swatch__sign {
     animation: none;
   }
 }

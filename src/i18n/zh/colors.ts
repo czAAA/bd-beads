@@ -122,6 +122,19 @@ export const colors: ColorsTranslations = {
       },
     },
   },
+  replaceColor: {
+    title: '替换 {name}',
+    searchMore: '搜索更多',
+    putBack: '恢复珠子原来的颜色',
+    replace: '替换',
+    pressChoice: '点按颜色时的操作',
+    replaced: { other: '已替换 {count} 颗珠子' },
+  },
+  colorsUsed: {
+    heading: '已用颜色',
+    colorColumn: '颜色',
+    rowName: { other: '{name}，{count} 颗' },
+  },
   replaceBead: {
     selectLabel: '替换珠子',
     confirmTitle: '替换珠子？',

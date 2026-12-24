@@ -12,6 +12,7 @@ import KeyChip from '../ui/KeyChip.vue'
 import { useI18n } from '../../i18n/useI18n'
 import type { Region } from '../../rendering/surfaceView'
 import { usePressClosed } from '../../composables/shell/usePressClosed'
+import { useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import { wouldRaiseKeyboard } from '../../composables/ui/touchKeyboard'
 
 // A `sub` slot is a stack of subpanels: Back and Escape pop one.
@@ -92,6 +93,9 @@ function barTop(): number | undefined {
   const bar = ownBar()?.getBoundingClientRect()
   return bar && bar.height > 0 ? bar.top : undefined
 }
+/** Opened from this panel, the Replace color strip lies along the bottom and the panel ends above it. */
+const replaceColor = useReplaceColor()
+const floor = () => replaceColor?.menuTop.value ?? barTop()
 const onOwnBar = (target: EventTarget | null) => target instanceof Node && !!ownBar()?.contains(target)
 /** A press on the notice row's buttons acts at once and the panel stays, since the Menu may open on its own while a
  * notice shows. */
@@ -99,7 +103,7 @@ const NOTICE_ROW = '[data-notice-row]'
 const onNoticeRow = (target: EventTarget | null) => target instanceof Element && target.closest(NOTICE_ROW) !== null
 /** The Selection bar's presses count too: they move the Selection a panel exports. */
 const onCanvas = (target: EventTarget | null) => target instanceof Element && target.closest('[data-testid="project-surface"], [data-testid="context-bar"]') !== null
-const anchored = useAnchoredPosition(anchorEl, panelEl, () => props.align ?? 'start', () => 'below', barTop)
+const anchored = useAnchoredPosition(anchorEl, panelEl, () => props.align ?? 'start', () => 'below', floor)
 /** As tall as the room allows below its button (above the bottom bar, else 16px clear of the window's bottom edge),
  * scrolling inside past that. */
 const placed = anchored.style
@@ -127,6 +131,8 @@ function anchorSelector(anchor: string): string {
   const [id, frame] = anchor.split('@')
   return frame ? `[data-testid="${id}"][data-frame="${frame}"]` : `[data-testid="${id}"]`
 }
+
+watch(() => replaceColor?.menuTop.value, () => void anchored.place())
 
 function place() {
   anchorEl.value = findInShell(anchorSelector(props.anchor)) ?? undefined
@@ -221,7 +227,7 @@ function onKeydown(event: KeyboardEvent) {
 function onFocusOut(event: FocusEvent) {
   if (props.menu) return
   const next = event.relatedTarget
-  if (next instanceof Element && !panelEl.value?.contains(next) && !next.closest(OPENERS) && !next.closest('[popover]') && !onOwnBar(next)) emit('close')
+  if (next instanceof Element && !panelEl.value?.contains(next) && !next.closest(OPENERS) && !next.closest('[popover]') && !onOwnBar(next) && !next.closest('[data-replace-strip]')) emit('close')
 }
 
 /** `place` is for when the button moved with no scroll or resize; the element and box are for what keeps clear of
