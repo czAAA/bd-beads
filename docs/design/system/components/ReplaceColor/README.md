@@ -1,6 +1,6 @@
 # ReplaceColor
 
-The one **Replace color** menu (glossary): it gives beads of one color another color. It is a low strip along the bottom of the screen, so the beads that change stay in sight. Signed off by the owner on 2026-12-24 (design ticket 1469: the strip, a dim with an outline, the Swap icon), drawn on an iPad in landscape, dark, English. The strip, Edit palette and Colors used are in the app (ticket 1470), and so are Beads needed and the Selection bar (ticket 1471). **Approved 2026-12-24, not yet in the app:** the parts below that name ticket 1472 or 1473, which removes the note when it lands. Sizes are this design system's px (1/16 rem in the app) unless a rem is given.
+The one **Replace color** menu (glossary): it gives beads of one color another color. It is a low strip along the bottom of the screen, so the beads that change stay in sight. Signed off by the owner on 2026-12-24 (design ticket 1469: the strip, a dim with an outline, the Swap icon), drawn on an iPad in landscape, dark, English. The strip, Edit palette and Colors used are in the app (ticket 1470), and so are Beads needed and the Selection bar (ticket 1471) and the Radial toolbox (ticket 1472). **Approved 2026-12-24, not yet in the app:** the parts below that name ticket 1473, which removes the note when it lands. Sizes are this design system's px (1/16 rem in the app) unless a rem is given.
 
 One component with one action behind it. Every place that opens it is one more trigger of that action, with no code path of its own; only the scope differs.
 
@@ -12,7 +12,7 @@ One component with one action behind it. Every place that opens it is one more t
 | Project panel, Colors used | ProjectPanel | the same | leaves | 1470, in the app |
 | A Frame's Beads needed | BeadsNeeded | that color in that Frame | stays | 1471, in the app |
 | The Selection bar | ContextBar | every selected bead, or one of the Selection's colors | stays | 1471, in the app |
-| The Radial toolbox, on a bead | RadialToolbox | every bead of the color in the Project | leaves | 1472 |
+| The Radial toolbox, on a bead | RadialToolbox | every bead of the color in the Project | leaves | 1472, in the app |
 
 "In the Project" is the Canvas and every Frame, Folded beads and rows marked done included; Row progress stays as it is; Shelf Motifs are not touched.
 

@@ -78,6 +78,9 @@ export const tools = {
     paintLabel: 'Paint',
     fillLabel: 'Fill',
     replaceColorLabel: 'Replace color',
+    /** The Radial toolbox's Replace color where there is no bead: its name over the ring, then its accessible name. */
+    replaceColorNone: 'No color to replace here',
+    replaceColorNoneLabel: 'Replace color, no color to replace here',
     selectLabel: 'Select',
     eraseLabel: 'Eraser',
     handLabel: 'Hand',

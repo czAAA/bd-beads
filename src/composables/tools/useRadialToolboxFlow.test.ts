@@ -37,6 +37,7 @@ function setup() {
     onRedo: vi.fn(),
     toggleColorPick: vi.fn(),
     takeColorAt: vi.fn(),
+    replaceColor: vi.fn(),
     onOpenShelf: vi.fn(),
   }
   return { project, readOnly, can, deps, ring: useRadialToolboxFlow(deps) }
@@ -152,6 +153,23 @@ describe('useRadialToolboxFlow (ticket 1064)', () => {
     expect(ring.pressedColor.value).toBeUndefined()
     ring.pickColor()
     expect(deps.toggleColorPick).toHaveBeenCalledOnce()
+  })
+
+  it("opened on a bead, on the Canvas or in the Frame, Replace color asks for that bead's color and closes the ring; elsewhere it does nothing (ticket 1472)", () => {
+    const { ring, deps } = setup()
+    for (const [position, color] of [[{ row: 2, column: 2 }, GREEN], [{ row: 0, column: 0, layer: FRAME_ID }, RED]] as const) {
+      ring.openAt(AT, position)
+      ring.replaceColor()
+      expect(deps.replaceColor).toHaveBeenLastCalledWith(color)
+      expect(ring.open.value).toBe(false)
+    }
+
+    for (const position of [{ row: 0, column: 0 }, undefined]) {
+      ring.openAt(AT, position)
+      ring.replaceColor()
+      expect(ring.open.value).toBe(true)
+    }
+    expect(deps.replaceColor).toHaveBeenCalledTimes(2)
   })
 
   describe('the hold (ticket 1065)', () => {

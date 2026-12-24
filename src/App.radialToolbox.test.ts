@@ -175,11 +175,15 @@ describe('the Radial toolbox', () => {
     const wrapper = await mountWithProject(6, 6, { attachTo: document.body })
     const { frame } = coversOf(loadProjects()[0]!)[0]!
     const top = { row: frame.row - 10, column: frame.column }
+    await selectFrom(wrapper, top)
+    return { wrapper, top }
+  }
+
+  async function selectFrom(wrapper: Mounted, top: { row: number; column: number }) {
     await pickTool(wrapper, 'select')
     await pressBead(wrapper, top)
     await hoverBead(wrapper, { row: top.row + 1, column: top.column + 2 }, { buttons: 1 })
     await wrapper.find('.app-shell').trigger('mouseup')
-    return { wrapper, top }
   }
 
   it('a hold inside the Selection opens the ring and leaves the Selection as it was (ticket 1084)', async () => {
@@ -192,6 +196,26 @@ describe('the Radial toolbox', () => {
     await wobblyHold(wrapper, top, () => expect(marked()).not.toEqual(selected))
     expect(ring(wrapper).isVisible()).toBe(true)
     expect(marked()).toEqual(selected)
+  })
+
+  it('Replace color on a bead closes the ring and opens the strip for its color in the whole Project, a Selection present (ticket 1472)', async () => {
+    const { wrapper, top } = await mountSelected()
+    const inFrame = { row: 0, column: 0, layer: FRAME_ID }
+    await pickTool(wrapper, 'paint')
+    for (const bead of [top, inFrame]) {
+      await pressBead(wrapper, bead)
+      await wrapper.get('[data-testid="project-surface"]').trigger('pointerup')
+    }
+    await selectFrom(wrapper, top)
+    const selected = wrapper.findComponent(ProjectSurface).props('selection')
+    expect(selected).toBeDefined()
+
+    await rightClickBead(wrapper, inFrame)
+    await ring(wrapper).get('[data-testid="radial-replace-color"]').trigger('click')
+    await flushPromises()
+    expect(ring(wrapper).isVisible()).toBe(false)
+    expect(wrapper.get('[data-testid="replace-strip-count"]').text()).toBe('2 beads')
+    expect(wrapper.findComponent(ProjectSurface).props('selection')).toEqual(selected)
   })
 
   it('a hold inside the Mirror\'s Area in Mirror mode opens the ring and leaves the Area as it was (ticket 1084)', async () => {
