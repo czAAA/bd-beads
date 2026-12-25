@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { findBead } from '../domain/beads'
 import { useI18n } from '../i18n/useI18n'
+import { EXAMPLE_BAND } from './articles/start-a-peyote-band/exampleBand'
 import { wobblyLine } from './handDrawn'
 
 // How much thread a band takes, as a formula with the example band's figure under each letter. Decoration only: the
@@ -13,9 +14,8 @@ const HEIGHT = 84
 const LETTER_Y = 28
 const FIGURE_Y = 66
 
-/** The band the Article marks row by row, in beads. Its first pass strings two rows, every other pass half a line. */
-const BAND = { across: 6, along: 12 }
-const PASSES = 2 * BAND.along - 1
+/** Each bead of the height is two rows. The first pass strings two, each later one weaves one. */
+const PASSES = 2 * EXAMPLE_BAND.high - 1
 const ENDS_CM = 35
 const beadCm = findBead('miyuki/delica/11-0')!.widthMm / 10
 
@@ -35,11 +35,11 @@ const terms = computed(() => {
   return {
     letters: [
       { x: 21, letter: 'P', figure: number(PASSES) },
-      { x: 85, letter: 'W', figure: number(BAND.across) },
+      { x: 85, letter: 'W', figure: number(EXAMPLE_BAND.wide) },
       { x: 153, letter: 'Bw', figure: cm(beadCm) },
       { x: 221, letter: 'T', figure: cm(ENDS_CM) },
     ],
-    result: cm(Math.round(PASSES * BAND.across * beadCm + ENDS_CM)),
+    result: cm(Math.round(PASSES * EXAMPLE_BAND.wide * beadCm + ENDS_CM)),
   }
 })
 </script>

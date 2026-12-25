@@ -5,7 +5,6 @@ import { STARTER_BEAD_ID } from '../domain/starters'
 
 // The Academy's one bead palette, by role (the Academy card, Bead colors: Sea glass).
 
-/** Tests hold every demo to these. */
 export const SEA_GLASS = {
   /** The field. */
   base: { code: 'DB1576', hex: '#54a5a9' },

@@ -125,11 +125,7 @@ function needleBody(point: NeedlePoint, thick: number): Point[] {
 
 /** What falls back from the eye, under the needle. */
 function needleTail(eye: Point, direction: Point): SketchStroke {
-  const sign = direction.x >= 0 ? 1 : -1
-  const point = (along: number, side: number) => ({
-    x: eye.x + direction.x * along * NEEDLE_LENGTH - direction.y * sign * side,
-    y: eye.y + direction.y * along * NEEDLE_LENGTH + direction.x * sign * side,
-  })
+  const point = needlePoint(eye, direction, NEEDLE_LENGTH)
   return { kind: 'thread', points: [point(0.05, 0), point(-0.02, 1.5), point(-0.12, 6), point(-0.3, 10)], wobble: 0.4 }
 }
 
@@ -509,7 +505,6 @@ const oddLast = oddRowThree.at(-1)!
 const oddStop: SketchBead = { at: { x: ODD_BAND.x, y: ODD_BAND.y + 58 }, color: 'this-one' }
 const oddNeedle = threaded(backThrough(oddLast)[1]!, heading(40))
 const edge = (x: number, y: number): Point => ({ x: ODD_BAND.x + x, y: ODD_BAND.y + y })
-/** From the stop bead up into bead 1. */
 const oddTail = path(left(oddStop)[1]!, edge(-10, 74), edge(-13, 54), edge(-11, 36), edge(-4, 27), right(oddThree.string[0]!)[0]!)
 /** Round the right edge, less far than `turn`. */
 const oddTurn = (bead: SketchBead): Point => ({ x: holeOf(bead.at).x + 25, y: holeOf(bead.at).y - 14 })
