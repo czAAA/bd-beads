@@ -134,9 +134,13 @@ arrow, `--hand-drawn-inner`, clear of the ring; the figure in `type-meta`, `ink`
 ### Beads on the grid
 
 `::drawing[beads-on-grid]` (`src/academy/BeadsOnGrid.vue`) shows how beads lie on the Canvas: its peyote grid, five lines of five cells,
-every other line half a cell on, drawn by the same pen in `muted`, `--hand-drawn-inner`. A cell is the bead's box turned a quarter (52 × 44px), as a
-bead lies on its side there, its hole running up and down. One bead a line, the middle one in the "this one" color with no ring
-or marks (they would cross a neighbour), the others base, on one thread that runs down through them with a loose tail at either end.
+every other line half a cell on. A cell is the bead's box turned a quarter (52 × 44px), as a bead lies on its side there, its hole
+running up and down. Approved 2026-12-25: the thread is what the eye follows, so nothing else is a line.
+
+- **Empty cells:** soft bricks, a flat `line` fill with the pen's uneven edge and no outline.
+- **Lines stand 18px apart** (the Canvas's touch), so the thread shows whole between two beads.
+- **Beads:** one a line, the middle one in the "this one" color with no ring or marks (they would cross a neighbour), the others base,
+  on one thread that runs down through them with a loose tail at either end.
 
 ### Pen circle
 
