@@ -61,7 +61,7 @@
   --bead-rim: rgba(20,20,19,.12);
   --bead-seam: #121113;
   --drawing-bead: #54a5a9; /* Delica DB1576: a bead's own color, the same in every theme. */
-  --drawing-bead-this: #d66746; /* Delica DB1411, the same in every theme. */
+  --drawing-bead-this: #e86e58; /* Delica DB235, the same in every theme. */
   --drawing-bead-second: #d5ab7a; /* Delica DB1131, the same in every theme. */
   --drawing-thread: #7f5ee0; /* Never ink or a bead color; at least 4.5:1 on canvas in every theme. */
   --bead-empty: #d8d2cc;
@@ -134,7 +134,7 @@
   --bead-rim: rgba(255,255,255,.16);
   --bead-seam: #121113;
   --drawing-bead: #54a5a9;
-  --drawing-bead-this: #d66746;
+  --drawing-bead-this: #e86e58;
   --drawing-bead-second: #d5ab7a;
   --drawing-thread: #b9a7ee;
   --bead-empty: #3c3c3c;
@@ -207,7 +207,7 @@
   --bead-rim: rgba(0,0,0,.35);
   --bead-seam: #121113;
   --drawing-bead: #54a5a9;
-  --drawing-bead-this: #d66746;
+  --drawing-bead-this: #e86e58;
   --drawing-bead-second: #d5ab7a;
   --drawing-thread: #7f5ee0;
   --bead-empty: #b8b0a8;

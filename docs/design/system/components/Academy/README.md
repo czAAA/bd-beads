@@ -137,6 +137,26 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   least 64px, the word in `type-meta-small`, `muted`, the article's title in `type-control`; Next on the right,
   aligned right.
 
+## Bead colors: Sea glass
+
+The Academy has one bead palette. Every new or updated Article uses only these three for every bead it shows: hand-drawn
+Drawings, `.openbeads` demos, `.demo.ts` runs and pictures of the app with beads. Nobody picks colors per Article.
+
+| Role | Delica 11/0 | Hex | In a Drawing | In a demo or an app picture |
+| --- | --- | --- | --- | --- |
+| Base | DB1576 (opaque blue-green) | `#54a5a9` | Most beads | The field |
+| Second | DB1131 (opaque beige) | `#d5ab7a` | A second pattern color: stripes, two-color examples | The pattern's shapes |
+| This one | DB235 (color-lined coral) | `#e86e58` | The one bead the text is about: just picked up, or the next the needle goes into | The accent: a center, an edge |
+
+- **In a demo:** a Project demo's Project paints in these three and holds their Delica codes in its Palette; a run
+  picks them from its editor's Palette.
+- **Not covered:** the homepage demo and the Starters keep their own colors.
+- **Known limit:** teal is close in lightness to sand (1.4:1) and to coral (1.1:1), so fine shapes read weakly.
+- **Why DB235:** the coral was DB1411, which Miyuki has discontinued (its color cross-reference chart, checked
+  2026-12-25). A color here must be one a beader can still buy.
+
+Approved 2026-12-25 (ticket 1481); the demos already in the app change with ticket 1482.
+
 ## Accessibility
 
 - A stage button is named by its name and its count ("Draw, 1 article"); the count is also its Tooltip; its bead and the thread are
