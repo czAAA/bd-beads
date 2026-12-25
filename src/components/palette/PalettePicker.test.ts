@@ -181,11 +181,16 @@ describe('PalettePicker', () => {
     })
 
     it('chooses the first color once the chosen one is gone', async () => {
-      const { wrapper, palette } = mountWithPalette(PalettePicker, [...defaultPaletteIds(), added], { editing: true, selectedColorId: added })
+      const { wrapper, palette, harness } = mountWithPalette(PalettePicker, [...defaultPaletteIds(), added], { editing: true, selectedColorId: added })
 
       palette.removeAdded(added)
       await nextTick()
 
+      expect(pressed(wrapper)).toEqual([BUILT_IN_COLORS[0]!.id])
+      // An Undo brings the color back without choosing it again.
+      harness.history.onUndo()
+      await nextTick()
+      expect(wrapper.find(`[data-color-id="${added}"]`).exists()).toBe(true)
       expect(pressed(wrapper)).toEqual([BUILT_IN_COLORS[0]!.id])
     })
 

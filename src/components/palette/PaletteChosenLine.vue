@@ -7,8 +7,6 @@ import { useI18n } from '../../i18n/useI18n'
 import IconButton from '../ui/IconButton.vue'
 import SwatchLetterField from './SwatchLetterField.vue'
 
-/** Edit palette's line under the swatches: the chosen color, and what can be done to it (ticket 1480). Each icon only
- * asks: the action is its host's. An icon shows where its action is handed out. */
 const props = defineProps<{
   color: PaletteColor
   letter?: string

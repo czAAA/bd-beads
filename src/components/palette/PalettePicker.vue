@@ -60,7 +60,6 @@ const removeSection = useRemoveSection()
 const moveSection = useMoveSection()
 
 const replaceColor = useReplaceColor()
-/** Edit palette's chosen color, what its line acts on: on entering the paint color, else the first swatch. */
 const chosenId = ref<string>()
 watch(
   () => props.editing,
@@ -70,7 +69,6 @@ watch(
 const chosen = computed(() => (props.editing ? (colors.value.find((color) => color.id === chosenId.value) ?? colors.value[0]) : undefined))
 // A removed one gives way to the first, and an Undo does not choose it again.
 watch(chosen, (color) => (chosenId.value = color?.id))
-/** The swatch that wears the ring: in Edit palette the chosen one, else the paint color. */
 const ringedId = computed(() => (props.editing ? chosen.value?.id : props.selectedColorId))
 
 const paletteLetters = usePaletteLetters()
@@ -157,7 +155,6 @@ function replaceChosen(color: PaletteColor) {
   replaceColor?.open(color.hex, 'edit-palette')
 }
 
-/** In Edit palette it ends with the letter, Letters on or off. */
 function swatchLabel(color: PaletteColor, slot: number): string {
   const suffix = approximateOf(color) ? t.value.palette.beadColors.approximateSuffix : ''
   const name = isAddedColorId(color.id) ? labelOf(color).text + suffix : `${t.value.palette.colorLabel} ${slot + 1}, ${labelOf(color).text}${suffix}`
