@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-25",
+  "kind": "changed",
+  "line": {
+    "en": "Beads needed in the PDF now names each color, with its hex in brackets",
+    "ru": "«Нужно бисера» в PDF теперь называет каждый цвет, а его hex-код стоит в скобках",
+    "uk": "«Потрібно бісеру» в PDF тепер називає кожен колір, а його hex-код стоїть у дужках",
+    "be": "«Патрэбна бісеру» ў PDF цяпер называе кожны колер, а яго hex-код стаіць у дужках",
+    "zh": "PDF 中的“所需珠子”现在会写出每种颜色的名称，十六进制色值放在括号里",
+    "es": "Cuentas necesarias en el PDF ahora nombra cada color, con su código hex entre paréntesis",
+    "pl": "„Potrzebne koraliki” w PDF podają teraz nazwę każdego koloru, a jego kod hex w nawiasie"
+  }
+}

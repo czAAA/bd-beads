@@ -19,6 +19,10 @@ vi.mock('../../rendering/projectExport', () => ({
   exportProjectPng: vi.fn(async () => new Blob(['png'], { type: 'image/png' })),
   exportProjectPdf: vi.fn(async () => new Blob(['pdf'], { type: 'application/pdf' })),
 }))
+vi.mock('../../services/colorCatalogs', { spy: true })
+import { loadColorCatalog } from '../../services/colorCatalogs'
+import { addedColorId } from '../../domain/palette'
+import { paintAt } from '../../testUtils/layers'
 import { exportProjectPdf, exportProjectPng } from '../../rendering/projectExport'
 import { usePrintChoices } from './usePrintChoices'
 import { canvasOf, frameOf } from '../../domain/layerRecord'
@@ -279,6 +283,23 @@ describe('useExportFlow', () => {
       await setup().onExportPdf()
       expect(exportProjectPdf).toHaveBeenCalled()
       expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom_cover.pdf', expect.any(Blob), 'application/pdf')
+    })
+
+    describe('a color added from a color catalog (ticket 1494)', () => {
+      const color = { hex: '#2d2e36', code: 'DB1', catalog: 'miyuki-delica' }
+      const added = paintAt({ ...project, palette: [addedColorId(color.hex)], paletteCodes: { [color.hex]: { code: color.code, catalog: color.catalog } } }, [{ row: 0, column: 0 }], color.hex)
+      const printed = () => vi.mocked(exportProjectPdf).mock.lastCall![1].colors.map(({ nameAlone, code }) => ({ nameAlone, code }))
+
+      it('is named in the PDF, its catalog loaded for it', async () => {
+        await setup({ project: added }).onExportPdf()
+        expect(printed()).toEqual([{ nameAlone: 'Metallic Gray', code: 'DB1' }])
+      })
+
+      it('prints its hex when the catalog does not load, and the PDF is still made', async () => {
+        vi.mocked(loadColorCatalog).mockRejectedValueOnce(new Error('offline'))
+        await setup({ project: added }).onExportPdf()
+        expect(printed()).toEqual([{ nameAlone: undefined, code: 'DB1' }])
+      })
     })
 
     it('names the PDF as it was with every print switch off (ticket 1096)', async () => {
