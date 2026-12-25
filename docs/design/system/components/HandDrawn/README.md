@@ -65,17 +65,13 @@ No alternate pens by position: the owner turned them down for full uniformity.
 
 ### Palette: Sea glass
 
-Three bead roles, each a real Delica 11/0 by its DB code, so an Article can say what is drawn. The colors are the beads'
+The three colors, their Delica codes and their roles are the Academy card's (Bead colors: Sea glass). They are the beads'
 own (the measured hex in `src/data/colorCatalogs/miyuki-delica.json`), the same in every theme: the tokens
-`drawing-bead`, `drawing-bead-this` and `drawing-bead-second`:
+`drawing-bead` (base), `drawing-bead-this` ("this one") and `drawing-bead-second` (second). At most one "this one" per
+Drawing.
 
-| Role | Delica | Hex | Used for |
-| --- | --- | --- | --- |
-| Base | DB1576 (opaque blue-green) | `#54a5a9` | Most beads |
-| This one | DB1411 (opaque orange) | `#d66746` | The one bead the text is about: just picked up, or the next the needle goes into. At most one per Drawing |
-| Second | DB1131 (opaque beige) | `#d5ab7a` | A second pattern color: stripes, two-color examples |
-
-Numbers on every bead are `bead-seam`, at least 4.5:1 on each fill (6.6, 5.3 and 8.9:1). The outline stays `ink`.
+Numbers on every bead are `bead-seam`, at least 4.5:1 on each fill (6.6, 5.3 and 8.9:1 on base, "this one" and second).
+The outline stays `ink`.
 
 ### Thread
 
