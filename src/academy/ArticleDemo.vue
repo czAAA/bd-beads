@@ -8,14 +8,14 @@ import { withLaidTurn } from '../domain/framePlacement'
 import { firstFrameId } from '../domain/layerRecord'
 import type { Project } from '../domain/project'
 import { useI18n } from '../i18n/useI18n'
-import { TourStopped, type Hand } from '../homepage/inside/hand'
+import { TourStopped } from '../homepage/inside/hand'
 import type InsideEditor from '../homepage/inside/InsideEditor.vue'
 import { useInsideTour } from '../homepage/inside/useInsideTour'
 import { renderProject } from '../rendering/projectRenderer'
 import { useCanvasBackground } from '../theme/useCanvasBackground'
 import { fillOrder, filledTo } from './demoFill'
 import { demoProject } from './demoProject'
-import { demoKind, demoRun } from './demos'
+import { demoKind, demoRun, type DemoScript } from './demos'
 import { withSeaGlass } from './seaGlass'
 import { demoView } from './demoView'
 import { useDemoPlayback } from './useDemoPlayback'
@@ -109,7 +109,7 @@ watch([shownProject, view, background.projectTheme, background.frameTheme], draw
 // The homepage demo's editor and the Article's script load only for a run, which its tour plays as its one row.
 const editor = shallowRef<InstanceType<typeof InsideEditor>>()
 const editorView = shallowRef<Component>()
-const script = shallowRef<(hand: Hand) => Promise<void>>()
+const script = shallowRef<DemoScript>()
 onMounted(() => {
   if (kind.value !== 'run') return
   Promise.all([import('../homepage/inside/InsideEditor.vue'), demoRun(props.slug, props.name)]).then(
@@ -123,7 +123,7 @@ const tour = useInsideTour({
   fresh: async () => editor.value?.fresh(),
   hand: (instant, signal) => editor.value!.hand(instant, signal),
   play: async (_, hand) => {
-    await script.value!(hand)
+    await script.value!.default(hand)
     editor.value?.giveFocusBack()
   },
   hideGhost: () => editor.value?.hideGhost(),
@@ -154,7 +154,7 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
   <figure ref="rootEl" class="article-demo" :aria-label="t.academy.demo" data-testid="academy-demo">
     <div class="article-demo__box" :class="{ 'article-demo__box--editor': kind === 'run' }" data-testid="academy-demo-box">
       <div v-if="kind === 'run'" class="article-demo__body article-demo__body--editor" inert data-testid="academy-demo-body">
-        <component :is="editorView" :prepare="withSeaGlass" v-if="editorView" ref="editor" form />
+        <component :is="editorView" v-if="editorView" ref="editor" form :project="script?.project" :prepare="withSeaGlass" />
       </div>
       <div v-else class="article-demo__body" inert :data-filled="playback.filled.value" data-testid="academy-demo-body">
         <canvas ref="canvasEl" aria-hidden="true" />

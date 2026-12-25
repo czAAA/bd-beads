@@ -13,7 +13,7 @@ import { DRAWINGS } from './drawings'
 const SAMPLE = 'draw-a-peyote-bracelet'
 /** Articles whose English was rewritten and whose translations still hold the text before it: translate them and take the
  * slug off. */
-const AWAITING_TRANSLATION = ['draw-a-peyote-bracelet']
+const AWAITING_TRANSLATION = ['draw-a-peyote-bracelet', 'start-a-peyote-band']
 
 describe('the Academy’s articles (ticket 1392)', () => {
   // Each line is an article a language shows in English: translating it removes its line here, a new English-only
@@ -65,7 +65,9 @@ describe('the Academy’s articles (ticket 1392)', () => {
     it('has every translation keep its English Article’s headings in order, so a link to a heading finds it', () => {
       const shape = (slug: string, locale: (typeof LOCALES)[number]) => outlineOf(articleIn(slug, locale)!.article).map((entry) => entry.level)
       const off = articlesIn('en').flatMap(({ slug }) => LOCALES.filter((locale) => shape(slug, locale).join() !== shape(slug, 'en').join()).map((locale) => `${slug}/${locale}`))
-      expect([...new Set(off.map((where) => where.split('/')[0]!))]).toEqual(AWAITING_TRANSLATION)
+      const slugs = new Set(off.map((where) => where.split('/')[0]!))
+      // Both ways: a translated Article leaves the list.
+      expect(slugs).toEqual(new Set(AWAITING_TRANSLATION))
     })
 
     it('leads to the Homepage and the editor in the reader’s language', () => {

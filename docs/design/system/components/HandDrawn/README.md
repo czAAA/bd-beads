@@ -61,7 +61,8 @@ Drawing only the color changes. Its pen ("Steady", today's pen made fixed):
 - **Tilt:** none, upright.
 - **Spacing:** beads on a row sit 46px apart, centre to centre: the 38px bead and an 8px gap, where the thread shows.
 
-No alternate pens by position: the owner turned them down for full uniformity. One exception: the bare bead of Beads on the grid.
+No alternate pens by position: the owner turned them down for full uniformity. One exception: the bare bead of Beads on the grid and
+of One run over the beads.
 
 ### Palette: Sea glass
 
@@ -121,6 +122,25 @@ The "this one" bead has, besides its DB235 fill:
   direction; the numbers, arrowheads and x-ray lines are worked out from them. A Drawing wider than the screen scrolls
   sideways.
 
+### One run over the beads
+
+A Drawing about one run of the needle shows that run whole (owner's rules, 2026-12-25: the subject is whole and on top, everything else
+quieter): the Drawings of "How to weave a peyote band". In a sketch's data it is `over`. It replaces the x-ray
+there; a Drawing moves to it when its Article is next reworked.
+
+- **Its thread:** one unbroken line over the beads, from the bead it comes out of to the needle, with the `page-ground` casing of Beads on
+  the grid. The runs before it stay behind the beads, at 55% opacity.
+- **Beads:** bare. Base for what is there already, second for the row being woven, and the stop bead in the "this one" color in every
+  Drawing of the Article, with no ring or marks.
+- **Numbers:** a bead's number stands under the thread, 12px below the bead's middle. Only the run itself has an arrowhead, and it has no
+  number: there is one run to follow. Where a Drawing carries on another's count, its first number does too.
+- **Longer than drawn:** the thread by the needle and at the tail's end is dashed (7px on, 6px off), as it is far longer in the hand. No
+  words explain it.
+- **Back through a bead:** the second pass runs 12px above the first, clear of the number.
+- **A gap:** where a bead will go, a bead's outline 2px in, `muted`, `--hand-drawn-outline`, dashed 4px on, 4px off, with nothing in it.
+- **A second needle:** 328px and 1.7 times as thick, its eye open and empty, the working thread well clear of it, lying over the beads it goes through. The beads standing above it have their number in their middle. A Drawing about it has no run, so no arrowhead.
+- **Needle:** where a row ends at the band's edge it points up or back over the band, so the Drawing is at most 354px wide and fits a phone.
+
 ### Bead sizes
 
 `::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows the Article's bead twice, at one scale (owner, 2026-12-25):
@@ -133,6 +153,13 @@ The "this one" bead has, besides its DB235 fill:
 
 No needle and no other bead stands beside it.
 
+### Thread length
+
+`::drawing[thread-length]` (`src/academy/ThreadLength.vue`) is a formula, not a picture of what is multiplied (owner, 2026-12-25):
+P × W × Bw + T ≈ the thread (passes, width, bead width, tails). Letters and result in `type-serif-heading`, `ink`; signs in `type-title` and the example's figure under each letter
+in `type-control`, both `muted`; one line in the thread's color under the result. The list below it says what each letter is.
+The example is the Article's own band, 6 beads by 12 lines.
+
 ### Beads on the grid
 
 `::drawing[beads-on-grid]` (`src/academy/BeadsOnGrid.vue`) shows how beads lie on the Canvas: its peyote grid, five lines of five cells,
@@ -142,7 +169,7 @@ running up and down. Approved 2026-12-25: the thread is what the eye follows, so
 - **Thread:** one unbroken line over the beads, not in their holes, straight down each bead and across to the next, with a loose tail at
   either end. A casing in `page-ground` (the Academy page behind it), 1.5px either side, parts it from the beads.
 - **Beads:** one a line, touching as on the Canvas, the middle one in the "this one" color with no ring or marks, the others base. They are
-  bare: fill and outline only, with no hatching, rims, gloss or overshoots. This drawing is the one exception to One pen.
+  bare: fill and outline only, with no hatching, rims, gloss or overshoots.
 - **Grid:** the same pen in `muted` at 55% opacity, `--hand-drawn-inner`; no line where a bead's own outline stands.
 
 ### Pen circle

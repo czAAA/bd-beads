@@ -1,11 +1,18 @@
 import type { Article } from '../domain/academyArticle'
+import type { Project } from '../domain/project'
 import type { Hand } from '../homepage/inside/hand'
 
 // `no-inline` keeps each Project file one of the site's own, which the page's policy lets it fetch; a run's script
 // loads on its own.
 const FILES = import.meta.glob<string>('./articles/*/*.openbeads', { query: '?url&no-inline', import: 'default', eager: true })
 
-const RUNS = import.meta.glob<{ default: (hand: Hand) => Promise<void> }>('./articles/*/*.demo.ts')
+/** With a `project` it opens on that one, in place of the demo's own library. */
+export interface DemoScript {
+  default: (hand: Hand) => Promise<void>
+  project?: () => Project
+}
+
+const RUNS = import.meta.glob<DemoScript>('./articles/*/*.demo.ts')
 
 /** A Project filling in on the canvas, or a run of the editor. */
 export type DemoKind = 'canvas' | 'run'
@@ -21,10 +28,10 @@ export function kindOfFiles(project: boolean, run: boolean): DemoKind | undefine
   return project ? 'canvas' : 'run'
 }
 
-export async function demoRun(slug: string, name: string): Promise<(hand: Hand) => Promise<void>> {
+export async function demoRun(slug: string, name: string): Promise<DemoScript> {
   const load = RUNS[`./articles/${slug}/${name}.demo.ts`]
   if (!load) throw new Error(`articles/${slug}/ has no ${name}.demo.ts`)
-  return (await load()).default
+  return load()
 }
 
 /** None where there is no such file. */

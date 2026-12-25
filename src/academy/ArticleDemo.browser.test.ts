@@ -20,7 +20,7 @@ const played = vi.hoisted(() => ({ names: [] as string[] }))
 vi.mock('./demos', async (original) => ({
   ...(await original<typeof import('./demos')>()),
   demoKind: (_: string, name: string) => (name === 'palette' ? 'run' : 'canvas'),
-  demoRun: async () => async () => void played.names.push('ran'),
+  demoRun: async () => ({ default: async () => void played.names.push('ran'), project: () => DEMO }),
 }))
 
 /** A page taller than the screen, the demo in its middle, each bead's wait made short. */
@@ -124,6 +124,8 @@ describe('an Article’s demo run of the editor', () => {
     await expect.poll(() => runs.length, { timeout: 15000 }).toBeGreaterThan(0)
     const button = root.querySelector<HTMLElement>('[data-testid="academy-demo-pause"]')!
     expect(button.textContent).toBe('Pause')
+    // On the script's own Project, not the demo's library.
+    expect(root.querySelector('[data-testid="academy-demo-body"]')!.textContent).toContain('4 × 4')
     button.click()
     await expect.poll(() => button.textContent).toBe('Play')
   })

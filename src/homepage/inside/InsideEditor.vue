@@ -4,10 +4,10 @@ import { cssPx } from '../../composables/ui/cssPx'
 import { cssZoomOf } from '../../composables/ui/cssZoom'
 import { provideShellScope } from '../../composables/ui/shellScope'
 import { useI18n } from '../../i18n/useI18n'
+import type { Project } from '../../domain/project'
 import type { DemoSnapshot } from '../demoCopy'
 import GhostPointer from './GhostPointer.vue'
 import InsideShell from './InsideShell.vue'
-import type { Project } from '../../domain/project'
 import { DEMO_CUFF, DEMO_VIEW_MARGIN, demoLibrary } from './demoProjects'
 import { createHand, ghostState, type Hand } from './hand'
 import { watchOnly } from './watchOnly'
@@ -18,12 +18,14 @@ const props = withDefaults(
   defineProps<{
     /** Its New Project opens the form. */
     form?: boolean
+    /** An Article's own, open at the fit the editor gives it, in place of the demo library. */
+    project?: () => Project
     /** None where the demo has the width already. */
     expand?: 'expand' | 'collapse'
-    /** The demo library's Projects as this page shows them: an Article gives their Palettes its own colors. */
+    /** The Projects as this page shows them: an Article gives their Palettes its own colors. */
     prepare?: (projects: Project[]) => Project[]
   }>(),
-  { expand: undefined, prepare: (projects: Project[]) => projects },
+  { project: undefined, expand: undefined, prepare: (projects: Project[]) => projects },
 )
 const emit = defineEmits<{
   toggleExpand: []
@@ -43,7 +45,7 @@ provideShellScope({ root: () => rootEl.value, teleportTo: `[data-shell-box="${bo
 /** Each fresh demo is a new shell, keyed by its session. */
 const session = ref(0)
 const shell = shallowRef<InstanceType<typeof InsideShell>>()
-const library = computed(() => (void session.value, props.prepare(demoLibrary(t.value))))
+const library = computed(() => (void session.value, props.prepare(props.project ? [props.project()] : demoLibrary(t.value))))
 const ghost = ghostState()
 
 /** Only to watch: all of the box but Expand is inert, whatever the ghost opens in it. */
@@ -103,6 +105,7 @@ const STARTER_ALONG = 0.75
  * Tool pill. Set before anything is drawn, and again only when Expand or Collapse resizes the demo. The Canvas is
  * turned: rows run across. */
 async function frameDrawings(): Promise<void> {
+  if (props.project) return
   const canvas = shell.value?.wired.canvas
   const area = rootEl.value?.querySelector('[data-testid="app-drawing-area"]')?.getBoundingClientRect()
   if (!canvas || !area) return

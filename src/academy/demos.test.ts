@@ -4,8 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { channelsOf } from '../domain/color'
 import { canvasBackgrounds, marginColorOf } from '../rendering/canvasBackgrounds'
 import type { Article } from '../domain/academyArticle'
+import { framesOf, weaveOfLayer } from '../domain/layerRecord'
 import { LOCALES } from '../domain/locale'
+import { rowsOrder } from '../domain/rowOrder'
 import { articlesIn } from './articles'
+import { project as rowDoneProject } from './articles/start-a-peyote-band/row-done.demo'
 import { demosOf, kindOfFiles, missingDemos } from './demos'
 import { SEA_GLASS } from './seaGlass'
 
@@ -64,6 +67,16 @@ describe('an Article’s demos (tickets 1397, 1417)', () => {
       expect(beadsIn(project).filter((hex) => !seaGlass.some((color) => color.hex === hex))).toEqual([])
       for (const { hex, code } of seaGlass) expect(project.paletteCodes?.[hex]).toBe(code)
     }
+  })
+
+  // "How to weave a peyote band" counts its thread for this band: 6 beads wide, 12 high, 23 passes (`ThreadLength.vue`).
+  it('opens the Row done run on a 6 by 12 band in Sea glass, woven in 23 passes', () => {
+    const band = rowDoneProject()
+    const [frame] = framesOf(band)
+    const beads = Object.values(frame!.beads).flatMap((row) => Object.values(row))
+    expect(beads).toHaveLength(6 * 12)
+    expect(new Set(beads)).toEqual(new Set([SEA_GLASS.base.hex, SEA_GLASS.second.hex]))
+    expect(rowsOrder({ ...weaveOfLayer(band, 'canvas'), rows: 12, columns: 6 }).count).toBe(23)
   })
 
   // A bead the color of the keep-out margin vanishes into it (a black one on a dark margin reads as grey teeth).

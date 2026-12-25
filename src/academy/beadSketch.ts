@@ -19,11 +19,14 @@ interface SketchLoop {
   direction: 'left' | 'right'
 }
 
-/** `wobble` is how far a thread wavers, 1.2px unless said. A shape with no fill is its outline alone. */
+/** `wobble` is how far a thread wavers, 1.2px unless said; `long` is a stretch much longer than it is drawn. A shape with
+ * no fill is its outline alone; a `gap` is the place a bead will go; an `eye` is a hole the page shows through. */
 export type SketchStroke =
-  | { kind: 'thread'; points: Point[]; wobble?: number; dashed?: boolean }
+  | { kind: 'thread'; points: Point[]; wobble?: number; dashed?: boolean; long?: boolean }
+  | { kind: 'gap'; points: Point[] }
   | { kind: 'shape'; points: Point[]; color?: 'muted' }
   | { kind: 'inner'; points: Point[] }
+  | { kind: 'eye'; points: Point[] }
 
 export interface BeadSketchLayout {
   width: number
@@ -34,9 +37,16 @@ export interface BeadSketchLayout {
   beads: SketchBead[]
   /** The thread showing at each bead's ends, a needle, a thread wrapped round a clasp's loop. */
   front: SketchStroke[]
-  /** At most `MAX_LOOPS`, numbering at most `MAX_NUMBERED` beads. The thread in `back` still says where it bends
-   * between them; a test checks it runs through each loop's beads in order. */
+  /** The run the Drawing is about, whole, over beads that are bare: the thread in `back` is then faint, a number stands
+   * under the thread on its bead, and only the last loop has its arrowhead, with no number of its own. */
+  over?: SketchStroke[]
+  /** At most `MAX_LOOPS`, numbering at most `MAX_NUMBERED` beads. The threads in `back` and `over` still say where it
+   * bends between them; a test checks they run through each loop's beads in order. */
   loops?: SketchLoop[]
+  /** The first bead's number, 1 unless said: a Drawing that carries on another's count. */
+  firstNumber?: number
+  /** With `over`, the beads whose number still stands in their middle, clear of what lies under it. */
+  midNumbered?: readonly SketchBead[]
 }
 
 /** A longer sequence splits into two Drawings. @internal Its test checks every sketch against it. */
@@ -54,9 +64,13 @@ const THREAD_IN = 6
 const XRAY_GAP = 6
 const ARROW = { length: 9, width: 8 }
 const NUMBER_CLEARANCE = 9
+/** From a bead's middle down to its number, where a thread is drawn over it. */
+const NUMBER_UNDER = 12
 /** Its eye is `--drawing-needle-gap` past the thread's last bead. */
 const NEEDLE_LENGTH = 94
 const NEEDLE_GAP = 76
+/** Of it, solid past the bead; the rest is drawn as a `long` stretch. */
+const NEEDLE_SOLID = 24
 
 /** `half` is half beads up from the band's bottom. @internal Its test checks the band's pitch. */
 export function bandBead(origin: Point, column: number, half: number): Point {
@@ -76,28 +90,60 @@ function holeOf(at: Point): Point {
 
 /** `direction` is a unit vector. */
 function needle(eye: Point, direction: Point): SketchStroke[] {
-  const along = direction
-  // `across` is the needle's underside, whichever way it points.
-  const sign = along.x >= 0 ? 1 : -1
-  const across = { x: -along.y * sign, y: along.x * sign }
-  const point = (share: number, side: number) => ({
-    x: eye.x + along.x * share * NEEDLE_LENGTH + across.x * side,
-    y: eye.y + along.y * share * NEEDLE_LENGTH + across.y * side,
-  })
-  const body = [point(1, 0), point(0.7, -2.4), point(0.3, -3), point(0.06, -3.4), point(-0.02, 0), point(0.06, 3.4), point(0.3, 3), point(0.7, 2.4)]
+  const point = needlePoint(eye, direction, NEEDLE_LENGTH)
   return [
-    { kind: 'thread', points: [point(0.05, 0), point(-0.02, 1.5), point(-0.12, 6), point(-0.3, 10)], wobble: 0.4 },
-    { kind: 'shape', points: body, color: 'muted' },
+    { kind: 'shape', points: needleBody(point, 1), color: 'muted' },
     { kind: 'inner', points: [point(0.05, -1.2), point(0.05 + 4 / NEEDLE_LENGTH, 0), point(0.05, 1.2)] },
   ]
 }
 
-/** What follows a thread that leaves its last bead at `exit`: bare thread to the needle's eye (`approach`, to add to
- * the thread's path) and the threaded needle. `direction` is a unit vector. */
-function threaded(exit: Point, direction: Point): { approach: Point[]; strokes: SketchStroke[] } {
-  const at = (distance: number) => ({ x: exit.x + direction.x * distance, y: exit.y + direction.y * distance })
-  return { approach: [at(NEEDLE_GAP / 2), at(NEEDLE_GAP)], strokes: needle(at(NEEDLE_GAP), direction) }
+/** A second needle: thicker, its eye open, with no thread in it. */
+function bareNeedle(eye: Point, direction: Point, length: number): SketchStroke[] {
+  const point = needlePoint(eye, direction, length)
+  const at = (px: number, side: number) => point(px / length, side)
+  return [
+    { kind: 'shape', points: needleBody(point, 1.7), color: 'muted' },
+    { kind: 'eye', points: [at(5, 0), at(8, -2.4), at(20, -2.4), at(24, 0), at(20, 2.4), at(8, 2.4)] },
+  ]
 }
+
+type NeedlePoint = (share: number, side: number) => Point
+
+function needlePoint(eye: Point, along: Point, length: number): NeedlePoint {
+  // `across` is the needle's underside, whichever way it points.
+  const sign = along.x >= 0 ? 1 : -1
+  const across = { x: -along.y * sign, y: along.x * sign }
+  return (share, side) => ({
+    x: eye.x + along.x * share * length + across.x * side,
+    y: eye.y + along.y * share * length + across.y * side,
+  })
+}
+
+function needleBody(point: NeedlePoint, thick: number): Point[] {
+  return [point(1, 0), point(0.7, -2.4 * thick), point(0.3, -3 * thick), point(0.06, -3.4 * thick), point(-0.02, 0), point(0.06, 3.4 * thick), point(0.3, 3 * thick), point(0.7, 2.4 * thick)]
+}
+
+/** What falls back from the eye, under the needle. */
+function needleTail(eye: Point, direction: Point): SketchStroke {
+  const point = needlePoint(eye, direction, NEEDLE_LENGTH)
+  return { kind: 'thread', points: [point(0.05, 0), point(-0.02, 1.5), point(-0.12, 6), point(-0.3, 10)], wobble: 0.4 }
+}
+
+/** What follows a thread that leaves its last bead at `exit`: bare thread to the needle's eye (`approach`, to add to
+ * the thread's path) and the threaded needle. `solid` and `long` are the same thread in two, its second part marked as
+ * longer than it is drawn. `direction` is a unit vector. */
+function threaded(exit: Point, direction: Point): { approach: Point[]; solid: Point; long: SketchStroke; strokes: SketchStroke[] } {
+  const at = (distance: number) => ({ x: exit.x + direction.x * distance, y: exit.y + direction.y * distance })
+  const [solid, eye] = [at(NEEDLE_SOLID), at(NEEDLE_GAP)]
+  return {
+    approach: [at(NEEDLE_GAP / 2), eye],
+    solid,
+    long: longThread([solid, at((NEEDLE_SOLID + NEEDLE_GAP) / 2), eye]),
+    strokes: [needleTail(eye, direction), ...needle(eye, direction)],
+  }
+}
+
+const longThread = (points: Point[]): SketchStroke => ({ kind: 'thread', wobble: 0.4, long: true, points })
 
 /** A unit vector, `degrees` above the way right. */
 const heading = (degrees: number): Point => ({ x: Math.cos((degrees * Math.PI) / 180), y: -Math.sin((degrees * Math.PI) / 180) })
@@ -148,6 +194,7 @@ function crossings(loops: readonly SketchLoop[]): SketchStroke[] {
 
 /** A bead the needle passes twice shows both threads (`crossings`) instead of the one. */
 function finished(layout: BeadSketchLayout): BeadSketchLayout {
+  if (layout.over) return layout
   const passes = passesOf(layout.loops ?? [])
   const once = layout.beads.filter((bead) => (passes.get(bead) ?? 0) < 2)
   return { ...layout, front: [...stubs(layout.back, once), ...crossings(layout.loops ?? []), ...layout.front] }
@@ -165,11 +212,12 @@ export function sequenceOf(layout: BeadSketchLayout): Sequence {
   const numbered = new Map<SketchBead, number>()
   for (const bead of (layout.loops ?? []).flatMap((loop) => loop.beads)) {
     if (!layout.beads.includes(bead)) throw new Error('a loop names a bead the sketch does not have')
-    if (!numbered.has(bead)) numbered.set(bead, numbered.size + 1)
+    if (!numbered.has(bead)) numbered.set(bead, numbered.size + (layout.firstNumber ?? 1))
   }
+  const under = (bead: SketchBead) => (layout.over && !layout.midNumbered?.includes(bead) ? NUMBER_UNDER : 0)
   const numbers = [...numbered].map(([bead, number]) => ({
     label: String(number),
-    at: { x: bead.at.x + DELICA_BOX.width / 2 + FILL_OFFSET.x, y: bead.at.y + DELICA_BOX.height / 2 + FILL_OFFSET.y },
+    at: { x: bead.at.x + DELICA_BOX.width / 2 + FILL_OFFSET.x, y: bead.at.y + DELICA_BOX.height / 2 + FILL_OFFSET.y + under(bead) },
   }))
   const clear = (point: Point) =>
     point.x > 8 && point.y > 8 && point.x < layout.width - 8 && point.y < layout.height - 8 &&
@@ -216,43 +264,126 @@ function path(...legs: (Point | Point[])[]): Point[] {
 const right = (bead: SketchBead) => through(bead.at, 'right')
 const left = (bead: SketchBead) => through(bead.at, 'left')
 
-// Start a peyote band: the stop bead, then rows 1 and 2 strung in one go. Six beads wide, even count.
-const START = { x: 62, y: 30 }
-const FIRST_STRING = band(START, [
-  [0, 0, 'base'],
-  [1, 0, 'base'],
-  [2, 0, 'base'],
-  [3, 0, 'base'],
-  [4, 0, 'base'],
-  [5, 0, 'this-one'],
-])
-const STOP_AT = bandBead(START, -1, 0)
-const stopHole = holeOf(STOP_AT)
-const firstStringNeedle = threaded(right(FIRST_STRING.at(-1)!)[1]!, heading(0))
+// How to weave a peyote band. Row by row, each Drawing's own run of the needle lies over the beads.
 
-const PEYOTE_FIRST_STRING = finished({
-  width: 516,
-  height: 110,
-  seed: 101,
+/** The beads of a band's rows by where they stand, `half` 0 being row 1 and 1 row 2. Six wide, the last bead strung is
+ * one of row 1's; seven wide, both the first and the last are. */
+function bandRows(origin: Point, halves: readonly number[], role: (column: number, half: number) => Role, width: 6 | 7 = 6) {
+  const columns = Array.from({ length: width }, (_, column) => column)
+  const rowOne = (width - 1) % 2
+  const inRow = (column: number, half: number) => (column + half) % 2 === rowOne
+  const placed = new Map(
+    halves.flatMap((half) => columns.filter((column) => inRow(column, half)).map((column) => [`${column},${half}`, { at: bandBead(origin, column, half), color: role(column, half) }] as const)),
+  )
+  const at = (column: number, half: number): SketchBead => placed.get(`${column},${half}`)!
+  return {
+    beads: [...placed.values()],
+    /** Rows 1 and 2, strung in one go. */
+    string: columns.map((column) => at(column, inRow(column, 0) ? 0 : 1)),
+    /** A row's new beads in turn with the beads of the row before it, in the needle's order. */
+    row: (half: number, direction: 'left' | 'right') => {
+      const run = columns.map((column) => at(column, inRow(column, half) ? half : half - 1))
+      return direction === 'right' ? run : run.reverse()
+    },
+  }
+}
+
+/** The thread coming out of a bead, from 6px in, as at every bead's end. */
+const outOf = (from: SketchBead, side: 'left' | 'right'): Point[] => {
+  const [, exit] = through(from.at, side) as [Point, Point]
+  return [{ x: exit.x + (side === 'right' ? -THREAD_IN : THREAD_IN), y: exit.y }, exit]
+}
+
+/** Round the band's edge, from the bead the thread leaves up into the next row's first. */
+const turn = (from: SketchBead, side: 'left' | 'right'): Point => {
+  const hole = holeOf(from.at)
+  return { x: hole.x + (side === 'right' ? 28 : -28), y: hole.y - 14 }
+}
+
+// What the Article ends in: four rows, a stripe climbing across them, the thread going on.
+const RESULT_BAND = { x: 24, y: 192 }
+const result = bandRows(RESULT_BAND, [0, 1, 2, 3], (column, half) => ((((column + half) % 6) + 6) % 6 === 1 ? 'second' : 'base'))
+const resultRows = [2, 3].map((half) => ({ half, direction: half % 2 === 0 ? ('left' as const) : ('right' as const) }))
+const resultLast = result.row(3, 'right').at(-1)!
+const resultNeedle = threaded(right(resultLast)[1]!, heading(82))
+
+const PEYOTE_BAND_START = finished({
+  width: 326,
+  height: 252,
+  seed: 901,
   back: [
     {
       kind: 'thread',
       points: path(
-        { x: 0, y: stopHole.y + 26 },
-        { x: stopHole.x - 24, y: stopHole.y + 4 },
-        through(STOP_AT, 'right'),
-        // Once more round and through the stop bead, the loop that holds it.
-        { x: stopHole.x + 24, y: stopHole.y - 10 },
-        { x: stopHole.x + 8, y: stopHole.y - 34 },
-        { x: stopHole.x - 14, y: stopHole.y - 32 },
-        { x: stopHole.x - 26, y: stopHole.y - 8 },
-        through(STOP_AT, 'right'),
-        FIRST_STRING.flatMap(right),
-        firstStringNeedle.approach,
+        result.string.flatMap(right),
+        ...resultRows.flatMap(({ half, direction }) => {
+          const run = result.row(half, direction)
+          return [turn(half === 2 ? result.string.at(-1)! : result.row(half - 1, direction === 'left' ? 'right' : 'left').at(-1)!, direction === 'left' ? 'right' : 'left'), run.flatMap(direction === 'left' ? left : right)]
+        }),
+        resultNeedle.solid,
       ),
     },
+    longThread([{ x: 0, y: 248 }, { x: 12, y: 236 }, right(result.string[0]!)[0]!]),
+    resultNeedle.long,
   ],
-  beads: [{ at: STOP_AT, color: 'second' }, ...FIRST_STRING],
+  beads: result.beads,
+  front: resultNeedle.strokes,
+})
+
+// The stop bead: through it, round and through it again the same way. The second pass lies over the first.
+const STOP_ALONE: SketchBead = { at: { x: 74, y: 44 }, color: 'this-one' }
+const aloneHole = holeOf(STOP_ALONE.at)
+const [stopIn, stopOut] = through(STOP_ALONE.at, 'right') as [Point, Point]
+const STOP_TAIL = { x: stopIn.x - 34, y: stopIn.y + 10 }
+const stopNeedle = threaded({ x: stopOut.x, y: stopOut.y + XRAY_GAP }, heading(0))
+
+const PEYOTE_STOP_BEAD = finished({
+  width: 310,
+  height: 112,
+  seed: 951,
+  back: [],
+  beads: [STOP_ALONE],
+  over: [
+    {
+      kind: 'thread',
+      wobble: 0.4,
+      points: [
+        STOP_TAIL,
+        { x: stopIn.x, y: stopIn.y - XRAY_GAP },
+        { x: stopOut.x, y: stopOut.y - XRAY_GAP },
+        { x: stopOut.x + 17, y: aloneHole.y - 20 },
+        { x: aloneHole.x + 14, y: aloneHole.y - 37 },
+        { x: aloneHole.x - 14, y: aloneHole.y - 37 },
+        { x: stopIn.x - 17, y: aloneHole.y - 18 },
+        { x: stopIn.x - 13, y: aloneHole.y },
+        { x: stopIn.x, y: stopIn.y + XRAY_GAP },
+        { x: stopOut.x, y: stopOut.y + XRAY_GAP },
+        stopNeedle.solid,
+      ],
+    },
+    longThread([{ x: 0, y: aloneHole.y + 34 }, { x: 22, y: aloneHole.y + 24 }, STOP_TAIL]),
+    stopNeedle.long,
+  ],
+  front: stopNeedle.strokes,
+})
+
+// Rows 1 and 2, strung in one go against the stop bead.
+const START = { x: 62, y: 30 }
+const FIRST_STRING = [0, 1, 2, 3, 4, 5].map((column): SketchBead => ({ at: bandBead(START, column, 0), color: 'base' }))
+const stringStop: SketchBead = { at: bandBead(START, -1, 0), color: 'this-one' }
+const firstStringNeedle = threaded(right(FIRST_STRING.at(-1)!)[1]!, heading(0))
+
+const PEYOTE_FIRST_STRING = finished({
+  width: 516,
+  height: 96,
+  seed: 101,
+  back: [],
+  beads: [stringStop, ...FIRST_STRING],
+  over: [
+    { kind: 'thread', wobble: 0.6, points: path(right(stringStop), FIRST_STRING.flatMap(right), firstStringNeedle.solid) },
+    longThread([{ x: 0, y: holeOf(stringStop.at).y + 22 }, { x: 8, y: holeOf(stringStop.at).y + 9 }, right(stringStop)[0]!]),
+    firstStringNeedle.long,
+  ],
   front: firstStringNeedle.strokes,
   // The stop bead is already on the thread: the numbers count the beads picked up.
   loops: [{ beads: FIRST_STRING, direction: 'right' }],
@@ -260,79 +391,199 @@ const PEYOTE_FIRST_STRING = finished({
 
 // Row 3: pick up a bead, skip the last bead strung, go through the next. The skipped beads drop to row 1, those gone
 // through rise to row 2, and row 3's beads sit on the dropped ones.
-const ROW_BAND = { x: 172, y: 113 }
-const rowsOneTwo = band(ROW_BAND, [
-  [0, 1, 'base'],
-  [1, 0, 'base'],
-  [2, 1, 'base'],
-  [3, 0, 'base'],
-  [4, 1, 'base'],
-  [5, 0, 'base'],
-])
-const rowThree = band(ROW_BAND, [
-  [5, 2, 'this-one'],
-  [3, 2, 'second'],
-  [1, 2, 'second'],
-])
-/** The stop bead, left of the first bead strung and hanging a little lower on the tail. */
-const rowStop: SketchBead = { at: bandBead(ROW_BAND, -1, -1), color: 'second' }
-const [b1, , b3, , b5, b6] = rowsOneTwo as [SketchBead, SketchBead, SketchBead, SketchBead, SketchBead, SketchBead]
-const [r3a, r3b, r3c] = rowThree as [SketchBead, SketchBead, SketchBead]
-/** Rows 1 and 2 from the tail, then row 3 back from the right: up round the last bead strung, through each new bead and
- * the risen bead after it, out of the first bead strung. */
-const ROW_THREE_THREAD = path(
-  { x: rowStop.at.x - 14, y: holeOf(rowStop.at).y + 24 },
-  right(rowStop),
-  rowsOneTwo.flatMap(right),
-  { x: holeOf(b6.at).x + 26, y: holeOf(b6.at).y - 12 },
-  left(r3a),
-  left(b5),
-  left(r3b),
-  left(b3),
-  left(r3c),
-  left(b1),
-)
-const rowThreeNeedle = threaded(left(b1)[1]!, heading(180))
+const ROW_BAND = { x: 60, y: 166 }
+/** Its tail runs down to the stop bead, left of the first bead strung. */
+const rowStop: SketchBead = { at: bandBead(ROW_BAND, -1, -1), color: 'this-one' }
+const tail = longThread([{ x: rowStop.at.x - 14, y: holeOf(rowStop.at).y + 24 }, { x: rowStop.at.x - 8, y: holeOf(rowStop.at).y + 9 }, right(rowStop)[0]!])
+
+const three = bandRows(ROW_BAND, [0, 1, 2], (_, half) => (half === 2 ? 'second' : 'base'))
+const rowThree = three.row(2, 'left')
+const rowThreeNeedle = threaded(left(rowThree.at(-1)!)[1]!, heading(108))
 
 const PEYOTE_ROW_THREE = finished({
-  width: 460,
-  height: 192,
+  width: 346,
+  height: 244,
   seed: 201,
-  back: [{ kind: 'thread', points: path(ROW_THREE_THREAD, rowThreeNeedle.approach) }],
-  beads: [rowStop, ...rowsOneTwo, ...rowThree],
+  back: [tail, { kind: 'thread', points: path(right(rowStop), three.string.flatMap(right)) }],
+  beads: [rowStop, ...three.beads],
+  over: [{ kind: 'thread', wobble: 0.6, points: path(outOf(three.string.at(-1)!, 'right'), turn(three.string.at(-1)!, 'right'), rowThree.flatMap(left), rowThreeNeedle.solid) }, rowThreeNeedle.long],
   front: rowThreeNeedle.strokes,
   // Loop 1 strings rows 1 and 2 (1 to 6); loop 2 picks up 7, skips 6, goes through 5, and so on back to 1.
   loops: [
-    { beads: rowsOneTwo, direction: 'right' },
-    { beads: [r3a, b5, r3b, b3, r3c, b1], direction: 'left' },
+    { beads: three.string, direction: 'right' },
+    { beads: rowThree, direction: 'left' },
   ],
 })
 
-// Row 4: no step-up. Pick up a bead and go back through the last bead of row 3, the one standing up at this end.
-const rowFourBead: SketchBead = { at: bandBead(ROW_BAND, 0, 3), color: 'this-one' }
-const b1Hole = holeOf(b1.at)
-const rowFourNeedle = threaded(right(r3c)[1]!, heading(30))
-/** Row 3 again, with the new bead now the one the text is about. */
-const rowThreeDone: SketchBead[] = rowThree.map((bead) => ({ ...bead, color: 'second' }))
-const [d3a, d3b, d3c] = rowThreeDone as [SketchBead, SketchBead, SketchBead]
+// Row 4: no step-up. Pick up a bead and go back through the last bead of row 3, and so on through every bead of row 3.
+const four = bandRows(ROW_BAND, [0, 1, 2, 3], (_, half) => (half === 3 ? 'second' : 'base'))
+const rowThreeWoven = four.row(2, 'left')
+const rowFour = four.row(3, 'right')
+const rowFourNeedle = threaded(right(rowFour.at(-1)!)[1]!, heading(84))
 
 const PEYOTE_ROW_FOUR = finished({
-  width: 460,
-  height: 192,
+  width: 352,
+  height: 244,
   seed: 301,
-  back: [
-    {
-      kind: 'thread',
-      points: path(ROW_THREE_THREAD, { x: b1Hole.x - 28, y: b1Hole.y - 12 }, right(rowFourBead), right(r3c), rowFourNeedle.approach),
-    },
-  ],
-  beads: [rowStop, ...rowsOneTwo, ...rowThreeDone, rowFourBead],
+  back: [tail, { kind: 'thread', points: path(right(rowStop), four.string.flatMap(right), turn(four.string.at(-1)!, 'right'), rowThreeWoven.flatMap(left)) }],
+  beads: [rowStop, ...four.beads],
+  over: [{ kind: 'thread', wobble: 0.6, points: path(outOf(rowThreeWoven.at(-1)!, 'left'), turn(rowThreeWoven.at(-1)!, 'left'), rowFour.flatMap(right), rowFourNeedle.solid) }, rowFourNeedle.long],
   front: rowFourNeedle.strokes,
-  // Rows 1 to 3 as before (loops 1 and 2), then loop 3: pick up 10 and go through 9, row 3's last bead.
+  // Rows 1 to 3 as before (loops 1 and 2), then loop 3: pick up 10, go through 9, pick up 11, through 8, and so on.
   loops: [
-    { beads: rowsOneTwo, direction: 'right' },
-    { beads: [d3a, b5, d3b, b3, d3c, b1], direction: 'left' },
-    { beads: [rowFourBead, d3c], direction: 'right' },
+    { beads: four.string, direction: 'right' },
+    { beads: rowThreeWoven, direction: 'left' },
+    { beads: rowFour, direction: 'right' },
+  ],
+})
+
+/** Inside a bead's outline, where one will go. */
+function gapAt(at: Point): SketchStroke {
+  const { width, height, inset } = DELICA_BOX
+  const [l, t, r, b] = [at.x + inset + 2, at.y + inset + 2, at.x + width - inset - 2, at.y + height - inset - 2]
+  return {
+    kind: 'gap',
+    points: [
+      { x: l + 6, y: t }, { x: r - 6, y: t }, { x: r, y: t + 6 }, { x: r, y: b - 6 },
+      { x: r - 6, y: b }, { x: l + 6, y: b }, { x: l, y: b - 6 }, { x: l, y: t + 6 },
+    ],
+  }
+}
+
+// Where row 4 goes: the low places between the beads of row 3.
+const GAPS_BAND = { x: 24, y: 76 }
+const gaps = bandRows(GAPS_BAND, [0, 1, 2], (_, half) => (half === 2 ? 'second' : 'base'))
+
+const PEYOTE_GAPS = finished({
+  width: 322,
+  height: 134,
+  seed: 1001,
+  back: [{ kind: 'thread', points: path(gaps.string.flatMap(right), turn(gaps.string.at(-1)!, 'right'), gaps.row(2, 'left').flatMap(left)) }],
+  beads: gaps.beads,
+  over: [],
+  front: [0, 2, 4].map((column) => gapAt(bandBead(GAPS_BAND, column, 3))),
+})
+
+// The first string again, a second needle through every other bead from the last one strung: they go down to row 1, the
+// others stand up, and row 3's places show between them.
+const HELD_BAND = { x: 20, y: 72 }
+const held = bandRows(HELD_BAND, [0, 1], () => 'base')
+/** Under bead 1, so the needle's empty eye has room past the working thread. */
+const heldStop: SketchBead = { at: { x: HELD_BAND.x, y: HELD_BAND.y + 46 }, color: 'this-one' }
+const [heldFirst, heldLast] = [right(held.string[0]!)[0]!, right(held.string.at(-1)!)[1]!]
+const heldStopHole = holeOf(heldStop.at)
+
+const PEYOTE_SECOND_NEEDLE = finished({
+  width: 354,
+  height: 184,
+  seed: 1051,
+  back: [
+    longThread([{ x: heldStopHole.x + 72, y: heldStopHole.y + 14 }, { x: heldStopHole.x + 46, y: heldStopHole.y + 3 }, left(heldStop)[0]!]),
+    { kind: 'thread', points: path(left(heldStop), { x: HELD_BAND.x - 10, y: heldStopHole.y - 20 }, { x: HELD_BAND.x - 11, y: heldFirst.y + 22 }, held.string.flatMap(right), turn(held.string.at(-1)!, 'right')) },
+    longThread([turn(held.string.at(-1)!, 'right'), { x: heldLast.x + 13, y: heldLast.y - 50 }, { x: heldLast.x + 9, y: heldLast.y - 88 }]),
+  ],
+  beads: [heldStop, ...held.beads],
+  over: [],
+  front: [...[1, 3, 5].map((column) => gapAt(bandBead(HELD_BAND, column, 2))), ...bareNeedle({ x: 350, y: HELD_BAND.y + HOLE.y }, heading(180), 328)],
+  loops: [{ beads: held.string, direction: 'right' }],
+  // The high beads: the needle runs along their lower edge.
+  midNumbered: held.string.filter((_, column) => column % 2 === 0),
+})
+
+// An odd count, seven wide: row 3 ends on a bead with none beside it to go through, so the needle goes round the thread
+// at the edge and back through that bead.
+
+/** Above the first pass, clear of the number under it. */
+const BACK_THROUGH = 12
+const backThrough = (bead: SketchBead) => right(bead).map(({ x, y }) => ({ x, y: y - BACK_THROUGH }))
+
+const ODD_BAND = { x: 28, y: 150 }
+const oddThree = bandRows(ODD_BAND, [0, 1, 2], (_, half) => (half === 2 ? 'second' : 'base'), 7)
+const oddRowThree = oddThree.row(2, 'left')
+const oddLast = oddRowThree.at(-1)!
+/** Under the band's first bead, to keep the Drawing as narrow as a phone. */
+const oddStop: SketchBead = { at: { x: ODD_BAND.x, y: ODD_BAND.y + 58 }, color: 'this-one' }
+const oddNeedle = threaded(backThrough(oddLast)[1]!, heading(40))
+const edge = (x: number, y: number): Point => ({ x: ODD_BAND.x + x, y: ODD_BAND.y + y })
+const oddTail = path(left(oddStop)[1]!, edge(-10, 74), edge(-13, 54), edge(-11, 36), edge(-4, 27), right(oddThree.string[0]!)[0]!)
+/** Round the right edge, less far than `turn`. */
+const oddTurn = (bead: SketchBead): Point => ({ x: holeOf(bead.at).x + 25, y: holeOf(bead.at).y - 14 })
+
+const PEYOTE_ODD_ROW_THREE = finished({
+  width: 354,
+  height: 268,
+  seed: 1101,
+  back: [
+    longThread([{ x: oddStop.at.x + 96, y: holeOf(oddStop.at).y + 20 }, { x: oddStop.at.x + 66, y: holeOf(oddStop.at).y + 6 }, left(oddStop)[0]!]),
+    { kind: 'thread', points: path(left(oddStop), oddTail.slice(1), oddThree.string.flatMap(right)) },
+  ],
+  beads: [oddStop, ...oddThree.beads],
+  over: [
+    // Down behind the tail, and up in front of it.
+    { kind: 'thread', wobble: 0.6, points: path(outOf(oddThree.string.at(-1)!, 'right'), oddTurn(oddThree.string.at(-1)!), oddRowThree.flatMap(left), edge(-9, -14), edge(-19, 8), edge(-20, 30), edge(-13, 43)) },
+    { kind: 'thread', wobble: 0.3, points: oddTail.slice(1) },
+    { kind: 'thread', wobble: 0.3, points: path(edge(-13, 43), edge(-4, 40), edge(-2, 18), edge(-6, -8), edge(-6, -26), backThrough(oddLast), oddNeedle.solid) },
+    oddNeedle.long,
+  ],
+  front: oddNeedle.strokes,
+  // Loop 1 strings rows 1 and 2 (1 to 7); loop 2 picks up 8, skips 7, goes through 6, and so on to 11.
+  loops: [
+    { beads: oddThree.string, direction: 'right' },
+    { beads: oddRowThree, direction: 'left' },
+  ],
+})
+
+// Row 4 back to the right: three beads into three gaps, and the plain turn at its end.
+const ODD_FOUR_BAND = { x: 20, y: 190 }
+const oddFour = bandRows(ODD_FOUR_BAND, [0, 1, 2, 3], (_, half) => (half === 3 ? 'second' : 'base'), 7)
+const fourThree = oddFour.row(2, 'left')
+const oddRowFour = oddFour.row(3, 'right').slice(1)
+const oddFourNeedle = threaded(right(oddRowFour.at(-1)!)[1]!, heading(88))
+
+const PEYOTE_ODD_ROW_FOUR = finished({
+  width: 354,
+  height: 250,
+  seed: 1201,
+  back: [{ kind: 'thread', points: path(oddFour.string.flatMap(right), oddTurn(oddFour.string.at(-1)!), fourThree.flatMap(left), { x: ODD_FOUR_BAND.x - 9, y: ODD_FOUR_BAND.y - 8 }, { x: ODD_FOUR_BAND.x - 4, y: ODD_FOUR_BAND.y + 26 }) }],
+  beads: oddFour.beads,
+  over: [{ kind: 'thread', wobble: 0.6, points: path(outOf(fourThree.at(-1)!, 'right'), oddRowFour.flatMap(right), oddFourNeedle.solid) }, oddFourNeedle.long],
+  front: oddFourNeedle.strokes,
+  // Row 3's own beads (8 to 11), then row 4: pick up 12, go through 10, and so on to 14 and 8.
+  firstNumber: 8,
+  loops: [
+    { beads: fourThree.filter((bead) => bead.at.y === bandBead(ODD_FOUR_BAND, 0, 2).y), direction: 'left' },
+    { beads: oddRowFour, direction: 'right' },
+  ],
+})
+
+// Every odd row after: the same turn, round the thread the last one left at the edge.
+const EDGE_BAND = { x: 28, y: 197 }
+const oddFive = bandRows(EDGE_BAND, [0, 1, 2, 3, 4], (_, half) => (half === 4 ? 'second' : 'base'), 7)
+const [fiveThree, fiveFour, rowFive] = [oddFive.row(2, 'left'), oddFive.row(3, 'right'), oddFive.row(4, 'left')]
+const fiveLast = rowFive.at(-1)!
+const fiveNeedle = threaded(backThrough(fiveLast)[1]!, heading(40))
+const side = (x: number, y: number): Point => ({ x: EDGE_BAND.x + x, y: EDGE_BAND.y + y })
+/** The thread row 3's turn left at the edge, out of its last bead, down to the tail and back. */
+const edgeThread = [side(-5, -14), side(-11, 2), side(-9, 20), side(-3, 26)]
+
+const PEYOTE_ODD_EDGE = finished({
+  width: 354,
+  height: 256,
+  seed: 1151,
+  back: [{ kind: 'thread', points: path(oddFive.string.flatMap(right), oddTurn(oddFive.string.at(-1)!), fiveThree.flatMap(left), edgeThread, side(-1, 6), side(-2, -12), fiveFour.flatMap(right)) }],
+  beads: oddFive.beads,
+  over: [
+    { kind: 'thread', wobble: 0.6, points: path(outOf(fiveFour.at(-1)!, 'right'), oddTurn(fiveFour.at(-1)!), rowFive.flatMap(left), side(-9, -60), side(-20, -40), side(-22, -14), side(-15, 0)) },
+    { kind: 'thread', wobble: 0.3, points: path(outOf(fiveThree.at(-1)!, 'left'), edgeThread) },
+    { kind: 'thread', wobble: 0.3, points: path(side(-15, 0), side(-4, -4), side(-2, -28), side(-6, -54), side(-6, -72), backThrough(fiveLast), fiveNeedle.solid) },
+    fiveNeedle.long,
+  ],
+  front: fiveNeedle.strokes,
+  // Row 4's own beads (12 to 14), then row 5: pick up 15, go through 14, and so on to 18.
+  firstNumber: 12,
+  loops: [
+    { beads: fiveFour.filter((bead) => bead.at.y === bandBead(EDGE_BAND, 1, 3).y), direction: 'right' },
+    { beads: rowFive, direction: 'left' },
   ],
 })
 
@@ -599,9 +850,16 @@ const SLIDE_CLASP = finished({
 
 /** By their `::drawing[name]`. */
 export const BEAD_SKETCHES = {
+  'peyote-band-start': PEYOTE_BAND_START,
+  'peyote-stop-bead': PEYOTE_STOP_BEAD,
   'peyote-first-string': PEYOTE_FIRST_STRING,
   'peyote-row-three': PEYOTE_ROW_THREE,
+  'peyote-gaps': PEYOTE_GAPS,
   'peyote-row-four': PEYOTE_ROW_FOUR,
+  'peyote-second-needle': PEYOTE_SECOND_NEEDLE,
+  'peyote-odd-row-three': PEYOTE_ODD_ROW_THREE,
+  'peyote-odd-row-four': PEYOTE_ODD_ROW_FOUR,
+  'peyote-odd-edge': PEYOTE_ODD_EDGE,
   'peyote-next-bead': PEYOTE_NEXT_BEAD,
   'peyote-zip': PEYOTE_ZIP,
   'weave-in-tail': WEAVE_IN_TAIL,
