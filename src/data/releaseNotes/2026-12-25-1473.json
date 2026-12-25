@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-25",
+  "kind": "changed",
+  "line": {
+    "en": "Replace color dims every bead that stays the same and shows a color on the others as you point at it, before you choose",
+    "ru": "«Заменить цвет» приглушает бисер, который не изменится, а на остальном показывает цвет под указателем ещё до выбора",
+    "uk": "«Замінити колір» приглушує бісер, який не зміниться, а на решті показує колір під вказівником ще до вибору",
+    "be": "«Замяніць колер» прыглушае бісер, які не зменіцца, а на астатнім паказвае колер пад указальнікам яшчэ да выбару",
+    "zh": "“替换颜色”会让不变的珠子变淡，指向某种颜色时，先在其余珠子上显示效果，再由你决定",
+    "es": "Reemplazar color atenúa las cuentas que no cambian y muestra en las demás el color que señalas, antes de elegirlo",
+    "pl": "„Zamień kolor” przygasza koraliki, które się nie zmienią, a na pozostałych pokazuje wskazany kolor, zanim go wybierzesz"
+  }
+}

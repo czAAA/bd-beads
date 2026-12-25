@@ -3,6 +3,7 @@ import { nextTick } from 'vue'
 import { deleteAll } from '../../domain/drawing'
 import { rowMarksOn, withRowMarks } from '../../domain/layerRecord'
 import { addedColorId } from '../../domain/palette'
+import { frameIdIn } from '../../testUtils/frameId'
 import { NEW, OLD, replaceColorHarness, TEAL } from '../../testUtils/replaceColorHarness'
 
 function setup(options?: Parameters<typeof replaceColorHarness>[0]) {
@@ -176,5 +177,68 @@ describe('replacing the colors of a Selection (ticket 1471)', () => {
     expect(replacing.value).toBeUndefined()
     openSelection({ top: 1, left: 0, rows: 1, columns: 3 })
     expect(replacing.value).toBeUndefined()
+  })
+})
+
+describe('showing a color before it is chosen (ticket 1473)', () => {
+  const selection = { top: 0, left: 0, rows: 1, columns: 3 }
+  /** What stands out on the Canvas. */
+  const standing = (flow: ReturnType<typeof setup>) => flow.look.value?.beads.get(flow.start.layers[0].id)
+
+  it('dims the beads that stay from opening to a press, and again when the old color is pressed', () => {
+    const flow = setup()
+    expect(flow.look.value).toBeUndefined()
+    flow.open(OLD, 'edit-palette')
+    expect(flow.look.value).toMatchObject({ dims: true, shown: undefined })
+    expect(standing(flow)).toEqual({ 0: { 0: OLD, 1: OLD } })
+    flow.choose(NEW)
+    expect(flow.look.value).toBeUndefined()
+    flow.choose(OLD)
+    expect(flow.look.value).toMatchObject({ dims: true })
+    flow.close()
+    expect(flow.look.value).toBeUndefined()
+  })
+
+  it('shows the color pointed at with its letter, after a press too, and edits nothing', () => {
+    const flow = setup()
+    flow.preview(TEAL)
+    expect(flow.look.value).toBeUndefined()
+    flow.open(OLD, 'edit-palette')
+    flow.preview(NEW)
+    expect(flow.look.value).toMatchObject({ dims: true, shown: { hex: NEW, letter: 'C' } })
+    expect(flow.harness.project).toEqual(flow.start)
+    expect(flow.harness.history.canUndo.value).toBe(false)
+    flow.preview()
+    expect(flow.look.value?.shown).toBeUndefined()
+
+    flow.choose(NEW)
+    flow.preview(TEAL)
+    expect(flow.look.value).toMatchObject({ dims: true, shown: { hex: TEAL } })
+    expect(standing(flow)).toEqual({ 0: { 0: OLD, 1: OLD } })
+    flow.choose(TEAL)
+    expect(flow.look.value).toBeUndefined()
+  })
+
+  it("dims all but the Selection's color that is chosen, after a press on all of them too", () => {
+    const flow = setup()
+    flow.openSelection(selection)
+    expect(standing(flow)).toEqual({ 0: { 0: OLD, 1: OLD, 2: TEAL } })
+    flow.choose(NEW)
+    flow.narrow(TEAL)
+    expect(standing(flow)).toEqual({ 0: { 2: TEAL } })
+    flow.choose(OLD)
+    flow.narrow(TEAL)
+    expect(flow.look.value).toBeUndefined()
+  })
+
+  it("traces a pointed row's beads without the dim, only while the menu is closed", () => {
+    const flow = setup({ framed: { 0: { 0: OLD } } })
+    flow.trace(OLD, { frame: frameIdIn(flow.start) })
+    expect(flow.look.value).toMatchObject({ dims: false })
+    expect(standing(flow)).toEqual({})
+    flow.open(OLD, 'colors-used')
+    flow.trace(TEAL)
+    flow.close()
+    expect(flow.look.value).toBeUndefined()
   })
 })

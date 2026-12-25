@@ -1,17 +1,16 @@
 import type { LayoutPoint } from '../domain/frameLayout'
 import type { FrameRef } from '../domain/grid'
-import type { Weave } from '../domain/weave'
 import { frameById } from '../domain/layerRecord'
 import { frameWeave } from '../domain/layerWeave'
 import { rowProgressOf } from '../domain/rowProgress'
-import { boxLoop, cutCorners, grownLoop, outlineOf, type Loop } from './areaOutline'
+import { boxLoop, type Loop } from './areaOutline'
+import { beadAreaOf, loopsOf, type BeadArea } from './beadArea'
 import { type DrawingContext, type ProjectTheme } from './beadLook'
 import { drawsDraft } from './draftRenderer'
-import { casterGrowth, drawnCornerOf, folded, inLayer, passCells, raisedBy, turnedCornerOf, type PassCell, type Turn } from './passCells'
+import { casterGrowth, passCells } from './passCells'
 import { lookSideOf } from './pieceGround'
 import type { DrawnProject } from './projectRenderer'
 import { geometryDrawnAlone, type Space } from './space'
-import { joinedTouching } from './touchingCells'
 
 // A hard shadow under the current pass, drawn by the overlay, and a blurred one round and below the rows marked done,
 // drawn with the Frame's beads.
@@ -77,19 +76,10 @@ function traceLoops(context: DrawingContext, loops: readonly Loop[], dx = 0, dy 
   }
 }
 
-/** The outline round it on a grid, upright or turned; a Custom frame's beads lie at their panels' angles and have no
- * simple outline, so its beads one by one. */
-interface DoneArea {
-  outline: Loop[]
-  beads: TurnedCell[]
-}
-
-type TurnedCell = PassCell & { turned: Turn }
-
 /** Kept while a Frame's sheet, place and pointer stay: a pan draws the Frame again and must not walk its done beads. */
-const doneAreas = new Map<FrameRef, { key: string; area: DoneArea }>()
+const doneAreas = new Map<FrameRef, { key: string; area: BeadArea }>()
 
-function doneAreaOf(project: DrawnProject, space: Space, ref: FrameRef): DoneArea | undefined {
+function doneAreaOf(project: DrawnProject, space: Space, ref: FrameRef): BeadArea | undefined {
   const done = rowProgressOf(project, ref)
   if (done <= 0) return undefined
   const { beads: _beads, centre: _centre, ...sheet } = frameById(project, ref) ?? {}
@@ -97,27 +87,9 @@ function doneAreaOf(project: DrawnProject, space: Space, ref: FrameRef): DoneAre
   const kept = doneAreas.get(ref)
   if (kept?.key === key) return kept.area
   const passes = Array.from({ length: done }, (_, pass) => pass)
-  const cells = passCells(project, space, geometryDrawnAlone(project, ref), passes, ref).map(folded)
-  // Color plays no part in the shape; joined into lines first, the outline is traced from far fewer boxes.
-  const upright = joinedTouching(cells.filter((cell) => !cell.turned).map((cell) => ({ ...cell, color: null })))
-  const area = { outline: outlineOf(upright), beads: cells.filter((cell): cell is TurnedCell => !!cell.turned) }
+  const area = beadAreaOf(passCells(project, space, geometryDrawnAlone(project, ref), passes, ref))
   doneAreas.set(ref, { key, area })
   return area
-}
-
-/** `by` px larger on every side, its corners cut for the bead drawn there, turned in its points. */
-function beadLoop(bead: TurnedCell, by: number, theme: ProjectTheme): Loop {
-  const grown = raisedBy(bead, by)
-  return inLayer(grown.turned, cutCorners(boxLoop(grown), turnedCornerOf(grown, theme)))
-}
-
-/** `by` px larger than its beads' boxes, each corner cut for the one drawn there. */
-function loopsOf({ outline, beads }: DoneArea, by: number, weave: Weave, theme: ProjectTheme): Loop[] {
-  const corner = drawnCornerOf(weave, by, theme)
-  return [
-    ...outline.map((loop) => cutCorners(grownLoop(loop, by), corner)),
-    ...beads.map((bead) => beadLoop(bead, by, theme)),
-  ]
 }
 
 /** Drawn over the Frame's beads, whose px are `scale` of the context's: cut to outside the done area's outline, so

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import type { ReplaceColorFlow, ReplaceOpener } from '../../composables/palette/useReplaceColorFlow'
 import { fillBlanks } from '../../domain/fillBlanks'
@@ -42,6 +42,35 @@ describe('ReplaceColorStrip (ticket 1470)', () => {
     await press(OLD)
     expect(canvas()).toEqual({ 0: { 0: OLD, 1: OLD, 2: TEAL } })
     expect(wrapper.find('[data-testid="palette-swatch-undo"]').exists()).toBe(false)
+  })
+
+  it('shows a color a mouse is over until it leaves, or a press gives it to the beads, and none under a finger (ticket 1473)', async () => {
+    const { flow, color, press, canvas } = mountStrip()
+    await color(TEAL).trigger('pointerenter', { pointerType: 'touch' })
+    expect(flow.look.value?.shown).toBeUndefined()
+    await color(TEAL).trigger('pointerenter', { pointerType: 'mouse' })
+    expect(flow.look.value?.shown?.hex).toBe(TEAL)
+    expect(canvas()).toEqual({ 0: { 0: OLD, 1: OLD, 2: TEAL } })
+    await color(TEAL).trigger('pointerleave')
+    expect(flow.look.value).toMatchObject({ dims: true, shown: undefined })
+    await color(TEAL).trigger('pointerenter', { pointerType: 'mouse' })
+    await press(TEAL)
+    expect(flow.look.value).toBeUndefined()
+  })
+
+  it("shows a color the keyboard's focus reaches until it moves on, and none a press focused (ticket 1473)", () => {
+    const { flow, color } = mountStrip()
+    const swatch = color(TEAL).element as HTMLElement
+    const matches = vi.spyOn(swatch, 'matches')
+    matches.mockReturnValue(false)
+    swatch.focus()
+    expect(flow.look.value?.shown).toBeUndefined()
+    swatch.blur()
+    matches.mockReturnValue(true)
+    swatch.focus()
+    expect(flow.look.value?.shown?.hex).toBe(TEAL)
+    swatch.blur()
+    expect(flow.look.value).toMatchObject({ dims: true, shown: undefined })
   })
 
   it('takes a color the Palette lacks from the hex field of Search more, which joins the row', async () => {

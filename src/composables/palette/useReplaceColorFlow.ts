@@ -1,11 +1,12 @@
-import { inject, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
+import { computed, inject, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
 import type { FrameId } from '../../domain/grid'
 import { sameLayers } from '../../domain/layerBeads'
 import { projectPalette, type Palette, type PaletteCode, type PaletteColor } from '../../domain/palette'
 import { samePalette } from '../../domain/paletteEdits'
 import type { Project } from '../../domain/project'
 import type { ColorCount } from '../../domain/colorBeads'
-import { colorsInScope, replaceColors, type NewColor, type ReplaceScope } from '../../domain/replaceColor'
+import { beadsOfColors, colorsInScope, replacementShown, replaceColors, type NewColor, type ReplaceLook, type ReplaceScope } from '../../domain/replaceColor'
+import type { BeadMap } from '../../domain/canvas'
 import type { Selection } from '../../domain/selection'
 import type { SwatchLetters } from '../../domain/swatchLetters'
 import { plural } from '../../i18n/plural'
@@ -37,6 +38,10 @@ export interface Replacing {
   color?: PaletteColor
   /** The beads a press changes. */
   count: number
+  /** Those beads, by layer id. */
+  beads: ReadonlyMap<string, BeadMap>
+  /** A press has given them another color: they are shown as they are, to judge it. */
+  pressed: boolean
   /** What those beads wear now: `color` until another is chosen, none where they differ. */
   worn?: PaletteColor
   offered: Palette
@@ -79,29 +84,63 @@ export function useReplaceColorFlow(deps: ReplaceColorFlowDeps) {
     landed = project
     // Only a color that leaves the Palette takes the painting color with it.
     painting = scope === 'project' && deps.selectedColorId.value === colors[0]!.color.id
-    replacing.value = narrowed({ scope, opener, before: project, colors, count: 0, offered, letters: project.paletteLetters ?? {}, given: new Map() }, colors.length === 1 ? colors[0]!.color : undefined)
+    replacing.value = narrowed({ scope, opener, before: project, colors, count: 0, beads: new Map(), pressed: false, offered, letters: project.paletteLetters ?? {}, given: new Map() }, colors.length === 1 ? colors[0]!.color : undefined)
   }
 
   /** Has a press replace one of the Selection's colors, or all of them again. */
   function narrow(hex?: string) {
     const now = replacing.value
-    if (now) replacing.value = narrowed(now, now.colors.find(({ color }) => color.hex === hex)?.color)
+    const color = now?.colors.find((each) => each.color.hex === hex)?.color
+    if (now && color !== now.color) replacing.value = narrowed(now, color)
   }
+
+  /** What a press of this color gives, once the visit holds it. */
+  function givenWith(now: Replacing, hex: string, code?: PaletteCode): Map<string, NewColor> {
+    // A color this visit brought isn't in the Palette it starts from again, so its code comes along.
+    const offered = now.offered.byHex(hex)
+    const to = { hex, code: code ?? (offered?.code && offered.catalog ? { catalog: offered.catalog, code: offered.code } : undefined) }
+    return new Map([...now.given, ...chosenOf(now).map(({ color }) => [color.hex, to] as const)])
+  }
+
+  const previewed = shallowRef<{ hex: string; code?: PaletteCode }>()
+  function preview(hex?: string, code?: PaletteCode) {
+    previewed.value = replacing.value && hex ? { hex, code } : undefined
+  }
+
+  /** The row pointed at in a list of colors, while the menu is closed. */
+  const traced = shallowRef<{ hex: string; scope: ReplaceScope }>()
+  function trace(hex?: string, scope: ReplaceScope = 'project') {
+    traced.value = !replacing.value && hex ? { hex, scope } : undefined
+  }
+
+  // A press, another choice or the menu's end takes both away.
+  watch(replacing, () => (previewed.value = traced.value = undefined), { flush: 'sync' })
+
+  const previewShown = computed(() => {
+    const [now, to] = [replacing.value, previewed.value]
+    return now && to && replacementShown(now.before, givenWith(now, to.hex, to.code), chosenOf(now)[0]!.color.hex)
+  })
+  const tracedBeads = computed(() => {
+    const [project, row] = [deps.currentProject(), traced.value]
+    return project && row && beadsOfColors(project, new Set([row.hex]), row.scope)
+  })
+  /** How the beads are drawn meanwhile, in the editor alone; none while they are drawn as they are. */
+  const look = computed<ReplaceLook | undefined>(() => {
+    const now = replacing.value
+    if (!now) return tracedBeads.value && { beads: tracedBeads.value, dims: false }
+    return now.pressed && !previewShown.value ? undefined : { beads: now.beads, shown: previewShown.value, dims: true }
+  })
 
   function choose(hex: string, code?: PaletteCode) {
     const now = replacing.value
     const project = deps.currentProject()
     if (!now || !project) return
-    // A color this visit brought isn't in the Palette it starts from again, so its code comes along.
-    const offered = now.offered.byHex(hex)
-    const to = { hex, code: code ?? (offered?.code && offered.catalog ? { catalog: offered.catalog, code: offered.code } : undefined) }
-    const given = new Map(now.given)
-    for (const { color } of now.color ? [{ color: now.color }] : now.colors) given.set(color.hex, to)
+    const given = givenWith(now, hex, code)
     const made = replaceColors(project, now.before, given, now.scope)
     landed = made.project
     if (deps.holdExempt(() => made.project).kind !== 'applied') return
     landed = deps.currentProject()
-    const next = narrowed({ ...now, given: new Map([...given].map(([from, each]) => [from, { ...each, hex: made.worn.get(from) ?? from }])), offered: made.offered, letters: made.letters }, now.color)
+    const next = pressedOn({ ...now, given: new Map([...given].map(([from, each]) => [from, { ...each, hex: made.worn.get(from) ?? from }])), offered: made.offered, letters: made.letters })
     replacing.value = next
     if (!painting || !next.worn || !now.color) return
     if (next.worn.id !== now.color.id) partners.set(next.worn.id, now.color.id).set(now.color.id, next.worn.id)
@@ -148,7 +187,7 @@ export function useReplaceColorFlow(deps: ReplaceColorFlowDeps) {
   /** Where the menu stands, in px from the screen's top, for a panel that ends above it. */
   const menuTop = shallowRef<number>()
 
-  return { replacing, open, openSelection, narrow, choose, close, menuTop }
+  return { replacing, open, openSelection, narrow, choose, close, menuTop, preview, trace, look }
 }
 
 /** The visit a list of colors opened, which its rows show until it closes: Colors used, or one Frame's Beads needed. */
@@ -161,10 +200,23 @@ export function replacingFrom(flow: ReplaceColorFlow | undefined, scope: 'projec
 const beadsOf = (colors: Replacing['colors']) => colors.reduce((sum, { count }) => sum + count, 0)
 const wornHex = ({ given }: Pick<Replacing, 'given'>, color: PaletteColor) => given.get(color.hex)?.hex ?? color.hex
 
+const chosenOf = ({ color, colors }: Pick<Replacing, 'color' | 'colors'>) => (color ? colors.filter((each) => each.color.id === color.id) : colors)
+
 function narrowed(now: Replacing, color: PaletteColor | undefined): Replacing {
-  const chosen = color ? now.colors.filter((each) => each.color.id === color.id) : now.colors
+  const chosen = chosenOf({ ...now, color })
+  const beads = beadsOfColors(now.before, new Set(chosen.map((each) => each.color.hex)), now.scope)
+  return { ...now, color, count: beadsOf(chosen), beads, pressed: false, worn: wornBy(now, chosen) }
+}
+
+/** Pressing the old color again is as before a press. */
+function pressedOn(now: Replacing): Replacing {
+  const chosen = chosenOf(now)
+  return { ...now, pressed: chosen.some(({ color }) => wornHex(now, color) !== color.hex), worn: wornBy(now, chosen) }
+}
+
+function wornBy(now: Replacing, chosen: Replacing['colors']): PaletteColor | undefined {
   const worn = new Set(chosen.map((each) => wornHex(now, each.color)))
-  return { ...now, color, count: beadsOf(chosen), worn: worn.size === 1 ? now.offered.byHex([...worn][0]!) : undefined }
+  return worn.size === 1 ? now.offered.byHex([...worn][0]!) : undefined
 }
 
 export type ReplaceColorFlow = ReturnType<typeof useReplaceColorFlow>

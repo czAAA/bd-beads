@@ -11,6 +11,7 @@ import type { Rotation } from '../../domain/grid'
 import { placedFrame } from '../../domain/layerWeave'
 import { rowProgressOn } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
+import type { ReplaceLook } from '../../domain/replaceColor'
 import type { TablePoint } from '../../domain/table'
 import { selectionFrame, selectionLayer, type PasteStamp, type Selection } from '../../domain/selection'
 import { toolCapabilities, type ToolCapabilities } from '../../domain/tool'
@@ -45,6 +46,7 @@ import { placeFrame, type MirrorSetting } from '../../domain/mirror'
 import { useSurfacePointer, type SurfacePointerEvents } from './surface/useSurfacePointer'
 import { useRowMotion } from './surface/useRowMotion'
 import { useFrameTurn } from './surface/useFrameTurn'
+import { useLookFade } from './surface/useLookFade'
 import type { RowPress } from '../../composables/project/useRowOps'
 import PatternDone from './PatternDone.vue'
 import { loadCatalogWhen, useBeadColorsList } from '../../composables/palette/useBeadColors'
@@ -113,6 +115,8 @@ const props = withDefaults(defineProps<{
   /** Only the Frame the surface draws as its own plays the turn. */
   frameTurned?: FrameId
   reference?: DrawnReference
+  /** While a color is about to be replaced, or traced from a list's row. */
+  replaceLook?: ReplaceLook
   /** Absent, no hold is timed. */
   holdOpens?: boolean
   /** Counts the holds a pinch has ended: each stops the hold being timed. */
@@ -150,6 +154,7 @@ const fadeEl = ref<HTMLCanvasElement>()
 const turnEl = ref<HTMLCanvasElement>()
 const standInEl = ref<HTMLCanvasElement>()
 const carryEl = ref<HTMLCanvasElement>()
+const lookEl = ref<HTMLCanvasElement>()
 
 /** In the surface's own px: the canvases are exactly this big. */
 const size = ref({ width: 0, height: 0 })
@@ -572,8 +577,15 @@ const frameTurn = useFrameTurn({
 })
 const showFinished = computed(() => pointer.showFinished.value || rowMotion.finishedRestored.value)
 const reference = toRef(() => props.reference)
+const { stage: lookFade } = useLookFade({
+  look: () => props.replaceLook,
+  beads: baseEl, overlay: overlayEl, copy: lookEl, size: layerSize,
+  view: () => [props.zoom, props.scroll.x, props.scroll.y, layerSize.value.width, layerSize.value.height, props.twist].join(),
+})
+/** An outline alone changes no bead, so the beads are not drawn again for it. */
+const dimmingLook = computed(() => (props.replaceLook?.dims ? props.replaceLook : undefined))
 // One surface holds the Canvas and every Frame: once it is drawn, every bead in view is.
-useBeadLayer({ props: canvasLayer.props, canvas: baseEl, standIn: standInEl, size: layerSize, space, theme, frameTheme, showFinished, marksShown, oncePerFrame, onDrawn: () => emit('drawn'), reference, others: canvasLayer.others })
+useBeadLayer({ props: canvasLayer.props, canvas: baseEl, standIn: standInEl, size: layerSize, space, theme, frameTheme, showFinished, marksShown, oncePerFrame, onDrawn: () => emit('drawn'), reference, replaceLook: dimmingLook, others: canvasLayer.others })
 useCarryLayer({ props: canvasLayer.props, canvas: carryEl, size: layerSize, space, surface: layerSurface, theme, frameTheme, carried: () => props.carriedPiece, oncePerFrame })
 watch(layerSurface, (view) => emit('surface-view', view), { immediate: true, flush: 'post' })
 const overlayDeps = {
@@ -674,6 +686,8 @@ onBeforeUnmount(() => {
       <!-- The Frame as it was, turning a quarter over the Frame drawn turned. -->
       <canvas v-show="frameTurn.turning.value" ref="turnEl" class="project-surface__canvas" data-testid="project-surface-turn" aria-hidden="true" />
       <canvas ref="overlayEl" class="project-surface__canvas" data-testid="project-surface-overlay" />
+      <!-- All as it was before Replace color dimmed the beads, or stopped, fading out over the change. -->
+      <canvas v-show="lookFade" ref="lookEl" class="project-surface__canvas" :class="{ 'project-surface__canvas--leaving': lookFade === 'leaving' }" data-testid="project-surface-look" aria-hidden="true" />
       <PatternDone v-if="patternDoneAt" :key="patternDoneAt.id" :sheet="patternDoneAt.sheet" :frame="patternDoneAt.frame" :stars="patternDoneAt.stars" />
     </div>
     <img
@@ -792,5 +806,10 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.project-surface__canvas--leaving {
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
 }
 </style>

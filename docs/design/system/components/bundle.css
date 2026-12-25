@@ -145,6 +145,10 @@
   --replace-columns: minmax(0, 1fr) 56px 4.5rem; /* FoundColorRow card: the columns outside Convert image: the color, its beads, Replace. */
   --replace-columns-narrow: minmax(0, 1fr) max-content 1.875rem; /* FoundColorRow card: the same in a table under 360px wide. */
   --replace-band-row-min: 13rem; /* BeadsNeeded card: the narrowest row in the expanded sheet's bottom band, three across. */
+  --replace-dim-opacity: 0.22; /* ReplaceColor card: a bead that would not change, over the Canvas's background. */
+  --replace-dim-row-mark: 0.3; /* ReplaceColor card: the current row's line meanwhile. */
+  --replace-outline-width: 2px; /* ReplaceColor card: `bead-outline` round the beads that would change, inside their edge. */
+  --replace-outline-case: 1px; /* ReplaceColor card: the `canvas` line directly inside it. */
   --feedback-message-height: 7.5rem; /* FeedbackSheet card: the Message field's starting height, about five lines. */
   --feedback-note-height: 4.5rem; /* FeedbackSheet card: the Note field's starting height, about three lines. */
   --feedback-screenshot-preview: 3.5rem; /* FeedbackSheet card (ticket 1180): the attached screenshot's thumbnail, square. */

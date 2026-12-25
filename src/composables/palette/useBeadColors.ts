@@ -129,6 +129,8 @@ export type BeadColorsList = ReturnType<typeof catalogList> & {
   report?: (highlighted?: { code: string; hex: string }) => void
   /** Gives beads the color, whether the Palette holds it or not, in place of `add` and `remove` (the Replace color menu). */
   choose?: (hex: string, code: string) => void
+  /** Called with nothing once no row is pointed at. */
+  preview?: (hex?: string, code?: string) => void
   /** The Finishes the list's filter opens with: the converter's, in Color by color's Change picker. */
   finishes?: Readonly<Ref<readonly Finish[]>>
 }

@@ -116,6 +116,11 @@
   --replace-columns: minmax(0, 1fr) 56px 4.5rem; /* The color, its beads, Replace. */
   --replace-columns-narrow: minmax(0, 1fr) max-content 1.875rem;
   --replace-band-row-min: 13rem; /* Beads needed along the expanded sheet's bottom, three rows across. */
+  /* Read by the renderer (replaceDim.ts, which a test keeps equal): the beads that would not change, the current row's line meanwhile, and the two lines round the ones that would. */
+  --replace-dim-opacity: 0.22;
+  --replace-dim-row-mark: 0.3;
+  --replace-outline-width: 2px;
+  --replace-outline-case: 1px;
   --feedback-message-height: 7.5rem;
   --feedback-note-height: 4.5rem;
   --feedback-screenshot-preview: 3.5rem;
