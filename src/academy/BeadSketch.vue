@@ -37,7 +37,7 @@ const strokes = computed(() => {
 const sequence = computed(() => {
   if (props.unnumbered) return { numbers: [], loops: [], arrows: [] }
   const { numbers, loops } = sequenceOf(props.sketch)
-  return props.sketch.over ? { numbers, loops: [], arrows: loops.slice(-1) } : { numbers, loops, arrows: loops }
+  return props.sketch.over ? { numbers, loops: [], arrows: props.sketch.over.length ? loops.slice(-1) : [] } : { numbers, loops, arrows: loops }
 })
 const arrowPath = (points: readonly { x: number; y: number }[]) => `M${points.map(({ x, y }) => `${x} ${y}`).join('L')}Z`
 </script>

@@ -447,18 +447,26 @@ const PEYOTE_GAPS = finished({
   front: [0, 2, 4].map((column) => gapAt(bandBead(GAPS_BAND, column, 3))),
 })
 
-// A second needle through row 1, holding the first rows straight.
-const HELD_BAND = { x: 40, y: 54 }
-const held = bandRows(HELD_BAND, [0, 1, 2], (_, half) => (half === 2 ? 'second' : 'base'))
+// The first string again, a second needle through every other bead from the last one strung: they go down to row 1, the
+// others stand up, and row 3's places show between them.
+const HELD_BAND = { x: 60, y: 72 }
+const held = bandRows(HELD_BAND, [0, 1], () => 'base')
+const heldStop: SketchBead = { at: bandBead(HELD_BAND, -1, -1), color: 'this-one' }
+const heldLast = right(held.string.at(-1)!)[1]!
 
 const PEYOTE_SECOND_NEEDLE = finished({
-  width: 350,
-  height: 114,
+  width: 354,
+  height: 160,
   seed: 1051,
-  back: [{ kind: 'thread', points: path(held.string.flatMap(right), turn(held.string.at(-1)!, 'right'), held.row(2, 'left').flatMap(left)) }],
-  beads: held.beads,
+  back: [
+    longThread([{ x: heldStop.at.x - 14, y: holeOf(heldStop.at).y + 24 }, { x: heldStop.at.x - 8, y: holeOf(heldStop.at).y + 9 }, right(heldStop)[0]!]),
+    { kind: 'thread', points: path(right(heldStop), held.string.flatMap(right), turn(held.string.at(-1)!, 'right')) },
+    longThread([turn(held.string.at(-1)!, 'right'), { x: heldLast.x + 13, y: heldLast.y - 50 }, { x: heldLast.x + 9, y: heldLast.y - 88 }]),
+  ],
+  beads: [heldStop, ...held.beads],
   over: [],
-  front: needle({ x: 12, y: HELD_BAND.y + HOLE.y }, heading(0), 330),
+  front: [...[1, 3, 5].map((column) => gapAt(bandBead(HELD_BAND, column, 2))), ...needle({ x: 348, y: HELD_BAND.y + HOLE.y }, heading(180), 286)],
+  loops: [{ beads: held.string, direction: 'right' }],
 })
 
 // An odd count, seven wide: row 3 ends on a bead with none beside it to go through, so the needle goes round the thread
