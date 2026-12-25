@@ -61,7 +61,7 @@ Drawing only the color changes. Its pen ("Steady", today's pen made fixed):
 - **Tilt:** none, upright.
 - **Spacing:** beads on a row sit 46px apart, centre to centre: the 38px bead and an 8px gap, where the thread shows.
 
-No alternate pens by position: the owner turned them down for full uniformity.
+No alternate pens by position: the owner turned them down for full uniformity. One exception: the bare bead of Beads on the grid.
 
 ### Palette: Sea glass
 
@@ -127,20 +127,27 @@ The "this one" bead has, besides its DB1411 fill:
 
 ### Bead sizes
 
-`::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows one bead, the Article's: the "this one" bead with its thread and needle, its
-diameter beside it and its length under it, from the Bead data (`src/domain/beads.ts`), never typed in. Each is a two-headed `muted`
-arrow, `--hand-drawn-inner`, clear of the ring; the figure in `type-meta`, `ink`. No other bead stands beside it.
+`::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows the Article's bead twice, at one scale (owner, 2026-12-25):
+
+- **From its side:** the bead in the "this one" color with no ring or marks, a short thread through it, its height beside it and its length under it.
+- **From its end:** a circle of the same height, the hole open to the page in its middle, its depth under it. It says that a Delica is a cylinder.
+- **Sizes:** from the Bead data (`src/domain/beads.ts`), never typed in. Each is a two-headed `muted` arrow, `--hand-drawn-inner`; the figure in
+  `type-meta`, `ink`, and its word (height, length, depth) under it in `type-meta-small`, `muted`.
+- **Name:** centred under both, the shape in `type-control`, the brand and size in `type-meta-small`, `muted`.
+
+No needle and no other bead stands beside it.
 
 ### Beads on the grid
 
 `::drawing[beads-on-grid]` (`src/academy/BeadsOnGrid.vue`) shows how beads lie on the Canvas: its peyote grid, five lines of five cells,
 every other line half a cell on. A cell is the bead's box turned a quarter (52 × 44px), as a bead lies on its side there, its hole
-running up and down. Approved 2026-12-25: the thread is what the eye follows, so nothing else is a line.
+running up and down. Approved 2026-12-25: the thread is what the eye follows, so everything else is quieter.
 
-- **Empty cells:** soft bricks, a flat `line` fill with the pen's uneven edge and no outline.
-- **Lines stand 18px apart** (the Canvas's touch), so the thread shows whole between two beads.
-- **Beads:** one a line, the middle one in the "this one" color with no ring or marks (they would cross a neighbour), the others base,
-  on one thread that runs down through them with a loose tail at either end.
+- **Thread:** one unbroken line over the beads, not in their holes, straight down each bead and across to the next, with a loose tail at
+  either end. A casing in `page-ground` (the Academy page behind it), 1.5px either side, parts it from the beads.
+- **Beads:** one a line, touching as on the Canvas, the middle one in the "this one" color with no ring or marks, the others base. They are
+  bare: fill and outline only, with no hatching, rims, gloss or overshoots. This drawing is the one exception to One pen.
+- **Grid:** the same pen in `muted` at 55% opacity, `--hand-drawn-inner`; no line where a bead's own outline stands.
 
 ### Pen circle
 

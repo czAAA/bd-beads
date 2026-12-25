@@ -79,3 +79,14 @@ Signed off with the design (B · Sticky filter band) on 2026-12-19. It adds no n
 name alone, with no number, everywhere they show: the stage path, the group heads of From pattern to piece, and the
 article chips. Their order stays Draw, Export, Weave, Finish. `{n} articles` (the site's, above) is used in three
 places: a Stage's Tooltip (its only count), each group head's count, and each section head's count of what is shown.
+
+## A bead's sizes
+
+The words on the drawing of a bead's sizes (HandDrawn card, Bead sizes), each under its figure. English from the owner's picture, 2026-12-25;
+the other languages are proposals for review.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+| --- | --- | --- | --- | --- | --- | --- |
+| height | высота | висота | вышыня | 高 | alto | wysokość |
+| length | длина | довжина | даўжыня | 长 | largo | długość |
+| depth | глубина | глибина | глыбіня | 深 | fondo | głębokość |

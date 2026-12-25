@@ -33,7 +33,7 @@ The Project is an endless Canvas: draw as many things as you like, at any size, 
 
 ## The bead
 
-This is the bead you just chose, Miyuki Delica 11/0.
+This is the bead you just chose, Miyuki Delica 11/0. Delicas are cylinder beads: from the side you see a small tube, from the end a circle with the hole in the middle.
 
 ::drawing[bead-sizes]
 

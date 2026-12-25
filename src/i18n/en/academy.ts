@@ -29,6 +29,8 @@ export const academy = {
     /** To the Article before; `next` to the one after. */
     back: 'Back',
     next: 'Next',
+    /** On the drawing of a bead's sizes: the first two from its side, `depth` from its end. */
+    beadSizes: { height: 'height', length: 'length', depth: 'depth' },
   },
 }
 

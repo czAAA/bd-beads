@@ -8,6 +8,8 @@ defineProps<{
   color: 'base' | 'this-one' | 'second'
   /** `this-one` by its color alone: no ring or marks, which would cross a neighbour. */
   plain?: boolean
+  /** Its fill and outline alone, where a thread is drawn over it. */
+  bare?: boolean
 }>()
 
 const SEED = 77
@@ -94,11 +96,15 @@ const strokes = {
   >
     <path v-if="color === 'this-one' && !plain" class="hand-drawn-delica__ring" :d="strokes.ring" />
     <path class="hand-drawn-delica__fill" :d="strokes.fill" :transform="`translate(${FILL_OFFSET.x} ${FILL_OFFSET.y})`" />
-    <path class="hand-drawn-delica__hatching" :d="strokes.hatching" />
-    <path v-for="(line, index) in strokes.rims" :key="index" class="hand-drawn-delica__rim" :d="line" />
-    <path class="hand-drawn-delica__gloss" :d="strokes.gloss" />
+    <template v-if="!bare">
+      <path class="hand-drawn-delica__hatching" :d="strokes.hatching" />
+      <path v-for="(line, index) in strokes.rims" :key="index" class="hand-drawn-delica__rim" :d="line" />
+      <path class="hand-drawn-delica__gloss" :d="strokes.gloss" />
+    </template>
     <path class="hand-drawn-delica__outline" :d="strokes.outline" />
-    <path v-for="(line, index) in strokes.overshoots" :key="`over-${index}`" class="hand-drawn-delica__outline" :d="line" />
+    <template v-if="!bare">
+      <path v-for="(line, index) in strokes.overshoots" :key="`over-${index}`" class="hand-drawn-delica__outline" :d="line" />
+    </template>
     <template v-if="color === 'this-one' && !plain">
       <path v-for="(line, index) in strokes.marks" :key="`mark-${index}`" class="hand-drawn-delica__mark" :d="line" />
     </template>
