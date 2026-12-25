@@ -1,7 +1,9 @@
 import type { Translations } from '../i18n/translations'
 
-/** The pattern sheet's cup (Homepage card, The pattern sheet): a letter a bead, a dot for none. */
-/** @internal */
+/**
+ * The pattern sheet's cup (Homepage card, The pattern sheet): a letter a bead, a dot for none.
+ * @internal Exported for its test.
+ */
 export const CHART = [
   '...............F................',
   '...............FF...............',

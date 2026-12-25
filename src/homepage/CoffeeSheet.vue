@@ -208,7 +208,6 @@ function point(event: PointerEvent, letter: string) {
   }
 }
 
-/* The chart over the words, the legend in two columns. */
 @container homepage (max-width: 1099px) {
   .coffee-sheet {
     grid-template-columns: minmax(0, 1fr);

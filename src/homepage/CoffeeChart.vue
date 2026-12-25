@@ -33,7 +33,6 @@ const colors = Object.values(PROMISE_BEADS).map(({ letter, color }) => ({ letter
       :style="{ fill: `var(${color})` }"
       :data-bead="letter"
     >
-      <!-- A square that leaves 1px to its neighbours, its corners rounded 20%. -->
       <rect v-for="{ column, row } in beads" :key="`${column}.${row}`" :x="across(column) + 0.5" :y="down(row) + 0.5" :width="CELL - 1" :height="CELL - 1" rx="3.5" />
     </g>
   </svg>
@@ -44,7 +43,6 @@ const colors = Object.values(PROMISE_BEADS).map(({ letter, color }) => ({ letter
   display: block;
   width: 34rem;
   height: auto;
-  aspect-ratio: 612 / 532;
 }
 
 .coffee-chart__line {
