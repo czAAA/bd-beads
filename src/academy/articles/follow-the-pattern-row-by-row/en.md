@@ -1,59 +1,46 @@
 ---
-title: Follow the pattern row by row
-lead: Read one row at a time from the printed pattern or from the app, mark it done when it's woven, and you always know where you are.
+title: Keep your place in the pattern
+lead: See which row to weave now, in the app or on paper, and go back when you take a row out.
 category: pattern-to-piece
 stage: weave
 technique: all
-readTime: 5
+readTime: 2
 order: 2
 ---
 
-## Paper, screen, or both
+Put your beading down for a cup of tea, and when you come back every row looks the same. Mark each row as you finish it, and the pattern keeps your place.
 
-The printed pattern's **Row by row** pages write out every row, each with a box to tick. In the app, **Row progress** rings the beads of the row you're on and dims the rows you've done. Use whichever is closer to hand; many beaders tick the paper and mark the row in the app as well.
+## In the app
 
-## Read a row on paper
+::demo[keep-your-place]
 
-Turn on **Row by row** in the export settings before you save the PDF. Its pages list the rows in the order you weave them, one line each:
+1. Weave the highlighted beads. The rows you have done are dimmed.
+2. Check the row against the pattern: a wrong bead is easy to take out now, and hard ten rows later.
+3. Press **Row done** under your pattern. The next row lights up.
 
-- The row's number. Peyote's first line is **1&2**, the two rows you string together.
-- **(L)** or **(R)**: the row starts at the left or at the right of the picture. Loom rows all read from left to right and have neither.
-- Runs of beads: a count and a color's letter, so **3 C** is three beads of color C, in the order you pick them up.
+Close the app whenever you like: it opens on the same row. After the last one it says **Pattern done**.
 
-The notes under the colors say where row 1 is on the picture and, for peyote, whether the band is even or odd count. Pick up one row's beads, check them against its line, weave them, and tick its box.
+## On paper
 
-## Keep your place in the app
+Turn on **Row by row** in the [export settings](/academy/print-the-pattern/#choose-the-settings), and the PDF writes out every row, in the order you weave them.
 
-Open the Project on a tablet or laptop beside your beads. Under the Frame, on the sheet round it, is the **Row progress** strip. The beads of the row you're on have a ring round them and sit a little raised; the rows you've marked done are dimmed.
+::picture[](row-by-row-lines-en.webp){circle 1@17.9,3,12.1,13.5 2@30,30.7,10.5,13.5 3@41.6,58.8,35.8,13.5 4@10.3,72.8,7.1,13.2}
 
-- **Row done** marks the row you're on and moves to the next.
-- **Back a row** moves back one, if you pressed Row done too soon or took a row out.
-- The counter says where you are, such as **Row 7 of 40**, or **7/40** where the sheet is narrow.
-- **Hide row marks** turns the rings and the dimming off, and **Show row marks** brings them back. The counting carries on either way.
-- **Reset progress** clears every mark and starts again from the first row. It asks first, and your beads stay as they are.
+1. **The row.** Peyote starts with **1&2**, as those two rows go on the thread together.
+2. **Where it starts:** **(L)** at the left, **(R)** at the right. Loom rows have no letter: they all read from left to right.
+3. **The beads,** in the order you pick them up: how many, then the color's letter.
+4. **The box** to tick when the row is woven.
 
-When you mark the last row done, the counter reads **Pattern done**.
+## Took a row out?
 
-Where the sheet is narrow, Back a row shows only its arrow. The same controls are also under the ⋯ button at the top of the Frame's sheet, in Row progress.
+1. Take the needle off the thread, so the thread can slide back out.
+2. With the needle's tip, ease the thread out of the last bead and take the bead off. Go on bead by bead to the start of the row.
+3. Press **Back a row**, once for each row you took out.
 
-Rows marked done are locked, so a stray tap can't change a bead you've already woven. To change one, press Back a row until that row is the current one again.
+The rows you have done are locked, so a stray tap can't change them. To change a color in one, go back to it the same way.
 
 ## How peyote is counted
 
-Peyote is woven half a line at a time, so on a peyote Frame the app counts **passes**, one for each time you go along the band. The first pass is the whole first string, rows 1 and 2 together; every pass after that is one row of peyote, every other bead of a line. The counter reads, for example, **Pass 7 of 41 · row 18**: the pass you're on, then the line of the Frame its beads are in, as the rulers number it.
+A peyote row fills only the gaps, so it is half a line of the pattern. That is why the app counts **passes**, one for each time the thread crosses the band. **Pass 5 of 23 · row 3** is your fifth time across, in line 3 of the pattern.
 
-The printed pattern counts the same rows: its line 1&2 is pass 1, its row 3 is pass 2, and from there on each row's number is one more than its pass.
-
-In the drawing row 7 has begun from the right:
-
-1. Loop 1 comes out of 1, the last bead of row 6, and goes through 2, the bead at the edge of row 5.
-2. Loop 2 picks up 3, skips 2 and goes back through 1. A bead with two threads over it, like 1, is one the needle goes through twice.
-3. Pick up 4, the bead on the needle now, and go on through the next up bead.
-
-::drawing[peyote-next-bead]
-
-Each row ends on the bead that stood up last, and the next row starts from there, going back the other way. On loom and brick stitch the counter says Row, and each Row done is one row.
-
-## Catch a mistake early
-
-Check each row against the pattern before you mark it done. In peyote the colors line up along diagonals, so a wrong bead often shows as a break in a diagonal line. To take a row back out, slide the needle off the thread and ease the thread back out of the last stitches one at a time, picking up the beads as they come free. Thread the needle again, and press Back a row once for each row you took out.
+On paper that same row is number 6, one more than the pass, because rows 1 and 2 are a single pass.
