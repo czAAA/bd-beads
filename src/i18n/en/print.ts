@@ -34,6 +34,8 @@ export const print = {
     columnCode: 'Code',
     columnBeads: 'Beads',
     columnGrams: 'Grams',
+    /** A color's line in Beads needed: "Opaque Red (#E63746)". */
+    colorWithHex: '{name} ({hex})',
     partPage: 'part {part} · page {page}',
     partPageShort: '{part} · p {page}',
     beadsNeeded: 'Beads needed',

@@ -2,12 +2,15 @@ import { computed, ref, watch } from 'vue'
 import { withMakerName } from '../../domain/makerName'
 import type { FrameId, Layer } from '../../domain/grid'
 import { lastEditedFrameId, lettersOn, withLetters, firstFrameId, soloFrame } from '../../domain/layerRecord'
+import type { ColorCatalog } from '../../domain/colorCatalog'
+import { catalogsToName, projectPalette } from '../../domain/palette'
 import type { Project } from '../../domain/project'
 import { libraryFileName, projectFileName, projectFileNameOf } from '../../domain/projectFile'
 import type { SealedProject } from '../../domain/sealedProject'
 import { pdfPageDpi, pngDpiFor } from '../../rendering/exportDpi'
 import { loadPrintCode, type PrintCode } from '../../rendering/loadPrintCode'
 import { downloadFile as browserDownloadFile, type DownloadFile } from '../../services/fileDownload'
+import { loadColorCatalog } from '../../services/colorCatalogs'
 import type { FileWriter, PickedFile } from '../../services/fileWriter'
 import type { LinkedFileStore } from '../../services/linkedFileStore'
 import type { Shelf } from '../../domain/shelf'
@@ -231,7 +234,13 @@ export function useExportFlow(deps: ExportFlowDeps) {
     return handOverFile(projectFileNameOf(project.name, project.makerName), async () => packStoredProjectFile(project.stored, await picturesOf([project.id])), [project.id])
   }
 
-  const wordsOf = (code: PrintCode, project: Project) => code.printText(project, deps.messages(), deps.locale(), new Date(), printChoices.value, firstFrameId(project))
+  const wordsOf = (code: PrintCode, project: Project, catalogs?: readonly ColorCatalog[]) => code.printText(project, deps.messages(), deps.locale(), new Date(), printChoices.value, firstFrameId(project), catalogs)
+
+  /** One that doesn't load (offline) never stops the export: its colors print their hex. */
+  async function catalogsOf(project: Project): Promise<ColorCatalog[]> {
+    const loading = catalogsToName(projectPalette(project).colors).map((id) => loadColorCatalog(id).catch(() => undefined))
+    return (await Promise.all(loading)).filter((catalog) => catalog !== undefined)
+  }
 
   /** `part` is a Selection's export: the Project laid on just the Selection, exported in place of the open one. */
   function onExportPng(typedName?: string, part?: Project) {
@@ -254,8 +263,8 @@ export function useExportFlow(deps: ExportFlowDeps) {
       // Large beads is named only where it acts, which takes the print code to know.
       async (project) => (typedName ? `${typedName}.pdf` : pdfFileName(project, namedChoices(printChoices.value, wordsOf(await loadPrintCode(), project)), deps.messages())),
       async (project) => {
-        const code = await loadPrintCode()
-        return code.exportProjectPdf(project, wordsOf(code, project), pdfPageDpi())
+        const [code, catalogs] = await Promise.all([loadPrintCode(), catalogsOf(project)])
+        return code.exportProjectPdf(project, wordsOf(code, project, catalogs), pdfPageDpi())
       },
       'pdf',
       'application/pdf',

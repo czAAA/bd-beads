@@ -3,7 +3,7 @@ import { catalogSwatches } from '../../domain/beadSwatch'
 import { colorCatalogOf, findBead, type Bead } from '../../domain/beads'
 import type { ColorCatalog, Finish } from '../../domain/colorCatalog'
 import { beadIdOfLayer, beadOfLayer, wovenLayerOf } from '../../domain/layerRecord'
-import { brandColors, isAddedColorId, type AddUsedColorOutcome, type Palette, type PaletteCode, type PaletteColor } from '../../domain/palette'
+import { brandColors, catalogsToName, type AddUsedColorOutcome, type Palette, type PaletteCode, type PaletteColor } from '../../domain/palette'
 import { loadColorCatalog } from '../../services/colorCatalogs'
 import type { FeedbackPrefill } from '../shell/useFeedbackFlow'
 import type { FlowDeps } from '../shell/flowDeps'
@@ -162,9 +162,8 @@ export function catalogOfColor(beadColors: BeadColors | undefined, color: Palett
   return beadColors?.others?.get(color.catalog)
 }
 
-/** Only an added code needs its catalog for its color family: a default color knows its family itself. */
 export function loadCatalogsOf(beadColors: BeadColors | undefined, colors: () => readonly (PaletteColor | undefined)[]) {
-  const needed = () => [...new Set(colors().flatMap((color) => (color?.code && color.catalog && isAddedColorId(color.id) ? [color.catalog] : [])))].join()
+  const needed = () => catalogsToName(colors()).join()
   watch(needed, (ids) => ids && ids.split(',').forEach((id) => beadColors?.others?.load(id)), { immediate: true })
 }
 

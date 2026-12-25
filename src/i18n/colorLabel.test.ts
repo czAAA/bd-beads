@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ColorCatalog } from '../domain/colorCatalog'
 import { addedColorId } from '../domain/palette'
-import { colorLabel } from './colorLabel'
+import { colorLabel, nameAlone } from './colorLabel'
 import { en } from './en'
 import { ru } from './ru'
 
@@ -47,5 +47,21 @@ describe('colorLabel (ticket 0760)', () => {
   it('shows a Custom color, which has no name, as its hex and nothing for a Tooltip', () => {
     expect(colorLabel(en, { id: addedColorId('#123456'), hex: '#123456' })).toEqual({ text: '#123456' })
     expect(colorLabel(en, { hex: '#abcdef' })).toEqual({ text: '#ABCDEF' })
+  })
+})
+
+describe('nameAlone (ticket 1494)', () => {
+  const black = { id: addedColorId('#1a1a1a'), hex: '#1a1a1a', code: '49', catalog: 'toho' }
+
+  it('names a color without its code', () => {
+    expect(nameAlone(en, black, catalog)).toBe('Opaque Black')
+    expect(nameAlone(en, { id: 'default:#e63746', hex: '#e63746', code: '45', catalog: 'toho', family: 'red' })).toBe('Red')
+    expect(nameAlone(en, { id: 'red', hex: '#e63746' })).toBe('Red')
+  })
+
+  it('is none for a Custom color, one outside the Palette and a code with no catalog', () => {
+    expect(nameAlone(en, { id: addedColorId('#123456'), hex: '#123456' })).toBeUndefined()
+    expect(nameAlone(en, undefined)).toBeUndefined()
+    expect(nameAlone(en, black)).toBeUndefined()
   })
 })

@@ -121,6 +121,12 @@ export function isAddedColorId(colorId: string): boolean {
   return colorId.startsWith(ADDED_PREFIX)
 }
 
+/** The catalogs `colors` take their names from. Only an added code needs its catalog: a default color knows its family
+ * itself. */
+export function catalogsToName(colors: readonly (PaletteColor | undefined)[]): string[] {
+  return [...new Set(colors.flatMap((color) => (color?.code && color.catalog && isAddedColorId(color.id) ? [color.catalog] : [])))]
+}
+
 /** The id of every swatch in slot order, default and added alike, each section's swatches together (ADR 0103). */
 export type PaletteIds = readonly string[]
 
