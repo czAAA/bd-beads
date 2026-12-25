@@ -14,9 +14,10 @@ for (const size of SIZES) {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
       await page.goto('./academy/draw-a-peyote-bracelet/?stage=weave')
       await expect(page.getByTestId('academy-article')).toBeVisible()
-      // The bracelet demo (ticket 1397) shows its end under reduced motion, once its Project file is read. The runs of the
-      // editor below play only on screen, so off screen they stand empty here.
-      await expect(page.getByTestId('academy-demo-open').first()).not.toHaveAttribute('aria-disabled', 'true')
+      // The bracelet demo (ticket 1397) shows its end under reduced motion, once its Project file is read. The run
+      // of the editor below plays only on screen, so off screen it stands empty here, once its editor has loaded.
+      await expect(page.getByTestId('academy-demo-open')).toHaveCount(2)
+      for (const open of await page.getByTestId('academy-demo-open').all()) await expect(open).not.toHaveAttribute('aria-disabled', 'true')
       await page.evaluate(() => document.fonts.ready)
       await expect(page).toHaveScreenshot(`academy-article-${size.name}-${scheme}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 })
     })

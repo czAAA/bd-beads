@@ -89,7 +89,7 @@
   --academy-width: 1120px; /* Academy card (ticket 1392): the page's one column, centred, 32px in from the sides. */
   --academy-search-height: 52px; /* Academy card (ticket 1394): the index's search field, `field` look, taller than a form's. */
   --academy-search-width: 560px; /* Academy card (ticket 1394): the search field at its widest. */
-  --academy-card-picture: 72px; /* Academy card (ticket 1394): an Article card's picture on `board`. */
+  --academy-card-picture: 114px; /* Academy card (ticket 1394): an Article card's picture on `board`. */
   --academy-chip-height: 22px; /* Academy card (ticket 1394): an Article card's stage, technique and area chips. */
   --academy-article-width: 680px; /* Academy card (ticket 1396): the article's column at its widest. */
   --academy-tile-height: 64px; /* Academy card (ticket 1396): the Back and Next tiles at least this tall. */
@@ -100,8 +100,8 @@
   --hand-drawn-inner-opacity: 0.85; /* HandDrawn card (ticket 1394): those inner lines' ink. */
   --hand-drawn-hatching: 1px; /* HandDrawn card (ticket 1394): the shadow side's hatching. */
   --hand-drawn-gloss: 1.5px; /* HandDrawn card (ticket 1394): the one gloss stroke near the top. */
-  --hand-drawn-thread: 1.3px; /* HandDrawn card (ticket 1394): the stage path's connecting line. A Drawing's thread is --drawing-thread-width. */
   --drawing-thread-width: 2.5px; /* HandDrawn card, Drawings (ticket 1422): a Drawing's thread, whatever its size. */
+  --drawing-circle-width: 2.5px; /* HandDrawn card, Pen circle: the stroke round what to look at on a screenshot. */
   --drawing-ring-width: 1.8px; /* HandDrawn card, Drawings (ticket 1422): the ring round a Drawing's "this one" bead. */
   --drawing-marks-width: 1.5px; /* HandDrawn card, Drawings (ticket 1422): the three marks above a "this one" bead. */
   --drawing-needle-gap: 76px; /* HandDrawn card, Drawings (ticket 1422): bare thread between a Drawing's last bead and the needle's eye. */

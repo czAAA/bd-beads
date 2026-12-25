@@ -16,13 +16,6 @@ defineProps<{
 const emit = defineEmits<{ choose: [stage: Stage | undefined] }>()
 const { t, locale } = useI18n()
 
-const BEADS: Record<Stage, { color: 'accent' | 'accent-2' | 'ink' | 'muted' }> = {
-  draw: { color: 'accent' },
-  export: { color: 'accent-2' },
-  weave: { color: 'ink' },
-  finish: { color: 'muted' },
-}
-
 /** The row's width as 1000 units across (it stretches with the row; its stroke doesn't), its wobble in px down. */
 const [THREAD_LENGTH, THREAD_HEIGHT, THREAD_STEP] = [1000, 12, 50]
 const THREAD = wobblyLine(
@@ -63,7 +56,7 @@ const count = (articles: number) => plural(locale.value, articles, t.value.acade
         :data-testid="`academy-stage-${stage}`"
         @click="emit('choose', stage === chosen ? undefined : stage)"
       >
-        <HandDrawnDelica class="stage-path__bead" v-bind="BEADS[stage]" />
+        <HandDrawnDelica class="stage-path__bead" :color="stage === chosen ? 'this-one' : 'base'" />
         <span class="stage-path__name">{{ t.academy.stages[stage] }}</span>
       </button>
     </AppTooltip>
@@ -98,8 +91,8 @@ const count = (articles: number) => plural(locale.value, articles, t.value.acade
   overflow: visible;
   pointer-events: none;
   fill: none;
-  stroke: var(--ink);
-  stroke-width: var(--hand-drawn-thread);
+  stroke: var(--drawing-thread);
+  stroke-width: var(--drawing-thread-width);
   stroke-linecap: round;
 }
 
@@ -150,6 +143,11 @@ const count = (articles: number) => plural(locale.value, articles, t.value.acade
 
 .stage-path__bead :deep(path) {
   vector-effect: non-scaling-stroke;
+}
+
+/* Its ring says it; the marks above would cross the button's edge. */
+.stage-path__bead :deep(.hand-drawn-delica__mark) {
+  display: none;
 }
 
 .stage-path__name {

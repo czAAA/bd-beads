@@ -5,7 +5,11 @@ import { sequenceOf, type BeadSketchLayout, type SketchStroke } from './beadSket
 import HandDrawnDelica from './HandDrawnDelica.vue'
 
 // Decoration only: the words beside it carry the meaning.
-const props = defineProps<{ sketch: BeadSketchLayout }>()
+const props = defineProps<{
+  sketch: BeadSketchLayout
+  /** On a card, where its numbers and arrows are too small to read. */
+  unnumbered?: boolean
+}>()
 
 /** Either way, unless the stroke says. */
 const THREAD_WOBBLE = 1.2
@@ -29,7 +33,7 @@ const strokes = computed(() => {
   return { back: drawn(props.sketch.back, seed + 500), front: drawn(props.sketch.front, seed + 700) }
 })
 
-const sequence = computed(() => sequenceOf(props.sketch))
+const sequence = computed(() => (props.unnumbered ? { numbers: [], loops: [] } : sequenceOf(props.sketch)))
 const arrowPath = (points: readonly { x: number; y: number }[]) => `M${points.map(({ x, y }) => `${x} ${y}`).join('L')}Z`
 </script>
 

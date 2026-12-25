@@ -4,8 +4,12 @@ import { DELICA_BOX, FILL_OFFSET, hatching, overshoots, sketchOutline, smoothPat
 // One pen for every bead: the same strokes from one fixed seed; only the color changes. Decoration only: the words
 // beside it carry the meaning.
 defineProps<{
-  /** A role token, or one of a Drawing's three bead roles; `this-one` also has its ring and its marks. */
-  color: 'accent' | 'accent-2' | 'ink' | 'muted' | 'base' | 'this-one' | 'second'
+  /** One of a Drawing's three bead roles; `this-one` also has its ring and its marks. */
+  color: 'base' | 'this-one' | 'second'
+  /** `this-one` by its color alone: no ring or marks, which would cross a neighbour. */
+  plain?: boolean
+  /** Its fill and outline alone, where a thread is drawn over it. */
+  bare?: boolean
 }>()
 
 const SEED = 77
@@ -90,14 +94,18 @@ const strokes = {
     aria-hidden="true"
     focusable="false"
   >
-    <path v-if="color === 'this-one'" class="hand-drawn-delica__ring" :d="strokes.ring" />
+    <path v-if="color === 'this-one' && !plain" class="hand-drawn-delica__ring" :d="strokes.ring" />
     <path class="hand-drawn-delica__fill" :d="strokes.fill" :transform="`translate(${FILL_OFFSET.x} ${FILL_OFFSET.y})`" />
-    <path class="hand-drawn-delica__hatching" :d="strokes.hatching" />
-    <path v-for="(line, index) in strokes.rims" :key="index" class="hand-drawn-delica__rim" :d="line" />
-    <path class="hand-drawn-delica__gloss" :d="strokes.gloss" />
+    <template v-if="!bare">
+      <path class="hand-drawn-delica__hatching" :d="strokes.hatching" />
+      <path v-for="(line, index) in strokes.rims" :key="index" class="hand-drawn-delica__rim" :d="line" />
+      <path class="hand-drawn-delica__gloss" :d="strokes.gloss" />
+    </template>
     <path class="hand-drawn-delica__outline" :d="strokes.outline" />
-    <path v-for="(line, index) in strokes.overshoots" :key="`over-${index}`" class="hand-drawn-delica__outline" :d="line" />
-    <template v-if="color === 'this-one'">
+    <template v-if="!bare">
+      <path v-for="(line, index) in strokes.overshoots" :key="`over-${index}`" class="hand-drawn-delica__outline" :d="line" />
+    </template>
+    <template v-if="color === 'this-one' && !plain">
       <path v-for="(line, index) in strokes.marks" :key="`mark-${index}`" class="hand-drawn-delica__mark" :d="line" />
     </template>
   </svg>
@@ -106,28 +114,12 @@ const strokes = {
 <style scoped>
 /* Back to front: marker fill, hatching, inner lines, gloss, outline. */
 .hand-drawn-delica {
-  --marker: var(--accent);
+  --marker: var(--drawing-bead);
   flex: none;
   overflow: visible;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.hand-drawn-delica--accent-2 {
-  --marker: var(--accent-2);
-}
-
-.hand-drawn-delica--ink {
-  --marker: var(--ink);
-}
-
-.hand-drawn-delica--muted {
-  --marker: var(--muted);
-}
-
-.hand-drawn-delica--base {
-  --marker: var(--drawing-bead);
 }
 
 .hand-drawn-delica--this-one {
@@ -156,11 +148,6 @@ const strokes = {
 .hand-drawn-delica__gloss {
   stroke: var(--ink);
   stroke-width: var(--hand-drawn-gloss);
-}
-
-/* A bead in `ink` would hide an `ink` gloss. */
-.hand-drawn-delica--ink .hand-drawn-delica__gloss {
-  stroke: var(--muted);
 }
 
 .hand-drawn-delica__outline {

@@ -38,4 +38,4 @@ Un proyecto importado entra en la biblioteca al instante. Si su nombre ya está 
 
 ## PNG y PDF
 
-«Exportar», arriba a la derecha, también hace una imagen PNG o un PDF para imprimir. Necesita un marco, como explica [Tu primer proyecto](/academy/your-first-project/).
+«Exportar», arriba a la derecha, también hace una imagen PNG o un PDF para imprimir. Necesita un marco, como explica [Dibuja una pulsera de peyote](/academy/draw-a-peyote-bracelet/).

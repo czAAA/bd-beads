@@ -3,7 +3,7 @@ import { smoothPath, sketchOutline, wobblyLine, FILL_OFFSET, type Point } from '
 import HandDrawnDelica from './HandDrawnDelica.vue'
 
 // The needle's eye points the way the thread goes. Decoration only: the words beside it carry the meaning.
-const WIDTH = 260
+const WIDTH = 232
 const HEIGHT = 80
 const MIDDLE = 40
 /** The needle's eye is 76px of bare thread past the last end. */

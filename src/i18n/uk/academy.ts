@@ -23,5 +23,6 @@ export const academy: AcademyTranslations = {
     tryInEditor: 'Спробувати в редакторі',
     back: 'Назад',
     next: 'Далі',
+    beadSizes: { height: 'висота', length: 'довжина', depth: 'глибина' },
   },
 }

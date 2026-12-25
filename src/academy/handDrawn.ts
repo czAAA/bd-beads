@@ -98,3 +98,21 @@ export function wobblyLine(points: readonly Point[], seed: number, amplitude = N
   const random = seededRandom(seed)
   return smoothPath(points.map(({ x, y }) => ({ x: x + signed(random) * amplitude, y: y + signed(random) * amplitude })))
 }
+
+/** How far past its start the circle runs on, as a quick pen does, and how much wider it is by then. */
+const CIRCLE_TURN = 1.08
+const CIRCLE_DRIFT = 0.05
+const CIRCLE_POINTS = 18
+
+/** Round a box, in the box's own units: a long box gets a long loop, its sides nearly flat. It doesn't close. */
+export function penCircle({ x, y, width, height }: { x: number; y: number; width: number; height: number }, seed: number): string {
+  const random = seededRandom(seed)
+  const points = Array.from({ length: CIRCLE_POINTS + 1 }, (_, index): Point => {
+    const done = index / CIRCLE_POINTS
+    const angle = -0.7 * Math.PI + done * CIRCLE_TURN * 2 * Math.PI
+    const reach = 1 + done * CIRCLE_DRIFT + signed(random) * 0.01
+    const side = (part: number) => Math.sign(part) * Math.sqrt(Math.abs(part))
+    return { x: x + (width / 2) * (1 + side(Math.cos(angle)) * reach), y: y + (height / 2) * (1 + side(Math.sin(angle)) * reach) }
+  })
+  return smoothPath(points)
+}

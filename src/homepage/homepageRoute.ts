@@ -2,7 +2,7 @@
  * (ADR 0097). */
 const EDITOR_PATH = 'app/'
 
-/** Set once a tab has shown the Homepage or the editor: the main address is the Homepage from then on. */
+/** Set once a tab has shown the Homepage, the editor or the Academy: the main address is the Homepage from then on. */
 const ARRIVED_KEY = 'openbeads:arrived'
 
 // Only as a tab's first page, and only when the library holds Projects. An unknown count is not a maker with work: the

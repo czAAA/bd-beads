@@ -5,6 +5,7 @@ const APP_FACTS = ['title: Draw your first row', 'lead: Pick a color and fill a 
 
 /** An article's file from its front matter's lines and its body. */
 const file = (facts: string[], body = '') => `---\n${facts.join('\n')}\n---\n${body}`
+const parse = (body: string) => parseArticle(file(APP_FACTS, body), 'a.md').blocks
 
 describe('an Academy article (ticket 1392)', () => {
   it('reads its facts from the front matter: an app article by its area', () => {
@@ -74,6 +75,20 @@ describe('an Academy article (ticket 1392)', () => {
       { kind: 'list', ordered: false, items: [[{ kind: 'text', text: 'first' }], [{ kind: 'text', text: 'second' }]] },
       { kind: 'list', ordered: true, items: [[{ kind: 'text', text: 'one' }], [{ kind: 'text', text: 'two' }]] },
       { kind: 'heading', level: 3, text: [{ kind: 'text', text: 'Then' }] },
+    ])
+  })
+
+  it('reads a picture’s circles, each with the step it belongs to, and needs no caption', () => {
+    expect(parse('::picture[](menu-{theme}.webp){circle 2@1,0.5,16,18 5,6,7,8}')).toEqual([
+      { kind: 'picture', caption: '', file: 'menu-{theme}.webp', marks: [{ step: 2, x: 1, y: 0.5, width: 16, height: 18 }, { x: 5, y: 6, width: 7, height: 8 }] },
+    ])
+    expect(() => parse('::picture[](menu.webp){circle 90,0,20,10}')).toThrow('in % of the picture')
+  })
+
+  it('goes on counting the steps after a picture between them', () => {
+    expect(parse('1. One\n\n::picture[](a.webp)\n\n2. Two\n3. Three').filter((block) => block.kind === 'list')).toEqual([
+      { kind: 'list', ordered: true, items: [[{ kind: 'text', text: 'One' }]] },
+      { kind: 'list', ordered: true, start: 2, items: [[{ kind: 'text', text: 'Two' }], [{ kind: 'text', text: 'Three' }]] },
     ])
   })
 

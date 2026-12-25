@@ -25,7 +25,7 @@ Each button says its file size and, for the PDF, its page count. **Saves as** sh
 
 With the cover page on, the PDF starts with the finished piece in color, with its name, size and total. Then comes the chart: every bead lettered, every row and column numbered, and the Beads needed table. A small piece such as a bracelet fits on one chart page; a bigger one is cut into parts, each on its own page, with notes saying which page continues it.
 
-Rows and columns are numbered from the top left, as you see them in the editor.
+Rows and columns are numbered from the top left, as you see them in the [editor](/app/).
 
 ::picture[The printed chart of the bracelet, with letters, numbers and Beads needed.](peyote-export-chart.webp)
 

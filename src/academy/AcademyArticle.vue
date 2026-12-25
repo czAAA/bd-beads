@@ -8,6 +8,7 @@ import { pagesBase } from '../i18n/addressLocale'
 import { useI18n } from '../i18n/useI18n'
 import { academyUrl } from './academyRoute'
 import ArticleMeta from './ArticleMeta.vue'
+import ArticlePicture from './ArticlePicture.vue'
 import ArticleRuns from './ArticleRuns.vue'
 import ArticleStepBar from './ArticleStepBar.vue'
 import { headingBeingRead, neighbours, outlineOf, readingPosition, stepsOf } from './articlePage'
@@ -51,8 +52,6 @@ const blocks = computed(() => {
 })
 const around = computed(() => neighbours(props.articles, props.shown.slug))
 const addressOf = (slug?: string) => academyUrl(pagesBase(), slug, props.stage)
-/** Under the build's base, never in a language's folder. */
-const pictureUrl = (file: string) => `${import.meta.env.BASE_URL}academy/pictures/${file}`
 
 /** How far down the window a heading has reached once it is being read (px): the strip, `--space-16` and a line. */
 const READ_LINE = 140
@@ -107,14 +106,10 @@ onBeforeUnmount(() => {
           <h2 v-if="block.kind === 'heading' && block.level === 2" :id="id"><ArticleRuns :runs="block.text" /></h2>
           <h3 v-else-if="block.kind === 'heading'" :id="id"><ArticleRuns :runs="block.text" /></h3>
           <p v-else-if="block.kind === 'paragraph'"><ArticleRuns :runs="block.text" /></p>
-          <component :is="block.ordered ? 'ol' : 'ul'" v-else-if="block.kind === 'list'">
+          <component :is="block.ordered ? 'ol' : 'ul'" v-else-if="block.kind === 'list'" :start="block.start">
             <li v-for="(item, at) in block.items" :key="at"><ArticleRuns :runs="item" /></li>
           </component>
-          <figure v-else-if="block.kind === 'picture'" class="academy-article__figure" data-testid="academy-picture">
-            <!-- The caption carries the meaning, so the picture needs no words of its own. -->
-            <span class="academy-article__board"><img :src="pictureUrl(block.file)" alt="" loading="lazy" /></span>
-            <figcaption>{{ block.caption }}</figcaption>
-          </figure>
+          <ArticlePicture v-else-if="block.kind === 'picture'" :file="block.file" :caption="block.caption" :marks="block.marks" />
           <div v-else-if="block.kind === 'drawing'" class="academy-article__drawing" data-testid="academy-drawing">
             <component :is="DRAWINGS[block.name]" />
           </div>
@@ -204,41 +199,18 @@ onBeforeUnmount(() => {
   scroll-margin-top: var(--scroll-below-strip);
 }
 
-.academy-article__article :is(p, ul, ol) {
+/* Its own only: a demo's editor inside has paragraphs too. */
+.academy-article__article > :is(p, ul, ol) {
   max-width: var(--academy-prose-width);
   margin: 0 0 var(--space-12);
 }
 
-.academy-article__article :is(ul, ol) {
+.academy-article__article > :is(ul, ol) {
   padding-left: var(--space-20);
 }
 
 .academy-article__article :is(p, li, h2, h3) :deep(a) {
   color: inherit;
-}
-
-.academy-article__figure {
-  margin: var(--space-16) 0;
-}
-
-.academy-article__board {
-  display: block;
-  padding: var(--space-12);
-  background: var(--board);
-  border-radius: var(--radius-sm);
-}
-
-.academy-article__board img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 0 auto;
-}
-
-.academy-article__figure figcaption {
-  margin-top: var(--space-8);
-  color: var(--muted);
-  font: var(--type-meta);
 }
 
 .academy-article__drawing {

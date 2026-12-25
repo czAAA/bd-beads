@@ -36,8 +36,7 @@ describe('the Academy’s index (ticket 1394)', () => {
   it('shows every article on open, From pattern to piece first by Stage, then The app by area', () => {
     const wrapper = index()
     expect(wrapper.findAll('h2').map((head) => head.text())).toEqual(['From pattern to piece3 articles', 'The app2 articles'])
-    expect(wrapper.findAll('h3').map((head) => head.text())).toEqual(['Draw1 article', 'Weave2 articles', 'Start1 article', 'Keep1 article'])
-    expect(wrapper.findAll('[data-testid="academy-card"]')).toHaveLength(5)
+    expect(wrapper.findAll('.article-card__title').map((title) => title.text())).toEqual(ARTICLES.map(({ article }) => article.title))
   })
 
   it('names each stage by its name alone, its count only in its label and Tooltip, a stage with no article counting 0', () => {
@@ -65,21 +64,19 @@ describe('the Academy’s index (ticket 1394)', () => {
     expect(chosen.emitted('choose')).toEqual([[undefined], ['draw']])
   })
 
-  it('filters both sections to the chosen stage, hiding the groups, sections and app articles without it', () => {
+  it('filters both sections to the chosen stage, hiding the sections and app articles without it', () => {
     const chosen = index('weave')
     expect(chosen.get('[data-testid="academy-stage-weave"]').attributes('aria-pressed')).toBe('true')
     expect(chosen.findAll('h2').map((head) => head.text())).toEqual(['From pattern to piece2 articles'])
-    expect(chosen.findAll('h3').map((head) => head.text())).toEqual(['Weave2 articles'])
     expect(chosen.findAll('[data-testid="academy-card"] .article-card__meta').map((meta) => meta.text())).toEqual(['WeavePeyote12 min read', 'WeaveLoom4 min read'])
     const draw = index('draw')
     expect(draw.findAll('h2').map((head) => head.text())).toEqual(['From pattern to piece1 article', 'The app1 article'])
-    expect(draw.findAll('h3').map((head) => head.text())).toEqual(['Draw1 article', 'Start1 article'])
     expect(index('export').findAll('h2')).toHaveLength(0)
   })
 
-  it('groups The app by area, showing only the areas with articles, each card with its icon and area chip', () => {
+  it('shows an app article with no picture of its own by its icon, and its area as a chip', () => {
     const wrapper = index()
-    const card = wrapper.get('[data-testid="academy-area-start"] [data-testid="academy-card"]')
+    const card = wrapper.get('[data-testid="academy-app-cards"] [data-testid="academy-card"]')
     expect(card.attributes('href')).toBe('/academy/first-row/')
     expect(card.find('[data-icon="pencil"]').exists()).toBe(true)
     expect(card.find('.article-card__title').text()).toBe('Title of first-row')
@@ -87,7 +84,7 @@ describe('the Academy’s index (ticket 1394)', () => {
   })
 
   it('marks an article for every technique All, and shows a piece of beads for a pattern-to-piece article', () => {
-    const card = index('draw').get('[data-testid="academy-stage-group-draw"] [data-testid="academy-card"]')
+    const card = index('draw').get('[data-testid="academy-pattern-cards"] [data-testid="academy-card"]')
     expect(card.find('.article-meta__chip--technique').text()).toBe('All')
     expect(card.find('.bead-piece').exists()).toBe(true)
   })
@@ -117,7 +114,6 @@ describe('the Academy’s index (ticket 1394)', () => {
       expect(wrapper.findAll('[data-testid="academy-card"]')).toHaveLength(2)
       await type(wrapper, 'keep')
       expect(wrapper.findAll('h2').map((head) => head.text())).toEqual(['The app1 article'])
-      expect(wrapper.findAll('h3').map((head) => head.text())).toEqual(['Keep1 article'])
     })
 
     it('keeps the stage path shown and pressable while searching, and narrows within the chosen stage', async () => {
