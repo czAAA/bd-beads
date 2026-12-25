@@ -118,5 +118,8 @@ The example is 7 beads wide. Any odd number works the same way.
 
 - Pull each stitch until no thread shows between the beads, and stop before the band curls.
 - Lost your place? [Follow the pattern row by row](/academy/follow-the-pattern-row-by-row/) shows how to go back a row or read the rows on paper.
+- Thread running out before the band is done? Stop while you still have about 15 cm: you need that much to hide the end in the beads. Then [start a new thread](/academy/weave-in-the-thread-ends/#start-a-new-thread).
 
-When about 15 cm of thread is left, [weave the end in and start a new one](/academy/weave-in-the-thread-ends/). When the band is long enough, [zip its ends together](/academy/zip-the-ends/) or [add a clasp](/academy/add-a-clasp/) to wear it.
+## Finish the band
+
+The last row is done. To wear the band, [zip its two ends together](/academy/zip-the-ends/) or [add a clasp](/academy/add-a-clasp/). Then [hide the loose thread ends](/academy/weave-in-the-thread-ends/) in the beads.
