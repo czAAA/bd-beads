@@ -49,15 +49,15 @@ describe('the Palette reaches its flows', () => {
     expect(wrapper.get(`[data-color-id="${addedColorId('#fedcba')}"]`).attributes('aria-pressed')).toBe('true')
   })
 
-  it('the × in Edit palette asks, Cancel keeps the swatch, Confirm removes it, and the toast\'s Undo puts it back (ticket 228)', async () => {
+  it('the Remove icon in Edit palette asks, Cancel keeps the swatch, Confirm removes it, and the toast\'s Undo puts it back (ticket 228)', async () => {
     const wrapper = await openApp()
     await editPalette(wrapper)
-    await wrapper.findAll('[data-testid="palette-press-choice"] button')[1]!.trigger('click')
     await wrapper.get(`[data-color-id="${A}"]`).trigger('click')
+    await wrapper.get('[data-testid="palette-chosen-remove"]').trigger('click')
     expect(wrapper.get('[data-testid="remove-color-modal"]').text()).toContain('#123456')
     await cancel(wrapper)
     expect(wrapper.find('[data-testid="remove-color-modal"]').exists()).toBe(false)
-    await wrapper.get(`[data-color-id="${A}"]`).trigger('click')
+    await wrapper.get('[data-testid="palette-chosen-remove"]').trigger('click')
     await confirm(wrapper)
     expect(storedPalette()).toEqual([...defaultPaletteIds(defaultPalette(cubeBead.id)), B])
     expect(wrapper.text()).toContain(en.palette.removed)
@@ -65,13 +65,14 @@ describe('the Palette reaches its flows', () => {
     expect(storedPalette()).toEqual([...defaultPaletteIds(defaultPalette(cubeBead.id)), A, B])
   })
 
-  it('Replace on a swatch in Edit palette and in the Project panel opens the Replace color strip, and the toast\'s Undo takes it back (ticket 1470)', async () => {
+  it('the Replace icon in Edit palette and in the Project panel opens the Replace color strip, and the toast\'s Undo takes it back (ticket 1470)', async () => {
     const wrapper = await openApp()
     await wrapper.get(`[data-color-id="${A}"]`).trigger('click')
     await pressBead(wrapper, { row: 0, column: 0 })
     await openColorPopover(wrapper)
     await editPalette(wrapper)
     await wrapper.get(`[data-color-id="${A}"]`).trigger('click')
+    await wrapper.get('[data-testid="palette-chosen-replace"]').trigger('click')
     expect(wrapper.find('[data-testid="color-popover"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="replace-strip-count"]').text()).toBe('1 bead')
     await wrapper.get('[data-testid="replace-strip-close"]').trigger('click')
