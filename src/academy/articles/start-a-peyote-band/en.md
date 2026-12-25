@@ -29,12 +29,12 @@ Let's count it for a small band of Miyuki Delica 11/0 beads: **6 beads wide** an
 
 ::drawing[thread-length]
 
-Multiply X, Y and Z, then add Q:
+Multiply P, W and Bw, then add T:
 
-- **X** is the passes, how many times the thread crosses the band. Double the height in beads and take away 1: 2 × 12 − 1 = 23. The app shows it under your pattern: **1/23**.
-- **Y** is the width in beads.
-- **Z** is the width of one bead, 0.13 cm here.
-- **Q** is spare thread for the two ends.
+- **P** is the passes, how many times the thread crosses the band. Double the height in beads and take away 1: 2 × 12 − 1 = 23. The app shows it under your pattern: **1/23**.
+- **W** is the width in beads.
+- **Bw** is the width of one bead, 0.13 cm here.
+- **T** is the tails, spare thread for the two ends.
 
 It is an estimate, so take a little more.
 
@@ -46,7 +46,7 @@ Peyote starts in one of two ways, depending on how many beads wide your piece is
 
 ::drawing[peyote-stop-bead]
 
-1. Cut the thread, 1.5 m at most, as a longer one tangles, and put it through the needle. Don't knot the end.
+1. Cut the thread to the length you counted and put it through the needle. Don't knot the end.
 2. Pick up the spare bead and slide it down until 20 cm of thread is left behind it.
 3. Go through it again, the same way, and pull. After one pass the bead slides off. The second pass makes a loop that grips the thread, and still comes off with a tug at the end.
 

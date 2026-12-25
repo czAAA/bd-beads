@@ -23,7 +23,7 @@ function drawn(strokes: readonly SketchStroke[], from: number) {
     if (stroke.kind === 'thread') {
       return { kind: stroke.kind, dashed: stroke.dashed, long: stroke.long, line: wobblyLine(stroke.points, seed, stroke.wobble ?? THREAD_WOBBLE) }
     }
-    if (stroke.kind === 'gap') return { kind: stroke.kind, line: smoothPath(stroke.points, true) }
+    if (stroke.kind === 'gap' || stroke.kind === 'eye') return { kind: stroke.kind, line: smoothPath(stroke.points, true) }
     if (stroke.kind === 'inner') return { kind: stroke.kind, line: wobblyLine(stroke.points, seed, INNER_WOBBLE) }
     return { kind: stroke.kind, color: stroke.color, fill: stroke.color ? smoothPath(stroke.points, true) : undefined, line: sketchOutline(stroke.points, seed) }
   })
@@ -164,6 +164,12 @@ const arrowPath = (points: readonly { x: number; y: number }[]) => `M${points.ma
 .bead-sketch__shape {
   stroke: var(--ink);
   stroke-width: var(--hand-drawn-outline);
+}
+
+.bead-sketch__eye {
+  fill: var(--page-ground);
+  stroke: var(--ink);
+  stroke-width: var(--hand-drawn-inner);
 }
 
 .bead-sketch__inner {

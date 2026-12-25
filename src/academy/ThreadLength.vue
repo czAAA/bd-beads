@@ -34,10 +34,10 @@ const terms = computed(() => {
   const cm = (value: number) => `${number(value)} ${t.value.form.unitCm}`
   return {
     letters: [
-      { x: 21, letter: 'X', figure: number(PASSES) },
-      { x: 85, letter: 'Y', figure: number(BAND.across) },
-      { x: 153, letter: 'Z', figure: cm(beadCm) },
-      { x: 221, letter: 'Q', figure: cm(ENDS_CM) },
+      { x: 21, letter: 'P', figure: number(PASSES) },
+      { x: 85, letter: 'W', figure: number(BAND.across) },
+      { x: 153, letter: 'Bw', figure: cm(beadCm) },
+      { x: 221, letter: 'T', figure: cm(ENDS_CM) },
     ],
     result: cm(Math.round(PASSES * BAND.across * beadCm + ENDS_CM)),
   }

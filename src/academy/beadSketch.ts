@@ -20,12 +20,13 @@ interface SketchLoop {
 }
 
 /** `wobble` is how far a thread wavers, 1.2px unless said; `long` is a stretch much longer than it is drawn. A shape with
- * no fill is its outline alone; a `gap` is the place a bead will go. */
+ * no fill is its outline alone; a `gap` is the place a bead will go; an `eye` is a hole the page shows through. */
 export type SketchStroke =
   | { kind: 'thread'; points: Point[]; wobble?: number; dashed?: boolean; long?: boolean }
   | { kind: 'gap'; points: Point[] }
   | { kind: 'shape'; points: Point[]; color?: 'muted' }
   | { kind: 'inner'; points: Point[] }
+  | { kind: 'eye'; points: Point[] }
 
 export interface BeadSketchLayout {
   width: number
@@ -44,6 +45,8 @@ export interface BeadSketchLayout {
   loops?: SketchLoop[]
   /** The first bead's number, 1 unless said: a Drawing that carries on another's count. */
   firstNumber?: number
+  /** With `over`, the beads whose number still stands in their middle, clear of what lies under it. */
+  midNumbered?: readonly SketchBead[]
 }
 
 /** A longer sequence splits into two Drawings. @internal Its test checks every sketch against it. */
@@ -86,20 +89,38 @@ function holeOf(at: Point): Point {
 }
 
 /** `direction` is a unit vector. */
-function needle(eye: Point, direction: Point, length = NEEDLE_LENGTH): SketchStroke[] {
-  const along = direction
+function needle(eye: Point, direction: Point): SketchStroke[] {
+  const point = needlePoint(eye, direction, NEEDLE_LENGTH)
+  return [
+    { kind: 'shape', points: needleBody(point, 1), color: 'muted' },
+    { kind: 'inner', points: [point(0.05, -1.2), point(0.05 + 4 / NEEDLE_LENGTH, 0), point(0.05, 1.2)] },
+  ]
+}
+
+/** A second needle: thicker, its eye open, with no thread in it. */
+function bareNeedle(eye: Point, direction: Point, length: number): SketchStroke[] {
+  const point = needlePoint(eye, direction, length)
+  const at = (px: number, side: number) => point(px / length, side)
+  return [
+    { kind: 'shape', points: needleBody(point, 1.7), color: 'muted' },
+    { kind: 'eye', points: [at(5, 0), at(8, -2.4), at(20, -2.4), at(24, 0), at(20, 2.4), at(8, 2.4)] },
+  ]
+}
+
+type NeedlePoint = (share: number, side: number) => Point
+
+function needlePoint(eye: Point, along: Point, length: number): NeedlePoint {
   // `across` is the needle's underside, whichever way it points.
   const sign = along.x >= 0 ? 1 : -1
   const across = { x: -along.y * sign, y: along.x * sign }
-  const point = (share: number, side: number) => ({
+  return (share, side) => ({
     x: eye.x + along.x * share * length + across.x * side,
     y: eye.y + along.y * share * length + across.y * side,
   })
-  const body = [point(1, 0), point(0.7, -2.4), point(0.3, -3), point(0.06, -3.4), point(-0.02, 0), point(0.06, 3.4), point(0.3, 3), point(0.7, 2.4)]
-  return [
-    { kind: 'shape', points: body, color: 'muted' },
-    { kind: 'inner', points: [point(0.05, -1.2), point(0.05 + 4 / length, 0), point(0.05, 1.2)] },
-  ]
+}
+
+function needleBody(point: NeedlePoint, thick: number): Point[] {
+  return [point(1, 0), point(0.7, -2.4 * thick), point(0.3, -3 * thick), point(0.06, -3.4 * thick), point(-0.02, 0), point(0.06, 3.4 * thick), point(0.3, 3 * thick), point(0.7, 2.4 * thick)]
 }
 
 /** What falls back from the eye, under the needle. */
@@ -197,10 +218,10 @@ export function sequenceOf(layout: BeadSketchLayout): Sequence {
     if (!layout.beads.includes(bead)) throw new Error('a loop names a bead the sketch does not have')
     if (!numbered.has(bead)) numbered.set(bead, numbered.size + (layout.firstNumber ?? 1))
   }
-  const under = layout.over ? NUMBER_UNDER : 0
+  const under = (bead: SketchBead) => (layout.over && !layout.midNumbered?.includes(bead) ? NUMBER_UNDER : 0)
   const numbers = [...numbered].map(([bead, number]) => ({
     label: String(number),
-    at: { x: bead.at.x + DELICA_BOX.width / 2 + FILL_OFFSET.x, y: bead.at.y + DELICA_BOX.height / 2 + FILL_OFFSET.y + under },
+    at: { x: bead.at.x + DELICA_BOX.width / 2 + FILL_OFFSET.x, y: bead.at.y + DELICA_BOX.height / 2 + FILL_OFFSET.y + under(bead) },
   }))
   const clear = (point: Point) =>
     point.x > 8 && point.y > 8 && point.x < layout.width - 8 && point.y < layout.height - 8 &&
@@ -449,24 +470,28 @@ const PEYOTE_GAPS = finished({
 
 // The first string again, a second needle through every other bead from the last one strung: they go down to row 1, the
 // others stand up, and row 3's places show between them.
-const HELD_BAND = { x: 60, y: 72 }
+const HELD_BAND = { x: 20, y: 72 }
 const held = bandRows(HELD_BAND, [0, 1], () => 'base')
-const heldStop: SketchBead = { at: bandBead(HELD_BAND, -1, -1), color: 'this-one' }
-const heldLast = right(held.string.at(-1)!)[1]!
+/** Under bead 1, so the needle's empty eye has room past the working thread. */
+const heldStop: SketchBead = { at: { x: HELD_BAND.x, y: HELD_BAND.y + 46 }, color: 'this-one' }
+const [heldFirst, heldLast] = [right(held.string[0]!)[0]!, right(held.string.at(-1)!)[1]!]
+const heldStopHole = holeOf(heldStop.at)
 
 const PEYOTE_SECOND_NEEDLE = finished({
   width: 354,
-  height: 160,
+  height: 184,
   seed: 1051,
   back: [
-    longThread([{ x: heldStop.at.x - 14, y: holeOf(heldStop.at).y + 24 }, { x: heldStop.at.x - 8, y: holeOf(heldStop.at).y + 9 }, right(heldStop)[0]!]),
-    { kind: 'thread', points: path(right(heldStop), held.string.flatMap(right), turn(held.string.at(-1)!, 'right')) },
+    longThread([{ x: heldStopHole.x + 72, y: heldStopHole.y + 14 }, { x: heldStopHole.x + 46, y: heldStopHole.y + 3 }, left(heldStop)[0]!]),
+    { kind: 'thread', points: path(left(heldStop), { x: HELD_BAND.x - 10, y: heldStopHole.y - 20 }, { x: HELD_BAND.x - 11, y: heldFirst.y + 22 }, held.string.flatMap(right), turn(held.string.at(-1)!, 'right')) },
     longThread([turn(held.string.at(-1)!, 'right'), { x: heldLast.x + 13, y: heldLast.y - 50 }, { x: heldLast.x + 9, y: heldLast.y - 88 }]),
   ],
   beads: [heldStop, ...held.beads],
   over: [],
-  front: [...[1, 3, 5].map((column) => gapAt(bandBead(HELD_BAND, column, 2))), ...needle({ x: 348, y: HELD_BAND.y + HOLE.y }, heading(180), 286)],
+  front: [...[1, 3, 5].map((column) => gapAt(bandBead(HELD_BAND, column, 2))), ...bareNeedle({ x: 350, y: HELD_BAND.y + HOLE.y }, heading(180), 328)],
   loops: [{ beads: held.string, direction: 'right' }],
+  // The high beads: the needle runs along their lower edge.
+  midNumbered: held.string.filter((_, column) => column % 2 === 0),
 })
 
 // An odd count, seven wide: row 3 ends on a bead with none beside it to go through, so the needle goes round the thread
