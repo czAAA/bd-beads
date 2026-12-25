@@ -119,8 +119,8 @@ describe.each<Technique>(['loom', 'peyote', 'brick'])('renderProject, %s', (tech
     const fadedOnItsOwn = render(project, false).beads.filter(({ dimmed }) => dimmed)
     const fadedOpen = render(project, true).beads.filter(({ dimmed }) => dimmed)
 
-    // Two rows of the Frame, three beads each; peyote's two passes are its last row whole and the lower bead above (ticket 347).
-    const finished = technique === 'peyote' ? 4 : 6
+    // Two rows of the Frame, three beads each; peyote's two passes are its first row whole and the two edge beads of the next (tickets 347, 1488).
+    const finished = technique === 'peyote' ? 5 : 6
     expect(fadedOnItsOwn).toHaveLength(finished)
     expect(fadedOpen).toHaveLength(finished)
     expect(fadedOnItsOwn.every(({ theme }) => theme.background === DEFAULT_THEME.background)).toBe(true)
@@ -466,8 +466,8 @@ describe.each<{ canvas: Technique; frame: Technique }>([
   it('counts Row progress in the Frame\'s Weave', () => {
     const dimmed = render(mixedProject(canvas, frame), true).beads.filter(({ dimmed: faded }) => faded)
 
-    // Two passes done: two whole rows on loom and brick stitch; on peyote the last row and the lower bead above.
-    expect(dimmed).toHaveLength(frame === 'peyote' ? 4 : 6)
+    // Two passes done: two whole rows on loom and brick stitch; on peyote the first row and the two edge beads of the next.
+    expect(dimmed).toHaveLength(frame === 'peyote' ? 5 : 6)
   })
 
   it('keeps the Canvas beads to the Canvas\'s own surface and the Frame\'s to the Frame\'s (spec 1234)', () => {

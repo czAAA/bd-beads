@@ -273,18 +273,18 @@ describe('Row progress on the Frame (ticket 233)', () => {
 })
 
 describe('peyote passes (ticket 347)', () => {
-  /** 3 columns x 7 rows, the reporter's example, woven from its last row. */
+  /** 3 columns x 7 rows, the reporter's example, woven from its first row (ticket 1488). */
   function peyote(pass: number) {
     const project = createProject({ technique: 'peyote', beadId: cubeBead.id, size: { width: 4.5, height: 10.5, unit: 'mm' } })
     return moveToRow(project, pass, frameIdIn(project))
   }
   const finished = (project: Project, row: number) => [0, 1, 2].filter((column) => isInFinishedRow(project, { row, column }, frameIdIn(project)))
 
-  it('counts one pass for the first row and two for each later one, the lower beads first', () => {
+  it('counts one pass for the first row and two for each later one, the edge beads first', () => {
     expect(rowProgressPosition(peyote(0), frameIdIn(peyote(0))).total).toBe(13)
-    expect(finished(peyote(1), 6)).toEqual([0, 1, 2])
-    expect(finished(peyote(2), 5)).toEqual([1])
-    expect(finished(peyote(3), 5)).toEqual([0, 1, 2])
+    expect(finished(peyote(1), 0)).toEqual([0, 1, 2])
+    expect(finished(peyote(2), 1)).toEqual([0, 2])
+    expect(finished(peyote(3), 1)).toEqual([0, 1, 2])
   })
 })
 

@@ -107,22 +107,29 @@ describe('the Row order of a Frame without a shape', () => {
       const passes = Array.from({ length: order.count }, (_pass, pass) => levels(pass))
       // The first pass strings the two levels of the first line; every later one adds one level of beads.
       expect(passes.map((pass) => pass.length), `drop ${peyoteDrop}`).toEqual([2, ...Array.from({ length: order.count - 1 }, () => 1)])
+      // 7 wide is woven from the last row at a Drop of 2, from the first at 1 and 3 (ticket 1488).
       const on = passes.slice(1).map(([level]) => level!)
-      const start = Math.min(...passes[0]!)
-      expect([start, ...on], `drop ${peyoteDrop}`).toEqual([start, ...on].sort((a, b) => b - a))
+      const start = peyoteDrop === 2 ? Math.min(...passes[0]!) : Math.max(...passes[0]!)
+      expect([start, ...on], `drop ${peyoteDrop}`).toEqual([start, ...on].sort((a, b) => (peyoteDrop === 2 ? b - a : a - b)))
       expect(new Set(on).size).toBe(on.length)
     }
   })
 
-  it('weaves a peyote row from the bottom up lower beads first: 7, 3, 4, 3, 4 (ticket 1154)', () => {
-    const order = rowOrderOf(sheet(39, 7, { technique: 'peyote' }))
+  // Row 3 has the extra stitch, so it starts over an edge bead of the first string (ticket 1488).
+  it.each<[number, number, number, boolean, number[], number[]]>([
+    [7, 1, 0, false, [0, 2, 4, 6], [1, 3, 5]],
+    [7, 1, 1, true, [0, 2, 4, 6], [1, 3, 5]],
+    [8, 1, 0, true, [1, 3, 5, 7], [0, 2, 4, 6]],
+    [8, 1, 1, true, [0, 2, 4, 6], [1, 3, 5, 7]],
+    [6, 2, 0, false, [0, 1, 4, 5], [2, 3]],
+    [6, 2, 2, true, [0, 1, 4, 5], [2, 3]],
+  ])('weaves peyote %i wide at a Drop of %i, its stagger starting at %i, from the last row: %s', (columns, peyoteDrop, staggerStart, fromLast, third, fourth) => {
+    const order = rowOrderOf(sheet(39, columns, { technique: 'peyote', techniqueSettings: { peyoteDrop }, staggerStart }))
+    const [first, next] = fromLast ? [38, 37] : [0, 1]
     expect(order.count).toBe(77)
-    expect(order.positionsOf(0).map(({ row }) => row)).toEqual([38, 38, 38, 38, 38, 38, 38])
-    // The shifted columns hang half a bead lower, nearer the row just woven, so they come first.
-    expect(order.positionsOf(1)).toEqual([1, 3, 5].map((column) => ({ row: 37, column })))
-    expect(order.positionsOf(2)).toEqual([0, 2, 4, 6].map((column) => ({ row: 37, column })))
-    expect(order.positionsOf(3)).toEqual([1, 3, 5].map((column) => ({ row: 36, column })))
-    expect(order.passAt({ row: 36, column: 0 })).toBe(4)
+    expect(order.positionsOf(0)).toEqual(Array.from({ length: columns }, (_, column) => ({ row: first, column })))
+    expect(order.positionsOf(1)).toEqual(third.map((column) => ({ row: next, column })))
+    expect(order.positionsOf(2)).toEqual(fourth.map((column) => ({ row: next, column })))
   })
 
   it('has no pass past the last or before the first', () => {

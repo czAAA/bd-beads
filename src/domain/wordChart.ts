@@ -85,7 +85,7 @@ const ASCENDS: Record<Rotation, boolean> = { 0: true, 90: true, 180: false, 270:
 export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefined {
   const frame = frameById(project, ref)
   const weave = frameWeave(project, ref)
-  const { wordChart, twoPasses, weavesFrom } = describeWeave(weave)
+  const { wordChart, twoPasses } = describeWeave(weave)
   if (!frame) {
     return undefined
   }
@@ -115,13 +115,19 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   const rulerNumber = rulerNumberOf(shown, box, frame)
   const numbered = frame.numberFrom ? numberedFrom(shown, frame, frame.numberFrom) : rulerNumber
 
+  // (L) and (R) alternate from the first line kept, which ends at an edge the next pass starts over, at the right
+  // where it can.
+  const across = kept[0]?.positions.map(({ column }) => column) ?? []
+  const [leftEdge, rightEdge] = ascends ? [across.at(0), across.at(-1)] : [across.at(-1), across.at(0)]
+  const startsOver = (edge: number | undefined) => !!kept[1]?.positions.some(({ column }) => column === edge)
+  const firstFromLeft = startsOver(rightEdge) || !startsOver(leftEdge)
+
   const rows: WordRow[] = kept.map(({ pass, positions }, index) => {
     const colors = positions.map(({ row, column }) => {
       const hex = colorAt(beads, row, column)
       return hex === null ? undefined : (project.paletteLetters?.[hex] ?? '?')
     })
-    // (L) and (R) alternate from the first line kept.
-    const marker = wordChart.marked ? (index % 2 === 0 ? 'L' : 'R') : undefined
+    const marker = wordChart.marked ? ((index % 2 === 0) === firstFromLeft ? 'L' : 'R') : undefined
     // A loom row, and an L row, read left to right; an R row right to left.
     const leftToRight = marker !== 'R'
     if (leftToRight !== ascends) colors.reverse()
@@ -134,7 +140,7 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
 
   return {
     marked: wordChart.marked,
-    firstEdge: weavesFrom === 'lastRow' ? OPPOSITE[FIRST_EDGE[shown]] : FIRST_EDGE[shown],
+    firstEdge: order.fromLast ? OPPOSITE[FIRST_EDGE[shown]] : FIRST_EDGE[shown],
     ...(twoPasses ? { count: stitchesAcross(weave, box?.column ?? 0, box?.columns ?? frame.columns) % 2 === 0 ? 'even' : 'odd' } : {}),
     rows,
     lastNumber: rows[rows.length - 1]?.number ?? 0,

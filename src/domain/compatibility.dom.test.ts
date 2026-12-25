@@ -328,7 +328,7 @@ const overCapProject = expectedProject({
   name: 'Over the cap',
   technique: 'peyote',
   grid: grid(overCapRows),
-  rowProgress: 0,
+  rowProgress: 50,
   createdAt: 1720000000000,
   updatedAt: 1720000001000,
 })

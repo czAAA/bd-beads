@@ -7,6 +7,8 @@ import { describeWeave, type Weave } from './weave'
 export interface RowOrder {
   /** A pointer at `count` means every pass is done. */
   count: number
+  /** Whether it starts at the Frame's last row; never on a Custom frame. */
+  fromLast: boolean
   /** Counted from the Frame's first row and column. */
   passAt(position: GridPosition): number
   /** From the Frame's first row and column, in order along each line; none past the last pass. */
@@ -56,12 +58,20 @@ function mirrorLine(line: number, lines: number, reversed: boolean): number {
 /** A shifted and an unshifted block of Drop lines. */
 const DROP_BLOCKS_A_CYCLE = 2
 
-/** From the end the Technique is woven from: loom and brick stitch one pass a row, peyote two after the first. */
+/** The end its Technique is woven from, but never one where both edges of the first string stick out toward the work
+ * (half of peyote's odd counts): row 3 would have no edge to start at, and from the other end has two. */
+function wovenFromLast(weave: Weave & { columns: number }): boolean {
+  const { weavesFrom, twoPasses, passes } = describeWeave(weave)
+  const inRowThree = (column: number) => passes.of(1, column, true) === 1
+  return weavesFrom === 'lastRow' && (!twoPasses || inRowThree(0) || inRowThree(weave.columns - 1))
+}
+
+/** Loom and brick stitch one pass a row, peyote two after the first. */
 export function rowsOrder(weave: Weave & { rows: number; columns: number }): RowOrder {
   const { rows: lines, columns: length } = weave
   const description = describeWeave(weave)
   const passes = description.passes
-  const reversed = description.weavesFrom === 'lastRow'
+  const reversed = wovenFromLast(weave)
   // A Drop of N on rows that stagger (brick stitch): the N rows of a block are woven in one pass, the blocks kept whole
   // from the stagger's own top, so woven from the far end the first pass may hold fewer rows.
   const staggeredRows = description.shifted && description.staggers === 'rows' && !description.twoPasses
@@ -73,6 +83,7 @@ export function rowsOrder(weave: Weave & { rows: number; columns: number }): Row
     const woven = Array.from({ length: lines }, (_, line) => mirrorLine(line, lines, reversed))
     const rowsOf = (pass: number) => woven.filter((row) => passOf(row) === pass)
     return {
+      fromLast: reversed,
       count: lines && passOf(mirrorLine(lines - 1, lines, reversed)) + 1,
       passAt: ({ row }) => passOf(row),
       positionsOf: (pass) => rowsOf(pass).flatMap((row) => Array.from({ length }, (_, column) => ({ row, column }))),
@@ -84,6 +95,7 @@ export function rowsOrder(weave: Weave & { rows: number; columns: number }): Row
   const lineOf = (pass: number) => mirrorLine(passes.lineOf(pass), lines, reversed)
   return {
     count,
+    fromLast: reversed,
     passAt,
     positionsOf: (pass) => {
       if (pass < 0 || pass >= count) {
@@ -231,6 +243,7 @@ export function layoutOrder(layout: FrameLayout, lines: 'round' | 'row'): RowOrd
   })
   const order: RowOrder = {
     count: passes.length,
+    fromLast: false,
     passAt: (position) => passOfBead.get(keyOf(position)) ?? Number.POSITIVE_INFINITY,
     positionsOf: (pass) => passes[pass]?.positions ?? [],
     lineOf: () => undefined,

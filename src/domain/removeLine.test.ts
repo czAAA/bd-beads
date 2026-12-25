@@ -174,12 +174,12 @@ describe('Remove row/column once rows are marked done (ticket 0647, ADR 0055)', 
     expect(passesAfter(project, 1)).toBe(3)
   })
 
-  it('moves the pointer back two passes for a later peyote row, one for its first, counted from the last row (ticket 0734)', () => {
-    // Peyote's rows 5 down to 2 are done: passes 0, 1 and 2, 3 and 4, 5 and 6.
+  it('moves the pointer back two passes for a later peyote row, one for its first (ticket 0734)', () => {
+    // 3 wide, so woven from its first row: rows 0 to 3 are done, passes 0, 1 and 2, 3 and 4, 5 and 6.
     const project = woven(7, 'peyote')
-    expect(removeLineQuestion(project, rowOf(project, 3), frameIdIn(project))).toEqual({ kind: 'finished-row', row: 3, backTo: 6, shifts: false })
+    expect(removeLineQuestion(project, rowOf(project, 3), frameIdIn(project))).toEqual({ kind: 'finished-row', row: 4, backTo: 6, shifts: false })
     expect(passesAfter(project, 3)).toBe(5)
-    expect(passesAfter(project, 5)).toBe(6)
+    expect(passesAfter(project, 0)).toBe(6)
   })
 
   it('says the rows after it shift only on brick stitch, whose rows alternate', () => {
@@ -194,5 +194,20 @@ describe('Remove row/column once rows are marked done (ticket 0647, ADR 0055)', 
     const removed = removeSelectedLine(project, columnOf(project, 1))
     expect(frameOf(removed)).toMatchObject({ columns: 2 })
     expect(rowProgressOf(removed, frameIdIn(removed))).toBe(4)
+  })
+})
+
+describe('removing a column of a peyote Frame with rows done (ticket 1488)', () => {
+  const woven = (columns: number) => {
+    const project = createProject({ technique: 'peyote', beadId: 'toho-cube-1.5mm', size: { width: columns, height: 6, unit: 'beads' } })
+    return withLayers(project, { frame: frameOf(project)!, rowProgress: 3 })
+  }
+  // 9 and 7 wide are woven from the first row, 8 from the last.
+  it.each([8, 9])('asks and starts Row progress over where %i wide less one is woven from the other end', (columns) => {
+    const project = woven(columns)
+    const ref = frameIdIn(project)
+    expect(removeLineQuestion(project, columnOf(project, 0), ref)).toEqual({ kind: 'progress-reset' })
+    const removed = removeLineChange(project, columnOf(project, 0), ref)
+    expect(removed.kind === 'changed' && rowProgressOf(removed.project, ref)).toBe(0)
   })
 })

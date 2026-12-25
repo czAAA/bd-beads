@@ -1,13 +1,11 @@
 import { frameIdIn } from './frameId'
 import type { FlatProject } from '../domain/flatWeave'
-import { canvasOf, frameById, quarterTurnOf } from '../domain/layerRecord'
+import { canvasOf, quarterTurnOf } from '../domain/layerRecord'
 import { encodeProject } from '../domain/projectEncoding'
 import type { FrameLayer, Project } from '../domain/project'
-import { rowProgressOf, type OwnRowProgress } from '../domain/rowProgress'
+import { frameRowOrder, rowProgressOf, type OwnRowProgress } from '../domain/rowProgress'
 import { coversOf } from '../domain/sheets'
 import { frameQuarterTurnOf } from '../domain/table'
-import { describeWeave } from '../domain/weave'
-import { frameWeave } from '../domain/layerWeave'
 import { frameSheetOf } from './layerFields'
 
 // File versions 4 to 11: the Canvas layer's fields the Project's own and the Frame layer a sheet beside them. Its beads
@@ -28,8 +26,7 @@ export function legacyRecordOf(project: Project): FlatProject {
 /** The way the Frame is woven, in its own rows, and its count. */
 function ownProgressOf(project: Project): OwnRowProgress {
   const ref = frameIdIn(project)
-  const frame = frameById(project, ref)
-  const fromLast = !!frame && !frame.shape && describeWeave(frameWeave(project, ref)).weavesFrom === 'lastRow'
+  const { fromLast } = frameRowOrder(project, ref)
   const count = rowProgressOf(project, ref)
   return fromLast ? { direction: 'rows', reversed: true, currentRow: 0, currentRowBack: count } : { direction: 'rows', currentRow: count }
 }

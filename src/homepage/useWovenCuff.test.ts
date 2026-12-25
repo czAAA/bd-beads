@@ -27,9 +27,9 @@ function cuff({ reduced = false, shown = true } = {}) {
 describe('the cuff woven on the Welcome tile (ticket 1157)', () => {
   beforeEach(() => fakeTimers())
 
-  it('is the peacock cuff with Row progress on, its rows running left to right, no pass done yet', () => {
+  it('is the peacock cuff with Row progress on, its rows running right to left, no pass done yet', () => {
     const { woven, done, stop } = cuff()
-    expect(seenWayOf(woven.project.value, frameIdIn(woven.project.value))).toBe('right')
+    expect(seenWayOf(woven.project.value, frameIdIn(woven.project.value))).toBe('left')
     // Its Frame lies turned a quarter on the Table, so it lies across as it is woven.
     expect(frameAngleOf(woven.project.value, frameIdIn(woven.project.value))).toBe(90)
     expect(done()).toBe(0)
@@ -102,7 +102,7 @@ describe('the cuff woven on the Welcome tile (ticket 1157)', () => {
     woven.moveRow(1)
     expect(announce).toHaveBeenCalledTimes(1)
     expect(announce).toHaveBeenLastCalledWith(rowProgressAnnouncement(en.rowProgress, woven.project.value, frameIdIn(woven.project.value)))
-    expect(announce).toHaveBeenLastCalledWith('Pass 6 of 95, row 4')
+    expect(announce).toHaveBeenLastCalledWith('Pass 6 of 95, row 45')
     stop()
   })
 

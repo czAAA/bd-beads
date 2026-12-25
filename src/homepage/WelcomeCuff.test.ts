@@ -63,7 +63,7 @@ const counterOf = (wrapper: ReturnType<typeof mount>, id: string) => {
 
 describe('WelcomeCuff (ticket 1157)', () => {
   it("after N presses of Row done shows what the editor shows on the same Project after N Row done: one source", async () => {
-    const PRESSES = 7
+    const PRESSES = 6
     const cuff = mount(WelcomeCuff, { props: { shown: false } })
     for (let press = 0; press < PRESSES; press++) await cuff.get('[data-testid="welcome-cuff-next"]').trigger('click')
     await nextTick()
@@ -77,7 +77,7 @@ describe('WelcomeCuff (ticket 1157)', () => {
     for (let press = 0; press < PRESSES; press++) rows.onMoveRow(1)
     const bar = mount(RowProgressControls, { props: { project: editing.value, frame: frameIdIn(editing.value), testid: 'strip' } })
     expect(counterOf(cuff, 'welcome-cuff')).toBe(counterOf(bar, 'strip'))
-    expect(counterOf(cuff, 'welcome-cuff')).toBe('Pass 8 of 95 · row 5')
+    expect(counterOf(cuff, 'welcome-cuff')).toBe('Pass 7 of 95 · row 45')
 
     // The editor's Canvas round the same Frame, at 100%, where its margin sheet is whole and holds the Frame's numbers.
     const view = cuffView(editing.value, 1)
@@ -89,7 +89,7 @@ describe('WelcomeCuff (ticket 1157)', () => {
     })
     await nextTick()
     await nextTick()
-    expect(cuffPill.at(-1)).toBe('5')
+    expect(cuffPill.at(-1)).toBe('45')
     expect(pillNumbers(from).at(-1)).toBe(cuffPill.at(-1))
     expect(cuffFinished.length).toBeGreaterThan(0)
     expect(finishedBeads()).toEqual(cuffFinished)
@@ -100,12 +100,12 @@ describe('WelcomeCuff (ticket 1157)', () => {
     const cuff = mount(WelcomeCuff, { props: { shown: false } })
     const drawing = cuff.get('[data-testid="welcome-cuff-drawing"]')
     expect(drawing.attributes('role')).toBe('img')
-    expect(drawing.attributes('aria-label')).toBe('Peacock feather cuff in peyote, being woven: Pass 1 of 95, row 1')
+    expect(drawing.attributes('aria-label')).toBe('Peacock feather cuff in peyote, being woven: Pass 1 of 95, row 48')
     await cuff.get('[data-testid="welcome-cuff-next"]').trigger('click')
     await nextTick()
     await nextTick()
-    expect(drawing.attributes('aria-label')).toBe('Peacock feather cuff in peyote, being woven: Pass 2 of 95, row 2')
-    expect(cuff.get('[data-testid="welcome-cuff-announcer"]').text()).toBe('Pass 2 of 95, row 2')
+    expect(drawing.attributes('aria-label')).toBe('Peacock feather cuff in peyote, being woven: Pass 2 of 95, row 47')
+    expect(cuff.get('[data-testid="welcome-cuff-announcer"]').text()).toBe('Pass 2 of 95, row 47')
   })
 
   it('holds the bar\'s counter, track and moves alone, Back a row disabled on the first pass, and no key of the editor\'s', () => {
