@@ -57,7 +57,7 @@ describe('AppSwatch', () => {
     expect(wrapper.find('.app-tooltip__key').exists()).toBe(false)
   })
 
-  it('shows no × at rest, hovered, selected or focused', async () => {
+  it('shows no sign at rest, hovered, selected or focused', async () => {
     const wrapper = mount(AppSwatch, { props: { ...props, selected: true } })
     await wrapper.get('.swatch').trigger('pointerenter', { pointerType: 'mouse' })
     await wrapper.get('.swatch__chip').trigger('focusin')
@@ -65,8 +65,8 @@ describe('AppSwatch', () => {
     expect(wrapper.find('.swatch__sign').exists()).toBe(false)
   })
 
-  it('shows a centered × picture when a press removes, with the chip as the only button', async () => {
-    const wrapper = mount(AppSwatch, { props: { ...props, mark: 'close', role: 'action', selected: true } })
+  it('shows a centered sign when a press puts beads back, with the chip as the only button', async () => {
+    const wrapper = mount(AppSwatch, { props: { ...props, mark: 'undo', role: 'action', selected: true } })
     const mark = wrapper.get('.swatch__sign')
 
     expect(mark.element.tagName).toBe('SPAN')
@@ -77,15 +77,15 @@ describe('AppSwatch', () => {
     expect(wrapper.emitted('select')).toHaveLength(1)
   })
 
-  it('draws the × black on a light swatch and white on a dark one, in any theme', () => {
-    const dark = mount(AppSwatch, { props: { ...props, color: '#1a1a1a', mark: 'close' } })
-    const light = mount(AppSwatch, { props: { ...props, color: '#fafafa', mark: 'close' } })
+  it('draws the sign black on a light swatch and white on a dark one, in any theme', () => {
+    const dark = mount(AppSwatch, { props: { ...props, color: '#1a1a1a', mark: 'undo' } })
+    const light = mount(AppSwatch, { props: { ...props, color: '#fafafa', mark: 'undo' } })
 
     expect(dark.get('.swatch__sign').classes()).toContain('swatch__mark--light')
     expect(light.get('.swatch__sign').classes()).toContain('swatch__mark--dark')
   })
 
-  it('fades in the ×, and not under reduced motion', () => {
+  it('fades in the sign, and not under reduced motion', () => {
     const css = readFileSync(resolve(__dirname, 'AppSwatch.vue'), 'utf8')
     expect(css).toMatch(/\.swatch__sign \{[^}]*animation: swatch-sign-in var\(--duration-fast\)/)
     expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.swatch__sign \{\s*animation: none/)

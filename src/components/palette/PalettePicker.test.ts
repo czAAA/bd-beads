@@ -145,50 +145,61 @@ describe('PalettePicker', () => {
     expect(wrapper.findAll('.swatch__chip--approximate')).toHaveLength(1)
   })
 
-  describe('Edit palette (tickets 531, 1226)', () => {
-    it('lets every swatch be removed, the default ones too: a × on each, a press asks, nothing is picked', async () => {
-      const { wrapper, requestRemove } = mountWithPalette(PalettePicker, defaultPaletteIds(), { editing: true })
-      const first = wrapper.get('[data-testid="palette-swatch"]')
+  describe('Edit palette (tickets 531, 1226, 1480)', () => {
+    const press = (wrapper: ReturnType<typeof mount>, testid: string) => wrapper.get(`[data-testid="${testid}"]`).trigger('click')
+    const pressed = (wrapper: ReturnType<typeof mount>) =>
+      wrapper.findAll('[data-testid="palette-swatch"][aria-pressed="true"]').map((swatch) => swatch.attributes('data-color-id'))
 
-      expect(wrapper.findAll('[data-testid="palette-swatch-close"]')).toHaveLength(BUILT_IN_COLORS.length)
-      expect(first.attributes('aria-disabled')).toBeUndefined()
-      await first.trigger('click')
-      expect(requestRemove).toHaveBeenCalledWith(BUILT_IN_COLORS[0]!.id)
+    it('chooses the paint color on entering, else the first, and a press only chooses', async () => {
+      const second = BUILT_IN_COLORS[1]!.id
+      const { wrapper, requestRemove } = mountWithPalette(PalettePicker, [...defaultPaletteIds(), added], { editing: true, selectedColorId: second })
+      expect(pressed(wrapper)).toEqual([second])
+      expect(pressed(mountWithPalette(PalettePicker, defaultPaletteIds(), { editing: true }).wrapper)).toEqual([BUILT_IN_COLORS[0]!.id])
+
+      await wrapper.get(`[data-color-id="${added}"]`).trigger('click')
+
+      expect(pressed(wrapper)).toEqual([added])
+      expect(wrapper.get('[data-testid="palette-chosen-line"]').text()).toContain('#123456')
+      expect(requestRemove).not.toHaveBeenCalled()
       expect(wrapper.findComponent(PalettePicker).emitted('select')).toBeUndefined()
     })
 
-    it('leaves the swatches without a × outside the mode', () => {
-      const wrapper = mount(PalettePicker)
-
-      expect(wrapper.find('[data-testid="palette-swatch-close"]').exists()).toBe(false)
-      expect(wrapper.find('[data-testid="palette-section-handle"]').exists()).toBe(false)
-    })
-
-    it('names a swatch for the removal a press would ask, by its hex (tickets 228, 304)', async () => {
-      const { wrapper, requestRemove } = mountWithPalette(PalettePicker, [...defaultPaletteIds(), added], { editing: true })
-      const swatch = wrapper.get(`[data-color-id="${added}"]`)
-      expect(swatch.attributes('aria-label')).toBe(fillBlanks(ru.palette.removeSwatch, { hex: '#123456' }))
-      await swatch.trigger('click')
-      expect(requestRemove).toHaveBeenCalledWith(added)
-    })
-
-    it('starts on Replace, whose press opens the Replace color menu, and asks for the removal under Remove (ticket 1470)', async () => {
+    it('asks to remove the chosen color, and opens Replace color for it', async () => {
       const { flow } = replaceColorHarness()
       const open = vi.spyOn(flow, 'open').mockImplementation(() => {})
       const { wrapper, requestRemove } = mountWithPalette(PalettePicker, [...defaultPaletteIds(), added], { editing: true }, { replaceColor: flow })
-      const swatch = () => wrapper.get(`[data-color-id="${added}"]`)
+      await wrapper.get(`[data-color-id="${added}"]`).trigger('click')
 
-      expect(wrapper.findAll('[data-testid="palette-swatch-replace-color"]')).toHaveLength(BUILT_IN_COLORS.length + 1)
-      expect(swatch().attributes('aria-label')).toBe(fillBlanks(ru.replaceColor.title, { name: '#123456' }))
-      await swatch().trigger('click')
-      expect(open).toHaveBeenCalledWith('#123456', 'edit-palette')
-      expect(requestRemove).not.toHaveBeenCalled()
-
-      await wrapper.findAll('[data-testid="palette-press-choice"] button')[1]!.trigger('click')
-      expect(wrapper.find('[data-testid="palette-swatch-replace-color"]').exists()).toBe(false)
-      await swatch().trigger('click')
+      const remove = wrapper.get('[data-testid="palette-chosen-remove"]')
+      expect(remove.attributes('aria-label')).toBe(fillBlanks(ru.palette.removeSwatch, { hex: '#123456' }))
+      await press(wrapper, 'palette-chosen-remove')
       expect(requestRemove).toHaveBeenCalledWith(added)
-      expect(open).toHaveBeenCalledOnce()
+
+      expect(wrapper.get('[data-testid="palette-chosen-replace"]').attributes('aria-label')).toBe(fillBlanks(ru.replaceColor.title, { name: '#123456' }))
+      await press(wrapper, 'palette-chosen-replace')
+      expect(open).toHaveBeenCalledWith('#123456', 'edit-palette')
+    })
+
+    it('chooses the first color once the chosen one is gone', async () => {
+      const { wrapper, palette, harness } = mountWithPalette(PalettePicker, [...defaultPaletteIds(), added], { editing: true, selectedColorId: added })
+
+      palette.removeAdded(added)
+      await nextTick()
+
+      expect(pressed(wrapper)).toEqual([BUILT_IN_COLORS[0]!.id])
+      // An Undo brings the color back without choosing it again.
+      harness.history.onUndo()
+      await nextTick()
+      expect(wrapper.find(`[data-color-id="${added}"]`).exists()).toBe(true)
+      expect(pressed(wrapper)).toEqual([BUILT_IN_COLORS[0]!.id])
+    })
+
+    it('shows no line outside the mode, nor over an empty Palette', () => {
+      const wrapper = mount(PalettePicker)
+
+      expect(wrapper.find('[data-testid="palette-chosen-line"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="palette-section-handle"]').exists()).toBe(false)
+      expect(mountWithPalette(PalettePicker, [], { editing: true }).wrapper.find('[data-testid="palette-chosen-line"]').exists()).toBe(false)
     })
   })
 
@@ -269,17 +280,17 @@ describe('PalettePicker, Swatch letters (ticket 1092)', () => {
     expect(lettersOf(mount(PalettePicker))).toEqual([])
   })
 
-  it('in Edit palette puts a letter button under every swatch, and a × on each', () => {
-    const { wrapper } = mountWithPalette(PalettePicker, [...defaultPaletteIds(), added], { editing: true }, { letters: ref(true) })
+  it('in Edit palette ends every swatch\'s name with its letter, Letters off, and names the Letter icon by the chosen color', () => {
+    const { wrapper } = mountWithPalette(PalettePicker, defaultPaletteIds(), { editing: true }, { letters: ref(false) })
+    const name = `${ru.palette.colorLabel} 1, ${ru.colorNames.black}`
 
-    expect(wrapper.findAll('[data-testid="swatch-letter"]')).toHaveLength(BUILT_IN_COLORS.length + 1)
-    expect(wrapper.findAll('[data-testid="palette-swatch-close"]')).toHaveLength(BUILT_IN_COLORS.length + 1)
-    // The letter is on its button, not on the swatch, whose × is the picture of what a press there does.
+    expect(wrapper.get('[data-testid="palette-swatch"]').attributes('aria-label')).toBe(fillBlanks(ru.palette.swatchLetter, { name, letter: 'A' }))
     expect(lettersOf(wrapper)).toEqual([])
-    expect(wrapper.get('[data-testid="swatch-letter"]').attributes('aria-label')).toBe(fillBlanks(ru.palette.changeLetter, { letter: 'A', name: ru.colorNames.black }))
+    expect(wrapper.findAll('[data-testid="swatch-letter"]')).toHaveLength(1)
+    expect(wrapper.get('[data-testid="swatch-letter"]').attributes('aria-label')).toBe(fillBlanks(ru.palette.letterField, { name: ru.colorNames.black }))
   })
 
-  it('changes a letter typed into its button\'s field, in upper case, as one Edit', async () => {
+  it('changes a letter typed into the icon\'s field, in upper case, as one Edit', async () => {
     const { wrapper, harness } = mountWithPalette(PalettePicker, defaultPaletteIds(), { editing: true }, { letters: ref(false), attachTo: document.body })
     const black = BUILT_IN_COLORS[0]!.hex
 
@@ -297,7 +308,8 @@ describe('PalettePicker, Swatch letters (ticket 1092)', () => {
   it('says which color got which letter after a trade, until the letters change again', async () => {
     const { wrapper, harness } = mountWithPalette(PalettePicker, defaultPaletteIds(), { editing: true }, { letters: ref(false), attachTo: document.body })
 
-    await wrapper.findAll('[data-testid="swatch-letter"]')[1]!.trigger('click')
+    await wrapper.findAll('[data-testid="palette-swatch"]')[1]!.trigger('click')
+    await wrapper.get('[data-testid="swatch-letter"]').trigger('click')
     await wrapper.get('[data-testid="swatch-letter-field"]').setValue('a')
     await wrapper.get('.swatch-letter__form').trigger('submit')
 
@@ -327,6 +339,6 @@ describe('PalettePicker, Swatch letters (ticket 1092)', () => {
     await wrapper.vm.$nextTick()
 
     expect(harness.currentProject()!.paletteLetters![BUILT_IN_COLORS[0]!.hex]).toBe('A')
-    expect(wrapper.findAll('[data-testid="swatch-letter"]')).toHaveLength(BUILT_IN_COLORS.length)
+    expect(wrapper.find('[data-testid="swatch-letter"]').exists()).toBe(true)
   })
 })

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-25",
+  "kind": "changed",
+  "line": {
+    "en": "In Edit palette, tap a color, then change its letter, remove it or replace it with the icons under the swatches",
+    "ru": "В режиме правки палитры нажмите на цвет, а затем измените его букву, уберите или замените его значками под образцами",
+    "uk": "У режимі редагування палітри натисніть колір, а потім змініть його літеру, приберіть або замініть його значками під зразками",
+    "be": "У рэжыме праўкі палітры націсніце колер, а потым змяніце яго літару, прыбярыце або замяніце яго значкамі пад узорамі",
+    "zh": "编辑调色板时，先点按一种颜色，再用色块下方的图标更改其字母、移除或替换它",
+    "es": "Al editar la paleta, toca un color y luego cambia su letra, quítalo o reemplázalo con los iconos bajo las muestras",
+    "pl": "W edycji palety dotknij koloru, a potem zmień jego literę, usuń go lub zamień ikonami pod próbkami"
+  }
+}
