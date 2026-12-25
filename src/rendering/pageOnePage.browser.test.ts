@@ -13,8 +13,8 @@ import { uk } from '../i18n/uk'
 import { zh } from '../i18n/zh'
 import type { Locale, Translations } from '../i18n/translations'
 import { pageOneLayout } from './pageOneLayout'
-import { drawNeededListPage, drawPageOne, NEEDED_ROOM } from './pageOnePage'
-import { font, loadPrintFonts, MONO, SERIF } from './printPages'
+import { drawNeededListPage, drawPageOne, NEEDED_ROOM, neededLine } from './pageOnePage'
+import { font, loadPrintFonts, MONO, SANS, SERIF } from './printPages'
 import { A4_PORTRAIT, PRINT_MARGIN } from './printPlan'
 import { printText } from './printText'
 import { exportProjectPdf } from './projectExport'
@@ -76,7 +76,7 @@ describe('page 1 of the PDF', () => {
 
   it('draws a list page for the colors page 1 has no room for', () => {
     const project = fixtureProject({ technique: 'loom', columns: 100, rows: 100 })
-    const many = { ...wordsOf(project), colors: Array.from({ length: 90 }, (_, index) => ({ hex: '#123456', name: `Color ${index}`, beads: '10', grams: '0.1 g' })) }
+    const many = { ...wordsOf(project), colors: Array.from({ length: 90 }, (_, index) => ({ hex: '#123456', name: `Color ${index}`, nameAlone: `Color ${index}`, beads: '10', grams: '0.1 g' })) }
     const layout = pageOneLayout(project, many)
 
     expect(layout.lists.length).toBeGreaterThan(0)
@@ -163,6 +163,22 @@ describe('page 1 of the PDF', () => {
     const { print } = messages
     expect(width(print.columnCode) + width(print.columnBeads), `${print.columnCode} ${print.columnBeads}`).toBeLessThanOrEqual(NEEDED_ROOM.codeAndBeads)
     expect(width(print.columnGrams), print.columnGrams).toBeLessThanOrEqual(NEEDED_ROOM.grams)
+  })
+
+  it('prints a color as its name, then its hex in brackets, and one with no name as its hex (ticket 1494)', () => {
+    const project = { ...delica(), palette: ['red'] }
+    const { texts, words } = drawn(project)
+    expect(texts).toContain('Red (#E63746)')
+    const unnamed = words.colors.find((color) => !color.nameAlone)!
+    expect(texts).toContain(unnamed.hex.toUpperCase())
+  })
+
+  it('cuts a name too long for its column, never the hex (ticket 1494)', () => {
+    const context = document.createElement('canvas').getContext('2d')!
+    const line = neededLine(context, ru.print, { hex: '#d8d8d8', nameAlone: 'Переливчатый · С серебряной серединой' }, font('400', 7.5, SANS), 295)
+
+    expect(line).toMatch(/^Переливчатый · С сер.*… \(#D8D8D8\)$/)
+    expect(context.measureText(line).width).toBeLessThanOrEqual(295)
   })
 })
 

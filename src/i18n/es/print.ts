@@ -29,6 +29,7 @@ export const print: PrintTranslations = {
     columnCode: 'Código',
     columnBeads: 'Cuentas',
     columnGrams: 'Gramos',
+    colorWithHex: '{name} ({hex})',
     partPage: 'parte {part} · pág. {page}',
     partPageShort: '{part} · p. {page}',
     beadsNeeded: 'Cuentas necesarias',

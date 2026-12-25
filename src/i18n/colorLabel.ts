@@ -43,6 +43,12 @@ export function colorLabel(t: Translations, color: LabelledColor, catalog?: Colo
   return { text: hex }
 }
 
+/** "Opaque Red", no code and no hex. None for a Custom color, or an added code whose `catalog` isn't there to name it. */
+export function nameAlone(t: Translations, color: PaletteColor | undefined, catalog?: ColorCatalog): string | undefined {
+  if (!color) return undefined
+  return isAddedColorId(color.id) ? colorLabel(t, color, catalog).name : colorName(t, { ...color, code: undefined })
+}
+
 /** A catalog code's name after its code, its Finish and its color family ("Opaque Black", ticket 0966). */
 function catalogColorName(t: Translations, family: string, finish: Finish): string {
   return fillBlanks(t.palette.catalogColorName, { finish: t.palette.beadColors.finishes[finish], family: familyWords(t, family) })
