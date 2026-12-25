@@ -7,6 +7,7 @@ import type { Article } from '../domain/academyArticle'
 import { LOCALES } from '../domain/locale'
 import { articlesIn } from './articles'
 import { demosOf, kindOfFiles, missingDemos } from './demos'
+import { SEA_GLASS } from './seaGlass'
 
 const article = (names: string[]): Article => ({
   title: 'A demo',
@@ -47,17 +48,28 @@ describe('an Article’s demos (tickets 1397, 1417)', () => {
     expect(demosOf(article([]))).toEqual([])
   })
 
+  const root = new URL('./articles/', import.meta.url)
+  const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.openbeads'))
+  interface Stored {
+    paletteCodes?: Record<string, string>
+    layers: { encodedBeads?: { colors: string[] } }[]
+  }
+  const stored = (path: string) => (JSON.parse(gunzipSync(readFileSync(new URL(path, root))).toString()) as { projects: Stored[] }).projects
+  const beadsIn = (project: Stored) => project.layers.flatMap((layer) => layer.encodedBeads?.colors ?? [])
+  const seaGlass = Object.values(SEA_GLASS)
+
+  it('holds beads of the three Sea glass colors only, each under its Delica code in the Palette (ticket 1482)', () => {
+    expect(files).not.toEqual([])
+    for (const project of files.flatMap(stored)) {
+      expect(beadsIn(project).filter((hex) => !seaGlass.some((color) => color.hex === hex))).toEqual([])
+      for (const { hex, code } of seaGlass) expect(project.paletteCodes?.[hex]).toBe(code)
+    }
+  })
+
   // A bead the color of the keep-out margin vanishes into it (a black one on a dark margin reads as grey teeth).
   it('uses no bead color, in any demo, that blends into the margin, on any Canvas color in either theme', () => {
-    const root = new URL('./articles/', import.meta.url)
-    const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.openbeads'))
     expect(files).not.toEqual([])
-    const beads = new Set(
-      files.flatMap((path) => {
-        const { projects } = JSON.parse(gunzipSync(readFileSync(new URL(path, root))).toString()) as { projects: { layers: { encodedBeads?: { colors: string[] } }[] }[] }
-        return projects.flatMap(({ layers }) => layers.flatMap((layer) => layer.encodedBeads?.colors ?? []))
-      }),
-    )
+    const beads = new Set(files.flatMap(stored).flatMap(beadsIn))
     const blending = (['light', 'dark'] as const).flatMap((theme) =>
       canvasBackgrounds(theme).flatMap((_, index) => {
         const margin = marginColorOf(theme, index + 1)

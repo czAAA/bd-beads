@@ -7,18 +7,24 @@ import { useI18n } from '../../i18n/useI18n'
 import type { DemoSnapshot } from '../demoCopy'
 import GhostPointer from './GhostPointer.vue'
 import InsideShell from './InsideShell.vue'
+import type { Project } from '../../domain/project'
 import { DEMO_CUFF, DEMO_VIEW_MARGIN, demoLibrary } from './demoProjects'
 import { createHand, ghostState, type Hand } from './hand'
 import { watchOnly } from './watchOnly'
 
 // The shell takes keys and presses only inside the box, and its panels, popovers and dialogs stay in it, so the page
 // around it works as before. Starting afresh mounts a new shell on a fresh demo library.
-defineProps<{
-  /** Its New Project opens the form. */
-  form?: boolean
-  /** None where the demo has the width already. */
-  expand?: 'expand' | 'collapse'
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** Its New Project opens the form. */
+    form?: boolean
+    /** None where the demo has the width already. */
+    expand?: 'expand' | 'collapse'
+    /** The demo library's Projects as this page shows them: an Article gives their Palettes its own colors. */
+    prepare?: (projects: Project[]) => Project[]
+  }>(),
+  { expand: undefined, prepare: (projects: Project[]) => projects },
+)
 const emit = defineEmits<{
   toggleExpand: []
   /** Anywhere but Expand: it does nothing in the demo, so the page answers. */
@@ -37,7 +43,7 @@ provideShellScope({ root: () => rootEl.value, teleportTo: `[data-shell-box="${bo
 /** Each fresh demo is a new shell, keyed by its session. */
 const session = ref(0)
 const shell = shallowRef<InstanceType<typeof InsideShell>>()
-const library = computed(() => (void session.value, demoLibrary(t.value)))
+const library = computed(() => (void session.value, props.prepare(demoLibrary(t.value))))
 const ghost = ghostState()
 
 /** Only to watch: all of the box but Expand is inert, whatever the ghost opens in it. */

@@ -7,6 +7,7 @@ import type { Project } from '../domain/project'
 import { mountAt } from '../testUtils/browserFit'
 import { settleForMeasuring } from '../testUtils/textFitInPage'
 import ArticleDemo from './ArticleDemo.vue'
+import { SEA_GLASS } from './seaGlass'
 
 // The demos of "Draw a peyote bracelet" (ticket 1418), played for real: the Article's own `.demo.ts` on the homepage
 // demo's editor, not a mock. Each ends with what its text says it does; Open editor from here takes the Project as it is.
@@ -33,6 +34,12 @@ const until = (snapshot: () => Promise<Project | undefined>, done: (project: Pro
 
 const withMotion = (on: boolean) => cdp().send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: on ? 'no-preference' : 'reduce' }] })
 
+/** A run holds no bead outside Sea glass (ticket 1482). */
+const inSeaGlass = (project: Project) => {
+  const three: string[] = Object.values(SEA_GLASS).map((color) => color.hex)
+  return [...project.layers, ...framesOf(project)].flatMap(({ beads }) => Object.values(beads).flatMap((row) => Object.values(row))).every((hex) => three.includes(hex as string))
+}
+
 /** What each demo ends with, of the Project and of the editor's box. */
 const DEMOS: Record<string, (project: Project, root: HTMLElement) => boolean> = {
   // Its steps in one run, to the PDF button. The four after it are the translations', until they follow the English.
@@ -55,6 +62,7 @@ describe('the demos of Draw a peyote bracelet', () => {
       await withMotion(true)
       const { root, snapshot } = await mountDemo(name, true)
       await until(snapshot, (project) => done(project, root))
+      expect(inSeaGlass((await snapshot())!)).toBe(true)
     })
   }
 
@@ -76,6 +84,7 @@ describe('the demos of Draw a peyote bracelet', () => {
       await withMotion(true)
       const { root, snapshot } = await mountDemo(name, false)
       await until(snapshot, (project) => DEMOS[name]!(project, root))
+      expect(inSeaGlass((await snapshot())!)).toBe(true)
       expect(root.querySelector('[data-testid="academy-demo-pause"]')).not.toBeNull()
     })
   }
