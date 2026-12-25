@@ -12,7 +12,7 @@ Nobody wants to run out of one color three rows before the end. The app counts e
 
 It counts any bead you work with, of any brand, shape and size. The pictures here show a bracelet and a ring in Miyuki Delica 11/0; yours show your own bead, with its codes and its weight.
 
-Pick what you want to count: [one piece](/academy/count-your-beads/#one-piece), [the whole Project](/academy/count-your-beads/#the-whole-project), or [a piece you haven't started](/academy/count-your-beads/#before-you-start).
+Pick what you want to count: [one piece](/academy/count-your-beads/#one-piece) or [the whole Project](/academy/count-your-beads/#the-whole-project).
 
 ## One piece
 
@@ -57,22 +57,6 @@ Making a set? This list adds up all the Frames, so you can buy for the bracelet 
 2. Press **Beads needed**. The number on its line is how many colors you have.
 
 It counts beads outside the Frames too, so erase sketches and spare copies before you shop. The last line, **Total**, has all the beads and their grams.
-
-## Before you start
-
-You can see the count before there is a Project, and change the size until it suits you.
-
-### From a picture
-
-[Convert image](/academy/convert-image/) turns a picture into a pattern. Its last step, **Color by color**, shows the beads for each color, and the total under them. This one is in TOHO Cube 1.5mm.
-
-::picture[](beads-convert-en-{theme}.webp){circle 58.2,83.2,40.8,10}
-
-### From a Starter
-
-A [Starter](/academy/starters/) is a ready-made design. Set its size, and the total is under **Estimated size**. The count by color comes once you create the Project.
-
-::picture[](beads-starter-en-{theme}.webp){circle 6.6,66.6,77,9.6}
 
 ## Read the list
 
