@@ -76,6 +76,16 @@ describe('useRemoveLineFlow', () => {
     expect(across.removeLinePrompt.value).toEqual({ title: 'Remove column?', message: 'This takes a bead out of each of the 2 rows marked done.' })
   })
 
+  it('says Row progress will be reset where the narrower peyote Frame is woven from its other end (ticket 1488)', () => {
+    const peyote = createProject({ technique: 'peyote', beadId: 'toho-cube-1.5mm', size: { width: 8, height: 3, unit: 'beads' } })
+    const { harness, removeLinePrompt, onRemoveSelectedLine, confirmRemoveLine } = setup({ project: moveToRow(peyote, 2, frameIdIn(peyote)), selection: { top: 0, left: 1, rows: 3, columns: 1, layer: frameIdIn(peyote) } })
+    onRemoveSelectedLine()
+    expect(removeLinePrompt.value).toEqual({ title: 'Remove column?', message: 'Row progress will be reset: no row will be marked done.' })
+    confirmRemoveLine()
+    expect(frameOf(harness.project)).toMatchObject({ columns: 7 })
+    expect(rowProgressOf(harness.project, frameIdIn(harness.project))).toBe(0)
+  })
+
   it('leaves everything as it was when the question is answered No (ticket 0647)', () => {
     const { harness, dialogs, onRemoveSelectedLine, cancelRemoveLine } = setup({ project: moveToRow(base, 2, frameIdIn(base)), selection: secondRow })
     onRemoveSelectedLine()
