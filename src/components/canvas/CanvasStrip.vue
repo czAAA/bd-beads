@@ -173,7 +173,7 @@ function onControlsKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <header ref="stripEl" class="canvas-strip no-page-pan" :class="{ 'canvas-strip--homepage': onHomepage, 'canvas-strip--fitted': fitted }" data-testid="canvas-strip">
+  <header ref="stripEl" class="canvas-strip no-page-pan" :class="{ 'canvas-strip--homepage': onHomepage, 'canvas-strip--fitted': fitted }" data-top-bar data-testid="canvas-strip">
     <!-- The page's banner, outside main; inside the Homepage's demo, plain. -->
     <div class="canvas-strip__panels">
       <div ref="panelsEl" class="canvas-strip__panel-buttons" @keydown="onPanelsKeydown" @focusin="panelsRoving.onFocusin">

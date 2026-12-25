@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-25",
+  "kind": "fixed",
+  "line": {
+    "en": "The Frame’s ··· menu always opens from its button and scrolls, so all of it can be reached",
+    "ru": "Меню рамки ··· всегда открывается от своей кнопки и прокручивается, так что видно всё",
+    "uk": "Меню рамки ··· завжди відкривається від своєї кнопки й прокручується, тож видно все",
+    "be": "Меню рамкі ··· заўсёды адкрываецца ад сваёй кнопкі і пракручваецца, так што відаць усё",
+    "zh": "边框的“···”菜单始终从按钮处展开，并可滚动查看全部内容",
+    "es": "El menú ··· del marco siempre se abre desde su botón y se desplaza, así se llega a todo",
+    "pl": "Menu ··· ramki zawsze otwiera się od swojego przycisku i przewija się, więc widać wszystko"
+  }
+}
