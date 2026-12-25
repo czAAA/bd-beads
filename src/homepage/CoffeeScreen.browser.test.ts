@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 import { FIT_LOCALES, misfitsNow, mountAt, type FitLocale } from '../testUtils/browserFit'
 import type { NotesFile, NotesFileNote } from '../domain/notesFile'
 import type { AppUpdates } from '../services/offlineShell'
@@ -173,4 +174,16 @@ describe("A phone's actions", () => {
       })
     }
   }
+})
+
+// The longer heading leaves no room for every step's name at tablet width: a hidden one must not take the pointer.
+describe("The section bar's way to the coffee screen (ticket 1485)", () => {
+  it('turns to it at a real click where its hidden name stands, at 820px in Russian', async () => {
+    await page.viewport(820, 1180)
+    const { root } = await mountAt(HomePage, { projectCount: 0, feedback: fakeFeedback() }, { locale: 'ru', width: 820 })
+    await settleForMeasuring()
+    const step = root.querySelector<HTMLElement>('[data-testid="section-step"][data-step="coffee"]')!
+    await userEvent.click(step)
+    expect(root.querySelector('.homepage__section--shown')!.getAttribute('data-testid')).toBe('homepage-section-coffee')
+  })
 })

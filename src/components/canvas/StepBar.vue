@@ -267,21 +267,22 @@ onMounted(() => {
   cursor: default;
 }
 
-/* A step answers across `touch-target`, its dot and name where they were. Where the names are hidden (below), a
-   hidden name takes no room, so no step's hit area lies over the next one's. */
+/* A step answers across `touch-target`, its dot and name where they were. */
 @media (pointer: coarse) {
   .step-dot {
     min-width: var(--touch-target);
     min-height: var(--touch-target);
   }
+}
 
-  .step-dots--tight .step-dot:not(.step-dot--current) > span {
-    position: absolute;
-    top: calc(2 * var(--space-10)); /* Where it stood in the column: the dot's centre 10 down, the name 10 under it. */
-    left: 50%;
-    margin: 0;
-    transform: translateX(-50%);
-  }
+/* A hidden name takes no room: no step's hit area lies over the next one's, and none shrinks from under a pointer as
+   its name moves above the dot. */
+.step-dots--tight .step-dot:not(.step-dot--current) > span {
+  position: absolute;
+  top: calc(2 * var(--space-10)); /* Where it stood in the column: the dot's centre 10 down, the name 10 under it. */
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
 }
 
 /* The others keep their dots, and each shows its name as a tooltip above its dot, never over the current one's name,
