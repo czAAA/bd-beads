@@ -148,6 +148,8 @@ export const colors: ColorsTranslations = {
     heading: 'Potrzebne koraliki',
     colorColumn: 'Kolor',
     rowName: { one: '{name}, {count} koralik', few: '{name}, {count} koraliki', many: '{name}, {count} koralików', other: '{name}, {count} koralika' },
+    weightInfo:
+      'To szacunek, a nie dokładna waga. To liczba koralików każdego koloru × średnia waga jednego koralika, na płótnie i we wszystkich ramkach. Średnie pochodzą z liczby koralików na kilogram podanej przez producenta, a gdy jej nie podaje, z ofert sprzedawców. Prawdziwe koraliki różnią się zależnie od koloru i wykończenia.',
   },
   replaceBead: {
     selectLabel: 'Zamień koralik',

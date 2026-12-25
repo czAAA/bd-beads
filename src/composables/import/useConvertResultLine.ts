@@ -6,6 +6,7 @@ import { blankParts, fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
+import { weightInfoWords } from '../../i18n/weightWords'
 
 /** How long a result rests before a screen reader hears it, so not every step of a slider's move is said. */
 const ANNOUNCE_AFTER_MS = 600
@@ -43,6 +44,8 @@ export function useConvertResultLine() {
     return fillBlanks(words.value.resultBeadsNeeded, { count, grams: formatGrams(grams, t.value.quantities.gramsUnit, locale.value) })
   })
 
+  const weightInfo = computed(() => weightInfoWords(t.value, locale.value, wizard.bead.value))
+
   const heard = ref('')
   let timer: ReturnType<typeof setTimeout> | undefined
   const said = computed(() => [parts.value?.map((part) => part.text).join(''), beadsNeeded.value].filter(Boolean).join('. '))
@@ -56,5 +59,5 @@ export function useConvertResultLine() {
   )
   onBeforeUnmount(() => clearTimeout(timer))
 
-  return { parts, beadsNeeded, heard }
+  return { parts, beadsNeeded, weightInfo, heard }
 }

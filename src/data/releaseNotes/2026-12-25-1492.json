@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-25",
+  "kind": "changed",
+  "line": {
+    "en": "Beads needed in the Project panel now gives the estimated grams of each color and in total",
+    "ru": "«Нужно бисера» на панели проекта теперь показывает примерный вес в граммах: каждого цвета и общий",
+    "uk": "«Потрібно бісеру» на панелі проєкту тепер показує приблизну вагу в грамах: кожного кольору та загальну",
+    "be": "«Патрэбна бісеру» на панэлі праекта цяпер паказвае прыблізную вагу ў грамах: кожнага колеру і агульную",
+    "zh": "项目面板中的“所需珠子”现在会显示每种颜色和合计的估算克数",
+    "es": "Cuentas necesarias en el panel del proyecto ahora da los gramos estimados de cada color y en total",
+    "pl": "„Potrzebne koraliki” w panelu projektu pokazują teraz szacunkową wagę w gramach: każdego koloru i łącznie"
+  }
+}
