@@ -20,7 +20,7 @@ const played = vi.hoisted(() => ({ names: [] as string[] }))
 vi.mock('./demos', async (original) => ({
   ...(await original<typeof import('./demos')>()),
   demoKind: (_: string, name: string) => (name === 'palette' ? 'run' : 'canvas'),
-  demoRun: async () => ({ default: async () => void played.names.push('ran'), project: () => DEMO }),
+  demoRun: async () => ({ default: async () => void played.names.push('ran'), project: (name: string) => withLayer(DEMO, firstFrameId(DEMO), { name }) }),
 }))
 
 /** A page taller than the screen, the demo in its middle, each bead's wait made short. */
@@ -114,6 +114,12 @@ describe('an Article’s demo run of the editor', () => {
       expect(root.querySelector('[data-testid="academy-demo-pause"]')).toBeNull()
       expect(root.querySelector('[data-testid="academy-demo-body"]')!.hasAttribute('inert')).toBe(true)
     }
+  })
+
+  it('names the Frame of the script’s own Project as the app does, in the page’s language', async () => {
+    const { root } = await mountAt(RunPage(true), {}, { locale: 'es', width: 1024 })
+    root.scrollIntoView()
+    await expect.poll(() => root.querySelector('[data-testid="margin-frame-name"]')?.textContent, { timeout: 15000 }).toBe('Marco 1')
   })
 
   it('plays with the ghost hand while on screen, and Pause stops it', async () => {

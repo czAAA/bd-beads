@@ -40,7 +40,7 @@ const inSeaGlass = (project: Project) => {
   return [...project.layers, ...framesOf(project)].flatMap(({ beads }) => Object.values(beads).flatMap((row) => Object.values(row))).every((hex) => three.includes(hex as string))
 }
 
-/** It ends on the zigzag in a Frame, Export open on the Frame's sheet with its PDF button there. */
+/** The whole zigzag is 24 beads. */
 const done = (project: Project, root: HTMLElement) =>
   framesOf(project).length === 1 && Object.values(framesOf(project)[0]!.beads).flatMap((row) => Object.keys(row)).length === 24 && !!root.querySelector('[data-testid="export-pdf"]')
 
