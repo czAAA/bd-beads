@@ -1,6 +1,6 @@
 ---
-title: Count your beads
-lead: Beads needed gives the count and weight of every color in a Frame, with the Delica codes to buy.
+title: Beads needed
+lead: Every place in the app that counts your beads, for one piece or for the whole Project.
 category: pattern-to-piece
 stage: export
 technique: all
@@ -8,30 +8,65 @@ readTime: 3
 order: 21
 ---
 
-## Where the count is
+Nobody wants to run out of one color three rows before the end. The app counts every bead for you, color by color, as you draw.
 
-Beads needed counts the beads inside one Frame, color by color. Beads outside the Frame aren't counted, and with no Frame the [editor](/app/) asks you to set one first.
+It counts any bead you work with, of any brand, shape and size. The pictures here show a bracelet and a ring in Miyuki Delica 11/0; yours show your own bead, with its codes and its weight.
 
-1. Put a Frame round the drawing.
-2. Open **Frame tools** (the **···** button on the Frame's margin).
-3. Open **Beads needed**.
+Pick what you want to count: [one piece](/academy/count-your-beads/#one-piece) or [the whole Project](/academy/count-your-beads/#the-whole-project).
 
-The line shows the total and an estimated weight, such as 240 beads and ≈ 1.2 g. Open it for the Frame's Bead and each color with its letter, code and count.
+## One piece
 
-::picture[The size and Beads needed in the Frame tools of a 24 by 10 bracelet.](peyote-size-and-beads-needed.webp)
+A piece is what is inside one Frame. Open your Project in the [editor](/app/). No Frame round your drawing yet? [Put one there](/academy/draw-a-peyote-bracelet/#draw-frame-export) first.
 
-## Read it
+### On the Frame
 
-- **The letter** (A, B, C) is the color's letter. Turn on **Letters** to see it on the beads; the printed chart always has it.
-- **The code** (DB10, DB723) is the Miyuki Delica number to ask the shop for. A color picked on screen rather than from the catalog has no code, and the list says so.
-- **The count** is the beads of that color in the Frame.
+::picture[](beads-frame-tools-en-{theme}.webp){circle 1@71.2,7.4,4.3,3.8 2@13.2,61.5,64.2,29.6}
 
-The weight is the count times about 5 mg per Delica 11/0 (about 200 to the gram), rounded up.
+1. Press :icon[more] **Frame tools** on the Frame.
+2. Press **Beads needed**. The total is on its line, and each color is under it.
+
+### On the expanded Frame
+
+Here the list stays in sight while you weave.
+
+::picture[](beads-expanded-en-{theme}.webp){circle 2@39.2,3,31,43.5}
+
+1. Press :icon[expand-frame] **Expand the Frame**, in the Frame's top left corner.
+2. **Beads needed** is already open, next to the pattern.
+
+### In the PDF
+
+This is the list to take to the shop, or to send with the pattern.
+
+::picture[](beads-export-en-{theme}.webp){circle 1@62.4,7.4,4.3,3.8 2@31.3,21.6,16.5,5.8}
+
+1. Press :icon[export] **Export** on the Frame.
+2. Press **PDF**. **Beads needed** is printed with the chart.
+
+::picture[](beads-pdf-en.webp){circle 2.2,79.6,95.6,15.4}
+
+The PDF's cover and the PNG show the total only.
+
+## The whole Project
+
+Making a set? This list adds up all the Frames, so you can buy for the bracelet and the ring at once.
+
+::picture[](beads-project-en-{theme}.webp){circle 1@10.6,0.2,18.7,4.3 2@9,60.9,81,23.6}
+
+1. Press the Project's name at the top.
+2. Press **Beads needed**. The number on its line is how many colors you have.
+
+It counts beads outside the Frames too, so erase sketches and spare copies before you shop. The last line, **Total**, has all the beads and their grams.
+
+## Read the list
+
+- **The letter** is the color's letter on the printed chart.
+- **The code** is the maker's number for that color, the one to ask the shop for. A color you mixed yourself has no code.
+- **The number** is how many beads of that color you need.
+- **The grams** are an estimate, as shops often sell beads by weight. Press :icon[info] by the list to see how it is worked out.
 
 ## Buy a little more
 
-Order about 10% more than the count, for the beads you drop or find misshapen. For a bracelet 106 beads long and 10 rows wide that is 1,060 beads, about 5.3 g, so around 6 g in all. Buy the same lot of each color in one go: a Delica color can differ a little between lots.
+Take about 10% more than the list says: some beads get lost, and some are too thin or crooked to use. For 171 beads that is about 190.
 
-The same table is printed under the chart in the PDF, with the grams of each color and a line about spares.
-
-::picture[The Beads needed table at the foot of the printed chart.](peyote-export-chart.webp)
+Buy all of one color at once. The same code can look slightly different from one batch to the next, and in a finished piece it shows.
