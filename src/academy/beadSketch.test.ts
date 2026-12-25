@@ -114,6 +114,13 @@ describe('the sequence a sketch’s loops draw', () => {
     expect(back).toBeGreaterThan(threads.findIndex((point) => point.x === leave.x))
   })
 
+  it('fills an odd band’s three gaps in row 4: 12 to 14, through row 3’s 10, 9 and 8', () => {
+    const sketch = BEAD_SKETCHES['peyote-odd-row-four']
+    const firsts = [...new Set(sketch.loops!.flatMap((loop) => loop.beads))]
+    const { numbers } = sequenceOf(sketch)
+    expect(sketch.loops!.at(-1)!.beads.map((one) => numbers[firsts.indexOf(one)]!.label)).toEqual(['12', '10', '13', '9', '14', '8'])
+  })
+
   it('carries the count on where a Drawing says so: an odd band’s row 5 is 15 to 18, through row 4’s 14, 13 and 12', () => {
     const sketch = BEAD_SKETCHES['peyote-odd-edge']
     const firsts = [...new Set(sketch.loops!.flatMap((loop) => loop.beads))]

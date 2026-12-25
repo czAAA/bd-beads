@@ -134,8 +134,8 @@ there; a Drawing moves to it when its Article is next reworked.
   Drawing of the Article, with no ring or marks.
 - **Numbers:** a bead's number stands under the thread, 12px below the bead's middle. Only the run itself has an arrowhead, and it has no
   number: there is one run to follow. Where a Drawing carries on another's count, its first number does too.
-- **Longer than drawn:** the thread by the needle and at the tail's end is dashed (7px on, 6px off), as it is far longer in the hand. The
-  Article says so once, under its first such Drawing.
+- **Longer than drawn:** the thread by the needle and at the tail's end is dashed (7px on, 6px off), as it is far longer in the hand. No
+  words explain it.
 - **Back through a bead:** the second pass runs 12px above the first, clear of the number.
 - **A gap:** where a bead will go, a bead's outline 2px in, `muted`, `--hand-drawn-outline`, dashed 4px on, 4px off, with nothing in it.
 - **A second needle:** 330px, with no thread, lying over the beads it goes through.
@@ -152,6 +152,12 @@ there; a Drawing moves to it when its Article is next reworked.
 - **Name:** centred under both, the shape in `type-control`, the brand and size in `type-meta-small`, `muted`.
 
 No needle and no other bead stands beside it.
+
+### Thread length
+
+`::drawing[thread-length]` (`src/academy/ThreadLength.vue`) is a sum with a picture over each figure: the thread going back and forth (passes),
+six small base beads (beads across), and one "this one" bead with a two-headed arrow under it (its length, from the Bead data). Under them the
+two ends, dashed, and the total, underlined in the thread's color. Figures in `type-control`, `ink`. The band is the Article's own, 6 beads by 12 lines.
 
 ### Beads on the grid
 

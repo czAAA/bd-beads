@@ -505,6 +505,29 @@ const PEYOTE_ODD_ROW_THREE = finished({
   ],
 })
 
+// Row 4 back to the right: three beads into three gaps, and the plain turn at its end.
+const ODD_FOUR_BAND = { x: 20, y: 190 }
+const oddFour = bandRows(ODD_FOUR_BAND, [0, 1, 2, 3], (_, half) => (half === 3 ? 'second' : 'base'), 7)
+const fourThree = oddFour.row(2, 'left')
+const oddRowFour = oddFour.row(3, 'right').slice(1)
+const oddFourNeedle = threaded(right(oddRowFour.at(-1)!)[1]!, heading(88))
+
+const PEYOTE_ODD_ROW_FOUR = finished({
+  width: 354,
+  height: 250,
+  seed: 1201,
+  back: [{ kind: 'thread', points: path(oddFour.string.flatMap(right), oddTurn(oddFour.string.at(-1)!), fourThree.flatMap(left), { x: ODD_FOUR_BAND.x - 9, y: ODD_FOUR_BAND.y - 8 }, { x: ODD_FOUR_BAND.x - 4, y: ODD_FOUR_BAND.y + 26 }) }],
+  beads: oddFour.beads,
+  over: [{ kind: 'thread', wobble: 0.6, points: path(outOf(fourThree.at(-1)!, 'right'), oddRowFour.flatMap(right), oddFourNeedle.solid) }, oddFourNeedle.long],
+  front: oddFourNeedle.strokes,
+  // Row 3's own beads (8 to 11), then row 4: pick up 12, go through 10, and so on to 14 and 8.
+  firstNumber: 8,
+  loops: [
+    { beads: fourThree.filter((bead) => bead.at.y === bandBead(ODD_FOUR_BAND, 0, 2).y), direction: 'left' },
+    { beads: oddRowFour, direction: 'right' },
+  ],
+})
+
 // Every odd row after: the same turn, round the thread the last one left at the edge.
 const EDGE_BAND = { x: 28, y: 197 }
 const oddFive = bandRows(EDGE_BAND, [0, 1, 2, 3, 4], (_, half) => (half === 4 ? 'second' : 'base'), 7)
@@ -807,6 +830,7 @@ export const BEAD_SKETCHES = {
   'peyote-row-four': PEYOTE_ROW_FOUR,
   'peyote-second-needle': PEYOTE_SECOND_NEEDLE,
   'peyote-odd-row-three': PEYOTE_ODD_ROW_THREE,
+  'peyote-odd-row-four': PEYOTE_ODD_ROW_FOUR,
   'peyote-odd-edge': PEYOTE_ODD_EDGE,
   'peyote-next-bead': PEYOTE_NEXT_BEAD,
   'peyote-zip': PEYOTE_ZIP,
