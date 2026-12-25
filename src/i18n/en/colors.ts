@@ -153,7 +153,7 @@ export const colors = {
     replaced: { one: '{count} bead replaced', other: '{count} beads replaced' },
   },
   colorsUsed: {
-    heading: 'Colors used',
+    heading: 'Beads needed',
     colorColumn: 'Color',
     rowName: { one: '{name}, {count} bead', other: '{name}, {count} beads' },
   },

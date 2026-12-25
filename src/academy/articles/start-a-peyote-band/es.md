@@ -1,77 +1,125 @@
 ---
-title: Empieza una tira de peyote
-lead: Ensarta las dos primeras filas de una vez y teje la tercera de vuelta a lo largo de ellas. Con tres filas en su sitio, el resto de la tira es la misma puntada una y otra vez.
+title: Cómo tejer una tira de peyote
+lead: Del hilo vacío a las primeras filas, con un número par o impar de cuentas, en peyote con Delica 11/0.
 category: pattern-to-piece
 stage: weave
 technique: peyote
-readTime: 5
+readTime: 6
 order: 1
 ---
 
+::drawing[peyote-band-start]
+
+Una tira de peyote crece como una pared de ladrillos: cada cuenta nueva cae en el hueco entre dos cuentas de abajo. Solo el comienzo es distinto. Las filas 1 y 2 se ensartan juntas en el hilo, y la fila 3 las pone en su sitio.
+
+¿Aún no tienes patrón? [Dibuja tu primer patrón de peyote](/academy/draw-a-peyote-bracelet/).
+
 ## Qué necesitas
 
-- Cuentas Delica 11/0 en los colores de tu esquema
-- Una aguja de abalorios del n.º 12, o del n.º 11, que se enhebra más fácil
-- Hilo para abalorios como Nymo D, KO o FireLine 4 lb, de un color parecido al de tus cuentas
+- Cuentas Miyuki Delica 11/0 en los colores de tu patrón. La app [cuenta cuántas necesitas](/academy/count-your-beads/).
+- Una cuenta suelta de tamaño parecido, de cualquier cosa que te haya sobrado. Es la cuenta de tope: evita que las demás se salgan del hilo y se quita al final. Elige un color que no esté en tu patrón, para no tejerla por error.
+- Una aguja de abalorios del n.º 11 o 12, y otra igual si la tienes
+- Hilo para abalorios, como Nymo D, KO o FireLine 4 lb, de un color parecido al de tus cuentas
 - Unas tijeras afiladas
-- Tu esquema impreso, o el proyecto abierto en la app a tu lado
+- Tu patrón, abierto en el [editor](/app/) junto a tus cuentas: te muestra en qué fila estás. También puedes [imprimirlo](/academy/print-the-pattern/), y activar **Fila por fila** si además quieres cada fila escrita.
 
-## Enhebra la aguja
+## Cuánto hilo
 
-Corta unos 1,5 m de hilo, más o menos lo que miden tus brazos abiertos. Pasa el hilo de nailon como Nymo o KO por un poco de cera de abeja o acondicionador de hilo, para que se enrede menos; FireLine no lo necesita. Enhebra la aguja y tira de unos 20 cm. No hagas nudo en el extremo: una cuenta de tope sujeta las cuentas.
+Vamos a contarlo para una tira pequeña de cuentas Miyuki Delica 11/0: **6 cuentas de ancho** y **12 cuentas de alto**.
 
-Un hilo más largo significa menos empalmes, pero más enredos. Cuando este se acabe, remátalo y empieza otro, como explica [Esconde los hilos](../weave-in-the-thread-ends/).
+::drawing[thread-length]
 
-## Pon una cuenta de tope
+Multiplica P, W y Bw, y luego suma T:
 
-Ensarta una cuenta de un color que no esté en tu esquema y deslízala hasta unos 20 cm del extremo del hilo. Pasa la aguja por ella otra vez en la misma dirección y tira. Ahora el hilo la rodea: sujeta las cuentas que ensartes después, pero aún se desliza con un tirón firme. La cola de 20 cm queda suelta hasta que la escondas, y entonces se quita la cuenta de tope.
+- **P** (passes): las pasadas, cuántas veces cruza el hilo la tira. Duplica el alto en cuentas y resta 1: 2 × 12 − 1 = 23. La app lo muestra debajo de tu patrón: **1/23**.
+- **W** (width): el ancho en cuentas.
+- **Bw** (bead width): el ancho de una cuenta, aquí 0,13 cm.
+- **T** (tails): las colas, hilo de sobra para los dos extremos.
 
-## Ensarta las filas 1 y 2
+Es una estimación, así que toma un poco más.
 
-En el peyote las dos primeras filas salen de una sola tira de cuentas. Las páginas **«Fila por fila»** del esquema impreso empiezan con la línea **1&2**: ensarta sus cuentas en el orden en que las lista, desde el lado que indica su (L) o (R), y deslízalas hasta la cuenta de tope. Para una tira de 10 cuentas de ancho son 10 cuentas.
+## ¿Par o impar?
 
-En el dibujo, el recorrido de la aguja, con su flecha, ensarta las cuentas por orden, de la 1 a la 6, hasta la aguja.
+El peyote empieza de una de dos maneras, según cuántas cuentas de ancho tenga tu pieza: [par](/academy/start-a-peyote-band/#weave-an-even-band) o [impar](/academy/start-a-peyote-band/#weave-an-odd-band).
+
+## Pon la cuenta de tope
+
+::drawing[peyote-stop-bead]
+
+1. Corta el hilo con el largo que calculaste y enhebra la aguja. No hagas nudo en el extremo.
+2. Recoge la cuenta suelta y deslízala hasta que queden 20 cm de hilo detrás de ella.
+3. Pasa por ella otra vez, en el mismo sentido, y tira. Con una sola pasada, la cuenta se sale. La segunda forma un lazo que agarra el hilo y que al final sale igualmente con un tirón.
+
+## Opcional: sujeta la primera fila con una segunda aguja
+
+Las primeras filas quedan flojas y se retuercen. Una segunda aguja, sin hilo, les mantiene la forma. Si no la tienes, sujétalas planas entre el pulgar y el índice.
 
 ::drawing[peyote-first-string]
 
-Cuéntalas antes de seguir. Una cuenta de más o de menos aquí se arrastra por todas las filas siguientes.
+1. Recoge todo el ancho de tu tira y deslízalo hasta la cuenta de tope, como siempre. Pulsa [Fila terminada](/academy/start-a-peyote-band/#mark-each-row-in-the-app) en la app.
 
-## Teje la fila 3
+::drawing[peyote-second-needle]
 
-La fila 3 vuelve a lo largo de la tira, desde la última cuenta que ensartaste hacia la cuenta de tope:
+2. Pasa la segunda aguja por una cuenta sí y otra no, empezando por la última que recogiste: aquí la 6, la 4 y la 2. Las cuentas de en medio se levantan, y los sitios con línea discontinua son donde irá la fila 3.
 
-1. Ensarta la primera cuenta de la fila 3.
-2. Sáltate la última cuenta de la tira y pasa la aguja por la siguiente.
-3. Ensarta la cuenta siguiente, sáltate una y pasa por la siguiente, hasta el final de la tira.
+Sigue desde el paso 2 de [la tira par](/academy/start-a-peyote-band/#weave-an-even-band) o de [la tira impar](/academy/start-a-peyote-band/#weave-an-odd-band), y saca la segunda aguja después de unas filas.
 
-Tensa el hilo después de cada puntada. Las cuentas que te saltas bajan y forman la fila 1, las que atraviesas suben y forman la fila 2, y cada cuenta nueva se apoya sobre una de las que bajaron. Con un número par, como aquí, la última puntada sale por la primera cuenta que ensartaste, junto a la cuenta de tope, y la fila 3 tiene la mitad de cuentas que la tira: 5 para una tira de 10 de ancho.
+## Marca cada fila en la app
 
-En el dibujo, el recorrido 1 ensarta las filas 1 y 2 (cuentas 1 a 6). El recorrido 2 recoge la 7, se salta la 6 y pasa por la 5, recoge la 8, se salta la 4 y pasa por la 3, y luego recoge la 9, se salta la 2 y pasa por la 1. Una cuenta con dos hilos encima es una por la que la aguja pasa dos veces.
+::demo[row-done]
+
+Las cuentas resaltadas son las que toca añadir ahora, y las filas hechas quedan atenuadas. Pulsa **Fila terminada** después de cada fila y siempre sabrás dónde estás. Las filas 1 y 2 se ensartan juntas, así que es una sola pulsación.
+
+## Teje una tira par
+
+El ejemplo tiene 6 cuentas de ancho para que sea sencillo. Con cualquier otro número par funciona igual.
+
+::drawing[peyote-first-string]
+
+1. Recoge las 6 cuentas de las filas 1 y 2 y deslízalas hasta la cuenta de tope. Es la única vez que recoges todo el ancho. Pulsa **Fila terminada**.
 
 ::drawing[peyote-row-three]
 
-Estas primeras filas son lo más difícil: están flojas y tienden a retorcerse. Sujétalas planas entre el pulgar y el índice, con las cuentas alineadas, y acomoda cada cuenta nueva en su sitio. Unas filas más y la tira mantiene su forma sola.
+2. La fila 3 vuelve en sentido contrario. Recoge la cuenta 7, sáltate la 6, pasa por la 5 y tensa el hilo.
+3. Sigue igual: la 8, luego por la 3. La 9, luego por la 1. Pulsa **Fila terminada**.
 
-## La fila 4 y todas las siguientes
+::drawing[peyote-gaps]
 
-Ahora cada fila vuelve en sentido contrario. Las cuentas de la fila que acabas de tejer quedan media cuenta más altas que sus vecinas: son las **cuentas altas**, y cada puntada pasa por una de ellas.
-
-1. Ensarta la primera cuenta de la fila nueva.
-2. Pasa por la primera cuenta alta, que es la última cuenta de la fila anterior.
-3. Ensarta la cuenta siguiente y pasa por la siguiente cuenta alta, hasta el final de la fila.
-
-En el dibujo, el recorrido 3 recoge la 10 y vuelve por la 9, la última cuenta de la fila 3. Los recorridos 1 y 2 son los anteriores.
+Ahora el borde sube y baja. Los sitios bajos entre las cuentas altas son los huecos, y en cada uno cabe una cuenta. Por eso, desde aquí cada fila añade 3 cuentas, no todo el ancho.
 
 ::drawing[peyote-row-four]
 
-En el peyote plano de número par no hay subida de fila: al final de una fila ensartas la primera cuenta de la siguiente y vuelves directamente. La subida es cosa del peyote tubular y circular, donde cada vuelta tiene que subir a la siguiente.
+4. Da la vuelta para la fila 4. Recoge la cuenta 10 y pasa por la 9, la cuenta alta junto al hueco.
+5. Llena los otros dos huecos: la 11, luego por la 8. La 12, luego por la 7. Pulsa **Fila terminada**.
+6. Repite los pasos 4 y 5, de ida y vuelta: una cuenta en cada hueco y luego por la siguiente cuenta alta.
 
-Da la vuelta a la tira al final de cada fila, o déjala quieta y teje una fila de derecha a izquierda y la siguiente de izquierda a derecha. Cualquiera de las dos sirve; solo mantén la misma.
+## Teje una tira impar
 
-## Tensión
+El ejemplo tiene 7 cuentas de ancho. Con cualquier otro número impar funciona igual.
 
-Tensa cada puntada para que las cuentas queden juntas, sin hilo a la vista entre ellas, pero no tanto que la tira se enrosque o se ondule. Tirar igual en cada puntada deja la tira pareja y los bordes rectos.
+1. Recoge las 7 cuentas de las filas 1 y 2 y deslízalas hasta la cuenta de tope. Pulsa **Fila terminada**.
 
-## Número par y número impar
+::drawing[peyote-odd-row-three]
 
-Las notas de las páginas **«Fila por fila»** dicen **«Número par de puntadas a lo ancho.»** o **«Número impar de puntadas a lo ancho.»** Con número par, cada fila termina en una cuenta alta por la que pasar, como arriba. Con número impar, una fila sí y otra no termina sin cuenta alta en uno de los bordes, y el hilo necesita ahí un giro para volver. Ese giro es una técnica aparte: si empiezas con el peyote, haz la tira una cuenta más ancha o más estrecha en la app para que las notas digan número par.
+2. La fila 3 vuelve en sentido contrario. Recoge la cuenta 8, sáltate la 7, pasa por la 6. Luego la 9, por la 4. Luego la 10, por la 2.
+3. Recoge la cuenta 11. Ya no queda ninguna cuenta por la que pasar, así que haz el giro extra: rodea con la aguja el hilo de abajo, que aquí es la cola, y vuelve por la cuenta 11. Tensa el hilo y pulsa **Fila terminada**.
+
+::drawing[peyote-odd-row-four]
+
+4. La fila 4 añade solo 3 cuentas y no lleva giro extra. Recoge la 12, pasa por la 10. Luego la 13, por la 9. Luego la 14, por la 8. Pulsa **Fila terminada**.
+
+::drawing[peyote-odd-edge]
+
+5. La fila 5 vuelve a añadir 4 cuentas: la 15, por la 14. La 16, por la 13. La 17, por la 12.
+6. Recoge la cuenta 18 y haz el giro extra: rodea el hilo del borde, justo debajo, y vuelve por la cuenta 18. Pulsa **Fila terminada**.
+7. Repite los pasos 4 a 6. El giro extra está siempre en el borde donde está la cola.
+
+## Todas las filas siguientes
+
+- Tensa cada puntada hasta que no se vea hilo entre las cuentas, y para antes de que la tira se enrosque.
+- ¿Te has perdido? [Sigue el esquema fila por fila](/academy/follow-the-pattern-row-by-row/) explica cómo volver una fila atrás o leer las filas en papel.
+- ¿Se acaba el hilo y la tira no está lista? Para cuando aún te queden unos 15 cm: es lo que necesitas para esconder el extremo entre las cuentas. Después [empieza un hilo nuevo](/academy/weave-in-the-thread-ends/#start-a-new-thread).
+
+## Termina la tira
+
+La última fila está hecha. Para llevar la tira puesta, [une sus dos extremos](/academy/zip-the-ends/) o [ponle un cierre](/academy/add-a-clasp/). Después [esconde los hilos sueltos](/academy/weave-in-the-thread-ends/) entre las cuentas.

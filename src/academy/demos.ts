@@ -6,10 +6,11 @@ import type { Hand } from '../homepage/inside/hand'
 // loads on its own.
 const FILES = import.meta.glob<string>('./articles/*/*.openbeads', { query: '?url&no-inline', import: 'default', eager: true })
 
-/** With a `project` it opens on that one, in place of the demo's own library. */
+/** With a `project` it opens on that one, in place of the demo's own library; its Frame takes the name given, the one
+ * the app gives a first Frame in the page's language. */
 export interface DemoScript {
   default: (hand: Hand) => Promise<void>
-  project?: () => Project
+  project?: (frameName: string) => Project
 }
 
 const RUNS = import.meta.glob<DemoScript>('./articles/*/*.demo.ts')

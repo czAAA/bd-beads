@@ -145,7 +145,7 @@ export const colors: ColorsTranslations = {
     replaced: { one: 'Заменена {count} бісерынка', few: 'Заменены {count} бісерынкі', many: 'Заменена {count} бісерынак', other: 'Заменена {count} бісерынкі' },
   },
   colorsUsed: {
-    heading: 'Выкарыстаныя колеры',
+    heading: 'Патрэбна бісеру',
     colorColumn: 'Колер',
     rowName: { one: '{name}, {count} бісерынка', few: '{name}, {count} бісерынкі', many: '{name}, {count} бісерынак', other: '{name}, {count} бісерынкі' },
   },

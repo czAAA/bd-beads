@@ -2,12 +2,12 @@
   "date": "2026-12-24",
   "kind": "new",
   "line": {
-    "en": "Replace a color across the whole Project, from Edit palette or the Project panel's Colors used",
-    "ru": "Замените цвет сразу во всём проекте: в правке палитры или в «Использованных цветах» на панели проекта",
-    "uk": "Замініть колір одразу в усьому проєкті: у редагуванні палітри або у «Використаних кольорах» на панелі проєкту",
-    "be": "Замяніце колер адразу ва ўсім праекце: у праўцы палітры або ў «Выкарыстаных колерах» на панэлі праекта",
-    "zh": "一次替换整个项目中的一种颜色，可从编辑调色板或项目面板的“已用颜色”开始",
-    "es": "Reemplaza un color en todo el proyecto, desde la edición de la paleta o Colores usados en el panel del proyecto",
-    "pl": "Zamień kolor w całym projekcie: w edycji palety albo w „Użytych kolorach” w panelu projektu"
+    "en": "Replace a color across the whole Project, from Edit palette or the Project panel's Beads needed",
+    "ru": "Замените цвет сразу во всём проекте: в правке палитры или в «Нужно бисера» на панели проекта",
+    "uk": "Замініть колір одразу в усьому проєкті: у редагуванні палітри або у «Потрібно бісеру» на панелі проєкту",
+    "be": "Замяніце колер адразу ва ўсім праекце: у праўцы палітры або ў «Патрэбна бісеру» на панэлі праекта",
+    "zh": "一次替换整个项目中的一种颜色，可从编辑调色板或项目面板的“所需珠子”开始",
+    "es": "Reemplaza un color en todo el proyecto, desde la edición de la paleta o Cuentas necesarias en el panel del proyecto",
+    "pl": "Zamień kolor w całym projekcie: w edycji palety albo w „Potrzebnych koralikach” w panelu projektu"
   }
 }

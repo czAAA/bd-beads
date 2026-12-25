@@ -5,6 +5,7 @@ import { sizeCanvas } from '../components/canvas/surface/useSurfaceDrawing'
 import { useElementSize } from '../composables/ui/useElementSize'
 import { useMediaQuery } from '../composables/ui/useMediaQuery'
 import { withLaidTurn } from '../domain/framePlacement'
+import { nextFrameName } from '../domain/frameNames'
 import { firstFrameId } from '../domain/layerRecord'
 import type { Project } from '../domain/project'
 import { useI18n } from '../i18n/useI18n'
@@ -118,6 +119,10 @@ onMounted(() => {
     () => undefined,
   )
 })
+const ownProject = computed(() => {
+  const make = script.value?.project
+  return make && (() => make(nextFrameName(t.value.frame.defaultName, [])))
+})
 const tour = useInsideTour({
   rows: [props.name],
   fresh: async () => editor.value?.fresh(),
@@ -154,7 +159,7 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
   <figure ref="rootEl" class="article-demo" :aria-label="t.academy.demo" data-testid="academy-demo">
     <div class="article-demo__box" :class="{ 'article-demo__box--editor': kind === 'run' }" data-testid="academy-demo-box">
       <div v-if="kind === 'run'" class="article-demo__body article-demo__body--editor" inert data-testid="academy-demo-body">
-        <component :is="editorView" v-if="editorView" ref="editor" form :project="script?.project" :prepare="withSeaGlass" />
+        <component :is="editorView" v-if="editorView" ref="editor" form :project="ownProject" :prepare="withSeaGlass" />
       </div>
       <div v-else class="article-demo__body" inert :data-filled="playback.filled.value" data-testid="academy-demo-body">
         <canvas ref="canvasEl" aria-hidden="true" />
