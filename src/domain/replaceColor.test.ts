@@ -6,7 +6,7 @@ import { createProject } from './createProject'
 import { addedColorId, projectPalette } from './palette'
 import { setPalette } from './paletteEdits'
 import type { FrameLayer, Project } from './project'
-import { colorsInScope, replaceColors, type NewColor, type ReplaceScope } from './replaceColor'
+import { beadsOfColors, colorsInScope, replacementShown, replaceColors, type NewColor, type ReplaceScope } from './replaceColor'
 import { moveToRow, rowProgressOf } from './rowProgress'
 import { frameIdIn } from '../testUtils/frameId'
 
@@ -134,5 +134,26 @@ describe('replaceColors in a smaller scope (ticket 1471)', () => {
     expect(colorsInScope(before, 'project')).toEqual([{ hex: SKETCH, count: 4 }, { hex: TEAL, count: 2 }])
     expect(colorsInScope(before, frame)).toEqual([{ hex: SKETCH, count: 2 }, { hex: TEAL, count: 1 }])
     expect(colorsInScope(before, { selection: { top: 40, left: 5, rows: 1, columns: 1 } })).toEqual([{ hex: TEAL, count: 1 }])
+  })
+})
+
+describe('what is shown before a color is chosen (ticket 1473)', () => {
+  const before = project({ 40: { 3: SKETCH, 4: SKETCH, 5: TEAL } }, { 0: { 0: SKETCH, 1: TEAL } }, { 3: { 0: SKETCH } })
+  const [canvas, frame] = [before.layers[0].id, frameIdIn(before)]
+  const sketch = new Set([SKETCH])
+
+  it('lists the beads a press would change, layer by layer, and no other of their color', () => {
+    expect([...beadsOfColors(before, sketch, 'project')]).toEqual([[canvas, { 40: { 3: SKETCH, 4: SKETCH } }], [frame, { 0: { 0: SKETCH } }]])
+    expect([...beadsOfColors(before, sketch, { frame })]).toEqual([[canvas, {}], [frame, { 0: { 0: SKETCH } }]])
+    expect([...beadsOfColors(before, new Set([SKETCH, TEAL]), { selection: { top: 40, left: 4, rows: 1, columns: 9 } })]).toEqual([[canvas, { 40: { 4: SKETCH, 5: TEAL } }], [frame, {}]])
+  })
+
+  it('tells the color and the letter a press gives, a shade off where the Palette holds that color under another code', () => {
+    const coded = setPalette(before, [...before.palette, addedColorId('#abcdef')], { ...before.paletteCodes, '#abcdef': DB200 })
+    for (const to of [{ hex: TEAL }, { hex: '#fedcba' }, { hex: '#abcdef', code: { catalog: 'delica', code: 'DB201' } }]) {
+      const pressed = replaceColors(coded, coded, new Map([[SKETCH, to]]), 'project')
+      const hex = pressed.worn.get(SKETCH)!
+      expect(replacementShown(coded, new Map([[SKETCH, to]]), SKETCH)).toEqual({ hex, letter: pressed.letters[hex] })
+    }
   })
 })

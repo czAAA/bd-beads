@@ -95,10 +95,13 @@ export interface ProjectTheme {
   /** `mirror`: apart from the Selection's `marker`, so the Mirror's Area is never taken for a Selection. */
   mirror: string
   accent: string
+  /** `danger`: the places a Frame in hand cannot be left in. */
+  danger: string
   /** `bead-outline`: a hover preview that has no color to show. */
   outline: string
-  /** Its own color at `opacity` over the board, never grey; `grey` is the greyscale option. */
-  finished: { grey: boolean; opacity: number }
+  /** Its own color at `opacity` over the board, never grey; `grey` is the greyscale option. `whole` fades the
+   * rim and the letter as much. */
+  finished: { grey: boolean; opacity: number; whole?: true }
   margin: MarginLook
 }
 
@@ -127,6 +130,7 @@ export const LIGHT_THEME: ProjectTheme = withAutoMargin('light', {
   markerCase: '#ffffff',
   mirror: '#c026d3',
   accent: '#fa520f',
+  danger: '#b91c1c',
   outline: '#1f1f1f',
   finished: { grey: false, opacity: FINISHED_OPACITY },
 })
@@ -151,6 +155,7 @@ export const DARK_THEME: ProjectTheme = withAutoMargin('dark', {
   markerCase: '#141414',
   mirror: '#b79cff',
   accent: '#faff69',
+  danger: '#f87171',
   outline: '#ffffff',
   finished: { grey: false, opacity: FINISHED_OPACITY },
 })
@@ -175,6 +180,7 @@ const CONTRAST_THEME: ProjectTheme = {
   markerCase: '#ffffff',
   mirror: '#6d28d9',
   accent: '#a82c00',
+  danger: '#a82c00',
   outline: '#000000',
   finished: { grey: false, opacity: FINISHED_OPACITY },
   // White paper with a black edge whatever is picked; the inner border is `margin-line`.
@@ -444,6 +450,10 @@ function inkOf({ color, dimmed, backdrop, theme }: Pick<BeadShape, 'color' | 'di
 function mixInk(color: string | null, dimmed: boolean, backdrop: string | undefined, theme: ProjectTheme): BeadInk {
   const own = color ?? theme.emptyBead
   const fill = dimmed ? finishedColor(own, theme, backdrop) : own
+  if (dimmed && theme.finished.whole) {
+    const ink = mixInk(color, false, undefined, theme)
+    return { ...ink, fill, rim: finishedColor(ink.rim, theme, backdrop), satin: ink.satin && satinOf(fill) }
+  }
   // The rim and the light are a painted bead's: an empty position keeps the flat bead.
   if (theme.ownColorRim && color !== null) {
     // On a dark Background the seam parts every bead but a near-black one, which keeps its own rim.
@@ -649,7 +659,7 @@ export function drawBeadLetter(context: DrawingContext, { x, y, size, width = si
   context.font = `600 ${fontSize}px Inter, system-ui, sans-serif`
   context.textAlign = 'center'
   context.textBaseline = 'middle'
-  context.fillStyle = ink ?? letterInk(shown)
+  context.fillStyle = ink ?? (dimmed && theme.finished.whole ? finishedColor(letterInk(color), theme) : letterInk(shown))
   // Undo the turn (and any mirror) the bead is drawn at, keeping its size: the letter stands upright on the screen.
   const { a, b, c, d } = context.getTransform()
   const det = a * d - b * c

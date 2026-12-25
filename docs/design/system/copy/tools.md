@@ -26,7 +26,7 @@ On the iPad most buttons are icons, and only a half-second hold shows a name. Th
 
 ## The Radial toolbox's words (approved 2026-11-18; the right click's are in the app, ticket 1064)
 
-The Canvas hint's last part, for the device in hand (CanvasHint and RadialToolbox cards): with a keyboard it says the right click (ticket 1064), on touch the hold (ticket 1065). "Tools" stands for the Tool pill, colours included, and keeps the line short. Keyboard shortcuts' row, "Tools at the pointer", carries both (ShortcutsHelp card). The ring's items take their existing controls' names; the one with words of its own is Pick this color (ticket 1468), what Pick color from Canvas is called in a ring opened on a bead. The owner approved the English; the other languages follow the hint's own patterns and are for review with the build.
+The Canvas hint's last part, for the device in hand (CanvasHint and RadialToolbox cards): with a keyboard it says the right click (ticket 1064), on touch the hold (ticket 1065). "Tools" stands for the Tool pill, colours included, and keeps the line short. Keyboard shortcuts' row, "Tools at the pointer", carries both (ShortcutsHelp card). The ring's items take their existing controls' names; those with words of their own are Pick this color (ticket 1468), what Pick color from Canvas is called in a ring opened on a bead, and Replace color when it is off (ticket 1472, below). The owner approved the English; the other languages follow the hint's own patterns and are for review with the build.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
@@ -76,7 +76,7 @@ Keyboard shortcuts became Menu › Help's Subpanel (ShortcutsHelp card), and lis
 | Palette color 7 (Shift + 0) | Цвет палитры 7 | Колір палітри 7 | Колер палітры 7 | 调色板颜色 7 | Color 7 de la paleta | Kolor palety 7 |
 | Show key hints (the first row, now a Switch; unchanged) | Показывать подсказки клавиш | Показувати підказки клавіш | Паказваць падказкі клавіш | 显示按键提示 | Mostrar atajos de teclado | Pokazuj podpowiedzi klawiszy |
 
-## Replace color in the ring and on the Selection bar (ticket 1469, approved 2026-12-24, the Selection bar in the app since ticket 1471, the ring not yet: ticket 1472)
+## Replace color in the ring and on the Selection bar (ticket 1469, approved 2026-12-24, in the app: the Selection bar since ticket 1471, the ring since ticket 1472)
 
 RadialToolbox and ContextBar cards. In the ring opened on a bead, "Replace color" is followed by the bead's hex. The other languages are proposals for review with the build.
 

@@ -19,9 +19,10 @@ import { MIRROR_OFF, mirrorSettingOf } from '../../domain/mirror'
 import { starterById } from '../../domain/starters'
 import { en } from '../../i18n/en'
 import { editHarness } from '../../testUtils/editHarness'
+import { firstOf, SECOND, twoFrames } from '../../testUtils/twoFrames'
 import { useFrameFlow } from './useFrameFlow'
 import { useDialogs } from '../shell/useDialogs'
-import { beadsOfLayer, canvasOf, frameIdOf, frameOf, framesOf, withLayer } from '../../domain/layerRecord'
+import { beadsOfLayer, canvasOf, frameById, frameIdOf, frameOf, framesOf, withLayer } from '../../domain/layerRecord'
 import { frameSheetOf, layersView, withLayers } from '../../testUtils/layerFields'
 
 const sized = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 3, unit: 'beads' } })
@@ -92,6 +93,66 @@ describe('useFrameFlow', () => {
     expect(frameOf(draftProject.value!)!.beads).toEqual({})
     release()
     expect(draftProject.value).toBe(deps.harness.project)
+  })
+
+  describe('a Move drag over another Frame (ticket 1476)', () => {
+    /** The second Frame, at row 20 column 20, held by its Move handle and carried by whole Canvas beads. */
+    const held = () => {
+      const flow = setup(twoFrames())
+      const [first, start] = [firstOf(flow.deps.harness.project), placedOf(flow.deps.harness.project, SECOND)!]
+      flow.press({ kind: 'move' }, { row: 0, column: 0 }, SECOND)
+      const carry = (rows: number, columns: number) => flow.drag({ row: rows, column: columns })
+      const shown = () => placedOf(flow.draftProject.value!, SECOND)
+      return { ...flow, first, start, carry, shown }
+    }
+
+    it('carries the Frame with the pointer over the other and past it, saying which it meets and where it will land', () => {
+      const { first, carry, shown, heldFrame } = held()
+      expect(heldFrame.value).toBeUndefined()
+      carry(-10, 0)
+      expect(heldFrame.value).toEqual({ frame: SECOND, met: [] })
+      carry(-18, -15)
+      expect(shown()).toMatchObject({ row: 2, column: 5 })
+      expect(heldFrame.value).toMatchObject({ frame: SECOND, met: [first], landing: { x: expect.any(Number), y: expect.any(Number) } })
+      carry(-20, -40)
+      expect(shown()).toMatchObject({ row: 0, column: -20 })
+      expect(heldFrame.value).toEqual({ frame: SECOND, met: [] })
+    })
+
+    it('lands where the outline showed, as one announced Undo step', () => {
+      const { deps, carry, release, heldFrame, start } = held()
+      carry(-19, -15)
+      const { landing } = heldFrame.value!
+      release()
+      expect(frameById(deps.harness.project, SECOND)!.centre).toEqual(landing)
+      expect(frameMet(deps.harness.project, SECOND)).toBeUndefined()
+      expect(heldFrame.value).toBeUndefined()
+      expect(deps.announce).toHaveBeenCalledExactlyOnceWith('Frame moved with its beads')
+      deps.harness.history.onUndo()
+      expect(placedOf(deps.harness.project, SECOND)).toEqual(start)
+    })
+
+    it('puts the Frame back where it was when a second finger cancels the drag', () => {
+      const { deps, carry, cancel, release, heldFrame, shown, start } = held()
+      carry(-19, -15)
+      cancel()
+      expect(heldFrame.value).toBeUndefined()
+      expect(shown()).toEqual(start)
+      release()
+      expect(deps.replaceProject).not.toHaveBeenCalled()
+    })
+
+    it('shows nothing of it for the only Frame, or while a handle resizes one', () => {
+      const alone = setup(sized)
+      alone.press({ kind: 'move' }, { row: 1, column: 1 })
+      alone.drag({ row: 2, column: 3 })
+      expect(alone.heldFrame.value).toBeUndefined()
+      const { toggleHandles, press, drag, heldFrame } = setup(twoFrames())
+      toggleHandles(SECOND)
+      press({ kind: 'handle', edges: ['right'] }, { row: 2, column: 3 }, SECOND)
+      drag({ row: 2, column: 5 })
+      expect(heldFrame.value).toBeUndefined()
+    })
   })
 
   it('does not move the Frame by a press inside it, so the tool gets it (ticket 452)', () => {

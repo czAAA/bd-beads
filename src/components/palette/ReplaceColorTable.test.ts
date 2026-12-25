@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, ref } from 'vue'
 import { soloFrame } from '../../domain/layerRecord'
 import { frameIdIn } from '../../testUtils/frameId'
 import BeadQuantities from './BeadQuantities.vue'
@@ -65,5 +65,20 @@ describe('Beads needed with Replace (ticket 1471)', () => {
     await button().trigger('click')
     await nextTick()
     expect(rows()).toHaveLength(1)
+  })
+
+  it("traces a row's beads while a mouse is over it, and stops with the list (ticket 1473)", async () => {
+    const harness = replaceColorHarness()
+    const shown = ref(true)
+    wrapper = mountWithReplaceColor(ReplaceColorTable, harness, () => (shown.value ? { project: harness.harness.project } : undefined))
+    const row = wrapper.get(`[data-hex="${OLD}"]`)
+    await row.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(harness.flow.look.value).toMatchObject({ dims: false })
+    await row.trigger('pointerleave')
+    expect(harness.flow.look.value).toBeUndefined()
+    await row.trigger('pointerenter', { pointerType: 'mouse' })
+    shown.value = false
+    await nextTick()
+    expect(harness.flow.look.value).toBeUndefined()
   })
 })

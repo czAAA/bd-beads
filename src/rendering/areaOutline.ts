@@ -125,14 +125,22 @@ export function grownLoop(loop: Loop, by: number): Loop {
 }
 
 /** Cuts straight each corner that points out of the area, standing in for one rounded to `radius`; never more than
- * half an edge from each end. */
-export function cutCorners(loop: Loop, radius: number): Loop {
+ * half an edge from each end. With `edges` the cut is that many along the rounded corner itself, for a line drawn there. */
+export function cutCorners(loop: Loop, radius: number, edges = 1): Loop {
   return loop.flatMap((point, at) => {
     const into = stepTo(loop.at(at - 1)!, point)
     const out = stepTo(point, loop[(at + 1) % loop.length]!)
     const cut = Math.min(radius * CUT, into.length / 2, out.length / 2)
     // A corner that turns right going round clockwise points outwards.
     if (cut <= 0 || into.x * out.y - into.y * out.x <= 0) return [point]
+    if (edges > 1) {
+      const round = Math.min(radius, into.length / 2, out.length / 2)
+      return Array.from({ length: edges + 1 }, (_, step) => {
+        const angle = (step / edges) * (Math.PI / 2)
+        const [back, on] = [round * (1 - Math.sin(angle)), round * (1 - Math.cos(angle))]
+        return { x: point.x - into.x * back + out.x * on, y: point.y - into.y * back + out.y * on }
+      })
+    }
     return [
       { x: point.x - into.x * cut, y: point.y - into.y * cut },
       { x: point.x + out.x * cut, y: point.y + out.y * cut },

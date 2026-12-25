@@ -1,7 +1,7 @@
 import { en } from '../../i18n/en'
 import { frameIdIn } from '../../testUtils/frameId'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import MarginSheet from './MarginSheet.vue'
 import { beadChoices, beadLabel, findBead } from '../../domain/beads'
@@ -72,6 +72,14 @@ const toolLabels = (wrapper: { findAll: (selector: string) => { attributes: (nam
   wrapper.findAll('.frame-popover__tile').map((tile) => tile.attributes('aria-label'))
 
 describe('each Frame\'s own sheet (ticket 1220)', () => {
+  it('shows nothing where the sheet of a Frame carried over it lies (ticket 1476)', async () => {
+    const wrapper = mountSheet({ under: { left: 300, top: 40, width: 200, height: 100 } })
+    const clip = () => (control(wrapper, 'margin-sheet').element as HTMLElement).style.clipPath
+    expect(clip()).toContain('M300 40h200v100h-200Z')
+    await wrapper.setProps({ under: undefined })
+    expect(clip()).toBe('')
+  })
+
   const named = () => withLayer(withLayer(twoFrames(), firstOf(twoFrames()), { name: 'Gerdan' }), SECOND, { name: 'Earring' })
 
   it('belongs to the Frame it is given: its name, its Row progress and its own id', () => {
@@ -952,9 +960,12 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     expect(isOpen(wrapper)).toBe(true)
   })
 
+  /** Held, it may grow to the window's edge, so its height limit is not part of its place. */
+  const placeOf = (wrapper: VueWrapper) => wrapper.get('.menu-button__list').attributes('style')?.replace(/max-height: [^;]+;/, '')
+
   it('stays open, where it is, through Rotate Frame, and closes for the other tools', async () => {
     const wrapper = await open()
-    const place = () => wrapper.get('.menu-button__list').attributes('style')
+    const place = () => placeOf(wrapper)
     const before = place()
     await control(wrapper, 'margin-frame-tools-rotate').trigger('pointerdown', { pointerType: 'mouse', clientX: 200, clientY: 30 })
     await control(wrapper, 'margin-frame-tools-rotate').trigger('click')
@@ -969,7 +980,7 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
 
   it('opens again where it was when a turn leaves the sheet bare, its button drawn anew', async () => {
     const wrapper = await open()
-    const place = () => wrapper.get('.menu-button__list').attributes('style')
+    const place = () => placeOf(wrapper)
     const before = place()
     await control(wrapper, 'margin-frame-tools-rotate').trigger('click')
     await wrapper.setProps({ anchor: anchorAt(0.2) })

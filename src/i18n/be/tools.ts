@@ -68,6 +68,8 @@ export const tools: ToolsTranslations = {
     paintLabel: 'Пэндзаль',
     fillLabel: 'Заліўка',
     replaceColorLabel: 'Замяніць колер',
+    replaceColorNone: 'Тут няма колеру для замены',
+    replaceColorNoneLabel: 'Замяніць колер, тут няма колеру для замены',
     selectLabel: 'Вылучэнне',
     eraseLabel: 'Гумка',
     handLabel: 'Рука',

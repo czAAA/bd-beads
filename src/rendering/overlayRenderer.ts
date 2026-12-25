@@ -7,18 +7,20 @@ import type { LayerGeometry } from '../domain/layerGeometry'
 import type { Layer } from '../domain/layers'
 import { frameContains, type Rect, type FrameSheet } from '../domain/canvas'
 import { canvasWeave, frameScale, frameWeave } from '../domain/layerWeave'
+import type { ReplaceLook } from '../domain/replaceColor'
 import { rowProgressOf, rowProgressOn } from '../domain/rowProgress'
 import { selectionFrame, selectionHasHandles, selectionLayer as selectionLayerOf, type PastedCell, type PasteStamp, type Selection } from '../domain/selection'
 import type { VisiblePositions } from '../domain/weaveGeometry'
 import { GLINT_COLOR, ROW_MOTION, glintMs, glintWash } from './rowMotion'
 import { brighten, CURRENT_ROW_BRIGHTNESS, DEFAULT_THEME, drawBeadLetter, drawFlatBead, flatLook, type DrawingContext, type ProjectTheme } from './beadLook'
+import { dimLook, drawStandingOutline, REPLACE_DIM, shownOn, standingOn, type Standing } from './replaceDim'
 import { inSpace, geometryDrawnAlone, spaceOf, type Space } from './space'
 import { drawAreaCorners, drawFrameEditing, drawRulers } from './rulerRenderer'
 import { outsetBox, type HandleId, type Outset } from './frameHandles'
 import { marginSheetPx, visibleBeadsInSpace, type DrawnProject } from './projectRenderer'
 import { rulersOf, type RulerLayout } from './rulers'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
-import { gridBox, inGridPx, positionsBoxPx, setGridTransform, type Region, type SurfaceView, type ViewLayer, ownToLaidPx } from './surfaceView'
+import { gridBox, inGridPx, positionsBoxPx, regionInGridSpace, setGridTransform, type Region, type SurfaceView, type ViewLayer, ownToLaidPx } from './surfaceView'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching } from './beadLook'
 import { joinedTouching } from './touchingCells'
 import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, RAISE_PX, raisedBy, turnedCornerOf, turnedPoint, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
@@ -119,6 +121,10 @@ export interface OverlayInput {
   areaSheet?: { surface: SurfaceView; outset: Outset }
   /** Never given by an export. */
   rowMotion?: RowMotion
+  /** As for renderProject, and the outline round the beads that would change. Never given by an export. */
+  replaceLook?: ReplaceLook
+  /** The Frames' sheets in the Canvas's grid px, which the outline round Canvas beads stops at. */
+  covered?: readonly Region[]
   /** Clears nothing first: one of several Frames on one surface. */
   over?: boolean
   /** Draws one layer's items alone, for the editor's two stacked surfaces. Absent, both. On the Canvas only. */
@@ -200,22 +206,24 @@ function drawRaisedEmpty(context: DrawingContext, box: PassCell, cornerRadius: n
 
 // A pass just finished is drawn unbrightened and at its own size, while its glint shows it at full color. The current
 // pass is raised `raise` px on every side; its Letter keeps the bead's size.
-function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], weave: Weave, zoom: number, pixelRatio: number, theme: ProjectTheme, letters?: Readonly<Record<string, string>>, lift = CURRENT_ROW_BRIGHTNESS, raise = 0, tiles = false): void {
+function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], weave: Weave, zoom: number, pixelRatio: number, theme: ProjectTheme, letters?: Readonly<Record<string, string>>, lift = CURRENT_ROW_BRIGHTNESS, raise = 0, tiles = false, standing?: Standing): void {
   const cornerRadius = cornerOf(weave, raise)
   const look = drawsDraft(zoom * pixelRatio) ? flatLook(theme) : theme
   for (const bead of beads) {
     const raised = raisedBy(bead, raise)
     const radius = raised.turned?.radius ?? cornerRadius
-    const color = bead.color !== null && lift ? brighten(bead.color, lift) : bead.color
+    const state = bead.color === null ? undefined : shownOn(standing, bead.position, bead.color, letters)
+    const dimmed = !!state?.stays
+    const color = state && (lift && !dimmed ? brighten(state.color, lift) : state.color)
     inPlace(context, bead, () => {
-      if (color === null) {
+      if (!color) {
         drawRaisedEmpty(context, raised, radius, zoom * pixelRatio, look, tiles)
         return
       }
-      drawFlatBead(context, { x: raised.x, y: raised.y, ...sizeOf(raised, CELL_SIZE_PX + raise * 2), cornerRadius: radius, color, dimmed: false, deviceScale: zoom * pixelRatio, theme: look })
-      const letter = letters?.[bead.color!]
+      drawFlatBead(context, { x: raised.x, y: raised.y, ...sizeOf(raised, CELL_SIZE_PX + raise * 2), cornerRadius: radius, color, dimmed, deviceScale: zoom * pixelRatio, theme: dimmed ? dimLook(look) : look })
+      const letter = state?.letter
       if (letter) {
-        drawBeadLetter(context, { x: bead.x, y: bead.y, ...sizeOf(bead, CELL_SIZE_PX), color, letter, dimmed: false, theme })
+        drawBeadLetter(context, { x: bead.x, y: bead.y, ...sizeOf(bead, CELL_SIZE_PX), color, letter, dimmed, theme: dimmed ? dimLook(theme) : theme })
       }
     })
   }
@@ -904,14 +912,14 @@ function onFrame(frame: FrameSheet | undefined, geometry: LayerGeometry | undefi
 export function renderOverlay(context: DrawingContext, input: OverlayInput): void {
   // The one this surface is, else the first.
   const ref: FrameRef = isFrameLayer(input.layer) ? input.layer : firstFrameId(input.project)
-  const { project, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, frameTheme = theme, space = spaceOf(input.project, false, ref), preview, selection, marksArea = false, rulers, frameEditing, selectionHandles, marginOutline = 0, margin = MARGIN, pointer, rowMarks, letters, mirror, mirrorArea, areaSheet, rowMotion, layer } = input
+  const { project, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, frameTheme = theme, space = spaceOf(input.project, false, ref), preview, selection, marksArea = false, rulers, frameEditing, selectionHandles, marginOutline = 0, margin = MARGIN, pointer, rowMarks, letters, mirror, mirrorArea, areaSheet, rowMotion, replaceLook, covered = [], layer } = input
 
   context.setTransform(1, 0, 0, 1, 0, 0)
   if (!input.over) context.clearRect(0, 0, region.width * pixelRatio, region.height * pixelRatio)
 
   const showRows = rowMarks ?? rowProgressOn(project, ref)
   const ruled = space.open && rulers !== undefined && (frameById(project, ref) !== undefined || Object.keys(beadsOfLayer(project, 'canvas')).length > 0)
-  if (!showRows && !preview && !selection && !ruled && !frameEditing && !pointer && !(marginOutline > 0) && !mirror) {
+  if (!showRows && !preview && !selection && !ruled && !frameEditing && !pointer && !(marginOutline > 0) && !mirror && !replaceLook) {
     return
   }
 
@@ -934,6 +942,8 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   const canvasCells = preview && space.open ? splitOnce(preview.cells, project, space, 'canvas', offFrame) : []
   const canvasStamp = preview?.stamp && space.open ? offFrameStamp(preview.stamp) : []
 
+  const standingIn = (on: ViewLayer) => standingOn(project, on, replaceLook)
+  const seen = regionInGridSpace(space.extent, region, zoom, quarterTurnOf(project))
   const marginBox = space.open && ofFrame && marginOutline > 0 ? marginSheetPx(project, ref, margin)?.sheet : undefined
   if (marginBox) drawMarginOutline(context, marginBox, zoom, marginOutline, theme)
   const canvasArea = mirror?.place?.layer === 'canvas' ? mirror.place.area : undefined
@@ -945,6 +955,16 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   // From the bottom up: a bead faded, the Selection on it, the hover preview over that, and the marker lifted above its
   // row.
   if (ofCanvas) {
+    if (replaceLook) {
+      context.save()
+      context.beginPath()
+      // Round every sheet, which lie over the Canvas's beads.
+      context.rect(seen.left, seen.top, seen.right - seen.left, seen.bottom - seen.top)
+      for (const { x, y, width, height } of covered) context.rect(x, y, width, height)
+      context.clip('evenodd')
+      drawStandingOutline(context, standingIn('canvas')!, { project, layer: 'canvas', zoom, view: seen, theme: shapesOf(theme, zoom * pixelRatio) })
+      context.restore()
+    }
     if (canvasSelection) drawSelection(context, canvasWeaveOf, space, canvasSelection, selectionColor, canvasView, { row: 0, column: 0 }, theme)
     if (preview && canvasCells.length) drawPreviewInView(context, canvasWeaveOf, space, canvasCells, preview, shapesOf(theme, zoom * pixelRatio), zoom * pixelRatio, inCanvasArea, canvasView, emptiedColorOf(theme, 'canvas', zoom * pixelRatio))
     if (preview && canvasStamp.length) drawStampPreview(context, canvasWeaveOf, space, canvasStamp, preview, shapesOf(theme, zoom * pixelRatio), zoom * pixelRatio, inCanvasArea)
@@ -984,7 +1004,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
     if (showRows) {
       // Its rings come after the Selection.
       drawRaisedShadow(context, inPass, sheetWeave, zoom * scale * pixelRatio, theme)
-      drawLiftedBeads(context, inPass, sheetWeave, zoom * scale, pixelRatio, space.open ? canvasLook(frameTheme) : frameTheme, letters, CURRENT_ROW_BRIGHTNESS, RAISE_PX, space.open && !drawsDraft(zoom * scale * pixelRatio))
+      drawLiftedBeads(context, inPass, sheetWeave, zoom * scale, pixelRatio, space.open ? canvasLook(frameTheme) : frameTheme, letters, CURRENT_ROW_BRIGHTNESS, RAISE_PX, space.open && !drawsDraft(zoom * scale * pixelRatio), replaceLook?.dims ? standingIn(ref) : undefined)
     }
     if (sheetSelection) drawFrameSelection(context, frameById(project, ref) ?? sheetSpace, geometry!, sheetWeave, sheetSpace, sheetSelection, selectionColor, sheetView, layerOrigin, theme)
     // In the Frame's own positions from its first, drawn alone too.
@@ -1007,7 +1027,14 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       }
     }
     if (inPass.length > 0) {
+      const alpha = context.globalAlpha
+      if (replaceLook?.dims) context.globalAlpha = alpha * REPLACE_DIM.rowMark
       drawBeadRings(context, inPass, sheetWeave, shapesOf(theme, zoom * scale * pixelRatio))
+      context.globalAlpha = alpha
+    }
+    if (replaceLook) {
+      const view = { left: seen.left / scale, right: seen.right / scale, top: seen.top / scale, bottom: seen.bottom / scale }
+      drawStandingOutline(context, standingIn(ref)!, { project, layer: ref, sheet: { space: sheetSpace, geometry: geometry! }, zoom: zoom * scale, view, theme: shapesOf(theme, zoom * scale * pixelRatio) })
     }
     context.restore()
   }

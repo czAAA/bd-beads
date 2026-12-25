@@ -94,7 +94,7 @@ Every string is the Frame's: Export, Picture, Printable chart, Export quality, S
 
 **In the Project panel too (tickets 0956, 1058; ProjectPanel card):** its Export row unfolds this panel's rows in place, under the row, without the title line: the same shared component (ExportRows), with or without a Frame. It does not open this panel. A row named Picture saves the picture at once wherever it is pressed: here and under the Project panel's Export row. The strip's Export button, the margin's Export button and the Progress bar's Fit a Frame and export a picture open this panel.
 
-**From the margin too (ticket 0655; MarginSheet card):** the Frame's margin carries an Export button (`export`, ticket 0847) in its top band. It opens this same panel, hanging 4px under that button with right edges aligned, kept inside the screen.
+**From the margin too (ticket 0655; MarginSheet card):** the Frame's margin carries an Export button (`export`, ticket 0847) in its top band. It opens this same panel, hanging 4px under that button with right edges aligned, or standing 4px above it where the room under it is short, by the ··· popover's rule (MarginSheet card, ticket 1478).
 
 Hand-written from the ticket 0652 design canvas; static rendition.
 

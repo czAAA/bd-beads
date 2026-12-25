@@ -1,6 +1,6 @@
 # ReplaceColor
 
-The one **Replace color** menu (glossary): it gives beads of one color another color. It is a low strip along the bottom of the screen, so the beads that change stay in sight. Signed off by the owner on 2026-12-24 (design ticket 1469: the strip, a dim with an outline, the Swap icon), drawn on an iPad in landscape, dark, English. The strip, Edit palette and Colors used are in the app (ticket 1470), and so are Beads needed and the Selection bar (ticket 1471). **Approved 2026-12-24, not yet in the app:** the parts below that name ticket 1472 or 1473, which removes the note when it lands. Sizes are this design system's px (1/16 rem in the app) unless a rem is given.
+The one **Replace color** menu (glossary): it gives beads of one color another color. It is a low strip along the bottom of the screen, so the beads that change stay in sight. Signed off by the owner on 2026-12-24 (design ticket 1469: the strip, a dim with an outline, the Swap icon), drawn on an iPad in landscape, dark, English. All of it is in the app: the strip, Edit palette and Colors used (ticket 1470), Beads needed and the Selection bar (ticket 1471), the Radial toolbox (ticket 1472), the dim, the outline and the preview (ticket 1473). Edit palette's opener changes with design ticket 1479 (approved 2026-12-25, not yet in the app: ticket 1480). Sizes are this design system's px (1/16 rem in the app) unless a rem is given.
 
 One component with one action behind it. Every place that opens it is one more trigger of that action, with no code path of its own; only the scope differs.
 
@@ -8,11 +8,11 @@ One component with one action behind it. Every place that opens it is one more t
 
 | Opened from | Card | Beads that change | The old color in the Palette | Ticket |
 |---|---|---|---|---|
-| Edit palette, a swatch with Replace chosen | PaletteSwatches | every bead of the color in the Project | leaves | 1470, in the app |
+| Edit palette, the Replace icon on the chosen color's line | PaletteSwatches | every bead of the color in the Project | leaves | 1480, approved 2026-12-25, not yet in the app (until then, a swatch with Replace chosen) |
 | Project panel, Colors used | ProjectPanel | the same | leaves | 1470, in the app |
 | A Frame's Beads needed | BeadsNeeded | that color in that Frame | stays | 1471, in the app |
 | The Selection bar | ContextBar | every selected bead, or one of the Selection's colors | stays | 1471, in the app |
-| The Radial toolbox, on a bead | RadialToolbox | every bead of the color in the Project | leaves | 1472 |
+| The Radial toolbox, on a bead | RadialToolbox | every bead of the color in the Project | leaves | 1472, in the app |
 
 "In the Project" is the Canvas and every Frame, Folded beads and rows marked done included; Row progress stays as it is; Shelf Motifs are not touched.
 
@@ -53,7 +53,7 @@ The strip **grows upward** over a 1px `panel-rule`, padding `space-12` `space-14
 
 The Custom color tab holds the wheel, slider and hex field, as Add another color's. A press on a row or a wheel color applies it, like a swatch.
 
-## The dim and the outline (ticket 1473)
+## The dim and the outline (ticket 1473, in the app)
 
 While the strip is open and before a press, **every bead that would not change dims**, clearly more than a row marked done:
 
@@ -64,9 +64,13 @@ While the strip is open and before a press, **every bead that would not change d
 - **Motion:** the change fades over 200ms with `ease-out`; reduced motion jumps. Nothing else moves.
 - Exports and thumbnails made while the strip is open show neither the dim, the outline nor a preview.
 
-The values above are not in `design-values.css` yet: the build moves them where the renderer reads them.
+- **Zoomed out,** the two lines thin with the beads: together never more than a quarter of a bead's short side.
+- Before a press the color shown under the pointer changes at once; only the dim and the outline fade. After one they come back with the color pointed at, so all of it fades together.
+- **On a Custom frame** each bead is outlined on its own: its beads lie at their panels' angles and share no edges to join along.
 
-## Preview (ticket 1473)
+The values are in `design-values.css`; the renderer holds its own copy (`src/rendering/replaceDim.ts`), which a test keeps equal.
+
+## Preview (ticket 1473, in the app)
 
 - A mouse or a pen held over a swatch or a Bead colors row, or the keyboard's focus on it, **shows that color on the beads that would change**, the rest dimmed, also after a press. Leaving restores what was there.
 - Nothing is edited: no Undo step, no save, and Beads needed and Colors used don't change until a press.

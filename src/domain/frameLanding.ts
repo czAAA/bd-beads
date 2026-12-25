@@ -5,7 +5,7 @@ import type { Project } from './project'
 import { boxesMeet, frameBoxesOf, type SheetBox } from './sheets'
 import { withFrameCentre } from './framePlacement'
 
-// For a new Frame with no place of its own: a Starter's, put round the middle of the view.
+// For a new Frame with no place of its own (a Starter's, put round the middle of the view), and one just dropped.
 
 /** `ref` was just put where asked. It goes to the nearest place that meets no other Frame and its margin, or to the
  * right of the last Frame where none lies within the reach of the Frames' sizes. The same Project where it is clear

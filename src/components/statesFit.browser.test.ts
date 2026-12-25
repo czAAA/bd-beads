@@ -285,7 +285,7 @@ const MarginColorPopoverHost = defineComponent({
 })
 
 const CASES: FitCase[] = [
-  // The ring with the name of the item under a mouse over it, its longest: Pick color from Canvas.
+  // The ring with the name of the item under a mouse over it, its longest: Replace color with no bead to act on.
   ['RadialToolbox', NamedRing, { open: true, center: { x: 160, y: 300 }, activeTool: 'paint', canUndo: true, canRedo: false, recents: ['#1f77b4'] }, (root: HTMLElement) => {
     // Without its name the ring has no text to measure.
     if (!root.querySelector('[data-testid="radial-name"]')) throw new Error('the ring shows no name')

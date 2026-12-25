@@ -22,7 +22,8 @@ const props = defineProps<{
   /** In the Tool pill's order; a missing one keeps its place and is off. */
   recents: readonly string[]
   picking?: boolean
-  /** Of the bead the ring was opened on: Pick color takes it at once. Without it, it arms the pick. */
+  /** Of the bead the ring was opened on: Pick color takes it at once and Replace color
+   * replaces it. Without it, Pick color arms the pick and Replace color is off. */
   pressedColor?: string
   /** A press that opens the ring where it lands (a right click or a hold on the Canvas) goes through with the ring
    * still open, and the Canvas closes it and opens it again there. */
@@ -33,6 +34,7 @@ const emit = defineEmits<{
   'select-tool': [tool: Tool]
   'pick-recent': [hex: string]
   'pick-color': []
+  'replace-color': []
   undo: []
   redo: []
   shelf: []
@@ -56,6 +58,12 @@ const items = computed(() =>
     if (place.id === 'pick-color' && props.pressedColor) {
       const name = t.value.palette.pickThisColorLabel
       return { place, icon: action.icon, name, meta: props.pressedColor, label: `${name}, ${props.pressedColor}`, off, dot: props.pressedColor }
+    }
+    if (place.id === 'replace-color') {
+      const name = action.name(t.value)
+      return props.pressedColor
+        ? { place, icon: action.icon, name, meta: props.pressedColor, label: `${name}, ${props.pressedColor}`, off }
+        : { place, icon: action.icon, name: t.value.tools.replaceColorNone, meta: undefined, label: t.value.tools.replaceColorNoneLabel, off }
     }
     const lit = 'tool' in place ? place.tool === props.activeTool : place.id === 'pick-color' ? !!props.picking : undefined
     const name = action.name(t.value)
@@ -125,6 +133,7 @@ async function onClick(event: MouseEvent) {
   if ('tool' in place) emit('select-tool', place.tool)
   else if ('recent' in place) emit('pick-recent', item.hex!)
   else if (place.id === 'pick-color') emit('pick-color')
+  else if (place.id === 'replace-color') emit('replace-color')
   else if (place.id === 'shelf') emit('shelf')
   else if (place.id === 'undo') emit('undo')
   else emit('redo')

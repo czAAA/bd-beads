@@ -1,7 +1,7 @@
 import { autoUpdate, computePosition, flip, offset, shift, type Placement } from '@floating-ui/vue'
 import { onBeforeUnmount, ref, type Ref } from 'vue'
 import { cssZoomOf } from './cssZoom'
-import { PAGE_SCOPE, scopeRoom, useShellScope } from './shellScope'
+import { scopeRoom, useShellScope } from './shellScope'
 
 /** `right: auto` so a popup's own CSS `right` (an end-aligned Menu) doesn't stretch it. */
 const fixedAt = (top: number, left: number) => ({ position: 'fixed', top: `${top}px`, left: `${left}px`, right: 'auto' })
@@ -11,6 +11,12 @@ const unplaced = { ...fixedAt(0, 0), opacity: '0' }
 
 /** A test DOM may have no popovers. */
 const topLayer = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
+
+/** The Canvas strip: a popup that `fits` never covers it, unless it hangs from it. */
+const TOP_BAR = '[data-top-bar]'
+
+/** In the popup's own px: with this much room on its side, a popup that `fits` stays there and scrolls inside. */
+const USABLE_ROOM = 320
 
 /** In the top layer no ancestor's `transform` (the margin sheet's scale) shrinks or moves the popup; a browser
  * without popovers keeps it where it is. */
@@ -23,6 +29,15 @@ function raise(popup: HTMLElement): void {
   }
 }
 
+/** For a tall popup, scrolling inside: it ends at its button, below it or above, no taller than the room there. Its style
+ * then has a `maxHeight`. */
+interface Fits {
+  /** How far down the screen the popup may reach, when it gives a place (the bottom bar's top). */
+  floor?: () => number | undefined
+  /** While true, one below its button moves up, over the button if it must, to end above the floor. */
+  rises?: () => boolean
+}
+
 // `fixed` from its first render, so the popup never pushes the button aside in its row and a scrolling column doesn't
 // clip it.
 export function useAnchoredPosition(
@@ -30,20 +45,18 @@ export function useAnchoredPosition(
   popup: Ref<HTMLElement | undefined>,
   align: () => 'start' | 'end',
   side: () => 'below' | 'above' = () => 'below',
-  /** How far down the screen the popup may reach, when it gives a place (the bottom bar's top). */
-  floor: () => number | undefined = () => undefined,
-  /** The popup moves up, over its button if it must, to end above the floor. */
-  rises: () => boolean = () => false,
+  fits?: Fits,
 ) {
   const style = ref<Record<string, string>>(unplaced)
-  /** Below the popup's top, inside a boxed shell's box or above the floor; none on the page with no floor. */
-  const roomBelow = ref<number>()
   const scope = useShellScope()
   const GAP = 4
   const EDGE = 8
   let stopUpdating: (() => void) | undefined
   /** Bumped by every call, so a slow `computePosition` never overwrites a newer one. */
   let latest = 0
+  /** As it opened, so unfolding a section never swaps its side. */
+  let openedHeight: number | undefined
+  let above = false
 
   async function place() {
     const button = anchor.value
@@ -55,25 +68,37 @@ export function useAnchoredPosition(
     const zoom = cssZoomOf(list)
     const minWidth = `${button.getBoundingClientRect().width / zoom}px`
     if (list.style.minWidth !== minWidth) list.style.minWidth = minWidth
-    const placement: Placement = `${side() === 'above' ? 'top' : 'bottom'}-${align() === 'end' ? 'end' : 'start'}`
-    const lowest = floor()
+    const lowest = fits?.floor?.()
+    const rises = !!fits?.rises?.()
     const bottom = lowest === undefined ? room.bottom : Math.min(room.bottom, lowest)
+    const top = fits && !button.closest(TOP_BAR) ? Math.max(room.top, (scope.root() ?? document).querySelector(TOP_BAR)?.getBoundingClientRect().bottom ?? 0) : room.top
+    above = side() === 'above'
+    let maxHeight: string | undefined
+    if (fits) {
+      openedHeight ??= list.offsetHeight
+      const at = button.getBoundingClientRect()
+      const roomAbove = (at.top - top - GAP - EDGE) / zoom
+      // One that rises keeps the side it had before its floor came up.
+      const roomUnder = ((rises ? room.bottom : bottom) - at.bottom - GAP - EDGE) / zoom
+      const whole = (bottom - top - 2 * EDGE) / zoom
+      above = roomUnder < Math.min(openedHeight, USABLE_ROOM) && roomAbove > roomUnder
+      maxHeight = `${Math.max(0, Math.min(whole, above ? roomAbove : rises ? whole : roomUnder))}px`
+      // Before it is measured, so it is placed at the height it will have.
+      list.style.maxHeight = maxHeight
+    }
+    const placement: Placement = `${above ? 'top' : 'bottom'}-${align() === 'end' ? 'end' : 'start'}`
     const mine = ++latest
     const { x, y } = await computePosition(button, list, {
       strategy: 'fixed',
       placement,
       middleware: [
         offset(GAP),
-        flip({ boundary: [], rootBoundary: { x: room.left, y: room.top, width: room.right - room.left, height: room.bottom - room.top }, padding: 0 }),
-        shift({ boundary: [], rootBoundary: { x: room.left, y: room.top, width: room.right - room.left, height: (rises() ? bottom : room.bottom) - room.top }, padding: EDGE, crossAxis: rises() }),
+        !fits && flip({ boundary: [], rootBoundary: { x: room.left, y: room.top, width: room.right - room.left, height: room.bottom - room.top }, padding: 0 }),
+        shift({ boundary: [], rootBoundary: { x: room.left, y: top, width: room.right - room.left, height: (fits ? bottom : room.bottom) - top }, padding: EDGE, crossAxis: !!fits }),
       ],
     })
     if (mine !== latest) return
-    // `y` is from the popup's containing block, which a boxed shell's box is (`contain`), the room's bottom from the
-    // screen's top: the block's own top joins them.
-    const blockTop = list.getBoundingClientRect().top - (Number.parseFloat(list.style.top) || 0) * zoom
-    roomBelow.value = scope === PAGE_SCOPE && lowest === undefined ? undefined : (bottom - (y + blockTop)) / zoom - EDGE
-    style.value = { ...fixedAt(y / zoom, x / zoom), minWidth }
+    style.value = { ...fixedAt(y / zoom, x / zoom), minWidth, ...(maxHeight === undefined ? {} : { maxHeight }) }
   }
 
   function follow() {
@@ -82,6 +107,8 @@ export function useAnchoredPosition(
     const list = popup.value
     if (!button || !list) return
     style.value = unplaced
+    openedHeight = undefined
+    if (fits) list.style.maxHeight = ''
     // Also follows a button a canvas pan or zoom moves without a `scroll`.
     stopUpdating = autoUpdate(button, list, () => void place())
   }
@@ -91,6 +118,13 @@ export function useAnchoredPosition(
     stopUpdating = undefined
   }
 
+  /** Its place now, for a popup that stays there while its button moves away. Above the button, it grows no taller: its
+   * top stays, so it would grow over the button. */
+  function held(): Record<string, string> {
+    const list = popup.value
+    return { ...style.value, ...(fits && above && list ? { maxHeight: `${list.offsetHeight}px` } : {}) }
+  }
+
   onBeforeUnmount(stop)
-  return { style, roomBelow, follow, stop, place: () => void place() }
+  return { style, follow, stop, held, place: () => void place() }
 }
