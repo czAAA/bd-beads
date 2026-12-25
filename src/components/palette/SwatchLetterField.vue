@@ -5,6 +5,7 @@ import { fillBlanks } from '../../domain/fillBlanks'
 import { TYPED_LETTER_LENGTH, typedLetter } from '../../domain/swatchLetters'
 import { useI18n } from '../../i18n/useI18n'
 import TextField from '../ui/form/TextField.vue'
+import IconButton from '../ui/IconButton.vue'
 
 const props = defineProps<{
   letter: string
@@ -67,30 +68,26 @@ useOverlayLayer({ isOpen: () => editing.value, root: () => rootEl.value, close: 
         @blur="commit"
       />
     </form>
-    <button
-      v-else
-      type="button"
-      class="swatch-letter__button"
-      :aria-label="fillBlanks(t.palette.changeLetter, { letter, name })"
-      data-testid="swatch-letter"
-      @click="start"
-    >
-      {{ letter }}
-    </button>
+    <!-- The set has no glyph for a letter, so the icon is the letter "A" in type. -->
+    <IconButton v-else variant="plain" :label="fillBlanks(t.palette.letterField, { name })" tooltip data-testid="swatch-letter" @click="start">
+      <span class="swatch-letter__glyph" aria-hidden="true">A</span>
+    </IconButton>
   </span>
 </template>
 
 <style scoped>
 /* The same box whether it is the button or the field, so nothing moves when a press starts the edit. */
 .swatch-letter {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  height: var(--swatch-letter-height);
-  min-height: var(--swatch-min, 0);
+  display: flex;
+  flex: none;
+  width: var(--control-height-plain);
+  height: var(--control-height-plain);
 }
 
-.swatch-letter__button,
+.swatch-letter__glyph {
+  font: var(--type-control);
+}
+
 .swatch-letter__form {
   display: flex;
   align-items: center;
@@ -103,21 +100,11 @@ useOverlayLayer({ isOpen: () => editing.value, root: () => rootEl.value, close: 
   overflow: hidden;
   font: var(--type-small);
   color: var(--ink);
-  background: var(--elevated);
+  background: var(--surface);
   border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
 }
 
-.swatch-letter__button {
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-standard);
-}
-
-.swatch-letter__button:hover {
-  border-color: var(--ink);
-}
-
-.swatch-letter__button:focus-visible,
 .swatch-letter__form:focus-within {
   border-color: var(--ink);
   outline: var(--focus-width) solid var(--focus-ring);
@@ -136,11 +123,5 @@ useOverlayLayer({ isOpen: () => editing.value, root: () => rootEl.value, close: 
   font: inherit;
   text-align: center;
   text-transform: uppercase;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .swatch-letter__button {
-    transition: none;
-  }
 }
 </style>
