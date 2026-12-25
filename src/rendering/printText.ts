@@ -1,7 +1,9 @@
 import { beadLabel, formFactorName } from '../domain/beads'
 import { computeColorQuantities, hasEmptyPositions } from '../domain/beadQuantities'
 import { projectPalette } from '../domain/palette'
+import type { ColorCatalog } from '../domain/colorCatalog'
 import { listedColorName } from '../i18n/colorName'
+import { nameAlone } from '../i18n/colorLabel'
 import { rotationSwapsAxes, type FrameRef } from '../domain/grid'
 import { paintedFrameBox, shownDimensions } from '../domain/projectExtent'
 import { frameWeave } from '../domain/layerWeave'
@@ -26,6 +28,9 @@ import { printTones } from '../domain/printTones'
 interface PrintedColor {
   hex: string
   name: string
+  /** Its name without the code, which Beads needed prints before the hex; none for a color known by its hex alone
+   * (ticket 1494). */
+  nameAlone?: string
   beads: string
   grams?: string
   /** The catalog code, which page 1's Beads needed prints in its own column (it is also in `name`). */
@@ -178,8 +183,9 @@ function withFaceNote(chart: PrintedWordChart, project: Project, t: Translations
   return { ...chart, notes: [...chart.notes.slice(0, 1), note, ...chart.notes.slice(1)] }
 }
 
-/** An empty maker's name prints none (ADR 0060). The Word chart follows Row by row, never Letters. */
-export function printText(shown: Project, t: Translations, locale: Locale, at: Date, choices: PrintChoices = {}, ref: FrameRef): PrintText {
+/** An empty maker's name prints none (ADR 0060). The Word chart follows Row by row, never Letters. `catalogs` name the
+ * added codes in Beads needed; one that is missing leaves its colors their hex. */
+export function printText(shown: Project, t: Translations, locale: Locale, at: Date, choices: PrintChoices = {}, ref: FrameRef, catalogs: readonly ColorCatalog[] = []): PrintText {
   // Named by the Frame's own turn alone, as the export draws it.
   const project = withLaidTurn(shown, undefined, ref)
   const bead = resolveProjectBead(project)
@@ -217,14 +223,20 @@ export function printText(shown: Project, t: Translations, locale: Locale, at: D
       ? fillBlanks(t.print.metaLine, { size, bead: beadName, estimate })
       : fillBlanks(t.print.metaLineNoEstimate, { size, bead: beadName }),
     ...(bead ? { beadName } : {}),
-    colors: quantities.map((quantity) => ({
-      hex: quantity.hex,
-      name: listedColorName(t, palette.byId(quantity.colorId), quantity.hex),
-      beads: groupThousands(quantity.count, locale),
-      grams: grams(quantity.count),
-      ...(palette.byId(quantity.colorId)?.code ? { code: palette.byId(quantity.colorId)!.code } : {}),
-      ...(project.paletteLetters?.[quantity.hex] ? { letter: project.paletteLetters[quantity.hex] } : {}),
-    })),
+    colors: quantities.map((quantity) => {
+      const color = palette.byId(quantity.colorId)
+      const named = nameAlone(t, color, catalogs.find((catalog) => catalog.id === color?.catalog))
+      const letter = project.paletteLetters?.[quantity.hex]
+      return {
+        hex: quantity.hex,
+        name: listedColorName(t, color, quantity.hex),
+        ...(named ? { nameAlone: named } : {}),
+        beads: groupThousands(quantity.count, locale),
+        grams: grams(quantity.count),
+        ...(color?.code ? { code: color.code } : {}),
+        ...(letter ? { letter } : {}),
+      }
+    }),
     colorsCount: plural(locale, quantities.length, t.a11y.colorsCount),
     totalBeads: plural(locale, total, t.print.beadsCount),
     totalGrams: grams(total),

@@ -24,6 +24,20 @@ const NAME_LEFT = mm(5.5)
 /** The code's and the beads' heads share theirs. @internal Its test checks every language's column heads against it. */
 export const NEEDED_ROOM = { grams: BEADS_RIGHT - mm(1), codeAndBeads: CODE_LEFT - BEADS_RIGHT - mm(1) }
 
+/** "Opaque Red (#E63746)", or the hex alone for a color with no name. A name too long for its room ends in "…"; the hex
+ * is always whole. @internal */
+export function neededLine(context: CanvasRenderingContext2D, labels: PrintText['labels'], color: Pick<PrintText['colors'][number], 'hex' | 'nameAlone'>, style: string, room: number): string {
+  const hex = color.hex.toUpperCase()
+  if (!color.nameAlone) return hex
+  context.font = style
+  const lineOf = (name: string) => fillBlanks(labels.colorWithHex, { name, hex })
+  let line = lineOf(color.nameAlone)
+  for (let kept = color.nameAlone.length - 1; kept > 0 && context.measureText(line).width > room; kept--) {
+    line = lineOf(`${color.nameAlone.slice(0, kept).replace(/[\s·]+$/, '')}…`)
+  }
+  return line
+}
+
 /** When 5 beads are narrower than this, the overview's ruler numbers stand every 10. */
 const MIN_FIVE_STEP = mm(5.5)
 
@@ -119,6 +133,7 @@ function drawNeeded(context: CanvasRenderingContext2D, page: PageSize, words: Pr
   const swatch = Math.min(SWATCH, rowHeight * 0.8)
   const name = font('400', 7.5, SANS)
   const number = font('400', 7, MONO)
+  const nameRoom = column - CODE_LEFT - NAME_LEFT - mm(1.5)
   words.colors.slice(slice.from, slice.from + slice.count).forEach((color, index) => {
     const left = x + (index < slice.rows ? 0 : column + TABLE_COLUMN_GAP)
     const right = left + column
@@ -135,8 +150,7 @@ function drawNeeded(context: CanvasRenderingContext2D, page: PageSize, words: Pr
     context.stroke()
     const letter = letters[color.hex]
     if (letter) drawBeadLetter(context, { x: left, y: middle - swatch / 2, size: swatch, color: color.hex, letter, dimmed: false, theme: PRINT_THEME, ...(ink.oneInk ? { ink: ink.letter(color.hex) } : {}) })
-    const named = color.code ? color.name.replace(` · ${color.code}`, '') : color.name
-    text(context, named, left + NAME_LEFT, baseline, name, colors.ink, 'left', column - CODE_LEFT - NAME_LEFT - mm(1.5))
+    text(context, neededLine(context, labels, color, name, nameRoom), left + NAME_LEFT, baseline, name, colors.ink, 'left', nameRoom)
     if (color.code) text(context, color.code, right - CODE_LEFT, baseline, number, colors.muted, 'left', CODE_ROOM)
     text(context, color.beads, right - BEADS_RIGHT, baseline, number, colors.ink, 'right')
     if (color.grams) text(context, color.grams, right, baseline, number, colors.ink, 'right')

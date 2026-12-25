@@ -29,6 +29,7 @@ export const print: PrintTranslations = {
     columnCode: 'Kod',
     columnBeads: 'Koraliki',
     columnGrams: 'Gramy',
+    colorWithHex: '{name} ({hex})',
     partPage: 'część {part} · str. {page}',
     partPageShort: '{part} · s. {page}',
     beadsNeeded: 'Potrzebne koraliki',

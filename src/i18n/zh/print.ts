@@ -29,6 +29,7 @@ export const print: PrintTranslations = {
     columnCode: '编号',
     columnBeads: '珠数',
     columnGrams: '克数',
+    colorWithHex: '{name}（{hex}）',
     partPage: '第 {part} 部分 · 第 {page} 页',
     partPageShort: '{part} · {page} 页',
     beadsNeeded: '所需珠子',

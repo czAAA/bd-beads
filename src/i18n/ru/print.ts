@@ -29,6 +29,7 @@ export const print: PrintTranslations = {
     columnCode: 'Код',
     columnBeads: 'Бисеринок',
     columnGrams: 'Граммы',
+    colorWithHex: '{name} ({hex})',
     partPage: 'часть {part} · стр. {page}',
     partPageShort: '{part} · с. {page}',
     beadsNeeded: 'Нужно бисера',
