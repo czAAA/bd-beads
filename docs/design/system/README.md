@@ -215,3 +215,4 @@ Every path below is relative to `docs/design/system/`; there is no `api/` folder
 - Repo, 2026-12-25, ticket 1479: Edit palette's chosen color and its line of three icons (Letter, Remove, Replace) are approved, not yet in the app (ticket 1480): PaletteSwatches and ReplaceColor say what changes. No token or value changes.
 - Repo, 2026-12-25, ticket 1480: that line is in the app. `--swatch-letter-height` and `--swatch-edit-remove-stroke` left with the letter buttons and the × sign.
 - Repo, 2026-12-25: `--swatch-edit-remove-size` is renamed `--swatch-sign-size`: with the × gone it sizes the undo sign alone.
+- Repo, 2026-12-25, tickets 1487 and 1488: a peyote Frame of odd count is always woven from the end where row 3 has the extra bead (ProgressBar, Homepage's cuff, now right to left), Row by row's even counts start (L) or (R) so each row starts where the last ended (PrintWordChart), and Remove column? may say Row progress will be reset (ConfirmDialogs).

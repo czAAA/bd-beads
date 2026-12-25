@@ -20,6 +20,9 @@ function promptFor(asked: RemoveLineQuestion, t: Translations, locale: Locale): 
   if (asked.kind === 'across-rows') {
     return { title: words.columnTitle, message: plural(locale, asked.rows, words.acrossRows) }
   }
+  if (asked.kind === 'progress-reset') {
+    return { title: words.columnTitle, message: t.frame.techniqueAsk.message }
+  }
   const finished = fillBlanks(words.finishedRow, { number: asked.row, backTo: asked.backTo })
   return { title: words.rowTitle, message: asked.shifts ? `${finished} ${words.rowsShift}` : finished }
 }

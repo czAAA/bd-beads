@@ -12,7 +12,7 @@ import { frameOf } from './layerRecord'
 import { withFrameSheet } from './frameSheet'
 import { type LayersChange, withLayers } from '../testUtils/layerFields'
 
-const HEX: Record<string, string> = { A: '#111111', B: '#222222', C: '#333333' }
+const HEX: Record<string, string> = { A: '#111111', B: '#222222', C: '#333333', D: '#444444', E: '#555555', F: '#666666', G: '#777777', H: '#888888' }
 
 /** A Frame of `rows` (a letter per bead, `.` for an empty cell), Letters on, each letter's hex kept as its own. */
 function framed(technique: Technique, rows: string[], changes: LayersChange = {}): Project {
@@ -89,7 +89,7 @@ describe('Word chart (ticket 0574)', () => {
 
   it('makes the first line kept peyote\'s Rows 1&2, woven in one pass, where the Frame\'s first line is trimmed away (ticket 1129)', () => {
     const project = framed('peyote', ['.......', 'AAAAAAA', 'BBBBBBB'])
-    expect(lines(project)).toEqual(['1&2(L): 7B', '3(R): 3A', '4(L): 4A'])
+    expect(lines(project)).toEqual(['1&2(L): 7A', '3(R): 4B', '4(L): 3B'])
   })
 
   it('alternates (L) and (R) on brick stitch and reads an (R) row from the right', () => {
@@ -100,7 +100,9 @@ describe('Word chart (ticket 0574)', () => {
     const project = framed('peyote', ['AAAAAAA', 'BBBBBBB'])
     const chart = wordChartOf(project, frameIdIn(project))!
     expect(chart.count).toBe('odd')
-    expect(lines(project)).toEqual(['1&2(L): 7B', '3(R): 3A', '4(L): 4A'])
+    // From the first line: from the last one row 3 would have 3 beads and no edge to start at (ticket 1488).
+    expect(lines(project)).toEqual(['1&2(L): 7A', '3(R): 4B', '4(L): 3B'])
+    expect(chart.firstEdge).toBe('right')
     expect(chart.lastNumber).toBe(4)
   })
 
@@ -110,6 +112,23 @@ describe('Word chart (ticket 0574)', () => {
     expect(chart.count).toBe('even')
     // Woven from the last line; pass 2 takes the lower beads (1 and 3) of the line above, pass 3 the others.
     expect(lines(project)).toEqual(['1&2(L): 2A,2B', '3(R): 2B', '4(L): 2A'])
+  })
+
+  // Woven from the last line; each column its own letter, A to H as the Frame counts them.
+  it.each<[0 | 1, 0 | 90 | 180 | 270, string[]]>([
+    [0, 0, ['L ABCDEFGH', 'R HFDB', 'L ACEG']],
+    [0, 90, ['L ABCDEFGH', 'R HFDB', 'L ACEG']],
+    [0, 180, ['R ABCDEFGH', 'L HFDB', 'R ACEG']],
+    [0, 270, ['R ABCDEFGH', 'L HFDB', 'R ACEG']],
+    [1, 0, ['R HGFEDCBA', 'L ACEG', 'R HFDB']],
+    [1, 90, ['R HGFEDCBA', 'L ACEG', 'R HFDB']],
+    [1, 180, ['L HGFEDCBA', 'R ACEG', 'L HFDB']],
+    [1, 270, ['L HGFEDCBA', 'R ACEG', 'L HFDB']],
+  ])('starts row 3 of an even peyote row over the last bead strung, its stagger starting at %i, seen at %i° (ticket 1487)', (staggerStart, turn, rows) => {
+    const letters = [...'ABCDEFGH']
+    const plain = framed('peyote', ['ABCDEFGH', 'ABCDEFGH'], { orientation: turn })
+    const project = withLayers(plain, { frame: { ...frameOf(plain)!, ...(staggerStart ? { staggerStart } : {}) }, paletteLetters: Object.fromEntries(letters.map((letter) => [HEX[letter], letter])) })
+    expect(wordChartOf(project, frameIdIn(project))!.rows.map((row) => `${row.marker} ${row.runs.map((run) => run.letter).join('')}`)).toEqual(rows)
   })
 
   it('moves the first row round the picture with the rotation and reads on screen left to right', () => {

@@ -72,7 +72,8 @@ interface TechniqueRules<G extends GeometryRef = GeometryRef> {
   /** In degrees clockwise, for a new Canvas: peyote's columns are staggered, so it starts turned a quarter and shows
    * its stagger along the rows, the way a weaver pictures it. */
   startOrientation: number
-  /** The end of a Frame's own rows, the one way it is woven: where Row progress and the Word chart start. */
+  /** The end of a Frame's own rows it is woven from. The Row order has the last word (peyote's odd counts): ask its
+   * `fromLast`, never this. */
   weavesFrom: 'firstRow' | 'lastRow'
   geometry: G
   /** In the order they are offered; one that sets a number of its geometry sets one of this geometry's own. */

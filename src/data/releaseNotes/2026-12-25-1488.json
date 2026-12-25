@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-25",
+  "kind": "fixed",
+  "line": {
+    "en": "Odd count peyote is now always woven from the end where row 3 starts at the edge, on screen and in the PDF",
+    "ru": "Мозаичное плетение с нечётным числом стежков теперь всегда начинается с того конца, где ряд 3 начинается от края, и на экране, и в PDF",
+    "uk": "Мозаїчне плетіння з непарною кількістю стібків тепер завжди починається з того кінця, де ряд 3 починається від краю, і на екрані, і в PDF",
+    "be": "Мазаічнае пляценне з няцотнай колькасцю сцёжак цяпер заўсёды пачынаецца з таго канца, дзе рад 3 пачынаецца ад краю, і на экране, і ў PDF",
+    "zh": "奇数针的佩奥特编织现在总是从第 3 行能在边缘起针的那一端开始，屏幕上和 PDF 中都一样",
+    "es": "El peyote de número impar se teje ahora siempre desde el extremo donde la fila 3 empieza en el borde, en pantalla y en el PDF",
+    "pl": "Peyote o nieparzystej liczbie ściegów zaczyna się teraz zawsze od tego końca, gdzie rząd 3 zaczyna się przy brzegu, na ekranie i w PDF"
+  }
+}

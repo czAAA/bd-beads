@@ -2,7 +2,7 @@ import type { FrameRef } from './grid'
 import type { Rect } from './canvas'
 import { pieceAreasOf } from './pieceAreas'
 import { beadsWithoutLine, changeFrame, frameChangeRefusal, type FrameChangeResult } from './changeFrame'
-import { finishedOnLine, rowProgressPosition } from './rowProgress'
+import { finishedOnLine, frameRowOrder, progressWithoutLine, rowProgressPosition } from './rowProgress'
 import { frameWeave } from './layerWeave'
 import { beadsOfLayer, heldWeave, withLayer, frameById } from './layerRecord'
 import { describeWeave } from './weave'
@@ -83,6 +83,8 @@ export type RemoveLineQuestion =
   | { kind: 'finished-row'; row: number; backTo: number; shifts: boolean }
   /** `rows` finished rows each lose a bead and stay finished. */
   | { kind: 'across-rows'; rows: number }
+  /** The narrower Frame is woven from its other end, so no row stays finished. */
+  | { kind: 'progress-reset' }
 
 /** Undefined where it goes without asking: a Piece area's line, or a Frame line that touches no finished pass. The
  * one place the rule lives; the flow knows only the prompt. */
@@ -96,14 +98,15 @@ export function removeLineQuestion(project: Project, selection: Selection | unde
     return undefined
   }
   if (line.axis === 'column') {
+    if (progressWithoutLine(project, line, ref) === 0) return { kind: 'progress-reset' }
     return { kind: 'across-rows', rows: beads }
   }
   const removed = changeFrame(project, { removeLine: line }, ref)
   const after = rowProgressPosition(removed.kind === 'changed' ? removed.project : project, ref)
   // As the Progress bar shows it: the row being woven, the last once every pass is done.
   const backTo = Math.min(after.current + 1, after.total)
-  const { shifted, staggers, weavesFrom } = describeWeave(frameWeave(project, ref))
-  const row = (weavesFrom === 'lastRow' ? line.area.rows - 1 - line.index : line.index) + 1
+  const { shifted, staggers } = describeWeave(frameWeave(project, ref))
+  const row = (frameRowOrder(project, ref).fromLast ? line.area.rows - 1 - line.index : line.index) + 1
   return { kind: 'finished-row', row, backTo, shifts: shifted && staggers === 'rows' }
 }
 

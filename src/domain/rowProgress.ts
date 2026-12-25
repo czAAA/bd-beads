@@ -7,7 +7,6 @@ import { touchFrameSheet } from './frameSheet'
 import { frameGeometryOf } from './frameGeometryOf'
 import type { LayerGeometry } from './layerGeometry'
 import { frameWeave } from './layerWeave'
-import { describeWeave } from './weave'
 import type { Project } from './project'
 import type { RowOrder } from './rowOrder'
 import { nearestQuarterTurn } from './canvasOrientation'
@@ -58,11 +57,6 @@ export interface OwnRowProgress {
   currentColumnBack?: number
 }
 
-/** As its Technique is; a Custom frame never (its order is its shape's). */
-function wovenFromLast(sheet: ShapedSheet): boolean {
-  return !frameShapeOf(sheet) && describeWeave(sheet).weavesFrom === 'lastRow'
-}
-
 /** On a Frame lying `quarters` quarter turns round. */
 function seenFrom(fromLast: boolean, quarters: number): SeenWay {
   return CLOCKWISE[((fromLast ? 2 : 0) + quarters) % 4]!
@@ -73,7 +67,7 @@ function seenFrom(fromLast: boolean, quarters: number): SeenWay {
 function countKept(held: Partial<OwnRowProgress & SeenRowProgress> | undefined, sheet: ShapedSheet, quarters: number): unknown {
   // A Custom frame's order is its shape's own, so its one count along its rows stays whatever its Technique.
   if (frameShapeOf(sheet)) return held && 'way' in held ? held.down : held?.currentRow
-  const fromLast = wovenFromLast(sheet)
+  const { fromLast } = rowOrderOf(sheet)
   if (held && 'way' in held) {
     const woven = seenFrom(fromLast, quarters)
     return held.way === woven ? held[woven] : 0
@@ -121,9 +115,13 @@ export function finishedOnLine(project: Layered, line: AreaLine, ref: FrameRef):
 }
 
 /** A row goes with its finished passes, so the rows after it, moved up, stay finished; a column leaves them
- * finished, a bead short (ADR 0055). */
+ * finished, a bead short (ADR 0055), or starts over where the narrower Frame is woven from its other end. */
 export function progressWithoutLine(project: Layered, line: AreaLine, ref: FrameRef): number {
-  return rowProgressOf(project, ref) - (line.axis === 'row' ? finishedOnLine(project, line, ref).passes : 0)
+  const frame = frameById(project, ref)
+  if (!frame) return 0
+  if (line.axis === 'row') return rowProgressOf(project, ref) - finishedOnLine(project, line, ref).passes
+  const narrower = rowOrderOf({ ...frame, ...frameWeave(project, ref), columns: frame.columns - 1 })
+  return narrower.fromLast === frameRowOrder(project, ref).fromLast ? rowProgressOf(project, ref) : 0
 }
 
 /** The grid is untouched. */
@@ -133,8 +131,7 @@ export function resetRowProgress(project: Project, ref: FrameRef): Project {
 
 /** When the Frame lies `quarters` quarter turns round. */
 function wayAt(project: Layered, ref: FrameRef, quarters: number): SeenWay {
-  const frame = frameById(project, ref)
-  return seenFrom(!!frame && wovenFromLast({ ...frame, ...frameWeave(project, ref) }), quarters)
+  return seenFrom(!!frameById(project, ref) && frameRowOrder(project, ref).fromLast, quarters)
 }
 
 /** From the end its Technique is woven from, turned as the Frame lies on its nearest quarter turn, the Table's twist

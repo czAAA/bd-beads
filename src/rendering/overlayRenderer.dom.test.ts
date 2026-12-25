@@ -161,9 +161,9 @@ describe('renderOverlay', () => {
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
 
       const [ring, line] = [ringRects(calls)[0]!.args, caseRects(calls)[0]!.args]
-      // Peyote is woven from its last row, here y 40..60.
-      expect(ring).toEqual([0, 40, 20, 20, R - 1])
-      expect(line).toEqual([1.5, 41.5, 17, 17, R - 2.5])
+      // Peyote 5 wide is woven from its first row, here y 0..20 (ticket 1488).
+      expect(ring).toEqual([0, 0, 20, 20, R - 1])
+      expect(line).toEqual([1.5, 1.5, 17, 17, R - 2.5])
     })
 
     it('rings every bead of the row on its raised edge, so two touching beads share one 2px `marker` line (tickets 375, 376, 1032)', () => {
@@ -178,8 +178,8 @@ describe('renderOverlay', () => {
     })
 
     it('rings only the peyote beads woven in the current pass (ticket 375)', () => {
-      // Pass 2 is the second half of the second row woven: the beads at even positions.
-      const project = projectOf('peyote', 5, 3, { currentRow: 2 })
+      // Pass 1 is the first half of the second row woven: the beads at even positions.
+      const project = projectOf('peyote', 5, 3, { currentRow: 1 })
       const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
@@ -369,9 +369,9 @@ describe('renderOverlay', () => {
     })
 
     it('washes only the beads that pass adds on peyote', () => {
-      const project = projectOf('peyote', 5, 3, { currentRow: 3 })
+      const project = projectOf('peyote', 5, 3, { currentRow: 2 })
       const { context, calls } = recordingContext()
-      renderOverlay(context, { project, region: whole(project), zoom: 1, rowMotion: { glints: [{ pass: 2, elapsed: 0.35 * ROW_MOTION.glint }] } })
+      renderOverlay(context, { project, region: whole(project), zoom: 1, rowMotion: { glints: [{ pass: 1, elapsed: 0.35 * ROW_MOTION.glint }] } })
       expect(glinted(calls)).toHaveLength(3)
     })
 
@@ -1300,9 +1300,9 @@ describe('the overlay of a Frame woven in its own Technique (ticket 492)', () =>
     renderOverlay(context, { project, space: spaceOf(project, true, frameIdIn(project)), region: { x: 0, y: 0, width: 300, height: 300 }, zoom: 1 })
 
     expect(calls.find((call) => call.name === 'translate')?.args).toEqual([0, 0])
-    // Woven from the last row, pass 1 is row 1's lower bead, in the shifted column 1: x 20, half a bead down.
+    // 3 wide, so woven from the first row: pass 1 is row 1's two edge beads, in the columns not shifted.
     const rings = ringRects(calls).map((call) => call.args as number[])
-    expect(rings.map(([x, y]) => [x!, y!])).toEqual([[20, 30]])
+    expect(rings.map(([x, y]) => [x!, y!])).toEqual([[0, 20], [40, 20]])
   })
 
   it('outlines a Selection of the Frame inside the Frame\'s layer and one of the Canvas outside it', () => {

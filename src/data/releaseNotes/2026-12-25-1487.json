@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-25",
+  "kind": "fixed",
+  "line": {
+    "en": "On even count peyote, every line of Row by row in the PDF now starts on the side where the row before it ended",
+    "ru": "В мозаичном плетении с чётным числом стежков каждая строка «Ряд за рядом» в PDF начинается с той стороны, где закончился предыдущий ряд",
+    "uk": "У мозаїчному плетінні з парною кількістю стібків кожен рядок «Рядок за рядком» у PDF починається з того боку, де закінчився попередній ряд",
+    "be": "У мазаічным пляценні з цотнай колькасцю сцёжак кожны радок «Рад за радам» у PDF пачынаецца з таго боку, дзе скончыўся папярэдні рад",
+    "zh": "偶数针的佩奥特编织中，PDF“逐行说明”的每一行现在都从上一行结束的那一侧开始",
+    "es": "En peyote de número par, cada línea de «Fila por fila» en el PDF empieza ahora por el lado donde terminó la fila anterior",
+    "pl": "W peyote o parzystej liczbie ściegów każda linia „Rząd po rzędzie” w PDF zaczyna się teraz po tej stronie, po której skończył się poprzedni rząd"
+  }
+}
