@@ -497,6 +497,7 @@
   --plan-price-size: 1rem;
   --plan-price-line: 1.5rem;
   --coffee-steam: 2.4s; /* One bead's rise; the three start a third of it apart, on --ease-out. */
+  --coffee-bead-radius: 20%; /* The pattern sheet's legend swatch, rounded as the chart's beads are. */
   --step-dot: 0.5rem;
   --step-dot-current: 0.875rem;
   --step-ring: 3px;

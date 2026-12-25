@@ -5,7 +5,7 @@ import { fakeTimers } from '../testUtils/fakeClock'
 
 const SECTIONS: { id: string; heading: string; step?: string }[] = [
   { id: 'inside', heading: "What's inside" },
-  { id: 'coffee', heading: 'Made by one family' },
+  { id: 'coffee', heading: 'Help openbeads keep growing' },
   { id: 'plans', heading: 'Three ways to use it' },
 ]
 
@@ -28,8 +28,8 @@ describe('SectionBar', () => {
     expect(wrapper.find('[data-testid="section-name"]').exists()).toBe(false)
     const track = wrapper.get('[data-testid="section-track"]')
     expect(track.attributes()).toMatchObject({ role: 'progressbar', 'aria-label': 'Sections', 'aria-valuenow': '2', 'aria-valuemax': '3' })
-    expect(track.attributes('aria-valuetext')).toBe('2/3 · Made by one family')
-    expect(steps(wrapper).map((step) => step.text())).toEqual(["What's inside", 'Made by one family', 'Three ways to use it'])
+    expect(track.attributes('aria-valuetext')).toBe('2/3 · Help openbeads keep growing')
+    expect(steps(wrapper).map((step) => step.text())).toEqual(["What's inside", 'Help openbeads keep growing', 'Three ways to use it'])
     expect(wrapper.get('[data-testid="section-back"]').text()).toBe('Back')
     // Back and Next point up and down, as the sections turn (ticket 0780 keeps them so).
     expect(wrapper.get('[data-testid="section-back"] [data-icon]').attributes('data-icon')).toBe('arrow-up')
@@ -40,7 +40,7 @@ describe('SectionBar', () => {
 
   it('names a step by the section’s step name where its heading is a sentence (ticket 0830)', () => {
     const wrapper = bar(0, [{ id: 'welcome', heading: 'Bead patterns, drawn the way the beads sit.', step: 'Welcome' }, ...SECTIONS])
-    expect(steps(wrapper).map((step) => step.text())).toEqual(['Welcome', "What's inside", 'Made by one family', 'Three ways to use it'])
+    expect(steps(wrapper).map((step) => step.text())).toEqual(['Welcome', "What's inside", 'Help openbeads keep growing', 'Three ways to use it'])
     expect(steps(wrapper)[0]!.attributes('aria-label')).toBe('Go to Welcome')
     expect(wrapper.get('[data-testid="section-track"]').attributes('aria-valuetext')).toBe('1/4 · Welcome')
   })
@@ -64,7 +64,7 @@ describe('SectionBar', () => {
 
   it('takes its steps’ order from the sections, a reordered list reordering them', () => {
     const wrapper = bar(0, [SECTIONS[2]!, SECTIONS[0]!, SECTIONS[1]!])
-    expect(steps(wrapper).map((step) => step.text())).toEqual(['Three ways to use it', "What's inside", 'Made by one family'])
+    expect(steps(wrapper).map((step) => step.text())).toEqual(['Three ways to use it', "What's inside", 'Help openbeads keep growing'])
     expect(wrapper.get('[data-testid="section-track"]').attributes('aria-valuetext')).toBe('1/3 · Three ways to use it')
   })
 
@@ -81,7 +81,7 @@ describe('SectionBar', () => {
     const wrapper = bar(0)
     expect(steps(wrapper).map((step) => step.attributes('aria-label'))).toEqual([
       "Go to What's inside",
-      'Go to Made by one family',
+      'Go to Help openbeads keep growing',
       'Go to Three ways to use it',
     ])
     await steps(wrapper)[2]!.trigger('click')

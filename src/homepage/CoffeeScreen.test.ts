@@ -8,11 +8,15 @@ function screen(props: { phone?: boolean; shown?: boolean } = {}) {
 }
 
 describe('CoffeeScreen (tickets 0823, 0880, 0948)', () => {
-  it("has the band with its promises, then What's new", () => {
+  it("is the pattern sheet, What's new its last row with Open source code and Send feedback beside it (ticket 1485)", async () => {
     const wrapper = screen()
-    const order = [...wrapper.get('[data-testid="homepage-coffee"]').element.children].map((el) => el.getAttribute('data-testid'))
-    expect(order).toEqual(['homepage-coffee-band', 'homepage-whats-new'])
-    expect(wrapper.find('[data-testid="homepage-coffee-band"] [data-testid="homepage-coffee-promises"]').exists()).toBe(true)
+    const sheet = wrapper.get('[data-testid="homepage-coffee-sheet"]')
+    expect(wrapper.find('[data-testid="homepage-coffee-band"]').exists()).toBe(false)
+    const fold = sheet.get('[data-testid="homepage-whats-new"]')
+    expect(fold.get('[data-testid="homepage-coffee-source"]').attributes('href')).toBe('https://github.com/czAAA/bd-beads')
+    expect(fold.get('[data-testid="homepage-coffee-source"]').element.parentElement!.textContent).not.toContain('Say hello')
+    await fold.get('[data-testid="homepage-send-feedback"]').trigger('click')
+    expect(wrapper.emitted('feedback')).toHaveLength(1)
   })
 
   // What What's new does is in WhatsNewFold.test.ts; the screen closes it again.
@@ -31,7 +35,7 @@ describe('CoffeeScreen (tickets 0823, 0880, 0948)', () => {
 describe('CoffeeScreen on a phone (tickets 0827, 0880)', () => {
   it("lists the promises but Keyboard shortcuts under the band, then Open source and Say hello with their actions, then What's new", async () => {
     const wrapper = screen({ phone: true })
-    expect(wrapper.find('[data-testid="homepage-coffee-promises"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="homepage-coffee-sheet"]').exists()).toBe(false)
     const list = wrapper.get('[data-testid="homepage-promises"]')
     expect(list.classes()).toContain('grouped-list')
     const rows = list.findAll('[data-testid^="homepage-promise-"]')

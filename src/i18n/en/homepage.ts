@@ -57,7 +57,7 @@ export const homepage = {
       demoTag: 'Demo',
     },
     sections: { label: 'Sections', welcome: 'Welcome', back: 'Back', next: 'Next', firstBody: 'This is the first section.', lastBody: 'This is the last section.', goTo: 'Go to {section}', moreBelow: 'More below' },
-    coffee: { title: 'Made by one family', text: 'openbeads stays free and fully local, with no ads and no tracking. If it helps your work, you can support its development through Buy Me a Coffee.', button: 'Buy me a coffee', source: 'Open source code' },
+    coffee: { title: 'Help openbeads keep growing', chart: 'Coffee · loom · {columns} × {rows}', text: 'openbeads stays free and fully local, with no ads and no tracking. If it helps your work, you can support its development through Buy Me a Coffee.', button: 'Buy me a coffee', source: 'Open source code' },
     promises: {
       device: { name: 'Every project stays on your device', text: 'Runs in your browser. No account, nothing to install.' },
       offline: { name: 'Works offline', text: 'Once open, it keeps working without a connection.' },
@@ -70,7 +70,7 @@ export const homepage = {
     },
     openSource: { name: 'Open source', text: 'All of openbeads is public under the AGPL-3.0 licence. Read the code, report a bug or suggest a change.' },
     /** The blanks are the app's own names for its Menu and Send feedback. */
-    sayHello: { name: 'Say hello', text: "A bug, an idea, a pattern you made: send it to the family. It's also in {menu} → {feedback}." },
+    sayHello: { name: 'Say hello', text: "A bug, an idea, a pattern you made: send it to us. It's also in {menu} → {feedback}." },
     /** `arrives` is the chip of a release that waits for Reload. */
     whatsNew: { name: "What's new", history: 'Every change', release: 'Release {version}', arrives: 'Arrives with Reload' },
     plans: {

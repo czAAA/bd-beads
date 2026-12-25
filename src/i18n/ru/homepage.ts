@@ -49,7 +49,7 @@ export const homepage: HomepageTranslations = {
       demoTag: 'Демо',
     },
     sections: { label: 'Разделы', welcome: 'Начало', back: 'Назад', next: 'Дальше', firstBody: 'Это первый раздел.', lastBody: 'Это последний раздел.', goTo: 'Перейти: {section}', moreBelow: 'Ниже ещё' },
-    coffee: { title: 'Делает одна семья', text: 'openbeads остаётся бесплатным и полностью локальным, без рекламы и отслеживания. Если приложение вам помогает, поддержать его развитие можно через Buy Me a Coffee.', button: 'Угостить кофе', source: 'Открытый исходный код' },
+    coffee: { title: 'Помогите openbeads расти', chart: 'Кофе · ткачество · {columns} × {rows}', text: 'openbeads остаётся бесплатным и полностью локальным, без рекламы и отслеживания. Если приложение вам помогает, поддержать его развитие можно через Buy Me a Coffee.', button: 'Угостить кофе', source: 'Открытый исходный код' },
     promises: {
       device: { name: 'Все проекты, на вашем устройстве', text: 'Работает в браузере. Без аккаунта и установки.' },
       offline: { name: 'Работает офлайн', text: 'Однажды открытое, работает и без интернета.' },
@@ -60,7 +60,7 @@ export const homepage: HomepageTranslations = {
       shortcuts: { name: 'Горячие клавиши', text: 'У каждой правки есть своя клавиша. Все они в {menu} → {help} → {shortcuts}.' },
     },
     openSource: { name: 'Открытый код', text: 'Весь openbeads открыт по лицензии AGPL-3.0. Читайте код, сообщайте об ошибках, предлагайте изменения.' },
-    sayHello: { name: 'Напишите нам', text: 'Ошибка, идея, ваша работа: отправьте семье. Это есть и в {menu} → {feedback}.' },
+    sayHello: { name: 'Напишите нам', text: 'Ошибка, идея, ваша работа: отправьте нам. Это есть и в {menu} → {feedback}.' },
     whatsNew: { name: 'Что нового', history: 'Все изменения', release: 'Выпуск {version}', arrives: 'Придёт после перезагрузки' },
     plans: {
       heading: 'Три способа работать',
