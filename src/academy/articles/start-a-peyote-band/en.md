@@ -25,13 +25,15 @@ No pattern yet? [Draw your first peyote pattern](/academy/draw-a-peyote-bracelet
 
 ## How much thread
 
+Let's count it for a small band of Miyuki Delica 11/0 beads: **6 beads wide** and **12 beads high**.
+
 ::drawing[thread-length]
 
-Multiply X, Y and Z, then add Q. The numbers are for a small band, 6 beads wide and 12 beads long.
+Multiply X, Y and Z, then add Q:
 
-- **X** is the passes, how many times the thread crosses the band. Double the length in beads and take away 1: 2 × 12 − 1 = 23. The app shows it under your pattern: **1/23**.
-- **Y** is how many beads wide the band is.
-- **Z** is the width of one bead, 0.13 cm for a Delica 11/0.
+- **X** is the passes, how many times the thread crosses the band. Double the height in beads and take away 1: 2 × 12 − 1 = 23. The app shows it under your pattern: **1/23**.
+- **Y** is the width in beads.
+- **Z** is the width of one bead, 0.13 cm here.
 - **Q** is spare thread for the two ends.
 
 It is an estimate, so take a little more.
