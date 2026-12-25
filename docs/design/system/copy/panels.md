@@ -85,7 +85,7 @@ The Project panel's Colors used and the column headings it shares with Beads nee
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
-| Beads needed (the Project panel's row;) | Нужно бисера | Потрібно бісеру | Патрэбна бісеру | 所需珠子 | Cuentas necesarias | Potrzebne koraliki |
+| Beads needed (the Project panel's row) | Нужно бисера | Потрібно бісеру | Патрэбна бісеру | 所需珠子 | Cuentas necesarias | Potrzebne koraliki |
 | Color (column heading) | Цвет | Колір | Колер | 颜色 | Color | Kolor |
 | Beads (column heading; the app's own) | Бисеринок | Бісерин | Бісерын | 珠子数 | Cuentas | Koraliki |
 | {name}, {count} bead (one) | {name}, {count} бисеринка | {name}, {count} бісерина | {name}, {count} бісерынка | — | {name}, {count} cuenta | {name}, {count} koralik |
