@@ -11,7 +11,7 @@ const { wide: COLUMNS, high: ROWS } = EXAMPLE_BAND
 
 const PASSES = 5
 /** Long enough to see the marks move on, in ms. */
-const LOOK = 1100
+export const LOOK = 1100
 
 /** The stripe of the Article's first drawing, climbing from the first row. */
 function colorAt(row: number, column: number): string {
