@@ -145,7 +145,7 @@ export const colors: ColorsTranslations = {
     replaced: { one: 'Заменена {count} бисеринка', few: 'Заменены {count} бисеринки', many: 'Заменено {count} бисеринок', other: 'Заменено {count} бисеринки' },
   },
   colorsUsed: {
-    heading: 'Использованные цвета',
+    heading: 'Нужно бисера',
     colorColumn: 'Цвет',
     rowName: { one: '{name}, {count} бисеринка', few: '{name}, {count} бисеринки', many: '{name}, {count} бисеринок', other: '{name}, {count} бисеринки' },
   },

@@ -132,7 +132,7 @@ export const colors: ColorsTranslations = {
     replaced: { other: '已替换 {count} 颗珠子' },
   },
   colorsUsed: {
-    heading: '已用颜色',
+    heading: '所需珠子',
     colorColumn: '颜色',
     rowName: { other: '{name}，{count} 颗' },
   },

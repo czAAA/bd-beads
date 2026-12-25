@@ -145,7 +145,7 @@ export const colors: ColorsTranslations = {
     replaced: { one: 'Zamieniono {count} koralik', few: 'Zamieniono {count} koraliki', many: 'Zamieniono {count} koralików', other: 'Zamieniono {count} koralika' },
   },
   colorsUsed: {
-    heading: 'Użyte kolory',
+    heading: 'Potrzebne koraliki',
     colorColumn: 'Kolor',
     rowName: { one: '{name}, {count} koralik', few: '{name}, {count} koraliki', many: '{name}, {count} koralików', other: '{name}, {count} koralika' },
   },
