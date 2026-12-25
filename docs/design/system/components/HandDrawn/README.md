@@ -70,7 +70,7 @@ own (the measured hex in `src/data/colorCatalogs/miyuki-delica.json`), the same 
 `drawing-bead` (base), `drawing-bead-this` ("this one") and `drawing-bead-second` (second). At most one "this one" per
 Drawing.
 
-Numbers on every bead are `bead-seam`, at least 4.5:1 on each fill (6.6, 5.3 and 8.9:1 on base, "this one" and second).
+Numbers on every bead are `bead-seam`, at least 4.5:1 on each fill (6.6, 6.1 and 8.9:1 on base, "this one" and second).
 The outline stays `ink`.
 
 ### Thread
@@ -86,7 +86,7 @@ The outline stays `ink`.
 
 ### This one
 
-The "this one" bead has, besides its DB1411 fill:
+The "this one" bead has, besides its DB235 fill:
 
 - **Ring:** a second hand-drawn outline in its own color, 1.8px, 3.5px outside its `ink` outline. The key points are
   pushed out from the bead's centre, nudged like any outline.

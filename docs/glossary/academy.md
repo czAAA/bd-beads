@@ -19,7 +19,7 @@ A figure in an Article that is only to watch, always said with its name ("bracel
 _Avoid_: animation, video, preview, live demo, the demo (alone)
 
 **Sea glass**:
-The Academy's one bead palette: teal (Delica DB1576, the base), sand (DB1131, the second color) and coral (DB1411, "this one" or the accent). Every bead a new or updated Article shows is one of the three, in Drawings, demos and pictures of the app alike; the homepage demo and the Starters keep their own colors (Academy card, Bead colors: Sea glass; approved 2026-12-25, ticket 1481; the demos already in the app change with ticket 1482).
+The Academy's one bead palette: teal (Delica DB1576, the base), sand (DB1131, the second color) and coral (DB235, "this one" or the accent). Every bead a new or updated Article shows is one of the three, in Drawings, demos and pictures of the app alike; the homepage demo and the Starters keep their own colors (Academy card, Bead colors: Sea glass; approved 2026-12-25, ticket 1481; the demos already in the app change with ticket 1482).
 _Avoid_: the Drawing palette, the Academy colors, theme
 
 **Stage**:

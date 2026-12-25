@@ -146,13 +146,14 @@ Drawings, `.openbeads` demos, `.demo.ts` runs and pictures of the app with beads
 | --- | --- | --- | --- | --- |
 | Base | DB1576 (opaque blue-green) | `#54a5a9` | Most beads | The field |
 | Second | DB1131 (opaque beige) | `#d5ab7a` | A second pattern color: stripes, two-color examples | The pattern's shapes |
-| This one | DB1411 (opaque orange) | `#d66746` | The one bead the text is about: just picked up, or the next the needle goes into | The accent: a center, an edge |
+| This one | DB235 (color-lined coral) | `#e86e58` | The one bead the text is about: just picked up, or the next the needle goes into | The accent: a center, an edge |
 
 - **In a demo:** a Project demo's Project paints in these three and holds their Delica codes in its Palette; a run
   picks them from its editor's Palette.
 - **Not covered:** the homepage demo and the Starters keep their own colors.
-- **Known limits:** Miyuki marks DB1411 discontinued, and teal and sand are close in lightness (1.4:1), so fine shapes
-  read weakly.
+- **Known limit:** teal is close in lightness to sand (1.4:1) and to coral (1.1:1), so fine shapes read weakly.
+- **Why DB235:** the coral was DB1411, which Miyuki has discontinued (its color cross-reference chart, checked
+  2026-12-25). A color here must be one a beader can still buy.
 
 Approved 2026-12-25 (ticket 1481); the demos already in the app change with ticket 1482.
 
