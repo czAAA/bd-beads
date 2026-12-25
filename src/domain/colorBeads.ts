@@ -25,8 +25,8 @@ export function colorsOf(maps: readonly BeadMap[]): ColorCount[] {
   return [...counts].map(([hex, count]) => ({ hex, count })).sort((a, b) => b.count - a.count || a.hex.localeCompare(b.hex))
 }
 
-/** Every color of the Project, most used first, Folded beads too. Each layer's beads weigh what its own Bead does; a
- * color with beads of a Bead with no weight has no grams, as the rest alone would read too light. */
+/** Each layer's beads weigh what its own Bead does. A color with beads of a Bead with no weight has no grams, as the
+ * rest alone would read too light. */
 export function weighedColors(project: Project): (ColorCount & { grams?: number })[] {
   const layers = project.layers.map((layer) => ({ bead: layer.bead, counts: new Map(colorsOf(mapsOfLayer(layer)).map(({ hex, count }) => [hex, count])) }))
   return colorsOf(beadMapsOf(project)).map(({ hex, count }) => {
@@ -35,7 +35,6 @@ export function weighedColors(project: Project): (ColorCount & { grams?: number 
   })
 }
 
-/** None when one of them is unknown. */
 export function gramsTogether(weights: readonly (number | undefined)[]): number | undefined {
   return weights.reduce<number | undefined>((sum, grams) => (sum === undefined || grams === undefined ? undefined : sum + grams), 0)
 }

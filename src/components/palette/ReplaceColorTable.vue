@@ -38,8 +38,11 @@ const listed = computed(() => replacing.value?.before ?? props.project)
 const palette = computed(() => projectPalette(listed.value))
 const weighed = computed(() => (props.needed ? [] : weighedColors(listed.value)))
 const weightOf = (grams: number | undefined) => (grams === undefined ? undefined : formatGrams(grams, t.value.quantities.gramsUnit, locale.value))
+const counted = computed<readonly NeededColor[]>(
+  () => props.needed?.colors ?? weighed.value.map(({ hex, count, grams }) => ({ hex, count, weight: weightOf(grams) })),
+)
 const colors = computed(() =>
-  (props.needed?.colors ?? weighed.value.map(({ grams, ...color }) => ({ ...color, weight: weightOf(grams) }))).map(({ hex, count, weight }: NeededColor) => ({ count, weight, color: palette.value.byHex(hex) ?? { id: hex, hex } })),
+  counted.value.map(({ hex, count, weight }: NeededColor) => ({ count, weight, color: palette.value.byHex(hex) ?? { id: hex, hex } })),
 )
 const { labelOf, replaceLabelOf } = useColorLabels(() => [...colors.value.map(({ color }) => color), ...(replacing.value?.worn ? [replacing.value.worn] : [])])
 
@@ -71,11 +74,11 @@ const rows = computed(() =>
 )
 
 /** A Frame's total stands in its section's header instead. */
-const total = computed(() =>
-  props.needed
-    ? undefined
-    : { count: groupThousands(weighed.value.reduce((sum, { count }) => sum + count, 0), locale.value), weight: weightOf(gramsTogether(weighed.value.map(({ grams }) => grams))) },
-)
+const total = computed(() => {
+  if (props.needed) return undefined
+  const count = weighed.value.reduce((sum, color) => sum + color.count, 0)
+  return { count: groupThousands(count, locale.value), weight: weightOf(gramsTogether(weighed.value.map(({ grams }) => grams))) }
+})
 
 /** Safari gives a clicked button no focus, and the strip gives focus back to what had it. */
 function open(event: MouseEvent, hex: string) {
