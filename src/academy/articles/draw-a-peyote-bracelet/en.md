@@ -49,15 +49,15 @@ On the [editor](/app/)'s grid it lies on its side, one bead in each cell. The th
 2. Choose :icon[paint] **Paint** and drag to place beads.
 3. Choose :icon[select] **Select** and drag a box round the drawing.
 
-::picture[](peyote-pill-en-{theme}.webp){circle 1@67.6,88.5,7.7,10.5 2@22.9,88.5,7.7,10.5 3@35.3,88.5,7.7,10.5}
+::picture[](peyote-pill-en-{theme}.webp){circle 1@70,88.5,7.7,10.5 2@25.3,88.5,7.7,10.5 3@37.6,88.5,7.7,10.5}
 
 4. Press :icon[frame] **Frame**. Only what is inside it is exported and counted.
 
-::picture[](peyote-select-en-{theme}.webp){circle 4@65.3,23.2,5.5,7.5}
+::picture[](peyote-select-en-{theme}.webp){circle 4@66.1,23.2,5.5,7.5}
 
 5. Press :icon[export] **Export** on the Frame.
 
-::picture[](peyote-frame-en-{theme}.webp){circle 5@64.4,20.3,5.5,7.5}
+::picture[](peyote-frame-en-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
 
 Next, [export the pattern](/academy/print-the-pattern/) to print or share it as .png, .pdf or .openbeads. The .pdf also lists [how many beads you need](/academy/count-your-beads/).
 

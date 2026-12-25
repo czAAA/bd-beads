@@ -1,6 +1,7 @@
 import { addUsedColor, addedColorId, defaultPalette } from '../domain/palette'
 import { setPalette } from '../domain/paletteEdits'
 import type { Project } from '../domain/project'
+import { STARTER_BEAD_ID } from '../domain/starters'
 
 // The Academy's one bead palette, by role (the Academy card, Bead colors: Sea glass).
 
@@ -16,12 +17,10 @@ export const SEA_GLASS = {
 
 export type SeaGlassRole = keyof typeof SEA_GLASS
 
-const BEAD = 'miyuki/delica/11-0'
-
 /** Its swatch in a Palette that `withSeaGlass` gave the three. */
 export function seaGlassSwatchId(role: SeaGlassRole): string {
   const { hex } = SEA_GLASS[role]
-  return defaultPalette(BEAD).find((builtIn) => builtIn.hex === hex)?.id ?? addedColorId(hex)
+  return defaultPalette(STARTER_BEAD_ID).find((builtIn) => builtIn.hex === hex)?.id ?? addedColorId(hex)
 }
 
 /** For a run's editor: each Project's Palette holds the three under their Delica codes. */

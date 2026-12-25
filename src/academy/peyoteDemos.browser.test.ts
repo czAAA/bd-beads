@@ -34,7 +34,6 @@ const until = (snapshot: () => Promise<Project | undefined>, done: (project: Pro
 
 const withMotion = (on: boolean) => cdp().send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: on ? 'no-preference' : 'reduce' }] })
 
-/** A run holds no bead outside Sea glass (ticket 1482). */
 const inSeaGlass = (project: Project) => {
   const three: string[] = Object.values(SEA_GLASS).map((color) => color.hex)
   return [...project.layers, ...framesOf(project)].flatMap(({ beads }) => Object.values(beads).flatMap((row) => Object.values(row))).every((hex) => three.includes(hex as string))
