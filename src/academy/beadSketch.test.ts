@@ -60,8 +60,8 @@ describe('the HandDrawn steps of weaving and finishing (ticket 1401)', () => {
   })
 
   // An `ink` thread disappears into the bead outlines (HandDrawn card, Thread).
-  it.each(['BeadSketch.vue', 'NeedleThroughBead.vue'])('draws the thread of %s in the Drawing’s thread color, never in ink', (file) => {
-    const source = readFileSync(resolve(__dirname, file), 'utf8')
+  it('draws its thread in the Drawing’s thread color, never in ink', () => {
+    const source = readFileSync(resolve(__dirname, 'BeadSketch.vue'), 'utf8')
     const rule = /__thread \{([^}]*)\}/.exec(source)![1]!
     expect(rule).toContain('stroke: var(--drawing-thread);')
     expect(rule).toContain('stroke-width: var(--drawing-thread-width);')

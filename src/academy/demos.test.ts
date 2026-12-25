@@ -71,8 +71,9 @@ describe('an Article’s demos (tickets 1397, 1417)', () => {
 
   // "How to weave a peyote band" counts its thread for this band: 6 beads wide, 12 high, 23 passes (`ThreadLength.vue`).
   it('opens the Row done run on a 6 by 12 band in Sea glass, woven in 23 passes', () => {
-    const band = rowDoneProject()
+    const band = rowDoneProject('Frame 1')
     const [frame] = framesOf(band)
+    expect(frame!.name).toBe('Frame 1')
     const beads = Object.values(frame!.beads).flatMap((row) => Object.values(row))
     expect(beads).toHaveLength(6 * 12)
     expect(new Set(beads)).toEqual(new Set([SEA_GLASS.base.hex, SEA_GLASS.second.hex]))

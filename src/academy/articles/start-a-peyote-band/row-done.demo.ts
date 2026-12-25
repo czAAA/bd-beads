@@ -19,10 +19,10 @@ function colorAt(row: number, column: number): string {
   return (column + half) % 6 === 1 ? SEA_GLASS.second.hex : SEA_GLASS.base.hex
 }
 
-export function project(): Project {
+export function project(frameName: string): Project {
   const created = createProject({ technique: DEMO_TECHNIQUE, beadId: 'miyuki/delica/11-0', size: { unit: 'beads', width: COLUMNS, height: ROWS }, background: 1 })
   const beads = Array.from({ length: ROWS }, (_, row) => Array.from({ length: COLUMNS }, (_, column) => colorAt(row, column)))
-  return withLayer(created, firstFrameId(created), { beads: beadsFromColors(beads) })
+  return withLayer(created, firstFrameId(created), { name: frameName, beads: beadsFromColors(beads) })
 }
 
 export default async function rowDone(hand: Hand): Promise<void> {

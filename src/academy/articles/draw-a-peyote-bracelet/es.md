@@ -1,6 +1,6 @@
 ---
 title: Dibuja una pulsera de peyote
-lead: Crea un proyecto de peyote con Delica 11/0, dibuja el patrón y ponle un marco.
+lead: Del lienzo vacío al patrón impreso, en peyote con Delica 11/0.
 category: pattern-to-piece
 stage: draw
 technique: peyote
@@ -10,49 +10,55 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-En el peyote cada fila queda media cuenta desplazada respecto a la anterior. [Empieza una tira de peyote](/academy/start-a-peyote-band/) muestra cómo se teje, y [Cómo se cuenta el peyote](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted) explica sus filas.
+En el peyote las cuentas se colocan como los ladrillos de una pared, cada una encajada entre dos vecinas. Dibuja primero tu pulsera aquí y luego [téjela](/academy/start-a-peyote-band/). Las filas del peyote no son líneas rectas, así que mira [cómo saber en qué fila estás](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted).
 
-## Crea el proyecto
+## Empieza el proyecto
 
-1. Abre el editor. Si no hay ningún proyecto abierto, el **Menú** se abre en **Nuevo proyecto**.
-2. En **Técnica**, elige **Peyote**.
-3. En **Cuenta**, elige **Miyuki**, **Delica** y **11/0**.
-4. Pulsa **Crear proyecto**.
+1. En la [página de inicio](/), pulsa **Crea tu primer proyecto** o **Abrir el editor**. ¿Ya estás en el [editor](/app/)? Ve al paso 2.
 
-::demo[setup]
+::picture[](peyote-home-es-{theme}.webp){circle 1@30.6,43.3,38.8,13.6}
 
-El proyecto guarda la técnica y la cuenta.
+2. Pulsa :icon[menu] **Menú**.
+3. Pulsa :icon[plus] **Nuevo proyecto**.
+
+::picture[](peyote-menu-es-{theme}.webp){circle 2@6.5,0.3,5,6.5 3@8.2,25.4,73.6,5.1}
+
+4. En **Técnica**, elige **Peyote**.
+5. En **Cuenta**, elige **Miyuki**, **Delica**, **11/0**.
+6. Pulsa **Crear proyecto**.
+
+::picture[](peyote-form-es-{theme}.webp){circle 4@68.6,44.8,12.5,6.3 5@8.2,73.5,73.6,6.5 6@7.6,82.3,74.6,8.5}
+
+El proyecto es un lienzo sin fin: dibuja todas las cosas que quieras, de cualquier tamaño, todas con su técnica y su cuenta. Para cambiar una u otra más adelante, pulsa el nombre del proyecto, arriba.
 
 ## La cuenta
 
-En los datos de cuentas de la app, una Delica 11/0 es un cilindro de lados rectos, de 1,6 mm de diámetro y 1,3 mm de largo, con un agujero a todo lo largo. El lienzo dibuja cada cuenta de lado, como abajo: 1,3 mm a lo largo del hilo, 1,6 mm de ancho, con el hilo por el agujero.
+Esta es la cuenta que acabas de elegir, Miyuki Delica 11/0. Las Delica son cuentas cilíndricas: de lado se ve un tubito, y de frente, un círculo con el agujero en el centro.
 
-::drawing[needle-through-bead]
+::drawing[bead-sizes]
 
-## Dibuja
+En la cuadrícula del [editor](/app/) está tumbada de lado, una cuenta en cada celda. El hilo las atraviesa de arriba abajo.
 
-1. Pulsa :icon[palette] **Colores** en la barra de herramientas para abrir la paleta, y elige un color.
-2. Elige :icon[paint] **Pintar** y haz clic o arrastra para colocar cuentas.
+::drawing[beads-on-grid]
 
-::demo[palette]
+## Dibuja, enmarca, exporta
 
-Las diagonales se ven escalonadas, porque cada fila está desplazada media cuenta. Dibújalas de dos cuentas de ancho, como en la demo de la pulsera.
+::demo[draw-frame-export]
 
-## Ponle un marco
+1. Pulsa :icon[palette] **Colores** y elige uno.
+2. Elige :icon[paint] **Pintar** y arrastra para colocar cuentas.
+3. Elige :icon[select] **Seleccionar** y arrastra un recuadro alrededor del dibujo.
 
-Un marco fija qué se exporta y se cuenta, así que el dibujo necesita uno.
+::picture[](peyote-pill-es-{theme}.webp){circle 1@70,88.5,7.7,10.5 2@25.3,88.5,7.7,10.5 3@37.6,88.5,7.7,10.5}
 
-1. Elige :icon[select] **Seleccionar** y arrastra un recuadro alrededor del dibujo.
-2. Pulsa :icon[frame] **Marco** en la barra que aparece.
+4. Pulsa :icon[frame] **Marco**. Solo se exporta y se cuenta lo que queda dentro.
 
-::demo[frame]
+::picture[](peyote-select-es-{theme}.webp){circle 4@66.1,23.2,5.5,7.5}
 
-[Cuenta tus cuentas](/academy/count-your-beads/) saca sus números del marco.
+5. Pulsa :icon[export] **Exportar** en el marco.
 
-## Exportar
+::picture[](peyote-frame-es-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
 
-Pulsa :icon[export] **Exportar** en la hoja del marco, o arriba a la derecha.
+Ahora [exporta el patrón](/academy/print-the-pattern/) para imprimirlo o compartirlo como .png, .pdf u .openbeads. El .pdf también indica [cuántas cuentas necesitas](/academy/count-your-beads/).
 
-::demo[export]
-
-El PDF es el patrón impreso: [Imprime el patrón](/academy/print-the-pattern/). El proyecto en sí se guarda como archivo: [Proyectos guardados y archivos](/academy/saved-projects-and-files/).
+El proyecto se guarda solo en este navegador. [Guárdalo también como archivo en tu dispositivo](/academy/saved-projects-and-files/) para no perderlo nunca.
