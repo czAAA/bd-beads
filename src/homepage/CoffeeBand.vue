@@ -3,6 +3,7 @@ import AppButton from '../components/ui/AppButton.vue'
 import { COFFEE_URL } from '../data/coffeeLink'
 import { useI18n } from '../i18n/useI18n'
 
+// The coffee screen on a phone; off a phone it is CoffeeSheet.
 // Buy me a coffee is inert while its link is empty. No donation-service name, logo or colours.
 const { t } = useI18n()
 
@@ -26,17 +27,7 @@ const steam = [
   <div class="coffee" data-testid="homepage-coffee-band">
     <div class="coffee__story">
       <div class="coffee__lead">
-        <!-- Keyboards and screen readers meet the button only. -->
-        <component
-          :is="COFFEE_URL ? 'a' : 'div'"
-          class="coffee__cup"
-          :href="COFFEE_URL || undefined"
-          :target="COFFEE_URL ? '_blank' : undefined"
-          :rel="COFFEE_URL ? 'noopener' : undefined"
-          tabindex="-1"
-          aria-hidden="true"
-          data-testid="homepage-coffee-cup-link"
-        >
+        <div class="coffee__cup">
           <svg
             class="coffee-cup"
             :width="8 * STEP"
@@ -57,7 +48,7 @@ const steam = [
               rx="1.5"
             />
           </svg>
-        </component>
+        </div>
         <h2 class="coffee__title">{{ t.homepage.coffee.title }}</h2>
       </div>
       <div class="coffee__ask">
@@ -65,24 +56,21 @@ const steam = [
         <AppButton variant="primary" :href="COFFEE_URL || undefined" data-testid="homepage-coffee-button">{{ t.homepage.coffee.button }}</AppButton>
       </div>
     </div>
-    <div v-if="$slots.default" class="coffee__under">
-      <slot />
-    </div>
   </div>
 </template>
 
 <style scoped>
 .coffee {
-  --coffee-cup-width: 4rem;
+  --coffee-cup-width: 4.5rem;
 
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 1.75rem 2rem 1.25rem;
+  padding: 1.25rem 1.125rem;
   background: var(--panel);
-  border: 1px solid var(--panel-line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
 }
 
@@ -96,9 +84,9 @@ const steam = [
 
 .coffee__lead {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-16);
+  gap: var(--space-8);
   min-width: 0;
 }
 
@@ -106,64 +94,19 @@ const steam = [
   display: flex;
   flex-direction: column;
   align-items: center;
+  align-self: stretch;
   gap: var(--space-16);
   min-width: 0;
 }
 
-@container homepage (max-width: 480px) {
-  .coffee {
-    --coffee-cup-width: 4.5rem;
-
-    padding: 1.25rem 1.125rem;
-  }
-
-  .coffee__lead {
-    flex-direction: column;
-    gap: var(--space-8);
-  }
-
-  .coffee__ask,
-  .coffee__ask > .app-button {
-    align-self: stretch;
-  }
-
-  .coffee__ask > .app-button {
-    height: var(--touch-target);
-  }
-}
-
-@container homepage (min-width: 1000px) {
-  .coffee__story {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    column-gap: var(--space-32);
-    align-items: center;
-    text-align: start;
-  }
-
-  .coffee__lead {
-    justify-content: flex-start;
-  }
-
-  .coffee__text {
-    align-self: stretch;
-  }
+.coffee__ask > .app-button {
+  align-self: stretch;
+  height: var(--touch-target);
 }
 
 .coffee__cup {
   flex: none;
-  display: block;
   padding: var(--space-6);
-  border-radius: var(--radius-lg);
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-
-a.coffee__cup:hover {
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-a.coffee__cup:hover .coffee-cup {
-  transform: scale(1.05);
 }
 
 .coffee-cup {
@@ -173,7 +116,6 @@ a.coffee__cup:hover .coffee-cup {
   display: block;
   width: var(--coffee-cup-width);
   height: auto;
-  transition: transform var(--duration-fast) var(--ease-standard);
 }
 
 .coffee-cup__body {
@@ -217,10 +159,6 @@ a.coffee__cup:hover .coffee-cup {
     opacity: 0.8;
     animation: none;
   }
-
-  a.coffee__cup:hover .coffee-cup {
-    transform: none;
-  }
 }
 
 .coffee__title {
@@ -241,11 +179,5 @@ a.coffee__cup:hover .coffee-cup {
   font: var(--type-body);
   color: var(--body);
   text-wrap: pretty;
-}
-
-.coffee__under {
-  margin: var(--space-20) 0 0;
-  padding: var(--space-14) 0 0;
-  border-top: 1px solid var(--panel-rule);
 }
 </style>

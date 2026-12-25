@@ -754,7 +754,7 @@ describe('HomePage on a phone (ticket 0827)', () => {
     const wrapper = page()
     const line = (id: string) => wrapper.find(`[data-testid="homepage-section-${id}"] [data-testid="homepage-next-line"]`)
     expect(line('welcome').text()).toBe("Next · What's inside")
-    expect(line('inside').text()).toBe('Next · Made by one family')
+    expect(line('inside').text()).toBe('Next · Help openbeads keep growing')
     expect(line('coffee').text()).toBe('Next · Free to use')
     expect(line('plans').exists()).toBe(false)
   })

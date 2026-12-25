@@ -93,11 +93,9 @@ const current = computed(() => props.steps[props.step]?.label ?? '')
 .phone-bar__name {
   min-width: 0;
   margin: 0;
-  overflow: hidden;
+  /* A long name takes a second line rather than being cut off. */
   font: var(--type-label);
   color: var(--ink);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .phone-bar__segments {

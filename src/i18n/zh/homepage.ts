@@ -49,7 +49,7 @@ export const homepage: HomepageTranslations = {
       demoTag: '演示',
     },
     sections: { label: '章节', welcome: '欢迎', back: '上一节', next: '下一节', firstBody: '这是第一节。', lastBody: '这是最后一节。', goTo: '前往：{section}', moreBelow: '下方还有' },
-    coffee: { title: '一家人做的', text: 'openbeads 将保持免费且完全本地运行，没有广告，也不追踪用户。如果它对你有帮助，可以通过 Buy Me a Coffee 支持它的开发。', button: '请我喝咖啡', source: '开放源代码' },
+    coffee: { title: '帮助 openbeads 继续成长', chart: '咖啡 · 织机 · {columns} × {rows}', text: 'openbeads 将保持免费且完全本地运行，没有广告，也不追踪用户。如果它对你有帮助，可以通过 Buy Me a Coffee 支持它的开发。', button: '请我喝咖啡', source: '开放源代码' },
     promises: {
       device: { name: '所有项目都保存在你的设备上', text: '在浏览器中运行。无需账户，无需安装。' },
       offline: { name: '离线可用', text: '打开一次后，没有网络也能继续使用。' },
@@ -60,7 +60,7 @@ export const homepage: HomepageTranslations = {
       shortcuts: { name: '键盘快捷键', text: '每项编辑都有自己的按键。全部列在 {menu} → {help} → {shortcuts} 中。' },
     },
     openSource: { name: '开源', text: 'openbeads 的全部代码都以 AGPL-3.0 许可证公开。你可以阅读代码、报告问题或提出修改建议。' },
-    sayHello: { name: '打个招呼', text: '发现问题、有个想法、做了一个图案：都可以发给我们一家人。它也在 {menu} → {feedback} 中。' },
+    sayHello: { name: '打个招呼', text: '发现问题、有个想法、做了一个图案：都可以发给我们。它也在 {menu} → {feedback} 中。' },
     whatsNew: { name: '更新内容', history: '全部更改', release: '发布 {version}', arrives: '重新加载后到来' },
     plans: {
       heading: '三种使用方式',

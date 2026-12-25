@@ -21,6 +21,8 @@ export interface LabelledColor {
 export interface ColorLabel {
   text: string
   hex?: string
+  /** A catalog color's name on its own, the part of `text` after the code, once the catalog knows it. */
+  name?: string
 }
 
 /** The one way to name a color (ticket 0760): a catalog color is "code name", a Palette color its name, a Custom color
@@ -34,7 +36,8 @@ export function colorLabel(t: Translations, color: LabelledColor, catalog?: Colo
     const family = color.family ?? entry?.family[0]
     const finish = color.finish ?? entry?.finish
     if (!family || !finish) return { text: color.code, hex }
-    return { text: `${color.code} ${catalogColorName(t, family, finish)}`, hex }
+    const name = catalogColorName(t, family, finish)
+    return { text: `${color.code} ${name}`, hex, name }
   }
   if (color.id && !isAddedColorId(color.id)) return { text: colorName(t, { id: color.id, hex: color.hex }), hex }
   return { text: hex }

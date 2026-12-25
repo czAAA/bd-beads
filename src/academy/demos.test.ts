@@ -4,9 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { channelsOf } from '../domain/color'
 import { canvasBackgrounds, marginColorOf } from '../rendering/canvasBackgrounds'
 import type { Article } from '../domain/academyArticle'
+import { framesOf, weaveOfLayer } from '../domain/layerRecord'
 import { LOCALES } from '../domain/locale'
+import { rowsOrder } from '../domain/rowOrder'
 import { articlesIn } from './articles'
+import { project as rowDoneProject } from './articles/start-a-peyote-band/row-done.demo'
 import { demosOf, kindOfFiles, missingDemos } from './demos'
+import { SEA_GLASS } from './seaGlass'
 
 const article = (names: string[]): Article => ({
   title: 'A demo',
@@ -47,17 +51,38 @@ describe('an Article’s demos (tickets 1397, 1417)', () => {
     expect(demosOf(article([]))).toEqual([])
   })
 
+  const root = new URL('./articles/', import.meta.url)
+  const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.openbeads'))
+  interface Stored {
+    paletteCodes?: Record<string, string>
+    layers: { encodedBeads?: { colors: string[] } }[]
+  }
+  const stored = (path: string) => (JSON.parse(gunzipSync(readFileSync(new URL(path, root))).toString()) as { projects: Stored[] }).projects
+  const beadsIn = (project: Stored) => project.layers.flatMap((layer) => layer.encodedBeads?.colors ?? [])
+  const seaGlass = Object.values(SEA_GLASS)
+
+  it('holds beads of the three Sea glass colors only, each under its Delica code in the Palette (ticket 1482)', () => {
+    expect(files).not.toEqual([])
+    for (const project of files.flatMap(stored)) {
+      expect(beadsIn(project).filter((hex) => !seaGlass.some((color) => color.hex === hex))).toEqual([])
+      for (const { hex, code } of seaGlass) expect(project.paletteCodes?.[hex]).toBe(code)
+    }
+  })
+
+  // "How to weave a peyote band" counts its thread for this band: 6 beads wide, 12 high, 23 passes (`ThreadLength.vue`).
+  it('opens the Row done run on a 6 by 12 band in Sea glass, woven in 23 passes', () => {
+    const band = rowDoneProject()
+    const [frame] = framesOf(band)
+    const beads = Object.values(frame!.beads).flatMap((row) => Object.values(row))
+    expect(beads).toHaveLength(6 * 12)
+    expect(new Set(beads)).toEqual(new Set([SEA_GLASS.base.hex, SEA_GLASS.second.hex]))
+    expect(rowsOrder({ ...weaveOfLayer(band, 'canvas'), rows: 12, columns: 6 }).count).toBe(23)
+  })
+
   // A bead the color of the keep-out margin vanishes into it (a black one on a dark margin reads as grey teeth).
   it('uses no bead color, in any demo, that blends into the margin, on any Canvas color in either theme', () => {
-    const root = new URL('./articles/', import.meta.url)
-    const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.openbeads'))
     expect(files).not.toEqual([])
-    const beads = new Set(
-      files.flatMap((path) => {
-        const { projects } = JSON.parse(gunzipSync(readFileSync(new URL(path, root))).toString()) as { projects: { layers: { encodedBeads?: { colors: string[] } }[] }[] }
-        return projects.flatMap(({ layers }) => layers.flatMap((layer) => layer.encodedBeads?.colors ?? []))
-      }),
-    )
+    const beads = new Set(files.flatMap(stored).flatMap(beadsIn))
     const blending = (['light', 'dark'] as const).flatMap((theme) =>
       canvasBackgrounds(theme).flatMap((_, index) => {
         const margin = marginColorOf(theme, index + 1)

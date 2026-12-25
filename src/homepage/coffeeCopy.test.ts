@@ -35,7 +35,7 @@ describe("The coffee screen's copy (ticket 0823)", () => {
 
   it("points Say hello at the Menu's own Send feedback row", () => {
     const sayHello = (t: typeof en) => coffeeActs(t).find((act) => act.id === 'sayHello')!.text
-    expect(sayHello(en)).toBe("A bug, an idea, a pattern you made: send it to the family. It's also in Menu → Send feedback.")
+    expect(sayHello(en)).toBe("A bug, an idea, a pattern you made: send it to us. It's also in Menu → Send feedback.")
     expect(sayHello(ru)).toContain(`→ ${ru.panels.menu.sendFeedback}.`)
   })
 })

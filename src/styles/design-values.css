@@ -338,7 +338,7 @@
   --color-wheel-size: 200px;
   --color-slider-height: 20px;
   --color-thumb-size: 18px;
-  --swatch-edit-remove-size: 16px;
+  --swatch-sign-size: 16px;
   --swatch-faded-opacity: 0.35;
   --swatch-mark-halo: 1px;
   --swatch-mark-dark: #000000;
@@ -497,6 +497,7 @@
   --plan-price-size: 1rem;
   --plan-price-line: 1.5rem;
   --coffee-steam: 2.4s; /* One bead's rise; the three start a third of it apart, on --ease-out. */
+  --coffee-bead-radius: 20%; /* The pattern sheet's legend swatch, rounded as the chart's beads are. */
   --step-dot: 0.5rem;
   --step-dot-current: 0.875rem;
   --step-ring: 3px;

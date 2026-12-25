@@ -21,10 +21,11 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { labelOf, replaceLabelOf } = useColorLabels(() => [props.color])
-const label = computed(() => labelOf(props.color).text)
+const colorLabel = computed(() => labelOf(props.color))
+const label = computed(() => colorLabel.value.text)
 /** A catalog color's label is its code then its name; any other color has the one word, its name or its hex. */
 const code = computed(() => props.color.code ?? label.value)
-const name = computed(() => (props.color.code ? label.value.slice(props.color.code.length).trim() : ''))
+const name = computed(() => colorLabel.value.name)
 </script>
 
 <template>

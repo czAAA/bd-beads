@@ -16,6 +16,7 @@ import { useCanvasBackground } from '../theme/useCanvasBackground'
 import { fillOrder, filledTo } from './demoFill'
 import { demoProject } from './demoProject'
 import { demoKind, demoRun, type DemoScript } from './demos'
+import { withSeaGlass } from './seaGlass'
 import { demoView } from './demoView'
 import { useDemoPlayback } from './useDemoPlayback'
 
@@ -153,7 +154,7 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
   <figure ref="rootEl" class="article-demo" :aria-label="t.academy.demo" data-testid="academy-demo">
     <div class="article-demo__box" :class="{ 'article-demo__box--editor': kind === 'run' }" data-testid="academy-demo-box">
       <div v-if="kind === 'run'" class="article-demo__body article-demo__body--editor" inert data-testid="academy-demo-body">
-        <component :is="editorView" v-if="editorView" ref="editor" form :project="script?.project" />
+        <component :is="editorView" v-if="editorView" ref="editor" form :project="script?.project" :prepare="withSeaGlass" />
       </div>
       <div v-else class="article-demo__body" inert :data-filled="playback.filled.value" data-testid="academy-demo-body">
         <canvas ref="canvasEl" aria-hidden="true" />

@@ -49,7 +49,7 @@ export const homepage: HomepageTranslations = {
       demoTag: 'Demo',
     },
     sections: { label: 'Secciones', welcome: 'Bienvenida', back: 'Atrás', next: 'Siguiente', firstBody: 'Esta es la primera sección.', lastBody: 'Esta es la última sección.', goTo: 'Ir a {section}', moreBelow: 'Más abajo' },
-    coffee: { title: 'Hecho por una familia', text: 'openbeads sigue siendo gratis y totalmente local, sin anuncios ni seguimiento. Si te ayuda en tu trabajo, puedes apoyar su desarrollo a través de Buy Me a Coffee.', button: 'Invítame a un café', source: 'Código fuente abierto' },
+    coffee: { title: 'Ayuda a que openbeads siga creciendo', chart: 'Café · telar · {columns} × {rows}', text: 'openbeads sigue siendo gratis y totalmente local, sin anuncios ni seguimiento. Si te ayuda en tu trabajo, puedes apoyar su desarrollo a través de Buy Me a Coffee.', button: 'Invítame a un café', source: 'Código fuente abierto' },
     promises: {
       device: { name: 'Todos tus proyectos, en tu dispositivo', text: 'Funciona en tu navegador. Sin cuenta, nada que instalar.' },
       offline: { name: 'Funciona sin conexión', text: 'Una vez abierto, sigue funcionando sin conexión.' },
@@ -60,7 +60,7 @@ export const homepage: HomepageTranslations = {
       shortcuts: { name: 'Atajos de teclado', text: 'Cada edición tiene su propia tecla. Están todas en {menu} → {help} → {shortcuts}.' },
     },
     openSource: { name: 'Código abierto', text: 'Todo openbeads es público bajo la licencia AGPL-3.0. Lee el código, informa de un error o propón un cambio.' },
-    sayHello: { name: 'Saluda', text: 'Un error, una idea, un diseño que hiciste: envíalo a la familia. También está en {menu} → {feedback}.' },
+    sayHello: { name: 'Saluda', text: 'Un error, una idea, un diseño que hiciste: envíanoslo. También está en {menu} → {feedback}.' },
     whatsNew: { name: 'Novedades', history: 'Todos los cambios', release: 'Lanzamiento {version}', arrives: 'Llega al recargar' },
     plans: {
       heading: 'Tres formas de usarlo',

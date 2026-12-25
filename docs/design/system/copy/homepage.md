@@ -16,7 +16,7 @@ The Homepage and the header menu, as signed off. The same rules: plain and short
 | Make your first Project · Open the editor | Сделать первый проект · Открыть редактор |
 | Patterns saved: 3 | Схем сохранено: 3 |
 | What's inside | Что внутри |
-| Made by one family | Делает одна семья |
+| Help openbeads keep growing | Помогите openbeads расти |
 | openbeads stays free and fully local, with no ads and no tracking. If it helps your work, you can support its development through Buy Me a Coffee. | openbeads остаётся бесплатным и полностью локальным, без рекламы и отслеживания. Если приложение вам помогает, поддержать его развитие можно через Buy Me a Coffee. |
 | Open source code | Открытый исходный код |
 | Buy me a coffee | Угостить кофе |
@@ -76,7 +76,7 @@ Since ticket 0819 the cards above are the coffee screen's promises, in this orde
 | Projects library, {n} (the phone strip's library button, for screen readers) | Библиотека проектов, {n} |
 | What's new · Every change | Что нового · Все изменения |
 | Open source · All of openbeads is public under the AGPL-3.0 licence. Read the code, report a bug or suggest a change. (the chip's line, for its Tooltip and screen readers) · Open source code | Открытый код · Весь openbeads открыт по лицензии AGPL-3.0. Читайте код, сообщайте об ошибках, предлагайте изменения. · Открытый исходный код |
-| Say hello · A bug, an idea, a pattern you made: send it to the family. It's also in {menu} → {feedback}. (the chip's line, for its Tooltip and screen readers) · Send feedback | Напишите нам · Ошибка, идея, ваша работа: отправьте семье. Это есть и в {menu} → {feedback}. · Отправить отзыв |
+| Say hello · A bug, an idea, a pattern you made: send it to us. It's also in {menu} → {feedback}. (the chip's line, for its Tooltip and screen readers) · Send feedback | Напишите нам · Ошибка, идея, ваша работа: отправьте нам. Это есть и в {menu} → {feedback}. · Отправить отзыв |
 | Coming soon (a phone's chip in place of the stamp) · you are here (its chip) | Скоро · вы здесь |
 | Show all {n} (a phone's free list, past its first six rows) | Показать все {n} |
 
@@ -165,3 +165,13 @@ What's new's box of what waits for Reload (Homepage card) has one new string, it
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
 | Arrives with Reload (the chip) | Придёт после перезагрузки | Прийде після перезавантаження | Прыйдзе пасля перазагрузкі | 重新加载后到来 | Llega al recargar | Pojawi się po ponownym załadowaniu |
+
+## The coffee screen's pattern sheet (ticket 1484; approved 2026-12-25; in the app since ticket 1485)
+
+Homepage card, The pattern sheet. The English was signed off; the other languages were written from it and are proposed. The heading replaced the old one about who makes openbeads in every language, and the Send feedback line lost its "family". The rest of the sheet uses the strings the coffee screen already has. `{columns}` and `{rows}` are counted from the chart, never typed in; `{menu}` and `{feedback}` are the Menu's own labels.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Help openbeads keep growing (the coffee screen's heading and its step's name) | Помогите openbeads расти | Допоможіть openbeads зростати | Дапамажыце openbeads расці | 帮助 openbeads 继续成长 | Ayuda a que openbeads siga creciendo | Pomóż rozwijać openbeads |
+| Coffee · loom · {columns} × {rows} (the sheet's title line) | Кофе · ткачество · {columns} × {rows} | Кава · ткацтво · {columns} × {rows} | Кава · ткацтва · {columns} × {rows} | 咖啡 · 织机 · {columns} × {rows} | Café · telar · {columns} × {rows} | Kawa · krosno · {columns} × {rows} |
+| A bug, an idea, a pattern you made: send it to us. It's also in {menu} → {feedback}. (Send feedback's line) | Ошибка, идея, ваша работа: отправьте нам. Это есть и в {menu} → {feedback}. | Помилка, ідея, ваша робота: надішліть нам. Це є і в {menu} → {feedback}. | Памылка, ідэя, ваша праца: адпраўце нам. Гэта ёсць і ў {menu} → {feedback}. | 发现问题、有个想法、做了一个图案：都可以发给我们。它也在 {menu} → {feedback} 中。 | Un error, una idea, un diseño que hiciste: envíanoslo. También está en {menu} → {feedback}. | Błąd, pomysł, twoja praca: wyślij to nam. Jest to też w {menu} → {feedback}. |
