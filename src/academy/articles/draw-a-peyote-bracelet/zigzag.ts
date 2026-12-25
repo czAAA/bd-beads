@@ -1,6 +1,7 @@
 import type { DemoFrame } from '../../../homepage/inside/demoProjects'
-import { beadsOn, cornersOf, pickColor, pressSelectionBar } from '../../../homepage/inside/handSteps'
+import { beadsOn, cornersOf, pickSwatch, pressSelectionBar } from '../../../homepage/inside/handSteps'
 import type { Hand } from '../../../homepage/inside/hand'
+import { seaGlassSwatchId } from '../../seaGlass'
 
 /** In the middle of the demo's view; a peyote Frame starts on an even column. */
 export const ZIGZAG_FRAME: DemoFrame = { row: 22, column: 12, rows: 12, columns: 6 }
@@ -31,7 +32,7 @@ export async function closeUp(hand: Hand): Promise<void> {
 export async function drawZigzag(hand: Hand): Promise<void> {
   await closeUp(hand)
   hand.canvas.selectModes.onSelectTool('paint')
-  await pickColor(hand, 'R')
+  await pickSwatch(hand, seaGlassSwatchId('second'))
   hand.lay(beadsOn(ZIGZAG_FRAME, ZIGZAG))
   await hand.frame()
 }
