@@ -98,8 +98,8 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
 - **Where to look:** a control that is hard to find gets a screenshot between its steps, not a demo:
   `::picture[](menu-en-{theme}.webp){circle 2@1,0.4,16,19 3@3,63,96,19}`. Each circle is drawn by the HandDrawn pen in
   `drawing-bead-this`, `--drawing-circle-width` (2.5px), at x, y, width, height in % of the picture; `2@` puts the step's number, a
-  20px disc, where the stroke starts. The screenshot is taken at 2x in both themes (`{theme}` is `light` or `dark`), cropped to the
-  control and what is around it, and has a 1px `line-strong` edge and `radius-lg` in place of the `board`. The steps after it go on with their numbers.
+  20px disc, just outside where the stroke starts. The screenshot is taken at 2x in both themes (`{theme}` is `light` or `dark`) and shows the
+  whole window, 768px wide, never a crop of the control alone: the reader sees where on the page it is. It has a 1px `line-strong` edge and `radius-lg` in place of the `board`. The steps after it go on with their numbers.
 - **Drawings** of what the app doesn't draw (beads from the side, thread, needle, clasp,
   hands) are HandDrawn.
 - **Links to other articles** are written the same in every language, `[text](/academy/<slug>/)` or
@@ -108,6 +108,8 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   finds the same heading in the translation by its place, so a translation keeps its English article's headings in order.
   A test fails on a link to a slug with no article or a heading the English one lacks. A target with no translation
   opens in English.
+- **Links to the app's pages:** a page named in a text is a link each time, `[homepage](/)`, `[editor](/app/)`,
+  `[Projects library](/app/?open=saved-projects)`, written the same in every language as above. A button's bold name is not a page.
 - **Inline icon:** `:icon[name]` in a text draws the app's icon (a name from `src/components/ui/icons.ts`, as the
   Menu and toolbar use) 1em, `ink`, on a chip 1.625em square (`elevated`, 1px `line-strong` edge, `radius-sm`), so it
   reads as the button it stands for; hidden from screen readers. Write it before the tool's

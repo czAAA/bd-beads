@@ -6,6 +6,8 @@ import { DELICA_BOX, FILL_OFFSET, hatching, overshoots, sketchOutline, smoothPat
 defineProps<{
   /** One of a Drawing's three bead roles; `this-one` also has its ring and its marks. */
   color: 'base' | 'this-one' | 'second'
+  /** `this-one` by its color alone: no ring or marks, which would cross a neighbour. */
+  plain?: boolean
 }>()
 
 const SEED = 77
@@ -90,14 +92,14 @@ const strokes = {
     aria-hidden="true"
     focusable="false"
   >
-    <path v-if="color === 'this-one'" class="hand-drawn-delica__ring" :d="strokes.ring" />
+    <path v-if="color === 'this-one' && !plain" class="hand-drawn-delica__ring" :d="strokes.ring" />
     <path class="hand-drawn-delica__fill" :d="strokes.fill" :transform="`translate(${FILL_OFFSET.x} ${FILL_OFFSET.y})`" />
     <path class="hand-drawn-delica__hatching" :d="strokes.hatching" />
     <path v-for="(line, index) in strokes.rims" :key="index" class="hand-drawn-delica__rim" :d="line" />
     <path class="hand-drawn-delica__gloss" :d="strokes.gloss" />
     <path class="hand-drawn-delica__outline" :d="strokes.outline" />
     <path v-for="(line, index) in strokes.overshoots" :key="`over-${index}`" class="hand-drawn-delica__outline" :d="line" />
-    <template v-if="color === 'this-one'">
+    <template v-if="color === 'this-one' && !plain">
       <path v-for="(line, index) in strokes.marks" :key="`mark-${index}`" class="hand-drawn-delica__mark" :d="line" />
     </template>
   </svg>

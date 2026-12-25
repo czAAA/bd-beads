@@ -49,7 +49,7 @@ its hole and leaves on the other side, and has loose tails of about 16px past th
 Approved 2026-12-20 (ticket 1421), in the app since tickets 1422 and 1423. A **Drawing** is a figure in an Article,
 `::drawing[name]`: Delica 11/0s lying on their side, their thread and the needle (glossary, Academy). Dark is the theme
 it was designed in. Light and high-contrast values are derived from the dark ones when they are built, not designed
-separately. Delica 11/0 is the only bead, but for Bead sizes (below).
+separately. Delica 11/0 is the only bead.
 
 ### One pen
 
@@ -127,14 +127,16 @@ The "this one" bead has, besides its DB1411 fill:
 
 ### Bead sizes
 
-`::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows the shapes a Project's Bead can have, all at one scale (29px a mm), each
-from the side and from its end, with its length and its diameter from the Bead data (`src/domain/beads.ts`): never typed in.
+`::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows one bead, the Article's: the "this one" bead with its thread and needle, its
+diameter beside it and its length under it, from the Bead data (`src/domain/beads.ts`), never typed in. Each is a two-headed `muted`
+arrow, `--hand-drawn-inner`, clear of the ring; the figure in `type-meta`, `ink`. No other bead stands beside it.
 
-- **Colors:** the Article's bead is the "this one" bead, with its ring, thread and needle; the others are base.
-- **Sizes:** a two-headed `muted` arrow, `--hand-drawn-inner`, under the length and beside the diameter; the figure in `type-meta`, `ink`.
-  The bead's name under it in `type-meta`, `muted`.
-- **Together:** the last figure lays the Article's bead over a TOHO 11/0, side and end, on one middle, to compare them.
-- **Holes:** round, and a diamond in a cube. Their size is drawn by eye, as no maker's figure is in the Bead data.
+### Beads on the grid
+
+`::drawing[beads-on-grid]` (`src/academy/BeadsOnGrid.vue`) shows how beads lie on the Canvas: its peyote grid, five lines of five cells,
+every other line half a cell on, drawn by the same pen in `muted`, `--hand-drawn-inner`. A cell is the bead's box turned a quarter (52 × 44px), as a
+bead lies on its side there, its hole running up and down. One bead a line, the middle one in the "this one" color with no ring
+or marks (they would cross a neighbour), the others base, on one thread that runs down through them with a loose tail at either end.
 
 ### Pen circle
 

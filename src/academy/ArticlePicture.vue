@@ -93,7 +93,8 @@ const circles = computed(() => (props.marks ?? []).map((mark, at) => ({ ...mark,
   font-weight: 600;
   background: var(--drawing-bead-this);
   border-radius: var(--radius-full);
-  transform: translate(-50%, -50%);
+  /* Mostly outside the circle, so on a phone it hides little of what is in it. */
+  transform: translate(-75%, -75%);
 }
 
 .article-picture figcaption {

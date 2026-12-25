@@ -53,7 +53,7 @@ describe('the Academy’s articles (ticket 1392)', () => {
     })
 
     it('has every Article link lead to an Article, and to a heading it has in its English version', () => {
-      const broken = links.filter(({ href }) => href.startsWith('/') && !href.startsWith('/app')).flatMap(({ where, href }) => {
+      const broken = links.filter(({ href }) => href.startsWith('/') && !/^\/(app\/(\?open=saved-projects)?)?$/.test(href)).flatMap(({ where, href }) => {
         const link = articleLinkOf(href)
         const target = link && articleIn(link.slug, 'en')
         if (!target) return [`${where}: ${href} is no Article link`]
@@ -66,6 +66,12 @@ describe('the Academy’s articles (ticket 1392)', () => {
       const shape = (slug: string, locale: (typeof LOCALES)[number]) => outlineOf(articleIn(slug, locale)!.article).map((entry) => entry.level)
       const off = articlesIn('en').flatMap(({ slug }) => LOCALES.filter((locale) => shape(slug, locale).join() !== shape(slug, 'en').join()).map((locale) => `${slug}/${locale}`))
       expect([...new Set(off.map((where) => where.split('/')[0]!))]).toEqual(AWAITING_TRANSLATION)
+    })
+
+    it('leads to the Homepage and the editor in the reader’s language', () => {
+      expect(articleHref('/', 'ru', '/ru/')).toBe('/ru/')
+      expect(articleHref('/app/', 'ru', '/ru/')).toBe('/ru/app/')
+      expect(articleHref('/app/?open=saved-projects', 'en', '/')).toBe('/app/?open=saved-projects')
     })
 
     it('has every :icon[name] name an icon of the app', () => {

@@ -46,9 +46,13 @@ export function articlesIn(locale: Locale): ShownArticle[] {
   return [...ARTICLES.keys()].map((slug) => articleIn(slug, locale)!).sort((a, b) => a.article.order - b.article.order || a.slug.localeCompare(b.slug))
 }
 
-/** The heading is the target's English one; the language's Article has the same headings in order, so it is found by
- * place. Any other link is returned as written. */
+/** One of the app's own pages, written `/` (the Homepage) or `/app/` (the editor, with or without an opening address). */
+const PAGE_LINK = /^\/(?:app\/(?:\?.*)?)?$/
+
+/** A page of the app goes to the reader's language folder. An Article's heading is the target's English one; the
+ * language's Article has the same headings in order, so it is found by place. Any other link is returned as written. */
 export function articleHref(href: string, locale: Locale, base: string): string {
+  if (PAGE_LINK.test(href)) return `${base}${href.slice(1)}`
   const link = articleLinkOf(href)
   if (!link) return href
   const target = articleIn(link.slug, locale)

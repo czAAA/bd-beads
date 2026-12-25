@@ -30,7 +30,7 @@ Choose **Projects library** in the **Menu** to see every Project in this browser
 A Project file ends in .openbeads and holds the whole Project. It is the only copy that survives if the browser clears its storage, and Safari clears the data of sites you haven't used for a while.
 
 - **Save Project file** in the Project panel writes the open Project. On a computer with Chrome or Edge, the first save asks where to put it, and later saves write into the same file.
-- **Export library** in the Projects library writes every Project into one file.
+- **Export library** in the [Projects library](/app/?open=saved-projects) writes every Project into one file.
 - **Import file** brings a Project, a library or a Motif file back in. A picture can't be imported: use [Convert image](/academy/convert-image/).
 - When you've drawn a good deal, a round save button appears at the top right of the Canvas and offers **Export Project file**.
 

@@ -10,32 +10,36 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-Peyote beads sit like bricks in a wall, each one tucked between two neighbours. Draw your bracelet here first, then [weave it](/academy/start-a-peyote-band/). If the rows get confusing, see [how to count them](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted).
+Peyote beads sit like bricks in a wall, each one tucked between two neighbours. Draw your bracelet here first, then [weave it](/academy/start-a-peyote-band/). Rows in peyote are not straight lines, so here is [how to tell which row you are on](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted).
 
 ## Start the Project
 
-1. On the homepage, press **Make your first Project** or **Open editor**. Already in the editor? Go to step 2.
+1. On the [homepage](/), press **Make your first Project** or **Open editor**. Already in the [editor](/app/)? Go to step 2.
 
-::picture[](peyote-home-en-{theme}.webp){circle 1@1.3,29,44.1,63.8}
+::picture[](peyote-home-en-{theme}.webp){circle 1@8.4,43.3,37.4,13.6}
 
 2. Press :icon[menu] **Menu**.
 3. Press :icon[plus] **New Project**.
 
-::picture[](peyote-menu-en-{theme}.webp){circle 2@1,0.4,16.3,18.8 3@2.7,62.6,96.5,18.9}
+::picture[](peyote-menu-en-{theme}.webp){circle 2@6.5,0.3,5,6.5 3@8.2,25.4,73.6,5.1}
 
 4. Set **Technique** to **Peyote**.
 5. Set **Bead** to **Miyuki**, **Delica**, **11/0**.
 6. Press **Create Project**.
 
-::picture[](peyote-form-en-{theme}.webp){circle 4@82.1,3.2,17.1,13.2 5@1.8,60,97.5,14.6 6@0.2,77.3,99.6,19}
+::picture[](peyote-form-en-{theme}.webp){circle 4@68.6,44.8,12.5,6.3 5@8.2,73.5,73.6,6.5 6@7.6,82.3,74.6,8.5}
 
 The Project is an endless Canvas: draw as many things as you like, at any size, all in its Technique and Bead. To change either later, press the Project's name at the top.
 
 ## The bead
 
+This is the bead you just chose, Miyuki Delica 11/0.
+
 ::drawing[bead-sizes]
 
-Orange is the bead you just chose. The last drawing lays it over a TOHO 11/0: same size number, slimmer bead.
+On the [editor](/app/)'s grid it lies on its side, one bead in each cell. The thread runs down through them.
+
+::drawing[beads-on-grid]
 
 ## Draw, frame, export
 
@@ -45,14 +49,14 @@ Orange is the bead you just chose. The last drawing lays it over a TOHO 11/0: sa
 2. Choose :icon[paint] **Paint** and drag to place beads.
 3. Choose :icon[select] **Select** and drag a box round the drawing.
 
-::picture[](peyote-pill-en-{theme}.webp){circle 1@82.6,25.9,12.6,68 2@9.6,25.9,12.6,68 3@29.7,25.9,12.6,68}
+::picture[](peyote-pill-en-{theme}.webp){circle 1@70.5,89.2,6.6,9.1 2@25.8,89.2,6.6,9.1 3@38.1,89.2,6.6,9.1}
 
 4. Press :icon[frame] **Frame**. Only what is inside it is exported and counted.
 
-::picture[](peyote-select-en-{theme}.webp){circle 4@71.3,4.3,6.6,15.2}
+::picture[](peyote-select-en-{theme}.webp){circle 4@68.9,27.3,4.7,6.4}
 
 5. Press :icon[export] **Export** on the Frame.
 
-::picture[](peyote-frame-en-{theme}.webp){circle 5@72.9,4.8,7.5,11.5}
+::picture[](peyote-frame-en-{theme}.webp){circle 5@69.5,24.8,4.7,6.4}
 
 Next, [print the pattern](/academy/print-the-pattern/) and [count your beads](/academy/count-your-beads/). The Project saves itself in this browser; [keep a file of it](/academy/saved-projects-and-files/) too.
