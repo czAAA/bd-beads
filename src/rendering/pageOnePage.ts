@@ -25,7 +25,7 @@ const NAME_LEFT = mm(5.5)
 export const NEEDED_ROOM = { grams: BEADS_RIGHT - mm(1), codeAndBeads: CODE_LEFT - BEADS_RIGHT - mm(1) }
 
 /** "Opaque Red (#E63746)", or the hex alone for a color with no name. A name too long for its room ends in "…"; the hex
- * is always whole. @internal */
+ * is always whole. @internal Its test checks where a long name is cut. */
 export function neededLine(context: CanvasRenderingContext2D, labels: PrintText['labels'], color: Pick<PrintText['colors'][number], 'hex' | 'nameAlone'>, style: string, room: number): string {
   const hex = color.hex.toUpperCase()
   if (!color.nameAlone) return hex

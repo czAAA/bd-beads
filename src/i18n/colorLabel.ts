@@ -43,8 +43,7 @@ export function colorLabel(t: Translations, color: LabelledColor, catalog?: Colo
   return { text: hex }
 }
 
-/** A color's name without its code or hex, for a place that sets those apart (the PDF's Beads needed, ticket 1494):
- * "Opaque Red". None for a Custom color, or an added code whose `catalog` isn't there to name it. */
+/** "Opaque Red", no code and no hex. None for a Custom color, or an added code whose `catalog` isn't there to name it. */
 export function nameAlone(t: Translations, color: PaletteColor | undefined, catalog?: ColorCatalog): string | undefined {
   if (!color) return undefined
   return isAddedColorId(color.id) ? colorLabel(t, color, catalog).name : colorName(t, { ...color, code: undefined })

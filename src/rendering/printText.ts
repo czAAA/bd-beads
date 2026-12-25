@@ -28,8 +28,7 @@ import { printTones } from '../domain/printTones'
 interface PrintedColor {
   hex: string
   name: string
-  /** Its name without the code, which Beads needed prints before the hex; none for a color known by its hex alone
-   * (ticket 1494). */
+  /** None for a color known by its hex alone. */
   nameAlone?: string
   beads: string
   grams?: string
