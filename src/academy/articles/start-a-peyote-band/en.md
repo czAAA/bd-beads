@@ -117,7 +117,7 @@ The example is 7 beads wide. Any odd number works the same way.
 ## Every row after
 
 - Pull each stitch until no thread shows between the beads, and stop before the band curls.
-- Took a row out, or weaving from paper? [Keep your place in the pattern](/academy/follow-the-pattern-row-by-row/) shows how to go back a row and how to read the printed rows.
+- Took a row out, or weaving from paper? [Keep your place in the pattern](/academy/keep-your-place/) shows how to go back a row and how to read the printed rows.
 - Thread running out before the band is done? Stop while you still have about 15 cm: you need that much to hide the end in the beads. Then [start a new thread](/academy/weave-in-the-thread-ends/#start-a-new-thread).
 
 ## Finish the band

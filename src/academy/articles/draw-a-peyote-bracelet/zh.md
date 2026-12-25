@@ -10,7 +10,7 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-佩奥的珠子像墙上的砖，每一颗都嵌在相邻两颗之间。先在这里画出你的手链，再[把它编出来](/academy/start-a-peyote-band/)。佩奥的行不是直线，所以这里告诉你[怎么看出自己在哪一行](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted)。
+佩奥的珠子像墙上的砖，每一颗都嵌在相邻两颗之间。先在这里画出你的手链，再[把它编出来](/academy/start-a-peyote-band/)。佩奥的行不是直线，所以这里告诉你[怎么看出自己在哪一行](/academy/keep-your-place/#how-peyote-is-counted)。
 
 ## 开始项目
 

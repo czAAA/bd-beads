@@ -10,7 +10,7 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-Koraliki w peyote leżą jak cegły w murze, każdy wsunięty między dwa sąsiednie. Najpierw narysuj bransoletkę tutaj, a potem ją [upleć](/academy/start-a-peyote-band/). Rzędy w peyote nie są prostymi liniami, więc zobacz, [jak poznać, w którym rzędzie jesteś](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted).
+Koraliki w peyote leżą jak cegły w murze, każdy wsunięty między dwa sąsiednie. Najpierw narysuj bransoletkę tutaj, a potem ją [upleć](/academy/start-a-peyote-band/). Rzędy w peyote nie są prostymi liniami, więc zobacz, [jak poznać, w którym rzędzie jesteś](/academy/keep-your-place/#how-peyote-is-counted).
 
 ## Zacznij projekt
 

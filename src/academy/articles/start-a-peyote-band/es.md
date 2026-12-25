@@ -117,7 +117,7 @@ El ejemplo tiene 7 cuentas de ancho. Con cualquier otro número impar funciona i
 ## Todas las filas siguientes
 
 - Tensa cada puntada hasta que no se vea hilo entre las cuentas, y para antes de que la tira se enrosque.
-- ¿Te has perdido? [Sigue el esquema fila por fila](/academy/follow-the-pattern-row-by-row/) explica cómo volver una fila atrás o leer las filas en papel.
+- ¿Te has perdido? [Sigue el esquema fila por fila](/academy/keep-your-place/) explica cómo volver una fila atrás o leer las filas en papel.
 - ¿Se acaba el hilo y la tira no está lista? Para cuando aún te queden unos 15 cm: es lo que necesitas para esconder el extremo entre las cuentas. Después [empieza un hilo nuevo](/academy/weave-in-the-thread-ends/#start-a-new-thread).
 
 ## Termina la tira

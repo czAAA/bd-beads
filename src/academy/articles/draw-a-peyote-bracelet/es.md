@@ -10,7 +10,7 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-En el peyote las cuentas se colocan como los ladrillos de una pared, cada una encajada entre dos vecinas. Dibuja primero tu pulsera aquí y luego [téjela](/academy/start-a-peyote-band/). Las filas del peyote no son líneas rectas, así que mira [cómo saber en qué fila estás](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted).
+En el peyote las cuentas se colocan como los ladrillos de una pared, cada una encajada entre dos vecinas. Dibuja primero tu pulsera aquí y luego [téjela](/academy/start-a-peyote-band/). Las filas del peyote no son líneas rectas, así que mira [cómo saber en qué fila estás](/academy/keep-your-place/#how-peyote-is-counted).
 
 ## Empieza el proyecto
 
