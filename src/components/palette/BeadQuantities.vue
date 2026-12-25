@@ -6,7 +6,7 @@ import { replacingFrom, useReplaceColor } from '../../composables/palette/useRep
 import { frameIdOf, frameOf, soloFrame } from '../../domain/layerRecord'
 import { backBeadsAt, pieceFaceOf, wholePieceOf } from '../../domain/pieceFaces'
 import type { Project } from '../../domain/project'
-import { decimalSign, groupThousands } from '../../domain/formatNumber'
+import { groupThousands } from '../../domain/formatNumber'
 import { faceInfoWords } from '../../i18n/pieceFaceWords'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
@@ -48,10 +48,7 @@ const counted = computed(() => {
   return open ? soloFrame(open.before, frame.value!) : props.project
 })
 
-const { palette, quantities, averageGrams, beadName, weightOf, count: totalCount, total } = useBeadsNeeded(() => counted.value)
-const weightInfo = computed(() =>
-  averageGrams.value === undefined ? undefined : fillBlanks(t.value.quantities.weightInfo, { grams: String(averageGrams.value).replace('.', decimalSign(locale.value)) }),
-)
+const { palette, quantities, weightInfo, beadName, weightOf, count: totalCount, total } = useBeadsNeeded(() => counted.value)
 
 const colorOf = (colorId: string | null, hex: string): LabelledColor => palette.value.byId(colorId) ?? { hex }
 

@@ -217,6 +217,7 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     expect(wrapper.find('[data-testid="convert-result-beads"]').exists()).toBe(false)
     await go(wrapper, 'colorByColor')
     expect(wrapper.get('[data-testid="convert-result-beads"]').text()).toContain('beads needed 128')
+    expect(infoBody(wrapper, 'convert-result-weight-info')).toMatch(/^An estimate, not an exact weight\./)
   })
 
   it('writes where the beads go beside Convert on the last step alone', async () => {

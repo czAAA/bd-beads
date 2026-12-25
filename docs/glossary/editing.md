@@ -27,7 +27,7 @@ A Schema's width and height in mm/cm, worked out from its Schema size and Bead a
 _Avoid_: real size, actual size, physical size
 
 **Estimated weight**:
-The grams of beads a Schema needs, per color and in total, shown in Beads needed: the bead count multiplied by an average weight of one bead of the Frame's Bead, derived on the spot and never stored. Always presented as an estimate (an info tooltip says so and shows the average used), since real beads vary by color and finish. Rounded up to 0.1 g, so it reads with one decimal (ticket 0974). Hidden for a Bead with no weight. The per-bead weights are the makers' published beads per kg (TOHO's Beads Per Kg Chart, Miyuki's Size and Bead Count Data, checked in ticket 0852); TOHO Cube 1.5mm, which TOHO doesn't list, is still seller listings' figure (ticket 155).
+The grams of beads a Schema needs, per color and in total, shown wherever beads needed are given (a Frame's Beads needed, Colors used, Convert image's last step, the exports): the bead count multiplied by an average weight of one bead of the layer's own Bead, derived on the spot and never stored. Always presented as an estimate (on screen an info tooltip says so and how it is worked out), since real beads vary by color and finish. Rounded up to 0.1 g, so it reads with one decimal (ticket 0974). Hidden for a Bead with no weight; in Colors used that hides it for each color with a bead of that Bead, and in the total (ticket 1492). The per-bead weights are the makers' published beads per kg (TOHO's Beads Per Kg Chart, Miyuki's Size and Bead Count Data, checked in ticket 0852); TOHO Cube 1.5mm, which TOHO doesn't list, is still seller listings' figure (ticket 155).
 _Avoid_: real weight, exact weight
 
 **Remove row/column**:

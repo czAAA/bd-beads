@@ -11,7 +11,7 @@ export const print = {
     showFewer: 'Show fewer',
     /** {grams} is the average weight of one bead. */
     weightInfo:
-      "This is bead count × about {grams} g per bead. The average is from the maker's beads per kilogram, or from seller listings where the maker gives none. Real beads vary by color and finish.",
+      "An estimate, not an exact weight. It is bead count × about {grams} g per bead. The average is from the maker's beads per kilogram, or from seller listings where the maker gives none. Real beads vary by color and finish.",
     weightInfoLabel: 'How the weight is worked out',
     /** {count} is the whole piece's total, {small} its 15/0 beads. */
     pieceTotal: 'These counts are one face of {faces}. Whole piece: {count} · 15/0: {small}',

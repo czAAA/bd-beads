@@ -1,5 +1,5 @@
 import { computed, type ComputedRef } from 'vue'
-import { beadLabel, gramsPerBead, type Bead } from '../../domain/beads'
+import { beadLabel, type Bead } from '../../domain/beads'
 import { computeColorQuantities, estimatedGrams, formatGrams, type ColorQuantity } from '../../domain/beadQuantities'
 import { groupThousands } from '../../domain/formatNumber'
 import { createPalette, defaultPaletteIds, projectPalette, type Palette } from '../../domain/palette'
@@ -8,13 +8,14 @@ import type { FrameRef } from '../../domain/grid'
 import type { Project } from '../../domain/project'
 import { resolveProjectBead } from '../../domain/projectBead'
 import { useI18n } from '../../i18n/useI18n'
+import { weightInfoWords } from '../../i18n/weightWords'
 
 /** One count for the section, the Frame panel's title line and the Frame button's Tooltip, read from a view of the
  * named Frame alone. `total` is empty with no Frame. */
 export function useBeadsNeeded(whole: () => Project | undefined, frame: () => FrameRef = () => firstFrameId(whole())): {
   palette: ComputedRef<Palette>
   quantities: ComputedRef<ColorQuantity[]>
-  averageGrams: ComputedRef<number | undefined>
+  weightInfo: ComputedRef<string | undefined>
   beadName: ComputedRef<string | undefined>
   weightOf: (count: number) => string | undefined
   count: ComputedRef<number>
@@ -39,7 +40,7 @@ export function useBeadsNeeded(whole: () => Project | undefined, frame: () => Fr
     const shown = project()
     return shown ? resolveProjectBead(shown) : undefined
   })
-  const averageGrams = computed(() => gramsPerBead(bead.value))
+  const weightInfo = computed(() => weightInfoWords(t.value, locale.value, bead.value))
   const beadName = computed(() => {
     const shown = project()
     return shown && frameById(shown, frame()) && bead.value ? beadLabel(bead.value) : undefined
@@ -54,5 +55,5 @@ export function useBeadsNeeded(whole: () => Project | undefined, frame: () => Fr
     const grams = weightOf(count.value)
     return `${groupThousands(count.value, locale.value)}${grams ? ` · ≈ ${grams}` : ''}`
   })
-  return { palette, quantities, averageGrams, beadName, weightOf, count, total }
+  return { palette, quantities, weightInfo, beadName, weightOf, count, total }
 }
