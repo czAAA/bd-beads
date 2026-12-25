@@ -1,0 +1,19 @@
+import type { Article } from '../domain/academyArticle'
+import { BEAD_SKETCHES, type BeadSketchLayout } from './beadSketch'
+
+/** Articles about what the app shows: a piece of it, `public/academy/pictures/card-<slug>-<theme>.webp`. */
+const PICTURED = ['draw-a-peyote-bracelet', 'count-your-beads', 'print-the-pattern', 'starters', 'convert-image', 'saved-projects-and-files']
+
+/** A drawing is scaled to fit in this, in px (the picture on an iPad's card), but no smaller than `SMALLEST`. */
+const ROOM = { width: 236, height: 100 }
+const SMALLEST = 0.5
+
+/** On an Article's card: its piece of the app, or its own first Drawing. None for one with neither. */
+export function cardPicture({ slug, article }: { slug: string; article: Pick<Article, 'blocks'> }): { file: string } | { drawing: string; zoom: number } | undefined {
+  if (PICTURED.includes(slug)) return { file: `card-${slug}-{theme}.webp` }
+  const sketches: Partial<Record<string, BeadSketchLayout>> = BEAD_SKETCHES
+  const drawing = article.blocks.flatMap((block) => (block.kind === 'drawing' ? [block.name] : [])).find((name) => sketches[name])
+  if (!drawing) return undefined
+  const { width, height } = sketches[drawing]!
+  return { drawing, zoom: Math.max(SMALLEST, Math.min(ROOM.width / width, ROOM.height / height)) }
+}

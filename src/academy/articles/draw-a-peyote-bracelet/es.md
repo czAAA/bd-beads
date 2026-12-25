@@ -21,7 +21,7 @@ En el peyote cada fila queda media cuenta desplazada respecto a la anterior. [Em
 
 ::demo[setup]
 
-El proyecto guarda la técnica y la cuenta. ¿Nuevo en el editor? [Tu primer proyecto](/academy/your-first-project/) va más despacio.
+El proyecto guarda la técnica y la cuenta.
 
 ## La cuenta
 

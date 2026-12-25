@@ -232,6 +232,7 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
 .article-demo__body--editor {
   display: block;
   position: relative;
+  width: 100%; /* On a phone the least height would widen it past the screen. */
   aspect-ratio: 4 / 3;
   min-height: 20rem;
 }

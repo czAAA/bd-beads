@@ -8,7 +8,7 @@ import { mountAt } from '../testUtils/browserFit'
 import { settleForMeasuring } from '../testUtils/textFitInPage'
 import ArticleDemo from './ArticleDemo.vue'
 
-// The four demos of "Draw a peyote bracelet" (ticket 1418), played for real: the Article's own `.demo.ts` on the homepage
+// The demos of "Draw a peyote bracelet" (ticket 1418), played for real: the Article's own `.demo.ts` on the homepage
 // demo's editor, not a mock. Each ends with what its text says it does; Open editor from here takes the Project as it is.
 
 const SLUG = 'draw-a-peyote-bracelet'
@@ -35,6 +35,8 @@ const withMotion = (on: boolean) => cdp().send('Emulation.setEmulatedMedia', { f
 
 /** What each demo ends with, of the Project and of the editor's box. */
 const DEMOS: Record<string, (project: Project, root: HTMLElement) => boolean> = {
+  // Its steps in one run, to the PDF button. The four after it are the translations', until they follow the English.
+  'draw-frame-export': (project, root) => framesOf(project).length === 1 && Object.values(framesOf(project)[0]!.beads).flatMap((row) => Object.keys(row)).length === 24 && !!root.querySelector('[data-testid="export-pdf"]'),
   // Peyote on Miyuki Delica 11/0, as Create Project makes it.
   setup: (project) => project.layers[0]!.technique === 'peyote' && project.layers[0]!.beadId === 'miyuki/delica/11-0' && project.layers[0]!.name !== 'Ring',
   // A color picked from the Palette and painted on the Canvas, no Frame yet.
@@ -69,7 +71,7 @@ describe('the demos of Draw a peyote bracelet', () => {
     expect(panel.right).toBeLessThanOrEqual(editor.right)
   })
 
-  for (const name of ['setup', 'frame', 'export']) {
+  for (const name of ['draw-frame-export', 'setup', 'frame', 'export']) {
     it(`${name}: played by the ghost hand, as a beader watches it`, { timeout: 90000 }, async () => {
       await withMotion(true)
       const { root, snapshot } = await mountDemo(name, false)

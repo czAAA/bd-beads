@@ -21,7 +21,7 @@ W peyote każdy rząd jest przesunięty o pół koralika względem poprzedniego.
 
 ::demo[setup]
 
-Projekt zapamiętuje technikę i koralik. Dopiero poznajesz edytor? [Twój pierwszy projekt](/academy/your-first-project/) idzie wolniej.
+Projekt zapamiętuje technikę i koralik.
 
 ## Koralik
 

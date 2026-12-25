@@ -29,9 +29,11 @@ const results = computed(() => findArticles(props.articles, terms.value, t.value
 const index = computed(() => academyIndex(results.value, props.chosen))
 const counts = computed(() => stageCounts(results.value))
 const count = (articles: number) => plural(locale.value, articles, t.value.academy.articleCount)
-const total = (groups: { articles: unknown[] }[]) => groups.reduce((sum, { articles }) => sum + articles.length, 0)
-const patternCount = computed(() => total(index.value.stages))
-const appCount = computed(() => total(index.value.areas))
+// In the Stages' order, then the areas'; each card's chip names its own.
+const patternArticles = computed(() => index.value.stages.flatMap(({ articles }) => articles))
+const appArticles = computed(() => index.value.areas.flatMap(({ articles }) => articles))
+const patternCount = computed(() => patternArticles.value.length)
+const appCount = computed(() => appArticles.value.length)
 const shownCount = computed(() => patternCount.value + appCount.value)
 const announcement = computed(() => (searching.value ? count(shownCount.value) : ''))
 
@@ -90,16 +92,9 @@ function clear() {
           <span class="academy-index__rule" aria-hidden="true" />
           <span class="academy-index__count">{{ count(patternCount) }}</span>
         </h2>
-        <section v-for="{ stage, articles } in index.stages" :key="stage" class="academy-index__group" :aria-labelledby="`academy-stage-group-${stage}`">
-          <h3 class="academy-index__group-head">
-            <span :id="`academy-stage-group-${stage}`" class="academy-index__group-name">{{ t.academy.stages[stage] }}</span>
-            <span class="academy-index__rule" aria-hidden="true" />
-            <span class="academy-index__group-count">{{ count(articles.length) }}</span>
-          </h3>
-          <ul class="academy-index__grid" :data-testid="`academy-stage-group-${stage}`">
-            <li v-for="shown in articles" :key="shown.slug"><ArticleCard :shown="shown" :stage="chosen" :terms="terms" /></li>
-          </ul>
-        </section>
+        <ul class="academy-index__grid" data-testid="academy-pattern-cards">
+          <li v-for="shown in patternArticles" :key="shown.slug"><ArticleCard :shown="shown" :stage="chosen" :terms="terms" /></li>
+        </ul>
       </section>
 
       <section v-if="appCount > 0" class="academy-index__section" aria-labelledby="academy-the-app">
@@ -108,16 +103,9 @@ function clear() {
           <span class="academy-index__rule" aria-hidden="true" />
           <span class="academy-index__count">{{ count(appCount) }}</span>
         </h2>
-        <section v-for="{ area, articles } in index.areas" :key="area" class="academy-index__group" :aria-labelledby="`academy-area-name-${area}`">
-          <h3 class="academy-index__group-head">
-            <span :id="`academy-area-name-${area}`" class="academy-index__group-name">{{ t.academy.areas[area] }}</span>
-            <span class="academy-index__rule" aria-hidden="true" />
-            <span class="academy-index__group-count">{{ count(articles.length) }}</span>
-          </h3>
-          <ul class="academy-index__grid" :data-testid="`academy-area-${area}`">
-            <li v-for="shown in articles" :key="shown.slug"><ArticleCard :shown="shown" :stage="chosen" :terms="terms" /></li>
-          </ul>
-        </section>
+        <ul class="academy-index__grid" data-testid="academy-app-cards">
+          <li v-for="shown in appArticles" :key="shown.slug"><ArticleCard :shown="shown" :stage="chosen" :terms="terms" /></li>
+        </ul>
       </section>
     </div>
   </div>
@@ -245,33 +233,6 @@ function clear() {
 .academy-index__count {
   color: var(--muted);
   font: var(--type-meta);
-}
-
-.academy-index__group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.academy-index__section {
-  gap: var(--space-24);
-}
-
-.academy-index__group-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  margin: 0;
-}
-
-.academy-index__group-name {
-  color: var(--ink);
-  font: var(--type-control);
-}
-
-.academy-index__group-count {
-  color: var(--muted);
-  font: var(--type-meta-small);
 }
 
 .academy-index__grid {

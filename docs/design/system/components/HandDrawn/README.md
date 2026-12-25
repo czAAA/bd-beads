@@ -16,7 +16,7 @@ through one bead (Sequence numbers). The design canvas is
 
 ## Where it goes and where it doesn't
 
-- **Academy illustrations only.** Never in the editor, the exports, the Homepage or a panel. The Homepage dropped its
+- **Academy illustrations only**, and the circles on its screenshots. Never in the editor, the exports, the Homepage or a panel. The Homepage dropped its
   drawn layer (Homepage card, Decoration), and that still holds.
 - **A live demo is not an illustration.** A demo inside an Academy article shows the editor's own parts, exactly as
   they look in the editor (BeadBoard, ToolPill, MarginSheet...), never sketched. The sketch is for what the app
@@ -40,7 +40,7 @@ An inline SVG, drawn at 1:1 in CSS px, in this order, back to front:
    and smoothed into curves (Catmull-Rom as cubic Béziers). It doesn't close: it stops about 3.5px short of where it
    began. Two or three strokes overshoot the shape at the corners by 4 to 5px, as a quick pen does.
 
-**Connecting lines** (the stage path's thread; a Drawing's thread is its own, below): one wavering line in `ink`, 1.3px, round caps, `vector-effect: non-scaling-stroke`,
+**Connecting lines** (the stage path's thread): one wavering line in the Drawings' thread color and width (below), round caps, `vector-effect: non-scaling-stroke`,
 with a gentle irregular wobble of 1 to 2px, never a ruler line. It passes behind the subjects, enters each through
 its hole and leaves on the other side, and has loose tails of about 16px past the first and the last.
 
@@ -49,7 +49,7 @@ its hole and leaves on the other side, and has loose tails of about 16px past th
 Approved 2026-12-20 (ticket 1421), in the app since tickets 1422 and 1423. A **Drawing** is a figure in an Article,
 `::drawing[name]`: Delica 11/0s lying on their side, their thread and the needle (glossary, Academy). Dark is the theme
 it was designed in. Light and high-contrast values are derived from the dark ones when they are built, not designed
-separately. Delica 11/0 is the only bead for now.
+separately. Delica 11/0 is the only bead.
 
 ### One pen
 
@@ -61,7 +61,7 @@ Drawing only the color changes. Its pen ("Steady", today's pen made fixed):
 - **Tilt:** none, upright.
 - **Spacing:** beads on a row sit 46px apart, centre to centre: the 38px bead and an 8px gap, where the thread shows.
 
-No alternate pens by position: the owner turned them down for full uniformity.
+No alternate pens by position: the owner turned them down for full uniformity. One exception: the bare bead of Beads on the grid.
 
 ### Palette: Sea glass
 
@@ -77,7 +77,7 @@ The outline stays `ink`.
 
 - **Color and width:** lavender `#b9a7ee`, 2.5px, the same for its ends into each bead, x-ray dashes and the needle's
   tail. It is never `ink` (an `ink` thread disappears into the bead outlines)
-  and never a bead color. It replaces the connecting line's `ink` 1.3px in Drawings. Token `drawing-thread`, width
+  and never a bead color. The stage path's connecting line is the same. Token `drawing-thread`, width
   `--drawing-thread-width`.
 - **Contrast:** at least 4.5:1 on the page, because loop numbers are drawn in it (8.6:1 on dark `canvas`). Its light
   and high-contrast values are darkened from it until they reach 4.5:1 there: `#7f5ee0` (4.6:1 on white).
@@ -121,9 +121,38 @@ The "this one" bead has, besides its DB235 fill:
   direction; the numbers, arrowheads and x-ray lines are worked out from them. A Drawing wider than the screen scrolls
   sideways.
 
+### Bead sizes
+
+`::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows the Article's bead twice, at one scale (owner, 2026-12-25):
+
+- **From its side:** the bead in the "this one" color with no ring or marks, a short thread through it, its height beside it and its length under it.
+- **From its end:** a circle of the same height, the hole open to the page in its middle, its depth under it. It says that a Delica is a cylinder.
+- **Sizes:** from the Bead data (`src/domain/beads.ts`), never typed in. Each is a two-headed `muted` arrow, `--hand-drawn-inner`; the figure in
+  `type-meta`, `ink`, and its word (height, length, depth) under it in `type-meta-small`, `muted`.
+- **Name:** centred under both, the shape in `type-control`, the brand and size in `type-meta-small`, `muted`.
+
+No needle and no other bead stands beside it.
+
+### Beads on the grid
+
+`::drawing[beads-on-grid]` (`src/academy/BeadsOnGrid.vue`) shows how beads lie on the Canvas: its peyote grid, five lines of five cells,
+every other line half a cell on. A cell is the bead's box turned a quarter (52 × 44px), as a bead lies on its side there, its hole
+running up and down. Approved 2026-12-25: the thread is what the eye follows, so everything else is quieter.
+
+- **Thread:** one unbroken line over the beads, not in their holes, straight down each bead and across to the next, with a loose tail at
+  either end. A casing in `page-ground` (the Academy page behind it), 1.5px either side, parts it from the beads.
+- **Beads:** one a line, touching as on the Canvas, the middle one in the "this one" color with no ring or marks, the others base. They are
+  bare: fill and outline only, with no hatching, rims, gloss or overshoots. This drawing is the one exception to One pen.
+- **Grid:** the same pen in `muted` at 55% opacity, `--hand-drawn-inner`; no line where a bead's own outline stands.
+
+### Pen circle
+
+One quick loop round what to look at on a screenshot (Academy card, Where to look), `penCircle` in `src/academy/handDrawn.ts`: it runs
+8% past its start, a little wider by then, and doesn't close.
+
 ## Rules
 
-- Colors: role tokens only (`ink`, `muted`, `bead-seam`, the subject's color such as `accent`, `accent-2`), and
+- Colors: role tokens only (`ink`, `muted`, `bead-seam`, the Drawings' bead roles), and
   `color-mix()` of them. `ink` flips with the theme, so the sketch works in light, dark and high contrast without a
   second set. The exception is a Drawing's bead and thread colors (Drawings), which are their own tokens.
 - No motion, no glow, no drop shadow, no gradient fill. A drawing never animates.

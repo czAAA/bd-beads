@@ -21,7 +21,7 @@ order: 20
 
 ::demo[setup]
 
-项目会记住编织技法和珠子。刚接触编辑器？[你的第一个项目](/academy/your-first-project/)讲得更慢一些。
+项目会记住编织技法和珠子。
 
 ## 珠子
 

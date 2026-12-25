@@ -67,13 +67,13 @@ describe('AcademyPage (ticket 1392)', () => {
   it('shows an article’s title, lead and body, its drawing and demos in their places, and the page’s description', async () => {
     const wrapper = page(SAMPLE)
     expect(wrapper.get('h1').text()).toBe('Draw a peyote bracelet')
-    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Start the Project', 'The bead', 'Draw', 'Put a Frame round it', 'Export'])
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Start the Project', 'The bead', 'Draw, frame, export'])
     expect(wrapper.find('[data-testid="academy-drawing"]').exists()).toBe(true)
     await vi.dynamicImportSettled()
     expect(wrapper.find('[data-testid="academy-demo"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="academy-untranslated"]').exists()).toBe(false)
     expect(document.title).toBe(`Draw a peyote bracelet · ${en.app.title}`)
-    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Set up a Peyote Project with Delica 11/0')
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('From an empty Canvas to a printed pattern')
   })
 
   it('has the Academy pill back to the index keeping the stage, and no On this page', () => {
@@ -92,10 +92,10 @@ describe('AcademyPage (ticket 1392)', () => {
     const wrapper = page(SAMPLE)
     const bar = wrapper.get('[data-testid="academy-step-bar"]')
     expect(bar.attributes('aria-label')).toBe('Sections')
-    expect(wrapper.get('[data-testid="academy-step-counter"]').text()).toBe('1/5')
+    expect(wrapper.get('[data-testid="academy-step-counter"]').text()).toBe('1/3')
     const dots = wrapper.findAll('[data-testid="academy-step-step"]')
-    expect(dots.map((dot) => dot.text().toLowerCase())).toEqual(['start the project', 'the bead', 'draw', 'put a frame round it', 'export'])
-    expect(dots.map((dot) => dot.attributes('aria-current'))).toEqual(['step', undefined, undefined, undefined, undefined])
+    expect(dots.map((dot) => dot.text().toLowerCase())).toEqual(['start the project', 'the bead', 'draw, frame, export'])
+    expect(dots.map((dot) => dot.attributes('aria-current'))).toEqual(['step', undefined, undefined])
     expect(wrapper.get('[data-testid="academy-step-back"]').attributes('aria-disabled')).toBe('true')
   })
 
@@ -106,7 +106,7 @@ describe('AcademyPage (ticket 1392)', () => {
     vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
     const wrapper = page(SAMPLE)
     await wrapper.findAll('[data-testid="academy-step-step"]')[2]!.trigger('click')
-    expect(location.hash).toBe('#draw')
+    expect(location.hash).toBe('#draw-frame-export')
     await wrapper.get('[data-testid="academy-step-next"]').trigger('click')
     expect(location.hash).toBe('#the-bead')
   })
@@ -118,8 +118,8 @@ describe('AcademyPage (ticket 1392)', () => {
     const wrapper = page(SAMPLE)
     expect(wrapper.find('[data-testid="academy-step-step"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="phone-bar-name"]').text()).toBe('Start the Project')
-    expect(wrapper.findAll('[data-testid="phone-bar-segment"]')).toHaveLength(5)
-    expect(wrapper.get('[data-testid="phone-bar-counter"]').text()).toBe('1/5')
+    expect(wrapper.findAll('[data-testid="phone-bar-segment"]')).toHaveLength(3)
+    expect(wrapper.get('[data-testid="phone-bar-counter"]').text()).toBe('1/3')
   })
 
   it('shows a language its own article, with no line about English', async () => {

@@ -27,11 +27,21 @@ export type ArticleText =
   /** `:icon[name]`. Whether `name` is an icon is checked where the Articles are read. */
   | { kind: 'icon'; name: string }
 
+/** Where to look on a picture, in % of its width and height; `step` is the number of the step it belongs to. */
+export interface PictureMark {
+  step?: number
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 type ArticleBlock =
   | { kind: 'heading'; level: 2 | 3; text: ArticleText[] }
   | { kind: 'paragraph'; text: ArticleText[] }
-  | { kind: 'list'; ordered: boolean; items: ArticleText[][] }
-  | { kind: 'picture'; file: string; caption: string }
+  /** `start`, where a numbered list goes on after a picture between its steps. */
+  | { kind: 'list'; ordered: boolean; start?: number; items: ArticleText[][] }
+  | { kind: 'picture'; file: string; caption: string; marks?: PictureMark[] }
   | { kind: 'drawing'; name: string }
   | { kind: 'demo'; name: string; still?: true }
 
@@ -43,8 +53,12 @@ const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n/
 const HEADING = /^(#{1,6}) (.+)$/
 const BULLET = /^- (.+)$/
 const NUMBERED = /^\d+\. (.+)$/
+/** `::picture[caption](file)`, the caption empty where the steps beside it say it all; `{theme}` in the file's name is
+ * `light` or `dark`. `{circle 3@10,20,30,8}` after it draws a pen circle at x, y, width, height for step 3 (the `3@` may
+ * be left out, several are divided by a space). */
+const PICTURE = /^::picture\[([^\]]*)\]\(([^)\s]+)\)(?:\{circle ([^}]+)\})?$/
+const MARK = /^(?:(\d+)@)?([\d.]+),([\d.]+),([\d.]+),([\d.]+)$/
 /** `::demo[name]{still}` shows only the demo's end. */
-const PICTURE = /^::picture\[([^\]]+)\]\(([^)\s]+)\)$/
 const NAMED = /^::(drawing|demo)\[([a-z0-9-]+)\](\{still\})?$/
 const INLINE = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)|:icon\[([a-z0-9-]+)\]/g
 /** Never a script. */
@@ -115,6 +129,15 @@ function articleFacts(facts: Map<string, string>, where: string): ArticleFacts {
   return { title: text('title'), lead: text('lead'), category, readTime: whole('readTime', 1), order: whole('order', 0) }
 }
 
+function pictureMarks(text: string, where: string): PictureMark[] {
+  return text.trim().split(/\s+/).map((mark) => {
+    const [, step, ...place] = MARK.exec(mark) ?? []
+    const [x, y, width, height] = place.map(Number)
+    if (place.length < 4 || x! + width! > 100 || y! + height! > 100) throw new Error(`${where}: a circle is x,y,width,height in % of the picture, not ${mark}`)
+    return { ...(step && { step: Number(step) }), x: x!, y: y!, width: width!, height: height! }
+  })
+}
+
 /** The title is the front matter's, so a `#` heading is refused, as is any deeper than `###`. */
 function bodyBlocks(body: string, where: string): ArticleBlock[] {
   const blocks: ArticleBlock[] = []
@@ -141,10 +164,13 @@ function bodyBlocks(body: string, where: string): ArticleBlock[] {
       const ordered = !BULLET.test(line)
       const last = blocks.at(-1)
       if (last?.kind === 'list' && last.ordered === ordered) last.items.push(inlineText(item[1]!, where))
-      else blocks.push({ kind: 'list', ordered, items: [inlineText(item[1]!, where)] })
+      else {
+        const start = parseInt(line, 10)
+        blocks.push({ kind: 'list', ordered, ...(start > 1 && { start }), items: [inlineText(item[1]!, where)] })
+      }
     } else if (picture) {
       endParagraph()
-      blocks.push({ kind: 'picture', caption: picture[1]!, file: picture[2]! })
+      blocks.push({ kind: 'picture', caption: picture[1]!, file: picture[2]!, ...(picture[3] && { marks: pictureMarks(picture[3], where) }) })
     } else if (named) {
       endParagraph()
       if (named[3] && named[1] !== 'demo') throw new Error(`${where}: "${line}": only a demo can be {still}`)

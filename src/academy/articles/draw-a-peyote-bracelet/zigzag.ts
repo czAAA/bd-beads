@@ -9,12 +9,15 @@ export const ZIGZAG_FRAME: DemoFrame = { row: 22, column: 12, rows: 12, columns:
 const PERIOD = 8
 const SWING = PERIOD / 2
 
-/** Each step across moves one line, two beads wide. */
-const ZIGZAG: readonly (readonly [number, number])[] = Array.from({ length: ZIGZAG_FRAME.rows }, (_, along) => {
+const stepAt = (along: number) => {
   const phase = along % PERIOD
-  const step = phase < SWING ? phase : PERIOD - phase
-  return [[step, along], [step + 1, along]] as const
-}).flat()
+  return phase < SWING ? phase : PERIOD - phase
+}
+const line = (offset: number) => Array.from({ length: ZIGZAG_FRAME.rows }, (_, along) => [stepAt(along) + offset, along] as const)
+
+/** Each step across moves one line, two beads wide: a stroke down its one side, and one back up the other. */
+export const ZIGZAG_STROKES = [line(0), line(1).reverse()] as const
+const ZIGZAG: readonly (readonly [number, number])[] = ZIGZAG_STROKES[0].flatMap(([step, along]) => [[step, along], [step + 1, along]] as const)
 
 /** The zigzag is small beside the piece it is made for. */
 const CLOSE_UP = 2.5

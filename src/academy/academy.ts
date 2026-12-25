@@ -17,6 +17,7 @@ import { keepPreviewsAsked, previewFeatureOn } from '../services/previewFeatures
 import type { Project } from '../domain/project'
 import PageNotFound from '../components/shell/PageNotFound.vue'
 import AcademyPage from './AcademyPage.vue'
+import { markArrived } from '../homepage/homepageRoute'
 import { academySlugOf } from './academyRoute'
 import { articleIn } from './articles'
 
@@ -35,6 +36,8 @@ void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), foun
     createApp({ render: () => h(PageNotFound, { homepage: base }) }).mount('#app')
     return
   }
+  // So an Article's link to the Homepage opens it, and doesn't send a maker with Projects on to the editor.
+  markArrived()
   createApp({
     render: () =>
       h(AcademyPage, {
